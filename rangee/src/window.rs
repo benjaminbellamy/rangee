@@ -2350,12 +2350,15 @@ fn forgotten_album(typed: &str, assigned: &[&str]) -> Option<String> {
 
 /// The albums given to lines of the Import page that are not selected, each
 /// once: most likely, ticking those lines was forgotten. Each line is whether
-/// it is selected and its album, empty when it has none.
-fn albums_left_out(lines: &[(bool, String)]) -> Vec<String> {
+/// it is selected, its album, empty when it has none, and whether the drive
+/// already holds all of it: such a line is left unticked on purpose, and
+/// nothing was forgotten there.
+fn albums_left_out(lines: &[(bool, String, bool)]) -> Vec<String> {
     let mut albums: Vec<String> = Vec::new();
-    for (selected, album) in lines {
+    for (selected, album, imported) in lines {
         let album = album.trim();
-        if !selected && !album.is_empty() && !albums.iter().any(|known| known == album) {
+        if !selected && !imported && !album.is_empty() && !albums.iter().any(|known| known == album)
+        {
             albums.push(album.to_string());
         }
     }
@@ -10257,10 +10260,16 @@ impl Ui {
         }
         let left_out = {
             let state = self.state.borrow();
-            let lines: Vec<(bool, String)> = state
+            let lines: Vec<(bool, String, bool)> = state
                 .import_lines
                 .iter()
-                .map(|line| (line.check.is_active(), line.album.text().to_string()))
+                .map(|line| {
+                    (
+                        line.check.is_active(),
+                        line.album.text().to_string(),
+                        line.light_previews.len() == line.files.len(),
+                    )
+                })
                 .collect();
             albums_left_out(&lines)
         };
@@ -11388,7 +11397,9 @@ mod tests {
 
     #[test]
     fn albums_given_to_lines_that_are_not_selected_are_noticed() {
-        let line = |selected: bool, album: &str| (selected, album.to_string());
+        let line = |selected: bool, album: &str| (selected, album.to_string(), false);
+        // A line already imported is not ticked, and that is as it should.
+        assert!(albums_left_out(&[(false, "Salon".to_string(), true)]).is_empty());
         assert_eq!(
             albums_left_out(&[
                 line(true, "Concert"),

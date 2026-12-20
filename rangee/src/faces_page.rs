@@ -210,9 +210,11 @@ impl FacesPage {
 }
 
 /// The page of the people of a drive: one face each, with their name. A
-/// click on one goes to the place it stands for.
+/// click on a face goes to the place it stands for; a click on the name
+/// under it asks for a name.
 pub struct PeoplePage {
     pub root: gtk::Box,
+    sender: Sender<Message>,
     tiles: gtk::FlowBox,
     places: Rc<RefCell<Vec<Place>>>,
     pictures: RefCell<HashMap<FaceKey, gtk::Picture>>,
@@ -237,10 +239,10 @@ impl PeoplePage {
         tiles.set_margin_start(12);
         tiles.set_margin_end(12);
         let places: Rc<RefCell<Vec<Place>>> = Rc::default();
-        let (sender, known) = (sender.clone(), places.clone());
+        let (to, known) = (sender.clone(), places.clone());
         tiles.connect_child_activated(move |_, child| {
             if let Some(place) = known.borrow().get(child.index() as usize) {
-                post(&sender, Message::Go(place.clone()));
+                post(&to, Message::Go(place.clone()));
             }
         });
         let scroller = gtk::ScrolledWindow::new();
@@ -251,6 +253,7 @@ impl PeoplePage {
         root.append(&scroller);
         PeoplePage {
             root,
+            sender: sender.clone(),
             tiles,
             places,
             pictures: RefCell::default(),
@@ -258,19 +261,29 @@ impl PeoplePage {
     }
 
     /// Shows the people: for each, what they are called, the face that
-    /// stands for them and where a click leads. Pictures are still to come.
-    pub fn show(&self, people: Vec<(String, FaceKey, Place)>) {
+    /// stands for them, where a click on it leads and whose faces they
+    /// are. Pictures are still to come.
+    pub fn show(&self, people: Vec<(String, FaceKey, Place, FaceSet)>) {
         self.tiles.remove_all();
         let mut pictures = HashMap::new();
         let mut places = Vec::new();
-        for (label, face, place) in people {
+        for (label, face, place, set) in people {
             let picture = gtk::Picture::new();
             picture.set_size_request(SIDE, SIDE);
             picture.set_can_shrink(true);
             picture.set_content_fit(gtk::ContentFit::Cover);
-            let name = gtk::Label::new(Some(&label));
-            name.set_ellipsize(gtk::pango::EllipsizeMode::End);
-            name.set_max_width_chars(14);
+            let text = gtk::Label::new(Some(&label));
+            text.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            text.set_max_width_chars(14);
+            let name = gtk::Button::new();
+            name.set_child(Some(&text));
+            name.add_css_class("flat");
+            name.set_tooltip_text(Some(&match &set {
+                FaceSet::Person(_) => tr("Rename this person"),
+                _ => tr("Name these faces"),
+            }));
+            let sender = self.sender.clone();
+            name.connect_clicked(move |_| post(&sender, Message::NamePeople(set.clone())));
             let tile = gtk::Box::new(gtk::Orientation::Vertical, 4);
             tile.append(&picture);
             tile.append(&name);

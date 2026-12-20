@@ -8118,10 +8118,10 @@ impl Ui {
                                     let face = library.faces_in(&set)?.into_iter().next();
                                     let place = match &set {
                                         FaceSet::Person(name) => person_photos(name),
-                                        _ => Place::Faces(set),
+                                        _ => Place::Faces(set.clone()),
                                     };
                                     let label = format!("{label} ({})", faces.unwrap_or(0));
-                                    Ok(face.map(|face| (label, face.key, place)))
+                                    Ok(face.map(|face| (label, face.key, place, set)))
                                 })
                                 .filter_map(Result::transpose)
                                 .collect::<rangee_core::Result<Vec<_>>>()
@@ -8134,7 +8134,7 @@ impl Ui {
                             self.sender.clone(),
                             round,
                             root,
-                            people.iter().map(|(_, face, _)| face.clone()).collect(),
+                            people.iter().map(|(_, face, ..)| face.clone()).collect(),
                         );
                     }
                     self.people_page.show(people);

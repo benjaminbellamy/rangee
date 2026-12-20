@@ -1,6 +1,6 @@
-//! Zooming into the photo shown full size: Ctrl and the scroll wheel make
-//! it larger or smaller around the pointer; scrolling alone then moves over
-//! it. Several photos shown side by side can be made to do so as one.
+//! Zooming into the photo shown full size: Ctrl and the scroll wheel, or
+//! two fingers pinching on a trackpad, make it larger or smaller around
+//! the pointer; scrolling alone then moves over it. Several photos shown side by side can be made to do so as one.
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
@@ -13,6 +13,27 @@ const LARGEST: f64 = 8.0;
 
 /// How much one notch of the wheel enlarges.
 const STEP: f64 = 1.25;
+
+/// How far two fingers slide on a trackpad, in pixels, to enlarge as much
+/// as one notch of a wheel: a trackpad tells many small moves, a wheel few
+/// large ones.
+const PIXELS_PER_NOTCH: f64 = 50.0;
+
+/// How many notches of a wheel a scroll stands for: what a wheel tells is
+/// in notches already, what a trackpad tells is in pixels.
+pub fn notches(turned: f64, unit: gdk::ScrollUnit) -> f64 {
+    match unit {
+        gdk::ScrollUnit::Surface => turned / PIXELS_PER_NOTCH,
+        _ => turned,
+    }
+}
+
+/// The level two fingers bring a photo to, from the level it had when they
+/// touched the trackpad: `spread` is how far apart they are compared with
+/// then.
+pub fn pinched_level(level_at_start: f64, spread: f64) -> f64 {
+    (level_at_start * spread).clamp(1.0, LARGEST)
+}
 
 /// The level after the wheel turned by `turned` notches, down being
 /// positive, as the system tells it. 1 is the photo fitting the window.
@@ -95,15 +116,30 @@ impl Zoom {
             let Some(zoom) = turned.upgrade().filter(|_| with_ctrl(wheel)) else {
                 return glib::Propagation::Proceed;
             };
-            zoom.set_level(next_level(zoom.level.get(), down));
-            // Those beside it take the same size around the same point.
-            for other in zoom.followers() {
-                other.pointer.set(zoom.pointer.get());
-                other.set_level(zoom.level.get());
-            }
+            zoom.set_level_with_followers(next_level(
+                zoom.level.get(),
+                notches(down, wheel.unit()),
+            ));
             glib::Propagation::Stop
         });
         zoom.scroller.add_controller(wheel);
+
+        let pinch = gtk::GestureZoom::new();
+        pinch.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let level_at_start = Rc::new(Cell::new(1.0));
+        let (begun, start) = (Rc::downgrade(&zoom), level_at_start.clone());
+        pinch.connect_begin(move |_, _| {
+            if let Some(zoom) = begun.upgrade() {
+                start.set(zoom.level.get());
+            }
+        });
+        let pinched = Rc::downgrade(&zoom);
+        pinch.connect_scale_changed(move |_, spread| {
+            if let Some(zoom) = pinched.upgrade() {
+                zoom.set_level_with_followers(pinched_level(level_at_start.get(), spread));
+            }
+        });
+        zoom.scroller.add_controller(pinch);
 
         for (direction, adjustment) in zoom.adjustments().into_iter().enumerate() {
             let resized = Rc::downgrade(&zoom);
@@ -189,6 +225,16 @@ impl Zoom {
         [self.scroller.hadjustment(), self.scroller.vadjustment()]
     }
 
+    /// Gives the photo a size, and the same around the same point to those
+    /// beside it that follow it.
+    fn set_level_with_followers(&self, level: f64) {
+        self.set_level(level);
+        for other in self.followers() {
+            other.pointer.set(self.pointer.get());
+            other.set_level(self.level.get());
+        }
+    }
+
     fn set_level(&self, level: f64) {
         if level == self.level.get() {
             return;
@@ -200,6 +246,16 @@ impl Zoom {
             .zip([pointer.0, pointer.1])
             .zip(&self.anchors)
         {
+            // Sizes asked faster than the window lays the photo out: what
+            // was under the pointer at the first is still what is to stay
+            // there, and where the photo is scrolled to says nothing yet.
+            // With the pointer elsewhere, it is another zoom.
+            if waiting
+                .get()
+                .is_some_and(|anchor| anchor.pointer == pointer)
+            {
+                continue;
+            }
             let length = adjustment.upper();
             waiting.set((length > 0.0).then(|| Anchor {
                 part: (adjustment.value() + pointer) / length,
@@ -239,6 +295,22 @@ mod tests {
         // Never smaller than what fits, never larger than the limit.
         assert_eq!(next_level(1.0, 1.0), 1.0);
         assert_eq!(next_level(7.5, -3.0), 8.0);
+    }
+
+    #[test]
+    fn a_trackpad_enlarges_little_by_little_and_a_wheel_by_notches() {
+        assert_eq!(notches(-1.0, gdk::ScrollUnit::Wheel), -1.0);
+        // Five pixels of a trackpad are a tenth of a notch.
+        assert_eq!(notches(-5.0, gdk::ScrollUnit::Surface), -0.1);
+        let level = next_level(1.0, notches(-5.0, gdk::ScrollUnit::Surface));
+        assert!(level > 1.0 && level < 1.03);
+    }
+
+    #[test]
+    fn two_fingers_enlarge_by_how_far_apart_they_go_within_limits() {
+        assert_eq!(pinched_level(2.0, 1.5), 3.0);
+        assert_eq!(pinched_level(2.0, 0.1), 1.0);
+        assert_eq!(pinched_level(4.0, 5.0), 8.0);
     }
 
     #[test]

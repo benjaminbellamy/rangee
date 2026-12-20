@@ -97,7 +97,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   the photo shown only. Settings has a slider for how alike photos must be.
 - **Compare photos side by side**: with 2 to 16 photos selected, the C key
   or the Compare button shows them together in place of the list. Ctrl and
-  the wheel enlarge them all around the same point, and scrolling or
+  the wheel, or two fingers pinching on a trackpad, enlarge them all around the same point, and scrolling or
   dragging one moves them all; the button "Enlarge and move together" can
   be switched off to handle one alone. A click chooses a photo, shown by
   its frame: keys 0 to 5, F1 to F5 and Delete act on it. Escape goes back

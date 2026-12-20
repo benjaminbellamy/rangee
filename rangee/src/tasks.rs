@@ -1,0 +1,1631 @@
+//! Long jobs, each on its own thread, reporting to the window through messages.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::mpsc;
+use std::thread;
+use std::time::{Duration, Instant};
+
+use async_channel::Sender;
+use gettextrs::{gettext as tr, ngettext};
+use rangee_core::card_cleanup::{KeepReason, delete_verified_from_card};
+use rangee_core::describe::{Describer, describe_photos, photos_to_describe, vision_models};
+use rangee_core::folder_db::{FolderDb, SaidOfFace};
+use rangee_core::glance::{card_glance, drive_glance};
+use rangee_core::groups::borrow_positions;
+use rangee_core::import::{Batch, ImportEvent, ImportedFile, Outcome, import_batches};
+use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
+use rangee_core::metadata::read_thumbnail;
+use rangee_core::places::{Lookup, PlaceKey};
+use rangee_core::quality::{fill_measures, missing_measures};
+use rangee_core::scan::{Kind, scan_card, scan_folder};
+use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
+use rangee_core::verify::{Problem, verify_album};
+
+use crate::message::{Message, post};
+
+fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
+    post(sender, Message::Log(summary.clone()));
+    post(
+        sender,
+        Message::Finished {
+            task,
+            summary,
+            failed,
+        },
+    );
+    post(sender, Message::LibraryChanged);
+}
+
+/// Brings the master database up to date with the albums on the drive.
+pub fn spawn_sync(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    rebuild: bool,
+    rule: rangee_core::albums::OtherSidecarRule,
+) {
+    thread::spawn(move || {
+        let result = Library::open_or_create(&root).and_then(|mut library| {
+            let report = if rebuild {
+                library.rebuild()
+            } else {
+                library.sync()
+            }?;
+            // What other software wrote of photos since the last time.
+            let (photos, unreadable) = library.take_from_other_sidecars(rule)?;
+            if photos > 0 {
+                post(
+                    &sender,
+                    Message::Log(format!(
+                        "{photos} {}",
+                        tr("photos took stars, labels, texts or keywords from other software")
+                    )),
+                );
+            }
+            for file in unreadable {
+                post(
+                    &sender,
+                    Message::Log(format!("{} {file}", tr("XMP file that cannot be read:"))),
+                );
+            }
+            Ok(report)
+        });
+        // Files added by hand are no trouble; missing or changed ones are.
+        let failed = match &result {
+            Ok(report) => report
+                .discrepancies
+                .iter()
+                .any(|found| !matches!(found.kind, DiscrepancyKind::Untracked)),
+            Err(_) => true,
+        };
+        let summary = match result {
+            Ok(report) => {
+                for album in &report.refreshed {
+                    post(
+                        &sender,
+                        Message::Log(format!("{} {album}", tr("read again:"))),
+                    );
+                }
+                for album in &report.removed {
+                    post(
+                        &sender,
+                        Message::Log(format!("{} {album}", tr("no longer on the drive:"))),
+                    );
+                }
+                for discrepancy in &report.discrepancies {
+                    let what = match discrepancy.kind {
+                        DiscrepancyKind::Untracked => tr("not imported by Rangée:"),
+                        DiscrepancyKind::Missing => tr("MISSING from the drive:"),
+                        DiscrepancyKind::Changed => tr("CHANGED since it was imported:"),
+                        DiscrepancyKind::Unreadable => tr("XMP file that cannot be read:"),
+                        DiscrepancyKind::Scattered => {
+                            tr("album in several places, not brought together:")
+                        }
+                    };
+                    post(
+                        &sender,
+                        Message::Log(format!("{what} {}/{}", discrepancy.album, discrepancy.name)),
+                    );
+                }
+                format!(
+                    "{}: {} {}, {} {}, {} {}",
+                    tr("Master database up to date"),
+                    report.refreshed.len(),
+                    tr("albums read again"),
+                    report.unchanged,
+                    tr("unchanged"),
+                    report.discrepancies.len(),
+                    tr("files to look at (see the Log)"),
+                )
+            }
+            Err(error) => format!("{}: {error}", tr("Could not update the master database")),
+        };
+        finish(&sender, task, summary, failed);
+    });
+}
+
+/// Reads the camera previews that stand for each line of the Import page.
+pub fn spawn_previews(sender: Sender<Message>, round: u64, lines: Vec<Vec<PathBuf>>) {
+    thread::spawn(move || {
+        for (line, files) in lines.into_iter().enumerate() {
+            let mut previews = Vec::new();
+            for file in files {
+                // A film has no preview to read: it gets a tile of its own.
+                let film = file
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(rangee_core::film::is_film);
+                if film {
+                    previews.push((file, None));
+                    continue;
+                }
+                match read_thumbnail(&file) {
+                    Ok(preview) => {
+                        previews.extend(preview.map(|preview| (file.clone(), Some(preview))))
+                    }
+                    Err(error) => post(
+                        &sender,
+                        Message::Notice(format!("{}: {error}", file.display())),
+                    ),
+                }
+            }
+            post(
+                &sender,
+                Message::Previews {
+                    round,
+                    line,
+                    previews,
+                },
+            );
+        }
+    });
+}
+
+/// Reads the camera previews of the photos alone in their circle on the
+/// map: each its index and its file. It stops when the circles were made
+/// again, which `current` tells.
+pub fn spawn_map_pictures(
+    sender: Sender<Message>,
+    current: Arc<AtomicU64>,
+    round: u64,
+    photos: Vec<(usize, PathBuf)>,
+) {
+    thread::spawn(move || {
+        for (photo, file) in photos {
+            if current.load(Ordering::Relaxed) != round {
+                return;
+            }
+            match read_thumbnail(&file) {
+                Ok(Some(preview)) => post(
+                    &sender,
+                    Message::MapPicture {
+                        round,
+                        photo,
+                        preview,
+                    },
+                ),
+                // A photo without a preview keeps its plain circle.
+                Ok(None) => {}
+                Err(error) => post(
+                    &sender,
+                    Message::Notice(format!("{}: {error}", file.display())),
+                ),
+            }
+        }
+    });
+}
+
+/// Finds the name of the place of each line of the Import page: on the drive
+/// when it was asked before, else from the service, whose answer is kept.
+pub fn spawn_place_names(
+    sender: Sender<Message>,
+    round: u64,
+    root: PathBuf,
+    service: String,
+    language: String,
+    lines: Vec<(usize, PlaceKey)>,
+) {
+    thread::spawn(move || {
+        let identity = format!("Rangee/{}", env!("CARGO_PKG_VERSION"));
+        let mut lookup = Lookup::new(&service, &identity, &language);
+        let named = Library::open_or_create(&root).and_then(|library| {
+            for (line, place) in lines {
+                let name = match library.place_name(place, &language)? {
+                    Some(name) => name,
+                    None => {
+                        let name = lookup.name(place)?;
+                        library.remember_place(place, &language, &name)?;
+                        name
+                    }
+                };
+                if !name.is_unknown() {
+                    let name = name.label();
+                    post(&sender, Message::PlaceNamed { round, line, name });
+                }
+            }
+            Ok(())
+        });
+        // Without the network, the first failure ends it: the lines keep
+        // their coordinates.
+        if let Err(error) = named {
+            post(&sender, Message::Notice(error.to_string()));
+        }
+    });
+}
+
+/// Asks the service for the names of the places the drive's photos were
+/// taken at that were never asked, and keeps the answers on the drive.
+/// The small pictures of an album are wanted for the `round`-th filling of
+/// the photo grid.
+pub struct PicturesWanted {
+    pub round: u64,
+    pub root: PathBuf,
+    pub album: String,
+}
+
+/// Starts the one thread that reads the small pictures of albums as the
+/// grid comes to show their photos. The album asked for last is read
+/// first: it is the one on screen after a long scroll. What was asked for
+/// an earlier filling of the grid is dropped.
+pub fn spawn_small_pictures_worker(
+    sender: Sender<Message>,
+    current: Arc<AtomicU64>,
+) -> mpsc::Sender<PicturesWanted> {
+    let (wishes, asked) = mpsc::channel::<PicturesWanted>();
+    thread::spawn(move || {
+        let mut waiting: Vec<PicturesWanted> = Vec::new();
+        loop {
+            if waiting.is_empty() {
+                match asked.recv() {
+                    Ok(wish) => waiting.push(wish),
+                    // The window is gone.
+                    Err(_) => return,
+                }
+            }
+            waiting.extend(asked.try_iter());
+            let Some(PicturesWanted { round, root, album }) = waiting.pop() else {
+                continue;
+            };
+            if current.load(Ordering::Relaxed) != round {
+                continue;
+            }
+            let read = ThumbStore::open_or_create(&root.join(&album)).and_then(|store| store.all());
+            match read {
+                Ok(pictures) => post(
+                    &sender,
+                    Message::SmallPictures {
+                        round,
+                        album,
+                        pictures,
+                    },
+                ),
+                Err(error) => post(&sender, Message::Notice(error.to_string())),
+            }
+        }
+    });
+    wishes
+}
+
+/// Looks for the albums of a drive whose photos lack small pictures: those
+/// imported before Rangée made any.
+pub fn spawn_thumbnail_check(sender: Sender<Message>, root: PathBuf) {
+    thread::spawn(move || {
+        let check = || -> rangee_core::Result<(Vec<PathBuf>, usize)> {
+            let library = Library::open_or_create(&root)?;
+            let (mut albums, mut photos) = (Vec::new(), 0);
+            for path in library.album_paths()? {
+                let album_dir = root.join(&path);
+                let missing = missing_thumbnails(&album_dir)?;
+                if missing > 0 {
+                    albums.push(album_dir);
+                    photos += missing;
+                }
+            }
+            Ok((albums, photos))
+        };
+        match check() {
+            Ok((albums, _)) if albums.is_empty() => {}
+            Ok((albums, photos)) => post(
+                &sender,
+                Message::ThumbnailsWanted {
+                    root,
+                    albums,
+                    photos,
+                },
+            ),
+            Err(error) => post(&sender, Message::Notice(error.to_string())),
+        }
+    });
+}
+
+/// Makes the small pictures the given albums lack.
+pub fn spawn_thumbnails(
+    sender: Sender<Message>,
+    task: u64,
+    albums: Vec<PathBuf>,
+    photos: usize,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let mut before = 0;
+        let mut failed = 0;
+        let made = albums.iter().try_for_each(|album_dir| {
+            let mut looked_at = 0;
+            let without = fill_thumbnails(album_dir, &cancel, &mut |done, _| {
+                looked_at = done;
+                post(
+                    &sender,
+                    Message::Progress {
+                        task,
+                        fraction: ((before + done) as f64 / photos as f64).min(1.0),
+                        text: format!("{} / {photos}", before + done),
+                    },
+                );
+            })?;
+            before += looked_at;
+            for file in &without {
+                post(
+                    &sender,
+                    Message::Log(format!(
+                        "{}: {} ({})",
+                        file.name,
+                        tr("no small picture"),
+                        file.reason
+                    )),
+                );
+            }
+            failed += without.len();
+            Ok::<(), rangee_core::Error>(())
+        });
+        let not_made = made.is_err();
+        let summary = match made {
+            Ok(()) if cancel.load(Ordering::Relaxed) => tr("Small pictures: stopped"),
+            Ok(()) => format!(
+                "{}: {before} {}, {failed} {}",
+                tr("Small pictures"),
+                tr("photos looked at"),
+                tr("files without a readable picture (see the Log)")
+            ),
+            Err(error) => format!("{}: {error}", tr("Small pictures not made")),
+        };
+        finish(&sender, task, summary, not_made);
+    });
+}
+
+/// Looks for the albums of a drive that hold photos still to measure.
+pub fn spawn_measure_check(sender: Sender<Message>, root: PathBuf) {
+    thread::spawn(move || {
+        let check = || -> rangee_core::Result<(Vec<AlbumTarget>, usize)> {
+            let library = Library::open_or_create(&root)?;
+            let (mut albums, mut photos) = (Vec::new(), 0);
+            for path in library.album_paths()? {
+                let missing = missing_measures(&root.join(&path))?;
+                if missing > 0
+                    && let Some(album) = AlbumTarget::from_relative_path(&path)
+                {
+                    albums.push(album);
+                    photos += missing;
+                }
+            }
+            Ok((albums, photos))
+        };
+        let (albums, photos) = check().unwrap_or_else(|error| {
+            post(&sender, Message::Notice(error.to_string()));
+            (Vec::new(), 0)
+        });
+        post(
+            &sender,
+            Message::MeasuresWanted {
+                root,
+                albums,
+                photos,
+            },
+        );
+    });
+}
+
+/// Measures the photos of the given albums that were not yet, and has the
+/// master read each album again, which gives its photos their stars.
+pub fn spawn_measures(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    albums: Vec<AlbumTarget>,
+    photos: usize,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let (mut measured, mut failed) = (0, 0);
+        let filled = albums.iter().try_for_each(|album| {
+            let mut looked_at = 0;
+            let album_dir = root.join(album.relative_path());
+            let unread = fill_measures(&album_dir, &cancel, &mut |done, _| {
+                looked_at = done;
+                post(
+                    &sender,
+                    Message::Progress {
+                        task,
+                        fraction: ((measured + looked_at) as f64 / photos as f64).min(1.0),
+                        text: format!("{} / {photos}", measured + looked_at),
+                    },
+                );
+            })?;
+            measured += looked_at;
+            let mut library = Library::open_or_create(&root)?;
+            library.refresh_album(album)?;
+            // The faces just found take their place among people.
+            library.group_people()?;
+            for file in &unread {
+                post(
+                    &sender,
+                    Message::Log(format!(
+                        "{}: {} ({})",
+                        file.name,
+                        tr("not measured"),
+                        file.reason
+                    )),
+                );
+            }
+            failed += unread.len();
+            Ok::<(), rangee_core::Error>(())
+        });
+        let stopped = cancel.load(Ordering::Relaxed);
+        let not_filled = filled.is_err();
+        let summary = match filled {
+            Ok(()) if stopped => tr("Measuring photos: stopped"),
+            Ok(()) => format!(
+                "{}: {measured} {}, {failed} {}",
+                tr("Measuring photos"),
+                tr("photos looked at"),
+                tr("files without a readable picture (see the Log)")
+            ),
+            Err(error) => format!("{}: {error}", tr("Photos not measured")),
+        };
+        post(
+            &sender,
+            Message::Measured {
+                complete: !stopped && !not_filled,
+            },
+        );
+        finish(&sender, task, summary, not_filled);
+    });
+}
+
+/// Reads the small pictures of faces of a drive, album by album.
+pub fn spawn_load_face_pictures(
+    sender: Sender<Message>,
+    round: u64,
+    root: PathBuf,
+    faces: Vec<FaceKey>,
+) {
+    thread::spawn(move || {
+        let mut albums: Vec<&String> = faces.iter().map(|(album, ..)| album).collect();
+        albums.dedup();
+        for album in albums {
+            let folder = FolderDb::open_or_create(&root.join(album));
+            let pictures = faces
+                .iter()
+                .filter(|(of, ..)| of == album)
+                .map(|key| {
+                    let picture = match &folder {
+                        Ok(folder) => folder
+                            .face_picture(&key.1, key.2)
+                            .map_err(|error| error.to_string())
+                            .and_then(|jpeg| jpeg.ok_or_else(|| tr("no such face")))
+                            .and_then(|jpeg| {
+                                gtk::gdk::Texture::from_bytes(&gtk::glib::Bytes::from_owned(jpeg))
+                                    .map_err(|error| error.to_string())
+                            }),
+                        Err(error) => Err(error.to_string()),
+                    };
+                    (key.clone(), picture)
+                })
+                .collect();
+            post(&sender, Message::FacePicturesLoaded { round, pictures });
+        }
+    });
+}
+
+/// Asks Ollama which of its models can describe photos.
+pub fn spawn_list_vision_models(sender: Sender<Message>, address: String) {
+    thread::spawn(move || {
+        let result = vision_models(&address).map_err(|error| error.to_string());
+        post(&sender, Message::DescribeModelsListed { address, result });
+    });
+}
+
+/// Has a model describe photos of a drive: those given, each folder with
+/// the names of its photos, or when none are given every photo no model
+/// was asked about. Only what the user left empty is written.
+pub fn spawn_describe(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    wanted: Option<Vec<(String, Vec<String>)>>,
+    describer: Describer,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let (mut described, mut failed) = (0, 0);
+        let run = || -> rangee_core::Result<usize> {
+            let folders = match wanted {
+                Some(wanted) => wanted
+                    .into_iter()
+                    .map(|(folder, stems)| (folder, Some(stems)))
+                    .collect(),
+                None => Library::open_or_create(&root)?
+                    .album_paths()?
+                    .into_iter()
+                    .map(|folder| (folder, None))
+                    .collect::<Vec<_>>(),
+            };
+            let mut waiting = Vec::new();
+            for (folder, stems) in folders {
+                let stems = photos_to_describe(&root.join(&folder), stems.as_deref())?;
+                if !stems.is_empty() {
+                    waiting.push((folder_named(&folder)?, stems));
+                }
+            }
+            let photos: usize = waiting.iter().map(|(_, stems)| stems.len()).sum();
+            for (album, stems) in &waiting {
+                let mut looked_at = 0;
+                let told = describe_photos(
+                    &root.join(album.relative_path()),
+                    stems,
+                    &describer,
+                    &cancel,
+                    &mut |done| {
+                        looked_at = done;
+                        post(
+                            &sender,
+                            Message::Progress {
+                                task,
+                                fraction: ((described + looked_at) as f64 / photos as f64).min(1.0),
+                                text: format!("{} / {photos}", described + looked_at),
+                            },
+                        );
+                    },
+                );
+                described += looked_at;
+                // Also after a failure: what was written before it is on
+                // the drive.
+                Library::open_or_create(&root)?.refresh_album(album)?;
+                for photo in told? {
+                    failed += 1;
+                    post(
+                        &sender,
+                        Message::Log(format!(
+                            "{}: {} ({})",
+                            photo.name,
+                            tr("not described"),
+                            photo.reason
+                        )),
+                    );
+                }
+                if cancel.load(Ordering::Relaxed) {
+                    break;
+                }
+            }
+            Ok(photos)
+        };
+        let ran = run();
+        let not_run = ran.is_err();
+        let summary = match ran {
+            Ok(0) => format!(
+                "{}: {}",
+                tr("Describing photos"),
+                tr("nothing to write, these photos have a caption and keywords of yours")
+            ),
+            Ok(_) if cancel.load(Ordering::Relaxed) => format!(
+                "{}: {} ({described} {})",
+                tr("Describing photos"),
+                tr("stopped"),
+                tr("photos looked at")
+            ),
+            Ok(_) => format!(
+                "{}: {described} {}, {failed} {}",
+                tr("Describing photos"),
+                tr("photos looked at"),
+                tr("without an answer that could be used (see the Log)")
+            ),
+            Err(error) => format!("{}: {error}", tr("Photos not described")),
+        };
+        post(&sender, Message::LibraryChanged);
+        post(&sender, Message::Described);
+        finish(&sender, task, summary, not_run);
+    });
+}
+
+/// Reads again, from its origin, what is left of an import stopped by
+/// quitting: the files it named that the drive does not seem to hold yet.
+pub fn spawn_resume_import(
+    sender: Sender<Message>,
+    root: PathBuf,
+    source: PathBuf,
+    card: bool,
+    delete_after: bool,
+    wanted: Vec<(Option<String>, Vec<PathBuf>)>,
+    borrow: Option<chrono::TimeDelta>,
+) {
+    thread::spawn(move || {
+        let read = || -> rangee_core::Result<Vec<Batch>> {
+            let mut files = if card {
+                scan_card(&source)?
+            } else {
+                scan_folder(&source)?
+            };
+            if let Some(longest) = borrow {
+                borrow_positions(&mut files, longest);
+            }
+            let library = Library::open_or_create(&root)?;
+            let mut batches = Vec::new();
+            for (album, paths) in wanted {
+                let mut left = Vec::new();
+                for file in files.iter().filter(|file| paths.contains(&file.path)) {
+                    if !library.looks_imported(file)? {
+                        left.push(file.clone());
+                    }
+                }
+                if !left.is_empty() {
+                    batches.push(Batch { album, files: left });
+                }
+            }
+            Ok(batches)
+        };
+        let message = match read() {
+            Ok(batches) => Message::ResumeImport {
+                root,
+                source,
+                card,
+                delete_after,
+                batches,
+            },
+            Err(error) => Message::Notice(format!(
+                "{}: {error}",
+                tr("The import to resume could not be read again")
+            )),
+        };
+        post(&sender, message);
+    });
+}
+
+/// Asks the service where the place the user typed for a photo is.
+pub fn spawn_find_place(
+    sender: Sender<Message>,
+    service: String,
+    language: String,
+    album: String,
+    stem: String,
+    text: String,
+) {
+    thread::spawn(move || {
+        let identity = format!("Rangee/{}", env!("CARGO_PKG_VERSION"));
+        let result = Lookup::new(&service, &identity, &language)
+            .find(&text)
+            .map_err(|error| error.to_string());
+        post(
+            &sender,
+            Message::PlaceFound {
+                album,
+                stem,
+                text,
+                result,
+            },
+        );
+    });
+}
+
+pub fn spawn_name_places(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    service: String,
+    language: String,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let identity = format!("Rangee/{}", env!("CARGO_PKG_VERSION"));
+        let mut lookup = Lookup::new(&service, &identity, &language);
+        let named = Library::open_or_create(&root).and_then(|library| {
+            let places = library.places_to_name(&language)?;
+            for (index, place) in places.iter().enumerate() {
+                if cancel.load(Ordering::Relaxed) {
+                    return Ok(index);
+                }
+                // The Import page may have asked about it meanwhile.
+                let name = match library.place_name(*place, &language)? {
+                    Some(name) => name,
+                    None => {
+                        let name = lookup.name(*place)?;
+                        library.remember_place(*place, &language, &name)?;
+                        name
+                    }
+                };
+                post(
+                    &sender,
+                    Message::Progress {
+                        task,
+                        fraction: (index + 1) as f64 / places.len() as f64,
+                        text: format!("{} / {} — {}", index + 1, places.len(), name.label()),
+                    },
+                );
+            }
+            Ok(places.len())
+        });
+        let (summary, gave_up) = match named {
+            Ok(count) => (
+                format!(
+                    "{count} {}",
+                    ngettext("place named", "places named", count as u32)
+                ),
+                false,
+            ),
+            Err(error) => (format!("{}: {error}", tr("Places not named")), true),
+        };
+        post(&sender, Message::Log(summary.clone()));
+        post(
+            &sender,
+            Message::Finished {
+                task,
+                summary,
+                failed: gave_up,
+            },
+        );
+        post(&sender, Message::PlacesNamed { gave_up });
+    });
+}
+
+/// Looks at the files dropped on an album, and at those inside the folders
+/// dropped, to import them into the album of that name.
+pub fn spawn_read_dropped(
+    sender: Sender<Message>,
+    root: PathBuf,
+    album: String,
+    dropped: Vec<PathBuf>,
+) {
+    thread::spawn(move || {
+        let read = || -> rangee_core::Result<Vec<Batch>> {
+            let mut files = Vec::new();
+            for path in &dropped {
+                if path.is_dir() {
+                    files.extend(scan_folder(path)?);
+                } else {
+                    files.push(rangee_core::scan::describe(path)?);
+                }
+            }
+            Ok(vec![Batch {
+                album: Some(album),
+                files,
+            }])
+        };
+        let result = read().map_err(|error| error.to_string());
+        post(&sender, Message::DroppedRead { root, result });
+    });
+}
+
+/// Reads what the camera wrote in a photo, for the panel about it.
+pub fn spawn_photo_info(
+    sender: Sender<Message>,
+    current: Arc<AtomicU64>,
+    round: u64,
+    paths: Vec<PathBuf>,
+) {
+    thread::spawn(move || {
+        let mut details = Vec::with_capacity(paths.len());
+        for path in &paths {
+            // The selection changed meanwhile: nobody waits for this.
+            if current.load(Ordering::Relaxed) != round {
+                return;
+            }
+            match rangee_core::metadata::read_details(path) {
+                Ok(read) => details.push(read),
+                Err(error) => {
+                    let result = Err(format!("{}: {error}", path.display()));
+                    let fields = Vec::new();
+                    post(
+                        &sender,
+                        Message::PhotoInfo {
+                            round,
+                            result,
+                            fields,
+                        },
+                    );
+                    return;
+                }
+            }
+        }
+        let (result, fields) = match paths.as_slice() {
+            [path] => match rangee_core::metadata::read_all_fields(path) {
+                Ok(fields) => (Ok(details), fields),
+                Err(error) => (Err(format!("{}: {error}", path.display())), Vec::new()),
+            },
+            _ => (Ok(details), Vec::new()),
+        };
+        post(
+            &sender,
+            Message::PhotoInfo {
+                round,
+                result,
+                fields,
+            },
+        );
+    });
+}
+
+/// Renders a file of an album with darktable, as its XMP file says, to
+/// `place` in the album.
+pub fn spawn_render(
+    sender: Sender<Message>,
+    command: Vec<String>,
+    album_dir: PathBuf,
+    photo: (String, String),
+    file: String,
+    place: String,
+) {
+    thread::spawn(move || {
+        let source = album_dir.join(&file);
+        let xmp = album_dir.join(rangee_core::xmp::sidecar_name(&file));
+        let result = crate::darktable::render(&command, &source, &xmp, &album_dir.join(&place))
+            .map(|()| place);
+        post(&sender, Message::Rendered { photo, result });
+    });
+}
+
+/// Decodes a photo for the viewer.
+pub fn spawn_load_photo(sender: Sender<Message>, path: PathBuf) {
+    thread::spawn(move || {
+        let result = decoded(&path, None);
+        post(&sender, Message::PhotoLoaded { path, result });
+    });
+}
+
+/// Decodes the photos to compare, one after the other, each no longer than
+/// `edge` when one is given.
+pub fn spawn_load_compared(
+    sender: Sender<Message>,
+    round: u64,
+    paths: Vec<PathBuf>,
+    edge: Option<i32>,
+) {
+    thread::spawn(move || {
+        for path in paths {
+            let result = decoded(&path, edge);
+            post(
+                &sender,
+                Message::CompareLoaded {
+                    round,
+                    path,
+                    result,
+                },
+            );
+        }
+    });
+}
+
+/// Decodes a photo to put it on the clipboard, beside its file.
+pub fn spawn_copy_photo(sender: Sender<Message>, path: PathBuf) {
+    thread::spawn(move || {
+        let result = decoded(&path, None);
+        post(&sender, Message::PhotoToCopy { path, result });
+    });
+}
+
+/// The photo in `path`, upright, as something GTK draws; its longer side
+/// is `edge` at most when one is given.
+fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, String> {
+    let heif = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| Kind::of(name) == Kind::Heif);
+    if heif {
+        return rangee_core::heif::decode(path, edge.map(i32::unsigned_abs))
+            .map(|photo| {
+                gtk::gdk::MemoryTexture::new(
+                    photo.width as i32,
+                    photo.height as i32,
+                    gtk::gdk::MemoryFormat::R8g8b8,
+                    &gtk::glib::Bytes::from_owned(photo.rgb),
+                    photo.width as usize * 3,
+                )
+                .into()
+            })
+            .map_err(|error| error.to_string());
+    }
+    let read = match edge {
+        Some(edge) => gtk::gdk_pixbuf::Pixbuf::from_file_at_size(path, edge, edge),
+        None => gtk::gdk_pixbuf::Pixbuf::from_file(path),
+    };
+    read.map(|photo| {
+        // Cameras store a portrait photo lying down, with a note that
+        // says how to turn it.
+        let upright = photo.apply_embedded_orientation().unwrap_or(photo);
+        crate::window::texture_of(&upright)
+    })
+    .map_err(|error| error.to_string())
+}
+
+/// Lists what `source` holds: the `DCIM` folder of a card, or a whole folder.
+pub fn spawn_scan(sender: Sender<Message>, source: PathBuf, card: bool) {
+    thread::spawn(move || {
+        let scanned = if card {
+            scan_card(&source)
+        } else {
+            scan_folder(&source)
+        };
+        let result = scanned.map_err(|error| error.to_string());
+        post(&sender, Message::Scanned { source, result });
+    });
+}
+
+/// Reads what the home page shows of a drive, or of a card.
+pub fn spawn_glance(sender: Sender<Message>, root: PathBuf, card: bool, round: u64) {
+    thread::spawn(move || {
+        let glanced = if card {
+            card_glance(&root)
+        } else {
+            drive_glance(&root)
+        };
+        let result = glanced.map_err(|error| error.to_string());
+        post(
+            &sender,
+            Message::Glanced {
+                root,
+                round,
+                result,
+            },
+        );
+    });
+}
+
+fn describe(file: &ImportedFile) -> String {
+    let name = &file.source.name;
+    match &file.outcome {
+        Outcome::Copied {
+            destination,
+            renamed: false,
+        } => format!(
+            "{} {name} → {}",
+            tr("copied and verified:"),
+            destination.display()
+        ),
+        Outcome::Copied {
+            destination,
+            renamed: true,
+        } => format!(
+            "{} {name} → {}",
+            tr("copied and verified UNDER ANOTHER NAME:"),
+            destination.display()
+        ),
+        Outcome::AlreadyInLibrary { existing } => {
+            format!(
+                "{} {name} = {}",
+                tr("already on the drive:"),
+                existing.display()
+            )
+        }
+        Outcome::Failed { reason } => format!("{} {name}: {reason}", tr("FAILED:")),
+    }
+}
+
+fn describe_keep(reason: &KeepReason) -> String {
+    match reason {
+        KeepReason::ImportIncomplete => tr("the import did not finish"),
+        KeepReason::CopyFailed => tr("its copy failed"),
+        KeepReason::Renamed => tr("it was stored under another name"),
+        KeepReason::ChangedOnCard => tr("it changed after being read"),
+        KeepReason::LibraryCopyDiffers => tr("the copy already on the drive is damaged"),
+        KeepReason::ReadOnlyCard => {
+            tr("the origin is read-only (on a card, check the lock switch)")
+        }
+        KeepReason::Error(error) => error.clone(),
+    }
+}
+
+/// Where photos dragged to a folder go: an album, told by its name, or
+/// without one the folders of photos filed by day.
+pub struct MoveTo {
+    pub album: Option<String>,
+    /// What to call it when telling what was done.
+    pub label: String,
+}
+
+/// Moves photos to another folder of the drive. `by_folder` gives, for each
+/// folder they come from, its path on the drive and the names of its photos.
+pub fn spawn_move_photos(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    by_folder: Vec<(String, Vec<String>)>,
+    to: MoveTo,
+) {
+    thread::spawn(move || {
+        let moving = || -> rangee_core::Result<(usize, Vec<String>)> {
+            let mut library = Library::open_or_create(&root)?;
+            let (mut moved, mut kept) = (0, Vec::new());
+            for (done, (folder, stems)) in by_folder.iter().enumerate() {
+                post(
+                    &sender,
+                    Message::Progress {
+                        task,
+                        fraction: done as f64 / by_folder.len() as f64,
+                        text: folder.clone(),
+                    },
+                );
+                let from = AlbumTarget::from_relative_path(folder)
+                    .ok_or_else(|| rangee_core::Error::NoSuchAlbum(folder.clone()))?;
+                let report = library.move_photos(&from, stems, to.album.as_deref())?;
+                moved += report.moved;
+                kept.extend(report.kept);
+            }
+            Ok((moved, kept))
+        };
+        match moving() {
+            Ok((moved, kept)) => finish(
+                &sender,
+                task,
+                crate::window::moved_summary(moved, &kept, &to.label),
+                false,
+            ),
+            Err(error) => finish(&sender, task, error.to_string(), true),
+        }
+    });
+}
+
+/// Something to do about the trash of photo folders, each told by its path
+/// on the drive `root`.
+pub enum TrashJob {
+    /// Mark photos of a folder, or take their mark away.
+    Mark {
+        root: PathBuf,
+        folder: String,
+        stems: Vec<String>,
+        marked: bool,
+    },
+    /// Change what is said of photos of a folder.
+    Annotate {
+        root: PathBuf,
+        folder: String,
+        stems: Vec<String>,
+        change: rangee_core::albums::Change,
+    },
+    /// Move the marked photos of folders to their trash.
+    Trash {
+        task: u64,
+        root: PathBuf,
+        folders: Vec<String>,
+    },
+    /// Put photos back from the trash of their folder.
+    Restore {
+        task: u64,
+        root: PathBuf,
+        by_folder: Vec<(String, Vec<String>)>,
+    },
+    /// Delete for good what the trash of folders holds.
+    Empty {
+        task: u64,
+        root: PathBuf,
+        folders: Vec<String>,
+    },
+    /// Record what the user says of faces; `go` is where the window is
+    /// to go once it is.
+    People {
+        root: PathBuf,
+        said: SaidOfPeople,
+        go: Option<crate::place::Place>,
+    },
+}
+
+/// What the user says of faces of a drive.
+pub enum SaidOfPeople {
+    Faces(Vec<FaceKey>, SaidOfFace),
+    /// A person has another name.
+    Renamed(String, String),
+}
+
+fn folder_named(path: &str) -> rangee_core::Result<AlbumTarget> {
+    AlbumTarget::from_relative_path(path)
+        .ok_or_else(|| rangee_core::Error::NoSuchAlbum(path.to_string()))
+}
+
+/// Starts the one thread that does what is asked about the trash, in the
+/// order it is asked: a mark is written before the photos it is on are
+/// moved, and two marks never write to the same album at once.
+pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
+    use crate::window::{emptied_summary, restored_summary, trashed_summary};
+    let (jobs, asked) = mpsc::channel::<TrashJob>();
+    thread::spawn(move || {
+        for job in asked {
+            match job {
+                TrashJob::People { root, said, go } => {
+                    let written =
+                        Library::open_or_create(&root).and_then(|mut library| match &said {
+                            SaidOfPeople::Faces(faces, said) => library.say_of_faces(faces, said),
+                            SaidOfPeople::Renamed(name, new_name) => {
+                                library.rename_person(name, new_name)
+                            }
+                        });
+                    match written {
+                        Ok(()) => post(&sender, Message::PeopleChanged { go }),
+                        Err(error) => {
+                            post(&sender, Message::Notice(error.to_string()));
+                            post(&sender, Message::PeopleChanged { go: None });
+                        }
+                    }
+                }
+                TrashJob::Mark {
+                    root,
+                    folder,
+                    stems,
+                    marked,
+                } => {
+                    let written = Library::open_or_create(&root).and_then(|mut library| {
+                        library.mark_photos(&folder_named(&folder)?, &stems, marked)
+                    });
+                    // The window showed the mark at once: it is told when
+                    // the mark could not be kept, and shows the drive as it
+                    // is.
+                    if let Err(error) = written {
+                        post(&sender, Message::Notice(error.to_string()));
+                        post(&sender, Message::LibraryChanged);
+                    }
+                }
+                TrashJob::Annotate {
+                    root,
+                    folder,
+                    stems,
+                    change,
+                } => {
+                    let written = Library::open_or_create(&root).and_then(|mut library| {
+                        library.annotate(&folder_named(&folder)?, &stems, &change)
+                    });
+                    match written {
+                        Ok(()) => {
+                            if !change.add_keywords.is_empty() || !change.remove_keywords.is_empty()
+                            {
+                                post(&sender, Message::KeywordsWritten);
+                            }
+                        }
+                        // As for a mark: the window showed it at once.
+                        Err(error) => {
+                            post(&sender, Message::Notice(error.to_string()));
+                            post(&sender, Message::LibraryChanged);
+                        }
+                    }
+                }
+                TrashJob::Trash {
+                    task,
+                    root,
+                    folders,
+                } => {
+                    let trashing = || -> rangee_core::Result<(usize, Vec<String>)> {
+                        let mut library = Library::open_or_create(&root)?;
+                        let (mut moved, mut kept) = (0, Vec::new());
+                        for folder in &folders {
+                            let report = library
+                                .trash_marked(&folder_named(folder)?, &rangee_core::now_utc())?;
+                            moved += report.moved;
+                            kept.extend(report.kept);
+                        }
+                        Ok((moved, kept))
+                    };
+                    match trashing() {
+                        Ok((moved, kept)) => {
+                            finish(&sender, task, trashed_summary(moved, &kept), false)
+                        }
+                        Err(error) => finish(&sender, task, error.to_string(), true),
+                    }
+                }
+                TrashJob::Restore {
+                    task,
+                    root,
+                    by_folder,
+                } => {
+                    let restoring = || -> rangee_core::Result<(usize, Vec<String>)> {
+                        let mut library = Library::open_or_create(&root)?;
+                        let (mut moved, mut kept) = (0, Vec::new());
+                        for (folder, stems) in &by_folder {
+                            let report = library.restore_photos(&folder_named(folder)?, stems)?;
+                            moved += report.moved;
+                            kept.extend(report.kept);
+                        }
+                        Ok((moved, kept))
+                    };
+                    match restoring() {
+                        Ok((moved, kept)) => {
+                            finish(&sender, task, restored_summary(moved, &kept), false)
+                        }
+                        Err(error) => finish(&sender, task, error.to_string(), true),
+                    }
+                }
+                TrashJob::Empty {
+                    task,
+                    root,
+                    folders,
+                } => {
+                    let emptying = || -> rangee_core::Result<(usize, u64)> {
+                        let mut library = Library::open_or_create(&root)?;
+                        let (mut photos, mut bytes) = (0, 0);
+                        for folder in &folders {
+                            let emptied = library.empty_trash(&folder_named(folder)?)?;
+                            photos += emptied.photos;
+                            bytes += emptied.bytes;
+                        }
+                        Ok((photos, bytes))
+                    };
+                    match emptying() {
+                        Ok((photos, bytes)) => finish(
+                            &sender,
+                            task,
+                            emptied_summary(photos, &gtk::glib::format_size(bytes)),
+                            false,
+                        ),
+                        Err(error) => finish(&sender, task, error.to_string(), true),
+                    }
+                }
+            }
+        }
+    });
+    jobs
+}
+
+/// Reads a memory card to tell what of it cannot be read: every file, or
+/// with `whole` the card from end to end, for which the system asks for the
+/// administrator password. The report is kept in `reports`.
+pub fn spawn_card_check(
+    sender: Sender<Message>,
+    task: u64,
+    cancel: Arc<AtomicBool>,
+    card: PathBuf,
+    reports: PathBuf,
+    whole: bool,
+) {
+    use crate::health_window::{check_summary, files_report, whole_report};
+    use rangee_core::reports::{Kind, read_all_files, save};
+    thread::spawn(move || {
+        let identity = crate::health::card_identity(&card);
+        // Telling of every piece read would flood the window.
+        let mut told = Instant::now();
+        let mut tell = |done: u64, total: u64, text: String| {
+            if told.elapsed() >= Duration::from_millis(250) {
+                told = Instant::now();
+                let fraction = if total == 0 {
+                    0.0
+                } else {
+                    done as f64 / total as f64
+                };
+                post(
+                    &sender,
+                    Message::Progress {
+                        task,
+                        fraction,
+                        text,
+                    },
+                );
+            }
+        };
+        let (text, kind, unreadable, stopped) = if whole {
+            let read = crate::health::read_whole_card(&card, &cancel, &mut |done, total| {
+                tell(done, total, card.display().to_string())
+            });
+            match read {
+                Ok(read) => (
+                    whole_report(&read, identity.as_ref()),
+                    Kind::Whole,
+                    read.errors.lines().count(),
+                    read.stopped,
+                ),
+                Err(reason) => {
+                    let why = crate::window::no_report_text(&reason);
+                    finish(
+                        &sender,
+                        task,
+                        format!("{}: {why}", tr("Card not checked")),
+                        true,
+                    );
+                    return;
+                }
+            }
+        } else {
+            let read = read_all_files(&card, &cancel, &mut |done, total, path| {
+                tell(done, total, path.display().to_string())
+            });
+            (
+                files_report(&read, identity.as_ref()),
+                Kind::Files,
+                read.unreadable.len(),
+                read.stopped,
+            )
+        };
+        match save(&reports, &rangee_core::now_utc(), kind, &text) {
+            Ok(path) => {
+                post(&sender, Message::HealthReportSaved { of: card, path });
+                let (summary, bad) = check_summary(unreadable, stopped);
+                finish(&sender, task, summary, bad);
+            }
+            Err(error) => finish(&sender, task, error.to_string(), true),
+        }
+    });
+}
+
+/// Has the full health report of the drive that holds `root` written, which
+/// makes the system ask for the administrator password.
+pub fn spawn_health_report(sender: Sender<Message>, root: PathBuf) {
+    thread::spawn(move || {
+        let result = crate::health::full_report(&root);
+        post(&sender, Message::HealthReportRead { root, result });
+    });
+}
+
+/// Asks the drive that holds `root` how it is, compares with what was
+/// recorded on it last time, and records what changed.
+pub fn spawn_health(sender: Sender<Message>, root: PathBuf) {
+    thread::spawn(move || {
+        let check = || {
+            let Some(health) = crate::health::read(&root)? else {
+                return Ok(None);
+            };
+            let worries = rangee_core::health::check(&root, &rangee_core::now_utc(), &health)
+                .map_err(|error| error.to_string())?;
+            Ok(Some((health, worries)))
+        };
+        let result = check();
+        post(&sender, Message::Health { root, result });
+    });
+}
+
+/// The least an import must copy for its speed to be remembered: 100 MB.
+const WORTH_MEASURING: u64 = 100_000_000;
+
+/// Imports `files`, filed by day or into `album` when there is one, then deletes the verified ones from the
+/// origin if `delete_after` is set at that moment.
+pub fn spawn_import(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    batches: Vec<Batch>,
+    cancel: Arc<AtomicBool>,
+    delete_after: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        // Each byte is written once and read back once.
+        let files = || batches.iter().flat_map(|batch| &batch.files);
+        let total = 2 * files().map(|file| file.size).sum::<u64>();
+        let count = files().count();
+        let step = (total / 200).max(1);
+        let mut done = 0u64;
+        let mut reported = 0u64;
+        let mut current = String::new();
+        let begun = Instant::now();
+        // Speed over the last second or so, in bytes of photos per second.
+        let mut measured = (Instant::now(), 0u64);
+        let mut speed = None;
+
+        let result = Library::open_or_create(&root).and_then(|mut library| {
+            import_batches(&mut library, batches, &cancel, &mut |event| match event {
+                ImportEvent::FileStarted { index, name } => {
+                    current = format!("{} / {count} — {name}", index + 1);
+                }
+                ImportEvent::Bytes(bytes) => {
+                    done += bytes;
+                    let elapsed = measured.0.elapsed();
+                    if elapsed >= Duration::from_secs(1) {
+                        // Each byte passes twice: written, then read back.
+                        let photos = (done - measured.1) / 2;
+                        speed = Some((photos as f64 / elapsed.as_secs_f64()) as u64);
+                        measured = (Instant::now(), done);
+                    }
+                    if done - reported >= step {
+                        reported = done;
+                        post(
+                            &sender,
+                            Message::Progress {
+                                task,
+                                fraction: done as f64 / total.max(1) as f64,
+                                text: match speed {
+                                    Some(speed) => {
+                                        format!("{current} — {}/s", gtk::glib::format_size(speed))
+                                    }
+                                    None => current.clone(),
+                                },
+                            },
+                        );
+                    }
+                }
+                ImportEvent::FileFinished { file, .. } => {
+                    post(&sender, Message::Log(describe(file)));
+                }
+                ImportEvent::NoThumbnail { name, reason } => post(
+                    &sender,
+                    Message::Log(format!("{name}: {} ({reason})", tr("no small picture"))),
+                ),
+            })
+        });
+
+        let went_wrong = match &result {
+            Err(_) => true,
+            Ok(reports) => reports.iter().any(|report| {
+                report.stopped_by.is_some()
+                    || report
+                        .files
+                        .iter()
+                        .any(|file| matches!(file.outcome, Outcome::Failed { .. }))
+            }),
+        };
+        // Stopped by the user, it is neither done nor wrong.
+        let all_there = !went_wrong
+            && matches!(&result, Ok(reports) if !reports.iter().any(|report| report.cancelled));
+        let summary = match result {
+            Err(error) => format!("{}: {error}", tr("Import not started")),
+            Ok(reports) => {
+                let handled = || reports.iter().flat_map(|report| &report.files);
+                let count_where =
+                    |wanted: fn(&Outcome) -> bool| handled().filter(|f| wanted(&f.outcome)).count();
+                let copied = count_where(|o| matches!(o, Outcome::Copied { .. }));
+                let renamed = count_where(|o| matches!(o, Outcome::Copied { renamed: true, .. }));
+                let known = count_where(|o| matches!(o, Outcome::AlreadyInLibrary { .. }));
+                let failed = count_where(|o| matches!(o, Outcome::Failed { .. }));
+                let undated = handled().filter(|f| !f.source.dated).count();
+                let mut summary = format!(
+                    "{copied} {}, {known} {}, {renamed} {}, {failed} {}, {undated} {}",
+                    tr("copied and verified"),
+                    tr("already on the drive"),
+                    tr("renamed"),
+                    tr("failed"),
+                    tr("without a shooting date"),
+                );
+                // Only the last folder reached can have been cut short.
+                let last = reports.last();
+                if last.is_some_and(|report| report.cancelled) {
+                    summary = format!("{} — {summary}", tr("Import cancelled"));
+                } else if let Some(error) = last.and_then(|report| report.stopped_by.as_ref()) {
+                    summary = format!("{}: {error} — {summary}", tr("Import STOPPED"));
+                } else {
+                    summary = format!("{} — {summary}", tr("Import finished"));
+                }
+
+                if delete_after.load(Ordering::Relaxed) {
+                    let cleanup = delete_verified_from_card(&reports);
+                    for path in &cleanup.deleted {
+                        post(
+                            &sender,
+                            Message::Log(format!(
+                                "{} {}",
+                                tr("deleted from the origin:"),
+                                path.display()
+                            )),
+                        );
+                    }
+                    for (path, reason) in &cleanup.kept {
+                        post(
+                            &sender,
+                            Message::Log(format!(
+                                "{} {} ({})",
+                                tr("kept at the origin:"),
+                                path.display(),
+                                describe_keep(reason)
+                            )),
+                        );
+                    }
+                    summary = format!(
+                        "{summary}. {} {}, {} {}",
+                        cleanup.deleted.len(),
+                        tr("deleted from the origin"),
+                        cleanup.kept.len(),
+                        tr("kept at the origin"),
+                    );
+                } else {
+                    summary = format!("{summary}. {}", tr("Nothing deleted from the origin"));
+                }
+                summary
+            }
+        };
+        finish(&sender, task, summary, went_wrong);
+        if all_there {
+            post(&sender, Message::ImportDone);
+            // Each byte passed twice. A few files say little about speed:
+            // only a real amount of copying is worth remembering.
+            let copied = done / 2;
+            let seconds = begun.elapsed().as_secs_f64();
+            if copied >= WORTH_MEASURING
+                && let Err(error) =
+                    rangee_core::import::remember_speed(&root, (copied as f64 / seconds) as u64)
+            {
+                post(&sender, Message::Notice(error.to_string()));
+            }
+        }
+        post(&sender, Message::SourceChanged);
+    });
+}
+
+/// Re-reads every file of the given albums and compares it with its hash.
+pub fn spawn_verify(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    albums: Vec<AlbumTarget>,
+    skip_verified_since: Option<String>,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let mut library = match Library::open_or_create(&root) {
+            Ok(library) => library,
+            Err(error) => {
+                finish(
+                    &sender,
+                    task,
+                    format!("{}: {error}", tr("Verification not started")),
+                    true,
+                );
+                return;
+            }
+        };
+        let (mut intact, mut skipped, mut problems, mut untracked) = (0, 0, 0, 0);
+        let mut cancelled = false;
+        for (index, album) in albums.iter().enumerate() {
+            let album_dir = library.album_dir(album);
+            let fraction = index as f64 / albums.len() as f64;
+            let result = verify_album(
+                &album_dir,
+                skip_verified_since.as_deref(),
+                &cancel,
+                &mut |path| {
+                    post(
+                        &sender,
+                        Message::Progress {
+                            task,
+                            fraction,
+                            text: path.display().to_string(),
+                        },
+                    );
+                },
+            );
+            match result {
+                Ok(report) => {
+                    intact += report.intact;
+                    skipped += report.skipped;
+                    problems += report.problems.len();
+                    untracked += report.untracked.len();
+                    for (path, problem) in &report.problems {
+                        let what = match problem {
+                            Problem::Missing => tr("MISSING:"),
+                            Problem::ChecksumMismatch => tr("CORRUPTED (content changed):"),
+                            Problem::DeviceReadError(_) => {
+                                tr("CORRUPTED (the drive or the file system refused to read it):")
+                            }
+                            Problem::Unreadable(_) => tr("UNREADABLE:"),
+                        };
+                        post(&sender, Message::Log(format!("{what} {}", path.display())));
+                    }
+                    for path in &report.untracked {
+                        post(
+                            &sender,
+                            Message::Log(format!(
+                                "{} {}",
+                                tr("not imported by Rangée:"),
+                                path.display()
+                            )),
+                        );
+                    }
+                    // The master copies when each file was last verified.
+                    if let Err(error) = library.refresh_album(album) {
+                        post(&sender, Message::Log(error.to_string()));
+                    }
+                    if report.cancelled {
+                        cancelled = true;
+                        break;
+                    }
+                }
+                Err(error) => {
+                    problems += 1;
+                    post(
+                        &sender,
+                        Message::Log(format!(
+                            "{} {}: {error}",
+                            tr("ALBUM NOT CHECKED:"),
+                            album_dir.display()
+                        )),
+                    );
+                }
+            }
+        }
+        let state = if cancelled {
+            tr("Verification stopped")
+        } else {
+            tr("Verification finished")
+        };
+        finish(
+            &sender,
+            task,
+            format!(
+                "{state} — {intact} {}, {problems} {}, {skipped} {}, {untracked} {}",
+                tr("intact"),
+                tr("PROBLEMS (see the Log)"),
+                tr("already checked"),
+                tr("files not imported by Rangée"),
+            ),
+            problems > 0,
+        );
+    });
+}

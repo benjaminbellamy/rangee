@@ -1,0 +1,464 @@
+//! The places the window can show, each with an entry in the history.
+
+use chrono::NaiveDate;
+use gettextrs::gettext as tr;
+use rangee_core::library_db::{AlbumTarget, FaceSet};
+
+const SEPARATOR: &str = " › ";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Place {
+    Home,
+    /// A year folder of the drive.
+    Year(i32),
+    /// A month folder of the drive.
+    Month(i32, u32),
+    Album(AlbumTarget),
+    /// A folder of an album that keeps its photos in several folders, told
+    /// by its path on the drive: the album itself, or one of its years or
+    /// months. Its page shows the photos of all the folders under it.
+    AlbumFolder(String),
+    /// The photos taken during a month, whatever album holds them.
+    TakenIn(i32, u32),
+    /// The photos taken in a year, whatever folder they are in.
+    TakenInYear(i32),
+    /// The photos taken on a day, whatever folder they are in.
+    TakenOn(NaiveDate),
+    /// The photos taken in a country, or in one of its cities, or in one
+    /// district of that city.
+    TakenAt {
+        country: String,
+        city: Option<String>,
+        district: Option<String>,
+    },
+    /// The photos taken at places that have no name.
+    UnnamedPlaces,
+    /// The photos that do not say where they were taken.
+    NoPosition,
+    /// The photos without a position that could take the one of a photo
+    /// taken shortly before or after.
+    CanBorrow,
+    /// The photos the user refused such a position for.
+    BorrowingRefused,
+    /// The photos of the drive on a map.
+    Map,
+    /// Every photo of the drive, the latest first.
+    Timeline,
+    /// The photos that have a keyword.
+    Keyword(String),
+    /// The people of the drive, one face each.
+    People,
+    /// The faces of a person, or faces nobody named.
+    Faces(FaceSet),
+    /// The photos found by what was typed in the location field: stars, a
+    /// colour label, words.
+    Search(String),
+    Import,
+    Verify,
+    Settings,
+    Help,
+}
+
+/// The categories of the left panel, each of which can be folded away.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Section {
+    Folders,
+    Albums,
+    Dates,
+    Places,
+    Keywords,
+    People,
+}
+
+impl Section {
+    const ALL: [Section; 6] = [
+        Section::Folders,
+        Section::Albums,
+        Section::Dates,
+        Section::Places,
+        Section::Keywords,
+        Section::People,
+    ];
+
+    /// The icon beside the name of the category, for those that have no
+    /// line with an icon of its own above them, as the dates have the
+    /// timeline.
+    pub fn icon(self) -> Option<&'static str> {
+        match self {
+            Section::Folders => Some("folder-symbolic"),
+            Section::Albums => Some("folder-pictures-symbolic"),
+            Section::Dates => None,
+            Section::Places => Some("web-browser-symbolic"),
+            Section::Keywords => Some("rangee-keyword-symbolic"),
+            Section::People => Some("system-users-symbolic"),
+        }
+    }
+
+    fn key(self) -> &'static str {
+        match self {
+            Section::Folders => "folders",
+            Section::Albums => "albums",
+            Section::Dates => "dates",
+            Section::Places => "places",
+            Section::Keywords => "keywords",
+            Section::People => "people",
+        }
+    }
+}
+
+/// What a click folds away in the left panel: a whole category, or the
+/// lines under one of its lines (the months of a year, the cities of a
+/// country).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Fold {
+    Category(Section),
+    Under(Place),
+}
+
+impl Fold {
+    fn key(&self) -> String {
+        match self {
+            Fold::Category(section) => section.key().to_string(),
+            Fold::Under(place) => place.to_line(),
+        }
+    }
+
+    fn from_key(key: &str) -> Option<Fold> {
+        Section::ALL
+            .into_iter()
+            .find(|section| section.key() == key)
+            .map(Fold::Category)
+            .or_else(|| Place::from_line(key).map(Fold::Under))
+    }
+
+    /// What is folded as the drive keeps it: one per line.
+    pub fn to_text(folded: &[Fold]) -> String {
+        folded
+            .iter()
+            .map(|fold| format!("{}\n", fold.key()))
+            .collect()
+    }
+
+    /// What a drive keeps folded; `None` for a drive that keeps nothing
+    /// yet, where the folders are folded and the rest is not.
+    pub fn folded_in(text: Option<&str>) -> Vec<Fold> {
+        match text {
+            Some(text) => text.lines().filter_map(Fold::from_key).collect(),
+            None => vec![Fold::Category(Section::Folders)],
+        }
+    }
+}
+
+impl Place {
+    /// What the location field shows: the whole path down to the page.
+    pub fn trail(&self, drive: &str) -> String {
+        let parts: Vec<String> = match self {
+            Place::Home => vec![tr("Home")],
+            Place::Year(year) => vec![drive.to_string(), format!("{year:04}")],
+            Place::Month(year, month) => vec![
+                drive.to_string(),
+                format!("{year:04}"),
+                format!("{year:04}-{month:02}"),
+            ],
+            Place::Album(album) => std::iter::once(drive.to_string())
+                .chain(album.relative_path().split('/').map(str::to_string))
+                .collect(),
+            Place::AlbumFolder(path) => std::iter::once(drive.to_string())
+                .chain(path.split('/').map(str::to_string))
+                .collect(),
+            Place::TakenInYear(year) => vec![drive.to_string(), tr("Dates"), format!("{year:04}")],
+            Place::TakenIn(year, month) => vec![
+                drive.to_string(),
+                tr("Dates"),
+                format!("{year:04}"),
+                format!("{year:04}-{month:02}"),
+            ],
+            Place::TakenOn(day) => vec![
+                drive.to_string(),
+                tr("Dates"),
+                day.format("%Y").to_string(),
+                day.format("%Y-%m").to_string(),
+                day.format("%Y-%m-%d").to_string(),
+            ],
+            Place::TakenAt {
+                country,
+                city,
+                district,
+            } => [drive.to_string(), tr("Places"), country_label(country)]
+                .into_iter()
+                .chain(city.clone())
+                .chain(district.clone())
+                .collect(),
+            Place::UnnamedPlaces => vec![drive.to_string(), tr("Places"), tr("Not named yet")],
+            Place::NoPosition => vec![drive.to_string(), tr("Places"), tr("No position")],
+            Place::CanBorrow => vec![
+                drive.to_string(),
+                tr("Places"),
+                tr("Position can be borrowed"),
+            ],
+            Place::BorrowingRefused => vec![
+                drive.to_string(),
+                tr("Places"),
+                tr("Borrowed position refused"),
+            ],
+            Place::Map => vec![drive.to_string(), tr("Places"), tr("Map")],
+            Place::Timeline => vec![drive.to_string(), tr("Timeline")],
+            Place::Keyword(word) => vec![drive.to_string(), tr("Keywords"), word.clone()],
+            Place::People => vec![drive.to_string(), tr("People")],
+            Place::Faces(set) => vec![drive.to_string(), tr("People"), face_set_label(set)],
+            Place::Search(text) => vec![drive.to_string(), tr("Search"), text.clone()],
+            Place::Import => vec![tr("Import")],
+            Place::Verify => vec![tr("Verify")],
+            Place::Settings => vec![tr("Settings")],
+            Place::Help => vec![tr("Documentation")],
+        };
+        parts.join(SEPARATOR)
+    }
+
+    /// One line of the bookmarks file.
+    pub fn to_line(&self) -> String {
+        match self {
+            Place::Home => "home".to_string(),
+            Place::Year(year) => format!("year {year}"),
+            Place::Month(year, month) => format!("month {year} {month}"),
+            Place::Album(album) => format!("album {}", album.relative_path()),
+            Place::AlbumFolder(path) => format!("under {path}"),
+            Place::TakenIn(year, month) => format!("taken {year} {month}"),
+            Place::TakenInYear(year) => format!("takenyear {year}"),
+            Place::TakenOn(day) => format!("takenon {}", day.format("%Y-%m-%d")),
+            // Names hold spaces: the parts are set apart by tabs.
+            Place::TakenAt {
+                country,
+                city,
+                district,
+            } => ["at", country.as_str()]
+                .into_iter()
+                .chain(city.as_deref())
+                .chain(district.as_deref())
+                .collect::<Vec<_>>()
+                .join("\t"),
+            Place::UnnamedPlaces => "unnamed".to_string(),
+            Place::NoPosition => "noposition".to_string(),
+            Place::CanBorrow => "canborrow".to_string(),
+            Place::BorrowingRefused => "refused".to_string(),
+            Place::Map => "map".to_string(),
+            Place::Timeline => "timeline".to_string(),
+            // A keyword may hold spaces: a tab sets it apart.
+            Place::Keyword(word) => format!("keyword\t{word}"),
+            Place::People => "people".to_string(),
+            Place::Faces(FaceSet::Person(name)) => format!("person\t{name}"),
+            Place::Faces(FaceSet::Group(group)) => format!("facegroup {group}"),
+            Place::Faces(FaceSet::Alone) => "facesalone".to_string(),
+            Place::Faces(FaceSet::SetAside) => "facesaside".to_string(),
+            Place::Search(text) => format!("search\t{text}"),
+            Place::Import => "import".to_string(),
+            Place::Verify => "verify".to_string(),
+            Place::Settings => "settings".to_string(),
+            Place::Help => "help".to_string(),
+        }
+    }
+
+    pub fn from_line(line: &str) -> Option<Place> {
+        if let Some(path) = line.strip_prefix("album ") {
+            return AlbumTarget::from_relative_path(path).map(Place::Album);
+        }
+        if let Some(path) = line.strip_prefix("under ") {
+            return Some(Place::AlbumFolder(path.to_string()));
+        }
+        if let Some(parts) = line.strip_prefix("at\t") {
+            let mut parts = parts.split('\t').map(str::to_string);
+            return Some(Place::TakenAt {
+                country: parts.next()?,
+                city: parts.next(),
+                district: parts.next(),
+            });
+        }
+        if let Some(word) = line.strip_prefix("keyword\t") {
+            return Some(Place::Keyword(word.to_string()));
+        }
+        if let Some(name) = line.strip_prefix("person\t") {
+            return Some(Place::Faces(FaceSet::Person(name.to_string())));
+        }
+        if let Some(text) = line.strip_prefix("search\t") {
+            return Some(Place::Search(text.to_string()));
+        }
+        if let Some(day) = line.strip_prefix("takenon ") {
+            return NaiveDate::parse_from_str(day, "%Y-%m-%d")
+                .ok()
+                .map(Place::TakenOn);
+        }
+        let mut words = line.split(' ');
+        let kind = words.next()?;
+        let mut number = || words.next()?.parse::<i64>().ok();
+        Some(match kind {
+            "home" => Place::Home,
+            "import" => Place::Import,
+            "verify" => Place::Verify,
+            "settings" => Place::Settings,
+            "help" => Place::Help,
+            "unnamed" => Place::UnnamedPlaces,
+            "noposition" => Place::NoPosition,
+            "canborrow" => Place::CanBorrow,
+            "refused" => Place::BorrowingRefused,
+            "map" => Place::Map,
+            "timeline" => Place::Timeline,
+            "people" => Place::People,
+            "facegroup" => Place::Faces(FaceSet::Group(number()? as usize)),
+            "facesalone" => Place::Faces(FaceSet::Alone),
+            "facesaside" => Place::Faces(FaceSet::SetAside),
+            "year" => Place::Year(number()? as i32),
+            "month" => Place::Month(number()? as i32, number()? as u32),
+            "taken" => Place::TakenIn(number()? as i32, number()? as u32),
+            "takenyear" => Place::TakenInYear(number()? as i32),
+            _ => return None,
+        })
+    }
+}
+
+/// What a set of faces is called in lists. Groups are numbered from 1.
+pub fn face_set_label(set: &FaceSet) -> String {
+    match set {
+        FaceSet::Person(name) => name.clone(),
+        FaceSet::Group(group) => format!("{} {}", tr("Not named"), group + 1),
+        FaceSet::Alone => tr("Like no other"),
+        FaceSet::SetAside => tr("Set aside"),
+    }
+}
+
+/// What a country is called in lists: its name, or a word for the places
+/// whose country the service does not tell.
+pub fn country_label(country: &str) -> String {
+    if country.is_empty() {
+        tr("Elsewhere")
+    } else {
+        country.to_string()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sets_of_faces_survive_the_bookmarks_file() {
+        assert_eq!(
+            Place::from_line(&Place::People.to_line()),
+            Some(Place::People)
+        );
+        for set in [
+            FaceSet::Person("Sarah B.".to_string()),
+            FaceSet::Group(3),
+            FaceSet::Alone,
+            FaceSet::SetAside,
+        ] {
+            let place = Place::Faces(set);
+            assert_eq!(Place::from_line(&place.to_line()), Some(place.clone()));
+        }
+        assert_eq!(
+            Place::Faces(FaceSet::Group(0)).trail("Photos2026"),
+            "Photos2026 › People › Not named 1"
+        );
+    }
+
+    #[test]
+    fn a_keyword_of_several_words_survives_the_bookmarks_file() {
+        let place = Place::Keyword("jardin des plantes".to_string());
+        assert_eq!(Place::from_line(&place.to_line()), Some(place.clone()));
+        assert_eq!(
+            place.trail("Photos2026"),
+            "Photos2026 › Keywords › jardin des plantes"
+        );
+    }
+
+    #[test]
+    fn every_place_survives_the_bookmarks_file() {
+        let album = Place::Album(AlbumTarget::Album {
+            year: 2026,
+            month: 8,
+            name: "Concert à Paris 2".to_string(),
+        });
+        for place in [
+            Place::Home,
+            Place::Year(2026),
+            Place::Month(2026, 12),
+            album,
+            Place::AlbumFolder("Concert à Paris 2/2026/2026-08".to_string()),
+            Place::Search("stars:4+ label:red \"jardin des plantes\"".to_string()),
+            Place::TakenIn(2026, 8),
+            Place::TakenInYear(2026),
+            Place::TakenOn(NaiveDate::from_ymd_opt(2026, 8, 3).unwrap()),
+            Place::TakenAt {
+                country: "France".to_string(),
+                city: None,
+                district: None,
+            },
+            Place::TakenAt {
+                country: "United States".to_string(),
+                city: Some("New York".to_string()),
+                district: Some("Upper West Side".to_string()),
+            },
+            Place::UnnamedPlaces,
+            Place::NoPosition,
+            Place::CanBorrow,
+            Place::BorrowingRefused,
+            Place::Map,
+            Place::Timeline,
+            Place::Import,
+            Place::Verify,
+            Place::Settings,
+            Place::Help,
+        ] {
+            assert_eq!(Place::from_line(&place.to_line()), Some(place));
+        }
+        assert_eq!(Place::from_line("nonsense"), None);
+        assert_eq!(Place::from_line("month 2026"), None);
+    }
+
+    #[test]
+    fn the_trail_of_a_place_goes_from_the_country_to_the_district() {
+        let pigalle = Place::TakenAt {
+            country: "France".to_string(),
+            city: Some("Paris".to_string()),
+            district: Some("Pigalle".to_string()),
+        };
+        assert_eq!(
+            pigalle.trail("Photos2026"),
+            "Photos2026 › Places › France › Paris › Pigalle"
+        );
+    }
+
+    #[test]
+    fn folded_categories_survive_their_file_and_folders_start_folded() {
+        assert_eq!(Fold::folded_in(None), [Fold::Category(Section::Folders)]);
+        // Nothing folded is kept as an empty file, not as no file.
+        assert_eq!(Fold::folded_in(Some(&Fold::to_text(&[]))), []);
+        let folded = [
+            Fold::Category(Section::Albums),
+            Fold::Under(Place::Year(2026)),
+            Fold::Under(Place::TakenAt {
+                country: "Costa Rica".to_string(),
+                city: Some("San José".to_string()),
+                district: None,
+            }),
+            Fold::Category(Section::Places),
+        ];
+        assert_eq!(Fold::folded_in(Some(&Fold::to_text(&folded))), folded);
+        assert_eq!(
+            Fold::folded_in(Some("nonsense\ndates\n")),
+            [Fold::Category(Section::Dates)]
+        );
+    }
+
+    #[test]
+    fn the_trail_is_the_path_down_to_the_album() {
+        let album = Place::Album(AlbumTarget::Album {
+            year: 2026,
+            month: 8,
+            name: "Poudenas".to_string(),
+        });
+        assert_eq!(
+            album.trail("Photos2026"),
+            "Photos2026 › 2026 › 2026-08 Poudenas"
+        );
+    }
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>fr.benjaminbellamy.rangee</id>
+  <name>Rangée</name>
+  <summary>Copy, verify, find</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="fr.benjaminbellamy">
+    <name>Benjamin Bellamy</name>
+  </developer>
+  <description>
+    <p>
+      Rangée copies photos (JPEG and raw) from a memory card, or from any
+      folder, to a working drive, checks every copy against its original, and
+      lets you browse what the drive holds.
+    </p>
+  </description>
+  <launchable type="desktop-id">fr.benjaminbellamy.rangee.desktop</launchable>
+  <url type="homepage">https://github.com/benjaminbellamy/rangee</url>
+  <content_rating type="oars-1.1"/>
+</component>

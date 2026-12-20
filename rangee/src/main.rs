@@ -1,0 +1,104 @@
+mod compare;
+mod darktable;
+mod faces_page;
+mod film_frames;
+mod health;
+mod health_window;
+mod map;
+mod message;
+mod navigation;
+mod place;
+mod resume;
+mod settings;
+mod tasks;
+mod trash_window;
+mod window;
+mod zoom;
+
+use std::path::PathBuf;
+
+use adw::prelude::*;
+use gtk::{gio, glib};
+
+const APP_ID: &str = "fr.benjaminbellamy.rangee";
+
+const USAGE: &str = "Usage: rangee [--card FOLDER]... [--library FOLDER]... [--go PLACE]
+
+  --card FOLDER      treat FOLDER (which must contain DCIM) as a memory card
+  --library FOLDER   treat FOLDER as a working drive
+  --go PLACE         open on a place, written as in the bookmarks file:
+                     import, verify, settings, help, \"year 2026\", \"month 2026 8\",
+                     \"taken 2026 8\" or \"album 2026 8 Name of the album\"";
+
+fn parse_arguments() -> Result<window::Options, String> {
+    let mut options = window::Options::default();
+    let mut arguments = std::env::args().skip(1);
+    while let Some(argument) = arguments.next() {
+        let value = arguments
+            .next()
+            .ok_or_else(|| format!("{argument} needs a value"))?;
+        let list = match argument.as_str() {
+            "--card" => &mut options.extra.cards,
+            "--library" => &mut options.extra.libraries,
+            "--go" => {
+                let place = place::Place::from_line(&value)
+                    .ok_or_else(|| format!("{value:?} is not a place"))?;
+                options.start = Some(place);
+                continue;
+            }
+            other => return Err(format!("unknown argument {other:?}")),
+        };
+        let folder = PathBuf::from(&value)
+            .canonicalize()
+            .map_err(|error| format!("{value}: {error}"))?;
+        list.push(folder);
+    }
+    Ok(options)
+}
+
+/// Makes the interface use `language`, or the system's when it is "auto".
+fn choose_language(language: &str) {
+    if language != settings::LANGUAGES[0] {
+        // SAFETY: no other thread exists yet to read the environment.
+        unsafe { std::env::set_var("LANGUAGE", language) };
+    }
+    // GTK sets the locale from the environment when the application starts.
+    // Without a catalogue for the language, the English source text shows.
+    if let Err(error) = gettextrs::textdomain("rangee") {
+        eprintln!("translations are not available: {error}");
+    }
+}
+
+fn main() -> glib::ExitCode {
+    let options = match parse_arguments() {
+        Ok(options) => options,
+        Err(error) => {
+            eprintln!("{error}\n\n{USAGE}");
+            return glib::ExitCode::from(2);
+        }
+    };
+    match settings::Settings::load() {
+        Ok(settings) => choose_language(settings.language()),
+        Err(error) => {
+            eprintln!("{error}");
+            return glib::ExitCode::FAILURE;
+        }
+    }
+    if let Err(error) = gio::resources_register_include!("rangee.gresource") {
+        eprintln!("{error}");
+        return glib::ExitCode::FAILURE;
+    }
+    let app = adw::Application::builder().application_id(APP_ID).build();
+    app.connect_activate(move |app| {
+        if let Some(window) = app.active_window() {
+            window.present();
+            return;
+        }
+        if let Err(error) = window::build(app, options.clone()) {
+            eprintln!("{error}");
+            app.quit();
+        }
+    });
+    // The arguments are Rangée's own, not GTK's.
+    app.run_with_args::<&str>(&[])
+}

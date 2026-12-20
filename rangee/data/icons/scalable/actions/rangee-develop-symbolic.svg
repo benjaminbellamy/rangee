@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A strip of photographic film. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M2 1h12v14H2zM3 2.5v2h1.5v-2zM3 5.5v2h1.5v-2zM3 8.5v2h1.5v-2zM3 11.5v2h1.5v-2zM11.5 2.5v2H13v-2zM11.5 5.5v2H13v-2zM11.5 8.5v2H13v-2zM11.5 11.5v2H13v-2zM6 2.5v4.75h4V2.5zM6 8.75v4.75h4V8.75z"/>
+</svg>

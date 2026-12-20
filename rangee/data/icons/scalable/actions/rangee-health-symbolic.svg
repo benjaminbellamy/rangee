@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A thermometer: the health of a drive. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" d="M8 0.5a2.5 2.5 0 0 0-2.5 2.5v5.76a4 4 0 1 0 5 0V3A2.5 2.5 0 0 0 8 0.5zm0 1.5a1 1 0 0 1 1 1v6.52l.3.22a2.5 2.5 0 1 1-2.6 0l.3-.22V3a1 1 0 0 1 1-1z"/>
+  <path fill="#222222" d="M7.4 5h1.2v5.15a1.6 1.6 0 1 1-1.2 0z"/>
+</svg>

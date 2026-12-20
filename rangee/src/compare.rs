@@ -1,0 +1,249 @@
+//! Photos shown side by side to choose among them: each in a room of the
+//! same size, enlarged and moved together unless told otherwise. One of
+//! them is the chosen one, which the keys act on.
+
+use std::cell::{Cell, RefCell};
+use std::path::PathBuf;
+use std::rc::Rc;
+
+use async_channel::Sender;
+use gtk::gdk;
+use gtk::prelude::*;
+
+use crate::message::Message;
+use crate::zoom::Zoom;
+
+/// How many photos are compared at least and at most.
+pub const FEWEST: usize = 2;
+pub const MOST: usize = 16;
+/// Up to this many photos are shown with every pixel they have; more are
+/// shown at `REDUCED_EDGE` pixels on their longer side, or they would take
+/// gigabytes of memory.
+const FULL_SIZE_UP_TO: usize = 4;
+const REDUCED_EDGE: i32 = 3200;
+
+/// How many rooms across for `count` photos: as many rows as columns, or
+/// one row less.
+pub fn columns(count: usize) -> usize {
+    (1..).find(|across| across * across >= count).unwrap_or(1)
+}
+
+/// The longer side photos are decoded to when `count` are compared; `None`
+/// for all they have.
+pub fn edge_for(count: usize) -> Option<i32> {
+    (count > FULL_SIZE_UP_TO).then_some(REDUCED_EDGE)
+}
+
+/// A photo to compare.
+pub struct Compared {
+    /// The relative path of its album and its lowercase stem.
+    pub key: (String, String),
+    pub name: String,
+    /// The file to show.
+    pub path: PathBuf,
+    /// Its small picture, shown until the file is decoded.
+    pub small: Option<gdk::Texture>,
+}
+
+/// One photo of the view.
+pub struct Pane {
+    pub key: (String, String),
+    path: PathBuf,
+    frame: gtk::Overlay,
+    picture: gtk::Picture,
+    /// Its stars, written by the window as in the grid.
+    pub stars: gtk::Label,
+    /// Shown on a photo marked to be moved to the trash.
+    pub trash: gtk::Image,
+}
+
+pub struct Compare {
+    /// The whole view: this goes in the window.
+    pub root: gtk::Box,
+    rooms: gtk::Grid,
+    panes: RefCell<Vec<Pane>>,
+    chosen: Cell<usize>,
+    together: Rc<Cell<bool>>,
+    sender: Sender<Message>,
+}
+
+impl Compare {
+    pub fn new(sender: &Sender<Message>, close_label: &str, together_label: &str) -> Rc<Compare> {
+        let together = Rc::new(Cell::new(true));
+        let bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        for margin in [
+            gtk::Box::set_margin_top,
+            gtk::Box::set_margin_bottom,
+            gtk::Box::set_margin_start,
+            gtk::Box::set_margin_end,
+        ] {
+            margin(&bar, 8);
+        }
+        let lock = gtk::ToggleButton::with_label(together_label);
+        lock.set_active(true);
+        let flag = together.clone();
+        lock.connect_toggled(move |button| flag.set(button.is_active()));
+        bar.append(&lock);
+        let spring = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        spring.set_hexpand(true);
+        bar.append(&spring);
+        let close = gtk::Button::with_label(close_label);
+        let closed = sender.clone();
+        close.connect_clicked(move |_| crate::message::post(&closed, Message::CloseCompare));
+        bar.append(&close);
+
+        let rooms = gtk::Grid::new();
+        rooms.set_row_homogeneous(true);
+        rooms.set_column_homogeneous(true);
+        rooms.set_row_spacing(2);
+        rooms.set_column_spacing(2);
+        rooms.set_hexpand(true);
+        rooms.set_vexpand(true);
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        root.set_focusable(true);
+        root.append(&bar);
+        root.append(&rooms);
+        Rc::new(Compare {
+            root,
+            rooms,
+            panes: RefCell::default(),
+            chosen: Cell::new(0),
+            together,
+            sender: sender.clone(),
+        })
+    }
+
+    /// Shows these photos, the first being the chosen one.
+    pub fn show(&self, photos: Vec<Compared>) {
+        self.clear();
+        let across = columns(photos.len());
+        let mut zooms = Vec::new();
+        let mut panes = Vec::new();
+        for (index, photo) in photos.into_iter().enumerate() {
+            let picture = gtk::Picture::new();
+            picture.set_can_shrink(true);
+            picture.set_content_fit(gtk::ContentFit::Contain);
+            picture.set_paintable(photo.small.as_ref());
+            let zoom = Zoom::new(&picture);
+            zoom.move_by_dragging();
+            let frame = gtk::Overlay::new();
+            frame.add_css_class("compare-pane");
+            frame.set_child(Some(&zoom.scroller));
+            let badge = |text: &str, halign| {
+                let label = gtk::Label::new(Some(text));
+                label.add_css_class("badge");
+                label.set_halign(halign);
+                label.set_valign(gtk::Align::End);
+                label.set_can_target(false);
+                label
+            };
+            frame.add_overlay(&badge(&photo.name, gtk::Align::Start));
+            let stars = badge("", gtk::Align::Center);
+            stars.add_css_class("stars");
+            frame.add_overlay(&stars);
+            let trash = gtk::Image::from_icon_name("user-trash-symbolic");
+            trash.add_css_class("badge");
+            trash.set_halign(gtk::Align::End);
+            trash.set_valign(gtk::Align::End);
+            trash.set_can_target(false);
+            trash.set_visible(false);
+            frame.add_overlay(&trash);
+            // A click chooses the photo; it is left to the dragging too.
+            let click = gtk::GestureClick::new();
+            let chosen = self.sender.clone();
+            click.connect_released(move |_, _, _, _| {
+                crate::message::post(&chosen, Message::CompareChoose(index));
+            });
+            frame.add_controller(click);
+            self.rooms.attach(
+                &frame,
+                (index % across) as i32,
+                (index / across) as i32,
+                1,
+                1,
+            );
+            zooms.push(zoom);
+            panes.push(Pane {
+                key: photo.key,
+                path: photo.path,
+                frame,
+                picture,
+                stars,
+                trash,
+            });
+        }
+        Zoom::link(&zooms, &self.together);
+        self.panes.replace(panes);
+        self.choose(0);
+        self.root.grab_focus();
+    }
+
+    /// Gives a photo its decoded picture, if it is still shown.
+    pub fn set_picture(&self, path: &std::path::Path, photo: &gdk::Texture) {
+        for pane in self.panes.borrow().iter().filter(|pane| pane.path == path) {
+            pane.picture.set_paintable(Some(photo));
+        }
+    }
+
+    /// Makes a photo the chosen one, which shows by its frame.
+    pub fn choose(&self, index: usize) {
+        self.chosen.set(index);
+        for (place, pane) in self.panes.borrow().iter().enumerate() {
+            if place == index {
+                pane.frame.add_css_class("chosen");
+            } else {
+                pane.frame.remove_css_class("chosen");
+            }
+        }
+    }
+
+    /// The chosen photo; `None` when nothing is compared.
+    pub fn chosen_key(&self) -> Option<(String, String)> {
+        self.panes
+            .borrow()
+            .get(self.chosen.get())
+            .map(|pane| pane.key.clone())
+    }
+
+    /// Calls `each` with every photo shown.
+    pub fn for_each_pane(&self, mut each: impl FnMut(&Pane)) {
+        for pane in self.panes.borrow().iter() {
+            each(pane);
+        }
+    }
+
+    /// The photos compared, in the order they are shown.
+    pub fn keys(&self) -> Vec<(String, String)> {
+        self.panes
+            .borrow()
+            .iter()
+            .map(|pane| pane.key.clone())
+            .collect()
+    }
+
+    /// Lets go of the photos: decoded, they are large.
+    pub fn clear(&self) {
+        for pane in self.panes.take() {
+            self.rooms.remove(&pane.frame);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn photos_are_laid_out_in_as_many_rows_as_columns_or_one_less() {
+        let across: Vec<usize> = (1..=16).map(columns).collect();
+        assert_eq!(across, [1, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4]);
+    }
+
+    #[test]
+    fn only_a_few_photos_are_shown_with_all_their_pixels() {
+        assert_eq!(edge_for(2), None);
+        assert_eq!(edge_for(4), None);
+        assert_eq!(edge_for(5), Some(3200));
+        assert_eq!(edge_for(16), Some(3200));
+    }
+}

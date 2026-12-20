@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <!-- GTK looks for an application's own icons under its id, in "icons". -->
+  <gresource prefix="/fr/benjaminbellamy/rangee">
+    <file>icons/scalable/actions/rangee-choose-drive-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-develop-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-edit-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-health-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-import-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-network-drive-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-opensource-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-settings-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-tasks-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-keyword-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-tip-symbolic.svg</file>
+  </gresource>
+</gresources>

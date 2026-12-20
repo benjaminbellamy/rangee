@@ -1,0 +1,481 @@
+//! Everything that can happen in the window, from a click or from a worker
+//! thread, goes through one queue read by the main loop.
+
+use std::path::PathBuf;
+
+use async_channel::Sender;
+use rangee_core::glance::Glance;
+use rangee_core::scan::SourceFile;
+
+use crate::place::{Fold, Place};
+use crate::settings::OpenWith;
+
+/// What the user decides about the position photos could borrow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Decision {
+    /// Every photo of the list takes the position it is offered.
+    AcceptAll,
+    /// The selected photo takes it.
+    Accept,
+    /// The selected photo keeps no position and is not offered one again.
+    Refuse,
+}
+
+pub enum Message {
+    Go(Place),
+    Back,
+    Forward,
+    ToggleSidebar,
+    ToggleBookmark,
+    /// Opens the drawer on the named tab, or closes it if it shows that tab.
+    Drawer(&'static str),
+    FocusPrompt,
+    /// The cursor has just been put in the location field.
+    PromptEntered,
+    PromptChanged,
+    PromptActivated,
+    /// Moves the selection in the suggestions: +1 down, -1 up.
+    PromptMove(i32),
+    PromptClosed,
+    MountsChanged,
+    /// Asks which folder to open as a drive.
+    ChooseDrive,
+    /// A folder was picked: opens it, after asking if it holds no library yet.
+    DriveChosen(PathBuf),
+    OpenLibrary(PathBuf),
+    /// Drops a drive from the recent ones. Nothing on the drive changes.
+    /// Makes the active working drive not active any more.
+    CloseDrive,
+    /// Removes a working drive from the list of the home page.
+    RemoveDrive(PathBuf),
+    /// A network drive that is not connected was clicked: connect it.
+    ConnectDrive(PathBuf),
+    /// The system answered about connecting a network drive.
+    DriveConnected(PathBuf, Result<(), String>),
+    /// Ejects a source drive so that it can be unplugged safely.
+    EjectSource(PathBuf),
+    /// Asks which folder to import from.
+    ChooseSource,
+    SourceChosen(PathBuf),
+    /// Opens the Import page on the given card.
+    ImportFrom(PathBuf),
+    SourceSelected,
+    /// A line of the Import page was ticked or unticked.
+    DaysChanged,
+    StartImport,
+    /// The import was asked for again after the warning about an album name
+    /// that no line was given.
+    StartImportAsItIs,
+    StartVerify,
+    /// Opens the selected photo in the program chosen for this action.
+    OpenPhoto(OpenWith),
+    /// A photo was double-clicked: does what the settings say.
+    ActivatePhoto,
+    /// The program for an action was chosen, by its desktop id.
+    ProgramChosen(OpenWith, String),
+    DefaultActionChosen(OpenWith),
+    /// Another photo of the list was selected.
+    PhotoSelected,
+    /// What to do about the position photos of the list could borrow.
+    DecidePosition(Decision),
+    /// Asks where the selected photo was taken.
+    AskPosition,
+    /// The user typed where a photo was taken: coordinates or a place name.
+    PositionTyped {
+        album: String,
+        stem: String,
+        text: String,
+    },
+    /// The service answered where the place typed for a photo is; `None`
+    /// when it knows no such place.
+    PlaceFound {
+        album: String,
+        stem: String,
+        text: String,
+        result: Result<Option<(f64, f64)>, String>,
+    },
+    /// In the viewer: to the photo that many lines further in the list.
+    ViewerMove(i32),
+    CloseViewer,
+    /// Show, in the viewer, the next version of the photo: its exported
+    /// copies, then what the camera made.
+    ViewerVersion,
+    /// Render with darktable the photo the viewer shows.
+    RenderWithDarktable,
+    /// darktable has rendered a photo, or could not.
+    Rendered {
+        /// The album and the stem of the photo.
+        photo: (String, String),
+        /// The place of the copy in the album.
+        result: Result<String, String>,
+    },
+    /// The menu of a photo: show its files in the file manager.
+    ShowPhotoFiles,
+    /// Delete was pressed: the selected photos are marked to be moved to
+    /// the trash, or lose their mark when they all have it.
+    ToggleMark,
+    /// Move the marked photos of the list to the trash of their album.
+    TrashMarked,
+    /// Leave no photo of the list selected.
+    SelectNone,
+    /// Change what is said of these photos, each told by the relative path
+    /// of its folder and its name.
+    Annotate {
+        photos: Vec<(String, String)>,
+        change: rangee_core::albums::Change,
+    },
+    /// Keywords of photos were written to the drive: the list of the
+    /// keywords in use may have changed.
+    KeywordsWritten,
+    /// Give the selected photos this many stars.
+    SetStars(u8),
+    /// Give the selected photos this colour label, or take it away when
+    /// they all have it.
+    ToggleLabel(rangee_core::xmp::Label),
+    /// Take the mark away from every marked photo of the list.
+    UnmarkAll,
+    /// Show the trash of an album; without one, of the album being shown.
+    ShowTrash(Option<rangee_core::library_db::AlbumTarget>),
+    /// The trash window: put these photos back, each told by the folder
+    /// whose trash it is in and its name.
+    RestoreTrashed(Vec<(String, String)>),
+    /// The trash window: delete for good what it lists, once confirmed.
+    EmptyTrash,
+    EmptyTrashConfirmed,
+    /// The menu of an album: show its folder in the file manager.
+    OpenAlbumFolder(rangee_core::library_db::AlbumTarget),
+    /// The menu of the album tree: make a new album.
+    NewAlbum,
+    /// The name of the new album was typed.
+    NewAlbumNamed(String),
+    /// The menu of an album: give it another name.
+    RenameAlbum(rangee_core::library_db::AlbumTarget),
+    AlbumRenamed {
+        album: rangee_core::library_db::AlbumTarget,
+        name: String,
+    },
+    /// The menu of an album: delete it, once confirmed.
+    DeleteAlbum(rangee_core::library_db::AlbumTarget),
+    AlbumDeletionConfirmed(rangee_core::library_db::AlbumTarget),
+    /// Photos of the grid were dropped on a folder of the left panel: each
+    /// is told by the path of its album and its name.
+    PhotosDropped {
+        onto: rangee_core::library_db::AlbumTarget,
+        photos: Vec<(String, String)>,
+    },
+    /// Files were dropped on an album of the left panel.
+    FilesDropped {
+        album: rangee_core::library_db::AlbumTarget,
+        files: Vec<PathBuf>,
+    },
+    /// Files were dropped on the photos of the place being shown.
+    FilesDroppedHere(Vec<PathBuf>),
+    /// The dropped files have been looked at and can be imported.
+    DroppedRead {
+        root: PathBuf,
+        result: Result<Vec<rangee_core::import::Batch>, String>,
+    },
+    /// The right-click menu of a photo: copy it.
+    CopyPhoto,
+    /// The photo to copy has been decoded.
+    PhotoToCopy {
+        path: PathBuf,
+        result: Result<gtk::gdk::Texture, String>,
+    },
+    /// A photo was decoded for the viewer.
+    PhotoLoaded {
+        path: PathBuf,
+        result: Result<gtk::gdk::Texture, String>,
+    },
+    RebuildMaster,
+    About,
+    /// Asked to quit: confirmed first when a task is still running.
+    Quit,
+    /// Stops the running tasks, then quits; `resume` keeps those that can
+    /// start again for the next launch.
+    QuitStopping {
+        resume: bool,
+    },
+    /// Quits, whatever is running.
+    QuitNow,
+    /// How wide photos are to be shown in the grid.
+    ThumbWidthChosen(i32),
+    /// A frame of a film was made its small picture, and kept on the drive.
+    FilmPicture {
+        album: String,
+        stem: String,
+        jpeg: Vec<u8>,
+    },
+    /// Plays the film of the viewer, or stops it where it is.
+    PlayOrPause,
+    /// The grid shows a photo of an album whose small pictures are not in
+    /// memory.
+    PicturesWanted(String),
+    /// The small pictures of an album have been read for the `round`-th
+    /// filling of the photo grid: each with the stem of its photo.
+    SmallPictures {
+        round: u64,
+        album: String,
+        pictures: Vec<(String, Vec<u8>)>,
+    },
+    /// Albums of a drive lack small pictures: `photos` of them in all.
+    ThumbnailsWanted {
+        root: PathBuf,
+        albums: Vec<PathBuf>,
+        photos: usize,
+    },
+    /// Albums of a drive, told by their place on it, hold photos still to
+    /// measure: `photos` of them in all, none when every photo was.
+    MeasuresWanted {
+        root: PathBuf,
+        albums: Vec<rangee_core::library_db::AlbumTarget>,
+        photos: usize,
+    },
+    /// The measuring of photos ended; `complete` unless it was stopped or
+    /// failed.
+    Measured {
+        complete: bool,
+    },
+    /// What is left of an import stopped by quitting has been read again
+    /// from its origin.
+    ResumeImport {
+        root: PathBuf,
+        source: PathBuf,
+        card: bool,
+        delete_after: bool,
+        batches: Vec<rangee_core::import::Batch>,
+    },
+    DeleteDefaultChanged(bool),
+    /// The entry chosen in the list of themes, or of languages.
+    /// Removes the finished tasks from the drawer.
+    ClearTasks,
+    /// Empties the log.
+    ClearLog,
+    ThemeChosen(u32),
+    /// The desktop changed its main colour, or went dark or light.
+    ColoursChanged,
+    LanguageChosen(u32),
+    /// A rule of [`crate::settings::OTHER_XMP_RULES`] was chosen, by its
+    /// position.
+    OtherXmpChosen(u32),
+    /// Opens a web page in the browser.
+    OpenLink(&'static str),
+
+    // From worker threads and dialogs.
+    Log(String),
+    /// A line for the status strip as well as the log.
+    Notice(String),
+    Progress {
+        task: u64,
+        fraction: f64,
+        text: String,
+    },
+    Finished {
+        task: u64,
+        summary: String,
+        /// Something went wrong that the user should look at.
+        failed: bool,
+    },
+    Scanned {
+        source: PathBuf,
+        result: Result<Vec<SourceFile>, String>,
+    },
+    /// The previews of a line of the Import page have been read, each with
+    /// the file it comes from; `round` tells which scan they belong to.
+    Previews {
+        round: u64,
+        line: usize,
+        previews: Vec<(std::path::PathBuf, Option<rangee_core::metadata::Thumbnail>)>,
+    },
+    /// The camera preview of a photo alone in its circle on the map, asked
+    /// when the circles were made for the `round`-th time.
+    MapPicture {
+        round: u64,
+        photo: usize,
+        preview: rangee_core::metadata::Thumbnail,
+    },
+    /// The task that names the places of the drive's photos has ended;
+    /// `gave_up` when the service could not be reached.
+    PlacesNamed {
+        gave_up: bool,
+    },
+    /// The place of a line of the Import page has a name.
+    PlaceNamed {
+        round: u64,
+        line: usize,
+        name: String,
+    },
+    PlaceServiceChanged(String),
+    /// A category of the left panel, or a line with lines under it, is to
+    /// be folded or unfolded.
+    ToggleFold(Fold),
+    /// Whether a sound is played, chosen in the settings.
+    SoundChosen(crate::settings::Sound, bool),
+    /// The panel about the selected photos was dragged to this width.
+    InfoWidthChosen(i32),
+    /// The left panel was dragged to this width.
+    SidebarWidthChosen(i32),
+    /// The thermometer of a working drive: show its health reports.
+    ShowDriveHealth(PathBuf),
+    /// The thermometer of a memory card: show its health reports.
+    ShowCardHealth(PathBuf),
+    /// Read every file of a memory card, to tell which cannot be read.
+    CheckCardFiles(PathBuf),
+    /// Read a whole memory card, which asks for the administrator password.
+    CheckWholeCard(PathBuf),
+    /// A health report of the drive or card `of` was kept in `path`.
+    HealthReportSaved {
+        of: PathBuf,
+        path: PathBuf,
+    },
+    /// Make a new full health report of a drive.
+    HealthReport(PathBuf),
+    HealthReportRead {
+        root: PathBuf,
+        result: Result<String, crate::health::NoReport>,
+    },
+    /// Time to ask the working drive how it is.
+    CheckHealth,
+    /// What the working drive says of its health, and what in it is worth
+    /// a warning; nothing when the drive does not tell.
+    Health {
+        root: PathBuf,
+        result:
+            Result<Option<(rangee_core::health::Health, Vec<rangee_core::health::Worry>)>, String>,
+    },
+    /// Shows the selected photos side by side.
+    Compare,
+    /// Asks for the name of a person, or of a group of faces nobody named.
+    NamePeople(rangee_core::library_db::FaceSet),
+    /// Asks which person the faces of a set are to be merged with.
+    MergePeople(rangee_core::library_db::FaceSet),
+    /// The name asked for was typed, or the person to merge with chosen.
+    PeopleNamed {
+        set: rangee_core::library_db::FaceSet,
+        name: String,
+    },
+    /// Sets all the faces of a set aside, or takes them back.
+    PeopleAside(rangee_core::library_db::FaceSet, bool),
+    /// Gives the name typed on the page of faces to its faces.
+    FacesName,
+    /// Shows the photos of the person whose faces are shown.
+    FacesPhotos,
+    /// The faces that may be of the person shown are theirs.
+    FacesConfirm,
+    /// The selected faces are not of the person shown.
+    FacesRefuse,
+    /// Sets the selected faces aside, or takes them back.
+    FacesAside(bool),
+    /// Small pictures of faces were read, for the `round`-th showing.
+    FacePicturesLoaded {
+        round: u64,
+        pictures: Vec<(
+            rangee_core::library_db::FaceKey,
+            Result<gtk::gdk::Texture, String>,
+        )>,
+    },
+    /// What is said of faces changed on the drive; `go` is where to go
+    /// when the page shown is of faces that are no longer together.
+    PeopleChanged {
+        go: Option<Place>,
+    },
+    /// Asks the model for a caption and keywords for the selected photos.
+    Describe,
+    /// The describing of photos ended.
+    Described,
+    /// Where Ollama answers, as typed in the settings.
+    DescribeAddressChanged(String),
+    /// Asks Ollama again which models it holds.
+    ListDescribeModels,
+    /// The models that can describe photos held by Ollama at `address`,
+    /// or why they could not be listed.
+    DescribeModelsListed {
+        address: String,
+        result: Result<Vec<String>, String>,
+    },
+    DescribeModelChosen(String),
+    /// The language models write in, as typed in the settings.
+    DescribeLanguageChanged(String),
+    /// Whether photos are described without being asked after an import.
+    DescribeByItselfChosen(bool),
+    /// A photo of those compared was decoded, for the `round`-th showing.
+    CompareLoaded {
+        round: u64,
+        path: PathBuf,
+        result: Result<gtk::gdk::Texture, String>,
+    },
+    /// Makes one of the photos compared, told by its place, the one the
+    /// keys act on.
+    CompareChoose(usize),
+    /// Goes back from the photos compared to the list.
+    CloseCompare,
+    /// Whether, of the photos that look alike, only the best is shown.
+    FoldAlikeChosen(bool),
+    /// How many bits the fingerprints of photos that look alike may differ by.
+    AlikeLimitChosen(u32),
+    /// Shows all the photos of a group of photos that look alike, told by
+    /// its first photo, or only the best of them again.
+    ToggleAlike((String, String)),
+    /// An import ended with every file on the drive.
+    ImportDone,
+    /// Whether photos without a position borrow one when importing.
+    BorrowPositionsChosen(bool),
+    /// How many minutes apart, at most, a photo may borrow a position.
+    BorrowMinutesChosen(u32),
+    /// The cross of the album tag of a line of the Import page was clicked.
+    UnassignAlbum(usize),
+    /// The pointer, button held and brush idle, is this far down the table
+    /// of lines of the Import page; `begins_at` is how far across it was
+    /// pressed, when this is the press.
+    SelectStroke {
+        begins_at: Option<f64>,
+        down: f64,
+    },
+    /// The column of the previews on the Import page is this wide.
+    PreviewRoom(i32),
+    /// Ctrl+I: shows the panel about the selected photo, or hides it.
+    ToggleInfo,
+    /// The button of that panel was pressed in or out.
+    ShowInfo(bool),
+    /// What the camera wrote in the file at `path` has been read.
+    PhotoInfo {
+        /// Which filling of the panel asked for it.
+        round: u64,
+        /// One for each selected photo.
+        result: Result<Vec<rangee_core::metadata::Details>, String>,
+        /// When a single photo is selected: every field of its EXIF
+        /// block, by name.
+        fields: Vec<(String, String)>,
+    },
+    /// How wide the photo grid is.
+    GridRoom(i32),
+    /// The photo grid was scrolled.
+    GridScrolled,
+    /// The album name of the Import page's brush was edited.
+    AlbumNameTyped,
+    /// The album brush passed over the Import page's lines, this far down
+    /// their table.
+    PaintAlbum(f64),
+    /// A second has passed: the times of the running tasks are due.
+    TaskClock,
+    /// The order of the Import page's lines was chosen: by place, or by date.
+    ImportOrderChosen {
+        by_place: bool,
+    },
+    /// What the home page shows of a drive or a card has been read.
+    Glanced {
+        root: PathBuf,
+        /// Which round of reading this answers; older rounds are stale.
+        round: u64,
+        result: Result<Glance, String>,
+    },
+    LibraryChanged,
+    /// Files may have left the origin: an import with deletion has ended.
+    SourceChanged,
+}
+
+pub fn post(sender: &Sender<Message>, message: Message) {
+    // The queue is unbounded, so this never waits. It only fails once the
+    // window is gone, when there is nobody left to tell.
+    let _ = sender.send_blocking(message);
+}

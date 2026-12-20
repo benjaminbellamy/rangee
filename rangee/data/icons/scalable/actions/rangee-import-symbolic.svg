@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A memory card, an arrow, a hard disk. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M0 5.5 1.5 4H5v8H0zM1.9 5h.8v1.6h-.8zM3.3 5h.8v1.6h-.8zM5.8 7.4h2V6l2.2 2-2.2 2V8.6h-2zM11.5 3.5H15a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM11.5 4.5v7H15v-7zM13.25 6a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM12 9.8h2.5v.8H12z"/>
+</svg>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A hard disk that two triangles point to, one on each side. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M5 3h6a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM5 4v8h6V4zM8 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM6 10.2h4v.9H6zM0 6l3 2-3 2zM16 6l-3 2 3 2z"/>
+</svg>

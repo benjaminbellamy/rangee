@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A box of disks on a network cable: a working drive reached through the network. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M5 0h6a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H8.5V12h1v1.5H15v1H9.5V16h-3v-1.500H1v-1h5.5V12h1v-1.500H5a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zM5 1a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM5.500 2.500h5v1h-5zM5.500 4.750h5v1h-5zM5.500 7h1.200v1.200H5.500z"/>
+</svg>

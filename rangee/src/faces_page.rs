@@ -1,0 +1,290 @@
+//! The page that shows the faces of a person, or of a group of faces
+//! nobody named yet, and lets the user say whose they are.
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use async_channel::Sender;
+use gettextrs::gettext as tr;
+use gtk::gdk;
+use gtk::prelude::*;
+use rangee_core::library_db::{FaceKey, FaceSet, ListedFace};
+
+use crate::message::{Message, post};
+use crate::place::Place;
+
+/// The side of the picture of a face on the page, in pixels.
+const SIDE: i32 = 120;
+
+pub struct FacesPage {
+    pub root: gtk::Box,
+    title: gtk::Label,
+    name: gtk::Entry,
+    photos: gtk::Button,
+    confirm: gtk::Button,
+    refuse: gtk::Button,
+    set_aside: gtk::Button,
+    take_back: gtk::Button,
+    faces: gtk::FlowBox,
+    /// The faces shown, in the order of the page.
+    shown: RefCell<Vec<ListedFace>>,
+    pictures: RefCell<HashMap<FaceKey, gtk::Picture>>,
+}
+
+fn button(
+    sender: &Sender<Message>,
+    label: String,
+    tooltip: String,
+    message: impl Fn() -> Message + 'static,
+) -> gtk::Button {
+    let button = gtk::Button::with_label(&label);
+    button.add_css_class("flat");
+    button.set_tooltip_text(Some(&tooltip));
+    let pressed = sender.clone();
+    button.connect_clicked(move |_| post(&pressed, message()));
+    button
+}
+
+impl FacesPage {
+    pub fn new(sender: &Sender<Message>) -> FacesPage {
+        let title = gtk::Label::new(None);
+        title.set_xalign(0.0);
+        title.set_hexpand(true);
+        title.add_css_class("title-3");
+        let name = gtk::Entry::new();
+        name.set_placeholder_text(Some(&tr("Name of the person")));
+        name.set_width_chars(24);
+        let typed = sender.clone();
+        name.connect_activate(move |_| post(&typed, Message::FacesName));
+        let give_name = button(
+            sender,
+            tr("Name"),
+            tr(
+                "Give this name to the selected faces, or to all the faces of the page when none is selected",
+            ),
+            || Message::FacesName,
+        );
+        let photos = button(
+            sender,
+            tr("Photos"),
+            tr("Show the photos of this person"),
+            || Message::FacesPhotos,
+        );
+        let confirm = button(
+            sender,
+            tr("Yes, it is"),
+            tr("The selected faces marked “?” are this person; all of them when none is selected"),
+            || Message::FacesConfirm,
+        );
+        let refuse = button(
+            sender,
+            tr("No, it is not"),
+            tr("The selected faces are not this person: they will not be proposed again"),
+            || Message::FacesRefuse,
+        );
+        let set_aside = button(
+            sender,
+            tr("Set aside"),
+            tr(
+                "The selected faces are not faces, or nobody to name: they are no longer listed among people",
+            ),
+            || Message::FacesAside(true),
+        );
+        let take_back = button(
+            sender,
+            tr("Take back"),
+            tr("List the selected faces among people again; all of them when none is selected"),
+            || Message::FacesAside(false),
+        );
+        let bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        bar.set_margin_top(8);
+        bar.set_margin_bottom(8);
+        bar.set_margin_start(12);
+        bar.set_margin_end(12);
+        bar.append(&title);
+        bar.append(&name);
+        bar.append(&give_name);
+        bar.append(&photos);
+        bar.append(&confirm);
+        bar.append(&refuse);
+        bar.append(&set_aside);
+        bar.append(&take_back);
+
+        let faces = gtk::FlowBox::new();
+        faces.set_selection_mode(gtk::SelectionMode::Multiple);
+        faces.set_valign(gtk::Align::Start);
+        faces.set_homogeneous(true);
+        faces.set_max_children_per_line(40);
+        faces.set_row_spacing(4);
+        faces.set_column_spacing(4);
+        faces.set_margin_start(12);
+        faces.set_margin_end(12);
+        let scroller = gtk::ScrolledWindow::new();
+        scroller.set_vexpand(true);
+        scroller.set_child(Some(&faces));
+
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        root.append(&bar);
+        root.append(&scroller);
+        FacesPage {
+            root,
+            title,
+            name,
+            photos,
+            confirm,
+            refuse,
+            set_aside,
+            take_back,
+            faces,
+            shown: RefCell::default(),
+            pictures: RefCell::default(),
+        }
+    }
+
+    /// Shows the faces of a set, their pictures still to come.
+    pub fn show(&self, set: &FaceSet, title: &str, faces: Vec<ListedFace>) {
+        self.title.set_text(title);
+        let person = matches!(set, FaceSet::Person(_));
+        let aside = *set == FaceSet::SetAside;
+        self.name.set_text(match set {
+            FaceSet::Person(name) => name,
+            _ => "",
+        });
+        self.photos
+            .set_visible(person && faces.iter().any(|face| !face.maybe));
+        self.confirm
+            .set_visible(person && faces.iter().any(|face| face.maybe));
+        self.refuse.set_visible(person);
+        self.set_aside.set_visible(!aside);
+        self.take_back.set_visible(aside);
+        self.faces.remove_all();
+        let mut pictures = HashMap::new();
+        for face in &faces {
+            let picture = gtk::Picture::new();
+            picture.set_size_request(SIDE, SIDE);
+            picture.set_can_shrink(true);
+            picture.set_content_fit(gtk::ContentFit::Cover);
+            let tile = gtk::Overlay::new();
+            tile.set_child(Some(&picture));
+            tile.set_tooltip_text(Some(&format!("{}/{}", face.key.0, face.key.1)));
+            if face.maybe {
+                let mark = gtk::Label::new(Some("?"));
+                mark.add_css_class("badge");
+                mark.set_halign(gtk::Align::End);
+                mark.set_valign(gtk::Align::Start);
+                mark.set_margin_top(4);
+                mark.set_margin_end(4);
+                tile.add_overlay(&mark);
+            }
+            self.faces.insert(&tile, -1);
+            pictures.insert(face.key.clone(), picture);
+        }
+        *self.pictures.borrow_mut() = pictures;
+        *self.shown.borrow_mut() = faces;
+    }
+
+    pub fn set_picture(&self, key: &FaceKey, picture: &gdk::Texture) {
+        if let Some(shown) = self.pictures.borrow().get(key) {
+            shown.set_paintable(Some(picture));
+        }
+    }
+
+    /// The name typed, without the spaces around it.
+    pub fn name(&self) -> String {
+        self.name.text().trim().to_string()
+    }
+
+    pub fn all(&self) -> Vec<ListedFace> {
+        self.shown.borrow().clone()
+    }
+
+    pub fn selected(&self) -> Vec<ListedFace> {
+        let shown = self.shown.borrow();
+        self.faces
+            .selected_children()
+            .iter()
+            .filter_map(|child| shown.get(child.index() as usize).cloned())
+            .collect()
+    }
+}
+
+/// The page of the people of a drive: one face each, with their name. A
+/// click on one goes to the place it stands for.
+pub struct PeoplePage {
+    pub root: gtk::Box,
+    tiles: gtk::FlowBox,
+    places: Rc<RefCell<Vec<Place>>>,
+    pictures: RefCell<HashMap<FaceKey, gtk::Picture>>,
+}
+
+impl PeoplePage {
+    pub fn new(sender: &Sender<Message>) -> PeoplePage {
+        let title = gtk::Label::new(Some(&tr("People")));
+        title.set_xalign(0.0);
+        title.add_css_class("title-3");
+        title.set_margin_top(8);
+        title.set_margin_bottom(8);
+        title.set_margin_start(12);
+        let tiles = gtk::FlowBox::new();
+        tiles.set_selection_mode(gtk::SelectionMode::None);
+        tiles.set_activate_on_single_click(true);
+        tiles.set_valign(gtk::Align::Start);
+        tiles.set_homogeneous(true);
+        tiles.set_max_children_per_line(40);
+        tiles.set_row_spacing(8);
+        tiles.set_column_spacing(4);
+        tiles.set_margin_start(12);
+        tiles.set_margin_end(12);
+        let places: Rc<RefCell<Vec<Place>>> = Rc::default();
+        let (sender, known) = (sender.clone(), places.clone());
+        tiles.connect_child_activated(move |_, child| {
+            if let Some(place) = known.borrow().get(child.index() as usize) {
+                post(&sender, Message::Go(place.clone()));
+            }
+        });
+        let scroller = gtk::ScrolledWindow::new();
+        scroller.set_vexpand(true);
+        scroller.set_child(Some(&tiles));
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        root.append(&title);
+        root.append(&scroller);
+        PeoplePage {
+            root,
+            tiles,
+            places,
+            pictures: RefCell::default(),
+        }
+    }
+
+    /// Shows the people: for each, what they are called, the face that
+    /// stands for them and where a click leads. Pictures are still to come.
+    pub fn show(&self, people: Vec<(String, FaceKey, Place)>) {
+        self.tiles.remove_all();
+        let mut pictures = HashMap::new();
+        let mut places = Vec::new();
+        for (label, face, place) in people {
+            let picture = gtk::Picture::new();
+            picture.set_size_request(SIDE, SIDE);
+            picture.set_can_shrink(true);
+            picture.set_content_fit(gtk::ContentFit::Cover);
+            let name = gtk::Label::new(Some(&label));
+            name.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            name.set_max_width_chars(14);
+            let tile = gtk::Box::new(gtk::Orientation::Vertical, 4);
+            tile.append(&picture);
+            tile.append(&name);
+            self.tiles.insert(&tile, -1);
+            pictures.insert(face, picture);
+            places.push(place);
+        }
+        *self.pictures.borrow_mut() = pictures;
+        *self.places.borrow_mut() = places;
+    }
+
+    pub fn set_picture(&self, key: &FaceKey, picture: &gdk::Texture) {
+        if let Some(shown) = self.pictures.borrow().get(key) {
+            shown.set_paintable(Some(picture));
+        }
+    }
+}

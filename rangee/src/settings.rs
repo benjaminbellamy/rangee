@@ -1,0 +1,653 @@
+//! Preferences kept on the computer. Nothing about the photos is stored here.
+
+use std::path::{Path, PathBuf};
+
+use gtk::glib;
+use rangee_core::places::DEFAULT_SERVICE;
+use rangee_core::quality::{LOOSEST_ALIKE_LIMIT, USUAL_ALIKE_LIMIT};
+
+const GROUP: &str = "rangee";
+const DELETE_FROM_CARD_DEFAULT: &str = "delete-from-card-default";
+const RECENT_DRIVES: &str = "recent-drives";
+const HIDDEN_DRIVES: &str = "hidden-drives";
+const ACTIVE_DRIVE: &str = "active-drive";
+const MAX_RECENT_DRIVES: usize = 8;
+const VERIFY_STARTED: &str = "verify-started";
+const THEME: &str = "theme";
+const LANGUAGE: &str = "language";
+const DEFAULT_ACTION: &str = "default-action";
+const PLACE_SERVICE: &str = "place-service";
+const IMPORT_BY_PLACE: &str = "import-by-place";
+const BORROW_POSITIONS: &str = "borrow-positions";
+const BORROW_MINUTES: &str = "borrow-positions-minutes";
+const THUMB_WIDTH: &str = "thumb-width";
+const SIDEBAR_WIDTH: &str = "sidebar-width";
+const INFO_WIDTH: &str = "info-width";
+const INFO_SHOWN: &str = "info-shown";
+const FOLD_ALIKE: &str = "fold-alike";
+const ALIKE_LIMIT: &str = "alike-limit";
+const DESCRIBE_ADDRESS: &str = "describe-address";
+const DESCRIBE_MODEL: &str = "describe-model";
+const DESCRIBE_LANGUAGE: &str = "describe-language";
+const DESCRIBE_BY_ITSELF: &str = "describe-by-itself";
+/// The language models write in until the user names another.
+const USUAL_DESCRIBE_LANGUAGE: &str = "English";
+
+/// What Rangée tells with a sound, for who is not looking at it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sound {
+    /// An import ended and every file is on the drive: the source drive
+    /// can be changed for the next one.
+    ImportDone,
+    /// A task ended with something to look at.
+    Error,
+}
+
+impl Sound {
+    fn key(self) -> &'static str {
+        match self {
+            Sound::ImportDone => "sound-import-done",
+            Sound::Error => "sound-on-error",
+        }
+    }
+
+    /// The sound of the system's sound theme that says it.
+    pub fn file(self) -> &'static str {
+        match self {
+            Sound::ImportDone => "/usr/share/sounds/freedesktop/stereo/complete.oga",
+            Sound::Error => "/usr/share/sounds/freedesktop/stereo/dialog-error.oga",
+        }
+    }
+}
+/// How wide a photo may be shown in the grid, in pixels of the application.
+pub const THUMB_WIDTHS: std::ops::RangeInclusive<i32> = 120..=480;
+const USUAL_THUMB_WIDTH: i32 = 240;
+/// How narrow the left panel may be made, and how wide it is at first.
+pub const NARROWEST_SIDEBAR: i32 = 160;
+const USUAL_SIDEBAR_WIDTH: i32 = 240;
+/// The same for the panel about the selected photos.
+pub const NARROWEST_INFO: i32 = 220;
+const USUAL_INFO_WIDTH: i32 = 300;
+/// How far apart in time, at most, two photos may be for one to take the
+/// position of the other, until the user chooses.
+const USUAL_BORROW_MINUTES: u32 = 60;
+pub const MAX_BORROW_MINUTES: u32 = 24 * 60;
+
+/// The first of each list is the default: follow the system.
+pub const THEMES: [&str; 3] = ["auto", "dark", "light"];
+pub const LANGUAGES: [&str; 7] = ["auto", "en", "fr", "de", "es", "it", "nl"];
+/// What is done with what the XMP file of other software, such as
+/// darktable's, says of a photo: fill what the photo does not have, let
+/// the latest file win, or only show it.
+pub const OTHER_XMP_RULES: [&str; 3] = ["fill", "latest", "show"];
+const OTHER_XMP: &str = "other-xmp";
+
+/// What can be done with a photo in another program.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OpenWith {
+    /// Show it in Rangée itself.
+    Here,
+    /// Develop its raw file.
+    Raw,
+    /// Edit it.
+    Edit,
+    /// Look at it.
+    View,
+}
+
+impl OpenWith {
+    /// The first is what a double click does until the user chooses.
+    pub const ALL: [OpenWith; 4] = [
+        OpenWith::Here,
+        OpenWith::Raw,
+        OpenWith::Edit,
+        OpenWith::View,
+    ];
+    /// The actions done by another program, which the user chooses.
+    pub const EXTERNAL: [OpenWith; 3] = [OpenWith::Raw, OpenWith::Edit, OpenWith::View];
+
+    /// How it is written in the settings file.
+    pub fn key(self) -> &'static str {
+        match self {
+            OpenWith::Here => "here",
+            OpenWith::Raw => "raw",
+            OpenWith::Edit => "edit",
+            OpenWith::View => "view",
+        }
+    }
+
+    /// Part of the name of the program used until the user chooses one;
+    /// none for what Rangée does itself.
+    pub fn usual_program(self) -> Option<&'static str> {
+        match self {
+            OpenWith::Here => None,
+            OpenWith::Raw => Some("darktable"),
+            OpenWith::Edit => Some("gimp"),
+            OpenWith::View => Some("loupe"),
+        }
+    }
+}
+
+pub struct Settings {
+    file: glib::KeyFile,
+    path: PathBuf,
+}
+
+impl Settings {
+    pub fn load() -> Result<Settings, glib::Error> {
+        let path = glib::user_config_dir().join("rangee").join("settings.ini");
+        let file = glib::KeyFile::new();
+        if path.exists() {
+            file.load_from_file(&path, glib::KeyFileFlags::NONE)?;
+        }
+        Ok(Settings { file, path })
+    }
+
+    fn save(&self) -> Result<(), glib::Error> {
+        if let Some(dir) = self.path.parent() {
+            std::fs::create_dir_all(dir).map_err(|error| {
+                glib::Error::new(
+                    glib::FileError::Failed,
+                    &format!("{}: {error}", dir.display()),
+                )
+            })?;
+        }
+        self.file.save_to_file(&self.path)
+    }
+
+    /// Whether a new import starts with "delete from the card" ticked.
+    pub fn delete_from_card_default(&self) -> bool {
+        // Absent until the user chooses: off.
+        self.file
+            .boolean(GROUP, DELETE_FROM_CARD_DEFAULT)
+            .unwrap_or(false)
+    }
+
+    pub fn set_delete_from_card_default(&self, value: bool) -> Result<(), glib::Error> {
+        self.file
+            .set_boolean(GROUP, DELETE_FROM_CARD_DEFAULT, value);
+        self.save()
+    }
+
+    /// The folders opened as drives, the latest first. Only their paths are
+    /// kept here.
+    pub fn recent_drives(&self) -> Vec<PathBuf> {
+        self.paths(RECENT_DRIVES)
+    }
+
+    /// The working drives removed from the list: a plugged drive that holds
+    /// photos filed by Rangée is listed by itself, unless it is here.
+    pub fn hidden_drives(&self) -> Vec<PathBuf> {
+        self.paths(HIDDEN_DRIVES)
+    }
+
+    fn paths(&self, key: &str) -> Vec<PathBuf> {
+        // Absent until a drive is opened or removed: none.
+        match self.file.string(GROUP, key) {
+            Ok(text) => text.lines().map(PathBuf::from).collect(),
+            Err(_) => Vec::new(),
+        }
+    }
+
+    fn set_paths(&self, key: &str, paths: &[PathBuf]) {
+        // One path per line; the key file escapes the line breaks.
+        let text: Vec<String> = paths
+            .iter()
+            .map(|path| path.to_string_lossy().into_owned())
+            .collect();
+        self.file.set_string(GROUP, key, &text.join("\n"));
+    }
+
+    /// Opening a drive lists it first, and lists it again if it was removed.
+    pub fn remember_drive(&self, drive: &Path) -> Result<(), glib::Error> {
+        self.set_paths(ACTIVE_DRIVE, &[drive.to_path_buf()]);
+        self.set_paths(
+            RECENT_DRIVES,
+            &with_most_recent(self.recent_drives(), drive),
+        );
+        self.set_paths(HIDDEN_DRIVES, &without(self.hidden_drives(), drive));
+        self.save()
+    }
+
+    /// The working drive that was active when Rangée was last used, if one
+    /// was: the one to use again at the next launch.
+    pub fn active_drive(&self) -> Option<PathBuf> {
+        self.paths(ACTIVE_DRIVE).into_iter().next()
+    }
+
+    /// Remembers that no working drive is active.
+    pub fn no_active_drive(&self) -> Result<(), glib::Error> {
+        self.set_paths(ACTIVE_DRIVE, &[]);
+        self.save()
+    }
+
+    /// Removes a drive from the list. Nothing on the drive changes.
+    pub fn forget_drive(&self, drive: &Path) -> Result<(), glib::Error> {
+        if self.active_drive().as_deref() == Some(drive) {
+            self.set_paths(ACTIVE_DRIVE, &[]);
+        }
+        self.set_paths(RECENT_DRIVES, &without(self.recent_drives(), drive));
+        let mut hidden = without(self.hidden_drives(), drive);
+        hidden.push(drive.to_path_buf());
+        self.set_paths(HIDDEN_DRIVES, &hidden);
+        self.save()
+    }
+
+    /// One of [`THEMES`].
+    pub fn theme(&self) -> &'static str {
+        known(self.file.string(GROUP, THEME).ok().as_deref(), &THEMES)
+    }
+
+    pub fn set_theme(&self, theme: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, THEME, theme);
+        self.save()
+    }
+
+    /// One of [`OTHER_XMP_RULES`].
+    pub fn other_xmp(&self) -> &'static str {
+        known(
+            self.file.string(GROUP, OTHER_XMP).ok().as_deref(),
+            &OTHER_XMP_RULES,
+        )
+    }
+
+    pub fn set_other_xmp(&self, rule: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, OTHER_XMP, rule);
+        self.save()
+    }
+
+    /// The rule chosen, as the library takes it.
+    pub fn other_sidecar_rule(&self) -> rangee_core::albums::OtherSidecarRule {
+        use rangee_core::albums::OtherSidecarRule;
+        match self.other_xmp() {
+            "latest" => OtherSidecarRule::LatestWins,
+            "show" => OtherSidecarRule::ShowOnly,
+            _ => OtherSidecarRule::FillEmpty,
+        }
+    }
+
+    /// One of [`LANGUAGES`].
+    pub fn language(&self) -> &'static str {
+        known(
+            self.file.string(GROUP, LANGUAGE).ok().as_deref(),
+            &LANGUAGES,
+        )
+    }
+
+    pub fn set_language(&self, language: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, LANGUAGE, language);
+        self.save()
+    }
+
+    /// The desktop id of the program chosen for an action, if one was.
+    pub fn program(&self, action: OpenWith) -> Option<String> {
+        self.file
+            .string(GROUP, &program_key(action))
+            .ok()
+            .map(|id| id.to_string())
+    }
+
+    pub fn set_program(&self, action: OpenWith, id: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, &program_key(action), id);
+        self.save()
+    }
+
+    /// What a double click on a photo does.
+    pub fn default_action(&self) -> OpenWith {
+        action_named(self.file.string(GROUP, DEFAULT_ACTION).ok().as_deref())
+    }
+
+    pub fn set_default_action(&self, action: OpenWith) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, DEFAULT_ACTION, action.key());
+        self.save()
+    }
+
+    /// Whether the Import page lists by place then date, rather than by date
+    /// then place.
+    pub fn import_by_place(&self) -> bool {
+        // Absent until the user chooses: by date.
+        self.file.boolean(GROUP, IMPORT_BY_PLACE).unwrap_or(false)
+    }
+
+    pub fn set_import_by_place(&self, by_place: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, IMPORT_BY_PLACE, by_place);
+        self.save()
+    }
+
+    /// The address of the service asked for place names. Empty: none is
+    /// asked. Absent until the user changes it: the public OpenStreetMap one.
+    pub fn place_service(&self) -> String {
+        self.file
+            .string(GROUP, PLACE_SERVICE)
+            .map_or_else(|_| DEFAULT_SERVICE.to_string(), |text| text.to_string())
+    }
+
+    pub fn set_place_service(&self, service: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, PLACE_SERVICE, service);
+        self.save()
+    }
+
+    /// Whether, when importing, a photo that does not say where it was taken
+    /// takes the position of the photo nearest in time.
+    pub fn borrow_positions(&self) -> bool {
+        // Absent until the user chooses: on.
+        self.file.boolean(GROUP, BORROW_POSITIONS).unwrap_or(true)
+    }
+
+    pub fn set_borrow_positions(&self, borrow: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, BORROW_POSITIONS, borrow);
+        self.save()
+    }
+
+    /// Whether the panel that tells about the selected photo is shown.
+    pub fn info_shown(&self) -> bool {
+        // Absent until the user opens it: closed.
+        self.file.boolean(GROUP, INFO_SHOWN).unwrap_or(false)
+    }
+
+    pub fn set_info_shown(&self, shown: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, INFO_SHOWN, shown);
+        self.save()
+    }
+
+    /// Whether, of the photos that look alike, only the best is shown.
+    pub fn fold_alike(&self) -> bool {
+        // Absent until the user chooses: every photo is shown.
+        self.file.boolean(GROUP, FOLD_ALIKE).unwrap_or(false)
+    }
+
+    pub fn set_fold_alike(&self, fold: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, FOLD_ALIKE, fold);
+        self.save()
+    }
+
+    /// How many bits the fingerprints of two photos that look alike may
+    /// differ by.
+    pub fn alike_limit(&self) -> u32 {
+        // Absent, or written by hand as something else: the usual limit.
+        self.file
+            .integer(GROUP, ALIKE_LIMIT)
+            .ok()
+            .and_then(|limit| u32::try_from(limit).ok())
+            .filter(|limit| *limit <= LOOSEST_ALIKE_LIMIT)
+            .unwrap_or(USUAL_ALIKE_LIMIT)
+    }
+
+    pub fn set_alike_limit(&self, limit: u32) -> Result<(), glib::Error> {
+        self.file.set_integer(GROUP, ALIKE_LIMIT, limit as i32);
+        self.save()
+    }
+
+    /// Where Ollama, which runs the models that describe photos, answers.
+    pub fn describe_address(&self) -> String {
+        text_or(
+            self.file.string(GROUP, DESCRIBE_ADDRESS).ok().as_deref(),
+            rangee_core::describe::USUAL_ADDRESS,
+        )
+    }
+
+    pub fn set_describe_address(&self, address: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, DESCRIBE_ADDRESS, address);
+        self.save()
+    }
+
+    /// The model asked to describe photos; empty until one is chosen.
+    pub fn describe_model(&self) -> String {
+        self.file
+            .string(GROUP, DESCRIBE_MODEL)
+            .map(|model| model.trim().to_string())
+            .unwrap_or_default()
+    }
+
+    pub fn set_describe_model(&self, model: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, DESCRIBE_MODEL, model);
+        self.save()
+    }
+
+    /// The language models are asked to write in, by its English name.
+    pub fn describe_language(&self) -> String {
+        text_or(
+            self.file.string(GROUP, DESCRIBE_LANGUAGE).ok().as_deref(),
+            USUAL_DESCRIBE_LANGUAGE,
+        )
+    }
+
+    pub fn set_describe_language(&self, language: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, DESCRIBE_LANGUAGE, language);
+        self.save()
+    }
+
+    /// Whether, after an import, the photos no model was asked about are
+    /// described without being asked.
+    pub fn describe_by_itself(&self) -> bool {
+        // Absent until the user chooses: only when they ask.
+        self.file
+            .boolean(GROUP, DESCRIBE_BY_ITSELF)
+            .unwrap_or(false)
+    }
+
+    pub fn set_describe_by_itself(&self, by_itself: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, DESCRIBE_BY_ITSELF, by_itself);
+        self.save()
+    }
+
+    /// Whether `sound` is played when what it tells happens.
+    pub fn sound(&self, sound: Sound) -> bool {
+        // Absent until the user chooses: on.
+        self.file.boolean(GROUP, sound.key()).unwrap_or(true)
+    }
+
+    pub fn set_sound(&self, sound: Sound, played: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, sound.key(), played);
+        self.save()
+    }
+
+    /// How many minutes apart, at most, those two photos may be.
+    pub fn borrow_minutes(&self) -> u32 {
+        // Absent, or written by hand as something else: the usual delay.
+        self.file
+            .integer(GROUP, BORROW_MINUTES)
+            .ok()
+            .and_then(|minutes| u32::try_from(minutes).ok())
+            .filter(|minutes| (1..=MAX_BORROW_MINUTES).contains(minutes))
+            .unwrap_or(USUAL_BORROW_MINUTES)
+    }
+
+    pub fn set_borrow_minutes(&self, minutes: u32) -> Result<(), glib::Error> {
+        self.file.set_integer(GROUP, BORROW_MINUTES, minutes as i32);
+        self.save()
+    }
+
+    /// How wide the left panel is.
+    pub fn sidebar_width(&self) -> i32 {
+        // Absent, or written by hand as something too narrow: the usual
+        // width.
+        self.file
+            .integer(GROUP, SIDEBAR_WIDTH)
+            .ok()
+            .filter(|width| *width >= NARROWEST_SIDEBAR)
+            .unwrap_or(USUAL_SIDEBAR_WIDTH)
+    }
+
+    pub fn set_sidebar_width(&self, width: i32) -> Result<(), glib::Error> {
+        self.file.set_integer(GROUP, SIDEBAR_WIDTH, width);
+        self.save()
+    }
+
+    /// How wide the panel about the selected photos is.
+    pub fn info_width(&self) -> i32 {
+        self.file
+            .integer(GROUP, INFO_WIDTH)
+            .ok()
+            .filter(|width| *width >= NARROWEST_INFO)
+            .unwrap_or(USUAL_INFO_WIDTH)
+    }
+
+    pub fn set_info_width(&self, width: i32) -> Result<(), glib::Error> {
+        self.file.set_integer(GROUP, INFO_WIDTH, width);
+        self.save()
+    }
+
+    /// How wide a photo is shown in the grid.
+    pub fn thumb_width(&self) -> i32 {
+        // Absent, or written by hand as something else: the usual width.
+        self.file
+            .integer(GROUP, THUMB_WIDTH)
+            .ok()
+            .filter(|width| THUMB_WIDTHS.contains(width))
+            .unwrap_or(USUAL_THUMB_WIDTH)
+    }
+
+    pub fn set_thumb_width(&self, width: i32) -> Result<(), glib::Error> {
+        self.file.set_integer(GROUP, THUMB_WIDTH, width);
+        self.save()
+    }
+
+    /// When the check that "resume" continues was started.
+    pub fn verify_started(&self) -> Option<String> {
+        self.file
+            .string(GROUP, VERIFY_STARTED)
+            .ok()
+            .map(|text| text.to_string())
+    }
+
+    pub fn set_verify_started(&self, when: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, VERIFY_STARTED, when);
+        self.save()
+    }
+}
+
+/// The choice as written in the list, or the list's first entry when the
+/// setting is absent or was written by hand as something else.
+fn known(value: Option<&str>, choices: &[&'static str]) -> &'static str {
+    choices
+        .iter()
+        .find(|choice| Some(**choice) == value)
+        .copied()
+        .unwrap_or(choices[0])
+}
+
+fn program_key(action: OpenWith) -> String {
+    format!("program-{}", action.key())
+}
+
+/// The action written that way, or the first one when the setting is absent
+/// or was written by hand as something else.
+fn action_named(value: Option<&str>) -> OpenWith {
+    OpenWith::ALL
+        .into_iter()
+        .find(|action| Some(action.key()) == value)
+        .unwrap_or(OpenWith::ALL[0])
+}
+
+fn without(mut drives: Vec<PathBuf>, drive: &Path) -> Vec<PathBuf> {
+    drives.retain(|known| known != drive);
+    drives
+}
+
+/// The language to ask place names in: the first the system lists, without
+/// its country and encoding. The neutral "C" locale has none: English.
+pub fn language_code(system_languages: &[String]) -> String {
+    system_languages
+        .first()
+        .and_then(|name| name.split(['_', '.', '@']).next())
+        .filter(|code| !code.is_empty() && *code != "C" && *code != "POSIX")
+        .unwrap_or("en")
+        .to_string()
+}
+
+/// `drive` first, then the others in their order, each once.
+fn with_most_recent(mut drives: Vec<PathBuf>, drive: &Path) -> Vec<PathBuf> {
+    drives.retain(|known| known != drive);
+    drives.insert(0, drive.to_path_buf());
+    drives.truncate(MAX_RECENT_DRIVES);
+    drives
+}
+
+/// What the settings file holds, or `usual` when it holds nothing there
+/// or only spaces.
+fn text_or(held: Option<&str>, usual: &str) -> String {
+    match held.map(str::trim) {
+        Some(held) if !held.is_empty() => held.to_string(),
+        _ => usual.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_setting_left_empty_means_its_usual_value() {
+        assert_eq!(text_or(None, "English"), "English");
+        assert_eq!(text_or(Some("  "), "English"), "English");
+        assert_eq!(text_or(Some(" French "), "English"), "French");
+    }
+
+    fn paths(names: &[&str]) -> Vec<PathBuf> {
+        names.iter().map(PathBuf::from).collect()
+    }
+
+    #[test]
+    fn every_action_survives_the_settings_file_and_nonsense_means_the_first() {
+        for action in OpenWith::ALL {
+            assert_eq!(action_named(Some(action.key())), action);
+        }
+        assert_eq!(action_named(None), OpenWith::Here);
+        assert_eq!(action_named(Some("print")), OpenWith::Here);
+    }
+
+    #[test]
+    fn a_removed_drive_leaves_the_list_and_the_others_stay_in_order() {
+        let drives = without(paths(&["/a", "/b", "/c"]), Path::new("/b"));
+        assert_eq!(drives, paths(&["/a", "/c"]));
+        assert_eq!(
+            without(paths(&["/a"]), Path::new("/absent")),
+            paths(&["/a"])
+        );
+    }
+
+    #[test]
+    fn place_names_are_asked_in_the_language_of_the_system() {
+        let system = |names: &[&str]| {
+            names
+                .iter()
+                .map(|name| name.to_string())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(language_code(&system(&["fr_FR.UTF-8", "fr", "C"])), "fr");
+        assert_eq!(language_code(&system(&["nl"])), "nl");
+        assert_eq!(language_code(&system(&["C"])), "en");
+        assert_eq!(language_code(&[]), "en");
+    }
+
+    #[test]
+    fn the_drive_just_opened_comes_first_and_only_once() {
+        let drives = with_most_recent(paths(&["/a", "/b", "/c"]), Path::new("/b"));
+        assert_eq!(drives, paths(&["/b", "/a", "/c"]));
+        let drives = with_most_recent(drives, Path::new("/d"));
+        assert_eq!(drives, paths(&["/d", "/b", "/a", "/c"]));
+    }
+
+    #[test]
+    fn an_absent_or_unknown_choice_means_follow_the_system() {
+        assert_eq!(known(Some("dark"), &THEMES), "dark");
+        assert_eq!(known(None, &THEMES), "auto");
+        assert_eq!(known(Some("purple"), &THEMES), "auto");
+        assert_eq!(known(Some("nl"), &LANGUAGES), "nl");
+    }
+
+    #[test]
+    fn the_oldest_drives_fall_off_the_list() {
+        let mut drives = Vec::new();
+        for number in 0..MAX_RECENT_DRIVES + 3 {
+            drives = with_most_recent(drives, Path::new(&format!("/drive{number}")));
+        }
+        assert_eq!(drives.len(), MAX_RECENT_DRIVES);
+        assert_eq!(
+            drives[0],
+            PathBuf::from(format!("/drive{}", MAX_RECENT_DRIVES + 2))
+        );
+        assert!(!drives.contains(&PathBuf::from("/drive0")));
+    }
+}

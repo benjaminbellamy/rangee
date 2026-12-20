@@ -1,0 +1,389 @@
+//! The window of the health reports of a drive or of a memory card: those
+//! kept so far, the latest first, and the buttons that make a new one.
+
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use async_channel::Sender;
+use gettextrs::{gettext as tr, ngettext};
+use gtk::glib;
+use gtk::prelude::*;
+use rangee_core::reports::{self, FilesRead, Kind, Report};
+
+use crate::health::WholeRead;
+use crate::message::{Message, post};
+
+/// A button that makes a new report: its label, what it tells when pointed
+/// at, and the message it sends.
+pub type Run = (String, String, Box<dyn Fn() -> Message>);
+
+pub struct HealthWindow {
+    /// The drive or the card the reports are of.
+    pub of: PathBuf,
+    window: gtk::Window,
+    list: gtk::ListBox,
+    text: gtk::TextView,
+    /// Where the reports are kept; `None` for a card while no working drive
+    /// is open to keep them.
+    dir: Option<PathBuf>,
+    reports: RefCell<Vec<Report>>,
+    /// Shows a UTC timestamp as the local date and time.
+    local_time: fn(&str) -> Option<String>,
+}
+
+fn kind_name(kind: Kind) -> String {
+    match kind {
+        Kind::Full => tr("Full report"),
+        Kind::Files => tr("Files read"),
+        Kind::Whole => tr("Whole card read"),
+    }
+}
+
+impl HealthWindow {
+    pub fn open(
+        parent: &impl IsA<gtk::Window>,
+        sender: &Sender<Message>,
+        of: &Path,
+        dir: Option<PathBuf>,
+        runs: Vec<Run>,
+        local_time: fn(&str) -> Option<String>,
+    ) -> Rc<HealthWindow> {
+        let text = gtk::TextView::new();
+        text.set_editable(false);
+        text.set_monospace(true);
+        text.set_wrap_mode(gtk::WrapMode::WordChar);
+        for margin in [
+            gtk::TextView::set_left_margin,
+            gtk::TextView::set_right_margin,
+            gtk::TextView::set_top_margin,
+            gtk::TextView::set_bottom_margin,
+        ] {
+            margin(&text, 12);
+        }
+        let list = gtk::ListBox::new();
+        list.add_css_class("navigation-sidebar");
+        let dates = gtk::ScrolledWindow::new();
+        dates.set_child(Some(&list));
+        dates.set_size_request(230, -1);
+        let shown = gtk::ScrolledWindow::new();
+        shown.set_child(Some(&text));
+        shown.set_hexpand(true);
+        let body = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        body.append(&dates);
+        body.append(&gtk::Separator::new(gtk::Orientation::Vertical));
+        body.append(&shown);
+
+        let header = gtk::HeaderBar::new();
+        for (label, tooltip, message) in runs {
+            let run = gtk::Button::with_label(&label);
+            run.set_tooltip_text(Some(&tooltip));
+            let sender = sender.clone();
+            run.connect_clicked(move |_| post(&sender, message()));
+            header.pack_start(&run);
+        }
+        let copy = gtk::Button::with_label(&tr("Copy"));
+        copy.set_tooltip_text(Some(&tr("Copy the report shown")));
+        let copied = text.clone();
+        copy.connect_clicked(move |copy| {
+            let buffer = copied.buffer();
+            let (start, end) = buffer.bounds();
+            copy.clipboard().set_text(&buffer.text(&start, &end, false));
+        });
+        header.pack_end(&copy);
+
+        let window = gtk::Window::builder()
+            .transient_for(parent)
+            .title(format!("{} — {}", tr("Health reports"), of.display()))
+            .default_width(980)
+            .default_height(720)
+            .child(&body)
+            .build();
+        window.set_titlebar(Some(&header));
+
+        let health = Rc::new(HealthWindow {
+            of: of.to_path_buf(),
+            window,
+            list,
+            text,
+            dir,
+            reports: RefCell::default(),
+            local_time,
+        });
+        let chosen = Rc::downgrade(&health);
+        health.list.connect_row_selected(move |_, row| {
+            if let (Some(health), Some(row)) = (chosen.upgrade(), row) {
+                health.show(row.index() as usize);
+            }
+        });
+        health.refresh(None);
+        health.window.present();
+        health
+    }
+
+    pub fn close(&self) {
+        self.window.close();
+    }
+
+    /// Reads the list of reports again, and shows `select`, a report just
+    /// made, or else the latest.
+    pub fn refresh(&self, select: Option<&Path>) {
+        self.list.remove_all();
+        let Some(dir) = &self.dir else {
+            self.reports.borrow_mut().clear();
+            self.say(&tr(
+                "Reports of a memory card are kept on the working drive: open a working drive to make one.",
+            ));
+            return;
+        };
+        let reports = match reports::list(dir) {
+            Ok(reports) => reports,
+            Err(error) => {
+                self.reports.borrow_mut().clear();
+                self.say(&error.to_string());
+                return;
+            }
+        };
+        for report in &reports {
+            let row = gtk::Box::new(gtk::Orientation::Vertical, 2);
+            let when = (self.local_time)(&report.when).unwrap_or_else(|| report.when.clone());
+            let when = gtk::Label::new(Some(&when));
+            when.set_xalign(0.0);
+            let kind = gtk::Label::new(Some(&kind_name(report.kind)));
+            kind.set_xalign(0.0);
+            kind.add_css_class("caption");
+            kind.add_css_class("dim-label");
+            row.append(&when);
+            row.append(&kind);
+            self.list.append(&row);
+        }
+        let index = select
+            .and_then(|path| reports.iter().position(|report| report.path == path))
+            .unwrap_or(0);
+        let none = reports.is_empty();
+        self.reports.replace(reports);
+        if none {
+            self.say(&tr(
+                "No report yet. The buttons above make one; each is kept, so that they can be compared over time.",
+            ));
+        } else {
+            // Selecting the row shows it.
+            self.list
+                .select_row(self.list.row_at_index(index as i32).as_ref());
+        }
+    }
+
+    fn show(&self, index: usize) {
+        let Some(path) = self
+            .reports
+            .borrow()
+            .get(index)
+            .map(|report| report.path.clone())
+        else {
+            return;
+        };
+        match std::fs::read_to_string(&path) {
+            Ok(text) => self.say(&text),
+            Err(error) => self.say(&format!("{}: {error}", path.display())),
+        }
+    }
+
+    /// Shows a text in place of a report.
+    pub fn say(&self, text: &str) {
+        self.text.buffer().set_text(text);
+    }
+}
+
+/// How long something took, to the second.
+fn lasted(seconds: f64) -> String {
+    let seconds = seconds.round() as u64;
+    if seconds < 60 {
+        format!("{seconds} s")
+    } else if seconds < 3600 {
+        format!("{} min {:02} s", seconds / 60, seconds % 60)
+    } else {
+        format!(
+            "{} h {:02} min {:02} s",
+            seconds / 3600,
+            seconds % 3600 / 60,
+            seconds % 60
+        )
+    }
+}
+
+fn speed(bytes: u64, seconds: f64) -> String {
+    if seconds > 0.0 {
+        format!("{}/s", glib::format_size((bytes as f64 / seconds) as u64))
+    } else {
+        tr("too quick to tell")
+    }
+}
+
+fn card_line(identity: Option<&(String, String)>) -> Option<String> {
+    identity.map(|(model, made)| format!("{}: {model}, {} {made}", tr("Card"), tr("made")))
+}
+
+const STOPPED: &str = "Stopped before the end: this tells of the part that was read.";
+
+/// The report of the reading of every file of a card.
+pub fn files_report(read: &FilesRead, identity: Option<&(String, String)>) -> String {
+    let mut lines = vec![tr("Check of the files of the card")];
+    lines.extend(card_line(identity));
+    lines.push(format!(
+        "{}: {} ({}) {} {}",
+        tr("Files read"),
+        read.files,
+        glib::format_size(read.bytes),
+        tr("in"),
+        lasted(read.seconds)
+    ));
+    lines.push(format!(
+        "{}: {}",
+        tr("Reading speed"),
+        speed(read.bytes, read.seconds)
+    ));
+    if read.unreadable.is_empty() {
+        lines.push(format!("{}: {}", tr("Unreadable"), tr("none")));
+    } else {
+        lines.push(format!("{}: {}", tr("Unreadable"), read.unreadable.len()));
+        for (path, why) in &read.unreadable {
+            lines.push(format!("  {}: {why}", path.display()));
+        }
+    }
+    if read.stopped {
+        lines.push(tr(STOPPED));
+    }
+    lines.join("\n")
+}
+
+/// The report of the reading of a whole card.
+pub fn whole_report(read: &WholeRead, identity: Option<&(String, String)>) -> String {
+    let mut lines = vec![tr("Check of the whole card")];
+    lines.extend(card_line(identity));
+    lines.push(format!(
+        "{}: {} {} {} {} {}",
+        tr("Read"),
+        glib::format_size(read.bytes),
+        tr("of"),
+        glib::format_size(read.total),
+        tr("in"),
+        lasted(read.seconds)
+    ));
+    lines.push(format!(
+        "{}: {}",
+        tr("Reading speed"),
+        speed(read.bytes, read.seconds)
+    ));
+    if read.stopped {
+        lines.push(tr(STOPPED));
+    } else if read.errors.is_empty() {
+        lines.push(format!("{}: {}", tr("Unreadable parts"), tr("none")));
+    } else {
+        lines.push(format!("{}:", tr("Unreadable parts")));
+        lines.extend(read.errors.lines().map(|line| format!("  {line}")));
+    }
+    lines.join("\n")
+}
+
+/// What the Tasks panel says once a card was checked, and whether that is
+/// bad news.
+pub fn check_summary(unreadable: usize, stopped: bool) -> (String, bool) {
+    if stopped {
+        (tr("Check of the card stopped"), false)
+    } else if unreadable == 0 {
+        (tr("Card checked: everything could be read"), false)
+    } else {
+        (
+            format!(
+                "{}: {unreadable} {}",
+                tr("Card checked"),
+                ngettext(
+                    "part could not be read",
+                    "parts could not be read",
+                    unreadable as u32
+                )
+            ),
+            true,
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_report_of_the_files_tells_count_speed_and_what_failed() {
+        let read = FilesRead {
+            files: 2,
+            bytes: 200_000_000,
+            seconds: 2.0,
+            unreadable: vec![(
+                PathBuf::from("/card/DCIM/DSCF0003.RAF"),
+                "Input/output error".into(),
+            )],
+            stopped: false,
+        };
+
+        let report = files_report(&read, Some(&("SD256".to_string(), "07/2025".to_string())));
+
+        assert_eq!(
+            report.lines().collect::<Vec<_>>(),
+            [
+                "Check of the files of the card",
+                "Card: SD256, made 07/2025",
+                "Files read: 2 (200.0\u{a0}MB) in 2 s",
+                "Reading speed: 100.0\u{a0}MB/s",
+                "Unreadable: 1",
+                "  /card/DCIM/DSCF0003.RAF: Input/output error",
+            ]
+        );
+    }
+
+    #[test]
+    fn the_report_of_a_whole_card_tells_what_the_reader_complained_of() {
+        let clean = WholeRead {
+            bytes: 256_000_000_000,
+            total: 256_000_000_000,
+            seconds: 2_705.0,
+            errors: String::new(),
+            stopped: false,
+        };
+        assert_eq!(
+            whole_report(&clean, None).lines().collect::<Vec<_>>(),
+            [
+                "Check of the whole card",
+                "Read: 256.0\u{a0}GB of 256.0\u{a0}GB in 45 min 05 s",
+                "Reading speed: 94.6\u{a0}MB/s",
+                "Unreadable parts: none",
+            ]
+        );
+        let damaged = WholeRead {
+            errors: "dd: error reading '/dev/mmcblk0': Input/output error".to_string(),
+            ..clean
+        };
+        assert!(whole_report(&damaged, None).ends_with(
+            "Unreadable parts:\n  dd: error reading '/dev/mmcblk0': Input/output error"
+        ));
+    }
+
+    #[test]
+    fn durations_are_told_to_the_second() {
+        assert_eq!(lasted(42.4), "42 s");
+        assert_eq!(lasted(843.0), "14 min 03 s");
+        assert_eq!(lasted(3_725.0), "1 h 02 min 05 s");
+    }
+
+    #[test]
+    fn a_card_with_unreadable_parts_is_bad_news() {
+        assert_eq!(
+            check_summary(0, false),
+            ("Card checked: everything could be read".to_string(), false)
+        );
+        assert_eq!(
+            check_summary(2, false),
+            ("Card checked: 2 parts could not be read".to_string(), true)
+        );
+        assert!(!check_summary(0, true).1);
+    }
+}

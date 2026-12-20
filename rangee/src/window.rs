@@ -1,0 +1,12420 @@
+//! The window: a header shaped like a browser's, a left panel, the page of
+//! the current place, and a drawer for tasks and the log.
+
+use std::cell::{Cell, RefCell};
+use std::cmp::Reverse;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::time::{Duration, Instant};
+
+use adw::prelude::*;
+use async_channel::Sender;
+use gettextrs::{gettext as tr, ngettext};
+use gtk::{gdk, gdk_pixbuf, gio, glib};
+use rangee_core::folder_db::{PositionOrigin, SaidOfFace};
+use rangee_core::glance::Glance;
+use rangee_core::groups::{borrow_positions, group_by_day_and_place};
+use rangee_core::health::{Health, Worry};
+use rangee_core::import::Batch;
+use rangee_core::library_db::{
+    AlbumInfo, AlbumTarget, FaceKey, FaceSet, Library, People, PhotoRow, PositionChoice,
+    Whereabouts,
+};
+use rangee_core::metadata::{Details, Thumbnail};
+use rangee_core::names::validate_album_name;
+use rangee_core::places::{ATTRIBUTION, PlaceKey, parse_position};
+use rangee_core::scan::{DCIM, Kind, SourceFile};
+use rangee_core::search::{Search, Term};
+use rangee_core::thumbs::make_thumbnail;
+use rangee_core::xmp::{Annotations, Label, MOST_STARS};
+
+use crate::map::MapPage;
+use crate::message::{Decision, Message, post};
+use crate::navigation::History;
+use crate::place::{Fold, Place, Section, country_label};
+use crate::resume::{self, Unfinished};
+use crate::settings::{
+    LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, Sound, THEMES, THUMB_WIDTHS, language_code,
+};
+use crate::tasks;
+
+const BOOKMARKS_FILE: &str = "bookmarks";
+/// What is folded in the left panel, kept on each drive.
+const PANEL_FILE: &str = "panel";
+const MAX_SUGGESTIONS: usize = 12;
+/// Built into the program so that it needs no installation.
+const LOGO: &[u8] = include_bytes!("../../rangee.svg");
+/// The same logo with photos dropping into its folder, shown once when the
+/// home page first opens. It ends as the still logo.
+const LOGO_ANIMATED: &[u8] = include_bytes!("../data/rangee-animated.svg");
+/// The background colour the logo is drawn with in its file.
+const LOGO_BACKGROUND: &str = "#c83771";
+const LOGO_SIZE: i32 = 96;
+const HOME_WIDTH: i32 = 1720;
+/// Side of one of the four previews of a drive or a card, in pixels.
+const TILE_SIZE: i32 = 112;
+const TILE_GAP: i32 = 4;
+/// Size of the icon that tells what kind of drive a home page item is.
+const DRIVE_ICON_SIZE: i32 = 46;
+/// On the Import page: how many photos stand for a line at most, and their size.
+const PREVIEWS: usize = 16;
+/// How many of those can be films.
+const MAX_FILM_PREVIEWS: usize = 4;
+const MAX_ALBUM_CHOICES: usize = 8;
+const PREVIEW_SIZE: i32 = 64;
+/// The room kept for the previews of a line however narrow the window.
+const MIN_PREVIEWS: i32 = 3;
+const CARD_PADDING: i32 = 10;
+/// Longest line of text under the previews, so that a long path does not
+/// widen its card.
+const CARD_TEXT_WIDTH: i32 = 26;
+const MAX_CARDS_PER_ROW: u32 = 5;
+/// Side of the pie that shows how full a drive is.
+const PIE_SIZE: i32 = 14;
+const SOURCE_CODE: &str = "https://github.com/benjaminbellamy/rangee";
+const LICENCE: &str = "https://www.gnu.org/licenses/gpl-3.0.html#license-text";
+/// Rows of pixels dropped where a preview meets its black bars: the bars
+/// bleed into the picture there.
+const BAR_BLEED: i32 = 2;
+
+/// What the stock style does not provide.
+/// The style giving a photo its room in the grid: `width` pixels of the
+/// application, and the height of a picture three wide for two high.
+/// The space between two photos of the grid: each cell leaves it on its
+/// right and below.
+const CELL_GAP: i32 = 1;
+/// The most photos a row of the grid holds.
+const MAX_COLUMNS: i32 = 24;
+/// How wide the window opens.
+const OPENING_WIDTH: i32 = 1600;
+
+/// How many photos a row of the grid holds.
+fn grid_columns(room: i32, wanted: i32) -> i32 {
+    (room / (wanted + CELL_GAP)).clamp(1, MAX_COLUMNS)
+}
+
+/// The photo the top row of the grid starts with, when the grid is
+/// scrolled `scrolled` down out of `height`, both in pixels.
+fn first_shown(scrolled: f64, height: f64, photos: u32, columns: u32) -> u32 {
+    if photos == 0 || height <= 0.0 {
+        return 0;
+    }
+    let rows = photos.div_ceil(columns);
+    let row = (scrolled / height * f64::from(rows)) as u32;
+    (row * columns).min(photos - 1)
+}
+
+/// The day a photo was taken, as `2026-06-22`.
+fn day_of(photo: &PhotoRow) -> &str {
+    photo.taken_at.get(..10).unwrap_or(&photo.taken_at)
+}
+
+/// The photos of the timeline: the first of each day is told its day.
+fn with_days(photos: Vec<PhotoRow>) -> Vec<ListedPhoto> {
+    let mut listed: Vec<ListedPhoto> = Vec::with_capacity(photos.len());
+    for photo in photos {
+        let new_day = listed
+            .last()
+            .is_none_or(|before| day_of(&before.photo) != day_of(&photo));
+        let day = new_day.then(|| day_of(&photo).to_string());
+        listed.push(ListedPhoto {
+            photo,
+            offer: None,
+            day,
+            alike: None,
+        });
+    }
+    listed
+}
+
+/// How wide photos are shown in a grid `room` wide when `wanted` is asked
+/// for: as many columns as fit at that width, then a little wider so that
+/// they fill the row and leave no gap but their padding.
+fn fitted_thumb_width(room: i32, wanted: i32) -> i32 {
+    let columns = grid_columns(room, wanted);
+    // Before the grid is laid out, its width is not known.
+    if room <= 0 {
+        return wanted;
+    }
+    (room / columns - CELL_GAP).max(1)
+}
+
+fn thumb_rules(width: i32) -> String {
+    format!(
+        ".thumb {{ min-width: {width}px; min-height: {}px; }}",
+        width * 2 / 3
+    )
+}
+
+/// What a day of the Import page holds, in words: its videos are only
+/// told when it has some.
+fn day_contents(photos: u32, films: u32, others: u32) -> String {
+    let mut parts = vec![format!("{photos} {}", ngettext("photo", "photos", photos))];
+    if films > 0 {
+        parts.push(format!("{films} {}", ngettext("video", "videos", films)));
+    }
+    parts.push(format!(
+        "{others} {}",
+        ngettext("other file", "other files", others)
+    ));
+    parts.join(", ")
+}
+
+/// What a colour label is called.
+fn label_name(label: Label) -> String {
+    match label {
+        Label::Red => tr("Red"),
+        Label::Yellow => tr("Yellow"),
+        Label::Green => tr("Green"),
+        Label::Blue => tr("Blue"),
+        Label::Purple => tr("Purple"),
+    }
+}
+
+/// The text several photos share; `None` when they do not all have the same.
+fn shared_text(mut texts: impl Iterator<Item = String>) -> Option<String> {
+    let first = texts.next()?;
+    texts.all(|text| text == first).then_some(first)
+}
+
+/// The keywords every one of these photos has, in the order of the first.
+fn shared_keywords(said: &[Annotations]) -> Vec<String> {
+    let Some((first, others)) = said.split_first() else {
+        return Vec::new();
+    };
+    let has = |said: &Annotations, word: &str| {
+        said.keywords
+            .iter()
+            .any(|known| known.to_lowercase() == word.to_lowercase())
+    };
+    first
+        .keywords
+        .iter()
+        .filter(|word| others.iter().all(|said| has(said, word)))
+        .cloned()
+        .collect()
+}
+
+/// The keywords to add and to remove once a list shown with commas was
+/// typed over: those typed that were not shown, and those shown that are no
+/// longer there. A keyword is one whatever its case.
+fn keywords_change(shown: &str, typed: &str) -> (Vec<String>, Vec<String>) {
+    let words = |text: &str| -> Vec<String> {
+        text.split(',')
+            .map(|word| word.trim().to_string())
+            .filter(|word| !word.is_empty())
+            .collect()
+    };
+    let lacks = |list: &[String], word: &str| {
+        !list
+            .iter()
+            .any(|known| known.to_lowercase() == word.to_lowercase())
+    };
+    let (shown, typed) = (words(shown), words(typed));
+    let added = typed.iter().filter(|word| lacks(&shown, word)).cloned();
+    let removed = shown.iter().filter(|word| lacks(&typed, word)).cloned();
+    (added.collect(), removed.collect())
+}
+
+/// What a key asks about the selected photos: 0 to 5 gives them that many
+/// stars, and F1 to F5 a colour label, as in darktable.
+fn annotation_key(key: gdk::Key) -> Option<Message> {
+    // The digit of the top row, the one of the number pad, and what the
+    // key of that digit gives without Shift on a French keyboard.
+    let stars = [
+        [gdk::Key::_0, gdk::Key::KP_0, gdk::Key::agrave],
+        [gdk::Key::_1, gdk::Key::KP_1, gdk::Key::ampersand],
+        [gdk::Key::_2, gdk::Key::KP_2, gdk::Key::eacute],
+        [gdk::Key::_3, gdk::Key::KP_3, gdk::Key::quotedbl],
+        [gdk::Key::_4, gdk::Key::KP_4, gdk::Key::apostrophe],
+        [gdk::Key::_5, gdk::Key::KP_5, gdk::Key::parenleft],
+    ];
+    debug_assert_eq!(stars.len(), usize::from(MOST_STARS) + 1);
+    if let Some(count) = stars.iter().position(|keys| keys.contains(&key)) {
+        return Some(Message::SetStars(count as u8));
+    }
+    let labels = [
+        gdk::Key::F1,
+        gdk::Key::F2,
+        gdk::Key::F3,
+        gdk::Key::F4,
+        gdk::Key::F5,
+    ];
+    labels
+        .iter()
+        .position(|label| key == *label)
+        .map(|index| Message::ToggleLabel(Label::ALL[index]))
+}
+
+/// The label photos have once a label key is pressed: none when they all
+/// had that one, which the key then takes away.
+fn label_after_toggle(said: &[Annotations], label: Label) -> Option<Label> {
+    let all_have_it = said.iter().all(|said| said.label == Some(label));
+    (!all_have_it).then_some(label)
+}
+
+/// Whether the viewer plays a file rather than shows it, by its name.
+fn is_film(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(rangee_core::film::is_film)
+}
+
+const STYLE: &str = "
+.home-tile { border-radius: 10px; }
+.imported-preview { opacity: 0.35; }
+.task-done progressbar > trough > progress { background-color: alpha(currentColor, 0.3); }
+.task-failed .task-status { color: @accent_color; }
+.card.working { border-top: 6px solid @accent_bg_color; }
+.card.source { border-top: 6px solid @blue_3; }
+.home-tile.empty { background-color: alpha(currentColor, 0.06); }
+.navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
+.navigation-sidebar > row { min-height: 28px; padding-top: 0; padding-bottom: 0; }
+.navigation-sidebar button.fold { min-width: 16px; min-height: 0; padding: 0; }
+.tip { background-color: alpha(currentColor, 0.07); border-radius: 12px; padding: 12px 16px; }
+.bottom-bar { background-color: alpha(currentColor, 0.09); }
+.logo { color: @accent_bg_color; }
+.home-action { padding: 4px 18px; min-height: 28px; }
+.album-tag { background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; border-radius: 999px; padding: 1px 2px 1px 10px; }
+.map-circle { min-width: 40px; min-height: 40px; padding: 0; border-radius: 999px; background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; box-shadow: 0 1px 4px alpha(black, 0.45); }
+.map-circle.photo { border: 3px solid @accent_bg_color; }
+.map-pin { color: @accent_bg_color; -gtk-icon-size: 28px; -gtk-icon-shadow: 0 1px 2px alpha(black, 0.6); }
+.album-tag button { min-width: 22px; min-height: 22px; padding: 0; }
+.home-action image { -gtk-icon-size: 22px; }
+.tight { border-spacing: 0; }
+.tight > button.flat, .tight > menubutton.flat > button { min-width: 26px; padding-left: 2px; padding-right: 2px; }
+.photo-cell { padding: 0 1px 1px 0; }
+gridview.photos > child { padding: 0; border-radius: 0; }
+gridview.photos > child:selected { background-color: transparent; }
+gridview.photos > child:selected .thumb-frame { outline: 3px solid @accent_bg_color; outline-offset: -3px; }
+gridview.photos > child:selected .photo-name { font-weight: bold; }
+/* Beside the tick that selects the photo, not under it. */
+.badge.verified-mark { margin-right: 36px; }
+.photo-tick { margin: 2px; }
+checkbutton.photo-tick check { background-color: alpha(black, 0.6); box-shadow: inset 0 0 0 2px white; color: white; }
+checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
+.badge.stars { letter-spacing: 1px; }
+button.badge.alike { min-height: 0; min-width: 0; }
+.badge.viewer-stars { font-size: larger; padding: 4px 14px; }
+.badge.label-red { background-color: #c01c28; }
+.badge.label-yellow { background-color: #e5a50a; color: black; }
+.badge.label-green { background-color: #26a269; }
+.badge.label-blue { background-color: #1c71d8; }
+.badge.label-purple { background-color: #9141ac; }
+.badge.day-mark { background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; }
+.trash-mark { opacity: 0; background-color: @error_bg_color; color: @error_fg_color; border-radius: 999px; padding: 10px; -gtk-icon-size: 28px; }
+.thumb-frame.marked .trash-mark { opacity: 1; }
+.compare-pane { background-color: black; }
+.compare-pane.chosen { outline: 3px solid @accent_bg_color; outline-offset: -3px; }
+.thumb-frame.marked { outline: 4px solid @error_bg_color; outline-offset: -4px; }
+gridview.photos > child:selected .thumb-frame.marked { outline: 4px dashed @error_bg_color; outline-offset: -4px; }
+.thumb-frame.marked picture { opacity: 0.5; }
+.thumb-frame.marked .photo-name, .viewer-mark { background-color: @error_bg_color; color: @error_fg_color; }
+.viewer-mark { border-radius: 999px; padding: 4px 14px; font-weight: bold; }
+.thumb { background-color: alpha(currentColor, 0.08); }
+.no-picture { -gtk-icon-size: 48px; opacity: 0.45; }
+.badge { background-color: alpha(black, 0.6); color: white; border-radius: 999px; padding: 1px 7px; margin: 5px; font-size: smaller; }
+image.badge { padding: 3px; -gtk-icon-size: 12px; }
+box.badge image { -gtk-icon-size: 12px; }
+.viewer { background-color: black; }
+.corner { min-width: 16px; min-height: 16px; padding: 0; }
+.corner image { -gtk-icon-size: 10px; }
+.tip-bulb { color: alpha(currentColor, 0.65); }
+.corner-switch { transform: scale(0.7); transform-origin: top right; }
+.source-link { padding: 0; min-height: 0; min-width: 0; font-weight: normal; }
+";
+
+fn apply_theme(theme: &str) {
+    adw::StyleManager::default().set_color_scheme(match theme {
+        "dark" => adw::ColorScheme::ForceDark,
+        "light" => adw::ColorScheme::ForceLight,
+        _ => adw::ColorScheme::Default,
+    });
+}
+
+/// A setting chosen in a list: its title, the names shown, the values
+/// stored, the current value, and the message that carries a new choice.
+type SettingChoice<'a> = (
+    String,
+    &'a [String],
+    &'a [&'a str],
+    &'a str,
+    fn(u32) -> Message,
+);
+
+/// An entry of the menu: its label, the name of its action, what it does.
+type MenuEntry = (String, &'static str, MessageMaker);
+
+/// Where an import reads from.
+#[derive(Clone, PartialEq)]
+struct Source {
+    path: PathBuf,
+    /// A camera card: only its `DCIM` folder is read.
+    card: bool,
+}
+
+fn tips() -> Vec<String> {
+    vec![
+        tr(
+            "Ctrl+L puts the cursor in the location field: type an album name, a date such as 2026-08, or a command such as “import”.",
+        ),
+        tr(
+            "An album can be checked without Rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”.",
+        ),
+        tr("A raw file and its JPEG are one photo: the list shows it once, with its formats."),
+        tr(
+            "Importing the same card twice is harmless: files already on the drive are recognised and skipped.",
+        ),
+        tr(
+            "The checkbox that deletes files from the origin can be ticked or unticked until the import ends.",
+        ),
+        tr(
+            "Verify the drive now and then: every file is read again and compared with its checksum.",
+        ),
+    ]
+}
+
+fn remote_warning() -> String {
+    tr(
+        "This is a network folder: it is slower, and its databases can be damaged if the connection drops while Rangée writes.",
+    )
+}
+
+/// The icon of a working drive: a disk when it is on a volume of its own
+/// (an external disk), a folder when it is a folder of the computer, and a
+/// network icon when it is reached through the network. A drive that is not
+/// connected cannot be asked, and is shown as a disk.
+fn drive_icon(root: &Path, connected: bool) -> &'static str {
+    if !connected {
+        "drive-harddisk-symbolic"
+    } else if is_remote(root) {
+        "rangee-network-drive-symbolic"
+    } else if gio::File::for_path(root)
+        .find_enclosing_mount(gio::Cancellable::NONE)
+        .is_ok()
+    {
+        "drive-harddisk-symbolic"
+    } else {
+        // The computer's own disk is not a volume the system lists.
+        "folder-symbolic"
+    }
+}
+
+/// Whether `folder` is reached through the network.
+fn is_remote(folder: &Path) -> bool {
+    let file = gio::File::for_path(folder);
+    if !file.is_native() {
+        return true;
+    }
+    // A folder that cannot be queried is reported when it is opened.
+    file.query_filesystem_info("filesystem::remote", gio::Cancellable::NONE)
+        .is_ok_and(|info| info.boolean("filesystem::remote"))
+}
+
+/// The pixels of a decoded picture as something GTK draws.
+pub(crate) fn texture_of(picture: &gdk_pixbuf::Pixbuf) -> gdk::Texture {
+    let format = if picture.has_alpha() {
+        gdk::MemoryFormat::R8g8b8a8
+    } else {
+        gdk::MemoryFormat::R8g8b8
+    };
+    gdk::MemoryTexture::new(
+        picture.width(),
+        picture.height(),
+        format,
+        &picture.read_pixel_bytes(),
+        picture.rowstride() as usize,
+    )
+    .upcast()
+}
+
+/// A drawing of the logo with its background in the theme's main colour.
+fn recoloured(drawing: &[u8], accent: &gdk::RGBA) -> glib::Bytes {
+    let channel = |value: f32| (value * 255.0).round() as u8;
+    let background = format!(
+        "#{:02x}{:02x}{:02x}",
+        channel(accent.red()),
+        channel(accent.green()),
+        channel(accent.blue())
+    );
+    let drawing = String::from_utf8_lossy(drawing).replace(LOGO_BACKGROUND, &background);
+    glib::Bytes::from_owned(drawing.into_bytes())
+}
+
+/// The logo drawn for `size` pixels on a screen of the given scale. It is a
+/// vector image, so it is drawn at the size it is shown.
+fn logo(size: i32, scale: i32, accent: &gdk::RGBA) -> Result<gdk::Texture, glib::Error> {
+    let stream = gio::MemoryInputStream::from_bytes(&recoloured(LOGO, accent));
+    let pixels = size * scale;
+    let drawn = gdk_pixbuf::Pixbuf::from_stream_at_scale(
+        &stream,
+        pixels,
+        pixels,
+        true,
+        gio::Cancellable::NONE,
+    )?;
+    Ok(texture_of(&drawn))
+}
+
+/// A camera preview as a square picture, upright and without the black bars
+/// that pad it to the preview's fixed shape.
+fn cover(thumbnail: &Thumbnail) -> Result<gdk::Texture, glib::Error> {
+    let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from(&thumbnail.jpeg[..]));
+    let preview = gdk_pixbuf::Pixbuf::from_stream(&stream, gio::Cancellable::NONE)?;
+    let (width, height) = (preview.width(), preview.height());
+    let (mut photo_width, mut photo_height) = (width, height);
+    if let Some((full_width, full_height)) = thumbnail.photo_size
+        && full_width > 0
+        && full_height > 0
+    {
+        let scale = f64::min(
+            f64::from(width) / f64::from(full_width),
+            f64::from(height) / f64::from(full_height),
+        );
+        photo_width = ((f64::from(full_width) * scale) as i32).clamp(1, width);
+        photo_height = ((f64::from(full_height) * scale) as i32).clamp(1, height);
+    }
+    if photo_width < width {
+        photo_width = (photo_width - 2 * BAR_BLEED).max(1);
+    }
+    if photo_height < height {
+        photo_height = (photo_height - 2 * BAR_BLEED).max(1);
+    }
+    let side = photo_width.min(photo_height);
+    let square = preview.new_subpixbuf((width - side) / 2, (height - side) / 2, side, side);
+    // EXIF orientations 3, 6 and 8 are the turns; the others are upright or
+    // mirrored, which cameras do not write.
+    let turn = match thumbnail.orientation {
+        3 => Some(gdk_pixbuf::PixbufRotation::Upsidedown),
+        6 => Some(gdk_pixbuf::PixbufRotation::Clockwise),
+        8 => Some(gdk_pixbuf::PixbufRotation::Counterclockwise),
+        _ => None,
+    };
+    let upright = turn
+        .and_then(|turn| square.rotate_simple(turn))
+        .unwrap_or(square);
+    Ok(texture_of(&upright))
+}
+
+/// How long the blocks of a spinner take to pulse once round, in
+/// microseconds.
+const SPINNER_ROUND: i64 = 1_200_000;
+
+/// How big a block of a spinner is, from 0.3 to 1, when `round` of a round
+/// is done (0 to 1) and the block starts `delay` of a round late: it
+/// shrinks, grows back, then rests for half the round.
+fn block_scale(round: f64, delay: f64) -> f64 {
+    let phase = (round - delay).rem_euclid(1.0);
+    if phase < 0.25 {
+        1.0 - 0.7 * (phase / 0.25)
+    } else if phase < 0.5 {
+        0.3 + 0.7 * ((phase - 0.25) / 0.25)
+    } else {
+        1.0
+    }
+}
+
+/// Something is being waited for: nine blocks in a square, pulsing one
+/// after the other from a corner to the opposite one.
+fn block_spinner(side: i32) -> gtk::DrawingArea {
+    // How late each block starts, row after row.
+    const DELAYS: [f64; 9] = [0.0, 0.1, 0.1, 0.2, 0.2, 0.2, 0.3, 0.3, 0.4];
+    let spinner = gtk::DrawingArea::new();
+    spinner.set_content_width(side);
+    spinner.set_content_height(side);
+    spinner.set_valign(gtk::Align::Center);
+    spinner.set_draw_func(|spinner, context, width, height| {
+        let now = spinner.frame_clock().map_or(0, |clock| clock.frame_time());
+        let round = (now % SPINNER_ROUND) as f64 / SPINNER_ROUND as f64;
+        let cell = f64::from(width.min(height)) / 3.0;
+        for (index, delay) in DELAYS.iter().enumerate() {
+            let scale = block_scale(round, *delay);
+            let size = cell * 0.8 * scale;
+            let across = (index % 3) as f64 * cell + (cell - size) / 2.0;
+            let down = (index / 3) as f64 * cell + (cell - size) / 2.0;
+            context.set_source_rgba(
+                113.0 / 255.0,
+                113.0 / 255.0,
+                122.0 / 255.0,
+                (80.0 + 175.0 * scale) / 255.0,
+            );
+            context.rectangle(across, down, size, size);
+            // Drawing into a widget only fails once the widget is gone.
+            let _ = context.fill();
+        }
+    });
+    spinner.add_tick_callback(|spinner, _| {
+        spinner.queue_draw();
+        glib::ControlFlow::Continue
+    });
+    spinner
+}
+
+/// Longer side of the picture shown when the pointer rests on a preview of
+/// the Import page, in pixels of the application.
+const ENLARGED_SIDE: f64 = 420.0;
+
+/// Shows the photo in `file` bigger, above `tile`, while the pointer is on
+/// it. The picture is read from the file the first time only.
+fn enlarge_on_hover(tile: &gtk::Image, file: PathBuf, sender: &Sender<Message>) {
+    let picture = gtk::Picture::new();
+    picture.set_can_shrink(true);
+    let bubble = gtk::Popover::new();
+    bubble.set_child(Some(&picture));
+    bubble.set_parent(tile);
+    bubble.set_position(gtk::PositionType::Top);
+    // It must not take the pointer from the preview under it, nor close
+    // what else is open.
+    bubble.set_autohide(false);
+    bubble.set_can_target(false);
+    let hovered = Rc::new(Cell::new(false));
+    // Whether the picture was asked for, so that it is read once.
+    let asked = Rc::new(Cell::new(false));
+
+    let motion = gtk::EventControllerMotion::new();
+    let (shown, over, sender) = (bubble.clone(), hovered.clone(), sender.clone());
+    motion.connect_enter(move |_, _, _| {
+        over.set(true);
+        if picture.paintable().is_some() {
+            shown.popup();
+        }
+        if asked.replace(true) {
+            return;
+        }
+        let (file, picture, shown, over, sender) = (
+            file.clone(),
+            picture.clone(),
+            shown.clone(),
+            over.clone(),
+            sender.clone(),
+        );
+        glib::spawn_future_local(async move {
+            let read = gio::spawn_blocking(move || {
+                let jpeg = make_thumbnail(&file).map_err(|error| error.to_string())?;
+                jpeg.map(|jpeg| {
+                    gdk::Texture::from_bytes(&glib::Bytes::from_owned(jpeg))
+                        .map_err(|error| format!("{}: {error}", file.display()))
+                })
+                .transpose()
+            })
+            .await;
+            match read {
+                Ok(Ok(Some(texture))) => {
+                    let (width, height) = (f64::from(texture.width()), f64::from(texture.height()));
+                    let scale = ENLARGED_SIDE / width.max(height);
+                    picture.set_size_request((width * scale) as i32, (height * scale) as i32);
+                    picture.set_paintable(Some(&texture));
+                    if over.get() {
+                        shown.popup();
+                    }
+                }
+                // A file without a picture has nothing bigger to show.
+                Ok(Ok(None)) => {}
+                Ok(Err(error)) => post(&sender, Message::Log(error)),
+                Err(_) => post(&sender, Message::Log(tr("Could not read a picture"))),
+            }
+        });
+    });
+    let (shown, over) = (bubble.clone(), hovered);
+    motion.connect_leave(move |_| {
+        over.set(false);
+        shown.popdown();
+    });
+    tile.add_controller(motion);
+    // A popover is not a child like the others: it leaves with its preview.
+    tile.connect_destroy(move |_| bubble.unparent());
+}
+
+/// One line of text of a drive's or a card's card.
+fn card_line(text: &str, css_class: Option<&str>) -> gtk::Label {
+    let label = left_label(text, css_class);
+    label.set_wrap(false);
+    label.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+    label.set_max_width_chars(CARD_TEXT_WIDTH);
+    // Inside a button every label is bold; only the name should be.
+    if css_class != Some("heading") {
+        let weight = gtk::pango::AttrList::new();
+        weight.insert(gtk::pango::AttrInt::new_weight(gtk::pango::Weight::Normal));
+        label.set_attributes(Some(&weight));
+    }
+    label
+}
+
+/// A button made of an icon and a label.
+fn labelled_button(
+    sender: &Sender<Message>,
+    icon: &str,
+    label: String,
+    message: impl Fn() -> Message + 'static,
+) -> gtk::Button {
+    let content = adw::ButtonContent::new();
+    content.set_icon_name(icon);
+    content.set_label(&label);
+    let button = gtk::Button::new();
+    button.set_child(Some(&content));
+    let sender = sender.clone();
+    button.connect_clicked(move |_| post(&sender, message()));
+    button
+}
+
+/// What sits in the corner of an item of the home page.
+enum Corner {
+    /// A switch on a working drive: on for the active one.
+    Active(bool),
+    /// The same switch, off, on a drive that was never used as a working
+    /// drive: turning it on asks before making it one.
+    Unused,
+    /// A small button to eject a source drive safely.
+    Eject,
+}
+
+/// What the home page shows of one drive or card.
+/// An item shown on the home page: its folder, its place in the wall, and
+/// the card that can slide to that place.
+struct HomeCard {
+    root: PathBuf,
+    slot: gtk::Box,
+    card: gtk::Overlay,
+}
+
+/// Where an item of the home page was last seen, in the page's own
+/// coordinates: its place in the wall, and its card, which may be on its way.
+struct HomePlace {
+    root: PathBuf,
+    slot: (f32, f32),
+    card: (f32, f32),
+}
+
+/// An entry of the menu of a home page item: its label, and what it does
+/// to the item's folder.
+type ItemAction = (String, fn(PathBuf) -> Message);
+
+struct HomeItem<'a> {
+    root: &'a Path,
+    icon: &'static str,
+    /// Its last line: what it is, or what it holds.
+    status: String,
+    /// Whether its previews, dates and room are to be read.
+    glanced: bool,
+    connected: bool,
+    /// The control in the item's corner, if it has one.
+    corner: Option<Corner>,
+    pressed: Message,
+    /// What a right click offers.
+    menu: Vec<ItemAction>,
+    /// Whether it can be removed from the list.
+    removable: bool,
+    /// What its thermometer opens: its health reports, when it can have
+    /// some.
+    health: Option<fn(PathBuf) -> Message>,
+}
+
+fn folder_name(folder: &Path) -> String {
+    folder.file_name().map_or_else(
+        || folder.display().to_string(),
+        |name| name.to_string_lossy().into_owned(),
+    )
+}
+
+/// Builds the message a button or a shortcut sends each time it is used.
+type MessageMaker = fn() -> Message;
+
+/// Folders given on the command line, treated like plugged-in volumes.
+#[derive(Clone, Default)]
+pub struct ExtraVolumes {
+    pub cards: Vec<PathBuf>,
+    pub libraries: Vec<PathBuf>,
+}
+
+/// What the command line asked for.
+#[derive(Clone, Default)]
+pub struct Options {
+    pub extra: ExtraVolumes,
+    /// The place to show first, instead of Home.
+    pub start: Option<Place>,
+}
+
+/// One line of a list of places. A line without a place is the heading of
+/// a category, which a click folds or unfolds.
+#[derive(Debug, PartialEq)]
+struct Line {
+    label: String,
+    place: Option<Place>,
+    indent: i32,
+    /// For a heading or a line with lines under it: what a click on its
+    /// arrow folds, and whether it is folded.
+    fold: Option<(Fold, bool)>,
+    /// How many photos it leads to, written after the label, in grey.
+    photos: Option<u64>,
+    /// The folder of photos that what is dropped on the line goes to, and
+    /// whose album its menu is about: its own, or for an album that keeps
+    /// its photos in several folders one of those, which stands for it.
+    album: Option<AlbumTarget>,
+}
+
+impl Line {
+    fn heading(label: String, section: Section, folded: bool) -> Line {
+        Line {
+            label,
+            place: None,
+            indent: 0,
+            fold: Some((Fold::Category(section), folded)),
+            photos: None,
+            album: None,
+        }
+    }
+
+    fn to(label: String, place: Place, indent: i32) -> Line {
+        let album = match &place {
+            Place::Album(album) => Some(album.clone()),
+            _ => None,
+        };
+        Line {
+            label,
+            place: Some(place),
+            indent,
+            fold: None,
+            photos: None,
+            album,
+        }
+    }
+
+    fn counted(label: String, photos: u64, place: Place, indent: i32) -> Line {
+        Line {
+            photos: Some(photos),
+            ..Line::to(label, place, indent)
+        }
+    }
+}
+
+/// The lines that lead to a folder of photos in a tree, from the top: each
+/// with its label and the page it opens.
+type Branch = Vec<(String, Place)>;
+
+/// A folder of photos under its album: the album, then the years and
+/// months it keeps its days in, if it does, then the day. A folder that is
+/// all of its album, or is in none, is one line.
+fn album_branch(target: &AlbumTarget) -> Branch {
+    let leaf = Place::Album(target.clone());
+    let (Some(name), Some(root)) = (target.name(), target.album_root()) else {
+        return vec![(target.label(), leaf)];
+    };
+    let path = target.relative_path();
+    let below: Vec<&str> = path[root.len()..]
+        .split('/')
+        .filter(|part| !part.is_empty())
+        .collect();
+    let Some((day, folders)) = below.split_last() else {
+        return vec![(name.to_string(), leaf)];
+    };
+    let mut at = root;
+    let mut branch = vec![(name.to_string(), Place::AlbumFolder(at.clone()))];
+    for folder in folders {
+        at = format!("{at}/{folder}");
+        branch.push((folder.to_string(), Place::AlbumFolder(at.clone())));
+    }
+    branch.push((day.to_string(), leaf));
+    branch
+}
+
+/// A folder of photos where it is on the drive: under its year and its
+/// month, or for an album over several months or years, where the album is.
+fn folder_branch(target: &AlbumTarget) -> Branch {
+    let (year, month) = (target.year(), target.month());
+    let year_line = (format!("{year:04}"), Place::Year(year));
+    let mut branch = match target {
+        AlbumTarget::AlbumYearDay { .. } => Vec::new(),
+        AlbumTarget::AlbumMonthDay { .. } => vec![year_line],
+        AlbumTarget::Day(_) | AlbumTarget::Album { .. } | AlbumTarget::AlbumDay { .. } => {
+            vec![
+                year_line,
+                (month_label(year, month), Place::Month(year, month)),
+            ]
+        }
+    };
+    branch.extend(album_branch(target));
+    branch
+}
+
+/// The folders of photos as a tree, sorted by name at each level: a line
+/// that several branches share comes once, with all their photos.
+fn tree_lines(albums: &[AlbumInfo], branch_of: fn(&AlbumTarget) -> Branch) -> Vec<Line> {
+    let mut branches: Vec<(Branch, &AlbumInfo)> = albums
+        .iter()
+        .map(|album| (branch_of(&album.target), album))
+        .collect();
+    branches.sort_by_cached_key(|(branch, _)| {
+        branch
+            .iter()
+            .map(|(label, _)| label.to_lowercase())
+            .collect::<Vec<_>>()
+    });
+    let mut lines: Vec<Line> = Vec::new();
+    // The lines the branch being read hangs from: each with its place.
+    let mut open: Vec<(Place, usize)> = Vec::new();
+    for (branch, album) in branches {
+        let shared = open
+            .iter()
+            .zip(&branch)
+            .take_while(|((place, _), (_, other))| place == other)
+            .count();
+        open.truncate(shared);
+        for (label, place) in branch.into_iter().skip(shared) {
+            let mut line = Line::to(label, place.clone(), open.len() as i32);
+            line.photos = Some(0);
+            // A day of an album stands for the album.
+            line.album = Some(album.target.clone());
+            open.push((place, lines.len()));
+            lines.push(line);
+        }
+        for (_, line) in &open {
+            if let Some(photos) = &mut lines[*line].photos {
+                *photos += album.photos;
+            }
+        }
+    }
+    lines
+}
+
+/// The folders of photos under a folder of an album, told by its path.
+fn folders_under(albums: &[AlbumInfo], folder: &str) -> Vec<AlbumTarget> {
+    let inside = format!("{folder}/");
+    albums
+        .iter()
+        .map(|album| &album.target)
+        .filter(|target| target.relative_path().starts_with(&inside))
+        .cloned()
+        .collect()
+}
+
+/// The line that offers what is typed as a search of the photos, and
+/// whether it asks for stars or a label; `None` when nothing is typed. A
+/// search that cannot be made is told why, on a line that leads nowhere.
+fn search_line(typed: &str) -> Option<(Line, bool)> {
+    if typed.is_empty() {
+        return None;
+    }
+    Some(match Search::parse(typed) {
+        Ok(search) => (
+            Line::to(
+                format!("{}  {typed}", tr("Search")),
+                Place::Search(typed.to_string()),
+                0,
+            ),
+            search
+                .terms
+                .iter()
+                .any(|term| !matches!(term, Term::Word(_))),
+        ),
+        Err(error) => (
+            Line {
+                label: error.to_string(),
+                place: None,
+                indent: 0,
+                fold: None,
+                photos: None,
+                album: None,
+            },
+            true,
+        ),
+    })
+}
+
+/// The lines right under a line of a tree, as a list of their own.
+fn lines_under(lines: Vec<Line>, place: &Place) -> Vec<Line> {
+    let Some(at) = lines
+        .iter()
+        .position(|line| line.place.as_ref() == Some(place))
+    else {
+        return Vec::new();
+    };
+    let indent = lines[at].indent;
+    lines
+        .into_iter()
+        .skip(at + 1)
+        .take_while(|line| line.indent > indent)
+        .filter(|line| line.indent == indent + 1)
+        .map(|line| Line { indent: 0, ..line })
+        .collect()
+}
+
+/// The dates photos were taken on as a tree: years, their months, their
+/// days. Each list is sorted by date.
+fn date_lines(
+    years: &[(i32, u64)],
+    months: &[(i32, u32, u64)],
+    days: &[(chrono::NaiveDate, u64)],
+) -> Vec<Line> {
+    use chrono::Datelike;
+    let mut lines = Vec::new();
+    for &(year, photos) in years {
+        lines.push(Line::counted(
+            format!("{year:04}"),
+            photos,
+            Place::TakenInYear(year),
+            0,
+        ));
+        for &(_, month, photos) in months.iter().filter(|(of, ..)| *of == year) {
+            lines.push(Line::counted(
+                month_label(year, month),
+                photos,
+                Place::TakenIn(year, month),
+                1,
+            ));
+            for &(day, photos) in days
+                .iter()
+                .filter(|(day, _)| (day.year(), day.month()) == (year, month))
+            {
+                lines.push(Line::counted(
+                    day.format("%Y-%m-%d").to_string(),
+                    photos,
+                    Place::TakenOn(day),
+                    2,
+                ));
+            }
+        }
+    }
+    lines
+}
+
+/// The lines of the left panel: each category's heading, then its lines
+/// unless it is folded. A line followed by deeper ones can be folded too,
+/// which hides them.
+fn panel_lines(categories: Vec<(Section, String, Vec<Line>)>, folded: &[Fold]) -> Vec<Line> {
+    let mut lines = Vec::new();
+    for (section, label, content) in categories {
+        let is_folded = folded.contains(&Fold::Category(section));
+        lines.push(Line::heading(label, section, is_folded));
+        if is_folded {
+            continue;
+        }
+        // The indent of the folded line whose deeper lines are being hidden.
+        let mut hidden_under: Option<i32> = None;
+        let mut content = content.into_iter().peekable();
+        while let Some(mut line) = content.next() {
+            if hidden_under.is_some_and(|indent| line.indent > indent) {
+                continue;
+            }
+            hidden_under = None;
+            let has_lines_under = content.peek().is_some_and(|next| next.indent > line.indent);
+            if has_lines_under && let Some(place) = &line.place {
+                let fold = Fold::Under(place.clone());
+                let is_folded = folded.contains(&fold);
+                if is_folded {
+                    hidden_under = Some(line.indent);
+                }
+                line.fold = Some((fold, is_folded));
+            }
+            lines.push(line);
+        }
+    }
+    lines
+}
+
+/// The working drive to make active when none is: the one named on the
+/// command line, else the one that was active last if it is there. No other
+/// drive takes its place: which drive photos go to is the user's choice.
+fn drive_to_open(
+    named: Option<&PathBuf>,
+    last_active: Option<PathBuf>,
+    is_there: impl Fn(&Path) -> bool,
+) -> Option<PathBuf> {
+    named
+        .cloned()
+        .or_else(|| last_active.filter(|root| is_there(root)))
+}
+
+/// Why there is no full health report, in words.
+pub fn no_report_text(reason: &crate::health::NoReport) -> String {
+    use crate::health::NoReport;
+    match reason {
+        NoReport::NoDisk => tr("this folder is not on a disk of this computer"),
+        NoReport::NoSmartctl => {
+            tr("smartmontools is not installed. To install it: sudo apt install smartmontools")
+        }
+        NoReport::NotAllowed => tr("the administrator password was not given"),
+        NoReport::Failed(why) => why.clone(),
+    }
+}
+
+/// What the window that confirms the deletion of an album says: what
+/// happens to the photos it holds.
+fn deletion_warning(photos: u64) -> String {
+    if photos == 0 {
+        tr("The album is empty. Its folder is moved to the trash of the drive.")
+    } else {
+        format!(
+            "{} {photos} {}. {}",
+            tr("Warning: this album holds"),
+            ngettext("photo", "photos", photos as u32),
+            tr(
+                "They will be deleted with it: they leave Rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
+            )
+        )
+    }
+}
+
+/// What is said once photos were dragged to a folder.
+pub fn moved_summary(moved: usize, kept: &[String], onto: &str) -> String {
+    let mut summary = format!(
+        "{moved} {} {onto}",
+        ngettext("photo moved to", "photos moved to", moved as u32)
+    );
+    if !kept.is_empty() {
+        summary = format!(
+            "{summary}. {} {}",
+            tr("Left where they were, a photo of that name being there already:"),
+            kept.join(", ")
+        );
+    }
+    summary
+}
+
+/// The photos that stayed where they were, a name being taken: told after
+/// what was done to the others.
+fn with_those_left(summary: String, why: String, kept: &[String]) -> String {
+    if kept.is_empty() {
+        summary
+    } else {
+        format!("{summary}. {why} {}", kept.join(", "))
+    }
+}
+
+/// What is said once marked photos were moved to the trash of their album.
+pub fn trashed_summary(moved: usize, kept: &[String]) -> String {
+    with_those_left(
+        format!(
+            "{moved} {}",
+            ngettext(
+                "photo moved to the trash of its album",
+                "photos moved to the trash of their album",
+                moved as u32
+            )
+        ),
+        tr("Left in the album, the trash holding a photo of that name already:"),
+        kept,
+    )
+}
+
+/// What is said once photos were put back from the trash.
+pub fn restored_summary(moved: usize, kept: &[String]) -> String {
+    with_those_left(
+        format!(
+            "{moved} {}",
+            ngettext(
+                "photo put back from the trash",
+                "photos put back from the trash",
+                moved as u32
+            )
+        ),
+        tr("Left in the trash, the album holding a photo of that name again:"),
+        kept,
+    )
+}
+
+/// What is said once a trash was emptied; `size` is that of the files
+/// deleted.
+pub fn emptied_summary(photos: usize, size: &str) -> String {
+    format!(
+        "{photos} {} ({size})",
+        ngettext(
+            "photo deleted from the trash",
+            "photos deleted from the trash",
+            photos as u32
+        )
+    )
+}
+
+/// What is asked before a trash is emptied.
+fn emptying_warning(photos: usize, size: &str) -> String {
+    format!(
+        "{photos} {} ({size}). {}",
+        ngettext(
+            "photo will be deleted from the drive",
+            "photos will be deleted from the drive",
+            photos as u32
+        ),
+        ngettext(
+            "It cannot be taken back afterwards.",
+            "They cannot be taken back afterwards.",
+            photos as u32
+        )
+    )
+}
+
+/// Shows on the cell of a photo, told by its picture, whether the photo is
+/// marked to be moved to the trash.
+fn show_mark(picture: &gtk::Picture, marked: bool) {
+    if let Some(frame) = picture.parent() {
+        if marked {
+            frame.add_css_class("marked");
+        } else {
+            frame.remove_css_class("marked");
+        }
+    }
+}
+
+/// The name of a named album; `None` for a folder of photos filed by day
+/// only, which is no album.
+fn named_album(album: &AlbumTarget) -> Option<&str> {
+    album.name()
+}
+
+/// The album, told by its name, that holds files of a line of the Import
+/// page: the one all the folders they are in belong to. `None` when they
+/// are filed by day, or in several albums.
+fn album_holding(folders: &[AlbumTarget]) -> Option<&str> {
+    let first = named_album(folders.first()?)?;
+    folders
+        .iter()
+        .all(|folder| named_album(folder) == Some(first))
+        .then_some(first)
+}
+
+/// The photos being dragged from the grid: for each, the path of its album
+/// and its name.
+struct DraggedPhotos(Vec<(String, String)>);
+
+/// Lets photos dragged from the grid be dropped on a line of the left
+/// panel that leads to a folder of photos.
+fn photos_drop(sender: &Sender<Message>, onto: &AlbumTarget) -> gtk::DropTarget {
+    let target = gtk::DropTarget::new(glib::BoxedAnyObject::static_type(), gdk::DragAction::MOVE);
+    let (sender, onto) = (sender.clone(), onto.clone());
+    target.connect_drop(move |_, value, _, _| {
+        let Ok(dragged) = value.get::<glib::BoxedAnyObject>() else {
+            return false;
+        };
+        let Ok(dragged) = dragged.try_borrow::<DraggedPhotos>() else {
+            return false;
+        };
+        post(
+            &sender,
+            Message::PhotosDropped {
+                onto: onto.clone(),
+                photos: dragged.0.clone(),
+            },
+        );
+        true
+    });
+    target
+}
+
+/// Lets files dragged from elsewhere be dropped on a widget: `dropped` makes
+/// the message that says so. Files that are not on this machine are left
+/// out.
+fn files_drop(
+    sender: &Sender<Message>,
+    dropped: impl Fn(Vec<PathBuf>) -> Message + 'static,
+) -> gtk::DropTarget {
+    let target = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
+    let sender = sender.clone();
+    target.connect_drop(move |_, value, _, _| {
+        let Ok(list) = value.get::<gdk::FileList>() else {
+            return false;
+        };
+        let files: Vec<PathBuf> = list.files().iter().filter_map(|file| file.path()).collect();
+        if files.is_empty() {
+            return false;
+        }
+        post(&sender, dropped(files));
+        true
+    });
+    target
+}
+
+/// How far right each level of a list of places starts from the one above,
+/// which is also the room an arrow takes.
+const TREE_STEP: i32 = 16;
+
+/// How deep a line is: 0 for what stands on its own, 1 for the lines right
+/// under a heading.
+fn line_depth(line: &Line) -> usize {
+    if line.place.is_none()
+        || matches!(
+            line.place,
+            Some(Place::Map | Place::Timeline | Place::People)
+        )
+    {
+        0
+    } else {
+        line.indent as usize + 1
+    }
+}
+
+/// For each line, and for each level above it, whether the tree line of
+/// that level goes on below this line: it does when a later line hangs from
+/// the same parent.
+fn tree_guides(depths: &[usize]) -> Vec<Vec<bool>> {
+    (0..depths.len())
+        .map(|index| {
+            (0..depths[index])
+                .map(|level| {
+                    depths[index + 1..]
+                        .iter()
+                        .find(|depth| **depth <= level + 1)
+                        .is_some_and(|depth| *depth == level + 1)
+                })
+                .collect()
+        })
+        .collect()
+}
+
+/// The room left of a line, `width` wide, with its tree lines when
+/// `continues` tells which ones go on below: dotted, in grey.
+fn tree_guide(width: i32, continues: Option<Vec<bool>>) -> gtk::DrawingArea {
+    let guide = gtk::DrawingArea::new();
+    guide.set_content_width(width);
+    let Some(continues) = continues else {
+        return guide;
+    };
+    guide.set_draw_func(move |guide, context, width, height| {
+        let colour = guide.color();
+        context.set_source_rgba(
+            f64::from(colour.red()),
+            f64::from(colour.green()),
+            f64::from(colour.blue()),
+            0.45,
+        );
+        context.set_line_width(1.0);
+        context.set_dash(&[1.0, 2.0], 0.0);
+        let (bottom, middle) = (f64::from(height), (f64::from(height) / 2.0).floor() + 0.5);
+        for (level, goes_on) in continues.iter().enumerate() {
+            // Under the middle of the arrow of the line it hangs from.
+            let across = f64::from(TREE_STEP) * (level as f64 + 0.5) + 0.5;
+            let own = level + 1 == continues.len();
+            if own {
+                context.move_to(across, 0.0);
+                context.line_to(across, if *goes_on { bottom } else { middle });
+                context.move_to(across, middle);
+                context.line_to(f64::from(width), middle);
+            } else if *goes_on {
+                context.move_to(across, 0.0);
+                context.line_to(across, bottom);
+            }
+        }
+        // Drawing into a widget only fails once the widget is gone.
+        let _ = context.stroke();
+    });
+    guide
+}
+
+/// The arrow of a line that folds: a filled triangle, pointing right when
+/// folded and down when not.
+fn fold_arrow(folded: bool) -> gtk::DrawingArea {
+    let arrow = gtk::DrawingArea::new();
+    arrow.set_content_width(TREE_STEP);
+    arrow.set_content_height(TREE_STEP);
+    arrow.set_valign(gtk::Align::Center);
+    arrow.set_draw_func(move |arrow, context, width, height| {
+        let colour = arrow.color();
+        context.set_source_rgba(
+            f64::from(colour.red()),
+            f64::from(colour.green()),
+            f64::from(colour.blue()),
+            0.7,
+        );
+        let (across, down) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
+        if folded {
+            context.move_to(across - 2.0, down - 4.5);
+            context.line_to(across - 2.0, down + 4.5);
+            context.line_to(across + 3.0, down);
+        } else {
+            context.move_to(across - 4.5, down - 2.0);
+            context.line_to(across + 4.5, down - 2.0);
+            context.line_to(across, down + 3.0);
+        }
+        context.close_path();
+        // Drawing into a widget only fails once the widget is gone.
+        let _ = context.fill();
+    });
+    arrow
+}
+
+/// A list whose rows lead to places: the left panel, the history, the
+/// bookmarks, the suggestions under the location field.
+struct PlaceList {
+    /// Whether dotted lines tie each line to the one it hangs from.
+    tree: bool,
+    list: gtk::ListBox,
+    places: Rc<RefCell<Vec<Option<Place>>>>,
+    /// For each row, the folder of photos that stands for it (see `Line`).
+    albums: Rc<RefCell<Vec<Option<AlbumTarget>>>>,
+    /// For each row that is a heading, what a click on it folds.
+    headings: Rc<RefCell<Vec<Option<Fold>>>>,
+    /// The right-click menu of the album tree, on the line it was last
+    /// opened for.
+    album_menu: Option<gtk::PopoverMenu>,
+    sender: Sender<Message>,
+}
+
+impl PlaceList {
+    fn new(sender: &Sender<Message>, selection: gtk::SelectionMode) -> PlaceList {
+        let list = gtk::ListBox::new();
+        list.set_selection_mode(selection);
+        let places: Rc<RefCell<Vec<Option<Place>>>> = Rc::default();
+        let headings: Rc<RefCell<Vec<Option<Fold>>>> = Rc::default();
+        let (to, known, folds) = (sender.clone(), places.clone(), headings.clone());
+        list.connect_row_activated(move |_, row| {
+            let index = row.index() as usize;
+            if let Some(Some(place)) = known.borrow().get(index) {
+                post(&to, Message::Go(place.clone()));
+            } else if let Some(Some(fold)) = folds.borrow().get(index) {
+                post(&to, Message::ToggleFold(fold.clone()));
+            }
+        });
+        PlaceList {
+            tree: false,
+            list,
+            places,
+            albums: Rc::default(),
+            headings,
+            album_menu: None,
+            sender: sender.clone(),
+        }
+    }
+
+    /// Gives the list the right-click menu of the album tree: making an
+    /// album and, on the line of an album, opening its folder, renaming and
+    /// deleting it; and the one of people: their photos, naming them,
+    /// setting them aside. One menu serves every line.
+    fn add_album_menu(&mut self) {
+        let chosen_people: Rc<RefCell<Option<FaceSet>>> = Rc::default();
+        let people_actions = gio::SimpleActionGroup::new();
+        let about_people = |name: &str, message: fn(FaceSet) -> Message| {
+            let action = gio::SimpleAction::new(name, None);
+            let (sender, chosen) = (self.sender.clone(), chosen_people.clone());
+            action.connect_activate(move |_, _| {
+                if let Some(set) = chosen.borrow().clone() {
+                    post(&sender, message(set));
+                }
+            });
+            people_actions.add_action(&action);
+        };
+        about_people("photos", |set| match set {
+            FaceSet::Person(name) => Message::Go(person_photos(&name)),
+            other => Message::Go(Place::Faces(other)),
+        });
+        about_people("name", Message::NamePeople);
+        about_people("merge", Message::MergePeople);
+        about_people("aside", |set| Message::PeopleAside(set, true));
+        about_people("back", |set| Message::PeopleAside(set, false));
+        self.list
+            .insert_action_group("people", Some(&people_actions));
+        let for_person = gio::Menu::new();
+        for_person.append(Some(&tr("Photos")), Some("people.photos"));
+        for_person.append(Some(&tr("Rename…")), Some("people.name"));
+        for_person.append(Some(&tr("Merge with…")), Some("people.merge"));
+        let for_group = gio::Menu::new();
+        for_group.append(Some(&tr("Name…")), Some("people.name"));
+        for_group.append(Some(&tr("Merge with…")), Some("people.merge"));
+        for_group.append(Some(&tr("Set aside")), Some("people.aside"));
+        let for_alone = gio::Menu::new();
+        for_alone.append(Some(&tr("Set aside")), Some("people.aside"));
+        let for_aside = gio::Menu::new();
+        for_aside.append(Some(&tr("Take back")), Some("people.back"));
+        let places = self.places.clone();
+
+        let chosen: Rc<RefCell<Option<AlbumTarget>>> = Rc::default();
+        let actions = gio::SimpleActionGroup::new();
+        let about_album = |name: &str, message: fn(AlbumTarget) -> Message| {
+            let action = gio::SimpleAction::new(name, None);
+            let (sender, chosen) = (self.sender.clone(), chosen.clone());
+            action.connect_activate(move |_, _| {
+                if let Some(album) = chosen.borrow().clone() {
+                    post(&sender, message(album));
+                }
+            });
+            actions.add_action(&action);
+        };
+        about_album("open-folder", Message::OpenAlbumFolder);
+        about_album("rename", Message::RenameAlbum);
+        about_album("delete", Message::DeleteAlbum);
+        about_album("trash", |album| Message::ShowTrash(Some(album)));
+        let new = gio::SimpleAction::new("new", None);
+        let sender = self.sender.clone();
+        new.connect_activate(move |_, _| post(&sender, Message::NewAlbum));
+        actions.add_action(&new);
+        self.list.insert_action_group("album", Some(&actions));
+
+        let for_heading = gio::Menu::new();
+        for_heading.append(Some(&tr("New album…")), Some("album.new"));
+        let for_album = gio::Menu::new();
+        for_album.append(Some(&tr("Open folder")), Some("album.open-folder"));
+        for_album.append(Some(&tr("New album…")), Some("album.new"));
+        for_album.append(Some(&tr("Rename…")), Some("album.rename"));
+        for_album.append(Some(&tr("Trash…")), Some("album.trash"));
+        for_album.append(Some(&tr("Delete…")), Some("album.delete"));
+
+        let menu = gtk::PopoverMenu::from_model(Some(&for_album));
+        menu.set_has_arrow(false);
+        menu.set_halign(gtk::Align::Start);
+        let right_click = gtk::GestureClick::new();
+        right_click.set_button(gdk::BUTTON_SECONDARY);
+        let (albums, headings, shown) = (self.albums.clone(), self.headings.clone(), menu.clone());
+        right_click.connect_pressed(move |gesture, _, x, y| {
+            let Some(list) = gesture.widget().and_downcast::<gtk::ListBox>() else {
+                return;
+            };
+            let Some(row) = list.row_at_y(y as i32) else {
+                return;
+            };
+            let index = row.index() as usize;
+            let people = match places.borrow().get(index) {
+                Some(Some(Place::Faces(set))) => Some(set.clone()),
+                _ => None,
+            };
+            let album = albums
+                .borrow()
+                .get(index)
+                .cloned()
+                .flatten()
+                .filter(|album| album.name().is_some());
+            let heading = matches!(
+                headings.borrow().get(index),
+                Some(Some(Fold::Category(Section::Albums)))
+            );
+            if people.is_none() && album.is_none() && !heading {
+                return;
+            }
+            shown.set_menu_model(Some(match &people {
+                Some(FaceSet::Person(_)) => &for_person,
+                Some(FaceSet::Group(_)) => &for_group,
+                Some(FaceSet::Alone) => &for_alone,
+                Some(FaceSet::SetAside) => &for_aside,
+                None if album.is_some() => &for_album,
+                None => &for_heading,
+            }));
+            chosen_people.replace(people);
+            chosen.replace(album);
+            // The menu hangs from the line it is about.
+            if shown.parent().is_some() {
+                shown.unparent();
+            }
+            shown.set_parent(&row);
+            let click = gtk::graphene::Point::new(x as f32, y as f32);
+            let at = list.compute_point(&row, &click).unwrap_or(click);
+            shown.set_pointing_to(Some(&gdk::Rectangle::new(
+                at.x() as i32,
+                at.y() as i32,
+                1,
+                1,
+            )));
+            shown.popup();
+        });
+        self.list.add_controller(right_click);
+        self.album_menu = Some(menu);
+    }
+
+    fn fill(&self, lines: Vec<Line>) {
+        // The line the menu hangs from is about to go.
+        if let Some(menu) = self
+            .album_menu
+            .as_ref()
+            .filter(|menu| menu.parent().is_some())
+        {
+            menu.unparent();
+        }
+        self.list.remove_all();
+        let mut places = Vec::new();
+        let mut albums = Vec::new();
+        let mut headings = Vec::new();
+        let depths: Vec<usize> = lines.iter().map(line_depth).collect();
+        let mut guides = self.tree.then(|| tree_guides(&depths).into_iter());
+        for line in lines {
+            let label = gtk::Label::new(Some(&line.label));
+            if let Some(photos) = line.photos {
+                label.set_markup(&format!(
+                    "{} <span alpha=\"38%\">({photos})</span>",
+                    glib::markup_escape_text(&line.label)
+                ));
+            }
+            label.set_xalign(0.0);
+            label.set_margin_start(4);
+            label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            let row = gtk::ListBoxRow::new();
+            let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            let depth = line_depth(&line) as i32;
+            let continues = guides.as_mut().and_then(Iterator::next);
+            if depth > 0 {
+                // A line without an arrow has its tree line run through
+                // where the arrow would be.
+                let arrow_room = if line.fold.is_some() { 0 } else { TREE_STEP };
+                content.append(&tree_guide(TREE_STEP * depth + arrow_room, continues));
+            }
+            let mut icon_after_arrow = None;
+            match (&line.fold, &line.place) {
+                (Some((fold, folded)), None) => {
+                    content.set_margin_top(6);
+                    content.append(&fold_arrow(*folded));
+                    if let Fold::Category(section) = fold
+                        && let Some(icon) = section.icon()
+                    {
+                        content.append(&gtk::Image::from_icon_name(icon));
+                    }
+                }
+                (Some((fold, folded)), Some(_)) => {
+                    // A category that has a page of its own.
+                    if let Fold::Category(section) = fold {
+                        content.set_margin_top(6);
+                        label.add_css_class("heading");
+                        icon_after_arrow = section.icon();
+                    }
+                    // The line itself leads to its place: only its arrow
+                    // folds.
+                    let button = gtk::Button::new();
+                    button.set_child(Some(&fold_arrow(*folded)));
+                    button.add_css_class("flat");
+                    button.add_css_class("fold");
+                    button.set_can_focus(false);
+                    button.set_tooltip_text(Some(&if *folded {
+                        tr("Show what is under this line")
+                    } else {
+                        tr("Hide what is under this line")
+                    }));
+                    let (sender, fold) = (self.sender.clone(), fold.clone());
+                    button
+                        .connect_clicked(move |_| post(&sender, Message::ToggleFold(fold.clone())));
+                    content.append(&button);
+                }
+                (None, Some(Place::Map)) => {
+                    // The map is not a place among the others: it shows
+                    // them all.
+                    content.append(&gtk::Image::from_icon_name("mark-location-symbolic"));
+                    label.add_css_class("heading");
+                }
+                (None, Some(Place::Timeline)) => {
+                    // Nor is the timeline a date among the others.
+                    content.append(&gtk::Image::from_icon_name("x-office-calendar-symbolic"));
+                    label.add_css_class("heading");
+                }
+                (None, _) => {}
+            }
+            if let Some(icon) = icon_after_arrow {
+                content.append(&gtk::Image::from_icon_name(icon));
+            }
+            content.append(&label);
+            row.set_child(Some(&content));
+            if let (true, Some(album)) = (self.tree, &line.album) {
+                if named_album(album).is_some() {
+                    let onto = album.clone();
+                    row.add_controller(files_drop(&self.sender, move |files| {
+                        Message::FilesDropped {
+                            album: onto.clone(),
+                            files,
+                        }
+                    }));
+                }
+                // Photos of the grid can be dropped on any folder of photos.
+                row.add_controller(photos_drop(&self.sender, album));
+            }
+            // Keyboard focus stays where it is, so that typing in the
+            // location field is not interrupted by its own suggestions.
+            row.set_can_focus(false);
+            if matches!(
+                line.place,
+                Some(Place::NoPosition | Place::CanBorrow | Place::BorrowingRefused)
+            ) {
+                label.add_css_class("dim-label");
+            }
+            if line.place.is_none() {
+                label.add_css_class("heading");
+                row.set_selectable(false);
+            }
+            self.list.append(&row);
+            headings.push(match line.place {
+                None => line.fold.map(|(fold, _)| fold),
+                Some(_) => None,
+            });
+            places.push(line.place);
+            albums.push(line.album);
+        }
+        *self.places.borrow_mut() = places;
+        *self.albums.borrow_mut() = albums;
+        *self.headings.borrow_mut() = headings;
+    }
+
+    /// Shows the rows that lead to `current` as the place being shown. There
+    /// may be several: an album is both among the folders and the albums.
+    fn mark_current(&self, current: &Place) {
+        for (index, place) in self.places.borrow().iter().enumerate() {
+            if place.as_ref() == Some(current)
+                && let Some(row) = self.list.row_at_index(index as i32)
+            {
+                row.add_css_class("current");
+            }
+        }
+    }
+
+    fn place_at(&self, index: i32) -> Option<Place> {
+        self.places.borrow().get(index as usize).cloned().flatten()
+    }
+
+    fn len(&self) -> i32 {
+        self.places.borrow().len() as i32
+    }
+}
+
+struct TaskWidgets {
+    row: gtk::Box,
+    finished: bool,
+    bar: gtk::ProgressBar,
+    status: gtk::Label,
+    /// Time elapsed, time left and when it should end.
+    times: gtk::Label,
+    started: Instant,
+    cancel: gtk::Button,
+    /// Set to stop the task.
+    stop: Arc<AtomicBool>,
+    delete_check: Option<gtk::CheckButton>,
+    /// What to start again if quitting stops it, for the tasks that can.
+    plan: Option<Plan>,
+}
+
+/// What a running task does, and on which drive: enough to start it again.
+struct Plan {
+    root: PathBuf,
+    work: Work,
+}
+
+enum Work {
+    Import {
+        source: Source,
+        /// The files of each part, and the album it names.
+        batches: Vec<(Option<String>, Vec<PathBuf>)>,
+        delete_after: Arc<AtomicBool>,
+    },
+    Verify {
+        albums: Vec<String>,
+    },
+}
+
+struct ImportPage {
+    page: gtk::Box,
+    sources: gtk::DropDown,
+    lines: gtk::Box,
+    /// The album brush: once its name field is left, the lines clicked or
+    /// dragged over in one stroke get the album named there.
+    brush_name: gtk::Entry,
+    brush_armed: Rc<Cell<bool>>,
+    brush_hint: gtk::Label,
+    album_choices: gtk::Box,
+    album_popover: gtk::Popover,
+    destination: gtk::Label,
+    start: gtk::Button,
+    status: gtk::Label,
+}
+
+/// A line of the Import page: the photos of one day at one place.
+struct ImportLine {
+    files: Vec<SourceFile>,
+    check: gtk::CheckButton,
+    /// The album the line goes to; empty: none.
+    album: gtk::Label,
+    /// The album's name and the cross that takes the line out of it.
+    album_tag: gtk::Box,
+    previews: gtk::Box,
+    /// The files whose preview is shown light: those the drive already
+    /// holds.
+    light_previews: HashSet<PathBuf>,
+    /// What the previews sit in: it takes the room there is, and no more.
+    preview_cell: gtk::ScrolledWindow,
+    /// When, and where: coordinates, until the place has a name.
+    day: gtk::Label,
+    place: gtk::Label,
+    /// What the lines are sorted by.
+    order: LineOrder,
+    /// The cell of the line that the two labels are in.
+    words: gtk::Box,
+}
+
+/// What a line of the Import page is sorted by: its day and its place.
+/// What a line of the Import page is sorted by: its day, its place, and
+/// whether the drive already holds all of it.
+type LineOrder = (chrono::NaiveDate, Option<PlaceKey>, bool);
+
+struct VerifyPage {
+    page: gtk::Box,
+    scope: gtk::DropDown,
+    resume: gtk::CheckButton,
+    status: gtk::Label,
+}
+
+struct State {
+    history: History<Place>,
+    /// Whether the task that names the places of the drive's photos is
+    /// running, and whether it failed: it is not started again then, or it
+    /// would be at every change while the network is down.
+    naming_places: bool,
+    /// The drive whose albums were looked at for missing small pictures:
+    /// once per drive opened.
+    thumbnails_checked: Option<PathBuf>,
+    /// Whether photos are being looked for or measured, and whether an
+    /// import ended meanwhile: its photos are then looked for afterwards.
+    measuring: bool,
+    measure_again: bool,
+    /// Whether a model is describing photos: one task at a time.
+    describing: bool,
+    /// The groups of photos that look alike shown whole although groups
+    /// are folded, each told by its sharpest photo.
+    unfolded: HashSet<(String, String)>,
+    naming_gave_up: bool,
+    /// The photo the viewer shows, or is about to.
+    viewing: Option<PathBuf>,
+    /// Which version of the photo the viewer shows: its exported copies
+    /// are counted from zero, and what the camera made comes after them.
+    version: usize,
+    /// Whether the animated logo has been started, and the logo itself while
+    /// it is the one shown.
+    logo_played: bool,
+    logo_playing: Rc<RefCell<Option<gtk::Svg>>>,
+    library: Option<Library>,
+    /// What the working drive last said of its health, and what in it is
+    /// worth a warning.
+    health: Option<(PathBuf, Health, Vec<Worry>)>,
+    cards: Vec<PathBuf>,
+    libraries: Vec<PathBuf>,
+    other_drives: Vec<PathBuf>,
+    /// The folders chosen to import from since the window opened.
+    import_folders: Vec<PathBuf>,
+    /// What the Import page offers, in the order of its list.
+    sources: Vec<Source>,
+    /// Where the last scan looked, what it found as lines of the Import
+    /// page, and its number: previews read for an older scan are dropped.
+    scanned: Option<Source>,
+    import_lines: Vec<ImportLine>,
+    import_table: gtk::Grid,
+    /// While lines are dragged over without the brush: whether the stroke
+    /// ticks them or unticks them.
+    stroke_ticks: Option<bool>,
+    /// The width there is for the previews of a line.
+    preview_room: i32,
+    /// The width of the photo grid.
+    grid_room: i32,
+    scan_round: u64,
+    /// The albums the Verify page offers, in the order of its list.
+    verify_albums: Vec<AlbumTarget>,
+    tasks: HashMap<u64, TaskWidgets>,
+    next_task: u64,
+    /// Quitting was decided: the window closes once the tasks have stopped.
+    stopping: bool,
+    /// What has been read of the drives and cards of the home page, what is
+    /// being read, and the round of reading: it changes whenever their
+    /// content may have, so that answers to older rounds are dropped.
+    glances: HashMap<PathBuf, Result<Glance, String>>,
+    glancing: HashSet<PathBuf>,
+    glance_round: u64,
+}
+
+pub struct Ui {
+    /// Greyed while positions are not borrowed.
+    borrow_minutes: gtk::SpinButton,
+    window: adw::ApplicationWindow,
+    /// Set once quitting was decided: the window then closes for good.
+    quitting: Rc<Cell<bool>>,
+    sender: Sender<Message>,
+    settings: Settings,
+    extra: ExtraVolumes,
+    /// The advice of the home page, the same for as long as the window lives.
+    tip: String,
+    // Kept alive: it stops reporting when dropped.
+    volumes: gio::VolumeMonitor,
+
+    back: gtk::Button,
+    forward: gtk::Button,
+    prompt: gtk::Entry,
+    suggestions: PlaceList,
+    suggestions_popover: gtk::Popover,
+    history: PlaceList,
+    bookmark: gtk::Button,
+    bookmarks: PlaceList,
+
+    sidebar_scroller: gtk::ScrolledWindow,
+    sidebar: PlaceList,
+    stack: gtk::Stack,
+    home: gtk::Box,
+    home_cards: RefCell<Vec<HomeCard>>,
+    home_places: RefCell<Vec<HomePlace>>,
+    slide_style: gtk::CssProvider,
+    /// The sound being played: it stops if it is let go of.
+    sound: RefCell<Option<gtk::MediaFile>>,
+    /// The window of health reports, while one is open.
+    health_window: RefCell<Option<Rc<crate::health_window::HealthWindow>>>,
+    /// The window of the trash of an album, while one is open.
+    trash_window: RefCell<Option<Rc<crate::trash_window::TrashWindow>>>,
+    /// Where what is to be done about the trash is asked.
+    trash_jobs: std::sync::mpsc::Sender<tasks::TrashJob>,
+    picture_wishes: std::sync::mpsc::Sender<tasks::PicturesWanted>,
+    film_frames: Rc<crate::film_frames::FilmFrames>,
+    /// Moves the marked photos of the list to the trash.
+    trash_marked_button: gtk::Button,
+    unmark_button: gtk::Button,
+    /// Opens the trash of the album being shown.
+    trash_button: gtk::Button,
+    /// Says over the photo of the viewer that it is marked.
+    viewer_mark: gtk::Label,
+    viewer_stars: gtk::Label,
+    said: Said,
+    own_stars: OwnStars,
+    with_face: WithFace,
+    /// The photos whose caption or keywords are still as a model wrote
+    /// them, with the name of that model, under the same keys.
+    described_by: RefCell<HashMap<(String, String), String>>,
+    faces_page: crate::faces_page::FacesPage,
+    people_page: crate::faces_page::PeoplePage,
+    /// Which showing of the page of faces its pictures are read for.
+    faces_round: Cell<u64>,
+    /// The choice of the model that describes photos, in the settings:
+    /// its list, what says why the list is short, and what is set while
+    /// Rangée itself changes the list, when the choice is not the user's.
+    describe_models: gtk::DropDown,
+    describe_model_names: gtk::StringList,
+    describe_models_note: gtk::Label,
+    describe_models_filling: Rc<Cell<bool>>,
+    /// The XMP files other software keeps for the photos of the drive, by
+    /// their names in the album, under the same keys.
+    other_sidecars: RefCell<HashMap<(String, String), Vec<String>>>,
+    /// The copies of the photos of the drive that other software exported
+    /// and the viewer can show, by their place in the album, under the
+    /// same keys.
+    exports: RefCell<HashMap<(String, String), Vec<String>>>,
+    /// Says over the photo of the viewer which version of it is shown.
+    viewer_version: gtk::Label,
+    /// Over the photo of the viewer, when darktable keeps edit steps for
+    /// it and no copy of it was exported.
+    render_button: gtk::Button,
+    /// How darktable's command line is started here, looked for the first
+    /// time it is needed; `None` inside when it cannot be.
+    darktable: std::cell::OnceCell<Option<Vec<String>>>,
+    /// The size of the pictures in the photo grid.
+    thumb_style: gtk::CssProvider,
+    folders: PlaceList,
+    photos: gio::ListStore,
+    pictures: Rc<RefCell<GridPictures>>,
+    /// Counts the fillings of the photo grid, so that small pictures read
+    /// for an earlier one are dropped.
+    photo_round: Arc<AtomicU64>,
+    /// Which filling of the panel about the selected photos is the latest:
+    /// a worker reading for an earlier one stops.
+    info_round: Arc<AtomicU64>,
+    photo_selection: gtk::MultiSelection,
+    photos_title: gtk::Label,
+    /// How many photos are selected, when several are.
+    selected_count: gtk::Label,
+    /// On the timeline, the day the grid is scrolled to.
+    day_shown: gtk::Label,
+    grid_scroller: gtk::ScrolledWindow,
+    photo_grid: gtk::GridView,
+    /// What can be done about the positions the listed photos could borrow.
+    position_bar: gtk::Box,
+    /// The part of it about the positions offered, shown where they are.
+    borrow_buttons: gtk::Box,
+    photo_stack: gtk::Stack,
+    /// Pressed in while the panel about the selected photo is shown.
+    info_button: gtk::ToggleButton,
+    info_panel: gtk::Box,
+    /// The lines of that panel.
+    info_lines: gtk::Box,
+    /// The small map of that panel; `None` when no map can be built.
+    info_map: Option<crate::map::SmallMap>,
+    viewer: gtk::Overlay,
+    /// How much the photo of the viewer is enlarged.
+    zoom: Rc<crate::zoom::Zoom>,
+    /// The selected photos side by side, in place of the list.
+    compare: Rc<crate::compare::Compare>,
+    /// Counts the showings of photos side by side: a photo decoded for an
+    /// earlier one is not shown.
+    compare_round: Cell<u64>,
+    picture: gtk::Picture,
+    /// Holds the photo of the viewer, or the film when it shows one.
+    viewer_stack: gtk::Stack,
+    film: gtk::Video,
+    import: ImportPage,
+    verify: VerifyPage,
+    /// `None` when the map could not be built.
+    map: Option<MapPage>,
+
+    drawer: gtk::Revealer,
+    drawer_stack: gtk::Stack,
+    tasks: gtk::Box,
+    log: gtk::TextBuffer,
+    status: gtk::Label,
+
+    state: RefCell<State>,
+}
+
+fn icon_button(
+    sender: &Sender<Message>,
+    icon: &str,
+    tooltip: String,
+    message: fn() -> Message,
+) -> gtk::Button {
+    let button = gtk::Button::from_icon_name(icon);
+    button.set_tooltip_text(Some(&tooltip));
+    button.add_css_class("flat");
+    let sender = sender.clone();
+    button.connect_clicked(move |_| post(&sender, message()));
+    button
+}
+
+fn text_button(
+    sender: &Sender<Message>,
+    label: String,
+    message: impl Fn() -> Message + 'static,
+) -> gtk::Button {
+    let button = gtk::Button::with_label(&label);
+    let sender = sender.clone();
+    button.connect_clicked(move |_| post(&sender, message()));
+    button
+}
+
+fn scrolled(child: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
+    let scroller = gtk::ScrolledWindow::new();
+    scroller.set_child(Some(child));
+    scroller.set_hexpand(true);
+    scroller.set_vexpand(true);
+    scroller
+}
+
+fn page_box() -> gtk::Box {
+    let page = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    page.set_margin_top(18);
+    page.set_margin_bottom(18);
+    page.set_margin_start(18);
+    page.set_margin_end(18);
+    page
+}
+
+fn left_label(text: &str, css_class: Option<&str>) -> gtk::Label {
+    let label = gtk::Label::new(Some(text));
+    label.set_xalign(0.0);
+    label.set_wrap(true);
+    if let Some(css_class) = css_class {
+        label.add_css_class(css_class);
+    }
+    label
+}
+
+/// The corner to pull the window bigger by: six dots in a triangle, three
+/// along the bottom, then two, then one. The window's edges resize it too,
+/// but a grip is the one that can be seen.
+fn resize_grip(window: &adw::ApplicationWindow) -> gtk::DrawingArea {
+    const ROWS: i32 = 3;
+    const STEP: f64 = 5.0;
+    const DOT_RADIUS: f64 = 1.6;
+    // Clear of the widget's own edge, so no dot is half a dot.
+    const INSET: f64 = 2.0;
+    let side = INSET + f64::from(ROWS) * STEP;
+
+    let grip = gtk::DrawingArea::new();
+    grip.set_content_width(side as i32);
+    grip.set_content_height(side as i32);
+    grip.set_halign(gtk::Align::End);
+    grip.set_valign(gtk::Align::End);
+    grip.set_cursor_from_name(Some("se-resize"));
+    grip.set_tooltip_text(Some(&tr("Drag to resize the window")));
+
+    let lit = Rc::new(Cell::new(false));
+    let shown = lit.clone();
+    grip.set_draw_func(move |grip, context, _, _| {
+        // A handle, not a thing to read: fainter than text, a step up under
+        // the pointer.
+        let ink = grip.color();
+        let strength = if shown.get() { 0.7 } else { 0.35 };
+        context.set_source_rgba(
+            f64::from(ink.red()),
+            f64::from(ink.green()),
+            f64::from(ink.blue()),
+            strength,
+        );
+        for row in 0..ROWS {
+            for column in 0..ROWS - row {
+                let x = side - STEP / 2.0 - f64::from(column) * STEP;
+                let y = side - STEP / 2.0 - f64::from(row) * STEP;
+                context.arc(x, y, DOT_RADIUS, 0.0, std::f64::consts::TAU);
+                // Drawing into a widget only fails once the widget is gone.
+                let _ = context.fill();
+            }
+        }
+    });
+    let pointer = gtk::EventControllerMotion::new();
+    let (entered, entered_grip) = (lit.clone(), grip.clone());
+    pointer.connect_enter(move |_, _, _| {
+        entered.set(true);
+        entered_grip.queue_draw();
+    });
+    let (left, left_grip) = (lit, grip.clone());
+    pointer.connect_leave(move |_| {
+        left.set(false);
+        left_grip.queue_draw();
+    });
+    grip.add_controller(pointer);
+
+    // The resizing itself is the desktop's: it is only told where it starts.
+    let press = gtk::GestureClick::new();
+    let (window, pressed_grip) = (window.clone(), grip.clone());
+    press.connect_pressed(move |press, _, x, y| {
+        let Some(toplevel) = window.surface().and_downcast::<gdk::Toplevel>() else {
+            return;
+        };
+        let Some(place) =
+            pressed_grip.compute_point(&window, &gtk::graphene::Point::new(x as f32, y as f32))
+        else {
+            return;
+        };
+        let (offset_x, offset_y) = window.surface_transform();
+        toplevel.begin_resize(
+            gdk::SurfaceEdge::SouthEast,
+            press.device().as_ref(),
+            press.current_button() as i32,
+            f64::from(place.x()) + offset_x,
+            f64::from(place.y()) + offset_y,
+            press.current_event_time(),
+        );
+    });
+    grip.add_controller(press);
+    grip
+}
+
+/// Adds a line to the settings table: what is set, then its control.
+fn setting_line(
+    table: &gtk::Grid,
+    line: &mut i32,
+    name: &impl IsA<gtk::Widget>,
+    control: &impl IsA<gtk::Widget>,
+) {
+    table.attach(name, 0, *line, 1, 1);
+    table.attach(control, 1, *line, 1, 1);
+    *line += 1;
+}
+
+/// Adds a line that spans the settings table: a heading or a note.
+fn setting_span(table: &gtk::Grid, line: &mut i32, widget: &impl IsA<gtk::Widget>) {
+    table.attach(widget, 0, *line, 2, 1);
+    *line += 1;
+}
+
+fn setting_heading(text: &str) -> gtk::Label {
+    let heading = left_label(text, Some("heading"));
+    heading.set_margin_top(14);
+    heading
+}
+
+fn setting_note(text: &str) -> gtk::Label {
+    let note = left_label(text, Some("dim-label"));
+    note.set_wrap(true);
+    note.set_max_width_chars(80);
+    note
+}
+
+/// A list of choices of the settings table, as wide as the others.
+fn setting_list(lists: &gtk::SizeGroup, names: &[&str]) -> gtk::DropDown {
+    let list = gtk::DropDown::from_strings(names);
+    list.set_halign(gtk::Align::Start);
+    list.set_valign(gtk::Align::Center);
+    lists.add_widget(&list);
+    list
+}
+
+/// The local day and time of a UTC timestamp written by Rangée, as
+/// `2026-12-17 15:40`.
+pub fn local_time(utc: &str) -> Option<String> {
+    let time = chrono::NaiveDateTime::parse_from_str(utc, "%Y-%m-%dT%H:%M:%SZ").ok()?;
+    Some(
+        time.and_utc()
+            .with_timezone(&chrono::Local)
+            .format("%Y-%m-%d %H:%M")
+            .to_string(),
+    )
+}
+
+/// What follows "already imported" to say when: nothing when it is unknown.
+fn on_day(imported_at: Option<&str>) -> String {
+    match imported_at.and_then(local_time) {
+        Some(when) => format!(" {} {when}", tr("on")),
+        None => String::new(),
+    }
+}
+
+/// How much of a drive is used, from 0 to 1.
+fn used_share(total: u64, free: u64) -> f64 {
+    if total == 0 {
+        return 0.0;
+    }
+    total.saturating_sub(free) as f64 / total as f64
+}
+
+/// A small pie beside the room of a drive: the filled part is what is used.
+fn space_pie(used: f64) -> gtk::DrawingArea {
+    let pie = gtk::DrawingArea::new();
+    pie.set_content_width(PIE_SIZE);
+    pie.set_content_height(PIE_SIZE);
+    pie.set_valign(gtk::Align::Center);
+    pie.set_draw_func(move |pie, context, width, height| {
+        let colour = pie.color();
+        let (red, green, blue) = (
+            f64::from(colour.red()),
+            f64::from(colour.green()),
+            f64::from(colour.blue()),
+        );
+        let (across, down) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
+        let radius = across.min(down) - 0.5;
+        let top = -std::f64::consts::FRAC_PI_2;
+        // What is free is a faint disc; what is used, a full slice from the
+        // top, clockwise.
+        context.set_source_rgba(red, green, blue, 0.2);
+        context.arc(across, down, radius, 0.0, std::f64::consts::TAU);
+        // Drawing into a widget only fails once the widget is gone.
+        let _ = context.fill();
+        context.set_source_rgba(red, green, blue, 0.75);
+        context.move_to(across, down);
+        context.arc(
+            across,
+            down,
+            radius,
+            top,
+            top + used * std::f64::consts::TAU,
+        );
+        context.close_path();
+        let _ = context.fill();
+    });
+    pie
+}
+
+/// What the bar of the photos says of the selection: how many photos it
+/// holds, when it holds several.
+fn selected_text(selected: u64) -> Option<String> {
+    (selected > 1).then(|| format!("{selected} {}", tr("selected")))
+}
+
+/// The page of the photos of a person: a search by their name.
+fn person_photos(name: &str) -> Place {
+    Place::Search(format!("person:\"{name}\""))
+}
+
+/// The lines of the people of a drive in the left panel: those named,
+/// with their faces counted and a "?" when more may be theirs, then the
+/// groups of faces nobody named that hold several, the faces like no
+/// other together, and those set aside.
+fn people_lines(people: &People) -> Vec<Line> {
+    let face_line = |label: String, faces: usize, set: FaceSet| {
+        Line::counted(label, faces as u64, Place::Faces(set), 0)
+    };
+    let mut lines: Vec<Line> = people
+        .named
+        .iter()
+        .map(|person| {
+            let label = match person.maybe {
+                0 => person.name.clone(),
+                maybe => format!("{} (+{maybe} ?)", person.name),
+            };
+            face_line(label, person.faces, FaceSet::Person(person.name.clone()))
+        })
+        .collect();
+    let mut alone = 0;
+    for (group, faces) in &people.groups {
+        if *faces == 1 {
+            alone += 1;
+        } else {
+            let set = FaceSet::Group(*group);
+            lines.push(face_line(crate::place::face_set_label(&set), *faces, set));
+        }
+    }
+    for (set, faces) in [
+        (FaceSet::Alone, alone),
+        (FaceSet::SetAside, people.set_aside),
+    ] {
+        if faces > 0 {
+            lines.push(face_line(crate::place::face_set_label(&set), faces, set));
+        }
+    }
+    lines
+}
+
+/// The lines of the left panel's Places: each country, its cities and their
+/// districts, with their photos counted, then the photos at places without
+/// a name, then those without a position: the ones that have nothing to
+/// borrow, the `can_borrow` ones and the `refused` ones, the last two being
+/// counted among `counts` as without a position.
+/// Each line is its name, its number of photos, where it leads and how far
+/// it is indented.
+fn place_lines(
+    counts: &[(Whereabouts, u64)],
+    can_borrow: u64,
+    refused: u64,
+) -> Vec<(String, u64, Place, i32)> {
+    let mut named: Vec<(&rangee_core::places::PlaceName, u64)> = counts
+        .iter()
+        .filter_map(|(whereabouts, photos)| match whereabouts {
+            Whereabouts::Named(name) => Some((name, *photos)),
+            Whereabouts::Unnamed | Whereabouts::NoPosition => None,
+        })
+        .collect();
+    named.sort_by_key(|(name, _)| {
+        (
+            name.country.to_lowercase(),
+            name.city.to_lowercase(),
+            name.district.to_lowercase(),
+        )
+    });
+    let total = |matches: &dyn Fn(&rangee_core::places::PlaceName) -> bool| -> u64 {
+        named
+            .iter()
+            .filter(|(name, _)| matches(name))
+            .map(|(_, photos)| photos)
+            .sum()
+    };
+    let mut lines: Vec<(String, u64, Place, i32)> = Vec::new();
+    let (mut country, mut city) = (None, None);
+    for (name, photos) in &named {
+        if country != Some(&name.country) {
+            country = Some(&name.country);
+            city = None;
+            lines.push((
+                country_label(&name.country),
+                total(&|other| other.country == name.country),
+                Place::TakenAt {
+                    country: name.country.clone(),
+                    city: None,
+                    district: None,
+                },
+                0,
+            ));
+        }
+        // Photos of a country that tell no town are in its count only.
+        if name.city.is_empty() {
+            continue;
+        }
+        if city != Some(&name.city) {
+            city = Some(&name.city);
+            lines.push((
+                name.city.clone(),
+                total(&|other| other.country == name.country && other.city == name.city),
+                Place::TakenAt {
+                    country: name.country.clone(),
+                    city: Some(name.city.clone()),
+                    district: None,
+                },
+                1,
+            ));
+        }
+        if !name.district.is_empty() {
+            lines.push((
+                name.district.clone(),
+                *photos,
+                Place::TakenAt {
+                    country: name.country.clone(),
+                    city: Some(name.city.clone()),
+                    district: Some(name.district.clone()),
+                },
+                2,
+            ));
+        }
+    }
+    let count = |whereabouts: Whereabouts| {
+        counts
+            .iter()
+            .find(|(known, _)| *known == whereabouts)
+            .map_or(0, |(_, photos)| *photos)
+    };
+    let nothing_to_borrow = count(Whereabouts::NoPosition).saturating_sub(can_borrow + refused);
+    for (label, photos, place) in [
+        (
+            tr("Not named yet"),
+            count(Whereabouts::Unnamed),
+            Place::UnnamedPlaces,
+        ),
+        (tr("No position"), nothing_to_borrow, Place::NoPosition),
+        // Short names: the panel is narrow, and the page says the rest.
+        (tr("Can borrow"), can_borrow, Place::CanBorrow),
+        (tr("Refused"), refused, Place::BorrowingRefused),
+    ] {
+        if photos > 0 {
+            lines.push((label, photos, place, 0));
+        }
+    }
+    lines
+}
+
+/// The album name typed on the Import page when none of the lines to import
+/// was given it: most likely, assigning it was forgotten.
+fn forgotten_album(typed: &str, assigned: &[&str]) -> Option<String> {
+    let typed = typed.trim();
+    let given = assigned
+        .iter()
+        .any(|album| album.to_lowercase() == typed.to_lowercase());
+    (!typed.is_empty() && !given).then(|| typed.to_string())
+}
+
+/// The albums given to lines of the Import page that are not selected, each
+/// once: most likely, ticking those lines was forgotten. Each line is whether
+/// it is selected and its album, empty when it has none.
+fn albums_left_out(lines: &[(bool, String)]) -> Vec<String> {
+    let mut albums: Vec<String> = Vec::new();
+    for (selected, album) in lines {
+        let album = album.trim();
+        if !selected && !album.is_empty() && !albums.iter().any(|known| known == album) {
+            albums.push(album.to_string());
+        }
+    }
+    albums
+}
+
+/// How many selected photos, at most, have their files read to tell what
+/// the camera wrote in them.
+const INFO_FILES_AT_MOST: usize = 50;
+
+/// How often the working drive is asked how it is, in seconds: every hour.
+const HEALTH_CHECK_EVERY: u32 = 3600;
+
+/// What is wrong with a drive, in words.
+fn worry_text(worry: &Worry) -> String {
+    match worry {
+        Worry::Failing => tr("the drive says it is failing"),
+        Worry::MoreBadSectors { before, now } => format!(
+            "{} ({before} → {now})",
+            tr("more damaged areas than at the last check")
+        ),
+        Worry::AttributesFailing(count) => {
+            format!("{count} {}", tr("of its measures are beyond their limit"))
+        }
+        Worry::SelfTestFailed(result) => {
+            format!("{} ({result})", tr("its last self-test found a fault"))
+        }
+    }
+}
+
+/// The line about its health on the card of a drive.
+fn health_summary(health: &Health, worries: &[Worry]) -> String {
+    let state = if worries.is_empty() {
+        tr("Health: good")
+    } else {
+        tr("Health: problem reported")
+    };
+    match health.temperature {
+        Some(degrees) => format!("{state} — {degrees:.0} °C"),
+        None => state,
+    }
+}
+
+/// Everything the drive says of its health, for the tooltip of that line.
+fn health_details(health: &Health, worries: &[Worry]) -> String {
+    let mut lines: Vec<String> = worries.iter().map(worry_text).collect();
+    lines.push(format!("{}: {}", tr("Damaged areas"), health.bad_sectors));
+    lines.push(format!(
+        "{}: {}",
+        tr("Measures beyond their limit, now / in the past"),
+        format_args!(
+            "{} / {}",
+            health.failing_attributes, health.failed_in_the_past
+        )
+    ));
+    lines.push(format!("{}: {}", tr("Last self-test"), health.self_test));
+    lines.push(format!(
+        "{}: {} h",
+        tr("Powered on"),
+        health.powered_on_hours
+    ));
+    lines.join("\n")
+}
+
+/// A length of time in words, rounded: it is an estimate.
+fn how_long(seconds: u64) -> String {
+    let minutes = (seconds + 30) / 60;
+    if seconds < 60 {
+        tr("less than a minute")
+    } else if minutes < 60 {
+        format!("{} {minutes} min", tr("about"))
+    } else {
+        format!("{} {} h {:02} min", tr("about"), minutes / 60, minutes % 60)
+    }
+}
+
+/// The network address of a folder the system reaches through a Windows
+/// share, read from its path: the system names such a folder after the
+/// server and the share, and cannot tell the address itself while the share
+/// is not connected. `None` for any other folder.
+fn network_address(path: &Path) -> Option<String> {
+    let named = path
+        .iter()
+        .filter_map(|part| part.to_str())
+        .find_map(|part| part.strip_prefix("smb-share:"))?;
+    let value = |key: &str| {
+        named
+            .split(',')
+            .find_map(|pair| pair.strip_prefix(key)?.strip_prefix('='))
+    };
+    Some(format!("smb://{}/{}", value("server")?, value("share")?))
+}
+
+/// Of the plugged-in drives that hold no library, those Rangée knows: the
+/// ones used before. Any other disk or key plugged into the computer is none
+/// of its business, and is not shown.
+fn known_drives(without_library: Vec<PathBuf>, recents: &[PathBuf]) -> Vec<PathBuf> {
+    without_library
+        .into_iter()
+        .filter(|root| recents.contains(root))
+        .collect()
+}
+
+/// The drives the home page shows as working drives, connected or not:
+/// those used before, latest first, then the others that are plugged in. A
+/// drive used before that is plugged in but no longer holds a library (it
+/// was emptied) is left out: it is shown once, as not being a working drive
+/// yet.
+fn working_drives<'a>(
+    recents: &'a [PathBuf],
+    libraries: &'a [PathBuf],
+    emptied_or_new: &[PathBuf],
+) -> Vec<&'a PathBuf> {
+    recents
+        .iter()
+        .filter(|root| !emptied_or_new.contains(root))
+        .chain(libraries.iter().filter(|root| !recents.contains(root)))
+        .collect()
+}
+
+/// What is said beside the album field: how it works, or, once the brush is
+/// armed with a name, what the next click does.
+fn brush_hint_for(armed_with: &str) -> String {
+    if armed_with.is_empty() {
+        tr("Type an album name, then click the lines that go in it, or drag over them.")
+    } else {
+        format!(
+            "{} “{armed_with}”.",
+            tr("Now click a line, or drag over several, to put them in")
+        )
+    }
+}
+
+/// The line of the Import page that is this far down the table of lines.
+fn line_at(state: &State, down: f64) -> Option<&ImportLine> {
+    state.import_lines.iter().find(|line| {
+        [
+            line.check.upcast_ref::<gtk::Widget>(),
+            line.words.upcast_ref(),
+            line.album_tag.upcast_ref(),
+            line.preview_cell.upcast_ref(),
+        ]
+        .into_iter()
+        .filter_map(|cell| cell.compute_bounds(&state.import_table))
+        .any(|bounds| {
+            let top = f64::from(bounds.y());
+            (top..top + f64::from(bounds.height())).contains(&down)
+        })
+    })
+}
+
+/// Which of the previews a line has are shown in a room this wide: as many
+/// as fit, one at least, spread over all of them.
+fn shown_previews(have: usize, room: i32) -> Vec<usize> {
+    let fit = ((room + TILE_GAP) / (PREVIEW_SIZE + TILE_GAP)).max(1) as usize;
+    let shown = have.min(fit);
+    (0..shown).map(|index| index * have / shown).collect()
+}
+
+/// The same for a line whose first `new` previews are still to import and
+/// whose `known` others are on the drive already: the new ones take the
+/// room first, and the others only what is left.
+fn shown_new_first(new: usize, known: usize, room: i32) -> Vec<usize> {
+    if new == 0 {
+        return shown_previews(known, room);
+    }
+    let mut shown = shown_previews(new, room);
+    let left = room - shown.len() as i32 * (PREVIEW_SIZE + TILE_GAP);
+    if left >= PREVIEW_SIZE {
+        shown.extend(
+            shown_previews(known, left)
+                .into_iter()
+                .map(|index| new + index),
+        );
+    }
+    shown
+}
+
+/// The album names to offer for what is typed: those that hold it, whatever
+/// the case, a few at most. Nothing typed, or a name typed in full, offers
+/// nothing.
+fn matching_albums(names: &[String], typed: &str) -> Vec<String> {
+    if typed.is_empty() {
+        return Vec::new();
+    }
+    names
+        .iter()
+        .filter(|name| {
+            let name = name.to_lowercase();
+            name.contains(typed) && name != typed
+        })
+        .take(MAX_ALBUM_CHOICES)
+        .cloned()
+        .collect()
+}
+
+/// Hours, minutes and seconds, as 1:02:03.
+fn clock(time: Duration) -> String {
+    let seconds = time.as_secs();
+    format!(
+        "{}:{:02}:{:02}",
+        seconds / 3600,
+        seconds / 60 % 60,
+        seconds % 60
+    )
+}
+
+/// How long is left of a task that did `fraction` of its work in `elapsed`,
+/// at the pace it went so far. Nothing can be told at the very start.
+fn time_left(elapsed: Duration, fraction: f64) -> Option<Duration> {
+    (elapsed >= Duration::from_secs(3) && fraction > 0.0 && fraction < 1.0)
+        .then(|| elapsed.mul_f64((1.0 - fraction) / fraction))
+}
+
+/// The times shown under a task: for a running one (it has a fraction done)
+/// how long it has run, about how long is left and when it should end; for
+/// an ended one, how long it took.
+fn task_times(elapsed: Duration, fraction: Option<f64>, now: chrono::NaiveDateTime) -> String {
+    let Some(fraction) = fraction else {
+        return format!("{} {}", tr("Took"), clock(elapsed));
+    };
+    let ran = format!("{} {}", tr("Elapsed"), clock(elapsed));
+    let Some(left) = time_left(elapsed, fraction) else {
+        return ran;
+    };
+    let end = now + left;
+    // The day is told only when it is not today.
+    let end = if end.date() == now.date() {
+        end.format("%H:%M").to_string()
+    } else {
+        end.format("%Y-%m-%d %H:%M").to_string()
+    };
+    format!(
+        "{ran} — {} {} {} {end}",
+        tr("about"),
+        // What is left is a guess: seconds would be noise.
+        clock(Duration::from_secs(left.as_secs().div_ceil(60) * 60)),
+        tr("left, ends about"),
+    )
+}
+
+/// The order to show the lines of the Import page in, as indexes: by day
+/// then place, or by place then day, the newest day first. Places come in
+/// the order of their last day, and lines without a position come last
+/// among places. Lines already
+/// imported come after all the others, in the same order among themselves.
+fn line_order(lines: &[LineOrder], by_place: bool) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..lines.len()).collect();
+    if by_place {
+        let last_day = |place: Option<PlaceKey>| {
+            lines
+                .iter()
+                .filter(|(_, other, _)| *other == place)
+                .map(|(day, _, _)| *day)
+                .max()
+        };
+        order.sort_by_key(|index| {
+            let (day, place, imported) = lines[*index];
+            (
+                imported,
+                place.is_none(),
+                Reverse(last_day(place)),
+                Reverse(day),
+            )
+        });
+    } else {
+        order.sort_by_key(|index| (lines[*index].2, Reverse(lines[*index].0)));
+    }
+    order
+}
+
+/// The files whose previews stand for a line of the Import page: a few,
+/// spread over its photos. The JPEG of a photo is preferred to its raw file.
+/// Its films come first, a few of them, so that none of a line with few
+/// films goes unseen among many photos.
+fn preview_files(files: &[SourceFile]) -> Vec<PathBuf> {
+    let spread = |from: Vec<&SourceFile>, most: usize| -> Vec<PathBuf> {
+        let count = from.len().min(most);
+        (0..count)
+            .map(|index| from[index * from.len() / count].path.clone())
+            .collect()
+    };
+    let of_kind = |kind| -> Vec<&SourceFile> { files.iter().filter(|f| f.kind == kind).collect() };
+    let mut pictures = of_kind(Kind::Jpeg);
+    for kind in [Kind::Heif, Kind::Raw] {
+        if pictures.is_empty() {
+            pictures = of_kind(kind);
+        }
+    }
+    let films = files
+        .iter()
+        .filter(|file| rangee_core::film::is_film(&file.name))
+        .collect();
+    let mut chosen = spread(films, MAX_FILM_PREVIEWS);
+    let room = PREVIEWS - chosen.len();
+    chosen.extend(spread(pictures, room));
+    chosen
+}
+
+/// The tile that stands for a film among the previews of a line of the
+/// Import page, light when the drive holds the film already.
+fn film_tile(file: &Path, imported: bool) -> gtk::Image {
+    let tile = gtk::Image::from_icon_name("video-x-generic-symbolic");
+    tile.set_pixel_size(PREVIEW_SIZE / 2);
+    tile.set_size_request(PREVIEW_SIZE, PREVIEW_SIZE);
+    tile.add_css_class("home-tile");
+    tile.add_css_class("empty");
+    if imported {
+        tile.add_css_class("imported-preview");
+    }
+    tile.set_tooltip_text(file.file_name().and_then(|name| name.to_str()));
+    tile
+}
+
+/// The previews of a line some of whose files the drive already holds: those
+/// still to import come first, and the others only fill the room left.
+fn previews_new_first(files: &[SourceFile], imported: &HashSet<PathBuf>) -> Vec<PathBuf> {
+    let (known, new): (Vec<SourceFile>, Vec<SourceFile>) = files
+        .iter()
+        .cloned()
+        .partition(|file| imported.contains(&file.path));
+    let mut chosen = preview_files(&new);
+    let room = PREVIEWS - chosen.len();
+    chosen.extend(preview_files(&known).into_iter().take(room));
+    chosen
+}
+
+/// The icon of an action on a photo and what its button says.
+fn action_look(action: OpenWith) -> (&'static str, String) {
+    match action {
+        OpenWith::Here => ("view-reveal-symbolic", tr("Show the photo in Rangée")),
+        OpenWith::Raw => (
+            "rangee-develop-symbolic",
+            tr("Develop the raw file (Ctrl+D)"),
+        ),
+        OpenWith::Edit => ("rangee-edit-symbolic", tr("Edit the photo")),
+        OpenWith::View => ("image-x-generic-symbolic", tr("Open in the image viewer")),
+    }
+}
+
+fn action_name(action: OpenWith) -> String {
+    match action {
+        OpenWith::Here => tr("Show in Rangée"),
+        OpenWith::Raw => tr("Develop the raw file"),
+        OpenWith::Edit => tr("Edit the photo"),
+        OpenWith::View => tr("Open in the image viewer"),
+    }
+}
+
+/// The installed programs that say they read the files of an action: raw
+/// files for developing, JPEG for the two others.
+fn programs_for(action: OpenWith) -> Vec<gio::AppInfo> {
+    let kind = match action {
+        // Rangée shows the photo itself.
+        OpenWith::Here => return Vec::new(),
+        OpenWith::Raw => "image/x-fuji-raf",
+        OpenWith::Edit | OpenWith::View => "image/jpeg",
+    };
+    gio::AppInfo::all_for_type(kind)
+}
+
+/// The program an action uses: the one chosen in the settings if it is still
+/// installed, else the usual one for that action, else the first there is.
+fn chosen_program(settings: &Settings, action: OpenWith) -> Option<gio::AppInfo> {
+    let programs = programs_for(action);
+    let id_of = |program: &gio::AppInfo| program.id().map(|id| id.to_lowercase());
+    let chosen = settings.program(action).map(|id| id.to_lowercase());
+    programs
+        .iter()
+        .find(|program| chosen.is_some() && id_of(program) == chosen)
+        .or_else(|| {
+            programs.iter().find(|program| {
+                action
+                    .usual_program()
+                    .is_some_and(|usual| id_of(program).is_some_and(|id| id.contains(usual)))
+            })
+        })
+        .or(programs.first())
+        .cloned()
+}
+
+fn popover_with(list: &gtk::ListBox) -> gtk::Popover {
+    let popover = gtk::Popover::new();
+    let scroller = gtk::ScrolledWindow::new();
+    scroller.set_child(Some(list));
+    scroller.set_propagate_natural_height(true);
+    scroller.set_max_content_height(400);
+    scroller.set_min_content_width(360);
+    popover.set_child(Some(&scroller));
+    // Choosing a row goes somewhere; the list has done its job.
+    let closing = popover.clone();
+    list.connect_row_activated(move |_, _| closing.popdown());
+    popover
+}
+
+/// A photo as a line of the photo list.
+struct ListedPhoto {
+    photo: PhotoRow,
+    /// On the page of the photos that can borrow a position: the one this
+    /// photo would take, and what that place is called.
+    offer: Option<((f64, f64), String)>,
+    /// On the timeline, for the first photo of a day: that day.
+    day: Option<String>,
+    /// The group of photos that look alike it is part of, if any.
+    alike: Option<Alike>,
+}
+
+/// A group of photos of a page that look alike, as told on each of them.
+#[derive(Debug, Clone, PartialEq)]
+struct Alike {
+    /// What tells the group: the album and the lowercase stem of its
+    /// sharpest photo.
+    group: (String, String),
+    /// How many photos of the page it holds.
+    count: usize,
+    /// Whether only its best photo is listed.
+    folded: bool,
+}
+
+/// Tells the photos of a list that look alike, and leaves only the best of
+/// each folded group: the one with the most stars, the sharpest of those.
+/// `groups` are those of the drive, the sharpest photo of each first; a
+/// group counts for the photos of the list only. Groups are folded when
+/// `fold` is set, but for those in `unfolded`.
+fn tell_alike(
+    photos: Vec<ListedPhoto>,
+    groups: &[Vec<(String, String)>],
+    stars: impl Fn(&(String, String)) -> u8,
+    fold: bool,
+    unfolded: &HashSet<(String, String)>,
+) -> Vec<ListedPhoto> {
+    // Each photo of a group: its group and its rank in it.
+    let mut places: HashMap<(String, String), (usize, usize)> = HashMap::new();
+    for (group, members) in groups.iter().enumerate() {
+        for (rank, (album, stem)) in members.iter().enumerate() {
+            places.insert((album.clone(), stem.to_lowercase()), (group, rank));
+        }
+    }
+    // Of each group, how many photos are listed and which is the best.
+    let mut listed: HashMap<usize, (usize, (std::cmp::Reverse<u8>, usize))> = HashMap::new();
+    for photo in &photos {
+        let key = picture_key(&photo.photo);
+        if let Some((group, rank)) = places.get(&key) {
+            let worth = (std::cmp::Reverse(stars(&key)), *rank);
+            let (count, best) = listed.entry(*group).or_insert((0, worth));
+            *count += 1;
+            *best = (*best).min(worth);
+        }
+    }
+    // The day a photo left out was the first of goes to the next one of
+    // that day.
+    let mut day_left_out: Option<String> = None;
+    photos
+        .into_iter()
+        .filter_map(|mut photo| {
+            let place = places.get(&picture_key(&photo.photo)).copied();
+            if let Some((group, rank)) = place
+                && let (count @ 2.., (_, best)) = listed[&group]
+            {
+                let (album, stem) = &groups[group][0];
+                let told = (album.clone(), stem.to_lowercase());
+                let folded = fold && !unfolded.contains(&told);
+                if folded && rank != best {
+                    day_left_out = photo.day.or(day_left_out.take());
+                    return None;
+                }
+                photo.alike = Some(Alike {
+                    group: told,
+                    count,
+                    folded,
+                });
+            }
+            match &photo.day {
+                Some(_) => day_left_out = None,
+                None => photo.day = day_left_out.take(),
+            }
+            Some(photo)
+        })
+        .collect()
+}
+
+/// The menu of what can be done with a photo, opened by a right click.
+#[derive(Clone)]
+struct PhotoMenu {
+    popover: gtk::PopoverMenu,
+    selection: gtk::MultiSelection,
+}
+
+impl PhotoMenu {
+    /// Opens the menu at a point of `widget`.
+    fn open_at(&self, widget: &gtk::Widget, x: f64, y: f64) {
+        let Some(parent) = self.popover.parent() else {
+            return;
+        };
+        let Some(point) =
+            widget.compute_point(&parent, &gtk::graphene::Point::new(x as f32, y as f32))
+        else {
+            return;
+        };
+        self.popover.set_pointing_to(Some(&gdk::Rectangle::new(
+            point.x() as i32,
+            point.y() as i32,
+            1,
+            1,
+        )));
+        self.popover.popup();
+    }
+}
+
+/// The small pictures of the photos listed, and the cells showing photos
+/// now: a picture read after its cell was drawn finds the cell there.
+#[derive(Default)]
+struct GridPictures {
+    /// As JPEGs, by album then stem; empty for a photo that has none.
+    jpegs: HashMap<String, HashMap<String, glib::Bytes>>,
+    /// The albums whose pictures were asked for, read or not yet.
+    asked: HashSet<String>,
+    /// The albums read, the one read the longest ago first, each with the
+    /// size of its pictures.
+    read: VecDeque<(String, usize)>,
+    shown: HashMap<(String, String), glib::WeakRef<gtk::Picture>>,
+}
+
+/// How many bytes of small pictures are kept in memory: a page of all the
+/// photos of a drive would otherwise hold gigabytes of them.
+const PICTURES_KEPT: usize = 256 << 20;
+
+/// Which of the albums read are to be forgotten, the one read the longest
+/// ago first, for the pictures kept to fit in `room` bytes. An album with a
+/// photo on screen is never forgotten.
+fn albums_to_forget(
+    read: &VecDeque<(String, usize)>,
+    room: usize,
+    on_screen: &HashSet<&str>,
+) -> Vec<String> {
+    let mut held: usize = read.iter().map(|(_, size)| size).sum();
+    let mut forgotten = Vec::new();
+    for (album, size) in read {
+        if held <= room {
+            break;
+        }
+        if !on_screen.contains(album.as_str()) {
+            held -= size;
+            forgotten.push(album.clone());
+        }
+    }
+    forgotten
+}
+
+impl GridPictures {
+    /// Forgets every picture: the grid is filled anew.
+    fn clear(&mut self) {
+        self.jpegs.clear();
+        self.asked.clear();
+        self.read.clear();
+    }
+
+    /// Keeps the pictures just read of an album, and forgets those of
+    /// albums no longer on screen when there are too many.
+    fn keep(&mut self, album: &str, pictures: Vec<(String, Vec<u8>)>) {
+        let size = pictures.iter().map(|(_, jpeg)| jpeg.len()).sum();
+        let pictures = pictures
+            .into_iter()
+            .map(|(stem, jpeg)| (stem.to_lowercase(), glib::Bytes::from_owned(jpeg)))
+            .collect();
+        self.jpegs.insert(album.to_string(), pictures);
+        self.read.retain(|(known, _)| known != album);
+        self.read.push_back((album.to_string(), size));
+        let on_screen: HashSet<&str> = self.shown.keys().map(|(of, _)| of.as_str()).collect();
+        for forgotten in albums_to_forget(&self.read, PICTURES_KEPT, &on_screen) {
+            self.jpegs.remove(&forgotten);
+            self.asked.remove(&forgotten);
+            self.read.retain(|(known, _)| *known != forgotten);
+        }
+    }
+}
+
+/// What is said of the photos of the drive that have an XMP file, each
+/// under the key `picture_key` gives its photo.
+type Said = Rc<RefCell<HashMap<(String, String), Annotations>>>;
+/// The stars Rangée gives by itself to the measured photos, by album and
+/// lowercase stem.
+type OwnStars = Rc<RefCell<HashMap<(String, String), u8>>>;
+/// The measured photos a face was found in, by album and lowercase stem.
+type WithFace = Rc<RefCell<HashSet<(String, String)>>>;
+
+/// The formats of a photo as its label writes them, with a word for the
+/// XMP files there are for it, whatever wrote them, and one for the copies
+/// of it other software exported.
+fn formats_label(formats: &str, has_xmp: bool, has_export: bool) -> String {
+    let mut label = formats.to_string();
+    if has_xmp {
+        label.push_str("+xmp");
+    }
+    if has_export {
+        label.push_str("+edit");
+    }
+    label
+}
+
+/// What the viewer says of the version it shows of a photo that has
+/// exported copies: they come first, then what the camera made.
+fn version_text(shown: usize, exports: &[String]) -> Option<String> {
+    if exports.is_empty() {
+        return None;
+    }
+    let what = match exports.get(shown) {
+        Some(export) => format!("{} {export}", tr("Exported copy:")),
+        None => tr("The camera's photo"),
+    };
+    Some(format!(
+        "{what} — {} {} {} — {}",
+        shown + 1,
+        tr("of"),
+        exports.len() + 1,
+        tr("E for the next version")
+    ))
+}
+
+/// What the XMP file other software keeps for a file says, as the lines of
+/// the panel: only what the file tells.
+fn other_sidecar_lines(found: &rangee_core::xmp::OtherSidecar) -> Vec<(String, String)> {
+    let said = &found.annotations;
+    [
+        (tr("Written by"), found.software.clone()),
+        (
+            tr("Stars"),
+            match said.stars {
+                0 => String::new(),
+                stars => "★".repeat(stars.into()),
+            },
+        ),
+        (
+            tr("Colour label"),
+            said.label.map(label_name).unwrap_or_default(),
+        ),
+        (tr("Title"), said.title.clone()),
+        (tr("Caption"), said.caption.clone()),
+        (tr("Keywords"), said.keywords.join(", ")),
+        (tr("Author"), found.creators.join(", ")),
+        (tr("Rights"), found.rights.clone()),
+        (tr("Edit steps"), found.edit_steps.join(", ")),
+    ]
+    .into_iter()
+    .filter(|(_, value)| !value.is_empty())
+    .collect()
+}
+
+/// The stars of a photo as the grid writes them; a dot stands for a
+/// colour label on a photo without stars, and nothing for neither.
+fn stars_text(said: &Annotations) -> String {
+    match (said.stars, said.label) {
+        (0, None) => String::new(),
+        (0, Some(_)) => "●".to_string(),
+        (stars, _) => "★".repeat(usize::from(stars)),
+    }
+}
+
+fn label_class(label: Label) -> &'static str {
+    match label {
+        Label::Red => "label-red",
+        Label::Yellow => "label-yellow",
+        Label::Green => "label-green",
+        Label::Blue => "label-blue",
+        Label::Purple => "label-purple",
+    }
+}
+
+/// The stars Rangée gives a photo by itself: always five, the ones it has
+/// filled and the ones it lacks hollow, so that they are not taken for the
+/// stars the user gives, which are drawn without those they lack.
+fn own_stars_text(own: u8) -> String {
+    let own = usize::from(own.min(MOST_STARS));
+    "★".repeat(own) + &"☆".repeat(usize::from(MOST_STARS) - own)
+}
+
+/// The stars of a photo as shown: those it was given, or failing that
+/// those Rangée gives it by itself.
+fn shown_stars(said: &Annotations, own: u8) -> String {
+    if said.stars == 0 && own > 0 {
+        own_stars_text(own)
+    } else {
+        stars_text(said)
+    }
+}
+
+/// Writes the stars of a photo on a badge, in the colour of its label;
+/// `own` are those Rangée gives it by itself, none when it was not measured.
+fn show_said(badge: &gtk::Label, said: Option<&Annotations>, own: u8) {
+    let nothing = Annotations::default();
+    let said = said.unwrap_or(&nothing);
+    let text = shown_stars(said, own);
+    badge.set_visible(!text.is_empty());
+    badge.set_text(&text);
+    for label in Label::ALL {
+        if said.label == Some(label) {
+            badge.add_css_class(label_class(label));
+        } else {
+            badge.remove_css_class(label_class(label));
+        }
+    }
+}
+
+/// The badge of the stars in the cell of a photo, told by its picture.
+fn stars_badge(picture: &gtk::Picture) -> Option<gtk::Label> {
+    let mut widget: gtk::Widget = picture.clone().upcast();
+    // After the picture: formats, position, verified, name, day, stars.
+    for _ in 0..6 {
+        widget = widget.next_sibling()?;
+    }
+    widget.downcast().ok()
+}
+
+fn picture_key(photo: &PhotoRow) -> (String, String) {
+    (photo.album.clone(), photo.stem.to_lowercase())
+}
+
+/// Shows the small picture of a photo in its cell, if both are there. It is
+/// decoded away from the main loop, so that scrolling stays smooth.
+fn show_small_picture(
+    pictures: &Rc<RefCell<GridPictures>>,
+    sender: &Sender<Message>,
+    key: (String, String),
+) {
+    let jpeg = {
+        let pictures = pictures.borrow();
+        if !pictures.shown.contains_key(&key) {
+            return;
+        }
+        match pictures
+            .jpegs
+            .get(&key.0)
+            .and_then(|album| album.get(&key.1))
+        {
+            Some(jpeg) if !jpeg.is_empty() => jpeg.clone(),
+            // Known to have no picture: the icon lying under it says so.
+            Some(_) => {
+                let icon = pictures.shown[&key]
+                    .upgrade()
+                    .and_then(|picture| picture.prev_sibling());
+                if let Some(icon) = icon {
+                    icon.set_visible(true);
+                }
+                return;
+            }
+            None => return,
+        }
+    };
+    let (pictures, sender) = (pictures.clone(), sender.clone());
+    glib::spawn_future_local(async move {
+        let decoded = gio::spawn_blocking(move || gdk::Texture::from_bytes(&jpeg)).await;
+        // The cell may show another photo by now.
+        let cell = pictures
+            .borrow()
+            .shown
+            .get(&key)
+            .and_then(glib::WeakRef::upgrade);
+        match (decoded, cell) {
+            (Ok(Ok(texture)), Some(cell)) => cell.set_paintable(Some(&texture)),
+            (Ok(Err(error)), _) => post(&sender, Message::Log(format!("{}: {error}", key.1))),
+            (Err(_), _) => post(
+                &sender,
+                Message::Log(format!(
+                    "{}: {}",
+                    key.1,
+                    tr("its small picture was not decoded")
+                )),
+            ),
+            (Ok(Ok(_)), None) => {}
+        }
+    });
+}
+
+/// What the tooltip of a photo says: what the grid has no room for.
+fn photo_details(listed: &ListedPhoto) -> String {
+    let photo = &listed.photo;
+    let taken = photo.taken_at.replace('T', " ");
+    let mut lines = vec![
+        format!(
+            "{} — {}, {}",
+            photo.stem,
+            photo.formats,
+            glib::format_size(photo.size)
+        ),
+        if photo.dated {
+            taken
+        } else {
+            format!("{taken} ({})", tr("file date"))
+        },
+        photo.album.clone(),
+        // Every file is verified when it is imported; this tells when it
+        // was last read again and found intact.
+        match photo.verified_at.as_deref().and_then(local_time) {
+            Some(when) => format!("{} {when}", tr("Verified")),
+            None => tr("Not verified since import"),
+        },
+    ];
+    match photo.position_origin {
+        PositionOrigin::Borrowed => lines.push(tr("Position borrowed")),
+        PositionOrigin::ByHand => lines.push(tr("Position set by hand")),
+        PositionOrigin::Photo | PositionOrigin::Refused => {}
+    }
+    lines.join("\n")
+}
+
+/// What Rangée recorded of a photo, for the panel about it: each a name and
+/// a value.
+fn record_lines(listed: &ListedPhoto) -> Vec<(String, String)> {
+    let photo = &listed.photo;
+    let taken = photo.taken_at.replace('T', " ");
+    let mut lines = vec![
+        (tr("Name"), photo.stem.clone()),
+        (tr("Formats"), photo.formats.clone()),
+        (
+            tr("Size on the drive"),
+            glib::format_size(photo.size).to_string(),
+        ),
+        (
+            tr("Taken"),
+            if photo.dated {
+                taken
+            } else {
+                format!("{taken} ({})", tr("file date"))
+            },
+        ),
+        (tr("Album"), photo.album.clone()),
+        (
+            tr("Imported"),
+            local_time(&photo.imported_at).unwrap_or_else(|| photo.imported_at.clone()),
+        ),
+        (
+            tr("Verified"),
+            // Every file is verified when it is imported; this tells when
+            // it was last read again and found intact.
+            match photo.verified_at.as_deref().and_then(local_time) {
+                Some(when) => when,
+                None => tr("Not since import"),
+            },
+        ),
+    ];
+    let origin = match photo.position_origin {
+        PositionOrigin::Borrowed => Some(tr("Borrowed from the photo nearest in time")),
+        PositionOrigin::ByHand => Some(tr("Set by hand")),
+        PositionOrigin::Refused => Some(tr("Refused")),
+        PositionOrigin::Photo => None,
+    };
+    lines.extend(origin.map(|origin| (tr("Position"), origin)));
+    lines
+}
+
+/// What the camera wrote of a photo, for the panel about it; what it did
+/// not write is left out.
+fn detail_lines(details: &Details) -> Vec<(String, String)> {
+    let flash = details
+        .flash_fired
+        .map(|fired| if fired { tr("Fired") } else { tr("Not fired") });
+    [
+        (tr("Camera"), details.camera.clone()),
+        (tr("Lens"), details.lens.clone()),
+        (tr("Focal length"), details.focal_length.clone()),
+        (tr("Aperture"), details.aperture.clone()),
+        (tr("Exposure time"), details.exposure_time.clone()),
+        (tr("ISO"), details.sensitivity.clone()),
+        (tr("Exposure correction"), details.exposure_bias.clone()),
+        (tr("Flash"), flash),
+        (
+            tr("Picture size"),
+            details
+                .size
+                .map(|(width, height)| format!("{width} × {height}")),
+        ),
+        (
+            tr("Position in the file"),
+            details
+                .position
+                .map(|(latitude, longitude)| format!("{latitude:.5}, {longitude:.5}")),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(name, value)| Some((name, value?)))
+    .collect()
+}
+
+/// What a value counts for, when it is a number or a date: `23 mm`,
+/// `f/2.8`, `1/250 s`, `-0.33 EV`, `2026-06-22 10:00`. `None` for a name,
+/// and for what holds several numbers.
+fn amount(value: &str) -> Option<f64> {
+    for (format, length) in [("%Y-%m-%d %H:%M:%S", 19), ("%Y-%m-%d %H:%M", 16)] {
+        if let Some(date) = value.get(..length)
+            && let Ok(date) = chrono::NaiveDateTime::parse_from_str(date, format)
+        {
+            return Some(date.and_utc().timestamp() as f64);
+        }
+    }
+    let mut words = value.strip_prefix("f/").unwrap_or(value).split(' ');
+    let number = words.next()?;
+    // After the number, a unit at most.
+    if words
+        .next()
+        .is_some_and(|unit| unit.contains(|c: char| c.is_ascii_digit()))
+        || words.next().is_some()
+    {
+        return None;
+    }
+    match number.split_once('/') {
+        Some((above, below)) => {
+            let below = below.parse::<f64>().ok().filter(|below| *below != 0.0)?;
+            Some(above.parse::<f64>().ok()? / below)
+        }
+        None => number.parse().ok(),
+    }
+}
+
+/// Two values as the ends of what lies between them.
+fn interval(least: &str, most: &str) -> String {
+    format!("{least} – {most}")
+}
+
+/// What several photos say on one line.
+#[derive(Debug, PartialEq)]
+enum Shared {
+    /// All the same value.
+    Same(String),
+    /// Numbers or dates that differ: from the least to the most.
+    Between(String),
+    /// They differ otherwise, or some photo does not say.
+    Differ,
+}
+
+/// The lines of several photos as those of one: each name once, in the
+/// order they first come. Its value is the one every photo has; when they
+/// differ and are all numbers or dates, the least and the most; nothing
+/// when they differ otherwise, or when some photo lacks it.
+fn shared_lines(per_photo: &[Vec<(String, String)>]) -> Vec<(String, Shared)> {
+    let mut shared: Vec<(String, Shared)> = Vec::new();
+    for (name, value) in per_photo.iter().flatten() {
+        if shared.iter().any(|(known, _)| known == name) {
+            continue;
+        }
+        let values: Option<Vec<&String>> = per_photo
+            .iter()
+            .map(|lines| lines.iter().find(|(n, _)| n == name).map(|(_, v)| v))
+            .collect();
+        let told = values.and_then(|values| {
+            if values.iter().all(|other| *other == value) {
+                return Some(Shared::Same(value.clone()));
+            }
+            let amounts: Vec<(f64, &String)> = values
+                .into_iter()
+                .map(|value| Some((amount(value)?, value)))
+                .collect::<Option<_>>()?;
+            let least = amounts.iter().min_by(|a, b| a.0.total_cmp(&b.0))?;
+            let most = amounts.iter().max_by(|a, b| a.0.total_cmp(&b.0))?;
+            Some(Shared::Between(interval(least.1, most.1)))
+        });
+        shared.push((name.clone(), told.unwrap_or(Shared::Differ)));
+    }
+    shared
+}
+
+/// The rows of the selected photos, in the order they are listed.
+fn selected_rows(selection: &gtk::MultiSelection) -> Vec<glib::BoxedAnyObject> {
+    let chosen = selection.selection();
+    (0..chosen.size() as u32)
+        .filter_map(|nth| selection.item(chosen.nth(nth)).and_downcast())
+        .collect()
+}
+
+/// Where the first of the selected photos is in the list.
+fn first_selected(selection: &gtk::MultiSelection) -> Option<u32> {
+    let chosen = selection.selection();
+    (chosen.size() > 0).then(|| chosen.minimum())
+}
+
+/// One line of the panel about a photo: what it tells, in grey, then the
+/// value, which can be selected and copied.
+///
+/// Without a value, the selected photos do not agree on it: it says so, in
+/// grey.
+fn info_line(name: &str, value: &Shared) -> gtk::Box {
+    let line = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    line.append(&left_label(name, Some("caption")));
+    line.first_child()
+        .expect("just appended")
+        .add_css_class("dim-label");
+    // In grey, what is not the value of every photo.
+    let value = match value {
+        Shared::Differ => {
+            line.append(&left_label(&tr("Different values"), Some("dim-label")));
+            return line;
+        }
+        Shared::Between(ends) => left_label(ends, Some("dim-label")),
+        Shared::Same(value) => left_label(value, None),
+    };
+    value.set_selectable(true);
+    value.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    line.append(&value);
+    line
+}
+
+/// The size of a photo in words: that of its file, or, when it has
+/// several, their total and then the size of each, a format being named
+/// once for all its files: `40 MB (jpg: 10 MB + 10 MB + raw: 20 MB)`.
+fn size_text(files: &[(String, u64)]) -> String {
+    let total = glib::format_size(files.iter().map(|(_, size)| size).sum()).to_string();
+    if files.len() < 2 {
+        return total;
+    }
+    let mut named: Option<&str> = None;
+    let each: Vec<String> = files
+        .iter()
+        .map(|(format, size)| {
+            let size = glib::format_size(*size);
+            if named.replace(format) == Some(format) {
+                size.to_string()
+            } else {
+                format!("{format}: {size}")
+            }
+        })
+        .collect();
+    format!("{total} ({})", each.join(" + "))
+}
+
+/// The EXIF fields the panel tells in lines of its own, by their names in
+/// the standard.
+const FIELDS_SHOWN: [&str; 14] = [
+    "Make",
+    "Model",
+    "LensModel",
+    "FocalLength",
+    "FNumber",
+    "ExposureTime",
+    "PhotographicSensitivity",
+    "ExposureBiasValue",
+    "Flash",
+    "PixelXDimension",
+    "PixelYDimension",
+    "DateTimeOriginal",
+    "Artist",
+    "Copyright",
+];
+
+/// The EXIF fields of a photo that the panel does not tell already. The
+/// fields of the position all start with `GPS`.
+fn other_fields(fields: Vec<(String, String)>) -> Vec<(String, String)> {
+    fields
+        .into_iter()
+        .filter(|(name, _)| !FIELDS_SHOWN.contains(&name.as_str()) && !name.starts_with("GPS"))
+        .collect()
+}
+
+/// Who made a photo and under which terms, as its EXIF block tells, out of
+/// all its fields.
+fn credit_lines(fields: &[(String, String)]) -> Vec<(String, String)> {
+    [("Artist", tr("Author")), ("Copyright", tr("Rights"))]
+        .into_iter()
+        .filter_map(|(field, name)| {
+            let (_, value) = fields.iter().find(|(known, _)| known == field)?;
+            // Written between quotes, as a text of the file.
+            let value = value.trim_matches('"').trim();
+            (!value.is_empty()).then(|| (name, value.to_string()))
+        })
+        .collect()
+}
+
+/// A part of the panel that folds, set apart from what is above it by a
+/// line and from the edge by a margin, with its title in bold.
+fn info_part(title: &str, lines: &[(String, String)]) -> gtk::Box {
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    content.set_margin_top(6);
+    content.set_margin_start(12);
+    for (name, value) in lines {
+        content.append(&info_line(name, &Shared::Same(value.clone())));
+    }
+    let heading = left_label(title, Some("heading"));
+    heading.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    let expander = gtk::Expander::new(None);
+    expander.set_label_widget(Some(&heading));
+    expander.set_child(Some(&content));
+    let part = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    part.set_margin_top(6);
+    part.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    part.append(&expander);
+    part
+}
+
+/// The cells of the photo grid: a picture, the name of the photo and, on
+/// the page that offers positions, the place offered.
+fn photo_cells(
+    menu: &PhotoMenu,
+    pictures: &Rc<RefCell<GridPictures>>,
+    said: &Said,
+    own_stars: &OwnStars,
+    sender: &Sender<Message>,
+) -> gtk::SignalListItemFactory {
+    /// What a cell is made of, in the order it is built.
+    struct Parts {
+        cell: gtk::Widget,
+        /// Shown in place of the picture of a photo that has none.
+        no_picture: gtk::Image,
+        picture: gtk::Picture,
+        formats: gtk::Label,
+        /// A pin and a word: where the position comes from.
+        position: gtk::Box,
+        verified: gtk::Image,
+        name: gtk::Label,
+        /// The day, on the first photo of a day of the timeline.
+        day: gtk::Label,
+        /// Its stars, in the colour of its label.
+        stars: gtk::Label,
+        /// How many photos look like it, on a photo of such a group.
+        alike: gtk::Button,
+        note: gtk::Label,
+    }
+    fn parts(item: &glib::Object) -> (gtk::ListItem, Parts) {
+        fn next<T: IsA<gtk::Widget>>(after: &impl IsA<gtk::Widget>) -> T {
+            after
+                .next_sibling()
+                .and_downcast()
+                .expect("setup built the cell in this order")
+        }
+        let item = item
+            .downcast_ref::<gtk::ListItem>()
+            .expect("the factory makes list items")
+            .clone();
+        let cell = item.child().expect("setup put a cell there");
+        let frame: gtk::Overlay = cell
+            .first_child()
+            .and_downcast()
+            .expect("a cell starts with its picture");
+        let space = frame.first_child().expect("the frame has its room");
+        let no_picture: gtk::Image = next(&space);
+        let picture: gtk::Picture = next(&no_picture);
+        let formats: gtk::Label = next(&picture);
+        let position: gtk::Box = next(&formats);
+        let verified: gtk::Image = next(&position);
+        let name: gtk::Label = next(&verified);
+        let day: gtk::Label = next(&name);
+        let stars: gtk::Label = next(&day);
+        let alike: gtk::Button = next(&stars);
+        let note: gtk::Label = next(&frame);
+        (
+            item,
+            Parts {
+                cell,
+                no_picture,
+                picture,
+                formats,
+                position,
+                verified,
+                name,
+                day,
+                stars,
+                alike,
+                note,
+            },
+        )
+    }
+
+    let factory = gtk::SignalListItemFactory::new();
+    let (menu, opened) = (menu.clone(), sender.clone());
+    factory.connect_setup(move |_, item| {
+        let item = item
+            .downcast_ref::<gtk::ListItem>()
+            .expect("the factory makes list items");
+        // The picture lies over a frame of fixed size, so that a cell keeps
+        // its size whatever the size of its picture.
+        let space = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        space.add_css_class("thumb");
+        let no_picture = gtk::Image::new();
+        no_picture.add_css_class("no-picture");
+        let picture = gtk::Picture::new();
+        picture.set_can_shrink(true);
+        picture.set_content_fit(gtk::ContentFit::Contain);
+        let badge = |halign, valign| {
+            let label = gtk::Label::new(None);
+            label.add_css_class("badge");
+            label.set_halign(halign);
+            label.set_valign(valign);
+            label
+        };
+        let formats = badge(gtk::Align::Start, gtk::Align::Start);
+        let position = gtk::Box::new(gtk::Orientation::Horizontal, 3);
+        position.add_css_class("badge");
+        position.set_halign(gtk::Align::End);
+        position.set_valign(gtk::Align::Start);
+        // The pin of the map: the word is about where the photo was taken.
+        position.append(&gtk::Image::from_icon_name("mark-location-symbolic"));
+        position.append(&gtk::Label::new(None));
+        let verified = gtk::Image::from_icon_name("object-select-symbolic");
+        verified.add_css_class("badge");
+        verified.add_css_class("verified-mark");
+        verified.set_halign(gtk::Align::End);
+        verified.set_valign(gtk::Align::End);
+        let frame = gtk::Overlay::new();
+        frame.set_halign(gtk::Align::Center);
+        frame.add_css_class("thumb-frame");
+        frame.set_child(Some(&space));
+        frame.add_overlay(&no_picture);
+        frame.add_overlay(&picture);
+        frame.add_overlay(&formats);
+        frame.add_overlay(&position);
+        frame.add_overlay(&verified);
+        // The name lies over the picture, so that rows of photos touch.
+        let name = badge(gtk::Align::Start, gtk::Align::End);
+        name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+        name.add_css_class("photo-name");
+        frame.add_overlay(&name);
+        let day = badge(gtk::Align::Center, gtk::Align::Start);
+        day.add_css_class("day-mark");
+        frame.add_overlay(&day);
+        let stars = badge(gtk::Align::Center, gtk::Align::End);
+        stars.add_css_class("stars");
+        frame.add_overlay(&stars);
+        // On a photo of a group of photos that look alike: how many they
+        // are. Clicking it shows them all, or only the best again.
+        let alike = gtk::Button::new();
+        alike.add_css_class("badge");
+        alike.add_css_class("alike");
+        alike.set_halign(gtk::Align::End);
+        alike.set_valign(gtk::Align::Center);
+        let (clicked, toggled) = (item.downgrade(), opened.clone());
+        alike.connect_clicked(move |_| {
+            let group = clicked
+                .upgrade()
+                .and_then(|line| line.item())
+                .and_downcast::<glib::BoxedAnyObject>()
+                .and_then(|row| row.borrow::<ListedPhoto>().alike.clone());
+            if let Some(alike) = group {
+                post(&toggled, Message::ToggleAlike(alike.group));
+            }
+        });
+        frame.add_overlay(&alike);
+        // Over a photo marked to be moved to the trash: the style shows it
+        // on a marked frame only.
+        let trash_mark = gtk::Image::from_icon_name("user-trash-symbolic");
+        trash_mark.add_css_class("trash-mark");
+        trash_mark.set_halign(gtk::Align::Center);
+        trash_mark.set_valign(gtk::Align::Center);
+        trash_mark.set_can_target(false);
+        frame.add_overlay(&trash_mark);
+        // Ticking a photo selects it along with those already selected,
+        // which a plain click does not.
+        let tick = gtk::CheckButton::new();
+        tick.add_css_class("photo-tick");
+        tick.set_halign(gtk::Align::End);
+        tick.set_valign(gtk::Align::End);
+        item.bind_property("selected", &tick, "active")
+            .sync_create()
+            .build();
+        let (ticked, selection) = (item.downgrade(), menu.selection.clone());
+        tick.connect_toggled(move |tick| {
+            let Some(line) = ticked.upgrade() else {
+                return;
+            };
+            // Nothing to do when the tick only follows the selection.
+            if tick.is_active() == line.is_selected() {
+                return;
+            }
+            if tick.is_active() {
+                selection.select_item(line.position(), false);
+            } else {
+                selection.unselect_item(line.position());
+            }
+        });
+        frame.add_overlay(&tick);
+        let note = gtk::Label::new(None);
+        note.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        note.add_css_class("caption");
+        note.add_css_class("dim-label");
+        let cell = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        cell.add_css_class("photo-cell");
+        cell.append(&frame);
+        cell.append(&note);
+
+        // A photo can be dragged to a folder of the left panel; one of
+        // several selected photos takes the others along.
+        let drag = gtk::DragSource::new();
+        drag.set_actions(gdk::DragAction::MOVE);
+        let (dragged, selection) = (item.downgrade(), menu.selection.clone());
+        drag.connect_prepare(move |_, _, _| {
+            let line = dragged.upgrade()?;
+            let rows = if selection.is_selected(line.position()) {
+                selected_rows(&selection)
+            } else {
+                line.item().and_downcast().into_iter().collect()
+            };
+            let photos: Vec<(String, String)> = rows
+                .iter()
+                .map(|row| {
+                    let photo = &row.borrow::<ListedPhoto>().photo;
+                    (photo.album.clone(), photo.stem.clone())
+                })
+                .collect();
+            let payload = glib::BoxedAnyObject::new(DraggedPhotos(photos));
+            Some(gdk::ContentProvider::for_value(&payload.to_value()))
+        });
+        cell.add_controller(drag);
+
+        // While several photos are selected, a plain click on one adds it
+        // to them or takes it away, and does not leave it alone selected.
+        // Done when the button is let go, where the grid would select:
+        // a drag and a double click go their usual way.
+        let click = gtk::GestureClick::new();
+        click.set_button(gdk::BUTTON_PRIMARY);
+        let (clicked, selection) = (item.downgrade(), menu.selection.clone());
+        let opening = opened.clone();
+        // Whether the click before this one was taken here.
+        let taken = Cell::new(false);
+        click.connect_released(move |gesture, presses, _, _| {
+            let Some(line) = clicked.upgrade() else {
+                return;
+            };
+            // The second click of a double click: the first one was taken
+            // here, so the grid does not know of the pair. The photo is
+            // opened as the grid would, alone selected.
+            if presses == 2 && taken.replace(false) {
+                gesture.set_state(gtk::EventSequenceState::Claimed);
+                selection.select_item(line.position(), true);
+                post(&opening, Message::ActivatePhoto);
+                return;
+            }
+            taken.set(false);
+            let with_a_key = gesture
+                .current_event_state()
+                .intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK);
+            if with_a_key || selection.selection().size() < 2 {
+                return;
+            }
+            gesture.set_state(gtk::EventSequenceState::Claimed);
+            taken.set(true);
+            if line.is_selected() {
+                selection.unselect_item(line.position());
+            } else {
+                selection.select_item(line.position(), false);
+            }
+        });
+        cell.add_controller(click);
+
+        let right_click = gtk::GestureClick::new();
+        right_click.set_button(gdk::BUTTON_SECONDARY);
+        let menu = menu.clone();
+        let line = item.downgrade();
+        right_click.connect_pressed(move |gesture, _, x, y| {
+            let (Some(line), Some(widget)) = (line.upgrade(), gesture.widget()) else {
+                return;
+            };
+            // The menu is about the photo under the pointer.
+            // Unless it is one of several selected: the menu is then about
+            // them all.
+            if !menu.selection.is_selected(line.position()) {
+                menu.selection.select_item(line.position(), true);
+            }
+            menu.open_at(&widget, x, y);
+        });
+        cell.add_controller(right_click);
+        item.set_child(Some(&cell));
+    });
+    let (shared, loading, said) = (pictures.clone(), sender.clone(), said.clone());
+    let own_stars = own_stars.clone();
+    factory.connect_bind(move |_, item| {
+        let (item, parts) = parts(item);
+        let row = item
+            .item()
+            .and_downcast::<glib::BoxedAnyObject>()
+            .expect("the store holds boxed photo rows");
+        let listed = row.borrow::<ListedPhoto>();
+        let photo = &listed.photo;
+        parts.name.set_text(&photo.stem);
+        parts
+            .day
+            .set_text(listed.day.as_deref().unwrap_or_default());
+        parts.day.set_visible(listed.day.is_some());
+        parts
+            .note
+            .set_text(listed.offer.as_ref().map_or("", |(_, place)| place));
+        parts.note.set_visible(listed.offer.is_some());
+        parts.cell.set_tooltip_text(Some(&photo_details(&listed)));
+        parts.alike.set_visible(listed.alike.is_some());
+        if let Some(alike) = &listed.alike {
+            parts.alike.set_label(&format!("≈ {}", alike.count));
+            parts.alike.set_tooltip_text(Some(&if alike.folded {
+                tr("The best of photos that look alike. Click to show them all")
+            } else {
+                tr("Photos that look alike. Click to show only the best, when they are folded")
+            }));
+        }
+        parts.formats.set_text(&photo.formats);
+        let origin = match photo.position_origin {
+            PositionOrigin::Borrowed => Some(tr("borrowed")),
+            PositionOrigin::ByHand => Some(tr("by hand")),
+            PositionOrigin::Photo | PositionOrigin::Refused => None,
+        };
+        let word: gtk::Label = parts
+            .position
+            .last_child()
+            .and_downcast()
+            .expect("setup put a word after the pin");
+        word.set_text(origin.as_deref().unwrap_or_default());
+        parts.position.set_visible(origin.is_some());
+        // Every photo was verified when imported: the mark is for those
+        // read again since and found intact.
+        parts.verified.set_visible(photo.verified_at.is_some());
+        let film = photo
+            .formats
+            .split('+')
+            .any(|format| rangee_core::film::FILM_EXTENSIONS.contains(&format));
+        parts.no_picture.set_icon_name(Some(if film {
+            "video-x-generic-symbolic"
+        } else {
+            "image-missing-symbolic"
+        }));
+        parts.no_picture.set_visible(false);
+        let picture = parts.picture;
+        show_mark(&picture, photo.marked);
+        let key = picture_key(photo);
+        show_said(
+            &parts.stars,
+            said.borrow().get(&key),
+            own_stars.borrow().get(&key).copied().unwrap_or(0),
+        );
+        let unasked = {
+            let mut shared = shared.borrow_mut();
+            shared.shown.insert(key.clone(), picture.downgrade());
+            shared.asked.insert(key.0.clone())
+        };
+        if unasked {
+            post(&loading, Message::PicturesWanted(key.0.clone()));
+        }
+        show_small_picture(&shared, &loading, key);
+    });
+    let shared = pictures.clone();
+    factory.connect_unbind(move |_, item| {
+        let (_, Parts { picture, .. }) = parts(item);
+        picture.set_paintable(gdk::Paintable::NONE);
+        shared
+            .borrow_mut()
+            .shown
+            .retain(|_, cell| cell.upgrade().is_some_and(|cell| cell != picture));
+    });
+    factory
+}
+
+pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error> {
+    let Options { extra, start } = options;
+    let settings = Settings::load()?;
+    let (sender, receiver) = async_channel::unbounded::<Message>();
+
+    let window = adw::ApplicationWindow::builder()
+        .application(app)
+        .title("Rangée")
+        .default_width(OPENING_WIDTH)
+        .default_height(1000)
+        .build();
+
+    // Header: the ways through the work on the left, where you are in the
+    // middle, what belongs to the application on the right.
+    let header = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    header.add_css_class("toolbar");
+    header.add_css_class("tight");
+    header.append(&icon_button(
+        &sender,
+        "sidebar-show-symbolic",
+        tr("Show or hide the left panel"),
+        || Message::ToggleSidebar,
+    ));
+    let back = icon_button(&sender, "go-previous-symbolic", tr("Back"), || {
+        Message::Back
+    });
+    let forward = icon_button(&sender, "go-next-symbolic", tr("Forward"), || {
+        Message::Forward
+    });
+    header.append(&back);
+    header.append(&forward);
+    header.append(&icon_button(
+        &sender,
+        "go-home-symbolic",
+        tr("Home"),
+        || Message::Go(Place::Home),
+    ));
+    let history = PlaceList::new(&sender, gtk::SelectionMode::None);
+    let history_button = gtk::MenuButton::new();
+    history_button.set_icon_name("document-open-recent-symbolic");
+    history_button.set_tooltip_text(Some(&tr("Places you have been")));
+    history_button.add_css_class("flat");
+    history_button.set_popover(Some(&popover_with(&history.list)));
+    header.append(&history_button);
+
+    let prompt = gtk::Entry::new();
+    prompt.set_hexpand(true);
+    prompt.set_margin_start(6);
+    prompt.set_margin_end(6);
+    prompt.set_placeholder_text(Some(&tr("Search an album or a date, or type a command")));
+    header.append(&prompt);
+    let suggestions = PlaceList::new(&sender, gtk::SelectionMode::Single);
+    let suggestions_popover = popover_with(&suggestions.list);
+    suggestions_popover.set_parent(&prompt);
+    suggestions_popover.set_autohide(false);
+    suggestions_popover.set_has_arrow(false);
+    suggestions_popover.set_can_focus(false);
+    suggestions_popover.set_position(gtk::PositionType::Bottom);
+    suggestions_popover.set_halign(gtk::Align::Start);
+
+    let bookmark = icon_button(
+        &sender,
+        "non-starred-symbolic",
+        tr("Bookmark this place"),
+        || Message::ToggleBookmark,
+    );
+    header.append(&bookmark);
+    let bookmarks = PlaceList::new(&sender, gtk::SelectionMode::None);
+    let no_bookmark = gtk::Label::new(Some(&tr("No bookmark")));
+    no_bookmark.add_css_class("dim-label");
+    no_bookmark.set_margin_top(12);
+    no_bookmark.set_margin_bottom(12);
+    bookmarks.list.set_placeholder(Some(&no_bookmark));
+    let bookmarks_button = gtk::MenuButton::new();
+    bookmarks_button.set_icon_name("user-bookmarks-symbolic");
+    bookmarks_button.set_tooltip_text(Some(&tr("Bookmarks")));
+    bookmarks_button.add_css_class("flat");
+    bookmarks_button.set_popover(Some(&popover_with(&bookmarks.list)));
+    header.append(&bookmarks_button);
+    header.append(&icon_button(
+        &sender,
+        "rangee-settings-symbolic",
+        tr("Settings"),
+        || Message::Go(Place::Settings),
+    ));
+
+    header.append(&icon_button(
+        &sender,
+        "drive-harddisk-symbolic",
+        tr("Choose the working drive"),
+        || Message::ChooseDrive,
+    ));
+
+    header.append(&icon_button(
+        &sender,
+        "media-flash-symbolic",
+        tr("Import to working drive"),
+        || Message::Go(Place::Import),
+    ));
+
+    let menu_sections: [Vec<MenuEntry>; 2] = [
+        vec![
+            (tr("Choose the working drive"), "working-drive", || {
+                Message::ChooseDrive
+            }),
+            (tr("Import"), "import", || Message::Go(Place::Import)),
+            (tr("Verify the drive"), "verify", || {
+                Message::Go(Place::Verify)
+            }),
+            (tr("Rebuild the master database"), "rebuild", || {
+                Message::RebuildMaster
+            }),
+        ],
+        vec![
+            (tr("Documentation"), "help", || Message::Go(Place::Help)),
+            (tr("About Rangée"), "about", || Message::About),
+            (tr("Quit"), "quit", || Message::Quit),
+        ],
+    ];
+    let menu = gio::Menu::new();
+    let menu_actions = gio::SimpleActionGroup::new();
+    for entries in menu_sections {
+        let section = gio::Menu::new();
+        for (label, name, message) in entries {
+            let action = gio::SimpleAction::new(name, None);
+            let sender = sender.clone();
+            action.connect_activate(move |_, _| post(&sender, message()));
+            menu_actions.add_action(&action);
+            section.append(Some(&label), Some(&format!("menu.{name}")));
+        }
+        menu.append_section(None, &section);
+    }
+    window.insert_action_group("menu", Some(&menu_actions));
+    let menu_button = gtk::MenuButton::new();
+    menu_button.set_icon_name("open-menu-symbolic");
+    menu_button.set_tooltip_text(Some(&tr("Menu")));
+    menu_button.add_css_class("flat");
+    menu_button.set_menu_model(Some(&menu));
+    // F10 opens it, as in other applications.
+    menu_button.set_primary(true);
+    header.append(&menu_button);
+    header.append(&gtk::WindowControls::new(gtk::PackType::End));
+
+    // There is no title bar: dragging the header moves the window.
+    let handle = gtk::WindowHandle::new();
+    handle.set_child(Some(&header));
+
+    // Left panel.
+    let mut sidebar = PlaceList::new(&sender, gtk::SelectionMode::None);
+    sidebar.tree = true;
+    sidebar.add_album_menu();
+    sidebar.list.add_css_class("navigation-sidebar");
+    let sidebar_scroller = scrolled(&sidebar.list);
+    sidebar_scroller.set_hexpand(false);
+    sidebar_scroller.set_width_request(crate::settings::NARROWEST_SIDEBAR);
+
+    // Pages.
+    let stack = gtk::Stack::new();
+    stack.set_hexpand(true);
+    stack.set_vexpand(true);
+
+    let home = page_box();
+    home.set_spacing(18);
+    let home_column = adw::Clamp::new();
+    home_column.set_maximum_size(HOME_WIDTH);
+    home_column.set_child(Some(&home));
+    stack.add_named(&scrolled(&home_column), Some("home"));
+
+    let folders = PlaceList::new(&sender, gtk::SelectionMode::None);
+    folders.list.add_css_class("boxed-list");
+    let folders_page = page_box();
+    folders_page.append(&folders.list);
+    stack.add_named(&scrolled(&folders_page), Some("folders"));
+
+    let photos = gio::ListStore::new::<glib::BoxedAnyObject>();
+    let photo_selection = gtk::MultiSelection::new(Some(photos.clone()));
+    let selected = sender.clone();
+    photo_selection
+        .connect_selection_changed(move |_, _, _| post(&selected, Message::PhotoSelected));
+    let photos_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    let open_actions: [(OpenWith, &str, MessageMaker); 4] = [
+        (OpenWith::Here, "here", || {
+            Message::OpenPhoto(OpenWith::Here)
+        }),
+        (OpenWith::Raw, "raw", || Message::OpenPhoto(OpenWith::Raw)),
+        (OpenWith::Edit, "edit", || {
+            Message::OpenPhoto(OpenWith::Edit)
+        }),
+        (OpenWith::View, "view", || {
+            Message::OpenPhoto(OpenWith::View)
+        }),
+    ];
+    let photo_menu_model = gio::Menu::new();
+    let photo_actions = gio::SimpleActionGroup::new();
+    for (action, name, message) in open_actions {
+        let entry = gio::SimpleAction::new(name, None);
+        let sender = sender.clone();
+        entry.connect_activate(move |_, _| post(&sender, message()));
+        photo_actions.add_action(&entry);
+        photo_menu_model.append(Some(&action_name(action)), Some(&format!("photo.{name}")));
+    }
+    let copy = gio::SimpleAction::new("copy", None);
+    let copied = sender.clone();
+    copy.connect_activate(move |_, _| post(&copied, Message::CopyPhoto));
+    photo_actions.add_action(&copy);
+    let more = gio::Menu::new();
+    more.append(Some(&tr("Copy the photo")), Some("photo.copy"));
+    let show_files = gio::SimpleAction::new("show-files", None);
+    let shown = sender.clone();
+    show_files.connect_activate(move |_, _| post(&shown, Message::ShowPhotoFiles));
+    photo_actions.add_action(&show_files);
+    more.append(Some(&tr("Show files in folder")), Some("photo.show-files"));
+    let mark = gio::SimpleAction::new("mark", None);
+    let marked = sender.clone();
+    mark.connect_activate(move |_, _| post(&marked, Message::ToggleMark));
+    photo_actions.add_action(&mark);
+    more.append(
+        Some(&tr("Mark for the trash, or unmark (Delete or Backspace)")),
+        Some("photo.mark"),
+    );
+    photo_menu_model.append_section(None, &more);
+    photos_page.insert_action_group("photo", Some(&photo_actions));
+    let photo_popover = gtk::PopoverMenu::from_model(Some(&photo_menu_model));
+    photo_popover.set_parent(&photos_page);
+    photo_popover.set_has_arrow(false);
+    photo_popover.set_halign(gtk::Align::Start);
+    let photo_menu = PhotoMenu {
+        popover: photo_popover,
+        selection: photo_selection.clone(),
+    };
+    let pictures: Rc<RefCell<GridPictures>> = Rc::default();
+    let said = Said::default();
+    let own_stars = OwnStars::default();
+    let photo_view = gtk::GridView::new(
+        Some(photo_selection.clone()),
+        Some(photo_cells(
+            &photo_menu,
+            &pictures,
+            &said,
+            &own_stars,
+            &sender,
+        )),
+    );
+    // Until the grid is laid out and tells its width: no more columns than
+    // a window as wide as it opens could hold. See `size_thumbs`.
+    photo_view.set_max_columns(grid_columns(OPENING_WIDTH, settings.thumb_width()) as u32);
+    photo_view.add_css_class("photos");
+    photo_view.add_controller(files_drop(&sender, Message::FilesDroppedHere));
+    let activate = sender.clone();
+    photo_view.connect_activate(move |_, _| post(&activate, Message::ActivatePhoto));
+    let photos_title = left_label("", Some("title-3"));
+    photos_title.set_hexpand(true);
+    let photos_bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    photos_bar.set_margin_top(8);
+    photos_bar.set_margin_bottom(8);
+    photos_bar.set_margin_start(12);
+    photos_bar.set_margin_end(12);
+    photos_bar.append(&photos_title);
+    let selected_count = gtk::Label::new(None);
+    selected_count.add_css_class("title-3");
+    selected_count.add_css_class("accent");
+    selected_count.set_visible(false);
+    photos_bar.append(&selected_count);
+    // On the timeline, the day of the photos the grid is scrolled to.
+    let day_shown = gtk::Label::new(None);
+    day_shown.add_css_class("title-3");
+    day_shown.add_css_class("dim-label");
+    photos_bar.append(&day_shown);
+    let thumb_style = gtk::CssProvider::new();
+    thumb_style.load_from_string(&thumb_rules(settings.thumb_width()));
+    gtk::style_context_add_provider_for_display(
+        &gtk::prelude::WidgetExt::display(&window),
+        &thumb_style,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+    let thumb_size = gtk::Scale::with_range(
+        gtk::Orientation::Horizontal,
+        f64::from(*THUMB_WIDTHS.start()),
+        f64::from(*THUMB_WIDTHS.end()),
+        40.0,
+    );
+    thumb_size.set_value(f64::from(settings.thumb_width()));
+    thumb_size.set_size_request(140, -1);
+    thumb_size.set_tooltip_text(Some(&tr("Size of the pictures")));
+    let resized = sender.clone();
+    thumb_size.connect_value_changed(move |scale| {
+        post(&resized, Message::ThumbWidthChosen(scale.value() as i32));
+    });
+    photos_bar.append(&thumb_size);
+    let fold_alike = gtk::ToggleButton::new();
+    fold_alike.set_icon_name("edit-copy-symbolic");
+    fold_alike.add_css_class("flat");
+    fold_alike.set_tooltip_text(Some(&tr(
+        "Of the photos that look alike, show only the best",
+    )));
+    fold_alike.set_active(settings.fold_alike());
+    let chosen = sender.clone();
+    fold_alike.connect_toggled(move |button| {
+        post(&chosen, Message::FoldAlikeChosen(button.is_active()));
+    });
+    photos_bar.append(&fold_alike);
+    let compare_button = text_button(&sender, tr("Compare"), || Message::Compare);
+    compare_button.add_css_class("flat");
+    compare_button.set_tooltip_text(Some(&tr(
+        "Show the selected photos, from 2 to 16, side by side (C)",
+    )));
+    photos_bar.append(&compare_button);
+    let describe_button = text_button(&sender, tr("Describe"), || Message::Describe);
+    describe_button.add_css_class("flat");
+    describe_button.set_tooltip_text(Some(&tr(
+        "Ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)",
+    )));
+    photos_bar.append(&describe_button);
+    // Ctrl and the wheel over the pictures move that slider.
+    let wheel = gtk::EventControllerScroll::new(
+        gtk::EventControllerScrollFlags::VERTICAL | gtk::EventControllerScrollFlags::DISCRETE,
+    );
+    wheel.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let slider = thumb_size.clone();
+    wheel.connect_scroll(move |wheel, _, down| {
+        if !crate::zoom::with_ctrl(wheel) {
+            return glib::Propagation::Proceed;
+        }
+        let step = slider.adjustment().step_increment();
+        slider.set_value(slider.value() - down * step);
+        glib::Propagation::Stop
+    });
+    photo_view.add_controller(wheel);
+    let grid_keys = gtk::EventControllerKey::new();
+    let pressed = sender.clone();
+    grid_keys.connect_key_pressed(move |_, key, _, held| {
+        let message = match key {
+            gdk::Key::Delete | gdk::Key::KP_Delete | gdk::Key::BackSpace => Message::ToggleMark,
+            gdk::Key::Escape => Message::SelectNone,
+            // Alone: with Ctrl, C copies.
+            gdk::Key::c | gdk::Key::C if !held.contains(gdk::ModifierType::CONTROL_MASK) => {
+                Message::Compare
+            }
+            gdk::Key::d | gdk::Key::D if !held.contains(gdk::ModifierType::CONTROL_MASK) => {
+                Message::Describe
+            }
+            key => match annotation_key(key) {
+                Some(message) => message,
+                None => return glib::Propagation::Proceed,
+            },
+        };
+        post(&pressed, message);
+        glib::Propagation::Stop
+    });
+    photo_view.add_controller(grid_keys);
+    // Shown while photos of the list are marked.
+    let trash_marked_button = text_button(&sender, String::new(), || Message::TrashMarked);
+    trash_marked_button.add_css_class("destructive-action");
+    trash_marked_button.set_tooltip_text(Some(&tr(
+        "Move the marked photos, with all their files, to the trash of their album, from where they can be restored",
+    )));
+    trash_marked_button.set_visible(false);
+    photos_bar.append(&trash_marked_button);
+    let unmark_button = text_button(&sender, tr("Unmark all"), || Message::UnmarkAll);
+    unmark_button.set_tooltip_text(Some(&tr(
+        "Take the mark away from every marked photo of this page: none is moved to the trash",
+    )));
+    unmark_button.set_visible(false);
+    photos_bar.append(&unmark_button);
+    let trash_button = icon_button(
+        &sender,
+        "user-trash-symbolic",
+        tr("Trash of this album…"),
+        || Message::ShowTrash(None),
+    );
+    photos_bar.append(&trash_button);
+    // Beside the button of the left panel, of which it is the pair.
+    let info_button = gtk::ToggleButton::new();
+    info_button.set_icon_name("sidebar-show-right-symbolic");
+    info_button.set_tooltip_text(Some(&tr(
+        "Show or hide the right panel: what is known of the selected photos (Ctrl+I)",
+    )));
+    info_button.add_css_class("flat");
+    info_button.set_active(settings.info_shown());
+    let pressed = sender.clone();
+    info_button.connect_toggled(move |button| {
+        post(&pressed, Message::ShowInfo(button.is_active()));
+    });
+    header.insert_child_after(&info_button, header.first_child().as_ref());
+    for (action, _, pressed) in open_actions {
+        let (icon, tooltip) = action_look(action);
+        photos_bar.append(&icon_button(&sender, icon, tooltip, pressed));
+    }
+    photos_page.append(&photos_bar);
+    let position_bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    position_bar.set_margin_bottom(8);
+    position_bar.set_margin_start(12);
+    position_bar.set_margin_end(12);
+    let give_all = text_button(&sender, tr("Give them all a position"), || {
+        Message::DecidePosition(Decision::AcceptAll)
+    });
+    give_all.add_css_class("suggested-action");
+    give_all.set_tooltip_text(Some(&tr(
+        "Every photo of the list takes the position shown in its line",
+    )));
+    let accept = text_button(&sender, tr("Accept"), || {
+        Message::DecidePosition(Decision::Accept)
+    });
+    accept.set_tooltip_text(Some(&tr(
+        "The selected photo takes the position shown in its line",
+    )));
+    let refuse = text_button(&sender, tr("Refuse"), || {
+        Message::DecidePosition(Decision::Refuse)
+    });
+    refuse.set_tooltip_text(Some(&tr(
+        "The selected photo keeps no position and is not offered one again",
+    )));
+    let borrow_buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    borrow_buttons.append(&give_all);
+    borrow_buttons.append(&accept);
+    borrow_buttons.append(&refuse);
+    position_bar.append(&borrow_buttons);
+    let set_position = text_button(&sender, tr("Set the position…"), || Message::AskPosition);
+    set_position.set_tooltip_text(Some(&tr(
+        "Type where the selected photo was taken: coordinates or a place name",
+    )));
+    position_bar.append(&set_position);
+    photos_page.append(&position_bar);
+
+    // The viewer takes the place of the list; the selected photo of the list
+    // is the one it shows.
+    let picture = gtk::Picture::new();
+    picture.set_can_shrink(true);
+    picture.set_hexpand(true);
+    picture.set_vexpand(true);
+    let viewer = gtk::Overlay::new();
+    viewer.add_css_class("viewer");
+    viewer.set_focusable(true);
+    let zoom = crate::zoom::Zoom::new(&picture);
+    // A film plays in the place of the photo, with the play button and the
+    // time bar GTK gives it.
+    let film = gtk::Video::new();
+    film.set_hexpand(true);
+    film.set_vexpand(true);
+    let viewer_stack = gtk::Stack::new();
+    viewer_stack.add_named(&zoom.scroller, Some("photo"));
+    viewer_stack.add_named(&film, Some("film"));
+    viewer.set_child(Some(&viewer_stack));
+    let viewer_buttons: [(&str, String, gtk::Align, gtk::Align, MessageMaker); 3] = [
+        (
+            "go-previous-symbolic",
+            tr("Previous photo (Left)"),
+            gtk::Align::Start,
+            gtk::Align::Center,
+            || Message::ViewerMove(-1),
+        ),
+        (
+            "go-next-symbolic",
+            tr("Next photo (Right)"),
+            gtk::Align::End,
+            gtk::Align::Center,
+            || Message::ViewerMove(1),
+        ),
+        (
+            "window-close-symbolic",
+            tr("Back to the list (Escape)"),
+            gtk::Align::End,
+            gtk::Align::Start,
+            || Message::CloseViewer,
+        ),
+    ];
+    for (icon, tooltip, halign, valign, pressed) in viewer_buttons {
+        let button = icon_button(&sender, icon, tooltip, pressed);
+        button.remove_css_class("flat");
+        button.add_css_class("osd");
+        button.add_css_class("circular");
+        button.set_halign(halign);
+        button.set_valign(valign);
+        button.set_margin_top(12);
+        button.set_margin_start(12);
+        button.set_margin_end(12);
+        viewer.add_overlay(&button);
+    }
+    let viewer_keys = gtk::EventControllerKey::new();
+    let pressed = sender.clone();
+    viewer_keys.connect_key_pressed(move |_, key, _, _| {
+        let message = match key {
+            gdk::Key::Left => Message::ViewerMove(-1),
+            gdk::Key::Right => Message::ViewerMove(1),
+            gdk::Key::Escape => Message::CloseViewer,
+            gdk::Key::Delete | gdk::Key::KP_Delete | gdk::Key::BackSpace => Message::ToggleMark,
+            gdk::Key::space => Message::PlayOrPause,
+            gdk::Key::e | gdk::Key::E => Message::ViewerVersion,
+            key => match annotation_key(key) {
+                Some(message) => message,
+                None => return glib::Propagation::Proceed,
+            },
+        };
+        post(&pressed, message);
+        glib::Propagation::Stop
+    });
+    viewer.add_controller(viewer_keys);
+    // Over the photo of the viewer: its stars, in the colour of its label.
+    let viewer_stars = gtk::Label::new(None);
+    viewer_stars.add_css_class("badge");
+    viewer_stars.add_css_class("viewer-stars");
+    viewer_stars.set_halign(gtk::Align::Center);
+    viewer_stars.set_valign(gtk::Align::End);
+    viewer_stars.set_margin_bottom(48);
+    viewer_stars.set_visible(false);
+    viewer.add_overlay(&viewer_stars);
+    // Over the photo of the viewer when it has exported copies: which
+    // version is shown.
+    let viewer_version = gtk::Label::new(None);
+    viewer_version.add_css_class("badge");
+    viewer_version.set_halign(gtk::Align::Start);
+    viewer_version.set_valign(gtk::Align::Start);
+    viewer_version.set_margin_top(12);
+    viewer_version.set_margin_start(12);
+    viewer_version.set_visible(false);
+    viewer.add_overlay(&viewer_version);
+    let render_button = gtk::Button::with_label(&tr("Render with darktable"));
+    render_button.add_css_class("osd");
+    render_button.set_halign(gtk::Align::Start);
+    render_button.set_valign(gtk::Align::Start);
+    render_button.set_margin_top(12);
+    render_button.set_margin_start(12);
+    render_button.set_visible(false);
+    let pressed_render = sender.clone();
+    render_button.connect_clicked(move |_| post(&pressed_render, Message::RenderWithDarktable));
+    viewer.add_overlay(&render_button);
+    // Over the photo of the viewer while it is marked.
+    let viewer_mark = gtk::Label::new(Some(&tr("Marked for the trash")));
+    viewer_mark.add_css_class("viewer-mark");
+    viewer_mark.set_halign(gtk::Align::Center);
+    viewer_mark.set_valign(gtk::Align::Start);
+    viewer_mark.set_margin_top(12);
+    viewer_mark.set_visible(false);
+    viewer.add_overlay(&viewer_mark);
+    let viewer_menu = gtk::GestureClick::new();
+    viewer_menu.set_button(gdk::BUTTON_SECONDARY);
+    let menu = photo_menu.clone();
+    viewer_menu.connect_pressed(move |gesture, _, x, y| {
+        if let Some(widget) = gesture.widget() {
+            menu.open_at(&widget, x, y);
+        }
+    });
+    viewer.add_controller(viewer_menu);
+    let photo_stack = gtk::Stack::new();
+    // Tells how wide the grid is, and when it changes: photos are sized to
+    // fill its rows.
+    let grid_room = gtk::DrawingArea::new();
+    grid_room.set_hexpand(true);
+    let resized = sender.clone();
+    grid_room.connect_resize(move |_, width, _| post(&resized, Message::GridRoom(width)));
+    let grid = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    grid.append(&grid_room);
+    let grid_scroller = scrolled(&photo_view);
+    let scrolled_to = sender.clone();
+    grid_scroller
+        .vadjustment()
+        .connect_value_changed(move |_| post(&scrolled_to, Message::GridScrolled));
+    grid_scroller.set_vexpand(true);
+    grid.append(&grid_scroller);
+    photo_stack.add_named(&grid, Some("list"));
+    photo_stack.add_named(&viewer, Some("viewer"));
+    let compare = crate::compare::Compare::new(
+        &sender,
+        &tr("Back to the list (Escape)"),
+        &tr("Enlarge and move together"),
+    );
+    let compare_keys = gtk::EventControllerKey::new();
+    let pressed = sender.clone();
+    compare_keys.connect_key_pressed(move |_, key, _, _| {
+        let message = match key {
+            gdk::Key::Escape => Message::CloseCompare,
+            gdk::Key::Delete | gdk::Key::KP_Delete | gdk::Key::BackSpace => Message::ToggleMark,
+            key => match annotation_key(key) {
+                Some(message) => message,
+                None => return glib::Propagation::Proceed,
+            },
+        };
+        post(&pressed, message);
+        glib::Propagation::Stop
+    });
+    compare.root.add_controller(compare_keys);
+    photo_stack.add_named(&compare.root, Some("compare"));
+    // Beside the photos, what is known of the selected one.
+    let info_lines = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    for margin in [
+        gtk::Box::set_margin_top,
+        gtk::Box::set_margin_bottom,
+        gtk::Box::set_margin_start,
+        gtk::Box::set_margin_end,
+    ] {
+        margin(&info_lines, 12);
+    }
+    let info_scroller = scrolled(&info_lines);
+    info_scroller.set_hexpand(false);
+    info_scroller.set_width_request(crate::settings::NARROWEST_INFO);
+    info_scroller.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
+    // Under the lines, where the selected photos were taken.
+    let info_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    info_box.append(&info_scroller);
+    let info_map = crate::map::SmallMap::new(&sender);
+    if let Some(map) = &info_map {
+        info_box.append(map.widget());
+    }
+    let info_panel = info_box;
+    info_panel.set_visible(settings.info_shown());
+    photo_stack.set_hexpand(true);
+    // The line between the photos and the panel can be dragged.
+    let beside = gtk::Paned::new(gtk::Orientation::Horizontal);
+    beside.set_vexpand(true);
+    beside.set_start_child(Some(&photo_stack));
+    beside.set_end_child(Some(&info_panel));
+    beside.set_shrink_start_child(false);
+    beside.set_shrink_end_child(false);
+    // A wider window gives its room to the photos, not to the panel.
+    beside.set_resize_end_child(false);
+    // The panel is placed from its width, which is what is remembered; that
+    // can be done once the room for both is known.
+    let (placed, wanted) = (Rc::new(Cell::new(false)), settings.info_width());
+    let place = placed.clone();
+    beside.connect_max_position_notify(move |beside| {
+        if !place.get() && beside.width() > 0 {
+            place.set(true);
+            beside.set_position(beside.width() - wanted);
+        }
+    });
+    let dragged = sender.clone();
+    beside.connect_position_notify(move |beside| {
+        if placed.get() && beside.end_child().is_some_and(|panel| panel.is_visible()) {
+            post(
+                &dragged,
+                Message::InfoWidthChosen(beside.width() - beside.position()),
+            );
+        }
+    });
+    photos_page.append(&beside);
+    stack.add_named(&photos_page, Some("photos"));
+    let faces_page = crate::faces_page::FacesPage::new(&sender);
+    stack.add_named(&faces_page.root, Some("faces"));
+    let people_page = crate::faces_page::PeoplePage::new(&sender);
+    stack.add_named(&people_page.root, Some("people"));
+
+    let import = build_import_page(&sender, settings.import_by_place());
+    stack.add_named(&scrolled(&import.page), Some("import"));
+    let verify = build_verify_page(&sender);
+    stack.add_named(&scrolled(&verify.page), Some("verify"));
+    let map = MapPage::new(&sender);
+    if let Some(map) = &map {
+        stack.add_named(map.widget(), Some("map"));
+    }
+
+    let settings_page = page_box();
+    settings_page.append(&left_label(&tr("Settings"), Some("title-1")));
+    // One table for the whole page: what is set on the left, its control on
+    // the right, and every list as wide as the widest.
+    let table = gtk::Grid::new();
+    table.set_row_spacing(10);
+    table.set_column_spacing(24);
+    table.set_halign(gtk::Align::Start);
+    let lists = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
+    let mut line = 0;
+
+    setting_span(&table, &mut line, &setting_heading(&tr("Appearance")));
+    let theme_names = [tr("Automatic"), tr("Dark"), tr("Light")];
+    let language_names = [
+        tr("Automatic"),
+        tr("English"),
+        tr("French"),
+        tr("German"),
+        tr("Spanish"),
+        tr("Italian"),
+        tr("Dutch"),
+    ];
+    let choices: [SettingChoice; 2] = [
+        (
+            tr("Theme"),
+            &theme_names,
+            &THEMES,
+            settings.theme(),
+            Message::ThemeChosen,
+        ),
+        (
+            tr("Language"),
+            &language_names,
+            &LANGUAGES,
+            settings.language(),
+            Message::LanguageChosen,
+        ),
+    ];
+    for (title, names, keys, current, chosen) in choices {
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let list = setting_list(&lists, &names);
+        let position = keys.iter().position(|key| *key == current).unwrap_or(0);
+        list.set_selected(position as u32);
+        let sender = sender.clone();
+        list.connect_selected_notify(move |list| post(&sender, chosen(list.selected())));
+        setting_line(&table, &mut line, &left_label(&title, None), &list);
+    }
+
+    setting_span(
+        &table,
+        &mut line,
+        &setting_note(&tr(
+            "The language applies the next time Rangée starts. Only English is available so far.",
+        )),
+    );
+
+    setting_span(&table, &mut line, &setting_heading(&tr("Other software")));
+    let rule_names = [
+        tr("Fill what the photo does not have"),
+        tr("The latest file wins"),
+        tr("Show only, copy nothing"),
+    ];
+    let rule_names: Vec<&str> = rule_names.iter().map(String::as_str).collect();
+    let rules = setting_list(&lists, &rule_names);
+    let current = settings.other_xmp();
+    let position = crate::settings::OTHER_XMP_RULES
+        .iter()
+        .position(|rule| *rule == current)
+        .unwrap_or(0);
+    rules.set_selected(position as u32);
+    let chosen_rule = sender.clone();
+    rules.connect_selected_notify(move |list| {
+        post(&chosen_rule, Message::OtherXmpChosen(list.selected()))
+    });
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(
+            &tr("Stars, labels, texts and keywords set in darktable or other software"),
+            None,
+        ),
+        &rules,
+    );
+    setting_span(
+        &table,
+        &mut line,
+        &setting_note(&tr(
+            "Applies each time a drive is opened, to the XMP files that are new or changed since.",
+        )),
+    );
+
+    setting_span(&table, &mut line, &setting_heading(&tr("Opening photos")));
+    let action_names: Vec<String> = OpenWith::ALL.into_iter().map(action_name).collect();
+    let action_names: Vec<&str> = action_names.iter().map(String::as_str).collect();
+    let double_click = setting_list(&lists, &action_names);
+    let current = settings.default_action();
+    double_click.set_selected(
+        OpenWith::ALL
+            .iter()
+            .position(|action| *action == current)
+            .unwrap_or(0) as u32,
+    );
+    let chosen = sender.clone();
+    double_click.connect_selected_notify(move |list| {
+        if let Some(action) = OpenWith::ALL.get(list.selected() as usize) {
+            post(&chosen, Message::DefaultActionChosen(*action));
+        }
+    });
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(&tr("Double-clicking a photo"), None),
+        &double_click,
+    );
+    for action in OpenWith::EXTERNAL {
+        let programs = programs_for(action);
+        let names: Vec<String> = programs.iter().map(|p| p.name().to_string()).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let list = setting_list(&lists, &names);
+        // Nothing to choose from: no installed program reads such files.
+        list.set_sensitive(!programs.is_empty());
+        let current = chosen_program(&settings, action).and_then(|chosen| {
+            programs
+                .iter()
+                .position(|program| program.id() == chosen.id())
+        });
+        list.set_selected(current.unwrap_or(0) as u32);
+        let sender = sender.clone();
+        list.connect_selected_notify(move |list| {
+            if let Some(id) = programs
+                .get(list.selected() as usize)
+                .and_then(|program| program.id())
+            {
+                post(&sender, Message::ProgramChosen(action, id.to_string()));
+            }
+        });
+        let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        name.append(&gtk::Image::from_icon_name(action_look(action).0));
+        name.append(&left_label(&action_name(action), None));
+        setting_line(&table, &mut line, &name, &list);
+    }
+
+    setting_span(&table, &mut line, &setting_heading(&tr("Import")));
+    let keep = gtk::CheckButton::with_label(&tr("Keep the files on the source drive"));
+    let delete = gtk::CheckButton::with_label(&tr(
+        "Delete the files from the source drive, once each is copied and verified",
+    ));
+    // Two buttons in one group: exactly one of the two is always chosen.
+    delete.set_group(Some(&keep));
+    if settings.delete_from_card_default() {
+        delete.set_active(true);
+    } else {
+        keep.set_active(true);
+    }
+    let changed = sender.clone();
+    delete.connect_toggled(move |delete| {
+        post(&changed, Message::DeleteDefaultChanged(delete.is_active()));
+    });
+    let after_import = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    after_import.append(&keep);
+    after_import.append(&delete);
+    let after_import_name = left_label(&tr("After an import from a source drive"), None);
+    after_import_name.set_valign(gtk::Align::Start);
+    setting_line(&table, &mut line, &after_import_name, &after_import);
+    setting_span(
+        &table,
+        &mut line,
+        &setting_note(&tr(
+            "This is how each import starts: the choice can still be changed while the import runs. Imports from a folder always start by keeping the files.",
+        )),
+    );
+
+    for (sound, name) in [
+        (Sound::ImportDone, tr("Play a sound when an import is done")),
+        (Sound::Error, tr("Play a sound when a task meets a problem")),
+    ] {
+        let played = gtk::Switch::new();
+        played.set_halign(gtk::Align::Start);
+        played.set_valign(gtk::Align::Center);
+        played.set_active(settings.sound(sound));
+        let chosen = sender.clone();
+        played.connect_active_notify(move |switch| {
+            post(&chosen, Message::SoundChosen(sound, switch.is_active()));
+        });
+        setting_line(&table, &mut line, &left_label(&name, None), &played);
+    }
+
+    setting_span(&table, &mut line, &setting_heading(&tr("Place names")));
+    let place_service = gtk::Entry::new();
+    place_service.set_text(&settings.place_service());
+    place_service.set_width_chars(44);
+    let changed = sender.clone();
+    place_service.connect_changed(move |entry| {
+        post(
+            &changed,
+            Message::PlaceServiceChanged(entry.text().trim().to_string()),
+        );
+    });
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(&tr("Service asked for place names"), None),
+        &place_service,
+    );
+    setting_span(
+        &table,
+        &mut line,
+        &setting_note(&format!(
+            "{} {ATTRIBUTION}.",
+            tr(
+                "Rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are",
+            ),
+        )),
+    );
+    setting_span(
+        &table,
+        &mut line,
+        &setting_heading(&tr("Photos without a position")),
+    );
+    let borrow = gtk::Switch::new();
+    borrow.set_halign(gtk::Align::Start);
+    borrow.set_valign(gtk::Align::Center);
+    borrow.set_active(settings.borrow_positions());
+    let chosen = sender.clone();
+    borrow.connect_active_notify(move |switch| {
+        post(&chosen, Message::BorrowPositionsChosen(switch.is_active()));
+    });
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(
+            &tr("When importing, give them the position of the photo nearest in time"),
+            None,
+        ),
+        &borrow,
+    );
+    let borrow_minutes = gtk::SpinButton::with_range(1.0, MAX_BORROW_MINUTES.into(), 1.0);
+    borrow_minutes.set_halign(gtk::Align::Start);
+    borrow_minutes.set_value(settings.borrow_minutes().into());
+    borrow_minutes.set_sensitive(settings.borrow_positions());
+    let chosen = sender.clone();
+    borrow_minutes.connect_value_changed(move |spin| {
+        post(
+            &chosen,
+            Message::BorrowMinutesChosen(spin.value_as_int().unsigned_abs()),
+        );
+    });
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(&tr("Longest time between the two photos, in minutes"), None),
+        &borrow_minutes,
+    );
+    setting_span(
+        &table,
+        &mut line,
+        &setting_note(&tr(
+            "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel.",
+        )),
+    );
+    setting_span(
+        &table,
+        &mut line,
+        &setting_heading(&tr("Photos that look alike")),
+    );
+    let alike_limit = gtk::Scale::with_range(
+        gtk::Orientation::Horizontal,
+        0.0,
+        f64::from(rangee_core::quality::LOOSEST_ALIKE_LIMIT),
+        1.0,
+    );
+    alike_limit.set_value(f64::from(settings.alike_limit()));
+    alike_limit.set_size_request(260, -1);
+    alike_limit.set_halign(gtk::Align::Start);
+    alike_limit.set_draw_value(true);
+    alike_limit.add_mark(
+        f64::from(rangee_core::quality::USUAL_ALIKE_LIMIT),
+        gtk::PositionType::Bottom,
+        Some(&tr("usual")),
+    );
+    let chosen = sender.clone();
+    alike_limit.connect_value_changed(move |scale| {
+        post(&chosen, Message::AlikeLimitChosen(scale.value() as u32));
+    });
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(
+            &tr(
+                "How alike two photos must be to go together: to the left the same picture nearly, to the right the same scene loosely",
+            ),
+            None,
+        ),
+        &alike_limit,
+    );
+    setting_span(
+        &table,
+        &mut line,
+        &setting_note(&tr(
+            "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest.",
+        )),
+    );
+    setting_span(&table, &mut line, &setting_heading(&tr("Descriptions")));
+    let describe_address = gtk::Entry::new();
+    describe_address.set_text(&settings.describe_address());
+    describe_address.set_width_chars(44);
+    let changed = sender.clone();
+    describe_address.connect_changed(move |entry| {
+        post(
+            &changed,
+            Message::DescribeAddressChanged(entry.text().trim().to_string()),
+        );
+    });
+    // Enter asks at the address just typed.
+    let typed = sender.clone();
+    describe_address.connect_activate(move |_| post(&typed, Message::ListDescribeModels));
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(&tr("Address of Ollama"), None),
+        &describe_address,
+    );
+    let describe_model_names = gtk::StringList::new(&[]);
+    let describe_models =
+        gtk::DropDown::new(Some(describe_model_names.clone()), gtk::Expression::NONE);
+    let describe_models_filling = Rc::new(Cell::new(false));
+    let (chosen, filling) = (sender.clone(), describe_models_filling.clone());
+    describe_models.connect_selected_notify(move |models| {
+        let model = models
+            .selected_item()
+            .and_downcast::<gtk::StringObject>()
+            .map(|model| model.string().to_string());
+        if let Some(model) = model
+            && !filling.get()
+        {
+            post(&chosen, Message::DescribeModelChosen(model));
+        }
+    });
+    let list_models = gtk::Button::from_icon_name("view-refresh-symbolic");
+    list_models.add_css_class("flat");
+    list_models.set_tooltip_text(Some(&tr("Ask Ollama again which models it holds")));
+    let asked = sender.clone();
+    list_models.connect_clicked(move |_| post(&asked, Message::ListDescribeModels));
+    let model_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    model_line.set_halign(gtk::Align::Start);
+    model_line.append(&describe_models);
+    model_line.append(&list_models);
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(&tr("Model that describes photos"), None),
+        &model_line,
+    );
+    let describe_models_note = setting_note("");
+    describe_models_note.set_visible(false);
+    setting_span(&table, &mut line, &describe_models_note);
+    let describe_language = gtk::Entry::new();
+    describe_language.set_text(&settings.describe_language());
+    let changed = sender.clone();
+    describe_language.connect_changed(move |entry| {
+        post(
+            &changed,
+            Message::DescribeLanguageChanged(entry.text().trim().to_string()),
+        );
+    });
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(&tr("Language to write in, by its English name"), None),
+        &describe_language,
+    );
+    let describe_by_itself = gtk::Switch::new();
+    describe_by_itself.set_halign(gtk::Align::Start);
+    describe_by_itself.set_valign(gtk::Align::Center);
+    describe_by_itself.set_active(settings.describe_by_itself());
+    let chosen = sender.clone();
+    describe_by_itself.connect_active_notify(move |switch| {
+        post(&chosen, Message::DescribeByItselfChosen(switch.is_active()));
+    });
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(
+            &tr("After each import, describe the photos no model was asked about yet"),
+            None,
+        ),
+        &describe_by_itself,
+    );
+    setting_span(
+        &table,
+        &mut line,
+        &setting_note(&tr(
+            "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
+        )),
+    );
+    post(&sender, Message::ListDescribeModels);
+    settings_page.append(&table);
+    stack.add_named(&scrolled(&settings_page), Some("settings"));
+    stack.add_named(&scrolled(&build_help_page()), Some("help"));
+
+    // The line between the panel and the page can be dragged.
+    let body = gtk::Paned::new(gtk::Orientation::Horizontal);
+    body.set_start_child(Some(&sidebar_scroller));
+    body.set_end_child(Some(&stack));
+    body.set_shrink_start_child(false);
+    body.set_shrink_end_child(false);
+    // A wider window gives its room to the page, not to the panel.
+    body.set_resize_start_child(false);
+    body.set_position(settings.sidebar_width());
+    let dragged = sender.clone();
+    body.connect_position_notify(move |body| {
+        post(&dragged, Message::SidebarWidthChosen(body.position()));
+    });
+    body.set_vexpand(true);
+
+    // Drawer: tasks and log, reachable whatever page is shown.
+    let tasks_box = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    tasks_box.set_margin_top(8);
+    tasks_box.set_margin_bottom(8);
+    tasks_box.set_margin_start(12);
+    tasks_box.set_margin_end(12);
+    let log = gtk::TextBuffer::new(None);
+    let log_view = gtk::TextView::with_buffer(&log);
+    log_view.set_editable(false);
+    log_view.set_monospace(true);
+    log_view.set_left_margin(12);
+    let drawer_stack = gtk::Stack::new();
+    drawer_stack.set_height_request(240);
+    let panes: [(&gtk::Widget, &str, String, MessageMaker); 2] = [
+        (
+            tasks_box.upcast_ref(),
+            "tasks",
+            tr("Remove the finished tasks from this list"),
+            || Message::ClearTasks,
+        ),
+        (log_view.upcast_ref(), "log", tr("Empty the log"), || {
+            Message::ClearLog
+        }),
+    ];
+    for (child, name, tooltip, cleared) in panes {
+        let scroller = scrolled(child);
+        // The page above keeps the room; the drawer has a fixed height.
+        scroller.set_vexpand(false);
+        let clear = text_button(&sender, tr("Clear"), cleared);
+        clear.set_tooltip_text(Some(&tooltip));
+        clear.set_valign(gtk::Align::Start);
+        clear.set_margin_top(8);
+        clear.set_margin_end(12);
+        let pane = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        pane.append(&scroller);
+        pane.append(&clear);
+        drawer_stack.add_named(&pane, Some(name));
+    }
+    let drawer = gtk::Revealer::new();
+    drawer.set_transition_type(gtk::RevealerTransitionType::SlideUp);
+    drawer.set_child(Some(&drawer_stack));
+
+    let strip = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+    strip.add_css_class("toolbar");
+    strip.add_css_class("bottom-bar");
+    for (label, icon, tab) in [
+        (tr("Tasks"), "rangee-tasks-symbolic", "tasks"),
+        (tr("Log"), "text-x-generic-symbolic", "log"),
+    ] {
+        let button = labelled_button(&sender, icon, label, move || Message::Drawer(tab));
+        button.add_css_class("flat");
+        strip.append(&button);
+    }
+    let status = left_label("", Some("dim-label"));
+    status.set_wrap(false);
+    status.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    status.set_hexpand(true);
+    strip.append(&status);
+    strip.append(&resize_grip(&window));
+
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    content.append(&handle);
+    content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    content.append(&body);
+    content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    content.append(&drawer);
+    content.append(&strip);
+    window.set_content(Some(&content));
+
+    // The location field: typing searches, Return goes to the suggestion.
+    let typed = sender.clone();
+    prompt.connect_changed(move |_| post(&typed, Message::PromptChanged));
+    let entered = sender.clone();
+    prompt.connect_activate(move |_| post(&entered, Message::PromptActivated));
+    let keys = gtk::EventControllerKey::new();
+    let pressed = sender.clone();
+    keys.connect_key_pressed(move |_, key, _, _| {
+        let message = match key {
+            gtk::gdk::Key::Down => Message::PromptMove(1),
+            gtk::gdk::Key::Up => Message::PromptMove(-1),
+            gtk::gdk::Key::Escape => Message::PromptClosed,
+            _ => return glib::Propagation::Proceed,
+        };
+        post(&pressed, message);
+        glib::Propagation::Stop
+    });
+    prompt.add_controller(keys);
+    let focus = gtk::EventControllerFocus::new();
+    let left = sender.clone();
+    focus.connect_leave(move |_| post(&left, Message::PromptClosed));
+    let entered = sender.clone();
+    focus.connect_enter(move |_| post(&entered, Message::PromptEntered));
+    prompt.add_controller(focus);
+
+    let shortcuts = gtk::ShortcutController::new();
+    shortcuts.set_scope(gtk::ShortcutScope::Global);
+    let bindings: [(&str, MessageMaker); 5] = [
+        ("<Control>l", || Message::FocusPrompt),
+        ("<Control>i", || Message::ToggleInfo),
+        ("<Control>d", || Message::OpenPhoto(OpenWith::Raw)),
+        ("<Alt>Left", || Message::Back),
+        ("<Alt>Right", || Message::Forward),
+    ];
+    for (keys, message) in bindings {
+        let sender = sender.clone();
+        let action = gtk::CallbackAction::new(move |_, _| {
+            post(&sender, message());
+            glib::Propagation::Stop
+        });
+        shortcuts.add_shortcut(gtk::Shortcut::new(
+            gtk::ShortcutTrigger::parse_string(keys),
+            Some(action),
+        ));
+    }
+    window.add_controller(shortcuts);
+
+    let volumes = gio::VolumeMonitor::get();
+    let added = sender.clone();
+    volumes.connect_mount_added(move |_, _| post(&added, Message::MountsChanged));
+    let removed = sender.clone();
+    volumes.connect_mount_removed(move |_, _| post(&removed, Message::MountsChanged));
+
+    let style = gtk::CssProvider::new();
+    style.load_from_string(STYLE);
+    gtk::style_context_add_provider_for_display(
+        &gtk::prelude::WidgetExt::display(&window),
+        &style,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+    // The rules that make home page items slide are written as items move.
+    let slide_style = gtk::CssProvider::new();
+    gtk::style_context_add_provider_for_display(
+        &gtk::prelude::WidgetExt::display(&window),
+        &slide_style,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+    apply_theme(settings.theme());
+    // The logo is drawn in the theme's main colour: it is drawn again when
+    // that colour changes.
+    let manager = adw::StyleManager::default();
+    let recoloured = sender.clone();
+    manager.connect_accent_color_notify(move |_| post(&recoloured, Message::ColoursChanged));
+    let switched = sender.clone();
+    manager.connect_dark_notify(move |_| post(&switched, Message::ColoursChanged));
+
+    // Closing the window is asking to quit, however it is closed: with a
+    // task still running, the user is asked first.
+    let quitting = Rc::new(Cell::new(false));
+    let (decided, asked) = (quitting.clone(), sender.clone());
+    window.connect_close_request(move |_| {
+        if decided.get() {
+            glib::Propagation::Proceed
+        } else {
+            post(&asked, Message::Quit);
+            glib::Propagation::Stop
+        }
+    });
+    let trash_jobs = tasks::spawn_trash_worker(sender.clone());
+    let film_frames = crate::film_frames::FilmFrames::new(sender.clone());
+    let photo_round: Arc<AtomicU64> = Arc::default();
+    let picture_wishes = tasks::spawn_small_pictures_worker(sender.clone(), photo_round.clone());
+    let ui = Rc::new(Ui {
+        quitting,
+        borrow_minutes,
+        window: window.clone(),
+        sender,
+        settings,
+        extra,
+        tip: {
+            let tips = tips();
+            let chosen = glib::random_int_range(0, tips.len() as i32);
+            tips[chosen as usize].clone()
+        },
+        volumes,
+        back,
+        forward,
+        prompt,
+        suggestions,
+        suggestions_popover: suggestions_popover.clone(),
+        history,
+        bookmark,
+        bookmarks,
+        sidebar_scroller,
+        sidebar,
+        stack,
+        home,
+        home_cards: RefCell::default(),
+        home_places: RefCell::default(),
+        slide_style,
+        sound: RefCell::new(None),
+        health_window: RefCell::default(),
+        trash_window: RefCell::default(),
+        trash_jobs,
+        picture_wishes,
+        film_frames,
+        trash_marked_button,
+        unmark_button,
+        trash_button,
+        viewer_mark,
+        viewer_stars,
+        said,
+        own_stars,
+        with_face: WithFace::default(),
+        described_by: RefCell::default(),
+        faces_page,
+        people_page,
+        faces_round: Cell::new(0),
+        describe_models,
+        describe_model_names,
+        describe_models_note,
+        describe_models_filling,
+        other_sidecars: RefCell::default(),
+        exports: RefCell::default(),
+        viewer_version,
+        render_button,
+        darktable: std::cell::OnceCell::new(),
+        thumb_style,
+        folders,
+        photos,
+        pictures,
+        photo_round,
+        info_round: Arc::default(),
+        photo_selection,
+        photos_title,
+        selected_count,
+        day_shown,
+        grid_scroller,
+        photo_grid: photo_view,
+        position_bar,
+        borrow_buttons,
+        photo_stack,
+        info_button,
+        info_panel,
+        info_lines,
+        info_map,
+        viewer,
+        zoom,
+        compare,
+        compare_round: Cell::new(0),
+        picture,
+        viewer_stack,
+        film,
+        import,
+        verify,
+        map,
+        drawer,
+        drawer_stack,
+        tasks: tasks_box,
+        log,
+        status,
+        state: RefCell::new(State {
+            history: History::new(Place::Home),
+            viewing: None,
+            version: 0,
+            logo_played: false,
+            logo_playing: Rc::default(),
+            library: None,
+            cards: Vec::new(),
+            libraries: Vec::new(),
+            other_drives: Vec::new(),
+            health: None,
+            import_folders: Vec::new(),
+            sources: Vec::new(),
+            scanned: None,
+            import_lines: Vec::new(),
+            import_table: gtk::Grid::new(),
+            stroke_ticks: None,
+            naming_places: false,
+            thumbnails_checked: None,
+            measuring: false,
+            describing: false,
+            measure_again: false,
+            unfolded: HashSet::new(),
+            naming_gave_up: false,
+            preview_room: 0,
+            grid_room: 0,
+            scan_round: 0,
+            verify_albums: Vec::new(),
+            tasks: HashMap::new(),
+            next_task: 0,
+            stopping: false,
+            glances: HashMap::new(),
+            glancing: HashSet::new(),
+            glance_round: 0,
+        }),
+    });
+
+    // A popover given a parent by hand must be detached by hand.
+    let album_popover = ui.import.album_popover.clone();
+    window.connect_destroy(move |_| {
+        suggestions_popover.unparent();
+        album_popover.unparent();
+    });
+
+    ui.volumes_changed();
+    if let Some(place) = start {
+        ui.state.borrow_mut().history.visit(place);
+    }
+    ui.show_current();
+    let handler = ui.clone();
+    let clock = ui.sender.clone();
+    glib::timeout_add_seconds_local(1, move || {
+        post(&clock, Message::TaskClock);
+        glib::ControlFlow::Continue
+    });
+    let hourly = ui.sender.clone();
+    glib::timeout_add_seconds_local(HEALTH_CHECK_EVERY, move || {
+        post(&hourly, Message::CheckHealth);
+        glib::ControlFlow::Continue
+    });
+    glib::spawn_future_local(async move {
+        while let Ok(message) = receiver.recv().await {
+            handler.handle(message);
+        }
+    });
+    window.present();
+    Ok(())
+}
+
+fn build_import_page(sender: &Sender<Message>, by_place: bool) -> ImportPage {
+    let page = page_box();
+    // The button stays in sight, top right, however long the list below.
+    let top = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let title = left_label(&tr("Import"), Some("title-1"));
+    title.set_hexpand(true);
+    top.append(&title);
+    let start = gtk::Button::with_label(&tr("Import"));
+    start.add_css_class("suggested-action");
+    start.set_valign(gtk::Align::Center);
+    let clicked = sender.clone();
+    start.connect_clicked(move |_| post(&clicked, Message::StartImport));
+    top.append(&start);
+    page.append(&top);
+    // How much goes where, under the button it is about.
+    let destination = left_label("", Some("dim-label"));
+    destination.set_xalign(1.0);
+    destination.set_justify(gtk::Justification::Right);
+    page.append(&destination);
+
+    // Three lines, their names in one column and their fields in the next,
+    // all as wide as the widest.
+    let choices = gtk::Grid::new();
+    choices.set_row_spacing(8);
+    choices.set_column_spacing(12);
+    let name = |text: String, line: i32| {
+        let name = left_label(&text, Some("heading"));
+        name.set_wrap(false);
+        choices.attach(&name, 0, line, 1, 1);
+    };
+    name(tr("From"), 0);
+    let sources = gtk::DropDown::from_strings(&[]);
+    let selected = sender.clone();
+    sources.connect_selected_notify(move |_| post(&selected, Message::SourceSelected));
+    choices.attach(&sources, 1, 0, 1, 1);
+    let choose = text_button(sender, tr("Choose a folder…"), || Message::ChooseSource);
+    choose.set_halign(gtk::Align::Start);
+    choices.attach(&choose, 2, 0, 1, 1);
+
+    name(tr("What to import"), 1);
+    let order =
+        gtk::DropDown::from_strings(&[&tr("By date, then place"), &tr("By place, then date")]);
+    order.set_selected(u32::from(by_place));
+    let chosen = sender.clone();
+    order.connect_selected_notify(move |order| {
+        post(
+            &chosen,
+            Message::ImportOrderChosen {
+                by_place: order.selected() == 1,
+            },
+        );
+    });
+    choices.attach(&order, 1, 1, 1, 1);
+
+    name(tr("Album"), 2);
+    let brush_name = gtk::Entry::new();
+    brush_name.set_placeholder_text(Some(&tr("Album name")));
+    brush_name.set_width_chars(28);
+    let typed = sender.clone();
+    brush_name.connect_changed(move |_| post(&typed, Message::AlbumNameTyped));
+    choices.attach(&brush_name, 1, 2, 1, 1);
+    let brush_hint = left_label(&brush_hint_for(""), Some("dim-label"));
+    brush_hint.set_hexpand(true);
+    choices.attach(&brush_hint, 2, 2, 1, 1);
+    // The existing albums whose name holds what is typed, to choose from.
+    let album_choices = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    let album_popover = gtk::Popover::new();
+    album_popover.set_child(Some(&album_choices));
+    album_popover.set_parent(&brush_name);
+    // Typing goes on while the names are shown.
+    album_popover.set_autohide(false);
+    album_popover.set_can_focus(false);
+    album_popover.set_has_arrow(false);
+    album_popover.set_position(gtk::PositionType::Bottom);
+    album_popover.set_halign(gtk::Align::Start);
+    // Leaving the field with a name in it arms the brush: the next click
+    // on the lines, or drag over them, puts them in that album.
+    let brush_armed = Rc::new(Cell::new(false));
+    let focus = gtk::EventControllerFocus::new();
+    let (armed, hint) = (brush_armed.clone(), brush_hint.clone());
+    focus.connect_enter(move |_| {
+        armed.set(false);
+        hint.set_text(&brush_hint_for(""));
+    });
+    let (armed, hint) = (brush_armed.clone(), brush_hint.clone());
+    let closing = album_popover.clone();
+    let field = brush_name.downgrade();
+    focus.connect_leave(move |_| {
+        closing.popdown();
+        if let Some(field) = field.upgrade() {
+            let name = field.text().trim().to_string();
+            armed.set(!name.is_empty());
+            hint.set_text(&brush_hint_for(&name));
+        }
+    });
+    brush_name.add_controller(focus);
+    // Return leaves the field, as a click elsewhere does.
+    brush_name.connect_activate(|field| {
+        if let Some(root) = field.root() {
+            root.set_focus(gtk::Widget::NONE);
+        }
+    });
+    page.append(&choices);
+    let note = left_label(
+        &tr(
+            "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day.",
+        ),
+        Some("dim-label"),
+    );
+    note.set_wrap(true);
+    page.append(&note);
+    let lines = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    page.append(&lines);
+    let status = left_label("", None);
+    page.append(&status);
+
+    ImportPage {
+        page,
+        sources,
+        lines,
+        brush_name,
+        brush_armed,
+        brush_hint,
+        album_choices,
+        album_popover,
+        destination,
+        start,
+        status,
+    }
+}
+
+fn build_verify_page(sender: &Sender<Message>) -> VerifyPage {
+    let page = page_box();
+    page.append(&left_label(&tr("Verify the drive"), Some("title-1")));
+    page.append(&left_label(
+        &tr("Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."),
+        None,
+    ));
+    let scope = gtk::DropDown::from_strings(&[]);
+    page.append(&scope);
+    let resume = gtk::CheckButton::with_label(&tr(
+        "Resume the previous check (skip the files it already verified)",
+    ));
+    page.append(&resume);
+    let start = gtk::Button::with_label(&tr("Verify"));
+    start.add_css_class("suggested-action");
+    start.set_halign(gtk::Align::Start);
+    let clicked = sender.clone();
+    start.connect_clicked(move |_| post(&clicked, Message::StartVerify));
+    page.append(&start);
+    let status = left_label("", None);
+    page.append(&status);
+    VerifyPage {
+        page,
+        scope,
+        resume,
+        status,
+    }
+}
+
+fn build_help_page() -> gtk::Box {
+    let page = page_box();
+    page.append(&left_label(&tr("Documentation"), Some("title-1")));
+    let sections = [
+        (
+            tr("Drives"),
+            tr(
+                "A drive is the folder that holds your photos: an external disk, a folder of this computer, or a network folder connected in Files. Choose it from Home with “Choose the working drive”: nothing can be imported or browsed before. Each drive is complete on its own; Rangée keeps nothing about your photos on the computer.",
+            ),
+        ),
+        (
+            tr("Importing"),
+            tr(
+                "Choose a source drive or a folder and tick the lines to import: there is one per day and place. Name an album on a line if you want one; lines with the same name share the album, and lines without a name are filed by day. Each file is copied, read back from the drive and compared with the original. Photos keep their names. From a card, everything under DCIM is taken; from a folder, everything in it and in its subfolders.",
+            ),
+        ),
+        (
+            tr("Deleting from the origin"),
+            tr(
+                "The running import shows a checkbox, “Delete files from the origin once copied and verified”. It is read when the import ends. A file is deleted only if its copy was verified and the original has not changed since; every other file stays, and the Log says why.",
+            ),
+        ),
+        (
+            tr("Verifying"),
+            tr(
+                "“Verify the drive” reads every file again and compares it with the checksum recorded at import. Damaged, missing and unknown files are listed in the Log. A check can be stopped and resumed.",
+            ),
+        ),
+        (
+            tr("Without Rangée"),
+            tr(
+                "Albums are ordinary folders. Each has a hidden .rangee folder holding its database and a SHA256SUMS file: “sha256sum -c SHA256SUMS”, run inside .rangee, checks the album with no other tool. The .rangee folder at the root of the drive is an index that Rangée can rebuild from the albums.",
+            ),
+        ),
+        (
+            tr("Keyboard"),
+            tr(
+                "Ctrl+L: location field. Alt+Left and Alt+Right: back and forward. Ctrl+D: develop the selected photo's raw file. Ctrl+I: what is known of the selected photo. Double-click a photo for the action chosen in Settings.",
+            ),
+        ),
+    ];
+    for (title, text) in sections {
+        page.append(&left_label(&title, Some("heading")));
+        page.append(&left_label(&text, None));
+    }
+    page
+}
+
+fn clear(container: &gtk::Box) {
+    while let Some(child) = container.first_child() {
+        container.remove(&child);
+    }
+}
+
+fn month_label(year: i32, month: u32) -> String {
+    format!("{year:04}-{month:02}")
+}
+
+impl Ui {
+    fn handle(self: &Rc<Self>, message: Message) {
+        match message {
+            Message::Go(Place::Import) if self.library_root().is_none() => {
+                self.close_prompt();
+                gtk::AlertDialog::builder()
+                    .message(tr("No active working drive"))
+                    .detail(tr(
+                        "Photos are imported to the active working drive. Choose the working drive first, then import.",
+                    ))
+                    .modal(true)
+                    .build()
+                    .show(Some(&self.window));
+            }
+            Message::Go(place) => {
+                self.state.borrow_mut().history.visit(place);
+                self.close_prompt();
+                self.show_current();
+            }
+            Message::Back => {
+                self.state.borrow_mut().history.back();
+                self.show_current();
+            }
+            Message::Forward => {
+                self.state.borrow_mut().history.forward();
+                self.show_current();
+            }
+            Message::ToggleSidebar => self
+                .sidebar_scroller
+                .set_visible(!self.sidebar_scroller.is_visible()),
+            Message::ToggleBookmark => self.toggle_bookmark(),
+            Message::Drawer(tab) => {
+                let showing = self.drawer.reveals_child()
+                    && self.drawer_stack.visible_child_name().as_deref() == Some(tab);
+                self.drawer_stack.set_visible_child_name(tab);
+                self.drawer.set_reveal_child(!showing);
+            }
+            Message::FocusPrompt => {
+                self.prompt.grab_focus();
+            }
+            // The trail says where you are; typing says where to go, and
+            // starts from nothing. Leaving the field puts the trail back.
+            Message::PromptEntered => self.prompt.set_text(""),
+            Message::PromptChanged => self.suggest(),
+            Message::PromptActivated => {
+                let chosen = self
+                    .suggestions
+                    .list
+                    .selected_row()
+                    .map_or(0, |row| row.index());
+                if let Some(place) = self.suggestions.place_at(chosen) {
+                    // The field has done its job: the next time the cursor
+                    // enters it, it starts empty again.
+                    gtk::prelude::GtkWindowExt::set_focus(&self.window, gtk::Widget::NONE);
+                    self.handle(Message::Go(place));
+                }
+            }
+            Message::PromptMove(step) => {
+                let count = self.suggestions.len();
+                if count > 0 {
+                    let current = self
+                        .suggestions
+                        .list
+                        .selected_row()
+                        .map_or(-1, |row| row.index());
+                    let next = (current + step).rem_euclid(count);
+                    self.suggestions
+                        .list
+                        .select_row(self.suggestions.list.row_at_index(next).as_ref());
+                }
+            }
+            Message::PromptClosed => self.close_prompt(),
+            Message::MountsChanged => {
+                self.forget_glances();
+                self.volumes_changed();
+                self.show_current();
+            }
+            Message::ChooseDrive => {
+                self.choose_folder(tr("Choose the working drive"), Message::DriveChosen)
+            }
+            Message::DriveChosen(root) => self.drive_chosen(root),
+            Message::OpenLibrary(root) => {
+                if self.library_root().as_ref() != Some(&root) {
+                    self.open_library(&root);
+                    self.volumes_changed();
+                }
+                self.show_current();
+            }
+            Message::EjectSource(root) => self.eject(&root),
+            Message::CloseDrive => {
+                self.state.borrow_mut().library = None;
+                if let Err(error) = self.settings.no_active_drive() {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.show_current();
+            }
+            Message::ConnectDrive(root) => match network_address(&root) {
+                Some(address) => {
+                    self.say(&format!("{} {address}…", tr("Connecting to")));
+                    // The system asks for the password itself when it needs
+                    // one.
+                    let asking = gtk::MountOperation::new(Some(&self.window));
+                    let sender = self.sender.clone();
+                    gio::File::for_uri(&address).mount_enclosing_volume(
+                        gio::MountMountFlags::NONE,
+                        Some(&asking),
+                        gio::Cancellable::NONE,
+                        move |result| {
+                            let result = result.map_err(|error| error.to_string());
+                            post(&sender, Message::DriveConnected(root, result));
+                        },
+                    );
+                }
+                None => self.say(&format!(
+                    "{}: {}",
+                    root.display(),
+                    tr("not a network folder Rangée can connect")
+                )),
+            },
+            // The drive then shows as connected by itself: the system tells
+            // of every drive that appears.
+            Message::DriveConnected(root, result) => match result {
+                Ok(()) => self.say(&format!("{} {}", tr("Connected:"), root.display())),
+                Err(error) => self.say(&format!("{}: {error}", tr("Could not connect"))),
+            },
+            Message::RemoveDrive(root) => {
+                if let Err(error) = self.settings.forget_drive(&root) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                if self.library_root().as_ref() == Some(&root) {
+                    self.state.borrow_mut().library = None;
+                }
+                // Reads the plugged drives again, now without that one.
+                self.volumes_changed();
+                self.show_current();
+            }
+            Message::ChooseSource => {
+                self.choose_folder(tr("Import from a folder"), Message::SourceChosen)
+            }
+            Message::SourceChosen(folder) => {
+                {
+                    let mut state = self.state.borrow_mut();
+                    if !state.import_folders.contains(&folder) {
+                        state.import_folders.push(folder.clone());
+                    }
+                }
+                self.fill_sources(Some(&folder));
+            }
+            Message::ImportFrom(card) => {
+                self.fill_sources(Some(&card));
+                self.handle(Message::Go(Place::Import));
+            }
+            Message::SourceSelected => self.scan_selected_source(false),
+            Message::DaysChanged => self.selection_changed(),
+            Message::ImportOrderChosen { by_place } => {
+                if let Err(error) = self.settings.set_import_by_place(by_place) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.arrange_import_lines();
+            }
+            Message::ToggleFold(fold) => {
+                let Some(path) = self.panel_path() else {
+                    return;
+                };
+                let mut folded = self.folded();
+                match folded.iter().position(|known| *known == fold) {
+                    Some(index) => {
+                        folded.remove(index);
+                    }
+                    None => folded.push(fold),
+                }
+                if let Err(error) = std::fs::write(&path, Fold::to_text(&folded)) {
+                    self.say(&format!("{}: {error}", path.display()));
+                    return;
+                }
+                self.fill_sidebar();
+            }
+            Message::PlaceServiceChanged(service) => {
+                if let Err(error) = self.settings.set_place_service(&service) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::SoundChosen(sound, played) => {
+                if let Err(error) = self.settings.set_sound(sound, played) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                // Switched on, it lets itself be heard.
+                if played {
+                    self.play(sound);
+                }
+            }
+            Message::ShowDriveHealth(root) => {
+                // Nothing can be run as administrator from inside a Flatpak.
+                let mut runs: Vec<crate::health_window::Run> = Vec::new();
+                if !crate::health::sandboxed() {
+                    let of = root.clone();
+                    runs.push((
+                        tr("New report"),
+                        tr("Ask the drive for its full health report: the system asks for the administrator password"),
+                        Box::new(move || Message::HealthReport(of.clone())),
+                    ));
+                }
+                let dir = rangee_core::reports::reports_dir(&root, None);
+                self.show_health(&root, Some(dir), runs);
+            }
+            Message::ShowCardHealth(card) => {
+                let of = card.clone();
+                let mut runs: Vec<crate::health_window::Run> = vec![(
+                    tr("Check the files"),
+                    tr(
+                        "Read every file of the card and tell which cannot be read. Nothing is written on the card.",
+                    ),
+                    Box::new(move || Message::CheckCardFiles(of.clone())),
+                )];
+                if !crate::health::sandboxed() {
+                    let of = card.clone();
+                    runs.push((
+                        tr("Check the whole card"),
+                        tr("Read the whole card, its empty room included: the system asks for the administrator password. Nothing is written on the card."),
+                        Box::new(move || Message::CheckWholeCard(of.clone())),
+                    ));
+                }
+                let dir = match self.card_reports(&card) {
+                    Ok(dir) => dir,
+                    Err(error) => {
+                        self.say(&error);
+                        return;
+                    }
+                };
+                self.show_health(&card, dir, runs);
+            }
+            Message::CheckCardFiles(card) => self.check_card(card, false),
+            Message::CheckWholeCard(card) => self.check_card(card, true),
+            Message::HealthReportSaved { of, path } => {
+                if let Some(shown) = self
+                    .health_window
+                    .borrow()
+                    .as_ref()
+                    .filter(|shown| shown.of == of)
+                {
+                    shown.refresh(Some(&path));
+                }
+            }
+            Message::HealthReport(root) => {
+                self.say(&tr(
+                    "Reading the full health report: the system asks for the administrator password…",
+                ));
+                tasks::spawn_health_report(self.sender.clone(), root);
+            }
+            Message::HealthReportRead { root, result } => match result {
+                Ok(report) => {
+                    let dir = rangee_core::reports::reports_dir(&root, None);
+                    let kept = rangee_core::reports::save(
+                        &dir,
+                        &rangee_core::now_utc(),
+                        rangee_core::reports::Kind::Full,
+                        &report,
+                    );
+                    match kept {
+                        Ok(path) => {
+                            self.say(&format!("{} {}", tr("Health report of"), root.display()));
+                            post(&self.sender, Message::HealthReportSaved { of: root, path });
+                        }
+                        Err(error) => {
+                            self.say(&format!("{}: {error}", tr("Health report not kept")));
+                            // It was read all the same: it is shown.
+                            if let Some(shown) = self
+                                .health_window
+                                .borrow()
+                                .as_ref()
+                                .filter(|shown| shown.of == root)
+                            {
+                                shown.say(&report);
+                            }
+                        }
+                    }
+                }
+                Err(reason) => self.say(&format!(
+                    "{}: {}",
+                    tr("No health report"),
+                    no_report_text(&reason)
+                )),
+            },
+            Message::CheckHealth => {
+                if let Some(root) = self.library_root() {
+                    tasks::spawn_health(self.sender.clone(), root);
+                }
+            }
+            Message::Health { root, result } => {
+                if self.library_root().as_ref() != Some(&root) {
+                    return;
+                }
+                let known = match result {
+                    Ok(known) => known,
+                    Err(error) => {
+                        self.log_line(&format!("{}: {error}", tr("Drive health not read")));
+                        None
+                    }
+                };
+                let told = {
+                    let state = self.state.borrow();
+                    state
+                        .health
+                        .as_ref()
+                        .filter(|(of, _, _)| *of == root)
+                        .map(|(_, _, worries)| worries.clone())
+                        .unwrap_or_default()
+                };
+                let worries = known
+                    .as_ref()
+                    .map(|(_, worries)| worries.clone())
+                    .unwrap_or_default();
+                self.state.borrow_mut().health =
+                    known.map(|(health, worries)| (root, health, worries));
+                // Said once, not at every check, while nothing new is wrong.
+                if !worries.is_empty() && worries != told {
+                    for worry in &worries {
+                        self.log_line(&format!("{}: {}", tr("Drive health"), worry_text(worry)));
+                    }
+                    self.say(&format!(
+                        "{}: {}",
+                        tr("The working drive reports a problem"),
+                        worry_text(&worries[0])
+                    ));
+                    self.play(Sound::Error);
+                }
+                if *self.state.borrow().history.current() == Place::Home {
+                    self.show_current();
+                }
+            }
+            Message::ImportDone => {
+                self.play(Sound::ImportDone);
+                self.measure_photos();
+                if self.settings.describe_by_itself() {
+                    self.describe(None);
+                }
+            }
+            Message::FoldAlikeChosen(fold) => {
+                if let Err(error) = self.settings.set_fold_alike(fold) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.state.borrow_mut().unfolded.clear();
+                self.show_current();
+            }
+            Message::AlikeLimitChosen(limit) => {
+                if limit != self.settings.alike_limit()
+                    && let Err(error) = self.settings.set_alike_limit(limit)
+                {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::ToggleAlike(group) => {
+                // Without folding, every group is shown whole already.
+                if self.settings.fold_alike() {
+                    {
+                        let mut state = self.state.borrow_mut();
+                        if !state.unfolded.remove(&group) {
+                            state.unfolded.insert(group);
+                        }
+                    }
+                    self.show_current();
+                }
+            }
+            Message::BorrowPositionsChosen(borrow) => {
+                if let Err(error) = self.settings.set_borrow_positions(borrow) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.borrow_minutes.set_sensitive(borrow);
+                // The Import page reads its source again when next shown.
+                self.state.borrow_mut().scanned = None;
+            }
+            Message::InfoWidthChosen(width) => {
+                // Told at every step of a drag, and when the window changes.
+                if width != self.settings.info_width()
+                    && width >= crate::settings::NARROWEST_INFO
+                    && let Err(error) = self.settings.set_info_width(width)
+                {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::SidebarWidthChosen(width) => {
+                // Told at every step of a drag, and when the window opens.
+                if width != self.settings.sidebar_width()
+                    && width >= crate::settings::NARROWEST_SIDEBAR
+                    && let Err(error) = self.settings.set_sidebar_width(width)
+                {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::ThumbWidthChosen(width) => {
+                if let Err(error) = self.settings.set_thumb_width(width) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.size_thumbs();
+            }
+            Message::GridRoom(room) => {
+                self.state.borrow_mut().grid_room = room;
+                self.size_thumbs();
+                self.show_day();
+            }
+            Message::GridScrolled => self.show_day(),
+            Message::BorrowMinutesChosen(minutes) => {
+                if let Err(error) = self.settings.set_borrow_minutes(minutes) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.state.borrow_mut().scanned = None;
+            }
+            Message::PlaceNamed { round, line, name } => {
+                let state = self.state.borrow();
+                if round == state.scan_round
+                    && let Some(line) = state.import_lines.get(line)
+                {
+                    line.place.set_text(&name);
+                }
+            }
+            Message::Previews {
+                round,
+                line,
+                previews,
+            } => {
+                let shown = {
+                    let state = self.state.borrow();
+                    (round == state.scan_round)
+                        .then(|| {
+                            state
+                                .import_lines
+                                .get(line)
+                                .map(|l| (l.previews.clone(), l.light_previews.clone()))
+                        })
+                        .flatten()
+                };
+                if let Some((shown, light)) = shown {
+                    for (file, preview) in previews {
+                        let Some(preview) = preview else {
+                            shown.append(&film_tile(&file, light.contains(&file)));
+                            continue;
+                        };
+                        match cover(&preview) {
+                            Ok(texture) => {
+                                let tile = gtk::Image::from_paintable(Some(&texture));
+                                if light.contains(&file) {
+                                    tile.add_css_class("imported-preview");
+                                }
+                                enlarge_on_hover(&tile, file, &self.sender);
+                                tile.set_pixel_size(PREVIEW_SIZE);
+                                tile.add_css_class("home-tile");
+                                // The rounded corners clip the picture.
+                                tile.set_overflow(gtk::Overflow::Hidden);
+                                shown.append(&tile);
+                            }
+                            Err(error) => self.log_line(&error.to_string()),
+                        }
+                    }
+                    Self::fit_previews(&shown, self.state.borrow().preview_room);
+                }
+            }
+            Message::StartImport => self.start_import(false),
+            Message::StartImportAsItIs => self.start_import(true),
+            Message::StartVerify => self.start_verify(),
+            Message::OpenPhoto(action) => self.open_photo(action),
+            Message::ToggleInfo => self.info_button.set_active(!self.info_button.is_active()),
+            Message::ShowInfo(shown) => {
+                if let Err(error) = self.settings.set_info_shown(shown) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.info_panel.set_visible(shown);
+                self.fill_info();
+            }
+            Message::PhotoInfo {
+                round,
+                result,
+                fields,
+            } => {
+                // Only for the photo the panel now tells about: an earlier
+                // one may answer late.
+                if round != self.info_round.load(Ordering::Relaxed) {
+                    return;
+                }
+                match result {
+                    Ok(details) => {
+                        let written: Vec<_> = details.iter().map(detail_lines).collect();
+                        for (name, value) in shared_lines(&written) {
+                            self.info_lines.append(&info_line(&name, &value));
+                        }
+                        for (name, value) in credit_lines(&fields) {
+                            self.info_lines
+                                .append(&info_line(&name, &Shared::Same(value)));
+                        }
+                        let others = other_fields(fields);
+                        if !others.is_empty() {
+                            let title = format!("{} ({})", tr("Other EXIF fields"), others.len());
+                            self.info_lines.append(&info_part(&title, &others));
+                        }
+                    }
+                    Err(error) => self.log_line(&error),
+                }
+                // Last, so that the parts of the panel stay in one order.
+                self.fill_other_sidecars();
+            }
+            Message::PhotoSelected => {
+                let selected = selected_text(self.photo_selection.selection().size());
+                self.selected_count.set_visible(selected.is_some());
+                self.selected_count.set_text(&selected.unwrap_or_default());
+                self.fill_info();
+                self.show_marks();
+                if self.viewer_shown()
+                    && let Some(path) = self.selected_file(OpenWith::Here)
+                {
+                    self.state.borrow_mut().version = 0;
+                    self.view_version(path);
+                }
+            }
+            Message::PicturesWanted(album) => {
+                if let Some(root) = self.library_root() {
+                    let wish = tasks::PicturesWanted {
+                        round: self.photo_round.load(Ordering::Relaxed),
+                        root,
+                        album,
+                    };
+                    // It only stops answering if it crashed.
+                    if self.picture_wishes.send(wish).is_err() {
+                        self.say(&tr(
+                            "Small pictures are no longer read: close Rangée and open it again.",
+                        ));
+                    }
+                }
+            }
+            Message::SmallPictures {
+                round,
+                album,
+                pictures,
+            } => {
+                if round == self.photo_round.load(Ordering::Relaxed) {
+                    let keys: Vec<(String, String)> = {
+                        let mut shared = self.pictures.borrow_mut();
+                        shared.keep(&album, pictures);
+                        shared
+                            .shown
+                            .keys()
+                            .filter(|(of, _)| *of == album)
+                            .cloned()
+                            .collect()
+                    };
+                    // Cells drawn before their picture was read get it now.
+                    for key in keys {
+                        show_small_picture(&self.pictures, &self.sender, key);
+                    }
+                    self.want_film_pictures(&album);
+                }
+            }
+            Message::FilmPicture { album, stem, jpeg } => {
+                let key = (album, stem.to_lowercase());
+                // Kept only while the pictures of its album are.
+                if let Some(pictures) = self.pictures.borrow_mut().jpegs.get_mut(&key.0) {
+                    pictures.insert(key.1.clone(), glib::Bytes::from_owned(jpeg));
+                }
+                show_small_picture(&self.pictures, &self.sender, key);
+            }
+            Message::DecidePosition(decision) => self.decide_position(decision),
+            Message::AskPosition => self.ask_position(),
+            Message::PositionTyped { album, stem, text } => {
+                if let Some(position) = parse_position(&text) {
+                    self.decide(&[(album, stem, PositionChoice::ByHand(position))]);
+                } else {
+                    let service = self.settings.place_service();
+                    if service.is_empty() {
+                        self.say(&tr(
+                            "Place names are turned off in the settings: type coordinates instead",
+                        ));
+                    } else {
+                        let language = self.place_language();
+                        tasks::spawn_find_place(
+                            self.sender.clone(),
+                            service,
+                            language,
+                            album,
+                            stem,
+                            text,
+                        );
+                    }
+                }
+            }
+            Message::PlaceFound {
+                album,
+                stem,
+                text,
+                result,
+            } => match result {
+                Ok(Some(position)) => {
+                    self.decide(&[(album, stem, PositionChoice::ByHand(position))])
+                }
+                Ok(None) => self.say(&format!("{text}: {}", tr("no place found by that name"))),
+                Err(error) => self.say(&error),
+            },
+            Message::ViewerMove(step) => {
+                let shown = first_selected(&self.photo_selection).unwrap_or(0);
+                let target = i64::from(shown) + i64::from(step);
+                if self.viewer_shown() && (0..i64::from(self.photos.n_items())).contains(&target) {
+                    self.photo_selection.select_item(target as u32, true);
+                }
+            }
+            Message::CloseViewer => self.close_viewer(),
+            Message::ViewerVersion => self.next_version(),
+            Message::RenderWithDarktable => self.render_with_darktable(),
+            Message::Rendered { photo, result } => self.rendered(photo, result),
+            Message::PlayOrPause => {
+                if let Some(film) = self.film.media_stream() {
+                    film.set_playing(!film.is_playing());
+                }
+            }
+            Message::ToggleMark => {
+                self.toggle_mark();
+                self.show_compared();
+            }
+            Message::Compare => self.compare_selected(),
+            Message::NamePeople(set) => {
+                let asked = set.clone();
+                let named = move |name| Message::PeopleNamed {
+                    set: asked.clone(),
+                    name,
+                };
+                match &set {
+                    FaceSet::Person(name) => self.ask_album_name(
+                        &format!("{} “{name}”", tr("Rename")),
+                        &tr("Giving the name of someone else makes one person of the two."),
+                        name,
+                        &tr("Rename"),
+                        named,
+                    ),
+                    _ => self.ask_album_name(
+                        &tr("Name these faces"),
+                        &tr("All the faces of this group are given the name."),
+                        "",
+                        &tr("Name"),
+                        named,
+                    ),
+                }
+            }
+            Message::MergePeople(set) => self.ask_whom_to_merge_with(set),
+            Message::PeopleNamed { set, name } => {
+                let person = Some(Place::Faces(FaceSet::Person(name.clone())));
+                match (&set, self.library_root()) {
+                    (FaceSet::Person(old), _) if *old == name => {}
+                    (FaceSet::Person(old), Some(root)) => self.ask_trash(tasks::TrashJob::People {
+                        root,
+                        said: tasks::SaidOfPeople::Renamed(old.clone(), name),
+                        go: person,
+                    }),
+                    _ => self.say_of_faces(self.faces_of(&set), SaidOfFace::Is(name), person),
+                }
+            }
+            Message::PeopleAside(set, aside) => {
+                self.say_of_faces(self.faces_of(&set), SaidOfFace::SetAside(aside), None);
+            }
+            Message::FacesName => self.name_faces(),
+            Message::FacesPhotos => {
+                if let Some(FaceSet::Person(name)) = self.faces_shown() {
+                    post(&self.sender, Message::Go(person_photos(&name)));
+                }
+            }
+            Message::FacesConfirm => {
+                if let Some(FaceSet::Person(name)) = self.faces_shown() {
+                    let selected = self.faces_page.selected();
+                    let from = match selected.is_empty() {
+                        true => self.faces_page.all(),
+                        false => selected,
+                    };
+                    let faces: Vec<FaceKey> = from
+                        .into_iter()
+                        .filter(|face| face.maybe)
+                        .map(|face| face.key)
+                        .collect();
+                    self.say_of_faces(faces, SaidOfFace::Is(name), None);
+                }
+            }
+            Message::FacesRefuse => {
+                if let Some(FaceSet::Person(name)) = self.faces_shown() {
+                    let faces = self.selected_face_keys();
+                    if faces.is_empty() {
+                        self.say(&tr("Select the faces that are not this person"));
+                    } else {
+                        self.say_of_faces(faces, SaidOfFace::IsNot(name), None);
+                    }
+                }
+            }
+            Message::FacesAside(aside) => {
+                let mut faces = self.selected_face_keys();
+                // Taking back acts on all of them when none is selected.
+                if faces.is_empty() && !aside {
+                    faces = self
+                        .faces_page
+                        .all()
+                        .into_iter()
+                        .map(|face| face.key)
+                        .collect();
+                }
+                if faces.is_empty() {
+                    self.say(&tr("Select the faces to set aside"));
+                } else {
+                    self.say_of_faces(faces, SaidOfFace::SetAside(aside), None);
+                }
+            }
+            Message::FacePicturesLoaded { round, pictures } => {
+                if round == self.faces_round.get() {
+                    for (key, picture) in pictures {
+                        match picture {
+                            Ok(picture) => {
+                                self.faces_page.set_picture(&key, &picture);
+                                self.people_page.set_picture(&key, &picture);
+                            }
+                            Err(error) => self.say(&format!("{}/{}: {error}", key.0, key.1)),
+                        }
+                    }
+                }
+            }
+            Message::PeopleChanged { go } => {
+                self.fill_sidebar();
+                // Only from a page of faces: the user may have gone
+                // elsewhere meanwhile.
+                if let (Some(place), Some(_)) = (go, self.faces_shown()) {
+                    self.state.borrow_mut().history.visit(place);
+                }
+                let on_people = *self.state.borrow().history.current() == Place::People;
+                if on_people || self.faces_shown().is_some() {
+                    self.show_current();
+                }
+            }
+            Message::Describe => {
+                let photos = self.selected_photos();
+                if photos.is_empty() {
+                    self.say(&tr("Select the photos to describe"));
+                } else {
+                    self.describe(Some(photos));
+                }
+            }
+            Message::Described => self.state.borrow_mut().describing = false,
+            Message::DescribeAddressChanged(address) => {
+                if let Err(error) = self.settings.set_describe_address(&address) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::ListDescribeModels => tasks::spawn_list_vision_models(
+                self.sender.clone(),
+                self.settings.describe_address(),
+            ),
+            Message::DescribeModelsListed { address, result } => {
+                // The answer of an address since replaced is of no use.
+                if address == self.settings.describe_address() {
+                    self.show_describe_models(result);
+                }
+            }
+            Message::DescribeModelChosen(model) => {
+                if let Err(error) = self.settings.set_describe_model(&model) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::DescribeLanguageChanged(language) => {
+                if let Err(error) = self.settings.set_describe_language(&language) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::DescribeByItselfChosen(by_itself) => {
+                if let Err(error) = self.settings.set_describe_by_itself(by_itself) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::CompareLoaded {
+                round,
+                path,
+                result,
+            } => {
+                if round == self.compare_round.get() {
+                    match result {
+                        Ok(photo) => self.compare.set_picture(&path, &photo),
+                        Err(error) => self.say(&format!("{}: {error}", path.display())),
+                    }
+                }
+            }
+            Message::CompareChoose(index) => {
+                self.compare.choose(index);
+                self.select_only(&self.compare.chosen_key().into_iter().collect::<Vec<_>>());
+            }
+            Message::CloseCompare => self.close_compare(),
+            Message::SelectNone => {
+                self.photo_selection.unselect_all();
+            }
+            Message::KeywordsWritten => self.fill_sidebar(),
+            Message::Annotate { photos, change } => self.annotate(&photos, &change),
+            Message::SetStars(stars) => {
+                self.annotate_selected(|_| rangee_core::albums::Change {
+                    stars: Some(stars),
+                    ..Default::default()
+                });
+                self.show_compared();
+            }
+            Message::ToggleLabel(label) => {
+                self.annotate_selected(|said| rangee_core::albums::Change {
+                    label: Some(label_after_toggle(said, label)),
+                    ..Default::default()
+                });
+                self.show_compared();
+            }
+            Message::UnmarkAll => {
+                if self.library_root().is_some() {
+                    self.set_marks(&self.listed_rows(), false);
+                }
+            }
+            Message::TrashMarked => {
+                let (mut folders, mut count) = (Vec::new(), 0);
+                for row in self.listed_rows() {
+                    let listed = row.borrow::<ListedPhoto>();
+                    if listed.photo.marked {
+                        folders.push(listed.photo.album.clone());
+                        count += 1;
+                    }
+                }
+                folders.sort();
+                folders.dedup();
+                let Some(root) = self.library_root() else {
+                    return;
+                };
+                if count == 0 || self.busy_with_a_task() {
+                    return;
+                }
+                let title = format!(
+                    "{} — {count} {}",
+                    tr("Move to trash"),
+                    ngettext("photo", "photos", count)
+                );
+                let (task, _) = self.add_task(&title, None, false);
+                self.ask_trash(tasks::TrashJob::Trash {
+                    task,
+                    root,
+                    folders,
+                });
+            }
+            Message::ShowTrash(album) => {
+                let here = self.state.borrow().history.current().clone();
+                match (album, here) {
+                    (Some(album), _) | (None, Place::Album(album)) => {
+                        let title = named_album(&album)
+                            .map_or_else(|| album.label(), |name| name.to_string());
+                        self.show_trash(&title, self.folders_of(&album));
+                    }
+                    // Each folder has its own trash: those of all the
+                    // folders under this one are shown together.
+                    (None, Place::AlbumFolder(folder)) => self.show_trash(
+                        &self.album_folder_title(&folder),
+                        folders_under(&self.albums(), &folder),
+                    ),
+                    _ => {}
+                }
+            }
+            Message::RestoreTrashed(photos) => {
+                let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
+                for (folder, stem) in photos {
+                    match by_folder.iter_mut().find(|(known, _)| *known == folder) {
+                        Some((_, stems)) => stems.push(stem),
+                        None => by_folder.push((folder, vec![stem])),
+                    }
+                }
+                let Some(root) = self.library_root() else {
+                    return;
+                };
+                if by_folder.is_empty() || self.busy_with_a_task() {
+                    return;
+                }
+                let count: usize = by_folder.iter().map(|(_, stems)| stems.len()).sum();
+                let title = format!(
+                    "{} — {count} {}",
+                    tr("Restore from the trash"),
+                    ngettext("photo", "photos", count as u32)
+                );
+                let (task, _) = self.add_task(&title, None, false);
+                self.ask_trash(tasks::TrashJob::Restore {
+                    task,
+                    root,
+                    by_folder,
+                });
+            }
+            Message::EmptyTrash => {
+                let Some(trash) = self.trash_window.borrow().clone() else {
+                    return;
+                };
+                let (photos, bytes) = trash.held();
+                let dialog = adw::AlertDialog::new(
+                    Some(&tr("Empty the trash?")),
+                    Some(&emptying_warning(photos, &glib::format_size(bytes))),
+                );
+                dialog.add_response("cancel", &tr("Cancel"));
+                dialog.add_response("empty", &tr("Delete for good"));
+                dialog.set_response_appearance("empty", adw::ResponseAppearance::Destructive);
+                dialog.set_default_response(Some("cancel"));
+                dialog.set_close_response("cancel");
+                let sender = self.sender.clone();
+                dialog.connect_response(Some("empty"), move |_, _| {
+                    post(&sender, Message::EmptyTrashConfirmed);
+                });
+                dialog.present(Some(trash.window()));
+            }
+            Message::EmptyTrashConfirmed => {
+                let Some(trash) = self.trash_window.borrow().clone() else {
+                    return;
+                };
+                let Some(root) = self.library_root() else {
+                    return;
+                };
+                if self.busy_with_a_task() {
+                    return;
+                }
+                let (task, _) = self.add_task(&tr("Empty the trash"), None, false);
+                self.ask_trash(tasks::TrashJob::Empty {
+                    task,
+                    root,
+                    folders: trash
+                        .folders
+                        .iter()
+                        .map(AlbumTarget::relative_path)
+                        .collect(),
+                });
+            }
+            Message::ShowPhotoFiles => {
+                let files = self.files_of_selected_photo();
+                if files.is_empty() {
+                    self.say(&tr("No photo selected"));
+                }
+                // The raw file is in a folder of its own: each file is shown
+                // where it is.
+                for file in files {
+                    let sender = self.sender.clone();
+                    let shown = file.clone();
+                    gtk::FileLauncher::new(Some(&gio::File::for_path(&file)))
+                        .open_containing_folder(
+                            Some(&self.window),
+                            gio::Cancellable::NONE,
+                            move |result| {
+                                if let Err(error) = result {
+                                    post(
+                                        &sender,
+                                        Message::Notice(format!("{}: {error}", shown.display())),
+                                    );
+                                }
+                            },
+                        );
+                }
+            }
+            Message::OpenAlbumFolder(album) => {
+                let folder = match &self.state.borrow().library {
+                    Some(library) => library.album_dir(&album),
+                    None => return,
+                };
+                let sender = self.sender.clone();
+                let shown = folder.clone();
+                gtk::FileLauncher::new(Some(&gio::File::for_path(&folder))).launch(
+                    Some(&self.window),
+                    gio::Cancellable::NONE,
+                    move |result| {
+                        if let Err(error) = result {
+                            post(
+                                &sender,
+                                Message::Notice(format!("{}: {error}", shown.display())),
+                            );
+                        }
+                    },
+                );
+            }
+            Message::NewAlbum => self.ask_album_name(
+                &tr("New album"),
+                &tr("The album is filed under the current month."),
+                "",
+                &tr("Create"),
+                Message::NewAlbumNamed,
+            ),
+            Message::NewAlbumNamed(name) => {
+                use chrono::Datelike;
+                let today = chrono::Local::now().date_naive();
+                self.change_albums(None, |library| {
+                    let album = library.create_album(today.year(), today.month(), &name)?;
+                    Ok((
+                        format!("{} {name}", tr("Album created:")),
+                        Some(Place::Album(album)),
+                    ))
+                });
+            }
+            Message::RenameAlbum(album) => {
+                if let Some(name) = named_album(&album) {
+                    let renamed = album.clone();
+                    self.ask_album_name(
+                        &format!("{} “{name}”", tr("Rename the album")),
+                        &tr("Its folder on the drive is renamed; its photos are not touched."),
+                        name,
+                        &tr("Rename"),
+                        move |name| Message::AlbumRenamed {
+                            album: renamed.clone(),
+                            name,
+                        },
+                    );
+                }
+            }
+            Message::AlbumRenamed { album, name } => {
+                if let Some(old) = album.name() {
+                    self.change_albums(Some(&album), |library| {
+                        let renamed = library.rename_album(old, &name)?;
+                        Ok((
+                            format!("{} {old} → {name}", tr("Album renamed:")),
+                            Some(match &renamed[..] {
+                                [only] => Place::Album(only.clone()),
+                                // All its folders: the page of the album.
+                                folders => folders
+                                    .first()
+                                    .and_then(AlbumTarget::album_root)
+                                    .map_or(Place::Home, Place::AlbumFolder),
+                            }),
+                        ))
+                    });
+                }
+            }
+            Message::DeleteAlbum(album) => self.confirm_album_deletion(album),
+            Message::AlbumDeletionConfirmed(album) => {
+                if let Some(name) = album.name() {
+                    self.change_albums(Some(&album), |library| {
+                        let trashed = library.trash_album(name, &rangee_core::now_utc())?;
+                        Ok((
+                            format!(
+                                "{} {name}. {} {}",
+                                tr("Album deleted:"),
+                                tr("It is in the trash of the drive:"),
+                                trashed.display()
+                            ),
+                            Some(Place::Home),
+                        ))
+                    });
+                }
+            }
+            Message::PhotosDropped { onto, photos } => {
+                let name = onto.name();
+                // The photos of a page may come from several folders.
+                let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
+                for (folder, stem) in photos {
+                    match by_folder.iter_mut().find(|(known, _)| *known == folder) {
+                        Some((_, stems)) => stems.push(stem),
+                        None => by_folder.push((folder, vec![stem])),
+                    }
+                }
+                let Some(root) = self.library_root() else {
+                    return;
+                };
+                if self.busy_with_a_task() {
+                    return;
+                }
+                let count: usize = by_folder.iter().map(|(_, stems)| stems.len()).sum();
+                let title = format!(
+                    "{} — {count} {}",
+                    tr("Move"),
+                    ngettext("photo", "photos", count as u32)
+                );
+                let (task, _) = self.add_task(&title, None, false);
+                tasks::spawn_move_photos(
+                    self.sender.clone(),
+                    task,
+                    root,
+                    by_folder,
+                    tasks::MoveTo {
+                        album: name.map(str::to_string),
+                        label: onto.label(),
+                    },
+                );
+            }
+            Message::FilesDroppedHere(files) => {
+                let here = self.state.borrow().history.current().clone();
+                match here {
+                    Place::Album(album) if named_album(&album).is_some() => {
+                        self.files_dropped(&album, files)
+                    }
+                    Place::AlbumFolder(folder) => {
+                        if let Some(album) = self.album_under(&folder) {
+                            self.files_dropped(&album, files)
+                        }
+                    }
+                    _ => self.say(&tr(
+                        "Files can be dropped on an album only: open one, or drop them on an album of the left panel.",
+                    )),
+                }
+            }
+            Message::FilesDropped { album, files } => self.files_dropped(&album, files),
+            Message::DroppedRead { root, result } => match result {
+                // Dropped files come from anywhere: nothing is deleted
+                // there, and there is no source drive to read again.
+                Ok(batches) => self.launch_import(root, None, batches, false),
+                Err(error) => self.say(&format!("{}: {error}", tr("Import not started"))),
+            },
+            Message::CopyPhoto => {
+                let mut files = self.selected_files();
+                match files.len() {
+                    0 => self.say(&tr("No photo selected")),
+                    1 => {
+                        let path = files.remove(0);
+                        // The viewer may hold this very photo, decoded.
+                        let shown = (self.viewer_shown()
+                            && self.state.borrow().viewing.as_ref() == Some(&path))
+                        .then(|| self.picture.paintable().and_downcast::<gdk::Texture>())
+                        .flatten();
+                        match shown {
+                            Some(photo) => post(
+                                &self.sender,
+                                Message::PhotoToCopy {
+                                    path,
+                                    result: Ok(photo),
+                                },
+                            ),
+                            None => {
+                                self.say(&tr("Copying the photo…"));
+                                tasks::spawn_copy_photo(self.sender.clone(), path);
+                            }
+                        }
+                    }
+                    // Several photos are copied as their files: a clipboard
+                    // holds one picture only.
+                    count => {
+                        let files: Vec<gio::File> = files.iter().map(gio::File::for_path).collect();
+                        let list = gdk::FileList::from_array(&files);
+                        let content = gdk::ContentProvider::for_value(&list.to_value());
+                        match self.window.clipboard().set_content(Some(&content)) {
+                            Ok(()) => self.say(&format!("{count} {}", tr("photos copied"))),
+                            Err(error) => self.say(&format!("{}: {error}", tr("Could not copy"))),
+                        }
+                    }
+                }
+            }
+            Message::PhotoToCopy { path, result } => match result {
+                Ok(photo) => {
+                    // Both the file and its picture: a file manager pastes
+                    // the first, a program that edits or sends pictures
+                    // takes whichever it understands.
+                    let file = gdk::FileList::from_array(&[gio::File::for_path(&path)]);
+                    let content = gdk::ContentProvider::new_union(&[
+                        gdk::ContentProvider::for_value(&file.to_value()),
+                        gdk::ContentProvider::for_value(&photo.to_value()),
+                    ]);
+                    match self.window.clipboard().set_content(Some(&content)) {
+                        Ok(()) => self.say(&tr("Photo copied")),
+                        Err(error) => self.say(&format!("{}: {error}", tr("Could not copy"))),
+                    }
+                }
+                Err(error) => self.say(&format!("{}: {error}", path.display())),
+            },
+            Message::PhotoLoaded { path, result } => {
+                // Only the photo still wanted is shown: an earlier one may
+                // finish decoding after the user moved on.
+                if self.state.borrow().viewing.as_ref() == Some(&path) {
+                    match result {
+                        Ok(photo) => self.picture.set_paintable(Some(&photo)),
+                        Err(error) => self.say(&format!("{}: {error}", path.display())),
+                    }
+                }
+            }
+            Message::ActivatePhoto => self.open_photo(self.settings.default_action()),
+            Message::ProgramChosen(action, id) => {
+                if let Err(error) = self.settings.set_program(action, &id) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::DefaultActionChosen(action) => {
+                if let Err(error) = self.settings.set_default_action(action) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::RebuildMaster => self.start_sync(true),
+            Message::About => {
+                gtk::AboutDialog::builder()
+                    .program_name("Rangée")
+                    .version(env!("CARGO_PKG_VERSION"))
+                    .license_type(gtk::License::Gpl30)
+                    .transient_for(&self.window)
+                    .modal(true)
+                    .build()
+                    .present();
+            }
+            Message::Quit => {
+                let running = self
+                    .state
+                    .borrow()
+                    .tasks
+                    .values()
+                    .filter(|task| !task.finished)
+                    .count();
+                // Asked again while the tasks are stopping: no more waiting.
+                if running == 0 || self.state.borrow().stopping {
+                    return post(&self.sender, Message::QuitNow);
+                }
+                let (stay, quit, resume) = (
+                    tr("Do not quit"),
+                    tr("Quit and stop the tasks"),
+                    tr("Quit and resume at next launch"),
+                );
+                let dialog = gtk::AlertDialog::builder()
+                    .message(ngettext(
+                        "A task is still running",
+                        "Tasks are still running",
+                        running as u32,
+                    ))
+                    .detail(tr(
+                        "Quitting stops it before it is done. An import or a verification can be resumed: it then starts again where it stopped, the next time its working drive is opened. See the Tasks panel at the bottom of the window.",
+                    ))
+                    .buttons([stay.as_str(), quit.as_str(), resume.as_str()])
+                    .cancel_button(0)
+                    .default_button(0)
+                    .modal(true)
+                    .build();
+                let sender = self.sender.clone();
+                dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |answer| {
+                    if let Ok(chosen @ (1 | 2)) = answer {
+                        post(
+                            &sender,
+                            Message::QuitStopping {
+                                resume: chosen == 2,
+                            },
+                        );
+                    }
+                });
+            }
+            Message::QuitStopping { resume } => {
+                if resume {
+                    self.save_unfinished();
+                }
+                let mut state = self.state.borrow_mut();
+                state.stopping = true;
+                // Stopped rather than killed, so that no file is left half
+                // written; the window closes when the last one has stopped.
+                for task in state.tasks.values().filter(|task| !task.finished) {
+                    task.stop.store(true, Ordering::Relaxed);
+                    task.cancel.set_sensitive(false);
+                }
+                drop(state);
+                self.status
+                    .set_text(&tr("Stopping the tasks before quitting…"));
+            }
+            Message::ResumeImport {
+                root,
+                source,
+                card,
+                delete_after,
+                batches,
+            } => {
+                if batches.is_empty() {
+                    self.say(&format!(
+                        "{}: {}",
+                        source.display(),
+                        tr("nothing was left to import")
+                    ));
+                } else {
+                    self.launch_import(
+                        root,
+                        Some(Source { path: source, card }),
+                        batches,
+                        delete_after,
+                    );
+                }
+            }
+            Message::QuitNow => {
+                self.quitting.set(true);
+                self.window.close();
+            }
+            Message::ColoursChanged => {
+                // The animated logo keeps the colour it started with.
+                self.state.borrow().logo_playing.replace(None);
+                if *self.state.borrow().history.current() == Place::Home {
+                    self.fill_home();
+                }
+            }
+            Message::ThemeChosen(index) => {
+                let theme = THEMES[index as usize];
+                apply_theme(theme);
+                if let Err(error) = self.settings.set_theme(theme) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::OtherXmpChosen(index) => {
+                let rule = crate::settings::OTHER_XMP_RULES[index as usize];
+                if let Err(error) = self.settings.set_other_xmp(rule) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::LanguageChosen(index) => {
+                if let Err(error) = self.settings.set_language(LANGUAGES[index as usize]) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::OpenLink(link) => {
+                let sender = self.sender.clone();
+                gtk::UriLauncher::new(link).launch(
+                    Some(&self.window),
+                    gio::Cancellable::NONE,
+                    move |result| {
+                        if let Err(error) = result {
+                            post(&sender, Message::Notice(format!("{link}: {error}")));
+                        }
+                    },
+                );
+            }
+            Message::DeleteDefaultChanged(value) => {
+                if let Err(error) = self.settings.set_delete_from_card_default(value) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::Log(line) => self.log_line(&line),
+            Message::Notice(line) => self.say(&line),
+            Message::Progress {
+                task,
+                fraction,
+                text,
+            } => {
+                if let Some(widgets) = self.state.borrow().tasks.get(&task) {
+                    widgets.bar.set_fraction(fraction);
+                    widgets.status.set_text(&text);
+                }
+            }
+            Message::AlbumNameTyped => self.suggest_albums(),
+            Message::UnassignAlbum(line) => {
+                if let Some(line) = self.state.borrow().import_lines.get(line) {
+                    line.album.set_text("");
+                    line.album_tag.set_visible(false);
+                }
+                self.selection_changed();
+            }
+            Message::SelectStroke { begins_at, down } => {
+                let mut state = self.state.borrow_mut();
+                if let Some(across) = begins_at {
+                    // The line pressed is ticked or unticked, and the lines
+                    // dragged over then follow it. A press on the box itself
+                    // is the box's own business, and one on the album tag is
+                    // for its cross.
+                    state.stroke_ticks = line_at(&state, down).and_then(|line| {
+                        let on_its_own = [
+                            line.check.upcast_ref::<gtk::Widget>(),
+                            line.album_tag.upcast_ref(),
+                        ]
+                        .into_iter()
+                        .filter_map(|cell| cell.compute_bounds(&state.import_table))
+                        .any(|bounds| {
+                            let left = f64::from(bounds.x());
+                            (left..left + f64::from(bounds.width())).contains(&across)
+                        });
+                        (!on_its_own).then(|| !line.check.is_active())
+                    });
+                }
+                let ticked = state.stroke_ticks.and_then(|ticks| {
+                    line_at(&state, down).map(|line| (line.check.clone(), ticks))
+                });
+                drop(state);
+                if let Some((check, ticks)) = ticked {
+                    check.set_active(ticks);
+                }
+            }
+            Message::MapPicture {
+                round,
+                photo,
+                preview,
+            } => {
+                if let Some(map) = &self.map {
+                    match cover(&preview) {
+                        Ok(picture) => map.show_picture(round, photo, picture),
+                        Err(error) => self.log_line(&error.to_string()),
+                    }
+                }
+            }
+            Message::PreviewRoom(room) => {
+                let mut state = self.state.borrow_mut();
+                state.preview_room = room;
+                for line in &state.import_lines {
+                    Self::fit_previews(&line.previews, room);
+                }
+            }
+            Message::PaintAlbum(down) => {
+                let state = self.state.borrow();
+                let name = self.import.brush_name.text().trim().to_string();
+                let under_brush = line_at(&state, down);
+                // A drag repeats the same line many times: write it once.
+                if let Some(line) = under_brush
+                    && line.album.text() != name
+                {
+                    line.album.set_text(&name);
+                    line.album_tag.set_visible(true);
+                    drop(state);
+                    self.selection_changed();
+                }
+            }
+            Message::TaskClock => {
+                let now = chrono::Local::now().naive_local();
+                for widgets in self.state.borrow().tasks.values() {
+                    if !widgets.finished {
+                        widgets.times.set_text(&task_times(
+                            widgets.started.elapsed(),
+                            Some(widgets.bar.fraction()),
+                            now,
+                        ));
+                    }
+                }
+            }
+            Message::ClearTasks => {
+                // A running task stays: it could no longer be followed or stopped.
+                self.state.borrow_mut().tasks.retain(|_, widgets| {
+                    if widgets.finished {
+                        self.tasks.remove(&widgets.row);
+                    }
+                    !widgets.finished
+                });
+            }
+            Message::ClearLog => self.log.set_text(""),
+            Message::Finished {
+                task,
+                summary,
+                failed,
+            } => {
+                if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
+                    widgets.finished = true;
+                    // Grey once done; a task that met trouble keeps the
+                    // accent colour, and its last words take it too.
+                    if failed {
+                        self.play(Sound::Error);
+                        widgets.status.remove_css_class("dim-label");
+                        widgets.row.add_css_class("task-failed");
+                    } else {
+                        widgets.row.add_css_class("task-done");
+                    }
+                    widgets.times.set_text(&task_times(
+                        widgets.started.elapsed(),
+                        None,
+                        chrono::Local::now().naive_local(),
+                    ));
+                    widgets.bar.set_fraction(1.0);
+                    widgets.status.set_text(&summary);
+                    widgets.cancel.set_sensitive(false);
+                    if let Some(check) = &widgets.delete_check {
+                        check.set_sensitive(false);
+                    }
+                }
+                self.status.set_text(&summary);
+                let state = self.state.borrow();
+                if state.stopping && state.tasks.values().all(|task| task.finished) {
+                    post(&self.sender, Message::QuitNow);
+                }
+            }
+            Message::Scanned { source, result } => self.scanned(source, result),
+            Message::Glanced {
+                root,
+                round,
+                result,
+            } => {
+                {
+                    let mut state = self.state.borrow_mut();
+                    if round != state.glance_round {
+                        return;
+                    }
+                    state.glancing.remove(&root);
+                    state.glances.insert(root, result);
+                }
+                if *self.state.borrow().history.current() == Place::Home {
+                    self.fill_home();
+                }
+            }
+            Message::LibraryChanged => {
+                self.forget_glances();
+                self.show_current();
+                self.fill_trash_window();
+                self.name_places();
+                // After the first reading of a drive, when its albums are
+                // known.
+                if let Some(root) = self.library_root()
+                    && self.state.borrow().thumbnails_checked.as_ref() != Some(&root)
+                {
+                    self.state.borrow_mut().thumbnails_checked = Some(root.clone());
+                    tasks::spawn_thumbnail_check(self.sender.clone(), root);
+                    self.measure_photos();
+                }
+            }
+            Message::MeasuresWanted {
+                root,
+                albums,
+                photos,
+            } => {
+                // The drive may have been left meanwhile.
+                if albums.is_empty() || self.library_root().as_ref() != Some(&root) {
+                    post(&self.sender, Message::Measured { complete: true });
+                } else {
+                    let title = format!("{} — {photos} {}", tr("Measuring photos"), tr("photos"));
+                    let (task, cancel) = self.add_task(&title, None, false);
+                    tasks::spawn_measures(self.sender.clone(), task, root, albums, photos, cancel);
+                }
+            }
+            Message::Measured { complete } => {
+                // Faces were found: the people of the left panel follow.
+                self.fill_sidebar();
+                let again = {
+                    let mut state = self.state.borrow_mut();
+                    state.measuring = false;
+                    std::mem::take(&mut state.measure_again) && complete
+                };
+                if again {
+                    self.measure_photos();
+                }
+            }
+            Message::ThumbnailsWanted {
+                root,
+                albums,
+                photos,
+            } => {
+                // The drive may have been left meanwhile.
+                if self.library_root().as_ref() == Some(&root) {
+                    let title = format!("{} — {photos} {}", tr("Small pictures"), tr("photos"));
+                    let (task, cancel) = self.add_task(&title, None, false);
+                    tasks::spawn_thumbnails(self.sender.clone(), task, albums, photos, cancel);
+                }
+            }
+            Message::PlacesNamed { gave_up } => {
+                {
+                    let mut state = self.state.borrow_mut();
+                    state.naming_places = false;
+                    state.naming_gave_up = gave_up;
+                }
+                self.show_current();
+            }
+            Message::SourceChanged => {
+                self.forget_glances();
+                self.scan_selected_source(true);
+                self.show_current();
+            }
+        }
+    }
+
+    /// Shows a message in the status strip and keeps it in the log.
+    fn say(&self, text: &str) {
+        self.status.set_text(text);
+        self.log_line(text);
+    }
+
+    fn log_line(&self, line: &str) {
+        let time = chrono::Local::now().format("%H:%M:%S");
+        self.log
+            .insert(&mut self.log.end_iter(), &format!("{time}  {line}\n"));
+    }
+
+    /// Logs a failed query and carries on with nothing.
+    fn checked<T: Default>(&self, result: rangee_core::Result<T>) -> T {
+        result.unwrap_or_else(|error| {
+            self.say(&error.to_string());
+            T::default()
+        })
+    }
+
+    fn library_root(&self) -> Option<PathBuf> {
+        self.state
+            .borrow()
+            .library
+            .as_ref()
+            .map(|library| library.root().to_path_buf())
+    }
+
+    fn drive_name(&self) -> String {
+        self.library_root()
+            .and_then(|root| root.file_name().map(|n| n.to_string_lossy().into_owned()))
+            .unwrap_or_else(|| tr("No drive"))
+    }
+
+    /// A folder of photos under a folder of an album, told by its path.
+    fn album_under(&self, folder: &str) -> Option<AlbumTarget> {
+        folders_under(&self.albums(), folder).into_iter().next()
+    }
+
+    /// What to call the page of a folder of an album: the album, and for
+    /// one of its years or months, which.
+    fn album_folder_title(&self, folder: &str) -> String {
+        let part = folder.rsplit('/').next().unwrap_or(folder);
+        match self.album_under(folder) {
+            Some(album) if album.album_root().as_deref() != Some(folder) => {
+                format!("{} — {part}", album.name().unwrap_or_default())
+            }
+            Some(album) => album.name().unwrap_or(part).to_string(),
+            None => part.to_string(),
+        }
+    }
+
+    fn albums(&self) -> Vec<AlbumInfo> {
+        let state = self.state.borrow();
+        match &state.library {
+            Some(library) => self.checked(library.albums()),
+            None => Vec::new(),
+        }
+    }
+
+    /// How far apart in time, at most, a photo may borrow the position of
+    /// another.
+    fn longest_borrow(&self) -> chrono::TimeDelta {
+        chrono::TimeDelta::minutes(self.settings.borrow_minutes().into())
+    }
+
+    /// Records what the user decided about the positions the listed photos
+    /// could borrow, and shows what is left.
+    fn decide_position(self: &Rc<Self>, decision: Decision) {
+        let rows: Vec<glib::BoxedAnyObject> = match decision {
+            Decision::AcceptAll => (0..self.photos.n_items())
+                .filter_map(|index| self.photos.item(index).and_downcast())
+                .collect(),
+            Decision::Accept | Decision::Refuse => selected_rows(&self.photo_selection),
+        };
+        let choices: Vec<(String, String, PositionChoice)> = rows
+            .iter()
+            .filter_map(|row| {
+                let listed = row.borrow::<ListedPhoto>();
+                let (position, _) = listed.offer.as_ref()?;
+                let choice = match decision {
+                    Decision::AcceptAll | Decision::Accept => PositionChoice::Borrow(*position),
+                    Decision::Refuse => PositionChoice::Refuse,
+                };
+                Some((
+                    listed.photo.album.clone(),
+                    listed.photo.stem.clone(),
+                    choice,
+                ))
+            })
+            .collect();
+        self.decide(&choices);
+    }
+
+    /// Asks, in a small window, where the selected photo was taken.
+    fn ask_position(&self) {
+        let Some(row) = selected_rows(&self.photo_selection).into_iter().next() else {
+            return;
+        };
+        let (album, stem) = {
+            let listed = row.borrow::<ListedPhoto>();
+            (listed.photo.album.clone(), listed.photo.stem.clone())
+        };
+        let dialog = adw::AlertDialog::new(
+            Some(&format!("{} — {stem}", tr("Set the position"))),
+            Some(&format!(
+                "{}\n\n{} {ATTRIBUTION}",
+                tr(
+                    "Type coordinates, such as 48.8822, 2.3372, or a place name, such as Pigalle, Paris."
+                ),
+                tr("A place name is sent to the place-name service to find where it is.")
+            )),
+        );
+        let entry = gtk::Entry::new();
+        entry.set_activates_default(true);
+        dialog.set_extra_child(Some(&entry));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("set", &tr("Set the position"));
+        dialog.set_response_appearance("set", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("set"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("set"), move |_, _| {
+            let text = entry.text().trim().to_string();
+            if !text.is_empty() {
+                post(
+                    &sender,
+                    Message::PositionTyped {
+                        album: album.clone(),
+                        stem: stem.clone(),
+                        text,
+                    },
+                );
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Records choices about where photos were taken, and shows the page
+    /// again without the photos that left it.
+    fn decide(self: &Rc<Self>, choices: &[(String, String, PositionChoice)]) {
+        if choices.is_empty() {
+            return;
+        }
+        let decided = match self.state.borrow_mut().library.as_mut() {
+            Some(library) => library.decide_positions(choices),
+            None => return,
+        };
+        if let Err(error) = decided {
+            self.say(&error.to_string());
+        }
+        // The list loses the photos decided about: the selection stays
+        // where it was, on the next one.
+        let selected = first_selected(&self.photo_selection).unwrap_or(0);
+        self.show_current();
+        if self.photos.n_items() > 0 {
+            self.photo_selection
+                .select_item(selected.min(self.photos.n_items() - 1), true);
+        }
+        self.name_places();
+    }
+
+    /// The language place names are asked and shown in.
+    fn place_language(&self) -> String {
+        language_code(
+            &glib::language_names()
+                .iter()
+                .map(|name| name.to_string())
+                .collect::<Vec<_>>(),
+        )
+    }
+
+    fn photos_by_place(&self) -> Vec<(Whereabouts, u64)> {
+        let state = self.state.borrow();
+        match &state.library {
+            Some(library) => self.checked(library.photos_by_place(&self.place_language())),
+            None => Vec::new(),
+        }
+    }
+
+    /// The set of faces the page shows, when it shows faces.
+    fn faces_shown(&self) -> Option<FaceSet> {
+        match self.state.borrow().history.current() {
+            Place::Faces(set) => Some(set.clone()),
+            _ => None,
+        }
+    }
+
+    /// Asks, in a small window, which named person the faces of a set are:
+    /// a person merged with another takes their name, and so do the faces
+    /// of a group.
+    fn ask_whom_to_merge_with(&self, set: FaceSet) {
+        let others: Vec<String> = {
+            let state = self.state.borrow();
+            let Some(library) = state.library.as_ref() else {
+                return;
+            };
+            self.checked(library.people())
+                .named
+                .into_iter()
+                .map(|person| person.name)
+                .filter(|name| FaceSet::Person(name.clone()) != set)
+                .collect()
+        };
+        if others.is_empty() {
+            self.say(&tr(
+                "There is nobody else to merge with: name someone first",
+            ));
+            return;
+        }
+        let dialog = adw::AlertDialog::new(
+            Some(&format!(
+                "{} “{}”",
+                tr("Merge"),
+                crate::place::face_set_label(&set)
+            )),
+            Some(&tr(
+                "These faces become faces of the person chosen, under that person's name.",
+            )),
+        );
+        let names: Vec<&str> = others.iter().map(String::as_str).collect();
+        let choice = gtk::DropDown::from_strings(&names);
+        dialog.set_extra_child(Some(&choice));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("accept", &tr("Merge"));
+        dialog.set_response_appearance("accept", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("accept"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("accept"), move |_, _| {
+            if let Some(name) = others.get(choice.selected() as usize) {
+                post(
+                    &sender,
+                    Message::PeopleNamed {
+                        set: set.clone(),
+                        name: name.clone(),
+                    },
+                );
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Every face of a set, as the drive knows them.
+    fn faces_of(&self, set: &FaceSet) -> Vec<FaceKey> {
+        let state = self.state.borrow();
+        let Some(library) = state.library.as_ref() else {
+            return Vec::new();
+        };
+        self.checked(library.faces_in(set))
+            .into_iter()
+            .map(|face| face.key)
+            .collect()
+    }
+
+    fn selected_face_keys(&self) -> Vec<FaceKey> {
+        self.faces_page
+            .selected()
+            .into_iter()
+            .map(|face| face.key)
+            .collect()
+    }
+
+    /// Has what the user says of faces recorded, after what is being
+    /// written to the drive; the window follows when it is.
+    fn say_of_faces(&self, faces: Vec<FaceKey>, said: SaidOfFace, go: Option<Place>) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        if !faces.is_empty() {
+            self.ask_trash(tasks::TrashJob::People {
+                root,
+                said: tasks::SaidOfPeople::Faces(faces, said),
+                go,
+            });
+        }
+    }
+
+    /// Gives the name typed on the page of faces to the selected faces,
+    /// or with none selected to all of them: a person is then renamed,
+    /// and a group named whole.
+    fn name_faces(&self) {
+        let (Some(set), Some(root)) = (self.faces_shown(), self.library_root()) else {
+            return;
+        };
+        let name = self.faces_page.name();
+        if name.is_empty() {
+            self.say(&tr("Type the name of the person first"));
+            return;
+        }
+        let selected = self.selected_face_keys();
+        let person = Place::Faces(FaceSet::Person(name.clone()));
+        match (&set, selected.is_empty()) {
+            (FaceSet::Person(old), true) if *old == name => {}
+            (FaceSet::Person(old), true) => self.ask_trash(tasks::TrashJob::People {
+                root,
+                said: tasks::SaidOfPeople::Renamed(old.clone(), name),
+                go: Some(person),
+            }),
+            (_, true) => {
+                let all = self
+                    .faces_page
+                    .all()
+                    .into_iter()
+                    .map(|face| face.key)
+                    .collect();
+                self.say_of_faces(all, SaidOfFace::Is(name), Some(person));
+            }
+            (_, false) => self.say_of_faces(selected, SaidOfFace::Is(name), None),
+        }
+    }
+
+    /// Has the model chosen in the settings describe these photos, or
+    /// when none are given every photo of the drive no model was asked
+    /// about, as a task; one at a time.
+    fn describe(&self, photos: Option<Vec<(String, String)>>) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let model = self.settings.describe_model();
+        if model.is_empty() {
+            self.say(&tr(
+                "No model describes photos yet: choose one in the settings, under Descriptions",
+            ));
+            return;
+        }
+        if std::mem::replace(&mut self.state.borrow_mut().describing, true) {
+            self.say(&tr(
+                "Photos are being described already: see the Tasks, where that can be stopped",
+            ));
+            return;
+        }
+        // The photos of a page may come from several folders.
+        let wanted = photos.map(|photos| {
+            let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
+            for (album, stem) in photos {
+                match by_folder.iter_mut().find(|(known, _)| *known == album) {
+                    Some((_, stems)) => stems.push(stem),
+                    None => by_folder.push((album, vec![stem])),
+                }
+            }
+            by_folder
+        });
+        let title = format!("{} — {model}", tr("Describing photos"));
+        let (task, cancel) = self.add_task(&title, None, false);
+        let describer = rangee_core::describe::Describer::new(
+            &self.settings.describe_address(),
+            &model,
+            &self.settings.describe_language(),
+        );
+        tasks::spawn_describe(self.sender.clone(), task, root, wanted, describer, cancel);
+    }
+
+    /// Shows in the settings the models Ollama holds that can describe
+    /// photos, the one chosen selected; the first one is chosen when none
+    /// was yet. When Ollama did not answer, the model chosen stays, alone.
+    fn show_describe_models(&self, listed: Result<Vec<String>, String>) {
+        let mut chosen = self.settings.describe_model();
+        let (mut models, note) = match listed {
+            Ok(models) if models.is_empty() => (
+                models,
+                tr("Ollama holds no model that can look at a picture."),
+            ),
+            Ok(models) => (models, String::new()),
+            Err(error) => (
+                Vec::new(),
+                format!("{}: {error}", tr("Ollama does not answer at this address")),
+            ),
+        };
+        if chosen.is_empty()
+            && let Some(first) = models.first()
+        {
+            chosen = first.clone();
+            if let Err(error) = self.settings.set_describe_model(&chosen) {
+                self.say(&format!("{}: {error}", tr("Could not save the settings")));
+            }
+        }
+        if !chosen.is_empty() && !models.contains(&chosen) {
+            models.insert(0, chosen.clone());
+        }
+        let names: Vec<&str> = models.iter().map(String::as_str).collect();
+        self.describe_models_filling.set(true);
+        self.describe_model_names
+            .splice(0, self.describe_model_names.n_items(), &names);
+        if let Some(place) = models.iter().position(|model| *model == chosen) {
+            self.describe_models.set_selected(place as u32);
+        }
+        self.describe_models_filling.set(false);
+        self.describe_models_note.set_text(&note);
+        self.describe_models_note.set_visible(!note.is_empty());
+    }
+
+    /// Looks for the photos of the drive still to measure, and measures
+    /// them in the background; after what is being measured when some are.
+    fn measure_photos(&self) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        {
+            let mut state = self.state.borrow_mut();
+            if state.measuring {
+                state.measure_again = true;
+                return;
+            }
+            state.measuring = true;
+        }
+        tasks::spawn_measure_check(self.sender.clone(), root);
+    }
+
+    /// Starts naming the places of the drive's photos that were never asked
+    /// about, if there are any and the service is set.
+    fn name_places(&self) {
+        let service = self.settings.place_service();
+        let language = self.place_language();
+        let root = {
+            let state = self.state.borrow();
+            let Some(library) = &state.library else {
+                return;
+            };
+            if service.is_empty()
+                || state.naming_places
+                || state.naming_gave_up
+                || self.checked(library.places_to_name(&language)).is_empty()
+            {
+                return;
+            }
+            library.root().to_path_buf()
+        };
+        self.state.borrow_mut().naming_places = true;
+        let title = format!("{} — {ATTRIBUTION}", tr("Place names"));
+        let (task, cancel) = self.add_task(&title, None, false);
+        tasks::spawn_name_places(self.sender.clone(), task, root, service, language, cancel);
+    }
+
+    fn months(&self) -> Vec<(i32, u32, u64)> {
+        let state = self.state.borrow();
+        match &state.library {
+            Some(library) => self.checked(library.months()),
+            None => Vec::new(),
+        }
+    }
+
+    // ----- volumes -----------------------------------------------------
+
+    /// Sorts what is plugged in into cards, drives that hold a library and
+    /// other drives, and opens a working drive if none is open.
+    fn volumes_changed(self: &Rc<Self>) {
+        let mut roots: Vec<PathBuf> = self
+            .volumes
+            .mounts()
+            .iter()
+            .map(|mount| mount.root())
+            // Phones are mounted through a bridge and are not drives. Network
+            // folders come through the same bridge: those are opened with
+            // "Choose the working drive" rather than offered here.
+            .filter(|root| root.is_native())
+            .filter_map(|root| root.path())
+            .collect();
+        roots.extend(self.extra.cards.iter().cloned());
+        roots.extend(self.extra.libraries.iter().cloned());
+        roots.sort();
+        roots.dedup();
+
+        let hidden = self.settings.hidden_drives();
+        let (mut cards, mut libraries, mut others) = (Vec::new(), Vec::new(), Vec::new());
+        for root in roots {
+            if root.join(DCIM).is_dir() {
+                cards.push(root);
+            } else if self.extra.libraries.contains(&root) {
+                libraries.push(root);
+            } else if Library::exists(&root) {
+                // A drive removed from the list stays out of it until it is
+                // chosen again.
+                if !hidden.contains(&root) {
+                    libraries.push(root);
+                }
+            } else {
+                others.push(root);
+            }
+        }
+
+        let open = self.library_root();
+        if open.as_ref().is_some_and(|root| !root.is_dir()) {
+            self.state.borrow_mut().library = None;
+            self.say(&tr("The working drive is no longer connected"));
+        }
+        {
+            let mut state = self.state.borrow_mut();
+            state.cards = cards.clone();
+            state.libraries = libraries.clone();
+            state.other_drives = known_drives(others, &self.settings.recent_drives());
+        }
+        if self.library_root().is_none() {
+            let choice = drive_to_open(
+                self.extra.libraries.first(),
+                self.settings.active_drive(),
+                Library::exists,
+            );
+            if let Some(root) = choice {
+                self.open_library(&root);
+            }
+        }
+
+        self.fill_sources(None);
+    }
+
+    /// Opens the window of the health reports of a drive or of a card, in
+    /// place of the one that may be open.
+    fn show_health(&self, of: &Path, dir: Option<PathBuf>, runs: Vec<crate::health_window::Run>) {
+        let shown = crate::health_window::HealthWindow::open(
+            &self.window,
+            &self.sender,
+            of,
+            dir,
+            runs,
+            local_time,
+        );
+        if let Some(before) = self.health_window.replace(Some(shown)) {
+            before.close();
+        }
+    }
+
+    /// Where the reports of a memory card are kept: on the working drive,
+    /// under the name of the card. `None` while no working drive is open.
+    fn card_reports(&self, card: &Path) -> Result<Option<PathBuf>, String> {
+        let Some(root) = self.library_root() else {
+            return Ok(None);
+        };
+        let name = crate::health::card_name(card)?;
+        Ok(Some(rangee_core::reports::reports_dir(&root, Some(&name))))
+    }
+
+    /// Starts reading a memory card, to tell what of it cannot be read.
+    fn check_card(&self, card: PathBuf, whole: bool) {
+        let reports = match self.card_reports(&card) {
+            Ok(Some(reports)) => reports,
+            Ok(None) => {
+                self.say(&tr(
+                    "Open a working drive first: the reports of a memory card are kept on it.",
+                ));
+                return;
+            }
+            Err(error) => {
+                self.say(&error);
+                return;
+            }
+        };
+        let title = format!(
+            "{} — {}",
+            if whole {
+                tr("Check of the whole card")
+            } else {
+                tr("Check of the files of the card")
+            },
+            folder_name(&card)
+        );
+        let (task, cancel) = self.add_task(&title, None, true);
+        tasks::spawn_card_check(self.sender.clone(), task, cancel, card, reports, whole);
+    }
+
+    /// Asks, in a small window, for the name of an album; `named` makes the
+    /// message that carries it.
+    fn ask_album_name(
+        &self,
+        title: &str,
+        explanation: &str,
+        name: &str,
+        accept: &str,
+        named: impl Fn(String) -> Message + 'static,
+    ) {
+        let dialog = adw::AlertDialog::new(Some(title), Some(explanation));
+        let entry = gtk::Entry::new();
+        entry.set_text(name);
+        entry.set_activates_default(true);
+        dialog.set_extra_child(Some(&entry));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("accept", accept);
+        dialog.set_response_appearance("accept", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("accept"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("accept"), move |_, _| {
+            let text = entry.text().trim().to_string();
+            if !text.is_empty() {
+                post(&sender, named(text));
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Asks whether an album is really to be deleted, saying what it holds.
+    fn confirm_album_deletion(&self, album: AlbumTarget) {
+        let Some(name) = album.name() else {
+            return;
+        };
+        // An album over several days is one folder per day.
+        let photos: u64 = self
+            .albums()
+            .iter()
+            .filter(|known| known.target.name() == Some(name))
+            .map(|known| known.photos)
+            .sum();
+        let dialog = adw::AlertDialog::new(
+            Some(&format!("{} “{name}”?", tr("Delete the album"))),
+            Some(&deletion_warning(photos)),
+        );
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("delete", &tr("Delete the album"));
+        dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("delete"), move |_, _| {
+            post(&sender, Message::AlbumDeletionConfirmed(album.clone()));
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Whether a task is running, which may be reading or filling the
+    /// folders an album change would move; says so when one is.
+    fn busy_with_a_task(&self) -> bool {
+        let busy = self
+            .state
+            .borrow()
+            .tasks
+            .values()
+            .any(|task| !task.finished);
+        if busy {
+            self.say(&tr(
+                "Albums cannot be changed while a task is running: wait for it to finish.",
+            ));
+        }
+        busy
+    }
+
+    /// Changes the albums of the working drive, says what was done, and
+    /// shows the drive as it is now. `leaving` is an album that is no
+    /// longer where it was afterwards: when it is the one being shown,
+    /// `change` says where to go instead.
+    fn change_albums(
+        self: &Rc<Self>,
+        leaving: Option<&AlbumTarget>,
+        change: impl FnOnce(&mut Library) -> rangee_core::Result<(String, Option<Place>)>,
+    ) {
+        if self.busy_with_a_task() {
+            return;
+        }
+        let changed = match self.state.borrow_mut().library.as_mut() {
+            Some(library) => change(library),
+            None => return,
+        };
+        let go = match changed {
+            Ok((done, go)) => {
+                self.say(&done);
+                go
+            }
+            Err(error) => {
+                self.say(&error.to_string());
+                None
+            }
+        };
+        let shown_is_leaving = {
+            let state = self.state.borrow();
+            match (state.history.current(), leaving.and_then(named_album)) {
+                (Place::Album(shown), Some(left)) => named_album(shown) == Some(left),
+                // Renamed or deleted: nothing is under that folder now.
+                (Place::AlbumFolder(folder), Some(_)) => self.album_under(folder).is_none(),
+                _ => false,
+            }
+        };
+        match go {
+            Some(place) if shown_is_leaving || leaving.is_none() => {
+                post(&self.sender, Message::Go(place))
+            }
+            _ => self.show_current(),
+        }
+        self.fill_sidebar();
+    }
+
+    /// Imports the files dropped on a named album into it.
+    fn files_dropped(&self, album: &AlbumTarget, files: Vec<PathBuf>) {
+        let (Some(root), Some(name)) = (self.library_root(), album.name()) else {
+            return;
+        };
+        self.say(&format!("{} {name}…", tr("Reading the files dropped on")));
+        tasks::spawn_read_dropped(self.sender.clone(), root, name.to_string(), files);
+    }
+
+    /// Writes what is known of the selected photo in the panel beside the
+    /// photos, if it is shown: first what Rangée recorded, then what the
+    /// camera wrote, once read from the file.
+    fn fill_info(&self) {
+        if !self.info_button.is_active() {
+            return;
+        }
+        let round = self.info_round.fetch_add(1, Ordering::Relaxed) + 1;
+        clear(&self.info_lines);
+        let rows = selected_rows(&self.photo_selection);
+        if let Some(map) = &self.info_map {
+            // One pin for photos taken at the very same spot.
+            let mut positions: Vec<(f64, f64)> = rows
+                .iter()
+                .filter_map(|row| row.borrow::<ListedPhoto>().photo.position)
+                .collect();
+            positions.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+            positions.dedup();
+            map.show(&positions);
+        }
+        if rows.is_empty() {
+            self.info_lines
+                .append(&left_label(&tr("No photo selected"), Some("dim-label")));
+            return;
+        }
+        if rows.len() > 1 {
+            self.info_lines.append(&left_label(
+                &format!("{} {}", rows.len(), tr("photos selected")),
+                Some("heading"),
+            ));
+        }
+        self.fill_annotations();
+        let recorded: Vec<_> = rows
+            .iter()
+            .map(|row| record_lines(&row.borrow::<ListedPhoto>()))
+            .collect();
+        // Sizes are written with a unit that changes with the size: their
+        // interval is taken from the sizes themselves.
+        let sizes = rows
+            .iter()
+            .map(|row| row.borrow::<ListedPhoto>().photo.size);
+        let sizes = interval(
+            &glib::format_size(sizes.clone().min().unwrap_or_default()),
+            &glib::format_size(sizes.max().unwrap_or_default()),
+        );
+        // For one photo, the size of each of its files.
+        let by_file = match (rows.as_slice(), self.state.borrow().library.as_ref()) {
+            ([row], Some(library)) => {
+                let photo = &row.borrow::<ListedPhoto>().photo;
+                self.checked(library.file_sizes(&photo.album, &photo.stem))
+            }
+            _ => Vec::new(),
+        };
+        for (name, value) in shared_lines(&recorded) {
+            let value = match value {
+                Shared::Differ if name == tr("Size on the drive") => Shared::Between(sizes.clone()),
+                Shared::Same(_) if name == tr("Size on the drive") && by_file.len() > 1 => {
+                    Shared::Same(size_text(&by_file))
+                }
+                value => value,
+            };
+            self.info_lines.append(&info_line(&name, &value));
+        }
+        // Reading many files takes long on a hard disk: beyond a few, the
+        // panel tells what Rangée knows already, and says so.
+        if rows.len() > INFO_FILES_AT_MOST {
+            self.info_lines.append(&left_label(
+                &format!(
+                    "{} {INFO_FILES_AT_MOST} {}",
+                    tr("Camera, lens and exposure are shown for"),
+                    tr("photos or fewer.")
+                ),
+                Some("dim-label"),
+            ));
+            return;
+        }
+        let files = self.selected_files();
+        if files.is_empty() {
+            self.fill_other_sidecars();
+        } else {
+            // What other software keeps for the photo comes after what
+            // its file says, once that is read.
+            tasks::spawn_photo_info(self.sender.clone(), self.info_round.clone(), round, files);
+        }
+    }
+
+    /// Adds to the panel what is said of the selected photos, with fields
+    /// to change it. What is typed in a field is kept when Enter is pressed
+    /// or the field is left, for the photos that were selected then.
+    fn fill_annotations(&self) {
+        use rangee_core::albums::Change;
+        let photos = self.selected_photos();
+        let said = self.said_of(&photos);
+        let shared = |text: fn(&Annotations) -> String| match shared_text(said.iter().map(text)) {
+            Some(value) => Shared::Same(value),
+            None => Shared::Differ,
+        };
+        self.info_lines.append(&info_line(
+            &tr("Stars (keys 0 to 5)"),
+            &shared(|said| match said.stars {
+                0 => tr("None"),
+                stars => "★".repeat(usize::from(stars)),
+            }),
+        ));
+        let own = shared_text(photos.iter().map(|(album, stem)| {
+            match self.own_stars_of(&(album.clone(), stem.to_lowercase())) {
+                0 => tr("Not measured yet"),
+                stars => own_stars_text(stars),
+            }
+        }));
+        self.info_lines.append(&info_line(
+            &tr("Stars by Rangée"),
+            &own.map_or(Shared::Differ, Shared::Same),
+        ));
+        let face = shared_text(photos.iter().map(|(album, stem)| {
+            let key = (album.clone(), stem.to_lowercase());
+            if self.with_face.borrow().contains(&key) {
+                tr("Found: its eyes and its smile count in the stars")
+            } else if self.own_stars_of(&key) > 0 {
+                tr("None found")
+            } else {
+                tr("Not measured yet")
+            }
+        }));
+        self.info_lines.append(&info_line(
+            &tr("Face"),
+            &face.map_or(Shared::Differ, Shared::Same),
+        ));
+        if said.iter().any(|said| !said.people.is_empty()) {
+            self.info_lines.append(&info_line(
+                &tr("People"),
+                &shared(|said| said.people.join(", ")),
+            ));
+        }
+        let models: Vec<String> = photos
+            .iter()
+            .map(|(album, stem)| {
+                self.described_by
+                    .borrow()
+                    .get(&(album.clone(), stem.to_lowercase()))
+                    .cloned()
+                    .unwrap_or_default()
+            })
+            .collect();
+        // Said only of photos a model wrote something of.
+        if models.iter().any(|model| !model.is_empty()) {
+            self.info_lines.append(&info_line(
+                &tr("Caption or keywords written by the model"),
+                &shared_text(models.into_iter()).map_or(Shared::Differ, Shared::Same),
+            ));
+        }
+        self.info_lines.append(&info_line(
+            &tr("Colour label (keys F1 to F5)"),
+            &shared(|said| said.label.map_or_else(|| tr("None"), label_name)),
+        ));
+
+        let field = |name: String, shown: Option<String>, change_for: fn(&str, &str) -> Change| {
+            let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
+            let title = left_label(&name, Some("caption"));
+            title.add_css_class("dim-label");
+            line.append(&title);
+            let entry = gtk::Entry::new();
+            match &shown {
+                Some(shown) => entry.set_text(shown),
+                None => entry.set_placeholder_text(Some(&tr("Different values"))),
+            }
+            let (sender, photos) = (self.sender.clone(), photos.clone());
+            let shown = shown.unwrap_or_default();
+            let keep = move |entry: &gtk::Entry| {
+                let typed = entry.text();
+                if typed.trim() != shown.trim() {
+                    post(
+                        &sender,
+                        Message::Annotate {
+                            photos: photos.clone(),
+                            change: change_for(&shown, &typed),
+                        },
+                    );
+                }
+            };
+            entry.connect_activate(keep.clone());
+            let leaving = gtk::EventControllerFocus::new();
+            let left = entry.downgrade();
+            leaving.connect_leave(move |_| {
+                if let Some(entry) = left.upgrade() {
+                    keep(&entry);
+                }
+            });
+            entry.add_controller(leaving);
+            line.append(&entry);
+            self.info_lines.append(&line);
+        };
+        field(
+            tr("Title"),
+            shared_text(said.iter().map(|said| said.title.clone())),
+            |_, typed| Change {
+                title: Some(typed.to_string()),
+                ..Change::default()
+            },
+        );
+        field(
+            tr("Caption"),
+            shared_text(said.iter().map(|said| said.caption.clone())),
+            |_, typed| Change {
+                caption: Some(typed.to_string()),
+                ..Change::default()
+            },
+        );
+        field(
+            tr("Keywords, with commas between them"),
+            Some(shared_keywords(&said).join(", ")),
+            |shown, typed| {
+                let (add_keywords, remove_keywords) = keywords_change(shown, typed);
+                Change {
+                    add_keywords,
+                    remove_keywords,
+                    ..Change::default()
+                }
+            },
+        );
+    }
+
+    /// Adds to the panel, for one selected photo, what the XMP files other
+    /// software keeps for it say: one folding part for each file.
+    fn fill_other_sidecars(&self) {
+        let rows = selected_rows(&self.photo_selection);
+        let (Some(root), [row]) = (self.library_root(), rows.as_slice()) else {
+            return;
+        };
+        let photo = &row.borrow::<ListedPhoto>().photo;
+        let others = self.other_sidecars.borrow();
+        for name in others.get(&picture_key(photo)).into_iter().flatten() {
+            let lines =
+                match rangee_core::xmp::read_other_sidecar(&root.join(&photo.album).join(name)) {
+                    Ok(found) => other_sidecar_lines(&found),
+                    Err(error) => vec![(tr("Not read"), error.to_string())],
+                };
+            let title = format!("{} {name}", tr("XMP file:"));
+            self.info_lines.append(&info_part(&title, &lines));
+        }
+    }
+
+    /// Gives the photos of the grid the width asked for in the settings,
+    /// stretched to fill the rows.
+    fn size_thumbs(&self) {
+        let room = self.state.borrow().grid_room;
+        let wanted = self.settings.thumb_width();
+        self.thumb_style
+            .load_from_string(&thumb_rules(fitted_thumb_width(room, wanted)));
+        // The grid draws thirty rows of as many cells as it may ever hold
+        // in a row, each with its decoded picture: told the columns it
+        // really has, it keeps a fraction of the memory. Before it is
+        // laid out, its width is not known.
+        if room > 0 {
+            self.photo_grid
+                .set_max_columns(grid_columns(room, wanted) as u32);
+        }
+    }
+
+    /// Plays `sound`, unless the settings say not to.
+    fn play(&self, sound: Sound) {
+        if !self.settings.sound(sound) {
+            return;
+        }
+        let file = Path::new(sound.file());
+        if !file.is_file() {
+            // No such sound on this system: its plain bell says it.
+            gtk::prelude::WidgetExt::display(&self.window).beep();
+            return;
+        }
+        let media = gtk::MediaFile::for_filename(file);
+        let sender = self.sender.clone();
+        media.connect_error_notify(move |media| {
+            if let Some(error) = media.error() {
+                post(
+                    &sender,
+                    Message::Log(format!("{}: {error}", tr("Could not play a sound"))),
+                );
+            }
+        });
+        media.play();
+        *self.sound.borrow_mut() = Some(media);
+    }
+
+    /// Asks for a folder and sends what `chosen` makes of it.
+    fn choose_folder(&self, title: String, chosen: fn(PathBuf) -> Message) {
+        let dialog = gtk::FileDialog::builder().title(title).modal(true).build();
+        let sender = self.sender.clone();
+        dialog.select_folder(
+            Some(&self.window),
+            gio::Cancellable::NONE,
+            move |result| match result {
+                Ok(folder) => match folder.path() {
+                    Some(path) => post(&sender, chosen(path)),
+                    None => post(
+                        &sender,
+                        Message::Notice(format!(
+                            "{}: {}",
+                            folder.uri(),
+                            tr("connect this folder in Files first")
+                        )),
+                    ),
+                },
+                // Closing the dialog without choosing is not a failure.
+                Err(error) if error.kind::<gtk::DialogError>().is_some() => {}
+                Err(error) => post(&sender, Message::Notice(error.to_string())),
+            },
+        );
+    }
+
+    /// Opens the folder as a drive, after asking when it holds no library yet.
+    fn drive_chosen(self: &Rc<Self>, root: PathBuf) {
+        if Library::exists(&root) {
+            self.handle(Message::OpenLibrary(root));
+            return;
+        }
+        let mut detail = format!(
+            "{}\n\n{}",
+            root.display(),
+            tr(
+                "Rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
+            )
+        );
+        if is_remote(&root) {
+            detail = format!("{detail}\n\n{}", remote_warning());
+        }
+        let (cancel, accept) = (tr("Cancel"), tr("Use this folder"));
+        let dialog = gtk::AlertDialog::builder()
+            .message(tr("Use this folder as the working drive?"))
+            .detail(detail)
+            .buttons([cancel.as_str(), accept.as_str()])
+            .cancel_button(0)
+            .default_button(1)
+            .modal(true)
+            .build();
+        let sender = self.sender.clone();
+        dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |answer| {
+            if matches!(answer, Ok(1)) {
+                post(&sender, Message::OpenLibrary(root));
+            }
+        });
+    }
+
+    fn open_library(self: &Rc<Self>, root: &Path) {
+        match Library::open_or_create(root) {
+            Ok(library) => {
+                self.state.borrow_mut().library = Some(library);
+                if let Err(error) = self.settings.remember_drive(root) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                if is_remote(root) {
+                    self.log_line(&remote_warning());
+                }
+                self.start_sync(false);
+                self.resume_unfinished(root);
+                post(&self.sender, Message::CheckHealth);
+            }
+            Err(error) => self.say(&error.to_string()),
+        }
+    }
+
+    /// Asks the system to eject the volume holding `root`, or to unmount it
+    /// when it cannot be ejected. The system refuses while files are in use.
+    fn eject(&self, root: &Path) {
+        let failed = |error: glib::Error| format!("{}: {error}", tr("Could not eject the drive"));
+        let mount = match gio::File::for_path(root).find_enclosing_mount(gio::Cancellable::NONE) {
+            Ok(mount) => mount,
+            Err(error) => return self.say(&failed(error)),
+        };
+        let sender = self.sender.clone();
+        let name = folder_name(root);
+        let done = move |result: Result<(), glib::Error>| {
+            post(
+                &sender,
+                Message::Notice(match result {
+                    Ok(()) => format!("{name}: {}", tr("ejected, it can be unplugged")),
+                    Err(error) => failed(error),
+                }),
+            );
+        };
+        let (flags, nobody) = (gio::MountUnmountFlags::NONE, gio::MountOperation::NONE);
+        if mount.can_eject() {
+            mount.eject_with_operation(flags, nobody, gio::Cancellable::NONE, done);
+        } else {
+            mount.unmount_with_operation(flags, nobody, gio::Cancellable::NONE, done);
+        }
+    }
+
+    // ----- pages -------------------------------------------------------
+
+    fn show_current(self: &Rc<Self>) {
+        let place = self.state.borrow().history.current().clone();
+        let needs_drive = !matches!(
+            place,
+            Place::Home | Place::Settings | Place::Import | Place::Help
+        );
+        let page = if needs_drive && self.library_root().is_none() {
+            self.fill_home();
+            "home"
+        } else {
+            match &place {
+                Place::Home => {
+                    self.fill_home();
+                    "home"
+                }
+                Place::Year(_) | Place::Month(..) => {
+                    // What the folder holds, as in the tree of the folders.
+                    let tree = tree_lines(&self.albums(), folder_branch);
+                    self.folders.fill(lines_under(tree, &place));
+                    "folders"
+                }
+                Place::AlbumFolder(folder) => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_under(folder))
+                    };
+                    self.fill_photos(&self.album_folder_title(folder), photos);
+                    "photos"
+                }
+                Place::Album(album) => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_in_album(&album.relative_path()))
+                    };
+                    self.fill_photos(&album.label(), photos);
+                    "photos"
+                }
+                Place::Timeline => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_newest_first())
+                    };
+                    self.fill_listed(&tr("Timeline"), with_days(photos));
+                    "photos"
+                }
+                Place::TakenInYear(year) => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_in_year(*year))
+                    };
+                    self.fill_photos(&format!("{year:04}"), photos);
+                    "photos"
+                }
+                Place::TakenOn(day) => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_on_day(*day))
+                    };
+                    self.fill_photos(&day.format("%Y-%m-%d").to_string(), photos);
+                    "photos"
+                }
+                Place::TakenIn(year, month) => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_in_month(*year, *month))
+                    };
+                    self.fill_photos(&month_label(*year, *month), photos);
+                    "photos"
+                }
+                Place::People => {
+                    let people = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.people().and_then(|people| {
+                            people_lines(&people)
+                                .into_iter()
+                                .filter_map(|line| match line.place {
+                                    Some(Place::Faces(
+                                        set @ (FaceSet::Person(_) | FaceSet::Group(_)),
+                                    )) => Some((line.label, line.photos, set)),
+                                    _ => None,
+                                })
+                                .map(|(label, faces, set)| {
+                                    let face = library.faces_in(&set)?.into_iter().next();
+                                    let place = match &set {
+                                        FaceSet::Person(name) => person_photos(name),
+                                        _ => Place::Faces(set),
+                                    };
+                                    let label = format!("{label} ({})", faces.unwrap_or(0));
+                                    Ok(face.map(|face| (label, face.key, place)))
+                                })
+                                .filter_map(Result::transpose)
+                                .collect::<rangee_core::Result<Vec<_>>>()
+                        }))
+                    };
+                    let round = self.faces_round.get() + 1;
+                    self.faces_round.set(round);
+                    if let Some(root) = self.library_root() {
+                        tasks::spawn_load_face_pictures(
+                            self.sender.clone(),
+                            round,
+                            root,
+                            people.iter().map(|(_, face, _)| face.clone()).collect(),
+                        );
+                    }
+                    self.people_page.show(people);
+                    "people"
+                }
+                Place::Faces(set) => {
+                    let faces = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.faces_in(set))
+                    };
+                    let title = format!(
+                        "{} — {} {}",
+                        crate::place::face_set_label(set),
+                        faces.len(),
+                        tr("faces")
+                    );
+                    let round = self.faces_round.get() + 1;
+                    self.faces_round.set(round);
+                    if let Some(root) = self.library_root() {
+                        tasks::spawn_load_face_pictures(
+                            self.sender.clone(),
+                            round,
+                            root,
+                            faces.iter().map(|face| face.key.clone()).collect(),
+                        );
+                    }
+                    self.faces_page.show(set, &title, faces);
+                    "faces"
+                }
+                Place::Keyword(word) => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_with_keyword(word))
+                    };
+                    self.fill_photos(word, photos);
+                    "photos"
+                }
+                Place::Search(text) => {
+                    // A search kept as a bookmark may no longer be one.
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(
+                            Search::parse(text).and_then(|search| library.photos_matching(&search)),
+                        )
+                    };
+                    self.fill_photos(&format!("{} {text}", tr("Search:")), photos);
+                    "photos"
+                }
+                Place::TakenAt {
+                    country,
+                    city,
+                    district,
+                } => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_taken_in(
+                            &self.place_language(),
+                            country,
+                            city.as_deref(),
+                            district.as_deref(),
+                        ))
+                    };
+                    let title = district
+                        .clone()
+                        .or_else(|| city.clone())
+                        .unwrap_or_else(|| country_label(country));
+                    self.fill_photos(&title, photos);
+                    "photos"
+                }
+                Place::UnnamedPlaces => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_at_unnamed_places(&self.place_language()))
+                    };
+                    self.fill_photos(&tr("Not named yet"), photos);
+                    "photos"
+                }
+                Place::NoPosition => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_without_position(self.longest_borrow()))
+                    };
+                    self.fill_photos(&tr("No position"), photos);
+                    "photos"
+                }
+                Place::CanBorrow => {
+                    let offered =
+                        {
+                            let state = self.state.borrow();
+                            let library = state.library.as_ref().expect("checked above");
+                            self.checked(library.photos_that_can_borrow(
+                                self.longest_borrow(),
+                                &self.place_language(),
+                            ))
+                        };
+                    self.fill_listed(
+                        &tr("Position can be borrowed"),
+                        offered
+                            .into_iter()
+                            .map(|borrowable| {
+                                let (latitude, longitude) = borrowable.position;
+                                let place = match borrowable.place {
+                                    Some(name) => name.label(),
+                                    None => format!("{latitude:.4}, {longitude:.4}"),
+                                };
+                                ListedPhoto {
+                                    photo: borrowable.photo,
+                                    offer: Some((borrowable.position, place)),
+                                    day: None,
+                                    alike: None,
+                                }
+                            })
+                            .collect(),
+                    );
+                    "photos"
+                }
+                Place::BorrowingRefused => {
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(library.photos_refused_a_position())
+                    };
+                    self.fill_photos(&tr("Borrowed position refused"), photos);
+                    "photos"
+                }
+                Place::Map => match (&self.map, self.library_root()) {
+                    (Some(map), Some(root)) => {
+                        let photos = {
+                            let state = self.state.borrow();
+                            let library = state.library.as_ref().expect("checked above");
+                            self.checked(library.photos_on_map(&self.place_language()))
+                        };
+                        map.show(&root, photos);
+                        "map"
+                    }
+                    _ => {
+                        self.fill_home();
+                        "home"
+                    }
+                },
+                Place::Import => {
+                    // Read again when a setting changed what a scan gives.
+                    self.scan_selected_source(false);
+                    self.selection_changed();
+                    "import"
+                }
+                Place::Verify => {
+                    self.fill_verify();
+                    "verify"
+                }
+                Place::Settings => "settings",
+                Place::Help => "help",
+            }
+        };
+        self.stack.set_visible_child_name(page);
+        self.position_bar.set_visible(
+            page == "photos"
+                && matches!(
+                    place,
+                    Place::NoPosition | Place::CanBorrow | Place::BorrowingRefused
+                ),
+        );
+        self.borrow_buttons.set_visible(place == Place::CanBorrow);
+
+        self.fill_sidebar();
+        // Folders, albums and dates belong to a working drive.
+        self.sidebar_scroller
+            .set_sensitive(self.library_root().is_some());
+        let state = self.state.borrow();
+        self.back.set_sensitive(state.history.can_go_back());
+        self.forward.set_sensitive(state.history.can_go_forward());
+        let drive = self.drive_name();
+        self.history.fill(
+            state
+                .history
+                .visited()
+                .into_iter()
+                .map(|place| Line::to(place.trail(&drive), place, 0))
+                .collect(),
+        );
+        drop(state);
+        self.prompt.set_text(&place.trail(&drive));
+        self.fill_bookmarks();
+    }
+
+    fn fill_home(self: &Rc<Self>) {
+        // Where the items are now, to slide those that change place. Items
+        // that were never laid out say nothing: the places known before stay.
+        {
+            let cards = self.home_cards.borrow();
+            let laid_out = |card: &HomeCard| card.card.is_mapped() && card.card.width() > 0;
+            if !cards.is_empty() && cards.iter().all(laid_out) {
+                let place = |widget: &gtk::Widget| {
+                    widget
+                        .compute_point(&self.home, &gtk::graphene::Point::zero())
+                        .map(|point| (point.x(), point.y()))
+                };
+                let places: Option<Vec<HomePlace>> = cards
+                    .iter()
+                    .map(|card| {
+                        Some(HomePlace {
+                            root: card.root.clone(),
+                            slot: place(card.slot.upcast_ref())?,
+                            card: place(card.card.upcast_ref())?,
+                        })
+                    })
+                    .collect();
+                if let Some(places) = places {
+                    self.home_places.replace(places);
+                }
+            }
+        }
+        clear(&self.home);
+
+        // The first line spans the page: the name on the left, what to do on
+        // the right. Everything under it is centred.
+        let head = gtk::Box::new(gtk::Orientation::Horizontal, 18);
+        let image = gtk::Image::new();
+        image.set_pixel_size(LOGO_SIZE);
+        // The logo's background takes the theme's main colour, the one of the
+        // buttons next to it. The theme is only known once the picture is on
+        // screen, and it tells that colour through the "logo" style.
+        image.add_css_class("logo");
+        // The animated logo plays once, when the home page first opens. The
+        // page is drawn again whenever a drive has been read, so the logo
+        // being played is kept and shown again as it is.
+        let shown = self.state.borrow().logo_playing.clone();
+        let first_time = !std::mem::replace(&mut self.state.borrow_mut().logo_played, true);
+        let sender = self.sender.clone();
+        image.connect_map(move |image| {
+            if let Some(playing) = shown.borrow().as_ref() {
+                image.set_paintable(Some(playing));
+                return;
+            }
+            if first_time && let Some(clock) = image.frame_clock() {
+                let animated = gtk::Svg::from_bytes(&recoloured(LOGO_ANIMATED, &image.color()));
+                let failed = sender.clone();
+                animated.connect_error(move |_, error| {
+                    post(
+                        &failed,
+                        Message::Log(format!("{}: {error}", tr("Could not draw the logo"))),
+                    );
+                });
+                animated.set_frame_clock(&clock);
+                animated.play();
+                image.set_paintable(Some(&animated));
+                shown.replace(Some(animated));
+                return;
+            }
+            match logo(LOGO_SIZE, image.scale_factor(), &image.color()) {
+                Ok(logo) => image.set_paintable(Some(&logo)),
+                Err(error) => post(
+                    &sender,
+                    Message::Log(format!("{}: {error}", tr("Could not draw the logo"))),
+                ),
+            }
+        });
+        head.append(&image);
+        let name = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        name.append(&left_label("Rangée", Some("title-1")));
+        let version = left_label(env!("CARGO_PKG_VERSION"), Some("dim-label"));
+        version.set_valign(gtk::Align::Baseline);
+        name.append(&version);
+        let licence = icon_button(
+            &self.sender,
+            "rangee-opensource-symbolic",
+            tr("Free software: GNU General Public License, version 3 or later"),
+            || Message::OpenLink(LICENCE),
+        );
+        let source = text_button(&self.sender, tr("Source code"), || {
+            Message::OpenLink(SOURCE_CODE)
+        });
+        source.set_tooltip_text(Some(SOURCE_CODE));
+        source.add_css_class("flat");
+        let open_source = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        for link in [&licence, &source] {
+            for class in ["source-link", "caption", "dim-label"] {
+                link.add_css_class(class);
+            }
+            open_source.append(link);
+        }
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        words.set_valign(gtk::Align::Center);
+        words.set_hexpand(true);
+        words.append(&name);
+        words.append(&left_label(&tr("Copy, verify, find."), Some("dim-label")));
+        words.append(&open_source);
+        head.append(&words);
+
+        // The working drive comes first: nothing can be done without one.
+        let actions = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        actions.set_valign(gtk::Align::Center);
+        for (icon, label, message) in [
+            (
+                "rangee-choose-drive-symbolic",
+                tr("Choose the working drive"),
+                (|| Message::ChooseDrive) as MessageMaker,
+            ),
+            (
+                "rangee-import-symbolic",
+                tr("Import to working drive"),
+                || Message::Go(Place::Import),
+            ),
+        ] {
+            let button = labelled_button(&self.sender, icon, label, message);
+            button.add_css_class("pill");
+            button.add_css_class("suggested-action");
+            // Their icons are small drawings: too fine for the usual size.
+            button.add_css_class("home-action");
+            actions.append(&button);
+        }
+        head.append(&actions);
+        self.home.append(&head);
+
+        let state = self.state.borrow();
+        let open = state.library.as_ref().map(|l| l.root().to_path_buf());
+
+        let recents = self.settings.recent_drives();
+        let mut drives: Vec<HomeItem> = Vec::new();
+        for root in working_drives(&recents, &state.libraries, &state.other_drives) {
+            let connected = Library::exists(root);
+            let status = if open.as_ref() == Some(root) {
+                tr("Active working drive")
+            } else if connected {
+                tr("Working drive")
+            } else {
+                tr("Not connected")
+            };
+            let mut menu: Vec<ItemAction> = Vec::new();
+            if open.as_ref() == Some(root) {
+                menu.push((tr("Stop using this working drive"), |_| Message::CloseDrive));
+            } else if connected {
+                menu.push((tr("Use this working drive"), Message::OpenLibrary));
+            }
+            // A network folder that is not connected can be: a disk that is
+            // unplugged cannot.
+            let reachable = !connected && network_address(root).is_some();
+            if reachable {
+                menu.push((tr("Connect"), Message::ConnectDrive));
+            }
+            // A network folder has no drive to report on.
+            let health = (connected && !is_remote(root))
+                .then_some(Message::ShowDriveHealth as fn(PathBuf) -> Message);
+            if let Some(health) = health {
+                menu.push((tr("Health reports…"), health));
+            }
+            menu.push((tr("Remove from this list"), Message::RemoveDrive));
+            drives.push(HomeItem {
+                root,
+                icon: drive_icon(root, connected),
+                status,
+                glanced: connected,
+                connected,
+                corner: connected.then(|| Corner::Active(open.as_ref() == Some(root))),
+                pressed: if reachable {
+                    Message::ConnectDrive(root.clone())
+                } else {
+                    Message::OpenLibrary(root.clone())
+                },
+                menu,
+                removable: true,
+                health,
+            });
+        }
+        for root in &state.other_drives {
+            drives.push(HomeItem {
+                root,
+                icon: drive_icon(root, true),
+                // A drive like the others, only not in use: nothing is wrong
+                // with it, so nothing more is said.
+                status: tr("Working drive"),
+                glanced: false,
+                connected: true,
+                corner: Some(Corner::Unused),
+                pressed: Message::DriveChosen(root.clone()),
+                menu: vec![(tr("Use this working drive"), Message::DriveChosen)],
+                removable: false,
+                health: None,
+            });
+        }
+        let cards: Vec<HomeItem> = state
+            .cards
+            .iter()
+            .map(|root| HomeItem {
+                root,
+                icon: "media-flash-symbolic",
+                status: tr("Source drive"),
+                glanced: true,
+                connected: true,
+                corner: Some(Corner::Eject),
+                pressed: Message::ImportFrom(root.clone()),
+                menu: vec![
+                    (tr("Import from this source drive"), Message::ImportFrom),
+                    (tr("Health reports…"), Message::ShowCardHealth),
+                    (tr("Eject"), Message::EjectSource),
+                ],
+                removable: false,
+                health: Some(Message::ShowCardHealth),
+            })
+            .collect();
+
+        // One wall for both: there is usually one drive and one card, and
+        // each item says which it is.
+        let mut wanted = Vec::new();
+        let wall = gtk::FlowBox::new();
+        wall.set_selection_mode(gtk::SelectionMode::None);
+        wall.set_max_children_per_line(MAX_CARDS_PER_ROW);
+        wall.set_halign(gtk::Align::Center);
+        wall.set_column_spacing(12);
+        wall.set_row_spacing(12);
+        let items = drives
+            .into_iter()
+            .map(|item| (item, false))
+            .chain(cards.into_iter().map(|item| (item, true)));
+        let mut shown = Vec::new();
+        for (item, card) in items {
+            let glance = state.glances.get(item.root);
+            if item.glanced && glance.is_none() {
+                wanted.push((item.root.to_path_buf(), card));
+            }
+            let root = item.root.to_path_buf();
+            let card = self.home_card(item, glance);
+            // The slot stays in its place of the wall while the card slides
+            // to it.
+            let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            slot.append(&card);
+            wall.insert(&slot, -1);
+            shown.push(HomeCard { root, slot, card });
+        }
+        self.home.append(&wall);
+        self.slide(&shown);
+        self.home_cards.replace(shown);
+        if recents.is_empty() && state.libraries.is_empty() && state.other_drives.is_empty() {
+            let hint = left_label(
+                &tr(
+                    "Start by choosing the working drive: the external disk or the folder that will hold your photos.",
+                ),
+                Some("dim-label"),
+            );
+            hint.set_halign(gtk::Align::Center);
+            self.home.append(&hint);
+        }
+        drop(state);
+        self.glance_at(wanted);
+
+        // The box spans the page; the bulb and its advice sit in its middle.
+        let tip = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        tip.add_css_class("tip");
+        let centred = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        centred.set_halign(gtk::Align::Center);
+        centred.set_hexpand(true);
+        let bulb = gtk::Image::from_icon_name("rangee-tip-symbolic");
+        bulb.set_pixel_size(24);
+        bulb.add_css_class("tip-bulb");
+        centred.append(&bulb);
+        let advice = left_label(&self.tip, None);
+        advice.set_wrap(true);
+        centred.append(&advice);
+        tip.append(&centred);
+        tip.set_margin_top(12);
+        self.home.append(&tip);
+
+        let links = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        links.set_halign(gtk::Align::Center);
+        for (icon, label, message) in [
+            (
+                "help-browser-symbolic",
+                tr("Documentation"),
+                (|| Message::Go(Place::Help)) as MessageMaker,
+            ),
+            ("rangee-settings-symbolic", tr("Settings"), || {
+                Message::Go(Place::Settings)
+            }),
+        ] {
+            let link = labelled_button(&self.sender, icon, label, message);
+            link.add_css_class("flat");
+            links.append(&link);
+        }
+        self.home.append(&links);
+    }
+
+    /// Starts reading the drives and cards that the home page has not got yet.
+    fn glance_at(&self, wanted: Vec<(PathBuf, bool)>) {
+        let mut state = self.state.borrow_mut();
+        let round = state.glance_round;
+        for (root, card) in wanted {
+            if state.glancing.insert(root.clone()) {
+                tasks::spawn_glance(self.sender.clone(), root, card, round);
+            }
+        }
+    }
+
+    /// Drops what was read of the drives and cards: their content may have
+    /// changed.
+    fn forget_glances(&self) {
+        let mut state = self.state.borrow_mut();
+        state.glances.clear();
+        state.glancing.clear();
+        state.glance_round += 1;
+    }
+
+    /// The card of a drive or of a memory card: what it is, four previews,
+    /// then its details. Pressing it opens the drive, or imports from the card.
+    /// Makes the items that changed place slide from where they were to
+    /// where they are, so that the eye can follow them.
+    fn slide(&self, shown: &[HomeCard]) {
+        let before = self.home_places.borrow();
+        // Only when the same items are shown again: the places of the wall
+        // are then the same, and only who is where has changed.
+        let same = before.len() == shown.len()
+            && shown
+                .iter()
+                .all(|card| before.iter().any(|known| known.root == card.root));
+        let mut rules = String::new();
+        if same {
+            for (index, card) in shown.iter().enumerate() {
+                let Some(was) = before.iter().find(|known| known.root == card.root) else {
+                    continue;
+                };
+                let slot = before[index].slot;
+                let (across, down) = (was.card.0 - slot.0, was.card.1 - slot.1);
+                if across.abs() < 1.0 && down.abs() < 1.0 {
+                    continue;
+                }
+                let class = format!("slide-{index}");
+                rules.push_str(&format!(
+                    ".{class} {{ transform: translate({across:.1}px, {down:.1}px); }}\n"
+                ));
+                card.card.add_css_class(&class);
+                // The card is drawn once where it was; from the next frame
+                // on it travels to its place.
+                let frames = Cell::new(0);
+                card.card.add_tick_callback(move |card, _| {
+                    frames.set(frames.get() + 1);
+                    if frames.get() < 2 {
+                        return glib::ControlFlow::Continue;
+                    }
+                    card.add_css_class("settle");
+                    glib::ControlFlow::Break
+                });
+            }
+        }
+        // Last, so that it wins over where the card started from.
+        rules.push_str(".settle { transform: none; transition: transform 400ms ease-in-out; }\n");
+        self.slide_style.load_from_string(&rules);
+    }
+
+    fn home_card(&self, item: HomeItem, glance: Option<&Result<Glance, String>>) -> gtk::Overlay {
+        let known = glance.and_then(|glance| glance.as_ref().ok());
+        let tiles = gtk::Grid::new();
+        tiles.set_row_spacing(TILE_GAP as u32);
+        tiles.set_column_spacing(TILE_GAP as u32);
+        for index in 0..4 {
+            let preview = known.and_then(|glance| glance.covers.get(index)).map(cover);
+            let tile: gtk::Widget = match preview {
+                Some(Ok(texture)) => {
+                    let picture = gtk::Picture::for_paintable(&texture);
+                    picture.set_can_shrink(true);
+                    picture.set_content_fit(gtk::ContentFit::Cover);
+                    // The rounded corners clip the picture.
+                    picture.set_overflow(gtk::Overflow::Hidden);
+                    picture.upcast()
+                }
+                other => {
+                    if let Some(Err(error)) = other {
+                        self.log_line(&format!("{}: {error}", item.root.display()));
+                    }
+                    let empty = gtk::Image::from_icon_name("image-x-generic-symbolic");
+                    empty.set_pixel_size(TILE_SIZE / 4);
+                    empty.add_css_class("dim-label");
+                    empty.add_css_class("empty");
+                    empty.upcast()
+                }
+            };
+            tile.add_css_class("home-tile");
+            tile.set_size_request(TILE_SIZE, TILE_SIZE);
+            tiles.attach(&tile, (index % 2) as i32, (index / 2) as i32, 1, 1);
+        }
+
+        let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let icon = gtk::Image::from_icon_name(item.icon);
+        icon.set_pixel_size(DRIVE_ICON_SIZE);
+        name.append(&icon);
+        // Beside the icon, which is as tall as the three: name, path, space.
+        let identity = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        identity.set_valign(gtk::Align::Center);
+        identity.append(&card_line(&folder_name(item.root), Some("heading")));
+        let path = card_line(&item.root.display().to_string(), Some("caption"));
+        path.add_css_class("dim-label");
+        identity.append(&path);
+        name.append(&identity);
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        for margin in [
+            gtk::Box::set_margin_top,
+            gtk::Box::set_margin_bottom,
+            gtk::Box::set_margin_start,
+            gtk::Box::set_margin_end,
+        ] {
+            margin(&words, CARD_PADDING);
+        }
+        let kind = card_line(&item.status, Some("heading"));
+        kind.set_margin_bottom(6);
+        words.append(&kind);
+        words.append(&tiles);
+        name.set_margin_top(6);
+        name.set_margin_bottom(8);
+        words.append(&name);
+        match glance {
+            Some(Ok(glance)) => {
+                let space = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+                let room = card_line(
+                    &format!(
+                        "{}, {} {}",
+                        glib::format_size(glance.total),
+                        glib::format_size(glance.free),
+                        tr("free")
+                    ),
+                    None,
+                );
+                room.set_hexpand(true);
+                space.append(&room);
+                space.append(&space_pie(used_share(glance.total, glance.free)));
+                identity.append(&space);
+                let dates = match (&glance.oldest_month, &glance.latest_day) {
+                    (Some(oldest), Some(latest)) => format!("{oldest} → {latest}"),
+                    _ => tr("No photo yet"),
+                };
+                words.append(&card_line(&dates, None));
+            }
+            Some(Err(error)) => words.append(&card_line(error, Some("error"))),
+            None if item.glanced => words.append(&card_line(&tr("Reading…"), None)),
+            None => {}
+        }
+        if let Some((_, health, worries)) = self
+            .state
+            .borrow()
+            .health
+            .as_ref()
+            .filter(|(of, _, _)| of == item.root)
+        {
+            let line = card_line(
+                &health_summary(health, worries),
+                (!worries.is_empty()).then_some("error"),
+            );
+            line.set_tooltip_text(Some(&health_details(health, worries)));
+            words.append(&line);
+        }
+        if let Some((albums, photos)) = known.and_then(|glance| glance.contents) {
+            words.append(&card_line(
+                &format!(
+                    "{albums} {}, {photos} {}",
+                    ngettext("album", "albums", albums as u32),
+                    ngettext("photo", "photos", photos as u32),
+                ),
+                None,
+            ));
+        }
+
+        let press = gtk::Button::new();
+        press.set_child(Some(&words));
+        press.add_css_class("card");
+        // A colour tells at a glance where photos go from where they come.
+        match item.corner {
+            Some(Corner::Active(_) | Corner::Unused) => press.add_css_class("working"),
+            Some(Corner::Eject) => press.add_css_class("source"),
+            None => {}
+        }
+        press.set_sensitive(item.connected);
+        press.set_tooltip_text(Some(&item.root.display().to_string()));
+        let sender = self.sender.clone();
+        let pressed = RefCell::new(Some(item.pressed));
+        // The page is rebuilt after a press, and this button with it.
+        press.connect_clicked(move |_| {
+            if let Some(message) = pressed.borrow_mut().take() {
+                post(&sender, message);
+            }
+        });
+
+        let card = gtk::Overlay::new();
+        card.set_child(Some(&press));
+        let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
+        let corner: Option<gtk::Widget> = match item.corner {
+            Some(Corner::Active(active)) => {
+                let switch = gtk::Switch::new();
+                switch.set_active(active);
+                switch.set_tooltip_text(Some(&tr(
+                    "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it.",
+                )));
+                switch.add_css_class("corner-switch");
+                switch.connect_active_notify(move |switch| {
+                    let message = if switch.is_active() {
+                        Message::OpenLibrary(root.clone())
+                    } else {
+                        Message::CloseDrive
+                    };
+                    post(&sender, message);
+                });
+                Some(switch.upcast())
+            }
+            Some(Corner::Unused) => {
+                let switch = gtk::Switch::new();
+                switch.set_tooltip_text(Some(&tr(
+                    "Turn this on to use this drive as the working drive, where imports go.",
+                )));
+                switch.add_css_class("corner-switch");
+                switch.connect_active_notify(move |switch| {
+                    if switch.is_active() {
+                        // The question that follows may be declined: the
+                        // switch goes on only once the drive is in use.
+                        switch.set_active(false);
+                        post(&sender, Message::DriveChosen(root.clone()));
+                    }
+                });
+                Some(switch.upcast())
+            }
+            Some(Corner::Eject) => {
+                let eject = gtk::Button::from_icon_name("media-eject-symbolic");
+                eject.set_tooltip_text(Some(&tr("Eject this drive, to unplug it safely")));
+                for class in ["corner", "osd", "circular"] {
+                    eject.add_css_class(class);
+                }
+                eject.connect_clicked(move |_| post(&sender, Message::EjectSource(root.clone())));
+                Some(eject.upcast())
+            }
+            None => None,
+        };
+        if let Some(corner) = corner {
+            corner.set_halign(gtk::Align::End);
+            corner.set_valign(gtk::Align::Start);
+            corner.set_margin_top(CARD_PADDING);
+            corner.set_margin_end(CARD_PADDING);
+            card.add_overlay(&corner);
+        }
+        // In the bottom corner: the thermometer, then what removes the item.
+        let below = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        below.set_halign(gtk::Align::End);
+        below.set_valign(gtk::Align::End);
+        below.set_margin_bottom(CARD_PADDING);
+        below.set_margin_end(CARD_PADDING);
+        if let Some(health) = item.health {
+            let thermometer = gtk::Button::from_icon_name("rangee-health-symbolic");
+            thermometer.set_tooltip_text(Some(&tr(
+                "Health reports: see the past ones, make a new one",
+            )));
+            for class in ["corner", "osd", "circular"] {
+                thermometer.add_css_class(class);
+            }
+            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
+            thermometer.connect_clicked(move |_| post(&sender, health(root.clone())));
+            below.append(&thermometer);
+        }
+        if item.removable {
+            let remove = gtk::Button::from_icon_name("list-remove-symbolic");
+            remove.set_tooltip_text(Some(&tr(
+                "Remove from this list. Nothing on the drive is deleted.",
+            )));
+            for class in ["corner", "osd", "circular"] {
+                remove.add_css_class(class);
+            }
+            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
+            remove.connect_clicked(move |_| post(&sender, Message::RemoveDrive(root.clone())));
+            below.append(&remove);
+        }
+        card.add_overlay(&below);
+
+        // A right click offers what can be done with the item.
+        let entries = gio::Menu::new();
+        let actions = gio::SimpleActionGroup::new();
+        for (index, (label, message)) in item.menu.into_iter().enumerate() {
+            let action = gio::SimpleAction::new(&index.to_string(), None);
+            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
+            action.connect_activate(move |_, _| post(&sender, message(root.clone())));
+            actions.add_action(&action);
+            entries.append(Some(&label), Some(&format!("item.{index}")));
+        }
+        card.insert_action_group("item", Some(&actions));
+        let menu = gtk::PopoverMenu::from_model(Some(&entries));
+        menu.set_parent(&card);
+        menu.set_has_arrow(false);
+        menu.set_halign(gtk::Align::Start);
+        let right_click = gtk::GestureClick::new();
+        right_click.set_button(gdk::BUTTON_SECONDARY);
+        right_click.connect_pressed(move |_, _, x, y| {
+            menu.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+            menu.popup();
+        });
+        card.add_controller(right_click);
+        card
+    }
+
+    fn fill_photos(&self, title: &str, photos: Vec<PhotoRow>) {
+        self.fill_listed(
+            title,
+            photos
+                .into_iter()
+                .map(|photo| ListedPhoto {
+                    photo,
+                    offer: None,
+                    day: None,
+                    alike: None,
+                })
+                .collect(),
+        );
+    }
+
+    fn fill_listed(&self, title: &str, photos: Vec<ListedPhoto>) {
+        self.photos_title.set_text(&format!(
+            "{title} — {} {}",
+            photos.len(),
+            ngettext("photo", "photos", photos.len() as u32)
+        ));
+        self.close_viewer();
+        // The pictures read for the photos listed until now are dropped;
+        // each album is read when the grid comes to show one of its photos.
+        self.photo_round.fetch_add(1, Ordering::Relaxed);
+        self.pictures.borrow_mut().clear();
+        let annotated = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.annotated()),
+            None => Vec::new(),
+        };
+        *self.said.borrow_mut() = annotated
+            .into_iter()
+            .map(|(album, stem, said)| ((album, stem.to_lowercase()), said))
+            .collect();
+        let own_stars = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.automatic_stars()),
+            None => Vec::new(),
+        };
+        *self.own_stars.borrow_mut() = own_stars
+            .into_iter()
+            .map(|(album, stem, stars)| ((album, stem.to_lowercase()), stars))
+            .collect();
+        let with_face = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.photos_with_a_face()),
+            None => Vec::new(),
+        };
+        *self.with_face.borrow_mut() = with_face
+            .into_iter()
+            .map(|(album, stem)| (album, stem.to_lowercase()))
+            .collect();
+        let described_by = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.described_by()),
+            None => Vec::new(),
+        };
+        *self.described_by.borrow_mut() = described_by
+            .into_iter()
+            .map(|(album, stem, model)| ((album, stem.to_lowercase()), model))
+            .collect();
+        let others = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.other_sidecars()),
+            None => Vec::new(),
+        };
+        let mut by_photo: HashMap<(String, String), Vec<String>> = HashMap::new();
+        for (album, stem, name) in others {
+            by_photo
+                .entry((album, stem.to_lowercase()))
+                .or_default()
+                .push(name);
+        }
+        let exported = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.exports()),
+            None => Vec::new(),
+        };
+        let mut exports: HashMap<(String, String), Vec<String>> = HashMap::new();
+        let mut with_export = HashSet::new();
+        for (album, stem, name) in exported {
+            let key = (album, stem.to_lowercase());
+            with_export.insert(key.clone());
+            // The others are known, and not shown: the viewer reads
+            // these formats only.
+            if matches!(Kind::of(&name), Kind::Jpeg | Kind::Heif) {
+                exports.entry(key).or_default().push(name);
+            }
+        }
+        let groups = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.alike_photos(self.settings.alike_limit())),
+            None => Vec::new(),
+        };
+        let mut photos = {
+            let (said, state) = (self.said.borrow(), self.state.borrow());
+            tell_alike(
+                photos,
+                &groups,
+                |key| match said.get(key).map_or(0, |said| said.stars) {
+                    0 => self.own_stars_of(key),
+                    stars => stars,
+                },
+                self.settings.fold_alike(),
+                &state.unfolded,
+            )
+        };
+        for listed in &mut photos {
+            let key = picture_key(&listed.photo);
+            let has_xmp = self.said.borrow().contains_key(&key) || by_photo.contains_key(&key);
+            listed.photo.formats =
+                formats_label(&listed.photo.formats, has_xmp, with_export.contains(&key));
+        }
+        *self.other_sidecars.borrow_mut() = by_photo;
+        *self.exports.borrow_mut() = exports;
+        // All at once: told of each photo in turn, the grid takes longer
+        // for each one more, and a long list takes minutes.
+        let rows: Vec<glib::BoxedAnyObject> =
+            photos.into_iter().map(glib::BoxedAnyObject::new).collect();
+        self.photos.splice(0, self.photos.n_items(), &rows);
+        self.fill_info();
+        self.show_marks();
+        self.show_day();
+    }
+
+    /// Asks for a frame of each film listed of an album that has no small
+    /// picture yet: none is made when a film is imported.
+    fn want_film_pictures(&self, album: &str) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let without: HashSet<String> = match self.pictures.borrow().jpegs.get(album) {
+            Some(pictures) => pictures
+                .iter()
+                .filter(|(_, jpeg)| jpeg.is_empty())
+                .map(|(stem, _)| stem.clone())
+                .collect(),
+            None => return,
+        };
+        if without.is_empty() {
+            return;
+        }
+        for row in self.listed_rows() {
+            let photo = &row.borrow::<ListedPhoto>().photo;
+            let file = Path::new(&photo.album).join(&photo.viewable_file);
+            if photo.album == album
+                && without.contains(&photo.stem.to_lowercase())
+                && is_film(&file)
+            {
+                self.film_frames.want(crate::film_frames::Film {
+                    root: root.clone(),
+                    album: photo.album.clone(),
+                    stem: photo.stem.clone(),
+                    file,
+                });
+            }
+        }
+    }
+
+    /// On the timeline, tells beside the title the day of the photos the
+    /// grid is scrolled to.
+    fn show_day(&self) {
+        let state = self.state.borrow();
+        let on_timeline = *state.history.current() == Place::Timeline;
+        self.day_shown.set_visible(on_timeline);
+        if !on_timeline {
+            return;
+        }
+        let scroll = self.grid_scroller.vadjustment();
+        let columns = grid_columns(state.grid_room, self.settings.thumb_width()) as u32;
+        let first = first_shown(
+            scroll.value(),
+            scroll.upper(),
+            self.photos.n_items(),
+            columns,
+        );
+        let day = self
+            .photos
+            .item(first)
+            .and_downcast::<glib::BoxedAnyObject>()
+            .map(|row| day_of(&row.borrow::<ListedPhoto>().photo).to_string());
+        self.day_shown.set_text(&day.unwrap_or_default());
+    }
+
+    /// The photos of the list, in its order.
+    fn listed_rows(&self) -> Vec<glib::BoxedAnyObject> {
+        (0..self.photos.n_items())
+            .filter_map(|index| self.photos.item(index).and_downcast())
+            .collect()
+    }
+
+    /// Shows what depends on the marks of the listed photos: the button
+    /// that moves them to the trash, and the word over the viewer.
+    fn show_marks(&self) {
+        let marked = self
+            .listed_rows()
+            .iter()
+            .filter(|row| row.borrow::<ListedPhoto>().photo.marked)
+            .count();
+        self.trash_marked_button.set_visible(marked > 0);
+        self.unmark_button.set_visible(marked > 0);
+        self.trash_marked_button
+            .set_label(&format!("{} ({marked})", tr("Move to trash")));
+        self.trash_button.set_visible(matches!(
+            self.state.borrow().history.current(),
+            Place::Album(_) | Place::AlbumFolder(_)
+        ));
+        let viewed = first_selected(&self.photo_selection)
+            .and_then(|index| self.photos.item(index))
+            .and_downcast::<glib::BoxedAnyObject>();
+        let said = self.said.borrow();
+        let key = viewed
+            .as_ref()
+            .map(|row| picture_key(&row.borrow::<ListedPhoto>().photo));
+        show_said(
+            &self.viewer_stars,
+            key.as_ref().and_then(|key| said.get(key)),
+            key.as_ref().map_or(0, |key| self.own_stars_of(key)),
+        );
+        self.viewer_mark
+            .set_visible(viewed.is_some_and(|row| row.borrow::<ListedPhoto>().photo.marked));
+    }
+
+    /// Marks the selected photos to be moved to the trash, or takes their
+    /// mark away when they all have it.
+    fn toggle_mark(&self) {
+        if self.stack.visible_child_name().as_deref() != Some("photos") {
+            return;
+        }
+        if self.library_root().is_none() {
+            return;
+        }
+        let rows = selected_rows(&self.photo_selection);
+        if rows.is_empty() {
+            self.say(&tr("Select a photo first"));
+            return;
+        }
+        let marked = !rows
+            .iter()
+            .all(|row| row.borrow::<ListedPhoto>().photo.marked);
+        self.set_marks(&rows, marked);
+    }
+
+    /// Changes what is said of the selected photos, the change being made
+    /// from what is said of each of them now.
+    fn annotate_selected(
+        &self,
+        change_for: impl Fn(&[Annotations]) -> rangee_core::albums::Change,
+    ) {
+        if self.stack.visible_child_name().as_deref() != Some("photos") {
+            return;
+        }
+        let photos = self.selected_photos();
+        if photos.is_empty() {
+            self.say(&tr("Select a photo first"));
+            return;
+        }
+        let change = change_for(&self.said_of(&photos));
+        self.annotate(&photos, &change);
+        // The panel tells the stars and the label. It is left as it is
+        // when the change comes from one of its own fields, where the
+        // typing goes on.
+        self.fill_info();
+    }
+
+    /// The selected photos, each told by the relative path of its folder
+    /// and its name.
+    fn selected_photos(&self) -> Vec<(String, String)> {
+        selected_rows(&self.photo_selection)
+            .iter()
+            .map(|row| {
+                let photo = &row.borrow::<ListedPhoto>().photo;
+                (photo.album.clone(), photo.stem.clone())
+            })
+            .collect()
+    }
+
+    /// The stars Rangée gives by itself to a photo, none when it was not
+    /// measured.
+    fn own_stars_of(&self, key: &(String, String)) -> u8 {
+        self.own_stars.borrow().get(key).copied().unwrap_or(0)
+    }
+
+    /// What is said of each of these photos.
+    fn said_of(&self, photos: &[(String, String)]) -> Vec<Annotations> {
+        let said = self.said.borrow();
+        photos
+            .iter()
+            .map(|(album, stem)| {
+                said.get(&(album.clone(), stem.to_lowercase()))
+                    .cloned()
+                    .unwrap_or_default()
+            })
+            .collect()
+    }
+
+    /// Changes what is said of these photos: shown at once, then written
+    /// to the drive behind.
+    fn annotate(&self, photos: &[(String, String)], change: &rangee_core::albums::Change) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let now = self.said_of(photos);
+        // The photos of a page may come from several folders.
+        let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
+        for ((album, stem), now) in photos.iter().zip(&now) {
+            let key = (album.clone(), stem.to_lowercase());
+            let wanted = change.applied_to(now);
+            if wanted == *now {
+                continue;
+            }
+            let cell = self
+                .pictures
+                .borrow()
+                .shown
+                .get(&key)
+                .and_then(glib::WeakRef::upgrade);
+            if let Some(badge) = cell.as_ref().and_then(stars_badge) {
+                show_said(&badge, Some(&wanted), self.own_stars_of(&key));
+            }
+            match by_folder.iter_mut().find(|(known, _)| known == album) {
+                Some((_, stems)) => stems.push(stem.clone()),
+                None => by_folder.push((album.clone(), vec![stem.clone()])),
+            }
+            self.said.borrow_mut().insert(key, wanted);
+        }
+        if by_folder.is_empty() {
+            return;
+        }
+        for (folder, stems) in by_folder {
+            self.ask_trash(tasks::TrashJob::Annotate {
+                root: root.clone(),
+                folder,
+                stems,
+                change: change.clone(),
+            });
+        }
+        self.show_marks();
+    }
+
+    /// Marks these photos of the list to be moved to the trash, or takes
+    /// their mark away.
+    fn set_marks(&self, rows: &[glib::BoxedAnyObject], marked: bool) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        // The photos of a page may come from several folders.
+        let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
+        for row in rows {
+            let mut listed = row.borrow_mut::<ListedPhoto>();
+            if listed.photo.marked == marked {
+                continue;
+            }
+            listed.photo.marked = marked;
+            let photo = &listed.photo;
+            // Shown at once: writing it to the drive is done behind.
+            let cell = self
+                .pictures
+                .borrow()
+                .shown
+                .get(&picture_key(photo))
+                .and_then(glib::WeakRef::upgrade);
+            if let Some(picture) = cell {
+                show_mark(&picture, marked);
+            }
+            match by_folder
+                .iter_mut()
+                .find(|(known, _)| *known == photo.album)
+            {
+                Some((_, stems)) => stems.push(photo.stem.clone()),
+                None => by_folder.push((photo.album.clone(), vec![photo.stem.clone()])),
+            }
+        }
+        for (folder, stems) in by_folder {
+            self.ask_trash(tasks::TrashJob::Mark {
+                root: root.clone(),
+                folder,
+                stems,
+                marked,
+            });
+        }
+        self.show_marks();
+    }
+
+    /// Asks the trash worker for something.
+    fn ask_trash(&self, job: tasks::TrashJob) {
+        // It only stops answering if it crashed.
+        if self.trash_jobs.send(job).is_err() {
+            self.say(&tr(
+                "The trash no longer answers: close Rangée and open it again.",
+            ));
+        }
+    }
+
+    /// The folders of an album: its own, or one per day; a folder of photos
+    /// filed by day is alone.
+    fn folders_of(&self, album: &AlbumTarget) -> Vec<AlbumTarget> {
+        match named_album(album) {
+            Some(named) => self
+                .albums()
+                .into_iter()
+                .map(|known| known.target)
+                .filter(|target| named_album(target) == Some(named))
+                .collect(),
+            None => vec![album.clone()],
+        }
+    }
+
+    /// Opens the window of the trash of folders of photos, as one trash.
+    fn show_trash(&self, title: &str, folders: Vec<AlbumTarget>) {
+        let shown = crate::trash_window::TrashWindow::open(
+            &self.window,
+            &self.sender,
+            title,
+            folders,
+            local_time,
+        );
+        if let Some(before) = self.trash_window.replace(Some(shown)) {
+            before.close();
+        }
+        self.fill_trash_window();
+    }
+
+    /// Lists in the trash window, if one is open, what the trash holds now.
+    fn fill_trash_window(&self) {
+        let Some(trash) = self.trash_window.borrow().clone() else {
+            return;
+        };
+        let state = self.state.borrow();
+        let Some(library) = state.library.as_ref() else {
+            return;
+        };
+        let mut entries = Vec::new();
+        for folder in &trash.folders {
+            match library.trashed_photos(folder) {
+                Ok(photos) => {
+                    for photo in photos {
+                        let picture = self.checked(library.trashed_thumbnail(folder, &photo.stem));
+                        entries.push(crate::trash_window::TrashEntry {
+                            folder: folder.relative_path(),
+                            photo,
+                            picture,
+                        });
+                    }
+                }
+                // A folder that left the drive since has no trash to show.
+                Err(rangee_core::Error::NoSuchAlbum(_)) => {}
+                Err(error) => self.say(&error.to_string()),
+            }
+        }
+        trash.fill(entries);
+    }
+
+    fn fill_sidebar(&self) {
+        let albums = self.albums();
+        let mut categories = vec![(
+            Section::Folders,
+            tr("Folders"),
+            tree_lines(&albums, folder_branch),
+        )];
+        categories.push((
+            Section::Albums,
+            tr("Albums"),
+            tree_lines(&albums, album_branch),
+        ));
+
+        let (years, days) = match &self.state.borrow().library {
+            Some(library) => (self.checked(library.years()), self.checked(library.days())),
+            None => (Vec::new(), Vec::new()),
+        };
+        categories.push((
+            Section::Dates,
+            tr("Dates"),
+            date_lines(&years, &self.months(), &days),
+        ));
+        let by_place = self.photos_by_place();
+        if !by_place.is_empty() {
+            let (can_borrow, refused) = {
+                let state = self.state.borrow();
+                match &state.library {
+                    Some(library) => (
+                        self.checked(library.can_borrow_count(self.longest_borrow())),
+                        self.checked(library.refused_position_count()),
+                    ),
+                    None => (0, 0),
+                }
+            };
+            categories.push((
+                Section::Places,
+                tr("Places"),
+                place_lines(&by_place, can_borrow, refused)
+                    .into_iter()
+                    .map(|(name, photos, place, indent)| Line::counted(name, photos, place, indent))
+                    .collect(),
+            ));
+        }
+        let keywords = match &self.state.borrow().library {
+            Some(library) => self.checked(library.keywords()),
+            None => Vec::new(),
+        };
+        if !keywords.is_empty() {
+            categories.push((
+                Section::Keywords,
+                tr("Keywords"),
+                keywords
+                    .into_iter()
+                    .map(|(word, photos)| {
+                        Line::counted(word.clone(), photos, Place::Keyword(word), 0)
+                    })
+                    .collect(),
+            ));
+        }
+        let people = match &self.state.borrow().library {
+            Some(library) => self.checked(library.people()),
+            None => People::default(),
+        };
+        let people = people_lines(&people);
+        if !people.is_empty() {
+            categories.push((Section::People, tr("People"), people));
+        }
+        let mut lines = panel_lines(categories, &self.folded());
+        // The people have a page of their own, which their heading opens.
+        if let Some(heading) = lines
+            .iter_mut()
+            .find(|line| matches!(line.fold, Some((Fold::Category(Section::People), _))))
+        {
+            heading.place = Some(Place::People);
+        }
+        // The map stands just above the places, whether they are folded
+        // or not.
+        let places = lines
+            .iter()
+            .position(|line| matches!(line.fold, Some((Fold::Category(Section::Places), _))));
+        if let (Some(_), Some(places)) = (&self.map, places) {
+            lines.insert(places, Line::to(tr("Map"), Place::Map, 0));
+        }
+        // And the timeline just above the dates.
+        let dates = lines
+            .iter()
+            .position(|line| matches!(line.fold, Some((Fold::Category(Section::Dates), _))));
+        if let Some(dates) = dates {
+            lines.insert(dates, Line::to(tr("Timeline"), Place::Timeline, 0));
+        }
+        self.sidebar.fill(lines);
+        self.sidebar
+            .mark_current(self.state.borrow().history.current());
+    }
+
+    // ----- location field ------------------------------------------------
+
+    fn suggest(&self) {
+        // Showing the trail also changes the text; only typing counts.
+        if !self.prompt.has_focus() && !self.prompt.first_child().is_some_and(|c| c.has_focus()) {
+            return;
+        }
+        let query = self.prompt.text().trim().to_lowercase();
+        let drive = self.drive_name();
+        if query
+            == self
+                .state
+                .borrow()
+                .history
+                .current()
+                .trail(&drive)
+                .to_lowercase()
+        {
+            return;
+        }
+
+        let mut lines: Vec<Line> = Vec::new();
+        for (label, place) in [
+            (tr("Import"), Place::Import),
+            (tr("Verify the drive"), Place::Verify),
+            (tr("Map"), Place::Map),
+            (tr("Timeline"), Place::Timeline),
+            (tr("Settings"), Place::Settings),
+            (tr("Documentation"), Place::Help),
+            (tr("Home"), Place::Home),
+        ] {
+            if label.to_lowercase().contains(&query) {
+                lines.push(Line::to(label, place, 0));
+            }
+        }
+        // What is typed as a search of the photos. One that asks for stars
+        // or a label can be nothing else and comes first; plain words come
+        // after the albums, places and dates they may be the name of.
+        let typed = self.prompt.text().trim().to_string();
+        let (search_first, search_last) = match search_line(&typed) {
+            Some((line, true)) => (Some(line), None),
+            Some((line, false)) => (None, Some(line)),
+            None => (None, None),
+        };
+        lines.extend(search_first);
+        if !query.is_empty() {
+            for album in self.albums() {
+                if album.target.label().to_lowercase().contains(&query) {
+                    lines.push(Line::to(
+                        format!(
+                            "{}  {} › {}",
+                            tr("Album"),
+                            month_label(album.target.year(), album.target.month()),
+                            album.target.label()
+                        ),
+                        Place::Album(album.target),
+                        0,
+                    ));
+                }
+            }
+            for (name, photos, place, _) in place_lines(&self.photos_by_place(), 0, 0) {
+                if matches!(place, Place::TakenAt { .. }) && name.to_lowercase().contains(&query) {
+                    lines.push(Line::to(
+                        format!("{}  {name} ({photos})", tr("Place")),
+                        place,
+                        0,
+                    ));
+                }
+            }
+            for (year, month, photos) in self.months() {
+                if month_label(year, month).starts_with(&query) {
+                    lines.push(Line::to(
+                        format!(
+                            "{}  {} ({photos} {})",
+                            tr("Date"),
+                            month_label(year, month),
+                            tr("photos")
+                        ),
+                        Place::TakenIn(year, month),
+                        0,
+                    ));
+                }
+            }
+        }
+        // The search is not what is cut when the list is long.
+        lines.truncate(MAX_SUGGESTIONS - usize::from(search_last.is_some()));
+        lines.extend(search_last);
+
+        let any = !lines.is_empty();
+        self.suggestions.fill(lines);
+        if any {
+            self.suggestions
+                .list
+                .select_row(self.suggestions.list.row_at_index(0).as_ref());
+            self.suggestions_popover.popup();
+        } else {
+            self.suggestions_popover.popdown();
+        }
+    }
+
+    /// Puts the trail back: leaving the field never leaves it saying
+    /// something other than where you are.
+    fn close_prompt(&self) {
+        self.suggestions_popover.popdown();
+        let trail = self
+            .state
+            .borrow()
+            .history
+            .current()
+            .trail(&self.drive_name());
+        if self.prompt.text() != trail {
+            self.prompt.set_text(&trail);
+        }
+    }
+
+    // ----- bookmarks -----------------------------------------------------
+
+    fn panel_path(&self) -> Option<PathBuf> {
+        self.library_root()
+            .map(|root| root.join(".rangee").join(PANEL_FILE))
+    }
+
+    /// What is folded in the left panel on the working drive.
+    fn folded(&self) -> Vec<Fold> {
+        let Some(path) = self.panel_path() else {
+            return Fold::folded_in(None);
+        };
+        match std::fs::read_to_string(&path) {
+            Ok(text) => Fold::folded_in(Some(&text)),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Fold::folded_in(None),
+            Err(error) => {
+                self.say(&format!("{}: {error}", path.display()));
+                Fold::folded_in(None)
+            }
+        }
+    }
+
+    fn bookmarks_path(&self) -> Option<PathBuf> {
+        self.library_root()
+            .map(|root| root.join(".rangee").join(BOOKMARKS_FILE))
+    }
+
+    fn read_bookmarks(&self) -> Vec<Place> {
+        let Some(path) = self.bookmarks_path() else {
+            return Vec::new();
+        };
+        match std::fs::read_to_string(&path) {
+            Ok(text) => text.lines().filter_map(Place::from_line).collect(),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+            Err(error) => {
+                self.say(&format!("{}: {error}", path.display()));
+                Vec::new()
+            }
+        }
+    }
+
+    fn fill_bookmarks(&self) {
+        let bookmarks = self.read_bookmarks();
+        let drive = self.drive_name();
+        let current = self.state.borrow().history.current().clone();
+        self.bookmark
+            .set_icon_name(if bookmarks.contains(&current) {
+                "starred-symbolic"
+            } else {
+                "non-starred-symbolic"
+            });
+        self.bookmark.set_sensitive(self.library_root().is_some());
+        self.bookmarks.fill(
+            bookmarks
+                .into_iter()
+                .map(|place| Line::to(place.trail(&drive), place, 0))
+                .collect(),
+        );
+    }
+
+    fn toggle_bookmark(&self) {
+        let Some(path) = self.bookmarks_path() else {
+            return;
+        };
+        let current = self.state.borrow().history.current().clone();
+        let mut bookmarks = self.read_bookmarks();
+        match bookmarks.iter().position(|place| *place == current) {
+            Some(index) => {
+                bookmarks.remove(index);
+            }
+            None => bookmarks.push(current),
+        }
+        let text: String = bookmarks
+            .iter()
+            .map(|place| format!("{}\n", place.to_line()))
+            .collect();
+        if let Err(error) = std::fs::write(&path, text) {
+            self.say(&format!("{}: {error}", path.display()));
+        }
+        self.fill_bookmarks();
+    }
+
+    // ----- tasks ---------------------------------------------------------
+
+    /// Adds a task to the drawer and returns its id and its cancel flag.
+    fn add_task(
+        &self,
+        title: &str,
+        delete_after: Option<Arc<AtomicBool>>,
+        reveal: bool,
+    ) -> (u64, Arc<AtomicBool>) {
+        let cancel = Arc::new(AtomicBool::new(false));
+        let row = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        let top = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let name = left_label(title, Some("heading"));
+        name.set_hexpand(true);
+        top.append(&name);
+        let cancel_button = gtk::Button::with_label(&tr("Stop"));
+        let flag = cancel.clone();
+        cancel_button.connect_clicked(move |button| {
+            flag.store(true, Ordering::Relaxed);
+            button.set_sensitive(false);
+        });
+        top.append(&cancel_button);
+        row.append(&top);
+        let bar = gtk::ProgressBar::new();
+        row.append(&bar);
+        let status = left_label("", Some("dim-label"));
+        status.add_css_class("task-status");
+        row.append(&status);
+        let times = left_label("", Some("dim-label"));
+        row.append(&times);
+        let delete_check = delete_after.map(|flag| {
+            let check = gtk::CheckButton::with_label(&tr(
+                "Delete files from the origin once copied and verified",
+            ));
+            check.set_active(flag.load(Ordering::Relaxed));
+            check.connect_toggled(move |check| flag.store(check.is_active(), Ordering::Relaxed));
+            row.append(&check);
+            check
+        });
+        self.tasks.prepend(&row);
+        if reveal {
+            self.drawer_stack.set_visible_child_name("tasks");
+            self.drawer.set_reveal_child(true);
+        }
+
+        let mut state = self.state.borrow_mut();
+        let id = state.next_task;
+        state.next_task += 1;
+        state.tasks.insert(
+            id,
+            TaskWidgets {
+                row,
+                finished: false,
+                bar,
+                status,
+                times,
+                started: Instant::now(),
+                cancel: cancel_button,
+                stop: cancel.clone(),
+                delete_check,
+                plan: None,
+            },
+        );
+        (id, cancel)
+    }
+
+    fn start_sync(&self, rebuild: bool) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let title = format!("{} — {}", tr("Master database"), root.display());
+        let (task, _cancel) = self.add_task(&title, None, rebuild);
+        // A sync is short and is not interruptible.
+        if let Some(widgets) = self.state.borrow().tasks.get(&task) {
+            widgets.cancel.set_sensitive(false);
+        }
+        let rule = self.settings.other_sidecar_rule();
+        tasks::spawn_sync(self.sender.clone(), task, root, rebuild, rule);
+    }
+
+    // ----- import --------------------------------------------------------
+
+    fn selected_source(&self) -> Option<Source> {
+        self.state
+            .borrow()
+            .sources
+            .get(self.import.sources.selected() as usize)
+            .cloned()
+    }
+
+    /// Lists the cards plugged in and the folders chosen, keeping `select`,
+    /// or else the current choice, selected.
+    fn fill_sources(&self, select: Option<&Path>) {
+        let keep = select
+            .map(Path::to_path_buf)
+            .or_else(|| self.selected_source().map(|source| source.path));
+        let sources: Vec<Source> = {
+            let state = self.state.borrow();
+            let cards = state.cards.iter().map(|path| (path, true));
+            let folders = state.import_folders.iter().map(|path| (path, false));
+            cards
+                .chain(folders)
+                .map(|(path, card)| Source {
+                    path: path.clone(),
+                    card,
+                })
+                .collect()
+        };
+        let names: Vec<String> = sources
+            .iter()
+            .map(|source| source.path.display().to_string())
+            .collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let selected = keep.and_then(|path| sources.iter().position(|s| s.path == path));
+        self.state.borrow_mut().sources = sources;
+        self.import
+            .sources
+            .set_model(Some(&gtk::StringList::new(&names)));
+        if let Some(index) = selected {
+            self.import.sources.set_selected(index as u32);
+        }
+        self.scan_selected_source(false);
+    }
+
+    /// Scans the source chosen in the list, unless it is the one already shown.
+    fn scan_selected_source(&self, again: bool) {
+        let source = self.selected_source();
+        if !again && source == self.state.borrow().scanned {
+            return;
+        }
+        {
+            let mut state = self.state.borrow_mut();
+            state.import_lines.clear();
+            state.scan_round += 1;
+            state.scanned = source.clone();
+        }
+        clear(&self.import.lines);
+        match source {
+            Some(source) => {
+                // A source drive full of photos takes a while to read.
+                let reading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+                reading.append(&block_spinner(24));
+                reading.append(&left_label(&tr("Reading the files…"), Some("dim-label")));
+                self.import.lines.append(&reading);
+                tasks::spawn_scan(self.sender.clone(), source.path, source.card);
+            }
+            None => self.import.lines.append(&left_label(
+                &tr("Plug in a source drive, or choose a folder."),
+                None,
+            )),
+        }
+        self.selection_changed();
+    }
+
+    fn scanned(&self, source: PathBuf, result: Result<Vec<SourceFile>, String>) {
+        let awaited = self.state.borrow().scanned.clone();
+        if awaited.map(|awaited| awaited.path) != Some(source) {
+            return;
+        }
+        clear(&self.import.lines);
+        let mut files = match result {
+            Ok(files) => files,
+            Err(error) => {
+                self.import.lines.append(&left_label(&error, Some("error")));
+                self.say(&error);
+                return;
+            }
+        };
+        if self.settings.borrow_positions() {
+            borrow_positions(&mut files, self.longest_borrow());
+        }
+        let groups = group_by_day_and_place(&files);
+        if groups.is_empty() {
+            self.import
+                .lines
+                .append(&left_label(&tr("There is no file here."), None));
+        }
+        // The speed of the last import is kept on the working drive.
+        let speed = self
+            .library_root()
+            .and_then(|root| self.checked(rangee_core::import::remembered_speed(&root)))
+            .unwrap_or(rangee_core::import::USUAL_SPEED);
+        let mut lines = Vec::new();
+        let mut wanted = Vec::new();
+        let mut places = Vec::new();
+        for (row, group) in groups.into_iter().enumerate() {
+            // The photos (a JPEG and its raw count once), the rest, and how
+            // many of the files the drive seems to hold already.
+            let mut photos: Vec<String> = Vec::new();
+            let (mut films, mut others, mut known) = (0, 0, 0);
+            // The size of the files that are still to copy.
+            let mut to_copy = 0u64;
+            // When the latest of those was imported.
+            let mut imported: Option<String> = None;
+            // The folders that hold them.
+            let mut holding: Vec<AlbumTarget> = Vec::new();
+            // Those the drive holds already.
+            let mut imported_files: HashSet<PathBuf> = HashSet::new();
+            for file in &group.files {
+                let found = match self.state.borrow().library.as_ref() {
+                    Some(library) => self.checked(library.imported(file)),
+                    None => None,
+                };
+                let when = found.map(|(when, folder)| {
+                    holding.push(folder);
+                    when
+                });
+                known += usize::from(when.is_some());
+                if when.is_none() {
+                    to_copy += file.size;
+                } else {
+                    imported_files.insert(file.path.clone());
+                }
+                imported = imported.max(when);
+                match file.kind {
+                    Kind::Jpeg | Kind::Heif | Kind::Raw => {
+                        let stem = rangee_core::names::split_extension(&file.name)
+                            .0
+                            .to_lowercase();
+                        if !photos.contains(&stem) {
+                            photos.push(stem);
+                        }
+                    }
+                    Kind::Other if rangee_core::film::is_film(&file.name) => films += 1,
+                    Kind::Other => others += 1,
+                }
+            }
+            let total = group.files.len();
+
+            let check = gtk::CheckButton::new();
+            check.set_valign(gtk::Align::Center);
+            check.set_active(known < total);
+            let sender = self.sender.clone();
+            check.connect_toggled(move |_| post(&sender, Message::DaysChanged));
+
+            let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+            words.set_valign(gtk::Align::Center);
+            let day = left_label(&group.day.to_string(), None);
+            // A wrapped name would run over the line below it.
+            day.set_wrap(false);
+            words.append(&day);
+            let place = left_label(
+                &match group.position {
+                    Some((latitude, longitude)) => format!("{latitude:.4}, {longitude:.4}"),
+                    None => tr("No position"),
+                },
+                None,
+            );
+            // The coordinates stay at hand once a name replaces them.
+            place.set_tooltip_text(Some(&place.text()));
+            place.set_wrap(false);
+            words.append(&place);
+            match group.position {
+                Some(position) => places.push((row, PlaceKey::of(position))),
+                None => place.add_css_class("dim-label"),
+            }
+            words.append(&left_label(
+                &day_contents(photos.len() as u32, films, others),
+                Some("dim-label"),
+            ));
+            if to_copy > 0 {
+                let estimate = left_label(
+                    &format!(
+                        "{} — {}",
+                        glib::format_size(to_copy),
+                        how_long(to_copy / speed)
+                    ),
+                    Some("dim-label"),
+                );
+                estimate.set_tooltip_text(Some(&tr(
+                    "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any.",
+                )));
+                words.append(&estimate);
+            }
+            if known == total {
+                words.append(&left_label(
+                    &format!("{}{}", tr("Already imported"), on_day(imported.as_deref())),
+                    None,
+                ));
+                // A line the drive already holds is greyed and left out; it
+                // can still be ticked, and the import then skips what is
+                // identical.
+                words.add_css_class("dim-label");
+            } else if known > 0 {
+                words.append(&left_label(
+                    &format!(
+                        "{known} / {total} {}{}",
+                        tr("files already imported"),
+                        on_day(imported.as_deref())
+                    ),
+                    None,
+                ));
+            }
+
+            let previews = gtk::Box::new(gtk::Orientation::Horizontal, TILE_GAP);
+            previews.set_valign(gtk::Align::Center);
+            // A cell that can be narrower than its previews: only those
+            // that fit are shown, and a narrow window is not forced wider.
+            let preview_cell = gtk::ScrolledWindow::new();
+            preview_cell.set_policy(gtk::PolicyType::External, gtk::PolicyType::Never);
+            preview_cell.set_child(Some(&previews));
+            preview_cell.set_hexpand(true);
+            preview_cell.set_valign(gtk::Align::Center);
+            preview_cell.set_size_request(
+                MIN_PREVIEWS * (PREVIEW_SIZE + TILE_GAP) - TILE_GAP,
+                PREVIEW_SIZE,
+            );
+
+            let album = gtk::Label::new(None);
+            let album_tag = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+            album_tag.add_css_class("album-tag");
+            album_tag.set_valign(gtk::Align::Center);
+            album_tag.set_halign(gtk::Align::Start);
+            // A line partly imported into an album goes on into it.
+            let already_in = album_holding(&holding);
+            if let Some(name) = already_in {
+                album.set_text(name);
+            }
+            album_tag.set_visible(already_in.is_some());
+            album_tag.append(&album);
+            let unassign = gtk::Button::from_icon_name("window-close-symbolic");
+            unassign.add_css_class("flat");
+            unassign.add_css_class("circular");
+            unassign.set_tooltip_text(Some(&tr("Take this line out of the album")));
+            let sender = self.sender.clone();
+            unassign.connect_clicked(move |_| post(&sender, Message::UnassignAlbum(row)));
+            album_tag.append(&unassign);
+
+            wanted.push(previews_new_first(&group.files, &imported_files));
+            lines.push(ImportLine {
+                light_previews: imported_files,
+                files: group.files,
+                check,
+                album,
+                album_tag,
+                previews,
+                preview_cell,
+                day,
+                place,
+                order: (group.day, group.position.map(PlaceKey::of), known == total),
+                words,
+            });
+        }
+        let table = gtk::Grid::new();
+        table.set_row_spacing(12);
+        table.set_column_spacing(12);
+        if !lines.is_empty() {
+            self.import.lines.append(&table);
+        }
+        // An armed brush takes the next click or drag over the lines;
+        // otherwise a click ticks or unticks a line, and a drag does the
+        // same to every line it passes over.
+        let paint = gtk::GestureDrag::new();
+        paint.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let armed = self.import.brush_armed.clone();
+        let field = self.import.brush_name.clone();
+        let sender = self.sender.clone();
+        paint.connect_drag_begin(move |paint, across, down| {
+            // A click on the lines does not take the focus by itself: the
+            // field is left here, which arms the brush.
+            if let Some(root) = field.root()
+                && root
+                    .focus()
+                    .is_some_and(|focused| focused.is_ancestor(&field))
+            {
+                root.set_focus(gtk::Widget::NONE);
+            }
+            if armed.get() {
+                paint.set_state(gtk::EventSequenceState::Claimed);
+                post(&sender, Message::PaintAlbum(down));
+            } else {
+                // Not claimed: a box or a cross under the pointer keeps its
+                // click, and takes the stroke away.
+                post(
+                    &sender,
+                    Message::SelectStroke {
+                        begins_at: Some(across),
+                        down,
+                    },
+                );
+            }
+        });
+        let armed = self.import.brush_armed.clone();
+        let sender = self.sender.clone();
+        paint.connect_drag_update(move |paint, _, moved| {
+            if let Some((_, start)) = paint.start_point() {
+                let down = start + moved;
+                post(
+                    &sender,
+                    if armed.get() {
+                        Message::PaintAlbum(down)
+                    } else {
+                        Message::SelectStroke {
+                            begins_at: None,
+                            down,
+                        }
+                    },
+                );
+            }
+        });
+        // One stroke per name typed.
+        let armed = self.import.brush_armed.clone();
+        let hint = self.import.brush_hint.clone();
+        paint.connect_drag_end(move |_, _, _| {
+            if armed.replace(false) {
+                hint.set_text(&brush_hint_for(""));
+            }
+        });
+        table.add_controller(paint);
+        let service = self.settings.place_service();
+        let naming = (!places.is_empty() && !service.is_empty())
+            .then(|| self.library_root())
+            .flatten();
+        if naming.is_some() {
+            let attribution = left_label(
+                &format!("{} {ATTRIBUTION}", tr("Place names")),
+                Some("dim-label"),
+            );
+            attribution.set_xalign(1.0);
+            self.import.lines.append(&attribution);
+        }
+        let round = {
+            let mut state = self.state.borrow_mut();
+            state.import_lines = lines;
+            state.import_table = table;
+            state.scan_round
+        };
+        self.arrange_import_lines();
+        tasks::spawn_previews(self.sender.clone(), round, wanted);
+        if let Some(root) = naming {
+            let language = self.place_language();
+            tasks::spawn_place_names(self.sender.clone(), round, root, service, language, places);
+        }
+        self.selection_changed();
+    }
+
+    /// Shows, under the album name being typed, the existing albums whose
+    /// name holds it.
+    fn suggest_albums(&self) {
+        let typed = self.import.brush_name.text().trim().to_lowercase();
+        let mut names: Vec<String> = self
+            .albums()
+            .iter()
+            .filter_map(|album| album.target.name().map(str::to_string))
+            .collect();
+        names.sort_by_key(|name| name.to_lowercase());
+        names.dedup();
+        let names = matching_albums(&names, &typed);
+        clear(&self.import.album_choices);
+        if names.is_empty()
+            || !self.import.brush_name.has_focus()
+                && !self
+                    .import
+                    .brush_name
+                    .first_child()
+                    .is_some_and(|text| text.has_focus())
+        {
+            self.import.album_popover.popdown();
+            return;
+        }
+        for name in names {
+            let choice = gtk::Button::new();
+            choice.set_child(Some(&left_label(&name, None)));
+            choice.add_css_class("flat");
+            let field = self.import.brush_name.clone();
+            choice.connect_clicked(move |_| {
+                field.set_text(&name);
+                field.set_position(-1);
+            });
+            self.import.album_choices.append(&choice);
+        }
+        self.import.album_popover.popup();
+    }
+
+    /// Puts the lines of the Import page in the order chosen.
+    fn arrange_import_lines(&self) {
+        let state = self.state.borrow();
+        let table = &state.import_table;
+        while let Some(cell) = table.first_child() {
+            table.remove(&cell);
+        }
+        let by_place = self.settings.import_by_place();
+        let keys: Vec<LineOrder> = state.import_lines.iter().map(|line| line.order).collect();
+        for (row, index) in line_order(&keys, by_place).into_iter().enumerate() {
+            let line = &state.import_lines[index];
+            // What the lines are sorted by comes first, in bold.
+            let (first, second) = if by_place {
+                (&line.place, &line.day)
+            } else {
+                (&line.day, &line.place)
+            };
+            first.add_css_class("heading");
+            second.remove_css_class("heading");
+            line.words.reorder_child_after(first, gtk::Widget::NONE);
+            line.words.reorder_child_after(second, Some(first));
+            let row = row as i32;
+            table.attach(&line.check, 0, row, 1, 1);
+            table.attach(&line.words, 1, row, 1, 1);
+            table.attach(&line.preview_cell, 2, row, 1, 1);
+            table.attach(&line.album_tag, 3, row, 1, 1);
+        }
+        // Tells how wide the column of the previews is, and when it changes.
+        let room = gtk::DrawingArea::new();
+        room.set_hexpand(true);
+        let sender = self.sender.clone();
+        room.connect_resize(move |_, width, _| post(&sender, Message::PreviewRoom(width)));
+        table.attach(&room, 2, state.import_lines.len() as i32, 1, 1);
+    }
+
+    /// Shows as many previews of a line as there is room for.
+    fn fit_previews(previews: &gtk::Box, room: i32) {
+        let tiles: Vec<gtk::Widget> =
+            std::iter::successors(previews.first_child(), |tile| tile.next_sibling()).collect();
+        // Those still to import come first in the line.
+        let new = tiles
+            .iter()
+            .take_while(|tile| !tile.has_css_class("imported-preview"))
+            .count();
+        let shown = shown_new_first(new, tiles.len() - new, room);
+        for (index, tile) in tiles.iter().enumerate() {
+            tile.set_visible(shown.contains(&index));
+        }
+    }
+
+    /// The ticked lines, each with the album it names if it names one.
+    fn selected_batches(&self) -> Vec<Batch> {
+        self.state
+            .borrow()
+            .import_lines
+            .iter()
+            .filter(|line| line.check.is_active())
+            .map(|line| {
+                let name = line.album.text().trim().to_string();
+                Batch {
+                    // The album is optional: without one, photos are filed by day.
+                    album: (!name.is_empty()).then_some(name),
+                    files: line.files.clone(),
+                }
+            })
+            .collect()
+    }
+
+    /// Updates what the Import page says about what will be imported.
+    fn selection_changed(&self) {
+        let batches = self.selected_batches();
+        let files = || batches.iter().flat_map(|batch| &batch.files);
+        let count = files().count();
+        self.import
+            .start
+            .set_sensitive(count > 0 && self.library_root().is_some());
+        if count == 0 {
+            self.import.destination.set_text("");
+            return;
+        }
+        let Some(root) = self.library_root() else {
+            self.import
+                .destination
+                .set_text(&tr("Choose the working drive first, from Home."));
+            return;
+        };
+        self.import.destination.set_text(&format!(
+            "{count} {}, {}\n{} {}",
+            tr("files"),
+            glib::format_size(files().map(|file| file.size).sum()),
+            tr("Goes to"),
+            root.display(),
+        ));
+    }
+
+    /// Starts importing the ticked lines. Unless `as_it_is`, an album name
+    /// typed but given to none of them is asked about first.
+    fn start_import(&self, as_it_is: bool) {
+        let batches = self.selected_batches();
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let count: usize = batches.iter().map(|batch| batch.files.len()).sum();
+        if count == 0 {
+            return;
+        }
+        let albums: Vec<&str> = batches
+            .iter()
+            .filter_map(|batch| batch.album.as_deref())
+            .collect();
+        let mut warnings: Vec<String> = Vec::new();
+        if let Some((_, _, worries)) = &self.state.borrow().health
+            && !worries.is_empty()
+        {
+            let said: Vec<String> = worries.iter().map(worry_text).collect();
+            warnings.push(format!(
+                "{} {}",
+                tr("The working drive reports a problem with its health:"),
+                said.join("; ")
+            ));
+        }
+        if let Some(name) = forgotten_album(&self.import.brush_name.text(), &albums) {
+            warnings.push(format!(
+                "{} “{name}” {}",
+                tr("The album"),
+                tr("is not assigned to any line to import.")
+            ));
+        }
+        let left_out = {
+            let state = self.state.borrow();
+            let lines: Vec<(bool, String)> = state
+                .import_lines
+                .iter()
+                .map(|line| (line.check.is_active(), line.album.text().to_string()))
+                .collect();
+            albums_left_out(&lines)
+        };
+        if !left_out.is_empty() {
+            warnings.push(format!(
+                "{} {}",
+                tr("Lines assigned to an album are not selected, and will not be imported:"),
+                left_out.join(", ")
+            ));
+        }
+        if !as_it_is && !warnings.is_empty() {
+            let (cancel, accept) = (tr("Cancel"), tr("Import anyway"));
+            let dialog = gtk::AlertDialog::builder()
+                .message(warnings.join("\n\n"))
+                .detail(tr(
+                    "Cancel to go back to the list. An album name goes to the lines you click after typing it, and only ticked lines are imported; lines without an album are filed by day.",
+                ))
+                .buttons([cancel.as_str(), accept.as_str()])
+                .cancel_button(0)
+                .default_button(0)
+                .modal(true)
+                .build();
+            let sender = self.sender.clone();
+            dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |answer| {
+                if matches!(answer, Ok(1)) {
+                    post(&sender, Message::StartImportAsItIs);
+                }
+            });
+            return;
+        }
+        for name in batches.iter().filter_map(|batch| batch.album.as_ref()) {
+            if let Err(error) = validate_album_name(name) {
+                self.import.status.set_text(&error.to_string());
+                return;
+            }
+        }
+        let source = self.state.borrow().scanned.clone();
+        self.import
+            .status
+            .set_text(&tr("Import started. Follow it in Tasks, at the bottom."));
+        self.launch_import(
+            root,
+            source,
+            batches,
+            self.settings.delete_from_card_default(),
+        );
+    }
+
+    /// Starts an import as a task. `delete_wanted` is whether its files are
+    /// to be deleted from the origin afterwards, where that is possible.
+    fn launch_import(
+        &self,
+        root: PathBuf,
+        source: Option<Source>,
+        batches: Vec<Batch>,
+        delete_wanted: bool,
+    ) {
+        let count: usize = batches.iter().map(|batch| batch.files.len()).sum();
+        // Nothing can be deleted from a write-protected source: the choice
+        // is not offered, and says why.
+        let protected = source
+            .as_ref()
+            .is_some_and(|source| self.checked(rangee_core::platform::is_read_only(&source.path)));
+        // Only a card may start with deletion ticked; a folder never does.
+        let from_card = source.as_ref().is_some_and(|source| source.card);
+        let delete_after = Arc::new(AtomicBool::new(from_card && !protected && delete_wanted));
+        let title = format!("{} — {count} {}", tr("Import"), tr("files"));
+        let (task, cancel) = self.add_task(&title, Some(delete_after.clone()), true);
+        if protected
+            && let Some(check) = self
+                .state
+                .borrow()
+                .tasks
+                .get(&task)
+                .and_then(|widgets| widgets.delete_check.as_ref())
+        {
+            check.set_sensitive(false);
+            check.set_label(Some(&format!(
+                "{} — {}",
+                tr("Delete files from the origin once copied and verified"),
+                tr(
+                    "not possible: the origin is write-protected (on a card, check the lock switch)"
+                ),
+            )));
+        }
+        if let (Some(source), Some(widgets)) =
+            (source, self.state.borrow_mut().tasks.get_mut(&task))
+        {
+            widgets.plan = Some(Plan {
+                root: root.clone(),
+                work: Work::Import {
+                    source,
+                    batches: batches
+                        .iter()
+                        .map(|batch| {
+                            (
+                                batch.album.clone(),
+                                batch.files.iter().map(|file| file.path.clone()).collect(),
+                            )
+                        })
+                        .collect(),
+                    delete_after: delete_after.clone(),
+                },
+            });
+        }
+        self.log_line(&title);
+        tasks::spawn_import(
+            self.sender.clone(),
+            task,
+            root,
+            batches,
+            cancel,
+            delete_after,
+        );
+    }
+
+    // ----- verify --------------------------------------------------------
+
+    fn fill_verify(&self) {
+        let albums: Vec<AlbumTarget> = self.albums().into_iter().map(|a| a.target).collect();
+        let mut names = vec![tr("The whole drive")];
+        names.extend(albums.iter().map(AlbumTarget::relative_path));
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        self.verify
+            .scope
+            .set_model(Some(&gtk::StringList::new(&names)));
+        self.verify
+            .resume
+            .set_sensitive(self.settings.verify_started().is_some());
+        self.state.borrow_mut().verify_albums = albums;
+    }
+
+    fn start_verify(&self) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let all = self.state.borrow().verify_albums.clone();
+        // Entry 0 of the list is the whole drive.
+        let chosen = self.verify.scope.selected() as usize;
+        let albums = match chosen.checked_sub(1).and_then(|index| all.get(index)) {
+            Some(album) => vec![album.clone()],
+            None => all,
+        };
+        let since = if self.verify.resume.is_active() {
+            self.settings.verify_started()
+        } else {
+            let now = rangee_core::now_utc();
+            if let Err(error) = self.settings.set_verify_started(&now) {
+                self.say(&format!("{}: {error}", tr("Could not save the settings")));
+            }
+            None
+        };
+        self.verify.status.set_text(&tr(
+            "Verification started. Follow it in Tasks, at the bottom.",
+        ));
+        self.launch_verify(root, albums, since);
+    }
+
+    /// Starts a verification as a task; files found intact since `since`
+    /// are not read again.
+    fn launch_verify(&self, root: PathBuf, albums: Vec<AlbumTarget>, since: Option<String>) {
+        let title = format!("{} — {} {}", tr("Verify"), albums.len(), tr("albums"));
+        let (task, cancel) = self.add_task(&title, None, true);
+        if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
+            widgets.plan = Some(Plan {
+                root: root.clone(),
+                work: Work::Verify {
+                    albums: albums.iter().map(AlbumTarget::relative_path).collect(),
+                },
+            });
+        }
+        self.log_line(&title);
+        tasks::spawn_verify(self.sender.clone(), task, root, albums, since, cancel);
+    }
+
+    // ----- tasks kept for the next launch --------------------------------
+
+    /// Writes, on their working drive, the running tasks that can start
+    /// again, added to those already waiting there.
+    fn save_unfinished(&self) {
+        let mut by_drive: HashMap<PathBuf, Vec<Unfinished>> = HashMap::new();
+        for task in self.state.borrow().tasks.values() {
+            let (false, Some(plan)) = (task.finished, &task.plan) else {
+                continue;
+            };
+            by_drive
+                .entry(plan.root.clone())
+                .or_default()
+                .push(match &plan.work {
+                    Work::Import {
+                        source,
+                        batches,
+                        delete_after,
+                    } => Unfinished::Import {
+                        source: source.path.clone(),
+                        card: source.card,
+                        delete_after: delete_after.load(Ordering::Relaxed),
+                        batches: batches.clone(),
+                    },
+                    Work::Verify { albums } => Unfinished::Verify {
+                        albums: albums.clone(),
+                    },
+                });
+        }
+        for (root, mut tasks) in by_drive {
+            let saved = resume::read(&root).and_then(|mut waiting| {
+                waiting.append(&mut tasks);
+                resume::save(&root, &waiting)
+            });
+            if let Err(error) = saved {
+                self.say(&format!(
+                    "{}: {error}",
+                    tr("Could not keep the tasks for the next launch")
+                ));
+            }
+        }
+    }
+
+    /// Starts again the tasks of a drive that quitting stopped. An import
+    /// whose origin is not plugged in keeps waiting.
+    fn resume_unfinished(&self, root: &Path) {
+        let waiting = match resume::read(root) {
+            Ok(waiting) => waiting,
+            Err(error) => return self.say(&error.to_string()),
+        };
+        let mut still_waiting = Vec::new();
+        for task in waiting {
+            match task {
+                Unfinished::Import { ref source, .. } if !source.is_dir() => {
+                    self.say(&format!(
+                        "{} {}",
+                        tr("An import waits to be resumed. Plug in its origin, then open the working drive again:"),
+                        source.display()
+                    ));
+                    still_waiting.push(task);
+                }
+                Unfinished::Import {
+                    source,
+                    card,
+                    delete_after,
+                    batches,
+                } => {
+                    self.say(&format!(
+                        "{} {}",
+                        tr("Resuming the import from"),
+                        source.display()
+                    ));
+                    tasks::spawn_resume_import(
+                        self.sender.clone(),
+                        root.to_path_buf(),
+                        source,
+                        card,
+                        delete_after,
+                        batches,
+                        self.settings
+                            .borrow_positions()
+                            .then(|| self.longest_borrow()),
+                    );
+                }
+                Unfinished::Verify { albums } => {
+                    let albums: Vec<AlbumTarget> = albums
+                        .iter()
+                        .filter_map(|path| AlbumTarget::from_relative_path(path))
+                        .collect();
+                    self.launch_verify(root.to_path_buf(), albums, self.settings.verify_started());
+                }
+            }
+        }
+        if let Err(error) = resume::save(root, &still_waiting) {
+            self.say(&error.to_string());
+        }
+    }
+
+    // ----- other programs ------------------------------------------------
+
+    /// The file to look at of each selected photo.
+    fn selected_files(&self) -> Vec<PathBuf> {
+        let Some(root) = self.library_root() else {
+            return Vec::new();
+        };
+        selected_rows(&self.photo_selection)
+            .iter()
+            .map(|row| {
+                let photo = &row.borrow::<ListedPhoto>().photo;
+                root.join(&photo.album).join(&photo.viewable_file)
+            })
+            .collect()
+    }
+
+    /// The files of the selected photo: the picture and, when there is one,
+    /// the raw file. Of several selected photos, the first.
+    fn files_of_selected_photo(&self) -> Vec<PathBuf> {
+        let (Some(root), Some(row)) = (
+            self.library_root(),
+            selected_rows(&self.photo_selection).into_iter().next(),
+        ) else {
+            return Vec::new();
+        };
+        let photo = &row.borrow::<ListedPhoto>().photo;
+        let album = root.join(&photo.album);
+        let mut files = vec![album.join(&photo.viewable_file)];
+        if photo.preferred_file != photo.viewable_file {
+            files.push(album.join(&photo.preferred_file));
+        }
+        files
+    }
+
+    /// The file of the selected photo that suits an action.
+    fn selected_file(&self, action: OpenWith) -> Option<PathBuf> {
+        let root = self.library_root()?;
+        // Of several selected photos, the first is the one acted on.
+        let row = selected_rows(&self.photo_selection).into_iter().next()?;
+        let photo = &row.borrow::<ListedPhoto>().photo;
+        // A raw developer gets the raw file; the others get the JPEG, which
+        // every program reads.
+        let file = match action {
+            OpenWith::Raw => &photo.preferred_file,
+            OpenWith::Here | OpenWith::Edit | OpenWith::View => &photo.viewable_file,
+        };
+        Some(root.join(&photo.album).join(file))
+    }
+
+    /// Shows a photo in the viewer, in place of the list.
+    fn view(&self, path: PathBuf) {
+        self.state.borrow_mut().viewing = Some(path.clone());
+        self.zoom.reset();
+        self.photo_stack.set_visible_child_name("viewer");
+        self.viewer.grab_focus();
+        if is_film(&path) {
+            self.picture.set_paintable(gdk::Paintable::NONE);
+            self.film.set_file(Some(&gio::File::for_path(&path)));
+            self.viewer_stack.set_visible_child_name("film");
+        } else {
+            // A film left there would go on playing, and be heard.
+            self.film.set_file(gio::File::NONE);
+            self.viewer_stack.set_visible_child_name("photo");
+            tasks::spawn_load_photo(self.sender.clone(), path);
+        }
+    }
+
+    /// Shows in the viewer the version of the selected photo that is asked
+    /// for, `camera` being the file the camera made, and says which it is.
+    fn view_version(&self, camera: PathBuf) {
+        let exports = selected_rows(&self.photo_selection)
+            .first()
+            .and_then(|row| {
+                let key = picture_key(&row.borrow::<ListedPhoto>().photo);
+                self.exports.borrow().get(&key).cloned()
+            })
+            .unwrap_or_default();
+        let shown = self.state.borrow().version;
+        self.render_button
+            .set_visible(exports.is_empty() && self.to_render().is_some());
+        self.render_button.set_sensitive(true);
+        self.render_button.set_label(&tr("Render with darktable"));
+        let text = version_text(shown, &exports);
+        self.viewer_version.set_visible(text.is_some());
+        self.viewer_version.set_text(&text.unwrap_or_default());
+        let path = match (exports.get(shown), self.selected_album_dir()) {
+            (Some(export), Some(album)) => album.join(export),
+            _ => camera,
+        };
+        self.view(path);
+    }
+
+    /// What darktable can render of the selected photo: how to start it,
+    /// and the file of the photo it keeps edit steps for. `None` when
+    /// darktable cannot be started from here or keeps nothing for it.
+    fn to_render(&self) -> Option<(Vec<String>, String)> {
+        let rows = selected_rows(&self.photo_selection);
+        let photo = &rows.first()?.borrow::<ListedPhoto>().photo;
+        let wanted = rangee_core::xmp::sidecar_name(&photo.preferred_file);
+        let has_steps = self
+            .other_sidecars
+            .borrow()
+            .get(&picture_key(photo))
+            .is_some_and(|names| names.contains(&wanted));
+        if !has_steps {
+            return None;
+        }
+        let command = self.darktable.get_or_init(crate::darktable::command);
+        Some((command.clone()?, photo.preferred_file.clone()))
+    }
+
+    /// Asks darktable for a copy of the photo in the viewer, with its
+    /// edits. It is written where darktable exports, and is from then on
+    /// an exported copy like any other.
+    fn render_with_darktable(&self) {
+        let (Some((command, file)), Some(album_dir)) =
+            (self.to_render(), self.selected_album_dir())
+        else {
+            return;
+        };
+        let rows = selected_rows(&self.photo_selection);
+        let Some(row) = rows.first() else {
+            return;
+        };
+        let photo = picture_key(&row.borrow::<ListedPhoto>().photo);
+        self.render_button.set_sensitive(false);
+        self.render_button.set_label(&tr("Rendering…"));
+        let place = crate::darktable::export_place(&file);
+        tasks::spawn_render(self.sender.clone(), command, album_dir, photo, file, place);
+    }
+
+    /// Takes in the copy darktable rendered: the master learns of it, and
+    /// the viewer shows it if it is still on that photo.
+    fn rendered(&self, photo: (String, String), result: Result<String, String>) {
+        let place = match result {
+            Ok(place) => place,
+            Err(error) => {
+                self.say(&format!("{}: {error}", tr("darktable could not render")));
+                self.render_button.set_sensitive(true);
+                self.render_button.set_label(&tr("Render with darktable"));
+                return;
+            }
+        };
+        if let Some(album) = AlbumTarget::from_relative_path(&photo.0) {
+            let noted = match self.state.borrow_mut().library.as_mut() {
+                Some(library) => library.note_kept_by_other_software(&album),
+                None => Ok(()),
+            };
+            self.checked(noted);
+        }
+        self.exports
+            .borrow_mut()
+            .entry(photo.clone())
+            .or_default()
+            .push(place);
+        let rows = selected_rows(&self.photo_selection);
+        let still_shown = self.viewer_shown()
+            && rows
+                .first()
+                .is_some_and(|row| picture_key(&row.borrow::<ListedPhoto>().photo) == photo);
+        if still_shown && let Some(camera) = self.selected_file(OpenWith::Here) {
+            self.state.borrow_mut().version = 0;
+            self.view_version(camera);
+        }
+    }
+
+    /// The folder of the album of the first selected photo.
+    fn selected_album_dir(&self) -> Option<PathBuf> {
+        let root = self.library_root()?;
+        let row = selected_rows(&self.photo_selection).into_iter().next()?;
+        Some(root.join(&row.borrow::<ListedPhoto>().photo.album))
+    }
+
+    /// Goes to the next version of the photo in the viewer, and back to
+    /// the first after the last.
+    fn next_version(&self) {
+        if !self.viewer_shown() {
+            return;
+        }
+        let versions = selected_rows(&self.photo_selection)
+            .first()
+            .and_then(|row| {
+                let key = picture_key(&row.borrow::<ListedPhoto>().photo);
+                self.exports.borrow().get(&key).map(Vec::len)
+            })
+            .unwrap_or(0)
+            + 1;
+        let Some(camera) = self.selected_file(OpenWith::Here) else {
+            return;
+        };
+        {
+            let mut state = self.state.borrow_mut();
+            state.version = (state.version + 1) % versions;
+        }
+        self.view_version(camera);
+    }
+
+    /// Shows the selected photos side by side, in place of the list. The
+    /// first is the chosen one, which the keys act on.
+    fn compare_selected(&self) {
+        use crate::compare::{Compared, FEWEST, MOST, edge_for};
+        if self.stack.visible_child_name().as_deref() != Some("photos")
+            || self.photo_stack.visible_child_name().as_deref() != Some("list")
+        {
+            return;
+        }
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let photos: Vec<Compared> = {
+            let pictures = self.pictures.borrow();
+            selected_rows(&self.photo_selection)
+                .iter()
+                .map(|row| {
+                    let photo = &row.borrow::<ListedPhoto>().photo;
+                    let key = picture_key(photo);
+                    let small = pictures
+                        .jpegs
+                        .get(&key.0)
+                        .and_then(|album| album.get(&key.1))
+                        .filter(|jpeg| !jpeg.is_empty())
+                        .and_then(|jpeg| gdk::Texture::from_bytes(jpeg).ok());
+                    Compared {
+                        key,
+                        name: photo.stem.clone(),
+                        path: root.join(&photo.album).join(&photo.viewable_file),
+                        small,
+                    }
+                })
+                .collect()
+        };
+        if !(FEWEST..=MOST).contains(&photos.len()) {
+            self.say(&tr("Select from 2 to 16 photos to compare them"));
+            return;
+        }
+        if photos.iter().any(|photo| is_film(&photo.path)) {
+            self.say(&tr("Films cannot be compared: unselect them first"));
+            return;
+        }
+        let round = self.compare_round.get() + 1;
+        self.compare_round.set(round);
+        let paths = photos.iter().map(|photo| photo.path.clone()).collect();
+        let edge = edge_for(photos.len());
+        self.compare.show(photos);
+        self.photo_stack.set_visible_child_name("compare");
+        self.select_only(&self.compare.chosen_key().into_iter().collect::<Vec<_>>());
+        self.show_compared();
+        tasks::spawn_load_compared(self.sender.clone(), round, paths, edge);
+    }
+
+    /// Writes on each photo compared its stars and whether it is marked.
+    fn show_compared(&self) {
+        let marked: HashSet<(String, String)> = self
+            .listed_rows()
+            .iter()
+            .filter(|row| row.borrow::<ListedPhoto>().photo.marked)
+            .map(|row| picture_key(&row.borrow::<ListedPhoto>().photo))
+            .collect();
+        let said = self.said.borrow();
+        self.compare.for_each_pane(|pane| {
+            show_said(
+                &pane.stars,
+                said.get(&pane.key),
+                self.own_stars_of(&pane.key),
+            );
+            pane.trash.set_visible(marked.contains(&pane.key));
+        });
+    }
+
+    /// Selects these photos of the list and no other.
+    fn select_only(&self, keys: &[(String, String)]) {
+        self.photo_selection.unselect_all();
+        for (index, row) in self.listed_rows().iter().enumerate() {
+            if keys.contains(&picture_key(&row.borrow::<ListedPhoto>().photo)) {
+                self.photo_selection.select_item(index as u32, false);
+            }
+        }
+    }
+
+    /// Goes back to the list, the photos that were compared selected again.
+    fn close_compare(&self) {
+        if self.photo_stack.visible_child_name().as_deref() != Some("compare") {
+            return;
+        }
+        let compared = self.compare.keys();
+        self.compare.clear();
+        self.photo_stack.set_visible_child_name("list");
+        self.select_only(&compared);
+        self.photo_grid.grab_focus();
+    }
+
+    fn close_viewer(&self) {
+        self.state.borrow_mut().viewing = None;
+        self.compare.clear();
+        self.photo_stack.set_visible_child_name("list");
+        // A decoded photo is large: it is not kept once out of sight. A
+        // film stops with it.
+        self.picture.set_paintable(gdk::Paintable::NONE);
+        self.film.set_file(gio::File::NONE);
+    }
+
+    fn viewer_shown(&self) -> bool {
+        self.photo_stack.visible_child_name().as_deref() == Some("viewer")
+    }
+
+    /// Does one of the actions on the selected photo.
+    fn open_photo(&self, action: OpenWith) {
+        if self.stack.visible_child_name().as_deref() != Some("photos") {
+            return;
+        }
+        let Some(path) = self.selected_file(action) else {
+            self.say(&tr("Select a photo first"));
+            return;
+        };
+        if action == OpenWith::Here {
+            self.state.borrow_mut().version = 0;
+            self.view_version(path);
+            return;
+        }
+        let Some(program) = chosen_program(&self.settings, action) else {
+            self.say(&format!(
+                "{}: {}",
+                action_name(action),
+                tr("no installed program reads such files")
+            ));
+            return;
+        };
+        match program.launch(&[gio::File::for_path(&path)], gio::AppLaunchContext::NONE) {
+            Ok(()) => self.say(&format!(
+                "{} {}: {}",
+                tr("Opened in"),
+                program.name(),
+                path.display()
+            )),
+            Err(error) => self.say(&format!(
+                "{} {}: {error}",
+                tr("Could not start"),
+                program.name()
+            )),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn file(name: &str) -> SourceFile {
+        SourceFile {
+            path: PathBuf::from(name),
+            name: name.to_string(),
+            size: 1,
+            modified: std::time::SystemTime::UNIX_EPOCH,
+            kind: Kind::of(name),
+            taken_at: chrono::NaiveDateTime::default(),
+            dated: true,
+            position: None,
+            position_borrowed: false,
+        }
+    }
+
+    #[test]
+    fn the_selection_is_counted_when_it_holds_several_photos() {
+        assert_eq!(selected_text(0), None);
+        assert_eq!(selected_text(1), None);
+        assert_eq!(selected_text(12).as_deref(), Some("12 selected"));
+    }
+
+    #[test]
+    fn people_are_listed_named_first_then_groups_then_the_rest() {
+        let people = People {
+            named: vec![
+                rangee_core::library_db::NamedPerson {
+                    name: "Lou".to_string(),
+                    faces: 4,
+                    maybe: 0,
+                },
+                rangee_core::library_db::NamedPerson {
+                    name: "Sarah".to_string(),
+                    faces: 9,
+                    maybe: 2,
+                },
+            ],
+            groups: vec![(0, 5), (1, 1), (2, 1)],
+            set_aside: 3,
+        };
+        let lines: Vec<(String, Option<u64>, Option<Place>)> = people_lines(&people)
+            .into_iter()
+            .map(|line| (line.label, line.photos, line.place))
+            .collect();
+        let line = |label: &str, faces: u64, set: FaceSet| {
+            (label.to_string(), Some(faces), Some(Place::Faces(set)))
+        };
+        assert_eq!(
+            lines,
+            [
+                line("Lou", 4, FaceSet::Person("Lou".to_string())),
+                line("Sarah (+2 ?)", 9, FaceSet::Person("Sarah".to_string())),
+                line("Not named 1", 5, FaceSet::Group(0)),
+                line("Like no other", 2, FaceSet::Alone),
+                line("Set aside", 3, FaceSet::SetAside),
+            ]
+        );
+        assert!(people_lines(&People::default()).is_empty());
+    }
+
+    #[test]
+    fn a_running_task_tells_what_is_left_and_when_it_ends() {
+        let at = |day, hour, minute| {
+            chrono::NaiveDate::from_ymd_opt(2026, 12, day)
+                .unwrap()
+                .and_hms_opt(hour, minute, 0)
+                .unwrap()
+        };
+        let minutes = |minutes: u64| Duration::from_secs(minutes * 60);
+        // A quarter done in ten minutes: thirty more.
+        assert_eq!(time_left(minutes(10), 0.25), Some(minutes(30)));
+        assert_eq!(
+            task_times(minutes(10), Some(0.25), at(17, 14, 0)),
+            "Elapsed 0:10:00 — about 0:30:00 left, ends about 14:30"
+        );
+        // Past midnight, the day is told.
+        assert_eq!(
+            task_times(minutes(90), Some(0.25), at(17, 22, 0)),
+            "Elapsed 1:30:00 — about 4:30:00 left, ends about 2026-12-18 02:30"
+        );
+    }
+
+    #[test]
+    fn a_task_that_cannot_be_estimated_only_tells_its_time() {
+        let now = chrono::NaiveDate::from_ymd_opt(2026, 12, 17)
+            .unwrap()
+            .and_hms_opt(14, 0, 0)
+            .unwrap();
+        let seconds = Duration::from_secs;
+        assert_eq!(task_times(seconds(75), Some(0.0), now), "Elapsed 0:01:15");
+        assert_eq!(task_times(seconds(1), Some(0.5), now), "Elapsed 0:00:01");
+        assert_eq!(task_times(seconds(3725), None, now), "Took 1:02:05");
+    }
+
+    #[test]
+    fn typing_an_album_name_offers_the_existing_ones_that_hold_it() {
+        let names: Vec<String> = ["Concert Paris", "Salon", "Salon du livre"]
+            .map(str::to_string)
+            .into();
+        assert_eq!(matching_albums(&names, "sal"), ["Salon", "Salon du livre"]);
+        assert_eq!(matching_albums(&names, "paris"), ["Concert Paris"]);
+        // A name typed in full is not offered again, only longer ones.
+        assert_eq!(matching_albums(&names, "salon"), ["Salon du livre"]);
+        assert!(matching_albums(&names, "").is_empty());
+        assert!(matching_albums(&names, "zoo").is_empty());
+    }
+
+    #[test]
+    fn deleting_an_album_warns_about_the_photos_it_holds() {
+        assert_eq!(
+            deletion_warning(0),
+            "The album is empty. Its folder is moved to the trash of the drive."
+        );
+        assert!(deletion_warning(1).starts_with("Warning: this album holds 1 photo. "));
+        assert!(deletion_warning(36).starts_with("Warning: this album holds 36 photos. "));
+    }
+
+    #[test]
+    fn moving_photos_says_how_many_and_which_stayed() {
+        assert_eq!(moved_summary(1, &[], "Best"), "1 photo moved to Best");
+        assert_eq!(
+            moved_summary(2, &["DSCF0001".to_string()], "Best"),
+            "2 photos moved to Best. Left where they were, a photo of that name being there already: DSCF0001"
+        );
+    }
+
+    #[test]
+    fn what_was_done_about_the_trash_is_said_in_one_line() {
+        assert_eq!(
+            trashed_summary(1, &[]),
+            "1 photo moved to the trash of its album"
+        );
+        assert_eq!(
+            trashed_summary(2, &["DSCF0001".to_string()]),
+            "2 photos moved to the trash of their album. Left in the album, the trash holding a photo of that name already: DSCF0001"
+        );
+        assert_eq!(
+            restored_summary(0, &["DSCF0001".to_string(), "DSCF0002".to_string()]),
+            "0 photos put back from the trash. Left in the trash, the album holding a photo of that name again: DSCF0001, DSCF0002"
+        );
+        assert_eq!(
+            emptied_summary(3, "80 MB"),
+            "3 photos deleted from the trash (80 MB)"
+        );
+        assert_eq!(
+            emptying_warning(1, "24 MB"),
+            "1 photo will be deleted from the drive (24 MB). It cannot be taken back afterwards."
+        );
+        assert_eq!(
+            emptying_warning(2, "48 MB"),
+            "2 photos will be deleted from the drive (48 MB). They cannot be taken back afterwards."
+        );
+    }
+
+    #[test]
+    fn the_card_of_a_drive_tells_its_health_in_one_line() {
+        let health = Health {
+            failing: false,
+            bad_sectors: 8,
+            failing_attributes: 0,
+            failed_in_the_past: 1,
+            temperature: Some(36.4),
+            powered_on_hours: 34,
+            self_test: "success".to_string(),
+        };
+        assert_eq!(health_summary(&health, &[]), "Health: good — 36 °C");
+        assert_eq!(
+            health_details(&health, &[]),
+            "Damaged areas: 8\n\
+             Measures beyond their limit, now / in the past: 0 / 1\n\
+             Last self-test: success\n\
+             Powered on: 34 h"
+        );
+        let worries = [Worry::MoreBadSectors { before: 0, now: 8 }];
+        let silent = Health {
+            temperature: None,
+            ..health.clone()
+        };
+        assert_eq!(
+            health_summary(&silent, &worries),
+            "Health: problem reported"
+        );
+        assert!(
+            health_details(&health, &worries)
+                .starts_with("more damaged areas than at the last check (0 → 8)\n")
+        );
+    }
+
+    #[test]
+    fn an_estimate_is_told_in_rounded_words() {
+        assert_eq!(how_long(0), "less than a minute");
+        assert_eq!(how_long(59), "less than a minute");
+        assert_eq!(how_long(60), "about 1 min");
+        assert_eq!(how_long(149), "about 2 min");
+        assert_eq!(how_long(150), "about 3 min");
+        assert_eq!(how_long(3599), "about 1 h 00 min");
+        assert_eq!(how_long(2 * 3600 + 5 * 60), "about 2 h 05 min");
+    }
+
+    #[test]
+    fn the_address_of_a_network_folder_is_read_from_its_path() {
+        assert_eq!(
+            network_address(Path::new(
+                "/run/user/1000/gvfs/smb-share:server=nas.local,share=public/Shared Pictures"
+            )),
+            Some("smb://nas.local/public".to_string())
+        );
+        // Other things the system writes there do not get in the way.
+        assert_eq!(
+            network_address(Path::new(
+                "/run/user/1000/gvfs/smb-share:domain=home,server=nas,share=photos,user=me"
+            )),
+            Some("smb://nas/photos".to_string())
+        );
+        assert_eq!(network_address(Path::new("/run/media/me/Photos2026")), None);
+        assert_eq!(
+            network_address(Path::new("/run/user/1000/gvfs/smb-share:server=nas")),
+            None
+        );
+    }
+
+    #[test]
+    fn a_plugged_drive_that_was_never_used_is_not_shown() {
+        let paths = |names: &[&str]| names.iter().map(PathBuf::from).collect::<Vec<_>>();
+        // "/hd" was used before and emptied since; "/usb" is any other disk.
+        assert_eq!(
+            known_drives(paths(&["/hd", "/usb"]), &paths(&["/nas", "/hd"])),
+            paths(&["/hd"])
+        );
+    }
+
+    #[test]
+    fn an_emptied_drive_is_not_also_listed_as_a_working_drive() {
+        let paths = |names: &[&str]| names.iter().map(PathBuf::from).collect::<Vec<_>>();
+        let recents = paths(&["/nas", "/hd", "/unplugged"]);
+        let libraries = paths(&["/nas", "/local"]);
+        // "/hd" is plugged in, and its library was deleted.
+        let shown = working_drives(&recents, &libraries, &paths(&["/hd", "/usb"]));
+        assert_eq!(
+            shown,
+            [
+                &PathBuf::from("/nas"),
+                &PathBuf::from("/unplugged"),
+                &PathBuf::from("/local")
+            ]
+        );
+    }
+
+    #[test]
+    fn the_pie_shows_the_used_share_of_a_drive() {
+        assert_eq!(used_share(400, 100), 0.75);
+        assert_eq!(used_share(400, 400), 0.0);
+        assert_eq!(used_share(0, 0), 0.0);
+        // A file system can report more free than its size; nothing is used.
+        assert_eq!(used_share(100, 150), 0.0);
+    }
+
+    #[test]
+    fn the_label_of_a_photo_tells_it_has_an_xmp_file_and_an_exported_copy() {
+        assert_eq!(formats_label("jpg+raw", true, false), "jpg+raw+xmp");
+        assert_eq!(formats_label("jpg+raw", false, false), "jpg+raw");
+        assert_eq!(formats_label("jpg+raw", true, true), "jpg+raw+xmp+edit");
+        assert_eq!(formats_label("jpg", false, true), "jpg+edit");
+    }
+
+    #[test]
+    fn the_viewer_tells_which_version_it_shows_when_there_are_several() {
+        let exports = ["darktable_exported/DSCF0001.jpg".to_string()];
+        assert_eq!(version_text(0, &[]), None);
+        assert_eq!(
+            version_text(0, &exports).unwrap(),
+            "Exported copy: darktable_exported/DSCF0001.jpg — 1 of 2 — E for the next version"
+        );
+        assert_eq!(
+            version_text(1, &exports).unwrap(),
+            "The camera's photo — 2 of 2 — E for the next version"
+        );
+    }
+
+    #[test]
+    fn the_panel_shows_only_what_the_file_of_other_software_tells() {
+        let found = rangee_core::xmp::OtherSidecar {
+            software: "darktable".to_string(),
+            annotations: Annotations {
+                stars: 3,
+                keywords: vec!["places|Paris".to_string(), "Portrait".to_string()],
+                ..Annotations::default()
+            },
+            edit_steps: vec!["exposure".to_string(), "filmicrgb".to_string()],
+            ..rangee_core::xmp::OtherSidecar::default()
+        };
+        assert_eq!(
+            other_sidecar_lines(&found),
+            [
+                ("Written by".to_string(), "darktable".to_string()),
+                ("Stars".to_string(), "★★★".to_string()),
+                ("Keywords".to_string(), "places|Paris, Portrait".to_string()),
+                ("Edit steps".to_string(), "exposure, filmicrgb".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_author_and_the_rights_are_taken_out_of_the_exif_fields() {
+        let fields = [
+            ("Make".to_string(), "\"FUJIFILM\"".to_string()),
+            ("Artist".to_string(), "\"Someone\"".to_string()),
+            ("Copyright".to_string(), "\"\"".to_string()),
+        ];
+        assert_eq!(
+            credit_lines(&fields),
+            [("Author".to_string(), "Someone".to_string())]
+        );
+    }
+
+    #[test]
+    fn the_size_of_a_photo_in_several_files_tells_each_of_them() {
+        let one = [("jpg".to_string(), 2_000_000)];
+        assert_eq!(size_text(&one), glib::format_size(2_000_000));
+        let two = [
+            ("jpg".to_string(), 2_000_000),
+            ("raw".to_string(), 5_000_000),
+        ];
+        assert_eq!(
+            size_text(&two),
+            format!(
+                "{} (jpg: {} + raw: {})",
+                glib::format_size(7_000_000),
+                glib::format_size(2_000_000),
+                glib::format_size(5_000_000)
+            )
+        );
+        // Several files of a format name it once.
+        let three = [
+            ("jpg".to_string(), 2_000_000),
+            ("jpg".to_string(), 3_000_000),
+            ("raw".to_string(), 5_000_000),
+        ];
+        assert_eq!(
+            size_text(&three),
+            format!(
+                "{} (jpg: {} + {} + raw: {})",
+                glib::format_size(10_000_000),
+                glib::format_size(2_000_000),
+                glib::format_size(3_000_000),
+                glib::format_size(5_000_000)
+            )
+        );
+    }
+
+    #[test]
+    fn the_other_exif_fields_leave_out_what_the_panel_tells_already() {
+        let field = |name: &str| (name.to_string(), "value".to_string());
+        let fields = vec![
+            field("Make"),
+            field("Software"),
+            field("GPSLatitude"),
+            field("Artist"),
+            field("WhiteBalance"),
+        ];
+        assert_eq!(
+            other_fields(fields),
+            [field("Software"), field("WhiteBalance")]
+        );
+    }
+
+    #[test]
+    fn dates_are_a_tree_of_years_months_and_days() {
+        let day = |y, m, d| chrono::NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let lines = date_lines(
+            &[(2026, 5), (2027, 1)],
+            &[(2026, 8, 3), (2026, 9, 2), (2027, 1, 1)],
+            &[
+                (day(2026, 8, 12), 1),
+                (day(2026, 8, 13), 2),
+                (day(2026, 9, 1), 2),
+                (day(2027, 1, 2), 1),
+            ],
+        );
+        let shown: Vec<(i32, Option<Place>)> = lines
+            .into_iter()
+            .map(|line| (line.indent, line.place))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                (0, Some(Place::TakenInYear(2026))),
+                (1, Some(Place::TakenIn(2026, 8))),
+                (2, Some(Place::TakenOn(day(2026, 8, 12)))),
+                (2, Some(Place::TakenOn(day(2026, 8, 13)))),
+                (1, Some(Place::TakenIn(2026, 9))),
+                (2, Some(Place::TakenOn(day(2026, 9, 1)))),
+                (0, Some(Place::TakenInYear(2027))),
+                (1, Some(Place::TakenIn(2027, 1))),
+                (2, Some(Place::TakenOn(day(2027, 1, 2)))),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_folded_category_keeps_its_heading_and_hides_its_lines() {
+        let categories = || {
+            vec![
+                (
+                    Section::Albums,
+                    "Albums".to_string(),
+                    vec![Line::to("Concert (3)".to_string(), Place::Home, 0)],
+                ),
+                (
+                    Section::Dates,
+                    "Dates".to_string(),
+                    vec![Line::to(
+                        "2026-08 (3)".to_string(),
+                        Place::TakenIn(2026, 8),
+                        0,
+                    )],
+                ),
+            ]
+        };
+        let labels = |folded: &[Fold]| -> Vec<String> {
+            panel_lines(categories(), folded)
+                .into_iter()
+                .map(|line| line.label)
+                .collect()
+        };
+        assert_eq!(
+            labels(&[]),
+            ["Albums", "Concert (3)", "Dates", "2026-08 (3)"]
+        );
+        assert_eq!(
+            labels(&[Fold::Category(Section::Albums)]),
+            ["Albums", "Dates", "2026-08 (3)"]
+        );
+        assert_eq!(
+            panel_lines(categories(), &[Fold::Category(Section::Dates)])[2],
+            Line::heading("Dates".to_string(), Section::Dates, true)
+        );
+    }
+
+    #[test]
+    fn a_line_with_lines_under_it_folds_them_away() {
+        let country = |name: &str| Place::TakenAt {
+            country: name.to_string(),
+            city: None,
+            district: None,
+        };
+        let city = |name: &str| Place::TakenAt {
+            country: "France".to_string(),
+            city: Some(name.to_string()),
+            district: None,
+        };
+        let places = || {
+            vec![(
+                Section::Places,
+                "Places".to_string(),
+                vec![
+                    Line::to("France".to_string(), country("France"), 0),
+                    Line::to("Paris".to_string(), city("Paris"), 1),
+                    Line::to("Pigalle".to_string(), Place::Home, 2),
+                    Line::to("Reims".to_string(), city("Reims"), 1),
+                    Line::to("Italy".to_string(), country("Italy"), 0),
+                    Line::to("No position".to_string(), Place::NoPosition, 0),
+                ],
+            )]
+        };
+        let shown = |folded: &[Fold]| -> Vec<(String, Option<bool>)> {
+            panel_lines(places(), folded)
+                .into_iter()
+                .skip(1)
+                .map(|line| (line.label, line.fold.map(|(_, folded)| folded)))
+                .collect()
+        };
+        let line = |label: &str, folded: Option<bool>| (label.to_string(), folded);
+        // Only the lines with lines under them can be folded.
+        assert_eq!(
+            shown(&[]),
+            [
+                line("France", Some(false)),
+                line("Paris", Some(false)),
+                line("Pigalle", None),
+                line("Reims", None),
+                line("Italy", None),
+                line("No position", None),
+            ]
+        );
+        assert_eq!(
+            shown(&[Fold::Under(city("Paris"))]),
+            [
+                line("France", Some(false)),
+                line("Paris", Some(true)),
+                line("Reims", None),
+                line("Italy", None),
+                line("No position", None),
+            ]
+        );
+        // A folded city inside a folded country hides nothing more.
+        assert_eq!(
+            shown(&[Fold::Under(country("France")), Fold::Under(city("Paris"))]),
+            [
+                line("France", Some(true)),
+                line("Italy", None),
+                line("No position", None),
+            ]
+        );
+    }
+
+    #[test]
+    fn albums_given_to_lines_that_are_not_selected_are_noticed() {
+        let line = |selected: bool, album: &str| (selected, album.to_string());
+        assert_eq!(
+            albums_left_out(&[
+                line(true, "Concert"),
+                line(false, "Salon"),
+                line(false, ""),
+                line(false, "Salon"),
+                line(false, "Concert"),
+            ]),
+            ["Salon", "Concert"]
+        );
+        assert!(albums_left_out(&[line(true, "Concert"), line(false, " ")]).is_empty());
+    }
+
+    #[test]
+    fn an_album_name_typed_but_given_to_no_line_is_noticed() {
+        assert_eq!(forgotten_album(" Salon ", &[]).as_deref(), Some("Salon"));
+        assert_eq!(
+            forgotten_album("Salon", &["Concert"]).as_deref(),
+            Some("Salon")
+        );
+        // Given to a line, whatever the case; or nothing typed.
+        assert_eq!(forgotten_album("Salon", &["Concert", "salon"]), None);
+        assert_eq!(forgotten_album("  ", &[]), None);
+    }
+
+    #[test]
+    fn places_are_listed_by_country_city_and_district_with_their_counts() {
+        let named = |country: &str, city: &str, district: &str| {
+            Whereabouts::Named(rangee_core::places::PlaceName {
+                country: country.to_string(),
+                city: city.to_string(),
+                district: district.to_string(),
+            })
+        };
+        let counts = [
+            (Whereabouts::Unnamed, 3),
+            (named("France", "Paris", "Sentier"), 294),
+            (named("France", "Paris", "Pigalle"), 916),
+            (named("France", "Paris", ""), 10),
+            (named("France", "Lyon", "Bellecombe"), 60),
+            (named("France", "", ""), 5),
+            (named("Belgique", "Bruxelles", ""), 7),
+            (Whereabouts::NoPosition, 2),
+        ];
+        let shown: Vec<(String, i32)> = place_lines(&counts, 0, 0)
+            .into_iter()
+            .map(|(name, photos, _, indent)| (format!("{name} ({photos})"), indent))
+            .collect();
+        let expected = [
+            ("Belgique (7)", 0),
+            ("Bruxelles (7)", 1),
+            ("France (1285)", 0),
+            ("Lyon (60)", 1),
+            ("Bellecombe (60)", 2),
+            ("Paris (1220)", 1),
+            ("Pigalle (916)", 2),
+            ("Sentier (294)", 2),
+            ("Not named yet (3)", 0),
+            ("No position (2)", 0),
+        ];
+        assert_eq!(
+            shown,
+            expected.map(|(label, indent)| (label.to_string(), indent))
+        );
+        // Each line leads to its own level.
+        let lines = place_lines(&counts, 0, 0);
+        assert_eq!(lines.len(), 10);
+        assert_eq!(
+            lines[6].2,
+            Place::TakenAt {
+                country: "France".to_string(),
+                city: Some("Paris".to_string()),
+                district: Some("Pigalle".to_string()),
+            }
+        );
+        assert_eq!(lines[9].2, Place::NoPosition);
+    }
+
+    #[test]
+    fn only_the_drive_that_was_active_last_is_made_active_again() {
+        let (named, last) = (PathBuf::from("/named"), PathBuf::from("/last"));
+        let there = |_: &Path| true;
+        let gone = |_: &Path| false;
+        assert_eq!(
+            drive_to_open(None, Some(last.clone()), there),
+            Some(last.clone())
+        );
+        // Unplugged: no drive is active, whatever else is plugged in.
+        assert_eq!(drive_to_open(None, Some(last.clone()), gone), None);
+        assert_eq!(drive_to_open(None, None, there), None);
+        assert_eq!(drive_to_open(Some(&named), Some(last), there), Some(named));
+    }
+
+    #[test]
+    fn a_block_of_the_spinner_shrinks_grows_back_then_rests() {
+        let close = |left: f64, right: f64| (left - right).abs() < 1e-9;
+        assert!(close(block_scale(0.0, 0.0), 1.0));
+        assert!(close(block_scale(0.25, 0.0), 0.3));
+        assert!(close(block_scale(0.5, 0.0), 1.0));
+        assert!(close(block_scale(0.8, 0.0), 1.0));
+        // A late block is where the first one was that much earlier, even
+        // across the start of a round.
+        assert!(close(block_scale(0.35, 0.1), 0.3));
+        assert!(close(block_scale(0.05, 0.3), 1.0));
+    }
+
+    #[test]
+    fn several_photos_show_what_they_share_and_tell_what_differs() {
+        let line = |name: &str, value: &str| (name.to_string(), value.to_string());
+        let photos = [
+            vec![
+                line("Camera", "X-T4"),
+                line("ISO", "400"),
+                line("Lens", "23 mm"),
+            ],
+            vec![line("Camera", "X-T4"), line("ISO", "800")],
+        ];
+        assert_eq!(
+            shared_lines(&photos),
+            vec![
+                ("Camera".to_string(), Shared::Same("X-T4".to_string())),
+                // Numbers that differ: from the least to the most.
+                ("ISO".to_string(), Shared::Between("400 – 800".to_string())),
+                // One photo does not say: they do not agree.
+                ("Lens".to_string(), Shared::Differ),
+            ]
+        );
+        // Names that differ are not put in order.
+        let cameras = [vec![line("Camera", "X-T4")], vec![line("Camera", "X100F")]];
+        assert_eq!(
+            shared_lines(&cameras),
+            vec![("Camera".to_string(), Shared::Differ)]
+        );
+        // The least and the most, whatever the order of the photos.
+        let times = [
+            vec![line("Exposure time", "1/60 s")],
+            vec![line("Exposure time", "2 s")],
+            vec![line("Exposure time", "1/4000 s")],
+        ];
+        assert_eq!(
+            shared_lines(&times),
+            vec![(
+                "Exposure time".to_string(),
+                Shared::Between("1/4000 s – 2 s".to_string())
+            )]
+        );
+        // One photo alone shares everything with itself.
+        assert_eq!(
+            shared_lines(&photos[..1]),
+            vec![
+                ("Camera".to_string(), Shared::Same("X-T4".to_string())),
+                ("ISO".to_string(), Shared::Same("400".to_string())),
+                ("Lens".to_string(), Shared::Same("23 mm".to_string())),
+            ]
+        );
+    }
+
+    /// Folders of photos, one of each shape, with one photo each.
+    fn folders_of_every_shape() -> Vec<AlbumInfo> {
+        let day = |month, day| chrono::NaiveDate::from_ymd_opt(2026, month, day).unwrap();
+        let name = |name: &str| name.to_string();
+        [
+            AlbumTarget::Day(day(6, 22)),
+            AlbumTarget::Album {
+                year: 2026,
+                month: 6,
+                name: name("Party"),
+            },
+            AlbumTarget::AlbumDay {
+                year: 2026,
+                month: 6,
+                name: name("Concert"),
+                day: day(6, 1),
+            },
+            AlbumTarget::AlbumDay {
+                year: 2026,
+                month: 6,
+                name: name("Concert"),
+                day: day(6, 2),
+            },
+            AlbumTarget::AlbumMonthDay {
+                name: name("Tour"),
+                day: day(8, 12),
+            },
+            AlbumTarget::AlbumMonthDay {
+                name: name("Tour"),
+                day: day(9, 1),
+            },
+            AlbumTarget::AlbumYearDay {
+                name: name("Family"),
+                day: chrono::NaiveDate::from_ymd_opt(2027, 1, 5).unwrap(),
+            },
+        ]
+        .into_iter()
+        .map(|target| AlbumInfo { target, photos: 1 })
+        .collect()
+    }
+
+    /// The lines of a tree as text: indent, label and photos.
+    fn drawn(lines: &[Line]) -> Vec<String> {
+        lines
+            .iter()
+            .map(|line| {
+                let photos = line.photos.map_or(String::new(), |n| format!(" ({n})"));
+                format!(
+                    "{}{}{photos}",
+                    "  ".repeat(line.indent as usize),
+                    line.label
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_album_is_a_tree_of_its_years_months_and_days() {
+        let lines = tree_lines(&folders_of_every_shape(), album_branch);
+        assert_eq!(
+            drawn(&lines),
+            [
+                "2026-06-22 (1)",
+                "Concert (2)",
+                "  2026-06-01 (1)",
+                "  2026-06-02 (1)",
+                "Family (1)",
+                "  2027 (1)",
+                "    2027-01 (1)",
+                "      2027-01-05 (1)",
+                "Party (1)",
+                "Tour (2)",
+                "  2026-08 (1)",
+                "    2026-08-12 (1)",
+                "  2026-09 (1)",
+                "    2026-09-01 (1)",
+            ]
+        );
+        // The album and its months show all the photos under them.
+        let place = |label: &str| {
+            lines
+                .iter()
+                .find(|line| line.label == label)
+                .and_then(|line| line.place.clone())
+        };
+        assert_eq!(
+            place("Tour"),
+            Some(Place::AlbumFolder("2026/Tour".to_string()))
+        );
+        assert_eq!(
+            place("2026-09"),
+            Some(Place::AlbumFolder("2026/Tour/2026-09".to_string()))
+        );
+        assert_eq!(
+            place("2027"),
+            Some(Place::AlbumFolder("Family/2027".to_string()))
+        );
+        assert_eq!(
+            place("Concert"),
+            Some(Place::AlbumFolder("2026/2026-06 Concert".to_string()))
+        );
+        // An album in one folder opens that folder.
+        assert!(matches!(place("Party"), Some(Place::Album(_))));
+        // What is dropped on a line of an album goes to the album.
+        assert!(
+            lines
+                .iter()
+                .filter(|line| line.label != "2026-06-22")
+                .all(|line| line.album.as_ref().is_some_and(|a| a.name().is_some()))
+        );
+    }
+
+    #[test]
+    fn the_folders_are_a_tree_of_what_is_where_on_the_drive() {
+        let lines = tree_lines(&folders_of_every_shape(), folder_branch);
+        assert_eq!(
+            drawn(&lines),
+            [
+                "2026 (6)",
+                "  2026-06 (4)",
+                "    2026-06-22 (1)",
+                "    Concert (2)",
+                "      2026-06-01 (1)",
+                "      2026-06-02 (1)",
+                "    Party (1)",
+                "  Tour (2)",
+                "    2026-08 (1)",
+                "      2026-08-12 (1)",
+                "    2026-09 (1)",
+                "      2026-09-01 (1)",
+                "Family (1)",
+                "  2027 (1)",
+                "    2027-01 (1)",
+                "      2027-01-05 (1)",
+            ]
+        );
+        // The page of a year lists what is right under it.
+        assert_eq!(
+            drawn(&lines_under(
+                tree_lines(&folders_of_every_shape(), folder_branch),
+                &Place::Year(2026)
+            )),
+            ["2026-06 (4)", "Tour (2)"]
+        );
+        assert!(lines_under(lines, &Place::Year(1999)).is_empty());
+        // The trash of an album, or of one of its months, is that of the
+        // folders under it, and of no folder whose name only starts alike.
+        let under = |folder: &str| {
+            folders_under(&folders_of_every_shape(), folder)
+                .iter()
+                .map(AlbumTarget::relative_path)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            under("2026/Tour"),
+            [
+                "2026/Tour/2026-08/2026-08-12",
+                "2026/Tour/2026-09/2026-09-01"
+            ]
+        );
+        assert_eq!(under("2026/Tour/2026-09"), ["2026/Tour/2026-09/2026-09-01"]);
+        assert!(under("2026/Tou").is_empty());
+    }
+
+    #[test]
+    fn what_is_typed_is_offered_as_a_search_of_the_photos() {
+        assert_eq!(search_line(""), None);
+        // Stars or a label: a search and nothing else, offered first.
+        let (line, first) = search_line("stars:4+ Paris").unwrap();
+        assert!(first);
+        assert_eq!(
+            line.place,
+            Some(Place::Search("stars:4+ Paris".to_string()))
+        );
+        // Plain words may name an album or a place: those come first.
+        let (line, first) = search_line("Paris").unwrap();
+        assert!(!first);
+        assert_eq!(line.place, Some(Place::Search("Paris".to_string())));
+        // What cannot be searched says why and leads nowhere.
+        let (line, first) = search_line("stars:9").unwrap();
+        assert!(first);
+        assert_eq!(line.place, None);
+        assert!(
+            line.label.contains("stars go from 0 to 5"),
+            "{}",
+            line.label
+        );
+    }
+
+    #[test]
+    fn only_named_albums_take_dropped_files() {
+        let day = chrono::NaiveDate::from_ymd_opt(2026, 6, 22).unwrap();
+        assert_eq!(named_album(&AlbumTarget::Day(day)), None);
+        let album = AlbumTarget::Album {
+            year: 2026,
+            month: 6,
+            name: "Concert".to_string(),
+        };
+        assert_eq!(named_album(&album), Some("Concert"));
+        // A day of an album stands for the album: files go to their own day
+        // inside it.
+        let one_day = AlbumTarget::AlbumDay {
+            year: 2026,
+            month: 6,
+            name: "Concert".to_string(),
+            day,
+        };
+        assert_eq!(named_album(&one_day), Some("Concert"));
+    }
+
+    #[test]
+    fn a_tree_line_goes_on_below_a_line_only_towards_a_later_sibling() {
+        // Heading, year, month, day, day, month, heading, line.
+        let guides = tree_guides(&[0, 1, 2, 3, 3, 2, 0, 1]);
+        assert_eq!(
+            guides,
+            vec![
+                vec![],
+                // The only year: nothing more hangs from the heading.
+                vec![false],
+                // A second month follows, after the days of this one.
+                vec![false, true],
+                vec![false, true, true],
+                vec![false, true, false],
+                vec![false, false],
+                vec![],
+                vec![false],
+            ]
+        );
+    }
+
+    #[test]
+    fn the_panel_about_a_photo_leaves_out_what_the_camera_did_not_write() {
+        let details = Details {
+            camera: Some("FUJIFILM X-T4".to_string()),
+            aperture: Some("f/2.8".to_string()),
+            flash_fired: Some(false),
+            size: Some((6240, 4160)),
+            position: Some((48.864_799_7, 2.346_228_6)),
+            ..Details::default()
+        };
+        assert_eq!(
+            detail_lines(&details),
+            vec![
+                ("Camera".to_string(), "FUJIFILM X-T4".to_string()),
+                ("Aperture".to_string(), "f/2.8".to_string()),
+                ("Flash".to_string(), "Not fired".to_string()),
+                ("Picture size".to_string(), "6240 × 4160".to_string()),
+                (
+                    "Position in the file".to_string(),
+                    "48.86480, 2.34623".to_string()
+                ),
+            ]
+        );
+        assert!(detail_lines(&Details::default()).is_empty());
+    }
+
+    #[test]
+    fn the_timeline_tells_the_day_on_the_first_photo_of_each_day() {
+        let photo = |stem: &str, taken_at: &str| PhotoRow {
+            album: "2026/2026-06/2026-06-22".to_string(),
+            stem: stem.to_string(),
+            taken_at: taken_at.to_string(),
+            dated: true,
+            formats: "jpg".to_string(),
+            size: 1,
+            preferred_file: format!("{stem}.JPG"),
+            viewable_file: format!("{stem}.JPG"),
+            verified_at: None,
+            position_origin: PositionOrigin::Photo,
+            imported_at: "2026-06-23T08:00:00Z".to_string(),
+            position: None,
+            marked: false,
+        };
+        let listed = with_days(vec![
+            photo("C", "2026-06-23T09:00:00"),
+            photo("B", "2026-06-22T21:04:05"),
+            photo("A", "2026-06-22T08:00:00"),
+        ]);
+        let days: Vec<Option<&str>> = listed.iter().map(|photo| photo.day.as_deref()).collect();
+        assert_eq!(days, [Some("2026-06-23"), Some("2026-06-22"), None]);
+    }
+
+    #[test]
+    fn the_videos_of_a_day_to_import_are_counted_apart_when_it_has_some() {
+        assert_eq!(day_contents(12, 0, 0), "12 photos, 0 other files");
+        assert_eq!(day_contents(12, 1, 0), "12 photos, 1 video, 0 other files");
+        assert_eq!(day_contents(0, 2, 1), "0 photos, 2 videos, 1 other file");
+    }
+
+    #[test]
+    fn number_keys_give_stars_and_function_keys_colour_labels() {
+        assert!(matches!(
+            annotation_key(gdk::Key::_0),
+            Some(Message::SetStars(0))
+        ));
+        assert!(matches!(
+            annotation_key(gdk::Key::KP_5),
+            Some(Message::SetStars(5))
+        ));
+        assert!(matches!(
+            annotation_key(gdk::Key::F3),
+            Some(Message::ToggleLabel(Label::Green))
+        ));
+        // The same keys on a French keyboard, without Shift.
+        assert!(matches!(
+            annotation_key(gdk::Key::apostrophe),
+            Some(Message::SetStars(4))
+        ));
+        assert!(matches!(
+            annotation_key(gdk::Key::agrave),
+            Some(Message::SetStars(0))
+        ));
+        assert!(annotation_key(gdk::Key::_6).is_none());
+        assert!(annotation_key(gdk::Key::F6).is_none());
+    }
+
+    #[test]
+    fn a_label_key_takes_the_label_away_only_when_every_photo_has_it() {
+        let with = |label| Annotations {
+            label,
+            ..Annotations::default()
+        };
+        let red = Some(Label::Red);
+        assert_eq!(
+            label_after_toggle(&[with(red), with(None)], Label::Red),
+            red
+        );
+        assert_eq!(
+            label_after_toggle(&[with(red), with(red)], Label::Red),
+            None
+        );
+        assert_eq!(
+            label_after_toggle(&[with(red)], Label::Blue),
+            Some(Label::Blue)
+        );
+    }
+
+    #[test]
+    fn the_panel_shows_what_the_selected_photos_share() {
+        let with = |title: &str, keywords: &[&str]| Annotations {
+            title: title.to_string(),
+            keywords: keywords.iter().map(|word| word.to_string()).collect(),
+            ..Annotations::default()
+        };
+        let said = [
+            with("Stage", &["concert", "Paris", "night"]),
+            with("Stage", &["paris", "concert"]),
+        ];
+        assert_eq!(
+            shared_text(said.iter().map(|said| said.title.clone())),
+            Some("Stage".to_string())
+        );
+        assert_eq!(shared_keywords(&said), ["concert", "Paris"]);
+        let differ = [with("Stage", &[]), with("Crowd", &["x"])];
+        assert_eq!(
+            shared_text(differ.iter().map(|said| said.title.clone())),
+            None
+        );
+        assert!(shared_keywords(&differ).is_empty());
+        assert!(shared_keywords(&[]).is_empty());
+    }
+
+    #[test]
+    fn typing_over_the_keywords_adds_the_new_ones_and_removes_the_missing() {
+        assert_eq!(
+            keywords_change("concert, Paris", " paris ,night,, Stage "),
+            (
+                vec!["night".to_string(), "Stage".to_string()],
+                vec!["concert".to_string()]
+            )
+        );
+        assert_eq!(keywords_change("a, b", "A, b"), (vec![], vec![]));
+        assert_eq!(keywords_change("", ""), (vec![], vec![]));
+    }
+
+    /// A photo of the album "A" for the tests of groups.
+    fn listed_for_alike(stem: &str, day: Option<&str>) -> ListedPhoto {
+        ListedPhoto {
+            photo: PhotoRow {
+                album: "A".to_string(),
+                stem: stem.to_string(),
+                taken_at: "2026-06-22T10:00:00".to_string(),
+                dated: true,
+                formats: "jpg".to_string(),
+                size: 1,
+                preferred_file: format!("{stem}.JPG"),
+                viewable_file: format!("{stem}.JPG"),
+                verified_at: None,
+                position_origin: PositionOrigin::Photo,
+                imported_at: "2026-06-23T08:00:00Z".to_string(),
+                position: None,
+                marked: false,
+            },
+            offer: None,
+            day: day.map(str::to_string),
+            alike: None,
+        }
+    }
+
+    /// The photos 0001 to 0004 of that album, as a page lists them.
+    fn page_for_alike() -> Vec<ListedPhoto> {
+        ["0001", "0002", "0003", "0004"]
+            .into_iter()
+            .map(|stem| listed_for_alike(stem, None))
+            .collect()
+    }
+
+    fn told(photos: &[ListedPhoto]) -> Vec<(String, Option<(usize, bool)>)> {
+        photos
+            .iter()
+            .map(|listed| {
+                (
+                    listed.photo.stem.clone(),
+                    listed
+                        .alike
+                        .as_ref()
+                        .map(|alike| (alike.count, alike.folded)),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn photos_that_look_alike_tell_how_many_they_are() {
+        let key = |stem: &str| ("A".to_string(), stem.to_string());
+        // 0002 is the sharpest of its group; 0009 is not on the page.
+        let groups = [
+            vec![key("0002"), key("0001"), key("0009")],
+            vec![key("0004"), key("0008")],
+        ];
+        let shown = tell_alike(page_for_alike(), &groups, |_| 0, false, &HashSet::new());
+        assert_eq!(
+            told(&shown),
+            [
+                ("0001".to_string(), Some((2, false))),
+                ("0002".to_string(), Some((2, false))),
+                ("0003".to_string(), None),
+                // The only one of its group on the page.
+                ("0004".to_string(), None),
+            ]
+        );
+        assert_eq!(shown[0].alike.as_ref().unwrap().group, key("0002"));
+    }
+
+    #[test]
+    fn a_folded_group_shows_its_best_photo_only() {
+        let key = |stem: &str| ("A".to_string(), stem.to_string());
+        let groups = [vec![key("0002"), key("0001"), key("0003")]];
+        // Without stars, the sharpest.
+        let shown = tell_alike(page_for_alike(), &groups, |_| 0, true, &HashSet::new());
+        assert_eq!(
+            told(&shown),
+            [
+                ("0002".to_string(), Some((3, true))),
+                ("0004".to_string(), None)
+            ]
+        );
+        // The one with the most stars comes before the sharpest.
+        let stars = |key: &(String, String)| if key.1 == "0003" { 4 } else { 1 };
+        let shown = tell_alike(page_for_alike(), &groups, stars, true, &HashSet::new());
+        assert_eq!(
+            told(&shown),
+            [
+                ("0003".to_string(), Some((3, true))),
+                ("0004".to_string(), None)
+            ]
+        );
+        // A group unfolded is whole again.
+        let unfolded = HashSet::from([key("0002")]);
+        let shown = tell_alike(page_for_alike(), &groups, |_| 0, true, &unfolded);
+        assert_eq!(shown.len(), 4);
+        assert_eq!(
+            shown[0].alike.as_ref().map(|alike| alike.folded),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn the_day_of_a_photo_folded_away_goes_to_the_next_of_that_day() {
+        let key = |stem: &str| ("A".to_string(), stem.to_string());
+        let groups = [vec![key("0002"), key("0001")]];
+        let page = vec![
+            listed_for_alike("0001", Some("2026-06-22")),
+            listed_for_alike("0002", None),
+            listed_for_alike("0003", Some("2026-06-21")),
+        ];
+        let shown = tell_alike(page, &groups, |_| 0, true, &HashSet::new());
+        assert_eq!(
+            shown
+                .iter()
+                .map(|listed| (listed.photo.stem.as_str(), listed.day.as_deref()))
+                .collect::<Vec<_>>(),
+            [("0002", Some("2026-06-22")), ("0003", Some("2026-06-21"))]
+        );
+    }
+
+    #[test]
+    fn the_stars_rangee_gives_are_five_and_give_way_to_those_given() {
+        let said = |stars, label| Annotations {
+            stars,
+            label,
+            ..Annotations::default()
+        };
+        assert_eq!(shown_stars(&said(0, None), 4), "★★★★☆");
+        assert_eq!(shown_stars(&said(0, Some(Label::Red)), 2), "★★☆☆☆");
+        assert_eq!(shown_stars(&said(0, None), 5), "★★★★★");
+        assert_eq!(shown_stars(&said(1, None), 4), "★");
+        // A photo not measured is written as before.
+        assert_eq!(shown_stars(&said(0, None), 0), "");
+        assert_eq!(shown_stars(&said(0, Some(Label::Red)), 0), "●");
+    }
+
+    #[test]
+    fn stars_are_written_as_stars_and_a_label_alone_as_a_dot() {
+        let said = |stars, label| Annotations {
+            stars,
+            label,
+            ..Annotations::default()
+        };
+        assert_eq!(stars_text(&said(0, None)), "");
+        assert_eq!(stars_text(&said(3, None)), "★★★");
+        assert_eq!(stars_text(&said(0, Some(Label::Red))), "●");
+        assert_eq!(stars_text(&said(2, Some(Label::Red))), "★★");
+    }
+
+    #[test]
+    fn a_file_is_played_when_its_name_ends_like_a_film_whatever_the_case() {
+        assert!(is_film(Path::new("/drive/2026/DSCF9573.MP4")));
+        assert!(is_film(Path::new("clip.mov")));
+        assert!(!is_film(Path::new("/drive/2026/DSCF9573.JPG")));
+        assert!(!is_film(Path::new("/drive/2026/mp4")));
+    }
+
+    #[test]
+    fn the_albums_read_the_longest_ago_are_forgotten_but_not_those_on_screen() {
+        let read: VecDeque<(String, usize)> = [("a", 40), ("b", 40), ("c", 40), ("d", 40)]
+            .into_iter()
+            .map(|(album, size)| (album.to_string(), size))
+            .collect();
+        let none = HashSet::new();
+        assert!(albums_to_forget(&read, 160, &none).is_empty());
+        assert_eq!(albums_to_forget(&read, 100, &none), ["a", "b"]);
+        assert_eq!(
+            albums_to_forget(&read, 100, &HashSet::from(["a"])),
+            ["b", "c"]
+        );
+        // What is on screen stays, even when it alone is too much.
+        let all = HashSet::from(["a", "b", "c", "d"]);
+        assert!(albums_to_forget(&read, 0, &all).is_empty());
+    }
+
+    #[test]
+    fn the_photo_the_grid_is_scrolled_to_is_told_from_how_far_it_is_scrolled() {
+        // 10 photos in rows of 4 make 3 rows over 300 pixels.
+        assert_eq!(first_shown(0.0, 300.0, 10, 4), 0);
+        assert_eq!(first_shown(99.0, 300.0, 10, 4), 0);
+        assert_eq!(first_shown(100.0, 300.0, 10, 4), 4);
+        assert_eq!(first_shown(250.0, 300.0, 10, 4), 8);
+        // Scrolled to the very end, and an empty or unbuilt grid.
+        assert_eq!(first_shown(300.0, 300.0, 10, 4), 9);
+        assert_eq!(first_shown(0.0, 0.0, 10, 4), 0);
+        assert_eq!(first_shown(0.0, 300.0, 0, 4), 0);
+        // As many columns as fit, and never more than the grid makes.
+        assert_eq!(grid_columns(1000, 240), 4);
+        assert_eq!(grid_columns(100, 240), 1);
+        assert_eq!(grid_columns(100_000, 240), MAX_COLUMNS);
+    }
+
+    #[test]
+    fn photos_are_widened_to_fill_the_rows_of_the_grid() {
+        // Four photos of 240 and the pixel beside each fit in 1000, with 36
+        // left: each takes 9 more.
+        assert_eq!(fitted_thumb_width(1000, 240), 249);
+        // Exactly full already.
+        assert_eq!(fitted_thumb_width(4 * 241, 240), 240);
+        // Narrower than one photo: one column, as wide as there is.
+        assert_eq!(fitted_thumb_width(200, 240), 199);
+        // Not laid out yet.
+        assert_eq!(fitted_thumb_width(0, 240), 240);
+    }
+
+    #[test]
+    fn a_photo_has_room_for_a_picture_three_wide_for_two_high() {
+        assert_eq!(
+            thumb_rules(240),
+            ".thumb { min-width: 240px; min-height: 160px; }"
+        );
+        assert_eq!(
+            thumb_rules(120),
+            ".thumb { min-width: 120px; min-height: 80px; }"
+        );
+    }
+
+    #[test]
+    fn the_tooltip_of_a_photo_says_what_the_grid_has_no_room_for() {
+        let mut listed = ListedPhoto {
+            photo: PhotoRow {
+                album: "2026/2026-06 Concert Paris".to_string(),
+                stem: "DSCF0001".to_string(),
+                taken_at: "2026-06-22T21:04:05".to_string(),
+                dated: true,
+                formats: "jpg+raw".to_string(),
+                size: 1000,
+                preferred_file: "raw/DSCF0001.RAF".to_string(),
+                viewable_file: "DSCF0001.JPG".to_string(),
+                verified_at: None,
+                position_origin: PositionOrigin::Borrowed,
+                imported_at: "2026-06-23T08:00:00Z".to_string(),
+                position: None,
+                marked: false,
+            },
+            offer: None,
+            day: None,
+            alike: None,
+        };
+        // The panel about the photo says more, and when it was imported.
+        let lines = record_lines(&listed);
+        assert_eq!(lines[0], ("Name".to_string(), "DSCF0001".to_string()));
+        assert_eq!(
+            lines.iter().find(|(name, _)| name == "Imported"),
+            Some(&(
+                "Imported".to_string(),
+                local_time("2026-06-23T08:00:00Z").unwrap()
+            ))
+        );
+        assert_eq!(
+            photo_details(&listed).lines().collect::<Vec<_>>(),
+            [
+                format!("DSCF0001 — jpg+raw, {}", glib::format_size(1000)).as_str(),
+                "2026-06-22 21:04:05",
+                "2026/2026-06 Concert Paris",
+                "Not verified since import",
+                "Position borrowed",
+            ]
+        );
+        listed.photo.dated = false;
+        listed.photo.position_origin = PositionOrigin::Photo;
+        assert_eq!(
+            photo_details(&listed).lines().collect::<Vec<_>>()[1..],
+            [
+                "2026-06-22 21:04:05 (file date)",
+                "2026/2026-06 Concert Paris",
+                "Not verified since import",
+            ]
+        );
+    }
+
+    #[test]
+    fn photos_that_can_borrow_a_position_or_were_refused_one_have_their_own_lines() {
+        let shown = |can_borrow, refused| -> Vec<(String, Place)> {
+            place_lines(&[(Whereabouts::NoPosition, 10)], can_borrow, refused)
+                .into_iter()
+                .map(|(name, photos, place, _)| (format!("{name} ({photos})"), place))
+                .collect()
+        };
+        // They are no longer counted as simply without a position.
+        assert_eq!(
+            shown(6, 1),
+            [
+                ("No position (3)".to_string(), Place::NoPosition),
+                ("Can borrow (6)".to_string(), Place::CanBorrow),
+                ("Refused (1)".to_string(), Place::BorrowingRefused),
+            ]
+        );
+        // A line without photos is not shown.
+        assert_eq!(
+            shown(10, 0),
+            [("Can borrow (10)".to_string(), Place::CanBorrow)]
+        );
+    }
+
+    #[test]
+    fn lines_can_be_listed_by_date_or_by_place() {
+        let day = |d| chrono::NaiveDate::from_ymd_opt(2026, 4, d).unwrap();
+        let pigalle = Some(PlaceKey::of((48.88, 2.33)));
+        let sentier = Some(PlaceKey::of((48.87, 2.35)));
+        let lines = [
+            (day(5), pigalle, false),
+            (day(9), None, false),
+            (day(14), sentier, false),
+            (day(16), pigalle, false),
+            (day(22), sentier, false),
+        ];
+        assert_eq!(line_order(&lines, false), [4, 3, 2, 1, 0]);
+        // Each place with all its days, the newest first, places by their
+        // last day, and the line without a position last.
+        assert_eq!(line_order(&lines, true), [4, 2, 3, 0, 1]);
+    }
+
+    #[test]
+    fn lines_already_imported_come_last() {
+        let day = |d| chrono::NaiveDate::from_ymd_opt(2026, 4, d).unwrap();
+        let pigalle = Some(PlaceKey::of((48.88, 2.33)));
+        let sentier = Some(PlaceKey::of((48.87, 2.35)));
+        let lines = [
+            (day(5), pigalle, true),
+            (day(9), None, false),
+            (day(14), sentier, true),
+            (day(16), pigalle, false),
+            (day(22), sentier, false),
+        ];
+        assert_eq!(line_order(&lines, false), [4, 3, 1, 2, 0]);
+        assert_eq!(line_order(&lines, true), [4, 3, 1, 2, 0]);
+    }
+
+    #[test]
+    fn previews_are_a_few_jpegs_spread_over_the_line() {
+        let mut files = Vec::new();
+        for number in 0..20 {
+            files.push(file(&format!("{number:02}.JPG")));
+            files.push(file(&format!("{number:02}.RAF")));
+        }
+        let chosen = preview_files(&files);
+        let names: Vec<&str> = chosen.iter().filter_map(|path| path.to_str()).collect();
+        assert_eq!(
+            names,
+            [
+                "00.JPG", "01.JPG", "02.JPG", "03.JPG", "05.JPG", "06.JPG", "07.JPG", "08.JPG",
+                "10.JPG", "11.JPG", "12.JPG", "13.JPG", "15.JPG", "16.JPG", "17.JPG", "18.JPG"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_films_of_a_line_are_among_its_previews() {
+        let mut files: Vec<SourceFile> = (0..40)
+            .map(|number| file(&format!("{number:02}.JPG")))
+            .collect();
+        files.push(file("40.MP4"));
+
+        let chosen = preview_files(&files);
+
+        assert_eq!(chosen.len(), PREVIEWS);
+        assert_eq!(chosen[0], PathBuf::from("40.MP4"));
+        // A line of films only shows a few of them.
+        let films: Vec<SourceFile> = (0..9)
+            .map(|number| file(&format!("{number}.MOV")))
+            .collect();
+        assert_eq!(preview_files(&films).len(), MAX_FILM_PREVIEWS);
+    }
+
+    #[test]
+    fn the_previews_of_a_line_partly_imported_start_with_what_is_new() {
+        let files: Vec<SourceFile> = (0..20)
+            .map(|number| file(&format!("{number:02}.JPG")))
+            .collect();
+        // All but two are on the drive already.
+        let imported: HashSet<PathBuf> = files
+            .iter()
+            .map(|file| file.path.clone())
+            .filter(|path| ![Path::new("07.JPG"), Path::new("15.JPG")].contains(&path.as_path()))
+            .collect();
+
+        let chosen = previews_new_first(&files, &imported);
+
+        assert_eq!(chosen.len(), PREVIEWS);
+        assert_eq!(
+            chosen[..2],
+            [PathBuf::from("07.JPG"), PathBuf::from("15.JPG")]
+        );
+        assert!(chosen[2..].iter().all(|path| imported.contains(path)));
+        // A line the drive holds nothing of is shown as before.
+        assert_eq!(
+            previews_new_first(&files, &HashSet::new()),
+            preview_files(&files)
+        );
+    }
+
+    #[test]
+    fn a_wider_room_shows_more_previews_and_they_stay_spread() {
+        let room = |tiles: i32| tiles * (PREVIEW_SIZE + TILE_GAP) - TILE_GAP;
+        assert_eq!(shown_previews(16, room(4)), [0, 4, 8, 12]);
+        assert_eq!(
+            shown_previews(16, room(8) + 10),
+            [0, 2, 4, 6, 8, 10, 12, 14]
+        );
+        assert_eq!(shown_previews(16, room(40)).len(), 16);
+        // A line of two photos shows two, and no room still shows one.
+        assert_eq!(shown_previews(2, room(8)), [0, 1]);
+        assert_eq!(shown_previews(16, 0), [0]);
+        assert!(shown_previews(0, room(8)).is_empty());
+    }
+
+    #[test]
+    fn the_previews_still_to_import_take_the_room_first() {
+        let room = |tiles: i32| tiles * (PREVIEW_SIZE + TILE_GAP) - TILE_GAP;
+        // Three new ones and thirteen known, room for nine: the three, then
+        // six of the others, spread.
+        assert_eq!(
+            shown_new_first(3, 13, room(9)),
+            [0, 1, 2, 3, 5, 7, 9, 11, 13]
+        );
+        // More new ones than room: none of the others.
+        assert_eq!(shown_new_first(12, 4, room(4)), [0, 3, 6, 9]);
+        // Exactly the room for the new ones.
+        assert_eq!(shown_new_first(4, 12, room(4)), [0, 1, 2, 3]);
+        // A line all imported, or all new, is spread as before.
+        assert_eq!(shown_new_first(0, 16, room(4)), shown_previews(16, room(4)));
+        assert_eq!(shown_new_first(16, 0, room(4)), shown_previews(16, room(4)));
+    }
+
+    #[test]
+    fn a_line_of_raw_files_only_is_shown_by_its_raw_files() {
+        let files = [file("a.RAF"), file("b.MOV"), file("c.RAF")];
+        // Its film comes first.
+        assert_eq!(
+            preview_files(&files),
+            [
+                PathBuf::from("b.MOV"),
+                PathBuf::from("a.RAF"),
+                PathBuf::from("c.RAF")
+            ]
+        );
+        assert_eq!(preview_files(&[file("b.MOV")]), [PathBuf::from("b.MOV")]);
+    }
+
+    #[test]
+    fn numbers_and_dates_count_and_names_do_not() {
+        assert_eq!(amount("23 mm"), Some(23.0));
+        assert_eq!(amount("f/2.8"), Some(2.8));
+        assert_eq!(amount("1/250 s"), Some(0.004));
+        assert_eq!(amount("-0.33 EV"), Some(-0.33));
+        assert_eq!(amount("400"), Some(400.0));
+        assert!(amount("2026-06-22 10:00:00") < amount("2026-06-22 10:00:01"));
+        assert!(amount("2026-06-22 10:00") < amount("2026-06-23 09:00"));
+        // A photo dated by its file says so after the date.
+        assert_eq!(
+            amount("2026-06-22 10:00:00 (file date)"),
+            amount("2026-06-22 10:00:00")
+        );
+        for name in [
+            "X-T4",
+            "DSCF0001",
+            "jpg+raw",
+            "6240 × 4160",
+            "48.85661, 2.35222",
+            "2026/2026-06 Paris",
+        ] {
+            assert_eq!(amount(name), None, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_line_goes_on_into_the_one_album_that_holds_its_files() {
+        let album = |name: &str| AlbumTarget::Album {
+            year: 2026,
+            month: 6,
+            name: name.to_string(),
+        };
+        let day = AlbumTarget::AlbumDay {
+            year: 2026,
+            month: 6,
+            name: "Concert".to_string(),
+            day: chrono::NaiveDate::from_ymd_opt(2026, 7, 1).unwrap(),
+        };
+        // An album over several days is one album, whatever the day.
+        assert_eq!(
+            album_holding(&[album("Concert"), day.clone()]),
+            Some("Concert")
+        );
+        // Files in two albums, filed by day, or none imported: no album.
+        assert_eq!(album_holding(&[album("Concert"), album("Tour")]), None);
+        assert_eq!(
+            album_holding(&[AlbumTarget::Day(
+                chrono::NaiveDate::from_ymd_opt(2026, 6, 22).unwrap()
+            )]),
+            None
+        );
+        assert_eq!(album_holding(&[]), None);
+    }
+}

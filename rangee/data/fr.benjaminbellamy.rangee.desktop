@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Rangée
+Comment=Copy, verify, find.
+Exec=rangee
+Icon=fr.benjaminbellamy.rangee
+Terminal=false
+Categories=Graphics;Photography;GTK;
+StartupNotify=true

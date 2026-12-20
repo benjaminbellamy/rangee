@@ -923,22 +923,17 @@ fn search_line(typed: &str) -> Option<(Line, bool)> {
     })
 }
 
-/// The lines right under a line of a tree, as a list of their own.
-fn lines_under(lines: Vec<Line>, place: &Place) -> Vec<Line> {
-    let Some(at) = lines
+/// The folders of photos under a year or a month of the tree of the
+/// folders, sorted by where they are on the drive.
+fn folders_in(albums: &[AlbumInfo], place: &Place) -> Vec<AlbumTarget> {
+    let mut inside: Vec<AlbumTarget> = albums
         .iter()
-        .position(|line| line.place.as_ref() == Some(place))
-    else {
-        return Vec::new();
-    };
-    let indent = lines[at].indent;
-    lines
-        .into_iter()
-        .skip(at + 1)
-        .take_while(|line| line.indent > indent)
-        .filter(|line| line.indent == indent + 1)
-        .map(|line| Line { indent: 0, ..line })
-        .collect()
+        .map(|album| &album.target)
+        .filter(|target| folder_branch(target).iter().any(|(_, at)| at == place))
+        .cloned()
+        .collect();
+    inside.sort_by_key(AlbumTarget::relative_path);
+    inside
 }
 
 /// The dates photos were taken on as a tree: years, their months, their
@@ -1889,7 +1884,6 @@ pub struct Ui {
     darktable: std::cell::OnceCell<Option<Vec<String>>>,
     /// The size of the pictures in the photo grid.
     thumb_style: gtk::CssProvider,
-    folders: PlaceList,
     photos: gio::ListStore,
     pictures: Rc<RefCell<GridPictures>>,
     /// Counts the fillings of the photo grid, so that small pictures read
@@ -3978,12 +3972,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     home_column.set_child(Some(&home));
     stack.add_named(&scrolled(&home_column), Some("home"));
 
-    let folders = PlaceList::new(&sender, gtk::SelectionMode::None);
-    folders.list.add_css_class("boxed-list");
-    let folders_page = page_box();
-    folders_page.append(&folders.list);
-    stack.add_named(&scrolled(&folders_page), Some("folders"));
-
     let photos = gio::ListStore::new::<glib::BoxedAnyObject>();
     let photo_selection = gtk::MultiSelection::new(Some(photos.clone()));
     let selected = sender.clone();
@@ -5092,7 +5080,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         render_button,
         darktable: std::cell::OnceCell::new(),
         thumb_style,
-        folders,
         photos,
         pictures,
         photo_round,
@@ -8042,10 +8029,23 @@ impl Ui {
                     "home"
                 }
                 Place::Year(_) | Place::Month(..) => {
-                    // What the folder holds, as in the tree of the folders.
-                    let tree = tree_lines(&self.albums(), folder_branch);
-                    self.folders.fill(lines_under(tree, &place));
-                    "folders"
+                    // All the photos of the folders under it.
+                    let inside = folders_in(&self.albums(), &place);
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        self.checked(inside.iter().try_fold(Vec::new(), |mut photos, folder| {
+                            photos.extend(library.photos_in_album(&folder.relative_path())?);
+                            Ok(photos)
+                        }))
+                    };
+                    let title = match &place {
+                        Place::Month(year, month) => month_label(*year, *month),
+                        Place::Year(year) => format!("{year:04}"),
+                        _ => unreachable!("only a year or a month comes here"),
+                    };
+                    self.fill_photos(&title, photos);
+                    "photos"
                 }
                 Place::AlbumFolder(folder) => {
                     let photos = {
@@ -11707,15 +11707,22 @@ mod tests {
                 "      2027-01-05 (1)",
             ]
         );
-        // The page of a year lists what is right under it.
-        assert_eq!(
-            drawn(&lines_under(
-                tree_lines(&folders_of_every_shape(), folder_branch),
-                &Place::Year(2026)
-            )),
-            ["2026-06 (4)", "Tour (2)"]
+        // The page of a year or of a month shows the photos of every
+        // folder under it.
+        let inside = |place: Place| -> Vec<String> {
+            folders_in(&folders_of_every_shape(), &place)
+                .iter()
+                .map(AlbumTarget::relative_path)
+                .collect()
+        };
+        assert_eq!(inside(Place::Year(2026)).len(), 6);
+        assert_eq!(inside(Place::Month(2026, 6)).len(), 4);
+        assert!(
+            inside(Place::Month(2026, 6))
+                .iter()
+                .all(|path| path.starts_with("2026/2026-06"))
         );
-        assert!(lines_under(lines, &Place::Year(1999)).is_empty());
+        assert!(inside(Place::Year(1999)).is_empty());
         // The trash of an album, or of one of its months, is that of the
         // folders under it, and of no folder whose name only starts alike.
         let under = |folder: &str| {

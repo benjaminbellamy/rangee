@@ -1091,6 +1091,7 @@ pub enum TrashJob {
     /// Record what the user says of faces; `go` is where the window is
     /// to go once it is.
     People {
+        task: u64,
         root: PathBuf,
         said: SaidOfPeople,
         go: Option<crate::place::Place>,
@@ -1118,21 +1119,48 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
     thread::spawn(move || {
         for job in asked {
             match job {
-                TrashJob::People { root, said, go } => {
+                TrashJob::People {
+                    task,
+                    root,
+                    said,
+                    go,
+                } => {
+                    let mut faces_done = 0;
+                    let mut on_face = |done: usize, of: usize| {
+                        faces_done = of;
+                        post(
+                            &sender,
+                            Message::Progress {
+                                task,
+                                fraction: done as f64 / of as f64,
+                                text: format!("{done} / {of}"),
+                            },
+                        );
+                    };
                     let written =
                         Library::open_or_create(&root).and_then(|mut library| match &said {
-                            SaidOfPeople::Faces(faces, said) => library.say_of_faces(faces, said),
+                            SaidOfPeople::Faces(faces, said) => {
+                                library.say_of_faces(faces, said, &mut on_face)
+                            }
                             SaidOfPeople::Renamed(name, new_name) => {
-                                library.rename_person(name, new_name)
+                                library.rename_person(name, new_name, &mut on_face)
                             }
                         });
-                    match written {
-                        Ok(()) => post(&sender, Message::PeopleChanged { go }),
-                        Err(error) => {
-                            post(&sender, Message::Notice(error.to_string()));
-                            post(&sender, Message::PeopleChanged { go: None });
-                        }
-                    }
+                    // Not `finish`: the photos themselves did not change.
+                    let (summary, failed, go) = match written {
+                        Ok(()) => (format!("{faces_done} {}", tr("faces")), false, go),
+                        Err(error) => (error.to_string(), true, None),
+                    };
+                    post(&sender, Message::Log(summary.clone()));
+                    post(
+                        &sender,
+                        Message::Finished {
+                            task,
+                            summary,
+                            failed,
+                        },
+                    );
+                    post(&sender, Message::PeopleChanged { go });
                 }
                 TrashJob::Mark {
                     root,

@@ -2515,7 +2515,11 @@ fn faces_are_grouped_named_and_corrected_across_albums() {
     // Naming one face of the group: the other is maybe hers, not named.
     let keys: Vec<FaceKey> = both.iter().map(|face| face.key.clone()).collect();
     library
-        .say_of_faces(&keys[..1], &SaidOfFace::Is(" Sarah ".to_string()))
+        .say_of_faces(
+            &keys[..1],
+            &SaidOfFace::Is(" Sarah ".to_string()),
+            &mut |_, _| {},
+        )
         .unwrap();
     let sarah = FaceSet::Person("Sarah".to_string());
     let hers = library.faces_in(&sarah).unwrap();
@@ -2553,7 +2557,11 @@ fn faces_are_grouped_named_and_corrected_across_albums() {
 
     // Yes: it is hers too.
     library
-        .say_of_faces(&keys[1..], &SaidOfFace::Is("Sarah".to_string()))
+        .say_of_faces(
+            &keys[1..],
+            &SaidOfFace::Is("Sarah".to_string()),
+            &mut |_, _| {},
+        )
         .unwrap();
     assert_eq!((named(&library)[0].faces, named(&library)[0].maybe), (2, 0));
     assert_eq!(people_in(&albums[1]), ["Sarah"]);
@@ -2585,7 +2593,11 @@ fn faces_are_grouped_named_and_corrected_across_albums() {
 
     // No: not hers after all, and not proposed again.
     library
-        .say_of_faces(&keys[1..], &SaidOfFace::IsNot("Sarah".to_string()))
+        .say_of_faces(
+            &keys[1..],
+            &SaidOfFace::IsNot("Sarah".to_string()),
+            &mut |_, _| {},
+        )
         .unwrap();
     assert_eq!((named(&library)[0].faces, named(&library)[0].maybe), (1, 0));
     assert_eq!(library.people().unwrap().groups.len(), 2);
@@ -2593,13 +2605,15 @@ fn faces_are_grouped_named_and_corrected_across_albums() {
     assert_eq!(found(&library, "person:Sarah"), 1);
 
     // Another name for a person; a face set aside is nobody's.
-    library.rename_person("Sarah", "Sarah B.").unwrap();
+    library
+        .rename_person("Sarah", "Sarah B.", &mut |_, _| {})
+        .unwrap();
     assert_eq!(named(&library)[0].name, "Sarah B.");
     // The face that was not hers is not proposed under her new name.
     assert_eq!(named(&library)[0].maybe, 0);
     assert_eq!(people_in(&albums[0]), ["Sarah B."]);
     library
-        .say_of_faces(&keys[..1], &SaidOfFace::SetAside(true))
+        .say_of_faces(&keys[..1], &SaidOfFace::SetAside(true), &mut |_, _| {})
         .unwrap();
     // Nothing else was said of that photo: its XMP file is gone.
     assert!(!albums[0].join("DSCF0001.xmp").exists());
@@ -2611,7 +2625,7 @@ fn faces_are_grouped_named_and_corrected_across_albums() {
         keys[0]
     );
     library
-        .say_of_faces(&keys[..1], &SaidOfFace::SetAside(false))
+        .say_of_faces(&keys[..1], &SaidOfFace::SetAside(false), &mut |_, _| {})
         .unwrap();
     assert_eq!(named(&library)[0].name, "Sarah B.");
 }

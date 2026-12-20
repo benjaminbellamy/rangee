@@ -2188,6 +2188,15 @@ fn selected_text(selected: u64) -> Option<String> {
     (selected > 1).then(|| format!("{selected} {}", tr("selected")))
 }
 
+/// What the task that records what is said of faces is called: of that
+/// many faces, or of all those of a person when they are renamed.
+fn people_task_title(faces: Option<usize>) -> String {
+    match faces {
+        Some(faces) => format!("{} — {faces} {}", tr("Recording faces"), tr("faces")),
+        None => tr("Renaming a person"),
+    }
+}
+
 /// The page of the photos of a person: a search by their name.
 fn person_photos(name: &str) -> Place {
     Place::Search(format!("person:\"{name}\""))
@@ -6047,6 +6056,7 @@ impl Ui {
                 match (&set, self.library_root()) {
                     (FaceSet::Person(old), _) if *old == name => {}
                     (FaceSet::Person(old), Some(root)) => self.ask_trash(tasks::TrashJob::People {
+                        task: self.add_task(&people_task_title(None), None, false).0,
                         root,
                         said: tasks::SaidOfPeople::Renamed(old.clone(), name),
                         go: person,
@@ -7203,7 +7213,9 @@ impl Ui {
             return;
         };
         if !faces.is_empty() {
+            let (task, _) = self.add_task(&people_task_title(Some(faces.len())), None, false);
             self.ask_trash(tasks::TrashJob::People {
+                task,
                 root,
                 said: tasks::SaidOfPeople::Faces(faces, said),
                 go,
@@ -7228,6 +7240,7 @@ impl Ui {
         match (&set, selected.is_empty()) {
             (FaceSet::Person(old), true) if *old == name => {}
             (FaceSet::Person(old), true) => self.ask_trash(tasks::TrashJob::People {
+                task: self.add_task(&people_task_title(None), None, false).0,
                 root,
                 said: tasks::SaidOfPeople::Renamed(old.clone(), name),
                 go: Some(person),
@@ -7508,6 +7521,8 @@ impl Ui {
         entry.set_text(name);
         entry.set_activates_default(true);
         dialog.set_extra_child(Some(&entry));
+        // The name is typed at once, without a click in the field first.
+        dialog.set_focus(Some(&entry));
         dialog.add_response("cancel", &tr("Cancel"));
         dialog.add_response("accept", accept);
         dialog.set_response_appearance("accept", adw::ResponseAppearance::Suggested);

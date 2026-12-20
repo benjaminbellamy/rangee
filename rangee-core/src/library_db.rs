@@ -2111,8 +2111,15 @@ impl Library {
 
     /// Records what the user says of faces, in the album of each, has the
     /// XMP file of each photo name the people it shows, and works out
-    /// again where the faces of the drive stand.
-    pub fn say_of_faces(&mut self, faces: &[FaceKey], said: &SaidOfFace) -> Result<()> {
+    /// again where the faces of the drive stand. `on_face` is told how
+    /// many faces are done, of how many.
+    pub fn say_of_faces(
+        &mut self,
+        faces: &[FaceKey],
+        said: &SaidOfFace,
+        on_face: &mut dyn FnMut(usize, usize),
+    ) -> Result<()> {
+        let mut done = 0;
         let mut albums: Vec<&String> = faces.iter().map(|(album, ..)| album).collect();
         albums.sort_unstable();
         albums.dedup();
@@ -2120,10 +2127,23 @@ impl Library {
             let target = AlbumTarget::from_relative_path(album)
                 .ok_or_else(|| Error::NoSuchAlbum(album.clone()))?;
             let mut folder = FolderDb::open_or_create(&self.album_dir(&target))?;
+            // Written in one go for the album, twice: one write per face
+            // takes minutes on a hard disk when a person has hundreds.
+            folder.begin()?;
             for (_, stem, rank) in faces.iter().filter(|(of, ..)| of == album) {
                 folder.say_of_face(stem, *rank, said)?;
-                folder.name_people_in_sidecar(stem)?;
             }
+            folder.commit()?;
+            // The XMP files after the database, which is what counts: were
+            // one not written, it would be the next time its photo is told
+            // of.
+            folder.begin()?;
+            for (_, stem, _) in faces.iter().filter(|(of, ..)| of == album) {
+                folder.name_people_in_sidecar(stem)?;
+                done += 1;
+                on_face(done, faces.len());
+            }
+            folder.commit()?;
             folder.write_manifest_and_state()?;
             self.refresh_album(&target)?;
         }
@@ -2133,7 +2153,12 @@ impl Library {
     /// Gives a person another name; when someone has that name already,
     /// the two become one person. The faces said not to be theirs still
     /// are not.
-    pub fn rename_person(&mut self, name: &str, new_name: &str) -> Result<()> {
+    pub fn rename_person(
+        &mut self,
+        name: &str,
+        new_name: &str,
+        on_face: &mut dyn FnMut(usize, usize),
+    ) -> Result<()> {
         let new_name = new_name.trim();
         // The names a face is refused are kept one per line.
         let refusing: Vec<String> = self
@@ -2162,7 +2187,7 @@ impl Library {
             .filter(|face| !face.maybe)
             .map(|face| face.key)
             .collect();
-        self.say_of_faces(&faces, &SaidOfFace::Is(new_name.to_string()))
+        self.say_of_faces(&faces, &SaidOfFace::Is(new_name.to_string()), on_face)
     }
 
     /// The photos of the drive whose caption or keywords are still as a

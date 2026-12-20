@@ -272,6 +272,13 @@ pub struct KeptFace {
     pub ignored: bool,
 }
 
+/// What was said of a face until now.
+struct SaidBefore {
+    person: String,
+    refused: Vec<String>,
+    ignored: bool,
+}
+
 /// What the user says of a face.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SaidOfFace {
@@ -751,11 +758,29 @@ impl FolderDb {
 
     /// Changes what the user said of a face of a photo.
     pub fn say_of_face(&self, stem: &str, rank: usize, said: &SaidOfFace) -> Result<()> {
+        // That face alone: an album may hold thousands, and many are told
+        // of one after the other.
         let face = self
-            .faces()?
-            .into_iter()
-            .find(|(known, _)| known == stem)
-            .and_then(|(_, mut faces)| (rank < faces.len()).then(|| faces.swap_remove(rank)));
+            .conn
+            .query_row(
+                "SELECT f.person, f.refused, f.ignored
+                 FROM faces f JOIN photos p ON p.id = f.photo_id
+                 WHERE p.stem = ?1 AND f.rank = ?2",
+                params![stem, rank as i64],
+                |row| {
+                    Ok(SaidBefore {
+                        person: row.get(0)?,
+                        refused: row
+                            .get::<_, String>(1)?
+                            .lines()
+                            .map(str::to_string)
+                            .collect(),
+                        ignored: row.get(2)?,
+                    })
+                },
+            )
+            .optional()
+            .map_err(Error::db(&self.db_path))?;
         let Some(mut face) = face else {
             return Err(Error::NoSuchPhoto {
                 album: self.album_dir.clone(),

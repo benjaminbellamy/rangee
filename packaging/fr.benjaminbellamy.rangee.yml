@@ -1,0 +1,84 @@
+# Flatpak of Rangée, built from this folder without the network: the crates
+# are vendored first. Use packaging/build-flatpak.sh.
+app-id: fr.benjaminbellamy.rangee
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: rangee
+finish-args:
+  - --share=ipc
+  # Asking the place-name service on the Import page.
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # The working drive and the source drives can be any folder the system
+  # mounts: external disks, memory cards, local and network folders.
+  - --filesystem=host
+  # Knowing which drives are plugged in, and ejecting a source drive.
+  - --talk-name=org.gtk.vfs.*
+  - --filesystem=xdg-run/gvfs
+  - --filesystem=xdg-run/gvfsd
+  # Reading what the working drive says of its health.
+  - --system-talk-name=org.freedesktop.UDisks2
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/rangee/cargo
+modules:
+  # The map library is not part of the GNOME runtime. It reads map tiles
+  # with protobuf-c, which is not either; only its library is built, not
+  # its code generator.
+  - name: protobuf-c
+    buildsystem: autotools
+    config-opts:
+      - --disable-protoc
+      - --disable-static
+    sources:
+      - type: archive
+        url: https://github.com/protobuf-c/protobuf-c/releases/download/v1.5.2/protobuf-c-1.5.2.tar.gz
+        sha256: e2c86271873a79c92b58fef7ebf8de1aa0df4738347a8bd5d4e65a80a16d0d24
+  - name: libshumate
+    buildsystem: meson
+    config-opts:
+      - -Dgir=false
+      - -Dvapi=false
+      - -Dgtk_doc=false
+      - -Dsysprof=disabled
+    sources:
+      - type: archive
+        url: https://download.gnome.org/sources/libshumate/1.6/libshumate-1.6.4.tar.xz
+        sha256: 5148bcf4392315b00c360a9223d9f3e899b4aacdbc208d9723da0eb617dae69a
+  - name: rangee
+    buildsystem: simple
+    build-commands:
+      - >-
+        cargo --offline build --release -p rangee
+        --config 'source.crates-io.replace-with="vendored-sources"'
+        --config 'source.vendored-sources.directory="vendor"'
+      - install -Dm755 target/release/rangee /app/bin/rangee
+      - >-
+        install -Dm644 rangee/data/fr.benjaminbellamy.rangee.desktop
+        /app/share/applications/fr.benjaminbellamy.rangee.desktop
+      - >-
+        install -Dm644 rangee/data/fr.benjaminbellamy.rangee.metainfo.xml
+        /app/share/metainfo/fr.benjaminbellamy.rangee.metainfo.xml
+      - >-
+        install -Dm644 rangee.svg
+        /app/share/icons/hicolor/scalable/apps/fr.benjaminbellamy.rangee.svg
+      - install -Dm644 LICENSE /app/share/licenses/rangee/LICENSE
+      - >-
+        python3 packaging/third-party-licences.py
+        /app/share/licenses/rangee/third-party --offline
+        --config 'source.crates-io.replace-with="vendored-sources"'
+        --config 'source.vendored-sources.directory="vendor"'
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - target
+      - type: dir
+        path: ../target/flatpak/vendor
+        dest: vendor

@@ -1,0 +1,1542 @@
+//! The database each album carries in its hidden `.rangee` folder, with the
+//! two plain-text files derived from it: `SHA256SUMS` and `STATE`.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use rusqlite::{Connection, OptionalExtension, params};
+use sha2::{Digest, Sha256};
+
+use crate::describe::Described;
+use crate::faces::{ClearFace, FaceMeasures, SIGNATURE_LENGTH, Signature};
+use crate::hash::to_hex;
+use crate::names::{RAW_DIR, in_raw_dir};
+use crate::quality::{self, Measures};
+use crate::scan::Kind;
+use crate::xmp::{Annotations, Label, read_sidecar, sidecar_name, write_sidecar};
+use crate::{Error, Result, now_utc};
+
+pub const RANGEE_DIR: &str = ".rangee";
+const DB_NAME: &str = "folder.db";
+const MANIFEST_NAME: &str = "SHA256SUMS";
+const STATE_NAME: &str = "STATE";
+
+/// Where the photos of an album moved to the trash are kept, under its
+/// `.rangee` folder.
+pub const TRASH_DIR: &str = "trash";
+
+const SCHEMA_VERSION: i64 = 11;
+// NOCASE makes names differing only by ASCII case collide, as they would on
+// Windows and macOS.
+const SCHEMA: &str = "
+CREATE TABLE photos (
+    id       INTEGER PRIMARY KEY,
+    stem     TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    taken_at TEXT NOT NULL,
+    dated    INTEGER NOT NULL,
+    latitude  REAL,
+    longitude REAL,
+    position_origin TEXT NOT NULL DEFAULT 'photo',
+    marked   INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE files (
+    id          INTEGER PRIMARY KEY,
+    photo_id    INTEGER NOT NULL REFERENCES photos(id),
+    name        TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    size        INTEGER NOT NULL,
+    mtime       INTEGER NOT NULL,
+    sha256      TEXT NOT NULL,
+    kind        TEXT NOT NULL,
+    imported_at TEXT NOT NULL,
+    verified_at TEXT
+);
+";
+// A copy of what the XMP file of a photo says of it, for the photos that
+// have one, with the size and the time of that file when it was read: a
+// file that differs was changed by other software and is read again.
+const ANNOTATIONS: &str = "
+CREATE TABLE IF NOT EXISTS annotations (
+    photo_id      INTEGER PRIMARY KEY REFERENCES photos(id),
+    stars         INTEGER NOT NULL,
+    label         TEXT NOT NULL,
+    title         TEXT NOT NULL,
+    caption       TEXT NOT NULL,
+    sidecar_size  INTEGER NOT NULL,
+    sidecar_mtime INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS keywords (
+    photo_id INTEGER NOT NULL REFERENCES photos(id),
+    rank     INTEGER NOT NULL,
+    word     TEXT NOT NULL,
+    PRIMARY KEY (photo_id, rank)
+);
+";
+// What was measured of each photo looked at, by which way of measuring; a
+// photo with nothing to measure (a film) has a line without measures.
+const MEASURES: &str = "
+CREATE TABLE IF NOT EXISTS measures (
+    photo_id       INTEGER PRIMARY KEY REFERENCES photos(id),
+    version        INTEGER NOT NULL,
+    sharpness      REAL,
+    sharpest_areas REAL,
+    blown          REAL,
+    crushed        REAL,
+    brightness     REAL,
+    contrast       REAL,
+    fingerprint    BLOB,
+    eyes_sharpness REAL,
+    eyes_open      REAL,
+    smile          REAL
+);
+";
+// What a model wrote in the caption and the keywords of each photo it was
+// asked about, the keywords one a line; empty where it wrote nothing.
+const DESCRIBED: &str = "
+CREATE TABLE IF NOT EXISTS described (
+    photo_id INTEGER PRIMARY KEY REFERENCES photos(id),
+    model    TEXT NOT NULL,
+    caption  TEXT NOT NULL,
+    keywords TEXT NOT NULL
+);
+";
+// The faces of each photo that are clear enough to tell whose they are,
+// the largest first: where the tip of the nose is in the upright picture
+// and how wide the face is, as parts of the picture, and the numbers that
+// tell it from the faces of other people, 4 bytes each.
+const FACES: &str = "
+CREATE TABLE IF NOT EXISTS faces (
+    photo_id  INTEGER NOT NULL REFERENCES photos(id),
+    rank      INTEGER NOT NULL,
+    x         REAL NOT NULL,
+    y         REAL NOT NULL,
+    width     REAL NOT NULL,
+    signature BLOB NOT NULL,
+    picture   BLOB NOT NULL DEFAULT x'',
+    person    TEXT NOT NULL DEFAULT '',
+    refused   TEXT NOT NULL DEFAULT '',
+    ignored   INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (photo_id, rank)
+);
+";
+// What version 10 lacked of faces: a small picture of each, as a JPEG, the
+// person the user named it, the people they said it is not, one a line,
+// and whether they set it aside.
+const FACE_PEOPLE: &str = "
+ALTER TABLE faces ADD COLUMN picture BLOB NOT NULL DEFAULT x'';
+ALTER TABLE faces ADD COLUMN person TEXT NOT NULL DEFAULT '';
+ALTER TABLE faces ADD COLUMN refused TEXT NOT NULL DEFAULT '';
+ALTER TABLE faces ADD COLUMN ignored INTEGER NOT NULL DEFAULT 0;
+";
+// What version 7 lacked of what is measured: the main face of each photo.
+const FACE_MEASURES: &str = "
+ALTER TABLE measures ADD COLUMN eyes_sharpness REAL;
+ALTER TABLE measures ADD COLUMN eyes_open REAL;
+ALTER TABLE measures ADD COLUMN smile REAL;
+";
+// The files moved to the trash of the album, each with all that was known
+// of it and of its photo, so that it can be put back as it was.
+const TRASHED: &str = "
+CREATE TABLE trashed (
+    name        TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    stem        TEXT NOT NULL COLLATE NOCASE,
+    size        INTEGER NOT NULL,
+    mtime       INTEGER NOT NULL,
+    sha256      TEXT NOT NULL,
+    kind        TEXT NOT NULL,
+    taken_at    TEXT NOT NULL,
+    dated       INTEGER NOT NULL,
+    imported_at TEXT NOT NULL,
+    verified_at TEXT,
+    latitude    REAL,
+    longitude   REAL,
+    position_origin TEXT NOT NULL,
+    trashed_at  TEXT NOT NULL
+);
+";
+
+pub(crate) const TAKEN_AT_FORMAT: &str = "%Y-%m-%dT%H:%M:%S";
+
+/// Where the position of a photo comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PositionOrigin {
+    /// What the photo says itself, which may be nothing.
+    Photo,
+    /// Taken from a photo shot shortly before or after.
+    Borrowed,
+    /// Given by the user.
+    ByHand,
+    /// Nowhere: the user refused the position it could borrow, and it has
+    /// none.
+    Refused,
+}
+
+impl PositionOrigin {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            PositionOrigin::Photo => "photo",
+            PositionOrigin::Borrowed => "borrowed",
+            PositionOrigin::ByHand => "by-hand",
+            PositionOrigin::Refused => "refused",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<PositionOrigin> {
+        match text {
+            "photo" => Some(PositionOrigin::Photo),
+            "borrowed" => Some(PositionOrigin::Borrowed),
+            "by-hand" => Some(PositionOrigin::ByHand),
+            "refused" => Some(PositionOrigin::Refused),
+            _ => None,
+        }
+    }
+}
+
+/// One file of an album. Files sharing a `stem` are one photo.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FileRecord {
+    pub name: String,
+    pub stem: String,
+    pub size: u64,
+    /// Modification time, in seconds since the Unix epoch.
+    pub mtime: i64,
+    pub sha256: String,
+    pub kind: Kind,
+    pub taken_at: String,
+    pub dated: bool,
+    pub imported_at: String,
+    pub verified_at: Option<String>,
+    /// Where its photo was taken, as latitude and longitude in degrees.
+    pub position: Option<(f64, f64)>,
+    pub position_origin: PositionOrigin,
+    /// Whether its photo is marked to be moved to the trash.
+    pub marked: bool,
+}
+
+/// What is said of a photo of an album, as its XMP file had it when read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Annotated {
+    pub stem: String,
+    pub annotations: Annotations,
+    /// Size and modification time of the XMP file when it was read.
+    pub sidecar: (i64, i64),
+}
+
+/// Size of a file and its modification time in seconds since the Unix
+/// epoch: enough to tell that it was changed.
+pub(crate) fn file_stamp(path: &Path) -> Result<(i64, i64)> {
+    let metadata = fs::metadata(path).map_err(Error::io(path))?;
+    let modified = metadata.modified().map_err(Error::io(path))?;
+    Ok((
+        metadata.len() as i64,
+        crate::library_db::unix_seconds(modified),
+    ))
+}
+
+/// A file in the trash of an album.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TrashedFile {
+    pub record: FileRecord,
+    /// When it was moved there, as a UTC timestamp.
+    pub trashed_at: String,
+}
+
+/// What `STATE` holds: enough to tell whether the master database is stale.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AlbumState {
+    pub checksum: String,
+    pub updated: String,
+}
+
+pub struct FolderDb {
+    conn: Connection,
+    album_dir: PathBuf,
+    db_path: PathBuf,
+}
+
+/// A clear face of a photo as the album keeps it, with what the user said
+/// of it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct KeptFace {
+    /// Where the tip of its nose is, from 0 to 1 across and down the
+    /// upright picture.
+    pub x: f64,
+    pub y: f64,
+    /// How wide it is, as a part of the longer side of the picture.
+    pub width: f64,
+    pub signature: Signature,
+    /// The person the user named it; empty when they did not.
+    pub person: String,
+    /// The people the user said it is not.
+    pub refused: Vec<String>,
+    /// Whether the user set it aside: not a face, or nobody to name.
+    pub ignored: bool,
+}
+
+/// What the user says of a face.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SaidOfFace {
+    /// It is this person; nobody named when empty.
+    Is(String),
+    /// It is not this person: not to be proposed again.
+    IsNot(String),
+    /// Set aside, or taken back among faces.
+    SetAside(bool),
+}
+
+/// The numbers of a signature as they are kept: 4 bytes each, the lowest
+/// first.
+pub(crate) fn signature_bytes(signature: &Signature) -> Vec<u8> {
+    signature
+        .iter()
+        .flat_map(|number| number.to_le_bytes())
+        .collect()
+}
+
+pub(crate) fn signature_from(bytes: &[u8]) -> Option<Signature> {
+    let (numbers, rest) = bytes.as_chunks::<4>();
+    if numbers.len() != SIGNATURE_LENGTH || !rest.is_empty() {
+        return None;
+    }
+    let mut signature = [0.0; SIGNATURE_LENGTH];
+    for (kept, number) in signature.iter_mut().zip(numbers) {
+        *kept = f32::from_le_bytes(*number);
+    }
+    Some(signature)
+}
+
+/// The measures of a face kept in three columns from `first` on, all set
+/// or none.
+pub(crate) fn face_of(row: &rusqlite::Row, first: usize) -> rusqlite::Result<Option<FaceMeasures>> {
+    let eyes_sharpness: Option<f64> = row.get(first)?;
+    let eyes_open: Option<f64> = row.get(first + 1)?;
+    let smile: Option<f64> = row.get(first + 2)?;
+    Ok(match (eyes_sharpness, eyes_open, smile) {
+        (Some(eyes_sharpness), Some(eyes_open), Some(smile)) => Some(FaceMeasures {
+            eyes_sharpness,
+            eyes_open,
+            smile,
+        }),
+        _ => None,
+    })
+}
+
+pub fn has_folder_db(album_dir: &Path) -> bool {
+    album_dir.join(RANGEE_DIR).join(DB_NAME).is_file()
+}
+
+impl FolderDb {
+    /// Opens the album's database, creating the album folder and an empty
+    /// database when they do not exist yet.
+    pub fn open_or_create(album_dir: &Path) -> Result<FolderDb> {
+        let rangee_dir = album_dir.join(RANGEE_DIR);
+        fs::create_dir_all(&rangee_dir).map_err(Error::io(&rangee_dir))?;
+        let db_path = rangee_dir.join(DB_NAME);
+        let conn = Connection::open(&db_path).map_err(Error::db(&db_path))?;
+        let version: i64 = conn
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
+            .map_err(Error::db(&db_path))?;
+        match version {
+            0 => conn
+                .execute_batch(&format!(
+                    "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES}
+                     PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
+                ))
+                .map_err(Error::db(&db_path))?,
+            1..=SCHEMA_VERSION => {}
+            found => {
+                return Err(Error::SchemaVersion {
+                    path: db_path,
+                    found,
+                    expected: SCHEMA_VERSION,
+                });
+            }
+        }
+        // An older database is brought up to date one step after the other.
+        // Version 1 did not keep where photos were taken: its photos have
+        // no position. Version 2 did not borrow positions. Version 3 only
+        // told borrowed positions from the others.
+        if (1..=3).contains(&version) {
+            let earlier = match version {
+                1 => {
+                    "ALTER TABLE photos ADD COLUMN latitude REAL;
+                         ALTER TABLE photos ADD COLUMN longitude REAL;"
+                }
+                2 => "",
+                _ => {
+                    "UPDATE photos SET position_origin = 'borrowed'
+                             WHERE position_borrowed = 1;
+                         ALTER TABLE photos DROP COLUMN position_borrowed;"
+                }
+            };
+            conn.execute_batch(&format!(
+                "BEGIN;
+                     ALTER TABLE photos ADD COLUMN position_origin TEXT NOT NULL DEFAULT 'photo';
+                     {earlier}
+                     PRAGMA user_version = 4; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        // Up to version 4, photos could not be marked nor moved to the trash.
+        if (1..=4).contains(&version) {
+            conn.execute_batch(&format!(
+                "BEGIN;
+                 ALTER TABLE photos ADD COLUMN marked INTEGER NOT NULL DEFAULT 0;
+                 {TRASHED}
+                 PRAGMA user_version = 5; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        // Up to version 5, nothing was kept of what XMP files say.
+        if (1..=5).contains(&version) {
+            conn.execute_batch(&format!(
+                "BEGIN; {ANNOTATIONS} PRAGMA user_version = 6; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        // Up to version 6, photos were not measured; in version 7, not
+        // their faces.
+        if (1..=6).contains(&version) {
+            conn.execute_batch(&format!(
+                "BEGIN; {MEASURES} {DESCRIBED} {FACES} PRAGMA user_version = 11; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        if version == 7 {
+            conn.execute_batch(&format!(
+                "BEGIN; {FACE_MEASURES} {DESCRIBED} {FACES} PRAGMA user_version = 11; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        // In version 8, no model was asked what photos show.
+        if version == 8 {
+            conn.execute_batch(&format!(
+                "BEGIN; {DESCRIBED} {FACES} PRAGMA user_version = 11; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        // In version 9, only the main face of a photo was looked at.
+        if version == 9 {
+            conn.execute_batch(&format!("BEGIN; {FACES} PRAGMA user_version = 11; COMMIT;"))
+                .map_err(Error::db(&db_path))?
+        }
+        // In version 10, faces had no picture and nobody named them.
+        if version == 10 {
+            conn.execute_batch(&format!(
+                "BEGIN; {FACE_PEOPLE} PRAGMA user_version = 11; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        Ok(FolderDb {
+            conn,
+            album_dir: album_dir.to_path_buf(),
+            db_path,
+        })
+    }
+
+    /// What is said of each photo that has an XMP file, sorted by name.
+    pub fn annotations(&self) -> Result<Vec<Annotated>> {
+        let db_path = &self.db_path;
+        let mut statement = self
+            .conn
+            .prepare(
+                "SELECT p.id, p.stem, a.stars, a.label, a.title, a.caption,
+                        a.sidecar_size, a.sidecar_mtime
+                 FROM annotations a JOIN photos p ON p.id = a.photo_id ORDER BY p.stem",
+            )
+            .map_err(Error::db(db_path))?;
+        let rows: Vec<(i64, Annotated, String)> = statement
+            .query_map([], |row| {
+                Ok((
+                    row.get(0)?,
+                    Annotated {
+                        stem: row.get(1)?,
+                        annotations: Annotations {
+                            stars: row.get(2)?,
+                            title: row.get(4)?,
+                            caption: row.get(5)?,
+                            ..Annotations::default()
+                        },
+                        sidecar: (row.get(6)?, row.get(7)?),
+                    },
+                    row.get(3)?,
+                ))
+            })
+            .and_then(|rows| rows.collect())
+            .map_err(Error::db(db_path))?;
+        let mut words = self
+            .conn
+            .prepare("SELECT word FROM keywords WHERE photo_id = ?1 ORDER BY rank")
+            .map_err(Error::db(db_path))?;
+        let mut all = Vec::new();
+        for (id, mut annotated, label) in rows {
+            // No label is kept as an empty text.
+            annotated.annotations.label = match label.as_str() {
+                "" => None,
+                name => Some(Label::parse(name).ok_or_else(|| Error::BadValue {
+                    path: db_path.clone(),
+                    value: label.clone(),
+                })?),
+            };
+            annotated.annotations.keywords = words
+                .query_map([id], |row| row.get(0))
+                .and_then(|rows| rows.collect())
+                .map_err(Error::db(db_path))?;
+            annotated.annotations.people = self.people_of(&annotated.stem)?;
+            all.push(annotated);
+        }
+        Ok(all)
+    }
+
+    /// The photos still to measure, or measured in an earlier way.
+    pub fn unmeasured(&self) -> Result<Vec<String>> {
+        self.conn
+            .prepare(
+                "SELECT stem FROM photos WHERE id NOT IN
+                     (SELECT photo_id FROM measures WHERE version = ?1) ORDER BY stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([quality::VERSION], |row| row.get(0))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Keeps what was measured of a photo; `None` for a photo looked at
+    /// that has nothing to measure.
+    pub fn set_measures(&self, stem: &str, measures: Option<&Measures>) -> Result<()> {
+        let face = measures.and_then(|measures| measures.face);
+        let changed = self
+            .conn
+            .execute(
+                "INSERT OR REPLACE INTO measures
+                     (photo_id, version, sharpness, sharpest_areas, blown, crushed,
+                      brightness, contrast, fingerprint, eyes_sharpness, eyes_open, smile)
+                 SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12
+                 FROM photos WHERE stem = ?1",
+                params![
+                    stem,
+                    quality::VERSION,
+                    measures.map(|m| m.sharpness),
+                    measures.map(|m| m.sharpest_areas),
+                    measures.map(|m| m.blown),
+                    measures.map(|m| m.crushed),
+                    measures.map(|m| m.brightness),
+                    measures.map(|m| m.contrast),
+                    measures.map(|m| m.fingerprint.as_slice()),
+                    face.map(|face| face.eyes_sharpness),
+                    face.map(|face| face.eyes_open),
+                    face.map(|face| face.smile),
+                ],
+            )
+            .map_err(Error::db(&self.db_path))?;
+        if changed == 0 {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: stem.to_string(),
+            });
+        }
+        Ok(())
+    }
+
+    /// The files of each photo together, the one to look at first: its
+    /// JPEG, then its HEIF, then its raw file.
+    pub fn files_by_photo(&self) -> Result<Vec<Vec<FileRecord>>> {
+        let mut files = self.files()?;
+        files.sort_by_key(|file| (file.stem.to_lowercase(), file.kind.rank()));
+        Ok(files
+            .chunk_by(|a, b| a.stem.to_lowercase() == b.stem.to_lowercase())
+            .map(<[FileRecord]>::to_vec)
+            .collect())
+    }
+
+    /// The names of the photos of the album, sorted.
+    pub fn photo_stems(&self) -> Result<Vec<String>> {
+        self.conn
+            .prepare("SELECT stem FROM photos ORDER BY stem")
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| row.get(0))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// What a model wrote of each photo one was asked about, sorted by
+    /// name.
+    pub fn described(&self) -> Result<Vec<(String, Described)>> {
+        self.conn
+            .prepare(
+                "SELECT p.stem, d.model, d.caption, d.keywords
+                 FROM described d JOIN photos p ON p.id = d.photo_id ORDER BY p.stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        let keywords: String = row.get(3)?;
+                        Ok((
+                            row.get(0)?,
+                            Described {
+                                model: row.get(1)?,
+                                caption: row.get(2)?,
+                                keywords: keywords.lines().map(str::to_string).collect(),
+                            },
+                        ))
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    pub fn described_of(&self, stem: &str) -> Result<Option<Described>> {
+        Ok(self
+            .described()?
+            .into_iter()
+            .find(|(described, _)| described.eq_ignore_ascii_case(stem))
+            .map(|(_, described)| described))
+    }
+
+    /// Records what a model wrote of a photo, in place of what one had.
+    pub fn set_described(&self, stem: &str, wrote: &Described) -> Result<()> {
+        let changed = self
+            .conn
+            .execute(
+                "INSERT OR REPLACE INTO described (photo_id, model, caption, keywords)
+                 SELECT id, ?2, ?3, ?4 FROM photos WHERE stem = ?1",
+                params![stem, wrote.model, wrote.caption, wrote.keywords.join("\n")],
+            )
+            .map_err(Error::db(&self.db_path))?;
+        if changed == 0 {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: stem.to_string(),
+            });
+        }
+        Ok(())
+    }
+
+    /// The photos whose caption or keywords are still as a model wrote
+    /// them, with the name of the model, sorted by name.
+    pub fn described_by(&self) -> Result<Vec<(String, String)>> {
+        let annotated = self.annotations()?;
+        Ok(self
+            .described()?
+            .into_iter()
+            .filter(|(stem, described)| {
+                annotated
+                    .iter()
+                    .any(|photo| photo.stem == *stem && described.shows_in(&photo.annotations))
+            })
+            .map(|(stem, described)| (stem, described.model))
+            .collect())
+    }
+
+    /// Records the clear faces of a photo, in place of those it had. A
+    /// face found where one was keeps what the user said of it: a photo
+    /// looked at again finds its faces again, not always in the same
+    /// order.
+    pub fn set_faces(&mut self, stem: &str, faces: &[ClearFace]) -> Result<()> {
+        let before = self
+            .faces()?
+            .into_iter()
+            .find(|(known, _)| known == stem)
+            .map(|(_, faces)| faces)
+            .unwrap_or_default();
+        let db_path = &self.db_path;
+        let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        let id: Option<i64> = tx
+            .query_row("SELECT id FROM photos WHERE stem = ?1", [stem], |row| {
+                row.get(0)
+            })
+            .optional()
+            .map_err(Error::db(db_path))?;
+        let Some(id) = id else {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: stem.to_string(),
+            });
+        };
+        tx.execute("DELETE FROM faces WHERE photo_id = ?1", [id])
+            .map_err(Error::db(db_path))?;
+        for (rank, face) in faces.iter().enumerate() {
+            // The same face: its nose is within half a face of where it was.
+            let said = before.iter().find(|before| {
+                (before.x - face.x).hypot(before.y - face.y) < face.width.max(before.width) / 2.0
+            });
+            tx.execute(
+                "INSERT INTO faces
+                     (photo_id, rank, x, y, width, signature, picture, person, refused, ignored)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                params![
+                    id,
+                    rank as i64,
+                    face.x,
+                    face.y,
+                    face.width,
+                    signature_bytes(&face.signature),
+                    face.picture,
+                    said.map_or("", |said| said.person.as_str()),
+                    said.map(|said| said.refused.join("\n")).unwrap_or_default(),
+                    said.is_some_and(|said| said.ignored),
+                ],
+            )
+            .map_err(Error::db(db_path))?;
+        }
+        tx.commit().map_err(Error::db(db_path))
+    }
+
+    /// The clear faces of each photo that has some, sorted by name, the
+    /// largest face first.
+    pub fn faces(&self) -> Result<Vec<(String, Vec<KeptFace>)>> {
+        type Read = (String, f64, f64, f64, Vec<u8>, String, String, bool);
+        let read: Vec<Read> = self
+            .conn
+            .prepare(
+                "SELECT p.stem, f.x, f.y, f.width, f.signature, f.person, f.refused, f.ignored
+                 FROM faces f JOIN photos p ON p.id = f.photo_id ORDER BY p.stem, f.rank",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok((
+                            row.get(0)?,
+                            row.get(1)?,
+                            row.get(2)?,
+                            row.get(3)?,
+                            row.get(4)?,
+                            row.get(5)?,
+                            row.get(6)?,
+                            row.get(7)?,
+                        ))
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))?;
+        let mut by_photo: Vec<(String, Vec<KeptFace>)> = Vec::new();
+        for (stem, x, y, width, bytes, person, refused, ignored) in read {
+            let signature = signature_from(&bytes).ok_or_else(|| Error::BadValue {
+                path: self.db_path.clone(),
+                value: format!("a face signature of {} bytes", bytes.len()),
+            })?;
+            let face = KeptFace {
+                x,
+                y,
+                width,
+                signature,
+                person,
+                refused: refused.lines().map(str::to_string).collect(),
+                ignored,
+            };
+            match by_photo.last_mut() {
+                Some((known, faces)) if *known == stem => faces.push(face),
+                _ => by_photo.push((stem, vec![face])),
+            }
+        }
+        Ok(by_photo)
+    }
+
+    /// The small picture of a face of a photo, as a JPEG; `None` when
+    /// the photo has no such face.
+    pub fn face_picture(&self, stem: &str, rank: usize) -> Result<Option<Vec<u8>>> {
+        self.conn
+            .query_row(
+                "SELECT f.picture FROM faces f JOIN photos p ON p.id = f.photo_id
+                 WHERE p.stem = ?1 AND f.rank = ?2",
+                params![stem, rank as i64],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Changes what the user said of a face of a photo.
+    pub fn say_of_face(&self, stem: &str, rank: usize, said: &SaidOfFace) -> Result<()> {
+        let face = self
+            .faces()?
+            .into_iter()
+            .find(|(known, _)| known == stem)
+            .and_then(|(_, mut faces)| (rank < faces.len()).then(|| faces.swap_remove(rank)));
+        let Some(mut face) = face else {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: format!("{stem}, face {rank}"),
+            });
+        };
+        match said {
+            SaidOfFace::Is(person) => {
+                face.person = person.trim().to_string();
+                face.refused.retain(|refused| *refused != face.person);
+                face.ignored = false;
+            }
+            SaidOfFace::IsNot(person) => {
+                if face.person == *person {
+                    face.person.clear();
+                }
+                if !face.refused.contains(person) {
+                    face.refused.push(person.clone());
+                }
+            }
+            SaidOfFace::SetAside(aside) => face.ignored = *aside,
+        }
+        self.conn
+            .execute(
+                "UPDATE faces SET person = ?3, refused = ?4, ignored = ?5
+                 WHERE rank = ?2 AND photo_id = (SELECT id FROM photos WHERE stem = ?1)",
+                params![
+                    stem,
+                    rank as i64,
+                    face.person,
+                    face.refused.join("\n"),
+                    face.ignored
+                ],
+            )
+            .map_err(Error::db(&self.db_path))?;
+        Ok(())
+    }
+
+    /// Has the faces that were said not to be of a person say it of that
+    /// person under another name.
+    pub fn rename_refused(&self, person: &str, new_name: &str) -> Result<()> {
+        for (stem, faces) in self.faces()? {
+            for (rank, face) in faces.iter().enumerate() {
+                if !face.refused.iter().any(|refused| refused == person) {
+                    continue;
+                }
+                let mut refused: Vec<&str> = Vec::new();
+                for name in &face.refused {
+                    let name = if name == person { new_name } else { name };
+                    if !refused.contains(&name) {
+                        refused.push(name);
+                    }
+                }
+                self.conn
+                    .execute(
+                        "UPDATE faces SET refused = ?3
+                         WHERE rank = ?2 AND photo_id = (SELECT id FROM photos WHERE stem = ?1)",
+                        params![stem, rank as i64, refused.join("\n")],
+                    )
+                    .map_err(Error::db(&self.db_path))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// What was measured of each photo that has measures, sorted by name.
+    pub fn measures(&self) -> Result<Vec<(String, Measures)>> {
+        self.conn
+            .prepare(
+                "SELECT p.stem, m.sharpness, m.sharpest_areas, m.blown, m.crushed,
+                        m.brightness, m.contrast, m.fingerprint,
+                        m.eyes_sharpness, m.eyes_open, m.smile
+                 FROM measures m JOIN photos p ON p.id = m.photo_id
+                 WHERE m.version = ?1 AND m.fingerprint IS NOT NULL ORDER BY p.stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([quality::VERSION], |row| {
+                        Ok((
+                            row.get(0)?,
+                            Measures {
+                                sharpness: row.get(1)?,
+                                sharpest_areas: row.get(2)?,
+                                blown: row.get(3)?,
+                                crushed: row.get(4)?,
+                                brightness: row.get(5)?,
+                                contrast: row.get(6)?,
+                                fingerprint: row.get(7)?,
+                                face: face_of(row, 8)?,
+                            },
+                        ))
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// What is said of one photo: nothing when it has no XMP file.
+    pub fn annotations_of(&self, stem: &str) -> Result<Annotations> {
+        Ok(self
+            .annotations()?
+            .into_iter()
+            .find(|annotated| annotated.stem.eq_ignore_ascii_case(stem))
+            .map(|annotated| annotated.annotations)
+            .unwrap_or_default())
+    }
+
+    /// The people a photo shows: the names given to its faces, those set
+    /// aside left out, each once, the largest face first.
+    pub fn people_of(&self, stem: &str) -> Result<Vec<String>> {
+        let mut people: Vec<String> = self
+            .conn
+            .prepare(
+                "SELECT f.person FROM faces f JOIN photos p ON p.id = f.photo_id
+                 WHERE lower(p.stem) = lower(?1) AND f.person <> '' AND NOT f.ignored
+                 ORDER BY f.rank",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([stem], |row| row.get(0))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))?;
+        let mut seen = Vec::new();
+        people.retain(|person| {
+            let new = !seen.contains(person);
+            seen.push(person.clone());
+            new
+        });
+        Ok(people)
+    }
+
+    /// Makes the XMP file of a photo name the people its faces were given
+    /// the names of, and nobody else. The rest of the file is taken as it
+    /// is on the drive, were it changed since it was last read.
+    pub fn name_people_in_sidecar(&mut self, stem: &str) -> Result<()> {
+        let people = self.people_of(stem)?;
+        let path = self.album_dir.join(sidecar_name(stem));
+        let mut said = read_sidecar(&path)?.unwrap_or_default();
+        if said.people == people {
+            return Ok(());
+        }
+        said.people = people;
+        write_sidecar(&path, &said)?;
+        self.take_sidecar(stem)
+    }
+
+    /// Reads the XMP file of a photo again and keeps a copy of what it
+    /// says, or forgets what was kept when the file is gone.
+    pub fn take_sidecar(&mut self, stem: &str) -> Result<()> {
+        let path = self.album_dir.join(sidecar_name(stem));
+        let read = read_sidecar(&path)?;
+        let db_path = &self.db_path;
+        let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        let id: Option<i64> = tx
+            .query_row("SELECT id FROM photos WHERE stem = ?1", [stem], |row| {
+                row.get(0)
+            })
+            .optional()
+            .map_err(Error::db(db_path))?;
+        let Some(id) = id else {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: stem.to_string(),
+            });
+        };
+        tx.execute("DELETE FROM keywords WHERE photo_id = ?1", [id])
+            .map_err(Error::db(db_path))?;
+        tx.execute("DELETE FROM annotations WHERE photo_id = ?1", [id])
+            .map_err(Error::db(db_path))?;
+        if let Some(said) = read {
+            let (size, mtime) = file_stamp(&path)?;
+            tx.execute(
+                "INSERT INTO annotations
+                     (photo_id, stars, label, title, caption, sidecar_size, sidecar_mtime)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                params![
+                    id,
+                    said.stars,
+                    said.label.map_or("", Label::as_str),
+                    said.title,
+                    said.caption,
+                    size,
+                    mtime
+                ],
+            )
+            .map_err(Error::db(db_path))?;
+            for (rank, word) in said.keywords.iter().enumerate() {
+                tx.execute(
+                    "INSERT INTO keywords (photo_id, rank, word) VALUES (?1, ?2, ?3)",
+                    params![id, rank as i64, word],
+                )
+                .map_err(Error::db(db_path))?;
+            }
+        }
+        tx.commit().map_err(Error::db(db_path))
+    }
+
+    pub fn has_name(&self, name: &str) -> Result<bool> {
+        self.conn
+            .query_row("SELECT 1 FROM files WHERE name = ?1", [name], |_| Ok(()))
+            .optional()
+            .map(|found| found.is_some())
+            .map_err(Error::db(&self.db_path))
+    }
+
+    pub fn insert_file(&mut self, record: &FileRecord) -> Result<()> {
+        let db_path = &self.db_path;
+        // A savepoint, not a transaction: it also works inside `begin`.
+        let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        tx.execute(
+            "INSERT INTO photos
+                 (stem, taken_at, dated, latitude, longitude, position_origin, marked)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT (stem) DO UPDATE
+                 SET taken_at = excluded.taken_at, dated = excluded.dated
+                 WHERE photos.dated = 0 AND excluded.dated = 1",
+            params![
+                record.stem,
+                record.taken_at,
+                record.dated,
+                record.position.map(|(latitude, _)| latitude),
+                record.position.map(|(_, longitude)| longitude),
+                record.position_origin.as_str(),
+                record.marked,
+            ],
+        )
+        .map_err(Error::db(db_path))?;
+        // One file of a photo may say where and the other not; what a file
+        // says itself replaces what was borrowed, and a refusal to borrow
+        // stands against borrowing only.
+        tx.execute(
+            "UPDATE photos SET latitude = ?2, longitude = ?3, position_origin = ?4
+             WHERE stem = ?1 AND ?2 IS NOT NULL
+               AND ((latitude IS NULL AND (position_origin = 'photo' OR ?4 = 'photo'))
+                    OR (position_origin = 'borrowed' AND ?4 = 'photo'))",
+            params![
+                record.stem,
+                record.position.map(|(latitude, _)| latitude),
+                record.position.map(|(_, longitude)| longitude),
+                record.position_origin.as_str(),
+            ],
+        )
+        .map_err(Error::db(db_path))?;
+        tx.execute(
+            "INSERT INTO files (photo_id, name, size, mtime, sha256, kind, imported_at, verified_at)
+             VALUES ((SELECT id FROM photos WHERE stem = ?1), ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            params![
+                record.stem,
+                record.name,
+                record.size as i64,
+                record.mtime,
+                record.sha256,
+                record.kind.as_str(),
+                record.imported_at,
+                record.verified_at,
+            ],
+        )
+        .map_err(Error::db(db_path))?;
+        tx.commit().map_err(Error::db(db_path))
+    }
+
+    /// Starts a group of changes written to the drive in one go by
+    /// `commit`: many small writes are slow on a hard disk.
+    pub(crate) fn begin(&self) -> Result<()> {
+        self.conn
+            .execute_batch("BEGIN")
+            .map_err(Error::db(&self.db_path))
+    }
+
+    pub(crate) fn commit(&self) -> Result<()> {
+        self.conn
+            .execute_batch("COMMIT")
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Takes a photo and its files out of the database. The files themselves
+    /// are not touched.
+    pub fn remove_photo(&mut self, stem: &str) -> Result<()> {
+        let db_path = &self.db_path;
+        let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        tx.execute(
+            "DELETE FROM files WHERE photo_id = (SELECT id FROM photos WHERE stem = ?1)",
+            [stem],
+        )
+        .map_err(Error::db(db_path))?;
+        for table in ["keywords", "annotations", "measures", "described", "faces"] {
+            tx.execute(
+                &format!(
+                    "DELETE FROM {table} WHERE photo_id = (SELECT id FROM photos WHERE stem = ?1)"
+                ),
+                [stem],
+            )
+            .map_err(Error::db(db_path))?;
+        }
+        tx.execute("DELETE FROM photos WHERE stem = ?1", [stem])
+            .map_err(Error::db(db_path))?;
+        tx.commit().map_err(Error::db(db_path))
+    }
+
+    /// Marks photos to be moved to the trash, or takes their mark away.
+    pub fn set_marked(&mut self, stems: &[String], marked: bool) -> Result<()> {
+        let db_path = &self.db_path;
+        let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        for stem in stems {
+            tx.execute(
+                "UPDATE photos SET marked = ?2 WHERE stem = ?1",
+                params![stem, marked],
+            )
+            .map_err(Error::db(db_path))?;
+        }
+        tx.commit().map_err(Error::db(db_path))
+    }
+
+    /// Records files as being in the trash of the album since `when`.
+    pub(crate) fn put_in_trash(&mut self, files: &[FileRecord], when: &str) -> Result<()> {
+        let db_path = &self.db_path;
+        let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        for file in files {
+            tx.execute(
+                "INSERT INTO trashed
+                     (name, stem, size, mtime, sha256, kind, taken_at, dated, imported_at,
+                      verified_at, latitude, longitude, position_origin, trashed_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+                params![
+                    file.name,
+                    file.stem,
+                    file.size as i64,
+                    file.mtime,
+                    file.sha256,
+                    file.kind.as_str(),
+                    file.taken_at,
+                    file.dated,
+                    file.imported_at,
+                    file.verified_at,
+                    file.position.map(|(latitude, _)| latitude),
+                    file.position.map(|(_, longitude)| longitude),
+                    file.position_origin.as_str(),
+                    when,
+                ],
+            )
+            .map_err(Error::db(db_path))?;
+        }
+        tx.commit().map_err(Error::db(db_path))
+    }
+
+    /// Forgets the files of a photo that were in the trash of the album.
+    pub(crate) fn take_from_trash(&mut self, stem: &str) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM trashed WHERE stem = ?1", [stem])
+            .map(|_| ())
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Whether the trash of the album holds a file of that name, or a photo
+    /// of that name, whatever the case.
+    pub(crate) fn trash_has(&self, stem: &str, name: &str) -> Result<bool> {
+        self.conn
+            .query_row(
+                "SELECT 1 FROM trashed WHERE stem = ?1 OR name = ?2 LIMIT 1",
+                [stem, name],
+                |_| Ok(()),
+            )
+            .optional()
+            .map(|found| found.is_some())
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// The files in the trash of the album, sorted by name.
+    pub fn trashed(&self) -> Result<Vec<TrashedFile>> {
+        let mut statement = self
+            .conn
+            .prepare(
+                "SELECT name, stem, size, mtime, sha256, kind, taken_at, dated, imported_at,
+                        verified_at, latitude, longitude, position_origin, trashed_at
+                 FROM trashed ORDER BY name",
+            )
+            .map_err(Error::db(&self.db_path))?;
+        let rows = statement
+            .query_map([], |row| {
+                Ok((
+                    FileRecord {
+                        name: row.get(0)?,
+                        stem: row.get(1)?,
+                        size: row.get::<_, i64>(2)? as u64,
+                        mtime: row.get(3)?,
+                        sha256: row.get(4)?,
+                        kind: Kind::Other,
+                        taken_at: row.get(6)?,
+                        dated: row.get(7)?,
+                        imported_at: row.get(8)?,
+                        verified_at: row.get(9)?,
+                        position: row
+                            .get::<_, Option<f64>>(10)?
+                            .zip(row.get::<_, Option<f64>>(11)?),
+                        position_origin: PositionOrigin::Photo,
+                        // A photo that comes back from the trash is no
+                        // longer on its way there.
+                        marked: false,
+                    },
+                    row.get::<_, String>(5)?,
+                    row.get::<_, String>(12)?,
+                    row.get::<_, String>(13)?,
+                ))
+            })
+            .map_err(Error::db(&self.db_path))?;
+        let mut files = Vec::new();
+        for row in rows {
+            let (record, kind, origin, trashed_at) = row.map_err(Error::db(&self.db_path))?;
+            files.push(TrashedFile {
+                record: self.with_kind_and_origin(record, kind, origin)?,
+                trashed_at,
+            });
+        }
+        Ok(files)
+    }
+
+    /// Fills in what a record read from the database holds as text.
+    fn with_kind_and_origin(
+        &self,
+        mut record: FileRecord,
+        kind: String,
+        origin: String,
+    ) -> Result<FileRecord> {
+        record.kind = Kind::parse(&kind).ok_or_else(|| Error::BadValue {
+            path: self.db_path.clone(),
+            value: kind,
+        })?;
+        record.position_origin = PositionOrigin::parse(&origin).ok_or_else(|| Error::BadValue {
+            path: self.db_path.clone(),
+            value: origin,
+        })?;
+        Ok(record)
+    }
+
+    /// Whether the album holds a photo of that name, whatever the case.
+    pub fn has_photo(&self, stem: &str) -> Result<bool> {
+        self.conn
+            .query_row("SELECT 1 FROM photos WHERE stem = ?1", [stem], |_| Ok(()))
+            .optional()
+            .map(|found| found.is_some())
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Says where a photo of the album was taken, and where that comes from;
+    /// `None` leaves it without a position.
+    pub fn set_position(
+        &mut self,
+        stem: &str,
+        position: Option<(f64, f64)>,
+        origin: PositionOrigin,
+    ) -> Result<()> {
+        let changed = self
+            .conn
+            .execute(
+                "UPDATE photos SET latitude = ?2, longitude = ?3, position_origin = ?4
+                 WHERE stem = ?1",
+                params![
+                    stem,
+                    position.map(|(latitude, _)| latitude),
+                    position.map(|(_, longitude)| longitude),
+                    origin.as_str(),
+                ],
+            )
+            .map_err(Error::db(&self.db_path))?;
+        if changed == 0 {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: stem.to_string(),
+            });
+        }
+        Ok(())
+    }
+
+    /// The days on which the album's photos were taken, as `2026-06-22`.
+    pub fn days(&self) -> Result<Vec<String>> {
+        let mut statement = self
+            .conn
+            .prepare("SELECT DISTINCT substr(taken_at, 1, 10) FROM photos ORDER BY 1")
+            .map_err(Error::db(&self.db_path))?;
+        statement
+            .query_map([], |row| row.get(0))
+            .and_then(|rows| rows.collect())
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Every file of the album, sorted by name.
+    pub fn files(&self) -> Result<Vec<FileRecord>> {
+        let mut statement = self
+            .conn
+            .prepare(
+                "SELECT f.name, p.stem, f.size, f.mtime, f.sha256, f.kind, p.taken_at, p.dated,
+                        f.imported_at, f.verified_at, p.latitude, p.longitude,
+                        p.position_origin, p.marked
+                 FROM files f JOIN photos p ON p.id = f.photo_id
+                 ORDER BY f.name",
+            )
+            .map_err(Error::db(&self.db_path))?;
+        let rows = statement
+            .query_map([], |row| {
+                Ok((
+                    FileRecord {
+                        name: row.get(0)?,
+                        stem: row.get(1)?,
+                        size: row.get::<_, i64>(2)? as u64,
+                        mtime: row.get(3)?,
+                        sha256: row.get(4)?,
+                        kind: Kind::Other,
+                        taken_at: row.get(6)?,
+                        dated: row.get(7)?,
+                        imported_at: row.get(8)?,
+                        verified_at: row.get(9)?,
+                        position: row
+                            .get::<_, Option<f64>>(10)?
+                            .zip(row.get::<_, Option<f64>>(11)?),
+                        position_origin: PositionOrigin::Photo,
+                        marked: row.get(13)?,
+                    },
+                    row.get::<_, String>(5)?,
+                    row.get::<_, String>(12)?,
+                ))
+            })
+            .map_err(Error::db(&self.db_path))?;
+        let mut files = Vec::new();
+        for row in rows {
+            let (record, kind, origin) = row.map_err(Error::db(&self.db_path))?;
+            files.push(self.with_kind_and_origin(record, kind, origin)?);
+        }
+        Ok(files)
+    }
+
+    /// Records that the named files were found intact at `when`.
+    pub fn set_verified(&mut self, names: &[String], when: &str) -> Result<()> {
+        let db_path = &self.db_path;
+        let tx = self.conn.transaction().map_err(Error::db(db_path))?;
+        for name in names {
+            tx.execute(
+                "UPDATE files SET verified_at = ?1 WHERE name = ?2",
+                params![when, name],
+            )
+            .map_err(Error::db(db_path))?;
+        }
+        tx.commit().map_err(Error::db(db_path))
+    }
+
+    /// Checksum of what the album holds. Verification dates are left out: they
+    /// change without the album changing. Positions, marks and what XMP files
+    /// say are in: the master copies them.
+    pub fn checksum(&self) -> Result<String> {
+        let mut hasher = Sha256::new();
+        for file in self.files()? {
+            hasher.update(
+                format!(
+                    "{}\0{}\0{}\0{}\0{}\0{}\0{:?}\0{}{}\n",
+                    file.name,
+                    file.size,
+                    file.mtime,
+                    file.sha256,
+                    file.taken_at,
+                    file.dated,
+                    file.position,
+                    file.position_origin.as_str(),
+                    // Only said of marked photos, so that an album without
+                    // any keeps the checksum it had before marks existed.
+                    if file.marked { "\0marked" } else { "" }
+                )
+                .as_bytes(),
+            );
+        }
+        // Only said of photos that have an XMP file, so that an album
+        // without any keeps the checksum it had before.
+        for annotated in self.annotations()? {
+            let said = &annotated.annotations;
+            hasher.update(
+                format!(
+                    "annotations\0{}\0{}\0{}\0{}\0{}\0{}\0{:?}\n",
+                    annotated.stem,
+                    said.stars,
+                    said.label.map_or("", Label::as_str),
+                    said.title,
+                    said.caption,
+                    said.keywords.join("\0"),
+                    annotated.sidecar,
+                )
+                .as_bytes(),
+            );
+        }
+        for (stem, faces) in self.faces()? {
+            hasher.update(format!("faces\0{stem}\0{}\n", faces.len()).as_bytes());
+            for face in faces {
+                hasher.update(signature_bytes(&face.signature));
+                hasher.update(
+                    format!(
+                        "\0{}\0{}\0{}\n",
+                        face.person,
+                        face.refused.join("\0"),
+                        face.ignored
+                    )
+                    .as_bytes(),
+                );
+            }
+        }
+        for (stem, model) in self.described_by()? {
+            hasher.update(format!("described\0{stem}\0{model}\n").as_bytes());
+        }
+        // Only said of measured photos, for the same reason.
+        for (stem, measures) in self.measures()? {
+            hasher.update(format!("measures\0{stem}\0{measures:?}\n").as_bytes());
+        }
+        Ok(to_hex(&hasher.finalize()))
+    }
+
+    /// Rewrites `SHA256SUMS` and `STATE` from the database.
+    pub fn write_manifest_and_state(&self) -> Result<AlbumState> {
+        let rangee_dir = self.album_dir.join(RANGEE_DIR);
+        // Paths are relative to `.rangee`, so `sha256sum -c SHA256SUMS` works
+        // when run from there.
+        let manifest: String = self
+            .files()?
+            .iter()
+            .map(|file| format!("{}  ../{}\n", file.sha256, file.name))
+            .collect();
+        write_atomically(&rangee_dir.join(MANIFEST_NAME), &manifest)?;
+
+        let state = AlbumState {
+            checksum: self.checksum()?,
+            updated: now_utc(),
+        };
+        write_atomically(
+            &rangee_dir.join(STATE_NAME),
+            &format!("checksum={}\nupdated={}\n", state.checksum, state.updated),
+        )?;
+        Ok(state)
+    }
+}
+
+/// The album's `STATE`, or `None` when it has none or it cannot be understood.
+pub fn read_state(album_dir: &Path) -> Result<Option<AlbumState>> {
+    let path = album_dir.join(RANGEE_DIR).join(STATE_NAME);
+    let text = match fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(Error::io(&path)(error)),
+    };
+    let value = |key: &str| {
+        text.lines()
+            .find_map(|line| line.strip_prefix(key)?.strip_prefix('='))
+            .map(str::to_string)
+    };
+    Ok(match (value("checksum"), value("updated")) {
+        (Some(checksum), Some(updated)) => Some(AlbumState { checksum, updated }),
+        _ => None,
+    })
+}
+
+/// The visible files of a photo folder, those of its raw subfolder included,
+/// each with the name it is recorded under (`None` when it is not Unicode).
+pub(crate) fn listed_files(album_dir: &Path) -> Result<Vec<(PathBuf, Option<String>)>> {
+    let mut listed = Vec::new();
+    let raw_dir = album_dir.join(RAW_DIR);
+    for (dir, in_raw) in [(album_dir, false), (raw_dir.as_path(), true)] {
+        if in_raw && !dir.is_dir() {
+            continue;
+        }
+        for entry in fs::read_dir(dir).map_err(Error::io(dir))? {
+            let entry = entry.map_err(Error::io(dir))?;
+            let path = entry.path();
+            let name = entry.file_name();
+            let name = name.to_str();
+            let hidden = name.is_some_and(|name| name.starts_with('.'));
+            if hidden || !entry.file_type().map_err(Error::io(&path))?.is_file() {
+                continue;
+            }
+            let recorded = name.map(|name| {
+                if in_raw {
+                    in_raw_dir(name)
+                } else {
+                    name.to_string()
+                }
+            });
+            listed.push((path, recorded));
+        }
+    }
+    Ok(listed)
+}
+
+/// The visible files of the export folders of a photo folder, by their
+/// place in it (`darktable_exported/DSCF1234.jpg`). XMP files are left out,
+/// and so are names that are not Unicode, which match no photo.
+pub(crate) fn listed_exports(album_dir: &Path) -> Result<Vec<String>> {
+    let mut listed = Vec::new();
+    for folder in crate::names::EXPORT_DIRS {
+        let dir = album_dir.join(folder);
+        if !dir.is_dir() {
+            continue;
+        }
+        for entry in fs::read_dir(&dir).map_err(Error::io(&dir))? {
+            let entry = entry.map_err(Error::io(&dir))?;
+            let path = entry.path();
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else {
+                continue;
+            };
+            if name.starts_with('.')
+                || name.to_lowercase().ends_with(".xmp")
+                || !entry.file_type().map_err(Error::io(&path))?.is_file()
+            {
+                continue;
+            }
+            listed.push(format!("{folder}/{name}"));
+        }
+    }
+    listed.sort();
+    Ok(listed)
+}
+
+pub(crate) fn write_atomically(path: &Path, content: &str) -> Result<()> {
+    let temporary = path.with_extension("tmp");
+    fs::write(&temporary, content).map_err(Error::io(&temporary))?;
+    fs::rename(&temporary, path).map_err(Error::io(path))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_album_of_the_previous_version_opens_with_all_it_held() {
+        let dir = tempfile::tempdir().unwrap();
+        let rangee_dir = dir.path().join(RANGEE_DIR);
+        fs::create_dir_all(&rangee_dir).unwrap();
+        // The database as version 4 made it, before marks and the trash.
+        let conn = Connection::open(rangee_dir.join(DB_NAME)).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE photos (
+                 id INTEGER PRIMARY KEY, stem TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                 taken_at TEXT NOT NULL, dated INTEGER NOT NULL, latitude REAL, longitude REAL,
+                 position_origin TEXT NOT NULL DEFAULT 'photo');
+             CREATE TABLE files (
+                 id INTEGER PRIMARY KEY, photo_id INTEGER NOT NULL REFERENCES photos(id),
+                 name TEXT NOT NULL UNIQUE COLLATE NOCASE, size INTEGER NOT NULL,
+                 mtime INTEGER NOT NULL, sha256 TEXT NOT NULL, kind TEXT NOT NULL,
+                 imported_at TEXT NOT NULL, verified_at TEXT);
+             INSERT INTO photos VALUES
+                 (1, 'DSCF0001', '2026-08-12T20:22:40', 1, 48.5, 2.25, 'borrowed');
+             INSERT INTO files VALUES
+                 (1, 1, 'DSCF0001.JPG', 5, 1786566160, 'abc', 'jpeg',
+                  '2026-08-13T00:00:00Z', '2026-08-14T00:00:00Z');
+             PRAGMA user_version = 4;",
+        )
+        .unwrap();
+        drop(conn);
+
+        let mut folder = FolderDb::open_or_create(dir.path()).unwrap();
+
+        let expected = FileRecord {
+            name: "DSCF0001.JPG".to_string(),
+            stem: "DSCF0001".to_string(),
+            size: 5,
+            mtime: 1786566160,
+            sha256: "abc".to_string(),
+            kind: Kind::Jpeg,
+            taken_at: "2026-08-12T20:22:40".to_string(),
+            dated: true,
+            imported_at: "2026-08-13T00:00:00Z".to_string(),
+            verified_at: Some("2026-08-14T00:00:00Z".to_string()),
+            position: Some((48.5, 2.25)),
+            position_origin: PositionOrigin::Borrowed,
+            marked: false,
+        };
+        assert_eq!(folder.files().unwrap(), [expected]);
+        assert!(folder.trashed().unwrap().is_empty());
+        // Its checksum is the one version 4 gave it, so the master does not
+        // take every album of the drive for a changed one.
+        let line = "DSCF0001.JPG\x005\x001786566160\0abc\x002026-08-12T20:22:40\0true\0Some((48.5, 2.25))\0borrowed\n";
+        assert_eq!(
+            folder.checksum().unwrap(),
+            to_hex(&Sha256::digest(line.as_bytes()))
+        );
+        // And what is new works on it.
+        folder.set_marked(&["DSCF0001".to_string()], true).unwrap();
+        assert!(folder.files().unwrap()[0].marked);
+    }
+}

@@ -1,0 +1,668 @@
+//! What Rangée measures of a photo to tell the good ones from the others:
+//! how sharp it is, how it is exposed, and a fingerprint that photos which
+//! look alike nearly share. Measured once on a reduced picture and kept in
+//! the album's database.
+
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use fast_image_resize as fr;
+
+use crate::faces::{FaceFinder, FaceMeasures};
+use crate::folder_db::FolderDb;
+use crate::heif::Pixels;
+use crate::thumbs::picture_within;
+use crate::{Error, Result};
+
+/// The longer side of the picture photos are measured on, in pixels: the
+/// same for every camera, so that their photos compare.
+const EDGE: u32 = 1920;
+/// Raised when the way photos are measured changes: what was measured
+/// before is then measured again.
+pub const VERSION: i64 = 4;
+
+/// The side of the areas sharpness is looked for in, and how far apart
+/// they start.
+const AREA: usize = 64;
+const AREA_STEP: usize = 32;
+/// The share of the areas, the sharpest ones, that tell how sharp the
+/// subject is: a portrait is sharp on its subject only.
+const SHARPEST_SHARE: f64 = 0.05;
+/// Greys from this one up are blown, down to this one crushed.
+const BLOWN_FROM: u8 = 250;
+const CRUSHED_TO: u8 = 5;
+/// The fingerprint tells the `FINGERPRINT_SIDE`² lowest frequencies of the
+/// picture reduced to a square of `FINGERPRINT_PICTURE` pixels.
+const FINGERPRINT_SIDE: usize = 16;
+const FINGERPRINT_PICTURE: usize = 64;
+
+/// The measures of one photo.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Measures {
+    /// How much detail the whole picture holds; the higher the sharper.
+    pub sharpness: f64,
+    /// The same of its sharpest areas only.
+    pub sharpest_areas: f64,
+    /// The part of the picture that is nearly white, in percent.
+    pub blown: f64,
+    /// The part of the picture that is nearly black, in percent.
+    pub crushed: f64,
+    /// The mean grey, from 0 (black) to 255 (white).
+    pub brightness: f64,
+    /// How far greys spread around their mean.
+    pub contrast: f64,
+    /// 256 bits; pictures that look alike differ by few of them.
+    pub fingerprint: [u8; 32],
+    /// What was measured of its main face, when one was found.
+    pub face: Option<FaceMeasures>,
+}
+
+/// How many bits two fingerprints differ by, from 0 to 256.
+pub fn distance(a: &[u8; 32], b: &[u8; 32]) -> u32 {
+    a.iter().zip(b).map(|(a, b)| (a ^ b).count_ones()).sum()
+}
+
+/// How many bits the fingerprints of two photos that look alike differ by
+/// at most, unless the user says otherwise.
+pub const USUAL_ALIKE_LIMIT: u32 = 80;
+/// The loosest limit that still means something: pictures that have
+/// nothing in common differ by about half of the 256 bits.
+pub const LOOSEST_ALIKE_LIMIT: u32 = 128;
+
+/// The groups of photos that look alike among those whose fingerprints are
+/// given: two photos are in the same group when their fingerprints differ
+/// by `limit` bits at most, or when a chain of such photos links them. Each
+/// group tells its photos by their place in `fingerprints`, in order; a
+/// photo like no other is in none.
+pub fn alike_groups(fingerprints: &[[u8; 32]], limit: u32) -> Vec<Vec<usize>> {
+    // As four numbers each, which compare faster than 32 bytes.
+    let words: Vec<[u64; 4]> = fingerprints
+        .iter()
+        .map(|bytes| {
+            let (parts, _) = bytes.as_chunks::<8>();
+            [0, 1, 2, 3].map(|part| u64::from_be_bytes(parts[part]))
+        })
+        .collect();
+    // Each photo points to an earlier one of its group, or to itself.
+    let mut leader: Vec<usize> = (0..words.len()).collect();
+    fn find(leader: &mut [usize], mut photo: usize) -> usize {
+        while leader[photo] != photo {
+            leader[photo] = leader[leader[photo]];
+            photo = leader[photo];
+        }
+        photo
+    }
+    for later in 1..words.len() {
+        for earlier in 0..later {
+            let differing: u32 = (0..4)
+                .map(|part| (words[later][part] ^ words[earlier][part]).count_ones())
+                .sum();
+            if differing <= limit {
+                let (a, b) = (find(&mut leader, later), find(&mut leader, earlier));
+                leader[a.max(b)] = a.min(b);
+            }
+        }
+    }
+    let mut groups: Vec<Vec<usize>> = vec![Vec::new(); words.len()];
+    for photo in 0..words.len() {
+        let first = find(&mut leader, photo);
+        groups[first].push(photo);
+    }
+    groups.retain(|group| group.len() > 1);
+    groups
+}
+
+/// What each measure weighs in the score of a photo, as in the tool
+/// Rangée takes its measures from: the subject being sharp matters most.
+const SHARPNESS_WEIGHT: f64 = 3.0;
+const SHARPEST_AREAS_WEIGHT: f64 = 6.0;
+const BLOWN_WEIGHT: f64 = 1.0;
+const CRUSHED_WEIGHT: f64 = 1.0;
+const BALANCE_WEIGHT: f64 = 1.0;
+const CONTRAST_WEIGHT: f64 = 1.0;
+const EYES_SHARPNESS_WEIGHT: f64 = 4.0;
+const EYES_OPEN_WEIGHT: f64 = 4.0;
+const SMILE_WEIGHT: f64 = 2.0;
+/// The most stars a photo is given.
+const MOST_STARS: usize = 5;
+
+/// The stars Rangée gives by itself to each photo of an album, from 1 to
+/// 5, by comparing them: each measure is placed between the lowest and the
+/// highest of the album, their weighted mean ranks the photos, and each
+/// fifth of them, from the worst, gets one more star. Photos that rank the
+/// same get the same stars; the best always get 5. A photo without a face
+/// is ranked by its other measures alone.
+pub fn automatic_stars(album: &[Measures]) -> Vec<u8> {
+    // How far a photo is from mid grey counts against it.
+    let balance = |measures: &Measures| -(measures.brightness - 128.0).abs();
+    type Part = Box<dyn Fn(&Measures) -> Option<f64>>;
+    let parts: [(f64, Part); 9] = [
+        (SHARPNESS_WEIGHT, Box::new(|m| Some(m.sharpness))),
+        (SHARPEST_AREAS_WEIGHT, Box::new(|m| Some(m.sharpest_areas))),
+        (BLOWN_WEIGHT, Box::new(|m| Some(-m.blown))),
+        (CRUSHED_WEIGHT, Box::new(|m| Some(-m.crushed))),
+        (BALANCE_WEIGHT, Box::new(move |m| Some(balance(m)))),
+        (CONTRAST_WEIGHT, Box::new(|m| Some(m.contrast))),
+        (
+            EYES_SHARPNESS_WEIGHT,
+            Box::new(|m| m.face.map(|face| face.eyes_sharpness)),
+        ),
+        (
+            EYES_OPEN_WEIGHT,
+            Box::new(|m| m.face.map(|face| face.eyes_open)),
+        ),
+        (SMILE_WEIGHT, Box::new(|m| m.face.map(|face| face.smile))),
+    ];
+    // For each photo, what its measures add up to and what they weigh.
+    let mut sums = vec![(0.0, 0.0); album.len()];
+    for (weight, value) in &parts {
+        let values: Vec<Option<f64>> = album.iter().map(value).collect();
+        let known = || values.iter().flatten().copied();
+        let lowest = known().fold(f64::INFINITY, f64::min);
+        let highest = known().fold(f64::NEG_INFINITY, f64::max);
+        for ((sum, weights), value) in sums.iter_mut().zip(&values) {
+            if let Some(value) = value {
+                // A measure every photo shares tells none from the others.
+                *sum += weight
+                    * if highest > lowest {
+                        (value - lowest) / (highest - lowest)
+                    } else {
+                        1.0
+                    };
+                *weights += weight;
+            }
+        }
+    }
+    let scores: Vec<f64> = sums.iter().map(|(sum, weights)| sum / weights).collect();
+    scores
+        .iter()
+        .map(|score| {
+            let no_better = scores.iter().filter(|other| *other <= score).count();
+            (no_better * MOST_STARS).div_ceil(album.len()) as u8
+        })
+        .collect()
+}
+
+/// Measures a picture, but for its face: see `FaceFinder`.
+pub fn measure(picture: &Pixels) -> std::result::Result<Measures, String> {
+    let (width, height) = (picture.width as usize, picture.height as usize);
+    let grey: Vec<u8> = picture
+        .rgb
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|rgb| {
+            let weighted =
+                299 * u32::from(rgb[0]) + 587 * u32::from(rgb[1]) + 114 * u32::from(rgb[2]);
+            ((weighted + 500) / 1000) as u8
+        })
+        .collect();
+    if grey.is_empty() || grey.len() != width * height {
+        return Err(format!(
+            "{} pixels in a picture of {width} by {height}",
+            grey.len()
+        ));
+    }
+
+    let count = grey.len() as f64;
+    let share = |wanted: &dyn Fn(u8) -> bool| {
+        100.0 * grey.iter().filter(|value| wanted(**value)).count() as f64 / count
+    };
+    let (brightness, grey_variance) = mean_and_variance(grey.iter().map(|value| f64::from(*value)));
+    let detail = Detail::of(&grey, width, height);
+    Ok(Measures {
+        sharpness: detail.variance(0, 0, detail.width, detail.height),
+        sharpest_areas: detail.of_sharpest_areas(),
+        blown: share(&|value| value >= BLOWN_FROM),
+        crushed: share(&|value| value <= CRUSHED_TO),
+        brightness,
+        contrast: grey_variance.sqrt(),
+        fingerprint: fingerprint(&grey, width, height)?,
+        face: None,
+    })
+}
+
+fn mean_and_variance(values: impl Iterator<Item = f64>) -> (f64, f64) {
+    let (mut count, mut sum, mut squares) = (0.0, 0.0, 0.0);
+    for value in values {
+        count += 1.0;
+        sum += value;
+        squares += value * value;
+    }
+    if count == 0.0 {
+        return (0.0, 0.0);
+    }
+    let mean = sum / count;
+    (mean, (squares / count - mean * mean).max(0.0))
+}
+
+/// How each pixel differs from its four neighbours (the Laplacian), for
+/// every pixel that has four: a blurred picture has little of it anywhere,
+/// so that how much it varies tells how sharp the picture is.
+struct Detail {
+    width: usize,
+    height: usize,
+    values: Vec<i32>,
+}
+
+impl Detail {
+    fn of(grey: &[u8], width: usize, height: usize) -> Detail {
+        let (inner_width, inner_height) = (width.saturating_sub(2), height.saturating_sub(2));
+        let mut values = Vec::with_capacity(inner_width * inner_height);
+        let at = |x: usize, y: usize| i32::from(grey[y * width + x]);
+        for y in 1..=inner_height {
+            for x in 1..=inner_width {
+                values
+                    .push(at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1) - 4 * at(x, y));
+            }
+        }
+        Detail {
+            width: inner_width,
+            height: inner_height,
+            values,
+        }
+    }
+
+    fn variance(&self, left: usize, top: usize, width: usize, height: usize) -> f64 {
+        let rows = (top..top + height).flat_map(|y| {
+            let start = y * self.width + left;
+            &self.values[start..start + width]
+        });
+        mean_and_variance(rows.map(|value| f64::from(*value))).1
+    }
+
+    /// The mean of the sharpest areas; of the whole picture when it is too
+    /// small to hold one.
+    fn of_sharpest_areas(&self) -> f64 {
+        if self.width < AREA || self.height < AREA {
+            return self.variance(0, 0, self.width, self.height);
+        }
+        let mut areas = Vec::new();
+        for top in (0..=self.height - AREA).step_by(AREA_STEP) {
+            for left in (0..=self.width - AREA).step_by(AREA_STEP) {
+                areas.push(self.variance(left, top, AREA, AREA));
+            }
+        }
+        areas.sort_by(|a, b| b.total_cmp(a));
+        let kept = ((areas.len() as f64 * SHARPEST_SHARE) as usize).max(1);
+        areas[..kept].iter().sum::<f64>() / kept as f64
+    }
+}
+
+/// The fingerprint of a picture: of its lowest frequencies (a discrete
+/// cosine transform of the picture reduced to a small square), which are
+/// above their median. Small changes of framing or light change few bits.
+fn fingerprint(grey: &[u8], width: usize, height: usize) -> std::result::Result<[u8; 32], String> {
+    const N: usize = FINGERPRINT_PICTURE;
+    const SIDE: usize = FINGERPRINT_SIDE;
+    let source = fr::images::ImageRef::new(width as u32, height as u32, grey, fr::PixelType::U8)
+        .map_err(|error| error.to_string())?;
+    let mut small = fr::images::Image::new(N as u32, N as u32, fr::PixelType::U8);
+    fr::Resizer::new()
+        .resize(&source, &mut small, None)
+        .map_err(|error| error.to_string())?;
+    let small = small.buffer();
+
+    let cosine = |frequency: usize, at: usize| {
+        (std::f64::consts::PI * frequency as f64 * (2 * at + 1) as f64 / (2 * N) as f64).cos()
+    };
+    // Down the columns first, then along the rows, the lowest only.
+    let mut columns = [[0.0; N]; SIDE];
+    for (v, row) in columns.iter_mut().enumerate() {
+        for (x, value) in row.iter_mut().enumerate() {
+            *value = (0..N)
+                .map(|y| f64::from(small[y * N + x]) * cosine(v, y))
+                .sum();
+        }
+    }
+    let mut lowest = [0.0; SIDE * SIDE];
+    for v in 0..SIDE {
+        for u in 0..SIDE {
+            lowest[v * SIDE + u] = (0..N).map(|x| columns[v][x] * cosine(u, x)).sum();
+        }
+    }
+    let mut sorted = lowest;
+    sorted.sort_by(f64::total_cmp);
+    let median = (sorted[SIDE * SIDE / 2 - 1] + sorted[SIDE * SIDE / 2]) / 2.0;
+    let mut bits = [0u8; 32];
+    for (index, value) in lowest.iter().enumerate() {
+        if *value > median {
+            bits[index / 8] |= 0x80 >> (index % 8);
+        }
+    }
+    Ok(bits)
+}
+
+/// A file of an album that could not be measured, and why.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotMeasured {
+    pub name: String,
+    pub reason: String,
+}
+
+/// Measures the photos of an album that were not yet, on the JPEG of each
+/// or failing that on its HEIF or raw file; a photo none of whose files
+/// gives a picture is recorded as having nothing to measure. `on_photo` is
+/// told, after each photo looked at, how many were and how many there were
+/// to measure.
+/// Returns the files whose picture could not be read; stopping early is
+/// not an error.
+pub fn fill_measures(
+    album_dir: &Path,
+    cancel: &AtomicBool,
+    on_photo: &mut dyn FnMut(usize, usize),
+) -> Result<Vec<NotMeasured>> {
+    let mut folder = FolderDb::open_or_create(album_dir)?;
+    let photos = folder.files_by_photo()?;
+    let waiting = folder.unmeasured()?;
+    if waiting.is_empty() {
+        return Ok(Vec::new());
+    }
+    let faces = FaceFinder::new().map_err(Error::Faces)?;
+    let mut failed = Vec::new();
+    let mut looked_at = 0;
+    for photo in &photos {
+        if cancel.load(Ordering::Relaxed) {
+            break;
+        }
+        let stem = &photo[0].stem;
+        if waiting.iter().any(|name| name.eq_ignore_ascii_case(stem)) {
+            let mut measured = None;
+            let mut clear_faces = Vec::new();
+            for file in photo.iter() {
+                let path = album_dir.join(&file.name);
+                let read = picture_within(&path, EDGE).and_then(|picture| {
+                    picture
+                        .map(|picture| {
+                            let mut measures = measure(&picture)?;
+                            let looked = faces.look(&picture)?;
+                            measures.face = looked.main;
+                            Ok((measures, looked.clear))
+                        })
+                        .transpose()
+                        .map_err(|reason: String| Error::Picture {
+                            path: path.clone(),
+                            reason,
+                        })
+                });
+                match read {
+                    Ok(Some((measures, clear))) => {
+                        measured = Some(measures);
+                        clear_faces = clear;
+                        break;
+                    }
+                    Ok(None) => {}
+                    Err(Error::Picture { reason, .. }) => failed.push(NotMeasured {
+                        name: file.name.clone(),
+                        reason,
+                    }),
+                    Err(error) => return Err(error),
+                }
+            }
+            folder.set_measures(stem, measured.as_ref())?;
+            // A face that was given a name may be gone, now that the photo
+            // is looked at again: its XMP file follows.
+            let named = !folder.people_of(stem)?.is_empty();
+            folder.set_faces(stem, &clear_faces)?;
+            if named {
+                folder.name_people_in_sidecar(stem)?;
+            }
+            looked_at += 1;
+            on_photo(looked_at, waiting.len());
+        }
+    }
+    // The album says more than it did: the master is to read it again.
+    if looked_at > 0 {
+        folder.write_manifest_and_state()?;
+    }
+    Ok(failed)
+}
+
+/// How many photos of an album are still to measure.
+pub fn missing_measures(album_dir: &Path) -> Result<usize> {
+    Ok(FolderDb::open_or_create(album_dir)?.unmeasured()?.len())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A picture of `width` by `height` whose grey at each place is given.
+    fn picture(width: u32, height: u32, grey: impl Fn(u32, u32) -> u8) -> Pixels {
+        let mut rgb = Vec::new();
+        for y in 0..height {
+            for x in 0..width {
+                rgb.extend_from_slice(&[grey(x, y); 3]);
+            }
+        }
+        Pixels { width, height, rgb }
+    }
+
+    /// Squares of `size` pixels, black and white in turn.
+    fn checkers(size: u32) -> impl Fn(u32, u32) -> u8 {
+        move |x, y| {
+            if (x / size + y / size).is_multiple_of(2) {
+                255
+            } else {
+                0
+            }
+        }
+    }
+
+    /// The mean of each square of `radius` around a pixel: a blur.
+    fn blurred(sharp: &Pixels, radius: i64) -> Pixels {
+        let (width, height) = (i64::from(sharp.width), i64::from(sharp.height));
+        picture(sharp.width, sharp.height, |x, y| {
+            let (mut sum, mut count) = (0u32, 0u32);
+            for dy in -radius..=radius {
+                for dx in -radius..=radius {
+                    let (px, py) = (i64::from(x) + dx, i64::from(y) + dy);
+                    if (0..width).contains(&px) && (0..height).contains(&py) {
+                        sum += u32::from(sharp.rgb[(py * width + px) as usize * 3]);
+                        count += 1;
+                    }
+                }
+            }
+            (sum / count) as u8
+        })
+    }
+
+    #[test]
+    fn a_flat_picture_has_no_detail_and_no_contrast() {
+        let measures = measure(&picture(200, 100, |_, _| 128)).unwrap();
+        assert_eq!(measures.sharpness, 0.0);
+        assert_eq!(measures.sharpest_areas, 0.0);
+        assert_eq!(measures.contrast, 0.0);
+        assert_eq!(measures.brightness, 128.0);
+        assert_eq!((measures.blown, measures.crushed), (0.0, 0.0));
+    }
+
+    #[test]
+    fn exposure_tells_the_white_and_the_black_parts() {
+        // A quarter white, a quarter black, the rest mid grey.
+        let measures = measure(&picture(400, 100, |x, _| match x {
+            0..100 => 255,
+            100..200 => 0,
+            _ => 128,
+        }))
+        .unwrap();
+        assert_eq!((measures.blown, measures.crushed), (25.0, 25.0));
+        assert_eq!(measures.brightness, 127.75);
+        // Greys of 250 and of 5 count, 249 and 6 do not.
+        let edges = measure(&picture(4, 1, |x, _| [250, 249, 5, 6][x as usize])).unwrap();
+        assert_eq!((edges.blown, edges.crushed), (25.0, 25.0));
+    }
+
+    #[test]
+    fn a_blurred_picture_is_less_sharp() {
+        let sharp = picture(320, 240, checkers(8));
+        let sharp_measures = measure(&sharp).unwrap();
+        let blurred_measures = measure(&blurred(&sharp, 3)).unwrap();
+        assert!(sharp_measures.sharpness > 10.0 * blurred_measures.sharpness);
+        assert!(sharp_measures.sharpest_areas > 10.0 * blurred_measures.sharpest_areas);
+    }
+
+    #[test]
+    fn a_picture_sharp_in_one_corner_is_sharp_by_its_sharpest_areas() {
+        // Detail in the top left sixteenth only, as a portrait in front of
+        // a blurred background.
+        let corner = picture(640, 640, |x, y| {
+            if x < 160 && y < 160 {
+                checkers(4)(x, y)
+            } else {
+                128
+            }
+        });
+        let all_over = picture(640, 640, checkers(4));
+        let (corner, all_over) = (measure(&corner).unwrap(), measure(&all_over).unwrap());
+        assert!(corner.sharpness < all_over.sharpness / 10.0);
+        assert!(corner.sharpest_areas > all_over.sharpest_areas * 0.9);
+    }
+
+    #[test]
+    fn a_picture_smaller_than_an_area_is_measured_whole() {
+        let measures = measure(&picture(40, 30, checkers(2))).unwrap();
+        assert!(measures.sharpness > 0.0);
+        assert_eq!(measures.sharpest_areas, measures.sharpness);
+    }
+
+    #[test]
+    fn pictures_that_look_alike_have_close_fingerprints() {
+        let scene = |shift: u32, light: u8| {
+            picture(600, 400, move |x, y| {
+                let x = x + shift;
+                let value = (x * 255 / 600 + ((x / 60 + y / 80) % 2) * 60).min(235) as u8;
+                value + light
+            })
+        };
+        let first = measure(&scene(0, 0)).unwrap().fingerprint;
+        assert_eq!(distance(&first, &first), 0);
+        // The same scene a little to the side and a little lighter.
+        let again = measure(&scene(6, 12)).unwrap().fingerprint;
+        // Another scene altogether.
+        let other = measure(&picture(600, 400, |x, y| ((x / 7) * (y / 5) % 256) as u8))
+            .unwrap()
+            .fingerprint;
+        let (alike, unlike) = (distance(&first, &again), distance(&first, &other));
+        // Unrelated pictures differ by about half of the 256 bits.
+        assert!(unlike > 100, "{unlike}");
+        assert!(alike < unlike / 2, "{alike} against {unlike}");
+    }
+
+    fn measures(sharpest_areas: f64) -> Measures {
+        Measures {
+            sharpness: 50.0,
+            sharpest_areas,
+            blown: 0.0,
+            crushed: 0.0,
+            brightness: 128.0,
+            contrast: 60.0,
+            fingerprint: [0; 32],
+            face: None,
+        }
+    }
+
+    #[test]
+    fn the_photos_of_an_album_get_stars_by_fifths_from_the_worst() {
+        let album: Vec<Measures> = [
+            300.0, 100.0, 500.0, 200.0, 400.0, 150.0, 250.0, 350.0, 450.0, 50.0,
+        ]
+        .map(measures)
+        .to_vec();
+        assert_eq!(automatic_stars(&album), [3, 1, 5, 2, 4, 2, 3, 4, 5, 1]);
+    }
+
+    #[test]
+    fn the_best_photo_of_an_album_has_five_stars_however_few_there_are() {
+        assert_eq!(automatic_stars(&[]), [] as [u8; 0]);
+        assert_eq!(automatic_stars(&[measures(10.0)]), [5]);
+        assert_eq!(automatic_stars(&[measures(10.0), measures(20.0)]), [3, 5]);
+        // Photos nothing tells apart rank the same.
+        assert_eq!(
+            automatic_stars(&[measures(7.0), measures(7.0), measures(7.0)]),
+            [5, 5, 5]
+        );
+    }
+
+    #[test]
+    fn sharpness_on_the_subject_outweighs_exposure() {
+        let sharp_but_dark = Measures {
+            crushed: 30.0,
+            brightness: 60.0,
+            ..measures(900.0)
+        };
+        let soft_but_well_exposed = measures(100.0);
+        assert_eq!(
+            automatic_stars(&[sharp_but_dark, soft_but_well_exposed]),
+            [5, 3]
+        );
+    }
+
+    /// A fingerprint with its `bits` first bits set.
+    fn print(bits: usize) -> [u8; 32] {
+        let mut fingerprint = [0u8; 32];
+        for bit in 0..bits {
+            fingerprint[bit / 8] |= 0x80 >> (bit % 8);
+        }
+        fingerprint
+    }
+
+    #[test]
+    fn photos_within_the_limit_of_one_another_are_a_group() {
+        // 0 and 10 bits are 10 apart, 200 and 205 are 5 apart; 100 is far
+        // from all.
+        let prints = [print(0), print(200), print(10), print(100), print(205)];
+        assert_eq!(alike_groups(&prints, 10), [vec![0, 2], vec![1, 4]]);
+        // One bit stricter, and the first two are no longer alike.
+        assert_eq!(alike_groups(&prints, 9), [vec![1, 4]]);
+        assert_eq!(alike_groups(&prints, 4), [] as [Vec<usize>; 0]);
+        assert_eq!(alike_groups(&[], 80), [] as [Vec<usize>; 0]);
+    }
+
+    #[test]
+    fn a_chain_of_photos_alike_two_by_two_is_one_group() {
+        // Each is 10 from the next, the first 30 from the last.
+        let prints = [print(30), print(0), print(20), print(10)];
+        assert_eq!(alike_groups(&prints, 10), [vec![0, 1, 2, 3]]);
+    }
+
+    #[test]
+    fn a_face_counts_for_the_photos_that_have_one() {
+        let with_face = |eyes_sharpness: f64, eyes_open: f64| Measures {
+            face: Some(FaceMeasures {
+                eyes_sharpness,
+                eyes_open,
+                smile: 0.4,
+            }),
+            ..measures(100.0)
+        };
+        // The same but for the eyes: sharp and open, sharp and closed,
+        // blurred and closed.
+        let album = [
+            with_face(600.0, 0.3),
+            with_face(600.0, 0.02),
+            with_face(10.0, 0.02),
+        ];
+        assert_eq!(automatic_stars(&album), [5, 4, 2]);
+        // A photo without a face is neither above nor below those with
+        // one for that: the same measures otherwise rank it with the best.
+        let album = [
+            with_face(600.0, 0.3),
+            measures(100.0),
+            with_face(10.0, 0.02),
+        ];
+        assert_eq!(automatic_stars(&album), [5, 5, 2]);
+    }
+
+    #[test]
+    fn a_picture_without_pixels_is_refused() {
+        assert!(
+            measure(&Pixels {
+                width: 0,
+                height: 0,
+                rgb: Vec::new()
+            })
+            .is_err()
+        );
+    }
+}

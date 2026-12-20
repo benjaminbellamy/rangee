@@ -1,0 +1,472 @@
+//! Reads the shooting date, the position and the embedded preview of a photo.
+
+use std::fs::File;
+use std::io::{self, BufReader, Cursor, Read, Seek, SeekFrom};
+use std::path::Path;
+
+use chrono::NaiveDateTime;
+
+const RAF_MAGIC: &[u8; 16] = b"FUJIFILMCCD-RAW ";
+/// A RAF header stores, big-endian, the offset of its embedded JPEG at byte 84
+/// and its length at byte 88.
+const RAF_HEADER_LEN: usize = 92;
+/// The EXIF block is the first segment of the embedded JPEG, and a JPEG
+/// segment cannot exceed 64 KiB. Reading no more keeps scanning a card fast.
+const RAF_EXIF_WINDOW: usize = 128 * 1024;
+
+const EXIF_DATE_FORMAT: &str = "%Y:%m:%d %H:%M:%S";
+
+/// The small preview a camera stores in the EXIF block of a photo.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Thumbnail {
+    pub jpeg: Vec<u8>,
+    /// EXIF orientation of the photo, 1 to 8; the preview is stored unrotated.
+    pub orientation: u32,
+    /// Width and height of the photo in pixels. The preview has its own
+    /// fixed shape and pads the difference with black bars.
+    pub photo_size: Option<(u32, u32)>,
+}
+
+/// The EXIF block of a JPEG or of the JPEG embedded in a RAF, or `None` when
+/// the file carries none. Only failures to read the file are errors.
+fn read_exif(path: &Path) -> io::Result<Option<exif::Exif>> {
+    let mut file = File::open(path)?;
+    let mut header = [0u8; RAF_HEADER_LEN];
+    let read = read_up_to(&mut file, &mut header)?;
+
+    let parsed = if read == RAF_HEADER_LEN && &header[..16] == RAF_MAGIC {
+        let offset = u32::from_be_bytes([header[84], header[85], header[86], header[87]]);
+        let length = u32::from_be_bytes([header[88], header[89], header[90], header[91]]);
+        let mut jpeg_start = vec![0u8; (length as usize).min(RAF_EXIF_WINDOW)];
+        file.seek(SeekFrom::Start(u64::from(offset)))?;
+        file.read_exact(&mut jpeg_start)?;
+        exif::Reader::new().read_from_container(&mut Cursor::new(jpeg_start))
+    } else {
+        file.seek(SeekFrom::Start(0))?;
+        exif::Reader::new().read_from_container(&mut BufReader::new(file))
+    };
+    match parsed {
+        Ok(exif) => Ok(Some(exif)),
+        Err(exif::Error::Io(error)) => Err(error),
+        // Not a format with EXIF, or no EXIF in it.
+        Err(_) => Ok(None),
+    }
+}
+
+/// The picture a file holds, as a JPEG, with the EXIF orientation (1 to 8)
+/// it is to be looked at: a JPEG file itself, or the JPEG embedded in a RAF.
+/// `None` for any other file.
+pub fn read_picture(path: &Path) -> io::Result<Option<(Vec<u8>, u32)>> {
+    let mut file = File::open(path)?;
+    let mut header = [0u8; RAF_HEADER_LEN];
+    let read = read_up_to(&mut file, &mut header)?;
+    let jpeg = if read == RAF_HEADER_LEN && &header[..16] == RAF_MAGIC {
+        let offset = u32::from_be_bytes([header[84], header[85], header[86], header[87]]);
+        let length = u32::from_be_bytes([header[88], header[89], header[90], header[91]]);
+        let mut jpeg = vec![0u8; length as usize];
+        file.seek(SeekFrom::Start(u64::from(offset)))?;
+        file.read_exact(&mut jpeg)?;
+        jpeg
+    } else if header.starts_with(&[0xFF, 0xD8]) {
+        let mut jpeg = header[..read].to_vec();
+        file.read_to_end(&mut jpeg)?;
+        jpeg
+    } else {
+        return Ok(None);
+    };
+    let orientation = exif::Reader::new()
+        .read_from_container(&mut Cursor::new(&jpeg))
+        .ok()
+        .and_then(|exif| {
+            exif.get_field(exif::Tag::Orientation, exif::In::PRIMARY)?
+                .value
+                .get_uint(0)
+        })
+        // Absent means "as stored", which is what 1 says.
+        .unwrap_or(1);
+    Ok(Some((jpeg, orientation)))
+}
+
+/// When and where a photo was taken, as far as the file says.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Shot {
+    /// Local time, or `None` when the file carries no usable date.
+    pub taken_at: Option<NaiveDateTime>,
+    /// Latitude and longitude in degrees, north and east positive.
+    pub position: Option<(f64, f64)>,
+}
+
+/// What the file says of when and where it was taken. Only failures to read
+/// the file are errors.
+pub fn read_shot(path: &Path) -> io::Result<Shot> {
+    Ok(read_exif(path)?
+        .map(|exif| Shot {
+            taken_at: taken_at(&exif),
+            position: position(&exif),
+        })
+        .unwrap_or_default())
+}
+
+/// What a camera wrote of how a photo was taken. Each is `None` when the
+/// file does not say.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Details {
+    /// Maker and model.
+    pub camera: Option<String>,
+    pub lens: Option<String>,
+    /// With its unit, such as `23 mm`.
+    pub focal_length: Option<String>,
+    /// Such as `f/2.8`.
+    pub aperture: Option<String>,
+    /// Such as `1/250 s`.
+    pub exposure_time: Option<String>,
+    /// The ISO value.
+    pub sensitivity: Option<String>,
+    /// Such as `-0.33 EV`.
+    pub exposure_bias: Option<String>,
+    pub flash_fired: Option<bool>,
+    /// Width and height in pixels.
+    pub size: Option<(u32, u32)>,
+    pub position: Option<(f64, f64)>,
+}
+
+/// What the camera wrote in a photo file; all `None` for a file without an
+/// EXIF block. Only failures to read the file are errors.
+pub fn read_details(path: &Path) -> io::Result<Details> {
+    let Some(exif) = read_exif(path)? else {
+        return Ok(Details::default());
+    };
+    let field = |tag| exif.get_field(tag, exif::In::PRIMARY);
+    let text = |tag| -> Option<String> {
+        let exif::Value::Ascii(ref values) = field(tag)?.value else {
+            return None;
+        };
+        let text = std::str::from_utf8(values.first()?).ok()?.trim();
+        (!text.is_empty()).then(|| text.to_string())
+    };
+    let measure = |tag| field(tag).map(|field| field.display_value().with_unit(&exif).to_string());
+    let number = |tag| field(tag).and_then(|field| field.value.get_uint(0));
+    let camera = match (text(exif::Tag::Make), text(exif::Tag::Model)) {
+        // Some makers repeat their name in the model.
+        (Some(make), Some(model)) if model.starts_with(&make) => Some(model),
+        (Some(make), Some(model)) => Some(format!("{make} {model}")),
+        (make, model) => make.or(model),
+    };
+    Ok(Details {
+        camera,
+        lens: text(exif::Tag::LensModel),
+        focal_length: measure(exif::Tag::FocalLength),
+        aperture: measure(exif::Tag::FNumber),
+        exposure_time: measure(exif::Tag::ExposureTime),
+        sensitivity: measure(exif::Tag::PhotographicSensitivity),
+        exposure_bias: measure(exif::Tag::ExposureBiasValue),
+        // The lowest bit says whether it fired; the others, how.
+        flash_fired: number(exif::Tag::Flash).map(|flash| flash & 1 == 1),
+        size: number(exif::Tag::PixelXDimension).zip(number(exif::Tag::PixelYDimension)),
+        position: position(&exif),
+    })
+}
+
+/// The longest value `read_all_fields` gives whole: makers keep blocks of
+/// thousands of bytes in some fields, which nobody reads.
+const LONGEST_FIELD: usize = 200;
+
+/// Every field of the EXIF block of a photo file that is about the photo
+/// itself (not about the small picture embedded in it), in the order of
+/// the file, as the name of the field and its value in words. Empty for
+/// a file without an EXIF block.
+pub fn read_all_fields(path: &Path) -> io::Result<Vec<(String, String)>> {
+    let Some(exif) = read_exif(path)? else {
+        return Ok(Vec::new());
+    };
+    Ok(exif
+        .fields()
+        .filter(|field| field.ifd_num == exif::In::PRIMARY)
+        .map(|field| {
+            let value = field.display_value().with_unit(&exif).to_string();
+            let value = match value.char_indices().nth(LONGEST_FIELD) {
+                Some((cut, _)) => format!("{}…", &value[..cut]),
+                None => value,
+            };
+            (field.tag.to_string(), value)
+        })
+        .collect())
+}
+
+/// Local time at which the photo was taken, or `None` when the file carries no
+/// usable date. Only failures to read the file are errors.
+pub fn read_taken_at(path: &Path) -> io::Result<Option<NaiveDateTime>> {
+    Ok(read_exif(path)?.and_then(|exif| taken_at(&exif)))
+}
+
+fn taken_at(exif: &exif::Exif) -> Option<NaiveDateTime> {
+    let field = exif.get_field(exif::Tag::DateTimeOriginal, exif::In::PRIMARY)?;
+    let exif::Value::Ascii(ref values) = field.value else {
+        return None;
+    };
+    let text = values.first().and_then(|v| std::str::from_utf8(v).ok())?;
+    // Cameras with an unset clock write zeros, which do not parse as a date.
+    NaiveDateTime::parse_from_str(text, EXIF_DATE_FORMAT).ok()
+}
+
+fn position(exif: &exif::Exif) -> Option<(f64, f64)> {
+    // Degrees, minutes and seconds, with a letter saying which side of the
+    // equator or of Greenwich.
+    let coordinate = |tag, side_tag, negative_side: u8| -> Option<f64> {
+        let exif::Value::Rational(ref parts) = exif.get_field(tag, exif::In::PRIMARY)?.value else {
+            return None;
+        };
+        let [degrees, minutes, seconds] = parts.as_slice() else {
+            return None;
+        };
+        if parts.iter().any(|part| part.denom == 0) {
+            return None;
+        }
+        let value = degrees.to_f64() + minutes.to_f64() / 60.0 + seconds.to_f64() / 3600.0;
+        let exif::Value::Ascii(ref side) = exif.get_field(side_tag, exif::In::PRIMARY)?.value
+        else {
+            return None;
+        };
+        let side = *side.first()?.first()?;
+        Some(if side == negative_side { -value } else { value })
+    };
+    let latitude = coordinate(exif::Tag::GPSLatitude, exif::Tag::GPSLatitudeRef, b'S')?;
+    let longitude = coordinate(exif::Tag::GPSLongitude, exif::Tag::GPSLongitudeRef, b'W')?;
+    // Zero and zero is what a camera writes when it has no position yet.
+    let nowhere = latitude == 0.0 && longitude == 0.0;
+    let on_earth = latitude.abs() <= 90.0 && longitude.abs() <= 180.0;
+    (on_earth && !nowhere).then_some((latitude, longitude))
+}
+
+/// The preview stored in the photo, or `None` when it has none.
+pub fn read_thumbnail(path: &Path) -> io::Result<Option<Thumbnail>> {
+    let Some(exif) = read_exif(path)? else {
+        return Ok(None);
+    };
+    let number = |tag, ifd| {
+        exif.get_field(tag, ifd)
+            .and_then(|field| field.value.get_uint(0))
+    };
+    let width = number(exif::Tag::PixelXDimension, exif::In::PRIMARY);
+    let height = number(exif::Tag::PixelYDimension, exif::In::PRIMARY);
+    let in_exif = || {
+        let offset = number(exif::Tag::JPEGInterchangeFormat, exif::In::THUMBNAIL)?;
+        let length = number(exif::Tag::JPEGInterchangeFormatLength, exif::In::THUMBNAIL)?;
+        let (start, end) = (offset as usize, offset as usize + length as usize);
+        // A preview that runs past the block was cut off; there is none to
+        // show.
+        exif.buf().get(start..end).map(<[u8]>::to_vec)
+    };
+    let jpeg = match in_exif() {
+        Some(jpeg) => jpeg,
+        // A HEIF file keeps its preview beside the EXIF block, not in it.
+        None if is_heif(path) => match heif_preview(path)? {
+            Some(jpeg) => jpeg,
+            // None the system can decode: the photo itself, made small.
+            // That one is upright already and has no black bars.
+            None => {
+                let small = crate::thumbs::make_thumbnail(path).map_err(io::Error::other)?;
+                return Ok(small.map(|jpeg| Thumbnail {
+                    jpeg,
+                    orientation: 1,
+                    photo_size: None,
+                }));
+            }
+        },
+        None => return Ok(None),
+    };
+    Ok(Some(Thumbnail {
+        jpeg,
+        // Absent means "as stored", which is what 1 says.
+        orientation: number(exif::Tag::Orientation, exif::In::PRIMARY).unwrap_or(1),
+        photo_size: width.zip(height),
+    }))
+}
+
+fn is_heif(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| crate::scan::Kind::of(name) == crate::scan::Kind::Heif)
+}
+
+/// The smallest ready-made picture of a HEIF file, as a JPEG.
+fn heif_preview(path: &Path) -> io::Result<Option<Vec<u8>>> {
+    let Some(picture) = crate::heif::preview(path).map_err(io::Error::other)? else {
+        return Ok(None);
+    };
+    let mut jpeg = Vec::new();
+    jpeg_encoder::Encoder::new(&mut jpeg, 85)
+        .encode(
+            &picture.rgb,
+            picture.width as u16,
+            picture.height as u16,
+            jpeg_encoder::ColorType::Rgb,
+        )
+        .map_err(io::Error::other)?;
+    Ok(Some(jpeg))
+}
+
+fn read_up_to(reader: &mut impl Read, buffer: &mut [u8]) -> io::Result<usize> {
+    let mut filled = 0;
+    while filled < buffer.len() {
+        match reader.read(&mut buffer[filled..])? {
+            0 => break,
+            n => filled += n,
+        }
+    }
+    Ok(filled)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A JPEG whose EXIF block holds an orientation and a preview.
+    fn jpeg_with_preview(orientation: u16, preview: &[u8]) -> Vec<u8> {
+        const PREVIEW_OFFSET: u32 = 56;
+        let mut tiff = Vec::new();
+        tiff.extend_from_slice(b"II*\0");
+        tiff.extend_from_slice(&8u32.to_le_bytes());
+        // IFD0 at 8: Orientation, then the offset of IFD1.
+        tiff.extend_from_slice(&1u16.to_le_bytes());
+        tiff.extend_from_slice(&0x0112u16.to_le_bytes());
+        tiff.extend_from_slice(&3u16.to_le_bytes());
+        tiff.extend_from_slice(&1u32.to_le_bytes());
+        tiff.extend_from_slice(&u32::from(orientation).to_le_bytes());
+        tiff.extend_from_slice(&26u32.to_le_bytes());
+        // IFD1 at 26: where the preview is and how long.
+        tiff.extend_from_slice(&2u16.to_le_bytes());
+        for (tag, value) in [(0x0201u16, PREVIEW_OFFSET), (0x0202, preview.len() as u32)] {
+            tiff.extend_from_slice(&tag.to_le_bytes());
+            tiff.extend_from_slice(&4u16.to_le_bytes());
+            tiff.extend_from_slice(&1u32.to_le_bytes());
+            tiff.extend_from_slice(&value.to_le_bytes());
+        }
+        tiff.extend_from_slice(&0u32.to_le_bytes());
+        assert_eq!(tiff.len() as u32, PREVIEW_OFFSET);
+        tiff.extend_from_slice(preview);
+
+        let mut jpeg = vec![0xFF, 0xD8, 0xFF, 0xE1];
+        jpeg.extend_from_slice(&((2 + 6 + tiff.len()) as u16).to_be_bytes());
+        jpeg.extend_from_slice(b"Exif\0\0");
+        jpeg.extend_from_slice(&tiff);
+        jpeg.extend_from_slice(&[0xFF, 0xD9]);
+        jpeg
+    }
+
+    #[test]
+    fn the_preview_comes_out_with_the_orientation_of_its_photo() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.jpg");
+        std::fs::write(&path, jpeg_with_preview(6, b"the preview")).unwrap();
+        assert_eq!(
+            read_thumbnail(&path).unwrap(),
+            Some(Thumbnail {
+                jpeg: b"the preview".to_vec(),
+                orientation: 6,
+                photo_size: None,
+            })
+        );
+    }
+
+    #[test]
+    fn every_field_of_a_photo_is_listed_by_name_and_long_ones_are_cut() {
+        use exif::{Tag, Value};
+        let field = |tag, value| exif::Field {
+            tag,
+            ifd_num: exif::In::PRIMARY,
+            value,
+        };
+        let fields = [
+            field(Tag::Artist, Value::Ascii(vec![b"Someone".to_vec()])),
+            field(Tag::Copyright, Value::Ascii(vec![vec![b'c'; 300]])),
+        ];
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.jpg");
+        std::fs::write(&path, jpeg_with_fields(&fields)).unwrap();
+        let read = read_all_fields(&path).unwrap();
+        let value = |name: &str| {
+            read.iter()
+                .find(|(known, _)| known == name)
+                .unwrap()
+                .1
+                .clone()
+        };
+        assert_eq!(value("Artist"), "\"Someone\"");
+        assert_eq!(value("Copyright").chars().count(), LONGEST_FIELD + 1);
+        assert!(value("Copyright").ends_with('…'));
+    }
+
+    /// A JPEG whose EXIF block holds `fields`.
+    fn jpeg_with_fields(fields: &[exif::Field]) -> Vec<u8> {
+        let mut writer = exif::experimental::Writer::new();
+        for field in fields {
+            writer.push_field(field);
+        }
+        let mut tiff = std::io::Cursor::new(Vec::new());
+        writer.write(&mut tiff, false).unwrap();
+        let tiff = tiff.into_inner();
+        let mut jpeg = vec![0xFF, 0xD8, 0xFF, 0xE1];
+        jpeg.extend_from_slice(&((2 + 6 + tiff.len()) as u16).to_be_bytes());
+        jpeg.extend_from_slice(b"Exif\0\0");
+        jpeg.extend_from_slice(&tiff);
+        jpeg.extend_from_slice(&[0xFF, 0xD9]);
+        jpeg
+    }
+
+    #[test]
+    fn the_details_say_how_the_photo_was_taken() {
+        use exif::{Field, In, Rational, Tag, Value};
+        let field = |tag, value| Field {
+            tag,
+            ifd_num: In::PRIMARY,
+            value,
+        };
+        let ratio = |num, denom| Value::Rational(vec![Rational { num, denom }]);
+        let fields = [
+            field(Tag::Make, Value::Ascii(vec![b"FUJIFILM".to_vec()])),
+            field(Tag::Model, Value::Ascii(vec![b"X-T4".to_vec()])),
+            field(Tag::ExposureTime, ratio(1, 250)),
+            field(Tag::FNumber, ratio(28, 10)),
+            field(Tag::PhotographicSensitivity, Value::Short(vec![400])),
+            field(Tag::Flash, Value::Short(vec![16])),
+            field(Tag::FocalLength, ratio(23, 1)),
+            field(Tag::PixelXDimension, Value::Long(vec![6240])),
+            field(Tag::PixelYDimension, Value::Long(vec![4160])),
+        ];
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.jpg");
+        std::fs::write(&path, jpeg_with_fields(&fields)).unwrap();
+        assert_eq!(
+            read_details(&path).unwrap(),
+            Details {
+                camera: Some("FUJIFILM X-T4".to_string()),
+                lens: None,
+                focal_length: Some("23 mm".to_string()),
+                aperture: Some("f/2.8".to_string()),
+                exposure_time: Some("1/250 s".to_string()),
+                sensitivity: Some("400".to_string()),
+                exposure_bias: None,
+                flash_fired: Some(false),
+                size: Some((6240, 4160)),
+                position: None,
+            }
+        );
+    }
+
+    #[test]
+    fn a_file_without_exif_has_no_details() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("notes.txt");
+        std::fs::write(&path, b"not a photo").unwrap();
+        assert_eq!(read_details(&path).unwrap(), Details::default());
+    }
+
+    #[test]
+    fn a_file_without_exif_has_no_preview() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("notes.txt");
+        std::fs::write(&path, b"not a photo").unwrap();
+        assert_eq!(read_thumbnail(&path).unwrap(), None);
+    }
+}

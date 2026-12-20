@@ -1,0 +1,715 @@
+//! What Rangée measures of the main face of a photo: how sharp its eyes
+//! are, how open, and how wide its smile; and what tells each clear face
+//! of a photo from those of other people. Faces and 478 points of each
+//! are found by two models of Google's MediaPipe, and told apart by
+//! OpenCV's SFace, all compiled into the program and run on this computer
+//! (see `models/README.md`).
+
+use tract_onnx::prelude::InferenceModelExt;
+use tract_tflite::prelude::*;
+
+use crate::heif::Pixels;
+
+static DETECTOR: &[u8] = include_bytes!("../models/face_detector.tflite");
+static LANDMARKS: &[u8] = include_bytes!("../models/face_landmarks_detector.tflite");
+static RECOGNISER: &[u8] = include_bytes!("../models/face_recognition_sface_2021dec.onnx");
+
+/// The side of the picture each model looks at, in pixels.
+const DETECTOR_SIDE: usize = 128;
+const LANDMARKS_SIDE: usize = 256;
+/// The detector answers for squares laid over its picture: 2 for each cell
+/// of a grid of 16 by 16, then 6 for each cell of a grid of 8 by 8.
+const DETECTOR_GRIDS: [(usize, usize); 2] = [(16, 2), (8, 6)];
+/// For each square: the centre, width and height of a face, then six
+/// points of it, the two eyes first.
+const DETECTOR_VALUES: usize = 16;
+/// The parts of a picture the detector is shown after the whole of it:
+/// squares as long as its shorter side divided by each of these.
+const PARTS: [f32; 2] = [1.0, 2.0];
+/// How many of the faces found are looked at, from the largest.
+const MOST_FACES: usize = 16;
+/// The side of the picture of a face the third model looks at, and where
+/// in it it expects the eyes, the tip of the nose and the corners of the
+/// mouth, in pixels.
+const RECOGNISER_SIDE: usize = 112;
+const RECOGNISER_PLACES: [(f32, f32); 5] = [
+    (38.2946, 51.6963),
+    (73.5318, 51.5014),
+    (56.0252, 71.7366),
+    (41.5493, 92.3655),
+    (70.7299, 92.2041),
+];
+/// The tip of the nose among the points of a face.
+const NOSE: usize = 1;
+/// How many numbers tell a face from those of other people.
+pub const SIGNATURE_LENGTH: usize = 128;
+/// A face is clear enough to tell whose it is when it is at least this
+/// wide, as a part of the longer side of the picture, and its eyes hold
+/// at least this much detail: smaller or more blurred, faces of different
+/// people are taken for one another, and things are taken for faces.
+const SMALLEST_CLEAR_FACE: f64 = 0.078;
+const LEAST_CLEAR_SHARPNESS: f64 = 10.0;
+/// The side of the small picture kept of a clear face, in pixels, and
+/// how much of the photo it shows, in widths of the face.
+const SMALL_PICTURE_SIDE: usize = 160;
+const SMALL_PICTURE_ROOM: f32 = 1.8;
+/// How sure the models must be that a face is there.
+const SURE: f32 = 0.5;
+/// Two faces that share more of their area than this are one face found
+/// twice.
+const SAME_FACE: f32 = 0.3;
+/// The landmark model wants the face with room around it.
+const ROOM_AROUND_FACE: f32 = 1.5;
+/// The points around each eye: its two corners, and two pairs of points
+/// facing each other on its lids.
+const EYES: [[usize; 6]; 2] = [
+    [33, 160, 158, 133, 153, 144],
+    [362, 385, 387, 263, 373, 380],
+];
+/// The corners of the mouth, and the two sides of the face.
+const MOUTH: (usize, usize) = (61, 291);
+const FACE_SIDES: (usize, usize) = (234, 454);
+
+/// What is measured of the main face of a photo.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FaceMeasures {
+    /// How much detail the eyes hold; the higher the sharper.
+    pub eyes_sharpness: f64,
+    /// How open the less open eye is: the height of the eye over its
+    /// width. Below about 0.2, it is closed or looks down.
+    pub eyes_open: f64,
+    /// The width of the mouth over the width of the face.
+    pub smile: f64,
+}
+
+/// What tells a face from those of other people, of length 1.
+pub type Signature = [f32; SIGNATURE_LENGTH];
+
+/// A face clear enough to tell whose it is.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClearFace {
+    /// Where the tip of its nose is, from 0 to 1 across and down the
+    /// upright picture.
+    pub x: f64,
+    pub y: f64,
+    /// How wide it is, as a part of the longer side of the picture.
+    pub width: f64,
+    pub signature: Signature,
+    /// A small picture of the face, as a JPEG, to show it.
+    pub picture: Vec<u8>,
+}
+
+/// A small square picture of a face, with room around it, as a JPEG.
+fn small_picture(picture: &Pixels, nose: (f32, f32), face_width: f32) -> TractResult<Vec<u8>> {
+    let square = Square {
+        centre: nose,
+        side: face_width * SMALL_PICTURE_ROOM,
+        angle: 0.0,
+    };
+    let side = SMALL_PICTURE_SIDE;
+    let mut rgb = Vec::with_capacity(side * side * 3);
+    for y in 0..side {
+        for x in 0..side {
+            let (px, py) = square.to_picture(
+                (x as f32 + 0.5) / side as f32,
+                (y as f32 + 0.5) / side as f32,
+            );
+            rgb.extend(colour_at(picture, px, py).map(|colour| colour.round() as u8));
+        }
+    }
+    crate::thumbs::encoded(&Pixels {
+        width: side as u32,
+        height: side as u32,
+        rgb,
+    })
+    .map_err(|reason| tract_tflite::internal::anyhow!(reason))
+}
+
+/// How alike two faces are: 1 for the same picture of a face, around 0
+/// for two people.
+pub fn likeness(a: &Signature, b: &Signature) -> f32 {
+    a.iter().zip(b).map(|(a, b)| a * b).sum()
+}
+
+/// What was seen of the faces of a picture.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Looked {
+    /// What was measured of the main face, the largest one; `None` when
+    /// no face is found.
+    pub main: Option<FaceMeasures>,
+    /// The faces clear enough to tell whose they are, the largest first.
+    pub clear: Vec<ClearFace>,
+}
+
+/// A square of a picture, maybe turned: its centre, its side and its angle.
+#[derive(Debug, Clone, Copy)]
+struct Square {
+    centre: (f32, f32),
+    side: f32,
+    angle: f32,
+}
+
+impl Square {
+    /// The place in the picture of a point of the square, told from 0 to 1
+    /// across and down.
+    fn to_picture(self, across: f32, down: f32) -> (f32, f32) {
+        let (dx, dy) = ((across - 0.5) * self.side, (down - 0.5) * self.side);
+        let (sin, cos) = self.angle.sin_cos();
+        (
+            self.centre.0 + dx * cos - dy * sin,
+            self.centre.1 + dx * sin + dy * cos,
+        )
+    }
+}
+
+impl Square {
+    /// Whether a face lies within this upright square, but for where the
+    /// square ends with the picture: nothing more of the face is there.
+    fn holds(self, face: &Found, picture: &Pixels) -> bool {
+        let within = |centre: f32, size: f32, middle: f32, length: f32| {
+            let (from, to) = (middle - self.side / 2.0, middle + self.side / 2.0);
+            (centre - size / 2.0 >= from || from <= 0.0)
+                && (centre + size / 2.0 <= to || to >= length)
+        };
+        within(
+            face.centre.0,
+            face.size.0,
+            self.centre.0,
+            picture.width as f32,
+        ) && within(
+            face.centre.1,
+            face.size.1,
+            self.centre.1,
+            picture.height as f32,
+        )
+    }
+}
+
+/// A face the detector found, in pixels of the picture.
+#[derive(Debug, Clone, Copy)]
+struct Found {
+    sure: f32,
+    centre: (f32, f32),
+    size: (f32, f32),
+    eyes: [(f32, f32); 2],
+}
+
+impl Found {
+    fn area(&self) -> f32 {
+        self.size.0 * self.size.1
+    }
+
+    /// The part of the smaller of two faces the other covers.
+    fn shared_with(&self, other: &Found) -> f32 {
+        let along = |centre: f32, size: f32, other_centre: f32, other_size: f32| {
+            ((centre + size / 2.0).min(other_centre + other_size / 2.0)
+                - (centre - size / 2.0).max(other_centre - other_size / 2.0))
+            .max(0.0)
+        };
+        let shared = along(self.centre.0, self.size.0, other.centre.0, other.size.0)
+            * along(self.centre.1, self.size.1, other.centre.1, other.size.1);
+        shared / self.area().min(other.area()).max(f32::MIN_POSITIVE)
+    }
+}
+
+/// The colour of a picture at a place between its pixels; black outside.
+fn colour_at(picture: &Pixels, x: f32, y: f32) -> [f32; 3] {
+    let (width, height) = (picture.width as usize, picture.height as usize);
+    if x < 0.0 || y < 0.0 || x > (width - 1) as f32 || y > (height - 1) as f32 {
+        return [0.0; 3];
+    }
+    let (left, top) = (x.floor() as usize, y.floor() as usize);
+    let (right, bottom) = ((left + 1).min(width - 1), (top + 1).min(height - 1));
+    let (across, down) = (x - left as f32, y - top as f32);
+    let pixel =
+        |x: usize, y: usize, colour: usize| f32::from(picture.rgb[(y * width + x) * 3 + colour]);
+    [0, 1, 2].map(|colour| {
+        pixel(left, top, colour) * (1.0 - across) * (1.0 - down)
+            + pixel(right, top, colour) * across * (1.0 - down)
+            + pixel(left, bottom, colour) * (1.0 - across) * down
+            + pixel(right, bottom, colour) * across * down
+    })
+}
+
+/// A square of a picture as a model wants it: `side` pixels across and
+/// down, each colour multiplied by `scale` then moved by `offset`.
+fn cut(
+    picture: &Pixels,
+    square: Square,
+    side: usize,
+    scale: f32,
+    offset: f32,
+) -> TractResult<Tensor> {
+    let mut values = Vec::with_capacity(side * side * 3);
+    for y in 0..side {
+        for x in 0..side {
+            let (px, py) = square.to_picture(
+                (x as f32 + 0.5) / side as f32,
+                (y as f32 + 0.5) / side as f32,
+            );
+            for colour in colour_at(picture, px, py) {
+                values.push(colour * scale + offset);
+            }
+        }
+    }
+    Tensor::from_shape(&[1, side, side, 3], &values)
+}
+
+fn sureness(answer: f32) -> f32 {
+    1.0 / (1.0 + (-answer).exp())
+}
+
+fn distance(a: (f32, f32), b: (f32, f32)) -> f64 {
+    f64::from((a.0 - b.0).hypot(a.1 - b.1))
+}
+
+/// How open an eye is, from the six points around it.
+fn eye_opening(points: &[(f32, f32)], eye: [usize; 6]) -> f64 {
+    let at = |index: usize| points[eye[index]];
+    (distance(at(1), at(5)) + distance(at(2), at(4))) / (2.0 * distance(at(0), at(3)))
+}
+
+/// How much detail the picture holds around an eye: how much the grey of
+/// its pixels differs from that of their neighbours, as for the whole
+/// picture, over a box one and a half times as wide as the eye.
+fn eye_sharpness(picture: &Pixels, points: &[(f32, f32)], eye: [usize; 6]) -> Option<f64> {
+    let (outer, inner) = (points[eye[0]], points[eye[3]]);
+    let centre = ((outer.0 + inner.0) / 2.0, (outer.1 + inner.1) / 2.0);
+    let half = (distance(outer, inner) * 0.75) as f32;
+    let (width, height) = (picture.width as i64, picture.height as i64);
+    // A pixel short of the edges: each one is compared with its neighbours.
+    let left = ((centre.0 - half) as i64).max(1);
+    let right = ((centre.0 + half) as i64).min(width - 2);
+    let top = ((centre.1 - half / 2.0) as i64).max(1);
+    let bottom = ((centre.1 + half / 2.0) as i64).min(height - 2);
+    if right <= left || bottom <= top {
+        return None;
+    }
+    let grey = |x: i64, y: i64| {
+        let at = ((y * width + x) * 3) as usize;
+        let rgb = &picture.rgb[at..at + 3];
+        (299 * i64::from(rgb[0]) + 587 * i64::from(rgb[1]) + 114 * i64::from(rgb[2]) + 500) / 1000
+    };
+    let (mut count, mut sum, mut squares) = (0.0, 0.0, 0.0);
+    for y in top..=bottom {
+        for x in left..=right {
+            let detail = (grey(x - 1, y) + grey(x + 1, y) + grey(x, y - 1) + grey(x, y + 1)
+                - 4 * grey(x, y)) as f64;
+            count += 1.0;
+            sum += detail;
+            squares += detail * detail;
+        }
+    }
+    let mean = sum / count;
+    Some((squares / count - mean * mean).max(0.0))
+}
+
+/// The three models, ready to run.
+pub struct FaceFinder {
+    detector: std::sync::Arc<TypedRunnableModel>,
+    landmarks: std::sync::Arc<TypedRunnableModel>,
+    recogniser: std::sync::Arc<TypedRunnableModel>,
+}
+
+impl FaceFinder {
+    /// Reads the models: once for many photos, as it takes a moment.
+    pub fn new() -> Result<FaceFinder, String> {
+        let load = |mut model: &[u8]| -> TractResult<std::sync::Arc<TypedRunnableModel>> {
+            tract_tflite::tflite()
+                .model_for_read(&mut model)?
+                .into_optimized()?
+                .into_runnable()
+        };
+        let both = || -> TractResult<FaceFinder> {
+            Ok(FaceFinder {
+                detector: load(DETECTOR)?,
+                landmarks: load(LANDMARKS)?,
+                recogniser: tract_onnx::onnx()
+                    .model_for_read(&mut &RECOGNISER[..])?
+                    .into_optimized()?
+                    .into_runnable()?,
+            })
+        };
+        both().map_err(|error| format!("{error:#}"))
+    }
+
+    /// Looks at the faces of an upright picture.
+    pub fn look(&self, picture: &Pixels) -> Result<Looked, String> {
+        if picture.width < 2 || picture.height < 2 {
+            return Ok(Looked::default());
+        }
+        self.look_at_faces(picture)
+            .map_err(|error| format!("{error:#}"))
+    }
+
+    fn look_at_faces(&self, picture: &Pixels) -> TractResult<Looked> {
+        let mut found = self.detect(picture)?;
+        found.sort_by(|a, b| b.area().total_cmp(&a.area()));
+        let longer_side = f64::from(picture.width.max(picture.height));
+        let mut looked = Looked::default();
+        for face in found.iter().take(MOST_FACES) {
+            // The detector takes other things for faces at times: the
+            // second model tells.
+            let Some(points) = self.points_of(picture, face)? else {
+                continue;
+            };
+            let sharpness: Vec<f64> = EYES
+                .iter()
+                .filter_map(|eye| eye_sharpness(picture, &points, *eye))
+                .collect();
+            // Eyes out of the picture cannot be measured, nor the face
+            // then.
+            if sharpness.is_empty() {
+                continue;
+            }
+            let eyes_sharpness = sharpness.iter().sum::<f64>() / sharpness.len() as f64;
+            let face_width = distance(points[FACE_SIDES.0], points[FACE_SIDES.1]);
+            // The main face is the largest of those the models are sure of.
+            if looked.main.is_none() {
+                looked.main = Some(FaceMeasures {
+                    eyes_sharpness,
+                    eyes_open: eye_opening(&points, EYES[0]).min(eye_opening(&points, EYES[1])),
+                    smile: (distance(points[MOUTH.0], points[MOUTH.1]) / face_width)
+                        .clamp(0.0, 1.0),
+                });
+            }
+            if face_width / longer_side >= SMALLEST_CLEAR_FACE
+                && eyes_sharpness >= LEAST_CLEAR_SHARPNESS
+            {
+                let nose = points[NOSE];
+                looked.clear.push(ClearFace {
+                    x: f64::from(nose.0) / f64::from(picture.width),
+                    y: f64::from(nose.1) / f64::from(picture.height),
+                    width: face_width / longer_side,
+                    signature: self.signature(picture, &points)?,
+                    picture: small_picture(picture, nose, face_width as f32)?,
+                });
+            }
+        }
+        // By the width measured on the face itself: what the detector
+        // said of its size was only a first guess.
+        looked.clear.sort_by(|a, b| b.width.total_cmp(&a.width));
+        Ok(looked)
+    }
+
+    /// The 478 points of a face the detector found, in the pixels of the
+    /// picture; `None` when the second model sees no face there.
+    fn points_of(&self, picture: &Pixels, face: &Found) -> TractResult<Option<Vec<(f32, f32)>>> {
+        let square = Square {
+            centre: face.centre,
+            side: face.size.0.max(face.size.1) * ROOM_AROUND_FACE,
+            // Turned so that the eyes are level.
+            angle: (face.eyes[1].1 - face.eyes[0].1).atan2(face.eyes[1].0 - face.eyes[0].0),
+        };
+        let answers = self.landmarks.run(tvec!(
+            cut(picture, square, LANDMARKS_SIDE, 1.0 / 255.0, 0.0)?.into()
+        ))?;
+        let there = answers[1].to_plain_array_view::<f32>()?;
+        if there
+            .iter()
+            .next()
+            .is_none_or(|answer| sureness(*answer) < SURE)
+        {
+            return Ok(None);
+        }
+        let values = answers[0].to_plain_array_view::<f32>()?;
+        let values: Vec<f32> = values.iter().copied().collect();
+        let points: Vec<(f32, f32)> = values
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .map(|point| {
+                square.to_picture(
+                    point[0] / LANDMARKS_SIDE as f32,
+                    point[1] / LANDMARKS_SIDE as f32,
+                )
+            })
+            .collect();
+        let needed = EYES.iter().flatten().copied().max().unwrap_or(0);
+        if points.len() <= needed.max(FACE_SIDES.1) {
+            tract_tflite::internal::bail!(
+                "{} points of a face where 478 are expected",
+                points.len()
+            );
+        }
+        Ok(Some(points))
+    }
+
+    /// What tells a face from those of other people: the third model is
+    /// shown the face cut out so that its eyes, its nose and the corners
+    /// of its mouth fall where it expects them.
+    fn signature(&self, picture: &Pixels, points: &[(f32, f32)]) -> TractResult<Signature> {
+        let middle = |a: usize, b: usize| {
+            (
+                (points[a].0 + points[b].0) / 2.0,
+                (points[a].1 + points[b].1) / 2.0,
+            )
+        };
+        let from = [
+            middle(EYES[0][0], EYES[0][3]),
+            middle(EYES[1][0], EYES[1][3]),
+            points[NOSE],
+            points[MOUTH.0],
+            points[MOUTH.1],
+        ];
+        let mean = |places: &[(f32, f32); 5]| {
+            let sum = places
+                .iter()
+                .fold((0.0, 0.0), |sum, place| (sum.0 + place.0, sum.1 + place.1));
+            (sum.0 / 5.0, sum.1 / 5.0)
+        };
+        // The turn, the scale and the move that bring the five places of
+        // the face closest to those expected.
+        let (from_mean, to_mean) = (mean(&from), mean(&RECOGNISER_PLACES));
+        let (mut along, mut across, mut spread) = (0.0, 0.0, 0.0);
+        for (from, to) in from.iter().zip(&RECOGNISER_PLACES) {
+            let (x, y) = (from.0 - from_mean.0, from.1 - from_mean.1);
+            let (u, v) = (to.0 - to_mean.0, to.1 - to_mean.1);
+            along += x * u + y * v;
+            across += x * v - y * u;
+            spread += x * x + y * y;
+        }
+        let (along, across) = (along / spread, across / spread);
+        let scale = along * along + across * across;
+        if !scale.is_normal() {
+            tract_tflite::internal::bail!("the points of a face are all at one place");
+        }
+        // One colour after the other, each from 0 to 255.
+        let side = RECOGNISER_SIDE;
+        let mut values = vec![0f32; 3 * side * side];
+        for v in 0..side {
+            for u in 0..side {
+                let (du, dv) = (u as f32 + 0.5 - to_mean.0, v as f32 + 0.5 - to_mean.1);
+                let colours = colour_at(
+                    picture,
+                    (along * du + across * dv) / scale + from_mean.0,
+                    (-across * du + along * dv) / scale + from_mean.1,
+                );
+                for (colour, value) in colours.iter().enumerate() {
+                    values[colour * side * side + v * side + u] = *value;
+                }
+            }
+        }
+        let answers = self.recogniser.run(tvec!(
+            Tensor::from_shape(&[1, 3, side, side], &values)?.into()
+        ))?;
+        let answer = answers[0].to_plain_array_view::<f32>()?;
+        let mut signature: Signature = [0.0; SIGNATURE_LENGTH];
+        if answer.len() != SIGNATURE_LENGTH {
+            tract_tflite::internal::bail!(
+                "a signature of {} numbers where {SIGNATURE_LENGTH} are expected",
+                answer.len()
+            );
+        }
+        // Brought to length 1: two signatures are then compared by
+        // multiplying their numbers one by one.
+        let length = answer.iter().map(|value| value * value).sum::<f32>().sqrt();
+        for (kept, value) in signature.iter_mut().zip(answer.iter()) {
+            *kept = value / length.max(f32::MIN_POSITIVE);
+        }
+        Ok(signature)
+    }
+
+    /// The faces of a picture, each once. The detector only finds faces
+    /// that fill a fair part of what it looks at: it is shown the whole
+    /// picture, then parts of it, smaller and smaller.
+    fn detect(&self, picture: &Pixels) -> TractResult<Vec<Found>> {
+        let (width, height) = (picture.width as f32, picture.height as f32);
+        // The whole picture in a square, with black on two sides.
+        let mut squares = vec![Square {
+            centre: (width / 2.0, height / 2.0),
+            side: width.max(height),
+            angle: 0.0,
+        }];
+        for part in PARTS {
+            let side = width.min(height) / part;
+            // Half over the one before, so that no face is cut in every
+            // square it is in.
+            let places = |length: f32| {
+                let count = ((length - side) / (side / 2.0)).ceil().max(0.0) as usize;
+                (0..=count).map(move |place| {
+                    side / 2.0 + (length - side) * place as f32 / count.max(1) as f32
+                })
+            };
+            for y in places(height) {
+                for x in places(width) {
+                    squares.push(Square {
+                        centre: (x, y),
+                        side,
+                        angle: 0.0,
+                    });
+                }
+            }
+        }
+        let mut found = Vec::new();
+        for square in squares {
+            found.extend(self.detect_in(picture, square)?);
+        }
+        // The surest first; one that covers a surer one is the same face.
+        found.sort_by(|a, b| b.sure.total_cmp(&a.sure));
+        let mut faces: Vec<Found> = Vec::new();
+        for face in found {
+            if faces
+                .iter()
+                .all(|kept| kept.shared_with(&face) <= SAME_FACE)
+            {
+                faces.push(face);
+            }
+        }
+        Ok(faces)
+    }
+
+    /// What the detector finds in a square of a picture.
+    fn detect_in(&self, picture: &Pixels, whole: Square) -> TractResult<Vec<Found>> {
+        let side = whole.side;
+        let answers = self.detector.run(tvec!(
+            cut(picture, whole, DETECTOR_SIDE, 1.0 / 127.5, -1.0)?.into()
+        ))?;
+        let boxes = answers[0].to_plain_array_view::<f32>()?;
+        let boxes: Vec<f32> = boxes.iter().copied().collect();
+        let sure = answers[1].to_plain_array_view::<f32>()?;
+        let sure: Vec<f32> = sure.iter().map(|answer| sureness(*answer)).collect();
+
+        let mut found = Vec::new();
+        let mut index = 0;
+        for (grid, per_cell) in DETECTOR_GRIDS {
+            for row in 0..grid {
+                for column in 0..grid {
+                    for _ in 0..per_cell {
+                        let values =
+                            boxes.get(index * DETECTOR_VALUES..(index + 1) * DETECTOR_VALUES);
+                        if let (Some(values), Some(sure)) = (values, sure.get(index))
+                            && *sure >= SURE
+                        {
+                            let cell = (
+                                (column as f32 + 0.5) / grid as f32,
+                                (row as f32 + 0.5) / grid as f32,
+                            );
+                            let point = |x: f32, y: f32| {
+                                whole.to_picture(
+                                    x / DETECTOR_SIDE as f32 + cell.0,
+                                    y / DETECTOR_SIDE as f32 + cell.1,
+                                )
+                            };
+                            let face = Found {
+                                sure: *sure,
+                                centre: point(values[0], values[1]),
+                                size: (
+                                    values[2] / DETECTOR_SIDE as f32 * side,
+                                    values[3] / DETECTOR_SIDE as f32 * side,
+                                ),
+                                eyes: [point(values[4], values[5]), point(values[6], values[7])],
+                            };
+                            // A face that goes past the square is seen in
+                            // part only: another square holds it whole.
+                            if whole.holds(&face, picture) {
+                                found.push(face);
+                            }
+                        }
+                        index += 1;
+                    }
+                }
+            }
+        }
+        Ok(found)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// One of the portraits kept for these tests, 1920 pixels wide.
+    fn portrait(name: &str) -> Pixels {
+        let path = format!("{}/tests/faces/{name}", env!("CARGO_MANIFEST_DIR"));
+        let mut decoder = jpeg_decoder::Decoder::new(std::io::BufReader::new(
+            std::fs::File::open(&path).unwrap(),
+        ));
+        let rgb = decoder.decode().unwrap();
+        let info = decoder.info().unwrap();
+        Pixels {
+            width: info.width.into(),
+            height: info.height.into(),
+            rgb,
+        }
+    }
+
+    #[test]
+    fn the_face_of_a_portrait_is_measured() {
+        let finder = FaceFinder::new().unwrap();
+        let face = |name: &str| finder.look(&portrait(name)).unwrap().main.expect(name);
+        // Two faces: the larger one moved, and is blurred; her eyes look
+        // down.
+        let moved = face("DSCF3792.jpg");
+        // Looking at the camera, sharp.
+        let facing = face("DSCF3822.jpg");
+        // Sharp, with a wider mouth.
+        let wide = face("DSCF3851.jpg");
+
+        assert!(facing.eyes_open > 0.3, "{facing:?}");
+        assert!(wide.eyes_open > 0.2, "{wide:?}");
+        assert!(moved.eyes_open < 0.2, "{moved:?}");
+        assert!(
+            facing.eyes_sharpness > 20.0 * moved.eyes_sharpness,
+            "{facing:?} {moved:?}"
+        );
+        assert!(
+            wide.eyes_sharpness > 20.0 * moved.eyes_sharpness,
+            "{wide:?} {moved:?}"
+        );
+        assert!(wide.smile > facing.smile, "{wide:?} {facing:?}");
+    }
+
+    #[test]
+    fn clear_faces_tell_the_same_person_from_another() {
+        let finder = FaceFinder::new().unwrap();
+        let clear = |name: &str| finder.look(&portrait(name)).unwrap().clear;
+        // One woman, facing the camera.
+        let alone = clear("DSCF3822.jpg");
+        // The same woman, on the left, with another one.
+        let two = clear("DSCF3851.jpg");
+        assert_eq!((alone.len(), two.len()), (1, 2));
+        let (left, right) = match two[0].x < two[1].x {
+            true => (&two[0], &two[1]),
+            false => (&two[1], &two[0]),
+        };
+        let same = likeness(&alone[0].signature, &left.signature);
+        let other = likeness(&alone[0].signature, &right.signature);
+        assert!(same > 0.5, "{same}");
+        assert!(other < 0.2, "{other}");
+        assert!(likeness(&left.signature, &right.signature) < 0.2);
+        // A signature is of length 1: a face is wholly like itself.
+        let itself = likeness(&left.signature, &left.signature);
+        assert!((itself - 1.0).abs() < 1e-4, "{itself}");
+        // Where the face is and how wide, as parts of the picture.
+        assert!((alone[0].x - 0.34).abs() < 0.03 && (alone[0].y - 0.46).abs() < 0.03);
+        assert!((alone[0].width - 0.236).abs() < 0.02, "{}", alone[0].width);
+    }
+
+    #[test]
+    fn a_blurred_face_is_measured_but_not_clear() {
+        let finder = FaceFinder::new().unwrap();
+        // Two faces: the larger one moved; the other is sharp.
+        let looked = finder.look(&portrait("DSCF3792.jpg")).unwrap();
+        assert!(looked.main.is_some());
+        assert_eq!(looked.clear.len(), 1);
+        assert!(looked.clear[0].x < 0.3, "{}", looked.clear[0].x);
+    }
+
+    #[test]
+    fn a_picture_without_a_face_has_none() {
+        let finder = FaceFinder::new().unwrap();
+        let grey = Pixels {
+            width: 640,
+            height: 480,
+            rgb: vec![128; 640 * 480 * 3],
+        };
+        assert_eq!(finder.look(&grey).unwrap(), Looked::default());
+        let tiny = Pixels {
+            width: 1,
+            height: 1,
+            rgb: vec![0; 3],
+        };
+        assert_eq!(finder.look(&tiny).unwrap(), Looked::default());
+    }
+}

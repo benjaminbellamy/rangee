@@ -1,0 +1,39 @@
+//! Core of Rangée: scanning cards, verified copy, album and library databases,
+//! verification. No user interface code lives here.
+
+pub mod albums;
+pub mod card_cleanup;
+pub mod copy;
+pub mod describe;
+pub mod error;
+pub mod faces;
+pub mod film;
+pub mod folder_db;
+pub mod glance;
+pub mod groups;
+pub mod hash;
+pub mod health;
+pub mod heif;
+pub mod import;
+pub mod library_db;
+pub mod metadata;
+pub mod names;
+pub mod people;
+pub mod places;
+pub mod platform;
+pub mod quality;
+pub mod reports;
+pub mod scan;
+pub mod search;
+pub mod thumbs;
+pub mod verify;
+pub mod xmp;
+
+pub use error::{Error, Result};
+
+/// Timestamps written by Rangée are UTC in this format, so they sort as text.
+pub(crate) const TIMESTAMP_FORMAT: &str = "%Y-%m-%dT%H:%M:%SZ";
+
+pub fn now_utc() -> String {
+    chrono::Utc::now().format(TIMESTAMP_FORMAT).to_string()
+}

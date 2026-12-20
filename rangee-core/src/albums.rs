@@ -1,0 +1,904 @@
+//! What is done to albums once they exist: creating an empty one, renaming,
+//! moving to the trash, moving photos from one to another, and moving
+//! photos to the trash of their album and back.
+
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use chrono::{Datelike, NaiveDate};
+
+use crate::folder_db::{self, FileRecord, FolderDb, RANGEE_DIR, TAKEN_AT_FORMAT};
+use crate::import::{refuse_case_collision, sort_into_folders};
+use crate::library_db::{AlbumTarget, Discrepancy, DiscrepancyKind, Library};
+use crate::names::{file_part, is_export_of, validate_album_name};
+use crate::thumbs::ThumbStore;
+use crate::xmp::{Annotations, Label, MOST_STARS, read_other_sidecar, sidecar_name, write_sidecar};
+use crate::{Error, Result};
+
+/// Where albums moved to the trash are kept, under the `.rangee` folder of
+/// the drive.
+pub const TRASH_DIR: &str = "trash";
+
+/// How many photos are moved between two writes of the databases to the
+/// drive: few enough for little to be out of step if the drive is unplugged
+/// meanwhile, many enough for a hard disk not to spend its time writing.
+const PHOTOS_PER_WRITE: usize = 100;
+
+/// The two folders a photo moves between, and their small pictures.
+struct Stores<'a> {
+    from_dir: &'a Path,
+    to_dir: &'a Path,
+    source_thumbs: &'a ThumbStore,
+    thumbs: &'a ThumbStore,
+}
+
+/// Moves one photo, with all its files, its records and its small picture.
+/// Returns whether it moved: it stays where it is when the folder it goes
+/// to already holds a photo or a file of that name.
+fn move_photo(
+    files: &[FileRecord],
+    stores: &Stores,
+    source: &mut FolderDb,
+    destination: &mut FolderDb,
+) -> Result<bool> {
+    let stem = &files[0].stem;
+    let mut taken = destination.has_photo(stem)?;
+    for file in files {
+        taken = taken || destination.has_name(&file.name)?;
+    }
+    let beside = companions(stores.from_dir, files)?;
+    // A file left there by other software would be written over.
+    taken = taken || beside.iter().any(|name| stores.to_dir.join(name).exists());
+    if taken {
+        return Ok(false);
+    }
+    move_files(files, stores.from_dir, stores.to_dir)?;
+    for file in files {
+        destination.insert_file(file)?;
+    }
+    destination.take_sidecar(stem)?;
+    source.remove_photo(stem)?;
+    if let Some(jpeg) = stores.source_thumbs.get(stem)? {
+        stores.thumbs.put(stem, &jpeg)?;
+        stores.source_thumbs.remove(stem)?;
+    }
+    Ok(true)
+}
+
+/// The name the small picture of a photo in the trash is kept under: no
+/// photo can be named so, a name holding no `/`.
+fn trashed_thumb(stem: &str) -> String {
+    format!("{}/{stem}", folder_db::TRASH_DIR)
+}
+
+/// The files of each photo together, in the order of the files.
+fn by_photo(files: impl IntoIterator<Item = FileRecord>) -> Vec<Vec<FileRecord>> {
+    let mut photos: Vec<Vec<FileRecord>> = Vec::new();
+    for file in files {
+        match photos
+            .iter_mut()
+            .find(|photo| photo[0].stem.eq_ignore_ascii_case(&file.stem))
+        {
+            Some(photo) => photo.push(file),
+            None => photos.push(vec![file]),
+        }
+    }
+    photos
+}
+
+/// The files a folder holds beside those of a photo that are about it
+/// and go where it goes: its XMP file, the XMP file darktable writes
+/// for each of its files (`DSCF1234.RAF.xmp`), and the copies of it other
+/// software exported.
+fn companions(dir: &Path, files: &[FileRecord]) -> Result<Vec<String>> {
+    let stem = &files[0].stem;
+    let mut names = vec![sidecar_name(stem)];
+    names.extend(files.iter().map(|file| sidecar_name(&file.name)));
+    names.retain(|name| dir.join(name).is_file());
+    names.extend(
+        folder_db::listed_exports(dir)?
+            .into_iter()
+            .filter(|export| is_export_of(stem, file_part(export))),
+    );
+    Ok(names)
+}
+
+/// Moves the files of a photo from a folder to another, with the files
+/// that are about it, making the subfolder a raw file goes to.
+fn move_files(files: &[FileRecord], from_dir: &Path, to_dir: &Path) -> Result<()> {
+    let names = files
+        .iter()
+        .map(|file| file.name.clone())
+        .chain(companions(from_dir, files)?);
+    for name in names {
+        let (old, new) = (from_dir.join(&name), to_dir.join(&name));
+        if let Some(parent) = new.parent() {
+            fs::create_dir_all(parent).map_err(Error::io(parent))?;
+        }
+        fs::rename(&old, &new).map_err(Error::io(&old))?;
+    }
+    Ok(())
+}
+
+/// What Rangée does with what the XMP file of other software, such as
+/// darktable's, says of a photo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OtherSidecarRule {
+    /// What the photo does not have yet is taken from it.
+    FillEmpty,
+    /// What it says replaces what the photo has, when it is the more
+    /// recent of the two files.
+    LatestWins,
+    /// It is shown, and nothing is taken from it.
+    ShowOnly,
+}
+
+/// What a photo takes from the XMP file of other software, by the rule:
+/// `said` and `other` are what Rangée and that file say of it, and the
+/// times are those of the two files (`None` when Rangée has none).
+/// What the other file leaves empty never takes anything away.
+pub fn taken_from_other(
+    rule: OtherSidecarRule,
+    said: &Annotations,
+    said_at: Option<i64>,
+    other: &Annotations,
+    other_at: i64,
+) -> Change {
+    let replaces = match rule {
+        OtherSidecarRule::ShowOnly => return Change::default(),
+        OtherSidecarRule::FillEmpty => false,
+        OtherSidecarRule::LatestWins => said_at.is_none_or(|said_at| other_at > said_at),
+    };
+    let text = |said: &String, other: &String| {
+        (!other.is_empty() && (replaces || said.is_empty())).then(|| other.clone())
+    };
+    let takes_keywords = !other.keywords.is_empty() && (replaces || said.keywords.is_empty());
+    Change {
+        stars: (other.stars > 0 && (replaces || said.stars == 0)).then_some(other.stars),
+        label: (other.label.is_some() && (replaces || said.label.is_none())).then_some(other.label),
+        title: text(&said.title, &other.title),
+        caption: text(&said.caption, &other.caption),
+        add_keywords: if takes_keywords {
+            other.keywords.clone()
+        } else {
+            Vec::new()
+        },
+        remove_keywords: if takes_keywords {
+            said.keywords.clone()
+        } else {
+            Vec::new()
+        },
+    }
+}
+
+/// What to change in what is said of photos: each part that is `None`, or
+/// empty for the keywords, is left as it is.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Change {
+    pub stars: Option<u8>,
+    /// `Some(None)` takes the label away.
+    pub label: Option<Option<Label>>,
+    pub title: Option<String>,
+    pub caption: Option<String>,
+    pub add_keywords: Vec<String>,
+    pub remove_keywords: Vec<String>,
+}
+
+impl Change {
+    /// What is said of a photo once changed. A keyword is one whatever its
+    /// case: it is not added twice, and is removed however it was typed.
+    pub fn applied_to(&self, said: &Annotations) -> Annotations {
+        let mut said = said.clone();
+        if let Some(stars) = self.stars {
+            said.stars = stars.min(MOST_STARS);
+        }
+        if let Some(label) = self.label {
+            said.label = label;
+        }
+        if let Some(title) = &self.title {
+            said.title = title.trim().to_string();
+        }
+        if let Some(caption) = &self.caption {
+            said.caption = caption.trim().to_string();
+        }
+        let same = |a: &str, b: &str| a.to_lowercase() == b.trim().to_lowercase();
+        said.keywords
+            .retain(|word| !self.remove_keywords.iter().any(|gone| same(word, gone)));
+        for word in &self.add_keywords {
+            let word = word.trim();
+            if !word.is_empty() && !said.keywords.iter().any(|known| same(known, word)) {
+                said.keywords.push(word.to_string());
+            }
+        }
+        said
+    }
+}
+
+/// A photo in the trash of an album.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TrashedPhoto {
+    pub stem: String,
+    /// Its files, as they were named in the album.
+    pub files: Vec<String>,
+    /// Total size of its files.
+    pub size: u64,
+    pub taken_at: String,
+    /// When it was moved to the trash, as a UTC timestamp.
+    pub trashed_at: String,
+}
+
+/// What emptying the trash of an album deleted.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Emptied {
+    pub photos: usize,
+    pub bytes: u64,
+}
+
+/// What moving photos from an album to another did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct MoveReport {
+    pub moved: usize,
+    /// The photos left where they were, because the album they were going
+    /// to already holds a photo or a file of that name.
+    pub kept: Vec<String>,
+}
+
+/// How far apart the days of an album are, from the nearest: it decides
+/// the shape of the album's folder.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Spread {
+    OneDay,
+    Days,
+    Months,
+    Years,
+}
+
+impl Spread {
+    fn of(folder: &AlbumTarget) -> Spread {
+        match folder {
+            AlbumTarget::Day(_) | AlbumTarget::Album { .. } => Spread::OneDay,
+            AlbumTarget::AlbumDay { .. } => Spread::Days,
+            AlbumTarget::AlbumMonthDay { .. } => Spread::Months,
+            AlbumTarget::AlbumYearDay { .. } => Spread::Years,
+        }
+    }
+
+    fn over(days: &BTreeSet<NaiveDate>) -> Spread {
+        let (Some(first), Some(last)) = (days.first(), days.last()) else {
+            return Spread::OneDay;
+        };
+        if first.year() != last.year() {
+            Spread::Years
+        } else if first.month() != last.month() {
+            Spread::Months
+        } else if first != last {
+            Spread::Days
+        } else {
+            Spread::OneDay
+        }
+    }
+}
+
+/// Where the photos of an album go, day by day.
+pub(crate) struct Placement {
+    name: String,
+    spread: Spread,
+    /// The month an album within one month is filed under.
+    filed_under: (i32, u32),
+}
+
+impl Placement {
+    /// The folder of the album for the photos of a day.
+    pub(crate) fn folder(&self, day: NaiveDate) -> AlbumTarget {
+        let ((year, month), name) = (self.filed_under, self.name.clone());
+        match self.spread {
+            Spread::OneDay => AlbumTarget::Album { year, month, name },
+            Spread::Days => AlbumTarget::AlbumDay {
+                year,
+                month,
+                name,
+                day,
+            },
+            Spread::Months => AlbumTarget::AlbumMonthDay { name, day },
+            Spread::Years => AlbumTarget::AlbumYearDay { name, day },
+        }
+    }
+}
+
+impl Library {
+    /// Gives the album of that name, whose folders are `folders`, the shape
+    /// it needs to hold photos of the days `coming` besides its own, and
+    /// moves its folders there. An album grows from one day to several, to
+    /// several months, to several years, and never back. `None` when the
+    /// album has no folder and no day is coming.
+    pub(crate) fn settle_album(
+        &mut self,
+        name: &str,
+        folders: Vec<AlbumTarget>,
+        coming: &BTreeSet<NaiveDate>,
+    ) -> Result<Option<Placement>> {
+        // Each folder with the day of its photos.
+        let mut held: Vec<(AlbumTarget, Option<NaiveDate>)> = Vec::new();
+        for folder in folders {
+            let day = match &folder {
+                AlbumTarget::Day(_) => continue,
+                AlbumTarget::Album { .. } => {
+                    let album_dir = self.album_dir(&folder);
+                    let days = FolderDb::open_or_create(&album_dir)?.days()?;
+                    if days.len() > 1 {
+                        return Err(Error::AlbumSpansDays {
+                            album: folder.relative_path(),
+                        });
+                    }
+                    match days.into_iter().next() {
+                        Some(day) => {
+                            Some(NaiveDate::parse_from_str(&day, "%Y-%m-%d").map_err(|_| {
+                                Error::BadValue {
+                                    path: album_dir.clone(),
+                                    value: day,
+                                }
+                            })?)
+                        }
+                        None => None,
+                    }
+                }
+                AlbumTarget::AlbumDay { day, .. }
+                | AlbumTarget::AlbumMonthDay { day, .. }
+                | AlbumTarget::AlbumYearDay { day, .. } => Some(*day),
+            };
+            held.push((folder, day));
+        }
+        let mut days = coming.clone();
+        days.extend(held.iter().filter_map(|(_, day)| *day));
+        let spread = held
+            .iter()
+            .map(|(folder, _)| Spread::of(folder))
+            .max()
+            .unwrap_or(Spread::OneDay)
+            .max(Spread::over(&days));
+        let filed_under = held
+            .iter()
+            .filter(|(folder, _)| Spread::of(folder) <= Spread::Days)
+            .map(|(folder, _)| (folder.year(), folder.month()))
+            .min()
+            .or(days.first().map(|day| (day.year(), day.month())));
+        let Some(filed_under) = filed_under else {
+            return Ok(None);
+        };
+        let placement = Placement {
+            name: name.to_string(),
+            spread,
+            filed_under,
+        };
+        let alone = held.len() == 1;
+        for (folder, day) in held {
+            // An album that never received a photo has no day of its own:
+            // alone, its empty database becomes that of the first day to
+            // come. Beside other folders of the album it is left there.
+            let Some(day) = day.or_else(|| coming.first().copied().filter(|_| alone)) else {
+                continue;
+            };
+            let to = placement.folder(day);
+            if to != folder {
+                self.move_folder(&folder, &to)?;
+            }
+        }
+        Ok(Some(placement))
+    }
+
+    /// Brings together the albums whose folders are at several places of
+    /// the drive: one whose growing was cut short by an unplugged drive, or
+    /// two of the same name made before a name was one album. Tells whether
+    /// it had to, and the albums that could not be.
+    pub(crate) fn gather_albums(
+        &mut self,
+        on_drive: &[AlbumTarget],
+    ) -> Result<(bool, Vec<Discrepancy>)> {
+        let mut places: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+        for folder in on_drive {
+            if let (Some(name), Some(place)) = (folder.name(), folder.album_root()) {
+                places.entry(name).or_default().insert(place);
+            }
+        }
+        let mut scattered = Vec::new();
+        let mut gathered = false;
+        for (name, places) in places {
+            if places.len() < 2 {
+                continue;
+            }
+            gathered = true;
+            let folders = on_drive
+                .iter()
+                .filter(|folder| folder.name() == Some(name))
+                .cloned()
+                .collect();
+            match self.settle_album(name, folders, &BTreeSet::new()) {
+                Ok(_) => {}
+                // Told, and the rest of the drive is still read.
+                Err(error @ (Error::AlbumExists(_) | Error::AlbumSpansDays { .. })) => {
+                    scattered.push(Discrepancy {
+                        album: name.to_string(),
+                        name: error.to_string(),
+                        kind: DiscrepancyKind::Scattered,
+                    });
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Ok((gathered, scattered))
+    }
+
+    /// The folders of an album that is on the drive.
+    fn existing_folders_of(&self, name: &str) -> Result<Vec<AlbumTarget>> {
+        let folders = self.folders_of_album(name)?;
+        if folders.is_empty() {
+            return Err(Error::NoSuchAlbum(name.to_string()));
+        }
+        Ok(folders)
+    }
+
+    /// Creates an empty album filed under a month.
+    pub fn create_album(&mut self, year: i32, month: u32, name: &str) -> Result<AlbumTarget> {
+        validate_album_name(name)?;
+        let album = AlbumTarget::Album {
+            year,
+            month,
+            name: name.to_string(),
+        };
+        refuse_case_collision(self, name)?;
+        // One name is one album on the whole drive.
+        if let Some(existing) = self.folders_of_album(name)?.first() {
+            return Err(Error::AlbumExists(
+                existing.album_root().expect("an album has a folder"),
+            ));
+        }
+        let album_dir = self.album_dir(&album);
+        if album_dir.exists() {
+            return Err(Error::AlbumExists(album.relative_path()));
+        }
+        FolderDb::open_or_create(&album_dir)?.write_manifest_and_state()?;
+        self.refresh_album(&album)?;
+        Ok(album)
+    }
+
+    /// The folder of an album that is on the drive.
+    fn existing_album_dir(&self, album: &AlbumTarget) -> Result<PathBuf> {
+        let album_dir = self.album_dir(album);
+        if album_dir.is_dir() {
+            Ok(album_dir)
+        } else {
+            Err(Error::NoSuchAlbum(album.relative_path()))
+        }
+    }
+
+    /// The folders that hold all of an album, relative to the library
+    /// root: one, unless its folders are at several places of the drive.
+    fn places_of(folders: &[AlbumTarget]) -> BTreeSet<String> {
+        folders.iter().filter_map(AlbumTarget::album_root).collect()
+    }
+
+    /// Gives an album another name. It stays where it is filed, and its
+    /// photos are not touched: only its folder is renamed. Returns its
+    /// folders under their new name.
+    pub fn rename_album(&mut self, name: &str, new_name: &str) -> Result<Vec<AlbumTarget>> {
+        validate_album_name(new_name)?;
+        let folders = self.existing_folders_of(name)?;
+        refuse_case_collision(self, new_name)?;
+        // One name is one album on the whole drive.
+        if let Some(taken) = self.folders_of_album(new_name)?.first() {
+            return Err(Error::AlbumExists(
+                taken.album_root().expect("an album has a folder"),
+            ));
+        }
+        let renamed: Vec<AlbumTarget> = folders
+            .iter()
+            .map(|folder| folder.renamed(new_name))
+            .collect();
+        let places = Self::places_of(&folders)
+            .into_iter()
+            .zip(Self::places_of(&renamed));
+        for (from, to) in places {
+            let (from, to_dir) = (self.root().join(&from), self.root().join(&to));
+            // A name that differs by case only is the same folder on some
+            // drives: it is then there already, and is the album itself.
+            if to_dir.exists() && !name.eq_ignore_ascii_case(new_name) {
+                return Err(Error::AlbumExists(to));
+            }
+            fs::rename(&from, &to_dir).map_err(Error::io(&from))?;
+        }
+        // Only this album changed: the rest of the drive is not read again.
+        for (old, new) in folders.iter().zip(&renamed) {
+            self.forget_album(&old.relative_path())?;
+            self.refresh_album(new)?;
+        }
+        Ok(renamed)
+    }
+
+    /// Moves an album, with all it holds, to the trash kept on the drive,
+    /// and returns where it is now. Nothing is erased: the folder can be
+    /// moved back by hand.
+    pub fn trash_album(&mut self, name: &str, when: &str) -> Result<PathBuf> {
+        let folders = self.existing_folders_of(name)?;
+        let places = Self::places_of(&folders);
+        // All of an album goes to the trash as one folder.
+        let [place] = Vec::from_iter(&places)[..] else {
+            return Err(Error::AlbumScattered(name.to_string()));
+        };
+        let from = self.root().join(place);
+        let trash = self.root().join(RANGEE_DIR).join(TRASH_DIR);
+        fs::create_dir_all(&trash).map_err(Error::io(&trash))?;
+        let folder = place.rsplit('/').next().expect("a path has a last part");
+        // Timestamps hold colons, which some drives refuse in names.
+        let to = trash.join(format!("{} {folder}", when.replace(':', "-")));
+        if to.exists() {
+            return Err(Error::AlbumExists(to.display().to_string()));
+        }
+        fs::rename(&from, &to).map_err(Error::io(&from))?;
+        for folder in &folders {
+            self.forget_album(&folder.relative_path())?;
+        }
+        Ok(to)
+    }
+
+    /// Changes what is said of photos of a folder: each photo's XMP file is
+    /// made to say it (see [`write_sidecar`]), and the databases follow.
+    pub fn annotate(
+        &mut self,
+        album: &AlbumTarget,
+        stems: &[String],
+        change: &Change,
+    ) -> Result<()> {
+        let album_dir = self.existing_album_dir(album)?;
+        let mut folder = FolderDb::open_or_create(&album_dir)?;
+        for stem in stems {
+            if !folder.has_photo(stem)? {
+                return Err(Error::NoSuchPhoto {
+                    album: album_dir,
+                    stem: stem.clone(),
+                });
+            }
+            let said = folder.annotations_of(stem)?;
+            let wanted = change.applied_to(&said);
+            if wanted == said {
+                continue;
+            }
+            write_sidecar(&album_dir.join(sidecar_name(stem)), &wanted)?;
+            folder.take_sidecar(stem)?;
+        }
+        folder.write_manifest_and_state()?;
+        self.refresh_album(album)
+    }
+
+    /// Takes into what Rangée says of photos what the XMP files of other
+    /// software say of them, by the rule, for the files that are new or
+    /// changed since they were last taken. Returns how many photos
+    /// changed, and the files that could not be read.
+    pub fn take_from_other_sidecars(
+        &mut self,
+        rule: OtherSidecarRule,
+    ) -> Result<(usize, Vec<String>)> {
+        if rule == OtherSidecarRule::ShowOnly {
+            return Ok((0, Vec::new()));
+        }
+        let (mut changed, mut unreadable) = (HashSet::new(), Vec::new());
+        for (album, stem, name, other_at) in self.other_sidecars_to_take()? {
+            let target =
+                AlbumTarget::from_relative_path(&album).ok_or_else(|| Error::BadValue {
+                    path: self.root().to_path_buf(),
+                    value: album.clone(),
+                })?;
+            let album_dir = self.existing_album_dir(&target)?;
+            match read_other_sidecar(&album_dir.join(&name)) {
+                Ok(other) => {
+                    let said = FolderDb::open_or_create(&album_dir)?.annotations_of(&stem)?;
+                    let own = album_dir.join(sidecar_name(&stem));
+                    let said_at = match own.is_file() {
+                        true => Some(folder_db::file_stamp(&own)?.1),
+                        false => None,
+                    };
+                    let other = Annotations {
+                        keywords: other.flat_keywords(),
+                        ..other.annotations
+                    };
+                    let change = taken_from_other(rule, &said, said_at, &other, other_at);
+                    if change.applied_to(&said) != said {
+                        self.annotate(&target, std::slice::from_ref(&stem), &change)?;
+                        changed.insert((album.clone(), stem.to_lowercase()));
+                    }
+                }
+                // Told, and not tried again until the file changes.
+                Err(Error::Sidecar { .. }) => unreadable.push(format!("{album}/{name}")),
+                Err(error) => return Err(error),
+            }
+            self.other_sidecar_taken(&album, &name)?;
+        }
+        Ok((changed.len(), unreadable))
+    }
+
+    /// Marks photos of a folder to be moved to its trash, or takes their
+    /// mark away.
+    pub fn mark_photos(
+        &mut self,
+        album: &AlbumTarget,
+        stems: &[String],
+        marked: bool,
+    ) -> Result<()> {
+        let album_dir = self.existing_album_dir(album)?;
+        let mut folder = FolderDb::open_or_create(&album_dir)?;
+        folder.set_marked(stems, marked)?;
+        folder.write_manifest_and_state()?;
+        self.refresh_album(album)
+    }
+
+    /// Moves the marked photos of a folder, each with all its files, to the
+    /// trash of that folder, from where they can be restored.
+    ///
+    /// A photo stays where it is, still marked, when the trash already
+    /// holds a photo or a file of that name.
+    pub fn trash_marked(&mut self, album: &AlbumTarget, when: &str) -> Result<MoveReport> {
+        let album_dir = self.existing_album_dir(album)?;
+        let trash_dir = album_dir.join(RANGEE_DIR).join(folder_db::TRASH_DIR);
+        let mut folder = FolderDb::open_or_create(&album_dir)?;
+        let thumbs = ThumbStore::open_or_create(&album_dir)?;
+        let photos = by_photo(folder.files()?.into_iter().filter(|file| file.marked));
+
+        let mut report = MoveReport::default();
+        for group in photos.chunks(PHOTOS_PER_WRITE) {
+            folder.begin()?;
+            thumbs.begin()?;
+            let mut moved = Ok(());
+            for files in group {
+                let stem = &files[0].stem;
+                let trashed = (|| {
+                    for file in files {
+                        if folder.trash_has(stem, &file.name)? {
+                            return Ok(false);
+                        }
+                    }
+                    move_files(files, &album_dir, &trash_dir)?;
+                    folder.put_in_trash(files, when)?;
+                    folder.remove_photo(stem)?;
+                    if let Some(jpeg) = thumbs.get(stem)? {
+                        thumbs.put(&trashed_thumb(stem), &jpeg)?;
+                        thumbs.remove(stem)?;
+                    }
+                    Ok(true)
+                })();
+                match trashed {
+                    Ok(true) => report.moved += 1,
+                    Ok(false) => report.kept.push(stem.clone()),
+                    Err(error) => {
+                        moved = Err(error);
+                        break;
+                    }
+                }
+            }
+            // Whatever went wrong, the photos moved so far did move: what
+            // was written about them is kept.
+            thumbs.commit()?;
+            folder.commit()?;
+            moved?;
+        }
+        folder.write_manifest_and_state()?;
+        self.refresh_album(album)?;
+        Ok(report)
+    }
+
+    /// The photos in the trash of a folder, sorted by name.
+    pub fn trashed_photos(&self, album: &AlbumTarget) -> Result<Vec<TrashedPhoto>> {
+        let folder = FolderDb::open_or_create(&self.existing_album_dir(album)?)?;
+        let mut photos: Vec<TrashedPhoto> = Vec::new();
+        for file in folder.trashed()? {
+            match photos
+                .iter_mut()
+                .find(|photo| photo.stem.eq_ignore_ascii_case(&file.record.stem))
+            {
+                Some(photo) => {
+                    photo.size += file.record.size;
+                    photo.files.push(file.record.name);
+                }
+                None => photos.push(TrashedPhoto {
+                    stem: file.record.stem,
+                    files: vec![file.record.name],
+                    size: file.record.size,
+                    taken_at: file.record.taken_at,
+                    trashed_at: file.trashed_at,
+                }),
+            }
+        }
+        Ok(photos)
+    }
+
+    /// The small picture of a photo in the trash of a folder, as a JPEG,
+    /// when it had one.
+    pub fn trashed_thumbnail(&self, album: &AlbumTarget, stem: &str) -> Result<Option<Vec<u8>>> {
+        ThumbStore::open_or_create(&self.existing_album_dir(album)?)?.get(&trashed_thumb(stem))
+    }
+
+    /// Puts photos back from the trash of a folder into that folder, as
+    /// they were.
+    ///
+    /// A photo stays in the trash when the folder now holds a photo or a
+    /// file of that name.
+    pub fn restore_photos(&mut self, album: &AlbumTarget, stems: &[String]) -> Result<MoveReport> {
+        let album_dir = self.existing_album_dir(album)?;
+        let trash_dir = album_dir.join(RANGEE_DIR).join(folder_db::TRASH_DIR);
+        let mut folder = FolderDb::open_or_create(&album_dir)?;
+        let thumbs = ThumbStore::open_or_create(&album_dir)?;
+        let stems: HashSet<String> = stems.iter().map(|stem| stem.to_lowercase()).collect();
+        let photos = by_photo(
+            folder
+                .trashed()?
+                .into_iter()
+                .map(|file| file.record)
+                .filter(|record| stems.contains(&record.stem.to_lowercase())),
+        );
+
+        let mut report = MoveReport::default();
+        for group in photos.chunks(PHOTOS_PER_WRITE) {
+            folder.begin()?;
+            thumbs.begin()?;
+            let mut moved = Ok(());
+            for files in group {
+                let stem = &files[0].stem;
+                let restored = (|| {
+                    let mut taken = folder.has_photo(stem)?;
+                    for file in files {
+                        taken = taken || folder.has_name(&file.name)?;
+                    }
+                    if taken {
+                        return Ok(false);
+                    }
+                    move_files(files, &trash_dir, &album_dir)?;
+                    for file in files {
+                        folder.insert_file(file)?;
+                    }
+                    folder.take_sidecar(stem)?;
+                    folder.take_from_trash(stem)?;
+                    let kept = trashed_thumb(stem);
+                    if let Some(jpeg) = thumbs.get(&kept)? {
+                        thumbs.put(stem, &jpeg)?;
+                        thumbs.remove(&kept)?;
+                    }
+                    Ok(true)
+                })();
+                match restored {
+                    Ok(true) => report.moved += 1,
+                    Ok(false) => report.kept.push(stem.clone()),
+                    Err(error) => {
+                        moved = Err(error);
+                        break;
+                    }
+                }
+            }
+            thumbs.commit()?;
+            folder.commit()?;
+            moved?;
+        }
+        folder.write_manifest_and_state()?;
+        self.refresh_album(album)?;
+        Ok(report)
+    }
+
+    /// Deletes for good the photos in the trash of a folder. This is the
+    /// only place where Rangée deletes photos from the drive.
+    pub fn empty_trash(&mut self, album: &AlbumTarget) -> Result<Emptied> {
+        let album_dir = self.existing_album_dir(album)?;
+        let trash_dir = album_dir.join(RANGEE_DIR).join(folder_db::TRASH_DIR);
+        let mut folder = FolderDb::open_or_create(&album_dir)?;
+        let thumbs = ThumbStore::open_or_create(&album_dir)?;
+        let mut emptied = Emptied::default();
+        for files in by_photo(folder.trashed()?.into_iter().map(|file| file.record)) {
+            for name in companions(&trash_dir, &files)? {
+                let path = trash_dir.join(name);
+                fs::remove_file(&path).map_err(Error::io(&path))?;
+            }
+            for file in &files {
+                let path = trash_dir.join(&file.name);
+                match fs::remove_file(&path) {
+                    Ok(()) => emptied.bytes += file.size,
+                    // Already deleted by hand: it is gone all the same.
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(error) => return Err(Error::io(&path)(error)),
+                }
+            }
+            folder.take_from_trash(&files[0].stem)?;
+            thumbs.remove(&trashed_thumb(&files[0].stem))?;
+            emptied.photos += 1;
+        }
+        // The master knows what the trash holds, to tell a card so.
+        self.refresh_album(album)?;
+        Ok(emptied)
+    }
+
+    /// Moves photos, each with all its files, out of the folder `from` and
+    /// into an album: the one named `album`, or, without a name, the
+    /// folders of photos filed by day only. Each photo
+    /// goes to the folder of the day it was taken, as when imported.
+    ///
+    /// A photo whose name the album already holds stays where it is.
+    pub fn move_photos(
+        &mut self,
+        from: &AlbumTarget,
+        stems: &[String],
+        album: Option<&str>,
+    ) -> Result<MoveReport> {
+        // Dropped on the album they are in: they are where they belong.
+        if album.is_some() && from.name() == album {
+            return Ok(MoveReport::default());
+        }
+        let from_dir = self.existing_album_dir(from)?;
+        let mut source = FolderDb::open_or_create(&from_dir)?;
+        // Names of photos are the same whatever their case.
+        let stems: HashSet<String> = stems.iter().map(|stem| stem.to_lowercase()).collect();
+        let wanted = |record: &FileRecord| stems.contains(&record.stem.to_lowercase());
+        // One entry per photo: its day, and its files.
+        let mut photos: Vec<(NaiveDate, Vec<FileRecord>)> = Vec::new();
+        for record in source.files()?.into_iter().filter(wanted) {
+            match photos
+                .iter_mut()
+                .find(|(_, files)| files[0].stem.eq_ignore_ascii_case(&record.stem))
+            {
+                Some((_, files)) => files.push(record),
+                None => {
+                    let day =
+                        chrono::NaiveDateTime::parse_from_str(&record.taken_at, TAKEN_AT_FORMAT)
+                            .map_err(|_| Error::BadValue {
+                                path: from_dir.clone(),
+                                value: record.taken_at.clone(),
+                            })?
+                            .date();
+                    photos.push((day, vec![record]));
+                }
+            }
+        }
+
+        let mut report = MoveReport::default();
+        let source_thumbs = ThumbStore::open_or_create(&from_dir)?;
+        for (target, photos) in sort_into_folders(self, photos, album)? {
+            let to_dir = self.album_dir(&target);
+            // Photos filed by day that are dropped on the days: already there.
+            if to_dir == from_dir {
+                continue;
+            }
+            let mut destination = FolderDb::open_or_create(&to_dir)?;
+            let thumbs = ThumbStore::open_or_create(&to_dir)?;
+            for group in photos.chunks(PHOTOS_PER_WRITE) {
+                let stores = Stores {
+                    from_dir: &from_dir,
+                    to_dir: &to_dir,
+                    source_thumbs: &source_thumbs,
+                    thumbs: &thumbs,
+                };
+                source.begin()?;
+                destination.begin()?;
+                source_thumbs.begin()?;
+                thumbs.begin()?;
+                let mut moved = Ok(());
+                for files in group {
+                    match move_photo(files, &stores, &mut source, &mut destination) {
+                        Ok(true) => report.moved += 1,
+                        Ok(false) => report.kept.push(files[0].stem.clone()),
+                        Err(error) => {
+                            moved = Err(error);
+                            break;
+                        }
+                    }
+                }
+                // Whatever went wrong, the photos moved so far did move:
+                // what was written about them is kept.
+                thumbs.commit()?;
+                source_thumbs.commit()?;
+                destination.commit()?;
+                source.commit()?;
+                moved?;
+            }
+            destination.write_manifest_and_state()?;
+            self.refresh_album(&target)?;
+        }
+        source.write_manifest_and_state()?;
+        self.refresh_album(from)?;
+        Ok(report)
+    }
+}

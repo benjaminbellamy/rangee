@@ -1,0 +1,97 @@
+//! Re-reads the files of an album and compares them with their recorded hashes.
+
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use crate::folder_db::{FolderDb, listed_files};
+use crate::hash::hash_file_from_drive;
+use crate::platform::is_device_read_error;
+use crate::{Result, now_utc};
+
+/// Verification dates are saved every this many files, so stopping a long
+/// check loses little.
+const SAVE_EVERY: usize = 64;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Problem {
+    Missing,
+    /// The file reads fine but its content is not what was imported.
+    ChecksumMismatch,
+    /// The drive or the file system refused to return the data.
+    DeviceReadError(String),
+    Unreadable(String),
+}
+
+#[derive(Debug, Default)]
+pub struct VerifyReport {
+    pub intact: usize,
+    /// Files skipped because they were verified after `skip_verified_since`.
+    pub skipped: usize,
+    pub problems: Vec<(PathBuf, Problem)>,
+    /// Files in the album's folder that its database does not know.
+    pub untracked: Vec<PathBuf>,
+    pub cancelled: bool,
+}
+
+/// Checks every file of one album.
+///
+/// With `skip_verified_since`, files verified at or after that timestamp are
+/// not read again: pass the time a check started to resume it later.
+pub fn verify_album(
+    album_dir: &Path,
+    skip_verified_since: Option<&str>,
+    cancel: &AtomicBool,
+    on_file: &mut dyn FnMut(&Path),
+) -> Result<VerifyReport> {
+    let mut folder = FolderDb::open_or_create(album_dir)?;
+    let files = folder.files()?;
+    let mut report = VerifyReport::default();
+    let mut verified_now = Vec::new();
+
+    for file in &files {
+        if cancel.load(Ordering::Relaxed) {
+            report.cancelled = true;
+            break;
+        }
+        if let (Some(since), Some(verified_at)) = (skip_verified_since, &file.verified_at)
+            && verified_at.as_str() >= since
+        {
+            report.skipped += 1;
+            continue;
+        }
+        let path = album_dir.join(&file.name);
+        on_file(&path);
+        match hash_file_from_drive(&path) {
+            Ok(hash) if hash == file.sha256 => {
+                report.intact += 1;
+                verified_now.push(file.name.clone());
+            }
+            Ok(_) => report.problems.push((path, Problem::ChecksumMismatch)),
+            Err(error) => report.problems.push((path, read_problem(error))),
+        }
+        if verified_now.len() >= SAVE_EVERY {
+            folder.set_verified(&verified_now, &now_utc())?;
+            verified_now.clear();
+        }
+    }
+    folder.set_verified(&verified_now, &now_utc())?;
+
+    for (path, name) in listed_files(album_dir)? {
+        if !name.is_some_and(|name| files.iter().any(|f| f.name == name)) {
+            report.untracked.push(path);
+        }
+    }
+    report.untracked.sort();
+    Ok(report)
+}
+
+fn read_problem(error: io::Error) -> Problem {
+    if error.kind() == io::ErrorKind::NotFound {
+        Problem::Missing
+    } else if is_device_read_error(&error) {
+        Problem::DeviceReadError(error.to_string())
+    } else {
+        Problem::Unreadable(error.to_string())
+    }
+}

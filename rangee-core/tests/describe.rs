@@ -1,0 +1,313 @@
+// Only some of the shared helpers are used here.
+#[allow(dead_code)]
+mod common;
+
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpListener;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+use common::{card, import_card, picture, target};
+use rangee_core::Error;
+use rangee_core::albums::Change;
+use rangee_core::describe::{Describer, describe_photos, photos_to_describe, vision_models};
+use rangee_core::folder_db::FolderDb;
+use rangee_core::library_db::Library;
+use rangee_core::xmp::{read_sidecar, sidecar_name};
+use serde_json::{Value, json};
+
+/// What was asked of the stand-in for Ollama: each address and what was
+/// sent to it.
+type Asked = Arc<Mutex<Vec<(String, Value)>>>;
+
+/// Something that answers like Ollama on this computer, until the test
+/// ends: it holds a model that sees and one that does not, and says of
+/// every picture what `says` holds. Returns its address.
+fn stand_in(says: &str) -> (String, Asked) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    let asked = Asked::default();
+    let (heard, says) = (asked.clone(), says.to_string());
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut reader = BufReader::new(stream.unwrap());
+            let mut first = String::new();
+            reader.read_line(&mut first).unwrap();
+            let path = first.split(' ').nth(1).unwrap_or_default().to_string();
+            let mut length = 0;
+            loop {
+                let mut line = String::new();
+                reader.read_line(&mut line).unwrap();
+                if let Some(value) = line.to_lowercase().strip_prefix("content-length:") {
+                    length = value.trim().parse().unwrap();
+                }
+                if line.trim().is_empty() {
+                    break;
+                }
+            }
+            let mut body = vec![0; length];
+            reader.read_exact(&mut body).unwrap();
+            let sent: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+            let answer = match path.as_str() {
+                "/api/tags" => json!({ "models": [{ "name": "seer:1" }, { "name": "talker:1" }] }),
+                "/api/show" if sent["model"] == "seer:1" => {
+                    json!({ "capabilities": ["completion", "vision"] })
+                }
+                "/api/show" => json!({ "capabilities": ["completion"] }),
+                _ => json!({ "response": says }),
+            }
+            .to_string();
+            heard.lock().unwrap().push((path, sent));
+            write!(
+                reader.get_mut(),
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\
+                 Connection: close\r\n\r\n{answer}",
+                answer.len()
+            )
+            .unwrap();
+        }
+    });
+    (address, asked)
+}
+
+/// A drive with one album of three photos that hold a picture.
+fn album_of_three(dir: &std::path::Path) -> (Library, PathBuf) {
+    let card_root = card(
+        &dir.join("card"),
+        &[
+            ("DSCF0001.JPG", picture(64, 48, [200, 30, 30], 1)),
+            ("DSCF0002.JPG", picture(64, 48, [30, 200, 30], 1)),
+            ("DSCF0003.JPG", picture(64, 48, [30, 30, 200], 1)),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.join("drive")).unwrap();
+    let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+    (library, album)
+}
+
+fn stems(names: &[&str]) -> Vec<String> {
+    names.iter().map(|name| name.to_string()).collect()
+}
+
+const SAYS: &str =
+    r#"{"caption": "Two women at a table.", "keywords": ["Women", "table", "women"]}"#;
+
+#[test]
+fn a_model_fills_what_is_empty_and_leaves_what_was_typed() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut library, album) = album_of_three(dir.path());
+    let shoot = target(2026, 8, "Shoot");
+    library
+        .annotate(
+            &shoot,
+            &stems(&["DSCF0002"]),
+            &Change {
+                caption: Some("Lunch with Sarah".to_string()),
+                ..Change::default()
+            },
+        )
+        .unwrap();
+    let (address, asked) = stand_in(SAYS);
+
+    let mut seen = Vec::new();
+    let not_described = describe_photos(
+        &album,
+        &stems(&["DSCF0001", "DSCF0002"]),
+        &Describer::new(&address, "seer:1", "French"),
+        &AtomicBool::new(false),
+        &mut |looked_at| seen.push(looked_at),
+    )
+    .unwrap();
+    library.refresh_album(&shoot).unwrap();
+
+    assert!(not_described.is_empty());
+    assert_eq!(seen, [1, 2]);
+    let said = |stem: &str| read_sidecar(&album.join(sidecar_name(stem))).unwrap();
+    let first = said("DSCF0001").unwrap();
+    assert_eq!(first.caption, "Two women at a table.");
+    assert_eq!(first.keywords, ["women", "table"]);
+    let second = said("DSCF0002").unwrap();
+    assert_eq!(second.caption, "Lunch with Sarah");
+    assert_eq!(second.keywords, ["women", "table"]);
+    assert_eq!(said("DSCF0003"), None);
+    let album_path = "2026/2026-08 Shoot".to_string();
+    assert_eq!(
+        library.described_by().unwrap(),
+        [
+            (
+                album_path.clone(),
+                "DSCF0001".to_string(),
+                "seer:1".to_string()
+            ),
+            (
+                album_path.clone(),
+                "DSCF0002".to_string(),
+                "seer:1".to_string()
+            ),
+        ]
+    );
+
+    // The model was sent a picture, its name and the language to write in.
+    let asked = asked.lock().unwrap();
+    assert_eq!(asked.len(), 2);
+    let (path, sent) = &asked[0];
+    assert_eq!(path, "/api/generate");
+    assert_eq!(sent["model"], "seer:1");
+    assert!(
+        sent["prompt"]
+            .as_str()
+            .unwrap()
+            .contains("Answer in French.")
+    );
+    assert!(sent["images"][0].as_str().unwrap().starts_with("/9j/"));
+    drop(asked);
+
+    // Once the user rewrites the caption, it is no longer the model's.
+    library
+        .annotate(
+            &shoot,
+            &stems(&["DSCF0001"]),
+            &Change {
+                caption: Some("Sarah and Lou".to_string()),
+                remove_keywords: stems(&["women", "table"]),
+                add_keywords: stems(&["Paris"]),
+                ..Change::default()
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        library.described_by().unwrap(),
+        [(album_path, "DSCF0002".to_string(), "seer:1".to_string())]
+    );
+}
+
+#[test]
+fn another_model_writes_again_what_a_model_wrote() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_library, album) = album_of_three(dir.path());
+    let (address, _) = stand_in(SAYS);
+    let describe = |address: &str, model: &str| {
+        describe_photos(
+            &album,
+            &stems(&["DSCF0001"]),
+            &Describer::new(address, model, "English"),
+            &AtomicBool::new(false),
+            &mut |_| {},
+        )
+        .unwrap()
+    };
+    describe(&address, "seer:1");
+    let (address, _) = stand_in(r#"{"caption": "A red wall.", "keywords": ["wall", "red"]}"#);
+    describe(&address, "seer:2");
+
+    let folder = FolderDb::open_or_create(&album).unwrap();
+    let said = folder.annotations_of("DSCF0001").unwrap();
+    assert_eq!(said.caption, "A red wall.");
+    assert_eq!(said.keywords, ["wall", "red"]);
+    assert_eq!(
+        folder.described_by().unwrap(),
+        [("DSCF0001".to_string(), "seer:2".to_string())]
+    );
+}
+
+#[test]
+fn photos_wait_for_a_model_until_one_was_asked_or_nothing_is_left_to_fill() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut library, album) = album_of_three(dir.path());
+    library
+        .annotate(
+            &target(2026, 8, "Shoot"),
+            &stems(&["DSCF0003"]),
+            &Change {
+                caption: Some("Typed".to_string()),
+                add_keywords: stems(&["typed"]),
+                ..Change::default()
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        photos_to_describe(&album, None).unwrap(),
+        ["DSCF0001", "DSCF0002"]
+    );
+
+    // A model that says nothing of a photo was asked all the same.
+    let (address, _) = stand_in(r#"{"caption": "", "keywords": []}"#);
+    describe_photos(
+        &album,
+        &stems(&["DSCF0001"]),
+        &Describer::new(&address, "seer:1", "English"),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    assert_eq!(photos_to_describe(&album, None).unwrap(), ["DSCF0002"]);
+    // Asked for by name, it is described again; the one all typed is not.
+    assert_eq!(
+        photos_to_describe(&album, Some(&stems(&["dscf0001", "DSCF0003"]))).unwrap(),
+        ["DSCF0001"]
+    );
+}
+
+#[test]
+fn an_answer_that_is_not_as_asked_is_told_and_changes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_library, album) = album_of_three(dir.path());
+    let (address, _) = stand_in("Here is a photo.");
+    let not_described = describe_photos(
+        &album,
+        &stems(&["DSCF0001"]),
+        &Describer::new(&address, "seer:1", "English"),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    assert_eq!(not_described.len(), 1);
+    assert_eq!(not_described[0].name, "DSCF0001");
+    assert!(!album.join(sidecar_name("DSCF0001")).exists());
+    assert_eq!(photos_to_describe(&album, None).unwrap().len(), 3);
+}
+
+#[test]
+fn describing_fails_when_nothing_answers_and_stops_when_asked() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_library, album) = album_of_three(dir.path());
+    // An address nothing listens at: one that was just let go.
+    let free = TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap();
+    let all = stems(&["DSCF0001", "DSCF0002", "DSCF0003"]);
+    let nobody = describe_photos(
+        &album,
+        &all,
+        &Describer::new(&format!("http://{free}"), "seer:1", "English"),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    );
+    assert!(matches!(nobody, Err(Error::Describing(_))), "{nobody:?}");
+    assert!(matches!(
+        vision_models(&format!("http://{free}")),
+        Err(Error::Describing(_))
+    ));
+
+    let (address, asked) = stand_in(SAYS);
+    let cancel = AtomicBool::new(false);
+    describe_photos(
+        &album,
+        &all,
+        &Describer::new(&address, "seer:1", "English"),
+        &cancel,
+        &mut |_| cancel.store(true, Ordering::Relaxed),
+    )
+    .unwrap();
+    assert_eq!(asked.lock().unwrap().len(), 1);
+    assert_eq!(photos_to_describe(&album, None).unwrap().len(), 2);
+}
+
+#[test]
+fn only_the_models_that_see_are_offered() {
+    let (address, _) = stand_in(SAYS);
+    assert_eq!(vision_models(&address).unwrap(), ["seer:1"]);
+    assert_eq!(vision_models(&format!("{address}/")).unwrap(), ["seer:1"]);
+}

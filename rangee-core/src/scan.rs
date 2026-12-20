@@ -1,0 +1,228 @@
+//! Lists what a memory card or a folder holds.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::time::SystemTime;
+
+use chrono::{DateTime, Local, NaiveDateTime};
+
+use crate::film::{is_film, recorded_at};
+use crate::folder_db::RANGEE_DIR;
+use crate::metadata::{Shot, read_shot};
+use crate::names::split_extension;
+use crate::{Error, Result};
+
+pub const DCIM: &str = "DCIM";
+
+const JPEG_EXTENSIONS: &[&str] = &["jpg", "jpeg"];
+/// Only the HIF of a Fujifilm camera has been tested against a real file.
+const HEIF_EXTENSIONS: &[&str] = &["hif", "heif", "heic"];
+/// Only RAF has been tested against real files.
+const RAW_EXTENSIONS: &[&str] = &[
+    "raf", "cr2", "cr3", "nef", "nrw", "arw", "sr2", "srf", "orf", "rw2", "dng", "pef", "srw",
+    "x3f", "3fr", "iiq", "erf", "kdc", "dcr", "mos", "mrw", "rwl",
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Jpeg,
+    /// A photo ready to be looked at, like a JPEG, in the HEIF format.
+    Heif,
+    Raw,
+    Other,
+}
+
+impl Kind {
+    pub fn of(name: &str) -> Kind {
+        let extension = split_extension(name).1.unwrap_or("").to_ascii_lowercase();
+        if JPEG_EXTENSIONS.contains(&extension.as_str()) {
+            Kind::Jpeg
+        } else if HEIF_EXTENSIONS.contains(&extension.as_str()) {
+            Kind::Heif
+        } else if RAW_EXTENSIONS.contains(&extension.as_str()) {
+            Kind::Raw
+        } else {
+            Kind::Other
+        }
+    }
+
+    /// Where a file stands among those of one photo: the one to look at
+    /// first, the JPEG, then the HEIF, then the raw file.
+    pub fn rank(self) -> u8 {
+        match self {
+            Kind::Jpeg => 0,
+            Kind::Heif => 1,
+            Kind::Raw => 2,
+            Kind::Other => 3,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Kind::Jpeg => "jpeg",
+            Kind::Heif => "heif",
+            Kind::Raw => "raw",
+            Kind::Other => "other",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Kind> {
+        match text {
+            "jpeg" => Some(Kind::Jpeg),
+            "heif" => Some(Kind::Heif),
+            "raw" => Some(Kind::Raw),
+            "other" => Some(Kind::Other),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct SourceFile {
+    pub path: PathBuf,
+    pub name: String,
+    pub size: u64,
+    pub modified: SystemTime,
+    pub kind: Kind,
+    /// Shooting time from the file, or its modification time when `dated` is false.
+    pub taken_at: NaiveDateTime,
+    pub dated: bool,
+    /// Where it was taken, when the file says: latitude and longitude in
+    /// degrees, north and east positive.
+    pub position: Option<(f64, f64)>,
+    /// Whether that position is not its own but the one of a photo taken
+    /// shortly before or after (see [`crate::groups::borrow_positions`]).
+    pub position_borrowed: bool,
+}
+
+/// Every file under the card's `DCIM` folder, sorted by path.
+pub fn scan_card(card_root: &Path) -> Result<Vec<SourceFile>> {
+    let dcim = card_root.join(DCIM);
+    if !dcim.is_dir() {
+        return Err(Error::NoDcim(card_root.to_path_buf()));
+    }
+    scan_folder(&dcim)
+}
+
+/// Every file under `root`, subfolders included, sorted by path.
+pub fn scan_folder(root: &Path) -> Result<Vec<SourceFile>> {
+    let mut paths = Vec::new();
+    collect_files(root, &mut paths)?;
+    paths.sort();
+    paths.iter().map(|path| describe(path)).collect()
+}
+
+fn collect_files(dir: &Path, into: &mut Vec<PathBuf>) -> Result<()> {
+    for entry in fs::read_dir(dir).map_err(Error::io(dir))? {
+        let entry = entry.map_err(Error::io(dir))?;
+        let path = entry.path();
+        let file_type = entry.file_type().map_err(Error::io(&path))?;
+        if file_type.is_dir() {
+            // Rangée's own bookkeeping describes another drive, not photos.
+            if entry.file_name() != RANGEE_DIR {
+                collect_files(&path, into)?;
+            }
+        } else if file_type.is_file() {
+            into.push(path);
+        }
+    }
+    Ok(())
+}
+
+/// What importing needs to know of one file: its name, size, kind and when
+/// it was shot.
+pub fn describe(path: &Path) -> Result<SourceFile> {
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| Error::NonUnicodeName(path.to_path_buf()))?
+        .to_string();
+    let metadata = fs::metadata(path).map_err(Error::io(path))?;
+    let modified = metadata.modified().map_err(Error::io(path))?;
+    let kind = Kind::of(&name);
+    let shot = match kind {
+        Kind::Jpeg | Kind::Heif | Kind::Raw => read_shot(path).map_err(Error::io(path))?,
+        Kind::Other if is_film(&name) => Shot {
+            taken_at: recorded_at(path).map_err(Error::io(path))?,
+            position: None,
+        },
+        Kind::Other => Shot::default(),
+    };
+    let exif_date = shot.taken_at;
+    Ok(SourceFile {
+        path: path.to_path_buf(),
+        name,
+        size: metadata.len(),
+        modified,
+        kind,
+        taken_at: exif_date.unwrap_or_else(|| DateTime::<Local>::from(modified).naive_local()),
+        dated: exif_date.is_some(),
+        position: shot.position,
+        position_borrowed: false,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use chrono::{TimeZone, Utc};
+
+    use super::*;
+
+    #[test]
+    fn a_film_is_dated_by_what_it_says_and_not_by_its_file() {
+        // Made one day after the start of 1904, which no file date is.
+        let mut film = Vec::new();
+        for (kind, content) in [
+            (b"ftyp", b"mp42".to_vec()),
+            (b"moov", {
+                let mut header = vec![0u8, 0, 0, 0];
+                header.extend_from_slice(&86_400u32.to_be_bytes());
+                header.extend_from_slice(&[0u8; 92]);
+                let mut inner = 108u32.to_be_bytes().to_vec();
+                inner.extend_from_slice(b"mvhd");
+                inner.extend(header);
+                inner
+            }),
+        ] {
+            film.extend_from_slice(&(content.len() as u32 + 8).to_be_bytes());
+            film.extend_from_slice(kind);
+            film.extend(content);
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("DSCF0001.MP4");
+        fs::write(&path, film).unwrap();
+        let other = dir.path().join("notes.txt");
+        fs::write(&other, b"not a film").unwrap();
+
+        let described = describe(&path).unwrap();
+
+        assert!(described.dated);
+        let made = Utc.with_ymd_and_hms(1904, 1, 2, 0, 0, 0).unwrap();
+        assert_eq!(described.taken_at, made.with_timezone(&Local).naive_local());
+        assert_eq!(described.kind, Kind::Other);
+        assert!(!describe(&other).unwrap().dated);
+    }
+
+    #[test]
+    fn kinds_follow_extensions_whatever_their_case() {
+        assert_eq!(Kind::of("DSCF1.JPG"), Kind::Jpeg);
+        assert_eq!(Kind::of("a.jpeg"), Kind::Jpeg);
+        assert_eq!(Kind::of("DSCF1.HIF"), Kind::Heif);
+        assert_eq!(Kind::of("phone.heic"), Kind::Heif);
+        assert_eq!(Kind::parse(Kind::Heif.as_str()), Some(Kind::Heif));
+        // Of the files of one photo, the JPEG is looked at before the HEIF,
+        // and both before the raw file.
+        assert!(Kind::Jpeg.rank() < Kind::Heif.rank());
+        assert!(Kind::Heif.rank() < Kind::Raw.rank());
+        assert!(Kind::Raw.rank() < Kind::Other.rank());
+        assert_eq!(Kind::of("DSCF1.RAF"), Kind::Raw);
+        assert_eq!(Kind::of("clip.MOV"), Kind::Other);
+        assert_eq!(Kind::of("noextension"), Kind::Other);
+    }
+
+    #[test]
+    fn a_card_without_dcim_is_refused() {
+        let card = tempfile::tempdir().unwrap();
+        assert!(matches!(scan_card(card.path()), Err(Error::NoDcim(_))));
+    }
+}

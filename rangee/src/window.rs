@@ -1549,10 +1549,8 @@ impl PlaceList {
                 (Some((fold, folded)), None) => {
                     content.set_margin_top(6);
                     content.append(&fold_arrow(*folded));
-                    if let Fold::Category(section) = fold
-                        && let Some(icon) = section.icon()
-                    {
-                        content.append(&gtk::Image::from_icon_name(icon));
+                    if let Fold::Category(section) = fold {
+                        content.append(&gtk::Image::from_icon_name(section.icon()));
                     }
                 }
                 (Some((fold, folded)), Some(_)) => {
@@ -1560,7 +1558,7 @@ impl PlaceList {
                     if let Fold::Category(section) = fold {
                         content.set_margin_top(6);
                         label.add_css_class("heading");
-                        icon_after_arrow = section.icon();
+                        icon_after_arrow = Some(section.icon());
                     }
                     // The line itself leads to its place: only its arrow
                     // folds.
@@ -1586,8 +1584,9 @@ impl PlaceList {
                     label.add_css_class("heading");
                 }
                 (None, Some(Place::Timeline)) => {
-                    // Nor is the timeline a date among the others.
-                    content.append(&gtk::Image::from_icon_name("x-office-calendar-symbolic"));
+                    // Nor is the timeline a date among the others; the
+                    // calendar is the icon of the dates.
+                    content.append(&gtk::Image::from_icon_name("view-continuous-symbolic"));
                     label.add_css_class("heading");
                 }
                 (None, _) => {}

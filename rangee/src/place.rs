@@ -80,17 +80,15 @@ impl Section {
         Section::People,
     ];
 
-    /// The icon beside the name of the category, for those that have no
-    /// line with an icon of its own above them, as the dates have the
-    /// timeline.
-    pub fn icon(self) -> Option<&'static str> {
+    /// The icon beside the name of the category.
+    pub fn icon(self) -> &'static str {
         match self {
-            Section::Folders => Some("folder-symbolic"),
-            Section::Albums => Some("folder-pictures-symbolic"),
-            Section::Dates => None,
-            Section::Places => Some("web-browser-symbolic"),
-            Section::Keywords => Some("rangee-keyword-symbolic"),
-            Section::People => Some("system-users-symbolic"),
+            Section::Folders => "folder-symbolic",
+            Section::Albums => "folder-pictures-symbolic",
+            Section::Dates => "x-office-calendar-symbolic",
+            Section::Places => "web-browser-symbolic",
+            Section::Keywords => "rangee-keyword-symbolic",
+            Section::People => "system-users-symbolic",
         }
     }
 

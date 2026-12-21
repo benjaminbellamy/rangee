@@ -383,6 +383,28 @@ pub enum Message {
     Describe,
     /// The describing of photos ended.
     Described,
+    /// Asks how to publish the selected photos.
+    Publish,
+    /// The menu of an album: asks how to publish its photos.
+    PublishAlbum(rangee_core::library_db::AlbumTarget),
+    /// How to publish photos was said: each by its album and its name,
+    /// the album of the service they go into, empty for none, and whether
+    /// their raw files go too.
+    PublishConfirmed {
+        photos: Vec<(String, String)>,
+        into: String,
+        with_raw: bool,
+    },
+    /// The publishing of photos ended.
+    Published,
+    /// Where Immich answers, as typed in the settings.
+    ImmichAddressChanged(String),
+    /// The key of Immich typed in the settings is to be kept.
+    ImmichKeyTyped(String),
+    /// Asks Immich whether it takes the key that is kept.
+    TestImmich,
+    /// What to say in the settings of the key of Immich.
+    ImmichSaid(String),
     /// Where Ollama answers, as typed in the settings.
     DescribeAddressChanged(String),
     /// Asks Ollama again which models it holds.

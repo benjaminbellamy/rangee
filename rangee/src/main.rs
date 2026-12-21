@@ -4,6 +4,7 @@ mod faces_page;
 mod film_frames;
 mod health;
 mod health_window;
+mod keyring;
 mod map;
 mod message;
 mod navigation;

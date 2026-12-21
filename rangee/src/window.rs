@@ -26,6 +26,7 @@ use rangee_core::library_db::{
 use rangee_core::metadata::{Details, Thumbnail};
 use rangee_core::names::validate_album_name;
 use rangee_core::places::{ATTRIBUTION, PlaceKey, parse_position};
+use rangee_core::publish::{Files, Published};
 use rangee_core::scan::{DCIM, Kind, SourceFile};
 use rangee_core::search::{Search, Term};
 use rangee_core::thumbs::make_thumbnail;
@@ -1426,6 +1427,7 @@ impl PlaceList {
         };
         about_album("open-folder", Message::OpenAlbumFolder);
         about_album("rename", Message::RenameAlbum);
+        about_album("publish", Message::PublishAlbum);
         about_album("delete", Message::DeleteAlbum);
         about_album("trash", |album| Message::ShowTrash(Some(album)));
         let new = gio::SimpleAction::new("new", None);
@@ -1440,6 +1442,7 @@ impl PlaceList {
         for_album.append(Some(&tr("Open folder")), Some("album.open-folder"));
         for_album.append(Some(&tr("New album…")), Some("album.new"));
         for_album.append(Some(&tr("Rename…")), Some("album.rename"));
+        for_album.append(Some(&tr("Publish…")), Some("album.publish"));
         for_album.append(Some(&tr("Trash…")), Some("album.trash"));
         for_album.append(Some(&tr("Delete…")), Some("album.delete"));
 
@@ -1751,6 +1754,8 @@ struct State {
     measure_again: bool,
     /// Whether a model is describing photos: one task at a time.
     describing: bool,
+    /// Whether photos are being published: one task at a time.
+    publishing: bool,
     /// The groups of photos that look alike shown whole although groups
     /// are folded, each told by its sharpest photo.
     unfolded: HashSet<(String, String)>,
@@ -1856,6 +1861,10 @@ pub struct Ui {
     /// The photos whose caption or keywords are still as a model wrote
     /// them, with the name of that model, under the same keys.
     described_by: RefCell<HashMap<(String, String), String>>,
+    /// Where the photos of the drive were published, under the same keys.
+    published: RefCell<HashMap<(String, String), Vec<Published>>>,
+    /// What the settings say of the key of Immich.
+    immich_note: gtk::Label,
     faces_page: crate::faces_page::FacesPage,
     people_page: crate::faces_page::PeoplePage,
     /// Which showing of the page of faces its pictures are read for.
@@ -2948,9 +2957,9 @@ type OwnStars = Rc<RefCell<HashMap<(String, String), u8>>>;
 type WithFace = Rc<RefCell<HashSet<(String, String)>>>;
 
 /// The formats of a photo as its label writes them, with a word for the
-/// XMP files there are for it, whatever wrote them, and one for the copies
-/// of it other software exported.
-fn formats_label(formats: &str, has_xmp: bool, has_export: bool) -> String {
+/// XMP files there are for it, whatever wrote them, one for the copies
+/// of it other software exported, and an arrow when it was published.
+fn formats_label(formats: &str, has_xmp: bool, has_export: bool, published: bool) -> String {
     let mut label = formats.to_string();
     if has_xmp {
         label.push_str("+xmp");
@@ -2958,7 +2967,49 @@ fn formats_label(formats: &str, has_xmp: bool, has_export: bool) -> String {
     if has_export {
         label.push_str("+edit");
     }
+    if published {
+        label.push_str(" ↑");
+    }
     label
+}
+
+/// Photos, each by its folder and its name, as the names of the photos of
+/// each folder: the photos of a page may come from several.
+fn by_folder(photos: Vec<(String, String)>) -> Vec<(String, Vec<String>)> {
+    let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
+    for (folder, stem) in photos {
+        match by_folder.iter_mut().find(|(known, _)| *known == folder) {
+            Some((_, stems)) => stems.push(stem),
+            None => by_folder.push((folder, vec![stem])),
+        }
+    }
+    by_folder
+}
+
+/// The album of a service proposed for photos, each by its folder and its
+/// name: the album they are all of, nothing when they are of several or
+/// of none.
+fn proposed_album(photos: &[(String, String)]) -> String {
+    let mut names = photos.iter().map(|(folder, _)| {
+        AlbumTarget::from_relative_path(folder).and_then(|target| target.name().map(str::to_string))
+    });
+    match names.next().flatten() {
+        Some(first) if names.all(|name| name.as_deref() == Some(&first)) => first,
+        _ => String::new(),
+    }
+}
+
+/// What the panel says of where a photo was published: the service with
+/// its first letter large, and the day.
+fn published_text(published: &Published) -> String {
+    let mut service = published.service.clone();
+    if let Some(first) = service.get_mut(0..1) {
+        first.make_ascii_uppercase();
+    }
+    format!(
+        "{service} — {}",
+        published.at.get(..10).unwrap_or(&published.at)
+    )
 }
 
 /// What the viewer says of the version it shows of a photo that has
@@ -4111,6 +4162,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         "Ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)",
     )));
     photos_bar.append(&describe_button);
+    let publish_button = text_button(&sender, tr("Publish"), || Message::Publish);
+    publish_button.add_css_class("flat");
+    publish_button.set_tooltip_text(Some(&tr(
+        "Send the selected photos to the Immich server named in the settings",
+    )));
+    photos_bar.append(&publish_button);
     // Ctrl and the wheel over the pictures move that slider.
     let wheel = gtk::EventControllerScroll::new(
         gtk::EventControllerScrollFlags::VERTICAL | gtk::EventControllerScrollFlags::DISCRETE,
@@ -4843,6 +4900,57 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
         )),
     );
+    setting_span(&table, &mut line, &setting_heading(&tr("Publishing")));
+    let immich_address = gtk::Entry::new();
+    immich_address.set_text(&settings.immich_address());
+    immich_address.set_width_chars(44);
+    immich_address.set_placeholder_text(Some("https://"));
+    let changed = sender.clone();
+    immich_address.connect_changed(move |entry| {
+        post(
+            &changed,
+            Message::ImmichAddressChanged(entry.text().trim().to_string()),
+        );
+    });
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(&tr("Address of Immich"), None),
+        &immich_address,
+    );
+    // Never filled with the key that is kept: it only takes a new one.
+    let immich_key = gtk::PasswordEntry::new();
+    immich_key.set_width_chars(30);
+    let keep_key = gtk::Button::with_label(&tr("Keep"));
+    let (typed, kept) = (immich_key.clone(), sender.clone());
+    keep_key.connect_clicked(move |_| {
+        post(
+            &kept,
+            Message::ImmichKeyTyped(typed.text().trim().to_string()),
+        );
+        typed.set_text("");
+    });
+    let test_key = text_button(&sender, tr("Test"), || Message::TestImmich);
+    let key_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    key_line.append(&immich_key);
+    key_line.append(&keep_key);
+    key_line.append(&test_key);
+    setting_line(
+        &table,
+        &mut line,
+        &left_label(&tr("Key of Immich"), None),
+        &key_line,
+    );
+    let immich_note = setting_note("");
+    immich_note.set_visible(false);
+    setting_span(&table, &mut line, &immich_note);
+    setting_span(
+        &table,
+        &mut line,
+        &setting_note(&tr(
+            "The Publish button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. The key is kept in the keyring of this computer, never on the drive of the photos; Keep with an empty field forgets it. Test asks the server whether it takes the key that is kept.",
+        )),
+    );
     post(&sender, Message::ListDescribeModels);
     settings_page.append(&table);
     stack.add_named(&scrolled(&settings_page), Some("settings"));
@@ -5067,6 +5175,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         own_stars,
         with_face: WithFace::default(),
         described_by: RefCell::default(),
+        published: RefCell::default(),
+        immich_note,
         faces_page,
         people_page,
         faces_round: Cell::new(0),
@@ -5133,6 +5243,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             thumbnails_checked: None,
             measuring: false,
             describing: false,
+            publishing: false,
             measure_again: false,
             unfolded: HashSet::new(),
             naming_gave_up: false,
@@ -6136,6 +6247,70 @@ impl Ui {
                 }
             }
             Message::Described => self.state.borrow_mut().describing = false,
+            Message::Publish => {
+                let photos = self.selected_photos();
+                if photos.is_empty() {
+                    self.say(&tr("Select the photos to publish"));
+                } else {
+                    self.ask_how_to_publish(photos);
+                }
+            }
+            Message::PublishAlbum(album) => {
+                let Some(name) = album.name() else {
+                    return;
+                };
+                // An album over several days is one folder per day.
+                let photos = {
+                    let state = self.state.borrow();
+                    let Some(library) = state.library.as_ref() else {
+                        return;
+                    };
+                    let folders: Vec<String> = self
+                        .albums()
+                        .iter()
+                        .filter(|known| known.target.name() == Some(name))
+                        .map(|known| known.target.relative_path())
+                        .collect();
+                    self.checked(folders.iter().try_fold(Vec::new(), |mut photos, folder| {
+                        photos.extend(
+                            library
+                                .photos_in_album(folder)?
+                                .into_iter()
+                                .map(|photo| (photo.album, photo.stem)),
+                        );
+                        Ok(photos)
+                    }))
+                };
+                if photos.is_empty() {
+                    self.say(&tr("This album has no photo to publish"));
+                } else {
+                    self.ask_how_to_publish(photos);
+                }
+            }
+            Message::PublishConfirmed {
+                photos,
+                into,
+                with_raw,
+            } => self.publish(photos, into, with_raw),
+            Message::Published => self.state.borrow_mut().publishing = false,
+            Message::ImmichAddressChanged(address) => {
+                if let Err(error) = self.settings.set_immich_address(&address) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::ImmichKeyTyped(key) => {
+                tasks::spawn_keep_immich_key(self.sender.clone(), key);
+            }
+            Message::TestImmich => {
+                let address = self.settings.immich_address();
+                if address.is_empty() {
+                    self.say_of_immich(&tr("Give the address of Immich first"));
+                } else {
+                    self.say_of_immich(&tr("Asking Immich…"));
+                    tasks::spawn_test_immich(self.sender.clone(), address);
+                }
+            }
+            Message::ImmichSaid(said) => self.say_of_immich(&said),
             Message::DescribeAddressChanged(address) => {
                 if let Err(error) = self.settings.set_describe_address(&address) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -7266,16 +7441,7 @@ impl Ui {
             return;
         }
         // The photos of a page may come from several folders.
-        let wanted = photos.map(|photos| {
-            let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
-            for (album, stem) in photos {
-                match by_folder.iter_mut().find(|(known, _)| *known == album) {
-                    Some((_, stems)) => stems.push(stem),
-                    None => by_folder.push((album, vec![stem])),
-                }
-            }
-            by_folder
-        });
+        let wanted = photos.map(by_folder);
         let title = format!("{} — {model}", tr("Describing photos"));
         let (task, cancel) = self.add_task(&title, None, false);
         let describer = rangee_core::describe::Describer::new(
@@ -7284,6 +7450,103 @@ impl Ui {
             &self.settings.describe_language(),
         );
         tasks::spawn_describe(self.sender.clone(), task, root, wanted, describer, cancel);
+    }
+
+    fn say_of_immich(&self, said: &str) {
+        self.immich_note.set_text(said);
+        self.immich_note.set_visible(true);
+    }
+
+    /// Asks which album of Immich these photos, each by its album and its
+    /// name, go into, and whether their raw files go too.
+    fn ask_how_to_publish(&self, photos: Vec<(String, String)>) {
+        if self.settings.immich_address().is_empty() {
+            self.say(&tr(
+                "No Immich server is named yet: give its address and a key in the settings, under Publishing",
+            ));
+            return;
+        }
+        let dialog = adw::AlertDialog::new(
+            Some(
+                &ngettext(
+                    "Publish {} photo to Immich",
+                    "Publish {} photos to Immich",
+                    photos.len() as u32,
+                )
+                .replace("{}", &photos.len().to_string()),
+            ),
+            Some(&tr(
+                "Photos the server holds already are not sent again. The album is made there when none has that name; without a name, the photos only go to the timeline.",
+            )),
+        );
+        let fields = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        let into = gtk::Entry::new();
+        into.set_text(&proposed_album(&photos));
+        into.set_placeholder_text(Some(&tr("Album in Immich")));
+        into.set_activates_default(true);
+        fields.append(&into);
+        let with_raw =
+            gtk::CheckButton::with_label(&tr("Send the raw files too, stacked under the picture"));
+        with_raw.set_active(self.settings.publish_with_raw());
+        fields.append(&with_raw);
+        dialog.set_extra_child(Some(&fields));
+        dialog.set_focus(Some(&into));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("publish", &tr("Publish"));
+        dialog.set_response_appearance("publish", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("publish"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("publish"), move |_, _| {
+            post(
+                &sender,
+                Message::PublishConfirmed {
+                    photos: photos.clone(),
+                    into: into.text().trim().to_string(),
+                    with_raw: with_raw.is_active(),
+                },
+            );
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Publishes photos to Immich as a task; one at a time.
+    fn publish(&self, photos: Vec<(String, String)>, into: String, with_raw: bool) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        if let Err(error) = self.settings.set_publish_with_raw(with_raw) {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
+        if std::mem::replace(&mut self.state.borrow_mut().publishing, true) {
+            self.say(&tr(
+                "Photos are being published already: see the Tasks, where that can be stopped",
+            ));
+            return;
+        }
+        let title = format!(
+            "{} — {}",
+            tr("Publishing to Immich"),
+            ngettext("{} photo", "{} photos", photos.len() as u32)
+                .replace("{}", &photos.len().to_string())
+        );
+        let (task, cancel) = self.add_task(&title, None, false);
+        tasks::spawn_publish(
+            self.sender.clone(),
+            task,
+            tasks::ToPublish {
+                root,
+                wanted: by_folder(photos),
+                address: self.settings.immich_address(),
+                files: if with_raw {
+                    Files::WithRaw
+                } else {
+                    Files::BestOnly
+                },
+                into: (!into.is_empty()).then_some(into),
+            },
+            cancel,
+        );
     }
 
     /// Shows in the settings the models Ollama holds that can describe
@@ -7756,6 +8019,34 @@ impl Ui {
                 &tr("People"),
                 &shared(|said| said.people.join(", ")),
             ));
+        }
+        {
+            let published = self.published.borrow();
+            let of_each: Vec<&Vec<Published>> = photos
+                .iter()
+                .filter_map(|(album, stem)| published.get(&(album.clone(), stem.to_lowercase())))
+                .collect();
+            match (photos.len(), of_each.as_slice()) {
+                (_, []) => {}
+                // One photo: a link to each place it was published to.
+                (1, [places]) => {
+                    let line = gtk::Box::new(gtk::Orientation::Vertical, 0);
+                    line.append(&left_label(&tr("Published"), Some("caption")));
+                    line.first_child()
+                        .expect("just appended")
+                        .add_css_class("dim-label");
+                    for place in places.iter() {
+                        let link = gtk::LinkButton::with_label(&place.link, &published_text(place));
+                        link.set_halign(gtk::Align::Start);
+                        line.append(&link);
+                    }
+                    self.info_lines.append(&line);
+                }
+                (all, some) => self.info_lines.append(&info_line(
+                    &tr("Published"),
+                    &Shared::Same(format!("{} / {all}", some.len())),
+                )),
+            }
         }
         let models: Vec<String> = photos
             .iter()
@@ -8989,6 +9280,18 @@ impl Ui {
             .into_iter()
             .map(|(album, stem, model)| ((album, stem.to_lowercase()), model))
             .collect();
+        let published = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.published()),
+            None => Vec::new(),
+        };
+        let mut by_photo: HashMap<(String, String), Vec<Published>> = HashMap::new();
+        for (album, stem, published) in published {
+            by_photo
+                .entry((album, stem.to_lowercase()))
+                .or_default()
+                .push(published);
+        }
+        *self.published.borrow_mut() = by_photo;
         let others = match self.state.borrow().library.as_ref() {
             Some(library) => self.checked(library.other_sidecars()),
             None => Vec::new(),
@@ -9035,8 +9338,12 @@ impl Ui {
         for listed in &mut photos {
             let key = picture_key(&listed.photo);
             let has_xmp = self.said.borrow().contains_key(&key) || by_photo.contains_key(&key);
-            listed.photo.formats =
-                formats_label(&listed.photo.formats, has_xmp, with_export.contains(&key));
+            listed.photo.formats = formats_label(
+                &listed.photo.formats,
+                has_xmp,
+                with_export.contains(&key),
+                self.published.borrow().contains_key(&key),
+            );
         }
         *self.other_sidecars.borrow_mut() = by_photo;
         *self.exports.borrow_mut() = exports;
@@ -11162,10 +11469,52 @@ mod tests {
 
     #[test]
     fn the_label_of_a_photo_tells_it_has_an_xmp_file_and_an_exported_copy() {
-        assert_eq!(formats_label("jpg+raw", true, false), "jpg+raw+xmp");
-        assert_eq!(formats_label("jpg+raw", false, false), "jpg+raw");
-        assert_eq!(formats_label("jpg+raw", true, true), "jpg+raw+xmp+edit");
-        assert_eq!(formats_label("jpg", false, true), "jpg+edit");
+        assert_eq!(formats_label("jpg+raw", true, false, false), "jpg+raw+xmp");
+        assert_eq!(formats_label("jpg+raw", false, false, false), "jpg+raw");
+        assert_eq!(
+            formats_label("jpg+raw", true, true, false),
+            "jpg+raw+xmp+edit"
+        );
+        assert_eq!(formats_label("jpg", false, true, false), "jpg+edit");
+        assert_eq!(formats_label("jpg", true, false, true), "jpg+xmp ↑");
+    }
+
+    #[test]
+    fn publishing_proposes_the_album_the_photos_are_all_of() {
+        let photo = |folder: &str| (folder.to_string(), "DSCF0001".to_string());
+        let lunch = photo("2026/2026-08 Lunch");
+        assert_eq!(proposed_album(&[lunch.clone(), lunch.clone()]), "Lunch");
+        // Of two albums, or of a day without an album: none is proposed.
+        assert_eq!(
+            proposed_album(&[lunch.clone(), photo("2026/2026-09 Tour")]),
+            ""
+        );
+        assert_eq!(
+            proposed_album(&[lunch.clone(), photo("2026/2026-08/2026-08-12")]),
+            ""
+        );
+        assert_eq!(proposed_album(&[]), "");
+        assert_eq!(
+            by_folder(vec![lunch.clone(), photo("2026/2026-09 Tour"), lunch]),
+            [
+                (
+                    "2026/2026-08 Lunch".to_string(),
+                    vec!["DSCF0001".to_string(); 2]
+                ),
+                (
+                    "2026/2026-09 Tour".to_string(),
+                    vec!["DSCF0001".to_string()]
+                ),
+            ]
+        );
+        assert_eq!(
+            published_text(&Published {
+                service: "immich".to_string(),
+                at: "2026-12-21T00:10:00Z".to_string(),
+                link: String::new(),
+            }),
+            "Immich — 2026-12-21"
+        );
     }
 
     #[test]

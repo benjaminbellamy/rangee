@@ -13,6 +13,7 @@ adw = { package = "libadwaita", version = "0.9.2", features = ["v1_6"] }
 rangee-core = { version = "0.1.0", path = "../rangee-core" }
 shumate = { version = "0.8.1", package = "libshumate" }
 serde_json = "1.0.157"
+oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
 
 [build-dependencies]
 glib-build-tools = "0.22.8"

@@ -14,10 +14,12 @@ use rangee_core::describe::{Describer, describe_photos, photos_to_describe, visi
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{card_glance, drive_glance};
 use rangee_core::groups::borrow_positions;
+use rangee_core::immich::{self, Immich};
 use rangee_core::import::{Batch, ImportEvent, ImportedFile, Outcome, import_batches};
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::read_thumbnail;
 use rangee_core::places::{Lookup, PlaceKey};
+use rangee_core::publish::{Files, Service, publish};
 use rangee_core::quality::{fill_measures, missing_measures};
 use rangee_core::scan::{Kind, scan_card, scan_folder};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
@@ -614,6 +616,144 @@ pub fn spawn_describe(
         };
         post(&sender, Message::LibraryChanged);
         post(&sender, Message::Described);
+        finish(&sender, task, summary, not_run);
+    });
+}
+
+/// Keeps the key of Immich in the keyring, or forgets the one kept when
+/// it is empty, and says in the settings how that went.
+pub fn spawn_keep_immich_key(sender: Sender<Message>, key: String) {
+    thread::spawn(move || {
+        let said = match crate::keyring::keep_key(immich::NAME, &key) {
+            Ok(()) if key.is_empty() => tr("The key is forgotten"),
+            Ok(()) => tr("The key is kept in the keyring of this computer"),
+            Err(error) => format!("{}: {error}", tr("The key could not be kept")),
+        };
+        post(&sender, Message::ImmichSaid(said));
+    });
+}
+
+/// The account of Immich at `address`, with the key the keyring holds.
+fn immich_account(address: &str) -> Result<Immich, String> {
+    match crate::keyring::key_of(immich::NAME) {
+        Ok(Some(key)) => Ok(Immich::new(address, &key)),
+        Ok(None) => Err(tr(
+            "No key of Immich is kept: give one in the settings, under Publishing",
+        )),
+        Err(error) => Err(format!("{}: {error}", tr("The keyring does not answer"))),
+    }
+}
+
+/// Asks Immich whether it takes the key that is kept, and says so in the
+/// settings.
+pub fn spawn_test_immich(sender: Sender<Message>, address: String) {
+    thread::spawn(move || {
+        let said = match immich_account(&address) {
+            Ok(account) => match account.check() {
+                Ok(server) => format!("{server}: {}", tr("the key is accepted")),
+                Err(error) => error.to_string(),
+            },
+            Err(reason) => reason,
+        };
+        post(&sender, Message::ImmichSaid(said));
+    });
+}
+
+/// What to publish to Immich and how: each folder of the drive with the
+/// names of its photos, where the server answers, which files go, and the
+/// album there they go into when one is named.
+pub struct ToPublish {
+    pub root: PathBuf,
+    pub wanted: Vec<(String, Vec<String>)>,
+    pub address: String,
+    pub files: Files,
+    pub into: Option<String>,
+}
+
+/// Publishes photos to Immich as a task.
+pub fn spawn_publish(
+    sender: Sender<Message>,
+    task: u64,
+    to_publish: ToPublish,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let ToPublish {
+            root,
+            wanted,
+            address,
+            files,
+            into,
+        } = to_publish;
+        let photos: usize = wanted.iter().map(|(_, stems)| stems.len()).sum();
+        let ran = immich_account(&address).and_then(|account| {
+            let report = publish(
+                &root,
+                &wanted,
+                &account,
+                files,
+                into.as_deref(),
+                &cancel,
+                &mut |done| {
+                    post(
+                        &sender,
+                        Message::Progress {
+                            task,
+                            fraction: (done as f64 / photos as f64).min(1.0),
+                            text: format!("{done} / {photos}"),
+                        },
+                    );
+                },
+            );
+            // Also after a failure: what was sent before it is recorded
+            // in the albums.
+            let refreshed = (|| -> rangee_core::Result<()> {
+                let mut library = Library::open_or_create(&root)?;
+                for (folder, _) in &wanted {
+                    library.refresh_album(&folder_named(folder)?)?;
+                }
+                Ok(())
+            })();
+            let report = report.map_err(|error| error.to_string())?;
+            refreshed.map_err(|error| error.to_string())?;
+            Ok(report)
+        });
+        let not_run = ran.is_err();
+        let summary = match ran {
+            Ok(report) => {
+                for photo in &report.not_published {
+                    post(
+                        &sender,
+                        Message::Log(format!(
+                            "{}: {} ({})",
+                            photo.name,
+                            tr("not published"),
+                            photo.reason
+                        )),
+                    );
+                }
+                if let Some(album) = &report.album {
+                    post(&sender, Message::Log(format!("{}: {album}", tr("Album"))));
+                }
+                format!(
+                    "{}: {} {}, {} {}, {} {}{}",
+                    tr("Publishing to Immich"),
+                    report.new,
+                    tr("sent"),
+                    report.already,
+                    tr("already there"),
+                    report.not_published.len(),
+                    tr("not taken (see the Log)"),
+                    if cancel.load(Ordering::Relaxed) {
+                        format!(" — {}", tr("stopped"))
+                    } else {
+                        String::new()
+                    }
+                )
+            }
+            Err(reason) => format!("{}: {reason}", tr("Photos not published")),
+        };
+        post(&sender, Message::Published);
         finish(&sender, task, summary, not_run);
     });
 }

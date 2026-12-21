@@ -30,6 +30,8 @@ const DESCRIBE_ADDRESS: &str = "describe-address";
 const DESCRIBE_MODEL: &str = "describe-model";
 const DESCRIBE_LANGUAGE: &str = "describe-language";
 const DESCRIBE_BY_ITSELF: &str = "describe-by-itself";
+const IMMICH_ADDRESS: &str = "immich-address";
+const PUBLISH_WITH_RAW: &str = "publish-with-raw";
 /// The language models write in until the user names another.
 const USUAL_DESCRIBE_LANGUAGE: &str = "English";
 
@@ -428,6 +430,28 @@ impl Settings {
 
     pub fn set_describe_by_itself(&self, by_itself: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, DESCRIBE_BY_ITSELF, by_itself);
+        self.save()
+    }
+
+    /// Where the Immich server photos are published to answers; empty
+    /// until the user says.
+    pub fn immich_address(&self) -> String {
+        text_or(self.file.string(GROUP, IMMICH_ADDRESS).ok().as_deref(), "")
+    }
+
+    pub fn set_immich_address(&self, address: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, IMMICH_ADDRESS, address);
+        self.save()
+    }
+
+    /// Whether the raw file of a photo is published with its picture.
+    pub fn publish_with_raw(&self) -> bool {
+        // Absent until the user chooses: the picture only.
+        self.file.boolean(GROUP, PUBLISH_WITH_RAW).unwrap_or(false)
+    }
+
+    pub fn set_publish_with_raw(&self, with_raw: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, PUBLISH_WITH_RAW, with_raw);
         self.save()
     }
 

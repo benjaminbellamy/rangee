@@ -310,10 +310,15 @@ whole drive, once their photos are measured.
 
 A line opens a page with the small pictures of its faces:
 
-- **Name** gives the name typed to the selected faces, or to every face of
-  the page when none is selected (Ctrl+click selects several). On the page
-  of a person it renames them; giving the name of someone else makes one
-  person of the two.
+- Faces are selected as photos are: the tick at the lower right of a face
+  selects it along with those already selected; once several are selected,
+  a plain click on another adds it and a click on a selected one takes it
+  away. With the keyboard, the arrows move from face to face, Shift with
+  an arrow selects several, Ctrl+A selects all and Escape none.
+- **Save name** gives the name typed to the selected faces, or to every
+  face of the page when none is selected. On the page of a person it
+  renames them; giving the name of someone else makes one person of the
+  two.
 - Faces that look like someone you named are shown on that person's page
   with a "?". Nothing is named without you: **Yes, it is** names them,
   **No, it is not** sends them back, and they are not proposed for that
@@ -321,6 +326,13 @@ A line opens a page with the small pictures of its faces:
 - **Set aside** is for what is not a face, or for people you do not want to
   name; **Take back**, on the page of the faces set aside, undoes it.
 - **Photos** shows the photos of the person.
+- A right click on a face opens a menu about the selected faces, or about
+  that face when it is not one of them: Yes, it is; No, it is not; Name…,
+  which asks whose they are; Set aside or Take back; **Show the photo**,
+  which opens the photo the face was found in; and **Mark the photo for
+  the trash**, which marks the photos of the selected faces as the Delete
+  key does on a page of photos. Nothing is moved before "Move to trash" is
+  pressed there.
 
 The heading "People" of the left panel opens a page with one face for each
 person and each group; a click on a person shows their photos. A right

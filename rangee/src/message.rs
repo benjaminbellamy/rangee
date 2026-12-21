@@ -366,6 +366,17 @@ pub enum Message {
     FacesRefuse,
     /// Sets the selected faces aside, or takes them back.
     FacesAside(bool),
+    /// Asks whose faces the selected ones are.
+    FacesAskName,
+    /// The name asked for these faces was typed.
+    FacesNamed {
+        faces: Vec<rangee_core::library_db::FaceKey>,
+        name: String,
+    },
+    /// Shows the photo of the face the menu was opened on.
+    FacesShowPhoto,
+    /// Marks the photos of the selected faces to be moved to the trash.
+    FacesMarkPhotos,
     /// Small pictures of faces were read, for the `round`-th showing.
     FacePicturesLoaded {
         round: u64,

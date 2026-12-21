@@ -1,14 +1,14 @@
 //! The page that shows the faces of a person, or of a group of faces
 //! nobody named yet, and lets the user say whose they are.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
 use async_channel::Sender;
 use gettextrs::gettext as tr;
-use gtk::gdk;
 use gtk::prelude::*;
+use gtk::{gdk, gio, glib};
 use rangee_core::library_db::{FaceKey, FaceSet, ListedFace};
 
 use crate::message::{Message, post};
@@ -30,6 +30,19 @@ pub struct FacesPage {
     /// The faces shown, in the order of the page.
     shown: RefCell<Vec<ListedFace>>,
     pictures: RefCell<HashMap<FaceKey, gtk::Picture>>,
+    /// The tick of each face, in the order of the page.
+    ticks: Rc<RefCell<Vec<gtk::CheckButton>>>,
+    /// What can be done with faces, opened by a right click.
+    menu: gtk::PopoverMenu,
+    /// Which face the menu was opened on.
+    clicked: Rc<Cell<Option<usize>>>,
+}
+
+/// The place the list of faces gave to a tile, or to something on it.
+fn place_of(on_tile: &impl IsA<gtk::Widget>) -> Option<gtk::FlowBoxChild> {
+    on_tile
+        .ancestor(gtk::FlowBoxChild::static_type())
+        .and_downcast()
 }
 
 fn button(
@@ -59,7 +72,7 @@ impl FacesPage {
         name.connect_activate(move |_| post(&typed, Message::FacesName));
         let give_name = button(
             sender,
-            tr("Name"),
+            tr("Save name"),
             tr(
                 "Give this name to the selected faces, or to all the faces of the page when none is selected",
             ),
@@ -120,6 +133,28 @@ impl FacesPage {
         faces.set_column_spacing(4);
         faces.set_margin_start(12);
         faces.set_margin_end(12);
+        // The tick of a face follows the selection, however it was made.
+        let ticks: Rc<RefCell<Vec<gtk::CheckButton>>> = Rc::default();
+        let followed = ticks.clone();
+        faces.connect_selected_children_changed(move |faces| {
+            for (index, tick) in followed.borrow().iter().enumerate() {
+                let selected = faces
+                    .child_at_index(index as i32)
+                    .is_some_and(|child| child.is_selected());
+                tick.set_active(selected);
+            }
+        });
+        let keys = gtk::EventControllerKey::new();
+        let unselected = faces.clone();
+        keys.connect_key_pressed(move |_, key, _, _| {
+            if key == gdk::Key::Escape {
+                unselected.unselect_all();
+                glib::Propagation::Stop
+            } else {
+                glib::Propagation::Proceed
+            }
+        });
+        faces.add_controller(keys);
         let scroller = gtk::ScrolledWindow::new();
         scroller.set_vexpand(true);
         scroller.set_child(Some(&faces));
@@ -127,6 +162,25 @@ impl FacesPage {
         let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
         root.append(&bar);
         root.append(&scroller);
+        let actions = gio::SimpleActionGroup::new();
+        let about_faces = |name: &str, message: fn() -> Message| {
+            let action = gio::SimpleAction::new(name, None);
+            let chosen = sender.clone();
+            action.connect_activate(move |_, _| post(&chosen, message()));
+            actions.add_action(&action);
+        };
+        about_faces("confirm", || Message::FacesConfirm);
+        about_faces("refuse", || Message::FacesRefuse);
+        about_faces("name", || Message::FacesAskName);
+        about_faces("aside", || Message::FacesAside(true));
+        about_faces("take-back", || Message::FacesAside(false));
+        about_faces("photo", || Message::FacesShowPhoto);
+        about_faces("mark", || Message::FacesMarkPhotos);
+        root.insert_action_group("faces", Some(&actions));
+        let menu = gtk::PopoverMenu::from_model(gio::MenuModel::NONE);
+        menu.set_parent(&root);
+        menu.set_has_arrow(false);
+        menu.set_halign(gtk::Align::Start);
         FacesPage {
             root,
             title,
@@ -139,6 +193,9 @@ impl FacesPage {
             faces,
             shown: RefCell::default(),
             pictures: RefCell::default(),
+            ticks,
+            menu,
+            clicked: Rc::default(),
         }
     }
 
@@ -158,6 +215,28 @@ impl FacesPage {
         self.refuse.set_visible(person);
         self.set_aside.set_visible(!aside);
         self.take_back.set_visible(aside);
+        let entries = gio::Menu::new();
+        if person && faces.iter().any(|face| face.maybe) {
+            entries.append(Some(&tr("Yes, it is")), Some("faces.confirm"));
+        }
+        if person {
+            entries.append(Some(&tr("No, it is not")), Some("faces.refuse"));
+        }
+        entries.append(Some(&tr("Name…")), Some("faces.name"));
+        if aside {
+            entries.append(Some(&tr("Take back")), Some("faces.take-back"));
+        } else {
+            entries.append(Some(&tr("Set aside")), Some("faces.aside"));
+        }
+        let of_photo = gio::Menu::new();
+        of_photo.append(Some(&tr("Show the photo")), Some("faces.photo"));
+        of_photo.append(
+            Some(&tr("Mark the photo for the trash")),
+            Some("faces.mark"),
+        );
+        entries.append_section(None, &of_photo);
+        self.menu.set_menu_model(Some(&entries));
+        self.ticks.borrow_mut().clear();
         self.faces.remove_all();
         let mut pictures = HashMap::new();
         for face in &faces {
@@ -177,11 +256,100 @@ impl FacesPage {
                 mark.set_margin_end(4);
                 tile.add_overlay(&mark);
             }
+            // Ticking a face selects it along with those already
+            // selected, which a plain click does not.
+            let tick = gtk::CheckButton::new();
+            tick.add_css_class("photo-tick");
+            tick.set_halign(gtk::Align::End);
+            tick.set_valign(gtk::Align::End);
+            tile.add_overlay(&tick);
             self.faces.insert(&tile, -1);
+            // A tile finds the place the list gave it when it is clicked:
+            // holding it here would keep each tile alive for ever.
+            let list = self.faces.clone();
+            tick.connect_toggled(move |tick| {
+                let Some(child) = place_of(tick) else {
+                    return;
+                };
+                // Nothing to do when the tick only follows the selection.
+                if tick.is_active() == child.is_selected() {
+                    return;
+                }
+                if tick.is_active() {
+                    list.select_child(&child);
+                } else {
+                    list.unselect_child(&child);
+                }
+            });
+            // A plain click selects a face alone, as on the pages of
+            // photos; while several are selected it adds the face to them
+            // or takes it away. Left to itself the list only ever adds.
+            let click = gtk::GestureClick::new();
+            click.set_button(gdk::BUTTON_PRIMARY);
+            let list = self.faces.clone();
+            click.connect_released(move |gesture, _, _, _| {
+                let with_a_key = gesture
+                    .current_event_state()
+                    .intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK);
+                let Some(child) = gesture.widget().as_ref().and_then(place_of) else {
+                    return;
+                };
+                if with_a_key {
+                    return;
+                }
+                gesture.set_state(gtk::EventSequenceState::Claimed);
+                if list.selected_children().len() < 2 {
+                    list.unselect_all();
+                    list.select_child(&child);
+                } else if child.is_selected() {
+                    list.unselect_child(&child);
+                } else {
+                    list.select_child(&child);
+                }
+            });
+            tile.add_controller(click);
+            // The menu is about the face under the pointer, unless it is
+            // one of several selected: it is then about them all.
+            let right_click = gtk::GestureClick::new();
+            right_click.set_button(gdk::BUTTON_SECONDARY);
+            let list = self.faces.clone();
+            let (menu, pointed) = (self.menu.clone(), self.clicked.clone());
+            right_click.connect_pressed(move |gesture, _, x, y| {
+                let Some(tile) = gesture.widget() else {
+                    return;
+                };
+                let Some(child) = place_of(&tile) else {
+                    return;
+                };
+                if !child.is_selected() {
+                    list.unselect_all();
+                    list.select_child(&child);
+                }
+                pointed.set(usize::try_from(child.index()).ok());
+                crate::window::popup_at(&menu, &tile, x, y);
+            });
+            tile.add_controller(right_click);
             pictures.insert(face.key.clone(), picture);
+            self.ticks.borrow_mut().push(tick);
         }
         *self.pictures.borrow_mut() = pictures;
         *self.shown.borrow_mut() = faces;
+        self.clicked.set(None);
+    }
+
+    /// Puts the keyboard on the first face, once the page is on screen:
+    /// the arrow keys then move from face to face at once.
+    pub fn focus(&self) {
+        // Moving in as the Tab key does tells the list where its
+        // keyboard is, which taking the focus alone does not; it selects
+        // that face, and the page starts with none selected.
+        self.faces.child_focus(gtk::DirectionType::TabForward);
+        self.faces.unselect_all();
+    }
+
+    /// The face the menu was opened on.
+    pub fn clicked(&self) -> Option<ListedFace> {
+        self.shown.borrow().get(self.clicked.get()?).cloned()
     }
 
     pub fn set_picture(&self, key: &FaceKey, picture: &gdk::Texture) {

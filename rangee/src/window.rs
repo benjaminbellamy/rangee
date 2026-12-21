@@ -2871,22 +2871,26 @@ struct PhotoMenu {
 impl PhotoMenu {
     /// Opens the menu at a point of `widget`.
     fn open_at(&self, widget: &gtk::Widget, x: f64, y: f64) {
-        let Some(parent) = self.popover.parent() else {
-            return;
-        };
-        let Some(point) =
-            widget.compute_point(&parent, &gtk::graphene::Point::new(x as f32, y as f32))
-        else {
-            return;
-        };
-        self.popover.set_pointing_to(Some(&gdk::Rectangle::new(
-            point.x() as i32,
-            point.y() as i32,
-            1,
-            1,
-        )));
-        self.popover.popup();
+        popup_at(&self.popover, widget, x, y);
     }
+}
+
+/// Opens a menu at a point of `widget`.
+pub fn popup_at(menu: &gtk::PopoverMenu, widget: &gtk::Widget, x: f64, y: f64) {
+    let Some(parent) = menu.parent() else {
+        return;
+    };
+    let Some(point) = widget.compute_point(&parent, &gtk::graphene::Point::new(x as f32, y as f32))
+    else {
+        return;
+    };
+    menu.set_pointing_to(Some(&gdk::Rectangle::new(
+        point.x() as i32,
+        point.y() as i32,
+        1,
+        1,
+    )));
+    menu.popup();
 }
 
 /// The small pictures of the photos listed, and the cells showing photos
@@ -6234,6 +6238,40 @@ impl Ui {
                     self.say_of_faces(faces, SaidOfFace::SetAside(aside), None);
                 }
             }
+            Message::FacesAskName => {
+                let faces = self.selected_face_keys();
+                if faces.is_empty() {
+                    self.say(&tr("Select the faces to name"));
+                } else {
+                    self.ask_album_name(
+                        &tr("Name these faces"),
+                        &tr("The selected faces are given the name."),
+                        "",
+                        &tr("Name"),
+                        move |name| Message::FacesNamed {
+                            faces: faces.clone(),
+                            name,
+                        },
+                    );
+                }
+            }
+            Message::FacesNamed { faces, name } => {
+                self.say_of_faces(faces, SaidOfFace::Is(name), None);
+            }
+            Message::FacesShowPhoto => {
+                if let Some(face) = self.faces_page.clicked() {
+                    let (album, stem, _) = face.key;
+                    match AlbumTarget::from_relative_path(&album) {
+                        Some(folder) => {
+                            self.handle(Message::Go(Place::Album(folder)));
+                            self.select_only(&[(album, stem.to_lowercase())]);
+                            self.open_photo(OpenWith::Here);
+                        }
+                        None => self.say(&format!("{album}: {}", tr("not a folder of photos"))),
+                    }
+                }
+            }
+            Message::FacesMarkPhotos => self.mark_photos_of_faces(),
             Message::FacePicturesLoaded { round, pictures } => {
                 if round == self.faces_round.get() {
                     for (key, picture) in pictures {
@@ -7393,6 +7431,39 @@ impl Ui {
             .into_iter()
             .map(|face| face.key)
             .collect()
+    }
+
+    /// Marks the photos the selected faces were found in to be moved to
+    /// the trash, as Delete does on a page of photos.
+    fn mark_photos_of_faces(&self) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        // Several faces may be of one photo.
+        let mut photos: Vec<(String, String)> = self
+            .selected_face_keys()
+            .into_iter()
+            .map(|(album, stem, _)| (album, stem))
+            .collect();
+        photos.sort_unstable();
+        photos.dedup();
+        if photos.is_empty() {
+            self.say(&tr("Select a face first"));
+            return;
+        }
+        let count = photos.len();
+        for (folder, stems) in by_folder(photos) {
+            self.ask_trash(tasks::TrashJob::Mark {
+                root: root.clone(),
+                folder,
+                stems,
+                marked: true,
+            });
+        }
+        self.say(&format!(
+            "{count} {}",
+            tr("photos marked for the trash: “Move to trash”, on a page of photos, moves them")
+        ));
     }
 
     /// Has what the user says of faces recorded, after what is being
@@ -8614,6 +8685,9 @@ impl Ui {
             }
         };
         self.stack.set_visible_child_name(page);
+        if page == "faces" {
+            self.faces_page.focus();
+        }
         self.position_bar.set_visible(
             page == "photos"
                 && matches!(

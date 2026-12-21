@@ -26,7 +26,11 @@ pub struct FacesPage {
     refuse: gtk::Button,
     set_aside: gtk::Button,
     take_back: gtk::Button,
-    faces: gtk::FlowBox,
+    /// The list of the faces shown. Each showing has a new one: GTK's list
+    /// goes on pointing at faces taken out of it (its keyboard place, a
+    /// selection being dragged), and crashes when it next uses them.
+    faces: RefCell<gtk::FlowBox>,
+    scroller: gtk::ScrolledWindow,
     /// The faces shown, in the order of the page.
     shown: RefCell<Vec<ListedFace>>,
     pictures: RefCell<HashMap<FaceKey, gtk::Picture>>,
@@ -38,11 +42,57 @@ pub struct FacesPage {
     clicked: Rc<Cell<Option<usize>>>,
 }
 
-/// The place the list of faces gave to a tile, or to something on it.
-fn place_of(on_tile: &impl IsA<gtk::Widget>) -> Option<gtk::FlowBoxChild> {
-    on_tile
+/// The list of faces a tile is in and the place it has there, for the tile
+/// or something on it.
+fn place_of(on_tile: &impl IsA<gtk::Widget>) -> Option<(gtk::FlowBox, gtk::FlowBoxChild)> {
+    let child: gtk::FlowBoxChild = on_tile
         .ancestor(gtk::FlowBoxChild::static_type())
-        .and_downcast()
+        .and_downcast()?;
+    Some((child.parent().and_downcast()?, child))
+}
+
+/// An empty list of faces in `scroller`, whose ticks follow its selection.
+fn new_list(
+    scroller: &gtk::ScrolledWindow,
+    ticks: &Rc<RefCell<Vec<gtk::CheckButton>>>,
+) -> gtk::FlowBox {
+    let faces = gtk::FlowBox::new();
+    faces.set_selection_mode(gtk::SelectionMode::Multiple);
+    faces.set_valign(gtk::Align::Start);
+    faces.set_homogeneous(true);
+    faces.set_max_children_per_line(40);
+    faces.set_row_spacing(4);
+    faces.set_column_spacing(4);
+    faces.set_margin_start(12);
+    faces.set_margin_end(12);
+    // Selecting by dragging scrolls the page with these; GTK reads them
+    // without checking that they were given.
+    faces.set_hadjustment(&scroller.hadjustment());
+    faces.set_vadjustment(&scroller.vadjustment());
+    // The tick of a face follows the selection, however it was made.
+    let followed = ticks.clone();
+    faces.connect_selected_children_changed(move |faces| {
+        for (index, tick) in followed.borrow().iter().enumerate() {
+            let selected = faces
+                .child_at_index(index as i32)
+                .is_some_and(|child| child.is_selected());
+            tick.set_active(selected);
+        }
+    });
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(move |keys, key, _, _| {
+        let list = keys.widget().and_downcast::<gtk::FlowBox>();
+        match list {
+            Some(list) if key == gdk::Key::Escape => {
+                list.unselect_all();
+                glib::Propagation::Stop
+            }
+            _ => glib::Propagation::Proceed,
+        }
+    });
+    faces.add_controller(keys);
+    scroller.set_child(Some(&faces));
+    faces
 }
 
 fn button(
@@ -124,40 +174,10 @@ impl FacesPage {
         bar.append(&set_aside);
         bar.append(&take_back);
 
-        let faces = gtk::FlowBox::new();
-        faces.set_selection_mode(gtk::SelectionMode::Multiple);
-        faces.set_valign(gtk::Align::Start);
-        faces.set_homogeneous(true);
-        faces.set_max_children_per_line(40);
-        faces.set_row_spacing(4);
-        faces.set_column_spacing(4);
-        faces.set_margin_start(12);
-        faces.set_margin_end(12);
-        // The tick of a face follows the selection, however it was made.
-        let ticks: Rc<RefCell<Vec<gtk::CheckButton>>> = Rc::default();
-        let followed = ticks.clone();
-        faces.connect_selected_children_changed(move |faces| {
-            for (index, tick) in followed.borrow().iter().enumerate() {
-                let selected = faces
-                    .child_at_index(index as i32)
-                    .is_some_and(|child| child.is_selected());
-                tick.set_active(selected);
-            }
-        });
-        let keys = gtk::EventControllerKey::new();
-        let unselected = faces.clone();
-        keys.connect_key_pressed(move |_, key, _, _| {
-            if key == gdk::Key::Escape {
-                unselected.unselect_all();
-                glib::Propagation::Stop
-            } else {
-                glib::Propagation::Proceed
-            }
-        });
-        faces.add_controller(keys);
         let scroller = gtk::ScrolledWindow::new();
         scroller.set_vexpand(true);
-        scroller.set_child(Some(&faces));
+        let ticks: Rc<RefCell<Vec<gtk::CheckButton>>> = Rc::default();
+        let faces = new_list(&scroller, &ticks);
 
         let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
         root.append(&bar);
@@ -190,7 +210,8 @@ impl FacesPage {
             refuse,
             set_aside,
             take_back,
-            faces,
+            faces: RefCell::new(faces),
+            scroller,
             shown: RefCell::default(),
             pictures: RefCell::default(),
             ticks,
@@ -237,7 +258,8 @@ impl FacesPage {
         entries.append_section(None, &of_photo);
         self.menu.set_menu_model(Some(&entries));
         self.ticks.borrow_mut().clear();
-        self.faces.remove_all();
+        let list = new_list(&self.scroller, &self.ticks);
+        self.faces.replace(list.clone());
         let mut pictures = HashMap::new();
         for face in &faces {
             let picture = gtk::Picture::new();
@@ -263,12 +285,11 @@ impl FacesPage {
             tick.set_halign(gtk::Align::End);
             tick.set_valign(gtk::Align::End);
             tile.add_overlay(&tick);
-            self.faces.insert(&tile, -1);
-            // A tile finds the place the list gave it when it is clicked:
-            // holding it here would keep each tile alive for ever.
-            let list = self.faces.clone();
+            list.insert(&tile, -1);
+            // A tile finds its list and its place there when it is clicked:
+            // holding them here would keep each tile alive for ever.
             tick.connect_toggled(move |tick| {
-                let Some(child) = place_of(tick) else {
+                let Some((list, child)) = place_of(tick) else {
                     return;
                 };
                 // Nothing to do when the tick only follows the selection.
@@ -286,12 +307,11 @@ impl FacesPage {
             // or takes it away. Left to itself the list only ever adds.
             let click = gtk::GestureClick::new();
             click.set_button(gdk::BUTTON_PRIMARY);
-            let list = self.faces.clone();
             click.connect_released(move |gesture, _, _, _| {
                 let with_a_key = gesture
                     .current_event_state()
                     .intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK);
-                let Some(child) = gesture.widget().as_ref().and_then(place_of) else {
+                let Some((list, child)) = gesture.widget().as_ref().and_then(place_of) else {
                     return;
                 };
                 if with_a_key {
@@ -312,13 +332,12 @@ impl FacesPage {
             // one of several selected: it is then about them all.
             let right_click = gtk::GestureClick::new();
             right_click.set_button(gdk::BUTTON_SECONDARY);
-            let list = self.faces.clone();
             let (menu, pointed) = (self.menu.clone(), self.clicked.clone());
             right_click.connect_pressed(move |gesture, _, x, y| {
                 let Some(tile) = gesture.widget() else {
                     return;
                 };
-                let Some(child) = place_of(&tile) else {
+                let Some((list, child)) = place_of(&tile) else {
                     return;
                 };
                 if !child.is_selected() {
@@ -343,8 +362,9 @@ impl FacesPage {
         // Moving in as the Tab key does tells the list where its
         // keyboard is, which taking the focus alone does not; it selects
         // that face, and the page starts with none selected.
-        self.faces.child_focus(gtk::DirectionType::TabForward);
-        self.faces.unselect_all();
+        let faces = self.faces.borrow();
+        faces.child_focus(gtk::DirectionType::TabForward);
+        faces.unselect_all();
     }
 
     /// The face the menu was opened on.
@@ -370,6 +390,7 @@ impl FacesPage {
     pub fn selected(&self) -> Vec<ListedFace> {
         let shown = self.shown.borrow();
         self.faces
+            .borrow()
             .selected_children()
             .iter()
             .filter_map(|child| shown.get(child.index() as usize).cloned())

@@ -11,6 +11,7 @@ use crate::describe::Described;
 use crate::faces::{ClearFace, FaceMeasures, SIGNATURE_LENGTH, Signature};
 use crate::hash::to_hex;
 use crate::names::{RAW_DIR, in_raw_dir};
+use crate::publish::Published;
 use crate::quality::{self, Measures};
 use crate::scan::Kind;
 use crate::xmp::{Annotations, Label, read_sidecar, sidecar_name, write_sidecar};
@@ -25,7 +26,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 11;
+const SCHEMA_VERSION: i64 = 12;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -97,6 +98,17 @@ CREATE TABLE IF NOT EXISTS described (
     model    TEXT NOT NULL,
     caption  TEXT NOT NULL,
     keywords TEXT NOT NULL
+);
+";
+// Where each photo was published, once for each service: when, and the
+// address that shows it there.
+const PUBLISHED: &str = "
+CREATE TABLE IF NOT EXISTS published (
+    photo_id INTEGER NOT NULL REFERENCES photos(id),
+    service  TEXT NOT NULL,
+    at       TEXT NOT NULL,
+    link     TEXT NOT NULL,
+    PRIMARY KEY (photo_id, service)
 );
 ";
 // The faces of each photo that are clear enough to tell whose they are,
@@ -345,7 +357,7 @@ impl FolderDb {
         match version {
             0 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES}
+                    "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -430,6 +442,14 @@ impl FolderDb {
         if version == 10 {
             conn.execute_batch(&format!(
                 "BEGIN; {FACE_PEOPLE} PRAGMA user_version = 11; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        // Up to version 11, nothing was kept of where photos were
+        // published.
+        if (1..=11).contains(&version) {
+            conn.execute_batch(&format!(
+                "BEGIN; {PUBLISHED} PRAGMA user_version = 12; COMMIT;"
             ))
             .map_err(Error::db(&db_path))?
         }
@@ -611,6 +631,52 @@ impl FolderDb {
                 "INSERT OR REPLACE INTO described (photo_id, model, caption, keywords)
                  SELECT id, ?2, ?3, ?4 FROM photos WHERE stem = ?1",
                 params![stem, wrote.model, wrote.caption, wrote.keywords.join("\n")],
+            )
+            .map_err(Error::db(&self.db_path))?;
+        if changed == 0 {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: stem.to_string(),
+            });
+        }
+        Ok(())
+    }
+
+    /// Where the photos of the album were published, sorted by name then
+    /// by service.
+    pub fn published(&self) -> Result<Vec<(String, Published)>> {
+        self.conn
+            .prepare(
+                "SELECT p.stem, d.service, d.at, d.link
+                 FROM published d JOIN photos p ON p.id = d.photo_id
+                 ORDER BY p.stem, d.service",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok((
+                            row.get(0)?,
+                            Published {
+                                service: row.get(1)?,
+                                at: row.get(2)?,
+                                link: row.get(3)?,
+                            },
+                        ))
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Records where a photo was published, in place of what was kept of
+    /// it for that service.
+    pub fn set_published(&self, stem: &str, published: &Published) -> Result<()> {
+        let changed = self
+            .conn
+            .execute(
+                "INSERT OR REPLACE INTO published (photo_id, service, at, link)
+                 SELECT id, ?2, ?3, ?4 FROM photos WHERE stem = ?1",
+                params![stem, published.service, published.at, published.link],
             )
             .map_err(Error::db(&self.db_path))?;
         if changed == 0 {
@@ -1067,7 +1133,14 @@ impl FolderDb {
             [stem],
         )
         .map_err(Error::db(db_path))?;
-        for table in ["keywords", "annotations", "measures", "described", "faces"] {
+        for table in [
+            "keywords",
+            "annotations",
+            "measures",
+            "described",
+            "faces",
+            "published",
+        ] {
             tx.execute(
                 &format!(
                     "DELETE FROM {table} WHERE photo_id = (SELECT id FROM photos WHERE stem = ?1)"
@@ -1385,6 +1458,15 @@ impl FolderDb {
         }
         for (stem, model) in self.described_by()? {
             hasher.update(format!("described\0{stem}\0{model}\n").as_bytes());
+        }
+        for (stem, published) in self.published()? {
+            hasher.update(
+                format!(
+                    "published\0{stem}\0{}\0{}\0{}\n",
+                    published.service, published.at, published.link
+                )
+                .as_bytes(),
+            );
         }
         // Only said of measured photos, for the same reason.
         for (stem, measures) in self.measures()? {

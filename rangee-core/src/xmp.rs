@@ -9,9 +9,9 @@ use std::path::Path;
 use crate::folder_db::write_atomically;
 use crate::{Error, Result};
 
-const RDF: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
-const XMP: &str = "http://ns.adobe.com/xap/1.0/";
-const DC: &str = "http://purl.org/dc/elements/1.1/";
+pub(crate) const RDF: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+pub(crate) const XMP: &str = "http://ns.adobe.com/xap/1.0/";
+pub(crate) const DC: &str = "http://purl.org/dc/elements/1.1/";
 const XML: &str = "http://www.w3.org/XML/1998/namespace";
 const META: &str = "adobe:ns:meta/";
 const DARKTABLE: &str = "http://darktable.sf.net/";
@@ -455,21 +455,25 @@ fn description_of(annotations: &Annotations) -> String {
 
 /// The XMP text that says this of a photo, and nothing else.
 pub fn to_xmp(annotations: &Annotations) -> String {
+    packet(&description_of(annotations))
+}
+
+/// An XMP text that holds one description.
+pub(crate) fn packet(description: &str) -> String {
     // The first line and the last are what marks an XMP packet; the
     // character after `begin` is the byte order mark the standard asks for.
     format!(
         "<?xpacket begin=\"\u{feff}\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n\
          <x:xmpmeta xmlns:x=\"adobe:ns:meta/\">\n \
          <rdf:RDF xmlns:rdf=\"{RDF}\">\n\
-         {}\
+         {description}\
          </rdf:RDF>\n\
          </x:xmpmeta>\n\
-         <?xpacket end=\"w\"?>\n",
-        description_of(annotations)
+         <?xpacket end=\"w\"?>\n"
     )
 }
 
-fn escaped(text: &str) -> String {
+pub(crate) fn escaped(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")

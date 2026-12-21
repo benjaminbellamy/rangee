@@ -1,0 +1,455 @@
+//! Publishing to Immich (<https://immich.app>), a photo server people run
+//! themselves, through the interface its versions 3.4.3 and 4.0.0
+//! describe: an address, and a key the user makes in their account there.
+
+use std::fs::File;
+use std::io::Read;
+use std::path::Path;
+use std::time::Duration;
+
+use serde_json::{Value, json};
+use sha1::{Digest, Sha1};
+use ureq::unversioned::multipart::{Form, Part};
+
+use crate::hash::{CHUNK_SIZE, to_hex};
+use crate::publish::{NotPublished, Outgoing, OutgoingFile, Sent, Service};
+use crate::xmp::{Annotations, DC, RDF, XMP, escaped, packet};
+use crate::{Error, Result};
+
+/// The name the albums keep of this service.
+pub const NAME: &str = "immich";
+const DIGIKAM: &str = "http://www.digikam.org/ns/1.0/";
+/// How long to wait for the server to be reached. Sending a file has no
+/// limit: a raw file on a slow line takes minutes.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// An account on an Immich server.
+pub struct Immich {
+    agent: ureq::Agent,
+    address: String,
+    key: String,
+}
+
+fn failed(error: ureq::Error) -> Error {
+    Error::Publishing(error.to_string())
+}
+
+/// What a server says is wrong, from what it answered.
+fn refusal(status: u16, answer: &Value) -> String {
+    let message = match &answer["message"] {
+        Value::String(message) => message.clone(),
+        Value::Array(messages) => messages
+            .iter()
+            .filter_map(Value::as_str)
+            .collect::<Vec<_>>()
+            .join("; "),
+        _ => String::new(),
+    };
+    if message.is_empty() {
+        format!("Immich answered {status}")
+    } else {
+        format!("Immich answered {status}: {message}")
+    }
+}
+
+/// The address of a server as it is typed, without what follows it when
+/// it was copied from the address of its interface.
+fn tidy(address: &str) -> String {
+    let address = address.trim().trim_end_matches('/');
+    address
+        .strip_suffix("/api")
+        .unwrap_or(address)
+        .trim_end_matches('/')
+        .to_string()
+}
+
+/// The SHA-1 of a file, in hexadecimal: what Immich tells files by.
+fn sha1_of(path: &Path) -> Result<String> {
+    let mut file = File::open(path).map_err(Error::io(path))?;
+    let mut hasher = Sha1::new();
+    let mut buffer = vec![0u8; CHUNK_SIZE];
+    loop {
+        let read = file.read(&mut buffer).map_err(Error::io(path))?;
+        if read == 0 {
+            return Ok(to_hex(&hasher.finalize()));
+        }
+        hasher.update(&buffer[..read]);
+    }
+}
+
+/// A time of a file as Immich wants it.
+fn time_of(seconds: i64) -> String {
+    chrono::DateTime::from_timestamp(seconds, 0)
+        .unwrap_or_default()
+        .to_rfc3339()
+}
+
+/// What is said of a photo, as an XMP text in the fields Immich reads: the
+/// caption, the stars, and as tags the keywords then the people. Nothing
+/// when nothing is said that Immich reads.
+pub fn sidecar_for(said: &Annotations) -> Option<String> {
+    let mut tags: Vec<&String> = Vec::new();
+    for tag in said.keywords.iter().chain(&said.people) {
+        if !tags.iter().any(|kept| kept.eq_ignore_ascii_case(tag)) {
+            tags.push(tag);
+        }
+    }
+    if said.stars == 0 && said.caption.is_empty() && tags.is_empty() {
+        return None;
+    }
+    let mut rating = String::new();
+    if said.stars > 0 {
+        rating = format!(" xmp:Rating=\"{}\"", said.stars);
+    }
+    let mut lists = String::new();
+    if !said.caption.is_empty() {
+        lists.push_str(&format!(
+            "   <dc:description>\n    <rdf:Alt>\n     <rdf:li xml:lang=\"x-default\">{}</rdf:li>\n    </rdf:Alt>\n   </dc:description>\n",
+            escaped(&said.caption)
+        ));
+    }
+    if !tags.is_empty() {
+        lists.push_str("   <digiKam:TagsList>\n    <rdf:Seq>\n");
+        for tag in tags {
+            lists.push_str(&format!("     <rdf:li>{}</rdf:li>\n", escaped(tag)));
+        }
+        lists.push_str("    </rdf:Seq>\n   </digiKam:TagsList>\n");
+    }
+    Some(packet(&format!(
+        "  <rdf:Description rdf:about=\"\"\n    \
+         xmlns:rdf=\"{RDF}\"\n    \
+         xmlns:xmp=\"{XMP}\"\n    \
+         xmlns:dc=\"{DC}\"\n    \
+         xmlns:digiKam=\"{DIGIKAM}\"\n   {rating}>\n\
+         {lists}  \
+         </rdf:Description>\n "
+    )))
+}
+
+/// What became of a file of a photo.
+enum Taken {
+    /// Immich holds it under this name; `new` when it was just sent.
+    Held {
+        id: String,
+        new: bool,
+    },
+    LeftOut(String),
+}
+
+impl Immich {
+    pub fn new(address: &str, key: &str) -> Immich {
+        Immich {
+            agent: ureq::Agent::config_builder()
+                .timeout_connect(Some(CONNECT_TIMEOUT))
+                // What the server says is wrong is in what it answers.
+                .http_status_as_error(false)
+                .build()
+                .into(),
+            address: tidy(address),
+            key: key.trim().to_string(),
+        }
+    }
+
+    /// The status and what the server answered; an answer that is not
+    /// JSON reads as nothing.
+    fn answered(
+        &self,
+        response: std::result::Result<ureq::http::Response<ureq::Body>, ureq::Error>,
+    ) -> Result<(u16, Value)> {
+        let mut response = response.map_err(failed)?;
+        let status = response.status().as_u16();
+        let text = response.body_mut().read_to_string().map_err(failed)?;
+        Ok((status, serde_json::from_str(&text).unwrap_or(Value::Null)))
+    }
+
+    /// What the server answers to a question it must accept.
+    fn accepted(&self, (status, answer): (u16, Value)) -> Result<Value> {
+        if status >= 400 {
+            return Err(Error::Publishing(refusal(status, &answer)));
+        }
+        Ok(answer)
+    }
+
+    fn get(&self, path: &str) -> Result<Value> {
+        let response = self
+            .agent
+            .get(format!("{}/api{path}", self.address))
+            .header("x-api-key", &self.key)
+            .call();
+        self.accepted(self.answered(response)?)
+    }
+
+    fn send_json(&self, put: bool, path: &str, body: Value) -> Result<Value> {
+        let address = format!("{}/api{path}", self.address);
+        let request = if put {
+            self.agent.put(address)
+        } else {
+            self.agent.post(address)
+        };
+        let response = request.header("x-api-key", &self.key).send_json(body);
+        self.accepted(self.answered(response)?)
+    }
+
+    /// The version of the server, as `4.0.0`.
+    pub fn version(&self) -> Result<String> {
+        let version = self.get("/server/version")?;
+        match (
+            version["major"].as_u64(),
+            version["minor"].as_u64(),
+            version["patch"].as_u64(),
+        ) {
+            (Some(major), Some(minor), Some(patch)) => Ok(format!("{major}.{minor}.{patch}")),
+            _ => Err(Error::Publishing(format!(
+                "{} does not answer as Immich does",
+                self.address
+            ))),
+        }
+    }
+
+    /// Sends a file of a photo, unless the server holds it or does not
+    /// take its format.
+    fn take(&self, file: &OutgoingFile, sidecar: Option<&str>) -> Result<Taken> {
+        let checksum = sha1_of(&file.path)?;
+        let checked = self.send_json(
+            false,
+            "/assets/bulk-upload-check",
+            json!({ "assets": [{ "id": file.name, "checksum": checksum }] }),
+        )?;
+        let result = &checked["results"][0];
+        if result["action"] == "reject" {
+            return Ok(
+                match (result["reason"].as_str(), result["assetId"].as_str()) {
+                    (Some("duplicate"), Some(_)) if result["isTrashed"] == true => {
+                        Taken::LeftOut("it is in the trash of Immich".to_string())
+                    }
+                    (Some("duplicate"), Some(id)) => Taken::Held {
+                        id: id.to_string(),
+                        new: false,
+                    },
+                    (Some("unsupported-format"), _) => {
+                        Taken::LeftOut("Immich does not take this format".to_string())
+                    }
+                    (reason, _) => Taken::LeftOut(format!(
+                        "Immich refuses it: {}",
+                        reason.unwrap_or("it does not say why")
+                    )),
+                },
+            );
+        }
+        let (created, modified) = (time_of(file.mtime), time_of(file.mtime));
+        let sidecar_name = format!("{}.xmp", file.name);
+        let mut form = Form::new()
+            .part(
+                "assetData",
+                Part::file(&file.path)
+                    .map_err(Error::io(&file.path))?
+                    .file_name(&file.name),
+            )
+            // Immich reads the date of the photo in the file itself; these
+            // are what it falls back on.
+            .text("fileCreatedAt", &created)
+            .text("fileModifiedAt", &modified);
+        if let Some(sidecar) = sidecar {
+            form = form.part(
+                "sidecarData",
+                Part::bytes(sidecar.as_bytes())
+                    .file_name(&sidecar_name)
+                    .mime_str("application/xml")
+                    .map_err(failed)?,
+            );
+        }
+        let response = self
+            .agent
+            .post(format!("{}/api/assets", self.address))
+            .header("x-api-key", &self.key)
+            .header("x-immich-checksum", &checksum)
+            .send(form);
+        let (status, answer) = self.answered(response)?;
+        match (status, answer["id"].as_str()) {
+            (200 | 201, Some(id)) => Ok(Taken::Held {
+                id: id.to_string(),
+                new: answer["status"] != "duplicate",
+            }),
+            // The key is refused, or the server is in trouble: the next
+            // file would fare no better.
+            (401 | 403 | 500.., _) => Err(Error::Publishing(refusal(status, &answer))),
+            _ => Ok(Taken::LeftOut(refusal(status, &answer))),
+        }
+    }
+}
+
+impl Service for Immich {
+    fn name(&self) -> &'static str {
+        NAME
+    }
+
+    /// Listing the albums is something the key must be allowed to do
+    /// anyway: it tells whether the server takes it.
+    fn check(&self) -> Result<String> {
+        let version = self.version()?;
+        self.get("/albums")?;
+        Ok(format!("Immich {version}"))
+    }
+
+    fn send(&self, photo: &Outgoing) -> Result<std::result::Result<Sent, String>> {
+        let sidecar = sidecar_for(&photo.said);
+        let mut ids = Vec::new();
+        let mut new = false;
+        let mut left_out = Vec::new();
+        for file in &photo.files {
+            match self.take(file, sidecar.as_deref())? {
+                Taken::Held { id, new: sent } => {
+                    new |= sent;
+                    ids.push(id);
+                }
+                Taken::LeftOut(reason) => left_out.push(NotPublished {
+                    name: file.name.clone(),
+                    reason,
+                }),
+            }
+        }
+        let Some(id) = ids.first().cloned() else {
+            return Ok(Err(left_out
+                .iter()
+                .map(|file| format!("{}: {}", file.name, file.reason))
+                .collect::<Vec<_>>()
+                .join("; ")));
+        };
+        // The files of one photo show as one there, the first on top.
+        if ids.len() > 1 {
+            self.send_json(false, "/stacks", json!({ "assetIds": ids }))?;
+        }
+        Ok(Ok(Sent {
+            link: format!("{}/photos/{id}", self.address),
+            id,
+            new,
+            left_out,
+        }))
+    }
+
+    fn gather(&self, album: &str, ids: &[String]) -> Result<String> {
+        let albums = self.get("/albums")?;
+        let existing = albums
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|held| held["albumName"] == album)
+            .and_then(|held| held["id"].as_str());
+        let id = match existing {
+            Some(id) => {
+                let added =
+                    self.send_json(true, &format!("/albums/{id}/assets"), json!({ "ids": ids }))?;
+                // A photo the album holds already is where it should be.
+                let refused = added
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter(|photo| photo["success"] != true && photo["error"] != "duplicate")
+                    .count();
+                if refused > 0 {
+                    return Err(Error::Publishing(format!(
+                        "Immich did not put {refused} of {} photos into the album {album}",
+                        ids.len()
+                    )));
+                }
+                id.to_string()
+            }
+            None => {
+                let made = self.send_json(
+                    false,
+                    "/albums",
+                    json!({ "albumName": album, "assetIds": ids }),
+                )?;
+                made["id"]
+                    .as_str()
+                    .ok_or_else(|| {
+                        Error::Publishing(format!("Immich did not make the album {album}"))
+                    })?
+                    .to_string()
+            }
+        };
+        Ok(format!("{}/albums/{id}", self.address))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_address_is_taken_as_typed_or_as_copied_from_the_interface() {
+        assert_eq!(
+            tidy(" https://photos.example.org/ "),
+            "https://photos.example.org"
+        );
+        assert_eq!(
+            tidy("http://192.168.1.2:2283/api"),
+            "http://192.168.1.2:2283"
+        );
+        assert_eq!(
+            tidy("http://192.168.1.2:2283/api/"),
+            "http://192.168.1.2:2283"
+        );
+    }
+
+    #[test]
+    fn what_is_said_of_a_photo_goes_in_the_fields_immich_reads() {
+        assert_eq!(sidecar_for(&Annotations::default()), None);
+        // A title is not something Immich reads.
+        assert_eq!(
+            sidecar_for(&Annotations {
+                title: "Lunch".to_string(),
+                ..Annotations::default()
+            }),
+            None
+        );
+        let text = sidecar_for(&Annotations {
+            stars: 4,
+            caption: "Tom & Lou <at lunch>".to_string(),
+            keywords: vec!["sushi".to_string(), "Lou".to_string()],
+            people: vec!["lou".to_string(), "Sarah B.".to_string()],
+            ..Annotations::default()
+        })
+        .unwrap();
+        let read = roxmltree::Document::parse(&text).unwrap();
+        let description = read
+            .descendants()
+            .find(|node| node.has_tag_name((RDF, "Description")))
+            .unwrap();
+        assert_eq!(description.attribute((XMP, "Rating")), Some("4"));
+        let caption = description
+            .children()
+            .find(|node| node.has_tag_name((DC, "description")))
+            .unwrap();
+        let caption: Vec<_> = caption
+            .descendants()
+            .filter(|node| node.has_tag_name((RDF, "li")))
+            .filter_map(|node| node.text())
+            .collect();
+        assert_eq!(caption, ["Tom & Lou <at lunch>"]);
+        // Keywords, then people, each once whatever the case.
+        let tags = description
+            .children()
+            .find(|node| node.has_tag_name((DIGIKAM, "TagsList")))
+            .unwrap();
+        let tags: Vec<_> = tags
+            .descendants()
+            .filter(|node| node.has_tag_name((RDF, "li")))
+            .filter_map(|node| node.text())
+            .collect();
+        assert_eq!(tags, ["sushi", "Lou", "Sarah B."]);
+    }
+
+    #[test]
+    fn what_a_server_says_is_wrong_is_told() {
+        assert_eq!(
+            refusal(401, &json!({ "message": "Invalid API key" })),
+            "Immich answered 401: Invalid API key"
+        );
+        assert_eq!(
+            refusal(400, &json!({ "message": ["a is wrong", "b is missing"] })),
+            "Immich answered 400: a is wrong; b is missing"
+        );
+        assert_eq!(refusal(502, &Value::Null), "Immich answered 502");
+    }
+}

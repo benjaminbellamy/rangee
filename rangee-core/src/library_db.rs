@@ -17,6 +17,7 @@ use crate::folder_db::{
 use crate::names::{file_part, in_raw_dir, is_export_of, split_extension, validate_album_name};
 use crate::people::{Known, Standing, sort_out};
 use crate::places::{PlaceKey, PlaceName};
+use crate::publish::Published;
 use crate::quality::{Measures, alike_groups, automatic_stars};
 use crate::scan::{Kind, SourceFile};
 use crate::search::{Search, Term};
@@ -27,7 +28,7 @@ const DB_NAME: &str = "library.db";
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
-const SCHEMA_VERSION: i64 = 17;
+const SCHEMA_VERSION: i64 = 18;
 const DAY_FORMAT: &str = "%Y-%m-%d";
 const ALBUMS: &str = "
 CREATE TABLE albums (
@@ -72,7 +73,8 @@ CREATE INDEX files_by_size ON files(size);
 const DROP_LATER_TABLES: &str = "DROP TABLE IF EXISTS trashed;
     DROP TABLE IF EXISTS annotations; DROP TABLE IF EXISTS keywords;
     DROP TABLE IF EXISTS sidecars; DROP TABLE IF EXISTS measures;
-    DROP TABLE IF EXISTS described; DROP TABLE IF EXISTS faces;";
+    DROP TABLE IF EXISTS described; DROP TABLE IF EXISTS faces;
+    DROP TABLE IF EXISTS published;";
 /// What was measured of each photo that was, and the stars Rangée gives it
 /// by itself: those compare the photos of a whole album, whose folders may
 /// be several, so that they are worked out here and not in the albums.
@@ -93,6 +95,17 @@ CREATE TABLE faces (
     who       TEXT NOT NULL DEFAULT '',
     grouped   INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (album_id, stem, rank)
+);
+";
+// Where photos were published, as each album keeps it.
+const PUBLISHED: &str = "
+CREATE TABLE published (
+    album_id INTEGER NOT NULL REFERENCES albums(id),
+    stem     TEXT NOT NULL,
+    service  TEXT NOT NULL,
+    at       TEXT NOT NULL,
+    link     TEXT NOT NULL,
+    PRIMARY KEY (album_id, stem, service)
 );
 ";
 // The photos whose caption or keywords are still as a model wrote them.
@@ -598,7 +611,7 @@ impl Library {
         match version {
             0 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {ALBUMS} {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PLACES}
+                    "BEGIN; {ALBUMS} {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {PLACES}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -609,7 +622,7 @@ impl Library {
             1 => conn
                 .execute_batch(&format!(
                     "BEGIN; DROP TABLE files; {DROP_LATER_TABLES} DELETE FROM albums;
-                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PLACES}
+                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {PLACES}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -621,11 +634,11 @@ impl Library {
             // version 12 their size and time, version 13 what was
             // measured of each photo, version 14 of its face, version 15
             // which photos a model described, version 16 the faces of
-            // photos: an album
+            // photos, version 17 where photos were published: an album
             // without a checksum is
             // read again by the next sync. Before version 6, place names, where there
             // were any, were kept as one text: those are asked again.
-            2..=16 => {
+            2..=17 => {
                 let places = if version >= 6 {
                     String::new()
                 } else {
@@ -634,7 +647,7 @@ impl Library {
                 conn.execute_batch(&format!(
                     "BEGIN; DROP TABLE files; {DROP_LATER_TABLES}
                      UPDATE albums SET checksum = '';
-                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {places}
+                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {places}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?
@@ -1679,6 +1692,7 @@ impl Library {
         let annotated = folder.annotations()?;
         let measured = folder.measures()?;
         let described = folder.described_by()?;
+        let published = folder.published()?;
         let faces = folder.faces()?;
 
         let album_id = self.register_album(target)?;
@@ -1696,6 +1710,7 @@ impl Library {
             "keywords",
             "measures",
             "described",
+            "published",
         ] {
             tx.execute(
                 &format!("DELETE FROM {table} WHERE album_id = ?1"),
@@ -1769,6 +1784,20 @@ impl Library {
             tx.execute(
                 "INSERT INTO described (album_id, stem, model) VALUES (?1, ?2, ?3)",
                 params![album_id, stem, model],
+            )
+            .map_err(Error::db(db_path))?;
+        }
+        for (stem, published) in &published {
+            tx.execute(
+                "INSERT INTO published (album_id, stem, service, at, link)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![
+                    album_id,
+                    stem,
+                    published.service,
+                    published.at,
+                    published.link
+                ],
             )
             .map_err(Error::db(db_path))?;
         }
@@ -2207,6 +2236,32 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
+    /// Where the photos of the drive were published: the relative path
+    /// of the album and the name of each, sorted by them then by service.
+    pub fn published(&self) -> Result<Vec<(String, String, Published)>> {
+        self.conn
+            .prepare(
+                "SELECT a.path, p.stem, p.service, p.at, p.link FROM published p
+                 JOIN albums a ON a.id = p.album_id ORDER BY a.path, p.stem, p.service",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok((
+                            row.get(0)?,
+                            row.get(1)?,
+                            Published {
+                                service: row.get(2)?,
+                                at: row.get(3)?,
+                                link: row.get(4)?,
+                            },
+                        ))
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
     /// The measured photos of the drive a face was found in: the relative
     /// path of the album and the name of each.
     pub fn photos_with_a_face(&self) -> Result<Vec<(String, String)>> {
@@ -2314,7 +2369,7 @@ impl Library {
             .execute_batch(
                 "BEGIN; DELETE FROM files; DELETE FROM trashed; DELETE FROM annotations;
                  DELETE FROM keywords; DELETE FROM sidecars; DELETE FROM measures;
-                 DELETE FROM described; DELETE FROM faces;
+                 DELETE FROM described; DELETE FROM faces; DELETE FROM published;
                  DELETE FROM albums; COMMIT;",
             )
             .map_err(Error::db(&self.db_path))?;
@@ -2353,6 +2408,7 @@ impl Library {
             "measures",
             "described",
             "faces",
+            "published",
         ] {
             tx.execute(
                 &format!(

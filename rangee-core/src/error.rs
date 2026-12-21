@@ -78,6 +78,9 @@ pub enum Error {
     #[error("describing photos: {0}")]
     Describing(String),
 
+    #[error("publishing photos: {0}")]
+    Publishing(String),
+
     #[error("faces cannot be looked for: {0}")]
     Faces(String),
 

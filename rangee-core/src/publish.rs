@@ -1,0 +1,270 @@
+//! Sending photos to a service that shows them to others. Each service is
+//! a module of its own that does what [`Service`] asks; what is common to
+//! all is here: which files of a photo go, and what the albums keep of
+//! where their photos went.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::UNIX_EPOCH;
+
+use crate::folder_db::{FileRecord, FolderDb, listed_exports};
+use crate::names::{file_part, is_export_of};
+use crate::scan::Kind;
+use crate::xmp::Annotations;
+use crate::{Error, Result, now_utc};
+
+/// Where a photo was published.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Published {
+    /// The name of the service, as [`Service::name`] gives it.
+    pub service: String,
+    /// When, as [`now_utc`] writes it.
+    pub at: String,
+    /// The address that shows the photo there.
+    pub link: String,
+}
+
+/// Which files of a photo are sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Files {
+    /// The one to look at: the latest copy other software exported of the
+    /// photo, failing that its JPEG, its HEIF, its raw file.
+    BestOnly,
+    /// That one, then the JPEG, the HEIF and the raw file of the photo.
+    WithRaw,
+}
+
+/// A file of a photo to send.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutgoingFile {
+    pub path: PathBuf,
+    /// Its name, without the folder it is in.
+    pub name: String,
+    /// Modification time, in seconds since the Unix epoch.
+    pub mtime: i64,
+}
+
+/// A photo to send: its files, the one to show first, and what is said of
+/// it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Outgoing {
+    pub stem: String,
+    pub files: Vec<OutgoingFile>,
+    pub said: Annotations,
+}
+
+/// A photo or a file that was not published, and why.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotPublished {
+    pub name: String,
+    pub reason: String,
+}
+
+/// A photo a service holds.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Sent {
+    /// What the service calls the photo.
+    pub id: String,
+    /// The address that shows it there.
+    pub link: String,
+    /// Whether a file of it was sent: not when the service held them all.
+    pub new: bool,
+    /// The files of the photo the service did not take.
+    pub left_out: Vec<NotPublished>,
+}
+
+/// What a service does for Rangée. An `Err` is a failure that makes going
+/// on pointless: the service does not answer, or refuses the account.
+pub trait Service {
+    /// The name records are kept under: short, lowercase, never changed.
+    fn name(&self) -> &'static str;
+
+    /// Checks that the service answers and takes the account; returns what
+    /// to tell the user of it.
+    fn check(&self) -> Result<String>;
+
+    /// Sends a photo, or finds it there when the service holds it already.
+    /// The inner `Err` says why the service takes none of its files.
+    fn send(&self, photo: &Outgoing) -> Result<std::result::Result<Sent, String>>;
+
+    /// Puts photos the service holds into its album of this name, made
+    /// when there is none. Returns the address that shows the album.
+    fn gather(&self, album: &str, ids: &[String]) -> Result<String>;
+}
+
+/// What became of the photos to publish.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Report {
+    /// The photos sent.
+    pub new: usize,
+    /// The photos the service held already.
+    pub already: usize,
+    /// The photos and the files the service did not take.
+    pub not_published: Vec<NotPublished>,
+    /// The address of the album the photos were put into.
+    pub album: Option<String>,
+}
+
+fn outgoing_file(path: PathBuf) -> Result<OutgoingFile> {
+    let changed = fs::metadata(&path)
+        .and_then(|about| about.modified())
+        .map_err(Error::io(&path))?;
+    let mtime = match changed.duration_since(UNIX_EPOCH) {
+        Ok(since) => since.as_secs() as i64,
+        Err(before) => -(before.duration().as_secs() as i64),
+    };
+    Ok(OutgoingFile {
+        name: file_part(&path.to_string_lossy()).to_string(),
+        path,
+        mtime,
+    })
+}
+
+/// The files to send of a photo of an album: `exports` are the copies
+/// other software made of the photos of the album, by their place in it.
+fn files_to_send(
+    album_dir: &Path,
+    photo: &[FileRecord],
+    exports: &[String],
+    files: Files,
+) -> Result<Vec<OutgoingFile>> {
+    let stem = &photo[0].stem;
+    let mut exported = Vec::new();
+    for export in exports {
+        if is_export_of(stem, file_part(export)) {
+            exported.push(outgoing_file(album_dir.join(export))?);
+        }
+    }
+    let latest = exported.into_iter().max_by_key(|file| file.mtime);
+    let own = photo
+        .iter()
+        .filter(|file| file.kind != Kind::Other)
+        .map(|file| OutgoingFile {
+            path: album_dir.join(&file.name),
+            name: file_part(&file.name).to_string(),
+            mtime: file.mtime,
+        });
+    Ok(match files {
+        Files::BestOnly => latest.into_iter().chain(own).take(1).collect(),
+        Files::WithRaw => latest.into_iter().chain(own).collect(),
+    })
+}
+
+/// Sends the photos of an album named in `stems` to a service and records
+/// where each went. Returns what the service calls those it holds.
+fn publish_album(
+    album_dir: &Path,
+    stems: &[String],
+    service: &dyn Service,
+    files: Files,
+    cancel: &AtomicBool,
+    report: &mut Report,
+    on_photo: &mut dyn FnMut(usize),
+) -> Result<Vec<String>> {
+    let folder = FolderDb::open_or_create(album_dir)?;
+    let photos = folder.files_by_photo()?;
+    let exports = listed_exports(album_dir)?;
+    let recorded = folder.published()?;
+    let mut ids = Vec::new();
+    let mut changed = false;
+    let outcome = (|| {
+        for photo in &photos {
+            if cancel.load(Ordering::Relaxed) {
+                break;
+            }
+            let stem = &photo[0].stem;
+            if !stems.iter().any(|wanted| wanted.eq_ignore_ascii_case(stem)) {
+                continue;
+            }
+            let outgoing = Outgoing {
+                stem: stem.clone(),
+                files: files_to_send(album_dir, photo, &exports, files)?,
+                said: folder.annotations_of(stem)?,
+            };
+            let sent = if outgoing.files.is_empty() {
+                Err("it has no picture file".to_string())
+            } else {
+                service.send(&outgoing)?
+            };
+            match sent {
+                Ok(sent) => {
+                    // A photo the service held keeps the date it was
+                    // recorded with; one Rangée knew nothing of gets one.
+                    let known = recorded.iter().any(|(photo, published)| {
+                        photo == stem
+                            && published.service == service.name()
+                            && published.link == sent.link
+                    });
+                    if !known {
+                        folder.set_published(
+                            stem,
+                            &Published {
+                                service: service.name().to_string(),
+                                at: now_utc(),
+                                link: sent.link,
+                            },
+                        )?;
+                        changed = true;
+                    }
+                    if sent.new {
+                        report.new += 1;
+                    } else {
+                        report.already += 1;
+                    }
+                    report.not_published.extend(sent.left_out);
+                    ids.push(sent.id);
+                }
+                Err(reason) => report.not_published.push(NotPublished {
+                    name: stem.clone(),
+                    reason,
+                }),
+            }
+            on_photo(report.new + report.already + report.not_published.len());
+        }
+        Ok(())
+    })();
+    // The album says more than it did, also when it stopped on an error:
+    // the master is to read it again.
+    if changed {
+        folder.write_manifest_and_state()?;
+    }
+    outcome.map(|()| ids)
+}
+
+/// Sends photos of a drive to a service: for each album, by its place on
+/// the drive, the photos named. Those the service holds already are not
+/// sent again. All are then put into the album `into` of the service,
+/// when one is named. Each album records where its photos went. `on_photo`
+/// is told, after each photo, how many were dealt with. Stopping early is
+/// not an error; the service not answering is one, and what was sent
+/// before stays recorded.
+pub fn publish(
+    root: &Path,
+    photos: &[(String, Vec<String>)],
+    service: &dyn Service,
+    files: Files,
+    into: Option<&str>,
+    cancel: &AtomicBool,
+    on_photo: &mut dyn FnMut(usize),
+) -> Result<Report> {
+    let mut report = Report::default();
+    let mut ids = Vec::new();
+    for (album, stems) in photos {
+        ids.extend(publish_album(
+            &root.join(album),
+            stems,
+            service,
+            files,
+            cancel,
+            &mut report,
+            on_photo,
+        )?);
+    }
+    if let Some(into) = into
+        && !ids.is_empty()
+    {
+        report.album = Some(service.gather(into, &ids)?);
+    }
+    Ok(report)
+}

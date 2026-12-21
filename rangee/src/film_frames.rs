@@ -1,9 +1,9 @@
 //! The small pictures of films: GTK's player gives the first frame of each,
 //! one film after the other, without showing or playing it.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashSet, VecDeque};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::thread;
 use std::time::Duration;
@@ -29,9 +29,16 @@ pub struct Film {
     pub file: PathBuf,
 }
 
+/// A film waiting for its first frame to be read.
+struct Waiting {
+    file: PathBuf,
+    /// What is done with the frame, on the main thread.
+    then: Box<dyn FnOnce(Pixels)>,
+}
+
 #[derive(Default)]
 struct State {
-    waiting: VecDeque<Film>,
+    waiting: VecDeque<Waiting>,
     /// The film being read; kept so that the player lives until its frame
     /// comes. The number tells this reading from the earlier ones.
     reading: Option<(u64, gtk::MediaFile)>,
@@ -57,13 +64,22 @@ impl FilmFrames {
     /// Asks for the small picture of a film; it comes later, as a
     /// `Message::FilmPicture`.
     pub fn want(self: &Rc<Self>, film: Film) {
-        {
-            let mut state = self.state.borrow_mut();
-            if !state.asked.insert(film.root.join(&film.file)) {
-                return;
-            }
-            state.waiting.push_back(film);
+        let file = film.root.join(&film.file);
+        if !self.state.borrow_mut().asked.insert(file.clone()) {
+            return;
         }
+        let sender = self.sender.clone();
+        self.frame_of(file, move |pixels| keep(sender, film, pixels));
+    }
+
+    /// Reads the first frame of the film in `file` and hands it to `then`,
+    /// later and on the main thread. Nothing is written anywhere; a film
+    /// that gives no frame is told in the log.
+    pub fn frame_of(self: &Rc<Self>, file: PathBuf, then: impl FnOnce(Pixels) + 'static) {
+        self.state.borrow_mut().waiting.push_back(Waiting {
+            file,
+            then: Box::new(then),
+        });
         self.read_next();
     }
 
@@ -80,27 +96,31 @@ impl FilmFrames {
             state.readings += 1;
             (film, state.readings)
         };
-        let path = film.root.join(&film.file);
-        let media = gtk::MediaFile::for_filename(&path);
-        let film = Rc::new(film);
+        let Waiting { file, then } = film;
+        let media = gtk::MediaFile::for_filename(&file);
+        let file = Rc::new(file);
+        // The player may tell of more than one frame: only the first is used.
+        let then = Cell::new(Some(then));
 
-        let (frames, wanted) = (self.clone(), film.clone());
+        let frames = self.clone();
         media.connect_invalidate_contents(move |media| {
             let frame = media.current_image();
             // Before its first frame, a film is an empty picture.
             if let Ok(texture) = frame.downcast::<gdk::Texture>() {
-                frames.keep(&wanted, &texture);
+                if let Some(then) = then.take() {
+                    then(pixels_of(&texture));
+                }
                 frames.done(reading);
             }
         });
-        let (frames, wanted) = (self.clone(), film.clone());
+        let (frames, wanted) = (self.clone(), file.clone());
         media.connect_error_notify(move |media| {
             if let Some(error) = media.error() {
                 frames.give_up(&wanted, error.message());
                 frames.done(reading);
             }
         });
-        let (frames, wanted) = (self.clone(), film);
+        let (frames, wanted) = (self.clone(), file);
         glib::timeout_add_local_once(PATIENCE, move || {
             if frames.is_reading(reading) {
                 frames.give_up(&wanted, &tr("no picture came out of this film"));
@@ -128,53 +148,57 @@ impl FilmFrames {
         });
     }
 
-    fn give_up(&self, film: &Film, reason: &str) {
+    fn give_up(&self, file: &Path, reason: &str) {
         post(
             &self.sender,
-            Message::Log(format!("{}: {reason}", film.file.display())),
+            Message::Log(format!("{}: {reason}", file.display())),
         );
     }
+}
 
-    /// Shrinks a frame, keeps it on the drive as the small picture of its
-    /// film, and tells the window.
-    fn keep(&self, film: &Film, frame: &gdk::Texture) {
-        let (width, height) = (frame.width() as usize, frame.height() as usize);
-        let mut reader = gdk::TextureDownloader::new(frame);
-        reader.set_format(gdk::MemoryFormat::R8g8b8);
-        let (bytes, stride) = reader.download_bytes();
-        // A row may be longer than its pixels.
-        let rgb: Vec<u8> = bytes
-            .chunks(stride)
-            .take(height)
-            .flat_map(|row| &row[..3 * width])
-            .copied()
-            .collect();
-        let pixels = Pixels {
-            width: width as u32,
-            height: height as u32,
-            rgb,
-        };
-        let sender = self.sender.clone();
-        let (album_dir, album, stem, file) = (
-            film.root.join(&film.album),
-            film.album.clone(),
-            film.stem.clone(),
-            film.file.clone(),
-        );
-        thread::spawn(move || {
-            let kept = thumbnail_of_pixels(pixels).and_then(|jpeg| {
-                ThumbStore::open_or_create(&album_dir)
-                    .and_then(|store| store.put(&stem, &jpeg))
-                    .map_err(|error| error.to_string())?;
-                Ok(jpeg)
-            });
-            match kept {
-                Ok(jpeg) => post(&sender, Message::FilmPicture { album, stem, jpeg }),
-                Err(reason) => post(
-                    &sender,
-                    Message::Log(format!("{}: {reason}", file.display())),
-                ),
-            }
-        });
+/// The pixels of a frame, in the form the small pictures are made from.
+fn pixels_of(frame: &gdk::Texture) -> Pixels {
+    let (width, height) = (frame.width() as usize, frame.height() as usize);
+    let mut reader = gdk::TextureDownloader::new(frame);
+    reader.set_format(gdk::MemoryFormat::R8g8b8);
+    let (bytes, stride) = reader.download_bytes();
+    // A row may be longer than its pixels.
+    let rgb: Vec<u8> = bytes
+        .chunks(stride)
+        .take(height)
+        .flat_map(|row| &row[..3 * width])
+        .copied()
+        .collect();
+    Pixels {
+        width: width as u32,
+        height: height as u32,
+        rgb,
     }
+}
+
+/// Shrinks a frame, keeps it on the drive as the small picture of its film,
+/// and tells the window.
+fn keep(sender: Sender<Message>, film: Film, pixels: Pixels) {
+    thread::spawn(move || {
+        let kept = thumbnail_of_pixels(pixels).and_then(|jpeg| {
+            ThumbStore::open_or_create(&film.root.join(&film.album))
+                .and_then(|store| store.put(&film.stem, &jpeg))
+                .map_err(|error| error.to_string())?;
+            Ok(jpeg)
+        });
+        match kept {
+            Ok(jpeg) => post(
+                &sender,
+                Message::FilmPicture {
+                    album: film.album,
+                    stem: film.stem,
+                    jpeg,
+                },
+            ),
+            Err(reason) => post(
+                &sender,
+                Message::Log(format!("{}: {reason}", film.file.display())),
+            ),
+        }
+    });
 }

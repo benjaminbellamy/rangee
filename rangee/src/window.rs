@@ -29,7 +29,7 @@ use rangee_core::places::{ATTRIBUTION, PlaceKey, parse_position};
 use rangee_core::publish::{Files, Published};
 use rangee_core::scan::{DCIM, Kind, SourceFile};
 use rangee_core::search::{Search, Term};
-use rangee_core::thumbs::make_thumbnail;
+use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 
 use crate::map::MapPage;
@@ -558,9 +558,18 @@ fn block_spinner(side: i32) -> gtk::DrawingArea {
 /// the Import page, in pixels of the application.
 const ENLARGED_SIDE: f64 = 420.0;
 
-/// Shows the photo in `file` bigger, above `tile`, while the pointer is on
-/// it. The picture is read from the file the first time only.
-fn enlarge_on_hover(tile: &gtk::Image, file: PathBuf, sender: &Sender<Message>) {
+/// Where the picture shown bigger over a preview comes from.
+#[derive(Clone)]
+enum Enlarged {
+    /// A photo, read from its file.
+    Photo(PathBuf),
+    /// A frame of a film, already read.
+    Frame(Vec<u8>),
+}
+
+/// Shows the picture of `source` bigger, above `tile`, while the pointer is
+/// on it. The picture is read the first time only.
+fn enlarge_on_hover(tile: &gtk::Image, source: Enlarged, sender: &Sender<Message>) {
     let picture = gtk::Picture::new();
     picture.set_can_shrink(true);
     let bubble = gtk::Popover::new();
@@ -585,8 +594,8 @@ fn enlarge_on_hover(tile: &gtk::Image, file: PathBuf, sender: &Sender<Message>) 
         if asked.replace(true) {
             return;
         }
-        let (file, picture, shown, over, sender) = (
-            file.clone(),
+        let (source, picture, shown, over, sender) = (
+            source.clone(),
             picture.clone(),
             shown.clone(),
             over.clone(),
@@ -594,10 +603,15 @@ fn enlarge_on_hover(tile: &gtk::Image, file: PathBuf, sender: &Sender<Message>) 
         );
         glib::spawn_future_local(async move {
             let read = gio::spawn_blocking(move || {
-                let jpeg = make_thumbnail(&file).map_err(|error| error.to_string())?;
+                let jpeg = match source {
+                    Enlarged::Photo(file) => {
+                        make_thumbnail(&file).map_err(|error| error.to_string())?
+                    }
+                    Enlarged::Frame(jpeg) => Some(jpeg),
+                };
                 jpeg.map(|jpeg| {
                     gdk::Texture::from_bytes(&glib::Bytes::from_owned(jpeg))
-                        .map_err(|error| format!("{}: {error}", file.display()))
+                        .map_err(|error| error.to_string())
                 })
                 .transpose()
             })
@@ -5969,7 +5983,9 @@ impl Ui {
                 if let Some((shown, light)) = shown {
                     for (file, preview) in previews {
                         let Some(preview) = preview else {
-                            shown.append(&film_tile(&file, light.contains(&file)));
+                            let tile = film_tile(&file, light.contains(&file));
+                            shown.append(&tile);
+                            self.show_frame_on(&tile, file);
                             continue;
                         };
                         match cover(&preview) {
@@ -5978,7 +5994,7 @@ impl Ui {
                                 if light.contains(&file) {
                                     tile.add_css_class("imported-preview");
                                 }
-                                enlarge_on_hover(&tile, file, &self.sender);
+                                enlarge_on_hover(&tile, Enlarged::Photo(file), &self.sender);
                                 tile.set_pixel_size(PREVIEW_SIZE);
                                 tile.add_css_class("home-tile");
                                 // The rounded corners clip the picture.
@@ -10585,6 +10601,56 @@ impl Ui {
         let sender = self.sender.clone();
         room.connect_resize(move |_, width, _| post(&sender, Message::PreviewRoom(width)));
         table.attach(&room, 2, state.import_lines.len() as i32, 1, 1);
+    }
+
+    /// Puts the first frame of the film in `file` on its tile of the Import
+    /// page once it is read, and shows it bigger under the pointer as the
+    /// photos are.
+    fn show_frame_on(&self, tile: &gtk::Image, file: PathBuf) {
+        // A tile of a card scanned again is gone when its frame comes.
+        let tile = tile.downgrade();
+        let sender = self.sender.clone();
+        self.film_frames.frame_of(file.clone(), move |pixels| {
+            glib::spawn_future_local(async move {
+                let small = gio::spawn_blocking(move || thumbnail_of_pixels(pixels)).await;
+                let jpeg = match small {
+                    Ok(Ok(jpeg)) => jpeg,
+                    Ok(Err(reason)) => {
+                        post(
+                            &sender,
+                            Message::Log(format!("{}: {reason}", file.display())),
+                        );
+                        return;
+                    }
+                    Err(_) => {
+                        post(&sender, Message::Log(tr("Could not read a picture")));
+                        return;
+                    }
+                };
+                let Some(tile) = tile.upgrade() else {
+                    return;
+                };
+                let frame = Thumbnail {
+                    jpeg,
+                    orientation: 1,
+                    photo_size: None,
+                };
+                match cover(&frame) {
+                    Ok(texture) => {
+                        tile.set_paintable(Some(&texture));
+                        tile.set_pixel_size(PREVIEW_SIZE);
+                        tile.remove_css_class("empty");
+                        // The rounded corners clip the picture.
+                        tile.set_overflow(gtk::Overflow::Hidden);
+                        enlarge_on_hover(&tile, Enlarged::Frame(frame.jpeg), &sender);
+                    }
+                    Err(error) => post(
+                        &sender,
+                        Message::Log(format!("{}: {error}", file.display())),
+                    ),
+                }
+            });
+        });
     }
 
     /// Shows as many previews of a line as there is room for.

@@ -28,6 +28,11 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   place, with a few of its photos, listed by date or by place. Click or drag
   over the lines to tick them, and name an album to put several days or
   places in it.
+- **Say something of an album as you import it.** Under the album name,
+  three optional fields take a title, a caption and keywords (separated by
+  commas). They belong to the album named above them, each album its own,
+  and are written on every photo imported into it. Photos the drive already
+  holds are left as they are, and lines without an album get nothing.
 - **Skip what is already there.** Lines already imported say so, and when,
   before the import starts, and a file whose content is already on the drive
   is not copied again. A photo in the trash of an album counts as imported

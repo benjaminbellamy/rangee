@@ -7,6 +7,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use crate::albums::Change;
 use crate::copy::{CopyError, copy_verified_with, remove_empty_incoming};
 use crate::folder_db::{FileRecord, FolderDb, PositionOrigin, TAKEN_AT_FORMAT, has_folder_db};
 use crate::hash::hash_file;
@@ -137,6 +138,9 @@ pub struct Batch {
     /// one, whatever the dates of the files, or else a new one.
     pub album: Option<String>,
     pub files: Vec<SourceFile>,
+    /// What to say of the photos copied: a title, a caption, keywords.
+    /// Photos the drive already holds are left as they are.
+    pub said: Change,
 }
 
 /// Copies `files` where they belong on the drive and returns one report per
@@ -159,6 +163,7 @@ pub fn import_sorted(
     let batch = Batch {
         album: album.map(str::to_string),
         files,
+        said: Change::default(),
     };
     import_batches(library, vec![batch], cancel, on_event)
 }
@@ -193,6 +198,7 @@ pub fn import_batches(
                 .collect(),
             batch.album.as_deref(),
         )?;
+        let said = batch.said;
         for (target, files) in folders {
             let count = files.len();
             let report = import(library, files, &target, cancel, &mut |event| {
@@ -210,6 +216,11 @@ pub fn import_batches(
                 })
             })?;
             before += count;
+            // Also when the import stopped: what was copied is annotated.
+            let copied = copied_photos(&report);
+            if said != Change::default() && !copied.is_empty() {
+                library.annotate(&target, &copied, &said)?;
+            }
             let completed = report.completed();
             reports.push(report);
             if !completed {
@@ -218,6 +229,22 @@ pub fn import_batches(
         }
     }
     Ok(reports)
+}
+
+/// The photos a report says were copied, each once whatever its files.
+fn copied_photos(report: &ImportReport) -> Vec<String> {
+    let mut photos: Vec<String> = Vec::new();
+    for file in &report.files {
+        if let Outcome::Copied { destination, .. } = &file.outcome
+            && let Some(name) = destination.file_name().and_then(|name| name.to_str())
+        {
+            let photo = split_extension(name).0.to_string();
+            if !photos.contains(&photo) {
+                photos.push(photo);
+            }
+        }
+    }
+    photos
 }
 
 /// The batches with those of a same album joined, in the order albums first
@@ -240,7 +267,13 @@ fn one_batch_per_album(batches: Vec<Batch>) -> Result<Vec<Batch>> {
             }
         }
         match joined.iter_mut().find(|known| known.album == batch.album) {
-            Some(known) => known.files.extend(batch.files),
+            Some(known) => {
+                known.files.extend(batch.files);
+                // An album has one saying: the first given.
+                if known.said == Change::default() {
+                    known.said = batch.said;
+                }
+            }
             None => joined.push(batch),
         }
     }

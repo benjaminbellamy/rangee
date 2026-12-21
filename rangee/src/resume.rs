@@ -6,7 +6,12 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use rangee_core::albums::Change;
 use serde_json::{Value, json};
+
+/// A part of an import: the album it names, when it names one, its files,
+/// and what is to be said of its photos (a title, a caption, keywords).
+pub type Part = (Option<String>, Vec<PathBuf>, Change);
 
 /// A task to start again.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,8 +22,7 @@ pub enum Unfinished {
         card: bool,
         /// Whether its files were to be deleted from the origin afterwards.
         delete_after: bool,
-        /// The album of each part, when it has one, and its files.
-        batches: Vec<(Option<String>, Vec<PathBuf>)>,
+        batches: Vec<Part>,
     },
     Verify {
         /// Relative paths of the albums to verify.
@@ -52,9 +56,12 @@ pub fn to_text(tasks: &[Unfinished]) -> String {
                 "delete_after": delete_after,
                 "batches": batches
                     .iter()
-                    .map(|(album, files)| json!({
+                    .map(|(album, files, said)| json!({
                         "album": album,
                         "files": files.iter().map(|file| text(file)).collect::<Vec<_>>(),
+                        "title": said.title,
+                        "caption": said.caption,
+                        "keywords": said.add_keywords,
                     }))
                     .collect::<Vec<_>>(),
             }),
@@ -92,7 +99,22 @@ pub fn from_text(text: &str) -> Option<Vec<Unfinished>> {
                             name => Some(name.as_str()?.to_string()),
                         };
                         let files = strings(batch.get("files")?)?;
-                        Some((album, files.into_iter().map(PathBuf::from).collect()))
+                        // Absent from the files written before imports
+                        // could say anything of their photos.
+                        let said = |key: &str| match batch.get(key) {
+                            None | Some(Value::Null) => Some(None),
+                            Some(value) => Some(Some(value.as_str()?.to_string())),
+                        };
+                        let said = Change {
+                            title: said("title")?,
+                            caption: said("caption")?,
+                            add_keywords: match batch.get("keywords") {
+                                None => Vec::new(),
+                                Some(words) => strings(words)?,
+                            },
+                            ..Change::default()
+                        };
+                        Some((album, files.into_iter().map(PathBuf::from).collect(), said))
                     })
                     .collect::<Option<_>>()?,
             }),
@@ -149,8 +171,17 @@ mod tests {
                             PathBuf::from("/media/card/DCIM/100_FUJI/DSCF0001.JPG"),
                             PathBuf::from("/media/card/DCIM/100_FUJI/DSCF0001.RAF"),
                         ],
+                        Change {
+                            title: Some("On \"tour\"".to_string()),
+                            add_keywords: vec!["tour".to_string(), "band".to_string()],
+                            ..Change::default()
+                        },
                     ),
-                    (None, vec![PathBuf::from("/media/card/DCIM/a\nb.JPG")]),
+                    (
+                        None,
+                        vec![PathBuf::from("/media/card/DCIM/a\nb.JPG")],
+                        Change::default(),
+                    ),
                 ],
             },
             Unfinished::Verify {
@@ -171,6 +202,26 @@ mod tests {
         ] {
             assert_eq!(from_text(other), None, "{other:?}");
         }
+    }
+
+    #[test]
+    fn an_import_kept_before_it_could_say_anything_is_still_read() {
+        let old = r#"[{"task": "import", "source": "/media/card", "card": true,
+            "delete_after": false,
+            "batches": [{"album": "Tour", "files": ["/media/card/DCIM/a.JPG"]}]}]"#;
+        assert_eq!(
+            from_text(old),
+            Some(vec![Unfinished::Import {
+                source: PathBuf::from("/media/card"),
+                card: true,
+                delete_after: false,
+                batches: vec![(
+                    Some("Tour".to_string()),
+                    vec![PathBuf::from("/media/card/DCIM/a.JPG")],
+                    Change::default(),
+                )],
+            }])
+        );
     }
 
     #[test]

@@ -1050,6 +1050,7 @@ fn files_added_to_an_album_that_exists_go_in_it_whatever_their_date() {
     let added = Batch {
         album: Some("Tour".to_string()),
         files: scan_card(&later).unwrap(),
+        said: Change::default(),
     };
     let reports = import_batches(&mut library, vec![added], &never(), &mut |_| {}).unwrap();
 
@@ -1078,8 +1079,65 @@ fn batches(card_root: &Path, albums: &[(&str, Option<&str>)]) -> Vec<Batch> {
                 .filter(|file| file.name == *name)
                 .cloned()
                 .collect(),
+            said: Change::default(),
         })
         .collect()
+}
+
+#[test]
+fn what_is_said_at_import_is_written_on_the_photos_copied_and_no_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", jpeg(AUGUST, b"one")),
+            ("DSCF0001.RAF", jpeg(AUGUST, b"one raw")),
+            ("DSCF0002.JPG", jpeg(AUGUST, b"two")),
+            ("DSCF0003.JPG", jpeg(AUGUST_13, b"three")),
+        ],
+    );
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    // The second photo is on the drive already, and says nothing.
+    let mut parts = batches(
+        &card_root,
+        &[
+            ("DSCF0002.JPG", Some("Tour")),
+            ("DSCF0001.JPG", Some("Tour")),
+            ("DSCF0001.RAF", Some("Tour")),
+            ("DSCF0003.JPG", None),
+        ],
+    );
+    let first = parts.remove(0);
+    import_batches(&mut library, vec![first], &never(), &mut |_| {}).unwrap();
+
+    let said = Change {
+        title: Some("On tour".to_string()),
+        caption: Some("The band, in August".to_string()),
+        add_keywords: vec!["tour".to_string(), "band".to_string()],
+        ..Change::default()
+    };
+    // Both files of the first photo carry it; the photo filed by day does not.
+    parts.extend(batches(&card_root, &[("DSCF0002.JPG", Some("Tour"))]));
+    for part in parts.iter_mut().filter(|part| part.album.is_some()) {
+        part.said = said.clone();
+    }
+    let reports = import_batches(&mut library, parts, &never(), &mut |_| {}).unwrap();
+    assert!(reports.iter().all(|report| report.completed()));
+
+    let written = said_on_the_drive(&library);
+    assert_eq!(written.len(), 1, "{written:?}");
+    assert_eq!(written[0].1, "DSCF0001");
+    assert_eq!(
+        written[0].2,
+        Annotations {
+            title: "On tour".to_string(),
+            caption: "The band, in August".to_string(),
+            keywords: vec!["tour".to_string(), "band".to_string()],
+            ..Annotations::default()
+        }
+    );
+    assert!(library.sync().unwrap().discrepancies.is_empty());
 }
 
 #[test]

@@ -780,7 +780,7 @@ pub fn spawn_resume_import(
     source: PathBuf,
     card: bool,
     delete_after: bool,
-    wanted: Vec<(Option<String>, Vec<PathBuf>)>,
+    wanted: Vec<crate::resume::Part>,
     borrow: Option<chrono::TimeDelta>,
 ) {
     thread::spawn(move || {
@@ -795,7 +795,7 @@ pub fn spawn_resume_import(
             }
             let library = Library::open_or_create(&root)?;
             let mut batches = Vec::new();
-            for (album, paths) in wanted {
+            for (album, paths, said) in wanted {
                 let mut left = Vec::new();
                 for file in files.iter().filter(|file| paths.contains(&file.path)) {
                     if !library.looks_imported(file)? {
@@ -803,7 +803,11 @@ pub fn spawn_resume_import(
                     }
                 }
                 if !left.is_empty() {
-                    batches.push(Batch { album, files: left });
+                    batches.push(Batch {
+                        album,
+                        files: left,
+                        said,
+                    });
                 }
             }
             Ok(batches)
@@ -932,6 +936,7 @@ pub fn spawn_read_dropped(
             Ok(vec![Batch {
                 album: Some(album),
                 files,
+                said: rangee_core::albums::Change::default(),
             }])
         };
         let result = read().map_err(|error| error.to_string());

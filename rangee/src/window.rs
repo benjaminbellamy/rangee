@@ -1696,8 +1696,7 @@ struct Plan {
 enum Work {
     Import {
         source: Source,
-        /// The files of each part, and the album it names.
-        batches: Vec<(Option<String>, Vec<PathBuf>)>,
+        batches: Vec<resume::Part>,
         delete_after: Arc<AtomicBool>,
     },
     Verify {
@@ -1714,6 +1713,9 @@ struct ImportPage {
     brush_name: gtk::Entry,
     brush_armed: Rc<Cell<bool>>,
     brush_hint: gtk::Label,
+    /// The title, the caption and the keywords typed for each album named,
+    /// as typed: its photos are given them when they are imported.
+    said: Rc<RefCell<HashMap<String, [String; 3]>>>,
     album_choices: gtk::Box,
     album_popover: gtk::Popover,
     destination: gtk::Label,
@@ -2515,6 +2517,19 @@ fn working_drives<'a>(
         .filter(|root| !emptied_or_new.contains(root))
         .chain(libraries.iter().filter(|root| !recents.contains(root)))
         .collect()
+}
+
+/// What an import says of the photos of an album, from the title, the
+/// caption and the keywords typed for it: a field left empty says nothing.
+fn said_at_import(typed: &[String; 3]) -> rangee_core::albums::Change {
+    let [title, caption, keywords] = typed;
+    let text = |typed: &String| Some(typed.trim().to_string()).filter(|text| !text.is_empty());
+    rangee_core::albums::Change {
+        title: text(title),
+        caption: text(caption),
+        add_keywords: keywords_change("", keywords).0,
+        ..Default::default()
+    }
 }
 
 /// What the home page says a working drive is. One that holds the same
@@ -5413,6 +5428,59 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool) -> ImportPage {
     let brush_hint = left_label(&brush_hint_for(""), Some("dim-label"));
     brush_hint.set_hexpand(true);
     choices.attach(&brush_hint, 2, 2, 1, 1);
+
+    // What to say of the photos of the album named above. Each album has
+    // its own: the fields show those of the name typed.
+    name(tr("Its photos"), 3);
+    let said: Rc<RefCell<HashMap<String, [String; 3]>>> = Rc::default();
+    let said_fields = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    said_fields.set_sensitive(false);
+    said_fields.set_tooltip_text(Some(&tr(
+        "Optional: written on every photo imported into the album named above. Photos already on the drive are left as they are.",
+    )));
+    let fields: [gtk::Entry; 3] = [
+        tr("Title"),
+        tr("Caption"),
+        tr("Keywords, separated by commas"),
+    ]
+    .map(|hint| {
+        let field = gtk::Entry::new();
+        field.set_placeholder_text(Some(&hint));
+        field.set_hexpand(true);
+        said_fields.append(&field);
+        field
+    });
+    for (index, field) in fields.iter().enumerate() {
+        let (said, album) = (said.clone(), brush_name.downgrade());
+        field.connect_changed(move |field| {
+            let Some(album) = album.upgrade() else {
+                return;
+            };
+            let album = album.text().trim().to_string();
+            if album.is_empty() {
+                return;
+            }
+            let mut said = said.borrow_mut();
+            let typed = said.entry(album.clone()).or_default();
+            typed[index] = field.text().to_string();
+            // An album nothing is said of is not kept: each letter typed
+            // of a name would otherwise be one.
+            if typed.iter().all(String::is_empty) {
+                said.remove(&album);
+            }
+        });
+    }
+    let (said_of, shown, enabled) = (said.clone(), fields.clone(), said_fields.clone());
+    brush_name.connect_changed(move |album| {
+        let album = album.text().trim().to_string();
+        enabled.set_sensitive(!album.is_empty());
+        // Read before the fields are set: setting them writes it again.
+        let typed = said_of.borrow().get(&album).cloned().unwrap_or_default();
+        for (field, text) in shown.iter().zip(&typed) {
+            field.set_text(text);
+        }
+    });
+    choices.attach(&said_fields, 1, 3, 2, 1);
     // The existing albums whose name holds what is typed, to choose from.
     let album_choices = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let album_popover = gtk::Popover::new();
@@ -5472,6 +5540,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool) -> ImportPage {
         brush_name,
         brush_armed,
         brush_hint,
+        said,
         album_choices,
         album_popover,
         destination,
@@ -10704,6 +10773,7 @@ impl Ui {
 
     /// The ticked lines, each with the album it names if it names one.
     fn selected_batches(&self) -> Vec<Batch> {
+        let said = self.import.said.borrow();
         self.state
             .borrow()
             .import_lines
@@ -10712,6 +10782,7 @@ impl Ui {
             .map(|line| {
                 let name = line.album.text().trim().to_string();
                 Batch {
+                    said: said.get(&name).map(said_at_import).unwrap_or_default(),
                     // The album is optional: without one, photos are filed by day.
                     album: (!name.is_empty()).then_some(name),
                     files: line.files.clone(),
@@ -10890,6 +10961,7 @@ impl Ui {
                             (
                                 batch.album.clone(),
                                 batch.files.iter().map(|file| file.path.clone()).collect(),
+                                batch.said.clone(),
                             )
                         })
                         .collect(),
@@ -12409,6 +12481,24 @@ mod tests {
         ]);
         let days: Vec<Option<&str>> = listed.iter().map(|photo| photo.day.as_deref()).collect();
         assert_eq!(days, [Some("2026-06-23"), Some("2026-06-22"), None]);
+    }
+
+    #[test]
+    fn what_is_typed_for_an_album_at_import_is_said_of_its_photos() {
+        let typed = [
+            " On tour ".to_string(),
+            String::new(),
+            "tour, band ,, ".to_string(),
+        ];
+        assert_eq!(
+            said_at_import(&typed),
+            rangee_core::albums::Change {
+                title: Some("On tour".to_string()),
+                add_keywords: vec!["tour".to_string(), "band".to_string()],
+                ..Default::default()
+            }
+        );
+        assert_eq!(said_at_import(&Default::default()), Default::default());
     }
 
     #[test]

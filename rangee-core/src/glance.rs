@@ -44,6 +44,8 @@ pub struct Glance {
     pub free: u64,
     /// Albums and photos of a drive; a card is not counted.
     pub contents: Option<(usize, u64)>,
+    /// The library a drive holds a copy of; a card holds none.
+    pub library: Option<String>,
 }
 
 fn covers_of(files: &[PathBuf]) -> Result<Vec<Thumbnail>> {
@@ -75,6 +77,7 @@ pub fn drive_glance(root: &Path) -> Result<Glance> {
         total,
         free,
         contents: Some((albums.len(), albums.iter().map(|album| album.photos).sum())),
+        library: Some(library.identity().library.clone()),
     })
 }
 
@@ -148,6 +151,7 @@ pub fn card_glance(card_root: &Path) -> Result<Glance> {
         total,
         free,
         contents: None,
+        library: None,
     })
 }
 

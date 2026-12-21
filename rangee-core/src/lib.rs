@@ -14,6 +14,7 @@ pub mod groups;
 pub mod hash;
 pub mod health;
 pub mod heif;
+pub mod identity;
 pub mod immich;
 pub mod import;
 pub mod library_db;

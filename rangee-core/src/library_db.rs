@@ -14,6 +14,7 @@ use crate::folder_db::{
     face_of, file_stamp, has_folder_db, listed_exports, listed_files, read_state, signature_bytes,
     signature_from,
 };
+use crate::identity::Identity;
 use crate::names::{file_part, in_raw_dir, is_export_of, split_extension, validate_album_name};
 use crate::people::{Known, Standing, sort_out};
 use crate::places::{PlaceKey, PlaceName};
@@ -593,6 +594,7 @@ pub struct Library {
     conn: Connection,
     root: PathBuf,
     db_path: PathBuf,
+    identity: Identity,
 }
 
 impl Library {
@@ -665,11 +667,17 @@ impl Library {
             conn,
             root: root.to_path_buf(),
             db_path,
+            identity: Identity::of(root)?,
         })
     }
 
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    /// Which library the drive holds, and which copy of it.
+    pub fn identity(&self) -> &Identity {
+        &self.identity
     }
 
     pub fn album_dir(&self, target: &AlbumTarget) -> PathBuf {

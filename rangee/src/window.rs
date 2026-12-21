@@ -2514,6 +2514,21 @@ fn working_drives<'a>(
         .collect()
 }
 
+/// What the home page says a working drive is. One that holds the same
+/// library as the active drive is a synced one, whether or not they hold
+/// the same photos today.
+fn drive_status(active: bool, connected: bool, synced: bool) -> String {
+    if active {
+        tr("Active working drive")
+    } else if !connected {
+        tr("Not connected")
+    } else if synced {
+        tr("Synced working drive")
+    } else {
+        tr("Working drive")
+    }
+}
+
 /// What is said beside the album field: how it works, or, once the brush is
 /// armed with a name, what the next click does.
 fn brush_hint_for(armed_with: &str) -> String {
@@ -8865,18 +8880,23 @@ impl Ui {
 
         let state = self.state.borrow();
         let open = state.library.as_ref().map(|l| l.root().to_path_buf());
+        let active_library = state
+            .library
+            .as_ref()
+            .map(|library| library.identity().library.as_str());
 
         let recents = self.settings.recent_drives();
         let mut drives: Vec<HomeItem> = Vec::new();
         for root in working_drives(&recents, &state.libraries, &state.other_drives) {
             let connected = Library::exists(root);
-            let status = if open.as_ref() == Some(root) {
-                tr("Active working drive")
-            } else if connected {
-                tr("Working drive")
-            } else {
-                tr("Not connected")
-            };
+            // Without an active drive there is nothing to be synced with.
+            let synced = connected
+                && active_library.is_some()
+                && matches!(
+                    state.glances.get(root),
+                    Some(Ok(glance)) if glance.library.as_deref() == active_library
+                );
+            let status = drive_status(open.as_ref() == Some(root), connected, synced);
             let mut menu: Vec<ItemAction> = Vec::new();
             if open.as_ref() == Some(root) {
                 menu.push((tr("Stop using this working drive"), |_| Message::CloseDrive));
@@ -12375,6 +12395,14 @@ mod tests {
         ]);
         let days: Vec<Option<&str>> = listed.iter().map(|photo| photo.day.as_deref()).collect();
         assert_eq!(days, [Some("2026-06-23"), Some("2026-06-22"), None]);
+    }
+
+    #[test]
+    fn a_connected_drive_of_the_active_library_is_a_synced_working_drive() {
+        assert_eq!(drive_status(true, true, false), "Active working drive");
+        assert_eq!(drive_status(false, true, true), "Synced working drive");
+        assert_eq!(drive_status(false, true, false), "Working drive");
+        assert_eq!(drive_status(false, false, false), "Not connected");
     }
 
     #[test]

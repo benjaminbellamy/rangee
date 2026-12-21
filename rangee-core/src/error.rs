@@ -75,6 +75,9 @@ pub enum Error {
     #[error("{path}: not a readable XMP file: {reason}")]
     Sidecar { path: PathBuf, reason: String },
 
+    #[error("{0}: not the identity of a drive as Rangée writes it")]
+    Identity(PathBuf),
+
     #[error("describing photos: {0}")]
     Describing(String),
 

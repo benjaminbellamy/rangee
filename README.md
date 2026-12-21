@@ -282,6 +282,12 @@ The drive root holds `.rangee/library.db`, an index of all folders. It is only
 a copy and is rebuilt from the folders when they differ. Nothing about your
 photos is stored on the computer; only preferences are.
 
+Beside it, `.rangee/IDENTITY` says which library the drive holds and which
+copy of it the drive is: two lines of random letters and digits, written the
+first time the drive is opened and never changed. On the home page, a
+connected drive that holds the same library as the active working drive reads
+"Synced working drive". Nothing syncs two drives yet.
+
 ## Faces
 
 Faces are found on this computer, by two models of Google's MediaPipe Face

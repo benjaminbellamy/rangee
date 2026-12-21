@@ -274,6 +274,7 @@ const STYLE: &str = "
 .task-failed .task-status { color: @accent_color; }
 .card.working { border-top: 6px solid @accent_bg_color; }
 .card.source { border-top: 6px solid @blue_3; }
+.card.publishing { border-top: 6px solid @green_4; }
 .home-tile.empty { background-color: alpha(currentColor, 0.06); }
 .navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
 .navigation-sidebar > row { min-height: 28px; padding-top: 0; padding-bottom: 0; }
@@ -2529,6 +2530,20 @@ fn said_at_import(typed: &[String; 3]) -> rangee_core::albums::Change {
         caption: text(caption),
         add_keywords: keywords_change("", keywords).0,
         ..Default::default()
+    }
+}
+
+/// What the home page says of a place photos are published to: that its
+/// key is missing, which stops everything, or else how many photos of the
+/// active drive were sent there.
+fn publishing_status(key_saved: bool, sent: Option<usize>) -> String {
+    match (key_saved, sent) {
+        (false, _) => tr("No key saved yet"),
+        (true, Some(sent)) => format!(
+            "{sent} {}",
+            ngettext("photo published", "photos published", sent as u32)
+        ),
+        (true, None) => tr("Ready"),
     }
 }
 
@@ -9070,6 +9085,21 @@ impl Ui {
             wall.insert(&slot, -1);
             shown.push(HomeCard { root, slot, card });
         }
+        // A place photos are published to is no drive, and is listed after
+        // them once it is set up.
+        let immich = self.settings.immich_address();
+        if !immich.is_empty() {
+            let sent = state.library.as_ref().map(|library| {
+                self.checked(library.published())
+                    .iter()
+                    .filter(|(_, _, published)| published.service == rangee_core::immich::NAME)
+                    .count()
+            });
+            wall.insert(
+                &self.publishing_card("Immich", &immich, self.settings.immich_key_saved(), sent),
+                -1,
+            );
+        }
         self.home.append(&wall);
         self.slide(&shown);
         self.home_cards.replace(shown);
@@ -9120,6 +9150,54 @@ impl Ui {
             links.append(&link);
         }
         self.home.append(&links);
+    }
+
+    /// The card of a place photos are published to: its name, its address,
+    /// whether its key is kept, and how many photos of the active drive
+    /// were sent there. Pressing it opens the settings, where it is set up.
+    fn publishing_card(
+        &self,
+        name: &str,
+        address: &str,
+        key_saved: bool,
+        sent: Option<usize>,
+    ) -> gtk::Button {
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        for margin in [
+            gtk::Box::set_margin_top,
+            gtk::Box::set_margin_bottom,
+            gtk::Box::set_margin_start,
+            gtk::Box::set_margin_end,
+        ] {
+            margin(&words, CARD_PADDING);
+        }
+        let kind = card_line(&tr("Publishing place"), Some("heading"));
+        kind.set_margin_bottom(6);
+        words.append(&kind);
+        let identity = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let icon = gtk::Image::from_icon_name("rangee-network-drive-symbolic");
+        icon.set_pixel_size(DRIVE_ICON_SIZE);
+        identity.append(&icon);
+        let named = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        named.set_valign(gtk::Align::Center);
+        named.append(&card_line(name, Some("heading")));
+        let path = card_line(address, Some("caption"));
+        path.add_css_class("dim-label");
+        named.append(&path);
+        identity.append(&named);
+        identity.set_margin_bottom(8);
+        words.append(&identity);
+        words.append(&card_line(&publishing_status(key_saved, sent), None));
+
+        let press = gtk::Button::new();
+        press.set_child(Some(&words));
+        press.add_css_class("card");
+        press.add_css_class("publishing");
+        press.set_valign(gtk::Align::Start);
+        press.set_tooltip_text(Some(&tr("Open the settings of publishing")));
+        let sender = self.sender.clone();
+        press.connect_clicked(move |_| post(&sender, Message::Go(Place::Settings)));
+        press
     }
 
     /// Starts reading the drives and cards that the home page has not got yet.
@@ -12499,6 +12577,14 @@ mod tests {
             }
         );
         assert_eq!(said_at_import(&Default::default()), Default::default());
+    }
+
+    #[test]
+    fn a_publishing_place_says_its_key_is_missing_or_what_was_sent() {
+        assert_eq!(publishing_status(false, Some(3)), "No key saved yet");
+        assert_eq!(publishing_status(true, Some(1)), "1 photo published");
+        assert_eq!(publishing_status(true, Some(12)), "12 photos published");
+        assert_eq!(publishing_status(true, None), "Ready");
     }
 
     #[test]

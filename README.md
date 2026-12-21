@@ -293,6 +293,11 @@ first time the drive is opened and never changed. On the home page, a
 connected drive that holds the same library as the active working drive reads
 "Synced working drive". Nothing syncs two drives yet.
 
+Once the address of Immich is set in the settings, the home page also lists
+it, after the drives, as a "Publishing place": its address, whether its key
+is saved, and how many photos of the active working drive were published
+there. Pressing it opens the settings.
+
 ## Faces
 
 Faces are found on this computer, by two models of Google's MediaPipe Face

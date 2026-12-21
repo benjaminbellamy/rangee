@@ -624,10 +624,14 @@ pub fn spawn_describe(
 /// it is empty, and says in the settings how that went.
 pub fn spawn_keep_immich_key(sender: Sender<Message>, key: String) {
     thread::spawn(move || {
-        let said = match crate::keyring::keep_key(immich::NAME, &key) {
+        let kept = crate::keyring::keep_key(immich::NAME, &key);
+        if kept.is_ok() {
+            post(&sender, Message::ImmichKeySaved(!key.is_empty()));
+        }
+        let said = match kept {
             Ok(()) if key.is_empty() => tr("The key is forgotten"),
-            Ok(()) => tr("The key is kept in the keyring of this computer"),
-            Err(error) => format!("{}: {error}", tr("The key could not be kept")),
+            Ok(()) => tr("The key is saved in the keyring of this computer"),
+            Err(error) => format!("{}: {error}", tr("The key could not be saved")),
         };
         post(&sender, Message::ImmichSaid(said));
     });
@@ -635,20 +639,30 @@ pub fn spawn_keep_immich_key(sender: Sender<Message>, key: String) {
 
 /// The account of Immich at `address`, with the key the keyring holds.
 fn immich_account(address: &str) -> Result<Immich, String> {
-    match crate::keyring::key_of(immich::NAME) {
+    account_with(address, crate::keyring::key_of(immich::NAME))
+}
+
+/// The account of Immich at `address`, with what the keyring answered when
+/// asked for its key.
+fn account_with(address: &str, key: Result<Option<String>, String>) -> Result<Immich, String> {
+    match key {
         Ok(Some(key)) => Ok(Immich::new(address, &key)),
         Ok(None) => Err(tr(
-            "No key of Immich is kept: give one in the settings, under Publishing",
+            "No key of Immich is saved: give one in the settings, under Publishing",
         )),
         Err(error) => Err(format!("{}: {error}", tr("The keyring does not answer"))),
     }
 }
 
-/// Asks Immich whether it takes the key that is kept, and says so in the
+/// Asks Immich whether it takes the key that is saved, and says so in the
 /// settings.
 pub fn spawn_test_immich(sender: Sender<Message>, address: String) {
     thread::spawn(move || {
-        let said = match immich_account(&address) {
+        let key = crate::keyring::key_of(immich::NAME);
+        if let Ok(key) = &key {
+            post(&sender, Message::ImmichKeySaved(key.is_some()));
+        }
+        let said = match account_with(&address, key) {
             Ok(account) => match account.check() {
                 Ok(server) => format!("{server}: {}", tr("the key is accepted")),
                 Err(error) => error.to_string(),

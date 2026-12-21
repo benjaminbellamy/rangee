@@ -31,6 +31,7 @@ const DESCRIBE_MODEL: &str = "describe-model";
 const DESCRIBE_LANGUAGE: &str = "describe-language";
 const DESCRIBE_BY_ITSELF: &str = "describe-by-itself";
 const IMMICH_ADDRESS: &str = "immich-address";
+const IMMICH_KEY_SAVED: &str = "immich-key-saved";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
 /// The language models write in until the user names another.
 const USUAL_DESCRIBE_LANGUAGE: &str = "English";
@@ -441,6 +442,17 @@ impl Settings {
 
     pub fn set_immich_address(&self, address: &str) -> Result<(), glib::Error> {
         self.file.set_string(GROUP, IMMICH_ADDRESS, address);
+        self.save()
+    }
+
+    /// Whether the keyring held a key of Immich when it was last asked:
+    /// the settings show it without unlocking the keyring.
+    pub fn immich_key_saved(&self) -> bool {
+        self.file.boolean(GROUP, IMMICH_KEY_SAVED).unwrap_or(false)
+    }
+
+    pub fn set_immich_key_saved(&self, saved: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, IMMICH_KEY_SAVED, saved);
         self.save()
     }
 

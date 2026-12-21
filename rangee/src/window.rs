@@ -1865,6 +1865,9 @@ pub struct Ui {
     published: RefCell<HashMap<(String, String), Vec<Published>>>,
     /// What the settings say of the key of Immich.
     immich_note: gtk::Label,
+    /// Where a key of Immich is typed in the settings.
+    immich_key: gtk::PasswordEntry,
+    forget_immich_key: gtk::Button,
     faces_page: crate::faces_page::FacesPage,
     people_page: crate::faces_page::PeoplePage,
     /// Which showing of the page of faces its pictures are read for.
@@ -1959,6 +1962,13 @@ fn icon_button(
     let sender = sender.clone();
     button.connect_clicked(move |_| post(&sender, message()));
     button
+}
+
+/// Shows in the settings whether a key of Immich is saved: dots in the
+/// empty field, and the button that forgets it.
+fn show_immich_key(field: &gtk::PasswordEntry, forget: &gtk::Button, saved: bool) {
+    field.set_placeholder_text(saved.then_some("••••••••"));
+    forget.set_visible(saved);
 }
 
 fn text_button(
@@ -4918,23 +4928,32 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Address of Immich"), None),
         &immich_address,
     );
-    // Never filled with the key that is kept: it only takes a new one.
+    // Never filled with the key that is saved: it only takes a new one,
+    // and shows dots when one is saved.
     let immich_key = gtk::PasswordEntry::new();
     immich_key.set_width_chars(30);
-    let keep_key = gtk::Button::with_label(&tr("Keep"));
-    let (typed, kept) = (immich_key.clone(), sender.clone());
-    keep_key.connect_clicked(move |_| {
+    let save_key = gtk::Button::with_label(&tr("Save"));
+    save_key.set_sensitive(false);
+    let save = save_key.clone();
+    immich_key.connect_changed(move |entry| save.set_sensitive(!entry.text().trim().is_empty()));
+    let (typed, saved) = (immich_key.clone(), sender.clone());
+    save_key.connect_clicked(move |_| {
         post(
-            &kept,
+            &saved,
             Message::ImmichKeyTyped(typed.text().trim().to_string()),
         );
         typed.set_text("");
     });
     let test_key = text_button(&sender, tr("Test"), || Message::TestImmich);
+    let forget_immich_key = text_button(&sender, tr("Forget"), || {
+        Message::ImmichKeyTyped(String::new())
+    });
+    show_immich_key(&immich_key, &forget_immich_key, settings.immich_key_saved());
     let key_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     key_line.append(&immich_key);
-    key_line.append(&keep_key);
+    key_line.append(&save_key);
     key_line.append(&test_key);
+    key_line.append(&forget_immich_key);
     setting_line(
         &table,
         &mut line,
@@ -4948,7 +4967,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &table,
         &mut line,
         &setting_note(&tr(
-            "The Publish button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. The key is kept in the keyring of this computer, never on the drive of the photos; Keep with an empty field forgets it. Test asks the server whether it takes the key that is kept.",
+            "The Publish button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
         )),
     );
     post(&sender, Message::ListDescribeModels);
@@ -5177,6 +5196,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         described_by: RefCell::default(),
         published: RefCell::default(),
         immich_note,
+        immich_key,
+        forget_immich_key,
         faces_page,
         people_page,
         faces_round: Cell::new(0),
@@ -6300,6 +6321,12 @@ impl Ui {
             }
             Message::ImmichKeyTyped(key) => {
                 tasks::spawn_keep_immich_key(self.sender.clone(), key);
+            }
+            Message::ImmichKeySaved(saved) => {
+                show_immich_key(&self.immich_key, &self.forget_immich_key, saved);
+                if let Err(error) = self.settings.set_immich_key_saved(saved) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
             }
             Message::TestImmich => {
                 let address = self.settings.immich_address();

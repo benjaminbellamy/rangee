@@ -399,9 +399,12 @@ pub enum Message {
     Published,
     /// Where Immich answers, as typed in the settings.
     ImmichAddressChanged(String),
-    /// The key of Immich typed in the settings is to be kept.
+    /// The key of Immich typed in the settings is to be saved; an empty
+    /// one forgets the key that is saved.
     ImmichKeyTyped(String),
-    /// Asks Immich whether it takes the key that is kept.
+    /// Whether the keyring holds a key of Immich, as just learnt from it.
+    ImmichKeySaved(bool),
+    /// Asks Immich whether it takes the key that is saved.
     TestImmich,
     /// What to say in the settings of the key of Immich.
     ImmichSaid(String),

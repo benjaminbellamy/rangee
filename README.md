@@ -369,10 +369,11 @@ else. A key that lacks one of them is refused by the server when that
 permission is needed: publishing stops there and tells what the server
 answered.
 
-**Keep** puts the key in the keyring of the computer (the Secret Service,
+**Save** puts the key in the keyring of the computer (the Secret Service,
 GNOME Keyring or KWallet), never on the drive of the photos nor in
-Rangée's settings; Keep with an empty field forgets it. **Test** asks the
-server whether it takes the key that is kept, and tells its version.
+Rangée's settings. The field then shows dots, and never the key itself.
+**Test** asks the server whether it takes the key that is saved, and tells
+its version. **Forget** takes the key out of the keyring.
 
 **Publishing.** Select photos and press Publish, or right-click an album
 and choose "Publish…" for all its photos. A window asks two things:

@@ -549,6 +549,17 @@ impl Library {
         stems: &[String],
         change: &Change,
     ) -> Result<()> {
+        self.annotate_telling(album, stems, change, &mut |_| {})
+    }
+
+    /// [`Library::annotate`], telling after each photo how many are done.
+    pub fn annotate_telling(
+        &mut self,
+        album: &AlbumTarget,
+        stems: &[String],
+        change: &Change,
+        on_photo: &mut dyn FnMut(usize),
+    ) -> Result<()> {
         let album_dir = self.existing_album_dir(album)?;
         let mut folder = FolderDb::open_or_create(&album_dir)?;
         // Before anything is written: a wrong name changes no photo.
@@ -563,14 +574,14 @@ impl Library {
         // One write of the database for all the photos: one for each is
         // what takes the time on a hard disk, and more so on a network.
         folder.begin()?;
-        for stem in stems {
+        for (done, stem) in stems.iter().enumerate() {
             let said = folder.annotations_of(stem)?;
             let wanted = change.applied_to(&said);
-            if wanted == said {
-                continue;
+            if wanted != said {
+                write_sidecar(&album_dir.join(sidecar_name(stem)), &wanted)?;
+                folder.take_sidecar(stem)?;
             }
-            write_sidecar(&album_dir.join(sidecar_name(stem)), &wanted)?;
-            folder.take_sidecar(stem)?;
+            on_photo(done + 1);
         }
         folder.commit()?;
         folder.write_manifest_and_state()?;

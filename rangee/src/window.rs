@@ -64,6 +64,9 @@ const DRIVE_ICON_SIZE: i32 = 46;
 const PREVIEWS: usize = 16;
 /// How many of those can be films.
 const MAX_FILM_PREVIEWS: usize = 4;
+
+/// From how many photos annotated at once the tasks show the writing.
+const ANNOTATING_SHOWN_FROM: usize = 20;
 const MAX_ALBUM_CHOICES: usize = 8;
 const PREVIEW_SIZE: i32 = 64;
 /// The room kept for the previews of a line however narrow the window.
@@ -9698,12 +9701,23 @@ impl Ui {
         if by_folder.is_empty() {
             return;
         }
+        // A few photos are written at once; many take a while, which the
+        // tasks then show.
+        let of: usize = by_folder.iter().map(|(_, stems)| stems.len()).sum();
+        let task = (of >= ANNOTATING_SHOWN_FROM).then(|| {
+            let title = format!("{} — {of} {}", tr("Writing annotations"), tr("photos"));
+            self.add_task(&title, None, false).0
+        });
+        let mut before = 0;
         for (folder, stems) in by_folder {
+            let shown = task.map(|task| tasks::AnnotateTask { task, before, of });
+            before += stems.len();
             self.ask_trash(tasks::TrashJob::Annotate {
                 root: root.clone(),
                 folder,
                 stems,
                 change: change.clone(),
+                shown,
             });
         }
         self.show_marks();

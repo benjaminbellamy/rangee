@@ -1207,6 +1207,16 @@ pub fn spawn_move_photos(
     });
 }
 
+/// Where a job of annotating stands in the task that shows it: the photos
+/// of a page may be in several folders, each its own job.
+pub struct AnnotateTask {
+    pub task: u64,
+    /// The photos of the folders before this one.
+    pub before: usize,
+    /// The photos of all the folders.
+    pub of: usize,
+}
+
 /// Something to do about the trash of photo folders, each told by its path
 /// on the drive `root`.
 pub enum TrashJob {
@@ -1223,6 +1233,8 @@ pub enum TrashJob {
         folder: String,
         stems: Vec<String>,
         change: rangee_core::albums::Change,
+        /// The task that shows it, when the photos are many.
+        shown: Option<AnnotateTask>,
     },
     /// Move the marked photos of folders to their trash.
     Trash {
@@ -1338,10 +1350,44 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                     folder,
                     stems,
                     change,
+                    shown,
                 } => {
+                    let mut on_photo = |done: usize| {
+                        if let Some(shown) = &shown {
+                            let done = shown.before + done;
+                            post(
+                                &sender,
+                                Message::Progress {
+                                    task: shown.task,
+                                    fraction: done as f64 / shown.of as f64,
+                                    text: format!("{done} / {}", shown.of),
+                                },
+                            );
+                        }
+                    };
                     let written = Library::open_or_create(&root).and_then(|mut library| {
-                        library.annotate(&folder_named(&folder)?, &stems, &change)
+                        library.annotate_telling(
+                            &folder_named(&folder)?,
+                            &stems,
+                            &change,
+                            &mut on_photo,
+                        )
                     });
+                    if let Some(shown) = &shown
+                        && (written.is_err() || shown.before + stems.len() == shown.of)
+                    {
+                        post(
+                            &sender,
+                            Message::Finished {
+                                task: shown.task,
+                                summary: match &written {
+                                    Ok(()) => format!("{} {}", shown.of, tr("photos")),
+                                    Err(error) => error.to_string(),
+                                },
+                                failed: written.is_err(),
+                            },
+                        );
+                    }
                     match written {
                         Ok(()) => {
                             if !change.add_keywords.is_empty() || !change.remove_keywords.is_empty()

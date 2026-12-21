@@ -3398,6 +3398,17 @@ fn a_change_touches_only_what_it_names_and_an_empty_result_leaves_no_file() {
 
     let unknown = library.annotate(&tour, &["DSCF0009".to_string()], &change);
     assert!(matches!(unknown, Err(Error::NoSuchPhoto { .. })));
+
+    // A wrong name among several changes none of them.
+    let before = said_on_the_drive(&library);
+    let partly = library.annotate(
+        &tour,
+        &["DSCF0002".to_string(), "DSCF0009".to_string()],
+        &change,
+    );
+    assert!(matches!(partly, Err(Error::NoSuchPhoto { .. })));
+    assert!(!album.join("DSCF0002.xmp").exists());
+    assert_eq!(said_on_the_drive(&library), before);
 }
 
 #[test]

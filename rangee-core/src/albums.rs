@@ -551,6 +551,7 @@ impl Library {
     ) -> Result<()> {
         let album_dir = self.existing_album_dir(album)?;
         let mut folder = FolderDb::open_or_create(&album_dir)?;
+        // Before anything is written: a wrong name changes no photo.
         for stem in stems {
             if !folder.has_photo(stem)? {
                 return Err(Error::NoSuchPhoto {
@@ -558,6 +559,11 @@ impl Library {
                     stem: stem.clone(),
                 });
             }
+        }
+        // One write of the database for all the photos: one for each is
+        // what takes the time on a hard disk, and more so on a network.
+        folder.begin()?;
+        for stem in stems {
             let said = folder.annotations_of(stem)?;
             let wanted = change.applied_to(&said);
             if wanted == said {
@@ -566,6 +572,7 @@ impl Library {
             write_sidecar(&album_dir.join(sidecar_name(stem)), &wanted)?;
             folder.take_sidecar(stem)?;
         }
+        folder.commit()?;
         folder.write_manifest_and_state()?;
         self.refresh_album(album)
     }

@@ -173,6 +173,9 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - **Open a photo** in Rangée itself, or in the raw developer, the editor and
   the image viewer you chose in the settings. A raw file and a JPEG with the
   same name are one photo.
+- **Publish photos to an Immich server**: the Publish button above the
+  photos sends the selected ones, with what you said of them, and Rangée
+  remembers where each went. See "Publishing to Immich" below.
 
 ## How photos are filed
 
@@ -342,10 +345,72 @@ of each to tell them apart); the numbers of the groups not named change as
 faces are named; a photo moved to another album is looked at again there,
 and the names of its faces are lost.
 
+## Publishing to Immich
+
+Rangée can send photos to an [Immich](https://immich.app/) server of yours.
+Nothing is sent unless you press Publish and confirm.
+
+**Setting it up.** In the settings, under Publishing, give the address of
+the server (`https://photos.example.org`) and a key. The key is made in
+Immich, in your account settings, under API keys. Immich asks what the key
+may do; tick these five permissions and no other:
+
+| Permission | What Rangée does with it |
+|---|---|
+| `asset.upload` | Asks the server which files it holds already, and sends the others |
+| `album.read` | Lists your albums, to find the one you named; the Test button of the settings uses it too |
+| `album.create` | Makes that album when none has that name |
+| `albumAsset.create` | Puts the photos sent in the album |
+| `stack.create` | Stacks the raw file under its picture, when you send both |
+
+With these, the key cannot read, download, change or delete a photo, nor
+touch anything else of the account. Rangée asks the server for nothing
+else. A key that lacks one of them is refused by the server when that
+permission is needed: publishing stops there and tells what the server
+answered.
+
+**Keep** puts the key in the keyring of the computer (the Secret Service,
+GNOME Keyring or KWallet), never on the drive of the photos nor in
+Rangée's settings; Keep with an empty field forgets it. **Test** asks the
+server whether it takes the key that is kept, and tells its version.
+
+**Publishing.** Select photos and press Publish, or right-click an album
+and choose "Publish…" for all its photos. A window asks two things:
+
+- the Immich album to put them in. The name of the Rangée album is
+  proposed when the photos are all of one album; an album of that name is
+  made on the server when there is none. Leave it empty to send to the
+  timeline only.
+- whether to send the raw files too. Without it, one file goes for each
+  photo: the latest exported copy when there is one, else its JPEG or HEIF,
+  else its raw file. With it, the photo's other files follow, stacked under
+  the first.
+
+With each file goes what you said of the photo, in an XMP file made for
+Immich: the caption as description, the stars, and the keywords and the
+names of the people as tags. The XMP files on the drive are not changed.
+
+A file the server holds already (same content) is not sent again, so
+publishing twice is harmless. A file the server refuses, for its format
+for instance, is named in the Log and the others still go. The job runs in
+the Tasks panel and can be stopped.
+
+**What is remembered.** Each album's database records, for each photo,
+that it went to Immich, when, and the link to it on the server. A
+published photo carries a "↑" beside its formats, and the panel about the
+selected photo (Ctrl+I) has a "Published" line with that link.
+
+Limits: videos are not sent; a photo taken away from Immich is not taken
+away here, nor the other way round; what you change of a photo after it
+was sent (stars, caption, keywords, names) is not sent again. This was
+written from Immich's published interface, the same in versions 3.4.3 and
+4.0.0, and checked against a stand-in server only: it has not been tried
+on a real Immich server yet.
+
 ## Place names, the map and the network
 
-Rangée works without a network, with two exceptions: naming places, and
-drawing the map.
+Rangée works without a network, with three exceptions: naming places,
+drawing the map, and publishing to Immich when you ask for it (see above).
 
 The positions of the photos of a source drive, and of the photos on the working
 drive, rounded to about a kilometre, are sent to an
@@ -381,6 +446,7 @@ installed.
 | Connecting a network drive with a click | Yes, for SMB shares opened through the file manager (gvfs) | Not tried yet | No |
 | Choosing the programs that open a photo | Yes | No: the programs installed on the computer are not listed | No |
 | Render with darktable | Yes, with darktable installed (package or Flatpak) | No: a Flatpak cannot start a program of the computer; the button is not shown | No |
+| Publishing to Immich | Yes, with a keyring service running (GNOME Keyring, KWallet) | Not tried yet: the package does not ask for the keyring yet | No |
 | HEIF photos | Yes, faster with `libheif-plugin-jpegdec` | Not tried yet | No |
 | Playing videos in the viewer | Yes, for the formats the installed GStreamer plugins read (`gstreamer1.0-plugins-good` and `gstreamer1.0-libav` play a camera's MP4) | Not tried yet | No |
 

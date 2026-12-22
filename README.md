@@ -310,9 +310,12 @@ same network drive at once. A mark left by this computer, after a crash or a
 power cut, is taken back without a question.
 
 Once the address of Immich is set in the settings, the home page also lists
-it, after the drives, as a "Publishing place", laid out as a drive: the four
-photos of the active working drive sent there last, its address, whether
-its key is saved, when a photo was last sent and how many were. Pressing it
+it, after the drives, as a "Publishing place", laid out as a drive. Rangée
+asks Immich itself, with the saved key, for its four latest photos and how
+many photos and films it holds: they show whatever drive is active, or none,
+and whoever sent them there. Under them: its address, whether its key is
+saved, and how many photos of the active working drive Rangée sent there.
+The permissions it needs are listed under Publishing. Pressing the card
 opens the settings.
 
 ## Faces
@@ -398,7 +401,7 @@ Nothing is sent unless you press Publish and confirm.
 **Setting it up.** In the settings, under Publishing, give the address of
 the server (`https://photos.example.org`) and a key. The key is made in
 Immich, in your account settings, under API keys. Immich asks what the key
-may do; tick these five permissions and no other:
+may do; tick these eight permissions and no other:
 
 | Permission | What Rangée does with it |
 |---|---|
@@ -407,10 +410,14 @@ may do; tick these five permissions and no other:
 | `album.create` | Makes that album when none has that name |
 | `albumAsset.create` | Puts the photos sent in the album |
 | `stack.create` | Stacks the raw file under its picture, when you send both |
+| `asset.read` | Home page: finds the four latest photos of the account |
+| `asset.view` | Home page: fetches the small picture of each of them |
+| `asset.statistics` | Home page: counts the photos and films of the account |
 
-With these, the key cannot read, download, change or delete a photo, nor
-touch anything else of the account. Rangée asks the server for nothing
-else. A key that lacks one of them is refused by the server when that
+With these, the key cannot download the full files, change or delete a
+photo, nor touch anything else of the account. Rangée asks the server for
+nothing else. Without the last three, publishing works all the same: only
+the home page says what the server answered instead of showing photos. A key that lacks one of them is refused by the server when that
 permission is needed: publishing stops there and tells what the server
 answered.
 

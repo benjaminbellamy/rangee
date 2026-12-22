@@ -422,6 +422,8 @@ pub enum Message {
     TestImmich,
     /// What to say in the settings of the key of Immich.
     ImmichSaid(String),
+    /// What Immich holds, for the home page, or why it did not tell.
+    ImmichGlanced(Result<rangee_core::immich::Held, String>),
     /// Where Ollama answers, as typed in the settings.
     DescribeAddressChanged(String),
     /// Asks Ollama again which models it holds.

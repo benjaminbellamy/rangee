@@ -12,7 +12,7 @@ use common::{card, import_card, jpeg, raf, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
-use rangee_core::immich::Immich;
+use rangee_core::immich::{Held, Immich};
 use rangee_core::library_db::Library;
 use rangee_core::publish::{Files, NotPublished, Service, publish};
 use serde_json::{Value, json};
@@ -40,6 +40,26 @@ impl Server {
         let sent: Value = serde_json::from_slice(body).unwrap_or(Value::Null);
         match request {
             "GET /api/server/version" => (200, json!({ "major": 4, "minor": 0, "patch": 0 })),
+            "GET /api/assets/statistics" => (
+                200,
+                json!({ "images": self.assets.len(), "videos": 0, "total": self.assets.len() }),
+            ),
+            // The latest first, as many as asked.
+            "POST /api/search/metadata" => {
+                assert_eq!(
+                    sent["orderBy"],
+                    json!({ "field": "fileCreatedAt", "direction": "desc" })
+                );
+                let items: Vec<Value> = (0..self.assets.len())
+                    .rev()
+                    .take(sent["size"].as_u64().unwrap() as usize)
+                    .map(|n| json!({ "id": format!("asset-{n}"), "type": "IMAGE" }))
+                    .collect();
+                (
+                    200,
+                    json!({ "assets": { "count": items.len(), "items": items, "nextCursor": null } }),
+                )
+            }
             "GET /api/albums" => (
                 200,
                 self.albums
@@ -147,8 +167,16 @@ fn stand_in() -> (String, Arc<Mutex<Server>>) {
                 } else {
                     (401, json!({ "message": "Invalid API key" }))
                 };
+            // A small picture is answered as it is, not as JSON.
+            let picture = request
+                .strip_prefix("GET /api/assets/")
+                .and_then(|rest| rest.strip_suffix("/thumbnail?size=thumbnail"))
+                .filter(|_| status == 404);
+            let (status, answer) = match picture {
+                Some(asset) => (200, format!("picture of {asset}")),
+                None => (status, answer.to_string()),
+            };
             server.asked.push((request, checksum, body));
-            let answer = answer.to_string();
             write!(
                 reader.get_mut(),
                 "HTTP/1.1 {status} Said\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\
@@ -310,6 +338,52 @@ fn photos_are_sent_once_with_what_is_said_of_them_and_recorded() {
         )]
     );
     assert_eq!(library.published().unwrap(), published);
+}
+
+#[test]
+fn an_account_tells_how_much_it_holds_and_shows_its_latest_photos() {
+    let dir = tempfile::tempdir().unwrap();
+    let (library, _) = album_of_two(dir.path());
+    let (address, server) = stand_in();
+    let immich = Immich::new(&address, KEY);
+
+    // An account that holds nothing has nothing to show.
+    assert_eq!(
+        immich.glance(4).unwrap(),
+        Held {
+            count: 0,
+            latest: Vec::new()
+        }
+    );
+
+    publish(
+        library.root(),
+        &photos(&["DSCF0001", "DSCF0002"]),
+        &immich,
+        Files::WithRaw,
+        None,
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    let held = server.lock().unwrap().assets.len();
+    assert_eq!(held, 3);
+    let glance = immich.glance(2).unwrap();
+    assert_eq!(glance.count, 3);
+    assert_eq!(
+        glance.latest,
+        [
+            b"picture of asset-2".to_vec(),
+            b"picture of asset-1".to_vec()
+        ]
+    );
+
+    // A key the server refuses is told, not taken for an empty account.
+    let refused = Immich::new(&address, "another key").glance(4);
+    assert!(
+        matches!(&refused, Err(Error::Publishing(said)) if said.contains("Invalid API key")),
+        "{refused:?}"
+    );
 }
 
 #[test]

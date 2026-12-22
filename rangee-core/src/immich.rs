@@ -23,6 +23,16 @@ const DIGIKAM: &str = "http://www.digikam.org/ns/1.0/";
 /// limit: a raw file on a slow line takes minutes.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// What an account holds, at a glance.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Held {
+    /// Its photos and films.
+    pub count: u64,
+    /// The small pictures of its latest ones, the latest first, as the
+    /// server makes them.
+    pub latest: Vec<Vec<u8>>,
+}
+
 /// An account on an Immich server.
 pub struct Immich {
     agent: ureq::Agent,
@@ -188,6 +198,47 @@ impl Immich {
         };
         let response = request.header("x-api-key", &self.key).send_json(body);
         self.accepted(self.answered(response)?)
+    }
+
+    /// What the server answers in bytes to a question it must accept.
+    fn get_bytes(&self, path: &str) -> Result<Vec<u8>> {
+        let mut response = self
+            .agent
+            .get(format!("{}/api{path}", self.address))
+            .header("x-api-key", &self.key)
+            .call()
+            .map_err(failed)?;
+        let status = response.status().as_u16();
+        let bytes = response.body_mut().read_to_vec().map_err(failed)?;
+        if status >= 400 {
+            let answer = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+            return Err(Error::Publishing(refusal(status, &answer)));
+        }
+        Ok(bytes)
+    }
+
+    /// How much the account holds, and the small pictures of its latest
+    /// photos, `pictures` at most, whoever sent them there.
+    pub fn glance(&self, pictures: usize) -> Result<Held> {
+        let unexpected =
+            || Error::Publishing(format!("{} does not answer as Immich does", self.address));
+        let count = self.get("/assets/statistics")?["total"]
+            .as_u64()
+            .ok_or_else(unexpected)?;
+        let found = self.send_json(
+            false,
+            "/search/metadata",
+            json!({
+                "size": pictures,
+                "orderBy": { "field": "fileCreatedAt", "direction": "desc" },
+            }),
+        )?;
+        let mut latest = Vec::new();
+        for asset in found["assets"]["items"].as_array().ok_or_else(unexpected)? {
+            let id = asset["id"].as_str().ok_or_else(unexpected)?;
+            latest.push(self.get_bytes(&format!("/assets/{id}/thumbnail?size=thumbnail"))?);
+        }
+        Ok(Held { count, latest })
     }
 
     /// The version of the server, as `4.0.0`.

@@ -1856,6 +1856,11 @@ pub struct Ui {
     home: gtk::Box,
     home_cards: RefCell<Vec<HomeCard>>,
     home_places: RefCell<Vec<HomePlace>>,
+    /// What Immich said it holds, once it was asked, and whether it was
+    /// asked: once, and again when its settings or what was sent there
+    /// change.
+    immich_held: RefCell<Option<Result<rangee_core::immich::Held, String>>>,
+    immich_asked: Cell<bool>,
     slide_style: gtk::CssProvider,
     /// The sound being played: it stops if it is let go of.
     sound: RefCell<Option<gtk::MediaFile>>,
@@ -2558,43 +2563,21 @@ fn in_use_by(mark: &rangee_core::in_use::InUse) -> String {
     }
 }
 
-/// The last two lines of the card of a place photos are published to:
-/// when a photo of the active drive was last sent there, and how many
-/// were. Without an active drive there is nothing to count.
-fn publishing_status(sent: Option<(usize, Option<&str>)>) -> (String, String) {
-    let Some((count, latest)) = sent else {
-        return (tr("No active working drive"), String::new());
-    };
-    let latest = match latest.and_then(local_time) {
-        Some(latest) => format!("{} {latest}", tr("Last sent")),
-        None => tr("Nothing published yet"),
-    };
-    let count = format!(
+/// How much a place photos are published to holds.
+fn holds_summary(count: u64) -> String {
+    format!(
         "{count} {}",
-        ngettext("photo published", "photos published", count as u32)
-    );
-    (latest, count)
+        ngettext(
+            "photo or film there",
+            "photos and films there",
+            count as u32
+        )
+    )
 }
 
-/// The small pictures of the first four photos of a drive among those
-/// sent, each named by the place of its album and its own name.
-fn sent_covers(
-    root: &Path,
-    sent: &[(String, String, rangee_core::publish::Published)],
-) -> rangee_core::Result<Vec<Thumbnail>> {
-    let mut covers = Vec::new();
-    for (album, photo, _) in sent.iter().take(4) {
-        let pictures = rangee_core::thumbs::ThumbStore::open_or_create(&root.join(album))?;
-        // A photo known to have no picture keeps an empty one.
-        if let Some(jpeg) = pictures.get(photo)?.filter(|jpeg| !jpeg.is_empty()) {
-            covers.push(Thumbnail {
-                jpeg,
-                orientation: 1,
-                photo_size: None,
-            });
-        }
-    }
-    Ok(covers)
+/// How many photos of the active drive were sent to a place.
+fn sent_summary(count: usize) -> String {
+    format!("{count} {}", tr("sent from the active drive"))
 }
 
 /// What the home page says a working drive is. One that holds the same
@@ -5294,6 +5277,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         home,
         home_cards: RefCell::default(),
         home_places: RefCell::default(),
+        immich_held: RefCell::default(),
+        immich_asked: Cell::new(false),
         slide_style,
         sound: RefCell::new(None),
         health_window: RefCell::default(),
@@ -6526,10 +6511,23 @@ impl Ui {
                 into,
                 with_raw,
             } => self.publish(photos, into, with_raw),
-            Message::Published => self.state.borrow_mut().publishing = false,
+            Message::Published => {
+                self.state.borrow_mut().publishing = false;
+                self.forget_immich();
+            }
             Message::ImmichAddressChanged(address) => {
                 if let Err(error) = self.settings.set_immich_address(&address) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.forget_immich();
+            }
+            Message::ImmichGlanced(held) => {
+                // An answer to a question forgotten since is dropped.
+                if self.immich_asked.get() {
+                    self.immich_held.replace(Some(held));
+                    if *self.state.borrow().history.current() == Place::Home {
+                        self.fill_home();
+                    }
                 }
             }
             Message::ImmichKeyTyped(key) => {
@@ -6540,6 +6538,7 @@ impl Ui {
                 if let Err(error) = self.settings.set_immich_key_saved(saved) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
+                self.forget_immich();
             }
             Message::TestImmich => {
                 let address = self.settings.immich_address();
@@ -9220,19 +9219,20 @@ impl Ui {
         let immich = self.settings.immich_address();
         if !immich.is_empty() {
             let sent = state.library.as_ref().map(|library| {
-                let mut sent = self.checked(library.published());
-                sent.retain(|(_, _, published)| published.service == rangee_core::immich::NAME);
-                // The latest sent first: theirs are the pictures shown.
-                sent.sort_by(|a, b| b.2.at.cmp(&a.2.at));
-                let covers = self.checked(sent_covers(library.root(), &sent));
-                (
-                    sent.len(),
-                    sent.first().map(|latest| latest.2.at.clone()),
-                    covers,
-                )
+                self.checked(library.published())
+                    .iter()
+                    .filter(|(_, _, published)| published.service == rangee_core::immich::NAME)
+                    .count()
             });
+            // Immich is asked what it holds, whatever drive is active: its
+            // photos are there when the drives are not.
+            let key_saved = self.settings.immich_key_saved();
+            if key_saved && !self.immich_asked.replace(true) {
+                tasks::spawn_immich_glance(self.sender.clone(), immich.clone());
+            }
+            let held = self.immich_held.borrow();
             wall.insert(
-                &self.publishing_card("Immich", &immich, self.settings.immich_key_saved(), sent),
+                &self.publishing_card("Immich", &immich, key_saved, held.as_ref(), sent),
                 -1,
             );
         }
@@ -9288,17 +9288,25 @@ impl Ui {
         self.home.append(&links);
     }
 
+    /// Has Immich asked again what it holds, the next time the home page
+    /// shows it.
+    fn forget_immich(&self) {
+        self.immich_held.replace(None);
+        self.immich_asked.set(false);
+    }
+
     /// The card of a place photos are published to, laid out as the card
-    /// of a drive: the latest photos of the active drive sent there, its
-    /// name, its address, whether its key is kept, when a photo was last
-    /// sent and how many were. Pressing it opens the settings, where it is
-    /// set up.
+    /// of a drive: the latest photos it holds, its name, its address,
+    /// whether its key is kept, how much it holds and how many photos of
+    /// the active drive were sent there. Pressing it opens the settings,
+    /// where it is set up.
     fn publishing_card(
         &self,
         name: &str,
         address: &str,
         key_saved: bool,
-        sent: Option<(usize, Option<String>, Vec<Thumbnail>)>,
+        held: Option<&Result<rangee_core::immich::Held, String>>,
+        sent: Option<usize>,
     ) -> gtk::Button {
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
         for margin in [
@@ -9312,8 +9320,21 @@ impl Ui {
         let kind = card_line(&tr("Publishing place"), Some("heading"));
         kind.set_margin_bottom(6);
         words.append(&kind);
-        let covers = sent.as_ref().map_or(&[][..], |(_, _, covers)| covers);
-        words.append(&self.cover_tiles(covers, name));
+        // As the server made them: upright, and of the shape of the photo.
+        let covers: Vec<Thumbnail> = held
+            .and_then(|held| held.as_ref().ok())
+            .map(|held| {
+                let pictures = held.latest.iter().cloned();
+                pictures
+                    .map(|jpeg| Thumbnail {
+                        jpeg,
+                        orientation: 1,
+                        photo_size: None,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        words.append(&self.cover_tiles(&covers, name));
         let identity = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         let icon = gtk::Image::from_icon_name("rangee-network-drive-symbolic");
         icon.set_pixel_size(DRIVE_ICON_SIZE);
@@ -9336,12 +9357,21 @@ impl Ui {
         identity.set_margin_top(6);
         identity.set_margin_bottom(8);
         words.append(&identity);
-        let (latest, count) = publishing_status(
-            sent.as_ref()
-                .map(|(count, latest, _)| (*count, latest.as_deref())),
-        );
-        words.append(&card_line(&latest, None));
-        words.append(&card_line(&count, None));
+        let holds = match held {
+            Some(Ok(held)) => card_line(&holds_summary(held.count), None),
+            Some(Err(error)) => {
+                let line = card_line(error, Some("error"));
+                line.set_tooltip_text(Some(error));
+                line
+            }
+            None if key_saved => card_line(&tr("Reading…"), None),
+            None => card_line("", None),
+        };
+        words.append(&holds);
+        words.append(&card_line(
+            &sent.map(sent_summary).unwrap_or_default(),
+            None,
+        ));
 
         let press = gtk::Button::new();
         press.set_child(Some(&words));
@@ -12761,21 +12791,11 @@ mod tests {
     }
 
     #[test]
-    fn a_publishing_place_says_when_a_photo_was_last_sent_and_how_many_were() {
-        let (latest, count) = publishing_status(Some((12, Some("2026-12-21T12:00:00Z"))));
-        assert!(latest.starts_with("Last sent 2026-12-2"), "{latest}");
-        assert_eq!(count, "12 photos published");
-        assert_eq!(
-            publishing_status(Some((0, None))),
-            (
-                "Nothing published yet".to_string(),
-                "0 photos published".to_string()
-            )
-        );
-        assert_eq!(
-            publishing_status(None),
-            ("No active working drive".to_string(), String::new())
-        );
+    fn a_publishing_place_says_how_much_it_holds_and_what_the_drive_sent() {
+        assert_eq!(holds_summary(1), "1 photo or film there");
+        assert_eq!(holds_summary(1234), "1234 photos and films there");
+        assert_eq!(sent_summary(0), "0 sent from the active drive");
+        assert_eq!(sent_summary(2), "2 sent from the active drive");
     }
 
     #[test]

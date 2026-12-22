@@ -654,6 +654,22 @@ fn account_with(address: &str, key: Result<Option<String>, String>) -> Result<Im
     }
 }
 
+/// How many of its latest photos Immich is asked for the home page.
+const IMMICH_PICTURES: usize = 4;
+
+/// Asks Immich what it holds, with the key that is saved, for the home
+/// page.
+pub fn spawn_immich_glance(sender: Sender<Message>, address: String) {
+    thread::spawn(move || {
+        let held = immich_account(&address).and_then(|account| {
+            account
+                .glance(IMMICH_PICTURES)
+                .map_err(|error| error.to_string())
+        });
+        post(&sender, Message::ImmichGlanced(held));
+    });
+}
+
 /// Asks Immich whether it takes the key that is saved, and says so in the
 /// settings.
 pub fn spawn_test_immich(sender: Sender<Message>, address: String) {

@@ -26,7 +26,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 14;
+const SCHEMA_VERSION: i64 = 15;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -49,7 +49,8 @@ CREATE TABLE files (
     sha256      TEXT NOT NULL,
     kind        TEXT NOT NULL,
     imported_at TEXT NOT NULL,
-    verified_at TEXT
+    verified_at TEXT,
+    placed_at   TEXT NOT NULL DEFAULT ''
 );
 ";
 // A copy of what the XMP file of a photo says of it, for the photos that
@@ -536,6 +537,28 @@ impl FolderDb {
             ))
             .map_err(Error::db(&db_path))?
         }
+        // Up to version 14, files did not say since when they are where
+        // they are: those it held say nothing.
+        if (1..=14).contains(&version) {
+            // Added only where it is missing: the tests make older
+            // databases out of new ones, which keep the column.
+            let held: i64 = conn
+                .query_row(
+                    "SELECT count(*) FROM pragma_table_info('files') WHERE name = 'placed_at'",
+                    [],
+                    |row| row.get(0),
+                )
+                .map_err(Error::db(&db_path))?;
+            let column = if held == 0 {
+                "ALTER TABLE files ADD COLUMN placed_at TEXT NOT NULL DEFAULT '';"
+            } else {
+                ""
+            };
+            conn.execute_batch(&format!(
+                "BEGIN; {column} PRAGMA user_version = 15; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
         // In version 13, nothing was kept of the files that left.
         if (1..=13).contains(&version) {
             conn.execute_batch(&format!("BEGIN; {GONE} PRAGMA user_version = 14; COMMIT;"))
@@ -546,6 +569,31 @@ impl FolderDb {
             album_dir: album_dir.to_path_buf(),
             db_path,
         })
+    }
+
+    /// Since when each file is where it is, sorted by name: since it was
+    /// imported, moved or put back there, or since its album was last
+    /// renamed or reshaped. Empty for a file that was there before this
+    /// was kept. Of the same photo found at two places on two copies of a
+    /// drive, the one placed last is where it belongs.
+    pub fn placed(&self) -> Result<Vec<(String, String)>> {
+        self.conn
+            .prepare("SELECT name, placed_at FROM files ORDER BY name")
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Says of every file of the folder that it is where it is since now:
+    /// the folder was renamed or moved, with all it holds.
+    pub(crate) fn placed_now(&self) -> Result<()> {
+        self.conn
+            .execute("UPDATE files SET placed_at = ?1", [now_utc()])
+            .map(|_| ())
+            .map_err(Error::db(&self.db_path))
     }
 
     /// The files that left the album and did not come back, sorted by
@@ -1270,8 +1318,9 @@ impl FolderDb {
         )
         .map_err(Error::db(db_path))?;
         tx.execute(
-            "INSERT INTO files (photo_id, name, size, mtime, sha256, kind, imported_at, verified_at)
-             VALUES ((SELECT id FROM photos WHERE stem = ?1), ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            "INSERT INTO files
+                 (photo_id, name, size, mtime, sha256, kind, imported_at, verified_at, placed_at)
+             VALUES ((SELECT id FROM photos WHERE stem = ?1), ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
             params![
                 record.stem,
                 record.name,
@@ -1281,6 +1330,7 @@ impl FolderDb {
                 record.kind.as_str(),
                 record.imported_at,
                 record.verified_at,
+                now_utc(),
             ],
         )
         .map_err(Error::db(db_path))?;
@@ -1841,6 +1891,11 @@ mod tests {
         // Nothing it held is taken for a change, and nothing left it.
         assert!(folder.changed().unwrap().is_empty());
         assert!(folder.gone().unwrap().is_empty());
+        // Its file does not say since when it is there.
+        assert_eq!(
+            folder.placed().unwrap(),
+            [("DSCF0001.JPG".to_string(), String::new())]
+        );
         // And what is new works on it.
         folder.set_marked(&["DSCF0001".to_string()], true).unwrap();
         assert!(folder.files().unwrap()[0].marked);
@@ -1893,6 +1948,16 @@ mod tests {
             .unwrap();
         // A photo nothing was said of has no change.
         assert!(folder.changed().unwrap().is_empty());
+        // Its file is there since now, and since later once the folder moved.
+        let since = |folder: &FolderDb| folder.placed().unwrap()[0].1.clone();
+        assert!(since(&folder).ends_with('Z'), "{}", since(&folder));
+        folder
+            .conn
+            .execute("UPDATE files SET placed_at = ?1", [LONG_AGO])
+            .unwrap();
+        assert_eq!(since(&folder), LONG_AGO);
+        folder.placed_now().unwrap();
+        assert_ne!(since(&folder), LONG_AGO);
         let photo = ["DSCF0001".to_string()];
         let sidecar = dir.path().join(sidecar_name("DSCF0001"));
         let stars = |stars| Annotations {

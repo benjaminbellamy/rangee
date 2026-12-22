@@ -10,6 +10,7 @@ pub mod faces;
 pub mod film;
 pub mod folder_db;
 pub mod glance;
+pub mod gone;
 pub mod groups;
 pub mod hash;
 pub mod health;

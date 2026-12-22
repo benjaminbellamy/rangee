@@ -297,8 +297,14 @@ Each album database also keeps when what you say of a photo last changed,
 separately for its annotations, its mark for the trash, its position and
 the names of its faces. It also keeps which files left the album, for its
 trash or for another album, and when; a file that comes back is forgotten
-there. Nothing uses these records yet: they are what a sync of two drives
-will compare, so that a photo deleted on one is not put back from the other.
+there. Each file also says since when it is where it is: since it was
+imported, moved or put back, or since its album was last renamed or changed
+shape. And the drive keeps, in `.rangee/GONE` at its root, the files of the
+albums that were deleted, which go to its trash whole. An album folder taken
+back from that trash by hand stays listed there. Nothing uses these records
+yet: they are what a sync of two drives will compare, so that a photo
+deleted on one is not put back from the other, and a photo found at two
+places goes where it was placed last.
 
 While Rangée works on a drive it leaves a mark there, `.rangee/IN_USE`,
 that names the computer and says since when; the mark goes when the drive

@@ -2464,6 +2464,8 @@ impl Library {
                 left = dir.parent();
             }
         }
+        // Its files are where they are since now.
+        FolderDb::open_or_create(&to_dir)?.placed_now()?;
         self.forget_album(&from.relative_path())?;
         self.refresh_album(to)
     }

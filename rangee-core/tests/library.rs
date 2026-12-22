@@ -2845,6 +2845,65 @@ fn an_album_moved_to_the_trash_keeps_its_files_there() {
     // What is in the trash is not an album of the drive.
     library.sync().unwrap();
     assert!(library.album_paths().unwrap().is_empty());
+    // The drive keeps which file the album held, and when it was deleted.
+    let gone = rangee_core::gone::read(&root).unwrap();
+    assert_eq!(gone.len(), 1);
+    assert_eq!(gone[0].place, "2026/2026-08 Tour/DSCF0001.JPG");
+    assert_eq!(gone[0].at, "2026-12-19T15:00:00Z");
+    assert_eq!(gone[0].sha256.len(), 64);
+}
+
+/// Has every file of a folder be where it is since long ago, as if it had
+/// been put there then.
+fn placed_long_ago(folder: &Path) {
+    let db = rusqlite::Connection::open(folder.join(".rangee/folder.db")).unwrap();
+    db.execute("UPDATE files SET placed_at = '2000-01-01T00:00:00Z'", [])
+        .unwrap();
+}
+
+/// Whether every file of a folder is where it is since long ago.
+fn placed_since_long_ago(folder: &Path) -> Vec<bool> {
+    let placed = FolderDb::open_or_create(folder).unwrap().placed().unwrap();
+    placed
+        .into_iter()
+        .map(|(_, at)| at == "2000-01-01T00:00:00Z")
+        .collect()
+}
+
+#[test]
+fn a_file_is_where_it_is_since_its_album_was_last_renamed_or_reshaped() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[("DSCF0001.JPG", jpeg(AUGUST, b"one"))],
+    );
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    import_sorted_card(&mut library, &card_root, Some("Tour"));
+    let album = root.join("2026/2026-08 Tour");
+    // Imported: there since now.
+    assert_eq!(placed_since_long_ago(&album), [false]);
+    placed_long_ago(&album);
+    assert_eq!(placed_since_long_ago(&album), [true]);
+    // Looked at and read again, it has not moved.
+    library.sync().unwrap();
+    assert_eq!(placed_since_long_ago(&album), [true]);
+
+    library.rename_album("Tour", "Summer").unwrap();
+    let album = root.join("2026/2026-08 Summer");
+    assert_eq!(placed_since_long_ago(&album), [false]);
+
+    // A photo of another month gives the album another shape: the file
+    // it held is in another folder.
+    placed_long_ago(&album);
+    let later = card(
+        &dir.path().join("later"),
+        &[("DSCF0002.JPG", jpeg(SEPTEMBER, b"two"))],
+    );
+    import_sorted_card(&mut library, &later, Some("Summer"));
+    let moved = root.join("2026/Summer/2026-08/2026-08-12");
+    assert_eq!(names_in(&moved), ["DSCF0001.JPG"]);
+    assert_eq!(placed_since_long_ago(&moved), [false]);
 }
 
 #[test]

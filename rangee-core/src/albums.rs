@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use chrono::{Datelike, NaiveDate};
 
 use crate::folder_db::{self, FileRecord, FolderDb, RANGEE_DIR, TAKEN_AT_FORMAT};
+use crate::gone::{self, GoneFile};
 use crate::import::{refuse_case_collision, sort_into_folders};
 use crate::library_db::{AlbumTarget, Discrepancy, DiscrepancyKind, Library};
 use crate::names::{file_part, is_export_of, validate_album_name};
@@ -509,6 +510,8 @@ impl Library {
         }
         // Only this album changed: the rest of the drive is not read again.
         for (old, new) in folders.iter().zip(&renamed) {
+            // Its files are where they are since now.
+            FolderDb::open_or_create(&self.album_dir(new))?.placed_now()?;
             self.forget_album(&old.relative_path())?;
             self.refresh_album(new)?;
         }
@@ -534,7 +537,20 @@ impl Library {
         if to.exists() {
             return Err(Error::AlbumExists(to.display().to_string()));
         }
+        // What the album held, while its databases are where they were.
+        let mut gone = Vec::new();
+        for folder in &folders {
+            let place = folder.relative_path();
+            for file in FolderDb::open_or_create(&self.album_dir(folder))?.files()? {
+                gone.push(GoneFile {
+                    place: format!("{place}/{}", file.name),
+                    sha256: file.sha256,
+                    at: when.to_string(),
+                });
+            }
+        }
         fs::rename(&from, &to).map_err(Error::io(&from))?;
+        gone::add(self.root(), &gone)?;
         for folder in &folders {
             self.forget_album(&folder.relative_path())?;
         }

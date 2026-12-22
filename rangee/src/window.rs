@@ -2533,6 +2533,31 @@ fn said_at_import(typed: &[String; 3]) -> rangee_core::albums::Change {
     }
 }
 
+/// Whether a drive that another computer marked as in use may be taken.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Taking {
+    /// Opened by Rangée itself, as at launch: such a drive is left alone.
+    Never,
+    /// Opened by the user, who is asked.
+    Asked,
+    /// The user was asked, and takes it.
+    Decided,
+}
+
+/// Which computer marked a drive as in use, and since when, for the user
+/// to recognise it. A mark may say neither.
+fn in_use_by(mark: &rangee_core::in_use::InUse) -> String {
+    let name = if mark.name.is_empty() {
+        tr("A computer that does not say its name")
+    } else {
+        mark.name.clone()
+    };
+    match local_time(&mark.since) {
+        Some(since) => format!("{name}, {} {since}", tr("since")),
+        None => name,
+    }
+}
+
 /// What the home page says of a place photos are published to: that its
 /// key is missing, which stops everything, or else how many photos of the
 /// active drive were sent there.
@@ -5734,13 +5759,19 @@ impl Ui {
             Message::DriveChosen(root) => self.drive_chosen(root),
             Message::OpenLibrary(root) => {
                 if self.library_root().as_ref() != Some(&root) {
-                    self.open_library(&root);
+                    self.open_library(&root, Taking::Asked);
                     self.volumes_changed();
                 }
                 self.show_current();
             }
+            Message::OpenLibraryAnyway(root) => {
+                self.open_library(&root, Taking::Decided);
+                self.volumes_changed();
+                self.show_current();
+            }
             Message::EjectSource(root) => self.eject(&root),
             Message::CloseDrive => {
+                self.release_drive();
                 self.state.borrow_mut().library = None;
                 if let Err(error) = self.settings.no_active_drive() {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -5781,6 +5812,7 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 if self.library_root().as_ref() == Some(&root) {
+                    self.release_drive();
                     self.state.borrow_mut().library = None;
                 }
                 // Reads the plugged drives again, now without that one.
@@ -7018,6 +7050,7 @@ impl Ui {
                 }
             }
             Message::QuitNow => {
+                self.release_drive();
                 self.quitting.set(true);
                 self.window.close();
             }
@@ -7911,7 +7944,7 @@ impl Ui {
                 Library::exists,
             );
             if let Some(root) = choice {
-                self.open_library(&root);
+                self.open_library(&root, Taking::Never);
             }
         }
 
@@ -8473,9 +8506,81 @@ impl Ui {
         });
     }
 
-    fn open_library(self: &Rc<Self>, root: &Path) {
+    /// What tells this computer from the others, on the drives it uses.
+    fn computer(&self) -> Option<String> {
+        match self.settings.computer() {
+            Ok(computer) => Some(computer),
+            Err(error) => {
+                self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                None
+            }
+        }
+    }
+
+    /// Takes the mark of this computer off the active working drive, when
+    /// there is one: it is no longer worked on from here.
+    fn release_drive(&self) {
+        if let (Some(root), Some(computer)) = (self.library_root(), self.computer())
+            && let Err(error) = rangee_core::in_use::release(&root, &computer)
+        {
+            self.say(&error.to_string());
+        }
+    }
+
+    /// Asks whether to use a drive that another computer marked as in use.
+    fn ask_to_take(&self, root: &Path, mark: &rangee_core::in_use::InUse) {
+        let (cancel, accept) = (tr("Cancel"), tr("Use it anyway"));
+        let dialog = gtk::AlertDialog::builder()
+            .message(tr("Another computer is marked as using this working drive"))
+            .detail(format!(
+                "{}\n{}\n\n{}",
+                root.display(),
+                in_use_by(mark),
+                tr(
+                    "If Rangée is still open on this drive there, using it here as well could damage what Rangée keeps on it. If that computer is off, or Rangée stopped there without closing, the drive can be used here."
+                )
+            ))
+            .buttons([cancel.as_str(), accept.as_str()])
+            .cancel_button(0)
+            .default_button(0)
+            .modal(true)
+            .build();
+        let (sender, root) = (self.sender.clone(), root.to_path_buf());
+        dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |answer| {
+            if matches!(answer, Ok(1)) {
+                post(&sender, Message::OpenLibraryAnyway(root));
+            }
+        });
+    }
+
+    fn open_library(self: &Rc<Self>, root: &Path, taking: Taking) {
+        let Some(computer) = self.computer() else {
+            return;
+        };
+        if taking != Taking::Decided {
+            match rangee_core::in_use::read(root) {
+                Ok(Some(mark)) if mark.computer != computer => {
+                    return match taking {
+                        Taking::Asked => self.ask_to_take(root, &mark),
+                        _ => self.say(&format!(
+                            "{}: {}",
+                            folder_name(root),
+                            tr("marked as in use by another computer; open it from the home page to use it here")
+                        )),
+                    };
+                }
+                Ok(_) => {}
+                Err(error) => return self.say(&error.to_string()),
+            }
+        }
         match Library::open_or_create(root) {
             Ok(library) => {
+                // The drive used until now is no longer.
+                self.release_drive();
+                let name = glib::host_name();
+                if let Err(error) = rangee_core::in_use::mark(root, &computer, &name) {
+                    self.say(&error.to_string());
+                }
                 self.state.borrow_mut().library = Some(library);
                 if let Err(error) = self.settings.remember_drive(root) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -12577,6 +12682,22 @@ mod tests {
             }
         );
         assert_eq!(said_at_import(&Default::default()), Default::default());
+    }
+
+    #[test]
+    fn the_computer_that_marked_a_drive_is_told_with_what_its_mark_says() {
+        let mark = |name: &str, since: &str| rangee_core::in_use::InUse {
+            computer: "abc".to_string(),
+            name: name.to_string(),
+            since: since.to_string(),
+        };
+        let told = in_use_by(&mark("desktop", "2026-12-21T12:00:00Z"));
+        assert!(told.starts_with("desktop, since 2026-12-2"), "{told}");
+        assert_eq!(in_use_by(&mark("desktop", "")), "desktop");
+        assert_eq!(
+            in_use_by(&mark("", "")),
+            "A computer that does not say its name"
+        );
     }
 
     #[test]

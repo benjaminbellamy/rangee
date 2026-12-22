@@ -11,6 +11,7 @@ const DELETE_FROM_CARD_DEFAULT: &str = "delete-from-card-default";
 const RECENT_DRIVES: &str = "recent-drives";
 const HIDDEN_DRIVES: &str = "hidden-drives";
 const ACTIVE_DRIVE: &str = "active-drive";
+const COMPUTER: &str = "computer";
 const MAX_RECENT_DRIVES: usize = 8;
 const VERIFY_STARTED: &str = "verify-started";
 const THEME: &str = "theme";
@@ -210,6 +211,20 @@ impl Settings {
         );
         self.set_paths(HIDDEN_DRIVES, &without(self.hidden_drives(), drive));
         self.save()
+    }
+
+    /// What tells this computer, for this user of it, from the others on
+    /// the drives it works on: drawn at random the first time, then kept.
+    pub fn computer(&self) -> Result<String, glib::Error> {
+        if let Ok(known) = self.file.string(GROUP, COMPUTER)
+            && !known.is_empty()
+        {
+            return Ok(known.to_string());
+        }
+        let drawn = glib::uuid_string_random().to_string();
+        self.file.set_string(GROUP, COMPUTER, &drawn);
+        self.save()?;
+        Ok(drawn)
     }
 
     /// The working drive that was active when Rangée was last used, if one

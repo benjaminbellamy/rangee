@@ -43,6 +43,9 @@ pub enum Message {
     /// A folder was picked: opens it, after asking if it holds no library yet.
     DriveChosen(PathBuf),
     OpenLibrary(PathBuf),
+    /// Opens a drive that another computer marked as in use: the user was
+    /// asked, and takes it.
+    OpenLibraryAnyway(PathBuf),
     /// Drops a drive from the recent ones. Nothing on the drive changes.
     /// Makes the active working drive not active any more.
     CloseDrive,

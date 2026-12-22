@@ -17,6 +17,7 @@ pub mod heif;
 pub mod identity;
 pub mod immich;
 pub mod import;
+pub mod in_use;
 pub mod library_db;
 pub mod metadata;
 pub mod names;

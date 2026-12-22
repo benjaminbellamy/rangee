@@ -293,6 +293,15 @@ first time the drive is opened and never changed. On the home page, a
 connected drive that holds the same library as the active working drive reads
 "Synced working drive". Nothing syncs two drives yet.
 
+While Rangée works on a drive it leaves a mark there, `.rangee/IN_USE`,
+that names the computer and says since when; the mark goes when the drive
+is made not active, when another is chosen, and when Rangée quits. A drive
+that carries the mark of another computer is not opened by itself: choosing
+it on the home page tells which computer marked it and since when, and asks
+before using it anyway. That is what keeps two computers from working on the
+same network drive at once. A mark left by this computer, after a crash or a
+power cut, is taken back without a question.
+
 Once the address of Immich is set in the settings, the home page also lists
 it, after the drives, as a "Publishing place": its address, whether its key
 is saved, and how many photos of the active working drive were published

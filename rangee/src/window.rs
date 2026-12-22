@@ -2270,7 +2270,6 @@ fn camera_lines(cameras: &[(String, u64)], silent: u64) -> Vec<Line> {
     lines
 }
 
-fn people_lines(people: &People) -> Vec<Line> {
 /// The name and the count in a label that `people_lines` wrote for
 /// someone with faces that may be theirs, as in `Sarah (+2 ?)`.
 fn waiting_faces(label: &str) -> Option<(&str, &str)> {
@@ -2296,6 +2295,7 @@ fn label_markup(label: &str) -> String {
     )
 }
 
+fn people_lines(people: &People) -> Vec<Line> {
     let face_line = |label: String, faces: usize, set: FaceSet| {
         Line::counted(label, faces as u64, Place::Faces(set), 0)
     };
@@ -4200,7 +4200,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         photo_actions.add_action(&entry);
         photo_menu_model.append(Some(&action_name(action)), Some(&format!("photo.{name}")));
     }
-    let copy = gio::SimpleAction::new("copy", None);
     // What is done with the selected photos, as the buttons above them do.
     let with_selection = gio::Menu::new();
     let selection_actions: [MenuEntry; 3] = [
@@ -4216,6 +4215,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         with_selection.append(Some(&label), Some(&format!("photo.{name}")));
     }
     photo_menu_model.append_section(None, &with_selection);
+    let copy = gio::SimpleAction::new("copy", None);
     let copied = sender.clone();
     copy.connect_activate(move |_, _| post(&copied, Message::CopyPhoto));
     photo_actions.add_action(&copy);
@@ -11882,17 +11882,6 @@ mod tests {
     }
 
     #[test]
-    fn people_are_listed_named_first_then_groups_then_the_rest() {
-        let people = People {
-            named: vec![
-                rangee_core::library_db::NamedPerson {
-                    name: "Lou".to_string(),
-                    faces: 4,
-                    maybe: 0,
-                },
-                rangee_core::library_db::NamedPerson {
-                    name: "Sarah".to_string(),
-    #[test]
     fn the_faces_waiting_for_an_answer_are_told_from_the_name() {
         assert_eq!(waiting_faces("Sarah (+2 ?)"), Some(("Sarah", "2")));
         assert_eq!(waiting_faces("Sarah B. (+12 ?)"), Some(("Sarah B.", "12")));
@@ -11907,6 +11896,17 @@ mod tests {
         }
     }
 
+    #[test]
+    fn people_are_listed_named_first_then_groups_then_the_rest() {
+        let people = People {
+            named: vec![
+                rangee_core::library_db::NamedPerson {
+                    name: "Lou".to_string(),
+                    faces: 4,
+                    maybe: 0,
+                },
+                rangee_core::library_db::NamedPerson {
+                    name: "Sarah".to_string(),
                     faces: 9,
                     maybe: 2,
                 },

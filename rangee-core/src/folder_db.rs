@@ -26,7 +26,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 13;
+const SCHEMA_VERSION: i64 = 14;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -121,6 +121,18 @@ CREATE TABLE IF NOT EXISTS changed (
     kind     TEXT NOT NULL,
     at       TEXT NOT NULL,
     PRIMARY KEY (photo_id, kind)
+);
+";
+// The files that left the album, for its trash or for another album, and
+// when: without it, bringing two copies of a drive together would take a
+// file one of them no longer holds for one it never had, and put it back.
+// A file that comes back is no longer gone.
+const GONE: &str = "
+CREATE TABLE IF NOT EXISTS gone (
+    sha256 TEXT NOT NULL,
+    name   TEXT NOT NULL COLLATE NOCASE,
+    at     TEXT NOT NULL,
+    PRIMARY KEY (sha256, name)
 );
 ";
 // The faces of each photo that are clear enough to tell whose they are,
@@ -351,6 +363,15 @@ pub(crate) fn face_of(row: &rusqlite::Row, first: usize) -> rusqlite::Result<Opt
     })
 }
 
+/// A file that left an album, for its trash or for another album.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Gone {
+    pub name: String,
+    pub sha256: String,
+    /// When, as [`now_utc`] writes it.
+    pub at: String,
+}
+
 /// A kind of thing the user says of a photo, each with its own time of
 /// last change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -412,7 +433,7 @@ impl FolderDb {
             0 => conn
                 .execute_batch(&format!(
                     "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED}
-                     {CHANGED}
+                     {CHANGED} {GONE}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -515,11 +536,35 @@ impl FolderDb {
             ))
             .map_err(Error::db(&db_path))?
         }
+        // In version 13, nothing was kept of the files that left.
+        if (1..=13).contains(&version) {
+            conn.execute_batch(&format!("BEGIN; {GONE} PRAGMA user_version = 14; COMMIT;"))
+                .map_err(Error::db(&db_path))?
+        }
         Ok(FolderDb {
             conn,
             album_dir: album_dir.to_path_buf(),
             db_path,
         })
+    }
+
+    /// The files that left the album and did not come back, sorted by
+    /// name: the name each had, its checksum, and when it left.
+    pub fn gone(&self) -> Result<Vec<Gone>> {
+        self.conn
+            .prepare("SELECT name, sha256, at FROM gone ORDER BY name, sha256")
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok(Gone {
+                            name: row.get(0)?,
+                            sha256: row.get(1)?,
+                            at: row.get(2)?,
+                        })
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
     }
 
     /// When each kind of thing said of a photo last changed, for the
@@ -1187,6 +1232,9 @@ impl FolderDb {
         let db_path = &self.db_path;
         // A savepoint, not a transaction: it also works inside `begin`.
         let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        // Back from the trash, moved back or imported again: not gone.
+        tx.execute("DELETE FROM gone WHERE sha256 = ?1", [&record.sha256])
+            .map_err(Error::db(db_path))?;
         tx.execute(
             "INSERT INTO photos
                  (stem, taken_at, dated, latitude, longitude, position_origin, marked)
@@ -1258,6 +1306,13 @@ impl FolderDb {
     pub fn remove_photo(&mut self, stem: &str) -> Result<()> {
         let db_path = &self.db_path;
         let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        tx.execute(
+            "INSERT OR REPLACE INTO gone (sha256, name, at)
+             SELECT sha256, name, ?2 FROM files
+             WHERE photo_id = (SELECT id FROM photos WHERE stem = ?1)",
+            params![stem, now_utc()],
+        )
+        .map_err(Error::db(db_path))?;
         tx.execute(
             "DELETE FROM files WHERE photo_id = (SELECT id FROM photos WHERE stem = ?1)",
             [stem],
@@ -1783,8 +1838,9 @@ mod tests {
             folder.checksum().unwrap(),
             to_hex(&Sha256::digest(line.as_bytes()))
         );
-        // Nothing it held is taken for a change.
+        // Nothing it held is taken for a change, and nothing left it.
         assert!(folder.changed().unwrap().is_empty());
+        assert!(folder.gone().unwrap().is_empty());
         // And what is new works on it.
         folder.set_marked(&["DSCF0001".to_string()], true).unwrap();
         assert!(folder.files().unwrap()[0].marked);
@@ -1903,9 +1959,18 @@ mod tests {
         });
         assert_eq!(again, [Said::Annotations]);
 
-        // A photo that is gone leaves nothing of what changed.
+        // A photo that is gone leaves nothing of what changed, and is
+        // known to have left.
+        assert!(folder.gone().unwrap().is_empty());
         folder.remove_photo("DSCF0001").unwrap();
         assert!(folder.changed().unwrap().is_empty());
+        let gone = folder.gone().unwrap();
+        assert_eq!(gone.len(), 1);
+        assert_eq!(
+            (gone[0].name.as_str(), gone[0].sha256.as_str()),
+            ("DSCF0001.JPG", "abc")
+        );
+        assert!(gone[0].at.ends_with('Z'), "{}", gone[0].at);
         let orphans: i64 = folder
             .conn
             .query_row("SELECT count(*) FROM changed", [], |row| row.get(0))

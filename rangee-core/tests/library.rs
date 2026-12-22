@@ -3131,6 +3131,56 @@ fn tour_of_two_photos(dir: &Path) -> (std::path::PathBuf, Library) {
 }
 
 #[test]
+fn an_album_keeps_which_files_left_it_until_they_come_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let (root, mut library) = tour_of_two_photos(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let album = root.join("2026/2026-08 Tour");
+    let gone = |album: &Path| -> Vec<String> {
+        let gone = FolderDb::open_or_create(album).unwrap().gone().unwrap();
+        gone.into_iter().map(|file| file.name).collect()
+    };
+    let first = ["DSCF0001".to_string()];
+    assert!(gone(&album).is_empty());
+
+    // In the trash, both files of the photo left the album.
+    library.mark_photos(&tour, &first, true).unwrap();
+    library.trash_marked(&tour, "2026-08-20T10:00:00Z").unwrap();
+    assert_eq!(gone(&album), ["DSCF0001.JPG", "raw/DSCF0001.RAF"]);
+    // Put back, they did not.
+    library.restore_photos(&tour, &first).unwrap();
+    assert!(gone(&album).is_empty());
+
+    // The trash emptied, they are still known to have left.
+    library.mark_photos(&tour, &first, true).unwrap();
+    library.trash_marked(&tour, "2026-08-21T10:00:00Z").unwrap();
+    library.empty_trash(&tour).unwrap();
+    assert_eq!(gone(&album), ["DSCF0001.JPG", "raw/DSCF0001.RAF"]);
+
+    // A photo moved to another album left the one it was in, and did not
+    // leave the one it went to.
+    library
+        .move_photos(&tour, &["DSCF0002".to_string()], Some("Best"))
+        .unwrap();
+    assert_eq!(
+        gone(&album),
+        ["DSCF0001.JPG", "DSCF0002.JPG", "raw/DSCF0001.RAF"]
+    );
+    let best = root.join("2026/2026-08 Best");
+    assert!(gone(&best).is_empty());
+    // Moved back, it is no longer gone from the first, and is from the other.
+    library
+        .move_photos(
+            &target(2026, 8, "Best"),
+            &["DSCF0002".to_string()],
+            Some("Tour"),
+        )
+        .unwrap();
+    assert_eq!(gone(&album), ["DSCF0001.JPG", "raw/DSCF0001.RAF"]);
+    assert_eq!(gone(&best), ["DSCF0002.JPG"]);
+}
+
+#[test]
 fn a_mark_is_kept_in_the_album_and_known_to_the_master() {
     let dir = tempfile::tempdir().unwrap();
     let (root, mut library) = tour_of_two_photos(dir.path());

@@ -295,8 +295,10 @@ connected drive that holds the same library as the active working drive reads
 
 Each album database also keeps when what you say of a photo last changed,
 separately for its annotations, its mark for the trash, its position and
-the names of its faces. Nothing uses these times yet: they are what a sync
-of two drives will compare, kind by kind.
+the names of its faces. It also keeps which files left the album, for its
+trash or for another album, and when; a file that comes back is forgotten
+there. Nothing uses these records yet: they are what a sync of two drives
+will compare, so that a photo deleted on one is not put back from the other.
 
 While Rangée works on a drive it leaves a mark there, `.rangee/IN_USE`,
 that names the computer and says since when; the mark goes when the drive

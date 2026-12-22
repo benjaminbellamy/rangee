@@ -2853,15 +2853,12 @@ fn previews_new_first(files: &[SourceFile], imported: &HashSet<PathBuf>) -> Vec<
 }
 
 /// The icon of an action on a photo and what its button says.
-fn action_look(action: OpenWith) -> (&'static str, String) {
+fn action_icon(action: OpenWith) -> &'static str {
     match action {
-        OpenWith::Here => ("view-reveal-symbolic", tr("Show the photo in Rangée")),
-        OpenWith::Raw => (
-            "rangee-develop-symbolic",
-            tr("Develop the raw file (Ctrl+D)"),
-        ),
-        OpenWith::Edit => ("rangee-edit-symbolic", tr("Edit the photo")),
-        OpenWith::View => ("image-x-generic-symbolic", tr("Open in the image viewer")),
+        OpenWith::Here => "view-reveal-symbolic",
+        OpenWith::Raw => "rangee-develop-symbolic",
+        OpenWith::Edit => "rangee-edit-symbolic",
+        OpenWith::View => "image-x-generic-symbolic",
     }
 }
 
@@ -4203,6 +4200,21 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         photo_menu_model.append(Some(&action_name(action)), Some(&format!("photo.{name}")));
     }
     let copy = gio::SimpleAction::new("copy", None);
+    // What is done with the selected photos, as the buttons above them do.
+    let with_selection = gio::Menu::new();
+    let selection_actions: [MenuEntry; 3] = [
+        (tr("Compare (C)"), "compare", || Message::Compare),
+        (tr("Describe (D)"), "describe", || Message::Describe),
+        (tr("Publish"), "publish", || Message::Publish),
+    ];
+    for (label, name, message) in selection_actions {
+        let entry = gio::SimpleAction::new(name, None);
+        let sender = sender.clone();
+        entry.connect_activate(move |_, _| post(&sender, message()));
+        photo_actions.add_action(&entry);
+        with_selection.append(Some(&label), Some(&format!("photo.{name}")));
+    }
+    photo_menu_model.append_section(None, &with_selection);
     let copied = sender.clone();
     copy.connect_activate(move |_, _| post(&copied, Message::CopyPhoto));
     photo_actions.add_action(&copy);
@@ -4302,24 +4314,26 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         post(&chosen, Message::FoldAlikeChosen(button.is_active()));
     });
     photos_bar.append(&fold_alike);
-    let compare_button = text_button(&sender, tr("Compare"), || Message::Compare);
-    compare_button.add_css_class("flat");
-    compare_button.set_tooltip_text(Some(&tr(
-        "Show the selected photos, from 2 to 16, side by side (C)",
-    )));
-    photos_bar.append(&compare_button);
-    let describe_button = text_button(&sender, tr("Describe"), || Message::Describe);
-    describe_button.add_css_class("flat");
-    describe_button.set_tooltip_text(Some(&tr(
-        "Ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)",
-    )));
-    photos_bar.append(&describe_button);
-    let publish_button = text_button(&sender, tr("Publish"), || Message::Publish);
-    publish_button.add_css_class("flat");
-    publish_button.set_tooltip_text(Some(&tr(
-        "Send the selected photos to the Immich server named in the settings",
-    )));
-    photos_bar.append(&publish_button);
+    photos_bar.append(&icon_button(
+        &sender,
+        "view-dual-symbolic",
+        tr("Compare: show the selected photos, from 2 to 16, side by side (C)"),
+        || Message::Compare,
+    ));
+    photos_bar.append(&icon_button(
+        &sender,
+        "insert-text-symbolic",
+        tr(
+            "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)",
+        ),
+        || Message::Describe,
+    ));
+    photos_bar.append(&icon_button(
+        &sender,
+        "document-send-symbolic",
+        tr("Publish: send the selected photos to the Immich server named in the settings"),
+        || Message::Publish,
+    ));
     // Ctrl and the wheel over the pictures move that slider.
     let wheel = gtk::EventControllerScroll::new(
         gtk::EventControllerScrollFlags::VERTICAL | gtk::EventControllerScrollFlags::DISCRETE,
@@ -4391,10 +4405,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         post(&pressed, Message::ShowInfo(button.is_active()));
     });
     header.insert_child_after(&info_button, header.first_child().as_ref());
-    for (action, _, pressed) in open_actions {
-        let (icon, tooltip) = action_look(action);
-        photos_bar.append(&icon_button(&sender, icon, tooltip, pressed));
-    }
     photos_page.append(&photos_bar);
     let position_bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     position_bar.set_margin_bottom(8);
@@ -4794,7 +4804,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             }
         });
         let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        name.append(&gtk::Image::from_icon_name(action_look(action).0));
+        name.append(&gtk::Image::from_icon_name(action_icon(action)));
         name.append(&left_label(&action_name(action), None));
         setting_line(&table, &mut line, &name, &list);
     }

@@ -8,14 +8,25 @@ use std::collections::BTreeMap;
 use std::time::{Duration, SystemTime};
 
 use rangee_core::Result;
+use rangee_core::albums::Change;
+use rangee_core::card_cleanup::{KeepReason, delete_verified_from_device};
 use rangee_core::copy::copy_verified_from;
-use rangee_core::device::{Device, DeviceFile, picture_folders, shot};
+use rangee_core::device::{Device, DeviceFile, describe, picture_folders, shot};
+use rangee_core::import::{Batch, ImportReport, Outcome, import_batches_from};
+use rangee_core::library_db::Library;
+use rangee_core::taken;
 
 /// Folders by path, each with the names of its folders and of its files.
 #[derive(Default)]
 struct Fake {
     folders: BTreeMap<String, (Vec<String>, Vec<String>)>,
     exif_parts: BTreeMap<String, Vec<u8>>,
+    /// The names of the files it cannot hand over.
+    unreadable: Vec<String>,
+    /// Those that changed since they were listed.
+    changed: Vec<String>,
+    /// Those it was asked to delete, in order.
+    deleted: std::cell::RefCell<Vec<String>>,
 }
 
 impl Fake {
@@ -57,9 +68,21 @@ impl Device for Fake {
     }
 
     fn read<'a>(&'a self, file: &DeviceFile) -> Result<Box<dyn std::io::Read + 'a>> {
+        if self.unreadable.contains(&file.name) {
+            return Err(rangee_core::Error::Device("unplugged".to_string()));
+        }
         Ok(Box::new(std::io::Cursor::new(
             file.name.clone().into_bytes(),
         )))
+    }
+
+    fn still_holds(&self, file: &DeviceFile) -> Result<bool> {
+        Ok(!self.changed.contains(&file.name))
+    }
+
+    fn delete(&self, file: &DeviceFile) -> Result<()> {
+        self.deleted.borrow_mut().push(file.name.clone());
+        Ok(())
     }
 }
 
@@ -158,4 +181,129 @@ fn a_file_of_a_device_is_copied_as_it_is_handed_over() {
 
     // The made-up device hands over the name of a file as its content.
     assert_eq!(std::fs::read(album.path().join("a.jpg")).unwrap(), b"a.jpg");
+}
+
+/// A phone holding the given files in its camera folder.
+fn phone_with(files: &[&str]) -> Fake {
+    Fake::default()
+        .with("/", &["store"], &[])
+        .with("/store", &["DCIM"], &[])
+        .with("/store/DCIM", &["Camera"], &[])
+        .with("/store/DCIM/Camera", &[], files)
+}
+
+/// Imports into the album "Phone" all the pictures a device holds.
+fn import_all(library: &mut Library, phone: &Fake) -> Vec<ImportReport> {
+    let files = picture_folders(phone)
+        .unwrap()
+        .into_iter()
+        .flat_map(|folder| folder.files)
+        .map(|file| describe(phone, &file).unwrap())
+        .collect();
+    let batch = Batch {
+        album: Some("Phone".to_string()),
+        files,
+        said: Change::default(),
+    };
+    let never = std::sync::atomic::AtomicBool::new(false);
+    import_batches_from(library, phone, vec![batch], &never, &mut |_| {}).unwrap()
+}
+
+#[test]
+fn what_a_device_holds_is_imported_once_and_then_known_as_taken() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = Library::open_or_create(dir.path()).unwrap();
+    // Two of the same size: only their content tells them apart.
+    let phone = phone_with(&["a.jpg", "b.jpg", "film.mp4"]);
+    let held = phone.files("/store/DCIM/Camera").unwrap();
+    let who = phone.who().unwrap();
+    assert_eq!(
+        taken::read(dir.path(), &who)
+            .unwrap()
+            .left_of(held.clone())
+            .1,
+        0
+    );
+
+    let reports = import_all(&mut library, &phone);
+
+    let copied: Vec<(String, Vec<u8>)> = reports
+        .iter()
+        .flat_map(|report| &report.files)
+        .map(|file| match &file.outcome {
+            Outcome::Copied { destination, .. } => (
+                file.source.name.clone(),
+                std::fs::read(destination).unwrap(),
+            ),
+            other => panic!("{}: {other:?}", file.source.name),
+        })
+        .collect();
+    assert_eq!(
+        copied,
+        [
+            ("a.jpg".to_string(), b"a.jpg".to_vec()),
+            ("b.jpg".to_string(), b"b.jpg".to_vec()),
+            ("film.mp4".to_string(), b"film.mp4".to_vec()),
+        ]
+    );
+    taken::add_imported(dir.path(), &who, &reports).unwrap();
+    assert_eq!(
+        taken::read(dir.path(), &who).unwrap().left_of(held),
+        (Vec::new(), 3)
+    );
+
+    // Offered again all the same, they are found on the drive by content.
+    let again = import_all(&mut library, &phone);
+    assert!(
+        again
+            .iter()
+            .flat_map(|report| &report.files)
+            .all(|file| matches!(file.outcome, Outcome::AlreadyInLibrary { .. }))
+    );
+}
+
+#[test]
+fn only_what_is_proven_copied_and_unchanged_is_deleted_from_a_device() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = Library::open_or_create(dir.path()).unwrap();
+    let mut phone = phone_with(&["kept.jpg", "gone.jpg", "broken.jpg"]);
+    phone.unreadable.push("broken.jpg".to_string());
+    phone.changed.push("kept.jpg".to_string());
+    let reports = import_all(&mut library, &phone);
+
+    let cleanup = delete_verified_from_device(&phone, &reports);
+
+    assert_eq!(*phone.deleted.borrow(), ["gone.jpg"]);
+    let name = |path: &std::path::Path| path.file_name().unwrap().to_str().unwrap().to_string();
+    assert_eq!(
+        cleanup
+            .deleted
+            .iter()
+            .map(|path| name(path))
+            .collect::<Vec<_>>(),
+        ["gone.jpg"]
+    );
+    let mut kept: Vec<(String, KeepReason)> = cleanup
+        .kept
+        .into_iter()
+        .map(|(path, reason)| (name(&path), reason))
+        .collect();
+    kept.sort_by(|a, b| a.0.cmp(&b.0));
+    assert_eq!(
+        kept,
+        [
+            ("broken.jpg".to_string(), KeepReason::CopyFailed),
+            ("kept.jpg".to_string(), KeepReason::ChangedOnCard),
+        ]
+    );
+    // What could not be copied is not known as taken: it is offered again.
+    let who = phone.who().unwrap();
+    taken::add_imported(dir.path(), &who, &reports).unwrap();
+    let held = phone.files("/store/DCIM/Camera").unwrap();
+    let (left, taken) = taken::read(dir.path(), &who).unwrap().left_of(held);
+    assert_eq!(
+        left.iter().map(|file| &file.name).collect::<Vec<_>>(),
+        ["broken.jpg"]
+    );
+    assert_eq!(taken, 2);
 }

@@ -111,19 +111,60 @@ pub fn read_shot(path: &Path) -> io::Result<Shot> {
 /// part over on its own: bare, or still wrapped as the JPEG segment that
 /// carried it.
 pub fn shot_in_exif_part(part: &[u8]) -> Shot {
+    exif_in_part(part)
+        .map(|exif| Shot {
+            taken_at: taken_at(&exif),
+            position: position(&exif),
+        })
+        .unwrap_or_default()
+}
+
+/// The preview stored in such a part, or `None` when it has none.
+pub fn thumbnail_in_exif_part(part: &[u8]) -> Option<Thumbnail> {
+    let exif = exif_in_part(part)?;
+    let jpeg = preview_in(&exif)?;
+    Some(thumbnail_of(&exif, jpeg))
+}
+
+fn exif_in_part(part: &[u8]) -> Option<exif::Exif> {
     const MARK: &[u8] = b"Exif\0\0";
     // The segment's marker and length come before the mark, never more.
     let bare = match part.windows(MARK.len()).take(8).position(|w| w == MARK) {
         Some(at) => &part[at + MARK.len()..],
         None => part,
     };
-    exif::Reader::new()
-        .read_raw(bare.to_vec())
-        .map(|exif| Shot {
-            taken_at: taken_at(&exif),
-            position: position(&exif),
-        })
-        .unwrap_or_default()
+    exif::Reader::new().read_raw(bare.to_vec()).ok()
+}
+
+fn number_in(exif: &exif::Exif, tag: exif::Tag, ifd: exif::In) -> Option<u32> {
+    exif.get_field(tag, ifd)
+        .and_then(|field| field.value.get_uint(0))
+}
+
+/// The preview an EXIF block holds, as a JPEG.
+fn preview_in(exif: &exif::Exif) -> Option<Vec<u8>> {
+    let offset = number_in(exif, exif::Tag::JPEGInterchangeFormat, exif::In::THUMBNAIL)?;
+    let length = number_in(
+        exif,
+        exif::Tag::JPEGInterchangeFormatLength,
+        exif::In::THUMBNAIL,
+    )?;
+    let (start, end) = (offset as usize, offset as usize + length as usize);
+    // A preview that runs past the block was cut off; there is none to
+    // show.
+    exif.buf().get(start..end).map(<[u8]>::to_vec)
+}
+
+/// A preview with what its EXIF block says of the photo it stands for.
+fn thumbnail_of(exif: &exif::Exif, jpeg: Vec<u8>) -> Thumbnail {
+    let width = number_in(exif, exif::Tag::PixelXDimension, exif::In::PRIMARY);
+    let height = number_in(exif, exif::Tag::PixelYDimension, exif::In::PRIMARY);
+    Thumbnail {
+        jpeg,
+        // Absent means "as stored", which is what 1 says.
+        orientation: number_in(exif, exif::Tag::Orientation, exif::In::PRIMARY).unwrap_or(1),
+        photo_size: width.zip(height),
+    }
 }
 
 /// What a camera wrote of how a photo was taken. Each is `None` when the
@@ -316,21 +357,7 @@ pub fn read_thumbnail(path: &Path) -> io::Result<Option<Thumbnail>> {
     let Some(exif) = read_exif(path)? else {
         return Ok(None);
     };
-    let number = |tag, ifd| {
-        exif.get_field(tag, ifd)
-            .and_then(|field| field.value.get_uint(0))
-    };
-    let width = number(exif::Tag::PixelXDimension, exif::In::PRIMARY);
-    let height = number(exif::Tag::PixelYDimension, exif::In::PRIMARY);
-    let in_exif = || {
-        let offset = number(exif::Tag::JPEGInterchangeFormat, exif::In::THUMBNAIL)?;
-        let length = number(exif::Tag::JPEGInterchangeFormatLength, exif::In::THUMBNAIL)?;
-        let (start, end) = (offset as usize, offset as usize + length as usize);
-        // A preview that runs past the block was cut off; there is none to
-        // show.
-        exif.buf().get(start..end).map(<[u8]>::to_vec)
-    };
-    let jpeg = match in_exif() {
+    let jpeg = match preview_in(&exif) {
         Some(jpeg) => jpeg,
         // A HEIF file keeps its preview beside the EXIF block, not in it.
         None if is_heif(path) => match heif_preview(path)? {
@@ -348,12 +375,7 @@ pub fn read_thumbnail(path: &Path) -> io::Result<Option<Thumbnail>> {
         },
         None => return Ok(None),
     };
-    Ok(Some(Thumbnail {
-        jpeg,
-        // Absent means "as stored", which is what 1 says.
-        orientation: number(exif::Tag::Orientation, exif::In::PRIMARY).unwrap_or(1),
-        photo_size: width.zip(height),
-    }))
+    Ok(Some(thumbnail_of(&exif, jpeg)))
 }
 
 fn is_heif(path: &Path) -> bool {
@@ -440,6 +462,22 @@ mod tests {
                 photo_size: None,
             })
         );
+    }
+
+    #[test]
+    fn the_preview_is_read_from_the_exif_part_a_device_hands_over() {
+        let whole = jpeg_with_preview(8, b"the preview");
+        // Between the start and end marks of the JPEG: the EXIF segment.
+        let part = &whole[2..whole.len() - 2];
+        assert_eq!(
+            thumbnail_in_exif_part(part),
+            Some(Thumbnail {
+                jpeg: b"the preview".to_vec(),
+                orientation: 8,
+                photo_size: None,
+            })
+        );
+        assert_eq!(thumbnail_in_exif_part(b"no exif here"), None);
     }
 
     #[test]

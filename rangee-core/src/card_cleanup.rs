@@ -1,9 +1,11 @@
-//! Deletes from the card the files an import has proven safe on the drive.
+//! Deletes from the card, or from the phone or camera, the files an import
+//! has proven safe on the drive.
 
 use std::fs;
 use std::io;
 use std::path::PathBuf;
 
+use crate::device::{Device, described};
 use crate::hash::hash_file_from_drive;
 use crate::import::{ImportReport, ImportedFile, Outcome};
 
@@ -33,12 +35,27 @@ pub struct CleanupReport {
 /// stays, with the reason why. Nothing at all is deleted unless every folder
 /// of the import was completed.
 pub fn delete_verified_from_card(reports: &[ImportReport]) -> CleanupReport {
+    delete_verified(reports, &remove_from_card)
+}
+
+/// [`delete_verified_from_card`] for an import from a phone or a camera
+/// plugged by USB.
+pub fn delete_verified_from_device(device: &dyn Device, reports: &[ImportReport]) -> CleanupReport {
+    delete_verified(reports, &|file| remove_from_device(device, file))
+}
+
+/// `remove` deletes a file from where it was imported, unless it changed
+/// there since it was read.
+fn delete_verified(
+    reports: &[ImportReport],
+    remove: &dyn Fn(&ImportedFile) -> Result<(), KeepReason>,
+) -> CleanupReport {
     let completed = reports.iter().all(ImportReport::completed);
     let mut cleanup = CleanupReport::default();
     for file in reports.iter().flat_map(|report| &report.files) {
         let path = file.source.path.clone();
         let decision = if completed {
-            delete_if_safe(file)
+            proven_safe(file).and_then(|()| remove(file))
         } else {
             Err(KeepReason::ImportIncomplete)
         };
@@ -50,7 +67,8 @@ pub fn delete_verified_from_card(reports: &[ImportReport]) -> CleanupReport {
     cleanup
 }
 
-fn delete_if_safe(file: &ImportedFile) -> Result<(), KeepReason> {
+/// Whether the copy of a file on the drive is proven the same as the file.
+fn proven_safe(file: &ImportedFile) -> Result<(), KeepReason> {
     match &file.outcome {
         Outcome::Failed { .. } => return Err(KeepReason::CopyFailed),
         Outcome::Copied { renamed: true, .. } => return Err(KeepReason::Renamed),
@@ -64,7 +82,10 @@ fn delete_if_safe(file: &ImportedFile) -> Result<(), KeepReason> {
             }
         }
     }
+    Ok(())
+}
 
+fn remove_from_card(file: &ImportedFile) -> Result<(), KeepReason> {
     let source = &file.source;
     let metadata = fs::metadata(&source.path).map_err(error_reason)?;
     let modified = metadata.modified().map_err(error_reason)?;
@@ -72,6 +93,16 @@ fn delete_if_safe(file: &ImportedFile) -> Result<(), KeepReason> {
         return Err(KeepReason::ChangedOnCard);
     }
     fs::remove_file(&source.path).map_err(error_reason)
+}
+
+fn remove_from_device(device: &dyn Device, file: &ImportedFile) -> Result<(), KeepReason> {
+    let told = |error: crate::Error| KeepReason::Error(error.to_string());
+    let held = described(&file.source)
+        .ok_or_else(|| KeepReason::Error("not a file of a device".to_string()))?;
+    if !device.still_holds(&held).map_err(told)? {
+        return Err(KeepReason::ChangedOnCard);
+    }
+    device.delete(&held).map_err(told)
 }
 
 fn error_reason(error: io::Error) -> KeepReason {

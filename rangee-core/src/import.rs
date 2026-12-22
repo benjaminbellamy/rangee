@@ -3,14 +3,15 @@
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::io;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::albums::Change;
-use crate::copy::{CopyError, copy_verified_with, remove_empty_incoming};
+use crate::copy::{CopyError, copy_verified_from, copy_verified_with, remove_empty_incoming};
+use crate::device::{Device, described};
 use crate::folder_db::{FileRecord, FolderDb, PositionOrigin, TAKEN_AT_FORMAT, has_folder_db};
-use crate::hash::hash_file;
+use crate::hash::{hash_file, hash_reader};
 use crate::library_db::{AlbumTarget, Library, unix_seconds};
 use crate::names::{file_part, in_raw_dir, numbered, split_extension, validate_album_name};
 use crate::platform::available_space;
@@ -177,10 +178,42 @@ pub fn import_batches(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
 ) -> Result<Vec<ImportReport>> {
+    batches_from(library, None, batches, cancel, on_event)
+}
+
+/// [`import_batches`] for files of a phone or a camera plugged by USB, as
+/// [`crate::device::describe`] tells of them.
+pub fn import_batches_from(
+    library: &mut Library,
+    device: &dyn Device,
+    batches: Vec<Batch>,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(ImportEvent<'_>),
+) -> Result<Vec<ImportReport>> {
+    batches_from(library, Some(device), batches, cancel, on_event)
+}
+
+/// The whole of a file of a device, handed over as it arrives.
+fn arriving<'a>(device: &'a dyn Device, source: &SourceFile) -> io::Result<Box<dyn Read + 'a>> {
+    let file = described(source)
+        .ok_or_else(|| io::Error::other(format!("{}: not a file of a device", source.name)))?;
+    device.read(&file).map_err(io::Error::other)
+}
+
+fn batches_from(
+    library: &mut Library,
+    device: Option<&dyn Device>,
+    batches: Vec<Batch>,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(ImportEvent<'_>),
+) -> Result<Vec<ImportReport>> {
     let batches = one_batch_per_album(batches)?;
     let mut needed = 0;
     for batch in &batches {
-        refuse_source_inside_drive(&batch.files, library.root())?;
+        // A device is no folder of the computer: it cannot be the drive.
+        if device.is_none() {
+            refuse_source_inside_drive(&batch.files, library.root())?;
+        }
         needed += batch.files.iter().map(|file| file.size).sum::<u64>();
     }
     let available = available_space(library.root()).map_err(Error::io(library.root()))?;
@@ -201,7 +234,7 @@ pub fn import_batches(
         let said = batch.said;
         for (target, files) in folders {
             let count = files.len();
-            let report = import(library, files, &target, cancel, &mut |event| {
+            let numbered = &mut |event: ImportEvent<'_>| {
                 // Files are numbered over the whole import, not per folder.
                 on_event(match event {
                     ImportEvent::FileStarted { index, name } => ImportEvent::FileStarted {
@@ -214,7 +247,8 @@ pub fn import_batches(
                     },
                     other @ (ImportEvent::Bytes(_) | ImportEvent::NoThumbnail { .. }) => other,
                 })
-            })?;
+            };
+            let report = import_from(library, device, files, &target, cancel, numbered, &|_| {})?;
             before += count;
             // Also when the import stopped: what was copied is annotated.
             let copied = copied_photos(&report);
@@ -345,10 +379,26 @@ fn import_with(
     on_event: &mut dyn FnMut(ImportEvent<'_>),
     after_sync: &dyn Fn(&Path),
 ) -> Result<ImportReport> {
+    import_from(library, None, files, target, cancel, on_event, after_sync)
+}
+
+/// The files are those of `device` when there is one, of the computer
+/// otherwise.
+fn import_from(
+    library: &mut Library,
+    device: Option<&dyn Device>,
+    files: Vec<SourceFile>,
+    target: &AlbumTarget,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(ImportEvent<'_>),
+    after_sync: &dyn Fn(&Path),
+) -> Result<ImportReport> {
     if let Some(name) = target.name() {
         validate_album_name(name)?;
     }
-    refuse_source_inside_drive(&files, library.root())?;
+    if device.is_none() {
+        refuse_source_inside_drive(&files, library.root())?;
+    }
     let needed = files.iter().map(|file| file.size).sum();
     let available = available_space(library.root()).map_err(Error::io(library.root()))?;
     ensure_space(needed, available)?;
@@ -396,7 +446,13 @@ fn import_with(
 
         let same_size = library.find_by_size(source.size)?;
         if !same_size.is_empty() {
-            match hash_file(&source.path) {
+            let hashed = match device {
+                // Fetched once to tell, and once more if it is to be copied:
+                // only for a file of a size the drive already holds.
+                Some(device) => arriving(device, &source).and_then(hash_reader),
+                None => hash_file(&source.path),
+            };
+            match hashed {
                 Ok(hash) => {
                     if let Some(known) = same_size.into_iter().find(|k| k.sha256 == hash) {
                         let outcome = Outcome::AlreadyInLibrary {
@@ -429,15 +485,30 @@ fn import_with(
             Kind::Jpeg | Kind::Heif | Kind::Other => source.name.clone(),
         };
         let (dest_name, renamed) = free_name(folder, &album_dir, &wanted)?;
-        let copied = copy_verified_with(
-            &source.path,
-            &album_dir,
-            &dest_name,
-            source.modified,
-            cancel,
-            &mut |bytes| on_event(ImportEvent::Bytes(bytes)),
-            after_sync,
-        );
+        let copied = match device {
+            Some(device) => arriving(device, &source)
+                .map_err(CopyError::Source)
+                .and_then(|mut arriving| {
+                    copy_verified_from(
+                        &mut arriving,
+                        source.size,
+                        &album_dir,
+                        &dest_name,
+                        source.modified,
+                        cancel,
+                        &mut |bytes| on_event(ImportEvent::Bytes(bytes)),
+                    )
+                }),
+            None => copy_verified_with(
+                &source.path,
+                &album_dir,
+                &dest_name,
+                source.modified,
+                cancel,
+                &mut |bytes| on_event(ImportEvent::Bytes(bytes)),
+                after_sync,
+            ),
+        };
         match copied {
             Ok(sha256) => {
                 mismatches_in_a_row = 0;

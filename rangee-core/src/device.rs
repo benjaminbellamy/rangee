@@ -11,7 +11,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread::JoinHandle;
 use std::time::{Duration, SystemTime};
 
-use crate::metadata::{Shot, shot_in_exif_part};
+use chrono::{DateTime, Local};
+
+use crate::metadata::{Shot, Thumbnail, shot_in_exif_part, thumbnail_in_exif_part};
+use crate::scan::{Kind, SourceFile};
 use crate::{Error, Result};
 
 /// The folders of a storage where phones and cameras keep pictures.
@@ -25,6 +28,13 @@ pub struct DeviceFile {
     pub size: u64,
     /// `None` when the device does not say.
     pub modified: Option<SystemTime>,
+}
+
+impl DeviceFile {
+    /// Where the file is on the device, which is nowhere on the computer.
+    pub fn path(&self) -> PathBuf {
+        PathBuf::from(format!("{}/{}", self.folder, self.name))
+    }
 }
 
 /// Which device this is: what it calls itself, and the serial number that
@@ -47,6 +57,9 @@ pub trait Device {
     fn exif_part(&self, file: &DeviceFile) -> Result<Vec<u8>>;
     /// The whole file, handed over as it arrives.
     fn read<'a>(&'a self, file: &DeviceFile) -> Result<Box<dyn Read + 'a>>;
+    /// Whether the device still holds the file with that size and time.
+    fn still_holds(&self, file: &DeviceFile) -> Result<bool>;
+    fn delete(&self, file: &DeviceFile) -> Result<()>;
 }
 
 /// One folder of the device that holds files, and those files.
@@ -98,6 +111,54 @@ fn is_hidden(name: &str) -> bool {
 /// When and where a photo of the device was taken, as far as it says.
 pub fn shot(device: &dyn Device, file: &DeviceFile) -> Result<Shot> {
     Ok(shot_in_exif_part(&device.exif_part(file)?))
+}
+
+/// The preview a photo of the device carries, when it has one.
+pub fn preview(device: &dyn Device, file: &DeviceFile) -> Result<Option<Thumbnail>> {
+    Ok(thumbnail_in_exif_part(&device.exif_part(file)?))
+}
+
+/// What importing needs to know of one file of the device, as
+/// [`crate::scan::describe`] tells it of a file of the computer. Its path
+/// is where it is on the device, which is nowhere on the computer.
+///
+/// A film is dated by its file: what it says itself may be written at its
+/// end, which only fetching it whole would reach.
+pub fn describe(device: &dyn Device, file: &DeviceFile) -> Result<SourceFile> {
+    let modified = file.modified.ok_or_else(|| {
+        Error::Device(format!(
+            "it does not say when {}/{} was last changed",
+            file.folder, file.name
+        ))
+    })?;
+    let kind = Kind::of(&file.name);
+    let said = match kind {
+        Kind::Jpeg | Kind::Heif | Kind::Raw => shot(device, file)?,
+        Kind::Other => Shot::default(),
+    };
+    Ok(SourceFile {
+        path: file.path(),
+        name: file.name.clone(),
+        size: file.size,
+        modified,
+        kind,
+        taken_at: said
+            .taken_at
+            .unwrap_or_else(|| DateTime::<Local>::from(modified).naive_local()),
+        dated: said.taken_at.is_some(),
+        position: said.position,
+        position_borrowed: false,
+    })
+}
+
+/// The file of a device that [`describe`] told of.
+pub fn described(source: &SourceFile) -> Option<DeviceFile> {
+    Some(DeviceFile {
+        folder: source.path.parent()?.to_str()?.to_string(),
+        name: source.name.clone(),
+        size: source.size,
+        modified: Some(source.modified),
+    })
 }
 
 /// A device seen on a USB port.
@@ -223,6 +284,24 @@ impl Device for Usb {
 
     fn read<'a>(&'a self, file: &DeviceFile) -> Result<Box<dyn Read + 'a>> {
         Ok(Box::new(Arriving::of(self, file)?))
+    }
+
+    /// As far as the device says when asked: the library asking it keeps
+    /// what it learnt of a file, and may answer from that.
+    fn still_holds(&self, file: &DeviceFile) -> Result<bool> {
+        let now = self
+            .files(&file.folder)?
+            .into_iter()
+            .find(|held| held.name == file.name);
+        Ok(now.as_ref() == Some(file))
+    }
+
+    fn delete(&self, file: &DeviceFile) -> Result<()> {
+        self.camera
+            .fs()
+            .delete_file(&file.folder, &file.name)
+            .wait()
+            .map_err(device_error)
     }
 }
 

@@ -11,9 +11,10 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
-use crate::device::{DeviceFile, Who};
+use crate::device::{DeviceFile, Who, described};
 use crate::error::{Error, Result};
 use crate::folder_db::{RANGEE_DIR, write_atomically};
+use crate::import::{ImportReport, Outcome};
 
 const DIR_NAME: &str = "taken";
 /// What stands for the time of a file whose device does not say it.
@@ -89,6 +90,18 @@ pub fn add(root: &Path, who: &Who, files: &[DeviceFile]) -> Result<()> {
     let folder = path.parent().expect("inside the folder of the lists");
     fs::create_dir_all(folder).map_err(Error::io(folder))?;
     write_atomically(&path, &(lines.join("\n") + "\n"))
+}
+
+/// Adds what an import took from a device: the files it copied, and
+/// those the drive already held, which need not be offered again either.
+pub fn add_imported(root: &Path, who: &Who, reports: &[ImportReport]) -> Result<()> {
+    let taken: Vec<DeviceFile> = reports
+        .iter()
+        .flat_map(|report| &report.files)
+        .filter(|file| !matches!(file.outcome, Outcome::Failed { .. }))
+        .filter_map(|file| described(&file.source))
+        .collect();
+    add(root, who, &taken)
 }
 
 #[cfg(test)]

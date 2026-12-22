@@ -11,7 +11,7 @@ use common::{card, import_card, jpeg, jpeg_at, on_card, picture, raf, raf_holdin
 use rangee_core::Error;
 use rangee_core::albums::{Change, OtherSidecarRule, taken_from_other};
 use rangee_core::card_cleanup::{KeepReason, delete_verified_from_card};
-use rangee_core::folder_db::{FileRecord, FolderDb, PositionOrigin, SaidOfFace};
+use rangee_core::folder_db::{FileRecord, FolderDb, PositionOrigin, Said, SaidOfFace};
 use rangee_core::glance::{card_glance, drive_glance};
 use rangee_core::groups::borrow_positions;
 use rangee_core::import::{
@@ -2686,6 +2686,15 @@ fn faces_are_grouped_named_and_corrected_across_albums() {
         .say_of_faces(&keys[..1], &SaidOfFace::SetAside(false), &mut |_, _| {})
         .unwrap();
     assert_eq!(named(&library)[0].name, "Sarah B.");
+    // What was said of the faces of each photo is known to have changed;
+    // naming them is no change to the stars and words of the photo, which
+    // only the one given stars has.
+    let kinds_changed = |album: &Path| -> Vec<Said> {
+        let changed = FolderDb::open_or_create(album).unwrap().changed().unwrap();
+        changed.into_iter().map(|(_, kind, _)| kind).collect()
+    };
+    assert_eq!(kinds_changed(&albums[0]), [Said::Faces]);
+    assert_eq!(kinds_changed(&albums[1]), [Said::Annotations, Said::Faces]);
 }
 
 #[test]

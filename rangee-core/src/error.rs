@@ -66,6 +66,9 @@ pub enum Error {
     #[error("{path}: unknown value {value:?} in database")]
     BadValue { path: PathBuf, value: String },
 
+    #[error("{path}: does not know the kind of change {kind:?}")]
+    Changed { path: PathBuf, kind: String },
+
     #[error("{album}: no photo named {stem:?}")]
     NoSuchPhoto { album: PathBuf, stem: String },
 

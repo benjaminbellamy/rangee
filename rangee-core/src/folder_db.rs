@@ -26,7 +26,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 12;
+const SCHEMA_VERSION: i64 = 13;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -109,6 +109,18 @@ CREATE TABLE IF NOT EXISTS published (
     at       TEXT NOT NULL,
     link     TEXT NOT NULL,
     PRIMARY KEY (photo_id, service)
+);
+";
+// When what the user says of a photo last changed, for each kind of thing
+// said: two copies of a drive that were both worked on are brought together
+// kind by kind, the latest of each winning. A photo without a line for a
+// kind was not changed since that was kept.
+const CHANGED: &str = "
+CREATE TABLE IF NOT EXISTS changed (
+    photo_id INTEGER NOT NULL REFERENCES photos(id),
+    kind     TEXT NOT NULL,
+    at       TEXT NOT NULL,
+    PRIMARY KEY (photo_id, kind)
 );
 ";
 // The faces of each photo that are clear enough to tell whose they are,
@@ -339,6 +351,48 @@ pub(crate) fn face_of(row: &rusqlite::Row, first: usize) -> rusqlite::Result<Opt
     })
 }
 
+/// A kind of thing the user says of a photo, each with its own time of
+/// last change.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Said {
+    /// Stars, label, title, caption and keywords.
+    Annotations,
+    /// Whether its faces are named, refused a name, or set aside.
+    Faces,
+    /// Whether it is marked for the trash.
+    Mark,
+    /// Where it was taken.
+    Position,
+}
+
+impl Said {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Said::Annotations => "annotations",
+            Said::Faces => "faces",
+            Said::Mark => "mark",
+            Said::Position => "position",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Said> {
+        [Said::Annotations, Said::Faces, Said::Mark, Said::Position]
+            .into_iter()
+            .find(|kind| kind.as_str() == text)
+    }
+}
+
+/// Records that a kind of thing said of a photo changed now.
+fn touch(conn: &Connection, stem: &str, kind: Said) -> rusqlite::Result<()> {
+    conn.execute(
+        "INSERT INTO changed (photo_id, kind, at)
+         SELECT id, ?2, ?3 FROM photos WHERE stem = ?1
+         ON CONFLICT (photo_id, kind) DO UPDATE SET at = excluded.at",
+        params![stem, kind.as_str(), now_utc()],
+    )
+    .map(|_| ())
+}
+
 pub fn has_folder_db(album_dir: &Path) -> bool {
     album_dir.join(RANGEE_DIR).join(DB_NAME).is_file()
 }
@@ -358,6 +412,7 @@ impl FolderDb {
             0 => conn
                 .execute_batch(&format!(
                     "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED}
+                     {CHANGED}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -453,11 +508,47 @@ impl FolderDb {
             ))
             .map_err(Error::db(&db_path))?
         }
+        // Up to version 12, nothing was kept of when things were said.
+        if (1..=12).contains(&version) {
+            conn.execute_batch(&format!(
+                "BEGIN; {CHANGED} PRAGMA user_version = 13; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
         Ok(FolderDb {
             conn,
             album_dir: album_dir.to_path_buf(),
             db_path,
         })
+    }
+
+    /// When each kind of thing said of a photo last changed, for the
+    /// photos and the kinds that did, sorted by photo then by kind.
+    pub fn changed(&self) -> Result<Vec<(String, Said, String)>> {
+        self.conn
+            .prepare(
+                "SELECT p.stem, c.kind, c.at FROM changed c JOIN photos p ON p.id = c.photo_id
+                 ORDER BY p.stem, c.kind",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok((row.get(0)?, row.get::<_, String>(1)?, row.get(2)?))
+                    })
+                    .and_then(|rows| {
+                        rows.collect::<rusqlite::Result<Vec<(String, String, String)>>>()
+                    })
+            })
+            .map_err(Error::db(&self.db_path))?
+            .into_iter()
+            .map(|(stem, kind, at)| match Said::parse(&kind) {
+                Some(kind) => Ok((stem, kind, at)),
+                None => Err(Error::Changed {
+                    path: self.db_path.clone(),
+                    kind,
+                }),
+            })
+            .collect()
     }
 
     /// What is said of each photo that has an XMP file, sorted by name.
@@ -853,6 +944,7 @@ impl FolderDb {
                 stem: format!("{stem}, face {rank}"),
             });
         };
+        let before = (face.person.clone(), face.refused.clone(), face.ignored);
         match said {
             SaidOfFace::Is(person) => {
                 face.person = person.trim().to_string();
@@ -882,6 +974,10 @@ impl FolderDb {
                 ],
             )
             .map_err(Error::db(&self.db_path))?;
+        // Saying again what was said is no change.
+        if before != (face.person, face.refused, face.ignored) {
+            touch(&self.conn, stem, Said::Faces).map_err(Error::db(&self.db_path))?;
+        }
         Ok(())
     }
 
@@ -907,6 +1003,7 @@ impl FolderDb {
                         params![stem, rank as i64, refused.join("\n")],
                     )
                     .map_err(Error::db(&self.db_path))?;
+                touch(&self.conn, &stem, Said::Faces).map_err(Error::db(&self.db_path))?;
             }
         }
         Ok(())
@@ -1013,6 +1110,39 @@ impl FolderDb {
                 stem: stem.to_string(),
             });
         };
+        // What was kept, to tell whether the file says something else: a
+        // file written again with the same things is no change.
+        let kept: (u8, String, String, String) = tx
+            .query_row(
+                "SELECT stars, label, title, caption FROM annotations WHERE photo_id = ?1",
+                [id],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .optional()
+            .map_err(Error::db(db_path))?
+            .unwrap_or_default();
+        let kept_words: Vec<String> = tx
+            .prepare("SELECT word FROM keywords WHERE photo_id = ?1 ORDER BY rank")
+            .and_then(|mut statement| {
+                statement
+                    .query_map([id], |row| row.get(0))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(db_path))?;
+        let says = read.as_ref().map_or_else(Default::default, |said| {
+            (
+                (
+                    said.stars,
+                    said.label.map_or("", Label::as_str).to_string(),
+                    said.title.clone(),
+                    said.caption.clone(),
+                ),
+                said.keywords.clone(),
+            )
+        });
+        if says != (kept, kept_words) {
+            touch(&tx, stem, Said::Annotations).map_err(Error::db(db_path))?;
+        }
         tx.execute("DELETE FROM keywords WHERE photo_id = ?1", [id])
             .map_err(Error::db(db_path))?;
         tx.execute("DELETE FROM annotations WHERE photo_id = ?1", [id])
@@ -1140,6 +1270,7 @@ impl FolderDb {
             "described",
             "faces",
             "published",
+            "changed",
         ] {
             tx.execute(
                 &format!(
@@ -1159,11 +1290,15 @@ impl FolderDb {
         let db_path = &self.db_path;
         let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
         for stem in stems {
-            tx.execute(
-                "UPDATE photos SET marked = ?2 WHERE stem = ?1",
-                params![stem, marked],
-            )
-            .map_err(Error::db(db_path))?;
+            let changed = tx
+                .execute(
+                    "UPDATE photos SET marked = ?2 WHERE stem = ?1 AND marked <> ?2",
+                    params![stem, marked],
+                )
+                .map_err(Error::db(db_path))?;
+            if changed > 0 {
+                touch(&tx, stem, Said::Mark).map_err(Error::db(db_path))?;
+            }
         }
         tx.commit().map_err(Error::db(db_path))
     }
@@ -1306,11 +1441,20 @@ impl FolderDb {
         position: Option<(f64, f64)>,
         origin: PositionOrigin,
     ) -> Result<()> {
-        let changed = self
-            .conn
+        if !self.has_photo(stem)? {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: stem.to_string(),
+            });
+        }
+        let db_path = &self.db_path;
+        let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        // Deciding again what was decided is no change.
+        let changed = tx
             .execute(
                 "UPDATE photos SET latitude = ?2, longitude = ?3, position_origin = ?4
-                 WHERE stem = ?1",
+                 WHERE stem = ?1
+                   AND (latitude IS NOT ?2 OR longitude IS NOT ?3 OR position_origin <> ?4)",
                 params![
                     stem,
                     position.map(|(latitude, _)| latitude),
@@ -1318,14 +1462,11 @@ impl FolderDb {
                     origin.as_str(),
                 ],
             )
-            .map_err(Error::db(&self.db_path))?;
-        if changed == 0 {
-            return Err(Error::NoSuchPhoto {
-                album: self.album_dir.clone(),
-                stem: stem.to_string(),
-            });
+            .map_err(Error::db(db_path))?;
+        if changed > 0 {
+            touch(&tx, stem, Said::Position).map_err(Error::db(db_path))?;
         }
-        Ok(())
+        tx.commit().map_err(Error::db(db_path))
     }
 
     /// The days on which the album's photos were taken, as `2026-06-22`.
@@ -1642,8 +1783,133 @@ mod tests {
             folder.checksum().unwrap(),
             to_hex(&Sha256::digest(line.as_bytes()))
         );
+        // Nothing it held is taken for a change.
+        assert!(folder.changed().unwrap().is_empty());
         // And what is new works on it.
         folder.set_marked(&["DSCF0001".to_string()], true).unwrap();
         assert!(folder.files().unwrap()[0].marked);
+        assert_eq!(kinds_changed(&folder), [Said::Mark]);
+    }
+
+    fn kinds_changed(folder: &FolderDb) -> Vec<Said> {
+        let changed = folder.changed().unwrap();
+        changed.into_iter().map(|(_, kind, _)| kind).collect()
+    }
+
+    const LONG_AGO: &str = "2000-01-01T00:00:00Z";
+
+    /// Has every change of the album date from long ago, and tells which
+    /// kinds changed again since, once `again` was done.
+    fn changed_again(folder: &mut FolderDb, again: impl FnOnce(&mut FolderDb)) -> Vec<Said> {
+        folder
+            .conn
+            .execute("UPDATE changed SET at = ?1", [LONG_AGO])
+            .unwrap();
+        again(folder);
+        let changed = folder.changed().unwrap();
+        changed
+            .into_iter()
+            .filter(|(_, _, at)| at != LONG_AGO)
+            .map(|(_, kind, _)| kind)
+            .collect()
+    }
+
+    #[test]
+    fn each_kind_of_thing_said_of_a_photo_keeps_when_it_last_changed() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut folder = FolderDb::open_or_create(dir.path()).unwrap();
+        folder
+            .insert_file(&FileRecord {
+                name: "DSCF0001.JPG".to_string(),
+                stem: "DSCF0001".to_string(),
+                size: 5,
+                mtime: 1786566160,
+                sha256: "abc".to_string(),
+                kind: Kind::Jpeg,
+                taken_at: "2026-08-12T20:22:40".to_string(),
+                dated: true,
+                imported_at: "2026-08-13T00:00:00Z".to_string(),
+                verified_at: None,
+                position: None,
+                position_origin: PositionOrigin::Photo,
+                marked: false,
+            })
+            .unwrap();
+        // A photo nothing was said of has no change.
+        assert!(folder.changed().unwrap().is_empty());
+        let photo = ["DSCF0001".to_string()];
+        let sidecar = dir.path().join(sidecar_name("DSCF0001"));
+        let stars = |stars| Annotations {
+            stars,
+            ..Annotations::default()
+        };
+
+        // Saying nothing new is no change: no mark to take away, no XMP file.
+        folder.set_marked(&photo, false).unwrap();
+        folder.take_sidecar("DSCF0001").unwrap();
+        assert!(folder.changed().unwrap().is_empty());
+
+        folder.set_marked(&photo, true).unwrap();
+        assert_eq!(kinds_changed(&folder), [Said::Mark]);
+        let again = changed_again(&mut folder, |folder| {
+            folder.set_marked(&photo, true).unwrap()
+        });
+        assert!(again.is_empty(), "{again:?}");
+        let again = changed_again(&mut folder, |folder| {
+            folder.set_marked(&photo, false).unwrap()
+        });
+        assert_eq!(again, [Said::Mark]);
+
+        let paris = Some((48.85, 2.35));
+        folder
+            .set_position("DSCF0001", paris, PositionOrigin::ByHand)
+            .unwrap();
+        assert_eq!(kinds_changed(&folder), [Said::Mark, Said::Position]);
+        let again = changed_again(&mut folder, |folder| {
+            folder
+                .set_position("DSCF0001", paris, PositionOrigin::ByHand)
+                .unwrap()
+        });
+        assert!(again.is_empty(), "{again:?}");
+        let again = changed_again(&mut folder, |folder| {
+            folder
+                .set_position("DSCF0001", None, PositionOrigin::Refused)
+                .unwrap()
+        });
+        assert_eq!(again, [Said::Position]);
+
+        write_sidecar(&sidecar, &stars(4)).unwrap();
+        folder.take_sidecar("DSCF0001").unwrap();
+        assert_eq!(
+            kinds_changed(&folder),
+            [Said::Annotations, Said::Mark, Said::Position]
+        );
+        // The file read again, and written again saying the same: no change.
+        let again = changed_again(&mut folder, |folder| {
+            folder.take_sidecar("DSCF0001").unwrap();
+            write_sidecar(&sidecar, &stars(4)).unwrap();
+            folder.take_sidecar("DSCF0001").unwrap();
+        });
+        assert!(again.is_empty(), "{again:?}");
+        let again = changed_again(&mut folder, |folder| {
+            write_sidecar(&sidecar, &stars(2)).unwrap();
+            folder.take_sidecar("DSCF0001").unwrap();
+        });
+        assert_eq!(again, [Said::Annotations]);
+        // The file gone says nothing any more, which is a change.
+        let again = changed_again(&mut folder, |folder| {
+            fs::remove_file(&sidecar).unwrap();
+            folder.take_sidecar("DSCF0001").unwrap();
+        });
+        assert_eq!(again, [Said::Annotations]);
+
+        // A photo that is gone leaves nothing of what changed.
+        folder.remove_photo("DSCF0001").unwrap();
+        assert!(folder.changed().unwrap().is_empty());
+        let orphans: i64 = folder
+            .conn
+            .query_row("SELECT count(*) FROM changed", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(orphans, 0);
     }
 }

@@ -293,6 +293,11 @@ first time the drive is opened and never changed. On the home page, a
 connected drive that holds the same library as the active working drive reads
 "Synced working drive". Nothing syncs two drives yet.
 
+Each album database also keeps when what you say of a photo last changed,
+separately for its annotations, its mark for the trash, its position and
+the names of its faces. Nothing uses these times yet: they are what a sync
+of two drives will compare, kind by kind.
+
 While Rangée works on a drive it leaves a mark there, `.rangee/IN_USE`,
 that names the computer and says since when; the mark goes when the drive
 is made not active, when another is chosen, and when Rangée quits. A drive

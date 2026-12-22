@@ -303,9 +303,10 @@ same network drive at once. A mark left by this computer, after a crash or a
 power cut, is taken back without a question.
 
 Once the address of Immich is set in the settings, the home page also lists
-it, after the drives, as a "Publishing place": its address, whether its key
-is saved, and how many photos of the active working drive were published
-there. Pressing it opens the settings.
+it, after the drives, as a "Publishing place", laid out as a drive: the four
+photos of the active working drive sent there last, its address, whether
+its key is saved, when a photo was last sent and how many were. Pressing it
+opens the settings.
 
 ## Faces
 

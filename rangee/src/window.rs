@@ -2558,18 +2558,43 @@ fn in_use_by(mark: &rangee_core::in_use::InUse) -> String {
     }
 }
 
-/// What the home page says of a place photos are published to: that its
-/// key is missing, which stops everything, or else how many photos of the
-/// active drive were sent there.
-fn publishing_status(key_saved: bool, sent: Option<usize>) -> String {
-    match (key_saved, sent) {
-        (false, _) => tr("No key saved yet"),
-        (true, Some(sent)) => format!(
-            "{sent} {}",
-            ngettext("photo published", "photos published", sent as u32)
-        ),
-        (true, None) => tr("Ready"),
+/// The last two lines of the card of a place photos are published to:
+/// when a photo of the active drive was last sent there, and how many
+/// were. Without an active drive there is nothing to count.
+fn publishing_status(sent: Option<(usize, Option<&str>)>) -> (String, String) {
+    let Some((count, latest)) = sent else {
+        return (tr("No active working drive"), String::new());
+    };
+    let latest = match latest.and_then(local_time) {
+        Some(latest) => format!("{} {latest}", tr("Last sent")),
+        None => tr("Nothing published yet"),
+    };
+    let count = format!(
+        "{count} {}",
+        ngettext("photo published", "photos published", count as u32)
+    );
+    (latest, count)
+}
+
+/// The small pictures of the first four photos of a drive among those
+/// sent, each named by the place of its album and its own name.
+fn sent_covers(
+    root: &Path,
+    sent: &[(String, String, rangee_core::publish::Published)],
+) -> rangee_core::Result<Vec<Thumbnail>> {
+    let mut covers = Vec::new();
+    for (album, photo, _) in sent.iter().take(4) {
+        let pictures = rangee_core::thumbs::ThumbStore::open_or_create(&root.join(album))?;
+        // A photo known to have no picture keeps an empty one.
+        if let Some(jpeg) = pictures.get(photo)?.filter(|jpeg| !jpeg.is_empty()) {
+            covers.push(Thumbnail {
+                jpeg,
+                orientation: 1,
+                photo_size: None,
+            });
+        }
     }
+    Ok(covers)
 }
 
 /// What the home page says a working drive is. One that holds the same
@@ -9195,10 +9220,16 @@ impl Ui {
         let immich = self.settings.immich_address();
         if !immich.is_empty() {
             let sent = state.library.as_ref().map(|library| {
-                self.checked(library.published())
-                    .iter()
-                    .filter(|(_, _, published)| published.service == rangee_core::immich::NAME)
-                    .count()
+                let mut sent = self.checked(library.published());
+                sent.retain(|(_, _, published)| published.service == rangee_core::immich::NAME);
+                // The latest sent first: theirs are the pictures shown.
+                sent.sort_by(|a, b| b.2.at.cmp(&a.2.at));
+                let covers = self.checked(sent_covers(library.root(), &sent));
+                (
+                    sent.len(),
+                    sent.first().map(|latest| latest.2.at.clone()),
+                    covers,
+                )
             });
             wall.insert(
                 &self.publishing_card("Immich", &immich, self.settings.immich_key_saved(), sent),
@@ -9257,15 +9288,17 @@ impl Ui {
         self.home.append(&links);
     }
 
-    /// The card of a place photos are published to: its name, its address,
-    /// whether its key is kept, and how many photos of the active drive
-    /// were sent there. Pressing it opens the settings, where it is set up.
+    /// The card of a place photos are published to, laid out as the card
+    /// of a drive: the latest photos of the active drive sent there, its
+    /// name, its address, whether its key is kept, when a photo was last
+    /// sent and how many were. Pressing it opens the settings, where it is
+    /// set up.
     fn publishing_card(
         &self,
         name: &str,
         address: &str,
         key_saved: bool,
-        sent: Option<usize>,
+        sent: Option<(usize, Option<String>, Vec<Thumbnail>)>,
     ) -> gtk::Button {
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
         for margin in [
@@ -9279,6 +9312,8 @@ impl Ui {
         let kind = card_line(&tr("Publishing place"), Some("heading"));
         kind.set_margin_bottom(6);
         words.append(&kind);
+        let covers = sent.as_ref().map_or(&[][..], |(_, _, covers)| covers);
+        words.append(&self.cover_tiles(covers, name));
         let identity = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         let icon = gtk::Image::from_icon_name("rangee-network-drive-symbolic");
         icon.set_pixel_size(DRIVE_ICON_SIZE);
@@ -9289,10 +9324,24 @@ impl Ui {
         let path = card_line(address, Some("caption"));
         path.add_css_class("dim-label");
         named.append(&path);
+        named.append(&card_line(
+            &if key_saved {
+                tr("Key saved")
+            } else {
+                tr("No key saved yet")
+            },
+            None,
+        ));
         identity.append(&named);
+        identity.set_margin_top(6);
         identity.set_margin_bottom(8);
         words.append(&identity);
-        words.append(&card_line(&publishing_status(key_saved, sent), None));
+        let (latest, count) = publishing_status(
+            sent.as_ref()
+                .map(|(count, latest, _)| (*count, latest.as_deref())),
+        );
+        words.append(&card_line(&latest, None));
+        words.append(&card_line(&count, None));
 
         let press = gtk::Button::new();
         press.set_child(Some(&words));
@@ -9371,25 +9420,27 @@ impl Ui {
         self.slide_style.load_from_string(&rules);
     }
 
-    fn home_card(&self, item: HomeItem, glance: Option<&Result<Glance, String>>) -> gtk::Overlay {
-        let known = glance.and_then(|glance| glance.as_ref().ok());
+    /// The four pictures of a card of the home page: those given, then
+    /// empty squares. `of` names the card in the log when one cannot be shown.
+    fn cover_tiles(&self, covers: &[Thumbnail], of: &str) -> gtk::Grid {
         let tiles = gtk::Grid::new();
         tiles.set_row_spacing(TILE_GAP as u32);
         tiles.set_column_spacing(TILE_GAP as u32);
         for index in 0..4 {
-            let preview = known.and_then(|glance| glance.covers.get(index)).map(cover);
+            let preview = covers.get(index).map(cover);
             let tile: gtk::Widget = match preview {
                 Some(Ok(texture)) => {
-                    let picture = gtk::Picture::for_paintable(&texture);
-                    picture.set_can_shrink(true);
-                    picture.set_content_fit(gtk::ContentFit::Cover);
+                    // Drawn at the size of the square whatever its own:
+                    // a larger picture must not widen the card.
+                    let picture = gtk::Image::from_paintable(Some(&texture));
+                    picture.set_pixel_size(TILE_SIZE);
                     // The rounded corners clip the picture.
                     picture.set_overflow(gtk::Overflow::Hidden);
                     picture.upcast()
                 }
                 other => {
                     if let Some(Err(error)) = other {
-                        self.log_line(&format!("{}: {error}", item.root.display()));
+                        self.log_line(&format!("{of}: {error}"));
                     }
                     let empty = gtk::Image::from_icon_name("image-x-generic-symbolic");
                     empty.set_pixel_size(TILE_SIZE / 4);
@@ -9402,6 +9453,15 @@ impl Ui {
             tile.set_size_request(TILE_SIZE, TILE_SIZE);
             tiles.attach(&tile, (index % 2) as i32, (index / 2) as i32, 1, 1);
         }
+        tiles
+    }
+
+    fn home_card(&self, item: HomeItem, glance: Option<&Result<Glance, String>>) -> gtk::Overlay {
+        let known = glance.and_then(|glance| glance.as_ref().ok());
+        let tiles = self.cover_tiles(
+            known.map_or(&[], |glance| &glance.covers),
+            &item.root.display().to_string(),
+        );
 
         let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         let icon = gtk::Image::from_icon_name(item.icon);
@@ -12701,11 +12761,21 @@ mod tests {
     }
 
     #[test]
-    fn a_publishing_place_says_its_key_is_missing_or_what_was_sent() {
-        assert_eq!(publishing_status(false, Some(3)), "No key saved yet");
-        assert_eq!(publishing_status(true, Some(1)), "1 photo published");
-        assert_eq!(publishing_status(true, Some(12)), "12 photos published");
-        assert_eq!(publishing_status(true, None), "Ready");
+    fn a_publishing_place_says_when_a_photo_was_last_sent_and_how_many_were() {
+        let (latest, count) = publishing_status(Some((12, Some("2026-12-21T12:00:00Z"))));
+        assert!(latest.starts_with("Last sent 2026-12-2"), "{latest}");
+        assert_eq!(count, "12 photos published");
+        assert_eq!(
+            publishing_status(Some((0, None))),
+            (
+                "Nothing published yet".to_string(),
+                "0 photos published".to_string()
+            )
+        );
+        assert_eq!(
+            publishing_status(None),
+            ("No active working drive".to_string(), String::new())
+        );
     }
 
     #[test]

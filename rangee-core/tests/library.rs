@@ -4300,3 +4300,123 @@ fn a_folder_at_the_root_that_is_not_an_album_is_left_alone() {
         "mine"
     );
 }
+
+#[test]
+fn an_album_keeps_what_took_each_photo_through_moves_and_the_trash() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            (
+                "DSCF0001.JPG",
+                common::jpeg_taken_with(
+                    "2026:08:14 10:00:00",
+                    ("FUJIFILM", "X-T4"),
+                    "XF23mmF2 R WR",
+                    400,
+                ),
+            ),
+            // Says when it was taken and nothing of what took it.
+            ("DSCF0002.JPG", jpeg("2026:08:14 10:05:00", b"two")),
+        ],
+    );
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    let tour = target(2026, 8, "Tour");
+    import_card(&mut library, &card_root, &tour);
+    let taken = |album: &str| -> Vec<(String, rangee_core::metadata::HowTaken)> {
+        FolderDb::open_or_create(&root.join(album))
+            .unwrap()
+            .how_taken()
+            .unwrap()
+    };
+    let with_the_camera = rangee_core::metadata::HowTaken {
+        camera: Some("FUJIFILM X-T4".to_string()),
+        lens: Some("XF23mmF2 R WR".to_string()),
+        iso: Some(400),
+        ..Default::default()
+    };
+    let first = ["DSCF0001".to_string()];
+
+    assert_eq!(
+        taken("2026/2026-08 Tour"),
+        [("DSCF0001".to_string(), with_the_camera.clone())]
+    );
+
+    library.move_photos(&tour, &first, Some("Best")).unwrap();
+    assert!(taken("2026/2026-08 Tour").is_empty());
+    assert_eq!(
+        taken("2026/2026-08 Best"),
+        [("DSCF0001".to_string(), with_the_camera.clone())]
+    );
+
+    let best = target(2026, 8, "Best");
+    library.mark_photos(&best, &first, true).unwrap();
+    library.trash_marked(&best, "2026-08-20T10:00:00Z").unwrap();
+    assert!(taken("2026/2026-08 Best").is_empty());
+    library.restore_photos(&best, &first).unwrap();
+    assert_eq!(
+        taken("2026/2026-08 Best"),
+        [("DSCF0001".to_string(), with_the_camera)]
+    );
+}
+
+#[test]
+fn photos_are_found_by_what_took_them_and_cameras_are_counted() {
+    let dir = tempfile::tempdir().unwrap();
+    let taken_with = |minute: u8, camera: (&str, &str), lens: &str, iso: u16| {
+        let date = format!("2026:08:14 10:{minute:02}:00");
+        common::jpeg_taken_with(&date, camera, lens, iso)
+    };
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            (
+                "A.JPG",
+                taken_with(1, ("FUJIFILM", "X-T3"), "XF23mmF2 R WR", 200),
+            ),
+            (
+                "B.JPG",
+                taken_with(2, ("FUJIFILM", "X-T30"), "XF35mmF1.4 R", 3200),
+            ),
+            ("C.JPG", taken_with(3, ("samsung", "SM-S926U1"), "", 50)),
+            ("D.JPG", jpeg("2026:08:14 10:04:00", b"four")),
+        ],
+    );
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    import_card(&mut library, &card_root, &target(2026, 8, "Tour"));
+    let found = |library: &Library, typed: &str| -> Vec<String> {
+        let search = rangee_core::search::Search::parse(typed).unwrap();
+        let photos = library.photos_matching(&search).unwrap();
+        photos.into_iter().map(|photo| photo.stem).collect()
+    };
+    let check = |library: &Library| {
+        assert_eq!(found(library, "camera:x-t3"), ["A", "B"]);
+        assert_eq!(found(library, "camera:=\"fujifilm x-t3\""), ["A"]);
+        assert_eq!(found(library, "camera:SAMSUNG"), ["C"]);
+        assert_eq!(found(library, "camera:none"), ["D"]);
+        assert_eq!(found(library, "lens:35mm"), ["B"]);
+        assert_eq!(found(library, "iso:200"), ["A"]);
+        assert_eq!(found(library, "iso:200+"), ["A", "B"]);
+        assert_eq!(found(library, "iso:0-200"), ["A", "C"]);
+        assert_eq!(found(library, "camera:fujifilm iso:1600+"), ["B"]);
+        assert!(found(library, "flash:yes").is_empty());
+        assert_eq!(
+            library.cameras().unwrap(),
+            (
+                vec![
+                    ("FUJIFILM X-T3".to_string(), 1),
+                    ("FUJIFILM X-T30".to_string(), 1),
+                    ("samsung SM-S926U1".to_string(), 1),
+                ],
+                1
+            )
+        );
+    };
+
+    // As the import left the master, then as it reads the albums again.
+    check(&library);
+    library.rebuild().unwrap();
+    check(&library);
+}

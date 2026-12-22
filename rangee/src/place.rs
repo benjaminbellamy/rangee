@@ -68,16 +68,18 @@ pub enum Section {
     Places,
     Keywords,
     People,
+    Cameras,
 }
 
 impl Section {
-    const ALL: [Section; 6] = [
+    const ALL: [Section; 7] = [
         Section::Folders,
         Section::Albums,
         Section::Dates,
         Section::Places,
         Section::Keywords,
         Section::People,
+        Section::Cameras,
     ];
 
     /// The icon beside the name of the category.
@@ -89,6 +91,7 @@ impl Section {
             Section::Places => "web-browser-symbolic",
             Section::Keywords => "rangee-keyword-symbolic",
             Section::People => "system-users-symbolic",
+            Section::Cameras => "camera-photo-symbolic",
         }
     }
 
@@ -100,6 +103,7 @@ impl Section {
             Section::Places => "places",
             Section::Keywords => "keywords",
             Section::People => "people",
+            Section::Cameras => "cameras",
         }
     }
 }

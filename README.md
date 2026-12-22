@@ -138,6 +138,20 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   match them all. Quotes keep several words together
   (`"jardin des plantes"`). Words match whatever the case of their
   unaccented letters. A search is a page like another: it can be bookmarked.
+- **What took each photo.** At import Rangée keeps what each photo says of
+  the camera (maker and model), the lens, the focal length, the aperture,
+  the exposure time, the ISO and the flash. The left panel has a Cameras
+  section: each camera with its photos, which is how photos of a phone are
+  told from those of a camera, then the photos and films that name no
+  camera. The same can be typed in the location field, together with the
+  other search terms: `camera:x-t4` (part of the name), `camera:="FUJIFILM
+  X-T3"` (that name and no other, where `camera:x-t3` also finds an X-T30),
+  `camera:none`, `lens:23mm`, `iso:400`, `iso:3200+` (3200 or more),
+  `iso:100-400`, `focal:23-35` (millimetres), `aperture:2.8`,
+  `exposure:1/250` (seconds; `exposure:0-1/1000` for 1/1000 s or shorter)
+  and `flash:yes` or `flash:no`. Films say nothing of what took them yet,
+  and photos imported before this was kept say nothing until they are
+  imported again.
 - **Throw photos away in two steps.** Delete or Backspace marks the selected
   photos (red frame and a trash icon; the same key takes the mark away,
   and "Unmark all" takes every mark of the page away), and

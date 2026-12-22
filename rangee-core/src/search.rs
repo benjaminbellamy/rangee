@@ -1,11 +1,12 @@
 //! What is typed to find photos by what is said of them: stars, colour
-//! label, people, and words of their keywords, title or caption.
+//! label, people, words of their keywords, title or caption, and what took
+//! them.
 
 use crate::xmp::{Label, MOST_STARS};
 use crate::{Error, Result};
 
 /// One thing a photo must match.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Term {
     /// `stars:4`: exactly that many stars.
     Stars(u8),
@@ -19,10 +20,72 @@ pub enum Term {
     /// A word, or several between quotes: a keyword of the photo, or part
     /// of its title, of its caption or of the name of someone it shows.
     Word(String),
+    /// `camera:x-t4`: part of the maker and model of what took the photo,
+    /// or `camera:none` for a photo that does not say what took it.
+    Camera(Option<String>),
+    /// `camera:="FUJIFILM X-T3"`: that maker and model and no other, where
+    /// `camera:x-t3` would also find an X-T30.
+    CameraIs(String),
+    /// `lens:23mm`: part of the name of the lens.
+    Lens(String),
+    /// `iso:400`, `iso:3200+` or `iso:100-400`: a setting from the first
+    /// number to the second, both included.
+    Setting(Setting, f64, f64),
+    /// `flash:yes` or `flash:no`.
+    Flash(bool),
+}
+
+/// A number a camera writes of how a photo was taken.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Setting {
+    /// `iso:`.
+    Iso,
+    /// `focal:`, the focal length in millimetres.
+    Focal,
+    /// `aperture:`, the f-number.
+    Aperture,
+    /// `exposure:`, the exposure time in seconds, as in `exposure:1/250`.
+    Exposure,
+}
+
+impl Setting {
+    fn of(key: &str) -> Option<Setting> {
+        match key {
+            "iso" => Some(Setting::Iso),
+            "focal" => Some(Setting::Focal),
+            "aperture" => Some(Setting::Aperture),
+            "exposure" => Some(Setting::Exposure),
+            _ => None,
+        }
+    }
+}
+
+/// A number as it is typed for a setting: `400`, `2.8` or `1/250`.
+fn number(text: &str) -> Option<f64> {
+    let value = match text.split_once('/') {
+        Some((over, under)) => over.parse::<f64>().ok()? / under.parse::<f64>().ok()?,
+        None => text.parse::<f64>().ok()?,
+    };
+    (value.is_finite() && value >= 0.0).then_some(value)
+}
+
+/// From which number to which a setting is looked for: `400` is that
+/// number alone, `3200+` that or more, `100-400` from one to the other.
+fn range(value: &str) -> Option<(f64, f64)> {
+    if let Some(least) = value.strip_suffix('+') {
+        return Some((number(least)?, f64::MAX));
+    }
+    match value.split_once('-') {
+        Some((least, most)) => {
+            let (least, most) = (number(least)?, number(most)?);
+            (least <= most).then_some((least, most))
+        }
+        None => number(value).map(|only| (only, only)),
+    }
 }
 
 /// What a photo must match: every term.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Search {
     pub terms: Vec<Term>,
 }
@@ -100,6 +163,30 @@ fn term(word: &str) -> Result<Term> {
             .map(|label| Term::Label(Some(label)))
             .ok_or_else(|| bad(word, "a label is red, yellow, green, blue, purple or none")),
         "person" if !value.trim().is_empty() => Ok(Term::Person(value.trim().to_string())),
+        "camera" if value.eq_ignore_ascii_case("none") => Ok(Term::Camera(None)),
+        "camera" if !value.trim().is_empty() => Ok(match value.strip_prefix('=') {
+            Some(whole) if !whole.trim().is_empty() => Term::CameraIs(whole.trim().to_string()),
+            _ => Term::Camera(Some(value.trim().to_string())),
+        }),
+        "lens" if !value.trim().is_empty() => Ok(Term::Lens(value.trim().to_string())),
+        "flash" => match value.to_ascii_lowercase().as_str() {
+            "yes" => Ok(Term::Flash(true)),
+            "no" => Ok(Term::Flash(false)),
+            _ => Err(bad(word, "the flash is yes or no")),
+        },
+        key if Setting::of(key).is_some() => {
+            let (least, most) = range(value).ok_or_else(|| {
+                bad(
+                    word,
+                    "a setting is a number, as in iso:400, iso:3200+, focal:23-35 or exposure:1/250",
+                )
+            })?;
+            Ok(Term::Setting(
+                Setting::of(key).expect("just checked"),
+                least,
+                most,
+            ))
+        }
         // Any other word with a colon is a word like another.
         _ => Ok(Term::Word(word.to_string())),
     }
@@ -140,6 +227,31 @@ mod tests {
     }
 
     #[test]
+    fn what_took_a_photo_is_looked_for_by_name_and_by_numbers() {
+        assert_eq!(
+            Search::parse(
+                "camera:x-t4 Camera:NONE camera:=\"FUJIFILM X-T3\" lens:23mm flash:yes \
+                 iso:400 iso:3200+ focal:23-35 aperture:2.8 exposure:1/250 camera:"
+            )
+            .unwrap()
+            .terms,
+            [
+                Term::Camera(Some("x-t4".to_string())),
+                Term::Camera(None),
+                Term::CameraIs("FUJIFILM X-T3".to_string()),
+                Term::Lens("23mm".to_string()),
+                Term::Flash(true),
+                Term::Setting(Setting::Iso, 400.0, 400.0),
+                Term::Setting(Setting::Iso, 3200.0, f64::MAX),
+                Term::Setting(Setting::Focal, 23.0, 35.0),
+                Term::Setting(Setting::Aperture, 2.8, 2.8),
+                Term::Setting(Setting::Exposure, 0.004, 0.004),
+                Term::Word("camera:".to_string()),
+            ]
+        );
+    }
+
+    #[test]
     fn quotes_keep_several_words_together() {
         assert_eq!(
             Search::parse("  \"jardin des plantes\"  12:30 ")
@@ -160,6 +272,11 @@ mod tests {
             "stars:",
             "stars:four",
             "label:pink",
+            "iso:high",
+            "iso:400-100",
+            "focal:",
+            "exposure:1/",
+            "flash:maybe",
             "\"open",
             "  ",
         ] {

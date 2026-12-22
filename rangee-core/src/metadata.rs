@@ -156,23 +156,11 @@ pub fn read_details(path: &Path) -> io::Result<Details> {
         return Ok(Details::default());
     };
     let field = |tag| exif.get_field(tag, exif::In::PRIMARY);
-    let text = |tag| -> Option<String> {
-        let exif::Value::Ascii(ref values) = field(tag)?.value else {
-            return None;
-        };
-        let text = std::str::from_utf8(values.first()?).ok()?.trim();
-        (!text.is_empty()).then(|| text.to_string())
-    };
+    let text = |tag| text_of(&exif, tag);
     let measure = |tag| field(tag).map(|field| field.display_value().with_unit(&exif).to_string());
     let number = |tag| field(tag).and_then(|field| field.value.get_uint(0));
-    let camera = match (text(exif::Tag::Make), text(exif::Tag::Model)) {
-        // Some makers repeat their name in the model.
-        (Some(make), Some(model)) if model.starts_with(&make) => Some(model),
-        (Some(make), Some(model)) => Some(format!("{make} {model}")),
-        (make, model) => make.or(model),
-    };
     Ok(Details {
-        camera,
+        camera: camera(&exif),
         lens: text(exif::Tag::LensModel),
         focal_length: measure(exif::Tag::FocalLength),
         aperture: measure(exif::Tag::FNumber),
@@ -183,6 +171,72 @@ pub fn read_details(path: &Path) -> io::Result<Details> {
         flash_fired: number(exif::Tag::Flash).map(|flash| flash & 1 == 1),
         size: number(exif::Tag::PixelXDimension).zip(number(exif::Tag::PixelYDimension)),
         position: position(&exif),
+    })
+}
+
+fn text_of(exif: &exif::Exif, tag: exif::Tag) -> Option<String> {
+    let exif::Value::Ascii(ref values) = exif.get_field(tag, exif::In::PRIMARY)?.value else {
+        return None;
+    };
+    let text = std::str::from_utf8(values.first()?).ok()?.trim();
+    (!text.is_empty()).then(|| text.to_string())
+}
+
+/// Maker and model of what took the photo.
+fn camera(exif: &exif::Exif) -> Option<String> {
+    match (
+        text_of(exif, exif::Tag::Make),
+        text_of(exif, exif::Tag::Model),
+    ) {
+        // Some makers repeat their name in the model.
+        (Some(make), Some(model)) if model.starts_with(&make) => Some(model),
+        (Some(make), Some(model)) => Some(format!("{make} {model}")),
+        (make, model) => make.or(model),
+    }
+}
+
+/// What took a photo and how it was set, as names to look for and numbers
+/// to compare. Each is `None` when the file does not say.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct HowTaken {
+    /// Maker and model.
+    pub camera: Option<String>,
+    pub lens: Option<String>,
+    /// In millimetres.
+    pub focal_length: Option<f64>,
+    /// The f-number: 2.8 for f/2.8.
+    pub aperture: Option<f64>,
+    /// In seconds.
+    pub exposure_time: Option<f64>,
+    pub iso: Option<u32>,
+    pub flash_fired: Option<bool>,
+}
+
+/// What a photo file says of what took it; all `None` for a file without
+/// an EXIF block. Only failures to read the file are errors.
+pub fn read_how_taken(path: &Path) -> io::Result<HowTaken> {
+    let Some(exif) = read_exif(path)? else {
+        return Ok(HowTaken::default());
+    };
+    let field = |tag| exif.get_field(tag, exif::In::PRIMARY);
+    let fraction = |tag| -> Option<f64> {
+        let exif::Value::Rational(ref parts) = field(tag)?.value else {
+            return None;
+        };
+        let part = parts.first()?;
+        // A fraction over zero is what a camera writes for "not known".
+        (part.denom != 0).then(|| part.to_f64())
+    };
+    let number = |tag| field(tag).and_then(|field| field.value.get_uint(0));
+    Ok(HowTaken {
+        camera: camera(&exif),
+        lens: text_of(&exif, exif::Tag::LensModel),
+        focal_length: fraction(exif::Tag::FocalLength),
+        aperture: fraction(exif::Tag::FNumber),
+        exposure_time: fraction(exif::Tag::ExposureTime),
+        iso: number(exif::Tag::PhotographicSensitivity),
+        // The lowest bit says whether it fired; the others, how.
+        flash_fired: number(exif::Tag::Flash).map(|flash| flash & 1 == 1),
     })
 }
 
@@ -471,6 +525,50 @@ mod tests {
                 position: None,
             }
         );
+    }
+
+    #[test]
+    fn how_a_photo_was_taken_is_read_as_names_and_numbers() {
+        use exif::{Field, In, Rational, Tag, Value};
+        let field = |tag, value| Field {
+            tag,
+            ifd_num: In::PRIMARY,
+            value,
+        };
+        let ratio = |num, denom| Value::Rational(vec![Rational { num, denom }]);
+        let fields = [
+            field(Tag::Make, Value::Ascii(vec![b"FUJIFILM".to_vec()])),
+            field(Tag::Model, Value::Ascii(vec![b"X-T4".to_vec()])),
+            field(
+                Tag::LensModel,
+                Value::Ascii(vec![b"XF23mmF2 R WR".to_vec()]),
+            ),
+            field(Tag::ExposureTime, ratio(1, 250)),
+            field(Tag::FNumber, ratio(28, 10)),
+            field(Tag::PhotographicSensitivity, Value::Short(vec![400])),
+            field(Tag::Flash, Value::Short(vec![9])),
+            // Not known, as some cameras write it.
+            field(Tag::FocalLength, ratio(0, 0)),
+        ];
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.jpg");
+        std::fs::write(&path, jpeg_with_fields(&fields)).unwrap();
+        let silent = dir.path().join("notes.txt");
+        std::fs::write(&silent, b"not a photo").unwrap();
+
+        assert_eq!(
+            read_how_taken(&path).unwrap(),
+            HowTaken {
+                camera: Some("FUJIFILM X-T4".to_string()),
+                lens: Some("XF23mmF2 R WR".to_string()),
+                focal_length: None,
+                aperture: Some(2.8),
+                exposure_time: Some(0.004),
+                iso: Some(400),
+                flash_fired: Some(true),
+            }
+        );
+        assert_eq!(read_how_taken(&silent).unwrap(), HowTaken::default());
     }
 
     #[test]

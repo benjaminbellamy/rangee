@@ -469,6 +469,10 @@ fn import_with(
                     marked: false,
                 };
                 folder.insert_file(&record)?;
+                // The copy was just read back: reading it again costs little.
+                if let Some(taken) = folder.note_how_taken(&record)? {
+                    library.keep_how_taken(*album_id, &record.stem, &taken)?;
+                }
                 library.add_file(*album_id, &record)?;
                 // The copy was just read back, so reading it again costs
                 // little. One small picture per photo: the first of its

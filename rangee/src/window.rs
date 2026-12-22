@@ -2244,6 +2244,29 @@ fn person_photos(name: &str) -> Place {
 /// with their faces counted and a "?" when more may be theirs, then the
 /// groups of faces nobody named that hold several, the faces like no
 /// other together, and those set aside.
+/// The lines of the cameras in the left panel: each camera with the photos
+/// it took, then the photos and films that do not say what took them. No
+/// line at all while no photo says what took it.
+fn camera_lines(cameras: &[(String, u64)], silent: u64) -> Vec<Line> {
+    let mut lines: Vec<Line> = cameras
+        .iter()
+        .map(|(camera, photos)| {
+            // The whole name: an X-T3 is not an X-T30.
+            let search = Place::Search(format!("camera:=\"{camera}\""));
+            Line::counted(camera.clone(), *photos, search, 0)
+        })
+        .collect();
+    if !lines.is_empty() && silent > 0 {
+        lines.push(Line::counted(
+            tr("No camera said"),
+            silent,
+            Place::Search("camera:none".to_string()),
+            0,
+        ));
+    }
+    lines
+}
+
 fn people_lines(people: &People) -> Vec<Line> {
     let face_line = |label: String, faces: usize, set: FaceSet| {
         Line::counted(label, faces as u64, Place::Faces(set), 0)
@@ -10245,6 +10268,14 @@ impl Ui {
         if !people.is_empty() {
             categories.push((Section::People, tr("People"), people));
         }
+        let (cameras, silent) = match &self.state.borrow().library {
+            Some(library) => self.checked(library.cameras()),
+            None => Default::default(),
+        };
+        let cameras = camera_lines(&cameras, silent);
+        if !cameras.is_empty() {
+            categories.push((Section::Cameras, tr("Cameras"), cameras));
+        }
         let mut lines = panel_lines(categories, &self.folded());
         // The people have a page of their own, which their heading opens.
         if let Some(heading) = lines
@@ -11776,6 +11807,36 @@ mod tests {
         assert_eq!(selected_text(0), None);
         assert_eq!(selected_text(1), None);
         assert_eq!(selected_text(12).as_deref(), Some("12 selected"));
+    }
+
+    #[test]
+    fn cameras_are_listed_with_their_photos_then_what_says_no_camera() {
+        let cameras = [
+            ("FUJIFILM X-T3".to_string(), 120),
+            ("samsung SM-S926U1".to_string(), 40),
+        ];
+        let lines: Vec<(String, Option<u64>, Option<Place>)> = camera_lines(&cameras, 7)
+            .into_iter()
+            .map(|line| (line.label, line.photos, line.place))
+            .collect();
+        let line = |label: &str, photos: u64, search: &str| {
+            (
+                label.to_string(),
+                Some(photos),
+                Some(Place::Search(search.to_string())),
+            )
+        };
+        assert_eq!(
+            lines,
+            [
+                line("FUJIFILM X-T3", 120, "camera:=\"FUJIFILM X-T3\""),
+                line("samsung SM-S926U1", 40, "camera:=\"samsung SM-S926U1\""),
+                line("No camera said", 7, "camera:none"),
+            ]
+        );
+        // Nothing to tell apart on a drive where no photo says what took it.
+        assert!(camera_lines(&[], 7).is_empty());
+        assert_eq!(camera_lines(&cameras, 0).len(), 2);
     }
 
     #[test]

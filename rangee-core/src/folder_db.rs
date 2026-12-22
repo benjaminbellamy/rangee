@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use crate::describe::Described;
 use crate::faces::{ClearFace, FaceMeasures, SIGNATURE_LENGTH, Signature};
 use crate::hash::to_hex;
+use crate::metadata::{HowTaken, read_how_taken};
 use crate::names::{RAW_DIR, in_raw_dir};
 use crate::publish::Published;
 use crate::quality::{self, Measures};
@@ -26,7 +27,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 15;
+const SCHEMA_VERSION: i64 = 16;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -128,6 +129,20 @@ CREATE TABLE IF NOT EXISTS changed (
 // when: without it, bringing two copies of a drive together would take a
 // file one of them no longer holds for one it never had, and put it back.
 // A file that comes back is no longer gone.
+// What took each photo and how it was set, as its files say: names to look
+// for and numbers to compare. A photo whose files say nothing has no line.
+const HOW_TAKEN: &str = "
+CREATE TABLE IF NOT EXISTS how_taken (
+    photo_id      INTEGER PRIMARY KEY REFERENCES photos(id),
+    camera        TEXT,
+    lens          TEXT,
+    focal_length  REAL,
+    aperture      REAL,
+    exposure_time REAL,
+    iso           INTEGER,
+    flash         INTEGER
+);
+";
 const GONE: &str = "
 CREATE TABLE IF NOT EXISTS gone (
     sha256 TEXT NOT NULL,
@@ -434,7 +449,7 @@ impl FolderDb {
             0 => conn
                 .execute_batch(&format!(
                     "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED}
-                     {CHANGED} {GONE}
+                     {CHANGED} {GONE} {HOW_TAKEN}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -564,11 +579,96 @@ impl FolderDb {
             conn.execute_batch(&format!("BEGIN; {GONE} PRAGMA user_version = 14; COMMIT;"))
                 .map_err(Error::db(&db_path))?
         }
+        // Up to version 15, nothing was kept of what took the photos:
+        // those it held say nothing until they are imported again.
+        if (1..=15).contains(&version) {
+            conn.execute_batch(&format!(
+                "BEGIN; {HOW_TAKEN} PRAGMA user_version = 16; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
         Ok(FolderDb {
             conn,
             album_dir: album_dir.to_path_buf(),
             db_path,
         })
+    }
+
+    /// What took each photo that says so, sorted by name.
+    pub fn how_taken(&self) -> Result<Vec<(String, HowTaken)>> {
+        self.how_taken_where("")
+    }
+
+    pub(crate) fn how_taken_of(&self, stem: &str) -> Result<Option<HowTaken>> {
+        Ok(self.how_taken_where(stem)?.pop().map(|(_, taken)| taken))
+    }
+
+    /// Of the photo of that name, or of all for an empty name.
+    fn how_taken_where(&self, stem: &str) -> Result<Vec<(String, HowTaken)>> {
+        let mut statement = self
+            .conn
+            .prepare(
+                "SELECT stem, camera, lens, focal_length, aperture, exposure_time, iso, flash
+                 FROM how_taken JOIN photos ON photos.id = photo_id
+                 WHERE ?1 = '' OR stem = ?1 ORDER BY stem",
+            )
+            .map_err(Error::db(&self.db_path))?;
+        let rows = statement
+            .query_map([stem], |row| {
+                Ok((
+                    row.get(0)?,
+                    HowTaken {
+                        camera: row.get(1)?,
+                        lens: row.get(2)?,
+                        focal_length: row.get(3)?,
+                        aperture: row.get(4)?,
+                        exposure_time: row.get(5)?,
+                        iso: row.get(6)?,
+                        flash_fired: row.get(7)?,
+                    },
+                ))
+            })
+            .map_err(Error::db(&self.db_path))?;
+        rows.collect::<rusqlite::Result<_>>()
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Keeps what took a photo, unless that is already kept or there is
+    /// nothing to keep: the files of one photo say the same.
+    pub(crate) fn keep_how_taken(&mut self, stem: &str, taken: &HowTaken) -> Result<()> {
+        if *taken == HowTaken::default() {
+            return Ok(());
+        }
+        self.conn
+            .execute(
+                "INSERT OR IGNORE INTO how_taken
+                     (photo_id, camera, lens, focal_length, aperture, exposure_time, iso, flash)
+                 SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8 FROM photos WHERE stem = ?1",
+                params![
+                    stem,
+                    taken.camera,
+                    taken.lens,
+                    taken.focal_length,
+                    taken.aperture,
+                    taken.exposure_time,
+                    taken.iso,
+                    taken.flash_fired,
+                ],
+            )
+            .map_err(Error::db(&self.db_path))?;
+        Ok(())
+    }
+
+    /// Reads in a file of the album what took its photo, keeps it, and
+    /// returns it when the file says something.
+    pub(crate) fn note_how_taken(&mut self, file: &FileRecord) -> Result<Option<HowTaken>> {
+        if file.kind == Kind::Other {
+            return Ok(None);
+        }
+        let path = self.album_dir.join(&file.name);
+        let taken = read_how_taken(&path).map_err(Error::io(&path))?;
+        self.keep_how_taken(&file.stem, &taken)?;
+        Ok((taken != HowTaken::default()).then_some(taken))
     }
 
     /// Since when each file is where it is, sorted by name: since it was
@@ -1376,6 +1476,7 @@ impl FolderDb {
             "faces",
             "published",
             "changed",
+            "how_taken",
         ] {
             tx.execute(
                 &format!(

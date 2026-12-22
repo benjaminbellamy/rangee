@@ -15,13 +15,14 @@ use crate::folder_db::{
     signature_from,
 };
 use crate::identity::Identity;
+use crate::metadata::HowTaken;
 use crate::names::{file_part, in_raw_dir, is_export_of, split_extension, validate_album_name};
 use crate::people::{Known, Standing, sort_out};
 use crate::places::{PlaceKey, PlaceName};
 use crate::publish::Published;
 use crate::quality::{Measures, alike_groups, automatic_stars};
 use crate::scan::{Kind, SourceFile};
-use crate::search::{Search, Term};
+use crate::search::{Search, Setting, Term};
 use crate::xmp::{Annotations, Label, sidecar_name};
 use crate::{Error, Result};
 
@@ -29,8 +30,11 @@ const DB_NAME: &str = "library.db";
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
-const SCHEMA_VERSION: i64 = 18;
+const SCHEMA_VERSION: i64 = 19;
 const DAY_FORMAT: &str = "%Y-%m-%d";
+/// How far from what is typed a setting may be and still be that number,
+/// as a part of it.
+const SETTING_SLACK: f64 = 1e-6;
 const ALBUMS: &str = "
 CREATE TABLE albums (
     id       INTEGER PRIMARY KEY,
@@ -75,7 +79,7 @@ const DROP_LATER_TABLES: &str = "DROP TABLE IF EXISTS trashed;
     DROP TABLE IF EXISTS annotations; DROP TABLE IF EXISTS keywords;
     DROP TABLE IF EXISTS sidecars; DROP TABLE IF EXISTS measures;
     DROP TABLE IF EXISTS described; DROP TABLE IF EXISTS faces;
-    DROP TABLE IF EXISTS published;";
+    DROP TABLE IF EXISTS published; DROP TABLE IF EXISTS how_taken;";
 /// What was measured of each photo that was, and the stars Rangée gives it
 /// by itself: those compare the photos of a whole album, whose folders may
 /// be several, so that they are worked out here and not in the albums.
@@ -107,6 +111,21 @@ CREATE TABLE published (
     at       TEXT NOT NULL,
     link     TEXT NOT NULL,
     PRIMARY KEY (album_id, stem, service)
+);
+";
+// What took each photo that says so, as each album keeps it.
+const HOW_TAKEN: &str = "
+CREATE TABLE how_taken (
+    album_id      INTEGER NOT NULL REFERENCES albums(id),
+    stem          TEXT NOT NULL,
+    camera        TEXT,
+    lens          TEXT,
+    focal_length  REAL,
+    aperture      REAL,
+    exposure_time REAL,
+    iso           INTEGER,
+    flash         INTEGER,
+    PRIMARY KEY (album_id, stem)
 );
 ";
 // The photos whose caption or keywords are still as a model wrote them.
@@ -613,7 +632,7 @@ impl Library {
         match version {
             0 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {ALBUMS} {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {PLACES}
+                    "BEGIN; {ALBUMS} {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {PLACES}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -624,7 +643,7 @@ impl Library {
             1 => conn
                 .execute_batch(&format!(
                     "BEGIN; DROP TABLE files; {DROP_LATER_TABLES} DELETE FROM albums;
-                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {PLACES}
+                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {PLACES}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -636,11 +655,12 @@ impl Library {
             // version 12 their size and time, version 13 what was
             // measured of each photo, version 14 of its face, version 15
             // which photos a model described, version 16 the faces of
-            // photos, version 17 where photos were published: an album
+            // photos, version 17 where photos were published, version 18
+            // what took each photo: an album
             // without a checksum is
             // read again by the next sync. Before version 6, place names, where there
             // were any, were kept as one text: those are asked again.
-            2..=17 => {
+            2..=18 => {
                 let places = if version >= 6 {
                     String::new()
                 } else {
@@ -649,7 +669,7 @@ impl Library {
                 conn.execute_batch(&format!(
                     "BEGIN; DROP TABLE files; {DROP_LATER_TABLES}
                      UPDATE albums SET checksum = '';
-                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {places}
+                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {places}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?
@@ -830,6 +850,33 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
+    /// The cameras that took photos of the drive, sorted, each with how
+    /// many photos it took, then how many photos and films do not say what
+    /// took them.
+    pub fn cameras(&self) -> Result<(Vec<(String, u64)>, u64)> {
+        let mut statement = self
+            .conn
+            .prepare(
+                "SELECT camera, count(*) FROM how_taken WHERE camera IS NOT NULL
+                 GROUP BY camera ORDER BY lower(camera), camera",
+            )
+            .map_err(Error::db(&self.db_path))?;
+        let cameras: Vec<(String, u64)> = statement
+            .query_map([], |row| Ok((row.get(0)?, row.get::<_, i64>(1)? as u64)))
+            .and_then(|rows| rows.collect())
+            .map_err(Error::db(&self.db_path))?;
+        let photos: i64 = self
+            .conn
+            .query_row(
+                "SELECT count(DISTINCT album_id || '/' || lower(stem)) FROM files",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(&self.db_path))?;
+        let said: u64 = cameras.iter().map(|(_, count)| count).sum();
+        Ok((cameras, (photos as u64).saturating_sub(said)))
+    }
+
     /// The photos that have a keyword, whatever the case of its ASCII letters.
     pub fn photos_with_keyword(&self, word: &str) -> Result<Vec<PhotoRow>> {
         self.photos_where(
@@ -862,6 +909,14 @@ impl Library {
                       0)",
             said("stars", "0")
         );
+        // What took the photo of a file, where `it` holds.
+        let taken = |it: &str| {
+            format!(
+                "EXISTS (SELECT 1 FROM how_taken h
+                         WHERE h.album_id = f.album_id AND lower(h.stem) = lower(f.stem)
+                           AND {it})"
+            )
+        };
         let mut conditions = Vec::new();
         let mut values: Vec<Box<dyn ToSql>> = Vec::new();
         for term in &search.terms {
@@ -886,6 +941,39 @@ impl Library {
                                    AND NOT p.ignored AND lower(p.person) = lower(?{at}))"
                     ));
                     values.push(Box::new(name.clone()));
+                }
+                Term::Camera(None) => {
+                    conditions.push(format!("NOT {}", taken("h.camera IS NOT NULL")));
+                }
+                Term::Camera(Some(part)) => {
+                    conditions.push(taken(&format!("instr(lower(h.camera), lower(?{at})) > 0")));
+                    values.push(Box::new(part.clone()));
+                }
+                Term::CameraIs(camera) => {
+                    conditions.push(taken(&format!("lower(h.camera) = lower(?{at})")));
+                    values.push(Box::new(camera.clone()));
+                }
+                Term::Lens(part) => {
+                    conditions.push(taken(&format!("instr(lower(h.lens), lower(?{at})) > 0")));
+                    values.push(Box::new(part.clone()));
+                }
+                Term::Flash(fired) => {
+                    conditions.push(taken(&format!("h.flash = ?{at}")));
+                    values.push(Box::new(*fired));
+                }
+                Term::Setting(setting, least, most) => {
+                    let column = match setting {
+                        Setting::Iso => "iso",
+                        Setting::Focal => "focal_length",
+                        Setting::Aperture => "aperture",
+                        Setting::Exposure => "exposure_time",
+                    };
+                    conditions.push(taken(&format!("h.{column} BETWEEN ?{at} AND ?{}", at + 1)));
+                    // What is typed and what the camera wrote are not the
+                    // same number to the last digit: 1/250 is one, 0.004
+                    // the other.
+                    values.push(Box::new(least * (1.0 - SETTING_SLACK)));
+                    values.push(Box::new(most * (1.0 + SETTING_SLACK)));
                 }
                 Term::Word(word) => {
                     conditions.push(format!(
@@ -1662,6 +1750,11 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
+    /// Keeps what took a photo, as its album just kept it.
+    pub(crate) fn keep_how_taken(&self, album_id: i64, stem: &str, taken: &HowTaken) -> Result<()> {
+        insert_how_taken(&self.conn, album_id, stem, taken).map_err(Error::db(&self.db_path))
+    }
+
     /// Blanks the album's state in the master, so that a sync reads the album
     /// again unless `set_album_state` is called first.
     pub(crate) fn mark_album_stale(&self, album_id: i64) -> Result<()> {
@@ -1701,6 +1794,7 @@ impl Library {
         let measured = folder.measures()?;
         let described = folder.described_by()?;
         let published = folder.published()?;
+        let how_taken = folder.how_taken()?;
         let faces = folder.faces()?;
 
         let album_id = self.register_album(target)?;
@@ -1719,6 +1813,7 @@ impl Library {
             "measures",
             "described",
             "published",
+            "how_taken",
         ] {
             tx.execute(
                 &format!("DELETE FROM {table} WHERE album_id = ?1"),
@@ -1751,6 +1846,9 @@ impl Library {
                 )
                 .map_err(Error::db(db_path))?;
             }
+        }
+        for (stem, taken) in &how_taken {
+            insert_how_taken(&tx, album_id, stem, taken).map_err(Error::db(db_path))?;
         }
         tx.execute("DELETE FROM faces WHERE album_id = ?1", [album_id])
             .map_err(Error::db(db_path))?;
@@ -2417,6 +2515,7 @@ impl Library {
             "described",
             "faces",
             "published",
+            "how_taken",
         ] {
             tx.execute(
                 &format!(
@@ -2783,6 +2882,31 @@ fn format_label(kind: Kind, name: &str) -> String {
             .map(str::to_lowercase)
             .unwrap_or_else(|| "file".to_string()),
     }
+}
+
+fn insert_how_taken(
+    conn: &Connection,
+    album_id: i64,
+    stem: &str,
+    taken: &HowTaken,
+) -> rusqlite::Result<()> {
+    conn.execute(
+        "INSERT OR IGNORE INTO how_taken
+             (album_id, stem, camera, lens, focal_length, aperture, exposure_time, iso, flash)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![
+            album_id,
+            stem,
+            taken.camera,
+            taken.lens,
+            taken.focal_length,
+            taken.aperture,
+            taken.exposure_time,
+            taken.iso,
+            taken.flash_fired,
+        ],
+    )
+    .map(|_| ())
 }
 
 fn insert_file(conn: &Connection, album_id: i64, record: &FileRecord) -> rusqlite::Result<()> {

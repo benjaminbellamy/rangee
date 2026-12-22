@@ -112,6 +112,41 @@ pub fn jpeg_at(date: &str, latitude: f64, longitude: f64, payload: &[u8]) -> Vec
     jpeg
 }
 
+/// A JPEG holding only an EXIF block that says when it was taken, with
+/// which camera and lens, and at which ISO.
+pub fn jpeg_taken_with(date: &str, camera: (&str, &str), lens: &str, iso: u16) -> Vec<u8> {
+    use exif::{Field, In, Tag, Value};
+    let text = |tag, text: &str| Field {
+        tag,
+        ifd_num: In::PRIMARY,
+        value: Value::Ascii(vec![text.as_bytes().to_vec()]),
+    };
+    let fields = [
+        text(Tag::Make, camera.0),
+        text(Tag::Model, camera.1),
+        text(Tag::DateTimeOriginal, date),
+        text(Tag::LensModel, lens),
+        Field {
+            tag: Tag::PhotographicSensitivity,
+            ifd_num: In::PRIMARY,
+            value: Value::Short(vec![iso]),
+        },
+    ];
+    let mut writer = exif::experimental::Writer::new();
+    for field in &fields {
+        writer.push_field(field);
+    }
+    let mut tiff = std::io::Cursor::new(Vec::new());
+    writer.write(&mut tiff, false).unwrap();
+    let tiff = tiff.into_inner();
+    let mut jpeg = vec![0xFF, 0xD8, 0xFF, 0xE1];
+    jpeg.extend_from_slice(&((2 + 6 + tiff.len()) as u16).to_be_bytes());
+    jpeg.extend_from_slice(b"Exif\0\0");
+    jpeg.extend_from_slice(&tiff);
+    jpeg.extend_from_slice(&[0xFF, 0xD9]);
+    jpeg
+}
+
 /// A Fujifilm RAF reduced to its header and its embedded JPEG.
 pub fn raf(date: &str, payload: &[u8]) -> Vec<u8> {
     const JPEG_OFFSET: u32 = 148;

@@ -59,6 +59,9 @@ fn move_photo(
         destination.insert_file(file)?;
     }
     destination.take_sidecar(stem)?;
+    if let Some(taken) = source.how_taken_of(stem)? {
+        destination.keep_how_taken(stem, &taken)?;
+    }
     source.remove_photo(stem)?;
     if let Some(jpeg) = stores.source_thumbs.get(stem)? {
         stores.thumbs.put(stem, &jpeg)?;
@@ -787,6 +790,8 @@ impl Library {
                     move_files(files, &trash_dir, &album_dir)?;
                     for file in files {
                         folder.insert_file(file)?;
+                        // What the album kept of it left with the photo.
+                        folder.note_how_taken(file)?;
                     }
                     folder.take_sidecar(stem)?;
                     folder.take_from_trash(stem)?;

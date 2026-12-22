@@ -310,6 +310,7 @@ button.badge.alike { min-height: 0; min-width: 0; }
 .badge.label-blue { background-color: #1c71d8; }
 .badge.label-purple { background-color: #9141ac; }
 .badge.day-mark { background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; }
+.maybe-mark { background-color: @accent_bg_color; color: @accent_fg_color; border-radius: 999px; min-width: 30px; min-height: 30px; margin: 6px; font-size: 20px; font-weight: bold; }
 .trash-mark { opacity: 0; background-color: @error_bg_color; color: @error_fg_color; border-radius: 999px; padding: 10px; -gtk-icon-size: 28px; }
 .thumb-frame.marked .trash-mark { opacity: 1; }
 .compare-pane { background-color: black; }
@@ -1540,13 +1541,14 @@ impl PlaceList {
         let depths: Vec<usize> = lines.iter().map(line_depth).collect();
         let mut guides = self.tree.then(|| tree_guides(&depths).into_iter());
         for line in lines {
-            let label = gtk::Label::new(Some(&line.label));
-            if let Some(photos) = line.photos {
-                label.set_markup(&format!(
+            let label = gtk::Label::new(None);
+            label.set_markup(&match line.photos {
+                Some(photos) => format!(
                     "{} <span alpha=\"38%\">({photos})</span>",
-                    glib::markup_escape_text(&line.label)
-                ));
-            }
+                    label_markup(&line.label)
+                ),
+                None => label_markup(&line.label),
+            });
             label.set_xalign(0.0);
             label.set_margin_start(4);
             label.set_ellipsize(gtk::pango::EllipsizeMode::End);
@@ -2268,6 +2270,31 @@ fn camera_lines(cameras: &[(String, u64)], silent: u64) -> Vec<Line> {
 }
 
 fn people_lines(people: &People) -> Vec<Line> {
+/// The name and the count in a label that `people_lines` wrote for
+/// someone with faces that may be theirs, as in `Sarah (+2 ?)`.
+fn waiting_faces(label: &str) -> Option<(&str, &str)> {
+    let (name, rest) = label.rsplit_once(" (+")?;
+    let count = rest.strip_suffix(" ?)")?;
+    (!count.is_empty() && count.chars().all(|c| c.is_ascii_digit())).then_some((name, count))
+}
+
+/// The label of a line as markup. The faces that may be someone's stand
+/// out: they are waiting for a yes or a no.
+fn label_markup(label: &str) -> String {
+    let Some((name, count)) = waiting_faces(label) else {
+        return glib::markup_escape_text(label).to_string();
+    };
+    let accent = adw::StyleManager::default().accent_color_rgba();
+    let part = |value: f32| (value * 255.0).round() as u8;
+    format!(
+        "{} <span weight=\"bold\" size=\"larger\" foreground=\"#{:02x}{:02x}{:02x}\">+{count} ?</span>",
+        glib::markup_escape_text(name),
+        part(accent.red()),
+        part(accent.green()),
+        part(accent.blue()),
+    )
+}
+
     let face_line = |label: String, faces: usize, set: FaceSet| {
         Line::counted(label, faces as u64, Place::Faces(set), 0)
     };
@@ -8779,7 +8806,11 @@ impl Ui {
                                         FaceSet::Person(name) => person_photos(name),
                                         _ => Place::Faces(set.clone()),
                                     };
-                                    let label = format!("{label} ({})", faces.unwrap_or(0));
+                                    let label = format!(
+                                        "{} ({})",
+                                        label_markup(&label),
+                                        faces.unwrap_or(0)
+                                    );
                                     Ok(face.map(|face| (label, face.key, place, set)))
                                 })
                                 .filter_map(Result::transpose)
@@ -11850,6 +11881,21 @@ mod tests {
                 },
                 rangee_core::library_db::NamedPerson {
                     name: "Sarah".to_string(),
+    #[test]
+    fn the_faces_waiting_for_an_answer_are_told_from_the_name() {
+        assert_eq!(waiting_faces("Sarah (+2 ?)"), Some(("Sarah", "2")));
+        assert_eq!(waiting_faces("Sarah B. (+12 ?)"), Some(("Sarah B.", "12")));
+        for plain in [
+            "Sarah",
+            "Not named 1",
+            "Sarah (+ ?)",
+            "Sarah (+2 ?) x",
+            "2026 (+x ?)",
+        ] {
+            assert_eq!(waiting_faces(plain), None, "{plain}");
+        }
+    }
+
                     faces: 9,
                     maybe: 2,
                 },

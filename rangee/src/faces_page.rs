@@ -271,11 +271,9 @@ impl FacesPage {
             tile.set_tooltip_text(Some(&format!("{}/{}", face.key.0, face.key.1)));
             if face.maybe {
                 let mark = gtk::Label::new(Some("?"));
-                mark.add_css_class("badge");
+                mark.add_css_class("maybe-mark");
                 mark.set_halign(gtk::Align::End);
                 mark.set_valign(gtk::Align::Start);
-                mark.set_margin_top(4);
-                mark.set_margin_end(4);
                 tile.add_overlay(&mark);
             }
             // Ticking a face selects it along with those already
@@ -452,6 +450,7 @@ impl PeoplePage {
     /// Shows the people: for each, what they are called, the face that
     /// stands for them, where a click on it leads and whose faces they
     /// are. Pictures are still to come.
+    /// Each comes with its caption, as markup.
     pub fn show(&self, people: Vec<(String, FaceKey, Place, FaceSet)>) {
         self.tiles.remove_all();
         let mut pictures = HashMap::new();
@@ -461,7 +460,8 @@ impl PeoplePage {
             picture.set_size_request(SIDE, SIDE);
             picture.set_can_shrink(true);
             picture.set_content_fit(gtk::ContentFit::Cover);
-            let text = gtk::Label::new(Some(&label));
+            let text = gtk::Label::new(None);
+            text.set_markup(&label);
             text.set_ellipsize(gtk::pango::EllipsizeMode::End);
             text.set_max_width_chars(14);
             let name = gtk::Button::new();

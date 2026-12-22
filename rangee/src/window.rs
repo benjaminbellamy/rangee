@@ -1935,6 +1935,7 @@ pub struct Ui {
     photos_title: gtk::Label,
     /// How many photos are selected, when several are.
     selected_count: gtk::Label,
+    unselect_button: gtk::Button,
     /// On the timeline, the day the grid is scrolled to.
     day_shown: gtk::Label,
     grid_scroller: gtk::ScrolledWindow,
@@ -4276,6 +4277,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     selected_count.add_css_class("accent");
     selected_count.set_visible(false);
     photos_bar.append(&selected_count);
+    let unselect_button = text_button(&sender, tr("Unselect all"), || Message::SelectNone);
+    unselect_button.add_css_class("flat");
+    unselect_button.set_tooltip_text(Some(&tr("Select no photo (Escape)")));
+    unselect_button.set_visible(false);
+    photos_bar.append(&unselect_button);
     // On the timeline, the day of the photos the grid is scrolled to.
     let day_shown = gtk::Label::new(None);
     day_shown.add_css_class("title-3");
@@ -5372,6 +5378,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         photo_selection,
         photos_title,
         selected_count,
+        unselect_button,
         day_shown,
         grid_scroller,
         photo_grid: photo_view,
@@ -6250,6 +6257,7 @@ impl Ui {
             Message::PhotoSelected => {
                 let selected = selected_text(self.photo_selection.selection().size());
                 self.selected_count.set_visible(selected.is_some());
+                self.unselect_button.set_visible(selected.is_some());
                 self.selected_count.set_text(&selected.unwrap_or_default());
                 self.fill_info();
                 self.show_marks();

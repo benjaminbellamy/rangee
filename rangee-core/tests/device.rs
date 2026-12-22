@@ -28,6 +28,13 @@ impl Fake {
 }
 
 impl Device for Fake {
+    fn who(&self) -> Result<rangee_core::device::Who> {
+        Ok(rangee_core::device::Who {
+            name: "A made-up phone".to_string(),
+            serial: "FAKE1".to_string(),
+        })
+    }
+
     fn folders(&self, folder: &str) -> Result<Vec<String>> {
         Ok(self
             .folders

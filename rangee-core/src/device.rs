@@ -27,8 +27,18 @@ pub struct DeviceFile {
     pub modified: Option<SystemTime>,
 }
 
+/// Which device this is: what it calls itself, and the serial number that
+/// tells it from another of the same model.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Who {
+    /// Maker and model.
+    pub name: String,
+    pub serial: String,
+}
+
 /// What Rangée asks of a plugged device. Tests answer with a made-up one.
 pub trait Device {
+    fn who(&self) -> Result<Who>;
     /// The names of the folders inside `folder`; `/` is the top.
     fn folders(&self, folder: &str) -> Result<Vec<String>>;
     fn files(&self, folder: &str) -> Result<Vec<DeviceFile>>;
@@ -131,7 +141,33 @@ impl Usb {
     }
 }
 
+impl Usb {
+    /// What the device answers when asked for one of the texts it holds
+    /// about itself.
+    fn says(&self, key: &str) -> Result<String> {
+        Ok(self
+            .camera
+            .config_key::<gphoto2::widget::TextWidget>(key)
+            .wait()
+            .map_err(device_error)?
+            .value())
+    }
+}
+
 impl Device for Usb {
+    fn who(&self) -> Result<Who> {
+        let (maker, model) = (self.says("manufacturer")?, self.says("cameramodel")?);
+        Ok(Who {
+            // Some makers repeat their name in the model.
+            name: if model.starts_with(&maker) {
+                model
+            } else {
+                format!("{maker} {model}")
+            },
+            serial: self.says("serialnumber")?,
+        })
+    }
+
     fn folders(&self, folder: &str) -> Result<Vec<String>> {
         Ok(self
             .camera

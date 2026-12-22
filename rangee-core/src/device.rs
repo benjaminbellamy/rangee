@@ -2,6 +2,13 @@
 //! pictures over (PTP). Such a device is not a folder of the computer: its
 //! files are asked for one by one.
 
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Read};
+use std::os::fd::AsRawFd;
+use std::os::unix::fs::OpenOptionsExt;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::thread::JoinHandle;
 use std::time::{Duration, SystemTime};
 
 use crate::metadata::{Shot, shot_in_exif_part};
@@ -28,6 +35,8 @@ pub trait Device {
     /// The part of a photo saying when and where it was taken, without the
     /// picture itself.
     fn exif_part(&self, file: &DeviceFile) -> Result<Vec<u8>>;
+    /// The whole file, handed over as it arrives.
+    fn read<'a>(&'a self, file: &DeviceFile) -> Result<Box<dyn Read + 'a>>;
 }
 
 /// One folder of the device that holds files, and those files.
@@ -174,6 +183,100 @@ impl Device for Usb {
             .wait()
             .map_err(device_error)?
             .into_vec())
+    }
+
+    fn read<'a>(&'a self, file: &DeviceFile) -> Result<Box<dyn Read + 'a>> {
+        Ok(Box::new(Arriving::of(self, file)?))
+    }
+}
+
+/// A file on its way from the device. The library fetching it only writes
+/// to a file it opens by name, so it is given a pipe: the bytes are read
+/// here as they arrive, and a film is never held whole in memory.
+struct Arriving {
+    /// `None` once given up, which is what tells the fetching to stop.
+    pipe: Option<File>,
+    fetching: Option<JoinHandle<std::result::Result<(), String>>>,
+    path: PathBuf,
+}
+
+impl Arriving {
+    fn of(usb: &Usb, file: &DeviceFile) -> Result<Arriving> {
+        static COUNT: AtomicU64 = AtomicU64::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "rangee-{}-{}.pipe",
+            std::process::id(),
+            COUNT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let c_path = std::ffi::CString::new(path.as_os_str().as_encoded_bytes())
+            .map_err(|error| Error::io(&path)(io::Error::other(error)))?;
+        if unsafe { libc::mkfifo(c_path.as_ptr(), 0o600) } != 0 {
+            return Err(Error::io(&path)(io::Error::last_os_error()));
+        }
+        // Opening one end of a pipe waits for the other; not waiting for
+        // this one lets both be held before the device is asked anything.
+        let pipe = OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NONBLOCK)
+            .open(&path)
+            .map_err(Error::io(&path))?;
+        let held_open = OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .map_err(Error::io(&path))?;
+        if unsafe { libc::fcntl(pipe.as_raw_fd(), libc::F_SETFL, 0) } != 0 {
+            return Err(Error::io(&path)(io::Error::last_os_error()));
+        }
+        let task = usb.camera.fs().download_to(&file.folder, &file.name, &path);
+        let fetching = std::thread::spawn(move || {
+            let fetched = task.wait().map(drop).map_err(|error| error.to_string());
+            // The pipe only ends here, once the fetching is over, whether it
+            // failed before writing anything or wrote everything.
+            drop(held_open);
+            fetched
+        });
+        Ok(Arriving {
+            pipe: Some(pipe),
+            fetching: Some(fetching),
+            path,
+        })
+    }
+
+    fn fetched(&mut self) -> io::Result<()> {
+        match self.fetching.take().map(JoinHandle::join) {
+            Some(Ok(Err(reason))) => Err(io::Error::other(reason)),
+            Some(Err(_)) => Err(io::Error::other("fetching from the device crashed")),
+            Some(Ok(Ok(()))) | None => Ok(()),
+        }
+    }
+}
+
+impl Read for Arriving {
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        let Some(pipe) = self.pipe.as_mut() else {
+            return Ok(0);
+        };
+        let read = pipe.read(buffer)?;
+        if read == 0 {
+            // The end of the pipe is the end of the file only if the device
+            // said so: a transfer that failed ends the pipe just the same.
+            self.fetched()?;
+        }
+        Ok(read)
+    }
+}
+
+impl Drop for Arriving {
+    fn drop(&mut self) {
+        // Closing this end first keeps a fetching still under way from
+        // waiting for a reader forever. It does not stop the device: with
+        // the phone tried, the rest of the file still crossed the cable.
+        self.pipe = None;
+        // Whoever gave up on the file already knows why; what the fetching
+        // has to say of being cut short is of no use to anyone.
+        let _ = self.fetched();
+        // The library removes the pipe itself when the fetching fails.
+        let _ = fs::remove_file(&self.path);
     }
 }
 

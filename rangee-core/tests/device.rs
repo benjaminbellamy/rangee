@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use std::time::{Duration, SystemTime};
 
 use rangee_core::Result;
+use rangee_core::copy::copy_verified_from;
 use rangee_core::device::{Device, DeviceFile, picture_folders, shot};
 
 /// Folders by path, each with the names of its folders and of its files.
@@ -46,6 +47,12 @@ impl Device for Fake {
 
     fn exif_part(&self, file: &DeviceFile) -> Result<Vec<u8>> {
         Ok(self.exif_parts.get(&file.name).cloned().unwrap_or_default())
+    }
+
+    fn read<'a>(&'a self, file: &DeviceFile) -> Result<Box<dyn std::io::Read + 'a>> {
+        Ok(Box::new(std::io::Cursor::new(
+            file.name.clone().into_bytes(),
+        )))
     }
 }
 
@@ -123,4 +130,25 @@ fn a_photo_of_a_device_is_dated_by_its_exif_part_alone() {
     }
     let silent = shot(&phone, &file("/store/DCIM/Camera", "film.mp4")).unwrap();
     assert_eq!(silent, Default::default());
+}
+
+#[test]
+fn a_file_of_a_device_is_copied_as_it_is_handed_over() {
+    let phone = Fake::default();
+    let photo = file("/store/DCIM/Camera", "a.jpg");
+    let album = tempfile::tempdir().unwrap();
+
+    copy_verified_from(
+        &mut phone.read(&photo).unwrap(),
+        photo.size,
+        album.path(),
+        &photo.name,
+        photo.modified.unwrap(),
+        &std::sync::atomic::AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+
+    // The made-up device hands over the name of a file as its content.
+    assert_eq!(std::fs::read(album.path().join("a.jpg")).unwrap(), b"a.jpg");
 }

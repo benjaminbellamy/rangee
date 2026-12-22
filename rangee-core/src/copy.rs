@@ -29,6 +29,33 @@ pub enum CopyError {
     Cancelled,
 }
 
+/// Copies what `source` hands over to `album_dir/dest_name` and returns its
+/// SHA-256, for a source that is not a file of the computer. `size` is what
+/// the source said the file weighs: handing over fewer or more bytes is a
+/// failure of the source, so a transfer cut short is never taken for a file.
+///
+/// `on_bytes` is called as in [`copy_verified`].
+pub fn copy_verified_from(
+    source: &mut dyn Read,
+    size: u64,
+    album_dir: &Path,
+    dest_name: &str,
+    modified: SystemTime,
+    cancel: &AtomicBool,
+    on_bytes: &mut dyn FnMut(u64),
+) -> Result<String, CopyError> {
+    place_verified(
+        source,
+        Some(size),
+        album_dir,
+        dest_name,
+        modified,
+        cancel,
+        on_bytes,
+        &|_| {},
+    )
+}
+
 /// Copies `source` to `album_dir/dest_name` and returns its SHA-256.
 ///
 /// `on_bytes` is called with the size of each chunk, once when it is written
@@ -63,12 +90,38 @@ pub(crate) fn copy_verified_with(
     on_bytes: &mut dyn FnMut(u64),
     after_sync: &dyn Fn(&Path),
 ) -> Result<String, CopyError> {
+    let mut reader = File::open(source).map_err(CopyError::Source)?;
+    place_verified(
+        &mut reader,
+        None,
+        album_dir,
+        dest_name,
+        modified,
+        cancel,
+        on_bytes,
+        after_sync,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn place_verified(
+    source: &mut dyn Read,
+    size: Option<u64>,
+    album_dir: &Path,
+    dest_name: &str,
+    modified: SystemTime,
+    cancel: &AtomicBool,
+    on_bytes: &mut dyn FnMut(u64),
+    after_sync: &dyn Fn(&Path),
+) -> Result<String, CopyError> {
     let incoming = album_dir.join(RANGEE_DIR).join(INCOMING_DIR);
     fs::create_dir_all(&incoming).map_err(CopyError::Destination)?;
     // `dest_name` may lead into a subfolder; the waiting area is flat.
     let partial = incoming.join(file_part(dest_name));
 
-    let hash = match write_and_read_back(source, &partial, modified, cancel, on_bytes, after_sync) {
+    let hash = match write_and_read_back(
+        source, size, &partial, modified, cancel, on_bytes, after_sync,
+    ) {
         Ok(hash) => hash,
         Err(error) => {
             // The copy already failed and that failure is what gets reported;
@@ -112,18 +165,19 @@ pub(crate) fn remove_empty_incoming(album_dir: &Path) -> io::Result<()> {
 }
 
 fn write_and_read_back(
-    source: &Path,
+    reader: &mut dyn Read,
+    size: Option<u64>,
     partial: &Path,
     modified: SystemTime,
     cancel: &AtomicBool,
     on_bytes: &mut dyn FnMut(u64),
     after_sync: &dyn Fn(&Path),
 ) -> Result<String, CopyError> {
-    let mut reader = File::open(source).map_err(CopyError::Source)?;
     let mut writer = File::create(partial).map_err(CopyError::Destination)?;
     let mut buffer = vec![0u8; CHUNK_SIZE];
 
     let mut source_hasher = Sha256::new();
+    let mut handed_over = 0u64;
     loop {
         if cancel.load(Ordering::Relaxed) {
             return Err(CopyError::Cancelled);
@@ -136,7 +190,16 @@ fn write_and_read_back(
         writer
             .write_all(&buffer[..read])
             .map_err(CopyError::Destination)?;
+        handed_over += read as u64;
         on_bytes(read as u64);
+    }
+    if let Some(size) = size
+        && size != handed_over
+    {
+        return Err(CopyError::Source(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("{handed_over} bytes handed over where {size} were announced"),
+        )));
     }
     let source_hash = to_hex(&source_hasher.finalize());
 
@@ -196,6 +259,71 @@ mod tests {
         assert_eq!(hash, hash_file(&copy).unwrap());
         assert_eq!(fs::metadata(&copy).unwrap().modified().unwrap(), modified);
         assert_eq!(reported, 2 * (3 * CHUNK_SIZE as u64 + 5));
+    }
+
+    #[test]
+    fn what_a_source_hands_over_is_copied_like_a_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let bytes = vec![9u8; 2 * CHUNK_SIZE + 3];
+        let modified = SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+
+        let hash = copy_verified_from(
+            &mut io::Cursor::new(&bytes),
+            bytes.len() as u64,
+            dir.path(),
+            "a.jpg",
+            modified,
+            &never(),
+            &mut |_| {},
+        )
+        .unwrap();
+
+        let copy = dir.path().join("a.jpg");
+        assert_eq!(fs::read(&copy).unwrap(), bytes);
+        assert_eq!(hash, hash_file(&copy).unwrap());
+        assert_eq!(fs::metadata(&copy).unwrap().modified().unwrap(), modified);
+    }
+
+    #[test]
+    fn a_transfer_cut_short_never_appears_in_the_album() {
+        /// Hands over its bytes, then fails the way an unplugged device does.
+        struct Unplugged(io::Cursor<Vec<u8>>);
+        impl Read for Unplugged {
+            fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+                match self.0.read(buffer)? {
+                    0 => Err(io::Error::other("unplugged")),
+                    read => Ok(read),
+                }
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let incoming = dir.path().join(RANGEE_DIR).join(INCOMING_DIR);
+
+        let failed = copy_verified_from(
+            &mut Unplugged(io::Cursor::new(vec![1u8; 10])),
+            20,
+            dir.path(),
+            "a.jpg",
+            SystemTime::now(),
+            &never(),
+            &mut |_| {},
+        );
+        // The same ten bytes with no failure said, where twenty were announced.
+        let short = copy_verified_from(
+            &mut io::Cursor::new(vec![1u8; 10]),
+            20,
+            dir.path(),
+            "b.jpg",
+            SystemTime::now(),
+            &never(),
+            &mut |_| {},
+        );
+
+        assert!(matches!(failed, Err(CopyError::Source(_))));
+        assert!(matches!(short, Err(CopyError::Source(_))));
+        assert!(!dir.path().join("a.jpg").exists());
+        assert!(!dir.path().join("b.jpg").exists());
+        assert_eq!(fs::read_dir(incoming).unwrap().count(), 0);
     }
 
     #[test]

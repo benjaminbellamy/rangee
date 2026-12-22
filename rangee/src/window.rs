@@ -4102,13 +4102,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     header.append(&icon_button(
         &sender,
-        "drive-harddisk-symbolic",
-        tr("Choose the working drive"),
-        || Message::ChooseDrive,
-    ));
-
-    header.append(&icon_button(
-        &sender,
         "media-flash-symbolic",
         tr("Import to working drive"),
         || Message::Go(Place::Import),

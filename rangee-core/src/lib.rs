@@ -5,6 +5,7 @@ pub mod albums;
 pub mod card_cleanup;
 pub mod copy;
 pub mod describe;
+pub mod device;
 pub mod error;
 pub mod faces;
 pub mod film;

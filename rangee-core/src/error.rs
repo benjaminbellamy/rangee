@@ -92,6 +92,9 @@ pub enum Error {
 
     #[error("place names: {0}")]
     PlaceService(String),
+
+    #[error("the device plugged by USB: {0}")]
+    Device(String),
 }
 
 impl Error {

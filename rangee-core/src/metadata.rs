@@ -107,6 +107,25 @@ pub fn read_shot(path: &Path) -> io::Result<Shot> {
         .unwrap_or_default())
 }
 
+/// What the EXIF part of a photo says, when a phone or a camera hands that
+/// part over on its own: bare, or still wrapped as the JPEG segment that
+/// carried it.
+pub fn shot_in_exif_part(part: &[u8]) -> Shot {
+    const MARK: &[u8] = b"Exif\0\0";
+    // The segment's marker and length come before the mark, never more.
+    let bare = match part.windows(MARK.len()).take(8).position(|w| w == MARK) {
+        Some(at) => &part[at + MARK.len()..],
+        None => part,
+    };
+    exif::Reader::new()
+        .read_raw(bare.to_vec())
+        .map(|exif| Shot {
+            taken_at: taken_at(&exif),
+            position: position(&exif),
+        })
+        .unwrap_or_default()
+}
+
 /// What a camera wrote of how a photo was taken. Each is `None` when the
 /// file does not say.
 #[derive(Debug, Clone, Default, PartialEq)]

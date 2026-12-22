@@ -9,13 +9,18 @@ use std::time::{Duration, Instant};
 
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
-use rangee_core::card_cleanup::{KeepReason, delete_verified_from_card};
+use rangee_core::card_cleanup::{
+    KeepReason, delete_verified_from_card, delete_verified_from_device,
+};
 use rangee_core::describe::{Describer, describe_photos, photos_to_describe, vision_models};
+use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{card_glance, drive_glance};
 use rangee_core::groups::borrow_positions;
 use rangee_core::immich::{self, Immich};
-use rangee_core::import::{Batch, ImportEvent, ImportedFile, Outcome, import_batches};
+use rangee_core::import::{
+    Batch, ImportEvent, ImportedFile, Outcome, import_batches, import_batches_from,
+};
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::read_thumbnail;
 use rangee_core::places::{Lookup, PlaceKey};
@@ -1101,6 +1106,127 @@ fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, String> 
     .map_err(|error| error.to_string())
 }
 
+/// A phone or a camera that answered, and what it says it is.
+pub struct Opened {
+    pub device: Arc<Usb>,
+    pub who: Who,
+}
+
+/// Looks for the phones and cameras plugged by USB.
+pub fn spawn_plugged(sender: Sender<Message>) {
+    thread::spawn(move || {
+        let found = device::plugged().map_err(|error| error.to_string());
+        post(&sender, Message::Plugged(found));
+    });
+}
+
+/// Opens a device seen on a port and asks what it is: the name it was seen
+/// under comes from a catalogue, and may be that of another model.
+pub fn spawn_open_device(sender: Sender<Message>, plugged: Plugged) {
+    thread::spawn(move || {
+        let result = Usb::open(&plugged)
+            .and_then(|device| {
+                let who = device::Device::who(&device)?;
+                Ok(Opened {
+                    device: Arc::new(device),
+                    who,
+                })
+            })
+            .map_err(|error| error.to_string());
+        post(&sender, Message::DeviceOpened { plugged, result });
+    });
+}
+
+/// Lists the picture folders of a device.
+pub fn spawn_list_device(sender: Sender<Message>, plugged: Plugged, device: Arc<Usb>) {
+    thread::spawn(move || {
+        let result = device::picture_folders(&*device).map_err(|error| error.to_string());
+        post(&sender, Message::DeviceListed { plugged, result });
+    });
+}
+
+/// How many files of a device are read between two words of progress.
+const DEVICE_READ_STEP: usize = 20;
+
+/// Reads when and where `files` of a device were taken. It stops when
+/// another reading was asked for, which `current` tells; what it read by
+/// then is handed over all the same, not to be read twice.
+pub fn spawn_read_device(
+    sender: Sender<Message>,
+    plugged: Plugged,
+    device: Arc<Usb>,
+    files: Vec<DeviceFile>,
+    current: Arc<AtomicU64>,
+    round: u64,
+) {
+    thread::spawn(move || {
+        let total = files.len();
+        let mut read = Vec::new();
+        let mut error = None;
+        for (done, file) in files.iter().enumerate() {
+            if current.load(Ordering::Relaxed) != round {
+                break;
+            }
+            match device::describe(&*device, file) {
+                Ok(described) => read.push(described),
+                Err(failed) => {
+                    error = Some(failed.to_string());
+                    break;
+                }
+            }
+            if done % DEVICE_READ_STEP == 0 {
+                post(&sender, Message::DeviceReading { round, done, total });
+            }
+        }
+        post(
+            &sender,
+            Message::DeviceRead {
+                plugged,
+                round,
+                read,
+                error,
+            },
+        );
+    });
+}
+
+/// Reads from a device the previews that stand for each line of the
+/// Import page, until another reading was asked for.
+pub fn spawn_device_previews(
+    sender: Sender<Message>,
+    device: Arc<Usb>,
+    round: u64,
+    lines: Vec<Vec<(PathBuf, DeviceFile)>>,
+    current: Arc<AtomicU64>,
+    asked: u64,
+) {
+    thread::spawn(move || {
+        for (line, files) in lines.into_iter().enumerate() {
+            let mut previews = Vec::new();
+            for (path, file) in files {
+                if current.load(Ordering::Relaxed) != asked {
+                    return;
+                }
+                match device::preview(&*device, &file) {
+                    Ok(preview) => previews.extend(preview.map(|preview| (path, Some(preview)))),
+                    Err(error) => {
+                        post(&sender, Message::Notice(format!("{}: {error}", file.name)));
+                        return;
+                    }
+                }
+            }
+            post(
+                &sender,
+                Message::Previews {
+                    round,
+                    line,
+                    previews,
+                },
+            );
+        }
+    });
+}
+
 /// Lists what `source` holds: the `DCIM` folder of a card, or a whole folder.
 pub fn spawn_scan(sender: Sender<Message>, source: PathBuf, card: bool) {
     thread::spawn(move || {
@@ -1608,11 +1734,14 @@ pub fn spawn_health(sender: Sender<Message>, root: PathBuf) {
 const WORTH_MEASURING: u64 = 100_000_000;
 
 /// Imports `files`, filed by day or into `album` when there is one, then deletes the verified ones from the
-/// origin if `delete_after` is set at that moment.
+/// origin if `delete_after` is set at that moment. The files are those of
+/// `device` when there is one, and what was taken from it is then kept on
+/// the drive.
 pub fn spawn_import(
     sender: Sender<Message>,
     task: u64,
     root: PathBuf,
+    device: Option<(Arc<Usb>, Who)>,
     batches: Vec<Batch>,
     cancel: Arc<AtomicBool>,
     delete_after: Arc<AtomicBool>,
@@ -1632,7 +1761,7 @@ pub fn spawn_import(
         let mut speed = None;
 
         let result = Library::open_or_create(&root).and_then(|mut library| {
-            import_batches(&mut library, batches, &cancel, &mut |event| match event {
+            let on_event = &mut |event: ImportEvent<'_>| match event {
                 ImportEvent::FileStarted { index, name } => {
                     current = format!("{} / {count} — {name}", index + 1);
                 }
@@ -1669,7 +1798,17 @@ pub fn spawn_import(
                     &sender,
                     Message::Log(format!("{name}: {} ({reason})", tr("no small picture"))),
                 ),
-            })
+            };
+            match &device {
+                Some((device, who)) => {
+                    let reports =
+                        import_batches_from(&mut library, &**device, batches, &cancel, on_event)?;
+                    // Also when the import stopped: what was copied was taken.
+                    rangee_core::taken::add_imported(&root, who, &reports)?;
+                    Ok(reports)
+                }
+                None => import_batches(&mut library, batches, &cancel, on_event),
+            }
         });
 
         let went_wrong = match &result {
@@ -1715,7 +1854,10 @@ pub fn spawn_import(
                 }
 
                 if delete_after.load(Ordering::Relaxed) {
-                    let cleanup = delete_verified_from_card(&reports);
+                    let cleanup = match &device {
+                        Some((device, _)) => delete_verified_from_device(&**device, &reports),
+                        None => delete_verified_from_card(&reports),
+                    };
                     for path in &cleanup.deleted {
                         post(
                             &sender,

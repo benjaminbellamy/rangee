@@ -24,6 +24,17 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   and compared by SHA-256 checksum before it counts as imported. An import
   stops as soon as the drive refuses a file, or when three copies in a row
   come back different from their source.
+- **Import from a phone or a camera plugged by USB.** It appears on the home
+  page and among the sources of the Import page; a phone must be unlocked,
+  with "Transferring images" (PTP) chosen as what USB is used for. Its
+  picture folders are listed, each with a box: the camera folder of a phone
+  starts ticked, and screenshots stay greyed. Reading when and where each
+  file was taken comes first: under two minutes for five thousand files. What was taken
+  from a device is kept on the working drive, in `.rangee/taken`, so that
+  only what is new is shown the next time. Files are copied, verified and
+  deleted by the rules of a memory card. Not yet: films show no preview
+  before they are imported, and an import from a device that was stopped
+  does not start again by itself.
 - **Choose what to import.** The source is shown as one line per day and
   place, with a few of its photos, listed by date or by place. Click or drag
   over the lines to tick them, and name an album to put several days or
@@ -514,6 +525,7 @@ installed.
 | Import, verify, browse, albums, map, positions | Yes | It starts and opens a working drive; the rest is not tried yet | No |
 | Health of the working drive on its card | Yes, with the UDisks2 service running | Allowed by the package, not tried yet | No |
 | Full health report (administrator password) | Yes, with `smartmontools` and `pkexec` installed | No: a Flatpak cannot run a program as administrator | No |
+| Import from a phone or a camera by USB | Yes, with libgphoto2 installed | No: the package holds no libgphoto2 and asks for no USB device yet | No |
 | Reading all the files of a memory card | Yes | Not tried yet | No |
 | Reading a whole memory card (administrator password) | Yes, with `pkexec` installed | No: a Flatpak cannot run a program as administrator | No |
 | Connecting a network drive with a click | Yes, for SMB shares opened through the file manager (gvfs) | Not tried yet | No |
@@ -538,6 +550,9 @@ Requirements:
 - Rust with Cargo, edition 2024.
 - The development files of GTK 4 (4.22 or later), libadwaita (1.6 or
   later) and libshumate (`libshumate-dev` on Debian and Ubuntu).
+- The development files of libgphoto2 (`libgphoto2-dev`), to import from
+  phones and cameras by USB, and libclang with its own headers, which the
+  build uses to read them (on Ubuntu, `libclang-common-21-dev` was missing).
 - The development files of libheif, 1.20 or later (`libheif-dev`), to read
   HEIF photos. With the plugin `libheif-plugin-jpegdec` installed, the small
   pictures of HEIF photos from a camera are made much faster.
@@ -603,10 +618,11 @@ Rangée is free software, licensed under the GNU General Public License,
 version 3 or (at your option) any later version. See [LICENSE](LICENSE).
 
 What is compiled into the program is under licences that allow it: the Rust
-packages (MIT, Apache 2.0, BSD, ISC, Zlib, Unicode and the like) and the
+packages (MIT, Apache 2.0, BSD, ISC, Zlib, Unicode and the like; LGPL 2.1
+for `gphoto2`, which that licence lets a GPL program hold) and the
 face models (Apache 2.0). Apache 2.0 goes with version 3 of the GPL, not
 with version 2. The system libraries it uses are under the LGPL (GTK,
-libadwaita, libshumate, libheif, libde265), BSD (protobuf-c) or in the
+libadwaita, libshumate, libheif, libde265, libgphoto2), BSD (protobuf-c) or in the
 public domain (SQLite). The packages carry the licence texts of all that is
 compiled in, gathered by `packaging/third-party-licences.py`: under
 `/usr/share/doc/rangee/third-party` for the `.deb`, under

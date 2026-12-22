@@ -283,6 +283,34 @@ pub enum Message {
         source: PathBuf,
         result: Result<Vec<SourceFile>, String>,
     },
+    /// The phones and cameras plugged by USB have been looked for.
+    Plugged(Result<Vec<rangee_core::device::Plugged>, String>),
+    /// One of them was opened and asked what it is.
+    DeviceOpened {
+        plugged: rangee_core::device::Plugged,
+        result: Result<crate::tasks::Opened, String>,
+    },
+    /// Its picture folders have been listed.
+    DeviceListed {
+        plugged: rangee_core::device::Plugged,
+        result: Result<Vec<rangee_core::device::PictureFolder>, String>,
+    },
+    /// A folder of the device was ticked or unticked on the Import page.
+    DeviceFoldersChanged,
+    /// How far the reading of when and where its files were taken is.
+    DeviceReading {
+        round: u64,
+        done: usize,
+        total: usize,
+    },
+    /// That reading ended, or was given up for a later one: what it read,
+    /// and what stopped it if something did.
+    DeviceRead {
+        plugged: rangee_core::device::Plugged,
+        round: u64,
+        read: Vec<SourceFile>,
+        error: Option<String>,
+    },
     /// The previews of a line of the Import page have been read, each with
     /// the file it comes from; `round` tells which scan they belong to.
     Previews {

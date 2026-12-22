@@ -14,6 +14,7 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
+use rangee_core::device::{DeviceFile, PictureFolder, Plugged, Usb, Who, described};
 use rangee_core::folder_db::{PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
 use rangee_core::groups::{borrow_positions, group_by_day_and_place};
@@ -357,9 +358,59 @@ type MenuEntry = (String, &'static str, MessageMaker);
 /// Where an import reads from.
 #[derive(Clone, PartialEq)]
 struct Source {
+    /// For a phone or a camera plugged by USB, its name: it has no path.
     path: PathBuf,
     /// A camera card: only its `DCIM` folder is read.
     card: bool,
+    device: Option<Plugged>,
+}
+
+/// A phone or a camera plugged by USB that answered.
+struct Phone {
+    plugged: Plugged,
+    device: Arc<Usb>,
+    who: Who,
+    /// Its picture folders once listed, each with the box that says
+    /// whether the Import page reads it.
+    folders: Option<Vec<(PictureFolder, gtk::CheckButton)>>,
+    /// What was read of its files so far, by where they are on it: each
+    /// is read once, however the boxes are ticked afterwards.
+    read: HashMap<PathBuf, SourceFile>,
+}
+
+impl Phone {
+    fn source(&self) -> Source {
+        Source {
+            path: PathBuf::from(&self.who.name),
+            card: false,
+            device: Some(self.plugged.clone()),
+        }
+    }
+}
+
+/// Whether a picture folder of a device starts ticked: the camera folder
+/// of a phone, or all that a camera made when the device has none.
+/// Screenshots are never ticked.
+fn ticked_at_first(folder: &str, folders: &[PictureFolder]) -> bool {
+    let is_camera = |path: &str| path.ends_with("/DCIM/Camera");
+    if folders.iter().any(|folder| is_camera(&folder.path)) {
+        is_camera(folder)
+    } else {
+        folder.contains("/DCIM/") && !is_screenshots(folder)
+    }
+}
+
+fn is_screenshots(folder: &str) -> bool {
+    folder
+        .rsplit('/')
+        .next()
+        .is_some_and(|name| name.eq_ignore_ascii_case("Screenshots"))
+}
+
+/// A folder of a device without the storage it is in, as in `DCIM/Camera`.
+fn folder_in_storage(folder: &str) -> &str {
+    let inside = folder.trim_start_matches('/');
+    inside.split_once('/').map_or(inside, |(_, rest)| rest)
 }
 
 fn tips() -> Vec<String> {
@@ -689,6 +740,8 @@ enum Corner {
     Unused,
     /// A small button to eject a source drive safely.
     Eject,
+    /// Nothing, on a source that is unplugged as it is: a phone or a camera.
+    Plugged,
 }
 
 /// What the home page shows of one drive or card.
@@ -1710,6 +1763,8 @@ enum Work {
 struct ImportPage {
     page: gtk::Box,
     sources: gtk::DropDown,
+    /// The picture folders of a phone or a camera, each with its box.
+    folders: gtk::Box,
     lines: gtk::Box,
     /// The album brush: once its name field is left, the lines clicked or
     /// dragged over in one stroke get the album named there.
@@ -1798,6 +1853,12 @@ struct State {
     cards: Vec<PathBuf>,
     libraries: Vec<PathBuf>,
     other_drives: Vec<PathBuf>,
+    /// The phones and cameras plugged by USB that answered, and those
+    /// being asked.
+    phones: Vec<Phone>,
+    opening: Vec<Plugged>,
+    /// What says how far the files of one of them are read.
+    device_progress: gtk::Label,
     /// The folders chosen to import from since the window opened.
     import_folders: Vec<PathBuf>,
     /// What the Import page offers, in the order of its list.
@@ -1842,6 +1903,9 @@ pub struct Ui {
     tip: String,
     // Kept alive: it stops reporting when dropped.
     volumes: gio::VolumeMonitor,
+    /// The number of the latest reading asked of a phone or a camera: an
+    /// older one stops when it sees another number.
+    device_round: Arc<AtomicU64>,
 
     back: gtk::Button,
     forward: gtk::Button,
@@ -2842,6 +2906,20 @@ fn film_tile(file: &Path, imported: bool) -> gtk::Image {
 
 /// The previews of a line some of whose files the drive already holds: those
 /// still to import come first, and the others only fill the room left.
+/// How many files of a folder of a device are left to take, and how many
+/// were taken already.
+fn files_left(left: usize, taken: usize) -> String {
+    let left_said = format!(
+        "{left} {}",
+        ngettext("file to take", "files to take", left as u32)
+    );
+    if taken == 0 {
+        left_said
+    } else {
+        format!("{left_said}, {taken} {}", tr("already imported"))
+    }
+}
+
 fn previews_new_first(files: &[SourceFile], imported: &HashSet<PathBuf>) -> Vec<PathBuf> {
     let (known, new): (Vec<SourceFile>, Vec<SourceFile>) = files
         .iter()
@@ -5269,6 +5347,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     volumes.connect_mount_added(move |_, _| post(&added, Message::MountsChanged));
     let removed = sender.clone();
     volumes.connect_mount_removed(move |_, _| post(&removed, Message::MountsChanged));
+    // A phone or a camera is plugged without being mounted.
+    let plugged = sender.clone();
+    volumes.connect_volume_added(move |_, _| post(&plugged, Message::MountsChanged));
+    let unplugged = sender.clone();
+    volumes.connect_volume_removed(move |_, _| post(&unplugged, Message::MountsChanged));
 
     let style = gtk::CssProvider::new();
     style.load_from_string(STYLE);
@@ -5322,6 +5405,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tips[chosen as usize].clone()
         },
         volumes,
+        device_round: Arc::default(),
         back,
         forward,
         prompt,
@@ -5415,6 +5499,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             libraries: Vec::new(),
             other_drives: Vec::new(),
             health: None,
+            phones: Vec::new(),
+            opening: Vec::new(),
+            device_progress: gtk::Label::new(None),
             import_folders: Vec::new(),
             sources: Vec::new(),
             scanned: None,
@@ -5638,6 +5725,8 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool) -> ImportPage {
     );
     note.set_wrap(true);
     page.append(&note);
+    let folders = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    page.append(&folders);
     let lines = gtk::Box::new(gtk::Orientation::Vertical, 4);
     page.append(&lines);
     let status = left_label("", None);
@@ -5646,6 +5735,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool) -> ImportPage {
     ImportPage {
         page,
         sources,
+        folders,
         lines,
         brush_name,
         brush_armed,
@@ -6184,6 +6274,7 @@ impl Ui {
                         })
                         .flatten()
                 };
+                let from_device = self.chosen_device().is_some();
                 if let Some((shown, light)) = shown {
                     for (file, preview) in previews {
                         let Some(preview) = preview else {
@@ -6198,7 +6289,10 @@ impl Ui {
                                 if light.contains(&file) {
                                     tile.add_css_class("imported-preview");
                                 }
-                                enlarge_on_hover(&tile, Enlarged::Photo(file), &self.sender);
+                                // What a phone holds is not at hand to show bigger.
+                                if !from_device {
+                                    enlarge_on_hover(&tile, Enlarged::Photo(file), &self.sender);
+                                }
                                 tile.set_pixel_size(PREVIEW_SIZE);
                                 tile.add_css_class("home-tile");
                                 // The rounded corners clip the picture.
@@ -7128,7 +7222,11 @@ impl Ui {
                 } else {
                     self.launch_import(
                         root,
-                        Some(Source { path: source, card }),
+                        Some(Source {
+                            path: source,
+                            card,
+                            device: None,
+                        }),
                         batches,
                         delete_after,
                     );
@@ -7320,6 +7418,74 @@ impl Ui {
                 }
             }
             Message::Scanned { source, result } => self.scanned(source, result),
+            Message::Plugged(Ok(found)) => self.devices_found(found),
+            Message::Plugged(Err(error)) => self.say(&format!(
+                "{}: {error}",
+                tr("Could not look for phones and cameras plugged by USB")
+            )),
+            Message::DeviceOpened { plugged, result } => {
+                self.state
+                    .borrow_mut()
+                    .opening
+                    .retain(|opening| *opening != plugged);
+                match result {
+                    Ok(opened) => {
+                        self.state.borrow_mut().phones.push(Phone {
+                            plugged,
+                            device: opened.device,
+                            who: opened.who,
+                            folders: None,
+                            read: HashMap::new(),
+                        });
+                        self.fill_sources(None);
+                        self.show_current();
+                    }
+                    Err(error) => self.say(&format!(
+                        "{} ({}): {error}",
+                        tr("A phone or a camera plugged by USB did not answer"),
+                        plugged.model
+                    )),
+                }
+            }
+            Message::DeviceListed { plugged, result } => self.device_listed(plugged, result),
+            Message::DeviceFoldersChanged => self.read_device_days(),
+            Message::DeviceReading { round, done, total } => {
+                if round == self.device_round.load(Ordering::Relaxed) {
+                    self.state.borrow().device_progress.set_text(&format!(
+                        "{} {done} / {total}",
+                        tr("Reading when and where each file was taken:")
+                    ));
+                }
+            }
+            Message::DeviceRead {
+                plugged,
+                round,
+                read,
+                error,
+            } => {
+                if let Some(phone) = self
+                    .state
+                    .borrow_mut()
+                    .phones
+                    .iter_mut()
+                    .find(|phone| phone.plugged == plugged)
+                {
+                    phone
+                        .read
+                        .extend(read.into_iter().map(|file| (file.path.clone(), file)));
+                }
+                if round != self.device_round.load(Ordering::Relaxed) {
+                    return;
+                }
+                match error {
+                    Some(error) => {
+                        clear(&self.import.lines);
+                        self.import.lines.append(&left_label(&error, Some("error")));
+                        self.say(&error);
+                    }
+                    None => self.read_device_days(),
+                }
+            }
             Message::Glanced {
                 root,
                 round,
@@ -8034,6 +8200,7 @@ impl Ui {
         }
 
         self.fill_sources(None);
+        tasks::spawn_plugged(self.sender.clone());
     }
 
     /// Opens the window of the health reports of a drive or of a card, in
@@ -9230,7 +9397,12 @@ impl Ui {
                 health: None,
             });
         }
-        let cards: Vec<HomeItem> = state
+        let phones: Vec<PathBuf> = state
+            .phones
+            .iter()
+            .map(|phone| phone.source().path)
+            .collect();
+        let mut cards: Vec<HomeItem> = state
             .cards
             .iter()
             .map(|root| HomeItem {
@@ -9250,6 +9422,18 @@ impl Ui {
                 health: Some(Message::ShowCardHealth),
             })
             .collect();
+        cards.extend(phones.iter().map(|name| HomeItem {
+            root: name,
+            icon: "phone-symbolic",
+            status: tr("Phone or camera by USB"),
+            glanced: false,
+            connected: true,
+            corner: Some(Corner::Plugged),
+            pressed: Message::ImportFrom(name.clone()),
+            menu: vec![(tr("Import from it"), Message::ImportFrom)],
+            removable: false,
+            health: None,
+        }));
 
         // One wall for both: there is usually one drive and one card, and
         // each item says which it is.
@@ -9565,10 +9749,15 @@ impl Ui {
         // Beside the icon, which is as tall as the three: name, path, space.
         let identity = gtk::Box::new(gtk::Orientation::Vertical, 2);
         identity.set_valign(gtk::Align::Center);
-        identity.append(&card_line(&folder_name(item.root), Some("heading")));
-        let path = card_line(&item.root.display().to_string(), Some("caption"));
-        path.add_css_class("dim-label");
-        identity.append(&path);
+        let named = folder_name(item.root);
+        identity.append(&card_line(&named, Some("heading")));
+        let whole = item.root.display().to_string();
+        // A phone has a name and no path: it is not said twice.
+        if whole != named {
+            let path = card_line(&whole, Some("caption"));
+            path.add_css_class("dim-label");
+            identity.append(&path);
+        }
         name.append(&identity);
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
         for margin in [
@@ -9643,7 +9832,7 @@ impl Ui {
         // A colour tells at a glance where photos go from where they come.
         match item.corner {
             Some(Corner::Active(_) | Corner::Unused) => press.add_css_class("working"),
-            Some(Corner::Eject) => press.add_css_class("source"),
+            Some(Corner::Eject | Corner::Plugged) => press.add_css_class("source"),
             None => {}
         }
         press.set_sensitive(item.connected);
@@ -9703,7 +9892,7 @@ impl Ui {
                 eject.connect_clicked(move |_| post(&sender, Message::EjectSource(root.clone())));
                 Some(eject.upcast())
             }
-            None => None,
+            Some(Corner::Plugged) | None => None,
         };
         if let Some(corner) = corner {
             corner.set_halign(gtk::Align::End);
@@ -10648,7 +10837,9 @@ impl Ui {
                 .map(|(path, card)| Source {
                     path: path.clone(),
                     card,
+                    device: None,
                 })
+                .chain(state.phones.iter().map(Phone::source))
                 .collect()
         };
         let names: Vec<String> = sources
@@ -10680,7 +10871,14 @@ impl Ui {
             state.scanned = source.clone();
         }
         clear(&self.import.lines);
+        clear(&self.import.folders);
+        // Whatever was being read of a phone is no longer waited for.
+        self.device_round.fetch_add(1, Ordering::Relaxed);
         match source {
+            Some(Source {
+                device: Some(plugged),
+                ..
+            }) => self.list_device(&plugged),
             Some(source) => {
                 // A source drive full of photos takes a while to read.
                 let reading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
@@ -10695,6 +10893,258 @@ impl Ui {
             )),
         }
         self.selection_changed();
+    }
+
+    /// Opens the phones and cameras newly plugged, and forgets those gone.
+    fn devices_found(self: &Rc<Self>, found: Vec<Plugged>) {
+        let (new, gone) = {
+            let mut state = self.state.borrow_mut();
+            let before = state.phones.len();
+            state.phones.retain(|phone| found.contains(&phone.plugged));
+            state.opening.retain(|opening| found.contains(opening));
+            let new: Vec<Plugged> = found
+                .into_iter()
+                .filter(|plugged| {
+                    !state.opening.contains(plugged)
+                        && !state.phones.iter().any(|phone| phone.plugged == *plugged)
+                })
+                .collect();
+            state.opening.extend(new.iter().cloned());
+            (new, state.phones.len() < before)
+        };
+        for plugged in new {
+            tasks::spawn_open_device(self.sender.clone(), plugged);
+        }
+        if gone {
+            self.fill_sources(None);
+            self.show_current();
+        }
+    }
+
+    /// Shows the picture folders of the device chosen on the Import page,
+    /// asking it for them first if it was not asked, or showed none.
+    fn list_device(&self, plugged: &Plugged) {
+        let asked = {
+            let state = self.state.borrow();
+            let Some(phone) = state.phones.iter().find(|phone| phone.plugged == *plugged) else {
+                return;
+            };
+            match &phone.folders {
+                Some(folders) if !folders.is_empty() => None,
+                _ => Some(phone.device.clone()),
+            }
+        };
+        let Some(device) = asked else {
+            self.show_device_folders();
+            self.read_device_days();
+            return;
+        };
+        let reading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        reading.append(&block_spinner(24));
+        reading.append(&left_label(
+            &tr(
+                "Reading its picture folders: about half a minute for a phone that holds thousands of photos…",
+            ),
+            Some("dim-label"),
+        ));
+        self.import.lines.append(&reading);
+        tasks::spawn_list_device(self.sender.clone(), plugged.clone(), device);
+    }
+
+    fn device_listed(&self, plugged: Plugged, result: Result<Vec<PictureFolder>, String>) {
+        let chosen =
+            self.selected_source().and_then(|source| source.device) == Some(plugged.clone());
+        let folders = match result {
+            Ok(folders) => folders,
+            Err(error) => {
+                if chosen {
+                    clear(&self.import.lines);
+                    self.import.lines.append(&left_label(&error, Some("error")));
+                }
+                self.say(&error);
+                return;
+            }
+        };
+        let none = folders.is_empty();
+        let boxes = folders
+            .iter()
+            .map(|folder| {
+                let check = gtk::CheckButton::new();
+                check.set_active(ticked_at_first(&folder.path, &folders));
+                check.set_tooltip_text(Some(&folder.path));
+                if is_screenshots(&folder.path) {
+                    check.add_css_class("dim-label");
+                }
+                let sender = self.sender.clone();
+                check.connect_toggled(move |_| post(&sender, Message::DeviceFoldersChanged));
+                (folder.clone(), check)
+            })
+            .collect();
+        if let Some(phone) = self
+            .state
+            .borrow_mut()
+            .phones
+            .iter_mut()
+            .find(|phone| phone.plugged == plugged)
+        {
+            phone.folders = Some(boxes);
+        }
+        if !chosen {
+            return;
+        }
+        clear(&self.import.lines);
+        if none {
+            // A locked phone answers, and shows no storage.
+            self.import.lines.append(&left_label(
+                &tr(
+                    "It shows no picture folder. Unlock the phone, allow access to its photos if it asks, and choose “Transferring images” as what USB is used for; then read it again.",
+                ),
+                None,
+            ));
+            let again = text_button(&self.sender, tr("Read it again"), || Message::SourceChanged);
+            again.set_halign(gtk::Align::Start);
+            self.import.lines.append(&again);
+            return;
+        }
+        self.show_device_folders();
+        self.read_device_days();
+    }
+
+    /// The device chosen on the Import page, when it is one that answered.
+    fn chosen_device(&self) -> Option<Plugged> {
+        let plugged = self.selected_source()?.device?;
+        self.state
+            .borrow()
+            .phones
+            .iter()
+            .any(|phone| phone.plugged == plugged)
+            .then_some(plugged)
+    }
+
+    /// What the working drive says was already taken from a device.
+    fn taken_from(&self, who: &Who) -> rangee_core::taken::Taken {
+        match self.library_root() {
+            Some(root) => self.checked(rangee_core::taken::read(&root, who)),
+            None => Default::default(),
+        }
+    }
+
+    /// Lists the picture folders of the chosen device, each with its box
+    /// and how many of its files are left to take.
+    fn show_device_folders(&self) {
+        clear(&self.import.folders);
+        let Some(plugged) = self.chosen_device() else {
+            return;
+        };
+        let who = {
+            let state = self.state.borrow();
+            let Some(phone) = state.phones.iter().find(|phone| phone.plugged == plugged) else {
+                return;
+            };
+            phone.who.clone()
+        };
+        let taken = self.taken_from(&who);
+        let state = self.state.borrow();
+        let Some(folders) = state
+            .phones
+            .iter()
+            .find(|phone| phone.plugged == plugged)
+            .and_then(|phone| phone.folders.as_ref())
+        else {
+            return;
+        };
+        self.import.folders.append(&left_label(
+            &tr("Its picture folders: those ticked are read."),
+            Some("dim-label"),
+        ));
+        let mut already = 0;
+        for (folder, check) in folders {
+            let (left, known) = taken.left_of(folder.files.clone());
+            already += known;
+            check.set_label(Some(&format!(
+                "{} — {}",
+                folder_in_storage(&folder.path),
+                files_left(left.len(), known)
+            )));
+            self.import.folders.append(check);
+        }
+        if already > 0 {
+            self.import.folders.append(&left_label(
+                &format!(
+                    "{already} {}",
+                    ngettext(
+                        "file already imported from it is not shown.",
+                        "files already imported from it are not shown.",
+                        already as u32
+                    )
+                ),
+                Some("dim-label"),
+            ));
+        }
+    }
+
+    /// Shows the days of what is left to take in the ticked folders of the
+    /// chosen device, first reading from it when and where the files not
+    /// read yet were taken.
+    fn read_device_days(&self) {
+        let Some(plugged) = self.chosen_device() else {
+            return;
+        };
+        let round = self.device_round.fetch_add(1, Ordering::Relaxed) + 1;
+        let who = {
+            let state = self.state.borrow();
+            let Some(phone) = state.phones.iter().find(|phone| phone.plugged == plugged) else {
+                return;
+            };
+            phone.who.clone()
+        };
+        let taken = self.taken_from(&who);
+        let (source, device, known, unread) = {
+            let state = self.state.borrow();
+            let Some(phone) = state.phones.iter().find(|phone| phone.plugged == plugged) else {
+                return;
+            };
+            let Some(folders) = &phone.folders else {
+                return;
+            };
+            let (mut known, mut unread) = (Vec::new(), Vec::new());
+            for (folder, check) in folders {
+                if !check.is_active() {
+                    continue;
+                }
+                for file in taken.left_of(folder.files.clone()).0 {
+                    match phone.read.get(&file.path()) {
+                        Some(read) => known.push(read.clone()),
+                        None => unread.push(file),
+                    }
+                }
+            }
+            (phone.source(), phone.device.clone(), known, unread)
+        };
+        if unread.is_empty() {
+            self.scanned(source.path, Ok(known));
+            return;
+        }
+        clear(&self.import.lines);
+        self.state.borrow_mut().import_lines.clear();
+        let progress = left_label(
+            &tr("Reading when and where each file was taken…"),
+            Some("dim-label"),
+        );
+        let reading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        reading.append(&block_spinner(24));
+        reading.append(&progress);
+        self.import.lines.append(&reading);
+        self.state.borrow_mut().device_progress = progress;
+        self.selection_changed();
+        tasks::spawn_read_device(
+            self.sender.clone(),
+            plugged,
+            device,
+            unread,
+            self.device_round.clone(),
+            round,
+        );
     }
 
     fn scanned(&self, source: PathBuf, result: Result<Vec<SourceFile>, String>) {
@@ -10971,7 +11421,45 @@ impl Ui {
             state.scan_round
         };
         self.arrange_import_lines();
-        tasks::spawn_previews(self.sender.clone(), round, wanted);
+        let device = self.chosen_device().and_then(|plugged| {
+            let state = self.state.borrow();
+            let phone = state.phones.iter().find(|phone| phone.plugged == plugged)?;
+            Some(phone.device.clone())
+        });
+        match device {
+            Some(device) => {
+                // Photos only: a film carries no preview to ask for.
+                let photos: HashMap<PathBuf, DeviceFile> = self
+                    .state
+                    .borrow()
+                    .import_lines
+                    .iter()
+                    .flat_map(|line| &line.files)
+                    .filter(|file| file.kind != Kind::Other)
+                    .filter_map(|file| Some((file.path.clone(), described(file)?)))
+                    .collect();
+                let wanted = wanted
+                    .into_iter()
+                    .map(|line| {
+                        line.into_iter()
+                            .filter_map(|path| {
+                                let photo = photos.get(&path)?.clone();
+                                Some((path, photo))
+                            })
+                            .collect()
+                    })
+                    .collect();
+                tasks::spawn_device_previews(
+                    self.sender.clone(),
+                    device,
+                    round,
+                    wanted,
+                    self.device_round.clone(),
+                    self.device_round.load(Ordering::Relaxed),
+                );
+            }
+            None => tasks::spawn_previews(self.sender.clone(), round, wanted),
+        }
         if let Some(root) = naming {
             let language = self.place_language();
             tasks::spawn_place_names(self.sender.clone(), round, root, service, language, places);
@@ -11269,11 +11757,30 @@ impl Ui {
         let count: usize = batches.iter().map(|batch| batch.files.len()).sum();
         // Nothing can be deleted from a write-protected source: the choice
         // is not offered, and says why.
-        let protected = source
+        let plugged = source.as_ref().and_then(|source| source.device.clone());
+        let device = match &plugged {
+            Some(plugged) => {
+                let state = self.state.borrow();
+                let phone = state.phones.iter().find(|phone| phone.plugged == *plugged);
+                let Some(phone) = phone else {
+                    self.import
+                        .status
+                        .set_text(&tr("The phone or the camera is no longer plugged."));
+                    return;
+                };
+                Some((phone.device.clone(), phone.who.clone()))
+            }
+            None => None,
+        };
+        let protected = device.is_none()
+            && source.as_ref().is_some_and(|source| {
+                self.checked(rangee_core::platform::is_read_only(&source.path))
+            });
+        // Only a card, a phone or a camera may start with deletion ticked;
+        // a folder never does.
+        let from_card = source
             .as_ref()
-            .is_some_and(|source| self.checked(rangee_core::platform::is_read_only(&source.path)));
-        // Only a card may start with deletion ticked; a folder never does.
-        let from_card = source.as_ref().is_some_and(|source| source.card);
+            .is_some_and(|source| source.card || source.device.is_some());
         let delete_after = Arc::new(AtomicBool::new(from_card && !protected && delete_wanted));
         let title = format!("{} — {count} {}", tr("Import"), tr("files"));
         let (task, cancel) = self.add_task(&title, Some(delete_after.clone()), true);
@@ -11294,9 +11801,13 @@ impl Ui {
                 ),
             )));
         }
-        if let (Some(source), Some(widgets)) =
-            (source, self.state.borrow_mut().tasks.get_mut(&task))
-        {
+        // What a phone holds is not found again by a path: its import does
+        // not start again by itself, and asking for it again skips what
+        // was taken.
+        if let (Some(source), Some(widgets)) = (
+            source.filter(|source| source.device.is_none()),
+            self.state.borrow_mut().tasks.get_mut(&task),
+        ) {
             widgets.plan = Some(Plan {
                 root: root.clone(),
                 work: Work::Import {
@@ -11320,6 +11831,7 @@ impl Ui {
             self.sender.clone(),
             task,
             root,
+            device,
             batches,
             cancel,
             delete_after,
@@ -11849,6 +12361,52 @@ mod tests {
         assert_eq!(selected_text(0), None);
         assert_eq!(selected_text(1), None);
         assert_eq!(selected_text(12).as_deref(), Some("12 selected"));
+    }
+
+    #[test]
+    fn a_phone_starts_with_its_camera_folder_ticked_and_a_camera_with_all_it_made() {
+        let folders = |paths: &[&str]| -> Vec<PictureFolder> {
+            paths
+                .iter()
+                .map(|path| PictureFolder {
+                    path: path.to_string(),
+                    files: Vec::new(),
+                })
+                .collect()
+        };
+        let ticked = |folders: &[PictureFolder]| -> Vec<String> {
+            folders
+                .iter()
+                .filter(|folder| ticked_at_first(&folder.path, folders))
+                .map(|folder| folder_in_storage(&folder.path).to_string())
+                .collect()
+        };
+        let phone = folders(&[
+            "/store/DCIM/Camera",
+            "/store/DCIM/Screenshots",
+            "/store/DCIM/Restored",
+            "/store/Pictures/Signal",
+        ]);
+        assert_eq!(ticked(&phone), ["DCIM/Camera"]);
+        let camera = folders(&[
+            "/store/DCIM/100_FUJI",
+            "/store/DCIM/101_FUJI",
+            "/store/DCIM/Screenshots",
+            "/store/Pictures/Other",
+        ]);
+        assert_eq!(ticked(&camera), ["DCIM/100_FUJI", "DCIM/101_FUJI"]);
+        assert!(is_screenshots("/store/Pictures/screenshots"));
+        assert!(!is_screenshots("/store/Pictures/Screenshots of mine"));
+    }
+
+    #[test]
+    fn a_folder_of_a_device_says_what_is_left_to_take_and_what_was_taken() {
+        assert_eq!(files_left(1, 0), "1 file to take");
+        assert_eq!(files_left(5470, 0), "5470 files to take");
+        assert_eq!(
+            files_left(5, 5465),
+            "5 files to take, 5465 already imported"
+        );
     }
 
     #[test]

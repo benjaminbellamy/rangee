@@ -2220,13 +2220,50 @@ fn left_label(text: &str, css_class: Option<&str>) -> gtk::Label {
     label
 }
 
+/// The dots of the two grips of the window, the one that moves it and the
+/// one that resizes it: how far apart, how big, and how strong their ink is.
+const GRIP_STEP: f64 = 5.0;
+const GRIP_DOT_RADIUS: f64 = 1.6;
+const GRIP_INK: f64 = 0.35;
+
+/// The room to move the window by, at the start of its header: six dots,
+/// two across and three down, as those of the grip that resizes it.
+fn move_grip() -> gtk::DrawingArea {
+    const COLUMNS: i32 = 2;
+    const ROWS: i32 = 3;
+    let grip = gtk::DrawingArea::new();
+    grip.set_content_width((f64::from(COLUMNS) * GRIP_STEP) as i32);
+    grip.set_content_height((f64::from(ROWS) * GRIP_STEP) as i32);
+    grip.set_valign(gtk::Align::Center);
+    grip.set_tooltip_text(Some(&tr("Drag here to move the window")));
+    grip.set_draw_func(|grip, context, _, _| {
+        let ink = grip.color();
+        context.set_source_rgba(
+            f64::from(ink.red()),
+            f64::from(ink.green()),
+            f64::from(ink.blue()),
+            GRIP_INK,
+        );
+        for row in 0..ROWS {
+            for column in 0..COLUMNS {
+                let x = (f64::from(column) + 0.5) * GRIP_STEP;
+                let y = (f64::from(row) + 0.5) * GRIP_STEP;
+                context.arc(x, y, GRIP_DOT_RADIUS, 0.0, std::f64::consts::TAU);
+                // Drawing into a widget only fails once the widget is gone.
+                let _ = context.fill();
+            }
+        }
+    });
+    grip
+}
+
 /// The corner to pull the window bigger by: six dots in a triangle, three
 /// along the bottom, then two, then one. The window's edges resize it too,
 /// but a grip is the one that can be seen.
 fn resize_grip(window: &adw::ApplicationWindow) -> gtk::DrawingArea {
     const ROWS: i32 = 3;
-    const STEP: f64 = 5.0;
-    const DOT_RADIUS: f64 = 1.6;
+    const STEP: f64 = GRIP_STEP;
+    const DOT_RADIUS: f64 = GRIP_DOT_RADIUS;
     // Clear of the widget's own edge, so no dot is half a dot.
     const INSET: f64 = 2.0;
     let side = INSET + f64::from(ROWS) * STEP;
@@ -2245,7 +2282,7 @@ fn resize_grip(window: &adw::ApplicationWindow) -> gtk::DrawingArea {
         // A handle, not a thing to read: fainter than text, a step up under
         // the pointer.
         let ink = grip.color();
-        let strength = if shown.get() { 0.7 } else { 0.35 };
+        let strength = if shown.get() { 0.7 } else { GRIP_INK };
         context.set_source_rgba(
             f64::from(ink.red()),
             f64::from(ink.green()),
@@ -4227,11 +4264,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     header.add_css_class("toolbar");
     header.add_css_class("tight");
     // The header is full of buttons: this is the room to grab the window by.
-    let grip = gtk::Image::from_icon_name("list-drag-handle-symbolic");
-    grip.add_css_class("dim-label");
-    grip.set_margin_start(6);
-    grip.set_margin_end(6);
-    grip.set_tooltip_text(Some(&tr("Drag here to move the window")));
+    let grip = move_grip();
+    grip.set_margin_start(8);
+    grip.set_margin_end(8);
     header.append(&grip);
     header.append(&icon_button(
         &sender,

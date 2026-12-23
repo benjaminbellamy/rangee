@@ -11,7 +11,9 @@ use rangee_core::Result;
 use rangee_core::albums::Change;
 use rangee_core::card_cleanup::{KeepReason, delete_verified_from_device};
 use rangee_core::copy::copy_verified_from;
-use rangee_core::device::{Device, DeviceFile, describe, picture_folders, shot};
+use rangee_core::device::{
+    Device, DeviceFile, PictureFolder, describe, latest_photos, picture_folders, shot,
+};
 use rangee_core::import::{Batch, ImportReport, Outcome, import_batches_from};
 use rangee_core::library_db::Library;
 use rangee_core::taken;
@@ -207,6 +209,46 @@ fn import_all(library: &mut Library, phone: &Fake) -> Vec<ImportReport> {
     };
     let never = std::sync::atomic::AtomicBool::new(false);
     import_batches_from(library, phone, vec![batch], &never, &mut |_| {}).unwrap()
+}
+
+#[test]
+fn the_latest_photos_a_camera_made_stand_for_a_device() {
+    let at = |seconds: u64| Some(SystemTime::UNIX_EPOCH + Duration::from_secs(seconds));
+    let folder = |path: &str, files: &[(&str, u64)]| PictureFolder {
+        path: path.to_string(),
+        files: files
+            .iter()
+            .map(|(name, seconds)| DeviceFile {
+                folder: path.to_string(),
+                name: name.to_string(),
+                size: 1,
+                modified: at(*seconds),
+            })
+            .collect(),
+    };
+    let names = |files: Vec<DeviceFile>| -> Vec<String> {
+        files.into_iter().map(|file| file.name).collect()
+    };
+    let phone = [
+        folder(
+            "/store/DCIM/Camera",
+            &[
+                ("a.jpg", 10),
+                ("film.mp4", 50),
+                ("b.jpg", 30),
+                ("c.heic", 20),
+            ],
+        ),
+        folder("/store/DCIM/Screenshots", &[("shot.jpg", 90)]),
+        folder("/store/Pictures/Signal", &[("received.jpg", 80)]),
+    ];
+    assert_eq!(names(latest_photos(&phone, 2)), ["b.jpg", "c.heic"]);
+    assert_eq!(
+        names(latest_photos(&phone, 9)),
+        ["b.jpg", "c.heic", "a.jpg"]
+    );
+    // Without anything a camera made, any picture will do.
+    assert_eq!(names(latest_photos(&phone[2..], 4)), ["received.jpg"]);
 }
 
 #[test]

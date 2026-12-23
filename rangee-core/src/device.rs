@@ -118,6 +118,56 @@ pub fn preview(device: &dyn Device, file: &DeviceFile) -> Result<Option<Thumbnai
     Ok(thumbnail_in_exif_part(&device.exif_part(file)?))
 }
 
+/// Whether a folder of a device is where its screenshots go.
+pub fn is_screenshots(folder: &str) -> bool {
+    folder
+        .rsplit('/')
+        .next()
+        .is_some_and(|name| name.eq_ignore_ascii_case("Screenshots"))
+}
+
+/// The photos last changed among what the picture folders of a device
+/// hold, the latest first, `wanted` at most: those a camera made, under
+/// `DCIM` and not screenshots, when there are any.
+pub fn latest_photos(folders: &[PictureFolder], wanted: usize) -> Vec<DeviceFile> {
+    let photos_of = |made_by_camera: bool| -> Vec<DeviceFile> {
+        folders
+            .iter()
+            .filter(|folder| {
+                !made_by_camera || (folder.path.contains("/DCIM/") && !is_screenshots(&folder.path))
+            })
+            .flat_map(|folder| &folder.files)
+            .filter(|file| Kind::of(&file.name) != Kind::Other)
+            .cloned()
+            .collect()
+    };
+    let mut photos = photos_of(true);
+    if photos.is_empty() {
+        photos = photos_of(false);
+    }
+    photos.sort_by(|a, b| b.modified.cmp(&a.modified).then(b.name.cmp(&a.name)));
+    photos.truncate(wanted);
+    photos
+}
+
+/// Previews of the latest photos of a device, to stand for it: `wanted`
+/// when that many of its latest photos have one.
+pub fn covers(
+    device: &dyn Device,
+    folders: &[PictureFolder],
+    wanted: usize,
+) -> Result<Vec<Thumbnail>> {
+    let mut covers = Vec::new();
+    // Some photos have no preview: a few more than wanted are tried.
+    for photo in latest_photos(folders, 2 * wanted) {
+        if covers.len() == wanted {
+            break;
+        }
+        covers.extend(preview(device, &photo)?);
+    }
+    Ok(covers)
+}
+
 /// What importing needs to know of one file of the device, as
 /// [`crate::scan::describe`] tells it of a file of the computer. Its path
 /// is where it is on the device, which is nowhere on the computer.

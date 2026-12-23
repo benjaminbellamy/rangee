@@ -316,6 +316,37 @@ pub fn photos_to_describe(album_dir: &Path, stems: Option<&[String]>) -> Result<
     Ok(waiting)
 }
 
+/// Takes away what a model wrote of the photos of an album, of those named
+/// in `stems` when given, and forgets they were described: a caption still
+/// as the model wrote it, and keywords that are all its own. What the user
+/// typed or changed stays.
+pub fn erase_described(album_dir: &Path, stems: Option<&[String]>) -> Result<()> {
+    let mut folder = FolderDb::open_or_create(album_dir)?;
+    for (stem, wrote) in folder.described()? {
+        if stems.is_some_and(|stems| !stems.iter().any(|named| named.eq_ignore_ascii_case(&stem))) {
+            continue;
+        }
+        let said = folder.annotations_of(&stem)?;
+        let change = Change {
+            caption: wrote.wrote_caption_of(&said).then(String::new),
+            remove_keywords: match wrote.wrote_keywords_of(&said) {
+                true => said.keywords.clone(),
+                false => Vec::new(),
+            },
+            ..Change::default()
+        };
+        let wanted = change.applied_to(&said);
+        if wanted != said {
+            write_sidecar(&album_dir.join(sidecar_name(&stem)), &wanted)?;
+            folder.take_sidecar(&stem)?;
+        }
+        folder.forget_described(&stem)?;
+    }
+    // The album says less than it did: the master is to read it again.
+    folder.write_manifest_and_state()?;
+    Ok(())
+}
+
 /// The photos to ask a model about, by their place in `photos`: each
 /// group of photos that look alike within `limit` bits together, the
 /// sharpest first, and every other photo alone. A photo that was not

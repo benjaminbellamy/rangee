@@ -983,6 +983,74 @@ impl FolderDb {
         Ok(())
     }
 
+    /// Forgets that a model was asked about a photo.
+    pub fn forget_described(&self, stem: &str) -> Result<()> {
+        self.forget("described", stem)
+    }
+
+    /// Forgets what was measured of a photo.
+    pub fn forget_measures(&self, stem: &str) -> Result<()> {
+        self.forget("measures", stem)
+    }
+
+    fn forget(&self, table: &str, stem: &str) -> Result<()> {
+        self.conn
+            .execute(
+                &format!(
+                    "DELETE FROM {table} WHERE photo_id = (SELECT id FROM photos WHERE stem = ?1)"
+                ),
+                [stem],
+            )
+            .map(|_| ())
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Forgets that the faces of a photo were looked for, and those the
+    /// user said nothing of: a face they named, refused a name to or set
+    /// aside is theirs, and stays, to be found again where it is.
+    pub fn forget_faces(&mut self, stem: &str) -> Result<()> {
+        let db_path = &self.db_path;
+        let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
+        let id: Option<i64> = tx
+            .query_row("SELECT id FROM photos WHERE stem = ?1", [stem], |row| {
+                row.get(0)
+            })
+            .optional()
+            .map_err(Error::db(db_path))?;
+        let Some(id) = id else {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: stem.to_string(),
+            });
+        };
+        tx.execute_batch(&format!(
+            "DELETE FROM faces
+                 WHERE photo_id = {id} AND person = '' AND refused = '' AND NOT ignored;
+             DELETE FROM faces_looked WHERE photo_id = {id};
+             UPDATE measures SET eyes_sharpness = NULL, eyes_open = NULL, smile = NULL
+                 WHERE photo_id = {id};"
+        ))
+        .map_err(Error::db(db_path))?;
+        // The faces left are told by their place among them: they close
+        // ranks, the first one first, so that none takes a place in use.
+        let ranks: Vec<i64> = tx
+            .prepare("SELECT rank FROM faces WHERE photo_id = ?1 ORDER BY rank")
+            .and_then(|mut statement| {
+                statement
+                    .query_map([id], |row| row.get(0))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(db_path))?;
+        for (place, rank) in ranks.into_iter().enumerate() {
+            tx.execute(
+                "UPDATE faces SET rank = ?3 WHERE photo_id = ?1 AND rank = ?2",
+                params![id, rank, place as i64],
+            )
+            .map_err(Error::db(db_path))?;
+        }
+        tx.commit().map_err(Error::db(db_path))
+    }
+
     /// Where the photos of the album were published, sorted by name then
     /// by service.
     pub fn published(&self) -> Result<Vec<(String, Published)>> {

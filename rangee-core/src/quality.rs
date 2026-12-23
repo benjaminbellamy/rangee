@@ -478,6 +478,27 @@ pub fn fill(
     Ok(failed)
 }
 
+/// Forgets what `looking` tells of the photos of an album, of those named
+/// in `stems` when given, so that it can be worked out again. A face the
+/// user said something of stays.
+pub fn erase(album_dir: &Path, looking: Looking, stems: Option<&[String]>) -> Result<()> {
+    let mut folder = FolderDb::open_or_create(album_dir)?;
+    for stem in folder.photo_stems()? {
+        if stems.is_some_and(|stems| !stems.iter().any(|named| named.eq_ignore_ascii_case(&stem))) {
+            continue;
+        }
+        if looking.measures {
+            folder.forget_measures(&stem)?;
+        }
+        if looking.faces {
+            folder.forget_faces(&stem)?;
+        }
+    }
+    // The album says less than it did: the master is to read it again.
+    folder.write_manifest_and_state()?;
+    Ok(())
+}
+
 /// How many photos of an album are still to measure.
 pub fn missing_measures(album_dir: &Path) -> Result<usize> {
     Ok(FolderDb::open_or_create(album_dir)?.unmeasured()?.len())

@@ -22,7 +22,7 @@ use rangee_core::library_db::{
     Whereabouts,
 };
 use rangee_core::places::{PlaceKey, PlaceName};
-use rangee_core::quality::{Looking, fill, fill_measures, missing, missing_measures};
+use rangee_core::quality::{Looking, erase, fill, fill_measures, missing, missing_measures};
 use rangee_core::scan::{Kind, scan_card, scan_folder};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
@@ -2551,6 +2551,70 @@ fn measuring_and_looking_for_faces_can_each_be_asked_alone() {
         .execute_batch("DROP TABLE faces_looked; PRAGMA user_version = 16;")
         .unwrap();
     assert_eq!(missing(&album, faces).unwrap(), 0);
+}
+
+#[test]
+fn erasing_forgets_what_was_worked_out_and_keeps_the_faces_the_user_named() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            (
+                "DSCF0001.JPG",
+                include_bytes!("faces/DSCF3851.jpg").to_vec(),
+            ),
+            ("DSCF0002.JPG", checkers(20)),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+    fill_measures(&album, &never(), &mut |_, _| {}).unwrap();
+    let (measures, faces) = (
+        Looking {
+            measures: true,
+            faces: false,
+        },
+        Looking {
+            measures: false,
+            faces: true,
+        },
+    );
+    let folder = || FolderDb::open_or_create(&album).unwrap();
+    let found = folder().faces().unwrap()[0].1.clone();
+    assert_eq!(found.len(), 2);
+    // The smaller of the two faces is named.
+    folder()
+        .say_of_face("DSCF0001", 1, &SaidOfFace::Is("Sarah".to_string()))
+        .unwrap();
+    let state_before = folder().checksum().unwrap();
+
+    erase(&album, faces, None).unwrap();
+    assert_eq!(missing(&album, faces).unwrap(), 2);
+    assert_eq!(missing(&album, measures).unwrap(), 0);
+    assert_ne!(folder().checksum().unwrap(), state_before);
+    // The named face stays, alone and first; the measures tell of no face.
+    let left = folder().faces().unwrap()[0].1.clone();
+    assert_eq!(left.len(), 1);
+    assert_eq!((left[0].person.as_str(), left[0].x), ("Sarah", found[1].x));
+    assert_eq!(folder().measures().unwrap()[0].1.face, None);
+
+    // Looked for again, both faces are back, and hers is still hers.
+    fill(&album, faces, &never(), &mut |_, _| {}).unwrap();
+    let again = folder().faces().unwrap()[0].1.clone();
+    assert_eq!(
+        again
+            .iter()
+            .map(|face| face.person.as_str())
+            .collect::<Vec<_>>(),
+        ["", "Sarah"]
+    );
+    assert!(folder().measures().unwrap()[0].1.face.is_some());
+
+    // Measures are erased for the photos named only, whatever the case.
+    erase(&album, measures, Some(&["dscf0002".to_string()])).unwrap();
+    assert_eq!(missing(&album, measures).unwrap(), 1);
+    assert_eq!(missing(&album, faces).unwrap(), 0);
+    assert_eq!(folder().measures().unwrap().len(), 1);
 }
 
 #[test]

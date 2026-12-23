@@ -11,7 +11,9 @@ use std::sync::{Arc, Mutex};
 use common::{card, import_card, picture, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
-use rangee_core::describe::{Describer, describe_photos, photos_to_describe, vision_models};
+use rangee_core::describe::{
+    Describer, describe_photos, erase_described, photos_to_describe, vision_models,
+};
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
 use rangee_core::quality::{USUAL_ALIKE_LIMIT, fill_measures};
@@ -395,4 +397,72 @@ fn photos_that_look_alike_share_what_the_model_says_of_one() {
     )
     .unwrap();
     assert_eq!(asked.lock().unwrap().len(), 3);
+}
+
+#[test]
+fn erasing_takes_away_what_the_model_wrote_and_keeps_what_was_typed() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut library, album) = album_of_three(dir.path());
+    let shoot = target(2026, 8, "Shoot");
+    let (address, _) = stand_in(SAYS);
+    let all = stems(&["DSCF0001", "DSCF0002", "DSCF0003"]);
+    describe_photos(
+        &album,
+        &all,
+        &Describer::new(&address, "seer:1", "French"),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    library.refresh_album(&shoot).unwrap();
+    // The caption of the second is typed over, a keyword added to the third.
+    library
+        .annotate(
+            &shoot,
+            &stems(&["DSCF0002"]),
+            &Change {
+                caption: Some("Lunch with Sarah".to_string()),
+                ..Change::default()
+            },
+        )
+        .unwrap();
+    library
+        .annotate(
+            &shoot,
+            &stems(&["DSCF0003"]),
+            &Change {
+                add_keywords: stems(&["typed"]),
+                ..Change::default()
+            },
+        )
+        .unwrap();
+
+    // Only those named are erased.
+    erase_described(&album, Some(&stems(&["dscf0001"]))).unwrap();
+    // A photo nothing is said of any more has no XMP file left.
+    let said = |stem: &str| {
+        read_sidecar(&album.join(sidecar_name(stem)))
+            .unwrap()
+            .unwrap_or_default()
+    };
+    assert!(!album.join(sidecar_name("DSCF0001")).exists());
+    assert_eq!(said("DSCF0001").caption, "");
+    assert!(said("DSCF0001").keywords.is_empty());
+    assert_eq!(said("DSCF0002").keywords, ["women", "table"]);
+
+    erase_described(&album, None).unwrap();
+    assert_eq!(said("DSCF0002").caption, "Lunch with Sarah");
+    assert!(said("DSCF0002").keywords.is_empty());
+    assert_eq!(said("DSCF0003").caption, "");
+    assert_eq!(said("DSCF0003").keywords, ["women", "table", "typed"]);
+    // None is known as described any more: each has a field left empty,
+    // which a model may fill again.
+    assert!(
+        FolderDb::open_or_create(&album)
+            .unwrap()
+            .described()
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(photos_to_describe(&album, None).unwrap(), all);
 }

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="300" viewBox="0 0 860 300" font-family="sans-serif" font-size="14">
+  <title>A typical workflow</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <rect width="860" height="300" rx="10" fill="#ffffff"/>
+  <rect x="30" y="40" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="115.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Import</text>
+  <text x="115.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">from a card,</text>
+  <text x="115.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">a folder or a phone</text>
+  <rect x="240" y="40" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="325.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Work out</text>
+  <text x="325.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">quality, look-alikes,</text>
+  <text x="325.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">people, captions</text>
+  <line x1="200" y1="80" x2="237" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="450" y="40" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="535.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Sort</text>
+  <text x="535.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">fold, compare,</text>
+  <text x="535.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">throw away</text>
+  <line x1="410" y1="80" x2="447" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="660" y="40" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="745.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Annotate</text>
+  <text x="745.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">stars, labels,</text>
+  <text x="745.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">texts, names</text>
+  <line x1="620" y1="80" x2="657" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="240" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="325.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Publish</text>
+  <text x="325.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">the chosen photos</text>
+  <text x="325.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">to Immich</text>
+  <rect x="450" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="535.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Develop</text>
+  <text x="535.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">in darktable</text>
+  <text x="535.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">or another program</text>
+  <line x1="745" y1="120" x2="745" y2="220" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="745" y1="220" x2="623" y2="220" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="450" y1="220" x2="413" y2="220" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="30" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="115.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Verify</text>
+  <text x="115.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">the drive,</text>
+  <text x="115.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">now and then</text>
+</svg>

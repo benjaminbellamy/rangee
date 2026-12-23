@@ -73,6 +73,8 @@ Rangée is at an early stage: version 0.1.0, developed and tested on Linux.
 
 ## A typical workflow
 
+![A typical workflow](workflow.svg)
+
 1. Plug in the working drive and the memory card.
 2. On the Import page, tick the days to import and name an album for the
    ones that go together.
@@ -124,6 +126,8 @@ compared by SHA-256 checksum before it counts as imported. An import stops
 as soon as the drive refuses a file, or when three copies in a row come
 back different from their source.
 
+![What an import does to one file](import.svg)
+
 ### From a phone or a camera by USB
 
 The device appears on the home page and among the sources of the Import
@@ -156,8 +160,8 @@ an import from a device that was stopped does not start again by itself.
 ### After the import
 
 Three boxes at the top of the Import page say what is worked out of the
-photos once they are imported: **Quality and look-alikes**, **Find
-people**, **Describe photos**. Describing needs the first one. Their
+photos once they are imported: **Quality and look-alikes**, **Describe
+photos**, **Find people**. Describing needs the first one. Their
 starting state is set in the settings. Nothing is worked out unless a box
 is ticked; older albums are processed from their menu. See
 [What Rangée works out of photos](#what-rangée-works-out-of-photos).
@@ -180,6 +184,8 @@ happened file by file.
 Albums that wait to be processed form a queue in the same panel, one line
 per album. Arrows move an album earlier or later, a button pauses it, and
 another stops what is left to do for it. The queue is kept on the drive.
+
+![The queue of albums to process](queue.svg)
 
 Quitting while a job runs asks first:
 
@@ -500,6 +506,8 @@ could not be read and the reading speed. Nothing is written on the card.
 
 ## How photos are filed on the drive
 
+![How the working drive is laid out](drive.svg)
+
 Photos are filed by the date they were taken:
 
 - No album: `2026/2026-06/2026-06-22/`
@@ -604,6 +612,8 @@ installed.
 - **macOS and Windows**: no version yet. A port is planned.
 
 ## Not there yet
+
+![The working drive, its copies and where photos are published](copies.svg)
 
 These are planned and not built:
 

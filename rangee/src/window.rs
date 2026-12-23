@@ -285,6 +285,7 @@ const STYLE: &str = "
 .navigation-sidebar button.fold, .folder-tree button.fold { min-width: 16px; min-height: 0; padding: 0; }
 .tip { background-color: alpha(currentColor, 0.07); border-radius: 12px; padding: 12px 16px; }
 .bottom-bar { background-color: alpha(currentColor, 0.09); }
+.sidebar-pane { background-color: @sidebar_bg_color; }
 .logo { color: @accent_bg_color; }
 .home-action { padding: 4px 18px; min-height: 28px; }
 .album-tag { background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; border-radius: 999px; padding: 1px 2px 1px 10px; }
@@ -2477,28 +2478,66 @@ fn resize_grip(window: &adw::ApplicationWindow) -> gtk::DrawingArea {
     grip
 }
 
-/// Adds a line to the settings table: what is set, then its control.
+/// A tab of the settings: its lines in groups, each group a card under
+/// its heading, as the settings of GNOME are laid out.
+struct SettingRows {
+    column: gtk::Box,
+    /// The card lines are being added to, until a heading or a note.
+    card: RefCell<Option<gtk::ListBox>>,
+}
+
+impl SettingRows {
+    fn new() -> SettingRows {
+        let column = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        column.set_margin_bottom(18);
+        SettingRows {
+            column,
+            card: RefCell::default(),
+        }
+    }
+
+    /// Starts a group of lines under a heading.
+    fn heading(&self, text: &str) {
+        let heading = left_label(text, Some("heading"));
+        heading.set_margin_top(18);
+        self.column.append(&heading);
+        self.card.replace(None);
+    }
+}
+
+/// Adds a line to the settings: what is set, then its control.
 fn setting_line(
-    table: &gtk::Grid,
-    line: &mut i32,
+    table: &SettingRows,
     name: &impl IsA<gtk::Widget>,
     control: &impl IsA<gtk::Widget>,
 ) {
-    table.attach(name, 0, *line, 1, 1);
-    table.attach(control, 1, *line, 1, 1);
-    *line += 1;
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 24);
+    line.set_margin_top(8);
+    line.set_margin_bottom(8);
+    line.set_margin_start(12);
+    line.set_margin_end(12);
+    name.set_hexpand(true);
+    line.append(name);
+    line.append(control);
+    let row = gtk::ListBoxRow::new();
+    row.set_activatable(false);
+    row.set_child(Some(&line));
+    let mut card = table.card.borrow_mut();
+    card.get_or_insert_with(|| {
+        let card = gtk::ListBox::new();
+        card.set_selection_mode(gtk::SelectionMode::None);
+        card.add_css_class("boxed-list");
+        table.column.append(&card);
+        card
+    })
+    .append(&row);
 }
 
-/// Adds a line that spans the settings table: a heading or a note.
-fn setting_span(table: &gtk::Grid, line: &mut i32, widget: &impl IsA<gtk::Widget>) {
-    table.attach(widget, 0, *line, 2, 1);
-    *line += 1;
-}
-
-fn setting_heading(text: &str) -> gtk::Label {
-    let heading = left_label(text, Some("heading"));
-    heading.set_margin_top(14);
-    heading
+/// Adds something as wide as the settings, under the lines before it: a
+/// note about them, or what does not fit a line.
+fn setting_span(table: &SettingRows, widget: &impl IsA<gtk::Widget>) {
+    table.column.append(widget);
+    table.card.replace(None);
 }
 
 fn setting_note(text: &str) -> gtk::Label {
@@ -4407,12 +4446,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     grip.set_margin_start(8);
     grip.set_margin_end(8);
     header.append(&grip);
-    header.append(&icon_button(
+    let sidebar_button = icon_button(
         &sender,
         "sidebar-show-symbolic",
         tr("Show or hide the left panel"),
         || Message::ToggleSidebar,
-    ));
+    );
+    header.append(&sidebar_button);
     let back = icon_button(&sender, "go-previous-symbolic", tr("Back"), || {
         Message::Back
     });
@@ -4537,6 +4577,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     sidebar.list.add_css_class("navigation-sidebar");
     let sidebar_scroller = scrolled(&sidebar.list);
     sidebar_scroller.set_hexpand(false);
+    sidebar_scroller.add_css_class("sidebar-pane");
     sidebar_scroller.set_width_request(crate::settings::NARROWEST_SIDEBAR);
 
     // Pages.
@@ -4799,7 +4840,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     info_button.connect_toggled(move |button| {
         post(&pressed, Message::ShowInfo(button.is_active()));
     });
-    header.insert_child_after(&info_button, header.first_child().as_ref());
+    header.insert_child_after(&info_button, Some(&sidebar_button));
     photos_page.append(&photos_bar);
     let position_bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     position_bar.set_margin_bottom(8);
@@ -4972,6 +5013,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     grid_scroller.set_vexpand(true);
     grid.append(&grid_scroller);
     photo_stack.add_named(&grid, Some("list"));
+    // The bar acts on the list: over one photo or photos compared, it
+    // would only take their room.
+    let bar = photos_bar.clone();
+    photo_stack.connect_visible_child_name_notify(move |stack| {
+        bar.set_visible(stack.visible_child_name().as_deref() == Some("list"));
+    });
     photo_stack.add_named(&viewer, Some("viewer"));
     let compare = crate::compare::Compare::new(
         &sender,
@@ -4979,8 +5026,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &tr("Enlarge and move together"),
     );
     let compare_keys = gtk::EventControllerKey::new();
-    let pressed = sender.clone();
+    let (pressed, enlarged) = (sender.clone(), compare.clone());
     compare_keys.connect_key_pressed(move |_, key, _, _| {
+        match key {
+            gdk::Key::plus | gdk::Key::KP_Add | gdk::Key::equal => enlarged.step(true),
+            gdk::Key::minus | gdk::Key::KP_Subtract => enlarged.step(false),
+            gdk::Key::asterisk | gdk::Key::KP_Multiply => enlarged.fit(),
+            _ => {}
+        }
         let message = match key {
             gdk::Key::Escape => Message::CloseCompare,
             gdk::Key::Delete | gdk::Key::KP_Delete | gdk::Key::BackSpace => Message::ToggleMark,
@@ -5068,9 +5121,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let settings_page = page_box();
     settings_page.append(&left_label(&tr("Settings"), Some("title-1")));
-    // One tab for each kind of settings, and one table a tab: what is set
-    // on the left, its control on the right, and every list as wide as the
-    // widest, whatever its tab.
+    // One tab for each kind of settings: what is set on the left, its
+    // control on the right, and every list as wide as the widest, whatever
+    // its tab.
     let tabs = gtk::Stack::new();
     let tab_bar = gtk::StackSwitcher::new();
     tab_bar.set_stack(Some(&tabs));
@@ -5078,18 +5131,18 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     settings_page.append(&tab_bar);
     settings_page.append(&tabs);
     let tab = |name: &str, title: String| {
-        let table = gtk::Grid::new();
-        table.set_row_spacing(10);
-        table.set_column_spacing(24);
-        table.set_halign(gtk::Align::Start);
-        tabs.add_titled(&table, Some(name), &title);
+        let table = SettingRows::new();
+        // A column in the middle, as wide as reads well.
+        let middle = adw::Clamp::new();
+        middle.set_maximum_size(820);
+        middle.set_child(Some(&table.column));
+        tabs.add_titled(&middle, Some(name), &title);
         table
     };
     let lists = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
     let table = tab("general", tr("General"));
-    let mut line = 0;
 
-    setting_span(&table, &mut line, &setting_heading(&tr("Appearance")));
+    table.heading(&tr("Appearance"));
     let theme_names = [tr("Automatic"), tr("Dark"), tr("Light")];
     let language_names = [
         tr("Automatic"),
@@ -5123,18 +5176,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         list.set_selected(position as u32);
         let sender = sender.clone();
         list.connect_selected_notify(move |list| post(&sender, chosen(list.selected())));
-        setting_line(&table, &mut line, &left_label(&title, None), &list);
+        setting_line(&table, &left_label(&title, None), &list);
     }
 
     setting_span(
         &table,
-        &mut line,
         &setting_note(&tr(
             "The language applies the next time Rangée starts. Only English is available so far.",
         )),
     );
 
-    setting_span(&table, &mut line, &setting_heading(&tr("Other software")));
+    table.heading(&tr("Other software"));
     let rule_names = [
         tr("Fill what the photo does not have"),
         tr("The latest file wins"),
@@ -5154,7 +5206,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &mut line,
         &left_label(
             &tr("Stars, labels, texts and keywords set in darktable or other software"),
             None,
@@ -5163,13 +5214,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     setting_span(
         &table,
-        &mut line,
         &setting_note(&tr(
             "Applies each time a drive is opened, to the XMP files that are new or changed since.",
         )),
     );
 
-    setting_span(&table, &mut line, &setting_heading(&tr("Opening photos")));
+    table.heading(&tr("Opening photos"));
     let action_names: Vec<String> = OpenWith::ALL.into_iter().map(action_name).collect();
     let action_names: Vec<&str> = action_names.iter().map(String::as_str).collect();
     let double_click = setting_list(&lists, &action_names);
@@ -5188,7 +5238,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &mut line,
         &left_label(&tr("Double-clicking a photo"), None),
         &double_click,
     );
@@ -5217,12 +5266,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         name.append(&gtk::Image::from_icon_name(action_icon(action)));
         name.append(&left_label(&action_name(action), None));
-        setting_line(&table, &mut line, &name, &list);
+        setting_line(&table, &name, &list);
     }
 
     let table = tab("import", tr("Import"));
-    let mut line = 0;
-    setting_span(&table, &mut line, &setting_heading(&tr("Import")));
+    table.heading(&tr("Import"));
     let keep = gtk::CheckButton::with_label(&tr("Keep the files on the source drive"));
     let delete = gtk::CheckButton::with_label(&tr(
         "Delete the files from the source drive, once each is copied and verified",
@@ -5243,10 +5291,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     after_import.append(&delete);
     let after_import_name = left_label(&tr("After an import from a source drive"), None);
     after_import_name.set_valign(gtk::Align::Start);
-    setting_line(&table, &mut line, &after_import_name, &after_import);
+    setting_line(&table, &after_import_name, &after_import);
     setting_span(
         &table,
-        &mut line,
         &setting_note(&tr(
             "This is how each import starts: the choice can still be changed while the import runs. Imports from a folder always start by keeping the files.",
         )),
@@ -5264,12 +5311,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         played.connect_active_notify(move |switch| {
             post(&chosen, Message::SoundChosen(sound, switch.is_active()));
         });
-        setting_line(&table, &mut line, &left_label(&name, None), &played);
+        setting_line(&table, &left_label(&name, None), &played);
     }
 
     let table = tab("places", tr("Places"));
-    let mut line = 0;
-    setting_span(&table, &mut line, &setting_heading(&tr("Place names")));
+    table.heading(&tr("Place names"));
     let place_service = gtk::Entry::new();
     place_service.set_text(&settings.place_service());
     place_service.set_width_chars(44);
@@ -5282,13 +5328,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &mut line,
         &left_label(&tr("Service asked for place names"), None),
         &place_service,
     );
     setting_span(
         &table,
-        &mut line,
         &setting_note(&format!(
             "{} {ATTRIBUTION}.",
             tr(
@@ -5296,11 +5340,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             ),
         )),
     );
-    setting_span(
-        &table,
-        &mut line,
-        &setting_heading(&tr("Photos without a position")),
-    );
+    table.heading(&tr("Photos without a position"));
     let borrow = gtk::Switch::new();
     borrow.set_halign(gtk::Align::Start);
     borrow.set_valign(gtk::Align::Center);
@@ -5311,7 +5351,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &mut line,
         &left_label(
             &tr("When importing, give them the position of the photo nearest in time"),
             None,
@@ -5331,20 +5370,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &mut line,
         &left_label(&tr("Longest time between the two photos, in minutes"), None),
         &borrow_minutes,
     );
     setting_span(
         &table,
-        &mut line,
         &setting_note(&tr(
             "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel.",
         )),
     );
     let table = tab("analysis", tr("Analysis"));
-    let mut line = 0;
-    setting_span(&table, &mut line, &setting_heading(&tr("After an import")));
+    table.heading(&tr("After an import"));
     for job in Job::ALL {
         let ticked = gtk::Switch::new();
         ticked.set_halign(gtk::Align::Start);
@@ -5354,25 +5390,15 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ticked.connect_active_notify(move |switch| {
             post(&chosen, Message::AtImportChosen(job, switch.is_active()));
         });
-        setting_line(
-            &table,
-            &mut line,
-            &left_label(&at_import_name(job), None),
-            &ticked,
-        );
+        setting_line(&table, &left_label(&at_import_name(job), None), &ticked);
     }
     setting_span(
         &table,
-        &mut line,
         &setting_note(&tr(
             "These tick the boxes of the Import page, where each import can still choose. Nothing is worked out of photos unless asked: there, or from the menu of an album.",
         )),
     );
-    setting_span(
-        &table,
-        &mut line,
-        &setting_heading(&tr("Photos that look alike")),
-    );
+    table.heading(&tr("Photos that look alike"));
     let alike_limit = gtk::Scale::with_range(
         gtk::Orientation::Horizontal,
         0.0,
@@ -5394,7 +5420,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &mut line,
         &left_label(
             &tr(
                 "How alike two photos must be to go together: to the left the same picture nearly, to the right the same scene loosely",
@@ -5405,12 +5430,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     setting_span(
         &table,
-        &mut line,
         &setting_note(&tr(
             "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest.",
         )),
     );
-    setting_span(&table, &mut line, &setting_heading(&tr("Descriptions")));
+    table.heading(&tr("Descriptions"));
     let describe_address = gtk::Entry::new();
     describe_address.set_text(&settings.describe_address());
     describe_address.set_width_chars(44);
@@ -5426,7 +5450,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     describe_address.connect_activate(move |_| post(&typed, Message::ListDescribeModels));
     setting_line(
         &table,
-        &mut line,
         &left_label(&tr("Address of Ollama"), None),
         &describe_address,
     );
@@ -5457,13 +5480,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     model_line.append(&list_models);
     setting_line(
         &table,
-        &mut line,
         &left_label(&tr("Model that describes photos"), None),
         &model_line,
     );
     let describe_models_note = setting_note("");
     describe_models_note.set_visible(false);
-    setting_span(&table, &mut line, &describe_models_note);
+    setting_span(&table, &describe_models_note);
     let describe_language = gtk::Entry::new();
     describe_language.set_text(&settings.describe_language());
     let changed = sender.clone();
@@ -5475,20 +5497,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &mut line,
         &left_label(&tr("Language to write in, by its English name"), None),
         &describe_language,
     );
     setting_span(
         &table,
-        &mut line,
         &setting_note(&tr(
             "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
         )),
     );
     let table = tab("publishing", tr("Publishing"));
-    let mut line = 0;
-    setting_span(&table, &mut line, &setting_heading(&tr("Publishing")));
+    table.heading(&tr("Publishing"));
     let immich_address = gtk::Entry::new();
     immich_address.set_text(&settings.immich_address());
     immich_address.set_width_chars(44);
@@ -5502,7 +5521,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &mut line,
         &left_label(&tr("Address of Immich"), None),
         &immich_address,
     );
@@ -5532,18 +5550,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     key_line.append(&save_key);
     key_line.append(&test_key);
     key_line.append(&forget_immich_key);
-    setting_line(
-        &table,
-        &mut line,
-        &left_label(&tr("Key of Immich"), None),
-        &key_line,
-    );
+    setting_line(&table, &left_label(&tr("Key of Immich"), None), &key_line);
     let immich_note = setting_note("");
     immich_note.set_visible(false);
-    setting_span(&table, &mut line, &immich_note);
+    setting_span(&table, &immich_note);
     setting_span(
         &table,
-        &mut line,
         &setting_note(&tr(
             "The Publish button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
         )),
@@ -7604,7 +7616,7 @@ impl Ui {
                         running as u32,
                     ))
                     .detail(tr(
-                        "Quitting stops it before it is done. An import or a verification can be resumed: it then starts again where it stopped, the next time its working drive is opened. See the Tasks panel at the bottom of the window.",
+                        "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their working drive is opened; stopped, they do not. See the Tasks panel at the bottom of the window.",
                     ))
                     .buttons([stay.as_str(), quit.as_str(), resume.as_str()])
                     .cancel_button(0)
@@ -7626,6 +7638,14 @@ impl Ui {
             Message::QuitStopping { resume } => {
                 if resume {
                     self.save_unfinished();
+                } else if let Some(root) = self.library_root() {
+                    // Stopped for good: the albums that wait on the drive
+                    // would go on by themselves the next time.
+                    let nothing = Queue::default();
+                    if let Err(error) = queue::write(&root, &nothing) {
+                        self.say(&error.to_string());
+                    }
+                    self.fill_queue(&nothing);
                 }
                 let mut state = self.state.borrow_mut();
                 state.stopping = true;

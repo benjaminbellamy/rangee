@@ -6479,6 +6479,12 @@ impl Ui {
                     {
                         shown.remove(&waiting);
                     }
+                    // An empty line would look like one still being read.
+                    if previews.is_empty() && shown.first_child().is_none() {
+                        let none = gtk::Label::new(Some(&tr("No preview")));
+                        none.add_css_class("dim-label");
+                        shown.append(&none);
+                    }
                     for (file, preview) in previews {
                         let Some(preview) = preview else {
                             let tile = film_tile(&file, light.contains(&file));
@@ -8223,7 +8229,8 @@ impl Ui {
             &self.settings.describe_address(),
             &model,
             &self.settings.describe_language(),
-        );
+        )
+        .sharing_between_alike(self.settings.alike_limit());
         tasks::spawn_describe(self.sender.clone(), task, root, wanted, describer, cancel);
     }
 

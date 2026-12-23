@@ -34,7 +34,7 @@ use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 
 use crate::map::MapPage;
-use crate::message::{Decision, Message, post};
+use crate::message::{Decision, FolderView, Message, post};
 use crate::navigation::History;
 use crate::place::{Fold, Place, Section, country_label};
 use crate::resume::{self, Unfinished};
@@ -279,7 +279,7 @@ const STYLE: &str = "
 .home-tile.empty { background-color: alpha(currentColor, 0.06); }
 .navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
 .navigation-sidebar > row { min-height: 28px; padding-top: 0; padding-bottom: 0; }
-.navigation-sidebar button.fold { min-width: 16px; min-height: 0; padding: 0; }
+.navigation-sidebar button.fold, .folder-tree button.fold { min-width: 16px; min-height: 0; padding: 0; }
 .tip { background-color: alpha(currentColor, 0.07); border-radius: 12px; padding: 12px 16px; }
 .bottom-bar { background-color: alpha(currentColor, 0.09); }
 .logo { color: @accent_bg_color; }
@@ -311,6 +311,8 @@ button.badge.alike { min-height: 0; min-width: 0; }
 .badge.label-blue { background-color: #1c71d8; }
 .badge.label-purple { background-color: #9141ac; }
 .badge.day-mark { background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; }
+.folder-heading { padding: 2px 2px 2px 10px; border-bottom: 1px solid alpha(currentColor, 0.15); }
+.folder-tree { padding: 4px 8px; }
 .maybe-mark { background-color: @accent_bg_color; color: @accent_fg_color; border-radius: 999px; min-width: 30px; min-height: 30px; margin: 6px; font-size: 20px; font-weight: bold; }
 .trash-mark { opacity: 0; background-color: @error_bg_color; color: @error_fg_color; border-radius: 999px; padding: 10px; -gtk-icon-size: 28px; }
 .thumb-frame.marked .trash-mark { opacity: 1; }
@@ -373,6 +375,14 @@ struct Phone {
     /// Its picture folders once listed, each with the box that says
     /// whether the Import page reads it.
     folders: Option<Vec<(PictureFolder, gtk::CheckButton)>>,
+    /// The folders that only hold other folders, such as `DCIM`, by their
+    /// path in the storage: the box of each ticks all that is under it.
+    groups: Vec<(String, gtk::CheckButton)>,
+    /// Set while the boxes of the groups are made to say what is ticked
+    /// under them, which must not tick anything in turn.
+    syncing: Rc<Cell<bool>>,
+    /// The folders whose inside is not shown, by their path in the storage.
+    folded: HashSet<String>,
     /// What was read of its files so far, by where they are on it: each
     /// is read once, however the boxes are ticked afterwards.
     read: HashMap<PathBuf, SourceFile>,
@@ -386,6 +396,113 @@ impl Phone {
             device: Some(self.plugged.clone()),
         }
     }
+
+    /// Makes the box of each group say what is ticked under it: all, none,
+    /// or some.
+    fn sync_groups(&self) {
+        let Some(folders) = &self.folders else {
+            return;
+        };
+        self.syncing.set(true);
+        for (group, check) in &self.groups {
+            let under = format!("{group}/");
+            let (mut ticked, mut all) = (0, 0);
+            for (folder, inner) in folders {
+                if folder_in_storage(&folder.path).starts_with(&under) {
+                    all += 1;
+                    ticked += usize::from(inner.is_active());
+                }
+            }
+            check.set_inconsistent(ticked > 0 && ticked < all);
+            check.set_active(ticked == all);
+        }
+        self.syncing.set(false);
+    }
+
+    /// The ticked folders in a few words, for when the tree is folded.
+    fn ticked_said(&self) -> String {
+        let ticked: Vec<&str> = self
+            .folders
+            .iter()
+            .flatten()
+            .filter(|(_, check)| check.is_active())
+            .map(|(folder, _)| folder_in_storage(&folder.path))
+            .collect();
+        if ticked.is_empty() {
+            tr("Picture folders read: none is ticked")
+        } else {
+            format!("{} {}", tr("Picture folders read:"), ticked.join(", "))
+        }
+    }
+}
+
+/// What shows how far the reading of a source is: a bar, under the spinner
+/// and a line that says it in numbers.
+struct ReadingBar {
+    bar: gtk::ProgressBar,
+    said: gtk::Label,
+}
+
+impl ReadingBar {
+    /// The bar and its line, and the box that shows them.
+    fn new(text: &str) -> (gtk::Box, ReadingBar) {
+        let said = left_label(text, Some("dim-label"));
+        let bar = gtk::ProgressBar::new();
+        let saying = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        saying.append(&block_spinner(24));
+        saying.append(&said);
+        let shown = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        shown.append(&saying);
+        shown.append(&bar);
+        (shown, ReadingBar { bar, said })
+    }
+
+    fn tell(&self, text: &str, done: usize, total: usize) {
+        self.said.set_text(&format!("{text} {done} / {total}"));
+        self.bar.set_fraction(done as f64 / total.max(1) as f64);
+    }
+}
+
+/// The class of the spinner that stands in a line of the Import page until
+/// its previews are there.
+const WAITING_PREVIEWS: &str = "waiting-previews";
+
+/// How many lines of the tree of folders of a device show before it is
+/// asked for whole: a phone has many folders.
+const FOLDER_LINES_SHOWN: usize = 6;
+
+/// A line of the tree of the picture folders of a device.
+#[derive(Debug, PartialEq)]
+struct FolderNode {
+    /// Its path in the storage, as in `DCIM/Camera`.
+    path: String,
+    depth: usize,
+    /// Which of the folders it is, or none when it only holds folders.
+    folder: Option<usize>,
+}
+
+/// The picture folders of a device as the lines of a tree, each under the
+/// folder it is in, with a line for the folders that hold no file themselves.
+fn folder_tree(folders: &[&str]) -> Vec<FolderNode> {
+    let mut order: Vec<usize> = (0..folders.len()).collect();
+    // By the names along the path, not by the path: a folder then stays
+    // right above what it holds, whatever signs the names next to it bear.
+    order.sort_by_cached_key(|&index| folders[index].split('/').collect::<Vec<_>>());
+    let mut nodes: Vec<FolderNode> = Vec::new();
+    for index in order {
+        let parts: Vec<&str> = folders[index].split('/').collect();
+        for depth in 0..parts.len() {
+            let path = parts[..=depth].join("/");
+            if !nodes.iter().any(|node| node.path == path) {
+                nodes.push(FolderNode {
+                    path,
+                    depth,
+                    folder: (depth + 1 == parts.len()).then_some(index),
+                });
+            }
+        }
+    }
+    nodes
 }
 
 /// Whether a picture folder of a device starts ticked: the camera folder
@@ -1858,7 +1975,10 @@ struct State {
     phones: Vec<Phone>,
     opening: Vec<Plugged>,
     /// What says how far the files of one of them are read.
-    device_progress: gtk::Label,
+    reading: ReadingBar,
+    folder_view: FolderView,
+    /// The line that says which folders of a device are ticked.
+    folder_summary: gtk::Label,
     /// The folders chosen to import from since the window opened.
     import_folders: Vec<PathBuf>,
     /// What the Import page offers, in the order of its list.
@@ -2351,7 +2471,7 @@ fn label_markup(label: &str) -> String {
     let accent = adw::StyleManager::default().accent_color_rgba();
     let part = |value: f32| (value * 255.0).round() as u8;
     format!(
-        "{} <span weight=\"bold\" size=\"larger\" foreground=\"#{:02x}{:02x}{:02x}\">+{count} ?</span>",
+        "{} <span foreground=\"#{:02x}{:02x}{:02x}\">+{count} ?</span>",
         glib::markup_escape_text(name),
         part(accent.red()),
         part(accent.green()),
@@ -5501,7 +5621,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             health: None,
             phones: Vec::new(),
             opening: Vec::new(),
-            device_progress: gtk::Label::new(None),
+            reading: ReadingBar::new("").1,
+            folder_view: FolderView::default(),
+            folder_summary: {
+                let summary = left_label("", Some("dim-label"));
+                summary.set_wrap(false);
+                summary.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                summary
+            },
             import_folders: Vec::new(),
             sources: Vec::new(),
             scanned: None,
@@ -6276,6 +6403,12 @@ impl Ui {
                 };
                 let from_device = self.chosen_device().is_some();
                 if let Some((shown, light)) = shown {
+                    if let Some(waiting) = shown
+                        .first_child()
+                        .filter(|first| first.has_css_class(WAITING_PREVIEWS))
+                    {
+                        shown.remove(&waiting);
+                    }
                     for (file, preview) in previews {
                         let Some(preview) = preview else {
                             let tile = film_tile(&file, light.contains(&file));
@@ -7233,6 +7366,27 @@ impl Ui {
                 }
             }
             Message::QuitNow => {
+                // A phone or a camera cut off in the middle of an answer
+                // stays stuck until it is plugged again: what is being read
+                // is left to end, out of sight, before its link is closed.
+                self.device_round.fetch_add(1, Ordering::Relaxed);
+                let answering = {
+                    let state = self.state.borrow();
+                    !state.opening.is_empty()
+                        || state
+                            .phones
+                            .iter()
+                            .any(|phone| Arc::strong_count(&phone.device) > 1)
+                };
+                if answering {
+                    self.window.set_visible(false);
+                    let sender = self.sender.clone();
+                    glib::timeout_add_local_once(Duration::from_millis(100), move || {
+                        post(&sender, Message::QuitNow);
+                    });
+                    return;
+                }
+                self.state.borrow_mut().phones.clear();
                 self.release_drive();
                 self.quitting.set(true);
                 self.window.close();
@@ -7435,6 +7589,9 @@ impl Ui {
                             device: opened.device,
                             who: opened.who,
                             folders: None,
+                            groups: Vec::new(),
+                            syncing: Rc::default(),
+                            folded: HashSet::new(),
                             read: HashMap::new(),
                         });
                         self.fill_sources(None);
@@ -7448,13 +7605,52 @@ impl Ui {
                 }
             }
             Message::DeviceListed { plugged, result } => self.device_listed(plugged, result),
-            Message::DeviceFoldersChanged => self.read_device_days(),
+            Message::DeviceFoldersChanged => {
+                if let Some(plugged) = self.chosen_device() {
+                    let state = self.state.borrow();
+                    if let Some(phone) = state.phones.iter().find(|phone| phone.plugged == plugged)
+                    {
+                        phone.sync_groups();
+                        state.folder_summary.set_text(&phone.ticked_said());
+                    }
+                }
+                self.read_device_days();
+            }
+            Message::FolderFolded(path) => {
+                if let Some(plugged) = self.chosen_device()
+                    && let Some(phone) = self
+                        .state
+                        .borrow_mut()
+                        .phones
+                        .iter_mut()
+                        .find(|phone| phone.plugged == plugged)
+                    && !phone.folded.remove(&path)
+                {
+                    phone.folded.insert(path);
+                }
+                self.show_device_folders();
+            }
+            Message::FolderViewChosen(view) => {
+                self.state.borrow_mut().folder_view = view;
+                self.show_device_folders();
+            }
             Message::DeviceReading { round, done, total } => {
                 if round == self.device_round.load(Ordering::Relaxed) {
-                    self.state.borrow().device_progress.set_text(&format!(
-                        "{} {done} / {total}",
-                        tr("Reading when and where each file was taken:")
-                    ));
+                    self.state.borrow().reading.tell(
+                        &tr("Reading when and where each file was taken:"),
+                        done,
+                        total,
+                    );
+                }
+            }
+            Message::Scanning {
+                source,
+                done,
+                total,
+            } => {
+                let state = self.state.borrow();
+                if state.scanned.as_ref().map(|awaited| &awaited.path) == Some(&source) {
+                    state.reading.tell(&tr("Reading the files:"), done, total);
                 }
             }
             Message::DeviceRead {
@@ -9153,6 +9349,9 @@ impl Ui {
                     // Read again when a setting changed what a scan gives.
                     self.scan_selected_source(false);
                     self.selection_changed();
+                    // A phone that could not be opened when it was plugged,
+                    // held by another program then, is tried again here.
+                    tasks::spawn_plugged(self.sender.clone());
                     "import"
                 }
                 Place::Verify => {
@@ -10881,10 +11080,9 @@ impl Ui {
             }) => self.list_device(&plugged),
             Some(source) => {
                 // A source drive full of photos takes a while to read.
-                let reading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-                reading.append(&block_spinner(24));
-                reading.append(&left_label(&tr("Reading the files…"), Some("dim-label")));
-                self.import.lines.append(&reading);
+                let (shown, reading) = ReadingBar::new(&tr("Reading the files…"));
+                self.import.lines.append(&shown);
+                self.state.borrow_mut().reading = reading;
                 tasks::spawn_scan(self.sender.clone(), source.path, source.card);
             }
             None => self.import.lines.append(&left_label(
@@ -10939,15 +11137,20 @@ impl Ui {
             self.read_device_days();
             return;
         };
-        let reading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        reading.append(&block_spinner(24));
-        reading.append(&left_label(
-            &tr(
-                "Reading its picture folders: about half a minute for a phone that holds thousands of photos…",
-            ),
-            Some("dim-label"),
+        // How many folders it holds is not known before they are all read:
+        // the bar can only show that it is at it.
+        let (shown, reading) = ReadingBar::new(&tr(
+            "Reading its picture folders: about half a minute for a phone that holds thousands of photos…",
         ));
-        self.import.lines.append(&reading);
+        let bar = reading.bar.downgrade();
+        glib::timeout_add_local(Duration::from_millis(150), move || match bar.upgrade() {
+            Some(bar) if bar.parent().is_some() => {
+                bar.pulse();
+                glib::ControlFlow::Continue
+            }
+            _ => glib::ControlFlow::Break,
+        });
+        self.import.lines.append(&shown);
         tasks::spawn_list_device(self.sender.clone(), plugged.clone(), device);
     }
 
@@ -10966,20 +11169,58 @@ impl Ui {
             }
         };
         let none = folders.is_empty();
-        let boxes = folders
+        let inside: Vec<&str> = folders
             .iter()
-            .map(|folder| {
+            .map(|folder| folder_in_storage(&folder.path))
+            .collect();
+        let nodes = folder_tree(&inside);
+        let checks: Vec<gtk::CheckButton> = nodes
+            .iter()
+            .map(|node| {
                 let check = gtk::CheckButton::new();
-                check.set_active(ticked_at_first(&folder.path, &folders));
-                check.set_tooltip_text(Some(&folder.path));
-                if is_screenshots(&folder.path) {
-                    check.add_css_class("dim-label");
+                match node.folder {
+                    Some(index) => {
+                        let path = &folders[index].path;
+                        check.set_active(ticked_at_first(path, &folders));
+                        check.set_tooltip_text(Some(path));
+                        if is_screenshots(path) {
+                            check.add_css_class("dim-label");
+                        }
+                    }
+                    None => check.set_label(node.path.rsplit('/').next()),
                 }
-                let sender = self.sender.clone();
-                check.connect_toggled(move |_| post(&sender, Message::DeviceFoldersChanged));
-                (folder.clone(), check)
+                check
             })
             .collect();
+        let syncing: Rc<Cell<bool>> = Rc::default();
+        for (node, check) in nodes.iter().zip(&checks) {
+            let under = format!("{}/", node.path);
+            let below: Vec<gtk::CheckButton> = nodes
+                .iter()
+                .zip(&checks)
+                .filter(|(other, _)| other.path.starts_with(&under))
+                .map(|(_, check)| check.clone())
+                .collect();
+            let (sender, syncing) = (self.sender.clone(), syncing.clone());
+            // Ticking a folder ticks all that is under it, as in any tree.
+            check.connect_toggled(move |check| {
+                if syncing.get() {
+                    return;
+                }
+                check.set_inconsistent(false);
+                for inner in &below {
+                    inner.set_active(check.is_active());
+                }
+                post(&sender, Message::DeviceFoldersChanged);
+            });
+        }
+        let (mut boxes, mut groups) = (Vec::new(), Vec::new());
+        for (node, check) in nodes.into_iter().zip(checks) {
+            match node.folder {
+                Some(index) => boxes.push((folders[index].clone(), check)),
+                None => groups.push((node.path, check)),
+            }
+        }
         if let Some(phone) = self
             .state
             .borrow_mut()
@@ -10988,6 +11229,9 @@ impl Ui {
             .find(|phone| phone.plugged == plugged)
         {
             phone.folders = Some(boxes);
+            phone.groups = groups;
+            phone.syncing = syncing;
+            phone.sync_groups();
         }
         if !chosen {
             return;
@@ -11029,8 +11273,10 @@ impl Ui {
         }
     }
 
-    /// Lists the picture folders of the chosen device, each with its box
-    /// and how many of its files are left to take.
+    /// Shows the picture folders of the chosen device as a tree, each with
+    /// its box and how many of its files are left to take. Only its first
+    /// lines show, to be scrolled, until it is asked for whole or hidden: a
+    /// phone has many folders.
     fn show_device_folders(&self) {
         clear(&self.import.folders);
         let Some(plugged) = self.chosen_device() else {
@@ -11045,31 +11291,169 @@ impl Ui {
         };
         let taken = self.taken_from(&who);
         let state = self.state.borrow();
-        let Some(folders) = state
-            .phones
-            .iter()
-            .find(|phone| phone.plugged == plugged)
-            .and_then(|phone| phone.folders.as_ref())
-        else {
+        let Some(phone) = state.phones.iter().find(|phone| phone.plugged == plugged) else {
             return;
         };
-        self.import.folders.append(&left_label(
-            &tr("Its picture folders: those ticked are read."),
-            Some("dim-label"),
-        ));
+        let Some(folders) = &phone.folders else {
+            return;
+        };
+        let inside: Vec<&str> = folders
+            .iter()
+            .map(|(folder, _)| folder_in_storage(&folder.path))
+            .collect();
+        let lines = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let mut already = 0;
-        for (folder, check) in folders {
-            let (left, known) = taken.left_of(folder.files.clone());
-            already += known;
-            check.set_label(Some(&format!(
-                "{} — {}",
-                folder_in_storage(&folder.path),
-                files_left(left.len(), known)
-            )));
-            self.import.folders.append(check);
+        let all = folder_tree(&inside);
+        let holds_folders: Vec<bool> = (0..all.len())
+            .map(|index| {
+                all.get(index + 1)
+                    .is_some_and(|next| next.depth > all[index].depth)
+            })
+            .collect();
+        let nodes: Vec<(FolderNode, bool)> = all
+            .into_iter()
+            .zip(holds_folders)
+            .filter(|(node, _)| {
+                !phone
+                    .folded
+                    .iter()
+                    .any(|folded| node.path.starts_with(&format!("{folded}/")))
+            })
+            .collect();
+        let depths: Vec<usize> = nodes.iter().map(|(node, _)| node.depth).collect();
+        let many = nodes.len() > FOLDER_LINES_SHOWN;
+        let beyond = nodes.len().saturating_sub(FOLDER_LINES_SHOWN);
+        let mut line_height = 0;
+        for ((node, holds_folders), continues) in nodes.into_iter().zip(tree_guides(&depths)) {
+            let check = match node.folder {
+                Some(index) => {
+                    let (folder, check) = &folders[index];
+                    let (left, known) = taken.left_of(folder.files.clone());
+                    already += known;
+                    check.set_label(Some(&format!(
+                        "{} — {}",
+                        node.path.rsplit('/').next().unwrap_or(&node.path),
+                        files_left(left.len(), known)
+                    )));
+                    check
+                }
+                None => {
+                    let Some((_, check)) = phone.groups.iter().find(|(path, _)| *path == node.path)
+                    else {
+                        continue;
+                    };
+                    check
+                }
+            };
+            // The boxes outlive the tree they were last shown in.
+            if let Some(shown_in) = check.parent().and_downcast::<gtk::Box>() {
+                shown_in.remove(check);
+            }
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            // As in the left panel: a line without an arrow has its tree
+            // line run through where the arrow would be.
+            let arrow_room = if holds_folders { 0 } else { TREE_STEP };
+            line.append(&tree_guide(
+                TREE_STEP * node.depth as i32 + arrow_room,
+                (node.depth > 0).then_some(continues),
+            ));
+            if holds_folders {
+                let folded = phone.folded.contains(&node.path);
+                let arrow = gtk::Button::new();
+                arrow.set_child(Some(&fold_arrow(folded)));
+                arrow.add_css_class("flat");
+                arrow.add_css_class("fold");
+                arrow.set_tooltip_text(Some(&if folded {
+                    tr("Show what is under this line")
+                } else {
+                    tr("Hide what is under this line")
+                }));
+                let (sender, path) = (self.sender.clone(), node.path.clone());
+                arrow.connect_clicked(move |_| {
+                    post(&sender, Message::FolderFolded(path.clone()));
+                });
+                line.append(&arrow);
+            }
+            line.append(check);
+            line_height = line.measure(gtk::Orientation::Vertical, -1).1;
+            lines.append(&line);
         }
+        state.folder_summary.set_text(&phone.ticked_said());
+        if let Some(shown_in) = state.folder_summary.parent().and_downcast::<gtk::Box>() {
+            shown_in.remove(&state.folder_summary);
+        }
+        // A small window of its own: its heading says what is ticked, and
+        // bears the buttons that hide the tree, show a few lines or show all.
+        let view = match state.folder_view {
+            FolderView::Small if !many => FolderView::Whole,
+            view => view,
+        };
+        let heading = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+        heading.add_css_class("folder-heading");
+        state.folder_summary.set_hexpand(true);
+        heading.append(&state.folder_summary);
+        let buttons: [(FolderView, fn() -> Message); 3] = [
+            (FolderView::Hidden, || {
+                Message::FolderViewChosen(FolderView::Hidden)
+            }),
+            (FolderView::Small, || {
+                Message::FolderViewChosen(FolderView::Small)
+            }),
+            (FolderView::Whole, || {
+                Message::FolderViewChosen(FolderView::Whole)
+            }),
+        ];
+        for (shows, message) in buttons {
+            // A tree of a few lines has no smaller size than whole.
+            if shows == FolderView::Small && !many {
+                continue;
+            }
+            let (icon, tooltip) = match shows {
+                FolderView::Hidden => ("window-minimize-symbolic", tr("Hide the folders")),
+                FolderView::Small => ("window-restore-symbolic", tr("Show a few folders")),
+                FolderView::Whole => ("window-maximize-symbolic", tr("Show all the folders")),
+            };
+            let button = icon_button(&self.sender, icon, tooltip, message);
+            button.set_sensitive(shows != view);
+            heading.append(&button);
+        }
+        let tree = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .child(&lines)
+            .visible(view != FolderView::Hidden)
+            .build();
+        tree.add_css_class("folder-tree");
+        // Its height is set either way, not left to the room there is: the
+        // lines under it would take it all.
+        if view == FolderView::Small {
+            tree.set_min_content_height(line_height * FOLDER_LINES_SHOWN as i32);
+        } else {
+            tree.set_vscrollbar_policy(gtk::PolicyType::Never);
+        }
+        let window = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        window.append(&heading);
+        window.append(&tree);
+        if view == FolderView::Small {
+            // Says outright that the tree goes on below what shows.
+            let more = text_button(
+                &self.sender,
+                format!(
+                    "… {beyond} {}",
+                    ngettext("more folder", "more folders", beyond as u32)
+                ),
+                || Message::FolderViewChosen(FolderView::Whole),
+            );
+            more.set_tooltip_text(Some(&tr("Show all the folders")));
+            more.add_css_class("flat");
+            more.add_css_class("dim-label");
+            more.set_halign(gtk::Align::Start);
+            window.append(&more);
+        }
+        let frame = gtk::Frame::new(None);
+        frame.set_child(Some(&window));
+        self.import.folders.append(&frame);
         if already > 0 {
-            self.import.folders.append(&left_label(
+            lines.append(&left_label(
                 &format!(
                     "{already} {}",
                     ngettext(
@@ -11127,15 +11511,9 @@ impl Ui {
         }
         clear(&self.import.lines);
         self.state.borrow_mut().import_lines.clear();
-        let progress = left_label(
-            &tr("Reading when and where each file was taken…"),
-            Some("dim-label"),
-        );
-        let reading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        reading.append(&block_spinner(24));
-        reading.append(&progress);
-        self.import.lines.append(&reading);
-        self.state.borrow_mut().device_progress = progress;
+        let (shown, reading) = ReadingBar::new(&tr("Reading when and where each file was taken…"));
+        self.import.lines.append(&shown);
+        self.state.borrow_mut().reading = reading;
         self.selection_changed();
         tasks::spawn_read_device(
             self.sender.clone(),
@@ -11289,6 +11667,10 @@ impl Ui {
 
             let previews = gtk::Box::new(gtk::Orientation::Horizontal, TILE_GAP);
             previews.set_valign(gtk::Align::Center);
+            // Turns until the previews of the line have been read.
+            let waiting = block_spinner(24);
+            waiting.add_css_class(WAITING_PREVIEWS);
+            previews.append(&waiting);
             // A cell that can be narrower than its previews: only those
             // that fit are shown, and a narrow window is not forced wider.
             let preview_cell = gtk::ScrolledWindow::new();
@@ -12397,6 +12779,33 @@ mod tests {
         assert_eq!(ticked(&camera), ["DCIM/100_FUJI", "DCIM/101_FUJI"]);
         assert!(is_screenshots("/store/Pictures/screenshots"));
         assert!(!is_screenshots("/store/Pictures/Screenshots of mine"));
+    }
+
+    #[test]
+    fn the_folders_of_a_device_are_laid_out_as_a_tree() {
+        let tree = folder_tree(&[
+            "Pictures/Signal",
+            "DCIM/Fujifilm/Noel 2025",
+            "DCIM/Fujifilm Old",
+            "DCIM/Fujifilm",
+            "DCIM/Camera",
+        ]);
+        let said: Vec<(&str, usize, Option<usize>)> = tree
+            .iter()
+            .map(|node| (node.path.as_str(), node.depth, node.folder))
+            .collect();
+        assert_eq!(
+            said,
+            [
+                ("DCIM", 0, None),
+                ("DCIM/Camera", 1, Some(4)),
+                ("DCIM/Fujifilm", 1, Some(3)),
+                ("DCIM/Fujifilm/Noel 2025", 2, Some(1)),
+                ("DCIM/Fujifilm Old", 1, Some(2)),
+                ("Pictures", 0, None),
+                ("Pictures/Signal", 1, Some(0)),
+            ]
+        );
     }
 
     #[test]

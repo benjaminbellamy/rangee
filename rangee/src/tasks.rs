@@ -26,7 +26,7 @@ use rangee_core::metadata::read_thumbnail;
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Files, Service, publish};
 use rangee_core::quality::{fill_measures, missing_measures};
-use rangee_core::scan::{Kind, scan_card, scan_folder};
+use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 
@@ -1145,8 +1145,8 @@ pub fn spawn_list_device(sender: Sender<Message>, plugged: Plugged, device: Arc<
     });
 }
 
-/// How many files of a device are read between two words of progress.
-const DEVICE_READ_STEP: usize = 20;
+/// How many files of a source are read between two words of progress.
+const SOURCE_READ_STEP: usize = 20;
 
 /// Reads when and where `files` of a device were taken. It stops when
 /// another reading was asked for, which `current` tells; what it read by
@@ -1174,7 +1174,7 @@ pub fn spawn_read_device(
                     break;
                 }
             }
-            if done % DEVICE_READ_STEP == 0 {
+            if done % SOURCE_READ_STEP == 0 {
                 post(&sender, Message::DeviceReading { round, done, total });
             }
         }
@@ -1201,17 +1201,23 @@ pub fn spawn_device_previews(
     asked: u64,
 ) {
     thread::spawn(move || {
+        // Once the device fails, the lines left are still answered, empty:
+        // each one waits for its previews.
+        let mut failed = false;
         for (line, files) in lines.into_iter().enumerate() {
             let mut previews = Vec::new();
             for (path, file) in files {
                 if current.load(Ordering::Relaxed) != asked {
                     return;
                 }
+                if failed {
+                    break;
+                }
                 match device::preview(&*device, &file) {
                     Ok(preview) => previews.extend(preview.map(|preview| (path, Some(preview)))),
                     Err(error) => {
                         post(&sender, Message::Notice(format!("{}: {error}", file.name)));
-                        return;
+                        failed = true;
                     }
                 }
             }
@@ -1230,10 +1236,23 @@ pub fn spawn_device_previews(
 /// Lists what `source` holds: the `DCIM` folder of a card, or a whole folder.
 pub fn spawn_scan(sender: Sender<Message>, source: PathBuf, card: bool) {
     thread::spawn(move || {
+        let mut told = |done: usize, total: usize| {
+            if done.is_multiple_of(SOURCE_READ_STEP) {
+                let source = source.clone();
+                post(
+                    &sender,
+                    Message::Scanning {
+                        source,
+                        done,
+                        total,
+                    },
+                );
+            }
+        };
         let scanned = if card {
-            scan_card(&source)
+            scan_card_watched(&source, &mut told)
         } else {
-            scan_folder(&source)
+            scan_folder_watched(&source, &mut told)
         };
         let result = scanned.map_err(|error| error.to_string());
         post(&sender, Message::Scanned { source, result });

@@ -10,6 +10,16 @@ use rangee_core::scan::SourceFile;
 use crate::place::{Fold, Place};
 use crate::settings::OpenWith;
 
+/// How much of the tree of folders of a device the Import page shows.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FolderView {
+    Hidden,
+    /// Its first lines, to be scrolled.
+    #[default]
+    Small,
+    Whole,
+}
+
 /// What the user decides about the position photos could borrow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Decision {
@@ -279,6 +289,12 @@ pub enum Message {
         /// Something went wrong that the user should look at.
         failed: bool,
     },
+    /// How far the reading of the files of a source is.
+    Scanning {
+        source: PathBuf,
+        done: usize,
+        total: usize,
+    },
     Scanned {
         source: PathBuf,
         result: Result<Vec<SourceFile>, String>,
@@ -297,6 +313,11 @@ pub enum Message {
     },
     /// A folder of the device was ticked or unticked on the Import page.
     DeviceFoldersChanged,
+    /// How much of the tree of its folders shows was chosen.
+    FolderViewChosen(FolderView),
+    /// The arrow of a folder of that tree, by its path in the storage, was
+    /// pressed: what is under it is hidden, or shown again.
+    FolderFolded(String),
     /// How far the reading of when and where its files were taken is.
     DeviceReading {
         round: u64,

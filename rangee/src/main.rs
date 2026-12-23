@@ -12,6 +12,7 @@ mod place;
 mod resume;
 mod settings;
 mod tasks;
+mod translations;
 mod trash_window;
 mod window;
 mod zoom;
@@ -65,7 +66,14 @@ fn choose_language(language: &str) {
     }
     // GTK sets the locale from the environment when the application starts.
     // Without a catalogue for the language, the English source text shows.
-    if let Err(error) = gettextrs::textdomain("rangee") {
+    let folder = glib::user_cache_dir().join("rangee").join("locale");
+    let bound = translations::write(&folder)
+        .and_then(|()| gettextrs::bindtextdomain(translations::DOMAIN, folder).map(|_| ()))
+        .and_then(|()| {
+            gettextrs::bind_textdomain_codeset(translations::DOMAIN, "UTF-8").map(|_| ())
+        })
+        .and_then(|()| gettextrs::textdomain(translations::DOMAIN).map(|_| ()));
+    if let Err(error) = bound {
         eprintln!("translations are not available: {error}");
     }
 }

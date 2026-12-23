@@ -8,6 +8,16 @@ use rangee_core::glance::Glance;
 use rangee_core::scan::SourceFile;
 
 use crate::place::{Fold, Place};
+
+/// What can be asked about an album that waits to be worked on, told by
+/// its place on the drive.
+#[derive(Debug, Clone)]
+pub enum QueueAsk {
+    Pause(String, bool),
+    Remove(String),
+    /// To a place among the albums that wait, 0 being the first.
+    Move(String, usize),
+}
 use crate::settings::OpenWith;
 
 /// How much of the tree of folders of a device the Import page shows.
@@ -241,14 +251,23 @@ pub enum Message {
     /// measure: `photos` of them in all, none when every photo was.
     MeasuresWanted {
         root: PathBuf,
-        albums: Vec<rangee_core::library_db::AlbumTarget>,
-        photos: usize,
+        albums: Vec<(String, Vec<rangee_core::queue::Job>)>,
     },
-    /// The measuring of photos ended; `complete` unless it was stopped or
-    /// failed.
-    Measured {
-        complete: bool,
+    /// How far the job of the queue that runs is.
+    JobProgress {
+        done: usize,
+        total: usize,
     },
+    /// The job of the queue that ran ended: `Ok(true)` when it went to its
+    /// end, `Ok(false)` when it was stopped.
+    JobEnded {
+        root: PathBuf,
+        album: String,
+        job: rangee_core::queue::Job,
+        result: Result<bool, String>,
+    },
+    /// Asked from the line of an album that waits in the Tasks.
+    Queue(QueueAsk),
     /// What is left of an import stopped by quitting has been read again
     /// from its origin.
     ResumeImport {

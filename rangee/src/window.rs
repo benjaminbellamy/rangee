@@ -30,13 +30,14 @@ use rangee_core::metadata::{Details, Thumbnail};
 use rangee_core::names::validate_album_name;
 use rangee_core::places::{ATTRIBUTION, PlaceKey, parse_position};
 use rangee_core::publish::{Files, Published};
+use rangee_core::queue::{self, Job, Queue};
 use rangee_core::scan::{DCIM, Kind, SourceFile};
 use rangee_core::search::{Search, Term};
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 
 use crate::map::MapPage;
-use crate::message::{Decision, FolderView, Message, post};
+use crate::message::{Decision, FolderView, Message, QueueAsk, post};
 use crate::navigation::History;
 use crate::place::{Fold, Place, Section, country_label};
 use crate::resume::{self, Unfinished};
@@ -1859,6 +1860,51 @@ struct TaskWidgets {
     plan: Option<Plan>,
 }
 
+/// The job of the queue that runs, and the widgets of its line in the
+/// Tasks once it is shown there.
+struct RunningJob {
+    root: PathBuf,
+    album: String,
+    /// Set to stop it; it then stays in the queue.
+    stop: Arc<AtomicBool>,
+    started: Instant,
+    done: usize,
+    total: usize,
+    shown: Option<JobWidgets>,
+}
+
+struct JobWidgets {
+    bar: gtk::ProgressBar,
+    status: gtk::Label,
+    times: gtk::Label,
+}
+
+impl RunningJob {
+    fn fraction(&self) -> f64 {
+        self.done as f64 / self.total.max(1) as f64
+    }
+
+    fn show(&self) {
+        if let Some(shown) = &self.shown {
+            shown.bar.set_fraction(self.fraction());
+            if self.total > 0 {
+                shown
+                    .status
+                    .set_text(&format!("{} / {}", self.done, self.total));
+            }
+        }
+    }
+}
+
+/// How a job of the queue is called in the Tasks.
+fn job_name(job: Job) -> String {
+    match job {
+        Job::Measure => tr("Quality and look-alikes"),
+        Job::People => tr("People"),
+        Job::Describe => tr("Describing"),
+    }
+}
+
 /// What a running task does, and on which drive: enough to start it again.
 struct Plan {
     root: PathBuf,
@@ -1941,10 +1987,8 @@ struct State {
     /// The drive whose albums were looked at for missing small pictures:
     /// once per drive opened.
     thumbnails_checked: Option<PathBuf>,
-    /// Whether photos are being looked for or measured, and whether an
-    /// import ended meanwhile: its photos are then looked for afterwards.
-    measuring: bool,
-    measure_again: bool,
+    /// The job of the queue that runs, one at a time.
+    job: Option<RunningJob>,
     /// Whether a model is describing photos: one task at a time.
     describing: bool,
     /// Whether photos are being published: one task at a time.
@@ -2155,6 +2199,8 @@ pub struct Ui {
     drawer: gtk::Revealer,
     drawer_stack: gtk::Stack,
     tasks: gtk::Box,
+    /// The albums that wait to be worked on, above the other tasks.
+    queue: gtk::Box,
     log: gtk::TextBuffer,
     status: gtk::Label,
 
@@ -4914,13 +4960,25 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let settings_page = page_box();
     settings_page.append(&left_label(&tr("Settings"), Some("title-1")));
-    // One table for the whole page: what is set on the left, its control on
-    // the right, and every list as wide as the widest.
-    let table = gtk::Grid::new();
-    table.set_row_spacing(10);
-    table.set_column_spacing(24);
-    table.set_halign(gtk::Align::Start);
+    // One tab for each kind of settings, and one table a tab: what is set
+    // on the left, its control on the right, and every list as wide as the
+    // widest, whatever its tab.
+    let tabs = gtk::Stack::new();
+    let tab_bar = gtk::StackSwitcher::new();
+    tab_bar.set_stack(Some(&tabs));
+    tab_bar.set_halign(gtk::Align::Start);
+    settings_page.append(&tab_bar);
+    settings_page.append(&tabs);
+    let tab = |name: &str, title: String| {
+        let table = gtk::Grid::new();
+        table.set_row_spacing(10);
+        table.set_column_spacing(24);
+        table.set_halign(gtk::Align::Start);
+        tabs.add_titled(&table, Some(name), &title);
+        table
+    };
     let lists = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
+    let table = tab("general", tr("General"));
     let mut line = 0;
 
     setting_span(&table, &mut line, &setting_heading(&tr("Appearance")));
@@ -5054,6 +5112,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         setting_line(&table, &mut line, &name, &list);
     }
 
+    let table = tab("import", tr("Import"));
+    let mut line = 0;
     setting_span(&table, &mut line, &setting_heading(&tr("Import")));
     let keep = gtk::CheckButton::with_label(&tr("Keep the files on the source drive"));
     let delete = gtk::CheckButton::with_label(&tr(
@@ -5099,6 +5159,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         setting_line(&table, &mut line, &left_label(&name, None), &played);
     }
 
+    let table = tab("places", tr("Places"));
+    let mut line = 0;
     setting_span(&table, &mut line, &setting_heading(&tr("Place names")));
     let place_service = gtk::Entry::new();
     place_service.set_text(&settings.place_service());
@@ -5172,6 +5234,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel.",
         )),
     );
+    let table = tab("analysis", tr("Analysis"));
+    let mut line = 0;
     setting_span(
         &table,
         &mut line,
@@ -5307,6 +5371,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
         )),
     );
+    let table = tab("publishing", tr("Publishing"));
+    let mut line = 0;
     setting_span(&table, &mut line, &setting_heading(&tr("Publishing")));
     let immich_address = gtk::Entry::new();
     immich_address.set_text(&settings.immich_address());
@@ -5368,7 +5434,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
     post(&sender, Message::ListDescribeModels);
-    settings_page.append(&table);
     stack.add_named(&scrolled(&settings_page), Some("settings"));
     stack.add_named(&scrolled(&build_help_page()), Some("help"));
 
@@ -5393,6 +5458,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     tasks_box.set_margin_bottom(8);
     tasks_box.set_margin_start(12);
     tasks_box.set_margin_end(12);
+    let queue_box = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let tasks_pane = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    tasks_pane.append(&queue_box);
+    tasks_pane.append(&tasks_box);
+    queue_box.set_margin_top(8);
+    queue_box.set_margin_start(12);
+    queue_box.set_margin_end(12);
     let log = gtk::TextBuffer::new(None);
     let log_view = gtk::TextView::with_buffer(&log);
     log_view.set_editable(false);
@@ -5402,7 +5474,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     drawer_stack.set_height_request(240);
     let panes: [(&gtk::Widget, &str, String, MessageMaker); 2] = [
         (
-            tasks_box.upcast_ref(),
+            tasks_pane.upcast_ref(),
             "tasks",
             tr("Remove the finished tasks from this list"),
             || Message::ClearTasks,
@@ -5647,6 +5719,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         drawer,
         drawer_stack,
         tasks: tasks_box,
+        queue: queue_box,
         log,
         status,
         state: RefCell::new(State {
@@ -5678,10 +5751,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             stroke_ticks: None,
             naming_places: false,
             thumbnails_checked: None,
-            measuring: false,
+            job: None,
             describing: false,
             publishing: false,
-            measure_again: false,
             unfolded: HashSet::new(),
             naming_gave_up: false,
             preview_room: 0,
@@ -7357,13 +7429,11 @@ impl Ui {
                     .present();
             }
             Message::Quit => {
-                let running = self
-                    .state
-                    .borrow()
-                    .tasks
-                    .values()
-                    .filter(|task| !task.finished)
-                    .count();
+                let running = {
+                    let state = self.state.borrow();
+                    state.tasks.values().filter(|task| !task.finished).count()
+                        + usize::from(state.job.is_some())
+                };
                 // Asked again while the tasks are stopping: no more waiting.
                 if running == 0 || self.state.borrow().stopping {
                     return post(&self.sender, Message::QuitNow);
@@ -7410,6 +7480,11 @@ impl Ui {
                 for task in state.tasks.values().filter(|task| !task.finished) {
                     task.stop.store(true, Ordering::Relaxed);
                     task.cancel.set_sensitive(false);
+                }
+                // It stays in the queue of the drive, and goes on the
+                // next time.
+                if let Some(job) = &state.job {
+                    job.stop.store(true, Ordering::Relaxed);
                 }
                 drop(state);
                 self.status
@@ -7593,6 +7668,15 @@ impl Ui {
             }
             Message::TaskClock => {
                 let now = chrono::Local::now().naive_local();
+                if let Some(job) = &self.state.borrow().job
+                    && let Some(shown) = &job.shown
+                {
+                    shown.times.set_text(&task_times(
+                        job.started.elapsed(),
+                        Some(job.fraction()),
+                        now,
+                    ));
+                }
                 for widgets in self.state.borrow().tasks.values() {
                     if !widgets.finished {
                         widgets.times.set_text(&task_times(
@@ -7642,10 +7726,7 @@ impl Ui {
                     }
                 }
                 self.status.set_text(&summary);
-                let state = self.state.borrow();
-                if state.stopping && state.tasks.values().all(|task| task.finished) {
-                    post(&self.sender, Message::QuitNow);
-                }
+                self.quit_if_stopped();
             }
             Message::Scanned { source, result } => self.scanned(source, result),
             Message::Plugged(Ok(found)) => self.devices_found(found),
@@ -7796,35 +7877,38 @@ impl Ui {
                 {
                     self.state.borrow_mut().thumbnails_checked = Some(root.clone());
                     tasks::spawn_thumbnail_check(self.sender.clone(), root);
+                    // What waited on this drive when it was left goes on.
+                    self.change_queue(|_| {});
                     self.measure_photos();
                 }
             }
-            Message::MeasuresWanted {
-                root,
-                albums,
-                photos,
-            } => {
+            Message::MeasuresWanted { root, albums } => {
                 // The drive may have been left meanwhile.
-                if albums.is_empty() || self.library_root().as_ref() != Some(&root) {
-                    post(&self.sender, Message::Measured { complete: true });
-                } else {
-                    let title = format!("{} — {photos} {}", tr("Measuring photos"), tr("photos"));
-                    let (task, cancel) = self.add_task(&title, None, false);
-                    tasks::spawn_measures(self.sender.clone(), task, root, albums, photos, cancel);
+                if !albums.is_empty() && self.library_root().as_ref() == Some(&root) {
+                    self.change_queue(|queue| {
+                        for (album, jobs) in &albums {
+                            queue.ask(album, jobs);
+                        }
+                    });
                 }
             }
-            Message::Measured { complete } => {
-                // Faces were found: the people of the left panel follow.
-                self.fill_sidebar();
-                let again = {
-                    let mut state = self.state.borrow_mut();
-                    state.measuring = false;
-                    std::mem::take(&mut state.measure_again) && complete
-                };
-                if again {
-                    self.measure_photos();
+            Message::JobProgress { done, total } => {
+                if let Some(job) = &mut self.state.borrow_mut().job {
+                    (job.done, job.total) = (done, total);
+                    job.show();
                 }
             }
+            Message::JobEnded {
+                root,
+                album,
+                job,
+                result,
+            } => self.job_ended(&root, &album, job, result),
+            Message::Queue(ask) => self.change_queue(|queue| match &ask {
+                QueueAsk::Pause(album, paused) => queue.set_paused(album, *paused),
+                QueueAsk::Remove(album) => queue.remove(album),
+                QueueAsk::Move(album, place) => queue.move_to(album, *place),
+            }),
             Message::ThumbnailsWanted {
                 root,
                 albums,
@@ -8370,21 +8454,228 @@ impl Ui {
         self.describe_models_note.set_visible(!note.is_empty());
     }
 
-    /// Looks for the photos of the drive still to measure, and measures
-    /// them in the background; after what is being measured when some are.
+    /// Looks for the albums of the drive that hold photos still to
+    /// measure or to look for faces in: they then wait to be worked on.
     fn measure_photos(&self) {
+        if let Some(root) = self.library_root() {
+            tasks::spawn_measure_check(self.sender.clone(), root);
+        }
+    }
+
+    // ----- the albums that wait to be worked on ---------------------------
+
+    /// Changes the queue of the drive, shows it and has it go on. The job
+    /// that runs is stopped when its album is no longer the one to work
+    /// on: it stays in the queue, and what it did is kept.
+    fn change_queue(&self, change: impl FnOnce(&mut Queue)) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let changed = queue::read(&root).and_then(|mut waiting| {
+            change(&mut waiting);
+            queue::write(&root, &waiting)?;
+            Ok(waiting)
+        });
+        match changed {
+            Ok(waiting) => {
+                if let Some(job) = &self.state.borrow().job
+                    && (job.root != root
+                        || waiting.next().map(|(album, _)| album) != Some(job.album.as_str()))
+                {
+                    job.stop.store(true, Ordering::Relaxed);
+                }
+                self.fill_queue(&waiting);
+                self.run_queue();
+            }
+            Err(error) => self.say(&error.to_string()),
+        }
+    }
+
+    /// Starts the next job of the queue, unless one runs.
+    fn run_queue(&self) {
         let Some(root) = self.library_root() else {
             return;
         };
         {
-            let mut state = self.state.borrow_mut();
-            if state.measuring {
-                state.measure_again = true;
+            let state = self.state.borrow();
+            if state.job.is_some() || state.stopping {
                 return;
             }
-            state.measuring = true;
         }
-        tasks::spawn_measure_check(self.sender.clone(), root);
+        let waiting = match queue::read(&root) {
+            Ok(waiting) => waiting,
+            Err(error) => return self.say(&error.to_string()),
+        };
+        let Some((album, job)) = waiting.next() else {
+            return;
+        };
+        let model = self.settings.describe_model();
+        if job == Job::Describe && model.is_empty() {
+            self.say(&tr(
+                "No model describes photos yet: choose one in the settings, under Descriptions",
+            ));
+            let album = album.to_string();
+            return self.change_queue(|queue| queue.set_paused(&album, true));
+        }
+        let describer = (job == Job::Describe).then(|| {
+            rangee_core::describe::Describer::new(
+                &self.settings.describe_address(),
+                &model,
+                &self.settings.describe_language(),
+            )
+            .sharing_between_alike(self.settings.alike_limit())
+        });
+        let stop = Arc::new(AtomicBool::new(false));
+        self.state.borrow_mut().job = Some(RunningJob {
+            root: root.clone(),
+            album: album.to_string(),
+            stop: stop.clone(),
+            started: Instant::now(),
+            done: 0,
+            total: 0,
+            shown: None,
+        });
+        tasks::spawn_job(
+            self.sender.clone(),
+            root,
+            album.to_string(),
+            job,
+            describer,
+            stop,
+        );
+        self.fill_queue(&waiting);
+    }
+
+    /// A job of the queue ended: done, it leaves the queue; failed, its
+    /// album is paused, not to fail again at once.
+    fn job_ended(&self, root: &Path, album: &str, job: Job, result: Result<bool, String>) {
+        self.state.borrow_mut().job = None;
+        let complete = matches!(result, Ok(true));
+        let marked = queue::read(root).and_then(|mut waiting| {
+            match &result {
+                Ok(true) => waiting.done(album, job),
+                Ok(false) => {}
+                Err(_) => waiting.set_paused(album, true),
+            }
+            queue::write(root, &waiting)
+        });
+        if let Err(error) = marked {
+            self.say(&error.to_string());
+        }
+        if let Err(error) = result {
+            self.play(Sound::Error);
+            self.say(&format!("{album} — {}: {error}", job_name(job)));
+        }
+        if self.quit_if_stopped() {
+            return;
+        }
+        if complete {
+            if job == Job::People {
+                // Faces were found: the people of the left panel follow.
+                self.fill_sidebar();
+            }
+            post(&self.sender, Message::LibraryChanged);
+        }
+        // Shows the queue as it is now, and goes on with it.
+        self.change_queue(|_| {});
+    }
+
+    /// Closes the window when quitting waited for the tasks to stop and
+    /// none is left; tells whether it did.
+    fn quit_if_stopped(&self) -> bool {
+        let state = self.state.borrow();
+        let stopped =
+            state.stopping && state.job.is_none() && state.tasks.values().all(|task| task.finished);
+        if stopped {
+            post(&self.sender, Message::QuitNow);
+        }
+        stopped
+    }
+
+    /// Shows the albums that wait in the Tasks, one line each, the first
+    /// to be worked on first.
+    fn fill_queue(&self, waiting: &Queue) {
+        while let Some(line) = self.queue.first_child() {
+            self.queue.remove(&line);
+        }
+        let mut state = self.state.borrow_mut();
+        if let Some(job) = &mut state.job {
+            job.shown = None;
+        }
+        let albums = waiting.albums();
+        for (place, album) in albums.iter().enumerate() {
+            let row = gtk::Box::new(gtk::Orientation::Vertical, 4);
+            let top = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+            let button = |icon: &str, tooltip: String, ask: QueueAsk| {
+                let button = gtk::Button::from_icon_name(icon);
+                button.set_tooltip_text(Some(&tooltip));
+                button.add_css_class("flat");
+                let sender = self.sender.clone();
+                button.connect_clicked(move |_| post(&sender, Message::Queue(ask.clone())));
+                button
+            };
+            let path = album.album.clone();
+            let up = button(
+                "go-up-symbolic",
+                tr("Work on this album earlier"),
+                QueueAsk::Move(path.clone(), place.saturating_sub(1)),
+            );
+            up.set_sensitive(place > 0);
+            let down = button(
+                "go-down-symbolic",
+                tr("Work on this album later"),
+                QueueAsk::Move(path.clone(), place + 1),
+            );
+            down.set_sensitive(place + 1 < albums.len());
+            top.append(&up);
+            top.append(&down);
+            let jobs: Vec<String> = album.jobs.iter().map(|job| job_name(*job)).collect();
+            let name = left_label(
+                &format!("{} — {}", album.album, jobs.join(", ")),
+                Some("heading"),
+            );
+            name.set_hexpand(true);
+            name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+            top.append(&name);
+            top.append(&match album.paused {
+                true => button(
+                    "media-playback-start-symbolic",
+                    tr("Go on with this album"),
+                    QueueAsk::Pause(path.clone(), false),
+                ),
+                false => button(
+                    "media-playback-pause-symbolic",
+                    tr("Pause this album: it keeps its place"),
+                    QueueAsk::Pause(path.clone(), true),
+                ),
+            });
+            top.append(&button(
+                "window-close-symbolic",
+                tr("Stop: what is left to do for this album is not done"),
+                QueueAsk::Remove(path.clone()),
+            ));
+            row.append(&top);
+            let status = left_label("", Some("dim-label"));
+            match &mut state.job {
+                Some(job) if job.album == path => {
+                    let bar = gtk::ProgressBar::new();
+                    row.append(&bar);
+                    row.append(&status);
+                    let times = left_label("", Some("dim-label"));
+                    row.append(&times);
+                    job.shown = Some(JobWidgets { bar, status, times });
+                    job.show();
+                }
+                _ => {
+                    status.set_text(&match album.paused {
+                        true => tr("Paused"),
+                        false => tr("Waiting"),
+                    });
+                    row.append(&status);
+                }
+            }
+            self.queue.append(&row);
+        }
     }
 
     /// Starts naming the places of the drive's photos that were never asked

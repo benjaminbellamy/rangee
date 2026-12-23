@@ -25,7 +25,8 @@ use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::read_thumbnail;
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Files, Service, publish};
-use rangee_core::quality::{fill_measures, missing_measures};
+use rangee_core::quality::{Looking, fill, missing};
+use rangee_core::queue::Job;
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
@@ -381,102 +382,120 @@ pub fn spawn_thumbnails(
     });
 }
 
-/// Looks for the albums of a drive that hold photos still to measure.
+/// Looks for the albums of a drive that hold photos still to measure or
+/// whose faces were not looked for.
 pub fn spawn_measure_check(sender: Sender<Message>, root: PathBuf) {
     thread::spawn(move || {
-        let check = || -> rangee_core::Result<(Vec<AlbumTarget>, usize)> {
-            let library = Library::open_or_create(&root)?;
-            let (mut albums, mut photos) = (Vec::new(), 0);
-            for path in library.album_paths()? {
-                let missing = missing_measures(&root.join(&path))?;
-                if missing > 0
-                    && let Some(album) = AlbumTarget::from_relative_path(&path)
-                {
-                    albums.push(album);
-                    photos += missing;
+        let check = || -> rangee_core::Result<Vec<(String, Vec<Job>)>> {
+            let mut albums = Vec::new();
+            for path in Library::open_or_create(&root)?.album_paths()? {
+                let album_dir = root.join(&path);
+                let mut jobs = Vec::new();
+                if missing(&album_dir, MEASURES)? > 0 {
+                    jobs.push(Job::Measure);
+                }
+                if missing(&album_dir, FACES)? > 0 {
+                    jobs.push(Job::People);
+                }
+                if !jobs.is_empty() {
+                    albums.push((path, jobs));
                 }
             }
-            Ok((albums, photos))
+            Ok(albums)
         };
-        let (albums, photos) = check().unwrap_or_else(|error| {
+        let albums = check().unwrap_or_else(|error| {
             post(&sender, Message::Notice(error.to_string()));
-            (Vec::new(), 0)
+            Vec::new()
         });
-        post(
-            &sender,
-            Message::MeasuresWanted {
-                root,
-                albums,
-                photos,
-            },
-        );
+        post(&sender, Message::MeasuresWanted { root, albums });
     });
 }
 
-/// Measures the photos of the given albums that were not yet, and has the
-/// master read each album again, which gives its photos their stars.
-pub fn spawn_measures(
+const MEASURES: Looking = Looking {
+    measures: true,
+    faces: false,
+};
+const FACES: Looking = Looking {
+    measures: false,
+    faces: true,
+};
+
+/// Does one job of the queue on one album, on the photos that lack it,
+/// and has the master read the album again. `describer` is needed to
+/// describe.
+pub fn spawn_job(
     sender: Sender<Message>,
-    task: u64,
     root: PathBuf,
-    albums: Vec<AlbumTarget>,
-    photos: usize,
+    album: String,
+    job: Job,
+    describer: Option<Describer>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
-        let (mut measured, mut failed) = (0, 0);
-        let filled = albums.iter().try_for_each(|album| {
-            let mut looked_at = 0;
-            let album_dir = root.join(album.relative_path());
-            let unread = fill_measures(&album_dir, &cancel, &mut |done, _| {
-                looked_at = done;
-                post(
-                    &sender,
-                    Message::Progress {
-                        task,
-                        fraction: ((measured + looked_at) as f64 / photos as f64).min(1.0),
-                        text: format!("{} / {photos}", measured + looked_at),
-                    },
-                );
-            })?;
-            measured += looked_at;
-            let mut library = Library::open_or_create(&root)?;
-            library.refresh_album(album)?;
-            // The faces just found take their place among people.
-            library.group_people()?;
-            for file in &unread {
-                post(
-                    &sender,
-                    Message::Log(format!(
-                        "{}: {} ({})",
-                        file.name,
-                        tr("not measured"),
-                        file.reason
-                    )),
-                );
-            }
-            failed += unread.len();
-            Ok::<(), rangee_core::Error>(())
-        });
-        let stopped = cancel.load(Ordering::Relaxed);
-        let not_filled = filled.is_err();
-        let summary = match filled {
-            Ok(()) if stopped => tr("Measuring photos: stopped"),
-            Ok(()) => format!(
-                "{}: {measured} {}, {failed} {}",
-                tr("Measuring photos"),
-                tr("photos looked at"),
-                tr("files without a readable picture (see the Log)")
-            ),
-            Err(error) => format!("{}: {error}", tr("Photos not measured")),
+        let album_dir = root.join(&album);
+        let mut progress = |done: usize, total: usize| {
+            post(&sender, Message::JobProgress { done, total });
         };
+        let mut work = || -> rangee_core::Result<Vec<String>> {
+            match (job, &describer) {
+                (Job::Measure, _) => {
+                    let failed = fill(&album_dir, MEASURES, &cancel, &mut progress)?;
+                    Ok(failed
+                        .into_iter()
+                        .map(|file| {
+                            format!("{}: {} ({})", file.name, tr("not measured"), file.reason)
+                        })
+                        .collect())
+                }
+                (Job::People, _) => {
+                    fill(&album_dir, FACES, &cancel, &mut progress)?;
+                    Ok(Vec::new())
+                }
+                (Job::Describe, Some(describer)) => {
+                    let stems = photos_to_describe(&album_dir, None)?;
+                    let told =
+                        describe_photos(&album_dir, &stems, describer, &cancel, &mut |done| {
+                            progress(done, stems.len())
+                        })?;
+                    Ok(told
+                        .into_iter()
+                        .map(|photo| {
+                            format!("{}: {} ({})", photo.name, tr("not described"), photo.reason)
+                        })
+                        .collect())
+                }
+                (Job::Describe, None) => {
+                    Err(rangee_core::Error::Describing(tr("no model was chosen")))
+                }
+            }
+        };
+        let mut run = || -> rangee_core::Result<()> {
+            let worked = work();
+            // Also after a failure: what was written before it is on the
+            // drive.
+            let mut library = Library::open_or_create(&root)?;
+            library.refresh_album(&folder_named(&album)?)?;
+            if job == Job::People {
+                // The faces just found take their place among people.
+                library.group_people()?;
+            }
+            for line in worked? {
+                post(&sender, Message::Log(line));
+            }
+            Ok(())
+        };
+        let result = run()
+            .map(|()| !cancel.load(Ordering::Relaxed))
+            .map_err(|error| error.to_string());
         post(
             &sender,
-            Message::Measured {
-                complete: !stopped && !not_filled,
+            Message::JobEnded {
+                root,
+                album,
+                job,
+                result,
             },
         );
-        finish(&sender, task, summary, not_filled);
     });
 }
 

@@ -5199,9 +5199,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     setting_span(
         &table,
-        &setting_note(&tr(
-            "The language applies the next time Rangée starts. Only English is available so far.",
-        )),
+        &setting_note(&tr("The language applies the next time Rangée starts.")),
     );
 
     table.heading(&tr("Other software"));
@@ -5367,10 +5365,19 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             Message::PlaceServiceChanged(entry.text().trim().to_string()),
         );
     });
+    let usual_service = gtk::Button::from_icon_name("edit-undo-symbolic");
+    usual_service.set_tooltip_text(Some(&tr(
+        "Put back the address of the usual service, of OpenStreetMap",
+    )));
+    let field = place_service.clone();
+    usual_service.connect_clicked(move |_| field.set_text(rangee_core::places::DEFAULT_SERVICE));
+    let service_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    service_line.append(&place_service);
+    service_line.append(&usual_service);
     setting_line(
         &table,
         &left_label(&tr("Service asked for place names"), None),
-        &place_service,
+        &service_line,
     );
     setting_span(
         &table,

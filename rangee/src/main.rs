@@ -79,7 +79,19 @@ fn choose_language(language: &str) {
     }
 }
 
+/// Keeps GStreamer from decoding HEVC films with the NVIDIA decoder, which
+/// gives GTK's player no frame: films from phones then had no small picture.
+/// The other decoders do the work. A rank already set by the user is kept.
+fn set_film_decoder_aside() {
+    const RANK: &str = "GST_PLUGIN_FEATURE_RANK";
+    if std::env::var_os(RANK).is_none() {
+        // SAFETY: no other thread exists yet to read the environment.
+        unsafe { std::env::set_var(RANK, "nvh265dec:NONE") };
+    }
+}
+
 fn main() -> glib::ExitCode {
+    set_film_decoder_aside();
     let options = match parse_arguments() {
         Ok(options) => options,
         Err(error) => {

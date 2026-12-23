@@ -4435,6 +4435,57 @@ fn a_folder_at_the_root_that_is_not_an_album_is_left_alone() {
 }
 
 #[test]
+fn an_album_of_before_reads_once_what_took_its_photos() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            (
+                "DSCF0001.JPG",
+                common::jpeg_taken_with(
+                    "2026:08:14 10:00:00",
+                    ("FUJIFILM", "X-T4"),
+                    "XF23mmF2 R WR",
+                    400,
+                ),
+            ),
+            // Says when it was taken and nothing of what took it.
+            ("DSCF0002.JPG", jpeg("2026:08:14 10:05:00", b"two")),
+        ],
+    );
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    let tour = target(2026, 8, "Tour");
+    let album = import_card(&mut library, &card_root, &tour).album_dir;
+    let folder = || FolderDb::open_or_create(&album).unwrap();
+    // An album made now has nothing to catch up with.
+    assert_eq!(folder().catch_up_how_taken(&never()).unwrap(), 0);
+
+    // As it was before albums kept what took their photos.
+    rusqlite::Connection::open(album.join(".rangee/folder.db"))
+        .unwrap()
+        .execute_batch("DELETE FROM how_taken; DROP TABLE done_once; PRAGMA user_version = 15;")
+        .unwrap();
+    assert!(folder().how_taken().unwrap().is_empty());
+
+    // Stopped before it began, it is still to do.
+    assert_eq!(
+        folder().catch_up_how_taken(&AtomicBool::new(true)).unwrap(),
+        0
+    );
+    assert_eq!(folder().catch_up_how_taken(&never()).unwrap(), 1);
+    let taken = folder().how_taken().unwrap();
+    assert_eq!(taken.len(), 1);
+    assert_eq!(taken[0].0, "DSCF0001");
+    assert_eq!(taken[0].1.camera.as_deref(), Some("FUJIFILM X-T4"));
+
+    // Done once: the photo that says nothing is not read again, were its
+    // file even away.
+    fs::remove_file(album.join("DSCF0002.JPG")).unwrap();
+    assert_eq!(folder().catch_up_how_taken(&never()).unwrap(), 0);
+}
+
+#[test]
 fn an_album_keeps_what_took_each_photo_through_moves_and_the_trash() {
     let dir = tempfile::tempdir().unwrap();
     let card_root = card(

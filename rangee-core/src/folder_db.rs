@@ -3,6 +3,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
@@ -27,7 +28,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 17;
+const SCHEMA_VERSION: i64 = 18;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -177,6 +178,15 @@ CREATE TABLE IF NOT EXISTS faces_looked (
     photo_id INTEGER PRIMARY KEY REFERENCES photos(id)
 );
 ";
+// What was done once for the whole album and is not to be done again, by
+// name.
+const DONE_ONCE: &str = "
+CREATE TABLE IF NOT EXISTS done_once (
+    what TEXT PRIMARY KEY
+);
+";
+/// Told in `done_once`: every photo of the album was asked what took it.
+const HOW_TAKEN_READ: &str = "how_taken";
 // What version 10 lacked of faces: a small picture of each, as a JPEG, the
 // person the user named it, the people they said it is not, one a line,
 // and whether they set it aside.
@@ -456,7 +466,8 @@ impl FolderDb {
             0 => conn
                 .execute_batch(&format!(
                     "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED}
-                     {CHANGED} {GONE} {HOW_TAKEN} {FACES_LOOKED}
+                     {CHANGED} {GONE} {HOW_TAKEN} {FACES_LOOKED} {DONE_ONCE}
+                     INSERT INTO done_once VALUES ('{HOW_TAKEN_READ}');
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -609,6 +620,14 @@ impl FolderDb {
             ))
             .map_err(Error::db(&db_path))?
         }
+        // Up to version 17, an album did not tell whether all its photos
+        // were asked what took them: those of before version 16 were not.
+        if (1..=17).contains(&version) {
+            conn.execute_batch(&format!(
+                "BEGIN; {DONE_ONCE} PRAGMA user_version = 18; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
         Ok(FolderDb {
             conn,
             album_dir: album_dir.to_path_buf(),
@@ -679,6 +698,53 @@ impl FolderDb {
             )
             .map_err(Error::db(&self.db_path))?;
         Ok(())
+    }
+
+    /// Whether every photo of the album was asked what took it.
+    pub fn how_taken_was_read(&self) -> Result<bool> {
+        self.conn
+            .query_row(
+                "SELECT count(*) FROM done_once WHERE what = ?1",
+                [HOW_TAKEN_READ],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Reads what took them in the files of the photos that do not say it
+    /// yet, once for the album: those imported before this was kept. A
+    /// photo imported since was asked then. Returns how many photos now
+    /// say what took them, for the master to read the album again; nothing
+    /// is read once `cancel` is set, and the album is then read again the
+    /// next time.
+    pub fn catch_up_how_taken(&mut self, cancel: &AtomicBool) -> Result<usize> {
+        if self.how_taken_was_read()? {
+            return Ok(0);
+        }
+        let known: Vec<String> = self
+            .how_taken()?
+            .into_iter()
+            .map(|(stem, _)| stem)
+            .collect();
+        let mut found = 0;
+        for photo in self.files_by_photo()? {
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(found);
+            }
+            if known.contains(&photo[0].stem) {
+                continue;
+            }
+            for file in &photo {
+                if self.note_how_taken(file)?.is_some() {
+                    found += 1;
+                    break;
+                }
+            }
+        }
+        self.conn
+            .execute("INSERT INTO done_once VALUES (?1)", [HOW_TAKEN_READ])
+            .map_err(Error::db(&self.db_path))?;
+        Ok(found)
     }
 
     /// Reads in a file of the album what took its photo, keeps it, and

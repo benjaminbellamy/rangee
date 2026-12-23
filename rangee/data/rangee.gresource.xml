@@ -13,5 +13,8 @@
     <file>icons/scalable/actions/rangee-tasks-symbolic.svg</file>
     <file>icons/scalable/actions/rangee-keyword-symbolic.svg</file>
     <file>icons/scalable/actions/rangee-tip-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-tick-all-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-tick-none-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-tick-invert-symbolic.svg</file>
   </gresource>
 </gresources>

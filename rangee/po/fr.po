@@ -635,6 +635,15 @@ msgstr "Effacer"
 msgid "Describing"
 msgstr "Description"
 
+msgid "Tick every box of this list"
+msgstr "Cocher toutes les cases de cette liste"
+
+msgid "Untick every box of this list"
+msgstr "Décocher toutes les cases de cette liste"
+
+msgid "Tick the boxes that are not ticked, and untick the others"
+msgstr "Cocher les cases qui ne le sont pas, et décocher les autres"
+
 msgid "Drag here to move the window"
 msgstr "Faites glisser ici pour déplacer la fenêtre"
 
@@ -917,9 +926,6 @@ msgstr "Choisir le disque de travail"
 msgid "Verify the drive"
 msgstr "Vérifier le disque"
 
-msgid "Rebuild the master database"
-msgstr "Reconstruire la base principale"
-
 msgid "About Rangée"
 msgstr "À propos de Rangée"
 
@@ -1109,6 +1115,18 @@ msgstr "Double clic sur une photo"
 msgid "The installed program this is done with"
 msgstr "Le programme installé qui s’en charge"
 
+msgid "Rebuild"
+msgstr "Reconstruire"
+
+msgid "Read every album of the working drive again and write its index anew"
+msgstr "Relire tous les albums du disque de travail et réécrire son index"
+
+msgid "Rebuild the master database"
+msgstr "Reconstruire la base principale"
+
+msgid "The master database is an index of the albums, kept at the root of the drive. Rangée keeps it in step by itself; rebuild it only if it seems wrong."
+msgstr "La base principale est un index des albums, conservé à la racine du disque. Rangée la tient à jour toute seule ; ne la reconstruisez que si elle semble fausse."
+
 msgid "Keep the files on the source drive"
 msgstr "Conserver les fichiers sur le disque source"
 
@@ -1280,14 +1298,14 @@ msgstr "Journal"
 msgid "Show or hide what Rangée wrote down as it worked"
 msgstr "Afficher ou masquer ce que Rangée a noté en travaillant"
 
-msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together. Describing photos needs this: it stays ticked while “Describe photos” is"
-msgstr "Une fois importées, les photos reçoivent des étoiles selon leur netteté et leur exposition, et celles qui se ressemblent sont regroupées. La description des photos en a besoin : la case reste cochée tant que « Décrire les photos » l’est"
+msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
+msgstr "Une fois importées, les photos reçoivent des étoiles selon leur netteté et leur exposition, et celles qui se ressemblent sont regroupées. La description des photos en a besoin : la case reste cochée tant que « Décrire les photos » l’est."
 
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Une fois les photos importées, leurs visages sont recherchés, pour nommer les personnes"
 
-msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same. This needs “Quality and look-alikes”, which it ticks and holds"
-msgstr "Une fois les photos importées, un modèle écrit une légende et des mots-clés pour celles qui n’en ont pas ; les photos semblables reçoivent les mêmes. Cela nécessite « Qualité et photos semblables », que cette case coche et maintient cochée"
+msgid "Once imported, a model writes a caption and keywords for photos that have none; look-alikes get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgstr "Une fois les photos importées, un modèle écrit une légende et des mots-clés pour celles qui n’en ont pas ; les photos semblables reçoivent les mêmes. Cela nécessite « Qualité et photos semblables », que cette case coche et maintient cochée."
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
 msgstr "Copier les photos choisies sur le disque de travail et vérifier chaque copie"

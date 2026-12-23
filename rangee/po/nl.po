@@ -635,6 +635,15 @@ msgstr "Wissen"
 msgid "Describing"
 msgstr "Beschrijven"
 
+msgid "Tick every box of this list"
+msgstr "Alle vakjes van deze lijst aanvinken"
+
+msgid "Untick every box of this list"
+msgstr "Alle vakjes van deze lijst uitvinken"
+
+msgid "Tick the boxes that are not ticked, and untick the others"
+msgstr "De niet-aangevinkte vakjes aanvinken en de andere uitvinken"
+
 msgid "Drag here to move the window"
 msgstr "Sleep hier om het venster te verplaatsen"
 
@@ -917,9 +926,6 @@ msgstr "De werkschijf kiezen"
 msgid "Verify the drive"
 msgstr "De schijf verifiëren"
 
-msgid "Rebuild the master database"
-msgstr "De hoofddatabase opnieuw opbouwen"
-
 msgid "About Rangée"
 msgstr "Over Rangée"
 
@@ -1109,6 +1115,18 @@ msgstr "Dubbelklikken op een foto"
 msgid "The installed program this is done with"
 msgstr "Het geïnstalleerde programma waarmee dit gebeurt"
 
+msgid "Rebuild"
+msgstr "Opnieuw opbouwen"
+
+msgid "Read every album of the working drive again and write its index anew"
+msgstr "Alle albums van de werkschijf opnieuw lezen en de index opnieuw schrijven"
+
+msgid "Rebuild the master database"
+msgstr "De hoofddatabase opnieuw opbouwen"
+
+msgid "The master database is an index of the albums, kept at the root of the drive. Rangée keeps it in step by itself; rebuild it only if it seems wrong."
+msgstr "De hoofddatabase is een index van de albums, bewaard in de hoofdmap van de schijf. Rangée houdt die zelf bij; bouw ze alleen opnieuw op als ze niet lijkt te kloppen."
+
 msgid "Keep the files on the source drive"
 msgstr "De bestanden op de bronschijf bewaren"
 
@@ -1280,14 +1298,14 @@ msgstr "Logboek"
 msgid "Show or hide what Rangée wrote down as it worked"
 msgstr "Tonen of verbergen wat Rangée tijdens het werk heeft genoteerd"
 
-msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together. Describing photos needs this: it stays ticked while “Describe photos” is"
-msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en belichting, en foto’s die op elkaar lijken worden gegroepeerd. Het beschrijven van foto’s heeft dit nodig: het vakje blijft aangevinkt zolang “Foto’s beschrijven” aangevinkt is"
+msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
+msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en belichting, en foto’s die op elkaar lijken worden gegroepeerd. Het beschrijven van foto’s heeft dit nodig: het vakje blijft aangevinkt zolang “Foto’s beschrijven” aangevinkt is."
 
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Na het importeren worden de gezichten op de foto’s gezocht, om de personen een naam te geven"
 
-msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same. This needs “Quality and look-alikes”, which it ticks and holds"
-msgstr "Na het importeren schrijft een model een bijschrift en trefwoorden voor de foto’s die er geen hebben; foto’s die op elkaar lijken krijgen dezelfde. Dit heeft “Kwaliteit en gelijkende foto’s” nodig, dat hierdoor aangevinkt wordt en blijft"
+msgid "Once imported, a model writes a caption and keywords for photos that have none; look-alikes get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgstr "Na het importeren schrijft een model een bijschrift en trefwoorden voor de foto’s die er geen hebben; foto’s die op elkaar lijken krijgen dezelfde. Dit heeft “Kwaliteit en gelijkende foto’s” nodig, dat hierdoor aangevinkt wordt en blijft."
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
 msgstr "De gekozen foto’s naar de werkschijf kopiëren en elke kopie verifiëren"

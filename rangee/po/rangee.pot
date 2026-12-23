@@ -629,6 +629,15 @@ msgstr ""
 msgid "Describing"
 msgstr ""
 
+msgid "Tick every box of this list"
+msgstr ""
+
+msgid "Untick every box of this list"
+msgstr ""
+
+msgid "Tick the boxes that are not ticked, and untick the others"
+msgstr ""
+
 msgid "Drag here to move the window"
 msgstr ""
 
@@ -911,9 +920,6 @@ msgstr ""
 msgid "Verify the drive"
 msgstr ""
 
-msgid "Rebuild the master database"
-msgstr ""
-
 msgid "About Rangée"
 msgstr ""
 
@@ -1103,6 +1109,18 @@ msgstr ""
 msgid "The installed program this is done with"
 msgstr ""
 
+msgid "Rebuild"
+msgstr ""
+
+msgid "Read every album of the working drive again and write its index anew"
+msgstr ""
+
+msgid "Rebuild the master database"
+msgstr ""
+
+msgid "The master database is an index of the albums, kept at the root of the drive. Rangée keeps it in step by itself; rebuild it only if it seems wrong."
+msgstr ""
+
 msgid "Keep the files on the source drive"
 msgstr ""
 
@@ -1274,13 +1292,13 @@ msgstr ""
 msgid "Show or hide what Rangée wrote down as it worked"
 msgstr ""
 
-msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together. Describing photos needs this: it stays ticked while “Describe photos” is"
+msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
 msgstr ""
 
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr ""
 
-msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same. This needs “Quality and look-alikes”, which it ticks and holds"
+msgid "Once imported, a model writes a caption and keywords for photos that have none; look-alikes get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr ""
 
 msgid "Copy the chosen photos to the working drive and verify each copy"

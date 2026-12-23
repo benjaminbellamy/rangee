@@ -9,6 +9,25 @@ use rangee_core::scan::SourceFile;
 
 use crate::place::{Fold, Place};
 
+/// What can be asked of all the boxes of a list at once.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tick {
+    All,
+    None,
+    Invert,
+}
+
+impl Tick {
+    /// Whether a box that is `ticked` is to be ticked afterwards.
+    pub fn of(self, ticked: bool) -> bool {
+        match self {
+            Tick::All => true,
+            Tick::None => false,
+            Tick::Invert => !ticked,
+        }
+    }
+}
+
 /// What can be asked about what a job works out of photos.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkAsk {
@@ -358,6 +377,11 @@ pub enum Message {
     },
     /// A folder of the device was ticked or unticked on the Import page.
     DeviceFoldersChanged,
+    /// All the folders of the device are to be ticked, unticked or turned
+    /// over on the Import page.
+    TickFolders(Tick),
+    /// The same for the lines to import.
+    TickLines(Tick),
     /// How much of the tree of its folders shows was chosen.
     FolderViewChosen(FolderView),
     /// The arrow of a folder of that tree, by its path in the storage, was
@@ -623,4 +647,19 @@ pub fn post(sender: &Sender<Message>, message: Message) {
     // The queue is unbounded, so this never waits. It only fails once the
     // window is gone, when there is nobody left to tell.
     let _ = sender.send_blocking(message);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn boxes_are_all_ticked_all_unticked_or_turned_over() {
+        assert_eq!([Tick::All.of(false), Tick::All.of(true)], [true, true]);
+        assert_eq!([Tick::None.of(false), Tick::None.of(true)], [false, false]);
+        assert_eq!(
+            [Tick::Invert.of(false), Tick::Invert.of(true)],
+            [true, false]
+        );
+    }
 }

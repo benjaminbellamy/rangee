@@ -37,7 +37,7 @@ use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 
 use crate::map::MapPage;
-use crate::message::{Decision, FolderView, Message, QueueAsk, WorkAsk, post};
+use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
 use crate::place::{Fold, Place, Section, country_label};
 use crate::resume::{self, Unfinished};
@@ -285,6 +285,7 @@ const STYLE: &str = "
 .navigation-sidebar button.fold, .folder-tree button.fold { min-width: 16px; min-height: 0; padding: 0; }
 .tip { background-color: alpha(currentColor, 0.07); border-radius: 12px; padding: 12px 16px; }
 .bottom-bar { background-color: alpha(currentColor, 0.09); }
+button.importing { color: @accent_color; }
 .sidebar-pane { background-color: @sidebar_bg_color; }
 .logo { color: @accent_bg_color; }
 .home-action { padding: 4px 18px; min-height: 28px; }
@@ -2186,6 +2187,9 @@ pub struct Ui {
     bookmarks: PlaceList,
 
     sidebar_scroller: gtk::ScrolledWindow,
+    /// The button of the header that leads to the Import page: coloured
+    /// while an import runs.
+    import_button: gtk::Button,
     sidebar: PlaceList,
     stack: gtk::Stack,
     home: gtk::Box,
@@ -2332,6 +2336,37 @@ fn icon_button(
 fn show_immich_key(field: &gtk::PasswordEntry, forget: &gtk::Button, saved: bool) {
     field.set_placeholder_text(saved.then_some("••••••••"));
     forget.set_visible(saved);
+}
+
+/// The buttons that tick all the boxes of a list, none of them, or the
+/// others.
+fn tick_buttons(sender: &Sender<Message>, asked: fn(Tick) -> Message) -> gtk::Box {
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+    for (tick, icon, tooltip) in [
+        (
+            Tick::All,
+            "rangee-tick-all-symbolic",
+            tr("Tick every box of this list"),
+        ),
+        (
+            Tick::None,
+            "rangee-tick-none-symbolic",
+            tr("Untick every box of this list"),
+        ),
+        (
+            Tick::Invert,
+            "rangee-tick-invert-symbolic",
+            tr("Tick the boxes that are not ticked, and untick the others"),
+        ),
+    ] {
+        let button = gtk::Button::from_icon_name(icon);
+        button.set_tooltip_text(Some(&tooltip));
+        button.add_css_class("flat");
+        let sender = sender.clone();
+        button.connect_clicked(move |_| post(&sender, asked(tick)));
+        buttons.append(&button);
+    }
+    buttons
 }
 
 fn text_button(
@@ -4534,12 +4569,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         || Message::Go(Place::Settings),
     ));
 
-    header.append(&icon_button(
+    let import_button = icon_button(
         &sender,
-        "media-flash-symbolic",
+        "rangee-import-symbolic",
         tr("Import to working drive"),
         || Message::Go(Place::Import),
-    ));
+    );
+    header.append(&import_button);
 
     let menu_sections: [Vec<MenuEntry>; 2] = [
         vec![
@@ -4549,9 +4585,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             (tr("Import"), "import", || Message::Go(Place::Import)),
             (tr("Verify the drive"), "verify", || {
                 Message::Go(Place::Verify)
-            }),
-            (tr("Rebuild the master database"), "rebuild", || {
-                Message::RebuildMaster
             }),
         ],
         vec![
@@ -5296,6 +5329,23 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         setting_line(&table, &name, &list);
     }
 
+    table.heading(&tr("Working drive"));
+    let rebuild = text_button(&sender, tr("Rebuild"), || Message::RebuildMaster);
+    rebuild.set_tooltip_text(Some(&tr(
+        "Read every album of the working drive again and write its index anew",
+    )));
+    setting_line(
+        &table,
+        &left_label(&tr("Rebuild the master database"), None),
+        &rebuild,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "The master database is an index of the albums, kept at the root of the drive. Rangée keeps it in step by itself; rebuild it only if it seems wrong.",
+        )),
+    );
+
     let table = tab("import", tr("Import"));
     table.heading(&tr("Import"));
     let keep = gtk::CheckButton::with_label(&tr("Keep the files on the source drive"));
@@ -5872,6 +5922,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         bookmark,
         bookmarks,
         sidebar_scroller,
+        import_button,
         sidebar,
         stack,
         home,
@@ -6027,6 +6078,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
 fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]) -> ImportPage {
     let page = page_box();
+    // What stays in sight above the lines. It asks for no height of its
+    // own: in a window too low for it, it scrolls rather than hold the
+    // window open.
+    let above = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    let above_scroller = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_height(true)
+        .child(&above)
+        .build();
+    page.append(&above_scroller);
     // The button stays in sight, top right, however long the list below.
     let top = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     let title = left_label(&tr("Import"), Some("title-1"));
@@ -6043,13 +6104,13 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         top.append(&after[Job::ALL.iter().position(|other| *other == job).unwrap_or(0)]);
     }
     after[0].set_tooltip_text(Some(&tr(
-        "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together. Describing photos needs this: it stays ticked while “Describe photos” is",
+        "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked.",
     )));
     after[1].set_tooltip_text(Some(&tr(
         "Once imported, the faces of the photos are looked for, to name the people",
     )));
     after[2].set_tooltip_text(Some(&tr(
-        "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same. This needs “Quality and look-alikes”, which it ticks and holds",
+        "Once imported, a model writes a caption and keywords for photos that have none; look-alikes get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked.",
     )));
     // Describing leans on which photos look alike.
     let measure = after[0].clone();
@@ -6070,12 +6131,12 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     let clicked = sender.clone();
     start.connect_clicked(move |_| post(&clicked, Message::StartImport));
     top.append(&start);
-    page.append(&top);
+    above.append(&top);
     // How much goes where, under the button it is about.
     let destination = left_label("", Some("dim-label"));
     destination.set_xalign(1.0);
     destination.set_justify(gtk::Justification::Right);
-    page.append(&destination);
+    above.append(&destination);
 
     // Three lines, their names in one column and their fields in the next,
     // all as wide as the widest.
@@ -6235,7 +6296,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
             root.set_focus(gtk::Widget::NONE);
         }
     });
-    page.append(&choices);
+    above.append(&choices);
     let note = left_label(
         &tr(
             "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day.",
@@ -6243,7 +6304,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         Some("dim-label"),
     );
     note.set_wrap(true);
-    page.append(&note);
+    above.append(&note);
     // Only what is to import scrolls: the album is named above while
     // looking at any of the lines.
     let scrolling = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -8037,6 +8098,7 @@ impl Ui {
                     }
                 }
                 self.status.set_text(&summary);
+                self.show_importing();
                 self.quit_if_stopped();
             }
             Message::Scanned { source, result } => self.scanned(source, result),
@@ -8092,6 +8154,34 @@ impl Ui {
                     }
                 }
                 self.read_device_days();
+            }
+            Message::TickFolders(tick) => {
+                if let Some(plugged) = self.chosen_device() {
+                    let state = self.state.borrow();
+                    if let Some(phone) = state.phones.iter().find(|phone| phone.plugged == plugged)
+                        && let Some(folders) = &phone.folders
+                    {
+                        // One reading for them all, not one a box.
+                        phone.syncing.set(true);
+                        for (_, check) in folders {
+                            check.set_active(tick.of(check.is_active()));
+                        }
+                        phone.syncing.set(false);
+                    }
+                }
+                post(&self.sender, Message::DeviceFoldersChanged);
+            }
+            Message::TickLines(tick) => {
+                let checks: Vec<gtk::CheckButton> = self
+                    .state
+                    .borrow()
+                    .import_lines
+                    .iter()
+                    .map(|line| line.check.clone())
+                    .collect();
+                for check in checks {
+                    check.set_active(tick.of(check.is_active()));
+                }
             }
             Message::FolderFolded(path) => {
                 if let Some(plugged) = self.chosen_device()
@@ -11854,6 +11944,22 @@ impl Ui {
     // ----- tasks ---------------------------------------------------------
 
     /// Adds a task to the drawer and returns its id and its cancel flag.
+    /// Colours the Import button of the header while an import runs.
+    fn show_importing(&self) {
+        // Only an import has the box that deletes from the origin.
+        let importing = self
+            .state
+            .borrow()
+            .tasks
+            .values()
+            .any(|task| !task.finished && task.delete_check.is_some());
+        if importing {
+            self.import_button.add_css_class("importing");
+        } else {
+            self.import_button.remove_css_class("importing");
+        }
+    }
+
     fn add_task(
         &self,
         title: &str,
@@ -12347,6 +12453,7 @@ impl Ui {
         heading.add_css_class("folder-heading");
         state.folder_summary.set_hexpand(true);
         heading.append(&state.folder_summary);
+        heading.append(&tick_buttons(&self.sender, Message::TickFolders));
         let buttons: [(FolderView, fn() -> Message); 3] = [
             (FolderView::Hidden, || {
                 Message::FolderViewChosen(FolderView::Hidden)
@@ -12678,6 +12785,9 @@ impl Ui {
         table.set_row_spacing(12);
         table.set_column_spacing(12);
         if !lines.is_empty() {
+            let ticks = tick_buttons(&self.sender, Message::TickLines);
+            ticks.set_halign(gtk::Align::Start);
+            self.import.lines.append(&ticks);
             self.import.lines.append(&table);
         }
         // An armed brush takes the next click or drag over the lines;
@@ -13141,6 +13251,7 @@ impl Ui {
                 ),
             )));
         }
+        self.show_importing();
         // What a phone holds is not found again by a path: its import does
         // not start again by itself, and asking for it again skips what
         // was taken.

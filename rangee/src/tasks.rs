@@ -315,6 +315,27 @@ pub fn spawn_thumbnail_check(sender: Sender<Message>, root: PathBuf) {
             }
             Ok((albums, photos))
         };
+        // The same albums, for another thing they may lack.
+        let unasked = || -> rangee_core::Result<Vec<String>> {
+            let mut albums = Vec::new();
+            for path in Library::open_or_create(&root)?.album_paths()? {
+                if !FolderDb::open_or_create(&root.join(&path))?.how_taken_was_read()? {
+                    albums.push(path);
+                }
+            }
+            Ok(albums)
+        };
+        match unasked() {
+            Ok(albums) if albums.is_empty() => {}
+            Ok(albums) => post(
+                &sender,
+                Message::CamerasWanted {
+                    root: root.clone(),
+                    albums,
+                },
+            ),
+            Err(error) => post(&sender, Message::Notice(error.to_string())),
+        }
         match check() {
             Ok((albums, _)) if albums.is_empty() => {}
             Ok((albums, photos)) => post(
@@ -327,6 +348,50 @@ pub fn spawn_thumbnail_check(sender: Sender<Message>, root: PathBuf) {
             ),
             Err(error) => post(&sender, Message::Notice(error.to_string())),
         }
+    });
+}
+
+/// Reads what took the photos of the albums imported before that was
+/// kept, once for each, and has the master read those albums again.
+pub fn spawn_cameras(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    albums: Vec<String>,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let mut found = 0;
+        let read = albums.iter().enumerate().try_for_each(|(done, album)| {
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(());
+            }
+            let told = FolderDb::open_or_create(&root.join(album))?.catch_up_how_taken(&cancel)?;
+            if told > 0 {
+                Library::open_or_create(&root)?.refresh_album(&folder_named(album)?)?;
+            }
+            found += told;
+            post(
+                &sender,
+                Message::Progress {
+                    task,
+                    fraction: (done + 1) as f64 / albums.len() as f64,
+                    text: album.clone(),
+                },
+            );
+            Ok::<(), rangee_core::Error>(())
+        });
+        let failed = read.is_err();
+        let summary = match read {
+            Ok(()) if cancel.load(Ordering::Relaxed) => tr("Camera details: stopped"),
+            Ok(()) => format!(
+                "{}: {found} {}",
+                tr("Camera details"),
+                tr("photos now say what took them")
+            ),
+            Err(error) => format!("{}: {error}", tr("Camera details not read")),
+        };
+        finish(&sender, task, summary, failed);
     });
 }
 

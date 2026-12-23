@@ -5074,7 +5074,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let tabs = gtk::Stack::new();
     let tab_bar = gtk::StackSwitcher::new();
     tab_bar.set_stack(Some(&tabs));
-    tab_bar.set_halign(gtk::Align::Start);
+    tab_bar.set_halign(gtk::Align::Center);
     settings_page.append(&tab_bar);
     settings_page.append(&tabs);
     let tab = |name: &str, title: String| {
@@ -8098,6 +8098,13 @@ impl Ui {
                 QueueAsk::Remove(album) => queue.remove(album),
                 QueueAsk::Move(album, place) => queue.move_to(album, *place),
             }),
+            Message::CamerasWanted { root, albums } => {
+                // The drive may have been left meanwhile.
+                if self.library_root().as_ref() == Some(&root) {
+                    let (task, cancel) = self.add_task(&tr("Camera details"), None, false);
+                    tasks::spawn_cameras(self.sender.clone(), task, root, albums, cancel);
+                }
+            }
             Message::ThumbnailsWanted {
                 root,
                 albums,

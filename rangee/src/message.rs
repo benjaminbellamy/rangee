@@ -257,6 +257,11 @@ pub enum Message {
         albums: Vec<PathBuf>,
         photos: usize,
     },
+    /// Albums of a drive were never asked what took their photos.
+    CamerasWanted {
+        root: PathBuf,
+        albums: Vec<String>,
+    },
     /// How far the job of the queue that runs is.
     JobProgress {
         done: usize,

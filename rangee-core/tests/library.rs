@@ -10,7 +10,7 @@ use chrono::TimeDelta;
 use common::{card, import_card, jpeg, jpeg_at, on_card, picture, raf, raf_holding, target};
 use rangee_core::Error;
 use rangee_core::albums::{Change, OtherSidecarRule, taken_from_other};
-use rangee_core::card_cleanup::{KeepReason, delete_verified_from_card};
+use rangee_core::card_cleanup::{KeepReason, could_be_deleted, delete_verified_from_card};
 use rangee_core::folder_db::{FileRecord, FolderDb, PositionOrigin, Said, SaidOfFace};
 use rangee_core::glance::{card_glance, drive_glance};
 use rangee_core::groups::borrow_positions;
@@ -323,6 +323,8 @@ fn card_cleanup_deletes_only_what_is_proven_safe() {
     let touched = on_card(&card_root, "DSCF0003.JPG");
     fs::write(&touched, b"rewritten on the card").unwrap();
 
+    // Two copied and one already on the drive: what deleting is offered for.
+    assert_eq!(could_be_deleted(std::slice::from_ref(&report)), 3);
     let cleanup = delete_verified_from_card(std::slice::from_ref(&report));
 
     assert_eq!(

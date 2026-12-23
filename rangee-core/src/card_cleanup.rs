@@ -67,6 +67,25 @@ fn delete_verified(
     cleanup
 }
 
+/// How many files of an import its origin could lose: those copied under
+/// their own name or already on the drive, when the import went to its end.
+/// Each is still checked when deleted, so fewer may go.
+pub fn could_be_deleted(reports: &[ImportReport]) -> usize {
+    if !reports.iter().all(ImportReport::completed) {
+        return 0;
+    }
+    reports
+        .iter()
+        .flat_map(|report| &report.files)
+        .filter(|file| {
+            matches!(
+                file.outcome,
+                Outcome::Copied { renamed: false, .. } | Outcome::AlreadyInLibrary { .. }
+            )
+        })
+        .count()
+}
+
 /// Whether the copy of a file on the drive is proven the same as the file.
 fn proven_safe(file: &ImportedFile) -> Result<(), KeepReason> {
     match &file.outcome {

@@ -14,6 +14,7 @@ use rangee_core::albums::Change;
 use rangee_core::describe::{Describer, describe_photos, photos_to_describe, vision_models};
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
+use rangee_core::quality::{USUAL_ALIKE_LIMIT, fill_measures};
 use rangee_core::xmp::{read_sidecar, sidecar_name};
 use serde_json::{Value, json};
 
@@ -310,4 +311,88 @@ fn only_the_models_that_see_are_offered() {
     let (address, _) = stand_in(SAYS);
     assert_eq!(vision_models(&address).unwrap(), ["seer:1"]);
     assert_eq!(vision_models(&format!("{address}/")).unwrap(), ["seer:1"]);
+}
+
+/// A picture of stripes, upright or lying, whose white is as bright as
+/// told: the less bright, the less sharp it measures.
+fn stripes(upright: bool, white: u8) -> Vec<u8> {
+    let mut rgb = Vec::new();
+    for y in 0..240u32 {
+        for x in 0..320u32 {
+            let along = if upright { x } else { y };
+            rgb.extend_from_slice(
+                &[if (along / 40).is_multiple_of(2) {
+                    white
+                } else {
+                    0
+                }; 3],
+            );
+        }
+    }
+    let mut encoded = Vec::new();
+    jpeg_encoder::Encoder::new(&mut encoded, 95)
+        .encode(&rgb, 320, 240, jpeg_encoder::ColorType::Rgb)
+        .unwrap();
+    encoded
+}
+
+#[test]
+fn photos_that_look_alike_share_what_the_model_says_of_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", stripes(true, 120)),
+            ("DSCF0002.JPG", stripes(false, 255)),
+            ("DSCF0003.JPG", stripes(true, 255)),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+    fill_measures(&album, &AtomicBool::new(false), &mut |_, _| {}).unwrap();
+    let (address, asked) = stand_in(SAYS);
+    let all = stems(&["DSCF0001", "DSCF0002", "DSCF0003"]);
+
+    let mut seen = Vec::new();
+    let not_described = describe_photos(
+        &album,
+        &all,
+        &Describer::new(&address, "seer:1", "French").sharing_between_alike(USUAL_ALIKE_LIMIT),
+        &AtomicBool::new(false),
+        &mut |looked_at| seen.push(looked_at),
+    )
+    .unwrap();
+
+    assert!(not_described.is_empty());
+    assert_eq!(seen, [1, 2, 3]);
+    // The two with upright stripes were asked about once.
+    assert_eq!(asked.lock().unwrap().len(), 2);
+    let folder = FolderDb::open_or_create(&album).unwrap();
+    for stem in &all {
+        let said = read_sidecar(&album.join(sidecar_name(stem)))
+            .unwrap()
+            .unwrap();
+        assert_eq!(said.caption, "Two women at a table.");
+        assert_eq!(said.keywords, ["women", "table"]);
+        // Each is known as written by the model, to be written again.
+        assert_eq!(folder.described_of(stem).unwrap().unwrap().model, "seer:1");
+    }
+    // The model is kept ready between photos, with little room.
+    let asked = asked.lock().unwrap();
+    assert_eq!(asked[0].1["keep_alive"], "30m");
+    assert_eq!(asked[0].1["options"]["num_ctx"], 2048);
+    assert_eq!(asked[0].1["options"]["num_predict"], 256);
+    drop(asked);
+
+    // Without sharing, each photo is asked about.
+    let (address, asked) = stand_in(SAYS);
+    describe_photos(
+        &album,
+        &all,
+        &Describer::new(&address, "seer:1", "French"),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    assert_eq!(asked.lock().unwrap().len(), 3);
 }

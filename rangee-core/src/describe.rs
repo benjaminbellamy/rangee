@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 
 use crate::albums::Change;
 use crate::folder_db::FolderDb;
+use crate::quality::{Measures, alike_groups};
 use crate::thumbs::{encoded, picture_within};
 use crate::xmp::{Annotations, sidecar_name, write_sidecar};
 use crate::{Error, Result};
@@ -28,6 +29,17 @@ const EDGE: u32 = 1024;
 const TIMEOUT: Duration = Duration::from_secs(600);
 const LISTING_TIMEOUT: Duration = Duration::from_secs(10);
 const MOST_KEYWORDS: usize = 10;
+/// How long Ollama keeps the model ready after a photo: loading it again
+/// takes longer than describing a photo, and photos are also asked about
+/// one at a time, minutes apart.
+const KEPT_READY: &str = "30m";
+/// The room the model is given for the question and its answer, in
+/// tokens: both are short, and a model with less room fits more of itself
+/// on the graphics card, where it is several times faster.
+const ROOM: u32 = 2048;
+/// The most the model may answer, in tokens: a sentence and ten keywords
+/// take less than half of it, and a model that rambles is cut short.
+const LONGEST_ANSWER: u32 = 256;
 
 /// What a model says of a photo.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -187,6 +199,7 @@ pub struct Describer {
     address: String,
     model: String,
     language: String,
+    alike_limit: Option<u32>,
 }
 
 impl Describer {
@@ -201,7 +214,17 @@ impl Describer {
             address: address.trim_end_matches('/').to_string(),
             model: model.to_string(),
             language: language.to_string(),
+            alike_limit: None,
         }
+    }
+
+    /// Has photos of an album that look alike share one description: the
+    /// model is asked about one of them only. They look alike as in
+    /// [`alike_groups`], their fingerprints differing by `limit` bits at
+    /// most.
+    pub fn sharing_between_alike(mut self, limit: u32) -> Describer {
+        self.alike_limit = Some(limit);
+        self
     }
 
     pub fn model(&self) -> &str {
@@ -225,13 +248,24 @@ impl Describer {
                 "prompt": prompt,
                 "images": [base64::engine::general_purpose::STANDARD.encode(jpeg)],
                 "stream": false,
-                // The same photo is to give the same words.
-                "options": { "temperature": 0 },
+                "keep_alive": KEPT_READY,
+                "options": {
+                    // The same photo is to give the same words.
+                    "temperature": 0,
+                    "num_ctx": ROOM,
+                    "num_predict": LONGEST_ANSWER
+                },
                 "format": {
                     "type": "object",
                     "properties": {
                         "caption": { "type": "string" },
-                        "keywords": { "type": "array", "items": { "type": "string" } }
+                        // A model that starts repeating keywords does
+                        // not stop by itself.
+                        "keywords": {
+                            "type": "array",
+                            "items": { "type": "string" },
+                            "maxItems": MOST_KEYWORDS
+                        }
                     },
                     "required": ["caption", "keywords"]
                 }
@@ -282,12 +316,50 @@ pub fn photos_to_describe(album_dir: &Path, stems: Option<&[String]>) -> Result<
     Ok(waiting)
 }
 
+/// The photos to ask a model about, by their place in `photos`: each
+/// group of photos that look alike within `limit` bits together, the
+/// sharpest first, and every other photo alone. A photo that was not
+/// measured is like no other. The groups come in the order of their first
+/// photo.
+fn sharing(photos: &[Option<&Measures>], limit: Option<u32>) -> Vec<Vec<usize>> {
+    let measured: Vec<(usize, &Measures)> = photos
+        .iter()
+        .enumerate()
+        .filter_map(|(place, measures)| measures.map(|measures| (place, measures)))
+        .collect();
+    let fingerprints: Vec<[u8; 32]> = measured
+        .iter()
+        .map(|(_, measures)| measures.fingerprint)
+        .collect();
+    let mut together: Vec<Vec<usize>> = limit
+        .map(|limit| alike_groups(&fingerprints, limit))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|group| group.into_iter().map(|among| measured[among].0).collect())
+        .collect();
+    let grouped: Vec<usize> = together.iter().flatten().copied().collect();
+    together.extend(
+        (0..photos.len())
+            .filter(|place| !grouped.contains(place))
+            .map(|place| vec![place]),
+    );
+    together.sort_by_key(|group| group[0]);
+    for group in &mut together {
+        let sharpness = |place: &usize| photos[*place].map_or(0.0, |measures| measures.sharpness);
+        // Stable: of photos as sharp as each other, the first stays first.
+        group.sort_by(|a, b| sharpness(b).total_cmp(&sharpness(a)));
+    }
+    together
+}
+
 /// Asks the model what each of the photos of an album named in `stems`
 /// shows, on the JPEG of each or failing that on its HEIF or raw file,
 /// and writes what it proposes where the photo is open to it: in its XMP
-/// file, and the album follows. `on_photo` is told, after each photo, how
-/// many were looked at. Returns the photos nothing could be written of;
-/// stopping early is not an error, Ollama not answering is one.
+/// file, and the album follows. Photos that share a description (see
+/// [`Describer::sharing_between_alike`]) are asked about once, on the
+/// sharpest that gives a picture. `on_photo` is told, after each photo,
+/// how many were looked at. Returns the photos nothing could be written
+/// of; stopping early is not an error, Ollama not answering is one.
 pub fn describe_photos(
     album_dir: &Path,
     stems: &[String],
@@ -296,35 +368,51 @@ pub fn describe_photos(
     on_photo: &mut dyn FnMut(usize),
 ) -> Result<Vec<NotDescribed>> {
     let mut folder = FolderDb::open_or_create(album_dir)?;
-    let photos = folder.files_by_photo()?;
+    let photos: Vec<_> = folder
+        .files_by_photo()?
+        .into_iter()
+        .filter(|photo| {
+            stems
+                .iter()
+                .any(|wanted| wanted.eq_ignore_ascii_case(&photo[0].stem))
+        })
+        .collect();
+    let measured = folder.measures()?;
+    let measures: Vec<Option<&Measures>> = photos
+        .iter()
+        .map(|photo| {
+            measured
+                .iter()
+                .find(|(stem, _)| *stem == photo[0].stem)
+                .map(|(_, measures)| measures)
+        })
+        .collect();
     let mut not_described = Vec::new();
     let mut looked_at = 0;
     let outcome = (|| {
-        for photo in &photos {
+        for group in sharing(&measures, describer.alike_limit) {
             if cancel.load(Ordering::Relaxed) {
                 break;
             }
-            let stem = &photo[0].stem;
-            if !stems.iter().any(|wanted| wanted.eq_ignore_ascii_case(stem)) {
-                continue;
-            }
             let mut jpeg = None;
-            for file in photo {
-                let path = album_dir.join(&file.name);
-                match picture_within(&path, EDGE) {
-                    Ok(Some(picture)) => {
-                        jpeg = Some(encoded(&picture).map_err(|reason| Error::Picture {
-                            path: path.clone(),
+            'photos: for place in &group {
+                for file in &photos[*place] {
+                    let path = album_dir.join(&file.name);
+                    match picture_within(&path, EDGE) {
+                        Ok(Some(picture)) => {
+                            jpeg = Some(encoded(&picture).map_err(|reason| Error::Picture {
+                                path: path.clone(),
+                                reason,
+                            })?);
+                            break 'photos;
+                        }
+                        Ok(None) => {}
+                        Err(Error::Picture { reason, .. }) => not_described.push(NotDescribed {
+                            name: file.name.clone(),
                             reason,
-                        })?);
-                        break;
+                        }),
+                        Err(error) => return Err(error),
                     }
-                    Ok(None) => {}
-                    Err(Error::Picture { reason, .. }) => not_described.push(NotDescribed {
-                        name: file.name.clone(),
-                        reason,
-                    }),
-                    Err(error) => return Err(error),
                 }
             }
             let proposal = match &jpeg {
@@ -332,28 +420,31 @@ pub fn describe_photos(
                 // Nothing to show a model: remembered, not to try again.
                 None => Ok(Proposal::default()),
             };
-            // Read once the model answered, which takes a while: what the
-            // user typed meanwhile is theirs.
-            let said = folder.annotations_of(stem)?;
-            let before = folder.described_of(stem)?;
-            match proposal {
-                Ok(proposal) => {
-                    let (change, wrote) =
-                        filling(&said, before.as_ref(), describer.model(), &proposal);
-                    let wanted = change.applied_to(&said);
-                    if wanted != said {
-                        write_sidecar(&album_dir.join(sidecar_name(stem)), &wanted)?;
-                        folder.take_sidecar(stem)?;
+            for place in group {
+                let stem = &photos[place][0].stem;
+                match &proposal {
+                    Ok(proposal) => {
+                        // Read once the model answered, which takes a
+                        // while: what the user typed meanwhile is theirs.
+                        let said = folder.annotations_of(stem)?;
+                        let before = folder.described_of(stem)?;
+                        let (change, wrote) =
+                            filling(&said, before.as_ref(), describer.model(), proposal);
+                        let wanted = change.applied_to(&said);
+                        if wanted != said {
+                            write_sidecar(&album_dir.join(sidecar_name(stem)), &wanted)?;
+                            folder.take_sidecar(stem)?;
+                        }
+                        folder.set_described(stem, &wrote)?;
                     }
-                    folder.set_described(stem, &wrote)?;
+                    Err(reason) => not_described.push(NotDescribed {
+                        name: stem.clone(),
+                        reason: reason.clone(),
+                    }),
                 }
-                Err(reason) => not_described.push(NotDescribed {
-                    name: stem.clone(),
-                    reason,
-                }),
+                looked_at += 1;
+                on_photo(looked_at);
             }
-            looked_at += 1;
-            on_photo(looked_at);
         }
         Ok(())
     })();
@@ -368,6 +459,47 @@ pub fn describe_photos(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn measured(fingerprint: u8, sharpness: f64) -> Measures {
+        Measures {
+            sharpness,
+            sharpest_areas: 0.0,
+            blown: 0.0,
+            crushed: 0.0,
+            brightness: 0.0,
+            contrast: 0.0,
+            fingerprint: [fingerprint; 32],
+            face: None,
+        }
+    }
+
+    #[test]
+    fn photos_that_look_alike_are_asked_about_once_on_the_sharpest() {
+        let (blurred, other, sharp, twin) = (
+            measured(0x00, 1.0),
+            measured(0xff, 5.0),
+            measured(0x00, 9.0),
+            measured(0x00, 9.0),
+        );
+        // The third is not measured: it is like no other.
+        let photos = [
+            Some(&blurred),
+            Some(&other),
+            None,
+            Some(&sharp),
+            Some(&twin),
+        ];
+        assert_eq!(
+            sharing(&photos, Some(10)),
+            [vec![3, 4, 0], vec![1], vec![2]]
+        );
+        // Unless photos share nothing: each is asked about.
+        assert_eq!(
+            sharing(&photos, None),
+            [vec![0], vec![1], vec![2], vec![3], vec![4]]
+        );
+        assert_eq!(sharing(&[], Some(10)), [] as [Vec<usize>; 0]);
+    }
 
     fn said(caption: &str, keywords: &[&str]) -> Annotations {
         Annotations {

@@ -9,6 +9,16 @@ use rangee_core::scan::SourceFile;
 
 use crate::place::{Fold, Place};
 
+/// What can be asked about what a job works out of photos.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkAsk {
+    /// Work out what is missing.
+    Do,
+    /// Erase, then work out again.
+    Redo,
+    Erase,
+}
+
 /// What can be asked about an album that waits to be worked on, told by
 /// its place on the drive.
 #[derive(Debug, Clone)]
@@ -259,6 +269,23 @@ pub enum Message {
         album: String,
         job: rangee_core::queue::Job,
         result: Result<bool, String>,
+    },
+    /// Asked from the menu of an album, about one job.
+    AlbumWork(
+        rangee_core::library_db::AlbumTarget,
+        rangee_core::queue::Job,
+        WorkAsk,
+    ),
+    /// Asked from the menu of photos about those selected, about one job.
+    PhotosWork(rangee_core::queue::Job, WorkAsk),
+    /// What a job had worked out was erased in these folders of a drive;
+    /// with `redo` they are to be worked on again.
+    Erased {
+        root: PathBuf,
+        folders: Vec<String>,
+        job: rangee_core::queue::Job,
+        redo: bool,
+        result: Result<(), String>,
     },
     /// Asked from the line of an album that waits in the Tasks.
     Queue(QueueAsk),

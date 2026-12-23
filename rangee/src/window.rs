@@ -37,7 +37,7 @@ use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 
 use crate::map::MapPage;
-use crate::message::{Decision, FolderView, Message, QueueAsk, post};
+use crate::message::{Decision, FolderView, Message, QueueAsk, WorkAsk, post};
 use crate::navigation::History;
 use crate::place::{Fold, Place, Section, country_label};
 use crate::resume::{self, Unfinished};
@@ -1619,6 +1619,18 @@ impl PlaceList {
         about_album("publish", Message::PublishAlbum);
         about_album("delete", Message::DeleteAlbum);
         about_album("trash", |album| Message::ShowTrash(Some(album)));
+        for ask in [WorkAsk::Do, WorkAsk::Redo, WorkAsk::Erase] {
+            for job in Job::ALL {
+                let action = gio::SimpleAction::new(&work_action(ask, job), None);
+                let (sender, chosen) = (self.sender.clone(), chosen.clone());
+                action.connect_activate(move |_, _| {
+                    if let Some(album) = chosen.borrow().clone() {
+                        post(&sender, Message::AlbumWork(album, job, ask));
+                    }
+                });
+                actions.add_action(&action);
+            }
+        }
         let new = gio::SimpleAction::new("new", None);
         let sender = self.sender.clone();
         new.connect_activate(move |_, _| post(&sender, Message::NewAlbum));
@@ -1632,6 +1644,7 @@ impl PlaceList {
         for_album.append(Some(&tr("New album…")), Some("album.new"));
         for_album.append(Some(&tr("Rename…")), Some("album.rename"));
         for_album.append(Some(&tr("Publish…")), Some("album.publish"));
+        for_album.append_section(None, &work_menus("album", true));
         for_album.append(Some(&tr("Trash…")), Some("album.trash"));
         for_album.append(Some(&tr("Delete…")), Some("album.delete"));
 
@@ -1903,6 +1916,54 @@ fn at_import_name(job: Job) -> String {
         Job::People => tr("Find people"),
         Job::Describe => tr("Describe photos"),
     }
+}
+
+/// How what a job works out is called where it is erased.
+fn worked_out_name(job: Job) -> String {
+    match job {
+        Job::Measure => tr("Quality and look-alikes"),
+        Job::People => tr("People found"),
+        Job::Describe => tr("Descriptions"),
+    }
+}
+
+/// The three menus about what is worked out of photos, each with an entry
+/// a job named `<prefix>.<do|redo|erase>-<job>`: working out what is
+/// missing when `with_do`, working out again, and erasing.
+fn work_menus(prefix: &str, with_do: bool) -> gio::Menu {
+    let menus = gio::Menu::new();
+    let asks = [
+        (WorkAsk::Do, tr("Work out")),
+        (WorkAsk::Redo, tr("Work out again")),
+        (WorkAsk::Erase, tr("Erase")),
+    ];
+    for (ask, title) in asks {
+        if ask == WorkAsk::Do && !with_do {
+            continue;
+        }
+        let menu = gio::Menu::new();
+        for job in Job::ALL {
+            let name = match ask {
+                WorkAsk::Erase => worked_out_name(job),
+                _ => at_import_name(job),
+            };
+            menu.append(
+                Some(&name),
+                Some(&format!("{prefix}.{}", work_action(ask, job))),
+            );
+        }
+        menus.append_submenu(Some(&title), &menu);
+    }
+    menus
+}
+
+fn work_action(ask: WorkAsk, job: Job) -> String {
+    let ask = match ask {
+        WorkAsk::Do => "do",
+        WorkAsk::Redo => "redo",
+        WorkAsk::Erase => "erase",
+    };
+    format!("{ask}-{}", job.as_str())
 }
 
 /// How a job of the queue is called in the Tasks.
@@ -4511,6 +4572,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         with_selection.append(Some(&label), Some(&format!("photo.{name}")));
     }
     photo_menu_model.append_section(None, &with_selection);
+    // Working out what is missing goes by album; the selected photos can be
+    // worked on again, or have what was worked out erased.
+    for ask in [WorkAsk::Redo, WorkAsk::Erase] {
+        for job in Job::ALL {
+            let entry = gio::SimpleAction::new(&work_action(ask, job), None);
+            let sender = sender.clone();
+            entry.connect_activate(move |_, _| post(&sender, Message::PhotosWork(job, ask)));
+            photo_actions.add_action(&entry);
+        }
+    }
+    photo_menu_model.append_section(None, &work_menus("photo", false));
     let copy = gio::SimpleAction::new("copy", None);
     let copied = sender.clone();
     copy.connect_activate(move |_, _| post(&copied, Message::CopyPhoto));
@@ -7954,6 +8026,52 @@ impl Ui {
                 job,
                 result,
             } => self.job_ended(&root, &album, job, result),
+            Message::AlbumWork(album, job, ask) => {
+                // An album over several days is one folder per day.
+                let folders = self
+                    .albums()
+                    .iter()
+                    .filter(|known| album.name().is_some() && known.target.name() == album.name())
+                    .map(|known| (known.target.relative_path(), None))
+                    .collect();
+                self.work_on(folders, job, ask);
+            }
+            Message::PhotosWork(job, ask) => {
+                let photos = self.selected_photos();
+                if photos.is_empty() {
+                    self.say(&tr("Select photos first"));
+                } else {
+                    let folders = by_folder(photos)
+                        .into_iter()
+                        .map(|(folder, stems)| (folder, Some(stems)))
+                        .collect();
+                    self.work_on(folders, job, ask);
+                }
+            }
+            Message::Erased {
+                root,
+                folders,
+                job,
+                redo,
+                result,
+            } => {
+                match result {
+                    Ok(()) => self.say(&format!("{}: {}", worked_out_name(job), tr("erased"))),
+                    Err(error) => self.say(&error.to_string()),
+                }
+                if job == Job::People {
+                    self.fill_sidebar();
+                }
+                post(&self.sender, Message::LibraryChanged);
+                // The drive may have been left meanwhile.
+                if redo && self.library_root().as_ref() == Some(&root) {
+                    self.change_queue(|queue| {
+                        for folder in &folders {
+                            queue.ask(folder, &[job]);
+                        }
+                    });
+                }
+            }
             Message::Queue(ask) => self.change_queue(|queue| match &ask {
                 QueueAsk::Pause(album, paused) => queue.set_paused(album, *paused),
                 QueueAsk::Remove(album) => queue.remove(album),
@@ -8531,6 +8649,41 @@ impl Ui {
             }
             Err(error) => self.say(&error.to_string()),
         }
+    }
+
+    /// Does what was asked about a job in folders of the drive, for the
+    /// photos named when some are: has them wait to be worked on, or
+    /// erases what was worked out, to work it out again with `Redo`.
+    fn work_on(&self, folders: Vec<(String, Option<Vec<String>>)>, job: Job, ask: WorkAsk) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        if ask == WorkAsk::Do {
+            return self.change_queue(|queue| {
+                for (folder, _) in &folders {
+                    queue.ask(folder, &[job]);
+                }
+            });
+        }
+        // Two cannot write what is known of the photos of an album at once.
+        let busy = self
+            .state
+            .borrow()
+            .job
+            .as_ref()
+            .is_some_and(|running| folders.iter().any(|(folder, _)| *folder == running.album));
+        if busy {
+            return self.say(&tr(
+                "This album is being worked on: pause it in the Tasks first",
+            ));
+        }
+        tasks::spawn_erase(
+            self.sender.clone(),
+            root,
+            folders,
+            job,
+            ask == WorkAsk::Redo,
+        );
     }
 
     /// Starts the next job of the queue, unless one runs.

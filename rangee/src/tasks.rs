@@ -12,7 +12,9 @@ use gettextrs::{gettext as tr, ngettext};
 use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
-use rangee_core::describe::{Describer, describe_photos, photos_to_describe, vision_models};
+use rangee_core::describe::{
+    Describer, describe_photos, erase_described, photos_to_describe, vision_models,
+};
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{card_glance, drive_glance};
@@ -25,7 +27,7 @@ use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::read_thumbnail;
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Files, Service, publish};
-use rangee_core::quality::{Looking, fill};
+use rangee_core::quality::{Looking, erase, fill};
 use rangee_core::queue::Job;
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
@@ -379,6 +381,47 @@ pub fn spawn_thumbnails(
             Err(error) => format!("{}: {error}", tr("Small pictures not made")),
         };
         finish(&sender, task, summary, not_made);
+    });
+}
+
+/// Erases what a job worked out in folders of a drive, of the photos named
+/// when some are, and has the master read each folder again.
+pub fn spawn_erase(
+    sender: Sender<Message>,
+    root: PathBuf,
+    wanted: Vec<(String, Option<Vec<String>>)>,
+    job: Job,
+    redo: bool,
+) {
+    thread::spawn(move || {
+        let run = || -> rangee_core::Result<()> {
+            let mut library = Library::open_or_create(&root)?;
+            for (folder, stems) in &wanted {
+                let album_dir = root.join(folder);
+                match job {
+                    Job::Measure => erase(&album_dir, MEASURES, stems.as_deref())?,
+                    Job::People => erase(&album_dir, FACES, stems.as_deref())?,
+                    Job::Describe => erase_described(&album_dir, stems.as_deref())?,
+                }
+                library.refresh_album(&folder_named(folder)?)?;
+            }
+            if job == Job::People {
+                // The faces gone leave their place among people.
+                library.group_people()?;
+            }
+            Ok(())
+        };
+        let result = run().map_err(|error| error.to_string());
+        post(
+            &sender,
+            Message::Erased {
+                root,
+                folders: wanted.into_iter().map(|(folder, _)| folder).collect(),
+                job,
+                redo,
+                result,
+            },
+        );
     });
 }
 

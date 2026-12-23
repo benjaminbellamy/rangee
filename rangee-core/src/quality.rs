@@ -340,25 +340,63 @@ pub struct NotMeasured {
     pub reason: String,
 }
 
-/// Measures the photos of an album that were not yet, on the JPEG of each
-/// or failing that on its HEIF or raw file; a photo none of whose files
-/// gives a picture is recorded as having nothing to measure. `on_photo` is
-/// told, after each photo looked at, how many were and how many there were
-/// to measure.
-/// Returns the files whose picture could not be read; stopping early is
-/// not an error.
+/// What is worked out of the pictures of an album: either can be asked
+/// for alone, and both come from one reading of each picture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Looking {
+    /// Sharpness, exposure, contrast, and what tells look-alikes.
+    pub measures: bool,
+    /// The faces that show.
+    pub faces: bool,
+}
+
+impl Looking {
+    pub const BOTH: Looking = Looking {
+        measures: true,
+        faces: true,
+    };
+}
+
+/// Measures the photos of an album that were not yet, and looks for their
+/// faces: see [`fill`].
 pub fn fill_measures(
     album_dir: &Path,
     cancel: &AtomicBool,
     on_photo: &mut dyn FnMut(usize, usize),
 ) -> Result<Vec<NotMeasured>> {
+    fill(album_dir, Looking::BOTH, cancel, on_photo)
+}
+
+/// Works out what `looking` asks of the photos of an album that lack it,
+/// on the JPEG of each or failing that on its HEIF or raw file; a photo
+/// none of whose files gives a picture is recorded as having nothing to
+/// measure and no face. `on_photo` is told, after each photo looked at, how
+/// many were and how many there were to look at.
+/// Returns the files whose picture could not be read; stopping early is
+/// not an error.
+pub fn fill(
+    album_dir: &Path,
+    looking: Looking,
+    cancel: &AtomicBool,
+    on_photo: &mut dyn FnMut(usize, usize),
+) -> Result<Vec<NotMeasured>> {
     let mut folder = FolderDb::open_or_create(album_dir)?;
     let photos = folder.files_by_photo()?;
-    let waiting = folder.unmeasured()?;
-    if waiting.is_empty() {
+    let lacks =
+        |names: &[String], stem: &str| names.iter().any(|name| name.eq_ignore_ascii_case(stem));
+    let unmeasured = folder.unmeasured()?;
+    let unlooked = folder.faces_unlooked()?;
+    let to_measure = |stem: &str| looking.measures && lacks(&unmeasured, stem);
+    let to_look = |stem: &str| looking.faces && lacks(&unlooked, stem);
+    let waiting = photos
+        .iter()
+        .filter(|photo| to_measure(&photo[0].stem) || to_look(&photo[0].stem))
+        .count();
+    if waiting == 0 {
         return Ok(Vec::new());
     }
-    let faces = FaceFinder::new().map_err(Error::Faces)?;
+    // Made when a face is first looked for: measuring alone needs none.
+    let mut finder = None;
     let mut failed = Vec::new();
     let mut looked_at = 0;
     for photo in &photos {
@@ -366,50 +404,72 @@ pub fn fill_measures(
             break;
         }
         let stem = &photo[0].stem;
-        if waiting.iter().any(|name| name.eq_ignore_ascii_case(stem)) {
-            let mut measured = None;
-            let mut clear_faces = Vec::new();
-            for file in photo.iter() {
-                let path = album_dir.join(&file.name);
-                let read = picture_within(&path, EDGE).and_then(|picture| {
-                    picture
-                        .map(|picture| {
-                            let mut measures = measure(&picture)?;
-                            let looked = faces.look(&picture)?;
-                            measures.face = looked.main;
-                            Ok((measures, looked.clear))
-                        })
-                        .transpose()
-                        .map_err(|reason: String| Error::Picture {
-                            path: path.clone(),
-                            reason,
-                        })
-                });
-                match read {
-                    Ok(Some((measures, clear))) => {
-                        measured = Some(measures);
-                        clear_faces = clear;
-                        break;
-                    }
-                    Ok(None) => {}
-                    Err(Error::Picture { reason, .. }) => failed.push(NotMeasured {
-                        name: file.name.clone(),
+        let (measuring, looking_for_faces) = (to_measure(stem), to_look(stem));
+        if !measuring && !looking_for_faces {
+            continue;
+        }
+        // The main face counts in the stars of a photo: it is measured
+        // again with the photo when its faces were looked for before.
+        let with_faces = looking_for_faces || !lacks(&unlooked, stem);
+        if with_faces && finder.is_none() {
+            finder = Some(FaceFinder::new().map_err(Error::Faces)?);
+        }
+        let mut measured = None;
+        let mut seen = None;
+        for file in photo.iter() {
+            let path = album_dir.join(&file.name);
+            let read = picture_within(&path, EDGE).and_then(|picture| {
+                picture
+                    .map(|picture| {
+                        let measures = measuring.then(|| measure(&picture)).transpose()?;
+                        let looked = match (&finder, with_faces) {
+                            (Some(finder), true) => Some(finder.look(&picture)?),
+                            _ => None,
+                        };
+                        Ok((measures, looked))
+                    })
+                    .transpose()
+                    .map_err(|reason: String| Error::Picture {
+                        path: path.clone(),
                         reason,
-                    }),
-                    Err(error) => return Err(error),
+                    })
+            });
+            match read {
+                Ok(Some((measures, looked))) => {
+                    measured = measures;
+                    seen = looked;
+                    break;
                 }
+                Ok(None) => {}
+                Err(Error::Picture { reason, .. }) => failed.push(NotMeasured {
+                    name: file.name.clone(),
+                    reason,
+                }),
+                Err(error) => return Err(error),
+            }
+        }
+        let main_face = seen.as_ref().and_then(|looked| looked.main);
+        if measuring {
+            if let Some(measures) = &mut measured {
+                measures.face = main_face;
             }
             folder.set_measures(stem, measured.as_ref())?;
+        }
+        if looking_for_faces {
+            if !measuring {
+                folder.set_main_face(stem, main_face.as_ref())?;
+            }
             // A face that was given a name may be gone, now that the photo
             // is looked at again: its XMP file follows.
             let named = !folder.people_of(stem)?.is_empty();
-            folder.set_faces(stem, &clear_faces)?;
+            let clear = seen.map(|looked| looked.clear).unwrap_or_default();
+            folder.set_faces(stem, &clear)?;
             if named {
                 folder.name_people_in_sidecar(stem)?;
             }
-            looked_at += 1;
-            on_photo(looked_at, waiting.len());
         }
+        looked_at += 1;
+        on_photo(looked_at, waiting);
     }
     // The album says more than it did: the master is to read it again.
     if looked_at > 0 {
@@ -421,6 +481,21 @@ pub fn fill_measures(
 /// How many photos of an album are still to measure.
 pub fn missing_measures(album_dir: &Path) -> Result<usize> {
     Ok(FolderDb::open_or_create(album_dir)?.unmeasured()?.len())
+}
+
+/// How many photos of an album lack something of what `looking` asks.
+pub fn missing(album_dir: &Path, looking: Looking) -> Result<usize> {
+    let folder = FolderDb::open_or_create(album_dir)?;
+    let mut lacking = Vec::new();
+    if looking.measures {
+        lacking.extend(folder.unmeasured()?);
+    }
+    if looking.faces {
+        lacking.extend(folder.faces_unlooked()?);
+    }
+    lacking.sort_by_key(|stem| stem.to_lowercase());
+    lacking.dedup_by_key(|stem| stem.to_lowercase());
+    Ok(lacking.len())
 }
 
 #[cfg(test)]

@@ -27,7 +27,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 16;
+const SCHEMA_VERSION: i64 = 17;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -168,6 +168,13 @@ CREATE TABLE IF NOT EXISTS faces (
     refused   TEXT NOT NULL DEFAULT '',
     ignored   INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (photo_id, rank)
+);
+";
+// The photos whose faces were looked for, whether some were found or not:
+// looking for faces and measuring a photo can each be asked for alone.
+const FACES_LOOKED: &str = "
+CREATE TABLE IF NOT EXISTS faces_looked (
+    photo_id INTEGER PRIMARY KEY REFERENCES photos(id)
 );
 ";
 // What version 10 lacked of faces: a small picture of each, as a JPEG, the
@@ -449,7 +456,7 @@ impl FolderDb {
             0 => conn
                 .execute_batch(&format!(
                     "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED}
-                     {CHANGED} {GONE} {HOW_TAKEN}
+                     {CHANGED} {GONE} {HOW_TAKEN} {FACES_LOOKED}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -584,6 +591,21 @@ impl FolderDb {
         if (1..=15).contains(&version) {
             conn.execute_batch(&format!(
                 "BEGIN; {HOW_TAKEN} PRAGMA user_version = 16; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        // Up to version 16, faces were looked for whenever a photo was
+        // measured: a photo measured as photos are today had its faces
+        // looked for. What the table held is dropped first: the tests make
+        // older databases out of new ones, which keep it.
+        if (1..=16).contains(&version) {
+            conn.execute_batch(&format!(
+                "BEGIN; {FACES_LOOKED}
+                 DELETE FROM faces_looked;
+                 INSERT OR IGNORE INTO faces_looked
+                     SELECT photo_id FROM measures WHERE version = {};
+                 PRAGMA user_version = 17; COMMIT;",
+                quality::VERSION
             ))
             .map_err(Error::db(&db_path))?
         }
@@ -813,6 +835,41 @@ impl FolderDb {
             .map_err(Error::db(&self.db_path))
     }
 
+    /// The photos whose faces were not looked for yet, sorted by name.
+    pub fn faces_unlooked(&self) -> Result<Vec<String>> {
+        self.conn
+            .prepare(
+                "SELECT stem FROM photos WHERE id NOT IN (SELECT photo_id FROM faces_looked)
+                 ORDER BY stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| row.get(0))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Keeps what was measured of the main face of a photo that has
+    /// measures, in place of what they said of it: its faces were looked
+    /// for after it was measured.
+    pub fn set_main_face(&self, stem: &str, face: Option<&FaceMeasures>) -> Result<()> {
+        self.conn
+            .execute(
+                "UPDATE measures SET eyes_sharpness = ?2, eyes_open = ?3, smile = ?4
+                 WHERE sharpness IS NOT NULL
+                   AND photo_id = (SELECT id FROM photos WHERE stem = ?1)",
+                params![
+                    stem,
+                    face.map(|face| face.eyes_sharpness),
+                    face.map(|face| face.eyes_open),
+                    face.map(|face| face.smile),
+                ],
+            )
+            .map(|_| ())
+            .map_err(Error::db(&self.db_path))
+    }
+
     /// Keeps what was measured of a photo; `None` for a photo looked at
     /// that has nothing to measure.
     pub fn set_measures(&self, stem: &str, measures: Option<&Measures>) -> Result<()> {
@@ -988,10 +1045,10 @@ impl FolderDb {
             .collect())
     }
 
-    /// Records the clear faces of a photo, in place of those it had. A
-    /// face found where one was keeps what the user said of it: a photo
-    /// looked at again finds its faces again, not always in the same
-    /// order.
+    /// Records the clear faces of a photo, in place of those it had, and
+    /// that its faces were looked for. A face found where one was keeps
+    /// what the user said of it: a photo looked at again finds its faces
+    /// again, not always in the same order.
     pub fn set_faces(&mut self, stem: &str, faces: &[ClearFace]) -> Result<()> {
         let before = self
             .faces()?
@@ -1014,6 +1071,8 @@ impl FolderDb {
             });
         };
         tx.execute("DELETE FROM faces WHERE photo_id = ?1", [id])
+            .map_err(Error::db(db_path))?;
+        tx.execute("INSERT OR IGNORE INTO faces_looked VALUES (?1)", [id])
             .map_err(Error::db(db_path))?;
         for (rank, face) in faces.iter().enumerate() {
             // The same face: its nose is within half a face of where it was.
@@ -1474,6 +1533,7 @@ impl FolderDb {
             "measures",
             "described",
             "faces",
+            "faces_looked",
             "published",
             "changed",
             "how_taken",

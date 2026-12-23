@@ -22,7 +22,7 @@ use rangee_core::library_db::{
     Whereabouts,
 };
 use rangee_core::places::{PlaceKey, PlaceName};
-use rangee_core::quality::{fill_measures, missing_measures};
+use rangee_core::quality::{Looking, fill, fill_measures, missing, missing_measures};
 use rangee_core::scan::{Kind, scan_card, scan_folder};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
@@ -2484,6 +2484,73 @@ fn the_face_of_a_photo_is_measured_and_kept() {
             .unwrap(),
         measured
     );
+}
+
+#[test]
+fn measuring_and_looking_for_faces_can_each_be_asked_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            (
+                "DSCF0001.JPG",
+                include_bytes!("faces/DSCF3851.jpg").to_vec(),
+            ),
+            ("DSCF0002.JPG", checkers(20)),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+    let (measures, faces) = (
+        Looking {
+            measures: true,
+            faces: false,
+        },
+        Looking {
+            measures: false,
+            faces: true,
+        },
+    );
+    let main_face = |album: &Path| {
+        let measured = FolderDb::open_or_create(album).unwrap().measures().unwrap();
+        assert_eq!(measured.len(), 2);
+        measured[0].1.face
+    };
+
+    fill(&album, measures, &never(), &mut |_, _| {}).unwrap();
+    assert_eq!(missing(&album, measures).unwrap(), 0);
+    assert_eq!(missing(&album, faces).unwrap(), 2);
+    assert_eq!(missing(&album, Looking::BOTH).unwrap(), 2);
+    assert!(
+        FolderDb::open_or_create(&album)
+            .unwrap()
+            .faces()
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(main_face(&album), None);
+
+    // Looking for faces afterwards finds them, and the measures of the
+    // photo then tell of its main face.
+    let mut seen = Vec::new();
+    fill(&album, faces, &never(), &mut |done, total| {
+        seen.push((done, total))
+    })
+    .unwrap();
+    assert_eq!(seen, [(1, 2), (2, 2)]);
+    assert_eq!(missing(&album, Looking::BOTH).unwrap(), 0);
+    let found = FolderDb::open_or_create(&album).unwrap().faces().unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].1.len(), 2);
+    assert!(main_face(&album).is_some());
+
+    // An album from before the two were told apart: what was measured had
+    // its faces looked for.
+    rusqlite::Connection::open(album.join(".rangee/folder.db"))
+        .unwrap()
+        .execute_batch("DROP TABLE faces_looked; PRAGMA user_version = 16;")
+        .unwrap();
+    assert_eq!(missing(&album, faces).unwrap(), 0);
 }
 
 #[test]

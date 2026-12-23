@@ -41,6 +41,12 @@ The interface is in English, French, Spanish, German, Italian and Dutch.
 typical workflow, every feature, how photos are filed on the drive, what
 goes over the network, and what works in which package.
 
+It is also written in [German](docs/de/rangee.md),
+[Spanish](docs/es/rangee.md), [French](docs/fr/rangee.md),
+[Italian](docs/it/rangee.md) and [Dutch](docs/nl/rangee.md), and the
+application shows the one of its language. `docs/draw-diagrams.py` draws
+the diagrams of each language.
+
 ## Build and run
 
 Requirements:

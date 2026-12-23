@@ -1280,14 +1280,14 @@ msgstr "Logboek"
 msgid "Show or hide what Rangée wrote down as it worked"
 msgstr "Tonen of verbergen wat Rangée tijdens het werk heeft genoteerd"
 
-msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together"
-msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en belichting, en foto’s die op elkaar lijken worden gegroepeerd"
+msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together. Describing photos needs this: it stays ticked while “Describe photos” is"
+msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en belichting, en foto’s die op elkaar lijken worden gegroepeerd. Het beschrijven van foto’s heeft dit nodig: het vakje blijft aangevinkt zolang “Foto’s beschrijven” aangevinkt is"
 
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Na het importeren worden de gezichten op de foto’s gezocht, om de personen een naam te geven"
 
-msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same"
-msgstr "Na het importeren schrijft een model een bijschrift en trefwoorden voor de foto’s die er geen hebben; foto’s die op elkaar lijken krijgen dezelfde"
+msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same. This needs “Quality and look-alikes”, which it ticks and holds"
+msgstr "Na het importeren schrijft een model een bijschrift en trefwoorden voor de foto’s die er geen hebben; foto’s die op elkaar lijken krijgen dezelfde. Dit heeft “Kwaliteit en gelijkende foto’s” nodig, dat hierdoor aangevinkt wordt en blijft"
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
 msgstr "De gekozen foto’s naar de werkschijf kopiëren en elke kopie verifiëren"
@@ -1322,14 +1322,14 @@ msgstr "Albumnaam"
 msgid "The name of the album photos are imported into"
 msgstr "De naam van het album waarin de foto’s worden geïmporteerd"
 
-msgid "Its photos"
-msgstr "De foto’s ervan"
-
 msgid "Optional: written on every photo imported into the album named above. Photos already on the drive are left as they are."
 msgstr "Optioneel: wordt op elke foto geschreven die in het hierboven genoemde album wordt geïmporteerd. Foto’s die al op de schijf staan blijven zoals ze zijn."
 
 msgid "Keywords, separated by commas"
 msgstr "Trefwoorden, gescheiden door komma’s"
+
+msgid "Empty the album name"
+msgstr "Albumnaam leegmaken"
 
 msgid "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
 msgstr "Eén regel per dag en plaats. Een album is optioneel: regels met hetzelfde album horen bij elkaar, en regels zonder album worden per dag opgeborgen."

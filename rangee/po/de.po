@@ -1280,14 +1280,14 @@ msgstr "Protokoll"
 msgid "Show or hide what Rangée wrote down as it worked"
 msgstr "Anzeigen oder verbergen, was Rangée bei der Arbeit notiert hat"
 
-msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together"
-msgstr "Nach dem Import erhalten Fotos Sterne nach Schärfe und Belichtung, und ähnliche werden zusammengefasst"
+msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together. Describing photos needs this: it stays ticked while “Describe photos” is"
+msgstr "Nach dem Import erhalten Fotos Sterne nach Schärfe und Belichtung, und ähnliche werden zusammengefasst. Das Beschreiben der Fotos braucht dies: Das Feld bleibt angehakt, solange „Fotos beschreiben“ angehakt ist"
 
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Nach dem Import werden die Gesichter der Fotos gesucht, um die Personen zu benennen"
 
-msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same"
-msgstr "Nach dem Import schreibt ein Modell eine Bildunterschrift und Stichwörter für die Fotos, die keine haben; ähnliche Fotos erhalten dieselben"
+msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same. This needs “Quality and look-alikes”, which it ticks and holds"
+msgstr "Nach dem Import schreibt ein Modell eine Bildunterschrift und Stichwörter für die Fotos, die keine haben; ähnliche Fotos erhalten dieselben. Dies braucht „Qualität und ähnliche Fotos“, das dadurch angehakt wird und bleibt"
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
 msgstr "Die gewählten Fotos auf das Arbeitslaufwerk kopieren und jede Kopie überprüfen"
@@ -1322,14 +1322,14 @@ msgstr "Albumname"
 msgid "The name of the album photos are imported into"
 msgstr "Der Name des Albums, in das Fotos importiert werden"
 
-msgid "Its photos"
-msgstr "Seine Fotos"
-
 msgid "Optional: written on every photo imported into the album named above. Photos already on the drive are left as they are."
 msgstr "Optional: wird auf jedes Foto geschrieben, das in das oben genannte Album importiert wird. Fotos, die bereits auf dem Laufwerk sind, bleiben, wie sie sind."
 
 msgid "Keywords, separated by commas"
 msgstr "Stichwörter, durch Kommas getrennt"
+
+msgid "Empty the album name"
+msgstr "Albumnamen leeren"
 
 msgid "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
 msgstr "Eine Zeile pro Tag und Ort. Ein Album ist optional: Zeilen mit demselben Album gehören zusammen, und Zeilen ohne Album werden nach Tag abgelegt."

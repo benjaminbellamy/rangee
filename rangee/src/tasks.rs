@@ -1315,13 +1315,22 @@ pub fn spawn_read_device(
     });
 }
 
+/// The previews already read from the device shown on the Import page,
+/// `None` for a photo that carries none.
+pub type DevicePreviews = Arc<
+    std::sync::Mutex<std::collections::HashMap<PathBuf, Option<rangee_core::metadata::Thumbnail>>>,
+>;
+
 /// Reads from a device the previews that stand for each line of the
-/// Import page, until another reading was asked for.
+/// Import page, until another reading was asked for. Those in `kept` are
+/// not asked again: the lines are listed anew when an import ends, and a
+/// device gives its previews one slow answer at a time.
 pub fn spawn_device_previews(
     sender: Sender<Message>,
     device: Arc<Usb>,
     round: u64,
     lines: Vec<Vec<(PathBuf, DeviceFile)>>,
+    kept: DevicePreviews,
     current: Arc<AtomicU64>,
     asked: u64,
 ) {
@@ -1338,7 +1347,16 @@ pub fn spawn_device_previews(
                 if failed {
                     break;
                 }
-                match device::preview(&*device, &file) {
+                let known = kept.lock().ok().and_then(|kept| kept.get(&path).cloned());
+                let read = match known {
+                    Some(preview) => Ok(preview),
+                    None => device::preview(&*device, &file).inspect(|preview| {
+                        if let Ok(mut kept) = kept.lock() {
+                            kept.insert(path.clone(), preview.clone());
+                        }
+                    }),
+                };
+                match read {
                     Ok(preview) => previews.extend(preview.map(|preview| (path, Some(preview)))),
                     Err(error) => {
                         post(&sender, Message::Notice(format!("{}: {error}", file.name)));

@@ -1274,13 +1274,13 @@ msgstr ""
 msgid "Show or hide what Rangée wrote down as it worked"
 msgstr ""
 
-msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together"
+msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together. Describing photos needs this: it stays ticked while “Describe photos” is"
 msgstr ""
 
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr ""
 
-msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same"
+msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same. This needs “Quality and look-alikes”, which it ticks and holds"
 msgstr ""
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
@@ -1316,13 +1316,13 @@ msgstr ""
 msgid "The name of the album photos are imported into"
 msgstr ""
 
-msgid "Its photos"
-msgstr ""
-
 msgid "Optional: written on every photo imported into the album named above. Photos already on the drive are left as they are."
 msgstr ""
 
 msgid "Keywords, separated by commas"
+msgstr ""
+
+msgid "Empty the album name"
 msgstr ""
 
 msgid "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day."

@@ -350,6 +350,10 @@ fn apply_theme(theme: &str) {
 
 /// A setting chosen in a list: its title, the names shown, the values
 /// stored, the current value, and the message that carries a new choice.
+/// The order the jobs are offered in: describing beside the quality and
+/// look-alikes it needs, which is not the order they are done in.
+const SHOWN_JOBS: [Job; 3] = [Job::Measure, Job::Describe, Job::People];
+
 type SettingChoice<'a> = (
     String,
     String,
@@ -2169,6 +2173,8 @@ pub struct Ui {
     /// The number of the latest reading asked of a phone or a camera: an
     /// older one stops when it sees another number.
     device_round: Arc<AtomicU64>,
+    /// The previews read from the device shown on the Import page.
+    device_previews: tasks::DevicePreviews,
 
     back: gtk::Button,
     forward: gtk::Button,
@@ -5126,7 +5132,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         settings.import_by_place(),
         Job::ALL.map(|job| settings.at_import(job)),
     );
-    stack.add_named(&scrolled(&import.page), Some("import"));
+    stack.add_named(&import.page, Some("import"));
     let verify = build_verify_page(&sender);
     stack.add_named(&scrolled(&verify.page), Some("verify"));
     let map = MapPage::new(&sender);
@@ -5435,7 +5441,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     let table = tab("analysis", tr("Analysis"));
     table.heading(&tr("After an import"));
-    for job in Job::ALL {
+    for job in SHOWN_JOBS {
         let ticked = gtk::Switch::new();
         ticked.set_tooltip_text(Some(&tr(
             "Whether this box starts ticked on the Import page",
@@ -5856,6 +5862,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         },
         volumes,
         device_round: Arc::default(),
+        device_previews: Arc::default(),
         back,
         forward,
         prompt,
@@ -6030,16 +6037,19 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     let after = Job::ALL.map(|job| gtk::CheckButton::with_label(&at_import_name(job)));
     for (box_of, ticked) in after.iter().zip(ticked) {
         box_of.set_active(ticked);
-        top.append(box_of);
+    }
+    // Describing beside what it needs, people last.
+    for job in SHOWN_JOBS {
+        top.append(&after[Job::ALL.iter().position(|other| *other == job).unwrap_or(0)]);
     }
     after[0].set_tooltip_text(Some(&tr(
-        "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together",
+        "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together. Describing photos needs this: it stays ticked while “Describe photos” is",
     )));
     after[1].set_tooltip_text(Some(&tr(
         "Once imported, the faces of the photos are looked for, to name the people",
     )));
     after[2].set_tooltip_text(Some(&tr(
-        "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same",
+        "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same. This needs “Quality and look-alikes”, which it ticks and holds",
     )));
     // Describing leans on which photos look alike.
     let measure = after[0].clone();
@@ -6124,7 +6134,6 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
 
     // What to say of the photos of the album named above. Each album has
     // its own: the fields show those of the name typed.
-    name(tr("Its photos"), 3);
     let said: Rc<RefCell<HashMap<String, [String; 3]>>> = Rc::default();
     let said_fields = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     said_fields.set_sensitive(false);
@@ -6206,6 +6215,20 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         }
     });
     brush_name.add_controller(focus);
+    brush_name.set_icon_from_icon_name(
+        gtk::EntryIconPosition::Secondary,
+        Some("edit-clear-symbolic"),
+    );
+    brush_name.set_icon_tooltip_text(
+        gtk::EntryIconPosition::Secondary,
+        Some(&tr("Empty the album name")),
+    );
+    let (armed, hint) = (brush_armed.clone(), brush_hint.clone());
+    brush_name.connect_icon_release(move |field, _| {
+        field.set_text("");
+        armed.set(false);
+        hint.set_text(&brush_hint_for(""));
+    });
     // Return leaves the field, as a click elsewhere does.
     brush_name.connect_activate(|field| {
         if let Some(root) = field.root() {
@@ -6221,12 +6244,16 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     );
     note.set_wrap(true);
     page.append(&note);
+    // Only what is to import scrolls: the album is named above while
+    // looking at any of the lines.
+    let scrolling = gtk::Box::new(gtk::Orientation::Vertical, 12);
     let folders = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    page.append(&folders);
+    scrolling.append(&folders);
     let lines = gtk::Box::new(gtk::Orientation::Vertical, 4);
-    page.append(&lines);
+    scrolling.append(&lines);
     let status = left_label("", None);
-    page.append(&status);
+    scrolling.append(&status);
+    page.append(&scrolled(&scrolling));
 
     ImportPage {
         page,
@@ -11960,6 +11987,12 @@ impl Ui {
         if !again && source == self.state.borrow().scanned {
             return;
         }
+        // The previews kept are those of the source shown until now.
+        if source != self.state.borrow().scanned
+            && let Ok(mut kept) = self.device_previews.lock()
+        {
+            kept.clear();
+        }
         {
             let mut state = self.state.borrow_mut();
             state.import_lines.clear();
@@ -12759,6 +12792,7 @@ impl Ui {
                     device,
                     round,
                     wanted,
+                    self.device_previews.clone(),
                     self.device_round.clone(),
                     self.device_round.load(Ordering::Relaxed),
                 );

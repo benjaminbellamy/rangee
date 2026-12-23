@@ -97,19 +97,44 @@ pub struct SourceFile {
 
 /// Every file under the card's `DCIM` folder, sorted by path.
 pub fn scan_card(card_root: &Path) -> Result<Vec<SourceFile>> {
+    scan_card_watched(card_root, &mut |_, _| {})
+}
+
+/// As `scan_card`, telling after each file how many were read, of how many:
+/// a card full of photos takes a while.
+pub fn scan_card_watched(
+    card_root: &Path,
+    told: &mut dyn FnMut(usize, usize),
+) -> Result<Vec<SourceFile>> {
     let dcim = card_root.join(DCIM);
     if !dcim.is_dir() {
         return Err(Error::NoDcim(card_root.to_path_buf()));
     }
-    scan_folder(&dcim)
+    scan_folder_watched(&dcim, told)
 }
 
 /// Every file under `root`, subfolders included, sorted by path.
 pub fn scan_folder(root: &Path) -> Result<Vec<SourceFile>> {
+    scan_folder_watched(root, &mut |_, _| {})
+}
+
+/// As `scan_folder`, telling after each file how many were read, of how many.
+pub fn scan_folder_watched(
+    root: &Path,
+    told: &mut dyn FnMut(usize, usize),
+) -> Result<Vec<SourceFile>> {
     let mut paths = Vec::new();
     collect_files(root, &mut paths)?;
     paths.sort();
-    paths.iter().map(|path| describe(path)).collect()
+    paths
+        .iter()
+        .enumerate()
+        .map(|(done, path)| {
+            let described = describe(path);
+            told(done + 1, paths.len());
+            described
+        })
+        .collect()
 }
 
 fn collect_files(dir: &Path, into: &mut Vec<PathBuf>) -> Result<()> {
@@ -167,6 +192,19 @@ mod tests {
     use chrono::{TimeZone, Utc};
 
     use super::*;
+
+    #[test]
+    fn reading_a_folder_tells_how_far_it_is_after_each_file() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in ["a.txt", "b.txt", "c.txt"] {
+            fs::write(dir.path().join(name), name).unwrap();
+        }
+        let mut told = Vec::new();
+        let files =
+            scan_folder_watched(dir.path(), &mut |done, total| told.push((done, total))).unwrap();
+        assert_eq!(files.len(), 3);
+        assert_eq!(told, [(1, 3), (2, 3), (3, 3)]);
+    }
 
     #[test]
     fn a_film_is_dated_by_what_it_says_and_not_by_its_file() {

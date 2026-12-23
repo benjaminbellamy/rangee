@@ -1,0 +1,2213 @@
+# Dutch translation of Rangée.
+msgid ""
+msgstr ""
+"Project-Id-Version: rangee\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "While pressed, every photo is enlarged and moved along with the one you act on"
+msgstr "Zolang dit is ingedrukt, wordt elke foto samen met de foto die u bedient vergroot en verplaatst"
+
+msgid "Smaller (-)"
+msgstr "Kleiner (-)"
+
+msgid "Larger (+, or the wheel)"
+msgstr "Groter (+, of het muiswiel)"
+
+msgid "Whole photos again (*)"
+msgstr "Weer hele foto’s (*)"
+
+msgid "Leave the comparison and show the list of photos again"
+msgstr "De vergelijking verlaten en de lijst met foto’s weer tonen"
+
+msgid "Name of the person"
+msgstr "Naam van de persoon"
+
+msgid "Type who this is, then press Enter: the faces shown take that name"
+msgstr "Typ wie dit is en druk op Enter: de getoonde gezichten krijgen die naam"
+
+msgid "Save name"
+msgstr "Naam opslaan"
+
+msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
+msgstr "Deze naam geven aan de geselecteerde gezichten, of aan alle gezichten op de pagina als er geen is geselecteerd"
+
+msgid "Photos"
+msgstr "Foto’s"
+
+msgid "Show the photos of this person"
+msgstr "De foto’s van deze persoon tonen"
+
+msgid "Yes, it is"
+msgstr "Ja, dat klopt"
+
+msgid "The selected faces marked “?” are this person; all of them when none is selected"
+msgstr "De geselecteerde gezichten met “?” zijn deze persoon; allemaal als er geen is geselecteerd"
+
+msgid "No, it is not"
+msgstr "Nee, dat klopt niet"
+
+msgid "The selected faces are not this person: they will not be proposed again"
+msgstr "De geselecteerde gezichten zijn niet deze persoon: ze worden niet opnieuw voorgesteld"
+
+msgid "Set aside"
+msgstr "Terzijde leggen"
+
+msgid "The selected faces are not faces, or nobody to name: they are no longer listed among people"
+msgstr "De geselecteerde gezichten zijn geen gezichten, of niemand om een naam te geven: ze staan niet langer bij de personen"
+
+msgid "Take back"
+msgstr "Terugnemen"
+
+msgid "List the selected faces among people again; all of them when none is selected"
+msgstr "De geselecteerde gezichten weer bij de personen zetten; allemaal als er geen is geselecteerd"
+
+msgid "Name…"
+msgstr "Naam geven…"
+
+msgid "Show the photo"
+msgstr "De foto tonen"
+
+msgid "Mark the photo for the trash"
+msgstr "De foto markeren voor de prullenbak"
+
+msgid "Select this face along with those already selected"
+msgstr "Dit gezicht selecteren naast de al geselecteerde"
+
+msgid "People"
+msgstr "Personen"
+
+msgid "Rename this person"
+msgstr "Deze persoon hernoemen"
+
+msgid "Name these faces"
+msgstr "Deze gezichten een naam geven"
+
+msgid "no picture came out of this film"
+msgstr "uit deze film kon geen beeld worden gehaald"
+
+msgid "Full report"
+msgstr "Volledig rapport"
+
+msgid "Files read"
+msgstr "Bestanden gelezen"
+
+msgid "Whole card read"
+msgstr "Hele kaart gelezen"
+
+msgid "Copy"
+msgstr "Kopiëren"
+
+msgid "Copy the report shown"
+msgstr "Het getoonde rapport kopiëren"
+
+msgid "Health reports"
+msgstr "Gezondheidsrapporten"
+
+msgid "Reports of a memory card are kept on the working drive: open a working drive to make one."
+msgstr "Rapporten van een geheugenkaart worden op de werkschijf bewaard: open een werkschijf om er een te maken."
+
+msgid "No report yet. The buttons above make one; each is kept, so that they can be compared over time."
+msgstr "Nog geen rapport. De knoppen hierboven maken er een; elk rapport wordt bewaard, zodat ze in de loop van de tijd kunnen worden vergeleken."
+
+msgid "too quick to tell"
+msgstr "te snel om te bepalen"
+
+msgid "Card"
+msgstr "Kaart"
+
+msgid "made"
+msgstr "gefabriceerd"
+
+msgid "Check of the files of the card"
+msgstr "Controle van de bestanden op de kaart"
+
+msgid "in"
+msgstr "in"
+
+msgid "Reading speed"
+msgstr "Leessnelheid"
+
+msgid "Unreadable"
+msgstr "Onleesbaar"
+
+msgid "none"
+msgstr "geen"
+
+msgid "Stopped before the end: this tells of the part that was read."
+msgstr "Gestopt voor het einde: dit gaat alleen over het gelezen deel."
+
+msgid "Check of the whole card"
+msgstr "Controle van de hele kaart"
+
+msgid "Read"
+msgstr "Gelezen"
+
+msgid "of"
+msgstr "van"
+
+msgid "Unreadable parts"
+msgstr "Onleesbare delen"
+
+msgid "Check of the card stopped"
+msgstr "Controle van de kaart gestopt"
+
+msgid "Card checked: everything could be read"
+msgstr "Kaart gecontroleerd: alles kon worden gelezen"
+
+msgid "Card checked"
+msgstr "Kaart gecontroleerd"
+
+msgid "The map is not available: no OpenStreetMap source."
+msgstr "De landkaart is niet beschikbaar: geen OpenStreetMap-bron."
+
+msgid "Show the photos taken here"
+msgstr "De foto’s tonen die hier zijn gemaakt"
+
+msgid "Look closer: these photos were taken at different places"
+msgstr "Kijk van dichterbij: deze foto’s zijn op verschillende plaatsen gemaakt"
+
+msgid "Home"
+msgstr "Start"
+
+msgid "Dates"
+msgstr "Datums"
+
+msgid "Places"
+msgstr "Plaatsen"
+
+msgid "Not named yet"
+msgstr "Nog niet benoemd"
+
+msgid "No position"
+msgstr "Geen positie"
+
+msgid "Position can be borrowed"
+msgstr "Positie kan worden geleend"
+
+msgid "Borrowed position refused"
+msgstr "Geleende positie geweigerd"
+
+msgid "Map"
+msgstr "Landkaart"
+
+msgid "Timeline"
+msgstr "Tijdlijn"
+
+msgid "Keywords"
+msgstr "Trefwoorden"
+
+msgid "Search"
+msgstr "Zoeken"
+
+msgid "Import"
+msgstr "Importeren"
+
+msgid "Verify"
+msgstr "Verifiëren"
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Documentation"
+msgstr "Documentatie"
+
+msgid "Not named"
+msgstr "Zonder naam"
+
+msgid "Like no other"
+msgstr "Zonder gelijke"
+
+msgid "Elsewhere"
+msgstr "Elders"
+
+msgid "photos took stars, labels, texts or keywords from other software"
+msgstr "foto’s hebben sterren, labels, teksten of trefwoorden uit andere software overgenomen"
+
+msgid "XMP file that cannot be read:"
+msgstr "XMP-bestand dat niet kan worden gelezen:"
+
+msgid "read again:"
+msgstr "opnieuw gelezen:"
+
+msgid "no longer on the drive:"
+msgstr "niet meer op de schijf:"
+
+msgid "not imported by Rangée:"
+msgstr "niet door Rangée geïmporteerd:"
+
+msgid "MISSING from the drive:"
+msgstr "ONTBREEKT op de schijf:"
+
+msgid "CHANGED since it was imported:"
+msgstr "GEWIJZIGD sinds het importeren:"
+
+msgid "album in several places, not brought together:"
+msgstr "album op meerdere plaatsen, niet samengevoegd:"
+
+msgid "Master database up to date"
+msgstr "Hoofddatabase bijgewerkt"
+
+msgid "albums read again"
+msgstr "albums opnieuw gelezen"
+
+msgid "unchanged"
+msgstr "ongewijzigd"
+
+msgid "files to look at (see the Log)"
+msgstr "bestanden om na te kijken (zie het Logboek)"
+
+msgid "Could not update the master database"
+msgstr "Kon de hoofddatabase niet bijwerken"
+
+msgid "Camera details: stopped"
+msgstr "Cameragegevens: gestopt"
+
+msgid "Camera details"
+msgstr "Cameragegevens"
+
+msgid "photos now say what took them"
+msgstr "foto’s vermelden nu waarmee ze zijn gemaakt"
+
+msgid "Camera details not read"
+msgstr "Cameragegevens niet gelezen"
+
+msgid "no small picture"
+msgstr "geen miniatuur"
+
+msgid "Small pictures: stopped"
+msgstr "Miniaturen: gestopt"
+
+msgid "Small pictures"
+msgstr "Miniaturen"
+
+msgid "photos looked at"
+msgstr "foto’s bekeken"
+
+msgid "files without a readable picture (see the Log)"
+msgstr "bestanden zonder leesbaar beeld (zie het Logboek)"
+
+msgid "Small pictures not made"
+msgstr "Miniaturen niet gemaakt"
+
+msgid "not measured"
+msgstr "niet gemeten"
+
+msgid "not described"
+msgstr "niet beschreven"
+
+msgid "no model was chosen"
+msgstr "er is geen model gekozen"
+
+msgid "no such face"
+msgstr "dit gezicht bestaat niet"
+
+msgid "Describing photos"
+msgstr "Foto’s beschrijven"
+
+msgid "nothing to write, these photos have a caption and keywords of yours"
+msgstr "niets te schrijven, deze foto’s hebben een bijschrift en trefwoorden van uzelf"
+
+msgid "stopped"
+msgstr "gestopt"
+
+msgid "without an answer that could be used (see the Log)"
+msgstr "zonder bruikbaar antwoord (zie het Logboek)"
+
+msgid "Photos not described"
+msgstr "Foto’s niet beschreven"
+
+msgid "The key is forgotten"
+msgstr "De sleutel is vergeten"
+
+msgid "The key is saved in the keyring of this computer"
+msgstr "De sleutel is opgeslagen in de sleutelbos van deze computer"
+
+msgid "The key could not be saved"
+msgstr "De sleutel kon niet worden opgeslagen"
+
+msgid "No key of Immich is saved: give one in the settings, under Publishing"
+msgstr "Er is geen sleutel van Immich opgeslagen: geef er een op in de instellingen, onder Publiceren"
+
+msgid "The keyring does not answer"
+msgstr "De sleutelbos antwoordt niet"
+
+msgid "the key is accepted"
+msgstr "de sleutel is geaccepteerd"
+
+msgid "not published"
+msgstr "niet gepubliceerd"
+
+msgid "Album"
+msgstr "Album"
+
+msgid "Publishing to Immich"
+msgstr "Publiceren naar Immich"
+
+msgid "sent"
+msgstr "verzonden"
+
+msgid "already there"
+msgstr "al aanwezig"
+
+msgid "not taken (see the Log)"
+msgstr "niet aangenomen (zie het Logboek)"
+
+msgid "Photos not published"
+msgstr "Foto’s niet gepubliceerd"
+
+msgid "The import to resume could not be read again"
+msgstr "De te hervatten import kon niet opnieuw worden gelezen"
+
+msgid "Places not named"
+msgstr "Plaatsen niet benoemd"
+
+msgid "copied and verified:"
+msgstr "gekopieerd en geverifieerd:"
+
+msgid "copied and verified UNDER ANOTHER NAME:"
+msgstr "gekopieerd en geverifieerd ONDER EEN ANDERE NAAM:"
+
+msgid "already on the drive:"
+msgstr "al op de schijf:"
+
+msgid "FAILED:"
+msgstr "MISLUKT:"
+
+msgid "the import did not finish"
+msgstr "de import is niet voltooid"
+
+msgid "its copy failed"
+msgstr "het kopiëren is mislukt"
+
+msgid "it was stored under another name"
+msgstr "het is onder een andere naam opgeslagen"
+
+msgid "it changed after being read"
+msgstr "het is gewijzigd nadat het was gelezen"
+
+msgid "the copy already on the drive is damaged"
+msgstr "de kopie die al op de schijf staat is beschadigd"
+
+msgid "the origin is read-only (on a card, check the lock switch)"
+msgstr "de bron is alleen-lezen (controleer bij een kaart het schrijfbeveiligingsschuifje)"
+
+msgid "faces"
+msgstr "gezichten"
+
+msgid "photos"
+msgstr "foto’s"
+
+msgid "Card not checked"
+msgstr "Kaart niet gecontroleerd"
+
+msgid "Import not started"
+msgstr "Import niet gestart"
+
+msgid "copied and verified"
+msgstr "gekopieerd en geverifieerd"
+
+msgid "already on the drive"
+msgstr "al op de schijf"
+
+msgid "renamed"
+msgstr "hernoemd"
+
+msgid "failed"
+msgstr "mislukt"
+
+msgid "without a shooting date"
+msgstr "zonder opnamedatum"
+
+msgid "Import cancelled"
+msgstr "Import geannuleerd"
+
+msgid "Import STOPPED"
+msgstr "Import GESTOPT"
+
+msgid "Import finished"
+msgstr "Import voltooid"
+
+msgid "deleted from the origin:"
+msgstr "van de bron verwijderd:"
+
+msgid "kept at the origin:"
+msgstr "op de bron bewaard:"
+
+msgid "deleted from the origin"
+msgstr "van de bron verwijderd"
+
+msgid "kept at the origin"
+msgstr "op de bron bewaard"
+
+msgid "Nothing deleted from the origin"
+msgstr "Niets van de bron verwijderd"
+
+msgid "Verification not started"
+msgstr "Verificatie niet gestart"
+
+msgid "MISSING:"
+msgstr "ONTBREEKT:"
+
+msgid "CORRUPTED (content changed):"
+msgstr "BESCHADIGD (inhoud gewijzigd):"
+
+msgid "CORRUPTED (the drive or the file system refused to read it):"
+msgstr "BESCHADIGD (de schijf of het bestandssysteem weigerde het te lezen):"
+
+msgid "UNREADABLE:"
+msgstr "ONLEESBAAR:"
+
+msgid "ALBUM NOT CHECKED:"
+msgstr "ALBUM NIET GECONTROLEERD:"
+
+msgid "Verification stopped"
+msgstr "Verificatie gestopt"
+
+msgid "Verification finished"
+msgstr "Verificatie voltooid"
+
+msgid "intact"
+msgstr "intact"
+
+msgid "PROBLEMS (see the Log)"
+msgstr "PROBLEMEN (zie het Logboek)"
+
+msgid "already checked"
+msgstr "al gecontroleerd"
+
+msgid "files not imported by Rangée"
+msgstr "bestanden niet door Rangée geïmporteerd"
+
+msgid "The trash is empty."
+msgstr "De prullenbak is leeg."
+
+msgid "Restore"
+msgstr "Terugzetten"
+
+msgid "Put the selected photos back where they were in the album"
+msgstr "De geselecteerde foto’s terugzetten waar ze in het album stonden"
+
+msgid "Empty the trash…"
+msgstr "Prullenbak legen…"
+
+msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
+msgstr "Alle foto’s in deze lijst definitief verwijderen: ze kunnen daarna niet meer worden teruggehaald"
+
+msgid "Trash"
+msgstr "Prullenbak"
+
+msgid "In the trash since"
+msgstr "In de prullenbak sinds"
+
+msgid "Red"
+msgstr "Rood"
+
+msgid "Yellow"
+msgstr "Geel"
+
+msgid "Green"
+msgstr "Groen"
+
+msgid "Blue"
+msgstr "Blauw"
+
+msgid "Purple"
+msgstr "Paars"
+
+msgid "Picture folders read: none is ticked"
+msgstr "Gelezen afbeeldingsmappen: er is er geen aangevinkt"
+
+msgid "Picture folders read:"
+msgstr "Gelezen afbeeldingsmappen:"
+
+msgid "Ctrl+L puts the cursor in the location field: type an album name, a date such as 2026-08, or a command such as “import”."
+msgstr "Ctrl+L zet de cursor in het locatieveld: typ een albumnaam, een datum zoals 2026-08, of een opdracht zoals “import”."
+
+msgid "An album can be checked without Rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”."
+msgstr "Een album kan zonder Rangée worden gecontroleerd: voer in de verborgen map .rangee “sha256sum -c SHA256SUMS” uit."
+
+msgid "A raw file and its JPEG are one photo: the list shows it once, with its formats."
+msgstr "Een raw-bestand en zijn JPEG zijn één foto: de lijst toont die één keer, met de formaten."
+
+msgid "Importing the same card twice is harmless: files already on the drive are recognised and skipped."
+msgstr "Dezelfde kaart twee keer importeren kan geen kwaad: bestanden die al op de schijf staan worden herkend en overgeslagen."
+
+msgid "The checkbox that deletes files from the origin can be ticked or unticked until the import ends."
+msgstr "Het selectievakje dat bestanden van de bron verwijdert, kan worden aan- of uitgevinkt totdat de import eindigt."
+
+msgid "Verify the drive now and then: every file is read again and compared with its checksum."
+msgstr "Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en met zijn controlesom vergeleken."
+
+msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while Rangée writes."
+msgstr "Dit is een netwerkmap: die is trager, en de databases erin kunnen beschadigd raken als de verbinding wegvalt terwijl Rangée schrijft."
+
+msgid "Could not read a picture"
+msgstr "Kon een afbeelding niet lezen"
+
+msgid "this folder is not on a disk of this computer"
+msgstr "deze map staat niet op een schijf van deze computer"
+
+msgid "smartmontools is not installed. To install it: sudo apt install smartmontools"
+msgstr "smartmontools is niet geïnstalleerd. Om het te installeren: sudo apt install smartmontools"
+
+msgid "the administrator password was not given"
+msgstr "het beheerderswachtwoord is niet opgegeven"
+
+msgid "The album is empty. Its folder is moved to the trash of the drive."
+msgstr "Het album is leeg. De map ervan wordt naar de prullenbak van de schijf verplaatst."
+
+msgid "Warning: this album holds"
+msgstr "Let op: dit album bevat"
+
+msgid "They will be deleted with it: they leave Rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
+msgstr "Ze worden samen met het album verwijderd: ze verlaten Rangée en gaan naar de prullenbak van de schijf (de verborgen map .rangee/trash), waar ze alleen met de hand kunnen worden teruggehaald."
+
+msgid "Left where they were, a photo of that name being there already:"
+msgstr "Gelaten waar ze waren, omdat daar al een foto met die naam staat:"
+
+msgid "Left in the album, the trash holding a photo of that name already:"
+msgstr "In het album gelaten, omdat de prullenbak al een foto met die naam bevat:"
+
+msgid "Left in the trash, the album holding a photo of that name again:"
+msgstr "In de prullenbak gelaten, omdat het album weer een foto met die naam bevat:"
+
+msgid "Rename…"
+msgstr "Hernoemen…"
+
+msgid "Merge with…"
+msgstr "Samenvoegen met…"
+
+msgid "New album…"
+msgstr "Nieuw album…"
+
+msgid "Open folder"
+msgstr "Map openen"
+
+msgid "Publish…"
+msgstr "Publiceren…"
+
+msgid "Trash…"
+msgstr "Prullenbak…"
+
+msgid "Delete…"
+msgstr "Verwijderen…"
+
+msgid "Show what is under this line"
+msgstr "Tonen wat onder deze regel staat"
+
+msgid "Hide what is under this line"
+msgstr "Verbergen wat onder deze regel staat"
+
+msgid "Quality and look-alikes"
+msgstr "Kwaliteit en gelijkende foto’s"
+
+msgid "Find people"
+msgstr "Personen zoeken"
+
+msgid "Describe photos"
+msgstr "Foto’s beschrijven"
+
+msgid "People found"
+msgstr "Gevonden personen"
+
+msgid "Descriptions"
+msgstr "Beschrijvingen"
+
+msgid "Process this album first"
+msgstr "Dit album eerst verwerken"
+
+msgid "This album is worked on before the others that wait"
+msgstr "Dit album wordt verwerkt vóór de andere die wachten"
+
+msgid "Work out"
+msgstr "Berekenen"
+
+msgid "Work out again"
+msgstr "Opnieuw berekenen"
+
+msgid "Erase"
+msgstr "Wissen"
+
+msgid "Describing"
+msgstr "Beschrijven"
+
+msgid "Drag here to move the window"
+msgstr "Sleep hier om het venster te verplaatsen"
+
+msgid "Drag to resize the window"
+msgstr "Sleep om de venstergrootte te wijzigen"
+
+msgid "on"
+msgstr "op"
+
+msgid "selected"
+msgstr "geselecteerd"
+
+msgid "Recording faces"
+msgstr "Gezichten vastleggen"
+
+msgid "Renaming a person"
+msgstr "Een persoon hernoemen"
+
+msgid "No camera said"
+msgstr "Geen camera vermeld"
+
+msgid "Can borrow"
+msgstr "Kunnen lenen"
+
+msgid "Refused"
+msgstr "Geweigerd"
+
+msgid "the drive says it is failing"
+msgstr "de schijf meldt een naderend defect"
+
+msgid "more damaged areas than at the last check"
+msgstr "meer beschadigde gebieden dan bij de vorige controle"
+
+msgid "of its measures are beyond their limit"
+msgstr "van de meetwaarden overschrijden hun limiet"
+
+msgid "its last self-test found a fault"
+msgstr "de laatste zelftest vond een fout"
+
+msgid "Health: good"
+msgstr "Gezondheid: goed"
+
+msgid "Health: problem reported"
+msgstr "Gezondheid: probleem gemeld"
+
+msgid "Damaged areas"
+msgstr "Beschadigde gebieden"
+
+msgid "Measures beyond their limit, now / in the past"
+msgstr "Meetwaarden boven hun limiet, nu / in het verleden"
+
+msgid "Last self-test"
+msgstr "Laatste zelftest"
+
+msgid "Powered on"
+msgstr "Ingeschakeld"
+
+msgid "less than a minute"
+msgstr "minder dan een minuut"
+
+msgid "about"
+msgstr "ongeveer"
+
+msgid "A computer that does not say its name"
+msgstr "Een computer die zijn naam niet noemt"
+
+msgid "since"
+msgstr "sinds"
+
+msgid "sent from the active drive"
+msgstr "verzonden vanaf de actieve schijf"
+
+msgid "Active working drive"
+msgstr "Actieve werkschijf"
+
+msgid "Not connected"
+msgstr "Niet verbonden"
+
+msgid "Synced working drive"
+msgstr "Gesynchroniseerde werkschijf"
+
+msgid "Working drive"
+msgstr "Werkschijf"
+
+msgid "Type an album name, then click the lines that go in it, or drag over them."
+msgstr "Typ een albumnaam en klik dan op de regels die erin horen, of sleep eroverheen."
+
+msgid "Now click a line, or drag over several, to put them in"
+msgstr "Klik nu op een regel, of sleep over meerdere, om ze te plaatsen in"
+
+msgid "Took"
+msgstr "Duurde"
+
+msgid "Elapsed"
+msgstr "Verstreken"
+
+msgid "left, ends about"
+msgstr "resterend, klaar rond"
+
+msgid "already imported"
+msgstr "al geïmporteerd"
+
+msgid "Show in Rangée"
+msgstr "In Rangée tonen"
+
+msgid "Develop the raw file"
+msgstr "Het raw-bestand ontwikkelen"
+
+msgid "Edit the photo"
+msgstr "De foto bewerken"
+
+msgid "Open in the image viewer"
+msgstr "In de afbeeldingsweergave openen"
+
+msgid "Exported copy:"
+msgstr "Geëxporteerde kopie:"
+
+msgid "The camera's photo"
+msgstr "De foto van de camera"
+
+msgid "E for the next version"
+msgstr "E voor de volgende versie"
+
+msgid "Written by"
+msgstr "Geschreven door"
+
+msgid "Stars"
+msgstr "Sterren"
+
+msgid "Colour label"
+msgstr "Kleurlabel"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Caption"
+msgstr "Bijschrift"
+
+msgid "Author"
+msgstr "Auteur"
+
+msgid "Rights"
+msgstr "Rechten"
+
+msgid "Edit steps"
+msgstr "Bewerkingsstappen"
+
+msgid "its small picture was not decoded"
+msgstr "de miniatuur ervan is niet gedecodeerd"
+
+msgid "file date"
+msgstr "bestandsdatum"
+
+msgid "Verified"
+msgstr "Geverifieerd"
+
+msgid "Not verified since import"
+msgstr "Niet geverifieerd sinds het importeren"
+
+msgid "Position borrowed"
+msgstr "Positie geleend"
+
+msgid "Position set by hand"
+msgstr "Positie met de hand ingesteld"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Formats"
+msgstr "Formaten"
+
+msgid "Size on the drive"
+msgstr "Grootte op de schijf"
+
+msgid "Taken"
+msgstr "Gemaakt"
+
+msgid "Imported"
+msgstr "Geïmporteerd"
+
+msgid "Not since import"
+msgstr "Niet sinds het importeren"
+
+msgid "Borrowed from the photo nearest in time"
+msgstr "Geleend van de foto die er in tijd het dichtst bij ligt"
+
+msgid "Set by hand"
+msgstr "Met de hand ingesteld"
+
+msgid "Position"
+msgstr "Positie"
+
+msgid "Fired"
+msgstr "Geflitst"
+
+msgid "Not fired"
+msgstr "Niet geflitst"
+
+msgid "Camera"
+msgstr "Camera"
+
+msgid "Lens"
+msgstr "Objectief"
+
+msgid "Focal length"
+msgstr "Brandpuntsafstand"
+
+msgid "Aperture"
+msgstr "Diafragma"
+
+msgid "Exposure time"
+msgstr "Belichtingstijd"
+
+msgid "ISO"
+msgstr "ISO"
+
+msgid "Exposure correction"
+msgstr "Belichtingscorrectie"
+
+msgid "Flash"
+msgstr "Flits"
+
+msgid "Picture size"
+msgstr "Afbeeldingsgrootte"
+
+msgid "Position in the file"
+msgstr "Positie in het bestand"
+
+msgid "Different values"
+msgstr "Verschillende waarden"
+
+msgid "Select this photo along with those already selected"
+msgstr "Deze foto selecteren naast de al geselecteerde"
+
+msgid "The best of photos that look alike. Click to show them all"
+msgstr "De beste van foto’s die op elkaar lijken. Klik om ze allemaal te tonen"
+
+msgid "Photos that look alike. Click to show only the best, when they are folded"
+msgstr "Foto’s die op elkaar lijken. Klik om alleen de beste te tonen, wanneer ze zijn samengevouwen"
+
+msgid "borrowed"
+msgstr "geleend"
+
+msgid "by hand"
+msgstr "met de hand"
+
+msgid "Show or hide the left panel"
+msgstr "Het linkerpaneel tonen of verbergen"
+
+msgid "Back"
+msgstr "Terug"
+
+msgid "Forward"
+msgstr "Vooruit"
+
+msgid "Places you have been"
+msgstr "Eerder bezochte plaatsen"
+
+msgid "Search an album or a date, or type a command"
+msgstr "Zoek een album of een datum, of typ een opdracht"
+
+msgid "Type part of an album name or a date to go there, or a command, then press Enter"
+msgstr "Typ een deel van een albumnaam of een datum om erheen te gaan, of een opdracht, en druk op Enter"
+
+msgid "Bookmark this place"
+msgstr "Bladwijzer voor deze plaats maken"
+
+msgid "No bookmark"
+msgstr "Geen bladwijzer"
+
+msgid "Bookmarks"
+msgstr "Bladwijzers"
+
+msgid "Import to working drive"
+msgstr "Importeren naar de werkschijf"
+
+msgid "Choose the working drive"
+msgstr "De werkschijf kiezen"
+
+msgid "Verify the drive"
+msgstr "De schijf verifiëren"
+
+msgid "Rebuild the master database"
+msgstr "De hoofddatabase opnieuw opbouwen"
+
+msgid "About Rangée"
+msgstr "Over Rangée"
+
+msgid "Quit"
+msgstr "Afsluiten"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Compare (C)"
+msgstr "Vergelijken (C)"
+
+msgid "Describe (D)"
+msgstr "Beschrijven (D)"
+
+msgid "Publish"
+msgstr "Publiceren"
+
+msgid "Copy the photo"
+msgstr "De foto kopiëren"
+
+msgid "Show files in folder"
+msgstr "Bestanden in de map tonen"
+
+msgid "Mark for the trash, or unmark (Delete or Backspace)"
+msgstr "Markeren voor de prullenbak, of de markering opheffen (Delete of Backspace)"
+
+msgid "Unselect all"
+msgstr "Alles deselecteren"
+
+msgid "Select no photo (Escape)"
+msgstr "Geen enkele foto selecteren (Esc)"
+
+msgid "Size of the pictures"
+msgstr "Grootte van de afbeeldingen"
+
+msgid "Of the photos that look alike, show only the best"
+msgstr "Van de foto’s die op elkaar lijken alleen de beste tonen"
+
+msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
+msgstr "Vergelijken: de geselecteerde foto’s, van 2 tot 16, naast elkaar tonen (C)"
+
+msgid "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)"
+msgstr "Beschrijven: het in de instellingen gekozen model om een bijschrift en trefwoorden vragen voor de geselecteerde foto’s die er geen hebben (D)"
+
+msgid "Publish: send the selected photos to the Immich server named in the settings"
+msgstr "Publiceren: de geselecteerde foto’s naar de in de instellingen opgegeven Immich-server verzenden"
+
+msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
+msgstr "De gemarkeerde foto’s, met al hun bestanden, naar de prullenbak van hun album verplaatsen, waar ze kunnen worden teruggezet"
+
+msgid "Unmark all"
+msgstr "Alle markeringen opheffen"
+
+msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
+msgstr "De markering opheffen van elke gemarkeerde foto op deze pagina: er wordt er geen naar de prullenbak verplaatst"
+
+msgid "Trash of this album…"
+msgstr "Prullenbak van dit album…"
+
+msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
+msgstr "Het rechterpaneel tonen of verbergen: wat bekend is over de geselecteerde foto’s (Ctrl+I)"
+
+msgid "Give them all a position"
+msgstr "Ze allemaal een positie geven"
+
+msgid "Every photo of the list takes the position shown in its line"
+msgstr "Elke foto in de lijst krijgt de positie die in zijn regel staat"
+
+msgid "Accept"
+msgstr "Accepteren"
+
+msgid "The selected photo takes the position shown in its line"
+msgstr "De geselecteerde foto krijgt de positie die in zijn regel staat"
+
+msgid "Refuse"
+msgstr "Weigeren"
+
+msgid "The selected photo keeps no position and is not offered one again"
+msgstr "De geselecteerde foto blijft zonder positie en krijgt er geen meer aangeboden"
+
+msgid "Set the position…"
+msgstr "Positie instellen…"
+
+msgid "Type where the selected photo was taken: coordinates or a place name"
+msgstr "Typ waar de geselecteerde foto is gemaakt: coördinaten of een plaatsnaam"
+
+msgid "Previous photo (Left)"
+msgstr "Vorige foto (Links)"
+
+msgid "Next photo (Right)"
+msgstr "Volgende foto (Rechts)"
+
+msgid "Back to the list (Escape)"
+msgstr "Terug naar de lijst (Esc)"
+
+msgid "Render with darktable"
+msgstr "Renderen met darktable"
+
+msgid "Have darktable make the picture of this raw file, with the edits made there"
+msgstr "De afbeelding van dit raw-bestand door darktable laten maken, met de daar gemaakte bewerkingen"
+
+msgid "Marked for the trash"
+msgstr "Gemarkeerd voor de prullenbak"
+
+msgid "Enlarge and move together"
+msgstr "Samen vergroten en verplaatsen"
+
+msgid "General"
+msgstr "Algemeen"
+
+msgid "Appearance"
+msgstr "Uiterlijk"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Dark"
+msgstr "Donker"
+
+msgid "Light"
+msgstr "Licht"
+
+msgid "English"
+msgstr "Engels"
+
+msgid "French"
+msgstr "Frans"
+
+msgid "German"
+msgstr "Duits"
+
+msgid "Spanish"
+msgstr "Spaans"
+
+msgid "Italian"
+msgstr "Italiaans"
+
+msgid "Dutch"
+msgstr "Nederlands"
+
+msgid "Theme"
+msgstr "Thema"
+
+msgid "Light, dark, or as the system is"
+msgstr "Licht, donker, of zoals het systeem"
+
+msgid "Language"
+msgstr "Taal"
+
+msgid "The language Rangée speaks, from its next start"
+msgstr "De taal die Rangée spreekt, vanaf de volgende start"
+
+msgid "The language applies the next time Rangée starts."
+msgstr "De taal wordt toegepast wanneer Rangée opnieuw wordt gestart."
+
+msgid "Other software"
+msgstr "Andere software"
+
+msgid "Fill what the photo does not have"
+msgstr "Aanvullen wat de foto niet heeft"
+
+msgid "The latest file wins"
+msgstr "Het nieuwste bestand wint"
+
+msgid "Show only, copy nothing"
+msgstr "Alleen tonen, niets kopiëren"
+
+msgid "What Rangée does with what other software wrote about a photo"
+msgstr "Wat Rangée doet met wat andere software over een foto heeft geschreven"
+
+msgid "Stars, labels, texts and keywords set in darktable or other software"
+msgstr "Sterren, labels, teksten en trefwoorden die in darktable of andere software zijn ingesteld"
+
+msgid "Applies each time a drive is opened, to the XMP files that are new or changed since."
+msgstr "Geldt telkens wanneer een schijf wordt geopend, voor de XMP-bestanden die sindsdien nieuw of gewijzigd zijn."
+
+msgid "Opening photos"
+msgstr "Foto’s openen"
+
+msgid "What a double click on a photo does"
+msgstr "Wat een dubbelklik op een foto doet"
+
+msgid "Double-clicking a photo"
+msgstr "Dubbelklikken op een foto"
+
+msgid "The installed program this is done with"
+msgstr "Het geïnstalleerde programma waarmee dit gebeurt"
+
+msgid "Keep the files on the source drive"
+msgstr "De bestanden op de bronschijf bewaren"
+
+msgid "Delete the files from the source drive, once each is copied and verified"
+msgstr "De bestanden van de bronschijf verwijderen, zodra elk is gekopieerd en geverifieerd"
+
+msgid "An import leaves the card, phone or camera as it was"
+msgstr "Een import laat de kaart, de telefoon of de camera zoals die was"
+
+msgid "An import removes each file from the card, phone or camera once its copy is verified"
+msgstr "Een import verwijdert elk bestand van de kaart, de telefoon of de camera zodra de kopie is geverifieerd"
+
+msgid "After an import from a source drive"
+msgstr "Na een import vanaf een bronschijf"
+
+msgid "This is how each import starts: the choice can still be changed while the import runs. Imports from a folder always start by keeping the files."
+msgstr "Zo begint elke import: de keuze kan nog worden gewijzigd terwijl de import loopt. Imports vanuit een map beginnen altijd met het bewaren van de bestanden."
+
+msgid "Play a sound when an import is done"
+msgstr "Een geluid afspelen wanneer een import klaar is"
+
+msgid "A sound tells the card can be taken out"
+msgstr "Een geluid meldt dat de kaart kan worden uitgenomen"
+
+msgid "Play a sound when a task meets a problem"
+msgstr "Een geluid afspelen wanneer een taak op een probleem stuit"
+
+msgid "A sound tells a task needs to be looked at"
+msgstr "Een geluid meldt dat er naar een taak moet worden gekeken"
+
+msgid "Place names"
+msgstr "Plaatsnamen"
+
+msgid "The address of the service that names places; empty to ask none"
+msgstr "Het adres van de dienst die plaatsen benoemt; leeg om er geen te raadplegen"
+
+msgid "Put back the address of the usual service, of OpenStreetMap"
+msgstr "Het adres van de gebruikelijke dienst, die van OpenStreetMap, terugzetten"
+
+msgid "Service asked for place names"
+msgstr "Dienst die om plaatsnamen wordt gevraagd"
+
+msgid "Rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are"
+msgstr "Rangée stuurt de posities van de foto’s op een bronschijf, en van die op de werkschijf, afgerond op ongeveer een kilometer, naar deze dienst, die antwoordt met de naam van elke plaats. Elke plaats wordt één keer opgevraagd: het antwoord wordt op de werkschijf bewaard. Laat dit leeg om niets te versturen. Namen van de standaarddienst zijn"
+
+msgid "Photos without a position"
+msgstr "Foto’s zonder positie"
+
+msgid "A photo without a position takes that of the photo taken nearest in time"
+msgstr "Een foto zonder positie krijgt die van de foto die er in tijd het dichtst bij is gemaakt"
+
+msgid "When importing, give them the position of the photo nearest in time"
+msgstr "Bij het importeren de positie geven van de foto die er in tijd het dichtst bij ligt"
+
+msgid "Beyond this many minutes between two photos, no position is borrowed"
+msgstr "Boven dit aantal minuten tussen twee foto’s wordt geen positie geleend"
+
+msgid "Longest time between the two photos, in minutes"
+msgstr "Langste tijd tussen de twee foto’s, in minuten"
+
+msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel."
+msgstr "Het komt voor dat een camera zijn positie een tijdje kwijt is. Een foto die een positie heeft geleend, staat bij die plaats. Foto’s die al op de werkschijf staan worden niet gewijzigd: de foto’s die een positie zouden kunnen lenen staan onder “Kunnen lenen” in het linkerpaneel."
+
+msgid "Analysis"
+msgstr "Analyse"
+
+msgid "After an import"
+msgstr "Na een import"
+
+msgid "Whether this box starts ticked on the Import page"
+msgstr "Of dit vakje bij het begin is aangevinkt op de pagina Importeren"
+
+msgid "These tick the boxes of the Import page, where each import can still choose. Nothing is worked out of photos unless asked: there, or from the menu of an album."
+msgstr "Deze instellingen vinken de vakjes van de pagina Importeren aan, waar per import nog kan worden gekozen. Er wordt niets uit foto’s berekend tenzij erom wordt gevraagd: daar, of via het menu van een album."
+
+msgid "Photos that look alike"
+msgstr "Foto’s die op elkaar lijken"
+
+msgid "How much two photos may differ and still be taken as look-alikes"
+msgstr "Hoeveel twee foto’s mogen verschillen om nog als gelijkend te gelden"
+
+msgid "usual"
+msgstr "gebruikelijk"
+
+msgid "How alike two photos must be to go together: to the left the same picture nearly, to the right the same scene loosely"
+msgstr "Hoe sterk twee foto’s op elkaar moeten lijken om bij elkaar te horen: links bijna hetzelfde beeld, rechts ruwweg dezelfde scène"
+
+msgid "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest."
+msgstr "Foto’s worden binnen hun album vergeleken. Een foto van een groep toont met hoeveel ze zijn; de knop boven de foto’s toont alleen de beste van elke groep, die met de meeste sterren, of anders de scherpste."
+
+msgid "The address of the service on this computer that writes descriptions"
+msgstr "Het adres van de dienst op deze computer die beschrijvingen schrijft"
+
+msgid "Address of Ollama"
+msgstr "Adres van Ollama"
+
+msgid "The model that writes the descriptions, among those installed"
+msgstr "Het model dat de beschrijvingen schrijft, uit de geïnstalleerde modellen"
+
+msgid "Ask Ollama again which models it holds"
+msgstr "Ollama opnieuw vragen welke modellen het heeft"
+
+msgid "Model that describes photos"
+msgstr "Model dat foto’s beschrijft"
+
+msgid "The language captions and keywords are written in"
+msgstr "De taal waarin bijschriften en trefwoorden worden geschreven"
+
+msgid "Language to write in, by its English name"
+msgstr "Taal om in te schrijven, met de Engelse naam"
+
+msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgstr "De knop Beschrijven boven de foto’s (toets D) vraagt een model dat afbeeldingen kan zien om een bijschrift en trefwoorden voor de geselecteerde foto’s. Rangée heeft zelf niet zo’n model: het vraagt het aan Ollama, een apart programma dat modellen op deze computer uitvoert, en toont de modellen van Ollama die een afbeelding kunnen bekijken. Alleen een leeg bijschrift en lege trefwoorden worden ingevuld; wat u hebt getypt wordt nooit vervangen, en wat een model heeft geschreven wordt opnieuw geschreven wanneer u het opnieuw vraagt. Elke foto wordt verkleind naar het adres hierboven gestuurd: laat het op deze computer staan en geen enkele foto verlaat die; stel het in op een andere computer en de foto’s worden daarheen gestuurd. Een foto duurt seconden tot tientallen seconden."
+
+msgid "Publishing"
+msgstr "Publiceren"
+
+msgid "The address of your Immich server"
+msgstr "Het adres van uw Immich-server"
+
+msgid "Address of Immich"
+msgstr "Adres van Immich"
+
+msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
+msgstr "Een API-sleutel die in uw Immich-account is gemaakt; die wordt in de sleutelbos van het systeem bewaard, niet op de schijf"
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Keep the key typed in the keyring of the system"
+msgstr "De getypte sleutel in de sleutelbos van het systeem bewaren"
+
+msgid "Test"
+msgstr "Testen"
+
+msgid "Ask the server whether the address and the key work"
+msgstr "De server vragen of het adres en de sleutel werken"
+
+msgid "Forget"
+msgstr "Vergeten"
+
+msgid "Remove the saved key from the keyring of the system"
+msgstr "De opgeslagen sleutel uit de sleutelbos van het systeem verwijderen"
+
+msgid "Key of Immich"
+msgstr "Sleutel van Immich"
+
+msgid "The Publish button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgstr "De knop Publiceren boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft wordt niet opnieuw verzonden. Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create. Opslaan zet de sleutel in de sleutelbos van deze computer, nooit op de schijf met de foto’s; het veld toont daarna stippen, en nooit de sleutel. Testen vraagt de server of die de opgeslagen sleutel aanneemt. Vergeten haalt de sleutel uit de sleutelbos."
+
+msgid "Remove the finished tasks from this list"
+msgstr "De voltooide taken uit deze lijst verwijderen"
+
+msgid "Empty the log"
+msgstr "Het logboek legen"
+
+msgid "Clear"
+msgstr "Leegmaken"
+
+msgid "Tasks"
+msgstr "Taken"
+
+msgid "Show or hide what Rangée is doing, did, and has waiting"
+msgstr "Tonen of verbergen wat Rangée doet, heeft gedaan en nog te doen heeft"
+
+msgid "Log"
+msgstr "Logboek"
+
+msgid "Show or hide what Rangée wrote down as it worked"
+msgstr "Tonen of verbergen wat Rangée tijdens het werk heeft genoteerd"
+
+msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together"
+msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en belichting, en foto’s die op elkaar lijken worden gegroepeerd"
+
+msgid "Once imported, the faces of the photos are looked for, to name the people"
+msgstr "Na het importeren worden de gezichten op de foto’s gezocht, om de personen een naam te geven"
+
+msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same"
+msgstr "Na het importeren schrijft een model een bijschrift en trefwoorden voor de foto’s die er geen hebben; foto’s die op elkaar lijken krijgen dezelfde"
+
+msgid "Copy the chosen photos to the working drive and verify each copy"
+msgstr "De gekozen foto’s naar de werkschijf kopiëren en elke kopie verifiëren"
+
+msgid "From"
+msgstr "Van"
+
+msgid "The card, phone, camera or folder to import from"
+msgstr "De kaart, de telefoon, de camera of de map waaruit wordt geïmporteerd"
+
+msgid "Choose a folder…"
+msgstr "Map kiezen…"
+
+msgid "Import from a folder of this computer or of another drive"
+msgstr "Importeren uit een map van deze computer of van een andere schijf"
+
+msgid "What to import"
+msgstr "Wat importeren"
+
+msgid "By date, then place"
+msgstr "Op datum, dan plaats"
+
+msgid "By place, then date"
+msgstr "Op plaats, dan datum"
+
+msgid "How the photos to import are grouped in the list below"
+msgstr "Hoe de te importeren foto’s in de lijst hieronder zijn gegroepeerd"
+
+msgid "Album name"
+msgstr "Albumnaam"
+
+msgid "The name of the album photos are imported into"
+msgstr "De naam van het album waarin de foto’s worden geïmporteerd"
+
+msgid "Its photos"
+msgstr "De foto’s ervan"
+
+msgid "Optional: written on every photo imported into the album named above. Photos already on the drive are left as they are."
+msgstr "Optioneel: wordt op elke foto geschreven die in het hierboven genoemde album wordt geïmporteerd. Foto’s die al op de schijf staan blijven zoals ze zijn."
+
+msgid "Keywords, separated by commas"
+msgstr "Trefwoorden, gescheiden door komma’s"
+
+msgid "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
+msgstr "Eén regel per dag en plaats. Een album is optioneel: regels met hetzelfde album horen bij elkaar, en regels zonder album worden per dag opgeborgen."
+
+msgid "Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."
+msgstr "Elk bestand wordt opnieuw van de schijf gelezen en vergeleken met de controlesom die bij het importeren is vastgelegd. Een volle schijf duurt uren; de controle kan worden gestopt en hervat."
+
+msgid "What to verify"
+msgstr "Wat verifiëren"
+
+msgid "Resume the previous check (skip the files it already verified)"
+msgstr "De vorige controle hervatten (de al geverifieerde bestanden overslaan)"
+
+msgid "Files the stopped check had verified are not read again"
+msgstr "Bestanden die de gestopte controle al had geverifieerd worden niet opnieuw gelezen"
+
+msgid "Read every file again and compare it with its checksum"
+msgstr "Elk bestand opnieuw lezen en met zijn controlesom vergelijken"
+
+msgid "Drives"
+msgstr "Schijven"
+
+msgid "A drive is the folder that holds your photos: an external disk, a folder of this computer, or a network folder connected in Files. Choose it from Home with “Choose the working drive”: nothing can be imported or browsed before. Each drive is complete on its own; Rangée keeps nothing about your photos on the computer."
+msgstr "Een schijf is de map die uw foto’s bevat: een externe schijf, een map op deze computer, of een netwerkmap die in Bestanden is verbonden. Kies die vanuit Start met “De werkschijf kiezen”: daarvoor kan er niets worden geïmporteerd of bekeken. Elke schijf is op zichzelf compleet; Rangée bewaart niets over uw foto’s op de computer."
+
+msgid "Importing"
+msgstr "Importeren"
+
+msgid "Choose a source drive or a folder and tick the lines to import: there is one per day and place. Name an album on a line if you want one; lines with the same name share the album, and lines without a name are filed by day. Each file is copied, read back from the drive and compared with the original. Photos keep their names. From a card, everything under DCIM is taken; from a folder, everything in it and in its subfolders."
+msgstr "Kies een bronschijf of een map en vink de regels aan die moeten worden geïmporteerd: er is er één per dag en plaats. Geef op een regel een album op als u er een wilt; regels met dezelfde naam delen het album, en regels zonder naam worden per dag opgeborgen. Elk bestand wordt gekopieerd, opnieuw van de schijf gelezen en met het origineel vergeleken. Foto’s behouden hun naam. Van een kaart wordt alles onder DCIM genomen; uit een map alles wat erin en in de submappen staat."
+
+msgid "Deleting from the origin"
+msgstr "Van de bron verwijderen"
+
+msgid "The running import shows a checkbox, “Delete files from the origin once copied and verified”. It is read when the import ends. A file is deleted only if its copy was verified and the original has not changed since; every other file stays, and the Log says why."
+msgstr "De lopende import toont een selectievakje, “Bestanden van de bron verwijderen zodra ze zijn gekopieerd en geverifieerd”. Het wordt gelezen wanneer de import eindigt. Een bestand wordt alleen verwijderd als de kopie is geverifieerd en het origineel sindsdien niet is gewijzigd; elk ander bestand blijft staan, en het Logboek zegt waarom."
+
+msgid "Verifying"
+msgstr "Verifiëren"
+
+msgid "“Verify the drive” reads every file again and compares it with the checksum recorded at import. Damaged, missing and unknown files are listed in the Log. A check can be stopped and resumed."
+msgstr "“De schijf verifiëren” leest elk bestand opnieuw en vergelijkt het met de controlesom die bij het importeren is vastgelegd. Beschadigde, ontbrekende en onbekende bestanden worden in het Logboek vermeld. Een controle kan worden gestopt en hervat."
+
+msgid "Without Rangée"
+msgstr "Zonder Rangée"
+
+msgid "Albums are ordinary folders. Each has a hidden .rangee folder holding its database and a SHA256SUMS file: “sha256sum -c SHA256SUMS”, run inside .rangee, checks the album with no other tool. The .rangee folder at the root of the drive is an index that Rangée can rebuild from the albums."
+msgstr "Albums zijn gewone mappen. Elk album heeft een verborgen map .rangee met zijn database en een bestand SHA256SUMS: “sha256sum -c SHA256SUMS”, uitgevoerd in .rangee, controleert het album zonder ander gereedschap. De map .rangee in de hoofdmap van de schijf is een index die Rangée uit de albums opnieuw kan opbouwen."
+
+msgid "Keyboard"
+msgstr "Toetsenbord"
+
+msgid "Ctrl+L: location field. Alt+Left and Alt+Right: back and forward. Ctrl+D: develop the selected photo's raw file. Ctrl+I: what is known of the selected photo. Double-click a photo for the action chosen in Settings."
+msgstr "Ctrl+L: locatieveld. Alt+Links en Alt+Rechts: terug en vooruit. Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen. Ctrl+I: wat bekend is over de geselecteerde foto. Dubbelklik op een foto voor de actie die in Instellingen is gekozen."
+
+msgid "No active working drive"
+msgstr "Geen actieve werkschijf"
+
+msgid "Photos are imported to the active working drive. Choose the working drive first, then import."
+msgstr "Foto’s worden naar de actieve werkschijf geïmporteerd. Kies eerst de werkschijf en importeer daarna."
+
+msgid "Could not save the settings"
+msgstr "Kon de instellingen niet opslaan"
+
+msgid "Connecting to"
+msgstr "Verbinden met"
+
+msgid "not a network folder Rangée can connect"
+msgstr "geen netwerkmap die Rangée kan verbinden"
+
+msgid "Connected:"
+msgstr "Verbonden:"
+
+msgid "Could not connect"
+msgstr "Kon geen verbinding maken"
+
+msgid "Import from a folder"
+msgstr "Importeren uit een map"
+
+msgid "New report"
+msgstr "Nieuw rapport"
+
+msgid "Ask the drive for its full health report: the system asks for the administrator password"
+msgstr "De schijf om het volledige gezondheidsrapport vragen: het systeem vraagt om het beheerderswachtwoord"
+
+msgid "Check the files"
+msgstr "De bestanden controleren"
+
+msgid "Read every file of the card and tell which cannot be read. Nothing is written on the card."
+msgstr "Elk bestand op de kaart lezen en melden welke niet kunnen worden gelezen. Er wordt niets op de kaart geschreven."
+
+msgid "Check the whole card"
+msgstr "De hele kaart controleren"
+
+msgid "Read the whole card, its empty room included: the system asks for the administrator password. Nothing is written on the card."
+msgstr "De hele kaart lezen, inclusief de lege ruimte: het systeem vraagt om het beheerderswachtwoord. Er wordt niets op de kaart geschreven."
+
+msgid "Reading the full health report: the system asks for the administrator password…"
+msgstr "Het volledige gezondheidsrapport lezen: het systeem vraagt om het beheerderswachtwoord…"
+
+msgid "Health report of"
+msgstr "Gezondheidsrapport van"
+
+msgid "Health report not kept"
+msgstr "Gezondheidsrapport niet bewaard"
+
+msgid "No health report"
+msgstr "Geen gezondheidsrapport"
+
+msgid "Drive health not read"
+msgstr "Gezondheid van de schijf niet gelezen"
+
+msgid "Drive health"
+msgstr "Gezondheid van de schijf"
+
+msgid "The working drive reports a problem"
+msgstr "De werkschijf meldt een probleem"
+
+msgid "Keep them"
+msgstr "Bewaren"
+
+msgid "Delete them"
+msgstr "Verwijderen"
+
+msgid "Delete the imported files from the origin?"
+msgstr "De geïmporteerde bestanden van de bron verwijderen?"
+
+msgid "Each is checked once more before it is deleted from the card, the phone or the camera."
+msgstr "Elk bestand wordt nog een keer gecontroleerd voordat het van de kaart, de telefoon of de camera wordt verwijderd."
+
+msgid "No preview"
+msgstr "Geen voorbeeld"
+
+msgid "Other EXIF fields"
+msgstr "Andere EXIF-velden"
+
+msgid "Small pictures are no longer read: close Rangée and open it again."
+msgstr "Miniaturen worden niet meer gelezen: sluit Rangée en open het opnieuw."
+
+msgid "Place names are turned off in the settings: type coordinates instead"
+msgstr "Plaatsnamen zijn uitgeschakeld in de instellingen: typ in plaats daarvan coördinaten"
+
+msgid "no place found by that name"
+msgstr "geen plaats gevonden met die naam"
+
+msgid "Rename"
+msgstr "Hernoemen"
+
+msgid "Giving the name of someone else makes one person of the two."
+msgstr "Door de naam van iemand anders te geven worden de twee één persoon."
+
+msgid "All the faces of this group are given the name."
+msgstr "Alle gezichten van deze groep krijgen de naam."
+
+msgid "Select the faces that are not this person"
+msgstr "Selecteer de gezichten die niet deze persoon zijn"
+
+msgid "Select the faces to set aside"
+msgstr "Selecteer de gezichten om terzijde te leggen"
+
+msgid "Select the faces to name"
+msgstr "Selecteer de gezichten om een naam te geven"
+
+msgid "The selected faces are given the name."
+msgstr "De geselecteerde gezichten krijgen de naam."
+
+msgid "not a folder of photos"
+msgstr "geen map met foto’s"
+
+msgid "Select the photos to describe"
+msgstr "Selecteer de foto’s om te beschrijven"
+
+msgid "Select the photos to publish"
+msgstr "Selecteer de foto’s om te publiceren"
+
+msgid "This album has no photo to publish"
+msgstr "Dit album heeft geen foto om te publiceren"
+
+msgid "Give the address of Immich first"
+msgstr "Geef eerst het adres van Immich op"
+
+msgid "Asking Immich…"
+msgstr "Immich raadplegen…"
+
+msgid "Move to trash"
+msgstr "Naar prullenbak verplaatsen"
+
+msgid "Restore from the trash"
+msgstr "Terugzetten uit de prullenbak"
+
+msgid "Empty the trash?"
+msgstr "Prullenbak legen?"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Delete for good"
+msgstr "Definitief verwijderen"
+
+msgid "Empty the trash"
+msgstr "Prullenbak legen"
+
+msgid "No photo selected"
+msgstr "Geen foto geselecteerd"
+
+msgid "New album"
+msgstr "Nieuw album"
+
+msgid "The album is filed under the current month."
+msgstr "Het album wordt onder de huidige maand opgeborgen."
+
+msgid "Create"
+msgstr "Aanmaken"
+
+msgid "Album created:"
+msgstr "Album aangemaakt:"
+
+msgid "Rename the album"
+msgstr "Het album hernoemen"
+
+msgid "Its folder on the drive is renamed; its photos are not touched."
+msgstr "De map ervan op de schijf wordt hernoemd; de foto’s worden niet aangeraakt."
+
+msgid "Album renamed:"
+msgstr "Album hernoemd:"
+
+msgid "Album deleted:"
+msgstr "Album verwijderd:"
+
+msgid "It is in the trash of the drive:"
+msgstr "Het staat in de prullenbak van de schijf:"
+
+msgid "Move"
+msgstr "Verplaatsen"
+
+msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
+msgstr "Bestanden kunnen alleen op een album worden neergezet: open er een, of zet ze neer op een album in het linkerpaneel."
+
+msgid "Copying the photo…"
+msgstr "De foto kopiëren…"
+
+msgid "photos copied"
+msgstr "foto’s gekopieerd"
+
+msgid "Could not copy"
+msgstr "Kon niet kopiëren"
+
+msgid "Photo copied"
+msgstr "Foto gekopieerd"
+
+msgid "Do not quit"
+msgstr "Niet afsluiten"
+
+msgid "Quit and stop the tasks"
+msgstr "Afsluiten en de taken stoppen"
+
+msgid "Quit and resume at next launch"
+msgstr "Afsluiten en bij de volgende start hervatten"
+
+msgid "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their working drive is opened; stopped, they do not. See the Tasks panel at the bottom of the window."
+msgstr "Afsluiten stopt dit voordat het klaar is. Bij hervatten gaan een import, een verificatie en de albums die op verwerking wachten verder waar ze waren gestopt, de volgende keer dat hun werkschijf wordt geopend; bij stoppen niet. Zie het paneel Taken onderaan het venster."
+
+msgid "Stopping the tasks before quitting…"
+msgstr "De taken stoppen vóór het afsluiten…"
+
+msgid "nothing was left to import"
+msgstr "er viel niets meer te importeren"
+
+msgid "Could not look for phones and cameras plugged by USB"
+msgstr "Kon niet zoeken naar telefoons en camera’s die via USB zijn aangesloten"
+
+msgid "A phone or a camera plugged by USB did not answer"
+msgstr "Een via USB aangesloten telefoon of camera antwoordde niet"
+
+msgid "Reading when and where each file was taken:"
+msgstr "Lezen wanneer en waar elk bestand is gemaakt:"
+
+msgid "Reading the files:"
+msgstr "De bestanden lezen:"
+
+msgid "Select photos first"
+msgstr "Selecteer eerst foto’s"
+
+msgid "erased"
+msgstr "gewist"
+
+msgid "No drive"
+msgstr "Geen schijf"
+
+msgid "Set the position"
+msgstr "Positie instellen"
+
+msgid "Type coordinates, such as 48.8822, 2.3372, or a place name, such as Pigalle, Paris."
+msgstr "Typ coördinaten, zoals 48.8822, 2.3372, of een plaatsnaam, zoals Pigalle, Parijs."
+
+msgid "A place name is sent to the place-name service to find where it is."
+msgstr "Een plaatsnaam wordt naar de plaatsnamendienst gestuurd om te vinden waar die ligt."
+
+msgid "Coordinates, or the name of a place"
+msgstr "Coördinaten, of de naam van een plaats"
+
+msgid "There is nobody else to merge with: name someone first"
+msgstr "Er is niemand anders om mee samen te voegen: geef eerst iemand een naam"
+
+msgid "Merge"
+msgstr "Samenvoegen"
+
+msgid "These faces become faces of the person chosen, under that person's name."
+msgstr "Deze gezichten worden gezichten van de gekozen persoon, onder de naam van die persoon."
+
+msgid "The person these faces are faces of"
+msgstr "De persoon van wie dit de gezichten zijn"
+
+msgid "Select a face first"
+msgstr "Selecteer eerst een gezicht"
+
+msgid "photos marked for the trash: “Move to trash”, on a page of photos, moves them"
+msgstr "foto’s gemarkeerd voor de prullenbak: “Naar prullenbak verplaatsen”, op een pagina met foto’s, verplaatst ze"
+
+msgid "Type the name of the person first"
+msgstr "Typ eerst de naam van de persoon"
+
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr "Nog geen model beschrijft foto’s: kies er een in de instellingen, onder Beschrijvingen"
+
+msgid "Photos are being described already: see the Tasks, where that can be stopped"
+msgstr "Er worden al foto’s beschreven: zie de Taken, waar dat kan worden gestopt"
+
+msgid "No Immich server is named yet: give its address and a key in the settings, under Publishing"
+msgstr "Er is nog geen Immich-server opgegeven: geef het adres en een sleutel op in de instellingen, onder Publiceren"
+
+msgid "Photos the server holds already are not sent again. The album is made there when none has that name; without a name, the photos only go to the timeline."
+msgstr "Foto’s die de server al heeft worden niet opnieuw verzonden. Het album wordt daar aangemaakt als er geen met die naam is; zonder naam gaan de foto’s alleen naar de tijdlijn."
+
+msgid "Album in Immich"
+msgstr "Album in Immich"
+
+msgid "The album of Immich the photos go to; empty, they only go to the timeline"
+msgstr "Het album van Immich waar de foto’s naartoe gaan; leeg gaan ze alleen naar de tijdlijn"
+
+msgid "Send the raw files too, stacked under the picture"
+msgstr "Ook de raw-bestanden verzenden, gestapeld onder de afbeelding"
+
+msgid "Each raw file is sent with its picture, which stays the one shown"
+msgstr "Elk raw-bestand wordt verzonden met zijn afbeelding, die de getoonde blijft"
+
+msgid "Photos are being published already: see the Tasks, where that can be stopped"
+msgstr "Er worden al foto’s gepubliceerd: zie de Taken, waar dat kan worden gestopt"
+
+msgid "Ollama holds no model that can look at a picture."
+msgstr "Ollama heeft geen model dat een afbeelding kan bekijken."
+
+msgid "Ollama does not answer at this address"
+msgstr "Ollama antwoordt niet op dit adres"
+
+msgid "Not worked out"
+msgstr "Niet berekend"
+
+msgid "Processing, ends about"
+msgstr "Bezig met verwerken, klaar rond"
+
+msgid "Processing"
+msgstr "Bezig met verwerken"
+
+msgid "Paused"
+msgstr "Gepauzeerd"
+
+msgid "Waiting to be processed"
+msgstr "Wacht op verwerking"
+
+msgid "Sharpness"
+msgstr "Scherpte"
+
+msgid "too bright"
+msgstr "te licht"
+
+msgid "too dark"
+msgstr "te donker"
+
+msgid "photos of this page look alike"
+msgstr "foto’s op deze pagina lijken op elkaar"
+
+msgid "Nothing to measure"
+msgstr "Niets te meten"
+
+msgid "wrote nothing"
+msgstr "schreef niets"
+
+msgid "This album is being worked on: pause it in the Tasks first"
+msgstr "Aan dit album wordt gewerkt: pauzeer het eerst in de Taken"
+
+msgid "Work on this album earlier"
+msgstr "Dit album eerder verwerken"
+
+msgid "Work on this album later"
+msgstr "Dit album later verwerken"
+
+msgid "Go on with this album"
+msgstr "Doorgaan met dit album"
+
+msgid "Pause this album: it keeps its place"
+msgstr "Dit album pauzeren: het behoudt zijn plaats"
+
+msgid "Stop: what is left to do for this album is not done"
+msgstr "Stoppen: wat er voor dit album nog te doen is, wordt niet gedaan"
+
+msgid "Waiting"
+msgstr "Wacht"
+
+msgid "The working drive is no longer connected"
+msgstr "De werkschijf is niet meer verbonden"
+
+msgid "Open a working drive first: the reports of a memory card are kept on it."
+msgstr "Open eerst een werkschijf: de rapporten van een geheugenkaart worden daarop bewaard."
+
+msgid "Type the name, then press Enter"
+msgstr "Typ de naam en druk op Enter"
+
+msgid "Delete the album"
+msgstr "Het album verwijderen"
+
+msgid "Albums cannot be changed while a task is running: wait for it to finish."
+msgstr "Albums kunnen niet worden gewijzigd terwijl een taak loopt: wacht tot die klaar is."
+
+msgid "Reading the files dropped on"
+msgstr "De bestanden lezen die zijn neergezet op"
+
+msgid "photos selected"
+msgstr "foto’s geselecteerd"
+
+msgid "Camera, lens and exposure are shown for"
+msgstr "Camera, objectief en belichting worden getoond voor"
+
+msgid "photos or fewer."
+msgstr "foto’s of minder."
+
+msgid "Stars (keys 0 to 5)"
+msgstr "Sterren (toetsen 0 tot en met 5)"
+
+msgid "None"
+msgstr "Geen"
+
+msgid "Not measured yet"
+msgstr "Nog niet gemeten"
+
+msgid "Stars by Rangée"
+msgstr "Sterren van Rangée"
+
+msgid "Found: its eyes and its smile count in the stars"
+msgstr "Gevonden: de ogen en de glimlach tellen mee in de sterren"
+
+msgid "None found"
+msgstr "Geen gevonden"
+
+msgid "Face"
+msgstr "Gezicht"
+
+msgid "Published"
+msgstr "Gepubliceerd"
+
+msgid "Caption or keywords written by the model"
+msgstr "Bijschrift of trefwoorden geschreven door het model"
+
+msgid "Colour label (keys F1 to F5)"
+msgstr "Kleurlabel (toetsen F1 tot en met F5)"
+
+msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"
+msgstr "Typ en druk op Enter of klik ergens anders: het wordt op de geselecteerde foto’s geschreven"
+
+msgid "Keywords, with commas between them"
+msgstr "Trefwoorden, met komma’s ertussen"
+
+msgid "Not read"
+msgstr "Niet gelezen"
+
+msgid "XMP file:"
+msgstr "XMP-bestand:"
+
+msgid "Could not play a sound"
+msgstr "Kon geen geluid afspelen"
+
+msgid "connect this folder in Files first"
+msgstr "verbind deze map eerst in Bestanden"
+
+msgid "Rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
+msgstr "Rangée maakt er een verborgen map .rangee in aan en zet de foto’s die u importeert in mappen Jaar/Maand/Album. Wat al in de map staat wordt niet gewijzigd."
+
+msgid "Use this folder"
+msgstr "Deze map gebruiken"
+
+msgid "Use this folder as the working drive?"
+msgstr "Deze map als werkschijf gebruiken?"
+
+msgid "Use it anyway"
+msgstr "Toch gebruiken"
+
+msgid "Another computer is marked as using this working drive"
+msgstr "Een andere computer is gemarkeerd als gebruiker van deze werkschijf"
+
+msgid "If Rangée is still open on this drive there, using it here as well could damage what Rangée keeps on it. If that computer is off, or Rangée stopped there without closing, the drive can be used here."
+msgstr "Als Rangée daar nog op deze schijf geopend is, kan het gebruik hier beschadigen wat Rangée erop bewaart. Als die computer uit staat, of Rangée daar is gestopt zonder af te sluiten, kan de schijf hier worden gebruikt."
+
+msgid "marked as in use by another computer; open it from the home page to use it here"
+msgstr "gemarkeerd als in gebruik door een andere computer; open de schijf vanaf de startpagina om die hier te gebruiken"
+
+msgid "Could not eject the drive"
+msgstr "Kon de schijf niet uitwerpen"
+
+msgid "ejected, it can be unplugged"
+msgstr "uitgeworpen, kan worden losgekoppeld"
+
+msgid "Search:"
+msgstr "Zoeken:"
+
+msgid "Could not draw the logo"
+msgstr "Kon het logo niet tekenen"
+
+msgid "Free software: GNU General Public License, version 3 or later"
+msgstr "Vrije software: GNU General Public License, versie 3 of later"
+
+msgid "Source code"
+msgstr "Broncode"
+
+msgid "Copy, verify, find."
+msgstr "Kopiëren, verifiëren, terugvinden."
+
+msgid "Choose the drive or the folder where Rangée keeps the photos"
+msgstr "De schijf of de map kiezen waar Rangée de foto’s bewaart"
+
+msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
+msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de werkschijf kopiëren"
+
+msgid "Stop using this working drive"
+msgstr "Deze werkschijf niet meer gebruiken"
+
+msgid "Use this working drive"
+msgstr "Deze werkschijf gebruiken"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Health reports…"
+msgstr "Gezondheidsrapporten…"
+
+msgid "Remove from this list"
+msgstr "Uit deze lijst verwijderen"
+
+msgid "Source drive"
+msgstr "Bronschijf"
+
+msgid "Import from this source drive"
+msgstr "Importeren van deze bronschijf"
+
+msgid "Eject"
+msgstr "Uitwerpen"
+
+msgid "Phone or camera by USB"
+msgstr "Telefoon of camera via USB"
+
+msgid "Import from it"
+msgstr "Hiervan importeren"
+
+msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
+msgstr "Kies eerst de werkschijf: de externe schijf of de map die uw foto’s gaat bevatten."
+
+msgid "Read how Rangée works"
+msgstr "Lezen hoe Rangée werkt"
+
+msgid "Choose how Rangée looks and behaves"
+msgstr "Kiezen hoe Rangée eruitziet en zich gedraagt"
+
+msgid "Publishing place"
+msgstr "Publicatieplaats"
+
+msgid "Key saved"
+msgstr "Sleutel opgeslagen"
+
+msgid "No key saved yet"
+msgstr "Nog geen sleutel opgeslagen"
+
+msgid "Reading…"
+msgstr "Lezen…"
+
+msgid "Open the settings of publishing"
+msgstr "De publicatie-instellingen openen"
+
+msgid "free"
+msgstr "vrij"
+
+msgid "No photo yet"
+msgstr "Nog geen foto"
+
+msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
+msgstr "Aan: dit is de actieve werkschijf, waar imports naartoe gaan. Uitzetten verandert niets op de schijf en werpt die niet uit."
+
+msgid "Turn this on to use this drive as the working drive, where imports go."
+msgstr "Zet dit aan om deze schijf als werkschijf te gebruiken, waar imports naartoe gaan."
+
+msgid "Eject this drive, to unplug it safely"
+msgstr "Deze schijf uitwerpen, om die veilig los te koppelen"
+
+msgid "Health reports: see the past ones, make a new one"
+msgstr "Gezondheidsrapporten: de eerdere bekijken, een nieuw maken"
+
+msgid "Remove from this list. Nothing on the drive is deleted."
+msgstr "Uit deze lijst verwijderen. Er wordt niets op de schijf verwijderd."
+
+msgid "Select a photo first"
+msgstr "Selecteer eerst een foto"
+
+msgid "Writing annotations"
+msgstr "Annotaties schrijven"
+
+msgid "The trash no longer answers: close Rangée and open it again."
+msgstr "De prullenbak antwoordt niet meer: sluit Rangée en open het opnieuw."
+
+msgid "Folders"
+msgstr "Mappen"
+
+msgid "Albums"
+msgstr "Albums"
+
+msgid "Cameras"
+msgstr "Camera’s"
+
+msgid "Place"
+msgstr "Plaats"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Stop"
+msgstr "Stoppen"
+
+msgid "Stop this task; what it has done stays done"
+msgstr "Deze taak stoppen; wat al is gedaan blijft gedaan"
+
+msgid "Delete files from the origin once copied and verified"
+msgstr "Bestanden van de bron verwijderen zodra ze zijn gekopieerd en geverifieerd"
+
+msgid "Each file is removed from where it came from once its copy is verified; this can be changed until the import ends"
+msgstr "Elk bestand wordt verwijderd van waar het vandaan kwam zodra de kopie is geverifieerd; dit kan worden gewijzigd totdat de import eindigt"
+
+msgid "Master database"
+msgstr "Hoofddatabase"
+
+msgid "Reading the files…"
+msgstr "De bestanden lezen…"
+
+msgid "Plug in a source drive, or choose a folder."
+msgstr "Sluit een bronschijf aan, of kies een map."
+
+msgid "Reading its picture folders: about half a minute for a phone that holds thousands of photos…"
+msgstr "De afbeeldingsmappen lezen: ongeveer een halve minuut voor een telefoon met duizenden foto’s…"
+
+msgid "It shows no picture folder. Unlock the phone, allow access to its photos if it asks, and choose “Transferring images” as what USB is used for; then read it again."
+msgstr "Er wordt geen afbeeldingsmap getoond. Ontgrendel de telefoon, sta toegang tot de foto’s toe als erom wordt gevraagd, en kies “Foto’s overzetten” als USB-gebruik; lees daarna opnieuw."
+
+msgid "Read it again"
+msgstr "Opnieuw lezen"
+
+msgid "Look again at what the source holds"
+msgstr "Opnieuw bekijken wat de bron bevat"
+
+msgid "Hide the folders"
+msgstr "De mappen verbergen"
+
+msgid "Show a few folders"
+msgstr "Enkele mappen tonen"
+
+msgid "Show all the folders"
+msgstr "Alle mappen tonen"
+
+msgid "Reading when and where each file was taken…"
+msgstr "Lezen wanneer en waar elk bestand is gemaakt…"
+
+msgid "There is no file here."
+msgstr "Er staat hier geen bestand."
+
+msgid "Import the photos of this line"
+msgstr "De foto’s van deze regel importeren"
+
+msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
+msgstr "Hoe lang het importeren van deze regel naar verwachting duurt, op basis van de snelheid van de laatste import naar deze werkschijf, of van een gebruikelijke snelheid als er nog geen was."
+
+msgid "Already imported"
+msgstr "Al geïmporteerd"
+
+msgid "files already imported"
+msgstr "bestanden al geïmporteerd"
+
+msgid "Take this line out of the album"
+msgstr "Deze regel uit het album halen"
+
+msgid "Use the name of this album"
+msgstr "De naam van dit album gebruiken"
+
+msgid "Choose the working drive first, from Home."
+msgstr "Kies eerst de werkschijf, vanuit Start."
+
+msgid "files"
+msgstr "bestanden"
+
+msgid "Goes to"
+msgstr "Gaat naar"
+
+msgid "The working drive reports a problem with its health:"
+msgstr "De werkschijf meldt een gezondheidsprobleem:"
+
+msgid "The album"
+msgstr "Het album"
+
+msgid "is not assigned to any line to import."
+msgstr "is aan geen enkele te importeren regel toegewezen."
+
+msgid "Lines assigned to an album are not selected, and will not be imported:"
+msgstr "Regels die aan een album zijn toegewezen zijn niet geselecteerd en worden niet geïmporteerd:"
+
+msgid "Import anyway"
+msgstr "Toch importeren"
+
+msgid "Cancel to go back to the list. An album name goes to the lines you click after typing it, and only ticked lines are imported; lines without an album are filed by day."
+msgstr "Annuleer om terug te gaan naar de lijst. Een albumnaam gaat naar de regels waarop u klikt nadat u die hebt getypt, en alleen aangevinkte regels worden geïmporteerd; regels zonder album worden per dag opgeborgen."
+
+msgid "Import started. Follow it in Tasks, at the bottom."
+msgstr "Import gestart. Volg die in Taken, onderaan."
+
+msgid "The phone or the camera is no longer plugged."
+msgstr "De telefoon of de camera is niet meer aangesloten."
+
+msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
+msgstr "niet mogelijk: de bron is tegen schrijven beveiligd (controleer bij een kaart het schrijfbeveiligingsschuifje)"
+
+msgid "The whole drive"
+msgstr "De hele schijf"
+
+msgid "Verification started. Follow it in Tasks, at the bottom."
+msgstr "Verificatie gestart. Volg die in Taken, onderaan."
+
+msgid "albums"
+msgstr "albums"
+
+msgid "Could not keep the tasks for the next launch"
+msgstr "Kon de taken niet bewaren voor de volgende start"
+
+msgid "An import waits to be resumed. Plug in its origin, then open the working drive again:"
+msgstr "Een import wacht om te worden hervat. Sluit de bron ervan aan en open de werkschijf opnieuw:"
+
+msgid "Resuming the import from"
+msgstr "De import hervatten vanaf"
+
+msgid "Rendering…"
+msgstr "Renderen…"
+
+msgid "darktable could not render"
+msgstr "darktable kon niet renderen"
+
+msgid "Select from 2 to 16 photos to compare them"
+msgstr "Selecteer 2 tot 16 foto’s om ze te vergelijken"
+
+msgid "Films cannot be compared: unselect them first"
+msgstr "Films kunnen niet worden vergeleken: deselecteer ze eerst"
+
+msgid "no installed program reads such files"
+msgstr "geen geïnstalleerd programma leest zulke bestanden"
+
+msgid "Opened in"
+msgstr "Geopend in"
+
+msgid "Could not start"
+msgstr "Starten mislukt"
+
+msgid "part could not be read"
+msgid_plural "parts could not be read"
+msgstr[0] "deel kon niet worden gelezen"
+msgstr[1] "delen konden niet worden gelezen"
+
+msgid "place named"
+msgid_plural "places named"
+msgstr[0] "plaats benoemd"
+msgstr[1] "plaatsen benoemd"
+
+msgid "photo in the trash"
+msgid_plural "photos in the trash"
+msgstr[0] "foto in de prullenbak"
+msgstr[1] "foto’s in de prullenbak"
+
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "foto"
+msgstr[1] "foto’s"
+
+msgid "video"
+msgid_plural "videos"
+msgstr[0] "video"
+msgstr[1] "video’s"
+
+msgid "other file"
+msgid_plural "other files"
+msgstr[0] "ander bestand"
+msgstr[1] "andere bestanden"
+
+msgid "photo moved to"
+msgid_plural "photos moved to"
+msgstr[0] "foto verplaatst naar"
+msgstr[1] "foto’s verplaatst naar"
+
+msgid "photo moved to the trash of its album"
+msgid_plural "photos moved to the trash of their album"
+msgstr[0] "foto verplaatst naar de prullenbak van zijn album"
+msgstr[1] "foto’s verplaatst naar de prullenbak van hun album"
+
+msgid "photo put back from the trash"
+msgid_plural "photos put back from the trash"
+msgstr[0] "foto teruggezet uit de prullenbak"
+msgstr[1] "foto’s teruggezet uit de prullenbak"
+
+msgid "photo deleted from the trash"
+msgid_plural "photos deleted from the trash"
+msgstr[0] "foto uit de prullenbak verwijderd"
+msgstr[1] "foto’s uit de prullenbak verwijderd"
+
+msgid "photo will be deleted from the drive"
+msgid_plural "photos will be deleted from the drive"
+msgstr[0] "foto wordt van de schijf verwijderd"
+msgstr[1] "foto’s worden van de schijf verwijderd"
+
+msgid "It cannot be taken back afterwards."
+msgid_plural "They cannot be taken back afterwards."
+msgstr[0] "Die kan daarna niet meer worden teruggehaald."
+msgstr[1] "Ze kunnen daarna niet meer worden teruggehaald."
+
+msgid "photo or film there"
+msgid_plural "photos and films there"
+msgstr[0] "foto of film aanwezig"
+msgstr[1] "foto’s en films aanwezig"
+
+msgid "file to take"
+msgid_plural "files to take"
+msgstr[0] "bestand om over te nemen"
+msgstr[1] "bestanden om over te nemen"
+
+msgid "file was copied and verified, or was already on the drive."
+msgid_plural "files were copied and verified, or were already on the drive."
+msgstr[0] "bestand is gekopieerd en geverifieerd, of stond al op de schijf."
+msgstr[1] "bestanden zijn gekopieerd en geverifieerd, of stonden al op de schijf."
+
+msgid "A task is still running"
+msgid_plural "Tasks are still running"
+msgstr[0] "Er loopt nog een taak"
+msgstr[1] "Er lopen nog taken"
+
+msgid "Publish {} photo to Immich"
+msgid_plural "Publish {} photos to Immich"
+msgstr[0] "{} foto naar Immich publiceren"
+msgstr[1] "{} foto’s naar Immich publiceren"
+
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} foto"
+msgstr[1] "{} foto’s"
+
+msgid "face"
+msgid_plural "faces"
+msgstr[0] "gezicht"
+msgstr[1] "gezichten"
+
+msgid "album"
+msgid_plural "albums"
+msgstr[0] "album"
+msgstr[1] "albums"
+
+msgid "more folder"
+msgid_plural "more folders"
+msgstr[0] "map meer"
+msgstr[1] "mappen meer"
+
+msgid "file already imported from it is not shown."
+msgid_plural "files already imported from it are not shown."
+msgstr[0] "bestand dat er al van is geïmporteerd wordt niet getoond."
+msgstr[1] "bestanden die er al van zijn geïmporteerd worden niet getoond."

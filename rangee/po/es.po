@@ -1,0 +1,2213 @@
+# Spanish translation of Rangée.
+msgid ""
+msgstr ""
+"Project-Id-Version: rangee\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "While pressed, every photo is enlarged and moved along with the one you act on"
+msgstr "Mientras está pulsado, cada foto se amplía y se mueve junto con aquella sobre la que actúas"
+
+msgid "Smaller (-)"
+msgstr "Más pequeño (-)"
+
+msgid "Larger (+, or the wheel)"
+msgstr "Más grande (+, o la rueda)"
+
+msgid "Whole photos again (*)"
+msgstr "Fotos enteras de nuevo (*)"
+
+msgid "Leave the comparison and show the list of photos again"
+msgstr "Salir de la comparación y volver a mostrar la lista de fotos"
+
+msgid "Name of the person"
+msgstr "Nombre de la persona"
+
+msgid "Type who this is, then press Enter: the faces shown take that name"
+msgstr "Escribe quién es y luego pulsa Intro: las caras mostradas toman ese nombre"
+
+msgid "Save name"
+msgstr "Guardar el nombre"
+
+msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
+msgstr "Dar este nombre a las caras seleccionadas, o a todas las caras de la página si no hay ninguna seleccionada"
+
+msgid "Photos"
+msgstr "Fotos"
+
+msgid "Show the photos of this person"
+msgstr "Mostrar las fotos de esta persona"
+
+msgid "Yes, it is"
+msgstr "Sí, es ella"
+
+msgid "The selected faces marked “?” are this person; all of them when none is selected"
+msgstr "Las caras seleccionadas marcadas con «?» son esta persona; todas si no hay ninguna seleccionada"
+
+msgid "No, it is not"
+msgstr "No, no es ella"
+
+msgid "The selected faces are not this person: they will not be proposed again"
+msgstr "Las caras seleccionadas no son esta persona: no se volverán a proponer"
+
+msgid "Set aside"
+msgstr "Apartar"
+
+msgid "The selected faces are not faces, or nobody to name: they are no longer listed among people"
+msgstr "Las caras seleccionadas no son caras, o no son de nadie a quien nombrar: dejan de figurar entre las personas"
+
+msgid "Take back"
+msgstr "Recuperar"
+
+msgid "List the selected faces among people again; all of them when none is selected"
+msgstr "Volver a incluir las caras seleccionadas entre las personas; todas si no hay ninguna seleccionada"
+
+msgid "Name…"
+msgstr "Nombrar…"
+
+msgid "Show the photo"
+msgstr "Mostrar la foto"
+
+msgid "Mark the photo for the trash"
+msgstr "Marcar la foto para la papelera"
+
+msgid "Select this face along with those already selected"
+msgstr "Seleccionar esta cara además de las ya seleccionadas"
+
+msgid "People"
+msgstr "Personas"
+
+msgid "Rename this person"
+msgstr "Renombrar a esta persona"
+
+msgid "Name these faces"
+msgstr "Nombrar estas caras"
+
+msgid "no picture came out of this film"
+msgstr "no se pudo sacar ninguna imagen de este vídeo"
+
+msgid "Full report"
+msgstr "Informe completo"
+
+msgid "Files read"
+msgstr "Archivos leídos"
+
+msgid "Whole card read"
+msgstr "Tarjeta entera leída"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Copy the report shown"
+msgstr "Copiar el informe mostrado"
+
+msgid "Health reports"
+msgstr "Informes de salud"
+
+msgid "Reports of a memory card are kept on the working drive: open a working drive to make one."
+msgstr "Los informes de una tarjeta de memoria se guardan en la unidad de trabajo: abre una unidad de trabajo para hacer uno."
+
+msgid "No report yet. The buttons above make one; each is kept, so that they can be compared over time."
+msgstr "Aún no hay informes. Los botones de arriba hacen uno; cada uno se guarda, para poder compararlos a lo largo del tiempo."
+
+msgid "too quick to tell"
+msgstr "demasiado rápido para saberlo"
+
+msgid "Card"
+msgstr "Tarjeta"
+
+msgid "made"
+msgstr "fabricada"
+
+msgid "Check of the files of the card"
+msgstr "Comprobación de los archivos de la tarjeta"
+
+msgid "in"
+msgstr "en"
+
+msgid "Reading speed"
+msgstr "Velocidad de lectura"
+
+msgid "Unreadable"
+msgstr "Ilegibles"
+
+msgid "none"
+msgstr "ninguno"
+
+msgid "Stopped before the end: this tells of the part that was read."
+msgstr "Detenido antes del final: esto solo se refiere a la parte leída."
+
+msgid "Check of the whole card"
+msgstr "Comprobación de la tarjeta entera"
+
+msgid "Read"
+msgstr "Leídos"
+
+msgid "of"
+msgstr "de"
+
+msgid "Unreadable parts"
+msgstr "Fragmentos ilegibles"
+
+msgid "Check of the card stopped"
+msgstr "Comprobación de la tarjeta detenida"
+
+msgid "Card checked: everything could be read"
+msgstr "Tarjeta comprobada: se pudo leer todo"
+
+msgid "Card checked"
+msgstr "Tarjeta comprobada"
+
+msgid "The map is not available: no OpenStreetMap source."
+msgstr "El mapa no está disponible: no hay ninguna fuente de OpenStreetMap."
+
+msgid "Show the photos taken here"
+msgstr "Mostrar las fotos tomadas aquí"
+
+msgid "Look closer: these photos were taken at different places"
+msgstr "Mirar más de cerca: estas fotos se tomaron en lugares distintos"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Dates"
+msgstr "Fechas"
+
+msgid "Places"
+msgstr "Lugares"
+
+msgid "Not named yet"
+msgstr "Aún sin nombre"
+
+msgid "No position"
+msgstr "Sin posición"
+
+msgid "Position can be borrowed"
+msgstr "Posición que se puede tomar prestada"
+
+msgid "Borrowed position refused"
+msgstr "Posición prestada rechazada"
+
+msgid "Map"
+msgstr "Mapa"
+
+msgid "Timeline"
+msgstr "Cronología"
+
+msgid "Keywords"
+msgstr "Palabras clave"
+
+msgid "Search"
+msgstr "Búsqueda"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Verify"
+msgstr "Verificar"
+
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "Documentation"
+msgstr "Documentación"
+
+msgid "Not named"
+msgstr "Sin nombre"
+
+msgid "Like no other"
+msgstr "Sin parecido"
+
+msgid "Elsewhere"
+msgstr "En otro lugar"
+
+msgid "photos took stars, labels, texts or keywords from other software"
+msgstr "fotos han recibido estrellas, etiquetas, textos o palabras clave de otros programas"
+
+msgid "XMP file that cannot be read:"
+msgstr "Archivo XMP que no se puede leer:"
+
+msgid "read again:"
+msgstr "leído de nuevo:"
+
+msgid "no longer on the drive:"
+msgstr "ya no está en la unidad:"
+
+msgid "not imported by Rangée:"
+msgstr "no importado por Rangée:"
+
+msgid "MISSING from the drive:"
+msgstr "FALTA en la unidad:"
+
+msgid "CHANGED since it was imported:"
+msgstr "MODIFICADO desde su importación:"
+
+msgid "album in several places, not brought together:"
+msgstr "álbum en varios lugares, sin reunir:"
+
+msgid "Master database up to date"
+msgstr "Base de datos principal al día"
+
+msgid "albums read again"
+msgstr "álbumes leídos de nuevo"
+
+msgid "unchanged"
+msgstr "sin cambios"
+
+msgid "files to look at (see the Log)"
+msgstr "archivos por revisar (consulta el Registro)"
+
+msgid "Could not update the master database"
+msgstr "No se pudo actualizar la base de datos principal"
+
+msgid "Camera details: stopped"
+msgstr "Datos de la cámara: detenido"
+
+msgid "Camera details"
+msgstr "Datos de la cámara"
+
+msgid "photos now say what took them"
+msgstr "fotos indican ahora con qué se tomaron"
+
+msgid "Camera details not read"
+msgstr "Datos de la cámara no leídos"
+
+msgid "no small picture"
+msgstr "sin miniatura"
+
+msgid "Small pictures: stopped"
+msgstr "Miniaturas: detenido"
+
+msgid "Small pictures"
+msgstr "Miniaturas"
+
+msgid "photos looked at"
+msgstr "fotos examinadas"
+
+msgid "files without a readable picture (see the Log)"
+msgstr "archivos sin imagen legible (consulta el Registro)"
+
+msgid "Small pictures not made"
+msgstr "Miniaturas no creadas"
+
+msgid "not measured"
+msgstr "sin medir"
+
+msgid "not described"
+msgstr "sin describir"
+
+msgid "no model was chosen"
+msgstr "no se ha elegido ningún modelo"
+
+msgid "no such face"
+msgstr "no existe esa cara"
+
+msgid "Describing photos"
+msgstr "Descripción de las fotos"
+
+msgid "nothing to write, these photos have a caption and keywords of yours"
+msgstr "nada que escribir, estas fotos ya tienen un pie de foto y palabras clave tuyos"
+
+msgid "stopped"
+msgstr "detenido"
+
+msgid "without an answer that could be used (see the Log)"
+msgstr "sin una respuesta utilizable (consulta el Registro)"
+
+msgid "Photos not described"
+msgstr "Fotos no descritas"
+
+msgid "The key is forgotten"
+msgstr "La clave se ha olvidado"
+
+msgid "The key is saved in the keyring of this computer"
+msgstr "La clave está guardada en el depósito de claves de este equipo"
+
+msgid "The key could not be saved"
+msgstr "No se pudo guardar la clave"
+
+msgid "No key of Immich is saved: give one in the settings, under Publishing"
+msgstr "No hay ninguna clave de Immich guardada: indica una en la configuración, en Publicación"
+
+msgid "The keyring does not answer"
+msgstr "El depósito de claves no responde"
+
+msgid "the key is accepted"
+msgstr "la clave se ha aceptado"
+
+msgid "not published"
+msgstr "sin publicar"
+
+msgid "Album"
+msgstr "Álbum"
+
+msgid "Publishing to Immich"
+msgstr "Publicación en Immich"
+
+msgid "sent"
+msgstr "enviadas"
+
+msgid "already there"
+msgstr "ya estaban"
+
+msgid "not taken (see the Log)"
+msgstr "no admitidas (consulta el Registro)"
+
+msgid "Photos not published"
+msgstr "Fotos no publicadas"
+
+msgid "The import to resume could not be read again"
+msgstr "No se pudo volver a leer la importación que había que reanudar"
+
+msgid "Places not named"
+msgstr "Lugares sin nombrar"
+
+msgid "copied and verified:"
+msgstr "copiado y verificado:"
+
+msgid "copied and verified UNDER ANOTHER NAME:"
+msgstr "copiado y verificado CON OTRO NOMBRE:"
+
+msgid "already on the drive:"
+msgstr "ya en la unidad:"
+
+msgid "FAILED:"
+msgstr "FALLO:"
+
+msgid "the import did not finish"
+msgstr "la importación no terminó"
+
+msgid "its copy failed"
+msgstr "su copia falló"
+
+msgid "it was stored under another name"
+msgstr "se guardó con otro nombre"
+
+msgid "it changed after being read"
+msgstr "cambió después de leerse"
+
+msgid "the copy already on the drive is damaged"
+msgstr "la copia que ya está en la unidad está dañada"
+
+msgid "the origin is read-only (on a card, check the lock switch)"
+msgstr "el origen es de solo lectura (en una tarjeta, comprueba la pestaña de bloqueo)"
+
+msgid "faces"
+msgstr "caras"
+
+msgid "photos"
+msgstr "fotos"
+
+msgid "Card not checked"
+msgstr "Tarjeta no comprobada"
+
+msgid "Import not started"
+msgstr "Importación no iniciada"
+
+msgid "copied and verified"
+msgstr "copiados y verificados"
+
+msgid "already on the drive"
+msgstr "ya en la unidad"
+
+msgid "renamed"
+msgstr "renombrados"
+
+msgid "failed"
+msgstr "fallidos"
+
+msgid "without a shooting date"
+msgstr "sin fecha de toma"
+
+msgid "Import cancelled"
+msgstr "Importación cancelada"
+
+msgid "Import STOPPED"
+msgstr "Importación DETENIDA"
+
+msgid "Import finished"
+msgstr "Importación terminada"
+
+msgid "deleted from the origin:"
+msgstr "eliminado del origen:"
+
+msgid "kept at the origin:"
+msgstr "conservado en el origen:"
+
+msgid "deleted from the origin"
+msgstr "eliminados del origen"
+
+msgid "kept at the origin"
+msgstr "conservados en el origen"
+
+msgid "Nothing deleted from the origin"
+msgstr "No se ha eliminado nada del origen"
+
+msgid "Verification not started"
+msgstr "Verificación no iniciada"
+
+msgid "MISSING:"
+msgstr "FALTA:"
+
+msgid "CORRUPTED (content changed):"
+msgstr "DAÑADO (contenido modificado):"
+
+msgid "CORRUPTED (the drive or the file system refused to read it):"
+msgstr "DAÑADO (la unidad o el sistema de archivos se negó a leerlo):"
+
+msgid "UNREADABLE:"
+msgstr "ILEGIBLE:"
+
+msgid "ALBUM NOT CHECKED:"
+msgstr "ÁLBUM NO COMPROBADO:"
+
+msgid "Verification stopped"
+msgstr "Verificación detenida"
+
+msgid "Verification finished"
+msgstr "Verificación terminada"
+
+msgid "intact"
+msgstr "intactos"
+
+msgid "PROBLEMS (see the Log)"
+msgstr "PROBLEMAS (consulta el Registro)"
+
+msgid "already checked"
+msgstr "ya comprobados"
+
+msgid "files not imported by Rangée"
+msgstr "archivos no importados por Rangée"
+
+msgid "The trash is empty."
+msgstr "La papelera está vacía."
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Put the selected photos back where they were in the album"
+msgstr "Devolver las fotos seleccionadas al lugar que ocupaban en el álbum"
+
+msgid "Empty the trash…"
+msgstr "Vaciar la papelera…"
+
+msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
+msgstr "Eliminar definitivamente todas las fotos de esta lista: después no se podrán recuperar"
+
+msgid "Trash"
+msgstr "Papelera"
+
+msgid "In the trash since"
+msgstr "En la papelera desde"
+
+msgid "Red"
+msgstr "Rojo"
+
+msgid "Yellow"
+msgstr "Amarillo"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Blue"
+msgstr "Azul"
+
+msgid "Purple"
+msgstr "Morado"
+
+msgid "Picture folders read: none is ticked"
+msgstr "Carpetas de imágenes leídas: ninguna está marcada"
+
+msgid "Picture folders read:"
+msgstr "Carpetas de imágenes leídas:"
+
+msgid "Ctrl+L puts the cursor in the location field: type an album name, a date such as 2026-08, or a command such as “import”."
+msgstr "Ctrl+L pone el cursor en el campo de ubicación: escribe un nombre de álbum, una fecha como 2026-08, o una orden como «import»."
+
+msgid "An album can be checked without Rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”."
+msgstr "Un álbum se puede comprobar sin Rangée: en su carpeta oculta .rangee, ejecuta «sha256sum -c SHA256SUMS»."
+
+msgid "A raw file and its JPEG are one photo: the list shows it once, with its formats."
+msgstr "Un archivo RAW y su JPEG son una sola foto: la lista la muestra una vez, con sus formatos."
+
+msgid "Importing the same card twice is harmless: files already on the drive are recognised and skipped."
+msgstr "Importar dos veces la misma tarjeta no causa ningún daño: los archivos que ya están en la unidad se reconocen y se omiten."
+
+msgid "The checkbox that deletes files from the origin can be ticked or unticked until the import ends."
+msgstr "La casilla que elimina los archivos del origen se puede marcar o desmarcar hasta que termine la importación."
+
+msgid "Verify the drive now and then: every file is read again and compared with its checksum."
+msgstr "Verifica la unidad de vez en cuando: cada archivo se lee de nuevo y se compara con su suma de verificación."
+
+msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while Rangée writes."
+msgstr "Esta es una carpeta de red: es más lenta, y sus bases de datos pueden dañarse si la conexión se corta mientras Rangée escribe."
+
+msgid "Could not read a picture"
+msgstr "No se pudo leer una imagen"
+
+msgid "this folder is not on a disk of this computer"
+msgstr "esta carpeta no está en un disco de este equipo"
+
+msgid "smartmontools is not installed. To install it: sudo apt install smartmontools"
+msgstr "smartmontools no está instalado. Para instalarlo: sudo apt install smartmontools"
+
+msgid "the administrator password was not given"
+msgstr "no se ha indicado la contraseña de administrador"
+
+msgid "The album is empty. Its folder is moved to the trash of the drive."
+msgstr "El álbum está vacío. Su carpeta se mueve a la papelera de la unidad."
+
+msgid "Warning: this album holds"
+msgstr "Atención: este álbum contiene"
+
+msgid "They will be deleted with it: they leave Rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
+msgstr "Se eliminarán con él: salen de Rangée y van a la papelera de la unidad (la carpeta oculta .rangee/trash), de donde solo se pueden recuperar a mano."
+
+msgid "Left where they were, a photo of that name being there already:"
+msgstr "Se han dejado donde estaban, porque allí ya hay una foto con ese nombre:"
+
+msgid "Left in the album, the trash holding a photo of that name already:"
+msgstr "Se han dejado en el álbum, porque la papelera ya contiene una foto con ese nombre:"
+
+msgid "Left in the trash, the album holding a photo of that name again:"
+msgstr "Se han dejado en la papelera, porque el álbum vuelve a contener una foto con ese nombre:"
+
+msgid "Rename…"
+msgstr "Renombrar…"
+
+msgid "Merge with…"
+msgstr "Fusionar con…"
+
+msgid "New album…"
+msgstr "Álbum nuevo…"
+
+msgid "Open folder"
+msgstr "Abrir la carpeta"
+
+msgid "Publish…"
+msgstr "Publicar…"
+
+msgid "Trash…"
+msgstr "Papelera…"
+
+msgid "Delete…"
+msgstr "Eliminar…"
+
+msgid "Show what is under this line"
+msgstr "Mostrar lo que hay bajo esta línea"
+
+msgid "Hide what is under this line"
+msgstr "Ocultar lo que hay bajo esta línea"
+
+msgid "Quality and look-alikes"
+msgstr "Calidad y fotos parecidas"
+
+msgid "Find people"
+msgstr "Buscar personas"
+
+msgid "Describe photos"
+msgstr "Describir las fotos"
+
+msgid "People found"
+msgstr "Personas encontradas"
+
+msgid "Descriptions"
+msgstr "Descripciones"
+
+msgid "Process this album first"
+msgstr "Procesar este álbum primero"
+
+msgid "This album is worked on before the others that wait"
+msgstr "Este álbum se procesa antes que los demás que esperan"
+
+msgid "Work out"
+msgstr "Calcular"
+
+msgid "Work out again"
+msgstr "Recalcular"
+
+msgid "Erase"
+msgstr "Borrar"
+
+msgid "Describing"
+msgstr "Descripción"
+
+msgid "Drag here to move the window"
+msgstr "Arrastra aquí para mover la ventana"
+
+msgid "Drag to resize the window"
+msgstr "Arrastra para cambiar el tamaño de la ventana"
+
+msgid "on"
+msgstr "el"
+
+msgid "selected"
+msgstr "seleccionadas"
+
+msgid "Recording faces"
+msgstr "Guardado de las caras"
+
+msgid "Renaming a person"
+msgstr "Cambio de nombre de una persona"
+
+msgid "No camera said"
+msgstr "Cámara no indicada"
+
+msgid "Can borrow"
+msgstr "Pueden tomar una prestada"
+
+msgid "Refused"
+msgstr "Rechazadas"
+
+msgid "the drive says it is failing"
+msgstr "la unidad indica que está fallando"
+
+msgid "more damaged areas than at the last check"
+msgstr "más zonas dañadas que en la última comprobación"
+
+msgid "of its measures are beyond their limit"
+msgstr "de sus medidas superan su límite"
+
+msgid "its last self-test found a fault"
+msgstr "su última autoprueba encontró un fallo"
+
+msgid "Health: good"
+msgstr "Salud: buena"
+
+msgid "Health: problem reported"
+msgstr "Salud: problema notificado"
+
+msgid "Damaged areas"
+msgstr "Zonas dañadas"
+
+msgid "Measures beyond their limit, now / in the past"
+msgstr "Medidas por encima de su límite, ahora / en el pasado"
+
+msgid "Last self-test"
+msgstr "Última autoprueba"
+
+msgid "Powered on"
+msgstr "Encendida"
+
+msgid "less than a minute"
+msgstr "menos de un minuto"
+
+msgid "about"
+msgstr "aproximadamente"
+
+msgid "A computer that does not say its name"
+msgstr "Un equipo que no dice su nombre"
+
+msgid "since"
+msgstr "desde"
+
+msgid "sent from the active drive"
+msgstr "enviadas desde la unidad activa"
+
+msgid "Active working drive"
+msgstr "Unidad de trabajo activa"
+
+msgid "Not connected"
+msgstr "No conectada"
+
+msgid "Synced working drive"
+msgstr "Unidad de trabajo sincronizada"
+
+msgid "Working drive"
+msgstr "Unidad de trabajo"
+
+msgid "Type an album name, then click the lines that go in it, or drag over them."
+msgstr "Escribe un nombre de álbum y luego haz clic en las líneas que van en él, o arrastra sobre ellas."
+
+msgid "Now click a line, or drag over several, to put them in"
+msgstr "Ahora haz clic en una línea, o arrastra sobre varias, para ponerlas en"
+
+msgid "Took"
+msgstr "Duró"
+
+msgid "Elapsed"
+msgstr "Transcurrido"
+
+msgid "left, ends about"
+msgstr "restantes, fin hacia"
+
+msgid "already imported"
+msgstr "ya importado"
+
+msgid "Show in Rangée"
+msgstr "Mostrar en Rangée"
+
+msgid "Develop the raw file"
+msgstr "Revelar el archivo RAW"
+
+msgid "Edit the photo"
+msgstr "Editar la foto"
+
+msgid "Open in the image viewer"
+msgstr "Abrir en el visor de imágenes"
+
+msgid "Exported copy:"
+msgstr "Copia exportada:"
+
+msgid "The camera's photo"
+msgstr "La foto de la cámara"
+
+msgid "E for the next version"
+msgstr "E para la versión siguiente"
+
+msgid "Written by"
+msgstr "Escrito por"
+
+msgid "Stars"
+msgstr "Estrellas"
+
+msgid "Colour label"
+msgstr "Etiqueta de color"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Caption"
+msgstr "Pie de foto"
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Rights"
+msgstr "Derechos"
+
+msgid "Edit steps"
+msgstr "Pasos de edición"
+
+msgid "its small picture was not decoded"
+msgstr "su miniatura no se ha descodificado"
+
+msgid "file date"
+msgstr "fecha del archivo"
+
+msgid "Verified"
+msgstr "Verificada"
+
+msgid "Not verified since import"
+msgstr "Sin verificar desde la importación"
+
+msgid "Position borrowed"
+msgstr "Posición prestada"
+
+msgid "Position set by hand"
+msgstr "Posición fijada a mano"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Formats"
+msgstr "Formatos"
+
+msgid "Size on the drive"
+msgstr "Tamaño en la unidad"
+
+msgid "Taken"
+msgstr "Tomada"
+
+msgid "Imported"
+msgstr "Importada"
+
+msgid "Not since import"
+msgstr "No desde la importación"
+
+msgid "Borrowed from the photo nearest in time"
+msgstr "Tomada prestada de la foto más cercana en el tiempo"
+
+msgid "Set by hand"
+msgstr "Fijada a mano"
+
+msgid "Position"
+msgstr "Posición"
+
+msgid "Fired"
+msgstr "Disparado"
+
+msgid "Not fired"
+msgstr "No disparado"
+
+msgid "Camera"
+msgstr "Cámara"
+
+msgid "Lens"
+msgstr "Objetivo"
+
+msgid "Focal length"
+msgstr "Distancia focal"
+
+msgid "Aperture"
+msgstr "Apertura"
+
+msgid "Exposure time"
+msgstr "Tiempo de exposición"
+
+msgid "ISO"
+msgstr "ISO"
+
+msgid "Exposure correction"
+msgstr "Compensación de exposición"
+
+msgid "Flash"
+msgstr "Flash"
+
+msgid "Picture size"
+msgstr "Tamaño de la imagen"
+
+msgid "Position in the file"
+msgstr "Posición en el archivo"
+
+msgid "Different values"
+msgstr "Valores distintos"
+
+msgid "Select this photo along with those already selected"
+msgstr "Seleccionar esta foto además de las ya seleccionadas"
+
+msgid "The best of photos that look alike. Click to show them all"
+msgstr "La mejor de varias fotos parecidas. Haz clic para mostrarlas todas"
+
+msgid "Photos that look alike. Click to show only the best, when they are folded"
+msgstr "Fotos parecidas. Haz clic para mostrar solo la mejor, cuando están plegadas"
+
+msgid "borrowed"
+msgstr "prestada"
+
+msgid "by hand"
+msgstr "a mano"
+
+msgid "Show or hide the left panel"
+msgstr "Mostrar u ocultar el panel izquierdo"
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Forward"
+msgstr "Adelante"
+
+msgid "Places you have been"
+msgstr "Lugares donde has estado"
+
+msgid "Search an album or a date, or type a command"
+msgstr "Busca un álbum o una fecha, o escribe una orden"
+
+msgid "Type part of an album name or a date to go there, or a command, then press Enter"
+msgstr "Escribe parte de un nombre de álbum o una fecha para ir allí, o una orden, y luego pulsa Intro"
+
+msgid "Bookmark this place"
+msgstr "Añadir este lugar a los marcadores"
+
+msgid "No bookmark"
+msgstr "Ningún marcador"
+
+msgid "Bookmarks"
+msgstr "Marcadores"
+
+msgid "Import to working drive"
+msgstr "Importar a la unidad de trabajo"
+
+msgid "Choose the working drive"
+msgstr "Elegir la unidad de trabajo"
+
+msgid "Verify the drive"
+msgstr "Verificar la unidad"
+
+msgid "Rebuild the master database"
+msgstr "Reconstruir la base de datos principal"
+
+msgid "About Rangée"
+msgstr "Acerca de Rangée"
+
+msgid "Quit"
+msgstr "Salir"
+
+msgid "Menu"
+msgstr "Menú"
+
+msgid "Compare (C)"
+msgstr "Comparar (C)"
+
+msgid "Describe (D)"
+msgstr "Describir (D)"
+
+msgid "Publish"
+msgstr "Publicar"
+
+msgid "Copy the photo"
+msgstr "Copiar la foto"
+
+msgid "Show files in folder"
+msgstr "Mostrar los archivos en la carpeta"
+
+msgid "Mark for the trash, or unmark (Delete or Backspace)"
+msgstr "Marcar para la papelera, o quitar la marca (Supr o Retroceso)"
+
+msgid "Unselect all"
+msgstr "Deseleccionar todo"
+
+msgid "Select no photo (Escape)"
+msgstr "No seleccionar ninguna foto (Esc)"
+
+msgid "Size of the pictures"
+msgstr "Tamaño de las imágenes"
+
+msgid "Of the photos that look alike, show only the best"
+msgstr "De las fotos parecidas, mostrar solo la mejor"
+
+msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
+msgstr "Comparar: mostrar las fotos seleccionadas, de 2 a 16, una al lado de otra (C)"
+
+msgid "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)"
+msgstr "Describir: pedir al modelo elegido en la configuración un pie de foto y palabras clave para las fotos seleccionadas, cuando no los tienen (D)"
+
+msgid "Publish: send the selected photos to the Immich server named in the settings"
+msgstr "Publicar: enviar las fotos seleccionadas al servidor Immich indicado en la configuración"
+
+msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
+msgstr "Mover las fotos marcadas, con todos sus archivos, a la papelera de su álbum, de donde se pueden restaurar"
+
+msgid "Unmark all"
+msgstr "Desmarcar todo"
+
+msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
+msgstr "Quitar la marca de todas las fotos marcadas de esta página: ninguna se mueve a la papelera"
+
+msgid "Trash of this album…"
+msgstr "Papelera de este álbum…"
+
+msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
+msgstr "Mostrar u ocultar el panel derecho: lo que se sabe de las fotos seleccionadas (Ctrl+I)"
+
+msgid "Give them all a position"
+msgstr "Dar una posición a todas"
+
+msgid "Every photo of the list takes the position shown in its line"
+msgstr "Cada foto de la lista toma la posición indicada en su línea"
+
+msgid "Accept"
+msgstr "Aceptar"
+
+msgid "The selected photo takes the position shown in its line"
+msgstr "La foto seleccionada toma la posición indicada en su línea"
+
+msgid "Refuse"
+msgstr "Rechazar"
+
+msgid "The selected photo keeps no position and is not offered one again"
+msgstr "La foto seleccionada se queda sin posición y no se le volverá a proponer ninguna"
+
+msgid "Set the position…"
+msgstr "Fijar la posición…"
+
+msgid "Type where the selected photo was taken: coordinates or a place name"
+msgstr "Escribe dónde se tomó la foto seleccionada: unas coordenadas o un nombre de lugar"
+
+msgid "Previous photo (Left)"
+msgstr "Foto anterior (Izquierda)"
+
+msgid "Next photo (Right)"
+msgstr "Foto siguiente (Derecha)"
+
+msgid "Back to the list (Escape)"
+msgstr "Volver a la lista (Esc)"
+
+msgid "Render with darktable"
+msgstr "Renderizar con darktable"
+
+msgid "Have darktable make the picture of this raw file, with the edits made there"
+msgstr "Hacer que darktable genere la imagen de este archivo RAW, con las ediciones hechas allí"
+
+msgid "Marked for the trash"
+msgstr "Marcada para la papelera"
+
+msgid "Enlarge and move together"
+msgstr "Ampliar y mover a la vez"
+
+msgid "General"
+msgstr "General"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "English"
+msgstr "Inglés"
+
+msgid "French"
+msgstr "Francés"
+
+msgid "German"
+msgstr "Alemán"
+
+msgid "Spanish"
+msgstr "Español"
+
+msgid "Italian"
+msgstr "Italiano"
+
+msgid "Dutch"
+msgstr "Neerlandés"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Light, dark, or as the system is"
+msgstr "Claro, oscuro, o como el sistema"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "The language Rangée speaks, from its next start"
+msgstr "El idioma que habla Rangée, a partir de su próximo inicio"
+
+msgid "The language applies the next time Rangée starts."
+msgstr "El idioma se aplica la próxima vez que se inicie Rangée."
+
+msgid "Other software"
+msgstr "Otros programas"
+
+msgid "Fill what the photo does not have"
+msgstr "Completar lo que la foto no tiene"
+
+msgid "The latest file wins"
+msgstr "Gana el archivo más reciente"
+
+msgid "Show only, copy nothing"
+msgstr "Solo mostrar, no copiar nada"
+
+msgid "What Rangée does with what other software wrote about a photo"
+msgstr "Qué hace Rangée con lo que otros programas han escrito sobre una foto"
+
+msgid "Stars, labels, texts and keywords set in darktable or other software"
+msgstr "Estrellas, etiquetas, textos y palabras clave puestos en darktable u otros programas"
+
+msgid "Applies each time a drive is opened, to the XMP files that are new or changed since."
+msgstr "Se aplica cada vez que se abre una unidad, a los archivos XMP nuevos o modificados desde entonces."
+
+msgid "Opening photos"
+msgstr "Apertura de las fotos"
+
+msgid "What a double click on a photo does"
+msgstr "Qué hace un doble clic en una foto"
+
+msgid "Double-clicking a photo"
+msgstr "Doble clic en una foto"
+
+msgid "The installed program this is done with"
+msgstr "El programa instalado con el que se hace"
+
+msgid "Keep the files on the source drive"
+msgstr "Conservar los archivos en la unidad de origen"
+
+msgid "Delete the files from the source drive, once each is copied and verified"
+msgstr "Eliminar los archivos de la unidad de origen, una vez copiado y verificado cada uno"
+
+msgid "An import leaves the card, phone or camera as it was"
+msgstr "Una importación deja la tarjeta, el teléfono o la cámara como estaba"
+
+msgid "An import removes each file from the card, phone or camera once its copy is verified"
+msgstr "Una importación quita cada archivo de la tarjeta, el teléfono o la cámara una vez verificada su copia"
+
+msgid "After an import from a source drive"
+msgstr "Después de una importación desde una unidad de origen"
+
+msgid "This is how each import starts: the choice can still be changed while the import runs. Imports from a folder always start by keeping the files."
+msgstr "Así empieza cada importación: la elección aún se puede cambiar mientras la importación está en curso. Las importaciones desde una carpeta empiezan siempre conservando los archivos."
+
+msgid "Play a sound when an import is done"
+msgstr "Reproducir un sonido cuando termina una importación"
+
+msgid "A sound tells the card can be taken out"
+msgstr "Un sonido avisa de que se puede sacar la tarjeta"
+
+msgid "Play a sound when a task meets a problem"
+msgstr "Reproducir un sonido cuando una tarea encuentra un problema"
+
+msgid "A sound tells a task needs to be looked at"
+msgstr "Un sonido avisa de que hay que revisar una tarea"
+
+msgid "Place names"
+msgstr "Nombres de lugares"
+
+msgid "The address of the service that names places; empty to ask none"
+msgstr "La dirección del servicio que da nombre a los lugares; vacía para no consultar ninguno"
+
+msgid "Put back the address of the usual service, of OpenStreetMap"
+msgstr "Volver a poner la dirección del servicio habitual, el de OpenStreetMap"
+
+msgid "Service asked for place names"
+msgstr "Servicio consultado para los nombres de lugares"
+
+msgid "Rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are"
+msgstr "Rangée envía a este servicio las posiciones de las fotos de una unidad de origen, y de las que están en la unidad de trabajo, redondeadas a un kilómetro aproximadamente, y este responde con el nombre de cada lugar. Cada lugar se consulta una sola vez: la respuesta se guarda en la unidad de trabajo. Deja este campo vacío para no enviar nada. Los nombres del servicio predeterminado son"
+
+msgid "Photos without a position"
+msgstr "Fotos sin posición"
+
+msgid "A photo without a position takes that of the photo taken nearest in time"
+msgstr "Una foto sin posición toma la de la foto tomada en el momento más cercano"
+
+msgid "When importing, give them the position of the photo nearest in time"
+msgstr "Al importar, darles la posición de la foto más cercana en el tiempo"
+
+msgid "Beyond this many minutes between two photos, no position is borrowed"
+msgstr "Por encima de este número de minutos entre dos fotos, no se toma prestada ninguna posición"
+
+msgid "Longest time between the two photos, in minutes"
+msgstr "Tiempo máximo entre las dos fotos, en minutos"
+
+msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel."
+msgstr "A veces una cámara pierde su posición durante un rato. Una foto que ha tomado prestada una posición figura en ese lugar. Las fotos que ya están en la unidad de trabajo no se modifican: las que podrían tomar prestada una posición están en «Pueden tomar una prestada» en el panel izquierdo."
+
+msgid "Analysis"
+msgstr "Análisis"
+
+msgid "After an import"
+msgstr "Después de una importación"
+
+msgid "Whether this box starts ticked on the Import page"
+msgstr "Si esta casilla aparece marcada de entrada en la página Importar"
+
+msgid "These tick the boxes of the Import page, where each import can still choose. Nothing is worked out of photos unless asked: there, or from the menu of an album."
+msgstr "Estos ajustes marcan las casillas de la página Importar, donde cada importación aún puede elegir. No se calcula nada a partir de las fotos si no se pide: allí, o desde el menú de un álbum."
+
+msgid "Photos that look alike"
+msgstr "Fotos parecidas"
+
+msgid "How much two photos may differ and still be taken as look-alikes"
+msgstr "Cuánto pueden diferir dos fotos y seguir considerándose parecidas"
+
+msgid "usual"
+msgstr "habitual"
+
+msgid "How alike two photos must be to go together: to the left the same picture nearly, to the right the same scene loosely"
+msgstr "Cuánto deben parecerse dos fotos para ir juntas: a la izquierda casi la misma imagen, a la derecha más o menos la misma escena"
+
+msgid "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest."
+msgstr "Las fotos se comparan dentro de su álbum. Una foto de un grupo indica cuántas son; el botón situado encima de las fotos muestra solo la mejor de cada grupo, la que tiene más estrellas o, en su defecto, la más nítida."
+
+msgid "The address of the service on this computer that writes descriptions"
+msgstr "La dirección del servicio que, en este equipo, escribe las descripciones"
+
+msgid "Address of Ollama"
+msgstr "Dirección de Ollama"
+
+msgid "The model that writes the descriptions, among those installed"
+msgstr "El modelo que escribe las descripciones, entre los instalados"
+
+msgid "Ask Ollama again which models it holds"
+msgstr "Volver a preguntar a Ollama qué modelos tiene"
+
+msgid "Model that describes photos"
+msgstr "Modelo que describe las fotos"
+
+msgid "The language captions and keywords are written in"
+msgstr "El idioma en que se escriben los pies de foto y las palabras clave"
+
+msgid "Language to write in, by its English name"
+msgstr "Idioma de escritura, por su nombre en inglés"
+
+msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgstr "El botón Describir situado encima de las fotos (tecla D) pide a un modelo que ve imágenes un pie de foto y palabras clave para las fotos seleccionadas. Rangée no contiene un modelo así: se lo pide a Ollama, un programa aparte que ejecuta modelos en este equipo, y enumera los modelos de Ollama capaces de mirar una imagen. Solo se rellenan un pie de foto vacío y unas palabras clave vacías; lo que has escrito nunca se sustituye, y lo que escribió un modelo se vuelve a escribir cuando lo pides de nuevo. Cada foto se envía, reducida, a la dirección de arriba: déjala en este equipo y ninguna foto sale de él; indica otro equipo y las fotos se envían allí. Una foto tarda de unos segundos a varias decenas de segundos."
+
+msgid "Publishing"
+msgstr "Publicación"
+
+msgid "The address of your Immich server"
+msgstr "La dirección de tu servidor Immich"
+
+msgid "Address of Immich"
+msgstr "Dirección de Immich"
+
+msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
+msgstr "Una clave de API creada en tu cuenta de Immich; se guarda en el depósito de claves del sistema, no en la unidad"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Keep the key typed in the keyring of the system"
+msgstr "Guardar la clave escrita en el depósito de claves del sistema"
+
+msgid "Test"
+msgstr "Probar"
+
+msgid "Ask the server whether the address and the key work"
+msgstr "Preguntar al servidor si la dirección y la clave funcionan"
+
+msgid "Forget"
+msgstr "Olvidar"
+
+msgid "Remove the saved key from the keyring of the system"
+msgstr "Quitar la clave guardada del depósito de claves del sistema"
+
+msgid "Key of Immich"
+msgstr "Clave de Immich"
+
+msgid "The Publish button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgstr "El botón Publicar situado encima de las fotos envía las fotos seleccionadas a tu servidor Immich, con su pie de foto, sus estrellas, sus palabras clave y los nombres de las personas que aparecen en ellas; una foto que el servidor ya tiene no se envía de nuevo. Crea la clave en Immich, en la configuración de tu cuenta, con estos permisos y ningún otro: asset.upload, album.read, album.create, albumAsset.create, stack.create. Guardar pone la clave en el depósito de claves de este equipo, nunca en la unidad de las fotos; el campo muestra entonces puntos, y nunca la clave. Probar pregunta al servidor si acepta la clave guardada. Olvidar la quita del depósito de claves."
+
+msgid "Remove the finished tasks from this list"
+msgstr "Quitar de esta lista las tareas terminadas"
+
+msgid "Empty the log"
+msgstr "Vaciar el registro"
+
+msgid "Clear"
+msgstr "Limpiar"
+
+msgid "Tasks"
+msgstr "Tareas"
+
+msgid "Show or hide what Rangée is doing, did, and has waiting"
+msgstr "Mostrar u ocultar lo que Rangée está haciendo, ha hecho y tiene pendiente"
+
+msgid "Log"
+msgstr "Registro"
+
+msgid "Show or hide what Rangée wrote down as it worked"
+msgstr "Mostrar u ocultar lo que Rangée ha ido anotando mientras trabajaba"
+
+msgid "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together"
+msgstr "Una vez importadas, las fotos reciben estrellas según su nitidez y su exposición, y las que se parecen se agrupan"
+
+msgid "Once imported, the faces of the photos are looked for, to name the people"
+msgstr "Una vez importadas las fotos, se buscan sus caras, para nombrar a las personas"
+
+msgid "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same"
+msgstr "Una vez importadas las fotos, un modelo escribe un pie de foto y palabras clave para las que no los tienen; las fotos parecidas reciben los mismos"
+
+msgid "Copy the chosen photos to the working drive and verify each copy"
+msgstr "Copiar las fotos elegidas a la unidad de trabajo y verificar cada copia"
+
+msgid "From"
+msgstr "Desde"
+
+msgid "The card, phone, camera or folder to import from"
+msgstr "La tarjeta, el teléfono, la cámara o la carpeta desde donde importar"
+
+msgid "Choose a folder…"
+msgstr "Elegir una carpeta…"
+
+msgid "Import from a folder of this computer or of another drive"
+msgstr "Importar desde una carpeta de este equipo o de otra unidad"
+
+msgid "What to import"
+msgstr "Qué importar"
+
+msgid "By date, then place"
+msgstr "Por fecha, luego lugar"
+
+msgid "By place, then date"
+msgstr "Por lugar, luego fecha"
+
+msgid "How the photos to import are grouped in the list below"
+msgstr "Cómo se agrupan en la lista de abajo las fotos por importar"
+
+msgid "Album name"
+msgstr "Nombre del álbum"
+
+msgid "The name of the album photos are imported into"
+msgstr "El nombre del álbum al que se importan las fotos"
+
+msgid "Its photos"
+msgstr "Sus fotos"
+
+msgid "Optional: written on every photo imported into the album named above. Photos already on the drive are left as they are."
+msgstr "Opcional: se escribe en cada foto importada al álbum indicado arriba. Las fotos que ya están en la unidad se dejan como están."
+
+msgid "Keywords, separated by commas"
+msgstr "Palabras clave, separadas por comas"
+
+msgid "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
+msgstr "Una línea por día y lugar. El álbum es opcional: las líneas con el mismo álbum van juntas, y las líneas sin álbum se clasifican por día."
+
+msgid "Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."
+msgstr "Cada archivo se lee de nuevo desde la unidad y se compara con la suma de verificación registrada al importarlo. Una unidad llena tarda horas; la comprobación se puede detener y reanudar."
+
+msgid "What to verify"
+msgstr "Qué verificar"
+
+msgid "Resume the previous check (skip the files it already verified)"
+msgstr "Reanudar la comprobación anterior (omitir los archivos que ya verificó)"
+
+msgid "Files the stopped check had verified are not read again"
+msgstr "Los archivos que la comprobación detenida había verificado no se leen de nuevo"
+
+msgid "Read every file again and compare it with its checksum"
+msgstr "Leer de nuevo cada archivo y compararlo con su suma de verificación"
+
+msgid "Drives"
+msgstr "Unidades"
+
+msgid "A drive is the folder that holds your photos: an external disk, a folder of this computer, or a network folder connected in Files. Choose it from Home with “Choose the working drive”: nothing can be imported or browsed before. Each drive is complete on its own; Rangée keeps nothing about your photos on the computer."
+msgstr "Una unidad es la carpeta que contiene tus fotos: un disco externo, una carpeta de este equipo, o una carpeta de red conectada en Archivos. Elígela desde Inicio con «Elegir la unidad de trabajo»: antes no se puede importar ni explorar nada. Cada unidad es completa por sí sola; Rangée no guarda nada sobre tus fotos en el equipo."
+
+msgid "Importing"
+msgstr "Importar"
+
+msgid "Choose a source drive or a folder and tick the lines to import: there is one per day and place. Name an album on a line if you want one; lines with the same name share the album, and lines without a name are filed by day. Each file is copied, read back from the drive and compared with the original. Photos keep their names. From a card, everything under DCIM is taken; from a folder, everything in it and in its subfolders."
+msgstr "Elige una unidad de origen o una carpeta y marca las líneas que quieras importar: hay una por día y lugar. Pon un nombre de álbum en una línea si quieres uno; las líneas con el mismo nombre comparten el álbum, y las líneas sin nombre se clasifican por día. Cada archivo se copia, se lee de nuevo desde la unidad y se compara con el original. Las fotos conservan su nombre. Desde una tarjeta, se toma todo lo que hay bajo DCIM; desde una carpeta, todo lo que contiene y lo que hay en sus subcarpetas."
+
+msgid "Deleting from the origin"
+msgstr "Eliminar del origen"
+
+msgid "The running import shows a checkbox, “Delete files from the origin once copied and verified”. It is read when the import ends. A file is deleted only if its copy was verified and the original has not changed since; every other file stays, and the Log says why."
+msgstr "La importación en curso muestra una casilla, «Eliminar los archivos del origen una vez copiados y verificados». Se lee cuando termina la importación. Un archivo solo se elimina si su copia se ha verificado y el original no ha cambiado desde entonces; todos los demás se quedan, y el Registro dice por qué."
+
+msgid "Verifying"
+msgstr "Verificar"
+
+msgid "“Verify the drive” reads every file again and compares it with the checksum recorded at import. Damaged, missing and unknown files are listed in the Log. A check can be stopped and resumed."
+msgstr "«Verificar la unidad» lee de nuevo cada archivo y lo compara con la suma de verificación registrada al importarlo. Los archivos dañados, ausentes y desconocidos se enumeran en el Registro. Una comprobación se puede detener y reanudar."
+
+msgid "Without Rangée"
+msgstr "Sin Rangée"
+
+msgid "Albums are ordinary folders. Each has a hidden .rangee folder holding its database and a SHA256SUMS file: “sha256sum -c SHA256SUMS”, run inside .rangee, checks the album with no other tool. The .rangee folder at the root of the drive is an index that Rangée can rebuild from the albums."
+msgstr "Los álbumes son carpetas normales. Cada uno tiene una carpeta oculta .rangee que contiene su base de datos y un archivo SHA256SUMS: «sha256sum -c SHA256SUMS», ejecutado dentro de .rangee, comprueba el álbum sin ninguna otra herramienta. La carpeta .rangee de la raíz de la unidad es un índice que Rangée puede reconstruir a partir de los álbumes."
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "Ctrl+L: location field. Alt+Left and Alt+Right: back and forward. Ctrl+D: develop the selected photo's raw file. Ctrl+I: what is known of the selected photo. Double-click a photo for the action chosen in Settings."
+msgstr "Ctrl+L: campo de ubicación. Alt+Izquierda y Alt+Derecha: atrás y adelante. Ctrl+D: revelar el archivo RAW de la foto seleccionada. Ctrl+I: lo que se sabe de la foto seleccionada. Haz doble clic en una foto para la acción elegida en Configuración."
+
+msgid "No active working drive"
+msgstr "Ninguna unidad de trabajo activa"
+
+msgid "Photos are imported to the active working drive. Choose the working drive first, then import."
+msgstr "Las fotos se importan a la unidad de trabajo activa. Elige primero la unidad de trabajo y luego importa."
+
+msgid "Could not save the settings"
+msgstr "No se pudo guardar la configuración"
+
+msgid "Connecting to"
+msgstr "Conectando con"
+
+msgid "not a network folder Rangée can connect"
+msgstr "no es una carpeta de red que Rangée pueda conectar"
+
+msgid "Connected:"
+msgstr "Conectado:"
+
+msgid "Could not connect"
+msgstr "No se pudo conectar"
+
+msgid "Import from a folder"
+msgstr "Importar desde una carpeta"
+
+msgid "New report"
+msgstr "Informe nuevo"
+
+msgid "Ask the drive for its full health report: the system asks for the administrator password"
+msgstr "Pedir a la unidad su informe de salud completo: el sistema pide la contraseña de administrador"
+
+msgid "Check the files"
+msgstr "Comprobar los archivos"
+
+msgid "Read every file of the card and tell which cannot be read. Nothing is written on the card."
+msgstr "Leer cada archivo de la tarjeta e indicar cuáles no se pueden leer. No se escribe nada en la tarjeta."
+
+msgid "Check the whole card"
+msgstr "Comprobar la tarjeta entera"
+
+msgid "Read the whole card, its empty room included: the system asks for the administrator password. Nothing is written on the card."
+msgstr "Leer la tarjeta entera, incluido su espacio vacío: el sistema pide la contraseña de administrador. No se escribe nada en la tarjeta."
+
+msgid "Reading the full health report: the system asks for the administrator password…"
+msgstr "Leyendo el informe de salud completo: el sistema pide la contraseña de administrador…"
+
+msgid "Health report of"
+msgstr "Informe de salud de"
+
+msgid "Health report not kept"
+msgstr "Informe de salud no guardado"
+
+msgid "No health report"
+msgstr "Ningún informe de salud"
+
+msgid "Drive health not read"
+msgstr "Salud de la unidad no leída"
+
+msgid "Drive health"
+msgstr "Salud de la unidad"
+
+msgid "The working drive reports a problem"
+msgstr "La unidad de trabajo notifica un problema"
+
+msgid "Keep them"
+msgstr "Conservarlos"
+
+msgid "Delete them"
+msgstr "Eliminarlos"
+
+msgid "Delete the imported files from the origin?"
+msgstr "¿Eliminar del origen los archivos importados?"
+
+msgid "Each is checked once more before it is deleted from the card, the phone or the camera."
+msgstr "Cada uno se comprueba una vez más antes de eliminarlo de la tarjeta, el teléfono o la cámara."
+
+msgid "No preview"
+msgstr "Sin vista previa"
+
+msgid "Other EXIF fields"
+msgstr "Otros campos EXIF"
+
+msgid "Small pictures are no longer read: close Rangée and open it again."
+msgstr "Las miniaturas ya no se leen: cierra Rangée y ábrelo de nuevo."
+
+msgid "Place names are turned off in the settings: type coordinates instead"
+msgstr "Los nombres de lugares están desactivados en la configuración: escribe coordenadas en su lugar"
+
+msgid "no place found by that name"
+msgstr "no se ha encontrado ningún lugar con ese nombre"
+
+msgid "Rename"
+msgstr "Renombrar"
+
+msgid "Giving the name of someone else makes one person of the two."
+msgstr "Dar el nombre de otra persona hace de las dos una sola."
+
+msgid "All the faces of this group are given the name."
+msgstr "Todas las caras de este grupo reciben el nombre."
+
+msgid "Select the faces that are not this person"
+msgstr "Selecciona las caras que no son esta persona"
+
+msgid "Select the faces to set aside"
+msgstr "Selecciona las caras que quieres apartar"
+
+msgid "Select the faces to name"
+msgstr "Selecciona las caras que quieres nombrar"
+
+msgid "The selected faces are given the name."
+msgstr "Las caras seleccionadas reciben el nombre."
+
+msgid "not a folder of photos"
+msgstr "no es una carpeta de fotos"
+
+msgid "Select the photos to describe"
+msgstr "Selecciona las fotos que quieres describir"
+
+msgid "Select the photos to publish"
+msgstr "Selecciona las fotos que quieres publicar"
+
+msgid "This album has no photo to publish"
+msgstr "Este álbum no tiene ninguna foto que publicar"
+
+msgid "Give the address of Immich first"
+msgstr "Indica primero la dirección de Immich"
+
+msgid "Asking Immich…"
+msgstr "Consultando a Immich…"
+
+msgid "Move to trash"
+msgstr "Mover a la papelera"
+
+msgid "Restore from the trash"
+msgstr "Restaurar desde la papelera"
+
+msgid "Empty the trash?"
+msgstr "¿Vaciar la papelera?"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Delete for good"
+msgstr "Eliminar definitivamente"
+
+msgid "Empty the trash"
+msgstr "Vaciar la papelera"
+
+msgid "No photo selected"
+msgstr "Ninguna foto seleccionada"
+
+msgid "New album"
+msgstr "Álbum nuevo"
+
+msgid "The album is filed under the current month."
+msgstr "El álbum se clasifica en el mes en curso."
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Album created:"
+msgstr "Álbum creado:"
+
+msgid "Rename the album"
+msgstr "Renombrar el álbum"
+
+msgid "Its folder on the drive is renamed; its photos are not touched."
+msgstr "Su carpeta en la unidad cambia de nombre; sus fotos no se tocan."
+
+msgid "Album renamed:"
+msgstr "Álbum renombrado:"
+
+msgid "Album deleted:"
+msgstr "Álbum eliminado:"
+
+msgid "It is in the trash of the drive:"
+msgstr "Está en la papelera de la unidad:"
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
+msgstr "Los archivos solo se pueden soltar sobre un álbum: abre uno, o suéltalos sobre un álbum del panel izquierdo."
+
+msgid "Copying the photo…"
+msgstr "Copiando la foto…"
+
+msgid "photos copied"
+msgstr "fotos copiadas"
+
+msgid "Could not copy"
+msgstr "No se pudo copiar"
+
+msgid "Photo copied"
+msgstr "Foto copiada"
+
+msgid "Do not quit"
+msgstr "No salir"
+
+msgid "Quit and stop the tasks"
+msgstr "Salir y detener las tareas"
+
+msgid "Quit and resume at next launch"
+msgstr "Salir y reanudar en el próximo inicio"
+
+msgid "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their working drive is opened; stopped, they do not. See the Tasks panel at the bottom of the window."
+msgstr "Al salir se detiene lo que está en curso antes de que termine. Si se reanudan, una importación, una verificación y los álbumes que esperan a ser procesados continúan donde se detuvieron, la próxima vez que se abra su unidad de trabajo; si se detienen, no. Consulta el panel Tareas en la parte inferior de la ventana."
+
+msgid "Stopping the tasks before quitting…"
+msgstr "Deteniendo las tareas antes de salir…"
+
+msgid "nothing was left to import"
+msgstr "no quedaba nada por importar"
+
+msgid "Could not look for phones and cameras plugged by USB"
+msgstr "No se pudieron buscar los teléfonos y las cámaras conectados por USB"
+
+msgid "A phone or a camera plugged by USB did not answer"
+msgstr "No ha respondido un teléfono o una cámara conectados por USB"
+
+msgid "Reading when and where each file was taken:"
+msgstr "Leyendo cuándo y dónde se tomó cada archivo:"
+
+msgid "Reading the files:"
+msgstr "Leyendo los archivos:"
+
+msgid "Select photos first"
+msgstr "Selecciona primero unas fotos"
+
+msgid "erased"
+msgstr "borrado"
+
+msgid "No drive"
+msgstr "Ninguna unidad"
+
+msgid "Set the position"
+msgstr "Fijar la posición"
+
+msgid "Type coordinates, such as 48.8822, 2.3372, or a place name, such as Pigalle, Paris."
+msgstr "Escribe unas coordenadas, como 48.8822, 2.3372, o un nombre de lugar, como Pigalle, París."
+
+msgid "A place name is sent to the place-name service to find where it is."
+msgstr "Un nombre de lugar se envía al servicio de nombres de lugares para averiguar dónde está."
+
+msgid "Coordinates, or the name of a place"
+msgstr "Coordenadas, o el nombre de un lugar"
+
+msgid "There is nobody else to merge with: name someone first"
+msgstr "No hay nadie más con quien fusionar: nombra primero a alguien"
+
+msgid "Merge"
+msgstr "Fusionar"
+
+msgid "These faces become faces of the person chosen, under that person's name."
+msgstr "Estas caras pasan a ser caras de la persona elegida, con el nombre de esa persona."
+
+msgid "The person these faces are faces of"
+msgstr "La persona a la que pertenecen estas caras"
+
+msgid "Select a face first"
+msgstr "Selecciona primero una cara"
+
+msgid "photos marked for the trash: “Move to trash”, on a page of photos, moves them"
+msgstr "fotos marcadas para la papelera: «Mover a la papelera», en una página de fotos, las mueve"
+
+msgid "Type the name of the person first"
+msgstr "Escribe primero el nombre de la persona"
+
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr "Ningún modelo describe las fotos todavía: elige uno en la configuración, en Descripciones"
+
+msgid "Photos are being described already: see the Tasks, where that can be stopped"
+msgstr "Ya se están describiendo fotos: consulta las Tareas, donde se puede detener"
+
+msgid "No Immich server is named yet: give its address and a key in the settings, under Publishing"
+msgstr "Aún no se ha indicado ningún servidor Immich: indica su dirección y una clave en la configuración, en Publicación"
+
+msgid "Photos the server holds already are not sent again. The album is made there when none has that name; without a name, the photos only go to the timeline."
+msgstr "Las fotos que el servidor ya tiene no se envían de nuevo. El álbum se crea allí si ninguno tiene ese nombre; sin nombre, las fotos solo van a la cronología."
+
+msgid "Album in Immich"
+msgstr "Álbum en Immich"
+
+msgid "The album of Immich the photos go to; empty, they only go to the timeline"
+msgstr "El álbum de Immich al que van las fotos; vacío, solo van a la cronología"
+
+msgid "Send the raw files too, stacked under the picture"
+msgstr "Enviar también los archivos RAW, apilados bajo la imagen"
+
+msgid "Each raw file is sent with its picture, which stays the one shown"
+msgstr "Cada archivo RAW se envía con su imagen, que sigue siendo la que se muestra"
+
+msgid "Photos are being published already: see the Tasks, where that can be stopped"
+msgstr "Ya se están publicando fotos: consulta las Tareas, donde se puede detener"
+
+msgid "Ollama holds no model that can look at a picture."
+msgstr "Ollama no tiene ningún modelo capaz de mirar una imagen."
+
+msgid "Ollama does not answer at this address"
+msgstr "Ollama no responde en esta dirección"
+
+msgid "Not worked out"
+msgstr "Sin calcular"
+
+msgid "Processing, ends about"
+msgstr "En proceso, fin hacia"
+
+msgid "Processing"
+msgstr "En proceso"
+
+msgid "Paused"
+msgstr "En pausa"
+
+msgid "Waiting to be processed"
+msgstr "En espera de proceso"
+
+msgid "Sharpness"
+msgstr "Nitidez"
+
+msgid "too bright"
+msgstr "demasiado claro"
+
+msgid "too dark"
+msgstr "demasiado oscuro"
+
+msgid "photos of this page look alike"
+msgstr "fotos de esta página se parecen"
+
+msgid "Nothing to measure"
+msgstr "Nada que medir"
+
+msgid "wrote nothing"
+msgstr "no ha escrito nada"
+
+msgid "This album is being worked on: pause it in the Tasks first"
+msgstr "Este álbum se está procesando: ponlo primero en pausa en las Tareas"
+
+msgid "Work on this album earlier"
+msgstr "Procesar este álbum antes"
+
+msgid "Work on this album later"
+msgstr "Procesar este álbum más tarde"
+
+msgid "Go on with this album"
+msgstr "Continuar con este álbum"
+
+msgid "Pause this album: it keeps its place"
+msgstr "Poner este álbum en pausa: conserva su puesto"
+
+msgid "Stop: what is left to do for this album is not done"
+msgstr "Detener: lo que queda por hacer en este álbum no se hace"
+
+msgid "Waiting"
+msgstr "En espera"
+
+msgid "The working drive is no longer connected"
+msgstr "La unidad de trabajo ya no está conectada"
+
+msgid "Open a working drive first: the reports of a memory card are kept on it."
+msgstr "Abre primero una unidad de trabajo: los informes de una tarjeta de memoria se guardan en ella."
+
+msgid "Type the name, then press Enter"
+msgstr "Escribe el nombre y luego pulsa Intro"
+
+msgid "Delete the album"
+msgstr "Eliminar el álbum"
+
+msgid "Albums cannot be changed while a task is running: wait for it to finish."
+msgstr "Los álbumes no se pueden modificar mientras hay una tarea en curso: espera a que termine."
+
+msgid "Reading the files dropped on"
+msgstr "Leyendo los archivos soltados sobre"
+
+msgid "photos selected"
+msgstr "fotos seleccionadas"
+
+msgid "Camera, lens and exposure are shown for"
+msgstr "La cámara, el objetivo y la exposición se muestran para"
+
+msgid "photos or fewer."
+msgstr "fotos o menos."
+
+msgid "Stars (keys 0 to 5)"
+msgstr "Estrellas (teclas 0 a 5)"
+
+msgid "None"
+msgstr "Ninguna"
+
+msgid "Not measured yet"
+msgstr "Aún sin medir"
+
+msgid "Stars by Rangée"
+msgstr "Estrellas según Rangée"
+
+msgid "Found: its eyes and its smile count in the stars"
+msgstr "Encontrada: sus ojos y su sonrisa cuentan en las estrellas"
+
+msgid "None found"
+msgstr "Ninguna encontrada"
+
+msgid "Face"
+msgstr "Cara"
+
+msgid "Published"
+msgstr "Publicada"
+
+msgid "Caption or keywords written by the model"
+msgstr "Pie de foto o palabras clave escritos por el modelo"
+
+msgid "Colour label (keys F1 to F5)"
+msgstr "Etiqueta de color (teclas F1 a F5)"
+
+msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"
+msgstr "Escribe y luego pulsa Intro o haz clic en otro sitio: se escribe en las fotos seleccionadas"
+
+msgid "Keywords, with commas between them"
+msgstr "Palabras clave, con comas entre ellas"
+
+msgid "Not read"
+msgstr "No leído"
+
+msgid "XMP file:"
+msgstr "Archivo XMP:"
+
+msgid "Could not play a sound"
+msgstr "No se pudo reproducir un sonido"
+
+msgid "connect this folder in Files first"
+msgstr "conecta primero esta carpeta en Archivos"
+
+msgid "Rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
+msgstr "Rangée creará en ella una carpeta oculta .rangee y pondrá las fotos que importes en carpetas Año/Mes/Álbum. No se modifica nada de lo que ya hay en la carpeta."
+
+msgid "Use this folder"
+msgstr "Usar esta carpeta"
+
+msgid "Use this folder as the working drive?"
+msgstr "¿Usar esta carpeta como unidad de trabajo?"
+
+msgid "Use it anyway"
+msgstr "Usarla de todos modos"
+
+msgid "Another computer is marked as using this working drive"
+msgstr "Hay otro equipo marcado como si estuviera usando esta unidad de trabajo"
+
+msgid "If Rangée is still open on this drive there, using it here as well could damage what Rangée keeps on it. If that computer is off, or Rangée stopped there without closing, the drive can be used here."
+msgstr "Si Rangée sigue abierto allí con esta unidad, usarla también aquí podría dañar lo que Rangée guarda en ella. Si ese equipo está apagado, o si Rangée se detuvo allí sin cerrarse, la unidad se puede usar aquí."
+
+msgid "marked as in use by another computer; open it from the home page to use it here"
+msgstr "marcada como en uso por otro equipo; ábrela desde la página de inicio para usarla aquí"
+
+msgid "Could not eject the drive"
+msgstr "No se pudo expulsar la unidad"
+
+msgid "ejected, it can be unplugged"
+msgstr "expulsada, ya se puede desconectar"
+
+msgid "Search:"
+msgstr "Búsqueda:"
+
+msgid "Could not draw the logo"
+msgstr "No se pudo dibujar el logotipo"
+
+msgid "Free software: GNU General Public License, version 3 or later"
+msgstr "Software libre: Licencia Pública General de GNU, versión 3 o posterior"
+
+msgid "Source code"
+msgstr "Código fuente"
+
+msgid "Copy, verify, find."
+msgstr "Copiar, verificar, encontrar."
+
+msgid "Choose the drive or the folder where Rangée keeps the photos"
+msgstr "Elegir la unidad o la carpeta donde Rangée guarda las fotos"
+
+msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
+msgstr "Copiar fotos de una tarjeta, un teléfono, una cámara o una carpeta a la unidad de trabajo"
+
+msgid "Stop using this working drive"
+msgstr "Dejar de usar esta unidad de trabajo"
+
+msgid "Use this working drive"
+msgstr "Usar esta unidad de trabajo"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Health reports…"
+msgstr "Informes de salud…"
+
+msgid "Remove from this list"
+msgstr "Quitar de esta lista"
+
+msgid "Source drive"
+msgstr "Unidad de origen"
+
+msgid "Import from this source drive"
+msgstr "Importar desde esta unidad de origen"
+
+msgid "Eject"
+msgstr "Expulsar"
+
+msgid "Phone or camera by USB"
+msgstr "Teléfono o cámara por USB"
+
+msgid "Import from it"
+msgstr "Importar desde este dispositivo"
+
+msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
+msgstr "Empieza por elegir la unidad de trabajo: el disco externo o la carpeta que contendrá tus fotos."
+
+msgid "Read how Rangée works"
+msgstr "Leer cómo funciona Rangée"
+
+msgid "Choose how Rangée looks and behaves"
+msgstr "Elegir el aspecto y el comportamiento de Rangée"
+
+msgid "Publishing place"
+msgstr "Lugar de publicación"
+
+msgid "Key saved"
+msgstr "Clave guardada"
+
+msgid "No key saved yet"
+msgstr "Aún no hay ninguna clave guardada"
+
+msgid "Reading…"
+msgstr "Leyendo…"
+
+msgid "Open the settings of publishing"
+msgstr "Abrir la configuración de publicación"
+
+msgid "free"
+msgstr "libres"
+
+msgid "No photo yet"
+msgstr "Aún sin fotos"
+
+msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
+msgstr "Activada: esta es la unidad de trabajo activa, a la que van las importaciones. Desactivarla no cambia nada en la unidad y no la expulsa."
+
+msgid "Turn this on to use this drive as the working drive, where imports go."
+msgstr "Activa esto para usar esta unidad como unidad de trabajo, a la que van las importaciones."
+
+msgid "Eject this drive, to unplug it safely"
+msgstr "Expulsar esta unidad, para desconectarla de forma segura"
+
+msgid "Health reports: see the past ones, make a new one"
+msgstr "Informes de salud: ver los anteriores, hacer uno nuevo"
+
+msgid "Remove from this list. Nothing on the drive is deleted."
+msgstr "Quitar de esta lista. No se elimina nada de la unidad."
+
+msgid "Select a photo first"
+msgstr "Selecciona primero una foto"
+
+msgid "Writing annotations"
+msgstr "Escritura de las anotaciones"
+
+msgid "The trash no longer answers: close Rangée and open it again."
+msgstr "La papelera ya no responde: cierra Rangée y ábrelo de nuevo."
+
+msgid "Folders"
+msgstr "Carpetas"
+
+msgid "Albums"
+msgstr "Álbumes"
+
+msgid "Cameras"
+msgstr "Cámaras"
+
+msgid "Place"
+msgstr "Lugar"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Stop this task; what it has done stays done"
+msgstr "Detener esta tarea; lo que ha hecho queda hecho"
+
+msgid "Delete files from the origin once copied and verified"
+msgstr "Eliminar los archivos del origen una vez copiados y verificados"
+
+msgid "Each file is removed from where it came from once its copy is verified; this can be changed until the import ends"
+msgstr "Cada archivo se quita de donde venía una vez verificada su copia; esto se puede cambiar hasta que termine la importación"
+
+msgid "Master database"
+msgstr "Base de datos principal"
+
+msgid "Reading the files…"
+msgstr "Leyendo los archivos…"
+
+msgid "Plug in a source drive, or choose a folder."
+msgstr "Conecta una unidad de origen, o elige una carpeta."
+
+msgid "Reading its picture folders: about half a minute for a phone that holds thousands of photos…"
+msgstr "Leyendo sus carpetas de imágenes: alrededor de medio minuto para un teléfono que contiene miles de fotos…"
+
+msgid "It shows no picture folder. Unlock the phone, allow access to its photos if it asks, and choose “Transferring images” as what USB is used for; then read it again."
+msgstr "No muestra ninguna carpeta de imágenes. Desbloquea el teléfono, permite el acceso a sus fotos si lo pide, y elige «Transferir imágenes» como uso del USB; después, léelo de nuevo."
+
+msgid "Read it again"
+msgstr "Leerlo de nuevo"
+
+msgid "Look again at what the source holds"
+msgstr "Volver a mirar lo que contiene el origen"
+
+msgid "Hide the folders"
+msgstr "Ocultar las carpetas"
+
+msgid "Show a few folders"
+msgstr "Mostrar algunas carpetas"
+
+msgid "Show all the folders"
+msgstr "Mostrar todas las carpetas"
+
+msgid "Reading when and where each file was taken…"
+msgstr "Leyendo cuándo y dónde se tomó cada archivo…"
+
+msgid "There is no file here."
+msgstr "Aquí no hay ningún archivo."
+
+msgid "Import the photos of this line"
+msgstr "Importar las fotos de esta línea"
+
+msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
+msgstr "Cuánto debería tardar la importación de esta línea, según la velocidad de la última importación a esta unidad de trabajo, o según una velocidad habitual si aún no ha habido ninguna."
+
+msgid "Already imported"
+msgstr "Ya importado"
+
+msgid "files already imported"
+msgstr "archivos ya importados"
+
+msgid "Take this line out of the album"
+msgstr "Sacar esta línea del álbum"
+
+msgid "Use the name of this album"
+msgstr "Usar el nombre de este álbum"
+
+msgid "Choose the working drive first, from Home."
+msgstr "Elige primero la unidad de trabajo, desde Inicio."
+
+msgid "files"
+msgstr "archivos"
+
+msgid "Goes to"
+msgstr "Va a"
+
+msgid "The working drive reports a problem with its health:"
+msgstr "La unidad de trabajo notifica un problema de salud:"
+
+msgid "The album"
+msgstr "El álbum"
+
+msgid "is not assigned to any line to import."
+msgstr "no está asignado a ninguna línea por importar."
+
+msgid "Lines assigned to an album are not selected, and will not be imported:"
+msgstr "Hay líneas asignadas a un álbum que no están seleccionadas, y no se importarán:"
+
+msgid "Import anyway"
+msgstr "Importar de todos modos"
+
+msgid "Cancel to go back to the list. An album name goes to the lines you click after typing it, and only ticked lines are imported; lines without an album are filed by day."
+msgstr "Cancela para volver a la lista. Un nombre de álbum va a las líneas en las que haces clic después de escribirlo, y solo se importan las líneas marcadas; las líneas sin álbum se clasifican por día."
+
+msgid "Import started. Follow it in Tasks, at the bottom."
+msgstr "Importación iniciada. Síguela en Tareas, abajo."
+
+msgid "The phone or the camera is no longer plugged."
+msgstr "El teléfono o la cámara ya no está conectado."
+
+msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
+msgstr "no es posible: el origen está protegido contra escritura (en una tarjeta, comprueba la pestaña de bloqueo)"
+
+msgid "The whole drive"
+msgstr "La unidad entera"
+
+msgid "Verification started. Follow it in Tasks, at the bottom."
+msgstr "Verificación iniciada. Síguela en Tareas, abajo."
+
+msgid "albums"
+msgstr "álbumes"
+
+msgid "Could not keep the tasks for the next launch"
+msgstr "No se pudieron guardar las tareas para el próximo inicio"
+
+msgid "An import waits to be resumed. Plug in its origin, then open the working drive again:"
+msgstr "Hay una importación a la espera de reanudarse. Conecta su origen y luego abre de nuevo la unidad de trabajo:"
+
+msgid "Resuming the import from"
+msgstr "Reanudando la importación desde"
+
+msgid "Rendering…"
+msgstr "Renderizando…"
+
+msgid "darktable could not render"
+msgstr "darktable no pudo renderizar"
+
+msgid "Select from 2 to 16 photos to compare them"
+msgstr "Selecciona de 2 a 16 fotos para compararlas"
+
+msgid "Films cannot be compared: unselect them first"
+msgstr "Los vídeos no se pueden comparar: deselecciónalos primero"
+
+msgid "no installed program reads such files"
+msgstr "ningún programa instalado lee este tipo de archivos"
+
+msgid "Opened in"
+msgstr "Abierto en"
+
+msgid "Could not start"
+msgstr "No se pudo iniciar"
+
+msgid "part could not be read"
+msgid_plural "parts could not be read"
+msgstr[0] "fragmento no se pudo leer"
+msgstr[1] "fragmentos no se pudieron leer"
+
+msgid "place named"
+msgid_plural "places named"
+msgstr[0] "lugar nombrado"
+msgstr[1] "lugares nombrados"
+
+msgid "photo in the trash"
+msgid_plural "photos in the trash"
+msgstr[0] "foto en la papelera"
+msgstr[1] "fotos en la papelera"
+
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "foto"
+msgstr[1] "fotos"
+
+msgid "video"
+msgid_plural "videos"
+msgstr[0] "vídeo"
+msgstr[1] "vídeos"
+
+msgid "other file"
+msgid_plural "other files"
+msgstr[0] "otro archivo"
+msgstr[1] "otros archivos"
+
+msgid "photo moved to"
+msgid_plural "photos moved to"
+msgstr[0] "foto movida a"
+msgstr[1] "fotos movidas a"
+
+msgid "photo moved to the trash of its album"
+msgid_plural "photos moved to the trash of their album"
+msgstr[0] "foto movida a la papelera de su álbum"
+msgstr[1] "fotos movidas a la papelera de su álbum"
+
+msgid "photo put back from the trash"
+msgid_plural "photos put back from the trash"
+msgstr[0] "foto restaurada desde la papelera"
+msgstr[1] "fotos restauradas desde la papelera"
+
+msgid "photo deleted from the trash"
+msgid_plural "photos deleted from the trash"
+msgstr[0] "foto eliminada de la papelera"
+msgstr[1] "fotos eliminadas de la papelera"
+
+msgid "photo will be deleted from the drive"
+msgid_plural "photos will be deleted from the drive"
+msgstr[0] "foto se eliminará de la unidad"
+msgstr[1] "fotos se eliminarán de la unidad"
+
+msgid "It cannot be taken back afterwards."
+msgid_plural "They cannot be taken back afterwards."
+msgstr[0] "Después no se podrá recuperar."
+msgstr[1] "Después no se podrán recuperar."
+
+msgid "photo or film there"
+msgid_plural "photos and films there"
+msgstr[0] "foto o vídeo ahí"
+msgstr[1] "fotos y vídeos ahí"
+
+msgid "file to take"
+msgid_plural "files to take"
+msgstr[0] "archivo por copiar"
+msgstr[1] "archivos por copiar"
+
+msgid "file was copied and verified, or was already on the drive."
+msgid_plural "files were copied and verified, or were already on the drive."
+msgstr[0] "archivo se copió y se verificó, o ya estaba en la unidad."
+msgstr[1] "archivos se copiaron y se verificaron, o ya estaban en la unidad."
+
+msgid "A task is still running"
+msgid_plural "Tasks are still running"
+msgstr[0] "Aún hay una tarea en curso"
+msgstr[1] "Aún hay tareas en curso"
+
+msgid "Publish {} photo to Immich"
+msgid_plural "Publish {} photos to Immich"
+msgstr[0] "Publicar {} foto en Immich"
+msgstr[1] "Publicar {} fotos en Immich"
+
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} foto"
+msgstr[1] "{} fotos"
+
+msgid "face"
+msgid_plural "faces"
+msgstr[0] "cara"
+msgstr[1] "caras"
+
+msgid "album"
+msgid_plural "albums"
+msgstr[0] "álbum"
+msgstr[1] "álbumes"
+
+msgid "more folder"
+msgid_plural "more folders"
+msgstr[0] "carpeta más"
+msgstr[1] "carpetas más"
+
+msgid "file already imported from it is not shown."
+msgid_plural "files already imported from it are not shown."
+msgstr[0] "archivo ya importado desde este origen no se muestra."
+msgstr[1] "archivos ya importados desde este origen no se muestran."

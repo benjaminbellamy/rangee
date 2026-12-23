@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Draws the diagrams of the documentation as SVG files.
+
+    docs/draw-diagrams.py LANGUAGE
+
+writes the five pictures in docs/LANGUAGE. For a language other than "en",
+docs/LANGUAGE/diagrams.json gives each English text its translation; a text
+it lacks is an error. With "texts" in place of a language, the English texts
+are listed, one a line.
+"""
+import html
+import json
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).parent
+language = sys.argv[1]
+out = HERE / language
+said = None if language in ("en", "texts") else json.loads((out / "diagrams.json").read_text(encoding="utf-8"))
+texts = []
+
+
+def tr(text):
+    texts.append(text)
+    return text if said is None else said[text]
+
+
+INK, LINE, FILL, SOFT, ACC = "#1f2328", "#57606a", "#f3f4f6", "#ffffff", "#c2410c"
+HEAD = ('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+        'font-family="sans-serif" font-size="14">\n  <title>{t}</title>\n'
+        '  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+        '<path d="M0 0L10 5L0 10z" fill="%s"/></marker></defs>\n  <rect width="{w}" height="{h}" rx="10" fill="%s"/>\n' % (LINE, SOFT))
+class D:
+    def __init__(s, w, h, t): s.w, s.h, s.t, s.b = w, h, tr(t), []
+    def box(s, x, y, w, h, lines, dashed=False, strong=False, fill=FILL):
+        s.b.append(f'  <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill}" stroke="{ACC if strong else LINE}" stroke-width="{2 if strong else 1.2}"{" stroke-dasharray=\"6 4\"" if dashed else ""}/>')
+        s.text(x + w / 2, y + h / 2 - (len(lines) - 1) * 9 + 5, lines, bold_first=len(lines) > 1)
+    def text(s, x, y, lines, bold_first=False, anchor="middle", small=False, color=INK):
+        for i, l in enumerate(lines):
+            l = tr(l)
+            s.b.append(f'  <text x="{x}" y="{y + i * 18}" text-anchor="{anchor}" fill="{color}"{" font-weight=\"bold\"" if bold_first and i == 0 else ""}{" font-size=\"12\"" if small or (bold_first and i > 0) else ""}>{html.escape(l)}</text>')
+    def arrow(s, x1, y1, x2, y2, dashed=False, label=None):
+        s.b.append(f'  <line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{LINE}" stroke-width="1.5" marker-end="url(#tip)"{" stroke-dasharray=\"6 4\"" if dashed else ""}/>')
+        if label: s.text((x1 + x2) / 2, (y1 + y2) / 2 - 6, [label], small=True, color=LINE)
+    def save(s, name):
+        if language != "texts":
+            (out / f"{name}.svg").write_text(HEAD.format(w=s.w, h=s.h, t=html.escape(s.t)) + "\n".join(s.b) + "\n</svg>\n", encoding="utf-8")
+
+# 1. Typical workflow
+d = D(860, 300, "A typical workflow")
+steps = [["Import", "from a card,", "a folder or a phone"], ["Work out", "quality, look-alikes,", "people, captions"], ["Sort", "fold, compare,", "throw away"], ["Annotate", "stars, labels,", "texts, names"]]
+for i, s in enumerate(steps):
+    d.box(30 + i * 210, 40, 170, 80, s)
+    if i: d.arrow(30 + i * 210 - 40, 80, 30 + i * 210 - 3, 80)
+steps2 = [["Publish", "the chosen photos", "to Immich"], ["Develop", "in darktable", "or another program"]]
+for i, s in enumerate(steps2):
+    d.box(240 + i * 210, 180, 170, 80, s)
+d.arrow(745, 120, 745, 220); d.arrow(745, 220, 623, 220)
+d.arrow(450, 220, 413, 220)
+d.box(30, 180, 170, 80, ["Verify", "the drive,", "now and then"], dashed=True)
+d.save("workflow")
+
+# 2. What an import does to one file
+d = D(860, 330, "What an import does to one file")
+d.box(30, 40, 150, 70, ["Source", "card, folder, phone"])
+d.box(250, 40, 150, 70, ["Copy", "to the working drive"])
+d.box(470, 40, 150, 70, ["Read back", "from the drive"])
+d.box(690, 40, 140, 70, ["Compare", "SHA-256 checksums"])
+d.arrow(180, 75, 247, 75); d.arrow(400, 75, 467, 75); d.arrow(620, 75, 687, 75)
+d.box(690, 170, 140, 70, ["Imported", "listed in the folder"], strong=True)
+d.arrow(760, 110, 760, 167, label=None); d.text(772, 143, ["same"], anchor="start", small=True, color=LINE)
+d.box(470, 170, 150, 70, ["Not imported", "the copy is refused"])
+d.arrow(700, 110, 590, 167); d.text(610, 135, ["different"], anchor="end", small=True, color=LINE)
+d.box(250, 170, 370 - 220 + 0, 70, ["Import stops", "after three in a row"], dashed=True)
+d.arrow(467, 205, 403, 205, dashed=True)
+d.box(30, 250, 590, 60, ["Deleted from the source", "only if you ticked the box, the copy was verified, and the original has not changed"], dashed=True)
+d.arrow(690, 225, 623, 270, dashed=True)
+d.save("import")
+
+# 3. Layout of the drive
+d = D(860, 400, "How the working drive is laid out")
+d.box(30, 30, 800, 340, [], fill=SOFT)
+d.text(50, 56, ["Working drive"], bold_first=True, anchor="start")
+d.box(50, 75, 250, 270, [])
+d.text(70, 100, [".rangee/"], bold_first=True, anchor="start")
+d.text(70, 126, ["index of all folders", "queue of albums to process", "what was taken from each phone"], anchor="start", small=True)
+d.text(70, 210, ["Only a copy: rebuilt from", "the folders when they differ."], anchor="start", small=True, color=LINE)
+d.box(330, 75, 480, 270, [])
+d.text(350, 100, ["2026/2026-06 Concert Paris/"], bold_first=True, anchor="start")
+d.box(350, 115, 200, 60, ["DSCF1234.JPG", "DSCF1234.xmp"], fill=SOFT)
+d.box(350, 190, 200, 60, ["raw/", "DSCF1234.RAF"], fill=SOFT)
+d.box(580, 115, 210, 210, [], fill=SOFT, strong=True)
+d.text(600, 140, [".rangee/"], bold_first=True, anchor="start")
+d.text(600, 166, ["database of this folder", "SHA256SUMS", "previews", "trash"], anchor="start", small=True)
+d.text(600, 262, ["Each folder stands alone:", "it can be checked and read", "without the rest."], anchor="start", small=True, color=LINE)
+d.arrow(580, 280, 303, 280, dashed=True, label="copied into the index")
+d.save("drive")
+
+# 4. Processing queue
+d = D(860, 330, "The queue of albums to process")
+d.box(30, 40, 225, 70, ["Import page", "three boxes"])
+d.box(30, 140, 225, 70, ["Menu of an album", "Work out, Work out again"])
+d.box(290, 70, 200, 110, [], strong=True)
+d.text(390, 96, ["Queue"], bold_first=True)
+d.text(390, 120, ["one line per album,", "kept on the drive,", "reordered or paused"], small=True)
+d.arrow(255, 85, 287, 105); d.arrow(255, 165, 287, 145)
+jobs = [["1. Quality and look-alikes", "stars, groups"], ["2. Find people", "faces, grouped by person"], ["3. Describe photos", "caption and keywords, by Ollama"]]
+for i, j in enumerate(jobs):
+    d.box(580, 30 + i * 90, 250, 65, j)
+    d.arrow(490, 125, 577, 62 + i * 90)
+d.text(30, 270, ["Nothing is worked out unless it was asked for.", "Describing needs quality and look-alikes: photos that look alike share one description."], anchor="start", small=True, color=LINE)
+d.save("queue")
+
+# 5. Working drive, copies, publishing
+d = D(860, 330, "The working drive, its copies and where photos are published")
+d.box(320, 120, 220, 90, ["Working drive", "every photo, verified,", "the only one Rangée writes to"], strong=True)
+d.box(30, 30, 200, 80, ["Card, folder,", "phone or camera"])
+d.arrow(230, 85, 317, 140); d.text(285, 96, ["import"], anchor="start", small=True, color=LINE)
+d.box(630, 30, 200, 80, ["Immich server", "the photos you chose"])
+d.arrow(540, 140, 627, 85); d.text(575, 96, ["publish"], anchor="end", small=True, color=LINE)
+d.box(30, 220, 200, 80, ["Second drive or NAS", "readable copy — planned"], dashed=True)
+d.arrow(317, 190, 233, 245, dashed=True)
+d.box(630, 220, 200, 80, ["Online storage", "encrypted backup — planned"], dashed=True)
+d.arrow(540, 190, 627, 245, dashed=True)
+d.box(310, 250, 240, 50, ["Commons, Pixelfed — planned"], dashed=True)
+d.arrow(430, 210, 430, 247, dashed=True)
+d.save("copies")
+
+if language == "texts":
+    print("\n".join(dict.fromkeys(texts)))

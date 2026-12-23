@@ -1,0 +1,676 @@
+# Rangée
+
+Kopiëren, verifiëren, terugvinden.
+
+## Inhoud
+
+- [Waarvoor Rangée dient](#waarvoor-rangée-dient)
+- [Gebruikte woorden](#gebruikte-woorden)
+- [Een typische werkwijze](#een-typische-werkwijze)
+- [De werkschijf kiezen](#de-werkschijf-kiezen)
+- [Importeren](#importeren)
+- [Taken, en afsluiten terwijl ze lopen](#taken-en-afsluiten-terwijl-ze-lopen)
+- [Bladeren](#bladeren)
+- [Foto’s sorteren](#fotos-sorteren)
+- [Wat Rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent)
+- [Personen](#personen)
+- [Plaatsen en de landkaart](#plaatsen-en-de-landkaart)
+- [Camera’s](#cameras)
+- [Zoeken](#zoeken)
+- [Andere software](#andere-software)
+- [Publiceren naar Immich](#publiceren-naar-immich)
+- [Verifiëren, en de gezondheid van schijven](#verifiëren-en-de-gezondheid-van-schijven)
+- [Hoe foto’s op de schijf worden opgeborgen](#hoe-fotos-op-de-schijf-worden-opgeborgen)
+- [Privacy en het netwerk](#privacy-en-het-netwerk)
+- [Instellingen](#instellingen)
+- [Toetsenbord](#toetsenbord)
+- [Wat waar werkt](#wat-waar-werkt)
+- [Nog niet aanwezig](#nog-niet-aanwezig)
+
+## Waarvoor Rangée dient
+
+Rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera,
+zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het
+origineel, en helpt u daarna om ze terug te vinden, te sorteren en te
+publiceren.
+
+Het berust op een paar keuzes:
+
+- **Uw foto’s blijven van u, en blijven leesbaar.** Het zijn gewone
+  bestanden in gewone mappen, genoemd naar datum en album. U hebt Rangée
+  niet nodig om iets te openen, te verplaatsen of te controleren.
+- **Een kopie telt pas als ze bewezen is.** Elk bestand wordt opnieuw van
+  de schijf gelezen en met het origineel vergeleken voordat Rangée zegt dat
+  het is geïmporteerd, en voordat er iets van de kaart wordt verwijderd.
+- **De schijf is op zichzelf compleet.** Alles wat Rangée over uw foto’s
+  weet, wordt op de schijf bewaard, naast de foto’s. De computer bewaart
+  alleen voorkeuren. Sluit de schijf op een andere computer aan en alles
+  is er.
+- **Originelen worden nooit gewijzigd.** Wat u over een foto zegt, komt in
+  een klein standaardbestand ernaast.
+- **Niets verlaat de computer tenzij u erom vraagt.** Gezichten, kwaliteit
+  en beschrijvingen worden op deze computer berekend. De uitzonderingen
+  staan onder [Privacy en het netwerk](#privacy-en-het-netwerk).
+- **Niets wordt achter uw rug verwijderd.** Foto’s gaan naar een prullenbak
+  waaruit u ze kunt terughalen; die legen is de enige manier waarop Rangée
+  een foto verwijdert.
+
+Rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
+
+## Gebruikte woorden
+
+- **Werkschijf**: de map die uw foto’s bevat. Dat kan een externe schijf
+  zijn, een map van deze computer of een netwerkmap.
+- **Bron**: waar foto’s vandaan komen: een geheugenkaart, een telefoon of
+  een camera die via USB is aangesloten, of een willekeurige map.
+- **Album**: een groep foto’s met een naam, die een map op de schijf is.
+  Foto’s zonder album worden per dag opgeborgen.
+- **Foto**: een afbeelding met al haar bestanden. Een raw-bestand en de
+  JPEG met dezelfde naam zijn één foto.
+- **Controlesom**: een vingerafdruk van de inhoud van een bestand. Twee
+  bestanden met dezelfde controlesom zijn gelijk.
+- **Prullenbak**: een verborgen map waarin verwijderde foto’s wachten tot u
+  die leegt.
+- **Taken**: het paneel onderaan het venster dat toont wat Rangée doet,
+  heeft gedaan en nog te doen heeft.
+
+## Een typische werkwijze
+
+![Een typische werkwijze](workflow.svg)
+
+1. Sluit de werkschijf en de geheugenkaart aan.
+2. Vink op de pagina Importeren de dagen aan die u wilt importeren en geef
+   een albumnaam aan de dagen die bij elkaar horen.
+3. Druk op Importeren. Elk bestand wordt gekopieerd en geverifieerd;
+   daarna wordt, als u dat hebt gevraagd, van de kaart verwijderd wat is
+   geverifieerd.
+4. Rangée berekent de kwaliteit van de foto’s, groepeert de foto’s die op
+   elkaar lijken, zoekt gezichten en kan bijschriften schrijven, zoals
+   aangevinkt op de pagina Importeren.
+5. Open het album. Vouw de gelijkende foto’s samen om alleen de beste van
+   elke groep te zien, vergelijk de foto’s die dicht bij elkaar liggen
+   naast elkaar, en markeer de slechte voor de prullenbak.
+6. Geef sterren, kleurlabels, een titel, een bijschrift en trefwoorden.
+   Geef de personen een naam.
+7. Ontwikkel de raw-bestanden in darktable of een ander programma; Rangée
+   toont de bewerkte kopie.
+8. Publiceer de gekozen foto’s naar uw Immich-server.
+9. Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en
+   met zijn controlesom vergeleken.
+
+## De werkschijf kiezen
+
+De startpagina toont de schijven die Rangée kent, de aangesloten bronnen,
+en de publicatieplaats zodra er een is ingesteld.
+
+- **De werkschijf kiezen** vraagt om een map. Rangée maakt er een verborgen
+  map `.rangee` in aan en wijzigt verder niets van wat er al staat.
+- De schakelaar op de kaart van een schijf maakt er de **actieve
+  werkschijf** van, waar imports naartoe gaan. Uitzetten verandert niets op
+  de schijf en werpt die niet uit.
+- De kaart van een schijf toont de grootte, de vrije ruimte, de nieuwste
+  foto’s en de gezondheid. Met knoppen werpt u de schijf uit, opent u de
+  gezondheidsrapporten, of verwijdert u de schijf uit de lijst (er wordt
+  niets op de schijf verwijderd).
+- Een netwerkmap moet eerst in het bestandsbeheer worden verbonden; Rangée
+  kan die daarna met één klik opnieuw verbinden. Een netwerkmap is trager,
+  en de databases erin kunnen beschadigd raken als de verbinding wegvalt
+  terwijl Rangée schrijft.
+- Zolang Rangée op een schijf werkt, laat het daar een markering achter met
+  de naam van de computer. Een schijf die door een andere computer is
+  gemarkeerd, wordt niet vanzelf geopend: Rangée zegt welke computer en
+  sinds wanneer, en vraagt het voordat de schijf toch wordt gebruikt. Zo
+  kunnen twee computers niet tegelijk op dezelfde netwerkschijf werken.
+
+## Importeren
+
+### Van een kaart of een map
+
+Een bron is een volume met een map `DCIM`, of een map die u kiest, met de
+submappen erbij. Elk bestand wordt gekopieerd, opnieuw van de schijf gelezen
+en met een SHA-256-controlesom vergeleken voordat het als geïmporteerd telt.
+Een import stopt zodra de schijf een bestand weigert, of wanneer drie
+kopieën op een rij anders terugkomen dan hun bron.
+
+![Wat een import met één bestand doet](import.svg)
+
+### Van een telefoon of een camera via USB
+
+Het apparaat verschijnt op de startpagina en bij de bronnen van de pagina
+Importeren. Een telefoon moet ontgrendeld zijn, met "Foto’s overzetten"
+(PTP) gekozen als USB-gebruik. De afbeeldingsmappen worden getoond, elk met
+een vakje: de cameramap van een telefoon is bij het begin aangevinkt. Wat
+van een apparaat is gehaald, wordt op de werkschijf onthouden, zodat de
+volgende keer alleen wordt getoond wat nieuw is. Bestanden worden
+gekopieerd, geverifieerd en verwijderd volgens de regels van een
+geheugenkaart.
+
+Nog niet: films van een apparaat tonen geen voorbeeld voordat ze zijn
+geïmporteerd, en een gestopte import van een apparaat begint niet vanzelf
+opnieuw.
+
+### Kiezen wat u importeert
+
+- De bron wordt getoond als **één regel per dag en plaats**, met een paar
+  van de foto’s. De lijst kan worden geordend op datum en dan plaats, of op
+  plaats en dan datum.
+- Vink de regels aan die u wilt importeren door erop te klikken of eroverheen
+  te slepen.
+- Typ een **albumnaam** en klik dan op de regels die erin horen. Regels met
+  dezelfde naam delen het album; regels zonder album worden per dag
+  opgeborgen.
+- Onder de albumnaam staan drie optionele velden voor een **titel, een
+  bijschrift en trefwoorden**. Ze worden op elke foto geschreven die in dat
+  album wordt geïmporteerd. Foto’s die al op de schijf staan blijven zoals
+  ze zijn.
+- Regels die **al geïmporteerd** zijn, melden dat, en wanneer. Een bestand
+  waarvan de inhoud al op de schijf staat, wordt niet opnieuw gekopieerd;
+  dezelfde kaart twee keer importeren kan dus geen kwaad. Een foto in de
+  prullenbak van een album telt als geïmporteerd totdat die prullenbak
+  wordt geleegd.
+
+### Na de import
+
+Drie vakjes bovenaan de pagina Importeren bepalen wat er uit de foto’s
+wordt berekend zodra ze zijn geïmporteerd: **Kwaliteit en gelijkende
+foto’s**, **Foto’s beschrijven**, **Personen zoeken**. Beschrijven heeft
+het eerste nodig. Hun beginstand wordt in de instellingen bepaald. Er wordt
+niets berekend tenzij een vakje is aangevinkt; oudere albums worden via hun
+menu verwerkt. Zie
+[Wat Rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent).
+
+### Van de bron verwijderen
+
+De lopende import toont een vakje, "Bestanden van de bron verwijderen
+zodra ze zijn gekopieerd en geverifieerd". Het kan worden aan- of
+uitgevinkt totdat de import eindigt. Een bestand wordt alleen verwijderd
+als de kopie is geverifieerd en het origineel sindsdien niet is gewijzigd.
+Na een gestopte of geannuleerde import wordt niets verwijderd, en bij een
+bron die tegen schrijven is beveiligd wordt de keuze niet aangeboden.
+
+## Taken, en afsluiten terwijl ze lopen
+
+Het paneel Taken, onderaan het venster, toont elke taak met de voortgang,
+de verstreken tijd, de resterende tijd en wanneer ze klaar zou moeten zijn.
+Een taak kan worden gestopt; wat al is gedaan blijft gedaan. Het Logboek
+ernaast vermeldt bestand voor bestand wat er is gebeurd.
+
+Albums die op verwerking wachten, vormen in hetzelfde paneel een wachtrij,
+één regel per album. Met pijlen zet u een album eerder of later, een knop
+pauzeert het, en een andere stopt wat er voor dat album nog te doen is. De
+wachtrij wordt op de schijf bewaard.
+
+![De wachtrij van te verwerken albums](queue.svg)
+
+Als u afsluit terwijl een taak loopt, vraagt Rangée eerst:
+
+- **Niet afsluiten.**
+- **Afsluiten en de taken stoppen**: de volgende keer gaat er niets verder,
+  en de wachtrij van albums wordt geleegd.
+- **Afsluiten en bij de volgende start hervatten**: een import, een
+  verificatie en de albums die wachten gaan verder waar ze waren gestopt,
+  de volgende keer dat hun werkschijf wordt geopend.
+
+## Bladeren
+
+### Het linkerpaneel
+
+Het toont de schijf per map, album, datum, plaats, persoon, trefwoord en
+camera, plus de Tijdlijn en de Landkaart. Een album met meerdere mappen is
+een boom: het album, dan de jaren, maanden en dagen ervan.
+
+### Het locatieveld
+
+Bovenaan het venster. Typ een deel van een albumnaam, een datum zoals
+`2026-08`, een zoekopdracht, of een opdracht zoals `import`, en druk op
+Enter. Terug en vooruit werken zoals in een webbrowser, en voor elke pagina
+kan een bladwijzer worden gemaakt.
+
+### De Tijdlijn
+
+Alle foto’s van de schijf op één pagina, de nieuwste eerst. De eerste foto
+van elke dag draagt de datum. Miniaturen worden gelezen naarmate de pagina
+ze bereikt, zodat een schijf met tienduizenden foto’s even snel opent als
+een kleine.
+
+### De lijst met foto’s
+
+- Foto’s worden getoond als een raster van afbeeldingen; een schuifregelaar
+  bepaalt hun grootte.
+- Als u een foto aanwijst, ziet u de grootte, de datum, het album en
+  wanneer de foto voor het laatst is geverifieerd.
+- Het vinkje rechtsonder op een foto selecteert die naast de al
+  geselecteerde. Zodra er meerdere zijn geselecteerd, voegt een klik op een
+  andere foto die toe en haalt een klik op een geselecteerde foto die weg.
+  Esc deselecteert ze allemaal.
+- Een dubbelklik opent de foto: in Rangée, of in het programma dat in de
+  instellingen is gekozen.
+
+### Eén foto
+
+De weergave toont de foto zo groot als het venster. De pijlen gaan naar de
+vorige en de volgende foto; Ctrl en het muiswiel, of twee vingers op een
+touchpad, vergroten de foto. Een video opent op dezelfde manier, met een
+afspeelknop en een tijdbalk: Spatie speelt af of pauzeert.
+
+### Het rechterpaneel
+
+Ctrl+I toont wat bekend is over de geselecteerde foto’s: naam, formaten,
+grootte, datums, album, positie met een kleine kaart, wat de camera heeft
+geschreven (camera, objectief, belichting), wat Rangée heeft berekend, en
+de velden die u kunt invullen.
+
+## Foto’s sorteren
+
+### Sterren en kleurlabels
+
+De toetsen 0 tot en met 5 geven de geselecteerde foto’s dat aantal sterren.
+F1 tot en met F5 geven een kleurlabel (rood, geel, groen, blauw, paars);
+dezelfde toets haalt het weer weg. Beide werken in de lijst, in de weergave
+en bij het vergelijken.
+
+### Titel, bijschrift en trefwoorden
+
+Het rechterpaneel heeft voor elk een veld, dat wordt bewaard wanneer u op
+Enter drukt of het veld verlaat, voor één foto of voor meerdere tegelijk.
+Trefwoorden typt u met komma’s ertussen. Het linkerpaneel toont elk
+trefwoord dat in gebruik is.
+
+### Naast elkaar vergelijken
+
+Als er 2 tot 16 foto’s zijn geselecteerd, toont de toets C of de knop
+Vergelijken ze samen.
+
+- Het muiswiel, de toetsen `+` en `-`, of de knoppen erboven vergroten en
+  verkleinen; `*` toont weer hele foto’s. Slepen verplaatst.
+- Als **Samen vergroten en verplaatsen** aan staat, volgen alle foto’s de
+  foto die u bedient. Zet het uit om er één apart te bedienen.
+- Een klik kiest een foto, wat aan het kader te zien is: sterren, labels
+  en Delete werken op die foto.
+- Esc gaat terug naar de lijst.
+
+### Weggooien, in twee stappen
+
+1. Delete of Backspace **markeert** de geselecteerde foto’s: een rood kader
+   en een prullenbakpictogram. Dezelfde toets heft de markering op.
+2. **Naar prullenbak verplaatsen** verplaatst alle gemarkeerde foto’s, elk
+   met al haar bestanden, naar de prullenbak van hun album.
+
+De prullenbakknop van een album toont wat de prullenbak bevat, zet foto’s
+terug zoals ze waren, en leegt de prullenbak. De prullenbak legen is de
+enige manier waarop Rangée een foto van de schijf verwijdert.
+
+### Albums
+
+Met een rechterklik in de albumlijst maakt u een nieuw album, hernoemt u er
+een, of verwijdert u er een nadat Rangée het heeft gevraagd. Een verwijderd
+album wordt niet gewist: de map ervan gaat naar de prullenbak van de
+schijf. Foto’s die uit de lijst naar een album worden gesleept, gaan
+daarheen met al hun bestanden; afbeeldingsbestanden die van elders naar een
+album worden gesleept, worden erin geïmporteerd.
+
+## Wat Rangée uit foto’s berekent
+
+Op een album kunnen drie taken lopen. Elke taak wordt gevraagd op de pagina
+Importeren, of later via het menu van een album.
+
+### Kwaliteit en gelijkende foto’s
+
+Elke foto wordt gemeten op een verkleinde afbeelding: hoe scherp ze is,
+hoeveel ervan te licht of te donker is, en, als er een gezicht wordt
+gevonden, hoe scherp de ogen zijn en hoe breed de glimlach. De foto’s van
+een album worden daarna met elkaar vergeleken en krijgen 1 tot 5 sterren,
+de beste altijd 5.
+
+- Deze sterren worden als vijf sterren getekend, eerst gevuld en dan hol
+  (★★★★☆). Ze wijken voor de sterren die u geeft, die zonder de holle
+  worden getekend (★★★★).
+- Foto’s van één album waarvan de afbeeldingen bijna gelijk zijn, vormen
+  een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn
+  (`≈ 7`).
+- Een knop boven de foto’s **vouwt** de groepen samen: alleen de beste
+  van elke groep wordt getoond. Een klik op het aantal toont de hele groep.
+- De instellingen hebben een schuifregelaar voor hoe sterk foto’s op elkaar
+  moeten lijken.
+
+### Personen zoeken
+
+In elke foto worden gezichten gezocht, en bewaard om ze per persoon te
+groeperen. Zie [Personen](#personen).
+
+### Foto’s beschrijven
+
+Een model dat afbeeldingen kan zien, schrijft voor elke foto een bijschrift
+(één feitelijke zin) en hooguit tien trefwoorden. Rangée heeft zelf niet
+zo’n model: het vraagt het aan [Ollama](https://ollama.com), een apart
+programma dat modellen op deze computer uitvoert. De instellingen tonen de
+modellen van Ollama die een afbeelding kunnen bekijken.
+
+- Alleen een leeg bijschrift en lege trefwoorden worden ingevuld: wat u
+  hebt getypt wordt nooit vervangen.
+- Foto’s die op elkaar lijken krijgen één beschrijving, geschreven voor de
+  scherpste.
+- Het rechterpaneel noemt het model dat een tekst heeft geschreven. Een
+  tekst die u hebt gewijzigd, is vanaf dan van u.
+- De toets D, of de knop Beschrijven, beschrijft de geselecteerde foto’s
+  meteen.
+
+### Vragen, opnieuw doen, wissen
+
+- Het menu van een album heeft **Berekenen**, **Opnieuw berekenen** en
+  **Wissen**, elk met de drie taken. Het menu van een foto heeft de laatste
+  twee.
+- **Wissen** haalt weg wat Rangée heeft berekend en bewaart wat u hebt
+  gezegd: uw sterren, de teksten die u hebt getypt, de gezichten die u een
+  naam hebt gegeven.
+- Het rechterpaneel heeft een regel voor elke taak: het resultaat, "Niet
+  berekend", "Wacht op verwerking", "Gepauzeerd", of "Bezig met verwerken"
+  met het tijdstip waarop het klaar zou moeten zijn. Een rechterklik op een
+  wachtende regel biedt **Dit album eerst verwerken** aan.
+
+## Personen
+
+Het linkerpaneel heeft een sectie Personen: de personen die u een naam hebt
+gegeven, dan de groepen gezichten die op één persoon lijken en die nog
+niemand een naam heeft gegeven, dan de gezichten zonder gelijke, dan de
+gezichten die u terzijde hebt gelegd.
+
+Een regel opent een pagina met de gezichten:
+
+- **Naam opslaan** geeft de getypte naam aan de geselecteerde gezichten, of
+  aan alle gezichten op de pagina als er geen is geselecteerd. Door de naam
+  van iemand anders te geven worden de twee één persoon.
+- Gezichten die lijken op iemand die u een naam hebt gegeven, worden op de
+  pagina van die persoon getoond met een "?". Niets krijgt een naam zonder
+  u: **Ja, dat klopt** geeft ze de naam, **Nee, dat klopt niet** stuurt ze
+  voorgoed terug.
+- **Terzijde leggen** is voor wat geen gezicht is, of voor personen die u
+  geen naam wilt geven; **Terugnemen** maakt dat ongedaan.
+- **Foto’s** toont de foto’s van de persoon.
+- Een rechterklik op een gezicht biedt hetzelfde aan, plus **De foto tonen**
+  en **De foto markeren voor de prullenbak**.
+- Een rechterklik op een regel van de sectie Personen biedt **Hernoemen…**,
+  **Samenvoegen met…** en de rest aan voor alle gezichten ervan.
+
+Wat u zegt wordt meteen gebruikt: elk gezicht dat u een naam geeft of
+bevestigt, maakt de volgende voorstellen voor die persoon beter.
+
+Beperkingen: twee personen die op elkaar lijken kunnen in één groep
+terechtkomen; een gezicht dat ver weg is, verborgen is of van achteren is
+gezien, wordt niet gevonden; een foto die naar een ander album is
+verplaatst, wordt daar opnieuw bekeken, en de namen van de gezichten erop
+gaan verloren.
+
+## Plaatsen en de landkaart
+
+- Als een foto vermeldt waar ze is gemaakt, vraagt Rangée een
+  plaatsnamendienst om de naam van de plaats, en bergt het de foto op onder
+  land, stad en wijk.
+- De **Landkaart** toont de foto’s waar ze zijn gemaakt. Foto’s die dicht
+  bij elkaar liggen delen een cirkel die zegt met hoeveel ze zijn; een klik
+  opent de plaats.
+- Een foto **zonder positie** krijgt bij het importeren de positie van de
+  foto die er in tijd het dichtst bij ligt (standaard hooguit een uur), en
+  wordt gemarkeerd als foto met een geleende positie.
+- Foto’s die al op de schijf staan en er een zouden kunnen lenen, staan
+  onder **Kunnen lenen**: accepteer voor alle of één voor één, weiger, of
+  stel de positie in door coördinaten of een plaatsnaam te typen.
+- Posities worden in de eigen bestanden van Rangée geschreven, nooit in de
+  foto’s.
+
+## Camera’s
+
+Bij het importeren bewaart Rangée wat elke foto vermeldt over de camera,
+het objectief, de brandpuntsafstand, het diafragma, de belichtingstijd, de
+ISO en de flits. Het linkerpaneel heeft een sectie Camera’s: elke camera
+met haar foto’s; zo worden foto’s van een telefoon onderscheiden van die
+van een camera. Albums die zijn geïmporteerd voordat dit werd bewaard,
+worden één keer gelezen, wanneer hun schijf wordt geopend.
+
+## Zoeken
+
+Typ in het locatieveld. Meerdere termen beperken het resultaat: een foto
+moet aan alle termen voldoen.
+
+- `stars:4` (precies 4), `stars:4+` (4 of meer), `stars:0` (geen).
+- `label:red`, of `yellow`, `green`, `blue`, `purple`, `none`.
+- `person:Lou`, of `person:"Sarah B."`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `iso:400`, `iso:3200+`, `iso:100-400`.
+- `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `kind:video` voor alleen video’s, `kind:photo` voor al het andere.
+- Gewone woorden vinden de foto’s die het woord als trefwoord hebben, of in
+  hun titel, hun bijschrift of de naam van iemand die erop staat.
+  Aanhalingstekens houden meerdere woorden bij elkaar.
+
+Een zoekopdracht is een pagina als elke andere: er kan een bladwijzer voor
+worden gemaakt.
+
+## Andere software
+
+### Een foto elders openen
+
+In de instellingen kiest u wat een dubbelklik doet, en welk geïnstalleerd
+programma een raw-bestand ontwikkelt, een foto bewerkt of een foto toont.
+
+### XMP-bestanden
+
+Wat u over een foto zegt (sterren, kleurlabel, titel, bijschrift,
+trefwoorden, namen van personen) wordt bewaard in een standaard XMP-bestand
+ernaast, dat andere software kan lezen. Als een ander programma zijn eigen
+XMP-bestand voor een foto bijhoudt, toont het rechterpaneel wat daarin
+staat, en een instelling bepaalt wat Rangée ermee doet: aanvullen wat de
+foto niet heeft, het nieuwste bestand laten winnen, of alleen tonen. Rangée
+schrijft nooit in het bestand van het andere programma.
+
+### Bewerkte kopieën
+
+Een kopie die door een ander programma is geëxporteerd, wordt bij haar foto
+gegroepeerd als ze in `exported/` of `darktable_exported/` binnen de map
+van de foto staat en de naam van de foto heeft. De weergave toont eerst de
+bewerkte kopie; de toets E gaat naar de volgende versie, met de foto van de
+camera als laatste.
+
+### Renderen met darktable
+
+Als darktable bewerkingen voor een foto bijhoudt en er geen kopie is
+geëxporteerd, heeft de weergave een knop die darktable om een JPEG op
+volledige grootte met die bewerkingen vraagt. Uw darktable, de instellingen
+en de bestanden ervan blijven onaangeroerd.
+
+## Publiceren naar Immich
+
+Rangée kan foto’s naar een [Immich](https://immich.app/)-server van u
+sturen. Er wordt niets verzonden tenzij u op Publiceren drukt en bevestigt.
+
+### Instellen
+
+Geef in de instellingen, onder Publiceren, het adres van de server op en
+een sleutel die in Immich is gemaakt, in de instellingen van uw account.
+Geef de sleutel deze rechten en geen andere:
+
+- `asset.upload`: vraagt de server welke bestanden die al heeft, en
+  verzendt de andere.
+- `album.read`: zoekt het album dat u hebt genoemd.
+- `album.create`: maakt dat album aan als er geen met die naam is.
+- `albumAsset.create`: zet de verzonden foto’s in het album.
+- `stack.create`: stapelt het raw-bestand onder zijn afbeelding.
+- `asset.read`, `asset.view`, `asset.statistics`: optioneel, zodat de
+  startpagina de nieuwste foto’s van de server kan tonen en tellen.
+
+**Opslaan** zet de sleutel in de sleutelbos van de computer, nooit op de
+schijf met de foto’s. **Testen** vraagt de server of die de sleutel
+aanneemt. **Vergeten** haalt de sleutel uit de sleutelbos.
+
+### Publiceren
+
+Selecteer foto’s en druk op Publiceren, of kies "Publiceren…" in het menu
+van een album. Een venster vraagt in welk album van Immich ze moeten komen
+(leeg voor alleen de tijdlijn) en of ook de raw-bestanden moeten worden
+verzonden. Met elk bestand gaat mee wat u over de foto hebt gezegd: het
+bijschrift, de sterren, de trefwoorden en de namen van de personen.
+
+Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Een
+gepubliceerde foto draagt een "↑", en het rechterpaneel heeft een link naar
+de foto op de server.
+
+Beperkingen: video’s worden niet verzonden; wat u wijzigt nadat een foto is
+verzonden, wordt niet opnieuw verzonden; een foto die aan de ene kant is
+verwijderd, wordt aan de andere kant niet verwijderd. Dit is alleen
+gecontroleerd met een vervangende server, nog niet met een echte
+Immich-server.
+
+## Verifiëren, en de gezondheid van schijven
+
+### Verifiëren
+
+**De schijf verifiëren** leest elk bestand opnieuw en vergelijkt het met de
+controlesom die bij het importeren is vastgelegd. Beschadigde, ontbrekende
+en onbekende bestanden worden in het Logboek vermeld. Een hele schijf duurt
+uren; een controle kan worden gestopt en hervat, of tot één album worden
+beperkt.
+
+### Gezondheid van de werkschijf
+
+Wanneer de schijf wordt geopend, en daarna elk uur, leest Rangée wat de
+schijf over zichzelf meldt en toont het dat op de kaart van de schijf. Het
+waarschuwt wanneer de schijf een naderend defect meldt, wanneer ze meer
+beschadigde gebieden heeft dan voorheen, of wanneer de laatste zelftest een
+fout vond, en opnieuw vóór een import naar die schijf.
+
+### Gezondheidsrapporten
+
+De thermometer op de kaart van een schijf opent de rapporten ervan en maakt
+een nieuw rapport. Voor een werkschijf is dat het volledige rapport van de
+schijf (het systeem vraagt om het beheerderswachtwoord). Een geheugenkaart
+geeft geen gezondheidsgegevens en wordt daarom gelezen: alle bestanden
+erop, of de hele kaart. Het rapport meldt wat niet kon worden gelezen en de
+leessnelheid. Er wordt niets op de kaart geschreven.
+
+## Hoe foto’s op de schijf worden opgeborgen
+
+![Hoe de werkschijf is ingedeeld](drive.svg)
+
+Foto’s worden opgeborgen op de datum waarop ze zijn gemaakt:
+
+- Geen album: `2026/2026-06/2026-06-22/`
+- Album dat op één dag is gemaakt: `2026/2026-06 Concert Paris/`
+- Album over meerdere dagen van één maand:
+  `2026/2026-06 Concert Paris/2026-06-22/`
+- Album over meerdere maanden van één jaar:
+  `2026/Concert Paris/2026-06/2026-06-22/`
+- Album over meerdere jaren: `Concert Paris/2026/2026-06/2026-06-22/`
+
+Eén naam is één album op de hele schijf. Een album dat er een dag, een
+maand of een jaar bij krijgt, verandert vanzelf van map. De bestandsnamen
+van de camera blijven behouden.
+
+In elke map gaan raw-bestanden naar een submap `raw/`, zodat de map zelf de
+JPEG’s toont wanneer u er zonder Rangée in bladert:
+
+```
+2026/2026-06 Concert Paris/
+    DSCF1234.JPG
+    DSCF1234.xmp
+    raw/
+        DSCF1234.RAF
+    .rangee/
+        SHA256SUMS
+```
+
+### Zonder Rangée
+
+Elke fotomap bevat een verborgen map `.rangee` met een eigen database en
+een bestand `SHA256SUMS`. Een map kan zonder enig ander hulpmiddel worden
+gecontroleerd:
+
+```
+cd "2026/2026-06 Concert Paris/.rangee"
+sha256sum -c SHA256SUMS
+```
+
+De map `.rangee` in de hoofdmap van de schijf bevat een index van alle
+mappen. Het is slechts een kopie: Rangée bouwt die opnieuw op uit de mappen
+wanneer ze afwijken.
+
+## Privacy en het netwerk
+
+Rangée werkt zonder netwerk, met deze uitzonderingen:
+
+- **Plaatsnamen.** De posities van foto’s, afgerond op ongeveer een
+  kilometer, worden naar een plaatsnamendienst gestuurd (standaard
+  OpenStreetMap Nominatim), die antwoordt met de naam van elke plaats. Elke
+  plaats wordt één keer opgevraagd. Laat het adres in de instellingen leeg
+  om niets te versturen.
+- **De landkaart.** De afbeeldingen van de landkaart worden gedownload van
+  de tegelserver van OpenStreetMap, die zo te weten komt welke gebieden
+  worden bekeken.
+- **Publiceren**, wanneer u erom vraagt.
+- **Beschrijven**, alleen als u het adres van Ollama op een andere computer
+  instelt: de foto’s worden dan verkleind daarheen gestuurd.
+
+Gezichten worden gevonden door modellen die in Rangée zijn ingebouwd: er
+wordt niets verstuurd en niets gedownload. Er wordt nooit een foto
+verstuurd om een plaats te benoemen of een kaart te tekenen.
+
+## Instellingen
+
+- **Algemeen**: licht of donker thema; de taal (Engels, Frans, Duits,
+  Spaans, Italiaans, Nederlands), toegepast bij de volgende start; wat er
+  gebeurt met wat andere software heeft geschreven; wat een dubbelklik doet
+  en welke programma’s foto’s openen.
+- **Importeren**: of een import begint met het bewaren of het verwijderen
+  van de bestanden van de bron; geluiden wanneer een import klaar is of een
+  taak op een probleem stuit.
+- **Plaatsen**: de plaatsnamendienst, met een knop die de gebruikelijke
+  terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel
+  minuten.
+- **Analyse**: welke vakjes bij het begin zijn aangevinkt op de pagina
+  Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
+  horen; het adres van Ollama, het model en de taal om in te schrijven.
+- **Publiceren**: het adres van Immich en de sleutel ervan.
+
+## Toetsenbord
+
+- Ctrl+L: locatieveld.
+- Alt+Links, Alt+Rechts: terug en vooruit.
+- Ctrl+I: het rechterpaneel.
+- 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
+- Delete of Backspace: markeren voor de prullenbak, of de markering
+  opheffen.
+- C: vergelijken. D: beschrijven. E: volgende versie van een bewerkte foto.
+- Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.
+- Links, Rechts: vorige en volgende foto. Esc: terug naar de lijst, of
+  deselecteren.
+- Bij het vergelijken: `+`, `-` en `*`.
+
+## Wat waar werkt
+
+Rangée draait op dit moment alleen op Linux. Wat het kan, hangt af van hoe
+het is geïnstalleerd.
+
+- **Gebouwd uit de broncode of geïnstalleerd uit het `.deb`-pakket**: alles
+  wat hier is beschreven, mits het systeem heeft waarop elke functie
+  steunt: libgphoto2 voor telefoons en camera’s, een sleutelbosdienst voor
+  het publiceren, `smartmontools` en `pkexec` voor volledige
+  gezondheidsrapporten, darktable voor het renderen, GStreamer-plug-ins
+  voor video’s.
+- **Flatpak**: het start en opent een werkschijf. Het kan niet importeren
+  van een telefoon of een camera, geen volledige gezondheidsrapporten
+  maken, geen hele geheugenkaart lezen, de programma’s van de computer niet
+  tonen, en niet renderen met darktable. De rest is op die manier nog niet
+  geprobeerd.
+- **macOS en Windows**: nog geen versie. Een overzetting is gepland.
+
+## Nog niet aanwezig
+
+![De werkschijf, de kopieën en waar foto’s worden gepubliceerd](copies.svg)
+
+Dit is gepland en nog niet gebouwd:
+
+- Een tweede schijf of een netwerkmap gelijk houden met de werkschijf.
+- Een versleutelde back-up naar online opslag.
+- Publiceren naar Wikimedia Commons en Pixelfed.
+- Trefwoorden in een boom ordenen.
+- Een lijst met objectieven onder elke camera.
+- Scripts, en Rangée door een assistent laten bedienen.

@@ -1,0 +1,672 @@
+# Rangée
+
+Copiare, verificare, ritrovare.
+
+## Indice
+
+- [A che cosa serve Rangée](#a-che-cosa-serve-rangée)
+- [Le parole usate qui](#le-parole-usate-qui)
+- [Un flusso di lavoro tipico](#un-flusso-di-lavoro-tipico)
+- [Scegliere l'unità di lavoro](#scegliere-lunità-di-lavoro)
+- [Importare](#importare)
+- [Le attività, e uscire mentre sono in corso](#le-attività-e-uscire-mentre-sono-in-corso)
+- [Sfogliare](#sfogliare)
+- [Fare la cernita delle foto](#fare-la-cernita-delle-foto)
+- [Ciò che Rangée calcola dalle foto](#ciò-che-rangée-calcola-dalle-foto)
+- [Persone](#persone)
+- [I luoghi e la mappa](#i-luoghi-e-la-mappa)
+- [Fotocamere](#fotocamere)
+- [Cercare](#cercare)
+- [Altri programmi](#altri-programmi)
+- [Pubblicare su Immich](#pubblicare-su-immich)
+- [La verifica, e la salute delle unità](#la-verifica-e-la-salute-delle-unità)
+- [Come sono archiviate le foto sull'unità](#come-sono-archiviate-le-foto-sullunità)
+- [La riservatezza e la rete](#la-riservatezza-e-la-rete)
+- [Impostazioni](#impostazioni)
+- [Tastiera](#tastiera)
+- [Che cosa funziona dove](#che-cosa-funziona-dove)
+- [Non c'è ancora](#non-cè-ancora)
+
+## A che cosa serve Rangée
+
+Rangée prende le foto da una scheda di memoria, da un telefono o da una
+fotocamera, le mette su un'unità dell'utente, dimostra che ogni copia è
+uguale al suo originale, e poi aiuta a ritrovarle, a farne la cernita e a
+pubblicarle.
+
+Si basa su poche scelte:
+
+- **Le foto restano dell'utente, e restano leggibili.** Sono file normali
+  in cartelle normali, denominate per data e per album. Non serve Rangée
+  per aprire, spostare o controllare qualcosa.
+- **Una copia conta solo quando è dimostrata.** Ogni file viene riletto
+  dall'unità e confrontato con il suo originale prima che Rangée lo dica
+  importato, e prima che qualcosa venga eliminato dalla scheda.
+- **L'unità è completa da sola.** Tutto ciò che Rangée sa delle foto è
+  conservato sull'unità, accanto a esse. Il computer conserva solo le
+  preferenze. Collegando l'unità a un altro computer, vi si ritrova
+  tutto.
+- **Gli originali non vengono mai modificati.** Ciò che si dice di una foto
+  va in un piccolo file standard accanto a essa.
+- **Nulla esce dal computer se non su richiesta.** Volti, qualità e
+  descrizioni vengono calcolati su questo computer. Le eccezioni sono
+  indicate in [La riservatezza e la rete](#la-riservatezza-e-la-rete).
+- **Nulla viene eliminato di nascosto.** Le foto vanno in un cestino da cui
+  si possono riprendere; svuotarlo è l'unico modo in cui Rangée elimina una
+  foto.
+
+Rangée è in una fase iniziale: versione 0.1.0, sviluppata e provata su
+Linux.
+
+## Le parole usate qui
+
+- **Unità di lavoro**: la cartella che contiene le foto. Può essere un
+  disco esterno, una cartella di questo computer o una cartella di rete.
+- **Sorgente**: il posto da cui provengono le foto: una scheda di memoria,
+  un telefono o una fotocamera collegati via USB, o una cartella qualsiasi.
+- **Album**: un gruppo di foto con un nome, che è una cartella sull'unità.
+  Le foto senza album vengono archiviate per giorno.
+- **Foto**: un'immagine con tutti i suoi file. Un file raw e il JPEG con lo
+  stesso nome sono un'unica foto.
+- **Somma di controllo**: un'impronta del contenuto di un file. Due file
+  con la stessa somma di controllo sono uguali.
+- **Cestino**: una cartella nascosta in cui le foto tolte aspettano finché
+  non lo si svuota.
+- **Attività**: il pannello in fondo alla finestra che mostra ciò che
+  Rangée sta facendo, ha fatto e ha in attesa.
+
+## Un flusso di lavoro tipico
+
+![Un flusso di lavoro tipico](workflow.svg)
+
+1. Collegare l'unità di lavoro e la scheda di memoria.
+2. Nella pagina Importa, spuntare i giorni da importare e dare un nome di
+   album a quelli che vanno insieme.
+3. Premere Importa. Ogni file viene copiato e verificato; poi, se è stato
+   chiesto, la scheda viene svuotata di ciò che è stato verificato.
+4. Rangée calcola la qualità delle foto, raggruppa quelle che si
+   somigliano, trova i volti e può scrivere le didascalie, secondo le
+   caselle spuntate nella pagina Importa.
+5. Aprire l'album. Ripiegare le foto simili per vedere solo la migliore di
+   ogni gruppo, confrontare fianco a fianco quelle vicine e contrassegnare
+   quelle brutte per il cestino.
+6. Dare stelle, etichette colore, un titolo, una didascalia e parole
+   chiave. Dare un nome alle persone.
+7. Sviluppare i file raw in darktable o in un altro programma; Rangée
+   mostra la copia modificata.
+8. Pubblicare le foto scelte sul proprio server Immich.
+9. Di tanto in tanto, verificare l'unità: ogni file viene riletto e
+   confrontato con la sua somma di controllo.
+
+## Scegliere l'unità di lavoro
+
+La pagina iniziale elenca le unità che Rangée conosce, le sorgenti
+collegate e il luogo di pubblicazione, una volta impostato.
+
+- **Scegli l'unità di lavoro** chiede una cartella. Rangée vi crea una
+  cartella nascosta `.rangee` e non cambia nient'altro di ciò che c'è già.
+- L'interruttore sulla scheda di un'unità ne fa l'**unità di lavoro
+  attiva**, dove vanno le importazioni. Disattivarlo non cambia nulla
+  sull'unità e non la espelle.
+- La scheda di un'unità mostra la sua dimensione, lo spazio libero, le sue
+  ultime foto e la sua salute. Alcuni pulsanti la espellono, aprono i suoi
+  rapporti di salute o la rimuovono dall'elenco (nulla viene eliminato
+  dall'unità).
+- Una cartella di rete deve prima essere connessa nel gestore di file;
+  Rangée può poi connetterla di nuovo con un clic. È più lenta, e i suoi
+  database possono danneggiarsi se la connessione cade mentre Rangée
+  scrive.
+- Mentre lavora su un'unità, Rangée vi lascia un contrassegno con il nome
+  del computer. Un'unità contrassegnata da un altro computer non viene
+  aperta automaticamente: Rangée dice quale computer e da quando, e chiede
+  prima di usarla comunque. Così due computer non lavorano sulla stessa
+  unità di rete nello stesso momento.
+
+## Importare
+
+### Da una scheda o da una cartella
+
+Una sorgente è un volume con una cartella `DCIM`, o una cartella qualsiasi
+scelta dall'utente, sottocartelle comprese. Ogni file viene copiato,
+riletto dall'unità e confrontato tramite la somma di controllo SHA-256
+prima di contare come importato. Un'importazione si interrompe non appena
+l'unità rifiuta un file, o quando tre copie di seguito risultano diverse
+dalla loro sorgente.
+
+![Che cosa fa un'importazione a un file](import.svg)
+
+### Da un telefono o da una fotocamera via USB
+
+Il dispositivo compare nella pagina iniziale e tra le sorgenti della
+pagina Importa. Un telefono deve essere sbloccato, con «Trasferimento di
+immagini» (PTP) scelto come uso dell'USB. Le sue cartelle di immagini sono
+elencate, ciascuna con una casella: la cartella della fotocamera di un
+telefono è inizialmente spuntata. Ciò che è stato preso da un dispositivo
+viene ricordato sull'unità di lavoro, così la volta successiva viene
+mostrato solo ciò che è nuovo. I file vengono copiati, verificati ed
+eliminati con le regole di una scheda di memoria.
+
+Non ancora: i filmati di un dispositivo non mostrano alcuna anteprima
+prima di essere importati, e un'importazione da un dispositivo che è stata
+interrotta non riparte da sola.
+
+### Scegliere che cosa importare
+
+- La sorgente è mostrata con **una riga per giorno e luogo**, con alcune
+  delle sue foto. L'elenco può essere ordinato per data poi luogo, o per
+  luogo poi data.
+- Spuntare le righe da importare facendo clic o trascinando su di esse.
+- Digitare un **nome di album**, quindi fare clic sulle righe da
+  inserirvi. Le righe con lo stesso nome condividono l'album; le righe
+  senza album vengono archiviate per giorno.
+- Sotto il nome dell'album, tre campi facoltativi accolgono un **titolo,
+  una didascalia e parole chiave**. Vengono scritti su ogni foto importata
+  in quell'album. Le foto già presenti sull'unità vengono lasciate come
+  sono.
+- Le righe **già importate** lo indicano, e dicono quando. Un file il cui
+  contenuto è già sull'unità non viene copiato di nuovo, quindi importare
+  due volte la stessa scheda non fa danni. Una foto nel cestino di un
+  album conta come importata finché quel cestino non viene svuotato.
+
+### Dopo l'importazione
+
+Tre caselle in cima alla pagina Importa dicono che cosa viene calcolato
+dalle foto una volta importate: **Qualità e foto simili**, **Descrivere le
+foto**, **Trovare le persone**. La descrizione ha bisogno della prima. Il
+loro stato iniziale si sceglie nelle impostazioni. Nulla viene calcolato
+se una casella non è spuntata; gli album più vecchi vengono elaborati dal
+loro menù. Vedere
+[Ciò che Rangée calcola dalle foto](#ciò-che-rangée-calcola-dalle-foto).
+
+### Eliminare dalla sorgente
+
+L'importazione in corso mostra una casella, «Eliminare i file dall'origine
+una volta copiati e verificati». Può essere spuntata o deselezionata fino
+al termine dell'importazione. Un file viene eliminato solo se la sua copia
+è stata verificata e l'originale non è cambiato nel frattempo. Nulla viene
+eliminato dopo un'importazione interrotta o annullata, e la scelta non
+viene proposta per una sorgente protetta da scrittura.
+
+## Le attività, e uscire mentre sono in corso
+
+Il pannello Attività, in fondo alla finestra, mostra ogni lavoro con il
+suo avanzamento, il tempo trascorso, il tempo rimanente e l'ora prevista
+per la fine. Un'attività può essere interrotta; ciò che ha fatto resta
+fatto. Il Registro, lì accanto, elenca ciò che è successo file per file.
+
+Gli album in attesa di elaborazione formano una coda nello stesso
+pannello, una riga per album. Alcune frecce anticipano o posticipano un
+album, un pulsante lo mette in pausa e un altro interrompe ciò che resta
+da fare per esso. La coda è conservata sull'unità.
+
+![La coda degli album da elaborare](queue.svg)
+
+Se si esce mentre un lavoro è in corso, Rangée prima chiede:
+
+- **Non uscire.**
+- **Esci e interrompi le attività**: la volta successiva non riprende
+  nulla, e la coda degli album viene svuotata.
+- **Esci e riprendi al prossimo avvio**: un'importazione, una verifica e
+  gli album in attesa ripartono da dove si erano fermati, alla prossima
+  apertura della loro unità di lavoro.
+
+## Sfogliare
+
+### Il pannello sinistro
+
+Elenca l'unità per cartelle, album, date, luoghi, persone, parole chiave e
+fotocamere, più la Cronologia e la Mappa. Un album che ha più cartelle è
+un albero: l'album, poi i suoi anni, mesi e giorni.
+
+### Il campo dell'indirizzo
+
+In cima alla finestra. Digitare parte di un nome di album, una data come
+`2026-08`, una ricerca, o un comando come `import`, quindi premere Invio.
+Indietro e avanti funzionano come in un browser web, e qualsiasi pagina
+può essere aggiunta ai segnalibri.
+
+### La Cronologia
+
+Tutte le foto dell'unità in una sola pagina, le più recenti per prime. La
+prima foto di ogni giorno porta la sua data. Le miniature vengono lette
+man mano che la pagina le raggiunge, così un'unità con decine di migliaia
+di foto si apre velocemente quanto una piccola.
+
+### L'elenco delle foto
+
+- Le foto sono mostrate come una griglia di immagini; un cursore ne regola
+  la dimensione.
+- Puntando una foto se ne leggono la dimensione, la data, l'album e la
+  data dell'ultima verifica.
+- La spunta in basso a destra di una foto la seleziona insieme a quelle
+  già selezionate. Quando ne sono selezionate più d'una, un clic su
+  un'altra la aggiunge e un clic su una selezionata la toglie. Esc le
+  deseleziona tutte.
+- Un doppio clic apre la foto: in Rangée, o nel programma scelto nelle
+  impostazioni.
+
+### Una foto
+
+Il visualizzatore mostra la foto grande quanto la finestra. Le frecce
+portano alla foto precedente e a quella successiva; Ctrl e la rotellina, o
+due dita su un touchpad, la ingrandiscono. Un video si apre allo stesso
+modo, con un pulsante di riproduzione e una barra del tempo: Spazio avvia
+la riproduzione o la mette in pausa.
+
+### Il pannello destro
+
+Ctrl+I mostra ciò che si sa delle foto selezionate: nome, formati,
+dimensione, date, album, posizione con una piccola mappa, ciò che ha
+scritto la fotocamera (fotocamera, obiettivo, esposizione), ciò che Rangée
+ha calcolato, e i campi che si possono compilare.
+
+## Fare la cernita delle foto
+
+### Stelle ed etichette colore
+
+I tasti da 0 a 5 danno alle foto selezionate altrettante stelle. I tasti
+da F1 a F5 danno un'etichetta colore (rosso, giallo, verde, blu, viola);
+lo stesso tasto la toglie. Entrambi funzionano nell'elenco, nel
+visualizzatore e durante il confronto.
+
+### Titolo, didascalia e parole chiave
+
+Il pannello destro ha un campo per ciascuno, salvato quando si preme Invio
+o si lascia il campo, per una foto o per più foto insieme. Le parole
+chiave si digitano separate da virgole. Il pannello sinistro elenca tutte
+le parole chiave in uso.
+
+### Confrontare fianco a fianco
+
+Con da 2 a 16 foto selezionate, il tasto C o il pulsante Confronta le
+mostra insieme.
+
+- La rotellina, i tasti `+` e `-`, o i pulsanti in alto ingrandiscono e
+  rimpiccioliscono; `*` mostra di nuovo le foto intere. Trascinando le si
+  sposta.
+- Con **Ingrandisci e sposta insieme** attivo, tutte le foto seguono
+  quella su cui si agisce. Disattivarlo per manovrarne una da sola.
+- Un clic sceglie una foto, indicata dalla sua cornice: stelle, etichette
+  e Canc agiscono su di essa.
+- Esc torna all'elenco.
+
+### Buttare via, in due passaggi
+
+1. Canc o Backspace **contrassegna** le foto selezionate: una cornice
+   rossa e un'icona del cestino. Lo stesso tasto toglie il contrassegno.
+2. **Sposta nel cestino** sposta tutte le foto contrassegnate, ciascuna
+   con tutti i suoi file, nel cestino del loro album.
+
+Il pulsante del cestino di un album elenca ciò che il cestino contiene,
+rimette le foto dove erano e lo svuota. Svuotare il cestino è l'unico modo
+in cui Rangée elimina una foto dall'unità.
+
+### Album
+
+Un clic destro nell'elenco degli album crea un nuovo album, ne rinomina
+uno, o ne elimina uno dopo aver chiesto conferma. Un album eliminato non
+viene cancellato: la sua cartella passa nel cestino dell'unità. Le foto
+trascinate dall'elenco su un album vi si spostano con tutti i loro file; i
+file di immagine trascinati da altrove su un album vi vengono importati.
+
+## Ciò che Rangée calcola dalle foto
+
+Su un album si possono eseguire tre lavori. Ciascuno si chiede nella
+pagina Importa, o più tardi dal menù di un album.
+
+### Qualità e foto simili
+
+Ogni foto viene misurata su un'immagine ridotta: quanto è nitida, quanta
+parte è troppo chiara o troppo scura e, quando viene trovato un volto,
+quanto sono nitidi i suoi occhi e quanto è ampio il suo sorriso. Le foto
+di un album vengono poi confrontate tra loro e ricevono da 1 a 5 stelle,
+la migliore sempre 5.
+
+- Queste stelle sono disegnate in cinque, piene poi vuote (★★★★☆). Cedono
+  il posto alle stelle date dall'utente, disegnate senza quelle vuote
+  (★★★★).
+- Le foto di uno stesso album le cui immagini quasi coincidono formano un
+  gruppo di **foto simili**, e ciascuna indica quante sono (`≈ 7`).
+- Un pulsante sopra le foto **ripiega** i gruppi: viene mostrata solo la
+  migliore di ciascuno. Un clic sul suo numero mostra l'intero gruppo.
+- Le impostazioni hanno un cursore per quanto le foto devono somigliarsi.
+
+### Trovare le persone
+
+In ogni foto vengono cercati i volti, che vengono conservati per
+raggrupparli per persona. Vedere [Persone](#persone).
+
+### Descrivere le foto
+
+Un modello in grado di vedere le immagini scrive una didascalia (una frase
+fattuale) e fino a dieci parole chiave per ogni foto. Rangée non contiene
+un tale modello: interroga [Ollama](https://ollama.com), un programma
+separato che esegue modelli su questo computer. Le impostazioni elencano i
+modelli di Ollama in grado di guardare un'immagine.
+
+- Vengono riempite solo una didascalia vuota e parole chiave vuote: ciò
+  che è stato digitato a mano non viene mai sostituito.
+- Le foto simili ricevono una sola descrizione, scritta per la più nitida.
+- Il pannello destro indica il modello che ha scritto un testo. Un testo
+  modificato dall'utente è suo da quel momento in poi.
+- Il tasto D, o il pulsante Descrivi, descrive subito le foto
+  selezionate.
+
+### Chiedere, rifare, cancellare
+
+- Il menù di un album ha **Calcola**, **Ricalcola** e **Cancella**,
+  ciascuno con i tre lavori. Il menù di una foto ha gli ultimi due.
+- **Cancella** toglie ciò che Rangée ha calcolato e conserva ciò che ha
+  detto l'utente: le sue stelle, i testi digitati, i volti a cui ha dato
+  un nome.
+- Il pannello destro ha una riga per ogni lavoro: il suo risultato, «Non
+  calcolato», «In attesa di elaborazione», «In pausa», o «Elaborazione in
+  corso» con l'ora prevista per la fine. Un clic destro su una riga in
+  attesa propone **Elabora questo album per primo**.
+
+## Persone
+
+Il pannello sinistro ha una sezione Persone: le persone a cui è stato dato
+un nome, poi i gruppi di volti che sembrano una stessa persona e che
+nessuno ha ancora nominato, poi i volti senza simili, poi quelli scartati.
+
+Una riga apre una pagina con i volti:
+
+- **Salva nome** assegna il nome digitato ai volti selezionati, o a tutti
+  i volti della pagina se nessuno è selezionato. Dare il nome di qualcun
+  altro fa delle due una sola persona.
+- I volti che somigliano a qualcuno che ha già un nome sono mostrati nella
+  pagina di quella persona con un «?». Nessun nome viene dato senza
+  l'utente: **Sì, è lei** assegna loro il nome, **No, non è lei** li
+  rimanda indietro definitivamente.
+- **Scarta** serve per ciò che non è un volto, o per le persone a cui non
+  si vuole dare un nome; **Riprendi** annulla l'operazione.
+- **Foto** mostra le foto della persona.
+- Un clic destro su un volto propone le stesse cose, più **Mostra la
+  foto** e **Contrassegna la foto per il cestino**.
+- Un clic destro su una riga della sezione Persone propone **Rinomina…**,
+  **Unisci con…** e il resto per tutti i suoi volti.
+
+Ciò che si dice viene usato subito: ogni volto nominato o confermato
+migliora le proposte successive per quella persona.
+
+Limiti: due persone che si somigliano possono finire in un solo gruppo; un
+volto lontano, nascosto o visto da dietro non viene trovato; una foto
+spostata in un altro album viene esaminata di nuovo lì, e i nomi dei suoi
+volti vanno persi.
+
+## I luoghi e la mappa
+
+- Quando una foto dice dove è stata scattata, Rangée chiede a un servizio
+  di nomi dei luoghi il nome del posto, e archivia la foto sotto paese,
+  città e quartiere.
+- La **Mappa** mostra le foto dove sono state scattate. Le foto vicine tra
+  loro condividono un cerchio che dice quante sono; un clic apre il
+  luogo.
+- Una foto **senza posizione** prende, quando viene importata, la
+  posizione della foto più vicina nel tempo (al massimo un'ora, se non si
+  cambia l'impostazione), ed è contrassegnata come foto che l'ha presa in
+  prestito.
+- Le foto già presenti sull'unità che potrebbero prenderne una in prestito
+  sono elencate sotto **Possono prenderla in prestito**: accettare per
+  tutte o una per una, rifiutare, o impostare la posizione digitando
+  delle coordinate o un nome di luogo.
+- Le posizioni sono scritte nei file di Rangée, mai nelle foto.
+
+## Fotocamere
+
+All'importazione Rangée conserva ciò che ogni foto dice della fotocamera,
+dell'obiettivo, della lunghezza focale, dell'apertura, del tempo di
+esposizione, dell'ISO e del flash. Il pannello sinistro ha una sezione
+Fotocamere: ogni fotocamera con le sue foto, ed è così che le foto di un
+telefono si distinguono da quelle di una fotocamera. Gli album importati
+prima che questi dati venissero conservati vengono letti una volta,
+all'apertura della loro unità.
+
+## Cercare
+
+Digitare nel campo dell'indirizzo. Più termini restringono il risultato:
+una foto deve corrispondere a tutti.
+
+- `stars:4` (esattamente 4), `stars:4+` (4 o più), `stars:0` (nessuna).
+- `label:red`, oppure `yellow`, `green`, `blue`, `purple`, `none`.
+- `person:Lou`, oppure `person:"Sarah B."`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `iso:400`, `iso:3200+`, `iso:100-400`.
+- `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `kind:video` per i soli video, `kind:photo` per tutto il resto.
+- Le parole semplici trovano le foto che hanno la parola come parola
+  chiave, o nel titolo, nella didascalia o nel nome di una persona che vi
+  compare. Le virgolette tengono insieme più parole.
+
+Una ricerca è una pagina come un'altra: può essere aggiunta ai segnalibri.
+
+## Altri programmi
+
+### Aprire una foto altrove
+
+Le impostazioni scelgono che cosa fa un doppio clic, e quale programma
+installato sviluppa un file raw, modifica una foto o la visualizza.
+
+### File XMP
+
+Ciò che si dice di una foto (stelle, etichetta colore, titolo, didascalia,
+parole chiave, nomi delle persone) è conservato in un file XMP standard
+accanto a essa, che altri programmi leggono. Quando un altro programma
+tiene un proprio file XMP per una foto, il pannello destro mostra ciò che
+dice, e un'impostazione decide che cosa ne fa Rangée: completare ciò che
+manca alla foto, far prevalere il file più recente, o mostrare soltanto.
+Rangée non scrive mai nel file dell'altro programma.
+
+### Copie modificate
+
+Una copia esportata da un altro programma viene raggruppata con la sua
+foto quando si trova in `exported/` o `darktable_exported/` dentro la
+cartella della foto e ha il nome della foto. Il visualizzatore mostra per
+prima la copia modificata; il tasto E passa alla versione successiva, e la
+foto della fotocamera è l'ultima.
+
+### Genera con darktable
+
+Quando darktable conserva delle modifiche per una foto e nessuna copia è
+stata esportata, il visualizzatore ha un pulsante che chiede a darktable
+un JPEG a piena dimensione con quelle modifiche. Il darktable dell'utente,
+le sue impostazioni e i suoi file restano intatti.
+
+## Pubblicare su Immich
+
+Rangée può inviare delle foto a un proprio server
+[Immich](https://immich.app/). Nulla viene inviato se non si preme
+Pubblica e non si conferma.
+
+### Configurazione
+
+Nelle impostazioni, sotto Pubblicazione, indicare l'indirizzo del server e
+una chiave creata in Immich, nelle impostazioni del proprio account. Dare
+alla chiave questi permessi e nessun altro:
+
+- `asset.upload`: chiede al server quali file possiede già, e invia gli
+  altri.
+- `album.read`: trova l'album indicato.
+- `album.create`: crea quell'album quando nessuno ha quel nome.
+- `albumAsset.create`: mette nell'album le foto inviate.
+- `stack.create`: impila il file raw sotto la sua immagine.
+- `asset.read`, `asset.view`, `asset.statistics`: facoltativi, perché la
+  pagina iniziale mostri le ultime foto del server e le conti.
+
+**Salva** mette la chiave nel portachiavi del computer, mai sull'unità
+delle foto. **Prova** chiede al server se accetta la chiave. **Dimentica**
+toglie la chiave dal portachiavi.
+
+### Pubblicare
+
+Selezionare delle foto e premere Pubblica, o scegliere «Pubblica…» nel
+menù di un album. Una finestra chiede in quale album di Immich metterle
+(vuoto per la sola cronologia) e se inviare anche i file raw. Con ogni
+file va ciò che è stato detto della foto: la didascalia, le stelle, le
+parole chiave e i nomi delle persone.
+
+Un file che il server possiede già non viene inviato di nuovo. Una foto
+pubblicata porta un «↑», e il pannello destro ha un collegamento alla foto
+sul server.
+
+Limiti: i video non vengono inviati; ciò che si cambia dopo l'invio di una
+foto non viene inviato di nuovo; una foto rimossa da una parte non viene
+rimossa dall'altra. Tutto questo è stato controllato solo con un server
+sostitutivo, non ancora con un vero server Immich.
+
+## La verifica, e la salute delle unità
+
+### Verificare
+
+**Verifica l'unità** rilegge ogni file e lo confronta con la somma di
+controllo registrata al momento dell'importazione. I file danneggiati,
+mancanti e sconosciuti sono elencati nel Registro. Un'unità intera
+richiede ore; un controllo può essere interrotto e ripreso, o limitato a
+un solo album.
+
+### Salute dell'unità di lavoro
+
+All'apertura dell'unità, poi ogni ora, Rangée legge ciò che l'unità dice
+di sé e lo mostra sulla scheda dell'unità. Avvisa quando l'unità segnala
+che si sta guastando, quando ha più aree danneggiate di prima, o quando il
+suo ultimo autotest ha rilevato un difetto, e di nuovo prima di
+un'importazione su quell'unità.
+
+### Rapporti di salute
+
+Il termometro sulla scheda di un'unità apre i suoi rapporti e ne crea uno
+nuovo. Per un'unità di lavoro è il rapporto completo del disco (il sistema
+richiede la password di amministratore). Una scheda di memoria non
+fornisce dati di salute, quindi viene invece letta: tutti i suoi file, o
+l'intera scheda. Il rapporto indica ciò che non è stato possibile leggere
+e la velocità di lettura. Nulla viene scritto sulla scheda.
+
+## Come sono archiviate le foto sull'unità
+
+![Com'è organizzata l'unità di lavoro](drive.svg)
+
+Le foto sono archiviate secondo la data in cui sono state scattate:
+
+- Nessun album: `2026/2026-06/2026-06-22/`
+- Album scattato in un solo giorno: `2026/2026-06 Concert Paris/`
+- Album su più giorni di uno stesso mese:
+  `2026/2026-06 Concert Paris/2026-06-22/`
+- Album su più mesi di uno stesso anno:
+  `2026/Concert Paris/2026-06/2026-06-22/`
+- Album su più anni: `Concert Paris/2026/2026-06/2026-06-22/`
+
+Un nome è un solo album su tutta l'unità. Un album che guadagna un giorno,
+un mese o un anno cambia cartella da solo. I nomi dei file della
+fotocamera vengono conservati.
+
+In ogni cartella, i file raw vanno in una sottocartella `raw/`, così la
+cartella stessa mostra i JPEG quando la si sfoglia senza Rangée:
+
+```
+2026/2026-06 Concert Paris/
+    DSCF1234.JPG
+    DSCF1234.xmp
+    raw/
+        DSCF1234.RAF
+    .rangee/
+        SHA256SUMS
+```
+
+### Senza Rangée
+
+Ogni cartella di foto contiene una cartella nascosta `.rangee` con il
+proprio database e un file `SHA256SUMS`. Una cartella può essere
+controllata senza alcun altro strumento:
+
+```
+cd "2026/2026-06 Concert Paris/.rangee"
+sha256sum -c SHA256SUMS
+```
+
+La cartella `.rangee` nella radice dell'unità contiene un indice di tutte
+le cartelle. È solo una copia: Rangée la ricostruisce a partire dalle
+cartelle quando differiscono.
+
+## La riservatezza e la rete
+
+Rangée funziona senza rete, con queste eccezioni:
+
+- **I nomi dei luoghi.** Le posizioni delle foto, arrotondate a circa un
+  chilometro, vengono inviate a un servizio di nomi dei luoghi
+  (OpenStreetMap Nominatim, se non lo si cambia), che risponde con il nome
+  di ciascun luogo. Ogni luogo viene richiesto una sola volta. Lasciare
+  vuoto l'indirizzo nelle impostazioni per non inviare nulla.
+- **La mappa.** Le immagini della mappa vengono scaricate dal server di
+  tasselli di OpenStreetMap, che viene così a sapere quali zone vengono
+  guardate.
+- **La pubblicazione**, quando la si chiede.
+- **La descrizione**, solo se come indirizzo di Ollama si indica un altro
+  computer: le foto vengono allora inviate lì, ridotte.
+
+I volti vengono trovati da modelli compilati dentro Rangée: nulla viene
+inviato da nessuna parte e nulla viene scaricato. Nessuna foto viene mai
+inviata per dare un nome a un luogo o per disegnare una mappa.
+
+## Impostazioni
+
+- **Generale**: tema chiaro o scuro; la lingua (inglese, francese,
+  tedesco, spagnolo, italiano, olandese), applicata al prossimo avvio; che
+  cosa fare di ciò che hanno scritto altri programmi; che cosa fa un
+  doppio clic e quali programmi aprono le foto.
+- **Importa**: se un'importazione inizia conservando o eliminando i file
+  della sorgente; i suoni quando un'importazione è terminata o quando
+  un'attività incontra un problema.
+- **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
+  ripristina quello abituale; se le foto senza posizione ne prendono una
+  in prestito, ed entro quanti minuti.
+- **Analisi**: quali caselle sono inizialmente spuntate nella pagina
+  Importa; quanto le foto devono somigliarsi per stare insieme;
+  l'indirizzo di Ollama, il modello e la lingua di scrittura.
+- **Pubblicazione**: l'indirizzo di Immich e la sua chiave.
+
+## Tastiera
+
+- Ctrl+L: campo dell'indirizzo.
+- Alt+Sinistra, Alt+Destra: indietro e avanti.
+- Ctrl+I: il pannello destro.
+- Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
+- Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
+- C: confronta. D: descrivi. E: versione successiva di una foto
+  modificata.
+- Ctrl+D: sviluppa il file raw della foto selezionata.
+- Sinistra, Destra: foto precedente e successiva. Esc: torna all'elenco, o
+  deseleziona.
+- Durante il confronto: `+`, `-` e `*`.
+
+## Che cosa funziona dove
+
+Oggi Rangée funziona solo su Linux. Ciò che può fare dipende da come è
+installato.
+
+- **Compilato dai sorgenti o installato dal `.deb`**: tutto ciò che è
+  descritto qui, purché il sistema abbia ciò su cui poggia ogni funzione:
+  libgphoto2 per telefoni e fotocamere, un servizio di portachiavi per la
+  pubblicazione, `smartmontools` e `pkexec` per i rapporti di salute
+  completi, darktable per generare le immagini, i plugin di GStreamer per
+  i video.
+- **Flatpak**: si avvia e apre un'unità di lavoro. Non può importare da un
+  telefono o da una fotocamera, creare rapporti di salute completi,
+  leggere un'intera scheda di memoria, elencare i programmi del computer,
+  né generare immagini con darktable. Il resto non è ancora stato provato
+  in questo modo.
+- **macOS e Windows**: ancora nessuna versione. Un adattamento è previsto.
+
+## Non c'è ancora
+
+![L'unità di lavoro, le sue copie e dove le foto sono pubblicate](copies.svg)
+
+Queste funzioni sono previste e non ancora realizzate:
+
+- Tenere una seconda unità o una cartella di rete allineata all'unità di
+  lavoro.
+- Un backup cifrato su uno spazio di archiviazione online.
+- La pubblicazione su Wikimedia Commons e Pixelfed.
+- L'ordinamento delle parole chiave in un albero.
+- Un elenco degli obiettivi sotto ogni fotocamera.
+- Gli script, e la possibilità di far guidare Rangée da un assistente.

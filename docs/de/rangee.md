@@ -1,0 +1,706 @@
+# Rangée
+
+Kopieren, überprüfen, finden.
+
+## Inhalt
+
+- [Wofür Rangée da ist](#wofür-rangée-da-ist)
+- [Hier verwendete Begriffe](#hier-verwendete-begriffe)
+- [Ein typischer Arbeitsablauf](#ein-typischer-arbeitsablauf)
+- [Das Arbeitslaufwerk wählen](#das-arbeitslaufwerk-wählen)
+- [Importieren](#importieren)
+- [Aufgaben, und Beenden, während sie laufen](#aufgaben-und-beenden-während-sie-laufen)
+- [Fotos durchsehen](#fotos-durchsehen)
+- [Fotos sortieren](#fotos-sortieren)
+- [Was Rangée aus Fotos berechnet](#was-rangée-aus-fotos-berechnet)
+- [Personen](#personen)
+- [Orte und die Karte](#orte-und-die-karte)
+- [Kameras](#kameras)
+- [Suchen](#suchen)
+- [Andere Software](#andere-software)
+- [Auf Immich veröffentlichen](#auf-immich-veröffentlichen)
+- [Überprüfen, und der Zustand der Laufwerke](#überprüfen-und-der-zustand-der-laufwerke)
+- [Wie Fotos auf dem Laufwerk abgelegt werden](#wie-fotos-auf-dem-laufwerk-abgelegt-werden)
+- [Privatsphäre und das Netzwerk](#privatsphäre-und-das-netzwerk)
+- [Einstellungen](#einstellungen)
+- [Tastatur](#tastatur)
+- [Was wo funktioniert](#was-wo-funktioniert)
+- [Noch nicht vorhanden](#noch-nicht-vorhanden)
+
+## Wofür Rangée da ist
+
+Rangée holt die Fotos von einer Speicherkarte, einem Telefon oder einer
+Kamera, legt sie auf einem Ihrer Laufwerke ab, weist nach, dass jede Kopie
+ihrem Original gleicht, und hilft Ihnen dann, sie zu finden, zu sortieren
+und zu veröffentlichen.
+
+Es beruht auf einigen Grundsätzen:
+
+- **Ihre Fotos bleiben Ihre Fotos, und sie bleiben lesbar.** Es sind
+  gewöhnliche Dateien in gewöhnlichen Ordnern, benannt nach Datum und
+  Album. Nichts davon braucht Rangée, um geöffnet, verschoben oder geprüft
+  zu werden.
+- **Eine Kopie zählt erst, wenn sie nachgewiesen ist.** Jede Datei wird vom
+  Laufwerk zurückgelesen und mit ihrem Original verglichen, bevor Rangée
+  sie als importiert meldet und bevor irgendetwas von der Karte gelöscht
+  wird.
+- **Das Laufwerk ist für sich allein vollständig.** Alles, was Rangée über
+  Ihre Fotos weiß, liegt auf dem Laufwerk, neben den Fotos. Der Rechner
+  behält nur die Einstellungen. Schließen Sie das Laufwerk an einen anderen
+  Rechner an, und alles ist da.
+- **Originale werden nie verändert.** Was Sie über ein Foto sagen, kommt in
+  eine kleine Standarddatei daneben.
+- **Nichts verlässt den Rechner, wenn Sie es nicht verlangen.** Gesichter,
+  Qualität und Beschreibungen werden auf diesem Rechner berechnet. Die
+  Ausnahmen stehen unter
+  [Privatsphäre und das Netzwerk](#privatsphäre-und-das-netzwerk).
+- **Nichts wird hinter Ihrem Rücken gelöscht.** Fotos kommen in einen
+  Papierkorb, aus dem Sie sie zurückholen können; ihn zu leeren ist der
+  einzige Weg, auf dem Rangée ein Foto löscht.
+
+Rangée steht noch am Anfang: Version 0.1.0, unter Linux entwickelt und
+getestet.
+
+## Hier verwendete Begriffe
+
+- **Arbeitslaufwerk**: der Ordner, der Ihre Fotos enthält. Das kann eine
+  externe Festplatte, ein Ordner dieses Rechners oder ein Netzwerkordner
+  sein.
+- **Quelle**: woher die Fotos kommen: eine Speicherkarte, ein per USB
+  angeschlossenes Telefon oder eine Kamera, oder ein beliebiger Ordner.
+- **Album**: eine benannte Gruppe von Fotos, die ein Ordner auf dem
+  Laufwerk ist. Fotos ohne Album werden nach Tag abgelegt.
+- **Foto**: ein Bild mit allen seinen Dateien. Eine Rohdatei und das JPEG
+  gleichen Namens sind ein Foto.
+- **Prüfsumme**: ein Fingerabdruck des Inhalts einer Datei. Zwei Dateien
+  mit derselben Prüfsumme sind gleich.
+- **Papierkorb**: ein versteckter Ordner, in dem entfernte Fotos warten,
+  bis Sie ihn leeren.
+- **Aufgaben**: der Bereich unten im Fenster, der zeigt, was Rangée gerade
+  tut, getan hat und noch vorhat.
+
+## Ein typischer Arbeitsablauf
+
+![Ein typischer Arbeitsablauf](workflow.svg)
+
+1. Schließen Sie das Arbeitslaufwerk und die Speicherkarte an.
+2. Haken Sie auf der Seite Importieren die Tage an, die importiert werden
+   sollen, und geben Sie denen, die zusammengehören, ein Album.
+3. Klicken Sie auf Importieren. Jede Datei wird kopiert und überprüft;
+   danach wird, wenn Sie es verlangt haben, von der Karte gelöscht, was
+   überprüft wurde.
+4. Rangée berechnet die Qualität der Fotos, gruppiert die, die sich
+   ähneln, findet Gesichter und kann Bildunterschriften schreiben, je
+   nachdem, was auf der Seite Importieren angehakt ist.
+5. Öffnen Sie das Album. Klappen Sie die ähnlichen Fotos ein, um nur das
+   beste jeder Gruppe zu sehen, vergleichen Sie die fast gleichen
+   nebeneinander und markieren Sie die schlechten für den Papierkorb.
+6. Vergeben Sie Sterne, Farbmarkierungen, einen Titel, eine
+   Bildunterschrift und Stichwörter. Benennen Sie die Personen.
+7. Entwickeln Sie die Rohdateien in darktable oder einem anderen Programm;
+   Rangée zeigt die bearbeitete Kopie.
+8. Veröffentlichen Sie die gewählten Fotos auf Ihrem Immich-Server.
+9. Überprüfen Sie das Laufwerk von Zeit zu Zeit: Jede Datei wird erneut
+   gelesen und mit ihrer Prüfsumme verglichen.
+
+## Das Arbeitslaufwerk wählen
+
+Die Startseite führt die Laufwerke auf, die Rangée kennt, die
+angeschlossenen Quellen und den Veröffentlichungsort, sobald einer
+eingerichtet ist.
+
+- **Arbeitslaufwerk wählen** fragt nach einem Ordner. Rangée legt darin
+  einen versteckten Ordner `.rangee` an und ändert sonst nichts, was
+  bereits dort ist.
+- Der Schalter auf der Karte eines Laufwerks macht es zum **aktiven
+  Arbeitslaufwerk**, auf das importiert wird. Ihn auszuschalten ändert
+  nichts auf dem Laufwerk und wirft es nicht aus.
+- Die Karte eines Laufwerks zeigt seine Größe, seinen freien Platz, seine
+  neuesten Fotos und seinen Zustand. Mit Schaltflächen werfen Sie es aus,
+  öffnen seine Zustandsberichte oder entfernen es aus der Liste (auf dem
+  Laufwerk wird nichts gelöscht).
+- Ein Netzwerkordner muss zuerst in der Dateiverwaltung verbunden werden;
+  Rangée kann ihn danach mit einem Klick wieder verbinden. Er ist
+  langsamer, und seine Datenbanken können beschädigt werden, wenn die
+  Verbindung abbricht, während Rangée schreibt.
+- Solange Rangée auf einem Laufwerk arbeitet, hinterlässt es dort einen
+  Vermerk, der den Rechner nennt. Ein Laufwerk mit dem Vermerk eines
+  anderen Rechners wird nicht von selbst geöffnet: Rangée sagt, welcher
+  Rechner es ist und seit wann, und fragt, bevor es das Laufwerk trotzdem
+  verwendet. So arbeiten nie zwei Rechner gleichzeitig auf demselben
+  Netzlaufwerk.
+
+## Importieren
+
+### Von einer Karte oder aus einem Ordner
+
+Eine Quelle ist ein Datenträger mit einem Ordner `DCIM` oder ein beliebiger
+Ordner, den Sie wählen, samt Unterordnern. Jede Datei wird kopiert, vom
+Laufwerk zurückgelesen und anhand der SHA-256-Prüfsumme verglichen, bevor
+sie als importiert zählt. Ein Import hält an, sobald das Laufwerk eine
+Datei ablehnt oder wenn drei Kopien in Folge von ihrer Quelle abweichen.
+
+![Was ein Import mit einer Datei macht](import.svg)
+
+### Von einem Telefon oder einer Kamera per USB
+
+Das Gerät erscheint auf der Startseite und unter den Quellen der Seite
+Importieren. Ein Telefon muss entsperrt sein, und als USB-Verwendung muss
+„Bilder übertragen“ (PTP) gewählt sein. Seine Bildordner werden
+aufgeführt, jeder mit einem Feld: Der Kameraordner eines Telefons ist von
+Anfang an angehakt. Was von einem Gerät geholt wurde, wird auf dem
+Arbeitslaufwerk vermerkt, sodass beim nächsten Mal nur das Neue gezeigt
+wird. Dateien werden nach den Regeln einer Speicherkarte kopiert,
+überprüft und gelöscht.
+
+Noch nicht: Filme von einem Gerät zeigen vor dem Import keine Vorschau, und
+ein angehaltener Import von einem Gerät beginnt nicht von selbst wieder.
+
+### Wählen, was importiert wird
+
+- Die Quelle wird mit **einer Zeile pro Tag und Ort** gezeigt, mit einigen
+  ihrer Fotos. Die Liste kann nach Datum, dann Ort, oder nach Ort, dann
+  Datum geordnet werden.
+- Haken Sie die Zeilen an, die importiert werden sollen, indem Sie darauf
+  klicken oder darüber ziehen.
+- Geben Sie einen **Albumnamen** ein und klicken Sie dann auf die Zeilen,
+  die hineingehören. Zeilen mit demselben Namen teilen sich das Album;
+  Zeilen ohne Album werden nach Tag abgelegt.
+- Unter dem Albumnamen nehmen drei freiwillige Felder einen **Titel, eine
+  Bildunterschrift und Stichwörter** auf. Sie werden auf jedes Foto
+  geschrieben, das in dieses Album importiert wird. Fotos, die bereits auf
+  dem Laufwerk sind, bleiben, wie sie sind.
+- **Bereits importierte** Zeilen sagen das, und auch wann. Eine Datei,
+  deren Inhalt bereits auf dem Laufwerk ist, wird nicht noch einmal
+  kopiert; dieselbe Karte zweimal zu importieren schadet also nicht. Ein
+  Foto im Papierkorb eines Albums zählt als importiert, bis dieser
+  Papierkorb geleert wird.
+
+### Nach dem Import
+
+Drei Felder oben auf der Seite Importieren sagen, was aus den Fotos
+berechnet wird, sobald sie importiert sind: **Qualität und ähnliche
+Fotos**, **Fotos beschreiben**, **Personen finden**. Das Beschreiben
+braucht das erste. Ihr Anfangszustand wird in den Einstellungen
+festgelegt. Nichts wird berechnet, wenn kein Feld angehakt ist; ältere
+Alben werden über ihr Menü verarbeitet. Siehe
+[Was Rangée aus Fotos berechnet](#was-rangée-aus-fotos-berechnet).
+
+### Von der Quelle löschen
+
+Der laufende Import zeigt ein Feld, „Dateien vom Ursprung löschen, sobald
+sie kopiert und überprüft sind“. Es kann an- oder abgehakt werden, bis der
+Import endet. Eine Datei wird nur gelöscht, wenn ihre Kopie überprüft
+wurde und das Original sich seitdem nicht geändert hat. Nach einem
+angehaltenen oder abgebrochenen Import wird nichts gelöscht, und bei einer
+schreibgeschützten Quelle wird die Wahl nicht angeboten.
+
+## Aufgaben, und Beenden, während sie laufen
+
+Der Bereich Aufgaben unten im Fenster zeigt jeden Vorgang mit seinem
+Fortschritt, der vergangenen Zeit, der verbleibenden Zeit und dem
+voraussichtlichen Ende. Eine Aufgabe kann angehalten werden; was sie getan
+hat, bleibt getan. Das Protokoll daneben führt Datei für Datei auf, was
+geschehen ist.
+
+Alben, die auf Verarbeitung warten, bilden im selben Bereich eine
+Warteschlange, eine Zeile pro Album. Pfeile rücken ein Album nach vorn
+oder nach hinten, eine Schaltfläche pausiert es, und eine weitere hält an,
+was für es noch zu tun bleibt. Die Warteschlange liegt auf dem Laufwerk.
+
+![Die Warteschlange der zu verarbeitenden Alben](queue.svg)
+
+Wenn Sie beenden, während ein Vorgang läuft, fragt Rangée zuerst:
+
+- **Nicht beenden.**
+- **Beenden und Aufgaben anhalten**: Beim nächsten Mal geht nichts weiter,
+  und die Warteschlange der Alben wird geleert.
+- **Beenden und beim nächsten Start fortsetzen**: Ein Import, eine
+  Überprüfung und die wartenden Alben machen dort weiter, wo sie
+  angehalten haben, sobald ihr Arbeitslaufwerk das nächste Mal geöffnet
+  wird.
+
+## Fotos durchsehen
+
+### Die linke Seitenleiste
+
+Sie führt das Laufwerk nach Ordnern, Alben, Datum, Orten, Personen,
+Stichwörtern und Kameras auf, dazu die Zeitleiste und die Karte. Ein
+Album mit mehreren Ordnern ist ein Baum: das Album, dann seine Jahre,
+Monate und Tage.
+
+### Das Adressfeld
+
+Oben im Fenster. Geben Sie einen Teil eines Albumnamens, ein Datum wie
+`2026-08`, eine Suche oder einen Befehl wie `import` ein und drücken Sie
+dann die Eingabetaste. Zurück und Vor arbeiten wie in einem Webbrowser,
+und für jede Seite lässt sich ein Lesezeichen setzen.
+
+### Die Zeitleiste
+
+Alle Fotos des Laufwerks auf einer Seite, die neuesten zuerst. Das erste
+Foto jedes Tages trägt sein Datum. Vorschaubilder werden erst gelesen,
+wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
+öffnet sich deshalb so schnell wie ein kleines.
+
+### Die Fotoliste
+
+- Die Fotos werden als Raster von Bildern gezeigt; ein Schieberegler legt
+  ihre Größe fest.
+- Zeigen Sie auf ein Foto, um seine Größe, sein Datum, sein Album und den
+  Zeitpunkt der letzten Überprüfung zu erfahren.
+- Der Haken unten rechts an einem Foto wählt es zusätzlich zu den bereits
+  ausgewählten aus. Sind mehrere ausgewählt, fügt ein Klick auf ein
+  weiteres es hinzu, und ein Klick auf ein ausgewähltes nimmt es heraus.
+  Esc hebt die ganze Auswahl auf.
+- Ein Doppelklick öffnet das Foto: in Rangée oder in dem Programm, das in
+  den Einstellungen gewählt ist.
+
+### Ein einzelnes Foto
+
+Der Betrachter zeigt das Foto so groß wie das Fenster. Die Pfeile führen
+zum vorherigen und zum nächsten Foto; Strg und das Mausrad, oder zwei
+Finger auf einem Touchpad, vergrößern es. Ein Video öffnet sich genauso,
+mit einer Wiedergabetaste und einer Zeitleiste: Die Leertaste startet oder
+pausiert es.
+
+### Die rechte Seitenleiste
+
+Strg+I zeigt, was über die ausgewählten Fotos bekannt ist: Name, Formate,
+Größe, Datumsangaben, Album, Position mit einer kleinen Karte, was die
+Kamera geschrieben hat (Kamera, Objektiv, Belichtung), was Rangée
+berechnet hat, und die Felder, die Sie ausfüllen können.
+
+## Fotos sortieren
+
+### Sterne und Farbmarkierungen
+
+Die Tasten 0 bis 5 geben den ausgewählten Fotos so viele Sterne. F1 bis F5
+geben eine Farbmarkierung (Rot, Gelb, Grün, Blau, Violett); dieselbe Taste
+nimmt sie wieder weg. Beides geht in der Liste, im Betrachter und beim
+Vergleichen.
+
+### Titel, Bildunterschrift und Stichwörter
+
+Die rechte Seitenleiste hat für jedes ein Feld. Es wird gespeichert, wenn
+Sie die Eingabetaste drücken oder das Feld verlassen, für ein Foto oder
+für mehrere zugleich. Stichwörter werden mit Kommas dazwischen
+eingegeben. Die linke Seitenleiste führt jedes verwendete Stichwort auf.
+
+### Nebeneinander vergleichen
+
+Sind 2 bis 16 Fotos ausgewählt, zeigt die Taste C oder die Schaltfläche
+Vergleichen sie zusammen.
+
+- Das Mausrad, die Tasten `+` und `-` oder die Schaltflächen darüber
+  vergrößern und verkleinern; `*` zeigt wieder ganze Fotos. Ziehen
+  verschiebt.
+- Ist **Gemeinsam vergrößern und verschieben** eingeschaltet, folgen alle
+  Fotos dem, das Sie bearbeiten. Schalten Sie es aus, um eines allein zu
+  bewegen.
+- Ein Klick wählt ein Foto, erkennbar an seinem Rahmen: Sterne,
+  Markierungen und Entf wirken auf dieses Foto.
+- Esc führt zurück zur Liste.
+
+### Wegwerfen, in zwei Schritten
+
+1. Entf oder die Rücktaste **markiert** die ausgewählten Fotos: ein roter
+   Rahmen und ein Papierkorbsymbol. Dieselbe Taste nimmt die Markierung
+   wieder weg.
+2. **In den Papierkorb verschieben** verschiebt alle markierten Fotos,
+   jedes mit allen seinen Dateien, in den Papierkorb ihres Albums.
+
+Die Papierkorb-Schaltfläche eines Albums führt auf, was sein Papierkorb
+enthält, stellt Fotos so wieder her, wie sie waren, und leert ihn. Den
+Papierkorb zu leeren ist der einzige Weg, auf dem Rangée ein Foto vom
+Laufwerk löscht.
+
+### Alben
+
+Ein Rechtsklick in der Albumliste legt ein neues Album an, benennt eines
+um oder löscht eines nach Rückfrage. Ein gelöschtes Album wird nicht
+vernichtet: Sein Ordner kommt in den Papierkorb des Laufwerks. Fotos, die
+aus der Liste auf ein Album gezogen werden, wandern mit allen ihren
+Dateien dorthin; Bilddateien, die von anderswo auf ein Album gezogen
+werden, werden in das Album importiert.
+
+## Was Rangée aus Fotos berechnet
+
+Für ein Album können drei Vorgänge laufen. Jeder wird auf der Seite
+Importieren verlangt oder später über das Menü eines Albums.
+
+### Qualität und ähnliche Fotos
+
+Jedes Foto wird an einem verkleinerten Bild gemessen: wie scharf es ist,
+wie viel davon zu hell oder zu dunkel ist und, wenn ein Gesicht gefunden
+wird, wie scharf seine Augen sind und wie breit sein Lächeln ist. Die
+Fotos eines Albums werden dann miteinander verglichen und erhalten 1 bis 5
+Sterne, das beste immer 5.
+
+- Diese Sterne werden zu fünft gezeichnet, erst gefüllte, dann leere
+  (★★★★☆). Sie weichen den Sternen, die Sie vergeben und die ohne die
+  leeren gezeichnet werden (★★★★).
+- Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
+  **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).
+- Eine Schaltfläche über den Fotos **klappt** die Gruppen ein: Nur das
+  beste jeder Gruppe wird gezeigt. Ein Klick auf seine Zahl zeigt die
+  ganze Gruppe.
+- Die Einstellungen haben einen Schieberegler dafür, wie ähnlich sich
+  Fotos sein müssen.
+
+### Personen finden
+
+In jedem Foto wird nach Gesichtern gesucht; sie werden aufbewahrt, um sie
+nach Person zu gruppieren. Siehe [Personen](#personen).
+
+### Fotos beschreiben
+
+Ein Modell, das Bilder sieht, schreibt für jedes Foto eine
+Bildunterschrift (einen sachlichen Satz) und bis zu zehn Stichwörter.
+Rangée enthält kein solches Modell: Es fragt
+[Ollama](https://ollama.com), ein eigenes Programm, das Modelle auf diesem
+Rechner ausführt. Die Einstellungen führen die Modelle auf, die Ollama
+bereithält und die ein Bild ansehen können.
+
+- Nur eine leere Bildunterschrift und leere Stichwörter werden gefüllt:
+  Was Sie eingegeben haben, wird nie ersetzt.
+- Fotos, die sich ähneln, erhalten eine gemeinsame Beschreibung, die für
+  das schärfste geschrieben wird.
+- Die rechte Seitenleiste nennt das Modell, das einen Text geschrieben
+  hat. Ein Text, den Sie geändert haben, ist von da an Ihrer.
+- Die Taste D oder die Schaltfläche Beschreiben beschreibt die
+  ausgewählten Fotos sofort.
+
+### Verlangen, wiederholen, entfernen
+
+- Das Menü eines Albums hat **Berechnen**, **Neu berechnen** und
+  **Entfernen**, jeweils mit den drei Vorgängen. Das Menü eines Fotos hat
+  die letzten beiden.
+- **Entfernen** nimmt weg, was Rangée berechnet hat, und behält, was Sie
+  gesagt haben: Ihre Sterne, die Texte, die Sie eingegeben haben, die
+  Gesichter, die Sie benannt haben.
+- Die rechte Seitenleiste hat eine Zeile für jeden Vorgang: sein Ergebnis,
+  „Nicht berechnet“, „Wartet auf Verarbeitung“, „Pausiert“ oder „In
+  Verarbeitung“ mit dem voraussichtlichen Ende. Ein Rechtsklick auf eine
+  wartende Zeile bietet **Dieses Album zuerst verarbeiten** an.
+
+## Personen
+
+Die linke Seitenleiste hat einen Abschnitt Personen: die Personen, die Sie
+benannt haben, dann die Gruppen von Gesichtern, die nach einer einzigen
+Person aussehen und die noch niemand benannt hat, dann die Gesichter, die
+keinem anderen gleichen, dann die, die Sie beiseitegelegt haben.
+
+Eine Zeile öffnet eine Seite mit den Gesichtern:
+
+- **Namen speichern** gibt den eingegebenen Namen den ausgewählten
+  Gesichtern, oder allen Gesichtern der Seite, wenn keines ausgewählt ist.
+  Wenn Sie den Namen einer anderen Person eingeben, wird aus beiden eine.
+- Gesichter, die jemandem ähneln, den Sie benannt haben, werden auf der
+  Seite dieser Person mit einem „?“ gezeigt. Nichts wird ohne Sie benannt:
+  **Ja, das ist sie** benennt sie, **Nein, das ist sie nicht** weist sie
+  endgültig zurück.
+- **Beiseitelegen** ist für das, was kein Gesicht ist, oder für Personen,
+  die Sie nicht benennen möchten; **Zurückholen** macht es rückgängig.
+- **Fotos** zeigt die Fotos der Person.
+- Ein Rechtsklick auf ein Gesicht bietet dasselbe an, dazu **Foto
+  anzeigen** und **Foto für den Papierkorb markieren**.
+- Ein Rechtsklick auf eine Zeile des Abschnitts Personen bietet
+  **Umbenennen…**, **Zusammenführen mit…** und das Übrige für alle ihre
+  Gesichter an.
+
+Was Sie sagen, wird sofort verwendet: Jedes benannte oder bestätigte
+Gesicht verbessert die nächsten Vorschläge für diese Person.
+
+Grenzen: Zwei Personen, die sich ähneln, können in einer Gruppe landen;
+ein Gesicht, das weit entfernt, verdeckt oder von hinten zu sehen ist,
+wird nicht gefunden; ein Foto, das in ein anderes Album verschoben wird,
+wird dort neu durchgesehen, und die Namen seiner Gesichter gehen verloren.
+
+## Orte und die Karte
+
+- Wenn ein Foto angibt, wo es aufgenommen wurde, fragt Rangée einen
+  Ortsnamendienst nach dem Namen des Ortes und legt das Foto unter Land,
+  Stadt und Stadtteil ab.
+- Die **Karte** zeigt die Fotos dort, wo sie aufgenommen wurden. Fotos,
+  die nah beieinanderliegen, teilen sich einen Kreis, der sagt, wie viele
+  es sind; ein Klick öffnet den Ort.
+- Ein Foto **ohne Position** übernimmt beim Import die Position des
+  zeitlich nächsten Fotos (in der Voreinstellung höchstens eine Stunde
+  entfernt) und wird als Foto mit übernommener Position gekennzeichnet.
+- Fotos, die bereits auf dem Laufwerk sind und eine Position übernehmen
+  könnten, stehen unter **Übernahme möglich**: Nehmen Sie für alle oder
+  einzeln an, lehnen Sie ab, oder legen Sie die Position fest, indem Sie
+  Koordinaten oder einen Ortsnamen eingeben.
+- Positionen werden in Rangées eigene Dateien geschrieben, nie in die
+  Fotos.
+
+## Kameras
+
+Beim Import behält Rangée, was jedes Foto über die Kamera, das Objektiv,
+die Brennweite, die Blende, die Belichtungszeit, den ISO-Wert und den
+Blitz sagt. Die linke Seitenleiste hat einen Abschnitt Kameras: jede
+Kamera mit ihren Fotos; so lassen sich die Fotos eines Telefons von denen
+einer Kamera unterscheiden. Alben, die importiert wurden, bevor das
+aufbewahrt wurde, werden einmal gelesen, wenn ihr Laufwerk geöffnet wird.
+
+## Suchen
+
+Tippen Sie in das Adressfeld. Mehrere Begriffe engen das Ergebnis ein: Ein
+Foto muss auf alle passen.
+
+- `stars:4` (genau 4), `stars:4+` (4 oder mehr), `stars:0` (keine).
+- `label:red`, oder `yellow`, `green`, `blue`, `purple`, `none`.
+- `person:Lou`, oder `person:"Sarah B."`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `iso:400`, `iso:3200+`, `iso:100-400`.
+- `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `kind:video` nur für Videos, `kind:photo` für alles andere.
+- Einfache Wörter finden die Fotos, die das Wort als Stichwort haben oder
+  in ihrem Titel, ihrer Bildunterschrift oder im Namen einer gezeigten
+  Person enthalten. Anführungszeichen halten mehrere Wörter zusammen.
+
+Eine Suche ist eine Seite wie jede andere: Für sie lässt sich ein
+Lesezeichen setzen.
+
+## Andere Software
+
+### Ein Foto anderswo öffnen
+
+In den Einstellungen wählen Sie, was ein Doppelklick tut und welches
+installierte Programm eine Rohdatei entwickelt, ein Foto bearbeitet oder
+es anzeigt.
+
+### XMP-Dateien
+
+Was Sie über ein Foto sagen (Sterne, Farbmarkierung, Titel,
+Bildunterschrift, Stichwörter, Namen von Personen), liegt in einer
+Standard-XMP-Datei daneben, die andere Software liest. Wenn ein anderes
+Programm für ein Foto seine eigene XMP-Datei führt, zeigt die rechte
+Seitenleiste, was darin steht, und eine Einstellung entscheidet, was
+Rangée damit tut: ergänzen, was dem Foto fehlt, die neueste Datei gewinnen
+lassen oder nur anzeigen. Rangée schreibt nie in die Datei des anderen
+Programms.
+
+### Bearbeitete Kopien
+
+Eine Kopie, die ein anderes Programm exportiert hat, wird mit ihrem Foto
+gruppiert, wenn sie in `exported/` oder `darktable_exported/` im Ordner
+des Fotos liegt und den Namen des Fotos trägt. Der Betrachter zeigt zuerst
+die bearbeitete Kopie; die Taste E führt zur nächsten Version, das Foto
+der Kamera ist die letzte.
+
+### Mit darktable rendern
+
+Wenn darktable Bearbeitungen für ein Foto führt und keine Kopie exportiert
+wurde, hat der Betrachter eine Schaltfläche, die darktable um ein JPEG in
+voller Größe mit diesen Bearbeitungen bittet. Ihr darktable, seine
+Einstellungen und seine Dateien bleiben unberührt.
+
+## Auf Immich veröffentlichen
+
+Rangée kann Fotos an einen eigenen
+[Immich](https://immich.app/)-Server senden. Nichts wird gesendet, solange
+Sie nicht auf Veröffentlichen klicken und bestätigen.
+
+### Einrichten
+
+Geben Sie in den Einstellungen unter Veröffentlichung die Adresse des
+Servers und einen Schlüssel an, den Sie in Immich in Ihren
+Kontoeinstellungen erstellt haben. Geben Sie dem Schlüssel diese
+Berechtigungen und keine anderen:
+
+- `asset.upload`: fragt den Server, welche Dateien er bereits hat, und
+  sendet die anderen.
+- `album.read`: findet das Album, das Sie genannt haben.
+- `album.create`: legt dieses Album an, wenn keines diesen Namen trägt.
+- `albumAsset.create`: legt die gesendeten Fotos in das Album.
+- `stack.create`: stapelt die Rohdatei unter ihrem Bild.
+- `asset.read`, `asset.view`, `asset.statistics`: freiwillig, damit die
+  Startseite die neuesten Fotos des Servers zeigen und sie zählen kann.
+
+**Speichern** legt den Schlüssel im Schlüsselbund des Rechners ab, nie auf
+dem Laufwerk der Fotos. **Testen** fragt den Server, ob er den Schlüssel
+annimmt. **Vergessen** nimmt den Schlüssel aus dem Schlüsselbund.
+
+### Veröffentlichen
+
+Wählen Sie Fotos aus und klicken Sie auf Veröffentlichen, oder wählen Sie
+„Veröffentlichen…“ im Menü eines Albums. Ein Fenster fragt nach dem
+Immich-Album, in das sie kommen sollen (leer: nur in die Zeitleiste), und
+ob auch die Rohdateien gesendet werden sollen. Mit jeder Datei geht mit,
+was Sie über das Foto gesagt haben: die Bildunterschrift, die Sterne, die
+Stichwörter und die Namen der Personen.
+
+Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Ein
+veröffentlichtes Foto trägt ein „↑“, und die rechte Seitenleiste verweist
+auf das Foto auf dem Server.
+
+Grenzen: Videos werden nicht gesendet; was Sie ändern, nachdem ein Foto
+gesendet wurde, wird nicht erneut gesendet; ein Foto, das auf einer Seite
+entfernt wird, wird auf der anderen nicht entfernt. Das wurde bisher nur
+mit einem Ersatzserver geprüft, noch nicht mit einem echten
+Immich-Server.
+
+## Überprüfen, und der Zustand der Laufwerke
+
+### Überprüfen
+
+**Laufwerk überprüfen** liest jede Datei erneut und vergleicht sie mit der
+beim Import aufgezeichneten Prüfsumme. Beschädigte, fehlende und
+unbekannte Dateien werden im Protokoll aufgeführt. Ein ganzes Laufwerk
+dauert Stunden; eine Prüfung kann angehalten und fortgesetzt oder auf ein
+Album beschränkt werden.
+
+### Zustand des Arbeitslaufwerks
+
+Wenn das Laufwerk geöffnet wird und danach jede Stunde liest Rangée, was
+das Laufwerk über sich selbst sagt, und zeigt es auf der Karte des
+Laufwerks. Es warnt, wenn das Laufwerk einen drohenden Ausfall meldet,
+wenn es mehr beschädigte Bereiche hat als zuvor oder wenn sein letzter
+Selbsttest einen Fehler gefunden hat, und noch einmal vor einem Import auf
+dieses Laufwerk.
+
+### Zustandsberichte
+
+Das Thermometer auf der Karte eines Laufwerks öffnet seine Berichte und
+erstellt einen neuen. Bei einem Arbeitslaufwerk ist es der vollständige
+Bericht des Datenträgers (das System fragt nach dem
+Administratorpasswort). Eine Speicherkarte liefert keine Zustandsdaten;
+sie wird deshalb gelesen: alle ihre Dateien oder die ganze Karte. Der
+Bericht sagt, was nicht gelesen werden konnte, und nennt die
+Lesegeschwindigkeit. Auf die Karte wird nichts geschrieben.
+
+## Wie Fotos auf dem Laufwerk abgelegt werden
+
+![Wie das Arbeitslaufwerk aufgebaut ist](drive.svg)
+
+Fotos werden nach ihrem Aufnahmedatum abgelegt:
+
+- Kein Album: `2026/2026-06/2026-06-22/`
+- Album, an einem Tag aufgenommen: `2026/2026-06 Concert Paris/`
+- Album über mehrere Tage eines Monats:
+  `2026/2026-06 Concert Paris/2026-06-22/`
+- Album über mehrere Monate eines Jahres:
+  `2026/Concert Paris/2026-06/2026-06-22/`
+- Album über mehrere Jahre: `Concert Paris/2026/2026-06/2026-06-22/`
+
+Ein Name ist ein Album auf dem ganzen Laufwerk. Ein Album, das einen Tag,
+einen Monat oder ein Jahr hinzubekommt, wechselt von selbst den Ordner.
+Die Dateinamen der Kamera bleiben erhalten.
+
+In jedem Ordner kommen Rohdateien in einen Unterordner `raw/`, damit der
+Ordner selbst die JPEGs zeigt, wenn man ihn ohne Rangée durchsieht:
+
+```
+2026/2026-06 Concert Paris/
+    DSCF1234.JPG
+    DSCF1234.xmp
+    raw/
+        DSCF1234.RAF
+    .rangee/
+        SHA256SUMS
+```
+
+### Ohne Rangée
+
+Jeder Fotoordner enthält einen versteckten Ordner `.rangee` mit seiner
+eigenen Datenbank und einer Datei `SHA256SUMS`. Ein Ordner lässt sich ohne
+weiteres Werkzeug prüfen:
+
+```
+cd "2026/2026-06 Concert Paris/.rangee"
+sha256sum -c SHA256SUMS
+```
+
+Der Ordner `.rangee` an der Wurzel des Laufwerks enthält einen Index aller
+Ordner. Er ist nur eine Kopie: Rangée erstellt ihn aus den Ordnern neu,
+wenn sie voneinander abweichen.
+
+## Privatsphäre und das Netzwerk
+
+Rangée arbeitet ohne Netzwerk, mit diesen Ausnahmen:
+
+- **Ortsnamen.** Die Positionen der Fotos werden, auf etwa einen Kilometer
+  gerundet, an einen Ortsnamendienst gesendet (in der Voreinstellung
+  OpenStreetMap Nominatim), der mit dem Namen jedes Ortes antwortet. Jeder
+  Ort wird einmal abgefragt. Lassen Sie die Adresse in den Einstellungen
+  leer, um nichts zu senden.
+- **Die Karte.** Die Bilder der Karte werden vom Kachelserver von
+  OpenStreetMap heruntergeladen, der so erfährt, welche Gebiete angesehen
+  werden.
+- **Veröffentlichen**, wenn Sie es verlangen.
+- **Beschreiben**, nur wenn Sie als Adresse von Ollama einen anderen
+  Rechner eintragen: Die Fotos werden dann verkleinert dorthin gesendet.
+
+Gesichter werden von Modellen gefunden, die in Rangée eingebaut sind:
+Nichts wird irgendwohin gesendet, und nichts wird heruntergeladen. Kein
+Foto wird je gesendet, um einen Ort zu benennen oder eine Karte zu
+zeichnen.
+
+## Einstellungen
+
+- **Allgemein**: heller oder dunkler Stil; die Sprache (Englisch,
+  Französisch, Deutsch, Spanisch, Italienisch, Niederländisch), die ab dem
+  nächsten Start gilt; was mit dem geschieht, was andere Software
+  geschrieben hat; was ein Doppelklick tut und welche Programme Fotos
+  öffnen.
+- **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
+  behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
+  Aufgabe auf ein Problem stößt.
+- **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
+  wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
+  von wie vielen Minuten.
+- **Analyse**: welche Felder auf der Seite Importieren von Anfang an
+  angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
+  die Adresse von Ollama, das Modell und die Sprache, in der geschrieben
+  wird.
+- **Veröffentlichung**: die Adresse von Immich und sein Schlüssel.
+
+## Tastatur
+
+- Strg+L: Adressfeld.
+- Alt+Links, Alt+Rechts: zurück und vor.
+- Strg+I: die rechte Seitenleiste.
+- 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
+- Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
+  aufheben.
+- C: vergleichen. D: beschreiben. E: nächste Version eines bearbeiteten
+  Fotos.
+- Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.
+- Links, Rechts: vorheriges und nächstes Foto. Esc: zurück zur Liste oder
+  Auswahl aufheben.
+- Beim Vergleichen: `+`, `-` und `*`.
+
+## Was wo funktioniert
+
+Rangée läuft heute nur unter Linux. Was es kann, hängt davon ab, wie es
+installiert ist.
+
+- **Aus dem Quellcode gebaut oder aus dem `.deb` installiert**: alles, was
+  hier beschrieben ist, sofern das System hat, worauf sich jede Funktion
+  stützt: libgphoto2 für Telefone und Kameras, einen Schlüsselbunddienst
+  für das Veröffentlichen, `smartmontools` und `pkexec` für vollständige
+  Zustandsberichte, darktable für das Rendern, GStreamer-Plugins für
+  Videos.
+- **Flatpak**: Es startet und öffnet ein Arbeitslaufwerk. Es kann nicht
+  von einem Telefon oder einer Kamera importieren, keine vollständigen
+  Zustandsberichte erstellen, keine ganze Speicherkarte lesen, die
+  Programme des Rechners nicht auflisten und nicht mit darktable rendern.
+  Der Rest wurde auf diesem Weg noch nicht ausprobiert.
+- **macOS und Windows**: noch keine Version. Eine Portierung ist geplant.
+
+## Noch nicht vorhanden
+
+![Das Arbeitslaufwerk, seine Kopien und wo Fotos veröffentlicht werden](copies.svg)
+
+Das ist geplant und noch nicht gebaut:
+
+- Ein zweites Laufwerk oder einen Netzwerkordner mit dem Arbeitslaufwerk
+  im Gleichstand halten.
+- Eine verschlüsselte Sicherung in einem Online-Speicher.
+- Veröffentlichen auf Wikimedia Commons und Pixelfed.
+- Stichwörter in einem Baum ordnen.
+- Eine Objektivliste unter jeder Kamera.
+- Skripte, und die Möglichkeit, Rangée von einem Assistenten steuern zu
+  lassen.

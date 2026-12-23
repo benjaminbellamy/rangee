@@ -1,0 +1,666 @@
+# Rangée
+
+Copier, vérifier, retrouver.
+
+## Sommaire
+
+- [À quoi sert Rangée](#à-quoi-sert-rangée)
+- [Les mots employés ici](#les-mots-employés-ici)
+- [Un déroulement type](#un-déroulement-type)
+- [Choisir le disque de travail](#choisir-le-disque-de-travail)
+- [Importer](#importer)
+- [Les tâches, et quitter pendant qu’elles
+  tournent](#les-tâches-et-quitter-pendant-quelles-tournent)
+- [Parcourir](#parcourir)
+- [Trier les photos](#trier-les-photos)
+- [Ce que Rangée calcule à partir des
+  photos](#ce-que-rangée-calcule-à-partir-des-photos)
+- [Personnes](#personnes)
+- [Les lieux et la carte](#les-lieux-et-la-carte)
+- [Appareils](#appareils)
+- [Rechercher](#rechercher)
+- [Autres logiciels](#autres-logiciels)
+- [Publier vers Immich](#publier-vers-immich)
+- [Vérifier, et la santé des disques](#vérifier-et-la-santé-des-disques)
+- [Comment les photos sont rangées sur le
+  disque](#comment-les-photos-sont-rangées-sur-le-disque)
+- [La vie privée et le réseau](#la-vie-privée-et-le-réseau)
+- [Paramètres](#paramètres)
+- [Clavier](#clavier)
+- [Ce qui fonctionne, et où](#ce-qui-fonctionne-et-où)
+- [Pas encore là](#pas-encore-là)
+
+## À quoi sert Rangée
+
+Rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
+photo, les met sur un disque qui vous appartient, prouve que chaque copie est
+identique à son original, puis vous aide à les retrouver, à les trier et à les
+publier.
+
+Il repose sur quelques choix :
+
+- **Vos photos restent les vôtres, et restent lisibles.** Ce sont des fichiers
+  ordinaires dans des dossiers ordinaires, nommés par date et par album. Rien
+  n’a besoin de Rangée pour être ouvert, déplacé ou contrôlé.
+- **Une copie ne compte qu’une fois prouvée.** Chaque fichier est relu depuis
+  le disque et comparé à son original avant que Rangée le dise importé, et
+  avant que quoi que ce soit soit supprimé de la carte.
+- **Le disque se suffit à lui-même.** Tout ce que Rangée sait de vos photos
+  est conservé sur le disque, à côté d’elles. L’ordinateur ne garde que des
+  préférences. Branchez le disque sur un autre ordinateur et tout y est.
+- **Les originaux ne sont jamais modifiés.** Ce que vous dites d’une photo va
+  dans un petit fichier standard à côté d’elle.
+- **Rien ne quitte l’ordinateur sans que vous le demandiez.** Les visages, la
+  qualité et les descriptions sont calculés sur cet ordinateur. Les exceptions
+  sont nommées dans [La vie privée et le réseau](#la-vie-privée-et-le-réseau).
+- **Rien n’est supprimé dans votre dos.** Les photos vont dans une corbeille
+  d’où vous pouvez les reprendre ; la vider est la seule façon dont Rangée
+  supprime une photo.
+
+Rangée en est à ses débuts : version 0.1.0, développée et testée sous Linux.
+
+## Les mots employés ici
+
+- **Disque de travail** : le dossier qui contient vos photos. Ce peut être un
+  disque externe, un dossier de cet ordinateur ou un dossier réseau.
+- **Source** : d’où viennent les photos : une carte mémoire, un téléphone ou
+  un appareil photo branché en USB, ou n’importe quel dossier.
+- **Album** : un groupe de photos qui porte un nom, et qui est un dossier sur
+  le disque. Les photos sans album sont rangées par jour.
+- **Photo** : une image avec tous ses fichiers. Un fichier brut et le JPEG du
+  même nom sont une seule photo.
+- **Somme de contrôle** : une empreinte du contenu d’un fichier. Deux fichiers
+  qui ont la même somme de contrôle sont identiques.
+- **Corbeille** : un dossier caché où les photos retirées attendent que vous
+  le vidiez.
+- **Tâches** : le panneau, en bas de la fenêtre, qui montre ce que Rangée
+  fait, a fait, et ce qui attend.
+
+## Un déroulement type
+
+![Un déroulement type](workflow.svg)
+
+1. Branchez le disque de travail et la carte mémoire.
+2. Sur la page Importer, cochez les jours à importer et donnez un nom d’album
+   à ceux qui vont ensemble.
+3. Appuyez sur Importer. Chaque fichier est copié et vérifié ; puis, si vous
+   l’avez demandé, la carte est vidée de ce qui a été vérifié.
+4. Rangée calcule la qualité des photos, regroupe celles qui se ressemblent,
+   trouve les visages, et peut écrire des légendes, selon ce qui est coché sur
+   la page Importer.
+5. Ouvrez l’album. Repliez les photos semblables pour ne voir que la meilleure
+   de chaque groupe, comparez côte à côte celles qui sont proches, et marquez
+   les mauvaises pour la corbeille.
+6. Donnez des étoiles, des étiquettes de couleur, un titre, une légende et des
+   mots-clés. Nommez les personnes.
+7. Développez les fichiers bruts dans darktable ou un autre programme ; Rangée
+   affiche la copie retouchée.
+8. Publiez les photos choisies sur votre serveur Immich.
+9. De temps en temps, vérifiez le disque : chaque fichier est relu et comparé
+   à sa somme de contrôle.
+
+## Choisir le disque de travail
+
+La page d’accueil liste les disques que Rangée connaît, les sources branchées,
+et le lieu de publication une fois qu’il est réglé.
+
+- **Choisir le disque de travail** demande un dossier. Rangée y crée un
+  dossier caché `.rangee` et ne change rien d’autre à ce qui s’y trouve déjà.
+- L’interrupteur de la carte d’un disque en fait le **disque de travail
+  actif**, celui où vont les imports. L’éteindre ne change rien sur le disque
+  et ne l’éjecte pas.
+- La carte d’un disque montre sa taille, sa place libre, ses dernières photos
+  et sa santé. Des boutons l’éjectent, ouvrent ses rapports de santé, ou le
+  retirent de la liste (rien n’est supprimé sur le disque).
+- Un dossier réseau doit d’abord être connecté dans le gestionnaire de
+  fichiers ; Rangée peut ensuite le reconnecter d’un clic. Il est plus lent,
+  et ses bases de données peuvent être endommagées si la connexion tombe
+  pendant que Rangée écrit.
+- Pendant que Rangée travaille sur un disque, il y laisse une marque qui nomme
+  l’ordinateur. Un disque marqué par un autre ordinateur n’est pas ouvert
+  d’office : Rangée dit quel ordinateur et depuis quand, et demande avant de
+  l’utiliser quand même. Cela empêche deux ordinateurs de travailler en même
+  temps sur le même disque réseau.
+
+## Importer
+
+### Depuis une carte ou un dossier
+
+Une source est un volume qui a un dossier `DCIM`, ou n’importe quel dossier
+que vous choisissez, sous-dossiers compris. Chaque fichier est copié, relu
+depuis le disque et comparé par somme de contrôle SHA-256 avant de compter
+comme importé. Un import s’arrête dès que le disque refuse un fichier, ou
+quand trois copies de suite reviennent différentes de leur source.
+
+![Ce qu’un import fait d’un fichier](import.svg)
+
+### Depuis un téléphone ou un appareil photo en USB
+
+L’appareil apparaît sur la page d’accueil et parmi les sources de la page
+Importer. Un téléphone doit être déverrouillé, avec « Transfert d’images »
+(PTP) choisi comme usage de l’USB. Ses dossiers d’images sont listés, chacun
+avec une case : le dossier de l’appareil photo d’un téléphone est coché au
+départ. Ce qui a été pris sur un appareil est retenu sur le disque de travail,
+si bien que seul ce qui est nouveau est montré la fois suivante. Les fichiers
+sont copiés, vérifiés et supprimés selon les règles d’une carte mémoire.
+
+Pas encore : les films d’un appareil ne montrent pas d’aperçu avant d’être
+importés, et un import depuis un appareil qui a été arrêté ne reprend pas de
+lui-même.
+
+### Choisir quoi importer
+
+- La source est montrée avec **une ligne par jour et par lieu**, et
+  quelques-unes de ses photos. La liste peut être ordonnée par date puis lieu,
+  ou par lieu puis date.
+- Cochez les lignes à importer en cliquant ou en faisant glisser sur elles.
+- Tapez un **nom d’album**, puis cliquez sur les lignes qui y vont. Les lignes
+  qui reçoivent le même nom partagent l’album ; les lignes sans album sont
+  rangées par jour.
+- Sous le nom de l’album, trois champs facultatifs reçoivent **un titre, une
+  légende et des mots-clés**. Ils sont écrits sur chaque photo importée dans
+  cet album. Les photos déjà sur le disque sont laissées telles quelles.
+- Les lignes **déjà importées** le disent, et quand. Un fichier dont le
+  contenu est déjà sur le disque n’est pas copié à nouveau : importer deux
+  fois la même carte est donc sans danger. Une photo dans la corbeille d’un
+  album compte comme importée jusqu’à ce que cette corbeille soit vidée.
+
+### Après l’import
+
+Trois cases, en haut de la page Importer, disent ce qui est calculé à partir
+des photos une fois qu’elles sont importées : **Qualité et photos
+semblables**, **Décrire les photos**, **Trouver les personnes**. Décrire a
+besoin de la première. Leur état de départ se règle dans les paramètres. Rien
+n’est calculé sans qu’une case soit cochée ; les albums plus anciens se
+traitent depuis leur menu. Voir [Ce que Rangée calcule à partir des
+photos](#ce-que-rangée-calcule-à-partir-des-photos).
+
+### Supprimer de la source
+
+L’import en cours montre une case, « Supprimer les fichiers de l’origine une
+fois copiés et vérifiés ». Elle peut être cochée ou décochée jusqu’à la fin de
+l’import. Un fichier n’est supprimé que si sa copie a été vérifiée et que
+l’original n’a pas changé depuis. Rien n’est supprimé après un import arrêté
+ou annulé, et le choix n’est pas proposé pour une source protégée en écriture.
+
+## Les tâches, et quitter pendant qu’elles tournent
+
+Le panneau Tâches, en bas de la fenêtre, montre chaque travail avec sa
+progression, le temps écoulé, le temps restant et l’heure à laquelle il
+devrait finir. Une tâche peut être arrêtée ; ce qu’elle a fait reste fait. Le
+Journal, à côté, liste ce qui s’est passé fichier par fichier.
+
+Les albums qui attendent d’être traités forment une file d’attente dans le
+même panneau, une ligne par album. Des flèches font passer un album plus tôt
+ou plus tard, un bouton le met en pause, et un autre arrête ce qui reste à
+faire pour lui. La file d’attente est conservée sur le disque.
+
+![La file d’attente des albums à traiter](queue.svg)
+
+Quitter pendant qu’un travail tourne pose d’abord la question :
+
+- **Ne pas quitter.**
+- **Quitter et arrêter les tâches** : rien ne continue la fois suivante, et la
+  file d’attente des albums est vidée.
+- **Quitter et reprendre au prochain lancement** : un import, une vérification
+  et les albums qui attendent reprennent là où ils se sont arrêtés, la
+  prochaine fois que leur disque de travail est ouvert.
+
+## Parcourir
+
+### Le panneau de gauche
+
+Il liste le disque par dossiers, albums, dates, lieux, personnes, mots-clés et
+appareils, avec en plus la Chronologie et la Carte. Un album qui a plusieurs
+dossiers est un arbre : l’album, puis ses années, ses mois et ses jours.
+
+### Le champ d’emplacement
+
+En haut de la fenêtre. Tapez une partie d’un nom d’album, une date comme
+`2026-08`, une recherche, ou une commande comme `import`, puis appuyez sur
+Entrée. Précédent et suivant fonctionnent comme dans un navigateur web, et
+n’importe quelle page peut être ajoutée aux favoris.
+
+### La Chronologie
+
+Toutes les photos du disque sur une seule page, les plus récentes d’abord. La
+première photo de chaque jour porte sa date. Les vignettes sont lues à mesure
+que la page arrive à elles, si bien qu’un disque de dizaines de milliers de
+photos s’ouvre aussi vite qu’un petit.
+
+### La liste des photos
+
+- Les photos sont montrées en grille d’images ; un curseur règle leur taille.
+- Pointer une photo indique sa taille, sa date, son album et quand elle a été
+  vérifiée pour la dernière fois.
+- La coche en bas à droite d’une photo la sélectionne en plus de celles déjà
+  sélectionnées. Une fois plusieurs photos sélectionnées, un clic sur une
+  autre l’ajoute et un clic sur une photo sélectionnée la retire. Échap les
+  désélectionne toutes.
+- Un double clic ouvre la photo : dans Rangée, ou dans le programme choisi
+  dans les paramètres.
+
+### Une photo
+
+La visionneuse montre la photo aussi grande que la fenêtre. Les flèches vont à
+la photo précédente et à la suivante ; Ctrl et la molette, ou deux doigts sur
+un pavé tactile, l’agrandissent. Une vidéo s’ouvre de la même façon, avec un
+bouton de lecture et une barre de temps : Espace lance la lecture ou la met en
+pause.
+
+### Le panneau de droite
+
+Ctrl+I montre ce que l’on sait des photos sélectionnées : nom, formats,
+taille, dates, album, position avec une petite carte, ce que l’appareil a
+écrit (appareil, objectif, exposition), ce que Rangée a calculé, et les champs
+que vous pouvez remplir.
+
+## Trier les photos
+
+### Étoiles et étiquettes de couleur
+
+Les touches 0 à 5 donnent ce nombre d’étoiles aux photos sélectionnées. F1 à
+F5 donnent une étiquette de couleur (rouge, jaune, vert, bleu, violet) ; la
+même touche l’enlève. Les deux fonctionnent dans la liste, dans la visionneuse
+et pendant une comparaison.
+
+### Titre, légende et mots-clés
+
+Le panneau de droite a un champ pour chacun, enregistré quand on appuie sur
+Entrée ou qu’on quitte le champ, pour une photo ou pour plusieurs à la fois.
+Les mots-clés se tapent séparés par des virgules. Le panneau de gauche liste
+tous les mots-clés utilisés.
+
+### Comparer côte à côte
+
+Avec 2 à 16 photos sélectionnées, la touche C ou le bouton Comparer les montre
+ensemble.
+
+- La molette, les touches `+` et `-`, ou les boutons du haut agrandissent et
+  réduisent ; `*` montre à nouveau les photos entières. Faire glisser déplace.
+- Quand **Agrandir et déplacer ensemble** est activé, toutes les photos
+  suivent celle sur laquelle vous agissez. Désactivez-le pour en manier une
+  seule.
+- Un clic choisit une photo, signalée par son cadre : les étoiles, les
+  étiquettes et Suppr agissent sur elle.
+- Échap revient à la liste.
+
+### Jeter, en deux temps
+
+1. Suppr ou Retour arrière **marque** les photos sélectionnées : un cadre
+   rouge et une icône de corbeille. La même touche enlève la marque.
+2. **Mettre à la corbeille** déplace toutes les photos marquées, chacune avec
+   tous ses fichiers, dans la corbeille de leur album.
+
+Le bouton de corbeille d’un album liste ce que contient sa corbeille, remet
+les photos comme elles étaient, et la vide. Vider la corbeille est la seule
+façon dont Rangée supprime une photo du disque.
+
+### Albums
+
+Un clic droit dans la liste des albums crée un nouvel album, en renomme un, ou
+en supprime un après avoir demandé. Un album supprimé n’est pas effacé : son
+dossier est déplacé dans la corbeille du disque. Les photos que l’on fait
+glisser de la liste sur un album y sont déplacées avec tous leurs fichiers ;
+les fichiers d’images que l’on fait glisser d’ailleurs sur un album y sont
+importés.
+
+## Ce que Rangée calcule à partir des photos
+
+Trois travaux peuvent tourner sur un album. Chacun se demande sur la page
+Importer, ou plus tard depuis le menu d’un album.
+
+### Qualité et photos semblables
+
+Chaque photo est mesurée sur une image réduite : sa netteté, la part de
+l’image qui est trop claire ou trop sombre, et, quand un visage est trouvé, la
+netteté de ses yeux et la largeur de son sourire. Les photos d’un album sont
+ensuite comparées entre elles et reçoivent de 1 à 5 étoiles, la meilleure
+toujours 5.
+
+- Ces étoiles sont dessinées par cinq, pleines puis creuses (★★★★☆). Elles
+  cèdent la place aux étoiles que vous donnez, dessinées sans les creuses
+  (★★★★).
+- Les photos d’un même album dont les images sont presque identiques forment
+  un groupe de **photos semblables**, et chacune indique combien elles sont
+  (`≈ 7`).
+- Un bouton au-dessus des photos **replie** les groupes : seule la meilleure
+  de chacun est montrée. Cliquer sur son nombre montre le groupe entier.
+- Les paramètres ont un curseur pour régler à quel point les photos doivent se
+  ressembler.
+
+### Trouver les personnes
+
+Les visages sont cherchés dans chaque photo, et conservés pour les regrouper
+par personne. Voir [Personnes](#personnes).
+
+### Décrire les photos
+
+Un modèle qui voit les images écrit une légende (une phrase factuelle) et
+jusqu’à dix mots-clés pour chaque photo. Rangée ne contient pas de tel
+modèle : il s’adresse à [Ollama](https://ollama.com), un programme distinct
+qui fait tourner des modèles sur cet ordinateur. Les paramètres listent les
+modèles que détient Ollama et qui peuvent regarder une image.
+
+- Seuls une légende vide et des mots-clés vides sont remplis : ce que vous
+  avez tapé n’est jamais remplacé.
+- Les photos qui se ressemblent reçoivent une seule description, écrite pour
+  la plus nette.
+- Le panneau de droite nomme le modèle qui a écrit un texte. Un texte que vous
+  avez modifié est désormais le vôtre.
+- La touche D, ou le bouton Décrire, décrit tout de suite les photos
+  sélectionnées.
+
+### Demander, refaire, effacer
+
+- Le menu d’un album a **Calculer**, **Recalculer** et **Effacer**, chacun
+  avec les trois travaux. Le menu d’une photo a les deux derniers.
+- **Effacer** enlève ce que Rangée a calculé et garde ce que vous avez dit :
+  vos étoiles, les textes que vous avez tapés, les visages que vous avez
+  nommés.
+- Le panneau de droite a une ligne pour chaque travail : son résultat, « Non
+  calculé », « En attente de traitement », « En pause », ou « Traitement en
+  cours » avec l’heure à laquelle il devrait finir. Un clic droit sur une
+  ligne en attente propose **Traiter cet album en premier**.
+
+## Personnes
+
+Le panneau de gauche a une section Personnes : les personnes que vous avez
+nommées, puis les groupes de visages qui ressemblent à une même personne et
+que nul n’a encore nommés, puis les visages sans semblable, puis ceux que vous
+avez écartés.
+
+Une ligne ouvre une page avec les visages :
+
+- **Enregistrer le nom** donne le nom tapé aux visages sélectionnés, ou à tous
+  les visages de la page quand aucun n’est sélectionné. Donner le nom de
+  quelqu’un d’autre fait des deux une seule personne.
+- Les visages qui ressemblent à quelqu’un que vous avez nommé sont montrés sur
+  la page de cette personne avec un « ? ». Rien n’est nommé sans vous : **Oui,
+  c’est elle** les nomme, **Non, ce n’est pas elle** les renvoie pour de bon.
+- **Écarter** sert pour ce qui n’est pas un visage, ou pour les personnes que
+  vous ne voulez pas nommer ; **Reprendre** l’annule.
+- **Photos** montre les photos de la personne.
+- Un clic droit sur un visage propose la même chose, plus **Afficher la
+  photo** et **Marquer la photo pour la corbeille**.
+- Un clic droit sur une ligne de la section Personnes propose **Renommer…**,
+  **Fusionner avec…** et le reste pour tous ses visages.
+
+Ce que vous dites sert tout de suite : chaque visage nommé ou confirmé
+améliore les propositions suivantes pour cette personne.
+
+Limites : deux personnes qui se ressemblent peuvent être mises dans un même
+groupe ; un visage lointain, caché ou vu de dos n’est pas trouvé ; une photo
+déplacée dans un autre album y est examinée à nouveau, et les noms de ses
+visages sont perdus.
+
+## Les lieux et la carte
+
+- Quand une photo dit où elle a été prise, Rangée demande le nom du lieu à un
+  service de noms de lieux, et range la photo par pays, ville et quartier.
+- La **Carte** montre les photos là où elles ont été prises. Les photos
+  proches les unes des autres partagent un cercle qui indique combien elles
+  sont ; un clic ouvre le lieu.
+- Une photo **sans position** prend, à l’import, la position de la photo la
+  plus proche dans le temps (une heure au plus par défaut), et est marquée
+  comme l’ayant empruntée.
+- Les photos déjà sur le disque qui pourraient en emprunter une sont listées
+  sous **Peuvent emprunter** : acceptez pour toutes ou une par une, refusez,
+  ou donnez la position en tapant des coordonnées ou un nom de lieu.
+- Les positions sont écrites dans les fichiers propres à Rangée, jamais dans
+  les photos.
+
+## Appareils
+
+À l’import, Rangée conserve ce que chaque photo dit de l’appareil, de
+l’objectif, de la focale, de l’ouverture, du temps de pose, de l’ISO et du
+flash. Le panneau de gauche a une section Appareils : chaque appareil avec ses
+photos, ce qui permet de distinguer les photos d’un téléphone de celles d’un
+appareil photo. Les albums importés avant que cela soit conservé sont lus une
+fois, à l’ouverture de leur disque.
+
+## Rechercher
+
+Tapez dans le champ d’emplacement. Plusieurs termes resserrent le résultat :
+une photo doit correspondre à tous.
+
+- `stars:4` (exactement 4), `stars:4+` (4 ou plus), `stars:0` (aucune).
+- `label:red`, ou `yellow`, `green`, `blue`, `purple`, `none`.
+- `person:Lou`, ou `person:"Sarah B."`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `iso:400`, `iso:3200+`, `iso:100-400`.
+- `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `kind:video` pour les vidéos seulement, `kind:photo` pour tout le reste.
+- Les mots simples trouvent les photos qui ont ce mot comme mot-clé, ou dans
+  leur titre, leur légende ou le nom de quelqu’un qu’elles montrent. Les
+  guillemets gardent plusieurs mots ensemble.
+
+Une recherche est une page comme une autre : elle peut être ajoutée aux
+favoris.
+
+## Autres logiciels
+
+### Ouvrir une photo ailleurs
+
+Les paramètres choisissent ce que fait un double clic, et quel programme
+installé développe un fichier brut, retouche une photo, ou l’affiche.
+
+### Fichiers XMP
+
+Ce que vous dites d’une photo (étoiles, étiquette de couleur, titre, légende,
+mots-clés, noms des personnes) est conservé dans un fichier XMP standard à
+côté d’elle, que d’autres logiciels lisent. Quand un autre programme tient son
+propre fichier XMP pour une photo, le panneau de droite montre ce qu’il dit,
+et un paramètre décide de ce que Rangée en fait : compléter ce que la photo
+n’a pas, laisser le fichier le plus récent l’emporter, ou afficher seulement.
+Rangée n’écrit jamais dans le fichier de l’autre programme.
+
+### Copies retouchées
+
+Une copie exportée par un autre programme est regroupée avec sa photo quand
+elle se trouve dans `exported/` ou `darktable_exported/` à l’intérieur du
+dossier de la photo et qu’elle porte le nom de la photo. La visionneuse montre
+d’abord la copie retouchée ; la touche E passe à la version suivante, la photo
+de l’appareil étant la dernière.
+
+### Rendre avec darktable
+
+Quand darktable conserve des retouches pour une photo et qu’aucune copie n’a
+été exportée, la visionneuse a un bouton qui demande à darktable un JPEG en
+taille réelle avec ces retouches. Votre darktable, ses réglages et ses
+fichiers restent intacts.
+
+## Publier vers Immich
+
+Rangée peut envoyer des photos à un serveur [Immich](https://immich.app/) qui
+vous appartient. Rien n’est envoyé sans que vous appuyiez sur Publier et que
+vous confirmiez.
+
+### La mise en place
+
+Dans les paramètres, sous Publication, donnez l’adresse du serveur et une clé
+créée dans Immich, dans les paramètres de votre compte. Donnez à la clé ces
+permissions et aucune autre :
+
+- `asset.upload` : demande au serveur quels fichiers il détient déjà, et
+  envoie les autres.
+- `album.read` : trouve l’album que vous avez nommé.
+- `album.create` : crée cet album quand aucun ne porte ce nom.
+- `albumAsset.create` : met dans l’album les photos envoyées.
+- `stack.create` : empile le fichier brut sous son image.
+- `asset.read`, `asset.view`, `asset.statistics` : facultatives, pour que la
+  page d’accueil montre les dernières photos du serveur et les compte.
+
+**Enregistrer** met la clé dans le trousseau de l’ordinateur, jamais sur le
+disque des photos. **Tester** demande au serveur s’il accepte la clé.
+**Oublier** retire la clé du trousseau.
+
+### Publier
+
+Sélectionnez des photos et appuyez sur Publier, ou choisissez « Publier… »
+dans le menu d’un album. Une fenêtre demande dans quel album Immich les mettre
+(vide pour la chronologie seule) et s’il faut envoyer aussi les fichiers
+bruts. Avec chaque fichier part ce que vous avez dit de la photo : la légende,
+les étoiles, les mots-clés et les noms des personnes.
+
+Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Une photo
+publiée porte un « ↑ », et le panneau de droite donne un lien vers elle sur le
+serveur.
+
+Limites : les vidéos ne sont pas envoyées ; ce que vous changez après l’envoi
+d’une photo n’est pas envoyé à nouveau ; une photo retirée d’un côté n’est pas
+retirée de l’autre. Cela n’a été contrôlé qu’avec un serveur factice, pas
+encore avec un vrai serveur Immich.
+
+## Vérifier, et la santé des disques
+
+### Vérifier
+
+**Vérifier le disque** relit chaque fichier et le compare à la somme de
+contrôle enregistrée à l’import. Les fichiers endommagés, absents et inconnus
+sont listés dans le Journal. Un disque entier prend des heures ; un contrôle
+peut être arrêté et repris, ou limité à un album.
+
+### Santé du disque de travail
+
+À l’ouverture du disque, puis toutes les heures, Rangée lit ce que le disque
+dit de lui-même et le montre sur la carte du disque. Il avertit quand le
+disque dit qu’il est en train de lâcher, quand il a plus de zones endommagées
+qu’avant, ou quand son dernier autotest a trouvé un défaut, et à nouveau avant
+un import sur ce disque.
+
+### Rapports de santé
+
+Le thermomètre de la carte d’un disque ouvre ses rapports et en fait un
+nouveau. Pour un disque de travail, c’est le rapport complet du disque (le
+système demande le mot de passe administrateur). Une carte mémoire ne donne
+aucune donnée de santé, elle est donc lue à la place : tous ses fichiers, ou
+la carte entière. Le rapport indique ce qui n’a pas pu être lu et la vitesse
+de lecture. Rien n’est écrit sur la carte.
+
+## Comment les photos sont rangées sur le disque
+
+![Comment le disque de travail est organisé](drive.svg)
+
+Les photos sont rangées selon la date à laquelle elles ont été prises :
+
+- Sans album : `2026/2026-06/2026-06-22/`
+- Album pris en un jour : `2026/2026-06 Concert Paris/`
+- Album sur plusieurs jours d’un même mois :
+  `2026/2026-06 Concert Paris/2026-06-22/`
+- Album sur plusieurs mois d’une même année :
+  `2026/Concert Paris/2026-06/2026-06-22/`
+- Album sur plusieurs années : `Concert Paris/2026/2026-06/2026-06-22/`
+
+Un nom, c’est un seul album sur tout le disque. Un album qui gagne un jour, un
+mois ou une année change de dossier de lui-même. Les noms de fichiers de
+l’appareil sont conservés.
+
+Dans chaque dossier, les fichiers bruts vont dans un sous-dossier `raw/`, pour
+que le dossier lui-même montre les JPEG quand on le parcourt sans Rangée :
+
+```
+2026/2026-06 Concert Paris/
+    DSCF1234.JPG
+    DSCF1234.xmp
+    raw/
+        DSCF1234.RAF
+    .rangee/
+        SHA256SUMS
+```
+
+### Sans Rangée
+
+Chaque dossier de photos porte un dossier caché `.rangee` avec sa propre base
+de données et un fichier `SHA256SUMS`. Un dossier peut être contrôlé sans
+aucun autre outil :
+
+```
+cd "2026/2026-06 Concert Paris/.rangee"
+sha256sum -c SHA256SUMS
+```
+
+Le dossier `.rangee` à la racine du disque contient un index de tous les
+dossiers. Ce n’est qu’une copie : Rangée le reconstruit à partir des dossiers
+quand ils diffèrent.
+
+## La vie privée et le réseau
+
+Rangée fonctionne sans réseau, à ces exceptions près :
+
+- **Les noms de lieux.** Les positions des photos, arrondies à un kilomètre
+  environ, sont envoyées à un service de noms de lieux (OpenStreetMap
+  Nominatim par défaut), qui répond par le nom de chaque lieu. Chaque lieu
+  n’est demandé qu’une fois. Laissez l’adresse vide dans les paramètres pour
+  ne rien envoyer.
+- **La carte.** Les images de la carte sont téléchargées depuis le serveur de
+  tuiles d’OpenStreetMap, qui apprend ainsi quelles zones sont regardées.
+- **La publication**, quand vous la demandez.
+- **La description**, seulement si vous réglez l’adresse d’Ollama sur un autre
+  ordinateur : les photos y sont alors envoyées, réduites.
+
+Les visages sont trouvés par des modèles compilés dans Rangée : rien n’est
+envoyé nulle part et rien n’est téléchargé. Aucune photo n’est jamais envoyée
+pour nommer un lieu ou dessiner une carte.
+
+## Paramètres
+
+- **Général** : thème clair ou sombre ; la langue (anglais, français,
+  allemand, espagnol, italien, néerlandais), appliquée au prochain démarrage ;
+  que faire de ce que d’autres logiciels ont écrit ; ce que fait un double
+  clic et quels programmes ouvrent les photos.
+- **Importer** : si un import commence par conserver ou par supprimer les
+  fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
+  rencontre un problème.
+- **Lieux** : le service de noms de lieux, avec un bouton qui remet le service
+  habituel ; si les photos sans position en empruntent une, et dans quelle
+  limite de minutes.
+- **Analyse** : quelles cases sont cochées au départ sur la page Importer ; à
+  quel point les photos doivent se ressembler pour aller ensemble ; l’adresse
+  d’Ollama, le modèle et la langue d’écriture.
+- **Publication** : l’adresse d’Immich et sa clé.
+
+## Clavier
+
+- Ctrl+L : champ d’emplacement.
+- Alt+Gauche, Alt+Droite : précédent et suivant.
+- Ctrl+I : le panneau de droite.
+- 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
+- Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
+- C : comparer. D : décrire. E : version suivante d’une photo retouchée.
+- Ctrl+D : développer le fichier brut de la photo sélectionnée.
+- Gauche, Droite : photo précédente et suivante. Échap : retour à la liste, ou
+  désélectionner.
+- Pendant une comparaison : `+`, `-` et `*`.
+
+## Ce qui fonctionne, et où
+
+Rangée ne tourne aujourd’hui que sous Linux. Ce qu’il peut faire dépend de la
+façon dont il est installé.
+
+- **Compilé depuis les sources ou installé depuis le `.deb`** : tout ce qui
+  est décrit ici, pourvu que le système ait ce sur quoi s’appuie chaque
+  fonction : libgphoto2 pour les téléphones et les appareils photo, un service
+  de trousseau pour la publication, `smartmontools` et `pkexec` pour les
+  rapports de santé complets, darktable pour le rendu, des greffons GStreamer
+  pour les vidéos.
+- **Flatpak** : il démarre et ouvre un disque de travail. Il ne peut pas
+  importer depuis un téléphone ou un appareil photo, faire des rapports de
+  santé complets, lire une carte mémoire entière, lister les programmes de
+  l’ordinateur, ni faire un rendu avec darktable. Le reste n’a pas encore été
+  essayé de cette façon.
+- **macOS et Windows** : pas encore de version. Un portage est prévu.
+
+## Pas encore là
+
+![Le disque de travail, ses copies et les lieux où les photos sont publiées](copies.svg)
+
+Ceci est prévu et pas encore construit :
+
+- Garder un second disque ou un dossier réseau au même état que le disque de
+  travail.
+- Une sauvegarde chiffrée vers un stockage en ligne.
+- La publication vers Wikimedia Commons et Pixelfed.
+- Le classement des mots-clés dans un arbre.
+- Une liste d’objectifs sous chaque appareil.
+- Des scripts, et la possibilité de laisser un assistant piloter Rangée.

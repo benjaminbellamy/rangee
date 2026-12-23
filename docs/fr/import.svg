@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" font-family="sans-serif" font-size="14">
+  <title>Ce qu’un import fait d’un fichier</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <rect width="860" height="330" rx="10" fill="#ffffff"/>
+  <rect x="30" y="40" width="150" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="105.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Source</text>
+  <text x="105.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">carte, dossier, mobile</text>
+  <rect x="250" y="40" width="150" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="325.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Copier</text>
+  <text x="325.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">sur le disque de travail</text>
+  <rect x="470" y="40" width="150" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="545.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Relire</text>
+  <text x="545.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">depuis le disque</text>
+  <rect x="690" y="40" width="140" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="760.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Comparer</text>
+  <text x="760.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">sommes SHA-256</text>
+  <line x1="180" y1="75" x2="247" y2="75" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="400" y1="75" x2="467" y2="75" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="620" y1="75" x2="687" y2="75" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="690" y="170" width="140" height="70" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
+  <text x="760.0" y="201.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Importé</text>
+  <text x="760.0" y="219.0" text-anchor="middle" fill="#1f2328" font-size="12">inscrit au dossier</text>
+  <line x1="760" y1="110" x2="760" y2="167" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <text x="772" y="143" text-anchor="start" fill="#57606a" font-size="12">identiques</text>
+  <rect x="470" y="170" width="150" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="545.0" y="201.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Non importé</text>
+  <text x="545.0" y="219.0" text-anchor="middle" fill="#1f2328" font-size="12">la copie est refusée</text>
+  <line x1="700" y1="110" x2="590" y2="167" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <text x="610" y="135" text-anchor="end" fill="#57606a" font-size="12">différentes</text>
+  <rect x="250" y="170" width="150" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="325.0" y="201.0" text-anchor="middle" fill="#1f2328" font-weight="bold">L’import s’arrête</text>
+  <text x="325.0" y="219.0" text-anchor="middle" fill="#1f2328" font-size="12">après trois de suite</text>
+  <line x1="467" y1="205" x2="403" y2="205" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)" stroke-dasharray="6 4"/>
+  <rect x="30" y="250" width="590" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="325.0" y="276.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Supprimé de la source</text>
+  <text x="325.0" y="294.0" text-anchor="middle" fill="#1f2328" font-size="12">seulement si la case est cochée, la copie vérifiée et l’original inchangé</text>
+  <line x1="690" y1="225" x2="623" y2="270" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)" stroke-dasharray="6 4"/>
+</svg>

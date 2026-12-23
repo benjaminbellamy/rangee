@@ -10,16 +10,64 @@ use std::rc::Rc;
 use gtk::prelude::*;
 use gtk::{gdk, glib, graphene};
 
-const DOCUMENT: &str = include_str!("../../docs/en/rangee.md");
+/// A document and its pictures, by the name it gives them.
+struct Manual {
+    text: &'static str,
+    pictures: [(&'static str, &'static [u8]); 5],
+}
 
-/// The pictures of the document, by the name it gives them.
-const PICTURES: [(&str, &[u8]); 5] = [
-    ("workflow.svg", include_bytes!("../../docs/en/workflow.svg")),
-    ("import.svg", include_bytes!("../../docs/en/import.svg")),
-    ("drive.svg", include_bytes!("../../docs/en/drive.svg")),
-    ("queue.svg", include_bytes!("../../docs/en/queue.svg")),
-    ("copies.svg", include_bytes!("../../docs/en/copies.svg")),
+macro_rules! manual {
+    ($language:literal) => {
+        Manual {
+            text: include_str!(concat!("../../docs/", $language, "/rangee.md")),
+            pictures: [
+                (
+                    "workflow.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/workflow.svg")),
+                ),
+                (
+                    "import.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/import.svg")),
+                ),
+                (
+                    "drive.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/drive.svg")),
+                ),
+                (
+                    "queue.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/queue.svg")),
+                ),
+                (
+                    "copies.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/copies.svg")),
+                ),
+            ],
+        }
+    };
+}
+
+/// The document in each language it is written in, English first.
+const MANUALS: [(&str, Manual); 6] = [
+    ("en", manual!("en")),
+    ("de", manual!("de")),
+    ("es", manual!("es")),
+    ("fr", manual!("fr")),
+    ("it", manual!("it")),
+    ("nl", manual!("nl")),
 ];
+
+/// The document in the first of `languages` it is written in, which are
+/// given as the system names them (`fr_FR.UTF-8`, `fr`); in English
+/// failing that.
+fn manual_for(languages: &[String]) -> &'static Manual {
+    languages
+        .iter()
+        .find_map(|language| {
+            let code = language.split(['_', '.', '@']).next().unwrap_or_default();
+            MANUALS.iter().find(|(written, _)| *written == code)
+        })
+        .map_or(&MANUALS[0].1, |(_, manual)| manual)
+}
 
 /// How wide the text may get, to stay easy to read.
 const WIDTH: i32 = 860;
@@ -210,7 +258,14 @@ pub fn page() -> gtk::ScrolledWindow {
     column.set_margin_start(18);
     column.set_margin_end(18);
     let anchors: Anchors = Rc::default();
-    for block in parse(DOCUMENT) {
+    // The languages the interface was asked in, the choice of the settings
+    // first.
+    let languages: Vec<String> = glib::language_names()
+        .iter()
+        .map(|name| name.to_string())
+        .collect();
+    let manual = manual_for(&languages);
+    for block in parse(manual.text) {
         match block {
             Block::Heading { level, text: title } => {
                 let label = text(&markup(&title), &anchors, &scroller);
@@ -250,7 +305,8 @@ pub fn page() -> gtk::ScrolledWindow {
                 column.append(&label);
             }
             Block::Picture { said, file } => {
-                let drawn = PICTURES
+                let drawn = manual
+                    .pictures
                     .iter()
                     .find(|(name, _)| *name == file)
                     .ok_or_else(|| format!("{file}: no such picture"))
@@ -336,31 +392,60 @@ mod tests {
     }
 
     #[test]
-    fn every_link_and_picture_of_the_document_leads_somewhere() {
-        let blocks = parse(DOCUMENT);
-        let headings: Vec<String> = blocks
-            .iter()
-            .filter_map(|block| match block {
-                Block::Heading { text, .. } => Some(anchor(text)),
-                _ => None,
-            })
-            .collect();
-        let mut links = 0;
-        for block in &blocks {
-            match block {
-                Block::Picture { file, .. } => {
-                    assert!(PICTURES.iter().any(|(name, _)| name == file), "{file}");
-                }
-                Block::Paragraph(text) | Block::Item { text, .. } => {
-                    for target in markup(text).split("<a href=\"#").skip(1) {
-                        let name = target.split('"').next().unwrap_or_default();
-                        assert!(headings.iter().any(|heading| heading == name), "{name}");
-                        links += 1;
+    fn every_link_and_picture_of_each_document_leads_somewhere() {
+        for (language, manual) in &MANUALS {
+            let blocks = parse(manual.text);
+            let headings: Vec<String> = blocks
+                .iter()
+                .filter_map(|block| match block {
+                    Block::Heading { text, .. } => Some(anchor(text)),
+                    _ => None,
+                })
+                .collect();
+            let (mut links, mut pictures) = (0, 0);
+            for block in &blocks {
+                match block {
+                    Block::Picture { file, .. } => {
+                        assert!(
+                            manual.pictures.iter().any(|(name, _)| name == file),
+                            "{language}: {file}"
+                        );
+                        pictures += 1;
                     }
+                    Block::Paragraph(text) | Block::Item { text, .. } => {
+                        for target in markup(text).split("<a href=\"#").skip(1) {
+                            let name = target.split('"').next().unwrap_or_default();
+                            assert!(
+                                headings.iter().any(|heading| heading == name),
+                                "{language}: {name}"
+                            );
+                            links += 1;
+                        }
+                    }
+                    Block::Heading { .. } | Block::Code(_) => {}
                 }
-                Block::Heading { .. } | Block::Code(_) => {}
             }
+            assert!(links > 20, "{language}: only {links} links to headings");
+            assert_eq!(pictures, manual.pictures.len(), "{language}");
         }
-        assert!(links > 20, "only {links} links to headings were found");
+    }
+
+    #[test]
+    fn the_document_is_the_one_of_the_first_language_it_is_written_in() {
+        let asked = |names: &[&str]| {
+            let names: Vec<String> = names.iter().map(|name| name.to_string()).collect();
+            manual_for(&names).text.lines().nth(2).unwrap_or_default()
+        };
+        let line_of = |language: &str| {
+            let (_, manual) = MANUALS
+                .iter()
+                .find(|(written, _)| *written == language)
+                .expect("the language has a document");
+            manual.text.lines().nth(2).unwrap_or_default()
+        };
+        assert_eq!(asked(&["fr_FR.UTF-8", "fr", "C"]), line_of("fr"));
+        assert_eq!(asked(&["pt_BR", "nl", "en"]), line_of("nl"));
+        assert_eq!(asked(&["pt_BR", "C"]), line_of("en"));
+        assert_ne!(line_of("fr"), line_of("en"));
     }
 }

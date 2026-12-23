@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use gtk::glib;
 use rangee_core::places::DEFAULT_SERVICE;
 use rangee_core::quality::{LOOSEST_ALIKE_LIMIT, USUAL_ALIKE_LIMIT};
+use rangee_core::queue::Job;
 
 const GROUP: &str = "rangee";
 const DELETE_FROM_CARD_DEFAULT: &str = "delete-from-card-default";
@@ -31,6 +32,8 @@ const DESCRIBE_ADDRESS: &str = "describe-address";
 const DESCRIBE_MODEL: &str = "describe-model";
 const DESCRIBE_LANGUAGE: &str = "describe-language";
 const DESCRIBE_BY_ITSELF: &str = "describe-by-itself";
+const MEASURE_AT_IMPORT: &str = "measure-at-import";
+const PEOPLE_AT_IMPORT: &str = "people-at-import";
 const IMMICH_ADDRESS: &str = "immich-address";
 const IMMICH_KEY_SAVED: &str = "immich-key-saved";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
@@ -135,6 +138,14 @@ impl OpenWith {
 pub struct Settings {
     file: glib::KeyFile,
     path: PathBuf,
+}
+
+fn at_import_key(job: Job) -> &'static str {
+    match job {
+        Job::Measure => MEASURE_AT_IMPORT,
+        Job::People => PEOPLE_AT_IMPORT,
+        Job::Describe => DESCRIBE_BY_ITSELF,
+    }
 }
 
 impl Settings {
@@ -435,17 +446,18 @@ impl Settings {
         self.save()
     }
 
-    /// Whether, after an import, the photos no model was asked about are
-    /// described without being asked.
-    pub fn describe_by_itself(&self) -> bool {
-        // Absent until the user chooses: only when they ask.
+    /// Whether the box of a job is ticked on the Import page when it
+    /// opens: the photos imported are then worked on.
+    pub fn at_import(&self, job: Job) -> bool {
+        // Absent until the user chooses: what is quick is done, describing
+        // only when they ask.
         self.file
-            .boolean(GROUP, DESCRIBE_BY_ITSELF)
-            .unwrap_or(false)
+            .boolean(GROUP, at_import_key(job))
+            .unwrap_or(job != Job::Describe)
     }
 
-    pub fn set_describe_by_itself(&self, by_itself: bool) -> Result<(), glib::Error> {
-        self.file.set_boolean(GROUP, DESCRIBE_BY_ITSELF, by_itself);
+    pub fn set_at_import(&self, job: Job, ticked: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, at_import_key(job), ticked);
         self.save()
     }
 

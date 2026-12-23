@@ -247,12 +247,6 @@ pub enum Message {
         albums: Vec<PathBuf>,
         photos: usize,
     },
-    /// Albums of a drive, told by their place on it, hold photos still to
-    /// measure: `photos` of them in all, none when every photo was.
-    MeasuresWanted {
-        root: PathBuf,
-        albums: Vec<(String, Vec<rangee_core::queue::Job>)>,
-    },
     /// How far the job of the queue that runs is.
     JobProgress {
         done: usize,
@@ -506,7 +500,7 @@ pub enum Message {
     /// The language models write in, as typed in the settings.
     DescribeLanguageChanged(String),
     /// Whether photos are described without being asked after an import.
-    DescribeByItselfChosen(bool),
+    AtImportChosen(rangee_core::queue::Job, bool),
     /// A photo of those compared was decoded, for the `round`-th showing.
     CompareLoaded {
         round: u64,
@@ -525,8 +519,11 @@ pub enum Message {
     /// Shows all the photos of a group of photos that look alike, told by
     /// its first photo, or only the best of them again.
     ToggleAlike((String, String)),
-    /// An import ended with every file on the drive.
-    ImportDone,
+    /// An import ended with every file on the drive, in these albums,
+    /// told by their place on it.
+    ImportDone {
+        albums: Vec<String>,
+    },
     /// An import from a card, a phone or a camera ended without its box
     /// for deleting ticked: whether to delete now is asked, and answered
     /// through `answer`. The import waits for it.

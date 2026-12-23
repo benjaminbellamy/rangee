@@ -1896,6 +1896,15 @@ impl RunningJob {
     }
 }
 
+/// How a job is called where it is asked for at import.
+fn at_import_name(job: Job) -> String {
+    match job {
+        Job::Measure => tr("Quality and look-alikes"),
+        Job::People => tr("Find people"),
+        Job::Describe => tr("Describe photos"),
+    }
+}
+
 /// How a job of the queue is called in the Tasks.
 fn job_name(job: Job) -> String {
     match job {
@@ -1939,6 +1948,8 @@ struct ImportPage {
     album_choices: gtk::Box,
     album_popover: gtk::Popover,
     destination: gtk::Label,
+    /// What is worked out of the photos once imported, as [`Job::ALL`].
+    after: [gtk::CheckButton; 3],
     start: gtk::Button,
     status: gtk::Label,
 }
@@ -4949,7 +4960,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let people_page = crate::faces_page::PeoplePage::new(&sender);
     stack.add_named(&people_page.root, Some("people"));
 
-    let import = build_import_page(&sender, settings.import_by_place());
+    let import = build_import_page(
+        &sender,
+        settings.import_by_place(),
+        Job::ALL.map(|job| settings.at_import(job)),
+    );
     stack.add_named(&scrolled(&import.page), Some("import"));
     let verify = build_verify_page(&sender);
     stack.add_named(&scrolled(&verify.page), Some("verify"));
@@ -5236,6 +5251,30 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     let table = tab("analysis", tr("Analysis"));
     let mut line = 0;
+    setting_span(&table, &mut line, &setting_heading(&tr("After an import")));
+    for job in Job::ALL {
+        let ticked = gtk::Switch::new();
+        ticked.set_halign(gtk::Align::Start);
+        ticked.set_valign(gtk::Align::Center);
+        ticked.set_active(settings.at_import(job));
+        let chosen = sender.clone();
+        ticked.connect_active_notify(move |switch| {
+            post(&chosen, Message::AtImportChosen(job, switch.is_active()));
+        });
+        setting_line(
+            &table,
+            &mut line,
+            &left_label(&at_import_name(job), None),
+            &ticked,
+        );
+    }
+    setting_span(
+        &table,
+        &mut line,
+        &setting_note(&tr(
+            "These tick the boxes of the Import page, where each import can still choose. Nothing is worked out of photos unless asked: there, or from the menu of an album.",
+        )),
+    );
     setting_span(
         &table,
         &mut line,
@@ -5346,23 +5385,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &mut line,
         &left_label(&tr("Language to write in, by its English name"), None),
         &describe_language,
-    );
-    let describe_by_itself = gtk::Switch::new();
-    describe_by_itself.set_halign(gtk::Align::Start);
-    describe_by_itself.set_valign(gtk::Align::Center);
-    describe_by_itself.set_active(settings.describe_by_itself());
-    let chosen = sender.clone();
-    describe_by_itself.connect_active_notify(move |switch| {
-        post(&chosen, Message::DescribeByItselfChosen(switch.is_active()));
-    });
-    setting_line(
-        &table,
-        &mut line,
-        &left_label(
-            &tr("After each import, describe the photos no model was asked about yet"),
-            None,
-        ),
-        &describe_by_itself,
     );
     setting_span(
         &table,
@@ -5801,13 +5823,39 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     Ok(())
 }
 
-fn build_import_page(sender: &Sender<Message>, by_place: bool) -> ImportPage {
+fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]) -> ImportPage {
     let page = page_box();
     // The button stays in sight, top right, however long the list below.
     let top = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     let title = left_label(&tr("Import"), Some("title-1"));
     title.set_hexpand(true);
     top.append(&title);
+    // What is worked out of the photos once imported: ticked or unticked
+    // until the import ends.
+    let after = Job::ALL.map(|job| gtk::CheckButton::with_label(&at_import_name(job)));
+    for (box_of, ticked) in after.iter().zip(ticked) {
+        box_of.set_active(ticked);
+        top.append(box_of);
+    }
+    after[0].set_tooltip_text(Some(&tr(
+        "Once imported, photos are given stars by their sharpness and exposure, and those that look alike go together",
+    )));
+    after[1].set_tooltip_text(Some(&tr(
+        "Once imported, the faces of the photos are looked for, to name the people",
+    )));
+    after[2].set_tooltip_text(Some(&tr(
+        "Once imported, a model writes a caption and keywords for the photos that have none; photos that look alike get the same",
+    )));
+    // Describing leans on which photos look alike.
+    let measure = after[0].clone();
+    let needs_measure = move |describe: &gtk::CheckButton| {
+        if describe.is_active() {
+            measure.set_active(true);
+        }
+        measure.set_sensitive(!describe.is_active());
+    };
+    needs_measure(&after[2]);
+    after[2].connect_toggled(needs_measure);
     let start = gtk::Button::with_label(&tr("Import"));
     start.add_css_class("suggested-action");
     start.set_valign(gtk::Align::Center);
@@ -5984,6 +6032,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool) -> ImportPage {
         album_choices,
         album_popover,
         destination,
+        after,
         start,
         status,
     }
@@ -6442,12 +6491,19 @@ impl Ui {
                     let _ = answer.send(chosen == Ok(1));
                 });
             }
-            Message::ImportDone => {
+            Message::ImportDone { albums } => {
                 self.play(Sound::ImportDone);
-                self.measure_photos();
-                if self.settings.describe_by_itself() {
-                    self.describe(None);
-                }
+                let jobs: Vec<Job> = Job::ALL
+                    .into_iter()
+                    .zip(&self.import.after)
+                    .filter(|(_, box_of)| box_of.is_active())
+                    .map(|(job, _)| job)
+                    .collect();
+                self.change_queue(|queue| {
+                    for album in &albums {
+                        queue.ask(album, &jobs);
+                    }
+                });
             }
             Message::FoldAlikeChosen(fold) => {
                 if let Err(error) = self.settings.set_fold_alike(fold) {
@@ -7011,9 +7067,14 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
-            Message::DescribeByItselfChosen(by_itself) => {
-                if let Err(error) = self.settings.set_describe_by_itself(by_itself) {
+            Message::AtImportChosen(job, ticked) => {
+                if let Err(error) = self.settings.set_at_import(job, ticked) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                for (box_of, of) in self.import.after.iter().zip(Job::ALL) {
+                    if of == job {
+                        box_of.set_active(ticked);
+                    }
                 }
             }
             Message::CompareLoaded {
@@ -7879,17 +7940,6 @@ impl Ui {
                     tasks::spawn_thumbnail_check(self.sender.clone(), root);
                     // What waited on this drive when it was left goes on.
                     self.change_queue(|_| {});
-                    self.measure_photos();
-                }
-            }
-            Message::MeasuresWanted { root, albums } => {
-                // The drive may have been left meanwhile.
-                if !albums.is_empty() && self.library_root().as_ref() == Some(&root) {
-                    self.change_queue(|queue| {
-                        for (album, jobs) in &albums {
-                            queue.ask(album, jobs);
-                        }
-                    });
                 }
             }
             Message::JobProgress { done, total } => {
@@ -8452,14 +8502,6 @@ impl Ui {
         self.describe_models_filling.set(false);
         self.describe_models_note.set_text(&note);
         self.describe_models_note.set_visible(!note.is_empty());
-    }
-
-    /// Looks for the albums of the drive that hold photos still to
-    /// measure or to look for faces in: they then wait to be worked on.
-    fn measure_photos(&self) {
-        if let Some(root) = self.library_root() {
-            tasks::spawn_measure_check(self.sender.clone(), root);
-        }
     }
 
     // ----- the albums that wait to be worked on ---------------------------

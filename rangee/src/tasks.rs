@@ -25,7 +25,7 @@ use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::read_thumbnail;
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Files, Service, publish};
-use rangee_core::quality::{Looking, fill, missing};
+use rangee_core::quality::{Looking, fill};
 use rangee_core::queue::Job;
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
@@ -379,35 +379,6 @@ pub fn spawn_thumbnails(
             Err(error) => format!("{}: {error}", tr("Small pictures not made")),
         };
         finish(&sender, task, summary, not_made);
-    });
-}
-
-/// Looks for the albums of a drive that hold photos still to measure or
-/// whose faces were not looked for.
-pub fn spawn_measure_check(sender: Sender<Message>, root: PathBuf) {
-    thread::spawn(move || {
-        let check = || -> rangee_core::Result<Vec<(String, Vec<Job>)>> {
-            let mut albums = Vec::new();
-            for path in Library::open_or_create(&root)?.album_paths()? {
-                let album_dir = root.join(&path);
-                let mut jobs = Vec::new();
-                if missing(&album_dir, MEASURES)? > 0 {
-                    jobs.push(Job::Measure);
-                }
-                if missing(&album_dir, FACES)? > 0 {
-                    jobs.push(Job::People);
-                }
-                if !jobs.is_empty() {
-                    albums.push((path, jobs));
-                }
-            }
-            Ok(albums)
-        };
-        let albums = check().unwrap_or_else(|error| {
-            post(&sender, Message::Notice(error.to_string()));
-            Vec::new()
-        });
-        post(&sender, Message::MeasuresWanted { root, albums });
     });
 }
 
@@ -1889,6 +1860,16 @@ pub fn spawn_import(
         // Stopped by the user, it is neither done nor wrong.
         let all_there = !went_wrong
             && matches!(&result, Ok(reports) if !reports.iter().any(|report| report.cancelled));
+        let mut albums: Vec<String> = result
+            .iter()
+            .flatten()
+            .filter_map(|report| report.album_dir.strip_prefix(&root).ok())
+            .map(|album| {
+                let parts: Vec<_> = album.iter().map(|part| part.to_string_lossy()).collect();
+                parts.join("/")
+            })
+            .collect();
+        albums.dedup();
         let summary = match result {
             Err(error) => format!("{}: {error}", tr("Import not started")),
             Ok(reports) => {
@@ -1970,7 +1951,7 @@ pub fn spawn_import(
         };
         finish(&sender, task, summary, went_wrong);
         if all_there {
-            post(&sender, Message::ImportDone);
+            post(&sender, Message::ImportDone { albums });
             // Each byte passed twice. A few files say little about speed:
             // only a real amount of copying is worth remembering.
             let copied = done / 2;

@@ -1367,42 +1367,6 @@ msgstr "I file che il controllo interrotto aveva verificato non vengono riletti"
 msgid "Read every file again and compare it with its checksum"
 msgstr "Rilegge ogni file e lo confronta con la sua somma di controllo"
 
-msgid "Drives"
-msgstr "Unità"
-
-msgid "A drive is the folder that holds your photos: an external disk, a folder of this computer, or a network folder connected in Files. Choose it from Home with “Choose the working drive”: nothing can be imported or browsed before. Each drive is complete on its own; Rangée keeps nothing about your photos on the computer."
-msgstr "Un'unità è la cartella che contiene le proprie foto: un disco esterno, una cartella di questo computer, o una cartella di rete connessa in File. Sceglierla dalla Pagina iniziale con «Scegli l'unità di lavoro»: prima non è possibile importare né sfogliare nulla. Ogni unità è completa di per sé; Rangée non conserva nulla delle foto sul computer."
-
-msgid "Importing"
-msgstr "Importare"
-
-msgid "Choose a source drive or a folder and tick the lines to import: there is one per day and place. Name an album on a line if you want one; lines with the same name share the album, and lines without a name are filed by day. Each file is copied, read back from the drive and compared with the original. Photos keep their names. From a card, everything under DCIM is taken; from a folder, everything in it and in its subfolders."
-msgstr "Scegliere un'unità sorgente o una cartella e spuntare le righe da importare: ce n'è una per giorno e luogo. Assegnare un album a una riga se lo si desidera; le righe con lo stesso nome condividono l'album, e le righe senza nome vengono archiviate per giorno. Ogni file viene copiato, riletto dall'unità e confrontato con l'originale. Le foto mantengono il loro nome. Da una scheda viene preso tutto ciò che si trova sotto DCIM; da una cartella, tutto ciò che contiene, sottocartelle comprese."
-
-msgid "Deleting from the origin"
-msgstr "Eliminare dall'origine"
-
-msgid "The running import shows a checkbox, “Delete files from the origin once copied and verified”. It is read when the import ends. A file is deleted only if its copy was verified and the original has not changed since; every other file stays, and the Log says why."
-msgstr "L'importazione in corso mostra una casella, «Eliminare i file dall'origine una volta copiati e verificati». Viene letta al termine dell'importazione. Un file viene eliminato solo se la sua copia è stata verificata e l'originale non è cambiato nel frattempo; tutti gli altri file restano, e il Registro spiega perché."
-
-msgid "Verifying"
-msgstr "Verificare"
-
-msgid "“Verify the drive” reads every file again and compares it with the checksum recorded at import. Damaged, missing and unknown files are listed in the Log. A check can be stopped and resumed."
-msgstr "«Verifica l'unità» rilegge ogni file e lo confronta con la somma di controllo registrata all'importazione. I file danneggiati, mancanti e sconosciuti sono elencati nel Registro. Un controllo può essere interrotto e ripreso."
-
-msgid "Without Rangée"
-msgstr "Senza Rangée"
-
-msgid "Albums are ordinary folders. Each has a hidden .rangee folder holding its database and a SHA256SUMS file: “sha256sum -c SHA256SUMS”, run inside .rangee, checks the album with no other tool. The .rangee folder at the root of the drive is an index that Rangée can rebuild from the albums."
-msgstr "Gli album sono normali cartelle. Ciascuno ha una cartella nascosta .rangee che contiene il suo database e un file SHA256SUMS: «sha256sum -c SHA256SUMS», eseguito dentro .rangee, controlla l'album senza altri strumenti. La cartella .rangee nella radice dell'unità è un indice che Rangée può ricostruire a partire dagli album."
-
-msgid "Keyboard"
-msgstr "Tastiera"
-
-msgid "Ctrl+L: location field. Alt+Left and Alt+Right: back and forward. Ctrl+D: develop the selected photo's raw file. Ctrl+I: what is known of the selected photo. Double-click a photo for the action chosen in Settings."
-msgstr "Ctrl+L: campo dell'indirizzo. Alt+Sinistra e Alt+Destra: indietro e avanti. Ctrl+D: sviluppa il file raw della foto selezionata. Ctrl+I: ciò che si sa della foto selezionata. Fare doppio clic su una foto per l'azione scelta nelle Impostazioni."
-
 msgid "No active working drive"
 msgstr "Nessuna unità di lavoro attiva"
 

@@ -1,0 +1,366 @@
+//! The documentation of the application, shown in its window. It is the
+//! Markdown document of the `docs` folder, compiled into the program with
+//! its pictures, and read here: only the forms that document uses are
+//! understood (headings, paragraphs, lists, code, bold, links, pictures).
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use gtk::prelude::*;
+use gtk::{gdk, glib, graphene};
+
+const DOCUMENT: &str = include_str!("../../docs/en/rangee.md");
+
+/// The pictures of the document, by the name it gives them.
+const PICTURES: [(&str, &[u8]); 5] = [
+    ("workflow.svg", include_bytes!("../../docs/en/workflow.svg")),
+    ("import.svg", include_bytes!("../../docs/en/import.svg")),
+    ("drive.svg", include_bytes!("../../docs/en/drive.svg")),
+    ("queue.svg", include_bytes!("../../docs/en/queue.svg")),
+    ("copies.svg", include_bytes!("../../docs/en/copies.svg")),
+];
+
+/// How wide the text may get, to stay easy to read.
+const WIDTH: i32 = 860;
+
+#[derive(Debug, PartialEq)]
+enum Block {
+    Heading {
+        level: usize,
+        text: String,
+    },
+    Paragraph(String),
+    /// A line of a list: what stands before it, and how deep it is nested.
+    Item {
+        mark: String,
+        depth: usize,
+        text: String,
+    },
+    Code(String),
+    Picture {
+        said: String,
+        file: String,
+    },
+}
+
+/// What stands before a line of a list, and the rest of the line.
+fn item(line: &str) -> Option<(String, &str)> {
+    if let Some(rest) = line.strip_prefix("- ") {
+        return Some(("•".to_string(), rest));
+    }
+    let digits = line.chars().take_while(char::is_ascii_digit).count();
+    let rest = line[digits..].strip_prefix(". ")?;
+    (digits > 0).then(|| (format!("{}.", &line[..digits]), rest))
+}
+
+/// A picture alone on its line: what it says and its file.
+fn picture(line: &str) -> Option<(&str, &str)> {
+    let (said, file) = line
+        .strip_prefix("![")?
+        .strip_suffix(')')?
+        .split_once("](")?;
+    Some((said, file))
+}
+
+fn parse(document: &str) -> Vec<Block> {
+    let mut blocks: Vec<Block> = Vec::new();
+    let mut code: Option<String> = None;
+    // Whether the next line of text goes on with the block before it.
+    let mut open = false;
+    for line in document.lines() {
+        if let Some(lines) = &mut code {
+            if line.trim_start().starts_with("```") {
+                blocks.push(Block::Code(code.take().unwrap_or_default()));
+            } else {
+                if !lines.is_empty() {
+                    lines.push('\n');
+                }
+                lines.push_str(line);
+            }
+            continue;
+        }
+        let text = line.trim_start();
+        let indent = line.len() - text.len();
+        if text.starts_with("```") {
+            code = Some(String::new());
+            open = false;
+        } else if text.is_empty() {
+            open = false;
+        } else if let Some((level, title)) = text
+            .split_once(' ')
+            .filter(|(marks, _)| !marks.is_empty() && marks.chars().all(|c| c == '#'))
+            .map(|(marks, title)| (marks.len(), title))
+        {
+            blocks.push(Block::Heading {
+                level,
+                text: title.to_string(),
+            });
+            open = false;
+        } else if let Some((said, file)) = picture(text) {
+            blocks.push(Block::Picture {
+                said: said.to_string(),
+                file: file.to_string(),
+            });
+            open = false;
+        } else if let Some((mark, rest)) = item(text) {
+            blocks.push(Block::Item {
+                mark,
+                depth: indent / 2,
+                text: rest.to_string(),
+            });
+            open = true;
+        } else {
+            match blocks.last_mut().filter(|_| open) {
+                Some(Block::Paragraph(before) | Block::Item { text: before, .. }) => {
+                    before.push(' ');
+                    before.push_str(text);
+                }
+                _ => blocks.push(Block::Paragraph(text.to_string())),
+            }
+            open = true;
+        }
+    }
+    blocks
+}
+
+/// A line of the document as Pango markup: bold between `**`, code between
+/// backticks, and links.
+fn markup(text: &str) -> String {
+    let mut out = String::new();
+    let mut bold = false;
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        if let Some(after) = rest.strip_prefix('`')
+            && let Some((code, after)) = after.split_once('`')
+        {
+            out.push_str(&format!("<tt>{}</tt>", glib::markup_escape_text(code)));
+            rest = after;
+        } else if let Some(after) = rest.strip_prefix("**") {
+            out.push_str(if bold { "</b>" } else { "<b>" });
+            bold = !bold;
+            rest = after;
+        } else if let Some(after) = rest.strip_prefix('[')
+            && let Some((said, after)) = after.split_once("](")
+            && let Some((target, after)) = after.split_once(')')
+        {
+            out.push_str(&format!(
+                "<a href=\"{}\">{}</a>",
+                glib::markup_escape_text(target),
+                markup(said)
+            ));
+            rest = after;
+        } else {
+            out.push_str(&glib::markup_escape_text(c.encode_utf8(&mut [0; 4])));
+            rest = &rest[c.len_utf8()..];
+        }
+    }
+    if bold {
+        out.push_str("</b>");
+    }
+    out
+}
+
+/// The name a link gives to a heading: in small letters, its spaces as
+/// hyphens, without its punctuation.
+fn anchor(heading: &str) -> String {
+    heading
+        .to_lowercase()
+        .chars()
+        .filter(|c| c.is_alphanumeric() || *c == ' ' || *c == '-')
+        .map(|c| if c == ' ' { '-' } else { c })
+        .collect()
+}
+
+type Anchors = Rc<RefCell<HashMap<String, gtk::Label>>>;
+
+/// A text of the document. A link to one of its headings scrolls to it;
+/// any other is opened as usual.
+fn text(markup: &str, anchors: &Anchors, scroller: &gtk::ScrolledWindow) -> gtk::Label {
+    let label = gtk::Label::new(None);
+    label.set_markup(markup);
+    label.set_xalign(0.0);
+    label.set_wrap(true);
+    let (anchors, scroller) = (anchors.clone(), scroller.downgrade());
+    label.connect_activate_link(move |_, target| {
+        let Some(name) = target.strip_prefix('#') else {
+            return glib::Propagation::Proceed;
+        };
+        if let Some(scroller) = scroller.upgrade()
+            && let Some(heading) = anchors.borrow().get(name)
+            && let Some(content) = scroller.child()
+            && let Some(place) = heading.compute_point(&content, &graphene::Point::new(0.0, 0.0))
+        {
+            let scroll = scroller.vadjustment();
+            scroll.set_value(scroll.value() + f64::from(place.y()));
+        }
+        glib::Propagation::Stop
+    });
+    label
+}
+
+/// The page that shows the documentation.
+pub fn page() -> gtk::ScrolledWindow {
+    let scroller = gtk::ScrolledWindow::new();
+    scroller.set_hexpand(true);
+    scroller.set_vexpand(true);
+    let column = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    column.set_margin_top(18);
+    column.set_margin_bottom(18);
+    column.set_margin_start(18);
+    column.set_margin_end(18);
+    let anchors: Anchors = Rc::default();
+    for block in parse(DOCUMENT) {
+        match block {
+            Block::Heading { level, text: title } => {
+                let label = text(&markup(&title), &anchors, &scroller);
+                label.add_css_class(match level {
+                    1 => "title-1",
+                    2 => "title-2",
+                    _ => "title-4",
+                });
+                if level > 1 {
+                    label.set_margin_top(12);
+                }
+                anchors.borrow_mut().insert(anchor(&title), label.clone());
+                column.append(&label);
+            }
+            Block::Paragraph(said) => column.append(&text(&markup(&said), &anchors, &scroller)),
+            Block::Item {
+                mark,
+                depth,
+                text: said,
+            } => {
+                let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+                line.set_margin_start(12 + 20 * depth as i32);
+                let mark = gtk::Label::new(Some(&mark));
+                mark.set_valign(gtk::Align::Start);
+                line.append(&mark);
+                let said = text(&markup(&said), &anchors, &scroller);
+                said.set_hexpand(true);
+                line.append(&said);
+                column.append(&line);
+            }
+            Block::Code(lines) => {
+                let label = gtk::Label::new(Some(&lines));
+                label.set_xalign(0.0);
+                label.set_selectable(true);
+                label.add_css_class("monospace");
+                label.set_margin_start(12);
+                column.append(&label);
+            }
+            Block::Picture { said, file } => {
+                let drawn = PICTURES
+                    .iter()
+                    .find(|(name, _)| *name == file)
+                    .ok_or_else(|| format!("{file}: no such picture"))
+                    .and_then(|(_, bytes)| {
+                        gdk::Texture::from_bytes(&glib::Bytes::from_static(bytes))
+                            .map_err(|error| format!("{file}: {error}"))
+                    });
+                match drawn {
+                    Ok(texture) => {
+                        let picture = gtk::Picture::for_paintable(&texture);
+                        picture.set_can_shrink(false);
+                        picture.set_content_fit(gtk::ContentFit::ScaleDown);
+                        picture.set_alternative_text(Some(&said));
+                        column.append(&picture);
+                    }
+                    Err(error) => {
+                        let label = gtk::Label::new(Some(&error));
+                        label.set_xalign(0.0);
+                        label.add_css_class("error");
+                        column.append(&label);
+                    }
+                }
+            }
+        }
+    }
+    let clamp = adw::Clamp::new();
+    clamp.set_maximum_size(WIDTH);
+    clamp.set_child(Some(&column));
+    scroller.set_child(Some(&clamp));
+    scroller
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_document_is_read_block_by_block() {
+        let read = parse(
+            "# Title\n\nOne line\nand its end.\n\n- first\n  goes on\n- second\n  - inner\n\n1. step\n\n![Said](a.svg)\n\n```\ncd \"x\"\n  two\n```\n",
+        );
+        let item = |mark: &str, depth, text: &str| Block::Item {
+            mark: mark.to_string(),
+            depth,
+            text: text.to_string(),
+        };
+        assert_eq!(
+            read,
+            [
+                Block::Heading {
+                    level: 1,
+                    text: "Title".to_string()
+                },
+                Block::Paragraph("One line and its end.".to_string()),
+                item("•", 0, "first goes on"),
+                item("•", 0, "second"),
+                item("•", 1, "inner"),
+                item("1.", 0, "step"),
+                Block::Picture {
+                    said: "Said".to_string(),
+                    file: "a.svg".to_string()
+                },
+                Block::Code("cd \"x\"\n  two".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn bold_code_and_links_become_markup() {
+        assert_eq!(
+            markup("**Erase** keeps `a*b` & see [People](#people)."),
+            "<b>Erase</b> keeps <tt>a*b</tt> &amp; see <a href=\"#people\">People</a>."
+        );
+    }
+
+    #[test]
+    fn a_heading_is_named_as_links_name_it() {
+        assert_eq!(
+            anchor("Tasks, and quitting while they run"),
+            "tasks-and-quitting-while-they-run"
+        );
+        assert_eq!(anchor("What Rangée is for"), "what-rangée-is-for");
+    }
+
+    #[test]
+    fn every_link_and_picture_of_the_document_leads_somewhere() {
+        let blocks = parse(DOCUMENT);
+        let headings: Vec<String> = blocks
+            .iter()
+            .filter_map(|block| match block {
+                Block::Heading { text, .. } => Some(anchor(text)),
+                _ => None,
+            })
+            .collect();
+        let mut links = 0;
+        for block in &blocks {
+            match block {
+                Block::Picture { file, .. } => {
+                    assert!(PICTURES.iter().any(|(name, _)| name == file), "{file}");
+                }
+                Block::Paragraph(text) | Block::Item { text, .. } => {
+                    for target in markup(text).split("<a href=\"#").skip(1) {
+                        let name = target.split('"').next().unwrap_or_default();
+                        assert!(headings.iter().any(|heading| heading == name), "{name}");
+                        links += 1;
+                    }
+                }
+                Block::Heading { .. } | Block::Code(_) => {}
+            }
+        }
+        assert!(links > 20, "only {links} links to headings were found");
+    }
+}

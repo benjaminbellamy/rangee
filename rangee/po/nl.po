@@ -1367,42 +1367,6 @@ msgstr "Bestanden die de gestopte controle al had geverifieerd worden niet opnie
 msgid "Read every file again and compare it with its checksum"
 msgstr "Elk bestand opnieuw lezen en met zijn controlesom vergelijken"
 
-msgid "Drives"
-msgstr "Schijven"
-
-msgid "A drive is the folder that holds your photos: an external disk, a folder of this computer, or a network folder connected in Files. Choose it from Home with “Choose the working drive”: nothing can be imported or browsed before. Each drive is complete on its own; Rangée keeps nothing about your photos on the computer."
-msgstr "Een schijf is de map die uw foto’s bevat: een externe schijf, een map op deze computer, of een netwerkmap die in Bestanden is verbonden. Kies die vanuit Start met “De werkschijf kiezen”: daarvoor kan er niets worden geïmporteerd of bekeken. Elke schijf is op zichzelf compleet; Rangée bewaart niets over uw foto’s op de computer."
-
-msgid "Importing"
-msgstr "Importeren"
-
-msgid "Choose a source drive or a folder and tick the lines to import: there is one per day and place. Name an album on a line if you want one; lines with the same name share the album, and lines without a name are filed by day. Each file is copied, read back from the drive and compared with the original. Photos keep their names. From a card, everything under DCIM is taken; from a folder, everything in it and in its subfolders."
-msgstr "Kies een bronschijf of een map en vink de regels aan die moeten worden geïmporteerd: er is er één per dag en plaats. Geef op een regel een album op als u er een wilt; regels met dezelfde naam delen het album, en regels zonder naam worden per dag opgeborgen. Elk bestand wordt gekopieerd, opnieuw van de schijf gelezen en met het origineel vergeleken. Foto’s behouden hun naam. Van een kaart wordt alles onder DCIM genomen; uit een map alles wat erin en in de submappen staat."
-
-msgid "Deleting from the origin"
-msgstr "Van de bron verwijderen"
-
-msgid "The running import shows a checkbox, “Delete files from the origin once copied and verified”. It is read when the import ends. A file is deleted only if its copy was verified and the original has not changed since; every other file stays, and the Log says why."
-msgstr "De lopende import toont een selectievakje, “Bestanden van de bron verwijderen zodra ze zijn gekopieerd en geverifieerd”. Het wordt gelezen wanneer de import eindigt. Een bestand wordt alleen verwijderd als de kopie is geverifieerd en het origineel sindsdien niet is gewijzigd; elk ander bestand blijft staan, en het Logboek zegt waarom."
-
-msgid "Verifying"
-msgstr "Verifiëren"
-
-msgid "“Verify the drive” reads every file again and compares it with the checksum recorded at import. Damaged, missing and unknown files are listed in the Log. A check can be stopped and resumed."
-msgstr "“De schijf verifiëren” leest elk bestand opnieuw en vergelijkt het met de controlesom die bij het importeren is vastgelegd. Beschadigde, ontbrekende en onbekende bestanden worden in het Logboek vermeld. Een controle kan worden gestopt en hervat."
-
-msgid "Without Rangée"
-msgstr "Zonder Rangée"
-
-msgid "Albums are ordinary folders. Each has a hidden .rangee folder holding its database and a SHA256SUMS file: “sha256sum -c SHA256SUMS”, run inside .rangee, checks the album with no other tool. The .rangee folder at the root of the drive is an index that Rangée can rebuild from the albums."
-msgstr "Albums zijn gewone mappen. Elk album heeft een verborgen map .rangee met zijn database en een bestand SHA256SUMS: “sha256sum -c SHA256SUMS”, uitgevoerd in .rangee, controleert het album zonder ander gereedschap. De map .rangee in de hoofdmap van de schijf is een index die Rangée uit de albums opnieuw kan opbouwen."
-
-msgid "Keyboard"
-msgstr "Toetsenbord"
-
-msgid "Ctrl+L: location field. Alt+Left and Alt+Right: back and forward. Ctrl+D: develop the selected photo's raw file. Ctrl+I: what is known of the selected photo. Double-click a photo for the action chosen in Settings."
-msgstr "Ctrl+L: locatieveld. Alt+Links en Alt+Rechts: terug en vooruit. Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen. Ctrl+I: wat bekend is over de geselecteerde foto. Dubbelklik op een foto voor de actie die in Instellingen is gekozen."
-
 msgid "No active working drive"
 msgstr "Geen actieve werkschijf"
 

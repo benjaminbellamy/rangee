@@ -5698,7 +5698,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     post(&sender, Message::ListDescribeModels);
     stack.add_named(&scrolled(&settings_page), Some("settings"));
-    stack.add_named(&scrolled(&build_help_page()), Some("help"));
+    stack.add_named(&crate::manual::page(), Some("help"));
 
     // The line between the panel and the page can be dragged.
     let body = gtk::Paned::new(gtk::Orientation::Horizontal);
@@ -6368,54 +6368,6 @@ fn build_verify_page(sender: &Sender<Message>) -> VerifyPage {
         resume,
         status,
     }
-}
-
-fn build_help_page() -> gtk::Box {
-    let page = page_box();
-    page.append(&left_label(&tr("Documentation"), Some("title-1")));
-    let sections = [
-        (
-            tr("Drives"),
-            tr(
-                "A drive is the folder that holds your photos: an external disk, a folder of this computer, or a network folder connected in Files. Choose it from Home with “Choose the working drive”: nothing can be imported or browsed before. Each drive is complete on its own; Rangée keeps nothing about your photos on the computer.",
-            ),
-        ),
-        (
-            tr("Importing"),
-            tr(
-                "Choose a source drive or a folder and tick the lines to import: there is one per day and place. Name an album on a line if you want one; lines with the same name share the album, and lines without a name are filed by day. Each file is copied, read back from the drive and compared with the original. Photos keep their names. From a card, everything under DCIM is taken; from a folder, everything in it and in its subfolders.",
-            ),
-        ),
-        (
-            tr("Deleting from the origin"),
-            tr(
-                "The running import shows a checkbox, “Delete files from the origin once copied and verified”. It is read when the import ends. A file is deleted only if its copy was verified and the original has not changed since; every other file stays, and the Log says why.",
-            ),
-        ),
-        (
-            tr("Verifying"),
-            tr(
-                "“Verify the drive” reads every file again and compares it with the checksum recorded at import. Damaged, missing and unknown files are listed in the Log. A check can be stopped and resumed.",
-            ),
-        ),
-        (
-            tr("Without Rangée"),
-            tr(
-                "Albums are ordinary folders. Each has a hidden .rangee folder holding its database and a SHA256SUMS file: “sha256sum -c SHA256SUMS”, run inside .rangee, checks the album with no other tool. The .rangee folder at the root of the drive is an index that Rangée can rebuild from the albums.",
-            ),
-        ),
-        (
-            tr("Keyboard"),
-            tr(
-                "Ctrl+L: location field. Alt+Left and Alt+Right: back and forward. Ctrl+D: develop the selected photo's raw file. Ctrl+I: what is known of the selected photo. Double-click a photo for the action chosen in Settings.",
-            ),
-        ),
-    ];
-    for (title, text) in sections {
-        page.append(&left_label(&title, Some("heading")));
-        page.append(&left_label(&text, None));
-    }
-    page
 }
 
 fn clear(container: &gtk::Box) {

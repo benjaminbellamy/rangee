@@ -5,6 +5,7 @@ mod film_frames;
 mod health;
 mod health_window;
 mod keyring;
+mod manual;
 mod map;
 mod message;
 mod navigation;

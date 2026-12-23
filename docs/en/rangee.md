@@ -1,0 +1,616 @@
+# Rangée
+
+Copy, verify, find.
+
+## Contents
+
+- [What Rangée is for](#what-rangée-is-for)
+- [Words used here](#words-used-here)
+- [A typical workflow](#a-typical-workflow)
+- [Choosing the working drive](#choosing-the-working-drive)
+- [Importing](#importing)
+- [Tasks, and quitting while they run](#tasks-and-quitting-while-they-run)
+- [Browsing](#browsing)
+- [Sorting photos](#sorting-photos)
+- [What Rangée works out of photos](#what-rangée-works-out-of-photos)
+- [People](#people)
+- [Places and the map](#places-and-the-map)
+- [Cameras](#cameras)
+- [Searching](#searching)
+- [Other software](#other-software)
+- [Publishing to Immich](#publishing-to-immich)
+- [Verifying, and the health of drives](#verifying-and-the-health-of-drives)
+- [How photos are filed on the drive](#how-photos-are-filed-on-the-drive)
+- [Privacy and the network](#privacy-and-the-network)
+- [Settings](#settings)
+- [Keyboard](#keyboard)
+- [What works where](#what-works-where)
+- [Not there yet](#not-there-yet)
+
+## What Rangée is for
+
+Rangée takes the photos out of a memory card, a phone or a camera, puts them
+on a drive of yours, proves that each copy is the same as its original, and
+then helps you find, sort and publish them.
+
+It rests on a few choices:
+
+- **Your photos stay yours, and stay readable.** They are ordinary files in
+  ordinary folders, named by date and album. Nothing needs Rangée to be
+  opened, moved or checked.
+- **A copy counts only once it is proven.** Each file is read back from the
+  drive and compared with its original before Rangée says it is imported,
+  and before anything is deleted from the card.
+- **The drive is complete on its own.** Everything Rangée knows about your
+  photos is kept on the drive, beside them. The computer keeps only
+  preferences. Plug the drive into another computer and everything is
+  there.
+- **Originals are never changed.** What you say of a photo goes in a small
+  standard file beside it.
+- **Nothing leaves the computer unless you ask.** Faces, quality and
+  descriptions are worked out on this computer. The exceptions are named
+  under [Privacy and the network](#privacy-and-the-network).
+- **Nothing is deleted behind your back.** Photos go to a trash you can
+  take them back from; emptying it is the only way Rangée deletes a photo.
+
+Rangée is at an early stage: version 0.1.0, developed and tested on Linux.
+
+## Words used here
+
+- **Working drive**: the folder that holds your photos. It can be an
+  external disk, a folder of this computer or a network folder.
+- **Source**: where photos come from: a memory card, a phone or a camera
+  plugged by USB, or any folder.
+- **Album**: a named group of photos, which is a folder on the drive.
+  Photos without an album are filed by day.
+- **Photo**: a picture with all its files. A raw file and the JPEG of the
+  same name are one photo.
+- **Checksum**: a fingerprint of a file's content. Two files with the same
+  checksum are the same.
+- **Trash**: a hidden folder where removed photos wait until you empty it.
+- **Tasks**: the panel at the bottom of the window that shows what Rangée
+  is doing, did, and has waiting.
+
+## A typical workflow
+
+1. Plug in the working drive and the memory card.
+2. On the Import page, tick the days to import and name an album for the
+   ones that go together.
+3. Press Import. Each file is copied and verified; then, if you asked, the
+   card is emptied of what was verified.
+4. Rangée works out the quality of the photos, groups those that look
+   alike, finds faces, and can write captions, as ticked on the Import
+   page.
+5. Open the album. Fold the look-alikes to see only the best of each
+   group, compare the close ones side by side, and mark the bad ones for
+   the trash.
+6. Give stars, colour labels, a title, a caption and keywords. Name the
+   people.
+7. Develop the raw files in darktable or another program; Rangée shows the
+   edited copy.
+8. Publish the chosen photos to your Immich server.
+9. Now and then, verify the drive: every file is read again and compared
+   with its checksum.
+
+## Choosing the working drive
+
+The home page lists the drives Rangée knows, the sources plugged in, and
+the publishing place once one is set.
+
+- **Choose the working drive** asks for a folder. Rangée creates a hidden
+  `.rangee` folder in it and changes nothing else that is already there.
+- The switch on a drive's card makes it the **active working drive**, where
+  imports go. Turning it off changes nothing on the drive and does not
+  eject it.
+- A drive's card shows its size, its free room, its latest photos, and its
+  health. Buttons eject it, open its health reports, or remove it from the
+  list (nothing on the drive is deleted).
+- A network folder must first be connected in the file manager; Rangée can
+  then connect it again with a click. It is slower, and its databases can
+  be damaged if the connection drops while Rangée writes.
+- While Rangée works on a drive it leaves a mark there that names the
+  computer. A drive marked by another computer is not opened by itself:
+  Rangée tells which computer and since when, and asks before using it
+  anyway. This keeps two computers from working on the same network drive
+  at once.
+
+## Importing
+
+### From a card or a folder
+
+A source is a volume with a `DCIM` folder, or any folder you choose,
+subfolders included. Each file is copied, read back from the drive and
+compared by SHA-256 checksum before it counts as imported. An import stops
+as soon as the drive refuses a file, or when three copies in a row come
+back different from their source.
+
+### From a phone or a camera by USB
+
+The device appears on the home page and among the sources of the Import
+page. A phone must be unlocked, with "Transferring images" (PTP) chosen as
+what USB is used for. Its picture folders are listed, each with a box: the
+camera folder of a phone starts ticked. What was taken from a device is
+remembered on the working drive, so only what is new is shown the next
+time. Files are copied, verified and deleted by the rules of a memory
+card.
+
+Not yet: films from a device show no preview before they are imported, and
+an import from a device that was stopped does not start again by itself.
+
+### Choosing what to import
+
+- The source is shown as **one line per day and place**, with a few of its
+  photos. The list can be ordered by date then place, or by place then
+  date.
+- Tick the lines to import by clicking or dragging over them.
+- Type an **album name**, then click the lines that go in it. Lines given
+  the same name share the album; lines without an album are filed by day.
+- Under the album name, three optional fields take a **title, a caption
+  and keywords**. They are written on every photo imported into that
+  album. Photos already on the drive are left as they are.
+- Lines **already imported** say so, and when. A file whose content is
+  already on the drive is not copied again, so importing the same card
+  twice is harmless. A photo in the trash of an album counts as imported
+  until that trash is emptied.
+
+### After the import
+
+Three boxes at the top of the Import page say what is worked out of the
+photos once they are imported: **Quality and look-alikes**, **Find
+people**, **Describe photos**. Describing needs the first one. Their
+starting state is set in the settings. Nothing is worked out unless a box
+is ticked; older albums are processed from their menu. See
+[What Rangée works out of photos](#what-rangée-works-out-of-photos).
+
+### Deleting from the source
+
+The running import shows a box, "Delete files from the origin once copied
+and verified". It can be ticked or unticked until the import ends. A file
+is deleted only if its copy was verified and the original has not changed
+since. Nothing is deleted after an import that was stopped or cancelled,
+and the choice is not offered for a write-protected source.
+
+## Tasks, and quitting while they run
+
+The Tasks panel, at the bottom of the window, shows each job with its
+progress, the time elapsed, the time left and when it should end. A task
+can be stopped; what it has done stays done. The Log beside it lists what
+happened file by file.
+
+Albums that wait to be processed form a queue in the same panel, one line
+per album. Arrows move an album earlier or later, a button pauses it, and
+another stops what is left to do for it. The queue is kept on the drive.
+
+Quitting while a job runs asks first:
+
+- **Do not quit.**
+- **Quit and stop the tasks**: nothing goes on next time, and the queue of
+  albums is emptied.
+- **Quit and resume at next launch**: an import, a verification and the
+  albums that wait start again where they stopped, the next time their
+  working drive is opened.
+
+## Browsing
+
+### The left panel
+
+It lists the drive by folders, albums, dates, places, people, keywords and
+cameras, plus the Timeline and the Map. An album that has several folders
+is a tree: the album, then its years, months and days.
+
+### The location field
+
+At the top of the window. Type part of an album name, a date such as
+`2026-08`, a search, or a command such as `import`, then press Enter.
+Back and forward work as in a web browser, and any page can be
+bookmarked.
+
+### The Timeline
+
+Every photo of the drive on one page, the latest first. The first photo of
+each day carries its date. Small pictures are read as the page comes to
+them, so a drive of tens of thousands of photos opens as fast as a small
+one.
+
+### The list of photos
+
+- Photos are shown as a grid of pictures; a slider sets their size.
+- Pointing at a photo tells its size, date, album and when it was last
+  verified.
+- The tick at the lower right of a photo selects it along with those
+  already selected. Once several are selected, a click on another adds it
+  and a click on a selected one takes it away. Escape unselects them all.
+- A double click opens the photo: in Rangée, or in the program chosen in
+  the settings.
+
+### One photo
+
+The viewer shows the photo as large as the window. The arrows go to the
+previous and next photo; Ctrl and the wheel, or two fingers on a trackpad,
+enlarge it. A video opens the same way, with a play button and a time
+bar: Space plays or pauses.
+
+### The right panel
+
+Ctrl+I shows what is known of the selected photos: name, formats, size,
+dates, album, position with a small map, what the camera wrote (camera,
+lens, exposure), what Rangée worked out, and the fields you can fill.
+
+## Sorting photos
+
+### Stars and colour labels
+
+Keys 0 to 5 give the selected photos that many stars. F1 to F5 give a
+colour label (red, yellow, green, blue, purple); the same key takes it
+away. Both work in the list, in the viewer and when comparing.
+
+### Title, caption and keywords
+
+The right panel has a field for each, kept when Enter is pressed or the
+field is left, for one photo or several at once. Keywords are typed with
+commas between them. The left panel lists every keyword in use.
+
+### Comparing side by side
+
+With 2 to 16 photos selected, the C key or the Compare button shows them
+together.
+
+- The wheel, the keys `+` and `-`, or the buttons above enlarge and shrink;
+  `*` shows whole photos again. Dragging moves.
+- With **Enlarge and move together** on, all photos follow the one you act
+  on. Switch it off to handle one alone.
+- A click chooses a photo, shown by its frame: stars, labels and Delete
+  act on it.
+- Escape goes back to the list.
+
+### Throwing away, in two steps
+
+1. Delete or Backspace **marks** the selected photos: a red frame and a
+   trash icon. The same key takes the mark away.
+2. **Move to trash** moves all marked photos, each with all its files, to
+   the trash of their album.
+
+The trash button of an album lists what its trash holds, puts photos back
+as they were, and empties it. Emptying the trash is the only way Rangée
+deletes a photo from the drive.
+
+### Albums
+
+A right click in the album list makes a new album, renames one, or deletes
+one after asking. A deleted album is not erased: its folder moves to the
+trash of the drive. Photos dragged from the list onto an album move there
+with all their files; image files dragged from elsewhere onto an album are
+imported into it.
+
+## What Rangée works out of photos
+
+Three jobs can run on an album. Each is asked for on the Import page, or
+later from the menu of an album.
+
+### Quality and look-alikes
+
+Each photo is measured on a reduced picture: how sharp it is, how much of
+it is too bright or too dark, and, when a face is found, how sharp its
+eyes are and how wide its smile. The photos of an album are then compared
+with one another and given 1 to 5 stars, the best always 5.
+
+- These stars are drawn as five, filled then hollow (★★★★☆). They give way
+  to the stars you give, drawn without the hollow ones (★★★★).
+- Photos of one album whose pictures nearly match form a group of
+  **look-alikes**, and each shows how many they are (`≈ 7`).
+- A button above the photos **folds** the groups: only the best of each is
+  shown. Clicking its count shows the whole group.
+- The settings have a slider for how alike photos must be.
+
+### Find people
+
+Faces are looked for in each photo, and kept to group them by person. See
+[People](#people).
+
+### Describe photos
+
+A model that sees pictures writes a caption (one factual sentence) and up
+to ten keywords for each photo. Rangée holds no such model: it asks
+[Ollama](https://ollama.com), a separate program that runs models on this
+computer. The settings list the models Ollama holds that can look at a
+picture.
+
+- Only an empty caption and empty keywords are filled: what you typed is
+  never replaced.
+- Photos that look alike get one description, written for the sharpest.
+- The right panel names the model that wrote a text. A text you changed is
+  yours from then on.
+- The D key, or the Describe button, describes the selected photos at
+  once.
+
+### Asking, redoing, erasing
+
+- The menu of an album has **Work out**, **Work out again** and **Erase**,
+  each with the three jobs. The menu of a photo has the last two.
+- **Erase** takes away what Rangée worked out and keeps what you said: your
+  stars, the texts you typed, the faces you named.
+- The right panel has a line for each job: its result, "Not worked out",
+  "Waiting to be processed", "Paused", or "Processing" with the time it
+  should end. A right click on a waiting line offers **Process this album
+  first**.
+
+## People
+
+The left panel has a People section: the people you named, then the groups
+of faces that look like one person and that nobody named yet, then the
+faces like no other, then those you set aside.
+
+A line opens a page with the faces:
+
+- **Save name** gives the name typed to the selected faces, or to every
+  face of the page when none is selected. Giving the name of someone else
+  makes one person of the two.
+- Faces that look like someone you named are shown on that person's page
+  with a "?". Nothing is named without you: **Yes, it is** names them, **No,
+  it is not** sends them back for good.
+- **Set aside** is for what is not a face, or for people you do not want to
+  name; **Take back** undoes it.
+- **Photos** shows the photos of the person.
+- A right click on a face offers the same, plus **Show the photo** and
+  **Mark the photo for the trash**.
+- A right click on a line of the People section offers **Rename…**,
+  **Merge with…** and the rest for all its faces.
+
+What you say is used at once: each face named or confirmed makes the next
+proposals for that person better.
+
+Limits: two people who look alike may be put in one group; a face far
+away, hidden or seen from behind is not found; a photo moved to another
+album is looked at again there, and the names of its faces are lost.
+
+## Places and the map
+
+- When a photo says where it was taken, Rangée asks a place-name service
+  for the name of the place, and files the photo under country, city and
+  district.
+- The **Map** shows the photos where they were taken. Photos close to each
+  other share a circle that tells how many they are; a click opens the
+  place.
+- A photo **without a position** takes, when imported, the position of the
+  photo nearest in time (an hour at most by default), and is marked as
+  having borrowed it.
+- Photos already on the drive that could borrow one are listed under **Can
+  borrow**: accept for all or one by one, refuse, or set the position by
+  typing coordinates or a place name.
+- Positions are written in Rangée's own files, never in the photos.
+
+## Cameras
+
+At import Rangée keeps what each photo says of the camera, the lens, the
+focal length, the aperture, the exposure time, the ISO and the flash. The
+left panel has a Cameras section: each camera with its photos, which is
+how photos of a phone are told from those of a camera. Albums imported
+before this was kept are read once, when their drive is opened.
+
+## Searching
+
+Type in the location field. Several terms narrow the result: a photo must
+match them all.
+
+- `stars:4` (exactly 4), `stars:4+` (4 or more), `stars:0` (none).
+- `label:red`, or `yellow`, `green`, `blue`, `purple`, `none`.
+- `person:Lou`, or `person:"Sarah B."`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `iso:400`, `iso:3200+`, `iso:100-400`.
+- `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- Plain words find the photos that have the word as a keyword, or inside
+  their title, their caption or the name of someone they show. Quotes keep
+  several words together.
+
+A search is a page like another: it can be bookmarked.
+
+## Other software
+
+### Opening a photo elsewhere
+
+The settings choose what a double click does, and which installed program
+develops a raw file, edits a photo, or views it.
+
+### XMP files
+
+What you say of a photo (stars, colour label, title, caption, keywords,
+names of people) is kept in a standard XMP file beside it, which other
+software reads. When another program keeps its own XMP file for a photo,
+the right panel shows what it says, and a setting decides what Rangée does
+with it: fill what the photo does not have, let the latest file win, or
+show only. Rangée never writes to the other program's file.
+
+### Edited copies
+
+A copy exported by another program is grouped with its photo when it sits
+in `exported/` or `darktable_exported/` inside the photo's folder and has
+the photo's name. The viewer shows the edited copy first; the E key goes
+to the next version, the camera's photo being the last.
+
+### Render with darktable
+
+When darktable keeps edits for a photo and no copy was exported, the
+viewer has a button that asks darktable for a full-size JPEG with those
+edits. Your darktable, its settings and its files are left untouched.
+
+## Publishing to Immich
+
+Rangée can send photos to an [Immich](https://immich.app/) server of
+yours. Nothing is sent unless you press Publish and confirm.
+
+### Setting it up
+
+In the settings, under Publishing, give the address of the server and a
+key made in Immich, in your account settings. Give the key these
+permissions and no other:
+
+- `asset.upload`: asks the server which files it holds already, and sends
+  the others.
+- `album.read`: finds the album you named.
+- `album.create`: makes that album when none has that name.
+- `albumAsset.create`: puts the photos sent in the album.
+- `stack.create`: stacks the raw file under its picture.
+- `asset.read`, `asset.view`, `asset.statistics`: optional, for the home
+  page to show the latest photos of the server and count them.
+
+**Save** puts the key in the keyring of the computer, never on the drive of
+the photos. **Test** asks the server whether it takes the key. **Forget**
+takes the key out of the keyring.
+
+### Publishing
+
+Select photos and press Publish, or choose "Publish…" in the menu of an
+album. A window asks the Immich album to put them in (empty for the
+timeline only) and whether to send the raw files too. With each file goes
+what you said of the photo: the caption, the stars, the keywords and the
+names of the people.
+
+A file the server holds already is not sent again. A published photo
+carries a "↑", and the right panel links to it on the server.
+
+Limits: videos are not sent; what you change after a photo was sent is not
+sent again; a photo removed on one side is not removed on the other. This
+has been checked against a stand-in server only, not a real Immich server
+yet.
+
+## Verifying, and the health of drives
+
+### Verifying
+
+**Verify the drive** reads every file again and compares it with the
+checksum recorded at import. Damaged, missing and unknown files are listed
+in the Log. A whole drive takes hours; a check can be stopped and resumed,
+or limited to one album.
+
+### Health of the working drive
+
+When the drive is opened, then every hour, Rangée reads what the drive
+says of itself and shows it on the drive's card. It warns when the drive
+says it is failing, when it has more damaged areas than before, or when
+its last self-test found a fault, and again before an import onto that
+drive.
+
+### Health reports
+
+The thermometer on a drive's card opens its reports and makes a new one.
+For a working drive it is the full report of the disk (the system asks for
+the administrator password). A memory card gives no health data, so it is
+read instead: all its files, or the whole card. The report tells what
+could not be read and the reading speed. Nothing is written on the card.
+
+## How photos are filed on the drive
+
+Photos are filed by the date they were taken:
+
+- No album: `2026/2026-06/2026-06-22/`
+- Album shot in one day: `2026/2026-06 Concert Paris/`
+- Album over several days of one month:
+  `2026/2026-06 Concert Paris/2026-06-22/`
+- Album over several months of one year:
+  `2026/Concert Paris/2026-06/2026-06-22/`
+- Album over several years: `Concert Paris/2026/2026-06/2026-06-22/`
+
+One name is one album on the whole drive. An album that gains a day, a
+month or a year changes folder by itself. Camera file names are kept.
+
+In each folder, raw files go to a `raw/` subfolder, so that the folder
+itself shows the JPEGs when browsed without Rangée:
+
+```
+2026/2026-06 Concert Paris/
+    DSCF1234.JPG
+    DSCF1234.xmp
+    raw/
+        DSCF1234.RAF
+    .rangee/
+        SHA256SUMS
+```
+
+### Without Rangée
+
+Each photo folder carries a hidden `.rangee` folder with its own database
+and a `SHA256SUMS` file. A folder can be checked with no other tool:
+
+```
+cd "2026/2026-06 Concert Paris/.rangee"
+sha256sum -c SHA256SUMS
+```
+
+The `.rangee` folder at the root of the drive holds an index of all
+folders. It is only a copy: Rangée rebuilds it from the folders when they
+differ.
+
+## Privacy and the network
+
+Rangée works without a network, with these exceptions:
+
+- **Place names.** The positions of photos, rounded to about a kilometre,
+  are sent to a place-name service (OpenStreetMap Nominatim by default),
+  which answers with the name of each place. Each place is asked once.
+  Leave the address empty in the settings to send nothing.
+- **The map.** The pictures of the map are downloaded from the
+  OpenStreetMap tile server, which thus learns which areas are looked at.
+- **Publishing**, when you ask for it.
+- **Describing**, only if you set the address of Ollama to another
+  computer: photos are then sent there, reduced.
+
+Faces are found by models compiled into Rangée: nothing is sent anywhere
+and nothing is downloaded. No photo is ever sent to name a place or draw a
+map.
+
+## Settings
+
+- **General**: light or dark theme; the language (English, French, German,
+  Spanish, Italian, Dutch), applied at the next start; what to do with
+  what other software wrote; what a double click does and which programs
+  open photos.
+- **Import**: whether an import starts by keeping or deleting the files of
+  the source; sounds when an import is done or a task meets a problem.
+- **Places**: the place-name service, with a button that puts back the
+  usual one; whether photos without a position borrow one, and within how
+  many minutes.
+- **Analysis**: which boxes start ticked on the Import page; how alike
+  photos must be to go together; the address of Ollama, the model and the
+  language to write in.
+- **Publishing**: the address of Immich and its key.
+
+## Keyboard
+
+- Ctrl+L: location field.
+- Alt+Left, Alt+Right: back and forward.
+- Ctrl+I: the right panel.
+- 0 to 5: stars. F1 to F5: colour label.
+- Delete or Backspace: mark for the trash, or unmark.
+- C: compare. D: describe. E: next version of an edited photo.
+- Ctrl+D: develop the raw file of the selected photo.
+- Left, Right: previous and next photo. Escape: back to the list, or
+  unselect.
+- When comparing: `+`, `-` and `*`.
+
+## What works where
+
+Rangée runs on Linux only today. What it can do depends on how it is
+installed.
+
+- **Built from source or installed from the `.deb`**: everything described
+  here, given the system has what each feature leans on: libgphoto2 for
+  phones and cameras, a keyring service for publishing, `smartmontools`
+  and `pkexec` for full health reports, darktable for rendering, GStreamer
+  plugins for videos.
+- **Flatpak**: it starts and opens a working drive. It cannot import from
+  a phone or a camera, make full health reports, read a whole memory card,
+  list the programs of the computer, or render with darktable. The rest
+  has not been tried that way yet.
+- **macOS and Windows**: no version yet. A port is planned.
+
+## Not there yet
+
+These are planned and not built:
+
+- Keeping a second drive or a network folder in step with the working
+  drive.
+- An encrypted backup to online storage.
+- Publishing to Wikimedia Commons and Pixelfed.
+- Sorting keywords in a tree.
+- A lens list under each camera.
+- Scripts, and letting an assistant drive Rangée.

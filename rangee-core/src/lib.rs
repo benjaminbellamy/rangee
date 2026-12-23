@@ -28,6 +28,7 @@ pub mod places;
 pub mod platform;
 pub mod publish;
 pub mod quality;
+pub mod queue;
 pub mod reports;
 pub mod scan;
 pub mod search;

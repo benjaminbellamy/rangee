@@ -17,7 +17,7 @@ use gtk::{gdk, gdk_pixbuf, gio, glib};
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
-use rangee_core::folder_db::{PositionOrigin, SaidOfFace};
+use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
 use rangee_core::groups::{borrow_positions, group_by_day_and_place};
 use rangee_core::health::{Health, Worry};
@@ -1878,6 +1878,7 @@ struct TaskWidgets {
 struct RunningJob {
     root: PathBuf,
     album: String,
+    job: Job,
     /// Set to stop it; it then stays in the queue.
     stop: Arc<AtomicBool>,
     started: Instant,
@@ -1925,6 +1926,26 @@ fn worked_out_name(job: Job) -> String {
         Job::People => tr("People found"),
         Job::Describe => tr("Descriptions"),
     }
+}
+
+/// Gives a line of the panel about photos a right-click menu that asks for
+/// its album to be worked on before the others that wait.
+fn first_on_right_click(line: &gtk::Box, album: &str, sender: &Sender<Message>) {
+    let first = gtk::Button::with_label(&tr("Process this album first"));
+    first.add_css_class("flat");
+    let menu = gtk::Popover::new();
+    menu.set_child(Some(&first));
+    menu.set_parent(line);
+    menu.set_has_arrow(false);
+    let (sender, album, shown) = (sender.clone(), album.to_string(), menu.clone());
+    first.connect_clicked(move |_| {
+        shown.popdown();
+        post(&sender, Message::Queue(QueueAsk::Move(album.clone(), 0)));
+    });
+    let right_click = gtk::GestureClick::new();
+    right_click.set_button(gdk::BUTTON_SECONDARY);
+    right_click.connect_pressed(move |_, _, _, _| menu.popup());
+    line.add_controller(right_click);
 }
 
 /// The three menus about what is worked out of photos, each with an entry
@@ -8651,6 +8672,124 @@ impl Ui {
         }
     }
 
+    /// What was worked out of each of the selected photos, as lines of the
+    /// panel about them, or that it waits to be; and the album they are
+    /// all of when it waits in the queue. Nothing beyond a few photos:
+    /// each album is read from the drive.
+    fn work_lines(
+        &self,
+        rows: &[glib::BoxedAnyObject],
+    ) -> (Vec<Vec<(String, String)>>, Option<String>) {
+        let nothing = (vec![Vec::new(); rows.len()], None);
+        let Some(root) = self.library_root() else {
+            return nothing;
+        };
+        if rows.len() > INFO_FILES_AT_MOST {
+            return nothing;
+        }
+        let waiting = self.checked(queue::read(&root));
+        let state = self.state.borrow();
+        // Why a photo lacks what a job works out.
+        let lacking = |album: &str, job: Job| {
+            let asked = waiting
+                .albums()
+                .iter()
+                .find(|waits| waits.album == album && waits.jobs.contains(&job));
+            match (asked, &state.job) {
+                (None, _) => tr("Not worked out"),
+                (Some(_), Some(running)) if running.album == album && running.job == job => {
+                    match time_left(running.started.elapsed(), running.fraction()) {
+                        Some(left) => format!(
+                            "{} {}",
+                            tr("Processing, ends about"),
+                            (chrono::Local::now() + left).format("%H:%M")
+                        ),
+                        None => tr("Processing"),
+                    }
+                }
+                (Some(asked), _) if asked.paused => tr("Paused"),
+                (Some(_), _) => tr("Waiting to be processed"),
+            }
+        };
+        let mut albums: HashMap<String, FolderDb> = HashMap::new();
+        let lines = rows.iter().try_fold(Vec::new(), |mut all, row| {
+            let listed = row.borrow::<ListedPhoto>();
+            let (album, stem) = (&listed.photo.album, &listed.photo.stem);
+            if !albums.contains_key(album) {
+                albums.insert(album.clone(), FolderDb::open_or_create(&root.join(album))?);
+            }
+            let folder = &albums[album];
+            let lacks = |stems: Vec<String>| stems.iter().any(|lacking| lacking == stem);
+            let quality = if lacks(folder.unmeasured()?) {
+                lacking(album, Job::Measure)
+            } else {
+                let measured = folder.measures()?;
+                match measured.iter().find(|(measured, _)| measured == stem) {
+                    Some((_, measures)) => {
+                        let quality = format!(
+                            "{} {:.0} — {:.1} % {}, {:.1} % {}",
+                            tr("Sharpness"),
+                            measures.sharpness,
+                            measures.blown,
+                            tr("too bright"),
+                            measures.crushed,
+                            tr("too dark"),
+                        );
+                        // Only the look-alikes of the page are known here.
+                        match &listed.alike {
+                            Some(alike) => format!(
+                                "{quality} — {} {}",
+                                alike.count,
+                                tr("photos of this page look alike")
+                            ),
+                            None => quality,
+                        }
+                    }
+                    None => tr("Nothing to measure"),
+                }
+            };
+            let people = if lacks(folder.faces_unlooked()?) {
+                lacking(album, Job::People)
+            } else {
+                let faces = folder
+                    .faces()?
+                    .into_iter()
+                    .find(|(with_faces, _)| with_faces == stem)
+                    .map_or(0, |(_, faces)| faces.len());
+                let named = folder.people_of(stem)?;
+                let found = format!("{faces} {}", ngettext("face", "faces", faces as u32));
+                match named.is_empty() {
+                    true => found,
+                    false => format!("{found}: {}", named.join(", ")),
+                }
+            };
+            let described = match folder.described_of(stem)? {
+                Some(wrote) if wrote.caption.is_empty() && wrote.keywords.is_empty() => {
+                    format!("{} {}", wrote.model, tr("wrote nothing"))
+                }
+                Some(wrote) => format!("{} {}", tr("Written by"), wrote.model),
+                None => lacking(album, Job::Describe),
+            };
+            all.push(vec![
+                (worked_out_name(Job::Measure), quality),
+                (worked_out_name(Job::People), people),
+                (worked_out_name(Job::Describe), described),
+            ]);
+            Ok(all)
+        });
+        let lines = self.checked(lines);
+        if lines.len() != rows.len() {
+            return nothing;
+        }
+        // The album to ask for first: the one of all the photos, if it waits.
+        let first = &rows[0].borrow::<ListedPhoto>().photo.album;
+        let one_album = rows
+            .iter()
+            .all(|row| row.borrow::<ListedPhoto>().photo.album == *first)
+            && waiting.albums().iter().any(|waits| waits.album == *first);
+        (lines, one_album.then(|| first.clone()))
+    }
+
     /// Does what was asked about a job in folders of the drive, for the
     /// photos named when some are: has them wait to be worked on, or
     /// erases what was worked out, to work it out again with `Redo`.
@@ -8724,6 +8863,7 @@ impl Ui {
         self.state.borrow_mut().job = Some(RunningJob {
             root: root.clone(),
             album: album.to_string(),
+            job,
             stop: stop.clone(),
             started: Instant::now(),
             done: 0,
@@ -9187,9 +9327,15 @@ impl Ui {
             ));
         }
         self.fill_annotations();
+        let (worked_out, waiting) = self.work_lines(&rows);
         let recorded: Vec<_> = rows
             .iter()
-            .map(|row| record_lines(&row.borrow::<ListedPhoto>()))
+            .zip(worked_out)
+            .map(|(row, worked_out)| {
+                let mut lines = record_lines(&row.borrow::<ListedPhoto>());
+                lines.extend(worked_out);
+                lines
+            })
             .collect();
         // Sizes are written with a unit that changes with the size: their
         // interval is taken from the sizes themselves.
@@ -9216,7 +9362,14 @@ impl Ui {
                 }
                 value => value,
             };
-            self.info_lines.append(&info_line(&name, &value));
+            let line = info_line(&name, &value);
+            // What waits to be worked out can be asked for first.
+            if let Some(album) = &waiting
+                && Job::ALL.iter().any(|job| worked_out_name(*job) == name)
+            {
+                first_on_right_click(&line, album, &self.sender);
+            }
+            self.info_lines.append(&line);
         }
         // Reading many files takes long on a hard disk: beyond a few, the
         // panel tells what Rangée knows already, and says so.

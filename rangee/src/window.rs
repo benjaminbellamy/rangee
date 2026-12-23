@@ -4609,7 +4609,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let import_button = icon_button(
         &sender,
-        "rangee-import-symbolic",
+        "rangee-import-card-symbolic",
         tr("Import to working drive"),
         || Message::Go(Place::Import),
     );

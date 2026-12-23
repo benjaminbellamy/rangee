@@ -84,6 +84,9 @@ impl Compare {
         }
         let lock = gtk::ToggleButton::with_label(together_label);
         lock.set_active(true);
+        lock.set_tooltip_text(Some(&tr(
+            "While pressed, every photo is enlarged and moved along with the one you act on",
+        )));
         let flag = together.clone();
         lock.connect_toggled(move |button| flag.set(button.is_active()));
         bar.append(&lock);
@@ -119,6 +122,9 @@ impl Compare {
         spring.set_hexpand(true);
         bar.append(&spring);
         let close = gtk::Button::with_label(close_label);
+        close.set_tooltip_text(Some(&tr(
+            "Leave the comparison and show the list of photos again",
+        )));
         let closed = sender.clone();
         close.connect_clicked(move |_| crate::message::post(&closed, Message::CloseCompare));
         bar.append(&close);

@@ -352,6 +352,7 @@ fn apply_theme(theme: &str) {
 /// stored, the current value, and the message that carries a new choice.
 type SettingChoice<'a> = (
     String,
+    String,
     &'a [String],
     &'a [&'a str],
     &'a str,
@@ -837,6 +838,7 @@ fn labelled_button(
     sender: &Sender<Message>,
     icon: &str,
     label: String,
+    tooltip: String,
     message: impl Fn() -> Message + 'static,
 ) -> gtk::Button {
     let content = adw::ButtonContent::new();
@@ -844,6 +846,7 @@ fn labelled_button(
     content.set_label(&label);
     let button = gtk::Button::new();
     button.set_child(Some(&content));
+    button.set_tooltip_text(Some(&tooltip));
     let sender = sender.clone();
     button.connect_clicked(move |_| post(&sender, message()));
     button
@@ -1934,6 +1937,9 @@ fn worked_out_name(job: Job) -> String {
 fn first_on_right_click(line: &gtk::Box, album: &str, sender: &Sender<Message>) {
     let first = gtk::Button::with_label(&tr("Process this album first"));
     first.add_css_class("flat");
+    first.set_tooltip_text(Some(&tr(
+        "This album is worked on before the others that wait",
+    )));
     let menu = gtk::Popover::new();
     menu.set_child(Some(&first));
     menu.set_parent(line);
@@ -4226,6 +4232,9 @@ fn photo_cells(
         // which a plain click does not.
         let tick = gtk::CheckButton::new();
         tick.add_css_class("photo-tick");
+        tick.set_tooltip_text(Some(&tr(
+            "Select this photo along with those already selected",
+        )));
         tick.set_halign(gtk::Align::End);
         tick.set_valign(gtk::Align::End);
         item.bind_property("selected", &tick, "active")
@@ -4480,6 +4489,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     prompt.set_margin_start(6);
     prompt.set_margin_end(6);
     prompt.set_placeholder_text(Some(&tr("Search an album or a date, or type a command")));
+    prompt.set_tooltip_text(Some(&tr(
+        "Type part of an album name or a date to go there, or a command, then press Enter",
+    )));
     header.append(&prompt);
     let suggestions = PlaceList::new(&sender, gtk::SelectionMode::Single);
     let suggestions_popover = popover_with(&suggestions.list);
@@ -4971,6 +4983,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     viewer.add_overlay(&viewer_version);
     let render_button = gtk::Button::with_label(&tr("Render with darktable"));
     render_button.add_css_class("osd");
+    render_button.set_tooltip_text(Some(&tr(
+        "Have darktable make the picture of this raw file, with the edits made there",
+    )));
     render_button.set_halign(gtk::Align::Start);
     render_button.set_valign(gtk::Align::Start);
     render_button.set_margin_top(12);
@@ -5156,6 +5171,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let choices: [SettingChoice; 2] = [
         (
             tr("Theme"),
+            tr("Light, dark, or as the system is"),
             &theme_names,
             &THEMES,
             settings.theme(),
@@ -5163,15 +5179,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         (
             tr("Language"),
+            tr("The language Rangée speaks, from its next start"),
             &language_names,
             &LANGUAGES,
             settings.language(),
             Message::LanguageChosen,
         ),
     ];
-    for (title, names, keys, current, chosen) in choices {
+    for (title, tooltip, names, keys, current, chosen) in choices {
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let list = setting_list(&lists, &names);
+        list.set_tooltip_text(Some(&tooltip));
         let position = keys.iter().position(|key| *key == current).unwrap_or(0);
         list.set_selected(position as u32);
         let sender = sender.clone();
@@ -5194,6 +5212,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     ];
     let rule_names: Vec<&str> = rule_names.iter().map(String::as_str).collect();
     let rules = setting_list(&lists, &rule_names);
+    rules.set_tooltip_text(Some(&tr(
+        "What Rangée does with what other software wrote about a photo",
+    )));
     let current = settings.other_xmp();
     let position = crate::settings::OTHER_XMP_RULES
         .iter()
@@ -5223,6 +5244,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let action_names: Vec<String> = OpenWith::ALL.into_iter().map(action_name).collect();
     let action_names: Vec<&str> = action_names.iter().map(String::as_str).collect();
     let double_click = setting_list(&lists, &action_names);
+    double_click.set_tooltip_text(Some(&tr("What a double click on a photo does")));
     let current = settings.default_action();
     double_click.set_selected(
         OpenWith::ALL
@@ -5247,6 +5269,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let list = setting_list(&lists, &names);
         // Nothing to choose from: no installed program reads such files.
+        list.set_tooltip_text(Some(&tr("The installed program this is done with")));
         list.set_sensitive(!programs.is_empty());
         let current = chosen_program(&settings, action).and_then(|chosen| {
             programs
@@ -5275,6 +5298,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let delete = gtk::CheckButton::with_label(&tr(
         "Delete the files from the source drive, once each is copied and verified",
     ));
+    keep.set_tooltip_text(Some(&tr(
+        "An import leaves the card, phone or camera as it was",
+    )));
+    delete.set_tooltip_text(Some(&tr(
+        "An import removes each file from the card, phone or camera once its copy is verified",
+    )));
     // Two buttons in one group: exactly one of the two is always chosen.
     delete.set_group(Some(&keep));
     if settings.delete_from_card_default() {
@@ -5299,11 +5328,20 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
 
-    for (sound, name) in [
-        (Sound::ImportDone, tr("Play a sound when an import is done")),
-        (Sound::Error, tr("Play a sound when a task meets a problem")),
+    for (sound, name, tooltip) in [
+        (
+            Sound::ImportDone,
+            tr("Play a sound when an import is done"),
+            tr("A sound tells the card can be taken out"),
+        ),
+        (
+            Sound::Error,
+            tr("Play a sound when a task meets a problem"),
+            tr("A sound tells a task needs to be looked at"),
+        ),
     ] {
         let played = gtk::Switch::new();
+        played.set_tooltip_text(Some(&tooltip));
         played.set_halign(gtk::Align::Start);
         played.set_valign(gtk::Align::Center);
         played.set_active(settings.sound(sound));
@@ -5318,6 +5356,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     table.heading(&tr("Place names"));
     let place_service = gtk::Entry::new();
     place_service.set_text(&settings.place_service());
+    place_service.set_tooltip_text(Some(&tr(
+        "The address of the service that names places; empty to ask none",
+    )));
     place_service.set_width_chars(44);
     let changed = sender.clone();
     place_service.connect_changed(move |entry| {
@@ -5342,6 +5383,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     table.heading(&tr("Photos without a position"));
     let borrow = gtk::Switch::new();
+    borrow.set_tooltip_text(Some(&tr(
+        "A photo without a position takes that of the photo taken nearest in time",
+    )));
     borrow.set_halign(gtk::Align::Start);
     borrow.set_valign(gtk::Align::Center);
     borrow.set_active(settings.borrow_positions());
@@ -5358,6 +5402,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &borrow,
     );
     let borrow_minutes = gtk::SpinButton::with_range(1.0, MAX_BORROW_MINUTES.into(), 1.0);
+    borrow_minutes.set_tooltip_text(Some(&tr(
+        "Beyond this many minutes between two photos, no position is borrowed",
+    )));
     borrow_minutes.set_halign(gtk::Align::Start);
     borrow_minutes.set_value(settings.borrow_minutes().into());
     borrow_minutes.set_sensitive(settings.borrow_positions());
@@ -5383,6 +5430,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     table.heading(&tr("After an import"));
     for job in Job::ALL {
         let ticked = gtk::Switch::new();
+        ticked.set_tooltip_text(Some(&tr(
+            "Whether this box starts ticked on the Import page",
+        )));
         ticked.set_halign(gtk::Align::Start);
         ticked.set_valign(gtk::Align::Center);
         ticked.set_active(settings.at_import(job));
@@ -5406,6 +5456,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         1.0,
     );
     alike_limit.set_value(f64::from(settings.alike_limit()));
+    alike_limit.set_tooltip_text(Some(&tr(
+        "How much two photos may differ and still be taken as look-alikes",
+    )));
     alike_limit.set_size_request(260, -1);
     alike_limit.set_halign(gtk::Align::Start);
     alike_limit.set_draw_value(true);
@@ -5437,6 +5490,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     table.heading(&tr("Descriptions"));
     let describe_address = gtk::Entry::new();
     describe_address.set_text(&settings.describe_address());
+    describe_address.set_tooltip_text(Some(&tr(
+        "The address of the service on this computer that writes descriptions",
+    )));
     describe_address.set_width_chars(44);
     let changed = sender.clone();
     describe_address.connect_changed(move |entry| {
@@ -5457,6 +5513,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let describe_models =
         gtk::DropDown::new(Some(describe_model_names.clone()), gtk::Expression::NONE);
     let describe_models_filling = Rc::new(Cell::new(false));
+    describe_models.set_tooltip_text(Some(&tr(
+        "The model that writes the descriptions, among those installed",
+    )));
     let (chosen, filling) = (sender.clone(), describe_models_filling.clone());
     describe_models.connect_selected_notify(move |models| {
         let model = models
@@ -5488,6 +5547,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(&table, &describe_models_note);
     let describe_language = gtk::Entry::new();
     describe_language.set_text(&settings.describe_language());
+    describe_language.set_tooltip_text(Some(&tr(
+        "The language captions and keywords are written in",
+    )));
     let changed = sender.clone();
     describe_language.connect_changed(move |entry| {
         post(
@@ -5510,6 +5572,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     table.heading(&tr("Publishing"));
     let immich_address = gtk::Entry::new();
     immich_address.set_text(&settings.immich_address());
+    immich_address.set_tooltip_text(Some(&tr("The address of your Immich server")));
     immich_address.set_width_chars(44);
     immich_address.set_placeholder_text(Some("https://"));
     let changed = sender.clone();
@@ -5528,8 +5591,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // and shows dots when one is saved.
     let immich_key = gtk::PasswordEntry::new();
     immich_key.set_width_chars(30);
+    immich_key.set_tooltip_text(Some(&tr(
+        "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive",
+    )));
     let save_key = gtk::Button::with_label(&tr("Save"));
     save_key.set_sensitive(false);
+    save_key.set_tooltip_text(Some(&tr("Keep the key typed in the keyring of the system")));
     let save = save_key.clone();
     immich_key.connect_changed(move |entry| save.set_sensitive(!entry.text().trim().is_empty()));
     let (typed, saved) = (immich_key.clone(), sender.clone());
@@ -5541,10 +5608,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         typed.set_text("");
     });
     let test_key = text_button(&sender, tr("Test"), || Message::TestImmich);
+    test_key.set_tooltip_text(Some(&tr(
+        "Ask the server whether the address and the key work",
+    )));
     let forget_immich_key = text_button(&sender, tr("Forget"), || {
         Message::ImmichKeyTyped(String::new())
     });
     show_immich_key(&immich_key, &forget_immich_key, settings.immich_key_saved());
+    forget_immich_key.set_tooltip_text(Some(&tr(
+        "Remove the saved key from the keyring of the system",
+    )));
     let key_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     key_line.append(&immich_key);
     key_line.append(&save_key);
@@ -5631,11 +5704,21 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let strip = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     strip.add_css_class("toolbar");
     strip.add_css_class("bottom-bar");
-    for (label, icon, tab) in [
-        (tr("Tasks"), "rangee-tasks-symbolic", "tasks"),
-        (tr("Log"), "text-x-generic-symbolic", "log"),
+    for (label, icon, tab, tooltip) in [
+        (
+            tr("Tasks"),
+            "rangee-tasks-symbolic",
+            "tasks",
+            tr("Show or hide what Rangée is doing, did, and has waiting"),
+        ),
+        (
+            tr("Log"),
+            "text-x-generic-symbolic",
+            "log",
+            tr("Show or hide what Rangée wrote down as it worked"),
+        ),
     ] {
-        let button = labelled_button(&sender, icon, label, move || Message::Drawer(tab));
+        let button = labelled_button(&sender, icon, label, tooltip, move || Message::Drawer(tab));
         button.add_css_class("flat");
         strip.append(&button);
     }
@@ -5964,6 +6047,9 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     let start = gtk::Button::with_label(&tr("Import"));
     start.add_css_class("suggested-action");
     start.set_valign(gtk::Align::Center);
+    start.set_tooltip_text(Some(&tr(
+        "Copy the chosen photos to the working drive and verify each copy",
+    )));
     let clicked = sender.clone();
     start.connect_clicked(move |_| post(&clicked, Message::StartImport));
     top.append(&start);
@@ -5986,10 +6072,16 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     };
     name(tr("From"), 0);
     let sources = gtk::DropDown::from_strings(&[]);
+    sources.set_tooltip_text(Some(&tr(
+        "The card, phone, camera or folder to import from",
+    )));
     let selected = sender.clone();
     sources.connect_selected_notify(move |_| post(&selected, Message::SourceSelected));
     choices.attach(&sources, 1, 0, 1, 1);
     let choose = text_button(sender, tr("Choose a folder…"), || Message::ChooseSource);
+    choose.set_tooltip_text(Some(&tr(
+        "Import from a folder of this computer or of another drive",
+    )));
     choose.set_halign(gtk::Align::Start);
     choices.attach(&choose, 2, 0, 1, 1);
 
@@ -5997,6 +6089,9 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     let order =
         gtk::DropDown::from_strings(&[&tr("By date, then place"), &tr("By place, then date")]);
     order.set_selected(u32::from(by_place));
+    order.set_tooltip_text(Some(&tr(
+        "How the photos to import are grouped in the list below",
+    )));
     let chosen = sender.clone();
     order.connect_selected_notify(move |order| {
         post(
@@ -6011,6 +6106,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     name(tr("Album"), 2);
     let brush_name = gtk::Entry::new();
     brush_name.set_placeholder_text(Some(&tr("Album name")));
+    brush_name.set_tooltip_text(Some(&tr("The name of the album photos are imported into")));
     brush_name.set_width_chars(28);
     let typed = sender.clone();
     brush_name.connect_changed(move |_| post(&typed, Message::AlbumNameTyped));
@@ -6151,15 +6247,22 @@ fn build_verify_page(sender: &Sender<Message>) -> VerifyPage {
         None,
     ));
     let scope = gtk::DropDown::from_strings(&[]);
+    scope.set_tooltip_text(Some(&tr("What to verify")));
     page.append(&scope);
     let resume = gtk::CheckButton::with_label(&tr(
         "Resume the previous check (skip the files it already verified)",
     ));
     page.append(&resume);
+    resume.set_tooltip_text(Some(&tr(
+        "Files the stopped check had verified are not read again",
+    )));
     let start = gtk::Button::with_label(&tr("Verify"));
     start.add_css_class("suggested-action");
     start.set_halign(gtk::Align::Start);
     let clicked = sender.clone();
+    start.set_tooltip_text(Some(&tr(
+        "Read every file again and compare it with its checksum",
+    )));
     start.connect_clicked(move |_| post(&clicked, Message::StartVerify));
     page.append(&start);
     let status = left_label("", None);
@@ -8271,6 +8374,7 @@ impl Ui {
         dialog.set_extra_child(Some(&entry));
         dialog.add_response("cancel", &tr("Cancel"));
         dialog.add_response("set", &tr("Set the position"));
+        entry.set_tooltip_text(Some(&tr("Coordinates, or the name of a place")));
         dialog.set_response_appearance("set", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("set"));
         dialog.set_close_response("cancel");
@@ -8376,6 +8480,7 @@ impl Ui {
         let names: Vec<&str> = others.iter().map(String::as_str).collect();
         let choice = gtk::DropDown::from_strings(&names);
         dialog.set_extra_child(Some(&choice));
+        choice.set_tooltip_text(Some(&tr("The person these faces are faces of")));
         dialog.add_response("cancel", &tr("Cancel"));
         dialog.add_response("accept", &tr("Merge"));
         dialog.set_response_appearance("accept", adw::ResponseAppearance::Suggested);
@@ -8565,11 +8670,17 @@ impl Ui {
         let into = gtk::Entry::new();
         into.set_text(&proposed_album(&photos));
         into.set_placeholder_text(Some(&tr("Album in Immich")));
+        into.set_tooltip_text(Some(&tr(
+            "The album of Immich the photos go to; empty, they only go to the timeline",
+        )));
         into.set_activates_default(true);
         fields.append(&into);
         let with_raw =
             gtk::CheckButton::with_label(&tr("Send the raw files too, stacked under the picture"));
         with_raw.set_active(self.settings.publish_with_raw());
+        with_raw.set_tooltip_text(Some(&tr(
+            "Each raw file is sent with its picture, which stays the one shown",
+        )));
         fields.append(&with_raw);
         dialog.set_extra_child(Some(&fields));
         dialog.set_focus(Some(&into));
@@ -9206,6 +9317,7 @@ impl Ui {
         let entry = gtk::Entry::new();
         entry.set_text(name);
         entry.set_activates_default(true);
+        entry.set_tooltip_text(Some(&tr("Type the name, then press Enter")));
         dialog.set_extra_child(Some(&entry));
         // The name is typed at once, without a click in the field first.
         dialog.set_focus(Some(&entry));
@@ -9525,6 +9637,9 @@ impl Ui {
             title.add_css_class("dim-label");
             line.append(&title);
             let entry = gtk::Entry::new();
+            entry.set_tooltip_text(Some(&tr(
+                "Type, then press Enter or click elsewhere: it is written on the selected photos",
+            )));
             match &shown {
                 Some(shown) => entry.set_text(shown),
                 None => entry.set_placeholder_text(Some(&tr("Different values"))),
@@ -10255,19 +10370,21 @@ impl Ui {
         // The working drive comes first: nothing can be done without one.
         let actions = gtk::Box::new(gtk::Orientation::Vertical, 8);
         actions.set_valign(gtk::Align::Center);
-        for (icon, label, message) in [
+        for (icon, label, tooltip, message) in [
             (
                 "rangee-choose-drive-symbolic",
                 tr("Choose the working drive"),
+                tr("Choose the drive or the folder where Rangée keeps the photos"),
                 (|| Message::ChooseDrive) as MessageMaker,
             ),
             (
                 "rangee-import-symbolic",
                 tr("Import to working drive"),
+                tr("Copy photos from a card, a phone, a camera or a folder to the working drive"),
                 || Message::Go(Place::Import),
             ),
         ] {
-            let button = labelled_button(&self.sender, icon, label, message);
+            let button = labelled_button(&self.sender, icon, label, tooltip, message);
             button.add_css_class("pill");
             button.add_css_class("suggested-action");
             // Their icons are small drawings: too fine for the usual size.
@@ -10477,17 +10594,21 @@ impl Ui {
 
         let links = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         links.set_halign(gtk::Align::Center);
-        for (icon, label, message) in [
+        for (icon, label, tooltip, message) in [
             (
                 "help-browser-symbolic",
                 tr("Documentation"),
+                tr("Read how Rangée works"),
                 (|| Message::Go(Place::Help)) as MessageMaker,
             ),
-            ("rangee-settings-symbolic", tr("Settings"), || {
-                Message::Go(Place::Settings)
-            }),
+            (
+                "rangee-settings-symbolic",
+                tr("Settings"),
+                tr("Choose how Rangée looks and behaves"),
+                || Message::Go(Place::Settings),
+            ),
         ] {
-            let link = labelled_button(&self.sender, icon, label, message);
+            let link = labelled_button(&self.sender, icon, label, tooltip, message);
             link.add_css_class("flat");
             links.append(&link);
         }
@@ -11712,6 +11833,7 @@ impl Ui {
         name.set_hexpand(true);
         top.append(&name);
         let cancel_button = gtk::Button::with_label(&tr("Stop"));
+        cancel_button.set_tooltip_text(Some(&tr("Stop this task; what it has done stays done")));
         let flag = cancel.clone();
         cancel_button.connect_clicked(move |button| {
             flag.store(true, Ordering::Relaxed);
@@ -11730,6 +11852,9 @@ impl Ui {
             let check = gtk::CheckButton::with_label(&tr(
                 "Delete files from the origin once copied and verified",
             ));
+            check.set_tooltip_text(Some(&tr(
+                "Each file is removed from where it came from once its copy is verified; this can be changed until the import ends",
+            )));
             check.set_active(flag.load(Ordering::Relaxed));
             check.connect_toggled(move |check| flag.store(check.is_active(), Ordering::Relaxed));
             row.append(&check);
@@ -12035,6 +12160,7 @@ impl Ui {
                 None,
             ));
             let again = text_button(&self.sender, tr("Read it again"), || Message::SourceChanged);
+            again.set_tooltip_text(Some(&tr("Look again at what the source holds")));
             again.set_halign(gtk::Align::Start);
             self.import.lines.append(&again);
             return;
@@ -12391,6 +12517,7 @@ impl Ui {
 
             let check = gtk::CheckButton::new();
             check.set_valign(gtk::Align::Center);
+            check.set_tooltip_text(Some(&tr("Import the photos of this line")));
             check.set_active(known < total);
             let sender = self.sender.clone();
             check.connect_toggled(move |_| post(&sender, Message::DaysChanged));
@@ -12666,6 +12793,7 @@ impl Ui {
             let choice = gtk::Button::new();
             choice.set_child(Some(&left_label(&name, None)));
             choice.add_css_class("flat");
+            choice.set_tooltip_text(Some(&tr("Use the name of this album")));
             let field = self.import.brush_name.clone();
             choice.connect_clicked(move |_| {
                 field.set_text(&name);

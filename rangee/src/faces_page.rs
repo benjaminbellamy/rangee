@@ -117,6 +117,9 @@ impl FacesPage {
         title.add_css_class("title-3");
         let name = gtk::Entry::new();
         name.set_placeholder_text(Some(&tr("Name of the person")));
+        name.set_tooltip_text(Some(&tr(
+            "Type who this is, then press Enter: the faces shown take that name",
+        )));
         name.set_width_chars(24);
         let typed = sender.clone();
         name.connect_activate(move |_| post(&typed, Message::FacesName));
@@ -280,6 +283,9 @@ impl FacesPage {
             // selected, which a plain click does not.
             let tick = gtk::CheckButton::new();
             tick.add_css_class("photo-tick");
+            tick.set_tooltip_text(Some(&tr(
+                "Select this face along with those already selected",
+            )));
             tick.set_halign(gtk::Align::End);
             tick.set_valign(gtk::Align::End);
             tile.add_overlay(&tick);

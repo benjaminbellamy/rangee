@@ -400,6 +400,10 @@ impl Inner {
                 .map(|index| shown.photos[*index].place.as_ref())
                 .collect();
             let place = shared_place(&names);
+            button.set_tooltip_text(Some(&match &place {
+                Some(_) => tr("Show the photos taken here"),
+                None => tr("Look closer: these photos were taken at different places"),
+            }));
             if let [alone] = circle.photos[..] {
                 match shown.pictures.get(&alone) {
                     Some(picture) => fill_with_picture(&button, picture),

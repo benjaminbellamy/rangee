@@ -2371,7 +2371,10 @@ fn show_immich_key(field: &gtk::PasswordEntry, forget: &gtk::Button, saved: bool
 /// The buttons that tick all the boxes of a list, none of them, or the
 /// others.
 fn tick_buttons(sender: &Sender<Message>, asked: fn(Tick) -> Message) -> gtk::Box {
-    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+    // Joined, as one control with three parts.
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    buttons.add_css_class("linked");
+    buttons.set_valign(gtk::Align::Center);
     for (tick, icon, tooltip) in [
         (
             Tick::All,
@@ -2391,7 +2394,6 @@ fn tick_buttons(sender: &Sender<Message>, asked: fn(Tick) -> Message) -> gtk::Bo
     ] {
         let button = gtk::Button::from_icon_name(icon);
         button.set_tooltip_text(Some(&tooltip));
-        button.add_css_class("flat");
         let sender = sender.clone();
         button.connect_clicked(move |_| post(&sender, asked(tick)));
         buttons.append(&button);

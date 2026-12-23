@@ -2368,6 +2368,9 @@ fn show_immich_key(field: &gtk::PasswordEntry, forget: &gtk::Button, saved: bool
     forget.set_visible(saved);
 }
 
+/// How far the tick buttons of the Import page stand from the right edge.
+const TICKS_FROM_THE_EDGE: i32 = 6;
+
 /// The buttons that tick all the boxes of a list, none of them, or the
 /// others.
 fn tick_buttons(sender: &Sender<Message>, asked: fn(Tick) -> Message) -> gtk::Box {
@@ -4710,6 +4713,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         photo_actions.add_action(&entry);
         photo_menu_model.append(Some(&action_name(action)), Some(&format!("photo.{name}")));
     }
+    // With the ways to open the photo: this one opens where its files are.
+    let show_files = gio::SimpleAction::new("show-files", None);
+    let shown = sender.clone();
+    show_files.connect_activate(move |_, _| post(&shown, Message::ShowPhotoFiles));
+    photo_actions.add_action(&show_files);
+    photo_menu_model.append(Some(&tr("Show files in folder")), Some("photo.show-files"));
     // What is done with the selected photos, as the buttons above them do.
     let with_selection = gio::Menu::new();
     let selection_actions: [MenuEntry; 3] = [
@@ -4742,11 +4751,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     photo_actions.add_action(&copy);
     let more = gio::Menu::new();
     more.append(Some(&tr("Copy the photo")), Some("photo.copy"));
-    let show_files = gio::SimpleAction::new("show-files", None);
-    let shown = sender.clone();
-    show_files.connect_activate(move |_, _| post(&shown, Message::ShowPhotoFiles));
-    photo_actions.add_action(&show_files);
-    more.append(Some(&tr("Show files in folder")), Some("photo.show-files"));
     let mark = gio::SimpleAction::new("mark", None);
     let marked = sender.clone();
     mark.connect_activate(move |_, _| post(&marked, Message::ToggleMark));
@@ -10510,7 +10514,7 @@ impl Ui {
                 (|| Message::ChooseDrive) as MessageMaker,
             ),
             (
-                "rangee-import-symbolic",
+                "rangee-import-card-symbolic",
                 tr("Import to working drive"),
                 tr("Copy photos from a card, a phone, a camera or a folder to the working drive"),
                 || Message::Go(Place::Import),
@@ -12473,7 +12477,6 @@ impl Ui {
         heading.add_css_class("folder-heading");
         state.folder_summary.set_hexpand(true);
         heading.append(&state.folder_summary);
-        heading.append(&tick_buttons(&self.sender, Message::TickFolders));
         let buttons: [(FolderView, fn() -> Message); 3] = [
             (FolderView::Hidden, || {
                 Message::FolderViewChosen(FolderView::Hidden)
@@ -12515,6 +12518,10 @@ impl Ui {
         let window = gtk::Box::new(gtk::Orientation::Vertical, 0);
         window.append(&heading);
         window.append(&tree);
+        // Under the tree: what goes on below it, and at the right the
+        // buttons that tick all its boxes, just above those of the lines.
+        let foot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        foot.set_visible(view != FolderView::Hidden);
         if view == FolderView::Small {
             // Says outright that the tree goes on below what shows.
             let more = text_button(
@@ -12528,9 +12535,15 @@ impl Ui {
             more.set_tooltip_text(Some(&tr("Show all the folders")));
             more.add_css_class("flat");
             more.add_css_class("dim-label");
-            more.set_halign(gtk::Align::Start);
-            window.append(&more);
+            foot.append(&more);
         }
+        let ticks = tick_buttons(&self.sender, Message::TickFolders);
+        ticks.set_hexpand(true);
+        ticks.set_halign(gtk::Align::End);
+        ticks.set_margin_end(TICKS_FROM_THE_EDGE);
+        ticks.set_margin_bottom(TICKS_FROM_THE_EDGE);
+        foot.append(&ticks);
+        window.append(&foot);
         let frame = gtk::Frame::new(None);
         frame.set_child(Some(&window));
         self.import.folders.append(&frame);
@@ -12806,7 +12819,10 @@ impl Ui {
         table.set_column_spacing(12);
         if !lines.is_empty() {
             let ticks = tick_buttons(&self.sender, Message::TickLines);
-            ticks.set_halign(gtk::Align::Start);
+            ticks.set_halign(gtk::Align::End);
+            // One more than in the frame of the folders, for its border:
+            // the two groups stand one above the other.
+            ticks.set_margin_end(TICKS_FROM_THE_EDGE + 1);
             self.import.lines.append(&ticks);
             self.import.lines.append(&table);
         }

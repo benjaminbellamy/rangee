@@ -1,12 +1,14 @@
 //! Photos shown side by side to choose among them: each in a room of the
 //! same size, enlarged and moved together unless told otherwise. One of
-//! them is the chosen one, which the keys act on.
+//! them is the chosen one, which the keys act on. The wheel, the keys +
+//! and - and the buttons above enlarge; dragging moves.
 
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 
 use async_channel::Sender;
+use gettextrs::gettext as tr;
 use gtk::gdk;
 use gtk::prelude::*;
 
@@ -55,14 +57,15 @@ pub struct Pane {
     pub stars: gtk::Label,
     /// Shown on a photo marked to be moved to the trash.
     pub trash: gtk::Image,
+    zoom: Rc<Zoom>,
 }
 
 pub struct Compare {
     /// The whole view: this goes in the window.
     pub root: gtk::Box,
     rooms: gtk::Grid,
-    panes: RefCell<Vec<Pane>>,
-    chosen: Cell<usize>,
+    panes: Rc<RefCell<Vec<Pane>>>,
+    chosen: Rc<Cell<usize>>,
     together: Rc<Cell<bool>>,
     sender: Sender<Message>,
 }
@@ -84,6 +87,34 @@ impl Compare {
         let flag = together.clone();
         lock.connect_toggled(move |button| flag.set(button.is_active()));
         bar.append(&lock);
+        let panes: Rc<RefCell<Vec<Pane>>> = Rc::default();
+        let chosen: Rc<Cell<usize>> = Rc::default();
+        // Its icon, what it says, what it does to the chosen photo.
+        type ZoomButton = (&'static str, String, fn(&Zoom));
+        let buttons: [ZoomButton; 3] = [
+            ("zoom-out-symbolic", tr("Smaller (-)"), |zoom| {
+                zoom.step(false)
+            }),
+            ("zoom-in-symbolic", tr("Larger (+, or the wheel)"), |zoom| {
+                zoom.step(true)
+            }),
+            (
+                "zoom-fit-best-symbolic",
+                tr("Whole photos again (*)"),
+                Zoom::fit,
+            ),
+        ];
+        for (icon, tooltip, act) in buttons {
+            let button = gtk::Button::from_icon_name(icon);
+            button.set_tooltip_text(Some(&tooltip));
+            let (panes, chosen) = (panes.clone(), chosen.clone());
+            button.connect_clicked(move |_| {
+                if let Some(pane) = panes.borrow().get(chosen.get()) {
+                    act(&pane.zoom);
+                }
+            });
+            bar.append(&button);
+        }
         let spring = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         spring.set_hexpand(true);
         bar.append(&spring);
@@ -106,8 +137,8 @@ impl Compare {
         Rc::new(Compare {
             root,
             rooms,
-            panes: RefCell::default(),
-            chosen: Cell::new(0),
+            panes,
+            chosen,
             together,
             sender: sender.clone(),
         })
@@ -126,6 +157,7 @@ impl Compare {
             picture.set_paintable(photo.small.as_ref());
             let zoom = Zoom::new(&picture);
             zoom.move_by_dragging();
+            zoom.enlarge_with_the_wheel_alone();
             let frame = gtk::Overlay::new();
             frame.add_css_class("compare-pane");
             frame.set_child(Some(&zoom.scroller));
@@ -162,8 +194,9 @@ impl Compare {
                 1,
                 1,
             );
-            zooms.push(zoom);
+            zooms.push(zoom.clone());
             panes.push(Pane {
+                zoom,
                 key: photo.key,
                 path: photo.path,
                 frame,
@@ -194,6 +227,22 @@ impl Compare {
             } else {
                 pane.frame.remove_css_class("chosen");
             }
+        }
+    }
+
+    /// Makes the chosen photo larger or smaller, with the others when
+    /// they go together.
+    pub fn step(&self, larger: bool) {
+        if let Some(pane) = self.panes.borrow().get(self.chosen.get()) {
+            pane.zoom.step(larger);
+        }
+    }
+
+    /// Shows the chosen photo whole again, with the others when they go
+    /// together.
+    pub fn fit(&self) {
+        if let Some(pane) = self.panes.borrow().get(self.chosen.get()) {
+            pane.zoom.fit();
         }
     }
 

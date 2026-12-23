@@ -1,6 +1,8 @@
 //! Zooming into the photo shown full size: Ctrl and the scroll wheel, or
 //! two fingers pinching on a trackpad, make it larger or smaller around
-//! the pointer; scrolling alone then moves over it. Several photos shown side by side can be made to do so as one.
+//! the pointer; scrolling alone then moves over it. Several photos shown
+//! side by side can be made to do so as one, and there the wheel alone
+//! enlarges: dragging is what moves.
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
@@ -69,6 +71,8 @@ pub struct Zoom {
     pub scroller: gtk::ScrolledWindow,
     picture: gtk::Picture,
     level: Cell<f64>,
+    /// Whether the wheel enlarges without Ctrl.
+    wheel_alone: Cell<bool>,
     pointer: Cell<(f64, f64)>,
     /// Across and down: what to put back under the pointer once the photo
     /// has its new size, which is known after the window laid it out.
@@ -94,6 +98,7 @@ impl Zoom {
             scroller,
             picture: picture.clone(),
             level: Cell::new(1.0),
+            wheel_alone: Cell::new(false),
             pointer: Cell::default(),
             anchors: Default::default(),
             linked: RefCell::default(),
@@ -113,7 +118,10 @@ impl Zoom {
         wheel.set_propagation_phase(gtk::PropagationPhase::Capture);
         let turned = Rc::downgrade(&zoom);
         wheel.connect_scroll(move |wheel, _, down| {
-            let Some(zoom) = turned.upgrade().filter(|_| with_ctrl(wheel)) else {
+            let Some(zoom) = turned
+                .upgrade()
+                .filter(|zoom| zoom.wheel_alone.get() || with_ctrl(wheel))
+            else {
                 return glib::Propagation::Proceed;
             };
             zoom.set_level_with_followers(next_level(
@@ -197,6 +205,28 @@ impl Zoom {
             }
             _ => Vec::new(),
         }
+    }
+
+    /// Has the wheel enlarge the photo without Ctrl: for a photo that is
+    /// moved by dragging it.
+    pub fn enlarge_with_the_wheel_alone(&self) {
+        self.wheel_alone.set(true);
+    }
+
+    /// Makes the photo one notch larger or smaller around its middle, and
+    /// those that follow it with it.
+    pub fn step(&self, larger: bool) {
+        self.pointer.set((
+            f64::from(self.scroller.width()) / 2.0,
+            f64::from(self.scroller.height()) / 2.0,
+        ));
+        let turned = if larger { -1.0 } else { 1.0 };
+        self.set_level_with_followers(next_level(self.level.get(), turned));
+    }
+
+    /// Back to the photo fitting its room, and those that follow it too.
+    pub fn fit(&self) {
+        self.set_level_with_followers(1.0);
     }
 
     /// Lets the photo be moved by dragging it, once enlarged.

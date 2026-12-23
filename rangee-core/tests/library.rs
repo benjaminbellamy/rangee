@@ -4604,3 +4604,26 @@ fn photos_are_found_by_what_took_them_and_cameras_are_counted() {
     library.rebuild().unwrap();
     check(&library);
 }
+
+#[test]
+fn videos_are_found_apart_from_photos() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("A.JPG", jpeg("2026:08:14 10:01:00", b"one")),
+            ("B.MP4", b"a film".to_vec()),
+            ("C.JPG", jpeg("2026:08:14 10:03:00", b"three")),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    import_card(&mut library, &card_root, &target(2026, 8, "Tour"));
+    let found = |typed: &str| -> Vec<String> {
+        let search = rangee_core::search::Search::parse(typed).unwrap();
+        let photos = library.photos_matching(&search).unwrap();
+        photos.into_iter().map(|photo| photo.stem).collect()
+    };
+    assert_eq!(found("kind:video"), ["B"]);
+    assert_eq!(found("kind:photo"), ["A", "C"]);
+    assert!(rangee_core::search::Search::parse("kind:other").is_err());
+}

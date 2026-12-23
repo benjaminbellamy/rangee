@@ -1,6 +1,6 @@
 //! What is typed to find photos by what is said of them: stars, colour
-//! label, people, words of their keywords, title or caption, and what took
-//! them.
+//! label, people, words of their keywords, title or caption, what took
+//! them, and whether they are photos or videos.
 
 use crate::xmp::{Label, MOST_STARS};
 use crate::{Error, Result};
@@ -33,6 +33,8 @@ pub enum Term {
     Setting(Setting, f64, f64),
     /// `flash:yes` or `flash:no`.
     Flash(bool),
+    /// `kind:video` for videos only, `kind:photo` for all but videos.
+    Video(bool),
 }
 
 /// A number a camera writes of how a photo was taken.
@@ -173,6 +175,11 @@ fn term(word: &str) -> Result<Term> {
             "yes" => Ok(Term::Flash(true)),
             "no" => Ok(Term::Flash(false)),
             _ => Err(bad(word, "the flash is yes or no")),
+        },
+        "kind" => match value.to_ascii_lowercase().as_str() {
+            "video" => Ok(Term::Video(true)),
+            "photo" => Ok(Term::Video(false)),
+            _ => Err(bad(word, "the kind is photo or video")),
         },
         key if Setting::of(key).is_some() => {
             let (least, most) = range(value).ok_or_else(|| {

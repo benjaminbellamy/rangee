@@ -961,6 +961,17 @@ impl Library {
                     conditions.push(taken(&format!("h.flash = ?{at}")));
                     values.push(Box::new(*fired));
                 }
+                Term::Video(wanted) => {
+                    let film = crate::film::FILM_EXTENSIONS
+                        .map(|extension| format!("lower(v.name) LIKE '%.{extension}'"))
+                        .join(" OR ");
+                    conditions.push(format!(
+                        "{} (SELECT 1 FROM files v
+                             WHERE v.album_id = f.album_id AND lower(v.stem) = lower(f.stem)
+                               AND ({film}))",
+                        if *wanted { "EXISTS" } else { "NOT EXISTS" }
+                    ));
+                }
                 Term::Setting(setting, least, most) => {
                     let column = match setting {
                         Setting::Iso => "iso",

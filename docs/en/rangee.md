@@ -404,6 +404,7 @@ match them all.
 - `camera:x-t4`, `camera:none`, `lens:23mm`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `kind:video` for videos only, `kind:photo` for everything else.
 - Plain words find the photos that have the word as a keyword, or inside
   their title, their caption or the name of someone they show. Quotes keep
   several words together.

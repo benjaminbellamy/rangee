@@ -570,6 +570,8 @@ pub enum Message {
     CloseCompare,
     /// Whether, of the photos that look alike, only the best is shown.
     FoldAlikeChosen(bool),
+    /// Whether videos are left out of what is listed.
+    HideVideosChosen(bool),
     /// How many bits the fingerprints of photos that look alike may differ by.
     AlikeLimitChosen(u32),
     /// Shows all the photos of a group of photos that look alike, told by

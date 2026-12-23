@@ -965,6 +965,9 @@ msgstr "Grootte van de afbeeldingen"
 msgid "Of the photos that look alike, show only the best"
 msgstr "Van de foto’s die op elkaar lijken alleen de beste tonen"
 
+msgid "Hide videos: show photos only"
+msgstr "Video's verbergen: alleen foto's tonen"
+
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Vergelijken: de geselecteerde foto’s, van 2 tot 16, naast elkaar tonen (C)"
 
@@ -2103,6 +2106,11 @@ msgid "photo"
 msgid_plural "photos"
 msgstr[0] "foto"
 msgstr[1] "foto’s"
+
+msgid "video hidden"
+msgid_plural "videos hidden"
+msgstr[0] "video verborgen"
+msgstr[1] "video's verborgen"
 
 msgid "video"
 msgid_plural "videos"

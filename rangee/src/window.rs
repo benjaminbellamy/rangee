@@ -157,6 +157,35 @@ fn thumb_rules(width: i32) -> String {
     )
 }
 
+/// Whether what is listed as a photo is a video.
+fn is_video(photo: &PhotoRow) -> bool {
+    photo
+        .formats
+        .split('+')
+        .any(|format| rangee_core::film::FILM_EXTENSIONS.contains(&format))
+}
+
+/// How many photos and videos are listed, in words: videos are only told
+/// when there are some, and photos when there are some or nothing else.
+/// Videos left out of the list are told as hidden.
+fn listed_contents(photos: u32, videos: u32, hidden: bool) -> String {
+    let mut parts = Vec::new();
+    if photos > 0 || videos == 0 {
+        parts.push(format!("{photos} {}", ngettext("photo", "photos", photos)));
+    }
+    if videos > 0 {
+        parts.push(format!(
+            "{videos} {}",
+            if hidden {
+                ngettext("video hidden", "videos hidden", videos)
+            } else {
+                ngettext("video", "videos", videos)
+            }
+        ));
+    }
+    parts.join(", ")
+}
+
 /// What a day of the Import page holds, in words: its videos are only
 /// told when it has some.
 fn day_contents(photos: u32, films: u32, others: u32) -> String {
@@ -330,6 +359,7 @@ gridview.photos > child:selected .thumb-frame.marked { outline: 4px dashed @erro
 .viewer-mark { border-radius: 999px; padding: 4px 14px; font-weight: bold; }
 .thumb { background-color: alpha(currentColor, 0.08); }
 .no-picture { -gtk-icon-size: 48px; opacity: 0.45; }
+.film-mark { -gtk-icon-size: 24px; padding: 8px; border-radius: 9999px; color: white; background-color: alpha(black, 0.5); }
 .badge { background-color: alpha(black, 0.6); color: white; border-radius: 999px; padding: 1px 7px; margin: 5px; font-size: smaller; }
 image.badge { padding: 3px; -gtk-icon-size: 12px; }
 box.badge image { -gtk-icon-size: 12px; }
@@ -4129,6 +4159,8 @@ fn photo_cells(
         /// Shown in place of the picture of a photo that has none.
         no_picture: gtk::Image,
         picture: gtk::Picture,
+        /// A play mark over the picture of a video.
+        film: gtk::Image,
         formats: gtk::Label,
         /// A pin and a word: where the position comes from.
         position: gtk::Box,
@@ -4161,7 +4193,8 @@ fn photo_cells(
         let space = frame.first_child().expect("the frame has its room");
         let no_picture: gtk::Image = next(&space);
         let picture: gtk::Picture = next(&no_picture);
-        let formats: gtk::Label = next(&picture);
+        let film: gtk::Image = next(&picture);
+        let formats: gtk::Label = next(&film);
         let position: gtk::Box = next(&formats);
         let verified: gtk::Image = next(&position);
         let name: gtk::Label = next(&verified);
@@ -4175,6 +4208,7 @@ fn photo_cells(
                 cell,
                 no_picture,
                 picture,
+                film,
                 formats,
                 position,
                 verified,
@@ -4228,6 +4262,12 @@ fn photo_cells(
         frame.set_child(Some(&space));
         frame.add_overlay(&no_picture);
         frame.add_overlay(&picture);
+        let film = gtk::Image::from_icon_name("media-playback-start-symbolic");
+        film.add_css_class("film-mark");
+        film.set_halign(gtk::Align::Center);
+        film.set_valign(gtk::Align::Center);
+        film.set_can_target(false);
+        frame.add_overlay(&film);
         frame.add_overlay(&formats);
         frame.add_overlay(&position);
         frame.add_overlay(&verified);
@@ -4434,10 +4474,8 @@ fn photo_cells(
         // Every photo was verified when imported: the mark is for those
         // read again since and found intact.
         parts.verified.set_visible(photo.verified_at.is_some());
-        let film = photo
-            .formats
-            .split('+')
-            .any(|format| rangee_core::film::FILM_EXTENSIONS.contains(&format));
+        let film = is_video(photo);
+        parts.film.set_visible(film);
         parts.no_picture.set_icon_name(Some(if film {
             "video-x-generic-symbolic"
         } else {
@@ -4801,6 +4839,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         post(&chosen, Message::FoldAlikeChosen(button.is_active()));
     });
     photos_bar.append(&fold_alike);
+    let hide_videos = gtk::ToggleButton::new();
+    hide_videos.set_icon_name("video-x-generic-symbolic");
+    hide_videos.add_css_class("flat");
+    hide_videos.set_tooltip_text(Some(&tr("Hide videos: show photos only")));
+    hide_videos.set_active(settings.hide_videos());
+    let chosen = sender.clone();
+    hide_videos.connect_toggled(move |button| {
+        post(&chosen, Message::HideVideosChosen(button.is_active()));
+    });
+    photos_bar.append(&hide_videos);
     photos_bar.append(&icon_button(
         &sender,
         "view-dual-symbolic",
@@ -6765,6 +6813,12 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.state.borrow_mut().unfolded.clear();
+                self.show_current();
+            }
+            Message::HideVideosChosen(hide) => {
+                if let Err(error) = self.settings.set_hide_videos(hide) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
                 self.show_current();
             }
             Message::AlikeLimitChosen(limit) => {
@@ -11134,11 +11188,23 @@ impl Ui {
         );
     }
 
-    fn fill_listed(&self, title: &str, photos: Vec<ListedPhoto>) {
+    fn fill_listed(&self, title: &str, mut photos: Vec<ListedPhoto>) {
+        let all = photos.len();
+        let hidden = self.settings.hide_videos();
+        if hidden {
+            photos.retain(|listed| !is_video(&listed.photo));
+        }
+        let videos = if hidden {
+            all - photos.len()
+        } else {
+            photos
+                .iter()
+                .filter(|listed| is_video(&listed.photo))
+                .count()
+        };
         self.photos_title.set_text(&format!(
-            "{title} — {} {}",
-            photos.len(),
-            ngettext("photo", "photos", photos.len() as u32)
+            "{title} — {}",
+            listed_contents((all - videos) as u32, videos as u32, hidden)
         ));
         self.close_viewer();
         // The pictures read for the photos listed until now are dropped;
@@ -15156,6 +15222,15 @@ mod tests {
         assert_eq!(stars_text(&said(3, None)), "★★★");
         assert_eq!(stars_text(&said(0, Some(Label::Red))), "●");
         assert_eq!(stars_text(&said(2, Some(Label::Red))), "★★");
+    }
+
+    #[test]
+    fn videos_are_counted_apart_from_photos() {
+        assert_eq!(listed_contents(0, 0, false), "0 photos");
+        assert_eq!(listed_contents(5, 0, true), "5 photos");
+        assert_eq!(listed_contents(5, 11, false), "5 photos, 11 videos");
+        assert_eq!(listed_contents(0, 1, false), "1 video");
+        assert_eq!(listed_contents(5, 11, true), "5 photos, 11 videos hidden");
     }
 
     #[test]

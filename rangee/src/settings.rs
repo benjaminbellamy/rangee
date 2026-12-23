@@ -27,6 +27,7 @@ const SIDEBAR_WIDTH: &str = "sidebar-width";
 const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
 const FOLD_ALIKE: &str = "fold-alike";
+const HIDE_VIDEOS: &str = "hide-videos";
 const ALIKE_LIMIT: &str = "alike-limit";
 const DESCRIBE_ADDRESS: &str = "describe-address";
 const DESCRIBE_MODEL: &str = "describe-model";
@@ -387,6 +388,17 @@ impl Settings {
 
     pub fn set_fold_alike(&self, fold: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, FOLD_ALIKE, fold);
+        self.save()
+    }
+
+    /// Whether videos are left out of what is listed.
+    pub fn hide_videos(&self) -> bool {
+        // Absent until the user chooses: videos are shown.
+        self.file.boolean(GROUP, HIDE_VIDEOS).unwrap_or(false)
+    }
+
+    pub fn set_hide_videos(&self, hide: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, HIDE_VIDEOS, hide);
         self.save()
     }
 

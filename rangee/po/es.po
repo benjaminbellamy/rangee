@@ -965,6 +965,9 @@ msgstr "Tamaño de las imágenes"
 msgid "Of the photos that look alike, show only the best"
 msgstr "De las fotos parecidas, mostrar solo la mejor"
 
+msgid "Hide videos: show photos only"
+msgstr "Ocultar los vídeos: mostrar solo las fotos"
+
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Comparar: mostrar las fotos seleccionadas, de 2 a 16, una al lado de otra (C)"
 
@@ -2103,6 +2106,11 @@ msgid "photo"
 msgid_plural "photos"
 msgstr[0] "foto"
 msgstr[1] "fotos"
+
+msgid "video hidden"
+msgid_plural "videos hidden"
+msgstr[0] "vídeo oculto"
+msgstr[1] "vídeos ocultos"
 
 msgid "video"
 msgid_plural "videos"

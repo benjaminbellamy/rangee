@@ -959,6 +959,9 @@ msgstr ""
 msgid "Of the photos that look alike, show only the best"
 msgstr ""
 
+msgid "Hide videos: show photos only"
+msgstr ""
+
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr ""
 
@@ -2095,6 +2098,11 @@ msgstr[1] ""
 
 msgid "photo"
 msgid_plural "photos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "video hidden"
+msgid_plural "videos hidden"
 msgstr[0] ""
 msgstr[1] ""
 

@@ -309,7 +309,7 @@ pub enum Message {
     /// Its picture folders have been listed.
     DeviceListed {
         plugged: rangee_core::device::Plugged,
-        result: Result<Vec<rangee_core::device::PictureFolder>, String>,
+        result: Result<crate::tasks::Listed, String>,
     },
     /// A folder of the device was ticked or unticked on the Import page.
     DeviceFoldersChanged,
@@ -508,6 +508,13 @@ pub enum Message {
     ToggleAlike((String, String)),
     /// An import ended with every file on the drive.
     ImportDone,
+    /// An import from a card, a phone or a camera ended without its box
+    /// for deleting ticked: whether to delete now is asked, and answered
+    /// through `answer`. The import waits for it.
+    AskDelete {
+        files: usize,
+        answer: std::sync::mpsc::Sender<bool>,
+    },
     /// Whether photos without a position borrow one when importing.
     BorrowPositionsChosen(bool),
     /// How many minutes apart, at most, a photo may borrow a position.

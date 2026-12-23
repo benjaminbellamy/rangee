@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use rangee_core::card_cleanup::{
-    KeepReason, delete_verified_from_card, delete_verified_from_device,
+    KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
 use rangee_core::describe::{Describer, describe_photos, photos_to_describe, vision_models};
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
@@ -1137,12 +1137,39 @@ pub fn spawn_open_device(sender: Sender<Message>, plugged: Plugged) {
     });
 }
 
-/// Lists the picture folders of a device.
+/// How many of its latest photos stand for a device on the home page.
+const DEVICE_COVERS: usize = 4;
+
+/// What a device was found to hold.
+pub struct Listed {
+    pub folders: Vec<device::PictureFolder>,
+    /// Previews of its latest photos.
+    pub covers: Vec<rangee_core::metadata::Thumbnail>,
+}
+
+/// Lists the picture folders of a device, and reads the previews that
+/// stand for it.
 pub fn spawn_list_device(sender: Sender<Message>, plugged: Plugged, device: Arc<Usb>) {
     thread::spawn(move || {
-        let result = device::picture_folders(&*device).map_err(|error| error.to_string());
+        // The previews are read here, after the folders and before anything
+        // else asks the device: one thing at a time.
+        let result = device::picture_folders(&*device)
+            .and_then(|folders| {
+                let covers = device::covers(&*device, &folders, DEVICE_COVERS)?;
+                Ok(Listed { folders, covers })
+            })
+            .map_err(|error| error.to_string());
         post(&sender, Message::DeviceListed { plugged, result });
     });
+}
+
+/// Whether an import deletes from its origin what it has proven copied.
+pub struct Deleting {
+    /// The box of the import, which may be ticked until the copy ends.
+    pub ticked: Arc<AtomicBool>,
+    /// Whether to ask when the copy ends with the box unticked: for a
+    /// card, a phone or a camera that can be written.
+    pub ask: bool,
 }
 
 /// How many files of a source are read between two words of progress.
@@ -1763,7 +1790,7 @@ pub fn spawn_import(
     device: Option<(Arc<Usb>, Who)>,
     batches: Vec<Batch>,
     cancel: Arc<AtomicBool>,
-    delete_after: Arc<AtomicBool>,
+    deleting: Deleting,
 ) {
     thread::spawn(move || {
         // Each byte is written once and read back once.
@@ -1872,7 +1899,18 @@ pub fn spawn_import(
                     summary = format!("{} — {summary}", tr("Import finished"));
                 }
 
-                if delete_after.load(Ordering::Relaxed) {
+                // A short import ends before its box can be ticked: the
+                // question is then asked, and waited for.
+                let delete = deleting.ticked.load(Ordering::Relaxed) || {
+                    let files = could_be_deleted(&reports);
+                    deleting.ask && files > 0 && {
+                        let (answer, answered) = std::sync::mpsc::channel();
+                        post(&sender, Message::AskDelete { files, answer });
+                        // No answer, the window being gone, is a no.
+                        answered.recv().unwrap_or(false)
+                    }
+                };
+                if delete {
                     let cleanup = match &device {
                         Some((device, _)) => delete_verified_from_device(&**device, &reports),
                         None => delete_verified_from_card(&reports),

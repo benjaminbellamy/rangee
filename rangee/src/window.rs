@@ -14,7 +14,9 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
-use rangee_core::device::{DeviceFile, PictureFolder, Plugged, Usb, Who, described};
+use rangee_core::device::{
+    DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
+};
 use rangee_core::folder_db::{PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
 use rangee_core::groups::{borrow_positions, group_by_day_and_place};
@@ -383,6 +385,10 @@ struct Phone {
     syncing: Rc<Cell<bool>>,
     /// The folders whose inside is not shown, by their path in the storage.
     folded: HashSet<String>,
+    /// Whether its folders are being listed.
+    listing: bool,
+    /// Previews of its latest photos, for the home page.
+    covers: Vec<Thumbnail>,
     /// What was read of its files so far, by where they are on it: each
     /// is read once, however the boxes are ticked afterwards.
     read: HashMap<PathBuf, SourceFile>,
@@ -515,13 +521,6 @@ fn ticked_at_first(folder: &str, folders: &[PictureFolder]) -> bool {
     } else {
         folder.contains("/DCIM/") && !is_screenshots(folder)
     }
-}
-
-fn is_screenshots(folder: &str) -> bool {
-    folder
-        .rsplit('/')
-        .next()
-        .is_some_and(|name| name.eq_ignore_ascii_case("Screenshots"))
 }
 
 /// A folder of a device without the storage it is in, as in `DCIM/Camera`.
@@ -4227,6 +4226,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     header.add_css_class("toolbar");
     header.add_css_class("tight");
+    // The header is full of buttons: this is the room to grab the window by.
+    let grip = gtk::Image::from_icon_name("list-drag-handle-symbolic");
+    grip.add_css_class("dim-label");
+    grip.set_margin_start(6);
+    grip.set_margin_end(6);
+    grip.set_tooltip_text(Some(&tr("Drag here to move the window")));
+    header.append(&grip);
     header.append(&icon_button(
         &sender,
         "sidebar-show-symbolic",
@@ -6300,6 +6306,35 @@ impl Ui {
                     self.show_current();
                 }
             }
+            Message::AskDelete { files, answer } => {
+                // Quitting does not wait for an answer: nothing is deleted.
+                if self.state.borrow().stopping {
+                    return;
+                }
+                let (keep, delete) = (tr("Keep them"), tr("Delete them"));
+                let dialog = gtk::AlertDialog::builder()
+                    .message(tr("Delete the imported files from the origin?"))
+                    .detail(format!(
+                        "{files} {} {}",
+                        ngettext(
+                            "file was copied and verified, or was already on the drive.",
+                            "files were copied and verified, or were already on the drive.",
+                            files as u32
+                        ),
+                        tr(
+                            "Each is checked once more before it is deleted from the card, the phone or the camera."
+                        ),
+                    ))
+                    .buttons([keep.as_str(), delete.as_str()])
+                    .cancel_button(0)
+                    .default_button(0)
+                    .modal(true)
+                    .build();
+                dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |chosen| {
+                    // The import that asked may be gone: nothing to tell then.
+                    let _ = answer.send(chosen == Ok(1));
+                });
+            }
             Message::ImportDone => {
                 self.play(Sound::ImportDone);
                 self.measure_photos();
@@ -7584,6 +7619,13 @@ impl Ui {
                     .retain(|opening| *opening != plugged);
                 match result {
                     Ok(opened) => {
+                        // Listed at once: the home page shows its latest
+                        // photos, and the Import page finds it read.
+                        tasks::spawn_list_device(
+                            self.sender.clone(),
+                            plugged.clone(),
+                            opened.device.clone(),
+                        );
                         self.state.borrow_mut().phones.push(Phone {
                             plugged,
                             device: opened.device,
@@ -7592,6 +7634,8 @@ impl Ui {
                             groups: Vec::new(),
                             syncing: Rc::default(),
                             folded: HashSet::new(),
+                            listing: true,
+                            covers: Vec::new(),
                             read: HashMap::new(),
                         });
                         self.fill_sources(None);
@@ -9601,6 +9645,11 @@ impl Ui {
             .iter()
             .map(|phone| phone.source().path)
             .collect();
+        let phone_covers: HashMap<&Path, &[Thumbnail]> = phones
+            .iter()
+            .map(PathBuf::as_path)
+            .zip(state.phones.iter().map(|phone| phone.covers.as_slice()))
+            .collect();
         let mut cards: Vec<HomeItem> = state
             .cards
             .iter()
@@ -9654,7 +9703,8 @@ impl Ui {
                 wanted.push((item.root.to_path_buf(), card));
             }
             let root = item.root.to_path_buf();
-            let card = self.home_card(item, glance);
+            let covers = phone_covers.get(item.root).copied().unwrap_or(&[]);
+            let card = self.home_card(item, glance, covers);
             // The slot stays in its place of the wall while the card slides
             // to it.
             let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -9934,10 +9984,17 @@ impl Ui {
         tiles
     }
 
-    fn home_card(&self, item: HomeItem, glance: Option<&Result<Glance, String>>) -> gtk::Overlay {
+    /// The card of a drive or of a source: `covers` are the previews that
+    /// stand for one that is not glanced at, a phone or a camera.
+    fn home_card(
+        &self,
+        item: HomeItem,
+        glance: Option<&Result<Glance, String>>,
+        covers: &[Thumbnail],
+    ) -> gtk::Overlay {
         let known = glance.and_then(|glance| glance.as_ref().ok());
         let tiles = self.cover_tiles(
-            known.map_or(&[], |glance| &glance.covers),
+            known.map_or(covers, |glance| &glance.covers),
             &item.root.display().to_string(),
         );
 
@@ -11123,13 +11180,22 @@ impl Ui {
     /// asking it for them first if it was not asked, or showed none.
     fn list_device(&self, plugged: &Plugged) {
         let asked = {
-            let state = self.state.borrow();
-            let Some(phone) = state.phones.iter().find(|phone| phone.plugged == *plugged) else {
+            let mut state = self.state.borrow_mut();
+            let Some(phone) = state
+                .phones
+                .iter_mut()
+                .find(|phone| phone.plugged == *plugged)
+            else {
                 return;
             };
             match &phone.folders {
                 Some(folders) if !folders.is_empty() => None,
-                _ => Some(phone.device.clone()),
+                // Already being listed: only the wait is shown.
+                _ if phone.listing => Some(None),
+                _ => {
+                    phone.listing = true;
+                    Some(Some(phone.device.clone()))
+                }
             }
         };
         let Some(device) = asked else {
@@ -11151,14 +11217,25 @@ impl Ui {
             _ => glib::ControlFlow::Break,
         });
         self.import.lines.append(&shown);
-        tasks::spawn_list_device(self.sender.clone(), plugged.clone(), device);
+        if let Some(device) = device {
+            tasks::spawn_list_device(self.sender.clone(), plugged.clone(), device);
+        }
     }
 
-    fn device_listed(&self, plugged: Plugged, result: Result<Vec<PictureFolder>, String>) {
+    fn device_listed(self: &Rc<Self>, plugged: Plugged, result: Result<tasks::Listed, String>) {
         let chosen =
             self.selected_source().and_then(|source| source.device) == Some(plugged.clone());
-        let folders = match result {
-            Ok(folders) => folders,
+        if let Some(phone) = self
+            .state
+            .borrow_mut()
+            .phones
+            .iter_mut()
+            .find(|phone| phone.plugged == plugged)
+        {
+            phone.listing = false;
+        }
+        let (folders, covers) = match result {
+            Ok(listed) => (listed.folders, listed.covers),
             Err(error) => {
                 if chosen {
                     clear(&self.import.lines);
@@ -11229,9 +11306,13 @@ impl Ui {
             .find(|phone| phone.plugged == plugged)
         {
             phone.folders = Some(boxes);
+            phone.covers = covers;
             phone.groups = groups;
             phone.syncing = syncing;
             phone.sync_groups();
+        }
+        if *self.state.borrow().history.current() == Place::Home {
+            self.fill_home();
         }
         if !chosen {
             return;
@@ -12216,7 +12297,10 @@ impl Ui {
             device,
             batches,
             cancel,
-            delete_after,
+            tasks::Deleting {
+                ticked: delete_after,
+                ask: from_card && !protected,
+            },
         );
     }
 

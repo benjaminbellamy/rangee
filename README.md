@@ -1,6 +1,8 @@
 
 # rangée
 
+*One photo software to import, sort, share, back up. Running on your laptop only.*
+
 ![rangée](rangee.svg)
 
 > rangée \\ʁɑ̃.ʒe\\  
@@ -8,9 +10,6 @@
 > 1. Arranged in rows.  
 > 2. Ordered.  
 > 3. Characterized by temperance.
-
-One photo software to import, sort, share, back up. Running on your laptop
-only.
 
 rangée is meant to replace online photo services with something you own. It takes
 photos (JPEG, HEIF and raw) and videos out of a memory card, a folder, a

@@ -303,6 +303,10 @@ foto anterior y a la siguiente; Ctrl y la rueda, o dos dedos en un panel
 táctil, la amplían. Un vídeo se abre igual, con un botón de reproducción y
 una barra de tiempo: Espacio lo reproduce o lo pone en pausa.
 
+El botón de pantalla, o F11, muestra la foto sola en toda la pantalla; desde
+la lista, F11 abre así la foto seleccionada. Las flechas y las teclas de
+estrellas funcionan ahí. F11 o Escape vuelve a la ventana.
+
 ### El panel derecho
 
 Ctrl+I muestra lo que se sabe de las fotos seleccionadas: nombre,
@@ -813,6 +817,7 @@ nombre a un lugar o dibujar un mapa.
 - Ctrl+L: campo de ubicación.
 - Alt+Izquierda, Alt+Derecha: atrás y adelante.
 - Ctrl+I: el panel derecho.
+- F11: la foto en toda la pantalla, y vuelta.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
 - C: comparar. D: procesar. E: versión siguiente de una foto editada.

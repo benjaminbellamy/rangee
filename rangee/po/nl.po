@@ -1226,6 +1226,9 @@ msgstr "Volgende foto (Rechts)"
 msgid "Back to the list (Escape)"
 msgstr "Terug naar de lijst (Esc)"
 
+msgid "Full screen (F11)"
+msgstr "Volledig scherm (F11)"
+
 msgid "Render with darktable"
 msgstr "Renderen met darktable"
 
@@ -1657,6 +1660,9 @@ msgstr "Plaatsnamen zijn uitgeschakeld in de instellingen: typ in plaats daarvan
 
 msgid "no place found by that name"
 msgstr "geen plaats gevonden met die naam"
+
+msgid "Select a photo first"
+msgstr "Selecteer eerst een foto"
 
 msgid "Rename"
 msgstr "Hernoemen"
@@ -2179,9 +2185,6 @@ msgstr "Gezondheidsrapporten: de eerdere bekijken, een nieuw maken"
 
 msgid "Remove from this list. Nothing on the drive is deleted."
 msgstr "Uit deze lijst verwijderen. Er wordt niets op de schijf verwijderd."
-
-msgid "Select a photo first"
-msgstr "Selecteer eerst een foto"
 
 msgid "Writing annotations"
 msgstr "Annotaties schrijven"

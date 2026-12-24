@@ -316,6 +316,11 @@ Finger auf einem Touchpad, vergrößern es. Ein Video öffnet sich genauso,
 mit einer Wiedergabetaste und einer Zeitleiste: Die Leertaste startet oder
 pausiert es.
 
+Die Bildschirm-Schaltfläche oder F11 zeigt das Foto allein auf dem ganzen
+Bildschirm; aus der Liste öffnet F11 so das ausgewählte Foto. Die Pfeile und
+die Sternetasten funktionieren dort. F11 oder Escape führt zum Fenster
+zurück.
+
 ### Die rechte Seitenleiste
 
 Strg+I zeigt, was über die ausgewählten Fotos bekannt ist: Name, Formate,
@@ -849,6 +854,7 @@ zeichnen.
 - Strg+L: Adressfeld.
 - Alt+Links, Alt+Rechts: zurück und vor.
 - Strg+I: die rechte Seitenleiste.
+- F11: das Foto auf dem ganzen Bildschirm, und zurück.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.

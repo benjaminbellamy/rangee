@@ -1226,6 +1226,9 @@ msgstr "Foto successiva (Destra)"
 msgid "Back to the list (Escape)"
 msgstr "Torna all'elenco (Esc)"
 
+msgid "Full screen (F11)"
+msgstr "Schermo intero (F11)"
+
 msgid "Render with darktable"
 msgstr "Genera con darktable"
 
@@ -1657,6 +1660,9 @@ msgstr "I nomi dei luoghi sono disattivati nelle impostazioni: digitare invece d
 
 msgid "no place found by that name"
 msgstr "nessun luogo trovato con questo nome"
+
+msgid "Select a photo first"
+msgstr "Selezionare prima una foto"
 
 msgid "Rename"
 msgstr "Rinomina"
@@ -2179,9 +2185,6 @@ msgstr "Rapporti di salute: vedere quelli passati, crearne uno nuovo"
 
 msgid "Remove from this list. Nothing on the drive is deleted."
 msgstr "Rimuove da questo elenco. Nulla viene eliminato dall'unità."
-
-msgid "Select a photo first"
-msgstr "Selezionare prima una foto"
 
 msgid "Writing annotations"
 msgstr "Scrittura delle annotazioni"

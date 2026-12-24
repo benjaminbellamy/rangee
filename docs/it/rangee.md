@@ -305,6 +305,10 @@ due dita su un touchpad, la ingrandiscono. Un video si apre allo stesso
 modo, con un pulsante di riproduzione e una barra del tempo: Spazio avvia
 la riproduzione o la mette in pausa.
 
+Il pulsante dello schermo, o F11, mostra la foto da sola a tutto schermo;
+dall'elenco, F11 apre così la foto selezionata. Le frecce e i tasti delle
+stelle vi funzionano. F11 o Esc riporta alla finestra.
+
 ### Il pannello destro
 
 Ctrl+I mostra ciò che si sa delle foto selezionate: nome, formati,
@@ -815,6 +819,7 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - Ctrl+L: campo dell'indirizzo.
 - Alt+Sinistra, Alt+Destra: indietro e avanti.
 - Ctrl+I: il pannello destro.
+- F11: la foto a tutto schermo, e ritorno.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
 - C: confronta. D: elabora. E: versione successiva di una foto

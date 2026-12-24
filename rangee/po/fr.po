@@ -1226,6 +1226,9 @@ msgstr "Photo suivante (Droite)"
 msgid "Back to the list (Escape)"
 msgstr "Retour à la liste (Échap)"
 
+msgid "Full screen (F11)"
+msgstr "Plein écran (F11)"
+
 msgid "Render with darktable"
 msgstr "Rendre avec darktable"
 
@@ -1657,6 +1660,9 @@ msgstr "Les noms de lieux sont désactivés dans les paramètres : tapez plutô
 
 msgid "no place found by that name"
 msgstr "aucun lieu trouvé sous ce nom"
+
+msgid "Select a photo first"
+msgstr "Sélectionnez d’abord une photo"
 
 msgid "Rename"
 msgstr "Renommer"
@@ -2179,9 +2185,6 @@ msgstr "Rapports de santé : voir les anciens, en faire un nouveau"
 
 msgid "Remove from this list. Nothing on the drive is deleted."
 msgstr "Retirer de cette liste. Rien n’est supprimé sur le disque."
-
-msgid "Select a photo first"
-msgstr "Sélectionnez d’abord une photo"
 
 msgid "Writing annotations"
 msgstr "Écriture des annotations"

@@ -300,6 +300,10 @@ un pavé tactile, l’agrandissent. Une vidéo s’ouvre de la même façon, ave
 bouton de lecture et une barre de temps : Espace lance la lecture ou la met en
 pause.
 
+Le bouton d’écran, ou F11, montre la photo seule sur tout l’écran ; depuis
+la liste, F11 ouvre ainsi la photo sélectionnée. Les flèches et les touches
+d’étoiles y fonctionnent. F11 ou Échap revient à la fenêtre.
+
 ### Le panneau de droite
 
 Ctrl+I montre ce que l’on sait des photos sélectionnées : nom, formats,
@@ -812,6 +816,7 @@ pour nommer un lieu ou dessiner une carte.
 - Ctrl+L : champ d’emplacement.
 - Alt+Gauche, Alt+Droite : précédent et suivant.
 - Ctrl+I : le panneau de droite.
+- F11 : la photo sur tout l’écran, et retour.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
 - C : comparer. D : traiter. E : version suivante d’une photo retouchée.

@@ -374,6 +374,8 @@ gridview.photos > child:selected .thumb-frame.marked { outline: 4px dashed @erro
 image.badge { padding: 3px; -gtk-icon-size: 12px; }
 box.badge image { -gtk-icon-size: 12px; }
 .viewer { background-color: black; }
+/* The photo alone. */
+.viewer.alone > .badge, .viewer.alone > button { opacity: 0; }
 .corner { min-width: 16px; min-height: 16px; padding: 0; }
 .corner image { -gtk-icon-size: 10px; }
 .tip-bulb { color: alpha(currentColor, 0.65); }
@@ -2481,6 +2483,10 @@ pub struct Ui {
     /// Pressed in while the panel about the selected photo is shown.
     info_button: gtk::ToggleButton,
     info_panel: gtk::Box,
+    /// All that is hidden for a photo to take the whole screen.
+    around_photo: Vec<gtk::Widget>,
+    /// Those of them hidden now, to be shown again.
+    hidden_around: RefCell<Vec<gtk::Widget>>,
     /// The lines of that panel.
     info_lines: gtk::Box,
     /// The small map of that panel; `None` when no map can be built.
@@ -5763,7 +5769,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     viewer_stack.add_named(&zoom.scroller, Some("photo"));
     viewer_stack.add_named(&film, Some("film"));
     viewer.set_child(Some(&viewer_stack));
-    let viewer_buttons: [(&str, String, gtk::Align, gtk::Align, MessageMaker); 3] = [
+    let viewer_buttons: [(&str, String, gtk::Align, gtk::Align, MessageMaker); 4] = [
         (
             "go-previous-symbolic",
             tr("Previous photo (Left)"),
@@ -5785,7 +5791,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             gtk::Align::Start,
             || Message::CloseViewer,
         ),
+        (
+            "view-fullscreen-symbolic",
+            tr("Full screen (F11)"),
+            gtk::Align::End,
+            gtk::Align::End,
+            || Message::ToggleFullScreen,
+        ),
     ];
+    // What is hidden on the whole screen, beside the photo.
+    let mut around_photo: Vec<gtk::Widget> = Vec::new();
     for (icon, tooltip, halign, valign, pressed) in viewer_buttons {
         let button = icon_button(&sender, icon, tooltip, pressed);
         button.remove_css_class("flat");
@@ -5794,9 +5809,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         button.set_halign(halign);
         button.set_valign(valign);
         button.set_margin_top(12);
+        button.set_margin_bottom(12);
         button.set_margin_start(12);
         button.set_margin_end(12);
         viewer.add_overlay(&button);
+        around_photo.push(button.upcast());
     }
     let viewer_keys = gtk::EventControllerKey::new();
     let pressed = sender.clone();
@@ -6606,10 +6623,26 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     strip.append(&resize_grip(&window));
 
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    let (above, under) = (
+        gtk::Separator::new(gtk::Orientation::Horizontal),
+        gtk::Separator::new(gtk::Orientation::Horizontal),
+    );
+    let around: [&gtk::Widget; 7] = [
+        handle.upcast_ref(),
+        above.upcast_ref(),
+        sidebar_scroller.upcast_ref(),
+        info_panel.upcast_ref(),
+        under.upcast_ref(),
+        drawer.upcast_ref(),
+        strip.upcast_ref(),
+    ];
+    around_photo.extend(around.into_iter().cloned());
+    let changed = sender.clone();
+    window.connect_fullscreened_notify(move |_| post(&changed, Message::FullScreenChanged));
     content.append(&handle);
-    content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    content.append(&above);
     content.append(&body);
-    content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    content.append(&under);
     content.append(&drawer);
     content.append(&strip);
     window.set_content(Some(&content));
@@ -6641,7 +6674,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let shortcuts = gtk::ShortcutController::new();
     shortcuts.set_scope(gtk::ShortcutScope::Global);
-    let bindings: [(&str, MessageMaker); 5] = [
+    let bindings: [(&str, MessageMaker); 6] = [
+        ("F11", || Message::ToggleFullScreen),
         ("<Control>l", || Message::FocusPrompt),
         ("<Control>i", || Message::ToggleInfo),
         ("<Control>d", || Message::OpenPhoto(OpenWith::Raw)),
@@ -6795,6 +6829,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         photo_stack,
         info_button,
         info_panel,
+        around_photo,
+        hidden_around: RefCell::default(),
         info_lines,
         info_map,
         info_sections: RefCell::new(HashMap::new()),
@@ -7900,7 +7936,25 @@ impl Ui {
                     self.photo_selection.select_item(target as u32, true);
                 }
             }
+            // Escape first leaves the whole screen, then the photo.
+            Message::CloseViewer if self.window.is_fullscreen() => self.window.unfullscreen(),
             Message::CloseViewer => self.close_viewer(),
+            Message::ToggleFullScreen => {
+                if self.window.is_fullscreen() {
+                    self.window.unfullscreen();
+                } else if self.stack.visible_child_name().as_deref() != Some("photos") {
+                    self.say(&tr("Select a photo first"));
+                } else if self.photo_stack.visible_child_name().as_deref() != Some("list") {
+                    self.window.fullscreen();
+                } else if let Some(path) = self.selected_file(OpenWith::Here) {
+                    self.state.borrow_mut().version = 0;
+                    self.view_version(path);
+                    self.window.fullscreen();
+                } else {
+                    self.say(&tr("Select a photo first"));
+                }
+            }
+            Message::FullScreenChanged => self.show_photo_alone(self.window.is_fullscreen()),
             Message::ViewerVersion => self.next_version(),
             Message::RenderWithDarktable => self.render_with_darktable(),
             Message::Rendered { photo, result } => self.rendered(photo, result),
@@ -15224,6 +15278,28 @@ impl Ui {
         // film stops with it.
         self.picture.set_paintable(gdk::Paintable::NONE);
         self.film.set_file(gio::File::NONE);
+    }
+
+    /// Hides all that is around the photo, or shows again what was hidden.
+    fn show_photo_alone(&self, alone: bool) {
+        let mut hidden = self.hidden_around.borrow_mut();
+        if alone {
+            self.viewer.add_css_class("alone");
+            for widget in &self.around_photo {
+                if widget.get_visible() {
+                    widget.set_visible(false);
+                    hidden.push(widget.clone());
+                }
+            }
+        } else {
+            self.viewer.remove_css_class("alone");
+            for widget in hidden.drain(..) {
+                widget.set_visible(true);
+            }
+        }
+        if self.viewer_shown() {
+            self.viewer.grab_focus();
+        }
     }
 
     fn viewer_shown(&self) -> bool {

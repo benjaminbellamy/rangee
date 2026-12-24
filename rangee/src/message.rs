@@ -149,6 +149,10 @@ pub enum Message {
     /// In the viewer: to the photo that many lines further in the list.
     ViewerMove(i32),
     CloseViewer,
+    /// F11: shows the photo on the whole screen, or in the window again.
+    ToggleFullScreen,
+    /// The window now takes the whole screen, or no longer does.
+    FullScreenChanged,
     /// Show, in the viewer, the next version of the photo: its exported
     /// copies, then what the camera made.
     ViewerVersion,

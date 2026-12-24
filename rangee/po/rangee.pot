@@ -1220,6 +1220,9 @@ msgstr ""
 msgid "Back to the list (Escape)"
 msgstr ""
 
+msgid "Full screen (F11)"
+msgstr ""
+
 msgid "Render with darktable"
 msgstr ""
 
@@ -1650,6 +1653,9 @@ msgid "Place names are turned off in the settings: type coordinates instead"
 msgstr ""
 
 msgid "no place found by that name"
+msgstr ""
+
+msgid "Select a photo first"
 msgstr ""
 
 msgid "Rename"
@@ -2172,9 +2178,6 @@ msgid "Health reports: see the past ones, make a new one"
 msgstr ""
 
 msgid "Remove from this list. Nothing on the drive is deleted."
-msgstr ""
-
-msgid "Select a photo first"
 msgstr ""
 
 msgid "Writing annotations"

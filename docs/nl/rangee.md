@@ -305,6 +305,10 @@ vorige en de volgende foto; Ctrl en het muiswiel, of twee vingers op een
 touchpad, vergroten de foto. Een video opent op dezelfde manier, met een
 afspeelknop en een tijdbalk: Spatie speelt af of pauzeert.
 
+De schermknop, of F11, toont alleen de foto op het hele scherm; vanuit de
+lijst opent F11 zo de geselecteerde foto. De pijlen en de sterrentoetsen
+werken daar. F11 of Escape gaat terug naar het venster.
+
 ### Het rechterpaneel
 
 Ctrl+I toont wat bekend is over de geselecteerde foto’s: naam, formaten,
@@ -821,6 +825,7 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - Ctrl+L: locatieveld.
 - Alt+Links, Alt+Rechts: terug en vooruit.
 - Ctrl+I: het rechterpaneel.
+- F11: de foto op het hele scherm, en terug.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.

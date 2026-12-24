@@ -285,6 +285,10 @@ previous and next photo; Ctrl and the wheel, or two fingers on a trackpad,
 enlarge it. A video opens the same way, with a play button and a time
 bar: Space plays or pauses.
 
+The screen button, or F11, shows the photo alone on the whole screen; from
+the list, F11 opens the selected photo that way. The arrows and the star
+keys work there. F11 or Escape comes back to the window.
+
 ### The right panel
 
 Ctrl+I shows what is known of the selected photos: name, formats, size,
@@ -770,6 +774,7 @@ map.
 - Ctrl+L: location field.
 - Alt+Left, Alt+Right: back and forward.
 - Ctrl+I: the right panel.
+- F11: the photo on the whole screen, and back.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
 - C: compare. D: process. E: next version of an edited photo.

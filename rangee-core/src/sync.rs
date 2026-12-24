@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::copy::{CopyError, copy_verified, remove_empty_incoming};
-use crate::folder_db::{FileRecord, FolderDb, Said};
+use crate::folder_db::{FileRecord, FolderDb, RANGEE_DIR, Said};
 use crate::gone;
 use crate::identity::Identity;
 use crate::library_db::{AlbumTarget, Library, discover_albums, unix_seconds};
@@ -459,4 +459,68 @@ pub fn trash_left(root: &Path, left: &[FileAt], when: &str) -> Result<usize> {
         moved += library.trash_photos(&album, &stems, when)?.moved;
     }
     Ok(moved)
+}
+
+/// Makes the empty folder at `to` a new copy of the library at `from`: the
+/// same library, a copy name of its own, and nothing else yet. Syncing the
+/// two then fills it.
+pub fn start_copy(from: &Path, to: &Path) -> Result<Identity> {
+    let library = Identity::read(from)?
+        .ok_or_else(|| Error::NoIdentity(from.to_path_buf()))?
+        .library;
+    if fs::read_dir(to).map_err(Error::io(to))?.next().is_some() {
+        return Err(Error::NotEmpty(to.to_path_buf()));
+    }
+    let rangee_dir = to.join(RANGEE_DIR);
+    fs::create_dir(&rangee_dir).map_err(Error::io(&rangee_dir))?;
+    Identity::new_copy_of(&library, to)
+}
+
+/// What syncing two copies did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Synced {
+    /// Files brought to the copy at `here`, and to the one at `there`.
+    pub to_here: Brought,
+    pub to_there: Brought,
+    /// Photos moved to the trash of each copy, for having left the other.
+    pub trashed_here: usize,
+    pub trashed_there: usize,
+    /// Folders in which what is said or known of photos changed.
+    pub folders_merged: usize,
+}
+
+/// Makes the copies at `here` and `there` the same: brings to each the
+/// files it lacks, moves to the trash of each the photos that left the
+/// other, then carries what is said and known of the photos both hold.
+/// Stopped before the end, it leaves the rest for the next time.
+pub fn sync(
+    here: &Path,
+    there: &Path,
+    when: &str,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(SyncEvent),
+) -> Result<Synced> {
+    let differences = compare(here, there)?;
+    let mut synced = Synced {
+        to_there: bring_across(here, there, &differences.to_there, cancel, on_event)?,
+        ..Synced::default()
+    };
+    if synced.to_there.stopped {
+        return Ok(synced);
+    }
+    synced.to_here = bring_across(there, here, &differences.to_here, cancel, on_event)?;
+    if synced.to_here.stopped {
+        return Ok(synced);
+    }
+    synced.trashed_here = trash_left(here, &differences.left_there, when)?;
+    synced.trashed_there = trash_left(there, &differences.left_here, when)?;
+    // Compared again: the photos just brought are now held by both.
+    synced.folders_merged = merge_said(here, there, &compare(here, there)?)?;
+    if synced != Synced::default() {
+        // The index of each copy follows what its folders now hold.
+        for root in [here, there] {
+            Library::open_or_create(root)?.sync()?;
+        }
+    }
+    Ok(synced)
 }

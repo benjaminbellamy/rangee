@@ -16,7 +16,8 @@ use rangee_core::folder_db::Said;
 use rangee_core::identity::Identity;
 use rangee_core::library_db::Library;
 use rangee_core::sync::{
-    Brought, Differences, FileAt, SaidOf, SyncEvent, bring_across, compare, merge_said, trash_left,
+    Brought, Differences, FileAt, SaidOf, SyncEvent, bring_across, compare, merge_said, start_copy,
+    sync, trash_left,
 };
 use std::sync::atomic::AtomicBool;
 
@@ -570,4 +571,164 @@ fn the_photos_of_an_album_deleted_on_one_copy_go_to_the_trash_of_the_other() {
         after.to_here.is_empty() && after.left_here.is_empty(),
         "{after:?}"
     );
+}
+
+#[test]
+fn a_first_copy_is_started_in_an_empty_folder_only_and_shares_the_library() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, _) = two_copies(dir.path());
+    let empty = dir.path().join("new");
+    fs::create_dir(&empty).unwrap();
+
+    let given = start_copy(&here, &empty).unwrap();
+
+    let ours = Identity::read(&here).unwrap().unwrap();
+    assert_eq!(given.library, ours.library);
+    assert_ne!(given.copy, ours.copy);
+    assert_eq!(Identity::read(&empty).unwrap(), Some(given));
+    // It is no longer empty: a second start is refused and changes nothing.
+    let before = snapshot(&empty);
+    assert!(matches!(start_copy(&here, &empty), Err(Error::NotEmpty(_))));
+    assert_eq!(snapshot(&empty), before);
+    // Nor is a folder that holds anything, or one that is not there.
+    let full = dir.path().join("full");
+    fs::create_dir(&full).unwrap();
+    fs::write(full.join("note.txt"), "mine").unwrap();
+    assert!(matches!(start_copy(&here, &full), Err(Error::NotEmpty(_))));
+    assert_eq!(fs::read_to_string(full.join("note.txt")).unwrap(), "mine");
+    assert!(matches!(
+        start_copy(&here, &dir.path().join("missing")),
+        Err(Error::Io { .. })
+    ));
+    assert!(!dir.path().join("missing").exists());
+}
+
+#[test]
+fn syncing_fills_a_first_copy_with_the_files_and_all_that_is_said_of_them() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, _) = two_copies_and_two_more_photos(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let a = ["A".to_string()];
+    let mut library = Library::open_or_create(&here).unwrap();
+    library.annotate(&tour, &a, &stars(4)).unwrap();
+    library
+        .mark_photos(&tour, &["B".to_string()], true)
+        .unwrap();
+    drop(library);
+    let new = dir.path().join("new");
+    fs::create_dir(&new).unwrap();
+    start_copy(&here, &new).unwrap();
+    let before = snapshot(&here);
+
+    let synced = sync(
+        &here,
+        &new,
+        &rangee_core::now_utc(),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+
+    assert_eq!(synced.to_there.files, 4);
+    assert_eq!(synced.to_there.failed, []);
+    assert_eq!(synced.to_here, Brought::default());
+    assert_eq!((synced.trashed_here, synced.trashed_there), (0, 0));
+    for name in ["A.JPG", "B.JPG", "C.JPG"] {
+        assert_eq!(
+            fs::read(new.join(TOUR).join(name)).unwrap(),
+            fs::read(here.join(TOUR).join(name)).unwrap()
+        );
+    }
+    assert_eq!(stars_and_mark(&new, "A"), (4, false));
+    assert_eq!(stars_and_mark(&new, "B"), (0, true));
+    assert_eq!(
+        fs::read(new.join(TOUR).join("A.xmp")).unwrap(),
+        fs::read(here.join(TOUR).join("A.xmp")).unwrap()
+    );
+    assert!(compare(&here, &new).unwrap().is_empty());
+    // The copy it was made from was only read.
+    assert_eq!(snapshot(&here), before);
+    // The new copy opens as a library that lists its albums.
+    let opened = Library::open_or_create(&new).unwrap();
+    let mut albums: Vec<(String, u64)> = opened
+        .albums()
+        .unwrap()
+        .into_iter()
+        .map(|album| (album.target.relative_path(), album.photos))
+        .collect();
+    albums.sort();
+    assert_eq!(
+        albums,
+        [
+            ("2026/2026-08 Elsewhere".to_string(), 1),
+            (TOUR.to_string(), 3)
+        ]
+    );
+    drop(opened);
+    // A second sync has nothing left to do and writes nothing.
+    let before = (snapshot(&here), snapshot(&new));
+    let again = sync(
+        &here,
+        &new,
+        &rangee_core::now_utc(),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    assert_eq!(again, rangee_core::sync::Synced::default());
+    assert_eq!((snapshot(&here), snapshot(&new)), before);
+}
+
+#[test]
+fn one_sync_brings_files_both_ways_trashes_what_left_and_carries_what_is_said() {
+    let dir = tempfile::tempdir().unwrap();
+    // Here holds C and D more than there.
+    let (here, there) = two_copies_and_two_more_photos(dir.path());
+    let tour = target(2026, 8, "Tour");
+    // There gains a photo of its own, and says something of B.
+    let from = card(
+        &dir.path().join("card-E"),
+        &[("E.JPG", jpeg(AUGUST, b"five"))],
+    );
+    let mut library = Library::open_or_create(&there).unwrap();
+    import_card(&mut library, &from, &tour);
+    library
+        .annotate(&tour, &["B".to_string()], &stars(5))
+        .unwrap();
+    drop(library);
+    // Here throws A away.
+    let mut library = Library::open_or_create(&here).unwrap();
+    library
+        .mark_photos(&tour, &["A".to_string()], true)
+        .unwrap();
+    library
+        .trash_marked(&tour, &rangee_core::now_utc())
+        .unwrap();
+    drop(library);
+
+    let synced = sync(
+        &here,
+        &there,
+        &rangee_core::now_utc(),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+
+    assert_eq!((synced.to_there.files, synced.to_here.files), (2, 1));
+    assert_eq!((synced.trashed_here, synced.trashed_there), (0, 1));
+    for root in [&here, &there] {
+        assert!(!root.join(TOUR).join("A.JPG").exists());
+        assert!(root.join(TOUR).join("E.JPG").is_file());
+        assert!(root.join("2026/2026-08 Elsewhere/D.JPG").is_file());
+        assert_eq!(stars_and_mark(root, "B"), (5, false));
+        let albums = Library::open_or_create(root).unwrap().albums().unwrap();
+        let tour_photos = albums
+            .iter()
+            .find(|album| album.target.relative_path() == TOUR)
+            .unwrap()
+            .photos;
+        assert_eq!(tour_photos, 3);
+    }
+    assert!(compare(&here, &there).unwrap().is_empty());
 }

@@ -51,11 +51,25 @@ impl Identity {
             library: new_identifier(root)?,
             copy: new_identifier(root)?,
         };
+        identity.write(root)?;
+        Ok(identity)
+    }
+
+    /// Makes the drive, which has no identity yet, a new copy of `library`.
+    pub fn new_copy_of(library: &str, root: &Path) -> Result<Identity> {
+        let identity = Identity {
+            library: library.to_string(),
+            copy: new_identifier(root)?,
+        };
+        identity.write(root)?;
+        Ok(identity)
+    }
+
+    fn write(&self, root: &Path) -> Result<()> {
         write_atomically(
             &root.join(RANGEE_DIR).join(FILE_NAME),
-            &format!("library {}\ncopy {}\n", identity.library, identity.copy),
-        )?;
-        Ok(identity)
+            &format!("library {}\ncopy {}\n", self.library, self.copy),
+        )
     }
 }
 

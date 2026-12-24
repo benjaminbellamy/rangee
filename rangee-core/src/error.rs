@@ -90,6 +90,9 @@ pub enum Error {
     #[error("{here} and {there} are the same copy")]
     SameCopy { here: PathBuf, there: PathBuf },
 
+    #[error("{0}: not an empty folder")]
+    NotEmpty(PathBuf),
+
     #[error("describing photos: {0}")]
     Describing(String),
 

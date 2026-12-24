@@ -23,6 +23,20 @@ pub fn drop_page_cache(file: &File) -> io::Result<()> {
     }
 }
 
+/// Has the file system holding `path` write to the drive everything that
+/// still waits in memory, in one go. A network share may do nothing of it:
+/// `File::sync_all` remains to be asked of each file that matters, and costs
+/// next to nothing after this.
+pub fn sync_file_system(path: &Path) -> io::Result<()> {
+    let directory = File::open(path)?;
+    // SAFETY: the descriptor is valid for the lifetime of `directory`.
+    if unsafe { libc::syncfs(directory.as_raw_fd()) } == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
+}
+
 /// Bytes an unprivileged user can still write on the file system holding `path`.
 pub fn available_space(path: &Path) -> io::Result<u64> {
     let stats = file_system_stats(path)?;

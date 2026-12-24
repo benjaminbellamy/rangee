@@ -2,7 +2,7 @@
 
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::SystemTime;
 
@@ -10,7 +10,6 @@ use sha2::{Digest, Sha256};
 
 use crate::folder_db::RANGEE_DIR;
 use crate::hash::{CHUNK_SIZE, to_hex};
-use crate::names::file_part;
 use crate::platform::drop_page_cache;
 
 /// Files being copied wait here until they are verified, so an album never
@@ -103,10 +102,10 @@ pub(crate) fn copy_verified_with(
     )
 }
 
-/// Copies what `source` hands over; what [`copy_verified_from`] and
-/// [`copy_verified_with`] have in common.
+/// Copies what `source` hands over, one file on its own; what
+/// [`copy_verified_from`] and [`copy_verified_with`] have in common.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn place_verified(
+fn place_verified(
     source: &mut dyn Read,
     size: Option<u64>,
     album_dir: &Path,
@@ -116,40 +115,138 @@ pub(crate) fn place_verified(
     on_bytes: &mut dyn FnMut(u64),
     after_sync: &dyn Fn(&Path),
 ) -> Result<String, CopyError> {
+    let partial = write_aside(
+        source, size, album_dir, dest_name, modified, cancel, on_bytes,
+    )?;
+    send_to_drive(&partial.path).inspect_err(|_| partial.discard())?;
+    after_sync(&partial.path);
+    partial.prove(cancel, on_bytes)?;
+    let destination = album_dir.join(dest_name);
+    partial.put_at(&destination)?;
+    make_entries_last(destination.parent().unwrap_or(album_dir))?;
+    Ok(partial.hash)
+}
+
+/// A copy written in the waiting area of an album, not proven yet. The steps
+/// that remain, in this order: have it sent to the drive (`send_to_drive`),
+/// `prove` it, `put_at` its place, and `make_entries_last` for the folder it
+/// is in. An import takes each step for several files at a time, for a hard
+/// disk is slow at each thing it is asked to finish.
+pub(crate) struct Partial {
+    pub(crate) path: PathBuf,
+    /// Of what the source handed over.
+    pub(crate) hash: String,
+}
+
+/// The name of a file while it waits. `dest_name` may lead into a subfolder;
+/// the waiting area is flat.
+pub(crate) fn waiting_name(dest_name: &str) -> String {
+    dest_name.replace('/', "-")
+}
+
+/// Writes what `source` hands over in the waiting area of the album.
+pub(crate) fn write_aside(
+    source: &mut dyn Read,
+    size: Option<u64>,
+    album_dir: &Path,
+    dest_name: &str,
+    modified: SystemTime,
+    cancel: &AtomicBool,
+    on_bytes: &mut dyn FnMut(u64),
+) -> Result<Partial, CopyError> {
     let incoming = album_dir.join(RANGEE_DIR).join(INCOMING_DIR);
     fs::create_dir_all(&incoming).map_err(CopyError::Destination)?;
-    // `dest_name` may lead into a subfolder; the waiting area is flat.
-    let partial = incoming.join(file_part(dest_name));
-
-    let hash = match write_and_read_back(
-        source, size, &partial, modified, cancel, on_bytes, after_sync,
-    ) {
-        Ok(hash) => hash,
+    // The same name each time: what an import cut short left there is
+    // written over by the next one.
+    let path = incoming.join(waiting_name(dest_name));
+    match write(source, size, &path, modified, cancel, on_bytes) {
+        Ok(hash) => Ok(Partial { path, hash }),
         Err(error) => {
             // The copy already failed and that failure is what gets reported;
             // a leftover partial file stays hidden and is overwritten next time.
-            let _ = fs::remove_file(&partial);
-            return Err(error);
+            let _ = fs::remove_file(&path);
+            Err(error)
         }
-    };
-
-    let destination = album_dir.join(dest_name);
-    let folder = destination.parent().unwrap_or(album_dir);
-    fs::create_dir_all(folder).map_err(CopyError::Destination)?;
-    // `rename` would silently replace an existing photo.
-    if destination.exists() {
-        let _ = fs::remove_file(&partial);
-        return Err(CopyError::Destination(io::Error::new(
-            io::ErrorKind::AlreadyExists,
-            format!("{} already exists", destination.display()),
-        )));
     }
-    fs::rename(&partial, &destination).map_err(CopyError::Destination)?;
-    // The new directory entry is not durable until the directory is synced.
+}
+
+/// Waits until the drive holds the file, and forgets what memory holds of
+/// it, so that it is then read from the drive.
+pub(crate) fn send_to_drive(partial: &Path) -> Result<(), CopyError> {
+    File::open(partial)
+        .and_then(|file| {
+            file.sync_all()?;
+            drop_page_cache(&file)
+        })
+        .map_err(CopyError::Destination)
+}
+
+/// Waits until the drive holds the names of the files put in `folder`.
+pub(crate) fn make_entries_last(folder: &Path) -> Result<(), CopyError> {
     File::open(folder)
         .and_then(|dir| dir.sync_all())
-        .map_err(CopyError::Destination)?;
-    Ok(hash)
+        .map_err(CopyError::Destination)
+}
+
+impl Partial {
+    /// Takes the copy away. It is not in the album yet: one that cannot be
+    /// removed stays hidden, and is overwritten next time.
+    pub(crate) fn discard(&self) {
+        let _ = fs::remove_file(&self.path);
+    }
+
+    /// Reads the copy back and compares it with what the source handed
+    /// over. A copy that differs, or could not be read to its end, is taken
+    /// away.
+    pub(crate) fn prove(
+        &self,
+        cancel: &AtomicBool,
+        on_bytes: &mut dyn FnMut(u64),
+    ) -> Result<(), CopyError> {
+        self.read_back(cancel, on_bytes)
+            .inspect_err(|_| self.discard())
+    }
+
+    fn read_back(
+        &self,
+        cancel: &AtomicBool,
+        on_bytes: &mut dyn FnMut(u64),
+    ) -> Result<(), CopyError> {
+        let mut copy = File::open(&self.path).map_err(CopyError::Destination)?;
+        let mut buffer = vec![0u8; CHUNK_SIZE];
+        let mut hasher = Sha256::new();
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(CopyError::Cancelled);
+            }
+            let read = copy.read(&mut buffer).map_err(CopyError::Destination)?;
+            if read == 0 {
+                break;
+            }
+            hasher.update(&buffer[..read]);
+            on_bytes(read as u64);
+        }
+        if to_hex(&hasher.finalize()) != self.hash {
+            return Err(CopyError::Mismatch);
+        }
+        Ok(())
+    }
+
+    /// Moves the copy to its place in the album.
+    pub(crate) fn put_at(&self, destination: &Path) -> Result<(), CopyError> {
+        if let Some(folder) = destination.parent() {
+            fs::create_dir_all(folder).map_err(CopyError::Destination)?;
+        }
+        // `rename` would silently replace an existing photo.
+        if destination.exists() {
+            self.discard();
+            return Err(CopyError::Destination(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                format!("{} already exists", destination.display()),
+            )));
+        }
+        fs::rename(&self.path, destination).map_err(CopyError::Destination)
+    }
 }
 
 /// Removes the waiting area once no copy is in progress, so a finished album
@@ -166,14 +263,14 @@ pub(crate) fn remove_empty_incoming(album_dir: &Path) -> io::Result<()> {
     }
 }
 
-fn write_and_read_back(
+/// Writes a file and returns the hash of what was written.
+fn write(
     reader: &mut dyn Read,
     size: Option<u64>,
     partial: &Path,
     modified: SystemTime,
     cancel: &AtomicBool,
     on_bytes: &mut dyn FnMut(u64),
-    after_sync: &dyn Fn(&Path),
 ) -> Result<String, CopyError> {
     let mut writer = File::create(partial).map_err(CopyError::Destination)?;
     let mut buffer = vec![0u8; CHUNK_SIZE];
@@ -203,33 +300,10 @@ fn write_and_read_back(
             format!("{handed_over} bytes handed over where {size} were announced"),
         )));
     }
-    let source_hash = to_hex(&source_hasher.finalize());
-
     writer
         .set_modified(modified)
         .map_err(CopyError::Destination)?;
-    writer.sync_all().map_err(CopyError::Destination)?;
-    drop_page_cache(&writer).map_err(CopyError::Destination)?;
-    drop(writer);
-    after_sync(partial);
-
-    let mut copy = File::open(partial).map_err(CopyError::Destination)?;
-    let mut copy_hasher = Sha256::new();
-    loop {
-        if cancel.load(Ordering::Relaxed) {
-            return Err(CopyError::Cancelled);
-        }
-        let read = copy.read(&mut buffer).map_err(CopyError::Destination)?;
-        if read == 0 {
-            break;
-        }
-        copy_hasher.update(&buffer[..read]);
-        on_bytes(read as u64);
-    }
-    if to_hex(&copy_hasher.finalize()) != source_hash {
-        return Err(CopyError::Mismatch);
-    }
-    Ok(source_hash)
+    Ok(to_hex(&source_hasher.finalize()))
 }
 
 #[cfg(test)]

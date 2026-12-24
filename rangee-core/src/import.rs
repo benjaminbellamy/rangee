@@ -1,7 +1,7 @@
 //! Brings files from a card or a folder into a library, filed by day or by
 //! album.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
@@ -11,7 +11,10 @@ use std::thread;
 
 use crate::ahead::{Ahead, read_ahead};
 use crate::albums::Change;
-use crate::copy::{CopyError, copy_verified_from, place_verified, remove_empty_incoming};
+use crate::copy::{
+    CopyError, Partial, make_entries_last, remove_empty_incoming, send_to_drive, waiting_name,
+    write_aside,
+};
 use crate::device::{Device, described};
 use crate::folder_db::{
     FileRecord, FolderDb, PositionOrigin, TAKEN_AT_FORMAT, has_folder_db, how_taken_in,
@@ -20,7 +23,7 @@ use crate::hash::{hash_file, hash_file_from_drive, hash_reader};
 use crate::library_db::{AlbumTarget, KnownFile, Library, unix_seconds};
 use crate::metadata::HowTaken;
 use crate::names::{file_part, in_raw_dir, numbered, split_extension, validate_album_name};
-use crate::platform::available_space;
+use crate::platform::{available_space, sync_file_system};
 use crate::scan::{Kind, SourceFile};
 use crate::thumbs::{ThumbStore, make_thumbnail};
 use crate::{Error, Result, now_utc};
@@ -388,10 +391,23 @@ fn import_with(
     import_from(library, None, files, target, cancel, on_event, after_sync)
 }
 
-/// How many files are copied between two writes of the databases. Each write
-/// makes a hard disk wait several times, whatever it writes: done for each
-/// file, that took longer than copying it.
+/// How many files are written, and about how many bytes, before they are read
+/// back together and listed. A hard disk waits each time it is asked to
+/// finish what it writes, however little that is: done several times for each
+/// file, that took longer than copying it. A group not proven yet is lost
+/// when an import stops, so it is a few seconds of work.
 const FILES_IN_A_GROUP: usize = 20;
+const BYTES_IN_A_GROUP: u64 = 512 * 1024 * 1024;
+
+/// A file written beside the album, still to be read back.
+struct Written {
+    /// Its rank in the import.
+    index: usize,
+    source: SourceFile,
+    name: String,
+    renamed: bool,
+    partial: Partial,
+}
 
 /// A copy to look at: what took its photo, and its small picture when the
 /// folder has none of this photo yet.
@@ -578,19 +594,37 @@ fn import_from(
             scope.spawn(move || reader.run());
         }
         scope.spawn(move || look_at_copies(folder, to_look_at, looked));
-        let looker = looker;
-        let mut album: Option<Filling> = None;
-        let went = copy_files(
-            library, device, ahead, files, target, cancel, on_event, after_sync, filled,
-            &mut album, &looker,
-        );
-        let Some(mut filling) = album else {
-            return went;
+        let mut run = Run {
+            library,
+            device,
+            ahead,
+            target,
+            cancel,
+            on_event,
+            after_sync,
+            report: filled,
+            files: Vec::new(),
+            written: Vec::new(),
+            mismatches_in_a_row: 0,
+            album: None,
+            looker,
         };
-        // However the copying ended, what was copied is listed.
-        let listed = filling.list(library, &looker, on_event);
+        let went = run.copy(files);
+        // However the copying ended, what is in the album is listed.
+        let listed = run.list();
+        run.files.sort_by_key(|(index, _)| *index);
+        let Run {
+            album,
+            files,
+            report: filled,
+            ..
+        } = run;
+        filled.files = files.into_iter().map(|(_, file)| file).collect();
         went?;
         listed?;
+        let Some(filling) = album else {
+            return Ok(());
+        };
         if filled.stopped_by.is_none() {
             remove_empty_incoming(folder).map_err(Error::io(folder))?;
             let state = filling.folder.write_manifest_and_state()?;
@@ -601,62 +635,113 @@ fn import_from(
     Ok(report)
 }
 
-/// Copies the files one after the other into the folder of `target`, which
-/// is made when there is something to put in it. `ahead` gives the content
-/// of these same files, for those of the computer.
-#[allow(clippy::too_many_arguments)]
-fn copy_files(
-    library: &Library,
-    device: Option<&dyn Device>,
-    mut ahead: Option<Ahead>,
-    files: Vec<SourceFile>,
-    target: &AlbumTarget,
-    cancel: &AtomicBool,
-    on_event: &mut dyn FnMut(ImportEvent<'_>),
-    after_sync: &dyn Fn(&Path),
-    report: &mut ImportReport,
-    album: &mut Option<Filling>,
-    looker: &Looker,
-) -> Result<()> {
-    let album_dir = report.album_dir.clone();
-    let mut mismatches_in_a_row = 0;
+/// An import into one folder while it goes on.
+struct Run<'a> {
+    library: &'a Library,
+    device: Option<&'a dyn Device>,
+    /// Gives the content of the files, for those of the computer.
+    ahead: Option<Ahead>,
+    target: &'a AlbumTarget,
+    cancel: &'a AtomicBool,
+    on_event: &'a mut dyn FnMut(ImportEvent<'_>),
+    after_sync: &'a dyn Fn(&Path),
+    report: &'a mut ImportReport,
+    /// What became of the files, with their rank: those of a group are
+    /// settled after others that came later.
+    files: Vec<(usize, ImportedFile)>,
+    written: Vec<Written>,
+    mismatches_in_a_row: u32,
+    /// Made when there is something to put in it.
+    album: Option<Filling>,
+    looker: Looker,
+}
 
-    for (index, source) in files.into_iter().enumerate() {
-        if cancel.load(Ordering::Relaxed) {
-            report.cancelled = true;
-            break;
+impl Run<'_> {
+    /// Copies the files into the folder of the target, group by group.
+    fn copy(&mut self, files: Vec<SourceFile>) -> Result<()> {
+        let went = self.write_all(files);
+        if went.is_ok() && !self.report.cancelled {
+            return self.settle();
         }
-        on_event(ImportEvent::FileStarted {
-            index,
-            name: &source.name,
-        });
+        for file in self.written.drain(..) {
+            file.partial.discard();
+        }
+        went
+    }
 
-        let finish = |report: &mut ImportReport,
-                      on_event: &mut dyn FnMut(ImportEvent<'_>),
-                      sha256,
-                      outcome| {
-            report.files.push(ImportedFile {
-                source: source.clone(),
-                sha256,
-                outcome,
+    fn write_all(&mut self, files: Vec<SourceFile>) -> Result<()> {
+        for (index, source) in files.into_iter().enumerate() {
+            if self.cancel.load(Ordering::Relaxed) {
+                self.report.cancelled = true;
+            }
+            if self.is_over() {
+                break;
+            }
+            (self.on_event)(ImportEvent::FileStarted {
+                index,
+                name: &source.name,
             });
-            let file = report.files.last().expect("just pushed");
-            on_event(ImportEvent::FileFinished { index, file });
-        };
+            self.write_one(index, source)?;
+            let waiting = self.written.len()
+                + self
+                    .album
+                    .as_ref()
+                    .map_or(0, |filling| filling.unlisted.len());
+            let bytes: u64 = self.written.iter().map(|file| file.source.size).sum();
+            if waiting >= FILES_IN_A_GROUP || bytes >= BYTES_IN_A_GROUP {
+                self.settle()?;
+                self.list()?;
+            }
+        }
+        Ok(())
+    }
 
-        if let Some(ahead) = &mut ahead {
+    fn is_over(&self) -> bool {
+        self.report.cancelled || self.report.stopped_by.is_some()
+    }
+
+    fn finish(
+        &mut self,
+        index: usize,
+        source: SourceFile,
+        sha256: Option<String>,
+        outcome: Outcome,
+    ) {
+        let file = ImportedFile {
+            source,
+            sha256,
+            outcome,
+        };
+        (self.on_event)(ImportEvent::FileFinished { index, file: &file });
+        self.files.push((index, file));
+    }
+
+    fn finish_failed(&mut self, index: usize, source: SourceFile, error: &CopyError) {
+        let reason = error.to_string();
+        self.finish(index, source, None, Outcome::Failed { reason });
+    }
+
+    /// Writes one file beside the album, unless the drive holds it already.
+    fn write_one(&mut self, index: usize, source: SourceFile) -> Result<()> {
+        if let Some(ahead) = &mut self.ahead {
             ahead.next_file();
         }
-        // Read once to tell, and once more if it is to be copied: only for
-        // a file of a size the drive already holds.
-        let mut hash_source = || match (device, &mut ahead) {
-            (Some(device), _) => arriving(device, &source).and_then(hash_reader),
-            (None, Some(ahead)) => hash_reader(ahead),
-            (None, None) => hash_file(&source.path),
-        };
-        let mut same_size = library.find_by_size(source.size)?;
+        // Only a proven copy may pass for one the drive holds: its source
+        // may be deleted.
+        if self
+            .written
+            .iter()
+            .any(|file| file.source.size == source.size)
+        {
+            self.settle()?;
+            if self.is_over() {
+                return Ok(());
+            }
+        }
+        let album_dir = self.report.album_dir.clone();
+        let mut same_size = self.library.find_by_size(source.size)?;
         same_size.extend(
-            album
+            self.album
                 .iter()
                 .flat_map(|filling| &filling.unlisted)
                 .filter(|record| record.size == source.size)
@@ -667,163 +752,273 @@ fn copy_files(
         );
         let mut source_hash = None;
         if !same_size.is_empty() {
-            match hash_source() {
+            match hash_source(self.device, &mut self.ahead, &source) {
                 Ok(hash) => {
                     if let Some(known) = same_size.into_iter().find(|k| k.sha256 == hash) {
                         let outcome = Outcome::AlreadyInLibrary {
                             existing: known.path,
                         };
-                        finish(report, on_event, Some(hash), outcome);
-                        continue;
+                        self.finish(index, source, Some(hash), outcome);
+                        return Ok(());
                     }
                     source_hash = Some(hash);
                 }
                 Err(error) => {
-                    let reason = CopyError::Source(error).to_string();
-                    finish(report, on_event, None, Outcome::Failed { reason });
-                    continue;
+                    self.finish_failed(index, source, &CopyError::Source(error));
+                    return Ok(());
                 }
             }
         }
 
-        if album.is_none() {
+        if self.album.is_none() {
             let folder = FolderDb::open_or_create(&album_dir)?;
-            let album_id = library.register_album(target)?;
+            let album_id = self.library.register_album(self.target)?;
             // Until the import ends and writes the album's STATE, the master
             // must not pass for up to date.
-            library.mark_album_stale(album_id)?;
-            *album = Some(Filling {
+            self.library.mark_album_stale(album_id)?;
+            self.album = Some(Filling {
                 folder,
                 album_id,
                 thumbs: ThumbStore::open_or_create(&album_dir)?,
                 unlisted: Vec::new(),
             });
         }
-        let filling = album.as_mut().expect("just set");
 
         let wanted = match source.kind {
             Kind::Raw => in_raw_dir(&source.name),
             Kind::Jpeg | Kind::Heif | Kind::Other => source.name.clone(),
         };
-        let place = match place_for(filling, &album_dir, &wanted, source.size, &mut || {
-            if source_hash.is_none() {
-                source_hash = Some(hash_source()?);
+        let place = loop {
+            let filling = self.album.as_ref().expect("just set");
+            let place = place_for(filling, &album_dir, &wanted, source.size, &mut || {
+                if source_hash.is_none() {
+                    source_hash = Some(hash_source(self.device, &mut self.ahead, &source)?);
+                }
+                Ok(source_hash.clone().expect("just set"))
+            })?;
+            let place = match place {
+                Ok(place) => place,
+                Err(error) => {
+                    self.finish_failed(index, source, &CopyError::Source(error));
+                    return Ok(());
+                }
+            };
+            // The drive itself tells whether a name is taken, and whether it
+            // takes two names for the same one: a file still waiting under
+            // such a name is put in the album first.
+            let aside = |name: &str| waiting_name(name).to_lowercase();
+            if !self
+                .written
+                .iter()
+                .any(|file| aside(&file.name) == aside(&place.name))
+            {
+                break place;
             }
-            Ok(source_hash.clone().expect("just set"))
-        })? {
-            Ok(place) => place,
-            Err(error) => {
-                let reason = CopyError::Source(error).to_string();
-                finish(report, on_event, None, Outcome::Failed { reason });
-                continue;
+            self.settle()?;
+            if self.is_over() {
+                return Ok(());
             }
         };
         let Placement {
-            name: dest_name,
+            name,
             renamed,
             already_there,
         } = place;
-        let copied = match device {
-            _ if already_there.is_some() => Ok(already_there.expect("just checked")),
-            Some(device) => arriving(device, &source)
-                .map_err(CopyError::Source)
-                .and_then(|mut arriving| {
-                    copy_verified_from(
-                        &mut arriving,
-                        source.size,
-                        &album_dir,
-                        &dest_name,
-                        source.modified,
-                        cancel,
-                        &mut |bytes| on_event(ImportEvent::Bytes(bytes)),
-                    )
-                }),
-            None => {
-                let content: io::Result<Box<dyn Read + '_>> = match &mut ahead {
-                    Some(ahead) if ahead.is_untouched() => Ok(Box::new(ahead)),
-                    _ => fs::File::open(&source.path).map(|file| Box::new(file) as _),
-                };
-                content.map_err(CopyError::Source).and_then(|mut content| {
-                    place_verified(
-                        &mut content,
-                        None,
-                        &album_dir,
-                        &dest_name,
-                        source.modified,
-                        cancel,
-                        &mut |bytes| on_event(ImportEvent::Bytes(bytes)),
-                        after_sync,
-                    )
-                })
-            }
+        if let Some(sha256) = already_there {
+            return self.accept(index, source, name, renamed, sha256);
+        }
+
+        let content: io::Result<Box<dyn Read + '_>> = match (self.device, &mut self.ahead) {
+            (Some(device), _) => arriving(device, &source).map(|arriving| Box::new(arriving) as _),
+            (None, Some(ahead)) if ahead.is_untouched() => Ok(Box::new(ahead)),
+            (None, _) => fs::File::open(&source.path).map(|file| Box::new(file) as _),
         };
-        match copied {
-            Ok(sha256) => {
-                mismatches_in_a_row = 0;
-                let destination = album_dir.join(&dest_name);
-                // Read from the drive: its file system may keep a coarser
-                // time than the card's.
-                let modified = fs::metadata(&destination)
-                    .and_then(|metadata| metadata.modified())
-                    .map_err(Error::io(&destination))?;
-                let record = FileRecord {
-                    // A raw file in its subfolder is the same photo as the
-                    // JPEG of that name beside it.
-                    stem: split_extension(file_part(&dest_name)).0.to_string(),
-                    name: dest_name,
-                    size: source.size,
-                    mtime: unix_seconds(modified),
-                    sha256: sha256.clone(),
-                    kind: source.kind,
-                    taken_at: source.taken_at.format(TAKEN_AT_FORMAT).to_string(),
-                    dated: source.dated,
-                    imported_at: now_utc(),
-                    verified_at: None,
-                    position: source.position,
-                    position_origin: if source.position_borrowed {
-                        PositionOrigin::Borrowed
-                    } else {
-                        PositionOrigin::Photo
-                    },
-                    marked: false,
-                };
-                filling.add(record, looker)?;
-                if filling.unlisted.len() >= FILES_IN_A_GROUP {
-                    filling.list(library, looker, on_event)?;
-                }
-                let outcome = Outcome::Copied {
-                    destination,
-                    renamed,
-                };
-                finish(report, on_event, Some(sha256), outcome);
-            }
-            Err(CopyError::Cancelled) => {
-                report.cancelled = true;
-                break;
-            }
-            Err(CopyError::Destination(error)) => {
-                report.stopped_by = Some(destination_error(library.root(), &source, error));
-                break;
-            }
-            Err(error @ (CopyError::Source(_) | CopyError::Mismatch)) => {
-                // A file the origin cannot give says nothing of the drive.
-                if matches!(error, CopyError::Mismatch) {
-                    mismatches_in_a_row += 1;
-                }
-                let reason = error.to_string();
-                finish(report, on_event, None, Outcome::Failed { reason });
-                if mismatches_in_a_row == MISMATCHES_BEFORE_STOPPING {
-                    report.stopped_by = Some(Error::DriveFaulty {
-                        drive: library.root().to_path_buf(),
-                        failures: mismatches_in_a_row,
-                    });
-                    break;
-                }
-            }
+        let partial = content.map_err(CopyError::Source).and_then(|mut content| {
+            write_aside(
+                &mut content,
+                self.device.map(|_| source.size),
+                &album_dir,
+                &name,
+                source.modified,
+                self.cancel,
+                &mut |bytes| (self.on_event)(ImportEvent::Bytes(bytes)),
+            )
+        });
+        match partial {
+            Ok(partial) => self.written.push(Written {
+                index,
+                source,
+                name,
+                renamed,
+                partial,
+            }),
+            Err(CopyError::Cancelled) => self.report.cancelled = true,
+            Err(CopyError::Destination(error)) => self.stop(&source, error),
+            Err(error) => self.finish_failed(index, source, &error),
+        }
+        Ok(())
+    }
+
+    /// The drive failed: the first failure is the one told.
+    fn stop(&mut self, source: &SourceFile, error: io::Error) {
+        if self.report.stopped_by.is_none() {
+            let error = destination_error(self.library.root(), source, error);
+            self.report.stopped_by = Some(error);
         }
     }
 
-    Ok(())
+    /// Has the drive finish writing the files that wait, reads each back and
+    /// puts those proven in the album.
+    fn settle(&mut self) -> Result<()> {
+        let group = std::mem::take(&mut self.written);
+        let Some(first) = group.first() else {
+            return Ok(());
+        };
+        let album_dir = self.report.album_dir.clone();
+        // All at once first: asked file by file, a hard disk waits each time.
+        let sent = sync_file_system(&album_dir)
+            .map_err(CopyError::Destination)
+            .and_then(|()| {
+                group
+                    .iter()
+                    .try_for_each(|file| send_to_drive(&file.partial.path))
+            });
+        if let Err(error) = sent {
+            for file in &group {
+                file.partial.discard();
+            }
+            if let CopyError::Destination(error) = error {
+                self.stop(&first.source, error);
+            }
+            return Ok(());
+        }
+
+        let last = group.last().expect("not empty").source.clone();
+        let mut folders = BTreeSet::from([album_dir.clone()]);
+        let mut drive_failed = false;
+        for file in group {
+            if self.cancel.load(Ordering::Relaxed) {
+                self.report.cancelled = true;
+            }
+            if self.report.cancelled || drive_failed {
+                file.partial.discard();
+                continue;
+            }
+            (self.after_sync)(&file.partial.path);
+            let destination = album_dir.join(&file.name);
+            let proven = file
+                .partial
+                .prove(self.cancel, &mut |bytes| {
+                    (self.on_event)(ImportEvent::Bytes(bytes))
+                })
+                .and_then(|()| file.partial.put_at(&destination));
+            match proven {
+                Ok(()) => {
+                    self.mismatches_in_a_row = 0;
+                    folders.extend(destination.parent().map(Path::to_path_buf));
+                    self.accept(
+                        file.index,
+                        file.source,
+                        file.name,
+                        file.renamed,
+                        file.partial.hash,
+                    )?;
+                }
+                Err(CopyError::Cancelled) => self.report.cancelled = true,
+                Err(CopyError::Destination(error)) => {
+                    drive_failed = true;
+                    self.stop(&file.source, error);
+                }
+                Err(error @ (CopyError::Source(_) | CopyError::Mismatch)) => {
+                    self.finish_failed(file.index, file.source, &error);
+                    self.mismatches_in_a_row += 1;
+                    if self.mismatches_in_a_row == MISMATCHES_BEFORE_STOPPING {
+                        drive_failed = true;
+                        self.report.stopped_by.get_or_insert(Error::DriveFaulty {
+                            drive: self.library.root().to_path_buf(),
+                            failures: self.mismatches_in_a_row,
+                        });
+                    }
+                }
+            }
+        }
+        for folder in &folders {
+            if let Err(CopyError::Destination(error)) = make_entries_last(folder) {
+                self.stop(&last, error);
+            }
+        }
+        Ok(())
+    }
+
+    /// Takes a file proven and in its place for copied.
+    fn accept(
+        &mut self,
+        index: usize,
+        source: SourceFile,
+        name: String,
+        renamed: bool,
+        sha256: String,
+    ) -> Result<()> {
+        let destination = self.report.album_dir.join(&name);
+        // Read from the drive: its file system may keep a coarser time than
+        // the card's.
+        let modified = fs::metadata(&destination)
+            .and_then(|metadata| metadata.modified())
+            .map_err(Error::io(&destination))?;
+        let record = FileRecord {
+            // A raw file in its subfolder is the same photo as the JPEG of
+            // that name beside it.
+            stem: split_extension(file_part(&name)).0.to_string(),
+            name,
+            size: source.size,
+            mtime: unix_seconds(modified),
+            sha256: sha256.clone(),
+            kind: source.kind,
+            taken_at: source.taken_at.format(TAKEN_AT_FORMAT).to_string(),
+            dated: source.dated,
+            imported_at: now_utc(),
+            verified_at: None,
+            position: source.position,
+            position_origin: if source.position_borrowed {
+                PositionOrigin::Borrowed
+            } else {
+                PositionOrigin::Photo
+            },
+            marked: false,
+        };
+        let filling = self
+            .album
+            .as_mut()
+            .expect("made before any file is written");
+        filling.add(record, &self.looker)?;
+        let outcome = Outcome::Copied {
+            destination,
+            renamed,
+        };
+        self.finish(index, source, Some(sha256), outcome);
+        Ok(())
+    }
+
+    fn list(&mut self) -> Result<()> {
+        match &mut self.album {
+            Some(filling) => filling.list(self.library, &self.looker, self.on_event),
+            None => Ok(()),
+        }
+    }
+}
+
+/// Read once to tell whether the drive holds the file, and once more if it is
+/// to be copied: only for a file of a size the drive already holds.
+fn hash_source(
+    device: Option<&dyn Device>,
+    ahead: &mut Option<Ahead>,
+    source: &SourceFile,
+) -> io::Result<String> {
+    match (device, ahead) {
+        (Some(device), _) => arriving(device, source).and_then(hash_reader),
+        (None, Some(ahead)) if ahead.is_untouched() => hash_reader(ahead),
+        (None, _) => hash_file(&source.path),
+    }
 }
 
 fn destination_error(root: &Path, source: &SourceFile, error: io::Error) -> Error {
@@ -924,6 +1119,95 @@ fn place_for(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn import_notes(
+        contents: &[&str],
+        cancel: &AtomicBool,
+        on_event: &mut dyn FnMut(ImportEvent<'_>),
+        after_sync: &dyn Fn(&Path),
+    ) -> (tempfile::TempDir, ImportReport) {
+        let origin = tempfile::tempdir().unwrap();
+        for (number, content) in contents.iter().enumerate() {
+            fs::write(origin.path().join(format!("NOTE{number}.TXT")), content).unwrap();
+        }
+        let files = crate::scan::scan_folder(origin.path()).unwrap();
+        let drive = tempfile::tempdir().unwrap();
+        let mut library = Library::open_or_create(drive.path()).unwrap();
+        let day = chrono::NaiveDate::from_ymd_opt(2026, 6, 22).unwrap();
+        let target = AlbumTarget::Day(day);
+        let report =
+            import_with(&mut library, files, &target, cancel, on_event, after_sync).unwrap();
+        (drive, report)
+    }
+
+    #[test]
+    fn a_copy_not_proven_yet_never_passes_for_one_the_drive_holds() {
+        let first = std::cell::Cell::new(true);
+        let (_drive, report) = import_notes(
+            &["the same", "the same"],
+            &AtomicBool::new(false),
+            &mut |_| {},
+            &|copy| {
+                if first.replace(false) {
+                    fs::write(copy, "damaged!").unwrap();
+                }
+            },
+        );
+
+        assert!(matches!(report.files[0].outcome, Outcome::Failed { .. }));
+        let Outcome::Copied { destination, .. } = &report.files[1].outcome else {
+            panic!("not copied: {:?}", report.files[1].outcome);
+        };
+        assert_eq!(fs::read_to_string(destination).unwrap(), "the same");
+    }
+
+    #[test]
+    fn the_report_keeps_the_order_of_the_files() {
+        // The second is found to be there already while the third waits.
+        let (_drive, report) = import_notes(
+            &["one", "one", "three", "one", "fifth"],
+            &AtomicBool::new(false),
+            &mut |_| {},
+            &|_| {},
+        );
+
+        let names: Vec<&str> = report
+            .files
+            .iter()
+            .map(|f| f.source.name.as_str())
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "NOTE0.TXT",
+                "NOTE1.TXT",
+                "NOTE2.TXT",
+                "NOTE3.TXT",
+                "NOTE4.TXT"
+            ]
+        );
+    }
+
+    #[test]
+    fn what_was_not_proven_when_an_import_is_cancelled_leaves_nothing_behind() {
+        let cancel = AtomicBool::new(false);
+        let (_drive, report) = import_notes(
+            &["a", "bb", "ccc", "dddd"],
+            &cancel,
+            &mut |event| {
+                if let ImportEvent::FileStarted { index: 3, .. } = event {
+                    cancel.store(true, Ordering::Relaxed);
+                }
+            },
+            &|_| {},
+        );
+
+        assert!(report.cancelled);
+        assert!(report.files.is_empty());
+        assert!(!report.album_dir.join("NOTE0.TXT").exists());
+        let incoming = report.album_dir.join(".rangee/incoming");
+        assert!(!incoming.exists() || fs::read_dir(incoming).unwrap().next().is_none());
+    }
 
     /// Imports six files while `damaged` says, copy after copy, whether the
     /// drive gives back something else than what was written.
@@ -1037,7 +1321,7 @@ mod tests {
         .unwrap();
         assert!(report.completed());
         assert_eq!(listed[0], 0);
-        assert_eq!(listed[FILES_IN_A_GROUP - 1], FILES_IN_A_GROUP);
+        assert_eq!(listed[FILES_IN_A_GROUP], FILES_IN_A_GROUP);
         assert_eq!(listed[count - 1], 2 * FILES_IN_A_GROUP);
         let folder = FolderDb::open_or_create(&album_dir).unwrap();
         assert_eq!(folder.files().unwrap().len(), count);

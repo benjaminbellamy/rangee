@@ -128,7 +128,7 @@ d.save("copies")
 
 # 6. All of it at a glance, in the accent colours of GNOME
 BLUE, TEAL, GREEN, RED, PURPLE = "#0073e5", "#308280", "#4b8501", "#da3450", "#7764d8"
-d = D(900, 610, "rangée, what it takes in, where it keeps photos and what it works with")
+d = D(900, 640, "rangée, what it takes in, where it keeps photos and what it works with")
 def group(x, y, w, color, title, boxes):
     d.text(x + w / 2, y - 16, [title], color=color)
     for i, (lines, dashed) in enumerate(boxes):
@@ -139,22 +139,22 @@ def link(x1, y1, x2, y2, color, dashed=False):
     d.b.append(f'  <line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="1.5" marker-end="url(#tip{color[1:]})"{" stroke-dasharray=\"6 4\"" if dashed else ""}/>')
 group(30, 50, 210, BLUE, "Where photos come from", [(["Memory card"], False), (["Phone or camera", "by USB"], False), (["Folder"], False)])
 for y in (80, 155, 230):
-    link(240, y, 297, 155, BLUE)
+    link(240, y, 297, y, BLUE)
 d.b.append(f'  <rect x="300" y="50" width="300" height="210" rx="14" fill="{RED}"/>')
 d.b.append(f'  <text x="450" y="88" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
 d.text(450, 116, ["import, sort, share, back up", "on your laptop only"], color="#ffffff")
 d.text(450, 174, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "face models, inside the program"], small=True, color="#ffffff")
 group(660, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk"], False), (["Second disk or NAS", "readable copy — planned"], True), (["S3 storage", "backup and sharing — planned"], True)])
-link(600, 135, 657, 80, GREEN)
+link(600, 80, 657, 80, GREEN)
 link(600, 155, 657, 155, GREEN, dashed=True)
-link(600, 175, 657, 230, GREEN, dashed=True)
-group(30, 350, 270, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on this computer: captions"], False), (["Immich server", "the photos you publish"], False)])
-link(380, 260, 303, 365, PURPLE)
-group(600, 350, 270, TEAL, "Software it works with", [(["darktable, GIMP", "develop and edit"], False), (["Any XMP software", "reads your stars and keywords"], False), (["sha256sum, sqlite3, exiftool", "read a folder without rangée"], False)])
-link(520, 260, 597, 365, TEAL)
-d.text(450, 440, ["3-2-1"], color=GREEN)
-d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="34" ')
-d.text(450, 590, ["Three copies, on two kinds of storage, one of them elsewhere: the 3-2-1 rule."], small=True, color=LINE)
+link(600, 230, 657, 230, GREEN, dashed=True)
+group(30, 380, 270, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on this computer: captions"], False), (["Immich server", "the photos you publish"], False)])
+link(380, 260, 303, 395, PURPLE)
+group(600, 380, 270, TEAL, "Software it works with", [(["darktable, GIMP", "develop and edit"], False), (["Any XMP software", "reads your stars and keywords"], False), (["sha256sum, sqlite3, exiftool", "read a folder without rangée"], False)])
+link(520, 260, 597, 395, TEAL)
+d.text(765, 300, ["3-2-1"], color=GREEN)
+d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="26" ')
+d.text(450, 620, ["Three copies, on two kinds of storage, one of them elsewhere: the 3-2-1 rule."], small=True, color=LINE)
 d.save("overview")
 
 if language == "texts":

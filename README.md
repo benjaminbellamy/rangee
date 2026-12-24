@@ -114,6 +114,20 @@ do is listed under "What works where".
 cargo test
 ```
 
+The tests of the face finder need three portraits that are not in the
+repository, because they show real people. Without them the tests of
+`rangee-core` do not build. They go in `rangee-core/tests/faces/`, as JPEG
+files 1920 pixels wide:
+
+- `DSCF3792.jpg`: two faces, the larger one blurred by movement with the
+  eyes down, the other one sharp and on the left.
+- `DSCF3822.jpg`: one person alone, sharp, looking at the camera.
+- `DSCF3851.jpg`: the same person on the left, smiling more, with another
+  person.
+
+The tests hold numbers measured on the original pictures (where the face
+is, how wide), so other portraits need these numbers changed.
+
 ## Code
 
 - `rangee-core`: scanning, copying, hashing, databases and verification. It

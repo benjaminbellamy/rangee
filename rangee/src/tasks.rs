@@ -2096,6 +2096,22 @@ pub fn spawn_import(
             })
             .collect();
         albums.dedup();
+        // Before the question about deleting: what follows an import, and the
+        // photos on the pages, do not wait for its answer.
+        post(&sender, Message::LibraryChanged);
+        if all_there {
+            post(&sender, Message::ImportDone { albums });
+            // Each byte passed twice. A few files say little about speed:
+            // only a real amount of copying is worth remembering.
+            let copied = done / 2;
+            let seconds = begun.elapsed().as_secs_f64();
+            if copied >= WORTH_MEASURING
+                && let Err(error) =
+                    rangee_core::import::remember_speed(&root, (copied as f64 / seconds) as u64)
+            {
+                post(&sender, Message::Notice(error.to_string()));
+            }
+        }
         let mut deleted = false;
         let summary = match result {
             Err(error) => format!("{}: {error}", tr("Import not started")),
@@ -2178,19 +2194,6 @@ pub fn spawn_import(
             }
         };
         finish(&sender, task, summary, went_wrong);
-        if all_there {
-            post(&sender, Message::ImportDone { albums });
-            // Each byte passed twice. A few files say little about speed:
-            // only a real amount of copying is worth remembering.
-            let copied = done / 2;
-            let seconds = begun.elapsed().as_secs_f64();
-            if copied >= WORTH_MEASURING
-                && let Err(error) =
-                    rangee_core::import::remember_speed(&root, (copied as f64 / seconds) as u64)
-            {
-                post(&sender, Message::Notice(error.to_string()));
-            }
-        }
         post(
             &sender,
             if deleted {

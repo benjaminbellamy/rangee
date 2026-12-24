@@ -29,6 +29,8 @@ Copy, verify, find.
 
 ## What Rangée is for
 
+![Rangée, what it takes in, where it keeps photos and what it works with](overview.svg)
+
 Rangée takes the photos out of a memory card, a phone or a camera, puts them
 on a drive of yours, proves that each copy is the same as its original, and
 then helps you find, sort and publish them.

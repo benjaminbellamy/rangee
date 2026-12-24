@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="sans-serif" font-size="14">
+  <title>Rangée : d’où viennent les photos, où elles sont gardées et avec quoi il travaille</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <rect width="900" height="560" rx="10" fill="#ffffff"/>
+  <text x="120" y="34" text-anchor="middle" fill="#57606a" font-size="12">D’où viennent les photos</text>
+  <rect x="30" y="50" width="180" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="120.0" y="85.0" text-anchor="middle" fill="#1f2328">Carte mémoire</text>
+  <rect x="30" y="130" width="180" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="120.0" y="156.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Téléphone ou appareil</text>
+  <text x="120.0" y="174.0" text-anchor="middle" fill="#1f2328" font-size="12">par USB</text>
+  <rect x="30" y="210" width="180" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="120.0" y="245.0" text-anchor="middle" fill="#1f2328">Dossier</text>
+  <line x1="210" y1="80" x2="317" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="210" y1="160" x2="317" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="210" y1="240" x2="317" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="320" y="50" width="260" height="220" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
+  <text x="450" y="82" text-anchor="middle" fill="#1f2328" font-weight="bold">Rangée</text>
+  <text x="450" y="106" text-anchor="middle" fill="#1f2328" font-size="12">importer, trier, partager, sauvegarder</text>
+  <text x="450" y="124" text-anchor="middle" fill="#1f2328" font-size="12">sur votre ordinateur seulement</text>
+  <text x="450" y="160" text-anchor="middle" fill="#57606a" font-size="12">GTK 4 et libadwaita</text>
+  <text x="450" y="178" text-anchor="middle" fill="#57606a" font-size="12">SQLite</text>
+  <text x="450" y="196" text-anchor="middle" fill="#57606a" font-size="12">libheif, libgphoto2, GStreamer</text>
+  <text x="450" y="214" text-anchor="middle" fill="#57606a" font-size="12">modèles de visages, dans le programme</text>
+  <text x="765" y="34" text-anchor="middle" fill="#57606a" font-size="12">Où les photos sont gardées</text>
+  <rect x="660" y="50" width="210" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="765.0" y="76.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Disque de travail</text>
+  <text x="765.0" y="94.0" text-anchor="middle" fill="#1f2328" font-size="12">disque externe</text>
+  <rect x="660" y="130" width="210" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="765.0" y="156.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Second disque ou NAS</text>
+  <text x="765.0" y="174.0" text-anchor="middle" fill="#1f2328" font-size="12">copie lisible — prévu</text>
+  <rect x="660" y="210" width="210" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="765.0" y="236.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Stockage S3</text>
+  <text x="765.0" y="254.0" text-anchor="middle" fill="#1f2328" font-size="12">sauvegarde et partage — prévu</text>
+  <line x1="580" y1="140" x2="657" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="580" y1="160" x2="657" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)" stroke-dasharray="6 4"/>
+  <line x1="580" y1="180" x2="657" y2="240" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)" stroke-dasharray="6 4"/>
+  <text x="240" y="334" text-anchor="middle" fill="#57606a" font-size="12">Services qu’il interroge</text>
+  <rect x="30" y="350" width="200" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="130.0" y="376.0" text-anchor="middle" fill="#1f2328" font-weight="bold">OpenStreetMap</text>
+  <text x="130.0" y="394.0" text-anchor="middle" fill="#1f2328" font-size="12">carte et noms de lieux</text>
+  <rect x="250" y="350" width="200" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="350.0" y="376.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Ollama</text>
+  <text x="350.0" y="394.0" text-anchor="middle" fill="#1f2328" font-size="12">sur cet ordinateur : légendes</text>
+  <rect x="140" y="430" width="200" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="240.0" y="456.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Serveur Immich</text>
+  <text x="240.0" y="474.0" text-anchor="middle" fill="#1f2328" font-size="12">les photos que vous publiez</text>
+  <line x1="400" y1="270" x2="340" y2="347" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <text x="670" y="334" text-anchor="middle" fill="#57606a" font-size="12">Logiciels avec lesquels il travaille</text>
+  <rect x="460" y="350" width="190" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="555.0" y="376.0" text-anchor="middle" fill="#1f2328" font-weight="bold">darktable, GIMP</text>
+  <text x="555.0" y="394.0" text-anchor="middle" fill="#1f2328" font-size="12">développer et retoucher</text>
+  <rect x="660" y="350" width="210" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="765.0" y="376.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Tout logiciel XMP</text>
+  <text x="765.0" y="394.0" text-anchor="middle" fill="#1f2328" font-size="12">lit vos étoiles et mots-clés</text>
+  <rect x="560" y="430" width="240" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="680.0" y="456.0" text-anchor="middle" fill="#1f2328" font-weight="bold">sha256sum, sqlite3, exiftool</text>
+  <text x="680.0" y="474.0" text-anchor="middle" fill="#1f2328" font-size="12">lire un dossier sans Rangée</text>
+  <line x1="500" y1="270" x2="560" y2="347" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <text x="450" y="530" text-anchor="middle" fill="#57606a" font-size="12">Trois copies, sur deux sortes de supports, dont une ailleurs : la règle 3-2-1.</text>
+</svg>

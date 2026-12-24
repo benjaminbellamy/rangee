@@ -29,6 +29,8 @@ Copiar, verificar, encontrar.
 
 ## Para qué sirve Rangée
 
+![Rangée: de dónde vienen las fotos, dónde se guardan y con qué trabaja](overview.svg)
+
 Rangée saca las fotos de una tarjeta de memoria, un teléfono o una cámara,
 las pone en una unidad tuya, demuestra que cada copia es igual que su
 original, y luego te ayuda a encontrarlas, clasificarlas y publicarlas.

@@ -29,6 +29,8 @@ Kopiëren, verifiëren, terugvinden.
 
 ## Waarvoor Rangée dient
 
+![Rangée: waar de foto’s vandaan komen, waar ze staan en waarmee het werkt](overview.svg)
+
 Rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera,
 zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het
 origineel, en helpt u daarna om ze terug te vinden, te sorteren en te

@@ -3,7 +3,7 @@
 
     docs/draw-diagrams.py LANGUAGE
 
-writes the five pictures in docs/LANGUAGE. For a language other than "en",
+writes the six pictures in docs/LANGUAGE. For a language other than "en",
 docs/LANGUAGE/diagrams.json gives each English text its translation; a text
 it lacks is an error. With "texts" in place of a language, the English texts
 are listed, one a line.
@@ -125,6 +125,38 @@ d.arrow(540, 190, 627, 245, dashed=True)
 d.box(310, 250, 240, 50, ["Commons, Pixelfed — planned"], dashed=True)
 d.arrow(430, 210, 430, 247, dashed=True)
 d.save("copies")
+
+# 6. All of it at a glance
+d = D(900, 560, "Rangée, what it takes in, where it keeps photos and what it works with")
+d.text(120, 34, ["Where photos come from"], small=True, color=LINE)
+d.box(30, 50, 180, 60, ["Memory card"])
+d.box(30, 130, 180, 60, ["Phone or camera", "by USB"])
+d.box(30, 210, 180, 60, ["Folder"])
+for y in (80, 160, 240):
+    d.arrow(210, y, 317, 160)
+d.box(320, 50, 260, 220, [], strong=True)
+d.text(450, 82, ["Rangée"], bold_first=True)
+d.text(450, 106, ["import, sort, share, back up", "on your laptop only"], small=True)
+d.text(450, 160, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "face models, inside the program"], small=True, color=LINE)
+d.text(765, 34, ["Where photos are kept"], small=True, color=LINE)
+d.box(660, 50, 210, 60, ["Working drive", "external disk"])
+d.box(660, 130, 210, 60, ["Second disk or NAS", "readable copy — planned"], dashed=True)
+d.box(660, 210, 210, 60, ["S3 storage", "backup and sharing — planned"], dashed=True)
+d.arrow(580, 140, 657, 80)
+d.arrow(580, 160, 657, 160, dashed=True)
+d.arrow(580, 180, 657, 240, dashed=True)
+d.text(240, 334, ["Services it asks"], small=True, color=LINE)
+d.box(30, 350, 200, 60, ["OpenStreetMap", "map and names of places"])
+d.box(250, 350, 200, 60, ["Ollama", "on this computer: captions"])
+d.box(140, 430, 200, 60, ["Immich server", "the photos you publish"])
+d.arrow(400, 270, 340, 347)
+d.text(670, 334, ["Software it works with"], small=True, color=LINE)
+d.box(460, 350, 190, 60, ["darktable, GIMP", "develop and edit"])
+d.box(660, 350, 210, 60, ["Any XMP software", "reads your stars and keywords"])
+d.box(560, 430, 240, 60, ["sha256sum, sqlite3, exiftool", "read a folder without Rangée"])
+d.arrow(500, 270, 560, 347)
+d.text(450, 530, ["Three copies, on two kinds of storage, one of them elsewhere: the 3-2-1 rule."], small=True, color=LINE)
+d.save("overview")
 
 if language == "texts":
     print("\n".join(dict.fromkeys(texts)))

@@ -32,6 +32,8 @@ Copier, vérifier, retrouver.
 
 ## À quoi sert Rangée
 
+![Rangée : d’où viennent les photos, où elles sont gardées et avec quoi il travaille](overview.svg)
+
 Rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
 photo, les met sur un disque qui vous appartient, prouve que chaque copie est
 identique à son original, puis vous aide à les retrouver, à les trier et à les

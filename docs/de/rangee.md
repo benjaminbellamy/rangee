@@ -29,6 +29,8 @@ Kopieren, überprüfen, finden.
 
 ## Wofür Rangée da ist
 
+![Rangée: woher die Fotos kommen, wo sie liegen und womit es arbeitet](overview.svg)
+
 Rangée holt die Fotos von einer Speicherkarte, einem Telefon oder einer
 Kamera, legt sie auf einem Ihrer Laufwerke ab, weist nach, dass jede Kopie
 ihrem Original gleicht, und hilft Ihnen dann, sie zu finden, zu sortieren

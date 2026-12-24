@@ -13,7 +13,7 @@ use gtk::{gdk, glib, graphene};
 /// A document and its pictures, by the name it gives them.
 struct Manual {
     text: &'static str,
-    pictures: [(&'static str, &'static [u8]); 5],
+    pictures: [(&'static str, &'static [u8]); 6],
 }
 
 macro_rules! manual {
@@ -40,6 +40,10 @@ macro_rules! manual {
                 (
                     "copies.svg",
                     include_bytes!(concat!("../../docs/", $language, "/copies.svg")),
+                ),
+                (
+                    "overview.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/overview.svg")),
                 ),
             ],
         }

@@ -88,7 +88,6 @@
  "the photos you chose": "las fotos que elegiste",
  "publish": "publicar",
  "Second drive or NAS": "Segunda unidad o NAS",
- "readable copy — planned": "copia legible — prevista",
  "Online storage": "Almacén en línea",
  "encrypted backup — planned": "copia cifrada — prevista",
  "Commons, Pixelfed — planned": "Commons, Pixelfed — previsto",
@@ -124,5 +123,8 @@
  "sha256sum, sqlite3, exiftool": "sha256sum, sqlite3, exiftool",
  "read a folder without rangée": "leer una carpeta sin rangée",
  "Three copies, on two kinds of storage, one of them elsewhere: the 3-2-1 rule.": "Tres copias, en dos tipos de soporte, una de ellas en otro lugar: la regla 3-2-1.",
- "3-2-1": "3-2-1"
+ "3-2-1": "3-2-1",
+ "readable copy": "copia legible",
+ "readable copy,": "copia legible,",
+ "synced when you ask": "sincronizada a petición"
 }

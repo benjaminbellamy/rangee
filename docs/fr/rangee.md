@@ -8,6 +8,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Les mots employés ici](#les-mots-employés-ici)
 - [Un déroulement type](#un-déroulement-type)
 - [Choisir le disque de travail](#choisir-le-disque-de-travail)
+- [Copies du disque de travail](#copies-du-disque-de-travail)
 - [Importer](#importer)
 - [Les tâches, et quitter pendant qu’elles
   tournent](#les-tâches-et-quitter-pendant-quelles-tournent)
@@ -133,6 +134,42 @@ et le lieu de publication une fois qu’il est réglé.
   d’office : rangée dit quel ordinateur et depuis quand, et demande avant de
   l’utiliser quand même. Cela empêche deux ordinateurs de travailler en même
   temps sur le même disque réseau.
+
+## Copies du disque de travail
+
+Une copie est un second disque, ou un dossier sur un NAS, qui contient la
+même bibliothèque que le disque de travail : les mêmes dossiers, lisibles
+sans rangée comme les premiers. Rien ne passe de l’un à l’autre tout seul :
+vous demandez chaque synchronisation.
+
+- **Faire une copie synchronisée…**, sur la page d’accueil, demande un
+  dossier vide. Il devient une copie du disque de travail actif, et la
+  première synchronisation commence aussitôt.
+- La carte d’une copie s’intitule **Disque de travail synchronisé**. Elle dit
+  ce qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à
+  la corbeille, choses dites des photos à reporter ; ou qu’elle est identique
+  au disque de travail actif.
+- Le bouton rond de synchronisation de cette carte, ou son menu au clic
+  droit, lance une synchronisation. Elle tourne comme une tâche, montre son
+  avancement et peut être arrêtée ; le reste est fait la fois suivante.
+
+Ce que fait une synchronisation :
+
+- Elle apporte à chaque copie les fichiers que l’autre a en plus. Chaque
+  fichier est relu et comparé à sa somme de contrôle.
+- Une photo jetée sur une copie va dans la corbeille de l’autre, d’où elle
+  peut être reprise.
+- Ce qui est dit d’une photo passe à l’autre copie : étoiles, étiquette,
+  textes et mots-clés ; sa marque ; sa position ; les noms des visages. Quand
+  les deux copies ont changé la même sorte de chose, la plus récente reste ;
+  deux sortes différentes sont gardées toutes les deux.
+- Ce qui a été calculé (qualité, visages, légendes) et les endroits où les
+  photos ont été publiées sont reportés aussi.
+- Une copie marquée comme utilisée par un autre ordinateur n’est pas
+  synchronisée.
+
+Pas encore reporté : le contenu de la corbeille, les fichiers que d’autres
+logiciels écrivent à côté des photos, et les copies retouchées.
 
 ## Importer
 
@@ -753,10 +790,7 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
-- Garder un second disque ou un dossier réseau au même état que le disque de
-  travail.
 - Une sauvegarde chiffrée vers un stockage en ligne.
 - La publication vers Wikimedia Commons et Pixelfed.
 - Le classement des mots-clés dans un arbre.
-- Une liste d’objectifs sous chaque appareil.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

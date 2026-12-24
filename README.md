@@ -27,7 +27,8 @@ lets you sort, annotate, find and publish them.
 - **Three copies, two kinds of storage, one elsewhere.** The 3-2-1 rule:
   the working drive, a second drive or a NAS holding a readable copy, and
   an encrypted backup on S3-compatible storage that you rent or run
-  yourself. The copy and the backup are planned, not built yet.
+  yourself. The copy is synced when you ask; the backup is planned, not
+  built yet.
 - **Sharing without a platform.** An album is shared by a link to that same
   S3-compatible storage. Planned, not built yet.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on

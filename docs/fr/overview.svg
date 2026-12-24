@@ -29,16 +29,16 @@
   <rect x="660" y="50" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
   <text x="765.0" y="76" text-anchor="middle" fill="#1f2328" font-weight="bold">Disque de travail</text>
   <text x="765.0" y="94" text-anchor="middle" fill="#1f2328" font-size="12">disque externe</text>
-  <rect x="660" y="125" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.04" stroke="#4b8501" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="660" y="125" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
   <text x="765.0" y="151" text-anchor="middle" fill="#1f2328" font-weight="bold">Second disque ou NAS</text>
-  <text x="765.0" y="169" text-anchor="middle" fill="#1f2328" font-size="12">copie lisible — prévu</text>
+  <text x="765.0" y="169" text-anchor="middle" fill="#1f2328" font-size="12">copie lisible</text>
   <rect x="660" y="200" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.04" stroke="#4b8501" stroke-width="1.5" stroke-dasharray="6 4"/>
   <text x="765.0" y="226" text-anchor="middle" fill="#1f2328" font-weight="bold">Stockage S3</text>
   <text x="765.0" y="244" text-anchor="middle" fill="#1f2328" font-size="12">sauvegarde et partage — prévu</text>
   <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
   <line x1="600" y1="80" x2="657" y2="80" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
   <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
-  <line x1="600" y1="155" x2="657" y2="155" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)" stroke-dasharray="6 4"/>
+  <line x1="600" y1="155" x2="657" y2="155" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
   <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
   <line x1="600" y1="230" x2="657" y2="230" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)" stroke-dasharray="6 4"/>
   <text x="295.0" y="364" text-anchor="middle" fill="#7764d8">Services qu’il interroge</text>

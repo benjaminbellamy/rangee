@@ -88,7 +88,6 @@
  "the photos you chose": "de gekozen foto’s",
  "publish": "publiceren",
  "Second drive or NAS": "Tweede schijf of NAS",
- "readable copy — planned": "leesbare kopie — gepland",
  "Online storage": "Online opslag",
  "encrypted backup — planned": "versleutelde back-up — gepland",
  "Commons, Pixelfed — planned": "Commons, Pixelfed — gepland",
@@ -124,5 +123,8 @@
  "sha256sum, sqlite3, exiftool": "sha256sum, sqlite3, exiftool",
  "read a folder without rangée": "een map lezen zonder rangée",
  "Three copies, on two kinds of storage, one of them elsewhere: the 3-2-1 rule.": "Drie kopieën, op twee soorten opslag, waarvan één elders: de 3-2-1-regel.",
- "3-2-1": "3-2-1"
+ "3-2-1": "3-2-1",
+ "readable copy": "leesbare kopie",
+ "readable copy,": "leesbare kopie,",
+ "synced when you ask": "op verzoek gesynchroniseerd"
 }

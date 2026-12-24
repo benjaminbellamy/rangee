@@ -8,6 +8,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Words used here](#words-used-here)
 - [A typical workflow](#a-typical-workflow)
 - [Choosing the working drive](#choosing-the-working-drive)
+- [Copies of the working drive](#copies-of-the-working-drive)
 - [Importing](#importing)
 - [Tasks, and quitting while they run](#tasks-and-quitting-while-they-run)
 - [Browsing](#browsing)
@@ -127,6 +128,39 @@ the publishing place once one is set.
   rangée tells which computer and since when, and asks before using it
   anyway. This keeps two computers from working on the same network drive
   at once.
+
+## Copies of the working drive
+
+A copy is a second drive, or a folder on a NAS, that holds the same library
+as the working drive: the same folders, readable without rangée like the
+first. Nothing moves between the two by itself: you ask for each sync.
+
+- **Make a synced copy…**, on the home page, asks for an empty folder. It
+  becomes a copy of the active working drive, and the first sync starts at
+  once.
+- The card of a copy is titled **Synced working drive**. It tells what a
+  sync would do: files to bring, files to move to the trash, things said of
+  photos to carry; or that it is the same as the active working drive.
+- The round sync button on that card, or its right-click menu, starts a
+  sync. It runs as a task, shows its progress and can be stopped; what is
+  left is done the next time.
+
+What a sync does:
+
+- It brings to each copy the files the other has more. Every file is read
+  back and compared with its checksum.
+- A photo thrown away on one copy goes to the trash of the other, from
+  where it can be taken back.
+- What is said of a photo goes to the other copy: stars, label, texts and
+  keywords; its mark; its position; the names of faces. When both copies
+  changed the same kind of thing, the later one stays; two different kinds
+  are both kept.
+- What was worked out (quality, faces, captions) and where photos were
+  published is carried too.
+- A copy marked as in use by another computer is not synced.
+
+Not carried yet: what is in the trash, the files other software writes
+beside the photos, and edited copies.
 
 ## Importing
 
@@ -713,10 +747,7 @@ installed.
 
 These are planned and not built:
 
-- Keeping a second drive or a network folder in step with the working
-  drive.
 - An encrypted backup to online storage.
 - Publishing to Wikimedia Commons and Pixelfed.
 - Sorting keywords in a tree.
-- A lens list under each camera.
 - Scripts, and letting an assistant drive rangée.

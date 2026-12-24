@@ -8,6 +8,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Gebruikte woorden](#gebruikte-woorden)
 - [Een typische werkwijze](#een-typische-werkwijze)
 - [De werkschijf kiezen](#de-werkschijf-kiezen)
+- [Kopieën van de werkschijf](#kopieën-van-de-werkschijf)
 - [Importeren](#importeren)
 - [Taken, en afsluiten terwijl ze lopen](#taken-en-afsluiten-terwijl-ze-lopen)
 - [Bladeren](#bladeren)
@@ -133,6 +134,42 @@ en de publicatieplaats zodra er een is ingesteld.
   gemarkeerd, wordt niet vanzelf geopend: rangée zegt welke computer en
   sinds wanneer, en vraagt het voordat de schijf toch wordt gebruikt. Zo
   kunnen twee computers niet tegelijk op dezelfde netwerkschijf werken.
+
+## Kopieën van de werkschijf
+
+Een kopie is een tweede schijf, of een map op een NAS, die dezelfde
+bibliotheek bevat als de werkschijf: dezelfde mappen, leesbaar zonder rangée
+zoals de eerste. Niets gaat vanzelf van de ene naar de andere: u vraagt om
+elke synchronisatie.
+
+- **Gesynchroniseerde kopie maken…**, op de startpagina, vraagt om een lege
+  map. Die wordt een kopie van de actieve werkschijf, en de eerste
+  synchronisatie begint meteen.
+- De kaart van een kopie heet **Gesynchroniseerde werkschijf**. Ze zegt wat
+  een synchronisatie zou doen: bestanden over te brengen, bestanden naar de
+  prullenbak te verplaatsen, dingen over foto’s gezegd om over te nemen; of
+  dat ze gelijk is aan de actieve werkschijf.
+- De ronde synchronisatieknop op die kaart, of haar rechtsklikmenu, start
+  een synchronisatie. Ze loopt als een taak, toont haar voortgang en kan
+  worden gestopt; de rest gebeurt de volgende keer.
+
+Wat een synchronisatie doet:
+
+- Ze brengt naar elke kopie de bestanden die de andere meer heeft. Elk
+  bestand wordt teruggelezen en met zijn controlesom vergeleken.
+- Een foto die op de ene kopie is weggegooid, gaat naar de prullenbak van
+  de andere, waar ze kan worden teruggehaald.
+- Wat over een foto is gezegd gaat naar de andere kopie: sterren, label,
+  teksten en trefwoorden; haar markering; haar positie; de namen van
+  gezichten. Als beide kopieën hetzelfde soort ding hebben gewijzigd, blijft
+  het latere; twee verschillende soorten blijven allebei.
+- Wat is berekend (kwaliteit, gezichten, bijschriften) en waar foto’s zijn
+  gepubliceerd, wordt ook overgenomen.
+- Een kopie die is gemarkeerd als in gebruik door een andere computer wordt
+  niet gesynchroniseerd.
+
+Nog niet overgenomen: de inhoud van de prullenbak, de bestanden die andere
+software naast de foto’s schrijft, en bewerkte kopieën.
 
 ## Importeren
 
@@ -763,9 +800,7 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
-- Een tweede schijf of een netwerkmap gelijk houden met de werkschijf.
 - Een versleutelde back-up naar online opslag.
 - Publiceren naar Wikimedia Commons en Pixelfed.
 - Trefwoorden in een boom ordenen.
-- Een lijst met objectieven onder elke camera.
 - Scripts, en rangée door een assistent laten bedienen.

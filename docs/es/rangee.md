@@ -8,6 +8,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Palabras que se usan aquí](#palabras-que-se-usan-aquí)
 - [Un flujo de trabajo típico](#un-flujo-de-trabajo-típico)
 - [Elegir la unidad de trabajo](#elegir-la-unidad-de-trabajo)
+- [Copias de la unidad de trabajo](#copias-de-la-unidad-de-trabajo)
 - [Importar](#importar)
 - [Las tareas, y salir mientras están en curso](#las-tareas-y-salir-mientras-están-en-curso)
 - [Explorar](#explorar)
@@ -131,6 +132,41 @@ conectados, y el lugar de publicación una vez configurado.
   rangée dice qué equipo y desde cuándo, y pregunta antes de usarla de
   todos modos. Así se evita que dos equipos trabajen a la vez en la misma
   unidad de red.
+
+## Copias de la unidad de trabajo
+
+Una copia es una segunda unidad, o una carpeta en un NAS, que contiene la
+misma biblioteca que la unidad de trabajo: las mismas carpetas, legibles sin
+rangée como las primeras. Nada pasa de una a otra por sí solo: tú pides cada
+sincronización.
+
+- **Hacer una copia sincronizada…**, en la página de inicio, pide una
+  carpeta vacía. Pasa a ser una copia de la unidad de trabajo activa, y la
+  primera sincronización empieza enseguida.
+- La tarjeta de una copia se titula **Unidad de trabajo sincronizada**. Dice
+  lo que haría una sincronización: archivos por traer, archivos por mover a
+  la papelera, cosas dichas de las fotos por llevar; o que es igual que la
+  unidad de trabajo activa.
+- El botón redondo de sincronización de esa tarjeta, o su menú del clic
+  derecho, inicia una sincronización. Funciona como una tarea, muestra su
+  avance y se puede detener; lo que queda se hace la próxima vez.
+
+Lo que hace una sincronización:
+
+- Lleva a cada copia los archivos que la otra tiene de más. Cada archivo se
+  vuelve a leer y se compara con su suma de comprobación.
+- Una foto tirada en una copia va a la papelera de la otra, de donde se
+  puede recuperar.
+- Lo que se dice de una foto pasa a la otra copia: estrellas, etiqueta,
+  textos y palabras clave; su marca; su posición; los nombres de las caras.
+  Cuando las dos copias cambiaron el mismo tipo de cosa, queda la más
+  reciente; dos tipos distintos se conservan ambos.
+- Lo que se calculó (calidad, caras, pies de foto) y dónde se publicaron las
+  fotos también se lleva.
+- Una copia marcada como en uso por otro ordenador no se sincroniza.
+
+Aún no se lleva: el contenido de la papelera, los archivos que otros
+programas escriben junto a las fotos, y las copias editadas.
 
 ## Importar
 
@@ -756,10 +792,7 @@ instalado.
 
 Esto está previsto y no está hecho:
 
-- Mantener una segunda unidad o una carpeta de red al día con la unidad de
-  trabajo.
 - Una copia de seguridad cifrada en un almacenamiento en línea.
 - Publicar en Wikimedia Commons y Pixelfed.
 - Ordenar las palabras clave en un árbol.
-- Una lista de objetivos bajo cada cámara.
 - Scripts, y dejar que un asistente maneje rangée.

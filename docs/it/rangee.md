@@ -8,6 +8,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Le parole usate qui](#le-parole-usate-qui)
 - [Un flusso di lavoro tipico](#un-flusso-di-lavoro-tipico)
 - [Scegliere l'unità di lavoro](#scegliere-lunità-di-lavoro)
+- [Copie dell'unità di lavoro](#copie-dellunità-di-lavoro)
 - [Importare](#importare)
 - [Le attività, e uscire mentre sono in corso](#le-attività-e-uscire-mentre-sono-in-corso)
 - [Sfogliare](#sfogliare)
@@ -133,6 +134,42 @@ collegate e il luogo di pubblicazione, una volta impostato.
   aperta automaticamente: rangée dice quale computer e da quando, e chiede
   prima di usarla comunque. Così due computer non lavorano sulla stessa
   unità di rete nello stesso momento.
+
+## Copie dell'unità di lavoro
+
+Una copia è una seconda unità, o una cartella su un NAS, che contiene la
+stessa libreria dell'unità di lavoro: le stesse cartelle, leggibili senza
+rangée come le prime. Nulla passa dall'una all'altra da solo: sei tu a
+chiedere ogni sincronizzazione.
+
+- **Fai una copia sincronizzata…**, nella pagina iniziale, chiede una
+  cartella vuota. Diventa una copia dell'unità di lavoro attiva, e la prima
+  sincronizzazione parte subito.
+- La scheda di una copia si intitola **Unità di lavoro sincronizzata**. Dice
+  che cosa farebbe una sincronizzazione: file da portare, file da spostare
+  nel cestino, cose dette delle foto da riportare; oppure che è uguale
+  all'unità di lavoro attiva.
+- Il pulsante rotondo di sincronizzazione di quella scheda, o il suo menu
+  del clic destro, avvia una sincronizzazione. Gira come un'attività, mostra
+  l'avanzamento e si può fermare; il resto viene fatto la volta dopo.
+
+Che cosa fa una sincronizzazione:
+
+- Porta a ogni copia i file che l'altra ha in più. Ogni file viene riletto e
+  confrontato con il suo checksum.
+- Una foto buttata su una copia va nel cestino dell'altra, da dove si può
+  riprendere.
+- Ciò che si dice di una foto passa all'altra copia: stelle, etichetta,
+  testi e parole chiave; il suo segno; la sua posizione; i nomi dei volti.
+  Quando le due copie hanno cambiato lo stesso tipo di cosa, resta la più
+  recente; due tipi diversi sono conservati entrambi.
+- Ciò che è stato calcolato (qualità, volti, didascalie) e dove le foto sono
+  state pubblicate viene riportato anch'esso.
+- Una copia segnata come in uso da un altro computer non viene
+  sincronizzata.
+
+Non ancora riportato: il contenuto del cestino, i file che altri programmi
+scrivono accanto alle foto, e le copie modificate.
 
 ## Importare
 
@@ -759,10 +796,7 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
-- Tenere una seconda unità o una cartella di rete allineata all'unità di
-  lavoro.
 - Un backup cifrato su uno spazio di archiviazione online.
 - La pubblicazione su Wikimedia Commons e Pixelfed.
 - L'ordinamento delle parole chiave in un albero.
-- Un elenco degli obiettivi sotto ogni fotocamera.
 - Gli script, e la possibilità di far guidare rangée da un assistente.

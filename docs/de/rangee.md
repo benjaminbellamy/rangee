@@ -8,6 +8,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Hier verwendete Begriffe](#hier-verwendete-begriffe)
 - [Ein typischer Arbeitsablauf](#ein-typischer-arbeitsablauf)
 - [Das Arbeitslaufwerk wählen](#das-arbeitslaufwerk-wählen)
+- [Kopien des Arbeitslaufwerks](#kopien-des-arbeitslaufwerks)
 - [Importieren](#importieren)
 - [Aufgaben, und Beenden, während sie laufen](#aufgaben-und-beenden-während-sie-laufen)
 - [Fotos durchsehen](#fotos-durchsehen)
@@ -141,6 +142,42 @@ eingerichtet ist.
   Rechner es ist und seit wann, und fragt, bevor es das Laufwerk trotzdem
   verwendet. So arbeiten nie zwei Rechner gleichzeitig auf demselben
   Netzlaufwerk.
+
+## Kopien des Arbeitslaufwerks
+
+Eine Kopie ist ein zweites Laufwerk oder ein Ordner auf einem NAS, der
+dieselbe Bibliothek enthält wie das Arbeitslaufwerk: dieselben Ordner, ohne
+rangée lesbar wie die ersten. Nichts wandert von selbst zwischen beiden: Sie
+stoßen jede Synchronisierung an.
+
+- **Synchronisierte Kopie anlegen…** auf der Startseite fragt nach einem
+  leeren Ordner. Er wird zu einer Kopie des aktiven Arbeitslaufwerks, und
+  die erste Synchronisierung beginnt sofort.
+- Die Karte einer Kopie heißt **Synchronisiertes Arbeitslaufwerk**. Sie
+  sagt, was eine Synchronisierung täte: Dateien zu übertragen, Dateien in
+  den Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass
+  sie dem aktiven Arbeitslaufwerk gleicht.
+- Der runde Synchronisierknopf auf dieser Karte oder ihr Rechtsklick-Menü
+  startet eine Synchronisierung. Sie läuft als Aufgabe, zeigt ihren
+  Fortschritt und lässt sich anhalten; der Rest folgt beim nächsten Mal.
+
+Was eine Synchronisierung tut:
+
+- Sie bringt jeder Kopie die Dateien, die die andere mehr hat. Jede Datei
+  wird zurückgelesen und mit ihrer Prüfsumme verglichen.
+- Ein Foto, das auf einer Kopie weggeworfen wurde, kommt in den Papierkorb
+  der anderen, aus dem es zurückgeholt werden kann.
+- Was über ein Foto gesagt wird, geht zur anderen Kopie: Sterne,
+  Markierung, Texte und Stichwörter; sein Merkzeichen; seine Position; die
+  Namen der Gesichter. Haben beide Kopien dieselbe Art von Angabe geändert,
+  bleibt die spätere; zwei verschiedene Arten bleiben beide erhalten.
+- Was berechnet wurde (Qualität, Gesichter, Bildtexte) und wo Fotos
+  veröffentlicht wurden, wird ebenfalls übernommen.
+- Eine Kopie, die als von einem anderen Rechner in Gebrauch markiert ist,
+  wird nicht synchronisiert.
+
+Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere
+Software neben die Fotos schreibt, und bearbeitete Kopien.
 
 ## Importieren
 
@@ -791,11 +828,8 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
-- Ein zweites Laufwerk oder einen Netzwerkordner mit dem Arbeitslaufwerk
-  im Gleichstand halten.
 - Eine verschlüsselte Sicherung in einem Online-Speicher.
 - Veröffentlichen auf Wikimedia Commons und Pixelfed.
 - Stichwörter in einem Baum ordnen.
-- Eine Objektivliste unter jeder Kamera.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu
   lassen.

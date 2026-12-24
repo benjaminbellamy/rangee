@@ -137,6 +137,8 @@ To build:
   and libclang with its own headers, which the build uses to read it (on
   Ubuntu, `libclang-common-21-dev` was missing).
 - SQLite (`libsqlite3-dev`), for the databases.
+- GStreamer (`libgstreamer1.0-dev` and `libgstreamer-plugins-base1.0-dev`),
+  to read the first frame of videos.
 - `msgfmt`, from `gettext`, which compiles the translations, and
   `glib-compile-resources`, which comes with the GTK development files.
 

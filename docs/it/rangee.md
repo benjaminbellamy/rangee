@@ -39,7 +39,7 @@ computer, senza account e senza abbonamento.
 La condivisione di un album tramite un link, e il backup, sono previsti su
 uno spazio compatibile S3 che affitti o gestisci tu; nessuno dei due è
 ancora fatto. Con l'unità di lavoro, un secondo disco o un NAS, e quello
-spazio altrove, le tue foto seguiranno la regola 3-2-1: tre copie, su due
+spazio altrove, le tue foto seguiranno la [regola 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre copie, su due
 tipi di supporto, una delle quali fuori casa.
 
 rangée prende le foto da una scheda di memoria, da un telefono o da una

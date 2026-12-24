@@ -40,7 +40,7 @@ Compartir un álbum mediante un enlace, y la copia de seguridad, están
 previstos sobre un almacenamiento compatible con S3 que alquilas o gestionas
 tú; ninguno de los dos está hecho todavía. Con la unidad de trabajo, un
 segundo disco o un NAS, y ese almacenamiento en otro lugar, tus fotos
-seguirán la regla 3-2-1: tres copias, en dos tipos de soporte, una de ellas
+seguirán la [regla 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias, en dos tipos de soporte, una de ellas
 fuera de casa.
 
 rangée saca las fotos de una tarjeta de memoria, un teléfono o una cámara,

@@ -23,7 +23,7 @@ lets you sort, annotate, find and share them.
 - **Local first.** Your photos live on a drive of yours. rangée needs no
   account, no subscription and no server to file, browse, sort and
   annotate them.
-- **Three copies, two kinds of storage, one elsewhere.** The 3-2-1 rule:
+- **Three copies, two kinds of storage, one elsewhere.** The [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule):
   the working drive, a second drive or a NAS holding a readable copy, and
   an encrypted backup on S3-compatible storage that you rent or run
   yourself. The copy is synced when you ask; the backup is planned, not

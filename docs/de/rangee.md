@@ -39,7 +39,7 @@ eigenen Rechner läuft, ohne Konto und ohne Abonnement.
 Das Teilen eines Albums per Link und das Backup sind auf S3-kompatiblem
 Speicher geplant, den Sie mieten oder selbst betreiben; beides ist noch
 nicht gebaut. Mit dem Arbeitslaufwerk, einer zweiten Platte oder einem NAS
-und diesem Speicher anderswo folgen Ihre Fotos dann der 3-2-1-Regel: drei
+und diesem Speicher anderswo folgen Ihre Fotos dann der [3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
 Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
 
 rangée holt die Fotos von einer Speicherkarte, einem Telefon oder einer

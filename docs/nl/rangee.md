@@ -39,7 +39,7 @@ computer draait, zonder account en zonder abonnement.
 Een album delen via een link, en de back-up, zijn gepland op
 S3-compatibele opslag die u huurt of zelf beheert; geen van beide is al
 gebouwd. Met de werkschijf, een tweede schijf of een NAS, en die opslag
-elders, volgen uw foto’s dan de 3-2-1-regel: drie kopieën, op twee soorten
+elders, volgen uw foto’s dan de [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie kopieën, op twee soorten
 opslag, waarvan één buitenshuis.
 
 rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera,

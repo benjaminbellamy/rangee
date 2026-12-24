@@ -39,7 +39,7 @@ computer, with no account and no subscription.
 Sharing an album by a link, and backing up, are planned on S3-compatible
 storage that you rent or run yourself; neither is built yet. With the
 working drive, a second drive or a NAS, and that storage elsewhere, your
-photos will follow the 3-2-1 rule: three copies, on two kinds of storage,
+photos will follow the [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies, on two kinds of storage,
 one of them away from home.
 
 rangée takes the photos out of a memory card, a phone or a camera, puts them

@@ -42,7 +42,7 @@ qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 Le partage d’un album par un lien, et la sauvegarde, sont prévus sur un
 stockage compatible S3 que vous louez ou hébergez vous-même ; ni l’un ni
 l’autre n’est encore fait. Avec le disque de travail, un second disque ou un
-NAS, et ce stockage ailleurs, vos photos suivront la règle 3-2-1 : trois
+NAS, et ce stockage ailleurs, vos photos suivront la [règle 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois
 copies, sur deux sortes de supports, dont une hors de chez vous.
 
 rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil

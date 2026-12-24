@@ -373,7 +373,7 @@ nitidez de sus ojos y la amplitud de su sonrisa. Después, las fotos de un
 recibe 5.
 
 - Estas estrellas se dibujan como cinco, primero llenas y luego huecas
-  (★★★★☆). Ceden el paso a las estrellas que pones tú, que se dibujan sin
+  (✦✦✦✦✧). Ceden el paso a las estrellas que pones tú, que se dibujan sin
   las huecas (★★★★).
 - Las fotos de un mismo álbum cuyas imágenes casi coinciden forman un
   grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).

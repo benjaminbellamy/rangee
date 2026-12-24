@@ -375,7 +375,7 @@ een album worden daarna met elkaar vergeleken en krijgen 1 tot 5 sterren,
 de beste altijd 5.
 
 - Deze sterren worden als vijf sterren getekend, eerst gevuld en dan hol
-  (★★★★☆). Ze wijken voor de sterren die u geeft, die zonder de holle
+  (✦✦✦✦✧). Ze wijken voor de sterren die u geeft, die zonder de holle
   worden getekend (★★★★).
 - Foto’s van één album waarvan de afbeeldingen bijna gelijk zijn, vormen
   een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn

@@ -374,7 +374,7 @@ quanto sono nitidi i suoi occhi e quanto è ampio il suo sorriso. Le foto
 di un album vengono poi confrontate tra loro e ricevono da 1 a 5 stelle,
 la migliore sempre 5.
 
-- Queste stelle sono disegnate in cinque, piene poi vuote (★★★★☆). Cedono
+- Queste stelle sono disegnate in cinque, piene poi vuote (✦✦✦✦✧). Cedono
   il posto alle stelle date dall'utente, disegnate senza quelle vuote
   (★★★★).
 - Le foto di uno stesso album le cui immagini quasi coincidono formano un

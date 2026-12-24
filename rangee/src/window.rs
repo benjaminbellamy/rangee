@@ -4136,12 +4136,12 @@ fn label_class(label: Label) -> &'static str {
     }
 }
 
-/// The stars rangée gives a photo by itself: always five, the ones it has
-/// filled and the ones it lacks hollow, so that they are not taken for the
-/// stars the user gives, which are drawn without those they lack.
+/// The stars rangée gives a photo by itself: sparkles, always five, the
+/// ones it has filled and the ones it lacks hollow, so that they are not
+/// taken for the stars the user gives.
 fn own_stars_text(own: u8) -> String {
     let own = usize::from(own.min(MOST_STARS));
-    "★".repeat(own) + &"☆".repeat(usize::from(MOST_STARS) - own)
+    "✦".repeat(own) + &"✧".repeat(usize::from(MOST_STARS) - own)
 }
 
 /// The stars of a photo as shown: those it was given, or failing that
@@ -16103,9 +16103,9 @@ mod tests {
             label,
             ..Annotations::default()
         };
-        assert_eq!(shown_stars(&said(0, None), 4), "★★★★☆");
-        assert_eq!(shown_stars(&said(0, Some(Label::Red)), 2), "★★☆☆☆");
-        assert_eq!(shown_stars(&said(0, None), 5), "★★★★★");
+        assert_eq!(shown_stars(&said(0, None), 4), "✦✦✦✦✧");
+        assert_eq!(shown_stars(&said(0, Some(Label::Red)), 2), "✦✦✧✧✧");
+        assert_eq!(shown_stars(&said(0, None), 5), "✦✦✦✦✦");
         assert_eq!(shown_stars(&said(1, None), 4), "★");
         // A photo not measured is written as before.
         assert_eq!(shown_stars(&said(0, None), 0), "");

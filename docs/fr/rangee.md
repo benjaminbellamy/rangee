@@ -370,7 +370,7 @@ netteté de ses yeux et la largeur de son sourire. Les photos d’un album sont
 ensuite comparées entre elles et reçoivent de 1 à 5 étoiles, la meilleure
 toujours 5.
 
-- Ces étoiles sont dessinées par cinq, pleines puis creuses (★★★★☆). Elles
+- Ces étoiles sont dessinées par cinq, pleines puis creuses (✦✦✦✦✧). Elles
   cèdent la place aux étoiles que vous donnez, dessinées sans les creuses
   (★★★★).
 - Les photos d’un même album dont les images sont presque identiques forment

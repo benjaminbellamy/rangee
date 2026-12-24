@@ -390,7 +390,7 @@ Fotos eines Albums werden dann miteinander verglichen und erhalten 1 bis 5
 Sterne, das beste immer 5.
 
 - Diese Sterne werden zu fünft gezeichnet, erst gefüllte, dann leere
-  (★★★★☆). Sie weichen den Sternen, die Sie vergeben und die ohne die
+  (✦✦✦✦✧). Sie weichen den Sternen, die Sie vergeben und die ohne die
   leeren gezeichnet werden (★★★★).
 - Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
   **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).

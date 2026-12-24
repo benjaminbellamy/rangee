@@ -1,6 +1,8 @@
 //! Sorts the files of a source into what they show: one group per event,
 //! which is what was shot at one place without a long pause.
 
+use std::collections::{BTreeMap, HashMap};
+
 use chrono::{NaiveDate, TimeDelta};
 
 use crate::names::split_extension;
@@ -129,28 +131,40 @@ pub fn borrow_positions(files: &mut [SourceFile], longest: TimeDelta) -> usize {
         )
     };
     // Read before any is given, so that no file borrows a borrowed position.
-    let located: Vec<_> = files
-        .iter()
-        .filter(|file| file.position.is_some())
-        .map(|file| (photo(file), file.dated, file.taken_at, file.position))
-        .collect();
+    // Both hold the first of the files that would do, and are looked up
+    // rather than gone through: a card holds thousands of files.
+    let mut of_photo = HashMap::new();
+    let mut by_time = BTreeMap::new();
+    for (index, file) in files.iter().enumerate() {
+        let Some(position) = file.position else {
+            continue;
+        };
+        of_photo.entry(photo(file)).or_insert(position);
+        if file.dated {
+            by_time.entry(file.taken_at).or_insert((index, position));
+        }
+    }
     let mut borrowed = 0;
     for file in files.iter_mut().filter(|file| file.position.is_none()) {
-        let same_photo = photo(file);
-        if let Some((_, _, _, position)) = located.iter().find(|(other, ..)| *other == same_photo) {
-            file.position = *position;
+        if let Some(position) = of_photo.get(&photo(file)) {
+            file.position = Some(*position);
             continue;
         }
         if !file.dated {
             continue;
         }
-        let apart = |taken_at: &chrono::NaiveDateTime| (*taken_at - file.taken_at).abs();
-        if let Some((_, _, _, position)) = located
-            .iter()
-            .filter(|(_, dated, taken_at, _)| *dated && apart(taken_at) <= longest)
-            .min_by_key(|(_, _, taken_at, _)| apart(taken_at))
-        {
-            file.position = *position;
+        let before = by_time.range(..=file.taken_at).next_back();
+        let after = by_time.range(file.taken_at..).next();
+        let nearest = before
+            .into_iter()
+            .chain(after)
+            .map(|(taken_at, (index, position))| {
+                ((*taken_at - file.taken_at).abs(), *index, *position)
+            })
+            .filter(|(apart, ..)| *apart <= longest)
+            .min_by_key(|(apart, index, _)| (*apart, *index));
+        if let Some((_, _, position)) = nearest {
+            file.position = Some(position);
             file.position_borrowed = true;
             borrowed += 1;
         }
@@ -203,6 +217,59 @@ mod tests {
             .iter()
             .map(|file| (file.position, file.position_borrowed))
             .collect()
+    }
+
+    /// Goes through every file for each, which is plain and far too slow.
+    fn borrowed_the_plain_way(files: &[SourceFile], longest: TimeDelta) -> Vec<SourceFile> {
+        let located: Vec<&SourceFile> = files.iter().filter(|f| f.position.is_some()).collect();
+        let mut wanted = files.to_vec();
+        for file in wanted.iter_mut().filter(|file| file.position.is_none()) {
+            let stem = |file: &SourceFile| split_extension(&file.name).0.to_lowercase();
+            if let Some(same) = located.iter().find(|other| stem(other) == stem(file)) {
+                file.position = same.position;
+                continue;
+            }
+            let apart = |other: &&&SourceFile| (other.taken_at - file.taken_at).abs();
+            let nearest = located
+                .iter()
+                .filter(|other| file.dated && other.dated && apart(other) <= longest)
+                .min_by_key(apart);
+            file.position_borrowed = nearest.is_some();
+            file.position = nearest.and_then(|other| other.position);
+        }
+        wanted
+    }
+
+    #[test]
+    fn looking_positions_up_gives_what_comparing_every_file_gives() {
+        // Numbers without order, the same at each run.
+        let mut number = 7u64;
+        let mut draw = |below: u64| {
+            number = number
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1);
+            (number >> 33) % below
+        };
+        for _ in 0..40 {
+            let mut files: Vec<SourceFile> = (0..60)
+                .map(|n| {
+                    // Few minutes, so that many are as near as one another.
+                    let when = format!("2026-08-12 {:02}:{:02}", 8 + draw(4), draw(6) * 10);
+                    let extension = ["JPG", "RAF"][draw(2) as usize];
+                    let position = (draw(3) == 0).then_some((n as f64, 1.0));
+                    let mut file =
+                        file(&format!("DSCF{:04}.{extension}", draw(50)), &when, position);
+                    file.dated = draw(8) != 0;
+                    file.path = PathBuf::from("DCIM").join(&file.name);
+                    file
+                })
+                .collect();
+            let longest = TimeDelta::minutes(20);
+            let wanted = borrowed_the_plain_way(&files, longest);
+            let count = wanted.iter().filter(|file| file.position_borrowed).count();
+            assert_eq!(borrow_positions(&mut files, longest), count);
+            assert_eq!(whereabouts(&files), whereabouts(&wanted));
+        }
     }
 
     #[test]

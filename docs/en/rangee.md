@@ -548,6 +548,86 @@ cd "2026/2026-06 Concert Paris/.rangee"
 sha256sum -c SHA256SUMS
 ```
 
+Every folder can be read with common tools. All the commands below are run
+from the photo folder; none of them writes anything.
+
+List the files with their size, their checksum and when they were
+imported. The database is a SQLite file:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT name, size, sha256, imported_at FROM files ORDER BY name"
+```
+
+List the photos by the time they were taken, with where:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"
+```
+
+Stars, colour label, title and caption of the photos with four stars or
+more, then the keywords of each photo:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, a.stars, a.label, a.title, a.caption FROM annotations a JOIN photos p ON p.id = a.photo_id WHERE a.stars >= 4"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, group_concat(k.word, ', ') FROM keywords k JOIN photos p ON p.id = k.photo_id GROUP BY p.stem"
+```
+
+Camera, lens and settings of each photo:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, h.camera, h.lens, h.focal_length, h.aperture, h.exposure_time, h.iso FROM how_taken h JOIN photos p ON p.id = h.photo_id"
+```
+
+Who is on each photo, and what a model wrote of it:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person <> ''"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
+```
+
+Sharpness and burnt or blocked areas, the least sharp first:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"
+```
+
+Where each photo was published:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"
+```
+
+What is in the trash of the folder, and since when. The files themselves
+are in `.rangee/trash/`:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT name, trashed_at FROM trashed ORDER BY name"
+ls .rangee/trash
+```
+
+Write the small picture of every photo as JPEG files in `/tmp/small`:
+
+```
+mkdir -p /tmp/small
+sqlite3 -readonly .rangee/thumbs.db "SELECT writefile('/tmp/small/' || stem || '.jpg', jpeg) FROM thumbs"
+```
+
+What is said of a photo is also in its XMP file, which any software that
+reads XMP shows. With ExifTool:
+
+```
+exiftool -Rating -Label -Title -Description -Subject -PersonInImage *.xmp
+```
+
+What the photos themselves say, for a whole folder:
+
+```
+exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
+```
+
+Do not change `folder.db` by hand while Rangée runs. Rangée records what
+it knows there; the photos and the XMP files never depend on it.
+
 The `.rangee` folder at the root of the drive holds an index of all
 folders. It is only a copy: Rangée rebuilds it from the folders when they
 differ.

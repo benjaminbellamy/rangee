@@ -592,6 +592,86 @@ cd "2026/2026-06 Concert Paris/.rangee"
 sha256sum -c SHA256SUMS
 ```
 
+Elke map is te lezen met gangbare hulpmiddelen. Alle opdrachten hieronder
+worden vanuit de fotomap uitgevoerd; geen ervan schrijft iets.
+
+De bestanden tonen met hun grootte, hun controlesom en wanneer ze zijn
+geïmporteerd. De database is een SQLite-bestand:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT name, size, sha256, imported_at FROM files ORDER BY name"
+```
+
+De foto’s tonen op het moment van opname, met de plaats:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"
+```
+
+Sterren, kleurlabel, titel en bijschrift van de foto’s met vier sterren of
+meer, daarna de trefwoorden van elke foto:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, a.stars, a.label, a.title, a.caption FROM annotations a JOIN photos p ON p.id = a.photo_id WHERE a.stars >= 4"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, group_concat(k.word, ', ') FROM keywords k JOIN photos p ON p.id = k.photo_id GROUP BY p.stem"
+```
+
+Camera, objectief en instellingen van elke foto:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, h.camera, h.lens, h.focal_length, h.aperture, h.exposure_time, h.iso FROM how_taken h JOIN photos p ON p.id = h.photo_id"
+```
+
+Wie er op elke foto staat, en wat een model erover schreef:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person <> ''"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
+```
+
+Scherpte en uitgebeten of dichtgelopen delen, de minst scherpe eerst:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"
+```
+
+Waar elke foto is gepubliceerd:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"
+```
+
+Wat er in de prullenbak van de map zit, en sinds wanneer. De bestanden
+zelf staan in `.rangee/trash/`:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT name, trashed_at FROM trashed ORDER BY name"
+ls .rangee/trash
+```
+
+Het voorbeeld van elke foto als JPEG-bestanden in `/tmp/small` schrijven:
+
+```
+mkdir -p /tmp/small
+sqlite3 -readonly .rangee/thumbs.db "SELECT writefile('/tmp/small/' || stem || '.jpg', jpeg) FROM thumbs"
+```
+
+Wat over een foto is gezegd staat ook in haar XMP-bestand, dat elk
+programma dat XMP leest toont. Met ExifTool:
+
+```
+exiftool -Rating -Label -Title -Description -Subject -PersonInImage *.xmp
+```
+
+Wat de foto’s zelf zeggen, voor een hele map:
+
+```
+exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
+```
+
+Wijzig `folder.db` niet met de hand terwijl Rangée draait. Rangée houdt
+daar bij wat het weet; de foto’s en de XMP-bestanden hangen er nooit van af.
+
 De map `.rangee` in de hoofdmap van de schijf bevat een index van alle
 mappen. Het is slechts een kopie: Rangée bouwt die opnieuw op uit de mappen
 wanneer ze afwijken.

@@ -52,7 +52,9 @@ The interface is in English, French, Spanish, German, Italian and Dutch.
 
 [docs/en/rangee.md](docs/en/rangee.md) explains what Rangée is for, a
 typical workflow, every feature, how photos are filed on the drive, what
-goes over the network, and what works in which package.
+goes over the network, and what works in which package. Its part "Without
+Rangée" lists the commands that read a photo folder with common tools
+(`sha256sum`, `sqlite3`, `exiftool`), no Rangée needed.
 
 It is also written in [German](docs/de/rangee.md),
 [Spanish](docs/es/rangee.md), [French](docs/fr/rangee.md),

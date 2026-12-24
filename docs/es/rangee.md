@@ -586,6 +586,86 @@ cd "2026/2026-06 Concert Paris/.rangee"
 sha256sum -c SHA256SUMS
 ```
 
+Cada carpeta se lee con herramientas corrientes. Todos los comandos de
+abajo se ejecutan desde la carpeta de fotos; ninguno escribe nada.
+
+Listar los archivos con su tamaño, su suma de comprobación y cuándo se
+importaron. La base de datos es un archivo SQLite:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT name, size, sha256, imported_at FROM files ORDER BY name"
+```
+
+Listar las fotos por la hora en que se tomaron, con el lugar:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"
+```
+
+Estrellas, etiqueta de color, título y pie de foto de las fotos con cuatro
+estrellas o más, y luego las palabras clave de cada foto:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, a.stars, a.label, a.title, a.caption FROM annotations a JOIN photos p ON p.id = a.photo_id WHERE a.stars >= 4"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, group_concat(k.word, ', ') FROM keywords k JOIN photos p ON p.id = k.photo_id GROUP BY p.stem"
+```
+
+Cámara, objetivo y ajustes de cada foto:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, h.camera, h.lens, h.focal_length, h.aperture, h.exposure_time, h.iso FROM how_taken h JOIN photos p ON p.id = h.photo_id"
+```
+
+Quién sale en cada foto, y lo que un modelo escribió de ella:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person <> ''"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
+```
+
+Nitidez y zonas quemadas o empastadas, la menos nítida primero:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"
+```
+
+Dónde se publicó cada foto:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"
+```
+
+Lo que hay en la papelera de la carpeta, y desde cuándo. Los archivos
+están en `.rangee/trash/`:
+
+```
+sqlite3 -readonly .rangee/folder.db "SELECT name, trashed_at FROM trashed ORDER BY name"
+ls .rangee/trash
+```
+
+Escribir la miniatura de cada foto como archivos JPEG en `/tmp/small`:
+
+```
+mkdir -p /tmp/small
+sqlite3 -readonly .rangee/thumbs.db "SELECT writefile('/tmp/small/' || stem || '.jpg', jpeg) FROM thumbs"
+```
+
+Lo que se dice de una foto está también en su archivo XMP, que muestra
+cualquier programa que lea XMP. Con ExifTool:
+
+```
+exiftool -Rating -Label -Title -Description -Subject -PersonInImage *.xmp
+```
+
+Lo que dicen las propias fotos, para toda una carpeta:
+
+```
+exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
+```
+
+No cambies `folder.db` a mano mientras Rangée está en marcha. Rangée anota
+ahí lo que sabe; las fotos y los archivos XMP nunca dependen de él.
+
 La carpeta `.rangee` de la raíz de la unidad contiene un índice de todas
 las carpetas. Es solo una copia: Rangée lo reconstruye a partir de las
 carpetas cuando difieren.

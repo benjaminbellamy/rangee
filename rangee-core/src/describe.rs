@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 
 use crate::albums::Change;
 use crate::folder_db::FolderDb;
+use crate::keyword_tree::{Branch, KeywordTree};
 use crate::quality::{Measures, alike_groups};
 use crate::thumbs::{encoded, picture_within};
 use crate::xmp::{Annotations, sidecar_name, write_sidecar};
@@ -40,6 +41,12 @@ const ROOM: u32 = 2048;
 /// The most the model may answer, in tokens: a sentence and ten keywords
 /// take less than half of it, and a model that rambles is cut short.
 const LONGEST_ANSWER: u32 = 256;
+
+/// How many keywords the model is asked to sort at once, and the most it
+/// may then answer, in tokens. Asked about more, it puts most of them in
+/// the branch it began with.
+const SORTED_AT_ONCE: usize = 10;
+const LONGEST_SORTING: u32 = 600;
 
 /// What a model says of a photo.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -240,42 +247,141 @@ impl Describer {
              two words, each different, naming what is visible.",
             self.language
         );
-        let answer: Value = self
-            .agent
-            .post(format!("{}/api/generate", self.address))
-            .send_json(json!({
-                "model": self.model,
-                "prompt": prompt,
-                "images": [base64::engine::general_purpose::STANDARD.encode(jpeg)],
-                "stream": false,
-                "keep_alive": KEPT_READY,
-                "options": {
-                    // The same photo is to give the same words.
-                    "temperature": 0,
-                    "num_ctx": ROOM,
-                    "num_predict": LONGEST_ANSWER
+        let answer = self.ask(json!({
+            "prompt": prompt,
+            "images": [base64::engine::general_purpose::STANDARD.encode(jpeg)],
+            "options": {
+                // The same photo is to give the same words.
+                "temperature": 0,
+                "num_ctx": ROOM,
+                "num_predict": LONGEST_ANSWER
+            },
+            "format": {
+                "type": "object",
+                "properties": {
+                    "caption": { "type": "string" },
+                    // A model that starts repeating keywords does
+                    // not stop by itself.
+                    "keywords": {
+                        "type": "array",
+                        "items": { "type": "string" },
+                        "maxItems": MOST_KEYWORDS
+                    }
                 },
-                "format": {
-                    "type": "object",
-                    "properties": {
-                        "caption": { "type": "string" },
-                        // A model that starts repeating keywords does
-                        // not stop by itself.
-                        "keywords": {
-                            "type": "array",
-                            "items": { "type": "string" },
-                            "maxItems": MOST_KEYWORDS
-                        }
-                    },
-                    "required": ["caption", "keywords"]
-                }
-            }))
+                "required": ["caption", "keywords"]
+            }
+        }))?;
+        Ok(proposal_in(&answer))
+    }
+}
+
+/// Where a model puts a keyword: its branch and its group.
+pub type Placed = (String, Branch, String);
+
+impl Describer {
+    /// Has the model say where these keywords go in the tree, some at a
+    /// time; `sorted` is handed each lot, and how many are done. The model
+    /// chooses among the groups every branch has and those of `tree`. Tells
+    /// whether all were sorted rather than stopped.
+    pub fn sort_keywords(
+        &self,
+        words: &[String],
+        tree: &KeywordTree,
+        cancel: &AtomicBool,
+        sorted: &mut dyn FnMut(usize, &[Placed]) -> Result<()>,
+    ) -> Result<bool> {
+        let mut choices: Vec<(String, (Branch, String))> = Vec::new();
+        let mut told = String::new();
+        for branch in Branch::ALL {
+            let first = branch.first_groups();
+            let made = tree
+                .groups(branch)
+                .into_iter()
+                .filter(|group| !first.iter().any(|(known, _)| known == group))
+                .map(|group| (group, ""));
+            for (group, examples) in first.iter().copied().chain(made) {
+                let choice = match group {
+                    "" => branch.as_str().to_string(),
+                    _ => format!("{}/{group}", branch.as_str()),
+                };
+                told.push_str(&format!("{choice}: {examples}\n"));
+                choices.push((choice, (branch, group.to_string())));
+            }
+        }
+        for (lot, done) in words.chunks(SORTED_AT_ONCE).zip(1..) {
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(false);
+            }
+            let answer = self.ask(sorting_question(lot, &choices, &told))?;
+            let placed = sorting_in(&answer, lot, &choices).map_err(Error::Describing)?;
+            sorted((done * SORTED_AT_ONCE).min(words.len()), &placed)?;
+        }
+        Ok(true)
+    }
+
+    /// Asks the model something, and waits for its whole answer.
+    fn ask(&self, mut question: Value) -> Result<Value> {
+        question["model"] = json!(self.model);
+        question["stream"] = json!(false);
+        question["keep_alive"] = json!(KEPT_READY);
+        self.agent
+            .post(format!("{}/api/generate", self.address))
+            .send_json(question)
             .map_err(failed)?
             .body_mut()
             .read_json()
-            .map_err(failed)?;
-        Ok(proposal_in(&answer))
+            .map_err(failed)
     }
+}
+
+/// The question about some keywords. Its answer has a line for each, to be
+/// filled with one of the choices: a model left to write the keywords itself
+/// forgets some and loses count.
+fn sorting_question(words: &[String], choices: &[(String, (Branch, String))], told: &str) -> Value {
+    let names: Vec<&str> = choices.iter().map(|(choice, _)| choice.as_str()).collect();
+    let lines: serde_json::Map<String, Value> = words
+        .iter()
+        .map(|word| (word.clone(), json!({ "type": "string", "enum": names })))
+        .collect();
+    json!({
+        "prompt": format!(
+            "Categories:\n{told}\nGive the category of each of these words, as JSON: {}",
+            words.join(", ")
+        ),
+        "options": {
+            "temperature": 0,
+            "num_ctx": ROOM,
+            "num_predict": LONGEST_SORTING
+        },
+        "format": { "type": "object", "properties": lines, "required": words }
+    })
+}
+
+/// Where the model puts each of `words`, in the answer of Ollama; unsorted
+/// for those it left out.
+fn sorting_in(
+    answer: &Value,
+    words: &[String],
+    choices: &[(String, (Branch, String))],
+) -> std::result::Result<Vec<Placed>, String> {
+    let text = answer["response"]
+        .as_str()
+        .ok_or("the answer holds no text of the model")?;
+    let said: Value = serde_json::from_str(text)
+        .map_err(|error| format!("the model did not answer as asked: {error}"))?;
+    Ok(words
+        .iter()
+        .map(|word| {
+            let chosen = said[word.as_str()].as_str();
+            let (branch, group) = choices
+                .iter()
+                .find(|(choice, _)| Some(choice.as_str()) == chosen)
+                .map_or((Branch::Unsorted, String::new()), |(_, place)| {
+                    place.clone()
+                });
+            (word.clone(), branch, group)
+        })
+        .collect())
 }
 
 /// A photo of an album that could not be described, and why.

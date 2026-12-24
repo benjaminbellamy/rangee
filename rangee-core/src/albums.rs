@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use chrono::{Datelike, NaiveDate};
 
@@ -14,7 +15,9 @@ use crate::import::{refuse_case_collision, sort_into_folders};
 use crate::library_db::{AlbumTarget, Discrepancy, DiscrepancyKind, Library};
 use crate::names::{file_part, is_export_of, validate_album_name};
 use crate::thumbs::ThumbStore;
-use crate::xmp::{Annotations, Label, MOST_STARS, read_other_sidecar, sidecar_name, write_sidecar};
+use crate::xmp::{
+    Annotations, Label, MOST_STARS, read_other_sidecar, read_sidecar, sidecar_name, write_sidecar,
+};
 use crate::{Error, Result};
 
 /// Where albums moved to the trash are kept, under the `.rangee` folder of
@@ -605,6 +608,52 @@ impl Library {
         folder.commit()?;
         folder.write_manifest_and_state()?;
         self.refresh_album(album)
+    }
+
+    /// Has the XMP file of each photo that has one of these keywords give
+    /// them with the parents they now have. `on_photo` is told how many are
+    /// done, and of how many. Stopped before the end, it leaves the rest as
+    /// it was.
+    pub fn write_branches(
+        &mut self,
+        words: &[String],
+        cancel: &AtomicBool,
+        on_photo: &mut dyn FnMut(usize, usize),
+    ) -> Result<()> {
+        let mut by_album: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for (album, stem) in self.having_a_keyword(words)? {
+            by_album.entry(album).or_default().push(stem);
+        }
+        let count = by_album.values().map(Vec::len).sum();
+        let mut done = 0;
+        for (path, stems) in by_album {
+            let album = AlbumTarget::from_relative_path(&path).ok_or_else(|| Error::BadValue {
+                path: self.root().to_path_buf(),
+                value: path.clone(),
+            })?;
+            let album_dir = self.existing_album_dir(&album)?;
+            let mut folder = FolderDb::open_or_create(&album_dir)?;
+            folder.begin()?;
+            for stem in &stems {
+                if cancel.load(Ordering::Relaxed) {
+                    break;
+                }
+                let sidecar = album_dir.join(sidecar_name(stem));
+                if let Some(said) = read_sidecar(&sidecar)? {
+                    write_sidecar(&sidecar, &said)?;
+                    folder.take_sidecar(stem)?;
+                }
+                done += 1;
+                on_photo(done, count);
+            }
+            folder.commit()?;
+            folder.write_manifest_and_state()?;
+            self.refresh_album(&album)?;
+            if cancel.load(Ordering::Relaxed) {
+                break;
+            }
+        }
+        Ok(())
     }
 
     /// Takes into what rangée says of photos what the XMP files of other

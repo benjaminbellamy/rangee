@@ -16,6 +16,7 @@ use rangee_core::describe::{
     vision_models,
 };
 use rangee_core::folder_db::FolderDb;
+use rangee_core::keyword_tree::{self, Branch, KeywordTree};
 use rangee_core::library_db::Library;
 use rangee_core::quality::{USUAL_ALIKE_LIMIT, fill_measures};
 use rangee_core::xmp::{read_sidecar, sidecar_name};
@@ -471,4 +472,81 @@ fn erasing_takes_away_what_the_model_wrote_and_keeps_what_was_typed() {
             .is_empty()
     );
     assert_eq!(photos_to_describe(&album, None).unwrap(), all);
+}
+
+#[test]
+fn a_model_sorts_keywords_and_the_files_of_the_photos_follow() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut library, album) = album_of_three(dir.path());
+    let tour = target(2026, 8, "Shoot");
+    let give = |library: &mut Library, stem: &str, words: &[&str]| {
+        let change = Change {
+            add_keywords: stems(words),
+            ..Change::default()
+        };
+        library.annotate(&tour, &stems(&[stem]), &change).unwrap();
+    };
+    give(&mut library, "DSCF0001", &["Chair", "red"]);
+    give(&mut library, "DSCF0002", &["table", "chair"]);
+    let (address, asked) =
+        stand_in(r#"{"Chair": "Object/Furniture", "table": "Object", "never asked": "Mood"}"#);
+    let words: Vec<String> = library
+        .keywords()
+        .unwrap()
+        .into_iter()
+        .map(|(word, _)| word)
+        .collect();
+    let never = AtomicBool::new(false);
+    let root = library.root().to_path_buf();
+
+    let mut told = Vec::new();
+    let all = Describer::new(&address, "seer:1", "English")
+        .sort_keywords(
+            &words,
+            &KeywordTree::default(),
+            &never,
+            &mut |done, placed| {
+                told.push(done);
+                keyword_tree::change(&root, |tree| {
+                    for (word, branch, group) in placed {
+                        tree.put(word, *branch, group, false);
+                    }
+                })
+            },
+        )
+        .unwrap();
+    library
+        .write_branches(&words, &never, &mut |_, _| {})
+        .unwrap();
+
+    assert!(all);
+    assert_eq!(told, [3]);
+    assert!(asked.lock().unwrap()[0].1["images"].is_null());
+    let tree = keyword_tree::read(&root).unwrap();
+    assert_eq!(tree.place("chair"), (Branch::Object, "Furniture"));
+    assert_eq!(tree.place("table"), (Branch::Object, ""));
+    // Left out of the answer: unsorted, and known to have been asked about.
+    assert!(tree.position("red").is_some());
+    assert_eq!(tree.place("red"), (Branch::Unsorted, ""));
+    assert!(tree.position("never asked").is_none());
+    let text = std::fs::read_to_string(album.join("DSCF0002.xmp")).unwrap();
+    assert!(
+        text.contains("<rdf:li>Object|Furniture|chair</rdf:li>"),
+        "{text}"
+    );
+    // A photo counts once under a branch, whatever its keywords.
+    let under = library
+        .count_keywords_under(|word| vec![tree.place(word).0])
+        .unwrap();
+    assert_eq!(under[&Branch::Object], 2);
+    assert_eq!(under[&Branch::Unsorted], 1);
+    assert_eq!(
+        library
+            .photos_with_keywords(&stems(&["TABLE", "red"]))
+            .unwrap()
+            .len(),
+        2
+    );
+    // The databases know the files as they now are.
+    assert!(library.sync().unwrap().refreshed.is_empty());
 }

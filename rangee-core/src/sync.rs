@@ -12,6 +12,7 @@ use crate::copy::{CopyError, copy_verified, remove_empty_incoming};
 use crate::folder_db::{FileRecord, FolderDb, RANGEE_DIR, Said};
 use crate::gone;
 use crate::identity::Identity;
+use crate::keyword_tree;
 use crate::library_db::{AlbumTarget, Library, discover_albums, unix_seconds};
 use crate::thumbs::{ThumbStore, make_thumbnail};
 use crate::{Error, Result};
@@ -536,5 +537,13 @@ fn sync_steps(
     synced.trashed_there = trash_left(there, &differences.left_here, when)?;
     // Compared again: the photos just brought are now held by both.
     synced.folders_merged = merge_said(here, there, &compare(here, there)?)?;
+    let moved = keyword_tree::merge(here, there)?;
+    for (root, moved) in [here, there].into_iter().zip(moved) {
+        if !moved.is_empty() {
+            let mut library = Library::open_or_create(root)?;
+            library.sync()?;
+            library.write_branches(&moved, cancel, &mut |_, _| {})?;
+        }
+    }
     Ok(())
 }

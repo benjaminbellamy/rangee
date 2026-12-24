@@ -7,6 +7,7 @@ use std::io;
 use std::path::Path;
 
 use crate::folder_db::write_atomically;
+use crate::keyword_tree::KeywordTree;
 use crate::{Error, Result};
 
 pub(crate) const RDF: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
@@ -103,7 +104,9 @@ pub fn read_sidecar(path: &Path) -> Result<Option<Annotations>> {
 
 /// Makes the file say this of its photo. What other software wrote in it
 /// about anything else is kept as it was; a file that holds nothing but
-/// what rangée writes is deleted once there is nothing left to say.
+/// what rangée writes is deleted once there is nothing left to say. The
+/// keywords sorted in the tree of the drive are also written with their
+/// parents, for the software that shows them so.
 pub fn write_sidecar(path: &Path, wanted: &Annotations) -> Result<()> {
     let existing = match fs::read_to_string(path) {
         Ok(text) => Some(text),
@@ -114,29 +117,57 @@ pub fn write_sidecar(path: &Path, wanted: &Annotations) -> Result<()> {
         path: path.to_path_buf(),
         reason,
     };
+    let tree = KeywordTree::of_folder(path.parent().unwrap_or(path))?;
     let Some(existing) = existing else {
         if wanted.is_empty() {
             return Ok(());
         }
-        return write_atomically(path, &to_xmp(wanted));
+        return write_atomically(path, &own_xmp(wanted, &paths_of(wanted, &tree)));
     };
     if wanted.is_empty() && is_own(&existing).map_err(refused)? {
         return fs::remove_file(path).map_err(Error::io(path));
     }
-    write_atomically(path, &revised(&existing, wanted).map_err(refused)?)
+    write_atomically(path, &revised(&existing, wanted, &tree).map_err(refused)?)
 }
 
 /// Whether an XMP text holds nothing but what rangée writes.
 fn is_own(text: &str) -> std::result::Result<bool, String> {
-    Ok(to_xmp(&from_xmp(text)?) == text)
+    Ok(own_xmp(&from_xmp(text)?, &paths_in(text)?) == text)
+}
+
+/// The keywords of a photo with their parents, for those that are sorted.
+fn paths_of(annotations: &Annotations, tree: &KeywordTree) -> Vec<String> {
+    annotations
+        .keywords
+        .iter()
+        .filter_map(|word| tree.path_of(word))
+        .collect()
+}
+
+/// The keywords an XMP text gives with their parents.
+fn paths_in(text: &str) -> std::result::Result<Vec<String>, String> {
+    let document = roxmltree::Document::parse(text).map_err(|error| error.to_string())?;
+    Ok(document
+        .descendants()
+        .filter(|node| node.has_tag_name((LIGHTROOM, "hierarchicalSubject")))
+        .flat_map(items)
+        .filter_map(|item| item.text())
+        .map(|path| path.trim().to_string())
+        .collect())
 }
 
 /// An XMP text made to say `wanted` of its photo, everything else in it
 /// kept as it was: only the values that change are taken out, and the new
-/// ones are added in a description of their own.
-pub fn revised(existing: &str, wanted: &Annotations) -> std::result::Result<String, String> {
+/// ones are added in a description of their own. Keywords other software
+/// gave parents to are kept, but for those `tree` sorts.
+pub fn revised(
+    existing: &str,
+    wanted: &Annotations,
+    tree: &KeywordTree,
+) -> std::result::Result<String, String> {
+    let paths = paths_of(wanted, tree);
     if is_own(existing)? {
-        return Ok(to_xmp(wanted));
+        return Ok(own_xmp(wanted, &paths));
     }
     let said = from_xmp(existing)?;
     let document = roxmltree::Document::parse(existing).map_err(|error| error.to_string())?;
@@ -167,6 +198,19 @@ pub fn revised(existing: &str, wanted: &Annotations) -> std::result::Result<Stri
     if wanted.people != said.people {
         gone.push((IPTC_EXT, "PersonInImage"));
         added.people = wanted.people.clone();
+    }
+    let paths_before = paths_in(existing)?;
+    let mut paths_after: Vec<String> = paths_before
+        .iter()
+        .filter(|path| !tree.is_ours(path))
+        .cloned()
+        .collect();
+    paths_after.extend(paths);
+    let paths_change = paths_after != paths_before;
+    if paths_change {
+        gone.push((LIGHTROOM, "hierarchicalSubject"));
+    } else {
+        paths_after.clear();
     }
     if gone.is_empty() {
         return Ok(existing.to_string());
@@ -206,8 +250,8 @@ pub fn revised(existing: &str, wanted: &Annotations) -> std::result::Result<Stri
         .ok_or("its rdf:RDF element holds nothing")?;
 
     let mut text = existing.to_string();
-    if !added.is_empty() {
-        text.insert_str(closing, &description_of(&added));
+    if !added.is_empty() || !paths_after.is_empty() {
+        text.insert_str(closing, &description_of(&added, &paths_after));
     }
     // From the end, so that what is cut does not move what is still to cut.
     cuts.sort_by_key(|cut| std::cmp::Reverse(cut.start));
@@ -404,8 +448,8 @@ fn items<'a, 'input>(
 }
 
 /// The description that says this of a photo, to put in an XMP text: what
-/// is empty is left out.
-fn description_of(annotations: &Annotations) -> String {
+/// is empty is left out. `paths` are its keywords with their parents.
+fn description_of(annotations: &Annotations, paths: &[String]) -> String {
     let mut simple = String::new();
     if annotations.stars > 0 {
         simple.push_str(&format!(" xmp:Rating=\"{}\"", annotations.stars));
@@ -420,6 +464,16 @@ fn description_of(annotations: &Annotations) -> String {
             lists.push_str(&format!("     <rdf:li>{}</rdf:li>\n", escaped(word)));
         }
         lists.push_str("    </rdf:Bag>\n   </dc:subject>\n");
+    }
+    // Its namespace is told only when it is used, as the one of people.
+    let mut lightroom = String::new();
+    if !paths.is_empty() {
+        lightroom = format!("xmlns:lr=\"{LIGHTROOM}\"\n   ");
+        lists.push_str("   <lr:hierarchicalSubject>\n    <rdf:Bag>\n");
+        for path in paths {
+            lists.push_str(&format!("     <rdf:li>{}</rdf:li>\n", escaped(path)));
+        }
+        lists.push_str("    </rdf:Bag>\n   </lr:hierarchicalSubject>\n");
     }
     for (name, text) in [
         ("title", &annotations.title),
@@ -447,7 +501,7 @@ fn description_of(annotations: &Annotations) -> String {
         "  <rdf:Description rdf:about=\"\"\n    \
          xmlns:rdf=\"{RDF}\"\n    \
          xmlns:xmp=\"{XMP}\"\n    \
-         xmlns:dc=\"{DC}\"\n   {iptc}{simple}>\n\
+         xmlns:dc=\"{DC}\"\n   {lightroom}{iptc}{simple}>\n\
          {lists}  \
          </rdf:Description>\n "
     )
@@ -455,7 +509,12 @@ fn description_of(annotations: &Annotations) -> String {
 
 /// The XMP text that says this of a photo, and nothing else.
 pub fn to_xmp(annotations: &Annotations) -> String {
-    packet(&description_of(annotations))
+    own_xmp(annotations, &[])
+}
+
+/// The same with the keywords that have parents given with them.
+fn own_xmp(annotations: &Annotations, paths: &[String]) -> String {
+    packet(&description_of(annotations, paths))
 }
 
 /// An XMP text that holds one description.
@@ -483,6 +542,77 @@ pub(crate) fn escaped(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::keyword_tree::Branch;
+
+    /// On a drive where no keyword was sorted.
+    fn revised(existing: &str, wanted: &Annotations) -> std::result::Result<String, String> {
+        super::revised(existing, wanted, &KeywordTree::default())
+    }
+
+    fn with_keywords(words: &[&str]) -> Annotations {
+        Annotations {
+            keywords: words.iter().map(|word| word.to_string()).collect(),
+            ..Annotations::default()
+        }
+    }
+
+    #[test]
+    fn sorted_keywords_are_also_written_with_their_parents() {
+        let drive = tempfile::tempdir().unwrap();
+        let album = drive.path().join("2026/2026-08 Tour");
+        fs::create_dir_all(&album).unwrap();
+        fs::create_dir(drive.path().join(".rangee")).unwrap();
+        let sidecar = album.join("DSCF0001.xmp");
+        let said = with_keywords(&["chair", "unknown", "Red & blue"]);
+        let place = |word: &'static str, branch, group: &'static str| {
+            crate::keyword_tree::change(drive.path(), move |tree| {
+                tree.put(word, branch, group, true)
+            })
+            .unwrap();
+        };
+        let paths = || paths_in(&fs::read_to_string(&sidecar).unwrap()).unwrap();
+
+        place("chair", Branch::Object, "Furniture");
+        place("red & blue", Branch::Look, "");
+        write_sidecar(&sidecar, &said).unwrap();
+        assert_eq!(paths(), ["Object|Furniture|chair", "Look|Red & blue"]);
+        // The plain ones are all there, and are what is read.
+        assert_eq!(read_sidecar(&sidecar).unwrap(), Some(said.clone()));
+
+        // Moved in the tree, then the photo loses it.
+        place("chair", Branch::Setting, "");
+        write_sidecar(&sidecar, &said).unwrap();
+        assert_eq!(paths(), ["Setting|chair", "Look|Red & blue"]);
+        write_sidecar(&sidecar, &with_keywords(&["unknown"])).unwrap();
+        assert!(paths().is_empty());
+        // Nothing left to say: the file is still known as rangée's own.
+        write_sidecar(&sidecar, &said).unwrap();
+        write_sidecar(&sidecar, &Annotations::default()).unwrap();
+        assert!(!sidecar.exists());
+    }
+
+    #[test]
+    fn the_parents_other_software_gave_are_kept() {
+        let theirs = r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+ <rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:lr="http://ns.adobe.com/lightroom/1.0/" xmlns:x1="urn:x" x1:kept="yes">
+  <dc:subject><rdf:Bag><rdf:li>Paris</rdf:li><rdf:li>chair</rdf:li></rdf:Bag></dc:subject>
+  <lr:hierarchicalSubject><rdf:Bag><rdf:li>places|France|Paris</rdf:li><rdf:li>Object|chair</rdf:li></rdf:Bag></lr:hierarchicalSubject>
+ </rdf:Description></rdf:RDF></x:xmpmeta>"#;
+        let mut tree = KeywordTree::default();
+        tree.put("chair", Branch::Object, "Furniture", true);
+        let said = from_xmp(theirs).unwrap();
+
+        let text = super::revised(theirs, &said, &tree).unwrap();
+
+        assert_eq!(
+            paths_in(&text).unwrap(),
+            ["places|France|Paris", "Object|Furniture|chair"]
+        );
+        assert_eq!(from_xmp(&text).unwrap(), said);
+        assert!(text.contains(r#"x1:kept="yes""#));
+        // Said again, nothing changes.
+        assert_eq!(super::revised(&text, &said, &tree).unwrap(), text);
+    }
 
     fn said() -> Annotations {
         Annotations {

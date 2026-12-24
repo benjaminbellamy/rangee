@@ -871,6 +871,83 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
+    /// The photos that have one of these keywords, each by the path of its
+    /// album and its name.
+    pub(crate) fn having_a_keyword(&self, words: &[String]) -> Result<Vec<(String, String)>> {
+        let words: HashSet<String> = words.iter().map(|word| word.to_ascii_lowercase()).collect();
+        let mut having = Vec::new();
+        self.each_keyword(&mut |album, stem, word| {
+            let photo = (album.to_string(), stem.to_string());
+            if words.contains(word) && having.last() != Some(&photo) {
+                having.push(photo);
+            }
+        })?;
+        Ok(having)
+    }
+
+    /// How many photos are under each line of a tree of keywords: `lines_of`
+    /// gives the lines a keyword, in small letters, stands under. A photo
+    /// with several keywords under a line counts once there.
+    pub fn count_keywords_under<K: Eq + std::hash::Hash>(
+        &self,
+        lines_of: impl Fn(&str) -> Vec<K>,
+    ) -> Result<HashMap<K, u64>> {
+        let mut counts: HashMap<K, u64> = HashMap::new();
+        let mut photo = (String::new(), String::new());
+        let mut lines: HashSet<K> = HashSet::new();
+        self.each_keyword(&mut |album, stem, word| {
+            if (photo.0.as_str(), photo.1.as_str()) != (album, stem) {
+                photo = (album.to_string(), stem.to_string());
+                for line in lines.drain() {
+                    *counts.entry(line).or_default() += 1;
+                }
+            }
+            lines.extend(lines_of(word));
+        })?;
+        for line in lines {
+            *counts.entry(line).or_default() += 1;
+        }
+        Ok(counts)
+    }
+
+    /// Goes through the keywords of every photo, photo by photo: the path of
+    /// its album, its name, and a keyword in small letters.
+    fn each_keyword(&self, told: &mut dyn FnMut(&str, &str, &str)) -> Result<()> {
+        let mut statement = self
+            .conn
+            .prepare(
+                "SELECT a.path, k.stem, lower(k.word) FROM keywords k
+                 JOIN albums a ON a.id = k.album_id ORDER BY k.album_id, k.stem",
+            )
+            .map_err(Error::db(&self.db_path))?;
+        let mut rows = statement.query([]).map_err(Error::db(&self.db_path))?;
+        while let Some(row) = rows.next().map_err(Error::db(&self.db_path))? {
+            let text = |column: usize| {
+                row.get_ref(column)
+                    .and_then(|value| value.as_str().map_err(rusqlite::Error::from))
+                    .map_err(Error::db(&self.db_path))
+            };
+            told(text(0)?, text(1)?, text(2)?);
+        }
+        Ok(())
+    }
+
+    /// The photos that have one of these keywords, whatever the case of
+    /// their ASCII letters.
+    pub fn photos_with_keywords(&self, words: &[String]) -> Result<Vec<PhotoRow>> {
+        let marks = vec!["?"; words.len()].join(", ");
+        let words: Vec<String> = words.iter().map(|word| word.to_ascii_lowercase()).collect();
+        let values: Vec<&dyn ToSql> = words.iter().map(|word| word as &dyn ToSql).collect();
+        self.photos_where(
+            &format!(
+                "EXISTS (SELECT 1 FROM keywords k
+                         WHERE k.album_id = f.album_id AND lower(k.stem) = lower(f.stem)
+                           AND lower(k.word) IN ({marks}))"
+            ),
+            &values,
+        )
+    }
+
     /// The cameras that took photos of the drive, sorted, each with how
     /// many photos it took, then how many photos and films do not say what
     /// took them.

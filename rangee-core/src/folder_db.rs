@@ -451,6 +451,16 @@ pub fn has_folder_db(album_dir: &Path) -> bool {
     album_dir.join(RANGEE_DIR).join(DB_NAME).is_file()
 }
 
+/// What a file of the album in `album_dir` says of what took its photo;
+/// nothing for a file that is not a photo.
+pub(crate) fn how_taken_in(album_dir: &Path, file: &FileRecord) -> Result<HowTaken> {
+    if file.kind == Kind::Other {
+        return Ok(HowTaken::default());
+    }
+    let path = album_dir.join(&file.name);
+    read_how_taken(&path).map_err(Error::io(&path))
+}
+
 impl FolderDb {
     /// Opens the album's database to read it only: nothing is created and
     /// nothing is brought up to date, so a database written by an earlier
@@ -775,19 +785,9 @@ impl FolderDb {
     /// Reads in a file of the album what took its photo, keeps it, and
     /// returns it when the file says something.
     pub(crate) fn note_how_taken(&mut self, file: &FileRecord) -> Result<Option<HowTaken>> {
-        let taken = self.how_taken_in(file)?;
+        let taken = how_taken_in(&self.album_dir, file)?;
         self.keep_how_taken(&file.stem, &taken)?;
         Ok((taken != HowTaken::default()).then_some(taken))
-    }
-
-    /// What a file of the album says of what took its photo; nothing for a
-    /// file that is not a photo.
-    pub(crate) fn how_taken_in(&self, file: &FileRecord) -> Result<HowTaken> {
-        if file.kind == Kind::Other {
-            return Ok(HowTaken::default());
-        }
-        let path = self.album_dir.join(&file.name);
-        read_how_taken(&path).map_err(Error::io(&path))
     }
 
     /// Since when each file is where it is, sorted by name: since it was

@@ -1,6 +1,7 @@
 //! Core of rangée: scanning cards, verified copy, album and library databases,
 //! verification. No user interface code lives here.
 
+mod ahead;
 pub mod albums;
 pub mod card_cleanup;
 pub mod copy;

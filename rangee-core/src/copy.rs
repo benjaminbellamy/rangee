@@ -103,8 +103,10 @@ pub(crate) fn copy_verified_with(
     )
 }
 
+/// Copies what `source` hands over; what [`copy_verified_from`] and
+/// [`copy_verified_with`] have in common.
 #[allow(clippy::too_many_arguments)]
-fn place_verified(
+pub(crate) fn place_verified(
     source: &mut dyn Read,
     size: Option<u64>,
     album_dir: &Path,

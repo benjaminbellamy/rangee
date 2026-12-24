@@ -1,16 +1,21 @@
 //! Brings files from a card or a folder into a library, filed by day or by
 //! album.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::thread;
 
+use crate::ahead::{Ahead, read_ahead};
 use crate::albums::Change;
-use crate::copy::{CopyError, copy_verified_from, copy_verified_with, remove_empty_incoming};
+use crate::copy::{CopyError, copy_verified_from, place_verified, remove_empty_incoming};
 use crate::device::{Device, described};
-use crate::folder_db::{FileRecord, FolderDb, PositionOrigin, TAKEN_AT_FORMAT, has_folder_db};
+use crate::folder_db::{
+    FileRecord, FolderDb, PositionOrigin, TAKEN_AT_FORMAT, has_folder_db, how_taken_in,
+};
 use crate::hash::{hash_file, hash_file_from_drive, hash_reader};
 use crate::library_db::{AlbumTarget, KnownFile, Library, unix_seconds};
 use crate::metadata::HowTaken;
@@ -388,61 +393,129 @@ fn import_with(
 /// file, that took longer than copying it.
 const FILES_IN_A_GROUP: usize = 20;
 
-/// A file copied and verified, not listed in the databases yet.
-struct Copied {
+/// A copy to look at: what took its photo, and its small picture when the
+/// folder has none of this photo yet.
+struct ToLookAt {
     record: FileRecord,
-    taken: HowTaken,
-    /// The small picture of its photo, when this file is the one it is
-    /// made from.
-    thumbnail: Option<Vec<u8>>,
+    wants_thumbnail: bool,
 }
 
-/// The folder being filled, and the files of it still to be listed. These
-/// are kept here rather than in an open transaction, which would keep the
-/// rest of the application from writing in the master meanwhile.
+/// What was found in a copy.
+struct LookedAt {
+    taken: Result<HowTaken>,
+    thumbnail: Result<Option<Vec<u8>>>,
+}
+
+/// Looks at the copies as they come, until no more can come. Done in a
+/// thread of its own: making a small picture takes as long as copying a
+/// file, and does not need the drive, which just read the copy back.
+fn look_at_copies(album_dir: &Path, copies: Receiver<ToLookAt>, found: Sender<LookedAt>) {
+    // One small picture per photo: the first of its files that holds a
+    // picture gives it.
+    let mut made = HashSet::new();
+    for copy in copies {
+        let stem = &copy.record.stem;
+        let thumbnail = if copy.wants_thumbnail && !made.contains(stem) {
+            make_thumbnail(&album_dir.join(&copy.record.name))
+        } else {
+            Ok(None)
+        };
+        if let Ok(Some(_)) = &thumbnail {
+            made.insert(stem.clone());
+        }
+        let looked = LookedAt {
+            taken: how_taken_in(album_dir, &copy.record),
+            thumbnail,
+        };
+        if found.send(looked).is_err() {
+            return;
+        }
+    }
+}
+
+/// The folder being filled, and the files copied to it that the databases
+/// do not list yet. These are kept here rather than in an open transaction,
+/// which would keep the rest of the application from writing in the master
+/// meanwhile.
 struct Filling {
     folder: FolderDb,
     album_id: i64,
     thumbs: ThumbStore,
-    unlisted: Vec<Copied>,
+    unlisted: Vec<FileRecord>,
+}
+
+/// The two ends of the thread that looks at copies: it answers in the order
+/// it was asked.
+struct Looker {
+    copies: Sender<ToLookAt>,
+    found: Receiver<LookedAt>,
 }
 
 impl Filling {
-    /// Lists the files copied since the last time.
-    fn list(&mut self, library: &Library) -> Result<()> {
+    /// Keeps a copy to be listed, and has it looked at.
+    fn add(&mut self, record: FileRecord, looker: &Looker) -> Result<()> {
+        let wants_thumbnail = !self.thumbs.has(&record.stem)?;
+        // Kept only along with its question: `list` waits for one answer
+        // for each.
+        self.unlisted.push(record.clone());
+        looker
+            .copies
+            .send(ToLookAt {
+                record,
+                wants_thumbnail,
+            })
+            .expect("the copies are looked at until the import ends");
+        Ok(())
+    }
+
+    /// Lists the files copied since the last time, once all of them were
+    /// looked at. What could not be read of a copy does not keep it from
+    /// being listed.
+    fn list(
+        &mut self,
+        library: &Library,
+        looker: &Looker,
+        on_event: &mut dyn FnMut(ImportEvent<'_>),
+    ) -> Result<()> {
         let group = std::mem::take(&mut self.unlisted);
         if group.is_empty() {
             return Ok(());
         }
+        let mut failure = None;
+        let mut taken = Vec::new();
         self.thumbs.begin()?;
-        for file in &group {
-            if let Some(jpeg) = &file.thumbnail {
-                self.thumbs.put(&file.record.stem, jpeg)?;
+        for record in &group {
+            let looked = looker
+                .found
+                .recv()
+                .expect("the copies are looked at until the import ends");
+            match looked.thumbnail {
+                Ok(Some(jpeg)) => self.thumbs.put(&record.stem, &jpeg)?,
+                Ok(None) => {}
+                Err(Error::Picture { reason, .. }) => on_event(ImportEvent::NoThumbnail {
+                    name: &record.name,
+                    reason: &reason,
+                }),
+                Err(error) => failure = failure.or(Some(error)),
             }
+            taken.push(looked.taken.unwrap_or_else(|error| {
+                failure.get_or_insert(error);
+                HowTaken::default()
+            }));
         }
         self.thumbs.commit()?;
         self.folder.begin()?;
-        for file in &group {
-            self.folder.insert_file(&file.record)?;
-            self.folder.keep_how_taken(&file.record.stem, &file.taken)?;
+        for (record, taken) in group.iter().zip(&taken) {
+            self.folder.insert_file(record)?;
+            self.folder.keep_how_taken(&record.stem, taken)?;
         }
         self.folder.commit()?;
-        library.add_files(
-            self.album_id,
-            group.iter().map(|file| (&file.record, &file.taken)),
-        )
-    }
-
-    fn has_thumbnail(&self, stem: &str) -> Result<bool> {
-        let waiting = self
-            .unlisted
-            .iter()
-            .any(|file| file.record.stem == stem && file.thumbnail.is_some());
-        Ok(waiting || self.thumbs.has(stem)?)
+        library.add_files(self.album_id, group.iter().zip(&taken))?;
+        failure.map_or(Ok(()), Err)
     }
 
     fn lists(&self, name: &str) -> Result<bool> {
-        let waiting = self.unlisted.iter().any(|file| file.record.name == name);
+        let waiting = self.unlisted.iter().any(|record| record.name == name);
         Ok(waiting || self.folder.has_name(name)?)
     }
 }
@@ -483,44 +556,59 @@ fn import_from(
         cancelled: false,
         stopped_by: None,
     };
-    let mut album: Option<Filling> = None;
-    let went = copy_files(
-        library,
-        device,
-        files,
-        target,
-        cancel,
-        on_event,
-        after_sync,
-        &mut report,
-        &mut album,
-    );
-    // However the copying ended, what was copied is listed.
-    let listed = match &mut album {
-        Some(filling) => filling.list(library),
-        None => Ok(()),
+    // A phone or a camera answers one question at a time: its files are
+    // fetched when they are wanted.
+    let (reader, ahead) = match device {
+        Some(_) => (None, None),
+        None => {
+            let paths = files.iter().map(|file| file.path.clone()).collect();
+            let (reader, ahead) = read_ahead(paths);
+            (Some(reader), Some(ahead))
+        }
     };
-    went?;
-    listed?;
-
-    if let Some(Filling {
-        folder, album_id, ..
-    }) = &album
-        && report.stopped_by.is_none()
-    {
-        remove_empty_incoming(&album_dir).map_err(Error::io(&album_dir))?;
-        let state = folder.write_manifest_and_state()?;
-        library.set_album_state(*album_id, &state)?;
-    }
+    let (copies, to_look_at) = channel();
+    let (looked, found) = channel();
+    let looker = Looker { copies, found };
+    let library: &Library = library;
+    let (folder, filled) = (&album_dir, &mut report);
+    // Both threads end when what this closure holds is dropped, however it
+    // ends.
+    thread::scope(move |scope| {
+        if let Some(reader) = reader {
+            scope.spawn(move || reader.run());
+        }
+        scope.spawn(move || look_at_copies(folder, to_look_at, looked));
+        let looker = looker;
+        let mut album: Option<Filling> = None;
+        let went = copy_files(
+            library, device, ahead, files, target, cancel, on_event, after_sync, filled,
+            &mut album, &looker,
+        );
+        let Some(mut filling) = album else {
+            return went;
+        };
+        // However the copying ended, what was copied is listed.
+        let listed = filling.list(library, &looker, on_event);
+        went?;
+        listed?;
+        if filled.stopped_by.is_none() {
+            remove_empty_incoming(folder).map_err(Error::io(folder))?;
+            let state = filling.folder.write_manifest_and_state()?;
+            library.set_album_state(filling.album_id, &state)?;
+        }
+        Ok(())
+    })?;
     Ok(report)
 }
 
 /// Copies the files one after the other into the folder of `target`, which
-/// is made when there is something to put in it.
+/// is made when there is something to put in it. `ahead` gives the content
+/// of these same files, for those of the computer.
 #[allow(clippy::too_many_arguments)]
 fn copy_files(
     library: &Library,
     device: Option<&dyn Device>,
+    mut ahead: Option<Ahead>,
     files: Vec<SourceFile>,
     target: &AlbumTarget,
     cancel: &AtomicBool,
@@ -528,6 +616,7 @@ fn copy_files(
     after_sync: &dyn Fn(&Path),
     report: &mut ImportReport,
     album: &mut Option<Filling>,
+    looker: &Looker,
 ) -> Result<()> {
     let album_dir = report.album_dir.clone();
     let mut mismatches_in_a_row = 0;
@@ -555,21 +644,25 @@ fn copy_files(
             on_event(ImportEvent::FileFinished { index, file });
         };
 
-        let hash_source = || match device {
-            // Fetched once to tell, and once more if it is to be copied:
-            // only for a file of a size the drive already holds.
-            Some(device) => arriving(device, &source).and_then(hash_reader),
-            None => hash_file(&source.path),
+        if let Some(ahead) = &mut ahead {
+            ahead.next_file();
+        }
+        // Read once to tell, and once more if it is to be copied: only for
+        // a file of a size the drive already holds.
+        let mut hash_source = || match (device, &mut ahead) {
+            (Some(device), _) => arriving(device, &source).and_then(hash_reader),
+            (None, Some(ahead)) => hash_reader(ahead),
+            (None, None) => hash_file(&source.path),
         };
         let mut same_size = library.find_by_size(source.size)?;
         same_size.extend(
             album
                 .iter()
                 .flat_map(|filling| &filling.unlisted)
-                .filter(|file| file.record.size == source.size)
-                .map(|file| KnownFile {
-                    path: album_dir.join(&file.record.name),
-                    sha256: file.record.sha256.clone(),
+                .filter(|record| record.size == source.size)
+                .map(|record| KnownFile {
+                    path: album_dir.join(&record.name),
+                    sha256: record.sha256.clone(),
                 }),
         );
         let mut source_hash = None;
@@ -645,15 +738,24 @@ fn copy_files(
                         &mut |bytes| on_event(ImportEvent::Bytes(bytes)),
                     )
                 }),
-            None => copy_verified_with(
-                &source.path,
-                &album_dir,
-                &dest_name,
-                source.modified,
-                cancel,
-                &mut |bytes| on_event(ImportEvent::Bytes(bytes)),
-                after_sync,
-            ),
+            None => {
+                let content: io::Result<Box<dyn Read + '_>> = match &mut ahead {
+                    Some(ahead) if ahead.is_untouched() => Ok(Box::new(ahead)),
+                    _ => fs::File::open(&source.path).map(|file| Box::new(file) as _),
+                };
+                content.map_err(CopyError::Source).and_then(|mut content| {
+                    place_verified(
+                        &mut content,
+                        None,
+                        &album_dir,
+                        &dest_name,
+                        source.modified,
+                        cancel,
+                        &mut |bytes| on_event(ImportEvent::Bytes(bytes)),
+                        after_sync,
+                    )
+                })
+            }
         };
         match copied {
             Ok(sha256) => {
@@ -685,34 +787,9 @@ fn copy_files(
                     },
                     marked: false,
                 };
-                let (name, stem) = (record.name.clone(), record.stem.clone());
-                // Its place in the group first: it is to be listed even if
-                // what follows fails.
-                filling.unlisted.push(Copied {
-                    record,
-                    taken: HowTaken::default(),
-                    thumbnail: None,
-                });
-                let last = filling.unlisted.len() - 1;
-                // The copy was just read back, so reading it again costs
-                // little.
-                filling.unlisted[last].taken = filling
-                    .folder
-                    .how_taken_in(&filling.unlisted[last].record)?;
-                // One small picture per photo: the first of its files that
-                // holds a picture gives it.
-                if !filling.has_thumbnail(&stem)? {
-                    match make_thumbnail(&destination) {
-                        Ok(jpeg) => filling.unlisted[last].thumbnail = jpeg,
-                        Err(Error::Picture { reason, .. }) => on_event(ImportEvent::NoThumbnail {
-                            name: &name,
-                            reason: &reason,
-                        }),
-                        Err(error) => return Err(error),
-                    }
-                }
+                filling.add(record, looker)?;
                 if filling.unlisted.len() >= FILES_IN_A_GROUP {
-                    filling.list(library)?;
+                    filling.list(library, looker, on_event)?;
                 }
                 let outcome = Outcome::Copied {
                     destination,

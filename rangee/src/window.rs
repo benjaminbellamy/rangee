@@ -316,6 +316,7 @@ const STYLE: &str = "
 .tip { background-color: alpha(currentColor, 0.07); border-radius: 12px; padding: 12px 16px; }
 .bottom-bar { background-color: alpha(currentColor, 0.09); }
 button.importing { color: @accent_color; }
+.import-ring { color: @accent_bg_color; }
 .sidebar-pane { background-color: @sidebar_bg_color; }
 .logo { color: @accent_bg_color; }
 .home-action { padding: 4px 18px; min-height: 28px; }
@@ -2235,6 +2236,9 @@ pub struct Ui {
     /// The button of the header that leads to the Import page: coloured
     /// while an import runs.
     import_button: gtk::Button,
+    import_ring: gtk::DrawingArea,
+    /// How far what the Import page is at has gone, while it is at something.
+    import_done: Rc<Cell<Option<f64>>>,
     sidebar: PlaceList,
     stack: gtk::Stack,
     home: gtk::Box,
@@ -2378,6 +2382,55 @@ fn icon_button(
     let sender = sender.clone();
     button.connect_clicked(move |_| post(&sender, message()));
     button
+}
+
+/// How far what the Import page is at has gone, or none when it is at
+/// nothing: the import that runs, else the reading of the files of the
+/// origin, else that of the previews, `waiting` of the `lines` being without.
+fn import_page_done(
+    importing: Option<f64>,
+    reading: Option<f64>,
+    waiting: usize,
+    lines: usize,
+) -> Option<f64> {
+    importing
+        .or(reading)
+        .or_else(|| (waiting > 0).then(|| 1.0 - waiting as f64 / lines as f64))
+}
+
+const RING_THICKNESS: f64 = 2.5;
+
+/// A circle drawn around the Import button while the Import page is at
+/// something: in the accent colour, which grey replaces clockwise from the
+/// top as it goes.
+fn import_ring(done: &Rc<Cell<Option<f64>>>) -> gtk::DrawingArea {
+    let ring = gtk::DrawingArea::new();
+    ring.set_can_target(false);
+    ring.add_css_class("import-ring");
+    let done = done.clone();
+    ring.set_draw_func(move |ring, context, width, height| {
+        let Some(done) = done.get() else {
+            return;
+        };
+        let (across, down) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
+        let radius = across.min(down) - RING_THICKNESS / 2.0;
+        let top = -std::f64::consts::FRAC_PI_2;
+        let reached = top + std::f64::consts::TAU * done.clamp(0.0, 1.0);
+        context.set_line_width(RING_THICKNESS);
+        // Drawing into a widget only fails once the widget is gone.
+        context.set_source_rgba(0.5, 0.5, 0.5, 0.5);
+        context.arc(across, down, radius, top, reached);
+        let _ = context.stroke();
+        let accent = ring.color();
+        context.set_source_rgb(
+            accent.red().into(),
+            accent.green().into(),
+            accent.blue().into(),
+        );
+        context.arc(across, down, radius, reached, top + std::f64::consts::TAU);
+        let _ = context.stroke();
+    });
+    ring
 }
 
 /// Shows in the settings whether a key of Immich is saved: dots in the
@@ -5070,7 +5123,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         tr("Import to working drive"),
         || Message::Go(Place::Import),
     );
-    header.append(&import_button);
+    let import_done = Rc::new(Cell::new(None));
+    let import_ring = import_ring(&import_done);
+    let ringed = gtk::Overlay::new();
+    ringed.set_child(Some(&import_button));
+    ringed.add_overlay(&import_ring);
+    header.append(&ringed);
 
     let menu_sections: [Vec<MenuEntry>; 2] = [
         vec![
@@ -6438,6 +6496,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         bookmarks,
         sidebar_scroller,
         import_button,
+        import_ring,
+        import_done,
         sidebar,
         stack,
         home,
@@ -6596,6 +6656,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             let kind = std::mem::discriminant(&message);
             let begun = Instant::now();
             handler.handle(message);
+            handler.show_importing();
             let held = begun.elapsed();
             if held >= HELD_TOO_LONG {
                 eprintln!(
@@ -8619,7 +8680,6 @@ impl Ui {
                     }
                 }
                 self.status.set_text(&summary);
-                self.show_importing();
                 self.quit_if_stopped();
             }
             Message::Scanned { source, result } => self.scanned(source, result),
@@ -12759,23 +12819,40 @@ impl Ui {
 
     // ----- tasks ---------------------------------------------------------
 
-    /// Adds a task to the drawer and returns its id and its cancel flag.
-    /// Colours the Import button of the header while an import runs.
+    /// Marks the Import button of the header while the Import page is at
+    /// something, and how far it has gone: importing first, else reading the
+    /// files of the origin, else their previews.
     fn show_importing(&self) {
-        // Only an import has the box that deletes from the origin.
-        let importing = self
-            .state
-            .borrow()
+        let state = self.state.borrow();
+        let importing = state
             .tasks
             .values()
-            .any(|task| !task.finished && task.delete_check.is_some());
-        if importing {
+            // Only an import has the box that deletes from the origin.
+            .filter(|task| !task.finished && task.delete_check.is_some())
+            .map(|task| task.bar.fraction())
+            .reduce(f64::min);
+        let reading = &state.reading.bar;
+        let reading = reading
+            .is_ancestor(&self.import.lines)
+            .then(|| reading.fraction());
+        let waiting = state
+            .import_lines
+            .iter()
+            .filter_map(|line| line.previews.first_child())
+            .filter(|first| first.has_css_class(WAITING_PREVIEWS))
+            .count();
+        let done = import_page_done(importing, reading, waiting, state.import_lines.len());
+        if done.is_some() {
             self.import_button.add_css_class("importing");
         } else {
             self.import_button.remove_css_class("importing");
         }
+        if self.import_done.replace(done) != done {
+            self.import_ring.queue_draw();
+        }
     }
 
+    /// Adds a task to the drawer and returns its id and its cancel flag.
     fn add_task(
         &self,
         title: &str,
@@ -14079,7 +14156,6 @@ impl Ui {
                 ),
             )));
         }
-        self.show_importing();
         // What a phone holds is not found again by a path: its import does
         // not start again by itself, and asking for it again skips what
         // was taken.
@@ -16257,6 +16333,15 @@ mod tests {
         // Each place with all its days, the newest first, places by their
         // last day, and the line without a position last.
         assert_eq!(line_order(&lines, true), [4, 2, 3, 0, 1]);
+    }
+
+    #[test]
+    fn the_ring_of_the_import_button_tells_what_goes_on() {
+        assert_eq!(import_page_done(None, None, 0, 0), None);
+        assert_eq!(import_page_done(None, None, 0, 8), None);
+        assert_eq!(import_page_done(None, None, 6, 8), Some(0.25));
+        assert_eq!(import_page_done(None, Some(0.5), 0, 0), Some(0.5));
+        assert_eq!(import_page_done(Some(0.1), Some(0.5), 6, 8), Some(0.1));
     }
 
     #[test]

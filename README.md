@@ -9,21 +9,52 @@
 > 2. Ordered.  
 > 3. Characterized by temperance.
 
-Copy, verify, find.
+One photo software to import, sort, share, back up. Running on your laptop
+only.
 
-Rangée copies photos (JPEG, HEIF and raw) and videos from a memory card, a
-folder, a phone or a camera to a working drive, checks every copy against
-its original, and lets you browse what the drive holds.
+Rangée is meant to replace Google Photos with something you own. It takes
+photos (JPEG, HEIF and raw) and videos out of a memory card, a folder, a
+phone or a camera, files them on a drive of yours, proves every copy, and
+lets you sort, annotate, find and publish them.
+
+![Rangée, what it takes in, where it keeps photos and what it works with](docs/en/overview.svg)
 
 ## The goal
 
 - **Local first.** Your photos live on a drive of yours. Rangée needs no
-  account and no service to file, browse, sort and annotate them.
-- **Backed up on servers you control.** A second drive or a NAS for
-  readable copies, and any S3-compatible storage for an encrypted backup.
-  This part is planned, not built yet.
+  account, no subscription and no server to file, browse, sort and
+  annotate them.
+- **Three copies, two kinds of storage, one elsewhere.** The 3-2-1 rule:
+  the working drive, a second drive or a NAS holding a readable copy, and
+  an encrypted backup on S3-compatible storage that you rent or run
+  yourself. The copy and the backup are planned, not built yet.
+- **Sharing without a platform.** An album is shared by a link to that same
+  S3-compatible storage. Planned, not built yet.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on
   this computer; no photo is sent to an AI service.
+
+## Why it is made this way
+
+- **Why not Google Photos.** Privacy: photos and faces are not read by a
+  company. Control: a service can change, close or lock an account, while
+  plain folders stay. Cost and size: raw files and videos are large.
+  Workflow: raw files, darktable and publishing do not fit there.
+- **Why every copy is read back and compared.** A bad copy or a dying disk
+  loses photos without a word. A card is erased only of what is proven
+  copied, and a file that changes years later is found.
+- **Why each folder stands alone, with its own database.** So that it
+  outlives Rangée, can be copied anywhere with all that is known of it,
+  and so that one broken database never loses the whole library.
+- **Why what you say goes in XMP files.** darktable and others read and
+  write them, they stay readable without Rangée, and they travel with the
+  photo.
+- **Why the AI is local only.** Faces of family and friends are private,
+  nothing is paid per photo, and it works without a network.
+- **Why nothing is computed unless you ask.** It heats the computer and
+  drains the battery, it is only worth it on photos you keep, and you know
+  what runs.
+- **Why throwing away takes two steps.** You mark fast during a first
+  pass, and decide in a second look.
 
 It is at an early stage: version 0.1.0, developed and tested on Linux only.
 

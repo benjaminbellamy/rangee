@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Rangée
-Comment=Copy, verify, find.
+Comment=Import, sort, share and back up your photos, on your laptop only
 Exec=rangee
 Icon=fr.benjaminbellamy.rangee
 Terminal=false

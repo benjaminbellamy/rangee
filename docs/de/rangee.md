@@ -1,6 +1,6 @@
 # Rangée
 
-Kopieren, überprüfen, finden.
+Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie läuft nur auf Ihrem Rechner.
 
 ## Inhalt
 
@@ -30,6 +30,16 @@ Kopieren, überprüfen, finden.
 ## Wofür Rangée da ist
 
 ![Rangée: woher die Fotos kommen, wo sie liegen und womit es arbeitet](overview.svg)
+
+Rangée soll Google Fotos durch etwas ersetzen, das Ihnen gehört: ein
+einziges Programm, das importiert, sortiert, teilt und sichert und auf Ihrem
+eigenen Rechner läuft, ohne Konto und ohne Abonnement.
+
+Das Teilen eines Albums per Link und das Backup sind auf S3-kompatiblem
+Speicher geplant, den Sie mieten oder selbst betreiben; beides ist noch
+nicht gebaut. Mit dem Arbeitslaufwerk, einer zweiten Platte oder einem NAS
+und diesem Speicher anderswo folgen Ihre Fotos dann der 3-2-1-Regel: drei
+Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
 
 Rangée holt die Fotos von einer Speicherkarte, einem Telefon oder einer
 Kamera, legt sie auf einem Ihrer Laufwerke ab, weist nach, dass jede Kopie

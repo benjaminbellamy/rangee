@@ -1847,8 +1847,8 @@ msgstr "Software libero: GNU General Public License, versione 3 o successiva"
 msgid "Source code"
 msgstr "Codice sorgente"
 
-msgid "Copy, verify, find."
-msgstr "Copiare, verificare, ritrovare."
+msgid "One photo software to import, sort, share, back up. Running on your laptop only."
+msgstr "Un solo programma di foto per importare, ordinare, condividere e salvare. Funziona solo sul tuo computer."
 
 msgid "Choose the drive or the folder where Rangée keeps the photos"
 msgstr "Sceglie l'unità o la cartella in cui Rangée conserva le foto"

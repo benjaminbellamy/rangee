@@ -10556,7 +10556,10 @@ impl Ui {
         words.set_valign(gtk::Align::Center);
         words.set_hexpand(true);
         words.append(&name);
-        words.append(&left_label(&tr("Copy, verify, find."), Some("dim-label")));
+        words.append(&left_label(
+            &tr("One photo software to import, sort, share, back up. Running on your laptop only."),
+            Some("dim-label"),
+        ));
         words.append(&open_source);
         head.append(&words);
 

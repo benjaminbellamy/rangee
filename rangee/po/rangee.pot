@@ -1841,7 +1841,7 @@ msgstr ""
 msgid "Source code"
 msgstr ""
 
-msgid "Copy, verify, find."
+msgid "One photo software to import, sort, share, back up. Running on your laptop only."
 msgstr ""
 
 msgid "Choose the drive or the folder where Rangée keeps the photos"

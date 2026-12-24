@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>fr.benjaminbellamy.rangee</id>
   <name>Rangée</name>
-  <summary>Copy, verify, find</summary>
+  <summary>Import, sort, share and back up your photos, on your laptop only</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="fr.benjaminbellamy">

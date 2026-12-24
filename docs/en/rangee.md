@@ -1,6 +1,6 @@
 # Rangée
 
-Copy, verify, find.
+One photo software to import, sort, share, back up. Running on your laptop only.
 
 ## Contents
 
@@ -30,6 +30,16 @@ Copy, verify, find.
 ## What Rangée is for
 
 ![Rangée, what it takes in, where it keeps photos and what it works with](overview.svg)
+
+Rangée is meant to replace Google Photos with something you own: one
+program that imports, sorts, shares and backs up, and that runs on your own
+computer, with no account and no subscription.
+
+Sharing an album by a link, and backing up, are planned on S3-compatible
+storage that you rent or run yourself; neither is built yet. With the
+working drive, a second drive or a NAS, and that storage elsewhere, your
+photos will follow the 3-2-1 rule: three copies, on two kinds of storage,
+one of them away from home.
 
 Rangée takes the photos out of a memory card, a phone or a camera, puts them
 on a drive of yours, proves that each copy is the same as its original, and

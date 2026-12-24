@@ -1,6 +1,6 @@
 # Rangée
 
-Kopiëren, verifiëren, terugvinden.
+Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer.
 
 ## Inhoud
 
@@ -30,6 +30,16 @@ Kopiëren, verifiëren, terugvinden.
 ## Waarvoor Rangée dient
 
 ![Rangée: waar de foto’s vandaan komen, waar ze staan en waarmee het werkt](overview.svg)
+
+Rangée is bedoeld om Google Foto’s te vervangen door iets van uzelf: één
+programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen
+computer draait, zonder account en zonder abonnement.
+
+Een album delen via een link, en de back-up, zijn gepland op
+S3-compatibele opslag die u huurt of zelf beheert; geen van beide is al
+gebouwd. Met de werkschijf, een tweede schijf of een NAS, en die opslag
+elders, volgen uw foto’s dan de 3-2-1-regel: drie kopieën, op twee soorten
+opslag, waarvan één buitenshuis.
 
 Rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera,
 zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het

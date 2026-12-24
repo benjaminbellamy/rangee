@@ -1,6 +1,6 @@
 # Rangée
 
-Copiare, verificare, ritrovare.
+Un solo programma di foto per importare, ordinare, condividere e salvare. Funziona solo sul tuo computer.
 
 ## Indice
 
@@ -30,6 +30,16 @@ Copiare, verificare, ritrovare.
 ## A che cosa serve Rangée
 
 ![Rangée: da dove vengono le foto, dove sono conservate e con che cosa lavora](overview.svg)
+
+Rangée è pensato per sostituire Google Foto con qualcosa di tuo: un solo
+programma che importa, ordina, condivide e salva, e che funziona sul tuo
+computer, senza account e senza abbonamento.
+
+La condivisione di un album tramite un link, e il backup, sono previsti su
+uno spazio compatibile S3 che affitti o gestisci tu; nessuno dei due è
+ancora fatto. Con l'unità di lavoro, un secondo disco o un NAS, e quello
+spazio altrove, le tue foto seguiranno la regola 3-2-1: tre copie, su due
+tipi di supporto, una delle quali fuori casa.
 
 Rangée prende le foto da una scheda di memoria, da un telefono o da una
 fotocamera, le mette su un'unità dell'utente, dimostra che ogni copia è

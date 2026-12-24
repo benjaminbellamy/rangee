@@ -31,7 +31,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 
 ![rangée: de dónde vienen las fotos, dónde se guardan y con qué trabaja](overview.svg)
 
-rangée está pensado para sustituir a Google Fotos por algo que es tuyo: un
+rangée está pensado para sustituir a los servicios de fotos en línea por algo que es tuyo: un
 solo programa que importa, clasifica, comparte y respalda, y que funciona en
 tu propio ordenador, sin cuenta ni suscripción.
 

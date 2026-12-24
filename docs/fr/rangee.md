@@ -34,7 +34,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 
 ![rangée : d’où viennent les photos, où elles sont gardées et avec quoi il travaille](overview.svg)
 
-rangée est fait pour remplacer Google Photos par quelque chose qui vous
+rangée est fait pour remplacer les services de photos en ligne par quelque chose qui vous
 appartient : un seul programme qui importe, trie, partage et sauvegarde, et
 qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 

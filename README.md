@@ -12,7 +12,7 @@
 One photo software to import, sort, share, back up. Running on your laptop
 only.
 
-rangée is meant to replace Google Photos with something you own. It takes
+rangée is meant to replace online photo services with something you own. It takes
 photos (JPEG, HEIF and raw) and videos out of a memory card, a folder, a
 phone or a camera, files them on a drive of yours, proves every copy, and
 lets you sort, annotate, find and publish them.
@@ -35,7 +35,7 @@ lets you sort, annotate, find and publish them.
 
 ## Why it is made this way
 
-- **Why not Google Photos.** Privacy: photos and faces are not read by a
+- **Why not an online photo service.** Privacy: photos and faces are not read by a
   company. Control: a service can change, close or lock an account, while
   plain folders stay. Cost and size: raw files and videos are large.
   Workflow: raw files, darktable and publishing do not fit there.

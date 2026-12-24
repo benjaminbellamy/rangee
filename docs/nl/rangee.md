@@ -31,7 +31,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 
 ![rangée: waar de foto’s vandaan komen, waar ze staan en waarmee het werkt](overview.svg)
 
-rangée is bedoeld om Google Foto’s te vervangen door iets van uzelf: één
+rangée is bedoeld om online fotodiensten te vervangen door iets van uzelf: één
 programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen
 computer draait, zonder account en zonder abonnement.
 

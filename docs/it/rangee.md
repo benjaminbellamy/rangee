@@ -31,7 +31,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 
 ![rangée: da dove vengono le foto, dove sono conservate e con che cosa lavora](overview.svg)
 
-rangée è pensato per sostituire Google Foto con qualcosa di tuo: un solo
+rangée è pensato per sostituire i servizi di foto online con qualcosa di tuo: un solo
 programma che importa, ordina, condivide e salva, e che funziona sul tuo
 computer, senza account e senza abbonamento.
 

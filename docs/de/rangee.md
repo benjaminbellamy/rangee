@@ -31,7 +31,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 
 ![rangée: woher die Fotos kommen, wo sie liegen und womit es arbeitet](overview.svg)
 
-rangée soll Google Fotos durch etwas ersetzen, das Ihnen gehört: ein
+rangée soll Online-Fotodienste durch etwas ersetzen, das Ihnen gehört: ein
 einziges Programm, das importiert, sortiert, teilt und sichert und auf Ihrem
 eigenen Rechner läuft, ohne Konto und ohne Abonnement.
 

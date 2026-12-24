@@ -31,7 +31,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 
 ![rangée, what it takes in, where it keeps photos and what it works with](overview.svg)
 
-rangée is meant to replace Google Photos with something you own: one
+rangée is meant to replace online photo services with something you own: one
 program that imports, sorts, shares and backs up, and that runs on your own
 computer, with no account and no subscription.
 

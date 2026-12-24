@@ -300,6 +300,20 @@ described, File, Camera, Other EXIF fields and Place. A click on a title
 folds or opens its section, and each stays as you left it. A section with
 nothing to say is not shown.
 
+### Anamorphic lenses
+
+Such a lens squeezes the picture along its length. Under **Analysis**, the
+settings list the lenses of the drive, each with a ratio to fill in; rangée
+then shows its photos as they should be, small pictures included. With 1.6,
+7728×5152 becomes 7728×3220. When the name of the lens says "anamorphic" and
+a number, the ratio is filled in by itself.
+
+The files are never changed. The ratios are kept on the drive, in
+`.rangee/LENSES`. Immich is sent a corrected copy, as a JPEG that keeps the
+date, the camera and the position; raw files are sent as they are. Other
+software still shows the picture squeezed. A picture that is already more
+than twice as long as wide is taken for one put right elsewhere.
+
 ## Sorting photos
 
 ### Stars and colour labels

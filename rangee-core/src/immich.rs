@@ -12,6 +12,8 @@ use sha1::{Digest, Sha1};
 use ureq::unversioned::multipart::{Form, Part};
 
 use crate::hash::{CHUNK_SIZE, to_hex};
+use crate::lens_ratio;
+use crate::names::split_extension;
 use crate::publish::{NotPublished, Outgoing, OutgoingFile, Sent, Service};
 use crate::xmp::{Annotations, DC, RDF, XMP, escaped, packet};
 use crate::{Error, Result};
@@ -260,11 +262,20 @@ impl Immich {
     /// Sends a file of a photo, unless the server holds it or does not
     /// take its format.
     fn take(&self, file: &OutgoingFile, sidecar: Option<&str>) -> Result<Taken> {
-        let checksum = sha1_of(&file.path)?;
+        // Immich knows nothing of lenses that squeeze: it is given a copy
+        // that shows as it should.
+        let copy = lens_ratio::copy_put_right(&file.path)?;
+        let (checksum, name) = match &copy {
+            Some(copy) => (
+                to_hex(&Sha1::digest(copy)),
+                format!("{}.jpg", split_extension(&file.name).0),
+            ),
+            None => (sha1_of(&file.path)?, file.name.clone()),
+        };
         let checked = self.send_json(
             false,
             "/assets/bulk-upload-check",
-            json!({ "assets": [{ "id": file.name, "checksum": checksum }] }),
+            json!({ "assets": [{ "id": name, "checksum": checksum }] }),
         )?;
         let result = &checked["results"][0];
         if result["action"] == "reject" {
@@ -288,13 +299,15 @@ impl Immich {
             );
         }
         let (created, modified) = (time_of(file.mtime), time_of(file.mtime));
-        let sidecar_name = format!("{}.xmp", file.name);
+        let sidecar_name = format!("{name}.xmp");
         let mut form = Form::new()
             .part(
                 "assetData",
-                Part::file(&file.path)
-                    .map_err(Error::io(&file.path))?
-                    .file_name(&file.name),
+                match &copy {
+                    Some(copy) => Part::bytes(copy),
+                    None => Part::file(&file.path).map_err(Error::io(&file.path))?,
+                }
+                .file_name(&name),
             )
             // Immich reads the date of the photo in the file itself; these
             // are what it falls back on.

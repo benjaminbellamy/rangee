@@ -285,6 +285,74 @@ pub fn read_how_taken(path: &Path) -> io::Result<HowTaken> {
 /// thousands of bytes in some fields, which nobody reads.
 const LONGEST_FIELD: usize = 200;
 
+/// The EXIF block of a photo file, made to go with a copy of its picture
+/// that is upright and of another size: what it says of how the picture is
+/// stored is changed, and the small picture in it, which shows the one of
+/// before, is left out. `None` for a file without such a block.
+pub(crate) fn exif_for_copy(path: &Path, width: u32, height: u32) -> io::Result<Option<Vec<u8>>> {
+    Ok(read_exif(path)?.and_then(|exif| adapted(exif.buf().to_vec(), width, height)))
+}
+
+/// `None` when the block is cut short.
+fn adapted(mut block: Vec<u8>, width: u32, height: u32) -> Option<Vec<u8>> {
+    const ORIENTATION: u16 = 0x0112;
+    const EXIF_FIELDS: u16 = 0x8769;
+    const WIDTH: u16 = 0xA002;
+    const HEIGHT: u16 = 0xA003;
+    const SHORT: u16 = 3;
+    const ENTRY: usize = 12;
+    let little = block.starts_with(b"II");
+    let short = |block: &[u8], at: usize| -> Option<u16> {
+        let bytes = block.get(at..at + 2)?.try_into().ok()?;
+        Some(match little {
+            true => u16::from_le_bytes(bytes),
+            false => u16::from_be_bytes(bytes),
+        })
+    };
+    let long = |block: &[u8], at: usize| -> Option<u32> {
+        let bytes = block.get(at..at + 4)?.try_into().ok()?;
+        Some(match little {
+            true => u32::from_le_bytes(bytes),
+            false => u32::from_be_bytes(bytes),
+        })
+    };
+    // Each entry: its name, its type, how many values, then the value.
+    let mut fields = vec![long(&block, 4)? as usize];
+    let mut first = true;
+    while let Some(start) = fields.pop() {
+        let count = usize::from(short(&block, start)?);
+        for entry in (0..count).map(|index| start + 2 + index * ENTRY) {
+            let value = match short(&block, entry)? {
+                EXIF_FIELDS if first => {
+                    fields.push(long(&block, entry + 8)? as usize);
+                    continue;
+                }
+                ORIENTATION => 1,
+                WIDTH => width,
+                HEIGHT => height,
+                _ => continue,
+            };
+            let mut bytes = [0u8; 4];
+            match (short(&block, entry + 2)? == SHORT, little) {
+                (true, true) => bytes[..2].copy_from_slice(&(value as u16).to_le_bytes()),
+                (true, false) => bytes[..2].copy_from_slice(&(value as u16).to_be_bytes()),
+                (false, true) => bytes = value.to_le_bytes(),
+                (false, false) => bytes = value.to_be_bytes(),
+            }
+            block
+                .get_mut(entry + 8..entry + 12)?
+                .copy_from_slice(&bytes);
+        }
+        if first {
+            // Where the fields of the small picture would be.
+            let next = start + 2 + count * ENTRY;
+            block.get_mut(next..next + 4)?.fill(0);
+            first = false;
+        }
+    }
+    Some(block)
+}
+
 /// Every field of the EXIF block of a photo file that is about the photo
 /// itself (not about the small picture embedded in it), in the order of
 /// the file, as the name of the field and its value in words. Empty for

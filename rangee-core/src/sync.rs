@@ -13,6 +13,7 @@ use crate::folder_db::{FileRecord, FolderDb, RANGEE_DIR, Said};
 use crate::gone;
 use crate::identity::Identity;
 use crate::keyword_tree;
+use crate::lens_ratio;
 use crate::library_db::{AlbumTarget, Library, discover_albums, unix_seconds};
 use crate::thumbs::{ThumbStore, make_thumbnail};
 use crate::{Error, Result};
@@ -525,6 +526,8 @@ fn sync_steps(
     synced: &mut Synced,
 ) -> Result<()> {
     let differences = compare(here, there)?;
+    // Before files are brought: their small pictures are made on arrival.
+    lens_ratio::merge(here, there)?;
     synced.to_there = bring_across(here, there, &differences.to_there, cancel, on_event)?;
     if synced.to_there.stopped {
         return Ok(());

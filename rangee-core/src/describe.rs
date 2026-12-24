@@ -16,7 +16,7 @@ use crate::albums::Change;
 use crate::folder_db::FolderDb;
 use crate::keyword_tree::{Branch, KeywordTree};
 use crate::quality::{Measures, alike_groups};
-use crate::thumbs::{encoded, picture_within};
+use crate::thumbs::{encoded_small, picture_within};
 use crate::xmp::{Annotations, sidecar_name, write_sidecar};
 use crate::{Error, Result};
 
@@ -545,10 +545,11 @@ pub fn describe_photos(
                     let path = album_dir.join(&file.name);
                     match picture_within(&path, EDGE) {
                         Ok(Some(picture)) => {
-                            jpeg = Some(encoded(&picture).map_err(|reason| Error::Picture {
-                                path: path.clone(),
-                                reason,
-                            })?);
+                            jpeg =
+                                Some(encoded_small(&picture).map_err(|reason| Error::Picture {
+                                    path: path.clone(),
+                                    reason,
+                                })?);
                             break 'photos;
                         }
                         Ok(None) => {}

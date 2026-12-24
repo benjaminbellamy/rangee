@@ -1424,6 +1424,12 @@ msgstr "Quanto due foto devono somigliarsi per stare insieme: a sinistra quasi l
 msgid "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest."
 msgstr "Le foto vengono confrontate all'interno del loro album. Una foto di un gruppo indica quante sono; il pulsante sopra le foto mostra solo la migliore di ogni gruppo, quella con più stelle o, in mancanza, la più nitida."
 
+msgid "Anamorphic lenses"
+msgstr "Obiettivi anamorfici"
+
+msgid "An anamorphic lens squeezes the picture along its length. Give its ratio here and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A ratio told by the name of the lens is filled in by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
+msgstr "Un obiettivo anamorfico comprime l'immagine nel senso della lunghezza. Indicando qui il suo rapporto, rangée mostra le foto come devono essere: con 1,6, 7728×5152 diventa 7728×3220. Un rapporto indicato nel nome dell'obiettivo viene compilato da solo. I file non vengono mai modificati; Immich riceve una copia corretta. Gli altri programmi mostrano ancora l'immagine come l'ha scritta la fotocamera."
+
 msgid "The address of the service on this computer that writes descriptions"
 msgstr "L'indirizzo del servizio che, su questo computer, scrive le descrizioni"
 
@@ -2332,6 +2338,15 @@ msgstr "Selezionare da 2 a 16 foto per confrontarle"
 
 msgid "Films cannot be compared: unselect them first"
 msgstr "I filmati non possono essere confrontati: deselezionarli prima"
+
+msgid "The lenses of the photos of the active working drive are listed here."
+msgstr "Qui sono elencati gli obiettivi delle foto dell'unità di lavoro attiva."
+
+msgid "By how much this lens squeezes the picture, such as 1.6; empty for an ordinary lens. Press Enter to keep it"
+msgstr "Di quanto questo obiettivo comprime l'immagine, per esempio 1,6; vuoto per un obiettivo normale. Premere Invio per salvare"
+
+msgid "The ratio of a lens is a number from 1 to 2.5"
+msgstr "Il rapporto di un obiettivo è un numero da 1 a 2,5"
 
 msgid "no installed program reads such files"
 msgstr "nessun programma installato legge file di questo tipo"

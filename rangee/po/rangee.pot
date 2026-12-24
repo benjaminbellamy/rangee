@@ -1418,6 +1418,12 @@ msgstr ""
 msgid "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest."
 msgstr ""
 
+msgid "Anamorphic lenses"
+msgstr ""
+
+msgid "An anamorphic lens squeezes the picture along its length. Give its ratio here and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A ratio told by the name of the lens is filled in by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
+msgstr ""
+
 msgid "The address of the service on this computer that writes descriptions"
 msgstr ""
 
@@ -2325,6 +2331,15 @@ msgid "Select from 2 to 16 photos to compare them"
 msgstr ""
 
 msgid "Films cannot be compared: unselect them first"
+msgstr ""
+
+msgid "The lenses of the photos of the active working drive are listed here."
+msgstr ""
+
+msgid "By how much this lens squeezes the picture, such as 1.6; empty for an ordinary lens. Press Enter to keep it"
+msgstr ""
+
+msgid "The ratio of a lens is a number from 1 to 2.5"
 msgstr ""
 
 msgid "no installed program reads such files"

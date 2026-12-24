@@ -322,6 +322,22 @@ een titel vouwt die sectie dicht of open, en elke sectie blijft zoals u ze
 hebt achtergelaten. Een sectie die niets te melden heeft, wordt niet
 getoond.
 
+### Anamorfe objectieven
+
+Zo’n objectief drukt het beeld in de lengte samen. Onder **Analyse** tonen
+de instellingen de objectieven van de schijf, elk met een verhouding om in
+te vullen; rangée toont de foto’s dan zoals ze horen te zijn, ook de kleine
+afbeeldingen. Met 1,6 wordt 7728×5152 7728×3220. Staat in de naam van het
+objectief “anamorphic” en een getal, dan wordt de verhouding vanzelf
+ingevuld.
+
+De bestanden worden nooit gewijzigd. De verhoudingen worden op de schijf
+bewaard, in `.rangee/LENSES`. Immich krijgt een gecorrigeerde kopie, een
+JPEG die de datum, de camera en de positie behoudt; raw-bestanden worden
+ongewijzigd verstuurd. Andere programma’s tonen het beeld nog steeds
+samengedrukt. Een beeld dat al meer dan twee keer zo lang als breed is,
+geldt als elders gecorrigeerd.
+
 ## Foto’s sorteren
 
 ### Sterren en kleurlabels

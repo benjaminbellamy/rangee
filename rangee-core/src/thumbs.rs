@@ -11,6 +11,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::folder_db::{FolderDb, RANGEE_DIR};
 use crate::heif::Pixels;
+use crate::lens_ratio;
 use crate::metadata::read_picture;
 use crate::scan::Kind;
 use crate::{Error, Result};
@@ -143,7 +144,7 @@ pub fn make_thumbnail(path: &Path) -> Result<Option<Vec<u8>>> {
     let Some(small) = picture_within(path, EDGE)? else {
         return Ok(None);
     };
-    encoded(&small).map(Some).map_err(unreadable)
+    encoded(&small, QUALITY).map(Some).map_err(unreadable)
 }
 
 /// The picture of a photo file, upright, its longer side no more than
@@ -159,7 +160,8 @@ pub(crate) fn picture_within(path: &Path, edge: u32) -> Result<Option<Pixels>> {
         };
         read
     };
-    resized(picture, orientation, edge)
+    let ratio = lens_ratio::of_photo(path)?;
+    resized(picture, orientation, edge, ratio)
         .map(Some)
         .map_err(|reason| Error::Picture {
             path: path.to_path_buf(),
@@ -170,14 +172,20 @@ pub(crate) fn picture_within(path: &Path, edge: u32) -> Result<Option<Pixels>> {
 /// The small picture of pixels that come from elsewhere than a photo file:
 /// a frame of a film, given upright. Fails with the reason.
 pub fn thumbnail_of_pixels(picture: Pixels) -> std::result::Result<Vec<u8>, String> {
-    resized(picture, 1, EDGE).and_then(|small| encoded(&small))
+    resized(picture, 1, EDGE, 1.0).and_then(|small| encoded(&small, QUALITY))
 }
 
 /// A picture shrunk to a longer side of `edge` at most and turned the way
-/// its EXIF orientation says.
-fn resized(picture: Pixels, orientation: u32, edge: u32) -> std::result::Result<Pixels, String> {
+/// its EXIF orientation says, put right when a lens squeezed it by `ratio`.
+fn resized(
+    picture: Pixels,
+    orientation: u32,
+    edge: u32,
+    ratio: f64,
+) -> std::result::Result<Pixels, String> {
     let Pixels { width, height, rgb } = picture;
-    let (small_width, small_height) = fit(width, height, edge);
+    let (right_width, right_height) = lens_ratio::corrected(width, height, ratio);
+    let (small_width, small_height) = fit(right_width, right_height, edge);
     let source = fr::images::Image::from_vec_u8(width, height, rgb, fr::PixelType::U8x3)
         .map_err(|error| error.to_string())?;
     let mut small = fr::images::Image::new(small_width, small_height, fr::PixelType::U8x3);
@@ -188,10 +196,21 @@ fn resized(picture: Pixels, orientation: u32, edge: u32) -> std::result::Result<
     Ok(Pixels { width, height, rgb })
 }
 
+/// A picture put right after a lens squeezed it by `ratio`, at the size it
+/// is to be shown.
+pub fn put_right(picture: Pixels, ratio: f64) -> std::result::Result<Pixels, String> {
+    resized(picture, 1, u32::MAX, ratio)
+}
+
+/// A picture as a small JPEG.
+pub(crate) fn encoded_small(picture: &Pixels) -> std::result::Result<Vec<u8>, String> {
+    encoded(picture, QUALITY)
+}
+
 /// A picture as a JPEG.
-pub(crate) fn encoded(picture: &Pixels) -> std::result::Result<Vec<u8>, String> {
+fn encoded(picture: &Pixels, quality: u8) -> std::result::Result<Vec<u8>, String> {
     let mut jpeg = Vec::new();
-    jpeg_encoder::Encoder::new(&mut jpeg, QUALITY)
+    jpeg_encoder::Encoder::new(&mut jpeg, quality)
         .encode(
             &picture.rgb,
             picture.width as u16,

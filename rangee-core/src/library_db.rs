@@ -995,6 +995,22 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
+    /// The photos taken with a lens, each by the path of its album and its
+    /// name.
+    pub(crate) fn taken_with(&self, lens: &str) -> Result<Vec<(String, String)>> {
+        self.conn
+            .prepare(
+                "SELECT a.path, h.stem FROM how_taken h JOIN albums a ON a.id = h.album_id
+                 WHERE h.lens = ?1 ORDER BY a.path, h.stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([lens], |row| Ok((row.get(0)?, row.get(1)?)))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
     /// The photos that have a keyword, whatever the case of its ASCII letters.
     pub fn photos_with_keyword(&self, word: &str) -> Result<Vec<PhotoRow>> {
         self.photos_where(

@@ -414,11 +414,13 @@ pub fn spawn_small_pictures_worker(
 }
 
 /// Looks for the albums of a drive whose photos lack small pictures: those
-/// imported before rangée made any.
+/// imported before rangée made any, or whose lens has another ratio.
 pub fn spawn_thumbnail_check(sender: Sender<Message>, root: PathBuf) {
     thread::spawn(move || {
         let check = || -> rangee_core::Result<(Vec<PathBuf>, usize)> {
             let library = Library::open_or_create(&root)?;
+            // Those made before the ratio of their lens was known, or changed.
+            rangee_core::lens_ratio::forget_outdated_thumbnails(&library)?;
             let (mut albums, mut photos) = (Vec::new(), 0);
             for path in library.album_paths()? {
                 let album_dir = root.join(&path);
@@ -1363,8 +1365,14 @@ fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, String> 
         .file_name()
         .and_then(|name| name.to_str())
         .is_some_and(|name| Kind::of(name) == Kind::Heif);
+    let ratio = rangee_core::lens_ratio::of_photo(path).map_err(|error| error.to_string())?;
     if heif {
         return rangee_core::heif::decode(path, edge.map(i32::unsigned_abs))
+            .map_err(|error| error.to_string())
+            .and_then(|photo| match ratio > rangee_core::lens_ratio::SMALLEST {
+                true => rangee_core::thumbs::put_right(photo, ratio),
+                false => Ok(photo),
+            })
             .map(|photo| {
                 gtk::gdk::MemoryTexture::new(
                     photo.width as i32,
@@ -1374,8 +1382,7 @@ fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, String> 
                     photo.width as usize * 3,
                 )
                 .into()
-            })
-            .map_err(|error| error.to_string());
+            });
     }
     let read = match edge {
         Some(edge) => gtk::gdk_pixbuf::Pixbuf::from_file_at_size(path, edge, edge),
@@ -1385,7 +1392,18 @@ fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, String> 
         // Cameras store a portrait photo lying down, with a note that
         // says how to turn it.
         let upright = photo.apply_embedded_orientation().unwrap_or(photo);
-        crate::window::texture_of(&upright)
+        let (width, height) = (upright.width(), upright.height());
+        let (right_width, right_height) =
+            rangee_core::lens_ratio::corrected(width as u32, height as u32, ratio);
+        let (right_width, right_height) = (right_width as i32, right_height as i32);
+        let right = ((right_width, right_height) != (width, height)).then(|| {
+            upright.scale_simple(
+                right_width,
+                right_height,
+                gtk::gdk_pixbuf::InterpType::Bilinear,
+            )
+        });
+        crate::window::texture_of(&right.flatten().unwrap_or(upright))
     })
     .map_err(|error| error.to_string())
 }

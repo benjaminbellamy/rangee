@@ -2487,6 +2487,8 @@ pub struct Ui {
     around_photo: Vec<gtk::Widget>,
     /// Those of them hidden now, to be shown again.
     hidden_around: RefCell<Vec<gtk::Widget>>,
+    /// The table of the lenses in the settings.
+    lens_lines: gtk::Box,
     /// The lines of that panel.
     info_lines: gtk::Box,
     /// The small map of that panel; `None` when no map can be built.
@@ -3749,6 +3751,28 @@ fn draw_cell_quality(
         && colours > 0.0
     {
         curves.draw(context, (8.0, CELL_BADGES + upper), width - 16.0, colours);
+    }
+}
+
+/// The ratio of a lens as the settings show it: nothing for an ordinary one.
+fn ratio_text(ratio: f64) -> String {
+    match ratio > rangee_core::lens_ratio::SMALLEST {
+        true => ratio.to_string(),
+        false => String::new(),
+    }
+}
+
+/// The ratio typed for a lens, with a comma or a point; 1 when nothing is
+/// typed, and none for what cannot be a ratio.
+fn typed_ratio(typed: &str) -> Option<f64> {
+    use rangee_core::lens_ratio::{LARGEST, SMALLEST};
+    match typed.trim() {
+        "" => Some(SMALLEST),
+        typed => typed
+            .replace(',', ".")
+            .parse()
+            .ok()
+            .filter(|ratio| (SMALLEST..=LARGEST).contains(ratio)),
     }
 }
 
@@ -6380,6 +6404,15 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest.",
         )),
     );
+    table.heading(&tr("Anamorphic lenses"));
+    let lens_lines = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    setting_span(&table, &lens_lines);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "An anamorphic lens squeezes the picture along its length. Give its ratio here and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A ratio told by the name of the lens is filled in by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it.",
+        )),
+    );
     table.heading(&tr("Descriptions"));
     let describe_address = gtk::Entry::new();
     describe_address.set_text(&settings.describe_address());
@@ -6831,6 +6864,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         info_panel,
         around_photo,
         hidden_around: RefCell::default(),
+        lens_lines,
         info_lines,
         info_map,
         info_sections: RefCell::new(HashMap::new()),
@@ -7955,6 +7989,7 @@ impl Ui {
                 }
             }
             Message::FullScreenChanged => self.show_photo_alone(self.window.is_fullscreen()),
+            Message::LensRatioTyped { lens, ratio } => self.set_lens_ratio(&lens, &ratio),
             Message::ViewerVersion => self.next_version(),
             Message::RenderWithDarktable => self.render_with_darktable(),
             Message::Rendered { photo, result } => self.rendered(photo, result),
@@ -11707,7 +11742,10 @@ impl Ui {
                     self.fill_verify();
                     "verify"
                 }
-                Place::Settings => "settings",
+                Place::Settings => {
+                    self.fill_lenses();
+                    "settings"
+                }
                 Place::Help => "help",
             }
         };
@@ -15302,6 +15340,68 @@ impl Ui {
         }
     }
 
+    /// Lists in the settings the lenses of the drive, each with its ratio.
+    fn fill_lenses(&self) {
+        clear(&self.lens_lines);
+        let mut names: Vec<String> = match &self.state.borrow().library {
+            Some(library) => self.checked(library.lenses()),
+            None => Vec::new(),
+        }
+        .into_iter()
+        .filter_map(|(_, lens, _)| lens)
+        .collect();
+        names.sort_by_key(|name| name.to_lowercase());
+        names.dedup();
+        let Some(root) = self.library_root().filter(|_| !names.is_empty()) else {
+            self.lens_lines.append(&setting_note(&tr(
+                "The lenses of the photos of the active working drive are listed here.",
+            )));
+            return;
+        };
+        let lenses = self.checked(rangee_core::lens_ratio::read(&root));
+        let card = gtk::ListBox::new();
+        card.set_selection_mode(gtk::SelectionMode::None);
+        card.add_css_class("boxed-list");
+        for name in names {
+            let line = adw::EntryRow::new();
+            line.set_use_markup(false);
+            line.set_title(&name);
+            line.set_text(&ratio_text(lenses.ratio(&name)));
+            line.set_show_apply_button(true);
+            line.set_tooltip_text(Some(&tr(
+                "By how much this lens squeezes the picture, such as 1.6; empty for an ordinary lens. Press Enter to keep it",
+            )));
+            let sender = self.sender.clone();
+            line.connect_apply(move |line| {
+                post(
+                    &sender,
+                    Message::LensRatioTyped {
+                        lens: name.clone(),
+                        ratio: line.text().to_string(),
+                    },
+                );
+            });
+            card.append(&line);
+        }
+        self.lens_lines.append(&card);
+    }
+
+    /// Keeps the ratio typed for a lens, and has the small pictures of its
+    /// photos made again.
+    fn set_lens_ratio(&self, lens: &str, typed: &str) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        match typed_ratio(typed) {
+            Some(ratio) => match rangee_core::lens_ratio::give(&root, lens, ratio) {
+                Ok(()) => tasks::spawn_thumbnail_check(self.sender.clone(), root),
+                Err(error) => self.say(&error.to_string()),
+            },
+            None => self.say(&tr("The ratio of a lens is a number from 1 to 2.5")),
+        }
+        self.fill_lenses();
+    }
+
     fn viewer_shown(&self) -> bool {
         self.photo_stack.visible_child_name().as_deref() == Some("viewer")
     }
@@ -17035,6 +17135,18 @@ mod tests {
                 line("Unsorted", 0, 0),
             ]
         );
+    }
+
+    #[test]
+    fn a_ratio_is_typed_with_a_comma_or_a_point() {
+        assert_eq!(typed_ratio("1.6"), Some(1.6));
+        assert_eq!(typed_ratio(" 1,33 "), Some(1.33));
+        assert_eq!(typed_ratio(""), Some(1.0));
+        for wrong in ["0.5", "3", "wide", "NaN"] {
+            assert_eq!(typed_ratio(wrong), None, "{wrong}");
+        }
+        assert_eq!(ratio_text(1.6), "1.6");
+        assert_eq!(ratio_text(1.0), "");
     }
 
     #[test]

@@ -153,6 +153,11 @@ pub enum Message {
     ToggleFullScreen,
     /// The window now takes the whole screen, or no longer does.
     FullScreenChanged,
+    /// By how much a lens squeezes, as typed in the settings.
+    LensRatioTyped {
+        lens: String,
+        ratio: String,
+    },
     /// Show, in the viewer, the next version of the photo: its exported
     /// copies, then what the camera made.
     ViewerVersion,

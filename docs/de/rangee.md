@@ -334,6 +334,22 @@ Klick auf einen Titel klappt seinen Abschnitt ein oder auf, und jeder bleibt
 so, wie Sie ihn gelassen haben. Ein Abschnitt, der nichts zu sagen hat, wird
 nicht angezeigt.
 
+### Anamorphotische Objektive
+
+Ein solches Objektiv staucht das Bild in seiner Länge. Unter **Analyse**
+führen die Einstellungen die Objektive des Laufwerks auf, jedes mit einem
+Verhältnis zum Ausfüllen; rangée zeigt die Fotos dann, wie sie sein sollen,
+auch die kleinen Bilder. Mit 1,6 wird aus 7728×5152 7728×3220. Sagt der Name
+des Objektivs „anamorphic“ und eine Zahl, wird das Verhältnis von selbst
+eingetragen.
+
+Die Dateien werden nie verändert. Die Verhältnisse werden auf dem Laufwerk
+aufbewahrt, in `.rangee/LENSES`. Immich erhält eine korrigierte Kopie, ein
+JPEG, das Datum, Kamera und Position behält; Rohdateien werden unverändert
+gesendet. Andere Programme zeigen das Bild weiterhin gestaucht. Ein Bild,
+das schon mehr als doppelt so lang wie breit ist, gilt als anderswo
+korrigiert.
+
 ## Fotos sortieren
 
 ### Sterne und Farbmarkierungen

@@ -117,7 +117,7 @@ fn small_picture(picture: &Pixels, nose: (f32, f32), face_width: f32) -> TractRe
             rgb.extend(colour_at(picture, px, py).map(|colour| colour.round() as u8));
         }
     }
-    crate::thumbs::encoded(&Pixels {
+    crate::thumbs::encoded_small(&Pixels {
         width: side as u32,
         height: side as u32,
         rgb,

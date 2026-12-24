@@ -319,6 +319,20 @@ descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un clic en un título
 pliega o abre su sección, y cada una queda como la dejaste. Una sección que
 no tiene nada que decir no se muestra.
 
+### Objetivos anamórficos
+
+Un objetivo así comprime la imagen a lo largo. En **Análisis**, la
+configuración muestra los objetivos de la unidad, cada uno con una relación
+que rellenar; rangée muestra entonces sus fotos como deben ser, incluidas
+las imágenes pequeñas. Con 1,6, 7728×5152 pasa a 7728×3220. Cuando el nombre
+del objetivo dice «anamorphic» y un número, la relación se rellena sola.
+
+Los archivos no se modifican nunca. Las relaciones se guardan en la unidad,
+en `.rangee/LENSES`. Immich recibe una copia corregida, un JPEG que conserva
+la fecha, la cámara y la posición; los archivos RAW se envían tal cual. Los
+demás programas siguen mostrando la imagen comprimida. Una imagen que ya es
+más de dos veces más larga que ancha se considera corregida en otro sitio.
+
 ## Clasificar las fotos
 
 ### Estrellas y etiquetas de color

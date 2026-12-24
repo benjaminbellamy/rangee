@@ -316,6 +316,21 @@ description, Fichier, Appareil, Autres champs EXIF et Lieu. Un clic sur un
 titre replie ou ouvre sa section, et chacune reste comme vous l’avez
 laissée. Une section qui n’a rien à dire n’est pas affichée.
 
+### Objectifs anamorphiques
+
+Un tel objectif comprime l’image dans sa longueur. Sous **Analyse**, les
+paramètres listent les objectifs du disque, chacun avec un rapport à
+remplir ; rangée montre alors ses photos comme elles doivent être, petites
+images comprises. Avec 1,6, 7728×5152 devient 7728×3220. Quand le nom de
+l’objectif dit « anamorphic » et un nombre, le rapport est rempli tout seul.
+
+Les fichiers ne sont jamais modifiés. Les rapports sont gardés sur le
+disque, dans `.rangee/LENSES`. Immich reçoit une copie corrigée, un JPEG qui
+garde la date, l’appareil et la position ; les fichiers bruts sont envoyés
+tels quels. Les autres logiciels montrent toujours l’image comprimée. Une
+image déjà plus de deux fois plus longue que large est considérée comme
+corrigée ailleurs.
+
 ## Trier les photos
 
 ### Étoiles et étiquettes de couleur

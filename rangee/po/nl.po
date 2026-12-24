@@ -1424,6 +1424,12 @@ msgstr "Hoe sterk twee foto’s op elkaar moeten lijken om bij elkaar te horen: 
 msgid "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest."
 msgstr "Foto’s worden binnen hun album vergeleken. Een foto van een groep toont met hoeveel ze zijn; de knop boven de foto’s toont alleen de beste van elke groep, die met de meeste sterren, of anders de scherpste."
 
+msgid "Anamorphic lenses"
+msgstr "Anamorfe objectieven"
+
+msgid "An anamorphic lens squeezes the picture along its length. Give its ratio here and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A ratio told by the name of the lens is filled in by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
+msgstr "Een anamorf objectief drukt het beeld in de lengte samen. Geef hier de verhouding op en rangée toont de foto’s zoals ze horen te zijn: met 1,6 wordt 7728×5152 7728×3220. Een verhouding die in de naam van het objectief staat, wordt vanzelf ingevuld. De bestanden worden nooit gewijzigd; Immich krijgt een gecorrigeerde kopie. Andere programma’s tonen het beeld nog steeds zoals de camera het schreef."
+
 msgid "The address of the service on this computer that writes descriptions"
 msgstr "Het adres van de dienst op deze computer die beschrijvingen schrijft"
 
@@ -2332,6 +2338,15 @@ msgstr "Selecteer 2 tot 16 foto’s om ze te vergelijken"
 
 msgid "Films cannot be compared: unselect them first"
 msgstr "Films kunnen niet worden vergeleken: deselecteer ze eerst"
+
+msgid "The lenses of the photos of the active working drive are listed here."
+msgstr "Hier staan de objectieven van de foto’s op de actieve werkschijf."
+
+msgid "By how much this lens squeezes the picture, such as 1.6; empty for an ordinary lens. Press Enter to keep it"
+msgstr "Hoeveel dit objectief het beeld samendrukt, bijvoorbeeld 1,6; leeg voor een gewoon objectief. Druk op Enter om te bewaren"
+
+msgid "The ratio of a lens is a number from 1 to 2.5"
+msgstr "De verhouding van een objectief is een getal van 1 tot 2,5"
 
 msgid "no installed program reads such files"
 msgstr "geen geïnstalleerd programma leest zulke bestanden"

@@ -41,30 +41,30 @@
   <line x1="600" y1="155" x2="657" y2="155" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)" stroke-dasharray="6 4"/>
   <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
   <line x1="600" y1="230" x2="657" y2="230" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)" stroke-dasharray="6 4"/>
-  <text x="165.0" y="364" text-anchor="middle" fill="#7764d8">Dienste, die es fragt</text>
-  <rect x="30" y="380" width="270" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
-  <text x="165.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">OpenStreetMap</text>
-  <text x="165.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">Karte und Ortsnamen</text>
-  <rect x="30" y="455" width="270" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
-  <text x="165.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Ollama</text>
-  <text x="165.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">auf diesem Rechner: Texte</text>
-  <rect x="30" y="530" width="270" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
-  <text x="165.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Immich-Server</text>
-  <text x="165.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">die Fotos, die Sie veröffentlichen</text>
+  <text x="295.0" y="364" text-anchor="middle" fill="#7764d8">Dienste, die es fragt</text>
+  <rect x="160" y="380" width="270" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="295.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">OpenStreetMap</text>
+  <text x="295.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">Karte und Ortsnamen</text>
+  <rect x="160" y="455" width="270" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="295.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Ollama</text>
+  <text x="295.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">auf diesem Rechner: Texte</text>
+  <rect x="160" y="530" width="270" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="295.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Immich-Server</text>
+  <text x="295.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">die Fotos, die Sie veröffentlichen</text>
   <defs><marker id="tip7764d8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7764d8"/></marker></defs>
-  <line x1="380" y1="260" x2="303" y2="395" stroke="#7764d8" stroke-width="1.5" marker-end="url(#tip7764d8)"/>
-  <text x="735.0" y="364" text-anchor="middle" fill="#308280">Software, mit der es arbeitet</text>
-  <rect x="600" y="380" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
-  <text x="735.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">darktable, GIMP</text>
-  <text x="735.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">entwickeln und bearbeiten</text>
-  <rect x="600" y="455" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
-  <text x="735.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Jede XMP-Software</text>
-  <text x="735.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">liest Sterne und Stichwörter</text>
-  <rect x="600" y="530" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
-  <text x="735.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">sha256sum, sqlite3, exiftool</text>
-  <text x="735.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">einen Ordner ohne rangée lesen</text>
+  <line x1="415" y1="260" x2="415" y2="377" stroke="#7764d8" stroke-width="1.5" marker-end="url(#tip7764d8)"/>
+  <text x="605.0" y="364" text-anchor="middle" fill="#308280">Software, mit der es arbeitet</text>
+  <rect x="470" y="380" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
+  <text x="605.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">darktable, GIMP</text>
+  <text x="605.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">entwickeln und bearbeiten</text>
+  <rect x="470" y="455" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
+  <text x="605.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Jede XMP-Software</text>
+  <text x="605.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">liest Sterne und Stichwörter</text>
+  <rect x="470" y="530" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
+  <text x="605.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">sha256sum, sqlite3, exiftool</text>
+  <text x="605.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">einen Ordner ohne rangée lesen</text>
   <defs><marker id="tip308280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#308280"/></marker></defs>
-  <line x1="520" y1="260" x2="597" y2="395" stroke="#308280" stroke-width="1.5" marker-end="url(#tip308280)"/>
+  <line x1="485" y1="260" x2="485" y2="377" stroke="#308280" stroke-width="1.5" marker-end="url(#tip308280)"/>
   <text font-weight="bold" font-size="26" x="765" y="300" text-anchor="middle" fill="#4b8501">3-2-1</text>
   <text x="450" y="620" text-anchor="middle" fill="#57606a" font-size="12">Drei Kopien, auf zwei Arten von Speicher, eine davon anderswo: die 3-2-1-Regel.</text>
 </svg>

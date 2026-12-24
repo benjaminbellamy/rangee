@@ -2180,6 +2180,8 @@ struct State {
     next_task: u64,
     /// Quitting was decided: the window closes once the tasks have stopped.
     stopping: bool,
+    /// Closes the window that says so, when the tasks have stopped.
+    stopping_said: gio::Cancellable,
     /// What has been read of the drives and cards of the home page, what is
     /// being read, and the round of reading: it changes whenever their
     /// content may have, so that answers to older rounds are dropped.
@@ -6115,6 +6117,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tasks: HashMap::new(),
             next_task: 0,
             stopping: false,
+            stopping_said: gio::Cancellable::new(),
             glances: HashMap::new(),
             glancing: HashSet::new(),
             glance_round: 0,
@@ -7905,9 +7908,27 @@ impl Ui {
                 if let Some(job) = &state.job {
                     job.stop.store(true, Ordering::Relaxed);
                 }
+                let said = state.stopping_said.clone();
                 drop(state);
                 self.status
                     .set_text(&tr("Stopping the tasks before quitting…"));
+                // Said in the middle of the window: the wait may last, and
+                // nothing else shows that quitting was heard.
+                let now = tr("Quit now");
+                let dialog = gtk::AlertDialog::builder()
+                    .message(tr("Stopping the tasks before quitting…"))
+                    .detail(tr(
+                        "The file or the photo being worked on is finished first, so that nothing is left half written. Rangée then quits by itself.",
+                    ))
+                    .buttons([now.as_str()])
+                    .modal(true)
+                    .build();
+                let sender = self.sender.clone();
+                dialog.choose(Some(&self.window), Some(&said), move |answer| {
+                    if answer.is_ok() {
+                        post(&sender, Message::QuitNow);
+                    }
+                });
             }
             Message::ResumeImport {
                 root,
@@ -7956,6 +7977,7 @@ impl Ui {
                     });
                     return;
                 }
+                self.state.borrow().stopping_said.cancel();
                 self.state.borrow_mut().phones.clear();
                 self.release_drive();
                 self.quitting.set(true);

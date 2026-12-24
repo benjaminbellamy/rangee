@@ -1583,6 +1583,12 @@ msgstr "Al salir se detiene lo que está en curso antes de que termine. Si se re
 msgid "Stopping the tasks before quitting…"
 msgstr "Deteniendo las tareas antes de salir…"
 
+msgid "Quit now"
+msgstr "Salir ahora"
+
+msgid "The file or the photo being worked on is finished first, so that nothing is left half written. Rangée then quits by itself."
+msgstr "Primero se termina el archivo o la foto en curso, para que nada quede a medio escribir. Después Rangée se cierra solo."
+
 msgid "nothing was left to import"
 msgstr "no quedaba nada por importar"
 

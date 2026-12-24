@@ -1577,6 +1577,12 @@ msgstr ""
 msgid "Stopping the tasks before quitting…"
 msgstr ""
 
+msgid "Quit now"
+msgstr ""
+
+msgid "The file or the photo being worked on is finished first, so that nothing is left half written. Rangée then quits by itself."
+msgstr ""
+
 msgid "nothing was left to import"
 msgstr ""
 

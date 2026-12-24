@@ -1583,6 +1583,12 @@ msgstr "Quitter l’arrête avant la fin. Avec la reprise, un import, une vérif
 msgid "Stopping the tasks before quitting…"
 msgstr "Arrêt des tâches avant de quitter…"
 
+msgid "Quit now"
+msgstr "Quitter maintenant"
+
+msgid "The file or the photo being worked on is finished first, so that nothing is left half written. Rangée then quits by itself."
+msgstr "Le fichier ou la photo en cours de traitement est d’abord terminé, pour que rien ne reste à moitié écrit. Rangée quitte ensuite tout seul."
+
 msgid "nothing was left to import"
 msgstr "il ne restait rien à importer"
 

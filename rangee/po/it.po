@@ -1583,6 +1583,12 @@ msgstr "Uscendo, il lavoro si interrompe prima della fine. Con la ripresa, un'im
 msgid "Stopping the tasks before quitting…"
 msgstr "Interruzione delle attività prima di uscire…"
 
+msgid "Quit now"
+msgstr "Esci adesso"
+
+msgid "The file or the photo being worked on is finished first, so that nothing is left half written. Rangée then quits by itself."
+msgstr "Il file o la foto in lavorazione viene prima completato, in modo che nulla resti scritto a metà. Poi Rangée si chiude da solo."
+
 msgid "nothing was left to import"
 msgstr "non restava nulla da importare"
 

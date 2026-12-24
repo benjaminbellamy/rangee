@@ -339,6 +339,7 @@ checkbutton.photo-tick check { background-color: alpha(black, 0.6); box-shadow: 
 checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .badge.stars { border-radius: 10px; padding: 2px 7px; }
 .badge.stars image { -gtk-icon-size: 11px; }
+levelbar.quality block.filled.low { background-color: @error_bg_color; }
 button.badge.alike { min-height: 0; min-width: 0; }
 .badge.viewer-stars { padding: 6px 14px; }
 .badge.viewer-stars image { -gtk-icon-size: 18px; }
@@ -3208,6 +3209,10 @@ fn level_line(name: &str, value: &str, level: Option<f64>) -> gtk::Box {
     let bar = gtk::LevelBar::new();
     bar.set_value(level.unwrap_or(0.0));
     bar.set_sensitive(level.is_some());
+    // Red under `LOW_LEVEL`, green above it, as over the grid.
+    bar.add_css_class("quality");
+    bar.remove_offset_value(Some(gtk::LEVEL_BAR_OFFSET_HIGH));
+    bar.add_offset_value(gtk::LEVEL_BAR_OFFSET_LOW, LOW_LEVEL);
     line.append(&bar);
     line
 }
@@ -3418,11 +3423,12 @@ struct GridQuality {
     curves: HashMap<(String, String), Rc<Curves>>,
 }
 
-/// The room the badges of a cell take above what is laid over its
-/// picture, and below it, where the stars are on two rows; the narrowest cell that shows the levels as bars beside
-/// the web; the lowest room that still shows the colours.
+/// The room the badges of a cell take above what is laid over its picture,
+/// and below it, where they are on two rows; the narrowest cell that shows
+/// the levels as bars beside the web; the lowest room that still shows the
+/// colours.
 const CELL_BADGES: f64 = 24.0;
-const CELL_STARS: f64 = 38.0;
+const CELL_STARS: f64 = 46.0;
 const CELL_WITH_BARS: f64 = 220.0;
 const CELL_WITH_COLOURS: f64 = 100.0;
 /// Under this level a bar is red.
@@ -4535,10 +4541,12 @@ fn photo_cells(
         day: gtk::Label,
         /// Its stars, in the colour of its label.
         stars: gtk::Box,
-        /// How many photos look like it, on a photo of such a group.
-        alike: gtk::Button,
+        /// Holds the two that follow, side by side.
+        group: gtk::Box,
         /// Its place among the photos that look like it.
         rank: gtk::Label,
+        /// How many photos look like it, on a photo of such a group.
+        alike: gtk::Button,
         note: gtk::Label,
     }
     fn parts(item: &glib::Object) -> (gtk::ListItem, Parts) {
@@ -4568,8 +4576,12 @@ fn photo_cells(
         let name: gtk::Label = next(&verified);
         let day: gtk::Label = next(&name);
         let stars: gtk::Box = next(&day);
-        let alike: gtk::Button = next(&stars);
-        let rank: gtk::Label = next(&alike);
+        let group: gtk::Box = next(&stars);
+        let rank: gtk::Label = group
+            .first_child()
+            .and_downcast()
+            .expect("setup built the group in this order");
+        let alike: gtk::Button = next(&rank);
         let note: gtk::Label = next(&frame);
         (
             item,
@@ -4585,8 +4597,9 @@ fn photo_cells(
                 name,
                 day,
                 stars,
-                alike,
+                group,
                 rank,
+                alike,
                 note,
             },
         )
@@ -4701,8 +4714,6 @@ fn photo_cells(
         let alike = gtk::Button::new();
         alike.add_css_class("badge");
         alike.add_css_class("alike");
-        alike.set_halign(gtk::Align::End);
-        alike.set_valign(gtk::Align::Center);
         let (clicked, toggled) = (item.downgrade(), opened.clone());
         alike.connect_clicked(move |_| {
             let group = clicked
@@ -4714,9 +4725,11 @@ fn photo_cells(
                 post(&toggled, Message::ToggleAlike(alike.group));
             }
         });
-        frame.add_overlay(&alike);
         let rank = badge(gtk::Align::Start, gtk::Align::Center);
-        frame.add_overlay(&rank);
+        let group = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        group.append(&rank);
+        group.append(&alike);
+        frame.add_overlay(&group);
         // Over a photo marked to be moved to the trash: the style shows it
         // on a marked frame only.
         let trash_mark = gtk::Image::from_icon_name("user-trash-symbolic");
@@ -4884,6 +4897,15 @@ fn photo_cells(
             parts.quality.queue_draw();
             let ranked = measured.ranks.get(&key).filter(|_| measured.shown);
             parts.rank.set_visible(ranked.is_some());
+            // Just above the name while quality is shown, off its bars.
+            let (across, down, under) = if measured.shown {
+                (gtk::Align::Start, gtk::Align::End, 21)
+            } else {
+                (gtk::Align::End, gtk::Align::Center, 0)
+            };
+            parts.group.set_halign(across);
+            parts.group.set_valign(down);
+            parts.group.set_margin_bottom(under);
             if let Some(ranked) = ranked {
                 parts.rank.set_text(&format!(
                     "#{}/{} · {:.0} %",

@@ -11,6 +11,7 @@ const GROUP: &str = "rangee";
 const DELETE_FROM_CARD_DEFAULT: &str = "delete-from-card-default";
 const RECENT_DRIVES: &str = "recent-drives";
 const HIDDEN_DRIVES: &str = "hidden-drives";
+const INFO_FOLDED: &str = "info-folded";
 const ACTIVE_DRIVE: &str = "active-drive";
 const COMPUTER: &str = "computer";
 const MAX_RECENT_DRIVES: usize = 8;
@@ -387,6 +388,27 @@ impl Settings {
 
     pub fn set_info_shown(&self, shown: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, INFO_SHOWN, shown);
+        self.save()
+    }
+
+    /// The sections of the panel about photos that are folded, by their
+    /// keys.
+    pub fn folded_info_sections(&self) -> Vec<String> {
+        // Absent until a section is folded: all are open.
+        match self.file.string(GROUP, INFO_FOLDED) {
+            Ok(text) => text.lines().map(str::to_string).collect(),
+            Err(_) => Vec::new(),
+        }
+    }
+
+    pub fn set_info_section_folded(&self, key: &str, folded: bool) -> Result<(), glib::Error> {
+        let mut sections = self.folded_info_sections();
+        sections.retain(|known| known != key);
+        if folded {
+            sections.push(key.to_string());
+        }
+        self.file
+            .set_string(GROUP, INFO_FOLDED, &sections.join("\n"));
         self.save()
     }
 

@@ -746,6 +746,33 @@ msgstr "sinds"
 msgid "sent from the active drive"
 msgstr "verzonden vanaf de actieve schijf"
 
+msgid "Sharpness"
+msgstr "Scherpte"
+
+msgid "Sharpest area"
+msgstr "Scherpste gebied"
+
+msgid "Eyes sharpness"
+msgstr "Scherpte van de ogen"
+
+msgid "Smile"
+msgstr "Glimlach"
+
+msgid "Eyes open"
+msgstr "Ogen open"
+
+msgid "Highlights kept"
+msgstr "Hooglichten behouden"
+
+msgid "Shadows kept"
+msgstr "Schaduwen behouden"
+
+msgid "Exposure"
+msgstr "Belichting"
+
+msgid "Contrast"
+msgstr "Contrast"
+
 msgid "Same as the active working drive"
 msgstr "Gelijk aan de actieve werkschijf"
 
@@ -1730,6 +1757,24 @@ msgstr "Ollama heeft geen model dat een afbeelding kan bekijken."
 msgid "Ollama does not answer at this address"
 msgstr "Ollama antwoordt niet op dit adres"
 
+msgid "Among its look-alikes:"
+msgstr "Onder de gelijkende foto’s:"
+
+msgid "Annotations"
+msgstr "Aantekeningen"
+
+msgid "Quality"
+msgstr "Kwaliteit"
+
+msgid "Published and described"
+msgstr "Gepubliceerd en beschreven"
+
+msgid "File"
+msgstr "Bestand"
+
+msgid "Place"
+msgstr "Plaats"
+
 msgid "Not worked out"
 msgstr "Niet berekend"
 
@@ -1744,9 +1789,6 @@ msgstr "Gepauzeerd"
 
 msgid "Waiting to be processed"
 msgstr "Wacht op verwerking"
-
-msgid "Sharpness"
-msgstr "Scherpte"
 
 msgid "too bright"
 msgstr "te licht"
@@ -2014,9 +2056,6 @@ msgstr "Albums"
 
 msgid "Cameras"
 msgstr "Camera’s"
-
-msgid "Place"
-msgstr "Plaats"
 
 msgid "Date"
 msgstr "Datum"

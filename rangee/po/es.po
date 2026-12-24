@@ -746,6 +746,33 @@ msgstr "desde"
 msgid "sent from the active drive"
 msgstr "enviadas desde la unidad activa"
 
+msgid "Sharpness"
+msgstr "Nitidez"
+
+msgid "Sharpest area"
+msgstr "Zona más nítida"
+
+msgid "Eyes sharpness"
+msgstr "Nitidez de los ojos"
+
+msgid "Smile"
+msgstr "Sonrisa"
+
+msgid "Eyes open"
+msgstr "Ojos abiertos"
+
+msgid "Highlights kept"
+msgstr "Luces conservadas"
+
+msgid "Shadows kept"
+msgstr "Sombras conservadas"
+
+msgid "Exposure"
+msgstr "Exposición"
+
+msgid "Contrast"
+msgstr "Contraste"
+
 msgid "Same as the active working drive"
 msgstr "Igual que la unidad de trabajo activa"
 
@@ -1730,6 +1757,24 @@ msgstr "Ollama no tiene ningún modelo capaz de mirar una imagen."
 msgid "Ollama does not answer at this address"
 msgstr "Ollama no responde en esta dirección"
 
+msgid "Among its look-alikes:"
+msgstr "Entre sus parecidas:"
+
+msgid "Annotations"
+msgstr "Anotaciones"
+
+msgid "Quality"
+msgstr "Calidad"
+
+msgid "Published and described"
+msgstr "Publicación y descripción"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Place"
+msgstr "Lugar"
+
 msgid "Not worked out"
 msgstr "Sin calcular"
 
@@ -1744,9 +1789,6 @@ msgstr "En pausa"
 
 msgid "Waiting to be processed"
 msgstr "En espera de proceso"
-
-msgid "Sharpness"
-msgstr "Nitidez"
 
 msgid "too bright"
 msgstr "demasiado claro"
@@ -2014,9 +2056,6 @@ msgstr "Álbumes"
 
 msgid "Cameras"
 msgstr "Cámaras"
-
-msgid "Place"
-msgstr "Lugar"
 
 msgid "Date"
 msgstr "Fecha"

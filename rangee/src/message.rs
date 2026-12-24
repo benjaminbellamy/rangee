@@ -640,6 +640,8 @@ pub enum Message {
         round: u64,
         result: Result<Glance, String>,
     },
+    /// A section of the panel about photos was folded or opened.
+    InfoSectionFolded(&'static str, bool),
     /// Asks which empty folder becomes a copy of the active working drive.
     MakeCopy,
     /// An empty folder was picked for the copy: starts it, then syncs.

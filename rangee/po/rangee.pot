@@ -740,6 +740,33 @@ msgstr ""
 msgid "sent from the active drive"
 msgstr ""
 
+msgid "Sharpness"
+msgstr ""
+
+msgid "Sharpest area"
+msgstr ""
+
+msgid "Eyes sharpness"
+msgstr ""
+
+msgid "Smile"
+msgstr ""
+
+msgid "Eyes open"
+msgstr ""
+
+msgid "Highlights kept"
+msgstr ""
+
+msgid "Shadows kept"
+msgstr ""
+
+msgid "Exposure"
+msgstr ""
+
+msgid "Contrast"
+msgstr ""
+
 msgid "Same as the active working drive"
 msgstr ""
 
@@ -1724,6 +1751,24 @@ msgstr ""
 msgid "Ollama does not answer at this address"
 msgstr ""
 
+msgid "Among its look-alikes:"
+msgstr ""
+
+msgid "Annotations"
+msgstr ""
+
+msgid "Quality"
+msgstr ""
+
+msgid "Published and described"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "Place"
+msgstr ""
+
 msgid "Not worked out"
 msgstr ""
 
@@ -1737,9 +1782,6 @@ msgid "Paused"
 msgstr ""
 
 msgid "Waiting to be processed"
-msgstr ""
-
-msgid "Sharpness"
 msgstr ""
 
 msgid "too bright"
@@ -2007,9 +2049,6 @@ msgid "Albums"
 msgstr ""
 
 msgid "Cameras"
-msgstr ""
-
-msgid "Place"
 msgstr ""
 
 msgid "Date"

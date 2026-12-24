@@ -2194,6 +2194,9 @@ struct State {
     /// of its library that is connected, read with the glances.
     differences: HashMap<PathBuf, Result<rangee_core::sync::Differences, String>>,
     comparing: HashSet<PathBuf>,
+    /// Where each photo stands among its look-alikes, by album and name:
+    /// worked out when first asked, and again once the library changed.
+    alike_ranks: Option<HashMap<(String, String), rangee_core::library_db::Ranked>>,
 }
 
 pub struct Ui {
@@ -2327,6 +2330,9 @@ pub struct Ui {
     info_lines: gtk::Box,
     /// The small map of that panel; `None` when no map can be built.
     info_map: Option<crate::map::SmallMap>,
+    /// The sections of the panel as it is filled now, by their keys: what
+    /// folds, and what holds their lines.
+    info_sections: RefCell<HashMap<&'static str, (gtk::Expander, gtk::Box)>>,
     viewer: gtk::Overlay,
     /// How much the photo of the viewer is enlarged.
     zoom: Rc<crate::zoom::Zoom>,
@@ -3145,6 +3151,182 @@ fn sent_summary(count: usize) -> String {
 /// What the home page says a working drive is. One that holds the same
 /// library as the active drive is a synced one, whether or not they hold
 /// the same photos today.
+/// What each level of a photo is called, in the order of
+/// `rangee_core::quality::levels`.
+fn level_names() -> [String; rangee_core::quality::LEVELS] {
+    [
+        tr("Sharpness"),
+        tr("Sharpest area"),
+        tr("Eyes sharpness"),
+        tr("Smile"),
+        tr("Eyes open"),
+        tr("Highlights kept"),
+        tr("Shadows kept"),
+        tr("Exposure"),
+        tr("Contrast"),
+    ]
+}
+
+/// What was measured for each level, as written beside its bar; a dash
+/// where the photo has no face.
+fn level_values(
+    measures: &rangee_core::quality::Measures,
+) -> [String; rangee_core::quality::LEVELS] {
+    let of_face = |value: fn(&rangee_core::faces::FaceMeasures) -> String| {
+        measures
+            .face
+            .as_ref()
+            .map_or_else(|| "—".to_string(), value)
+    };
+    [
+        format!("{:.0}", measures.sharpness),
+        format!("{:.0}", measures.sharpest_areas),
+        of_face(|face| format!("{:.0}", face.eyes_sharpness)),
+        of_face(|face| format!("{:.2}", face.smile)),
+        of_face(|face| format!("{:.2}", face.eyes_open)),
+        format!("{:.1} %", 100.0 - measures.blown),
+        format!("{:.1} %", 100.0 - measures.crushed),
+        format!("{:.0}", measures.brightness),
+        format!("{:.0}", measures.contrast),
+    ]
+}
+
+/// One level of a photo: its name, what was measured, and a bar that tells
+/// where it stands in its album.
+fn level_line(name: &str, value: &str, level: Option<f64>) -> gtk::Box {
+    let words = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let name = left_label(name, Some("caption"));
+    name.set_hexpand(true);
+    words.append(&name);
+    words.append(&left_label(value, Some("caption")));
+    let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    line.append(&words);
+    let bar = gtk::LevelBar::new();
+    bar.set_value(level.unwrap_or(0.0));
+    bar.set_sensitive(level.is_some());
+    line.append(&bar);
+    line
+}
+
+const WEB_WIDTH: i32 = 260;
+const WEB_HEIGHT: i32 = 210;
+/// The green of what is good, as on the labels.
+const WEB_INK: (f64, f64, f64) = (0.149, 0.635, 0.412);
+
+/// The levels of a photo as a spider web: one spoke for each, the further
+/// from the centre the better. A level the photo lacks stays at the centre.
+fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::DrawingArea {
+    let web = gtk::DrawingArea::new();
+    web.set_content_width(WEB_WIDTH);
+    web.set_content_height(WEB_HEIGHT);
+    let names = level_names();
+    web.set_draw_func(move |web, context, width, height| {
+        let colour = web.color();
+        let ink = (
+            f64::from(colour.red()),
+            f64::from(colour.green()),
+            f64::from(colour.blue()),
+        );
+        let (across, down) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
+        // Room is left around the web for the names.
+        let radius = down - 26.0;
+        let spoke = |index: usize, reach: f64| {
+            let angle = std::f64::consts::TAU * index as f64 / levels.len() as f64
+                - std::f64::consts::FRAC_PI_2;
+            (
+                across + radius * reach * angle.cos(),
+                down + radius * reach * angle.sin(),
+            )
+        };
+        // Drawing into a widget only fails once the widget is gone.
+        context.set_line_width(1.0);
+        context.set_source_rgba(ink.0, ink.1, ink.2, 0.25);
+        for ring in [1.0 / 3.0, 2.0 / 3.0, 1.0] {
+            context.arc(across, down, radius * ring, 0.0, std::f64::consts::TAU);
+            let _ = context.stroke();
+        }
+        for index in 0..levels.len() {
+            let (x, y) = spoke(index, 1.0);
+            context.move_to(across, down);
+            context.line_to(x, y);
+        }
+        let _ = context.stroke();
+        for (index, level) in levels.iter().enumerate() {
+            let (x, y) = spoke(index, level.unwrap_or(0.0));
+            if index == 0 {
+                context.move_to(x, y);
+            } else {
+                context.line_to(x, y);
+            }
+        }
+        context.close_path();
+        context.set_source_rgba(WEB_INK.0, WEB_INK.1, WEB_INK.2, 0.45);
+        let _ = context.fill_preserve();
+        context.set_source_rgba(WEB_INK.0, WEB_INK.1, WEB_INK.2, 1.0);
+        let _ = context.stroke();
+        context.set_source_rgba(ink.0, ink.1, ink.2, 0.8);
+        context.set_font_size(10.0);
+        for (index, name) in names.iter().enumerate() {
+            let (x, y) = spoke(index, 1.0);
+            let Ok(size) = context.text_extents(name) else {
+                continue;
+            };
+            // Each name outside its spoke: centred above or below it, and
+            // beside it on the sides.
+            let aside = (x - across) / radius;
+            let left = x - size.width() * (1.0 - aside) / 2.0;
+            let below = if y > down { size.height() + 4.0 } else { -4.0 };
+            context.move_to(left.clamp(0.0, f64::from(width) - size.width()), y + below);
+            let _ = context.show_text(name);
+        }
+    });
+    web
+}
+
+const HISTOGRAM_HEIGHT: i32 = 70;
+
+/// How many pixels of a picture have each value of red, green and blue,
+/// as three curves from dark on the left to bright on the right.
+fn histogram_picture(picture: &gdk::Texture) -> gtk::DrawingArea {
+    let (width, height) = (picture.width() as usize, picture.height() as usize);
+    let mut pixels = vec![0u8; width * height * 4];
+    picture.download(&mut pixels, width * 4);
+    // The texture gives blue first, then green, then red.
+    let counted = rangee_core::quality::histogram(&pixels, 4);
+    let curves = [
+        (counted.blue, (0.878, 0.106, 0.141)),
+        (counted.green, (0.149, 0.635, 0.412)),
+        (counted.red, (0.110, 0.443, 0.847)),
+    ];
+    // The two ends hold what is burnt and blocked, often far more than any
+    // other value: the curves are drawn to the scale of the rest.
+    let highest = curves
+        .iter()
+        .flat_map(|(curve, _)| curve[1..255].iter().copied())
+        .max()
+        .unwrap_or(0)
+        .max(1);
+    let drawn = gtk::DrawingArea::new();
+    drawn.set_content_width(WEB_WIDTH);
+    drawn.set_content_height(HISTOGRAM_HEIGHT);
+    drawn.set_draw_func(move |_, context, width, height| {
+        let (width, height) = (f64::from(width), f64::from(height));
+        for (curve, (red, green, blue)) in &curves {
+            context.move_to(0.0, height);
+            for (value, count) in curve.iter().enumerate() {
+                let share = (f64::from(*count) / f64::from(highest)).min(1.0);
+                context.line_to(width * value as f64 / 255.0, height * (1.0 - share));
+            }
+            context.line_to(width, height);
+            context.close_path();
+            context.set_source_rgba(*red, *green, *blue, 0.5);
+            // Drawing into a widget only fails once the widget is gone.
+            let _ = context.fill();
+        }
+    });
+    drawn
+}
+
 /// What the card of a synced copy says of what a sync would do.
 fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
     if differences.is_empty() {
@@ -5227,18 +5409,15 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     ] {
         margin(&info_lines, 12);
     }
+    // Where the selected photos were taken: put in its section of the
+    // lines each time they are filled, and scrolled with them.
+    let info_map = crate::map::SmallMap::new(&sender);
     let info_scroller = scrolled(&info_lines);
     info_scroller.set_hexpand(false);
     info_scroller.set_width_request(crate::settings::NARROWEST_INFO);
     info_scroller.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
-    // Under the lines, where the selected photos were taken.
-    let info_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    info_box.append(&info_scroller);
-    let info_map = crate::map::SmallMap::new(&sender);
-    if let Some(map) = &info_map {
-        info_box.append(map.widget());
-    }
-    let info_panel = info_box;
+    let info_panel = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    info_panel.append(&info_scroller);
     info_panel.set_visible(settings.info_shown());
     photo_stack.set_hexpand(true);
     // The line between the photos and the panel can be dragged.
@@ -6097,6 +6276,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         info_panel,
         info_lines,
         info_map,
+        info_sections: RefCell::new(HashMap::new()),
         viewer,
         zoom,
         compare,
@@ -6160,6 +6340,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             glance_round: 0,
             differences: HashMap::new(),
             comparing: HashSet::new(),
+            alike_ranks: None,
         }),
     });
 
@@ -6910,6 +7091,7 @@ impl Ui {
                 {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
+                self.state.borrow_mut().alike_ranks = None;
             }
             Message::ToggleAlike(group) => {
                 // Without folding, every group is shown whole already.
@@ -7059,17 +7241,17 @@ impl Ui {
                 match result {
                     Ok(details) => {
                         let written: Vec<_> = details.iter().map(detail_lines).collect();
+                        let camera = self.info_section("camera");
                         for (name, value) in shared_lines(&written) {
-                            self.info_lines.append(&info_line(&name, &value));
+                            camera.append(&info_line(&name, &value));
                         }
                         for (name, value) in credit_lines(&fields) {
-                            self.info_lines
-                                .append(&info_line(&name, &Shared::Same(value)));
+                            camera.append(&info_line(&name, &Shared::Same(value)));
                         }
                         let others = other_fields(fields);
                         if !others.is_empty() {
                             let title = format!("{} ({})", tr("Other EXIF fields"), others.len());
-                            self.info_lines.append(&info_part(&title, &others));
+                            camera.append(&info_part(&title, &others));
                         }
                     }
                     Err(error) => self.log_line(&error),
@@ -8374,6 +8556,11 @@ impl Ui {
                     self.fill_home();
                 }
             }
+            Message::InfoSectionFolded(key, folded) => {
+                if let Err(error) = self.settings.set_info_section_folded(key, folded) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
             Message::MakeCopy => {
                 if self.library_root().is_some() {
                     self.choose_folder(
@@ -9086,6 +9273,117 @@ impl Ui {
     /// panel about them, or that it waits to be; and the album they are
     /// all of when it waits in the queue. Nothing beyond a few photos:
     /// each album is read from the drive.
+    /// Where the photo stands among its look-alikes, if it has some.
+    fn alike_rank(&self, photo: &PhotoRow) -> Option<rangee_core::library_db::Ranked> {
+        let mut state = self.state.borrow_mut();
+        if state.alike_ranks.is_none() {
+            let ranked = match state.library.as_ref() {
+                Some(library) => self.checked(library.alike_ranks(self.settings.alike_limit())),
+                None => Vec::new(),
+            };
+            state.alike_ranks = Some(
+                ranked
+                    .into_iter()
+                    .map(|ranked| ((ranked.album.clone(), ranked.stem.clone()), ranked))
+                    .collect(),
+            );
+        }
+        state
+            .alike_ranks
+            .as_ref()
+            .and_then(|ranks| ranks.get(&(photo.album.clone(), photo.stem.clone())))
+            .cloned()
+    }
+
+    /// In the panel, for one measured photo: its place among its
+    /// look-alikes, the spider web of its measures, each of them as a bar,
+    /// and the colours of its small picture.
+    fn fill_quality(&self, photo: &PhotoRow) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let levelled = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.levels_in_album(&photo.album)),
+            None => return,
+        };
+        let Some(levelled) = levelled.get(&photo.stem) else {
+            return;
+        };
+        let part = self.info_section("quality");
+        if let Some(ranked) = self.alike_rank(photo) {
+            part.append(&left_label(
+                &format!(
+                    "{} {} {} {} ({:.0} %)",
+                    tr("Among its look-alikes:"),
+                    ranked.rank,
+                    tr("of"),
+                    ranked.of,
+                    ranked.score * 100.0
+                ),
+                None,
+            ));
+        }
+        part.append(&spider_web(levelled.levels));
+        for ((name, value), level) in level_names()
+            .into_iter()
+            .zip(level_values(&levelled.measures))
+            .zip(levelled.levels)
+        {
+            part.append(&level_line(&name, &value, level));
+        }
+        let small = rangee_core::thumbs::ThumbStore::open_or_create(&root.join(&photo.album))
+            .and_then(|store| store.get(&photo.stem));
+        if let Some(jpeg) = self.checked(small) {
+            match gdk::Texture::from_bytes(&glib::Bytes::from_owned(jpeg)) {
+                Ok(texture) => part.append(&histogram_picture(&texture)),
+                Err(error) => self.log_line(&format!("{}: {error}", photo.stem)),
+            }
+        }
+    }
+
+    /// Lays the sections of the panel, each folded or open as it was left,
+    /// and hidden until something is put in it.
+    fn lay_info_sections(&self) {
+        let folded = self.settings.folded_info_sections();
+        let mut sections = self.info_sections.borrow_mut();
+        for (key, title) in [
+            ("annotations", tr("Annotations")),
+            ("quality", tr("Quality")),
+            ("people", tr("People")),
+            ("published", tr("Published and described")),
+            ("file", tr("File")),
+            ("camera", tr("Camera")),
+            ("place", tr("Place")),
+        ] {
+            let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
+            content.set_margin_top(6);
+            content.set_margin_start(12);
+            let section = gtk::Expander::new(None);
+            section.set_label_widget(Some(&left_label(&title, Some("heading"))));
+            section.set_child(Some(&content));
+            section.set_expanded(!folded.iter().any(|folded| folded == key));
+            section.set_visible(false);
+            let sender = self.sender.clone();
+            section.connect_expanded_notify(move |section| {
+                post(
+                    &sender,
+                    Message::InfoSectionFolded(key, !section.is_expanded()),
+                );
+            });
+            self.info_lines.append(&section);
+            sections.insert(key, (section, content));
+        }
+    }
+
+    /// Where the lines of a section of the panel go; the section shows
+    /// from then on.
+    fn info_section(&self, key: &'static str) -> gtk::Box {
+        let sections = self.info_sections.borrow();
+        let (section, content) = &sections[key];
+        section.set_visible(true);
+        content.clone()
+    }
+
     fn work_lines(
         &self,
         rows: &[glib::BoxedAnyObject],
@@ -9714,7 +10012,14 @@ impl Ui {
             return;
         }
         let round = self.info_round.fetch_add(1, Ordering::Relaxed) + 1;
+        // The map outlives the section that held it.
+        if let Some(map) = &self.info_map
+            && let Some(holder) = map.widget().parent().and_downcast::<gtk::Box>()
+        {
+            holder.remove(map.widget());
+        }
         clear(&self.info_lines);
+        self.info_sections.borrow_mut().clear();
         let rows = selected_rows(&self.photo_selection);
         if let Some(map) = &self.info_map {
             // One pin for photos taken at the very same spot.
@@ -9737,7 +10042,14 @@ impl Ui {
                 Some("heading"),
             ));
         }
+        self.lay_info_sections();
+        if let Some(map) = &self.info_map {
+            self.info_section("place").append(map.widget());
+        }
         self.fill_annotations();
+        if let [row] = rows.as_slice() {
+            self.fill_quality(&row.borrow::<ListedPhoto>().photo);
+        }
         let (worked_out, waiting) = self.work_lines(&rows);
         let recorded: Vec<_> = rows
             .iter()
@@ -9780,12 +10092,23 @@ impl Ui {
             {
                 first_on_right_click(&line, album, &self.sender);
             }
-            self.info_lines.append(&line);
+            let section = if name == tr("Position") {
+                "place"
+            } else if name == worked_out_name(Job::Measure) {
+                "quality"
+            } else if name == worked_out_name(Job::People) {
+                "people"
+            } else if name == worked_out_name(Job::Describe) {
+                "published"
+            } else {
+                "file"
+            };
+            self.info_section(section).append(&line);
         }
         // Reading many files takes long on a hard disk: beyond a few, the
         // panel tells what rangée knows already, and says so.
         if rows.len() > INFO_FILES_AT_MOST {
-            self.info_lines.append(&left_label(
+            self.info_section("camera").append(&left_label(
                 &format!(
                     "{} {INFO_FILES_AT_MOST} {}",
                     tr("Camera, lens and exposure are shown for"),
@@ -9816,7 +10139,7 @@ impl Ui {
             Some(value) => Shared::Same(value),
             None => Shared::Differ,
         };
-        self.info_lines.append(&info_line(
+        self.info_section("annotations").append(&info_line(
             &tr("Stars (keys 0 to 5)"),
             &shared(|said| match said.stars {
                 0 => tr("None"),
@@ -9829,7 +10152,7 @@ impl Ui {
                 stars => own_stars_text(stars),
             }
         }));
-        self.info_lines.append(&info_line(
+        self.info_section("quality").append(&info_line(
             &tr("Stars by rangée"),
             &own.map_or(Shared::Differ, Shared::Same),
         ));
@@ -9843,12 +10166,12 @@ impl Ui {
                 tr("Not measured yet")
             }
         }));
-        self.info_lines.append(&info_line(
+        self.info_section("people").append(&info_line(
             &tr("Face"),
             &face.map_or(Shared::Differ, Shared::Same),
         ));
         if said.iter().any(|said| !said.people.is_empty()) {
-            self.info_lines.append(&info_line(
+            self.info_section("people").append(&info_line(
                 &tr("People"),
                 &shared(|said| said.people.join(", ")),
             ));
@@ -9873,9 +10196,9 @@ impl Ui {
                         link.set_halign(gtk::Align::Start);
                         line.append(&link);
                     }
-                    self.info_lines.append(&line);
+                    self.info_section("published").append(&line);
                 }
-                (all, some) => self.info_lines.append(&info_line(
+                (all, some) => self.info_section("published").append(&info_line(
                     &tr("Published"),
                     &Shared::Same(format!("{} / {all}", some.len())),
                 )),
@@ -9893,12 +10216,12 @@ impl Ui {
             .collect();
         // Said only of photos a model wrote something of.
         if models.iter().any(|model| !model.is_empty()) {
-            self.info_lines.append(&info_line(
+            self.info_section("published").append(&info_line(
                 &tr("Caption or keywords written by the model"),
                 &shared_text(models.into_iter()).map_or(Shared::Differ, Shared::Same),
             ));
         }
-        self.info_lines.append(&info_line(
+        self.info_section("annotations").append(&info_line(
             &tr("Colour label (keys F1 to F5)"),
             &shared(|said| said.label.map_or_else(|| tr("None"), label_name)),
         ));
@@ -9940,7 +10263,7 @@ impl Ui {
             });
             entry.add_controller(leaving);
             line.append(&entry);
-            self.info_lines.append(&line);
+            self.info_section("annotations").append(&line);
         };
         field(
             tr("Title"),
@@ -11033,6 +11356,7 @@ impl Ui {
         state.glancing.clear();
         state.differences.clear();
         state.comparing.clear();
+        state.alike_ranks = None;
         state.glance_round += 1;
     }
 

@@ -689,11 +689,11 @@ msgstr "Registrazione dei volti"
 msgid "Renaming a person"
 msgstr "Ridenominazione di una persona"
 
-msgid "No lens said"
-msgstr "Obiettivo non indicato"
+msgid "Unknown lens"
+msgstr "Obiettivo sconosciuto"
 
-msgid "No camera said"
-msgstr "Fotocamera non indicata"
+msgid "Unknown camera"
+msgstr "Fotocamera sconosciuta"
 
 msgid "Can borrow"
 msgstr "Possono prenderla in prestito"

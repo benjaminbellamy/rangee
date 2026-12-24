@@ -689,11 +689,11 @@ msgstr "Guardado de las caras"
 msgid "Renaming a person"
 msgstr "Cambio de nombre de una persona"
 
-msgid "No lens said"
-msgstr "Objetivo no indicado"
+msgid "Unknown lens"
+msgstr "Objetivo desconocido"
 
-msgid "No camera said"
-msgstr "Cámara no indicada"
+msgid "Unknown camera"
+msgstr "Cámara desconocida"
 
 msgid "Can borrow"
 msgstr "Pueden tomar una prestada"

@@ -683,10 +683,10 @@ msgstr ""
 msgid "Renaming a person"
 msgstr ""
 
-msgid "No lens said"
+msgid "Unknown lens"
 msgstr ""
 
-msgid "No camera said"
+msgid "Unknown camera"
 msgstr ""
 
 msgid "Can borrow"

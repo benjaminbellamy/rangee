@@ -689,11 +689,11 @@ msgstr "Gezichten vastleggen"
 msgid "Renaming a person"
 msgstr "Een persoon hernoemen"
 
-msgid "No lens said"
-msgstr "Geen objectief vermeld"
+msgid "Unknown lens"
+msgstr "Onbekend objectief"
 
-msgid "No camera said"
-msgstr "Geen camera vermeld"
+msgid "Unknown camera"
+msgstr "Onbekende camera"
 
 msgid "Can borrow"
 msgstr "Kunnen lenen"

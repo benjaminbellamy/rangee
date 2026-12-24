@@ -2775,14 +2775,14 @@ fn camera_lines(
         for (_, lens, photos) in lenses.iter().filter(|(of, ..)| of == camera) {
             let (label, search) = match lens {
                 Some(lens) => (lens.clone(), format!("{taken_with} lens:=\"{lens}\"")),
-                None => (tr("No lens said"), format!("{taken_with} lens:none")),
+                None => (tr("Unknown lens"), format!("{taken_with} lens:none")),
             };
             lines.push(Line::counted(label, *photos, Place::Search(search), 1));
         }
     }
     if !lines.is_empty() && silent > 0 {
         lines.push(Line::counted(
-            tr("No camera said"),
+            tr("Unknown camera"),
             silent,
             Place::Search("camera:none".to_string()),
             0,
@@ -14747,7 +14747,7 @@ mod tests {
             [
                 line("FUJIFILM X-T3", 120, "camera:=\"FUJIFILM X-T3\""),
                 line("samsung SM-S926U1", 40, "camera:=\"samsung SM-S926U1\""),
-                line("No camera said", 7, "camera:none"),
+                line("Unknown camera", 7, "camera:none"),
             ]
         );
         // Nothing to tell apart on a drive where no photo says what took it.
@@ -14793,9 +14793,9 @@ mod tests {
                     &format!("{fuji} lens:=\"XF23mmF2 R WR\""),
                     1
                 ),
-                line("No lens said", 20, &format!("{fuji} lens:none"), 1),
+                line("Unknown lens", 20, &format!("{fuji} lens:none"), 1),
                 line("samsung SM-S926U1", 40, samsung, 0),
-                line("No lens said", 40, &format!("{samsung} lens:none"), 1),
+                line("Unknown lens", 40, &format!("{samsung} lens:none"), 1),
             ]
         );
     }

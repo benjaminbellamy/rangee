@@ -224,6 +224,9 @@ msgstr "Senza simili"
 msgid "Elsewhere"
 msgstr "Altrove"
 
+msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
+msgstr "Non ancora elaborata. Fare clic per calcolare la qualità, le foto simili, le persone e una descrizione"
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "foto hanno ricevuto stelle, etichette, testi o parole chiave da altri programmi"
 
@@ -332,20 +335,17 @@ msgstr "non è stato scelto alcun modello"
 msgid "no such face"
 msgstr "questo volto non esiste"
 
-msgid "Describing photos"
-msgstr "Descrizione delle foto"
+msgid "Quality, look-alikes and people"
+msgstr "Qualità, foto simili e persone"
 
-msgid "nothing to write, these photos have a caption and keywords of yours"
-msgstr "niente da scrivere, queste foto hanno già una didascalia e parole chiave inserite a mano"
+msgid "Describing"
+msgstr "Descrizione"
+
+msgid "Processing photos"
+msgstr "Elaborazione delle foto"
 
 msgid "stopped"
 msgstr "interrotto"
-
-msgid "without an answer that could be used (see the Log)"
-msgstr "senza una risposta utilizzabile (vedere il Registro)"
-
-msgid "Photos not described"
-msgstr "Foto non descritte"
 
 msgid "The key is forgotten"
 msgstr "La chiave è stata dimenticata"
@@ -658,9 +658,6 @@ msgstr "Ricalcola"
 
 msgid "Erase"
 msgstr "Cancella"
-
-msgid "Describing"
-msgstr "Descrizione"
 
 msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
 msgstr "Durata prevista dell'importazione di questa riga, in base alla velocità dell'ultima importazione su questa unità di lavoro, o a una velocità abituale se non ce ne sono state."
@@ -1028,8 +1025,8 @@ msgstr "Mostra i file nella cartella"
 msgid "Compare (C)"
 msgstr "Confronta (C)"
 
-msgid "Describe (D)"
-msgstr "Descrivi (D)"
+msgid "Process (D)"
+msgstr "Elabora (D)"
 
 msgid "Share"
 msgstr "Condividi"
@@ -1061,8 +1058,8 @@ msgstr "Mostrare su ogni foto ciò che ne è stato misurato e il suo posto tra l
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Confronta: mostra affiancate le foto selezionate, da 2 a 16 (C)"
 
-msgid "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)"
-msgstr "Descrivi: chiede al modello scelto nelle impostazioni una didascalia e parole chiave per le foto selezionate che non ne hanno (D)"
+msgid "Process the selected photos, or all those shown when none is selected: quality and look-alikes, people, descriptions. Only what is missing is worked out (D)"
+msgstr "Elabora le foto selezionate, o tutte quelle mostrate se nessuna è selezionata: qualità e foto simili, persone, descrizioni. Viene calcolato solo ciò che manca (D)"
 
 msgid "Share: send the selected photos to the Immich server named in the settings"
 msgstr "Condividi: invia le foto selezionate al server Immich indicato nelle impostazioni"
@@ -1571,9 +1568,6 @@ msgstr "I volti selezionati ricevono il nome."
 msgid "not a folder of photos"
 msgstr "non è una cartella di foto"
 
-msgid "Select the photos to describe"
-msgstr "Selezionare le foto da descrivere"
-
 msgid "Select the photos to share"
 msgstr "Selezionare le foto da condividere"
 
@@ -1739,11 +1733,14 @@ msgstr "foto contrassegnate per il cestino: «Sposta nel cestino», in una pagin
 msgid "Type the name of the person first"
 msgstr "Digitare prima il nome della persona"
 
+msgid "There is no photo here to process"
+msgstr "Qui non ci sono foto da elaborare"
+
+msgid "These photos will be processed after those being processed now"
+msgstr "Queste foto verranno elaborate dopo quelle in corso"
+
 msgid "No model describes photos yet: choose one in the settings, under Descriptions"
 msgstr "Nessun modello descrive ancora le foto: sceglierne uno nelle impostazioni, sotto Descrizioni"
-
-msgid "Photos are being described already: see the Tasks, where that can be stopped"
-msgstr "È già in corso la descrizione di alcune foto: vedere le Attività, dove può essere interrotta"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Nessun server Immich è ancora indicato: fornire il suo indirizzo e una chiave nelle impostazioni, sotto Condivisione"

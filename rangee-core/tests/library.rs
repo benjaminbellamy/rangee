@@ -22,7 +22,9 @@ use rangee_core::library_db::{
     Whereabouts,
 };
 use rangee_core::places::{PlaceKey, PlaceName};
-use rangee_core::quality::{Looking, erase, fill, fill_measures, missing, missing_measures};
+use rangee_core::quality::{
+    Looking, erase, fill, fill_among, fill_measures, missing, missing_measures,
+};
 use rangee_core::scan::{Kind, scan_card, scan_folder};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
@@ -2851,6 +2853,35 @@ fn faces_are_grouped_named_and_corrected_across_albums() {
     };
     assert_eq!(kinds_changed(&albums[0]), [Said::Faces]);
     assert_eq!(kinds_changed(&albums[1]), [Said::Annotations, Said::Faces]);
+}
+
+#[test]
+fn only_the_photos_named_are_measured() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", picture(120, 80, [9, 9, 9], 1)),
+            ("DSCF0002.JPG", picture(120, 80, [90, 9, 9], 2)),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+
+    let mut seen = Vec::new();
+    fill_among(
+        &album,
+        Looking::BOTH,
+        Some(&["dscf0002".to_string()]),
+        &never(),
+        &mut |done, total| seen.push((done, total)),
+    )
+    .unwrap();
+
+    assert_eq!(seen, [(1, 1)]);
+    let folder = FolderDb::open_or_create(&album).unwrap();
+    assert_eq!(folder.unmeasured().unwrap(), ["DSCF0001"]);
+    assert_eq!(folder.faces_unlooked().unwrap(), ["DSCF0001"]);
 }
 
 #[test]

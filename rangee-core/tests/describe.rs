@@ -12,7 +12,8 @@ use common::{card, import_card, picture, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::describe::{
-    Describer, describe_photos, erase_described, photos_to_describe, vision_models,
+    Describer, describe_photos, erase_described, photos_never_described, photos_to_describe,
+    vision_models,
 };
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
@@ -249,6 +250,11 @@ fn photos_wait_for_a_model_until_one_was_asked_or_nothing_is_left_to_fill() {
     assert_eq!(
         photos_to_describe(&album, Some(&stems(&["dscf0001", "DSCF0003"]))).unwrap(),
         ["DSCF0001"]
+    );
+    // Asked for what is missing only, it is left alone.
+    assert_eq!(
+        photos_never_described(&album, &stems(&["dscf0001", "dscf0002", "DSCF0003"])).unwrap(),
+        ["DSCF0002"]
     );
 }
 

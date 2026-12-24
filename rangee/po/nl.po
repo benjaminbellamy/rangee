@@ -224,6 +224,9 @@ msgstr "Zonder gelijke"
 msgid "Elsewhere"
 msgstr "Elders"
 
+msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
+msgstr "Nog niet verwerkt. Klik om de kwaliteit, gelijkende foto’s, personen en een beschrijving te bepalen"
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "foto’s hebben sterren, labels, teksten of trefwoorden uit andere software overgenomen"
 
@@ -332,20 +335,17 @@ msgstr "er is geen model gekozen"
 msgid "no such face"
 msgstr "dit gezicht bestaat niet"
 
-msgid "Describing photos"
-msgstr "Foto’s beschrijven"
+msgid "Quality, look-alikes and people"
+msgstr "Kwaliteit, gelijkende foto’s en personen"
 
-msgid "nothing to write, these photos have a caption and keywords of yours"
-msgstr "niets te schrijven, deze foto’s hebben een bijschrift en trefwoorden van uzelf"
+msgid "Describing"
+msgstr "Beschrijven"
+
+msgid "Processing photos"
+msgstr "Foto’s verwerken"
 
 msgid "stopped"
 msgstr "gestopt"
-
-msgid "without an answer that could be used (see the Log)"
-msgstr "zonder bruikbaar antwoord (zie het Logboek)"
-
-msgid "Photos not described"
-msgstr "Foto’s niet beschreven"
 
 msgid "The key is forgotten"
 msgstr "De sleutel is vergeten"
@@ -658,9 +658,6 @@ msgstr "Opnieuw berekenen"
 
 msgid "Erase"
 msgstr "Wissen"
-
-msgid "Describing"
-msgstr "Beschrijven"
 
 msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
 msgstr "Hoe lang het importeren van deze regel naar verwachting duurt, op basis van de snelheid van de laatste import naar deze werkschijf, of van een gebruikelijke snelheid als er nog geen was."
@@ -1028,8 +1025,8 @@ msgstr "Bestanden in de map tonen"
 msgid "Compare (C)"
 msgstr "Vergelijken (C)"
 
-msgid "Describe (D)"
-msgstr "Beschrijven (D)"
+msgid "Process (D)"
+msgstr "Verwerken (D)"
 
 msgid "Share"
 msgstr "Delen"
@@ -1061,8 +1058,8 @@ msgstr "Op elke foto tonen wat ervan gemeten is, en de plaats onder de gelijkend
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Vergelijken: de geselecteerde foto’s, van 2 tot 16, naast elkaar tonen (C)"
 
-msgid "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)"
-msgstr "Beschrijven: het in de instellingen gekozen model om een bijschrift en trefwoorden vragen voor de geselecteerde foto’s die er geen hebben (D)"
+msgid "Process the selected photos, or all those shown when none is selected: quality and look-alikes, people, descriptions. Only what is missing is worked out (D)"
+msgstr "De geselecteerde foto’s verwerken, of alle getoonde als er geen is geselecteerd: kwaliteit en gelijkende foto’s, personen, beschrijvingen. Alleen wat ontbreekt wordt berekend (D)"
 
 msgid "Share: send the selected photos to the Immich server named in the settings"
 msgstr "Delen: de geselecteerde foto’s naar de in de instellingen opgegeven Immich-server verzenden"
@@ -1571,9 +1568,6 @@ msgstr "De geselecteerde gezichten krijgen de naam."
 msgid "not a folder of photos"
 msgstr "geen map met foto’s"
 
-msgid "Select the photos to describe"
-msgstr "Selecteer de foto’s om te beschrijven"
-
 msgid "Select the photos to share"
 msgstr "Selecteer de foto’s om te delen"
 
@@ -1739,11 +1733,14 @@ msgstr "foto’s gemarkeerd voor de prullenbak: “Naar prullenbak verplaatsen�
 msgid "Type the name of the person first"
 msgstr "Typ eerst de naam van de persoon"
 
+msgid "There is no photo here to process"
+msgstr "Er is hier geen foto om te verwerken"
+
+msgid "These photos will be processed after those being processed now"
+msgstr "Deze foto’s worden verwerkt na de foto’s die nu bezig zijn"
+
 msgid "No model describes photos yet: choose one in the settings, under Descriptions"
 msgstr "Nog geen model beschrijft foto’s: kies er een in de instellingen, onder Beschrijvingen"
-
-msgid "Photos are being described already: see the Tasks, where that can be stopped"
-msgstr "Er worden al foto’s beschreven: zie de Taken, waar dat kan worden gestopt"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Er is nog geen Immich-server opgegeven: geef het adres en een sleutel op in de instellingen, onder Delen"

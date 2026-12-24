@@ -224,6 +224,9 @@ msgstr "Ohne ähnliche Fotos"
 msgid "Elsewhere"
 msgstr "Anderswo"
 
+msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
+msgstr "Noch nicht verarbeitet. Klicken Sie, um Qualität, ähnliche Fotos, Personen und eine Beschreibung zu ermitteln"
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "Fotos haben Sterne, Markierungen, Texte oder Stichwörter aus anderer Software übernommen"
 
@@ -332,20 +335,17 @@ msgstr "es wurde kein Modell gewählt"
 msgid "no such face"
 msgstr "dieses Gesicht gibt es nicht"
 
-msgid "Describing photos"
-msgstr "Beschreibung der Fotos"
+msgid "Quality, look-alikes and people"
+msgstr "Qualität, ähnliche Fotos und Personen"
 
-msgid "nothing to write, these photos have a caption and keywords of yours"
-msgstr "nichts zu schreiben, diese Fotos haben bereits eine Bildunterschrift und Stichwörter von Ihnen"
+msgid "Describing"
+msgstr "Beschreibung"
+
+msgid "Processing photos"
+msgstr "Fotos werden verarbeitet"
 
 msgid "stopped"
 msgstr "angehalten"
-
-msgid "without an answer that could be used (see the Log)"
-msgstr "ohne verwertbare Antwort (siehe Protokoll)"
-
-msgid "Photos not described"
-msgstr "Fotos nicht beschrieben"
 
 msgid "The key is forgotten"
 msgstr "Der Schlüssel ist vergessen"
@@ -658,9 +658,6 @@ msgstr "Neu berechnen"
 
 msgid "Erase"
 msgstr "Entfernen"
-
-msgid "Describing"
-msgstr "Beschreibung"
 
 msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
 msgstr "Wie lange der Import dieser Zeile dauern dürfte, nach der Geschwindigkeit des letzten Imports auf dieses Arbeitslaufwerk oder, falls es noch keinen gab, nach einer üblichen Geschwindigkeit."
@@ -1028,8 +1025,8 @@ msgstr "Dateien im Ordner anzeigen"
 msgid "Compare (C)"
 msgstr "Vergleichen (C)"
 
-msgid "Describe (D)"
-msgstr "Beschreiben (D)"
+msgid "Process (D)"
+msgstr "Verarbeiten (D)"
 
 msgid "Share"
 msgstr "Teilen"
@@ -1061,8 +1058,8 @@ msgstr "Auf jedem Foto zeigen, was daran gemessen wurde, und seinen Platz unter 
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Vergleichen: die ausgewählten Fotos, 2 bis 16, nebeneinander anzeigen (C)"
 
-msgid "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)"
-msgstr "Beschreiben: das in den Einstellungen gewählte Modell um eine Bildunterschrift und Stichwörter für die ausgewählten Fotos bitten, wo sie keine haben (D)"
+msgid "Process the selected photos, or all those shown when none is selected: quality and look-alikes, people, descriptions. Only what is missing is worked out (D)"
+msgstr "Die ausgewählten Fotos verarbeiten, oder alle angezeigten, wenn keines ausgewählt ist: Qualität und ähnliche Fotos, Personen, Beschreibungen. Nur was fehlt, wird berechnet (D)"
 
 msgid "Share: send the selected photos to the Immich server named in the settings"
 msgstr "Teilen: die ausgewählten Fotos an den in den Einstellungen angegebenen Immich-Server senden"
@@ -1571,9 +1568,6 @@ msgstr "Die ausgewählten Gesichter erhalten den Namen."
 msgid "not a folder of photos"
 msgstr "kein Fotoordner"
 
-msgid "Select the photos to describe"
-msgstr "Wählen Sie die Fotos aus, die beschrieben werden sollen"
-
 msgid "Select the photos to share"
 msgstr "Wählen Sie die Fotos aus, die geteilt werden sollen"
 
@@ -1739,11 +1733,14 @@ msgstr "Fotos für den Papierkorb markiert: „In den Papierkorb verschieben“ 
 msgid "Type the name of the person first"
 msgstr "Geben Sie zuerst den Namen der Person ein"
 
+msgid "There is no photo here to process"
+msgstr "Hier gibt es kein Foto zum Verarbeiten"
+
+msgid "These photos will be processed after those being processed now"
+msgstr "Diese Fotos werden nach den gerade laufenden verarbeitet"
+
 msgid "No model describes photos yet: choose one in the settings, under Descriptions"
 msgstr "Noch beschreibt kein Modell Fotos: Wählen Sie eines in den Einstellungen unter Beschreibungen"
-
-msgid "Photos are being described already: see the Tasks, where that can be stopped"
-msgstr "Es werden bereits Fotos beschrieben: siehe die Aufgaben, wo sich das anhalten lässt"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Noch ist kein Immich-Server angegeben: Geben Sie seine Adresse und einen Schlüssel in den Einstellungen unter Teilen an"

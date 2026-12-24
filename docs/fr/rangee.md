@@ -400,11 +400,17 @@ modèles que détient Ollama et qui peuvent regarder une image.
   la plus nette.
 - Le panneau de droite nomme le modèle qui a écrit un texte. Un texte que vous
   avez modifié est désormais le vôtre.
-- La touche D, ou le bouton Décrire, décrit tout de suite les photos
-  sélectionnées.
 
 ### Demander, refaire, effacer
 
+- Le bouton étincelle au-dessus des photos, ou la touche D, lance les
+  trois traitements sur les photos sélectionnées, ou sur toutes celles
+  affichées si aucune ne l’est. Seul ce qui manque est calculé.
+- Une photo pas encore traitée montre cinq étincelles grises : un clic
+  dessus traite cette photo. Une fois sa qualité connue, elles prennent la
+  couleur d’accentuation, et une à cinq sont pleines.
+- Un album entier attend dans la file du panneau Tâches ; quelques photos
+  sont traitées tout de suite.
 - Le menu d’un album a **Calculer**, **Recalculer** et **Effacer**, chacun
   avec les trois travaux. Le menu d’une photo a les deux derniers.
 - **Effacer** enlève ce que rangée a calculé et garde ce que vous avez dit :
@@ -764,7 +770,7 @@ pour nommer un lieu ou dessiner une carte.
 - Ctrl+I : le panneau de droite.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
-- C : comparer. D : décrire. E : version suivante d’une photo retouchée.
+- C : comparer. D : traiter. E : version suivante d’une photo retouchée.
 - Ctrl+D : développer le fichier brut de la photo sélectionnée.
 - Gauche, Droite : photo précédente et suivante. Échap : retour à la liste, ou
   désélectionner.

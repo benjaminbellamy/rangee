@@ -218,6 +218,9 @@ msgstr ""
 msgid "Elsewhere"
 msgstr ""
 
+msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
+msgstr ""
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr ""
 
@@ -326,19 +329,16 @@ msgstr ""
 msgid "no such face"
 msgstr ""
 
-msgid "Describing photos"
+msgid "Quality, look-alikes and people"
 msgstr ""
 
-msgid "nothing to write, these photos have a caption and keywords of yours"
+msgid "Describing"
+msgstr ""
+
+msgid "Processing photos"
 msgstr ""
 
 msgid "stopped"
-msgstr ""
-
-msgid "without an answer that could be used (see the Log)"
-msgstr ""
-
-msgid "Photos not described"
 msgstr ""
 
 msgid "The key is forgotten"
@@ -651,9 +651,6 @@ msgid "Work out again"
 msgstr ""
 
 msgid "Erase"
-msgstr ""
-
-msgid "Describing"
 msgstr ""
 
 msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
@@ -1022,7 +1019,7 @@ msgstr ""
 msgid "Compare (C)"
 msgstr ""
 
-msgid "Describe (D)"
+msgid "Process (D)"
 msgstr ""
 
 msgid "Share"
@@ -1055,7 +1052,7 @@ msgstr ""
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr ""
 
-msgid "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)"
+msgid "Process the selected photos, or all those shown when none is selected: quality and look-alikes, people, descriptions. Only what is missing is worked out (D)"
 msgstr ""
 
 msgid "Share: send the selected photos to the Immich server named in the settings"
@@ -1565,9 +1562,6 @@ msgstr ""
 msgid "not a folder of photos"
 msgstr ""
 
-msgid "Select the photos to describe"
-msgstr ""
-
 msgid "Select the photos to share"
 msgstr ""
 
@@ -1733,10 +1727,13 @@ msgstr ""
 msgid "Type the name of the person first"
 msgstr ""
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgid "There is no photo here to process"
 msgstr ""
 
-msgid "Photos are being described already: see the Tasks, where that can be stopped"
+msgid "These photos will be processed after those being processed now"
+msgstr ""
+
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
 msgstr ""
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"

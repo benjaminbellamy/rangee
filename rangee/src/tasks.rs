@@ -13,7 +13,8 @@ use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
 use rangee_core::describe::{
-    Describer, describe_photos, erase_described, photos_to_describe, vision_models,
+    Describer, describe_photos, erase_described, photos_never_described, photos_to_describe,
+    vision_models,
 };
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
@@ -27,7 +28,7 @@ use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::read_thumbnail;
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Files, Service, publish};
-use rangee_core::quality::{Looking, erase, fill};
+use rangee_core::quality::{Looking, erase, fill, fill_among};
 use rangee_core::queue::Job;
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
@@ -721,105 +722,97 @@ pub fn spawn_list_vision_models(sender: Sender<Message>, address: String) {
     });
 }
 
-/// Has a model describe photos of a drive: those given, each folder with
-/// the names of its photos, or when none are given every photo no model
-/// was asked about. Only what the user left empty is written.
-pub fn spawn_describe(
+/// Works out all that is missing of the photos given, each folder with the
+/// names of its photos: quality, look-alikes and people first, which take
+/// little and are shown at once, then descriptions when there is a
+/// `describer`. Only what the user left empty is written.
+pub fn spawn_process(
     sender: Sender<Message>,
     task: u64,
     root: PathBuf,
-    wanted: Option<Vec<(String, Vec<String>)>>,
-    describer: Describer,
+    wanted: Vec<(String, Vec<String>)>,
+    describer: Option<Describer>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
-        let (mut described, mut failed) = (0, 0);
-        let run = || -> rangee_core::Result<usize> {
-            let folders = match wanted {
-                Some(wanted) => wanted
-                    .into_iter()
-                    .map(|(folder, stems)| (folder, Some(stems)))
-                    .collect(),
-                None => Library::open_or_create(&root)?
-                    .album_paths()?
-                    .into_iter()
-                    .map(|folder| (folder, None))
-                    .collect::<Vec<_>>(),
-            };
-            let mut waiting = Vec::new();
-            for (folder, stems) in folders {
-                let stems = photos_to_describe(&root.join(&folder), stems.as_deref())?;
-                if !stems.is_empty() {
-                    waiting.push((folder_named(&folder)?, stems));
-                }
-            }
-            let photos: usize = waiting.iter().map(|(_, stems)| stems.len()).sum();
-            for (album, stems) in &waiting {
-                let mut looked_at = 0;
-                let told = describe_photos(
-                    &root.join(album.relative_path()),
-                    stems,
-                    &describer,
+        let photos: usize = wanted.iter().map(|(_, stems)| stems.len()).sum();
+        let steps = photos * if describer.is_some() { 2 } else { 1 };
+        // `earlier` is how many photos the steps before this one looked at.
+        let tell = |step: &str, earlier: usize, done: usize| {
+            post(
+                &sender,
+                Message::Progress {
+                    task,
+                    fraction: ((earlier + done) as f64 / steps as f64).min(1.0),
+                    text: format!("{step} — {done} / {photos}"),
+                },
+            );
+        };
+        let stopped = || cancel.load(Ordering::Relaxed);
+        let log = |name: &str, what: String, reason: &str| {
+            post(&sender, Message::Log(format!("{name}: {what} ({reason})")));
+        };
+        // What was written before a failure is on the drive: the master
+        // reads the album again in any case.
+        let refresh = |folder: &str| -> rangee_core::Result<Library> {
+            let mut library = Library::open_or_create(&root)?;
+            library.refresh_album(&folder_named(folder)?)?;
+            Ok(library)
+        };
+        let run = || -> rangee_core::Result<()> {
+            let mut before = 0;
+            for (folder, stems) in &wanted {
+                let looked = fill_among(
+                    &root.join(folder),
+                    Looking::BOTH,
+                    Some(stems),
                     &cancel,
-                    &mut |done| {
-                        looked_at = done;
-                        post(
-                            &sender,
-                            Message::Progress {
-                                task,
-                                fraction: ((described + looked_at) as f64 / photos as f64).min(1.0),
-                                text: format!("{} / {photos}", described + looked_at),
-                            },
-                        );
+                    &mut |done, _| {
+                        tell(&tr("Quality, look-alikes and people"), 0, before + done);
                     },
                 );
-                described += looked_at;
-                // Also after a failure: what was written before it is on
-                // the drive.
-                Library::open_or_create(&root)?.refresh_album(album)?;
-                for photo in told? {
-                    failed += 1;
-                    post(
-                        &sender,
-                        Message::Log(format!(
-                            "{}: {} ({})",
-                            photo.name,
-                            tr("not described"),
-                            photo.reason
-                        )),
-                    );
+                refresh(folder)?.group_people()?;
+                for file in looked? {
+                    log(&file.name, tr("not measured"), &file.reason);
                 }
-                if cancel.load(Ordering::Relaxed) {
-                    break;
+                before += stems.len();
+                if stopped() {
+                    return Ok(());
                 }
             }
-            Ok(photos)
+            post(&sender, Message::LibraryChanged);
+            let Some(describer) = &describer else {
+                return Ok(());
+            };
+            let mut before = 0;
+            for (folder, stems) in &wanted {
+                let album_dir = root.join(folder);
+                let waiting = photos_never_described(&album_dir, stems)?;
+                let told = describe_photos(&album_dir, &waiting, describer, &cancel, &mut |done| {
+                    tell(&tr("Describing"), photos, before + done);
+                });
+                refresh(folder)?;
+                for photo in told? {
+                    log(&photo.name, tr("not described"), &photo.reason);
+                }
+                before += stems.len();
+                if stopped() {
+                    return Ok(());
+                }
+            }
+            Ok(())
         };
         let ran = run();
-        let not_run = ran.is_err();
+        let failed = ran.is_err();
+        let title = tr("Processing photos");
         let summary = match ran {
-            Ok(0) => format!(
-                "{}: {}",
-                tr("Describing photos"),
-                tr("nothing to write, these photos have a caption and keywords of yours")
-            ),
-            Ok(_) if cancel.load(Ordering::Relaxed) => format!(
-                "{}: {} ({described} {})",
-                tr("Describing photos"),
-                tr("stopped"),
-                tr("photos looked at")
-            ),
-            Ok(_) => format!(
-                "{}: {described} {}, {failed} {}",
-                tr("Describing photos"),
-                tr("photos looked at"),
-                tr("without an answer that could be used (see the Log)")
-            ),
-            Err(error) => format!("{}: {error}", tr("Photos not described")),
+            Err(error) => format!("{title}: {error}"),
+            Ok(()) if stopped() => format!("{title}: {}", tr("stopped")),
+            Ok(()) => format!("{title}: {photos} {}", tr("photos looked at")),
         };
         post(&sender, Message::LibraryChanged);
-        post(&sender, Message::Described);
-        finish(&sender, task, summary, not_run);
+        post(&sender, Message::Processed { stopped: stopped() });
+        finish(&sender, task, summary, failed);
     });
 }
 

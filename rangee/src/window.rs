@@ -340,6 +340,10 @@ checkbutton.photo-tick check { background-color: alpha(black, 0.6); box-shadow: 
 checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .badge.stars { border-radius: 10px; padding: 2px 7px; }
 .badge.stars image { -gtk-icon-size: 11px; }
+.sparkles { color: @accent_bg_color; }
+.sparkles.to-process { color: #9a9996; }
+/* On the colour of a label, which may be the accent colour. */
+.badge.label-red .sparkles, .badge.label-yellow .sparkles, .badge.label-green .sparkles, .badge.label-blue .sparkles, .badge.label-purple .sparkles { background-color: alpha(black, 0.75); border-radius: 6px; padding: 1px 3px; }
 levelbar.quality block.filled.low { background-color: @error_bg_color; }
 button.badge.alike { min-height: 0; min-width: 0; }
 .badge.viewer-stars { padding: 6px 14px; }
@@ -2191,8 +2195,10 @@ struct State {
     thumbnails_checked: Option<PathBuf>,
     /// The job of the queue that runs, one at a time.
     job: Option<RunningJob>,
-    /// Whether a model is describing photos: one task at a time.
-    describing: bool,
+    /// Whether chosen photos are being processed: one task at a time.
+    processing: bool,
+    /// The photos asked for meanwhile, each by its album and its name.
+    to_process: Vec<(String, String)>,
     /// Whether photos are being published: one task at a time.
     publishing: bool,
     /// The groups of photos that look alike shown whole although groups
@@ -4184,6 +4190,19 @@ fn by_folder(photos: Vec<(String, String)>) -> Vec<(String, Vec<String>)> {
     by_folder
 }
 
+/// Sets apart the folders all of whose photos are given, `held` telling how
+/// many each holds, from those of which only some are.
+fn whole_albums(
+    photos: Vec<(String, Vec<String>)>,
+    held: impl Fn(&str) -> Option<u64>,
+) -> (Vec<String>, Vec<(String, Vec<String>)>) {
+    let (whole, some): (Vec<_>, Vec<_>) = photos
+        .into_iter()
+        // One photo clicked is wanted now, even alone in its album.
+        .partition(|(folder, stems)| stems.len() > 1 && held(folder) == Some(stems.len() as u64));
+    (whole.into_iter().map(|(folder, _)| folder).collect(), some)
+}
+
 /// The album of a service proposed for photos, each by its folder and its
 /// name: the album they are all of, nothing when they are of several or
 /// of none.
@@ -4837,7 +4856,20 @@ fn photo_cells(
         let day = badge(gtk::Align::Center, gtk::Align::Start);
         day.add_css_class("day-mark");
         frame.add_overlay(&day);
-        let stars = rating::badge();
+        let (clicked, asked) = (item.downgrade(), opened.clone());
+        let stars = rating::badge(move || {
+            if let Some(row) = clicked
+                .upgrade()
+                .and_then(|line| line.item())
+                .and_downcast::<glib::BoxedAnyObject>()
+            {
+                let photo = &row.borrow::<ListedPhoto>().photo;
+                post(
+                    &asked,
+                    Message::ProcessPhoto(photo.album.clone(), photo.stem.clone()),
+                );
+            }
+        });
         stars.set_halign(gtk::Align::Center);
         stars.set_valign(gtk::Align::End);
         frame.add_overlay(&stars);
@@ -5077,7 +5109,7 @@ fn photo_cells(
         rating::show(
             &parts.stars,
             said.borrow().get(&key),
-            own_stars.borrow().get(&key).copied().unwrap_or(0),
+            own_stars.borrow().get(&key).copied(),
         );
         let unasked = {
             let mut shared = shared.borrow_mut();
@@ -5312,7 +5344,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let with_selection = gio::Menu::new();
     let selection_actions: [MenuEntry; 3] = [
         (tr("Compare (C)"), "compare", || Message::Compare),
-        (tr("Describe (D)"), "describe", || Message::Describe),
+        (tr("Process (D)"), "process", || Message::Process),
         (tr("Share"), "publish", || Message::Publish),
     ];
     for (label, name, message) in selection_actions {
@@ -5466,11 +5498,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     ));
     photos_bar.append(&icon_button(
         &sender,
-        "insert-text-symbolic",
+        "rangee-sparkle-full-symbolic",
         tr(
-            "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)",
+            "Process the selected photos, or all those shown when none is selected: quality and look-alikes, people, descriptions. Only what is missing is worked out (D)",
         ),
-        || Message::Describe,
+        || Message::Process,
     ));
     photos_bar.append(&icon_button(
         &sender,
@@ -5504,7 +5536,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
                 Message::Compare
             }
             gdk::Key::d | gdk::Key::D if !held.contains(gdk::ModifierType::CONTROL_MASK) => {
-                Message::Describe
+                Message::Process
             }
             key => match annotation_key(key) {
                 Some(message) => message,
@@ -5659,7 +5691,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     viewer.add_controller(viewer_keys);
     // Over the photo of the viewer: its stars, in the colour of its label.
-    let viewer_stars = rating::badge();
+    // The photo viewed is the one selected.
+    let asked = sender.clone();
+    let viewer_stars = rating::badge(move || post(&asked, Message::Process));
     viewer_stars.add_css_class("viewer-stars");
     viewer_stars.set_halign(gtk::Align::Center);
     viewer_stars.set_valign(gtk::Align::End);
@@ -6683,7 +6717,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             naming_places: false,
             thumbnails_checked: None,
             job: None,
-            describing: false,
+            processing: false,
+            to_process: Vec::new(),
             publishing: false,
             unfolded: HashSet::new(),
             naming_gave_up: false,
@@ -7902,15 +7937,30 @@ impl Ui {
                     self.show_current();
                 }
             }
-            Message::Describe => {
-                let photos = self.selected_photos();
+            Message::Process => {
+                let mut photos = self.selected_photos();
                 if photos.is_empty() {
-                    self.say(&tr("Select the photos to describe"));
-                } else {
-                    self.describe(Some(photos));
+                    photos = self
+                        .listed_rows()
+                        .iter()
+                        .map(|row| row.borrow::<ListedPhoto>())
+                        .filter(|listed| !is_video(&listed.photo))
+                        .map(|listed| (listed.photo.album.clone(), listed.photo.stem.clone()))
+                        .collect();
+                }
+                self.process(photos);
+            }
+            Message::ProcessPhoto(album, stem) => self.process(vec![(album, stem)]),
+            Message::Processed { stopped } => {
+                let next = {
+                    let mut state = self.state.borrow_mut();
+                    state.processing = false;
+                    std::mem::take(&mut state.to_process)
+                };
+                if !stopped && !next.is_empty() {
+                    self.process(next);
                 }
             }
-            Message::Described => self.state.borrow_mut().describing = false,
             Message::Publish => {
                 let photos = self.selected_photos();
                 if photos.is_empty() {
@@ -9450,37 +9500,68 @@ impl Ui {
         }
     }
 
-    /// Has the model chosen in the settings describe these photos, or
-    /// when none are given every photo of the drive no model was asked
-    /// about, as a task; one at a time.
-    fn describe(&self, photos: Option<Vec<(String, String)>>) {
+    /// Works out all that is missing of these photos. A whole album waits
+    /// its turn in the queue, which is kept on the drive and can be paused;
+    /// a few photos are worked on at once, one task at a time.
+    fn process(&self, photos: Vec<(String, String)>) {
         let Some(root) = self.library_root() else {
             return;
         };
+        if photos.is_empty() {
+            self.say(&tr("There is no photo here to process"));
+            return;
+        }
+        let albums = self.albums();
+        let (whole, some) = whole_albums(by_folder(photos), |folder| {
+            albums
+                .iter()
+                .find(|album| album.target.relative_path() == folder)
+                .map(|album| album.photos)
+        });
         let model = self.settings.describe_model();
+        if !whole.is_empty() {
+            let jobs: Vec<Job> = Job::ALL
+                .into_iter()
+                .filter(|job| *job != Job::Describe || !model.is_empty())
+                .collect();
+            self.change_queue(|queue| {
+                for album in &whole {
+                    queue.ask(album, &jobs);
+                    queue.set_paused(album, false);
+                }
+            });
+        }
+        if !some.is_empty() {
+            let mut state = self.state.borrow_mut();
+            if std::mem::replace(&mut state.processing, true) {
+                state
+                    .to_process
+                    .extend(some.into_iter().flat_map(|(folder, stems)| {
+                        stems.into_iter().map(move |stem| (folder.clone(), stem))
+                    }));
+                drop(state);
+                self.say(&tr(
+                    "These photos will be processed after those being processed now",
+                ));
+                return;
+            }
+            drop(state);
+            let describer = (!model.is_empty()).then(|| {
+                rangee_core::describe::Describer::new(
+                    &self.settings.describe_address(),
+                    &model,
+                    &self.settings.describe_language(),
+                )
+                .sharing_between_alike(self.settings.alike_limit())
+            });
+            let (task, cancel) = self.add_task(&tr("Processing photos"), None, false);
+            tasks::spawn_process(self.sender.clone(), task, root, some, describer, cancel);
+        }
         if model.is_empty() {
             self.say(&tr(
                 "No model describes photos yet: choose one in the settings, under Descriptions",
             ));
-            return;
         }
-        if std::mem::replace(&mut self.state.borrow_mut().describing, true) {
-            self.say(&tr(
-                "Photos are being described already: see the Tasks, where that can be stopped",
-            ));
-            return;
-        }
-        // The photos of a page may come from several folders.
-        let wanted = photos.map(by_folder);
-        let title = format!("{} — {model}", tr("Describing photos"));
-        let (task, cancel) = self.add_task(&title, None, false);
-        let describer = rangee_core::describe::Describer::new(
-            &self.settings.describe_address(),
-            &model,
-            &self.settings.describe_language(),
-        )
-        .sharing_between_alike(self.settings.alike_limit());
-        tasks::spawn_describe(self.sender.clone(), task, root, wanted, describer, cancel);
     }
 
     fn say_of_immich(&self, said: &str) {
@@ -12171,6 +12252,13 @@ impl Ui {
             .into_iter()
             .map(|(album, stem, stars)| ((album, stem.to_lowercase()), stars))
             .collect();
+        {
+            // 0 for the photos not processed yet; a video never is.
+            let mut own_stars = self.own_stars.borrow_mut();
+            for listed in photos.iter().filter(|listed| !is_video(&listed.photo)) {
+                own_stars.entry(picture_key(&listed.photo)).or_insert(0);
+            }
+        }
         let albums: HashSet<&str> = photos
             .iter()
             .map(|listed| listed.photo.album.as_str())
@@ -12361,7 +12449,8 @@ impl Ui {
         rating::show(
             &self.viewer_stars,
             key.as_ref().and_then(|key| said.get(key)),
-            key.as_ref().map_or(0, |key| self.own_stars_of(key)),
+            key.as_ref()
+                .and_then(|key| self.own_stars.borrow().get(key).copied()),
         );
         self.viewer_mark
             .set_visible(viewed.is_some_and(|row| row.borrow::<ListedPhoto>().photo.marked));
@@ -12462,7 +12551,8 @@ impl Ui {
                 .get(&key)
                 .and_then(glib::WeakRef::upgrade);
             if let Some(badge) = cell.as_ref().and_then(stars_badge) {
-                rating::show(&badge, Some(&wanted), self.own_stars_of(&key));
+                let own = self.own_stars.borrow().get(&key).copied();
+                rating::show(&badge, Some(&wanted), own);
             }
             match by_folder.iter_mut().find(|(known, _)| known == album) {
                 Some((_, stems)) => stems.push(stem.clone()),
@@ -14770,7 +14860,7 @@ impl Ui {
             rating::show(
                 &pane.stars,
                 said.get(&pane.key),
-                self.own_stars_of(&pane.key),
+                self.own_stars.borrow().get(&pane.key).copied(),
             );
             pane.trash.set_visible(marked.contains(&pane.key));
         });
@@ -16467,6 +16557,31 @@ mod tests {
         assert_eq!(import_page_done(None, None, 6, 8), Some(0.25));
         assert_eq!(import_page_done(None, Some(0.5), 0, 0), Some(0.5));
         assert_eq!(import_page_done(Some(0.1), Some(0.5), 6, 8), Some(0.1));
+    }
+
+    #[test]
+    fn whole_albums_are_set_apart_from_a_few_photos() {
+        let folder = |name: &str, count: usize| {
+            let stems: Vec<String> = (0..count).map(|n| format!("DSCF{n}")).collect();
+            (name.to_string(), stems)
+        };
+        let held = |name: &str| match name {
+            "2026/Tour" => Some(3),
+            "2026/Sea" => Some(8),
+            "2026/One" => Some(1),
+            _ => None,
+        };
+        let photos = vec![
+            folder("2026/Tour", 3),
+            folder("2026/Sea", 2),
+            folder("2026/One", 1),
+            folder("gone", 2),
+        ];
+        let some = photos[1..].to_vec();
+        assert_eq!(
+            whole_albums(photos, held),
+            (vec!["2026/Tour".to_string()], some)
+        );
     }
 
     #[test]

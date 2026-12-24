@@ -447,10 +447,24 @@ pub fn fill(
     cancel: &AtomicBool,
     on_photo: &mut dyn FnMut(usize, usize),
 ) -> Result<Vec<NotMeasured>> {
+    fill_among(album_dir, looking, None, cancel, on_photo)
+}
+
+/// As [`fill`], for the photos named in `stems` only when given.
+pub fn fill_among(
+    album_dir: &Path,
+    looking: Looking,
+    stems: Option<&[String]>,
+    cancel: &AtomicBool,
+    on_photo: &mut dyn FnMut(usize, usize),
+) -> Result<Vec<NotMeasured>> {
     let mut folder = FolderDb::open_or_create(album_dir)?;
-    let photos = folder.files_by_photo()?;
+    let mut photos = folder.files_by_photo()?;
     let lacks =
         |names: &[String], stem: &str| names.iter().any(|name| name.eq_ignore_ascii_case(stem));
+    if let Some(stems) = stems {
+        photos.retain(|photo| lacks(stems, &photo[0].stem));
+    }
     let unmeasured = folder.unmeasured()?;
     let unlooked = folder.faces_unlooked()?;
     let to_measure = |stem: &str| looking.measures && lacks(&unmeasured, stem);

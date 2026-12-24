@@ -316,6 +316,14 @@ pub fn photos_to_describe(album_dir: &Path, stems: Option<&[String]>) -> Result<
     Ok(waiting)
 }
 
+/// Those of `stems` that no model was asked about yet and that lack a
+/// caption or keywords.
+pub fn photos_never_described(album_dir: &Path, stems: &[String]) -> Result<Vec<String>> {
+    let mut waiting = photos_to_describe(album_dir, None)?;
+    waiting.retain(|stem| stems.iter().any(|named| named.eq_ignore_ascii_case(stem)));
+    Ok(waiting)
+}
+
 /// Takes away what a model wrote of the photos of an album, of those named
 /// in `stems` when given, and forgets they were described: a caption still
 /// as the model wrote it, and keywords that are all its own. What the user

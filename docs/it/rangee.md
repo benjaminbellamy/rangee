@@ -401,11 +401,17 @@ modelli di Ollama in grado di guardare un'immagine.
 - Le foto simili ricevono una sola descrizione, scritta per la più nitida.
 - Il pannello destro indica il modello che ha scritto un testo. Un testo
   modificato dall'utente è suo da quel momento in poi.
-- Il tasto D, o il pulsante Descrivi, descrive subito le foto
-  selezionate.
 
 ### Chiedere, rifare, cancellare
 
+- Il pulsante con la scintilla sopra le foto, o il tasto D, avvia i tre
+  lavori sulle foto selezionate, o su tutte quelle mostrate se nessuna è
+  selezionata. Viene calcolato solo ciò che manca.
+- Una foto non ancora elaborata mostra cinque scintille grigie: un clic su
+  di esse elabora quella foto. Quando la qualità è nota prendono il colore
+  d'accento, e da una a cinque sono piene.
+- Un album intero attende nella coda del pannello Attività; poche foto
+  vengono elaborate subito.
 - Il menù di un album ha **Calcola**, **Ricalcola** e **Cancella**,
   ciascuno con i tre lavori. Il menù di una foto ha gli ultimi due.
 - **Cancella** toglie ciò che rangée ha calcolato e conserva ciò che ha
@@ -769,7 +775,7 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - Ctrl+I: il pannello destro.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
-- C: confronta. D: descrivi. E: versione successiva di una foto
+- C: confronta. D: elabora. E: versione successiva di una foto
   modificata.
 - Ctrl+D: sviluppa il file raw della foto selezionata.
 - Sinistra, Destra: foto precedente e successiva. Esc: torna all'elenco, o

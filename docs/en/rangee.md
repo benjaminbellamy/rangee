@@ -376,11 +376,17 @@ picture.
 - Photos that look alike get one description, written for the sharpest.
 - The right panel names the model that wrote a text. A text you changed is
   yours from then on.
-- The D key, or the Describe button, describes the selected photos at
-  once.
 
 ### Asking, redoing, erasing
 
+- The sparkle button above the photos, or the D key, runs the three jobs
+  on the selected photos, or on all those shown when none is selected.
+  Only what is missing is worked out.
+- A photo not processed yet shows five grey sparkles: a click on them
+  processes that photo. Once its quality is known they take the accent
+  colour, one to five of them full.
+- A whole album waits in the queue of the Tasks panel; a few photos are
+  processed at once.
 - The menu of an album has **Work out**, **Work out again** and **Erase**,
   each with the three jobs. The menu of a photo has the last two.
 - **Erase** takes away what rangée worked out and keeps what you said: your
@@ -725,7 +731,7 @@ map.
 - Ctrl+I: the right panel.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
-- C: compare. D: describe. E: next version of an edited photo.
+- C: compare. D: process. E: next version of an edited photo.
 - Ctrl+D: develop the raw file of the selected photo.
 - Left, Right: previous and next photo. Escape: back to the list, or
   unselect.

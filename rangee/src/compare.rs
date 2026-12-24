@@ -12,7 +12,7 @@ use gettextrs::gettext as tr;
 use gtk::gdk;
 use gtk::prelude::*;
 
-use crate::message::Message;
+use crate::message::{Message, post};
 use crate::zoom::Zoom;
 
 /// How many photos are compared at least and at most.
@@ -176,7 +176,11 @@ impl Compare {
                 label
             };
             frame.add_overlay(&badge(&photo.name, gtk::Align::Start));
-            let stars = crate::rating::badge();
+            let (asked, (album, _), name) =
+                (self.sender.clone(), photo.key.clone(), photo.name.clone());
+            let stars = crate::rating::badge(move || {
+                post(&asked, Message::ProcessPhoto(album.clone(), name.clone()));
+            });
             stars.set_halign(gtk::Align::Center);
             stars.set_valign(gtk::Align::End);
             frame.add_overlay(&stars);

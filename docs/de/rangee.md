@@ -420,11 +420,17 @@ bereithält und die ein Bild ansehen können.
   das schärfste geschrieben wird.
 - Die rechte Seitenleiste nennt das Modell, das einen Text geschrieben
   hat. Ein Text, den Sie geändert haben, ist von da an Ihrer.
-- Die Taste D oder die Schaltfläche Beschreiben beschreibt die
-  ausgewählten Fotos sofort.
 
 ### Verlangen, wiederholen, entfernen
 
+- Die Funkel-Schaltfläche über den Fotos oder die Taste D startet die drei
+  Aufgaben für die ausgewählten Fotos, oder für alle angezeigten, wenn
+  keines ausgewählt ist. Nur was fehlt, wird berechnet.
+- Ein noch nicht verarbeitetes Foto zeigt fünf graue Funkelsterne: Ein
+  Klick darauf verarbeitet dieses Foto. Sobald seine Qualität bekannt ist,
+  nehmen sie die Akzentfarbe an, und einer bis fünf sind gefüllt.
+- Ein ganzes Album wartet in der Warteschlange des Bereichs Aufgaben;
+  einige wenige Fotos werden sofort verarbeitet.
 - Das Menü eines Albums hat **Berechnen**, **Neu berechnen** und
   **Entfernen**, jeweils mit den drei Vorgängen. Das Menü eines Fotos hat
   die letzten beiden.
@@ -801,7 +807,7 @@ zeichnen.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.
-- C: vergleichen. D: beschreiben. E: nächste Version eines bearbeiteten
+- C: vergleichen. D: verarbeiten. E: nächste Version eines bearbeiteten
   Fotos.
 - Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.
 - Links, Rechts: vorheriges und nächstes Foto. Esc: zurück zur Liste oder

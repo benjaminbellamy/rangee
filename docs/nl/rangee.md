@@ -404,11 +404,17 @@ modellen van Ollama die een afbeelding kunnen bekijken.
   scherpste.
 - Het rechterpaneel noemt het model dat een tekst heeft geschreven. Een
   tekst die u hebt gewijzigd, is vanaf dan van u.
-- De toets D, of de knop Beschrijven, beschrijft de geselecteerde foto’s
-  meteen.
 
 ### Vragen, opnieuw doen, wissen
 
+- De knop met de fonkeling boven de foto’s, of de toets D, start de drie
+  taken voor de geselecteerde foto’s, of voor alle getoonde als er geen is
+  geselecteerd. Alleen wat ontbreekt wordt berekend.
+- Een nog niet verwerkte foto toont vijf grijze fonkelingen: een klik erop
+  verwerkt die foto. Zodra de kwaliteit bekend is, krijgen ze de
+  accentkleur en zijn er één tot vijf gevuld.
+- Een heel album wacht in de wachtrij van het paneel Taken; enkele foto’s
+  worden meteen verwerkt.
 - Het menu van een album heeft **Berekenen**, **Opnieuw berekenen** en
   **Wissen**, elk met de drie taken. Het menu van een foto heeft de laatste
   twee.
@@ -774,7 +780,7 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.
-- C: vergelijken. D: beschrijven. E: volgende versie van een bewerkte foto.
+- C: vergelijken. D: verwerken. E: volgende versie van een bewerkte foto.
 - Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.
 - Links, Rechts: vorige en volgende foto. Esc: terug naar de lijst, of
   deselecteren.

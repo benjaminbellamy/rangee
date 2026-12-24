@@ -402,11 +402,17 @@ modelos que tiene Ollama y que pueden mirar una imagen.
   nítida.
 - El panel derecho indica el modelo que escribió un texto. Un texto que
   has cambiado es tuyo desde ese momento.
-- La tecla D, o el botón Describir, describe de inmediato las fotos
-  seleccionadas.
 
 ### Pedir, rehacer, borrar
 
+- El botón de destello sobre las fotos, o la tecla D, lanza los tres
+  trabajos sobre las fotos seleccionadas, o sobre todas las mostradas si
+  no hay ninguna seleccionada. Solo se calcula lo que falta.
+- Una foto aún sin procesar muestra cinco destellos grises: un clic en
+  ellos procesa esa foto. Cuando se conoce su calidad toman el color de
+  énfasis, con uno a cinco llenos.
+- Un álbum entero espera en la cola del panel Tareas; unas pocas fotos se
+  procesan enseguida.
 - El menú de un álbum tiene **Calcular**, **Recalcular** y **Borrar**,
   cada uno con los tres trabajos. El menú de una foto tiene los dos
   últimos.
@@ -766,7 +772,7 @@ nombre a un lugar o dibujar un mapa.
 - Ctrl+I: el panel derecho.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
-- C: comparar. D: describir. E: versión siguiente de una foto editada.
+- C: comparar. D: procesar. E: versión siguiente de una foto editada.
 - Ctrl+D: revelar el archivo RAW de la foto seleccionada.
 - Izquierda, Derecha: foto anterior y siguiente. Esc: volver a la lista, o
   deseleccionar.

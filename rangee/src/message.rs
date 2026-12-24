@@ -511,10 +511,15 @@ pub enum Message {
     PeopleChanged {
         go: Option<Place>,
     },
-    /// Asks the model for a caption and keywords for the selected photos.
-    Describe,
-    /// The describing of photos ended.
-    Described,
+    /// Works out all that is missing of the selected photos, or of all
+    /// those shown when none is selected.
+    Process,
+    /// The same for one photo, told by its album and its name.
+    ProcessPhoto(String, String),
+    /// The task that works on chosen photos ended, by itself or stopped.
+    Processed {
+        stopped: bool,
+    },
     /// Asks how to publish the selected photos.
     Publish,
     /// The menu of an album: asks how to publish its photos.

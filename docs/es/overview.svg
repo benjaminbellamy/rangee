@@ -5,12 +5,12 @@
   <rect width="900" height="640" rx="10" fill="#ffffff"/>
   <text x="135.0" y="34" text-anchor="middle" fill="#0073e5">De dónde vienen las fotos</text>
   <rect x="30" y="50" width="210" height="60" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
-  <text x="135.0" y="85" text-anchor="middle" fill="#1f2328">Tarjeta de memoria</text>
+  <text x="135.0" y="85" text-anchor="middle" fill="#1f2328" font-weight="bold">Tarjeta de memoria</text>
   <rect x="30" y="125" width="210" height="60" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
   <text x="135.0" y="151" text-anchor="middle" fill="#1f2328" font-weight="bold">Teléfono o cámara</text>
   <text x="135.0" y="169" text-anchor="middle" fill="#1f2328" font-size="12">por USB</text>
   <rect x="30" y="200" width="210" height="60" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
-  <text x="135.0" y="235" text-anchor="middle" fill="#1f2328">Carpeta</text>
+  <text x="135.0" y="235" text-anchor="middle" fill="#1f2328" font-weight="bold">Carpeta</text>
   <defs><marker id="tip0073e5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0073e5"/></marker></defs>
   <line x1="240" y1="80" x2="297" y2="80" stroke="#0073e5" stroke-width="1.5" marker-end="url(#tip0073e5)"/>
   <defs><marker id="tip0073e5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0073e5"/></marker></defs>
@@ -52,7 +52,7 @@
   <text x="295.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Servidor Immich</text>
   <text x="295.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">las fotos que publicas</text>
   <defs><marker id="tip7764d8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7764d8"/></marker></defs>
-  <line x1="415" y1="260" x2="415" y2="377" stroke="#7764d8" stroke-width="1.5" marker-end="url(#tip7764d8)"/>
+  <line x1="365" y1="260" x2="365" y2="344" stroke="#7764d8" stroke-width="1.5" marker-end="url(#tip7764d8)"/>
   <text x="605.0" y="364" text-anchor="middle" fill="#308280">Programas con los que trabaja</text>
   <rect x="470" y="380" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
   <text x="605.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">darktable, GIMP</text>
@@ -64,7 +64,7 @@
   <text x="605.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">sha256sum, sqlite3, exiftool</text>
   <text x="605.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">leer una carpeta sin rangée</text>
   <defs><marker id="tip308280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#308280"/></marker></defs>
-  <line x1="485" y1="260" x2="485" y2="377" stroke="#308280" stroke-width="1.5" marker-end="url(#tip308280)"/>
+  <line x1="535" y1="260" x2="535" y2="344" stroke="#308280" stroke-width="1.5" marker-end="url(#tip308280)"/>
   <text font-weight="bold" font-size="26" x="765" y="300" text-anchor="middle" fill="#4b8501">3-2-1</text>
   <text x="450" y="620" text-anchor="middle" fill="#57606a" font-size="12">Tres copias, en dos tipos de soporte, una de ellas en otro lugar: la regla 3-2-1.</text>
 </svg>

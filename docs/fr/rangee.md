@@ -319,10 +319,12 @@ laissée. Une section qui n’a rien à dire n’est pas affichée.
 ### Objectifs anamorphiques
 
 Un tel objectif comprime l’image dans sa longueur. Sous **Analyse**, les
-paramètres listent les objectifs du disque, chacun avec un rapport à
-remplir ; rangée montre alors ses photos comme elles doivent être, petites
-images comprises. Avec 1,6, 7728×5152 devient 7728×3220. Quand le nom de
-l’objectif dit « anamorphic » et un nombre, le rapport est rempli tout seul.
+paramètres ont un tableau de ces objectifs avec leur rapport ; rangée montre
+alors leurs photos comme elles doivent être, petites images comprises. Avec
+1,6, 7728×5152 devient 7728×3220. **Ajouter un objectif…** propose les
+autres objectifs des photos que vous avez importées, et la corbeille retire
+un objectif du tableau. Un objectif dont le nom dit « anamorphic » et un
+nombre est ajouté tout seul.
 
 Les fichiers ne sont jamais modifiés. Les rapports sont gardés sur le
 disque, dans `.rangee/LENSES`. Immich reçoit une copie corrigée, un JPEG qui

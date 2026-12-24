@@ -153,7 +153,10 @@ pub enum Message {
     ToggleFullScreen,
     /// The window now takes the whole screen, or no longer does.
     FullScreenChanged,
-    /// By how much a lens squeezes, as typed in the settings.
+    /// Asks which lens to add to the table of anamorphic lenses.
+    AddLens,
+    /// By how much a lens squeezes, as typed in the settings; nothing for a
+    /// lens taken out of the table.
     LensRatioTyped {
         lens: String,
         ratio: String,

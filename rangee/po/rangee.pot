@@ -1421,7 +1421,7 @@ msgstr ""
 msgid "Anamorphic lenses"
 msgstr ""
 
-msgid "An anamorphic lens squeezes the picture along its length. Give its ratio here and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A ratio told by the name of the lens is filled in by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
+msgid "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
 msgstr ""
 
 msgid "The address of the service on this computer that writes descriptions"
@@ -2333,13 +2333,34 @@ msgstr ""
 msgid "Films cannot be compared: unselect them first"
 msgstr ""
 
-msgid "The lenses of the photos of the active working drive are listed here."
+msgid "By how much this lens squeezes the picture, such as 1.6. Press Enter to keep it"
 msgstr ""
 
-msgid "By how much this lens squeezes the picture, such as 1.6; empty for an ordinary lens. Press Enter to keep it"
+msgid "Take this lens out of the table: its photos are shown as the camera wrote them"
+msgstr ""
+
+msgid "Add a lens…"
+msgstr ""
+
+msgid "Choose an anamorphic lens among those of the photos of the active working drive"
+msgstr ""
+
+msgid "Add an anamorphic lens"
+msgstr ""
+
+msgid "These are the lenses of the photos you imported."
+msgstr ""
+
+msgid "The lens that squeezes the picture"
+msgstr ""
+
+msgid "Ratio, such as 1.6"
 msgstr ""
 
 msgid "The ratio of a lens is a number from 1 to 2.5"
+msgstr ""
+
+msgid "Add"
 msgstr ""
 
 msgid "no installed program reads such files"

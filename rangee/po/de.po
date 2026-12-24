@@ -1427,8 +1427,8 @@ msgstr "Fotos werden innerhalb ihres Albums verglichen. Ein Foto einer Gruppe ze
 msgid "Anamorphic lenses"
 msgstr "Anamorphotische Objektive"
 
-msgid "An anamorphic lens squeezes the picture along its length. Give its ratio here and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A ratio told by the name of the lens is filled in by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
-msgstr "Ein anamorphotisches Objektiv staucht das Bild in seiner Länge. Geben Sie hier sein Verhältnis an, und rangée zeigt die Fotos, wie sie sein sollen: Mit 1,6 wird aus 7728×5152 7728×3220. Ein Verhältnis, das im Namen des Objektivs steht, wird von selbst eingetragen. Die Dateien werden nie verändert; Immich erhält eine korrigierte Kopie. Andere Programme zeigen das Bild weiterhin so, wie die Kamera es geschrieben hat."
+msgid "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
+msgstr "Ein anamorphotisches Objektiv staucht das Bild in seiner Länge. Fügen Sie es hier mit seinem Verhältnis hinzu, und rangée zeigt die Fotos, wie sie sein sollen: Mit 1,6 wird aus 7728×5152 7728×3220. Ein Objektiv, dessen Name das Verhältnis nennt, wird von selbst hinzugefügt. Die Dateien werden nie verändert; Immich erhält eine korrigierte Kopie. Andere Programme zeigen das Bild weiterhin so, wie die Kamera es geschrieben hat."
 
 msgid "The address of the service on this computer that writes descriptions"
 msgstr "Die Adresse des Dienstes auf diesem Rechner, der Beschreibungen schreibt"
@@ -2339,14 +2339,35 @@ msgstr "Wählen Sie 2 bis 16 Fotos aus, um sie zu vergleichen"
 msgid "Films cannot be compared: unselect them first"
 msgstr "Filme können nicht verglichen werden: Heben Sie zuerst ihre Auswahl auf"
 
-msgid "The lenses of the photos of the active working drive are listed here."
-msgstr "Hier stehen die Objektive der Fotos des aktiven Arbeitslaufwerks."
+msgid "By how much this lens squeezes the picture, such as 1.6. Press Enter to keep it"
+msgstr "Wie stark dieses Objektiv das Bild staucht, zum Beispiel 1,6. Mit der Eingabetaste speichern"
 
-msgid "By how much this lens squeezes the picture, such as 1.6; empty for an ordinary lens. Press Enter to keep it"
-msgstr "Wie stark dieses Objektiv das Bild staucht, zum Beispiel 1,6; leer bei einem gewöhnlichen Objektiv. Mit der Eingabetaste speichern"
+msgid "Take this lens out of the table: its photos are shown as the camera wrote them"
+msgstr "Dieses Objektiv aus der Tabelle nehmen: Seine Fotos werden so gezeigt, wie die Kamera sie geschrieben hat"
+
+msgid "Add a lens…"
+msgstr "Objektiv hinzufügen…"
+
+msgid "Choose an anamorphic lens among those of the photos of the active working drive"
+msgstr "Ein anamorphotisches Objektiv unter denen der Fotos des aktiven Arbeitslaufwerks wählen"
+
+msgid "Add an anamorphic lens"
+msgstr "Anamorphotisches Objektiv hinzufügen"
+
+msgid "These are the lenses of the photos you imported."
+msgstr "Das sind die Objektive der Fotos, die Sie importiert haben."
+
+msgid "The lens that squeezes the picture"
+msgstr "Das Objektiv, das das Bild staucht"
+
+msgid "Ratio, such as 1.6"
+msgstr "Verhältnis, zum Beispiel 1,6"
 
 msgid "The ratio of a lens is a number from 1 to 2.5"
 msgstr "Das Verhältnis eines Objektivs ist eine Zahl von 1 bis 2,5"
+
+msgid "Add"
+msgstr "Hinzufügen"
 
 msgid "no installed program reads such files"
 msgstr "kein installiertes Programm liest solche Dateien"

@@ -324,12 +324,13 @@ getoond.
 
 ### Anamorfe objectieven
 
-Zo’n objectief drukt het beeld in de lengte samen. Onder **Analyse** tonen
-de instellingen de objectieven van de schijf, elk met een verhouding om in
-te vullen; rangée toont de foto’s dan zoals ze horen te zijn, ook de kleine
-afbeeldingen. Met 1,6 wordt 7728×5152 7728×3220. Staat in de naam van het
-objectief “anamorphic” en een getal, dan wordt de verhouding vanzelf
-ingevuld.
+Zo’n objectief drukt het beeld in de lengte samen. Onder **Analyse** hebben
+de instellingen een tabel van deze objectieven met hun verhouding; rangée
+toont de foto’s dan zoals ze horen te zijn, ook de kleine afbeeldingen. Met
+1,6 wordt 7728×5152 7728×3220. **Objectief toevoegen…** biedt de andere
+objectieven van de geïmporteerde foto’s aan, en de prullenbak haalt een
+objectief uit de tabel. Een objectief waarvan de naam “anamorphic” en een
+getal bevat, wordt vanzelf toegevoegd.
 
 De bestanden worden nooit gewijzigd. De verhoudingen worden op de schijf
 bewaard, in `.rangee/LENSES`. Immich krijgt een gecorrigeerde kopie, een

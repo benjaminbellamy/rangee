@@ -3754,14 +3754,6 @@ fn draw_cell_quality(
     }
 }
 
-/// The ratio of a lens as the settings show it: nothing for an ordinary one.
-fn ratio_text(ratio: f64) -> String {
-    match ratio > rangee_core::lens_ratio::SMALLEST {
-        true => ratio.to_string(),
-        false => String::new(),
-    }
-}
-
 /// The ratio typed for a lens, with a comma or a point; 1 when nothing is
 /// typed, and none for what cannot be a ratio.
 fn typed_ratio(typed: &str) -> Option<f64> {
@@ -6405,12 +6397,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
     table.heading(&tr("Anamorphic lenses"));
-    let lens_lines = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    let lens_lines = gtk::Box::new(gtk::Orientation::Vertical, 8);
     setting_span(&table, &lens_lines);
     setting_span(
         &table,
         &setting_note(&tr(
-            "An anamorphic lens squeezes the picture along its length. Give its ratio here and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A ratio told by the name of the lens is filled in by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it.",
+            "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it.",
         )),
     );
     table.heading(&tr("Descriptions"));
@@ -7989,6 +7981,7 @@ impl Ui {
                 }
             }
             Message::FullScreenChanged => self.show_photo_alone(self.window.is_fullscreen()),
+            Message::AddLens => self.ask_lens_to_add(),
             Message::LensRatioTyped { lens, ratio } => self.set_lens_ratio(&lens, &ratio),
             Message::ViewerVersion => self.next_version(),
             Message::RenderWithDarktable => self.render_with_darktable(),
@@ -15340,9 +15333,13 @@ impl Ui {
         }
     }
 
-    /// Lists in the settings the lenses of the drive, each with its ratio.
-    fn fill_lenses(&self) {
-        clear(&self.lens_lines);
+    /// The lenses of the photos of the drive, sorted: the anamorphic ones,
+    /// each with its ratio, then the others.
+    fn lenses(&self) -> (Vec<(String, f64)>, Vec<String>) {
+        let Some(root) = self.library_root() else {
+            return Default::default();
+        };
+        let ratios = self.checked(rangee_core::lens_ratio::read(&root));
         let mut names: Vec<String> = match &self.state.borrow().library {
             Some(library) => self.checked(library.lenses()),
             None => Vec::new(),
@@ -15352,38 +15349,125 @@ impl Ui {
         .collect();
         names.sort_by_key(|name| name.to_lowercase());
         names.dedup();
-        let Some(root) = self.library_root().filter(|_| !names.is_empty()) else {
-            self.lens_lines.append(&setting_note(&tr(
-                "The lenses of the photos of the active working drive are listed here.",
-            )));
-            return;
-        };
-        let lenses = self.checked(rangee_core::lens_ratio::read(&root));
+        let (anamorphic, others): (Vec<_>, Vec<_>) = names
+            .into_iter()
+            .map(|name| {
+                let ratio = ratios.ratio(&name);
+                (name, ratio)
+            })
+            .partition(|(_, ratio)| *ratio > rangee_core::lens_ratio::SMALLEST);
+        (
+            anamorphic,
+            others.into_iter().map(|(name, _)| name).collect(),
+        )
+    }
+
+    /// Lists in the settings the anamorphic lenses of the drive, each with
+    /// its ratio and a button that takes it out, then one that adds a lens.
+    fn fill_lenses(&self) {
+        clear(&self.lens_lines);
+        let (anamorphic, others) = self.lenses();
         let card = gtk::ListBox::new();
         card.set_selection_mode(gtk::SelectionMode::None);
         card.add_css_class("boxed-list");
-        for name in names {
+        for (name, ratio) in anamorphic {
             let line = adw::EntryRow::new();
             line.set_use_markup(false);
             line.set_title(&name);
-            line.set_text(&ratio_text(lenses.ratio(&name)));
+            line.set_text(&ratio.to_string());
             line.set_show_apply_button(true);
             line.set_tooltip_text(Some(&tr(
-                "By how much this lens squeezes the picture, such as 1.6; empty for an ordinary lens. Press Enter to keep it",
+                "By how much this lens squeezes the picture, such as 1.6. Press Enter to keep it",
             )));
-            let sender = self.sender.clone();
+            let (sender, lens) = (self.sender.clone(), name.clone());
             line.connect_apply(move |line| {
                 post(
                     &sender,
                     Message::LensRatioTyped {
-                        lens: name.clone(),
+                        lens: lens.clone(),
                         ratio: line.text().to_string(),
                     },
                 );
             });
+            let remove = gtk::Button::from_icon_name("user-trash-symbolic");
+            remove.add_css_class("flat");
+            remove.set_valign(gtk::Align::Center);
+            remove.set_tooltip_text(Some(&tr(
+                "Take this lens out of the table: its photos are shown as the camera wrote them",
+            )));
+            let sender = self.sender.clone();
+            remove.connect_clicked(move |_| {
+                post(
+                    &sender,
+                    Message::LensRatioTyped {
+                        lens: name.clone(),
+                        ratio: String::new(),
+                    },
+                );
+            });
+            line.add_suffix(&remove);
             card.append(&line);
         }
-        self.lens_lines.append(&card);
+        if card.first_child().is_some() {
+            self.lens_lines.append(&card);
+        }
+        let add = text_button(&self.sender, tr("Add a lens…"), || Message::AddLens);
+        add.set_halign(gtk::Align::Start);
+        add.set_sensitive(!others.is_empty());
+        add.set_tooltip_text(Some(&tr(
+            "Choose an anamorphic lens among those of the photos of the active working drive",
+        )));
+        self.lens_lines.append(&add);
+    }
+
+    /// Asks which of the other lenses of the drive is anamorphic, and its
+    /// ratio.
+    fn ask_lens_to_add(&self) {
+        let (_, others) = self.lenses();
+        let dialog = adw::AlertDialog::new(
+            Some(&tr("Add an anamorphic lens")),
+            Some(&tr("These are the lenses of the photos you imported.")),
+        );
+        let fields = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        let names: Vec<&str> = others.iter().map(String::as_str).collect();
+        let which = gtk::DropDown::from_strings(&names);
+        which.set_enable_search(true);
+        which.set_tooltip_text(Some(&tr("The lens that squeezes the picture")));
+        let ratio = gtk::Entry::new();
+        ratio.set_placeholder_text(Some(&tr("Ratio, such as 1.6")));
+        ratio.set_tooltip_text(Some(&tr("The ratio of a lens is a number from 1 to 2.5")));
+        ratio.set_activates_default(true);
+        fields.append(&which);
+        fields.append(&ratio);
+        dialog.set_extra_child(Some(&fields));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("add", &tr("Add"));
+        dialog.set_response_appearance("add", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("add"));
+        dialog.set_close_response("cancel");
+        // Only a ratio that squeezes makes a lens anamorphic.
+        dialog.set_response_enabled("add", false);
+        let asking = dialog.downgrade();
+        ratio.connect_changed(move |ratio| {
+            if let Some(dialog) = asking.upgrade() {
+                let squeezes = typed_ratio(&ratio.text())
+                    .is_some_and(|ratio| ratio > rangee_core::lens_ratio::SMALLEST);
+                dialog.set_response_enabled("add", squeezes);
+            }
+        });
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("add"), move |_, _| {
+            if let Some(lens) = others.get(which.selected() as usize) {
+                post(
+                    &sender,
+                    Message::LensRatioTyped {
+                        lens: lens.clone(),
+                        ratio: ratio.text().to_string(),
+                    },
+                );
+            }
+        });
+        dialog.present(Some(&self.window));
     }
 
     /// Keeps the ratio typed for a lens, and has the small pictures of its
@@ -17145,8 +17229,6 @@ mod tests {
         for wrong in ["0.5", "3", "wide", "NaN"] {
             assert_eq!(typed_ratio(wrong), None, "{wrong}");
         }
-        assert_eq!(ratio_text(1.6), "1.6");
-        assert_eq!(ratio_text(1.0), "");
     }
 
     #[test]

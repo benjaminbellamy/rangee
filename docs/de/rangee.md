@@ -337,11 +337,12 @@ nicht angezeigt.
 ### Anamorphotische Objektive
 
 Ein solches Objektiv staucht das Bild in seiner Länge. Unter **Analyse**
-führen die Einstellungen die Objektive des Laufwerks auf, jedes mit einem
-Verhältnis zum Ausfüllen; rangée zeigt die Fotos dann, wie sie sein sollen,
-auch die kleinen Bilder. Mit 1,6 wird aus 7728×5152 7728×3220. Sagt der Name
-des Objektivs „anamorphic“ und eine Zahl, wird das Verhältnis von selbst
-eingetragen.
+haben die Einstellungen eine Tabelle dieser Objektive mit ihrem Verhältnis;
+rangée zeigt ihre Fotos dann, wie sie sein sollen, auch die kleinen Bilder.
+Mit 1,6 wird aus 7728×5152 7728×3220. **Objektiv hinzufügen…** bietet die
+übrigen Objektive der importierten Fotos an, und der Papierkorb nimmt ein
+Objektiv aus der Tabelle. Ein Objektiv, dessen Name „anamorphic“ und eine
+Zahl nennt, wird von selbst hinzugefügt.
 
 Die Dateien werden nie verändert. Die Verhältnisse werden auf dem Laufwerk
 aufbewahrt, in `.rangee/LENSES`. Immich erhält eine korrigierte Kopie, ein

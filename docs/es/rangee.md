@@ -322,10 +322,12 @@ no tiene nada que decir no se muestra.
 ### Objetivos anamórficos
 
 Un objetivo así comprime la imagen a lo largo. En **Análisis**, la
-configuración muestra los objetivos de la unidad, cada uno con una relación
-que rellenar; rangée muestra entonces sus fotos como deben ser, incluidas
-las imágenes pequeñas. Con 1,6, 7728×5152 pasa a 7728×3220. Cuando el nombre
-del objetivo dice «anamorphic» y un número, la relación se rellena sola.
+configuración tiene una tabla de estos objetivos con su relación; rangée
+muestra entonces sus fotos como deben ser, incluidas las imágenes pequeñas.
+Con 1,6, 7728×5152 pasa a 7728×3220. **Añadir un objetivo…** ofrece los
+demás objetivos de las fotos que has importado, y la papelera quita un
+objetivo de la tabla. Un objetivo cuyo nombre dice «anamorphic» y un número
+se añade solo.
 
 Los archivos no se modifican nunca. Las relaciones se guardan en la unidad,
 en `.rangee/LENSES`. Immich recibe una copia corregida, un JPEG que conserva

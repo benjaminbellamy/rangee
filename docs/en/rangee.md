@@ -303,10 +303,11 @@ nothing to say is not shown.
 ### Anamorphic lenses
 
 Such a lens squeezes the picture along its length. Under **Analysis**, the
-settings list the lenses of the drive, each with a ratio to fill in; rangée
-then shows its photos as they should be, small pictures included. With 1.6,
-7728×5152 becomes 7728×3220. When the name of the lens says "anamorphic" and
-a number, the ratio is filled in by itself.
+settings have a table of these lenses with their ratio; rangée then shows
+their photos as they should be, small pictures included. With 1.6, 7728×5152
+becomes 7728×3220. **Add a lens…** offers the other lenses of the photos you
+imported, and the bin takes a lens out of the table. A lens whose name says
+"anamorphic" and a number is added by itself.
 
 The files are never changed. The ratios are kept on the drive, in
 `.rangee/LENSES`. Immich is sent a corrected copy, as a JPEG that keeps the

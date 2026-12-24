@@ -7475,15 +7475,14 @@ impl Ui {
                         for (name, value) in credit_lines(&fields) {
                             lines.push(info_line(&name, &Shared::Same(value)));
                         }
-                        let others = other_fields(fields);
-                        if !others.is_empty() {
-                            let title = format!("{} ({})", tr("Other EXIF fields"), others.len());
-                            lines.push(info_part(&title, &others));
-                        }
                         // A file that says nothing of how it was taken
                         // has no such section.
                         for line in &lines {
                             self.info_section("camera").append(line);
+                        }
+                        for (name, value) in other_fields(fields) {
+                            self.info_section("exif")
+                                .append(&info_line(&name, &Shared::Same(value)));
                         }
                     }
                     Err(error) => self.log_line(&error),
@@ -9611,6 +9610,7 @@ impl Ui {
             ("published", tr("Shared and described")),
             ("file", tr("File")),
             ("camera", tr("Camera")),
+            ("exif", tr("Other EXIF fields")),
             ("place", tr("Place")),
         ] {
             let content = gtk::Box::new(gtk::Orientation::Vertical, 6);

@@ -395,10 +395,11 @@ impl Settings {
     /// The sections of the panel about photos that are folded, by their
     /// keys.
     pub fn folded_info_sections(&self) -> Vec<String> {
-        // Absent until a section is folded: all are open.
+        // Absent until a section is folded or opened: all are open but the
+        // long list of the fields that have no line of their own.
         match self.file.string(GROUP, INFO_FOLDED) {
             Ok(text) => text.lines().map(str::to_string).collect(),
-            Err(_) => Vec::new(),
+            Err(_) => vec!["exif".to_string()],
         }
     }
 

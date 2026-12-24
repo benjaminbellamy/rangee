@@ -15,6 +15,16 @@ Rangée copies photos (JPEG, HEIF and raw) and videos from a memory card, a
 folder, a phone or a camera to a working drive, checks every copy against
 its original, and lets you browse what the drive holds.
 
+## The goal
+
+- **Local first.** Your photos live on a drive of yours. Rangée needs no
+  account and no service to file, browse, sort and annotate them.
+- **Backed up on servers you control.** A second drive or a NAS for
+  readable copies, and any S3-compatible storage for an encrypted backup.
+  This part is planned, not built yet.
+- **Local AI.** Rating, look-alikes, faces and captions are worked out on
+  this computer; no photo is sent to an AI service.
+
 It is at an early stage: version 0.1.0, developed and tested on Linux only.
 
 ## What it does

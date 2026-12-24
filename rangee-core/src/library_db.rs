@@ -1809,9 +1809,25 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
-    /// Keeps what took a photo, as its album just kept it.
-    pub(crate) fn keep_how_taken(&self, album_id: i64, stem: &str, taken: &HowTaken) -> Result<()> {
-        insert_how_taken(&self.conn, album_id, stem, taken).map_err(Error::db(&self.db_path))
+    /// Adds files an album just listed, with what took their photos, in one
+    /// write to the drive: all of them or none.
+    pub(crate) fn add_files<'a>(
+        &self,
+        album_id: i64,
+        files: impl Iterator<Item = (&'a FileRecord, &'a HowTaken)>,
+    ) -> Result<()> {
+        let tx = self
+            .conn
+            .unchecked_transaction()
+            .map_err(Error::db(&self.db_path))?;
+        for (record, taken) in files {
+            if *taken != HowTaken::default() {
+                insert_how_taken(&self.conn, album_id, &record.stem, taken)
+                    .map_err(Error::db(&self.db_path))?;
+            }
+            self.add_file(album_id, record)?;
+        }
+        tx.commit().map_err(Error::db(&self.db_path))
     }
 
     /// Blanks the album's state in the master, so that a sync reads the album

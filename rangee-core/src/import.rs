@@ -11,8 +11,9 @@ use crate::albums::Change;
 use crate::copy::{CopyError, copy_verified_from, copy_verified_with, remove_empty_incoming};
 use crate::device::{Device, described};
 use crate::folder_db::{FileRecord, FolderDb, PositionOrigin, TAKEN_AT_FORMAT, has_folder_db};
-use crate::hash::{hash_file, hash_reader};
-use crate::library_db::{AlbumTarget, Library, unix_seconds};
+use crate::hash::{hash_file, hash_file_from_drive, hash_reader};
+use crate::library_db::{AlbumTarget, KnownFile, Library, unix_seconds};
+use crate::metadata::HowTaken;
 use crate::names::{file_part, in_raw_dir, numbered, split_extension, validate_album_name};
 use crate::platform::available_space;
 use crate::scan::{Kind, SourceFile};
@@ -382,6 +383,70 @@ fn import_with(
     import_from(library, None, files, target, cancel, on_event, after_sync)
 }
 
+/// How many files are copied between two writes of the databases. Each write
+/// makes a hard disk wait several times, whatever it writes: done for each
+/// file, that took longer than copying it.
+const FILES_IN_A_GROUP: usize = 20;
+
+/// A file copied and verified, not listed in the databases yet.
+struct Copied {
+    record: FileRecord,
+    taken: HowTaken,
+    /// The small picture of its photo, when this file is the one it is
+    /// made from.
+    thumbnail: Option<Vec<u8>>,
+}
+
+/// The folder being filled, and the files of it still to be listed. These
+/// are kept here rather than in an open transaction, which would keep the
+/// rest of the application from writing in the master meanwhile.
+struct Filling {
+    folder: FolderDb,
+    album_id: i64,
+    thumbs: ThumbStore,
+    unlisted: Vec<Copied>,
+}
+
+impl Filling {
+    /// Lists the files copied since the last time.
+    fn list(&mut self, library: &Library) -> Result<()> {
+        let group = std::mem::take(&mut self.unlisted);
+        if group.is_empty() {
+            return Ok(());
+        }
+        self.thumbs.begin()?;
+        for file in &group {
+            if let Some(jpeg) = &file.thumbnail {
+                self.thumbs.put(&file.record.stem, jpeg)?;
+            }
+        }
+        self.thumbs.commit()?;
+        self.folder.begin()?;
+        for file in &group {
+            self.folder.insert_file(&file.record)?;
+            self.folder.keep_how_taken(&file.record.stem, &file.taken)?;
+        }
+        self.folder.commit()?;
+        library.add_files(
+            self.album_id,
+            group.iter().map(|file| (&file.record, &file.taken)),
+        )
+    }
+
+    fn has_thumbnail(&self, stem: &str) -> Result<bool> {
+        let waiting = self
+            .unlisted
+            .iter()
+            .any(|file| file.record.stem == stem && file.thumbnail.is_some());
+        Ok(waiting || self.thumbs.has(stem)?)
+    }
+
+    fn lists(&self, name: &str) -> Result<bool> {
+        let waiting = self.unlisted.iter().any(|file| file.record.name == name);
+        Ok(waiting || self.folder.has_name(name)?)
+    }
+}
+
 /// The files are those of `device` when there is one, of the computer
 /// otherwise.
 fn import_from(
@@ -418,7 +483,53 @@ fn import_from(
         cancelled: false,
         stopped_by: None,
     };
-    let mut album: Option<(FolderDb, i64, ThumbStore)> = None;
+    let mut album: Option<Filling> = None;
+    let went = copy_files(
+        library,
+        device,
+        files,
+        target,
+        cancel,
+        on_event,
+        after_sync,
+        &mut report,
+        &mut album,
+    );
+    // However the copying ended, what was copied is listed.
+    let listed = match &mut album {
+        Some(filling) => filling.list(library),
+        None => Ok(()),
+    };
+    went?;
+    listed?;
+
+    if let Some(Filling {
+        folder, album_id, ..
+    }) = &album
+        && report.stopped_by.is_none()
+    {
+        remove_empty_incoming(&album_dir).map_err(Error::io(&album_dir))?;
+        let state = folder.write_manifest_and_state()?;
+        library.set_album_state(*album_id, &state)?;
+    }
+    Ok(report)
+}
+
+/// Copies the files one after the other into the folder of `target`, which
+/// is made when there is something to put in it.
+#[allow(clippy::too_many_arguments)]
+fn copy_files(
+    library: &Library,
+    device: Option<&dyn Device>,
+    files: Vec<SourceFile>,
+    target: &AlbumTarget,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(ImportEvent<'_>),
+    after_sync: &dyn Fn(&Path),
+    report: &mut ImportReport,
+    album: &mut Option<Filling>,
+) -> Result<()> {
+    let album_dir = report.album_dir.clone();
     let mut mismatches_in_a_row = 0;
 
     for (index, source) in files.into_iter().enumerate() {
@@ -444,27 +555,39 @@ fn import_from(
             on_event(ImportEvent::FileFinished { index, file });
         };
 
-        let same_size = library.find_by_size(source.size)?;
+        let hash_source = || match device {
+            // Fetched once to tell, and once more if it is to be copied:
+            // only for a file of a size the drive already holds.
+            Some(device) => arriving(device, &source).and_then(hash_reader),
+            None => hash_file(&source.path),
+        };
+        let mut same_size = library.find_by_size(source.size)?;
+        same_size.extend(
+            album
+                .iter()
+                .flat_map(|filling| &filling.unlisted)
+                .filter(|file| file.record.size == source.size)
+                .map(|file| KnownFile {
+                    path: album_dir.join(&file.record.name),
+                    sha256: file.record.sha256.clone(),
+                }),
+        );
+        let mut source_hash = None;
         if !same_size.is_empty() {
-            let hashed = match device {
-                // Fetched once to tell, and once more if it is to be copied:
-                // only for a file of a size the drive already holds.
-                Some(device) => arriving(device, &source).and_then(hash_reader),
-                None => hash_file(&source.path),
-            };
-            match hashed {
+            match hash_source() {
                 Ok(hash) => {
                     if let Some(known) = same_size.into_iter().find(|k| k.sha256 == hash) {
                         let outcome = Outcome::AlreadyInLibrary {
                             existing: known.path,
                         };
-                        finish(&mut report, on_event, Some(hash), outcome);
+                        finish(report, on_event, Some(hash), outcome);
                         continue;
                     }
+                    source_hash = Some(hash);
                 }
                 Err(error) => {
                     let reason = CopyError::Source(error).to_string();
-                    finish(&mut report, on_event, None, Outcome::Failed { reason });
+                    finish(report, on_event, None, Outcome::Failed { reason });
                     continue;
                 }
             }
@@ -476,16 +599,39 @@ fn import_from(
             // Until the import ends and writes the album's STATE, the master
             // must not pass for up to date.
             library.mark_album_stale(album_id)?;
-            album = Some((folder, album_id, ThumbStore::open_or_create(&album_dir)?));
+            *album = Some(Filling {
+                folder,
+                album_id,
+                thumbs: ThumbStore::open_or_create(&album_dir)?,
+                unlisted: Vec::new(),
+            });
         }
-        let (folder, album_id, thumbs) = album.as_mut().expect("just set");
+        let filling = album.as_mut().expect("just set");
 
         let wanted = match source.kind {
             Kind::Raw => in_raw_dir(&source.name),
             Kind::Jpeg | Kind::Heif | Kind::Other => source.name.clone(),
         };
-        let (dest_name, renamed) = free_name(folder, &album_dir, &wanted)?;
+        let place = match place_for(filling, &album_dir, &wanted, source.size, &mut || {
+            if source_hash.is_none() {
+                source_hash = Some(hash_source()?);
+            }
+            Ok(source_hash.clone().expect("just set"))
+        })? {
+            Ok(place) => place,
+            Err(error) => {
+                let reason = CopyError::Source(error).to_string();
+                finish(report, on_event, None, Outcome::Failed { reason });
+                continue;
+            }
+        };
+        let Placement {
+            name: dest_name,
+            renamed,
+            already_there,
+        } = place;
         let copied = match device {
+            _ if already_there.is_some() => Ok(already_there.expect("just checked")),
             Some(device) => arriving(device, &source)
                 .map_err(CopyError::Source)
                 .and_then(|mut arriving| {
@@ -539,31 +685,40 @@ fn import_from(
                     },
                     marked: false,
                 };
-                folder.insert_file(&record)?;
-                // The copy was just read back: reading it again costs little.
-                if let Some(taken) = folder.note_how_taken(&record)? {
-                    library.keep_how_taken(*album_id, &record.stem, &taken)?;
-                }
-                library.add_file(*album_id, &record)?;
+                let (name, stem) = (record.name.clone(), record.stem.clone());
+                // Its place in the group first: it is to be listed even if
+                // what follows fails.
+                filling.unlisted.push(Copied {
+                    record,
+                    taken: HowTaken::default(),
+                    thumbnail: None,
+                });
+                let last = filling.unlisted.len() - 1;
                 // The copy was just read back, so reading it again costs
-                // little. One small picture per photo: the first of its
-                // files that holds a picture gives it.
-                if !thumbs.has(&record.stem)? {
+                // little.
+                filling.unlisted[last].taken = filling
+                    .folder
+                    .how_taken_in(&filling.unlisted[last].record)?;
+                // One small picture per photo: the first of its files that
+                // holds a picture gives it.
+                if !filling.has_thumbnail(&stem)? {
                     match make_thumbnail(&destination) {
-                        Ok(Some(jpeg)) => thumbs.put(&record.stem, &jpeg)?,
-                        Ok(None) => {}
+                        Ok(jpeg) => filling.unlisted[last].thumbnail = jpeg,
                         Err(Error::Picture { reason, .. }) => on_event(ImportEvent::NoThumbnail {
-                            name: &record.name,
+                            name: &name,
                             reason: &reason,
                         }),
                         Err(error) => return Err(error),
                     }
                 }
+                if filling.unlisted.len() >= FILES_IN_A_GROUP {
+                    filling.list(library)?;
+                }
                 let outcome = Outcome::Copied {
                     destination,
                     renamed,
                 };
-                finish(&mut report, on_event, Some(sha256), outcome);
+                finish(report, on_event, Some(sha256), outcome);
             }
             Err(CopyError::Cancelled) => {
                 report.cancelled = true;
@@ -579,7 +734,7 @@ fn import_from(
                     mismatches_in_a_row += 1;
                 }
                 let reason = error.to_string();
-                finish(&mut report, on_event, None, Outcome::Failed { reason });
+                finish(report, on_event, None, Outcome::Failed { reason });
                 if mismatches_in_a_row == MISMATCHES_BEFORE_STOPPING {
                     report.stopped_by = Some(Error::DriveFaulty {
                         drive: library.root().to_path_buf(),
@@ -591,14 +746,7 @@ fn import_from(
         }
     }
 
-    if let Some((folder, album_id, _)) = &album
-        && report.stopped_by.is_none()
-    {
-        remove_empty_incoming(&album_dir).map_err(Error::io(&album_dir))?;
-        let state = folder.write_manifest_and_state()?;
-        library.set_album_state(*album_id, &state)?;
-    }
-    Ok(report)
+    Ok(())
 }
 
 fn destination_error(root: &Path, source: &SourceFile, error: io::Error) -> Error {
@@ -644,16 +792,56 @@ pub(crate) fn refuse_case_collision(library: &Library, name: &str) -> Result<()>
     Ok(())
 }
 
+/// Where a file goes in the album.
+struct Placement {
+    name: String,
+    /// Its own name was taken by different content.
+    renamed: bool,
+    /// The hash of the file when it is there already, only not listed.
+    already_there: Option<String>,
+}
+
 /// The name the file will have in the album: its own, or a numbered one when
-/// that name is taken by different content.
-fn free_name(folder: &FolderDb, album_dir: &Path, name: &str) -> Result<(String, bool)> {
+/// that name is taken by different content. An import cut short (the power
+/// lost, the drive unplugged) leaves copies that no database lists: such a
+/// copy is found again here, read from the drive and compared, rather than
+/// copied once more under another name. The inner error is that of the
+/// source.
+fn place_for(
+    filling: &Filling,
+    album_dir: &Path,
+    name: &str,
+    size: u64,
+    hash_source: &mut dyn FnMut() -> io::Result<String>,
+) -> Result<io::Result<Placement>> {
     let mut candidate = name.to_string();
     let mut n = 1;
-    while folder.has_name(&candidate)? || album_dir.join(&candidate).exists() {
+    let already_there = loop {
+        let path = album_dir.join(&candidate);
+        if !filling.lists(&candidate)? {
+            let there = match fs::metadata(&path) {
+                Ok(there) => there,
+                Err(error) if error.kind() == io::ErrorKind::NotFound => break None,
+                Err(error) => return Err(Error::io(&path)(error)),
+            };
+            if there.is_file() && there.len() == size {
+                let wanted = match hash_source() {
+                    Ok(hash) => hash,
+                    Err(error) => return Ok(Err(error)),
+                };
+                if hash_file_from_drive(&path).map_err(Error::io(&path))? == wanted {
+                    break Some(wanted);
+                }
+            }
+        }
         n += 1;
         candidate = numbered(name, n);
-    }
-    Ok((candidate, n > 1))
+    };
+    Ok(Ok(Placement {
+        name: candidate,
+        renamed: n > 1,
+        already_there,
+    }))
 }
 
 #[cfg(test)]
@@ -729,6 +917,142 @@ mod tests {
             .filter(|file| matches!(file.outcome, Outcome::Failed { .. }))
             .count();
         assert_eq!(failed, 4);
+    }
+
+    /// A folder of `count` text files, all of the same size, scanned.
+    fn files_to_import(count: usize) -> (tempfile::TempDir, Vec<SourceFile>) {
+        let origin = tempfile::tempdir().unwrap();
+        for number in 0..count {
+            fs::write(
+                origin.path().join(format!("NOTE{number:02}.TXT")),
+                format!("content of note {number:02}"),
+            )
+            .unwrap();
+        }
+        let files = crate::scan::scan_folder(origin.path()).unwrap();
+        (origin, files)
+    }
+
+    fn a_day() -> AlbumTarget {
+        AlbumTarget::Day(chrono::NaiveDate::from_ymd_opt(2026, 6, 22).unwrap())
+    }
+
+    #[test]
+    fn copied_files_are_listed_group_by_group_and_all_of_them_in_the_end() {
+        let count = 2 * FILES_IN_A_GROUP + 3;
+        let (_origin, files) = files_to_import(count);
+        let drive = tempfile::tempdir().unwrap();
+        let mut library = Library::open_or_create(drive.path()).unwrap();
+        let album_dir = library.album_dir(&a_day());
+        let mut listed = Vec::new();
+        let report = import(
+            &mut library,
+            files,
+            &a_day(),
+            &AtomicBool::new(false),
+            &mut |event| {
+                if let ImportEvent::FileFinished { .. } = event {
+                    let folder = FolderDb::open_read_only(&album_dir).unwrap();
+                    listed.push(folder.files().unwrap().len());
+                }
+            },
+        )
+        .unwrap();
+        assert!(report.completed());
+        assert_eq!(listed[0], 0);
+        assert_eq!(listed[FILES_IN_A_GROUP - 1], FILES_IN_A_GROUP);
+        assert_eq!(listed[count - 1], 2 * FILES_IN_A_GROUP);
+        let folder = FolderDb::open_or_create(&album_dir).unwrap();
+        assert_eq!(folder.files().unwrap().len(), count);
+        let size = report.files[0].source.size;
+        assert_eq!(library.find_by_size(size).unwrap().len(), count);
+    }
+
+    #[test]
+    fn what_was_copied_before_a_cancellation_is_listed() {
+        let (_origin, files) = files_to_import(8);
+        let drive = tempfile::tempdir().unwrap();
+        let mut library = Library::open_or_create(drive.path()).unwrap();
+        let cancel = AtomicBool::new(false);
+        let report = import(&mut library, files, &a_day(), &cancel, &mut |event| {
+            if let ImportEvent::FileFinished { index: 4, .. } = event {
+                cancel.store(true, Ordering::Relaxed);
+            }
+        })
+        .unwrap();
+        assert!(report.cancelled);
+        let folder = FolderDb::open_or_create(&report.album_dir).unwrap();
+        assert_eq!(folder.files().unwrap().len(), 5);
+    }
+
+    #[test]
+    fn two_files_of_one_group_with_the_same_content_are_copied_once() {
+        let (origin, _) = files_to_import(2);
+        fs::copy(
+            origin.path().join("NOTE00.TXT"),
+            origin.path().join("TWIN.TXT"),
+        )
+        .unwrap();
+        let files = crate::scan::scan_folder(origin.path()).unwrap();
+        let drive = tempfile::tempdir().unwrap();
+        let mut library = Library::open_or_create(drive.path()).unwrap();
+        let report = import(
+            &mut library,
+            files,
+            &a_day(),
+            &AtomicBool::new(false),
+            &mut |_| {},
+        )
+        .unwrap();
+        let known = report
+            .files
+            .iter()
+            .filter(|file| matches!(file.outcome, Outcome::AlreadyInLibrary { .. }))
+            .count();
+        assert_eq!((report.files.len(), known), (3, 1));
+    }
+
+    #[test]
+    fn a_copy_an_import_cut_short_left_unlisted_is_found_again() {
+        let (origin, files) = files_to_import(3);
+        let drive = tempfile::tempdir().unwrap();
+        let mut library = Library::open_or_create(drive.path()).unwrap();
+        let album_dir = library.album_dir(&a_day());
+        fs::create_dir_all(&album_dir).unwrap();
+        // One whole copy, and one of the right size with other content.
+        fs::copy(
+            origin.path().join("NOTE00.TXT"),
+            album_dir.join("NOTE00.TXT"),
+        )
+        .unwrap();
+        fs::write(album_dir.join("NOTE01.TXT"), "CONTENT of note 01").unwrap();
+        let report = import(
+            &mut library,
+            files,
+            &a_day(),
+            &AtomicBool::new(false),
+            &mut |_| {},
+        )
+        .unwrap();
+        let placed: Vec<(String, bool)> = report
+            .files
+            .iter()
+            .map(|file| match &file.outcome {
+                Outcome::Copied {
+                    destination,
+                    renamed,
+                } => (
+                    file_part(destination.to_str().unwrap()).to_string(),
+                    *renamed,
+                ),
+                other => panic!("{other:?}"),
+            })
+            .collect();
+        assert_eq!(placed[0], ("NOTE00.TXT".to_string(), false));
+        assert_eq!(placed[1], (numbered("NOTE01.TXT", 2), true));
+        assert_eq!(placed[2], ("NOTE02.TXT".to_string(), false));
+        let folder = FolderDb::open_or_create(&album_dir).unwrap();
+        assert_eq!(folder.files().unwrap().len(), 3);
     }
 
     #[test]

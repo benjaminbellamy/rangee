@@ -20,7 +20,7 @@ use crate::names::{file_part, in_raw_dir, is_export_of, split_extension, validat
 use crate::people::{Known, Standing, sort_out};
 use crate::places::{PlaceKey, PlaceName};
 use crate::publish::Published;
-use crate::quality::{Measures, alike_groups, automatic_stars};
+use crate::quality::{Measures, alike_groups, automatic_stars, ranks, scores};
 use crate::scan::{Kind, SourceFile};
 use crate::search::{Search, Setting, Term};
 use crate::xmp::{Annotations, Label, sidecar_name};
@@ -526,6 +526,20 @@ pub struct SyncReport {
 pub struct AlbumInfo {
     pub target: AlbumTarget,
     pub photos: u64,
+}
+
+/// Where a photo stands among those that look like it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Ranked {
+    /// Relative path of the album holding it.
+    pub album: String,
+    pub stem: String,
+    /// 1 for the best of the group; photos as good share a place.
+    pub rank: usize,
+    /// How many photos the group holds.
+    pub of: usize,
+    /// How good it is next to the others of the group, from 0 to 1.
+    pub score: f64,
 }
 
 /// One photo as shown in a list: all its files together.
@@ -2095,6 +2109,62 @@ impl Library {
             }
         }
         Ok(groups)
+    }
+
+    /// Where each photo that has look-alikes stands among them, by how good
+    /// it is next to them: see [`scores`]. `limit` is as for
+    /// [`Library::alike_photos`].
+    pub fn alike_ranks(&self, limit: u32) -> Result<Vec<Ranked>> {
+        let measured: HashMap<(String, String), Measures> = self
+            .conn
+            .prepare(
+                "SELECT a.path, m.stem, m.sharpness, m.sharpest_areas, m.blown, m.crushed,
+                        m.brightness, m.contrast, m.fingerprint,
+                        m.eyes_sharpness, m.eyes_open, m.smile
+                 FROM measures m JOIN albums a ON a.id = m.album_id",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok((
+                            (row.get(0)?, row.get(1)?),
+                            Measures {
+                                sharpness: row.get(2)?,
+                                sharpest_areas: row.get(3)?,
+                                blown: row.get(4)?,
+                                crushed: row.get(5)?,
+                                brightness: row.get(6)?,
+                                contrast: row.get(7)?,
+                                fingerprint: row.get(8)?,
+                                face: face_of(row, 9)?,
+                            },
+                        ))
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))?;
+        let mut ranked = Vec::new();
+        for group in self.alike_photos(limit)? {
+            let measures: Vec<Measures> = group
+                .iter()
+                .filter_map(|photo| measured.get(photo).cloned())
+                .collect();
+            // Read in one go with the groups: every photo has its measures.
+            if measures.len() != group.len() {
+                continue;
+            }
+            let scores = scores(&measures);
+            for (((album, stem), score), rank) in group.iter().zip(&scores).zip(ranks(&scores)) {
+                ranked.push(Ranked {
+                    album: album.clone(),
+                    stem: stem.clone(),
+                    rank,
+                    of: group.len(),
+                    score: *score,
+                });
+            }
+        }
+        Ok(ranked)
     }
 
     /// What the master holds of the faces of an album, by photo and rank:

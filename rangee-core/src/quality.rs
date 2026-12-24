@@ -126,13 +126,11 @@ const SMILE_WEIGHT: f64 = 2.0;
 /// The most stars a photo is given.
 const MOST_STARS: usize = 5;
 
-/// The stars rangée gives by itself to each photo of an album, from 1 to
-/// 5, by comparing them: each measure is placed between the lowest and the
-/// highest of the album, their weighted mean ranks the photos, and each
-/// fifth of them, from the worst, gets one more star. Photos that rank the
-/// same get the same stars; the best always get 5. A photo without a face
-/// is ranked by its other measures alone.
-pub fn automatic_stars(album: &[Measures]) -> Vec<u8> {
+/// How good each photo of a group is next to the others, from 0 to 1: each
+/// measure is placed between the lowest and the highest of the group, and
+/// their weighted mean is the score. A photo without a face is scored by
+/// its other measures alone.
+pub fn scores(album: &[Measures]) -> Vec<f64> {
     // How far a photo is from mid grey counts against it.
     let balance = |measures: &Measures| -(measures.brightness - 128.0).abs();
     type Part = Box<dyn Fn(&Measures) -> Option<f64>>;
@@ -173,7 +171,24 @@ pub fn automatic_stars(album: &[Measures]) -> Vec<u8> {
             }
         }
     }
-    let scores: Vec<f64> = sums.iter().map(|(sum, weights)| sum / weights).collect();
+    sums.iter().map(|(sum, weights)| sum / weights).collect()
+}
+
+/// The place of each score among the others, 1 for the best; equal scores
+/// share a place.
+pub fn ranks(scores: &[f64]) -> Vec<usize> {
+    scores
+        .iter()
+        .map(|score| 1 + scores.iter().filter(|other| *other > score).count())
+        .collect()
+}
+
+/// The stars rangée gives by itself to each photo of an album, from 1 to
+/// 5, by comparing them: their scores rank the photos, and each fifth of
+/// them, from the worst, gets one more star. Photos that rank the same get
+/// the same stars; the best always get 5.
+pub fn automatic_stars(album: &[Measures]) -> Vec<u8> {
+    let scores = scores(album);
     scores
         .iter()
         .map(|score| {
@@ -678,6 +693,23 @@ mod tests {
             automatic_stars(&[measures(7.0), measures(7.0), measures(7.0)]),
             [5, 5, 5]
         );
+    }
+
+    #[test]
+    fn scores_put_the_best_of_a_group_at_one_and_rank_the_photos() {
+        let group = [measures(300.0), measures(100.0), measures(500.0)];
+        let scored = scores(&group);
+        // What the three share counts the same for each: only what tells
+        // them apart spreads them, and the best on every measure has 1.
+        assert_eq!(scored[2], 1.0);
+        assert!(scored[1] < scored[0] && scored[0] < scored[2]);
+        assert!(scored[1] >= 0.0);
+        assert_eq!(ranks(&scored), [2, 3, 1]);
+        // Photos nothing tells apart score the same, and share a place.
+        let same = scores(&[measures(7.0), measures(7.0)]);
+        assert_eq!(same, [1.0, 1.0]);
+        assert_eq!(ranks(&same), [1, 1]);
+        assert_eq!(ranks(&[0.5, 0.9, 0.5, 0.1]), [2, 1, 2, 4]);
     }
 
     #[test]

@@ -2427,6 +2427,21 @@ fn photos_that_look_alike_are_grouped_within_their_album() {
     ]];
     assert_eq!(library.alike_photos(80).unwrap(), twins);
     assert_eq!(library.alike_photos(0).unwrap(), twins);
+    // Two photos as good as each other share the first place of their
+    // group; a photo without a look-alike has no place.
+    let ranked: Vec<(String, usize, usize, f64)> = library
+        .alike_ranks(80)
+        .unwrap()
+        .into_iter()
+        .map(|ranked| (ranked.stem, ranked.rank, ranked.of, ranked.score))
+        .collect();
+    assert_eq!(
+        ranked,
+        [
+            ("DSCF0001".to_string(), 1, 2, 1.0),
+            ("DSCF0002".to_string(), 1, 2, 1.0)
+        ]
+    );
 }
 
 #[test]

@@ -402,11 +402,12 @@ pub enum Message {
         error: Option<String>,
     },
     /// The previews of a line of the Import page have been read, each with
-    /// the file it comes from; `round` tells which scan they belong to.
+    /// the file it comes from, and none for a film; `round` tells which scan
+    /// they belong to.
     Previews {
         round: u64,
         line: usize,
-        previews: Vec<(std::path::PathBuf, Option<rangee_core::metadata::Thumbnail>)>,
+        previews: Vec<(std::path::PathBuf, Option<gtk::gdk::Texture>)>,
     },
     /// The camera preview of a photo alone in its circle on the map, asked
     /// when the circles were made for the `round`-th time.

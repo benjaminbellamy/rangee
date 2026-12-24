@@ -237,6 +237,17 @@ pub fn spawn_sync_copies(
     });
 }
 
+/// A camera preview as the picture of a tile, made here rather than in the
+/// window, which would answer nothing meanwhile.
+fn drawn(
+    sender: &Sender<Message>,
+    preview: &rangee_core::metadata::Thumbnail,
+) -> Option<gtk::gdk::Texture> {
+    crate::window::cover(preview)
+        .inspect_err(|error| post(sender, Message::Log(error.to_string())))
+        .ok()
+}
+
 /// Reads the camera previews that stand for each line of the Import page.
 pub fn spawn_previews(sender: Sender<Message>, round: u64, lines: Vec<Vec<PathBuf>>) {
     thread::spawn(move || {
@@ -253,9 +264,11 @@ pub fn spawn_previews(sender: Sender<Message>, round: u64, lines: Vec<Vec<PathBu
                     continue;
                 }
                 match read_thumbnail(&file) {
-                    Ok(preview) => {
-                        previews.extend(preview.map(|preview| (file.clone(), Some(preview))))
-                    }
+                    Ok(preview) => previews.extend(
+                        preview
+                            .and_then(|preview| drawn(&sender, &preview))
+                            .map(|preview| (file.clone(), Some(preview))),
+                    ),
                     Err(error) => post(
                         &sender,
                         Message::Notice(format!("{}: {error}", file.display())),
@@ -1450,7 +1463,11 @@ pub fn spawn_device_previews(
                     }),
                 };
                 match read {
-                    Ok(preview) => previews.extend(preview.map(|preview| (path, Some(preview)))),
+                    Ok(preview) => previews.extend(
+                        preview
+                            .and_then(|preview| drawn(&sender, &preview))
+                            .map(|preview| (path, Some(preview))),
+                    ),
                     Err(error) => {
                         post(&sender, Message::Notice(format!("{}: {error}", file.name)));
                         failed = true;

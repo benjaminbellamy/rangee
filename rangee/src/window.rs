@@ -681,7 +681,7 @@ fn logo(size: i32, scale: i32, accent: &gdk::RGBA) -> Result<gdk::Texture, glib:
 
 /// A camera preview as a square picture, upright and without the black bars
 /// that pad it to the preview's fixed shape.
-fn cover(thumbnail: &Thumbnail) -> Result<gdk::Texture, glib::Error> {
+pub(crate) fn cover(thumbnail: &Thumbnail) -> Result<gdk::Texture, glib::Error> {
     let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from(&thumbnail.jpeg[..]));
     let preview = gdk_pixbuf::Pixbuf::from_stream(&stream, gio::Cancellable::NONE)?;
     let (width, height) = (preview.width(), preview.height());
@@ -7602,26 +7602,21 @@ impl Ui {
                             self.show_frame_on(&tile, file);
                             continue;
                         };
-                        match cover(&preview) {
-                            Ok(texture) => {
-                                let tile = gtk::Image::from_paintable(Some(&texture));
-                                // Found again by it once it is imported.
-                                tile.set_widget_name(&file.to_string_lossy());
-                                if light.contains(&file) {
-                                    tile.add_css_class("imported-preview");
-                                }
-                                // What a phone holds is not at hand to show bigger.
-                                if !from_device {
-                                    enlarge_on_hover(&tile, Enlarged::Photo(file), &self.sender);
-                                }
-                                tile.set_pixel_size(PREVIEW_SIZE);
-                                tile.add_css_class("home-tile");
-                                // The rounded corners clip the picture.
-                                tile.set_overflow(gtk::Overflow::Hidden);
-                                shown.append(&tile);
-                            }
-                            Err(error) => self.log_line(&error.to_string()),
+                        let tile = gtk::Image::from_paintable(Some(&preview));
+                        // Found again by it once it is imported.
+                        tile.set_widget_name(&file.to_string_lossy());
+                        if light.contains(&file) {
+                            tile.add_css_class("imported-preview");
                         }
+                        // What a phone holds is not at hand to show bigger.
+                        if !from_device {
+                            enlarge_on_hover(&tile, Enlarged::Photo(file), &self.sender);
+                        }
+                        tile.set_pixel_size(PREVIEW_SIZE);
+                        tile.add_css_class("home-tile");
+                        // The rounded corners clip the picture.
+                        tile.set_overflow(gtk::Overflow::Hidden);
+                        shown.append(&tile);
                     }
                     Self::fit_previews(&shown, self.state.borrow().preview_room);
                 }

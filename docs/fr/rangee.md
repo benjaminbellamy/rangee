@@ -370,9 +370,9 @@ netteté de ses yeux et la largeur de son sourire. Les photos d’un album sont
 ensuite comparées entre elles et reçoivent de 1 à 5 étoiles, la meilleure
 toujours 5.
 
-- Ces étoiles sont dessinées par cinq, pleines puis creuses (✦✦✦✦✧). Elles
-  cèdent la place aux étoiles que vous donnez, dessinées sans les creuses
-  (★★★★).
+- Ces étoiles sont dessinées par une rangée de cinq étincelles, pleines puis
+  creuses. Les étoiles que vous donnez sont une rangée de cinq appareils
+  photo, au-dessus. Une rangée sans étoile n’est pas affichée.
 - Les photos d’un même album dont les images sont presque identiques forment
   un groupe de **photos semblables**, et chacune indique combien elles sont
   (`≈ 7`).

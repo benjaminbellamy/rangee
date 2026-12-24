@@ -372,9 +372,9 @@ nitidez de sus ojos y la amplitud de su sonrisa. Después, las fotos de un
 álbum se comparan entre sí y reciben de 1 a 5 estrellas; la mejor siempre
 recibe 5.
 
-- Estas estrellas se dibujan como cinco, primero llenas y luego huecas
-  (✦✦✦✦✧). Ceden el paso a las estrellas que pones tú, que se dibujan sin
-  las huecas (★★★★).
+- Estas estrellas se dibujan como una fila de cinco destellos, primero
+  llenos y luego huecos. Las estrellas que pones tú son una fila de cinco
+  cámaras, encima. Una fila sin estrellas no se muestra.
 - Las fotos de un mismo álbum cuyas imágenes casi coinciden forman un
   grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
 - Un botón situado encima de las fotos **pliega** los grupos: solo se

@@ -54,7 +54,7 @@ pub struct Pane {
     frame: gtk::Overlay,
     picture: gtk::Picture,
     /// Its stars, written by the window as in the grid.
-    pub stars: gtk::Label,
+    pub stars: gtk::Box,
     /// Shown on a photo marked to be moved to the trash.
     pub trash: gtk::Image,
     zoom: Rc<Zoom>,
@@ -176,8 +176,9 @@ impl Compare {
                 label
             };
             frame.add_overlay(&badge(&photo.name, gtk::Align::Start));
-            let stars = badge("", gtk::Align::Center);
-            stars.add_css_class("stars");
+            let stars = crate::rating::badge();
+            stars.set_halign(gtk::Align::Center);
+            stars.set_valign(gtk::Align::End);
             frame.add_overlay(&stars);
             let trash = gtk::Image::from_icon_name("user-trash-symbolic");
             trash.add_css_class("badge");

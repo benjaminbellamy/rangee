@@ -374,9 +374,9 @@ gevonden, hoe scherp de ogen zijn en hoe breed de glimlach. De foto’s van
 een album worden daarna met elkaar vergeleken en krijgen 1 tot 5 sterren,
 de beste altijd 5.
 
-- Deze sterren worden als vijf sterren getekend, eerst gevuld en dan hol
-  (✦✦✦✦✧). Ze wijken voor de sterren die u geeft, die zonder de holle
-  worden getekend (★★★★).
+- Deze sterren worden getekend als een rij van vijf fonkelingen, eerst
+  gevuld en dan hol. De sterren die u geeft zijn een rij van vijf camera’s
+  erboven. Een rij zonder ster wordt niet getoond.
 - Foto’s van één album waarvan de afbeeldingen bijna gelijk zijn, vormen
   een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn
   (`≈ 7`).

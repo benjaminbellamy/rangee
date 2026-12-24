@@ -10,6 +10,7 @@ mod map;
 mod message;
 mod navigation;
 mod place;
+mod rating;
 mod resume;
 mod settings;
 mod tasks;

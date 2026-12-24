@@ -16,5 +16,9 @@
     <file>icons/scalable/actions/rangee-tick-all-symbolic.svg</file>
     <file>icons/scalable/actions/rangee-tick-none-symbolic.svg</file>
     <file>icons/scalable/actions/rangee-tick-invert-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-camera-full-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-camera-empty-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-sparkle-full-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-sparkle-empty-symbolic.svg</file>
   </gresource>
 </gresources>

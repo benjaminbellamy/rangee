@@ -1862,11 +1862,11 @@ msgstr "Étoiles (touches 0 à 5)"
 msgid "None"
 msgstr "Aucune"
 
-msgid "Not measured yet"
-msgstr "Pas encore mesuré"
-
 msgid "Stars by rangée"
 msgstr "Étoiles par rangée"
+
+msgid "Not measured yet"
+msgstr "Pas encore mesuré"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Trouvé : ses yeux et son sourire comptent dans les étoiles"

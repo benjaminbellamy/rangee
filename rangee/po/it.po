@@ -1862,11 +1862,11 @@ msgstr "Stelle (tasti da 0 a 5)"
 msgid "None"
 msgstr "Nessuna"
 
-msgid "Not measured yet"
-msgstr "Non ancora misurato"
-
 msgid "Stars by rangée"
 msgstr "Stelle di rangée"
+
+msgid "Not measured yet"
+msgstr "Non ancora misurato"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Trovato: i suoi occhi e il suo sorriso contano nelle stelle"

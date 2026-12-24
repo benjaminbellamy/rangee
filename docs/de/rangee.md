@@ -389,9 +389,9 @@ wird, wie scharf seine Augen sind und wie breit sein Lächeln ist. Die
 Fotos eines Albums werden dann miteinander verglichen und erhalten 1 bis 5
 Sterne, das beste immer 5.
 
-- Diese Sterne werden zu fünft gezeichnet, erst gefüllte, dann leere
-  (✦✦✦✦✧). Sie weichen den Sternen, die Sie vergeben und die ohne die
-  leeren gezeichnet werden (★★★★).
+- Diese Sterne werden als Reihe von fünf Funken gezeichnet, erst gefüllte,
+  dann leere. Die Sterne, die Sie vergeben, sind eine Reihe von fünf Kameras
+  darüber. Eine Reihe ohne Stern wird nicht angezeigt.
 - Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
   **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).
 - Eine Schaltfläche über den Fotos **klappt** die Gruppen ein: Nur das

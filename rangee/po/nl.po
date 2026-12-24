@@ -1862,11 +1862,11 @@ msgstr "Sterren (toetsen 0 tot en met 5)"
 msgid "None"
 msgstr "Geen"
 
-msgid "Not measured yet"
-msgstr "Nog niet gemeten"
-
 msgid "Stars by rangée"
 msgstr "Sterren van rangée"
+
+msgid "Not measured yet"
+msgstr "Nog niet gemeten"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Gevonden: de ogen en de glimlach tellen mee in de sterren"

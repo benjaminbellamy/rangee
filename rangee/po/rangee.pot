@@ -1856,10 +1856,10 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-msgid "Not measured yet"
+msgid "Stars by rangée"
 msgstr ""
 
-msgid "Stars by rangée"
+msgid "Not measured yet"
 msgstr ""
 
 msgid "Found: its eyes and its smile count in the stars"

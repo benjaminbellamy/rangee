@@ -349,8 +349,9 @@ it is too bright or too dark, and, when a face is found, how sharp its
 eyes are and how wide its smile. The photos of an album are then compared
 with one another and given 1 to 5 stars, the best always 5.
 
-- These stars are drawn as five, filled then hollow (✦✦✦✦✧). They give way
-  to the stars you give, drawn without the hollow ones (★★★★).
+- These stars are drawn as a row of five sparkles, full then hollow. The
+  stars you give are a row of five cameras above them. A row with no star
+  is not shown.
 - Photos of one album whose pictures nearly match form a group of
   **look-alikes**, and each shows how many they are (`≈ 7`).
 - A button above the photos **folds** the groups: only the best of each is

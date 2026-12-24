@@ -40,6 +40,7 @@ use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
 use crate::place::{Fold, Place, Section, country_label};
+use crate::rating::{self, Giver};
 use crate::resume::{self, Unfinished};
 use crate::settings::{
     LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, Sound, THEMES, THUMB_WIDTHS, language_code,
@@ -336,9 +337,11 @@ gridview.photos > child:selected .photo-name { font-weight: bold; }
 .photo-tick { margin: 2px; }
 checkbutton.photo-tick check { background-color: alpha(black, 0.6); box-shadow: inset 0 0 0 2px white; color: white; }
 checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
-.badge.stars { letter-spacing: 1px; }
+.badge.stars { border-radius: 10px; padding: 2px 7px; }
+.badge.stars image { -gtk-icon-size: 11px; }
 button.badge.alike { min-height: 0; min-width: 0; }
-.badge.viewer-stars { font-size: larger; padding: 4px 14px; }
+.badge.viewer-stars { padding: 6px 14px; }
+.badge.viewer-stars image { -gtk-icon-size: 18px; }
 .badge.label-red { background-color: #c01c28; }
 .badge.label-yellow { background-color: #e5a50a; color: black; }
 .badge.label-green { background-color: #26a269; }
@@ -2259,7 +2262,7 @@ pub struct Ui {
     trash_button: gtk::Button,
     /// Says over the photo of the viewer that it is marked.
     viewer_mark: gtk::Label,
-    viewer_stars: gtk::Label,
+    viewer_stars: gtk::Box,
     said: Said,
     own_stars: OwnStars,
     grid_quality: Rc<RefCell<GridQuality>>,
@@ -3415,10 +3418,11 @@ struct GridQuality {
     curves: HashMap<(String, String), Rc<Curves>>,
 }
 
-/// The room the badges of a cell take above and below what is laid over
-/// its picture; the narrowest cell that shows the levels as bars beside
+/// The room the badges of a cell take above what is laid over its
+/// picture, and below it, where the stars are on two rows; the narrowest cell that shows the levels as bars beside
 /// the web; the lowest room that still shows the colours.
 const CELL_BADGES: f64 = 24.0;
+const CELL_STARS: f64 = 38.0;
 const CELL_WITH_BARS: f64 = 220.0;
 const CELL_WITH_COLOURS: f64 = 100.0;
 /// Under this level a bar is red.
@@ -3437,7 +3441,7 @@ fn draw_cell_quality(
     context.set_source_rgba(0.0, 0.0, 0.0, 0.6);
     context.rectangle(0.0, 0.0, width, height);
     let _ = context.fill();
-    let room = height - 2.0 * CELL_BADGES;
+    let room = height - CELL_BADGES - CELL_STARS;
     let colours = match curves {
         Some(_) if room >= CELL_WITH_COLOURS => room / 4.0,
         _ => 0.0,
@@ -4116,69 +4120,17 @@ fn other_sidecar_lines(found: &rangee_core::xmp::OtherSidecar) -> Vec<(String, S
     .collect()
 }
 
-/// The stars of a photo as the grid writes them; a dot stands for a
-/// colour label on a photo without stars, and nothing for neither.
-fn stars_text(said: &Annotations) -> String {
-    match (said.stars, said.label) {
-        (0, None) => String::new(),
-        (0, Some(_)) => "●".to_string(),
-        (stars, _) => "★".repeat(usize::from(stars)),
-    }
-}
-
-fn label_class(label: Label) -> &'static str {
-    match label {
-        Label::Red => "label-red",
-        Label::Yellow => "label-yellow",
-        Label::Green => "label-green",
-        Label::Blue => "label-blue",
-        Label::Purple => "label-purple",
-    }
-}
-
-/// The stars rangée gives a photo by itself: sparkles, always five, the
-/// ones it has filled and the ones it lacks hollow, so that they are not
-/// taken for the stars the user gives.
-fn own_stars_text(own: u8) -> String {
-    let own = usize::from(own.min(MOST_STARS));
-    "✦".repeat(own) + &"✧".repeat(usize::from(MOST_STARS) - own)
-}
-
-/// The stars of a photo as shown: those it was given, or failing that
-/// those rangée gives it by itself.
-fn shown_stars(said: &Annotations, own: u8) -> String {
-    if said.stars == 0 && own > 0 {
-        own_stars_text(own)
-    } else {
-        stars_text(said)
-    }
-}
-
-/// Writes the stars of a photo on a badge, in the colour of its label;
-/// `own` are those rangée gives it by itself, none when it was not measured.
-fn show_said(badge: &gtk::Label, said: Option<&Annotations>, own: u8) {
-    let nothing = Annotations::default();
-    let said = said.unwrap_or(&nothing);
-    let text = shown_stars(said, own);
-    badge.set_visible(!text.is_empty());
-    badge.set_text(&text);
-    for label in Label::ALL {
-        if said.label == Some(label) {
-            badge.add_css_class(label_class(label));
-        } else {
-            badge.remove_css_class(label_class(label));
-        }
-    }
+/// The stars photos share, if they all have as many.
+fn same_stars(mut stars: impl Iterator<Item = u8>) -> Option<u8> {
+    let first = stars.next()?;
+    stars.all(|other| other == first).then_some(first)
 }
 
 /// The badge of the stars in the cell of a photo, told by its picture.
-fn stars_badge(picture: &gtk::Picture) -> Option<gtk::Label> {
-    let mut widget: gtk::Widget = picture.clone().upcast();
-    // After the picture: formats, position, verified, name, day, stars.
-    for _ in 0..6 {
-        widget = widget.next_sibling()?;
-    }
-    widget.downcast().ok()
+fn stars_badge(picture: &gtk::Picture) -> Option<gtk::Box> {
+    std::iter::successors(picture.next_sibling(), |widget| widget.next_sibling())
+        .find(|widget| widget.has_css_class("stars"))
+        .and_downcast()
 }
 
 fn picture_key(photo: &PhotoRow) -> (String, String) {
@@ -4582,7 +4534,7 @@ fn photo_cells(
         /// The day, on the first photo of a day of the timeline.
         day: gtk::Label,
         /// Its stars, in the colour of its label.
-        stars: gtk::Label,
+        stars: gtk::Box,
         /// How many photos look like it, on a photo of such a group.
         alike: gtk::Button,
         /// Its place among the photos that look like it.
@@ -4615,7 +4567,7 @@ fn photo_cells(
         let verified: gtk::Image = next(&position);
         let name: gtk::Label = next(&verified);
         let day: gtk::Label = next(&name);
-        let stars: gtk::Label = next(&day);
+        let stars: gtk::Box = next(&day);
         let alike: gtk::Button = next(&stars);
         let rank: gtk::Label = next(&alike);
         let note: gtk::Label = next(&frame);
@@ -4740,8 +4692,9 @@ fn photo_cells(
         let day = badge(gtk::Align::Center, gtk::Align::Start);
         day.add_css_class("day-mark");
         frame.add_overlay(&day);
-        let stars = badge(gtk::Align::Center, gtk::Align::End);
-        stars.add_css_class("stars");
+        let stars = rating::badge();
+        stars.set_halign(gtk::Align::Center);
+        stars.set_valign(gtk::Align::End);
         frame.add_overlay(&stars);
         // On a photo of a group of photos that look alike: how many they
         // are. Clicking it shows them all, or only the best again.
@@ -4967,7 +4920,7 @@ fn photo_cells(
         let picture = parts.picture;
         show_mark(&picture, photo.marked);
         let key = picture_key(photo);
-        show_said(
+        rating::show(
             &parts.stars,
             said.borrow().get(&key),
             own_stars.borrow().get(&key).copied().unwrap_or(0),
@@ -5547,13 +5500,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     viewer.add_controller(viewer_keys);
     // Over the photo of the viewer: its stars, in the colour of its label.
-    let viewer_stars = gtk::Label::new(None);
-    viewer_stars.add_css_class("badge");
+    let viewer_stars = rating::badge();
     viewer_stars.add_css_class("viewer-stars");
     viewer_stars.set_halign(gtk::Align::Center);
     viewer_stars.set_valign(gtk::Align::End);
     viewer_stars.set_margin_bottom(48);
-    viewer_stars.set_visible(false);
     viewer.add_overlay(&viewer_stars);
     // Over the photo of the viewer when it has exported copies: which
     // version is shown.
@@ -10423,26 +10374,36 @@ impl Ui {
         use rangee_core::albums::Change;
         let photos = self.selected_photos();
         let said = self.said_of(&photos);
+        let stars_line = |title: String, giver, stars: Option<u8>, none: String| match stars {
+            None => info_line(&title, &Shared::Differ),
+            Some(0) => info_line(&title, &Shared::Same(none)),
+            Some(stars) => {
+                let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
+                let title = left_label(&title, Some("caption"));
+                title.add_css_class("dim-label");
+                line.append(&title);
+                line.append(&rating::row(giver, stars));
+                line
+            }
+        };
         let shared = |text: fn(&Annotations) -> String| match shared_text(said.iter().map(text)) {
             Some(value) => Shared::Same(value),
             None => Shared::Differ,
         };
-        self.info_section("annotations").append(&info_line(
-            &tr("Stars (keys 0 to 5)"),
-            &shared(|said| match said.stars {
-                0 => tr("None"),
-                stars => "★".repeat(usize::from(stars)),
-            }),
+        self.info_section("annotations").append(&stars_line(
+            tr("Stars (keys 0 to 5)"),
+            Giver::User,
+            same_stars(said.iter().map(|said| said.stars)),
+            tr("None"),
         ));
-        let own = shared_text(photos.iter().map(|(album, stem)| {
-            match self.own_stars_of(&(album.clone(), stem.to_lowercase())) {
-                0 => tr("Not measured yet"),
-                stars => own_stars_text(stars),
-            }
-        }));
-        self.info_section("quality").append(&info_line(
-            &tr("Stars by rangée"),
-            &own.map_or(Shared::Differ, Shared::Same),
+        let own = photos
+            .iter()
+            .map(|(album, stem)| self.own_stars_of(&(album.clone(), stem.to_lowercase())));
+        self.info_section("quality").append(&stars_line(
+            tr("Stars by rangée"),
+            Giver::Rangee,
+            same_stars(own),
+            tr("Not measured yet"),
         ));
         let face = shared_text(photos.iter().map(|(album, stem)| {
             let key = (album.clone(), stem.to_lowercase());
@@ -12221,7 +12182,7 @@ impl Ui {
         let key = viewed
             .as_ref()
             .map(|row| picture_key(&row.borrow::<ListedPhoto>().photo));
-        show_said(
+        rating::show(
             &self.viewer_stars,
             key.as_ref().and_then(|key| said.get(key)),
             key.as_ref().map_or(0, |key| self.own_stars_of(key)),
@@ -12325,7 +12286,7 @@ impl Ui {
                 .get(&key)
                 .and_then(glib::WeakRef::upgrade);
             if let Some(badge) = cell.as_ref().and_then(stars_badge) {
-                show_said(&badge, Some(&wanted), self.own_stars_of(&key));
+                rating::show(&badge, Some(&wanted), self.own_stars_of(&key));
             }
             match by_folder.iter_mut().find(|(known, _)| known == album) {
                 Some((_, stems)) => stems.push(stem.clone()),
@@ -14583,7 +14544,7 @@ impl Ui {
             .collect();
         let said = self.said.borrow();
         self.compare.for_each_pane(|pane| {
-            show_said(
+            rating::show(
                 &pane.stars,
                 said.get(&pane.key),
                 self.own_stars_of(&pane.key),
@@ -16097,32 +16058,10 @@ mod tests {
     }
 
     #[test]
-    fn the_stars_rangee_gives_are_five_and_give_way_to_those_given() {
-        let said = |stars, label| Annotations {
-            stars,
-            label,
-            ..Annotations::default()
-        };
-        assert_eq!(shown_stars(&said(0, None), 4), "✦✦✦✦✧");
-        assert_eq!(shown_stars(&said(0, Some(Label::Red)), 2), "✦✦✧✧✧");
-        assert_eq!(shown_stars(&said(0, None), 5), "✦✦✦✦✦");
-        assert_eq!(shown_stars(&said(1, None), 4), "★");
-        // A photo not measured is written as before.
-        assert_eq!(shown_stars(&said(0, None), 0), "");
-        assert_eq!(shown_stars(&said(0, Some(Label::Red)), 0), "●");
-    }
-
-    #[test]
-    fn stars_are_written_as_stars_and_a_label_alone_as_a_dot() {
-        let said = |stars, label| Annotations {
-            stars,
-            label,
-            ..Annotations::default()
-        };
-        assert_eq!(stars_text(&said(0, None)), "");
-        assert_eq!(stars_text(&said(3, None)), "★★★");
-        assert_eq!(stars_text(&said(0, Some(Label::Red))), "●");
-        assert_eq!(stars_text(&said(2, Some(Label::Red))), "★★");
+    fn photos_share_their_stars_only_when_all_have_as_many() {
+        assert_eq!(same_stars([3, 3, 3].into_iter()), Some(3));
+        assert_eq!(same_stars([3, 0].into_iter()), None);
+        assert_eq!(same_stars([].into_iter()), None);
     }
 
     #[test]

@@ -21,61 +21,61 @@ lets you sort, annotate, find and publish them.
 
 ## 🎯 The goal
 
-- 🏠 **Local first.** Your photos live on a drive of yours. rangée needs no
+- **Local first.** Your photos live on a drive of yours. rangée needs no
   account, no subscription and no server to file, browse, sort and
   annotate them.
-- 💾 **Three copies, two kinds of storage, one elsewhere.** The 3-2-1 rule:
+- **Three copies, two kinds of storage, one elsewhere.** The 3-2-1 rule:
   the working drive, a second drive or a NAS holding a readable copy, and
   an encrypted backup on S3-compatible storage that you rent or run
   yourself. The copy and the backup are planned, not built yet.
-- 🔗 **Sharing without a platform.** An album is shared by a link to that same
+- **Sharing without a platform.** An album is shared by a link to that same
   S3-compatible storage. Planned, not built yet.
-- 🤖 **Local AI.** Rating, look-alikes, faces and captions are worked out on
+- **Local AI.** Rating, look-alikes, faces and captions are worked out on
   this computer; no photo is sent to an AI service.
 
 ## 💡 Why it is made this way
 
-- 🔒 **Why not an online photo service.** Privacy: photos and faces are not read by a
+- **Why not an online photo service.** Privacy: photos and faces are not read by a
   company. Control: a service can change, close or lock an account, while
   plain folders stay. Cost and size: raw files and videos are large.
   Workflow: raw files, darktable and publishing do not fit there.
-- ✅ **Why every copy is read back and compared.** A bad copy or a dying disk
+- **Why every copy is read back and compared.** A bad copy or a dying disk
   loses photos without a word. A card is erased only of what is proven
   copied, and a file that changes years later is found.
-- 📁 **Why each folder stands alone, with its own database.** So that it
+- **Why each folder stands alone, with its own database.** So that it
   outlives rangée, can be copied anywhere with all that is known of it,
   and so that one broken database never loses the whole library.
-- 🏷️ **Why what you say goes in XMP files.** darktable and others read and
+- **Why what you say goes in XMP files.** darktable and others read and
   write them, they stay readable without rangée, and they travel with the
   photo.
-- 🤖 **Why the AI is local only.** Faces of family and friends are private,
+- **Why the AI is local only.** Faces of family and friends are private,
   nothing is paid per photo, and it works without a network.
-- 🔋 **Why nothing is computed unless you ask.** It heats the computer and
+- **Why nothing is computed unless you ask.** It heats the computer and
   drains the battery, it is only worth it on photos you keep, and you know
   what runs.
-- 🗑️ **Why throwing away takes two steps.** You mark fast during a first
+- **Why throwing away takes two steps.** You mark fast during a first
   pass, and decide in a second look.
 
 It is at an early stage: version 0.1.0, developed and tested on Linux only.
 
 ## ✨ What it does
 
-- 📥 Imports from a memory card, a folder, or a phone or camera plugged by
+- Imports from a memory card, a folder, or a phone or camera plugged by
   USB, and verifies every copy by checksum.
-- 📅 Shows what is left to import as one line per event: what was taken at
+- Shows what is left to import as one line per event: what was taken at
   one place, even past midnight.
-- 📁 Files photos by date and album on a working drive, each folder standing
+- Files photos by date and album on a working drive, each folder standing
   alone with its own database and checksums.
-- 🔍 Browses by folder, album, date, place, keyword, person, camera and lens,
+- Browses by folder, album, date, place, keyword, person, camera and lens,
   with a map and a search field.
-- 🎬 Marks videos, plays them, and finds or hides them.
-- ⭐ Rates photos, groups those that look alike, finds faces and writes
+- Marks videos, plays them, and finds or hides them.
+- Rates photos, groups those that look alike, finds faces and writes
   captions, all on this computer.
-- 🆚 Compares photos side by side, and throws away in two steps.
-- 🎨 Opens photos in darktable and other programs, and reads and writes XMP
+- Compares photos side by side, and throws away in two steps.
+- Opens photos in darktable and other programs, and reads and writes XMP
   files.
-- 🚀 Publishes chosen photos to an Immich server.
-- 🩺 Verifies the drive and reports on its health.
+- Publishes chosen photos to an Immich server.
+- Verifies the drive and reports on its health.
 
 The interface is in English, French, Spanish, German, Italian and Dutch.
 

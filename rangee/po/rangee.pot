@@ -656,6 +656,15 @@ msgstr ""
 msgid "Describing"
 msgstr ""
 
+msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
+msgstr ""
+
+msgid "Already imported"
+msgstr ""
+
+msgid "files already imported"
+msgstr ""
+
 msgid "Tick every box of this list"
 msgstr ""
 
@@ -1517,9 +1526,6 @@ msgstr ""
 msgid "No preview"
 msgstr ""
 
-msgid "Other EXIF fields"
-msgstr ""
-
 msgid "Small pictures are no longer read: close rangée and open it again."
 msgstr ""
 
@@ -1767,6 +1773,9 @@ msgid "Shared and described"
 msgstr ""
 
 msgid "File"
+msgstr ""
+
+msgid "Other EXIF fields"
 msgstr ""
 
 msgid "Place"
@@ -2106,15 +2115,6 @@ msgid "There is no file here."
 msgstr ""
 
 msgid "Import the photos of this line"
-msgstr ""
-
-msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
-msgstr ""
-
-msgid "Already imported"
-msgstr ""
-
-msgid "files already imported"
 msgstr ""
 
 msgid "Take this line out of the album"

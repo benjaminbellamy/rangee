@@ -662,6 +662,15 @@ msgstr "Wissen"
 msgid "Describing"
 msgstr "Beschrijven"
 
+msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
+msgstr "Hoe lang het importeren van deze regel naar verwachting duurt, op basis van de snelheid van de laatste import naar deze werkschijf, of van een gebruikelijke snelheid als er nog geen was."
+
+msgid "Already imported"
+msgstr "Al geïmporteerd"
+
+msgid "files already imported"
+msgstr "bestanden al geïmporteerd"
+
 msgid "Tick every box of this list"
 msgstr "Alle vakjes van deze lijst aanvinken"
 
@@ -1523,9 +1532,6 @@ msgstr "Elk bestand wordt nog een keer gecontroleerd voordat het van de kaart, d
 msgid "No preview"
 msgstr "Geen voorbeeld"
 
-msgid "Other EXIF fields"
-msgstr "Andere EXIF-velden"
-
 msgid "Small pictures are no longer read: close rangée and open it again."
 msgstr "Miniaturen worden niet meer gelezen: sluit rangée en open het opnieuw."
 
@@ -1774,6 +1780,9 @@ msgstr "Gedeeld en beschreven"
 
 msgid "File"
 msgstr "Bestand"
+
+msgid "Other EXIF fields"
+msgstr "Andere EXIF-velden"
 
 msgid "Place"
 msgstr "Plaats"
@@ -2113,15 +2122,6 @@ msgstr "Er staat hier geen bestand."
 
 msgid "Import the photos of this line"
 msgstr "De foto’s van deze regel importeren"
-
-msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
-msgstr "Hoe lang het importeren van deze regel naar verwachting duurt, op basis van de snelheid van de laatste import naar deze werkschijf, of van een gebruikelijke snelheid als er nog geen was."
-
-msgid "Already imported"
-msgstr "Al geïmporteerd"
-
-msgid "files already imported"
-msgstr "bestanden al geïmporteerd"
 
 msgid "Take this line out of the album"
 msgstr "Deze regel uit het album halen"

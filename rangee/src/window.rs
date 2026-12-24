@@ -2108,7 +2108,65 @@ struct ImportLine {
     words: gtk::Box,
 }
 
-/// What a line of the Import page is sorted by: its day and its place.
+/// What the working drive holds already of the files of a line.
+struct Held {
+    files: HashSet<PathBuf>,
+    /// The size of the files that are still to copy.
+    to_copy: u64,
+    /// When the latest of those it holds was imported.
+    last: Option<String>,
+    /// The folders that hold them.
+    folders: Vec<AlbumTarget>,
+}
+
+/// Says in the words of a line of the Import page, under its day, its place
+/// and what it contains, how much of its `total` files is left to copy.
+fn say_held(words: &gtk::Box, held: &Held, total: usize, speed: u64) {
+    let contents = words
+        .first_child()
+        .and_then(|first| first.next_sibling())
+        .and_then(|second| second.next_sibling());
+    while let Some(said) = contents
+        .as_ref()
+        .and_then(|contents| contents.next_sibling())
+    {
+        words.remove(&said);
+    }
+    if held.to_copy > 0 {
+        let estimate = left_label(
+            &format!(
+                "{} — {}",
+                glib::format_size(held.to_copy),
+                how_long(held.to_copy / speed)
+            ),
+            Some("dim-label"),
+        );
+        estimate.set_tooltip_text(Some(&tr(
+            "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any.",
+        )));
+        words.append(&estimate);
+    }
+    let known = held.files.len();
+    if known == total {
+        words.append(&left_label(
+            &format!("{}{}", tr("Already imported"), on_day(held.last.as_deref())),
+            None,
+        ));
+        // A line the drive already holds is greyed and left out; it can
+        // still be ticked, and the import then skips what is identical.
+        words.add_css_class("dim-label");
+    } else if known > 0 {
+        words.append(&left_label(
+            &format!(
+                "{known} / {total} {}{}",
+                tr("files already imported"),
+                on_day(held.last.as_deref())
+            ),
+            None,
+        ));
+    }
+}
+
 /// What a line of the Import page is sorted by: its day, its place, and
 /// whether the drive already holds all of it.
 type LineOrder = (chrono::NaiveDate, Option<PlaceKey>, bool);
@@ -7478,6 +7536,7 @@ impl Ui {
                     for (file, preview) in previews {
                         let Some(preview) = preview else {
                             let tile = film_tile(&file, light.contains(&file));
+                            tile.set_widget_name(&file.to_string_lossy());
                             shown.append(&tile);
                             self.show_frame_on(&tile, file);
                             continue;
@@ -7485,6 +7544,8 @@ impl Ui {
                         match cover(&preview) {
                             Ok(texture) => {
                                 let tile = gtk::Image::from_paintable(Some(&texture));
+                                // Found again by it once it is imported.
+                                tile.set_widget_name(&file.to_string_lossy());
                                 if light.contains(&file) {
                                     tile.add_css_class("imported-preview");
                                 }
@@ -8998,7 +9059,14 @@ impl Ui {
                 }
                 self.show_current();
             }
-            Message::SourceChanged => {
+            // What a phone holds is kept once read, and its lines only show
+            // what is new.
+            Message::SourceImported if self.chosen_device().is_none() => {
+                self.forget_glances();
+                self.show_what_was_imported();
+                self.show_current();
+            }
+            Message::SourceChanged | Message::SourceImported => {
                 self.forget_glances();
                 self.scan_selected_source(true);
                 self.show_current();
@@ -13489,6 +13557,72 @@ impl Ui {
         );
     }
 
+    /// The speed of the last import, which is kept on the working drive.
+    fn import_speed(&self) -> u64 {
+        self.library_root()
+            .and_then(|root| self.checked(rangee_core::import::remembered_speed(&root)))
+            .unwrap_or(rangee_core::import::USUAL_SPEED)
+    }
+
+    fn held_of(&self, files: &[SourceFile]) -> Held {
+        let mut held = Held {
+            files: HashSet::new(),
+            to_copy: 0,
+            last: None,
+            folders: Vec::new(),
+        };
+        for file in files {
+            let found = match self.state.borrow().library.as_ref() {
+                Some(library) => self.checked(library.imported(file)),
+                None => None,
+            };
+            match found {
+                Some((when, folder)) => {
+                    held.files.insert(file.path.clone());
+                    held.last = held.last.max(Some(when));
+                    held.folders.push(folder);
+                }
+                None => held.to_copy += file.size,
+            }
+        }
+        held
+    }
+
+    /// Shows on the lines of the Import page what an import has just put on
+    /// the drive. The origin is not read again: it holds what it held, and
+    /// reading a full card takes minutes. The albums and the ticks given to
+    /// the lines stay, but for those now imported whole, which are unticked.
+    fn show_what_was_imported(&self) {
+        let held: Vec<Held> = self
+            .state
+            .borrow()
+            .import_lines
+            .iter()
+            .map(|line| self.held_of(&line.files))
+            .collect();
+        let speed = self.import_speed();
+        for (line, held) in self.state.borrow_mut().import_lines.iter_mut().zip(held) {
+            let total = line.files.len();
+            let whole = held.files.len() == total;
+            say_held(&line.words, &held, total, speed);
+            if whole && !line.order.2 {
+                line.check.set_active(false);
+            }
+            line.order.2 = whole;
+            let mut tile = line.previews.first_child();
+            while let Some(shown) = tile {
+                if held.files.contains(Path::new(shown.widget_name().as_str())) {
+                    shown.add_css_class("imported-preview");
+                }
+                tile = shown.next_sibling();
+            }
+            line.light_previews = held.files;
+        }
+        self.import.status.set_text("");
+        self.arrange_import_lines();
+        self.selection_changed();
+    }
+
     fn scanned(&self, source: PathBuf, result: Result<Vec<SourceFile>, String>) {
         let awaited = self.state.borrow().scanned.clone();
         if awaited.map(|awaited| awaited.path) != Some(source) {
@@ -13512,43 +13646,17 @@ impl Ui {
                 .lines
                 .append(&left_label(&tr("There is no file here."), None));
         }
-        // The speed of the last import is kept on the working drive.
-        let speed = self
-            .library_root()
-            .and_then(|root| self.checked(rangee_core::import::remembered_speed(&root)))
-            .unwrap_or(rangee_core::import::USUAL_SPEED);
+        let speed = self.import_speed();
         let mut lines = Vec::new();
         let mut wanted = Vec::new();
         let mut places = Vec::new();
         for (row, group) in groups.into_iter().enumerate() {
-            // The photos (a JPEG and its raw count once), the rest, and how
-            // many of the files the drive seems to hold already.
+            // The photos (a JPEG and its raw count once), and the rest.
             let mut photos: Vec<String> = Vec::new();
-            let (mut films, mut others, mut known) = (0, 0, 0);
-            // The size of the files that are still to copy.
-            let mut to_copy = 0u64;
-            // When the latest of those was imported.
-            let mut imported: Option<String> = None;
-            // The folders that hold them.
-            let mut holding: Vec<AlbumTarget> = Vec::new();
-            // Those the drive holds already.
-            let mut imported_files: HashSet<PathBuf> = HashSet::new();
+            let (mut films, mut others) = (0, 0);
+            let held = self.held_of(&group.files);
+            let known = held.files.len();
             for file in &group.files {
-                let found = match self.state.borrow().library.as_ref() {
-                    Some(library) => self.checked(library.imported(file)),
-                    None => None,
-                };
-                let when = found.map(|(when, folder)| {
-                    holding.push(folder);
-                    when
-                });
-                known += usize::from(when.is_some());
-                if when.is_none() {
-                    to_copy += file.size;
-                } else {
-                    imported_files.insert(file.path.clone());
-                }
-                imported = imported.max(when);
                 match file.kind {
                     Kind::Jpeg | Kind::Heif | Kind::Raw => {
                         let stem = rangee_core::names::split_extension(&file.name)
@@ -13596,39 +13704,7 @@ impl Ui {
                 &day_contents(photos.len() as u32, films, others),
                 Some("dim-label"),
             ));
-            if to_copy > 0 {
-                let estimate = left_label(
-                    &format!(
-                        "{} — {}",
-                        glib::format_size(to_copy),
-                        how_long(to_copy / speed)
-                    ),
-                    Some("dim-label"),
-                );
-                estimate.set_tooltip_text(Some(&tr(
-                    "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any.",
-                )));
-                words.append(&estimate);
-            }
-            if known == total {
-                words.append(&left_label(
-                    &format!("{}{}", tr("Already imported"), on_day(imported.as_deref())),
-                    None,
-                ));
-                // A line the drive already holds is greyed and left out; it
-                // can still be ticked, and the import then skips what is
-                // identical.
-                words.add_css_class("dim-label");
-            } else if known > 0 {
-                words.append(&left_label(
-                    &format!(
-                        "{known} / {total} {}{}",
-                        tr("files already imported"),
-                        on_day(imported.as_deref())
-                    ),
-                    None,
-                ));
-            }
+            say_held(&words, &held, total, speed);
 
             let previews = gtk::Box::new(gtk::Orientation::Horizontal, TILE_GAP);
             previews.set_valign(gtk::Align::Center);
@@ -13654,7 +13730,7 @@ impl Ui {
             album_tag.set_valign(gtk::Align::Center);
             album_tag.set_halign(gtk::Align::Start);
             // A line partly imported into an album goes on into it.
-            let already_in = album_holding(&holding);
+            let already_in = album_holding(&held.folders);
             if let Some(name) = already_in {
                 album.set_text(name);
             }
@@ -13668,9 +13744,9 @@ impl Ui {
             unassign.connect_clicked(move |_| post(&sender, Message::UnassignAlbum(row)));
             album_tag.append(&unassign);
 
-            wanted.push(previews_new_first(&group.files, &imported_files));
+            wanted.push(previews_new_first(&group.files, &held.files));
             lines.push(ImportLine {
-                light_previews: imported_files,
+                light_previews: held.files,
                 files: group.files,
                 check,
                 album,

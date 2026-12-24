@@ -660,6 +660,9 @@ pub enum Message {
     LibraryChanged,
     /// Files may have left the origin: an import with deletion has ended.
     SourceChanged,
+    /// An import has ended and left every file at the origin: only what the
+    /// drive holds of them has changed.
+    SourceImported,
 }
 
 pub fn post(sender: &Sender<Message>, message: Message) {

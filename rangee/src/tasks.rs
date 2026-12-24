@@ -2096,6 +2096,7 @@ pub fn spawn_import(
             })
             .collect();
         albums.dedup();
+        let mut deleted = false;
         let summary = match result {
             Err(error) => format!("{}: {error}", tr("Import not started")),
             Ok(reports) => {
@@ -2141,6 +2142,7 @@ pub fn spawn_import(
                         Some((device, _)) => delete_verified_from_device(&**device, &reports),
                         None => delete_verified_from_card(&reports),
                     };
+                    deleted = !cleanup.deleted.is_empty();
                     for path in &cleanup.deleted {
                         post(
                             &sender,
@@ -2189,7 +2191,14 @@ pub fn spawn_import(
                 post(&sender, Message::Notice(error.to_string()));
             }
         }
-        post(&sender, Message::SourceChanged);
+        post(
+            &sender,
+            if deleted {
+                Message::SourceChanged
+            } else {
+                Message::SourceImported
+            },
+        );
     });
 }
 

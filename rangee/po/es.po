@@ -662,6 +662,15 @@ msgstr "Borrar"
 msgid "Describing"
 msgstr "Descripción"
 
+msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
+msgstr "Cuánto debería tardar la importación de esta línea, según la velocidad de la última importación a esta unidad de trabajo, o según una velocidad habitual si aún no ha habido ninguna."
+
+msgid "Already imported"
+msgstr "Ya importado"
+
+msgid "files already imported"
+msgstr "archivos ya importados"
+
 msgid "Tick every box of this list"
 msgstr "Marcar todas las casillas de esta lista"
 
@@ -1523,9 +1532,6 @@ msgstr "Cada uno se comprueba una vez más antes de eliminarlo de la tarjeta, el
 msgid "No preview"
 msgstr "Sin vista previa"
 
-msgid "Other EXIF fields"
-msgstr "Otros campos EXIF"
-
 msgid "Small pictures are no longer read: close rangée and open it again."
 msgstr "Las miniaturas ya no se leen: cierra rangée y ábrelo de nuevo."
 
@@ -1774,6 +1780,9 @@ msgstr "Compartido y descrito"
 
 msgid "File"
 msgstr "Archivo"
+
+msgid "Other EXIF fields"
+msgstr "Otros campos EXIF"
 
 msgid "Place"
 msgstr "Lugar"
@@ -2113,15 +2122,6 @@ msgstr "Aquí no hay ningún archivo."
 
 msgid "Import the photos of this line"
 msgstr "Importar las fotos de esta línea"
-
-msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
-msgstr "Cuánto debería tardar la importación de esta línea, según la velocidad de la última importación a esta unidad de trabajo, o según una velocidad habitual si aún no ha habido ninguna."
-
-msgid "Already imported"
-msgstr "Ya importado"
-
-msgid "files already imported"
-msgstr "archivos ya importados"
 
 msgid "Take this line out of the album"
 msgstr "Sacar esta línea del álbum"

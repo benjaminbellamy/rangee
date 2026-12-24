@@ -3209,7 +3209,13 @@ fn level_line(name: &str, value: &str, level: Option<f64>) -> gtk::Box {
 }
 
 const WEB_WIDTH: i32 = 260;
-const WEB_HEIGHT: i32 = 210;
+const WEB_HEIGHT: i32 = 170;
+/// How far aside a spoke points, of 1, for its name to be written beside
+/// it; the gap between a spoke and its name; and the smallest web drawn
+/// when the names are long.
+const WEB_SIDE: f64 = 0.3;
+const WEB_GAP: f64 = 4.0;
+const WEB_SMALLEST: f64 = 30.0;
 /// The green of what is good, as on the labels.
 const WEB_INK: (f64, f64, f64) = (0.149, 0.635, 0.412);
 
@@ -3228,14 +3234,26 @@ fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::Drawi
             f64::from(colour.blue()),
         );
         let (across, down) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
-        // Room is left around the web for the names.
-        let radius = down - 26.0;
+        context.set_font_size(10.0);
+        let angle = |index: usize| {
+            std::f64::consts::TAU * index as f64 / levels.len() as f64 - std::f64::consts::FRAC_PI_2
+        };
+        // Room is left around the web for the names: above and below, and
+        // beside it for the widest of those written on its sides.
+        let radius = names
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| angle(*index).cos().abs() > WEB_SIDE)
+            .filter_map(|(index, name)| {
+                let wide = context.text_extents(name).ok()?.width();
+                Some((across - WEB_GAP - wide) / angle(index).cos().abs())
+            })
+            .fold(down - 26.0, f64::min)
+            .max(WEB_SMALLEST);
         let spoke = |index: usize, reach: f64| {
-            let angle = std::f64::consts::TAU * index as f64 / levels.len() as f64
-                - std::f64::consts::FRAC_PI_2;
             (
-                across + radius * reach * angle.cos(),
-                down + radius * reach * angle.sin(),
+                across + radius * reach * angle(index).cos(),
+                down + radius * reach * angle(index).sin(),
             )
         };
         // Drawing into a widget only fails once the widget is gone.
@@ -3265,18 +3283,24 @@ fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::Drawi
         context.set_source_rgba(WEB_INK.0, WEB_INK.1, WEB_INK.2, 1.0);
         let _ = context.stroke();
         context.set_source_rgba(ink.0, ink.1, ink.2, 0.8);
-        context.set_font_size(10.0);
         for (index, name) in names.iter().enumerate() {
             let (x, y) = spoke(index, 1.0);
             let Ok(size) = context.text_extents(name) else {
                 continue;
             };
-            // Each name outside its spoke: centred above or below it, and
-            // beside it on the sides.
-            let aside = (x - across) / radius;
-            let left = x - size.width() * (1.0 - aside) / 2.0;
-            let below = if y > down { size.height() + 4.0 } else { -4.0 };
-            context.move_to(left.clamp(0.0, f64::from(width) - size.width()), y + below);
+            // Each name outside its spoke: beside it on the sides, centred
+            // above or below it elsewhere.
+            let aside = angle(index).cos();
+            let (left, base) = if aside > WEB_SIDE {
+                (x + WEB_GAP, y + size.height() / 2.0)
+            } else if aside < -WEB_SIDE {
+                (x - WEB_GAP - size.width(), y + size.height() / 2.0)
+            } else if y > down {
+                (x - size.width() / 2.0, y + size.height() + WEB_GAP)
+            } else {
+                (x - size.width() / 2.0, y - WEB_GAP)
+            };
+            context.move_to(left.clamp(0.0, f64::from(width) - size.width()), base);
             let _ = context.show_text(name);
         }
     });
@@ -7241,17 +7265,22 @@ impl Ui {
                 match result {
                     Ok(details) => {
                         let written: Vec<_> = details.iter().map(detail_lines).collect();
-                        let camera = self.info_section("camera");
-                        for (name, value) in shared_lines(&written) {
-                            camera.append(&info_line(&name, &value));
-                        }
+                        let mut lines: Vec<gtk::Box> = shared_lines(&written)
+                            .iter()
+                            .map(|(name, value)| info_line(name, value))
+                            .collect();
                         for (name, value) in credit_lines(&fields) {
-                            camera.append(&info_line(&name, &Shared::Same(value)));
+                            lines.push(info_line(&name, &Shared::Same(value)));
                         }
                         let others = other_fields(fields);
                         if !others.is_empty() {
                             let title = format!("{} ({})", tr("Other EXIF fields"), others.len());
-                            camera.append(&info_part(&title, &others));
+                            lines.push(info_part(&title, &others));
+                        }
+                        // A file that says nothing of how it was taken
+                        // has no such section.
+                        for line in &lines {
+                            self.info_section("camera").append(line);
                         }
                     }
                     Err(error) => self.log_line(&error),
@@ -10043,7 +10072,10 @@ impl Ui {
             ));
         }
         self.lay_info_sections();
-        if let Some(map) = &self.info_map {
+        // The map hides itself when no selected photo has a position.
+        if let Some(map) = &self.info_map
+            && map.widget().is_visible()
+        {
             self.info_section("place").append(map.widget());
         }
         self.fill_annotations();

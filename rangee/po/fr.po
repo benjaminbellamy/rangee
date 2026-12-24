@@ -782,6 +782,12 @@ msgstr "Exposition"
 msgid "Contrast"
 msgstr "Contraste"
 
+msgid "free"
+msgstr "libres"
+
+msgid "Not enough room, this much more is needed:"
+msgstr "Pas assez de place, il manque :"
+
 msgid "Same as the active working drive"
 msgstr "Identique au disque de travail actif"
 
@@ -2023,9 +2029,6 @@ msgstr "Lecture…"
 
 msgid "Open the settings of sharing"
 msgstr "Ouvrir les paramètres de partage"
-
-msgid "free"
-msgstr "libres"
 
 msgid "No photo yet"
 msgstr "Pas encore de photo"

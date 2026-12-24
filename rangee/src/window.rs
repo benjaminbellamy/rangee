@@ -2079,6 +2079,8 @@ struct ImportPage {
     album_choices: gtk::Box,
     album_popover: gtk::Popover,
     destination: gtk::Label,
+    /// The room left on the working drive, or how much it lacks.
+    room: gtk::Label,
     /// What is worked out of the photos once imported, as [`Job::ALL`].
     after: [gtk::CheckButton; 3],
     start: gtk::Button,
@@ -3608,6 +3610,23 @@ fn draw_cell_quality(
         && colours > 0.0
     {
         curves.draw(context, (8.0, CELL_BADGES + upper), width - 16.0, colours);
+    }
+}
+
+/// What the Import page says of the room left on the working drive, and
+/// whether it is too little for what is to be copied.
+fn room_said(free: u64, to_copy: u64) -> (String, bool) {
+    let left = format!("{} {}", glib::format_size(free), tr("free"));
+    match to_copy.checked_sub(free) {
+        Some(lacking) if lacking > 0 => (
+            format!(
+                "{left}\n{} {}",
+                tr("Not enough room, this much more is needed:"),
+                glib::format_size(lacking)
+            ),
+            true,
+        ),
+        _ => (left, false),
     }
 }
 
@@ -6791,6 +6810,10 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     destination.set_xalign(1.0);
     destination.set_justify(gtk::Justification::Right);
     above.append(&destination);
+    let room = left_label("", Some("dim-label"));
+    room.set_xalign(1.0);
+    room.set_justify(gtk::Justification::Right);
+    above.append(&room);
 
     // Three lines, their names in one column and their fields in the next,
     // all as wide as the widest.
@@ -6982,6 +7005,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         album_choices,
         album_popover,
         destination,
+        room,
         after,
         start,
         status,
@@ -14066,6 +14090,8 @@ impl Ui {
         self.import
             .start
             .set_sensitive(count > 0 && self.library_root().is_some());
+        self.import.room.set_text("");
+        self.import.room.remove_css_class("error");
         if count == 0 {
             self.import.destination.set_text("");
             return;
@@ -14083,6 +14109,27 @@ impl Ui {
             tr("Goes to"),
             root.display(),
         ));
+        // What the drive holds already is not copied again.
+        let to_copy = {
+            let state = self.state.borrow();
+            let held: HashSet<&PathBuf> = state
+                .import_lines
+                .iter()
+                .flat_map(|line| &line.light_previews)
+                .collect();
+            files()
+                .filter(|file| !held.contains(&file.path))
+                .map(|file| file.size)
+                .sum()
+        };
+        // Without an answer nothing is said of it: the import checks again.
+        if let Ok(free) = rangee_core::platform::available_space(&root) {
+            let (said, lacking) = room_said(free, to_copy);
+            self.import.room.set_text(&said);
+            if lacking {
+                self.import.room.add_css_class("error");
+            }
+        }
     }
 
     /// Starts importing the ticked lines. Unless `as_it_is`, an album name
@@ -16420,6 +16467,16 @@ mod tests {
         assert_eq!(import_page_done(None, None, 6, 8), Some(0.25));
         assert_eq!(import_page_done(None, Some(0.5), 0, 0), Some(0.5));
         assert_eq!(import_page_done(Some(0.1), Some(0.5), 6, 8), Some(0.1));
+    }
+
+    #[test]
+    fn the_import_page_tells_when_the_drive_lacks_room() {
+        let gigabytes = |n: u64| n * 1_000_000_000;
+        let (said, lacking) = room_said(gigabytes(111), gigabytes(160));
+        assert!(lacking);
+        assert!(said.contains("111") && said.contains("49"), "{said}");
+        assert!(!room_said(gigabytes(111), gigabytes(111)).1);
+        assert!(!room_said(gigabytes(111), 0).1);
     }
 
     #[test]

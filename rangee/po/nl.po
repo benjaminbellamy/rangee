@@ -782,6 +782,12 @@ msgstr "Belichting"
 msgid "Contrast"
 msgstr "Contrast"
 
+msgid "free"
+msgstr "vrij"
+
+msgid "Not enough room, this much more is needed:"
+msgstr "Niet genoeg ruimte, er is nog nodig:"
+
 msgid "Same as the active working drive"
 msgstr "Gelijk aan de actieve werkschijf"
 
@@ -2023,9 +2029,6 @@ msgstr "Lezen…"
 
 msgid "Open the settings of sharing"
 msgstr "De instellingen voor delen openen"
-
-msgid "free"
-msgstr "vrij"
 
 msgid "No photo yet"
 msgstr "Nog geen foto"

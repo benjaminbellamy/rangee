@@ -80,6 +80,33 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 
 The interface is in English, French, Spanish, German, Italian and Dutch.
 
+## 🗺️ Roadmap
+
+What is planned and not built yet, roughly in this order:
+
+- **Copies of the working drive**: a copy that holds only some albums,
+  switching which copy is the active one, and writes grouped for a NAS.
+- **Quality at a glance**: a spider-web diagram, level bars, a colour
+  histogram and a rank among look-alikes, on each photo.
+- **Help with Ollama**: install it from rangée and fetch a model that can
+  look at pictures.
+- **Encrypted backup** to S3-compatible storage, with full and partial
+  restore.
+- **Publishing to Wikimedia Commons**, with the fields Commons asks for.
+- **Publishing to Pixelfed.**
+- **Sharing an album** by a link, through S3-compatible storage.
+- **Browsing the backup** without restoring it.
+- **Working on a laptop during a trip**, then bringing that work back to
+  the main drive.
+- **A new drive when the old one is full**, that still knows what was
+  already imported.
+- **Drives that already hold photos**: taking them in as they are.
+- **A speed test** for cards and disks.
+- **Keywords in a tree**, sorted by kind.
+- **Scripts** in Lua, and an MCP server so that an assistant can drive
+  rangée.
+- **macOS and Windows** versions.
+
 ## 📖 Documentation
 
 [docs/en/rangee.md](docs/en/rangee.md) explains what rangée is for, a

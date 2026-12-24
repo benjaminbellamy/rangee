@@ -312,6 +312,12 @@ grootte, datums, album, positie met een kleine kaart, wat de camera heeft
 geschreven (camera, objectief, belichting), wat rangée heeft berekend, en
 de velden die u kunt invullen.
 
+Het paneel heeft acht secties: Aantekeningen, Kwaliteit, Personen, Gedeeld
+en beschreven, Bestand, Camera, Andere EXIF-velden en Plaats. Een klik op
+een titel vouwt die sectie dicht of open, en elke sectie blijft zoals u ze
+hebt achtergelaten. Een sectie die niets te melden heeft, wordt niet
+getoond.
+
 ## Foto’s sorteren
 
 ### Sterren en kleurlabels
@@ -376,7 +382,7 @@ de beste altijd 5.
 
 - Deze sterren worden getekend als een rij van vijf fonkelingen, eerst
   gevuld en dan hol. De sterren die u geeft zijn een rij van vijf camera’s
-  erboven. Een rij zonder ster wordt niet getoond.
+  erboven. Die rij wordt niet getoond als u er geen hebt gegeven.
 - Foto’s van één album waarvan de afbeeldingen bijna gelijk zijn, vormen
   een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn
   (`≈ 7`).
@@ -384,6 +390,23 @@ de beste altijd 5.
   van elke groep wordt getoond. Een klik op het aantal toont de hele groep.
 - De instellingen hebben een schuifregelaar voor hoe sterk foto’s op elkaar
   moeten lijken.
+
+Wat is gemeten, is op twee plaatsen te zien:
+
+- De sectie **Kwaliteit** van het rechterpaneel heeft een spinnenwebdiagram
+  en negen balken, en daarna een histogram van de kleuren. Drie van de
+  balken gaan over het gezicht, als er een is: hoe scherp de ogen zijn, hoe
+  open ze zijn, en de glimlach.
+- De knop met de **meter** boven de foto’s legt hetzelfde over elke foto van
+  de lijst. Kleine foto’s tonen alleen het web.
+
+Elke balk vergelijkt de foto met het hele album: leeg voor de slechtste, vol
+voor de beste, en rood onder een kwart. Een balk is geen cijfer: in een
+album met scherpe foto’s heeft de minst scherpe toch een lege balk.
+
+Een foto met gelijkende foto’s toont ook de plaats daartussen: `#2/5 · 73 %`
+is de op een na beste van vijf. Het percentage zegt hoe goed de foto is
+naast alleen die vijf, alle metingen samen.
 
 ### Personen zoeken
 

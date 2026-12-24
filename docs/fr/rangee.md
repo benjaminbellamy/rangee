@@ -307,6 +307,11 @@ taille, dates, album, position avec une petite carte, ce que l’appareil a
 écrit (appareil, objectif, exposition), ce que rangée a calculé, et les champs
 que vous pouvez remplir.
 
+Le panneau a huit sections : Annotations, Qualité, Personnes, Partage et
+description, Fichier, Appareil, Autres champs EXIF et Lieu. Un clic sur un
+titre replie ou ouvre sa section, et chacune reste comme vous l’avez
+laissée. Une section qui n’a rien à dire n’est pas affichée.
+
 ## Trier les photos
 
 ### Étoiles et étiquettes de couleur
@@ -372,7 +377,8 @@ toujours 5.
 
 - Ces étoiles sont dessinées par une rangée de cinq étincelles, pleines puis
   creuses. Les étoiles que vous donnez sont une rangée de cinq appareils
-  photo, au-dessus. Une rangée sans étoile n’est pas affichée.
+  photo, au-dessus. Cette rangée n’est pas affichée si vous n’en avez donné
+  aucune.
 - Les photos d’un même album dont les images sont presque identiques forment
   un groupe de **photos semblables**, et chacune indique combien elles sont
   (`≈ 7`).
@@ -380,6 +386,23 @@ toujours 5.
   de chacun est montrée. Cliquer sur son nombre montre le groupe entier.
 - Les paramètres ont un curseur pour régler à quel point les photos doivent se
   ressembler.
+
+Ce qui a été mesuré se voit à deux endroits :
+
+- La section **Qualité** du panneau de droite a une toile d’araignée et neuf
+  barres, puis un histogramme des couleurs. Trois des barres concernent le
+  visage, quand il y en a un : la netteté des yeux, leur ouverture, et le
+  sourire.
+- Le bouton **jauge**, au-dessus des photos, pose la même chose sur chaque
+  photo de la liste. Les petites photos ne montrent que la toile.
+
+Chaque barre compare la photo à tout son album : vide pour la moins bonne,
+pleine pour la meilleure, et rouge sous un quart. Une barre n’est pas une
+note : dans un album de photos nettes, la moins nette a quand même une barre
+vide.
+
+Une photo qui a des semblables montre aussi son rang parmi elles : `#2/5 · 73 %` est la deuxième sur cinq. Le pourcentage dit ce qu’elle vaut à côté de
+ces cinq-là seulement, toutes mesures réunies.
 
 ### Trouver les personnes
 

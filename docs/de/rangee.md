@@ -323,6 +323,12 @@ Größe, Datumsangaben, Album, Position mit einer kleinen Karte, was die
 Kamera geschrieben hat (Kamera, Objektiv, Belichtung), was rangée
 berechnet hat, und die Felder, die Sie ausfüllen können.
 
+Die Seitenleiste hat acht Abschnitte: Anmerkungen, Qualität, Personen,
+Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und Ort. Ein
+Klick auf einen Titel klappt seinen Abschnitt ein oder auf, und jeder bleibt
+so, wie Sie ihn gelassen haben. Ein Abschnitt, der nichts zu sagen hat, wird
+nicht angezeigt.
+
 ## Fotos sortieren
 
 ### Sterne und Farbmarkierungen
@@ -391,7 +397,7 @@ Sterne, das beste immer 5.
 
 - Diese Sterne werden als Reihe von fünf Funken gezeichnet, erst gefüllte,
   dann leere. Die Sterne, die Sie vergeben, sind eine Reihe von fünf Kameras
-  darüber. Eine Reihe ohne Stern wird nicht angezeigt.
+  darüber. Diese Reihe wird nicht angezeigt, wenn Sie keine vergeben haben.
 - Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
   **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).
 - Eine Schaltfläche über den Fotos **klappt** die Gruppen ein: Nur das
@@ -399,6 +405,23 @@ Sterne, das beste immer 5.
   ganze Gruppe.
 - Die Einstellungen haben einen Schieberegler dafür, wie ähnlich sich
   Fotos sein müssen.
+
+Was gemessen wurde, ist an zwei Stellen zu sehen:
+
+- Der Abschnitt **Qualität** der rechten Seitenleiste hat ein Netzdiagramm
+  und neun Balken, dann ein Histogramm der Farben. Drei der Balken betreffen
+  das Gesicht, wenn es eines gibt: wie scharf die Augen sind, wie offen sie
+  sind, und das Lächeln.
+- Die Schaltfläche mit dem **Messgerät** über den Fotos legt dasselbe über
+  jedes Foto der Liste. Kleine Fotos zeigen nur das Netz.
+
+Jeder Balken vergleicht das Foto mit seinem ganzen Album: leer beim
+schlechtesten, voll beim besten, und rot unter einem Viertel. Ein Balken ist
+keine Note: In einem Album voller scharfer Fotos hat das am wenigsten
+scharfe trotzdem einen leeren.
+
+Ein Foto mit ähnlichen Fotos zeigt auch seinen Rang unter ihnen: `#2/5 · 73 %` ist das zweitbeste von fünf. Der Prozentwert sagt, wie gut es nur neben
+diesen fünf ist, alle Messungen zusammengenommen.
 
 ### Personen finden
 
@@ -423,10 +446,10 @@ bereithält und die ein Bild ansehen können.
 
 ### Verlangen, wiederholen, entfernen
 
-- Die Funkel-Schaltfläche über den Fotos oder die Taste D startet die drei
-  Aufgaben für die ausgewählten Fotos, oder für alle angezeigten, wenn
+- Die Schaltfläche mit dem Funken über den Fotos oder die Taste D startet
+  die drei Aufgaben für die ausgewählten Fotos, oder für alle angezeigten, wenn
   keines ausgewählt ist. Nur was fehlt, wird berechnet.
-- Ein noch nicht verarbeitetes Foto zeigt fünf graue Funkelsterne: Ein
+- Ein noch nicht verarbeitetes Foto zeigt fünf graue Funken: Ein
   Klick darauf verarbeitet dieses Foto. Sobald seine Qualität bekannt ist,
   nehmen sie die Akzentfarbe an, und einer bis fünf sind gefüllt.
 - Ein ganzes Album wartet in der Warteschlange des Bereichs Aufgaben;

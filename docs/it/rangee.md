@@ -312,6 +312,11 @@ dimensione, date, album, posizione con una piccola mappa, ciò che ha
 scritto la fotocamera (fotocamera, obiettivo, esposizione), ciò che rangée
 ha calcolato, e i campi che si possono compilare.
 
+Il pannello ha otto sezioni: Annotazioni, Qualità, Persone, Condivisione e
+descrizione, File, Fotocamera, Altri campi EXIF e Luogo. Un clic su un
+titolo ripiega o apre la sua sezione, e ciascuna resta come è stata
+lasciata. Una sezione che non ha nulla da dire non viene mostrata.
+
 ## Fare la cernita delle foto
 
 ### Stelle ed etichette colore
@@ -375,13 +380,29 @@ di un album vengono poi confrontate tra loro e ricevono da 1 a 5 stelle,
 la migliore sempre 5.
 
 - Queste stelle sono disegnate come una fila di cinque scintille, piene poi
-  vuote. Le stelle date dall'utente sono una fila di cinque fotocamere, al di
-  sopra. Una fila senza stelle non viene mostrata.
+  vuote. Le stelle date dall'utente sono una fila di cinque fotocamere, al
+  di sopra. Quella fila non viene mostrata se non ne è stata data nessuna.
 - Le foto di uno stesso album le cui immagini quasi coincidono formano un
   gruppo di **foto simili**, e ciascuna indica quante sono (`≈ 7`).
 - Un pulsante sopra le foto **ripiega** i gruppi: viene mostrata solo la
   migliore di ciascuno. Un clic sul suo numero mostra l'intero gruppo.
 - Le impostazioni hanno un cursore per quanto le foto devono somigliarsi.
+
+Ciò che è stato misurato si vede in due punti:
+
+- La sezione **Qualità** del pannello destro ha un grafico a ragnatela e
+  nove barre, poi un istogramma dei colori. Tre delle barre riguardano il
+  volto, quando ce n'è uno: quanto sono nitidi gli occhi, quanto sono
+  aperti, e il sorriso.
+- Il pulsante con l'**indicatore**, sopra le foto, mette le stesse cose su
+  ogni foto dell'elenco. Le foto piccole mostrano solo la ragnatela.
+
+Ogni barra confronta la foto con tutto il suo album: vuota per la peggiore,
+piena per la migliore, e rossa sotto un quarto. Una barra non è un voto: in
+un album di foto nitide, la meno nitida ha comunque una barra vuota.
+
+Una foto che ha foto simili mostra anche il suo posto tra di esse: `#2/5 · 73 %` è la seconda migliore di cinque. La percentuale dice quanto vale solo
+accanto a quelle cinque, con tutte le misure insieme.
 
 ### Trovare le persone
 

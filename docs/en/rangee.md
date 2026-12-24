@@ -291,6 +291,11 @@ Ctrl+I shows what is known of the selected photos: name, formats, size,
 dates, album, position with a small map, what the camera wrote (camera,
 lens, exposure), what rangée worked out, and the fields you can fill.
 
+The panel is in eight sections: Annotations, Quality, People, Shared and
+described, File, Camera, Other EXIF fields and Place. A click on a title
+folds or opens its section, and each stays as you left it. A section with
+nothing to say is not shown.
+
 ## Sorting photos
 
 ### Stars and colour labels
@@ -350,13 +355,30 @@ eyes are and how wide its smile. The photos of an album are then compared
 with one another and given 1 to 5 stars, the best always 5.
 
 - These stars are drawn as a row of five sparkles, full then hollow. The
-  stars you give are a row of five cameras above them. A row with no star
-  is not shown.
+  stars you give are a row of five cameras above them. That row is not shown
+  when you gave none.
 - Photos of one album whose pictures nearly match form a group of
   **look-alikes**, and each shows how many they are (`≈ 7`).
 - A button above the photos **folds** the groups: only the best of each is
   shown. Clicking its count shows the whole group.
 - The settings have a slider for how alike photos must be.
+
+What was measured can be seen in two places:
+
+- The **Quality** section of the right panel has a spider web and nine bars,
+  then a histogram of the colours. Three of the bars are about the face,
+  when there is one: how sharp the eyes are, how open they are, and the
+  smile.
+- The **gauge** button above the photos lays the same over each photo of the
+  list. Small photos only show the web.
+
+Each bar compares the photo with its whole album: empty for the lowest, full
+for the best, and red below a quarter. A bar is not a mark: in an album of
+sharp photos, the least sharp still has an empty one.
+
+A photo that has look-alikes also shows its rank among them: `#2/5 · 73 %`
+is the second best of five. The percentage tells how good it is next to
+those five only, all measures taken together.
 
 ### Find people
 

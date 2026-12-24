@@ -87,8 +87,6 @@ What is planned and not built yet, roughly in this order:
 
 - **Copies of the working drive**: a copy that holds only some albums,
   switching which copy is the active one, and writes grouped for a NAS.
-- **Quality at a glance**: a spider-web diagram, level bars, a colour
-  histogram and a rank among look-alikes, on each photo.
 - **Help with Ollama**: install it from rangée and fetch a model that can
   look at pictures.
 - **Encrypted backup** to S3-compatible storage, with full and partial

@@ -310,6 +310,11 @@ formatos, tamaño, fechas, álbum, posición con un pequeño mapa, lo que
 escribió la cámara (cámara, objetivo, exposición), lo que rangée ha
 calculado, y los campos que puedes rellenar.
 
+El panel tiene ocho secciones: Anotaciones, Calidad, Personas, Compartido y
+descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un clic en un título
+pliega o abre su sección, y cada una queda como la dejaste. Una sección que
+no tiene nada que decir no se muestra.
+
 ## Clasificar las fotos
 
 ### Estrellas y etiquetas de color
@@ -374,7 +379,7 @@ recibe 5.
 
 - Estas estrellas se dibujan como una fila de cinco destellos, primero
   llenos y luego huecos. Las estrellas que pones tú son una fila de cinco
-  cámaras, encima. Una fila sin estrellas no se muestra.
+  cámaras, encima. Esa fila no se muestra si no has puesto ninguna.
 - Las fotos de un mismo álbum cuyas imágenes casi coinciden forman un
   grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
 - Un botón situado encima de las fotos **pliega** los grupos: solo se
@@ -382,6 +387,23 @@ recibe 5.
   grupo entero.
 - La configuración tiene un control deslizante que fija cuánto deben
   parecerse las fotos.
+
+Lo que se ha medido se ve en dos sitios:
+
+- La sección **Calidad** del panel derecho tiene un gráfico de telaraña y
+  nueve barras, y luego un histograma de los colores. Tres de las barras
+  tratan de la cara, cuando hay una: la nitidez de los ojos, lo abiertos que
+  están y la sonrisa.
+- El botón del **indicador**, encima de las fotos, pone lo mismo sobre cada
+  foto de la lista. Las fotos pequeñas solo muestran la telaraña.
+
+Cada barra compara la foto con todo su álbum: vacía para la peor, llena para
+la mejor, y roja por debajo de un cuarto. Una barra no es una nota: en un
+álbum de fotos nítidas, la menos nítida tiene aun así una barra vacía.
+
+Una foto que tiene fotos parecidas muestra también su puesto entre ellas:
+`#2/5 · 73 %` es la segunda mejor de cinco. El porcentaje indica lo buena
+que es solo al lado de esas cinco, con todas las medidas juntas.
 
 ### Buscar personas
 

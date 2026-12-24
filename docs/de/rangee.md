@@ -19,7 +19,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Kameras](#kameras)
 - [Suchen](#suchen)
 - [Andere Software](#andere-software)
-- [Auf Immich veröffentlichen](#auf-immich-veröffentlichen)
+- [Auf Immich teilen](#auf-immich-teilen)
 - [Überprüfen, und der Zustand der Laufwerke](#überprüfen-und-der-zustand-der-laufwerke)
 - [Wie Fotos auf dem Laufwerk abgelegt werden](#wie-fotos-auf-dem-laufwerk-abgelegt-werden)
 - [Privatsphäre und das Netzwerk](#privatsphäre-und-das-netzwerk)
@@ -45,7 +45,7 @@ Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
 rangée holt die Fotos von einer Speicherkarte, einem Telefon oder einer
 Kamera, legt sie auf einem Ihrer Laufwerke ab, weist nach, dass jede Kopie
 ihrem Original gleicht, und hilft Ihnen dann, sie zu finden, zu sortieren
-und zu veröffentlichen.
+und zu teilen.
 
 Es beruht auf einigen Grundsätzen:
 
@@ -112,14 +112,14 @@ getestet.
    Bildunterschrift und Stichwörter. Benennen Sie die Personen.
 7. Entwickeln Sie die Rohdateien in darktable oder einem anderen Programm;
    rangée zeigt die bearbeitete Kopie.
-8. Veröffentlichen Sie die gewählten Fotos auf Ihrem Immich-Server.
+8. Teilen Sie die gewählten Fotos auf Ihrem Immich-Server.
 9. Überprüfen Sie das Laufwerk von Zeit zu Zeit: Jede Datei wird erneut
    gelesen und mit ihrer Prüfsumme verglichen.
 
 ## Das Arbeitslaufwerk wählen
 
 Die Startseite führt die Laufwerke auf, die rangée kennt, die
-angeschlossenen Quellen und den Veröffentlichungsort, sobald einer
+angeschlossenen Quellen und den Ort zum Teilen, sobald einer
 eingerichtet ist.
 
 - **Arbeitslaufwerk wählen** fragt nach einem Ordner. rangée legt darin
@@ -172,7 +172,7 @@ Was eine Synchronisierung tut:
   Namen der Gesichter. Haben beide Kopien dieselbe Art von Angabe geändert,
   bleibt die spätere; zwei verschiedene Arten bleiben beide erhalten.
 - Was berechnet wurde (Qualität, Gesichter, Bildtexte) und wo Fotos
-  veröffentlicht wurden, wird ebenfalls übernommen.
+  geteilt wurden, wird ebenfalls übernommen.
 - Eine Kopie, die als von einem anderen Rechner in Gebrauch markiert ist,
   wird nicht synchronisiert.
 
@@ -549,15 +549,19 @@ wurde, hat der Betrachter eine Schaltfläche, die darktable um ein JPEG in
 voller Größe mit diesen Bearbeitungen bittet. Ihr darktable, seine
 Einstellungen und seine Dateien bleiben unberührt.
 
-## Auf Immich veröffentlichen
+## Auf Immich teilen
 
 rangée kann Fotos an einen eigenen
 [Immich](https://immich.app/)-Server senden. Nichts wird gesendet, solange
-Sie nicht auf Veröffentlichen klicken und bestätigen.
+Sie nicht auf Teilen klicken und bestätigen.
+
+Teilen ist vom Speichern getrennt. Ein Ort, an dem Fotos geteilt werden, hält
+Kopien zum Zeigen: Er ist weder ein Arbeitslaufwerk noch eine Sicherung, und
+rangée holt Ihre Fotos nie von dort zurück.
 
 ### Einrichten
 
-Geben Sie in den Einstellungen unter Veröffentlichung die Adresse des
+Geben Sie in den Einstellungen unter Teilen die Adresse des
 Servers und einen Schlüssel an, den Sie in Immich in Ihren
 Kontoeinstellungen erstellt haben. Geben Sie dem Schlüssel diese
 Berechtigungen und keine anderen:
@@ -575,17 +579,17 @@ Berechtigungen und keine anderen:
 dem Laufwerk der Fotos. **Testen** fragt den Server, ob er den Schlüssel
 annimmt. **Vergessen** nimmt den Schlüssel aus dem Schlüsselbund.
 
-### Veröffentlichen
+### Fotos teilen
 
-Wählen Sie Fotos aus und klicken Sie auf Veröffentlichen, oder wählen Sie
-„Veröffentlichen…“ im Menü eines Albums. Ein Fenster fragt nach dem
+Wählen Sie Fotos aus und klicken Sie auf Teilen, oder wählen Sie
+„Teilen…“ im Menü eines Albums. Ein Fenster fragt nach dem
 Immich-Album, in das sie kommen sollen (leer: nur in die Zeitleiste), und
 ob auch die Rohdateien gesendet werden sollen. Mit jeder Datei geht mit,
 was Sie über das Foto gesagt haben: die Bildunterschrift, die Sterne, die
 Stichwörter und die Namen der Personen.
 
 Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Ein
-veröffentlichtes Foto trägt ein „↑“, und die rechte Seitenleiste verweist
+geteiltes Foto trägt ein „↑“, und die rechte Seitenleiste verweist
 auf das Foto auf dem Server.
 
 Grenzen: Videos werden nicht gesendet; was Sie ändern, nachdem ein Foto
@@ -708,7 +712,7 @@ Schärfe und ausgebrannte oder zugelaufene Bereiche, das unschärfste zuerst:
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"
 ```
 
-Wo jedes Foto veröffentlicht wurde:
+Wo jedes Foto geteilt wurde:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"
@@ -761,7 +765,7 @@ rangée arbeitet ohne Netzwerk, mit diesen Ausnahmen:
 - **Die Karte.** Die Bilder der Karte werden vom Kachelserver von
   OpenStreetMap heruntergeladen, der so erfährt, welche Gebiete angesehen
   werden.
-- **Veröffentlichen**, wenn Sie es verlangen.
+- **Teilen**, wenn Sie es verlangen.
 - **Beschreiben**, nur wenn Sie als Adresse von Ollama einen anderen
   Rechner eintragen: Die Fotos werden dann verkleinert dorthin gesendet.
 
@@ -787,7 +791,7 @@ zeichnen.
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
   die Adresse von Ollama, das Modell und die Sprache, in der geschrieben
   wird.
-- **Veröffentlichung**: die Adresse von Immich und sein Schlüssel.
+- **Teilen**: die Adresse von Immich und sein Schlüssel.
 
 ## Tastatur
 
@@ -812,7 +816,7 @@ installiert ist.
 - **Aus dem Quellcode gebaut oder aus dem `.deb` installiert**: alles, was
   hier beschrieben ist, sofern das System hat, worauf sich jede Funktion
   stützt: libgphoto2 für Telefone und Kameras, einen Schlüsselbunddienst
-  für das Veröffentlichen, `smartmontools` und `pkexec` für vollständige
+  für das Teilen, `smartmontools` und `pkexec` für vollständige
   Zustandsberichte, darktable für das Rendern, GStreamer-Plugins für
   Videos.
 - **Flatpak**: Es startet und öffnet ein Arbeitslaufwerk. Es kann nicht
@@ -824,12 +828,12 @@ installiert ist.
 
 ## Noch nicht vorhanden
 
-![Das Arbeitslaufwerk, seine Kopien und wo Fotos veröffentlicht werden](copies.svg)
+![Das Arbeitslaufwerk, seine Kopien und wo Fotos geteilt werden](copies.svg)
 
 Das ist geplant und noch nicht gebaut:
 
 - Eine verschlüsselte Sicherung in einem Online-Speicher.
-- Veröffentlichen auf Wikimedia Commons und Pixelfed.
+- Teilen auf Wikimedia Commons und Pixelfed sowie ein Album hinter einem Link.
 - Stichwörter in einem Baum ordnen.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu
   lassen.

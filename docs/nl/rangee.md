@@ -19,7 +19,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Camera’s](#cameras)
 - [Zoeken](#zoeken)
 - [Andere software](#andere-software)
-- [Publiceren naar Immich](#publiceren-naar-immich)
+- [Delen op Immich](#delen-op-immich)
 - [Verifiëren, en de gezondheid van schijven](#verifiëren-en-de-gezondheid-van-schijven)
 - [Hoe foto’s op de schijf worden opgeborgen](#hoe-fotos-op-de-schijf-worden-opgeborgen)
 - [Privacy en het netwerk](#privacy-en-het-netwerk)
@@ -45,7 +45,7 @@ opslag, waarvan één buitenshuis.
 rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera,
 zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het
 origineel, en helpt u daarna om ze terug te vinden, te sorteren en te
-publiceren.
+delen.
 
 Het berust op een paar keuzes:
 
@@ -107,14 +107,14 @@ rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
    Geef de personen een naam.
 7. Ontwikkel de raw-bestanden in darktable of een ander programma; rangée
    toont de bewerkte kopie.
-8. Publiceer de gekozen foto’s naar uw Immich-server.
+8. Deel de gekozen foto’s op uw Immich-server.
 9. Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en
    met zijn controlesom vergeleken.
 
 ## De werkschijf kiezen
 
 De startpagina toont de schijven die rangée kent, de aangesloten bronnen,
-en de publicatieplaats zodra er een is ingesteld.
+en de plaats om te delen zodra er een is ingesteld.
 
 - **De werkschijf kiezen** vraagt om een map. rangée maakt er een verborgen
   map `.rangee` in aan en wijzigt verder niets van wat er al staat.
@@ -164,7 +164,7 @@ Wat een synchronisatie doet:
   gezichten. Als beide kopieën hetzelfde soort ding hebben gewijzigd, blijft
   het latere; twee verschillende soorten blijven allebei.
 - Wat is berekend (kwaliteit, gezichten, bijschriften) en waar foto’s zijn
-  gepubliceerd, wordt ook overgenomen.
+  gedeeld, wordt ook overgenomen.
 - Een kopie die is gemarkeerd als in gebruik door een andere computer wordt
   niet gesynchroniseerd.
 
@@ -530,14 +530,18 @@ geëxporteerd, heeft de weergave een knop die darktable om een JPEG op
 volledige grootte met die bewerkingen vraagt. Uw darktable, de instellingen
 en de bestanden ervan blijven onaangeroerd.
 
-## Publiceren naar Immich
+## Delen op Immich
 
 rangée kan foto’s naar een [Immich](https://immich.app/)-server van u
-sturen. Er wordt niets verzonden tenzij u op Publiceren drukt en bevestigt.
+sturen. Er wordt niets verzonden tenzij u op Delen drukt en bevestigt.
+
+Delen staat los van bewaren. Een plaats waar foto’s worden gedeeld, bevat
+kopieën om te tonen: het is geen werkschijf en geen back-up, en rangée haalt
+uw foto’s er nooit van terug.
 
 ### Instellen
 
-Geef in de instellingen, onder Publiceren, het adres van de server op en
+Geef in de instellingen, onder Delen, het adres van de server op en
 een sleutel die in Immich is gemaakt, in de instellingen van uw account.
 Geef de sleutel deze rechten en geen andere:
 
@@ -554,16 +558,16 @@ Geef de sleutel deze rechten en geen andere:
 schijf met de foto’s. **Testen** vraagt de server of die de sleutel
 aanneemt. **Vergeten** haalt de sleutel uit de sleutelbos.
 
-### Publiceren
+### Foto’s delen
 
-Selecteer foto’s en druk op Publiceren, of kies "Publiceren…" in het menu
+Selecteer foto’s en druk op Delen, of kies "Delen…" in het menu
 van een album. Een venster vraagt in welk album van Immich ze moeten komen
 (leeg voor alleen de tijdlijn) en of ook de raw-bestanden moeten worden
 verzonden. Met elk bestand gaat mee wat u over de foto hebt gezegd: het
 bijschrift, de sterren, de trefwoorden en de namen van de personen.
 
 Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Een
-gepubliceerde foto draagt een "↑", en het rechterpaneel heeft een link naar
+gedeelde foto draagt een "↑", en het rechterpaneel heeft een link naar
 de foto op de server.
 
 Beperkingen: video’s worden niet verzonden; wat u wijzigt nadat een foto is
@@ -684,7 +688,7 @@ Scherpte en uitgebeten of dichtgelopen delen, de minst scherpe eerst:
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"
 ```
 
-Waar elke foto is gepubliceerd:
+Waar elke foto is gedeeld:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"
@@ -737,7 +741,7 @@ rangée werkt zonder netwerk, met deze uitzonderingen:
 - **De landkaart.** De afbeeldingen van de landkaart worden gedownload van
   de tegelserver van OpenStreetMap, die zo te weten komt welke gebieden
   worden bekeken.
-- **Publiceren**, wanneer u erom vraagt.
+- **Delen**, wanneer u erom vraagt.
 - **Beschrijven**, alleen als u het adres van Ollama op een andere computer
   instelt: de foto’s worden dan verkleind daarheen gestuurd.
 
@@ -760,7 +764,7 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - **Analyse**: welke vakjes bij het begin zijn aangevinkt op de pagina
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
   horen; het adres van Ollama, het model en de taal om in te schrijven.
-- **Publiceren**: het adres van Immich en de sleutel ervan.
+- **Delen**: het adres van Immich en de sleutel ervan.
 
 ## Toetsenbord
 
@@ -784,7 +788,7 @@ het is geïnstalleerd.
 - **Gebouwd uit de broncode of geïnstalleerd uit het `.deb`-pakket**: alles
   wat hier is beschreven, mits het systeem heeft waarop elke functie
   steunt: libgphoto2 voor telefoons en camera’s, een sleutelbosdienst voor
-  het publiceren, `smartmontools` en `pkexec` voor volledige
+  het delen, `smartmontools` en `pkexec` voor volledige
   gezondheidsrapporten, darktable voor het renderen, GStreamer-plug-ins
   voor video’s.
 - **Flatpak**: het start en opent een werkschijf. Het kan niet importeren
@@ -796,11 +800,11 @@ het is geïnstalleerd.
 
 ## Nog niet aanwezig
 
-![De werkschijf, de kopieën en waar foto’s worden gepubliceerd](copies.svg)
+![De werkschijf, de kopieën en waar foto’s worden gedeeld](copies.svg)
 
 Dit is gepland en nog niet gebouwd:
 
 - Een versleutelde back-up naar online opslag.
-- Publiceren naar Wikimedia Commons en Pixelfed.
+- Delen op Wikimedia Commons en Pixelfed, en een album achter een link.
 - Trefwoorden in een boom ordenen.
 - Scripts, en rangée door een assistent laten bedienen.

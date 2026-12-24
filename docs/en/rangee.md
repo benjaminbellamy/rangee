@@ -19,7 +19,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Cameras](#cameras)
 - [Searching](#searching)
 - [Other software](#other-software)
-- [Publishing to Immich](#publishing-to-immich)
+- [Sharing on Immich](#sharing-on-immich)
 - [Verifying, and the health of drives](#verifying-and-the-health-of-drives)
 - [How photos are filed on the drive](#how-photos-are-filed-on-the-drive)
 - [Privacy and the network](#privacy-and-the-network)
@@ -44,7 +44,7 @@ one of them away from home.
 
 rangée takes the photos out of a memory card, a phone or a camera, puts them
 on a drive of yours, proves that each copy is the same as its original, and
-then helps you find, sort and publish them.
+then helps you find, sort and share them.
 
 It rests on a few choices:
 
@@ -103,14 +103,14 @@ rangée is at an early stage: version 0.1.0, developed and tested on Linux.
    people.
 7. Develop the raw files in darktable or another program; rangée shows the
    edited copy.
-8. Publish the chosen photos to your Immich server.
+8. Share the chosen photos on your Immich server.
 9. Now and then, verify the drive: every file is read again and compared
    with its checksum.
 
 ## Choosing the working drive
 
 The home page lists the drives rangée knows, the sources plugged in, and
-the publishing place once one is set.
+the sharing place once one is set.
 
 - **Choose the working drive** asks for a folder. rangée creates a hidden
   `.rangee` folder in it and changes nothing else that is already there.
@@ -156,7 +156,7 @@ What a sync does:
   changed the same kind of thing, the later one stays; two different kinds
   are both kept.
 - What was worked out (quality, faces, captions) and where photos were
-  published is carried too.
+  shared is carried too.
 - A copy marked as in use by another computer is not synced.
 
 Not carried yet: what is in the trash, the files other software writes
@@ -489,14 +489,19 @@ When darktable keeps edits for a photo and no copy was exported, the
 viewer has a button that asks darktable for a full-size JPEG with those
 edits. Your darktable, its settings and its files are left untouched.
 
-## Publishing to Immich
+## Sharing on Immich
 
 rangée can send photos to an [Immich](https://immich.app/) server of
-yours. Nothing is sent unless you press Publish and confirm.
+yours, for others to see. Nothing is sent unless you press Share and
+confirm.
+
+Sharing is apart from storage. A place photos are shared on holds copies
+to show: it is neither a working drive nor a backup, and rangée never
+reads your library back from it.
 
 ### Setting it up
 
-In the settings, under Publishing, give the address of the server and a
+In the settings, under Sharing, give the address of the server and a
 key made in Immich, in your account settings. Give the key these
 permissions and no other:
 
@@ -513,15 +518,15 @@ permissions and no other:
 the photos. **Test** asks the server whether it takes the key. **Forget**
 takes the key out of the keyring.
 
-### Publishing
+### Sharing photos
 
-Select photos and press Publish, or choose "Publish…" in the menu of an
+Select photos and press Share, or choose "Share…" in the menu of an
 album. A window asks the Immich album to put them in (empty for the
 timeline only) and whether to send the raw files too. With each file goes
 what you said of the photo: the caption, the stars, the keywords and the
 names of the people.
 
-A file the server holds already is not sent again. A published photo
+A file the server holds already is not sent again. A shared photo
 carries a "↑", and the right panel links to it on the server.
 
 Limits: videos are not sent; what you change after a photo was sent is not
@@ -637,7 +642,7 @@ Sharpness and burnt or blocked areas, the least sharp first:
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"
 ```
 
-Where each photo was published:
+Where each photo was shared:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"
@@ -688,7 +693,7 @@ rangée works without a network, with these exceptions:
   Leave the address empty in the settings to send nothing.
 - **The map.** The pictures of the map are downloaded from the
   OpenStreetMap tile server, which thus learns which areas are looked at.
-- **Publishing**, when you ask for it.
+- **Sharing**, when you ask for it.
 - **Describing**, only if you set the address of Ollama to another
   computer: photos are then sent there, reduced.
 
@@ -710,7 +715,7 @@ map.
 - **Analysis**: which boxes start ticked on the Import page; how alike
   photos must be to go together; the address of Ollama, the model and the
   language to write in.
-- **Publishing**: the address of Immich and its key.
+- **Sharing**: the address of Immich and its key.
 
 ## Keyboard
 
@@ -732,7 +737,7 @@ installed.
 
 - **Built from source or installed from the `.deb`**: everything described
   here, given the system has what each feature leans on: libgphoto2 for
-  phones and cameras, a keyring service for publishing, `smartmontools`
+  phones and cameras, a keyring service for sharing, `smartmontools`
   and `pkexec` for full health reports, darktable for rendering, GStreamer
   plugins for videos.
 - **Flatpak**: it starts and opens a working drive. It cannot import from
@@ -743,11 +748,11 @@ installed.
 
 ## Not there yet
 
-![The working drive, its copies and where photos are published](copies.svg)
+![The working drive, its copies and where photos are shared](copies.svg)
 
 These are planned and not built:
 
 - An encrypted backup to online storage.
-- Publishing to Wikimedia Commons and Pixelfed.
+- Sharing on Wikimedia Commons and Pixelfed, and an album behind a link.
 - Sorting keywords in a tree.
 - Scripts, and letting an assistant drive rangée.

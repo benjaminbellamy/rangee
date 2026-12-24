@@ -19,7 +19,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Fotocamere](#fotocamere)
 - [Cercare](#cercare)
 - [Altri programmi](#altri-programmi)
-- [Pubblicare su Immich](#pubblicare-su-immich)
+- [Condividere su Immich](#condividere-su-immich)
 - [La verifica, e la salute delle unità](#la-verifica-e-la-salute-delle-unità)
 - [Come sono archiviate le foto sull'unità](#come-sono-archiviate-le-foto-sullunità)
 - [La riservatezza e la rete](#la-riservatezza-e-la-rete)
@@ -45,7 +45,7 @@ tipi di supporto, una delle quali fuori casa.
 rangée prende le foto da una scheda di memoria, da un telefono o da una
 fotocamera, le mette su un'unità dell'utente, dimostra che ogni copia è
 uguale al suo originale, e poi aiuta a ritrovarle, a farne la cernita e a
-pubblicarle.
+condividerle.
 
 Si basa su poche scelte:
 
@@ -107,14 +107,14 @@ Linux.
    chiave. Dare un nome alle persone.
 7. Sviluppare i file raw in darktable o in un altro programma; rangée
    mostra la copia modificata.
-8. Pubblicare le foto scelte sul proprio server Immich.
+8. Condividere le foto scelte sul proprio server Immich.
 9. Di tanto in tanto, verificare l'unità: ogni file viene riletto e
    confrontato con la sua somma di controllo.
 
 ## Scegliere l'unità di lavoro
 
 La pagina iniziale elenca le unità che rangée conosce, le sorgenti
-collegate e il luogo di pubblicazione, una volta impostato.
+collegate e il luogo di condivisione, una volta impostato.
 
 - **Scegli l'unità di lavoro** chiede una cartella. rangée vi crea una
   cartella nascosta `.rangee` e non cambia nient'altro di ciò che c'è già.
@@ -164,7 +164,7 @@ Che cosa fa una sincronizzazione:
   Quando le due copie hanno cambiato lo stesso tipo di cosa, resta la più
   recente; due tipi diversi sono conservati entrambi.
 - Ciò che è stato calcolato (qualità, volti, didascalie) e dove le foto sono
-  state pubblicate viene riportato anch'esso.
+  state condivise viene riportato anch'esso.
 - Una copia segnata come in uso da un altro computer non viene
   sincronizzata.
 
@@ -526,15 +526,19 @@ stata esportata, il visualizzatore ha un pulsante che chiede a darktable
 un JPEG a piena dimensione con quelle modifiche. Il darktable dell'utente,
 le sue impostazioni e i suoi file restano intatti.
 
-## Pubblicare su Immich
+## Condividere su Immich
 
 rangée può inviare delle foto a un proprio server
 [Immich](https://immich.app/). Nulla viene inviato se non si preme
-Pubblica e non si conferma.
+Condividi e non si conferma.
+
+La condivisione è cosa a parte dall'archiviazione. Un luogo in cui si
+condividono le foto tiene copie da mostrare: non è né un'unità di lavoro né
+un backup, e rangée non riprende mai le foto da lì.
 
 ### Configurazione
 
-Nelle impostazioni, sotto Pubblicazione, indicare l'indirizzo del server e
+Nelle impostazioni, sotto Condivisione, indicare l'indirizzo del server e
 una chiave creata in Immich, nelle impostazioni del proprio account. Dare
 alla chiave questi permessi e nessun altro:
 
@@ -551,16 +555,16 @@ alla chiave questi permessi e nessun altro:
 delle foto. **Prova** chiede al server se accetta la chiave. **Dimentica**
 toglie la chiave dal portachiavi.
 
-### Pubblicare
+### Condividere le foto
 
-Selezionare delle foto e premere Pubblica, o scegliere «Pubblica…» nel
+Selezionare delle foto e premere Condividi, o scegliere «Condividi…» nel
 menù di un album. Una finestra chiede in quale album di Immich metterle
 (vuoto per la sola cronologia) e se inviare anche i file raw. Con ogni
 file va ciò che è stato detto della foto: la didascalia, le stelle, le
 parole chiave e i nomi delle persone.
 
 Un file che il server possiede già non viene inviato di nuovo. Una foto
-pubblicata porta un «↑», e il pannello destro ha un collegamento alla foto
+condivisa porta un «↑», e il pannello destro ha un collegamento alla foto
 sul server.
 
 Limiti: i video non vengono inviati; ciò che si cambia dopo l'invio di una
@@ -680,7 +684,7 @@ Nitidezza e zone bruciate o chiuse, la meno nitida per prima:
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"
 ```
 
-Dove è stata pubblicata ogni foto:
+Dove è stata condivisa ogni foto:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"
@@ -733,7 +737,7 @@ rangée funziona senza rete, con queste eccezioni:
 - **La mappa.** Le immagini della mappa vengono scaricate dal server di
   tasselli di OpenStreetMap, che viene così a sapere quali zone vengono
   guardate.
-- **La pubblicazione**, quando la si chiede.
+- **La condivisione**, quando la si chiede.
 - **La descrizione**, solo se come indirizzo di Ollama si indica un altro
   computer: le foto vengono allora inviate lì, ridotte.
 
@@ -756,7 +760,7 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - **Analisi**: quali caselle sono inizialmente spuntate nella pagina
   Importa; quanto le foto devono somigliarsi per stare insieme;
   l'indirizzo di Ollama, il modello e la lingua di scrittura.
-- **Pubblicazione**: l'indirizzo di Immich e la sua chiave.
+- **Condivisione**: l'indirizzo di Immich e la sua chiave.
 
 ## Tastiera
 
@@ -780,7 +784,7 @@ installato.
 - **Compilato dai sorgenti o installato dal `.deb`**: tutto ciò che è
   descritto qui, purché il sistema abbia ciò su cui poggia ogni funzione:
   libgphoto2 per telefoni e fotocamere, un servizio di portachiavi per la
-  pubblicazione, `smartmontools` e `pkexec` per i rapporti di salute
+  condivisione, `smartmontools` e `pkexec` per i rapporti di salute
   completi, darktable per generare le immagini, i plugin di GStreamer per
   i video.
 - **Flatpak**: si avvia e apre un'unità di lavoro. Non può importare da un
@@ -792,11 +796,12 @@ installato.
 
 ## Non c'è ancora
 
-![L'unità di lavoro, le sue copie e dove le foto sono pubblicate](copies.svg)
+![L'unità di lavoro, le sue copie e dove le foto sono condivise](copies.svg)
 
 Queste funzioni sono previste e non ancora realizzate:
 
 - Un backup cifrato su uno spazio di archiviazione online.
-- La pubblicazione su Wikimedia Commons e Pixelfed.
+- La condivisione su Wikimedia Commons e Pixelfed, e un album dietro un
+  collegamento.
 - L'ordinamento delle parole chiave in un albero.
 - Gli script, e la possibilità di far guidare rangée da un assistente.

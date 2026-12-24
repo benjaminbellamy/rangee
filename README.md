@@ -14,7 +14,7 @@
 rangée is meant to replace online photo services with something you own. It takes
 photos (JPEG, HEIF and raw) and videos out of a memory card, a folder, a
 phone or a camera, files them on a drive of yours, proves every copy, and
-lets you sort, annotate, find and publish them.
+lets you sort, annotate, find and share them.
 
 ![rangée, what it takes in, where it keeps photos and what it works with](docs/en/overview.svg)
 
@@ -28,8 +28,10 @@ lets you sort, annotate, find and publish them.
   an encrypted backup on S3-compatible storage that you rent or run
   yourself. The copy is synced when you ask; the backup is planned, not
   built yet.
-- **Sharing without a platform.** An album is shared by a link to that same
-  S3-compatible storage. Planned, not built yet.
+- **Sharing is apart from storage.** Chosen photos are sent to places where
+  others see them: an Immich server today; Wikimedia Commons, Pixelfed and
+  an album behind a link are planned. Such a place holds copies to show,
+  never your library: it is neither a working drive nor a backup.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on
   this computer; no photo is sent to an AI service.
 
@@ -38,7 +40,7 @@ lets you sort, annotate, find and publish them.
 - **Why not an online photo service.** Privacy: photos and faces are not read by a
   company. Control: a service can change, close or lock an account, while
   plain folders stay. Cost and size: raw files and videos are large.
-  Workflow: raw files, darktable and publishing do not fit there.
+  Workflow: raw files, darktable and sharing elsewhere do not fit there.
 - **Why every copy is read back and compared.** A bad copy or a dying disk
   loses photos without a word. A card is erased only of what is proven
   copied, and a file that changes years later is found.
@@ -74,7 +76,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Compares photos side by side, and throws away in two steps.
 - Opens photos in darktable and other programs, and reads and writes XMP
   files.
-- Publishes chosen photos to an Immich server.
+- Shares chosen photos on an Immich server.
 - Verifies the drive and reports on its health.
 
 The interface is in English, French, Spanish, German, Italian and Dutch.
@@ -91,8 +93,8 @@ What is planned and not built yet, roughly in this order:
   look at pictures.
 - **Encrypted backup** to S3-compatible storage, with full and partial
   restore.
-- **Publishing to Wikimedia Commons**, with the fields Commons asks for.
-- **Publishing to Pixelfed.**
+- **Sharing on Wikimedia Commons**, with the fields Commons asks for.
+- **Sharing on Pixelfed.**
 - **Sharing an album** by a link, through S3-compatible storage.
 - **Browsing the backup** without restoring it.
 - **Working on a laptop during a trip**, then bringing that work back to
@@ -155,7 +157,7 @@ For some features only:
 - `smartmontools` and `pkexec`, for the full health report of a drive.
 - A keyring service, such as GNOME Keyring, to keep the key of the Immich
   server.
-- An [Immich](https://immich.app) server, to publish.
+- An [Immich](https://immich.app) server, to share photos.
 - The network, for the map (OpenStreetMap tiles) and the names of places
   (Nominatim). The documentation lists all that goes over the network.
 

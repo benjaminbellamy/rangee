@@ -21,7 +21,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Appareils](#appareils)
 - [Rechercher](#rechercher)
 - [Autres logiciels](#autres-logiciels)
-- [Publier vers Immich](#publier-vers-immich)
+- [Partager sur Immich](#partager-sur-immich)
 - [Vérifier, et la santé des disques](#vérifier-et-la-santé-des-disques)
 - [Comment les photos sont rangées sur le
   disque](#comment-les-photos-sont-rangées-sur-le-disque)
@@ -48,7 +48,7 @@ copies, sur deux sortes de supports, dont une hors de chez vous.
 rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
 photo, les met sur un disque qui vous appartient, prouve que chaque copie est
 identique à son original, puis vous aide à les retrouver, à les trier et à les
-publier.
+partager.
 
 Il repose sur quelques choix :
 
@@ -108,14 +108,14 @@ rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
    mots-clés. Nommez les personnes.
 7. Développez les fichiers bruts dans darktable ou un autre programme ; rangée
    affiche la copie retouchée.
-8. Publiez les photos choisies sur votre serveur Immich.
+8. Partagez les photos choisies sur votre serveur Immich.
 9. De temps en temps, vérifiez le disque : chaque fichier est relu et comparé
    à sa somme de contrôle.
 
 ## Choisir le disque de travail
 
 La page d’accueil liste les disques que rangée connaît, les sources branchées,
-et le lieu de publication une fois qu’il est réglé.
+et le lieu de partage une fois qu’il est réglé.
 
 - **Choisir le disque de travail** demande un dossier. rangée y crée un
   dossier caché `.rangee` et ne change rien d’autre à ce qui s’y trouve déjà.
@@ -164,7 +164,7 @@ Ce que fait une synchronisation :
   les deux copies ont changé la même sorte de chose, la plus récente reste ;
   deux sortes différentes sont gardées toutes les deux.
 - Ce qui a été calculé (qualité, visages, légendes) et les endroits où les
-  photos ont été publiées sont reportés aussi.
+  photos ont été partagées sont reportés aussi.
 - Une copie marquée comme utilisée par un autre ordinateur n’est pas
   synchronisée.
 
@@ -522,15 +522,19 @@ Quand darktable conserve des retouches pour une photo et qu’aucune copie n’a
 taille réelle avec ces retouches. Votre darktable, ses réglages et ses
 fichiers restent intacts.
 
-## Publier vers Immich
+## Partager sur Immich
 
 rangée peut envoyer des photos à un serveur [Immich](https://immich.app/) qui
-vous appartient. Rien n’est envoyé sans que vous appuyiez sur Publier et que
+vous appartient. Rien n’est envoyé sans que vous appuyiez sur Partager et que
 vous confirmiez.
+
+Le partage est à part du stockage. Un lieu où des photos sont partagées garde
+des copies à montrer : ce n’est ni un disque de travail ni une sauvegarde, et
+rangée n’y reprend jamais vos photos.
 
 ### La mise en place
 
-Dans les paramètres, sous Publication, donnez l’adresse du serveur et une clé
+Dans les paramètres, sous Partage, donnez l’adresse du serveur et une clé
 créée dans Immich, dans les paramètres de votre compte. Donnez à la clé ces
 permissions et aucune autre :
 
@@ -547,16 +551,16 @@ permissions et aucune autre :
 disque des photos. **Tester** demande au serveur s’il accepte la clé.
 **Oublier** retire la clé du trousseau.
 
-### Publier
+### Partager des photos
 
-Sélectionnez des photos et appuyez sur Publier, ou choisissez « Publier… »
+Sélectionnez des photos et appuyez sur Partager, ou choisissez « Partager… »
 dans le menu d’un album. Une fenêtre demande dans quel album Immich les mettre
 (vide pour la chronologie seule) et s’il faut envoyer aussi les fichiers
 bruts. Avec chaque fichier part ce que vous avez dit de la photo : la légende,
 les étoiles, les mots-clés et les noms des personnes.
 
 Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Une photo
-publiée porte un « ↑ », et le panneau de droite donne un lien vers elle sur le
+partagée porte un « ↑ », et le panneau de droite donne un lien vers elle sur le
 serveur.
 
 Limites : les vidéos ne sont pas envoyées ; ce que vous changez après l’envoi
@@ -676,7 +680,7 @@ Netteté et zones brûlées ou bouchées, la moins nette d’abord :
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"
 ```
 
-Où chaque photo a été publiée :
+Où chaque photo a été partagée :
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"
@@ -728,7 +732,7 @@ rangée fonctionne sans réseau, à ces exceptions près :
   ne rien envoyer.
 - **La carte.** Les images de la carte sont téléchargées depuis le serveur de
   tuiles d’OpenStreetMap, qui apprend ainsi quelles zones sont regardées.
-- **La publication**, quand vous la demandez.
+- **Le partage**, quand vous le demandez.
 - **La description**, seulement si vous réglez l’adresse d’Ollama sur un autre
   ordinateur : les photos y sont alors envoyées, réduites.
 
@@ -751,7 +755,7 @@ pour nommer un lieu ou dessiner une carte.
 - **Analyse** : quelles cases sont cochées au départ sur la page Importer ; à
   quel point les photos doivent se ressembler pour aller ensemble ; l’adresse
   d’Ollama, le modèle et la langue d’écriture.
-- **Publication** : l’adresse d’Immich et sa clé.
+- **Partage** : l’adresse d’Immich et sa clé.
 
 ## Clavier
 
@@ -774,7 +778,7 @@ façon dont il est installé.
 - **Compilé depuis les sources ou installé depuis le `.deb`** : tout ce qui
   est décrit ici, pourvu que le système ait ce sur quoi s’appuie chaque
   fonction : libgphoto2 pour les téléphones et les appareils photo, un service
-  de trousseau pour la publication, `smartmontools` et `pkexec` pour les
+  de trousseau pour le partage, `smartmontools` et `pkexec` pour les
   rapports de santé complets, darktable pour le rendu, des greffons GStreamer
   pour les vidéos.
 - **Flatpak** : il démarre et ouvre un disque de travail. Il ne peut pas
@@ -786,11 +790,11 @@ façon dont il est installé.
 
 ## Pas encore là
 
-![Le disque de travail, ses copies et les lieux où les photos sont publiées](copies.svg)
+![Le disque de travail, ses copies et les lieux où les photos sont partagées](copies.svg)
 
 Ceci est prévu et pas encore construit :
 
 - Une sauvegarde chiffrée vers un stockage en ligne.
-- La publication vers Wikimedia Commons et Pixelfed.
+- Le partage sur Wikimedia Commons et Pixelfed, et un album derrière un lien.
 - Le classement des mots-clés dans un arbre.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

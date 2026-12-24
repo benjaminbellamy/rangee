@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="sans-serif" font-size="14">
-  <title>Rangée, what it takes in, where it keeps photos and what it works with</title>
+  <title>rangée, what it takes in, where it keeps photos and what it works with</title>
   <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
   <rect width="900" height="560" rx="10" fill="#ffffff"/>
   <text x="120" y="34" text-anchor="middle" fill="#57606a" font-size="12">Where photos come from</text>
@@ -15,7 +15,7 @@
   <line x1="210" y1="160" x2="317" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <line x1="210" y1="240" x2="317" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <rect x="320" y="50" width="260" height="220" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
-  <text x="450" y="82" text-anchor="middle" fill="#1f2328" font-weight="bold">Rangée</text>
+  <text x="450" y="82" text-anchor="middle" fill="#1f2328" font-weight="bold">rangée</text>
   <text x="450" y="106" text-anchor="middle" fill="#1f2328" font-size="12">import, sort, share, back up</text>
   <text x="450" y="124" text-anchor="middle" fill="#1f2328" font-size="12">on your laptop only</text>
   <text x="450" y="160" text-anchor="middle" fill="#57606a" font-size="12">GTK 4 and libadwaita</text>
@@ -55,7 +55,7 @@
   <text x="765.0" y="394.0" text-anchor="middle" fill="#1f2328" font-size="12">reads your stars and keywords</text>
   <rect x="560" y="430" width="240" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="680.0" y="456.0" text-anchor="middle" fill="#1f2328" font-weight="bold">sha256sum, sqlite3, exiftool</text>
-  <text x="680.0" y="474.0" text-anchor="middle" fill="#1f2328" font-size="12">read a folder without Rangée</text>
+  <text x="680.0" y="474.0" text-anchor="middle" fill="#1f2328" font-size="12">read a folder without rangée</text>
   <line x1="500" y1="270" x2="560" y2="347" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <text x="450" y="530" text-anchor="middle" fill="#57606a" font-size="12">Three copies, on two kinds of storage, one of them elsewhere: the 3-2-1 rule.</text>
 </svg>

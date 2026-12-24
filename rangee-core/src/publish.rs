@@ -74,7 +74,7 @@ pub struct Sent {
     pub left_out: Vec<NotPublished>,
 }
 
-/// What a service does for Rangée. An `Err` is a failure that makes going
+/// What a service does for rangée. An `Err` is a failure that makes going
 /// on pointless: the service does not answer, or refuses the account.
 pub trait Service {
     /// The name records are kept under: short, lowercase, never changed.
@@ -190,7 +190,7 @@ fn publish_album(
             match sent {
                 Ok(sent) => {
                     // A photo the service held keeps the date it was
-                    // recorded with; one Rangée knew nothing of gets one.
+                    // recorded with; one rangée knew nothing of gets one.
                     let known = recorded.iter().any(|(photo, published)| {
                         photo == stem
                             && published.service == service.name()

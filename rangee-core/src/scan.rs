@@ -143,7 +143,7 @@ fn collect_files(dir: &Path, into: &mut Vec<PathBuf>) -> Result<()> {
         let path = entry.path();
         let file_type = entry.file_type().map_err(Error::io(&path))?;
         if file_type.is_dir() {
-            // Rangée's own bookkeeping describes another drive, not photos.
+            // rangée's own bookkeeping describes another drive, not photos.
             if entry.file_name() != RANGEE_DIR {
                 collect_files(&path, into)?;
             }

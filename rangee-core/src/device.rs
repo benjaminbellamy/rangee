@@ -46,7 +46,7 @@ pub struct Who {
     pub serial: String,
 }
 
-/// What Rangée asks of a plugged device. Tests answer with a made-up one.
+/// What rangée asks of a plugged device. Tests answer with a made-up one.
 pub trait Device {
     fn who(&self) -> Result<Who>;
     /// The names of the folders inside `folder`; `/` is the top.

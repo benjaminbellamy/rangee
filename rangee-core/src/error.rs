@@ -78,10 +78,10 @@ pub enum Error {
     #[error("{path}: not a readable XMP file: {reason}")]
     Sidecar { path: PathBuf, reason: String },
 
-    #[error("{0}: not the identity of a drive as Rangée writes it")]
+    #[error("{0}: not the identity of a drive as rangée writes it")]
     Identity(PathBuf),
 
-    #[error("{0}: not a working drive of Rangée")]
+    #[error("{0}: not a working drive of rangée")]
     NoIdentity(PathBuf),
 
     #[error("{here} and {there} do not hold the same library")]

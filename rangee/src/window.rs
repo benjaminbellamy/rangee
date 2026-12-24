@@ -573,7 +573,7 @@ fn tips() -> Vec<String> {
             "Ctrl+L puts the cursor in the location field: type an album name, a date such as 2026-08, or a command such as “import”.",
         ),
         tr(
-            "An album can be checked without Rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”.",
+            "An album can be checked without rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”.",
         ),
         tr("A raw file and its JPEG are one photo: the list shows it once, with its formats."),
         tr(
@@ -590,7 +590,7 @@ fn tips() -> Vec<String> {
 
 fn remote_warning() -> String {
     tr(
-        "This is a network folder: it is slower, and its databases can be damaged if the connection drops while Rangée writes.",
+        "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes.",
     )
 }
 
@@ -1275,7 +1275,7 @@ fn deletion_warning(photos: u64) -> String {
             tr("Warning: this album holds"),
             ngettext("photo", "photos", photos as u32),
             tr(
-                "They will be deleted with it: they leave Rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
+                "They will be deleted with it: they leave rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
             )
         )
     }
@@ -2270,7 +2270,7 @@ pub struct Ui {
     faces_round: Cell<u64>,
     /// The choice of the model that describes photos, in the settings:
     /// its list, what says why the list is short, and what is set while
-    /// Rangée itself changes the list, when the choice is not the user's.
+    /// rangée itself changes the list, when the choice is not the user's.
     describe_models: gtk::DropDown,
     describe_model_names: gtk::StringList,
     describe_models_note: gtk::Label,
@@ -2652,7 +2652,7 @@ fn setting_list(lists: &gtk::SizeGroup, names: &[&str]) -> gtk::DropDown {
     list
 }
 
-/// The local day and time of a UTC timestamp written by Rangée, as
+/// The local day and time of a UTC timestamp written by rangée, as
 /// `2026-12-17 15:40`.
 pub fn local_time(utc: &str) -> Option<String> {
     let time = chrono::NaiveDateTime::parse_from_str(utc, "%Y-%m-%dT%H:%M:%SZ").ok()?;
@@ -3054,7 +3054,7 @@ fn network_address(path: &Path) -> Option<String> {
     Some(format!("smb://{}/{}", value("server")?, value("share")?))
 }
 
-/// Of the plugged-in drives that hold no library, those Rangée knows: the
+/// Of the plugged-in drives that hold no library, those rangée knows: the
 /// ones used before. Any other disk or key plugged into the computer is none
 /// of its business, and is not shown.
 fn known_drives(without_library: Vec<PathBuf>, recents: &[PathBuf]) -> Vec<PathBuf> {
@@ -3097,7 +3097,7 @@ fn said_at_import(typed: &[String; 3]) -> rangee_core::albums::Change {
 /// Whether a drive that another computer marked as in use may be taken.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Taking {
-    /// Opened by Rangée itself, as at launch: such a drive is left alone.
+    /// Opened by rangée itself, as at launch: such a drive is left alone.
     Never,
     /// Opened by the user, who is asked.
     Asked,
@@ -3384,7 +3384,7 @@ fn action_icon(action: OpenWith) -> &'static str {
 
 fn action_name(action: OpenWith) -> String {
     match action {
-        OpenWith::Here => tr("Show in Rangée"),
+        OpenWith::Here => tr("Show in rangée"),
         OpenWith::Raw => tr("Develop the raw file"),
         OpenWith::Edit => tr("Edit the photo"),
         OpenWith::View => tr("Open in the image viewer"),
@@ -3395,7 +3395,7 @@ fn action_name(action: OpenWith) -> String {
 /// files for developing, JPEG for the two others.
 fn programs_for(action: OpenWith) -> Vec<gio::AppInfo> {
     let kind = match action {
-        // Rangée shows the photo itself.
+        // rangée shows the photo itself.
         OpenWith::Here => return Vec::new(),
         OpenWith::Raw => "image/x-fuji-raf",
         OpenWith::Edit | OpenWith::View => "image/jpeg",
@@ -3626,7 +3626,7 @@ impl GridPictures {
 /// What is said of the photos of the drive that have an XMP file, each
 /// under the key `picture_key` gives its photo.
 type Said = Rc<RefCell<HashMap<(String, String), Annotations>>>;
-/// The stars Rangée gives by itself to the measured photos, by album and
+/// The stars rangée gives by itself to the measured photos, by album and
 /// lowercase stem.
 type OwnStars = Rc<RefCell<HashMap<(String, String), u8>>>;
 /// The measured photos a face was found in, by album and lowercase stem.
@@ -3756,7 +3756,7 @@ fn label_class(label: Label) -> &'static str {
     }
 }
 
-/// The stars Rangée gives a photo by itself: always five, the ones it has
+/// The stars rangée gives a photo by itself: always five, the ones it has
 /// filled and the ones it lacks hollow, so that they are not taken for the
 /// stars the user gives, which are drawn without those they lack.
 fn own_stars_text(own: u8) -> String {
@@ -3765,7 +3765,7 @@ fn own_stars_text(own: u8) -> String {
 }
 
 /// The stars of a photo as shown: those it was given, or failing that
-/// those Rangée gives it by itself.
+/// those rangée gives it by itself.
 fn shown_stars(said: &Annotations, own: u8) -> String {
     if said.stars == 0 && own > 0 {
         own_stars_text(own)
@@ -3775,7 +3775,7 @@ fn shown_stars(said: &Annotations, own: u8) -> String {
 }
 
 /// Writes the stars of a photo on a badge, in the colour of its label;
-/// `own` are those Rangée gives it by itself, none when it was not measured.
+/// `own` are those rangée gives it by itself, none when it was not measured.
 fn show_said(badge: &gtk::Label, said: Option<&Annotations>, own: u8) {
     let nothing = Annotations::default();
     let said = said.unwrap_or(&nothing);
@@ -3893,7 +3893,7 @@ fn photo_details(listed: &ListedPhoto) -> String {
     lines.join("\n")
 }
 
-/// What Rangée recorded of a photo, for the panel about it: each a name and
+/// What rangée recorded of a photo, for the panel about it: each a name and
 /// a value.
 fn record_lines(listed: &ListedPhoto) -> Vec<(String, String)> {
     let photo = &listed.photo;
@@ -4549,7 +4549,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let window = adw::ApplicationWindow::builder()
         .application(app)
-        .title("Rangée")
+        .title("rangée")
         .default_width(OPENING_WIDTH)
         .default_height(1000)
         .build();
@@ -4657,7 +4657,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ],
         vec![
             (tr("Documentation"), "help", || Message::Go(Place::Help)),
-            (tr("About Rangée"), "about", || Message::About),
+            (tr("About rangée"), "about", || Message::About),
             (tr("Quit"), "quit", || Message::Quit),
         ],
     ];
@@ -5297,7 +5297,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         (
             tr("Language"),
-            tr("The language Rangée speaks, from its next start"),
+            tr("The language rangée speaks, from its next start"),
             &language_names,
             &LANGUAGES,
             settings.language(),
@@ -5317,7 +5317,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     setting_span(
         &table,
-        &setting_note(&tr("The language applies the next time Rangée starts.")),
+        &setting_note(&tr("The language applies the next time rangée starts.")),
     );
 
     table.heading(&tr("Other software"));
@@ -5329,7 +5329,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let rule_names: Vec<&str> = rule_names.iter().map(String::as_str).collect();
     let rules = setting_list(&lists, &rule_names);
     rules.set_tooltip_text(Some(&tr(
-        "What Rangée does with what other software wrote about a photo",
+        "What rangée does with what other software wrote about a photo",
     )));
     let current = settings.other_xmp();
     let position = crate::settings::OTHER_XMP_RULES
@@ -5421,7 +5421,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "The master database is an index of the albums, kept at the root of the drive. Rangée keeps it in step by itself; rebuild it only if it seems wrong.",
+            "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong.",
         )),
     );
 
@@ -5519,7 +5519,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &setting_note(&format!(
             "{} {ATTRIBUTION}.",
             tr(
-                "Rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are",
+                "rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are",
             ),
         )),
     );
@@ -5707,7 +5707,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
+            "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
         )),
     );
     let table = tab("publishing", tr("Publishing"));
@@ -5851,13 +5851,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tr("Tasks"),
             "rangee-tasks-symbolic",
             "tasks",
-            tr("Show or hide what Rangée is doing, did, and has waiting"),
+            tr("Show or hide what rangée is doing, did, and has waiting"),
         ),
         (
             tr("Log"),
             "text-x-generic-symbolic",
             "log",
-            tr("Show or hide what Rangée wrote down as it worked"),
+            tr("Show or hide what rangée wrote down as it worked"),
         ),
     ] {
         let button = labelled_button(&sender, icon, label, tooltip, move || Message::Drawer(tab));
@@ -6594,7 +6594,7 @@ impl Ui {
                 None => self.say(&format!(
                     "{}: {}",
                     root.display(),
-                    tr("not a network folder Rangée can connect")
+                    tr("not a network folder rangée can connect")
                 )),
             },
             // The drive then shows as connected by itself: the system tells
@@ -7062,7 +7062,7 @@ impl Ui {
                     // It only stops answering if it crashed.
                     if self.picture_wishes.send(wish).is_err() {
                         self.say(&tr(
-                            "Small pictures are no longer read: close Rangée and open it again.",
+                            "Small pictures are no longer read: close rangée and open it again.",
                         ));
                     }
                 }
@@ -7834,7 +7834,7 @@ impl Ui {
             Message::RebuildMaster => self.start_sync(true),
             Message::About => {
                 gtk::AboutDialog::builder()
-                    .program_name("Rangée")
+                    .program_name("rangée")
                     .version(env!("CARGO_PKG_VERSION"))
                     .license_type(gtk::License::Gpl30)
                     .transient_for(&self.window)
@@ -7918,7 +7918,7 @@ impl Ui {
                 let dialog = gtk::AlertDialog::builder()
                     .message(tr("Stopping the tasks before quitting…"))
                     .detail(tr(
-                        "The file or the photo being worked on is finished first, so that nothing is left half written. Rangée then quits by itself.",
+                        "The file or the photo being worked on is finished first, so that nothing is left half written. rangée then quits by itself.",
                     ))
                     .buttons([now.as_str()])
                     .modal(true)
@@ -9628,7 +9628,7 @@ impl Ui {
     }
 
     /// Writes what is known of the selected photo in the panel beside the
-    /// photos, if it is shown: first what Rangée recorded, then what the
+    /// photos, if it is shown: first what rangée recorded, then what the
     /// camera wrote, once read from the file.
     fn fill_info(&self) {
         if !self.info_button.is_active() {
@@ -9704,7 +9704,7 @@ impl Ui {
             self.info_lines.append(&line);
         }
         // Reading many files takes long on a hard disk: beyond a few, the
-        // panel tells what Rangée knows already, and says so.
+        // panel tells what rangée knows already, and says so.
         if rows.len() > INFO_FILES_AT_MOST {
             self.info_lines.append(&left_label(
                 &format!(
@@ -9751,7 +9751,7 @@ impl Ui {
             }
         }));
         self.info_lines.append(&info_line(
-            &tr("Stars by Rangée"),
+            &tr("Stars by rangée"),
             &own.map_or(Shared::Differ, Shared::Same),
         ));
         let face = shared_text(photos.iter().map(|(album, stem)| {
@@ -9991,7 +9991,7 @@ impl Ui {
             "{}\n\n{}",
             root.display(),
             tr(
-                "Rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
+                "rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
             )
         );
         if is_remote(&root) {
@@ -10045,7 +10045,7 @@ impl Ui {
                 root.display(),
                 in_use_by(mark),
                 tr(
-                    "If Rangée is still open on this drive there, using it here as well could damage what Rangée keeps on it. If that computer is off, or Rangée stopped there without closing, the drive can be used here."
+                    "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
                 )
             ))
             .buttons([cancel.as_str(), accept.as_str()])
@@ -10530,7 +10530,7 @@ impl Ui {
         });
         head.append(&image);
         let name = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        name.append(&left_label("Rangée", Some("title-1")));
+        name.append(&left_label("rangée", Some("title-1")));
         let version = left_label(env!("CARGO_PKG_VERSION"), Some("dim-label"));
         version.set_valign(gtk::Align::Baseline);
         name.append(&version);
@@ -10570,7 +10570,7 @@ impl Ui {
             (
                 "rangee-choose-drive-symbolic",
                 tr("Choose the working drive"),
-                tr("Choose the drive or the folder where Rangée keeps the photos"),
+                tr("Choose the drive or the folder where rangée keeps the photos"),
                 (|| Message::ChooseDrive) as MessageMaker,
             ),
             (
@@ -10794,13 +10794,13 @@ impl Ui {
             (
                 "help-browser-symbolic",
                 tr("Documentation"),
-                tr("Read how Rangée works"),
+                tr("Read how rangée works"),
                 (|| Message::Go(Place::Help)) as MessageMaker,
             ),
             (
                 "rangee-settings-symbolic",
                 tr("Settings"),
-                tr("Choose how Rangée looks and behaves"),
+                tr("Choose how rangée looks and behaves"),
                 || Message::Go(Place::Settings),
             ),
         ] {
@@ -11538,7 +11538,7 @@ impl Ui {
             .collect()
     }
 
-    /// The stars Rangée gives by itself to a photo, none when it was not
+    /// The stars rangée gives by itself to a photo, none when it was not
     /// measured.
     fn own_stars_of(&self, key: &(String, String)) -> u8 {
         self.own_stars.borrow().get(key).copied().unwrap_or(0)
@@ -11661,7 +11661,7 @@ impl Ui {
         // It only stops answering if it crashed.
         if self.trash_jobs.send(job).is_err() {
             self.say(&tr(
-                "The trash no longer answers: close Rangée and open it again.",
+                "The trash no longer answers: close rangée and open it again.",
             ));
         }
     }

@@ -1,10 +1,10 @@
-# Rangée
+# rangée
 
 Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer.
 
 ## Inhoud
 
-- [Waarvoor Rangée dient](#waarvoor-rangée-dient)
+- [Waarvoor rangée dient](#waarvoor-rangée-dient)
 - [Gebruikte woorden](#gebruikte-woorden)
 - [Een typische werkwijze](#een-typische-werkwijze)
 - [De werkschijf kiezen](#de-werkschijf-kiezen)
@@ -12,7 +12,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Taken, en afsluiten terwijl ze lopen](#taken-en-afsluiten-terwijl-ze-lopen)
 - [Bladeren](#bladeren)
 - [Foto’s sorteren](#fotos-sorteren)
-- [Wat Rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent)
+- [Wat rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent)
 - [Personen](#personen)
 - [Plaatsen en de landkaart](#plaatsen-en-de-landkaart)
 - [Camera’s](#cameras)
@@ -27,11 +27,11 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Wat waar werkt](#wat-waar-werkt)
 - [Nog niet aanwezig](#nog-niet-aanwezig)
 
-## Waarvoor Rangée dient
+## Waarvoor rangée dient
 
-![Rangée: waar de foto’s vandaan komen, waar ze staan en waarmee het werkt](overview.svg)
+![rangée: waar de foto’s vandaan komen, waar ze staan en waarmee het werkt](overview.svg)
 
-Rangée is bedoeld om Google Foto’s te vervangen door iets van uzelf: één
+rangée is bedoeld om Google Foto’s te vervangen door iets van uzelf: één
 programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen
 computer draait, zonder account en zonder abonnement.
 
@@ -41,7 +41,7 @@ gebouwd. Met de werkschijf, een tweede schijf of een NAS, en die opslag
 elders, volgen uw foto’s dan de 3-2-1-regel: drie kopieën, op twee soorten
 opslag, waarvan één buitenshuis.
 
-Rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera,
+rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera,
 zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het
 origineel, en helpt u daarna om ze terug te vinden, te sorteren en te
 publiceren.
@@ -49,12 +49,12 @@ publiceren.
 Het berust op een paar keuzes:
 
 - **Uw foto’s blijven van u, en blijven leesbaar.** Het zijn gewone
-  bestanden in gewone mappen, genoemd naar datum en album. U hebt Rangée
+  bestanden in gewone mappen, genoemd naar datum en album. U hebt rangée
   niet nodig om iets te openen, te verplaatsen of te controleren.
 - **Een kopie telt pas als ze bewezen is.** Elk bestand wordt opnieuw van
-  de schijf gelezen en met het origineel vergeleken voordat Rangée zegt dat
+  de schijf gelezen en met het origineel vergeleken voordat rangée zegt dat
   het is geïmporteerd, en voordat er iets van de kaart wordt verwijderd.
-- **De schijf is op zichzelf compleet.** Alles wat Rangée over uw foto’s
+- **De schijf is op zichzelf compleet.** Alles wat rangée over uw foto’s
   weet, wordt op de schijf bewaard, naast de foto’s. De computer bewaart
   alleen voorkeuren. Sluit de schijf op een andere computer aan en alles
   is er.
@@ -64,10 +64,10 @@ Het berust op een paar keuzes:
   en beschrijvingen worden op deze computer berekend. De uitzonderingen
   staan onder [Privacy en het netwerk](#privacy-en-het-netwerk).
 - **Niets wordt achter uw rug verwijderd.** Foto’s gaan naar een prullenbak
-  waaruit u ze kunt terughalen; die legen is de enige manier waarop Rangée
+  waaruit u ze kunt terughalen; die legen is de enige manier waarop rangée
   een foto verwijdert.
 
-Rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
+rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
 
 ## Gebruikte woorden
 
@@ -83,7 +83,7 @@ Rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
   bestanden met dezelfde controlesom zijn gelijk.
 - **Prullenbak**: een verborgen map waarin verwijderde foto’s wachten tot u
   die leegt.
-- **Taken**: het paneel onderaan het venster dat toont wat Rangée doet,
+- **Taken**: het paneel onderaan het venster dat toont wat rangée doet,
   heeft gedaan en nog te doen heeft.
 
 ## Een typische werkwijze
@@ -96,7 +96,7 @@ Rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
 3. Druk op Importeren. Elk bestand wordt gekopieerd en geverifieerd;
    daarna wordt, als u dat hebt gevraagd, van de kaart verwijderd wat is
    geverifieerd.
-4. Rangée berekent de kwaliteit van de foto’s, groepeert de foto’s die op
+4. rangée berekent de kwaliteit van de foto’s, groepeert de foto’s die op
    elkaar lijken, zoekt gezichten en kan bijschriften schrijven, zoals
    aangevinkt op de pagina Importeren.
 5. Open het album. Vouw de gelijkende foto’s samen om alleen de beste van
@@ -104,7 +104,7 @@ Rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
    naast elkaar, en markeer de slechte voor de prullenbak.
 6. Geef sterren, kleurlabels, een titel, een bijschrift en trefwoorden.
    Geef de personen een naam.
-7. Ontwikkel de raw-bestanden in darktable of een ander programma; Rangée
+7. Ontwikkel de raw-bestanden in darktable of een ander programma; rangée
    toont de bewerkte kopie.
 8. Publiceer de gekozen foto’s naar uw Immich-server.
 9. Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en
@@ -112,10 +112,10 @@ Rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
 
 ## De werkschijf kiezen
 
-De startpagina toont de schijven die Rangée kent, de aangesloten bronnen,
+De startpagina toont de schijven die rangée kent, de aangesloten bronnen,
 en de publicatieplaats zodra er een is ingesteld.
 
-- **De werkschijf kiezen** vraagt om een map. Rangée maakt er een verborgen
+- **De werkschijf kiezen** vraagt om een map. rangée maakt er een verborgen
   map `.rangee` in aan en wijzigt verder niets van wat er al staat.
 - De schakelaar op de kaart van een schijf maakt er de **actieve
   werkschijf** van, waar imports naartoe gaan. Uitzetten verandert niets op
@@ -124,13 +124,13 @@ en de publicatieplaats zodra er een is ingesteld.
   foto’s en de gezondheid. Met knoppen werpt u de schijf uit, opent u de
   gezondheidsrapporten, of verwijdert u de schijf uit de lijst (er wordt
   niets op de schijf verwijderd).
-- Een netwerkmap moet eerst in het bestandsbeheer worden verbonden; Rangée
+- Een netwerkmap moet eerst in het bestandsbeheer worden verbonden; rangée
   kan die daarna met één klik opnieuw verbinden. Een netwerkmap is trager,
   en de databases erin kunnen beschadigd raken als de verbinding wegvalt
-  terwijl Rangée schrijft.
-- Zolang Rangée op een schijf werkt, laat het daar een markering achter met
+  terwijl rangée schrijft.
+- Zolang rangée op een schijf werkt, laat het daar een markering achter met
   de naam van de computer. Een schijf die door een andere computer is
-  gemarkeerd, wordt niet vanzelf geopend: Rangée zegt welke computer en
+  gemarkeerd, wordt niet vanzelf geopend: rangée zegt welke computer en
   sinds wanneer, en vraagt het voordat de schijf toch wordt gebruikt. Zo
   kunnen twee computers niet tegelijk op dezelfde netwerkschijf werken.
 
@@ -192,7 +192,7 @@ foto’s**, **Foto’s beschrijven**, **Personen zoeken**. Beschrijven heeft
 het eerste nodig. Hun beginstand wordt in de instellingen bepaald. Er wordt
 niets berekend tenzij een vakje is aangevinkt; oudere albums worden via hun
 menu verwerkt. Zie
-[Wat Rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent).
+[Wat rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent).
 
 ### Van de bron verwijderen
 
@@ -217,7 +217,7 @@ wachtrij wordt op de schijf bewaard.
 
 ![De wachtrij van te verwerken albums](queue.svg)
 
-Als u afsluit terwijl een taak loopt, vraagt Rangée eerst:
+Als u afsluit terwijl een taak loopt, vraagt rangée eerst:
 
 - **Niet afsluiten.**
 - **Afsluiten en de taken stoppen**: de volgende keer gaat er niets verder,
@@ -258,7 +258,7 @@ een kleine.
   geselecteerde. Zodra er meerdere zijn geselecteerd, voegt een klik op een
   andere foto die toe en haalt een klik op een geselecteerde foto die weg.
   Esc deselecteert ze allemaal.
-- Een dubbelklik opent de foto: in Rangée, of in het programma dat in de
+- Een dubbelklik opent de foto: in rangée, of in het programma dat in de
   instellingen is gekozen.
 
 ### Eén foto
@@ -272,7 +272,7 @@ afspeelknop en een tijdbalk: Spatie speelt af of pauzeert.
 
 Ctrl+I toont wat bekend is over de geselecteerde foto’s: naam, formaten,
 grootte, datums, album, positie met een kleine kaart, wat de camera heeft
-geschreven (camera, objectief, belichting), wat Rangée heeft berekend, en
+geschreven (camera, objectief, belichting), wat rangée heeft berekend, en
 de velden die u kunt invullen.
 
 ## Foto’s sorteren
@@ -313,18 +313,18 @@ Vergelijken ze samen.
 
 De prullenbakknop van een album toont wat de prullenbak bevat, zet foto’s
 terug zoals ze waren, en leegt de prullenbak. De prullenbak legen is de
-enige manier waarop Rangée een foto van de schijf verwijdert.
+enige manier waarop rangée een foto van de schijf verwijdert.
 
 ### Albums
 
 Met een rechterklik in de albumlijst maakt u een nieuw album, hernoemt u er
-een, of verwijdert u er een nadat Rangée het heeft gevraagd. Een verwijderd
+een, of verwijdert u er een nadat rangée het heeft gevraagd. Een verwijderd
 album wordt niet gewist: de map ervan gaat naar de prullenbak van de
 schijf. Foto’s die uit de lijst naar een album worden gesleept, gaan
 daarheen met al hun bestanden; afbeeldingsbestanden die van elders naar een
 album worden gesleept, worden erin geïmporteerd.
 
-## Wat Rangée uit foto’s berekent
+## Wat rangée uit foto’s berekent
 
 Op een album kunnen drie taken lopen. Elke taak wordt gevraagd op de pagina
 Importeren, of later via het menu van een album.
@@ -356,7 +356,7 @@ groeperen. Zie [Personen](#personen).
 ### Foto’s beschrijven
 
 Een model dat afbeeldingen kan zien, schrijft voor elke foto een bijschrift
-(één feitelijke zin) en hooguit tien trefwoorden. Rangée heeft zelf niet
+(één feitelijke zin) en hooguit tien trefwoorden. rangée heeft zelf niet
 zo’n model: het vraagt het aan [Ollama](https://ollama.com), een apart
 programma dat modellen op deze computer uitvoert. De instellingen tonen de
 modellen van Ollama die een afbeelding kunnen bekijken.
@@ -375,7 +375,7 @@ modellen van Ollama die een afbeelding kunnen bekijken.
 - Het menu van een album heeft **Berekenen**, **Opnieuw berekenen** en
   **Wissen**, elk met de drie taken. Het menu van een foto heeft de laatste
   twee.
-- **Wissen** haalt weg wat Rangée heeft berekend en bewaart wat u hebt
+- **Wissen** haalt weg wat rangée heeft berekend en bewaart wat u hebt
   gezegd: uw sterren, de teksten die u hebt getypt, de gezichten die u een
   naam hebt gegeven.
 - Het rechterpaneel heeft een regel voor elke taak: het resultaat, "Niet
@@ -418,7 +418,7 @@ gaan verloren.
 
 ## Plaatsen en de landkaart
 
-- Als een foto vermeldt waar ze is gemaakt, vraagt Rangée een
+- Als een foto vermeldt waar ze is gemaakt, vraagt rangée een
   plaatsnamendienst om de naam van de plaats, en bergt het de foto op onder
   land, stad en wijk.
 - De **Landkaart** toont de foto’s waar ze zijn gemaakt. Foto’s die dicht
@@ -430,12 +430,12 @@ gaan verloren.
 - Foto’s die al op de schijf staan en er een zouden kunnen lenen, staan
   onder **Kunnen lenen**: accepteer voor alle of één voor één, weiger, of
   stel de positie in door coördinaten of een plaatsnaam te typen.
-- Posities worden in de eigen bestanden van Rangée geschreven, nooit in de
+- Posities worden in de eigen bestanden van rangée geschreven, nooit in de
   foto’s.
 
 ## Camera’s
 
-Bij het importeren bewaart Rangée wat elke foto vermeldt over de camera,
+Bij het importeren bewaart rangée wat elke foto vermeldt over de camera,
 het objectief, de brandpuntsafstand, het diafragma, de belichtingstijd, de
 ISO en de flits. Het linkerpaneel heeft een sectie Camera’s: elke camera
 met haar foto’s; zo worden foto’s van een telefoon onderscheiden van die
@@ -474,8 +474,8 @@ Wat u over een foto zegt (sterren, kleurlabel, titel, bijschrift,
 trefwoorden, namen van personen) wordt bewaard in een standaard XMP-bestand
 ernaast, dat andere software kan lezen. Als een ander programma zijn eigen
 XMP-bestand voor een foto bijhoudt, toont het rechterpaneel wat daarin
-staat, en een instelling bepaalt wat Rangée ermee doet: aanvullen wat de
-foto niet heeft, het nieuwste bestand laten winnen, of alleen tonen. Rangée
+staat, en een instelling bepaalt wat rangée ermee doet: aanvullen wat de
+foto niet heeft, het nieuwste bestand laten winnen, of alleen tonen. rangée
 schrijft nooit in het bestand van het andere programma.
 
 ### Bewerkte kopieën
@@ -495,7 +495,7 @@ en de bestanden ervan blijven onaangeroerd.
 
 ## Publiceren naar Immich
 
-Rangée kan foto’s naar een [Immich](https://immich.app/)-server van u
+rangée kan foto’s naar een [Immich](https://immich.app/)-server van u
 sturen. Er wordt niets verzonden tenzij u op Publiceren drukt en bevestigt.
 
 ### Instellen
@@ -547,7 +547,7 @@ beperkt.
 
 ### Gezondheid van de werkschijf
 
-Wanneer de schijf wordt geopend, en daarna elk uur, leest Rangée wat de
+Wanneer de schijf wordt geopend, en daarna elk uur, leest rangée wat de
 schijf over zichzelf meldt en toont het dat op de kaart van de schijf. Het
 waarschuwt wanneer de schijf een naderend defect meldt, wanneer ze meer
 beschadigde gebieden heeft dan voorheen, of wanneer de laatste zelftest een
@@ -581,7 +581,7 @@ maand of een jaar bij krijgt, verandert vanzelf van map. De bestandsnamen
 van de camera blijven behouden.
 
 In elke map gaan raw-bestanden naar een submap `raw/`, zodat de map zelf de
-JPEG’s toont wanneer u er zonder Rangée in bladert:
+JPEG’s toont wanneer u er zonder rangée in bladert:
 
 ```
 2026/2026-06 Concert Paris/
@@ -593,7 +593,7 @@ JPEG’s toont wanneer u er zonder Rangée in bladert:
         SHA256SUMS
 ```
 
-### Zonder Rangée
+### Zonder rangée
 
 Elke fotomap bevat een verborgen map `.rangee` met een eigen database en
 een bestand `SHA256SUMS`. Een map kan zonder enig ander hulpmiddel worden
@@ -681,16 +681,16 @@ Wat de foto’s zelf zeggen, voor een hele map:
 exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 ```
 
-Wijzig `folder.db` niet met de hand terwijl Rangée draait. Rangée houdt
+Wijzig `folder.db` niet met de hand terwijl rangée draait. rangée houdt
 daar bij wat het weet; de foto’s en de XMP-bestanden hangen er nooit van af.
 
 De map `.rangee` in de hoofdmap van de schijf bevat een index van alle
-mappen. Het is slechts een kopie: Rangée bouwt die opnieuw op uit de mappen
+mappen. Het is slechts een kopie: rangée bouwt die opnieuw op uit de mappen
 wanneer ze afwijken.
 
 ## Privacy en het netwerk
 
-Rangée werkt zonder netwerk, met deze uitzonderingen:
+rangée werkt zonder netwerk, met deze uitzonderingen:
 
 - **Plaatsnamen.** De posities van foto’s, afgerond op ongeveer een
   kilometer, worden naar een plaatsnamendienst gestuurd (standaard
@@ -704,7 +704,7 @@ Rangée werkt zonder netwerk, met deze uitzonderingen:
 - **Beschrijven**, alleen als u het adres van Ollama op een andere computer
   instelt: de foto’s worden dan verkleind daarheen gestuurd.
 
-Gezichten worden gevonden door modellen die in Rangée zijn ingebouwd: er
+Gezichten worden gevonden door modellen die in rangée zijn ingebouwd: er
 wordt niets verstuurd en niets gedownload. Er wordt nooit een foto
 verstuurd om een plaats te benoemen of een kaart te tekenen.
 
@@ -741,7 +741,7 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 
 ## Wat waar werkt
 
-Rangée draait op dit moment alleen op Linux. Wat het kan, hangt af van hoe
+rangée draait op dit moment alleen op Linux. Wat het kan, hangt af van hoe
 het is geïnstalleerd.
 
 - **Gebouwd uit de broncode of geïnstalleerd uit het `.deb`-pakket**: alles
@@ -768,4 +768,4 @@ Dit is gepland en nog niet gebouwd:
 - Publiceren naar Wikimedia Commons en Pixelfed.
 - Trefwoorden in een boom ordenen.
 - Een lijst met objectieven onder elke camera.
-- Scripts, en Rangée door een assistent laten bedienen.
+- Scripts, en rangée door een assistent laten bedienen.

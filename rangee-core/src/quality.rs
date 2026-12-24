@@ -1,4 +1,4 @@
-//! What Rangée measures of a photo to tell the good ones from the others:
+//! What rangée measures of a photo to tell the good ones from the others:
 //! how sharp it is, how it is exposed, and a fingerprint that photos which
 //! look alike nearly share. Measured once on a reduced picture and kept in
 //! the album's database.
@@ -113,7 +113,7 @@ pub fn alike_groups(fingerprints: &[[u8; 32]], limit: u32) -> Vec<Vec<usize>> {
 }
 
 /// What each measure weighs in the score of a photo, as in the tool
-/// Rangée takes its measures from: the subject being sharp matters most.
+/// rangée takes its measures from: the subject being sharp matters most.
 const SHARPNESS_WEIGHT: f64 = 3.0;
 const SHARPEST_AREAS_WEIGHT: f64 = 6.0;
 const BLOWN_WEIGHT: f64 = 1.0;
@@ -126,7 +126,7 @@ const SMILE_WEIGHT: f64 = 2.0;
 /// The most stars a photo is given.
 const MOST_STARS: usize = 5;
 
-/// The stars Rangée gives by itself to each photo of an album, from 1 to
+/// The stars rangée gives by itself to each photo of an album, from 1 to
 /// 5, by comparing them: each measure is placed between the lowest and the
 /// highest of the album, their weighted mean ranks the photos, and each
 /// fifth of them, from the worst, gets one more star. Photos that rank the

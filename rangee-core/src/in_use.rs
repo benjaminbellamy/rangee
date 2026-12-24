@@ -29,7 +29,7 @@ fn file(root: &Path) -> PathBuf {
 }
 
 /// The mark on the drive, or `None` when no computer left one. A mark that
-/// is not as Rangée writes it is still one, of a computer unknown: it is
+/// is not as rangée writes it is still one, of a computer unknown: it is
 /// for the user to decide what to do about it.
 pub fn read(root: &Path) -> Result<Option<InUse>> {
     let path = file(root);

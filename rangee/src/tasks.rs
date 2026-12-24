@@ -106,7 +106,7 @@ pub fn spawn_sync(
                 }
                 for discrepancy in &report.discrepancies {
                     let what = match discrepancy.kind {
-                        DiscrepancyKind::Untracked => tr("not imported by Rangée:"),
+                        DiscrepancyKind::Untracked => tr("not imported by rangée:"),
                         DiscrepancyKind::Missing => tr("MISSING from the drive:"),
                         DiscrepancyKind::Changed => tr("CHANGED since it was imported:"),
                         DiscrepancyKind::Unreadable => tr("XMP file that cannot be read:"),
@@ -299,7 +299,7 @@ pub fn spawn_small_pictures_worker(
 }
 
 /// Looks for the albums of a drive whose photos lack small pictures: those
-/// imported before Rangée made any.
+/// imported before rangée made any.
 pub fn spawn_thumbnail_check(sender: Sender<Message>, root: PathBuf) {
     thread::spawn(move || {
         let check = || -> rangee_core::Result<(Vec<PathBuf>, usize)> {
@@ -2157,7 +2157,7 @@ pub fn spawn_verify(
                             &sender,
                             Message::Log(format!(
                                 "{} {}",
-                                tr("not imported by Rangée:"),
+                                tr("not imported by rangée:"),
                                 path.display()
                             )),
                         );
@@ -2197,7 +2197,7 @@ pub fn spawn_verify(
                 tr("intact"),
                 tr("PROBLEMS (see the Log)"),
                 tr("already checked"),
-                tr("files not imported by Rangée"),
+                tr("files not imported by rangée"),
             ),
             problems > 0,
         );

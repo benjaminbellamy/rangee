@@ -2,7 +2,7 @@
 <!-- The logo, animated: four photos drop into the folder, and a fifth stops
      where the photo of the still logo is. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-  <title>Rangée</title>
+  <title>rangée</title>
   <defs>
     <clipPath id="background"><path transform="matrix(.375 0 0 .375 12 12)" d="m-30.048-22.013a32 64 0 0 0 0 44.026 10 10 0 0 0 8.0348 8.0348 64 32 0 0 0 44.026 0 10 10 0 0 0 8.0348-8.0348 32 64 0 0 0 0-44.026 10 10 0 0 0-8.0348-8.0348 64 32 0 0 0-44.026 0 10 10 0 0 0-8.0348 8.0348z"/></clipPath>
     <!-- A photo is a little taller than the folder: its foot is cut where the folder ends. -->

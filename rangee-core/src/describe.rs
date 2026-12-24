@@ -1,7 +1,7 @@
 //! Captions and keywords proposed by a vision model, asked through Ollama
 //! (<https://ollama.com>) at an address the user sets: the program that
 //! runs the model, on this computer unless they say otherwise. A proposal
-//! only fills what the user left empty, and Rangée remembers what it
+//! only fills what the user left empty, and rangée remembers what it
 //! wrote, to tell it from what they typed and to write it again with
 //! another model.
 

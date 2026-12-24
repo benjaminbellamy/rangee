@@ -433,7 +433,7 @@ fn sync_reads_again_only_the_album_that_changed() {
     assert!(quiet.refreshed.is_empty());
     assert_eq!(quiet.unchanged, 2);
 
-    // Another copy of Rangée adds a file to one album, behind this master's back.
+    // Another copy of rangée adds a file to one album, behind this master's back.
     fs::write(second.join("DSCF0003.JPG"), b"three").unwrap();
     let modified = fs::metadata(second.join("DSCF0003.JPG"))
         .unwrap()
@@ -1993,7 +1993,7 @@ fn a_file_dated_otherwise_since_its_import_still_seems_imported() {
     let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
     import_sorted_card(&mut library, &card_root, None);
 
-    // A newer Rangée reads another shooting time from the same file: its
+    // A newer rangée reads another shooting time from the same file: its
     // name, size and modification time still tell it.
     let mut file = scan_card(&card_root).unwrap().remove(0);
     file.taken_at += chrono::TimeDelta::hours(2);
@@ -2136,7 +2136,7 @@ fn an_import_keeps_one_small_upright_picture_per_photo() {
             ("DSCF0002".to_string(), (300, 200)),
         ]
     );
-    // The small pictures are Rangée's own: the album still checks.
+    // The small pictures are rangée's own: the album still checks.
     manifest_is_accepted(&report.album_dir);
 }
 
@@ -2153,7 +2153,7 @@ fn an_album_without_small_pictures_is_given_those_it_lacks() {
     );
     let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
     let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
-    // As an album imported before Rangée made small pictures.
+    // As an album imported before rangée made small pictures.
     fs::remove_file(album.join(".rangee/thumbs.db")).unwrap();
     assert_eq!(missing_thumbnails(&album).unwrap(), 3);
 
@@ -3077,7 +3077,7 @@ fn photos_moved_to_another_album_take_all_their_files_and_records() {
     assert!(names_in(&tour.join("raw")).is_empty());
     assert_eq!(names_in(&best), ["DSCF0001.JPG", "raw"]);
     assert_eq!(names_in(&best.join("raw")), ["DSCF0001.RAF"]);
-    // Both albums still check out, with the plain tool and with Rangée.
+    // Both albums still check out, with the plain tool and with rangée.
     manifest_is_accepted(&tour);
     manifest_is_accepted(&best);
     for album in [&tour, &best] {
@@ -3870,7 +3870,7 @@ fn what_other_software_says_fills_only_what_a_photo_does_not_have() {
         (2, &["Lyon".to_string()][..])
     );
 
-    // Taken once: what is changed in Rangée afterwards is not undone.
+    // Taken once: what is changed in rangée afterwards is not undone.
     library
         .annotate(
             &target(2026, 8, "Tour"),
@@ -3920,7 +3920,7 @@ fn the_latest_of_two_files_wins_without_taking_anything_away() {
             ..Annotations::default()
         }
     );
-    // A photo Rangée has no file for takes what the other says.
+    // A photo rangée has no file for takes what the other says.
     let first = taken_from_other(
         OtherSidecarRule::LatestWins,
         &Annotations::default(),

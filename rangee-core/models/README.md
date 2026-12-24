@@ -18,5 +18,5 @@ whose README says: "All files in this directory are licensed under Apache 2.0
 License". OpenCV does not say which photos it was trained on.
 
 All three are licensed under the Apache License, Version 2.0: see `LICENSE`
-in this folder. Rangée compiles them into its program and runs them on this
+in this folder. rangée compiles them into its program and runs them on this
 computer only.

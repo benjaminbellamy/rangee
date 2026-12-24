@@ -1,5 +1,5 @@
 //! The translations of the interface. They are compiled into the program
-//! and written to Rangée's cache when it starts, where gettext reads them:
+//! and written to rangée's cache when it starts, where gettext reads them:
 //! the program then speaks its languages wherever it was installed.
 
 use std::io;

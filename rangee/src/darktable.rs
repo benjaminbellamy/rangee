@@ -14,7 +14,7 @@ const EXPORT_DIR: &str = "darktable_exported";
 
 /// How to start darktable's command line on this computer: the program
 /// itself when it is installed, else the one of darktable's Flatpak.
-/// `None` when there is none, or when Rangée runs closed in a Flatpak.
+/// `None` when there is none, or when rangée runs closed in a Flatpak.
 pub fn command() -> Option<Vec<String>> {
     if crate::health::sandboxed() {
         return None;

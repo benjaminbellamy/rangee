@@ -72,7 +72,7 @@ pub struct Annotations {
     pub keywords: Vec<String>,
     pub title: String,
     pub caption: String,
-    /// The people the photo shows, each once. Rangée writes there the
+    /// The people the photo shows, each once. rangée writes there the
     /// names given to its faces, and nothing else.
     pub people: Vec<String>,
 }
@@ -103,7 +103,7 @@ pub fn read_sidecar(path: &Path) -> Result<Option<Annotations>> {
 
 /// Makes the file say this of its photo. What other software wrote in it
 /// about anything else is kept as it was; a file that holds nothing but
-/// what Rangée writes is deleted once there is nothing left to say.
+/// what rangée writes is deleted once there is nothing left to say.
 pub fn write_sidecar(path: &Path, wanted: &Annotations) -> Result<()> {
     let existing = match fs::read_to_string(path) {
         Ok(text) => Some(text),
@@ -126,7 +126,7 @@ pub fn write_sidecar(path: &Path, wanted: &Annotations) -> Result<()> {
     write_atomically(path, &revised(&existing, wanted).map_err(refused)?)
 }
 
-/// Whether an XMP text holds nothing but what Rangée writes.
+/// Whether an XMP text holds nothing but what rangée writes.
 fn is_own(text: &str) -> std::result::Result<bool, String> {
     Ok(to_xmp(&from_xmp(text)?) == text)
 }
@@ -290,7 +290,7 @@ pub fn from_xmp(text: &str) -> std::result::Result<Annotations, String> {
 }
 
 /// What the XMP file other software keeps for a file says, as far as
-/// Rangée understands it.
+/// rangée understands it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OtherSidecar {
     /// What wrote the file, when it tells.
@@ -307,7 +307,7 @@ pub struct OtherSidecar {
 
 impl OtherSidecar {
     /// Its keywords without their parents (`Paris` for `places|France|Paris`),
-    /// each once whatever its case: Rangée keeps keywords as a flat list.
+    /// each once whatever its case: rangée keeps keywords as a flat list.
     pub fn flat_keywords(&self) -> Vec<String> {
         let mut flat: Vec<String> = Vec::new();
         for word in &self.annotations.keywords {
@@ -518,7 +518,7 @@ mod tests {
         assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
     }
 
-    /// As other software writes it: values Rangée knows, in both forms,
+    /// As other software writes it: values rangée knows, in both forms,
     /// among things it does not.
     const THEIRS: &str = r#"<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Other 1.0">
@@ -554,7 +554,7 @@ mod tests {
 
         assert_eq!(from_xmp(&text).unwrap(), wanted);
         // What was not changed is as it was, the title in French and the
-        // label Rangée does not know included.
+        // label rangée does not know included.
         for kept in [
             r#"crs:Exposure2012="+0.35""#,
             r#"xmp:Label="Rouge""#,
@@ -597,7 +597,7 @@ mod tests {
         assert!(text.contains(r#"crs:Exposure2012="+0.35""#));
         assert!(text.contains("<crs:ToneCurve>"));
 
-        // One of Rangée's own is deleted, and none is made to say nothing.
+        // One of rangée's own is deleted, and none is made to say nothing.
         let own = dir.path().join("DSCF2.xmp");
         write_sidecar(&own, &said()).unwrap();
         write_sidecar(&own, &Annotations::default()).unwrap();

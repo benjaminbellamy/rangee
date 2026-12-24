@@ -1,10 +1,10 @@
-# Rangée
+# rangée
 
 One photo software to import, sort, share, back up. Running on your laptop only.
 
 ## Contents
 
-- [What Rangée is for](#what-rangée-is-for)
+- [What rangée is for](#what-rangée-is-for)
 - [Words used here](#words-used-here)
 - [A typical workflow](#a-typical-workflow)
 - [Choosing the working drive](#choosing-the-working-drive)
@@ -12,7 +12,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Tasks, and quitting while they run](#tasks-and-quitting-while-they-run)
 - [Browsing](#browsing)
 - [Sorting photos](#sorting-photos)
-- [What Rangée works out of photos](#what-rangée-works-out-of-photos)
+- [What rangée works out of photos](#what-rangée-works-out-of-photos)
 - [People](#people)
 - [Places and the map](#places-and-the-map)
 - [Cameras](#cameras)
@@ -27,11 +27,11 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [What works where](#what-works-where)
 - [Not there yet](#not-there-yet)
 
-## What Rangée is for
+## What rangée is for
 
-![Rangée, what it takes in, where it keeps photos and what it works with](overview.svg)
+![rangée, what it takes in, where it keeps photos and what it works with](overview.svg)
 
-Rangée is meant to replace Google Photos with something you own: one
+rangée is meant to replace Google Photos with something you own: one
 program that imports, sorts, shares and backs up, and that runs on your own
 computer, with no account and no subscription.
 
@@ -41,19 +41,19 @@ working drive, a second drive or a NAS, and that storage elsewhere, your
 photos will follow the 3-2-1 rule: three copies, on two kinds of storage,
 one of them away from home.
 
-Rangée takes the photos out of a memory card, a phone or a camera, puts them
+rangée takes the photos out of a memory card, a phone or a camera, puts them
 on a drive of yours, proves that each copy is the same as its original, and
 then helps you find, sort and publish them.
 
 It rests on a few choices:
 
 - **Your photos stay yours, and stay readable.** They are ordinary files in
-  ordinary folders, named by date and album. Nothing needs Rangée to be
+  ordinary folders, named by date and album. Nothing needs rangée to be
   opened, moved or checked.
 - **A copy counts only once it is proven.** Each file is read back from the
-  drive and compared with its original before Rangée says it is imported,
+  drive and compared with its original before rangée says it is imported,
   and before anything is deleted from the card.
-- **The drive is complete on its own.** Everything Rangée knows about your
+- **The drive is complete on its own.** Everything rangée knows about your
   photos is kept on the drive, beside them. The computer keeps only
   preferences. Plug the drive into another computer and everything is
   there.
@@ -63,9 +63,9 @@ It rests on a few choices:
   descriptions are worked out on this computer. The exceptions are named
   under [Privacy and the network](#privacy-and-the-network).
 - **Nothing is deleted behind your back.** Photos go to a trash you can
-  take them back from; emptying it is the only way Rangée deletes a photo.
+  take them back from; emptying it is the only way rangée deletes a photo.
 
-Rangée is at an early stage: version 0.1.0, developed and tested on Linux.
+rangée is at an early stage: version 0.1.0, developed and tested on Linux.
 
 ## Words used here
 
@@ -80,7 +80,7 @@ Rangée is at an early stage: version 0.1.0, developed and tested on Linux.
 - **Checksum**: a fingerprint of a file's content. Two files with the same
   checksum are the same.
 - **Trash**: a hidden folder where removed photos wait until you empty it.
-- **Tasks**: the panel at the bottom of the window that shows what Rangée
+- **Tasks**: the panel at the bottom of the window that shows what rangée
   is doing, did, and has waiting.
 
 ## A typical workflow
@@ -92,7 +92,7 @@ Rangée is at an early stage: version 0.1.0, developed and tested on Linux.
    ones that go together.
 3. Press Import. Each file is copied and verified; then, if you asked, the
    card is emptied of what was verified.
-4. Rangée works out the quality of the photos, groups those that look
+4. rangée works out the quality of the photos, groups those that look
    alike, finds faces, and can write captions, as ticked on the Import
    page.
 5. Open the album. Fold the look-alikes to see only the best of each
@@ -100,7 +100,7 @@ Rangée is at an early stage: version 0.1.0, developed and tested on Linux.
    the trash.
 6. Give stars, colour labels, a title, a caption and keywords. Name the
    people.
-7. Develop the raw files in darktable or another program; Rangée shows the
+7. Develop the raw files in darktable or another program; rangée shows the
    edited copy.
 8. Publish the chosen photos to your Immich server.
 9. Now and then, verify the drive: every file is read again and compared
@@ -108,10 +108,10 @@ Rangée is at an early stage: version 0.1.0, developed and tested on Linux.
 
 ## Choosing the working drive
 
-The home page lists the drives Rangée knows, the sources plugged in, and
+The home page lists the drives rangée knows, the sources plugged in, and
 the publishing place once one is set.
 
-- **Choose the working drive** asks for a folder. Rangée creates a hidden
+- **Choose the working drive** asks for a folder. rangée creates a hidden
   `.rangee` folder in it and changes nothing else that is already there.
 - The switch on a drive's card makes it the **active working drive**, where
   imports go. Turning it off changes nothing on the drive and does not
@@ -119,12 +119,12 @@ the publishing place once one is set.
 - A drive's card shows its size, its free room, its latest photos, and its
   health. Buttons eject it, open its health reports, or remove it from the
   list (nothing on the drive is deleted).
-- A network folder must first be connected in the file manager; Rangée can
+- A network folder must first be connected in the file manager; rangée can
   then connect it again with a click. It is slower, and its databases can
-  be damaged if the connection drops while Rangée writes.
-- While Rangée works on a drive it leaves a mark there that names the
+  be damaged if the connection drops while rangée writes.
+- While rangée works on a drive it leaves a mark there that names the
   computer. A drive marked by another computer is not opened by itself:
-  Rangée tells which computer and since when, and asks before using it
+  rangée tells which computer and since when, and asks before using it
   anyway. This keeps two computers from working on the same network drive
   at once.
 
@@ -179,7 +179,7 @@ photos once they are imported: **Quality and look-alikes**, **Describe
 photos**, **Find people**. Describing needs the first one. Their
 starting state is set in the settings. Nothing is worked out unless a box
 is ticked; older albums are processed from their menu. See
-[What Rangée works out of photos](#what-rangée-works-out-of-photos).
+[What rangée works out of photos](#what-rangée-works-out-of-photos).
 
 ### Deleting from the source
 
@@ -241,7 +241,7 @@ one.
 - The tick at the lower right of a photo selects it along with those
   already selected. Once several are selected, a click on another adds it
   and a click on a selected one takes it away. Escape unselects them all.
-- A double click opens the photo: in Rangée, or in the program chosen in
+- A double click opens the photo: in rangée, or in the program chosen in
   the settings.
 
 ### One photo
@@ -255,7 +255,7 @@ bar: Space plays or pauses.
 
 Ctrl+I shows what is known of the selected photos: name, formats, size,
 dates, album, position with a small map, what the camera wrote (camera,
-lens, exposure), what Rangée worked out, and the fields you can fill.
+lens, exposure), what rangée worked out, and the fields you can fill.
 
 ## Sorting photos
 
@@ -292,7 +292,7 @@ together.
    the trash of their album.
 
 The trash button of an album lists what its trash holds, puts photos back
-as they were, and empties it. Emptying the trash is the only way Rangée
+as they were, and empties it. Emptying the trash is the only way rangée
 deletes a photo from the drive.
 
 ### Albums
@@ -303,7 +303,7 @@ trash of the drive. Photos dragged from the list onto an album move there
 with all their files; image files dragged from elsewhere onto an album are
 imported into it.
 
-## What Rangée works out of photos
+## What rangée works out of photos
 
 Three jobs can run on an album. Each is asked for on the Import page, or
 later from the menu of an album.
@@ -331,7 +331,7 @@ Faces are looked for in each photo, and kept to group them by person. See
 ### Describe photos
 
 A model that sees pictures writes a caption (one factual sentence) and up
-to ten keywords for each photo. Rangée holds no such model: it asks
+to ten keywords for each photo. rangée holds no such model: it asks
 [Ollama](https://ollama.com), a separate program that runs models on this
 computer. The settings list the models Ollama holds that can look at a
 picture.
@@ -348,7 +348,7 @@ picture.
 
 - The menu of an album has **Work out**, **Work out again** and **Erase**,
   each with the three jobs. The menu of a photo has the last two.
-- **Erase** takes away what Rangée worked out and keeps what you said: your
+- **Erase** takes away what rangée worked out and keeps what you said: your
   stars, the texts you typed, the faces you named.
 - The right panel has a line for each job: its result, "Not worked out",
   "Waiting to be processed", "Paused", or "Processing" with the time it
@@ -386,7 +386,7 @@ album is looked at again there, and the names of its faces are lost.
 
 ## Places and the map
 
-- When a photo says where it was taken, Rangée asks a place-name service
+- When a photo says where it was taken, rangée asks a place-name service
   for the name of the place, and files the photo under country, city and
   district.
 - The **Map** shows the photos where they were taken. Photos close to each
@@ -398,11 +398,11 @@ album is looked at again there, and the names of its faces are lost.
 - Photos already on the drive that could borrow one are listed under **Can
   borrow**: accept for all or one by one, refuse, or set the position by
   typing coordinates or a place name.
-- Positions are written in Rangée's own files, never in the photos.
+- Positions are written in rangée's own files, never in the photos.
 
 ## Cameras
 
-At import Rangée keeps what each photo says of the camera, the lens, the
+At import rangée keeps what each photo says of the camera, the lens, the
 focal length, the aperture, the exposure time, the ISO and the flash. The
 left panel has a Cameras section: each camera with its photos, which is
 how photos of a phone are told from those of a camera. Under each camera come its lenses. Albums imported
@@ -438,9 +438,9 @@ develops a raw file, edits a photo, or views it.
 What you say of a photo (stars, colour label, title, caption, keywords,
 names of people) is kept in a standard XMP file beside it, which other
 software reads. When another program keeps its own XMP file for a photo,
-the right panel shows what it says, and a setting decides what Rangée does
+the right panel shows what it says, and a setting decides what rangée does
 with it: fill what the photo does not have, let the latest file win, or
-show only. Rangée never writes to the other program's file.
+show only. rangée never writes to the other program's file.
 
 ### Edited copies
 
@@ -457,7 +457,7 @@ edits. Your darktable, its settings and its files are left untouched.
 
 ## Publishing to Immich
 
-Rangée can send photos to an [Immich](https://immich.app/) server of
+rangée can send photos to an [Immich](https://immich.app/) server of
 yours. Nothing is sent unless you press Publish and confirm.
 
 ### Setting it up
@@ -506,7 +506,7 @@ or limited to one album.
 
 ### Health of the working drive
 
-When the drive is opened, then every hour, Rangée reads what the drive
+When the drive is opened, then every hour, rangée reads what the drive
 says of itself and shows it on the drive's card. It warns when the drive
 says it is failing, when it has more damaged areas than before, or when
 its last self-test found a fault, and again before an import onto that
@@ -538,7 +538,7 @@ One name is one album on the whole drive. An album that gains a day, a
 month or a year changes folder by itself. Camera file names are kept.
 
 In each folder, raw files go to a `raw/` subfolder, so that the folder
-itself shows the JPEGs when browsed without Rangée:
+itself shows the JPEGs when browsed without rangée:
 
 ```
 2026/2026-06 Concert Paris/
@@ -550,7 +550,7 @@ itself shows the JPEGs when browsed without Rangée:
         SHA256SUMS
 ```
 
-### Without Rangée
+### Without rangée
 
 Each photo folder carries a hidden `.rangee` folder with its own database
 and a `SHA256SUMS` file. A folder can be checked with no other tool:
@@ -637,16 +637,16 @@ What the photos themselves say, for a whole folder:
 exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 ```
 
-Do not change `folder.db` by hand while Rangée runs. Rangée records what
+Do not change `folder.db` by hand while rangée runs. rangée records what
 it knows there; the photos and the XMP files never depend on it.
 
 The `.rangee` folder at the root of the drive holds an index of all
-folders. It is only a copy: Rangée rebuilds it from the folders when they
+folders. It is only a copy: rangée rebuilds it from the folders when they
 differ.
 
 ## Privacy and the network
 
-Rangée works without a network, with these exceptions:
+rangée works without a network, with these exceptions:
 
 - **Place names.** The positions of photos, rounded to about a kilometre,
   are sent to a place-name service (OpenStreetMap Nominatim by default),
@@ -658,7 +658,7 @@ Rangée works without a network, with these exceptions:
 - **Describing**, only if you set the address of Ollama to another
   computer: photos are then sent there, reduced.
 
-Faces are found by models compiled into Rangée: nothing is sent anywhere
+Faces are found by models compiled into rangée: nothing is sent anywhere
 and nothing is downloaded. No photo is ever sent to name a place or draw a
 map.
 
@@ -693,7 +693,7 @@ map.
 
 ## What works where
 
-Rangée runs on Linux only today. What it can do depends on how it is
+rangée runs on Linux only today. What it can do depends on how it is
 installed.
 
 - **Built from source or installed from the `.deb`**: everything described
@@ -719,4 +719,4 @@ These are planned and not built:
 - Publishing to Wikimedia Commons and Pixelfed.
 - Sorting keywords in a tree.
 - A lens list under each camera.
-- Scripts, and letting an assistant drive Rangée.
+- Scripts, and letting an assistant drive rangée.

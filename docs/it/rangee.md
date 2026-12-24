@@ -1,10 +1,10 @@
-# Rangée
+# rangée
 
 Un solo programma di foto per importare, ordinare, condividere e salvare. Funziona solo sul tuo computer.
 
 ## Indice
 
-- [A che cosa serve Rangée](#a-che-cosa-serve-rangée)
+- [A che cosa serve rangée](#a-che-cosa-serve-rangée)
 - [Le parole usate qui](#le-parole-usate-qui)
 - [Un flusso di lavoro tipico](#un-flusso-di-lavoro-tipico)
 - [Scegliere l'unità di lavoro](#scegliere-lunità-di-lavoro)
@@ -12,7 +12,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Le attività, e uscire mentre sono in corso](#le-attività-e-uscire-mentre-sono-in-corso)
 - [Sfogliare](#sfogliare)
 - [Fare la cernita delle foto](#fare-la-cernita-delle-foto)
-- [Ciò che Rangée calcola dalle foto](#ciò-che-rangée-calcola-dalle-foto)
+- [Ciò che rangée calcola dalle foto](#ciò-che-rangée-calcola-dalle-foto)
 - [Persone](#persone)
 - [I luoghi e la mappa](#i-luoghi-e-la-mappa)
 - [Fotocamere](#fotocamere)
@@ -27,11 +27,11 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Che cosa funziona dove](#che-cosa-funziona-dove)
 - [Non c'è ancora](#non-cè-ancora)
 
-## A che cosa serve Rangée
+## A che cosa serve rangée
 
-![Rangée: da dove vengono le foto, dove sono conservate e con che cosa lavora](overview.svg)
+![rangée: da dove vengono le foto, dove sono conservate e con che cosa lavora](overview.svg)
 
-Rangée è pensato per sostituire Google Foto con qualcosa di tuo: un solo
+rangée è pensato per sostituire Google Foto con qualcosa di tuo: un solo
 programma che importa, ordina, condivide e salva, e che funziona sul tuo
 computer, senza account e senza abbonamento.
 
@@ -41,7 +41,7 @@ ancora fatto. Con l'unità di lavoro, un secondo disco o un NAS, e quello
 spazio altrove, le tue foto seguiranno la regola 3-2-1: tre copie, su due
 tipi di supporto, una delle quali fuori casa.
 
-Rangée prende le foto da una scheda di memoria, da un telefono o da una
+rangée prende le foto da una scheda di memoria, da un telefono o da una
 fotocamera, le mette su un'unità dell'utente, dimostra che ogni copia è
 uguale al suo originale, e poi aiuta a ritrovarle, a farne la cernita e a
 pubblicarle.
@@ -49,12 +49,12 @@ pubblicarle.
 Si basa su poche scelte:
 
 - **Le foto restano dell'utente, e restano leggibili.** Sono file normali
-  in cartelle normali, denominate per data e per album. Non serve Rangée
+  in cartelle normali, denominate per data e per album. Non serve rangée
   per aprire, spostare o controllare qualcosa.
 - **Una copia conta solo quando è dimostrata.** Ogni file viene riletto
-  dall'unità e confrontato con il suo originale prima che Rangée lo dica
+  dall'unità e confrontato con il suo originale prima che rangée lo dica
   importato, e prima che qualcosa venga eliminato dalla scheda.
-- **L'unità è completa da sola.** Tutto ciò che Rangée sa delle foto è
+- **L'unità è completa da sola.** Tutto ciò che rangée sa delle foto è
   conservato sull'unità, accanto a esse. Il computer conserva solo le
   preferenze. Collegando l'unità a un altro computer, vi si ritrova
   tutto.
@@ -64,10 +64,10 @@ Si basa su poche scelte:
   descrizioni vengono calcolati su questo computer. Le eccezioni sono
   indicate in [La riservatezza e la rete](#la-riservatezza-e-la-rete).
 - **Nulla viene eliminato di nascosto.** Le foto vanno in un cestino da cui
-  si possono riprendere; svuotarlo è l'unico modo in cui Rangée elimina una
+  si possono riprendere; svuotarlo è l'unico modo in cui rangée elimina una
   foto.
 
-Rangée è in una fase iniziale: versione 0.1.0, sviluppata e provata su
+rangée è in una fase iniziale: versione 0.1.0, sviluppata e provata su
 Linux.
 
 ## Le parole usate qui
@@ -85,7 +85,7 @@ Linux.
 - **Cestino**: una cartella nascosta in cui le foto tolte aspettano finché
   non lo si svuota.
 - **Attività**: il pannello in fondo alla finestra che mostra ciò che
-  Rangée sta facendo, ha fatto e ha in attesa.
+  rangée sta facendo, ha fatto e ha in attesa.
 
 ## Un flusso di lavoro tipico
 
@@ -96,7 +96,7 @@ Linux.
    album a quelli che vanno insieme.
 3. Premere Importa. Ogni file viene copiato e verificato; poi, se è stato
    chiesto, la scheda viene svuotata di ciò che è stato verificato.
-4. Rangée calcola la qualità delle foto, raggruppa quelle che si
+4. rangée calcola la qualità delle foto, raggruppa quelle che si
    somigliano, trova i volti e può scrivere le didascalie, secondo le
    caselle spuntate nella pagina Importa.
 5. Aprire l'album. Ripiegare le foto simili per vedere solo la migliore di
@@ -104,7 +104,7 @@ Linux.
    quelle brutte per il cestino.
 6. Dare stelle, etichette colore, un titolo, una didascalia e parole
    chiave. Dare un nome alle persone.
-7. Sviluppare i file raw in darktable o in un altro programma; Rangée
+7. Sviluppare i file raw in darktable o in un altro programma; rangée
    mostra la copia modificata.
 8. Pubblicare le foto scelte sul proprio server Immich.
 9. Di tanto in tanto, verificare l'unità: ogni file viene riletto e
@@ -112,10 +112,10 @@ Linux.
 
 ## Scegliere l'unità di lavoro
 
-La pagina iniziale elenca le unità che Rangée conosce, le sorgenti
+La pagina iniziale elenca le unità che rangée conosce, le sorgenti
 collegate e il luogo di pubblicazione, una volta impostato.
 
-- **Scegli l'unità di lavoro** chiede una cartella. Rangée vi crea una
+- **Scegli l'unità di lavoro** chiede una cartella. rangée vi crea una
   cartella nascosta `.rangee` e non cambia nient'altro di ciò che c'è già.
 - L'interruttore sulla scheda di un'unità ne fa l'**unità di lavoro
   attiva**, dove vanno le importazioni. Disattivarlo non cambia nulla
@@ -125,12 +125,12 @@ collegate e il luogo di pubblicazione, una volta impostato.
   rapporti di salute o la rimuovono dall'elenco (nulla viene eliminato
   dall'unità).
 - Una cartella di rete deve prima essere connessa nel gestore di file;
-  Rangée può poi connetterla di nuovo con un clic. È più lenta, e i suoi
-  database possono danneggiarsi se la connessione cade mentre Rangée
+  rangée può poi connetterla di nuovo con un clic. È più lenta, e i suoi
+  database possono danneggiarsi se la connessione cade mentre rangée
   scrive.
-- Mentre lavora su un'unità, Rangée vi lascia un contrassegno con il nome
+- Mentre lavora su un'unità, rangée vi lascia un contrassegno con il nome
   del computer. Un'unità contrassegnata da un altro computer non viene
-  aperta automaticamente: Rangée dice quale computer e da quando, e chiede
+  aperta automaticamente: rangée dice quale computer e da quando, e chiede
   prima di usarla comunque. Così due computer non lavorano sulla stessa
   unità di rete nello stesso momento.
 
@@ -191,7 +191,7 @@ foto**, **Trovare le persone**. La descrizione ha bisogno della prima. Il
 loro stato iniziale si sceglie nelle impostazioni. Nulla viene calcolato
 se una casella non è spuntata; gli album più vecchi vengono elaborati dal
 loro menù. Vedere
-[Ciò che Rangée calcola dalle foto](#ciò-che-rangée-calcola-dalle-foto).
+[Ciò che rangée calcola dalle foto](#ciò-che-rangée-calcola-dalle-foto).
 
 ### Eliminare dalla sorgente
 
@@ -216,7 +216,7 @@ da fare per esso. La coda è conservata sull'unità.
 
 ![La coda degli album da elaborare](queue.svg)
 
-Se si esce mentre un lavoro è in corso, Rangée prima chiede:
+Se si esce mentre un lavoro è in corso, rangée prima chiede:
 
 - **Non uscire.**
 - **Esci e interrompi le attività**: la volta successiva non riprende
@@ -257,7 +257,7 @@ di foto si apre velocemente quanto una piccola.
   già selezionate. Quando ne sono selezionate più d'una, un clic su
   un'altra la aggiunge e un clic su una selezionata la toglie. Esc le
   deseleziona tutte.
-- Un doppio clic apre la foto: in Rangée, o nel programma scelto nelle
+- Un doppio clic apre la foto: in rangée, o nel programma scelto nelle
   impostazioni.
 
 ### Una foto
@@ -272,7 +272,7 @@ la riproduzione o la mette in pausa.
 
 Ctrl+I mostra ciò che si sa delle foto selezionate: nome, formati,
 dimensione, date, album, posizione con una piccola mappa, ciò che ha
-scritto la fotocamera (fotocamera, obiettivo, esposizione), ciò che Rangée
+scritto la fotocamera (fotocamera, obiettivo, esposizione), ciò che rangée
 ha calcolato, e i campi che si possono compilare.
 
 ## Fare la cernita delle foto
@@ -314,7 +314,7 @@ mostra insieme.
 
 Il pulsante del cestino di un album elenca ciò che il cestino contiene,
 rimette le foto dove erano e lo svuota. Svuotare il cestino è l'unico modo
-in cui Rangée elimina una foto dall'unità.
+in cui rangée elimina una foto dall'unità.
 
 ### Album
 
@@ -324,7 +324,7 @@ viene cancellato: la sua cartella passa nel cestino dell'unità. Le foto
 trascinate dall'elenco su un album vi si spostano con tutti i loro file; i
 file di immagine trascinati da altrove su un album vi vengono importati.
 
-## Ciò che Rangée calcola dalle foto
+## Ciò che rangée calcola dalle foto
 
 Su un album si possono eseguire tre lavori. Ciascuno si chiede nella
 pagina Importa, o più tardi dal menù di un album.
@@ -354,7 +354,7 @@ raggrupparli per persona. Vedere [Persone](#persone).
 ### Descrivere le foto
 
 Un modello in grado di vedere le immagini scrive una didascalia (una frase
-fattuale) e fino a dieci parole chiave per ogni foto. Rangée non contiene
+fattuale) e fino a dieci parole chiave per ogni foto. rangée non contiene
 un tale modello: interroga [Ollama](https://ollama.com), un programma
 separato che esegue modelli su questo computer. Le impostazioni elencano i
 modelli di Ollama in grado di guardare un'immagine.
@@ -371,7 +371,7 @@ modelli di Ollama in grado di guardare un'immagine.
 
 - Il menù di un album ha **Calcola**, **Ricalcola** e **Cancella**,
   ciascuno con i tre lavori. Il menù di una foto ha gli ultimi due.
-- **Cancella** toglie ciò che Rangée ha calcolato e conserva ciò che ha
+- **Cancella** toglie ciò che rangée ha calcolato e conserva ciò che ha
   detto l'utente: le sue stelle, i testi digitati, i volti a cui ha dato
   un nome.
 - Il pannello destro ha una riga per ogni lavoro: il suo risultato, «Non
@@ -412,7 +412,7 @@ volti vanno persi.
 
 ## I luoghi e la mappa
 
-- Quando una foto dice dove è stata scattata, Rangée chiede a un servizio
+- Quando una foto dice dove è stata scattata, rangée chiede a un servizio
   di nomi dei luoghi il nome del posto, e archivia la foto sotto paese,
   città e quartiere.
 - La **Mappa** mostra le foto dove sono state scattate. Le foto vicine tra
@@ -426,11 +426,11 @@ volti vanno persi.
   sono elencate sotto **Possono prenderla in prestito**: accettare per
   tutte o una per una, rifiutare, o impostare la posizione digitando
   delle coordinate o un nome di luogo.
-- Le posizioni sono scritte nei file di Rangée, mai nelle foto.
+- Le posizioni sono scritte nei file di rangée, mai nelle foto.
 
 ## Fotocamere
 
-All'importazione Rangée conserva ciò che ogni foto dice della fotocamera,
+All'importazione rangée conserva ciò che ogni foto dice della fotocamera,
 dell'obiettivo, della lunghezza focale, dell'apertura, del tempo di
 esposizione, dell'ISO e del flash. Il pannello sinistro ha una sezione
 Fotocamere: ogni fotocamera con le sue foto, ed è così che le foto di un
@@ -470,9 +470,9 @@ Ciò che si dice di una foto (stelle, etichetta colore, titolo, didascalia,
 parole chiave, nomi delle persone) è conservato in un file XMP standard
 accanto a essa, che altri programmi leggono. Quando un altro programma
 tiene un proprio file XMP per una foto, il pannello destro mostra ciò che
-dice, e un'impostazione decide che cosa ne fa Rangée: completare ciò che
+dice, e un'impostazione decide che cosa ne fa rangée: completare ciò che
 manca alla foto, far prevalere il file più recente, o mostrare soltanto.
-Rangée non scrive mai nel file dell'altro programma.
+rangée non scrive mai nel file dell'altro programma.
 
 ### Copie modificate
 
@@ -491,7 +491,7 @@ le sue impostazioni e i suoi file restano intatti.
 
 ## Pubblicare su Immich
 
-Rangée può inviare delle foto a un proprio server
+rangée può inviare delle foto a un proprio server
 [Immich](https://immich.app/). Nulla viene inviato se non si preme
 Pubblica e non si conferma.
 
@@ -543,7 +543,7 @@ un solo album.
 
 ### Salute dell'unità di lavoro
 
-All'apertura dell'unità, poi ogni ora, Rangée legge ciò che l'unità dice
+All'apertura dell'unità, poi ogni ora, rangée legge ciò che l'unità dice
 di sé e lo mostra sulla scheda dell'unità. Avvisa quando l'unità segnala
 che si sta guastando, quando ha più aree danneggiate di prima, o quando il
 suo ultimo autotest ha rilevato un difetto, e di nuovo prima di
@@ -577,7 +577,7 @@ un mese o un anno cambia cartella da solo. I nomi dei file della
 fotocamera vengono conservati.
 
 In ogni cartella, i file raw vanno in una sottocartella `raw/`, così la
-cartella stessa mostra i JPEG quando la si sfoglia senza Rangée:
+cartella stessa mostra i JPEG quando la si sfoglia senza rangée:
 
 ```
 2026/2026-06 Concert Paris/
@@ -589,7 +589,7 @@ cartella stessa mostra i JPEG quando la si sfoglia senza Rangée:
         SHA256SUMS
 ```
 
-### Senza Rangée
+### Senza rangée
 
 Ogni cartella di foto contiene una cartella nascosta `.rangee` con il
 proprio database e un file `SHA256SUMS`. Una cartella può essere
@@ -677,16 +677,16 @@ Ciò che dicono le foto stesse, per un'intera cartella:
 exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 ```
 
-Non modificare `folder.db` a mano mentre Rangée è in esecuzione. Rangée vi
+Non modificare `folder.db` a mano mentre rangée è in esecuzione. rangée vi
 annota ciò che sa; le foto e i file XMP non ne dipendono mai.
 
 La cartella `.rangee` nella radice dell'unità contiene un indice di tutte
-le cartelle. È solo una copia: Rangée la ricostruisce a partire dalle
+le cartelle. È solo una copia: rangée la ricostruisce a partire dalle
 cartelle quando differiscono.
 
 ## La riservatezza e la rete
 
-Rangée funziona senza rete, con queste eccezioni:
+rangée funziona senza rete, con queste eccezioni:
 
 - **I nomi dei luoghi.** Le posizioni delle foto, arrotondate a circa un
   chilometro, vengono inviate a un servizio di nomi dei luoghi
@@ -700,7 +700,7 @@ Rangée funziona senza rete, con queste eccezioni:
 - **La descrizione**, solo se come indirizzo di Ollama si indica un altro
   computer: le foto vengono allora inviate lì, ridotte.
 
-I volti vengono trovati da modelli compilati dentro Rangée: nulla viene
+I volti vengono trovati da modelli compilati dentro rangée: nulla viene
 inviato da nessuna parte e nulla viene scaricato. Nessuna foto viene mai
 inviata per dare un nome a un luogo o per disegnare una mappa.
 
@@ -737,7 +737,7 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 
 ## Che cosa funziona dove
 
-Oggi Rangée funziona solo su Linux. Ciò che può fare dipende da come è
+Oggi rangée funziona solo su Linux. Ciò che può fare dipende da come è
 installato.
 
 - **Compilato dai sorgenti o installato dal `.deb`**: tutto ciò che è
@@ -765,4 +765,4 @@ Queste funzioni sono previste e non ancora realizzate:
 - La pubblicazione su Wikimedia Commons e Pixelfed.
 - L'ordinamento delle parole chiave in un albero.
 - Un elenco degli obiettivi sotto ogni fotocamera.
-- Gli script, e la possibilità di far guidare Rangée da un assistente.
+- Gli script, e la possibilità di far guidare rangée da un assistente.

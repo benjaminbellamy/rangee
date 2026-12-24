@@ -1,6 +1,6 @@
 //! The keys of the accounts photos are published to, kept in the keyring
 //! of the system: the one of the session outside a sandbox, a file of
-//! Rangée's own that the system unlocks inside one. Never on the drive of
+//! rangée's own that the system unlocks inside one. Never on the drive of
 //! the photos. Every call waits for the keyring, which may ask the user to
 //! unlock it: none is to be made from the thread of the window.
 
@@ -47,7 +47,7 @@ pub fn keep_key(service: &str, key: &str) -> Result<(), String> {
         if key.is_empty() {
             return keyring.delete(&attributes(service)).await;
         }
-        let label = format!("Rangée — {service}");
+        let label = format!("rangée — {service}");
         keyring
             .create_item(&label, &attributes(service), key, true)
             .await

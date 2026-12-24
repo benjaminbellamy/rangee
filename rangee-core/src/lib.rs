@@ -1,4 +1,4 @@
-//! Core of Rangée: scanning cards, verified copy, album and library databases,
+//! Core of rangée: scanning cards, verified copy, album and library databases,
 //! verification. No user interface code lives here.
 
 pub mod albums;
@@ -40,7 +40,7 @@ pub mod xmp;
 
 pub use error::{Error, Result};
 
-/// Timestamps written by Rangée are UTC in this format, so they sort as text.
+/// Timestamps written by rangée are UTC in this format, so they sort as text.
 pub(crate) const TIMESTAMP_FORMAT: &str = "%Y-%m-%dT%H:%M:%SZ";
 
 pub fn now_utc() -> String {

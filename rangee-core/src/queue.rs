@@ -1,4 +1,4 @@
-//! The albums waiting for Rangée to work something out of their photos,
+//! The albums waiting for rangée to work something out of their photos,
 //! kept at the root of the drive: which jobs were asked for each, in which
 //! order the albums are taken, and which are paused. It is on the drive so
 //! that quitting, or unplugging it, loses nothing of what was asked.
@@ -14,7 +14,7 @@ const FILE_NAME: &str = "QUEUE";
 const WAITING: &str = "waiting";
 const PAUSED: &str = "paused";
 
-/// Something Rangée works out of the photos of an album.
+/// Something rangée works out of the photos of an album.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Job {
     /// Sharpness, exposure and contrast with the stars they give, and

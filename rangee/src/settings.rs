@@ -41,7 +41,7 @@ const PUBLISH_WITH_RAW: &str = "publish-with-raw";
 /// The language models write in until the user names another.
 const USUAL_DESCRIBE_LANGUAGE: &str = "English";
 
-/// What Rangée tells with a sound, for who is not looking at it.
+/// What rangée tells with a sound, for who is not looking at it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sound {
     /// An import ended and every file is on the drive: the source drive
@@ -93,7 +93,7 @@ const OTHER_XMP: &str = "other-xmp";
 /// What can be done with a photo in another program.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OpenWith {
-    /// Show it in Rangée itself.
+    /// Show it in rangée itself.
     Here,
     /// Develop its raw file.
     Raw,
@@ -125,7 +125,7 @@ impl OpenWith {
     }
 
     /// Part of the name of the program used until the user chooses one;
-    /// none for what Rangée does itself.
+    /// none for what rangée does itself.
     pub fn usual_program(self) -> Option<&'static str> {
         match self {
             OpenWith::Here => None,
@@ -192,7 +192,7 @@ impl Settings {
     }
 
     /// The working drives removed from the list: a plugged drive that holds
-    /// photos filed by Rangée is listed by itself, unless it is here.
+    /// photos filed by rangée is listed by itself, unless it is here.
     pub fn hidden_drives(&self) -> Vec<PathBuf> {
         self.paths(HIDDEN_DRIVES)
     }
@@ -239,7 +239,7 @@ impl Settings {
         Ok(drawn)
     }
 
-    /// The working drive that was active when Rangée was last used, if one
+    /// The working drive that was active when rangée was last used, if one
     /// was: the one to use again at the next launch.
     pub fn active_drive(&self) -> Option<PathBuf> {
         self.paths(ACTIVE_DRIVE).into_iter().next()

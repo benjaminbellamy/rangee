@@ -1,4 +1,4 @@
-# Dutch translation of Rangée.
+# Dutch translation of rangée.
 msgid ""
 msgstr ""
 "Project-Id-Version: rangee\n"
@@ -236,8 +236,8 @@ msgstr "opnieuw gelezen:"
 msgid "no longer on the drive:"
 msgstr "niet meer op de schijf:"
 
-msgid "not imported by Rangée:"
-msgstr "niet door Rangée geïmporteerd:"
+msgid "not imported by rangée:"
+msgstr "niet door rangée geïmporteerd:"
 
 msgid "MISSING from the drive:"
 msgstr "ONTBREEKT op de schijf:"
@@ -479,8 +479,8 @@ msgstr "PROBLEMEN (zie het Logboek)"
 msgid "already checked"
 msgstr "al gecontroleerd"
 
-msgid "files not imported by Rangée"
-msgstr "bestanden niet door Rangée geïmporteerd"
+msgid "files not imported by rangée"
+msgstr "bestanden niet door rangée geïmporteerd"
 
 msgid "The trash is empty."
 msgstr "De prullenbak is leeg."
@@ -527,8 +527,8 @@ msgstr "Gelezen afbeeldingsmappen:"
 msgid "Ctrl+L puts the cursor in the location field: type an album name, a date such as 2026-08, or a command such as “import”."
 msgstr "Ctrl+L zet de cursor in het locatieveld: typ een albumnaam, een datum zoals 2026-08, of een opdracht zoals “import”."
 
-msgid "An album can be checked without Rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”."
-msgstr "Een album kan zonder Rangée worden gecontroleerd: voer in de verborgen map .rangee “sha256sum -c SHA256SUMS” uit."
+msgid "An album can be checked without rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”."
+msgstr "Een album kan zonder rangée worden gecontroleerd: voer in de verborgen map .rangee “sha256sum -c SHA256SUMS” uit."
 
 msgid "A raw file and its JPEG are one photo: the list shows it once, with its formats."
 msgstr "Een raw-bestand en zijn JPEG zijn één foto: de lijst toont die één keer, met de formaten."
@@ -542,8 +542,8 @@ msgstr "Het selectievakje dat bestanden van de bron verwijdert, kan worden aan- 
 msgid "Verify the drive now and then: every file is read again and compared with its checksum."
 msgstr "Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en met zijn controlesom vergeleken."
 
-msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while Rangée writes."
-msgstr "Dit is een netwerkmap: die is trager, en de databases erin kunnen beschadigd raken als de verbinding wegvalt terwijl Rangée schrijft."
+msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
+msgstr "Dit is een netwerkmap: die is trager, en de databases erin kunnen beschadigd raken als de verbinding wegvalt terwijl rangée schrijft."
 
 msgid "Could not read a picture"
 msgstr "Kon een afbeelding niet lezen"
@@ -563,8 +563,8 @@ msgstr "Het album is leeg. De map ervan wordt naar de prullenbak van de schijf v
 msgid "Warning: this album holds"
 msgstr "Let op: dit album bevat"
 
-msgid "They will be deleted with it: they leave Rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
-msgstr "Ze worden samen met het album verwijderd: ze verlaten Rangée en gaan naar de prullenbak van de schijf (de verborgen map .rangee/trash), waar ze alleen met de hand kunnen worden teruggehaald."
+msgid "They will be deleted with it: they leave rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
+msgstr "Ze worden samen met het album verwijderd: ze verlaten rangée en gaan naar de prullenbak van de schijf (de verborgen map .rangee/trash), waar ze alleen met de hand kunnen worden teruggehaald."
 
 msgid "Left where they were, a photo of that name being there already:"
 msgstr "Gelaten waar ze waren, omdat daar al een foto met die naam staat:"
@@ -749,8 +749,8 @@ msgstr "resterend, klaar rond"
 msgid "already imported"
 msgstr "al geïmporteerd"
 
-msgid "Show in Rangée"
-msgstr "In Rangée tonen"
+msgid "Show in rangée"
+msgstr "In rangée tonen"
 
 msgid "Develop the raw file"
 msgstr "Het raw-bestand ontwikkelen"
@@ -929,8 +929,8 @@ msgstr "De werkschijf kiezen"
 msgid "Verify the drive"
 msgstr "De schijf verifiëren"
 
-msgid "About Rangée"
-msgstr "Over Rangée"
+msgid "About rangée"
+msgstr "Over rangée"
 
 msgid "Quit"
 msgstr "Afsluiten"
@@ -1082,11 +1082,11 @@ msgstr "Licht, donker, of zoals het systeem"
 msgid "Language"
 msgstr "Taal"
 
-msgid "The language Rangée speaks, from its next start"
-msgstr "De taal die Rangée spreekt, vanaf de volgende start"
+msgid "The language rangée speaks, from its next start"
+msgstr "De taal die rangée spreekt, vanaf de volgende start"
 
-msgid "The language applies the next time Rangée starts."
-msgstr "De taal wordt toegepast wanneer Rangée opnieuw wordt gestart."
+msgid "The language applies the next time rangée starts."
+msgstr "De taal wordt toegepast wanneer rangée opnieuw wordt gestart."
 
 msgid "Other software"
 msgstr "Andere software"
@@ -1100,8 +1100,8 @@ msgstr "Het nieuwste bestand wint"
 msgid "Show only, copy nothing"
 msgstr "Alleen tonen, niets kopiëren"
 
-msgid "What Rangée does with what other software wrote about a photo"
-msgstr "Wat Rangée doet met wat andere software over een foto heeft geschreven"
+msgid "What rangée does with what other software wrote about a photo"
+msgstr "Wat rangée doet met wat andere software over een foto heeft geschreven"
 
 msgid "Stars, labels, texts and keywords set in darktable or other software"
 msgstr "Sterren, labels, teksten en trefwoorden die in darktable of andere software zijn ingesteld"
@@ -1130,8 +1130,8 @@ msgstr "Alle albums van de werkschijf opnieuw lezen en de index opnieuw schrijve
 msgid "Rebuild the master database"
 msgstr "De hoofddatabase opnieuw opbouwen"
 
-msgid "The master database is an index of the albums, kept at the root of the drive. Rangée keeps it in step by itself; rebuild it only if it seems wrong."
-msgstr "De hoofddatabase is een index van de albums, bewaard in de hoofdmap van de schijf. Rangée houdt die zelf bij; bouw ze alleen opnieuw op als ze niet lijkt te kloppen."
+msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
+msgstr "De hoofddatabase is een index van de albums, bewaard in de hoofdmap van de schijf. rangée houdt die zelf bij; bouw ze alleen opnieuw op als ze niet lijkt te kloppen."
 
 msgid "Keep the files on the source drive"
 msgstr "De bestanden op de bronschijf bewaren"
@@ -1175,8 +1175,8 @@ msgstr "Het adres van de gebruikelijke dienst, die van OpenStreetMap, terugzette
 msgid "Service asked for place names"
 msgstr "Dienst die om plaatsnamen wordt gevraagd"
 
-msgid "Rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are"
-msgstr "Rangée stuurt de posities van de foto’s op een bronschijf, en van die op de werkschijf, afgerond op ongeveer een kilometer, naar deze dienst, die antwoordt met de naam van elke plaats. Elke plaats wordt één keer opgevraagd: het antwoord wordt op de werkschijf bewaard. Laat dit leeg om niets te versturen. Namen van de standaarddienst zijn"
+msgid "rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are"
+msgstr "rangée stuurt de posities van de foto’s op een bronschijf, en van die op de werkschijf, afgerond op ongeveer een kilometer, naar deze dienst, die antwoordt met de naam van elke plaats. Elke plaats wordt één keer opgevraagd: het antwoord wordt op de werkschijf bewaard. Laat dit leeg om niets te versturen. Namen van de standaarddienst zijn"
 
 msgid "Photos without a position"
 msgstr "Foto’s zonder positie"
@@ -1244,8 +1244,8 @@ msgstr "De taal waarin bijschriften en trefwoorden worden geschreven"
 msgid "Language to write in, by its English name"
 msgstr "Taal om in te schrijven, met de Engelse naam"
 
-msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
-msgstr "De knop Beschrijven boven de foto’s (toets D) vraagt een model dat afbeeldingen kan zien om een bijschrift en trefwoorden voor de geselecteerde foto’s. Rangée heeft zelf niet zo’n model: het vraagt het aan Ollama, een apart programma dat modellen op deze computer uitvoert, en toont de modellen van Ollama die een afbeelding kunnen bekijken. Alleen een leeg bijschrift en lege trefwoorden worden ingevuld; wat u hebt getypt wordt nooit vervangen, en wat een model heeft geschreven wordt opnieuw geschreven wanneer u het opnieuw vraagt. Elke foto wordt verkleind naar het adres hierboven gestuurd: laat het op deze computer staan en geen enkele foto verlaat die; stel het in op een andere computer en de foto’s worden daarheen gestuurd. Een foto duurt seconden tot tientallen seconden."
+msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgstr "De knop Beschrijven boven de foto’s (toets D) vraagt een model dat afbeeldingen kan zien om een bijschrift en trefwoorden voor de geselecteerde foto’s. rangée heeft zelf niet zo’n model: het vraagt het aan Ollama, een apart programma dat modellen op deze computer uitvoert, en toont de modellen van Ollama die een afbeelding kunnen bekijken. Alleen een leeg bijschrift en lege trefwoorden worden ingevuld; wat u hebt getypt wordt nooit vervangen, en wat een model heeft geschreven wordt opnieuw geschreven wanneer u het opnieuw vraagt. Elke foto wordt verkleind naar het adres hierboven gestuurd: laat het op deze computer staan en geen enkele foto verlaat die; stel het in op een andere computer en de foto’s worden daarheen gestuurd. Een foto duurt seconden tot tientallen seconden."
 
 msgid "Publishing"
 msgstr "Publiceren"
@@ -1295,14 +1295,14 @@ msgstr "Leegmaken"
 msgid "Tasks"
 msgstr "Taken"
 
-msgid "Show or hide what Rangée is doing, did, and has waiting"
-msgstr "Tonen of verbergen wat Rangée doet, heeft gedaan en nog te doen heeft"
+msgid "Show or hide what rangée is doing, did, and has waiting"
+msgstr "Tonen of verbergen wat rangée doet, heeft gedaan en nog te doen heeft"
 
 msgid "Log"
 msgstr "Logboek"
 
-msgid "Show or hide what Rangée wrote down as it worked"
-msgstr "Tonen of verbergen wat Rangée tijdens het werk heeft genoteerd"
+msgid "Show or hide what rangée wrote down as it worked"
+msgstr "Tonen of verbergen wat rangée tijdens het werk heeft genoteerd"
 
 msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
 msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en belichting, en foto’s die op elkaar lijken worden gegroepeerd. Het beschrijven van foto’s heeft dit nodig: het vakje blijft aangevinkt zolang “Foto’s beschrijven” aangevinkt is."
@@ -1385,8 +1385,8 @@ msgstr "Kon de instellingen niet opslaan"
 msgid "Connecting to"
 msgstr "Verbinden met"
 
-msgid "not a network folder Rangée can connect"
-msgstr "geen netwerkmap die Rangée kan verbinden"
+msgid "not a network folder rangée can connect"
+msgstr "geen netwerkmap die rangée kan verbinden"
 
 msgid "Connected:"
 msgstr "Verbonden:"
@@ -1454,8 +1454,8 @@ msgstr "Geen voorbeeld"
 msgid "Other EXIF fields"
 msgstr "Andere EXIF-velden"
 
-msgid "Small pictures are no longer read: close Rangée and open it again."
-msgstr "Miniaturen worden niet meer gelezen: sluit Rangée en open het opnieuw."
+msgid "Small pictures are no longer read: close rangée and open it again."
+msgstr "Miniaturen worden niet meer gelezen: sluit rangée en open het opnieuw."
 
 msgid "Place names are turned off in the settings: type coordinates instead"
 msgstr "Plaatsnamen zijn uitgeschakeld in de instellingen: typ in plaats daarvan coördinaten"
@@ -1586,8 +1586,8 @@ msgstr "De taken stoppen vóór het afsluiten…"
 msgid "Quit now"
 msgstr "Nu afsluiten"
 
-msgid "The file or the photo being worked on is finished first, so that nothing is left half written. Rangée then quits by itself."
-msgstr "Het bestand of de foto waaraan wordt gewerkt, wordt eerst afgemaakt, zodat niets half geschreven achterblijft. Daarna sluit Rangée vanzelf af."
+msgid "The file or the photo being worked on is finished first, so that nothing is left half written. rangée then quits by itself."
+msgstr "Het bestand of de foto waaraan wordt gewerkt, wordt eerst afgemaakt, zodat niets half geschreven achterblijft. Daarna sluit rangée vanzelf af."
 
 msgid "nothing was left to import"
 msgstr "er viel niets meer te importeren"
@@ -1769,8 +1769,8 @@ msgstr "Geen"
 msgid "Not measured yet"
 msgstr "Nog niet gemeten"
 
-msgid "Stars by Rangée"
-msgstr "Sterren van Rangée"
+msgid "Stars by rangée"
+msgstr "Sterren van rangée"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Gevonden: de ogen en de glimlach tellen mee in de sterren"
@@ -1808,8 +1808,8 @@ msgstr "Kon geen geluid afspelen"
 msgid "connect this folder in Files first"
 msgstr "verbind deze map eerst in Bestanden"
 
-msgid "Rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
-msgstr "Rangée maakt er een verborgen map .rangee in aan en zet de foto’s die u importeert in mappen Jaar/Maand/Album. Wat al in de map staat wordt niet gewijzigd."
+msgid "rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
+msgstr "rangée maakt er een verborgen map .rangee in aan en zet de foto’s die u importeert in mappen Jaar/Maand/Album. Wat al in de map staat wordt niet gewijzigd."
 
 msgid "Use this folder"
 msgstr "Deze map gebruiken"
@@ -1823,8 +1823,8 @@ msgstr "Toch gebruiken"
 msgid "Another computer is marked as using this working drive"
 msgstr "Een andere computer is gemarkeerd als gebruiker van deze werkschijf"
 
-msgid "If Rangée is still open on this drive there, using it here as well could damage what Rangée keeps on it. If that computer is off, or Rangée stopped there without closing, the drive can be used here."
-msgstr "Als Rangée daar nog op deze schijf geopend is, kan het gebruik hier beschadigen wat Rangée erop bewaart. Als die computer uit staat, of Rangée daar is gestopt zonder af te sluiten, kan de schijf hier worden gebruikt."
+msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
+msgstr "Als rangée daar nog op deze schijf geopend is, kan het gebruik hier beschadigen wat rangée erop bewaart. Als die computer uit staat, of rangée daar is gestopt zonder af te sluiten, kan de schijf hier worden gebruikt."
 
 msgid "marked as in use by another computer; open it from the home page to use it here"
 msgstr "gemarkeerd als in gebruik door een andere computer; open de schijf vanaf de startpagina om die hier te gebruiken"
@@ -1850,8 +1850,8 @@ msgstr "Broncode"
 msgid "One photo software to import, sort, share, back up. Running on your laptop only."
 msgstr "Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer."
 
-msgid "Choose the drive or the folder where Rangée keeps the photos"
-msgstr "De schijf of de map kiezen waar Rangée de foto’s bewaart"
+msgid "Choose the drive or the folder where rangée keeps the photos"
+msgstr "De schijf of de map kiezen waar rangée de foto’s bewaart"
 
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de werkschijf kopiëren"
@@ -1889,11 +1889,11 @@ msgstr "Hiervan importeren"
 msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
 msgstr "Kies eerst de werkschijf: de externe schijf of de map die uw foto’s gaat bevatten."
 
-msgid "Read how Rangée works"
-msgstr "Lezen hoe Rangée werkt"
+msgid "Read how rangée works"
+msgstr "Lezen hoe rangée werkt"
 
-msgid "Choose how Rangée looks and behaves"
-msgstr "Kiezen hoe Rangée eruitziet en zich gedraagt"
+msgid "Choose how rangée looks and behaves"
+msgstr "Kiezen hoe rangée eruitziet en zich gedraagt"
 
 msgid "Publishing place"
 msgstr "Publicatieplaats"
@@ -1937,8 +1937,8 @@ msgstr "Selecteer eerst een foto"
 msgid "Writing annotations"
 msgstr "Annotaties schrijven"
 
-msgid "The trash no longer answers: close Rangée and open it again."
-msgstr "De prullenbak antwoordt niet meer: sluit Rangée en open het opnieuw."
+msgid "The trash no longer answers: close rangée and open it again."
+msgstr "De prullenbak antwoordt niet meer: sluit rangée en open het opnieuw."
 
 msgid "Folders"
 msgstr "Mappen"

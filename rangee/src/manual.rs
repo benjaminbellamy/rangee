@@ -392,7 +392,7 @@ mod tests {
             anchor("Tasks, and quitting while they run"),
             "tasks-and-quitting-while-they-run"
         );
-        assert_eq!(anchor("What Rangée is for"), "what-rangée-is-for");
+        assert_eq!(anchor("What rangée is for"), "what-rangée-is-for");
     }
 
     #[test]

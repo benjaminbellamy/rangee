@@ -12,16 +12,16 @@
 One photo software to import, sort, share, back up. Running on your laptop
 only.
 
-Rangée is meant to replace Google Photos with something you own. It takes
+rangée is meant to replace Google Photos with something you own. It takes
 photos (JPEG, HEIF and raw) and videos out of a memory card, a folder, a
 phone or a camera, files them on a drive of yours, proves every copy, and
 lets you sort, annotate, find and publish them.
 
-![Rangée, what it takes in, where it keeps photos and what it works with](docs/en/overview.svg)
+![rangée, what it takes in, where it keeps photos and what it works with](docs/en/overview.svg)
 
 ## The goal
 
-- **Local first.** Your photos live on a drive of yours. Rangée needs no
+- **Local first.** Your photos live on a drive of yours. rangée needs no
   account, no subscription and no server to file, browse, sort and
   annotate them.
 - **Three copies, two kinds of storage, one elsewhere.** The 3-2-1 rule:
@@ -43,10 +43,10 @@ lets you sort, annotate, find and publish them.
   loses photos without a word. A card is erased only of what is proven
   copied, and a file that changes years later is found.
 - **Why each folder stands alone, with its own database.** So that it
-  outlives Rangée, can be copied anywhere with all that is known of it,
+  outlives rangée, can be copied anywhere with all that is known of it,
   and so that one broken database never loses the whole library.
 - **Why what you say goes in XMP files.** darktable and others read and
-  write them, they stay readable without Rangée, and they travel with the
+  write them, they stay readable without rangée, and they travel with the
   photo.
 - **Why the AI is local only.** Faces of family and friends are private,
   nothing is paid per photo, and it works without a network.
@@ -81,11 +81,11 @@ The interface is in English, French, Spanish, German, Italian and Dutch.
 
 ## Documentation
 
-[docs/en/rangee.md](docs/en/rangee.md) explains what Rangée is for, a
+[docs/en/rangee.md](docs/en/rangee.md) explains what rangée is for, a
 typical workflow, every feature, how photos are filed on the drive, what
 goes over the network, and what works in which package. Its part "Without
-Rangée" lists the commands that read a photo folder with common tools
-(`sha256sum`, `sqlite3`, `exiftool`), no Rangée needed.
+rangée" lists the commands that read a photo folder with common tools
+(`sha256sum`, `sqlite3`, `exiftool`), no rangée needed.
 
 It is also written in [German](docs/de/rangee.md),
 [Spanish](docs/es/rangee.md), [French](docs/fr/rangee.md),
@@ -155,7 +155,7 @@ Flatpak.
 cargo run --release -p rangee
 ```
 
-Options, mostly useful for trying Rangée without touching a real drive:
+Options, mostly useful for trying rangée without touching a real drive:
 
 ```
 rangee [--card FOLDER]... [--library FOLDER]... [--go PLACE]
@@ -182,7 +182,7 @@ sudo apt install ./target/deb/rangee_0.1.0_amd64.deb
 flatpak install --user target/flatpak/rangee.flatpak
 ```
 
-Both fetch by themselves what Rangée needs and the computer lacks: the
+Both fetch by themselves what rangée needs and the computer lacks: the
 `.deb` names the system libraries it uses (GTK, libadwaita, the map library,
 the HEIF library and its HEVC reader), and the Flatpak file says where the
 GNOME runtime is found (Flathub). The face models and all the Rust code are
@@ -222,7 +222,7 @@ is, how wide), so other portraits need these numbers changed.
 
 ## Licence
 
-Rangée is free software, licensed under the GNU General Public License,
+rangée is free software, licensed under the GNU General Public License,
 version 3 or (at your option) any later version. See [LICENSE](LICENSE).
 
 What is compiled into the program is under licences that allow it: the Rust

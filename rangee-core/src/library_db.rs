@@ -80,7 +80,7 @@ const DROP_LATER_TABLES: &str = "DROP TABLE IF EXISTS trashed;
     DROP TABLE IF EXISTS sidecars; DROP TABLE IF EXISTS measures;
     DROP TABLE IF EXISTS described; DROP TABLE IF EXISTS faces;
     DROP TABLE IF EXISTS published; DROP TABLE IF EXISTS how_taken;";
-/// What was measured of each photo that was, and the stars Rangée gives it
+/// What was measured of each photo that was, and the stars rangée gives it
 /// by itself: those compare the photos of a whole album, whose folders may
 /// be several, so that they are worked out here and not in the albums.
 // The clear faces of the photos, as each album keeps them, and where each
@@ -160,7 +160,7 @@ CREATE TABLE measures (
 /// that were exported (`darktable_exported/DSCF1234.jpg`), which are told
 /// apart by their name. Albums do not record them: a sync notes those it
 /// finds on the drive, each with its size and its time then, and whether
-/// what it says was since taken into what Rangée says of the photo.
+/// what it says was since taken into what rangée says of the photo.
 const SIDECARS: &str = "
 CREATE TABLE sidecars (
     album_id INTEGER NOT NULL REFERENCES albums(id),
@@ -393,7 +393,7 @@ impl AlbumTarget {
     }
 
     /// The folder a relative path designates, or `None` when the path is not
-    /// shaped like one of Rangée's.
+    /// shaped like one of rangée's.
     pub fn from_relative_path(path: &str) -> Option<AlbumTarget> {
         let mut parts = path.split('/');
         let (year_name, folder, day) = (parts.next()?, parts.next()?, parts.next());
@@ -417,7 +417,7 @@ impl AlbumTarget {
             None => None,
             Some(text) => {
                 let day = NaiveDate::parse_from_str(text, DAY_FORMAT).ok()?;
-                // Only the exact spelling Rangée writes: the path must lead
+                // Only the exact spelling rangée writes: the path must lead
                 // back to the same folder.
                 if day.format(DAY_FORMAT).to_string() != text {
                     return None;
@@ -451,7 +451,7 @@ impl AlbumTarget {
     /// four parts of its path.
     fn of_wide_album(first: &str, second: &str, month: &str, day: &str) -> Option<AlbumTarget> {
         let found = NaiveDate::parse_from_str(day, DAY_FORMAT).ok()?;
-        // Only the exact spelling Rangée writes, as for any other folder.
+        // Only the exact spelling rangée writes, as for any other folder.
         if found.format(DAY_FORMAT).to_string() != day
             || month != format!("{:04}-{:02}", found.year(), found.month())
         {
@@ -921,7 +921,7 @@ impl Library {
             )
         };
         // The stars of a photo are those it was given, or failing that
-        // those Rangée gives it by itself.
+        // those rangée gives it by itself.
         let shown_stars = format!(
             "COALESCE(NULLIF({}, 0),
                       (SELECT m.stars FROM measures m
@@ -2422,7 +2422,7 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
-    /// The stars Rangée gives by itself to each measured photo of the
+    /// The stars rangée gives by itself to each measured photo of the
     /// drive: the relative path of its album, its name, its stars.
     pub fn automatic_stars(&self) -> Result<Vec<(String, String, u8)>> {
         self.conn
@@ -2664,7 +2664,7 @@ impl Library {
     }
 
     /// The XMP files of other software whose content was not yet taken
-    /// into what Rangée says of their photo, as `(album path, stem, name,
+    /// into what rangée says of their photo, as `(album path, stem, name,
     /// time of the file)`.
     pub(crate) fn other_sidecars_to_take(&self) -> Result<Vec<(String, String, String, i64)>> {
         self.conn
@@ -2909,14 +2909,14 @@ fn insert_file(conn: &Connection, album_id: i64, record: &FileRecord) -> rusqlit
     .map(|_| ())
 }
 
-/// Folders that carry an album database and are where Rangée files
-/// photos. Anything else on the drive is not Rangée's and is left alone.
+/// Folders that carry an album database and are where rangée files
+/// photos. Anything else on the drive is not rangée's and is left alone.
 pub(crate) fn discover_albums(root: &Path) -> Result<Vec<AlbumTarget>> {
     let mut albums = Vec::new();
     for (year_dir, year_name) in visible_subdirs(root)? {
         // The drive may hold much else. Besides year folders, only an
         // album over several years is at its root, and it holds year
-        // folders: nothing else of a folder that is not Rangée's is
+        // folders: nothing else of a folder that is not rangée's is
         // read, nor is a folder that may not be.
         if !is_number(&year_name, 4) {
             let years = match visible_subdirs(&year_dir) {
@@ -2984,7 +2984,7 @@ fn visible_subdirs(dir: &Path) -> Result<Vec<(PathBuf, String)>> {
         if !entry.file_type().map_err(Error::io(&path))?.is_dir() {
             continue;
         }
-        // A folder Rangée did not name can have any name; it is not an album.
+        // A folder rangée did not name can have any name; it is not an album.
         let Some(name) = entry.file_name().to_str().map(str::to_string) else {
             continue;
         };

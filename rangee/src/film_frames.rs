@@ -43,7 +43,7 @@ struct State {
     /// comes. The number tells this reading from the earlier ones.
     reading: Option<(u64, gtk::MediaFile)>,
     readings: u64,
-    /// The films asked for since Rangée was opened: one that gives no frame
+    /// The films asked for since rangée was opened: one that gives no frame
     /// is not tried again at each visit of its album.
     asked: HashSet<PathBuf>,
 }

@@ -1,4 +1,4 @@
-# German translation of Rangée.
+# German translation of rangée.
 msgid ""
 msgstr ""
 "Project-Id-Version: rangee\n"
@@ -236,8 +236,8 @@ msgstr "erneut gelesen:"
 msgid "no longer on the drive:"
 msgstr "nicht mehr auf dem Laufwerk:"
 
-msgid "not imported by Rangée:"
-msgstr "nicht von Rangée importiert:"
+msgid "not imported by rangée:"
+msgstr "nicht von rangée importiert:"
 
 msgid "MISSING from the drive:"
 msgstr "FEHLT auf dem Laufwerk:"
@@ -479,8 +479,8 @@ msgstr "PROBLEME (siehe Protokoll)"
 msgid "already checked"
 msgstr "bereits geprüft"
 
-msgid "files not imported by Rangée"
-msgstr "nicht von Rangée importierte Dateien"
+msgid "files not imported by rangée"
+msgstr "nicht von rangée importierte Dateien"
 
 msgid "The trash is empty."
 msgstr "Der Papierkorb ist leer."
@@ -527,8 +527,8 @@ msgstr "Gelesene Bildordner:"
 msgid "Ctrl+L puts the cursor in the location field: type an album name, a date such as 2026-08, or a command such as “import”."
 msgstr "Strg+L setzt den Cursor in das Adressfeld: Geben Sie einen Albumnamen, ein Datum wie 2026-08 oder einen Befehl wie „import“ ein."
 
-msgid "An album can be checked without Rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”."
-msgstr "Ein Album lässt sich ohne Rangée prüfen: Führen Sie in seinem versteckten Ordner .rangee „sha256sum -c SHA256SUMS“ aus."
+msgid "An album can be checked without rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”."
+msgstr "Ein Album lässt sich ohne rangée prüfen: Führen Sie in seinem versteckten Ordner .rangee „sha256sum -c SHA256SUMS“ aus."
 
 msgid "A raw file and its JPEG are one photo: the list shows it once, with its formats."
 msgstr "Eine Rohdatei und ihr JPEG sind ein Foto: Die Liste zeigt es einmal, mit seinen Formaten."
@@ -542,8 +542,8 @@ msgstr "Das Ankreuzfeld, das Dateien vom Ursprung löscht, kann bis zum Ende des
 msgid "Verify the drive now and then: every file is read again and compared with its checksum."
 msgstr "Überprüfen Sie das Laufwerk von Zeit zu Zeit: Jede Datei wird erneut gelesen und mit ihrer Prüfsumme verglichen."
 
-msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while Rangée writes."
-msgstr "Dies ist ein Netzwerkordner: Er ist langsamer, und seine Datenbanken können beschädigt werden, wenn die Verbindung abbricht, während Rangée schreibt."
+msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
+msgstr "Dies ist ein Netzwerkordner: Er ist langsamer, und seine Datenbanken können beschädigt werden, wenn die Verbindung abbricht, während rangée schreibt."
 
 msgid "Could not read a picture"
 msgstr "Ein Bild konnte nicht gelesen werden"
@@ -563,8 +563,8 @@ msgstr "Das Album ist leer. Sein Ordner wird in den Papierkorb des Laufwerks ver
 msgid "Warning: this album holds"
 msgstr "Achtung: Dieses Album enthält"
 
-msgid "They will be deleted with it: they leave Rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
-msgstr "Sie werden mit ihm gelöscht: Sie verlassen Rangée und kommen in den Papierkorb des Laufwerks (den versteckten Ordner .rangee/trash), aus dem sie nur von Hand zurückgeholt werden können."
+msgid "They will be deleted with it: they leave rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
+msgstr "Sie werden mit ihm gelöscht: Sie verlassen rangée und kommen in den Papierkorb des Laufwerks (den versteckten Ordner .rangee/trash), aus dem sie nur von Hand zurückgeholt werden können."
 
 msgid "Left where they were, a photo of that name being there already:"
 msgstr "Dort belassen, wo sie waren, da es dort bereits ein Foto dieses Namens gibt:"
@@ -749,8 +749,8 @@ msgstr "verbleibend, endet gegen"
 msgid "already imported"
 msgstr "bereits importiert"
 
-msgid "Show in Rangée"
-msgstr "In Rangée anzeigen"
+msgid "Show in rangée"
+msgstr "In rangée anzeigen"
 
 msgid "Develop the raw file"
 msgstr "Rohdatei entwickeln"
@@ -929,8 +929,8 @@ msgstr "Arbeitslaufwerk wählen"
 msgid "Verify the drive"
 msgstr "Laufwerk überprüfen"
 
-msgid "About Rangée"
-msgstr "Info zu Rangée"
+msgid "About rangée"
+msgstr "Info zu rangée"
 
 msgid "Quit"
 msgstr "Beenden"
@@ -1082,11 +1082,11 @@ msgstr "Hell, dunkel oder wie das System"
 msgid "Language"
 msgstr "Sprache"
 
-msgid "The language Rangée speaks, from its next start"
-msgstr "Die Sprache, die Rangée ab dem nächsten Start spricht"
+msgid "The language rangée speaks, from its next start"
+msgstr "Die Sprache, die rangée ab dem nächsten Start spricht"
 
-msgid "The language applies the next time Rangée starts."
-msgstr "Die Sprache gilt ab dem nächsten Start von Rangée."
+msgid "The language applies the next time rangée starts."
+msgstr "Die Sprache gilt ab dem nächsten Start von rangée."
 
 msgid "Other software"
 msgstr "Andere Software"
@@ -1100,8 +1100,8 @@ msgstr "Die neueste Datei gewinnt"
 msgid "Show only, copy nothing"
 msgstr "Nur anzeigen, nichts kopieren"
 
-msgid "What Rangée does with what other software wrote about a photo"
-msgstr "Was Rangée mit dem macht, was andere Software über ein Foto geschrieben hat"
+msgid "What rangée does with what other software wrote about a photo"
+msgstr "Was rangée mit dem macht, was andere Software über ein Foto geschrieben hat"
 
 msgid "Stars, labels, texts and keywords set in darktable or other software"
 msgstr "Sterne, Markierungen, Texte und Stichwörter, die in darktable oder anderer Software vergeben wurden"
@@ -1130,8 +1130,8 @@ msgstr "Alle Alben des Arbeitslaufwerks erneut lesen und seinen Index neu schrei
 msgid "Rebuild the master database"
 msgstr "Hauptdatenbank neu aufbauen"
 
-msgid "The master database is an index of the albums, kept at the root of the drive. Rangée keeps it in step by itself; rebuild it only if it seems wrong."
-msgstr "Die Hauptdatenbank ist ein Index der Alben im Wurzelverzeichnis des Laufwerks. Rangée hält sie selbst aktuell; bauen Sie sie nur neu auf, wenn sie falsch erscheint."
+msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
+msgstr "Die Hauptdatenbank ist ein Index der Alben im Wurzelverzeichnis des Laufwerks. rangée hält sie selbst aktuell; bauen Sie sie nur neu auf, wenn sie falsch erscheint."
 
 msgid "Keep the files on the source drive"
 msgstr "Dateien auf dem Quelllaufwerk behalten"
@@ -1175,8 +1175,8 @@ msgstr "Die Adresse des üblichen Dienstes von OpenStreetMap wieder eintragen"
 msgid "Service asked for place names"
 msgstr "Für Ortsnamen befragter Dienst"
 
-msgid "Rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are"
-msgstr "Rangée sendet die Positionen der Fotos eines Quelllaufwerks und der Fotos auf dem Arbeitslaufwerk, auf etwa einen Kilometer gerundet, an diesen Dienst, der mit dem Namen jedes Ortes antwortet. Jeder Ort wird nur einmal abgefragt: Die Antwort wird auf dem Arbeitslaufwerk aufbewahrt. Lassen Sie das Feld leer, um nichts zu senden. Die Namen des Standarddienstes sind"
+msgid "rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are"
+msgstr "rangée sendet die Positionen der Fotos eines Quelllaufwerks und der Fotos auf dem Arbeitslaufwerk, auf etwa einen Kilometer gerundet, an diesen Dienst, der mit dem Namen jedes Ortes antwortet. Jeder Ort wird nur einmal abgefragt: Die Antwort wird auf dem Arbeitslaufwerk aufbewahrt. Lassen Sie das Feld leer, um nichts zu senden. Die Namen des Standarddienstes sind"
 
 msgid "Photos without a position"
 msgstr "Fotos ohne Position"
@@ -1244,8 +1244,8 @@ msgstr "Die Sprache, in der Bildunterschriften und Stichwörter geschrieben werd
 msgid "Language to write in, by its English name"
 msgstr "Sprache, in der geschrieben wird, mit ihrem englischen Namen"
 
-msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
-msgstr "Die Schaltfläche Beschreiben über den Fotos (Taste D) bittet ein Modell, das Bilder sieht, um eine Bildunterschrift und Stichwörter für die ausgewählten Fotos. Rangée enthält kein solches Modell: Es fragt Ollama, ein eigenständiges Programm, das Modelle auf diesem Rechner ausführt, und listet die Modelle von Ollama auf, die ein Bild ansehen können. Nur eine leere Bildunterschrift und leere Stichwörter werden ausgefüllt; was Sie eingegeben haben, wird nie ersetzt, und was ein Modell geschrieben hat, wird neu geschrieben, wenn Sie erneut fragen. Jedes Foto wird verkleinert an die obige Adresse gesendet: Belassen Sie sie auf diesem Rechner, und kein Foto verlässt ihn; stellen Sie sie auf einen anderen Rechner ein, und die Fotos werden dorthin gesendet. Ein Foto dauert Sekunden bis einige Dutzend Sekunden."
+msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgstr "Die Schaltfläche Beschreiben über den Fotos (Taste D) bittet ein Modell, das Bilder sieht, um eine Bildunterschrift und Stichwörter für die ausgewählten Fotos. rangée enthält kein solches Modell: Es fragt Ollama, ein eigenständiges Programm, das Modelle auf diesem Rechner ausführt, und listet die Modelle von Ollama auf, die ein Bild ansehen können. Nur eine leere Bildunterschrift und leere Stichwörter werden ausgefüllt; was Sie eingegeben haben, wird nie ersetzt, und was ein Modell geschrieben hat, wird neu geschrieben, wenn Sie erneut fragen. Jedes Foto wird verkleinert an die obige Adresse gesendet: Belassen Sie sie auf diesem Rechner, und kein Foto verlässt ihn; stellen Sie sie auf einen anderen Rechner ein, und die Fotos werden dorthin gesendet. Ein Foto dauert Sekunden bis einige Dutzend Sekunden."
 
 msgid "Publishing"
 msgstr "Veröffentlichung"
@@ -1295,14 +1295,14 @@ msgstr "Leeren"
 msgid "Tasks"
 msgstr "Aufgaben"
 
-msgid "Show or hide what Rangée is doing, did, and has waiting"
-msgstr "Anzeigen oder verbergen, was Rangée gerade tut, getan hat und noch vorhat"
+msgid "Show or hide what rangée is doing, did, and has waiting"
+msgstr "Anzeigen oder verbergen, was rangée gerade tut, getan hat und noch vorhat"
 
 msgid "Log"
 msgstr "Protokoll"
 
-msgid "Show or hide what Rangée wrote down as it worked"
-msgstr "Anzeigen oder verbergen, was Rangée bei der Arbeit notiert hat"
+msgid "Show or hide what rangée wrote down as it worked"
+msgstr "Anzeigen oder verbergen, was rangée bei der Arbeit notiert hat"
 
 msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
 msgstr "Nach dem Import erhalten Fotos Sterne nach Schärfe und Belichtung, und ähnliche werden zusammengefasst. Das Beschreiben der Fotos braucht dies: Das Feld bleibt angehakt, solange „Fotos beschreiben“ angehakt ist."
@@ -1385,8 +1385,8 @@ msgstr "Einstellungen konnten nicht gespeichert werden"
 msgid "Connecting to"
 msgstr "Verbindung wird hergestellt mit"
 
-msgid "not a network folder Rangée can connect"
-msgstr "kein Netzwerkordner, den Rangée verbinden kann"
+msgid "not a network folder rangée can connect"
+msgstr "kein Netzwerkordner, den rangée verbinden kann"
 
 msgid "Connected:"
 msgstr "Verbunden:"
@@ -1454,8 +1454,8 @@ msgstr "Keine Vorschau"
 msgid "Other EXIF fields"
 msgstr "Weitere EXIF-Felder"
 
-msgid "Small pictures are no longer read: close Rangée and open it again."
-msgstr "Vorschaubilder werden nicht mehr gelesen: Schließen Sie Rangée und öffnen Sie es erneut."
+msgid "Small pictures are no longer read: close rangée and open it again."
+msgstr "Vorschaubilder werden nicht mehr gelesen: Schließen Sie rangée und öffnen Sie es erneut."
 
 msgid "Place names are turned off in the settings: type coordinates instead"
 msgstr "Ortsnamen sind in den Einstellungen ausgeschaltet: Geben Sie stattdessen Koordinaten ein"
@@ -1586,8 +1586,8 @@ msgstr "Aufgaben werden vor dem Beenden angehalten…"
 msgid "Quit now"
 msgstr "Jetzt beenden"
 
-msgid "The file or the photo being worked on is finished first, so that nothing is left half written. Rangée then quits by itself."
-msgstr "Die Datei oder das Foto, das gerade bearbeitet wird, wird zuerst fertiggestellt, damit nichts halb geschrieben zurückbleibt. Rangée beendet sich dann von selbst."
+msgid "The file or the photo being worked on is finished first, so that nothing is left half written. rangée then quits by itself."
+msgstr "Die Datei oder das Foto, das gerade bearbeitet wird, wird zuerst fertiggestellt, damit nichts halb geschrieben zurückbleibt. rangée beendet sich dann von selbst."
 
 msgid "nothing was left to import"
 msgstr "es war nichts mehr zu importieren"
@@ -1769,8 +1769,8 @@ msgstr "Keine"
 msgid "Not measured yet"
 msgstr "Noch nicht gemessen"
 
-msgid "Stars by Rangée"
-msgstr "Sterne von Rangée"
+msgid "Stars by rangée"
+msgstr "Sterne von rangée"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Gefunden: Augen und Lächeln zählen bei den Sternen mit"
@@ -1808,8 +1808,8 @@ msgstr "Ein Ton konnte nicht abgespielt werden"
 msgid "connect this folder in Files first"
 msgstr "verbinden Sie diesen Ordner zuerst in Dateien"
 
-msgid "Rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
-msgstr "Rangée legt darin einen versteckten Ordner .rangee an und legt die Fotos, die Sie importieren, in Ordnern Jahr/Monat/Album ab. Nichts, was bereits im Ordner ist, wird geändert."
+msgid "rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
+msgstr "rangée legt darin einen versteckten Ordner .rangee an und legt die Fotos, die Sie importieren, in Ordnern Jahr/Monat/Album ab. Nichts, was bereits im Ordner ist, wird geändert."
 
 msgid "Use this folder"
 msgstr "Diesen Ordner verwenden"
@@ -1823,8 +1823,8 @@ msgstr "Trotzdem verwenden"
 msgid "Another computer is marked as using this working drive"
 msgstr "Ein anderer Rechner ist als Nutzer dieses Arbeitslaufwerks vermerkt"
 
-msgid "If Rangée is still open on this drive there, using it here as well could damage what Rangée keeps on it. If that computer is off, or Rangée stopped there without closing, the drive can be used here."
-msgstr "Wenn Rangée dort noch auf diesem Laufwerk geöffnet ist, könnte die gleichzeitige Verwendung hier beschädigen, was Rangée darauf aufbewahrt. Wenn jener Rechner ausgeschaltet ist oder Rangée dort ohne Schließen beendet wurde, kann das Laufwerk hier verwendet werden."
+msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
+msgstr "Wenn rangée dort noch auf diesem Laufwerk geöffnet ist, könnte die gleichzeitige Verwendung hier beschädigen, was rangée darauf aufbewahrt. Wenn jener Rechner ausgeschaltet ist oder rangée dort ohne Schließen beendet wurde, kann das Laufwerk hier verwendet werden."
 
 msgid "marked as in use by another computer; open it from the home page to use it here"
 msgstr "als von einem anderen Rechner verwendet vermerkt; öffnen Sie es von der Startseite aus, um es hier zu verwenden"
@@ -1850,8 +1850,8 @@ msgstr "Quellcode"
 msgid "One photo software to import, sort, share, back up. Running on your laptop only."
 msgstr "Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie läuft nur auf Ihrem Rechner."
 
-msgid "Choose the drive or the folder where Rangée keeps the photos"
-msgstr "Das Laufwerk oder den Ordner wählen, in dem Rangée die Fotos aufbewahrt"
+msgid "Choose the drive or the folder where rangée keeps the photos"
+msgstr "Das Laufwerk oder den Ordner wählen, in dem rangée die Fotos aufbewahrt"
 
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Fotos von einer Karte, einem Telefon, einer Kamera oder aus einem Ordner auf das Arbeitslaufwerk kopieren"
@@ -1889,11 +1889,11 @@ msgstr "Davon importieren"
 msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
 msgstr "Wählen Sie zunächst das Arbeitslaufwerk: die externe Festplatte oder den Ordner, der Ihre Fotos enthalten wird."
 
-msgid "Read how Rangée works"
-msgstr "Lesen, wie Rangée funktioniert"
+msgid "Read how rangée works"
+msgstr "Lesen, wie rangée funktioniert"
 
-msgid "Choose how Rangée looks and behaves"
-msgstr "Wählen, wie Rangée aussieht und sich verhält"
+msgid "Choose how rangée looks and behaves"
+msgstr "Wählen, wie rangée aussieht und sich verhält"
 
 msgid "Publishing place"
 msgstr "Veröffentlichungsort"
@@ -1937,8 +1937,8 @@ msgstr "Wählen Sie zuerst ein Foto aus"
 msgid "Writing annotations"
 msgstr "Anmerkungen werden geschrieben"
 
-msgid "The trash no longer answers: close Rangée and open it again."
-msgstr "Der Papierkorb antwortet nicht mehr: Schließen Sie Rangée und öffnen Sie es erneut."
+msgid "The trash no longer answers: close rangée and open it again."
+msgstr "Der Papierkorb antwortet nicht mehr: Schließen Sie rangée und öffnen Sie es erneut."
 
 msgid "Folders"
 msgstr "Ordner"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gathers, in the folder given first, the licence of everything that is
-compiled into Rangée and is not Rangée's own: each Rust package, with the
+compiled into rangée and is not rangée's own: each Rust package, with the
 licence files it carries, and the face models. Arguments after the folder
 are passed to cargo (the Flatpak build reads the packages from a copy).
 
@@ -50,7 +50,7 @@ for package in sorted(
     (packages[id] for id in built_from), key=lambda package: package["name"]
 ):
     if package["source"] is None:
-        continue  # Rangée itself.
+        continue  # rangée itself.
     name = f"{package['name']}-{package['version']}"
     if not package["license"] and not package["license_file"]:
         sys.exit(f"{name} states no licence")

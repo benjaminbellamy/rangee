@@ -338,7 +338,7 @@ fn files_brought_across_are_the_same_there_and_nothing_is_left_to_bring() {
     // The copy they came from was only read.
     assert_eq!(snapshot(&here), before);
     assert!(compare(&here, &there).unwrap().is_empty());
-    // The other copy opens with them, as Rangée opens any drive.
+    // The other copy opens with them, as rangée opens any drive.
     let mut library = Library::open_or_create(&there).unwrap();
     library.sync().unwrap();
     assert_eq!(library.photos_in_album(TOUR).unwrap().len(), 3);

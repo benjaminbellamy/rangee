@@ -454,7 +454,7 @@ pub fn has_folder_db(album_dir: &Path) -> bool {
 impl FolderDb {
     /// Opens the album's database to read it only: nothing is created and
     /// nothing is brought up to date, so a database written by an earlier
-    /// Rangée is refused.
+    /// rangée is refused.
     pub fn open_read_only(album_dir: &Path) -> Result<FolderDb> {
         let db_path = album_dir.join(RANGEE_DIR).join(DB_NAME);
         let conn =

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>fr.benjaminbellamy.rangee</id>
-  <name>Rangée</name>
+  <name>rangée</name>
   <summary>Import, sort, share and back up your photos, on your laptop only</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
@@ -10,7 +10,7 @@
   </developer>
   <description>
     <p>
-      Rangée copies photos (JPEG and raw) from a memory card, or from any
+      rangée copies photos (JPEG and raw) from a memory card, or from any
       folder, to a working drive, checks every copy against its original, and
       lets you browse what the drive holds.
     </p>

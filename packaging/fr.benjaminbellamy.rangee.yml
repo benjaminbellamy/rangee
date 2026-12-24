@@ -1,4 +1,4 @@
-# Flatpak of Rangée, built from this folder without the network: the crates
+# Flatpak of rangée, built from this folder without the network: the crates
 # are vendored first. Use packaging/build-flatpak.sh.
 app-id: fr.benjaminbellamy.rangee
 runtime: org.gnome.Platform

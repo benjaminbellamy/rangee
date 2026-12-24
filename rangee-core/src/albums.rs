@@ -125,7 +125,7 @@ fn move_files(files: &[FileRecord], from_dir: &Path, to_dir: &Path) -> Result<()
     Ok(())
 }
 
-/// What Rangée does with what the XMP file of other software, such as
+/// What rangée does with what the XMP file of other software, such as
 /// darktable's, says of a photo.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OtherSidecarRule {
@@ -139,8 +139,8 @@ pub enum OtherSidecarRule {
 }
 
 /// What a photo takes from the XMP file of other software, by the rule:
-/// `said` and `other` are what Rangée and that file say of it, and the
-/// times are those of the two files (`None` when Rangée has none).
+/// `said` and `other` are what rangée and that file say of it, and the
+/// times are those of the two files (`None` when rangée has none).
 /// What the other file leaves empty never takes anything away.
 pub fn taken_from_other(
     rule: OtherSidecarRule,
@@ -607,7 +607,7 @@ impl Library {
         self.refresh_album(album)
     }
 
-    /// Takes into what Rangée says of photos what the XMP files of other
+    /// Takes into what rangée says of photos what the XMP files of other
     /// software say of them, by the rule, for the files that are new or
     /// changed since they were last taken. Returns how many photos
     /// changed, and the files that could not be read.
@@ -845,7 +845,7 @@ impl Library {
     }
 
     /// Deletes for good the photos in the trash of a folder. This is the
-    /// only place where Rangée deletes photos from the drive.
+    /// only place where rangée deletes photos from the drive.
     pub fn empty_trash(&mut self, album: &AlbumTarget) -> Result<Emptied> {
         let album_dir = self.existing_album_dir(album)?;
         let trash_dir = album_dir.join(RANGEE_DIR).join(folder_db::TRASH_DIR);

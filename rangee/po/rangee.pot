@@ -230,7 +230,7 @@ msgstr ""
 msgid "no longer on the drive:"
 msgstr ""
 
-msgid "not imported by Rangée:"
+msgid "not imported by rangée:"
 msgstr ""
 
 msgid "MISSING from the drive:"
@@ -473,7 +473,7 @@ msgstr ""
 msgid "already checked"
 msgstr ""
 
-msgid "files not imported by Rangée"
+msgid "files not imported by rangée"
 msgstr ""
 
 msgid "The trash is empty."
@@ -521,7 +521,7 @@ msgstr ""
 msgid "Ctrl+L puts the cursor in the location field: type an album name, a date such as 2026-08, or a command such as “import”."
 msgstr ""
 
-msgid "An album can be checked without Rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”."
+msgid "An album can be checked without rangée: in its hidden .rangee folder, run “sha256sum -c SHA256SUMS”."
 msgstr ""
 
 msgid "A raw file and its JPEG are one photo: the list shows it once, with its formats."
@@ -536,7 +536,7 @@ msgstr ""
 msgid "Verify the drive now and then: every file is read again and compared with its checksum."
 msgstr ""
 
-msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while Rangée writes."
+msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
 msgstr ""
 
 msgid "Could not read a picture"
@@ -557,7 +557,7 @@ msgstr ""
 msgid "Warning: this album holds"
 msgstr ""
 
-msgid "They will be deleted with it: they leave Rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
+msgid "They will be deleted with it: they leave rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
 msgstr ""
 
 msgid "Left where they were, a photo of that name being there already:"
@@ -743,7 +743,7 @@ msgstr ""
 msgid "already imported"
 msgstr ""
 
-msgid "Show in Rangée"
+msgid "Show in rangée"
 msgstr ""
 
 msgid "Develop the raw file"
@@ -923,7 +923,7 @@ msgstr ""
 msgid "Verify the drive"
 msgstr ""
 
-msgid "About Rangée"
+msgid "About rangée"
 msgstr ""
 
 msgid "Quit"
@@ -1076,10 +1076,10 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-msgid "The language Rangée speaks, from its next start"
+msgid "The language rangée speaks, from its next start"
 msgstr ""
 
-msgid "The language applies the next time Rangée starts."
+msgid "The language applies the next time rangée starts."
 msgstr ""
 
 msgid "Other software"
@@ -1094,7 +1094,7 @@ msgstr ""
 msgid "Show only, copy nothing"
 msgstr ""
 
-msgid "What Rangée does with what other software wrote about a photo"
+msgid "What rangée does with what other software wrote about a photo"
 msgstr ""
 
 msgid "Stars, labels, texts and keywords set in darktable or other software"
@@ -1124,7 +1124,7 @@ msgstr ""
 msgid "Rebuild the master database"
 msgstr ""
 
-msgid "The master database is an index of the albums, kept at the root of the drive. Rangée keeps it in step by itself; rebuild it only if it seems wrong."
+msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr ""
 
 msgid "Keep the files on the source drive"
@@ -1169,7 +1169,7 @@ msgstr ""
 msgid "Service asked for place names"
 msgstr ""
 
-msgid "Rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are"
+msgid "rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are"
 msgstr ""
 
 msgid "Photos without a position"
@@ -1238,7 +1238,7 @@ msgstr ""
 msgid "Language to write in, by its English name"
 msgstr ""
 
-msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. Rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
 msgstr ""
 
 msgid "Publishing"
@@ -1289,13 +1289,13 @@ msgstr ""
 msgid "Tasks"
 msgstr ""
 
-msgid "Show or hide what Rangée is doing, did, and has waiting"
+msgid "Show or hide what rangée is doing, did, and has waiting"
 msgstr ""
 
 msgid "Log"
 msgstr ""
 
-msgid "Show or hide what Rangée wrote down as it worked"
+msgid "Show or hide what rangée wrote down as it worked"
 msgstr ""
 
 msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
@@ -1379,7 +1379,7 @@ msgstr ""
 msgid "Connecting to"
 msgstr ""
 
-msgid "not a network folder Rangée can connect"
+msgid "not a network folder rangée can connect"
 msgstr ""
 
 msgid "Connected:"
@@ -1448,7 +1448,7 @@ msgstr ""
 msgid "Other EXIF fields"
 msgstr ""
 
-msgid "Small pictures are no longer read: close Rangée and open it again."
+msgid "Small pictures are no longer read: close rangée and open it again."
 msgstr ""
 
 msgid "Place names are turned off in the settings: type coordinates instead"
@@ -1580,7 +1580,7 @@ msgstr ""
 msgid "Quit now"
 msgstr ""
 
-msgid "The file or the photo being worked on is finished first, so that nothing is left half written. Rangée then quits by itself."
+msgid "The file or the photo being worked on is finished first, so that nothing is left half written. rangée then quits by itself."
 msgstr ""
 
 msgid "nothing was left to import"
@@ -1763,7 +1763,7 @@ msgstr ""
 msgid "Not measured yet"
 msgstr ""
 
-msgid "Stars by Rangée"
+msgid "Stars by rangée"
 msgstr ""
 
 msgid "Found: its eyes and its smile count in the stars"
@@ -1802,7 +1802,7 @@ msgstr ""
 msgid "connect this folder in Files first"
 msgstr ""
 
-msgid "Rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
+msgid "rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
 msgstr ""
 
 msgid "Use this folder"
@@ -1817,7 +1817,7 @@ msgstr ""
 msgid "Another computer is marked as using this working drive"
 msgstr ""
 
-msgid "If Rangée is still open on this drive there, using it here as well could damage what Rangée keeps on it. If that computer is off, or Rangée stopped there without closing, the drive can be used here."
+msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
 msgstr ""
 
 msgid "marked as in use by another computer; open it from the home page to use it here"
@@ -1844,7 +1844,7 @@ msgstr ""
 msgid "One photo software to import, sort, share, back up. Running on your laptop only."
 msgstr ""
 
-msgid "Choose the drive or the folder where Rangée keeps the photos"
+msgid "Choose the drive or the folder where rangée keeps the photos"
 msgstr ""
 
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
@@ -1883,10 +1883,10 @@ msgstr ""
 msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
 msgstr ""
 
-msgid "Read how Rangée works"
+msgid "Read how rangée works"
 msgstr ""
 
-msgid "Choose how Rangée looks and behaves"
+msgid "Choose how rangée looks and behaves"
 msgstr ""
 
 msgid "Publishing place"
@@ -1931,7 +1931,7 @@ msgstr ""
 msgid "Writing annotations"
 msgstr ""
 
-msgid "The trash no longer answers: close Rangée and open it again."
+msgid "The trash no longer answers: close rangée and open it again."
 msgstr ""
 
 msgid "Folders"

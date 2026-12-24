@@ -133,7 +133,7 @@ impl ThumbStore {
 }
 
 /// The small picture of a photo file, as an upright JPEG; `None` for a file
-/// that holds no picture Rangée can read (a video, a raw file without an
+/// that holds no picture rangée can read (a video, a raw file without an
 /// embedded JPEG).
 pub fn make_thumbnail(path: &Path) -> Result<Option<Vec<u8>>> {
     let unreadable = |reason: String| Error::Picture {
@@ -147,7 +147,7 @@ pub fn make_thumbnail(path: &Path) -> Result<Option<Vec<u8>>> {
 }
 
 /// The picture of a photo file, upright, its longer side no more than
-/// `edge` pixels; `None` for a file that holds no picture Rangée can read.
+/// `edge` pixels; `None` for a file that holds no picture rangée can read.
 pub(crate) fn picture_within(path: &Path, edge: u32) -> Result<Option<Pixels>> {
     let name = path.file_name().and_then(|name| name.to_str());
     let (picture, orientation) = if name.map(Kind::of) == Some(Kind::Heif) {

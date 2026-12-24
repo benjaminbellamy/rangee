@@ -41,7 +41,7 @@ fn is_year_or_month(name: &str) -> bool {
 }
 
 /// The folder, inside a photo folder, that holds its raw files: they stay
-/// out of the way of whoever browses the JPEGs without Rangée.
+/// out of the way of whoever browses the JPEGs without rangée.
 pub const RAW_DIR: &str = "raw";
 
 /// The folders, inside a photo folder, where the copies other software

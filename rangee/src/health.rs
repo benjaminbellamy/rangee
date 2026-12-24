@@ -54,7 +54,7 @@ const SMARTCTL: [&str; 4] = [
     "/usr/local/sbin/smartctl",
 ];
 
-/// Whether Rangée runs closed in a Flatpak, from where no program can be
+/// Whether rangée runs closed in a Flatpak, from where no program can be
 /// run as administrator.
 pub fn sandboxed() -> bool {
     Path::new("/.flatpak-info").exists()

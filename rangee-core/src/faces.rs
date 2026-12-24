@@ -1,4 +1,4 @@
-//! What Rangée measures of the main face of a photo: how sharp its eyes
+//! What rangée measures of the main face of a photo: how sharp its eyes
 //! are, how open, and how wide its smile; and what tells each clear face
 //! of a photo from those of other people. Faces and 478 points of each
 //! are found by two models of Google's MediaPipe, and told apart by

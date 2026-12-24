@@ -1,10 +1,10 @@
-# Rangée
+# rangée
 
 Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne sur votre ordinateur seulement.
 
 ## Sommaire
 
-- [À quoi sert Rangée](#à-quoi-sert-rangée)
+- [À quoi sert rangée](#à-quoi-sert-rangée)
 - [Les mots employés ici](#les-mots-employés-ici)
 - [Un déroulement type](#un-déroulement-type)
 - [Choisir le disque de travail](#choisir-le-disque-de-travail)
@@ -13,7 +13,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
   tournent](#les-tâches-et-quitter-pendant-quelles-tournent)
 - [Parcourir](#parcourir)
 - [Trier les photos](#trier-les-photos)
-- [Ce que Rangée calcule à partir des
+- [Ce que rangée calcule à partir des
   photos](#ce-que-rangée-calcule-à-partir-des-photos)
 - [Personnes](#personnes)
 - [Les lieux et la carte](#les-lieux-et-la-carte)
@@ -30,11 +30,11 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Ce qui fonctionne, et où](#ce-qui-fonctionne-et-où)
 - [Pas encore là](#pas-encore-là)
 
-## À quoi sert Rangée
+## À quoi sert rangée
 
-![Rangée : d’où viennent les photos, où elles sont gardées et avec quoi il travaille](overview.svg)
+![rangée : d’où viennent les photos, où elles sont gardées et avec quoi il travaille](overview.svg)
 
-Rangée est fait pour remplacer Google Photos par quelque chose qui vous
+rangée est fait pour remplacer Google Photos par quelque chose qui vous
 appartient : un seul programme qui importe, trie, partage et sauvegarde, et
 qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 
@@ -44,7 +44,7 @@ l’autre n’est encore fait. Avec le disque de travail, un second disque ou un
 NAS, et ce stockage ailleurs, vos photos suivront la règle 3-2-1 : trois
 copies, sur deux sortes de supports, dont une hors de chez vous.
 
-Rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
+rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
 photo, les met sur un disque qui vous appartient, prouve que chaque copie est
 identique à son original, puis vous aide à les retrouver, à les trier et à les
 publier.
@@ -53,11 +53,11 @@ Il repose sur quelques choix :
 
 - **Vos photos restent les vôtres, et restent lisibles.** Ce sont des fichiers
   ordinaires dans des dossiers ordinaires, nommés par date et par album. Rien
-  n’a besoin de Rangée pour être ouvert, déplacé ou contrôlé.
+  n’a besoin de rangée pour être ouvert, déplacé ou contrôlé.
 - **Une copie ne compte qu’une fois prouvée.** Chaque fichier est relu depuis
-  le disque et comparé à son original avant que Rangée le dise importé, et
+  le disque et comparé à son original avant que rangée le dise importé, et
   avant que quoi que ce soit soit supprimé de la carte.
-- **Le disque se suffit à lui-même.** Tout ce que Rangée sait de vos photos
+- **Le disque se suffit à lui-même.** Tout ce que rangée sait de vos photos
   est conservé sur le disque, à côté d’elles. L’ordinateur ne garde que des
   préférences. Branchez le disque sur un autre ordinateur et tout y est.
 - **Les originaux ne sont jamais modifiés.** Ce que vous dites d’une photo va
@@ -66,10 +66,10 @@ Il repose sur quelques choix :
   qualité et les descriptions sont calculés sur cet ordinateur. Les exceptions
   sont nommées dans [La vie privée et le réseau](#la-vie-privée-et-le-réseau).
 - **Rien n’est supprimé dans votre dos.** Les photos vont dans une corbeille
-  d’où vous pouvez les reprendre ; la vider est la seule façon dont Rangée
+  d’où vous pouvez les reprendre ; la vider est la seule façon dont rangée
   supprime une photo.
 
-Rangée en est à ses débuts : version 0.1.0, développée et testée sous Linux.
+rangée en est à ses débuts : version 0.1.0, développée et testée sous Linux.
 
 ## Les mots employés ici
 
@@ -85,7 +85,7 @@ Rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
   qui ont la même somme de contrôle sont identiques.
 - **Corbeille** : un dossier caché où les photos retirées attendent que vous
   le vidiez.
-- **Tâches** : le panneau, en bas de la fenêtre, qui montre ce que Rangée
+- **Tâches** : le panneau, en bas de la fenêtre, qui montre ce que rangée
   fait, a fait, et ce qui attend.
 
 ## Un déroulement type
@@ -97,7 +97,7 @@ Rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
    à ceux qui vont ensemble.
 3. Appuyez sur Importer. Chaque fichier est copié et vérifié ; puis, si vous
    l’avez demandé, la carte est vidée de ce qui a été vérifié.
-4. Rangée calcule la qualité des photos, regroupe celles qui se ressemblent,
+4. rangée calcule la qualité des photos, regroupe celles qui se ressemblent,
    trouve les visages, et peut écrire des légendes, selon ce qui est coché sur
    la page Importer.
 5. Ouvrez l’album. Repliez les photos semblables pour ne voir que la meilleure
@@ -105,7 +105,7 @@ Rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
    les mauvaises pour la corbeille.
 6. Donnez des étoiles, des étiquettes de couleur, un titre, une légende et des
    mots-clés. Nommez les personnes.
-7. Développez les fichiers bruts dans darktable ou un autre programme ; Rangée
+7. Développez les fichiers bruts dans darktable ou un autre programme ; rangée
    affiche la copie retouchée.
 8. Publiez les photos choisies sur votre serveur Immich.
 9. De temps en temps, vérifiez le disque : chaque fichier est relu et comparé
@@ -113,10 +113,10 @@ Rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
 
 ## Choisir le disque de travail
 
-La page d’accueil liste les disques que Rangée connaît, les sources branchées,
+La page d’accueil liste les disques que rangée connaît, les sources branchées,
 et le lieu de publication une fois qu’il est réglé.
 
-- **Choisir le disque de travail** demande un dossier. Rangée y crée un
+- **Choisir le disque de travail** demande un dossier. rangée y crée un
   dossier caché `.rangee` et ne change rien d’autre à ce qui s’y trouve déjà.
 - L’interrupteur de la carte d’un disque en fait le **disque de travail
   actif**, celui où vont les imports. L’éteindre ne change rien sur le disque
@@ -125,12 +125,12 @@ et le lieu de publication une fois qu’il est réglé.
   et sa santé. Des boutons l’éjectent, ouvrent ses rapports de santé, ou le
   retirent de la liste (rien n’est supprimé sur le disque).
 - Un dossier réseau doit d’abord être connecté dans le gestionnaire de
-  fichiers ; Rangée peut ensuite le reconnecter d’un clic. Il est plus lent,
+  fichiers ; rangée peut ensuite le reconnecter d’un clic. Il est plus lent,
   et ses bases de données peuvent être endommagées si la connexion tombe
-  pendant que Rangée écrit.
-- Pendant que Rangée travaille sur un disque, il y laisse une marque qui nomme
+  pendant que rangée écrit.
+- Pendant que rangée travaille sur un disque, il y laisse une marque qui nomme
   l’ordinateur. Un disque marqué par un autre ordinateur n’est pas ouvert
-  d’office : Rangée dit quel ordinateur et depuis quand, et demande avant de
+  d’office : rangée dit quel ordinateur et depuis quand, et demande avant de
   l’utiliser quand même. Cela empêche deux ordinateurs de travailler en même
   temps sur le même disque réseau.
 
@@ -187,7 +187,7 @@ des photos une fois qu’elles sont importées : **Qualité et photos
 semblables**, **Décrire les photos**, **Trouver les personnes**. Décrire a
 besoin de la première. Leur état de départ se règle dans les paramètres. Rien
 n’est calculé sans qu’une case soit cochée ; les albums plus anciens se
-traitent depuis leur menu. Voir [Ce que Rangée calcule à partir des
+traitent depuis leur menu. Voir [Ce que rangée calcule à partir des
 photos](#ce-que-rangée-calcule-à-partir-des-photos).
 
 ### Supprimer de la source
@@ -252,7 +252,7 @@ photos s’ouvre aussi vite qu’un petit.
   sélectionnées. Une fois plusieurs photos sélectionnées, un clic sur une
   autre l’ajoute et un clic sur une photo sélectionnée la retire. Échap les
   désélectionne toutes.
-- Un double clic ouvre la photo : dans Rangée, ou dans le programme choisi
+- Un double clic ouvre la photo : dans rangée, ou dans le programme choisi
   dans les paramètres.
 
 ### Une photo
@@ -267,7 +267,7 @@ pause.
 
 Ctrl+I montre ce que l’on sait des photos sélectionnées : nom, formats,
 taille, dates, album, position avec une petite carte, ce que l’appareil a
-écrit (appareil, objectif, exposition), ce que Rangée a calculé, et les champs
+écrit (appareil, objectif, exposition), ce que rangée a calculé, et les champs
 que vous pouvez remplir.
 
 ## Trier les photos
@@ -309,7 +309,7 @@ ensemble.
 
 Le bouton de corbeille d’un album liste ce que contient sa corbeille, remet
 les photos comme elles étaient, et la vide. Vider la corbeille est la seule
-façon dont Rangée supprime une photo du disque.
+façon dont rangée supprime une photo du disque.
 
 ### Albums
 
@@ -320,7 +320,7 @@ glisser de la liste sur un album y sont déplacées avec tous leurs fichiers ;
 les fichiers d’images que l’on fait glisser d’ailleurs sur un album y sont
 importés.
 
-## Ce que Rangée calcule à partir des photos
+## Ce que rangée calcule à partir des photos
 
 Trois travaux peuvent tourner sur un album. Chacun se demande sur la page
 Importer, ou plus tard depuis le menu d’un album.
@@ -352,7 +352,7 @@ par personne. Voir [Personnes](#personnes).
 ### Décrire les photos
 
 Un modèle qui voit les images écrit une légende (une phrase factuelle) et
-jusqu’à dix mots-clés pour chaque photo. Rangée ne contient pas de tel
+jusqu’à dix mots-clés pour chaque photo. rangée ne contient pas de tel
 modèle : il s’adresse à [Ollama](https://ollama.com), un programme distinct
 qui fait tourner des modèles sur cet ordinateur. Les paramètres listent les
 modèles que détient Ollama et qui peuvent regarder une image.
@@ -370,7 +370,7 @@ modèles que détient Ollama et qui peuvent regarder une image.
 
 - Le menu d’un album a **Calculer**, **Recalculer** et **Effacer**, chacun
   avec les trois travaux. Le menu d’une photo a les deux derniers.
-- **Effacer** enlève ce que Rangée a calculé et garde ce que vous avez dit :
+- **Effacer** enlève ce que rangée a calculé et garde ce que vous avez dit :
   vos étoiles, les textes que vous avez tapés, les visages que vous avez
   nommés.
 - Le panneau de droite a une ligne pour chaque travail : son résultat, « Non
@@ -411,7 +411,7 @@ visages sont perdus.
 
 ## Les lieux et la carte
 
-- Quand une photo dit où elle a été prise, Rangée demande le nom du lieu à un
+- Quand une photo dit où elle a été prise, rangée demande le nom du lieu à un
   service de noms de lieux, et range la photo par pays, ville et quartier.
 - La **Carte** montre les photos là où elles ont été prises. Les photos
   proches les unes des autres partagent un cercle qui indique combien elles
@@ -422,12 +422,12 @@ visages sont perdus.
 - Les photos déjà sur le disque qui pourraient en emprunter une sont listées
   sous **Peuvent emprunter** : acceptez pour toutes ou une par une, refusez,
   ou donnez la position en tapant des coordonnées ou un nom de lieu.
-- Les positions sont écrites dans les fichiers propres à Rangée, jamais dans
+- Les positions sont écrites dans les fichiers propres à rangée, jamais dans
   les photos.
 
 ## Appareils
 
-À l’import, Rangée conserve ce que chaque photo dit de l’appareil, de
+À l’import, rangée conserve ce que chaque photo dit de l’appareil, de
 l’objectif, de la focale, de l’ouverture, du temps de pose, de l’ISO et du
 flash. Le panneau de gauche a une section Appareils : chaque appareil avec ses
 photos, ce qui permet de distinguer les photos d’un téléphone de celles d’un
@@ -466,9 +466,9 @@ Ce que vous dites d’une photo (étoiles, étiquette de couleur, titre, légend
 mots-clés, noms des personnes) est conservé dans un fichier XMP standard à
 côté d’elle, que d’autres logiciels lisent. Quand un autre programme tient son
 propre fichier XMP pour une photo, le panneau de droite montre ce qu’il dit,
-et un paramètre décide de ce que Rangée en fait : compléter ce que la photo
+et un paramètre décide de ce que rangée en fait : compléter ce que la photo
 n’a pas, laisser le fichier le plus récent l’emporter, ou afficher seulement.
-Rangée n’écrit jamais dans le fichier de l’autre programme.
+rangée n’écrit jamais dans le fichier de l’autre programme.
 
 ### Copies retouchées
 
@@ -487,7 +487,7 @@ fichiers restent intacts.
 
 ## Publier vers Immich
 
-Rangée peut envoyer des photos à un serveur [Immich](https://immich.app/) qui
+rangée peut envoyer des photos à un serveur [Immich](https://immich.app/) qui
 vous appartient. Rien n’est envoyé sans que vous appuyiez sur Publier et que
 vous confirmiez.
 
@@ -538,7 +538,7 @@ peut être arrêté et repris, ou limité à un album.
 
 ### Santé du disque de travail
 
-À l’ouverture du disque, puis toutes les heures, Rangée lit ce que le disque
+À l’ouverture du disque, puis toutes les heures, rangée lit ce que le disque
 dit de lui-même et le montre sur la carte du disque. Il avertit quand le
 disque dit qu’il est en train de lâcher, quand il a plus de zones endommagées
 qu’avant, ou quand son dernier autotest a trouvé un défaut, et à nouveau avant
@@ -572,7 +572,7 @@ mois ou une année change de dossier de lui-même. Les noms de fichiers de
 l’appareil sont conservés.
 
 Dans chaque dossier, les fichiers bruts vont dans un sous-dossier `raw/`, pour
-que le dossier lui-même montre les JPEG quand on le parcourt sans Rangée :
+que le dossier lui-même montre les JPEG quand on le parcourt sans rangée :
 
 ```
 2026/2026-06 Concert Paris/
@@ -584,7 +584,7 @@ que le dossier lui-même montre les JPEG quand on le parcourt sans Rangée :
         SHA256SUMS
 ```
 
-### Sans Rangée
+### Sans rangée
 
 Chaque dossier de photos porte un dossier caché `.rangee` avec sa propre base
 de données et un fichier `SHA256SUMS`. Un dossier peut être contrôlé sans
@@ -673,16 +673,16 @@ Ce que disent les photos elles-mêmes, pour tout un dossier :
 exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 ```
 
-Ne modifiez pas `folder.db` à la main pendant que Rangée tourne. Rangée y
+Ne modifiez pas `folder.db` à la main pendant que rangée tourne. rangée y
 note ce qu’il sait ; les photos et les fichiers XMP n’en dépendent jamais.
 
 Le dossier `.rangee` à la racine du disque contient un index de tous les
-dossiers. Ce n’est qu’une copie : Rangée le reconstruit à partir des dossiers
+dossiers. Ce n’est qu’une copie : rangée le reconstruit à partir des dossiers
 quand ils diffèrent.
 
 ## La vie privée et le réseau
 
-Rangée fonctionne sans réseau, à ces exceptions près :
+rangée fonctionne sans réseau, à ces exceptions près :
 
 - **Les noms de lieux.** Les positions des photos, arrondies à un kilomètre
   environ, sont envoyées à un service de noms de lieux (OpenStreetMap
@@ -695,7 +695,7 @@ Rangée fonctionne sans réseau, à ces exceptions près :
 - **La description**, seulement si vous réglez l’adresse d’Ollama sur un autre
   ordinateur : les photos y sont alors envoyées, réduites.
 
-Les visages sont trouvés par des modèles compilés dans Rangée : rien n’est
+Les visages sont trouvés par des modèles compilés dans rangée : rien n’est
 envoyé nulle part et rien n’est téléchargé. Aucune photo n’est jamais envoyée
 pour nommer un lieu ou dessiner une carte.
 
@@ -731,7 +731,7 @@ pour nommer un lieu ou dessiner une carte.
 
 ## Ce qui fonctionne, et où
 
-Rangée ne tourne aujourd’hui que sous Linux. Ce qu’il peut faire dépend de la
+rangée ne tourne aujourd’hui que sous Linux. Ce qu’il peut faire dépend de la
 façon dont il est installé.
 
 - **Compilé depuis les sources ou installé depuis le `.deb`** : tout ce qui
@@ -759,4 +759,4 @@ Ceci est prévu et pas encore construit :
 - La publication vers Wikimedia Commons et Pixelfed.
 - Le classement des mots-clés dans un arbre.
 - Une liste d’objectifs sous chaque appareil.
-- Des scripts, et la possibilité de laisser un assistant piloter Rangée.
+- Des scripts, et la possibilité de laisser un assistant piloter rangée.

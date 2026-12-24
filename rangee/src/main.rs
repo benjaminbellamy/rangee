@@ -121,6 +121,6 @@ fn main() -> glib::ExitCode {
             app.quit();
         }
     });
-    // The arguments are Rangée's own, not GTK's.
+    // The arguments are rangée's own, not GTK's.
     app.run_with_args::<&str>(&[])
 }

@@ -356,8 +356,8 @@ msgstr "Der Schlüssel ist im Schlüsselbund dieses Rechners gespeichert"
 msgid "The key could not be saved"
 msgstr "Der Schlüssel konnte nicht gespeichert werden"
 
-msgid "No key of Immich is saved: give one in the settings, under Publishing"
-msgstr "Kein Immich-Schlüssel gespeichert: Geben Sie in den Einstellungen unter Veröffentlichung einen an"
+msgid "No key of Immich is saved: give one in the settings, under Sharing"
+msgstr "Kein Immich-Schlüssel gespeichert: Geben Sie in den Einstellungen unter Teilen einen an"
 
 msgid "The keyring does not answer"
 msgstr "Der Schlüsselbund antwortet nicht"
@@ -365,14 +365,14 @@ msgstr "Der Schlüsselbund antwortet nicht"
 msgid "the key is accepted"
 msgstr "der Schlüssel wird akzeptiert"
 
-msgid "not published"
-msgstr "nicht veröffentlicht"
+msgid "not shared"
+msgstr "nicht geteilt"
 
 msgid "Album"
 msgstr "Album"
 
-msgid "Publishing to Immich"
-msgstr "Veröffentlichung auf Immich"
+msgid "Sharing on Immich"
+msgstr "Teilen auf Immich"
 
 msgid "sent"
 msgstr "gesendet"
@@ -383,8 +383,8 @@ msgstr "bereits vorhanden"
 msgid "not taken (see the Log)"
 msgstr "nicht angenommen (siehe Protokoll)"
 
-msgid "Photos not published"
-msgstr "Fotos nicht veröffentlicht"
+msgid "Photos not shared"
+msgstr "Fotos nicht geteilt"
 
 msgid "The import to resume could not be read again"
 msgstr "Der fortzusetzende Import konnte nicht erneut gelesen werden"
@@ -614,8 +614,8 @@ msgstr "Neues Album…"
 msgid "Open folder"
 msgstr "Ordner öffnen"
 
-msgid "Publish…"
-msgstr "Veröffentlichen…"
+msgid "Share…"
+msgstr "Teilen…"
 
 msgid "Trash…"
 msgstr "Papierkorb…"
@@ -1016,8 +1016,8 @@ msgstr "Vergleichen (C)"
 msgid "Describe (D)"
 msgstr "Beschreiben (D)"
 
-msgid "Publish"
-msgstr "Veröffentlichen"
+msgid "Share"
+msgstr "Teilen"
 
 msgid "Copy the photo"
 msgstr "Foto kopieren"
@@ -1049,8 +1049,8 @@ msgstr "Vergleichen: die ausgewählten Fotos, 2 bis 16, nebeneinander anzeigen (
 msgid "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)"
 msgstr "Beschreiben: das in den Einstellungen gewählte Modell um eine Bildunterschrift und Stichwörter für die ausgewählten Fotos bitten, wo sie keine haben (D)"
 
-msgid "Publish: send the selected photos to the Immich server named in the settings"
-msgstr "Veröffentlichen: die ausgewählten Fotos an den in den Einstellungen angegebenen Immich-Server senden"
+msgid "Share: send the selected photos to the Immich server named in the settings"
+msgstr "Teilen: die ausgewählten Fotos an den in den Einstellungen angegebenen Immich-Server senden"
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
 msgstr "Die markierten Fotos mit allen ihren Dateien in den Papierkorb ihres Albums verschieben, aus dem sie wiederhergestellt werden können"
@@ -1319,8 +1319,8 @@ msgstr "Sprache, in der geschrieben wird, mit ihrem englischen Namen"
 msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
 msgstr "Die Schaltfläche Beschreiben über den Fotos (Taste D) bittet ein Modell, das Bilder sieht, um eine Bildunterschrift und Stichwörter für die ausgewählten Fotos. rangée enthält kein solches Modell: Es fragt Ollama, ein eigenständiges Programm, das Modelle auf diesem Rechner ausführt, und listet die Modelle von Ollama auf, die ein Bild ansehen können. Nur eine leere Bildunterschrift und leere Stichwörter werden ausgefüllt; was Sie eingegeben haben, wird nie ersetzt, und was ein Modell geschrieben hat, wird neu geschrieben, wenn Sie erneut fragen. Jedes Foto wird verkleinert an die obige Adresse gesendet: Belassen Sie sie auf diesem Rechner, und kein Foto verlässt ihn; stellen Sie sie auf einen anderen Rechner ein, und die Fotos werden dorthin gesendet. Ein Foto dauert Sekunden bis einige Dutzend Sekunden."
 
-msgid "Publishing"
-msgstr "Veröffentlichung"
+msgid "Sharing"
+msgstr "Teilen"
 
 msgid "The address of your Immich server"
 msgstr "Die Adresse Ihres Immich-Servers"
@@ -1352,8 +1352,8 @@ msgstr "Den gespeicherten Schlüssel aus dem Schlüsselbund des Systems entferne
 msgid "Key of Immich"
 msgstr "Schlüssel von Immich"
 
-msgid "The Publish button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
-msgstr "Die Schaltfläche Veröffentlichen über den Fotos sendet die ausgewählten Fotos an Ihren Immich-Server, mit ihrer Bildunterschrift, ihren Sternen, ihren Stichwörtern und den Namen der Personen darauf; ein Foto, das der Server bereits hat, wird nicht erneut gesendet. Erstellen Sie den Schlüssel in Immich, in Ihren Kontoeinstellungen, mit diesen Berechtigungen und keinen anderen: asset.upload, album.read, album.create, albumAsset.create, stack.create. Speichern legt den Schlüssel im Schlüsselbund dieses Rechners ab, nie auf dem Laufwerk der Fotos; das Feld zeigt dann Punkte und nie den Schlüssel. Testen fragt den Server, ob er den gespeicherten Schlüssel annimmt. Vergessen entfernt ihn aus dem Schlüsselbund."
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgstr "Die Schaltfläche Teilen über den Fotos sendet die ausgewählten Fotos an Ihren Immich-Server, mit ihrer Bildunterschrift, ihren Sternen, ihren Stichwörtern und den Namen der Personen darauf; ein Foto, das der Server bereits hat, wird nicht erneut gesendet. Erstellen Sie den Schlüssel in Immich, in Ihren Kontoeinstellungen, mit diesen Berechtigungen und keinen anderen: asset.upload, album.read, album.create, albumAsset.create, stack.create. Speichern legt den Schlüssel im Schlüsselbund dieses Rechners ab, nie auf dem Laufwerk der Fotos; das Feld zeigt dann Punkte und nie den Schlüssel. Testen fragt den Server, ob er den gespeicherten Schlüssel annimmt. Vergessen entfernt ihn aus dem Schlüsselbund."
 
 msgid "Remove the finished tasks from this list"
 msgstr "Abgeschlossene Aufgaben aus dieser Liste entfernen"
@@ -1562,11 +1562,11 @@ msgstr "kein Fotoordner"
 msgid "Select the photos to describe"
 msgstr "Wählen Sie die Fotos aus, die beschrieben werden sollen"
 
-msgid "Select the photos to publish"
-msgstr "Wählen Sie die Fotos aus, die veröffentlicht werden sollen"
+msgid "Select the photos to share"
+msgstr "Wählen Sie die Fotos aus, die geteilt werden sollen"
 
-msgid "This album has no photo to publish"
-msgstr "Dieses Album hat kein Foto zum Veröffentlichen"
+msgid "This album has no photo to share"
+msgstr "Dieses Album hat kein Foto zum Teilen"
 
 msgid "Give the address of Immich first"
 msgstr "Geben Sie zuerst die Adresse von Immich an"
@@ -1733,8 +1733,8 @@ msgstr "Noch beschreibt kein Modell Fotos: Wählen Sie eines in den Einstellunge
 msgid "Photos are being described already: see the Tasks, where that can be stopped"
 msgstr "Es werden bereits Fotos beschrieben: siehe die Aufgaben, wo sich das anhalten lässt"
 
-msgid "No Immich server is named yet: give its address and a key in the settings, under Publishing"
-msgstr "Noch ist kein Immich-Server angegeben: Geben Sie seine Adresse und einen Schlüssel in den Einstellungen unter Veröffentlichung an"
+msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
+msgstr "Noch ist kein Immich-Server angegeben: Geben Sie seine Adresse und einen Schlüssel in den Einstellungen unter Teilen an"
 
 msgid "Photos the server holds already are not sent again. The album is made there when none has that name; without a name, the photos only go to the timeline."
 msgstr "Fotos, die der Server bereits hat, werden nicht erneut gesendet. Das Album wird dort angelegt, wenn keines diesen Namen trägt; ohne Namen kommen die Fotos nur in die Zeitleiste."
@@ -1751,8 +1751,8 @@ msgstr "Auch die Rohdateien senden, unter dem Bild gestapelt"
 msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr "Jede Rohdatei wird mit ihrem Bild gesendet, das das angezeigte bleibt"
 
-msgid "Photos are being published already: see the Tasks, where that can be stopped"
-msgstr "Es werden bereits Fotos veröffentlicht: siehe die Aufgaben, wo sich das anhalten lässt"
+msgid "Photos are being shared already: see the Tasks, where that can be stopped"
+msgstr "Es werden bereits Fotos geteilt: siehe die Aufgaben, wo sich das anhalten lässt"
 
 msgid "Ollama holds no model that can look at a picture."
 msgstr "Ollama hält kein Modell bereit, das ein Bild ansehen kann."
@@ -1769,8 +1769,8 @@ msgstr "Anmerkungen"
 msgid "Quality"
 msgstr "Qualität"
 
-msgid "Published and described"
-msgstr "Veröffentlicht und beschrieben"
+msgid "Shared and described"
+msgstr "Geteilt und beschrieben"
 
 msgid "File"
 msgstr "Datei"
@@ -1877,8 +1877,8 @@ msgstr "Keines gefunden"
 msgid "Face"
 msgstr "Gesicht"
 
-msgid "Published"
-msgstr "Veröffentlicht"
+msgid "Shared"
+msgstr "Geteilt"
 
 msgid "Caption or keywords written by the model"
 msgstr "Vom Modell geschriebene Bildunterschrift oder Stichwörter"
@@ -2000,8 +2000,8 @@ msgstr "Lesen, wie rangée funktioniert"
 msgid "Choose how rangée looks and behaves"
 msgstr "Wählen, wie rangée aussieht und sich verhält"
 
-msgid "Publishing place"
-msgstr "Veröffentlichungsort"
+msgid "Sharing place"
+msgstr "Ort zum Teilen"
 
 msgid "Key saved"
 msgstr "Schlüssel gespeichert"
@@ -2012,8 +2012,8 @@ msgstr "Noch kein Schlüssel gespeichert"
 msgid "Reading…"
 msgstr "Wird gelesen…"
 
-msgid "Open the settings of publishing"
-msgstr "Einstellungen zur Veröffentlichung öffnen"
+msgid "Open the settings of sharing"
+msgstr "Einstellungen zum Teilen öffnen"
 
 msgid "free"
 msgstr "frei"
@@ -2295,10 +2295,10 @@ msgid_plural "Tasks are still running"
 msgstr[0] "Eine Aufgabe läuft noch"
 msgstr[1] "Aufgaben laufen noch"
 
-msgid "Publish {} photo to Immich"
-msgid_plural "Publish {} photos to Immich"
-msgstr[0] "{} Foto auf Immich veröffentlichen"
-msgstr[1] "{} Fotos auf Immich veröffentlichen"
+msgid "Share {} photo on Immich"
+msgid_plural "Share {} photos on Immich"
+msgstr[0] "{} Foto auf Immich teilen"
+msgstr[1] "{} Fotos auf Immich teilen"
 
 msgid "{} photo"
 msgid_plural "{} photos"

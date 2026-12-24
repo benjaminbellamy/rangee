@@ -1684,7 +1684,7 @@ impl PlaceList {
         for_album.append(Some(&tr("Open folder")), Some("album.open-folder"));
         for_album.append(Some(&tr("New album…")), Some("album.new"));
         for_album.append(Some(&tr("Rename…")), Some("album.rename"));
-        for_album.append(Some(&tr("Publish…")), Some("album.publish"));
+        for_album.append(Some(&tr("Share…")), Some("album.publish"));
         for_album.append_section(None, &work_menus("album", true));
         for_album.append(Some(&tr("Trash…")), Some("album.trash"));
         for_album.append(Some(&tr("Delete…")), Some("album.delete"));
@@ -5201,7 +5201,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let selection_actions: [MenuEntry; 3] = [
         (tr("Compare (C)"), "compare", || Message::Compare),
         (tr("Describe (D)"), "describe", || Message::Describe),
-        (tr("Publish"), "publish", || Message::Publish),
+        (tr("Share"), "publish", || Message::Publish),
     ];
     for (label, name, message) in selection_actions {
         let entry = gio::SimpleAction::new(name, None);
@@ -5363,7 +5363,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     photos_bar.append(&icon_button(
         &sender,
         "document-send-symbolic",
-        tr("Publish: send the selected photos to the Immich server named in the settings"),
+        tr("Share: send the selected photos to the Immich server named in the settings"),
         || Message::Publish,
     ));
     // Ctrl and the wheel over the pictures move that slider.
@@ -6173,8 +6173,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
         )),
     );
-    let table = tab("publishing", tr("Publishing"));
-    table.heading(&tr("Publishing"));
+    let table = tab("publishing", tr("Sharing"));
+    table.heading(&tr("Sharing"));
     let immich_address = gtk::Entry::new();
     immich_address.set_text(&settings.immich_address());
     immich_address.set_tooltip_text(Some(&tr("The address of your Immich server")));
@@ -6235,7 +6235,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "The Publish button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
+            "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
         )),
     );
     post(&sender, Message::ListDescribeModels);
@@ -7794,7 +7794,7 @@ impl Ui {
             Message::Publish => {
                 let photos = self.selected_photos();
                 if photos.is_empty() {
-                    self.say(&tr("Select the photos to publish"));
+                    self.say(&tr("Select the photos to share"));
                 } else {
                     self.ask_how_to_publish(photos);
                 }
@@ -7826,7 +7826,7 @@ impl Ui {
                     }))
                 };
                 if photos.is_empty() {
-                    self.say(&tr("This album has no photo to publish"));
+                    self.say(&tr("This album has no photo to share"));
                 } else {
                     self.ask_how_to_publish(photos);
                 }
@@ -9367,15 +9367,15 @@ impl Ui {
     fn ask_how_to_publish(&self, photos: Vec<(String, String)>) {
         if self.settings.immich_address().is_empty() {
             self.say(&tr(
-                "No Immich server is named yet: give its address and a key in the settings, under Publishing",
+                "No Immich server is named yet: give its address and a key in the settings, under Sharing",
             ));
             return;
         }
         let dialog = adw::AlertDialog::new(
             Some(
                 &ngettext(
-                    "Publish {} photo to Immich",
-                    "Publish {} photos to Immich",
+                    "Share {} photo on Immich",
+                    "Share {} photos on Immich",
                     photos.len() as u32,
                 )
                 .replace("{}", &photos.len().to_string()),
@@ -9403,7 +9403,7 @@ impl Ui {
         dialog.set_extra_child(Some(&fields));
         dialog.set_focus(Some(&into));
         dialog.add_response("cancel", &tr("Cancel"));
-        dialog.add_response("publish", &tr("Publish"));
+        dialog.add_response("publish", &tr("Share"));
         dialog.set_response_appearance("publish", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("publish"));
         dialog.set_close_response("cancel");
@@ -9431,13 +9431,13 @@ impl Ui {
         }
         if std::mem::replace(&mut self.state.borrow_mut().publishing, true) {
             self.say(&tr(
-                "Photos are being published already: see the Tasks, where that can be stopped",
+                "Photos are being shared already: see the Tasks, where that can be stopped",
             ));
             return;
         }
         let title = format!(
             "{} — {}",
-            tr("Publishing to Immich"),
+            tr("Sharing on Immich"),
             ngettext("{} photo", "{} photos", photos.len() as u32)
                 .replace("{}", &photos.len().to_string())
         );
@@ -9635,7 +9635,7 @@ impl Ui {
             ("annotations", tr("Annotations")),
             ("quality", tr("Quality")),
             ("people", tr("People")),
-            ("published", tr("Published and described")),
+            ("published", tr("Shared and described")),
             ("file", tr("File")),
             ("camera", tr("Camera")),
             ("place", tr("Place")),
@@ -10475,7 +10475,7 @@ impl Ui {
                 // One photo: a link to each place it was published to.
                 (1, [places]) => {
                     let line = gtk::Box::new(gtk::Orientation::Vertical, 0);
-                    line.append(&left_label(&tr("Published"), Some("caption")));
+                    line.append(&left_label(&tr("Shared"), Some("caption")));
                     line.first_child()
                         .expect("just appended")
                         .add_css_class("dim-label");
@@ -10487,7 +10487,7 @@ impl Ui {
                     self.info_section("published").append(&line);
                 }
                 (all, some) => self.info_section("published").append(&info_line(
-                    &tr("Published"),
+                    &tr("Shared"),
                     &Shared::Same(format!("{} / {all}", some.len())),
                 )),
             }
@@ -11558,7 +11558,7 @@ impl Ui {
         ] {
             margin(&words, CARD_PADDING);
         }
-        let kind = card_line(&tr("Publishing place"), Some("heading"));
+        let kind = card_line(&tr("Sharing place"), Some("heading"));
         kind.set_margin_bottom(6);
         words.append(&kind);
         // As the server made them: upright, and of the shape of the photo.
@@ -11619,7 +11619,7 @@ impl Ui {
         press.add_css_class("card");
         press.add_css_class("publishing");
         press.set_valign(gtk::Align::Start);
-        press.set_tooltip_text(Some(&tr("Open the settings of publishing")));
+        press.set_tooltip_text(Some(&tr("Open the settings of sharing")));
         let sender = self.sender.clone();
         press.connect_clicked(move |_| post(&sender, Message::Go(Place::Settings)));
         press

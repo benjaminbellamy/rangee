@@ -350,7 +350,7 @@ msgstr ""
 msgid "The key could not be saved"
 msgstr ""
 
-msgid "No key of Immich is saved: give one in the settings, under Publishing"
+msgid "No key of Immich is saved: give one in the settings, under Sharing"
 msgstr ""
 
 msgid "The keyring does not answer"
@@ -359,13 +359,13 @@ msgstr ""
 msgid "the key is accepted"
 msgstr ""
 
-msgid "not published"
+msgid "not shared"
 msgstr ""
 
 msgid "Album"
 msgstr ""
 
-msgid "Publishing to Immich"
+msgid "Sharing on Immich"
 msgstr ""
 
 msgid "sent"
@@ -377,7 +377,7 @@ msgstr ""
 msgid "not taken (see the Log)"
 msgstr ""
 
-msgid "Photos not published"
+msgid "Photos not shared"
 msgstr ""
 
 msgid "The import to resume could not be read again"
@@ -608,7 +608,7 @@ msgstr ""
 msgid "Open folder"
 msgstr ""
 
-msgid "Publish…"
+msgid "Share…"
 msgstr ""
 
 msgid "Trash…"
@@ -1010,7 +1010,7 @@ msgstr ""
 msgid "Describe (D)"
 msgstr ""
 
-msgid "Publish"
+msgid "Share"
 msgstr ""
 
 msgid "Copy the photo"
@@ -1043,7 +1043,7 @@ msgstr ""
 msgid "Describe: ask the model chosen in the settings for a caption and keywords for the selected photos, where they have none (D)"
 msgstr ""
 
-msgid "Publish: send the selected photos to the Immich server named in the settings"
+msgid "Share: send the selected photos to the Immich server named in the settings"
 msgstr ""
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
@@ -1313,7 +1313,7 @@ msgstr ""
 msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
 msgstr ""
 
-msgid "Publishing"
+msgid "Sharing"
 msgstr ""
 
 msgid "The address of your Immich server"
@@ -1346,7 +1346,7 @@ msgstr ""
 msgid "Key of Immich"
 msgstr ""
 
-msgid "The Publish button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
 msgstr ""
 
 msgid "Remove the finished tasks from this list"
@@ -1556,10 +1556,10 @@ msgstr ""
 msgid "Select the photos to describe"
 msgstr ""
 
-msgid "Select the photos to publish"
+msgid "Select the photos to share"
 msgstr ""
 
-msgid "This album has no photo to publish"
+msgid "This album has no photo to share"
 msgstr ""
 
 msgid "Give the address of Immich first"
@@ -1727,7 +1727,7 @@ msgstr ""
 msgid "Photos are being described already: see the Tasks, where that can be stopped"
 msgstr ""
 
-msgid "No Immich server is named yet: give its address and a key in the settings, under Publishing"
+msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr ""
 
 msgid "Photos the server holds already are not sent again. The album is made there when none has that name; without a name, the photos only go to the timeline."
@@ -1745,7 +1745,7 @@ msgstr ""
 msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr ""
 
-msgid "Photos are being published already: see the Tasks, where that can be stopped"
+msgid "Photos are being shared already: see the Tasks, where that can be stopped"
 msgstr ""
 
 msgid "Ollama holds no model that can look at a picture."
@@ -1763,7 +1763,7 @@ msgstr ""
 msgid "Quality"
 msgstr ""
 
-msgid "Published and described"
+msgid "Shared and described"
 msgstr ""
 
 msgid "File"
@@ -1871,7 +1871,7 @@ msgstr ""
 msgid "Face"
 msgstr ""
 
-msgid "Published"
+msgid "Shared"
 msgstr ""
 
 msgid "Caption or keywords written by the model"
@@ -1994,7 +1994,7 @@ msgstr ""
 msgid "Choose how rangée looks and behaves"
 msgstr ""
 
-msgid "Publishing place"
+msgid "Sharing place"
 msgstr ""
 
 msgid "Key saved"
@@ -2006,7 +2006,7 @@ msgstr ""
 msgid "Reading…"
 msgstr ""
 
-msgid "Open the settings of publishing"
+msgid "Open the settings of sharing"
 msgstr ""
 
 msgid "free"
@@ -2289,8 +2289,8 @@ msgid_plural "Tasks are still running"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Publish {} photo to Immich"
-msgid_plural "Publish {} photos to Immich"
+msgid "Share {} photo on Immich"
+msgid_plural "Share {} photos on Immich"
 msgstr[0] ""
 msgstr[1] ""
 

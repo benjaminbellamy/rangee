@@ -851,7 +851,7 @@ fn account_with(address: &str, key: Result<Option<String>, String>) -> Result<Im
     match key {
         Ok(Some(key)) => Ok(Immich::new(address, &key)),
         Ok(None) => Err(tr(
-            "No key of Immich is saved: give one in the settings, under Publishing",
+            "No key of Immich is saved: give one in the settings, under Sharing",
         )),
         Err(error) => Err(format!("{}: {error}", tr("The keyring does not answer"))),
     }
@@ -960,7 +960,7 @@ pub fn spawn_publish(
                         Message::Log(format!(
                             "{}: {} ({})",
                             photo.name,
-                            tr("not published"),
+                            tr("not shared"),
                             photo.reason
                         )),
                     );
@@ -970,7 +970,7 @@ pub fn spawn_publish(
                 }
                 format!(
                     "{}: {} {}, {} {}, {} {}{}",
-                    tr("Publishing to Immich"),
+                    tr("Sharing on Immich"),
                     report.new,
                     tr("sent"),
                     report.already,
@@ -984,7 +984,7 @@ pub fn spawn_publish(
                     }
                 )
             }
-            Err(reason) => format!("{}: {reason}", tr("Photos not published")),
+            Err(reason) => format!("{}: {reason}", tr("Photos not shared")),
         };
         post(&sender, Message::Published);
         finish(&sender, task, summary, not_run);

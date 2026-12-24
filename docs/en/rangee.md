@@ -310,6 +310,25 @@ The right panel has a field for each, kept when Enter is pressed or the
 field is left, for one photo or several at once. Keywords are typed with
 commas between them. The left panel lists every keyword in use.
 
+### Keywords in a tree
+
+Keywords are sorted in ten branches: People, Activity and event, Place and
+setting, Nature, Object, Building and art, Brand and text, Look, Mood, and
+Unsorted. Most have groups, such as Object, then Furniture, then `chair`. A
+click on a branch or a group shows its photos; its arrow opens it.
+
+- The model that describes photos sorts the keywords, those you type as well
+  as its own, from the list of words alone. It does so after it described
+  photos or when you type a new keyword; **Sort the keywords**, by a right
+  click on the Keywords heading, asks for it.
+- To move a keyword, drag it onto a branch or a group, or right click it and
+  choose **Move to…**, where you can also make a group. The model never
+  moves it again.
+- The tree is kept once on the drive, in `.rangee/KEYWORDS`. The XMP files
+  hold the plain keywords as before, and beside them the sorted ones with
+  their parents (`Object|Furniture|chair`), for software that shows a tree.
+  There the names of the branches are always in English.
+
 ### Comparing side by side
 
 With 2 to 16 photos selected, the C key or the Compare button shows them
@@ -783,5 +802,4 @@ These are planned and not built:
 
 - An encrypted backup to online storage.
 - Sharing on Wikimedia Commons and Pixelfed, and an album behind a link.
-- Sorting keywords in a tree.
 - Scripts, and letting an assistant drive rangée.

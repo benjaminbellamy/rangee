@@ -334,6 +334,28 @@ Enter drukt of het veld verlaat, voor één foto of voor meerdere tegelijk.
 Trefwoorden typt u met komma’s ertussen. Het linkerpaneel toont elk
 trefwoord dat in gebruik is.
 
+### Trefwoorden in een boom
+
+Trefwoorden worden ingedeeld in tien takken: Personen, Activiteit en
+evenement, Plaats en omgeving, Natuur, Voorwerp, Gebouw en kunst, Merk en
+tekst, Uiterlijk, Sfeer en Niet ingedeeld. De meeste hebben groepen, zoals
+Voorwerp, dan Meubilair, dan `stoel`. Een klik op een tak of een groep toont
+de foto’s ervan; het pijltje opent die.
+
+- Het model dat foto’s beschrijft, deelt de trefwoorden in, zowel die u typt
+  als zijn eigen, alleen op basis van de lijst met woorden. Dat gebeurt
+  nadat het foto’s heeft beschreven of wanneer u een nieuw trefwoord typt;
+  **Trefwoorden indelen**, met een rechtsklik op de kop Trefwoorden, vraagt
+  erom.
+- Om een trefwoord te verplaatsen, sleept u het naar een tak of een groep,
+  of klikt u er met rechts op en kiest u **Verplaatsen naar…**, waar u ook
+  een groep kunt maken. Het model verplaatst het nooit meer.
+- De boom wordt één keer op de schijf bewaard, in `.rangee/KEYWORDS`. De
+  XMP-bestanden bevatten de gewone trefwoorden zoals voorheen, en daarnaast
+  de ingedeelde met hun takken (`Object|Furniture|stoel`), voor programma’s
+  die een boom tonen. De namen van de takken staan daar altijd in het
+  Engels.
+
 ### Naast elkaar vergelijken
 
 Als er 2 tot 16 foto’s zijn geselecteerd, toont de toets C of de knop
@@ -835,5 +857,4 @@ Dit is gepland en nog niet gebouwd:
 
 - Een versleutelde back-up naar online opslag.
 - Delen op Wikimedia Commons en Pixelfed, en een album achter een link.
-- Trefwoorden in een boom ordenen.
 - Scripts, en rangée door een assistent laten bedienen.

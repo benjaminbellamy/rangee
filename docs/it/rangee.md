@@ -333,6 +333,28 @@ o si lascia il campo, per una foto o per più foto insieme. Le parole
 chiave si digitano separate da virgole. Il pannello sinistro elenca tutte
 le parole chiave in uso.
 
+### Le parole chiave in un albero
+
+Le parole chiave sono ordinate in dieci rami: Persone, Attività ed evento,
+Luogo e ambiente, Natura, Oggetto, Edificio e arte, Marchio e testo,
+Aspetto, Atmosfera e Non ordinate. La maggior parte ha dei gruppi, come
+Oggetto, poi Arredamento, poi `sedia`. Un clic su un ramo o su un gruppo
+mostra le sue foto; la sua freccia lo apre.
+
+- Il modello che descrive le foto ordina le parole chiave, quelle digitate
+  come le proprie, a partire dal solo elenco delle parole. Lo fa dopo aver
+  descritto delle foto o quando si digita una nuova parola chiave; **Ordina
+  le parole chiave**, con un clic destro sul titolo Parole chiave, lo
+  richiede.
+- Per spostare una parola chiave, trascinarla su un ramo o su un gruppo,
+  oppure fare clic destro su di essa e scegliere **Sposta in…**, dove si può
+  anche creare un gruppo. Il modello non la sposta più.
+- L'albero è conservato una sola volta sull'unità, in `.rangee/KEYWORDS`. I
+  file XMP contengono le parole chiave semplici come prima e, accanto,
+  quelle ordinate con i loro rami (`Object|Furniture|sedia`), per i
+  programmi che mostrano un albero. I nomi dei rami vi sono sempre in
+  inglese.
+
 ### Confrontare fianco a fianco
 
 Con da 2 a 16 foto selezionate, il tasto C o il pulsante Confronta le
@@ -830,5 +852,4 @@ Queste funzioni sono previste e non ancora realizzate:
 - Un backup cifrato su uno spazio di archiviazione online.
 - La condivisione su Wikimedia Commons e Pixelfed, e un album dietro un
   collegamento.
-- L'ordinamento delle parole chiave in un albero.
 - Gli script, e la possibilità di far guidare rangée da un assistente.

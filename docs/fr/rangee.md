@@ -328,6 +328,27 @@ Entrée ou qu’on quitte le champ, pour une photo ou pour plusieurs à la fois.
 Les mots-clés se tapent séparés par des virgules. Le panneau de gauche liste
 tous les mots-clés utilisés.
 
+### Les mots-clés en arbre
+
+Les mots-clés sont rangés dans dix branches : Personnes, Activité et
+événement, Lieu et cadre, Nature, Objet, Bâtiment et art, Marque et texte,
+Aspect, Ambiance, et Non rangés. La plupart ont des groupes, comme Objet,
+puis Mobilier, puis `chaise`. Un clic sur une branche ou un groupe montre
+ses photos ; sa flèche l’ouvre.
+
+- Le modèle qui décrit les photos range les mots-clés, ceux que vous tapez
+  comme les siens, à partir de la seule liste des mots. Il le fait après
+  avoir décrit des photos ou quand vous tapez un nouveau mot-clé ; **Ranger
+  les mots-clés**, par un clic droit sur le titre Mots-clés, le demande.
+- Pour déplacer un mot-clé, faites-le glisser sur une branche ou un groupe,
+  ou faites un clic droit dessus et choisissez **Déplacer vers…**, où vous
+  pouvez aussi créer un groupe. Le modèle ne le déplace plus jamais.
+- L’arbre est gardé une seule fois sur le disque, dans `.rangee/KEYWORDS`.
+  Les fichiers XMP contiennent les mots-clés simples comme avant, et à côté
+  ceux qui sont rangés avec leurs parents (`Object|Furniture|chaise`), pour
+  les logiciels qui montrent un arbre. Les noms des branches y sont toujours
+  en anglais.
+
 ### Comparer côte à côte
 
 Avec 2 à 16 photos sélectionnées, la touche C ou le bouton Comparer les montre
@@ -825,5 +846,4 @@ Ceci est prévu et pas encore construit :
 
 - Une sauvegarde chiffrée vers un stockage en ligne.
 - Le partage sur Wikimedia Commons et Pixelfed, et un album derrière un lien.
-- Le classement des mots-clés dans un arbre.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

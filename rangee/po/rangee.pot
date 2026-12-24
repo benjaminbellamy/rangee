@@ -218,6 +218,108 @@ msgstr ""
 msgid "Elsewhere"
 msgstr ""
 
+msgid "Activity and event"
+msgstr ""
+
+msgid "Place and setting"
+msgstr ""
+
+msgid "Nature"
+msgstr ""
+
+msgid "Object"
+msgstr ""
+
+msgid "Building and art"
+msgstr ""
+
+msgid "Brand and text"
+msgstr ""
+
+msgid "Look"
+msgstr ""
+
+msgid "Mood"
+msgstr ""
+
+msgid "Unsorted"
+msgstr ""
+
+msgid "Furniture"
+msgstr ""
+
+msgid "Clothing"
+msgstr ""
+
+msgid "Accessory"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Instrument"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Vehicle"
+msgstr ""
+
+msgid "Body"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Sport"
+msgstr ""
+
+msgid "Gesture"
+msgstr ""
+
+msgid "Indoors"
+msgstr ""
+
+msgid "Outdoors"
+msgstr ""
+
+msgid "Animal"
+msgstr ""
+
+msgid "Plant"
+msgstr ""
+
+msgid "Landscape"
+msgstr ""
+
+msgid "Weather"
+msgstr ""
+
+msgid "Part"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "Sign"
+msgstr ""
+
+msgid "Colour"
+msgstr ""
+
+msgid "Lighting"
+msgstr ""
+
+msgid "Pattern"
+msgstr ""
+
+msgid "Shot"
+msgstr ""
+
 msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
 msgstr ""
 
@@ -339,6 +441,15 @@ msgid "Processing photos"
 msgstr ""
 
 msgid "stopped"
+msgstr ""
+
+msgid "Writing the XMP files"
+msgstr ""
+
+msgid "keywords"
+msgstr ""
+
+msgid "Sorting the keywords"
 msgstr ""
 
 msgid "The key is forgotten"
@@ -600,6 +711,12 @@ msgid "Rename…"
 msgstr ""
 
 msgid "Merge with…"
+msgstr ""
+
+msgid "Move to…"
+msgstr ""
+
+msgid "Sort the keywords"
 msgstr ""
 
 msgid "New album…"
@@ -1322,7 +1439,7 @@ msgstr ""
 msgid "Language to write in, by its English name"
 msgstr ""
 
-msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgid "The sparkle button above the photos (key D) also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
 msgstr ""
 
 msgid "Sharing"
@@ -1727,13 +1844,31 @@ msgstr ""
 msgid "Type the name of the person first"
 msgstr ""
 
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr ""
+
+msgid "Every keyword was sorted already"
+msgstr ""
+
+msgid "Move the keyword"
+msgstr ""
+
+msgid "It stays where you put it: the model never moves it again. The XMP files of its photos follow."
+msgstr ""
+
+msgid "The branch, or the group of a branch, it goes to"
+msgstr ""
+
+msgid "New group in this branch, if you want one"
+msgstr ""
+
+msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
+msgstr ""
+
 msgid "There is no photo here to process"
 msgstr ""
 
 msgid "These photos will be processed after those being processed now"
-msgstr ""
-
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
 msgstr ""
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"

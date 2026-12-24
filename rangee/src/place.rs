@@ -2,6 +2,7 @@
 
 use chrono::NaiveDate;
 use gettextrs::gettext as tr;
+use rangee_core::keyword_tree::Branch;
 use rangee_core::library_db::{AlbumTarget, FaceSet};
 
 const SEPARATOR: &str = " › ";
@@ -46,6 +47,9 @@ pub enum Place {
     Timeline,
     /// The photos that have a keyword.
     Keyword(String),
+    /// The photos whose keywords stand in a branch of their tree, or in one
+    /// group of it when it is named.
+    KeywordGroup(Branch, String),
     /// The people of the drive, one face each.
     People,
     /// The faces of a person, or faces nobody named.
@@ -206,6 +210,11 @@ impl Place {
             Place::Map => vec![drive.to_string(), tr("Places"), tr("Map")],
             Place::Timeline => vec![drive.to_string(), tr("Timeline")],
             Place::Keyword(word) => vec![drive.to_string(), tr("Keywords"), word.clone()],
+            Place::KeywordGroup(branch, group) => [drive.to_string(), tr("Keywords")]
+                .into_iter()
+                .chain([branch_name(*branch)])
+                .chain((!group.is_empty()).then(|| group_name(group)))
+                .collect(),
             Place::People => vec![drive.to_string(), tr("People")],
             Place::Faces(set) => vec![drive.to_string(), tr("People"), face_set_label(set)],
             Place::Search(text) => vec![drive.to_string(), tr("Search"), text.clone()],
@@ -247,6 +256,9 @@ impl Place {
             Place::Timeline => "timeline".to_string(),
             // A keyword may hold spaces: a tab sets it apart.
             Place::Keyword(word) => format!("keyword\t{word}"),
+            Place::KeywordGroup(branch, group) => {
+                format!("keywords\t{}\t{group}", branch.as_str())
+            }
             Place::People => "people".to_string(),
             Place::Faces(FaceSet::Person(name)) => format!("person\t{name}"),
             Place::Faces(FaceSet::Group(group)) => format!("facegroup {group}"),
@@ -277,6 +289,13 @@ impl Place {
         }
         if let Some(word) = line.strip_prefix("keyword\t") {
             return Some(Place::Keyword(word.to_string()));
+        }
+        if let Some(parts) = line.strip_prefix("keywords\t") {
+            let (branch, group) = parts.split_once('\t')?;
+            return Some(Place::KeywordGroup(
+                Branch::parse(branch)?,
+                group.to_string(),
+            ));
         }
         if let Some(name) = line.strip_prefix("person\t") {
             return Some(Place::Faces(FaceSet::Person(name.to_string())));
@@ -337,6 +356,55 @@ pub fn country_label(country: &str) -> String {
     }
 }
 
+/// The name of a branch of the tree of keywords.
+pub fn branch_name(branch: Branch) -> String {
+    match branch {
+        Branch::People => tr("People"),
+        Branch::Activity => tr("Activity and event"),
+        Branch::Setting => tr("Place and setting"),
+        Branch::Nature => tr("Nature"),
+        Branch::Object => tr("Object"),
+        Branch::Building => tr("Building and art"),
+        Branch::Brand => tr("Brand and text"),
+        Branch::Look => tr("Look"),
+        Branch::Mood => tr("Mood"),
+        Branch::Unsorted => tr("Unsorted"),
+    }
+}
+
+/// The name of a group of keywords: one of those there are from the start,
+/// or one the user made, which is as it was typed.
+pub fn group_name(group: &str) -> String {
+    match group {
+        "Furniture" => tr("Furniture"),
+        "Clothing" => tr("Clothing"),
+        "Accessory" => tr("Accessory"),
+        "Device" => tr("Device"),
+        "Instrument" => tr("Instrument"),
+        "Food" => tr("Food"),
+        "Vehicle" => tr("Vehicle"),
+        "Body" => tr("Body"),
+        "Group" => tr("Group"),
+        "Event" => tr("Event"),
+        "Sport" => tr("Sport"),
+        "Gesture" => tr("Gesture"),
+        "Indoors" => tr("Indoors"),
+        "Outdoors" => tr("Outdoors"),
+        "Animal" => tr("Animal"),
+        "Plant" => tr("Plant"),
+        "Landscape" => tr("Landscape"),
+        "Weather" => tr("Weather"),
+        "Part" => tr("Part"),
+        "Art" => tr("Art"),
+        "Sign" => tr("Sign"),
+        "Colour" => tr("Colour"),
+        "Light" => tr("Lighting"),
+        "Pattern" => tr("Pattern"),
+        "Shot" => tr("Shot"),
+        made => made.to_string(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -386,6 +454,8 @@ mod tests {
             album,
             Place::AlbumFolder("Concert à Paris 2/2026/2026-08".to_string()),
             Place::Search("stars:4+ label:red \"jardin des plantes\"".to_string()),
+            Place::KeywordGroup(Branch::Object, "Furniture".to_string()),
+            Place::KeywordGroup(Branch::Mood, String::new()),
             Place::TakenIn(2026, 8),
             Place::TakenInYear(2026),
             Place::TakenOn(NaiveDate::from_ymd_opt(2026, 8, 3).unwrap()),

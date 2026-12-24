@@ -101,7 +101,6 @@ What is planned and not built yet, roughly in this order:
   already imported.
 - **Drives that already hold photos**: taking them in as they are.
 - **A speed test** for cards and disks.
-- **Keywords in a tree**, sorted by kind.
 - **Scripts** in Lua, and an MCP server so that an assistant can drive
   rangée.
 - **macOS and Windows** versions.

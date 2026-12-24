@@ -224,6 +224,108 @@ msgstr "Zonder gelijke"
 msgid "Elsewhere"
 msgstr "Elders"
 
+msgid "Activity and event"
+msgstr "Activiteit en evenement"
+
+msgid "Place and setting"
+msgstr "Plaats en omgeving"
+
+msgid "Nature"
+msgstr "Natuur"
+
+msgid "Object"
+msgstr "Voorwerp"
+
+msgid "Building and art"
+msgstr "Gebouw en kunst"
+
+msgid "Brand and text"
+msgstr "Merk en tekst"
+
+msgid "Look"
+msgstr "Uiterlijk"
+
+msgid "Mood"
+msgstr "Sfeer"
+
+msgid "Unsorted"
+msgstr "Niet ingedeeld"
+
+msgid "Furniture"
+msgstr "Meubilair"
+
+msgid "Clothing"
+msgstr "Kleding"
+
+msgid "Accessory"
+msgstr "Accessoire"
+
+msgid "Device"
+msgstr "Apparaat"
+
+msgid "Instrument"
+msgstr "Instrument"
+
+msgid "Food"
+msgstr "Eten en drinken"
+
+msgid "Vehicle"
+msgstr "Voertuig"
+
+msgid "Body"
+msgstr "Lichaam"
+
+msgid "Group"
+msgstr "Groep"
+
+msgid "Event"
+msgstr "Evenement"
+
+msgid "Sport"
+msgstr "Sport"
+
+msgid "Gesture"
+msgstr "Gebaar"
+
+msgid "Indoors"
+msgstr "Binnen"
+
+msgid "Outdoors"
+msgstr "Buiten"
+
+msgid "Animal"
+msgstr "Dier"
+
+msgid "Plant"
+msgstr "Plant"
+
+msgid "Landscape"
+msgstr "Landschap"
+
+msgid "Weather"
+msgstr "Weer"
+
+msgid "Part"
+msgstr "Onderdeel"
+
+msgid "Art"
+msgstr "Kunst"
+
+msgid "Sign"
+msgstr "Bord"
+
+msgid "Colour"
+msgstr "Kleur"
+
+msgid "Lighting"
+msgstr "Licht"
+
+msgid "Pattern"
+msgstr "Patroon"
+
+msgid "Shot"
+msgstr "Opname"
+
 msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
 msgstr "Nog niet verwerkt. Klik om de kwaliteit, gelijkende foto’s, personen en een beschrijving te bepalen"
 
@@ -346,6 +448,15 @@ msgstr "Foto’s verwerken"
 
 msgid "stopped"
 msgstr "gestopt"
+
+msgid "Writing the XMP files"
+msgstr "XMP-bestanden schrijven"
+
+msgid "keywords"
+msgstr "trefwoorden"
+
+msgid "Sorting the keywords"
+msgstr "Trefwoorden indelen"
 
 msgid "The key is forgotten"
 msgstr "De sleutel is vergeten"
@@ -607,6 +718,12 @@ msgstr "Hernoemen…"
 
 msgid "Merge with…"
 msgstr "Samenvoegen met…"
+
+msgid "Move to…"
+msgstr "Verplaatsen naar…"
+
+msgid "Sort the keywords"
+msgstr "Trefwoorden indelen"
 
 msgid "New album…"
 msgstr "Nieuw album…"
@@ -1328,8 +1445,8 @@ msgstr "De taal waarin bijschriften en trefwoorden worden geschreven"
 msgid "Language to write in, by its English name"
 msgstr "Taal om in te schrijven, met de Engelse naam"
 
-msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
-msgstr "De knop Beschrijven boven de foto’s (toets D) vraagt een model dat afbeeldingen kan zien om een bijschrift en trefwoorden voor de geselecteerde foto’s. rangée heeft zelf niet zo’n model: het vraagt het aan Ollama, een apart programma dat modellen op deze computer uitvoert, en toont de modellen van Ollama die een afbeelding kunnen bekijken. Alleen een leeg bijschrift en lege trefwoorden worden ingevuld; wat u hebt getypt wordt nooit vervangen, en wat een model heeft geschreven wordt opnieuw geschreven wanneer u het opnieuw vraagt. Elke foto wordt verkleind naar het adres hierboven gestuurd: laat het op deze computer staan en geen enkele foto verlaat die; stel het in op een andere computer en de foto’s worden daarheen gestuurd. Een foto duurt seconden tot tientallen seconden."
+msgid "The sparkle button above the photos (key D) also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgstr "De knop met de fonkeling boven de foto’s (toets D) vraagt ook een model dat afbeeldingen kan zien om een bijschrift en trefwoorden. Hetzelfde model deelt de trefwoorden in hun boom in. rangée heeft zelf niet zo’n model: het vraagt het aan Ollama, een apart programma dat modellen op deze computer uitvoert, en toont de modellen van Ollama die een afbeelding kunnen bekijken. Alleen een leeg bijschrift en lege trefwoorden worden ingevuld; wat u hebt getypt wordt nooit vervangen, en wat een model heeft geschreven wordt opnieuw geschreven wanneer u het opnieuw vraagt. Elke foto wordt verkleind naar het adres hierboven gestuurd: laat het op deze computer staan en geen enkele foto verlaat die; stel het in op een andere computer en de foto’s worden daarheen gestuurd. Een foto duurt seconden tot tientallen seconden."
 
 msgid "Sharing"
 msgstr "Delen"
@@ -1733,14 +1850,32 @@ msgstr "foto’s gemarkeerd voor de prullenbak: “Naar prullenbak verplaatsen�
 msgid "Type the name of the person first"
 msgstr "Typ eerst de naam van de persoon"
 
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr "Nog geen model beschrijft foto’s: kies er een in de instellingen, onder Beschrijvingen"
+
+msgid "Every keyword was sorted already"
+msgstr "Alle trefwoorden zijn al ingedeeld"
+
+msgid "Move the keyword"
+msgstr "Trefwoord verplaatsen"
+
+msgid "It stays where you put it: the model never moves it again. The XMP files of its photos follow."
+msgstr "Het blijft waar u het neerzet: het model verplaatst het nooit meer. De XMP-bestanden van de foto’s volgen."
+
+msgid "The branch, or the group of a branch, it goes to"
+msgstr "De tak, of de groep van een tak, waar het naartoe gaat"
+
+msgid "New group in this branch, if you want one"
+msgstr "Nieuwe groep in deze tak, als u er een wilt"
+
+msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
+msgstr "Een naam die u hier typt, maakt een groep in de hierboven gekozen tak en zet het trefwoord erin"
+
 msgid "There is no photo here to process"
 msgstr "Er is hier geen foto om te verwerken"
 
 msgid "These photos will be processed after those being processed now"
 msgstr "Deze foto’s worden verwerkt na de foto’s die nu bezig zijn"
-
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr "Nog geen model beschrijft foto’s: kies er een in de instellingen, onder Beschrijvingen"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Er is nog geen Immich-server opgegeven: geef het adres en een sleutel op in de instellingen, onder Delen"

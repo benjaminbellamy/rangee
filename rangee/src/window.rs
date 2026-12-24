@@ -3,7 +3,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::cmp::Reverse;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -22,6 +22,7 @@ use rangee_core::glance::Glance;
 use rangee_core::groups::{ShootingGroup, borrow_positions, group_by_event};
 use rangee_core::health::{Health, Worry};
 use rangee_core::import::Batch;
+use rangee_core::keyword_tree::{self, Branch, KeywordTree};
 use rangee_core::library_db::{
     AlbumInfo, AlbumTarget, FaceKey, FaceSet, Library, People, PhotoRow, PositionChoice,
     Whereabouts,
@@ -39,7 +40,7 @@ use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
-use crate::place::{Fold, Place, Section, country_label};
+use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::rating::{self, Giver};
 use crate::resume::{self, Unfinished};
 use crate::settings::{
@@ -1032,12 +1033,12 @@ impl Line {
 
 /// The lines that lead to a folder of photos in a tree, from the top: each
 /// with its label and the page it opens.
-type Branch = Vec<(String, Place)>;
+type Trail = Vec<(String, Place)>;
 
 /// A folder of photos under its album: the album, then the years and
 /// months it keeps its days in, if it does, then the day. A folder that is
 /// all of its album, or is in none, is one line.
-fn album_branch(target: &AlbumTarget) -> Branch {
+fn album_branch(target: &AlbumTarget) -> Trail {
     let leaf = Place::Album(target.clone());
     let (Some(name), Some(root)) = (target.name(), target.album_root()) else {
         return vec![(target.label(), leaf)];
@@ -1062,7 +1063,7 @@ fn album_branch(target: &AlbumTarget) -> Branch {
 
 /// A folder of photos where it is on the drive: under its year and its
 /// month, or for an album over several months or years, where the album is.
-fn folder_branch(target: &AlbumTarget) -> Branch {
+fn folder_branch(target: &AlbumTarget) -> Trail {
     let (year, month) = (target.year(), target.month());
     let year_line = (format!("{year:04}"), Place::Year(year));
     let mut branch = match target {
@@ -1081,8 +1082,8 @@ fn folder_branch(target: &AlbumTarget) -> Branch {
 
 /// The folders of photos as a tree, sorted by name at each level: a line
 /// that several branches share comes once, with all their photos.
-fn tree_lines(albums: &[AlbumInfo], branch_of: fn(&AlbumTarget) -> Branch) -> Vec<Line> {
-    let mut branches: Vec<(Branch, &AlbumInfo)> = albums
+fn tree_lines(albums: &[AlbumInfo], branch_of: fn(&AlbumTarget) -> Trail) -> Vec<Line> {
+    let mut branches: Vec<(Trail, &AlbumInfo)> = albums
         .iter()
         .map(|album| (branch_of(&album.target), album))
         .collect();
@@ -1237,7 +1238,9 @@ fn panel_lines(categories: Vec<(Section, String, Vec<Line>)>, folded: &[Fold]) -
             let has_lines_under = content.peek().is_some_and(|next| next.indent > line.indent);
             if has_lines_under && let Some(place) = &line.place {
                 let fold = Fold::Under(place.clone());
-                let is_folded = folded.contains(&fold);
+                // Keywords are many: their branches are folded until asked
+                // for, and what is kept of them is that they are open.
+                let is_folded = folded.contains(&fold) != matches!(place, Place::KeywordGroup(..));
                 if is_folded {
                     hidden_under = Some(line.indent);
                 }
@@ -1430,6 +1433,53 @@ fn photos_drop(sender: &Sender<Message>, onto: &AlbumTarget) -> gtk::DropTarget 
             Message::PhotosDropped {
                 onto: onto.clone(),
                 photos: dragged.0.clone(),
+            },
+        );
+        true
+    });
+    target
+}
+
+/// The keyword being dragged from its line of the left panel.
+struct DraggedKeyword(String);
+
+/// Lets the keywords of a list be dragged. It is the list that is dragged
+/// from, and not each line: the lines are made anew whenever the list is
+/// filled, which would end a drag.
+fn keyword_drag(list: &gtk::ListBox, places: &Rc<RefCell<Vec<Option<Place>>>>) -> gtk::DragSource {
+    let source = gtk::DragSource::new();
+    source.set_actions(gdk::DragAction::MOVE);
+    let (list, places) = (list.downgrade(), places.clone());
+    source.connect_prepare(move |_, _, down| {
+        let row = list.upgrade()?.row_at_y(down as i32)?;
+        match places.borrow().get(row.index() as usize)? {
+            Some(Place::Keyword(word)) => {
+                let payload = glib::BoxedAnyObject::new(DraggedKeyword(word.clone()));
+                Some(gdk::ContentProvider::for_value(&payload.to_value()))
+            }
+            _ => None,
+        }
+    });
+    source
+}
+
+/// Lets a keyword be dropped on a branch of the tree, or on a group.
+fn keyword_drop(sender: &Sender<Message>, branch: Branch, group: &str) -> gtk::DropTarget {
+    let target = gtk::DropTarget::new(glib::BoxedAnyObject::static_type(), gdk::DragAction::MOVE);
+    let (sender, group) = (sender.clone(), group.to_string());
+    target.connect_drop(move |_, value, _, _| {
+        let Ok(dragged) = value.get::<glib::BoxedAnyObject>() else {
+            return false;
+        };
+        let Ok(dragged) = dragged.try_borrow::<DraggedKeyword>() else {
+            return false;
+        };
+        post(
+            &sender,
+            Message::KeywordMoved {
+                word: dragged.0.clone(),
+                branch,
+                group: group.clone(),
             },
         );
         true
@@ -1650,6 +1700,26 @@ impl PlaceList {
         for_alone.append(Some(&tr("Set aside")), Some("people.aside"));
         let for_aside = gio::Menu::new();
         for_aside.append(Some(&tr("Take back")), Some("people.back"));
+        let chosen_word: Rc<RefCell<Option<String>>> = Rc::default();
+        let keyword_actions = gio::SimpleActionGroup::new();
+        let move_word = gio::SimpleAction::new("move", None);
+        let (sender, word) = (self.sender.clone(), chosen_word.clone());
+        move_word.connect_activate(move |_, _| {
+            if let Some(word) = word.borrow().clone() {
+                post(&sender, Message::MoveKeyword(word));
+            }
+        });
+        keyword_actions.add_action(&move_word);
+        let sort = gio::SimpleAction::new("sort", None);
+        let sender = self.sender.clone();
+        sort.connect_activate(move |_, _| post(&sender, Message::SortKeywords));
+        keyword_actions.add_action(&sort);
+        self.list
+            .insert_action_group("keywords", Some(&keyword_actions));
+        let for_keyword = gio::Menu::new();
+        for_keyword.append(Some(&tr("Move to…")), Some("keywords.move"));
+        let for_keywords = gio::Menu::new();
+        for_keywords.append(Some(&tr("Sort the keywords")), Some("keywords.sort"));
         let places = self.places.clone();
 
         let chosen: Rc<RefCell<Option<AlbumTarget>>> = Rc::default();
@@ -1726,10 +1796,20 @@ impl PlaceList {
                 headings.borrow().get(index),
                 Some(Some(Fold::Category(Section::Albums)))
             );
-            if people.is_none() && album.is_none() && !heading {
+            let word = match places.borrow().get(index) {
+                Some(Some(Place::Keyword(word))) => Some(word.clone()),
+                _ => None,
+            };
+            let keywords = matches!(
+                headings.borrow().get(index),
+                Some(Some(Fold::Category(Section::Keywords)))
+            );
+            if people.is_none() && album.is_none() && word.is_none() && !heading && !keywords {
                 return;
             }
             shown.set_menu_model(Some(match &people {
+                None if word.is_some() => &for_keyword,
+                None if keywords => &for_keywords,
                 Some(FaceSet::Person(_)) => &for_person,
                 Some(FaceSet::Group(_)) => &for_group,
                 Some(FaceSet::Alone) => &for_alone,
@@ -1738,6 +1818,7 @@ impl PlaceList {
                 None => &for_heading,
             }));
             chosen_people.replace(people);
+            chosen_word.replace(word);
             chosen.replace(album);
             // The menu hangs from the line it is about.
             if shown.parent().is_some() {
@@ -1755,6 +1836,8 @@ impl PlaceList {
             shown.popup();
         });
         self.list.add_controller(right_click);
+        self.list
+            .add_controller(keyword_drag(&self.list, &self.places));
         self.album_menu = Some(menu);
     }
 
@@ -1859,6 +1942,9 @@ impl PlaceList {
                 }
                 // Photos of the grid can be dropped on any folder of photos.
                 row.add_controller(photos_drop(&self.sender, album));
+            }
+            if let (true, Some(Place::KeywordGroup(branch, group))) = (self.tree, &line.place) {
+                row.add_controller(keyword_drop(&self.sender, *branch, group));
             }
             // Keyboard focus stays where it is, so that typing in the
             // location field is not interrupted by its own suggestions.
@@ -2197,6 +2283,8 @@ struct State {
     job: Option<RunningJob>,
     /// Whether chosen photos are being processed: one task at a time.
     processing: bool,
+    /// Whether a model is sorting keywords.
+    sorting_keywords: bool,
     /// The photos asked for meanwhile, each by its album and its name.
     to_process: Vec<(String, String)>,
     /// Whether photos are being published: one task at a time.
@@ -2909,6 +2997,53 @@ fn camera_lines(
             Place::Search("camera:none".to_string()),
             0,
         ));
+    }
+    lines
+}
+
+/// The keywords of a drive as a tree: branches, their groups, then the
+/// keywords, each with how many photos. `under` counts those of a branch, or
+/// of a group. The unsorted ones come last.
+fn keyword_lines(
+    keywords: &[(String, u64)],
+    tree: &KeywordTree,
+    under: &HashMap<(Branch, String), u64>,
+) -> Vec<Line> {
+    let mut lines = Vec::new();
+    for branch in Branch::ALL {
+        let mut groups: BTreeMap<(String, &str), Vec<&(String, u64)>> = BTreeMap::new();
+        for keyword in keywords {
+            let (of, group) = tree.place(&keyword.0);
+            if of == branch {
+                // Sorted by the name shown; no group sorts first.
+                let shown = match group {
+                    "" => String::new(),
+                    _ => group_name(group).to_lowercase(),
+                };
+                groups.entry((shown, group)).or_default().push(keyword);
+            }
+        }
+        if groups.is_empty() {
+            continue;
+        }
+        let line_of = |group: &str, name: String, indent: i32| {
+            let key = (branch, group.to_string());
+            let photos = under.get(&key).copied().unwrap_or(0);
+            Line::counted(name, photos, Place::KeywordGroup(branch, key.1), indent)
+        };
+        lines.push(line_of("", branch_name(branch), 0));
+        // The groups first: the keywords right under the branch would
+        // otherwise be read as those of its last group.
+        let alone = groups.remove(&(String::new(), ""));
+        for ((_, group), keywords) in groups {
+            lines.push(line_of(group, group_name(group), 1));
+            lines.extend(keywords.into_iter().map(|(word, photos)| {
+                Line::counted(word.clone(), *photos, Place::Keyword(word.clone()), 2)
+            }));
+        }
+        lines.extend(alone.into_iter().flatten().map(|(word, photos)| {
+            Line::counted(word.clone(), *photos, Place::Keyword(word.clone()), 1)
+        }));
     }
     lines
 }
@@ -6314,7 +6449,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
+            "The sparkle button above the photos (key D) also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
         )),
     );
     let table = tab("publishing", tr("Sharing"));
@@ -6718,6 +6853,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             thumbnails_checked: None,
             job: None,
             processing: false,
+            sorting_keywords: false,
             to_process: Vec::new(),
             publishing: false,
             unfolded: HashSet::new(),
@@ -7952,8 +8088,11 @@ impl Ui {
                     state.processing = false;
                     std::mem::take(&mut state.to_process)
                 };
-                if !stopped && !next.is_empty() {
-                    self.process(next);
+                if !stopped {
+                    self.sort_keywords(false);
+                    if !next.is_empty() {
+                        self.process(next);
+                    }
                 }
             }
             Message::Publish => {
@@ -8095,7 +8234,24 @@ impl Ui {
             Message::SelectNone => {
                 self.photo_selection.unselect_all();
             }
-            Message::KeywordsWritten => self.fill_sidebar(),
+            Message::KeywordsWritten => {
+                self.fill_sidebar();
+                self.sort_keywords(false);
+            }
+            Message::KeywordTreeChanged => self.fill_sidebar(),
+            Message::MoveKeyword(word) => self.ask_where_keyword_goes(word),
+            Message::KeywordMoved {
+                word,
+                branch,
+                group,
+            } => self.move_keyword(word, branch, &group),
+            Message::SortKeywords => self.sort_keywords(true),
+            Message::KeywordsSorted { again } => {
+                self.state.borrow_mut().sorting_keywords = false;
+                if again {
+                    self.sort_keywords(false);
+                }
+            }
             Message::Annotate { photos, change } => self.annotate(&photos, &change),
             Message::SetStars(stars) => {
                 self.annotate_selected(|_| rangee_core::albums::Change {
@@ -9495,6 +9651,169 @@ impl Ui {
         }
     }
 
+    /// Where the keywords of the drive stand; empty when that cannot be
+    /// read, which is told.
+    fn keyword_tree(&self) -> KeywordTree {
+        self.library_root()
+            .map(|root| self.checked(keyword_tree::read(&root)))
+            .unwrap_or_default()
+    }
+
+    /// Has the model sort the keywords that never were, unless it is at it:
+    /// those that come meanwhile are sorted after. `asked` tells whether the
+    /// user asked for it rather than new keywords.
+    fn sort_keywords(&self, asked: bool) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let model = self.settings.describe_model();
+        if model.is_empty() {
+            if asked {
+                self.say(&tr(
+                    "No model describes photos yet: choose one in the settings, under Descriptions",
+                ));
+            }
+            return;
+        }
+        let tree = self.keyword_tree();
+        let words: Vec<String> = match &self.state.borrow().library {
+            Some(library) => self.checked(library.keywords()),
+            None => Vec::new(),
+        }
+        .into_iter()
+        .map(|(word, _)| word)
+        .filter(|word| tree.position(word).is_none())
+        .collect();
+        if words.is_empty() {
+            if asked {
+                self.say(&tr("Every keyword was sorted already"));
+            }
+            return;
+        }
+        if std::mem::replace(&mut self.state.borrow_mut().sorting_keywords, true) {
+            return;
+        }
+        let (task, cancel) = self.add_task(&tr("Sorting the keywords"), None, false);
+        let describer = rangee_core::describe::Describer::new(
+            &self.settings.describe_address(),
+            &model,
+            &self.settings.describe_language(),
+        );
+        tasks::spawn_sort_keywords(
+            self.sender.clone(),
+            task,
+            root,
+            words,
+            describer,
+            asked,
+            cancel,
+        );
+    }
+
+    /// Puts a keyword elsewhere in the tree, for good: shown at once, then
+    /// written in the XMP files of its photos behind.
+    fn move_keyword(&self, word: String, branch: Branch, group: &str) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        match keyword_tree::change(&root, |tree| tree.put(&word, branch, group, true)) {
+            Ok(true) => {
+                self.fill_sidebar();
+                let photos = match &self.state.borrow().library {
+                    Some(library) => self.checked(library.keywords()),
+                    None => Vec::new(),
+                }
+                .into_iter()
+                .find(|(other, _)| other.eq_ignore_ascii_case(&word))
+                .map_or(0, |(_, photos)| photos);
+                let task = (photos >= ANNOTATING_SHOWN_FROM as u64).then(|| {
+                    let title = format!("{} — {word}", tr("Writing the XMP files"));
+                    self.add_task(&title, None, false).0
+                });
+                self.ask_trash(tasks::TrashJob::KeywordMoved { task, root, word });
+            }
+            Ok(false) => {}
+            Err(error) => self.say(&error.to_string()),
+        }
+    }
+
+    /// Asks which branch and group a keyword goes to: one there is, or a
+    /// new group typed.
+    fn ask_where_keyword_goes(&self, word: String) {
+        let tree = self.keyword_tree();
+        let mut places: Vec<(Branch, String)> = Vec::new();
+        for branch in Branch::ALL {
+            places.push((branch, String::new()));
+            let mut groups: Vec<&str> = branch
+                .first_groups()
+                .iter()
+                .map(|(group, _)| *group)
+                .filter(|group| !group.is_empty())
+                .collect();
+            for group in tree.groups(branch) {
+                if !groups.contains(&group) {
+                    groups.push(group);
+                }
+            }
+            places.extend(groups.into_iter().map(|group| (branch, group.to_string())));
+        }
+        let names: Vec<String> = places
+            .iter()
+            .map(|(branch, group)| match group.as_str() {
+                "" => branch_name(*branch),
+                _ => format!("{} › {}", branch_name(*branch), group_name(group)),
+            })
+            .collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let dialog = adw::AlertDialog::new(
+            Some(&format!("{} “{word}”", tr("Move the keyword"))),
+            Some(&tr(
+                "It stays where you put it: the model never moves it again. The XMP files of its photos follow.",
+            )),
+        );
+        let fields = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        let to = gtk::DropDown::from_strings(&names);
+        to.set_enable_search(true);
+        to.set_tooltip_text(Some(&tr(
+            "The branch, or the group of a branch, it goes to",
+        )));
+        let (branch, group) = tree.place(&word);
+        let now = places
+            .iter()
+            .position(|place| *place == (branch, group.to_string()));
+        to.set_selected(now.unwrap_or(0) as u32);
+        let made = gtk::Entry::new();
+        made.set_placeholder_text(Some(&tr("New group in this branch, if you want one")));
+        made.set_tooltip_text(Some(&tr(
+            "A name typed here makes a group in the branch chosen above, and puts the keyword in it",
+        )));
+        made.set_activates_default(true);
+        fields.append(&to);
+        fields.append(&made);
+        dialog.set_extra_child(Some(&fields));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("move", &tr("Move"));
+        dialog.set_response_appearance("move", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("move"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("move"), move |_, _| {
+            let Some((branch, group)) = places.get(to.selected() as usize).cloned() else {
+                return;
+            };
+            let typed = made.text().trim().to_string();
+            post(
+                &sender,
+                Message::KeywordMoved {
+                    word: word.clone(),
+                    branch,
+                    group: if typed.is_empty() { group } else { typed },
+                },
+            );
+        });
+        dialog.present(Some(&self.window));
+    }
+
     /// Works out all that is missing of these photos. A whole album waits
     /// its turn in the queue, which is kept on the drive and can be paused;
     /// a few photos are worked on at once, one task at a time.
@@ -10106,6 +10425,9 @@ impl Ui {
                 self.fill_sidebar();
             }
             post(&self.sender, Message::LibraryChanged);
+            if job == Job::Describe {
+                self.sort_keywords(false);
+            }
         }
         // Shows the queue as it is now, and goes on with it.
         self.change_queue(|_| {});
@@ -11199,6 +11521,29 @@ impl Ui {
                         self.checked(library.photos_with_keyword(word))
                     };
                     self.fill_photos(word, photos);
+                    "photos"
+                }
+                Place::KeywordGroup(branch, group) => {
+                    let tree = self.keyword_tree();
+                    let photos = {
+                        let state = self.state.borrow();
+                        let library = state.library.as_ref().expect("checked above");
+                        let words: Vec<String> = self
+                            .checked(library.keywords())
+                            .into_iter()
+                            .map(|(word, _)| word)
+                            .filter(|word| {
+                                let (of, inside) = tree.place(word);
+                                of == *branch && (group.is_empty() || inside == group)
+                            })
+                            .collect();
+                        self.checked(library.photos_with_keywords(&words))
+                    };
+                    let title = match group.as_str() {
+                        "" => branch_name(*branch),
+                        _ => group_name(group),
+                    };
+                    self.fill_photos(&title, photos);
                     "photos"
                 }
                 Place::Search(text) => {
@@ -12741,16 +13086,17 @@ impl Ui {
             None => Vec::new(),
         };
         if !keywords.is_empty() {
-            categories.push((
-                Section::Keywords,
-                tr("Keywords"),
-                keywords
-                    .into_iter()
-                    .map(|(word, photos)| {
-                        Line::counted(word.clone(), photos, Place::Keyword(word), 0)
-                    })
-                    .collect(),
-            ));
+            categories.push((Section::Keywords, tr("Keywords"), {
+                let tree = self.keyword_tree();
+                let under = match &self.state.borrow().library {
+                    Some(library) => self.checked(library.count_keywords_under(|word| {
+                        let (branch, group) = tree.place(word);
+                        vec![(branch, String::new()), (branch, group.to_string())]
+                    })),
+                    None => HashMap::new(),
+                };
+                keyword_lines(&keywords, &tree, &under)
+            }));
         }
         let people = match &self.state.borrow().library {
             Some(library) => self.checked(library.people()),
@@ -16587,6 +16933,45 @@ mod tests {
         assert!(said.contains("111") && said.contains("49"), "{said}");
         assert!(!room_said(gigabytes(111), gigabytes(111)).1);
         assert!(!room_said(gigabytes(111), 0).1);
+    }
+
+    #[test]
+    fn keywords_are_a_tree_whose_branches_are_folded_until_asked_for() {
+        let mut tree = KeywordTree::default();
+        tree.put("chair", Branch::Object, "Furniture", false);
+        tree.put("umbrella", Branch::Object, "", false);
+        let keywords: Vec<(String, u64)> = ["chair", "other", "umbrella"]
+            .map(|word| (word.to_string(), 2))
+            .to_vec();
+        let under = HashMap::from([
+            ((Branch::Object, String::new()), 3),
+            ((Branch::Object, "Furniture".to_string()), 2),
+        ]);
+        let shown = |folded: &[Fold]| -> Vec<(String, i32, Option<u64>)> {
+            let lines = keyword_lines(&keywords, &tree, &under);
+            panel_lines(
+                vec![(Section::Keywords, "Keywords".to_string(), lines)],
+                folded,
+            )
+            .into_iter()
+            .skip(1)
+            .map(|line| (line.label, line.indent, line.photos))
+            .collect()
+        };
+        let line = |label: &str, indent, photos| (label.to_string(), indent, Some(photos));
+        assert_eq!(shown(&[]), [line("Object", 0, 3), line("Unsorted", 0, 0)]);
+        let opened =
+            |group: &str| Fold::Under(Place::KeywordGroup(Branch::Object, group.to_string()));
+        assert_eq!(
+            shown(&[opened(""), opened("Furniture")]),
+            [
+                line("Object", 0, 3),
+                line("Furniture", 1, 2),
+                line("chair", 2, 2),
+                line("umbrella", 1, 2),
+                line("Unsorted", 0, 0),
+            ]
+        );
     }
 
     #[test]

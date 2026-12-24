@@ -24,6 +24,7 @@ use rangee_core::immich::{self, Immich};
 use rangee_core::import::{
     Batch, ImportEvent, ImportedFile, Outcome, import_batches, import_batches_from,
 };
+use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::read_thumbnail;
 use rangee_core::places::{Lookup, PlaceKey};
@@ -826,6 +827,86 @@ pub fn spawn_process(
         post(&sender, Message::LibraryChanged);
         post(&sender, Message::Processed { stopped: stopped() });
         finish(&sender, task, summary, failed);
+    });
+}
+
+/// Has the model sort these keywords in the tree of the drive, which is
+/// shown as it fills, then has the XMP files of their photos follow.
+/// `asked` tells whether the user asked for it: when not, a model that does
+/// not answer is told in the log only.
+pub fn spawn_sort_keywords(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    words: Vec<String>,
+    describer: Describer,
+    asked: bool,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let count = words.len();
+        let progress = |fraction: f64, text: String| {
+            post(
+                &sender,
+                Message::Progress {
+                    task,
+                    fraction,
+                    text,
+                },
+            );
+        };
+        // Those the model placed: a user may have placed others meanwhile.
+        let mut moved = Vec::new();
+        let mut run = || -> rangee_core::Result<()> {
+            let tree = keyword_tree::read(&root)?;
+            let sorting = describer.sort_keywords(&words, &tree, &cancel, &mut |done, placed| {
+                keyword_tree::change(&root, |tree| {
+                    for (word, branch, group) in placed {
+                        if tree.put(word, *branch, group, false) {
+                            moved.push(word.clone());
+                        }
+                    }
+                })?;
+                // Asking takes nearly all the time, writing the rest.
+                progress(
+                    0.9 * done as f64 / count as f64,
+                    format!("{done} / {count}"),
+                );
+                post(&sender, Message::KeywordTreeChanged);
+                Ok(())
+            });
+            // Also after a failure, for those sorted before it.
+            Library::open_or_create(&root)?.write_branches(
+                &moved,
+                &AtomicBool::new(false),
+                &mut |done, of| {
+                    progress(
+                        0.9 + 0.1 * done as f64 / of as f64,
+                        format!("{} — {done} / {of}", tr("Writing the XMP files")),
+                    );
+                },
+            )?;
+            sorting.map(|_| ())
+        };
+        let ran = run();
+        let stopped = cancel.load(Ordering::Relaxed);
+        let (failed, summary) = match &ran {
+            Ok(()) if stopped => (false, tr("stopped")),
+            Ok(()) => (false, format!("{count} {}", tr("keywords"))),
+            Err(error) => (asked, error.to_string()),
+        };
+        post(
+            &sender,
+            Message::KeywordsSorted {
+                again: ran.is_ok() && !stopped,
+            },
+        );
+        finish(
+            &sender,
+            task,
+            format!("{}: {summary}", tr("Sorting the keywords")),
+            failed,
+        );
     });
 }
 
@@ -1673,6 +1754,13 @@ pub enum TrashJob {
         root: PathBuf,
         folders: Vec<String>,
     },
+    /// Have the XMP files of the photos that have a keyword follow where it
+    /// now is in the tree. `task` shows it, when they are many.
+    KeywordMoved {
+        task: Option<u64>,
+        root: PathBuf,
+        word: String,
+    },
     /// Record what the user says of faces; `go` is where the window is
     /// to go once it is.
     People {
@@ -1746,6 +1834,40 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         },
                     );
                     post(&sender, Message::PeopleChanged { go });
+                }
+                TrashJob::KeywordMoved { task, root, word } => {
+                    let mut files = 0;
+                    let mut on_photo = |done: usize, of: usize| {
+                        files = of;
+                        if let Some(task) = task {
+                            post(
+                                &sender,
+                                Message::Progress {
+                                    task,
+                                    fraction: done as f64 / of as f64,
+                                    text: format!("{done} / {of}"),
+                                },
+                            );
+                        }
+                    };
+                    let written = Library::open_or_create(&root).and_then(|mut library| {
+                        library.write_branches(&[word], &AtomicBool::new(false), &mut on_photo)
+                    });
+                    if let Some(task) = task {
+                        post(
+                            &sender,
+                            Message::Finished {
+                                task,
+                                summary: match &written {
+                                    Ok(()) => format!("{files} {}", tr("photos")),
+                                    Err(error) => error.to_string(),
+                                },
+                                failed: written.is_err(),
+                            },
+                        );
+                    } else if let Err(error) = written {
+                        post(&sender, Message::Notice(error.to_string()));
+                    }
                 }
                 TrashJob::Mark {
                     root,

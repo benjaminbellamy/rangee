@@ -224,6 +224,108 @@ msgstr "Senza simili"
 msgid "Elsewhere"
 msgstr "Altrove"
 
+msgid "Activity and event"
+msgstr "Attività ed evento"
+
+msgid "Place and setting"
+msgstr "Luogo e ambiente"
+
+msgid "Nature"
+msgstr "Natura"
+
+msgid "Object"
+msgstr "Oggetto"
+
+msgid "Building and art"
+msgstr "Edificio e arte"
+
+msgid "Brand and text"
+msgstr "Marchio e testo"
+
+msgid "Look"
+msgstr "Aspetto"
+
+msgid "Mood"
+msgstr "Atmosfera"
+
+msgid "Unsorted"
+msgstr "Non ordinate"
+
+msgid "Furniture"
+msgstr "Arredamento"
+
+msgid "Clothing"
+msgstr "Abbigliamento"
+
+msgid "Accessory"
+msgstr "Accessorio"
+
+msgid "Device"
+msgstr "Apparecchio"
+
+msgid "Instrument"
+msgstr "Strumento"
+
+msgid "Food"
+msgstr "Cibo"
+
+msgid "Vehicle"
+msgstr "Veicolo"
+
+msgid "Body"
+msgstr "Corpo"
+
+msgid "Group"
+msgstr "Gruppo"
+
+msgid "Event"
+msgstr "Evento"
+
+msgid "Sport"
+msgstr "Sport"
+
+msgid "Gesture"
+msgstr "Gesto"
+
+msgid "Indoors"
+msgstr "Interno"
+
+msgid "Outdoors"
+msgstr "Esterno"
+
+msgid "Animal"
+msgstr "Animale"
+
+msgid "Plant"
+msgstr "Pianta"
+
+msgid "Landscape"
+msgstr "Paesaggio"
+
+msgid "Weather"
+msgstr "Meteo"
+
+msgid "Part"
+msgstr "Parte"
+
+msgid "Art"
+msgstr "Arte"
+
+msgid "Sign"
+msgstr "Insegna"
+
+msgid "Colour"
+msgstr "Colore"
+
+msgid "Lighting"
+msgstr "Luce"
+
+msgid "Pattern"
+msgstr "Motivo"
+
+msgid "Shot"
+msgstr "Inquadratura"
+
 msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
 msgstr "Non ancora elaborata. Fare clic per calcolare la qualità, le foto simili, le persone e una descrizione"
 
@@ -346,6 +448,15 @@ msgstr "Elaborazione delle foto"
 
 msgid "stopped"
 msgstr "interrotto"
+
+msgid "Writing the XMP files"
+msgstr "Scrittura dei file XMP"
+
+msgid "keywords"
+msgstr "parole chiave"
+
+msgid "Sorting the keywords"
+msgstr "Ordinamento delle parole chiave"
 
 msgid "The key is forgotten"
 msgstr "La chiave è stata dimenticata"
@@ -607,6 +718,12 @@ msgstr "Rinomina…"
 
 msgid "Merge with…"
 msgstr "Unisci con…"
+
+msgid "Move to…"
+msgstr "Sposta in…"
+
+msgid "Sort the keywords"
+msgstr "Ordina le parole chiave"
 
 msgid "New album…"
 msgstr "Nuovo album…"
@@ -1328,8 +1445,8 @@ msgstr "La lingua in cui vengono scritte didascalie e parole chiave"
 msgid "Language to write in, by its English name"
 msgstr "Lingua di scrittura, con il suo nome inglese"
 
-msgid "The Describe button above the photos (key D) asks a model that sees pictures for a caption and keywords for the selected photos. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
-msgstr "Il pulsante Descrivi sopra le foto (tasto D) chiede a un modello in grado di vedere le immagini una didascalia e parole chiave per le foto selezionate. rangée non contiene un tale modello: interroga Ollama, un programma separato che esegue modelli su questo computer, ed elenca i modelli di Ollama in grado di guardare un'immagine. Vengono riempite solo una didascalia vuota e parole chiave vuote; ciò che è stato digitato a mano non viene mai sostituito, e ciò che ha scritto un modello viene riscritto quando lo si richiede di nuovo. Ogni foto viene inviata, ridotta, all'indirizzo qui sopra: lasciandolo su questo computer nessuna foto ne esce; indicando un altro computer le foto vengono inviate lì. Una foto richiede da qualche secondo a qualche decina di secondi."
+msgid "The sparkle button above the photos (key D) also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgstr "Il pulsante con la scintilla sopra le foto (tasto D) chiede anche a un modello in grado di vedere le immagini una didascalia e parole chiave. Lo stesso modello ordina le parole chiave nel loro albero. rangée non contiene un tale modello: interroga Ollama, un programma separato che esegue modelli su questo computer, ed elenca i modelli di Ollama in grado di guardare un'immagine. Vengono riempite solo una didascalia vuota e parole chiave vuote; ciò che è stato digitato a mano non viene mai sostituito, e ciò che ha scritto un modello viene riscritto quando lo si richiede di nuovo. Ogni foto viene inviata, ridotta, all'indirizzo qui sopra: lasciandolo su questo computer nessuna foto ne esce; indicando un altro computer le foto vengono inviate lì. Una foto richiede da qualche secondo a qualche decina di secondi."
 
 msgid "Sharing"
 msgstr "Condivisione"
@@ -1733,14 +1850,32 @@ msgstr "foto contrassegnate per il cestino: «Sposta nel cestino», in una pagin
 msgid "Type the name of the person first"
 msgstr "Digitare prima il nome della persona"
 
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr "Nessun modello descrive ancora le foto: sceglierne uno nelle impostazioni, sotto Descrizioni"
+
+msgid "Every keyword was sorted already"
+msgstr "Tutte le parole chiave sono già ordinate"
+
+msgid "Move the keyword"
+msgstr "Sposta la parola chiave"
+
+msgid "It stays where you put it: the model never moves it again. The XMP files of its photos follow."
+msgstr "Resta dove viene messa: il modello non la sposta più. I file XMP delle sue foto seguono."
+
+msgid "The branch, or the group of a branch, it goes to"
+msgstr "Il ramo, o il gruppo di un ramo, in cui va"
+
+msgid "New group in this branch, if you want one"
+msgstr "Nuovo gruppo in questo ramo, se serve"
+
+msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
+msgstr "Un nome scritto qui crea un gruppo nel ramo scelto sopra e vi mette la parola chiave"
+
 msgid "There is no photo here to process"
 msgstr "Qui non ci sono foto da elaborare"
 
 msgid "These photos will be processed after those being processed now"
 msgstr "Queste foto verranno elaborate dopo quelle in corso"
-
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr "Nessun modello descrive ancora le foto: sceglierne uno nelle impostazioni, sotto Descrizioni"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Nessun server Immich è ancora indicato: fornire il suo indirizzo e una chiave nelle impostazioni, sotto Condivisione"

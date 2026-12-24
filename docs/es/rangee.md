@@ -331,6 +331,28 @@ Intro o al salir del campo, para una foto o para varias a la vez. Las
 palabras clave se escriben con comas entre ellas. El panel izquierdo
 muestra todas las palabras clave en uso.
 
+### Las palabras clave en un árbol
+
+Las palabras clave se ordenan en diez ramas: Personas, Actividad y evento,
+Lugar y entorno, Naturaleza, Objeto, Edificio y arte, Marca y texto,
+Aspecto, Ambiente y Sin ordenar. La mayoría tiene grupos, como Objeto, luego
+Mobiliario, luego `silla`. Un clic en una rama o en un grupo muestra sus
+fotos; su flecha lo abre.
+
+- El modelo que describe las fotos ordena las palabras clave, tanto las que
+  escribes como las suyas, solo a partir de la lista de palabras. Lo hace
+  después de describir fotos o cuando escribes una palabra clave nueva;
+  **Ordenar las palabras clave**, con un clic derecho en el título Palabras
+  clave, lo pide.
+- Para mover una palabra clave, arrástrala a una rama o a un grupo, o haz
+  clic derecho en ella y elige **Mover a…**, donde también puedes crear un
+  grupo. El modelo no vuelve a moverla.
+- El árbol se guarda una sola vez en la unidad, en `.rangee/KEYWORDS`. Los
+  archivos XMP contienen las palabras clave simples como antes y, junto a
+  ellas, las ordenadas con sus ramas (`Object|Furniture|silla`), para los
+  programas que muestran un árbol. Los nombres de las ramas están ahí
+  siempre en inglés.
+
 ### Comparar una al lado de otra
 
 Con entre 2 y 16 fotos seleccionadas, la tecla C o el botón Comparar las
@@ -826,5 +848,4 @@ Esto está previsto y no está hecho:
 
 - Una copia de seguridad cifrada en un almacenamiento en línea.
 - Compartir en Wikimedia Commons y Pixelfed, y un álbum tras un enlace.
-- Ordenar las palabras clave en un árbol.
 - Scripts, y dejar que un asistente maneje rangée.

@@ -345,6 +345,29 @@ Sie die Eingabetaste drücken oder das Feld verlassen, für ein Foto oder
 für mehrere zugleich. Stichwörter werden mit Kommas dazwischen
 eingegeben. Die linke Seitenleiste führt jedes verwendete Stichwort auf.
 
+### Stichwörter als Baum
+
+Stichwörter werden in zehn Zweige einsortiert: Personen, Aktivität und
+Ereignis, Ort und Umgebung, Natur, Gegenstand, Gebäude und Kunst, Marke und
+Text, Aussehen, Stimmung und Nicht einsortiert. Die meisten haben Gruppen,
+etwa Gegenstand, dann Möbel, dann `Stuhl`. Ein Klick auf einen Zweig oder
+eine Gruppe zeigt die Fotos; der Pfeil klappt sie auf.
+
+- Das Modell, das Fotos beschreibt, sortiert die Stichwörter ein, Ihre
+  ebenso wie seine eigenen, allein anhand der Wortliste. Es tut das, nachdem
+  es Fotos beschrieben hat oder wenn Sie ein neues Stichwort eingeben;
+  **Stichwörter einsortieren**, per Rechtsklick auf die Überschrift
+  Stichwörter, verlangt es.
+- Um ein Stichwort zu verschieben, ziehen Sie es auf einen Zweig oder eine
+  Gruppe, oder klicken Sie es rechts an und wählen Sie **Verschieben
+  nach…**, wo Sie auch eine Gruppe anlegen können. Das Modell verschiebt es
+  nie wieder.
+- Der Baum wird einmal auf dem Laufwerk aufbewahrt, in `.rangee/KEYWORDS`.
+  Die XMP-Dateien enthalten wie bisher die einfachen Stichwörter und daneben
+  die einsortierten mit ihren übergeordneten (`Object|Furniture|Stuhl`), für
+  Programme, die einen Baum zeigen. Die Namen der Zweige stehen dort immer
+  auf Englisch.
+
 ### Nebeneinander vergleichen
 
 Sind 2 bis 16 Fotos ausgewählt, zeigt die Taste C oder die Schaltfläche
@@ -863,6 +886,5 @@ Das ist geplant und noch nicht gebaut:
 
 - Eine verschlüsselte Sicherung in einem Online-Speicher.
 - Teilen auf Wikimedia Commons und Pixelfed sowie ein Album hinter einem Link.
-- Stichwörter in einem Baum ordnen.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu
   lassen.

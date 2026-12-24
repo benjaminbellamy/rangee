@@ -179,6 +179,23 @@ pub enum Message {
     /// Keywords of photos were written to the drive: the list of the
     /// keywords in use may have changed.
     KeywordsWritten,
+    /// Keywords moved in their tree.
+    KeywordTreeChanged,
+    /// Asks where in the tree this keyword goes.
+    MoveKeyword(String),
+    /// A keyword goes to a branch, and to a group of it unless empty.
+    KeywordMoved {
+        word: String,
+        branch: rangee_core::keyword_tree::Branch,
+        group: String,
+    },
+    /// Has the model sort the keywords that never were.
+    SortKeywords,
+    /// The sorting of keywords ended; `again` tells whether keywords that
+    /// came meanwhile are to be sorted too.
+    KeywordsSorted {
+        again: bool,
+    },
     /// Give the selected photos this many stars.
     SetStars(u8),
     /// Give the selected photos this colour label, or take it away when

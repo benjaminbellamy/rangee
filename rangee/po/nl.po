@@ -1661,8 +1661,8 @@ msgstr "Afsluiten stopt dit voordat het klaar is. Bij hervatten gaan een import,
 msgid "Stopping the tasks before quitting…"
 msgstr "De taken stoppen vóór het afsluiten…"
 
-msgid "Quit now"
-msgstr "Nu afsluiten"
+msgid "Force quit now"
+msgstr "Nu geforceerd afsluiten"
 
 msgid "The file or the photo being worked on is finished first, so that nothing is left half written. rangée then quits by itself."
 msgstr "Het bestand of de foto waaraan wordt gewerkt, wordt eerst afgemaakt, zodat niets half geschreven achterblijft. Daarna sluit rangée vanzelf af."

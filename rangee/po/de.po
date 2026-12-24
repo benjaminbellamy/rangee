@@ -1661,8 +1661,8 @@ msgstr "Beim Beenden wird vor dem Abschluss angehalten. Beim Fortsetzen machen e
 msgid "Stopping the tasks before quitting…"
 msgstr "Aufgaben werden vor dem Beenden angehalten…"
 
-msgid "Quit now"
-msgstr "Jetzt beenden"
+msgid "Force quit now"
+msgstr "Beenden jetzt erzwingen"
 
 msgid "The file or the photo being worked on is finished first, so that nothing is left half written. rangée then quits by itself."
 msgstr "Die Datei oder das Foto, das gerade bearbeitet wird, wird zuerst fertiggestellt, damit nichts halb geschrieben zurückbleibt. rangée beendet sich dann von selbst."

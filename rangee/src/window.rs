@@ -8490,7 +8490,7 @@ impl Ui {
                     .set_text(&tr("Stopping the tasks before quitting…"));
                 // Said in the middle of the window: the wait may last, and
                 // nothing else shows that quitting was heard.
-                let now = tr("Quit now");
+                let now = tr("Force quit now");
                 let dialog = gtk::AlertDialog::builder()
                     .message(tr("Stopping the tasks before quitting…"))
                     .detail(tr(

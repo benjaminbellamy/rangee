@@ -1655,7 +1655,7 @@ msgstr ""
 msgid "Stopping the tasks before quitting…"
 msgstr ""
 
-msgid "Quit now"
+msgid "Force quit now"
 msgstr ""
 
 msgid "The file or the photo being worked on is finished first, so that nothing is left half written. rangée then quits by itself."

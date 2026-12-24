@@ -152,8 +152,11 @@ interrotta non riparte da sola.
 
 ### Scegliere che cosa importare
 
-- La sorgente è mostrata con **una riga per giorno e luogo**, con alcune
-  delle sue foto. L'elenco può essere ordinato per data poi luogo, o per
+- La sorgente è mostrata con **una riga per evento**, con alcune
+  delle sue foto. Un evento è ciò che è stato scattato nello stesso luogo
+  senza una pausa di più di un giorno: una serata che va oltre la mezzanotte
+  resta su una sola riga. Le foto che non dicono dove sono state scattate
+  vengono separate dopo sei ore senza foto. L'elenco può essere ordinato per data poi luogo, o per
   luogo poi data.
 - Spuntare le righe da importare facendo clic o trascinando su di esse.
 - Digitare un **nome di album**, quindi fare clic sulle righe da

@@ -935,6 +935,9 @@ msgstr "Salir"
 msgid "Menu"
 msgstr "Menú"
 
+msgid "Show files in folder"
+msgstr "Mostrar los archivos en la carpeta"
+
 msgid "Compare (C)"
 msgstr "Comparar (C)"
 
@@ -946,9 +949,6 @@ msgstr "Publicar"
 
 msgid "Copy the photo"
 msgstr "Copiar la foto"
-
-msgid "Show files in folder"
-msgstr "Mostrar los archivos en la carpeta"
 
 msgid "Mark for the trash, or unmark (Delete or Backspace)"
 msgstr "Marcar para la papelera, o quitar la marca (Supr o Retroceso)"
@@ -1352,8 +1352,8 @@ msgstr "Palabras clave, separadas por comas"
 msgid "Empty the album name"
 msgstr "Vaciar el nombre del álbum"
 
-msgid "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
-msgstr "Una línea por día y lugar. El álbum es opcional: las líneas con el mismo álbum van juntas, y las líneas sin álbum se clasifican por día."
+msgid "One line per event: the photos taken one after the other at the same place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
+msgstr "Una línea por evento: las fotos tomadas una tras otra en el mismo lugar. El álbum es opcional: las líneas con el mismo álbum van juntas, y las líneas sin álbum se clasifican por día."
 
 msgid "Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."
 msgstr "Cada archivo se lee de nuevo desde la unidad y se compara con la suma de verificación registrada al importarlo. Una unidad llena tarda horas; la comprobación se puede detener y reanudar."

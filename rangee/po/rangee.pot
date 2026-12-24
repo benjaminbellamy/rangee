@@ -929,6 +929,9 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
+msgid "Show files in folder"
+msgstr ""
+
 msgid "Compare (C)"
 msgstr ""
 
@@ -939,9 +942,6 @@ msgid "Publish"
 msgstr ""
 
 msgid "Copy the photo"
-msgstr ""
-
-msgid "Show files in folder"
 msgstr ""
 
 msgid "Mark for the trash, or unmark (Delete or Backspace)"
@@ -1346,7 +1346,7 @@ msgstr ""
 msgid "Empty the album name"
 msgstr ""
 
-msgid "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
+msgid "One line per event: the photos taken one after the other at the same place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
 msgstr ""
 
 msgid "Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."

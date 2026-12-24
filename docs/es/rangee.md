@@ -149,8 +149,11 @@ reanuda sola.
 
 ### Elegir qué importar
 
-- El origen se muestra con **una línea por día y lugar**, con algunas de
-  sus fotos. La lista se puede ordenar por fecha y luego lugar, o por
+- El origen se muestra con **una línea por evento**, con algunas de
+  sus fotos. Un evento es lo que se tomó en un mismo lugar sin una pausa de
+  más de un día: una noche que pasa de la medianoche queda en una sola
+  línea. Las fotos que no dicen dónde se tomaron se cortan tras seis horas
+  sin ninguna. La lista se puede ordenar por fecha y luego lugar, o por
   lugar y luego fecha.
 - Marca las líneas que quieres importar haciendo clic en ellas o
   arrastrando sobre ellas.

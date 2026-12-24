@@ -1,93 +1,115 @@
-//! Sorts the files of a source into what they show: one group per shooting
-//! day and place.
-
-use std::collections::BTreeMap;
+//! Sorts the files of a source into what they show: one group per event,
+//! which is what was shot at one place without a long pause.
 
 use chrono::{NaiveDate, TimeDelta};
 
 use crate::names::split_extension;
 use crate::scan::SourceFile;
 
-/// Photos taken on the same day no further apart than this are one group.
+/// Photos taken no further apart than this are at the same place.
 pub const SAME_PLACE_KM: f64 = 1.0;
+
+/// At one place, an event goes on as long as no more than this passes
+/// without a photo there.
+pub const LONGEST_PAUSE: TimeDelta = TimeDelta::hours(24);
+
+/// The same for files that do not say where they were taken, and how far in
+/// time such a file may be from the photo whose event it joins. Shorter,
+/// since nothing tells that the place is still the same.
+pub const LONGEST_PAUSE_NOWHERE: TimeDelta = TimeDelta::hours(6);
 
 const EARTH_RADIUS_KM: f64 = 6371.0;
 
-/// The files of one day taken at one place.
+/// The files of one event: taken one after the other at one place.
 #[derive(Debug, Clone)]
 pub struct ShootingGroup {
+    /// The day of its first file. An event may end on a later day.
     pub day: NaiveDate,
     /// Where: the position of the group's first photo, as latitude and
-    /// longitude in degrees. `None` when no file of the day says where.
+    /// longitude in degrees. `None` when its files do not say where.
     pub position: Option<(f64, f64)>,
     /// In the order they were taken.
     pub files: Vec<SourceFile>,
 }
 
-/// One group per day and place, by day, then by the time each place was
-/// first shot at.
+/// One group per event, in the order the events began.
 ///
-/// A file that does not say where it was taken, such as a video, goes with
-/// the photo of that day taken closest to it in time.
-pub fn group_by_day_and_place(files: &[SourceFile]) -> Vec<ShootingGroup> {
-    let mut by_day: BTreeMap<NaiveDate, Vec<&SourceFile>> = BTreeMap::new();
-    for file in files {
-        by_day.entry(file.taken_at.date()).or_default().push(file);
-    }
-    let mut groups = Vec::new();
-    for (day, mut files) in by_day {
-        files.sort_by(|a, b| (a.taken_at, &a.name).cmp(&(b.taken_at, &b.name)));
-        let mut places: Vec<((f64, f64), Vec<&SourceFile>)> = Vec::new();
-        for file in &files {
-            let Some(position) = file.position else {
-                continue;
-            };
-            match places
-                .iter_mut()
-                .find(|(centre, _)| distance_km(*centre, position) <= SAME_PLACE_KM)
-            {
-                Some((_, members)) => members.push(file),
-                None => places.push((position, vec![file])),
-            }
-        }
-        if places.is_empty() {
-            groups.push(ShootingGroup {
-                day,
-                position: None,
-                files: files.into_iter().cloned().collect(),
-            });
+/// An event is what was shot at one place without a pause longer than
+/// [`LONGEST_PAUSE`]: midnight does not end it. A file that does not say
+/// where it was taken, such as a video, goes with the photo taken closest to
+/// it in time. Those further than [`LONGEST_PAUSE_NOWHERE`] from any photo
+/// that says where make events of their own, ended by a pause of that length.
+pub fn group_by_event(files: &[SourceFile]) -> Vec<ShootingGroup> {
+    let mut files: Vec<&SourceFile> = files.iter().collect();
+    files.sort_by(|a, b| (a.taken_at, &a.name).cmp(&(b.taken_at, &b.name)));
+    let mut places: Vec<((f64, f64), Vec<&SourceFile>)> = Vec::new();
+    for file in &files {
+        let Some(position) = file.position else {
             continue;
-        }
-        // Looked up before any is added, so that a file without a position
-        // follows a photo and not another file like itself.
-        let followed: Vec<usize> = files
-            .iter()
-            .filter(|file| file.position.is_none())
-            .map(|file| {
-                let apart = |other: &&SourceFile| (other.taken_at - file.taken_at).abs();
-                let nearest =
-                    |(_, members): &((f64, f64), Vec<&SourceFile>)| members.iter().map(apart).min();
-                (0..places.len())
-                    .min_by_key(|&index| nearest(&places[index]))
-                    .expect("there is at least one place")
-            })
-            .collect();
-        for (file, place) in files
-            .iter()
-            .filter(|file| file.position.is_none())
-            .zip(followed)
-        {
-            places[place].1.push(file);
-        }
-        for (position, mut members) in places {
-            members.sort_by(|a, b| (a.taken_at, &a.name).cmp(&(b.taken_at, &b.name)));
-            groups.push(ShootingGroup {
-                day,
-                position: Some(position),
-                files: members.into_iter().cloned().collect(),
-            });
+        };
+        // The latest first: of two events at one place, the one going on.
+        let going_on = places.iter_mut().rev().find(|(centre, members)| {
+            distance_km(*centre, position) <= SAME_PLACE_KM
+                && members
+                    .last()
+                    .is_some_and(|last| file.taken_at - last.taken_at <= LONGEST_PAUSE)
+        });
+        match going_on {
+            Some((_, members)) => members.push(file),
+            None => places.push((position, vec![file])),
         }
     }
+    // Looked up before any is added, so that a file without a position
+    // follows a photo and not another file like itself.
+    let followed: Vec<Option<usize>> = files
+        .iter()
+        .filter(|file| file.position.is_none())
+        .map(|file| {
+            let apart = |other: &&SourceFile| (other.taken_at - file.taken_at).abs();
+            places
+                .iter()
+                .enumerate()
+                .filter_map(|(index, (_, members))| Some((members.iter().map(apart).min()?, index)))
+                .min()
+                .filter(|(apart, _)| *apart <= LONGEST_PAUSE_NOWHERE)
+                .map(|(_, index)| index)
+        })
+        .collect();
+    let mut nowhere: Vec<Vec<&SourceFile>> = Vec::new();
+    for (file, place) in files
+        .iter()
+        .filter(|file| file.position.is_none())
+        .zip(followed)
+    {
+        match place {
+            Some(place) => places[place].1.push(file),
+            None => match nowhere.last_mut().filter(|members| {
+                members
+                    .last()
+                    .is_some_and(|last| file.taken_at - last.taken_at <= LONGEST_PAUSE_NOWHERE)
+            }) {
+                Some(members) => members.push(file),
+                None => nowhere.push(vec![file]),
+            },
+        }
+    }
+    let located = places
+        .into_iter()
+        .map(|(position, members)| (Some(position), members));
+    let mut groups: Vec<ShootingGroup> = located
+        .chain(nowhere.into_iter().map(|members| (None, members)))
+        .map(|(position, mut members)| {
+            members.sort_by(|a, b| (a.taken_at, &a.name).cmp(&(b.taken_at, &b.name)));
+            ShootingGroup {
+                day: members[0].taken_at.date(),
+                position,
+                files: members.into_iter().cloned().collect(),
+            }
+        })
+        .collect();
+    groups.sort_by(|a, b| {
+        (a.files[0].taken_at, &a.files[0].name).cmp(&(b.files[0].taken_at, &b.files[0].name))
+    });
     groups
 }
 
@@ -274,15 +296,14 @@ mod tests {
     }
 
     #[test]
-    fn a_day_in_two_places_gives_two_groups_and_a_place_on_two_days_too() {
+    fn a_day_in_two_places_gives_two_groups() {
         let files = [
             file("3.JPG", "2026-06-22 18:00", Some(PARIS)),
             file("1.JPG", "2026-06-22 09:00", Some(GRENOBLE)),
             file("2.JPG", "2026-06-22 09:30", Some(GRENOBLE_NEARBY)),
-            file("4.JPG", "2026-06-23 10:00", Some(PARIS)),
         ];
 
-        let groups = group_by_day_and_place(&files);
+        let groups = group_by_event(&files);
 
         let found: Vec<_> = groups
             .iter()
@@ -297,8 +318,41 @@ mod tests {
                     vec!["1.JPG", "2.JPG"]
                 ),
                 ("2026-06-22".to_string(), Some(PARIS), vec!["3.JPG"]),
-                ("2026-06-23".to_string(), Some(PARIS), vec!["4.JPG"]),
             ]
+        );
+    }
+
+    #[test]
+    fn midnight_does_not_cut_an_event_in_two() {
+        let files = [
+            file("1.JPG", "2026-12-19 21:40", Some(PARIS)),
+            file("2.JPG", "2026-12-19 23:58", Some(PARIS)),
+            file("3.MP4", "2026-12-20 00:01", None),
+            file("4.JPG", "2026-12-20 00:19", Some(PARIS)),
+        ];
+
+        let groups = group_by_event(&files);
+
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].day.to_string(), "2026-12-19");
+        assert_eq!(names(&groups[0]), ["1.JPG", "2.JPG", "3.MP4", "4.JPG"]);
+    }
+
+    #[test]
+    fn a_place_come_back_to_is_one_event_until_a_day_passes_without_a_photo() {
+        let files = [
+            file("1.JPG", "2026-06-22 09:00", Some(PARIS)),
+            file("2.JPG", "2026-06-22 12:00", Some(GRENOBLE)),
+            file("3.JPG", "2026-06-23 09:00", Some(PARIS)),
+            file("4.JPG", "2026-06-24 09:01", Some(PARIS)),
+        ];
+
+        let groups = group_by_event(&files);
+
+        let found: Vec<_> = groups.iter().map(names).collect();
+        assert_eq!(
+            found,
+            [vec!["1.JPG", "3.JPG"], vec!["2.JPG"], vec!["4.JPG"]]
         );
     }
 
@@ -311,7 +365,7 @@ mod tests {
             file("4.JPG", "2026-06-22 18:00", Some(PARIS)),
         ];
 
-        let groups = group_by_day_and_place(&files);
+        let groups = group_by_event(&files);
 
         assert_eq!(groups.len(), 2);
         assert_eq!(names(&groups[0]), ["1.JPG", "2.MOV"]);
@@ -319,16 +373,32 @@ mod tests {
     }
 
     #[test]
-    fn a_day_that_says_nothing_of_where_is_one_group() {
+    fn files_that_say_nothing_of_where_are_cut_by_six_hours_without_one() {
         let files = [
-            file("1.JPG", "2026-06-22 09:00", None),
-            file("2.JPG", "2026-06-22 18:00", None),
+            file("0.JPG", "2026-06-22 14:59", None),
+            file("1.JPG", "2026-06-22 21:00", None),
+            file("2.JPG", "2026-06-23 02:30", None),
+            file("3.JPG", "2026-06-23 08:31", None),
+            file("4.JPG", "2026-06-23 12:00", Some(PARIS)),
         ];
 
-        let groups = group_by_day_and_place(&files);
+        let groups = group_by_event(&files);
 
-        assert_eq!(groups.len(), 1);
-        assert_eq!(groups[0].position, None);
-        assert_eq!(names(&groups[0]), ["1.JPG", "2.JPG"]);
+        let found: Vec<_> = groups
+            .iter()
+            .map(|group| (group.day.to_string(), group.position, names(group)))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("2026-06-22".to_string(), None, vec!["0.JPG"]),
+                ("2026-06-22".to_string(), None, vec!["1.JPG", "2.JPG"]),
+                (
+                    "2026-06-23".to_string(),
+                    Some(PARIS),
+                    vec!["3.JPG", "4.JPG"]
+                ),
+            ]
+        );
     }
 }

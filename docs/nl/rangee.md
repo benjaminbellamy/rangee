@@ -151,8 +151,11 @@ opnieuw.
 
 ### Kiezen wat u importeert
 
-- De bron wordt getoond als **één regel per dag en plaats**, met een paar
-  van de foto’s. De lijst kan worden geordend op datum en dan plaats, of op
+- De bron wordt getoond als **één regel per gebeurtenis**, met een paar
+  van de foto’s. Een gebeurtenis is wat op één plaats is gemaakt zonder een
+  pauze van meer dan een dag: een avond die tot na middernacht duurt, blijft
+  op één regel. Foto’s die niet zeggen waar ze zijn gemaakt, worden gesplitst
+  na zes uur zonder foto. De lijst kan worden geordend op datum en dan plaats, of op
   plaats en dan datum.
 - Vink de regels aan die u wilt importeren door erop te klikken of eroverheen
   te slepen.

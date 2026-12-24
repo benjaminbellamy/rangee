@@ -19,7 +19,7 @@ use rangee_core::device::{
 };
 use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
-use rangee_core::groups::{borrow_positions, group_by_day_and_place};
+use rangee_core::groups::{ShootingGroup, borrow_positions, group_by_event};
 use rangee_core::health::{Health, Worry};
 use rangee_core::import::Batch;
 use rangee_core::library_db::{
@@ -2366,6 +2366,15 @@ fn icon_button(
 fn show_immich_key(field: &gtk::PasswordEntry, forget: &gtk::Button, saved: bool) {
     field.set_placeholder_text(saved.then_some("••••••••"));
     forget.set_visible(saved);
+}
+
+/// The day of a line of the Import page, or its first and last days when it
+/// runs past midnight.
+fn days_said(group: &ShootingGroup) -> String {
+    match group.files.last().map(|file| file.taken_at.date()) {
+        Some(last) if last != group.day => format!("{} – {last}", group.day),
+        _ => group.day.to_string(),
+    }
 }
 
 /// How far the tick buttons of the Import page stand from the right edge.
@@ -6353,7 +6362,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     above.append(&choices);
     let note = left_label(
         &tr(
-            "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day.",
+            "One line per event: the photos taken one after the other at the same place. An album is optional: lines given the same album go together, and lines without an album are filed by day.",
         ),
         Some("dim-label"),
     );
@@ -12637,7 +12646,7 @@ impl Ui {
         if self.settings.borrow_positions() {
             borrow_positions(&mut files, self.longest_borrow());
         }
-        let groups = group_by_day_and_place(&files);
+        let groups = group_by_event(&files);
         if groups.is_empty() {
             self.import
                 .lines
@@ -12704,7 +12713,7 @@ impl Ui {
 
             let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
             words.set_valign(gtk::Align::Center);
-            let day = left_label(&group.day.to_string(), None);
+            let day = left_label(&days_said(&group), None);
             // A wrapped name would run over the line below it.
             day.set_wrap(false);
             words.append(&day);

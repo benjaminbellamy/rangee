@@ -935,6 +935,9 @@ msgstr "Afsluiten"
 msgid "Menu"
 msgstr "Menu"
 
+msgid "Show files in folder"
+msgstr "Bestanden in de map tonen"
+
 msgid "Compare (C)"
 msgstr "Vergelijken (C)"
 
@@ -946,9 +949,6 @@ msgstr "Publiceren"
 
 msgid "Copy the photo"
 msgstr "De foto kopiëren"
-
-msgid "Show files in folder"
-msgstr "Bestanden in de map tonen"
 
 msgid "Mark for the trash, or unmark (Delete or Backspace)"
 msgstr "Markeren voor de prullenbak, of de markering opheffen (Delete of Backspace)"
@@ -1352,8 +1352,8 @@ msgstr "Trefwoorden, gescheiden door komma’s"
 msgid "Empty the album name"
 msgstr "Albumnaam leegmaken"
 
-msgid "One line per day and place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
-msgstr "Eén regel per dag en plaats. Een album is optioneel: regels met hetzelfde album horen bij elkaar, en regels zonder album worden per dag opgeborgen."
+msgid "One line per event: the photos taken one after the other at the same place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
+msgstr "Eén regel per gebeurtenis: de foto’s die na elkaar op dezelfde plaats zijn gemaakt. Een album is optioneel: regels met hetzelfde album horen bij elkaar, en regels zonder album worden per dag opgeborgen."
 
 msgid "Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."
 msgstr "Elk bestand wordt opnieuw van de schijf gelezen en vergeleken met de controlesom die bij het importeren is vastgelegd. Een volle schijf duurt uren; de controle kan worden gestopt en hervat."

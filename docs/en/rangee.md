@@ -143,8 +143,11 @@ an import from a device that was stopped does not start again by itself.
 
 ### Choosing what to import
 
-- The source is shown as **one line per day and place**, with a few of its
-  photos. The list can be ordered by date then place, or by place then
+- The source is shown as **one line per event**, with a few of its
+  photos. An event is what was taken at one place without a pause of more
+  than a day: a night that runs past midnight stays on one line. Photos
+  that do not say where they were taken are cut after six hours without
+  one. The list can be ordered by date then place, or by place then
   date.
 - Tick the lines to import by clicking or dragging over them.
 - Type an **album name**, then click the lines that go in it. Lines given

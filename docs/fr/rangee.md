@@ -150,8 +150,11 @@ lui-même.
 
 ### Choisir quoi importer
 
-- La source est montrée avec **une ligne par jour et par lieu**, et
-  quelques-unes de ses photos. La liste peut être ordonnée par date puis lieu,
+- La source est montrée avec **une ligne par évènement**, et
+  quelques-unes de ses photos. Un évènement est ce qui a été pris au même
+  endroit sans pause de plus d’un jour : une soirée qui dépasse minuit reste
+  sur une seule ligne. Les photos qui ne disent pas où elles ont été prises
+  sont coupées après six heures sans photo. La liste peut être ordonnée par date puis lieu,
   ou par lieu puis date.
 - Cochez les lignes à importer en cliquant ou en faisant glisser sur elles.
 - Tapez un **nom d’album**, puis cliquez sur les lignes qui y vont. Les lignes

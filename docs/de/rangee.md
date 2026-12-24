@@ -158,8 +158,11 @@ ein angehaltener Import von einem Gerät beginnt nicht von selbst wieder.
 
 ### Wählen, was importiert wird
 
-- Die Quelle wird mit **einer Zeile pro Tag und Ort** gezeigt, mit einigen
-  ihrer Fotos. Die Liste kann nach Datum, dann Ort, oder nach Ort, dann
+- Die Quelle wird mit **einer Zeile pro Ereignis** gezeigt, mit einigen
+  ihrer Fotos. Ein Ereignis ist, was an einem Ort ohne eine Pause von mehr
+  als einem Tag aufgenommen wurde: Eine Nacht, die über Mitternacht
+  hinausgeht, bleibt auf einer Zeile. Fotos, die nicht sagen, wo sie
+  aufgenommen wurden, werden nach sechs Stunden ohne Foto getrennt. Die Liste kann nach Datum, dann Ort, oder nach Ort, dann
   Datum geordnet werden.
 - Haken Sie die Zeilen an, die importiert werden sollen, indem Sie darauf
   klicken oder darüber ziehen.

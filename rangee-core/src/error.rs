@@ -81,6 +81,15 @@ pub enum Error {
     #[error("{0}: not the identity of a drive as Rangée writes it")]
     Identity(PathBuf),
 
+    #[error("{0}: not a working drive of Rangée")]
+    NoIdentity(PathBuf),
+
+    #[error("{here} and {there} do not hold the same library")]
+    OtherLibrary { here: PathBuf, there: PathBuf },
+
+    #[error("{here} and {there} are the same copy")]
+    SameCopy { here: PathBuf, there: PathBuf },
+
     #[error("describing photos: {0}")]
     Describing(String),
 

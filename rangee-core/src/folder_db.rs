@@ -452,6 +452,31 @@ pub fn has_folder_db(album_dir: &Path) -> bool {
 }
 
 impl FolderDb {
+    /// Opens the album's database to read it only: nothing is created and
+    /// nothing is brought up to date, so a database written by an earlier
+    /// Rangée is refused.
+    pub fn open_read_only(album_dir: &Path) -> Result<FolderDb> {
+        let db_path = album_dir.join(RANGEE_DIR).join(DB_NAME);
+        let conn =
+            Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+                .map_err(Error::db(&db_path))?;
+        let found: i64 = conn
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
+            .map_err(Error::db(&db_path))?;
+        if found != SCHEMA_VERSION {
+            return Err(Error::SchemaVersion {
+                path: db_path,
+                found,
+                expected: SCHEMA_VERSION,
+            });
+        }
+        Ok(FolderDb {
+            conn,
+            album_dir: album_dir.to_path_buf(),
+            db_path,
+        })
+    }
+
     /// Opens the album's database, creating the album folder and an empty
     /// database when they do not exist yet.
     pub fn open_or_create(album_dir: &Path) -> Result<FolderDb> {

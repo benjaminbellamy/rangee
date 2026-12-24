@@ -2443,10 +2443,10 @@ impl Library {
     /// master holds.
     pub fn sync(&mut self) -> Result<SyncReport> {
         let mut report = SyncReport::default();
-        let mut on_drive = self.discover_albums()?;
+        let mut on_drive = discover_albums(&self.root)?;
         let (gathered, scattered) = self.gather_albums(&on_drive)?;
         if gathered {
-            on_drive = self.discover_albums()?;
+            on_drive = discover_albums(&self.root)?;
         }
         report.discrepancies.extend(scattered);
 
@@ -2615,78 +2615,6 @@ impl Library {
             .filter_map(|path| AlbumTarget::from_relative_path(path))
             .filter(|folder| folder.name() == Some(name))
             .collect())
-    }
-
-    /// Folders that carry an album database and are where Rangée files
-    /// photos. Anything else on the drive is not Rangée's and is left alone.
-    fn discover_albums(&self) -> Result<Vec<AlbumTarget>> {
-        let mut albums = Vec::new();
-        for (year_dir, year_name) in visible_subdirs(&self.root)? {
-            // The drive may hold much else. Besides year folders, only an
-            // album over several years is at its root, and it holds year
-            // folders: nothing else of a folder that is not Rangée's is
-            // read, nor is a folder that may not be.
-            if !is_number(&year_name, 4) {
-                let years = match visible_subdirs(&year_dir) {
-                    Ok(years) => years,
-                    Err(Error::Io { source, .. })
-                        if source.kind() == std::io::ErrorKind::PermissionDenied =>
-                    {
-                        continue;
-                    }
-                    Err(error) => return Err(error),
-                };
-                for (in_year, in_year_name) in years {
-                    if is_number(&in_year_name, 4) {
-                        let place = format!("{year_name}/{in_year_name}");
-                        self.wide_album_days(&in_year, &place, &mut albums)?;
-                    }
-                }
-                continue;
-            }
-            for (folder_dir, folder_name) in visible_subdirs(&year_dir)? {
-                let folder = format!("{year_name}/{folder_name}");
-                let mut candidates = vec![(folder_dir.clone(), folder.clone())];
-                for (day_dir, day_name) in visible_subdirs(&folder_dir)? {
-                    candidates.push((day_dir, format!("{folder}/{day_name}")));
-                }
-                self.wide_album_days(&folder_dir, &folder, &mut albums)?;
-                for (dir, path) in candidates {
-                    if has_folder_db(&dir)
-                        && let Some(target) = AlbumTarget::from_relative_path(&path)
-                    {
-                        albums.push(target);
-                    }
-                }
-            }
-        }
-        albums.sort_by_key(AlbumTarget::relative_path);
-        Ok(albums)
-    }
-
-    /// Adds the day folders an album over several months or years keeps in
-    /// `dir`, inside one folder per month.
-    fn wide_album_days(
-        &self,
-        dir: &Path,
-        place: &str,
-        albums: &mut Vec<AlbumTarget>,
-    ) -> Result<()> {
-        for (month_dir, month_name) in visible_subdirs(dir)? {
-            // Day folders are looked for in month folders only.
-            if month_name.len() != 7 {
-                continue;
-            }
-            for (day_dir, day_name) in visible_subdirs(&month_dir)? {
-                if has_folder_db(&day_dir)
-                    && let Some(target) =
-                        AlbumTarget::from_relative_path(&format!("{place}/{month_name}/{day_name}"))
-                {
-                    albums.push(target);
-                }
-            }
-        }
-        Ok(())
     }
 
     /// Keeps the list of the XMP files other software wrote in an album, as
@@ -2979,6 +2907,73 @@ fn insert_file(conn: &Connection, album_id: i64, record: &FileRecord) -> rusqlit
         ],
     )
     .map(|_| ())
+}
+
+/// Folders that carry an album database and are where Rangée files
+/// photos. Anything else on the drive is not Rangée's and is left alone.
+pub(crate) fn discover_albums(root: &Path) -> Result<Vec<AlbumTarget>> {
+    let mut albums = Vec::new();
+    for (year_dir, year_name) in visible_subdirs(root)? {
+        // The drive may hold much else. Besides year folders, only an
+        // album over several years is at its root, and it holds year
+        // folders: nothing else of a folder that is not Rangée's is
+        // read, nor is a folder that may not be.
+        if !is_number(&year_name, 4) {
+            let years = match visible_subdirs(&year_dir) {
+                Ok(years) => years,
+                Err(Error::Io { source, .. })
+                    if source.kind() == std::io::ErrorKind::PermissionDenied =>
+                {
+                    continue;
+                }
+                Err(error) => return Err(error),
+            };
+            for (in_year, in_year_name) in years {
+                if is_number(&in_year_name, 4) {
+                    let place = format!("{year_name}/{in_year_name}");
+                    wide_album_days(&in_year, &place, &mut albums)?;
+                }
+            }
+            continue;
+        }
+        for (folder_dir, folder_name) in visible_subdirs(&year_dir)? {
+            let folder = format!("{year_name}/{folder_name}");
+            let mut candidates = vec![(folder_dir.clone(), folder.clone())];
+            for (day_dir, day_name) in visible_subdirs(&folder_dir)? {
+                candidates.push((day_dir, format!("{folder}/{day_name}")));
+            }
+            wide_album_days(&folder_dir, &folder, &mut albums)?;
+            for (dir, path) in candidates {
+                if has_folder_db(&dir)
+                    && let Some(target) = AlbumTarget::from_relative_path(&path)
+                {
+                    albums.push(target);
+                }
+            }
+        }
+    }
+    albums.sort_by_key(AlbumTarget::relative_path);
+    Ok(albums)
+}
+
+/// Adds the day folders an album over several months or years keeps in
+/// `dir`, inside one folder per month.
+fn wide_album_days(dir: &Path, place: &str, albums: &mut Vec<AlbumTarget>) -> Result<()> {
+    for (month_dir, month_name) in visible_subdirs(dir)? {
+        // Day folders are looked for in month folders only.
+        if month_name.len() != 7 {
+            continue;
+        }
+        for (day_dir, day_name) in visible_subdirs(&month_dir)? {
+            if has_folder_db(&day_dir)
+                && let Some(target) =
+                    AlbumTarget::from_relative_path(&format!("{place}/{month_name}/{day_name}"))
+            {
+                albums.push(target);
+            }
+        }
+    }
+    Ok(())
 }
 
 fn visible_subdirs(dir: &Path) -> Result<Vec<(PathBuf, String)>> {

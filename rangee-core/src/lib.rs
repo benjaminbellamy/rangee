@@ -32,6 +32,7 @@ pub mod queue;
 pub mod reports;
 pub mod scan;
 pub mod search;
+pub mod sync;
 pub mod taken;
 pub mod thumbs;
 pub mod verify;

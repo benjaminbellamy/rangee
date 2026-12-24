@@ -10,10 +10,14 @@ use std::path::{Path, PathBuf};
 use common::{card, import_card, jpeg, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
+use rangee_core::describe::Described;
+use rangee_core::folder_db::FolderDb;
 use rangee_core::folder_db::Said;
 use rangee_core::identity::Identity;
 use rangee_core::library_db::Library;
-use rangee_core::sync::{Brought, Differences, FileAt, SaidOf, SyncEvent, bring_across, compare};
+use rangee_core::sync::{
+    Brought, Differences, FileAt, SaidOf, SyncEvent, bring_across, compare, merge_said, trash_left,
+};
 use std::sync::atomic::AtomicBool;
 
 const AUGUST: &str = "2026:08:14 10:00:00";
@@ -393,5 +397,177 @@ fn a_file_that_went_bad_on_its_copy_is_not_brought() {
     assert_eq!(
         places(&compare(&here, &there).unwrap().to_there),
         [file(TOUR, "C.JPG")]
+    );
+}
+
+fn stars(stars: u8) -> Change {
+    Change {
+        stars: Some(stars),
+        ..Change::default()
+    }
+}
+
+/// The stars of a photo of the album both copies hold, and whether it is
+/// marked for the trash.
+fn stars_and_mark(root: &Path, stem: &str) -> (u8, bool) {
+    let folder = FolderDb::open_or_create(&root.join(TOUR)).unwrap();
+    let marked = folder
+        .files()
+        .unwrap()
+        .iter()
+        .find(|file| file.stem == stem)
+        .unwrap()
+        .marked;
+    (folder.annotations_of(stem).unwrap().stars, marked)
+}
+
+#[test]
+fn each_copy_takes_what_the_other_says_since_later_and_they_end_up_the_same() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let a = ["A".to_string()];
+    Library::open_or_create(&here)
+        .unwrap()
+        .annotate(&tour, &a, &stars(4))
+        .unwrap();
+    Library::open_or_create(&there)
+        .unwrap()
+        .mark_photos(&tour, &a, true)
+        .unwrap();
+    let differences = compare(&here, &there).unwrap();
+
+    let changed = merge_said(&here, &there, &differences).unwrap();
+
+    assert_eq!(changed, 2);
+    assert_eq!(stars_and_mark(&here, "A"), (4, true));
+    assert_eq!(stars_and_mark(&there, "A"), (4, true));
+    assert_eq!(stars_and_mark(&there, "B"), (0, false));
+    assert_eq!(
+        fs::read(there.join(TOUR).join("A.xmp")).unwrap(),
+        fs::read(here.join(TOUR).join("A.xmp")).unwrap()
+    );
+    assert!(compare(&here, &there).unwrap().is_empty());
+    // Nothing more to take: nothing is written a second time.
+    let before = (snapshot(&here), snapshot(&there));
+    assert_eq!(
+        merge_said(&here, &there, &Differences::default()).unwrap(),
+        0
+    );
+    assert_eq!((snapshot(&here), snapshot(&there)), before);
+}
+
+#[test]
+fn of_the_same_kind_of_thing_said_on_both_copies_the_later_one_stays() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let a = ["A".to_string()];
+    Library::open_or_create(&here)
+        .unwrap()
+        .annotate(&tour, &a, &stars(2))
+        .unwrap();
+    // Times are kept to the second.
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    Library::open_or_create(&there)
+        .unwrap()
+        .annotate(&tour, &a, &stars(5))
+        .unwrap();
+
+    let differences = compare(&here, &there).unwrap();
+    merge_said(&here, &there, &differences).unwrap();
+
+    assert!(differences.said_here.is_empty(), "{differences:?}");
+    assert_eq!(stars_and_mark(&here, "A"), (5, false));
+    assert_eq!(stars_and_mark(&there, "A"), (5, false));
+    assert!(compare(&here, &there).unwrap().is_empty());
+}
+
+#[test]
+fn what_one_copy_worked_out_of_a_photo_is_not_worked_out_again_on_the_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let wrote = Described {
+        model: "a model".to_string(),
+        caption: "A street at night".to_string(),
+        keywords: vec!["street".to_string(), "night".to_string()],
+    };
+    FolderDb::open_or_create(&here.join(TOUR))
+        .unwrap()
+        .set_described("A", &wrote)
+        .unwrap();
+
+    merge_said(&here, &there, &compare(&here, &there).unwrap()).unwrap();
+
+    let described = FolderDb::open_or_create(&there.join(TOUR))
+        .unwrap()
+        .described()
+        .unwrap();
+    assert_eq!(described, [("A".to_string(), wrote)]);
+}
+
+#[test]
+fn a_photo_brought_across_arrives_with_what_is_said_of_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies_and_two_more_photos(dir.path());
+    Library::open_or_create(&here)
+        .unwrap()
+        .annotate(&target(2026, 8, "Tour"), &["C".to_string()], &stars(3))
+        .unwrap();
+    let none = AtomicBool::new(false);
+    let to_there = compare(&here, &there).unwrap().to_there;
+    bring_across(&here, &there, &to_there, &none, &mut |_| {}).unwrap();
+
+    merge_said(&here, &there, &compare(&here, &there).unwrap()).unwrap();
+
+    assert_eq!(stars_and_mark(&there, "C"), (3, false));
+    assert!(compare(&here, &there).unwrap().is_empty());
+}
+
+#[test]
+fn a_photo_that_left_one_copy_goes_to_the_trash_of_the_other_and_can_come_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let a = ["A".to_string()];
+    let mut library = Library::open_or_create(&here).unwrap();
+    library.mark_photos(&tour, &a, true).unwrap();
+    library.trash_marked(&tour, "2026-09-01T00:00:00Z").unwrap();
+    drop(library);
+    let left = compare(&here, &there).unwrap().left_here;
+
+    let moved = trash_left(&there, &left, "2026-09-02T00:00:00Z").unwrap();
+
+    assert_eq!(moved, 1);
+    assert!(!there.join(TOUR).join("A.JPG").exists());
+    assert!(there.join(TOUR).join("B.JPG").exists());
+    assert!(compare(&here, &there).unwrap().is_empty());
+    // Restorable there, as any photo of its trash.
+    let mut library = Library::open_or_create(&there).unwrap();
+    let trashed = library.trashed_photos(&tour).unwrap();
+    assert_eq!(trashed.len(), 1);
+    assert_eq!(trashed[0].stem, "A");
+    assert_eq!(library.restore_photos(&tour, &a).unwrap().moved, 1);
+    assert!(there.join(TOUR).join("A.JPG").exists());
+}
+
+#[test]
+fn the_photos_of_an_album_deleted_on_one_copy_go_to_the_trash_of_the_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    Library::open_or_create(&here)
+        .unwrap()
+        .trash_album("Tour", &rangee_core::now_utc())
+        .unwrap();
+    let left = compare(&here, &there).unwrap().left_here;
+
+    let moved = trash_left(&there, &left, &rangee_core::now_utc()).unwrap();
+
+    assert_eq!(moved, 2);
+    assert!(!there.join(TOUR).join("A.JPG").exists());
+    let after = compare(&here, &there).unwrap();
+    assert!(
+        after.to_here.is_empty() && after.left_here.is_empty(),
+        "{after:?}"
     );
 }

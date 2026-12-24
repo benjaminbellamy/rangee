@@ -12,7 +12,7 @@ use crate::copy::{CopyError, copy_verified, remove_empty_incoming};
 use crate::folder_db::{FileRecord, FolderDb, Said};
 use crate::gone;
 use crate::identity::Identity;
-use crate::library_db::{discover_albums, unix_seconds};
+use crate::library_db::{AlbumTarget, Library, discover_albums, unix_seconds};
 use crate::thumbs::{ThumbStore, make_thumbnail};
 use crate::{Error, Result};
 
@@ -393,4 +393,70 @@ fn bring_one(
         }
     }
     Ok(One::Brought)
+}
+
+/// Brings to each copy what the other says of the photos both hold since
+/// later, kind by kind as `differences` tells, and what the other knows of
+/// them that it lacks: what was measured, described and published, and the
+/// faces found. Returns how many folders changed on either copy.
+pub fn merge_said(here: &Path, there: &Path, differences: &Differences) -> Result<usize> {
+    check_copies(here, there)?;
+    let places = |root: &Path| -> Result<BTreeSet<String>> {
+        Ok(discover_albums(root)?
+            .iter()
+            .map(|album| album.relative_path())
+            .collect())
+    };
+    let said_in = |said: &[SaidOf], place: &str| -> Vec<(String, Said)> {
+        said.iter()
+            .filter(|said| said.folder == place)
+            .map(|said| (said.stem.clone(), said.kind))
+            .collect()
+    };
+    let mut changed = 0;
+    for place in places(here)?.intersection(&places(there)?) {
+        let (ours, theirs) = (here.join(place), there.join(place));
+        let took = FolderDb::open_or_create(&ours)?
+            .take_from_copy(&theirs, &said_in(&differences.said_there, place))?;
+        let gave = FolderDb::open_or_create(&theirs)?
+            .take_from_copy(&ours, &said_in(&differences.said_here, place))?;
+        changed += usize::from(took) + usize::from(gave);
+    }
+    Ok(changed)
+}
+
+/// Moves to the trash of their folders, on the copy at `root`, the photos
+/// whose files are `left`: those that left the other copy. Each can be put
+/// back from there. A photo that has a file the other copy did not let go
+/// stays; returns how many photos moved.
+pub fn trash_left(root: &Path, left: &[FileAt], when: &str) -> Result<usize> {
+    let mut by_folder: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+    for file in left {
+        by_folder
+            .entry(&file.folder)
+            .or_default()
+            .insert(file.name.to_lowercase());
+    }
+    let mut library = Library::open_or_create(root)?;
+    let mut moved = 0;
+    for (place, names) in by_folder {
+        let Some(album) = AlbumTarget::from_relative_path(place) else {
+            continue;
+        };
+        let files = FolderDb::open_or_create(&root.join(place))?.files()?;
+        let whole = |stem: &str| {
+            files
+                .iter()
+                .filter(|file| file.stem == stem)
+                .all(|file| names.contains(&file.name.to_lowercase()))
+        };
+        let stems: BTreeSet<String> = files
+            .iter()
+            .filter(|file| names.contains(&file.name.to_lowercase()) && whole(&file.stem))
+            .map(|file| file.stem.clone())
+            .collect();
+        let stems: Vec<String> = stems.into_iter().collect();
+        moved += library.trash_photos(&album, &stems, when)?.moved;
+    }
+    Ok(moved)
 }

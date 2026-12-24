@@ -674,11 +674,35 @@ impl Library {
     /// A photo stays where it is, still marked, when the trash already
     /// holds a photo or a file of that name.
     pub fn trash_marked(&mut self, album: &AlbumTarget, when: &str) -> Result<MoveReport> {
+        self.trash_those(album, when, &|file| file.marked)
+    }
+
+    /// Moves the photos of a folder that have those names to its trash, as
+    /// [`Library::trash_marked`] does the marked ones.
+    pub fn trash_photos(
+        &mut self,
+        album: &AlbumTarget,
+        stems: &[String],
+        when: &str,
+    ) -> Result<MoveReport> {
+        self.trash_those(album, when, &|file| {
+            stems
+                .iter()
+                .any(|stem| stem.eq_ignore_ascii_case(&file.stem))
+        })
+    }
+
+    fn trash_those(
+        &mut self,
+        album: &AlbumTarget,
+        when: &str,
+        those: &dyn Fn(&FileRecord) -> bool,
+    ) -> Result<MoveReport> {
         let album_dir = self.existing_album_dir(album)?;
         let trash_dir = album_dir.join(RANGEE_DIR).join(folder_db::TRASH_DIR);
         let mut folder = FolderDb::open_or_create(&album_dir)?;
         let thumbs = ThumbStore::open_or_create(&album_dir)?;
-        let photos = by_photo(folder.files()?.into_iter().filter(|file| file.marked));
+        let photos = by_photo(folder.files()?.into_iter().filter(|file| those(file)));
 
         let mut report = MoveReport::default();
         for group in photos.chunks(PHOTOS_PER_WRITE) {

@@ -2041,6 +2041,166 @@ impl FolderDb {
         Ok(to_hex(&hasher.finalize()))
     }
 
+    /// Takes from the folder at `from`, the same folder on another copy of
+    /// the drive, what that copy knows of the photos both hold and this one
+    /// lacks: what was measured, described and published, and the faces
+    /// found. Takes also each kind of thing listed in `said`, by photo, as
+    /// the other copy says it, with the time it says it since. Nothing is
+    /// written at `from`. Tells whether anything changed here.
+    pub(crate) fn take_from_copy(&mut self, from: &Path, said: &[(String, Said)]) -> Result<bool> {
+        // An XMP file says the annotations: it is brought, then read.
+        for (stem, _) in said.iter().filter(|(_, kind)| *kind == Said::Annotations) {
+            let name = sidecar_name(stem);
+            let (theirs, ours) = (from.join(&name), self.album_dir.join(&name));
+            match fs::read(&theirs) {
+                Ok(content) => {
+                    let temporary = ours.with_extension("tmp");
+                    fs::write(&temporary, content).map_err(Error::io(&temporary))?;
+                    fs::rename(&temporary, &ours).map_err(Error::io(&ours))?;
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                    match fs::remove_file(&ours) {
+                        Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                            return Err(Error::io(&ours)(error));
+                        }
+                        _ => {}
+                    }
+                }
+                Err(error) => return Err(Error::io(&theirs)(error)),
+            }
+            self.take_sidecar(stem)?;
+        }
+        let other = from.join(RANGEE_DIR).join(DB_NAME);
+        let db_path = self.db_path.clone();
+        let before = self.conn.total_changes();
+        // Opened to be read only, whatever its path holds.
+        let address: String = other
+            .to_string_lossy()
+            .bytes()
+            .map(|byte| match byte {
+                b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'/' | b'-' | b'.' | b'_' => {
+                    char::from(byte).to_string()
+                }
+                _ => format!("%{byte:02X}"),
+            })
+            .collect();
+        self.conn
+            .execute(
+                "ATTACH DATABASE ?1 AS other",
+                [format!("file:{address}?mode=ro")],
+            )
+            .map_err(Error::db(&other))?;
+        let taken = (|| {
+            let found: i64 = self
+                .conn
+                .query_row("PRAGMA other.user_version", [], |row| row.get(0))
+                .map_err(Error::db(&other))?;
+            if found != SCHEMA_VERSION {
+                return Err(Error::SchemaVersion {
+                    path: other.clone(),
+                    found,
+                    expected: SCHEMA_VERSION,
+                });
+            }
+            let tx = self.conn.transaction().map_err(Error::db(&db_path))?;
+            // The photos both hold, as `p` here and `o` there.
+            const BOTH: &str = "JOIN other.photos o ON o.id = t.photo_id
+                                JOIN photos p ON p.stem = o.stem";
+            tx.execute_batch(&format!(
+                "INSERT INTO measures
+                 SELECT p.id, t.version, t.sharpness, t.sharpest_areas, t.blown, t.crushed,
+                        t.brightness, t.contrast, t.fingerprint, t.eyes_sharpness, t.eyes_open,
+                        t.smile
+                 FROM other.measures t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM measures);
+                 INSERT INTO described
+                 SELECT p.id, t.model, t.caption, t.keywords FROM other.described t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM described);
+                 INSERT INTO how_taken
+                 SELECT p.id, t.camera, t.lens, t.focal_length, t.aperture, t.exposure_time,
+                        t.iso, t.flash
+                 FROM other.how_taken t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM how_taken);
+                 INSERT OR IGNORE INTO published
+                 SELECT p.id, t.service, t.at, t.link FROM other.published t {BOTH};
+                 INSERT INTO faces
+                 SELECT p.id, t.rank, t.x, t.y, t.width, t.signature, t.picture, t.person,
+                        t.refused, t.ignored
+                 FROM other.faces t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM faces_looked)
+                   AND o.id IN (SELECT photo_id FROM other.faces_looked);
+                 INSERT INTO faces_looked
+                 SELECT p.id FROM other.faces_looked t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM faces_looked);"
+            ))
+            .map_err(Error::db(&db_path))?;
+            for (stem, kind) in said {
+                let taking = match kind {
+                    // Read from its XMP file, above.
+                    Said::Annotations => "",
+                    Said::Mark => {
+                        "UPDATE photos SET marked =
+                             (SELECT o.marked FROM other.photos o WHERE o.stem = ?1)
+                         WHERE stem = ?1"
+                    }
+                    Said::Position => {
+                        "UPDATE photos SET (latitude, longitude, position_origin) =
+                             (SELECT o.latitude, o.longitude, o.position_origin
+                              FROM other.photos o WHERE o.stem = ?1)
+                         WHERE stem = ?1"
+                    }
+                    // The faces themselves with what is said of them: found
+                    // again, they do not always come in the same order.
+                    Said::Faces => {
+                        "DELETE FROM faces
+                         WHERE photo_id = (SELECT id FROM photos WHERE stem = ?1)"
+                    }
+                };
+                if !taking.is_empty() {
+                    tx.execute(taking, [stem]).map_err(Error::db(&db_path))?;
+                }
+                if *kind == Said::Faces {
+                    tx.execute(
+                        &format!(
+                            "INSERT INTO faces
+                             SELECT p.id, t.rank, t.x, t.y, t.width, t.signature, t.picture,
+                                    t.person, t.refused, t.ignored
+                             FROM other.faces t {BOTH} WHERE o.stem = ?1"
+                        ),
+                        [stem],
+                    )
+                    .map_err(Error::db(&db_path))?;
+                }
+                // Said since when the other copy says it, not since now.
+                tx.execute(
+                    "DELETE FROM changed
+                     WHERE kind = ?2 AND photo_id = (SELECT id FROM photos WHERE stem = ?1)",
+                    params![stem, kind.as_str()],
+                )
+                .map_err(Error::db(&db_path))?;
+                tx.execute(
+                    &format!(
+                        "INSERT INTO changed
+                         SELECT p.id, t.kind, t.at FROM other.changed t {BOTH}
+                         WHERE o.stem = ?1 AND t.kind = ?2"
+                    ),
+                    params![stem, kind.as_str()],
+                )
+                .map_err(Error::db(&db_path))?;
+            }
+            tx.commit().map_err(Error::db(&db_path))
+        })();
+        self.conn
+            .execute_batch("DETACH DATABASE other")
+            .map_err(Error::db(&other))?;
+        taken?;
+        let changed = self.conn.total_changes() != before || !said.is_empty();
+        if changed {
+            self.write_manifest_and_state()?;
+        }
+        Ok(changed)
+    }
+
     /// Rewrites `SHA256SUMS` and `STATE` from the database.
     pub fn write_manifest_and_state(&self) -> Result<AlbumState> {
         let rangee_dir = self.album_dir.join(RANGEE_DIR);

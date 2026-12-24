@@ -318,9 +318,9 @@ Unsorted. Most have groups, such as Object, then Furniture, then `chair`. A
 click on a branch or a group shows its photos; its arrow opens it.
 
 - The model that describes photos sorts the keywords, those you type as well
-  as its own, from the list of words alone. It does so after it described
-  photos or when you type a new keyword; **Sort the keywords**, by a right
-  click on the Keywords heading, asks for it.
+  as its own, from the list of words alone. It does so by itself, when a
+  drive is opened, once photos are described, or when you type a new
+  keyword.
 - To move a keyword, drag it onto a branch or a group, or right click it and
   choose **Move to…**, where you can also make a group. The model never
   moves it again.

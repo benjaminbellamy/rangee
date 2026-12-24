@@ -831,16 +831,15 @@ pub fn spawn_process(
 }
 
 /// Has the model sort these keywords in the tree of the drive, which is
-/// shown as it fills, then has the XMP files of their photos follow.
-/// `asked` tells whether the user asked for it: when not, a model that does
-/// not answer is told in the log only.
+/// shown as it fills, then has the XMP files of their photos follow. The
+/// user did not ask for it: a model that does not answer is told without the
+/// sound and the colour of an error.
 pub fn spawn_sort_keywords(
     sender: Sender<Message>,
     task: u64,
     root: PathBuf,
     words: Vec<String>,
     describer: Describer,
-    asked: bool,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
@@ -890,10 +889,10 @@ pub fn spawn_sort_keywords(
         };
         let ran = run();
         let stopped = cancel.load(Ordering::Relaxed);
-        let (failed, summary) = match &ran {
-            Ok(()) if stopped => (false, tr("stopped")),
-            Ok(()) => (false, format!("{count} {}", tr("keywords"))),
-            Err(error) => (asked, error.to_string()),
+        let summary = match &ran {
+            Ok(()) if stopped => tr("stopped"),
+            Ok(()) => format!("{count} {}", tr("keywords")),
+            Err(error) => error.to_string(),
         };
         post(
             &sender,
@@ -905,7 +904,7 @@ pub fn spawn_sort_keywords(
             &sender,
             task,
             format!("{}: {summary}", tr("Sorting the keywords")),
-            failed,
+            false,
         );
     });
 }

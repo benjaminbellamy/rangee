@@ -337,9 +337,9 @@ puis Mobilier, puis `chaise`. Un clic sur une branche ou un groupe montre
 ses photos ; sa flèche l’ouvre.
 
 - Le modèle qui décrit les photos range les mots-clés, ceux que vous tapez
-  comme les siens, à partir de la seule liste des mots. Il le fait après
-  avoir décrit des photos ou quand vous tapez un nouveau mot-clé ; **Ranger
-  les mots-clés**, par un clic droit sur le titre Mots-clés, le demande.
+  comme les siens, à partir de la seule liste des mots. Il le fait de
+  lui-même, à l’ouverture d’un disque, une fois des photos décrites, ou
+  quand vous tapez un nouveau mot-clé.
 - Pour déplacer un mot-clé, faites-le glisser sur une branche ou un groupe,
   ou faites un clic droit dessus et choisissez **Déplacer vers…**, où vous
   pouvez aussi créer un groupe. Le modèle ne le déplace plus jamais.

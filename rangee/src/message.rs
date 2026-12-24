@@ -189,8 +189,6 @@ pub enum Message {
         branch: rangee_core::keyword_tree::Branch,
         group: String,
     },
-    /// Has the model sort the keywords that never were.
-    SortKeywords,
     /// The sorting of keywords ended; `again` tells whether keywords that
     /// came meanwhile are to be sorted too.
     KeywordsSorted {

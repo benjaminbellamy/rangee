@@ -722,9 +722,6 @@ msgstr "Samenvoegen met…"
 msgid "Move to…"
 msgstr "Verplaatsen naar…"
 
-msgid "Sort the keywords"
-msgstr "Trefwoorden indelen"
-
 msgid "New album…"
 msgstr "Nieuw album…"
 
@@ -1850,12 +1847,6 @@ msgstr "foto’s gemarkeerd voor de prullenbak: “Naar prullenbak verplaatsen�
 msgid "Type the name of the person first"
 msgstr "Typ eerst de naam van de persoon"
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr "Nog geen model beschrijft foto’s: kies er een in de instellingen, onder Beschrijvingen"
-
-msgid "Every keyword was sorted already"
-msgstr "Alle trefwoorden zijn al ingedeeld"
-
 msgid "Move the keyword"
 msgstr "Trefwoord verplaatsen"
 
@@ -1876,6 +1867,9 @@ msgstr "Er is hier geen foto om te verwerken"
 
 msgid "These photos will be processed after those being processed now"
 msgstr "Deze foto’s worden verwerkt na de foto’s die nu bezig zijn"
+
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr "Nog geen model beschrijft foto’s: kies er een in de instellingen, onder Beschrijvingen"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Er is nog geen Immich-server opgegeven: geef het adres en een sleutel op in de instellingen, onder Delen"

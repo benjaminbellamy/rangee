@@ -716,9 +716,6 @@ msgstr ""
 msgid "Move to…"
 msgstr ""
 
-msgid "Sort the keywords"
-msgstr ""
-
 msgid "New album…"
 msgstr ""
 
@@ -1844,12 +1841,6 @@ msgstr ""
 msgid "Type the name of the person first"
 msgstr ""
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr ""
-
-msgid "Every keyword was sorted already"
-msgstr ""
-
 msgid "Move the keyword"
 msgstr ""
 
@@ -1869,6 +1860,9 @@ msgid "There is no photo here to process"
 msgstr ""
 
 msgid "These photos will be processed after those being processed now"
+msgstr ""
+
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
 msgstr ""
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"

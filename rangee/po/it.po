@@ -722,9 +722,6 @@ msgstr "Unisci con…"
 msgid "Move to…"
 msgstr "Sposta in…"
 
-msgid "Sort the keywords"
-msgstr "Ordina le parole chiave"
-
 msgid "New album…"
 msgstr "Nuovo album…"
 
@@ -1850,12 +1847,6 @@ msgstr "foto contrassegnate per il cestino: «Sposta nel cestino», in una pagin
 msgid "Type the name of the person first"
 msgstr "Digitare prima il nome della persona"
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr "Nessun modello descrive ancora le foto: sceglierne uno nelle impostazioni, sotto Descrizioni"
-
-msgid "Every keyword was sorted already"
-msgstr "Tutte le parole chiave sono già ordinate"
-
 msgid "Move the keyword"
 msgstr "Sposta la parola chiave"
 
@@ -1876,6 +1867,9 @@ msgstr "Qui non ci sono foto da elaborare"
 
 msgid "These photos will be processed after those being processed now"
 msgstr "Queste foto verranno elaborate dopo quelle in corso"
+
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr "Nessun modello descrive ancora le foto: sceglierne uno nelle impostazioni, sotto Descrizioni"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Nessun server Immich è ancora indicato: fornire il suo indirizzo e una chiave nelle impostazioni, sotto Condivisione"

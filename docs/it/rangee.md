@@ -342,10 +342,9 @@ Oggetto, poi Arredamento, poi `sedia`. Un clic su un ramo o su un gruppo
 mostra le sue foto; la sua freccia lo apre.
 
 - Il modello che descrive le foto ordina le parole chiave, quelle digitate
-  come le proprie, a partire dal solo elenco delle parole. Lo fa dopo aver
-  descritto delle foto o quando si digita una nuova parola chiave; **Ordina
-  le parole chiave**, con un clic destro sul titolo Parole chiave, lo
-  richiede.
+  come le proprie, a partire dal solo elenco delle parole. Lo fa da solo,
+  all'apertura di un'unità, dopo aver descritto delle foto o quando si
+  digita una nuova parola chiave.
 - Per spostare una parola chiave, trascinarla su un ramo o su un gruppo,
   oppure fare clic destro su di essa e scegliere **Sposta in…**, dove si può
   anche creare un gruppo. Il modello non la sposta più.

@@ -354,10 +354,9 @@ etwa Gegenstand, dann Möbel, dann `Stuhl`. Ein Klick auf einen Zweig oder
 eine Gruppe zeigt die Fotos; der Pfeil klappt sie auf.
 
 - Das Modell, das Fotos beschreibt, sortiert die Stichwörter ein, Ihre
-  ebenso wie seine eigenen, allein anhand der Wortliste. Es tut das, nachdem
-  es Fotos beschrieben hat oder wenn Sie ein neues Stichwort eingeben;
-  **Stichwörter einsortieren**, per Rechtsklick auf die Überschrift
-  Stichwörter, verlangt es.
+  ebenso wie seine eigenen, allein anhand der Wortliste. Es tut das von
+  selbst: wenn ein Laufwerk geöffnet wird, nachdem Fotos beschrieben wurden
+  oder wenn Sie ein neues Stichwort eingeben.
 - Um ein Stichwort zu verschieben, ziehen Sie es auf einen Zweig oder eine
   Gruppe, oder klicken Sie es rechts an und wählen Sie **Verschieben
   nach…**, wo Sie auch eine Gruppe anlegen können. Das Modell verschiebt es

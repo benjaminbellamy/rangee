@@ -722,9 +722,6 @@ msgstr "Zusammenführen mit…"
 msgid "Move to…"
 msgstr "Verschieben nach…"
 
-msgid "Sort the keywords"
-msgstr "Stichwörter einsortieren"
-
 msgid "New album…"
 msgstr "Neues Album…"
 
@@ -1850,12 +1847,6 @@ msgstr "Fotos für den Papierkorb markiert: „In den Papierkorb verschieben“ 
 msgid "Type the name of the person first"
 msgstr "Geben Sie zuerst den Namen der Person ein"
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr "Noch beschreibt kein Modell Fotos: Wählen Sie eines in den Einstellungen unter Beschreibungen"
-
-msgid "Every keyword was sorted already"
-msgstr "Alle Stichwörter sind bereits einsortiert"
-
 msgid "Move the keyword"
 msgstr "Stichwort verschieben"
 
@@ -1876,6 +1867,9 @@ msgstr "Hier gibt es kein Foto zum Verarbeiten"
 
 msgid "These photos will be processed after those being processed now"
 msgstr "Diese Fotos werden nach den gerade laufenden verarbeitet"
+
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr "Noch beschreibt kein Modell Fotos: Wählen Sie eines in den Einstellungen unter Beschreibungen"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Noch ist kein Immich-Server angegeben: Geben Sie seine Adresse und einen Schlüssel in den Einstellungen unter Teilen an"

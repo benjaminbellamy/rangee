@@ -722,9 +722,6 @@ msgstr "Fusionner avec…"
 msgid "Move to…"
 msgstr "Déplacer vers…"
 
-msgid "Sort the keywords"
-msgstr "Ranger les mots-clés"
-
 msgid "New album…"
 msgstr "Nouvel album…"
 
@@ -1850,12 +1847,6 @@ msgstr "photos marquées pour la corbeille : « Mettre à la corbeille », su
 msgid "Type the name of the person first"
 msgstr "Tapez d’abord le nom de la personne"
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr "Aucun modèle ne décrit encore les photos : choisissez-en un dans les paramètres, sous Descriptions"
-
-msgid "Every keyword was sorted already"
-msgstr "Tous les mots-clés sont déjà rangés"
-
 msgid "Move the keyword"
 msgstr "Déplacer le mot-clé"
 
@@ -1876,6 +1867,9 @@ msgstr "Il n’y a aucune photo à traiter ici"
 
 msgid "These photos will be processed after those being processed now"
 msgstr "Ces photos seront traitées après celles en cours de traitement"
+
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr "Aucun modèle ne décrit encore les photos : choisissez-en un dans les paramètres, sous Descriptions"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Aucun serveur Immich n’est encore indiqué : donnez son adresse et une clé dans les paramètres, sous Partage"

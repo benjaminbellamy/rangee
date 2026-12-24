@@ -341,9 +341,8 @@ fotos; su flecha lo abre.
 
 - El modelo que describe las fotos ordena las palabras clave, tanto las que
   escribes como las suyas, solo a partir de la lista de palabras. Lo hace
-  después de describir fotos o cuando escribes una palabra clave nueva;
-  **Ordenar las palabras clave**, con un clic derecho en el título Palabras
-  clave, lo pide.
+  por sí solo al abrir una unidad, tras describir fotos o cuando escribes
+  una palabra clave nueva.
 - Para mover una palabra clave, arrástrala a una rama o a un grupo, o haz
   clic derecho en ella y elige **Mover a…**, donde también puedes crear un
   grupo. El modelo no vuelve a moverla.

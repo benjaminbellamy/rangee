@@ -722,9 +722,6 @@ msgstr "Fusionar con…"
 msgid "Move to…"
 msgstr "Mover a…"
 
-msgid "Sort the keywords"
-msgstr "Ordenar las palabras clave"
-
 msgid "New album…"
 msgstr "Álbum nuevo…"
 
@@ -1850,12 +1847,6 @@ msgstr "fotos marcadas para la papelera: «Mover a la papelera», en una página
 msgid "Type the name of the person first"
 msgstr "Escribe primero el nombre de la persona"
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr "Ningún modelo describe las fotos todavía: elige uno en la configuración, en Descripciones"
-
-msgid "Every keyword was sorted already"
-msgstr "Todas las palabras clave ya están ordenadas"
-
 msgid "Move the keyword"
 msgstr "Mover la palabra clave"
 
@@ -1876,6 +1867,9 @@ msgstr "Aquí no hay ninguna foto que procesar"
 
 msgid "These photos will be processed after those being processed now"
 msgstr "Estas fotos se procesarán después de las que se están procesando"
+
+msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgstr "Ningún modelo describe las fotos todavía: elige uno en la configuración, en Descripciones"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Aún no se ha indicado ningún servidor Immich: indica su dirección y una clave en la configuración, en Compartir"

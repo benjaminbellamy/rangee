@@ -1710,16 +1710,10 @@ impl PlaceList {
             }
         });
         keyword_actions.add_action(&move_word);
-        let sort = gio::SimpleAction::new("sort", None);
-        let sender = self.sender.clone();
-        sort.connect_activate(move |_, _| post(&sender, Message::SortKeywords));
-        keyword_actions.add_action(&sort);
         self.list
             .insert_action_group("keywords", Some(&keyword_actions));
         let for_keyword = gio::Menu::new();
         for_keyword.append(Some(&tr("Move to…")), Some("keywords.move"));
-        let for_keywords = gio::Menu::new();
-        for_keywords.append(Some(&tr("Sort the keywords")), Some("keywords.sort"));
         let places = self.places.clone();
 
         let chosen: Rc<RefCell<Option<AlbumTarget>>> = Rc::default();
@@ -1800,16 +1794,11 @@ impl PlaceList {
                 Some(Some(Place::Keyword(word))) => Some(word.clone()),
                 _ => None,
             };
-            let keywords = matches!(
-                headings.borrow().get(index),
-                Some(Some(Fold::Category(Section::Keywords)))
-            );
-            if people.is_none() && album.is_none() && word.is_none() && !heading && !keywords {
+            if people.is_none() && album.is_none() && word.is_none() && !heading {
                 return;
             }
             shown.set_menu_model(Some(match &people {
                 None if word.is_some() => &for_keyword,
-                None if keywords => &for_keywords,
                 Some(FaceSet::Person(_)) => &for_person,
                 Some(FaceSet::Group(_)) => &for_group,
                 Some(FaceSet::Alone) => &for_alone,
@@ -2285,6 +2274,9 @@ struct State {
     processing: bool,
     /// Whether a model is sorting keywords.
     sorting_keywords: bool,
+    /// Whether it failed or was stopped: it is not asked again by itself
+    /// until it has described photos or a drive is opened.
+    sorting_gave_up: bool,
     /// The photos asked for meanwhile, each by its album and its name.
     to_process: Vec<(String, String)>,
     /// Whether photos are being published: one task at a time.
@@ -6854,6 +6846,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             job: None,
             processing: false,
             sorting_keywords: false,
+            sorting_gave_up: false,
             to_process: Vec::new(),
             publishing: false,
             unfolded: HashSet::new(),
@@ -8089,7 +8082,7 @@ impl Ui {
                     std::mem::take(&mut state.to_process)
                 };
                 if !stopped {
-                    self.sort_keywords(false);
+                    self.sort_keywords();
                     if !next.is_empty() {
                         self.process(next);
                     }
@@ -8236,7 +8229,7 @@ impl Ui {
             }
             Message::KeywordsWritten => {
                 self.fill_sidebar();
-                self.sort_keywords(false);
+                self.sort_keywords();
             }
             Message::KeywordTreeChanged => self.fill_sidebar(),
             Message::MoveKeyword(word) => self.ask_where_keyword_goes(word),
@@ -8245,11 +8238,14 @@ impl Ui {
                 branch,
                 group,
             } => self.move_keyword(word, branch, &group),
-            Message::SortKeywords => self.sort_keywords(true),
             Message::KeywordsSorted { again } => {
-                self.state.borrow_mut().sorting_keywords = false;
+                {
+                    let mut state = self.state.borrow_mut();
+                    state.sorting_keywords = false;
+                    state.sorting_gave_up = !again;
+                }
                 if again {
-                    self.sort_keywords(false);
+                    self.sort_keywords();
                 }
             }
             Message::Annotate { photos, change } => self.annotate(&photos, &change),
@@ -9190,11 +9186,18 @@ impl Ui {
                 if let Some(root) = self.library_root()
                     && self.state.borrow().thumbnails_checked.as_ref() != Some(&root)
                 {
-                    self.state.borrow_mut().thumbnails_checked = Some(root.clone());
+                    {
+                        let mut state = self.state.borrow_mut();
+                        state.thumbnails_checked = Some(root.clone());
+                        state.sorting_gave_up = false;
+                    }
                     tasks::spawn_thumbnail_check(self.sender.clone(), root);
                     // What waited on this drive when it was left goes on.
                     self.change_queue(|_| {});
                 }
+                // Those of before the tree, and those that came with other
+                // photos.
+                self.sort_keywords();
             }
             Message::JobProgress { done, total } => {
                 if let Some(job) = &mut self.state.borrow_mut().job {
@@ -9660,19 +9663,13 @@ impl Ui {
     }
 
     /// Has the model sort the keywords that never were, unless it is at it:
-    /// those that come meanwhile are sorted after. `asked` tells whether the
-    /// user asked for it rather than new keywords.
-    fn sort_keywords(&self, asked: bool) {
+    /// those that come meanwhile are sorted after.
+    fn sort_keywords(&self) {
         let Some(root) = self.library_root() else {
             return;
         };
         let model = self.settings.describe_model();
-        if model.is_empty() {
-            if asked {
-                self.say(&tr(
-                    "No model describes photos yet: choose one in the settings, under Descriptions",
-                ));
-            }
+        if model.is_empty() || self.state.borrow().sorting_gave_up {
             return;
         }
         let tree = self.keyword_tree();
@@ -9685,9 +9682,6 @@ impl Ui {
         .filter(|word| tree.position(word).is_none())
         .collect();
         if words.is_empty() {
-            if asked {
-                self.say(&tr("Every keyword was sorted already"));
-            }
             return;
         }
         if std::mem::replace(&mut self.state.borrow_mut().sorting_keywords, true) {
@@ -9699,15 +9693,7 @@ impl Ui {
             &model,
             &self.settings.describe_language(),
         );
-        tasks::spawn_sort_keywords(
-            self.sender.clone(),
-            task,
-            root,
-            words,
-            describer,
-            asked,
-            cancel,
-        );
+        tasks::spawn_sort_keywords(self.sender.clone(), task, root, words, describer, cancel);
     }
 
     /// Puts a keyword elsewhere in the tree, for good: shown at once, then
@@ -10426,7 +10412,8 @@ impl Ui {
             }
             post(&self.sender, Message::LibraryChanged);
             if job == Job::Describe {
-                self.sort_keywords(false);
+                self.state.borrow_mut().sorting_gave_up = false;
+                self.sort_keywords();
             }
         }
         // Shows the queue as it is now, and goes on with it.

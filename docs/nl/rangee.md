@@ -344,9 +344,8 @@ de foto’s ervan; het pijltje opent die.
 
 - Het model dat foto’s beschrijft, deelt de trefwoorden in, zowel die u typt
   als zijn eigen, alleen op basis van de lijst met woorden. Dat gebeurt
-  nadat het foto’s heeft beschreven of wanneer u een nieuw trefwoord typt;
-  **Trefwoorden indelen**, met een rechtsklik op de kop Trefwoorden, vraagt
-  erom.
+  vanzelf: bij het openen van een schijf, nadat foto’s zijn beschreven, of
+  wanneer u een nieuw trefwoord typt.
 - Om een trefwoord te verplaatsen, sleept u het naar een tak of een groep,
   of klikt u er met rechts op en kiest u **Verplaatsen naar…**, waar u ook
   een groep kunt maken. Het model verplaatst het nooit meer.

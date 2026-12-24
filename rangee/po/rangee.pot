@@ -1034,6 +1034,9 @@ msgstr ""
 msgid "Hide videos: show photos only"
 msgstr ""
 
+msgid "Show on each photo what was measured of it, and its place among its look-alikes"
+msgstr ""
+
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr ""
 

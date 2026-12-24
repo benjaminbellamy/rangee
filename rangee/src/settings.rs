@@ -29,6 +29,7 @@ const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
 const FOLD_ALIKE: &str = "fold-alike";
 const HIDE_VIDEOS: &str = "hide-videos";
+const QUALITY_ON_GRID: &str = "quality-on-grid";
 const ALIKE_LIMIT: &str = "alike-limit";
 const DESCRIBE_ADDRESS: &str = "describe-address";
 const DESCRIBE_MODEL: &str = "describe-model";
@@ -431,6 +432,17 @@ impl Settings {
 
     pub fn set_hide_videos(&self, hide: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, HIDE_VIDEOS, hide);
+        self.save()
+    }
+
+    /// Whether the grid lays over each photo what was measured of it.
+    pub fn quality_on_grid(&self) -> bool {
+        // Absent until the user chooses: photos are shown bare.
+        self.file.boolean(GROUP, QUALITY_ON_GRID).unwrap_or(false)
+    }
+
+    pub fn set_quality_on_grid(&self, shown: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, QUALITY_ON_GRID, shown);
         self.save()
     }
 

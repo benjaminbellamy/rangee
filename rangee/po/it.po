@@ -1040,6 +1040,9 @@ msgstr "Tra le foto simili, mostra solo la migliore"
 msgid "Hide videos: show photos only"
 msgstr "Nascondi i video: mostra solo le foto"
 
+msgid "Show on each photo what was measured of it, and its place among its look-alikes"
+msgstr "Mostrare su ogni foto ciò che ne è stato misurato e il suo posto tra le sue simili"
+
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Confronta: mostra affiancate le foto selezionate, da 2 a 16 (C)"
 

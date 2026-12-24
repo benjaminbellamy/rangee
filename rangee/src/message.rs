@@ -572,6 +572,8 @@ pub enum Message {
     FoldAlikeChosen(bool),
     /// Whether videos are left out of what is listed.
     HideVideosChosen(bool),
+    /// Whether the grid lays over each photo what was measured of it.
+    QualityOnGridChosen(bool),
     /// How many bits the fingerprints of photos that look alike may differ by.
     AlikeLimitChosen(u32),
     /// Shows all the photos of a group of photos that look alike, told by

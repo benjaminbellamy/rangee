@@ -1040,6 +1040,9 @@ msgstr "Van de foto’s die op elkaar lijken alleen de beste tonen"
 msgid "Hide videos: show photos only"
 msgstr "Video's verbergen: alleen foto's tonen"
 
+msgid "Show on each photo what was measured of it, and its place among its look-alikes"
+msgstr "Op elke foto tonen wat ervan gemeten is, en de plaats onder de gelijkende foto’s"
+
 msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Vergelijken: de geselecteerde foto’s, van 2 tot 16, naast elkaar tonen (C)"
 

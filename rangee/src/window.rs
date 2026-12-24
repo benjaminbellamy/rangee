@@ -2262,6 +2262,7 @@ pub struct Ui {
     viewer_stars: gtk::Label,
     said: Said,
     own_stars: OwnStars,
+    grid_quality: Rc<RefCell<GridQuality>>,
     with_face: WithFace,
     /// The photos whose caption or keywords are still as a model wrote
     /// them, with the name of that model, under the same keys.
@@ -3219,8 +3220,63 @@ const WEB_SMALLEST: f64 = 30.0;
 /// The green of what is good, as on the labels.
 const WEB_INK: (f64, f64, f64) = (0.149, 0.635, 0.412);
 
-/// The levels of a photo as a spider web: one spoke for each, the further
-/// from the centre the better. A level the photo lacks stays at the centre.
+/// The colour of the rings and spokes of a spider web, or of its names.
+type Ink = (f64, f64, f64);
+
+/// Draws a spider web of the levels of a photo around a centre: one spoke
+/// for each, the further from the centre the better. A level the photo
+/// lacks stays at the centre.
+fn draw_web(
+    context: &gtk::cairo::Context,
+    levels: &[Option<f64>; rangee_core::quality::LEVELS],
+    (across, down): (f64, f64),
+    radius: f64,
+    ink: Ink,
+) {
+    let spoke = |index: usize, reach: f64| {
+        let angle = web_angle(index);
+        (
+            across + radius * reach * angle.cos(),
+            down + radius * reach * angle.sin(),
+        )
+    };
+    // Drawing into a widget only fails once the widget is gone.
+    context.set_line_width(1.0);
+    context.set_source_rgba(ink.0, ink.1, ink.2, 0.25);
+    for ring in [1.0 / 3.0, 2.0 / 3.0, 1.0] {
+        context.new_sub_path();
+        context.arc(across, down, radius * ring, 0.0, std::f64::consts::TAU);
+        let _ = context.stroke();
+    }
+    for index in 0..levels.len() {
+        let (x, y) = spoke(index, 1.0);
+        context.move_to(across, down);
+        context.line_to(x, y);
+    }
+    let _ = context.stroke();
+    for (index, level) in levels.iter().enumerate() {
+        let (x, y) = spoke(index, level.unwrap_or(0.0));
+        if index == 0 {
+            context.move_to(x, y);
+        } else {
+            context.line_to(x, y);
+        }
+    }
+    context.close_path();
+    context.set_source_rgba(WEB_INK.0, WEB_INK.1, WEB_INK.2, 0.45);
+    let _ = context.fill_preserve();
+    context.set_source_rgba(WEB_INK.0, WEB_INK.1, WEB_INK.2, 1.0);
+    let _ = context.stroke();
+}
+
+/// Where the spoke of a level points: the first one up, the others
+/// clockwise.
+fn web_angle(index: usize) -> f64 {
+    std::f64::consts::TAU * index as f64 / rangee_core::quality::LEVELS as f64
+        - std::f64::consts::FRAC_PI_2
+}
+
+/// The levels of a photo as a spider web with the name of each level.
 fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::DrawingArea {
     let web = gtk::DrawingArea::new();
     web.set_content_width(WEB_WIDTH);
@@ -3235,62 +3291,31 @@ fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::Drawi
         );
         let (across, down) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
         context.set_font_size(10.0);
-        let angle = |index: usize| {
-            std::f64::consts::TAU * index as f64 / levels.len() as f64 - std::f64::consts::FRAC_PI_2
-        };
         // Room is left around the web for the names: above and below, and
         // beside it for the widest of those written on its sides.
         let radius = names
             .iter()
             .enumerate()
-            .filter(|(index, _)| angle(*index).cos().abs() > WEB_SIDE)
+            .filter(|(index, _)| web_angle(*index).cos().abs() > WEB_SIDE)
             .filter_map(|(index, name)| {
                 let wide = context.text_extents(name).ok()?.width();
-                Some((across - WEB_GAP - wide) / angle(index).cos().abs())
+                Some((across - WEB_GAP - wide) / web_angle(index).cos().abs())
             })
             .fold(down - 26.0, f64::min)
             .max(WEB_SMALLEST);
-        let spoke = |index: usize, reach: f64| {
-            (
-                across + radius * reach * angle(index).cos(),
-                down + radius * reach * angle(index).sin(),
-            )
-        };
-        // Drawing into a widget only fails once the widget is gone.
-        context.set_line_width(1.0);
-        context.set_source_rgba(ink.0, ink.1, ink.2, 0.25);
-        for ring in [1.0 / 3.0, 2.0 / 3.0, 1.0] {
-            context.arc(across, down, radius * ring, 0.0, std::f64::consts::TAU);
-            let _ = context.stroke();
-        }
-        for index in 0..levels.len() {
-            let (x, y) = spoke(index, 1.0);
-            context.move_to(across, down);
-            context.line_to(x, y);
-        }
-        let _ = context.stroke();
-        for (index, level) in levels.iter().enumerate() {
-            let (x, y) = spoke(index, level.unwrap_or(0.0));
-            if index == 0 {
-                context.move_to(x, y);
-            } else {
-                context.line_to(x, y);
-            }
-        }
-        context.close_path();
-        context.set_source_rgba(WEB_INK.0, WEB_INK.1, WEB_INK.2, 0.45);
-        let _ = context.fill_preserve();
-        context.set_source_rgba(WEB_INK.0, WEB_INK.1, WEB_INK.2, 1.0);
-        let _ = context.stroke();
+        draw_web(context, &levels, (across, down), radius, ink);
         context.set_source_rgba(ink.0, ink.1, ink.2, 0.8);
         for (index, name) in names.iter().enumerate() {
-            let (x, y) = spoke(index, 1.0);
+            let aside = web_angle(index).cos();
+            let (x, y) = (
+                across + radius * aside,
+                down + radius * web_angle(index).sin(),
+            );
             let Ok(size) = context.text_extents(name) else {
                 continue;
             };
             // Each name outside its spoke: beside it on the sides, centred
             // above or below it elsewhere.
-            let aside = angle(index).cos();
             let (left, base) = if aside > WEB_SIDE {
                 (x + WEB_GAP, y + size.height() / 2.0)
             } else if aside < -WEB_SIDE {
@@ -3301,6 +3326,7 @@ fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::Drawi
                 (x - size.width() / 2.0, y - WEB_GAP)
             };
             context.move_to(left.clamp(0.0, f64::from(width) - size.width()), base);
+            // Drawing into a widget only fails once the widget is gone.
             let _ = context.show_text(name);
         }
     });
@@ -3310,45 +3336,156 @@ fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::Drawi
 const HISTOGRAM_HEIGHT: i32 = 70;
 
 /// How many pixels of a picture have each value of red, green and blue,
-/// as three curves from dark on the left to bright on the right.
-fn histogram_picture(picture: &gdk::Texture) -> gtk::DrawingArea {
-    let (width, height) = (picture.width() as usize, picture.height() as usize);
-    let mut pixels = vec![0u8; width * height * 4];
-    picture.download(&mut pixels, width * 4);
-    // The texture gives blue first, then green, then red.
-    let counted = rangee_core::quality::histogram(&pixels, 4);
-    let curves = [
-        (counted.blue, (0.878, 0.106, 0.141)),
-        (counted.green, (0.149, 0.635, 0.412)),
-        (counted.red, (0.110, 0.443, 0.847)),
-    ];
-    // The two ends hold what is burnt and blocked, often far more than any
-    // other value: the curves are drawn to the scale of the rest.
-    let highest = curves
-        .iter()
-        .flat_map(|(curve, _)| curve[1..255].iter().copied())
-        .max()
-        .unwrap_or(0)
-        .max(1);
-    let drawn = gtk::DrawingArea::new();
-    drawn.set_content_width(WEB_WIDTH);
-    drawn.set_content_height(HISTOGRAM_HEIGHT);
-    drawn.set_draw_func(move |_, context, width, height| {
-        let (width, height) = (f64::from(width), f64::from(height));
-        for (curve, (red, green, blue)) in &curves {
-            context.move_to(0.0, height);
+/// each with the colour it is drawn in, and the scale they are drawn to.
+struct Curves {
+    curves: [([u32; 256], Ink); 3],
+    highest: u32,
+}
+
+impl Curves {
+    fn of(picture: &gdk::Texture) -> Curves {
+        let (width, height) = (picture.width() as usize, picture.height() as usize);
+        let mut pixels = vec![0u8; width * height * 4];
+        picture.download(&mut pixels, width * 4);
+        // The texture gives blue first, then green, then red.
+        let counted = rangee_core::quality::histogram(&pixels, 4);
+        let curves = [
+            (counted.blue, (0.878, 0.106, 0.141)),
+            (counted.green, (0.149, 0.635, 0.412)),
+            (counted.red, (0.110, 0.443, 0.847)),
+        ];
+        // The two ends hold what is burnt and blocked, often far more than
+        // any other value: the curves are drawn to the scale of the rest.
+        let highest = curves
+            .iter()
+            .flat_map(|(curve, _)| curve[1..255].iter().copied())
+            .max()
+            .unwrap_or(0)
+            .max(1);
+        Curves { curves, highest }
+    }
+
+    /// Draws the three curves, from dark on the left to bright on the
+    /// right, in the frame that starts at (`left`, `top`).
+    fn draw(
+        &self,
+        context: &gtk::cairo::Context,
+        (left, top): (f64, f64),
+        width: f64,
+        height: f64,
+    ) {
+        for (curve, (red, green, blue)) in &self.curves {
+            context.move_to(left, top + height);
             for (value, count) in curve.iter().enumerate() {
-                let share = (f64::from(*count) / f64::from(highest)).min(1.0);
-                context.line_to(width * value as f64 / 255.0, height * (1.0 - share));
+                let share = (f64::from(*count) / f64::from(self.highest)).min(1.0);
+                context.line_to(
+                    left + width * value as f64 / 255.0,
+                    top + height * (1.0 - share),
+                );
             }
-            context.line_to(width, height);
+            context.line_to(left + width, top + height);
             context.close_path();
             context.set_source_rgba(*red, *green, *blue, 0.5);
             // Drawing into a widget only fails once the widget is gone.
             let _ = context.fill();
         }
+    }
+}
+
+/// The colours of a picture as three curves.
+fn histogram_picture(picture: &gdk::Texture) -> gtk::DrawingArea {
+    let curves = Curves::of(picture);
+    let drawn = gtk::DrawingArea::new();
+    drawn.set_content_width(WEB_WIDTH);
+    drawn.set_content_height(HISTOGRAM_HEIGHT);
+    drawn.set_draw_func(move |_, context, width, height| {
+        curves.draw(context, (0.0, 0.0), f64::from(width), f64::from(height));
     });
     drawn
+}
+
+/// What the grid lays over its photos when asked: where the measures of
+/// each stand in its album, its place among its look-alikes, and the
+/// colours of its small picture once it has been drawn.
+#[derive(Default)]
+struct GridQuality {
+    shown: bool,
+    levels: HashMap<(String, String), [Option<f64>; rangee_core::quality::LEVELS]>,
+    ranks: HashMap<(String, String), rangee_core::library_db::Ranked>,
+    curves: HashMap<(String, String), Rc<Curves>>,
+}
+
+/// The room the badges of a cell take above and below what is laid over
+/// its picture; the narrowest cell that shows the levels as bars beside
+/// the web; the lowest room that still shows the colours.
+const CELL_BADGES: f64 = 24.0;
+const CELL_WITH_BARS: f64 = 220.0;
+const CELL_WITH_COLOURS: f64 = 100.0;
+/// Under this level a bar is red.
+const LOW_LEVEL: f64 = 0.25;
+
+/// Draws over the picture of a cell the web of its levels, each level as
+/// a bar where there is room, and its colours under them.
+fn draw_cell_quality(
+    context: &gtk::cairo::Context,
+    (width, height): (f64, f64),
+    levels: &[Option<f64>; rangee_core::quality::LEVELS],
+    curves: Option<&Curves>,
+) {
+    let white = (1.0, 1.0, 1.0);
+    // Drawing into a widget only fails once the widget is gone.
+    context.set_source_rgba(0.0, 0.0, 0.0, 0.6);
+    context.rectangle(0.0, 0.0, width, height);
+    let _ = context.fill();
+    let room = height - 2.0 * CELL_BADGES;
+    let colours = match curves {
+        Some(_) if room >= CELL_WITH_COLOURS => room / 4.0,
+        _ => 0.0,
+    };
+    let upper = room - colours;
+    let radius = (upper / 2.0 - 2.0).min(width / 5.0).max(1.0);
+    let down = CELL_BADGES + upper / 2.0;
+    if width < CELL_WITH_BARS {
+        draw_web(context, levels, (width / 2.0, down), radius, white);
+    } else {
+        draw_web(context, levels, (radius + 10.0, down), radius, white);
+        let left = 2.0 * radius + 22.0;
+        let wide = width - left - 8.0;
+        let row = upper / levels.len() as f64;
+        let bar_left = left + wide * 0.6;
+        let bar_wide = wide * 0.4;
+        let thick = (row * 0.35).max(2.0);
+        context.set_font_size((row - 3.0).clamp(6.0, 10.0));
+        for ((index, level), name) in levels.iter().enumerate().zip(level_names()) {
+            let top = CELL_BADGES + row * index as f64;
+            // A name too long for its room is cut, not written on the bar.
+            let _ = context.save();
+            context.rectangle(left, top, bar_left - left - 4.0, row);
+            context.clip();
+            context.set_source_rgba(1.0, 1.0, 1.0, 0.9);
+            context.move_to(left, top + row * 0.8);
+            let _ = context.show_text(&name);
+            let _ = context.restore();
+            let bar_top = top + (row - thick) / 2.0;
+            context.set_source_rgba(1.0, 1.0, 1.0, 0.25);
+            context.rectangle(bar_left, bar_top, bar_wide, thick);
+            let _ = context.fill();
+            if let Some(level) = level {
+                if *level < LOW_LEVEL {
+                    context.set_source_rgb(0.878, 0.106, 0.141);
+                } else {
+                    context.set_source_rgb(WEB_INK.0, WEB_INK.1, WEB_INK.2);
+                }
+                context.rectangle(bar_left, bar_top, bar_wide * level, thick);
+                let _ = context.fill();
+            }
+        }
+    }
+    if let Some(curves) = curves
+        && colours > 0.0
+    {
+        curves.draw(context, (8.0, CELL_BADGES + upper), width - 16.0, colours);
+    }
 }
 
 /// What the card of a synced copy says of what a sync would do.
@@ -4424,6 +4561,7 @@ fn photo_cells(
     pictures: &Rc<RefCell<GridPictures>>,
     said: &Said,
     own_stars: &OwnStars,
+    quality: &Rc<RefCell<GridQuality>>,
     sender: &Sender<Message>,
 ) -> gtk::SignalListItemFactory {
     /// What a cell is made of, in the order it is built.
@@ -4434,6 +4572,8 @@ fn photo_cells(
         picture: gtk::Picture,
         /// A play mark over the picture of a video.
         film: gtk::Image,
+        /// What was measured of the photo, laid over its picture.
+        quality: gtk::DrawingArea,
         formats: gtk::Label,
         /// A pin and a word: where the position comes from.
         position: gtk::Box,
@@ -4445,6 +4585,8 @@ fn photo_cells(
         stars: gtk::Label,
         /// How many photos look like it, on a photo of such a group.
         alike: gtk::Button,
+        /// Its place among the photos that look like it.
+        rank: gtk::Label,
         note: gtk::Label,
     }
     fn parts(item: &glib::Object) -> (gtk::ListItem, Parts) {
@@ -4467,13 +4609,15 @@ fn photo_cells(
         let no_picture: gtk::Image = next(&space);
         let picture: gtk::Picture = next(&no_picture);
         let film: gtk::Image = next(&picture);
-        let formats: gtk::Label = next(&film);
+        let quality: gtk::DrawingArea = next(&film);
+        let formats: gtk::Label = next(&quality);
         let position: gtk::Box = next(&formats);
         let verified: gtk::Image = next(&position);
         let name: gtk::Label = next(&verified);
         let day: gtk::Label = next(&name);
         let stars: gtk::Label = next(&day);
         let alike: gtk::Button = next(&stars);
+        let rank: gtk::Label = next(&alike);
         let note: gtk::Label = next(&frame);
         (
             item,
@@ -4482,6 +4626,7 @@ fn photo_cells(
                 no_picture,
                 picture,
                 film,
+                quality,
                 formats,
                 position,
                 verified,
@@ -4489,6 +4634,7 @@ fn photo_cells(
                 day,
                 stars,
                 alike,
+                rank,
                 note,
             },
         )
@@ -4496,6 +4642,7 @@ fn photo_cells(
 
     let factory = gtk::SignalListItemFactory::new();
     let (menu, opened) = (menu.clone(), sender.clone());
+    let measured = quality.clone();
     factory.connect_setup(move |_, item| {
         let item = item
             .downcast_ref::<gtk::ListItem>()
@@ -4541,6 +4688,47 @@ fn photo_cells(
         film.set_valign(gtk::Align::Center);
         film.set_can_target(false);
         frame.add_overlay(&film);
+        // Under the badges, so that they stay readable.
+        let quality = gtk::DrawingArea::new();
+        quality.set_can_target(false);
+        let (drawn, small, measured) = (item.downgrade(), picture.downgrade(), measured.clone());
+        quality.set_draw_func(move |_, context, width, height| {
+            let Some(row) = drawn
+                .upgrade()
+                .and_then(|line| line.item())
+                .and_downcast::<glib::BoxedAnyObject>()
+            else {
+                return;
+            };
+            let key = picture_key(&row.borrow::<ListedPhoto>().photo);
+            let mut measured = measured.borrow_mut();
+            // The colours are counted once the small picture is there.
+            if !measured.curves.contains_key(&key)
+                && let Some(texture) = small
+                    .upgrade()
+                    .and_then(|picture| picture.paintable())
+                    .and_downcast::<gdk::Texture>()
+            {
+                measured
+                    .curves
+                    .insert(key.clone(), Rc::new(Curves::of(&texture)));
+            }
+            if let Some(levels) = measured.levels.get(&key) {
+                draw_cell_quality(
+                    context,
+                    (f64::from(width), f64::from(height)),
+                    levels,
+                    measured.curves.get(&key).map(Rc::as_ref),
+                );
+            }
+        });
+        let redrawn = quality.downgrade();
+        picture.connect_paintable_notify(move |_| {
+            if let Some(quality) = redrawn.upgrade() {
+                quality.queue_draw();
+            }
+        });
+        frame.add_overlay(&quality);
         frame.add_overlay(&formats);
         frame.add_overlay(&position);
         frame.add_overlay(&verified);
@@ -4574,6 +4762,8 @@ fn photo_cells(
             }
         });
         frame.add_overlay(&alike);
+        let rank = badge(gtk::Align::Start, gtk::Align::Center);
+        frame.add_overlay(&rank);
         // Over a photo marked to be moved to the trash: the style shows it
         // on a marked frame only.
         let trash_mark = gtk::Image::from_icon_name("user-trash-symbolic");
@@ -4704,6 +4894,7 @@ fn photo_cells(
     });
     let (shared, loading, said) = (pictures.clone(), sender.clone(), said.clone());
     let own_stars = own_stars.clone();
+    let measured = quality.clone();
     factory.connect_bind(move |_, item| {
         let (item, parts) = parts(item);
         let row = item
@@ -4730,6 +4921,24 @@ fn photo_cells(
             } else {
                 tr("Photos that look alike. Click to show only the best, when they are folded")
             }));
+        }
+        {
+            let measured = measured.borrow();
+            let key = picture_key(photo);
+            parts
+                .quality
+                .set_visible(measured.shown && measured.levels.contains_key(&key));
+            parts.quality.queue_draw();
+            let ranked = measured.ranks.get(&key).filter(|_| measured.shown);
+            parts.rank.set_visible(ranked.is_some());
+            if let Some(ranked) = ranked {
+                parts.rank.set_text(&format!(
+                    "#{}/{} · {:.0} %",
+                    ranked.rank,
+                    ranked.of,
+                    ranked.score * 100.0
+                ));
+            }
         }
         parts.formats.set_text(&photo.formats);
         let origin = match photo.position_origin {
@@ -5040,6 +5249,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let pictures: Rc<RefCell<GridPictures>> = Rc::default();
     let said = Said::default();
     let own_stars = OwnStars::default();
+    let grid_quality: Rc<RefCell<GridQuality>> = Rc::default();
     let photo_view = gtk::GridView::new(
         Some(photo_selection.clone()),
         Some(photo_cells(
@@ -5047,6 +5257,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             &pictures,
             &said,
             &own_stars,
+            &grid_quality,
             &sender,
         )),
     );
@@ -5123,6 +5334,18 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         post(&chosen, Message::HideVideosChosen(button.is_active()));
     });
     photos_bar.append(&hide_videos);
+    let quality_on_grid = gtk::ToggleButton::new();
+    quality_on_grid.set_icon_name("power-profile-performance-symbolic");
+    quality_on_grid.add_css_class("flat");
+    quality_on_grid.set_tooltip_text(Some(&tr(
+        "Show on each photo what was measured of it, and its place among its look-alikes",
+    )));
+    quality_on_grid.set_active(settings.quality_on_grid());
+    let chosen = sender.clone();
+    quality_on_grid.connect_toggled(move |button| {
+        post(&chosen, Message::QualityOnGridChosen(button.is_active()));
+    });
+    photos_bar.append(&quality_on_grid);
     photos_bar.append(&icon_button(
         &sender,
         "view-dual-symbolic",
@@ -6263,6 +6486,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         viewer_stars,
         said,
         own_stars,
+        grid_quality,
         with_face: WithFace::default(),
         described_by: RefCell::default(),
         published: RefCell::default(),
@@ -7101,6 +7325,12 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.state.borrow_mut().unfolded.clear();
+                self.show_current();
+            }
+            Message::QualityOnGridChosen(shown) => {
+                if let Err(error) = self.settings.set_quality_on_grid(shown) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
                 self.show_current();
             }
             Message::HideVideosChosen(hide) => {
@@ -9302,6 +9532,32 @@ impl Ui {
     /// panel about them, or that it waits to be; and the album they are
     /// all of when it waits in the queue. Nothing beyond a few photos:
     /// each album is read from the drive.
+    /// Reads what the grid lays over the photos of these albums, when it
+    /// is asked to.
+    fn fill_grid_quality(&self, albums: &HashSet<&str>) {
+        let mut quality = GridQuality {
+            shown: self.settings.quality_on_grid(),
+            ..GridQuality::default()
+        };
+        if quality.shown
+            && let Some(library) = self.state.borrow().library.as_ref()
+        {
+            for album in albums {
+                for (stem, levelled) in self.checked(library.levels_in_album(album)) {
+                    quality
+                        .levels
+                        .insert((album.to_string(), stem.to_lowercase()), levelled.levels);
+                }
+            }
+            for ranked in self.checked(library.alike_ranks(self.settings.alike_limit())) {
+                quality
+                    .ranks
+                    .insert((ranked.album.clone(), ranked.stem.to_lowercase()), ranked);
+            }
+        }
+        *self.grid_quality.borrow_mut() = quality;
+    }
+
     /// Where the photo stands among its look-alikes, if it has some.
     fn alike_rank(&self, photo: &PhotoRow) -> Option<rangee_core::library_db::Ranked> {
         let mut state = self.state.borrow_mut();
@@ -11778,6 +12034,11 @@ impl Ui {
             .into_iter()
             .map(|(album, stem, stars)| ((album, stem.to_lowercase()), stars))
             .collect();
+        let albums: HashSet<&str> = photos
+            .iter()
+            .map(|listed| listed.photo.album.as_str())
+            .collect();
+        self.fill_grid_quality(&albums);
         let with_face = match self.state.borrow().library.as_ref() {
             Some(library) => self.checked(library.photos_with_a_face()),
             None => Vec::new(),

@@ -11,9 +11,9 @@
 
 Copy, verify, find.
 
-Rangée copies photos (JPEG, HEIF and raw) from a memory card, or from any folder, to
-a working drive, checks every copy against its original, and lets you browse
-what the drive holds.
+Rangée copies photos (JPEG, HEIF and raw) and videos from a memory card, a
+folder, a phone or a camera to a working drive, checks every copy against
+its original, and lets you browse what the drive holds.
 
 It is at an early stage: version 0.1.0, developed and tested on Linux only.
 
@@ -21,10 +21,13 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 
 - Imports from a memory card, a folder, or a phone or camera plugged by
   USB, and verifies every copy by checksum.
+- Shows what is left to import as one line per event: what was taken at
+  one place, even past midnight.
 - Files photos by date and album on a working drive, each folder standing
   alone with its own database and checksums.
-- Browses by folder, album, date, place, keyword, person and camera, with
-  a map and a search field.
+- Browses by folder, album, date, place, keyword, person, camera and lens,
+  with a map and a search field.
+- Marks videos, plays them, and finds or hides them.
 - Rates photos, groups those that look alike, finds faces and writes
   captions, all on this computer.
 - Compares photos side by side, and throws away in two steps.

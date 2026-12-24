@@ -586,6 +586,7 @@ fn a_first_copy_is_started_in_an_empty_folder_only_and_shares_the_library() {
     assert_eq!(given.library, ours.library);
     assert_ne!(given.copy, ours.copy);
     assert_eq!(Identity::read(&empty).unwrap(), Some(given));
+    assert!(Library::exists(&empty));
     // It is no longer empty: a second start is refused and changes nothing.
     let before = snapshot(&empty);
     assert!(matches!(start_copy(&here, &empty), Err(Error::NotEmpty(_))));

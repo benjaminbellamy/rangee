@@ -257,6 +257,33 @@ msgstr ""
 msgid "Could not update the master database"
 msgstr ""
 
+msgid "Sync not started"
+msgstr ""
+
+msgid "NOT brought to the other copy:"
+msgstr ""
+
+msgid "Sync stopped"
+msgstr ""
+
+msgid "Sync done"
+msgstr ""
+
+msgid "files brought"
+msgstr ""
+
+msgid "photos moved to the trash"
+msgstr ""
+
+msgid "folders updated"
+msgstr ""
+
+msgid "files not brought (see the Log)"
+msgstr ""
+
+msgid "Sync failed"
+msgstr ""
+
 msgid "Camera details: stopped"
 msgstr ""
 
@@ -711,6 +738,21 @@ msgid "since"
 msgstr ""
 
 msgid "sent from the active drive"
+msgstr ""
+
+msgid "Same as the active working drive"
+msgstr ""
+
+msgid "files to bring"
+msgstr ""
+
+msgid "files to move to the trash"
+msgstr ""
+
+msgid "things said of photos to carry"
+msgstr ""
+
+msgid "files that differ and are left alone"
 msgstr ""
 
 msgid "Active working drive"
@@ -1598,6 +1640,15 @@ msgstr ""
 msgid "Reading the files:"
 msgstr ""
 
+msgid "Choose an empty folder for the copy"
+msgstr ""
+
+msgid "Choose the working drive first: a copy is made of it."
+msgstr ""
+
+msgid "Could not make the copy"
+msgstr ""
+
 msgid "Select photos first"
 msgstr ""
 
@@ -1850,6 +1901,12 @@ msgstr ""
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr ""
 
+msgid "Make a synced copy…"
+msgstr ""
+
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
+msgstr ""
+
 msgid "Stop using this working drive"
 msgstr ""
 
@@ -1860,6 +1917,9 @@ msgid "Connect"
 msgstr ""
 
 msgid "Health reports…"
+msgstr ""
+
+msgid "Sync with the active working drive"
 msgstr ""
 
 msgid "Remove from this list"
@@ -1910,6 +1970,9 @@ msgstr ""
 msgid "No photo yet"
 msgstr ""
 
+msgid "Comparing with the active working drive…"
+msgstr ""
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr ""
 
@@ -1917,6 +1980,9 @@ msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr ""
 
 msgid "Eject this drive, to unplug it safely"
+msgstr ""
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
 msgstr ""
 
 msgid "Health reports: see the past ones, make a new one"
@@ -2055,6 +2121,12 @@ msgid "The whole drive"
 msgstr ""
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
+msgstr ""
+
+msgid "marked as in use by another computer; it is not synced"
+msgstr ""
+
+msgid "Sync"
 msgstr ""
 
 msgid "albums"

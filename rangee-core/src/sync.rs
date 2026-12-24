@@ -473,7 +473,10 @@ pub fn start_copy(from: &Path, to: &Path) -> Result<Identity> {
     }
     let rangee_dir = to.join(RANGEE_DIR);
     fs::create_dir(&rangee_dir).map_err(Error::io(&rangee_dir))?;
-    Identity::new_copy_of(&library, to)
+    let identity = Identity::new_copy_of(&library, to)?;
+    // With its index, empty for now, it is a working drive like another.
+    Library::open_or_create(to)?;
+    Ok(identity)
 }
 
 /// What syncing two copies did.

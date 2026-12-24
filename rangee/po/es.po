@@ -263,6 +263,33 @@ msgstr "archivos por revisar (consulta el Registro)"
 msgid "Could not update the master database"
 msgstr "No se pudo actualizar la base de datos principal"
 
+msgid "Sync not started"
+msgstr "Sincronización no iniciada"
+
+msgid "NOT brought to the other copy:"
+msgstr "NO traído a la otra copia:"
+
+msgid "Sync stopped"
+msgstr "Sincronización detenida"
+
+msgid "Sync done"
+msgstr "Sincronización terminada"
+
+msgid "files brought"
+msgstr "archivos traídos"
+
+msgid "photos moved to the trash"
+msgstr "fotos movidas a la papelera"
+
+msgid "folders updated"
+msgstr "carpetas actualizadas"
+
+msgid "files not brought (see the Log)"
+msgstr "archivos no traídos (ver el Registro)"
+
+msgid "Sync failed"
+msgstr "La sincronización falló"
+
 msgid "Camera details: stopped"
 msgstr "Datos de la cámara: detenido"
 
@@ -718,6 +745,21 @@ msgstr "desde"
 
 msgid "sent from the active drive"
 msgstr "enviadas desde la unidad activa"
+
+msgid "Same as the active working drive"
+msgstr "Igual que la unidad de trabajo activa"
+
+msgid "files to bring"
+msgstr "archivos por traer"
+
+msgid "files to move to the trash"
+msgstr "archivos por mover a la papelera"
+
+msgid "things said of photos to carry"
+msgstr "cosas dichas de las fotos por llevar"
+
+msgid "files that differ and are left alone"
+msgstr "archivos que difieren y se dejan como están"
 
 msgid "Active working drive"
 msgstr "Unidad de trabajo activa"
@@ -1604,6 +1646,15 @@ msgstr "Leyendo cuándo y dónde se tomó cada archivo:"
 msgid "Reading the files:"
 msgstr "Leyendo los archivos:"
 
+msgid "Choose an empty folder for the copy"
+msgstr "Elegir una carpeta vacía para la copia"
+
+msgid "Choose the working drive first: a copy is made of it."
+msgstr "Elige primero la unidad de trabajo: la copia se hace de ella."
+
+msgid "Could not make the copy"
+msgstr "No se pudo hacer la copia"
+
 msgid "Select photos first"
 msgstr "Selecciona primero unas fotos"
 
@@ -1856,6 +1907,12 @@ msgstr "Elegir la unidad o la carpeta donde rangée guarda las fotos"
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Copiar fotos de una tarjeta, un teléfono, una cámara o una carpeta a la unidad de trabajo"
 
+msgid "Make a synced copy…"
+msgstr "Hacer una copia sincronizada…"
+
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
+msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de la unidad de trabajo"
+
 msgid "Stop using this working drive"
 msgstr "Dejar de usar esta unidad de trabajo"
 
@@ -1867,6 +1924,9 @@ msgstr "Conectar"
 
 msgid "Health reports…"
 msgstr "Informes de salud…"
+
+msgid "Sync with the active working drive"
+msgstr "Sincronizar con la unidad de trabajo activa"
 
 msgid "Remove from this list"
 msgstr "Quitar de esta lista"
@@ -1916,6 +1976,9 @@ msgstr "libres"
 msgid "No photo yet"
 msgstr "Aún sin fotos"
 
+msgid "Comparing with the active working drive…"
+msgstr "Comparando con la unidad de trabajo activa…"
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr "Activada: esta es la unidad de trabajo activa, a la que van las importaciones. Desactivarla no cambia nada en la unidad y no la expulsa."
 
@@ -1924,6 +1987,9 @@ msgstr "Activa esto para usar esta unidad como unidad de trabajo, a la que van l
 
 msgid "Eject this drive, to unplug it safely"
 msgstr "Expulsar esta unidad, para desconectarla de forma segura"
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
+msgstr "Sincronizar con la unidad de trabajo activa: llevar a cada una lo que la otra tiene de más, y lo que se dice de las fotos"
 
 msgid "Health reports: see the past ones, make a new one"
 msgstr "Informes de salud: ver los anteriores, hacer uno nuevo"
@@ -2062,6 +2128,12 @@ msgstr "La unidad entera"
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
 msgstr "Verificación iniciada. Síguela en Tareas, abajo."
+
+msgid "marked as in use by another computer; it is not synced"
+msgstr "marcada como en uso por otro ordenador; no se sincroniza"
+
+msgid "Sync"
+msgstr "Sincronización"
 
 msgid "albums"
 msgstr "álbumes"

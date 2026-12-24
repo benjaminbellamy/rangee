@@ -225,6 +225,16 @@ impl Settings {
         self.save()
     }
 
+    /// A copy just made is listed after the drives already there; the active
+    /// drive stays the active one.
+    pub fn remember_copy(&self, copy: &Path) -> Result<(), glib::Error> {
+        let mut recents = without(self.recent_drives(), copy);
+        recents.push(copy.to_path_buf());
+        self.set_paths(RECENT_DRIVES, &recents);
+        self.set_paths(HIDDEN_DRIVES, &without(self.hidden_drives(), copy));
+        self.save()
+    }
+
     /// What tells this computer, for this user of it, from the others on
     /// the drives it works on: drawn at random the first time, then kept.
     pub fn computer(&self) -> Result<String, glib::Error> {

@@ -136,6 +136,106 @@ pub fn spawn_sync(
     });
 }
 
+/// Finds what differs between the active working drive and another copy
+/// of its library. Nothing is written.
+pub fn spawn_compare(sender: Sender<Message>, here: PathBuf, there: PathBuf, round: u64) {
+    thread::spawn(move || {
+        let result = rangee_core::sync::compare(&here, &there).map_err(|error| error.to_string());
+        post(
+            &sender,
+            Message::Compared {
+                root: there,
+                round,
+                result,
+            },
+        );
+    });
+}
+
+/// Makes the active working drive and another copy of its library the same.
+pub fn spawn_sync_copies(
+    sender: Sender<Message>,
+    task: u64,
+    here: PathBuf,
+    there: PathBuf,
+    cancel: Arc<AtomicBool>,
+) {
+    use rangee_core::sync::{SyncEvent, compare, sync};
+    thread::spawn(move || {
+        // Each file is written, then read back: twice its size in all.
+        let total = match compare(&here, &there) {
+            Ok(differences) => {
+                2 * differences
+                    .to_there
+                    .iter()
+                    .chain(&differences.to_here)
+                    .map(|file| file.size)
+                    .sum::<u64>()
+            }
+            Err(error) => {
+                let summary = format!("{}: {error}", tr("Sync not started"));
+                return finish(&sender, task, summary, true);
+            }
+        };
+        let mut done = 0u64;
+        let result = sync(
+            &here,
+            &there,
+            &rangee_core::now_utc(),
+            &cancel,
+            &mut |event| match event {
+                SyncEvent::Bytes(bytes) => done += bytes,
+                SyncEvent::Brought(file) => post(
+                    &sender,
+                    Message::Progress {
+                        task,
+                        fraction: if total == 0 {
+                            1.0
+                        } else {
+                            done as f64 / total as f64
+                        },
+                        text: format!("{}/{}", file.folder, file.name),
+                    },
+                ),
+                SyncEvent::Failed(file, reason) => post(
+                    &sender,
+                    Message::Log(format!(
+                        "{} {}/{}: {reason}",
+                        tr("NOT brought to the other copy:"),
+                        file.folder,
+                        file.name
+                    )),
+                ),
+            },
+        );
+        let (summary, failed) = match result {
+            Ok(synced) => {
+                let failed = synced.to_here.failed.len() + synced.to_there.failed.len();
+                let stopped = synced.to_here.stopped || synced.to_there.stopped;
+                let summary = format!(
+                    "{}: {} {}, {} {}, {} {}, {} {}",
+                    if stopped {
+                        tr("Sync stopped")
+                    } else {
+                        tr("Sync done")
+                    },
+                    synced.to_here.files + synced.to_there.files,
+                    tr("files brought"),
+                    synced.trashed_here + synced.trashed_there,
+                    tr("photos moved to the trash"),
+                    synced.folders_merged,
+                    tr("folders updated"),
+                    failed,
+                    tr("files not brought (see the Log)"),
+                );
+                (summary, failed > 0)
+            }
+            Err(error) => (format!("{}: {error}", tr("Sync failed")), true),
+        };
+        finish(&sender, task, summary, failed);
+    });
+}
+
 /// Reads the camera previews that stand for each line of the Import page.
 pub fn spawn_previews(sender: Sender<Message>, round: u64, lines: Vec<Vec<PathBuf>>) {
     thread::spawn(move || {

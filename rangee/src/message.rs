@@ -640,6 +640,19 @@ pub enum Message {
         round: u64,
         result: Result<Glance, String>,
     },
+    /// Asks which empty folder becomes a copy of the active working drive.
+    MakeCopy,
+    /// An empty folder was picked for the copy: starts it, then syncs.
+    CopyFolderChosen(PathBuf),
+    /// Syncs the active working drive with another copy of its library.
+    SyncCopy(PathBuf),
+    /// What differs between the active working drive and another copy.
+    Compared {
+        root: PathBuf,
+        /// Which round of reading this answers; older rounds are stale.
+        round: u64,
+        result: Result<rangee_core::sync::Differences, String>,
+    },
     LibraryChanged,
     /// Files may have left the origin: an import with deletion has ended.
     SourceChanged,

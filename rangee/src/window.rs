@@ -929,6 +929,8 @@ struct HomeItem<'a> {
     /// Whether its previews, dates and room are to be read.
     glanced: bool,
     connected: bool,
+    /// Whether it is another copy of the library of the active drive.
+    synced: bool,
     /// The control in the item's corner, if it has one.
     corner: Option<Corner>,
     pressed: Message,
@@ -2188,6 +2190,10 @@ struct State {
     glances: HashMap<PathBuf, Result<Glance, String>>,
     glancing: HashSet<PathBuf>,
     glance_round: u64,
+    /// What differs between the active working drive and each other copy
+    /// of its library that is connected, read with the glances.
+    differences: HashMap<PathBuf, Result<rangee_core::sync::Differences, String>>,
+    comparing: HashSet<PathBuf>,
 }
 
 pub struct Ui {
@@ -3139,6 +3145,37 @@ fn sent_summary(count: usize) -> String {
 /// What the home page says a working drive is. One that holds the same
 /// library as the active drive is a synced one, whether or not they hold
 /// the same photos today.
+/// What the card of a synced copy says of what a sync would do.
+fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
+    if differences.is_empty() {
+        return tr("Same as the active working drive");
+    }
+    let mut parts = Vec::new();
+    for (count, what) in [
+        (
+            differences.to_here.len() + differences.to_there.len(),
+            tr("files to bring"),
+        ),
+        (
+            differences.left_here.len() + differences.left_there.len(),
+            tr("files to move to the trash"),
+        ),
+        (
+            differences.said_here.len() + differences.said_there.len(),
+            tr("things said of photos to carry"),
+        ),
+        (
+            differences.differ.len(),
+            tr("files that differ and are left alone"),
+        ),
+    ] {
+        if count > 0 {
+            parts.push(format!("{count} {what}"));
+        }
+    }
+    parts.join(", ")
+}
+
 fn drive_status(active: bool, connected: bool, synced: bool) -> String {
     if active {
         tr("Active working drive")
@@ -6121,6 +6158,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             glances: HashMap::new(),
             glancing: HashSet::new(),
             glance_round: 0,
+            differences: HashMap::new(),
+            comparing: HashSet::new(),
         }),
     });
 
@@ -8330,6 +8369,46 @@ impl Ui {
                     }
                     state.glancing.remove(&root);
                     state.glances.insert(root, result);
+                }
+                if *self.state.borrow().history.current() == Place::Home {
+                    self.fill_home();
+                }
+            }
+            Message::MakeCopy => {
+                if self.library_root().is_some() {
+                    self.choose_folder(
+                        tr("Choose an empty folder for the copy"),
+                        Message::CopyFolderChosen,
+                    );
+                } else {
+                    self.say(&tr("Choose the working drive first: a copy is made of it."));
+                }
+            }
+            Message::CopyFolderChosen(there) => {
+                let Some(here) = self.library_root() else {
+                    return;
+                };
+                if let Err(error) = rangee_core::sync::start_copy(&here, &there) {
+                    return self.say(&format!("{}: {error}", tr("Could not make the copy")));
+                }
+                if let Err(error) = self.settings.remember_copy(&there) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                post(&self.sender, Message::SyncCopy(there));
+            }
+            Message::SyncCopy(there) => self.sync_copy(there),
+            Message::Compared {
+                root,
+                round,
+                result,
+            } => {
+                {
+                    let mut state = self.state.borrow_mut();
+                    if round != state.glance_round {
+                        return;
+                    }
+                    state.comparing.remove(&root);
+                    state.differences.insert(root, result);
                 }
                 if *self.state.borrow().history.current() == Place::Home {
                     self.fill_home();
@@ -10579,6 +10658,14 @@ impl Ui {
                 tr("Copy photos from a card, a phone, a camera or a folder to the working drive"),
                 || Message::Go(Place::Import),
             ),
+            (
+                "edit-copy-symbolic",
+                tr("Make a synced copy…"),
+                tr(
+                    "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive",
+                ),
+                || Message::MakeCopy,
+            ),
         ] {
             let button = labelled_button(&self.sender, icon, label, tooltip, message);
             button.add_css_class("pill");
@@ -10627,6 +10714,9 @@ impl Ui {
             if let Some(health) = health {
                 menu.push((tr("Health reports…"), health));
             }
+            if synced && open.as_ref() != Some(root) {
+                menu.push((tr("Sync with the active working drive"), Message::SyncCopy));
+            }
             menu.push((tr("Remove from this list"), Message::RemoveDrive));
             drives.push(HomeItem {
                 root,
@@ -10634,6 +10724,7 @@ impl Ui {
                 status,
                 glanced: connected,
                 connected,
+                synced: synced && open.as_ref() != Some(root),
                 corner: connected.then(|| Corner::Active(open.as_ref() == Some(root))),
                 pressed: if reachable {
                     Message::ConnectDrive(root.clone())
@@ -10654,6 +10745,7 @@ impl Ui {
                 status: tr("Working drive"),
                 glanced: false,
                 connected: true,
+                synced: false,
                 corner: Some(Corner::Unused),
                 pressed: Message::DriveChosen(root.clone()),
                 menu: vec![(tr("Use this working drive"), Message::DriveChosen)],
@@ -10680,6 +10772,7 @@ impl Ui {
                 status: tr("Source drive"),
                 glanced: true,
                 connected: true,
+                synced: false,
                 corner: Some(Corner::Eject),
                 pressed: Message::ImportFrom(root.clone()),
                 menu: vec![
@@ -10697,6 +10790,7 @@ impl Ui {
             status: tr("Phone or camera by USB"),
             glanced: false,
             connected: true,
+            synced: false,
             corner: Some(Corner::Plugged),
             pressed: Message::ImportFrom(name.clone()),
             menu: vec![(tr("Import from it"), Message::ImportFrom)],
@@ -10707,6 +10801,7 @@ impl Ui {
         // One wall for both: there is usually one drive and one card, and
         // each item says which it is.
         let mut wanted = Vec::new();
+        let mut to_compare = Vec::new();
         let wall = gtk::FlowBox::new();
         wall.set_selection_mode(gtk::SelectionMode::None);
         wall.set_max_children_per_line(MAX_CARDS_PER_ROW);
@@ -10722,6 +10817,9 @@ impl Ui {
             let glance = state.glances.get(item.root);
             if item.glanced && glance.is_none() {
                 wanted.push((item.root.to_path_buf(), card));
+            }
+            if item.synced && !state.differences.contains_key(item.root) {
+                to_compare.push(item.root.to_path_buf());
             }
             let root = item.root.to_path_buf();
             let covers = phone_covers.get(item.root).copied().unwrap_or(&[]);
@@ -10770,6 +10868,15 @@ impl Ui {
         }
         drop(state);
         self.glance_at(wanted);
+        if let Some(here) = open {
+            let mut state = self.state.borrow_mut();
+            let round = state.glance_round;
+            for there in to_compare {
+                if state.comparing.insert(there.clone()) {
+                    tasks::spawn_compare(self.sender.clone(), here.clone(), there, round);
+                }
+            }
+        }
 
         // The box spans the page; the bulb and its advice sit in its middle.
         let tip = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -10924,6 +11031,8 @@ impl Ui {
         let mut state = self.state.borrow_mut();
         state.glances.clear();
         state.glancing.clear();
+        state.differences.clear();
+        state.comparing.clear();
         state.glance_round += 1;
     }
 
@@ -11096,6 +11205,14 @@ impl Ui {
             line.set_tooltip_text(Some(&health_details(health, worries)));
             words.append(&line);
         }
+        if item.synced {
+            let line = match self.state.borrow().differences.get(item.root) {
+                Some(Ok(differences)) => card_line(&differences_summary(differences), None),
+                Some(Err(error)) => card_line(error, Some("error")),
+                None => card_line(&tr("Comparing with the active working drive…"), None),
+            };
+            words.append(&line);
+        }
         if let Some((albums, photos)) = known.and_then(|glance| glance.contents) {
             words.append(&card_line(
                 &format!(
@@ -11188,6 +11305,18 @@ impl Ui {
         below.set_valign(gtk::Align::End);
         below.set_margin_bottom(CARD_PADDING);
         below.set_margin_end(CARD_PADDING);
+        if item.synced {
+            let sync = gtk::Button::from_icon_name("view-refresh-symbolic");
+            sync.set_tooltip_text(Some(&tr(
+                "Sync with the active working drive: bring to each what the other has more, and what is said of the photos",
+            )));
+            for class in ["corner", "osd", "circular"] {
+                sync.add_css_class(class);
+            }
+            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
+            sync.connect_clicked(move |_| post(&sender, Message::SyncCopy(root.clone())));
+            below.append(&sync);
+        }
         if let Some(health) = item.health {
             let thermometer = gtk::Button::from_icon_name("rangee-health-symbolic");
             thermometer.set_tooltip_text(Some(&tr(
@@ -13431,6 +13560,35 @@ impl Ui {
             "Verification started. Follow it in Tasks, at the bottom.",
         ));
         self.launch_verify(root, albums, since);
+    }
+
+    /// Syncs the active working drive with the copy at `there`, as a task.
+    /// A copy another computer marked as in use is left alone.
+    fn sync_copy(&self, there: PathBuf) {
+        let (Some(here), Some(computer)) = (self.library_root(), self.computer()) else {
+            return;
+        };
+        match rangee_core::in_use::read(&there) {
+            Ok(Some(mark)) if mark.computer != computer => {
+                return self.say(&format!(
+                    "{}: {} ({})",
+                    folder_name(&there),
+                    tr("marked as in use by another computer; it is not synced"),
+                    in_use_by(&mark)
+                ));
+            }
+            Ok(_) => {}
+            Err(error) => return self.say(&error.to_string()),
+        }
+        let title = format!(
+            "{} — {} ↔ {}",
+            tr("Sync"),
+            folder_name(&here),
+            folder_name(&there)
+        );
+        let (task, cancel) = self.add_task(&title, None, true);
+        self.log_line(&title);
+        tasks::spawn_sync_copies(self.sender.clone(), task, here, there, cancel);
     }
 
     /// Starts a verification as a task; files found intact since `since`

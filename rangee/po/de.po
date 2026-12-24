@@ -263,6 +263,33 @@ msgstr "Dateien zu prüfen (siehe Protokoll)"
 msgid "Could not update the master database"
 msgstr "Hauptdatenbank konnte nicht aktualisiert werden"
 
+msgid "Sync not started"
+msgstr "Synchronisierung nicht gestartet"
+
+msgid "NOT brought to the other copy:"
+msgstr "NICHT zur anderen Kopie übertragen:"
+
+msgid "Sync stopped"
+msgstr "Synchronisierung angehalten"
+
+msgid "Sync done"
+msgstr "Synchronisierung fertig"
+
+msgid "files brought"
+msgstr "Dateien übertragen"
+
+msgid "photos moved to the trash"
+msgstr "Fotos in den Papierkorb verschoben"
+
+msgid "folders updated"
+msgstr "Ordner aktualisiert"
+
+msgid "files not brought (see the Log)"
+msgstr "Dateien nicht übertragen (siehe Protokoll)"
+
+msgid "Sync failed"
+msgstr "Synchronisierung fehlgeschlagen"
+
 msgid "Camera details: stopped"
 msgstr "Kameradetails: angehalten"
 
@@ -718,6 +745,21 @@ msgstr "seit"
 
 msgid "sent from the active drive"
 msgstr "vom aktiven Laufwerk gesendet"
+
+msgid "Same as the active working drive"
+msgstr "Gleich wie das aktive Arbeitslaufwerk"
+
+msgid "files to bring"
+msgstr "Dateien zu übertragen"
+
+msgid "files to move to the trash"
+msgstr "Dateien in den Papierkorb zu verschieben"
+
+msgid "things said of photos to carry"
+msgstr "Angaben zu Fotos zu übernehmen"
+
+msgid "files that differ and are left alone"
+msgstr "Dateien, die sich unterscheiden und unberührt bleiben"
 
 msgid "Active working drive"
 msgstr "Aktives Arbeitslaufwerk"
@@ -1604,6 +1646,15 @@ msgstr "Es wird gelesen, wann und wo jede Datei aufgenommen wurde:"
 msgid "Reading the files:"
 msgstr "Dateien werden gelesen:"
 
+msgid "Choose an empty folder for the copy"
+msgstr "Leeren Ordner für die Kopie wählen"
+
+msgid "Choose the working drive first: a copy is made of it."
+msgstr "Wählen Sie zuerst das Arbeitslaufwerk: Von ihm wird die Kopie gemacht."
+
+msgid "Could not make the copy"
+msgstr "Die Kopie konnte nicht angelegt werden"
+
 msgid "Select photos first"
 msgstr "Wählen Sie zuerst Fotos aus"
 
@@ -1856,6 +1907,12 @@ msgstr "Das Laufwerk oder den Ordner wählen, in dem rangée die Fotos aufbewahr
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Fotos von einer Karte, einem Telefon, einer Kamera oder aus einem Ordner auf das Arbeitslaufwerk kopieren"
 
+msgid "Make a synced copy…"
+msgstr "Synchronisierte Kopie anlegen…"
+
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
+msgstr "Einen leeren Ordner auf einer anderen Platte oder einem NAS wählen, der zur zweiten Kopie des Arbeitslaufwerks wird"
+
 msgid "Stop using this working drive"
 msgstr "Dieses Arbeitslaufwerk nicht mehr verwenden"
 
@@ -1867,6 +1924,9 @@ msgstr "Verbinden"
 
 msgid "Health reports…"
 msgstr "Zustandsberichte…"
+
+msgid "Sync with the active working drive"
+msgstr "Mit dem aktiven Arbeitslaufwerk synchronisieren"
 
 msgid "Remove from this list"
 msgstr "Aus dieser Liste entfernen"
@@ -1916,6 +1976,9 @@ msgstr "frei"
 msgid "No photo yet"
 msgstr "Noch kein Foto"
 
+msgid "Comparing with the active working drive…"
+msgstr "Vergleich mit dem aktiven Arbeitslaufwerk…"
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr "An: Dies ist das aktive Arbeitslaufwerk, auf das importiert wird. Ausschalten ändert nichts auf dem Laufwerk und wirft es nicht aus."
 
@@ -1924,6 +1987,9 @@ msgstr "Schalten Sie dies ein, um dieses Laufwerk als Arbeitslaufwerk zu verwend
 
 msgid "Eject this drive, to unplug it safely"
 msgstr "Dieses Laufwerk auswerfen, um es sicher abzuziehen"
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
+msgstr "Mit dem aktiven Arbeitslaufwerk synchronisieren: jedem bringen, was das andere mehr hat, und was über die Fotos gesagt wird"
 
 msgid "Health reports: see the past ones, make a new one"
 msgstr "Zustandsberichte: frühere ansehen, einen neuen erstellen"
@@ -2062,6 +2128,12 @@ msgstr "Das ganze Laufwerk"
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
 msgstr "Überprüfung gestartet. Verfolgen Sie sie unten in den Aufgaben."
+
+msgid "marked as in use by another computer; it is not synced"
+msgstr "als von einem anderen Rechner in Gebrauch markiert; es wird nicht synchronisiert"
+
+msgid "Sync"
+msgstr "Synchronisierung"
 
 msgid "albums"
 msgstr "Alben"

@@ -4581,6 +4581,20 @@ fn photos_are_found_by_what_took_them_and_cameras_are_counted() {
         assert_eq!(found(library, "camera:SAMSUNG"), ["C"]);
         assert_eq!(found(library, "camera:none"), ["D"]);
         assert_eq!(found(library, "lens:35mm"), ["B"]);
+        assert_eq!(found(library, "lens:=\"xf35mmf1.4 r\""), ["B"]);
+        assert!(found(library, "lens:=xf35mm").is_empty());
+        assert_eq!(found(library, "lens:none"), ["C", "D"]);
+        assert_eq!(found(library, "camera:samsung lens:none"), ["C"]);
+        let lens =
+            |camera: &str, lens: Option<&str>| (camera.to_string(), lens.map(str::to_string), 1);
+        assert_eq!(
+            library.lenses().unwrap(),
+            [
+                lens("FUJIFILM X-T3", Some("XF23mmF2 R WR")),
+                lens("FUJIFILM X-T30", Some("XF35mmF1.4 R")),
+                lens("samsung SM-S926U1", None),
+            ]
+        );
         assert_eq!(found(library, "iso:200"), ["A"]);
         assert_eq!(found(library, "iso:200+"), ["A", "B"]);
         assert_eq!(found(library, "iso:0-200"), ["A", "C"]);

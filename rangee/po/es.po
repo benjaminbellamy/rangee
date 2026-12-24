@@ -662,6 +662,9 @@ msgstr "Guardado de las caras"
 msgid "Renaming a person"
 msgstr "Cambio de nombre de una persona"
 
+msgid "No lens said"
+msgstr "Objetivo no indicado"
+
 msgid "No camera said"
 msgstr "Cámara no indicada"
 

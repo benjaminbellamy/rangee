@@ -662,6 +662,9 @@ msgstr "Gezichten vastleggen"
 msgid "Renaming a person"
 msgstr "Een persoon hernoemen"
 
+msgid "No lens said"
+msgstr "Geen objectief vermeld"
+
 msgid "No camera said"
 msgstr "Geen camera vermeld"
 

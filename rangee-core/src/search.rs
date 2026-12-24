@@ -26,8 +26,11 @@ pub enum Term {
     /// `camera:="FUJIFILM X-T3"`: that maker and model and no other, where
     /// `camera:x-t3` would also find an X-T30.
     CameraIs(String),
-    /// `lens:23mm`: part of the name of the lens.
-    Lens(String),
+    /// `lens:23mm`: part of the name of the lens, or `lens:none` for a
+    /// photo that does not say which lens took it.
+    Lens(Option<String>),
+    /// `lens:="XF23mmF2 R WR"`: that lens and no other.
+    LensIs(String),
     /// `iso:400`, `iso:3200+` or `iso:100-400`: a setting from the first
     /// number to the second, both included.
     Setting(Setting, f64, f64),
@@ -170,7 +173,11 @@ fn term(word: &str) -> Result<Term> {
             Some(whole) if !whole.trim().is_empty() => Term::CameraIs(whole.trim().to_string()),
             _ => Term::Camera(Some(value.trim().to_string())),
         }),
-        "lens" if !value.trim().is_empty() => Ok(Term::Lens(value.trim().to_string())),
+        "lens" if value.eq_ignore_ascii_case("none") => Ok(Term::Lens(None)),
+        "lens" if !value.trim().is_empty() => Ok(match value.strip_prefix('=') {
+            Some(whole) if !whole.trim().is_empty() => Term::LensIs(whole.trim().to_string()),
+            _ => Term::Lens(Some(value.trim().to_string())),
+        }),
         "flash" => match value.to_ascii_lowercase().as_str() {
             "yes" => Ok(Term::Flash(true)),
             "no" => Ok(Term::Flash(false)),
@@ -246,7 +253,7 @@ mod tests {
                 Term::Camera(Some("x-t4".to_string())),
                 Term::Camera(None),
                 Term::CameraIs("FUJIFILM X-T3".to_string()),
-                Term::Lens("23mm".to_string()),
+                Term::Lens(Some("23mm".to_string())),
                 Term::Flash(true),
                 Term::Setting(Setting::Iso, 400.0, 400.0),
                 Term::Setting(Setting::Iso, 3200.0, f64::MAX),

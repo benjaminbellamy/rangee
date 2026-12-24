@@ -423,7 +423,7 @@ Al importar, Rangée guarda lo que cada foto dice de la cámara, el
 objetivo, la distancia focal, la apertura, el tiempo de exposición, el ISO
 y el flash. El panel izquierdo tiene una sección Cámaras: cada cámara con
 sus fotos, y así se distinguen las fotos de un teléfono de las de una
-cámara. Los álbumes importados antes de que esto se guardara se leen una
+cámara. Bajo cada cámara van sus objetivos. Los álbumes importados antes de que esto se guardara se leen una
 vez, al abrir su unidad.
 
 ## Buscar
@@ -434,7 +434,7 @@ foto debe cumplirlos todos.
 - `stars:4` (exactamente 4), `stars:4+` (4 o más), `stars:0` (ninguna).
 - `label:red`, o `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, o `person:"Sarah B."`.
-- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
 - `kind:video` para ver solo los vídeos, `kind:photo` para todo lo demás.

@@ -419,7 +419,7 @@ visages sont perdus.
 l’objectif, de la focale, de l’ouverture, du temps de pose, de l’ISO et du
 flash. Le panneau de gauche a une section Appareils : chaque appareil avec ses
 photos, ce qui permet de distinguer les photos d’un téléphone de celles d’un
-appareil photo. Les albums importés avant que cela soit conservé sont lus une
+appareil photo. Sous chaque appareil viennent ses objectifs. Les albums importés avant que cela soit conservé sont lus une
 fois, à l’ouverture de leur disque.
 
 ## Rechercher
@@ -430,7 +430,7 @@ une photo doit correspondre à tous.
 - `stars:4` (exactement 4), `stars:4+` (4 ou plus), `stars:0` (aucune).
 - `label:red`, ou `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, ou `person:"Sarah B."`.
-- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
 - `kind:video` pour les vidéos seulement, `kind:photo` pour tout le reste.

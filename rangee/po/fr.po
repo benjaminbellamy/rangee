@@ -662,6 +662,9 @@ msgstr "Enregistrement des visages"
 msgid "Renaming a person"
 msgstr "Renommage d’une personne"
 
+msgid "No lens said"
+msgstr "Objectif non indiqué"
+
 msgid "No camera said"
 msgstr "Appareil non indiqué"
 

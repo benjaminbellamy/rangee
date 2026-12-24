@@ -2737,17 +2737,28 @@ fn person_photos(name: &str) -> Place {
 /// groups of faces nobody named that hold several, the faces like no
 /// other together, and those set aside.
 /// The lines of the cameras in the left panel: each camera with the photos
-/// it took, then the photos and films that do not say what took them. No
-/// line at all while no photo says what took it.
-fn camera_lines(cameras: &[(String, u64)], silent: u64) -> Vec<Line> {
-    let mut lines: Vec<Line> = cameras
-        .iter()
-        .map(|(camera, photos)| {
-            // The whole name: an X-T3 is not an X-T30.
-            let search = Place::Search(format!("camera:=\"{camera}\""));
-            Line::counted(camera.clone(), *photos, search, 0)
-        })
-        .collect();
+/// it took, and under it its lenses, then its photos that say no lens.
+/// Last come the photos and films that do not say what took them. No line
+/// at all while no photo says what took it.
+fn camera_lines(
+    cameras: &[(String, u64)],
+    lenses: &[(String, Option<String>, u64)],
+    silent: u64,
+) -> Vec<Line> {
+    let mut lines = Vec::new();
+    for (camera, photos) in cameras {
+        // The whole name: an X-T3 is not an X-T30.
+        let taken_with = format!("camera:=\"{camera}\"");
+        let search = Place::Search(taken_with.clone());
+        lines.push(Line::counted(camera.clone(), *photos, search, 0));
+        for (_, lens, photos) in lenses.iter().filter(|(of, ..)| of == camera) {
+            let (label, search) = match lens {
+                Some(lens) => (lens.clone(), format!("{taken_with} lens:=\"{lens}\"")),
+                None => (tr("No lens said"), format!("{taken_with} lens:none")),
+            };
+            lines.push(Line::counted(label, *photos, Place::Search(search), 1));
+        }
+    }
     if !lines.is_empty() && silent > 0 {
         lines.push(Line::counted(
             tr("No camera said"),
@@ -11741,11 +11752,14 @@ impl Ui {
         if !people.is_empty() {
             categories.push((Section::People, tr("People"), people));
         }
-        let (cameras, silent) = match &self.state.borrow().library {
-            Some(library) => self.checked(library.cameras()),
+        let ((cameras, silent), lenses) = match &self.state.borrow().library {
+            Some(library) => (
+                self.checked(library.cameras()),
+                self.checked(library.lenses()),
+            ),
             None => Default::default(),
         };
-        let cameras = camera_lines(&cameras, silent);
+        let cameras = camera_lines(&cameras, &lenses, silent);
         if !cameras.is_empty() {
             categories.push((Section::Cameras, tr("Cameras"), cameras));
         }
@@ -13941,7 +13955,7 @@ mod tests {
             ("FUJIFILM X-T3".to_string(), 120),
             ("samsung SM-S926U1".to_string(), 40),
         ];
-        let lines: Vec<(String, Option<u64>, Option<Place>)> = camera_lines(&cameras, 7)
+        let lines: Vec<(String, Option<u64>, Option<Place>)> = camera_lines(&cameras, &[], 7)
             .into_iter()
             .map(|line| (line.label, line.photos, line.place))
             .collect();
@@ -13961,8 +13975,53 @@ mod tests {
             ]
         );
         // Nothing to tell apart on a drive where no photo says what took it.
-        assert!(camera_lines(&[], 7).is_empty());
-        assert_eq!(camera_lines(&cameras, 0).len(), 2);
+        assert!(camera_lines(&[], &[], 7).is_empty());
+        assert_eq!(camera_lines(&cameras, &[], 0).len(), 2);
+    }
+
+    #[test]
+    fn the_lenses_of_a_camera_come_under_it_then_its_photos_that_say_none() {
+        let cameras = [
+            ("FUJIFILM X-T3".to_string(), 120),
+            ("samsung SM-S926U1".to_string(), 40),
+        ];
+        let lens = |camera: &str, lens: Option<&str>, photos: u64| {
+            (camera.to_string(), lens.map(str::to_string), photos)
+        };
+        let lenses = [
+            lens("FUJIFILM X-T3", Some("XF23mmF2 R WR"), 100),
+            lens("FUJIFILM X-T3", None, 20),
+            lens("samsung SM-S926U1", None, 40),
+        ];
+        let lines: Vec<(String, Option<u64>, Option<Place>, i32)> =
+            camera_lines(&cameras, &lenses, 0)
+                .into_iter()
+                .map(|line| (line.label, line.photos, line.place, line.indent))
+                .collect();
+        let line = |label: &str, photos: u64, search: &str, indent: i32| {
+            (
+                label.to_string(),
+                Some(photos),
+                Some(Place::Search(search.to_string())),
+                indent,
+            )
+        };
+        let (fuji, samsung) = ("camera:=\"FUJIFILM X-T3\"", "camera:=\"samsung SM-S926U1\"");
+        assert_eq!(
+            lines,
+            [
+                line("FUJIFILM X-T3", 120, fuji, 0),
+                line(
+                    "XF23mmF2 R WR",
+                    100,
+                    &format!("{fuji} lens:=\"XF23mmF2 R WR\""),
+                    1
+                ),
+                line("No lens said", 20, &format!("{fuji} lens:none"), 1),
+                line("samsung SM-S926U1", 40, samsung, 0),
+                line("No lens said", 40, &format!("{samsung} lens:none"), 1),
+            ]
+        );
     }
 
     #[test]

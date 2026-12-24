@@ -877,6 +877,26 @@ impl Library {
         Ok((cameras, (photos as u64).saturating_sub(said)))
     }
 
+    /// The lenses each camera of the drive took photos with, sorted by
+    /// camera then lens, each with how many photos. No lens is what the
+    /// photos of a camera that do not say theirs go under, last of it.
+    pub fn lenses(&self) -> Result<Vec<(String, Option<String>, u64)>> {
+        let mut statement = self
+            .conn
+            .prepare(
+                "SELECT camera, lens, count(*) FROM how_taken WHERE camera IS NOT NULL
+                 GROUP BY camera, lens
+                 ORDER BY lower(camera), camera, lens IS NULL, lower(lens), lens",
+            )
+            .map_err(Error::db(&self.db_path))?;
+        statement
+            .query_map([], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get::<_, i64>(2)? as u64))
+            })
+            .and_then(|rows| rows.collect())
+            .map_err(Error::db(&self.db_path))
+    }
+
     /// The photos that have a keyword, whatever the case of its ASCII letters.
     pub fn photos_with_keyword(&self, word: &str) -> Result<Vec<PhotoRow>> {
         self.photos_where(
@@ -953,9 +973,16 @@ impl Library {
                     conditions.push(taken(&format!("lower(h.camera) = lower(?{at})")));
                     values.push(Box::new(camera.clone()));
                 }
-                Term::Lens(part) => {
+                Term::Lens(None) => {
+                    conditions.push(format!("NOT {}", taken("h.lens IS NOT NULL")));
+                }
+                Term::Lens(Some(part)) => {
                     conditions.push(taken(&format!("instr(lower(h.lens), lower(?{at})) > 0")));
                     values.push(Box::new(part.clone()));
+                }
+                Term::LensIs(lens) => {
+                    conditions.push(taken(&format!("lower(h.lens) = lower(?{at})")));
+                    values.push(Box::new(lens.clone()));
                 }
                 Term::Flash(fired) => {
                     conditions.push(taken(&format!("h.flash = ?{at}")));

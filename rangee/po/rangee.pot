@@ -656,6 +656,9 @@ msgstr ""
 msgid "Renaming a person"
 msgstr ""
 
+msgid "No lens said"
+msgstr ""
+
 msgid "No camera said"
 msgstr ""
 

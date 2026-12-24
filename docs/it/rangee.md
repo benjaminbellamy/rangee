@@ -422,7 +422,8 @@ All'importazione Rangée conserva ciò che ogni foto dice della fotocamera,
 dell'obiettivo, della lunghezza focale, dell'apertura, del tempo di
 esposizione, dell'ISO e del flash. Il pannello sinistro ha una sezione
 Fotocamere: ogni fotocamera con le sue foto, ed è così che le foto di un
-telefono si distinguono da quelle di una fotocamera. Gli album importati
+telefono si distinguono da quelle di una fotocamera. Sotto ogni fotocamera
+ci sono i suoi obiettivi. Gli album importati
 prima che questi dati venissero conservati vengono letti una volta,
 all'apertura della loro unità.
 
@@ -434,7 +435,7 @@ una foto deve corrispondere a tutti.
 - `stars:4` (esattamente 4), `stars:4+` (4 o più), `stars:0` (nessuna).
 - `label:red`, oppure `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, oppure `person:"Sarah B."`.
-- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
 - `kind:video` per i soli video, `kind:photo` per tutto il resto.

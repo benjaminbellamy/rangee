@@ -393,7 +393,7 @@ album is looked at again there, and the names of its faces are lost.
 At import Rangée keeps what each photo says of the camera, the lens, the
 focal length, the aperture, the exposure time, the ISO and the flash. The
 left panel has a Cameras section: each camera with its photos, which is
-how photos of a phone are told from those of a camera. Albums imported
+how photos of a phone are told from those of a camera. Under each camera come its lenses. Albums imported
 before this was kept are read once, when their drive is opened.
 
 ## Searching
@@ -404,7 +404,7 @@ match them all.
 - `stars:4` (exactly 4), `stars:4+` (4 or more), `stars:0` (none).
 - `label:red`, or `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, or `person:"Sarah B."`.
-- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
 - `kind:video` for videos only, `kind:photo` for everything else.

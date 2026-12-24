@@ -427,7 +427,7 @@ Bij het importeren bewaart Rangée wat elke foto vermeldt over de camera,
 het objectief, de brandpuntsafstand, het diafragma, de belichtingstijd, de
 ISO en de flits. Het linkerpaneel heeft een sectie Camera’s: elke camera
 met haar foto’s; zo worden foto’s van een telefoon onderscheiden van die
-van een camera. Albums die zijn geïmporteerd voordat dit werd bewaard,
+van een camera. Onder elke camera staan haar objectieven. Albums die zijn geïmporteerd voordat dit werd bewaard,
 worden één keer gelezen, wanneer hun schijf wordt geopend.
 
 ## Zoeken
@@ -438,7 +438,7 @@ moet aan alle termen voldoen.
 - `stars:4` (precies 4), `stars:4+` (4 of meer), `stars:0` (geen).
 - `label:red`, of `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, of `person:"Sarah B."`.
-- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
 - `kind:video` voor alleen video’s, `kind:photo` voor al het andere.

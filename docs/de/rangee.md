@@ -444,7 +444,7 @@ Beim Import behält Rangée, was jedes Foto über die Kamera, das Objektiv,
 die Brennweite, die Blende, die Belichtungszeit, den ISO-Wert und den
 Blitz sagt. Die linke Seitenleiste hat einen Abschnitt Kameras: jede
 Kamera mit ihren Fotos; so lassen sich die Fotos eines Telefons von denen
-einer Kamera unterscheiden. Alben, die importiert wurden, bevor das
+einer Kamera unterscheiden. Unter jeder Kamera stehen ihre Objektive. Alben, die importiert wurden, bevor das
 aufbewahrt wurde, werden einmal gelesen, wenn ihr Laufwerk geöffnet wird.
 
 ## Suchen
@@ -455,7 +455,7 @@ Foto muss auf alle passen.
 - `stars:4` (genau 4), `stars:4+` (4 oder mehr), `stars:0` (keine).
 - `label:red`, oder `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, oder `person:"Sarah B."`.
-- `camera:x-t4`, `camera:none`, `lens:23mm`.
+- `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
 - `kind:video` nur für Videos, `kind:photo` für alles andere.

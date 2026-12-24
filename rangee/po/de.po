@@ -662,6 +662,9 @@ msgstr "Speichern der Gesichter"
 msgid "Renaming a person"
 msgstr "Umbenennen einer Person"
 
+msgid "No lens said"
+msgstr "Kein Objektiv angegeben"
+
 msgid "No camera said"
 msgstr "Keine Kamera angegeben"
 

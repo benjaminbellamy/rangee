@@ -733,3 +733,41 @@ fn one_sync_brings_files_both_ways_trashes_what_left_and_carries_what_is_said() 
     }
     assert!(compare(&here, &there).unwrap().is_empty());
 }
+
+#[test]
+fn a_sync_stopped_on_the_way_leaves_copies_whose_index_lists_what_they_hold() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, _) = two_copies_and_two_more_photos(dir.path());
+    let new = dir.path().join("new");
+    fs::create_dir(&new).unwrap();
+    start_copy(&here, &new).unwrap();
+    let cancel = AtomicBool::new(false);
+    let mut brought = 0;
+
+    let synced = sync(
+        &here,
+        &new,
+        &rangee_core::now_utc(),
+        &cancel,
+        &mut |event| {
+            if let SyncEvent::Brought(_) = event {
+                brought += 1;
+                // Stopped once two files are there.
+                cancel.store(brought == 2, std::sync::atomic::Ordering::Relaxed);
+            }
+        },
+    )
+    .unwrap();
+
+    assert!(synced.to_there.stopped);
+    assert_eq!(synced.to_there.files, 2);
+    let photos: u64 = Library::open_or_create(&new)
+        .unwrap()
+        .albums()
+        .unwrap()
+        .iter()
+        .map(|album| album.photos)
+        .sum();
+    assert_eq!(photos, 2);
+    assert_eq!(compare(&here, &new).unwrap().to_there.len(), 2);
+}

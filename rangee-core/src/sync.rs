@@ -503,27 +503,38 @@ pub fn sync(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(SyncEvent),
 ) -> Result<Synced> {
+    let mut synced = Synced::default();
+    let done = sync_steps(here, there, when, cancel, on_event, &mut synced);
+    if synced != Synced::default() {
+        // The index of each copy follows what its folders now hold, also
+        // when the sync was stopped or failed on the way.
+        for root in [here, there] {
+            Library::open_or_create(root)?.sync()?;
+        }
+    }
+    done.map(|()| synced)
+}
+
+fn sync_steps(
+    here: &Path,
+    there: &Path,
+    when: &str,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(SyncEvent),
+    synced: &mut Synced,
+) -> Result<()> {
     let differences = compare(here, there)?;
-    let mut synced = Synced {
-        to_there: bring_across(here, there, &differences.to_there, cancel, on_event)?,
-        ..Synced::default()
-    };
+    synced.to_there = bring_across(here, there, &differences.to_there, cancel, on_event)?;
     if synced.to_there.stopped {
-        return Ok(synced);
+        return Ok(());
     }
     synced.to_here = bring_across(there, here, &differences.to_here, cancel, on_event)?;
     if synced.to_here.stopped {
-        return Ok(synced);
+        return Ok(());
     }
     synced.trashed_here = trash_left(here, &differences.left_there, when)?;
     synced.trashed_there = trash_left(there, &differences.left_here, when)?;
     // Compared again: the photos just brought are now held by both.
     synced.folders_merged = merge_said(here, there, &compare(here, there)?)?;
-    if synced != Synced::default() {
-        // The index of each copy follows what its folders now hold.
-        for root in [here, there] {
-            Library::open_or_create(root)?.sync()?;
-        }
-    }
-    Ok(synced)
+    Ok(())
 }

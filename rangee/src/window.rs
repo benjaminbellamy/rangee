@@ -2377,6 +2377,9 @@ fn days_said(group: &ShootingGroup) -> String {
     }
 }
 
+/// How long the window may be held by one message before it is told.
+const HELD_TOO_LONG: Duration = Duration::from_millis(300);
+
 /// How far the tick buttons of the Import page stand from the right edge.
 const TICKS_FROM_THE_EDGE: i32 = 6;
 
@@ -6143,7 +6146,19 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     glib::spawn_future_local(async move {
         while let Ok(message) = receiver.recv().await {
+            // The window answers nothing while a message is handled: one
+            // that takes long is told on the terminal, by its rank among
+            // the messages, to find what froze the window.
+            let kind = std::mem::discriminant(&message);
+            let begun = Instant::now();
             handler.handle(message);
+            let held = begun.elapsed();
+            if held >= HELD_TOO_LONG {
+                eprintln!(
+                    "rangee: the window was held {:.1} s by {kind:?}",
+                    held.as_secs_f64()
+                );
+            }
         }
     });
     window.present();

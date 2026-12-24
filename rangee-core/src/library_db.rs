@@ -20,7 +20,7 @@ use crate::names::{file_part, in_raw_dir, is_export_of, split_extension, validat
 use crate::people::{Known, Standing, sort_out};
 use crate::places::{PlaceKey, PlaceName};
 use crate::publish::Published;
-use crate::quality::{Measures, alike_groups, automatic_stars, ranks, scores};
+use crate::quality::{LEVELS, Measures, alike_groups, automatic_stars, levels, ranks, scores};
 use crate::scan::{Kind, SourceFile};
 use crate::search::{Search, Setting, Term};
 use crate::xmp::{Annotations, Label, sidecar_name};
@@ -526,6 +526,13 @@ pub struct SyncReport {
 pub struct AlbumInfo {
     pub target: AlbumTarget,
     pub photos: u64,
+}
+
+/// The measures of a photo, and where each stands in its album.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Levelled {
+    pub measures: Measures,
+    pub levels: [Option<f64>; LEVELS],
 }
 
 /// Where a photo stands among those that look like it.
@@ -2109,6 +2116,64 @@ impl Library {
             }
         }
         Ok(groups)
+    }
+
+    /// What was measured of each photo of the folder at `path`, by its name,
+    /// with where each measure stands among those of its whole album: see
+    /// [`levels`].
+    pub fn levels_in_album(&self, path: &str) -> Result<HashMap<String, Levelled>> {
+        let folders = match AlbumTarget::from_relative_path(path) {
+            Some(folder) => match folder.name() {
+                Some(name) => self.folders_of_album(name)?,
+                None => vec![folder],
+            },
+            None => Vec::new(),
+        };
+        let mut photos: Vec<(String, String)> = Vec::new();
+        let mut album = Vec::new();
+        let mut statement = self
+            .conn
+            .prepare(
+                "SELECT m.stem, m.sharpness, m.sharpest_areas, m.blown, m.crushed,
+                        m.brightness, m.contrast, m.fingerprint,
+                        m.eyes_sharpness, m.eyes_open, m.smile
+                 FROM measures m JOIN albums a ON a.id = m.album_id
+                 WHERE a.path = ?1 ORDER BY m.stem",
+            )
+            .map_err(Error::db(&self.db_path))?;
+        for folder in &folders {
+            let place = folder.relative_path();
+            let rows = statement
+                .query_map([&place], |row| {
+                    Ok((
+                        row.get(0)?,
+                        Measures {
+                            sharpness: row.get(1)?,
+                            sharpest_areas: row.get(2)?,
+                            blown: row.get(3)?,
+                            crushed: row.get(4)?,
+                            brightness: row.get(5)?,
+                            contrast: row.get(6)?,
+                            fingerprint: row.get(7)?,
+                            face: face_of(row, 8)?,
+                        },
+                    ))
+                })
+                .map_err(Error::db(&self.db_path))?;
+            for row in rows {
+                let (stem, measures) = row.map_err(Error::db(&self.db_path))?;
+                photos.push((place.clone(), stem));
+                album.push(measures);
+            }
+        }
+        let levels = levels(&album);
+        Ok(photos
+            .into_iter()
+            .zip(album)
+            .zip(levels)
+            .filter(|(((place, _), _), _)| place == path)
+            .map(|(((_, stem), measures), levels)| (stem, Levelled { measures, levels }))
+            .collect())
     }
 
     /// Where each photo that has look-alikes stands among them, by how good

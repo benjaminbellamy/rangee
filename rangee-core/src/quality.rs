@@ -126,52 +126,104 @@ const SMILE_WEIGHT: f64 = 2.0;
 /// The most stars a photo is given.
 const MOST_STARS: usize = 5;
 
-/// How good each photo of a group is next to the others, from 0 to 1: each
-/// measure is placed between the lowest and the highest of the group, and
-/// their weighted mean is the score. A photo without a face is scored by
-/// its other measures alone.
-pub fn scores(album: &[Measures]) -> Vec<f64> {
+/// How many measures a photo is judged by.
+pub const LEVELS: usize = 9;
+/// What each of them weighs in the score, in the order of [`levels`].
+const WEIGHTS: [f64; LEVELS] = [
+    SHARPNESS_WEIGHT,
+    SHARPEST_AREAS_WEIGHT,
+    EYES_SHARPNESS_WEIGHT,
+    SMILE_WEIGHT,
+    EYES_OPEN_WEIGHT,
+    BLOWN_WEIGHT,
+    CRUSHED_WEIGHT,
+    BALANCE_WEIGHT,
+    CONTRAST_WEIGHT,
+];
+
+/// Where each measure of each photo of a group stands between the lowest
+/// and the highest of the group, from 0 (the worst) to 1 (the best): its
+/// sharpness, that of its sharpest areas, that of the eyes, the smile, how
+/// open the eyes are, how little is blown, how little is crushed, how close
+/// to mid grey it is, its contrast. A photo without a face has none of the
+/// three that are of the face.
+pub fn levels(album: &[Measures]) -> Vec<[Option<f64>; LEVELS]> {
     // How far a photo is from mid grey counts against it.
     let balance = |measures: &Measures| -(measures.brightness - 128.0).abs();
     type Part = Box<dyn Fn(&Measures) -> Option<f64>>;
-    let parts: [(f64, Part); 9] = [
-        (SHARPNESS_WEIGHT, Box::new(|m| Some(m.sharpness))),
-        (SHARPEST_AREAS_WEIGHT, Box::new(|m| Some(m.sharpest_areas))),
-        (BLOWN_WEIGHT, Box::new(|m| Some(-m.blown))),
-        (CRUSHED_WEIGHT, Box::new(|m| Some(-m.crushed))),
-        (BALANCE_WEIGHT, Box::new(move |m| Some(balance(m)))),
-        (CONTRAST_WEIGHT, Box::new(|m| Some(m.contrast))),
-        (
-            EYES_SHARPNESS_WEIGHT,
-            Box::new(|m| m.face.map(|face| face.eyes_sharpness)),
-        ),
-        (
-            EYES_OPEN_WEIGHT,
-            Box::new(|m| m.face.map(|face| face.eyes_open)),
-        ),
-        (SMILE_WEIGHT, Box::new(|m| m.face.map(|face| face.smile))),
+    let parts: [Part; LEVELS] = [
+        Box::new(|m| Some(m.sharpness)),
+        Box::new(|m| Some(m.sharpest_areas)),
+        Box::new(|m| m.face.map(|face| face.eyes_sharpness)),
+        Box::new(|m| m.face.map(|face| face.smile)),
+        Box::new(|m| m.face.map(|face| face.eyes_open)),
+        Box::new(|m| Some(-m.blown)),
+        Box::new(|m| Some(-m.crushed)),
+        Box::new(move |m| Some(balance(m))),
+        Box::new(|m| Some(m.contrast)),
     ];
-    // For each photo, what its measures add up to and what they weigh.
-    let mut sums = vec![(0.0, 0.0); album.len()];
-    for (weight, value) in &parts {
+    let mut levels = vec![[None; LEVELS]; album.len()];
+    for (part, value) in parts.iter().enumerate() {
         let values: Vec<Option<f64>> = album.iter().map(value).collect();
         let known = || values.iter().flatten().copied();
         let lowest = known().fold(f64::INFINITY, f64::min);
         let highest = known().fold(f64::NEG_INFINITY, f64::max);
-        for ((sum, weights), value) in sums.iter_mut().zip(&values) {
-            if let Some(value) = value {
-                // A measure every photo shares tells none from the others.
-                *sum += weight
-                    * if highest > lowest {
-                        (value - lowest) / (highest - lowest)
-                    } else {
-                        1.0
-                    };
-                *weights += weight;
-            }
+        for (levels, value) in levels.iter_mut().zip(&values) {
+            // A measure every photo shares tells none from the others.
+            levels[part] = value.map(|value| {
+                if highest > lowest {
+                    (value - lowest) / (highest - lowest)
+                } else {
+                    1.0
+                }
+            });
         }
     }
-    sums.iter().map(|(sum, weights)| sum / weights).collect()
+    levels
+}
+
+/// How good each photo of a group is next to the others, from 0 to 1: the
+/// weighted mean of its [`levels`]. A photo without a face is scored by its
+/// other measures alone.
+pub fn scores(album: &[Measures]) -> Vec<f64> {
+    levels(album)
+        .iter()
+        .map(|levels| {
+            let known = || {
+                levels
+                    .iter()
+                    .zip(WEIGHTS)
+                    .filter_map(|(level, weight)| Some(((*level)?, weight)))
+            };
+            let sum: f64 = known().map(|(level, weight)| level * weight).sum();
+            sum / known().map(|(_, weight)| weight).sum::<f64>()
+        })
+        .collect()
+}
+
+/// How many pixels of a picture have each value of red, of green and of
+/// blue, from 0 to 255.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Histogram {
+    pub red: [u32; 256],
+    pub green: [u32; 256],
+    pub blue: [u32; 256],
+}
+
+/// The histogram of a picture given as its pixels, `channels` bytes each,
+/// of which the first three are red, green and blue.
+pub fn histogram(pixels: &[u8], channels: usize) -> Histogram {
+    let mut histogram = Histogram {
+        red: [0; 256],
+        green: [0; 256],
+        blue: [0; 256],
+    };
+    for pixel in pixels.chunks_exact(channels) {
+        histogram.red[usize::from(pixel[0])] += 1;
+        histogram.green[usize::from(pixel[1])] += 1;
+        histogram.blue[usize::from(pixel[2])] += 1;
+    }
+    histogram
 }
 
 /// The place of each score among the others, 1 for the best; equal scores
@@ -710,6 +762,35 @@ mod tests {
         assert_eq!(same, [1.0, 1.0]);
         assert_eq!(ranks(&same), [1, 1]);
         assert_eq!(ranks(&[0.5, 0.9, 0.5, 0.1]), [2, 1, 2, 4]);
+    }
+
+    #[test]
+    fn levels_place_each_measure_between_the_worst_and_the_best_of_the_group() {
+        let soft_and_dark = Measures {
+            crushed: 30.0,
+            ..measures(100.0)
+        };
+        let placed = levels(&[measures(500.0), soft_and_dark, measures(300.0)]);
+        // The second measure is the sharpness of the sharpest areas.
+        assert_eq!(
+            [placed[0][1], placed[1][1], placed[2][1]],
+            [Some(1.0), Some(0.0), Some(0.5)]
+        );
+        // The less is crushed, the better.
+        assert_eq!([placed[0][6], placed[1][6]], [Some(1.0), Some(0.0)]);
+        // None has a face: nothing is said of eyes or smile.
+        assert_eq!(placed[0][2..5], [None, None, None]);
+    }
+
+    #[test]
+    fn a_histogram_counts_the_pixels_of_each_value_of_each_colour() {
+        // Two pixels with a fourth byte that is not a colour.
+        let counted = histogram(&[255, 0, 10, 99, 255, 3, 10, 99], 4);
+        assert_eq!(counted.red[255], 2);
+        assert_eq!((counted.green[0], counted.green[3]), (1, 1));
+        assert_eq!(counted.blue[10], 2);
+        assert_eq!(counted.red.iter().sum::<u32>(), 2);
+        assert_eq!(counted.blue[99], 0);
     }
 
     #[test]

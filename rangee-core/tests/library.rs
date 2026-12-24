@@ -2427,6 +2427,14 @@ fn photos_that_look_alike_are_grouped_within_their_album() {
     ]];
     assert_eq!(library.alike_photos(80).unwrap(), twins);
     assert_eq!(library.alike_photos(0).unwrap(), twins);
+    // In its album the photo of small checkers is the sharpest; its twins
+    // of large checkers are the least sharp, and as sharp as each other.
+    let levelled = library.levels_in_album("2026/2026-08 Shoot").unwrap();
+    assert_eq!(levelled.len(), 3);
+    assert_eq!(levelled["DSCF0003"].levels[0], Some(1.0));
+    assert_eq!(levelled["DSCF0001"].levels[0], Some(0.0));
+    assert_eq!(levelled["DSCF0001"].levels, levelled["DSCF0002"].levels);
+    assert_eq!(levelled["DSCF0003"].levels[2], None);
     // Two photos as good as each other share the first place of their
     // group; a photo without a look-alike has no place.
     let ranked: Vec<(String, usize, usize, f64)> = library

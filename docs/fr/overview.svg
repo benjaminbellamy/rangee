@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" font-family="sans-serif" font-size="14">
-  <title>rangée : d’où viennent les photos, où elles sont gardées et avec quoi il travaille</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="sans-serif" font-size="14">
+  <title>rangée, ce qu’il reçoit, où il garde et partage les photos, et avec quoi il travaille</title>
   <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
-  <rect width="900" height="640" rx="10" fill="#ffffff"/>
+  <rect width="1000" height="640" rx="10" fill="#ffffff"/>
   <text x="135.0" y="34" text-anchor="middle" fill="#0073e5">D’où viennent les photos</text>
   <rect x="30" y="50" width="210" height="60" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
   <text x="135.0" y="85" text-anchor="middle" fill="#1f2328" font-weight="bold">Carte mémoire</text>
@@ -17,54 +17,63 @@
   <line x1="240" y1="155" x2="297" y2="155" stroke="#0073e5" stroke-width="1.5" marker-end="url(#tip0073e5)"/>
   <defs><marker id="tip0073e5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0073e5"/></marker></defs>
   <line x1="240" y1="230" x2="297" y2="230" stroke="#0073e5" stroke-width="1.5" marker-end="url(#tip0073e5)"/>
-  <rect x="300" y="50" width="300" height="210" rx="14" fill="#da3450"/>
-  <text x="450" y="88" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">rangée</text>
-  <text x="450" y="116" text-anchor="middle" fill="#ffffff">importer, trier, partager, sauvegarder</text>
-  <text x="450" y="134" text-anchor="middle" fill="#ffffff">sur votre ordinateur seulement</text>
-  <text x="450" y="174" text-anchor="middle" fill="#ffffff" font-size="12">GTK 4 et libadwaita</text>
-  <text x="450" y="192" text-anchor="middle" fill="#ffffff" font-size="12">SQLite</text>
-  <text x="450" y="210" text-anchor="middle" fill="#ffffff" font-size="12">libheif, libgphoto2, GStreamer</text>
-  <text x="450" y="228" text-anchor="middle" fill="#ffffff" font-size="12">modèles de visages, dans le programme</text>
-  <text x="765.0" y="34" text-anchor="middle" fill="#4b8501">Où les photos sont gardées</text>
-  <rect x="660" y="50" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
-  <text x="765.0" y="76" text-anchor="middle" fill="#1f2328" font-weight="bold">Disque de travail</text>
-  <text x="765.0" y="94" text-anchor="middle" fill="#1f2328" font-size="12">disque externe</text>
-  <rect x="660" y="125" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
-  <text x="765.0" y="151" text-anchor="middle" fill="#1f2328" font-weight="bold">Second disque ou NAS</text>
-  <text x="765.0" y="169" text-anchor="middle" fill="#1f2328" font-size="12">copie lisible</text>
-  <rect x="660" y="200" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.04" stroke="#4b8501" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="765.0" y="226" text-anchor="middle" fill="#1f2328" font-weight="bold">Stockage S3</text>
-  <text x="765.0" y="244" text-anchor="middle" fill="#1f2328" font-size="12">sauvegarde et partage — prévu</text>
+  <rect x="300" y="50" width="400" height="210" rx="14" fill="#da3450"/>
+  <text x="500" y="88" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">rangée</text>
+  <text x="500" y="116" text-anchor="middle" fill="#ffffff">importer, trier, partager, sauvegarder</text>
+  <text x="500" y="134" text-anchor="middle" fill="#ffffff">sur votre ordinateur seulement</text>
+  <text x="500" y="174" text-anchor="middle" fill="#ffffff" font-size="12">GTK 4 et libadwaita</text>
+  <text x="500" y="192" text-anchor="middle" fill="#ffffff" font-size="12">SQLite</text>
+  <text x="500" y="210" text-anchor="middle" fill="#ffffff" font-size="12">libheif, libgphoto2, GStreamer</text>
+  <text x="500" y="228" text-anchor="middle" fill="#ffffff" font-size="12">modèles de visages, dans le programme</text>
+  <text x="865.0" y="34" text-anchor="middle" fill="#4b8501">Où les photos sont gardées</text>
+  <rect x="760" y="50" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="865.0" y="76" text-anchor="middle" fill="#1f2328" font-weight="bold">Disque de travail</text>
+  <text x="865.0" y="94" text-anchor="middle" fill="#1f2328" font-size="12">disque externe</text>
+  <rect x="760" y="125" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="865.0" y="151" text-anchor="middle" fill="#1f2328" font-weight="bold">Second disque ou NAS</text>
+  <text x="865.0" y="169" text-anchor="middle" fill="#1f2328" font-size="12">copie lisible</text>
+  <rect x="760" y="200" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.04" stroke="#4b8501" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="865.0" y="226" text-anchor="middle" fill="#1f2328" font-weight="bold">Stockage S3</text>
+  <text x="865.0" y="244" text-anchor="middle" fill="#1f2328" font-size="12">sauvegarde chiffrée — prévu</text>
   <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
-  <line x1="600" y1="80" x2="657" y2="80" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
+  <line x1="700" y1="80" x2="757" y2="80" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
   <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
-  <line x1="600" y1="155" x2="657" y2="155" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
+  <line x1="700" y1="155" x2="757" y2="155" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
   <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
-  <line x1="600" y1="230" x2="657" y2="230" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)" stroke-dasharray="6 4"/>
-  <text x="295.0" y="364" text-anchor="middle" fill="#7764d8">Services qu’il interroge</text>
-  <rect x="160" y="380" width="270" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
-  <text x="295.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">OpenStreetMap</text>
-  <text x="295.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">carte et noms de lieux</text>
-  <rect x="160" y="455" width="270" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
-  <text x="295.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Ollama</text>
-  <text x="295.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">sur cet ordinateur : légendes</text>
-  <rect x="160" y="530" width="270" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
-  <text x="295.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Serveur Immich</text>
-  <text x="295.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">les photos que vous publiez</text>
+  <line x1="700" y1="230" x2="757" y2="230" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)" stroke-dasharray="6 4"/>
+  <text x="180.0" y="364" text-anchor="middle" fill="#c88800">Où les photos sont partagées</text>
+  <rect x="30" y="380" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text x="180.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">Serveur Immich</text>
+  <text x="180.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">les photos choisies</text>
+  <rect x="30" y="455" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.04" stroke="#c88800" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="180.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Wikimedia Commons, Pixelfed</text>
+  <text x="180.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">prévu</text>
+  <rect x="30" y="530" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.04" stroke="#c88800" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="180.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Album derrière un lien</text>
+  <text x="180.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">par un stockage S3 — prévu</text>
+  <defs><marker id="tipc88800" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c88800"/></marker></defs>
+  <line x1="315" y1="260" x2="315" y2="344" stroke="#c88800" stroke-width="1.5" marker-end="url(#tipc88800)"/>
+  <text x="500.0" y="364" text-anchor="middle" fill="#7764d8">Services qu’il interroge</text>
+  <rect x="350" y="380" width="300" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="500.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">OpenStreetMap</text>
+  <text x="500.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">carte et noms de lieux</text>
+  <rect x="350" y="455" width="300" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="500.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Ollama</text>
+  <text x="500.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">sur cet ordinateur : légendes</text>
   <defs><marker id="tip7764d8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7764d8"/></marker></defs>
-  <line x1="365" y1="260" x2="365" y2="344" stroke="#7764d8" stroke-width="1.5" marker-end="url(#tip7764d8)"/>
-  <text x="605.0" y="364" text-anchor="middle" fill="#308280">Logiciels avec lesquels il travaille</text>
-  <rect x="470" y="380" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
-  <text x="605.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">darktable, GIMP</text>
-  <text x="605.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">développer et retoucher</text>
-  <rect x="470" y="455" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
-  <text x="605.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Tout logiciel XMP</text>
-  <text x="605.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">lit vos étoiles et mots-clés</text>
-  <rect x="470" y="530" width="270" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
-  <text x="605.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">sha256sum, sqlite3, exiftool</text>
-  <text x="605.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">lire un dossier sans rangée</text>
+  <line x1="500" y1="260" x2="500" y2="344" stroke="#7764d8" stroke-width="1.5" marker-end="url(#tip7764d8)"/>
+  <text x="820.0" y="364" text-anchor="middle" fill="#308280">Logiciels avec lesquels il travaille</text>
+  <rect x="670" y="380" width="300" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
+  <text x="820.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">darktable, GIMP</text>
+  <text x="820.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">développer et retoucher</text>
+  <rect x="670" y="455" width="300" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
+  <text x="820.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Tout logiciel XMP</text>
+  <text x="820.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">lit vos étoiles et mots-clés</text>
+  <rect x="670" y="530" width="300" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
+  <text x="820.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">sha256sum, sqlite3, exiftool</text>
+  <text x="820.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">lire un dossier sans rangée</text>
   <defs><marker id="tip308280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#308280"/></marker></defs>
-  <line x1="535" y1="260" x2="535" y2="344" stroke="#308280" stroke-width="1.5" marker-end="url(#tip308280)"/>
-  <text font-weight="bold" font-size="26" x="765" y="300" text-anchor="middle" fill="#4b8501">3-2-1</text>
-  <text x="450" y="620" text-anchor="middle" fill="#57606a" font-size="12">Trois copies, sur deux sortes de supports, dont une ailleurs : la règle 3-2-1.</text>
+  <line x1="685" y1="260" x2="685" y2="344" stroke="#308280" stroke-width="1.5" marker-end="url(#tip308280)"/>
+  <text font-weight="bold" font-size="26" x="865" y="300" text-anchor="middle" fill="#4b8501">3-2-1</text>
+  <text x="500" y="620" text-anchor="middle" fill="#57606a" font-size="12">Trois copies, sur deux sortes de supports, dont une ailleurs : la règle 3-2-1.</text>
 </svg>

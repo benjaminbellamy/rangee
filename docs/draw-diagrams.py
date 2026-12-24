@@ -52,7 +52,7 @@ steps = [["Import", "from a card,", "a folder or a phone"], ["Work out", "qualit
 for i, s in enumerate(steps):
     d.box(30 + i * 210, 40, 170, 80, s)
     if i: d.arrow(30 + i * 210 - 40, 80, 30 + i * 210 - 3, 80)
-steps2 = [["Publish", "the chosen photos", "to Immich"], ["Develop", "in darktable", "or another program"]]
+steps2 = [["Share", "the chosen photos", "on Immich"], ["Develop", "in darktable", "or another program"]]
 for i, s in enumerate(steps2):
     d.box(240 + i * 210, 180, 170, 80, s)
 d.arrow(745, 120, 745, 220); d.arrow(745, 220, 623, 220)
@@ -111,24 +111,24 @@ for i, j in enumerate(jobs):
 d.text(30, 270, ["Nothing is worked out unless it was asked for.", "Describing needs quality and look-alikes: photos that look alike share one description."], anchor="start", small=True, color=LINE)
 d.save("queue")
 
-# 5. Working drive, copies, publishing
-d = D(860, 330, "The working drive, its copies and where photos are published")
+# 5. Working drive, copies, sharing
+d = D(860, 330, "The working drive, its copies and where photos are shared")
 d.box(320, 120, 220, 90, ["Working drive", "every photo, verified,", "the only one rangée writes to"], strong=True)
 d.box(30, 30, 200, 80, ["Card, folder,", "phone or camera"])
 d.arrow(230, 85, 317, 140); d.text(285, 96, ["import"], anchor="start", small=True, color=LINE)
 d.box(630, 30, 200, 80, ["Immich server", "the photos you chose"])
-d.arrow(540, 140, 627, 85); d.text(575, 96, ["publish"], anchor="end", small=True, color=LINE)
+d.arrow(540, 140, 627, 85); d.text(575, 96, ["share"], anchor="end", small=True, color=LINE)
 d.box(30, 220, 200, 80, ["Second drive or NAS", "readable copy,", "synced when you ask"])
 d.arrow(317, 190, 233, 245)
 d.box(630, 220, 200, 80, ["Online storage", "encrypted backup — planned"], dashed=True)
 d.arrow(540, 190, 627, 245, dashed=True)
-d.box(310, 250, 240, 50, ["Commons, Pixelfed — planned"], dashed=True)
+d.box(310, 250, 240, 60, ["Commons, Pixelfed,", "album behind a link — planned"], dashed=True)
 d.arrow(430, 210, 430, 247, dashed=True)
 d.save("copies")
 
 # 6. All of it at a glance, in the accent colours of GNOME
-BLUE, TEAL, GREEN, RED, PURPLE = "#0073e5", "#308280", "#4b8501", "#da3450", "#7764d8"
-d = D(900, 640, "rangée, what it takes in, where it keeps photos and what it works with")
+BLUE, TEAL, GREEN, RED, PURPLE, YELLOW = "#0073e5", "#308280", "#4b8501", "#da3450", "#7764d8", "#c88800"
+d = D(1000, 640, "rangée, what it takes in, where it keeps and shares photos, and what it works with")
 def group(x, y, w, color, title, boxes):
     d.text(x + w / 2, y - 16, [title], color=color)
     for i, (lines, dashed) in enumerate(boxes):
@@ -140,21 +140,24 @@ def link(x1, y1, x2, y2, color, dashed=False):
 group(30, 50, 210, BLUE, "Where photos come from", [(["Memory card"], False), (["Phone or camera", "by USB"], False), (["Folder"], False)])
 for y in (80, 155, 230):
     link(240, y, 297, y, BLUE)
-d.b.append(f'  <rect x="300" y="50" width="300" height="210" rx="14" fill="{RED}"/>')
-d.b.append(f'  <text x="450" y="88" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
-d.text(450, 116, ["import, sort, share, back up", "on your laptop only"], color="#ffffff")
-d.text(450, 174, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "face models, inside the program"], small=True, color="#ffffff")
-group(660, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk"], False), (["Second disk or NAS", "readable copy"], False), (["S3 storage", "backup and sharing — planned"], True)])
-link(600, 80, 657, 80, GREEN)
-link(600, 155, 657, 155, GREEN)
-link(600, 230, 657, 230, GREEN, dashed=True)
-group(160, 380, 270, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on this computer: captions"], False), (["Immich server", "the photos you publish"], False)])
-link(365, 260, 365, 344, PURPLE)
-group(470, 380, 270, TEAL, "Software it works with", [(["darktable, GIMP", "develop and edit"], False), (["Any XMP software", "reads your stars and keywords"], False), (["sha256sum, sqlite3, exiftool", "read a folder without rangée"], False)])
-link(535, 260, 535, 344, TEAL)
-d.text(765, 300, ["3-2-1"], color=GREEN)
+d.b.append(f'  <rect x="300" y="50" width="400" height="210" rx="14" fill="{RED}"/>')
+d.b.append(f'  <text x="500" y="88" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
+d.text(500, 116, ["import, sort, share, back up", "on your laptop only"], color="#ffffff")
+d.text(500, 174, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "face models, inside the program"], small=True, color="#ffffff")
+group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk"], False), (["Second disk or NAS", "readable copy"], False), (["S3 storage", "encrypted backup — planned"], True)])
+link(700, 80, 757, 80, GREEN)
+link(700, 155, 757, 155, GREEN)
+link(700, 230, 757, 230, GREEN, dashed=True)
+# Sharing is its own area: a place photos are shared on keeps no library.
+group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich server", "the photos you chose"], False), (["Wikimedia Commons, Pixelfed", "planned"], True), (["Album behind a link", "through S3 storage — planned"], True)])
+link(315, 260, 315, 344, YELLOW)
+group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on this computer: captions"], False)])
+link(500, 260, 500, 344, PURPLE)
+group(670, 380, 300, TEAL, "Software it works with", [(["darktable, GIMP", "develop and edit"], False), (["Any XMP software", "reads your stars and keywords"], False), (["sha256sum, sqlite3, exiftool", "read a folder without rangée"], False)])
+link(685, 260, 685, 344, TEAL)
+d.text(865, 300, ["3-2-1"], color=GREEN)
 d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="26" ')
-d.text(450, 620, ["Three copies, on two kinds of storage, one of them elsewhere: the 3-2-1 rule."], small=True, color=LINE)
+d.text(500, 620, ["Three copies, on two kinds of storage, one of them elsewhere: the 3-2-1 rule."], small=True, color=LINE)
 d.save("overview")
 
 if language == "texts":

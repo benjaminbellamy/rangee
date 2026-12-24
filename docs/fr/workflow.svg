@@ -23,9 +23,9 @@
   <text x="745.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">textes, noms</text>
   <line x1="620" y1="80" x2="657" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <rect x="240" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
-  <text x="325.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Publier</text>
+  <text x="325.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Partager</text>
   <text x="325.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">les photos choisies</text>
-  <text x="325.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">vers Immich</text>
+  <text x="325.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">sur Immich</text>
   <rect x="450" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="535.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Développer</text>
   <text x="535.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">dans darktable</text>

@@ -23,7 +23,7 @@
   <text x="745.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">Texte, Namen</text>
   <line x1="620" y1="80" x2="657" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <rect x="240" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
-  <text x="325.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Veröffentlichen</text>
+  <text x="325.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Teilen</text>
   <text x="325.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">die gewählten Fotos</text>
   <text x="325.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">auf Immich</text>
   <rect x="450" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>

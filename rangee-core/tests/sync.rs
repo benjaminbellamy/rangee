@@ -13,7 +13,8 @@ use rangee_core::albums::Change;
 use rangee_core::folder_db::Said;
 use rangee_core::identity::Identity;
 use rangee_core::library_db::Library;
-use rangee_core::sync::{Differences, FileAt, SaidOf, compare};
+use rangee_core::sync::{Brought, Differences, FileAt, SaidOf, SyncEvent, bring_across, compare};
+use std::sync::atomic::AtomicBool;
 
 const AUGUST: &str = "2026:08:14 10:00:00";
 const TOUR: &str = "2026/2026-08 Tour";
@@ -274,4 +275,123 @@ fn drives_that_are_not_two_copies_of_one_library_are_refused() {
         Err(Error::OtherLibrary { .. })
     ));
     assert!(compare(&here, &there).is_ok());
+}
+
+/// This copy took in a third photo, in the album both hold, and a fourth
+/// one in an album the other copy does not have.
+fn two_copies_and_two_more_photos(dir: &Path) -> (PathBuf, PathBuf) {
+    let (here, there) = two_copies(dir);
+    for (name, album) in [("C.JPG", "Tour"), ("D.JPG", "Elsewhere")] {
+        let from = card(
+            &dir.join(format!("card-{name}")),
+            &[(name, jpeg(AUGUST, name.as_bytes()))],
+        );
+        import_card(
+            &mut Library::open_or_create(&here).unwrap(),
+            &from,
+            &target(2026, 8, album),
+        );
+    }
+    (here, there)
+}
+
+#[test]
+fn files_brought_across_are_the_same_there_and_nothing_is_left_to_bring() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies_and_two_more_photos(dir.path());
+    let to_there = compare(&here, &there).unwrap().to_there;
+    assert_eq!(to_there.len(), 2);
+    let before = snapshot(&here);
+    let mut told = Vec::new();
+
+    let brought = bring_across(
+        &here,
+        &there,
+        &to_there,
+        &AtomicBool::new(false),
+        &mut |event| match event {
+            SyncEvent::Brought(file) => told.push(file.name.clone()),
+            SyncEvent::Bytes(_) => {}
+            SyncEvent::Failed(file, reason) => panic!("{file:?}: {reason}"),
+        },
+    )
+    .unwrap();
+
+    assert_eq!(
+        brought,
+        Brought {
+            files: 2,
+            ..Brought::default()
+        }
+    );
+    assert_eq!(told, ["D.JPG", "C.JPG"]);
+    for place in ["2026/2026-08 Tour/C.JPG", "2026/2026-08 Elsewhere/D.JPG"] {
+        assert_eq!(
+            fs::read(there.join(place)).unwrap(),
+            fs::read(here.join(place)).unwrap()
+        );
+    }
+    // The copy they came from was only read.
+    assert_eq!(snapshot(&here), before);
+    assert!(compare(&here, &there).unwrap().is_empty());
+    // The other copy opens with them, as Rangée opens any drive.
+    let mut library = Library::open_or_create(&there).unwrap();
+    library.sync().unwrap();
+    assert_eq!(library.photos_in_album(TOUR).unwrap().len(), 3);
+}
+
+#[test]
+fn bringing_that_is_stopped_leaves_nothing_half_done_and_goes_on_later() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies_and_two_more_photos(dir.path());
+    let to_there = compare(&here, &there).unwrap().to_there;
+    let stop = AtomicBool::new(false);
+
+    // Stopped once the first file is there.
+    let brought = bring_across(&here, &there, &to_there, &stop, &mut |event| {
+        if let SyncEvent::Brought(_) = event {
+            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    })
+    .unwrap();
+
+    assert_eq!((brought.files, brought.stopped), (1, true));
+    assert!(brought.failed.is_empty());
+    let left = compare(&here, &there).unwrap().to_there;
+    assert_eq!(places(&left), [file(TOUR, "C.JPG")]);
+    assert!(!there.join(TOUR).join(".rangee/incoming").exists());
+    let rest = bring_across(&here, &there, &left, &AtomicBool::new(false), &mut |_| {}).unwrap();
+    assert_eq!((rest.files, rest.stopped), (1, false));
+    assert!(compare(&here, &there).unwrap().is_empty());
+}
+
+#[test]
+fn a_file_that_went_bad_on_its_copy_is_not_brought() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies_and_two_more_photos(dir.path());
+    let to_there = compare(&here, &there).unwrap().to_there;
+    let bad = here.join(TOUR).join("C.JPG");
+    let mut bytes = fs::read(&bad).unwrap();
+    *bytes.last_mut().unwrap() ^= 1;
+    fs::write(&bad, bytes).unwrap();
+
+    let brought = bring_across(
+        &here,
+        &there,
+        &to_there,
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+
+    assert_eq!(brought.files, 1);
+    assert_eq!(
+        places(&[brought.failed[0].0.clone()]),
+        [file(TOUR, "C.JPG")]
+    );
+    assert!(!there.join(TOUR).join("C.JPG").exists());
+    assert_eq!(
+        places(&compare(&here, &there).unwrap().to_there),
+        [file(TOUR, "C.JPG")]
+    );
 }

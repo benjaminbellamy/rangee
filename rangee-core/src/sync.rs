@@ -1,14 +1,19 @@
 //! Tells what differs between two copies of a library: the working drive
 //! and another drive, or a folder of a network drive, that holds the same
-//! photos. Nothing is written on either.
+//! photos, which writes nothing on either; and brings files from one to
+//! the other.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 
-use crate::folder_db::{FolderDb, Said};
+use crate::copy::{CopyError, copy_verified, remove_empty_incoming};
+use crate::folder_db::{FileRecord, FolderDb, Said};
 use crate::gone;
 use crate::identity::Identity;
-use crate::library_db::discover_albums;
+use crate::library_db::{discover_albums, unix_seconds};
+use crate::thumbs::{ThumbStore, make_thumbnail};
 use crate::{Error, Result};
 
 /// A file of a copy: its folder, from the root of the drive with `/`, and
@@ -235,4 +240,157 @@ pub fn compare(here: &Path, there: &Path) -> Result<Differences> {
         newer(other, folder, &mut differences.said_there);
     }
     Ok(differences)
+}
+
+/// What bringing files across tells while it goes.
+pub enum SyncEvent<'a> {
+    /// Bytes written or read back: a file tells twice its size in all.
+    Bytes(u64),
+    /// A file is on the other copy, proven the same.
+    Brought(&'a FileAt),
+    /// A file was not brought, and why. The others go on.
+    Failed(&'a FileAt, &'a str),
+}
+
+/// What bringing files across did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Brought {
+    pub files: usize,
+    /// The files that were not brought, each with why.
+    pub failed: Vec<(FileAt, String)>,
+    /// It was stopped before the end: what is left is brought the next
+    /// time.
+    pub stopped: bool,
+}
+
+/// Copies `files` of the copy at `from` to the same places on the copy at
+/// `to`, each read back from there and compared with the checksum its own
+/// copy keeps of it, and writes them in the databases of their folders.
+///
+/// Nothing is written at `from`. A file that could not be brought is told
+/// and leaves nothing behind; stopping leaves the files already brought,
+/// whole and recorded.
+pub fn bring_across(
+    from: &Path,
+    to: &Path,
+    files: &[FileAt],
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(SyncEvent),
+) -> Result<Brought> {
+    let mut by_folder: BTreeMap<&str, Vec<&FileAt>> = BTreeMap::new();
+    for file in files {
+        by_folder.entry(&file.folder).or_default().push(file);
+    }
+    let mut brought = Brought::default();
+    for (place, files) in by_folder {
+        if brought.stopped {
+            break;
+        }
+        let records: BTreeMap<String, FileRecord> = FolderDb::open_read_only(&from.join(place))?
+            .files()?
+            .into_iter()
+            .map(|record| (record.name.to_lowercase(), record))
+            .collect();
+        let folder_dir = to.join(place);
+        let mut folder = FolderDb::open_or_create(&folder_dir)?;
+        let thumbs = ThumbStore::open_or_create(&folder_dir)?;
+        for file in files {
+            if cancel.load(Ordering::Relaxed) {
+                brought.stopped = true;
+                break;
+            }
+            let outcome = match records.get(&file.name.to_lowercase()) {
+                Some(record) => bring_one(
+                    &from.join(place),
+                    &folder_dir,
+                    record,
+                    &mut folder,
+                    &thumbs,
+                    cancel,
+                    &mut |bytes| on_event(SyncEvent::Bytes(bytes)),
+                )?,
+                None => One::Failed("its copy no longer holds it".to_string()),
+            };
+            match outcome {
+                One::Brought => {
+                    brought.files += 1;
+                    on_event(SyncEvent::Brought(file));
+                }
+                One::Failed(reason) => {
+                    on_event(SyncEvent::Failed(file, &reason));
+                    brought.failed.push((file.clone(), reason));
+                }
+                One::Stopped => {
+                    brought.stopped = true;
+                    break;
+                }
+            }
+        }
+        remove_empty_incoming(&folder_dir).map_err(Error::io(&folder_dir))?;
+        folder.write_manifest_and_state()?;
+    }
+    Ok(brought)
+}
+
+/// What became of one file to bring.
+enum One {
+    Brought,
+    Failed(String),
+    Stopped,
+}
+
+/// Brings the file of `record` from the folder at `from` to the one at
+/// `to`, and writes it in the database of that folder.
+fn bring_one(
+    from: &Path,
+    to: &Path,
+    record: &FileRecord,
+    folder: &mut FolderDb,
+    thumbs: &ThumbStore,
+    cancel: &AtomicBool,
+    on_bytes: &mut dyn FnMut(u64),
+) -> Result<One> {
+    if folder.has_name(&record.name)? {
+        return Ok(One::Failed(
+            "a file of that name is already there".to_string(),
+        ));
+    }
+    let source = from.join(&record.name);
+    let modified = match fs::metadata(&source).and_then(|metadata| metadata.modified()) {
+        Ok(modified) => modified,
+        Err(error) => return Ok(One::Failed(CopyError::Source(error).to_string())),
+    };
+    let destination = to.join(&record.name);
+    match copy_verified(&source, to, &record.name, modified, cancel, on_bytes) {
+        Err(CopyError::Cancelled) => return Ok(One::Stopped),
+        Err(error) => return Ok(One::Failed(error.to_string())),
+        // The copy is what was read at the source, but the source is no
+        // longer what its own copy took in.
+        Ok(sha256) if sha256 != record.sha256 => {
+            fs::remove_file(&destination).map_err(Error::io(&destination))?;
+            return Ok(One::Failed(
+                "it no longer matches the checksum its copy keeps of it".to_string(),
+            ));
+        }
+        Ok(_) => {}
+    }
+    // Read from the drive: its file system may keep a coarser time.
+    let modified = fs::metadata(&destination)
+        .and_then(|metadata| metadata.modified())
+        .map_err(Error::io(&destination))?;
+    folder.insert_file(&FileRecord {
+        mtime: unix_seconds(modified),
+        verified_at: None,
+        ..record.clone()
+    })?;
+    if !thumbs.has(&record.stem)? {
+        match make_thumbnail(&destination) {
+            Ok(Some(jpeg)) => thumbs.put(&record.stem, &jpeg)?,
+            // A file that holds no picture, or one that cannot be read as
+            // one, has no small picture: as at import.
+            Ok(None) | Err(Error::Picture { .. }) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(One::Brought)
 }

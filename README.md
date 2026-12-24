@@ -50,20 +50,63 @@ It is also written in [German](docs/de/rangee.md),
 application shows the one of its language. `docs/draw-diagrams.py` draws
 the diagrams of each language.
 
-## Build and run
+## Dependencies
 
-Requirements:
+Package names are those of Debian and Ubuntu.
+
+To build:
 
 - Rust with Cargo, edition 2024.
-- The development files of GTK 4 (4.22 or later), libadwaita (1.6 or
-  later) and libshumate (`libshumate-dev` on Debian and Ubuntu).
-- The development files of libgphoto2 (`libgphoto2-dev`), to import from
-  phones and cameras by USB, and libclang with its own headers, which the
-  build uses to read them (on Ubuntu, `libclang-common-21-dev` was missing).
-- `msgfmt`, from gettext, which compiles the translations.
-- The development files of libheif, 1.20 or later (`libheif-dev`), to read
-  HEIF photos. With the plugin `libheif-plugin-jpegdec` installed, the small
-  pictures of HEIF photos from a camera are made much faster.
+- GTK 4, 4.22 or later (`libgtk-4-dev`), libadwaita, 1.6 or later
+  (`libadwaita-1-dev`), and libshumate, the map library
+  (`libshumate-dev`).
+- libheif, 1.20 or later (`libheif-dev`), to read HEIF photos.
+- libgphoto2 (`libgphoto2-dev`), to import from phones and cameras by USB,
+  and libclang with its own headers, which the build uses to read it (on
+  Ubuntu, `libclang-common-21-dev` was missing).
+- SQLite (`libsqlite3-dev`), for the databases.
+- `msgfmt`, from `gettext`, which compiles the translations, and
+  `glib-compile-resources`, which comes with the GTK development files.
+
+To run, besides the libraries above:
+
+- `libheif-plugin-libde265`, to read the HEIF photos that cameras and
+  phones make. With `libheif-plugin-jpegdec` too, their small pictures are
+  made much faster.
+- GStreamer with `gstreamer1.0-plugins-good` and `gstreamer1.0-libav`, to
+  show and play videos.
+
+For some features only:
+
+- [Ollama](https://ollama.com), with a model that can look at pictures,
+  to describe photos.
+- [darktable](https://www.darktable.org), to develop raw files and to
+  render photos it holds edits for.
+- `smartmontools` and `pkexec`, for the full health report of a drive.
+- A keyring service, such as GNOME Keyring, to keep the key of the Immich
+  server.
+- An [Immich](https://immich.app) server, to publish.
+- The network, for the map (OpenStreetMap tiles) and the names of places
+  (Nominatim). The documentation lists all that goes over the network.
+
+Rust packages, fetched by Cargo:
+
+- `rangee`: `gtk4`, `libadwaita`, `libshumate`, `async-channel`, `chrono`,
+  `gettext-rs`, `oo7`, `serde_json`, and `glib-build-tools` to build.
+- `rangee-core`: `base64`, `chrono`, `fast_image_resize`, `getrandom`,
+  `gphoto2`, `jpeg-decoder`, `jpeg-encoder`, `kamadak-exif`, `libc`,
+  `libheif-rs`, `roxmltree`, `rusqlite`, `serde_json`, `sha1`, `sha2`,
+  `thiserror`, `tract-onnx`, `tract-tflite`, `ureq`.
+- For the tests: `tempfile`.
+
+`Cargo.toml` and `Cargo.lock` give their versions. The three face models in
+`rangee-core/models` are compiled into the program.
+
+To make the packages: `python3`, `dpkg-deb` and `dpkg-shlibdeps` for the
+`.deb`; `flatpak-builder`, the GNOME 50 SDK and its Rust extension for the
+Flatpak.
+
+## Build and run
 
 ```
 cargo run --release -p rangee

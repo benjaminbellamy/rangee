@@ -2456,7 +2456,9 @@ fn import_page_done(
         .or_else(|| (waiting > 0).then(|| 1.0 - waiting as f64 / lines as f64))
 }
 
-const RING_THICKNESS: f64 = 2.5;
+/// The circle just goes round the icon, inside the button.
+const RING_RADIUS: f64 = 13.0;
+const RING_THICKNESS: f64 = 1.5;
 
 /// A circle drawn around the Import button while the Import page is at
 /// something: in the accent colour, which grey replaces clockwise from the
@@ -2471,7 +2473,7 @@ fn import_ring(done: &Rc<Cell<Option<f64>>>) -> gtk::DrawingArea {
             return;
         };
         let (across, down) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
-        let radius = across.min(down) - RING_THICKNESS / 2.0;
+        let radius = RING_RADIUS.min(across.min(down) - RING_THICKNESS / 2.0);
         let top = -std::f64::consts::FRAC_PI_2;
         let reached = top + std::f64::consts::TAU * done.clamp(0.0, 1.0);
         context.set_line_width(RING_THICKNESS);

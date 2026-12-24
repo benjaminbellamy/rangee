@@ -141,10 +141,9 @@ group(30, 50, 210, BLUE, "Where photos come from", [(["Memory card"], False), ([
 for y in (80, 155, 230):
     link(240, y, 297, y, BLUE)
 d.b.append(f'  <rect x="300" y="50" width="400" height="210" rx="14" fill="{RED}"/>')
-d.b.append(f'  <text x="500" y="88" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
-d.text(500, 116, ["import, sort, share, back up", "on your laptop only"], color="#ffffff")
-d.text(500, 174, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "face models, inside the program"], small=True, color="#ffffff")
-group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk"], False), (["Second disk or NAS", "readable copy"], False), (["S3 storage", "encrypted backup — planned"], True)])
+d.b.append(f'  <text x="500" y="118" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
+d.text(500, 150, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "face models, inside the program"], small=True, color="#ffffff")
+group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["S3 storage", "encrypted backup — planned"], True)])
 link(700, 80, 757, 80, GREEN)
 link(700, 155, 757, 155, GREEN)
 link(700, 230, 757, 230, GREEN, dashed=True)
@@ -157,7 +156,7 @@ group(670, 380, 300, TEAL, "Software it works with", [(["darktable, GIMP", "deve
 link(685, 260, 685, 344, TEAL)
 d.text(865, 300, ["3-2-1"], color=GREEN)
 d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="26" ')
-d.text(500, 620, ["Three copies, on two kinds of storage, one of them elsewhere: the 3-2-1 rule."], small=True, color=LINE)
+d.text(500, 620, ["One photo software to import, sort, share, back up. Running on your laptop only."], small=True, color=LINE)
 d.save("overview")
 
 if language == "texts":

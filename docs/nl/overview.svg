@@ -18,17 +18,15 @@
   <defs><marker id="tip0073e5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0073e5"/></marker></defs>
   <line x1="240" y1="230" x2="297" y2="230" stroke="#0073e5" stroke-width="1.5" marker-end="url(#tip0073e5)"/>
   <rect x="300" y="50" width="400" height="210" rx="14" fill="#da3450"/>
-  <text x="500" y="88" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">rangée</text>
-  <text x="500" y="116" text-anchor="middle" fill="#ffffff">importeren, sorteren, delen, back-uppen</text>
-  <text x="500" y="134" text-anchor="middle" fill="#ffffff">alleen op uw computer</text>
-  <text x="500" y="174" text-anchor="middle" fill="#ffffff" font-size="12">GTK 4 en libadwaita</text>
-  <text x="500" y="192" text-anchor="middle" fill="#ffffff" font-size="12">SQLite</text>
-  <text x="500" y="210" text-anchor="middle" fill="#ffffff" font-size="12">libheif, libgphoto2, GStreamer</text>
-  <text x="500" y="228" text-anchor="middle" fill="#ffffff" font-size="12">gezichtsmodellen, in het programma</text>
+  <text x="500" y="118" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">rangée</text>
+  <text x="500" y="150" text-anchor="middle" fill="#ffffff" font-size="12">GTK 4 en libadwaita</text>
+  <text x="500" y="168" text-anchor="middle" fill="#ffffff" font-size="12">SQLite</text>
+  <text x="500" y="186" text-anchor="middle" fill="#ffffff" font-size="12">libheif, libgphoto2, GStreamer</text>
+  <text x="500" y="204" text-anchor="middle" fill="#ffffff" font-size="12">gezichtsmodellen, in het programma</text>
   <text x="865.0" y="34" text-anchor="middle" fill="#4b8501">Waar de foto’s staan</text>
   <rect x="760" y="50" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
   <text x="865.0" y="76" text-anchor="middle" fill="#1f2328" font-weight="bold">Werkschijf</text>
-  <text x="865.0" y="94" text-anchor="middle" fill="#1f2328" font-size="12">externe schijf</text>
+  <text x="865.0" y="94" text-anchor="middle" fill="#1f2328" font-size="12">externe schijf of interne SSD</text>
   <rect x="760" y="125" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
   <text x="865.0" y="151" text-anchor="middle" fill="#1f2328" font-weight="bold">Tweede schijf of NAS</text>
   <text x="865.0" y="169" text-anchor="middle" fill="#1f2328" font-size="12">leesbare kopie</text>
@@ -75,5 +73,5 @@
   <defs><marker id="tip308280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#308280"/></marker></defs>
   <line x1="685" y1="260" x2="685" y2="344" stroke="#308280" stroke-width="1.5" marker-end="url(#tip308280)"/>
   <text font-weight="bold" font-size="26" x="865" y="300" text-anchor="middle" fill="#4b8501">3-2-1</text>
-  <text x="500" y="620" text-anchor="middle" fill="#57606a" font-size="12">Drie kopieën, op twee soorten opslag, waarvan één elders: de 3-2-1-regel.</text>
+  <text x="500" y="620" text-anchor="middle" fill="#57606a" font-size="12">Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer.</text>
 </svg>

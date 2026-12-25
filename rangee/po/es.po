@@ -56,6 +56,18 @@ msgstr "Fotos enteras de nuevo (*)"
 msgid "Leave the comparison and show the list of photos again"
 msgstr "Salir de la comparación y volver a mostrar la lista de fotos"
 
+msgid "Empty “{}” for the next trip?"
+msgstr "¿Vaciar «{}» para el próximo viaje?"
+
+msgid "They are in the trash of this drive. Deleted, they cannot be put back."
+msgstr "Están en la papelera de esta unidad. Una vez eliminadas, no se pueden recuperar."
+
+msgid "Delete for good"
+msgstr "Eliminar definitivamente"
+
+msgid "Room this frees:"
+msgstr "Espacio que se libera:"
+
 msgid "Name of the person"
 msgstr "Nombre de la persona"
 
@@ -584,6 +596,18 @@ msgstr "archivos no traídos (ver el Registro)"
 msgid "Sync failed"
 msgstr "La sincronización falló"
 
+msgid "Reading the photos of the active drive"
+msgstr "Leyendo las fotos de la unidad activa"
+
+msgid "The drive was not emptied"
+msgstr "La unidad no se ha vaciado"
+
+msgid "NOT deleted:"
+msgstr "NO eliminada:"
+
+msgid "Stopped"
+msgstr "Detenido"
+
 msgid "The photos were not brought"
 msgstr "Las fotos no se han traído"
 
@@ -592,9 +616,6 @@ msgstr "sin miniatura"
 
 msgid "NOT brought:"
 msgstr "NO traído:"
-
-msgid "Stopped"
-msgstr "Detenido"
 
 msgid "Nothing moved on the drive they come from"
 msgstr "No se ha movido nada en la unidad de origen"
@@ -875,6 +896,9 @@ msgstr "No se pudo leer una imagen"
 msgid "Bring its photos to the active drive"
 msgstr "Llevar sus fotos a la unidad activa"
 
+msgid "Empty this drive for the next trip"
+msgstr "Vaciar esta unidad para el próximo viaje"
+
 msgid "this folder is not on a disk of this computer"
 msgstr "esta carpeta no está en un disco de este equipo"
 
@@ -1123,6 +1147,9 @@ msgstr "cosas dichas de las fotos por llevar"
 
 msgid "files that differ and are left alone"
 msgstr "archivos que difieren y se dejan como están"
+
+msgid "Nothing to bring"
+msgstr "Nada que traer"
 
 msgid "Active working drive"
 msgstr "Unidad de trabajo activa"
@@ -2075,9 +2102,6 @@ msgstr "Restaurar desde la papelera"
 msgid "Empty the trash?"
 msgstr "¿Vaciar la papelera?"
 
-msgid "Delete for good"
-msgstr "Eliminar definitivamente"
-
 msgid "Empty the trash"
 msgstr "Vaciar la papelera"
 
@@ -2206,6 +2230,18 @@ msgstr "¿Mover las fotos traídas a la papelera de «{}»?"
 
 msgid "Only these would move. They can be put back from that trash until you empty it."
 msgstr "Solo se moverían estas. Se pueden recuperar de esa papelera mientras no la vacíes."
+
+msgid "marked as in use by another computer; it is not emptied"
+msgstr "marcada como en uso por otro ordenador; no se vacía"
+
+msgid "Looking at the trash of"
+msgstr "Leyendo la papelera de"
+
+msgid "Its trash is empty. Bring its photos to the active drive first, then move them to its trash when asked."
+msgstr "Su papelera está vacía. Lleva primero sus fotos a la unidad activa y muévelas a su papelera cuando se te pregunte."
+
+msgid "Empty the drive"
+msgstr "Vaciar la unidad"
 
 msgid "Select photos first"
 msgstr "Selecciona primero unas fotos"
@@ -2573,6 +2609,9 @@ msgstr "Aún sin fotos"
 msgid "Comparing with the active working drive…"
 msgstr "Comparando con la unidad de trabajo activa…"
 
+msgid "What this drive has that the active working drive lacks"
+msgstr "Lo que esta unidad tiene y le falta a la unidad de trabajo activa"
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr "Activada: esta es la unidad de trabajo activa, a la que van las importaciones. Desactivarla no cambia nada en la unidad y no la expulsa."
 
@@ -2789,6 +2828,36 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} omitida, en la papelera de la unidad activa"
 msgstr[1] "{} omitidas, en la papelera de la unidad activa"
 
+msgid "{} photo stays: the active drive no longer holds it whole."
+msgid_plural "{} photos stay: the active drive no longer holds them whole."
+msgstr[0] "{} foto se queda: la unidad activa ya no la tiene entera."
+msgstr[1] "{} fotos se quedan: la unidad activa ya no las tiene enteras."
+
+msgid "{} photo stays: it was changed there, and the active drive does not have the change."
+msgid_plural "{} photos stay: they were changed there, and the active drive does not have the changes."
+msgstr[0] "{} foto se queda: se cambió allí, y la unidad activa no tiene el cambio."
+msgstr[1] "{} fotos se quedan: se cambiaron allí, y la unidad activa no tiene los cambios."
+
+msgid "{} photo stays: its copy on the active drive is damaged or cannot be read."
+msgid_plural "{} photos stay: their copies on the active drive are damaged or cannot be read."
+msgstr[0] "{} foto se queda: su copia en la unidad activa está dañada o no se puede leer."
+msgstr[1] "{} fotos se quedan: sus copias en la unidad activa están dañadas o no se pueden leer."
+
+msgid "{} photo in the trash of “{from}” is also on “{to}”. It will be deleted from “{from}” for good, once its copy on “{to}” is read and found the same."
+msgid_plural "{} photos in the trash of “{from}” are also on “{to}”. They will be deleted from “{from}” for good, once their copies on “{to}” are read and found the same."
+msgstr[0] "{} foto de la papelera de «{from}» está también en «{to}». Se eliminará definitivamente de «{from}» cuando su copia en «{to}» se haya leído y sea idéntica."
+msgstr[1] "{} fotos de la papelera de «{from}» están también en «{to}». Se eliminarán definitivamente de «{from}» cuando sus copias en «{to}» se hayan leído y sean idénticas."
+
+msgid "{} photo is not in the trash, and stays."
+msgid_plural "{} photos are not in the trash, and stay."
+msgstr[0] "{} foto no está en la papelera, y se queda."
+msgstr[1] "{} fotos no están en la papelera, y se quedan."
+
+msgid "Also delete {} photo you threw away, which is not among those of the active drive"
+msgid_plural "Also delete {} photos you threw away, which are not among those of the active drive"
+msgstr[0] "Eliminar también {} foto que tiraste, y que no está entre las de la unidad activa"
+msgstr[1] "Eliminar también {} fotos que tiraste, y que no están entre las de la unidad activa"
+
 msgid "Photos you gave {} camera or more"
 msgid_plural "Photos you gave {} cameras or more"
 msgstr[0] "Las fotos a las que diste al menos {} cámara"
@@ -2893,6 +2962,11 @@ msgid "An image weighs about {weight}, from {} photo of the drive."
 msgid_plural "An image weighs about {weight} on average, from {} photos of the drive."
 msgstr[0] "Una imagen pesa unos {weight}, según {} foto de la unidad."
 msgstr[1] "Una imagen pesa de media unos {weight}, según {} fotos de la unidad."
+
+msgid "{} photo to bring"
+msgid_plural "{} photos to bring"
+msgstr[0] "{} foto por traer"
+msgstr[1] "{} fotos por traer"
 
 msgid "file to take"
 msgid_plural "files to take"

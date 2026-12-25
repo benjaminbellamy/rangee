@@ -194,6 +194,28 @@ What is brought, and how:
   main drive with all that goes with them can move to the laptop's trash,
   from where they can be put back.
 
+### Emptying the laptop for the next trip
+
+Once the photos are on the main drive and in the laptop's trash, the laptop
+can be made empty in one go. The main drive must be plugged in and active:
+the photos are checked there first.
+
+- On the card of the laptop's drive, open **More**, then **Empty this drive
+  for the next trip…**. A window tells how many photos would go and how much
+  room that frees, and asks first.
+- Only photos in the trash are deleted, and only after each file of their
+  copy on the main drive was read and found the same. One whose copy is
+  missing or damaged stays, and so does one that was changed on the laptop
+  since. The **Log** names them.
+- Photos you threw away on the trip never went to the main drive. A box, not
+  ticked at first, deletes them too.
+- An album left with no photo goes to the trash of the drive.
+- The laptop remembers the photos it deleted this way. If they are still on
+  the card at the next trip, the Import page shows them as already imported.
+
+The card of the laptop's drive tells how many of its photos are not on the
+active drive.
+
 ## Importing
 
 ### From a card or a folder

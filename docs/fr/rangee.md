@@ -210,6 +210,29 @@ Ce qui est rapporté, et comment :
   sont sur le disque principal avec tout ce qui les accompagne peuvent aller
   dans la corbeille du portable, d’où elles peuvent être remises en place.
 
+### Vider le portable pour le prochain voyage
+
+Une fois les photos sur le disque principal et dans la corbeille du
+portable, le portable peut être vidé d’un coup. Le disque principal doit
+être branché et actif : les photos y sont d’abord vérifiées.
+
+- Sur la carte du disque du portable, ouvrez **Plus**, puis **Vider ce
+  disque pour le prochain voyage…**. Une fenêtre dit combien de photos
+  partiraient et quelle place cela libère, et demande d’abord.
+- Seules les photos de la corbeille sont supprimées, et seulement après que
+  chaque fichier de leur copie sur le disque principal a été relu et trouvé
+  identique. Celle dont la copie manque ou est abîmée reste, comme celle qui
+  a été modifiée depuis sur le portable. Le **Journal** les nomme.
+- Les photos que vous avez jetées en voyage ne sont jamais allées sur le
+  disque principal. Une case, non cochée au départ, les supprime aussi.
+- Un album qui n’a plus de photo va dans la corbeille du disque.
+- Le portable se souvient des photos supprimées ainsi. Si elles sont encore
+  sur la carte au prochain voyage, la page Importer les montre comme déjà
+  importées.
+
+La carte du disque du portable dit combien de ses photos ne sont pas sur le
+disque actif.
+
 ## Importer
 
 ### Depuis une carte ou un dossier

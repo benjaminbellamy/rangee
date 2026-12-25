@@ -50,6 +50,18 @@ msgstr ""
 msgid "Leave the comparison and show the list of photos again"
 msgstr ""
 
+msgid "Empty “{}” for the next trip?"
+msgstr ""
+
+msgid "They are in the trash of this drive. Deleted, they cannot be put back."
+msgstr ""
+
+msgid "Delete for good"
+msgstr ""
+
+msgid "Room this frees:"
+msgstr ""
+
 msgid "Name of the person"
 msgstr ""
 
@@ -578,6 +590,18 @@ msgstr ""
 msgid "Sync failed"
 msgstr ""
 
+msgid "Reading the photos of the active drive"
+msgstr ""
+
+msgid "The drive was not emptied"
+msgstr ""
+
+msgid "NOT deleted:"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
 msgid "The photos were not brought"
 msgstr ""
 
@@ -585,9 +609,6 @@ msgid "no small picture"
 msgstr ""
 
 msgid "NOT brought:"
-msgstr ""
-
-msgid "Stopped"
 msgstr ""
 
 msgid "Nothing moved on the drive they come from"
@@ -869,6 +890,9 @@ msgstr ""
 msgid "Bring its photos to the active drive"
 msgstr ""
 
+msgid "Empty this drive for the next trip"
+msgstr ""
+
 msgid "this folder is not on a disk of this computer"
 msgstr ""
 
@@ -1116,6 +1140,9 @@ msgid "things said of photos to carry"
 msgstr ""
 
 msgid "files that differ and are left alone"
+msgstr ""
+
+msgid "Nothing to bring"
 msgstr ""
 
 msgid "Active working drive"
@@ -2069,9 +2096,6 @@ msgstr ""
 msgid "Empty the trash?"
 msgstr ""
 
-msgid "Delete for good"
-msgstr ""
-
 msgid "Empty the trash"
 msgstr ""
 
@@ -2199,6 +2223,18 @@ msgid "Move the photos brought to the trash of “{}”?"
 msgstr ""
 
 msgid "Only these would move. They can be put back from that trash until you empty it."
+msgstr ""
+
+msgid "marked as in use by another computer; it is not emptied"
+msgstr ""
+
+msgid "Looking at the trash of"
+msgstr ""
+
+msgid "Its trash is empty. Bring its photos to the active drive first, then move them to its trash when asked."
+msgstr ""
+
+msgid "Empty the drive"
 msgstr ""
 
 msgid "Select photos first"
@@ -2567,6 +2603,9 @@ msgstr ""
 msgid "Comparing with the active working drive…"
 msgstr ""
 
+msgid "What this drive has that the active working drive lacks"
+msgstr ""
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr ""
 
@@ -2783,6 +2822,36 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "{} photo stays: the active drive no longer holds it whole."
+msgid_plural "{} photos stay: the active drive no longer holds them whole."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo stays: it was changed there, and the active drive does not have the change."
+msgid_plural "{} photos stay: they were changed there, and the active drive does not have the changes."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo stays: its copy on the active drive is damaged or cannot be read."
+msgid_plural "{} photos stay: their copies on the active drive are damaged or cannot be read."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo in the trash of “{from}” is also on “{to}”. It will be deleted from “{from}” for good, once its copy on “{to}” is read and found the same."
+msgid_plural "{} photos in the trash of “{from}” are also on “{to}”. They will be deleted from “{from}” for good, once their copies on “{to}” are read and found the same."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo is not in the trash, and stays."
+msgid_plural "{} photos are not in the trash, and stay."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Also delete {} photo you threw away, which is not among those of the active drive"
+msgid_plural "Also delete {} photos you threw away, which are not among those of the active drive"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Photos you gave {} camera or more"
 msgid_plural "Photos you gave {} cameras or more"
 msgstr[0] ""
@@ -2885,6 +2954,11 @@ msgstr[1] ""
 
 msgid "An image weighs about {weight}, from {} photo of the drive."
 msgid_plural "An image weighs about {weight} on average, from {} photos of the drive."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo to bring"
+msgid_plural "{} photos to bring"
 msgstr[0] ""
 msgstr[1] ""
 

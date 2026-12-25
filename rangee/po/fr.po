@@ -56,6 +56,18 @@ msgstr "Photos entières à nouveau (*)"
 msgid "Leave the comparison and show the list of photos again"
 msgstr "Quitter la comparaison et réafficher la liste des photos"
 
+msgid "Empty “{}” for the next trip?"
+msgstr "Vider « {} » pour le prochain voyage ?"
+
+msgid "They are in the trash of this drive. Deleted, they cannot be put back."
+msgstr "Elles sont dans la corbeille de ce disque. Une fois supprimées, elles ne peuvent pas être remises en place."
+
+msgid "Delete for good"
+msgstr "Supprimer définitivement"
+
+msgid "Room this frees:"
+msgstr "Place libérée :"
+
 msgid "Name of the person"
 msgstr "Nom de la personne"
 
@@ -584,6 +596,18 @@ msgstr "fichiers non apportés (voir le Journal)"
 msgid "Sync failed"
 msgstr "La synchronisation a échoué"
 
+msgid "Reading the photos of the active drive"
+msgstr "Lecture des photos du disque actif"
+
+msgid "The drive was not emptied"
+msgstr "Le disque n’a pas été vidé"
+
+msgid "NOT deleted:"
+msgstr "NON supprimée :"
+
+msgid "Stopped"
+msgstr "Arrêté"
+
 msgid "The photos were not brought"
 msgstr "Les photos n’ont pas été rapportées"
 
@@ -592,9 +616,6 @@ msgstr "pas de vignette"
 
 msgid "NOT brought:"
 msgstr "NON rapporté :"
-
-msgid "Stopped"
-msgstr "Arrêté"
 
 msgid "Nothing moved on the drive they come from"
 msgstr "Rien n’a bougé sur le disque d’origine"
@@ -875,6 +896,9 @@ msgstr "Impossible de lire une image"
 msgid "Bring its photos to the active drive"
 msgstr "Rapporter ses photos sur le disque actif"
 
+msgid "Empty this drive for the next trip"
+msgstr "Vider ce disque pour le prochain voyage"
+
 msgid "this folder is not on a disk of this computer"
 msgstr "ce dossier n’est pas sur un disque de cet ordinateur"
 
@@ -1123,6 +1147,9 @@ msgstr "choses dites des photos à reporter"
 
 msgid "files that differ and are left alone"
 msgstr "fichiers qui diffèrent, laissés tels quels"
+
+msgid "Nothing to bring"
+msgstr "Rien à rapporter"
 
 msgid "Active working drive"
 msgstr "Disque de travail actif"
@@ -2075,9 +2102,6 @@ msgstr "Restaurer depuis la corbeille"
 msgid "Empty the trash?"
 msgstr "Vider la corbeille ?"
 
-msgid "Delete for good"
-msgstr "Supprimer définitivement"
-
 msgid "Empty the trash"
 msgstr "Vider la corbeille"
 
@@ -2206,6 +2230,18 @@ msgstr "Mettre les photos rapportées dans la corbeille de « {} » ?"
 
 msgid "Only these would move. They can be put back from that trash until you empty it."
 msgstr "Seules celles-ci y iraient. Elles peuvent être remises en place depuis cette corbeille tant que vous ne la videz pas."
+
+msgid "marked as in use by another computer; it is not emptied"
+msgstr "marqué comme utilisé par un autre ordinateur ; il n’est pas vidé"
+
+msgid "Looking at the trash of"
+msgstr "Lecture de la corbeille de"
+
+msgid "Its trash is empty. Bring its photos to the active drive first, then move them to its trash when asked."
+msgstr "Sa corbeille est vide. Rapportez d’abord ses photos sur le disque actif, puis mettez-les dans sa corbeille quand rangée le demande."
+
+msgid "Empty the drive"
+msgstr "Vider le disque"
 
 msgid "Select photos first"
 msgstr "Sélectionnez d’abord des photos"
@@ -2573,6 +2609,9 @@ msgstr "Pas encore de photo"
 msgid "Comparing with the active working drive…"
 msgstr "Comparaison avec le disque de travail actif…"
 
+msgid "What this drive has that the active working drive lacks"
+msgstr "Ce que ce disque a et qui manque au disque de travail actif"
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr "Activé : c’est le disque de travail actif, où vont les imports. Le désactiver ne change rien sur le disque et ne l’éjecte pas."
 
@@ -2789,6 +2828,36 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} laissée de côté, dans la corbeille du disque actif"
 msgstr[1] "{} laissées de côté, dans la corbeille du disque actif"
 
+msgid "{} photo stays: the active drive no longer holds it whole."
+msgid_plural "{} photos stay: the active drive no longer holds them whole."
+msgstr[0] "{} photo reste : le disque actif ne l’a plus en entier."
+msgstr[1] "{} photos restent : le disque actif ne les a plus en entier."
+
+msgid "{} photo stays: it was changed there, and the active drive does not have the change."
+msgid_plural "{} photos stay: they were changed there, and the active drive does not have the changes."
+msgstr[0] "{} photo reste : elle y a été modifiée, et le disque actif n’a pas la modification."
+msgstr[1] "{} photos restent : elles y ont été modifiées, et le disque actif n’a pas les modifications."
+
+msgid "{} photo stays: its copy on the active drive is damaged or cannot be read."
+msgid_plural "{} photos stay: their copies on the active drive are damaged or cannot be read."
+msgstr[0] "{} photo reste : sa copie sur le disque actif est abîmée ou illisible."
+msgstr[1] "{} photos restent : leurs copies sur le disque actif sont abîmées ou illisibles."
+
+msgid "{} photo in the trash of “{from}” is also on “{to}”. It will be deleted from “{from}” for good, once its copy on “{to}” is read and found the same."
+msgid_plural "{} photos in the trash of “{from}” are also on “{to}”. They will be deleted from “{from}” for good, once their copies on “{to}” are read and found the same."
+msgstr[0] "{} photo de la corbeille de « {from} » est aussi sur « {to} ». Elle sera supprimée définitivement de « {from} », une fois sa copie sur « {to} » relue et trouvée identique."
+msgstr[1] "{} photos de la corbeille de « {from} » sont aussi sur « {to} ». Elles seront supprimées définitivement de « {from} », une fois leurs copies sur « {to} » relues et trouvées identiques."
+
+msgid "{} photo is not in the trash, and stays."
+msgid_plural "{} photos are not in the trash, and stay."
+msgstr[0] "{} photo n’est pas dans la corbeille, et reste."
+msgstr[1] "{} photos ne sont pas dans la corbeille, et restent."
+
+msgid "Also delete {} photo you threw away, which is not among those of the active drive"
+msgid_plural "Also delete {} photos you threw away, which are not among those of the active drive"
+msgstr[0] "Supprimer aussi {} photo que vous avez jetée, et qui n’est pas parmi celles du disque actif"
+msgstr[1] "Supprimer aussi {} photos que vous avez jetées, et qui ne sont pas parmi celles du disque actif"
+
 msgid "Photos you gave {} camera or more"
 msgid_plural "Photos you gave {} cameras or more"
 msgstr[0] "Les photos auxquelles vous avez donné au moins {} appareil"
@@ -2893,6 +2962,11 @@ msgid "An image weighs about {weight}, from {} photo of the drive."
 msgid_plural "An image weighs about {weight} on average, from {} photos of the drive."
 msgstr[0] "Une image pèse environ {weight}, d’après {} photo du disque."
 msgstr[1] "Une image pèse environ {weight} en moyenne, d’après {} photos du disque."
+
+msgid "{} photo to bring"
+msgid_plural "{} photos to bring"
+msgstr[0] "{} photo à rapporter"
+msgstr[1] "{} photos à rapporter"
 
 msgid "file to take"
 msgid_plural "files to take"

@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use async_channel::Sender;
 use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
-use rangee_core::other_library::OtherAlbum;
+use rangee_core::other_library::{Emptying, OtherAlbum};
 use rangee_core::scan::SourceFile;
 
 use crate::place::{Fold, Place};
@@ -740,6 +740,31 @@ pub enum Message {
         photos: usize,
         there: PathBuf,
         answer: std::sync::mpsc::Sender<bool>,
+    },
+    /// How many photos of another library are to bring to the active working
+    /// drive, for its card.
+    CountedToBring {
+        root: PathBuf,
+        /// Which round of reading this answers; older rounds are stale.
+        round: u64,
+        result: Result<(usize, usize), String>,
+    },
+    /// Looks at the trashes of another library, to empty it for the next
+    /// trip.
+    EmptyForTrip(PathBuf),
+    /// What emptying them would delete, and how many photos are not in a
+    /// trash there.
+    TrashesLookedAt {
+        here: PathBuf,
+        there: PathBuf,
+        result: Result<(Emptying, usize), String>,
+    },
+    /// The user asked to empty them, with what was thrown away or not.
+    EmptyChosen {
+        here: PathBuf,
+        there: PathBuf,
+        thrown_away: bool,
+        bytes: u64,
     },
     /// What differs between the active working drive and another copy.
     Compared {

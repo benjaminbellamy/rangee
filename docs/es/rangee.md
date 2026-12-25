@@ -203,6 +203,28 @@ Qué se trae, y cómo:
   la unidad principal con todo lo que las acompaña pueden ir a la papelera
   del portátil, de donde se pueden recuperar.
 
+### Vaciar el portátil para el próximo viaje
+
+Cuando las fotos están en la unidad principal y en la papelera del portátil,
+el portátil se puede vaciar de una vez. La unidad principal debe estar
+conectada y activa: allí se comprueban primero las fotos.
+
+- En la tarjeta de la unidad del portátil, abre **Más** y luego **Vaciar
+  esta unidad para el próximo viaje…**. Una ventana dice cuántas fotos se
+  eliminarían y cuánto espacio se libera, y pregunta antes.
+- Solo se eliminan las fotos de la papelera, y solo después de leer cada
+  archivo de su copia en la unidad principal y comprobar que es idéntico.
+  Una foto cuya copia falta o está dañada se queda, igual que una que se
+  cambió después en el portátil. El **Registro** dice cuáles son.
+- Las fotos que tiraste durante el viaje nunca fueron a la unidad principal.
+  Una casilla, sin marcar al principio, las elimina también.
+- Un álbum que se queda sin fotos va a la papelera de la unidad.
+- El portátil recuerda las fotos eliminadas así. Si siguen en la tarjeta en
+  el próximo viaje, la página Importar las muestra como ya importadas.
+
+La tarjeta de la unidad del portátil dice cuántas de sus fotos no están en
+la unidad activa.
+
 ## Importar
 
 ### Desde una tarjeta o una carpeta

@@ -33,6 +33,8 @@ pub struct Staying {
     /// Its folder there, from the root of the drive with `/`.
     pub folder: String,
     pub stem: String,
+    /// What its files weigh.
+    pub bytes: u64,
     pub why: Stays,
 }
 
@@ -155,6 +157,7 @@ fn sort_trash(
         staying.push(Staying {
             folder: folder.to_string(),
             stem,
+            bytes: files.iter().map(|file| file.size).sum(),
             why,
         });
     }
@@ -242,6 +245,7 @@ pub fn empty_brought(
                 done.staying.push(Staying {
                     folder: folder.clone(),
                     stem,
+                    bytes: photo.bytes(),
                     why: Stays::DamagedHere,
                 });
             }

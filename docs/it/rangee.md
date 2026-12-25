@@ -207,6 +207,28 @@ Che cosa viene portato, e come:
   sull'unità principale con tutto ciò che le accompagna possono andare nel
   cestino del portatile, da dove si possono ripristinare.
 
+### Svuotare il portatile per il prossimo viaggio
+
+Quando le foto sono sull'unità principale e nel cestino del portatile, il
+portatile si può svuotare in una volta sola. L'unità principale deve essere
+collegata e attiva: lì le foto vengono prima controllate.
+
+- Sulla scheda dell'unità del portatile, apri **Altro**, poi **Svuota questa
+  unità per il prossimo viaggio…**. Una finestra dice quante foto verrebbero
+  eliminate e quanto spazio si libera, e prima chiede.
+- Vengono eliminate solo le foto del cestino, e solo dopo che ogni file
+  della loro copia sull'unità principale è stato letto e trovato identico.
+  Una foto la cui copia manca o è danneggiata resta, come quella modificata
+  in seguito sul portatile. Il **Registro** dice quali sono.
+- Le foto che hai buttato in viaggio non sono mai andate sull'unità
+  principale. Una casella, all'inizio non selezionata, elimina anche quelle.
+- Un album rimasto senza foto va nel cestino dell'unità.
+- Il portatile ricorda le foto eliminate così. Se al prossimo viaggio sono
+  ancora sulla scheda, la pagina Importa le mostra come già importate.
+
+La scheda dell'unità del portatile dice quante delle sue foto non sono
+sull'unità attiva.
+
 ## Importare
 
 ### Da una scheda o da una cartella

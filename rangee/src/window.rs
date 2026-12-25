@@ -42,6 +42,7 @@ use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 use crate::best_pictures::{BestPhoto, best_pictures};
 use crate::bring_window;
 use crate::button_face::{self, FACES};
+use crate::empty_window;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
@@ -973,6 +974,8 @@ struct HomeItem<'a> {
     connected: bool,
     /// Whether it is another copy of the library of the active drive.
     synced: bool,
+    /// A drive of another library than the active one.
+    other_library: bool,
     /// The control in the item's corner, if it has one.
     corner: Option<Corner>,
     pressed: Message,
@@ -987,6 +990,12 @@ struct HomeItem<'a> {
 /// The entry that brings the photos of another drive; it opens a window.
 fn bring_label() -> String {
     format!("{}…", tr("Bring its photos to the active drive"))
+}
+
+/// The entry that empties a drive whose photos were brought; it opens a
+/// window.
+fn empty_label() -> String {
+    format!("{}…", tr("Empty this drive for the next trip"))
 }
 
 fn folder_name(folder: &Path) -> String {
@@ -2474,6 +2483,9 @@ struct State {
     /// of its library that is connected, read with the glances.
     differences: HashMap<PathBuf, Result<rangee_core::sync::Differences, String>>,
     comparing: HashSet<PathBuf>,
+    /// How many photos of each other library that is connected are not on
+    /// the active working drive, and how many it lacks something of.
+    to_bring: HashMap<PathBuf, Result<(usize, usize), String>>,
     /// Where each photo stands among its look-alikes, by album and name:
     /// worked out when first asked, and again once the library changed.
     alike_ranks: Option<HashMap<(String, String), rangee_core::library_db::Ranked>>,
@@ -4002,6 +4014,33 @@ fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
         }
     }
     parts.join(", ")
+}
+
+/// What the card of a drive of another library says of what is to bring to
+/// the active one, a line each: photos it lacks, and photos it holds without
+/// all that is known of them there. Short, for the width of a card.
+fn to_bring_lines(new: usize, changed: usize) -> Vec<String> {
+    let mut lines = Vec::new();
+    if new > 0 {
+        lines.push(
+            ngettext("{} photo to bring", "{} photos to bring", new as u32)
+                .replace("{}", &new.to_string()),
+        );
+    }
+    if changed > 0 {
+        lines.push(
+            ngettext(
+                "{} photo to complete",
+                "{} photos to complete",
+                changed as u32,
+            )
+            .replace("{}", &changed.to_string()),
+        );
+    }
+    if lines.is_empty() {
+        lines.push(tr("Nothing to bring"));
+    }
+    lines
 }
 
 fn drive_status(active: bool, connected: bool, synced: bool) -> String {
@@ -7421,6 +7460,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             glance_round: 0,
             differences: HashMap::new(),
             comparing: HashSet::new(),
+            to_bring: HashMap::new(),
             alike_ranks: None,
         }),
     });
@@ -9873,6 +9913,88 @@ impl Ui {
                     // The task that asked may be gone: nothing to tell then.
                     let _ = answer.send(chosen == Ok(1));
                 });
+            }
+            Message::CountedToBring {
+                root,
+                round,
+                result,
+            } => {
+                {
+                    let mut state = self.state.borrow_mut();
+                    if round != state.glance_round {
+                        return;
+                    }
+                    state.comparing.remove(&root);
+                    state.to_bring.insert(root, result);
+                }
+                if *self.state.borrow().history.current() == Place::Home {
+                    self.fill_home();
+                }
+            }
+            Message::EmptyForTrip(there) => {
+                let Some(here) = self.library_root() else {
+                    return;
+                };
+                if self.used_elsewhere(
+                    &there,
+                    &tr("marked as in use by another computer; it is not emptied"),
+                ) {
+                    return;
+                }
+                self.say(&format!(
+                    "{} {}",
+                    tr("Looking at the trash of"),
+                    folder_name(&there)
+                ));
+                tasks::spawn_look_at_trashes(self.sender.clone(), here, there);
+            }
+            Message::TrashesLookedAt {
+                here,
+                there,
+                result,
+            } => match result {
+                Ok((found, _)) if found.photos == 0 && found.staying.is_empty() => {
+                    self.say(&tr(
+                        "Its trash is empty. Bring its photos to the active drive first, then move them to its trash when asked.",
+                    ));
+                }
+                Ok((found, kept)) => {
+                    self.say("");
+                    let sender = self.sender.clone();
+                    let (from, to) = (folder_name(&there), folder_name(&here));
+                    let bytes = found.bytes;
+                    empty_window::ask(&self.window, &from, &to, &found, kept, move |thrown_away| {
+                        post(
+                            &sender,
+                            Message::EmptyChosen {
+                                here: here.clone(),
+                                there: there.clone(),
+                                thrown_away,
+                                bytes,
+                            },
+                        );
+                    });
+                }
+                Err(error) => self.say(&error),
+            },
+            Message::EmptyChosen {
+                here,
+                there,
+                thrown_away,
+                bytes,
+            } => {
+                let title = format!("{} — {}", tr("Empty the drive"), folder_name(&there));
+                let (task, cancel) = self.add_task(&title, None, true);
+                self.log_line(&title);
+                tasks::spawn_empty_brought(
+                    self.sender.clone(),
+                    task,
+                    here,
+                    there,
+                    thrown_away,
+                    bytes,
+                    cancel,
+                );
             }
             Message::Compared {
                 root,
@@ -12737,6 +12859,7 @@ impl Ui {
                 menu.push((tr("Work on it"), Message::OpenLibrary));
                 if open.is_some() && !synced {
                     menu.push((bring_label(), Message::BringFrom));
+                    menu.push((empty_label(), Message::EmptyForTrip));
                 }
             } else if reachable {
                 menu.push((tr("Connect"), Message::ConnectDrive));
@@ -12763,6 +12886,13 @@ impl Ui {
                 glanced: connected,
                 connected,
                 synced: synced && !active,
+                // Known once it was looked at: until then it may be a copy.
+                other_library: !active
+                    && active_library.is_some()
+                    && matches!(
+                        state.glances.get(root),
+                        Some(Ok(glance)) if glance.library.is_some() && !synced
+                    ),
                 corner: connected.then_some(Corner::Active(active)),
                 pressed: if reachable {
                     Message::ConnectDrive(root.clone())
@@ -12784,12 +12914,14 @@ impl Ui {
                 glanced: false,
                 connected: true,
                 synced: false,
+                other_library: false,
                 corner: Some(Corner::Unused),
                 pressed: Message::DriveChosen(root.clone()),
                 menu: {
                     let mut menu: Vec<ItemAction> = vec![(tr("Work on it"), Message::DriveChosen)];
                     if open.is_some() {
                         menu.push((bring_label(), Message::BringFrom));
+                        menu.push((empty_label(), Message::EmptyForTrip));
                     }
                     menu
                 },
@@ -12820,6 +12952,7 @@ impl Ui {
                 glanced: true,
                 connected: true,
                 synced: false,
+                other_library: false,
                 corner: Some(Corner::Source),
                 pressed: Message::ImportFrom(root.clone()),
                 menu: vec![
@@ -12847,6 +12980,7 @@ impl Ui {
             glanced: false,
             connected: true,
             synced: false,
+            other_library: false,
             corner: Some(Corner::Source),
             pressed: Message::ImportFrom(name.clone()),
             menu: vec![(tr("Import"), Message::ImportFrom)],
@@ -12860,7 +12994,7 @@ impl Ui {
         // One wall for both: there is usually one drive and one card, and
         // each item says which it is.
         let mut wanted = Vec::new();
-        let mut to_compare = Vec::new();
+        let (mut to_compare, mut to_count) = (Vec::new(), Vec::new());
         let wall = gtk::FlowBox::new();
         wall.set_selection_mode(gtk::SelectionMode::None);
         // The buttons at the foot of the cards stretch them to the tallest,
@@ -12882,6 +13016,9 @@ impl Ui {
             }
             if item.synced && !state.differences.contains_key(item.root) {
                 to_compare.push(item.root.to_path_buf());
+            }
+            if item.other_library && !state.to_bring.contains_key(item.root) {
+                to_count.push(item.root.to_path_buf());
             }
             let root = item.root.to_path_buf();
             let covers = phone_covers.get(item.root).copied().unwrap_or(&[]);
@@ -12950,6 +13087,11 @@ impl Ui {
             for there in to_compare {
                 if state.comparing.insert(there.clone()) {
                     tasks::spawn_compare(self.sender.clone(), here.clone(), there, round);
+                }
+            }
+            for there in to_count {
+                if state.comparing.insert(there.clone()) {
+                    tasks::spawn_count_to_bring(self.sender.clone(), here.clone(), there, round);
                 }
             }
         }
@@ -13109,6 +13251,7 @@ impl Ui {
         state.glancing.clear();
         state.differences.clear();
         state.comparing.clear();
+        state.to_bring.clear();
         state.alike_ranks = None;
         state.glance_round += 1;
     }
@@ -13290,6 +13433,21 @@ impl Ui {
                 None => card_line(&tr("Comparing with the active working drive…"), None),
             };
             words.append(&line);
+        }
+        if item.other_library {
+            let state = self.state.borrow();
+            let (lines, class) = match state.to_bring.get(item.root) {
+                Some(Ok((new, changed))) => (to_bring_lines(*new, *changed), None),
+                Some(Err(error)) => (vec![error.clone()], Some("error")),
+                None => (vec![tr("Comparing with the active working drive…")], None),
+            };
+            for text in lines {
+                let line = card_line(&text, class);
+                line.set_tooltip_text(Some(&tr(
+                    "What this drive has that the active working drive lacks",
+                )));
+                words.append(&line);
+            }
         }
         if let Some((albums, photos)) = known.and_then(|glance| glance.contents) {
             words.append(&card_line(
@@ -16585,6 +16743,15 @@ impl Ui {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_card_says_what_is_to_bring_a_line_each() {
+        assert_eq!(
+            to_bring_lines(5, 1),
+            ["5 photos to bring", "1 photo to complete"]
+        );
+        assert_eq!(to_bring_lines(0, 0), ["Nothing to bring"]);
+    }
 
     fn file(name: &str) -> SourceFile {
         SourceFile {

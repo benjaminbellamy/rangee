@@ -207,6 +207,29 @@ Wat wordt overgebracht, en hoe:
   alles wat erbij hoort op de hoofdschijf staan, kunnen naar de prullenbak
   van de laptop, waaruit ze kunnen worden teruggezet.
 
+### De laptop leegmaken voor de volgende reis
+
+Staan de foto’s op de hoofdschijf en in de prullenbak van de laptop, dan kan
+de laptop in één keer worden leeggemaakt. De hoofdschijf moet aangesloten en
+actief zijn: daar worden de foto’s eerst gecontroleerd.
+
+- Open op de kaart van de schijf van de laptop **Meer** en daarna **Deze
+  schijf leegmaken voor de volgende reis…**. Een venster zegt hoeveel foto’s
+  weg zouden gaan en hoeveel ruimte dat vrijmaakt, en vraagt het eerst.
+- Alleen foto’s in de prullenbak worden verwijderd, en pas nadat elk bestand
+  van hun kopie op de hoofdschijf is gelezen en gelijk is bevonden. Een foto
+  waarvan de kopie ontbreekt of beschadigd is, blijft, net als een foto die
+  daarna op de laptop is gewijzigd. Het **Logboek** noemt ze.
+- Foto’s die u op reis hebt weggegooid, zijn nooit naar de hoofdschijf
+  gegaan. Een vakje, eerst niet aangevinkt, verwijdert ze ook.
+- Een album zonder foto’s gaat naar de prullenbak van de schijf.
+- De laptop onthoudt de foto’s die zo zijn verwijderd. Staan ze bij de
+  volgende reis nog op de kaart, dan toont de pagina Importeren ze als al
+  geïmporteerd.
+
+De kaart van de schijf van de laptop zegt hoeveel van zijn foto’s niet op de
+actieve schijf staan.
+
 ## Importeren
 
 ### Van een kaart of een map

@@ -56,6 +56,18 @@ msgstr "Weer hele foto’s (*)"
 msgid "Leave the comparison and show the list of photos again"
 msgstr "De vergelijking verlaten en de lijst met foto’s weer tonen"
 
+msgid "Empty “{}” for the next trip?"
+msgstr "‘{}’ leegmaken voor de volgende reis?"
+
+msgid "They are in the trash of this drive. Deleted, they cannot be put back."
+msgstr "Ze liggen in de prullenbak van deze schijf. Eenmaal verwijderd kunnen ze niet worden teruggezet."
+
+msgid "Delete for good"
+msgstr "Definitief verwijderen"
+
+msgid "Room this frees:"
+msgstr "Ruimte die vrijkomt:"
+
 msgid "Name of the person"
 msgstr "Naam van de persoon"
 
@@ -584,6 +596,18 @@ msgstr "bestanden niet overgebracht (zie het Logboek)"
 msgid "Sync failed"
 msgstr "Synchronisatie mislukt"
 
+msgid "Reading the photos of the active drive"
+msgstr "De foto’s van de actieve schijf worden gelezen"
+
+msgid "The drive was not emptied"
+msgstr "De schijf is niet leeggemaakt"
+
+msgid "NOT deleted:"
+msgstr "NIET verwijderd:"
+
+msgid "Stopped"
+msgstr "Gestopt"
+
 msgid "The photos were not brought"
 msgstr "De foto’s zijn niet overgebracht"
 
@@ -592,9 +616,6 @@ msgstr "geen miniatuur"
 
 msgid "NOT brought:"
 msgstr "NIET overgebracht:"
-
-msgid "Stopped"
-msgstr "Gestopt"
 
 msgid "Nothing moved on the drive they come from"
 msgstr "Op de schijf van herkomst is niets verplaatst"
@@ -875,6 +896,9 @@ msgstr "Kon een afbeelding niet lezen"
 msgid "Bring its photos to the active drive"
 msgstr "Zijn foto’s naar de actieve schijf brengen"
 
+msgid "Empty this drive for the next trip"
+msgstr "Deze schijf leegmaken voor de volgende reis"
+
 msgid "this folder is not on a disk of this computer"
 msgstr "deze map staat niet op een schijf van deze computer"
 
@@ -1123,6 +1147,9 @@ msgstr "dingen over foto’s gezegd om over te nemen"
 
 msgid "files that differ and are left alone"
 msgstr "bestanden die verschillen en met rust worden gelaten"
+
+msgid "Nothing to bring"
+msgstr "Niets over te brengen"
 
 msgid "Active working drive"
 msgstr "Actieve werkschijf"
@@ -2075,9 +2102,6 @@ msgstr "Terugzetten uit de prullenbak"
 msgid "Empty the trash?"
 msgstr "Prullenbak legen?"
 
-msgid "Delete for good"
-msgstr "Definitief verwijderen"
-
 msgid "Empty the trash"
 msgstr "Prullenbak legen"
 
@@ -2206,6 +2230,18 @@ msgstr "De overgebrachte foto’s naar de prullenbak van ‘{}’ verplaatsen?"
 
 msgid "Only these would move. They can be put back from that trash until you empty it."
 msgstr "Alleen deze zouden worden verplaatst. Ze kunnen uit die prullenbak worden teruggezet totdat u hem leegt."
+
+msgid "marked as in use by another computer; it is not emptied"
+msgstr "gemarkeerd als in gebruik door een andere computer; hij wordt niet leeggemaakt"
+
+msgid "Looking at the trash of"
+msgstr "De prullenbak wordt gelezen van"
+
+msgid "Its trash is empty. Bring its photos to the active drive first, then move them to its trash when asked."
+msgstr "De prullenbak daar is leeg. Breng eerst de foto’s naar de actieve schijf en verplaats ze daarna naar die prullenbak als erom wordt gevraagd."
+
+msgid "Empty the drive"
+msgstr "De schijf leegmaken"
 
 msgid "Select photos first"
 msgstr "Selecteer eerst foto’s"
@@ -2573,6 +2609,9 @@ msgstr "Nog geen foto"
 msgid "Comparing with the active working drive…"
 msgstr "Vergelijken met de actieve werkschijf…"
 
+msgid "What this drive has that the active working drive lacks"
+msgstr "Wat deze schijf heeft en op de actieve werkschijf ontbreekt"
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr "Aan: dit is de actieve werkschijf, waar imports naartoe gaan. Uitzetten verandert niets op de schijf en werpt die niet uit."
 
@@ -2789,6 +2828,36 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} overgeslagen, in de prullenbak van de actieve schijf"
 msgstr[1] "{} overgeslagen, in de prullenbak van de actieve schijf"
 
+msgid "{} photo stays: the active drive no longer holds it whole."
+msgid_plural "{} photos stay: the active drive no longer holds them whole."
+msgstr[0] "{} foto blijft: de actieve schijf heeft haar niet meer volledig."
+msgstr[1] "{} foto’s blijven: de actieve schijf heeft ze niet meer volledig."
+
+msgid "{} photo stays: it was changed there, and the active drive does not have the change."
+msgid_plural "{} photos stay: they were changed there, and the active drive does not have the changes."
+msgstr[0] "{} foto blijft: ze is daar gewijzigd, en de actieve schijf heeft de wijziging niet."
+msgstr[1] "{} foto’s blijven: ze zijn daar gewijzigd, en de actieve schijf heeft de wijzigingen niet."
+
+msgid "{} photo stays: its copy on the active drive is damaged or cannot be read."
+msgid_plural "{} photos stay: their copies on the active drive are damaged or cannot be read."
+msgstr[0] "{} foto blijft: haar kopie op de actieve schijf is beschadigd of onleesbaar."
+msgstr[1] "{} foto’s blijven: hun kopieën op de actieve schijf zijn beschadigd of onleesbaar."
+
+msgid "{} photo in the trash of “{from}” is also on “{to}”. It will be deleted from “{from}” for good, once its copy on “{to}” is read and found the same."
+msgid_plural "{} photos in the trash of “{from}” are also on “{to}”. They will be deleted from “{from}” for good, once their copies on “{to}” are read and found the same."
+msgstr[0] "{} foto in de prullenbak van ‘{from}’ staat ook op ‘{to}’. Ze wordt definitief van ‘{from}’ verwijderd zodra haar kopie op ‘{to}’ is gelezen en gelijk is bevonden."
+msgstr[1] "{} foto’s in de prullenbak van ‘{from}’ staan ook op ‘{to}’. Ze worden definitief van ‘{from}’ verwijderd zodra hun kopieën op ‘{to}’ zijn gelezen en gelijk zijn bevonden."
+
+msgid "{} photo is not in the trash, and stays."
+msgid_plural "{} photos are not in the trash, and stay."
+msgstr[0] "{} foto ligt niet in de prullenbak, en blijft."
+msgstr[1] "{} foto’s liggen niet in de prullenbak, en blijven."
+
+msgid "Also delete {} photo you threw away, which is not among those of the active drive"
+msgid_plural "Also delete {} photos you threw away, which are not among those of the active drive"
+msgstr[0] "Ook {} foto verwijderen die u hebt weggegooid en die niet bij die van de actieve schijf hoort"
+msgstr[1] "Ook {} foto’s verwijderen die u hebt weggegooid en die niet bij die van de actieve schijf horen"
+
 msgid "Photos you gave {} camera or more"
 msgid_plural "Photos you gave {} cameras or more"
 msgstr[0] "Foto’s die u minstens {} camera hebt gegeven"
@@ -2893,6 +2962,11 @@ msgid "An image weighs about {weight}, from {} photo of the drive."
 msgid_plural "An image weighs about {weight} on average, from {} photos of the drive."
 msgstr[0] "Een afbeelding is ongeveer {weight}, op basis van {} foto van de schijf."
 msgstr[1] "Een afbeelding is gemiddeld ongeveer {weight}, op basis van {} foto’s van de schijf."
+
+msgid "{} photo to bring"
+msgid_plural "{} photos to bring"
+msgstr[0] "{} foto over te brengen"
+msgstr[1] "{} foto’s over te brengen"
 
 msgid "file to take"
 msgid_plural "files to take"

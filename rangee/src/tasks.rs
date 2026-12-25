@@ -28,7 +28,9 @@ use rangee_core::import::{
 use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::read_thumbnail;
-use rangee_core::other_library::{bring, count_brought, look_at, trash_brought};
+use rangee_core::other_library::{
+    Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes, trash_brought,
+};
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Files, Service, publish};
 use rangee_core::quality::{Looking, erase, fill, fill_among};
@@ -252,6 +254,129 @@ pub fn spawn_look_at_other(sender: Sender<Message>, here: PathBuf, there: PathBu
                 result,
             },
         );
+    });
+}
+
+/// Counts the photos of the library at `there` that the one at `here` knows
+/// nothing of, then those it holds and lacks something of. Nothing is
+/// written.
+pub fn spawn_count_to_bring(sender: Sender<Message>, here: PathBuf, there: PathBuf, round: u64) {
+    thread::spawn(move || {
+        let result = look_at(&here, &there)
+            .map(|albums| {
+                let photos = || albums.iter().flat_map(|album| &album.photos);
+                (
+                    photos().filter(|photo| photo.fate == Fate::New).count(),
+                    photos()
+                        .filter(|photo| photo.fate != Fate::New && photo.brings_something())
+                        .count(),
+                )
+            })
+            .map_err(|error| error.to_string());
+        post(
+            &sender,
+            Message::CountedToBring {
+                root: there,
+                round,
+                result,
+            },
+        );
+    });
+}
+
+/// Looks at what emptying the trashes of the library at `there` would
+/// delete, and counts its photos that are not in a trash.
+pub fn spawn_look_at_trashes(sender: Sender<Message>, here: PathBuf, there: PathBuf) {
+    thread::spawn(move || {
+        let look = || {
+            let kept = look_at(&here, &there)?
+                .iter()
+                .map(|album| album.photos.len())
+                .sum();
+            Ok((look_at_trashes(&here, &there)?, kept))
+        };
+        let result = look().map_err(|error: rangee_core::Error| error.to_string());
+        post(
+            &sender,
+            Message::TrashesLookedAt {
+                here,
+                there,
+                result,
+            },
+        );
+    });
+}
+
+/// Deletes from the trashes of the library at `there` the photos that are
+/// on the one at `here`, `bytes` in all to read there, and those thrown away
+/// when asked.
+pub fn spawn_empty_brought(
+    sender: Sender<Message>,
+    task: u64,
+    here: PathBuf,
+    there: PathBuf,
+    thrown_away: bool,
+    bytes: u64,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        // Counted twice, as the pace expects of what is copied.
+        let mut pace = Pace::new(2 * bytes);
+        let reading = tr("Reading the photos of the active drive");
+        let done = empty_brought(
+            &here,
+            &there,
+            thrown_away,
+            &rangee_core::now_utc(),
+            &cancel,
+            &mut |bytes| {
+                if let Some((fraction, text)) = pace.passed(2 * bytes, &reading) {
+                    post(
+                        &sender,
+                        Message::Progress {
+                            task,
+                            fraction,
+                            text,
+                        },
+                    );
+                }
+            },
+        );
+        // What the cards say of that drive is no longer true, also when it
+        // failed on the way.
+        post(&sender, Message::LibraryChanged);
+        let done = match done {
+            Ok(done) => done,
+            Err(error) => {
+                let summary = format!("{}: {error}", tr("The drive was not emptied"));
+                return finish(&sender, task, summary, true);
+            }
+        };
+        for photo in &done.staying {
+            post(
+                &sender,
+                Message::Log(format!(
+                    "{} {}/{}",
+                    tr("NOT deleted:"),
+                    photo.folder,
+                    photo.stem
+                )),
+            );
+        }
+        let mut parts = Vec::new();
+        if done.stopped {
+            parts.push(tr("Stopped"));
+        }
+        parts.push(crate::window::emptied_summary(
+            done.photos,
+            &gtk::glib::format_size(done.bytes),
+        ));
+        parts.extend(crate::empty_window::staying(&done));
+        let damaged = done
+            .staying
+            .iter()
+            .any(|photo| photo.why == Stays::DamagedHere);
+        finish(&sender, task, parts.join(" — "), damaged);
     });
 }
 

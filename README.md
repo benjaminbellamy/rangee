@@ -97,6 +97,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   sync when you ask.
 - Brings the photos of a trip from the laptop to the main drive, only what
   is new, with all that was said and done of them.
+- Empties the laptop for the next trip, once each photo is proven to be on the
+  main drive, and remembers what it held.
 - Verifies the drive and reports on its health.
 
 The interface is in English, French, Spanish, German, Italian and Dutch.

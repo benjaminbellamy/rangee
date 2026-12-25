@@ -3,6 +3,7 @@ mod bring_window;
 mod button_face;
 mod compare;
 mod darktable;
+mod empty_window;
 mod faces_page;
 mod film_frames;
 mod filter_panel;

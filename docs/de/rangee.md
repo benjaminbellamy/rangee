@@ -216,6 +216,28 @@ Was geholt wird, und wie:
   mit allem, was dazugehört, auf dem Hauptlaufwerk sind, können in den
   Papierkorb des Laptops kommen, aus dem sie zurückgeholt werden können.
 
+### Den Laptop für die nächste Reise leeren
+
+Sind die Fotos auf dem Hauptlaufwerk und im Papierkorb des Laptops, lässt
+sich der Laptop in einem Zug leeren. Das Hauptlaufwerk muss angeschlossen
+und aktiv sein: Dort werden die Fotos zuerst geprüft.
+
+- Öffnen Sie auf der Karte des Laptop-Laufwerks **Mehr**, dann **Dieses
+  Laufwerk für die nächste Reise leeren…**. Ein Fenster sagt, wie viele
+  Fotos gelöscht würden und wie viel Platz das schafft, und fragt zuerst.
+- Gelöscht werden nur Fotos im Papierkorb, und erst nachdem jede Datei ihrer
+  Kopie auf dem Hauptlaufwerk gelesen und als gleich befunden wurde. Ein
+  Foto, dessen Kopie fehlt oder beschädigt ist, bleibt, ebenso eines, das
+  seitdem auf dem Laptop geändert wurde. Das **Protokoll** nennt sie.
+- Fotos, die Sie auf der Reise weggeworfen haben, kamen nie auf das
+  Hauptlaufwerk. Ein Kästchen, zunächst nicht angekreuzt, löscht auch sie.
+- Ein Album ohne Fotos kommt in den Papierkorb des Laufwerks.
+- Der Laptop merkt sich die so gelöschten Fotos. Sind sie bei der nächsten
+  Reise noch auf der Karte, zeigt die Importseite sie als schon importiert.
+
+Die Karte des Laptop-Laufwerks sagt, wie viele seiner Fotos nicht auf dem
+aktiven Laufwerk sind.
+
 ## Importieren
 
 ### Von einer Karte oder aus einem Ordner

@@ -7,13 +7,16 @@
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::sync_channel;
+use std::thread;
 use std::time::Duration;
 
 use base64::Engine;
 use serde_json::{Value, json};
 
 use crate::albums::Change;
-use crate::folder_db::FolderDb;
+use crate::folder_db::{FileRecord, FolderDb};
+use crate::keyword_list::listed;
 use crate::keyword_tree::{Branch, KeywordTree};
 use crate::quality::{Measures, alike_groups};
 use crate::thumbs::{encoded_small, picture_within};
@@ -29,7 +32,11 @@ const EDGE: u32 = 1024;
 /// question.
 const TIMEOUT: Duration = Duration::from_secs(600);
 const LISTING_TIMEOUT: Duration = Duration::from_secs(10);
-const MOST_KEYWORDS: usize = 10;
+const MOST_KEYWORDS: usize = 12;
+/// The longest caption and the longest keyword a model may write, in
+/// characters: one that starts to repeat itself does not stop by itself.
+const LONGEST_CAPTION: usize = 300;
+const LONGEST_KEYWORD: usize = 30;
 /// How long Ollama keeps the model ready after a photo: loading it again
 /// takes longer than describing a photo, and photos are also asked about
 /// one at a time, minutes apart.
@@ -38,9 +45,16 @@ const KEPT_READY: &str = "30m";
 /// tokens: both are short, and a model with less room fits more of itself
 /// on the graphics card, where it is several times faster.
 const ROOM: u32 = 2048;
-/// The most the model may answer, in tokens: a sentence and ten keywords
-/// take less than half of it, and a model that rambles is cut short.
+/// The most the model may answer, in tokens: a sentence and twelve
+/// keywords take about half of it, and a model that rambles is cut short.
 const LONGEST_ANSWER: u32 = 256;
+
+/// The fields of the answer. Their names tell the language as well: told in
+/// the question only, a model answers in English. The keywords come first
+/// (fields are in the order of their names): after a sentence in another
+/// language, a model goes on in it.
+const KEYWORDS_FIELD: &str = "keywords_in_English";
+const CAPTION_FIELD: &str = "sentence_in_";
 
 /// How many keywords the model is asked to sort at once, and the most it
 /// may then answer, in tokens. Asked about more, it puts most of them in
@@ -134,7 +148,8 @@ pub fn filling(
 }
 
 /// The proposal in the answer of Ollama: the text of the model, itself
-/// JSON. Keywords come in lowercase, each once, the first ones only.
+/// JSON. Keywords are words of the list (see [`listed`]), each once: what
+/// it does not have is left out.
 pub fn proposal_in(answer: &Value) -> std::result::Result<Proposal, String> {
     let text = answer["response"]
         .as_str()
@@ -142,15 +157,20 @@ pub fn proposal_in(answer: &Value) -> std::result::Result<Proposal, String> {
     let said: Value = serde_json::from_str(text)
         .map_err(|error| format!("the model did not answer as asked: {error}"))?;
     let mut keywords: Vec<String> = Vec::new();
-    for word in said["keywords"].as_array().into_iter().flatten() {
-        let word = word.as_str().unwrap_or_default().trim().to_lowercase();
-        if !word.is_empty() && !keywords.contains(&word) && keywords.len() < MOST_KEYWORDS {
-            keywords.push(word);
+    for word in said[KEYWORDS_FIELD].as_array().into_iter().flatten() {
+        if let Some(word) = word.as_str().and_then(listed)
+            && !keywords.iter().any(|known| known == word)
+        {
+            keywords.push(word.to_string());
         }
     }
     Ok(Proposal {
-        caption: said["caption"]
-            .as_str()
+        caption: said
+            .as_object()
+            .into_iter()
+            .flatten()
+            .find(|(field, _)| field.starts_with(CAPTION_FIELD))
+            .and_then(|(_, caption)| caption.as_str())
             .unwrap_or_default()
             .trim()
             .to_string(),
@@ -210,8 +230,8 @@ pub struct Describer {
 }
 
 impl Describer {
-    /// `language` is the one the model is asked to write in, by its
-    /// English name.
+    /// `language` is the one the model is asked to write captions in, by
+    /// its English name.
     pub fn new(address: &str, model: &str, language: &str) -> Describer {
         Describer {
             agent: ureq::Agent::config_builder()
@@ -240,11 +260,15 @@ impl Describer {
 
     /// What the model says of a picture, sent as a JPEG.
     fn describe(&self, jpeg: &[u8]) -> Result<std::result::Result<Proposal, String>> {
+        let caption_field = format!("{CAPTION_FIELD}{}", self.language);
         let prompt = format!(
-            "Describe this photograph for a photo library. Answer in {}. Give a caption: one \
-             factual sentence that says what is visible, starting with a capital letter, with no \
-             guess about who the people are and no opinion. Give 5 to 10 keywords, each of one or \
-             two words, each different, naming what is visible.",
+            "Describe this photograph for a photo library. Give 8 to 12 keywords in English from \
+             the Open Images taxonomy, the surest first, in the singular: the exact sport or \
+             activity, the kind of event or place, the kinds of people, the objects and clothes \
+             that are clearly visible, and the kind of photograph, such as portrait or close-up. \
+             One noun each, without its colour or material. No brands. Then give a caption in {}: \
+             one factual sentence that says what is visible, starting with a capital letter, with \
+             no guess about who the people are and no opinion.",
             self.language
         );
         let answer = self.ask(json!({
@@ -259,16 +283,14 @@ impl Describer {
             "format": {
                 "type": "object",
                 "properties": {
-                    "caption": { "type": "string" },
-                    // A model that starts repeating keywords does
-                    // not stop by itself.
-                    "keywords": {
+                    KEYWORDS_FIELD: {
                         "type": "array",
-                        "items": { "type": "string" },
+                        "items": { "type": "string", "maxLength": LONGEST_KEYWORD },
                         "maxItems": MOST_KEYWORDS
-                    }
+                    },
+                    caption_field.as_str(): { "type": "string", "maxLength": LONGEST_CAPTION }
                 },
-                "required": ["caption", "keywords"]
+                "required": [KEYWORDS_FIELD, caption_field]
             }
         }))?;
         Ok(proposal_in(&answer))
@@ -497,6 +519,34 @@ fn sharing(photos: &[Option<&Measures>], limit: Option<u32>) -> Vec<Vec<usize>> 
     together
 }
 
+/// The picture to show a model for a group of photos that share a
+/// description: of the first that gives one, as a JPEG. With it, the files
+/// that could not be read.
+fn picture_of(
+    album_dir: &Path,
+    photos: &[Vec<FileRecord>],
+    group: &[usize],
+) -> Result<(Option<Vec<u8>>, Vec<NotDescribed>)> {
+    let mut unreadable = Vec::new();
+    for file in group.iter().flat_map(|place| &photos[*place]) {
+        let path = album_dir.join(&file.name);
+        match picture_within(&path, EDGE) {
+            Ok(Some(picture)) => {
+                let jpeg =
+                    encoded_small(&picture).map_err(|reason| Error::Picture { path, reason })?;
+                return Ok((Some(jpeg), unreadable));
+            }
+            Ok(None) => {}
+            Err(Error::Picture { reason, .. }) => unreadable.push(NotDescribed {
+                name: file.name.clone(),
+                reason,
+            }),
+            Err(error) => return Err(error),
+        }
+    }
+    Ok((None, unreadable))
+}
+
 /// Asks the model what each of the photos of an album named in `stems`
 /// shows, on the JPEG of each or failing that on its HEIF or raw file,
 /// and writes what it proposes where the photo is open to it: in its XMP
@@ -534,40 +584,36 @@ pub fn describe_photos(
         .collect();
     let mut not_described = Vec::new();
     let mut looked_at = 0;
-    let outcome = (|| {
-        for group in sharing(&measures, describer.alike_limit) {
+    let groups = sharing(&measures, describer.alike_limit);
+    // The next picture is made ready while the model looks at this one. No
+    // more than one waits: it is handed over, not stored.
+    let (ready, pictures) = sync_channel(0);
+    let outcome = thread::scope(|scope| {
+        let (photos, groups) = (&photos, &groups);
+        scope.spawn(move || {
+            for group in groups {
+                // Nobody waits for the pictures any more: it ended early.
+                if ready.send(picture_of(album_dir, photos, group)).is_err() {
+                    return;
+                }
+            }
+        });
+        // Taken in here, to be let go when this ends: the thread that makes
+        // the pictures then ends too.
+        let pictures = pictures;
+        for (group, picture) in groups.iter().zip(pictures.iter()) {
             if cancel.load(Ordering::Relaxed) {
                 break;
             }
-            let mut jpeg = None;
-            'photos: for place in &group {
-                for file in &photos[*place] {
-                    let path = album_dir.join(&file.name);
-                    match picture_within(&path, EDGE) {
-                        Ok(Some(picture)) => {
-                            jpeg =
-                                Some(encoded_small(&picture).map_err(|reason| Error::Picture {
-                                    path: path.clone(),
-                                    reason,
-                                })?);
-                            break 'photos;
-                        }
-                        Ok(None) => {}
-                        Err(Error::Picture { reason, .. }) => not_described.push(NotDescribed {
-                            name: file.name.clone(),
-                            reason,
-                        }),
-                        Err(error) => return Err(error),
-                    }
-                }
-            }
+            let (jpeg, unreadable) = picture?;
+            not_described.extend(unreadable);
             let proposal = match &jpeg {
                 Some(jpeg) => describer.describe(jpeg)?,
                 // Nothing to show a model: remembered, not to try again.
                 None => Ok(Proposal::default()),
             };
             for place in group {
-                let stem = &photos[place][0].stem;
+                let stem = &photos[*place][0].stem;
                 match &proposal {
                     Ok(proposal) => {
                         // Read once the model answered, which takes a
@@ -593,7 +639,7 @@ pub fn describe_photos(
             }
         }
         Ok(())
-    })();
+    });
     // The album says more than it did, also when it stopped on an error:
     // the master is to read it again.
     if looked_at > 0 {
@@ -734,16 +780,13 @@ mod tests {
     }
 
     #[test]
-    fn the_keywords_of_a_model_are_cleaned() {
-        let answer = json!({ "response": r#"{ "caption": " two women at a table ",
-            "keywords": ["Women", "table", "women", " ", "room", "TABLE", "a", "b", "c", "d",
-                         "e", "f", "g", "h"] }"# });
+    fn the_keywords_of_a_model_are_words_of_the_list_each_once() {
+        let answer = json!({ "response": r#"{ "sentence_in_French": " two women at a table ",
+            "keywords_in_English": ["Women", "table", "woman", " ", "lanyard", "TABLES", "wooden floor",
+                         "floor"] }"# });
         let proposal = proposal_in(&answer).unwrap();
         assert_eq!(proposal.caption, "two women at a table");
-        assert_eq!(
-            proposal.keywords,
-            ["women", "table", "room", "a", "b", "c", "d", "e", "f", "g"]
-        );
+        assert_eq!(proposal.keywords, ["woman", "table", "floor"]);
     }
 
     #[test]

@@ -95,8 +95,7 @@ fn stems(names: &[&str]) -> Vec<String> {
     names.iter().map(|name| name.to_string()).collect()
 }
 
-const SAYS: &str =
-    r#"{"caption": "Two women at a table.", "keywords": ["Women", "table", "women"]}"#;
+const SAYS: &str = r#"{"sentence_in_French": "Two women at a table.", "keywords_in_English": ["Women", "table", "women"]}"#;
 
 #[test]
 fn a_model_fills_what_is_empty_and_leaves_what_was_typed() {
@@ -131,10 +130,10 @@ fn a_model_fills_what_is_empty_and_leaves_what_was_typed() {
     let said = |stem: &str| read_sidecar(&album.join(sidecar_name(stem))).unwrap();
     let first = said("DSCF0001").unwrap();
     assert_eq!(first.caption, "Two women at a table.");
-    assert_eq!(first.keywords, ["women", "table"]);
+    assert_eq!(first.keywords, ["woman", "table"]);
     let second = said("DSCF0002").unwrap();
     assert_eq!(second.caption, "Lunch with Sarah");
-    assert_eq!(second.keywords, ["women", "table"]);
+    assert_eq!(second.keywords, ["woman", "table"]);
     assert_eq!(said("DSCF0003"), None);
     let album_path = "2026/2026-08 Shoot".to_string();
     assert_eq!(
@@ -163,7 +162,13 @@ fn a_model_fills_what_is_empty_and_leaves_what_was_typed() {
         sent["prompt"]
             .as_str()
             .unwrap()
-            .contains("Answer in French.")
+            .contains("a caption in French:")
+    );
+    // The names of the fields tell the languages too, the keywords first.
+    let fields = sent["format"]["properties"].as_object().unwrap();
+    assert_eq!(
+        fields.keys().collect::<Vec<_>>(),
+        ["keywords_in_English", "sentence_in_French"]
     );
     assert!(sent["images"][0].as_str().unwrap().starts_with("/9j/"));
     drop(asked);
@@ -175,7 +180,7 @@ fn a_model_fills_what_is_empty_and_leaves_what_was_typed() {
             &stems(&["DSCF0001"]),
             &Change {
                 caption: Some("Sarah and Lou".to_string()),
-                remove_keywords: stems(&["women", "table"]),
+                remove_keywords: stems(&["woman", "table"]),
                 add_keywords: stems(&["Paris"]),
                 ..Change::default()
             },
@@ -203,7 +208,9 @@ fn another_model_writes_again_what_a_model_wrote() {
         .unwrap()
     };
     describe(&address, "seer:1");
-    let (address, _) = stand_in(r#"{"caption": "A red wall.", "keywords": ["wall", "red"]}"#);
+    let (address, _) = stand_in(
+        r#"{"sentence_in_French": "A red wall.", "keywords_in_English": ["wall", "red"]}"#,
+    );
     describe(&address, "seer:2");
 
     let folder = FolderDb::open_or_create(&album).unwrap();
@@ -237,7 +244,7 @@ fn photos_wait_for_a_model_until_one_was_asked_or_nothing_is_left_to_fill() {
     );
 
     // A model that says nothing of a photo was asked all the same.
-    let (address, _) = stand_in(r#"{"caption": "", "keywords": []}"#);
+    let (address, _) = stand_in(r#"{"sentence_in_French": "", "keywords_in_English": []}"#);
     describe_photos(
         &album,
         &stems(&["DSCF0001"]),
@@ -382,7 +389,7 @@ fn photos_that_look_alike_share_what_the_model_says_of_one() {
             .unwrap()
             .unwrap();
         assert_eq!(said.caption, "Two women at a table.");
-        assert_eq!(said.keywords, ["women", "table"]);
+        assert_eq!(said.keywords, ["woman", "table"]);
         // Each is known as written by the model, to be written again.
         assert_eq!(folder.described_of(stem).unwrap().unwrap().model, "seer:1");
     }
@@ -455,13 +462,13 @@ fn erasing_takes_away_what_the_model_wrote_and_keeps_what_was_typed() {
     assert!(!album.join(sidecar_name("DSCF0001")).exists());
     assert_eq!(said("DSCF0001").caption, "");
     assert!(said("DSCF0001").keywords.is_empty());
-    assert_eq!(said("DSCF0002").keywords, ["women", "table"]);
+    assert_eq!(said("DSCF0002").keywords, ["woman", "table"]);
 
     erase_described(&album, None).unwrap();
     assert_eq!(said("DSCF0002").caption, "Lunch with Sarah");
     assert!(said("DSCF0002").keywords.is_empty());
     assert_eq!(said("DSCF0003").caption, "");
-    assert_eq!(said("DSCF0003").keywords, ["women", "table", "typed"]);
+    assert_eq!(said("DSCF0003").keywords, ["woman", "table", "typed"]);
     // None is known as described any more: each has a field left empty,
     // which a model may fill again.
     assert!(

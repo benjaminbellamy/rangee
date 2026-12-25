@@ -1139,9 +1139,6 @@ msgstr ""
 msgid "Forward"
 msgstr ""
 
-msgid "History"
-msgstr ""
-
 msgid "Places you have been"
 msgstr ""
 
@@ -1149,9 +1146,6 @@ msgid "Search an album or a date, or type a command"
 msgstr ""
 
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
-msgstr ""
-
-msgid "The drives, and what can be done with them"
 msgstr ""
 
 msgid "Import to working drive"
@@ -1166,12 +1160,6 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
-msgid "The places you kept, and keeping the one shown"
-msgstr ""
-
-msgid "How rangée imports, analyses and shares"
-msgstr ""
-
 msgid "Choose the working drive"
 msgstr ""
 
@@ -1182,9 +1170,6 @@ msgid "About rangée"
 msgstr ""
 
 msgid "Quit"
-msgstr ""
-
-msgid "More"
 msgstr ""
 
 msgid "Verify the drive, documentation, quit"
@@ -1397,7 +1382,7 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
-msgid "What the buttons of the bars and of the drives show"
+msgid "What buttons show. Those of the top bar are always icons"
 msgstr ""
 
 msgid "Language"
@@ -2351,13 +2336,13 @@ msgstr ""
 msgid "Choose the albums it holds"
 msgstr ""
 
+msgid "Make it the active working drive, where imports go"
+msgstr ""
+
 msgid "Bring its photos to the active drive"
 msgstr ""
 
 msgid "Work on it"
-msgstr ""
-
-msgid "Make it the active working drive, where imports go"
 msgstr ""
 
 msgid "Connect to this network folder"
@@ -2427,6 +2412,9 @@ msgid "On: this is the active working drive, where imports go. Turning it off ch
 msgstr ""
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
+msgstr ""
+
+msgid "More"
 msgstr ""
 
 msgid "Everything that can be done with it"

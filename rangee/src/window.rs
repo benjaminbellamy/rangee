@@ -334,7 +334,7 @@ button.importing { color: @accent_color; }
 .album-tag button { min-width: 22px; min-height: 22px; padding: 0; }
 .home-action image { -gtk-icon-size: 22px; }
 .tight { border-spacing: 0; }
-.tight > button.flat, .tight > menubutton.flat > button { min-width: 26px; padding-left: 2px; padding-right: 2px; }
+.tight > button.flat, .tight > overlay > button.flat, .tight > menubutton.flat > button { min-width: 26px; padding-left: 2px; padding-right: 2px; }
 .photo-cell { padding: 0 1px 1px 0; }
 gridview.photos > child { padding: 0; border-radius: 0; }
 gridview.photos > child:selected { background-color: transparent; }
@@ -365,7 +365,6 @@ button.badge.alike { min-height: 0; min-width: 0; }
 /* Words on buttons are to be read, not to stand out: one weight for all. */
 button { font-weight: normal; }
 button.text-button, button.faced, dropdown > button, menubutton > button { padding: 3px 9px; min-height: 22px; }
-.tight > button.flat.faced, .tight > menubutton.flat.faced > button { padding: 3px 7px; }
 .photo-actions { background-color: alpha(currentColor, 0.05); border-radius: 9px; padding: 4px 8px; }
 .badge.viewer-stars { padding: 6px 14px; }
 .badge.viewer-stars image { -gtk-icon-size: 18px; }
@@ -5446,11 +5445,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     header.append(&forward);
     let history = PlaceList::new(&sender, gtk::SelectionMode::None);
     let history_button = gtk::MenuButton::new();
-    button_face::dress_menu(
-        &history_button,
-        "document-open-recent-symbolic",
-        &tr("History"),
-    );
+    history_button.set_icon_name("document-open-recent-symbolic");
     history_button.set_tooltip_text(Some(&tr("Places you have been")));
     history_button.add_css_class("flat");
     history_button.set_popover(Some(&popover_with(&history.list)));
@@ -5473,19 +5468,24 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     suggestions_popover.set_position(gtk::PositionType::Bottom);
     suggestions_popover.set_halign(gtk::Align::Start);
 
-    let home_button = text_button(&sender, tr("Home"), || Message::Go(Place::Home));
-    button_face::dress(&home_button, "go-home-symbolic", &tr("Home"));
-    home_button.add_css_class("flat");
-    home_button.set_tooltip_text(Some(&tr("The drives, and what can be done with them")));
-    header.append(&home_button);
-    let import_button = text_button(&sender, tr("Import"), || Message::Go(Place::Import));
-    button_face::dress(&import_button, "rangee-import-card-symbolic", &tr("Import"));
-    import_button.add_css_class("flat");
-    import_button.set_tooltip_text(Some(&tr("Import to working drive")));
+    header.append(&icon_button(
+        &sender,
+        "go-home-symbolic",
+        tr("Home"),
+        || Message::Go(Place::Home),
+    ));
+    let import_button = icon_button(
+        &sender,
+        "rangee-import-card-symbolic",
+        tr("Import to working drive"),
+        || Message::Go(Place::Import),
+    );
     let import_done = Rc::new(Cell::new(None));
     let import_ring = import_ring(&import_done);
-    header.append(&import_button);
-    header.append(&import_ring);
+    let ringed = gtk::Overlay::new();
+    ringed.set_child(Some(&import_button));
+    ringed.add_overlay(&import_ring);
+    header.append(&ringed);
     header.append(&history_button);
     let bookmark = text_button(&sender, tr("Bookmark this place"), || {
         Message::ToggleBookmark
@@ -5497,12 +5497,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     no_bookmark.set_margin_bottom(12);
     bookmarks.list.set_placeholder(Some(&no_bookmark));
     let bookmarks_button = gtk::MenuButton::new();
-    button_face::dress_menu(
-        &bookmarks_button,
-        "user-bookmarks-symbolic",
-        &tr("Bookmarks"),
-    );
-    bookmarks_button.set_tooltip_text(Some(&tr("The places you kept, and keeping the one shown")));
+    bookmarks_button.set_icon_name("user-bookmarks-symbolic");
+    bookmarks_button.set_tooltip_text(Some(&tr("Bookmarks")));
     bookmarks_button.add_css_class("flat");
     let kept = popover_with(&bookmarks.list);
     let inside = gtk::Box::new(gtk::Orientation::Vertical, 6);
@@ -5514,15 +5510,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     kept.set_child(Some(&inside));
     bookmarks_button.set_popover(Some(&kept));
     header.append(&bookmarks_button);
-    let settings_button = text_button(&sender, tr("Settings"), || Message::Go(Place::Settings));
-    button_face::dress(
-        &settings_button,
+    header.append(&icon_button(
+        &sender,
         "rangee-settings-symbolic",
-        &tr("Settings"),
-    );
-    settings_button.add_css_class("flat");
-    settings_button.set_tooltip_text(Some(&tr("How rangée imports, analyses and shares")));
-    header.append(&settings_button);
+        tr("Settings"),
+        || Message::Go(Place::Settings),
+    ));
 
     let menu_sections: [Vec<MenuEntry>; 2] = [
         vec![
@@ -5554,7 +5547,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     window.insert_action_group("menu", Some(&menu_actions));
     let menu_button = gtk::MenuButton::new();
-    button_face::dress_menu(&menu_button, "open-menu-symbolic", &tr("More"));
+    menu_button.set_icon_name("open-menu-symbolic");
     menu_button.set_tooltip_text(Some(&tr("Verify the drive, documentation, quit")));
     menu_button.add_css_class("flat");
     menu_button.set_menu_model(Some(&menu));
@@ -5736,7 +5729,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     selected_count.add_css_class("accent");
     title_line.append(&selected_count);
     let unselect_button = text_button(&sender, tr("Unselect all"), || Message::SelectNone);
-    unselect_button.add_css_class("flat");
+    button_face::dress(&unselect_button, "edit-clear-symbolic", &tr("Unselect all"));
+    unselect_button.set_valign(gtk::Align::Center);
     unselect_button.set_tooltip_text(Some(&tr("Select no photo (Escape)")));
     unselect_button.set_visible(false);
     title_line.append(&unselect_button);
@@ -6313,7 +6307,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         (
             tr("Buttons"),
-            tr("What the buttons of the bars and of the drives show"),
+            tr("What buttons show. Those of the top bar are always icons"),
             &face_names,
             &FACES,
             settings.button_face(),

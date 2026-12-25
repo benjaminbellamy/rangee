@@ -1145,9 +1145,6 @@ msgstr "Terug"
 msgid "Forward"
 msgstr "Vooruit"
 
-msgid "History"
-msgstr "Geschiedenis"
-
 msgid "Places you have been"
 msgstr "Eerder bezochte plaatsen"
 
@@ -1156,9 +1153,6 @@ msgstr "Zoek een album of een datum, of typ een opdracht"
 
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr "Typ een deel van een albumnaam of een datum om erheen te gaan, of een opdracht, en druk op Enter"
-
-msgid "The drives, and what can be done with them"
-msgstr "De schijven, en wat je ermee kunt doen"
 
 msgid "Import to working drive"
 msgstr "Importeren naar de werkschijf"
@@ -1172,12 +1166,6 @@ msgstr "Geen bladwijzer"
 msgid "Bookmarks"
 msgstr "Bladwijzers"
 
-msgid "The places you kept, and keeping the one shown"
-msgstr "De plaatsen die je bewaarde, en de getoonde bewaren"
-
-msgid "How rangée imports, analyses and shares"
-msgstr "Hoe rangée importeert, analyseert en deelt"
-
 msgid "Choose the working drive"
 msgstr "De werkschijf kiezen"
 
@@ -1189,9 +1177,6 @@ msgstr "Over rangée"
 
 msgid "Quit"
 msgstr "Afsluiten"
-
-msgid "More"
-msgstr "Meer"
 
 msgid "Verify the drive, documentation, quit"
 msgstr "De schijf controleren, documentatie, afsluiten"
@@ -1403,8 +1388,8 @@ msgstr "Licht, donker, of zoals het systeem"
 msgid "Buttons"
 msgstr "Knoppen"
 
-msgid "What the buttons of the bars and of the drives show"
-msgstr "Wat de knoppen van de balken en van de schijven tonen"
+msgid "What buttons show. Those of the top bar are always icons"
+msgstr "Wat knoppen tonen. Die van de bovenste balk zijn altijd pictogrammen"
 
 msgid "Language"
 msgstr "Taal"
@@ -2357,14 +2342,14 @@ msgstr "Synchroniseren met de actieve werkschijf: naar elk brengen wat de andere
 msgid "Choose the albums it holds"
 msgstr "Kiezen welke albums erop staan"
 
+msgid "Make it the active working drive, where imports go"
+msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan"
+
 msgid "Bring its photos to the active drive"
 msgstr "Zijn foto’s naar de actieve schijf brengen"
 
 msgid "Work on it"
 msgstr "Erop werken"
-
-msgid "Make it the active working drive, where imports go"
-msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan"
 
 msgid "Connect to this network folder"
 msgstr "Verbinden met deze netwerkmap"
@@ -2435,8 +2420,11 @@ msgstr "Aan: dit is de actieve werkschijf, waar imports naartoe gaan. Uitzetten 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Zet dit aan om deze schijf als werkschijf te gebruiken, waar imports naartoe gaan."
 
+msgid "More"
+msgstr "Meer"
+
 msgid "Everything that can be done with it"
-msgstr "Alles wat je ermee kunt doen"
+msgstr "Alles wat u ermee kunt doen"
 
 msgid "1 selected"
 msgstr "1 geselecteerd"

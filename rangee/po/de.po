@@ -1145,9 +1145,6 @@ msgstr "Zurück"
 msgid "Forward"
 msgstr "Vor"
 
-msgid "History"
-msgstr "Verlauf"
-
 msgid "Places you have been"
 msgstr "Besuchte Orte"
 
@@ -1156,9 +1153,6 @@ msgstr "Album oder Datum suchen oder Befehl eingeben"
 
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr "Geben Sie einen Teil eines Albumnamens oder ein Datum ein, um dorthin zu gehen, oder einen Befehl, und drücken Sie dann die Eingabetaste"
-
-msgid "The drives, and what can be done with them"
-msgstr "Die Laufwerke, und was man damit tun kann"
 
 msgid "Import to working drive"
 msgstr "Auf das Arbeitslaufwerk importieren"
@@ -1172,12 +1166,6 @@ msgstr "Kein Lesezeichen"
 msgid "Bookmarks"
 msgstr "Lesezeichen"
 
-msgid "The places you kept, and keeping the one shown"
-msgstr "Die gemerkten Orte, und den angezeigten merken"
-
-msgid "How rangée imports, analyses and shares"
-msgstr "Wie rangée importiert, analysiert und teilt"
-
 msgid "Choose the working drive"
 msgstr "Arbeitslaufwerk wählen"
 
@@ -1189,9 +1177,6 @@ msgstr "Info zu rangée"
 
 msgid "Quit"
 msgstr "Beenden"
-
-msgid "More"
-msgstr "Mehr"
 
 msgid "Verify the drive, documentation, quit"
 msgstr "Laufwerk prüfen, Dokumentation, beenden"
@@ -1403,8 +1388,8 @@ msgstr "Hell, dunkel oder wie das System"
 msgid "Buttons"
 msgstr "Schaltflächen"
 
-msgid "What the buttons of the bars and of the drives show"
-msgstr "Was die Schaltflächen der Leisten und der Laufwerke zeigen"
+msgid "What buttons show. Those of the top bar are always icons"
+msgstr "Was Schaltflächen zeigen. Die der oberen Leiste sind immer Symbole"
 
 msgid "Language"
 msgstr "Sprache"
@@ -2357,14 +2342,14 @@ msgstr "Mit dem aktiven Arbeitslaufwerk synchronisieren: jedem bringen, was das 
 msgid "Choose the albums it holds"
 msgstr "Alben wählen, die es enthält"
 
+msgid "Make it the active working drive, where imports go"
+msgstr "Zum aktiven Arbeitslaufwerk machen, wohin importiert wird"
+
 msgid "Bring its photos to the active drive"
 msgstr "Seine Fotos auf das aktive Laufwerk holen"
 
 msgid "Work on it"
 msgstr "Damit arbeiten"
-
-msgid "Make it the active working drive, where imports go"
-msgstr "Zum aktiven Arbeitslaufwerk machen, wohin importiert wird"
 
 msgid "Connect to this network folder"
 msgstr "Mit diesem Netzwerkordner verbinden"
@@ -2434,6 +2419,9 @@ msgstr "An: Dies ist das aktive Arbeitslaufwerk, auf das importiert wird. Aussch
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Schalten Sie dies ein, um dieses Laufwerk als Arbeitslaufwerk zu verwenden, auf das importiert wird."
+
+msgid "More"
+msgstr "Mehr"
 
 msgid "Everything that can be done with it"
 msgstr "Alles, was man damit tun kann"

@@ -1145,9 +1145,6 @@ msgstr "Précédent"
 msgid "Forward"
 msgstr "Suivant"
 
-msgid "History"
-msgstr "Historique"
-
 msgid "Places you have been"
 msgstr "Endroits où vous êtes allé"
 
@@ -1156,9 +1153,6 @@ msgstr "Cherchez un album ou une date, ou tapez une commande"
 
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr "Tapez une partie d’un nom d’album ou une date pour y aller, ou une commande, puis appuyez sur Entrée"
-
-msgid "The drives, and what can be done with them"
-msgstr "Les disques, et ce qu’on peut en faire"
 
 msgid "Import to working drive"
 msgstr "Importer sur le disque de travail"
@@ -1172,12 +1166,6 @@ msgstr "Aucun favori"
 msgid "Bookmarks"
 msgstr "Favoris"
 
-msgid "The places you kept, and keeping the one shown"
-msgstr "Les endroits que vous avez gardés, et garder celui affiché"
-
-msgid "How rangée imports, analyses and shares"
-msgstr "Comment rangée importe, analyse et partage"
-
 msgid "Choose the working drive"
 msgstr "Choisir le disque de travail"
 
@@ -1189,9 +1177,6 @@ msgstr "À propos de rangée"
 
 msgid "Quit"
 msgstr "Quitter"
-
-msgid "More"
-msgstr "Plus"
 
 msgid "Verify the drive, documentation, quit"
 msgstr "Vérifier le disque, documentation, quitter"
@@ -1403,8 +1388,8 @@ msgstr "Clair, sombre, ou comme le système"
 msgid "Buttons"
 msgstr "Boutons"
 
-msgid "What the buttons of the bars and of the drives show"
-msgstr "Ce que montrent les boutons des barres et des disques"
+msgid "What buttons show. Those of the top bar are always icons"
+msgstr "Ce que montrent les boutons. Ceux de la barre du haut sont toujours des icônes"
 
 msgid "Language"
 msgstr "Langue"
@@ -2357,14 +2342,14 @@ msgstr "Synchroniser avec le disque de travail actif : apporter à chacun ce qu
 msgid "Choose the albums it holds"
 msgstr "Choisir les albums qu’il contient"
 
+msgid "Make it the active working drive, where imports go"
+msgstr "En faire le disque de travail actif, où vont les imports"
+
 msgid "Bring its photos to the active drive"
 msgstr "Rapporter ses photos sur le disque actif"
 
 msgid "Work on it"
 msgstr "Travailler dessus"
-
-msgid "Make it the active working drive, where imports go"
-msgstr "En faire le disque de travail actif, où vont les imports"
 
 msgid "Connect to this network folder"
 msgstr "Se connecter à ce dossier réseau"
@@ -2434,6 +2419,9 @@ msgstr "Activé : c’est le disque de travail actif, où vont les imports. Le 
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Activez ceci pour utiliser ce disque comme disque de travail, où vont les imports."
+
+msgid "More"
+msgstr "Plus"
 
 msgid "Everything that can be done with it"
 msgstr "Tout ce qu’on peut en faire"

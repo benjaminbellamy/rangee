@@ -1145,9 +1145,6 @@ msgstr "Indietro"
 msgid "Forward"
 msgstr "Avanti"
 
-msgid "History"
-msgstr "Cronologia"
-
 msgid "Places you have been"
 msgstr "Posti già visitati"
 
@@ -1156,9 +1153,6 @@ msgstr "Cercare un album o una data, o digitare un comando"
 
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr "Digitare parte di un nome di album o una data per andarci, o un comando, quindi premere Invio"
-
-msgid "The drives, and what can be done with them"
-msgstr "Le unità, e cosa se ne può fare"
 
 msgid "Import to working drive"
 msgstr "Importa nell'unità di lavoro"
@@ -1172,12 +1166,6 @@ msgstr "Nessun segnalibro"
 msgid "Bookmarks"
 msgstr "Segnalibri"
 
-msgid "The places you kept, and keeping the one shown"
-msgstr "I posti che hai tenuto, e tenere quello mostrato"
-
-msgid "How rangée imports, analyses and shares"
-msgstr "Come rangée importa, analizza e condivide"
-
 msgid "Choose the working drive"
 msgstr "Scegli l'unità di lavoro"
 
@@ -1189,9 +1177,6 @@ msgstr "Informazioni su rangée"
 
 msgid "Quit"
 msgstr "Esci"
-
-msgid "More"
-msgstr "Altro"
 
 msgid "Verify the drive, documentation, quit"
 msgstr "Verifica l’unità, documentazione, esci"
@@ -1403,8 +1388,8 @@ msgstr "Chiaro, scuro, o come il sistema"
 msgid "Buttons"
 msgstr "Pulsanti"
 
-msgid "What the buttons of the bars and of the drives show"
-msgstr "Cosa mostrano i pulsanti delle barre e delle unità"
+msgid "What buttons show. Those of the top bar are always icons"
+msgstr "Cosa mostrano i pulsanti. Quelli della barra in alto sono sempre icone"
 
 msgid "Language"
 msgstr "Lingua"
@@ -2357,14 +2342,14 @@ msgstr "Sincronizza con l'unità di lavoro attiva: porta a ciascuna ciò che l'a
 msgid "Choose the albums it holds"
 msgstr "Scegli gli album che contiene"
 
+msgid "Make it the active working drive, where imports go"
+msgstr "Rendila l’unità di lavoro attiva, dove vanno le importazioni"
+
 msgid "Bring its photos to the active drive"
 msgstr "Porta le sue foto sull’unità attiva"
 
 msgid "Work on it"
 msgstr "Lavoraci"
-
-msgid "Make it the active working drive, where imports go"
-msgstr "Rendila l’unità di lavoro attiva, dove vanno le importazioni"
 
 msgid "Connect to this network folder"
 msgstr "Connettiti a questa cartella di rete"
@@ -2434,6 +2419,9 @@ msgstr "Attivo: questa è l'unità di lavoro attiva, dove vanno le importazioni.
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Attivare per usare questa unità come unità di lavoro, dove vanno le importazioni."
+
+msgid "More"
+msgstr "Altro"
 
 msgid "Everything that can be done with it"
 msgstr "Tutto ciò che se ne può fare"

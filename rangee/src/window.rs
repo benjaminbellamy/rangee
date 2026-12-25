@@ -13197,13 +13197,13 @@ impl Ui {
         {
             heading.place = Some(Place::People);
         }
-        // The map stands just above the places, whether they are folded
-        // or not.
-        let places = lines
-            .iter()
-            .position(|line| matches!(line.fold, Some((Fold::Category(Section::Places), _))));
-        if let (Some(_), Some(places)) = (&self.map, places) {
-            lines.insert(places, Line::to(tr("Map"), Place::Map, 0));
+        // The page of the places is the map, which shows them all.
+        if self.map.is_some()
+            && let Some(heading) = lines
+                .iter_mut()
+                .find(|line| matches!(line.fold, Some((Fold::Category(Section::Places), _))))
+        {
+            heading.place = Some(Place::Map);
         }
         // And the timeline just above the dates.
         let dates = lines

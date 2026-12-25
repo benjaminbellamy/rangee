@@ -264,10 +264,10 @@ Al salir mientras hay un trabajo en curso, rangée pregunta primero:
 
 ### El panel izquierdo
 
-Muestra la unidad por carpetas, álbumes, fechas, lugares, personas,
-palabras clave y cámaras, además de la Cronología y el Mapa. Un álbum que
-tiene varias carpetas es un árbol: el álbum, y luego sus años, meses y
-días.
+Muestra la unidad por carpetas, álbumes, fechas, lugares, personas, palabras
+clave y cámaras, además de la Cronología. Un clic en **Lugares** abre el
+mapa. Un álbum que tiene varias carpetas es un árbol: el álbum, y luego sus
+años, meses y días.
 
 ### El campo de ubicación
 

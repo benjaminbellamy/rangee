@@ -277,9 +277,9 @@ Wenn Sie beenden, während ein Vorgang läuft, fragt rangée zuerst:
 ### Die linke Seitenleiste
 
 Sie führt das Laufwerk nach Ordnern, Alben, Datum, Orten, Personen,
-Stichwörtern und Kameras auf, dazu die Zeitleiste und die Karte. Ein
-Album mit mehreren Ordnern ist ein Baum: das Album, dann seine Jahre,
-Monate und Tage.
+Stichwörtern und Kameras auf, dazu die Zeitleiste. Ein Klick auf **Orte**
+öffnet die Karte. Ein Album mit mehreren Ordnern ist ein Baum: das Album,
+dann seine Jahre, Monate und Tage.
 
 ### Das Adressfeld
 

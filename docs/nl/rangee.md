@@ -268,8 +268,9 @@ Als u afsluit terwijl een taak loopt, vraagt rangée eerst:
 ### Het linkerpaneel
 
 Het toont de schijf per map, album, datum, plaats, persoon, trefwoord en
-camera, plus de Tijdlijn en de Landkaart. Een album met meerdere mappen is
-een boom: het album, dan de jaren, maanden en dagen ervan.
+camera, plus de Tijdlijn. Een klik op **Plaatsen** opent de landkaart. Een
+album met meerdere mappen is een boom: het album, dan de jaren, maanden en
+dagen ervan.
 
 ### Het locatieveld
 

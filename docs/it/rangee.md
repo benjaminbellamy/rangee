@@ -267,8 +267,8 @@ Se si esce mentre un lavoro è in corso, rangée prima chiede:
 ### Il pannello sinistro
 
 Elenca l'unità per cartelle, album, date, luoghi, persone, parole chiave e
-fotocamere, più la Cronologia e la Mappa. Un album che ha più cartelle è
-un albero: l'album, poi i suoi anni, mesi e giorni.
+fotocamere, più la Cronologia. Un clic su **Luoghi** apre la mappa. Un album
+che ha più cartelle è un albero: l'album, poi i suoi anni, mesi e giorni.
 
 ### Il campo dell'indirizzo
 

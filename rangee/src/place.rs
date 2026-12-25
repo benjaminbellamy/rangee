@@ -92,7 +92,7 @@ impl Section {
             Section::Folders => "folder-symbolic",
             Section::Albums => "folder-pictures-symbolic",
             Section::Dates => "x-office-calendar-symbolic",
-            Section::Places => "web-browser-symbolic",
+            Section::Places => "mark-location-symbolic",
             Section::Keywords => "rangee-keyword-symbolic",
             Section::People => "system-users-symbolic",
             Section::Cameras => "camera-photo-symbolic",

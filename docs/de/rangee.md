@@ -354,6 +354,23 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 - Ein Doppelklick öffnet das Foto: in rangée oder in dem Programm, das in
   den Einstellungen gewählt ist.
 
+### Eine Seite filtern
+
+**Filtern**, in der ersten Zeile über den Fotos, zeigt nur bestimmte Fotos
+der Seite: nach Ihrer Bewertung (so viele Kameras oder mehr, oder keine),
+nach Farbmarkierung, nach Kamera und nach Person. Angeboten werden die
+Kameras und Personen der Seite.
+
+- Ein Foto muss jeder Art von Angabe entsprechen. Von mehreren
+  Markierungen, Kameras oder Personen genügt eine.
+- Der Titel sagt, wie viele Fotos gezeigt werden, etwa „12 von 340 Fotos“.
+  **Filter aufheben** zeigt wieder alle; der Wechsel zu einer anderen Seite
+  ebenso.
+- Ein Foto, das Sie bei aktivem Filter bewerten oder markieren, bleibt da,
+  bis Sie den Filter oder die Seite wechseln.
+- Was auf die ganze Seite wirkt, wie **Analysieren** ohne Auswahl oder der
+  Papierkorb, wirkt nur auf die gezeigten Fotos.
+
 ### Ein einzelnes Foto
 
 Der Betrachter zeigt das Foto so groß wie das Fenster. Die Pfeile führen
@@ -974,8 +991,7 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
-- Die angezeigten Fotos nach Bewertung, Farbmarkierung, Kamera oder Person
-  filtern und Fotos über ihr Menü einem Album hinzufügen.
+- Fotos über ihr Menü einem Album hinzufügen.
 - Eine verschlüsselte Sicherung in einem Online-Speicher.
 - Teilen auf Wikimedia Commons und Pixelfed sowie ein Album hinter einem Link.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu

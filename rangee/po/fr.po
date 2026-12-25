@@ -116,6 +116,72 @@ msgstr "Nommer ces visages"
 msgid "no picture came out of this film"
 msgstr "aucune image n’a pu être tirée de ce film"
 
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "Show only some photos of this page, by rating, label, camera or person"
+msgstr "N’afficher que certaines photos de cette page, par note, étiquette, appareil ou personne"
+
+msgid "Clear the filter"
+msgstr "Enlever le filtre"
+
+msgid "Show every photo of this page again"
+msgstr "Afficher de nouveau toutes les photos de cette page"
+
+msgid "Camera"
+msgstr "Appareil"
+
+msgid "Unknown camera"
+msgstr "Appareil inconnu"
+
+msgid "Show the photos taken with this camera"
+msgstr "Afficher les photos prises avec cet appareil"
+
+msgid "Person"
+msgstr "Personne"
+
+msgid "Your rating"
+msgstr "Votre note"
+
+msgid "Any"
+msgstr "Toutes"
+
+msgid "Whatever your rating"
+msgstr "Quelle que soit votre note"
+
+msgid "None"
+msgstr "Aucune"
+
+msgid "Photos you have not rated"
+msgstr "Les photos que vous n’avez pas notées"
+
+msgid "Photos you gave five cameras"
+msgstr "Les photos auxquelles vous avez donné cinq appareils"
+
+msgid "Colour label"
+msgstr "Étiquette de couleur"
+
+msgid "Red"
+msgstr "Rouge"
+
+msgid "Yellow"
+msgstr "Jaune"
+
+msgid "Green"
+msgstr "Vert"
+
+msgid "Blue"
+msgstr "Bleu"
+
+msgid "Purple"
+msgstr "Violet"
+
+msgid "No label"
+msgstr "Sans étiquette"
+
+msgid "Show the photos without a colour label"
+msgstr "Afficher les photos sans étiquette de couleur"
+
 msgid "Full report"
 msgstr "Rapport complet"
 
@@ -701,21 +767,6 @@ msgstr "Corbeille"
 msgid "In the trash since"
 msgstr "Dans la corbeille depuis"
 
-msgid "Red"
-msgstr "Rouge"
-
-msgid "Yellow"
-msgstr "Jaune"
-
-msgid "Green"
-msgstr "Vert"
-
-msgid "Blue"
-msgstr "Bleu"
-
-msgid "Purple"
-msgstr "Violet"
-
 msgid "Picture folders read: none is ticked"
 msgstr "Dossiers d’images lus : aucun n’est coché"
 
@@ -902,9 +953,6 @@ msgstr "Renommage d’une personne"
 msgid "Unknown lens"
 msgstr "Objectif inconnu"
 
-msgid "Unknown camera"
-msgstr "Appareil inconnu"
-
 msgid "Can borrow"
 msgstr "Peuvent emprunter"
 
@@ -1061,9 +1109,6 @@ msgstr "Écrit par"
 msgid "Stars"
 msgstr "Étoiles"
 
-msgid "Colour label"
-msgstr "Étiquette de couleur"
-
 msgid "Title"
 msgstr "Titre"
 
@@ -1129,9 +1174,6 @@ msgstr "Déclenché"
 
 msgid "Not fired"
 msgstr "Non déclenché"
-
-msgid "Camera"
-msgstr "Appareil"
 
 msgid "Lens"
 msgstr "Objectif"
@@ -1244,9 +1286,6 @@ msgstr "Ajouter à un album"
 msgid "Mark for the trash, or unmark"
 msgstr "Marquer pour la corbeille, ou démarquer"
 
-msgid "Your rating"
-msgstr "Votre note"
-
 msgid "Unselect all"
 msgstr "Tout désélectionner"
 
@@ -1285,12 +1324,6 @@ msgstr "Qualité masquée"
 
 msgid "Quality shown"
 msgstr "Qualité affichée"
-
-msgid "Filter"
-msgstr "Filtrer"
-
-msgid "Planned: show only some photos, by rating, label, camera or person"
-msgstr "Prévu : ne montrer que certaines photos, par note, étiquette, appareil ou personne"
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Montrer les photos sélectionnées, de 2 à 16, côte à côte (C)"
@@ -2483,6 +2516,9 @@ msgstr "Plus"
 msgid "Everything that can be done with it"
 msgstr "Tout ce qu’on peut en faire"
 
+msgid "{shown} of {all}"
+msgstr "{shown} sur {all}"
+
 msgid "1 selected"
 msgstr "1 sélectionnée"
 
@@ -2692,6 +2728,11 @@ msgid "{} left out, in the trash of the active drive"
 msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} laissée de côté, dans la corbeille du disque actif"
 msgstr[1] "{} laissées de côté, dans la corbeille du disque actif"
+
+msgid "Photos you gave {} camera or more"
+msgid_plural "Photos you gave {} cameras or more"
+msgstr[0] "Les photos auxquelles vous avez donné au moins {} appareil"
+msgstr[1] "Les photos auxquelles vous avez donné au moins {} appareils"
 
 msgid "part could not be read"
 msgid_plural "parts could not be read"

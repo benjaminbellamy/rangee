@@ -116,6 +116,72 @@ msgstr "Deze gezichten een naam geven"
 msgid "no picture came out of this film"
 msgstr "uit deze film kon geen beeld worden gehaald"
 
+msgid "Filter"
+msgstr "Filteren"
+
+msgid "Show only some photos of this page, by rating, label, camera or person"
+msgstr "Alleen bepaalde foto’s van deze pagina tonen, op waardering, label, camera of persoon"
+
+msgid "Clear the filter"
+msgstr "Filter wissen"
+
+msgid "Show every photo of this page again"
+msgstr "Alle foto’s van deze pagina weer tonen"
+
+msgid "Camera"
+msgstr "Camera"
+
+msgid "Unknown camera"
+msgstr "Onbekende camera"
+
+msgid "Show the photos taken with this camera"
+msgstr "De foto’s tonen die met deze camera zijn gemaakt"
+
+msgid "Person"
+msgstr "Persoon"
+
+msgid "Your rating"
+msgstr "Uw waardering"
+
+msgid "Any"
+msgstr "Alle"
+
+msgid "Whatever your rating"
+msgstr "Ongeacht uw waardering"
+
+msgid "None"
+msgstr "Geen"
+
+msgid "Photos you have not rated"
+msgstr "Foto’s die u niet hebt gewaardeerd"
+
+msgid "Photos you gave five cameras"
+msgstr "Foto’s die u vijf camera’s hebt gegeven"
+
+msgid "Colour label"
+msgstr "Kleurlabel"
+
+msgid "Red"
+msgstr "Rood"
+
+msgid "Yellow"
+msgstr "Geel"
+
+msgid "Green"
+msgstr "Groen"
+
+msgid "Blue"
+msgstr "Blauw"
+
+msgid "Purple"
+msgstr "Paars"
+
+msgid "No label"
+msgstr "Geen label"
+
+msgid "Show the photos without a colour label"
+msgstr "De foto’s zonder kleurlabel tonen"
+
 msgid "Full report"
 msgstr "Volledig rapport"
 
@@ -701,21 +767,6 @@ msgstr "Prullenbak"
 msgid "In the trash since"
 msgstr "In de prullenbak sinds"
 
-msgid "Red"
-msgstr "Rood"
-
-msgid "Yellow"
-msgstr "Geel"
-
-msgid "Green"
-msgstr "Groen"
-
-msgid "Blue"
-msgstr "Blauw"
-
-msgid "Purple"
-msgstr "Paars"
-
 msgid "Picture folders read: none is ticked"
 msgstr "Gelezen afbeeldingsmappen: er is er geen aangevinkt"
 
@@ -902,9 +953,6 @@ msgstr "Een persoon hernoemen"
 msgid "Unknown lens"
 msgstr "Onbekend objectief"
 
-msgid "Unknown camera"
-msgstr "Onbekende camera"
-
 msgid "Can borrow"
 msgstr "Kunnen lenen"
 
@@ -1061,9 +1109,6 @@ msgstr "Geschreven door"
 msgid "Stars"
 msgstr "Sterren"
 
-msgid "Colour label"
-msgstr "Kleurlabel"
-
 msgid "Title"
 msgstr "Titel"
 
@@ -1129,9 +1174,6 @@ msgstr "Geflitst"
 
 msgid "Not fired"
 msgstr "Niet geflitst"
-
-msgid "Camera"
-msgstr "Camera"
 
 msgid "Lens"
 msgstr "Objectief"
@@ -1244,9 +1286,6 @@ msgstr "Aan een album toevoegen"
 msgid "Mark for the trash, or unmark"
 msgstr "Markeren voor de prullenbak, of markering weghalen"
 
-msgid "Your rating"
-msgstr "Uw waardering"
-
 msgid "Unselect all"
 msgstr "Alles deselecteren"
 
@@ -1285,12 +1324,6 @@ msgstr "Kwaliteit verborgen"
 
 msgid "Quality shown"
 msgstr "Kwaliteit getoond"
-
-msgid "Filter"
-msgstr "Filteren"
-
-msgid "Planned: show only some photos, by rating, label, camera or person"
-msgstr "Gepland: alleen bepaalde foto’s tonen, op waardering, label, camera of persoon"
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "De geselecteerde foto’s, 2 tot 16, naast elkaar tonen (C)"
@@ -2483,6 +2516,9 @@ msgstr "Meer"
 msgid "Everything that can be done with it"
 msgstr "Alles wat u ermee kunt doen"
 
+msgid "{shown} of {all}"
+msgstr "{shown} van {all}"
+
 msgid "1 selected"
 msgstr "1 geselecteerd"
 
@@ -2692,6 +2728,11 @@ msgid "{} left out, in the trash of the active drive"
 msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} overgeslagen, in de prullenbak van de actieve schijf"
 msgstr[1] "{} overgeslagen, in de prullenbak van de actieve schijf"
+
+msgid "Photos you gave {} camera or more"
+msgid_plural "Photos you gave {} cameras or more"
+msgstr[0] "Foto’s die u minstens {} camera hebt gegeven"
+msgstr[1] "Foto’s die u minstens {} camera’s hebt gegeven"
 
 msgid "part could not be read"
 msgid_plural "parts could not be read"

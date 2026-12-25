@@ -319,6 +319,22 @@ one.
 - A double click opens the photo: in rangée, or in the program chosen in
   the settings.
 
+### Filtering a page
+
+**Filter**, on the first line above the photos, shows only some photos of
+the page: by your rating (so many cameras or more, or none), by colour
+label, by camera and by person. The cameras and people offered are those of
+the page.
+
+- A photo must match each kind of thing you ask for. Of several labels,
+  cameras or people, one is enough.
+- The title tells how many photos are shown, such as "12 of 340 photos".
+  **Clear the filter** shows them all again; so does going to another page.
+- A photo you rate or label while the filter is on stays there until you
+  change the filter or the page.
+- What acts on the whole page, such as **Analyse** without a selection or
+  the trash, acts on the photos shown only.
+
 ### One photo
 
 The viewer shows the photo as large as the window. The arrows go to the
@@ -883,8 +899,7 @@ installed.
 
 These are planned and not built:
 
-- Filtering the photos shown by rating, label, camera or person, and adding
-  photos to an album from their menu.
+- Adding photos to an album from their menu.
 - An encrypted backup to online storage.
 - Sharing on Wikimedia Commons and Pixelfed, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

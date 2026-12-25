@@ -341,6 +341,22 @@ di foto si apre velocemente quanto una piccola.
 - Un doppio clic apre la foto: in rangée, o nel programma scelto nelle
   impostazioni.
 
+### Filtrare una pagina
+
+**Filtra**, sulla prima riga sopra le foto, mostra solo alcune foto della
+pagina: per la tua valutazione (tante fotocamere o più, o nessuna), per
+etichetta colore, per fotocamera e per persona. Le fotocamere e le persone
+proposte sono quelle della pagina.
+
+- Una foto deve soddisfare ogni tipo di cosa richiesta. Di più etichette,
+  fotocamere o persone, ne basta una.
+- Il titolo dice quante foto sono mostrate, come «12 di 340 foto». **Togli
+  il filtro** le mostra di nuovo tutte; lo fa anche andare a un'altra pagina.
+- Una foto che valuti o etichetti con il filtro attivo resta lì finché non
+  cambi il filtro o la pagina.
+- Ciò che agisce su tutta la pagina, come **Analizza** senza selezione o il
+  cestino, agisce solo sulle foto mostrate.
+
 ### Una foto
 
 Il visualizzatore mostra la foto grande quanto la finestra. Le frecce
@@ -936,8 +952,7 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
-- Filtrare le foto mostrate per valutazione, etichetta, fotocamera o
-  persona, e aggiungere foto a un album dal loro menù.
+- Aggiungere foto a un album dal loro menù.
 - Un backup cifrato su uno spazio di archiviazione online.
 - La condivisione su Wikimedia Commons e Pixelfed, e un album dietro un
   collegamento.

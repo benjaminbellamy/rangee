@@ -4,6 +4,7 @@ mod compare;
 mod darktable;
 mod faces_page;
 mod film_frames;
+mod filter_panel;
 mod health;
 mod health_window;
 mod keyring;

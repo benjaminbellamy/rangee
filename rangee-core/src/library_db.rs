@@ -2636,6 +2636,35 @@ impl Library {
         self.say_of_faces(&faces, &SaidOfFace::Is(new_name.to_string()), on_face)
     }
 
+    /// What took each photo that says so: the relative path of the album,
+    /// the name of the photo, then the maker and model.
+    pub fn camera_of_photos(&self) -> Result<Vec<(String, String, String)>> {
+        self.photos_with_a_name(
+            "SELECT a.path, h.stem, h.camera FROM how_taken h
+             JOIN albums a ON a.id = h.album_id WHERE h.camera IS NOT NULL",
+        )
+    }
+
+    /// Who was named on the photos: the relative path of the album, the
+    /// name of the photo, then that of the person, one line for each.
+    pub fn people_of_photos(&self) -> Result<Vec<(String, String, String)>> {
+        self.photos_with_a_name(
+            "SELECT DISTINCT a.path, f.stem, f.person FROM faces f
+             JOIN albums a ON a.id = f.album_id WHERE f.person <> '' AND NOT f.ignored",
+        )
+    }
+
+    fn photos_with_a_name(&self, sql: &str) -> Result<Vec<(String, String, String)>> {
+        self.conn
+            .prepare(sql)
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
     /// The photos of the drive whose caption or keywords are still as a
     /// model wrote them: the relative path of the album, the name of the
     /// photo and that of the model.

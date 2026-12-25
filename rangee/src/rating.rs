@@ -186,7 +186,7 @@ impl LabelPicker {
     }
 }
 
-fn label_class(label: Label) -> &'static str {
+pub fn label_class(label: Label) -> &'static str {
     match label {
         Label::Red => "label-red",
         Label::Yellow => "label-yellow",

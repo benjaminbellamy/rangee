@@ -116,6 +116,72 @@ msgstr "Diese Gesichter benennen"
 msgid "no picture came out of this film"
 msgstr "aus diesem Film ließ sich kein Bild gewinnen"
 
+msgid "Filter"
+msgstr "Filtern"
+
+msgid "Show only some photos of this page, by rating, label, camera or person"
+msgstr "Nur bestimmte Fotos dieser Seite zeigen, nach Bewertung, Markierung, Kamera oder Person"
+
+msgid "Clear the filter"
+msgstr "Filter aufheben"
+
+msgid "Show every photo of this page again"
+msgstr "Wieder alle Fotos dieser Seite zeigen"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Unknown camera"
+msgstr "Unbekannte Kamera"
+
+msgid "Show the photos taken with this camera"
+msgstr "Die mit dieser Kamera aufgenommenen Fotos zeigen"
+
+msgid "Person"
+msgstr "Person"
+
+msgid "Your rating"
+msgstr "Ihre Bewertung"
+
+msgid "Any"
+msgstr "Alle"
+
+msgid "Whatever your rating"
+msgstr "Unabhängig von Ihrer Bewertung"
+
+msgid "None"
+msgstr "Keine"
+
+msgid "Photos you have not rated"
+msgstr "Fotos, die Sie nicht bewertet haben"
+
+msgid "Photos you gave five cameras"
+msgstr "Fotos, denen Sie fünf Kameras gegeben haben"
+
+msgid "Colour label"
+msgstr "Farbmarkierung"
+
+msgid "Red"
+msgstr "Rot"
+
+msgid "Yellow"
+msgstr "Gelb"
+
+msgid "Green"
+msgstr "Grün"
+
+msgid "Blue"
+msgstr "Blau"
+
+msgid "Purple"
+msgstr "Violett"
+
+msgid "No label"
+msgstr "Ohne Markierung"
+
+msgid "Show the photos without a colour label"
+msgstr "Die Fotos ohne Farbmarkierung zeigen"
+
 msgid "Full report"
 msgstr "Vollständiger Bericht"
 
@@ -701,21 +767,6 @@ msgstr "Papierkorb"
 msgid "In the trash since"
 msgstr "Im Papierkorb seit"
 
-msgid "Red"
-msgstr "Rot"
-
-msgid "Yellow"
-msgstr "Gelb"
-
-msgid "Green"
-msgstr "Grün"
-
-msgid "Blue"
-msgstr "Blau"
-
-msgid "Purple"
-msgstr "Violett"
-
 msgid "Picture folders read: none is ticked"
 msgstr "Gelesene Bildordner: keiner ist angehakt"
 
@@ -902,9 +953,6 @@ msgstr "Umbenennen einer Person"
 msgid "Unknown lens"
 msgstr "Unbekanntes Objektiv"
 
-msgid "Unknown camera"
-msgstr "Unbekannte Kamera"
-
 msgid "Can borrow"
 msgstr "Übernahme möglich"
 
@@ -1061,9 +1109,6 @@ msgstr "Geschrieben von"
 msgid "Stars"
 msgstr "Sterne"
 
-msgid "Colour label"
-msgstr "Farbmarkierung"
-
 msgid "Title"
 msgstr "Titel"
 
@@ -1129,9 +1174,6 @@ msgstr "Ausgelöst"
 
 msgid "Not fired"
 msgstr "Nicht ausgelöst"
-
-msgid "Camera"
-msgstr "Kamera"
 
 msgid "Lens"
 msgstr "Objektiv"
@@ -1244,9 +1286,6 @@ msgstr "Zu einem Album hinzufügen"
 msgid "Mark for the trash, or unmark"
 msgstr "Für den Papierkorb markieren oder Markierung aufheben"
 
-msgid "Your rating"
-msgstr "Ihre Bewertung"
-
 msgid "Unselect all"
 msgstr "Auswahl aufheben"
 
@@ -1285,12 +1324,6 @@ msgstr "Qualität verborgen"
 
 msgid "Quality shown"
 msgstr "Qualität angezeigt"
-
-msgid "Filter"
-msgstr "Filtern"
-
-msgid "Planned: show only some photos, by rating, label, camera or person"
-msgstr "Geplant: nur bestimmte Fotos zeigen, nach Bewertung, Markierung, Kamera oder Person"
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Die ausgewählten Fotos, 2 bis 16, nebeneinander zeigen (C)"
@@ -2483,6 +2516,9 @@ msgstr "Mehr"
 msgid "Everything that can be done with it"
 msgstr "Alles, was man damit tun kann"
 
+msgid "{shown} of {all}"
+msgstr "{shown} von {all}"
+
 msgid "1 selected"
 msgstr "1 ausgewählt"
 
@@ -2692,6 +2728,11 @@ msgid "{} left out, in the trash of the active drive"
 msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} ausgelassen, im Papierkorb des aktiven Laufwerks"
 msgstr[1] "{} ausgelassen, im Papierkorb des aktiven Laufwerks"
+
+msgid "Photos you gave {} camera or more"
+msgid_plural "Photos you gave {} cameras or more"
+msgstr[0] "Fotos, denen Sie mindestens {} Kamera gegeben haben"
+msgstr[1] "Fotos, denen Sie mindestens {} Kameras gegeben haben"
 
 msgid "part could not be read"
 msgid_plural "parts could not be read"

@@ -10,6 +10,7 @@ pub mod device;
 pub mod error;
 pub mod faces;
 pub mod film;
+pub mod filter;
 pub mod folder_db;
 pub mod glance;
 pub mod gone;

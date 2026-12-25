@@ -116,6 +116,72 @@ msgstr "Nombrar estas caras"
 msgid "no picture came out of this film"
 msgstr "no se pudo sacar ninguna imagen de este vídeo"
 
+msgid "Filter"
+msgstr "Filtrar"
+
+msgid "Show only some photos of this page, by rating, label, camera or person"
+msgstr "Mostrar solo algunas fotos de esta página, por puntuación, etiqueta, cámara o persona"
+
+msgid "Clear the filter"
+msgstr "Quitar el filtro"
+
+msgid "Show every photo of this page again"
+msgstr "Mostrar de nuevo todas las fotos de esta página"
+
+msgid "Camera"
+msgstr "Cámara"
+
+msgid "Unknown camera"
+msgstr "Cámara desconocida"
+
+msgid "Show the photos taken with this camera"
+msgstr "Mostrar las fotos hechas con esta cámara"
+
+msgid "Person"
+msgstr "Persona"
+
+msgid "Your rating"
+msgstr "Tu puntuación"
+
+msgid "Any"
+msgstr "Todas"
+
+msgid "Whatever your rating"
+msgstr "Sea cual sea tu puntuación"
+
+msgid "None"
+msgstr "Ninguna"
+
+msgid "Photos you have not rated"
+msgstr "Las fotos que no has puntuado"
+
+msgid "Photos you gave five cameras"
+msgstr "Las fotos a las que diste cinco cámaras"
+
+msgid "Colour label"
+msgstr "Etiqueta de color"
+
+msgid "Red"
+msgstr "Rojo"
+
+msgid "Yellow"
+msgstr "Amarillo"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Blue"
+msgstr "Azul"
+
+msgid "Purple"
+msgstr "Morado"
+
+msgid "No label"
+msgstr "Sin etiqueta"
+
+msgid "Show the photos without a colour label"
+msgstr "Mostrar las fotos sin etiqueta de color"
+
 msgid "Full report"
 msgstr "Informe completo"
 
@@ -701,21 +767,6 @@ msgstr "Papelera"
 msgid "In the trash since"
 msgstr "En la papelera desde"
 
-msgid "Red"
-msgstr "Rojo"
-
-msgid "Yellow"
-msgstr "Amarillo"
-
-msgid "Green"
-msgstr "Verde"
-
-msgid "Blue"
-msgstr "Azul"
-
-msgid "Purple"
-msgstr "Morado"
-
 msgid "Picture folders read: none is ticked"
 msgstr "Carpetas de imágenes leídas: ninguna está marcada"
 
@@ -902,9 +953,6 @@ msgstr "Cambio de nombre de una persona"
 msgid "Unknown lens"
 msgstr "Objetivo desconocido"
 
-msgid "Unknown camera"
-msgstr "Cámara desconocida"
-
 msgid "Can borrow"
 msgstr "Pueden tomar una prestada"
 
@@ -1061,9 +1109,6 @@ msgstr "Escrito por"
 msgid "Stars"
 msgstr "Estrellas"
 
-msgid "Colour label"
-msgstr "Etiqueta de color"
-
 msgid "Title"
 msgstr "Título"
 
@@ -1129,9 +1174,6 @@ msgstr "Disparado"
 
 msgid "Not fired"
 msgstr "No disparado"
-
-msgid "Camera"
-msgstr "Cámara"
 
 msgid "Lens"
 msgstr "Objetivo"
@@ -1244,9 +1286,6 @@ msgstr "Añadir a un álbum"
 msgid "Mark for the trash, or unmark"
 msgstr "Marcar para la papelera, o desmarcar"
 
-msgid "Your rating"
-msgstr "Tu puntuación"
-
 msgid "Unselect all"
 msgstr "Deseleccionar todo"
 
@@ -1285,12 +1324,6 @@ msgstr "Calidad oculta"
 
 msgid "Quality shown"
 msgstr "Calidad visible"
-
-msgid "Filter"
-msgstr "Filtrar"
-
-msgid "Planned: show only some photos, by rating, label, camera or person"
-msgstr "Previsto: mostrar solo algunas fotos, por puntuación, etiqueta, cámara o persona"
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Mostrar las fotos seleccionadas, de 2 a 16, una al lado de la otra (C)"
@@ -2483,6 +2516,9 @@ msgstr "Más"
 msgid "Everything that can be done with it"
 msgstr "Todo lo que se puede hacer con él"
 
+msgid "{shown} of {all}"
+msgstr "{shown} de {all}"
+
 msgid "1 selected"
 msgstr "1 seleccionada"
 
@@ -2692,6 +2728,11 @@ msgid "{} left out, in the trash of the active drive"
 msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} omitida, en la papelera de la unidad activa"
 msgstr[1] "{} omitidas, en la papelera de la unidad activa"
+
+msgid "Photos you gave {} camera or more"
+msgid_plural "Photos you gave {} cameras or more"
+msgstr[0] "Las fotos a las que diste al menos {} cámara"
+msgstr[1] "Las fotos a las que diste al menos {} cámaras"
 
 msgid "part could not be read"
 msgid_plural "parts could not be read"

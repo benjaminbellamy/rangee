@@ -1980,11 +1980,11 @@ pub enum TrashJob {
         /// The task that shows it, when the photos are many.
         shown: Option<AnnotateTask>,
     },
-    /// Move the marked photos of folders to their trash.
+    /// Move these photos, by folder, to its trash.
     Trash {
         task: u64,
         root: PathBuf,
-        folders: Vec<String>,
+        by_folder: Vec<(String, Vec<String>)>,
     },
     /// Put photos back from the trash of their folder.
     Restore {
@@ -2190,14 +2190,17 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                 TrashJob::Trash {
                     task,
                     root,
-                    folders,
+                    by_folder,
                 } => {
                     let trashing = || -> rangee_core::Result<(usize, Vec<String>)> {
                         let mut library = Library::open_or_create(&root)?;
                         let (mut moved, mut kept) = (0, Vec::new());
-                        for folder in &folders {
-                            let report = library
-                                .trash_marked(&folder_named(folder)?, &rangee_core::now_utc())?;
+                        for (folder, stems) in &by_folder {
+                            let report = library.trash_photos(
+                                &folder_named(folder)?,
+                                stems,
+                                &rangee_core::now_utc(),
+                            )?;
                             moved += report.moved;
                             kept.extend(report.kept);
                         }

@@ -4649,6 +4649,21 @@ fn photos_are_found_by_what_took_them_and_cameras_are_counted() {
                 lens("samsung SM-S926U1", None),
             ]
         );
+        let taken_with: Vec<(String, String)> = library
+            .camera_of_photos()
+            .unwrap()
+            .into_iter()
+            .map(|(_, stem, camera)| (stem, camera))
+            .collect();
+        assert_eq!(
+            taken_with,
+            [
+                ("A", "FUJIFILM X-T3"),
+                ("B", "FUJIFILM X-T30"),
+                ("C", "samsung SM-S926U1"),
+            ]
+            .map(|(stem, camera)| (stem.to_string(), camera.to_string()))
+        );
         assert_eq!(found(library, "iso:200"), ["A"]);
         assert_eq!(found(library, "iso:200+"), ["A", "B"]);
         assert_eq!(found(library, "iso:0-200"), ["A", "C"]);

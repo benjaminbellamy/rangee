@@ -341,6 +341,23 @@ photos s’ouvre aussi vite qu’un petit.
 - Un double clic ouvre la photo : dans rangée, ou dans le programme choisi
   dans les paramètres.
 
+### Filtrer une page
+
+**Filtrer**, sur la première ligne au-dessus des photos, ne montre que
+certaines photos de la page : par votre note (tant d’appareils ou plus, ou
+aucune), par étiquette de couleur, par appareil et par personne. Les
+appareils et les personnes proposés sont ceux de la page.
+
+- Une photo doit répondre à chaque sorte de chose demandée. De plusieurs
+  étiquettes, appareils ou personnes, un seul suffit.
+- Le titre dit combien de photos sont affichées, comme « 12 sur 340
+  photos ». **Enlever le filtre** les montre toutes de nouveau ; aller à une
+  autre page aussi.
+- Une photo que vous notez ou étiquetez pendant que le filtre est en place
+  reste là jusqu’à ce que vous changiez le filtre ou la page.
+- Ce qui agit sur toute la page, comme **Analyser** sans sélection ou la
+  corbeille, n’agit que sur les photos affichées.
+
 ### Une photo
 
 La visionneuse montre la photo aussi grande que la fenêtre. Les flèches vont à
@@ -945,8 +962,7 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
-- Filtrer les photos affichées par note, étiquette, appareil ou personne,
-  et ajouter des photos à un album depuis leur menu.
+- Ajouter des photos à un album depuis leur menu.
 - Une sauvegarde chiffrée vers un stockage en ligne.
 - Le partage sur Wikimedia Commons et Pixelfed, et un album derrière un lien.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

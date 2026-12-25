@@ -110,6 +110,72 @@ msgstr ""
 msgid "no picture came out of this film"
 msgstr ""
 
+msgid "Filter"
+msgstr ""
+
+msgid "Show only some photos of this page, by rating, label, camera or person"
+msgstr ""
+
+msgid "Clear the filter"
+msgstr ""
+
+msgid "Show every photo of this page again"
+msgstr ""
+
+msgid "Camera"
+msgstr ""
+
+msgid "Unknown camera"
+msgstr ""
+
+msgid "Show the photos taken with this camera"
+msgstr ""
+
+msgid "Person"
+msgstr ""
+
+msgid "Your rating"
+msgstr ""
+
+msgid "Any"
+msgstr ""
+
+msgid "Whatever your rating"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Photos you have not rated"
+msgstr ""
+
+msgid "Photos you gave five cameras"
+msgstr ""
+
+msgid "Colour label"
+msgstr ""
+
+msgid "Red"
+msgstr ""
+
+msgid "Yellow"
+msgstr ""
+
+msgid "Green"
+msgstr ""
+
+msgid "Blue"
+msgstr ""
+
+msgid "Purple"
+msgstr ""
+
+msgid "No label"
+msgstr ""
+
+msgid "Show the photos without a colour label"
+msgstr ""
+
 msgid "Full report"
 msgstr ""
 
@@ -695,21 +761,6 @@ msgstr ""
 msgid "In the trash since"
 msgstr ""
 
-msgid "Red"
-msgstr ""
-
-msgid "Yellow"
-msgstr ""
-
-msgid "Green"
-msgstr ""
-
-msgid "Blue"
-msgstr ""
-
-msgid "Purple"
-msgstr ""
-
 msgid "Picture folders read: none is ticked"
 msgstr ""
 
@@ -896,9 +947,6 @@ msgstr ""
 msgid "Unknown lens"
 msgstr ""
 
-msgid "Unknown camera"
-msgstr ""
-
 msgid "Can borrow"
 msgstr ""
 
@@ -1055,9 +1103,6 @@ msgstr ""
 msgid "Stars"
 msgstr ""
 
-msgid "Colour label"
-msgstr ""
-
 msgid "Title"
 msgstr ""
 
@@ -1122,9 +1167,6 @@ msgid "Fired"
 msgstr ""
 
 msgid "Not fired"
-msgstr ""
-
-msgid "Camera"
 msgstr ""
 
 msgid "Lens"
@@ -1238,9 +1280,6 @@ msgstr ""
 msgid "Mark for the trash, or unmark"
 msgstr ""
 
-msgid "Your rating"
-msgstr ""
-
 msgid "Unselect all"
 msgstr ""
 
@@ -1278,12 +1317,6 @@ msgid "Quality hidden"
 msgstr ""
 
 msgid "Quality shown"
-msgstr ""
-
-msgid "Filter"
-msgstr ""
-
-msgid "Planned: show only some photos, by rating, label, camera or person"
 msgstr ""
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
@@ -2477,6 +2510,9 @@ msgstr ""
 msgid "Everything that can be done with it"
 msgstr ""
 
+msgid "{shown} of {all}"
+msgstr ""
+
 msgid "1 selected"
 msgstr ""
 
@@ -2684,6 +2720,11 @@ msgstr[1] ""
 
 msgid "{} left out, in the trash of the active drive"
 msgid_plural "{} left out, in the trash of the active drive"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Photos you gave {} camera or more"
+msgid_plural "Photos you gave {} cameras or more"
 msgstr[0] ""
 msgstr[1] ""
 

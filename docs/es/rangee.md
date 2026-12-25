@@ -339,6 +339,22 @@ de miles de fotos se abre tan rápido como una pequeña.
 - Un doble clic abre la foto: en rangée, o en el programa elegido en la
   configuración.
 
+### Filtrar una página
+
+**Filtrar**, en la primera línea encima de las fotos, muestra solo algunas
+fotos de la página: por tu puntuación (tantas cámaras o más, o ninguna), por
+etiqueta de color, por cámara y por persona. Las cámaras y personas
+propuestas son las de la página.
+
+- Una foto debe cumplir cada tipo de cosa que pides. De varias etiquetas,
+  cámaras o personas, basta una.
+- El título dice cuántas fotos se muestran, como «12 de 340 fotos».
+  **Quitar el filtro** las muestra todas de nuevo; ir a otra página también.
+- Una foto que puntúas o etiquetas con el filtro puesto sigue ahí hasta que
+  cambies el filtro o la página.
+- Lo que actúa sobre toda la página, como **Analizar** sin selección o la
+  papelera, actúa solo sobre las fotos mostradas.
+
 ### Una foto
 
 El visor muestra la foto tan grande como la ventana. Las flechas van a la
@@ -932,8 +948,7 @@ instalado.
 
 Esto está previsto y no está hecho:
 
-- Filtrar las fotos mostradas por puntuación, etiqueta, cámara o persona, y
-  añadir fotos a un álbum desde su menú.
+- Añadir fotos a un álbum desde su menú.
 - Una copia de seguridad cifrada en un almacenamiento en línea.
 - Compartir en Wikimedia Commons y Pixelfed, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.

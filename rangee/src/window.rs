@@ -17,6 +17,7 @@ use gtk::{gdk, gdk_pixbuf, gio, glib};
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
+use rangee_core::filter::Filter;
 use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
 use rangee_core::groups::{ShootingGroup, borrow_positions, group_by_event};
@@ -40,6 +41,7 @@ use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 
 use crate::bring_window;
 use crate::button_face::{self, FACES};
+use crate::filter_panel::{FilterPanel, Offered};
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
@@ -128,20 +130,28 @@ fn day_of(photo: &PhotoRow) -> &str {
 
 /// The photos of the timeline: the first of each day is told its day.
 fn with_days(photos: Vec<PhotoRow>) -> Vec<ListedPhoto> {
-    let mut listed: Vec<ListedPhoto> = Vec::with_capacity(photos.len());
-    for photo in photos {
-        let new_day = listed
-            .last()
-            .is_none_or(|before| day_of(&before.photo) != day_of(&photo));
-        let day = new_day.then(|| day_of(&photo).to_string());
-        listed.push(ListedPhoto {
+    let mut listed: Vec<ListedPhoto> = photos
+        .into_iter()
+        .map(|photo| ListedPhoto {
             photo,
             offer: None,
-            day,
+            day: None,
             alike: None,
-        });
-    }
+        })
+        .collect();
+    tell_days(&mut listed);
     listed
+}
+
+/// Tells the first photo of each day its day, and the others nothing.
+fn tell_days(listed: &mut [ListedPhoto]) {
+    let mut before: Option<String> = None;
+    for photo in listed {
+        let day = day_of(&photo.photo).to_string();
+        let new_day = before.as_ref() != Some(&day);
+        photo.day = new_day.then(|| day.clone());
+        before = Some(day);
+    }
 }
 
 /// How wide photos are shown in a grid `room` wide when `wanted` is asked
@@ -2379,6 +2389,13 @@ struct State {
     /// The groups of photos that look alike shown whole although groups
     /// are folded, each told by its sharpest photo.
     unfolded: HashSet<(String, String)>,
+    /// Which photos are shown of the page at `filtered`; another page
+    /// shows all of its own.
+    filter: Filter,
+    filtered: Option<Place>,
+    /// The photos shown since the filter was chosen: one that is rated or
+    /// labelled stays there, even when it no longer matches.
+    let_through: HashSet<(String, String)>,
     naming_gave_up: bool,
     /// The photo the viewer shows, or is about to.
     viewing: Option<PathBuf>,
@@ -2561,6 +2578,7 @@ pub struct Ui {
     info_round: Arc<AtomicU64>,
     photo_selection: gtk::MultiSelection,
     photos_title: gtk::Label,
+    filter_panel: FilterPanel,
     /// How many photos are selected, when several are.
     selected_count: gtk::Label,
     /// The buttons above the photos that need some selected, and the one
@@ -5814,12 +5832,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         list.connect_selected_notify(move |list| post(&sender, chosen(list.selected() == 1)));
         seeing.append(&list);
     }
-    let filter = gtk::Button::with_label(&format!("{} — {}", tr("Filter"), tr("later")));
-    filter.set_tooltip_text(Some(&tr(
-        "Planned: show only some photos, by rating, label, camera or person",
-    )));
-    filter.set_sensitive(false);
-    seeing.append(&filter);
+    let filter_panel = FilterPanel::new(&sender);
+    // Before it: the panel stays in place under the pointer when it shows.
+    seeing.append(&filter_panel.clear);
+    seeing.append(&filter_panel.button);
     // In the bar at the bottom: it is about the display, not the photos.
     let sizing = gtk::Box::new(gtk::Orientation::Horizontal, 2);
     let small = gtk::Image::from_icon_name("image-x-generic-symbolic");
@@ -7231,6 +7247,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         info_round: Arc::default(),
         photo_selection,
         photos_title,
+        filter_panel,
         selected_count,
         on_selection,
         compare_button,
@@ -7306,6 +7323,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             to_process: Vec::new(),
             publishing: false,
             unfolded: HashSet::new(),
+            filter: Filter::default(),
+            filtered: None,
+            let_through: HashSet::new(),
             naming_gave_up: false,
             preview_room: 0,
             grid_room: 0,
@@ -8079,6 +8099,14 @@ impl Ui {
                 }
                 self.show_current();
             }
+            Message::FilterChosen(filter) => {
+                {
+                    let mut state = self.state.borrow_mut();
+                    state.filter = filter;
+                    state.let_through.clear();
+                }
+                self.show_current();
+            }
             Message::AlikeLimitChosen(limit) => {
                 if limit != self.settings.alike_limit()
                     && let Err(error) = self.settings.set_alike_limit(limit)
@@ -8256,8 +8284,6 @@ impl Ui {
                 self.fill_other_sidecars();
             }
             Message::PhotoSelected => {
-                let selected = selected_text(self.photo_selection.selection().size());
-                self.unselect_button.set_visible(selected.is_some());
                 self.show_selection_tools();
                 self.fill_info();
                 self.show_marks();
@@ -8766,16 +8792,16 @@ impl Ui {
                 }
             }
             Message::TrashMarked => {
-                let (mut folders, mut count) = (Vec::new(), 0);
-                for row in self.listed_rows() {
-                    let listed = row.borrow::<ListedPhoto>();
-                    if listed.photo.marked {
-                        folders.push(listed.photo.album.clone());
-                        count += 1;
-                    }
-                }
-                folders.sort();
-                folders.dedup();
+                // Those shown, and no other: a marked photo that is hidden
+                // is not in the number the button tells.
+                let marked: Vec<(String, String)> = self
+                    .listed_rows()
+                    .iter()
+                    .map(|row| row.borrow::<ListedPhoto>())
+                    .filter(|listed| listed.photo.marked)
+                    .map(|listed| (listed.photo.album.clone(), listed.photo.stem.clone()))
+                    .collect();
+                let count = marked.len() as u32;
                 let Some(root) = self.library_root() else {
                     return;
                 };
@@ -8791,7 +8817,7 @@ impl Ui {
                 self.ask_trash(tasks::TrashJob::Trash {
                     task,
                     root,
-                    folders,
+                    by_folder: by_folder(marked),
                 });
             }
             Message::ShowTrash(album) => {
@@ -13203,6 +13229,7 @@ impl Ui {
     }
 
     fn fill_listed(&self, title: &str, mut photos: Vec<ListedPhoto>) {
+        let by_day = photos.iter().any(|listed| listed.day.is_some());
         let all = photos.len();
         let hidden = self.settings.hide_videos();
         if hidden {
@@ -13216,10 +13243,7 @@ impl Ui {
                 .filter(|listed| is_video(&listed.photo))
                 .count()
         };
-        self.photos_title.set_text(&format!(
-            "{title} — {}",
-            listed_contents((all - videos) as u32, videos as u32, hidden)
-        ));
+        let contents = listed_contents((all - videos) as u32, videos as u32, hidden);
         self.close_viewer();
         // The pictures read for the photos listed until now are dropped;
         // each album is read when the grid comes to show one of its photos.
@@ -13233,6 +13257,20 @@ impl Ui {
             .into_iter()
             .map(|(album, stem, said)| ((album, stem.to_lowercase()), said))
             .collect();
+        let filtering = self.filter(&mut photos);
+        self.photos_title.set_text(&if filtering {
+            format!(
+                "{title} — {}",
+                tr("{shown} of {all}")
+                    .replace("{shown}", &photos.len().to_string())
+                    .replace("{all}", &contents)
+            )
+        } else {
+            format!("{title} — {contents}")
+        });
+        if by_day {
+            tell_days(&mut photos);
+        }
         let own_stars = match self.state.borrow().library.as_ref() {
             Some(library) => self.checked(library.automatic_stars()),
             None => Vec::new(),
@@ -13346,6 +13384,72 @@ impl Ui {
         self.show_day();
     }
 
+    /// Leaves of the photos of a page those the filter lets through, and
+    /// shows in its panel what can be asked for there. Tells whether a
+    /// filter is on.
+    fn filter(&self, photos: &mut Vec<ListedPhoto>) -> bool {
+        let (camera_of, people_of) = match self.state.borrow().library.as_ref() {
+            Some(library) => (
+                self.checked(library.camera_of_photos()),
+                self.checked(library.people_of_photos()),
+            ),
+            None => (Vec::new(), Vec::new()),
+        };
+        let camera_of: HashMap<(String, String), String> = camera_of
+            .into_iter()
+            .map(|(album, stem, camera)| ((album, stem.to_lowercase()), camera))
+            .collect();
+        let mut named: HashMap<(String, String), Vec<String>> = HashMap::new();
+        for (album, stem, person) in people_of {
+            named
+                .entry((album, stem.to_lowercase()))
+                .or_default()
+                .push(person);
+        }
+        let mut state = self.state.borrow_mut();
+        let state = &mut *state;
+        let place = state.history.current();
+        if state.filtered.as_ref() != Some(place) {
+            state.filtered = Some(place.clone());
+            state.filter = Filter::default();
+            state.let_through.clear();
+        }
+        let (mut cameras, mut people) = (HashSet::new(), HashSet::new());
+        for listed in photos.iter() {
+            let key = picture_key(&listed.photo);
+            cameras.insert(camera_of.get(&key).cloned());
+            people.extend(named.get(&key).into_iter().flatten().cloned());
+        }
+        let mut offered = Offered {
+            cameras: cameras.into_iter().collect(),
+            people: people.into_iter().collect(),
+        };
+        // Photos that do not say what took them come last.
+        offered
+            .cameras
+            .sort_by_key(|camera| (camera.is_none(), camera.clone()));
+        offered.people.sort_by_key(|name| name.to_lowercase());
+        self.filter_panel.show(offered, &state.filter);
+        if state.filter.is_empty() {
+            return false;
+        }
+        let (said, nothing) = (self.said.borrow(), Annotations::default());
+        photos.retain(|listed| {
+            let key = picture_key(&listed.photo);
+            let kept = state.let_through.contains(&key)
+                || state.filter.keeps(
+                    said.get(&key).unwrap_or(&nothing),
+                    camera_of.get(&key).map(String::as_str),
+                    named.get(&key).map_or(&[], Vec::as_slice),
+                );
+            if kept {
+                state.let_through.insert(key);
+            }
+            kept
+        });
+        true
+    }
+
     /// Asks for a frame of each film listed of an album that has no small
     /// picture yet: none is made when a film is imported.
     fn want_film_pictures(&self, album: &str) {
@@ -13422,6 +13526,8 @@ impl Ui {
             1 => tr("1 selected"),
             count => format!("{count} {}", tr("selected")),
         });
+        self.unselect_button
+            .set_visible(selected_text(photos.len() as u64).is_some());
         for tool in &self.on_selection {
             tool.set_sensitive(!photos.is_empty());
         }
@@ -17554,6 +17660,25 @@ mod tests {
     }
 
     /// The photos 0001 to 0004 of that album, as a page lists them.
+    #[test]
+    fn a_day_is_told_on_the_first_photo_left_of_it() {
+        let taken = |stem: &str, at: &str| {
+            let mut listed = listed_for_alike(stem, None);
+            listed.photo.taken_at = at.to_string();
+            listed
+        };
+        let mut listed = vec![
+            taken("1", "2026-08-15T10:00:00"),
+            taken("2", "2026-08-15T09:00:00"),
+            taken("3", "2026-08-14T10:00:00"),
+        ];
+        tell_days(&mut listed);
+        listed.remove(0);
+        tell_days(&mut listed);
+        let days: Vec<Option<&str>> = listed.iter().map(|photo| photo.day.as_deref()).collect();
+        assert_eq!(days, [Some("2026-08-15"), Some("2026-08-14")]);
+    }
+
     fn page_for_alike() -> Vec<ListedPhoto> {
         ["0001", "0002", "0003", "0004"]
             .into_iter()

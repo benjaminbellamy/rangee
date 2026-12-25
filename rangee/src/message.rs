@@ -4,6 +4,7 @@
 use std::path::PathBuf;
 
 use async_channel::Sender;
+use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
 use rangee_core::other_library::OtherAlbum;
 use rangee_core::scan::SourceFile;
@@ -624,6 +625,8 @@ pub enum Message {
     FoldAlikeChosen(bool),
     /// Whether videos are left out of what is listed.
     HideVideosChosen(bool),
+    /// Which photos of the page are shown.
+    FilterChosen(Filter),
     /// Whether the grid lays over each photo what was measured of it.
     QualityOnGridChosen(bool),
     /// How many bits the fingerprints of photos that look alike may differ by.

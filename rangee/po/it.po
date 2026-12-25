@@ -116,6 +116,72 @@ msgstr "Assegna un nome a questi volti"
 msgid "no picture came out of this film"
 msgstr "da questo filmato non è stata ricavata alcuna immagine"
 
+msgid "Filter"
+msgstr "Filtra"
+
+msgid "Show only some photos of this page, by rating, label, camera or person"
+msgstr "Mostra solo alcune foto di questa pagina, per valutazione, etichetta, fotocamera o persona"
+
+msgid "Clear the filter"
+msgstr "Togli il filtro"
+
+msgid "Show every photo of this page again"
+msgstr "Mostra di nuovo tutte le foto di questa pagina"
+
+msgid "Camera"
+msgstr "Fotocamera"
+
+msgid "Unknown camera"
+msgstr "Fotocamera sconosciuta"
+
+msgid "Show the photos taken with this camera"
+msgstr "Mostra le foto scattate con questa fotocamera"
+
+msgid "Person"
+msgstr "Persona"
+
+msgid "Your rating"
+msgstr "La tua valutazione"
+
+msgid "Any"
+msgstr "Tutte"
+
+msgid "Whatever your rating"
+msgstr "Qualunque sia la tua valutazione"
+
+msgid "None"
+msgstr "Nessuna"
+
+msgid "Photos you have not rated"
+msgstr "Le foto che non hai valutato"
+
+msgid "Photos you gave five cameras"
+msgstr "Le foto a cui hai dato cinque fotocamere"
+
+msgid "Colour label"
+msgstr "Etichetta colore"
+
+msgid "Red"
+msgstr "Rosso"
+
+msgid "Yellow"
+msgstr "Giallo"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Blue"
+msgstr "Blu"
+
+msgid "Purple"
+msgstr "Viola"
+
+msgid "No label"
+msgstr "Senza etichetta"
+
+msgid "Show the photos without a colour label"
+msgstr "Mostra le foto senza etichetta colore"
+
 msgid "Full report"
 msgstr "Rapporto completo"
 
@@ -701,21 +767,6 @@ msgstr "Cestino"
 msgid "In the trash since"
 msgstr "Nel cestino dal"
 
-msgid "Red"
-msgstr "Rosso"
-
-msgid "Yellow"
-msgstr "Giallo"
-
-msgid "Green"
-msgstr "Verde"
-
-msgid "Blue"
-msgstr "Blu"
-
-msgid "Purple"
-msgstr "Viola"
-
 msgid "Picture folders read: none is ticked"
 msgstr "Cartelle di immagini lette: nessuna è spuntata"
 
@@ -902,9 +953,6 @@ msgstr "Ridenominazione di una persona"
 msgid "Unknown lens"
 msgstr "Obiettivo sconosciuto"
 
-msgid "Unknown camera"
-msgstr "Fotocamera sconosciuta"
-
 msgid "Can borrow"
 msgstr "Possono prenderla in prestito"
 
@@ -1061,9 +1109,6 @@ msgstr "Scritto da"
 msgid "Stars"
 msgstr "Stelle"
 
-msgid "Colour label"
-msgstr "Etichetta colore"
-
 msgid "Title"
 msgstr "Titolo"
 
@@ -1129,9 +1174,6 @@ msgstr "Attivato"
 
 msgid "Not fired"
 msgstr "Non attivato"
-
-msgid "Camera"
-msgstr "Fotocamera"
 
 msgid "Lens"
 msgstr "Obiettivo"
@@ -1244,9 +1286,6 @@ msgstr "Aggiungi a un album"
 msgid "Mark for the trash, or unmark"
 msgstr "Segna per il cestino, o togli il segno"
 
-msgid "Your rating"
-msgstr "La tua valutazione"
-
 msgid "Unselect all"
 msgstr "Deseleziona tutto"
 
@@ -1285,12 +1324,6 @@ msgstr "Qualità nascosta"
 
 msgid "Quality shown"
 msgstr "Qualità mostrata"
-
-msgid "Filter"
-msgstr "Filtra"
-
-msgid "Planned: show only some photos, by rating, label, camera or person"
-msgstr "Previsto: mostrare solo alcune foto, per valutazione, etichetta, fotocamera o persona"
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Mostrare le foto selezionate, da 2 a 16, fianco a fianco (C)"
@@ -2483,6 +2516,9 @@ msgstr "Altro"
 msgid "Everything that can be done with it"
 msgstr "Tutto ciò che se ne può fare"
 
+msgid "{shown} of {all}"
+msgstr "{shown} di {all}"
+
 msgid "1 selected"
 msgstr "1 selezionata"
 
@@ -2692,6 +2728,11 @@ msgid "{} left out, in the trash of the active drive"
 msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} esclusa, nel cestino dell’unità attiva"
 msgstr[1] "{} escluse, nel cestino dell’unità attiva"
+
+msgid "Photos you gave {} camera or more"
+msgid_plural "Photos you gave {} cameras or more"
+msgstr[0] "Le foto a cui hai dato almeno {} fotocamera"
+msgstr[1] "Le foto a cui hai dato almeno {} fotocamere"
 
 msgid "part could not be read"
 msgid_plural "parts could not be read"

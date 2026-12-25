@@ -343,6 +343,22 @@ een kleine.
 - Een dubbelklik opent de foto: in rangée, of in het programma dat in de
   instellingen is gekozen.
 
+### Een pagina filteren
+
+**Filteren**, op de eerste regel boven de foto’s, toont alleen bepaalde
+foto’s van de pagina: op uw waardering (zoveel camera’s of meer, of geen),
+op kleurlabel, op camera en op persoon. De aangeboden camera’s en personen
+zijn die van de pagina.
+
+- Een foto moet aan elk gevraagd soort ding voldoen. Van meerdere labels,
+  camera’s of personen is één genoeg.
+- De titel zegt hoeveel foto’s worden getoond, zoals ‘12 van 340 foto’s’.
+  **Filter wissen** toont ze allemaal weer; naar een andere pagina gaan ook.
+- Een foto die u waardeert of labelt terwijl het filter aan staat, blijft
+  staan totdat u het filter of de pagina wijzigt.
+- Wat op de hele pagina werkt, zoals **Analyseren** zonder selectie of de
+  prullenbak, werkt alleen op de getoonde foto’s.
+
 ### Eén foto
 
 De weergave toont de foto zo groot als het venster. De pijlen gaan naar de
@@ -947,8 +963,7 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
-- De getoonde foto’s filteren op waardering, label, camera of persoon, en
-  foto’s vanuit hun menu aan een album toevoegen.
+- Foto’s vanuit hun menu aan een album toevoegen.
 - Een versleutelde back-up naar online opslag.
 - Delen op Wikimedia Commons en Pixelfed, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.

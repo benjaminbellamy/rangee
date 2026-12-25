@@ -82,7 +82,7 @@ fn day_of(record: &FileRecord, dir: &Path) -> Result<NaiveDate> {
 }
 
 /// The files of each photo together, in the order of the files.
-fn by_photo(files: impl IntoIterator<Item = FileRecord>) -> Vec<Vec<FileRecord>> {
+pub(crate) fn by_photo(files: impl IntoIterator<Item = FileRecord>) -> Vec<Vec<FileRecord>> {
     let mut photos: Vec<Vec<FileRecord>> = Vec::new();
     for file in files {
         match photos
@@ -955,20 +955,34 @@ impl Library {
         Ok(report)
     }
 
-    /// Deletes for good the photos in the trash of a folder. This is the
-    /// only place where rangée deletes photos from the drive.
+    /// Deletes for good the photos in the trash of a folder.
     pub fn empty_trash(&mut self, album: &AlbumTarget) -> Result<Emptied> {
+        self.empty_trash_of(album, &|_| true)
+    }
+
+    /// Deletes for good, from the trash of a folder, the photos whose names
+    /// are among `those`. This is the only place where rangée deletes
+    /// photos from the drive.
+    pub(crate) fn empty_trash_of(
+        &mut self,
+        album: &AlbumTarget,
+        those: &dyn Fn(&str) -> bool,
+    ) -> Result<Emptied> {
         let album_dir = self.existing_album_dir(album)?;
         let trash_dir = album_dir.join(RANGEE_DIR).join(folder_db::TRASH_DIR);
         let mut folder = FolderDb::open_or_create(&album_dir)?;
         let thumbs = ThumbStore::open_or_create(&album_dir)?;
         let mut emptied = Emptied::default();
-        for files in by_photo(folder.trashed()?.into_iter().map(|file| file.record)) {
-            for name in companions(&trash_dir, &files)? {
+        let (going, staying): (Vec<_>, Vec<_>) =
+            by_photo(folder.trashed()?.into_iter().map(|file| file.record))
+                .into_iter()
+                .partition(|files| those(&files[0].stem));
+        for files in &going {
+            for name in companions(&trash_dir, files)? {
                 let path = trash_dir.join(name);
                 fs::remove_file(&path).map_err(Error::io(&path))?;
             }
-            for file in &files {
+            for file in files {
                 let path = trash_dir.join(&file.name);
                 match fs::remove_file(&path) {
                     Ok(()) => emptied.bytes += file.size,
@@ -984,7 +998,14 @@ impl Library {
         // What was kept of these photos goes with them.
         let known = trash_dir.join(RANGEE_DIR);
         if known.is_dir() {
-            fs::remove_dir_all(&known).map_err(Error::io(&known))?;
+            if staying.is_empty() {
+                fs::remove_dir_all(&known).map_err(Error::io(&known))?;
+            } else {
+                let mut kept = FolderDb::open_or_create(&trash_dir)?;
+                for files in &going {
+                    kept.remove_photo(&files[0].stem)?;
+                }
+            }
         }
         // The master knows what the trash holds, to tell a card so.
         self.refresh_album(album)?;

@@ -1,7 +1,8 @@
-//! The files a drive no longer needs to keep because another drive holds
-//! them: those of a laptop, taken on a trip and brought to the main drive.
-//! The list stays at the root of the drive once the photos are gone, so
-//! that they are not taken for new ones when their card is read again.
+//! The files a drive no longer needs to keep: those of a laptop, taken on a
+//! trip, that were brought to the main drive, or thrown away and deleted
+//! when the laptop was emptied. The list stays at the root of the drive once
+//! the photos are gone, so that they are not taken for new ones when their
+//! card is read again.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -94,6 +95,11 @@ fn read(root: &Path) -> Result<Vec<BroughtHome>> {
             })
         })
         .collect()
+}
+
+/// The checksums of the files of the list.
+pub(crate) fn checksums(root: &Path) -> Result<HashSet<String>> {
+    Ok(read(root)?.into_iter().map(|file| file.sha256).collect())
 }
 
 /// Adds files to the list of the drive, but for those it has already.

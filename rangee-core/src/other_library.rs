@@ -26,6 +26,9 @@ use crate::scan::SourceFile;
 use crate::xmp::sidecar_name;
 use crate::{Error, Result, keyword_tree, lens_ratio};
 
+mod emptying;
+pub use emptying::{Emptying, Staying, Stays, empty_brought, look_at_trashes};
+
 /// What this library knows of a photo of the other one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fate {

@@ -21,7 +21,8 @@ use rangee_core::import::ImportEvent;
 use rangee_core::keyword_tree::{self, Branch};
 use rangee_core::library_db::{AlbumTarget, Library};
 use rangee_core::other_library::{
-    Brought, Fate, OtherAlbum, bring, count_brought, look_at, trash_brought,
+    Brought, Emptying, Fate, OtherAlbum, Stays, bring, count_brought, empty_brought, look_at,
+    look_at_trashes, trash_brought,
 };
 use rangee_core::scan::scan_card;
 use rangee_core::sync::start_copy;
@@ -759,4 +760,287 @@ fn a_photo_brought_home_still_looks_imported_once_the_laptop_is_emptied() {
         .unwrap();
     let next = scan_card(&next).unwrap();
     assert!(!library.looks_imported(&next[0]).unwrap());
+}
+
+/// A main drive, and a laptop whose album "Trip" was brought to it, then
+/// moved to the trash there.
+fn brought_and_trashed(dir: &Path, files: &[File]) -> (PathBuf, PathBuf, AlbumTarget) {
+    let trip = target(2026, 8, "Trip");
+    let main = drive(dir, "main", &[]);
+    let laptop = drive(dir, "laptop", &[(&trip, files)]);
+    bring_all(&main, &laptop);
+    trash_brought(&main, &laptop, &named("Trip"), "2026-08-20T10:00:00Z").unwrap();
+    (main, laptop, trip)
+}
+
+fn empty_with(main: &Path, laptop: &Path, thrown_away: bool) -> Emptying {
+    let cancel = AtomicBool::new(false);
+    let when = "2026-08-21T10:00:00Z";
+    empty_brought(main, laptop, thrown_away, when, &cancel, &mut |_| {}).unwrap()
+}
+
+fn empty(main: &Path, laptop: &Path) -> Emptying {
+    empty_with(main, laptop, false)
+}
+
+/// The visible files in the trash of a folder.
+fn in_trash(root: &Path, folder: &str) -> Vec<String> {
+    let db = FolderDb::open_read_only(&root.join(folder)).unwrap();
+    db.trashed()
+        .unwrap()
+        .into_iter()
+        .map(|file| file.record.name)
+        .collect()
+}
+
+fn why(emptying: &Emptying) -> Vec<(&str, Stays)> {
+    emptying
+        .staying
+        .iter()
+        .map(|photo| (photo.stem.as_str(), photo.why))
+        .collect()
+}
+
+#[test]
+fn a_laptop_whose_photos_are_all_home_is_emptied() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, laptop, trip) = brought_and_trashed(
+        dir.path(),
+        &[
+            ("A.JPG", jpeg(AUGUST, b"one")),
+            ("A.RAF", raf(AUGUST, b"one raw")),
+            ("B.JPG", jpeg(AUGUST, b"two")),
+        ],
+    );
+    let folder = trip.relative_path();
+    let before = snapshot(&main);
+    let laptop_before = snapshot(&laptop);
+
+    let found = look_at_trashes(&main, &laptop).unwrap();
+    assert_eq!(snapshot(&laptop), laptop_before);
+    assert_eq!((found.photos, found.staying.len()), (2, 0));
+
+    let done = empty(&main, &laptop);
+    assert_eq!((done.photos, done.bytes), (2, found.bytes));
+    assert!(done.staying.is_empty() && !done.stopped);
+    // Nothing left of the album but its small databases, in the trash.
+    assert!(!laptop.join(&folder).exists());
+    let left: Vec<_> = snapshot(&laptop)
+        .into_iter()
+        .filter(|(path, ..)| {
+            path.extension()
+                .is_some_and(|extension| extension == "JPG" || extension == "RAF")
+        })
+        .collect();
+    assert_eq!(left, []);
+    // The main drive was only read.
+    assert_eq!(snapshot(&main), before);
+    // The card of the trip still holds nothing new.
+    let library = Library::open_or_create(&laptop).unwrap();
+    for file in scan_card(&dir.path().join("laptop-card0")).unwrap() {
+        assert!(library.looks_imported(&file).unwrap(), "{}", file.name);
+    }
+}
+
+#[test]
+fn a_photo_that_is_not_safe_on_the_main_drive_stays_in_the_trash() {
+    let dir = tempfile::tempdir().unwrap();
+    let trip = target(2026, 8, "Trip");
+    let folder = trip.relative_path();
+    let (main, laptop, _) = brought_and_trashed(
+        dir.path(),
+        &[
+            ("A.JPG", jpeg(AUGUST, b"one")),
+            ("B.JPG", jpeg(AUGUST, b"two")),
+            ("C.JPG", jpeg(AUGUST, b"three")),
+            ("D.JPG", jpeg(AUGUST, b"four")),
+            ("E.JPG", jpeg(AUGUST, b"five")),
+        ],
+    );
+    // Thrown away on the trip, never brought.
+    let mut library = Library::open_or_create(&laptop).unwrap();
+    let card_root = card(&dir.path().join("more"), &[("F.JPG", jpeg(AUGUST, b"six"))]);
+    import_card(&mut library, &card_root, &trip);
+    let when = "2026-08-20T11:00:00Z";
+    library
+        .trash_photos(&trip, &["F".to_string()], when)
+        .unwrap();
+    drop(library);
+    let home = main.join(&folder);
+    // Damaged at home, the size kept.
+    let mut damaged = fs::read(home.join("B.JPG")).unwrap();
+    *damaged.last_mut().unwrap() ^= 0xff;
+    fs::write(home.join("B.JPG"), damaged).unwrap();
+    // Lost at home without rangée knowing.
+    fs::remove_file(home.join("C.JPG")).unwrap();
+    // Thrown away at home.
+    Library::open_or_create(&main)
+        .unwrap()
+        .trash_photos(&trip, &["D".to_string()], when)
+        .unwrap();
+    // Edited on the laptop, which the main drive knows nothing of.
+    let trash = laptop.join(&folder).join(".rangee/trash");
+    fs::write(trash.join("E.JPG.xmp"), b"edits").unwrap();
+
+    let done = empty(&main, &laptop);
+
+    assert_eq!(done.photos, 1);
+    let mut stays = why(&done);
+    stays.sort_by_key(|(stem, _)| *stem);
+    assert_eq!(
+        stays,
+        [
+            ("B", Stays::DamagedHere),
+            ("C", Stays::DamagedHere),
+            ("D", Stays::ThrownAway),
+            ("E", Stays::MoreThere),
+            ("F", Stays::ThrownAway),
+        ]
+    );
+    let left = ["B.JPG", "C.JPG", "D.JPG", "E.JPG", "F.JPG"];
+    assert_eq!(in_trash(&laptop, &folder), left);
+    assert!(left.iter().all(|name| trash.join(name).is_file()));
+    assert!(!trash.join("A.JPG").exists());
+    // What stays can still be put back, with the album it is in.
+    let mut library = Library::open_or_create(&laptop).unwrap();
+    let back = library
+        .restore_photos(&trip, &["B".to_string(), "F".to_string()])
+        .unwrap();
+    assert_eq!(back.moved, 2);
+}
+
+#[test]
+fn a_raw_file_lost_at_home_keeps_its_whole_photo_on_the_laptop() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, laptop, trip) = brought_and_trashed(
+        dir.path(),
+        &[
+            ("A.JPG", jpeg(AUGUST, b"one")),
+            ("A.RAF", raf(AUGUST, b"one raw")),
+        ],
+    );
+    let folder = trip.relative_path();
+    fs::remove_file(main.join(&folder).join("raw/A.RAF")).unwrap();
+
+    let done = empty(&main, &laptop);
+
+    assert_eq!((done.photos, done.bytes), (0, 0));
+    assert_eq!(why(&done), [("A", Stays::DamagedHere)]);
+    assert_eq!(in_trash(&laptop, &folder), ["A.JPG", "raw/A.RAF"]);
+}
+
+#[test]
+fn edits_made_at_home_since_do_not_keep_a_photo_on_the_laptop() {
+    let dir = tempfile::tempdir().unwrap();
+    let trip = target(2026, 8, "Trip");
+    let folder = trip.relative_path();
+    let main = drive(dir.path(), "main", &[]);
+    let laptop = drive(
+        dir.path(),
+        "laptop",
+        &[(&trip, &[("A.JPG", jpeg(AUGUST, b"one"))])],
+    );
+    fs::write(laptop.join(&folder).join("A.JPG.xmp"), b"of the trip").unwrap();
+    bring_all(&main, &laptop);
+    trash_brought(&main, &laptop, &named("Trip"), "2026-08-20T10:00:00Z").unwrap();
+    let ours = main.join(&folder).join("A.JPG.xmp");
+    fs::write(&ours, b"of home").unwrap();
+    let edited = |after: i64| {
+        let now = SystemTime::now();
+        let hour = Duration::from_secs(3600);
+        fs::File::options()
+            .write(true)
+            .open(&ours)
+            .and_then(|file| file.set_modified(if after > 0 { now + hour } else { now - hour }))
+            .unwrap();
+    };
+
+    // The laptop has the later edits: they are not lost.
+    edited(-1);
+    assert_eq!(why(&empty(&main, &laptop)), [("A", Stays::MoreThere)]);
+    edited(1);
+    assert_eq!(empty(&main, &laptop).photos, 1);
+    assert_eq!(fs::read(&ours).unwrap(), b"of home");
+}
+
+#[test]
+fn photos_out_of_the_trash_are_never_deleted_and_stopping_deletes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let trip = target(2026, 8, "Trip");
+    let folder = trip.relative_path();
+    let main = drive(dir.path(), "main", &[]);
+    let files = [
+        ("A.JPG", jpeg(AUGUST, b"one")),
+        ("B.JPG", jpeg(AUGUST, b"two")),
+    ];
+    let laptop = drive(dir.path(), "laptop", &[(&trip, &files)]);
+    bring_all(&main, &laptop);
+    assert_eq!(empty(&main, &laptop), Emptying::default());
+    assert_eq!(listed(&laptop, &folder), ["A.JPG", "B.JPG"]);
+
+    Library::open_or_create(&laptop)
+        .unwrap()
+        .trash_photos(&trip, &["A".to_string()], "2026-08-20T10:00:00Z")
+        .unwrap();
+    let cancel = AtomicBool::new(true);
+    let when = "2026-08-21T10:00:00Z";
+    let stopped = empty_brought(&main, &laptop, true, when, &cancel, &mut |_| {}).unwrap();
+    assert!(stopped.stopped);
+    assert_eq!(in_trash(&laptop, &folder), ["A.JPG"]);
+
+    // The album still has a photo: it stays, with it.
+    assert_eq!(empty(&main, &laptop).photos, 1);
+    assert_eq!(listed(&laptop, &folder), ["B.JPG"]);
+    // Moved to the trash by hand, it is remembered all the same.
+    let library = Library::open_or_create(&laptop).unwrap();
+    for file in scan_card(&dir.path().join("laptop-card0")).unwrap() {
+        assert!(library.looks_imported(&file).unwrap(), "{}", file.name);
+    }
+}
+
+#[test]
+fn photos_thrown_away_are_deleted_when_asked_and_not_offered_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let trip = target(2026, 8, "Trip");
+    let folder = trip.relative_path();
+    let main = drive(dir.path(), "main", &[]);
+    let laptop = drive(
+        dir.path(),
+        "laptop",
+        &[(
+            &trip,
+            &[
+                ("A.JPG", jpeg(AUGUST, b"one")),
+                ("B.JPG", jpeg(AUGUST, b"two")),
+                ("C.JPG", jpeg(AUGUST, b"three")),
+            ],
+        )],
+    );
+    // Thrown away on the trip, before the others are brought.
+    let when = "2026-08-20T10:00:00Z";
+    Library::open_or_create(&laptop)
+        .unwrap()
+        .trash_photos(&trip, &["A".to_string()], when)
+        .unwrap();
+    bring_all(&main, &laptop);
+    trash_brought(&main, &laptop, &named("Trip"), when).unwrap();
+    // The main drive lost all it knew of one that was brought.
+    fs::remove_file(main.join(&folder).join("B.JPG")).unwrap();
+    let mut db = FolderDb::open_or_create(&main.join(&folder)).unwrap();
+    db.remove_photo("B").unwrap();
+    drop(db);
+
+    let found = look_at_trashes(&main, &laptop).unwrap();
+    let told = [("A", Stays::ThrownAway), ("B", Stays::MissingHere)];
+    assert_eq!((found.photos, why(&found)), (1, told.to_vec()));
+
+    let done = empty_with(&main, &laptop, true);
+
+    // The one that was brought is not one that was thrown away.
+    assert_eq!((done.photos, why(&done)), (2, vec![told[1]]));
+    assert_eq!(in_trash(&laptop, &folder), ["B.JPG"]);
+    let library = Library::open_or_create(&laptop).unwrap();
+    for file in scan_card(&dir.path().join("laptop-card0")).unwrap() {
+        assert!(library.looks_imported(&file).unwrap(), "{}", file.name);
+    }
 }

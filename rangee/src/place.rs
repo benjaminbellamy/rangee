@@ -209,7 +209,11 @@ impl Place {
             ],
             Place::Map => vec![drive.to_string(), tr("Places"), tr("Map")],
             Place::Timeline => vec![drive.to_string(), tr("Timeline")],
-            Place::Keyword(word) => vec![drive.to_string(), tr("Keywords"), word.clone()],
+            Place::Keyword(word) => vec![
+                drive.to_string(),
+                tr("Keywords"),
+                crate::keywords::shown(word).to_string(),
+            ],
             Place::KeywordGroup(branch, group) => [drive.to_string(), tr("Keywords")]
                 .into_iter()
                 .chain([branch_name(*branch)])

@@ -10,6 +10,7 @@ mod filter_panel;
 mod health;
 mod health_window;
 mod keyring;
+mod keywords;
 mod manual;
 mod map;
 mod message;

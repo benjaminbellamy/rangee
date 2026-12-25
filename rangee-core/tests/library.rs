@@ -4108,6 +4108,35 @@ fn keywords_are_listed_with_their_photos_whatever_their_case() {
 }
 
 #[test]
+fn keywords_are_found_in_english_and_in_the_language_of_the_user() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_root, mut library) = annotated_tour(dir.path());
+    let change = Change {
+        add_keywords: vec!["belt".to_string()],
+        ..Change::default()
+    };
+    library
+        .annotate(&target(2026, 8, "Tour"), &["DSCF0002".to_string()], &change)
+        .unwrap();
+    let found = |text: &str, language: &str| -> Vec<String> {
+        let search = rangee_core::search::Search::parse(text).unwrap();
+        library
+            .photos_matching(&search.in_language(language))
+            .unwrap()
+            .into_iter()
+            .map(|photo| photo.stem)
+            .collect()
+    };
+    assert_eq!(found("Ceinture", "fr"), ["DSCF0002"]);
+    assert_eq!(found("belt", "fr"), ["DSCF0002"]);
+    assert_eq!(found("kind:photo ceinture", "fr"), ["DSCF0002"]);
+    // One word after the other: each keeps its own values.
+    assert!(found("ceinture concert", "fr").is_empty());
+    assert_eq!(found("concert Paris stars:4", "fr"), ["DSCF0001"]);
+    assert!(found("ceinture", "en").is_empty());
+}
+
+#[test]
 fn photos_are_found_by_their_stars_label_and_words() {
     let dir = tempfile::tempdir().unwrap();
     // The first photo has 4 stars, a green label, a title, a caption and

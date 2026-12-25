@@ -7,30 +7,87 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 const LIST: &str = include_str!("../keywords/open-images.tsv");
-/// Where the other English names of a word are, after its translations.
-const OTHER_NAMES: usize = 6;
+/// The languages the words are translated to, as the columns after the
+/// English word are.
+const LANGUAGES: [&str; 5] = ["fr", "de", "es", "it", "nl"];
 
 struct Words {
+    in_order: Vec<&'static str>,
     listed: HashMap<&'static str, &'static str>,
     other_names: HashMap<&'static str, &'static str>,
+    /// Each word in each language; the English one where it has no
+    /// translation.
+    translated: HashMap<&'static str, [&'static str; LANGUAGES.len()]>,
 }
 
 static WORDS: LazyLock<Words> = LazyLock::new(|| {
     let mut words = Words {
+        in_order: Vec::new(),
         listed: HashMap::new(),
         other_names: HashMap::new(),
+        translated: HashMap::new(),
     };
     for line in LIST.lines().filter(|line| !line.starts_with('#')) {
         let mut columns = line.split('\t');
         let word = columns.next().unwrap_or_default();
+        words.in_order.push(word);
         words.listed.insert(word, word);
-        let others = columns.nth(OTHER_NAMES - 1).unwrap_or_default();
+        let translations = LANGUAGES.map(|_| match columns.next() {
+            None | Some("") => word,
+            Some(translation) => translation,
+        });
+        words.translated.insert(word, translations);
+        let others = columns.next().unwrap_or_default();
         for other in others.split('|').filter(|other| !other.is_empty()) {
             words.other_names.insert(other, word);
         }
     }
     words
 });
+
+/// For each language, the words shown under a name, in small letters: more
+/// than one when the language has one name for several, and then those seen
+/// in most photos first, as in the list.
+static SHOWN_AS: LazyLock<[HashMap<String, Vec<&'static str>>; LANGUAGES.len()]> =
+    LazyLock::new(|| {
+        std::array::from_fn(|language| {
+            let mut words: HashMap<String, Vec<&str>> = HashMap::new();
+            for word in &WORDS.in_order {
+                let name = WORDS.translated[word][language].to_lowercase();
+                words.entry(name).or_default().push(word);
+            }
+            words
+        })
+    });
+
+fn column(language: &str) -> Option<usize> {
+    LANGUAGES.iter().position(|known| *known == language)
+}
+
+/// A keyword as it is shown in a language, told by its code: translated
+/// when the list knows it, as it is otherwise.
+pub fn shown<'a>(keyword: &'a str, language: &str) -> &'a str {
+    column(language)
+        .and_then(|at| Some(WORDS.translated.get(keyword.to_lowercase().as_str())?[at]))
+        .unwrap_or(keyword)
+}
+
+/// The words of the list shown under this name in a language.
+pub(crate) fn shown_as(name: &str, language: &str) -> &'static [&'static str] {
+    column(language)
+        .and_then(|at| SHOWN_AS[at].get(&name.to_lowercase()))
+        .map_or(&[], Vec::as_slice)
+}
+
+/// What is written of a keyword typed in a language: the English word that
+/// language shows under that name, of several the one seen in most photos.
+/// One the list does not know is written as typed.
+pub fn written(typed: &str, language: &str) -> String {
+    match shown_as(typed, language) {
+        [word, ..] if *word != typed.to_lowercase() => word.to_string(),
+        _ => typed.to_string(),
+    }
+}
 
 /// What a word could be the plural of, itself first.
 fn singulars(word: &str) -> Vec<String> {
@@ -135,14 +192,55 @@ mod tests {
     }
 
     #[test]
+    fn a_word_is_shown_in_the_language_asked_for() {
+        assert_eq!(shown("belt", "fr"), "ceinture");
+        assert_eq!(shown("Belt", "de"), "Gürtel");
+        assert_eq!(shown("belt", "en"), "belt");
+        // No translation to Portuguese; no such word; no Italian name.
+        assert_eq!(shown("belt", "pt"), "belt");
+        assert_eq!(shown("Moudok Kwan", "fr"), "Moudok Kwan");
+        assert_eq!(shown("agaric", "it"), "agaric");
+    }
+
+    #[test]
+    fn a_word_typed_in_a_language_is_written_in_english() {
+        assert_eq!(written("Ceinture", "fr"), "belt");
+        // The French for bread, not the English word.
+        assert_eq!(written("pain", "fr"), "bread");
+        assert_eq!(written("pain", "en"), "pain");
+        assert_eq!(written("Belt", "fr"), "Belt");
+        assert_eq!(written("Moudok Kwan", "fr"), "Moudok Kwan");
+        // Also a woodland, antlers and woodwinds, seen in fewer photos.
+        assert_eq!(written("bois", "fr"), "wood");
+    }
+
+    #[test]
+    fn what_is_written_is_shown_as_it_was_typed() {
+        for language in LANGUAGES {
+            for translations in WORDS.translated.values() {
+                let name = translations[column(language).unwrap()];
+                let again = written(name, language);
+                assert_eq!(
+                    shown(&again, language).to_lowercase(),
+                    name.to_lowercase(),
+                    "{language}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn every_line_of_the_list_is_whole_and_no_name_is_there_twice() {
         let lines: Vec<&str> = LIST.lines().filter(|line| !line.starts_with('#')).collect();
         assert!(lines.len() > 10_000);
+        const OTHER_NAMES: usize = LANGUAGES.len() + 1;
         let mut others = 0;
         for line in &lines {
             let columns: Vec<&str> = line.split('\t').collect();
             assert_eq!(columns.len(), OTHER_NAMES + 1, "{line}");
             assert!(!columns[0].is_empty(), "{line}");
+            // Keywords are typed and shown with commas between them.
+            assert!(!columns[..OTHER_NAMES].concat().contains(','), "{line}");
             others += columns[OTHER_NAMES]
                 .split('|')
                 .filter(|other| !other.is_empty())

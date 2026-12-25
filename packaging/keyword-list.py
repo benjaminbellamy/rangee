@@ -162,6 +162,9 @@ def main():
             dropped["makes, models, made-up people"] += 1
         elif is_latin(name, latin[i]):
             dropped["Latin names"] += 1
+        # Keywords are typed and shown with commas between them.
+        elif "," in name:
+            dropped["with a comma"] += 1
         elif name in chosen:
             dropped["name already taken"] += 1
         else:
@@ -179,7 +182,9 @@ def main():
     # object").
     shared = collections.Counter(o for i in chosen.values() for o in others[i])
     lines = []
-    for name, i in sorted(chosen.items()):
+    # In the order they were chosen, the ones seen in most photos first: of
+    # the words that share a translation, rangée takes the first.
+    for name, i in chosen.items():
         translated = [labels[i].get(language, "") for language in LANGUAGES]
         # Where most languages have only the Latin name ("Mustela"), English is
         # clearer. In one or two it can be the true word, as "rosa" is.
@@ -191,6 +196,7 @@ def main():
         ]
         # "Aile (anatomie)": the brackets are the encyclopedia's.
         translated = [re.sub(r" \([^)]*\)$", "", t) for t in translated]
+        translated = ["" if "," in t else t for t in (t.strip(" ,") for t in translated)]
         translated = corrected.get(name, translated)
         also = sorted(
             o

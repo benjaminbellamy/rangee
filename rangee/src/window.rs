@@ -44,6 +44,7 @@ use crate::bring_window;
 use crate::button_face::{self, FACES};
 use crate::empty_window;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
+use crate::keywords;
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
@@ -259,27 +260,6 @@ fn shared_keywords(said: &[Annotations]) -> Vec<String> {
         .filter(|word| others.iter().all(|said| has(said, word)))
         .cloned()
         .collect()
-}
-
-/// The keywords to add and to remove once a list shown with commas was
-/// typed over: those typed that were not shown, and those shown that are no
-/// longer there. A keyword is one whatever its case.
-fn keywords_change(shown: &str, typed: &str) -> (Vec<String>, Vec<String>) {
-    let words = |text: &str| -> Vec<String> {
-        text.split(',')
-            .map(|word| word.trim().to_string())
-            .filter(|word| !word.is_empty())
-            .collect()
-    };
-    let lacks = |list: &[String], word: &str| {
-        !list
-            .iter()
-            .any(|known| known.to_lowercase() == word.to_lowercase())
-    };
-    let (shown, typed) = (words(shown), words(typed));
-    let added = typed.iter().filter(|word| lacks(&shown, word)).cloned();
-    let removed = shown.iter().filter(|word| lacks(&typed, word)).cloned();
-    (added.collect(), removed.collect())
 }
 
 /// What a key asks about the selected photos: 0 to 5 gives them that many
@@ -3212,6 +3192,9 @@ fn camera_lines(
     lines
 }
 
+/// A keyword with how many photos have it, under the name shown.
+type Named<'a> = (String, &'a (String, u64));
+
 /// The keywords of a drive as a tree: branches, their groups, then the
 /// keywords, each with how many photos. `under` counts those of a branch, or
 /// of a group. The unsorted ones come last.
@@ -3219,12 +3202,20 @@ fn keyword_lines(
     keywords: &[(String, u64)],
     tree: &KeywordTree,
     under: &HashMap<(Branch, String), u64>,
+    language: &str,
 ) -> Vec<Line> {
     let mut lines = Vec::new();
+    let words: Vec<&str> = keywords.iter().map(|(word, _)| word.as_str()).collect();
+    // Each under the name shown, sorted by it.
+    let mut named: Vec<Named> = keywords::told_apart(&words, language)
+        .into_iter()
+        .zip(keywords)
+        .collect();
+    named.sort_by_key(|(name, _)| name.to_lowercase());
     for branch in Branch::ALL {
-        let mut groups: BTreeMap<(String, &str), Vec<&(String, u64)>> = BTreeMap::new();
-        for keyword in keywords {
-            let (of, group) = tree.place(&keyword.0);
+        let mut groups: BTreeMap<(String, &str), Vec<&Named>> = BTreeMap::new();
+        for keyword in &named {
+            let (of, group) = tree.place(&keyword.1.0);
             if of == branch {
                 // Sorted by the name shown; no group sorts first.
                 let shown = match group {
@@ -3248,12 +3239,12 @@ fn keyword_lines(
         let alone = groups.remove(&(String::new(), ""));
         for ((_, group), keywords) in groups {
             lines.push(line_of(group, group_name(group), 1));
-            lines.extend(keywords.into_iter().map(|(word, photos)| {
-                Line::counted(word.clone(), *photos, Place::Keyword(word.clone()), 2)
+            lines.extend(keywords.into_iter().map(|(name, (word, photos))| {
+                Line::counted(name.clone(), *photos, Place::Keyword(word.clone()), 2)
             }));
         }
-        lines.extend(alone.into_iter().flatten().map(|(word, photos)| {
-            Line::counted(word.clone(), *photos, Place::Keyword(word.clone()), 1)
+        lines.extend(alone.into_iter().flatten().map(|(name, (word, photos))| {
+            Line::counted(name.clone(), *photos, Place::Keyword(word.clone()), 1)
         }));
     }
     lines
@@ -3269,7 +3260,10 @@ fn keywords_offered<'a>(
         .map(|word| (one_case(word), word))
         .collect();
     let words: Vec<(String, u64)> = words.into_values().map(|word| (word.clone(), 0)).collect();
-    branching(&keyword_lines(&words, tree, &HashMap::new()), 0)
+    branching(
+        &keyword_lines(&words, tree, &HashMap::new(), keywords::language()),
+        0,
+    )
 }
 
 /// The lines of a tree that are `level` deep, each with those under it.
@@ -3600,12 +3594,12 @@ fn working_drives<'a>(
 /// What an import says of the photos of an album, from the title, the
 /// caption and the keywords typed for it: a field left empty says nothing.
 fn said_at_import(typed: &[String; 3]) -> rangee_core::albums::Change {
-    let [title, caption, keywords] = typed;
+    let [title, caption, words] = typed;
     let text = |typed: &String| Some(typed.trim().to_string()).filter(|text| !text.is_empty());
     rangee_core::albums::Change {
         title: text(title),
         caption: text(caption),
-        add_keywords: keywords_change("", keywords).0,
+        add_keywords: keywords::change(&[], words, keywords::language()).0,
         ..Default::default()
     }
 }
@@ -5606,9 +5600,20 @@ fn photo_cells(
     factory
 }
 
+/// The code of the language of the interface.
+fn interface_language() -> String {
+    language_code(
+        &glib::language_names()
+            .iter()
+            .map(|name| name.to_string())
+            .collect::<Vec<_>>(),
+    )
+}
+
 pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error> {
     let Options { extra, start } = options;
     let settings = Settings::load()?;
+    keywords::show_in(interface_language());
     let (sender, receiver) = async_channel::unbounded::<Message>();
 
     let window = adw::ApplicationWindow::builder()
@@ -10453,12 +10458,7 @@ impl Ui {
 
     /// The language place names are asked and shown in.
     fn place_language(&self) -> String {
-        language_code(
-            &glib::language_names()
-                .iter()
-                .map(|name| name.to_string())
-                .collect::<Vec<_>>(),
-        )
+        interface_language()
     }
 
     fn photos_by_place(&self) -> Vec<(Whereabouts, u64)> {
@@ -10736,7 +10736,11 @@ impl Ui {
             .collect();
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let dialog = adw::AlertDialog::new(
-            Some(&format!("{} “{word}”", tr("Move the keyword"))),
+            Some(&format!(
+                "{} “{}”",
+                tr("Move the keyword"),
+                keywords::shown(&word)
+            )),
             Some(&tr(
                 "It stays where you put it: the model never moves it again. The XMP files of its photos follow.",
             )),
@@ -12154,115 +12158,122 @@ impl Ui {
                 &shared_text(models.into_iter()).map_or(Shared::Differ, Shared::Same),
             ));
         }
-        let field = |name: String, shown: Option<String>, change_for: fn(&str, &str) -> Change| {
-            let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
-            let title = left_label(&name, Some("caption"));
-            title.add_css_class("dim-label");
-            line.append(&title);
-            let entry = gtk::TextView::new();
-            entry.set_wrap_mode(gtk::WrapMode::WordChar);
-            entry.set_accepts_tab(false);
-            entry.set_tooltip_text(Some(&tr(
+        let field =
+            |name: String, shown: Option<String>, change_for: Rc<dyn Fn(&str) -> Change>| {
+                let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
+                let title = left_label(&name, Some("caption"));
+                title.add_css_class("dim-label");
+                line.append(&title);
+                let entry = gtk::TextView::new();
+                entry.set_wrap_mode(gtk::WrapMode::WordChar);
+                entry.set_accepts_tab(false);
+                entry.set_tooltip_text(Some(&tr(
                 "Type, then press Enter or click elsewhere: it is written on the selected photos",
             )));
-            match &shown {
-                Some(shown) => entry.buffer().set_text(shown),
-                None => title.set_text(&format!("{name} — {}", tr("Different values"))),
-            }
-            let (sender, photos) = (self.sender.clone(), photos.clone());
-            let shown = shown.unwrap_or_default();
-            let keep = move |entry: &gtk::TextView| {
-                let buffer = entry.buffer();
-                let typed = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
-                if typed.trim() != shown.trim() {
-                    post(
-                        &sender,
-                        Message::Annotate {
-                            photos: photos.clone(),
-                            change: change_for(&shown, &typed),
-                        },
-                    );
+                match &shown {
+                    Some(shown) => entry.buffer().set_text(shown),
+                    None => title.set_text(&format!("{name} — {}", tr("Different values"))),
                 }
+                let (sender, photos) = (self.sender.clone(), photos.clone());
+                let shown = shown.unwrap_or_default();
+                let keep = move |entry: &gtk::TextView| {
+                    let buffer = entry.buffer();
+                    let typed = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+                    if typed.trim() != shown.trim() {
+                        post(
+                            &sender,
+                            Message::Annotate {
+                                photos: photos.clone(),
+                                change: change_for(&typed),
+                            },
+                        );
+                    }
+                };
+                let keys = gtk::EventControllerKey::new();
+                // Before the field, which would start a new line.
+                keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+                let entered = keep.clone();
+                keys.connect_key_pressed(move |keys, key, _, _| {
+                    if !matches!(key, gdk::Key::Return | gdk::Key::KP_Enter) {
+                        return glib::Propagation::Proceed;
+                    }
+                    if let Some(entry) = keys.widget().and_downcast::<gtk::TextView>() {
+                        entered(&entry);
+                    }
+                    glib::Propagation::Stop
+                });
+                entry.add_controller(keys);
+                let leaving = gtk::EventControllerFocus::new();
+                let left = entry.downgrade();
+                leaving.connect_leave(move |_| {
+                    if let Some(entry) = left.upgrade() {
+                        keep(&entry);
+                    }
+                });
+                entry.add_controller(leaving);
+                // As high as its text. The field itself tells its height too
+                // late, at times none or that of the whole panel: an unseen
+                // label under it, with the same text, gives the height, and
+                // the field is in a frame that asks for none.
+                let height = gtk::Label::new(None);
+                height.add_css_class("field-height");
+                height.set_wrap(true);
+                height.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+                height.set_xalign(0.0);
+                // A last empty line has no height of its own in a label.
+                let text_in = |buffer: &gtk::TextBuffer| {
+                    let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+                    format!("{text}\u{200b}")
+                };
+                height.set_text(&text_in(&entry.buffer()));
+                let grown = height.downgrade();
+                entry.buffer().connect_changed(move |buffer| {
+                    if let Some(height) = grown.upgrade() {
+                        height.set_text(&text_in(buffer));
+                    }
+                });
+                let field = gtk::Overlay::new();
+                field.set_child(Some(&height));
+                let frame = scrolled(&entry);
+                frame.set_vexpand(false);
+                frame.add_css_class("field");
+                field.add_overlay(&frame);
+                line.append(&field);
+                self.info_section("annotations").append(&line);
             };
-            let keys = gtk::EventControllerKey::new();
-            // Before the field, which would start a new line.
-            keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-            let entered = keep.clone();
-            keys.connect_key_pressed(move |keys, key, _, _| {
-                if !matches!(key, gdk::Key::Return | gdk::Key::KP_Enter) {
-                    return glib::Propagation::Proceed;
-                }
-                if let Some(entry) = keys.widget().and_downcast::<gtk::TextView>() {
-                    entered(&entry);
-                }
-                glib::Propagation::Stop
-            });
-            entry.add_controller(keys);
-            let leaving = gtk::EventControllerFocus::new();
-            let left = entry.downgrade();
-            leaving.connect_leave(move |_| {
-                if let Some(entry) = left.upgrade() {
-                    keep(&entry);
-                }
-            });
-            entry.add_controller(leaving);
-            // As high as its text. The field itself tells its height too
-            // late, at times none or that of the whole panel: an unseen
-            // label under it, with the same text, gives the height, and
-            // the field is in a frame that asks for none.
-            let height = gtk::Label::new(None);
-            height.add_css_class("field-height");
-            height.set_wrap(true);
-            height.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-            height.set_xalign(0.0);
-            // A last empty line has no height of its own in a label.
-            let text_in = |buffer: &gtk::TextBuffer| {
-                let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
-                format!("{text}\u{200b}")
-            };
-            height.set_text(&text_in(&entry.buffer()));
-            let grown = height.downgrade();
-            entry.buffer().connect_changed(move |buffer| {
-                if let Some(height) = grown.upgrade() {
-                    height.set_text(&text_in(buffer));
-                }
-            });
-            let field = gtk::Overlay::new();
-            field.set_child(Some(&height));
-            let frame = scrolled(&entry);
-            frame.set_vexpand(false);
-            frame.add_css_class("field");
-            field.add_overlay(&frame);
-            line.append(&field);
-            self.info_section("annotations").append(&line);
-        };
         field(
             tr("Title"),
             shared_text(said.iter().map(|said| said.title.clone())),
-            |_, typed| Change {
+            Rc::new(|typed| Change {
                 title: Some(typed.to_string()),
                 ..Change::default()
-            },
+            }),
         );
         field(
             tr("Caption"),
             shared_text(said.iter().map(|said| said.caption.clone())),
-            |_, typed| Change {
+            Rc::new(|typed| Change {
                 caption: Some(typed.to_string()),
                 ..Change::default()
-            },
+            }),
         );
+        let shared = shared_keywords(&said);
+        let words: Vec<&str> = shared.iter().map(String::as_str).collect();
         field(
             tr("Keywords, with commas between them"),
-            Some(shared_keywords(&said).join(", ")),
-            |shown, typed| {
-                let (add_keywords, remove_keywords) = keywords_change(shown, typed);
-                Change {
-                    add_keywords,
-                    remove_keywords,
-                    ..Change::default()
+            Some(keywords::told_apart(&words, keywords::language()).join(", ")),
+            Rc::new({
+                let shared = shared.clone();
+                move |typed| {
+                    let (add_keywords, remove_keywords) =
+                        keywords::change(&shared, typed, keywords::language());
+                    Change {
+                        add_keywords,
+                        remove_keywords,
+                        ..Change::default()
+                    }
                 }
-            },
+            }),
         );
     }
 
@@ -12668,7 +12679,7 @@ impl Ui {
                         let library = state.library.as_ref().expect("checked above");
                         self.checked(library.photos_with_keyword(word))
                     };
-                    self.fill_photos(word, photos);
+                    self.fill_photos(keywords::shown(word), photos);
                     "photos"
                 }
                 Place::KeywordGroup(branch, group) => {
@@ -12700,7 +12711,9 @@ impl Ui {
                         let state = self.state.borrow();
                         let library = state.library.as_ref().expect("checked above");
                         self.checked(
-                            Search::parse(text).and_then(|search| library.photos_matching(&search)),
+                            Search::parse(text)
+                                .map(|search| search.in_language(keywords::language()))
+                                .and_then(|search| library.photos_matching(&search)),
                         )
                     };
                     self.fill_photos(&format!("{} {text}", tr("Search:")), photos);
@@ -14483,7 +14496,7 @@ impl Ui {
                     })),
                     None => HashMap::new(),
                 };
-                keyword_lines(&keywords, &tree, &under)
+                keyword_lines(&keywords, &tree, &under, keywords::language())
             }));
         }
         let people = match &self.state.borrow().library {
@@ -18253,19 +18266,6 @@ mod tests {
         assert!(shared_keywords(&[]).is_empty());
     }
 
-    #[test]
-    fn typing_over_the_keywords_adds_the_new_ones_and_removes_the_missing() {
-        assert_eq!(
-            keywords_change("concert, Paris", " paris ,night,, Stage "),
-            (
-                vec!["night".to_string(), "Stage".to_string()],
-                vec!["concert".to_string()]
-            )
-        );
-        assert_eq!(keywords_change("a, b", "A, b"), (vec![], vec![]));
-        assert_eq!(keywords_change("", ""), (vec![], vec![]));
-    }
-
     /// A photo of the album "A" for the tests of groups.
     fn listed_for_alike(stem: &str, day: Option<&str>) -> ListedPhoto {
         ListedPhoto {
@@ -18675,6 +18675,26 @@ mod tests {
     }
 
     #[test]
+    fn the_tree_shows_and_sorts_keywords_in_the_language_asked_for() {
+        let words = [("belt", 1), ("shoe", 2), ("umbrella", 3)]
+            .map(|(word, photos)| (word.to_string(), photos));
+        let lines = keyword_lines(&words, &KeywordTree::default(), &HashMap::new(), "fr");
+        let shown: Vec<(&str, Option<Place>)> = lines[1..]
+            .iter()
+            .map(|line| (line.label.as_str(), line.place.clone()))
+            .collect();
+        let to = |word: &str| Some(Place::Keyword(word.to_string()));
+        assert_eq!(
+            shown,
+            [
+                ("ceinture", to("belt")),
+                ("chaussure", to("shoe")),
+                ("parapluie", to("umbrella")),
+            ]
+        );
+    }
+
+    #[test]
     fn keywords_are_a_tree_whose_branches_are_folded_until_asked_for() {
         let mut tree = KeywordTree::default();
         tree.put("chair", Branch::Object, "Furniture", false);
@@ -18687,7 +18707,7 @@ mod tests {
             ((Branch::Object, "Furniture".to_string()), 2),
         ]);
         let shown = |folded: &[Fold]| -> Vec<(String, i32, Option<u64>)> {
-            let lines = keyword_lines(&keywords, &tree, &under);
+            let lines = keyword_lines(&keywords, &tree, &under, "en");
             panel_lines(
                 vec![(Section::Keywords, "Keywords".to_string(), lines)],
                 folded,

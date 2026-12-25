@@ -1161,11 +1161,19 @@ impl Library {
                     values.push(Box::new(least * (1.0 - SETTING_SLACK)));
                     values.push(Box::new(most * (1.0 + SETTING_SLACK)));
                 }
-                Term::Word(word) => {
+                Term::Word(_) | Term::Named(..) => {
+                    let (word, keywords) = match term {
+                        Term::Named(word, keywords) => (word, keywords.as_slice()),
+                        Term::Word(word) => (word, [].as_slice()),
+                        _ => unreachable!("one of the two just matched"),
+                    };
+                    let others: String = (at + 1..=at + keywords.len())
+                        .map(|other| format!(", ?{other}"))
+                        .collect();
                     conditions.push(format!(
                         "(EXISTS (SELECT 1 FROM keywords k
                                   WHERE k.album_id = f.album_id AND lower(k.stem) = lower(f.stem)
-                                    AND lower(k.word) = lower(?{at}))
+                                    AND lower(k.word) IN (lower(?{at}){others}))
                           OR EXISTS (SELECT 1 FROM faces p
                                      WHERE p.album_id = f.album_id AND lower(p.stem) = lower(f.stem)
                                        AND NOT p.ignored
@@ -1176,6 +1184,9 @@ impl Library {
                         said("caption", "''")
                     ));
                     values.push(Box::new(word.clone()));
+                    for keyword in keywords {
+                        values.push(Box::new(*keyword));
+                    }
                 }
             }
         }

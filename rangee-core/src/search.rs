@@ -3,7 +3,7 @@
 //! them, and whether they are photos or videos.
 
 use crate::xmp::{Label, MOST_STARS};
-use crate::{Error, Result};
+use crate::{Error, Result, keyword_list};
 
 /// One thing a photo must match.
 #[derive(Debug, Clone, PartialEq)]
@@ -20,6 +20,9 @@ pub enum Term {
     /// A word, or several between quotes: a keyword of the photo, or part
     /// of its title, of its caption or of the name of someone it shows.
     Word(String),
+    /// A word that is the name of keywords in the language of the user:
+    /// what [`Term::Word`] finds, and the photos with one of these.
+    Named(String, Vec<&'static str>),
     /// `camera:x-t4`: part of the maker and model of what took the photo,
     /// or `camera:none` for a photo that does not say what took it.
     Camera(Option<String>),
@@ -107,6 +110,20 @@ impl Search {
             return Err(bad(text, "there is nothing to look for"));
         }
         Ok(Search { terms })
+    }
+
+    /// The same search, by someone who sees the keywords in a language: its
+    /// words also find the English ones they stand for.
+    pub fn in_language(mut self, language: &str) -> Search {
+        for term in &mut self.terms {
+            if let Term::Word(word) = term {
+                let keywords = keyword_list::shown_as(word, language);
+                if !keywords.is_empty() {
+                    *term = Term::Named(std::mem::take(word), keywords.to_vec());
+                }
+            }
+        }
+        self
     }
 }
 

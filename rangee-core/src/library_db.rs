@@ -1,6 +1,7 @@
 //! The master database at the drive root: a copy of every album's database in
 //! one file, so that searching does not open each album.
 
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -9,6 +10,7 @@ use std::time::UNIX_EPOCH;
 use chrono::{Datelike, NaiveDate, NaiveDateTime, TimeDelta};
 use rusqlite::{Connection, OptionalExtension, ToSql, params};
 
+use crate::brought_home::BroughtFiles;
 use crate::folder_db::{
     AlbumState, FileRecord, FolderDb, PositionOrigin, RANGEE_DIR, SaidOfFace, TAKEN_AT_FORMAT,
     face_of, file_stamp, has_folder_db, listed_exports, listed_files, read_state, signature_bytes,
@@ -635,6 +637,8 @@ pub struct Library {
     root: PathBuf,
     db_path: PathBuf,
     identity: Identity,
+    /// Read when a file is first looked for.
+    brought_home: OnceCell<BroughtFiles>,
 }
 
 impl Library {
@@ -709,6 +713,7 @@ impl Library {
             root: root.to_path_buf(),
             db_path,
             identity: Identity::of(root)?,
+            brought_home: OnceCell::new(),
         })
     }
 
@@ -1838,14 +1843,15 @@ impl Library {
     }
 
     /// When the file that seems to be this one (see `looks_imported`) was
-    /// imported, as a UTC timestamp; `None` when the drive holds none.
+    /// imported, as a UTC timestamp; `None` when the drive knows of none.
     pub fn imported_at(&self, file: &SourceFile) -> Result<Option<String>> {
         Ok(self.imported(file)?.map(|(when, _)| when))
     }
 
     /// When the file that seems to be this one (see `looks_imported`) was
-    /// imported, as a UTC timestamp, and the folder it is in; `None` when
-    /// the drive holds none.
+    /// imported, as a UTC timestamp, and the folder it is in, or was in
+    /// before it was brought to another drive; `None` when the drive knows
+    /// of none.
     pub fn imported(&self, file: &SourceFile) -> Result<Option<(String, AlbumTarget)>> {
         let found: Option<(String, String)> = self
             .conn
@@ -1870,6 +1876,18 @@ impl Library {
             )
             .optional()
             .map_err(Error::db(&self.db_path))?;
+        let found = match found {
+            Some(found) => Some(found),
+            None => self
+                .brought_home()?
+                .find(
+                    &file.name,
+                    file.size,
+                    &file.taken_at.format(TAKEN_AT_FORMAT).to_string(),
+                    unix_seconds(file.modified),
+                )
+                .map(|file| (file.imported_at.clone(), file.folder.clone())),
+        };
         found
             .map(|(when, path)| {
                 let folder = AlbumTarget::from_relative_path(&path).ok_or(Error::BadValue {
@@ -1879,6 +1897,14 @@ impl Library {
                 Ok((when, folder))
             })
             .transpose()
+    }
+
+    fn brought_home(&self) -> Result<&BroughtFiles> {
+        if let Some(files) = self.brought_home.get() {
+            return Ok(files);
+        }
+        let files = BroughtFiles::read(&self.root)?;
+        Ok(self.brought_home.get_or_init(|| files))
     }
 
     /// Makes sure the master has a row for the album and returns its id. A new

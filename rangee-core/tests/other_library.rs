@@ -23,6 +23,7 @@ use rangee_core::library_db::{AlbumTarget, Library};
 use rangee_core::other_library::{
     Brought, Fate, OtherAlbum, bring, count_brought, look_at, trash_brought,
 };
+use rangee_core::scan::scan_card;
 use rangee_core::sync::start_copy;
 
 const AUGUST: &str = "2026:08:14 10:00:00";
@@ -696,4 +697,66 @@ fn a_numbered_photo_takes_the_names_the_place_and_the_mark_it_was_given() {
         Branch::Setting
     );
     assert_eq!(snapshot(&laptop), before);
+}
+
+#[test]
+fn a_photo_brought_home_still_looks_imported_once_the_laptop_is_emptied() {
+    let dir = tempfile::tempdir().unwrap();
+    let trip = target(2026, 8, "Trip");
+    let folder = trip.relative_path();
+    let main = drive(dir.path(), "main", &[]);
+    let laptop = drive(
+        dir.path(),
+        "laptop",
+        &[(
+            &trip,
+            &[
+                ("A.JPG", jpeg(AUGUST, b"one")),
+                ("A.RAF", raf(AUGUST, b"one raw")),
+                ("B.JPG", jpeg(AUGUST, b"two")),
+            ],
+        )],
+    );
+    bring_all(&main, &laptop);
+    // Lost on the main drive since: this one is not safe there.
+    fs::remove_file(main.join(&folder).join("B.JPG")).unwrap();
+    trash_brought(&main, &laptop, &named("Trip"), "2026-08-20T10:00:00Z").unwrap();
+    let mut library = Library::open_or_create(&laptop).unwrap();
+    library
+        .trash_photos(&trip, &["B".to_string()], "2026-08-20T11:00:00Z")
+        .unwrap();
+    library.empty_trash(&trip).unwrap();
+    library.rebuild().unwrap();
+    drop(library);
+
+    let library = Library::open_or_create(&laptop).unwrap();
+    let on_card = scan_card(&dir.path().join("laptop-card0")).unwrap();
+    let known: Vec<_> = on_card
+        .iter()
+        .map(|file| {
+            let imported = library.imported(file).unwrap();
+            (file.name.as_str(), imported.map(|(_, folder)| folder))
+        })
+        .collect();
+    assert_eq!(
+        known,
+        [
+            ("A.JPG", Some(trip.clone())),
+            ("A.RAF", Some(trip)),
+            ("B.JPG", None),
+        ]
+    );
+    // Another photo that took the same name is a new one.
+    let next = card(
+        &dir.path().join("next"),
+        &[("A.JPG", jpeg("2026:09:01 10:00:00", b"six"))],
+    );
+    // Written weeks later, as the two cards of this test are not.
+    fs::File::options()
+        .write(true)
+        .open(common::on_card(&next, "A.JPG"))
+        .and_then(|file| file.set_modified(SystemTime::now() + Duration::from_secs(1_500_000)))
+        .unwrap();
+    let next = scan_card(&next).unwrap();
+    assert!(!library.looks_imported(&next[0]).unwrap());
 }

@@ -13,6 +13,7 @@ use std::time::{Duration, UNIX_EPOCH};
 use chrono::NaiveDateTime;
 
 use crate::albums::{Change, companions_among};
+use crate::brought_home::{self, BroughtHome};
 use crate::copy::{CopyError, copy_verified, remove_empty_incoming};
 use crate::folder_db::{
     FileRecord, FolderDb, PositionOrigin, Said, SamePhoto, TAKEN_AT_FORMAT, listed_exports,
@@ -734,7 +735,8 @@ pub fn count_brought(here: &Path, there: &Path, names: &[Option<String>]) -> Res
 
 /// Moves to the trash of their albums, at `there`, the photos of the albums
 /// named `names` of which all is held at `here`. Each can be put back from
-/// there. Returns how many moved.
+/// there. That drive remembers their files, which are then not taken for
+/// new ones on a card once its trash is emptied. Returns how many moved.
 pub fn trash_brought(
     here: &Path,
     there: &Path,
@@ -743,6 +745,19 @@ pub fn trash_brought(
 ) -> Result<usize> {
     check_other(here, there)?;
     let whole = wholly_here(here, there, names)?;
+    let mut files = Vec::new();
+    for (folder, stems) in &whole {
+        let mut photos = files_there(there, folder)?;
+        files.extend(
+            stems
+                .iter()
+                .filter_map(|stem| photos.remove(stem))
+                .flatten()
+                .map(|record| BroughtHome::new(folder, &record)),
+        );
+    }
+    // Before they move: stopped on the way, no photo is left unknown.
+    brought_home::add(there, files)?;
     let mut library = Library::open_or_create(there)?;
     let mut moved = 0;
     for (folder, stems) in whole {

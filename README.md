@@ -55,8 +55,12 @@ lets you sort, annotate, find and share them.
 - **Why nothing is computed unless you ask.** It heats the computer and
   drains the battery, it is only worth it on photos you keep, and you know
   what runs.
-- **Why throwing away takes two steps.** You mark fast during a first
-  pass, and decide in a second look.
+  One light exception: new keywords are sorted into their tree by
+  themselves, by the model you chose for descriptions.
+- **Why throwing away takes two steps.** When sorting thousands of photos
+  you mark fast, and must be able to take it back at once. Marked photos
+  stay in place, greyed, until you move them to the trash, and from there
+  they can still be restored.
 
 It is at an early stage: version 0.1.0, developed and tested on Linux only.
 
@@ -71,20 +75,35 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Browses by folder, album, date, place, keyword, person, camera and lens,
   with a map and a search field.
 - Marks videos, plays them, and finds or hides them.
-- Rates photos, groups those that look alike, finds faces and writes
-  captions, all on this computer.
-- Compares photos side by side, and throws away in two steps.
+- Lets you rate photos with one click, from one to five cameras, and give
+  them colour labels, titles, captions and keywords.
+- Analyses photos, all on this computer: gives its own rating, in
+  sparkles beside yours, groups those that look alike, finds faces, and
+  writes captions and keywords with the help of Ollama.
+- Files keywords in a tree by itself, and lets you move them.
+- Shows a photo on the whole screen, compares photos side by side, and
+  throws away in two steps.
+- Puts right the photos of anamorphic lenses when showing and sharing
+  them, without changing the files.
 - Opens photos in darktable and other programs, and reads and writes XMP
   files.
+- Copies photos to the clipboard, as files or as a smaller JPEG, with or
+  without its metadata.
 - Shares chosen photos on an Immich server.
+- Keeps a second copy of the working drive, on another disk or a NAS, in
+  sync when you ask.
 - Verifies the drive and reports on its health.
 
 The interface is in English, French, Spanish, German, Italian and Dutch.
+Its buttons show icons, text or both, as you prefer. What is planned is
+already shown at its place, greyed and marked "later".
 
 ## 🗺️ Roadmap
 
 What is planned and not built yet, roughly in this order:
 
+- **Filtering the photos shown** by rating, label, camera or person.
+- **Adding photos to an album** from the page of photos.
 - **Copies of the working drive**: a copy that holds only some albums,
   switching which copy is the active one, and writes grouped for a NAS.
 - **Help with Ollama**: install it from rangée and fetch a model that can
@@ -162,8 +181,9 @@ For some features only:
 
 Rust packages, fetched by Cargo:
 
-- `rangee`: `gtk4`, `libadwaita`, `libshumate`, `async-channel`, `chrono`,
-  `gettext-rs`, `oo7`, `serde_json`, and `glib-build-tools` to build.
+- `rangee`: `gtk4`, `libadwaita`, `libshumate`, `gstreamer`,
+  `gstreamer-app`, `async-channel`, `chrono`, `gettext-rs`, `oo7`,
+  `serde_json`, and `glib-build-tools` to build.
 - `rangee-core`: `base64`, `chrono`, `fast_image_resize`, `getrandom`,
   `gphoto2`, `jpeg-decoder`, `jpeg-encoder`, `kamadak-exif`, `libc`,
   `libheif-rs`, `roxmltree`, `rusqlite`, `serde_json`, `sha1`, `sha2`,
@@ -252,6 +272,18 @@ is, how wide), so other portraits need these numbers changed.
 
 rangée is free software, licensed under the GNU General Public License,
 version 3 or (at your option) any later version. See [LICENSE](LICENSE).
+
+In simple words (only the [LICENSE](LICENSE) itself has legal value):
+
+- **Four freedoms:** use rangée for anything, study how it works and change it,
+  share copies, share your changed versions. You may even sell them.
+- **A "viral" licence:** if you give or sell a changed version, or a program
+  that includes code of rangée, all of it must be under the GPL too. What was
+  made free stays free.
+- **Your obligations, only when you pass it on:** give the source code, or a
+  way to get it, keep the licence and the copyright notices, and say what you
+  changed. If you only use it, or change it for yourself, you owe nothing.
+- **No warranty:** rangée comes as it is, without any guarantee.
 
 What is compiled into the program is under licences that allow it: the Rust
 packages (MIT, Apache 2.0, BSD, ISC, Zlib, Unicode and the like; LGPL 2.1

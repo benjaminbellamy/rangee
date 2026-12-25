@@ -238,6 +238,8 @@ pub enum Message {
     /// The menu of an album: delete it, once confirmed.
     DeleteAlbum(rangee_core::library_db::AlbumTarget),
     AlbumDeletionConfirmed(rangee_core::library_db::AlbumTarget),
+    /// Goes to the photo at that place of the page, and selects it alone.
+    GoToPhoto(u32),
     /// Asks which album the selected photos move to.
     MoveToAlbum,
     /// That album was chosen: its name, or none for the folders by day.

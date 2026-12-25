@@ -2378,6 +2378,9 @@ msgstr "La cámara, el objetivo y la exposición se muestran para"
 msgid "photos or fewer."
 msgstr "fotos o menos."
 
+msgid "Go to this photo"
+msgstr "Ir a esta foto"
+
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Encontrada: sus ojos y su sonrisa cuentan en las estrellas"
 

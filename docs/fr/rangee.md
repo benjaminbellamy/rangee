@@ -380,7 +380,10 @@ que vous pouvez remplir.
 Quand aucune photo n’est sélectionnée, le panneau parle de toute la page :
 combien de photos, quand elles ont été prises, leur taille, combien vous et
 rangée en avez noté, leurs albums, leurs appareils et les personnes qui y
-sont nommées. Avec un filtre, il parle des photos affichées.
+sont nommées. Avec un filtre, il parle des photos affichées. Au-dessus,
+jusqu’à douze très petites images montrent les meilleures photos de la
+page : par votre note, puis par celle de rangée, avec une seule de celles
+qui se ressemblent. Un clic sur l’une va à cette photo.
 
 Le panneau a huit sections : Annotations, Qualité, Personnes, Partage et
 description, Fichier, Appareil, Autres champs EXIF et Lieu. Un clic sur un

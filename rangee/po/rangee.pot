@@ -2372,6 +2372,9 @@ msgstr ""
 msgid "photos or fewer."
 msgstr ""
 
+msgid "Go to this photo"
+msgstr ""
+
 msgid "Found: its eyes and its smile count in the stars"
 msgstr ""
 

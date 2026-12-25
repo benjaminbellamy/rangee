@@ -355,7 +355,9 @@ lens, exposure), what rangée worked out, and the fields you can fill.
 When no photo is selected, the panel tells of the whole page: how many
 photos, when they were taken, their size, how many you and rangée rated,
 their albums, their cameras and the people named on them. With a filter on,
-it tells of the photos shown.
+it tells of the photos shown. Above that are up to twelve very small
+pictures, the best photos of the page: by your rating, then by rangée's,
+with one only of those that look alike. A click on one goes to that photo.
 
 The panel is in eight sections: Annotations, Quality, People, Shared and
 described, File, Camera, Other EXIF fields and Place. A click on a title

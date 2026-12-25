@@ -1,7 +1,8 @@
 //! What the right panel tells of a whole page of photos, when none of them
 //! is selected.
 
-use std::collections::HashMap;
+use std::cmp::Reverse;
+use std::collections::{HashMap, HashSet};
 
 use gettextrs::{gettext as tr, ngettext};
 
@@ -19,6 +20,36 @@ pub struct Shown {
     pub album: String,
     pub camera: Option<String>,
     pub people: Vec<String>,
+}
+
+/// How many photos of the page have their picture in the panel.
+const PICTURES: usize = 12;
+
+/// One photo that could have its picture in the panel.
+pub struct Candidate {
+    /// Its place in the page.
+    pub index: u32,
+    /// The stars the user gave it, then those rangée did.
+    pub stars: (u8, u8),
+    /// The group of look-alikes it is part of, if any.
+    pub alike: Option<(String, String)>,
+}
+
+/// The places of the best photos, the best first: by the stars of the user,
+/// then by those of rangée, then as the page has them. Of photos that look
+/// alike there is only the best.
+pub fn best(mut candidates: Vec<Candidate>) -> Vec<u32> {
+    candidates.sort_by_key(|photo| (Reverse(photo.stars), photo.index));
+    let mut groups = HashSet::new();
+    candidates
+        .into_iter()
+        .filter(|photo| match &photo.alike {
+            Some(group) => groups.insert(group.clone()),
+            None => true,
+        })
+        .take(PICTURES)
+        .map(|photo| photo.index)
+        .collect()
 }
 
 /// The page: its title, what it holds in words, and the photos shown.
@@ -151,6 +182,42 @@ mod tests {
         assert_eq!(value("Albums"), Some("2026/2026-08 Tour (3)"));
         assert_eq!(value("Cameras"), Some("X-T4 (2)\nSM-S926U1 (1)"));
         assert_eq!(value("People"), Some("Lou (2)\nAnn (1)"));
+    }
+
+    fn candidate(index: u32, stars: (u8, u8), alike: Option<&str>) -> Candidate {
+        Candidate {
+            index,
+            stars,
+            alike: alike.map(|group| ("Tour".to_string(), group.to_string())),
+        }
+    }
+
+    #[test]
+    fn the_best_photos_are_those_the_user_then_rangee_rates_highest() {
+        let photos = vec![
+            candidate(0, (0, 2), None),
+            candidate(1, (0, 5), None),
+            candidate(2, (1, 1), None),
+            candidate(3, (0, 5), None),
+        ];
+        assert_eq!(best(photos), [2, 1, 3, 0]);
+    }
+
+    #[test]
+    fn of_look_alikes_only_the_best_is_among_the_best_photos() {
+        let photos = vec![
+            candidate(0, (0, 3), Some("a")),
+            candidate(1, (0, 4), Some("a")),
+            candidate(2, (0, 1), Some("b")),
+            candidate(3, (0, 2), None),
+        ];
+        assert_eq!(best(photos), [1, 3, 2]);
+    }
+
+    #[test]
+    fn a_long_page_has_twelve_best_photos() {
+        let photos = (0..40).map(|index| candidate(index, (0, 0), None));
+        assert_eq!(best(photos.collect()), (0..12).collect::<Vec<u32>>());
     }
 
     #[test]

@@ -45,7 +45,7 @@ use crate::filter_panel::{FilterPanel, Offered};
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
-use crate::page_info::{Page, Shown};
+use crate::page_info::{Candidate, Page, Shown, best};
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::rating::{self, Giver};
 use crate::resume::{self, Unfinished};
@@ -334,6 +334,7 @@ button.card-press:hover { background-color: alpha(currentColor, 0.04); }
 .navigation-sidebar button.fold, .folder-tree button.fold { min-width: 16px; min-height: 0; padding: 0; }
 .tip { background-color: alpha(currentColor, 0.07); border-radius: 12px; padding: 12px 16px; }
 .bottom-bar { background-color: alpha(currentColor, 0.09); }
+button.best-photo { padding: 0; min-height: 0; min-width: 0; border-radius: 4px; }
 button.importing { color: @accent_color; }
 .import-ring { color: @accent_bg_color; }
 .sidebar-pane { background-color: @sidebar_bg_color; }
@@ -4598,6 +4599,24 @@ fn stars_badge(picture: &gtk::Picture) -> Option<gtk::Box> {
         .find(|widget| widget.has_css_class("stars"))
         .and_downcast()
 }
+
+/// The small picture of a photo of the folder at `folder`, if it has one.
+fn small_texture(folder: &Path, stem: &str) -> Result<Option<gdk::Texture>, String> {
+    let jpeg = rangee_core::thumbs::ThumbStore::open_or_create(folder)
+        .and_then(|store| store.get(stem))
+        .map_err(|error| error.to_string())?;
+    match jpeg {
+        Some(jpeg) if !jpeg.is_empty() => gdk::Texture::from_bytes(&glib::Bytes::from_owned(jpeg))
+            .map(Some)
+            .map_err(|error| format!("{stem}: {error}")),
+        _ => Ok(None),
+    }
+}
+
+/// How tall the pictures of the best photos of a page are in the panel, and
+/// how many stand on a line.
+const BEST_PICTURE_HEIGHT: i32 = 48;
+const BEST_PICTURES_ABREAST: usize = 4;
 
 fn picture_key(photo: &PhotoRow) -> (String, String) {
     (photo.album.clone(), photo.stem.to_lowercase())
@@ -9063,6 +9082,13 @@ impl Ui {
                     });
                 }
             }
+            Message::GoToPhoto(index) => {
+                // The page may have changed since the picture was shown.
+                if index < self.photos.n_items() {
+                    let how = gtk::ListScrollFlags::SELECT | gtk::ListScrollFlags::FOCUS;
+                    self.photo_grid.scroll_to(index, how, None);
+                }
+            }
             Message::MoveToAlbum => self.ask_which_album(),
             Message::AlbumChosen { album, photos } => {
                 let label = album.clone().unwrap_or_else(|| tr("the folders by day"));
@@ -11674,6 +11700,80 @@ impl Ui {
         }
     }
 
+    /// Shows in the panel a few very small pictures: the best photos of the
+    /// page. Those marked for the trash are not among them, nor are videos.
+    fn show_best_pictures(&self) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let rows = self.listed_rows();
+        let candidates = {
+            let said = self.said.borrow();
+            rows.iter()
+                .zip(0..)
+                .filter_map(|(row, index)| {
+                    let listed = row.borrow::<ListedPhoto>();
+                    if listed.photo.marked || is_video(&listed.photo) {
+                        return None;
+                    }
+                    let key = picture_key(&listed.photo);
+                    let stars = said.get(&key).map_or(0, |said| said.stars);
+                    Some(Candidate {
+                        index,
+                        stars: (stars, self.own_stars_of(&key)),
+                        alike: listed.alike.as_ref().map(|alike| alike.group.clone()),
+                    })
+                })
+                .collect()
+        };
+        let table = gtk::Grid::new();
+        table.set_column_homogeneous(true);
+        table.set_column_spacing(3);
+        table.set_row_spacing(3);
+        let mut wanted = Vec::new();
+        for (place, index) in best(candidates).into_iter().enumerate() {
+            let listed = rows[index as usize].borrow::<ListedPhoto>();
+            let (album, stem) = (listed.photo.album.clone(), listed.photo.stem.clone());
+            let picture = gtk::Picture::new();
+            picture.set_content_fit(gtk::ContentFit::Cover);
+            picture.set_can_shrink(true);
+            picture.set_size_request(-1, BEST_PICTURE_HEIGHT);
+            let button = gtk::Button::new();
+            button.set_child(Some(&picture));
+            button.add_css_class("flat");
+            button.add_css_class("best-photo");
+            button.set_overflow(gtk::Overflow::Hidden);
+            button.set_tooltip_text(Some(&format!("{stem}\n{}", tr("Go to this photo"))));
+            let sender = self.sender.clone();
+            button.connect_clicked(move |_| post(&sender, Message::GoToPhoto(index)));
+            let (column, line) = (place % BEST_PICTURES_ABREAST, place / BEST_PICTURES_ABREAST);
+            table.attach(&button, column as i32, line as i32, 1, 1);
+            wanted.push((album, stem, picture.downgrade()));
+        }
+        self.info_lines.append(&table);
+        // Read and decoded away from the main loop, one after the other. A
+        // panel filled anew meanwhile has dropped the pictures.
+        let sender = self.sender.clone();
+        glib::spawn_future_local(async move {
+            for (album, stem, picture) in wanted {
+                if picture.upgrade().is_none() {
+                    return;
+                }
+                let folder = root.join(album);
+                let read = gio::spawn_blocking(move || small_texture(&folder, &stem)).await;
+                match (read, picture.upgrade()) {
+                    (Ok(Ok(texture)), Some(picture)) => picture.set_paintable(texture.as_ref()),
+                    (Ok(Err(error)), _) => post(&sender, Message::Log(error)),
+                    (Err(_), _) => post(
+                        &sender,
+                        Message::Log(tr("its small picture was not decoded")),
+                    ),
+                    (Ok(Ok(_)), None) => return,
+                }
+            }
+        });
+    }
+
     /// Tells in the panel of the whole page, no photo being selected.
     fn fill_page_info(&self) {
         let page = self.page.borrow();
@@ -11685,6 +11785,7 @@ impl Ui {
         self.info_lines
             .append(&left_label(&page.title, Some("heading")));
         self.info_lines.append(&left_label(&page.contents, None));
+        self.show_best_pictures();
         let said = self.said.borrow();
         let lines = page.lines(
             |key| said.get(key).is_some_and(|said| said.stars > 0),

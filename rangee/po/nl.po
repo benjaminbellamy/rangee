@@ -1760,8 +1760,8 @@ msgstr "Ollama opnieuw vragen welke modellen het heeft"
 msgid "Model that describes photos"
 msgstr "Model dat foto’s beschrijft"
 
-msgid "The language captions and keywords are written in"
-msgstr "De taal waarin bijschriften en trefwoorden worden geschreven"
+msgid "The language captions are written in"
+msgstr "De taal waarin bijschriften worden geschreven"
 
 msgid "Language to write in, by its English name"
 msgstr "Taal om in te schrijven, met de Engelse naam"

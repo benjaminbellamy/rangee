@@ -1760,8 +1760,8 @@ msgstr "Volver a preguntar a Ollama qué modelos tiene"
 msgid "Model that describes photos"
 msgstr "Modelo que describe las fotos"
 
-msgid "The language captions and keywords are written in"
-msgstr "El idioma en que se escriben los pies de foto y las palabras clave"
+msgid "The language captions are written in"
+msgstr "El idioma en que se escriben los pies de foto"
 
 msgid "Language to write in, by its English name"
 msgstr "Idioma de escritura, por su nombre en inglés"

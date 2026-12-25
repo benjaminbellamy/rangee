@@ -434,7 +434,11 @@ takes it away. Both work in the list, in the viewer and when comparing.
 
 The right panel has a field for each, kept when Enter is pressed or the
 field is left, for one photo or several at once. Keywords are typed with
-commas between them. The left panel lists every keyword in use.
+commas between them. The left panel lists every keyword in use. rangée knows
+about 11,000 common words: it shows them in your language and writes them in
+English in the files, so that a thing has one word whoever wrote it. Typed
+in French, “ceinture” is written “belt”. A word it does not know, such as a
+name, is written as you typed it.
 
 ### Keywords in a tree
 
@@ -544,8 +548,8 @@ Faces are looked for in each photo, and kept to group them by person. See
 
 ### Describe photos
 
-A model that sees pictures writes a caption (one factual sentence) and up
-to ten keywords for each photo. rangée holds no such model: it asks
+A model that sees pictures writes a caption (one factual sentence) and up to
+twelve keywords for each photo. rangée holds no such model: it asks
 [Ollama](https://ollama.com), a separate program that runs models on this
 computer. The settings list the models Ollama holds that can look at a
 picture.
@@ -553,6 +557,9 @@ picture.
 - Only an empty caption and empty keywords are filled: what you typed is
   never replaced.
 - Photos that look alike get one description, written for the sharpest.
+- The model may only use words of the list of Open Images: “belts” becomes
+  “belt”, and a word that is not in the list is dropped. A word without a
+  translation is shown in English.
 - The right panel names the model that wrote a text. A text you changed is
   yours from then on.
 
@@ -642,7 +649,8 @@ match them all.
 - `kind:video` for videos only, `kind:photo` for everything else.
 - Plain words find the photos that have the word as a keyword, or inside
   their title, their caption or the name of someone they show. Quotes keep
-  several words together.
+  several words together. A keyword is found in your language and in
+  English.
 
 A search is a page like another: it can be bookmarked.
 

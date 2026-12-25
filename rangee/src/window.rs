@@ -7032,9 +7032,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(&table, &describe_models_note);
     let describe_language = gtk::Entry::new();
     describe_language.set_text(&settings.describe_language());
-    describe_language.set_tooltip_text(Some(&tr(
-        "The language captions and keywords are written in",
-    )));
+    describe_language.set_tooltip_text(Some(&tr("The language captions are written in")));
     let changed = sender.clone();
     describe_language.connect_changed(move |entry| {
         post(

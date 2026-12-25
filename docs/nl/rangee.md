@@ -469,7 +469,11 @@ in de lijst, in de weergave en bij het vergelijken.
 Het rechterpaneel heeft voor elk een veld, dat wordt bewaard wanneer u op
 Enter drukt of het veld verlaat, voor één foto of voor meerdere tegelijk.
 Trefwoorden typt u met komma’s ertussen. Het linkerpaneel toont elk
-trefwoord dat in gebruik is.
+trefwoord dat in gebruik is. rangée kent ongeveer 11.000 gangbare woorden:
+het toont ze in uw taal en schrijft ze in het Engels in de bestanden, zodat
+één ding één woord heeft, wie het ook schreef. ‘riem’ wordt geschreven als
+‘belt’. Een woord dat het niet kent, zoals een naam, wordt geschreven zoals
+u het hebt getypt.
 
 ### Trefwoorden in een boom
 
@@ -591,7 +595,7 @@ groeperen. Zie [Personen](#personen).
 ### Foto’s beschrijven
 
 Een model dat afbeeldingen kan zien, schrijft voor elke foto een bijschrift
-(één feitelijke zin) en hooguit tien trefwoorden. rangée heeft zelf niet
+(één feitelijke zin) en hooguit twaalf trefwoorden. rangée heeft zelf niet
 zo’n model: het vraagt het aan [Ollama](https://ollama.com), een apart
 programma dat modellen op deze computer uitvoert. De instellingen tonen de
 modellen van Ollama die een afbeelding kunnen bekijken.
@@ -600,6 +604,9 @@ modellen van Ollama die een afbeelding kunnen bekijken.
   hebt getypt wordt nooit vervangen.
 - Foto’s die op elkaar lijken krijgen één beschrijving, geschreven voor de
   scherpste.
+- Het model mag alleen woorden van de lijst van Open Images gebruiken:
+  ‘belts’ wordt ‘belt’, en een woord dat niet in de lijst staat, vervalt.
+  Een woord zonder vertaling wordt in het Engels getoond.
 - Het rechterpaneel noemt het model dat een tekst heeft geschreven. Een
   tekst die u hebt gewijzigd, is vanaf dan van u.
 
@@ -697,7 +704,8 @@ moet aan alle termen voldoen.
 - `kind:video` voor alleen video’s, `kind:photo` voor al het andere.
 - Gewone woorden vinden de foto’s die het woord als trefwoord hebben, of in
   hun titel, hun bijschrift of de naam van iemand die erop staat.
-  Aanhalingstekens houden meerdere woorden bij elkaar.
+  Aanhalingstekens houden meerdere woorden bij elkaar. Een trefwoord wordt
+  gevonden in uw taal en in het Engels.
 
 Een zoekopdracht is een pagina als elke andere: er kan een bladwijzer voor
 worden gemaakt.

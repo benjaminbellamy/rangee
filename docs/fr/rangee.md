@@ -472,7 +472,11 @@ comparaison.
 Le panneau de droite a un champ pour chacun, enregistré quand on appuie sur
 Entrée ou qu’on quitte le champ, pour une photo ou pour plusieurs à la fois.
 Les mots-clés se tapent séparés par des virgules. Le panneau de gauche liste
-tous les mots-clés utilisés.
+tous les mots-clés utilisés. rangée connaît environ 11 000 mots courants :
+il les montre dans votre langue et les écrit en anglais dans les fichiers,
+pour qu’une chose n’ait qu’un mot, quel que soit son auteur. « ceinture »,
+tapé en français, est écrit « belt ». Un mot qu’il ne connaît pas, comme un
+nom, est écrit tel que vous l’avez tapé.
 
 ### Les mots-clés en arbre
 
@@ -595,7 +599,7 @@ par personne. Voir [Personnes](#personnes).
 ### Décrire les photos
 
 Un modèle qui voit les images écrit une légende (une phrase factuelle) et
-jusqu’à dix mots-clés pour chaque photo. rangée ne contient pas de tel
+jusqu’à douze mots-clés pour chaque photo. rangée ne contient pas de tel
 modèle : il s’adresse à [Ollama](https://ollama.com), un programme distinct
 qui fait tourner des modèles sur cet ordinateur. Les paramètres listent les
 modèles que détient Ollama et qui peuvent regarder une image.
@@ -604,6 +608,9 @@ modèles que détient Ollama et qui peuvent regarder une image.
   avez tapé n’est jamais remplacé.
 - Les photos qui se ressemblent reçoivent une seule description, écrite pour
   la plus nette.
+- Le modèle ne peut employer que des mots de la liste d’Open Images :
+  « belts » devient « belt », et un mot absent de la liste est écarté. Un
+  mot sans traduction est montré en anglais.
 - Le panneau de droite nomme le modèle qui a écrit un texte. Un texte que vous
   avez modifié est désormais le vôtre.
 
@@ -699,7 +706,8 @@ une photo doit correspondre à tous.
 - `kind:video` pour les vidéos seulement, `kind:photo` pour tout le reste.
 - Les mots simples trouvent les photos qui ont ce mot comme mot-clé, ou dans
   leur titre, leur légende ou le nom de quelqu’un qu’elles montrent. Les
-  guillemets gardent plusieurs mots ensemble.
+  guillemets gardent plusieurs mots ensemble. Un mot-clé se trouve dans
+  votre langue et en anglais.
 
 Une recherche est une page comme une autre : elle peut être ajoutée aux
 favoris.

@@ -1754,7 +1754,7 @@ msgstr ""
 msgid "Model that describes photos"
 msgstr ""
 
-msgid "The language captions and keywords are written in"
+msgid "The language captions are written in"
 msgstr ""
 
 msgid "Language to write in, by its English name"

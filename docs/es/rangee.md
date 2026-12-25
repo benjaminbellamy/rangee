@@ -459,10 +459,14 @@ funcionan en la lista, en el visor y al comparar.
 
 ### Título, pie de foto y palabras clave
 
-El panel derecho tiene un campo para cada uno, que se guarda al pulsar
-Intro o al salir del campo, para una foto o para varias a la vez. Las
-palabras clave se escriben con comas entre ellas. El panel izquierdo
-muestra todas las palabras clave en uso.
+El panel derecho tiene un campo para cada uno, que se guarda al pulsar Intro
+o al salir del campo, para una foto o para varias a la vez. Las palabras
+clave se escriben con comas entre ellas. El panel izquierdo muestra todas
+las palabras clave en uso. rangée conoce unas 11 000 palabras corrientes:
+las muestra en tu idioma y las escribe en inglés en los archivos, para que
+cada cosa tenga una sola palabra, la escriba quien la escriba. «cinturón» se
+escribe «belt». Una palabra que no conoce, como un nombre, se escribe tal
+como la has escrito.
 
 ### Las palabras clave en un árbol
 
@@ -582,15 +586,18 @@ persona. Consulta [Personas](#personas).
 ### Describir las fotos
 
 Un modelo que ve imágenes escribe un pie de foto (una frase objetiva) y
-hasta diez palabras clave para cada foto. rangée no contiene ningún modelo
-de este tipo: se lo pide a [Ollama](https://ollama.com), un programa
-aparte que ejecuta modelos en este equipo. La configuración muestra los
-modelos que tiene Ollama y que pueden mirar una imagen.
+hasta doce palabras clave para cada foto. rangée no contiene ningún modelo
+de este tipo: se lo pide a [Ollama](https://ollama.com), un programa aparte
+que ejecuta modelos en este equipo. La configuración muestra los modelos que
+tiene Ollama y que pueden mirar una imagen.
 
 - Solo se rellenan un pie de foto vacío y unas palabras clave vacías: lo
   que has escrito tú no se sustituye nunca.
 - Las fotos parecidas reciben una sola descripción, escrita para la más
   nítida.
+- El modelo solo puede usar palabras de la lista de Open Images: «belts» se
+  convierte en «belt», y una palabra que no está en la lista se descarta.
+  Una palabra sin traducción se muestra en inglés.
 - El panel derecho indica el modelo que escribió un texto. Un texto que
   has cambiado es tuyo desde ese momento.
 
@@ -688,7 +695,7 @@ foto debe cumplirlos todos.
 - Las palabras sueltas encuentran las fotos que tienen esa palabra como
   palabra clave, o dentro de su título, de su pie de foto o del nombre de
   alguien que aparece en ellas. Las comillas mantienen juntas varias
-  palabras.
+  palabras. Una palabra clave se encuentra en tu idioma y en inglés.
 
 Una búsqueda es una página como cualquier otra: se puede añadir a los
 marcadores.

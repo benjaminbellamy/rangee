@@ -480,9 +480,14 @@ Beides geht in der Liste, im Betrachter und beim Vergleichen.
 ### Titel, Bildunterschrift und Stichwörter
 
 Die rechte Seitenleiste hat für jedes ein Feld. Es wird gespeichert, wenn
-Sie die Eingabetaste drücken oder das Feld verlassen, für ein Foto oder
-für mehrere zugleich. Stichwörter werden mit Kommas dazwischen
-eingegeben. Die linke Seitenleiste führt jedes verwendete Stichwort auf.
+Sie die Eingabetaste drücken oder das Feld verlassen, für ein Foto oder für
+mehrere zugleich. Stichwörter werden mit Kommas dazwischen eingegeben. Die
+linke Seitenleiste führt jedes verwendete Stichwort auf. rangée kennt etwa
+11.000 gängige Wörter: Es zeigt sie in Ihrer Sprache und schreibt sie in den
+Dateien auf Englisch, damit eine Sache nur ein Wort hat, gleich wer es
+geschrieben hat. „Gürtel“ wird als „belt“ geschrieben. Ein Wort, das es
+nicht kennt, etwa ein Name, wird so geschrieben, wie Sie es eingegeben
+haben.
 
 ### Stichwörter als Baum
 
@@ -604,17 +609,19 @@ nach Person zu gruppieren. Siehe [Personen](#personen).
 
 ### Fotos beschreiben
 
-Ein Modell, das Bilder sieht, schreibt für jedes Foto eine
-Bildunterschrift (einen sachlichen Satz) und bis zu zehn Stichwörter.
-rangée enthält kein solches Modell: Es fragt
-[Ollama](https://ollama.com), ein eigenes Programm, das Modelle auf diesem
-Rechner ausführt. Die Einstellungen führen die Modelle auf, die Ollama
-bereithält und die ein Bild ansehen können.
+Ein Modell, das Bilder sieht, schreibt für jedes Foto eine Bildunterschrift
+(einen sachlichen Satz) und bis zu zwölf Stichwörter. rangée enthält kein
+solches Modell: Es fragt [Ollama](https://ollama.com), ein eigenes Programm,
+das Modelle auf diesem Rechner ausführt. Die Einstellungen führen die
+Modelle auf, die Ollama bereithält und die ein Bild ansehen können.
 
 - Nur eine leere Bildunterschrift und leere Stichwörter werden gefüllt:
   Was Sie eingegeben haben, wird nie ersetzt.
-- Fotos, die sich ähneln, erhalten eine gemeinsame Beschreibung, die für
-  das schärfste geschrieben wird.
+- Fotos, die sich ähneln, erhalten eine gemeinsame Beschreibung, die für das
+  schärfste geschrieben wird.
+- Das Modell darf nur Wörter der Liste von Open Images verwenden: Aus
+  „belts“ wird „belt“, und ein Wort, das nicht in der Liste steht, entfällt.
+  Ein Wort ohne Übersetzung wird auf Englisch gezeigt.
 - Die rechte Seitenleiste nennt das Modell, das einen Text geschrieben
   hat. Ein Text, den Sie geändert haben, ist von da an Ihrer.
 
@@ -711,9 +718,10 @@ Foto muss auf alle passen.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
 - `kind:video` nur für Videos, `kind:photo` für alles andere.
-- Einfache Wörter finden die Fotos, die das Wort als Stichwort haben oder
-  in ihrem Titel, ihrer Bildunterschrift oder im Namen einer gezeigten
-  Person enthalten. Anführungszeichen halten mehrere Wörter zusammen.
+- Einfache Wörter finden die Fotos, die das Wort als Stichwort haben oder in
+  ihrem Titel, ihrer Bildunterschrift oder im Namen einer gezeigten Person
+  enthalten. Anführungszeichen halten mehrere Wörter zusammen. Ein Stichwort
+  wird in Ihrer Sprache und auf Englisch gefunden.
 
 Eine Suche ist eine Seite wie jede andere: Für sie lässt sich ein
 Lesezeichen setzen.

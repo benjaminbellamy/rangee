@@ -462,10 +462,13 @@ visualizzatore e durante il confronto.
 
 ### Titolo, didascalia e parole chiave
 
-Il pannello destro ha un campo per ciascuno, salvato quando si preme Invio
-o si lascia il campo, per una foto o per più foto insieme. Le parole
-chiave si digitano separate da virgole. Il pannello sinistro elenca tutte
-le parole chiave in uso.
+Il pannello destro ha un campo per ciascuno, salvato quando si preme Invio o
+si lascia il campo, per una foto o per più foto insieme. Le parole chiave si
+digitano separate da virgole. Il pannello sinistro elenca tutte le parole
+chiave in uso. rangée conosce circa 11.000 parole comuni: le mostra nella
+tua lingua e le scrive in inglese nei file, così che una cosa abbia una sola
+parola, chiunque l'abbia scritta. «camicia» diventa «shirt». Una parola che
+non conosce, come un nome, viene scritta così come è stata digitata.
 
 ### Le parole chiave in un albero
 
@@ -581,7 +584,7 @@ raggrupparli per persona. Vedere [Persone](#persone).
 ### Descrivere le foto
 
 Un modello in grado di vedere le immagini scrive una didascalia (una frase
-fattuale) e fino a dieci parole chiave per ogni foto. rangée non contiene
+fattuale) e fino a dodici parole chiave per ogni foto. rangée non contiene
 un tale modello: interroga [Ollama](https://ollama.com), un programma
 separato che esegue modelli su questo computer. Le impostazioni elencano i
 modelli di Ollama in grado di guardare un'immagine.
@@ -589,6 +592,9 @@ modelli di Ollama in grado di guardare un'immagine.
 - Vengono riempite solo una didascalia vuota e parole chiave vuote: ciò
   che è stato digitato a mano non viene mai sostituito.
 - Le foto simili ricevono una sola descrizione, scritta per la più nitida.
+- Il modello può usare solo parole della lista di Open Images: «belts»
+  diventa «belt», e una parola che non è nella lista viene scartata. Una
+  parola senza traduzione è mostrata in inglese.
 - Il pannello destro indica il modello che ha scritto un testo. Un testo
   modificato dall'utente è suo da quel momento in poi.
 
@@ -685,9 +691,10 @@ una foto deve corrispondere a tutti.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
 - `kind:video` per i soli video, `kind:photo` per tutto il resto.
-- Le parole semplici trovano le foto che hanno la parola come parola
-  chiave, o nel titolo, nella didascalia o nel nome di una persona che vi
-  compare. Le virgolette tengono insieme più parole.
+- Le parole semplici trovano le foto che hanno la parola come parola chiave,
+  o nel titolo, nella didascalia o nel nome di una persona che vi compare.
+  Le virgolette tengono insieme più parole. Una parola chiave si trova nella
+  tua lingua e in inglese.
 
 Una ricerca è una pagina come un'altra: può essere aggiunta ai segnalibri.
 

@@ -19,6 +19,7 @@ mod navigation;
 mod page_info;
 mod place;
 mod rating;
+mod read_ahead;
 mod resume;
 mod settings;
 mod tasks;

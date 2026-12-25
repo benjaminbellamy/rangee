@@ -1639,14 +1639,6 @@ pub fn spawn_render(
     });
 }
 
-/// Decodes a photo for the viewer.
-pub fn spawn_load_photo(sender: Sender<Message>, path: PathBuf) {
-    thread::spawn(move || {
-        let result = decoded(&path, None);
-        post(&sender, Message::PhotoLoaded { path, result });
-    });
-}
-
 /// Decodes the photos to compare, one after the other, each no longer than
 /// `edge` when one is given.
 pub fn spawn_load_compared(
@@ -1712,7 +1704,7 @@ pub fn spawn_weigh_copies(
 
 /// The photo in `path`, upright, as something GTK draws; its longer side
 /// is `edge` at most when one is given.
-fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, String> {
+pub fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, String> {
     let heif = path
         .file_name()
         .and_then(|name| name.to_str())

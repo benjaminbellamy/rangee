@@ -51,6 +51,7 @@ use crate::navigation::History;
 use crate::page_info::{Candidate, Page, Shown, best};
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::rating::{self, Giver};
+use crate::read_ahead::ReadAhead;
 use crate::resume::{self, Unfinished};
 use crate::settings::{
     COPY_SIZES, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, Sound, THEMES,
@@ -2562,6 +2563,8 @@ pub struct Ui {
     /// Where what is to be done about the trash is asked.
     trash_jobs: std::sync::mpsc::Sender<tasks::TrashJob>,
     picture_wishes: std::sync::mpsc::Sender<tasks::PicturesWanted>,
+    /// The photos of the viewer.
+    read_ahead: ReadAhead,
     film_frames: Rc<crate::film_frames::FilmFrames>,
     /// Moves the marked photos of the list to the trash.
     trash_marked_button: gtk::Button,
@@ -7433,6 +7436,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let trash_jobs = tasks::spawn_trash_worker(sender.clone());
     let film_frames = crate::film_frames::FilmFrames::new(sender.clone());
     let photo_round: Arc<AtomicU64> = Arc::default();
+    let read_ahead = ReadAhead::start(sender.clone());
     let picture_wishes = tasks::spawn_small_pictures_worker(sender.clone(), photo_round.clone());
     let ui = Rc::new(Ui {
         quitting,
@@ -7477,6 +7481,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         trash_window: RefCell::default(),
         trash_jobs,
         picture_wishes,
+        read_ahead,
         film_frames,
         trash_marked_button,
         unmark_button,
@@ -16468,14 +16473,40 @@ impl Ui {
         Some(root.join(&photo.album).join(file))
     }
 
-    /// Shows a photo in the viewer, in place of the list.
-    fn view(&self, path: PathBuf) {
+    /// The photos before and after the one selected, the next one first.
+    /// Left out: films, and photos of which an exported copy is shown.
+    fn photos_beside(&self) -> Vec<PathBuf> {
+        let (Some(root), Some(shown)) =
+            (self.library_root(), first_selected(&self.photo_selection))
+        else {
+            return Vec::new();
+        };
+        [Some(shown + 1), shown.checked_sub(1)]
+            .into_iter()
+            .flatten()
+            .filter_map(|place| self.photos.item(place))
+            .filter_map(|row| row.downcast::<glib::BoxedAnyObject>().ok())
+            .filter_map(|row| {
+                let photo = &row.borrow::<ListedPhoto>().photo;
+                let exports = self.exports.borrow();
+                let exported = exports
+                    .get(&picture_key(photo))
+                    .is_some_and(|copies| !copies.is_empty());
+                (!exported).then(|| root.join(&photo.album).join(&photo.viewable_file))
+            })
+            .filter(|path| !is_film(path))
+            .collect()
+    }
+
+    /// Shows a photo in the viewer, in place of the list. An exported copy
+    /// `may_change`; the file of the camera does not.
+    fn view(&self, path: PathBuf, may_change: bool) {
         self.state.borrow_mut().viewing = Some(path.clone());
         self.zoom.reset();
         self.photo_stack.set_visible_child_name("viewer");
         self.viewer.grab_focus();
-        self.viewer_reading.set_visible(!is_film(&path));
         if is_film(&path) {
+            self.viewer_reading.set_visible(false);
             self.picture.set_paintable(gdk::Paintable::NONE);
             self.film.set_file(Some(&gio::File::for_path(&path)));
             self.viewer_stack.set_visible_child_name("film");
@@ -16483,7 +16514,13 @@ impl Ui {
             // A film left there would go on playing, and be heard.
             self.film.set_file(gio::File::NONE);
             self.viewer_stack.set_visible_child_name("photo");
-            tasks::spawn_load_photo(self.sender.clone(), path);
+            let ready = self
+                .read_ahead
+                .show(&path, may_change, self.photos_beside());
+            self.viewer_reading.set_visible(ready.is_none());
+            if let Some(photo) = ready {
+                self.picture.set_paintable(Some(&photo));
+            }
         }
     }
 
@@ -16505,11 +16542,10 @@ impl Ui {
         let text = version_text(shown, &exports);
         self.viewer_version.set_visible(text.is_some());
         self.viewer_version.set_text(&text.unwrap_or_default());
-        let path = match (exports.get(shown), self.selected_album_dir()) {
-            (Some(export), Some(album)) => album.join(export),
-            _ => camera,
-        };
-        self.view(path);
+        match (exports.get(shown), self.selected_album_dir()) {
+            (Some(export), Some(album)) => self.view(album.join(export), true),
+            _ => self.view(camera, false),
+        }
     }
 
     /// What darktable can render of the selected photo: how to start it,
@@ -16713,6 +16749,7 @@ impl Ui {
 
     fn close_viewer(&self) {
         self.state.borrow_mut().viewing = None;
+        self.read_ahead.forget();
         self.viewer_reading.set_visible(false);
         self.compare.clear();
         self.photo_stack.set_visible_child_name("list");
@@ -16908,7 +16945,11 @@ impl Ui {
         };
         match typed_ratio(typed) {
             Some(ratio) => match rangee_core::lens_ratio::give(&root, lens, ratio) {
-                Ok(()) => tasks::spawn_thumbnail_check(self.sender.clone(), root),
+                Ok(()) => {
+                    // They were read with the ratio it had.
+                    self.read_ahead.forget();
+                    tasks::spawn_thumbnail_check(self.sender.clone(), root);
+                }
                 Err(error) => self.say(&error.to_string()),
             },
             None => self.say(&tr("The ratio of a lens is a number from 1 to 2.5")),

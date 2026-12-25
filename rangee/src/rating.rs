@@ -1,4 +1,4 @@
-//! How the stars of a photo are drawn: a row of five cameras for those the
+//! How the stars of a photo are drawn: a row of five hearts for those the
 //! user gave, a row of five sparkles for those rangée gives by itself, so
 //! that neither is taken for the other.
 
@@ -16,10 +16,7 @@ pub enum Giver {
 /// The icons of a row: the stars given are full, the others empty.
 fn icons(giver: Giver, given: u8) -> Vec<&'static str> {
     let (full, empty) = match giver {
-        Giver::User => (
-            "rangee-camera-full-symbolic",
-            "rangee-camera-empty-symbolic",
-        ),
+        Giver::User => ("rangee-heart-full-symbolic", "rangee-heart-empty-symbolic"),
         Giver::Rangee => (
             "rangee-sparkle-full-symbolic",
             "rangee-sparkle-empty-symbolic",
@@ -60,7 +57,7 @@ fn given_in(row: &gtk::Widget) -> u8 {
 }
 
 /// A badge for the stars of a photo, one row above the other; filled by
-/// [`show`]. `rate` is called with the stars asked for when its cameras are
+/// [`show`]. `rate` is called with the stars asked for when its hearts are
 /// clicked, `process` when its grey sparkles are.
 pub fn badge(process: impl Fn() + 'static, rate: impl Fn(u8) + 'static) -> gtk::Box {
     let badge = gtk::Box::new(gtk::Orientation::Vertical, 1);
@@ -79,7 +76,7 @@ pub fn badge(process: impl Fn() + 'static, rate: impl Fn(u8) + 'static) -> gtk::
         else {
             return;
         };
-        if row.has_css_class("cameras") {
+        if row.has_css_class("hearts") {
             let Some(bounds) = row.compute_bounds(&badge) else {
                 return;
             };
@@ -99,7 +96,7 @@ pub fn badge(process: impl Fn() + 'static, rate: impl Fn(u8) + 'static) -> gtk::
     badge
 }
 
-/// Five cameras to click, for the photos selected.
+/// Five hearts to click, for the photos selected.
 #[derive(Clone)]
 pub struct Editor {
     pub row: gtk::Box,
@@ -112,7 +109,7 @@ impl Editor {
         row.add_css_class("rating-editor");
         row.set_valign(gtk::Align::Center);
         row.set_tooltip_text(Some(&tr(
-            "Your rating: click a camera, or press a key from 0 to 5",
+            "Your rating: click a heart, or press a key from 0 to 5",
         )));
         let given = std::rc::Rc::<std::cell::Cell<u8>>::default();
         for index in 0..MOST_STARS {
@@ -207,12 +204,12 @@ pub fn show(badge: &gtk::Box, said: Option<&Annotations>, own: Option<u8>) {
         badge.remove(&child);
     }
     // Always there, for the user to know that a photo can be rated.
-    let cameras = row(Giver::User, said.stars);
-    cameras.add_css_class("cameras");
-    cameras.set_tooltip_text(Some(&tr(
-        "Your rating: click a camera, or press a key from 0 to 5",
+    let hearts = row(Giver::User, said.stars);
+    hearts.add_css_class("hearts");
+    hearts.set_tooltip_text(Some(&tr(
+        "Your rating: click a heart, or press a key from 0 to 5",
     )));
-    badge.append(&cameras);
+    badge.append(&hearts);
     if let Some(own) = own {
         let sparkles = row(Giver::Rangee, own);
         if own == 0 {
@@ -242,10 +239,7 @@ mod tests {
 
     #[test]
     fn a_row_is_five_icons_full_then_empty() {
-        let (full, empty) = (
-            "rangee-camera-full-symbolic",
-            "rangee-camera-empty-symbolic",
-        );
+        let (full, empty) = ("rangee-heart-full-symbolic", "rangee-heart-empty-symbolic");
         assert_eq!(icons(Giver::User, 3), [full, full, full, empty, empty]);
         let (full, empty) = (
             "rangee-sparkle-full-symbolic",

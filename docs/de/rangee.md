@@ -379,7 +379,7 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 ### Eine Seite filtern
 
 **Filtern**, in der ersten Zeile über den Fotos, zeigt nur bestimmte Fotos
-der Seite: nach Ihrer Bewertung (so viele Kameras oder mehr, oder keine),
+der Seite: nach Ihrer Bewertung (so viele Herzen oder mehr, oder keine),
 nach der von rangée (so viele Funken), nach Farbmarkierung, Kamera,
 Objektiv, Stichwort und Person. Angeboten wird, was die Fotos der Seite
 haben.
@@ -467,13 +467,13 @@ an:
 
 ### Sterne und Farbmarkierungen
 
-Klicken Sie auf eine der fünf Kameras eines Fotos, um ihm so viele Sterne
-zu geben, ohne es vorher auszuwählen; ein Klick auf dieselbe nimmt die
-Sterne weg. Die Zeile über den Fotos und die rechte Seitenleiste tun dies,
-auch mit den Farbmarkierungen, für alle ausgewählten Fotos. Die Tasten 0
-bis 5 geben den ausgewählten Fotos so viele Sterne. F1 bis F5 geben eine
-Farbmarkierung (Rot, Gelb, Grün, Blau, Violett); dieselbe Taste nimmt sie
-wieder weg. Beides geht in der Liste, im Betrachter und beim Vergleichen.
+Klicken Sie auf eines der fünf Herzen eines Fotos, um ihm so viele Sterne zu
+geben, ohne es vorher auszuwählen; ein Klick auf dasselbe nimmt die Sterne
+weg. Die Zeile über den Fotos und die rechte Seitenleiste tun dies, auch mit
+den Farbmarkierungen, für alle ausgewählten Fotos. Die Tasten 0 bis 5 geben
+den ausgewählten Fotos so viele Sterne. F1 bis F5 geben eine Farbmarkierung
+(Rot, Gelb, Grün, Blau, Violett); dieselbe Taste nimmt sie wieder weg.
+Beides geht in der Liste, im Betrachter und beim Vergleichen.
 
 ### Titel, Bildunterschrift und Stichwörter
 
@@ -569,8 +569,8 @@ Fotos eines Albums werden dann miteinander verglichen und erhalten 1 bis 5
 Sterne, das beste immer 5.
 
 - Diese Sterne werden als Reihe von fünf Funken gezeichnet, erst gefüllte,
-  dann leere. Die Sterne, die Sie vergeben, sind eine Reihe von fünf
-  Kameras darüber. Sie sind leer, wenn Sie keine vergeben haben.
+  dann leere. Die Sterne, die Sie vergeben, sind eine Reihe von fünf Herzen
+  darüber. Sie sind leer, wenn Sie keine vergeben haben.
 - Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
   **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).
 - **Bestes der ähnlichen**, über den Fotos, zeigt nur das beste jeder

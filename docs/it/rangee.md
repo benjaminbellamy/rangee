@@ -366,10 +366,9 @@ di foto si apre velocemente quanto una piccola.
 ### Filtrare una pagina
 
 **Filtra**, sulla prima riga sopra le foto, mostra solo alcune foto della
-pagina: per la tua valutazione (tante fotocamere o più, o nessuna), per
-quella di rangée (tante scintille), per etichetta colore, fotocamera,
-obiettivo, parola chiave e persona. Viene proposto ciò che hanno le foto
-della pagina.
+pagina: per la tua valutazione (tanti cuori o più, o nessuna), per quella di
+rangée (tante scintille), per etichetta colore, fotocamera, obiettivo,
+parola chiave e persona. Viene proposto ciò che hanno le foto della pagina.
 
 - Una foto deve soddisfare ogni tipo di cosa richiesta. Di più etichette,
   fotocamere, obiettivi, parole chiave o persone, ne basta uno.
@@ -450,13 +449,13 @@ lunga più del doppio della sua larghezza è considerata corretta altrove.
 
 ### Stelle ed etichette colore
 
-Un clic su una delle cinque fotocamere di una foto le dà altrettante
-stelle, senza selezionarla prima; un clic sulla stessa le toglie. La riga
-sopra le foto e il pannello destro lo fanno, anche con le etichette, per
-tutte le foto selezionate. I tasti da 0 a 5 danno alle foto selezionate
-altrettante stelle. I tasti da F1 a F5 danno un'etichetta colore (rosso,
-giallo, verde, blu, viola); lo stesso tasto la toglie. Entrambi funzionano
-nell'elenco, nel visualizzatore e durante il confronto.
+Un clic su uno dei cinque cuori di una foto le dà altrettante stelle, senza
+selezionarla prima; un clic sullo stesso le toglie. La riga sopra le foto e
+il pannello destro lo fanno, anche con le etichette, per tutte le foto
+selezionate. I tasti da 0 a 5 danno alle foto selezionate altrettante
+stelle. I tasti da F1 a F5 danno un'etichetta colore (rosso, giallo, verde,
+blu, viola); lo stesso tasto la toglie. Entrambi funzionano nell'elenco, nel
+visualizzatore e durante il confronto.
 
 ### Titolo, didascalia e parole chiave
 
@@ -547,8 +546,8 @@ di un album vengono poi confrontate tra loro e ricevono da 1 a 5 stelle,
 la migliore sempre 5.
 
 - Queste stelle sono disegnate come una fila di cinque scintille, piene poi
-  vuote. Le stelle date dall'utente sono una fila di cinque fotocamere, al
-  di sopra. Sono vuote se non ne è stata data nessuna.
+  vuote. Le stelle date dall'utente sono una fila di cinque cuori, al di
+  sopra. Sono vuoti se non ne è stata data nessuna.
 - Le foto di uno stesso album le cui immagini quasi coincidono formano un
   gruppo di **foto simili**, e ciascuna indica quante sono (`≈ 7`).
 - **Migliore delle simili**, sopra le foto, mostra solo la migliore di ogni

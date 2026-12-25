@@ -344,7 +344,7 @@ one.
 ### Filtering a page
 
 **Filter**, on the first line above the photos, shows only some photos of
-the page: by your rating (so many cameras or more, or none), by rangée's (so
+the page: by your rating (so many hearts or more, or none), by rangée's (so
 many sparkles), by colour label, camera, lens, keyword and person. What is
 offered is what the photos of the page have.
 
@@ -421,13 +421,12 @@ than twice as long as wide is taken for one put right elsewhere.
 
 ### Stars and colour labels
 
-Click one of the five cameras on a photo to give it that many stars,
-without selecting it first; a click on the same one takes the stars away.
-The line above the photos and the right panel do it, and the labels, for
-all the selected photos. Keys 0 to 5 give the selected photos that many
-stars. F1 to F5 give a colour label (red, yellow, green, blue, purple); the
-same key takes it away. Both work in the list, in the viewer and when
-comparing.
+Click one of the five hearts on a photo to give it that many stars, without
+selecting it first; a click on the same one takes the stars away. The line
+above the photos and the right panel do it, and the labels, for all the
+selected photos. Keys 0 to 5 give the selected photos that many stars. F1 to
+F5 give a colour label (red, yellow, green, blue, purple); the same key
+takes it away. Both work in the list, in the viewer and when comparing.
 
 ### Title, caption and keywords
 
@@ -511,7 +510,7 @@ eyes are and how wide its smile. The photos of an album are then compared
 with one another and given 1 to 5 stars, the best always 5.
 
 - These stars are drawn as a row of five sparkles, full then hollow. The
-  stars you give are a row of five cameras above them. They are hollow when
+  stars you give are a row of five hearts above them. They are hollow when
   you gave none.
 - Photos of one album whose pictures nearly match form a group of
   **look-alikes**, and each shows how many they are (`≈ 7`).

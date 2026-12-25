@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A hollow heart: a star the user did not give. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M8 14.800L1.900 8.600A3.900 3.900 0 0 1 7.400 3.100L8 3.700L8.600 3.100A3.900 3.900 0 0 1 14.100 8.600zM8 12.700L2.880 7.620A2.500 2.500 0 0 1 6.420 4.080L8 5.660L9.580 4.080A2.500 2.500 0 0 1 13.120 7.620z"/>
+</svg>

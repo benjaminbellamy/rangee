@@ -188,8 +188,8 @@ msgstr "Nessuna"
 msgid "Photos you have not rated"
 msgstr "Le foto che non hai valutato"
 
-msgid "Photos you gave five cameras"
-msgstr "Le foto a cui hai dato cinque fotocamere"
+msgid "Photos you gave five hearts"
+msgstr "Le foto a cui hai dato cinque cuori"
 
 msgid "Your rating"
 msgstr "La tua valutazione"
@@ -506,8 +506,8 @@ msgstr "Motivo"
 msgid "Shot"
 msgstr "Inquadratura"
 
-msgid "Your rating: click a camera, or press a key from 0 to 5"
-msgstr "La tua valutazione: fare clic su una fotocamera, o premere un tasto da 0 a 5"
+msgid "Your rating: click a heart, or press a key from 0 to 5"
+msgstr "La tua valutazione: fare clic su un cuore, o premere un tasto da 0 a 5"
 
 msgid "Red label (F1)"
 msgstr "Etichetta rossa (F1)"
@@ -2861,10 +2861,10 @@ msgid_plural "Also delete {} photos you threw away, which are not among those of
 msgstr[0] "Elimina anche {} foto che hai buttato, e che non è tra quelle dell’unità attiva"
 msgstr[1] "Elimina anche {} foto che hai buttato, e che non sono tra quelle dell’unità attiva"
 
-msgid "Photos you gave {} camera or more"
-msgid_plural "Photos you gave {} cameras or more"
-msgstr[0] "Le foto a cui hai dato almeno {} fotocamera"
-msgstr[1] "Le foto a cui hai dato almeno {} fotocamere"
+msgid "Photos you gave {} heart or more"
+msgid_plural "Photos you gave {} hearts or more"
+msgstr[0] "Le foto a cui hai dato almeno {} cuore"
+msgstr[1] "Le foto a cui hai dato almeno {} cuori"
 
 msgid "Photos rangée gave {} sparkle or more"
 msgid_plural "Photos rangée gave {} sparkles or more"

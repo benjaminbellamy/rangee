@@ -364,9 +364,10 @@ de miles de fotos se abre tan rápido como una pequeña.
 ### Filtrar una página
 
 **Filtrar**, en la primera línea encima de las fotos, muestra solo algunas
-fotos de la página: por tu puntuación (tantas cámaras o más, o ninguna), por
-la de rangée (tantos destellos), por etiqueta de color, cámara, objetivo,
-palabra clave y persona. Se propone lo que tienen las fotos de la página.
+fotos de la página: por tu puntuación (tantos corazones o más, o ninguna),
+por la de rangée (tantos destellos), por etiqueta de color, cámara,
+objetivo, palabra clave y persona. Se propone lo que tienen las fotos de la
+página.
 
 - Una foto debe cumplir cada tipo de cosa que pides. De varias etiquetas,
   cámaras, objetivos, palabras clave o personas, basta uno.
@@ -445,8 +446,8 @@ copias:
 
 ### Estrellas y etiquetas de color
 
-Haz clic en una de las cinco cámaras de una foto para darle ese número de
-estrellas, sin seleccionarla antes; un clic en la misma las quita. La línea
+Haz clic en uno de los cinco corazones de una foto para darle ese número de
+estrellas, sin seleccionarla antes; un clic en el mismo las quita. La línea
 encima de las fotos y el panel derecho lo hacen, también con las etiquetas,
 para todas las fotos seleccionadas. Las teclas 0 a 5 dan ese número de
 estrellas a las fotos seleccionadas. F1 a F5 ponen una etiqueta de color
@@ -545,7 +546,7 @@ recibe 5.
 
 - Estas estrellas se dibujan como una fila de cinco destellos, primero
   llenos y luego huecos. Las estrellas que pones tú son una fila de cinco
-  cámaras, encima. Están huecas si no has puesto ninguna.
+  corazones, encima. Están huecos si no has puesto ninguna.
 - Las fotos de un mismo álbum cuyas imágenes casi coinciden forman un
   grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
 - **La mejor de las parecidas**, encima de las fotos, muestra solo la mejor

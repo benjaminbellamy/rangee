@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- A hollow camera: a star the user did not give. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <path fill="#222222" fill-rule="evenodd" d="M6 1.500h4L11.500 3.500H13.500a2 2 0 0 1 2 2V12.500a2 2 0 0 1-2 2H2.500a2 2 0 0 1-2-2V5.500a2 2 0 0 1 2-2H4.500zM6.700 2.900L5.200 4.900H2.500a.6.6 0 0 0-.6.6V12.500a.6.6 0 0 0 .6.6H13.500a.6.6 0 0 0 .6-.6V5.500a.6.6 0 0 0-.6-.6H10.800L9.300 2.900zM8 5.90a2.9 2.9 0 1 0 0 5.80a2.9 2.9 0 1 0 0-5.80zM8 7.20a1.6 1.6 0 1 0 0 3.20a1.6 1.6 0 1 0 0-3.20z"/>
-</svg>

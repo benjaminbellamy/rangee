@@ -296,11 +296,11 @@ impl FilterPanel {
         ];
         choices.extend((1..=MOST_STARS).map(|stars| {
             let tooltip = if stars == MOST_STARS {
-                tr("Photos you gave five cameras")
+                tr("Photos you gave five hearts")
             } else {
                 ngettext(
-                    "Photos you gave {} camera or more",
-                    "Photos you gave {} cameras or more",
+                    "Photos you gave {} heart or more",
+                    "Photos you gave {} hearts or more",
                     u32::from(stars),
                 )
                 .replace("{}", &stars.to_string())

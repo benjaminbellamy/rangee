@@ -368,7 +368,7 @@ photos s’ouvre aussi vite qu’un petit.
 ### Filtrer une page
 
 **Filtrer**, sur la première ligne au-dessus des photos, ne montre que
-certaines photos de la page : par votre note (tant d’appareils ou plus, ou
+certaines photos de la page : par votre note (tant de cœurs ou plus, ou
 aucune), par celle de rangée (tant d’étincelles), par étiquette de couleur,
 appareil, objectif, mot-clé et personne. Ce qui est proposé est ce qu’ont
 les photos de la page.
@@ -455,14 +455,14 @@ copies :
 
 ### Étoiles et étiquettes de couleur
 
-Cliquez sur l’un des cinq appareils photo d’une photo pour lui donner
-autant d’étoiles, sans la sélectionner d’abord ; un clic sur le même les
-enlève. La ligne au-dessus des photos et le panneau de droite le font,
-ainsi que les étiquettes, pour toutes les photos sélectionnées. Les touches
-0 à 5 donnent ce nombre d’étoiles aux photos sélectionnées. F1 à F5 donnent
-une étiquette de couleur (rouge, jaune, vert, bleu, violet) ; la même
-touche l’enlève. Les deux fonctionnent dans la liste, dans la visionneuse
-et pendant une comparaison.
+Cliquez sur l’un des cinq cœurs d’une photo pour lui donner autant
+d’étoiles, sans la sélectionner d’abord ; un clic sur le même les enlève. La
+ligne au-dessus des photos et le panneau de droite le font, ainsi que les
+étiquettes, pour toutes les photos sélectionnées. Les touches 0 à 5 donnent
+ce nombre d’étoiles aux photos sélectionnées. F1 à F5 donnent une étiquette
+de couleur (rouge, jaune, vert, bleu, violet) ; la même touche l’enlève. Les
+deux fonctionnent dans la liste, dans la visionneuse et pendant une
+comparaison.
 
 ### Titre, légende et mots-clés
 
@@ -555,10 +555,9 @@ netteté de ses yeux et la largeur de son sourire. Les photos d’un album sont
 ensuite comparées entre elles et reçoivent de 1 à 5 étoiles, la meilleure
 toujours 5.
 
-- Ces étoiles sont dessinées par une rangée de cinq étincelles, pleines
-  puis creuses. Les étoiles que vous donnez sont une rangée de cinq
-  appareils photo, au-dessus. Ils sont creux si vous n’en avez donné
-  aucune.
+- Ces étoiles sont dessinées par une rangée de cinq étincelles, pleines puis
+  creuses. Les étoiles que vous donnez sont une rangée de cinq cœurs,
+  au-dessus. Ils sont creux si vous n’en avez donné aucune.
 - Les photos d’un même album dont les images sont presque identiques forment
   un groupe de **photos semblables**, et chacune indique combien elles sont
   (`≈ 7`).

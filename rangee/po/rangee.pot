@@ -182,7 +182,7 @@ msgstr ""
 msgid "Photos you have not rated"
 msgstr ""
 
-msgid "Photos you gave five cameras"
+msgid "Photos you gave five hearts"
 msgstr ""
 
 msgid "Your rating"
@@ -500,7 +500,7 @@ msgstr ""
 msgid "Shot"
 msgstr ""
 
-msgid "Your rating: click a camera, or press a key from 0 to 5"
+msgid "Your rating: click a heart, or press a key from 0 to 5"
 msgstr ""
 
 msgid "Red label (F1)"
@@ -2855,8 +2855,8 @@ msgid_plural "Also delete {} photos you threw away, which are not among those of
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Photos you gave {} camera or more"
-msgid_plural "Photos you gave {} cameras or more"
+msgid "Photos you gave {} heart or more"
+msgid_plural "Photos you gave {} hearts or more"
 msgstr[0] ""
 msgstr[1] ""
 

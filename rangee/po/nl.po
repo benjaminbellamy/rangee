@@ -188,8 +188,8 @@ msgstr "Geen"
 msgid "Photos you have not rated"
 msgstr "Foto’s die u niet hebt gewaardeerd"
 
-msgid "Photos you gave five cameras"
-msgstr "Foto’s die u vijf camera’s hebt gegeven"
+msgid "Photos you gave five hearts"
+msgstr "Foto’s die u vijf harten hebt gegeven"
 
 msgid "Your rating"
 msgstr "Uw waardering"
@@ -506,8 +506,8 @@ msgstr "Patroon"
 msgid "Shot"
 msgstr "Opname"
 
-msgid "Your rating: click a camera, or press a key from 0 to 5"
-msgstr "Uw waardering: klik op een camera, of druk op een toets van 0 tot 5"
+msgid "Your rating: click a heart, or press a key from 0 to 5"
+msgstr "Uw waardering: klik op een hart, of druk op een toets van 0 tot 5"
 
 msgid "Red label (F1)"
 msgstr "Rood label (F1)"
@@ -2861,10 +2861,10 @@ msgid_plural "Also delete {} photos you threw away, which are not among those of
 msgstr[0] "Ook {} foto verwijderen die u hebt weggegooid en die niet bij die van de actieve schijf hoort"
 msgstr[1] "Ook {} foto’s verwijderen die u hebt weggegooid en die niet bij die van de actieve schijf horen"
 
-msgid "Photos you gave {} camera or more"
-msgid_plural "Photos you gave {} cameras or more"
-msgstr[0] "Foto’s die u minstens {} camera hebt gegeven"
-msgstr[1] "Foto’s die u minstens {} camera’s hebt gegeven"
+msgid "Photos you gave {} heart or more"
+msgid_plural "Photos you gave {} hearts or more"
+msgstr[0] "Foto’s die u minstens {} hart hebt gegeven"
+msgstr[1] "Foto’s die u minstens {} harten hebt gegeven"
 
 msgid "Photos rangée gave {} sparkle or more"
 msgid_plural "Photos rangée gave {} sparkles or more"

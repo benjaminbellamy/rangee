@@ -78,7 +78,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Filters the photos of a page by rating, label, camera, lens, keyword or
   person.
 - Marks videos, plays them, and finds or hides them.
-- Lets you rate photos with one click, from one to five cameras, and give
+- Lets you rate photos with one click, from one to five hearts, and give
   them colour labels, titles, captions and keywords.
 - Analyses photos, all on this computer: gives its own rating, in
   sparkles beside yours, groups those that look alike, finds faces, and

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- A solid camera: a star the user gave. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <path fill="#222222" fill-rule="evenodd" d="M6 1.500h4L11.500 3.500H13.500a2 2 0 0 1 2 2V12.500a2 2 0 0 1-2 2H2.500a2 2 0 0 1-2-2V5.500a2 2 0 0 1 2-2H4.500zM8 5.50a3.3 3.3 0 1 0 0 6.60a3.3 3.3 0 1 0 0-6.60zM8 6.90a1.9 1.9 0 1 0 0 3.80a1.9 1.9 0 1 0 0-3.80z"/>
-</svg>

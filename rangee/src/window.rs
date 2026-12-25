@@ -377,7 +377,7 @@ checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .badge.label-red .sparkles, .badge.label-yellow .sparkles, .badge.label-green .sparkles, .badge.label-blue .sparkles, .badge.label-purple .sparkles { background-color: alpha(black, 0.75); border-radius: 6px; padding: 1px 3px; }
 levelbar.quality block.filled.low { background-color: @error_bg_color; }
 button.badge.alike { min-height: 0; min-width: 0; }
-.badge.stars .cameras { opacity: 0.95; }
+.badge.stars .hearts { opacity: 0.95; }
 .rating-editor button, .label-picker button { min-width: 0; min-height: 0; padding: 5px 3px; }
 .label-colour { min-width: 14px; min-height: 14px; border-radius: 999px; }
 .label-picker button.chosen .label-colour { box-shadow: 0 0 0 2px @view_bg_color, 0 0 0 4px currentColor; }

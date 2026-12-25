@@ -370,8 +370,8 @@ een kleine.
 ### Een pagina filteren
 
 **Filteren**, op de eerste regel boven de foto’s, toont alleen bepaalde
-foto’s van de pagina: op uw waardering (zoveel camera’s of meer, of geen),
-op die van rangée (zoveel fonkelingen), op kleurlabel, camera, objectief,
+foto’s van de pagina: op uw waardering (zoveel harten of meer, of geen), op
+die van rangée (zoveel fonkelingen), op kleurlabel, camera, objectief,
 trefwoord en persoon. Aangeboden wordt wat de foto’s van de pagina hebben.
 
 - Een foto moet aan elk gevraagd soort ding voldoen. Van meerdere labels,
@@ -454,13 +454,13 @@ kopieën:
 
 ### Sterren en kleurlabels
 
-Klik op een van de vijf camera’s op een foto om die zoveel sterren te
-geven, zonder de foto eerst te selecteren; een klik op dezelfde haalt ze
-weg. De regel boven de foto’s en het rechterpaneel doen dit, ook met de
-labels, voor alle geselecteerde foto’s. De toetsen 0 tot en met 5 geven de
-geselecteerde foto’s dat aantal sterren. F1 tot en met F5 geven een
-kleurlabel (rood, geel, groen, blauw, paars); dezelfde toets haalt het weer
-weg. Beide werken in de lijst, in de weergave en bij het vergelijken.
+Klik op een van de vijf harten op een foto om die zoveel sterren te geven,
+zonder de foto eerst te selecteren; een klik op hetzelfde haalt ze weg. De
+regel boven de foto’s en het rechterpaneel doen dit, ook met de labels, voor
+alle geselecteerde foto’s. De toetsen 0 tot en met 5 geven de geselecteerde
+foto’s dat aantal sterren. F1 tot en met F5 geven een kleurlabel (rood,
+geel, groen, blauw, paars); dezelfde toets haalt het weer weg. Beide werken
+in de lijst, in de weergave en bij het vergelijken.
 
 ### Titel, bijschrift en trefwoorden
 
@@ -554,7 +554,7 @@ een album worden daarna met elkaar vergeleken en krijgen 1 tot 5 sterren,
 de beste altijd 5.
 
 - Deze sterren worden getekend als een rij van vijf fonkelingen, eerst
-  gevuld en dan hol. De sterren die u geeft zijn een rij van vijf camera’s
+  gevuld en dan hol. De sterren die u geeft zijn een rij van vijf harten
   erboven. Ze zijn hol als u er geen hebt gegeven.
 - Foto’s van één album waarvan de afbeeldingen bijna gelijk zijn, vormen
   een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn

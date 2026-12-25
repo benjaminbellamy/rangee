@@ -6296,6 +6296,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         glib::Propagation::Stop
     });
     viewer.add_controller(viewer_keys);
+    // A click on the photo takes the keys back from a field of the panel.
+    let click = gtk::GestureClick::new();
+    click.connect_pressed(|gesture, _, _, _| {
+        if let Some(viewer) = gesture.widget() {
+            viewer.grab_focus();
+        }
+    });
+    viewer.add_controller(click);
     // Over the photo of the viewer: its stars, in the colour of its label.
     // The photo viewed is the one selected.
     let asked = sender.clone();
@@ -7304,6 +7312,34 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let entered = sender.clone();
     focus.connect_enter(move |_| post(&entered, Message::PromptEntered));
     prompt.add_controller(focus);
+
+    // On the whole screen, the arrows go from photo to photo whatever has
+    // the focus: the time bar of a video would keep them for itself.
+    let arrows = gtk::EventControllerKey::new();
+    arrows.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let pressed = sender.clone();
+    arrows.connect_key_pressed(move |keys, key, _, held| {
+        let alone = keys
+            .widget()
+            .and_downcast::<adw::ApplicationWindow>()
+            .is_some_and(|window| window.is_fullscreen() && window.visible_dialog().is_none());
+        let with_a_key = held.intersects(
+            gdk::ModifierType::CONTROL_MASK
+                | gdk::ModifierType::ALT_MASK
+                | gdk::ModifierType::SHIFT_MASK,
+        );
+        let step = match key {
+            gdk::Key::Left | gdk::Key::KP_Left => -1,
+            gdk::Key::Right | gdk::Key::KP_Right => 1,
+            _ => return glib::Propagation::Proceed,
+        };
+        if !alone || with_a_key {
+            return glib::Propagation::Proceed;
+        }
+        post(&pressed, Message::ViewerMove(step));
+        glib::Propagation::Stop
+    });
+    window.add_controller(arrows);
 
     let shortcuts = gtk::ShortcutController::new();
     shortcuts.set_scope(gtk::ShortcutScope::Global);

@@ -326,8 +326,29 @@ msgstr "Patroon"
 msgid "Shot"
 msgstr "Opname"
 
-msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
-msgstr "Nog niet verwerkt. Klik om de kwaliteit, gelijkende foto’s, personen en een beschrijving te bepalen"
+msgid "Your rating: click a camera, or press a key from 0 to 5"
+msgstr "Uw waardering: klik op een camera, of druk op een toets van 0 tot 5"
+
+msgid "Red label (F1)"
+msgstr "Rood label (F1)"
+
+msgid "Yellow label (F2)"
+msgstr "Geel label (F2)"
+
+msgid "Green label (F3)"
+msgstr "Groen label (F3)"
+
+msgid "Blue label (F4)"
+msgstr "Blauw label (F4)"
+
+msgid "Purple label (F5)"
+msgstr "Paars label (F5)"
+
+msgid "Not analysed yet. Click to find its quality, its look-alikes, its people and a description"
+msgstr "Nog niet geanalyseerd. Klik om de kwaliteit, gelijkende foto’s, personen en een beschrijving te vinden"
+
+msgid "The rating by rangée, among the photos of the album"
+msgstr "De waardering door rangée, tussen de foto’s van het album"
 
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "foto’s hebben sterren, labels, teksten of trefwoorden uit andere software overgenomen"
@@ -443,8 +464,8 @@ msgstr "Kwaliteit, gelijkende foto’s en personen"
 msgid "Describing"
 msgstr "Beschrijven"
 
-msgid "Processing photos"
-msgstr "Foto’s verwerken"
+msgid "Analysing photos"
+msgstr "Foto’s analyseren"
 
 msgid "stopped"
 msgstr "gestopt"
@@ -731,6 +752,9 @@ msgstr "Map openen"
 msgid "Share…"
 msgstr "Delen…"
 
+msgid "Analyse"
+msgstr "Analyseren"
+
 msgid "Trash…"
 msgstr "Prullenbak…"
 
@@ -758,20 +782,44 @@ msgstr "Gevonden personen"
 msgid "Descriptions"
 msgstr "Beschrijvingen"
 
-msgid "Process this album first"
-msgstr "Dit album eerst verwerken"
+msgid "Analyse this album first"
+msgstr "Dit album eerst analyseren"
 
 msgid "This album is worked on before the others that wait"
 msgstr "Dit album wordt verwerkt vóór de andere die wachten"
 
-msgid "Work out"
-msgstr "Berekenen"
+msgid "What is missing"
+msgstr "Wat ontbreekt"
 
-msgid "Work out again"
-msgstr "Opnieuw berekenen"
+msgid "All again"
+msgstr "Alles opnieuw"
 
-msgid "Erase"
-msgstr "Wissen"
+msgid "Erase the results"
+msgstr "Resultaten wissen"
+
+msgid "later"
+msgstr "later"
+
+msgid "On Immich…"
+msgstr "Op Immich…"
+
+msgid "On Wikimedia Commons"
+msgstr "Op Wikimedia Commons"
+
+msgid "On Pixelfed"
+msgstr "Op Pixelfed"
+
+msgid "Album by a link"
+msgstr "Album via een link"
+
+msgid "Image to clipboard"
+msgstr "Afbeelding naar het klembord"
+
+msgid "Files to clipboard"
+msgstr "Bestanden naar het klembord"
+
+msgid "Show files in folder"
+msgstr "Bestanden in de map tonen"
 
 msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
 msgstr "Hoe lang het importeren van deze regel naar verwachting duurt, op basis van de snelheid van de laatste import naar deze werkschijf, of van een gebruikelijke snelheid als er nog geen was."
@@ -1133,26 +1181,29 @@ msgstr "Afsluiten"
 msgid "Menu"
 msgstr "Menu"
 
-msgid "Show files in folder"
-msgstr "Bestanden in de map tonen"
+msgid "Open"
+msgstr "Openen"
 
-msgid "Compare (C)"
-msgstr "Vergelijken (C)"
+msgid "Full screen"
+msgstr "Volledig scherm"
 
-msgid "Process (D)"
-msgstr "Verwerken (D)"
+msgid "Open with"
+msgstr "Openen met"
+
+msgid "Compare"
+msgstr "Vergelijken"
 
 msgid "Share"
 msgstr "Delen"
 
-msgid "Copy image to clipboard"
-msgstr "Afbeelding naar het klembord kopiëren"
+msgid "Add to an album"
+msgstr "Aan een album toevoegen"
 
-msgid "Copy files to clipboard"
-msgstr "Bestanden naar het klembord kopiëren"
+msgid "Mark for the trash, or unmark"
+msgstr "Markeren voor de prullenbak, of markering weghalen"
 
-msgid "Mark for the trash, or unmark (Delete or Backspace)"
-msgstr "Markeren voor de prullenbak, of de markering opheffen (Delete of Backspace)"
+msgid "Your rating"
+msgstr "Uw waardering"
 
 msgid "Unselect all"
 msgstr "Alles deselecteren"
@@ -1160,26 +1211,65 @@ msgstr "Alles deselecteren"
 msgid "Select no photo (Escape)"
 msgstr "Geen enkele foto selecteren (Esc)"
 
+msgid "Show:"
+msgstr "Tonen:"
+
 msgid "Size of the pictures"
 msgstr "Grootte van de afbeeldingen"
 
-msgid "Of the photos that look alike, show only the best"
-msgstr "Van de foto’s die op elkaar lijken alleen de beste tonen"
+msgid "Whether the videos are shown among the photos"
+msgstr "Of de video’s tussen de foto’s worden getoond"
 
-msgid "Hide videos: show photos only"
-msgstr "Video's verbergen: alleen foto's tonen"
+msgid "Photos and videos"
+msgstr "Foto’s en video’s"
+
+msgid "Photos only"
+msgstr "Alleen foto’s"
+
+msgid "Of the photos that look alike, show all or only the best"
+msgstr "Van gelijkende foto’s alle of alleen de beste tonen"
+
+msgid "All look-alikes"
+msgstr "Alle gelijkende"
+
+msgid "Best of look-alikes"
+msgstr "Beste van gelijkende"
 
 msgid "Show on each photo what was measured of it, and its place among its look-alikes"
 msgstr "Op elke foto tonen wat ervan gemeten is, en de plaats onder de gelijkende foto’s"
 
-msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
-msgstr "Vergelijken: de geselecteerde foto’s, van 2 tot 16, naast elkaar tonen (C)"
+msgid "Quality hidden"
+msgstr "Kwaliteit verborgen"
 
-msgid "Process the selected photos, or all those shown when none is selected: quality and look-alikes, people, descriptions. Only what is missing is worked out (D)"
-msgstr "De geselecteerde foto’s verwerken, of alle getoonde als er geen is geselecteerd: kwaliteit en gelijkende foto’s, personen, beschrijvingen. Alleen wat ontbreekt wordt berekend (D)"
+msgid "Quality shown"
+msgstr "Kwaliteit getoond"
 
-msgid "Share: send the selected photos to the Immich server named in the settings"
-msgstr "Delen: de geselecteerde foto’s naar de in de instellingen opgegeven Immich-server verzenden"
+msgid "Filter"
+msgstr "Filteren"
+
+msgid "Planned: show only some photos, by rating, label, camera or person"
+msgstr "Gepland: alleen bepaalde foto’s tonen, op waardering, label, camera of persoon"
+
+msgid "Show the selected photos, from 2 to 16, side by side (C)"
+msgstr "De geselecteerde foto’s, 2 tot 16, naast elkaar tonen (C)"
+
+msgid "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)"
+msgstr "Kwaliteit en gelijkende foto’s, personen, beschrijvingen: van de geselecteerde foto’s, of van alle getoonde als er geen is geselecteerd (A)"
+
+msgid "Send the selected photos to a server, for others to see them"
+msgstr "De geselecteerde foto’s naar een server sturen, zodat anderen ze zien"
+
+msgid "Put the image, or the files, of the selected photos on the clipboard"
+msgstr "De afbeelding, of de bestanden, van de geselecteerde foto’s op het klembord zetten"
+
+msgid "Open the selected photo in another program"
+msgstr "De geselecteerde foto in een ander programma openen"
+
+msgid "Mark for the trash"
+msgstr "Markeren voor de prullenbak"
+
+msgid "Mark the selected photos, or take their mark away (Delete or Backspace). They stay here until the marked ones are moved to the trash"
+msgstr "De geselecteerde foto’s markeren, of de markering weghalen (Delete of Backspace). Ze blijven hier tot de gemarkeerde naar de prullenbak gaan"
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
 msgstr "De gemarkeerde foto’s, met al hun bestanden, naar de prullenbak van hun album verplaatsen, waar ze kunnen worden teruggezet"
@@ -1192,6 +1282,9 @@ msgstr "De markering opheffen van elke gemarkeerde foto op deze pagina: er wordt
 
 msgid "Trash of this album…"
 msgstr "Prullenbak van dit album…"
+
+msgid "See the photos in the trash of this album, put them back or delete them for good"
+msgstr "De foto’s in de prullenbak van dit album bekijken, terugzetten of definitief verwijderen"
 
 msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
 msgstr "Het rechterpaneel tonen of verbergen: wat bekend is over de geselecteerde foto’s (Ctrl+I)"
@@ -1325,6 +1418,9 @@ msgstr "Dubbelklikken op een foto"
 msgid "The installed program this is done with"
 msgstr "Het geïnstalleerde programma waarmee dit gebeurt"
 
+msgid "Copy image to clipboard"
+msgstr "Afbeelding naar het klembord kopiëren"
+
 msgid "Original size"
 msgstr "Oorspronkelijke grootte"
 
@@ -1442,8 +1538,8 @@ msgstr "Na een import"
 msgid "Whether this box starts ticked on the Import page"
 msgstr "Of dit vakje bij het begin is aangevinkt op de pagina Importeren"
 
-msgid "These tick the boxes of the Import page, where each import can still choose. Nothing is worked out of photos unless asked: there, or from the menu of an album."
-msgstr "Deze instellingen vinken de vakjes van de pagina Importeren aan, waar per import nog kan worden gekozen. Er wordt niets uit foto’s berekend tenzij erom wordt gevraagd: daar, of via het menu van een album."
+msgid "These tick the boxes of the Import page, where each import can still choose. No photo is analysed unless asked: there, or by Analyse, above the photos and in the menu of an album."
+msgstr "Deze vinken de vakjes van de importpagina aan, waar elke import nog kan kiezen. Geen foto wordt ongevraagd geanalyseerd: daar, of via Analyseren, boven de foto’s en in het menu van een album."
 
 msgid "Photos that look alike"
 msgstr "Foto’s die op elkaar lijken"
@@ -1487,8 +1583,8 @@ msgstr "De taal waarin bijschriften en trefwoorden worden geschreven"
 msgid "Language to write in, by its English name"
 msgstr "Taal om in te schrijven, met de Engelse naam"
 
-msgid "The sparkle button above the photos (key D) also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
-msgstr "De knop met de fonkeling boven de foto’s (toets D) vraagt ook een model dat afbeeldingen kan zien om een bijschrift en trefwoorden. Hetzelfde model deelt de trefwoorden in hun boom in. rangée heeft zelf niet zo’n model: het vraagt het aan Ollama, een apart programma dat modellen op deze computer uitvoert, en toont de modellen van Ollama die een afbeelding kunnen bekijken. Alleen een leeg bijschrift en lege trefwoorden worden ingevuld; wat u hebt getypt wordt nooit vervangen, en wat een model heeft geschreven wordt opnieuw geschreven wanneer u het opnieuw vraagt. Elke foto wordt verkleind naar het adres hierboven gestuurd: laat het op deze computer staan en geen enkele foto verlaat die; stel het in op een andere computer en de foto’s worden daarheen gestuurd. Een foto duurt seconden tot tientallen seconden."
+msgid "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgstr "Analyseren, boven de foto’s (toets A), vraagt ook een model dat afbeeldingen kan zien om een bijschrift en trefwoorden. Hetzelfde model deelt de trefwoorden in hun boom in. rangée heeft zelf niet zo’n model: het vraagt het aan Ollama, een apart programma dat modellen op deze computer uitvoert, en toont de modellen van Ollama die een afbeelding kunnen bekijken. Alleen een leeg bijschrift en lege trefwoorden worden ingevuld; wat u hebt getypt wordt nooit vervangen, en wat een model heeft geschreven wordt opnieuw geschreven wanneer u het opnieuw vraagt. Elke foto wordt verkleind naar het adres hierboven gestuurd: laat het op deze computer staan en geen enkele foto verlaat die; stel het in op een andere computer en de foto’s worden daarheen gestuurd. Een foto duurt seconden tot tientallen seconden."
 
 msgid "Sharing"
 msgstr "Delen"
@@ -1919,11 +2015,11 @@ msgstr "Nieuwe groep in deze tak, als u er een wilt"
 msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
 msgstr "Een naam die u hier typt, maakt een groep in de hierboven gekozen tak en zet het trefwoord erin"
 
-msgid "There is no photo here to process"
-msgstr "Er is hier geen foto om te verwerken"
+msgid "There is no photo here to analyse"
+msgstr "Er is hier geen foto om te analyseren"
 
-msgid "These photos will be processed after those being processed now"
-msgstr "Deze foto’s worden verwerkt na de foto’s die nu bezig zijn"
+msgid "These photos will be analysed after those being analysed now"
+msgstr "Deze foto’s worden geanalyseerd na de foto’s die nu bezig zijn"
 
 msgid "No model describes photos yet: choose one in the settings, under Descriptions"
 msgstr "Nog geen model beschrijft foto’s: kies er een in de instellingen, onder Beschrijvingen"
@@ -1976,20 +2072,20 @@ msgstr "Andere EXIF-velden"
 msgid "Place"
 msgstr "Plaats"
 
-msgid "Not worked out"
-msgstr "Niet berekend"
+msgid "Not analysed"
+msgstr "Niet geanalyseerd"
 
-msgid "Processing, ends about"
-msgstr "Bezig met verwerken, klaar rond"
+msgid "Being analysed, ends about"
+msgstr "Wordt geanalyseerd, klaar rond"
 
-msgid "Processing"
-msgstr "Bezig met verwerken"
+msgid "Being analysed"
+msgstr "Wordt geanalyseerd"
 
 msgid "Paused"
 msgstr "Gepauzeerd"
 
-msgid "Waiting to be processed"
-msgstr "Wacht op verwerking"
+msgid "Waiting to be analysed"
+msgstr "Wacht op analyse"
 
 msgid "too bright"
 msgstr "te licht"
@@ -2054,23 +2150,17 @@ msgstr "Camera, objectief en belichting worden getoond voor"
 msgid "photos or fewer."
 msgstr "foto’s of minder."
 
-msgid "Stars (keys 0 to 5)"
-msgstr "Sterren (toetsen 0 tot en met 5)"
-
-msgid "None"
-msgstr "Geen"
-
-msgid "Stars by rangée"
-msgstr "Sterren van rangée"
-
-msgid "Not measured yet"
-msgstr "Nog niet gemeten"
+msgid "Rating by rangée"
+msgstr "Waardering door rangée"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Gevonden: de ogen en de glimlach tellen mee in de sterren"
 
 msgid "None found"
 msgstr "Geen gevonden"
+
+msgid "Not measured yet"
+msgstr "Nog niet gemeten"
 
 msgid "Face"
 msgstr "Gezicht"
@@ -2080,9 +2170,6 @@ msgstr "Gedeeld"
 
 msgid "Caption or keywords written by the model"
 msgstr "Bijschrift of trefwoorden geschreven door het model"
-
-msgid "Colour label (keys F1 to F5)"
-msgstr "Kleurlabel (toetsen F1 tot en met F5)"
 
 msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"
 msgstr "Typ en druk op Enter of klik ergens anders: het wordt op de geselecteerde foto’s geschreven"
@@ -2236,6 +2323,12 @@ msgstr "Gezondheidsrapporten: de eerdere bekijken, een nieuw maken"
 
 msgid "Remove from this list. Nothing on the drive is deleted."
 msgstr "Uit deze lijst verwijderen. Er wordt niets op de schijf verwijderd."
+
+msgid "1 selected"
+msgstr "1 geselecteerd"
+
+msgid "Unmark"
+msgstr "Markering weghalen"
 
 msgid "Writing annotations"
 msgstr "Annotaties schrijven"

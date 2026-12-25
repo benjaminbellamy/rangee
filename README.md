@@ -126,7 +126,7 @@ Package names are those of Debian and Ubuntu.
 To build:
 
 - Rust with Cargo, edition 2024.
-- GTK 4, 4.22 or later (`libgtk-4-dev`), libadwaita, 1.6 or later
+- GTK 4, 4.22 or later (`libgtk-4-dev`), libadwaita, 1.7 or later
   (`libadwaita-1-dev`), and libshumate, the map library
   (`libshumate-dev`).
 - libheif, 1.20 or later (`libheif-dev`), to read HEIF photos.

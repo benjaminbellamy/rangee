@@ -178,9 +178,14 @@ impl Compare {
             frame.add_overlay(&badge(&photo.name, gtk::Align::Start));
             let (asked, (album, _), name) =
                 (self.sender.clone(), photo.key.clone(), photo.name.clone());
-            let stars = crate::rating::badge(move || {
-                post(&asked, Message::ProcessPhoto(album.clone(), name.clone()));
-            });
+            let (rated, album_of, name_of) = (asked.clone(), album.clone(), name.clone());
+            let stars = crate::rating::badge(
+                move || post(&asked, Message::ProcessPhoto(album.clone(), name.clone())),
+                move |stars| {
+                    let (album, name) = (album_of.clone(), name_of.clone());
+                    post(&rated, Message::RatePhoto(album, name, stars));
+                },
+            );
             stars.set_halign(gtk::Align::Center);
             stars.set_valign(gtk::Align::End);
             frame.add_overlay(&stars);

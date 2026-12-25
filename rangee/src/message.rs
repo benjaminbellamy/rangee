@@ -556,6 +556,11 @@ pub enum Message {
     Process,
     /// The same for one photo, told by its album and its name.
     ProcessPhoto(String, String),
+    /// Gives stars to one photo, told by its album and its name, whatever is
+    /// selected.
+    RatePhoto(String, String, u8),
+    /// All that is missing of the photos of an album is to be worked out.
+    AnalyseAlbum(rangee_core::library_db::AlbumTarget),
     /// The task that works on chosen photos ended, by itself or stopped.
     Processed {
         stopped: bool,

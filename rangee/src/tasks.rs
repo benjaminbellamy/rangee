@@ -821,7 +821,7 @@ pub fn spawn_process(
         };
         let ran = run();
         let failed = ran.is_err();
-        let title = tr("Processing photos");
+        let title = tr("Analysing photos");
         let summary = match ran {
             Err(error) => format!("{title}: {error}"),
             Ok(()) if stopped() => format!("{title}: {}", tr("stopped")),

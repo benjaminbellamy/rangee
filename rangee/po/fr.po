@@ -326,8 +326,29 @@ msgstr "Motif"
 msgid "Shot"
 msgstr "Prise de vue"
 
-msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
-msgstr "Pas encore traitée. Cliquez pour calculer sa qualité, ses photos semblables, ses personnes et une description"
+msgid "Your rating: click a camera, or press a key from 0 to 5"
+msgstr "Votre note : cliquez sur un appareil photo, ou appuyez sur une touche de 0 à 5"
+
+msgid "Red label (F1)"
+msgstr "Étiquette rouge (F1)"
+
+msgid "Yellow label (F2)"
+msgstr "Étiquette jaune (F2)"
+
+msgid "Green label (F3)"
+msgstr "Étiquette verte (F3)"
+
+msgid "Blue label (F4)"
+msgstr "Étiquette bleue (F4)"
+
+msgid "Purple label (F5)"
+msgstr "Étiquette violette (F5)"
+
+msgid "Not analysed yet. Click to find its quality, its look-alikes, its people and a description"
+msgstr "Pas encore analysée. Cliquez pour trouver sa qualité, ses photos semblables, ses personnes et une description"
+
+msgid "The rating by rangée, among the photos of the album"
+msgstr "La note donnée par rangée, parmi les photos de l’album"
 
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "photos ont reçu des étoiles, des étiquettes, des textes ou des mots-clés d’un autre logiciel"
@@ -443,8 +464,8 @@ msgstr "Qualité, photos semblables et personnes"
 msgid "Describing"
 msgstr "Description"
 
-msgid "Processing photos"
-msgstr "Traitement des photos"
+msgid "Analysing photos"
+msgstr "Analyse des photos"
 
 msgid "stopped"
 msgstr "arrêté"
@@ -731,6 +752,9 @@ msgstr "Ouvrir le dossier"
 msgid "Share…"
 msgstr "Partager…"
 
+msgid "Analyse"
+msgstr "Analyser"
+
 msgid "Trash…"
 msgstr "Corbeille…"
 
@@ -758,20 +782,44 @@ msgstr "Personnes trouvées"
 msgid "Descriptions"
 msgstr "Descriptions"
 
-msgid "Process this album first"
-msgstr "Traiter cet album en premier"
+msgid "Analyse this album first"
+msgstr "Analyser cet album d’abord"
 
 msgid "This album is worked on before the others that wait"
 msgstr "Cet album est traité avant les autres qui attendent"
 
-msgid "Work out"
-msgstr "Calculer"
+msgid "What is missing"
+msgstr "Ce qui manque"
 
-msgid "Work out again"
-msgstr "Recalculer"
+msgid "All again"
+msgstr "Tout refaire"
 
-msgid "Erase"
-msgstr "Effacer"
+msgid "Erase the results"
+msgstr "Effacer les résultats"
+
+msgid "later"
+msgstr "plus tard"
+
+msgid "On Immich…"
+msgstr "Sur Immich…"
+
+msgid "On Wikimedia Commons"
+msgstr "Sur Wikimedia Commons"
+
+msgid "On Pixelfed"
+msgstr "Sur Pixelfed"
+
+msgid "Album by a link"
+msgstr "Album par un lien"
+
+msgid "Image to clipboard"
+msgstr "Image dans le presse-papiers"
+
+msgid "Files to clipboard"
+msgstr "Fichiers dans le presse-papiers"
+
+msgid "Show files in folder"
+msgstr "Afficher les fichiers dans le dossier"
 
 msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
 msgstr "Durée probable de l’import de cette ligne, d’après la vitesse du dernier import sur ce disque de travail, ou d’après une vitesse habituelle s’il n’y en a pas eu."
@@ -1133,26 +1181,29 @@ msgstr "Quitter"
 msgid "Menu"
 msgstr "Menu"
 
-msgid "Show files in folder"
-msgstr "Afficher les fichiers dans le dossier"
+msgid "Open"
+msgstr "Ouvrir"
 
-msgid "Compare (C)"
-msgstr "Comparer (C)"
+msgid "Full screen"
+msgstr "Plein écran"
 
-msgid "Process (D)"
-msgstr "Traiter (D)"
+msgid "Open with"
+msgstr "Ouvrir avec"
+
+msgid "Compare"
+msgstr "Comparer"
 
 msgid "Share"
 msgstr "Partager"
 
-msgid "Copy image to clipboard"
-msgstr "Copier l’image dans le presse-papiers"
+msgid "Add to an album"
+msgstr "Ajouter à un album"
 
-msgid "Copy files to clipboard"
-msgstr "Copier les fichiers dans le presse-papiers"
+msgid "Mark for the trash, or unmark"
+msgstr "Marquer pour la corbeille, ou démarquer"
 
-msgid "Mark for the trash, or unmark (Delete or Backspace)"
-msgstr "Marquer pour la corbeille, ou retirer la marque (Suppr ou Retour arrière)"
+msgid "Your rating"
+msgstr "Votre note"
 
 msgid "Unselect all"
 msgstr "Tout désélectionner"
@@ -1160,26 +1211,65 @@ msgstr "Tout désélectionner"
 msgid "Select no photo (Escape)"
 msgstr "Ne sélectionner aucune photo (Échap)"
 
+msgid "Show:"
+msgstr "Afficher :"
+
 msgid "Size of the pictures"
 msgstr "Taille des images"
 
-msgid "Of the photos that look alike, show only the best"
-msgstr "Parmi les photos semblables, n’afficher que la meilleure"
+msgid "Whether the videos are shown among the photos"
+msgstr "Si les vidéos sont montrées parmi les photos"
 
-msgid "Hide videos: show photos only"
-msgstr "Masquer les vidéos : n’afficher que les photos"
+msgid "Photos and videos"
+msgstr "Photos et vidéos"
+
+msgid "Photos only"
+msgstr "Photos seulement"
+
+msgid "Of the photos that look alike, show all or only the best"
+msgstr "Des photos semblables, montrer toutes ou seulement la meilleure"
+
+msgid "All look-alikes"
+msgstr "Toutes les semblables"
+
+msgid "Best of look-alikes"
+msgstr "Meilleure des semblables"
 
 msgid "Show on each photo what was measured of it, and its place among its look-alikes"
 msgstr "Afficher sur chaque photo ce qui en a été mesuré, et son rang parmi ses semblables"
 
-msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
-msgstr "Comparer : afficher côte à côte les photos sélectionnées, de 2 à 16 (C)"
+msgid "Quality hidden"
+msgstr "Qualité masquée"
 
-msgid "Process the selected photos, or all those shown when none is selected: quality and look-alikes, people, descriptions. Only what is missing is worked out (D)"
-msgstr "Traiter les photos sélectionnées, ou toutes celles affichées si aucune ne l’est : qualité et photos semblables, personnes, descriptions. Seul ce qui manque est calculé (D)"
+msgid "Quality shown"
+msgstr "Qualité affichée"
 
-msgid "Share: send the selected photos to the Immich server named in the settings"
-msgstr "Partager : envoyer les photos sélectionnées au serveur Immich indiqué dans les paramètres"
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "Planned: show only some photos, by rating, label, camera or person"
+msgstr "Prévu : ne montrer que certaines photos, par note, étiquette, appareil ou personne"
+
+msgid "Show the selected photos, from 2 to 16, side by side (C)"
+msgstr "Montrer les photos sélectionnées, de 2 à 16, côte à côte (C)"
+
+msgid "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)"
+msgstr "Qualité et photos semblables, personnes, descriptions : des photos sélectionnées, ou de toutes celles affichées si aucune ne l’est (A)"
+
+msgid "Send the selected photos to a server, for others to see them"
+msgstr "Envoyer les photos sélectionnées à un serveur, pour que d’autres les voient"
+
+msgid "Put the image, or the files, of the selected photos on the clipboard"
+msgstr "Mettre l’image, ou les fichiers, des photos sélectionnées dans le presse-papiers"
+
+msgid "Open the selected photo in another program"
+msgstr "Ouvrir la photo sélectionnée dans un autre programme"
+
+msgid "Mark for the trash"
+msgstr "Marquer pour la corbeille"
+
+msgid "Mark the selected photos, or take their mark away (Delete or Backspace). They stay here until the marked ones are moved to the trash"
+msgstr "Marquer les photos sélectionnées, ou retirer leur marque (Suppr ou Retour arrière). Elles restent ici jusqu’à ce que les photos marquées soient mises à la corbeille"
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
 msgstr "Déplacer les photos marquées, avec tous leurs fichiers, dans la corbeille de leur album, d’où elles peuvent être restaurées"
@@ -1192,6 +1282,9 @@ msgstr "Retirer la marque de toutes les photos marquées de cette page : aucune
 
 msgid "Trash of this album…"
 msgstr "Corbeille de cet album…"
+
+msgid "See the photos in the trash of this album, put them back or delete them for good"
+msgstr "Voir les photos dans la corbeille de cet album, les remettre ou les supprimer définitivement"
 
 msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
 msgstr "Afficher ou masquer le panneau de droite : ce que l’on sait des photos sélectionnées (Ctrl+I)"
@@ -1325,6 +1418,9 @@ msgstr "Double clic sur une photo"
 msgid "The installed program this is done with"
 msgstr "Le programme installé qui s’en charge"
 
+msgid "Copy image to clipboard"
+msgstr "Copier l’image dans le presse-papiers"
+
 msgid "Original size"
 msgstr "Taille d’origine"
 
@@ -1442,8 +1538,8 @@ msgstr "Après un import"
 msgid "Whether this box starts ticked on the Import page"
 msgstr "Si cette case est cochée au départ sur la page Importer"
 
-msgid "These tick the boxes of the Import page, where each import can still choose. Nothing is worked out of photos unless asked: there, or from the menu of an album."
-msgstr "Ces réglages cochent les cases de la page Importer, où chaque import peut encore choisir. Rien n’est calculé à partir des photos sans qu’on le demande : là, ou depuis le menu d’un album."
+msgid "These tick the boxes of the Import page, where each import can still choose. No photo is analysed unless asked: there, or by Analyse, above the photos and in the menu of an album."
+msgstr "Ces réglages cochent les cases de la page Importer, où chaque importation peut encore choisir. Aucune photo n’est analysée sans qu’on le demande : là, ou par Analyser, au-dessus des photos et dans le menu d’un album."
 
 msgid "Photos that look alike"
 msgstr "Photos semblables"
@@ -1487,8 +1583,8 @@ msgstr "La langue dans laquelle sont écrits légendes et mots-clés"
 msgid "Language to write in, by its English name"
 msgstr "Langue d’écriture, par son nom anglais"
 
-msgid "The sparkle button above the photos (key D) also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
-msgstr "Le bouton étincelle au-dessus des photos (touche D) demande aussi à un modèle qui voit les images une légende et des mots-clés. Le même modèle range les mots-clés dans leur arbre. rangée ne détient pas un tel modèle : il interroge Ollama, un programme distinct qui fait tourner des modèles sur cet ordinateur, et liste les modèles d’Ollama capables de regarder une image. Seules une légende vide et des mots-clés vides sont remplis ; ce que vous avez tapé n’est jamais remplacé, et ce qu’un modèle a écrit est réécrit quand vous redemandez. Chaque photo est envoyée, réduite, à l’adresse ci-dessus : laissez-la sur cet ordinateur et aucune photo ne le quitte ; indiquez un autre ordinateur et les photos y sont envoyées. Une photo prend de quelques secondes à quelques dizaines de secondes."
+msgid "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgstr "Analyser, au-dessus des photos (touche A), demande aussi à un modèle qui voit les images une légende et des mots-clés. Le même modèle range les mots-clés dans leur arbre. rangée ne détient pas un tel modèle : il interroge Ollama, un programme distinct qui fait tourner des modèles sur cet ordinateur, et liste les modèles d’Ollama capables de regarder une image. Seules une légende vide et des mots-clés vides sont remplis ; ce que vous avez tapé n’est jamais remplacé, et ce qu’un modèle a écrit est réécrit quand vous redemandez. Chaque photo est envoyée, réduite, à l’adresse ci-dessus : laissez-la sur cet ordinateur et aucune photo ne le quitte ; indiquez un autre ordinateur et les photos y sont envoyées. Une photo prend de quelques secondes à quelques dizaines de secondes."
 
 msgid "Sharing"
 msgstr "Partage"
@@ -1919,11 +2015,11 @@ msgstr "Nouveau groupe dans cette branche, si vous en voulez un"
 msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
 msgstr "Un nom saisi ici crée un groupe dans la branche choisie ci-dessus, et y met le mot-clé"
 
-msgid "There is no photo here to process"
-msgstr "Il n’y a aucune photo à traiter ici"
+msgid "There is no photo here to analyse"
+msgstr "Il n’y a aucune photo à analyser ici"
 
-msgid "These photos will be processed after those being processed now"
-msgstr "Ces photos seront traitées après celles en cours de traitement"
+msgid "These photos will be analysed after those being analysed now"
+msgstr "Ces photos seront analysées après celles en cours d’analyse"
 
 msgid "No model describes photos yet: choose one in the settings, under Descriptions"
 msgstr "Aucun modèle ne décrit encore les photos : choisissez-en un dans les paramètres, sous Descriptions"
@@ -1976,20 +2072,20 @@ msgstr "Autres champs EXIF"
 msgid "Place"
 msgstr "Lieu"
 
-msgid "Not worked out"
-msgstr "Non calculé"
+msgid "Not analysed"
+msgstr "Non analysé"
 
-msgid "Processing, ends about"
-msgstr "Traitement en cours, fin vers"
+msgid "Being analysed, ends about"
+msgstr "En cours d’analyse, fin vers"
 
-msgid "Processing"
-msgstr "Traitement en cours"
+msgid "Being analysed"
+msgstr "En cours d’analyse"
 
 msgid "Paused"
 msgstr "En pause"
 
-msgid "Waiting to be processed"
-msgstr "En attente de traitement"
+msgid "Waiting to be analysed"
+msgstr "En attente d’analyse"
 
 msgid "too bright"
 msgstr "trop clair"
@@ -2054,23 +2150,17 @@ msgstr "L’appareil, l’objectif et l’exposition sont affichés pour"
 msgid "photos or fewer."
 msgstr "photos ou moins."
 
-msgid "Stars (keys 0 to 5)"
-msgstr "Étoiles (touches 0 à 5)"
-
-msgid "None"
-msgstr "Aucune"
-
-msgid "Stars by rangée"
-msgstr "Étoiles par rangée"
-
-msgid "Not measured yet"
-msgstr "Pas encore mesuré"
+msgid "Rating by rangée"
+msgstr "Note de rangée"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Trouvé : ses yeux et son sourire comptent dans les étoiles"
 
 msgid "None found"
 msgstr "Aucun trouvé"
+
+msgid "Not measured yet"
+msgstr "Pas encore mesuré"
 
 msgid "Face"
 msgstr "Visage"
@@ -2080,9 +2170,6 @@ msgstr "Partagée"
 
 msgid "Caption or keywords written by the model"
 msgstr "Légende ou mots-clés écrits par le modèle"
-
-msgid "Colour label (keys F1 to F5)"
-msgstr "Étiquette de couleur (touches F1 à F5)"
 
 msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"
 msgstr "Tapez, puis appuyez sur Entrée ou cliquez ailleurs : c’est écrit sur les photos sélectionnées"
@@ -2236,6 +2323,12 @@ msgstr "Rapports de santé : voir les anciens, en faire un nouveau"
 
 msgid "Remove from this list. Nothing on the drive is deleted."
 msgstr "Retirer de cette liste. Rien n’est supprimé sur le disque."
+
+msgid "1 selected"
+msgstr "1 sélectionnée"
+
+msgid "Unmark"
+msgstr "Démarquer"
 
 msgid "Writing annotations"
 msgstr "Écriture des annotations"

@@ -349,6 +349,19 @@ checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .badge.label-red .sparkles, .badge.label-yellow .sparkles, .badge.label-green .sparkles, .badge.label-blue .sparkles, .badge.label-purple .sparkles { background-color: alpha(black, 0.75); border-radius: 6px; padding: 1px 3px; }
 levelbar.quality block.filled.low { background-color: @error_bg_color; }
 button.badge.alike { min-height: 0; min-width: 0; }
+.badge.stars .cameras { opacity: 0.95; }
+.rating-editor button, .label-picker button { min-width: 0; min-height: 0; padding: 5px 3px; }
+.label-colour { min-width: 14px; min-height: 14px; border-radius: 999px; }
+.label-picker button.chosen .label-colour { box-shadow: 0 0 0 2px @view_bg_color, 0 0 0 4px currentColor; }
+.label-colour.label-red { background-color: #c01c28; }
+.label-colour.label-yellow { background-color: #e5a50a; }
+.label-colour.label-green { background-color: #26a269; }
+.label-colour.label-blue { background-color: #1c71d8; }
+.label-colour.label-purple { background-color: #9141ac; }
+/* Words on buttons are to be read, not to stand out: one weight for all. */
+button, button buttoncontent label { font-weight: normal; }
+button.text-button, dropdown > button, menubutton > button { padding: 3px 9px; min-height: 22px; }
+.photo-actions { background-color: alpha(currentColor, 0.05); border-radius: 9px; padding: 4px 8px; }
 .badge.viewer-stars { padding: 6px 14px; }
 .badge.viewer-stars image { -gtk-icon-size: 18px; }
 .badge.label-red { background-color: #c01c28; }
@@ -1416,6 +1429,10 @@ fn album_holding(folders: &[AlbumTarget]) -> Option<&str> {
         .then_some(first)
 }
 
+/// A choice of what the page of photos shows: what it is about, its two
+/// ways by their names, whether the second is chosen, and what choosing says.
+type View = (String, [String; 2], bool, fn(bool) -> Message);
+
 /// The photos being dragged from the grid: for each, the path of its album
 /// and its name.
 struct DraggedPhotos(Vec<(String, String)>);
@@ -1737,7 +1754,8 @@ impl PlaceList {
         about_album("publish", Message::PublishAlbum);
         about_album("delete", Message::DeleteAlbum);
         about_album("trash", |album| Message::ShowTrash(Some(album)));
-        for ask in [WorkAsk::Do, WorkAsk::Redo, WorkAsk::Erase] {
+        about_album("analyse", Message::AnalyseAlbum);
+        for ask in [WorkAsk::Redo, WorkAsk::Erase] {
             for job in Job::ALL {
                 let action = gio::SimpleAction::new(&work_action(ask, job), None);
                 let (sender, chosen) = (self.sender.clone(), chosen.clone());
@@ -1762,7 +1780,7 @@ impl PlaceList {
         for_album.append(Some(&tr("New album…")), Some("album.new"));
         for_album.append(Some(&tr("Rename…")), Some("album.rename"));
         for_album.append(Some(&tr("Share…")), Some("album.publish"));
-        for_album.append_section(None, &work_menus("album", true));
+        for_album.append_submenu(Some(&tr("Analyse")), &analysis_menu("album"));
         for_album.append(Some(&tr("Trash…")), Some("album.trash"));
         for_album.append(Some(&tr("Delete…")), Some("album.delete"));
 
@@ -2060,7 +2078,7 @@ fn worked_out_name(job: Job) -> String {
 /// Gives a line of the panel about photos a right-click menu that asks for
 /// its album to be worked on before the others that wait.
 fn first_on_right_click(line: &gtk::Box, album: &str, sender: &Sender<Message>) {
-    let first = gtk::Button::with_label(&tr("Process this album first"));
+    let first = gtk::Button::with_label(&tr("Analyse this album first"));
     first.add_css_class("flat");
     first.set_tooltip_text(Some(&tr(
         "This album is worked on before the others that wait",
@@ -2080,34 +2098,90 @@ fn first_on_right_click(line: &gtk::Box, album: &str, sender: &Sender<Message>) 
     line.add_controller(right_click);
 }
 
-/// The three menus about what is worked out of photos, each with an entry
-/// a job named `<prefix>.<do|redo|erase>-<job>`: working out what is
-/// missing when `with_do`, working out again, and erasing.
-fn work_menus(prefix: &str, with_do: bool) -> gio::Menu {
-    let menus = gio::Menu::new();
-    let asks = [
-        (WorkAsk::Do, tr("Work out")),
-        (WorkAsk::Redo, tr("Work out again")),
-        (WorkAsk::Erase, tr("Erase")),
-    ];
-    for (ask, title) in asks {
-        if ask == WorkAsk::Do && !with_do {
-            continue;
-        }
-        let menu = gio::Menu::new();
+/// What can be asked of the analysis of photos: what is missing, by the
+/// action `<prefix>.analyse`, then each job again, or its results erased, by
+/// `<prefix>.<redo|erase>-<job>`.
+fn analysis_menu(prefix: &str) -> gio::Menu {
+    let menu = gio::Menu::new();
+    let missing = gio::Menu::new();
+    missing.append_item(&with_key(
+        &tr("What is missing"),
+        &format!("{prefix}.analyse"),
+        (prefix == "photo").then_some("a"),
+    ));
+    menu.append_section(None, &missing);
+    let again = gio::Menu::new();
+    for (ask, title) in [
+        (WorkAsk::Redo, tr("All again")),
+        (WorkAsk::Erase, tr("Erase the results")),
+    ] {
+        let jobs = gio::Menu::new();
         for job in Job::ALL {
-            let name = match ask {
-                WorkAsk::Erase => worked_out_name(job),
-                _ => at_import_name(job),
-            };
-            menu.append(
-                Some(&name),
+            jobs.append(
+                Some(&worked_out_name(job)),
                 Some(&format!("{prefix}.{}", work_action(ask, job))),
             );
         }
-        menus.append_submenu(Some(&title), &menu);
+        again.append_submenu(Some(&title), &jobs);
     }
-    menus
+    menu.append_section(None, &again);
+    menu
+}
+
+/// A line of a menu that also tells the key that does the same.
+fn with_key(label: &str, action: &str, key: Option<&str>) -> gio::MenuItem {
+    let item = gio::MenuItem::new(Some(label), Some(action));
+    if let Some(key) = key {
+        item.set_attribute_value("accel", Some(&key.to_variant()));
+    }
+    item
+}
+
+/// A line of a menu for what is planned and not built yet: grey, since no
+/// action has its name.
+fn planned(label: &str) -> gio::MenuItem {
+    let label = format!("{label} — {}", tr("later"));
+    gio::MenuItem::new(Some(&label), Some("planned.nothing"))
+}
+
+/// Where the selected photos can be shared.
+fn share_menu() -> gio::Menu {
+    let menu = gio::Menu::new();
+    menu.append(Some(&tr("On Immich…")), Some("photo.publish"));
+    for place in [
+        tr("On Wikimedia Commons"),
+        tr("On Pixelfed"),
+        tr("Album by a link"),
+    ] {
+        menu.append_item(&planned(&place));
+    }
+    menu
+}
+
+fn copy_menu() -> gio::Menu {
+    let menu = gio::Menu::new();
+    menu.append(Some(&tr("Image to clipboard")), Some("photo.copy-image"));
+    menu.append(Some(&tr("Files to clipboard")), Some("photo.copy-files"));
+    menu
+}
+
+/// The other software a photo can be opened with.
+fn open_with_menu() -> gio::Menu {
+    let menu = gio::Menu::new();
+    for (action, name) in [
+        (OpenWith::Raw, "raw"),
+        (OpenWith::Edit, "edit"),
+        (OpenWith::View, "view"),
+    ] {
+        let key = (action == OpenWith::Raw).then_some("<Control>d");
+        menu.append_item(&with_key(
+            &action_name(action),
+            &format!("photo.{name}"),
+            key,
+        ));
+    }
+    menu.append(Some(&tr("Show files in folder")), Some("photo.show-files"));
+    menu
 }
 
 fn work_action(ask: WorkAsk, job: Job) -> String {
@@ -2472,6 +2546,15 @@ pub struct Ui {
     photos_title: gtk::Label,
     /// How many photos are selected, when several are.
     selected_count: gtk::Label,
+    /// The buttons above the photos that need some selected, and the one
+    /// that needs several.
+    on_selection: Vec<gtk::Widget>,
+    compare_button: gtk::Button,
+    mark_button: gtk::Button,
+    /// Where the photos selected are rated and labelled: above them, and in
+    /// their menu.
+    ratings: [rating::Editor; 2],
+    labels: [rating::LabelPicker; 2],
     unselect_button: gtk::Button,
     /// On the timeline, the day the grid is scrolled to.
     day_shown: gtk::Label,
@@ -4449,6 +4532,14 @@ fn same_stars(mut stars: impl Iterator<Item = u8>) -> Option<u8> {
     stars.all(|other| other == first).then_some(first)
 }
 
+/// The colour label photos share, if they all have the same.
+fn same_label(said: &[Annotations]) -> Option<Label> {
+    let first = said.first()?.label?;
+    said.iter()
+        .all(|said| said.label == Some(first))
+        .then_some(first)
+}
+
 /// The badge of the stars in the cell of a photo, told by its picture.
 fn stars_badge(picture: &gtk::Picture) -> Option<gtk::Box> {
     std::iter::successors(picture.next_sibling(), |widget| widget.next_sibling())
@@ -5023,19 +5114,27 @@ fn photo_cells(
         day.add_css_class("day-mark");
         frame.add_overlay(&day);
         let (clicked, asked) = (item.downgrade(), opened.clone());
-        let stars = rating::badge(move || {
-            if let Some(row) = clicked
+        let photo_clicked = move || {
+            let row = clicked
                 .upgrade()
                 .and_then(|line| line.item())
-                .and_downcast::<glib::BoxedAnyObject>()
-            {
-                let photo = &row.borrow::<ListedPhoto>().photo;
-                post(
-                    &asked,
-                    Message::ProcessPhoto(photo.album.clone(), photo.stem.clone()),
-                );
-            }
-        });
+                .and_downcast::<glib::BoxedAnyObject>()?;
+            let photo = &row.borrow::<ListedPhoto>().photo;
+            Some((photo.album.clone(), photo.stem.clone()))
+        };
+        let (rated, photo_rated) = (opened.clone(), photo_clicked.clone());
+        let stars = rating::badge(
+            move || {
+                if let Some((album, stem)) = photo_clicked() {
+                    post(&asked, Message::ProcessPhoto(album, stem));
+                }
+            },
+            move |stars| {
+                if let Some((album, stem)) = photo_rated() {
+                    post(&rated, Message::RatePhoto(album, stem, stars));
+                }
+            },
+        );
         stars.set_halign(gtk::Align::Center);
         stars.set_valign(gtk::Align::End);
         frame.add_overlay(&stars);
@@ -5479,50 +5578,28 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     photo_selection
         .connect_selection_changed(move |_, _, _| post(&selected, Message::PhotoSelected));
     let photos_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    let open_actions: [(OpenWith, &str, MessageMaker); 4] = [
-        (OpenWith::Here, "here", || {
-            Message::OpenPhoto(OpenWith::Here)
-        }),
-        (OpenWith::Raw, "raw", || Message::OpenPhoto(OpenWith::Raw)),
-        (OpenWith::Edit, "edit", || {
-            Message::OpenPhoto(OpenWith::Edit)
-        }),
-        (OpenWith::View, "view", || {
-            Message::OpenPhoto(OpenWith::View)
-        }),
-    ];
-    let photo_menu_model = gio::Menu::new();
+    // The same actions serve the menu of a photo and the line above them.
     let photo_actions = gio::SimpleActionGroup::new();
-    for (action, name, message) in open_actions {
-        let entry = gio::SimpleAction::new(name, None);
-        let sender = sender.clone();
-        entry.connect_activate(move |_, _| post(&sender, message()));
-        photo_actions.add_action(&entry);
-        photo_menu_model.append(Some(&action_name(action)), Some(&format!("photo.{name}")));
-    }
-    // With the ways to open the photo: this one opens where its files are.
-    let show_files = gio::SimpleAction::new("show-files", None);
-    let shown = sender.clone();
-    show_files.connect_activate(move |_, _| post(&shown, Message::ShowPhotoFiles));
-    photo_actions.add_action(&show_files);
-    photo_menu_model.append(Some(&tr("Show files in folder")), Some("photo.show-files"));
-    // What is done with the selected photos, as the buttons above them do.
-    let with_selection = gio::Menu::new();
-    let selection_actions: [MenuEntry; 3] = [
-        (tr("Compare (C)"), "compare", || Message::Compare),
-        (tr("Process (D)"), "process", || Message::Process),
-        (tr("Share"), "publish", || Message::Publish),
+    let selection_actions: [(&str, MessageMaker); 12] = [
+        ("here", || Message::OpenPhoto(OpenWith::Here)),
+        ("full-screen", || Message::ToggleFullScreen),
+        ("raw", || Message::OpenPhoto(OpenWith::Raw)),
+        ("edit", || Message::OpenPhoto(OpenWith::Edit)),
+        ("view", || Message::OpenPhoto(OpenWith::View)),
+        ("show-files", || Message::ShowPhotoFiles),
+        ("compare", || Message::Compare),
+        ("analyse", || Message::Process),
+        ("publish", || Message::Publish),
+        ("copy-image", || Message::CopyImage),
+        ("copy-files", || Message::CopyFiles),
+        ("mark", || Message::ToggleMark),
     ];
-    for (label, name, message) in selection_actions {
+    for (name, message) in selection_actions {
         let entry = gio::SimpleAction::new(name, None);
         let sender = sender.clone();
         entry.connect_activate(move |_, _| post(&sender, message()));
         photo_actions.add_action(&entry);
-        with_selection.append(Some(&label), Some(&format!("photo.{name}")));
     }
-    photo_menu_model.append_section(None, &with_selection);
-    // Working out what is missing goes by album; the selected photos can be
-    // worked on again, or have what was worked out erased.
     for ask in [WorkAsk::Redo, WorkAsk::Erase] {
         for job in Job::ALL {
             let entry = gio::SimpleAction::new(&work_action(ask, job), None);
@@ -5531,37 +5608,73 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             photo_actions.add_action(&entry);
         }
     }
-    photo_menu_model.append_section(None, &work_menus("photo", false));
-    let more = gio::Menu::new();
-    let copies: [MenuEntry; 2] = [
-        (tr("Copy image to clipboard"), "copy-image", || {
-            Message::CopyImage
-        }),
-        (tr("Copy files to clipboard"), "copy-files", || {
-            Message::CopyFiles
-        }),
-    ];
-    for (label, name, message) in copies {
-        let entry = gio::SimpleAction::new(name, None);
-        let sender = sender.clone();
-        entry.connect_activate(move |_, _| post(&sender, message()));
-        photo_actions.add_action(&entry);
-        more.append(Some(&label), Some(&format!("photo.{name}")));
+    let photo_menu_model = gio::Menu::new();
+    let judging = gio::Menu::new();
+    for name in ["rating", "label"] {
+        let item = gio::MenuItem::new(None, None);
+        item.set_attribute_value("custom", Some(&name.to_variant()));
+        judging.append_item(&item);
     }
-    let mark = gio::SimpleAction::new("mark", None);
-    let marked = sender.clone();
-    mark.connect_activate(move |_, _| post(&marked, Message::ToggleMark));
-    photo_actions.add_action(&mark);
-    more.append(
-        Some(&tr("Mark for the trash, or unmark (Delete or Backspace)")),
-        Some("photo.mark"),
-    );
-    photo_menu_model.append_section(None, &more);
+    photo_menu_model.append_section(None, &judging);
+    let opening = gio::Menu::new();
+    opening.append(Some(&tr("Open")), Some("photo.here"));
+    opening.append_item(&with_key(
+        &tr("Full screen"),
+        "photo.full-screen",
+        Some("F11"),
+    ));
+    opening.append_submenu(Some(&tr("Open with")), &open_with_menu());
+    photo_menu_model.append_section(None, &opening);
+    let doing = gio::Menu::new();
+    doing.append_item(&with_key(&tr("Compare"), "photo.compare", Some("c")));
+    doing.append_submenu(Some(&tr("Analyse")), &analysis_menu("photo"));
+    doing.append_submenu(Some(&tr("Share")), &share_menu());
+    doing.append_submenu(Some(&tr("Copy")), &copy_menu());
+    doing.append_item(&planned(&tr("Add to an album")));
+    photo_menu_model.append_section(None, &doing);
+    let throwing = gio::Menu::new();
+    throwing.append_item(&with_key(
+        &tr("Mark for the trash, or unmark"),
+        "photo.mark",
+        Some("Delete"),
+    ));
+    photo_menu_model.append_section(None, &throwing);
     photos_page.insert_action_group("photo", Some(&photo_actions));
     let photo_popover = gtk::PopoverMenu::from_model(Some(&photo_menu_model));
     photo_popover.set_parent(&photos_page);
     photo_popover.set_has_arrow(false);
     photo_popover.set_halign(gtk::Align::Start);
+    // The first two lines of the menu: rating and labelling need no key.
+    let (rated, closed) = (sender.clone(), photo_popover.downgrade());
+    let menu_rating = rating::Editor::new(move |stars| {
+        if let Some(menu) = closed.upgrade() {
+            menu.popdown();
+        }
+        post(&rated, Message::SetStars(stars));
+    });
+    let (labelled, closed) = (sender.clone(), photo_popover.downgrade());
+    let menu_labels = rating::LabelPicker::new(move |label| {
+        if let Some(menu) = closed.upgrade() {
+            menu.popdown();
+        }
+        post(&labelled, Message::ToggleLabel(label));
+    });
+    for (name, title, tools) in [
+        ("rating", tr("Your rating"), &menu_rating.row),
+        ("label", tr("Colour label"), &menu_labels.row),
+    ] {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 18);
+        line.set_margin_start(12);
+        line.set_margin_end(6);
+        line.set_margin_top(3);
+        line.set_margin_bottom(3);
+        let title = left_label(&title, None);
+        title.set_wrap(false);
+        title.set_hexpand(true);
+        line.append(&title);
+        line.append(tools);
+        photo_popover.add_child(&line, name);
+    }
     let photo_menu = PhotoMenu {
         popover: photo_popover,
         selection: photo_selection.clone(),
@@ -5589,28 +5702,49 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let activate = sender.clone();
     photo_view.connect_activate(move |_, _| post(&activate, Message::ActivatePhoto));
     let photos_title = left_label("", Some("title-3"));
-    photos_title.set_hexpand(true);
-    let photos_bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    // Two lines: what changes the view, then what is done to the photos.
+    let photos_bar = gtk::Box::new(gtk::Orientation::Vertical, 6);
     photos_bar.set_margin_top(8);
     photos_bar.set_margin_bottom(8);
     photos_bar.set_margin_start(12);
     photos_bar.set_margin_end(12);
-    photos_bar.append(&photos_title);
+    let seeing = adw::WrapBox::new();
+    seeing.set_child_spacing(8);
+    seeing.set_line_spacing(6);
+    let title_line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    title_line.set_hexpand(true);
+    title_line.append(&photos_title);
     let selected_count = gtk::Label::new(None);
-    selected_count.add_css_class("title-3");
+    selected_count.add_css_class("heading");
     selected_count.add_css_class("accent");
-    selected_count.set_visible(false);
-    photos_bar.append(&selected_count);
+    title_line.append(&selected_count);
     let unselect_button = text_button(&sender, tr("Unselect all"), || Message::SelectNone);
     unselect_button.add_css_class("flat");
     unselect_button.set_tooltip_text(Some(&tr("Select no photo (Escape)")));
     unselect_button.set_visible(false);
-    photos_bar.append(&unselect_button);
+    title_line.append(&unselect_button);
+    seeing.set_hexpand(true);
+    seeing.set_align(1.0);
+    title_line.append(&seeing);
+    photos_bar.append(&title_line);
+    // What is said of the photos on the left, what is done with them on the
+    // right.
+    let action_line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    action_line.add_css_class("photo-actions");
+    photos_bar.append(&action_line);
+    let doing = adw::WrapBox::new();
+    doing.set_child_spacing(8);
+    doing.set_line_spacing(6);
+    doing.set_hexpand(true);
+    doing.set_align(1.0);
     // On the timeline, the day of the photos the grid is scrolled to.
     let day_shown = gtk::Label::new(None);
     day_shown.add_css_class("title-3");
     day_shown.add_css_class("dim-label");
-    photos_bar.append(&day_shown);
+    seeing.append(&day_shown);
+    let show = left_label(&tr("Show:"), Some("dim-label"));
+    show.set_wrap(false);
+    seeing.append(&show);
     let thumb_style = gtk::CssProvider::new();
     thumb_style.load_from_string(&thumb_rules(settings.thumb_width()));
     gtk::style_context_add_provider_for_display(
@@ -5631,61 +5765,111 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     thumb_size.connect_value_changed(move |scale| {
         post(&resized, Message::ThumbWidthChosen(scale.value() as i32));
     });
-    photos_bar.append(&thumb_size);
-    let fold_alike = gtk::ToggleButton::new();
-    fold_alike.set_icon_name("edit-copy-symbolic");
-    fold_alike.add_css_class("flat");
-    fold_alike.set_tooltip_text(Some(&tr(
-        "Of the photos that look alike, show only the best",
-    )));
-    fold_alike.set_active(settings.fold_alike());
-    let chosen = sender.clone();
-    fold_alike.connect_toggled(move |button| {
-        post(&chosen, Message::FoldAlikeChosen(button.is_active()));
-    });
-    photos_bar.append(&fold_alike);
-    let hide_videos = gtk::ToggleButton::new();
-    hide_videos.set_icon_name("video-x-generic-symbolic");
-    hide_videos.add_css_class("flat");
-    hide_videos.set_tooltip_text(Some(&tr("Hide videos: show photos only")));
-    hide_videos.set_active(settings.hide_videos());
-    let chosen = sender.clone();
-    hide_videos.connect_toggled(move |button| {
-        post(&chosen, Message::HideVideosChosen(button.is_active()));
-    });
-    photos_bar.append(&hide_videos);
-    let quality_on_grid = gtk::ToggleButton::new();
-    quality_on_grid.set_icon_name("power-profile-performance-symbolic");
-    quality_on_grid.add_css_class("flat");
-    quality_on_grid.set_tooltip_text(Some(&tr(
-        "Show on each photo what was measured of it, and its place among its look-alikes",
-    )));
-    quality_on_grid.set_active(settings.quality_on_grid());
-    let chosen = sender.clone();
-    quality_on_grid.connect_toggled(move |button| {
-        post(&chosen, Message::QualityOnGridChosen(button.is_active()));
-    });
-    photos_bar.append(&quality_on_grid);
-    photos_bar.append(&icon_button(
-        &sender,
-        "view-dual-symbolic",
-        tr("Compare: show the selected photos, from 2 to 16, side by side (C)"),
-        || Message::Compare,
-    ));
-    photos_bar.append(&icon_button(
-        &sender,
-        "rangee-sparkle-full-symbolic",
-        tr(
-            "Process the selected photos, or all those shown when none is selected: quality and look-alikes, people, descriptions. Only what is missing is worked out (D)",
+    let views: [View; 3] = [
+        (
+            tr("Whether the videos are shown among the photos"),
+            [tr("Photos and videos"), tr("Photos only")],
+            settings.hide_videos(),
+            Message::HideVideosChosen,
         ),
-        || Message::Process,
-    ));
-    photos_bar.append(&icon_button(
-        &sender,
-        "document-send-symbolic",
-        tr("Share: send the selected photos to the Immich server named in the settings"),
-        || Message::Publish,
-    ));
+        (
+            tr("Of the photos that look alike, show all or only the best"),
+            [tr("All look-alikes"), tr("Best of look-alikes")],
+            settings.fold_alike(),
+            Message::FoldAlikeChosen,
+        ),
+        (
+            tr("Show on each photo what was measured of it, and its place among its look-alikes"),
+            [tr("Quality hidden"), tr("Quality shown")],
+            settings.quality_on_grid(),
+            Message::QualityOnGridChosen,
+        ),
+    ];
+    for (tooltip, names, second, chosen) in views {
+        let list = gtk::DropDown::from_strings(&[&names[0], &names[1]]);
+        list.set_tooltip_text(Some(&tooltip));
+        list.set_selected(u32::from(second));
+        let sender = sender.clone();
+        list.connect_selected_notify(move |list| post(&sender, chosen(list.selected() == 1)));
+        seeing.append(&list);
+    }
+    let filter = gtk::Button::with_label(&format!("{} — {}", tr("Filter"), tr("later")));
+    filter.set_tooltip_text(Some(&tr(
+        "Planned: show only some photos, by rating, label, camera or person",
+    )));
+    filter.set_sensitive(false);
+    seeing.append(&filter);
+    // In the bar at the bottom: it is about the display, not the photos.
+    let sizing = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+    let small = gtk::Image::from_icon_name("image-x-generic-symbolic");
+    small.set_pixel_size(11);
+    let large = gtk::Image::from_icon_name("image-x-generic-symbolic");
+    large.set_pixel_size(18);
+    sizing.append(&small);
+    sizing.append(&thumb_size);
+    sizing.append(&large);
+
+    let rated = sender.clone();
+    let bar_rating = rating::Editor::new(move |stars| post(&rated, Message::SetStars(stars)));
+    let labelled = sender.clone();
+    let bar_labels =
+        rating::LabelPicker::new(move |label| post(&labelled, Message::ToggleLabel(label)));
+    // What needs a photo selected, greyed until there is one.
+    let on_selection: Vec<gtk::Widget> = vec![
+        bar_rating.row.clone().upcast(),
+        bar_labels.row.clone().upcast(),
+    ];
+    action_line.append(&bar_rating.row);
+    action_line.append(&bar_labels.row);
+    action_line.append(&doing);
+    let compare_button = text_button(&sender, tr("Compare"), || Message::Compare);
+    compare_button.set_tooltip_text(Some(&tr(
+        "Show the selected photos, from 2 to 16, side by side (C)",
+    )));
+    doing.append(&compare_button);
+    let menus = [
+        (
+            tr("Analyse"),
+            tr(
+                "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)",
+            ),
+            analysis_menu("photo"),
+        ),
+        (
+            tr("Share"),
+            tr("Send the selected photos to a server, for others to see them"),
+            share_menu(),
+        ),
+        (
+            tr("Copy"),
+            tr("Put the image, or the files, of the selected photos on the clipboard"),
+            copy_menu(),
+        ),
+        (
+            tr("Open with"),
+            tr("Open the selected photo in another program"),
+            open_with_menu(),
+        ),
+    ];
+    let mut on_selection = on_selection;
+    for (index, (label, tooltip, model)) in menus.into_iter().enumerate() {
+        let button = gtk::MenuButton::new();
+        button.set_label(&label);
+        button.set_always_show_arrow(true);
+        button.set_tooltip_text(Some(&tooltip));
+        button.set_menu_model(Some(&model));
+        doing.append(&button);
+        // The first one, without a selection, is about all the photos shown.
+        if index > 0 {
+            on_selection.push(button.upcast());
+        }
+    }
+    let mark_button = text_button(&sender, tr("Mark for the trash"), || Message::ToggleMark);
+    mark_button.set_tooltip_text(Some(&tr(
+        "Mark the selected photos, or take their mark away (Delete or Backspace). They stay here until the marked ones are moved to the trash",
+    )));
+    doing.append(&mark_button);
+    on_selection.push(mark_button.clone().upcast());
     // Ctrl and the wheel over the pictures move that slider.
     let wheel = gtk::EventControllerScroll::new(
         gtk::EventControllerScrollFlags::VERTICAL | gtk::EventControllerScrollFlags::DISCRETE,
@@ -5711,7 +5895,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             gdk::Key::c | gdk::Key::C if !held.contains(gdk::ModifierType::CONTROL_MASK) => {
                 Message::Compare
             }
-            gdk::Key::d | gdk::Key::D if !held.contains(gdk::ModifierType::CONTROL_MASK) => {
+            gdk::Key::a | gdk::Key::A if !held.contains(gdk::ModifierType::CONTROL_MASK) => {
                 Message::Process
             }
             key => match annotation_key(key) {
@@ -5730,20 +5914,20 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         "Move the marked photos, with all their files, to the trash of their album, from where they can be restored",
     )));
     trash_marked_button.set_visible(false);
-    photos_bar.append(&trash_marked_button);
+    doing.append(&trash_marked_button);
     let unmark_button = text_button(&sender, tr("Unmark all"), || Message::UnmarkAll);
     unmark_button.set_tooltip_text(Some(&tr(
         "Take the mark away from every marked photo of this page: none is moved to the trash",
     )));
     unmark_button.set_visible(false);
-    photos_bar.append(&unmark_button);
-    let trash_button = icon_button(
-        &sender,
-        "user-trash-symbolic",
-        tr("Trash of this album…"),
-        || Message::ShowTrash(None),
-    );
-    photos_bar.append(&trash_button);
+    doing.append(&unmark_button);
+    let trash_button = text_button(&sender, tr("Trash of this album…"), || {
+        Message::ShowTrash(None)
+    });
+    trash_button.set_tooltip_text(Some(&tr(
+        "See the photos in the trash of this album, put them back or delete them for good",
+    )));
+    doing.append(&trash_button);
     // Beside the button of the left panel, of which it is the pair.
     let info_button = gtk::ToggleButton::new();
     info_button.set_icon_name("sidebar-show-right-symbolic");
@@ -5880,7 +6064,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // Over the photo of the viewer: its stars, in the colour of its label.
     // The photo viewed is the one selected.
     let asked = sender.clone();
-    let viewer_stars = rating::badge(move || post(&asked, Message::Process));
+    let rated = sender.clone();
+    let viewer_stars = rating::badge(
+        move || post(&asked, Message::Process),
+        move |stars| post(&rated, Message::SetStars(stars)),
+    );
     viewer_stars.add_css_class("viewer-stars");
     viewer_stars.set_halign(gtk::Align::Center);
     viewer_stars.set_valign(gtk::Align::End);
@@ -6457,7 +6645,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "These tick the boxes of the Import page, where each import can still choose. Nothing is worked out of photos unless asked: there, or from the menu of an album.",
+            "These tick the boxes of the Import page, where each import can still choose. No photo is analysed unless asked: there, or by Analyse, above the photos and in the menu of an album.",
         )),
     );
     table.heading(&tr("Photos that look alike"));
@@ -6586,7 +6774,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "The sparkle button above the photos (key D) also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
+            "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
         )),
     );
     let table = tab("publishing", tr("Sharing"));
@@ -6748,6 +6936,21 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     status.set_ellipsize(gtk::pango::EllipsizeMode::End);
     status.set_hexpand(true);
     strip.append(&status);
+    strip.append(&sizing);
+    // Only where it changes something: on the pictures of the list.
+    let shown_with = {
+        let (sizing, pages, photos) = (sizing, stack.clone(), photo_stack.clone());
+        move || {
+            sizing.set_visible(
+                pages.visible_child_name().as_deref() == Some("photos")
+                    && photos.visible_child_name().as_deref() == Some("list"),
+            );
+        }
+    };
+    shown_with();
+    let changed = shown_with.clone();
+    stack.connect_visible_child_name_notify(move |_| changed());
+    photo_stack.connect_visible_child_name_notify(move |_| shown_with());
     strip.append(&resize_grip(&window));
 
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -6948,6 +7151,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         photo_selection,
         photos_title,
         selected_count,
+        on_selection,
+        compare_button,
+        mark_button,
+        ratings: [bar_rating, menu_rating],
+        labels: [bar_labels, menu_labels],
         unselect_button,
         day_shown,
         grid_scroller,
@@ -7966,9 +8174,8 @@ impl Ui {
             }
             Message::PhotoSelected => {
                 let selected = selected_text(self.photo_selection.selection().size());
-                self.selected_count.set_visible(selected.is_some());
                 self.unselect_button.set_visible(selected.is_some());
-                self.selected_count.set_text(&selected.unwrap_or_default());
+                self.show_selection_tools();
                 self.fill_info();
                 self.show_marks();
                 if self.viewer_shown()
@@ -8262,6 +8469,24 @@ impl Ui {
                 self.process(photos);
             }
             Message::ProcessPhoto(album, stem) => self.process(vec![(album, stem)]),
+            Message::RatePhoto(album, stem, stars) => {
+                let change = rangee_core::albums::Change {
+                    stars: Some(stars),
+                    ..Default::default()
+                };
+                self.annotate(&[(album, stem)], &change);
+                self.show_selection_tools();
+                self.show_compared();
+                self.fill_info();
+            }
+            Message::AnalyseAlbum(album) => {
+                for job in Job::ALL {
+                    post(
+                        &self.sender,
+                        Message::AlbumWork(album.clone(), job, WorkAsk::Do),
+                    );
+                }
+            }
             Message::Processed { stopped } => {
                 let next = {
                     let mut state = self.state.borrow_mut();
@@ -8442,6 +8667,7 @@ impl Ui {
                     ..Default::default()
                 });
                 self.show_compared();
+                self.show_selection_tools();
             }
             Message::ToggleLabel(label) => {
                 self.annotate_selected(|said| rangee_core::albums::Change {
@@ -8449,6 +8675,7 @@ impl Ui {
                     ..Default::default()
                 });
                 self.show_compared();
+                self.show_selection_tools();
             }
             Message::UnmarkAll => {
                 if self.library_root().is_some() {
@@ -10022,7 +10249,7 @@ impl Ui {
             return;
         };
         if photos.is_empty() {
-            self.say(&tr("There is no photo here to process"));
+            self.say(&tr("There is no photo here to analyse"));
             return;
         }
         let albums = self.albums();
@@ -10055,7 +10282,7 @@ impl Ui {
                     }));
                 drop(state);
                 self.say(&tr(
-                    "These photos will be processed after those being processed now",
+                    "These photos will be analysed after those being analysed now",
                 ));
                 return;
             }
@@ -10068,7 +10295,7 @@ impl Ui {
                 )
                 .sharing_between_alike(self.settings.alike_limit())
             });
-            let (task, cancel) = self.add_task(&tr("Processing photos"), None, false);
+            let (task, cancel) = self.add_task(&tr("Analysing photos"), None, false);
             tasks::spawn_process(self.sender.clone(), task, root, some, describer, cancel);
         }
         if model.is_empty() {
@@ -10411,19 +10638,19 @@ impl Ui {
                 .iter()
                 .find(|waits| waits.album == album && waits.jobs.contains(&job));
             match (asked, &state.job) {
-                (None, _) => tr("Not worked out"),
+                (None, _) => tr("Not analysed"),
                 (Some(_), Some(running)) if running.album == album && running.job == job => {
                     match time_left(running.started.elapsed(), running.fraction()) {
                         Some(left) => format!(
                             "{} {}",
-                            tr("Processing, ends about"),
+                            tr("Being analysed, ends about"),
                             (chrono::Local::now() + left).format("%H:%M")
                         ),
-                        None => tr("Processing"),
+                        None => tr("Being analysed"),
                     }
                 }
                 (Some(asked), _) if asked.paused => tr("Paused"),
-                (Some(_), _) => tr("Waiting to be processed"),
+                (Some(_), _) => tr("Waiting to be analysed"),
             }
         };
         let mut albums: HashMap<String, FolderDb> = HashMap::new();
@@ -11149,37 +11376,38 @@ impl Ui {
         use rangee_core::albums::Change;
         let photos = self.selected_photos();
         let said = self.said_of(&photos);
-        let stars_line = |title: String, giver, stars: Option<u8>, none: String| match stars {
-            None => info_line(&title, &Shared::Differ),
-            Some(0) => info_line(&title, &Shared::Same(none)),
-            Some(stars) => {
-                let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
-                let title = left_label(&title, Some("caption"));
-                title.add_css_class("dim-label");
-                line.append(&title);
-                line.append(&rating::row(giver, stars));
-                line
-            }
+        // A title in grey, then what it is about.
+        let titled = |title: &str, tools: &gtk::Box| {
+            let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
+            let title = left_label(title, Some("caption"));
+            title.add_css_class("dim-label");
+            line.append(&title);
+            tools.set_halign(gtk::Align::Start);
+            line.append(tools);
+            line
         };
         let shared = |text: fn(&Annotations) -> String| match shared_text(said.iter().map(text)) {
             Some(value) => Shared::Same(value),
             None => Shared::Differ,
         };
-        self.info_section("annotations").append(&stars_line(
-            tr("Stars (keys 0 to 5)"),
-            Giver::User,
-            same_stars(said.iter().map(|said| said.stars)),
-            tr("None"),
-        ));
+        let (rated, labelled) = (self.sender.clone(), self.sender.clone());
+        let rating = rating::Editor::new(move |stars| post(&rated, Message::SetStars(stars)));
+        rating.show(same_stars(said.iter().map(|said| said.stars)).unwrap_or(0));
+        let labels =
+            rating::LabelPicker::new(move |label| post(&labelled, Message::ToggleLabel(label)));
+        labels.show(same_label(&said));
+        let annotations = self.info_section("annotations");
+        annotations.append(&titled(&tr("Your rating"), &rating.row));
+        annotations.append(&titled(&tr("Colour label"), &labels.row));
         let own = photos
             .iter()
             .map(|(album, stem)| self.own_stars_of(&(album.clone(), stem.to_lowercase())));
-        self.info_section("quality").append(&stars_line(
-            tr("Stars by rangée"),
-            Giver::Rangee,
-            same_stars(own),
-            tr("Not measured yet"),
-        ));
+        let title = tr("Rating by rangée");
+        self.info_section("quality").append(&match same_stars(own) {
+            None => info_line(&title, &Shared::Differ),
+            Some(0) => info_line(&title, &Shared::Same(tr("Not analysed"))),
+            Some(stars) => titled(&title, &rating::row(Giver::Rangee, stars)),
+        });
         let face = shared_text(photos.iter().map(|(album, stem)| {
             let key = (album.clone(), stem.to_lowercase());
             if self.with_face.borrow().contains(&key) {
@@ -11245,11 +11473,6 @@ impl Ui {
                 &shared_text(models.into_iter()).map_or(Shared::Differ, Shared::Same),
             ));
         }
-        self.info_section("annotations").append(&info_line(
-            &tr("Colour label (keys F1 to F5)"),
-            &shared(|said| said.label.map_or_else(|| tr("None"), label_name)),
-        ));
-
         let field = |name: String, shown: Option<String>, change_for: fn(&str, &str) -> Change| {
             let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
             let title = left_label(&name, Some("caption"));
@@ -12968,9 +13191,43 @@ impl Ui {
             .collect()
     }
 
+    /// Shows above the photos what can be done to those selected, with the
+    /// stars and the label they share.
+    fn show_selection_tools(&self) {
+        let photos = self.selected_photos();
+        let said = self.said_of(&photos);
+        self.selected_count.set_text(&match photos.len() {
+            0 => String::new(),
+            1 => tr("1 selected"),
+            count => format!("{count} {}", tr("selected")),
+        });
+        for tool in &self.on_selection {
+            tool.set_sensitive(!photos.is_empty());
+        }
+        self.compare_button.set_sensitive(photos.len() > 1);
+        // The button does the other way round once all are marked.
+        let marked = selected_rows(&self.photo_selection)
+            .iter()
+            .all(|row| row.borrow::<ListedPhoto>().photo.marked);
+        self.mark_button
+            .set_label(&match marked && !photos.is_empty() {
+                true => tr("Unmark"),
+                false => tr("Mark for the trash"),
+            });
+        let stars = same_stars(said.iter().map(|said| said.stars)).unwrap_or(0);
+        for editor in &self.ratings {
+            editor.show(stars);
+        }
+        let label = same_label(&said);
+        for picker in &self.labels {
+            picker.show(label);
+        }
+    }
+
     /// Shows what depends on the marks of the listed photos: the button
     /// that moves them to the trash, and the word over the viewer.
     fn show_marks(&self) {
+        self.show_selection_tools();
         let marked = self
             .listed_rows()
             .iter()

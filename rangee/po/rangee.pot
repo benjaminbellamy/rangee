@@ -320,7 +320,28 @@ msgstr ""
 msgid "Shot"
 msgstr ""
 
-msgid "Not processed yet. Click to work out its quality, its look-alikes, its people and a description"
+msgid "Your rating: click a camera, or press a key from 0 to 5"
+msgstr ""
+
+msgid "Red label (F1)"
+msgstr ""
+
+msgid "Yellow label (F2)"
+msgstr ""
+
+msgid "Green label (F3)"
+msgstr ""
+
+msgid "Blue label (F4)"
+msgstr ""
+
+msgid "Purple label (F5)"
+msgstr ""
+
+msgid "Not analysed yet. Click to find its quality, its look-alikes, its people and a description"
+msgstr ""
+
+msgid "The rating by rangée, among the photos of the album"
 msgstr ""
 
 msgid "photos took stars, labels, texts or keywords from other software"
@@ -437,7 +458,7 @@ msgstr ""
 msgid "Describing"
 msgstr ""
 
-msgid "Processing photos"
+msgid "Analysing photos"
 msgstr ""
 
 msgid "stopped"
@@ -725,6 +746,9 @@ msgstr ""
 msgid "Share…"
 msgstr ""
 
+msgid "Analyse"
+msgstr ""
+
 msgid "Trash…"
 msgstr ""
 
@@ -752,19 +776,43 @@ msgstr ""
 msgid "Descriptions"
 msgstr ""
 
-msgid "Process this album first"
+msgid "Analyse this album first"
 msgstr ""
 
 msgid "This album is worked on before the others that wait"
 msgstr ""
 
-msgid "Work out"
+msgid "What is missing"
 msgstr ""
 
-msgid "Work out again"
+msgid "All again"
 msgstr ""
 
-msgid "Erase"
+msgid "Erase the results"
+msgstr ""
+
+msgid "later"
+msgstr ""
+
+msgid "On Immich…"
+msgstr ""
+
+msgid "On Wikimedia Commons"
+msgstr ""
+
+msgid "On Pixelfed"
+msgstr ""
+
+msgid "Album by a link"
+msgstr ""
+
+msgid "Image to clipboard"
+msgstr ""
+
+msgid "Files to clipboard"
+msgstr ""
+
+msgid "Show files in folder"
 msgstr ""
 
 msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
@@ -1127,25 +1175,28 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-msgid "Show files in folder"
+msgid "Open"
 msgstr ""
 
-msgid "Compare (C)"
+msgid "Full screen"
 msgstr ""
 
-msgid "Process (D)"
+msgid "Open with"
+msgstr ""
+
+msgid "Compare"
 msgstr ""
 
 msgid "Share"
 msgstr ""
 
-msgid "Copy image to clipboard"
+msgid "Add to an album"
 msgstr ""
 
-msgid "Copy files to clipboard"
+msgid "Mark for the trash, or unmark"
 msgstr ""
 
-msgid "Mark for the trash, or unmark (Delete or Backspace)"
+msgid "Your rating"
 msgstr ""
 
 msgid "Unselect all"
@@ -1154,25 +1205,64 @@ msgstr ""
 msgid "Select no photo (Escape)"
 msgstr ""
 
+msgid "Show:"
+msgstr ""
+
 msgid "Size of the pictures"
 msgstr ""
 
-msgid "Of the photos that look alike, show only the best"
+msgid "Whether the videos are shown among the photos"
 msgstr ""
 
-msgid "Hide videos: show photos only"
+msgid "Photos and videos"
+msgstr ""
+
+msgid "Photos only"
+msgstr ""
+
+msgid "Of the photos that look alike, show all or only the best"
+msgstr ""
+
+msgid "All look-alikes"
+msgstr ""
+
+msgid "Best of look-alikes"
 msgstr ""
 
 msgid "Show on each photo what was measured of it, and its place among its look-alikes"
 msgstr ""
 
-msgid "Compare: show the selected photos, from 2 to 16, side by side (C)"
+msgid "Quality hidden"
 msgstr ""
 
-msgid "Process the selected photos, or all those shown when none is selected: quality and look-alikes, people, descriptions. Only what is missing is worked out (D)"
+msgid "Quality shown"
 msgstr ""
 
-msgid "Share: send the selected photos to the Immich server named in the settings"
+msgid "Filter"
+msgstr ""
+
+msgid "Planned: show only some photos, by rating, label, camera or person"
+msgstr ""
+
+msgid "Show the selected photos, from 2 to 16, side by side (C)"
+msgstr ""
+
+msgid "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)"
+msgstr ""
+
+msgid "Send the selected photos to a server, for others to see them"
+msgstr ""
+
+msgid "Put the image, or the files, of the selected photos on the clipboard"
+msgstr ""
+
+msgid "Open the selected photo in another program"
+msgstr ""
+
+msgid "Mark for the trash"
+msgstr ""
+
+msgid "Mark the selected photos, or take their mark away (Delete or Backspace). They stay here until the marked ones are moved to the trash"
 msgstr ""
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
@@ -1185,6 +1275,9 @@ msgid "Take the mark away from every marked photo of this page: none is moved to
 msgstr ""
 
 msgid "Trash of this album…"
+msgstr ""
+
+msgid "See the photos in the trash of this album, put them back or delete them for good"
 msgstr ""
 
 msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
@@ -1319,6 +1412,9 @@ msgstr ""
 msgid "The installed program this is done with"
 msgstr ""
 
+msgid "Copy image to clipboard"
+msgstr ""
+
 msgid "Original size"
 msgstr ""
 
@@ -1436,7 +1532,7 @@ msgstr ""
 msgid "Whether this box starts ticked on the Import page"
 msgstr ""
 
-msgid "These tick the boxes of the Import page, where each import can still choose. Nothing is worked out of photos unless asked: there, or from the menu of an album."
+msgid "These tick the boxes of the Import page, where each import can still choose. No photo is analysed unless asked: there, or by Analyse, above the photos and in the menu of an album."
 msgstr ""
 
 msgid "Photos that look alike"
@@ -1481,7 +1577,7 @@ msgstr ""
 msgid "Language to write in, by its English name"
 msgstr ""
 
-msgid "The sparkle button above the photos (key D) also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
+msgid "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
 msgstr ""
 
 msgid "Sharing"
@@ -1913,10 +2009,10 @@ msgstr ""
 msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
 msgstr ""
 
-msgid "There is no photo here to process"
+msgid "There is no photo here to analyse"
 msgstr ""
 
-msgid "These photos will be processed after those being processed now"
+msgid "These photos will be analysed after those being analysed now"
 msgstr ""
 
 msgid "No model describes photos yet: choose one in the settings, under Descriptions"
@@ -1970,19 +2066,19 @@ msgstr ""
 msgid "Place"
 msgstr ""
 
-msgid "Not worked out"
+msgid "Not analysed"
 msgstr ""
 
-msgid "Processing, ends about"
+msgid "Being analysed, ends about"
 msgstr ""
 
-msgid "Processing"
+msgid "Being analysed"
 msgstr ""
 
 msgid "Paused"
 msgstr ""
 
-msgid "Waiting to be processed"
+msgid "Waiting to be analysed"
 msgstr ""
 
 msgid "too bright"
@@ -2048,22 +2144,16 @@ msgstr ""
 msgid "photos or fewer."
 msgstr ""
 
-msgid "Stars (keys 0 to 5)"
-msgstr ""
-
-msgid "None"
-msgstr ""
-
-msgid "Stars by rangée"
-msgstr ""
-
-msgid "Not measured yet"
+msgid "Rating by rangée"
 msgstr ""
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr ""
 
 msgid "None found"
+msgstr ""
+
+msgid "Not measured yet"
 msgstr ""
 
 msgid "Face"
@@ -2073,9 +2163,6 @@ msgid "Shared"
 msgstr ""
 
 msgid "Caption or keywords written by the model"
-msgstr ""
-
-msgid "Colour label (keys F1 to F5)"
 msgstr ""
 
 msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"
@@ -2229,6 +2316,12 @@ msgid "Health reports: see the past ones, make a new one"
 msgstr ""
 
 msgid "Remove from this list. Nothing on the drive is deleted."
+msgstr ""
+
+msgid "1 selected"
+msgstr ""
+
+msgid "Unmark"
 msgstr ""
 
 msgid "Writing annotations"

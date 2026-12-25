@@ -940,10 +940,11 @@ nombre a un lugar o dibujar un mapa.
 ## Configuración
 
 - **General**: tema claro u oscuro; si los botones muestran un icono, texto
-  o ambos (los de la barra superior son siempre iconos); el idioma (inglés,
-  francés, alemán, español, italiano, neerlandés), que se aplica en el
-  próximo inicio; qué hacer con lo que han escrito otros programas; qué
-  hace un doble clic y qué programas abren las fotos.
+  o ambos (los de la barra superior son siempre iconos; los de la barra
+  inferior muestran siempre ambos); el idioma (inglés, francés, alemán,
+  español, italiano, neerlandés), que se aplica en el próximo inicio; qué
+  hacer con lo que han escrito otros programas; qué hace un doble clic y qué
+  programas abren las fotos.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.

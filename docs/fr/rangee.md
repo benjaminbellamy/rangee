@@ -954,11 +954,11 @@ pour nommer un lieu ou dessiner une carte.
 ## Paramètres
 
 - **Général** : thème clair ou sombre ; si les boutons montrent une icône,
-  du texte ou les deux (ceux de la barre du haut sont toujours des
-  icônes) ; la langue (anglais, français, allemand, espagnol, italien,
-  néerlandais), appliquée au prochain démarrage ; que faire de ce que
-  d’autres logiciels ont écrit ; ce que fait un double clic et quels
-  programmes ouvrent les photos.
+  du texte ou les deux (ceux de la barre du haut sont toujours des icônes,
+  ceux de la barre du bas montrent toujours les deux) ; la langue (anglais,
+  français, allemand, espagnol, italien, néerlandais), appliquée au prochain
+  démarrage ; que faire de ce que d’autres logiciels ont écrit ; ce que fait
+  un double clic et quels programmes ouvrent les photos.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.

@@ -943,10 +943,11 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 ## Impostazioni
 
 - **Generale**: tema chiaro o scuro; se i pulsanti mostrano un'icona, il
-  testo o entrambi (quelli della barra in alto sono sempre icone); la
-  lingua (inglese, francese, tedesco, spagnolo, italiano, olandese),
-  applicata al prossimo avvio; che cosa fare di ciò che hanno scritto altri
-  programmi; che cosa fa un doppio clic e quali programmi aprono le foto.
+  testo o entrambi (quelli della barra in alto sono sempre icone, quelli
+  della barra in basso mostrano sempre entrambi); la lingua (inglese,
+  francese, tedesco, spagnolo, italiano, olandese), applicata al prossimo
+  avvio; che cosa fare di ciò che hanno scritto altri programmi; che cosa fa
+  un doppio clic e quali programmi aprono le foto.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.

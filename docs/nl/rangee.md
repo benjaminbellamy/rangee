@@ -955,10 +955,11 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 ## Instellingen
 
 - **Algemeen**: licht of donker thema; of knoppen een pictogram, tekst of
-  beide tonen (die van de bovenste balk zijn altijd pictogrammen); de taal
-  (Engels, Frans, Duits, Spaans, Italiaans, Nederlands), toegepast bij de
-  volgende start; wat er gebeurt met wat andere software heeft geschreven;
-  wat een dubbelklik doet en welke programma’s foto’s openen.
+  beide tonen (die van de bovenste balk zijn altijd pictogrammen, die van de
+  onderste tonen altijd beide); de taal (Engels, Frans, Duits, Spaans,
+  Italiaans, Nederlands), toegepast bij de volgende start; wat er gebeurt
+  met wat andere software heeft geschreven; wat een dubbelklik doet en welke
+  programma’s foto’s openen.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.

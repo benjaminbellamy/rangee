@@ -1556,8 +1556,8 @@ msgstr "Hell, dunkel oder wie das System"
 msgid "Buttons"
 msgstr "Schaltflächen"
 
-msgid "What buttons show. Those of the top bar are always icons"
-msgstr "Was Schaltflächen zeigen. Die der oberen Leiste sind immer Symbole"
+msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar always both"
+msgstr "Was Schaltflächen zeigen. Die der oberen Leiste sind immer Symbole, die der unteren zeigen immer beides"
 
 msgid "Language"
 msgstr "Sprache"

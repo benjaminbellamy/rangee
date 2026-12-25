@@ -889,10 +889,10 @@ map.
 ## Settings
 
 - **General**: light or dark theme; whether buttons show an icon, text or
-  both (those of the top bar are always icons); the language (English,
-  French, German, Spanish, Italian, Dutch), applied at the next start; what
-  to do with what other software wrote; what a double click does and which
-  programs open photos.
+  both (those of the top bar are always icons, those of the bottom bar
+  always both); the language (English, French, German, Spanish, Italian,
+  Dutch), applied at the next start; what to do with what other software
+  wrote; what a double click does and which programs open photos.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Places**: the place-name service, with a button that puts back the

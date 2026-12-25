@@ -1556,8 +1556,8 @@ msgstr "Licht, donker, of zoals het systeem"
 msgid "Buttons"
 msgstr "Knoppen"
 
-msgid "What buttons show. Those of the top bar are always icons"
-msgstr "Wat knoppen tonen. Die van de bovenste balk zijn altijd pictogrammen"
+msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar always both"
+msgstr "Wat knoppen tonen. Die van de bovenste balk zijn altijd pictogrammen, die van de onderste tonen altijd beide"
 
 msgid "Language"
 msgstr "Taal"

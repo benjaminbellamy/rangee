@@ -1556,8 +1556,8 @@ msgstr "Clair, sombre, ou comme le système"
 msgid "Buttons"
 msgstr "Boutons"
 
-msgid "What buttons show. Those of the top bar are always icons"
-msgstr "Ce que montrent les boutons. Ceux de la barre du haut sont toujours des icônes"
+msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar always both"
+msgstr "Ce que montrent les boutons. Ceux de la barre du haut sont toujours des icônes, ceux de la barre du bas montrent toujours les deux"
 
 msgid "Language"
 msgstr "Langue"

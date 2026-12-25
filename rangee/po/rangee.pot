@@ -1550,7 +1550,7 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
-msgid "What buttons show. Those of the top bar are always icons"
+msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar always both"
 msgstr ""
 
 msgid "Language"

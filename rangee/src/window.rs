@@ -939,6 +939,23 @@ fn labelled_button(
     button
 }
 
+/// A button of the bar at the bottom, which shows its icon and its words
+/// whatever the user chose for the others; and its icon.
+fn strip_button(
+    sender: &Sender<Message>,
+    icon: &str,
+    words: &str,
+    tooltip: &str,
+    message: impl Fn() -> Message + 'static,
+) -> (gtk::Button, gtk::Image) {
+    let button = gtk::Button::new();
+    let picture = button_face::dress_in_full(&button, icon, words);
+    button.set_tooltip_text(Some(tooltip));
+    let sender = sender.clone();
+    button.connect_clicked(move |_| post(&sender, message()));
+    (button, picture)
+}
+
 /// What sits in the corner of an item of the home page.
 enum Corner {
     /// A switch on a working drive: on for the active one.
@@ -6451,7 +6468,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         (
             tr("Buttons"),
-            tr("What buttons show. Those of the top bar are always icons"),
+            tr(
+                "What buttons show. Those of the top bar are always icons, those of the bottom bar always both",
+            ),
             &face_names,
             &FACES,
             settings.button_face(),
@@ -7142,7 +7161,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tr("Show or hide what rangée wrote down as it worked"),
         ),
     ] {
-        let button = labelled_button(&sender, icon, label, tooltip, move || Message::Drawer(tab));
+        let (button, _) = strip_button(&sender, icon, &label, &tooltip, move || Message::Drawer(tab));
         button.add_css_class("flat");
         strip.append(&button);
     }
@@ -7150,11 +7169,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     status.set_wrap(false);
     status.set_ellipsize(gtk::pango::EllipsizeMode::End);
     strip.append(&status);
-    let undo_button = labelled_button(
+    let (undo_button, _) = strip_button(
         &sender,
         "edit-undo-symbolic",
-        tr("Undo"),
-        tr("Put the photos back where they were"),
+        &tr("Undo"),
+        &tr("Put the photos back where they were"),
         || Message::UndoMove,
     );
     undo_button.set_visible(false);

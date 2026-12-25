@@ -977,12 +977,12 @@ zeichnen.
 
 ## Einstellungen
 
-- **Allgemein**: heller oder dunkler Stil; ob Schaltflächen ein Symbol,
-  Text oder beides zeigen (die der oberen Leiste sind immer Symbole); die
-  Sprache (Englisch, Französisch, Deutsch, Spanisch, Italienisch,
-  Niederländisch), die ab dem nächsten Start gilt; was mit dem geschieht,
-  was andere Software geschrieben hat; was ein Doppelklick tut und welche
-  Programme Fotos öffnen.
+- **Allgemein**: heller oder dunkler Stil; ob Schaltflächen ein Symbol, Text
+  oder beides zeigen (die der oberen Leiste sind immer Symbole, die der
+  unteren zeigen immer beides); die Sprache (Englisch, Französisch, Deutsch,
+  Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start gilt;
+  was mit dem geschieht, was andere Software geschrieben hat; was ein
+  Doppelklick tut und welche Programme Fotos öffnen.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.

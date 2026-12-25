@@ -1,5 +1,5 @@
 //! What the buttons of the bars and of the drives show: an icon, words, or
-//! both, as the user chose.
+//! both, as the user chose. Those of the bottom bar always show both.
 
 use std::cell::Cell;
 
@@ -25,17 +25,35 @@ fn parts_of(face: &str) -> (bool, bool) {
 
 fn face(icon: &str, words: &str) -> gtk::Box {
     let (with_icon, with_words) = parts_of(FACE.get());
-    let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    line.set_halign(gtk::Align::Center);
-    let picture = gtk::Image::from_icon_name(icon);
+    let (picture, label) = (
+        gtk::Image::from_icon_name(icon),
+        gtk::Label::new(Some(words)),
+    );
     picture.add_css_class(ICON);
     picture.set_visible(with_icon);
-    line.append(&picture);
-    let label = gtk::Label::new(Some(words));
     label.add_css_class(WORDS);
     label.set_visible(with_words);
-    line.append(&label);
+    side_by_side(&picture, &label)
+}
+
+fn side_by_side(picture: &gtk::Image, label: &gtk::Label) -> gtk::Box {
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    line.set_halign(gtk::Align::Center);
+    line.append(picture);
+    line.append(label);
     line
+}
+
+/// Gives a button its icon and its words, both shown whatever the choice.
+/// Returns the icon.
+pub fn dress_in_full(button: &gtk::Button, icon: &str, words: &str) -> gtk::Image {
+    // Without the classes the choice goes by, it does not reach them.
+    let picture = gtk::Image::from_icon_name(icon);
+    let line = side_by_side(&picture, &gtk::Label::new(Some(words)));
+    button.set_child(Some(&line));
+    button.add_css_class("faced");
+    button.update_property(&[gtk::accessible::Property::Label(words)]);
+    picture
 }
 
 /// Gives a button its icon and its words. Screen readers say the words,

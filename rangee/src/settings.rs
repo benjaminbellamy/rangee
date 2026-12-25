@@ -1,5 +1,6 @@
 //! Preferences kept on the computer. Nothing about the photos is stored here.
 
+use crate::button_face::FACES;
 use std::path::{Path, PathBuf};
 
 use gtk::glib;
@@ -91,6 +92,7 @@ pub const LANGUAGES: [&str; 7] = ["auto", "en", "fr", "de", "es", "it", "nl"];
 /// darktable's, says of a photo: fill what the photo does not have, let
 /// the latest file win, or only show it.
 pub const OTHER_XMP_RULES: [&str; 3] = ["fill", "latest", "show"];
+const BUTTON_FACE: &str = "buttons";
 const OTHER_XMP: &str = "other-xmp";
 const COPY_LONGEST: &str = "copy-longest";
 const COPY_QUALITY: &str = "copy-quality";
@@ -290,6 +292,16 @@ impl Settings {
 
     pub fn set_theme(&self, theme: &str) -> Result<(), glib::Error> {
         self.file.set_string(GROUP, THEME, theme);
+        self.save()
+    }
+
+    /// One of [`FACES`].
+    pub fn button_face(&self) -> &'static str {
+        known(self.file.string(GROUP, BUTTON_FACE).ok().as_deref(), &FACES)
+    }
+
+    pub fn set_button_face(&self, face: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, BUTTON_FACE, face);
         self.save()
     }
 

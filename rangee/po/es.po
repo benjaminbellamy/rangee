@@ -1145,6 +1145,9 @@ msgstr "Atrás"
 msgid "Forward"
 msgstr "Adelante"
 
+msgid "History"
+msgstr "Historial"
+
 msgid "Places you have been"
 msgstr "Lugares donde has estado"
 
@@ -1153,6 +1156,12 @@ msgstr "Busca un álbum o una fecha, o escribe una orden"
 
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr "Escribe parte de un nombre de álbum o una fecha para ir allí, o una orden, y luego pulsa Intro"
+
+msgid "The drives, and what can be done with them"
+msgstr "Las unidades, y lo que se puede hacer con ellas"
+
+msgid "Import to working drive"
+msgstr "Importar a la unidad de trabajo"
 
 msgid "Bookmark this place"
 msgstr "Añadir este lugar a los marcadores"
@@ -1163,8 +1172,11 @@ msgstr "Ningún marcador"
 msgid "Bookmarks"
 msgstr "Marcadores"
 
-msgid "Import to working drive"
-msgstr "Importar a la unidad de trabajo"
+msgid "The places you kept, and keeping the one shown"
+msgstr "Los lugares que guardó, y guardar el que se muestra"
+
+msgid "How rangée imports, analyses and shares"
+msgstr "Cómo rangée importa, analiza y comparte"
 
 msgid "Choose the working drive"
 msgstr "Elegir la unidad de trabajo"
@@ -1178,8 +1190,11 @@ msgstr "Acerca de rangée"
 msgid "Quit"
 msgstr "Salir"
 
-msgid "Menu"
-msgstr "Menú"
+msgid "More"
+msgstr "Más"
+
+msgid "Verify the drive, documentation, quit"
+msgstr "Verificar la unidad, documentación, salir"
 
 msgid "Open"
 msgstr "Abrir"
@@ -1370,11 +1385,26 @@ msgstr "Italiano"
 msgid "Dutch"
 msgstr "Neerlandés"
 
+msgid "Icons and text"
+msgstr "Iconos y texto"
+
+msgid "Icons"
+msgstr "Iconos"
+
+msgid "Text"
+msgstr "Texto"
+
 msgid "Theme"
 msgstr "Tema"
 
 msgid "Light, dark, or as the system is"
 msgstr "Claro, oscuro, o como el sistema"
+
+msgid "Buttons"
+msgstr "Botones"
+
+msgid "What the buttons of the bars and of the drives show"
+msgstr "Lo que muestran los botones de las barras y de las unidades"
 
 msgid "Language"
 msgstr "Idioma"
@@ -1586,6 +1616,12 @@ msgstr "Idioma de escritura, por su nombre en inglés"
 msgid "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
 msgstr "Analizar, encima de las fotos (tecla A), también pide a un modelo que ve imágenes un pie de foto y palabras clave. El mismo modelo ordena las palabras clave en su árbol. rangée no contiene un modelo así: se lo pide a Ollama, un programa aparte que ejecuta modelos en este equipo, y enumera los modelos de Ollama capaces de mirar una imagen. Solo se rellenan un pie de foto vacío y unas palabras clave vacías; lo que has escrito nunca se sustituye, y lo que escribió un modelo se vuelve a escribir cuando lo pides de nuevo. Cada foto se envía, reducida, a la dirección de arriba: déjala en este equipo y ninguna foto sale de él; indica otro equipo y las fotos se envían allí. Una foto tarda de unos segundos a varias decenas de segundos."
 
+msgid "Install Ollama and a model that sees pictures"
+msgstr "Instalar Ollama y un modelo que ve imágenes"
+
+msgid "Install"
+msgstr "Instalar"
+
 msgid "Sharing"
 msgstr "Compartir"
 
@@ -1621,6 +1657,66 @@ msgstr "Clave de Immich"
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
 msgstr "El botón Compartir situado encima de las fotos envía las fotos seleccionadas a tu servidor Immich, con su pie de foto, sus estrellas, sus palabras clave y los nombres de las personas que aparecen en ellas; una foto que el servidor ya tiene no se envía de nuevo. Crea la clave en Immich, en la configuración de tu cuenta, con estos permisos y ningún otro: asset.upload, album.read, album.create, albumAsset.create, stack.create. Guardar pone la clave en el depósito de claves de este equipo, nunca en la unidad de las fotos; el campo muestra entonces puntos, y nunca la clave. Probar pregunta al servidor si acepta la clave guardada. Olvidar la quita del depósito de claves."
+
+msgid "Other places"
+msgstr "Otros sitios"
+
+msgid "Wikimedia Commons"
+msgstr "Wikimedia Commons"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Pixelfed"
+msgstr "Pixelfed"
+
+msgid "An album behind a link"
+msgstr "Un álbum tras un enlace"
+
+msgid "Set up"
+msgstr "Configurar"
+
+msgid "Backup"
+msgstr "Copia de seguridad"
+
+msgid "Encrypted backup online"
+msgstr "Copia de seguridad cifrada en línea"
+
+msgid "S3-compatible storage, such as OVH"
+msgstr "Almacenamiento compatible con S3, como OVH"
+
+msgid "Passphrase, without which nothing can be read"
+msgstr "Frase de contraseña, sin la cual no se puede leer nada"
+
+msgid "Choose"
+msgstr "Elegir"
+
+msgid "Back up now"
+msgstr "Hacer copia ahora"
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Restore all, or some albums"
+msgstr "Restaurar todo, o algunos álbumes"
+
+msgid "Scripts"
+msgstr "Scripts"
+
+msgid "Automation"
+msgstr "Automatización"
+
+msgid "Scripts in Lua"
+msgstr "Scripts en Lua"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Let an AI assistant drive rangée (MCP)"
+msgstr "Dejar que un asistente de IA maneje rangée (MCP)"
+
+msgid "Allow"
+msgstr "Permitir"
 
 msgid "Remove the finished tasks from this list"
 msgstr "Quitar de esta lista las tareas terminadas"
@@ -1663,6 +1759,9 @@ msgstr "La tarjeta, el teléfono, la cámara o la carpeta desde donde importar"
 
 msgid "Choose a folder…"
 msgstr "Elegir una carpeta…"
+
+msgid "Take in a drive that already holds photos"
+msgstr "Incorporar una unidad que ya contiene fotos"
 
 msgid "Import from a folder of this computer or of another drive"
 msgstr "Importar desde una carpeta de este equipo o de otra unidad"
@@ -2243,20 +2342,41 @@ msgstr "Hacer una copia sincronizada…"
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de la unidad de trabajo"
 
-msgid "Stop using this working drive"
-msgstr "Dejar de usar esta unidad de trabajo"
+msgid "See the photos of this drive"
+msgstr "Ver las fotos de esta unidad"
 
-msgid "Use this working drive"
-msgstr "Usar esta unidad de trabajo"
+msgid "Back up online"
+msgstr "Copia de seguridad en línea"
 
-msgid "Connect"
-msgstr "Conectar"
+msgid "Sync"
+msgstr "Sincronización"
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
+msgstr "Sincronizar con la unidad de trabajo activa: llevar a cada una lo que la otra tiene de más, y lo que se dice de las fotos"
+
+msgid "Choose the albums it holds"
+msgstr "Elegir los álbumes que contiene"
+
+msgid "Bring its photos to the active drive"
+msgstr "Llevar sus fotos a la unidad activa"
+
+msgid "Work on it"
+msgstr "Trabajar en ella"
+
+msgid "Make it the active working drive, where imports go"
+msgstr "Convertirla en la unidad de trabajo activa, adonde van las importaciones"
+
+msgid "Connect to this network folder"
+msgstr "Conectarse a esta carpeta de red"
 
 msgid "Health reports…"
 msgstr "Informes de salud…"
 
-msgid "Sync with the active working drive"
-msgstr "Sincronizar con la unidad de trabajo activa"
+msgid "Speed test"
+msgstr "Prueba de velocidad"
+
+msgid "Stop working on it"
+msgstr "Dejar de trabajar en ella"
 
 msgid "Remove from this list"
 msgstr "Quitar de esta lista"
@@ -2264,17 +2384,20 @@ msgstr "Quitar de esta lista"
 msgid "Source drive"
 msgstr "Unidad de origen"
 
-msgid "Import from this source drive"
-msgstr "Importar desde esta unidad de origen"
-
 msgid "Eject"
 msgstr "Expulsar"
+
+msgid "Choose what to import from it"
+msgstr "Elegir qué importar de él"
+
+msgid "Eject this drive, to unplug it safely"
+msgstr "Expulsar esta unidad, para desconectarla de forma segura"
 
 msgid "Phone or camera by USB"
 msgstr "Teléfono o cámara por USB"
 
-msgid "Import from it"
-msgstr "Importar desde este dispositivo"
+msgid "Browse the backup"
+msgstr "Explorar la copia de seguridad"
 
 msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
 msgstr "Empieza por elegir la unidad de trabajo: el disco externo o la carpeta que contendrá tus fotos."
@@ -2312,17 +2435,8 @@ msgstr "Activada: esta es la unidad de trabajo activa, a la que van las importac
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Activa esto para usar esta unidad como unidad de trabajo, a la que van las importaciones."
 
-msgid "Eject this drive, to unplug it safely"
-msgstr "Expulsar esta unidad, para desconectarla de forma segura"
-
-msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
-msgstr "Sincronizar con la unidad de trabajo activa: llevar a cada una lo que la otra tiene de más, y lo que se dice de las fotos"
-
-msgid "Health reports: see the past ones, make a new one"
-msgstr "Informes de salud: ver los anteriores, hacer uno nuevo"
-
-msgid "Remove from this list. Nothing on the drive is deleted."
-msgstr "Quitar de esta lista. No se elimina nada de la unidad."
+msgid "Everything that can be done with it"
+msgstr "Todo lo que se puede hacer con él"
 
 msgid "1 selected"
 msgstr "1 seleccionada"
@@ -2347,6 +2461,9 @@ msgstr "Cámaras"
 
 msgid "Date"
 msgstr "Fecha"
+
+msgid "Remove the bookmark of this place"
+msgstr "Quitar el marcador de este lugar"
 
 msgid "Stop"
 msgstr "Detener"
@@ -2450,9 +2567,6 @@ msgstr "Verificación iniciada. Síguela en Tareas, abajo."
 msgid "marked as in use by another computer; it is not synced"
 msgstr "marcada como en uso por otro ordenador; no se sincroniza"
 
-msgid "Sync"
-msgstr "Sincronización"
-
 msgid "albums"
 msgstr "álbumes"
 
@@ -2503,9 +2617,6 @@ msgstr "Relación, por ejemplo 1,6"
 
 msgid "The ratio of a lens is a number from 1 to 2.5"
 msgstr "La relación de un objetivo es un número de 1 a 2,5"
-
-msgid "Add"
-msgstr "Añadir"
 
 msgid "Working out what an image weighs…"
 msgstr "Calculando cuánto pesa una imagen…"

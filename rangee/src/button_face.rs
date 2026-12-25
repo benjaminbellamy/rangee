@@ -1,0 +1,85 @@
+//! What the buttons of the bars and of the drives show: an icon, words, or
+//! both, as the user chose.
+
+use std::cell::Cell;
+
+use gtk::glib::object::{Cast, IsA};
+use gtk::prelude::{AccessibleExtManual, BoxExt, ButtonExt, WidgetExt};
+
+/// As written in the settings; the first is the usual one.
+pub const FACES: [&str; 3] = ["both", "icons", "words"];
+
+const ICON: &str = "face-icon";
+const WORDS: &str = "face-words";
+
+thread_local! {
+    /// The choice, for the buttons made after it: the widgets live on this
+    /// thread only.
+    static FACE: Cell<&'static str> = const { Cell::new(FACES[0]) };
+}
+
+/// Whether the icon, then the words, are shown.
+fn parts_of(face: &str) -> (bool, bool) {
+    (face != "words", face != "icons")
+}
+
+fn face(icon: &str, words: &str) -> gtk::Box {
+    let (with_icon, with_words) = parts_of(FACE.get());
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    line.set_halign(gtk::Align::Center);
+    let picture = gtk::Image::from_icon_name(icon);
+    picture.add_css_class(ICON);
+    picture.set_visible(with_icon);
+    line.append(&picture);
+    let label = gtk::Label::new(Some(words));
+    label.add_css_class(WORDS);
+    label.set_visible(with_words);
+    line.append(&label);
+    line
+}
+
+/// Gives a button its icon and its words. Screen readers say the words,
+/// even when only the icon is seen.
+pub fn dress(button: &gtk::Button, icon: &str, words: &str) {
+    button.set_child(Some(&face(icon, words)));
+    button.add_css_class("faced");
+    button.update_property(&[gtk::accessible::Property::Label(words)]);
+}
+
+pub fn dress_menu(button: &gtk::MenuButton, icon: &str, words: &str) {
+    button.set_child(Some(&face(icon, words)));
+    button.add_css_class("faced");
+    button.update_property(&[gtk::accessible::Property::Label(words)]);
+}
+
+/// Takes the choice, and applies it to every button already under `root`.
+pub fn choose(face: &'static str, root: &impl IsA<gtk::Widget>) {
+    FACE.set(face);
+    show(root.upcast_ref(), parts_of(face));
+}
+
+fn show(widget: &gtk::Widget, parts: (bool, bool)) {
+    if widget.has_css_class(ICON) {
+        widget.set_visible(parts.0);
+    } else if widget.has_css_class(WORDS) {
+        widget.set_visible(parts.1);
+    }
+    let mut child = widget.first_child();
+    while let Some(shown) = child {
+        show(&shown, parts);
+        child = shown.next_sibling();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_button_always_shows_something() {
+        assert_eq!(
+            FACES.map(parts_of),
+            [(true, true), (true, false), (false, true)]
+        );
+    }
+}

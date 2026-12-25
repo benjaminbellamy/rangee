@@ -1145,6 +1145,9 @@ msgstr "Terug"
 msgid "Forward"
 msgstr "Vooruit"
 
+msgid "History"
+msgstr "Geschiedenis"
+
 msgid "Places you have been"
 msgstr "Eerder bezochte plaatsen"
 
@@ -1153,6 +1156,12 @@ msgstr "Zoek een album of een datum, of typ een opdracht"
 
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr "Typ een deel van een albumnaam of een datum om erheen te gaan, of een opdracht, en druk op Enter"
+
+msgid "The drives, and what can be done with them"
+msgstr "De schijven, en wat je ermee kunt doen"
+
+msgid "Import to working drive"
+msgstr "Importeren naar de werkschijf"
 
 msgid "Bookmark this place"
 msgstr "Bladwijzer voor deze plaats maken"
@@ -1163,8 +1172,11 @@ msgstr "Geen bladwijzer"
 msgid "Bookmarks"
 msgstr "Bladwijzers"
 
-msgid "Import to working drive"
-msgstr "Importeren naar de werkschijf"
+msgid "The places you kept, and keeping the one shown"
+msgstr "De plaatsen die je bewaarde, en de getoonde bewaren"
+
+msgid "How rangée imports, analyses and shares"
+msgstr "Hoe rangée importeert, analyseert en deelt"
 
 msgid "Choose the working drive"
 msgstr "De werkschijf kiezen"
@@ -1178,8 +1190,11 @@ msgstr "Over rangée"
 msgid "Quit"
 msgstr "Afsluiten"
 
-msgid "Menu"
-msgstr "Menu"
+msgid "More"
+msgstr "Meer"
+
+msgid "Verify the drive, documentation, quit"
+msgstr "De schijf controleren, documentatie, afsluiten"
 
 msgid "Open"
 msgstr "Openen"
@@ -1370,11 +1385,26 @@ msgstr "Italiaans"
 msgid "Dutch"
 msgstr "Nederlands"
 
+msgid "Icons and text"
+msgstr "Pictogrammen en tekst"
+
+msgid "Icons"
+msgstr "Pictogrammen"
+
+msgid "Text"
+msgstr "Tekst"
+
 msgid "Theme"
 msgstr "Thema"
 
 msgid "Light, dark, or as the system is"
 msgstr "Licht, donker, of zoals het systeem"
+
+msgid "Buttons"
+msgstr "Knoppen"
+
+msgid "What the buttons of the bars and of the drives show"
+msgstr "Wat de knoppen van de balken en van de schijven tonen"
 
 msgid "Language"
 msgstr "Taal"
@@ -1586,6 +1616,12 @@ msgstr "Taal om in te schrijven, met de Engelse naam"
 msgid "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
 msgstr "Analyseren, boven de foto’s (toets A), vraagt ook een model dat afbeeldingen kan zien om een bijschrift en trefwoorden. Hetzelfde model deelt de trefwoorden in hun boom in. rangée heeft zelf niet zo’n model: het vraagt het aan Ollama, een apart programma dat modellen op deze computer uitvoert, en toont de modellen van Ollama die een afbeelding kunnen bekijken. Alleen een leeg bijschrift en lege trefwoorden worden ingevuld; wat u hebt getypt wordt nooit vervangen, en wat een model heeft geschreven wordt opnieuw geschreven wanneer u het opnieuw vraagt. Elke foto wordt verkleind naar het adres hierboven gestuurd: laat het op deze computer staan en geen enkele foto verlaat die; stel het in op een andere computer en de foto’s worden daarheen gestuurd. Een foto duurt seconden tot tientallen seconden."
 
+msgid "Install Ollama and a model that sees pictures"
+msgstr "Ollama installeren en een model dat beelden ziet"
+
+msgid "Install"
+msgstr "Installeren"
+
 msgid "Sharing"
 msgstr "Delen"
 
@@ -1621,6 +1657,66 @@ msgstr "Sleutel van Immich"
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
 msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft wordt niet opnieuw verzonden. Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create. Opslaan zet de sleutel in de sleutelbos van deze computer, nooit op de schijf met de foto’s; het veld toont daarna stippen, en nooit de sleutel. Testen vraagt de server of die de opgeslagen sleutel aanneemt. Vergeten haalt de sleutel uit de sleutelbos."
+
+msgid "Other places"
+msgstr "Andere plekken"
+
+msgid "Wikimedia Commons"
+msgstr "Wikimedia Commons"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Pixelfed"
+msgstr "Pixelfed"
+
+msgid "An album behind a link"
+msgstr "Een album achter een link"
+
+msgid "Set up"
+msgstr "Instellen"
+
+msgid "Backup"
+msgstr "Back-up"
+
+msgid "Encrypted backup online"
+msgstr "Versleutelde online back-up"
+
+msgid "S3-compatible storage, such as OVH"
+msgstr "S3-compatibele opslag, zoals OVH"
+
+msgid "Passphrase, without which nothing can be read"
+msgstr "Wachtwoordzin, zonder welke niets gelezen kan worden"
+
+msgid "Choose"
+msgstr "Kiezen"
+
+msgid "Back up now"
+msgstr "Nu een back-up maken"
+
+msgid "Start"
+msgstr "Starten"
+
+msgid "Restore all, or some albums"
+msgstr "Alles terugzetten, of enkele albums"
+
+msgid "Scripts"
+msgstr "Scripts"
+
+msgid "Automation"
+msgstr "Automatisering"
+
+msgid "Scripts in Lua"
+msgstr "Scripts in Lua"
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "Let an AI assistant drive rangée (MCP)"
+msgstr "Een AI-assistent rangée laten bedienen (MCP)"
+
+msgid "Allow"
+msgstr "Toestaan"
 
 msgid "Remove the finished tasks from this list"
 msgstr "De voltooide taken uit deze lijst verwijderen"
@@ -1663,6 +1759,9 @@ msgstr "De kaart, de telefoon, de camera of de map waaruit wordt geïmporteerd"
 
 msgid "Choose a folder…"
 msgstr "Map kiezen…"
+
+msgid "Take in a drive that already holds photos"
+msgstr "Een schijf overnemen die al foto’s bevat"
 
 msgid "Import from a folder of this computer or of another drive"
 msgstr "Importeren uit een map van deze computer of van een andere schijf"
@@ -2243,20 +2342,41 @@ msgstr "Gesynchroniseerde kopie maken…"
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van de werkschijf wordt"
 
-msgid "Stop using this working drive"
-msgstr "Deze werkschijf niet meer gebruiken"
+msgid "See the photos of this drive"
+msgstr "De foto’s van deze schijf bekijken"
 
-msgid "Use this working drive"
-msgstr "Deze werkschijf gebruiken"
+msgid "Back up online"
+msgstr "Online back-up"
 
-msgid "Connect"
-msgstr "Verbinden"
+msgid "Sync"
+msgstr "Synchronisatie"
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
+msgstr "Synchroniseren met de actieve werkschijf: naar elk brengen wat de andere meer heeft, en wat over de foto’s is gezegd"
+
+msgid "Choose the albums it holds"
+msgstr "Kiezen welke albums erop staan"
+
+msgid "Bring its photos to the active drive"
+msgstr "Zijn foto’s naar de actieve schijf brengen"
+
+msgid "Work on it"
+msgstr "Erop werken"
+
+msgid "Make it the active working drive, where imports go"
+msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan"
+
+msgid "Connect to this network folder"
+msgstr "Verbinden met deze netwerkmap"
 
 msgid "Health reports…"
 msgstr "Gezondheidsrapporten…"
 
-msgid "Sync with the active working drive"
-msgstr "Synchroniseren met de actieve werkschijf"
+msgid "Speed test"
+msgstr "Snelheidstest"
+
+msgid "Stop working on it"
+msgstr "Er niet meer op werken"
 
 msgid "Remove from this list"
 msgstr "Uit deze lijst verwijderen"
@@ -2264,17 +2384,20 @@ msgstr "Uit deze lijst verwijderen"
 msgid "Source drive"
 msgstr "Bronschijf"
 
-msgid "Import from this source drive"
-msgstr "Importeren van deze bronschijf"
-
 msgid "Eject"
 msgstr "Uitwerpen"
+
+msgid "Choose what to import from it"
+msgstr "Kiezen wat ervan te importeren"
+
+msgid "Eject this drive, to unplug it safely"
+msgstr "Deze schijf uitwerpen, om die veilig los te koppelen"
 
 msgid "Phone or camera by USB"
 msgstr "Telefoon of camera via USB"
 
-msgid "Import from it"
-msgstr "Hiervan importeren"
+msgid "Browse the backup"
+msgstr "Door de back-up bladeren"
 
 msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
 msgstr "Kies eerst de werkschijf: de externe schijf of de map die uw foto’s gaat bevatten."
@@ -2312,17 +2435,8 @@ msgstr "Aan: dit is de actieve werkschijf, waar imports naartoe gaan. Uitzetten 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Zet dit aan om deze schijf als werkschijf te gebruiken, waar imports naartoe gaan."
 
-msgid "Eject this drive, to unplug it safely"
-msgstr "Deze schijf uitwerpen, om die veilig los te koppelen"
-
-msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
-msgstr "Synchroniseren met de actieve werkschijf: naar elk brengen wat de andere meer heeft, en wat over de foto’s is gezegd"
-
-msgid "Health reports: see the past ones, make a new one"
-msgstr "Gezondheidsrapporten: de eerdere bekijken, een nieuw maken"
-
-msgid "Remove from this list. Nothing on the drive is deleted."
-msgstr "Uit deze lijst verwijderen. Er wordt niets op de schijf verwijderd."
+msgid "Everything that can be done with it"
+msgstr "Alles wat je ermee kunt doen"
 
 msgid "1 selected"
 msgstr "1 geselecteerd"
@@ -2347,6 +2461,9 @@ msgstr "Camera’s"
 
 msgid "Date"
 msgstr "Datum"
+
+msgid "Remove the bookmark of this place"
+msgstr "De bladwijzer van deze plaats verwijderen"
 
 msgid "Stop"
 msgstr "Stoppen"
@@ -2450,9 +2567,6 @@ msgstr "Verificatie gestart. Volg die in Taken, onderaan."
 msgid "marked as in use by another computer; it is not synced"
 msgstr "gemarkeerd als in gebruik door een andere computer; ze wordt niet gesynchroniseerd"
 
-msgid "Sync"
-msgstr "Synchronisatie"
-
 msgid "albums"
 msgstr "albums"
 
@@ -2503,9 +2617,6 @@ msgstr "Verhouding, bijvoorbeeld 1,6"
 
 msgid "The ratio of a lens is a number from 1 to 2.5"
 msgstr "De verhouding van een objectief is een getal van 1 tot 2,5"
-
-msgid "Add"
-msgstr "Toevoegen"
 
 msgid "Working out what an image weighs…"
 msgstr "Grootte van een afbeelding wordt bepaald…"

@@ -1139,6 +1139,9 @@ msgstr ""
 msgid "Forward"
 msgstr ""
 
+msgid "History"
+msgstr ""
+
 msgid "Places you have been"
 msgstr ""
 
@@ -1146,6 +1149,12 @@ msgid "Search an album or a date, or type a command"
 msgstr ""
 
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
+msgstr ""
+
+msgid "The drives, and what can be done with them"
+msgstr ""
+
+msgid "Import to working drive"
 msgstr ""
 
 msgid "Bookmark this place"
@@ -1157,7 +1166,10 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
-msgid "Import to working drive"
+msgid "The places you kept, and keeping the one shown"
+msgstr ""
+
+msgid "How rangée imports, analyses and shares"
 msgstr ""
 
 msgid "Choose the working drive"
@@ -1172,7 +1184,10 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-msgid "Menu"
+msgid "More"
+msgstr ""
+
+msgid "Verify the drive, documentation, quit"
 msgstr ""
 
 msgid "Open"
@@ -1364,10 +1379,25 @@ msgstr ""
 msgid "Dutch"
 msgstr ""
 
+msgid "Icons and text"
+msgstr ""
+
+msgid "Icons"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
 msgid "Theme"
 msgstr ""
 
 msgid "Light, dark, or as the system is"
+msgstr ""
+
+msgid "Buttons"
+msgstr ""
+
+msgid "What the buttons of the bars and of the drives show"
 msgstr ""
 
 msgid "Language"
@@ -1580,6 +1610,12 @@ msgstr ""
 msgid "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
 msgstr ""
 
+msgid "Install Ollama and a model that sees pictures"
+msgstr ""
+
+msgid "Install"
+msgstr ""
+
 msgid "Sharing"
 msgstr ""
 
@@ -1614,6 +1650,66 @@ msgid "Key of Immich"
 msgstr ""
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgstr ""
+
+msgid "Other places"
+msgstr ""
+
+msgid "Wikimedia Commons"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "Pixelfed"
+msgstr ""
+
+msgid "An album behind a link"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
+
+msgid "Backup"
+msgstr ""
+
+msgid "Encrypted backup online"
+msgstr ""
+
+msgid "S3-compatible storage, such as OVH"
+msgstr ""
+
+msgid "Passphrase, without which nothing can be read"
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+msgid "Back up now"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Restore all, or some albums"
+msgstr ""
+
+msgid "Scripts"
+msgstr ""
+
+msgid "Automation"
+msgstr ""
+
+msgid "Scripts in Lua"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Let an AI assistant drive rangée (MCP)"
+msgstr ""
+
+msgid "Allow"
 msgstr ""
 
 msgid "Remove the finished tasks from this list"
@@ -1656,6 +1752,9 @@ msgid "The card, phone, camera or folder to import from"
 msgstr ""
 
 msgid "Choose a folder…"
+msgstr ""
+
+msgid "Take in a drive that already holds photos"
 msgstr ""
 
 msgid "Import from a folder of this computer or of another drive"
@@ -2237,19 +2336,40 @@ msgstr ""
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr ""
 
-msgid "Stop using this working drive"
+msgid "See the photos of this drive"
 msgstr ""
 
-msgid "Use this working drive"
+msgid "Back up online"
 msgstr ""
 
-msgid "Connect"
+msgid "Sync"
+msgstr ""
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
+msgstr ""
+
+msgid "Choose the albums it holds"
+msgstr ""
+
+msgid "Bring its photos to the active drive"
+msgstr ""
+
+msgid "Work on it"
+msgstr ""
+
+msgid "Make it the active working drive, where imports go"
+msgstr ""
+
+msgid "Connect to this network folder"
 msgstr ""
 
 msgid "Health reports…"
 msgstr ""
 
-msgid "Sync with the active working drive"
+msgid "Speed test"
+msgstr ""
+
+msgid "Stop working on it"
 msgstr ""
 
 msgid "Remove from this list"
@@ -2258,16 +2378,19 @@ msgstr ""
 msgid "Source drive"
 msgstr ""
 
-msgid "Import from this source drive"
+msgid "Eject"
 msgstr ""
 
-msgid "Eject"
+msgid "Choose what to import from it"
+msgstr ""
+
+msgid "Eject this drive, to unplug it safely"
 msgstr ""
 
 msgid "Phone or camera by USB"
 msgstr ""
 
-msgid "Import from it"
+msgid "Browse the backup"
 msgstr ""
 
 msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
@@ -2306,16 +2429,7 @@ msgstr ""
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr ""
 
-msgid "Eject this drive, to unplug it safely"
-msgstr ""
-
-msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
-msgstr ""
-
-msgid "Health reports: see the past ones, make a new one"
-msgstr ""
-
-msgid "Remove from this list. Nothing on the drive is deleted."
+msgid "Everything that can be done with it"
 msgstr ""
 
 msgid "1 selected"
@@ -2340,6 +2454,9 @@ msgid "Cameras"
 msgstr ""
 
 msgid "Date"
+msgstr ""
+
+msgid "Remove the bookmark of this place"
 msgstr ""
 
 msgid "Stop"
@@ -2444,9 +2561,6 @@ msgstr ""
 msgid "marked as in use by another computer; it is not synced"
 msgstr ""
 
-msgid "Sync"
-msgstr ""
-
 msgid "albums"
 msgstr ""
 
@@ -2496,9 +2610,6 @@ msgid "Ratio, such as 1.6"
 msgstr ""
 
 msgid "The ratio of a lens is a number from 1 to 2.5"
-msgstr ""
-
-msgid "Add"
 msgstr ""
 
 msgid "Working out what an image weighs…"

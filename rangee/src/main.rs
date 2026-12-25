@@ -1,3 +1,4 @@
+mod button_face;
 mod compare;
 mod darktable;
 mod faces_page;

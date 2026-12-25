@@ -38,6 +38,7 @@ use rangee_core::search::{Search, Term};
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 
+use crate::button_face::{self, FACES};
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
@@ -306,6 +307,9 @@ fn is_film(path: &Path) -> bool {
 
 const STYLE: &str = "
 .home-tile { border-radius: 10px; }
+button.card-press { padding: 0; background: none; }
+button.card-press:hover { background-color: alpha(currentColor, 0.04); }
+.card-buttons button.faced, .card-buttons menubutton > button { padding: 3px 6px; }
 .imported-preview { opacity: 0.35; }
 .task-done progressbar > trough > progress { background-color: alpha(currentColor, 0.3); }
 .task-failed .task-status { color: @accent_color; }
@@ -359,8 +363,9 @@ button.badge.alike { min-height: 0; min-width: 0; }
 .label-colour.label-blue { background-color: #1c71d8; }
 .label-colour.label-purple { background-color: #9141ac; }
 /* Words on buttons are to be read, not to stand out: one weight for all. */
-button, button buttoncontent label { font-weight: normal; }
-button.text-button, dropdown > button, menubutton > button { padding: 3px 9px; min-height: 22px; }
+button { font-weight: normal; }
+button.text-button, button.faced, dropdown > button, menubutton > button { padding: 3px 9px; min-height: 22px; }
+.tight > button.flat.faced, .tight > menubutton.flat.faced > button { padding: 3px 7px; }
 .photo-actions { background-color: alpha(currentColor, 0.05); border-radius: 9px; padding: 4px 8px; }
 .badge.viewer-stars { padding: 6px 14px; }
 .badge.viewer-stars image { -gtk-icon-size: 18px; }
@@ -903,11 +908,8 @@ fn labelled_button(
     tooltip: String,
     message: impl Fn() -> Message + 'static,
 ) -> gtk::Button {
-    let content = adw::ButtonContent::new();
-    content.set_icon_name(icon);
-    content.set_label(&label);
     let button = gtk::Button::new();
-    button.set_child(Some(&content));
+    button_face::dress(&button, icon, &label);
     button.set_tooltip_text(Some(&tooltip));
     let sender = sender.clone();
     button.connect_clicked(move |_| post(&sender, message()));
@@ -921,10 +923,8 @@ enum Corner {
     /// The same switch, off, on a drive that was never used as a working
     /// drive: turning it on asks before making it one.
     Unused,
-    /// A small button to eject a source drive safely.
-    Eject,
-    /// Nothing, on a source that is unplugged as it is: a phone or a camera.
-    Plugged,
+    /// Nothing, on what photos come from.
+    Source,
 }
 
 /// What the home page shows of one drive or card.
@@ -961,13 +961,12 @@ struct HomeItem<'a> {
     /// The control in the item's corner, if it has one.
     corner: Option<Corner>,
     pressed: Message,
-    /// What a right click offers.
+    /// What can be done with it, all of it in a menu.
     menu: Vec<ItemAction>,
-    /// Whether it can be removed from the list.
-    removable: bool,
-    /// What its thermometer opens: its health reports, when it can have
-    /// some.
-    health: Option<fn(PathBuf) -> Message>,
+    /// The icons and tooltips of the first of them, which have a button of their own.
+    buttons: Vec<(&'static str, String)>,
+    /// What is planned and not built yet, greyed at the end of the menu.
+    planned: Vec<String>,
 }
 
 fn folder_name(folder: &Path) -> String {
@@ -2142,6 +2141,15 @@ fn with_key(label: &str, action: &str, key: Option<&str>) -> gio::MenuItem {
 fn planned(label: &str) -> gio::MenuItem {
     let label = format!("{label} — {}", tr("later"));
     gio::MenuItem::new(Some(&label), Some("planned.nothing"))
+}
+
+/// A button for what is planned and not built yet.
+fn later_button(label: &str) -> gtk::Button {
+    let button = gtk::Button::with_label(&format!("{label} — {}", tr("later")));
+    button.set_sensitive(false);
+    button.set_halign(gtk::Align::Start);
+    button.set_valign(gtk::Align::Center);
+    button
 }
 
 /// Where the selected photos can be shared.
@@ -5409,6 +5417,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         .default_width(OPENING_WIDTH)
         .default_height(1000)
         .build();
+    button_face::choose(settings.button_face(), &window);
 
     // Header: the ways through the work on the left, where you are in the
     // middle, what belongs to the application on the right.
@@ -5435,19 +5444,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     header.append(&back);
     header.append(&forward);
-    header.append(&icon_button(
-        &sender,
-        "go-home-symbolic",
-        tr("Home"),
-        || Message::Go(Place::Home),
-    ));
     let history = PlaceList::new(&sender, gtk::SelectionMode::None);
     let history_button = gtk::MenuButton::new();
-    history_button.set_icon_name("document-open-recent-symbolic");
+    button_face::dress_menu(
+        &history_button,
+        "document-open-recent-symbolic",
+        &tr("History"),
+    );
     history_button.set_tooltip_text(Some(&tr("Places you have been")));
     history_button.add_css_class("flat");
     history_button.set_popover(Some(&popover_with(&history.list)));
-    header.append(&history_button);
 
     let prompt = gtk::Entry::new();
     prompt.set_hexpand(true);
@@ -5467,13 +5473,23 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     suggestions_popover.set_position(gtk::PositionType::Bottom);
     suggestions_popover.set_halign(gtk::Align::Start);
 
-    let bookmark = icon_button(
-        &sender,
-        "non-starred-symbolic",
-        tr("Bookmark this place"),
-        || Message::ToggleBookmark,
-    );
-    header.append(&bookmark);
+    let home_button = text_button(&sender, tr("Home"), || Message::Go(Place::Home));
+    button_face::dress(&home_button, "go-home-symbolic", &tr("Home"));
+    home_button.add_css_class("flat");
+    home_button.set_tooltip_text(Some(&tr("The drives, and what can be done with them")));
+    header.append(&home_button);
+    let import_button = text_button(&sender, tr("Import"), || Message::Go(Place::Import));
+    button_face::dress(&import_button, "rangee-import-card-symbolic", &tr("Import"));
+    import_button.add_css_class("flat");
+    import_button.set_tooltip_text(Some(&tr("Import to working drive")));
+    let import_done = Rc::new(Cell::new(None));
+    let import_ring = import_ring(&import_done);
+    header.append(&import_button);
+    header.append(&import_ring);
+    header.append(&history_button);
+    let bookmark = text_button(&sender, tr("Bookmark this place"), || {
+        Message::ToggleBookmark
+    });
     let bookmarks = PlaceList::new(&sender, gtk::SelectionMode::None);
     let no_bookmark = gtk::Label::new(Some(&tr("No bookmark")));
     no_bookmark.add_css_class("dim-label");
@@ -5481,37 +5497,38 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     no_bookmark.set_margin_bottom(12);
     bookmarks.list.set_placeholder(Some(&no_bookmark));
     let bookmarks_button = gtk::MenuButton::new();
-    bookmarks_button.set_icon_name("user-bookmarks-symbolic");
-    bookmarks_button.set_tooltip_text(Some(&tr("Bookmarks")));
-    bookmarks_button.add_css_class("flat");
-    bookmarks_button.set_popover(Some(&popover_with(&bookmarks.list)));
-    header.append(&bookmarks_button);
-    header.append(&icon_button(
-        &sender,
-        "rangee-settings-symbolic",
-        tr("Settings"),
-        || Message::Go(Place::Settings),
-    ));
-
-    let import_button = icon_button(
-        &sender,
-        "rangee-import-card-symbolic",
-        tr("Import to working drive"),
-        || Message::Go(Place::Import),
+    button_face::dress_menu(
+        &bookmarks_button,
+        "user-bookmarks-symbolic",
+        &tr("Bookmarks"),
     );
-    let import_done = Rc::new(Cell::new(None));
-    let import_ring = import_ring(&import_done);
-    let ringed = gtk::Overlay::new();
-    ringed.set_child(Some(&import_button));
-    ringed.add_overlay(&import_ring);
-    header.append(&ringed);
+    bookmarks_button.set_tooltip_text(Some(&tr("The places you kept, and keeping the one shown")));
+    bookmarks_button.add_css_class("flat");
+    let kept = popover_with(&bookmarks.list);
+    let inside = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    if let Some(list) = kept.child() {
+        kept.set_child(gtk::Widget::NONE);
+        inside.append(&bookmark);
+        inside.append(&list);
+    }
+    kept.set_child(Some(&inside));
+    bookmarks_button.set_popover(Some(&kept));
+    header.append(&bookmarks_button);
+    let settings_button = text_button(&sender, tr("Settings"), || Message::Go(Place::Settings));
+    button_face::dress(
+        &settings_button,
+        "rangee-settings-symbolic",
+        &tr("Settings"),
+    );
+    settings_button.add_css_class("flat");
+    settings_button.set_tooltip_text(Some(&tr("How rangée imports, analyses and shares")));
+    header.append(&settings_button);
 
     let menu_sections: [Vec<MenuEntry>; 2] = [
         vec![
             (tr("Choose the working drive"), "working-drive", || {
                 Message::ChooseDrive
             }),
-            (tr("Import"), "import", || Message::Go(Place::Import)),
             (tr("Verify the drive"), "verify", || {
                 Message::Go(Place::Verify)
             }),
@@ -5537,8 +5554,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     window.insert_action_group("menu", Some(&menu_actions));
     let menu_button = gtk::MenuButton::new();
-    menu_button.set_icon_name("open-menu-symbolic");
-    menu_button.set_tooltip_text(Some(&tr("Menu")));
+    button_face::dress_menu(&menu_button, "open-menu-symbolic", &tr("More"));
+    menu_button.set_tooltip_text(Some(&tr("Verify the drive, documentation, quit")));
     menu_button.add_css_class("flat");
     menu_button.set_menu_model(Some(&menu));
     // F10 opens it, as in other applications.
@@ -5823,12 +5840,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     action_line.append(&bar_labels.row);
     action_line.append(&doing);
     let compare_button = text_button(&sender, tr("Compare"), || Message::Compare);
+    button_face::dress(&compare_button, "view-dual-symbolic", &tr("Compare"));
     compare_button.set_tooltip_text(Some(&tr(
         "Show the selected photos, from 2 to 16, side by side (C)",
     )));
     doing.append(&compare_button);
     let menus = [
         (
+            "rangee-sparkle-full-symbolic",
             tr("Analyse"),
             tr(
                 "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)",
@@ -5836,25 +5855,28 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             analysis_menu("photo"),
         ),
         (
+            "send-to-symbolic",
             tr("Share"),
             tr("Send the selected photos to a server, for others to see them"),
             share_menu(),
         ),
         (
+            "edit-copy-symbolic",
             tr("Copy"),
             tr("Put the image, or the files, of the selected photos on the clipboard"),
             copy_menu(),
         ),
         (
+            "document-open-symbolic",
             tr("Open with"),
             tr("Open the selected photo in another program"),
             open_with_menu(),
         ),
     ];
     let mut on_selection = on_selection;
-    for (index, (label, tooltip, model)) in menus.into_iter().enumerate() {
+    for (index, (icon, label, tooltip, model)) in menus.into_iter().enumerate() {
         let button = gtk::MenuButton::new();
-        button.set_label(&label);
+        button_face::dress_menu(&button, icon, &label);
         button.set_always_show_arrow(true);
         button.set_tooltip_text(Some(&tooltip));
         button.set_menu_model(Some(&model));
@@ -5865,6 +5887,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         }
     }
     let mark_button = text_button(&sender, tr("Mark for the trash"), || Message::ToggleMark);
+    button_face::dress(
+        &mark_button,
+        "user-trash-symbolic",
+        &tr("Mark for the trash"),
+    );
     mark_button.set_tooltip_text(Some(&tr(
         "Mark the selected photos, or take their mark away (Delete or Backspace). They stay here until the marked ones are moved to the trash",
     )));
@@ -5916,6 +5943,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     trash_marked_button.set_visible(false);
     doing.append(&trash_marked_button);
     let unmark_button = text_button(&sender, tr("Unmark all"), || Message::UnmarkAll);
+    button_face::dress(&unmark_button, "edit-undo-symbolic", &tr("Unmark all"));
     unmark_button.set_tooltip_text(Some(&tr(
         "Take the mark away from every marked photo of this page: none is moved to the trash",
     )));
@@ -5924,6 +5952,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let trash_button = text_button(&sender, tr("Trash of this album…"), || {
         Message::ShowTrash(None)
     });
+    button_face::dress(
+        &trash_button,
+        "user-trash-full-symbolic",
+        &tr("Trash of this album…"),
+    );
     trash_button.set_tooltip_text(Some(&tr(
         "See the photos in the trash of this album, put them back or delete them for good",
     )));
@@ -6268,7 +6301,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         tr("Italian"),
         tr("Dutch"),
     ];
-    let choices: [SettingChoice; 2] = [
+    let face_names = [tr("Icons and text"), tr("Icons"), tr("Text")];
+    let choices: [SettingChoice; 3] = [
         (
             tr("Theme"),
             tr("Light, dark, or as the system is"),
@@ -6276,6 +6310,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             &THEMES,
             settings.theme(),
             Message::ThemeChosen,
+        ),
+        (
+            tr("Buttons"),
+            tr("What the buttons of the bars and of the drives show"),
+            &face_names,
+            &FACES,
+            settings.button_face(),
+            Message::ButtonFaceChosen,
         ),
         (
             tr("Language"),
@@ -6777,6 +6819,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
         )),
     );
+    setting_line(
+        &table,
+        &left_label(&tr("Install Ollama and a model that sees pictures"), None),
+        &later_button(&tr("Install")),
+    );
     let table = tab("publishing", tr("Sharing"));
     table.heading(&tr("Sharing"));
     let immich_address = gtk::Entry::new();
@@ -6842,6 +6889,36 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
         )),
     );
+    table.heading(&tr("Other places"));
+    for (name, action) in [
+        (tr("Wikimedia Commons"), tr("Connect")),
+        (tr("Pixelfed"), tr("Connect")),
+        (tr("An album behind a link"), tr("Set up")),
+    ] {
+        setting_line(&table, &left_label(&name, None), &later_button(&action));
+    }
+    // What is planned has its place already, for the whole to be seen.
+    let table = tab("backup", tr("Backup"));
+    table.heading(&tr("Encrypted backup online"));
+    for (name, action) in [
+        (tr("S3-compatible storage, such as OVH"), tr("Connect")),
+        (
+            tr("Passphrase, without which nothing can be read"),
+            tr("Choose"),
+        ),
+        (tr("Back up now"), tr("Start")),
+        (tr("Restore all, or some albums"), tr("Restore")),
+    ] {
+        setting_line(&table, &left_label(&name, None), &later_button(&action));
+    }
+    let table = tab("scripts", tr("Scripts"));
+    table.heading(&tr("Automation"));
+    for (name, action) in [
+        (tr("Scripts in Lua"), tr("Add")),
+        (tr("Let an AI assistant drive rangée (MCP)"), tr("Allow")),
+    ] {
+        setting_line(&table, &left_label(&name, None), &later_button(&action));
+    }
     post(&sender, Message::ListDescribeModels);
     stack.add_named(&scrolled(&settings_page), Some("settings"));
     stack.add_named(&crate::manual::page(), Some("help"));
@@ -7373,11 +7450,13 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     sources.connect_selected_notify(move |_| post(&selected, Message::SourceSelected));
     choices.attach(&sources, 1, 0, 1, 1);
     let choose = text_button(sender, tr("Choose a folder…"), || Message::ChooseSource);
+    let take_in = later_button(&tr("Take in a drive that already holds photos"));
     choose.set_tooltip_text(Some(&tr(
         "Import from a folder of this computer or of another drive",
     )));
     choose.set_halign(gtk::Align::Start);
     choices.attach(&choose, 2, 0, 1, 1);
+    choices.attach(&take_in, 3, 0, 1, 1);
 
     name(tr("What to import"), 1);
     let order =
@@ -9232,6 +9311,13 @@ impl Ui {
                 let theme = THEMES[index as usize];
                 apply_theme(theme);
                 if let Err(error) = self.settings.set_theme(theme) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::ButtonFaceChosen(index) => {
+                let face = FACES[index as usize];
+                button_face::choose(face, &self.window);
+                if let Err(error) = self.settings.set_button_face(face) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
@@ -12265,8 +12351,10 @@ impl Ui {
             ),
         ] {
             let button = labelled_button(&self.sender, icon, label, tooltip, message);
-            button.add_css_class("pill");
-            button.add_css_class("suggested-action");
+            // One colour for the one thing done most.
+            if icon == "rangee-import-card-symbolic" {
+                button.add_css_class("suggested-action");
+            }
             // Their icons are small drawings: too fine for the usual size.
             button.add_css_class("home-action");
             actions.append(&button);
@@ -12293,26 +12381,51 @@ impl Ui {
                     Some(Ok(glance)) if glance.library.as_deref() == active_library
                 );
             let status = drive_status(open.as_ref() == Some(root), connected, synced);
-            let mut menu: Vec<ItemAction> = Vec::new();
-            if open.as_ref() == Some(root) {
-                menu.push((tr("Stop using this working drive"), |_| Message::CloseDrive));
-            } else if connected {
-                menu.push((tr("Use this working drive"), Message::OpenLibrary));
-            }
+            let active = open.as_ref() == Some(root);
             // A network folder that is not connected can be: a disk that is
             // unplugged cannot.
             let reachable = !connected && network_address(root).is_some();
-            if reachable {
+            let mut menu: Vec<ItemAction> = Vec::new();
+            let mut buttons = Vec::new();
+            let mut planned = Vec::new();
+            if active {
+                menu.push((tr("Open"), Message::OpenLibrary));
+                menu.push((tr("Import"), |_| Message::Go(Place::Import)));
+                buttons.push(("folder-open-symbolic", tr("See the photos of this drive")));
+                buttons.push(("rangee-import-card-symbolic", tr("Import to working drive")));
+                planned.push(tr("Back up online"));
+            } else if connected {
+                if synced {
+                    menu.push((tr("Sync"), Message::SyncCopy));
+                    buttons.push(("view-refresh-symbolic", tr(
+                        "Sync with the active working drive: bring to each what the other has more, and what is said of the photos",
+                    )));
+                    planned.push(tr("Choose the albums it holds"));
+                } else {
+                    // On a synced copy the switch is enough: Sync is the button.
+                    buttons.push((
+                        "rangee-choose-drive-symbolic",
+                        tr("Make it the active working drive, where imports go"),
+                    ));
+                    planned.push(tr("Bring its photos to the active drive"));
+                }
+                menu.push((tr("Work on it"), Message::OpenLibrary));
+            } else if reachable {
                 menu.push((tr("Connect"), Message::ConnectDrive));
+                buttons.push((
+                    "network-server-symbolic",
+                    tr("Connect to this network folder"),
+                ));
             }
             // A network folder has no drive to report on.
-            let health = (connected && !is_remote(root))
-                .then_some(Message::ShowDriveHealth as fn(PathBuf) -> Message);
-            if let Some(health) = health {
-                menu.push((tr("Health reports…"), health));
+            if connected && !is_remote(root) {
+                menu.push((tr("Health reports…"), Message::ShowDriveHealth));
             }
-            if synced && open.as_ref() != Some(root) {
-                menu.push((tr("Sync with the active working drive"), Message::SyncCopy));
+            if connected {
+                planned.push(tr("Speed test"));
+            }
+            if active {
+                menu.push((tr("Stop working on it"), |_| Message::CloseDrive));
             }
             menu.push((tr("Remove from this list"), Message::RemoveDrive));
             drives.push(HomeItem {
@@ -12321,16 +12434,16 @@ impl Ui {
                 status,
                 glanced: connected,
                 connected,
-                synced: synced && open.as_ref() != Some(root),
-                corner: connected.then(|| Corner::Active(open.as_ref() == Some(root))),
+                synced: synced && !active,
+                corner: connected.then_some(Corner::Active(active)),
                 pressed: if reachable {
                     Message::ConnectDrive(root.clone())
                 } else {
                     Message::OpenLibrary(root.clone())
                 },
                 menu,
-                removable: true,
-                health,
+                buttons,
+                planned,
             });
         }
         for root in &state.other_drives {
@@ -12345,9 +12458,12 @@ impl Ui {
                 synced: false,
                 corner: Some(Corner::Unused),
                 pressed: Message::DriveChosen(root.clone()),
-                menu: vec![(tr("Use this working drive"), Message::DriveChosen)],
-                removable: false,
-                health: None,
+                menu: vec![(tr("Work on it"), Message::DriveChosen)],
+                buttons: vec![(
+                    "rangee-choose-drive-symbolic",
+                    tr("Make it the active working drive, where imports go"),
+                )],
+                planned: vec![tr("Bring its photos to the active drive")],
             });
         }
         let phones: Vec<PathBuf> = state
@@ -12370,15 +12486,24 @@ impl Ui {
                 glanced: true,
                 connected: true,
                 synced: false,
-                corner: Some(Corner::Eject),
+                corner: Some(Corner::Source),
                 pressed: Message::ImportFrom(root.clone()),
                 menu: vec![
-                    (tr("Import from this source drive"), Message::ImportFrom),
-                    (tr("Health reports…"), Message::ShowCardHealth),
+                    (tr("Import"), Message::ImportFrom),
                     (tr("Eject"), Message::EjectSource),
+                    (tr("Health reports…"), Message::ShowCardHealth),
                 ],
-                removable: false,
-                health: Some(Message::ShowCardHealth),
+                buttons: vec![
+                    (
+                        "rangee-import-card-symbolic",
+                        tr("Choose what to import from it"),
+                    ),
+                    (
+                        "media-eject-symbolic",
+                        tr("Eject this drive, to unplug it safely"),
+                    ),
+                ],
+                planned: vec![tr("Speed test")],
             })
             .collect();
         cards.extend(phones.iter().map(|name| HomeItem {
@@ -12388,11 +12513,14 @@ impl Ui {
             glanced: false,
             connected: true,
             synced: false,
-            corner: Some(Corner::Plugged),
+            corner: Some(Corner::Source),
             pressed: Message::ImportFrom(name.clone()),
-            menu: vec![(tr("Import from it"), Message::ImportFrom)],
-            removable: false,
-            health: None,
+            menu: vec![(tr("Import"), Message::ImportFrom)],
+            buttons: vec![(
+                "rangee-import-card-symbolic",
+                tr("Choose what to import from it"),
+            )],
+            planned: Vec::new(),
         }));
 
         // One wall for both: there is usually one drive and one card, and
@@ -12401,6 +12529,9 @@ impl Ui {
         let mut to_compare = Vec::new();
         let wall = gtk::FlowBox::new();
         wall.set_selection_mode(gtk::SelectionMode::None);
+        // The buttons at the foot of the cards stretch them to the tallest,
+        // not to the height of the page.
+        wall.set_vexpand(false);
         wall.set_max_children_per_line(MAX_CARDS_PER_ROW);
         wall.set_halign(gtk::Align::Center);
         wall.set_column_spacing(12);
@@ -12451,6 +12582,20 @@ impl Ui {
             );
         }
         self.home.append(&wall);
+        // What is planned beside the drives.
+        let coming = adw::WrapBox::new();
+        coming.set_child_spacing(8);
+        coming.set_line_spacing(6);
+        coming.set_halign(gtk::Align::Center);
+        for label in [
+            tr("Encrypted backup online"),
+            tr("Browse the backup"),
+            tr("Wikimedia Commons"),
+            tr("Pixelfed"),
+        ] {
+            coming.append(&later_button(&label));
+        }
+        self.home.append(&coming);
         self.slide(&shown);
         self.home_cards.replace(shown);
         if recents.is_empty() && state.libraries.is_empty() && state.other_drives.is_empty() {
@@ -12756,6 +12901,7 @@ impl Ui {
         ] {
             margin(&words, CARD_PADDING);
         }
+        words.set_margin_bottom(0);
         let kind = card_line(&item.status, Some("heading"));
         kind.set_margin_bottom(6);
         words.append(&kind);
@@ -12824,11 +12970,15 @@ impl Ui {
 
         let press = gtk::Button::new();
         press.set_child(Some(&words));
-        press.add_css_class("card");
+        press.add_css_class("card-press");
+        // The buttons are under what is pressed, not in it.
+        let whole = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        whole.append(&press);
+        whole.add_css_class("card");
         // A colour tells at a glance where photos go from where they come.
         match item.corner {
-            Some(Corner::Active(_) | Corner::Unused) => press.add_css_class("working"),
-            Some(Corner::Eject | Corner::Plugged) => press.add_css_class("source"),
+            Some(Corner::Active(_) | Corner::Unused) => whole.add_css_class("working"),
+            Some(Corner::Source) => whole.add_css_class("source"),
             None => {}
         }
         press.set_sensitive(item.connected);
@@ -12843,7 +12993,7 @@ impl Ui {
         });
 
         let card = gtk::Overlay::new();
-        card.set_child(Some(&press));
+        card.set_child(Some(&whole));
         let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
         let corner: Option<gtk::Widget> = match item.corner {
             Some(Corner::Active(active)) => {
@@ -12879,16 +13029,7 @@ impl Ui {
                 });
                 Some(switch.upcast())
             }
-            Some(Corner::Eject) => {
-                let eject = gtk::Button::from_icon_name("media-eject-symbolic");
-                eject.set_tooltip_text(Some(&tr("Eject this drive, to unplug it safely")));
-                for class in ["corner", "osd", "circular"] {
-                    eject.add_css_class(class);
-                }
-                eject.connect_clicked(move |_| post(&sender, Message::EjectSource(root.clone())));
-                Some(eject.upcast())
-            }
-            Some(Corner::Plugged) | None => None,
+            Some(Corner::Source) | None => None,
         };
         if let Some(corner) = corner {
             corner.set_halign(gtk::Align::End);
@@ -12897,60 +13038,47 @@ impl Ui {
             corner.set_margin_end(CARD_PADDING);
             card.add_overlay(&corner);
         }
-        // In the bottom corner: the thermometer, then what removes the item.
-        let below = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        below.set_halign(gtk::Align::End);
-        below.set_valign(gtk::Align::End);
-        below.set_margin_bottom(CARD_PADDING);
-        below.set_margin_end(CARD_PADDING);
-        if item.synced {
-            let sync = gtk::Button::from_icon_name("view-refresh-symbolic");
-            sync.set_tooltip_text(Some(&tr(
-                "Sync with the active working drive: bring to each what the other has more, and what is said of the photos",
-            )));
-            for class in ["corner", "osd", "circular"] {
-                sync.add_css_class(class);
-            }
-            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
-            sync.connect_clicked(move |_| post(&sender, Message::SyncCopy(root.clone())));
-            below.append(&sync);
-        }
-        if let Some(health) = item.health {
-            let thermometer = gtk::Button::from_icon_name("rangee-health-symbolic");
-            thermometer.set_tooltip_text(Some(&tr(
-                "Health reports: see the past ones, make a new one",
-            )));
-            for class in ["corner", "osd", "circular"] {
-                thermometer.add_css_class(class);
-            }
-            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
-            thermometer.connect_clicked(move |_| post(&sender, health(root.clone())));
-            below.append(&thermometer);
-        }
-        if item.removable {
-            let remove = gtk::Button::from_icon_name("list-remove-symbolic");
-            remove.set_tooltip_text(Some(&tr(
-                "Remove from this list. Nothing on the drive is deleted.",
-            )));
-            for class in ["corner", "osd", "circular"] {
-                remove.add_css_class(class);
-            }
-            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
-            remove.connect_clicked(move |_| post(&sender, Message::RemoveDrive(root.clone())));
-            below.append(&remove);
-        }
-        card.add_overlay(&below);
-
-        // A right click offers what can be done with the item.
+        // What can be done with the item, under what is said of it: the
+        // usual in buttons, all of it in a menu, which a right click opens
+        // too.
         let entries = gio::Menu::new();
         let actions = gio::SimpleActionGroup::new();
+        let below = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        below.add_css_class("card-buttons");
+        below.set_valign(gtk::Align::End);
+        below.set_vexpand(true);
+        below.set_margin_top(6);
+        below.set_margin_end(CARD_PADDING);
+        below.set_margin_bottom(CARD_PADDING);
+        below.set_margin_start(CARD_PADDING);
         for (index, (label, message)) in item.menu.into_iter().enumerate() {
             let action = gio::SimpleAction::new(&index.to_string(), None);
             let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
             action.connect_activate(move |_, _| post(&sender, message(root.clone())));
             actions.add_action(&action);
-            entries.append(Some(&label), Some(&format!("item.{index}")));
+            let name = format!("item.{index}");
+            entries.append(Some(&label), Some(&name));
+            if let Some((icon, tooltip)) = item.buttons.get(index) {
+                let button = gtk::Button::new();
+                button_face::dress(&button, icon, &label);
+                button.set_action_name(Some(&name));
+                button.set_tooltip_text(Some(tooltip));
+                below.append(&button);
+            }
         }
+        if !item.planned.is_empty() {
+            let later = gio::Menu::new();
+            for label in &item.planned {
+                later.append_item(&planned(label));
+            }
+            entries.append_section(None, &later);
+        }
+        let more = gtk::MenuButton::new();
+        button_face::dress_menu(&more, "view-more-symbolic", &tr("More"));
+        more.set_tooltip_text(Some(&tr("Everything that can be done with it")));
+        more.set_menu_model(Some(&entries));
+        below.append(&more);
+        whole.append(&below);
         card.insert_action_group("item", Some(&actions));
         let menu = gtk::PopoverMenu::from_model(Some(&entries));
         menu.set_parent(&card);
@@ -13209,11 +13337,11 @@ impl Ui {
         let marked = selected_rows(&self.photo_selection)
             .iter()
             .all(|row| row.borrow::<ListedPhoto>().photo.marked);
-        self.mark_button
-            .set_label(&match marked && !photos.is_empty() {
-                true => tr("Unmark"),
-                false => tr("Mark for the trash"),
-            });
+        let (icon, words) = match marked && !photos.is_empty() {
+            true => ("edit-undo-symbolic", tr("Unmark")),
+            false => ("user-trash-symbolic", tr("Mark for the trash")),
+        };
+        button_face::dress(&self.mark_button, icon, &words);
         let stars = same_stars(said.iter().map(|said| said.stars)).unwrap_or(0);
         for editor in &self.ratings {
             editor.show(stars);
@@ -13767,12 +13895,11 @@ impl Ui {
         let bookmarks = self.read_bookmarks();
         let drive = self.drive_name();
         let current = self.state.borrow().history.current().clone();
-        self.bookmark
-            .set_icon_name(if bookmarks.contains(&current) {
-                "starred-symbolic"
-            } else {
-                "non-starred-symbolic"
-            });
+        self.bookmark.set_label(&if bookmarks.contains(&current) {
+            tr("Remove the bookmark of this place")
+        } else {
+            tr("Bookmark this place")
+        });
         self.bookmark.set_sensitive(self.library_root().is_some());
         self.bookmarks.fill(
             bookmarks

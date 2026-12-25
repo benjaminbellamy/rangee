@@ -309,8 +309,8 @@ one.
 - Above them, the first line changes what is seen: videos or not, all
   look-alikes or the best only, quality or not. The second line acts on the
   selected photos: rating, label, **Compare**, **Analyse**, **Share**,
-  **Copy**, **Open with** and the trash. A right click on a photo offers
-  the same.
+  **Copy**, **Move**, **Open with** and the trash. A right click on a photo
+  offers the same.
 - Pointing at a photo tells its size, date, album and when it was last
   verified.
 - The tick at the lower right of a photo selects it along with those
@@ -460,6 +460,16 @@ one after asking. A deleted album is not erased: its folder moves to the
 trash of the drive. Photos dragged from the list onto an album move there
 with all their files; image files dragged from elsewhere onto an album are
 imported into it.
+
+**Move**, above the photos or in their menu, asks which album the selected
+photos go to: type part of its name, or the name of a new album. **No
+album** puts them back in the folders by day. A photo is in one album only,
+so it leaves the one it was in. What you and rangée know of it goes along.
+A photo stays where it is when the album already holds one of that name.
+
+**Undo**, at the bottom of the window, puts the photos back, dragged ones
+too. It stays there until rangée has something else to say. An album made
+for them, now empty, goes to the trash of the drive.
 
 ## What rangée works out of photos
 
@@ -904,7 +914,6 @@ installed.
 
 These are planned and not built:
 
-- Adding photos to an album from their menu.
 - An encrypted backup to online storage.
 - Sharing on Wikimedia Commons and Pixelfed, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

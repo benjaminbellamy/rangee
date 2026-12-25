@@ -11,6 +11,7 @@ mod keyring;
 mod manual;
 mod map;
 mod message;
+mod move_window;
 mod navigation;
 mod page_info;
 mod place;

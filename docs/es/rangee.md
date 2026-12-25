@@ -328,8 +328,8 @@ de miles de fotos se abre tan rápido como una pequeña.
 - Encima, la primera línea cambia lo que se ve: con o sin vídeos, todas las
   fotos parecidas o solo la mejor, con o sin la calidad. La segunda actúa
   sobre las fotos seleccionadas: puntuación, etiqueta, **Comparar**,
-  **Analizar**, **Compartir**, **Copiar**, **Abrir con** y la papelera. Un
-  clic derecho en una foto ofrece lo mismo.
+  **Analizar**, **Compartir**, **Copiar**, **Mover**, **Abrir con** y la
+  papelera. Un clic derecho en una foto ofrece lo mismo.
 - Al apuntar a una foto se indican su tamaño, su fecha, su álbum y cuándo
   se verificó por última vez.
 - La marca de la esquina inferior derecha de una foto la selecciona además
@@ -489,6 +489,18 @@ carpeta se mueve a la papelera de la unidad. Las fotos arrastradas desde
 la lista hasta un álbum se mueven a él con todos sus archivos; los
 archivos de imagen arrastrados desde otro sitio hasta un álbum se importan
 a él.
+
+**Mover**, encima de las fotos o en su menú, pregunta a qué álbum van las
+fotos seleccionadas: escribe parte de su nombre, o el nombre de un álbum
+nuevo. **Ningún álbum** las devuelve a las carpetas por día. Una foto está
+en un solo álbum, así que deja aquel en el que estaba. Lo que tú y rangée
+sabéis de ella la acompaña. Una foto se queda donde está cuando el álbum ya
+tiene una con ese nombre.
+
+**Deshacer**, en la parte inferior de la ventana, devuelve las fotos a su
+sitio, también las arrastradas. Sigue ahí hasta que rangée tenga otra cosa
+que decir. Un álbum creado para ellas, ya vacío, va a la papelera de la
+unidad.
 
 ## Lo que rangée calcula a partir de las fotos
 
@@ -953,7 +965,6 @@ instalado.
 
 Esto está previsto y no está hecho:
 
-- Añadir fotos a un álbum desde su menú.
 - Una copia de seguridad cifrada en un almacenamiento en línea.
 - Compartir en Wikimedia Commons y Pixelfed, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.

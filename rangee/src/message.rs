@@ -238,6 +238,17 @@ pub enum Message {
     /// The menu of an album: delete it, once confirmed.
     DeleteAlbum(rangee_core::library_db::AlbumTarget),
     AlbumDeletionConfirmed(rangee_core::library_db::AlbumTarget),
+    /// Asks which album the selected photos move to.
+    MoveToAlbum,
+    /// That album was chosen: its name, or none for the folders by day.
+    AlbumChosen {
+        album: Option<String>,
+        photos: Vec<(String, String)>,
+    },
+    /// Photos moved to an album, and can be put back.
+    PhotosMoved(crate::tasks::Moved),
+    /// Puts back the photos moved last.
+    UndoMove,
     /// Photos of the grid were dropped on a folder of the left panel: each
     /// is told by the path of its album and its name.
     PhotosDropped {

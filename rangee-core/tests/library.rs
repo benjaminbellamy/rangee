@@ -3255,6 +3255,73 @@ fn a_moved_photo_goes_to_the_folder_of_its_day() {
 }
 
 #[test]
+fn photos_moved_to_a_new_album_can_be_put_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    let august = card(
+        &dir.path().join("august"),
+        &[("DSCF0001.JPG", jpeg(AUGUST, b"one"))],
+    );
+    import_sorted_card(&mut library, &august, Some("Tour"));
+    let september = card(
+        &dir.path().join("september"),
+        // The same name as in August, as when a camera starts over.
+        &[("DSCF0001.JPG", jpeg(SEPTEMBER, b"another"))],
+    );
+    import_sorted_card(&mut library, &september, None);
+    let tour = target(2026, 8, "Tour");
+    let by_day = rangee_core::library_db::AlbumTarget::Day(
+        chrono::NaiveDate::from_ymd_opt(2026, 9, 1).unwrap(),
+    );
+    let first = ["DSCF0001".to_string()];
+
+    let from_tour = library.move_photos(&tour, &first, Some("Best")).unwrap();
+    // The second photo gives the new album a folder for each day.
+    let from_day = library.move_photos(&by_day, &first, Some("Best")).unwrap();
+    assert_eq!((from_tour.moved, from_day.moved), (1, 1));
+    assert_eq!(names_in(&root.join("2026/Best")), ["2026-08", "2026-09"]);
+
+    let when = "2026-09-02T10:00:00Z";
+    for (from, moved) in [(&tour, &from_tour), (&by_day, &from_day)] {
+        // Not while it still holds a photo.
+        library.trash_empty_album("Best", when).unwrap();
+        let back = library
+            .move_back(Some("Best"), from, &moved.photos)
+            .unwrap();
+        assert_eq!((back.moved, back.kept.len()), (1, 0));
+    }
+    library.trash_empty_album("Best", when).unwrap();
+    assert!(!root.join("2026/Best").exists());
+    assert_eq!(
+        fs::read(root.join("2026/2026-08 Tour/DSCF0001.JPG")).unwrap(),
+        jpeg(AUGUST, b"one")
+    );
+    assert_eq!(
+        fs::read(root.join("2026/2026-09/2026-09-01/DSCF0001.JPG")).unwrap(),
+        jpeg(SEPTEMBER, b"another")
+    );
+    assert!(library.sync().unwrap().discrepancies.is_empty());
+}
+
+#[test]
+fn photos_are_not_put_back_in_an_album_that_was_renamed() {
+    let dir = tempfile::tempdir().unwrap();
+    let (root, mut library) = tour_of_two_photos(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let moved = library
+        .move_photos(&tour, &["DSCF0001".to_string()], Some("Best"))
+        .unwrap();
+    library.rename_album("Tour", "Summer").unwrap();
+
+    let back = library.move_back(Some("Best"), &tour, &moved.photos);
+
+    assert!(matches!(back, Err(Error::NoSuchAlbum(name)) if name == "Tour"));
+    assert!(root.join("2026/2026-08 Best/DSCF0001.JPG").exists());
+    assert!(!root.join("2026/2026-08 Tour").exists());
+}
+
+#[test]
 fn many_photos_move_in_several_writes_and_all_arrive() {
     let dir = tempfile::tempdir().unwrap();
     // More than are written to the databases in one go.

@@ -339,12 +339,11 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 
 - Die Fotos werden als Raster von Bildern gezeigt; ein Schieberegler unten
   rechts legt ihre Größe fest.
-- Darüber ändert die erste Zeile, was zu sehen ist: mit oder ohne Videos,
-  alle ähnlichen Fotos oder nur das beste, mit oder ohne Qualität. Die
-  zweite wirkt auf die ausgewählten Fotos: Bewertung, Farbmarkierung,
-  **Vergleichen**, **Analysieren**, **Teilen**, **Kopieren**, **Öffnen
-  mit** und der Papierkorb. Ein Rechtsklick auf ein Foto bietet dasselbe
-  an.
+- Darüber ändert die erste Zeile, was zu sehen ist: mit oder ohne Videos, alle
+  ähnlichen Fotos oder nur das beste, mit oder ohne Qualität. Die zweite wirkt
+  auf die ausgewählten Fotos: Bewertung, Farbmarkierung, **Vergleichen**,
+  **Analysieren**, **Teilen**, **Kopieren**, **Verschieben**, **Öffnen mit**
+  und der Papierkorb. Ein Rechtsklick auf ein Foto bietet dasselbe an.
 - Zeigen Sie auf ein Foto, um seine Größe, sein Datum, sein Album und den
   Zeitpunkt der letzten Überprüfung zu erfahren.
 - Der Haken unten rechts an einem Foto wählt es zusätzlich zu den bereits
@@ -514,6 +513,17 @@ vernichtet: Sein Ordner kommt in den Papierkorb des Laufwerks. Fotos, die
 aus der Liste auf ein Album gezogen werden, wandern mit allen ihren
 Dateien dorthin; Bilddateien, die von anderswo auf ein Album gezogen
 werden, werden in das Album importiert.
+
+**Verschieben**, über den Fotos oder in ihrem Menü, fragt, in welches Album
+die ausgewählten Fotos kommen: Tippen Sie einen Teil seines Namens oder den
+Namen eines neuen Albums. **Kein Album** legt sie zurück in die Ordner nach
+Tag. Ein Foto ist nur in einem Album, es verlässt also das bisherige. Was
+Sie und rangée darüber wissen, geht mit. Ein Foto bleibt, wo es ist, wenn
+das Album schon eines mit diesem Namen enthält.
+
+**Rückgängig**, unten im Fenster, legt die Fotos zurück, auch gezogene. Es
+bleibt da, bis rangée etwas anderes zu sagen hat. Ein für sie angelegtes,
+nun leeres Album kommt in den Papierkorb des Laufwerks.
 
 ## Was rangée aus Fotos berechnet
 
@@ -996,7 +1006,6 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
-- Fotos über ihr Menü einem Album hinzufügen.
 - Eine verschlüsselte Sicherung in einem Online-Speicher.
 - Teilen auf Wikimedia Commons und Pixelfed sowie ein Album hinter einem Link.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu

@@ -329,9 +329,9 @@ di foto si apre velocemente quanto una piccola.
   destra ne regola la dimensione.
 - Sopra, la prima riga cambia ciò che si vede: con o senza video, tutte le
   foto simili o solo la migliore, con o senza la qualità. La seconda agisce
-  sulle foto selezionate: valutazione, etichetta, **Confronta**,
-  **Analizza**, **Condividi**, **Copia**, **Apri con** e il cestino. Un
-  clic destro su una foto propone le stesse cose.
+  sulle foto selezionate: valutazione, etichetta, **Confronta**, **Analizza**,
+  **Condividi**, **Copia**, **Sposta**, **Apri con** e il cestino. Un clic
+  destro su una foto propone le stesse cose.
 - Puntando una foto se ne leggono la dimensione, la data, l'album e la
   data dell'ultima verifica.
 - La spunta in basso a destra di una foto la seleziona insieme a quelle
@@ -491,6 +491,17 @@ uno, o ne elimina uno dopo aver chiesto conferma. Un album eliminato non
 viene cancellato: la sua cartella passa nel cestino dell'unità. Le foto
 trascinate dall'elenco su un album vi si spostano con tutti i loro file; i
 file di immagine trascinati da altrove su un album vi vengono importati.
+
+**Sposta**, sopra le foto o nel loro menù, chiede in quale album vanno le
+foto selezionate: scrivi una parte del nome, o il nome di un nuovo album.
+**Nessun album** le rimette nelle cartelle per giorno. Una foto sta in un
+solo album, quindi lascia quello in cui era. Ciò che tu e rangée sapete di
+lei la segue. Una foto resta dov'è quando l'album ne contiene già una con
+quel nome.
+
+**Annulla l'azione**, in fondo alla finestra, rimette le foto al loro posto,
+anche quelle trascinate. Resta lì finché rangée non ha altro da dire. Un
+album creato per loro, ormai vuoto, va nel cestino dell'unità.
 
 ## Ciò che rangée calcola dalle foto
 
@@ -957,7 +968,6 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
-- Aggiungere foto a un album dal loro menù.
 - Un backup cifrato su uno spazio di archiviazione online.
 - La condivisione su Wikimedia Commons e Pixelfed, e un album dietro un
   collegamento.

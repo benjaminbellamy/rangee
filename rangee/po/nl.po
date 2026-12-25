@@ -263,6 +263,33 @@ msgstr "De foto’s tonen die hier zijn gemaakt"
 msgid "Look closer: these photos were taken at different places"
 msgstr "Kijk van dichterbij: deze foto’s zijn op verschillende plaatsen gemaakt"
 
+msgid "Move the photos to this album"
+msgstr "De foto’s naar dit album verplaatsen"
+
+msgid "New album “{}”"
+msgstr "Nieuw album ‘{}’"
+
+msgid "Make this album and move the photos to it"
+msgstr "Dit album maken en de foto’s erheen verplaatsen"
+
+msgid "No album"
+msgstr "Geen album"
+
+msgid "Take the photos out of their album: they go to the folder of the day they were taken"
+msgstr "De foto’s uit hun album halen: ze gaan naar de map van de dag waarop ze zijn gemaakt"
+
+msgid "A photo is in one album only: it leaves the one it is in."
+msgstr "Een foto zit in maar één album: ze verlaat het album waarin ze zit."
+
+msgid "Name of an album"
+msgstr "Naam van een album"
+
+msgid "Type part of the name of an album, or the name of a new one"
+msgstr "Typ een deel van de naam van een album, of de naam van een nieuw album"
+
+msgid "Move"
+msgstr "Verplaatsen"
+
 msgid "{shown} of {all}"
 msgstr "{shown} van {all}"
 
@@ -1292,8 +1319,8 @@ msgstr "Vergelijken"
 msgid "Share"
 msgstr "Delen"
 
-msgid "Add to an album"
-msgstr "Aan een album toevoegen"
+msgid "Move to an album…"
+msgstr "Naar een album verplaatsen…"
 
 msgid "Mark for the trash, or unmark"
 msgstr "Markeren voor de prullenbak, of markering weghalen"
@@ -1351,6 +1378,9 @@ msgstr "De afbeelding, of de bestanden, van de geselecteerde foto’s op het kle
 
 msgid "Open the selected photo in another program"
 msgstr "De geselecteerde foto in een ander programma openen"
+
+msgid "Move the selected photos, with all their files, to an album"
+msgstr "De geselecteerde foto’s, met al hun bestanden, naar een album verplaatsen"
 
 msgid "Mark for the trash"
 msgstr "Markeren voor de prullenbak"
@@ -1811,6 +1841,12 @@ msgstr "Logboek"
 msgid "Show or hide what rangée wrote down as it worked"
 msgstr "Tonen of verbergen wat rangée tijdens het werk heeft genoteerd"
 
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+msgid "Put the photos back where they were"
+msgstr "De foto’s terugzetten waar ze waren"
+
 msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
 msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en belichting, en foto’s die op elkaar lijken worden gegroepeerd. Het beschrijven van foto’s heeft dit nodig: het vakje blijft aangevinkt zolang “Foto’s beschrijven” aangevinkt is."
 
@@ -2054,8 +2090,11 @@ msgstr "Album verwijderd:"
 msgid "It is in the trash of the drive:"
 msgstr "Het staat in de prullenbak van de schijf:"
 
-msgid "Move"
-msgstr "Verplaatsen"
+msgid "the folders by day"
+msgstr "de mappen per dag"
+
+msgid "Put the photos back"
+msgstr "De foto’s terugzetten"
 
 msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
 msgstr "Bestanden kunnen alleen op een album worden neergezet: open er een, of zet ze neer op een album in het linkerpaneel."
@@ -2739,6 +2778,11 @@ msgid_plural "parts could not be read"
 msgstr[0] "deel kon niet worden gelezen"
 msgstr[1] "delen konden niet worden gelezen"
 
+msgid "Move {} photo to an album"
+msgid_plural "Move {} photos to an album"
+msgstr[0] "{} foto naar een album verplaatsen"
+msgstr[1] "{} foto’s naar een album verplaatsen"
+
 msgid "photo"
 msgid_plural "photos"
 msgstr[0] "foto"
@@ -2783,6 +2827,11 @@ msgid "photo moved to"
 msgid_plural "photos moved to"
 msgstr[0] "foto verplaatst naar"
 msgstr[1] "foto’s verplaatst naar"
+
+msgid "{} photo put back"
+msgid_plural "{} photos put back"
+msgstr[0] "{} foto teruggezet"
+msgstr[1] "{} foto’s teruggezet"
 
 msgid "photo moved to the trash of its album"
 msgid_plural "photos moved to the trash of their album"

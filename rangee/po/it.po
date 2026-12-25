@@ -263,6 +263,33 @@ msgstr "Mostra le foto scattate qui"
 msgid "Look closer: these photos were taken at different places"
 msgstr "Guarda più da vicino: queste foto sono state scattate in luoghi diversi"
 
+msgid "Move the photos to this album"
+msgstr "Sposta le foto in questo album"
+
+msgid "New album “{}”"
+msgstr "Nuovo album «{}»"
+
+msgid "Make this album and move the photos to it"
+msgstr "Crea questo album e spostaci le foto"
+
+msgid "No album"
+msgstr "Nessun album"
+
+msgid "Take the photos out of their album: they go to the folder of the day they were taken"
+msgstr "Togli le foto dal loro album: vanno nella cartella del giorno in cui sono state scattate"
+
+msgid "A photo is in one album only: it leaves the one it is in."
+msgstr "Una foto sta in un solo album: lascia quello in cui si trova."
+
+msgid "Name of an album"
+msgstr "Nome di un album"
+
+msgid "Type part of the name of an album, or the name of a new one"
+msgstr "Scrivi una parte del nome di un album, o il nome di uno nuovo"
+
+msgid "Move"
+msgstr "Sposta"
+
 msgid "{shown} of {all}"
 msgstr "{shown} di {all}"
 
@@ -1292,8 +1319,8 @@ msgstr "Confronta"
 msgid "Share"
 msgstr "Condividi"
 
-msgid "Add to an album"
-msgstr "Aggiungi a un album"
+msgid "Move to an album…"
+msgstr "Sposta in un album…"
 
 msgid "Mark for the trash, or unmark"
 msgstr "Segna per il cestino, o togli il segno"
@@ -1351,6 +1378,9 @@ msgstr "Mettere l'immagine, o i file, delle foto selezionate negli appunti"
 
 msgid "Open the selected photo in another program"
 msgstr "Apri la foto selezionata in un altro programma"
+
+msgid "Move the selected photos, with all their files, to an album"
+msgstr "Sposta le foto selezionate, con tutti i loro file, in un album"
 
 msgid "Mark for the trash"
 msgstr "Segna per il cestino"
@@ -1811,6 +1841,12 @@ msgstr "Registro"
 msgid "Show or hide what rangée wrote down as it worked"
 msgstr "Mostra o nasconde ciò che rangée ha annotato durante il lavoro"
 
+msgid "Undo"
+msgstr "Annulla l’azione"
+
+msgid "Put the photos back where they were"
+msgstr "Rimetti le foto dov’erano"
+
 msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
 msgstr "Una volta importate, le foto ricevono stelle in base a nitidezza ed esposizione, e quelle che si somigliano vengono raggruppate. La descrizione delle foto ne ha bisogno: la casella resta spuntata finché «Descrivere le foto» lo è."
 
@@ -2054,8 +2090,11 @@ msgstr "Album eliminato:"
 msgid "It is in the trash of the drive:"
 msgstr "Si trova nel cestino dell'unità:"
 
-msgid "Move"
-msgstr "Sposta"
+msgid "the folders by day"
+msgstr "le cartelle per giorno"
+
+msgid "Put the photos back"
+msgstr "Rimetti le foto al loro posto"
 
 msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
 msgstr "I file possono essere rilasciati solo su un album: aprirne uno, o rilasciarli su un album del pannello sinistro."
@@ -2739,6 +2778,11 @@ msgid_plural "parts could not be read"
 msgstr[0] "parte non leggibile"
 msgstr[1] "parti non leggibili"
 
+msgid "Move {} photo to an album"
+msgid_plural "Move {} photos to an album"
+msgstr[0] "Sposta {} foto in un album"
+msgstr[1] "Sposta {} foto in un album"
+
 msgid "photo"
 msgid_plural "photos"
 msgstr[0] "foto"
@@ -2783,6 +2827,11 @@ msgid "photo moved to"
 msgid_plural "photos moved to"
 msgstr[0] "foto spostata in"
 msgstr[1] "foto spostate in"
+
+msgid "{} photo put back"
+msgid_plural "{} photos put back"
+msgstr[0] "{} foto rimessa al suo posto"
+msgstr[1] "{} foto rimesse al loro posto"
 
 msgid "photo moved to the trash of its album"
 msgid_plural "photos moved to the trash of their album"

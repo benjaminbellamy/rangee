@@ -330,8 +330,8 @@ photos s’ouvre aussi vite qu’un petit.
 - Au-dessus, la première ligne change ce qui est vu : avec ou sans vidéos,
   toutes les photos semblables ou seulement la meilleure, avec ou sans la
   qualité. La seconde agit sur les photos sélectionnées : note, étiquette,
-  **Comparer**, **Analyser**, **Partager**, **Copier**, **Ouvrir avec** et
-  la corbeille. Un clic droit sur une photo propose la même chose.
+  **Comparer**, **Analyser**, **Partager**, **Copier**, **Déplacer**, **Ouvrir
+  avec** et la corbeille. Un clic droit sur une photo propose la même chose.
 - Pointer une photo indique sa taille, sa date, son album et quand elle a été
   vérifiée pour la dernière fois.
 - La coche en bas à droite d’une photo la sélectionne en plus de celles déjà
@@ -498,6 +498,18 @@ dossier est déplacé dans la corbeille du disque. Les photos que l’on fait
 glisser de la liste sur un album y sont déplacées avec tous leurs fichiers ;
 les fichiers d’images que l’on fait glisser d’ailleurs sur un album y sont
 importés.
+
+**Déplacer**, au-dessus des photos ou dans leur menu, demande vers quel album
+vont les photos sélectionnées : tapez une partie de son nom, ou le nom d’un
+nouvel album. **Aucun album** les remet dans les dossiers par jour. Une photo
+n’est que dans un seul album : elle quitte donc celui où elle était. Ce que
+vous et rangée savez d’elle la suit. Une photo reste où elle est quand
+l’album en contient déjà une du même nom.
+
+**Annuler l’action**, en bas de la fenêtre, remet les photos à leur place,
+celles que l’on a fait glisser aussi. Le bouton reste là tant que rangée n’a
+rien d’autre à dire. Un album créé pour elles, désormais vide, va dans la
+corbeille du disque.
 
 ## Ce que rangée calcule à partir des photos
 
@@ -967,7 +979,6 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
-- Ajouter des photos à un album depuis leur menu.
 - Une sauvegarde chiffrée vers un stockage en ligne.
 - Le partage sur Wikimedia Commons et Pixelfed, et un album derrière un lien.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

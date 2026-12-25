@@ -12,6 +12,8 @@ use rangee_core::queue::Job;
 const GROUP: &str = "rangee";
 const DELETE_FROM_CARD_DEFAULT: &str = "delete-from-card-default";
 const RECENT_DRIVES: &str = "recent-drives";
+const RECENT_ALBUMS: &str = "recent-albums";
+const MAX_RECENT_ALBUMS: usize = 5;
 const HIDDEN_DRIVES: &str = "hidden-drives";
 const INFO_FOLDED: &str = "info-folded";
 const ACTIVE_DRIVE: &str = "active-drive";
@@ -234,6 +236,26 @@ impl Settings {
             &with_most_recent(self.recent_drives(), drive),
         );
         self.set_paths(HIDDEN_DRIVES, &without(self.hidden_drives(), drive));
+        self.save()
+    }
+
+    /// The names of the albums photos were moved to, the latest first,
+    /// whatever drive they are on.
+    pub fn recent_albums(&self) -> Vec<String> {
+        // Absent until photos are moved: none.
+        match self.file.string(GROUP, RECENT_ALBUMS) {
+            Ok(text) => text.lines().map(str::to_string).collect(),
+            Err(_) => Vec::new(),
+        }
+    }
+
+    pub fn remember_album(&self, name: &str) -> Result<(), glib::Error> {
+        let mut albums = self.recent_albums();
+        albums.retain(|known| known != name);
+        albums.insert(0, name.to_string());
+        albums.truncate(MAX_RECENT_ALBUMS);
+        self.file
+            .set_string(GROUP, RECENT_ALBUMS, &albums.join("\n"));
         self.save()
     }
 

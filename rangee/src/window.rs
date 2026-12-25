@@ -1343,6 +1343,16 @@ pub fn moved_summary(moved: usize, kept: &[String], onto: &str) -> String {
     summary
 }
 
+/// What is said once photos were put back where they were.
+pub fn put_back_summary(back: usize, kept: &[String]) -> String {
+    with_those_left(
+        ngettext("{} photo put back", "{} photos put back", back as u32)
+            .replace("{}", &back.to_string()),
+        tr("Left where they were, a photo of that name being there already:"),
+        kept,
+    )
+}
+
 /// The photos that stayed where they were, a name being taken: told after
 /// what was done to the others.
 fn with_those_left(summary: String, why: String, kept: &[String]) -> String {
@@ -2393,6 +2403,8 @@ struct State {
     /// Which photos are shown of the page at `filtered`; another page
     /// shows all of its own.
     filter: Filter,
+    /// The photos moved to an album last.
+    moved: Option<tasks::Moved>,
     filtered: Option<Place>,
     /// The photos shown since the filter was chosen: one that is rated or
     /// labelled stays there, even when it no longer matches.
@@ -2582,6 +2594,8 @@ pub struct Ui {
     filter_panel: FilterPanel,
     /// The page of photos, for the panel to tell of when none is selected.
     page: RefCell<Page>,
+    /// Beside what is said at the bottom, while photos can be put back.
+    undo_button: gtk::Button,
     /// How many photos are selected, when several are.
     selected_count: gtk::Label,
     /// The buttons above the photos that need some selected, and the one
@@ -5621,7 +5635,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let photos_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
     // The same actions serve the menu of a photo and the line above them.
     let photo_actions = gio::SimpleActionGroup::new();
-    let selection_actions: [(&str, MessageMaker); 12] = [
+    let selection_actions: [(&str, MessageMaker); 13] = [
         ("here", || Message::OpenPhoto(OpenWith::Here)),
         ("full-screen", || Message::ToggleFullScreen),
         ("raw", || Message::OpenPhoto(OpenWith::Raw)),
@@ -5633,6 +5647,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ("publish", || Message::Publish),
         ("copy-image", || Message::CopyImage),
         ("copy-files", || Message::CopyFiles),
+        ("move", || Message::MoveToAlbum),
         ("mark", || Message::ToggleMark),
     ];
     for (name, message) in selection_actions {
@@ -5671,7 +5686,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     doing.append_submenu(Some(&tr("Analyse")), &analysis_menu("photo"));
     doing.append_submenu(Some(&tr("Share")), &share_menu());
     doing.append_submenu(Some(&tr("Copy")), &copy_menu());
-    doing.append_item(&planned(&tr("Add to an album")));
+    doing.append(Some(&tr("Move to an album…")), Some("photo.move"));
     photo_menu_model.append_section(None, &doing);
     let throwing = gio::Menu::new();
     throwing.append_item(&with_key(
@@ -5896,6 +5911,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             open_with_menu(),
         ),
     ];
+    let move_button = text_button(&sender, tr("Move"), || Message::MoveToAlbum);
+    button_face::dress(&move_button, "folder-drag-accept-symbolic", &tr("Move"));
+    move_button.set_tooltip_text(Some(&tr(
+        "Move the selected photos, with all their files, to an album",
+    )));
     let mut on_selection = on_selection;
     for (index, (icon, label, tooltip, model)) in menus.into_iter().enumerate() {
         let button = gtk::MenuButton::new();
@@ -5903,6 +5923,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         button.set_always_show_arrow(true);
         button.set_tooltip_text(Some(&tooltip));
         button.set_menu_model(Some(&model));
+        // Between copying and opening, as in the menu of a photo.
+        if index == 3 {
+            doing.append(&move_button);
+            on_selection.push(move_button.clone().upcast());
+        }
         doing.append(&button);
         // The first one, without a selection, is about all the photos shown.
         if index > 0 {
@@ -7034,8 +7059,22 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let status = left_label("", Some("dim-label"));
     status.set_wrap(false);
     status.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    status.set_hexpand(true);
     strip.append(&status);
+    let undo_button = labelled_button(
+        &sender,
+        "edit-undo-symbolic",
+        tr("Undo"),
+        tr("Put the photos back where they were"),
+        || Message::UndoMove,
+    );
+    undo_button.set_visible(false);
+    strip.append(&undo_button);
+    // What can be undone is what the words beside the button tell.
+    let undo = undo_button.clone();
+    status.connect_label_notify(move |_| undo.set_visible(false));
+    let between = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    between.set_hexpand(true);
+    strip.append(&between);
     strip.append(&sizing);
     // Only where it changes something: on the pictures of the list.
     let shown_with = {
@@ -7252,6 +7291,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         photos_title,
         filter_panel,
         page: RefCell::default(),
+        undo_button,
         selected_count,
         on_selection,
         compare_button,
@@ -7328,6 +7368,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             publishing: false,
             unfolded: HashSet::new(),
             filter: Filter::default(),
+            moved: None,
             filtered: None,
             let_through: HashSet::new(),
             naming_gave_up: false,
@@ -9022,39 +9063,28 @@ impl Ui {
                     });
                 }
             }
+            Message::MoveToAlbum => self.ask_which_album(),
+            Message::AlbumChosen { album, photos } => {
+                let label = album.clone().unwrap_or_else(|| tr("the folders by day"));
+                self.move_photos(album, label, photos);
+            }
             Message::PhotosDropped { onto, photos } => {
-                let name = onto.name();
-                // The photos of a page may come from several folders.
-                let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
-                for (folder, stem) in photos {
-                    match by_folder.iter_mut().find(|(known, _)| *known == folder) {
-                        Some((_, stems)) => stems.push(stem),
-                        None => by_folder.push((folder, vec![stem])),
-                    }
-                }
-                let Some(root) = self.library_root() else {
-                    return;
-                };
+                self.move_photos(onto.name().map(str::to_string), onto.label(), photos)
+            }
+            Message::PhotosMoved(moved) => {
+                self.undo_button.set_visible(true);
+                self.state.borrow_mut().moved = Some(moved);
+            }
+            Message::UndoMove => {
                 if self.busy_with_a_task() {
                     return;
                 }
-                let count: usize = by_folder.iter().map(|(_, stems)| stems.len()).sum();
-                let title = format!(
-                    "{} — {count} {}",
-                    tr("Move"),
-                    ngettext("photo", "photos", count as u32)
-                );
-                let (task, _) = self.add_task(&title, None, false);
-                tasks::spawn_move_photos(
-                    self.sender.clone(),
-                    task,
-                    root,
-                    by_folder,
-                    tasks::MoveTo {
-                        album: name.map(str::to_string),
-                        label: onto.label(),
-                    },
-                );
+                let Some(moved) = self.state.borrow_mut().moved.take() else {
+                    return;
+                };
+                self.undo_button.set_visible(false);
+                let (task, _) = self.add_task(&tr("Put the photos back"), None, false);
+                tasks::spawn_move_back(self.sender.clone(), task, moved);
             }
             Message::FilesDroppedHere(files) => {
                 let here = self.state.borrow().history.current().clone();
@@ -11343,6 +11373,81 @@ impl Ui {
             }
         });
         dialog.present(Some(&self.window));
+    }
+
+    /// Asks which album the selected photos move to.
+    fn ask_which_album(&self) {
+        let photos = self.selected_photos();
+        if photos.is_empty() || self.busy_with_a_task() {
+            return;
+        }
+        // An album over several days is one folder per day.
+        let mut albums: Vec<String> = self
+            .albums()
+            .iter()
+            .filter_map(|album| album.target.name().map(str::to_string))
+            .collect();
+        albums.sort();
+        albums.dedup();
+        let holding: HashSet<Option<String>> = photos
+            .iter()
+            .map(|(folder, _)| {
+                AlbumTarget::from_relative_path(folder)
+                    .and_then(|folder| folder.name().map(str::to_string))
+            })
+            .collect();
+        // Photos all in one album are not offered to go where they are.
+        if holding.len() == 1 {
+            albums.retain(|name| !holding.contains(&Some(name.clone())));
+        }
+        let sender = self.sender.clone();
+        crate::move_window::ask(
+            &self.window,
+            photos.len(),
+            albums,
+            self.settings.recent_albums(),
+            holding.iter().any(Option::is_some),
+            move |album| {
+                post(
+                    &sender,
+                    Message::AlbumChosen {
+                        album,
+                        photos: photos.clone(),
+                    },
+                )
+            },
+        );
+    }
+
+    /// Moves photos, each told by its folder and its name, to an album, or
+    /// to the folders by day; `label` is what to call where they go.
+    fn move_photos(&self, album: Option<String>, label: String, photos: Vec<(String, String)>) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        if self.busy_with_a_task() {
+            return;
+        }
+        if let Some(name) = &album
+            && let Err(error) = self.settings.remember_album(name)
+        {
+            self.say(&error.to_string());
+        }
+        let title = format!(
+            "{} — {} {}",
+            tr("Move"),
+            photos.len(),
+            ngettext("photo", "photos", photos.len() as u32)
+        );
+        let (task, _) = self.add_task(&title, None, false);
+        tasks::spawn_move_photos(
+            self.sender.clone(),
+            task,
+            root,
+            // The photos of a page may come from several folders.
+            by_folder(photos),
+            tasks::MoveTo { album, label },
+        );
     }
 
     /// Asks whether an album is really to be deleted, saying what it holds.

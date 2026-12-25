@@ -74,6 +74,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   alone with its own database and checksums.
 - Browses by folder, album, date, place, keyword, person, camera and lens,
   with a map and a search field.
+- Moves photos from an album to another, or to a new one, and can undo it.
 - Filters the photos of a page by rating, label, camera or person.
 - Marks videos, plays them, and finds or hides them.
 - Lets you rate photos with one click, from one to five cameras, and give
@@ -105,7 +106,6 @@ already shown at its place, greyed and marked "later".
 
 What is planned and not built yet, roughly in this order:
 
-- **Adding photos to an album** from the page of photos.
 - **Copies of the working drive**: a copy that holds only some albums,
   switching which copy is the active one, and writes grouped for a NAS.
 - **Help with Ollama**: install it from rangée and fetch a model that can

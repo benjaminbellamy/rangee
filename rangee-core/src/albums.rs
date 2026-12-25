@@ -265,6 +265,9 @@ pub struct MoveReport {
     /// The photos left where they were, because the album they were going
     /// to already holds a photo or a file of that name.
     pub kept: Vec<String>,
+    /// Those that moved to another album, with the day each was taken: what
+    /// [`Library::move_back`] needs. Empty for the trash.
+    pub photos: Vec<(NaiveDate, String)>,
 }
 
 /// How far apart the days of an album are, from the nearest: it decides
@@ -538,6 +541,17 @@ impl Library {
             self.refresh_album(new)?;
         }
         Ok(renamed)
+    }
+
+    /// Moves an album to the trash of the drive if it holds no photo.
+    pub fn trash_empty_album(&mut self, name: &str, when: &str) -> Result<()> {
+        for folder in self.existing_folders_of(name)? {
+            if !self.photos_in_album(&folder.relative_path())?.is_empty() {
+                return Ok(());
+            }
+        }
+        self.trash_album(name, when)?;
+        Ok(())
     }
 
     /// Moves an album, with all it holds, to the trash kept on the drive,
@@ -998,10 +1012,12 @@ impl Library {
                 thumbs.begin()?;
                 let mut moved = Ok(());
                 let mut arrived: Vec<String> = Vec::new();
+                let mut days: Vec<NaiveDate> = Vec::new();
                 for files in group {
                     match move_photo(files, &stores, &mut destination) {
                         Ok(true) => {
                             arrived.push(files[0].stem.clone());
+                            days.push(day_of(&files[0], &from_dir)?);
                         }
                         Ok(false) => report.kept.push(files[0].stem.clone()),
                         Err(error) => {
@@ -1022,6 +1038,7 @@ impl Library {
                 }
                 source.commit()?;
                 report.moved += arrived.len();
+                report.photos.extend(days.into_iter().zip(arrived));
                 moved?;
             }
             destination.write_manifest_and_state()?;
@@ -1029,6 +1046,54 @@ impl Library {
         }
         source.write_manifest_and_state()?;
         self.refresh_album(from)?;
+        Ok(report)
+    }
+
+    /// Puts photos that [`Self::move_photos`] took from the folder `from`
+    /// to the album `album` back where they were. They are looked for by
+    /// name and day: the folders of that album may have changed since.
+    ///
+    /// Nothing moves when either album is no longer there under its name.
+    pub fn move_back(
+        &mut self,
+        album: Option<&str>,
+        from: &AlbumTarget,
+        photos: &[(NaiveDate, String)],
+    ) -> Result<MoveReport> {
+        if let Some(name) = from.name() {
+            self.existing_folders_of(name)?;
+        }
+        let folders = match album {
+            Some(name) => self.existing_folders_of(name)?,
+            None => photos
+                .iter()
+                .map(|(day, _)| *day)
+                .collect::<BTreeSet<NaiveDate>>()
+                .into_iter()
+                .map(AlbumTarget::Day)
+                .collect(),
+        };
+        let wanted: HashSet<(NaiveDate, String)> = photos
+            .iter()
+            .map(|(day, stem)| (*day, stem.to_lowercase()))
+            .collect();
+        let mut report = MoveReport::default();
+        for folder in folders {
+            let dir = self.existing_album_dir(&folder)?;
+            let mut stems: Vec<String> = Vec::new();
+            for files in by_photo(FolderDb::open_or_create(&dir)?.files()?) {
+                let day = day_of(&files[0], &dir)?;
+                if wanted.contains(&(day, files[0].stem.to_lowercase())) {
+                    stems.push(files[0].stem.clone());
+                }
+            }
+            if stems.is_empty() {
+                continue;
+            }
+            let back = self.move_photos(&folder, &stems, from.name())?;
+            report.moved += back.moved;
+            report.kept.extend(back.kept);
+        }
         Ok(report)
     }
 }

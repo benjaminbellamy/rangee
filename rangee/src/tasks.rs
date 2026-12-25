@@ -1909,6 +1909,18 @@ pub struct MoveTo {
     pub label: String,
 }
 
+/// Photos that moved to an album, to put them back where they were.
+#[derive(Debug, Clone)]
+pub struct Moved {
+    pub root: PathBuf,
+    /// Where they are now: an album, or none for the folders by day.
+    pub album: Option<String>,
+    /// Whether that album was made for them.
+    pub made: bool,
+    /// Those of each folder they came from, with the day of each.
+    pub from: Vec<(AlbumTarget, Vec<(chrono::NaiveDate, String)>)>,
+}
+
 /// Moves photos to another folder of the drive. `by_folder` gives, for each
 /// folder they come from, its path on the drive and the names of its photos.
 pub fn spawn_move_photos(
@@ -1919,8 +1931,14 @@ pub fn spawn_move_photos(
     to: MoveTo,
 ) {
     thread::spawn(move || {
-        let moving = || -> rangee_core::Result<(usize, Vec<String>)> {
+        // What moved before a failure moved all the same, and can go back.
+        let mut from_where = Vec::new();
+        let mut made = false;
+        let mut moving = || -> rangee_core::Result<(usize, Vec<String>)> {
             let mut library = Library::open_or_create(&root)?;
+            if let Some(name) = &to.album {
+                made = library.folders_of_album(name)?.is_empty();
+            }
             let (mut moved, mut kept) = (0, Vec::new());
             for (done, (folder, stems)) in by_folder.iter().enumerate() {
                 post(
@@ -1936,6 +1954,9 @@ pub fn spawn_move_photos(
                 let report = library.move_photos(&from, stems, to.album.as_deref())?;
                 moved += report.moved;
                 kept.extend(report.kept);
+                if !report.photos.is_empty() {
+                    from_where.push((from, report.photos));
+                }
             }
             // The faces are known by the folder of their photo.
             library.group_people()?;
@@ -1946,6 +1967,46 @@ pub fn spawn_move_photos(
                 &sender,
                 task,
                 crate::window::moved_summary(moved, &kept, &to.label),
+                false,
+            ),
+            Err(error) => finish(&sender, task, error.to_string(), true),
+        }
+        if !from_where.is_empty() {
+            post(
+                &sender,
+                Message::PhotosMoved(Moved {
+                    root,
+                    album: to.album,
+                    made,
+                    from: from_where,
+                }),
+            );
+        }
+    });
+}
+
+/// Puts photos back where they were before they moved.
+pub fn spawn_move_back(sender: Sender<Message>, task: u64, moved: Moved) {
+    thread::spawn(move || {
+        let putting_back = || -> rangee_core::Result<(usize, Vec<String>)> {
+            let mut library = Library::open_or_create(&moved.root)?;
+            let (mut back, mut kept) = (0, Vec::new());
+            for (from, photos) in &moved.from {
+                let report = library.move_back(moved.album.as_deref(), from, photos)?;
+                back += report.moved;
+                kept.extend(report.kept);
+            }
+            if let Some(name) = moved.album.as_deref().filter(|_| moved.made) {
+                library.trash_empty_album(name, &rangee_core::now_utc())?;
+            }
+            library.group_people()?;
+            Ok((back, kept))
+        };
+        match putting_back() {
+            Ok((back, kept)) => finish(
+                &sender,
+                task,
+                crate::window::put_back_summary(back, &kept),
                 false,
             ),
             Err(error) => finish(&sender, task, error.to_string(), true),

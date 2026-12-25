@@ -380,10 +380,10 @@ de velden die u kunt invullen.
 Als er geen foto is geselecteerd, vertelt het paneel over de hele pagina:
 hoeveel foto’s, wanneer ze zijn gemaakt, hun grootte, hoeveel u en rangée er
 hebben gewaardeerd, hun albums, hun camera’s en de personen die erop zijn
-benoemd. Met een filter gaat het over de getoonde foto’s. Daarboven staan
-tot twaalf heel kleine afbeeldingen, de beste foto’s van de pagina: op uw
-waardering, dan op die van rangée, met maar één van de gelijkende foto’s.
-Een klik op een ervan gaat naar die foto.
+benoemd. Met een filter gaat het over de getoonde foto’s. Daaronder vullen
+heel kleine afbeeldingen de ruimte die over is, de beste foto’s eerst: op uw
+waardering, dan op die van rangée. Foto’s die op een betere lijken, komen
+als laatste. Een klik op een ervan gaat naar die foto.
 
 Het paneel heeft acht secties: Aantekeningen, Kwaliteit, Personen, Gedeeld
 en beschreven, Bestand, Camera, Andere EXIF-velden en Plaats. Een klik op

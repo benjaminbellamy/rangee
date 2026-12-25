@@ -376,9 +376,10 @@ calculado, y los campos que puedes rellenar.
 Cuando no hay ninguna foto seleccionada, el panel habla de toda la página:
 cuántas fotos, cuándo se hicieron, su tamaño, cuántas habéis puntuado tú y
 rangée, sus álbumes, sus cámaras y las personas nombradas en ellas. Con un
-filtro, habla de las fotos mostradas. Encima hay hasta doce imágenes muy
-pequeñas, las mejores fotos de la página: por tu puntuación, luego por la de
-rangée, con una sola de las que se parecen. Un clic en una va a esa foto.
+filtro, habla de las fotos mostradas. Debajo, unas imágenes muy pequeñas
+llenan el espacio que queda, las mejores fotos primero: por tu puntuación,
+luego por la de rangée. Las que se parecen a otra mejor van al final. Un
+clic en una va a esa foto.
 
 El panel tiene ocho secciones: Anotaciones, Calidad, Personas, Compartido y
 descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un clic en un título

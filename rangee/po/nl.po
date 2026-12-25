@@ -8,6 +8,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Go to this photo"
+msgstr "Naar deze foto gaan"
+
+msgid "its small picture was not decoded"
+msgstr "de miniatuur ervan is niet gedecodeerd"
+
 msgid "nothing new"
 msgstr "niets nieuws"
 
@@ -1168,9 +1174,6 @@ msgstr "Rechten"
 
 msgid "Edit steps"
 msgstr "Bewerkingsstappen"
-
-msgid "its small picture was not decoded"
-msgstr "de miniatuur ervan is niet gedecodeerd"
 
 msgid "file date"
 msgstr "bestandsdatum"
@@ -2377,9 +2380,6 @@ msgstr "Camera, objectief en belichting worden getoond voor"
 
 msgid "photos or fewer."
 msgstr "foto’s of minder."
-
-msgid "Go to this photo"
-msgstr "Naar deze foto gaan"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Gevonden: de ogen en de glimlach tellen mee in de sterren"

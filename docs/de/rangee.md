@@ -393,10 +393,10 @@ berechnet hat, und die Felder, die Sie ausfüllen können.
 Ist kein Foto ausgewählt, sagt die Seitenleiste etwas über die ganze Seite:
 wie viele Fotos, wann sie aufgenommen wurden, ihre Größe, wie viele Sie und
 rangée bewertet haben, ihre Alben, ihre Kameras und die darauf benannten
-Personen. Mit einem Filter gilt das für die gezeigten Fotos. Darüber stehen
-bis zu zwölf sehr kleine Bilder, die besten Fotos der Seite: nach Ihrer
-Bewertung, dann nach der von rangée, von ähnlichen Fotos nur eines. Ein
-Klick auf eines führt zu diesem Foto.
+Personen. Mit einem Filter gilt das für die gezeigten Fotos. Darunter füllen
+sehr kleine Bilder den übrigen Platz, die besten Fotos zuerst: nach Ihrer
+Bewertung, dann nach der von rangée. Fotos, die einem besseren ähneln,
+kommen zuletzt. Ein Klick auf eines führt zu diesem Foto.
 
 Die Seitenleiste hat acht Abschnitte: Anmerkungen, Qualität, Personen,
 Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und Ort. Ein

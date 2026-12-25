@@ -2,6 +2,12 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "Go to this photo"
+msgstr ""
+
+msgid "its small picture was not decoded"
+msgstr ""
+
 msgid "nothing new"
 msgstr ""
 
@@ -1161,9 +1167,6 @@ msgid "Rights"
 msgstr ""
 
 msgid "Edit steps"
-msgstr ""
-
-msgid "its small picture was not decoded"
 msgstr ""
 
 msgid "file date"
@@ -2370,9 +2373,6 @@ msgid "Camera, lens and exposure are shown for"
 msgstr ""
 
 msgid "photos or fewer."
-msgstr ""
-
-msgid "Go to this photo"
 msgstr ""
 
 msgid "Found: its eyes and its smile count in the stars"

@@ -1,3 +1,4 @@
+mod best_pictures;
 mod bring_window;
 mod button_face;
 mod compare;

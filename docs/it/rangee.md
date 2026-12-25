@@ -379,10 +379,10 @@ ha calcolato, e i campi che si possono compilare.
 Quando nessuna foto è selezionata, il pannello parla di tutta la pagina:
 quante foto, quando sono state scattate, la loro dimensione, quante ne avete
 valutate tu e rangée, i loro album, le loro fotocamere e le persone
-nominate. Con un filtro, parla delle foto mostrate. Sopra ci sono fino a
-dodici immagini molto piccole, le foto migliori della pagina: per la tua
-valutazione, poi per quella di rangée, con una sola di quelle simili. Un
-clic su una porta a quella foto.
+nominate. Con un filtro, parla delle foto mostrate. Sotto, immagini molto
+piccole riempiono lo spazio rimasto, le foto migliori per prime: per la tua
+valutazione, poi per quella di rangée. Quelle simili a una migliore vengono
+per ultime. Un clic su una porta a quella foto.
 
 Il pannello ha otto sezioni: Annotazioni, Qualità, Persone, Condivisione e
 descrizione, File, Fotocamera, Altri campi EXIF e Luogo. Un clic su un

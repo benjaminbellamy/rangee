@@ -22,9 +22,6 @@ pub struct Shown {
     pub people: Vec<String>,
 }
 
-/// How many photos of the page have their picture in the panel.
-const PICTURES: usize = 12;
-
 /// One photo that could have its picture in the panel.
 pub struct Candidate {
     /// Its place in the page.
@@ -35,21 +32,21 @@ pub struct Candidate {
     pub alike: Option<(String, String)>,
 }
 
-/// The places of the best photos, the best first: by the stars of the user,
-/// then by those of rangée, then as the page has them. Of photos that look
-/// alike there is only the best.
+/// The places of the photos, the best first: by the stars of the user, then
+/// by those of rangée, then as the page has them. Of photos that look alike
+/// only the best is among them, the others come after all.
 pub fn best(mut candidates: Vec<Candidate>) -> Vec<u32> {
     candidates.sort_by_key(|photo| (Reverse(photo.stars), photo.index));
     let mut groups = HashSet::new();
-    candidates
-        .into_iter()
-        .filter(|photo| match &photo.alike {
-            Some(group) => groups.insert(group.clone()),
-            None => true,
-        })
-        .take(PICTURES)
-        .map(|photo| photo.index)
-        .collect()
+    let (mut first, others): (Vec<_>, Vec<_>) =
+        candidates
+            .into_iter()
+            .partition(|photo| match &photo.alike {
+                Some(group) => groups.insert(group.clone()),
+                None => true,
+            });
+    first.extend(others);
+    first.into_iter().map(|photo| photo.index).collect()
 }
 
 /// The page: its title, what it holds in words, and the photos shown.
@@ -204,20 +201,14 @@ mod tests {
     }
 
     #[test]
-    fn of_look_alikes_only_the_best_is_among_the_best_photos() {
+    fn look_alikes_of_a_better_photo_come_last() {
         let photos = vec![
             candidate(0, (0, 3), Some("a")),
             candidate(1, (0, 4), Some("a")),
             candidate(2, (0, 1), Some("b")),
             candidate(3, (0, 2), None),
         ];
-        assert_eq!(best(photos), [1, 3, 2]);
-    }
-
-    #[test]
-    fn a_long_page_has_twelve_best_photos() {
-        let photos = (0..40).map(|index| candidate(index, (0, 0), None));
-        assert_eq!(best(photos.collect()), (0..12).collect::<Vec<u32>>());
+        assert_eq!(best(photos), [1, 3, 2, 0]);
     }
 
     #[test]

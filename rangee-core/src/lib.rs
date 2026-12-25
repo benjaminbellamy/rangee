@@ -27,6 +27,7 @@ pub mod lens_ratio;
 pub mod library_db;
 pub mod metadata;
 pub mod names;
+pub mod other_library;
 pub mod people;
 pub mod places;
 pub mod platform;

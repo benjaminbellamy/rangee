@@ -90,6 +90,9 @@ pub enum Error {
     #[error("{here} and {there} are the same copy")]
     SameCopy { here: PathBuf, there: PathBuf },
 
+    #[error("{here} and {there} are copies of one library: sync them instead")]
+    SameLibrary { here: PathBuf, there: PathBuf },
+
     #[error("{0}: not an empty folder")]
     NotEmpty(PathBuf),
 

@@ -218,6 +218,13 @@ pub struct Plugged {
     pub port: String,
 }
 
+/// Whether a device is spoken to over USB. libgphoto2 also takes for cameras
+/// the memory cards and the disks it finds mounted, or plugged as disks:
+/// those have ports of other kinds, and are read as folders.
+fn is_over_usb(port: &str) -> bool {
+    port.starts_with("usb:")
+}
+
 /// The devices plugged now that speak PTP.
 pub fn plugged() -> Result<Vec<Plugged>> {
     let context = gphoto2::Context::new().map_err(device_error)?;
@@ -225,6 +232,7 @@ pub fn plugged() -> Result<Vec<Plugged>> {
         .list_cameras()
         .wait()
         .map_err(device_error)?
+        .filter(|seen| is_over_usb(&seen.port))
         .map(|seen| Plugged {
             model: seen.model,
             port: seen.port,
@@ -447,4 +455,21 @@ impl Drop for Arriving {
 
 fn device_error(error: gphoto2::Error) -> Error {
     Error::Device(error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_memory_card_is_no_camera() {
+        assert!(is_over_usb("usb:003,007"));
+        for port in [
+            "disk:/run/media/card",
+            "usbdiskdirect:/dev/sdc",
+            "usbscsi:/dev/sg1",
+        ] {
+            assert!(!is_over_usb(port), "{port}");
+        }
+    }
 }

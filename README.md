@@ -92,6 +92,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Shares chosen photos on an Immich server.
 - Keeps a second copy of the working drive, on another disk or a NAS, in
   sync when you ask.
+- Brings the photos of a trip from the laptop to the main drive, only what
+  is new, with all that was said and done of them.
 - Verifies the drive and reports on its health.
 
 The interface is in English, French, Spanish, German, Italian and Dutch.
@@ -114,8 +116,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Pixelfed.**
 - **Sharing an album** by a link, through S3-compatible storage.
 - **Browsing the backup** without restoring it.
-- **Working on a laptop during a trip**, then bringing that work back to
-  the main drive.
 - **A new drive when the old one is full**, that still knows what was
   already imported.
 - **Drives that already hold photos**: taking them in as they are.

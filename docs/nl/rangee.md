@@ -9,6 +9,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Een typische werkwijze](#een-typische-werkwijze)
 - [De werkschijf kiezen](#de-werkschijf-kiezen)
 - [Kopieën van de werkschijf](#kopieën-van-de-werkschijf)
+- [De foto’s van een reis naar de hoofdschijf brengen](#de-fotos-van-een-reis-naar-de-hoofdschijf-brengen)
 - [Importeren](#importeren)
 - [Taken, en afsluiten terwijl ze lopen](#taken-en-afsluiten-terwijl-ze-lopen)
 - [Bladeren](#bladeren)
@@ -171,6 +172,40 @@ Wat een synchronisatie doet:
 
 Nog niet overgenomen: de inhoud van de prullenbak, de bestanden die andere
 software naast de foto’s schrijft, en bewerkte kopieën.
+
+## De foto’s van een reis naar de hoofdschijf brengen
+
+Op reis kunt u op een schijf van de laptop werken en de foto’s daarna naar
+de hoofdschijf brengen. Het zijn twee aparte bibliotheken, geen kopieën van
+elkaar.
+
+1. Sluit de hoofdschijf aan en maak er de actieve werkschijf van.
+2. Open op de kaart van de schijf van de laptop **Meer** en daarna **Zijn
+   foto’s naar de actieve schijf brengen…**.
+3. Vink de albums aan die u wilt overbrengen. Elk album zegt hoeveel van
+   zijn foto’s nieuw zijn.
+4. Volg het in **Taken**. Het kan worden gestopt; doe hetzelfde opnieuw om de
+   rest over te brengen.
+5. Kies aan het einde of de foto’s op de laptop blijven of naar de
+   prullenbak daar gaan.
+
+Wat wordt overgebracht, en hoe:
+
+- Een foto wordt herkend aan haar inhoud. Een foto die de hoofdschijf al
+  heeft, ook in een ander album of onder een andere naam, wordt niet opnieuw
+  gekopieerd. Een foto in de prullenbak daarvan wordt overgeslagen.
+- Elk bestand wordt teruggelezen en vergeleken. Een bestand dat op de laptop
+  beschadigd is, wordt niet gekopieerd, en het **Logboek** noemt het.
+- Een album met dezelfde naam op beide schijven is één album.
+- Een andere foto met dezelfde naam krijgt een nummer, samen met haar
+  raw-bestand.
+- Wat over een foto is gezegd en wat is berekend, komt mee. Zeggen beide
+  schijven hetzelfde soort ding, dan blijft het latere.
+- De bewerkingen van darktable en de geëxporteerde kopieën komen mee.
+  Verschillen ze, dan blijven die van de hoofdschijf zoals ze zijn.
+- Op de laptop verandert niets tijdens het kopiëren. Alleen foto’s die met
+  alles wat erbij hoort op de hoofdschijf staan, kunnen naar de prullenbak
+  van de laptop, waaruit ze kunnen worden teruggezet.
 
 ## Importeren
 

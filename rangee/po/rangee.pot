@@ -2,6 +2,33 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "nothing new"
+msgstr ""
+
+msgid "Bring photos"
+msgstr ""
+
+msgid "Tick the albums to bring. Nothing changes on the drive they come from while they are copied."
+msgstr ""
+
+msgid "All the albums"
+msgstr ""
+
+msgid "Tick every album, or none"
+msgstr ""
+
+msgid "Filed by day"
+msgstr ""
+
+msgid "Bring the photos of this album"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Bring"
+msgstr ""
+
 msgid "While pressed, every photo is enlarged and moved along with the one you act on"
 msgstr ""
 
@@ -410,6 +437,21 @@ msgstr ""
 msgid "Sync failed"
 msgstr ""
 
+msgid "The photos were not brought"
+msgstr ""
+
+msgid "no small picture"
+msgstr ""
+
+msgid "NOT brought:"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Nothing moved on the drive they come from"
+msgstr ""
+
 msgid "Camera details: stopped"
 msgstr ""
 
@@ -420,9 +462,6 @@ msgid "photos now say what took them"
 msgstr ""
 
 msgid "Camera details not read"
-msgstr ""
-
-msgid "no small picture"
 msgstr ""
 
 msgid "Small pictures: stopped"
@@ -699,6 +738,9 @@ msgid "This is a network folder: it is slower, and its databases can be damaged 
 msgstr ""
 
 msgid "Could not read a picture"
+msgstr ""
+
+msgid "Bring its photos to the active drive"
 msgstr ""
 
 msgid "this folder is not on a disk of this computer"
@@ -1925,9 +1967,6 @@ msgstr ""
 msgid "Empty the trash?"
 msgstr ""
 
-msgid "Cancel"
-msgstr ""
-
 msgid "Delete for good"
 msgstr ""
 
@@ -2034,6 +2073,27 @@ msgid "Choose the working drive first: a copy is made of it."
 msgstr ""
 
 msgid "Could not make the copy"
+msgstr ""
+
+msgid "marked as in use by another computer; its photos are not brought"
+msgstr ""
+
+msgid "Looking for what is new on"
+msgstr ""
+
+msgid "holds no photo"
+msgstr ""
+
+msgid "Keep them there"
+msgstr ""
+
+msgid "Move to its trash"
+msgstr ""
+
+msgid "Move the photos brought to the trash of “{}”?"
+msgstr ""
+
+msgid "Only these would move. They can be put back from that trash until you empty it."
 msgstr ""
 
 msgid "Select photos first"
@@ -2339,9 +2399,6 @@ msgstr ""
 msgid "Make it the active working drive, where imports go"
 msgstr ""
 
-msgid "Bring its photos to the active drive"
-msgstr ""
-
 msgid "Work on it"
 msgstr ""
 
@@ -2561,6 +2618,9 @@ msgstr ""
 msgid "Resuming the import from"
 msgstr ""
 
+msgid "Photos wait to be brought. Plug in their drive, then open the working drive again:"
+msgstr ""
+
 msgid "Rendering…"
 msgstr ""
 
@@ -2612,8 +2672,33 @@ msgstr ""
 msgid "Could not start"
 msgstr ""
 
+msgid "{} new photo"
+msgid_plural "{} new photos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo to complete"
+msgid_plural "{} photos to complete"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} left out, in the trash of the active drive"
+msgid_plural "{} left out, in the trash of the active drive"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "part could not be read"
 msgid_plural "parts could not be read"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} new photo brought and verified"
+msgid_plural "{} new photos brought and verified"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo moved to the trash of the drive it comes from"
+msgid_plural "{} photos moved to the trash of the drive they come from"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2699,6 +2784,11 @@ msgstr[1] ""
 
 msgid "A task is still running"
 msgid_plural "Tasks are still running"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo of these albums is on the active drive, with all that goes with it."
+msgid_plural "{} photos of these albums are on the active drive, with all that goes with them."
 msgstr[0] ""
 msgstr[1] ""
 

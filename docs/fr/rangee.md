@@ -9,6 +9,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Un déroulement type](#un-déroulement-type)
 - [Choisir le disque de travail](#choisir-le-disque-de-travail)
 - [Copies du disque de travail](#copies-du-disque-de-travail)
+- [Rapporter les photos d’un voyage sur le disque principal](#rapporter-les-photos-dun-voyage-sur-le-disque-principal)
 - [Importer](#importer)
 - [Les tâches, et quitter pendant qu’elles
   tournent](#les-tâches-et-quitter-pendant-quelles-tournent)
@@ -172,6 +173,42 @@ Ce que fait une synchronisation :
 
 Pas encore reporté : le contenu de la corbeille, les fichiers que d’autres
 logiciels écrivent à côté des photos, et les copies retouchées.
+
+## Rapporter les photos d’un voyage sur le disque principal
+
+En voyage, vous pouvez travailler sur un disque du portable, puis rapporter
+ses photos sur le disque principal. Ce sont deux bibliothèques séparées, pas
+des copies l’une de l’autre.
+
+1. Branchez le disque principal et faites-en le disque de travail actif.
+2. Sur la carte du disque du portable, ouvrez **Plus**, puis **Rapporter ses
+   photos sur le disque actif…**.
+3. Cochez les albums à rapporter. Chacun dit combien de ses photos sont
+   nouvelles.
+4. Suivez l’avancement dans **Tâches**. On peut arrêter ; refaites la même
+   chose pour rapporter le reste.
+5. À la fin, choisissez de laisser les photos sur le portable ou de les
+   mettre dans sa corbeille.
+
+Ce qui est rapporté, et comment :
+
+- Une photo est reconnue à son contenu. Celle que le disque principal
+  contient déjà, même dans un autre album ou sous un autre nom, n’est pas
+  copiée de nouveau. Celle qui est dans sa corbeille est laissée de côté.
+- Chaque fichier est relu et comparé. Un fichier abîmé sur le portable n’est
+  pas copié, et le **Journal** le nomme.
+- Un album de même nom sur les deux disques est un seul album.
+- Une photo différente qui porte le même nom reçoit un numéro, avec son
+  fichier raw.
+- Ce qui est dit d’une photo et ce qui a été calculé viennent avec elle.
+  Quand les deux disques disent la même sorte de chose, la plus récente
+  reste.
+- Les retouches de darktable et les copies exportées viennent aussi. Quand
+  elles diffèrent d’un disque à l’autre, celles du disque principal restent
+  telles quelles.
+- Rien ne change sur le portable pendant la copie. Seules les photos qui
+  sont sur le disque principal avec tout ce qui les accompagne peuvent aller
+  dans la corbeille du portable, d’où elles peuvent être remises en place.
 
 ## Importer
 

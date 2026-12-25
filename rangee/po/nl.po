@@ -8,6 +8,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "nothing new"
+msgstr "niets nieuws"
+
+msgid "Bring photos"
+msgstr "Foto’s overbrengen"
+
+msgid "Tick the albums to bring. Nothing changes on the drive they come from while they are copied."
+msgstr "Vink de albums aan die u wilt overbrengen. Op hun schijf van herkomst verandert niets tijdens het kopiëren."
+
+msgid "All the albums"
+msgstr "Alle albums"
+
+msgid "Tick every album, or none"
+msgstr "Alle albums aanvinken, of geen"
+
+msgid "Filed by day"
+msgstr "Per dag opgeborgen"
+
+msgid "Bring the photos of this album"
+msgstr "De foto’s van dit album overbrengen"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Bring"
+msgstr "Overbrengen"
+
 msgid "While pressed, every photo is enlarged and moved along with the one you act on"
 msgstr "Zolang dit is ingedrukt, wordt elke foto samen met de foto die u bedient vergroot en verplaatst"
 
@@ -416,6 +443,21 @@ msgstr "bestanden niet overgebracht (zie het Logboek)"
 msgid "Sync failed"
 msgstr "Synchronisatie mislukt"
 
+msgid "The photos were not brought"
+msgstr "De foto’s zijn niet overgebracht"
+
+msgid "no small picture"
+msgstr "geen miniatuur"
+
+msgid "NOT brought:"
+msgstr "NIET overgebracht:"
+
+msgid "Stopped"
+msgstr "Gestopt"
+
+msgid "Nothing moved on the drive they come from"
+msgstr "Op de schijf van herkomst is niets verplaatst"
+
 msgid "Camera details: stopped"
 msgstr "Cameragegevens: gestopt"
 
@@ -427,9 +469,6 @@ msgstr "foto’s vermelden nu waarmee ze zijn gemaakt"
 
 msgid "Camera details not read"
 msgstr "Cameragegevens niet gelezen"
-
-msgid "no small picture"
-msgstr "geen miniatuur"
 
 msgid "Small pictures: stopped"
 msgstr "Miniaturen: gestopt"
@@ -706,6 +745,9 @@ msgstr "Dit is een netwerkmap: die is trager, en de databases erin kunnen bescha
 
 msgid "Could not read a picture"
 msgstr "Kon een afbeelding niet lezen"
+
+msgid "Bring its photos to the active drive"
+msgstr "Zijn foto’s naar de actieve schijf brengen"
 
 msgid "this folder is not on a disk of this computer"
 msgstr "deze map staat niet op een schijf van deze computer"
@@ -1931,9 +1973,6 @@ msgstr "Terugzetten uit de prullenbak"
 msgid "Empty the trash?"
 msgstr "Prullenbak legen?"
 
-msgid "Cancel"
-msgstr "Annuleren"
-
 msgid "Delete for good"
 msgstr "Definitief verwijderen"
 
@@ -2041,6 +2080,27 @@ msgstr "Kies eerst de werkschijf: daarvan wordt de kopie gemaakt."
 
 msgid "Could not make the copy"
 msgstr "De kopie kon niet worden gemaakt"
+
+msgid "marked as in use by another computer; its photos are not brought"
+msgstr "gemarkeerd als in gebruik door een andere computer; de foto’s worden niet overgebracht"
+
+msgid "Looking for what is new on"
+msgstr "Zoeken naar wat nieuw is op"
+
+msgid "holds no photo"
+msgstr "bevat geen foto’s"
+
+msgid "Keep them there"
+msgstr "Daar laten"
+
+msgid "Move to its trash"
+msgstr "Naar de prullenbak daar"
+
+msgid "Move the photos brought to the trash of “{}”?"
+msgstr "De overgebrachte foto’s naar de prullenbak van ‘{}’ verplaatsen?"
+
+msgid "Only these would move. They can be put back from that trash until you empty it."
+msgstr "Alleen deze zouden worden verplaatst. Ze kunnen uit die prullenbak worden teruggezet totdat u hem leegt."
 
 msgid "Select photos first"
 msgstr "Selecteer eerst foto’s"
@@ -2345,9 +2405,6 @@ msgstr "Kiezen welke albums erop staan"
 msgid "Make it the active working drive, where imports go"
 msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan"
 
-msgid "Bring its photos to the active drive"
-msgstr "Zijn foto’s naar de actieve schijf brengen"
-
 msgid "Work on it"
 msgstr "Erop werken"
 
@@ -2567,6 +2624,9 @@ msgstr "Een import wacht om te worden hervat. Sluit de bron ervan aan en open de
 msgid "Resuming the import from"
 msgstr "De import hervatten vanaf"
 
+msgid "Photos wait to be brought. Plug in their drive, then open the working drive again:"
+msgstr "Er wachten foto’s om te worden overgebracht. Sluit hun schijf aan en open de werkschijf opnieuw:"
+
 msgid "Rendering…"
 msgstr "Renderen…"
 
@@ -2618,10 +2678,35 @@ msgstr "Geopend in"
 msgid "Could not start"
 msgstr "Starten mislukt"
 
+msgid "{} new photo"
+msgid_plural "{} new photos"
+msgstr[0] "{} nieuwe foto"
+msgstr[1] "{} nieuwe foto’s"
+
+msgid "{} photo to complete"
+msgid_plural "{} photos to complete"
+msgstr[0] "{} foto aan te vullen"
+msgstr[1] "{} foto’s aan te vullen"
+
+msgid "{} left out, in the trash of the active drive"
+msgid_plural "{} left out, in the trash of the active drive"
+msgstr[0] "{} overgeslagen, in de prullenbak van de actieve schijf"
+msgstr[1] "{} overgeslagen, in de prullenbak van de actieve schijf"
+
 msgid "part could not be read"
 msgid_plural "parts could not be read"
 msgstr[0] "deel kon niet worden gelezen"
 msgstr[1] "delen konden niet worden gelezen"
+
+msgid "{} new photo brought and verified"
+msgid_plural "{} new photos brought and verified"
+msgstr[0] "{} nieuwe foto overgebracht en gecontroleerd"
+msgstr[1] "{} nieuwe foto’s overgebracht en gecontroleerd"
+
+msgid "{} photo moved to the trash of the drive it comes from"
+msgid_plural "{} photos moved to the trash of the drive they come from"
+msgstr[0] "{} foto naar de prullenbak van de schijf van herkomst verplaatst"
+msgstr[1] "{} foto’s naar de prullenbak van de schijf van herkomst verplaatst"
 
 msgid "place named"
 msgid_plural "places named"
@@ -2707,6 +2792,11 @@ msgid "A task is still running"
 msgid_plural "Tasks are still running"
 msgstr[0] "Er loopt nog een taak"
 msgstr[1] "Er lopen nog taken"
+
+msgid "{} photo of these albums is on the active drive, with all that goes with it."
+msgid_plural "{} photos of these albums are on the active drive, with all that goes with them."
+msgstr[0] "{} foto van deze albums staat op de actieve schijf, met alles wat erbij hoort."
+msgstr[1] "{} foto’s van deze albums staan op de actieve schijf, met alles wat erbij hoort."
 
 msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"

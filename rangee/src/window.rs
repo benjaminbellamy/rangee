@@ -38,6 +38,7 @@ use rangee_core::search::{Search, Term};
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 
+use crate::bring_window;
 use crate::button_face::{self, FACES};
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
@@ -966,6 +967,11 @@ struct HomeItem<'a> {
     buttons: Vec<(&'static str, String)>,
     /// What is planned and not built yet, greyed at the end of the menu.
     planned: Vec<String>,
+}
+
+/// The entry that brings the photos of another drive; it opens a window.
+fn bring_label() -> String {
+    format!("{}…", tr("Bring its photos to the active drive"))
 }
 
 fn folder_name(folder: &Path) -> String {
@@ -2223,6 +2229,10 @@ enum Work {
     },
     Verify {
         albums: Vec<String>,
+    },
+    Bring {
+        from: PathBuf,
+        albums: Vec<Option<String>>,
     },
 }
 
@@ -9680,6 +9690,87 @@ impl Ui {
                 post(&self.sender, Message::SyncCopy(there));
             }
             Message::SyncCopy(there) => self.sync_copy(there),
+            Message::BringFrom(there) => {
+                let Some(here) = self.library_root() else {
+                    return;
+                };
+                if self.used_elsewhere(
+                    &there,
+                    &tr("marked as in use by another computer; its photos are not brought"),
+                ) {
+                    return;
+                }
+                self.say(&format!(
+                    "{} {}",
+                    tr("Looking for what is new on"),
+                    folder_name(&there)
+                ));
+                tasks::spawn_look_at_other(self.sender.clone(), here, there);
+            }
+            Message::OtherLookedAt {
+                here,
+                there,
+                result,
+            } => match result {
+                Ok(albums) if albums.is_empty() => {
+                    self.say(&format!("{} {}", folder_name(&there), tr("holds no photo")));
+                }
+                Ok(albums) => {
+                    self.say("");
+                    let sender = self.sender.clone();
+                    let (from, to) = (folder_name(&there), folder_name(&here));
+                    bring_window::ask(&self.window, &from, &to, albums, move |albums| {
+                        post(
+                            &sender,
+                            Message::BringChosen {
+                                here: here.clone(),
+                                there: there.clone(),
+                                albums,
+                            },
+                        );
+                    });
+                }
+                Err(error) => self.say(&error),
+            },
+            Message::BringChosen {
+                here,
+                there,
+                albums,
+            } => self.launch_bring(here, there, albums),
+            Message::AskTrashThere {
+                photos,
+                there,
+                answer,
+            } => {
+                // Quitting does not wait for an answer: nothing is moved.
+                if self.state.borrow().stopping {
+                    return;
+                }
+                let (keep, trash) = (tr("Keep them there"), tr("Move to its trash"));
+                let dialog = gtk::AlertDialog::builder()
+                    .message(tr("Move the photos brought to the trash of “{}”?").replace("{}", &folder_name(&there)))
+                    .detail(format!(
+                        "{} {}",
+                        ngettext(
+                            "{} photo of these albums is on the active drive, with all that goes with it.",
+                            "{} photos of these albums are on the active drive, with all that goes with them.",
+                            photos as u32
+                        )
+                        .replace("{}", &photos.to_string()),
+                        tr(
+                            "Only these would move. They can be put back from that trash until you empty it."
+                        ),
+                    ))
+                    .buttons([keep.as_str(), trash.as_str()])
+                    .cancel_button(0)
+                    .default_button(0)
+                    .modal(true)
+                    .build();
+                dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |chosen| {
+                    // The task that asked may be gone: nothing to tell then.
+                    let _ = answer.send(chosen == Ok(1));
+                });
+            }
             Message::Compared {
                 root,
                 round,
@@ -12401,9 +12492,11 @@ impl Ui {
                         "rangee-choose-drive-symbolic",
                         tr("Make it the active working drive, where imports go"),
                     ));
-                    planned.push(tr("Bring its photos to the active drive"));
                 }
                 menu.push((tr("Work on it"), Message::OpenLibrary));
+                if open.is_some() && !synced {
+                    menu.push((bring_label(), Message::BringFrom));
+                }
             } else if reachable {
                 menu.push((tr("Connect"), Message::ConnectDrive));
                 buttons.push((
@@ -12452,12 +12545,18 @@ impl Ui {
                 synced: false,
                 corner: Some(Corner::Unused),
                 pressed: Message::DriveChosen(root.clone()),
-                menu: vec![(tr("Work on it"), Message::DriveChosen)],
+                menu: {
+                    let mut menu: Vec<ItemAction> = vec![(tr("Work on it"), Message::DriveChosen)];
+                    if open.is_some() {
+                        menu.push((bring_label(), Message::BringFrom));
+                    }
+                    menu
+                },
                 buttons: vec![(
                     "rangee-choose-drive-symbolic",
                     tr("Make it the active working drive, where imports go"),
                 )],
-                planned: vec![tr("Bring its photos to the active drive")],
+                planned: Vec::new(),
             });
         }
         let phones: Vec<PathBuf> = state
@@ -15380,20 +15479,14 @@ impl Ui {
     /// Syncs the active working drive with the copy at `there`, as a task.
     /// A copy another computer marked as in use is left alone.
     fn sync_copy(&self, there: PathBuf) {
-        let (Some(here), Some(computer)) = (self.library_root(), self.computer()) else {
+        let Some(here) = self.library_root() else {
             return;
         };
-        match rangee_core::in_use::read(&there) {
-            Ok(Some(mark)) if mark.computer != computer => {
-                return self.say(&format!(
-                    "{}: {} ({})",
-                    folder_name(&there),
-                    tr("marked as in use by another computer; it is not synced"),
-                    in_use_by(&mark)
-                ));
-            }
-            Ok(_) => {}
-            Err(error) => return self.say(&error.to_string()),
+        if self.used_elsewhere(
+            &there,
+            &tr("marked as in use by another computer; it is not synced"),
+        ) {
+            return;
         }
         let title = format!(
             "{} — {} ↔ {}",
@@ -15404,6 +15497,52 @@ impl Ui {
         let (task, cancel) = self.add_task(&title, None, true);
         self.log_line(&title);
         tasks::spawn_sync_copies(self.sender.clone(), task, here, there, cancel);
+    }
+
+    /// Whether another computer marked the drive at `there` as in use, or
+    /// nothing tells; `said` is then shown.
+    fn used_elsewhere(&self, there: &Path, said: &str) -> bool {
+        let Some(computer) = self.computer() else {
+            return true;
+        };
+        match rangee_core::in_use::read(there) {
+            Ok(Some(mark)) if mark.computer != computer => {
+                self.say(&format!(
+                    "{}: {said} ({})",
+                    folder_name(there),
+                    in_use_by(&mark)
+                ));
+                true
+            }
+            Ok(_) => false,
+            Err(error) => {
+                self.say(&error.to_string());
+                true
+            }
+        }
+    }
+
+    /// Brings these albums of the library at `there` to the one at `here`,
+    /// as a task.
+    fn launch_bring(&self, here: PathBuf, there: PathBuf, albums: Vec<Option<String>>) {
+        let title = format!(
+            "{} — {} → {}",
+            tr("Bring photos"),
+            folder_name(&there),
+            folder_name(&here)
+        );
+        let (task, cancel) = self.add_task(&title, None, true);
+        if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
+            widgets.plan = Some(Plan {
+                root: here.clone(),
+                work: Work::Bring {
+                    from: there.clone(),
+                    albums: albums.clone(),
+                },
+            });
+        }
+        self.log_line(&title);
+        tasks::spawn_bring(self.sender.clone(), task, here, there, albums, cancel);
     }
 
     /// Starts a verification as a task; files found intact since `since`
@@ -15448,6 +15587,10 @@ impl Ui {
                         batches: batches.clone(),
                     },
                     Work::Verify { albums } => Unfinished::Verify {
+                        albums: albums.clone(),
+                    },
+                    Work::Bring { from, albums } => Unfinished::Bring {
+                        from: from.clone(),
                         albums: albums.clone(),
                     },
                 });
@@ -15506,6 +15649,24 @@ impl Ui {
                             .borrow_positions()
                             .then(|| self.longest_borrow()),
                     );
+                }
+                Unfinished::Bring { ref from, .. } if !Library::exists(from) => {
+                    self.say(&format!(
+                        "{} {}",
+                        tr("Photos wait to be brought. Plug in their drive, then open the working drive again:"),
+                        from.display()
+                    ));
+                    still_waiting.push(task);
+                }
+                Unfinished::Bring { from, albums } => {
+                    if self.used_elsewhere(
+                        &from,
+                        &tr("marked as in use by another computer; its photos are not brought"),
+                    ) {
+                        still_waiting.push(Unfinished::Bring { from, albums });
+                    } else {
+                        self.launch_bring(root.to_path_buf(), from, albums);
+                    }
                 }
                 Unfinished::Verify { albums } => {
                     let albums: Vec<AlbumTarget> = albums

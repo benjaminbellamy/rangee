@@ -8,6 +8,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "nothing new"
+msgstr "nada nuevo"
+
+msgid "Bring photos"
+msgstr "Traer fotos"
+
+msgid "Tick the albums to bring. Nothing changes on the drive they come from while they are copied."
+msgstr "Marca los álbumes que quieres traer. Nada cambia en su unidad de origen mientras se copian."
+
+msgid "All the albums"
+msgstr "Todos los álbumes"
+
+msgid "Tick every album, or none"
+msgstr "Marcar todos los álbumes, o ninguno"
+
+msgid "Filed by day"
+msgstr "Ordenadas por día"
+
+msgid "Bring the photos of this album"
+msgstr "Traer las fotos de este álbum"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Bring"
+msgstr "Traer"
+
 msgid "While pressed, every photo is enlarged and moved along with the one you act on"
 msgstr "Mientras está pulsado, cada foto se amplía y se mueve junto con aquella sobre la que actúas"
 
@@ -416,6 +443,21 @@ msgstr "archivos no traídos (ver el Registro)"
 msgid "Sync failed"
 msgstr "La sincronización falló"
 
+msgid "The photos were not brought"
+msgstr "Las fotos no se han traído"
+
+msgid "no small picture"
+msgstr "sin miniatura"
+
+msgid "NOT brought:"
+msgstr "NO traído:"
+
+msgid "Stopped"
+msgstr "Detenido"
+
+msgid "Nothing moved on the drive they come from"
+msgstr "No se ha movido nada en la unidad de origen"
+
 msgid "Camera details: stopped"
 msgstr "Datos de la cámara: detenido"
 
@@ -427,9 +469,6 @@ msgstr "fotos indican ahora con qué se tomaron"
 
 msgid "Camera details not read"
 msgstr "Datos de la cámara no leídos"
-
-msgid "no small picture"
-msgstr "sin miniatura"
 
 msgid "Small pictures: stopped"
 msgstr "Miniaturas: detenido"
@@ -706,6 +745,9 @@ msgstr "Esta es una carpeta de red: es más lenta, y sus bases de datos pueden d
 
 msgid "Could not read a picture"
 msgstr "No se pudo leer una imagen"
+
+msgid "Bring its photos to the active drive"
+msgstr "Llevar sus fotos a la unidad activa"
 
 msgid "this folder is not on a disk of this computer"
 msgstr "esta carpeta no está en un disco de este equipo"
@@ -1931,9 +1973,6 @@ msgstr "Restaurar desde la papelera"
 msgid "Empty the trash?"
 msgstr "¿Vaciar la papelera?"
 
-msgid "Cancel"
-msgstr "Cancelar"
-
 msgid "Delete for good"
 msgstr "Eliminar definitivamente"
 
@@ -2041,6 +2080,27 @@ msgstr "Elige primero la unidad de trabajo: la copia se hace de ella."
 
 msgid "Could not make the copy"
 msgstr "No se pudo hacer la copia"
+
+msgid "marked as in use by another computer; its photos are not brought"
+msgstr "marcada como en uso por otro ordenador; sus fotos no se traen"
+
+msgid "Looking for what is new on"
+msgstr "Buscando lo que hay de nuevo en"
+
+msgid "holds no photo"
+msgstr "no contiene ninguna foto"
+
+msgid "Keep them there"
+msgstr "Dejarlas allí"
+
+msgid "Move to its trash"
+msgstr "Mover a su papelera"
+
+msgid "Move the photos brought to the trash of “{}”?"
+msgstr "¿Mover las fotos traídas a la papelera de «{}»?"
+
+msgid "Only these would move. They can be put back from that trash until you empty it."
+msgstr "Solo se moverían estas. Se pueden recuperar de esa papelera mientras no la vacíes."
 
 msgid "Select photos first"
 msgstr "Selecciona primero unas fotos"
@@ -2345,9 +2405,6 @@ msgstr "Elegir los álbumes que contiene"
 msgid "Make it the active working drive, where imports go"
 msgstr "Convertirla en la unidad de trabajo activa, adonde van las importaciones"
 
-msgid "Bring its photos to the active drive"
-msgstr "Llevar sus fotos a la unidad activa"
-
 msgid "Work on it"
 msgstr "Trabajar en ella"
 
@@ -2567,6 +2624,9 @@ msgstr "Hay una importación a la espera de reanudarse. Conecta su origen y lueg
 msgid "Resuming the import from"
 msgstr "Reanudando la importación desde"
 
+msgid "Photos wait to be brought. Plug in their drive, then open the working drive again:"
+msgstr "Hay fotos a la espera de traerse. Conecta su unidad y luego abre de nuevo la unidad de trabajo:"
+
 msgid "Rendering…"
 msgstr "Renderizando…"
 
@@ -2618,10 +2678,35 @@ msgstr "Abierto en"
 msgid "Could not start"
 msgstr "No se pudo iniciar"
 
+msgid "{} new photo"
+msgid_plural "{} new photos"
+msgstr[0] "{} foto nueva"
+msgstr[1] "{} fotos nuevas"
+
+msgid "{} photo to complete"
+msgid_plural "{} photos to complete"
+msgstr[0] "{} foto por completar"
+msgstr[1] "{} fotos por completar"
+
+msgid "{} left out, in the trash of the active drive"
+msgid_plural "{} left out, in the trash of the active drive"
+msgstr[0] "{} omitida, en la papelera de la unidad activa"
+msgstr[1] "{} omitidas, en la papelera de la unidad activa"
+
 msgid "part could not be read"
 msgid_plural "parts could not be read"
 msgstr[0] "fragmento no se pudo leer"
 msgstr[1] "fragmentos no se pudieron leer"
+
+msgid "{} new photo brought and verified"
+msgid_plural "{} new photos brought and verified"
+msgstr[0] "{} foto nueva traída y verificada"
+msgstr[1] "{} fotos nuevas traídas y verificadas"
+
+msgid "{} photo moved to the trash of the drive it comes from"
+msgid_plural "{} photos moved to the trash of the drive they come from"
+msgstr[0] "{} foto movida a la papelera de su unidad de origen"
+msgstr[1] "{} fotos movidas a la papelera de su unidad de origen"
 
 msgid "place named"
 msgid_plural "places named"
@@ -2707,6 +2792,11 @@ msgid "A task is still running"
 msgid_plural "Tasks are still running"
 msgstr[0] "Aún hay una tarea en curso"
 msgstr[1] "Aún hay tareas en curso"
+
+msgid "{} photo of these albums is on the active drive, with all that goes with it."
+msgid_plural "{} photos of these albums are on the active drive, with all that goes with them."
+msgstr[0] "{} foto de estos álbumes está en la unidad activa, con todo lo que la acompaña."
+msgstr[1] "{} fotos de estos álbumes están en la unidad activa, con todo lo que las acompaña."
 
 msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"

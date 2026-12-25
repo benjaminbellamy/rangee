@@ -8,6 +8,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "nothing new"
+msgstr "nichts Neues"
+
+msgid "Bring photos"
+msgstr "Fotos holen"
+
+msgid "Tick the albums to bring. Nothing changes on the drive they come from while they are copied."
+msgstr "Kreuzen Sie die Alben an, die geholt werden sollen. Auf ihrem Herkunftslaufwerk ändert sich während des Kopierens nichts."
+
+msgid "All the albums"
+msgstr "Alle Alben"
+
+msgid "Tick every album, or none"
+msgstr "Alle Alben ankreuzen oder keines"
+
+msgid "Filed by day"
+msgstr "Nach Tag abgelegt"
+
+msgid "Bring the photos of this album"
+msgstr "Die Fotos dieses Albums holen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Bring"
+msgstr "Holen"
+
 msgid "While pressed, every photo is enlarged and moved along with the one you act on"
 msgstr "Solange gedrückt, wird jedes Foto zusammen mit dem vergrößert und verschoben, das Sie bearbeiten"
 
@@ -416,6 +443,21 @@ msgstr "Dateien nicht übertragen (siehe Protokoll)"
 msgid "Sync failed"
 msgstr "Synchronisierung fehlgeschlagen"
 
+msgid "The photos were not brought"
+msgstr "Die Fotos wurden nicht geholt"
+
+msgid "no small picture"
+msgstr "kein Vorschaubild"
+
+msgid "NOT brought:"
+msgstr "NICHT geholt:"
+
+msgid "Stopped"
+msgstr "Angehalten"
+
+msgid "Nothing moved on the drive they come from"
+msgstr "Auf dem Herkunftslaufwerk wurde nichts verschoben"
+
 msgid "Camera details: stopped"
 msgstr "Kameradetails: angehalten"
 
@@ -427,9 +469,6 @@ msgstr "Fotos geben jetzt an, womit sie aufgenommen wurden"
 
 msgid "Camera details not read"
 msgstr "Kameradetails nicht gelesen"
-
-msgid "no small picture"
-msgstr "kein Vorschaubild"
 
 msgid "Small pictures: stopped"
 msgstr "Vorschaubilder: angehalten"
@@ -706,6 +745,9 @@ msgstr "Dies ist ein Netzwerkordner: Er ist langsamer, und seine Datenbanken kö
 
 msgid "Could not read a picture"
 msgstr "Ein Bild konnte nicht gelesen werden"
+
+msgid "Bring its photos to the active drive"
+msgstr "Seine Fotos auf das aktive Laufwerk holen"
 
 msgid "this folder is not on a disk of this computer"
 msgstr "dieser Ordner liegt nicht auf einem Datenträger dieses Rechners"
@@ -1931,9 +1973,6 @@ msgstr "Aus dem Papierkorb wiederherstellen"
 msgid "Empty the trash?"
 msgstr "Papierkorb leeren?"
 
-msgid "Cancel"
-msgstr "Abbrechen"
-
 msgid "Delete for good"
 msgstr "Endgültig löschen"
 
@@ -2041,6 +2080,27 @@ msgstr "Wählen Sie zuerst das Arbeitslaufwerk: Von ihm wird die Kopie gemacht."
 
 msgid "Could not make the copy"
 msgstr "Die Kopie konnte nicht angelegt werden"
+
+msgid "marked as in use by another computer; its photos are not brought"
+msgstr "als von einem anderen Computer benutzt vermerkt; seine Fotos werden nicht geholt"
+
+msgid "Looking for what is new on"
+msgstr "Suche nach Neuem auf"
+
+msgid "holds no photo"
+msgstr "enthält kein Foto"
+
+msgid "Keep them there"
+msgstr "Dort behalten"
+
+msgid "Move to its trash"
+msgstr "In dessen Papierkorb verschieben"
+
+msgid "Move the photos brought to the trash of “{}”?"
+msgstr "Die geholten Fotos in den Papierkorb von „{}“ verschieben?"
+
+msgid "Only these would move. They can be put back from that trash until you empty it."
+msgstr "Nur diese würden verschoben. Sie lassen sich aus diesem Papierkorb zurückholen, bis Sie ihn leeren."
 
 msgid "Select photos first"
 msgstr "Wählen Sie zuerst Fotos aus"
@@ -2345,9 +2405,6 @@ msgstr "Alben wählen, die es enthält"
 msgid "Make it the active working drive, where imports go"
 msgstr "Zum aktiven Arbeitslaufwerk machen, wohin importiert wird"
 
-msgid "Bring its photos to the active drive"
-msgstr "Seine Fotos auf das aktive Laufwerk holen"
-
 msgid "Work on it"
 msgstr "Damit arbeiten"
 
@@ -2567,6 +2624,9 @@ msgstr "Ein Import wartet darauf, fortgesetzt zu werden. Schließen Sie seinen U
 msgid "Resuming the import from"
 msgstr "Import wird fortgesetzt von"
 
+msgid "Photos wait to be brought. Plug in their drive, then open the working drive again:"
+msgstr "Fotos warten darauf, geholt zu werden. Schließen Sie ihr Laufwerk an und öffnen Sie dann das Arbeitslaufwerk erneut:"
+
 msgid "Rendering…"
 msgstr "Wird gerendert…"
 
@@ -2618,10 +2678,35 @@ msgstr "Geöffnet in"
 msgid "Could not start"
 msgstr "Start fehlgeschlagen"
 
+msgid "{} new photo"
+msgid_plural "{} new photos"
+msgstr[0] "{} neues Foto"
+msgstr[1] "{} neue Fotos"
+
+msgid "{} photo to complete"
+msgid_plural "{} photos to complete"
+msgstr[0] "{} Foto zu ergänzen"
+msgstr[1] "{} Fotos zu ergänzen"
+
+msgid "{} left out, in the trash of the active drive"
+msgid_plural "{} left out, in the trash of the active drive"
+msgstr[0] "{} ausgelassen, im Papierkorb des aktiven Laufwerks"
+msgstr[1] "{} ausgelassen, im Papierkorb des aktiven Laufwerks"
+
 msgid "part could not be read"
 msgid_plural "parts could not be read"
 msgstr[0] "Bereich konnte nicht gelesen werden"
 msgstr[1] "Bereiche konnten nicht gelesen werden"
+
+msgid "{} new photo brought and verified"
+msgid_plural "{} new photos brought and verified"
+msgstr[0] "{} neues Foto geholt und geprüft"
+msgstr[1] "{} neue Fotos geholt und geprüft"
+
+msgid "{} photo moved to the trash of the drive it comes from"
+msgid_plural "{} photos moved to the trash of the drive they come from"
+msgstr[0] "{} Foto in den Papierkorb seines Herkunftslaufwerks verschoben"
+msgstr[1] "{} Fotos in den Papierkorb ihres Herkunftslaufwerks verschoben"
 
 msgid "place named"
 msgid_plural "places named"
@@ -2707,6 +2792,11 @@ msgid "A task is still running"
 msgid_plural "Tasks are still running"
 msgstr[0] "Eine Aufgabe läuft noch"
 msgstr[1] "Aufgaben laufen noch"
+
+msgid "{} photo of these albums is on the active drive, with all that goes with it."
+msgid_plural "{} photos of these albums are on the active drive, with all that goes with them."
+msgstr[0] "{} Foto dieser Alben ist auf dem aktiven Laufwerk, mit allem, was dazugehört."
+msgstr[1] "{} Fotos dieser Alben sind auf dem aktiven Laufwerk, mit allem, was dazugehört."
 
 msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"

@@ -9,6 +9,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Un flusso di lavoro tipico](#un-flusso-di-lavoro-tipico)
 - [Scegliere l'unità di lavoro](#scegliere-lunità-di-lavoro)
 - [Copie dell'unità di lavoro](#copie-dellunità-di-lavoro)
+- [Portare le foto di un viaggio sull'unità principale](#portare-le-foto-di-un-viaggio-sullunità-principale)
 - [Importare](#importare)
 - [Le attività, e uscire mentre sono in corso](#le-attività-e-uscire-mentre-sono-in-corso)
 - [Sfogliare](#sfogliare)
@@ -171,6 +172,40 @@ Che cosa fa una sincronizzazione:
 
 Non ancora riportato: il contenuto del cestino, i file che altri programmi
 scrivono accanto alle foto, e le copie modificate.
+
+## Portare le foto di un viaggio sull'unità principale
+
+In viaggio puoi lavorare su un'unità del portatile, poi portare le sue foto
+sull'unità principale. Sono due librerie separate, non copie l'una
+dell'altra.
+
+1. Collega l'unità principale e rendila l'unità di lavoro attiva.
+2. Sulla scheda dell'unità del portatile, apri **Altro**, poi **Porta le sue
+   foto sull’unità attiva…**.
+3. Seleziona gli album da portare. Ognuno dice quante delle sue foto sono
+   nuove.
+4. Segui l'avanzamento in **Attività**. Si può fermare; rifai la stessa cosa
+   per portare il resto.
+5. Alla fine, scegli se lasciare le foto sul portatile o spostarle nel suo
+   cestino.
+
+Che cosa viene portato, e come:
+
+- Una foto si riconosce dal suo contenuto. Quella che l'unità principale ha
+  già, anche in un altro album o con un altro nome, non viene copiata di
+  nuovo. Quella che è nel suo cestino viene esclusa.
+- Ogni file viene riletto e confrontato. Un file danneggiato sul portatile
+  non viene copiato, e il **Registro** dice qual è.
+- Un album con lo stesso nome sulle due unità è un solo album.
+- Una foto diversa con lo stesso nome riceve un numero, insieme al suo file
+  raw.
+- Ciò che si dice di una foto e ciò che è stato calcolato vengono con essa.
+  Quando le due unità dicono lo stesso tipo di cosa, resta la più recente.
+- Vengono anche le modifiche di darktable e le copie esportate. Quando sono
+  diverse, quelle dell'unità principale restano come sono.
+- Nulla cambia sul portatile durante la copia. Solo le foto che sono
+  sull'unità principale con tutto ciò che le accompagna possono andare nel
+  cestino del portatile, da dove si possono ripristinare.
 
 ## Importare
 

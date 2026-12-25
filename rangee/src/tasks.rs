@@ -28,6 +28,7 @@ use rangee_core::import::{
 use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::read_thumbnail;
+use rangee_core::other_library::{bring, count_brought, look_at, trash_brought};
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Files, Service, publish};
 use rangee_core::quality::{Looking, erase, fill, fill_among};
@@ -237,6 +238,199 @@ pub fn spawn_sync_copies(
         };
         finish(&sender, task, summary, failed);
     });
+}
+
+/// Looks at what the library at `there` holds that the one at `here` lacks.
+pub fn spawn_look_at_other(sender: Sender<Message>, here: PathBuf, there: PathBuf) {
+    thread::spawn(move || {
+        let result = look_at(&here, &there).map_err(|error| error.to_string());
+        post(
+            &sender,
+            Message::OtherLookedAt {
+                here,
+                there,
+                result,
+            },
+        );
+    });
+}
+
+/// Brings to the library at `here` the photos of these albums of the one at
+/// `there`, then asks whether those proven to be here go to the trash there.
+pub fn spawn_bring(
+    sender: Sender<Message>,
+    task: u64,
+    here: PathBuf,
+    there: PathBuf,
+    albums: Vec<Option<String>>,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let not_done = |error: rangee_core::Error| {
+            let summary = format!("{}: {error}", tr("The photos were not brought"));
+            finish(&sender, task, summary, true);
+        };
+        // Each byte is written once and read back once.
+        let total = match look_at(&here, &there) {
+            Ok(found) => {
+                2 * found
+                    .iter()
+                    .filter(|album| albums.contains(&album.name))
+                    .map(|album| album.bytes())
+                    .sum::<u64>()
+            }
+            Err(error) => return not_done(error),
+        };
+        let mut pace = Pace::new(total);
+        let mut current = String::new();
+        let brought = Library::open_or_create(&here).and_then(|mut library| {
+            bring(
+                &mut library,
+                &there,
+                &albums,
+                &cancel,
+                &mut |event| match event {
+                    ImportEvent::FileStarted { name, .. } => current = name.to_string(),
+                    ImportEvent::Bytes(bytes) => {
+                        if let Some((fraction, text)) = pace.passed(bytes, &current) {
+                            post(
+                                &sender,
+                                Message::Progress {
+                                    task,
+                                    fraction,
+                                    text,
+                                },
+                            );
+                        }
+                    }
+                    ImportEvent::FileFinished { file, .. } => {
+                        post(&sender, Message::Log(describe(file)));
+                    }
+                    ImportEvent::NoThumbnail { name, reason } => post(
+                        &sender,
+                        Message::Log(format!("{name}: {} ({reason})", tr("no small picture"))),
+                    ),
+                },
+            )
+        });
+        let brought = match brought {
+            Ok(brought) => brought,
+            Err(error) => return not_done(error),
+        };
+        // The pages do not wait for the answer below.
+        post(&sender, Message::LibraryChanged);
+        for (place, reason) in &brought.failed {
+            post(
+                &sender,
+                Message::Log(format!("{} {place}: {reason}", tr("NOT brought:"))),
+            );
+        }
+        let mut summary = ngettext(
+            "{} new photo brought and verified",
+            "{} new photos brought and verified",
+            brought.photos as u32,
+        )
+        .replace("{}", &brought.photos.to_string());
+        if !brought.failed.is_empty() {
+            summary = format!(
+                "{summary}, {} {}",
+                brought.failed.len(),
+                tr("files not brought (see the Log)")
+            );
+        }
+        let went_wrong = !brought.failed.is_empty() || brought.stopped_by.is_some();
+        if let Some(error) = brought.stopped_by {
+            summary = format!("{}: {error} — {summary}", tr("Stopped"));
+        } else if brought.stopped {
+            summary = format!("{} — {summary}", tr("Stopped"));
+        } else {
+            let left = match trash_there(&sender, &here, &there, &albums) {
+                Ok(left) => left,
+                Err(error) => return not_done(error),
+            };
+            summary = format!("{summary}. {left}");
+        }
+        finish(&sender, task, summary, went_wrong);
+    });
+}
+
+/// Asks whether the photos of these albums that are all at `here` go to the
+/// trash at `there`, and does as told. Returns what to say of it.
+fn trash_there(
+    sender: &Sender<Message>,
+    here: &Path,
+    there: &Path,
+    albums: &[Option<String>],
+) -> rangee_core::Result<String> {
+    let photos = count_brought(here, there, albums)?;
+    let wanted = photos > 0 && {
+        let (answer, answered) = mpsc::channel();
+        post(
+            sender,
+            Message::AskTrashThere {
+                photos,
+                there: there.to_path_buf(),
+                answer,
+            },
+        );
+        // No answer, the window being gone, is a no.
+        answered.recv().unwrap_or(false)
+    };
+    if !wanted {
+        return Ok(tr("Nothing moved on the drive they come from"));
+    }
+    let moved = trash_brought(here, there, albums, &rangee_core::now_utc())?;
+    Ok(ngettext(
+        "{} photo moved to the trash of the drive it comes from",
+        "{} photos moved to the trash of the drive they come from",
+        moved as u32,
+    )
+    .replace("{}", &moved.to_string()))
+}
+
+/// How far a copy is and how fast it goes, told now and then.
+struct Pace {
+    /// Each byte passes twice: written, then read back.
+    total: u64,
+    done: u64,
+    reported: u64,
+    /// When the speed was last measured, and how much had passed.
+    measured: (Instant, u64),
+    /// Over the last second or so, in bytes of photos per second.
+    speed: Option<u64>,
+}
+
+impl Pace {
+    fn new(total: u64) -> Pace {
+        Pace {
+            total,
+            done: 0,
+            reported: 0,
+            measured: (Instant::now(), 0),
+            speed: None,
+        }
+    }
+
+    /// Counts bytes that passed. Returns the fraction done and what to say
+    /// of `current`, when it is time to tell.
+    fn passed(&mut self, bytes: u64, current: &str) -> Option<(f64, String)> {
+        self.done += bytes;
+        let elapsed = self.measured.0.elapsed();
+        if elapsed >= Duration::from_secs(1) {
+            let photos = (self.done - self.measured.1) / 2;
+            self.speed = Some((photos as f64 / elapsed.as_secs_f64()) as u64);
+            self.measured = (Instant::now(), self.done);
+        }
+        if self.done - self.reported < (self.total / 200).max(1) {
+            return None;
+        }
+        self.reported = self.done;
+        let text = match self.speed {
+            Some(speed) => format!("{current} — {}/s", gtk::glib::format_size(speed)),
+            None => current.to_string(),
+        };
+        Some((self.done as f64 / self.total.max(1) as f64, text))
+    }
 }
 
 /// A camera preview as the picture of a tile, made here rather than in the
@@ -2195,14 +2389,9 @@ pub fn spawn_import(
         let files = || batches.iter().flat_map(|batch| &batch.files);
         let total = 2 * files().map(|file| file.size).sum::<u64>();
         let count = files().count();
-        let step = (total / 200).max(1);
-        let mut done = 0u64;
-        let mut reported = 0u64;
+        let mut pace = Pace::new(total);
         let mut current = String::new();
         let begun = Instant::now();
-        // Speed over the last second or so, in bytes of photos per second.
-        let mut measured = (Instant::now(), 0u64);
-        let mut speed = None;
 
         let result = Library::open_or_create(&root).and_then(|mut library| {
             let on_event = &mut |event: ImportEvent<'_>| match event {
@@ -2210,27 +2399,13 @@ pub fn spawn_import(
                     current = format!("{} / {count} — {name}", index + 1);
                 }
                 ImportEvent::Bytes(bytes) => {
-                    done += bytes;
-                    let elapsed = measured.0.elapsed();
-                    if elapsed >= Duration::from_secs(1) {
-                        // Each byte passes twice: written, then read back.
-                        let photos = (done - measured.1) / 2;
-                        speed = Some((photos as f64 / elapsed.as_secs_f64()) as u64);
-                        measured = (Instant::now(), done);
-                    }
-                    if done - reported >= step {
-                        reported = done;
+                    if let Some((fraction, text)) = pace.passed(bytes, &current) {
                         post(
                             &sender,
                             Message::Progress {
                                 task,
-                                fraction: done as f64 / total.max(1) as f64,
-                                text: match speed {
-                                    Some(speed) => {
-                                        format!("{current} — {}/s", gtk::glib::format_size(speed))
-                                    }
-                                    None => current.clone(),
-                                },
+                                fraction,
+                                text,
                             },
                         );
                     }
@@ -2285,7 +2460,7 @@ pub fn spawn_import(
             post(&sender, Message::ImportDone { albums });
             // Each byte passed twice. A few files say little about speed:
             // only a real amount of copying is worth remembering.
-            let copied = done / 2;
+            let copied = pace.done / 2;
             let seconds = begun.elapsed().as_secs_f64();
             if copied >= WORTH_MEASURING
                 && let Err(error) =

@@ -9,6 +9,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [A typical workflow](#a-typical-workflow)
 - [Choosing the working drive](#choosing-the-working-drive)
 - [Copies of the working drive](#copies-of-the-working-drive)
+- [Bringing the photos of a trip to the main drive](#bringing-the-photos-of-a-trip-to-the-main-drive)
 - [Importing](#importing)
 - [Tasks, and quitting while they run](#tasks-and-quitting-while-they-run)
 - [Browsing](#browsing)
@@ -161,6 +162,37 @@ What a sync does:
 
 Not carried yet: what is in the trash, the files other software writes
 beside the photos, and edited copies.
+
+## Bringing the photos of a trip to the main drive
+
+On a trip, you can work on a drive of the laptop, then bring its photos to
+the main drive. The two are separate libraries, not copies of each other.
+
+1. Plug in the main drive and make it the active working drive.
+2. On the card of the laptop's drive, open **More**, then **Bring its photos
+   to the active drive…**.
+3. Tick the albums to bring. Each tells how many of its photos are new.
+4. Follow it in **Tasks**. It can be stopped; do the same again to bring the
+   rest.
+5. At the end, choose to keep the photos on the laptop or to move them to
+   its trash.
+
+What is brought, and how:
+
+- A photo is known by its content. One the main drive holds already, even in
+  another album or under another name, is not copied again. One that is in
+  its trash is left out.
+- Every file is read back and compared. A file that was damaged on the
+  laptop is not copied, and the **Log** names it.
+- An album of the same name on both drives is one album.
+- A different photo that has the same name gets a number, with its raw file.
+- What is said of a photo and what was worked out come along. When both
+  drives say the same kind of thing, the later one stays.
+- The edits of darktable and the exported copies come along. When both
+  drives have different ones, those of the main drive stay as they are.
+- Nothing changes on the laptop during the copy. Only photos that are on the
+  main drive with all that goes with them can move to the laptop's trash,
+  from where they can be put back.
 
 ## Importing
 

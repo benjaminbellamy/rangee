@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use async_channel::Sender;
 use rangee_core::glance::Glance;
+use rangee_core::other_library::OtherAlbum;
 use rangee_core::scan::SourceFile;
 
 use crate::place::{Fold, Place};
@@ -701,6 +702,29 @@ pub enum Message {
     CopyFolderChosen(PathBuf),
     /// Syncs the active working drive with another copy of its library.
     SyncCopy(PathBuf),
+    /// Looks at the albums of another library, to bring its photos to the
+    /// active working drive.
+    BringFrom(PathBuf),
+    /// What a library holds that the active working drive lacks.
+    OtherLookedAt {
+        here: PathBuf,
+        there: PathBuf,
+        result: Result<Vec<OtherAlbum>, String>,
+    },
+    /// The albums to bring were chosen; `None` is the photos filed by day.
+    BringChosen {
+        here: PathBuf,
+        there: PathBuf,
+        albums: Vec<Option<String>>,
+    },
+    /// Photos of another drive are all on the active one: whether to move
+    /// them to the trash there is asked, and answered through `answer`. The
+    /// task that brought them waits for it.
+    AskTrashThere {
+        photos: usize,
+        there: PathBuf,
+        answer: std::sync::mpsc::Sender<bool>,
+    },
     /// What differs between the active working drive and another copy.
     Compared {
         root: PathBuf,

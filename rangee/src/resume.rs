@@ -28,6 +28,12 @@ pub enum Unfinished {
         /// Relative paths of the albums to verify.
         albums: Vec<String>,
     },
+    Bring {
+        /// The other drive the photos come from.
+        from: PathBuf,
+        /// The names of the albums; `None` is the photos filed by day.
+        albums: Vec<Option<String>>,
+    },
 }
 
 fn file(root: &Path) -> PathBuf {
@@ -66,6 +72,11 @@ pub fn to_text(tasks: &[Unfinished]) -> String {
                     .collect::<Vec<_>>(),
             }),
             Unfinished::Verify { albums } => json!({"task": "verify", "albums": albums}),
+            Unfinished::Bring { from, albums } => json!({
+                "task": "bring",
+                "from": text(from),
+                "albums": albums,
+            }),
         })
         .collect();
     Value::Array(tasks).to_string()
@@ -120,6 +131,18 @@ pub fn from_text(text: &str) -> Option<Vec<Unfinished>> {
             }),
             "verify" => Some(Unfinished::Verify {
                 albums: strings(task.get("albums")?)?,
+            }),
+            "bring" => Some(Unfinished::Bring {
+                from: PathBuf::from(task.get("from")?.as_str()?),
+                albums: task
+                    .get("albums")?
+                    .as_array()?
+                    .iter()
+                    .map(|name| match name {
+                        Value::Null => Some(None),
+                        name => Some(Some(name.as_str()?.to_string())),
+                    })
+                    .collect::<Option<_>>()?,
             }),
             _ => None,
         })
@@ -186,6 +209,10 @@ mod tests {
             },
             Unfinished::Verify {
                 albums: vec!["2026/2026-06 Concert Paris".to_string()],
+            },
+            Unfinished::Bring {
+                from: PathBuf::from("/home/ann/Pictures/trip"),
+                albums: vec![Some("Tour".to_string()), None],
             },
         ]
     }

@@ -83,7 +83,14 @@ impl OtherAlbum {
 
     /// Whether bringing it would change anything here.
     pub fn brings_something(&self) -> bool {
-        self.photos.iter().any(|photo| match &photo.fate {
+        self.photos.iter().any(OtherPhoto::brings_something)
+    }
+}
+
+impl OtherPhoto {
+    /// Whether bringing it would change anything here.
+    pub fn brings_something(&self) -> bool {
+        match &self.fate {
             Fate::New => true,
             Fate::Held {
                 lacking,
@@ -92,7 +99,7 @@ impl OtherAlbum {
                 ..
             } => !lacking.is_empty() || !said.is_empty() || !beside.is_empty(),
             Fate::ThrownAway => false,
-        })
+        }
     }
 }
 

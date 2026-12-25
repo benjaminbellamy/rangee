@@ -9,6 +9,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Ein typischer Arbeitsablauf](#ein-typischer-arbeitsablauf)
 - [Das Arbeitslaufwerk wählen](#das-arbeitslaufwerk-wählen)
 - [Kopien des Arbeitslaufwerks](#kopien-des-arbeitslaufwerks)
+- [Die Fotos einer Reise auf das Hauptlaufwerk holen](#die-fotos-einer-reise-auf-das-hauptlaufwerk-holen)
 - [Importieren](#importieren)
 - [Aufgaben, und Beenden, während sie laufen](#aufgaben-und-beenden-während-sie-laufen)
 - [Fotos durchsehen](#fotos-durchsehen)
@@ -179,6 +180,41 @@ Was eine Synchronisierung tut:
 
 Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere
 Software neben die Fotos schreibt, und bearbeitete Kopien.
+
+## Die Fotos einer Reise auf das Hauptlaufwerk holen
+
+Auf Reisen können Sie auf einem Laufwerk des Laptops arbeiten und seine
+Fotos danach auf das Hauptlaufwerk holen. Es sind zwei getrennte
+Bibliotheken, keine Kopien voneinander.
+
+1. Schließen Sie das Hauptlaufwerk an und machen Sie es zum aktiven
+   Arbeitslaufwerk.
+2. Öffnen Sie auf der Karte des Laptop-Laufwerks **Mehr**, dann **Seine
+   Fotos auf das aktive Laufwerk holen…**.
+3. Kreuzen Sie die Alben an, die geholt werden sollen. Jedes sagt, wie viele
+   seiner Fotos neu sind.
+4. Verfolgen Sie den Fortschritt unter **Aufgaben**. Es lässt sich anhalten;
+   wiederholen Sie dasselbe, um den Rest zu holen.
+5. Am Ende wählen Sie, ob die Fotos auf dem Laptop bleiben oder in seinen
+   Papierkorb kommen.
+
+Was geholt wird, und wie:
+
+- Ein Foto wird an seinem Inhalt erkannt. Eines, das das Hauptlaufwerk schon
+  hat, auch in einem anderen Album oder unter anderem Namen, wird nicht noch
+  einmal kopiert. Eines in seinem Papierkorb wird ausgelassen.
+- Jede Datei wird zurückgelesen und verglichen. Eine auf dem Laptop
+  beschädigte Datei wird nicht kopiert, und das **Protokoll** nennt sie.
+- Ein Album gleichen Namens auf beiden Laufwerken ist ein einziges Album.
+- Ein anderes Foto mit gleichem Namen bekommt eine Nummer, samt seiner
+  Raw-Datei.
+- Was über ein Foto gesagt wird und was berechnet wurde, kommt mit. Sagen
+  beide Laufwerke dieselbe Art von Angabe, bleibt die spätere.
+- Die Bearbeitungen von darktable und die exportierten Kopien kommen mit.
+  Unterscheiden sie sich, bleiben die des Hauptlaufwerks, wie sie sind.
+- Auf dem Laptop ändert sich während des Kopierens nichts. Nur Fotos, die
+  mit allem, was dazugehört, auf dem Hauptlaufwerk sind, können in den
+  Papierkorb des Laptops kommen, aus dem sie zurückgeholt werden können.
 
 ## Importieren
 

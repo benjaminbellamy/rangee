@@ -9,6 +9,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Un flujo de trabajo típico](#un-flujo-de-trabajo-típico)
 - [Elegir la unidad de trabajo](#elegir-la-unidad-de-trabajo)
 - [Copias de la unidad de trabajo](#copias-de-la-unidad-de-trabajo)
+- [Traer las fotos de un viaje a la unidad principal](#traer-las-fotos-de-un-viaje-a-la-unidad-principal)
 - [Importar](#importar)
 - [Las tareas, y salir mientras están en curso](#las-tareas-y-salir-mientras-están-en-curso)
 - [Explorar](#explorar)
@@ -168,6 +169,39 @@ Lo que hace una sincronización:
 
 Aún no se lleva: el contenido de la papelera, los archivos que otros
 programas escriben junto a las fotos, y las copias editadas.
+
+## Traer las fotos de un viaje a la unidad principal
+
+De viaje, puedes trabajar en una unidad del portátil y luego traer sus fotos
+a la unidad principal. Son dos bibliotecas separadas, no copias una de otra.
+
+1. Conecta la unidad principal y haz que sea la unidad de trabajo activa.
+2. En la tarjeta de la unidad del portátil, abre **Más** y luego **Llevar sus
+   fotos a la unidad activa…**.
+3. Marca los álbumes que quieres traer. Cada uno dice cuántas de sus fotos
+   son nuevas.
+4. Sigue el avance en **Tareas**. Se puede detener; repite lo mismo para
+   traer el resto.
+5. Al final, elige si dejas las fotos en el portátil o las mueves a su
+   papelera.
+
+Qué se trae, y cómo:
+
+- Una foto se reconoce por su contenido. La que la unidad principal ya
+  tiene, incluso en otro álbum o con otro nombre, no se copia de nuevo. La
+  que está en su papelera se omite.
+- Cada archivo se vuelve a leer y se compara. Un archivo dañado en el
+  portátil no se copia, y el **Registro** dice cuál es.
+- Un álbum con el mismo nombre en las dos unidades es un solo álbum.
+- Una foto distinta con el mismo nombre recibe un número, junto con su
+  archivo raw.
+- Lo que se dice de una foto y lo que se calculó vienen con ella. Cuando las
+  dos unidades dicen el mismo tipo de cosa, queda la más reciente.
+- Las ediciones de darktable y las copias exportadas también vienen. Cuando
+  son distintas, las de la unidad principal se quedan como están.
+- Nada cambia en el portátil durante la copia. Solo las fotos que están en
+  la unidad principal con todo lo que las acompaña pueden ir a la papelera
+  del portátil, de donde se pueden recuperar.
 
 ## Importar
 

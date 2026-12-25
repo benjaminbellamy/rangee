@@ -1,3 +1,4 @@
+mod bring_window;
 mod button_face;
 mod compare;
 mod darktable;

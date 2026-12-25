@@ -118,8 +118,9 @@ the sharing place once one is set.
   imports go. Turning it off changes nothing on the drive and does not
   eject it.
 - A drive's card shows its size, its free room, its latest photos, and its
-  health. Buttons eject it, open its health reports, or remove it from the
-  list (nothing on the drive is deleted).
+  health. Under it, **Open**, **Import** or **Work on it** do the usual
+  things. **More** holds the rest: its health reports, or removing it from
+  the list (nothing on the drive is deleted).
 - A network folder must first be connected in the file manager; rangée can
   then connect it again with a click. It is slower, and its databases can
   be damaged if the connection drops while rangée writes.
@@ -141,9 +142,8 @@ first. Nothing moves between the two by itself: you ask for each sync.
 - The card of a copy is titled **Synced working drive**. It tells what a
   sync would do: files to bring, files to move to the trash, things said of
   photos to carry; or that it is the same as the active working drive.
-- The round sync button on that card, or its right-click menu, starts a
-  sync. It runs as a task, shows its progress and can be stopped; what is
-  left is done the next time.
+- **Sync**, on that card, starts a sync. It runs as a task, shows its
+  progress and can be stopped; what is left is done the next time.
 
 What a sync does:
 
@@ -257,9 +257,11 @@ days.
 ### The location field
 
 At the top of the window. Type part of an album name, a date such as
-`2026-08`, a search, or a command such as `import`, then press Enter.
-Back and forward work as in a web browser, and any page can be
-bookmarked.
+`2026-08`, a search, or a command such as `import`, then press Enter. Back
+and forward work as in a web browser, and any page can be bookmarked.
+Beside it are the buttons that are always there: **Home**, **Import**,
+**History**, **Bookmarks**, **Settings** and the menu. What is planned and
+not built yet is shown in grey, at its future place.
 
 ### The Timeline
 
@@ -270,7 +272,13 @@ one.
 
 ### The list of photos
 
-- Photos are shown as a grid of pictures; a slider sets their size.
+- Photos are shown as a grid of pictures; a slider at the bottom right sets
+  their size.
+- Above them, the first line changes what is seen: videos or not, all
+  look-alikes or the best only, quality or not. The second line acts on the
+  selected photos: rating, label, **Compare**, **Analyse**, **Share**,
+  **Copy**, **Open with** and the trash. A right click on a photo offers
+  the same.
 - Pointing at a photo tells its size, date, album and when it was last
   verified.
 - The tick at the lower right of a photo selects it along with those
@@ -318,24 +326,28 @@ than twice as long as wide is taken for one put right elsewhere.
 
 ### Copying a photo
 
-A right click on a photo offers two copies:
+**Copy**, above the photos or in the menu of a photo, offers two copies:
 
-- **Copy image to clipboard** makes a JPEG of the photo, whatever its
-  format, to paste into a message or a document. Under **General**, the
-  settings say how: its longest side (1920 px unless changed, or the
-  original size), its quality (85 %), and whether it carries metadata: all
-  of it, all but the location, or none, which is the usual choice. They also
-  tell what such an image weighs, from a few photos of the drive.
-- **Copy files to clipboard** copies the original files of the selected
-  photos, as they are, to paste into a file manager.
+- **Image to clipboard** makes a JPEG of the photo, whatever its format, to
+  paste into a message or a document. Under **General**, the settings say
+  how: its longest side (1920 px unless changed, or the original size), its
+  quality (85 %), and whether it carries metadata: all of it, all but the
+  location, or none, which is the usual choice. They also tell what such an
+  image weighs, from a few photos of the drive.
+- **Files to clipboard** copies the original files of the selected photos,
+  as they are, to paste into a file manager.
 
 ## Sorting photos
 
 ### Stars and colour labels
 
-Keys 0 to 5 give the selected photos that many stars. F1 to F5 give a
-colour label (red, yellow, green, blue, purple); the same key takes it
-away. Both work in the list, in the viewer and when comparing.
+Click one of the five cameras on a photo to give it that many stars,
+without selecting it first; a click on the same one takes the stars away.
+The line above the photos and the right panel do it, and the labels, for
+all the selected photos. Keys 0 to 5 give the selected photos that many
+stars. F1 to F5 give a colour label (red, yellow, green, blue, purple); the
+same key takes it away. Both work in the list, in the viewer and when
+comparing.
 
 ### Title, caption and keywords
 
@@ -378,13 +390,15 @@ together.
 ### Throwing away, in two steps
 
 1. Delete or Backspace **marks** the selected photos: a red frame and a
-   trash icon. The same key takes the mark away.
+   trash icon. The same key takes the mark away. The **Mark for the trash**
+   button does it too, and says **Unmark** for photos already marked. They
+   stay in place, greyed.
 2. **Move to trash** moves all marked photos, each with all its files, to
-   the trash of their album.
+   the trash of their album. **Unmark all** takes every mark away instead.
 
-The trash button of an album lists what its trash holds, puts photos back
-as they were, and empties it. Emptying the trash is the only way rangée
-deletes a photo from the drive.
+**Trash of this album…**, above the photos of an album, lists what its
+trash holds, puts photos back as they were, and empties it. Emptying the
+trash is the only way rangée deletes a photo from the drive.
 
 ### Albums
 
@@ -407,12 +421,12 @@ eyes are and how wide its smile. The photos of an album are then compared
 with one another and given 1 to 5 stars, the best always 5.
 
 - These stars are drawn as a row of five sparkles, full then hollow. The
-  stars you give are a row of five cameras above them. That row is not shown
-  when you gave none.
+  stars you give are a row of five cameras above them. They are hollow when
+  you gave none.
 - Photos of one album whose pictures nearly match form a group of
   **look-alikes**, and each shows how many they are (`≈ 7`).
-- A button above the photos **folds** the groups: only the best of each is
-  shown. Clicking its count shows the whole group.
+- **Best of look-alikes**, above the photos, shows only the best of each
+  group. Clicking its count shows the whole group.
 - The settings have a slider for how alike photos must be.
 
 What was measured can be seen in two places:
@@ -421,7 +435,7 @@ What was measured can be seen in two places:
   then a histogram of the colours. Three of the bars are about the face,
   when there is one: how sharp the eyes are, how open they are, and the
   smile.
-- The **gauge** button above the photos lays the same over each photo of the
+- **Quality shown**, above the photos, lays the same over each photo of the
   list. Small photos only show the web.
 
 Each bar compares the photo with its whole album: empty for the lowest, full
@@ -453,21 +467,21 @@ picture.
 
 ### Asking, redoing, erasing
 
-- The sparkle button above the photos, or the D key, runs the three jobs
-  on the selected photos, or on all those shown when none is selected.
-  Only what is missing is worked out.
-- A photo not processed yet shows five grey sparkles: a click on them
-  processes that photo. Once its quality is known they take the accent
+- **Analyse**, then **What is missing**, above the photos, or the A key,
+  runs the three jobs on the selected photos, or on all those shown when
+  none is selected. Only what is missing is worked out.
+- A photo not analysed yet shows five grey sparkles: a click on them
+  analyses that photo. Once its quality is known they take the accent
   colour, one to five of them full.
 - A whole album waits in the queue of the Tasks panel; a few photos are
   processed at once.
-- The menu of an album has **Work out**, **Work out again** and **Erase**,
-  each with the three jobs. The menu of a photo has the last two.
-- **Erase** takes away what rangée worked out and keeps what you said: your
-  stars, the texts you typed, the faces you named.
-- The right panel has a line for each job: its result, "Not worked out",
-  "Waiting to be processed", "Paused", or "Processing" with the time it
-  should end. A right click on a waiting line offers **Process this album
+- **Analyse** is also in the menu of an album and of a photo. **All again**
+  and **Erase the results** ask which of the three jobs is meant.
+- **Erase the results** takes away what rangée worked out and keeps what
+  you said: your stars, the texts you typed, the faces you named.
+- The right panel has a line for each job: its result, "Not analysed",
+  "Waiting to be analysed", "Paused", or "Being analysed" with the time it
+  should end. A right click on a waiting line offers **Analyse this album
   first**.
 
 ## People
@@ -634,11 +648,12 @@ drive.
 
 ### Health reports
 
-The thermometer on a drive's card opens its reports and makes a new one.
-For a working drive it is the full report of the disk (the system asks for
-the administrator password). A memory card gives no health data, so it is
-read instead: all its files, or the whole card. The report tells what
-could not be read and the reading speed. Nothing is written on the card.
+**Health reports…**, under **More** on a drive's card, opens its reports
+and makes a new one. For a working drive it is the full report of the disk
+(the system asks for the administrator password). A memory card gives no
+health data, so it is read instead: all its files, or the whole card. The
+report tells what could not be read and the reading speed. Nothing is
+written on the card.
 
 ## How photos are filed on the drive
 
@@ -784,10 +799,11 @@ map.
 
 ## Settings
 
-- **General**: light or dark theme; the language (English, French, German,
-  Spanish, Italian, Dutch), applied at the next start; what to do with
-  what other software wrote; what a double click does and which programs
-  open photos.
+- **General**: light or dark theme; whether buttons show an icon, text or
+  both (those of the top bar are always icons); the language (English,
+  French, German, Spanish, Italian, Dutch), applied at the next start; what
+  to do with what other software wrote; what a double click does and which
+  programs open photos.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Places**: the place-name service, with a button that puts back the
@@ -797,6 +813,7 @@ map.
   photos must be to go together; the address of Ollama, the model and the
   language to write in.
 - **Sharing**: the address of Immich and its key.
+- **Backup** and **Scripts**: planned, shown in grey.
 
 ## Keyboard
 
@@ -806,7 +823,7 @@ map.
 - F11: the photo on the whole screen, and back.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
-- C: compare. D: process. E: next version of an edited photo.
+- C: compare. A: analyse. E: next version of an edited photo.
 - Ctrl+D: develop the raw file of the selected photo.
 - Left, Right: previous and next photo. Escape: back to the list, or
   unselect.
@@ -834,6 +851,8 @@ installed.
 
 These are planned and not built:
 
+- Filtering the photos shown by rating, label, camera or person, and adding
+  photos to an album from their menu.
 - An encrypted backup to online storage.
 - Sharing on Wikimedia Commons and Pixelfed, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

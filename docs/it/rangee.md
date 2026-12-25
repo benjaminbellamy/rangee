@@ -122,8 +122,9 @@ collegate e il luogo di condivisione, una volta impostato.
   attiva**, dove vanno le importazioni. Disattivarlo non cambia nulla
   sull'unità e non la espelle.
 - La scheda di un'unità mostra la sua dimensione, lo spazio libero, le sue
-  ultime foto e la sua salute. Alcuni pulsanti la espellono, aprono i suoi
-  rapporti di salute o la rimuovono dall'elenco (nulla viene eliminato
+  ultime foto e la sua salute. In basso, **Apri**, **Importa** o
+  **Lavoraci** fanno le cose abituali. **Altro** contiene il resto: i suoi
+  rapporti di salute, o la rimozione dall'elenco (nulla viene eliminato
   dall'unità).
 - Una cartella di rete deve prima essere connessa nel gestore di file;
   rangée può poi connetterla di nuovo con un clic. È più lenta, e i suoi
@@ -149,9 +150,9 @@ chiedere ogni sincronizzazione.
   che cosa farebbe una sincronizzazione: file da portare, file da spostare
   nel cestino, cose dette delle foto da riportare; oppure che è uguale
   all'unità di lavoro attiva.
-- Il pulsante rotondo di sincronizzazione di quella scheda, o il suo menu
-  del clic destro, avvia una sincronizzazione. Gira come un'attività, mostra
-  l'avanzamento e si può fermare; il resto viene fatto la volta dopo.
+- **Sincronizzazione**, su quella scheda, avvia una sincronizzazione. Gira
+  come un'attività, mostra l'avanzamento e si può fermare; il resto viene
+  fatto la volta dopo.
 
 Che cosa fa una sincronizzazione:
 
@@ -274,8 +275,11 @@ che ha più cartelle è un albero: l'album, poi i suoi anni, mesi e giorni.
 
 In cima alla finestra. Digitare parte di un nome di album, una data come
 `2026-08`, una ricerca, o un comando come `import`, quindi premere Invio.
-Indietro e avanti funzionano come in un browser web, e qualsiasi pagina
-può essere aggiunta ai segnalibri.
+Indietro e avanti funzionano come in un browser web, e qualsiasi pagina può
+essere aggiunta ai segnalibri. Accanto ci sono i pulsanti sempre presenti:
+**Pagina iniziale**, **Importa**, **Cronologia**, **Segnalibri**,
+**Impostazioni** e il menù. Ciò che è previsto e non ancora realizzato è
+mostrato in grigio, al suo futuro posto.
 
 ### La Cronologia
 
@@ -286,8 +290,13 @@ di foto si apre velocemente quanto una piccola.
 
 ### L'elenco delle foto
 
-- Le foto sono mostrate come una griglia di immagini; un cursore ne regola
-  la dimensione.
+- Le foto sono mostrate come una griglia di immagini; un cursore in basso a
+  destra ne regola la dimensione.
+- Sopra, la prima riga cambia ciò che si vede: con o senza video, tutte le
+  foto simili o solo la migliore, con o senza la qualità. La seconda agisce
+  sulle foto selezionate: valutazione, etichetta, **Confronta**,
+  **Analizza**, **Condividi**, **Copia**, **Apri con** e il cestino. Un
+  clic destro su una foto propone le stesse cose.
 - Puntando una foto se ne leggono la dimensione, la data, l'album e la
   data dell'ultima verifica.
 - La spunta in basso a destra di una foto la seleziona insieme a quelle
@@ -339,26 +348,29 @@ lunga più del doppio della sua larghezza è considerata corretta altrove.
 
 ### Copiare una foto
 
-Un clic destro su una foto propone due copie:
+**Copia**, sopra le foto o nel menù di una foto, propone due copie:
 
-- **Copia l'immagine negli appunti** fa un JPEG della foto, qualunque sia il
-  suo formato, da incollare in un messaggio o in un documento. In
-  **Generale**, le impostazioni dicono come: il suo lato più lungo (1920 px
-  se non cambiato, o le dimensioni originali), la sua qualità (85 %) e quali
+- **Immagine negli appunti** fa un JPEG della foto, qualunque sia il suo
+  formato, da incollare in un messaggio o in un documento. In **Generale**,
+  le impostazioni dicono come: il suo lato più lungo (1920 px se non
+  cambiato, o le dimensioni originali), la sua qualità (85 %) e quali
   metadati porta con sé: tutti, tutti tranne la posizione, o nessuno, che è
   la scelta abituale. Dicono anche quanto pesa un'immagine del genere, in
   base ad alcune foto dell'unità.
-- **Copia i file negli appunti** copia i file originali delle foto
-  selezionate, così come sono, da incollare in un gestore di file.
+- **File negli appunti** copia i file originali delle foto selezionate,
+  così come sono, da incollare in un gestore di file.
 
 ## Fare la cernita delle foto
 
 ### Stelle ed etichette colore
 
-I tasti da 0 a 5 danno alle foto selezionate altrettante stelle. I tasti
-da F1 a F5 danno un'etichetta colore (rosso, giallo, verde, blu, viola);
-lo stesso tasto la toglie. Entrambi funzionano nell'elenco, nel
-visualizzatore e durante il confronto.
+Un clic su una delle cinque fotocamere di una foto le dà altrettante
+stelle, senza selezionarla prima; un clic sulla stessa le toglie. La riga
+sopra le foto e il pannello destro lo fanno, anche con le etichette, per
+tutte le foto selezionate. I tasti da 0 a 5 danno alle foto selezionate
+altrettante stelle. I tasti da F1 a F5 danno un'etichetta colore (rosso,
+giallo, verde, blu, viola); lo stesso tasto la toglie. Entrambi funzionano
+nell'elenco, nel visualizzatore e durante il confronto.
 
 ### Titolo, didascalia e parole chiave
 
@@ -404,14 +416,17 @@ mostra insieme.
 
 ### Buttare via, in due passaggi
 
-1. Canc o Backspace **contrassegna** le foto selezionate: una cornice
-   rossa e un'icona del cestino. Lo stesso tasto toglie il contrassegno.
-2. **Sposta nel cestino** sposta tutte le foto contrassegnate, ciascuna
-   con tutti i suoi file, nel cestino del loro album.
+1. Canc o Backspace **contrassegna** le foto selezionate: una cornice rossa
+   e un'icona del cestino. Lo stesso tasto toglie il contrassegno. Anche il
+   pulsante **Segna per il cestino** lo fa, e dice **Togli il segno** per
+   le foto già contrassegnate. Restano al loro posto, sbiadite.
+2. **Sposta nel cestino** sposta tutte le foto contrassegnate, ciascuna con
+   tutti i suoi file, nel cestino del loro album. **Rimuovi tutti i
+   contrassegni** toglie invece tutti i contrassegni.
 
-Il pulsante del cestino di un album elenca ciò che il cestino contiene,
-rimette le foto dove erano e lo svuota. Svuotare il cestino è l'unico modo
-in cui rangée elimina una foto dall'unità.
+**Cestino di questo album…**, sopra le foto di un album, elenca ciò che il
+cestino contiene, rimette le foto dove erano e lo svuota. Svuotare il
+cestino è l'unico modo in cui rangée elimina una foto dall'unità.
 
 ### Album
 
@@ -436,11 +451,11 @@ la migliore sempre 5.
 
 - Queste stelle sono disegnate come una fila di cinque scintille, piene poi
   vuote. Le stelle date dall'utente sono una fila di cinque fotocamere, al
-  di sopra. Quella fila non viene mostrata se non ne è stata data nessuna.
+  di sopra. Sono vuote se non ne è stata data nessuna.
 - Le foto di uno stesso album le cui immagini quasi coincidono formano un
   gruppo di **foto simili**, e ciascuna indica quante sono (`≈ 7`).
-- Un pulsante sopra le foto **ripiega** i gruppi: viene mostrata solo la
-  migliore di ciascuno. Un clic sul suo numero mostra l'intero gruppo.
+- **Migliore delle simili**, sopra le foto, mostra solo la migliore di ogni
+  gruppo. Un clic sul suo numero mostra l'intero gruppo.
 - Le impostazioni hanno un cursore per quanto le foto devono somigliarsi.
 
 Ciò che è stato misurato si vede in due punti:
@@ -449,8 +464,8 @@ Ciò che è stato misurato si vede in due punti:
   nove barre, poi un istogramma dei colori. Tre delle barre riguardano il
   volto, quando ce n'è uno: quanto sono nitidi gli occhi, quanto sono
   aperti, e il sorriso.
-- Il pulsante con l'**indicatore**, sopra le foto, mette le stesse cose su
-  ogni foto dell'elenco. Le foto piccole mostrano solo la ragnatela.
+- **Qualità mostrata**, sopra le foto, mette le stesse cose su ogni foto
+  dell'elenco. Le foto piccole mostrano solo la ragnatela.
 
 Ogni barra confronta la foto con tutto il suo album: vuota per la peggiore,
 piena per la migliore, e rossa sotto un quarto. Una barra non è un voto: in
@@ -480,23 +495,24 @@ modelli di Ollama in grado di guardare un'immagine.
 
 ### Chiedere, rifare, cancellare
 
-- Il pulsante con la scintilla sopra le foto, o il tasto D, avvia i tre
-  lavori sulle foto selezionate, o su tutte quelle mostrate se nessuna è
-  selezionata. Viene calcolato solo ciò che manca.
-- Una foto non ancora elaborata mostra cinque scintille grigie: un clic su
-  di esse elabora quella foto. Quando la qualità è nota prendono il colore
+- **Analizza**, poi **Ciò che manca**, sopra le foto, o il tasto A, avvia i
+  tre lavori sulle foto selezionate, o su tutte quelle mostrate se nessuna
+  è selezionata. Viene calcolato solo ciò che manca.
+- Una foto non ancora analizzata mostra cinque scintille grigie: un clic su
+  di esse analizza quella foto. Quando la qualità è nota prendono il colore
   d'accento, e da una a cinque sono piene.
 - Un album intero attende nella coda del pannello Attività; poche foto
   vengono elaborate subito.
-- Il menù di un album ha **Calcola**, **Ricalcola** e **Cancella**,
-  ciascuno con i tre lavori. Il menù di una foto ha gli ultimi due.
-- **Cancella** toglie ciò che rangée ha calcolato e conserva ciò che ha
-  detto l'utente: le sue stelle, i testi digitati, i volti a cui ha dato
-  un nome.
+- **Analizza** è anche nel menù di un album e di una foto. **Tutto di
+  nuovo** e **Cancella i risultati** chiedono di quale dei tre lavori si
+  tratta.
+- **Cancella i risultati** toglie ciò che rangée ha calcolato e conserva
+  ciò che ha detto l'utente: le sue stelle, i testi digitati, i volti a cui
+  ha dato un nome.
 - Il pannello destro ha una riga per ogni lavoro: il suo risultato, «Non
-  calcolato», «In attesa di elaborazione», «In pausa», o «Elaborazione in
-  corso» con l'ora prevista per la fine. Un clic destro su una riga in
-  attesa propone **Elabora questo album per primo**.
+  analizzato», «In attesa di analisi», «In pausa», o «In corso di analisi»
+  con l'ora prevista per la fine. Un clic destro su una riga in attesa
+  propone **Analizza prima questo album**.
 
 ## Persone
 
@@ -674,12 +690,13 @@ un'importazione su quell'unità.
 
 ### Rapporti di salute
 
-Il termometro sulla scheda di un'unità apre i suoi rapporti e ne crea uno
-nuovo. Per un'unità di lavoro è il rapporto completo del disco (il sistema
-richiede la password di amministratore). Una scheda di memoria non
-fornisce dati di salute, quindi viene invece letta: tutti i suoi file, o
-l'intera scheda. Il rapporto indica ciò che non è stato possibile leggere
-e la velocità di lettura. Nulla viene scritto sulla scheda.
+**Rapporti di salute…**, in **Altro** sulla scheda di un'unità, apre i suoi
+rapporti e ne crea uno nuovo. Per un'unità di lavoro è il rapporto completo
+del disco (il sistema richiede la password di amministratore). Una scheda
+di memoria non fornisce dati di salute, quindi viene invece letta: tutti i
+suoi file, o l'intera scheda. Il rapporto indica ciò che non è stato
+possibile leggere e la velocità di lettura. Nulla viene scritto sulla
+scheda.
 
 ## Come sono archiviate le foto sull'unità
 
@@ -829,10 +846,11 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 
 ## Impostazioni
 
-- **Generale**: tema chiaro o scuro; la lingua (inglese, francese,
-  tedesco, spagnolo, italiano, olandese), applicata al prossimo avvio; che
-  cosa fare di ciò che hanno scritto altri programmi; che cosa fa un
-  doppio clic e quali programmi aprono le foto.
+- **Generale**: tema chiaro o scuro; se i pulsanti mostrano un'icona, il
+  testo o entrambi (quelli della barra in alto sono sempre icone); la
+  lingua (inglese, francese, tedesco, spagnolo, italiano, olandese),
+  applicata al prossimo avvio; che cosa fare di ciò che hanno scritto altri
+  programmi; che cosa fa un doppio clic e quali programmi aprono le foto.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
@@ -843,6 +861,7 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   Importa; quanto le foto devono somigliarsi per stare insieme;
   l'indirizzo di Ollama, il modello e la lingua di scrittura.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave.
+- **Backup** e **Script**: previsti, mostrati in grigio.
 
 ## Tastiera
 
@@ -852,8 +871,7 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - F11: la foto a tutto schermo, e ritorno.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
-- C: confronta. D: elabora. E: versione successiva di una foto
-  modificata.
+- C: confronta. A: analizza. E: versione successiva di una foto modificata.
 - Ctrl+D: sviluppa il file raw della foto selezionata.
 - Sinistra, Destra: foto precedente e successiva. Esc: torna all'elenco, o
   deseleziona.
@@ -883,6 +901,8 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
+- Filtrare le foto mostrate per valutazione, etichetta, fotocamera o
+  persona, e aggiungere foto a un album dal loro menù.
 - Un backup cifrato su uno spazio di archiviazione online.
 - La condivisione su Wikimedia Commons e Pixelfed, e un album dietro un
   collegamento.

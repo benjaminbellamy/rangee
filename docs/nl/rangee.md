@@ -122,8 +122,9 @@ en de plaats om te delen zodra er een is ingesteld.
   werkschijf** van, waar imports naartoe gaan. Uitzetten verandert niets op
   de schijf en werpt die niet uit.
 - De kaart van een schijf toont de grootte, de vrije ruimte, de nieuwste
-  foto’s en de gezondheid. Met knoppen werpt u de schijf uit, opent u de
-  gezondheidsrapporten, of verwijdert u de schijf uit de lijst (er wordt
+  foto’s en de gezondheid. Onderaan doen **Openen**, **Importeren** of
+  **Erop werken** de gewone dingen. **Meer** bevat de rest: de
+  gezondheidsrapporten, of de schijf uit de lijst verwijderen (er wordt
   niets op de schijf verwijderd).
 - Een netwerkmap moet eerst in het bestandsbeheer worden verbonden; rangée
   kan die daarna met één klik opnieuw verbinden. Een netwerkmap is trager,
@@ -149,9 +150,9 @@ elke synchronisatie.
   een synchronisatie zou doen: bestanden over te brengen, bestanden naar de
   prullenbak te verplaatsen, dingen over foto’s gezegd om over te nemen; of
   dat ze gelijk is aan de actieve werkschijf.
-- De ronde synchronisatieknop op die kaart, of haar rechtsklikmenu, start
-  een synchronisatie. Ze loopt als een taak, toont haar voortgang en kan
-  worden gestopt; de rest gebeurt de volgende keer.
+- **Synchronisatie**, op die kaart, start een synchronisatie. Ze loopt als
+  een taak, toont haar voortgang en kan worden gestopt; de rest gebeurt de
+  volgende keer.
 
 Wat een synchronisatie doet:
 
@@ -277,7 +278,10 @@ dagen ervan.
 Bovenaan het venster. Typ een deel van een albumnaam, een datum zoals
 `2026-08`, een zoekopdracht, of een opdracht zoals `import`, en druk op
 Enter. Terug en vooruit werken zoals in een webbrowser, en voor elke pagina
-kan een bladwijzer worden gemaakt.
+kan een bladwijzer worden gemaakt. Ernaast staan de knoppen die er altijd
+zijn: **Start**, **Importeren**, **Geschiedenis**, **Bladwijzers**,
+**Instellingen** en het menu. Wat gepland is en nog niet gebouwd, staat in
+grijs op zijn toekomstige plaats.
 
 ### De Tijdlijn
 
@@ -289,7 +293,12 @@ een kleine.
 ### De lijst met foto’s
 
 - Foto’s worden getoond als een raster van afbeeldingen; een schuifregelaar
-  bepaalt hun grootte.
+  rechtsonder bepaalt hun grootte.
+- Erboven verandert de eerste regel wat u ziet: met of zonder video’s, alle
+  gelijkende foto’s of alleen de beste, met of zonder de kwaliteit. De
+  tweede werkt op de geselecteerde foto’s: waardering, label,
+  **Vergelijken**, **Analyseren**, **Delen**, **Kopiëren**, **Openen met**
+  en de prullenbak. Een rechtsklik op een foto biedt hetzelfde.
 - Als u een foto aanwijst, ziet u de grootte, de datum, het album en
   wanneer de foto voor het laatst is geverifieerd.
 - Het vinkje rechtsonder op een foto selecteert die naast de al
@@ -342,27 +351,30 @@ geldt als elders gecorrigeerd.
 
 ### Een foto kopiëren
 
-Een rechtsklik op een foto biedt twee kopieën:
+**Kopiëren**, boven de foto’s of in het menu van een foto, biedt twee
+kopieën:
 
-- **Afbeelding naar het klembord kopiëren** maakt een JPEG van de foto, welk
-  formaat die ook heeft, om in een bericht of een document te plakken. Onder
+- **Afbeelding naar het klembord** maakt een JPEG van de foto, welk formaat
+  die ook heeft, om in een bericht of een document te plakken. Onder
   **Algemeen** zeggen de instellingen hoe: de langste zijde (1920 px tenzij
   gewijzigd, of de oorspronkelijke grootte), de kwaliteit (85 %) en welke
   metadata meegaan: alle, alle behalve de locatie, of geen, wat de
   gebruikelijke keuze is. Ze zeggen ook hoe groot zo’n afbeelding is, op
   basis van enkele foto’s van de schijf.
-- **Bestanden naar het klembord kopiëren** kopieert de originele bestanden
-  van de geselecteerde foto’s ongewijzigd, om in een bestandsbeheerder te
-  plakken.
+- **Bestanden naar het klembord** kopieert de originele bestanden van de
+  geselecteerde foto’s ongewijzigd, om in een bestandsbeheerder te plakken.
 
 ## Foto’s sorteren
 
 ### Sterren en kleurlabels
 
-De toetsen 0 tot en met 5 geven de geselecteerde foto’s dat aantal sterren.
-F1 tot en met F5 geven een kleurlabel (rood, geel, groen, blauw, paars);
-dezelfde toets haalt het weer weg. Beide werken in de lijst, in de weergave
-en bij het vergelijken.
+Klik op een van de vijf camera’s op een foto om die zoveel sterren te
+geven, zonder de foto eerst te selecteren; een klik op dezelfde haalt ze
+weg. De regel boven de foto’s en het rechterpaneel doen dit, ook met de
+labels, voor alle geselecteerde foto’s. De toetsen 0 tot en met 5 geven de
+geselecteerde foto’s dat aantal sterren. F1 tot en met F5 geven een
+kleurlabel (rood, geel, groen, blauw, paars); dezelfde toets haalt het weer
+weg. Beide werken in de lijst, in de weergave en bij het vergelijken.
 
 ### Titel, bijschrift en trefwoorden
 
@@ -408,13 +420,18 @@ Vergelijken ze samen.
 ### Weggooien, in twee stappen
 
 1. Delete of Backspace **markeert** de geselecteerde foto’s: een rood kader
-   en een prullenbakpictogram. Dezelfde toets heft de markering op.
+   en een prullenbakpictogram. Dezelfde toets heft de markering op. De knop
+   **Markeren voor de prullenbak** doet dit ook, en heet **Markering
+   weghalen** bij foto’s die al gemarkeerd zijn. Ze blijven op hun plaats,
+   vervaagd.
 2. **Naar prullenbak verplaatsen** verplaatst alle gemarkeerde foto’s, elk
-   met al haar bestanden, naar de prullenbak van hun album.
+   met al haar bestanden, naar de prullenbak van hun album. **Alle
+   markeringen opheffen** haalt juist elke markering weg.
 
-De prullenbakknop van een album toont wat de prullenbak bevat, zet foto’s
-terug zoals ze waren, en leegt de prullenbak. De prullenbak legen is de
-enige manier waarop rangée een foto van de schijf verwijdert.
+**Prullenbak van dit album…**, boven de foto’s van een album, toont wat de
+prullenbak bevat, zet foto’s terug zoals ze waren, en leegt de prullenbak.
+De prullenbak legen is de enige manier waarop rangée een foto van de schijf
+verwijdert.
 
 ### Albums
 
@@ -440,12 +457,12 @@ de beste altijd 5.
 
 - Deze sterren worden getekend als een rij van vijf fonkelingen, eerst
   gevuld en dan hol. De sterren die u geeft zijn een rij van vijf camera’s
-  erboven. Die rij wordt niet getoond als u er geen hebt gegeven.
+  erboven. Ze zijn hol als u er geen hebt gegeven.
 - Foto’s van één album waarvan de afbeeldingen bijna gelijk zijn, vormen
   een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn
   (`≈ 7`).
-- Een knop boven de foto’s **vouwt** de groepen samen: alleen de beste
-  van elke groep wordt getoond. Een klik op het aantal toont de hele groep.
+- **Beste van gelijkende**, boven de foto’s, toont alleen de beste van elke
+  groep. Een klik op het aantal toont de hele groep.
 - De instellingen hebben een schuifregelaar voor hoe sterk foto’s op elkaar
   moeten lijken.
 
@@ -455,7 +472,7 @@ Wat is gemeten, is op twee plaatsen te zien:
   en negen balken, en daarna een histogram van de kleuren. Drie van de
   balken gaan over het gezicht, als er een is: hoe scherp de ogen zijn, hoe
   open ze zijn, en de glimlach.
-- De knop met de **meter** boven de foto’s legt hetzelfde over elke foto van
+- **Kwaliteit getoond**, boven de foto’s, legt hetzelfde over elke foto van
   de lijst. Kleine foto’s tonen alleen het web.
 
 Elke balk vergelijkt de foto met het hele album: leeg voor de slechtste, vol
@@ -488,24 +505,24 @@ modellen van Ollama die een afbeelding kunnen bekijken.
 
 ### Vragen, opnieuw doen, wissen
 
-- De knop met de fonkeling boven de foto’s, of de toets D, start de drie
-  taken voor de geselecteerde foto’s, of voor alle getoonde als er geen is
-  geselecteerd. Alleen wat ontbreekt wordt berekend.
-- Een nog niet verwerkte foto toont vijf grijze fonkelingen: een klik erop
-  verwerkt die foto. Zodra de kwaliteit bekend is, krijgen ze de
+- **Analyseren**, dan **Wat ontbreekt**, boven de foto’s, of de toets A,
+  start de drie taken voor de geselecteerde foto’s, of voor alle getoonde
+  als er geen is geselecteerd. Alleen wat ontbreekt wordt berekend.
+- Een nog niet geanalyseerde foto toont vijf grijze fonkelingen: een klik
+  erop analyseert die foto. Zodra de kwaliteit bekend is, krijgen ze de
   accentkleur en zijn er één tot vijf gevuld.
 - Een heel album wacht in de wachtrij van het paneel Taken; enkele foto’s
   worden meteen verwerkt.
-- Het menu van een album heeft **Berekenen**, **Opnieuw berekenen** en
-  **Wissen**, elk met de drie taken. Het menu van een foto heeft de laatste
-  twee.
-- **Wissen** haalt weg wat rangée heeft berekend en bewaart wat u hebt
-  gezegd: uw sterren, de teksten die u hebt getypt, de gezichten die u een
-  naam hebt gegeven.
+- **Analyseren** staat ook in het menu van een album en van een foto.
+  **Alles opnieuw** en **Resultaten wissen** vragen om welke van de drie
+  taken het gaat.
+- **Resultaten wissen** haalt weg wat rangée heeft berekend en bewaart wat
+  u hebt gezegd: uw sterren, de teksten die u hebt getypt, de gezichten die
+  u een naam hebt gegeven.
 - Het rechterpaneel heeft een regel voor elke taak: het resultaat, "Niet
-  berekend", "Wacht op verwerking", "Gepauzeerd", of "Bezig met verwerken"
+  geanalyseerd", "Wacht op analyse", "Gepauzeerd", of "Wordt geanalyseerd"
   met het tijdstip waarop het klaar zou moeten zijn. Een rechterklik op een
-  wachtende regel biedt **Dit album eerst verwerken** aan.
+  wachtende regel biedt **Dit album eerst analyseren** aan.
 
 ## Personen
 
@@ -683,12 +700,13 @@ fout vond, en opnieuw vóór een import naar die schijf.
 
 ### Gezondheidsrapporten
 
-De thermometer op de kaart van een schijf opent de rapporten ervan en maakt
-een nieuw rapport. Voor een werkschijf is dat het volledige rapport van de
-schijf (het systeem vraagt om het beheerderswachtwoord). Een geheugenkaart
-geeft geen gezondheidsgegevens en wordt daarom gelezen: alle bestanden
-erop, of de hele kaart. Het rapport meldt wat niet kon worden gelezen en de
-leessnelheid. Er wordt niets op de kaart geschreven.
+**Gezondheidsrapporten…**, onder **Meer** op de kaart van een schijf, opent
+de rapporten ervan en maakt een nieuw rapport. Voor een werkschijf is dat
+het volledige rapport van de schijf (het systeem vraagt om het
+beheerderswachtwoord). Een geheugenkaart geeft geen gezondheidsgegevens en
+wordt daarom gelezen: alle bestanden erop, of de hele kaart. Het rapport
+meldt wat niet kon worden gelezen en de leessnelheid. Er wordt niets op de
+kaart geschreven.
 
 ## Hoe foto’s op de schijf worden opgeborgen
 
@@ -838,10 +856,11 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 
 ## Instellingen
 
-- **Algemeen**: licht of donker thema; de taal (Engels, Frans, Duits,
-  Spaans, Italiaans, Nederlands), toegepast bij de volgende start; wat er
-  gebeurt met wat andere software heeft geschreven; wat een dubbelklik doet
-  en welke programma’s foto’s openen.
+- **Algemeen**: licht of donker thema; of knoppen een pictogram, tekst of
+  beide tonen (die van de bovenste balk zijn altijd pictogrammen); de taal
+  (Engels, Frans, Duits, Spaans, Italiaans, Nederlands), toegepast bij de
+  volgende start; wat er gebeurt met wat andere software heeft geschreven;
+  wat een dubbelklik doet en welke programma’s foto’s openen.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
@@ -852,6 +871,7 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
   horen; het adres van Ollama, het model en de taal om in te schrijven.
 - **Delen**: het adres van Immich en de sleutel ervan.
+- **Back-up** en **Scripts**: gepland, in grijs getoond.
 
 ## Toetsenbord
 
@@ -862,7 +882,7 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.
-- C: vergelijken. D: verwerken. E: volgende versie van een bewerkte foto.
+- C: vergelijken. A: analyseren. E: volgende versie van een bewerkte foto.
 - Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.
 - Links, Rechts: vorige en volgende foto. Esc: terug naar de lijst, of
   deselecteren.
@@ -892,6 +912,8 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
+- De getoonde foto’s filteren op waardering, label, camera of persoon, en
+  foto’s vanuit hun menu aan een album toevoegen.
 - Een versleutelde back-up naar online opslag.
 - Delen op Wikimedia Commons en Pixelfed, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.

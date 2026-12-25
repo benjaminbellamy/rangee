@@ -129,8 +129,9 @@ eingerichtet ist.
   Arbeitslaufwerk**, auf das importiert wird. Ihn auszuschalten ändert
   nichts auf dem Laufwerk und wirft es nicht aus.
 - Die Karte eines Laufwerks zeigt seine Größe, seinen freien Platz, seine
-  neuesten Fotos und seinen Zustand. Mit Schaltflächen werfen Sie es aus,
-  öffnen seine Zustandsberichte oder entfernen es aus der Liste (auf dem
+  neuesten Fotos und seinen Zustand. Unten stehen für das Übliche
+  **Öffnen**, **Importieren** oder **Damit arbeiten**. **Mehr** enthält den
+  Rest: seine Zustandsberichte oder das Entfernen aus der Liste (auf dem
   Laufwerk wird nichts gelöscht).
 - Ein Netzwerkordner muss zuerst in der Dateiverwaltung verbunden werden;
   rangée kann ihn danach mit einem Klick wieder verbinden. Er ist
@@ -157,9 +158,9 @@ stoßen jede Synchronisierung an.
   sagt, was eine Synchronisierung täte: Dateien zu übertragen, Dateien in
   den Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass
   sie dem aktiven Arbeitslaufwerk gleicht.
-- Der runde Synchronisierknopf auf dieser Karte oder ihr Rechtsklick-Menü
-  startet eine Synchronisierung. Sie läuft als Aufgabe, zeigt ihren
-  Fortschritt und lässt sich anhalten; der Rest folgt beim nächsten Mal.
+- **Synchronisierung** auf dieser Karte startet eine Synchronisierung. Sie
+  läuft als Aufgabe, zeigt ihren Fortschritt und lässt sich anhalten; der
+  Rest folgt beim nächsten Mal.
 
 Was eine Synchronisierung tut:
 
@@ -285,8 +286,11 @@ dann seine Jahre, Monate und Tage.
 
 Oben im Fenster. Geben Sie einen Teil eines Albumnamens, ein Datum wie
 `2026-08`, eine Suche oder einen Befehl wie `import` ein und drücken Sie
-dann die Eingabetaste. Zurück und Vor arbeiten wie in einem Webbrowser,
-und für jede Seite lässt sich ein Lesezeichen setzen.
+dann die Eingabetaste. Zurück und Vor arbeiten wie in einem Webbrowser, und
+für jede Seite lässt sich ein Lesezeichen setzen. Daneben stehen die
+Schaltflächen, die immer da sind: **Startseite**, **Importieren**,
+**Verlauf**, **Lesezeichen**, **Einstellungen** und das Menü. Was geplant
+und noch nicht gebaut ist, steht grau an seinem künftigen Platz.
 
 ### Die Zeitleiste
 
@@ -297,8 +301,14 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 
 ### Die Fotoliste
 
-- Die Fotos werden als Raster von Bildern gezeigt; ein Schieberegler legt
-  ihre Größe fest.
+- Die Fotos werden als Raster von Bildern gezeigt; ein Schieberegler unten
+  rechts legt ihre Größe fest.
+- Darüber ändert die erste Zeile, was zu sehen ist: mit oder ohne Videos,
+  alle ähnlichen Fotos oder nur das beste, mit oder ohne Qualität. Die
+  zweite wirkt auf die ausgewählten Fotos: Bewertung, Farbmarkierung,
+  **Vergleichen**, **Analysieren**, **Teilen**, **Kopieren**, **Öffnen
+  mit** und der Papierkorb. Ein Rechtsklick auf ein Foto bietet dasselbe
+  an.
 - Zeigen Sie auf ein Foto, um seine Größe, sein Datum, sein Album und den
   Zeitpunkt der letzten Überprüfung zu erfahren.
 - Der Haken unten rechts an einem Foto wählt es zusätzlich zu den bereits
@@ -353,26 +363,30 @@ korrigiert.
 
 ### Ein Foto kopieren
 
-Ein Rechtsklick auf ein Foto bietet zwei Kopien an:
+**Kopieren**, über den Fotos oder im Menü eines Fotos, bietet zwei Kopien
+an:
 
-- **Bild in die Zwischenablage kopieren** macht aus dem Foto ein JPEG,
-  welches Format es auch hat, zum Einfügen in eine Nachricht oder ein
-  Dokument. Unter **Allgemein** sagen die Einstellungen, wie: seine längste
-  Seite (1920 px, wenn nicht geändert, oder die Originalgröße), seine
-  Qualität (85 %) und welche Metadaten es mitnimmt: alle, alle außer dem Ort
-  oder keine, was die übliche Wahl ist. Sie sagen auch, wie groß ein solches
+- **Bild in die Zwischenablage** macht aus dem Foto ein JPEG, welches
+  Format es auch hat, zum Einfügen in eine Nachricht oder ein Dokument.
+  Unter **Allgemein** sagen die Einstellungen, wie: seine längste Seite
+  (1920 px, wenn nicht geändert, oder die Originalgröße), seine Qualität
+  (85 %) und welche Metadaten es mitnimmt: alle, alle außer dem Ort oder
+  keine, was die übliche Wahl ist. Sie sagen auch, wie groß ein solches
   Bild wird, anhand einiger Fotos des Laufwerks.
-- **Dateien in die Zwischenablage kopieren** kopiert die Originaldateien der
+- **Dateien in die Zwischenablage** kopiert die Originaldateien der
   ausgewählten Fotos unverändert, zum Einfügen in eine Dateiverwaltung.
 
 ## Fotos sortieren
 
 ### Sterne und Farbmarkierungen
 
-Die Tasten 0 bis 5 geben den ausgewählten Fotos so viele Sterne. F1 bis F5
-geben eine Farbmarkierung (Rot, Gelb, Grün, Blau, Violett); dieselbe Taste
-nimmt sie wieder weg. Beides geht in der Liste, im Betrachter und beim
-Vergleichen.
+Klicken Sie auf eine der fünf Kameras eines Fotos, um ihm so viele Sterne
+zu geben, ohne es vorher auszuwählen; ein Klick auf dieselbe nimmt die
+Sterne weg. Die Zeile über den Fotos und die rechte Seitenleiste tun dies,
+auch mit den Farbmarkierungen, für alle ausgewählten Fotos. Die Tasten 0
+bis 5 geben den ausgewählten Fotos so viele Sterne. F1 bis F5 geben eine
+Farbmarkierung (Rot, Gelb, Grün, Blau, Violett); dieselbe Taste nimmt sie
+wieder weg. Beides geht in der Liste, im Betrachter und beim Vergleichen.
 
 ### Titel, Bildunterschrift und Stichwörter
 
@@ -422,14 +436,17 @@ Vergleichen sie zusammen.
 
 1. Entf oder die Rücktaste **markiert** die ausgewählten Fotos: ein roter
    Rahmen und ein Papierkorbsymbol. Dieselbe Taste nimmt die Markierung
-   wieder weg.
+   wieder weg. Die Schaltfläche **Für den Papierkorb markieren** tut dies
+   auch und heißt bei schon markierten Fotos **Markierung aufheben**. Sie
+   bleiben ausgegraut an ihrem Platz.
 2. **In den Papierkorb verschieben** verschiebt alle markierten Fotos,
-   jedes mit allen seinen Dateien, in den Papierkorb ihres Albums.
+   jedes mit allen seinen Dateien, in den Papierkorb ihres Albums. **Alle
+   Markierungen aufheben** nimmt stattdessen jede Markierung weg.
 
-Die Papierkorb-Schaltfläche eines Albums führt auf, was sein Papierkorb
-enthält, stellt Fotos so wieder her, wie sie waren, und leert ihn. Den
-Papierkorb zu leeren ist der einzige Weg, auf dem rangée ein Foto vom
-Laufwerk löscht.
+**Papierkorb dieses Albums…**, über den Fotos eines Albums, führt auf, was
+sein Papierkorb enthält, stellt Fotos so wieder her, wie sie waren, und
+leert ihn. Den Papierkorb zu leeren ist der einzige Weg, auf dem rangée ein
+Foto vom Laufwerk löscht.
 
 ### Alben
 
@@ -454,13 +471,12 @@ Fotos eines Albums werden dann miteinander verglichen und erhalten 1 bis 5
 Sterne, das beste immer 5.
 
 - Diese Sterne werden als Reihe von fünf Funken gezeichnet, erst gefüllte,
-  dann leere. Die Sterne, die Sie vergeben, sind eine Reihe von fünf Kameras
-  darüber. Diese Reihe wird nicht angezeigt, wenn Sie keine vergeben haben.
+  dann leere. Die Sterne, die Sie vergeben, sind eine Reihe von fünf
+  Kameras darüber. Sie sind leer, wenn Sie keine vergeben haben.
 - Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
   **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).
-- Eine Schaltfläche über den Fotos **klappt** die Gruppen ein: Nur das
-  beste jeder Gruppe wird gezeigt. Ein Klick auf seine Zahl zeigt die
-  ganze Gruppe.
+- **Bestes der ähnlichen**, über den Fotos, zeigt nur das beste jeder
+  Gruppe. Ein Klick auf seine Zahl zeigt die ganze Gruppe.
 - Die Einstellungen haben einen Schieberegler dafür, wie ähnlich sich
   Fotos sein müssen.
 
@@ -470,8 +486,8 @@ Was gemessen wurde, ist an zwei Stellen zu sehen:
   und neun Balken, dann ein Histogramm der Farben. Drei der Balken betreffen
   das Gesicht, wenn es eines gibt: wie scharf die Augen sind, wie offen sie
   sind, und das Lächeln.
-- Die Schaltfläche mit dem **Messgerät** über den Fotos legt dasselbe über
-  jedes Foto der Liste. Kleine Fotos zeigen nur das Netz.
+- **Qualität angezeigt**, über den Fotos, legt dasselbe über jedes Foto der
+  Liste. Kleine Fotos zeigen nur das Netz.
 
 Jeder Balken vergleicht das Foto mit seinem ganzen Album: leer beim
 schlechtesten, voll beim besten, und rot unter einem Viertel. Ein Balken ist
@@ -504,24 +520,24 @@ bereithält und die ein Bild ansehen können.
 
 ### Verlangen, wiederholen, entfernen
 
-- Die Schaltfläche mit dem Funken über den Fotos oder die Taste D startet
-  die drei Aufgaben für die ausgewählten Fotos, oder für alle angezeigten, wenn
-  keines ausgewählt ist. Nur was fehlt, wird berechnet.
-- Ein noch nicht verarbeitetes Foto zeigt fünf graue Funken: Ein
-  Klick darauf verarbeitet dieses Foto. Sobald seine Qualität bekannt ist,
-  nehmen sie die Akzentfarbe an, und einer bis fünf sind gefüllt.
+- **Analysieren**, dann **Was fehlt**, über den Fotos, oder die Taste A
+  startet die drei Aufgaben für die ausgewählten Fotos, oder für alle
+  angezeigten, wenn keines ausgewählt ist. Nur was fehlt, wird berechnet.
+- Ein noch nicht analysiertes Foto zeigt fünf graue Funken: Ein Klick
+  darauf analysiert dieses Foto. Sobald seine Qualität bekannt ist, nehmen
+  sie die Akzentfarbe an, und einer bis fünf sind gefüllt.
 - Ein ganzes Album wartet in der Warteschlange des Bereichs Aufgaben;
   einige wenige Fotos werden sofort verarbeitet.
-- Das Menü eines Albums hat **Berechnen**, **Neu berechnen** und
-  **Entfernen**, jeweils mit den drei Vorgängen. Das Menü eines Fotos hat
-  die letzten beiden.
-- **Entfernen** nimmt weg, was rangée berechnet hat, und behält, was Sie
-  gesagt haben: Ihre Sterne, die Texte, die Sie eingegeben haben, die
-  Gesichter, die Sie benannt haben.
+- **Analysieren** steht auch im Menü eines Albums und eines Fotos. **Alles
+  noch einmal** und **Ergebnisse löschen** fragen, welcher der drei
+  Vorgänge gemeint ist.
+- **Ergebnisse löschen** nimmt weg, was rangée berechnet hat, und behält,
+  was Sie gesagt haben: Ihre Sterne, die Texte, die Sie eingegeben haben,
+  die Gesichter, die Sie benannt haben.
 - Die rechte Seitenleiste hat eine Zeile für jeden Vorgang: sein Ergebnis,
-  „Nicht berechnet“, „Wartet auf Verarbeitung“, „Pausiert“ oder „In
-  Verarbeitung“ mit dem voraussichtlichen Ende. Ein Rechtsklick auf eine
-  wartende Zeile bietet **Dieses Album zuerst verarbeiten** an.
+  „Nicht analysiert“, „Wartet auf Analyse“, „Pausiert“ oder „Wird
+  analysiert“ mit dem voraussichtlichen Ende. Ein Rechtsklick auf eine
+  wartende Zeile bietet **Dieses Album zuerst analysieren** an.
 
 ## Personen
 
@@ -706,13 +722,13 @@ dieses Laufwerk.
 
 ### Zustandsberichte
 
-Das Thermometer auf der Karte eines Laufwerks öffnet seine Berichte und
-erstellt einen neuen. Bei einem Arbeitslaufwerk ist es der vollständige
-Bericht des Datenträgers (das System fragt nach dem
-Administratorpasswort). Eine Speicherkarte liefert keine Zustandsdaten;
-sie wird deshalb gelesen: alle ihre Dateien oder die ganze Karte. Der
-Bericht sagt, was nicht gelesen werden konnte, und nennt die
-Lesegeschwindigkeit. Auf die Karte wird nichts geschrieben.
+**Zustandsberichte…**, unter **Mehr** auf der Karte eines Laufwerks, öffnet
+seine Berichte und erstellt einen neuen. Bei einem Arbeitslaufwerk ist es
+der vollständige Bericht des Datenträgers (das System fragt nach dem
+Administratorpasswort). Eine Speicherkarte liefert keine Zustandsdaten; sie
+wird deshalb gelesen: alle ihre Dateien oder die ganze Karte. Der Bericht
+sagt, was nicht gelesen werden konnte, und nennt die Lesegeschwindigkeit.
+Auf die Karte wird nichts geschrieben.
 
 ## Wie Fotos auf dem Laufwerk abgelegt werden
 
@@ -863,11 +879,12 @@ zeichnen.
 
 ## Einstellungen
 
-- **Allgemein**: heller oder dunkler Stil; die Sprache (Englisch,
-  Französisch, Deutsch, Spanisch, Italienisch, Niederländisch), die ab dem
-  nächsten Start gilt; was mit dem geschieht, was andere Software
-  geschrieben hat; was ein Doppelklick tut und welche Programme Fotos
-  öffnen.
+- **Allgemein**: heller oder dunkler Stil; ob Schaltflächen ein Symbol,
+  Text oder beides zeigen (die der oberen Leiste sind immer Symbole); die
+  Sprache (Englisch, Französisch, Deutsch, Spanisch, Italienisch,
+  Niederländisch), die ab dem nächsten Start gilt; was mit dem geschieht,
+  was andere Software geschrieben hat; was ein Doppelklick tut und welche
+  Programme Fotos öffnen.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
@@ -879,6 +896,7 @@ zeichnen.
   die Adresse von Ollama, das Modell und die Sprache, in der geschrieben
   wird.
 - **Teilen**: die Adresse von Immich und sein Schlüssel.
+- **Sicherung** und **Skripte**: geplant, grau dargestellt.
 
 ## Tastatur
 
@@ -889,7 +907,7 @@ zeichnen.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.
-- C: vergleichen. D: verarbeiten. E: nächste Version eines bearbeiteten
+- C: vergleichen. A: analysieren. E: nächste Version eines bearbeiteten
   Fotos.
 - Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.
 - Links, Rechts: vorheriges und nächstes Foto. Esc: zurück zur Liste oder
@@ -920,6 +938,8 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
+- Die angezeigten Fotos nach Bewertung, Farbmarkierung, Kamera oder Person
+  filtern und Fotos über ihr Menü einem Album hinzufügen.
 - Eine verschlüsselte Sicherung in einem Online-Speicher.
 - Teilen auf Wikimedia Commons und Pixelfed sowie ein Album hinter einem Link.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu

@@ -122,9 +122,11 @@ et le lieu de partage une fois qu’il est réglé.
 - L’interrupteur de la carte d’un disque en fait le **disque de travail
   actif**, celui où vont les imports. L’éteindre ne change rien sur le disque
   et ne l’éjecte pas.
-- La carte d’un disque montre sa taille, sa place libre, ses dernières photos
-  et sa santé. Des boutons l’éjectent, ouvrent ses rapports de santé, ou le
-  retirent de la liste (rien n’est supprimé sur le disque).
+- La carte d’un disque montre sa taille, sa place libre, ses dernières
+  photos et sa santé. En bas, **Ouvrir**, **Importer** ou **Travailler
+  dessus** font les choses habituelles. **Plus** contient le reste : ses
+  rapports de santé, ou le retirer de la liste (rien n’est supprimé sur le
+  disque).
 - Un dossier réseau doit d’abord être connecté dans le gestionnaire de
   fichiers ; rangée peut ensuite le reconnecter d’un clic. Il est plus lent,
   et ses bases de données peuvent être endommagées si la connexion tombe
@@ -149,9 +151,9 @@ vous demandez chaque synchronisation.
   ce qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à
   la corbeille, choses dites des photos à reporter ; ou qu’elle est identique
   au disque de travail actif.
-- Le bouton rond de synchronisation de cette carte, ou son menu au clic
-  droit, lance une synchronisation. Elle tourne comme une tâche, montre son
-  avancement et peut être arrêtée ; le reste est fait la fois suivante.
+- **Synchronisation**, sur cette carte, lance une synchronisation. Elle
+  tourne comme une tâche, montre son avancement et peut être arrêtée ; le
+  reste est fait la fois suivante.
 
 Ce que fait une synchronisation :
 
@@ -272,7 +274,10 @@ années, ses mois et ses jours.
 En haut de la fenêtre. Tapez une partie d’un nom d’album, une date comme
 `2026-08`, une recherche, ou une commande comme `import`, puis appuyez sur
 Entrée. Précédent et suivant fonctionnent comme dans un navigateur web, et
-n’importe quelle page peut être ajoutée aux favoris.
+n’importe quelle page peut être ajoutée aux favoris. À côté se trouvent les
+boutons toujours présents : **Accueil**, **Importer**, **Historique**,
+**Favoris**, **Paramètres** et le menu. Ce qui est prévu et pas encore
+construit est affiché en gris, à sa future place.
 
 ### La Chronologie
 
@@ -283,7 +288,13 @@ photos s’ouvre aussi vite qu’un petit.
 
 ### La liste des photos
 
-- Les photos sont montrées en grille d’images ; un curseur règle leur taille.
+- Les photos sont montrées en grille d’images ; un curseur, en bas à
+  droite, règle leur taille.
+- Au-dessus, la première ligne change ce qui est vu : avec ou sans vidéos,
+  toutes les photos semblables ou seulement la meilleure, avec ou sans la
+  qualité. La seconde agit sur les photos sélectionnées : note, étiquette,
+  **Comparer**, **Analyser**, **Partager**, **Copier**, **Ouvrir avec** et
+  la corbeille. Un clic droit sur une photo propose la même chose.
 - Pointer une photo indique sa taille, sa date, son album et quand elle a été
   vérifiée pour la dernière fois.
 - La coche en bas à droite d’une photo la sélectionne en plus de celles déjà
@@ -336,26 +347,31 @@ corrigée ailleurs.
 
 ### Copier une photo
 
-Un clic droit sur une photo propose deux copies :
+**Copier**, au-dessus des photos ou dans le menu d’une photo, propose deux
+copies :
 
-- **Copier l’image dans le presse-papiers** fait un JPEG de la photo, quel
-  que soit son format, à coller dans un message ou un document. Sous
-  **Général**, les paramètres disent comment : son plus grand côté (1920 px
-  sauf changement, ou la taille d’origine), sa qualité (85 %), et les
+- **Image dans le presse-papiers** fait un JPEG de la photo, quel que soit
+  son format, à coller dans un message ou un document. Sous **Général**,
+  les paramètres disent comment : son plus grand côté (1920 px sauf
+  changement, ou la taille d’origine), sa qualité (85 %), et les
   métadonnées qu’elle emporte : toutes, toutes sauf le lieu, ou aucune, ce
   qui est le choix habituel. Ils disent aussi ce que pèse une telle image,
   d’après quelques photos du disque.
-- **Copier les fichiers dans le presse-papiers** copie les fichiers
-  d’origine des photos sélectionnées, tels quels, à coller dans un
-  gestionnaire de fichiers.
+- **Fichiers dans le presse-papiers** copie les fichiers d’origine des
+  photos sélectionnées, tels quels, à coller dans un gestionnaire de
+  fichiers.
 
 ## Trier les photos
 
 ### Étoiles et étiquettes de couleur
 
-Les touches 0 à 5 donnent ce nombre d’étoiles aux photos sélectionnées. F1 à
-F5 donnent une étiquette de couleur (rouge, jaune, vert, bleu, violet) ; la
-même touche l’enlève. Les deux fonctionnent dans la liste, dans la visionneuse
+Cliquez sur l’un des cinq appareils photo d’une photo pour lui donner
+autant d’étoiles, sans la sélectionner d’abord ; un clic sur le même les
+enlève. La ligne au-dessus des photos et le panneau de droite le font,
+ainsi que les étiquettes, pour toutes les photos sélectionnées. Les touches
+0 à 5 donnent ce nombre d’étoiles aux photos sélectionnées. F1 à F5 donnent
+une étiquette de couleur (rouge, jaune, vert, bleu, violet) ; la même
+touche l’enlève. Les deux fonctionnent dans la liste, dans la visionneuse
 et pendant une comparaison.
 
 ### Titre, légende et mots-clés
@@ -403,13 +419,17 @@ ensemble.
 ### Jeter, en deux temps
 
 1. Suppr ou Retour arrière **marque** les photos sélectionnées : un cadre
-   rouge et une icône de corbeille. La même touche enlève la marque.
-2. **Mettre à la corbeille** déplace toutes les photos marquées, chacune avec
-   tous ses fichiers, dans la corbeille de leur album.
+   rouge et une icône de corbeille. La même touche enlève la marque. Le
+   bouton **Marquer pour la corbeille** le fait aussi, et dit **Démarquer**
+   pour des photos déjà marquées. Elles restent à leur place, grisées.
+2. **Mettre à la corbeille** déplace toutes les photos marquées, chacune
+   avec tous ses fichiers, dans la corbeille de leur album. **Tout
+   démarquer** enlève au contraire toutes les marques.
 
-Le bouton de corbeille d’un album liste ce que contient sa corbeille, remet
-les photos comme elles étaient, et la vide. Vider la corbeille est la seule
-façon dont rangée supprime une photo du disque.
+**Corbeille de cet album…**, au-dessus des photos d’un album, liste ce que
+contient sa corbeille, remet les photos comme elles étaient, et la vide.
+Vider la corbeille est la seule façon dont rangée supprime une photo du
+disque.
 
 ### Albums
 
@@ -433,15 +453,16 @@ netteté de ses yeux et la largeur de son sourire. Les photos d’un album sont
 ensuite comparées entre elles et reçoivent de 1 à 5 étoiles, la meilleure
 toujours 5.
 
-- Ces étoiles sont dessinées par une rangée de cinq étincelles, pleines puis
-  creuses. Les étoiles que vous donnez sont une rangée de cinq appareils
-  photo, au-dessus. Cette rangée n’est pas affichée si vous n’en avez donné
+- Ces étoiles sont dessinées par une rangée de cinq étincelles, pleines
+  puis creuses. Les étoiles que vous donnez sont une rangée de cinq
+  appareils photo, au-dessus. Ils sont creux si vous n’en avez donné
   aucune.
 - Les photos d’un même album dont les images sont presque identiques forment
   un groupe de **photos semblables**, et chacune indique combien elles sont
   (`≈ 7`).
-- Un bouton au-dessus des photos **replie** les groupes : seule la meilleure
-  de chacun est montrée. Cliquer sur son nombre montre le groupe entier.
+- **Meilleure des semblables**, au-dessus des photos, ne montre que la
+  meilleure de chaque groupe. Cliquer sur son nombre montre le groupe
+  entier.
 - Les paramètres ont un curseur pour régler à quel point les photos doivent se
   ressembler.
 
@@ -451,7 +472,7 @@ Ce qui a été mesuré se voit à deux endroits :
   barres, puis un histogramme des couleurs. Trois des barres concernent le
   visage, quand il y en a un : la netteté des yeux, leur ouverture, et le
   sourire.
-- Le bouton **jauge**, au-dessus des photos, pose la même chose sur chaque
+- **Qualité affichée**, au-dessus des photos, pose la même chose sur chaque
   photo de la liste. Les petites photos ne montrent que la toile.
 
 Chaque barre compare la photo à tout son album : vide pour la moins bonne,
@@ -484,23 +505,25 @@ modèles que détient Ollama et qui peuvent regarder une image.
 
 ### Demander, refaire, effacer
 
-- Le bouton étincelle au-dessus des photos, ou la touche D, lance les
-  trois traitements sur les photos sélectionnées, ou sur toutes celles
-  affichées si aucune ne l’est. Seul ce qui manque est calculé.
-- Une photo pas encore traitée montre cinq étincelles grises : un clic
-  dessus traite cette photo. Une fois sa qualité connue, elles prennent la
+- **Analyser**, puis **Ce qui manque**, au-dessus des photos, ou la touche
+  A, lance les trois traitements sur les photos sélectionnées, ou sur
+  toutes celles affichées si aucune ne l’est. Seul ce qui manque est
+  calculé.
+- Une photo pas encore analysée montre cinq étincelles grises : un clic
+  dessus analyse cette photo. Une fois sa qualité connue, elles prennent la
   couleur d’accentuation, et une à cinq sont pleines.
 - Un album entier attend dans la file du panneau Tâches ; quelques photos
   sont traitées tout de suite.
-- Le menu d’un album a **Calculer**, **Recalculer** et **Effacer**, chacun
-  avec les trois travaux. Le menu d’une photo a les deux derniers.
-- **Effacer** enlève ce que rangée a calculé et garde ce que vous avez dit :
-  vos étoiles, les textes que vous avez tapés, les visages que vous avez
-  nommés.
-- Le panneau de droite a une ligne pour chaque travail : son résultat, « Non
-  calculé », « En attente de traitement », « En pause », ou « Traitement en
-  cours » avec l’heure à laquelle il devrait finir. Un clic droit sur une
-  ligne en attente propose **Traiter cet album en premier**.
+- **Analyser** est aussi dans le menu d’un album et d’une photo. **Tout
+  refaire** et **Effacer les résultats** demandent lequel des trois travaux
+  est concerné.
+- **Effacer les résultats** enlève ce que rangée a calculé et garde ce que
+  vous avez dit : vos étoiles, les textes que vous avez tapés, les visages
+  que vous avez nommés.
+- Le panneau de droite a une ligne pour chaque travail : son résultat,
+  « Non analysé », « En attente d’analyse », « En pause », ou « En cours
+  d’analyse » avec l’heure à laquelle il devrait finir. Un clic droit sur
+  une ligne en attente propose **Analyser cet album d’abord**.
 
 ## Personnes
 
@@ -674,12 +697,12 @@ un import sur ce disque.
 
 ### Rapports de santé
 
-Le thermomètre de la carte d’un disque ouvre ses rapports et en fait un
-nouveau. Pour un disque de travail, c’est le rapport complet du disque (le
-système demande le mot de passe administrateur). Une carte mémoire ne donne
-aucune donnée de santé, elle est donc lue à la place : tous ses fichiers, ou
-la carte entière. Le rapport indique ce qui n’a pas pu être lu et la vitesse
-de lecture. Rien n’est écrit sur la carte.
+**Rapports de santé…**, sous **Plus** sur la carte d’un disque, ouvre ses
+rapports et en fait un nouveau. Pour un disque de travail, c’est le rapport
+complet du disque (le système demande le mot de passe administrateur). Une
+carte mémoire ne donne aucune donnée de santé, elle est donc lue à la
+place : tous ses fichiers, ou la carte entière. Le rapport indique ce qui
+n’a pas pu être lu et la vitesse de lecture. Rien n’est écrit sur la carte.
 
 ## Comment les photos sont rangées sur le disque
 
@@ -829,10 +852,12 @@ pour nommer un lieu ou dessiner une carte.
 
 ## Paramètres
 
-- **Général** : thème clair ou sombre ; la langue (anglais, français,
-  allemand, espagnol, italien, néerlandais), appliquée au prochain démarrage ;
-  que faire de ce que d’autres logiciels ont écrit ; ce que fait un double
-  clic et quels programmes ouvrent les photos.
+- **Général** : thème clair ou sombre ; si les boutons montrent une icône,
+  du texte ou les deux (ceux de la barre du haut sont toujours des
+  icônes) ; la langue (anglais, français, allemand, espagnol, italien,
+  néerlandais), appliquée au prochain démarrage ; que faire de ce que
+  d’autres logiciels ont écrit ; ce que fait un double clic et quels
+  programmes ouvrent les photos.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
@@ -843,6 +868,7 @@ pour nommer un lieu ou dessiner une carte.
   quel point les photos doivent se ressembler pour aller ensemble ; l’adresse
   d’Ollama, le modèle et la langue d’écriture.
 - **Partage** : l’adresse d’Immich et sa clé.
+- **Sauvegarde** et **Scripts** : prévus, affichés en gris.
 
 ## Clavier
 
@@ -852,7 +878,7 @@ pour nommer un lieu ou dessiner une carte.
 - F11 : la photo sur tout l’écran, et retour.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
-- C : comparer. D : traiter. E : version suivante d’une photo retouchée.
+- C : comparer. A : analyser. E : version suivante d’une photo retouchée.
 - Ctrl+D : développer le fichier brut de la photo sélectionnée.
 - Gauche, Droite : photo précédente et suivante. Échap : retour à la liste, ou
   désélectionner.
@@ -882,6 +908,8 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
+- Filtrer les photos affichées par note, étiquette, appareil ou personne,
+  et ajouter des photos à un album depuis leur menu.
 - Une sauvegarde chiffrée vers un stockage en ligne.
 - Le partage sur Wikimedia Commons et Pixelfed, et un album derrière un lien.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

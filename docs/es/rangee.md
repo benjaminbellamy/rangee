@@ -121,8 +121,9 @@ conectados, y el lugar donde se comparte una vez configurado.
   trabajo activa**, a la que van las importaciones. Desactivarlo no cambia
   nada en la unidad y no la expulsa.
 - La ficha de una unidad muestra su tamaño, su espacio libre, sus últimas
-  fotos y su salud. Unos botones la expulsan, abren sus informes de salud
-  o la quitan de la lista (no se elimina nada de la unidad).
+  fotos y su salud. Debajo, **Abrir**, **Importar** o **Trabajar en ella**
+  hacen lo habitual. **Más** contiene el resto: sus informes de salud, o
+  quitarla de la lista (no se elimina nada de la unidad).
 - Una carpeta de red debe conectarse primero en el gestor de archivos;
   después rangée puede volver a conectarla con un clic. Es más lenta, y
   sus bases de datos pueden dañarse si la conexión se corta mientras
@@ -147,9 +148,9 @@ sincronización.
   lo que haría una sincronización: archivos por traer, archivos por mover a
   la papelera, cosas dichas de las fotos por llevar; o que es igual que la
   unidad de trabajo activa.
-- El botón redondo de sincronización de esa tarjeta, o su menú del clic
-  derecho, inicia una sincronización. Funciona como una tarea, muestra su
-  avance y se puede detener; lo que queda se hace la próxima vez.
+- **Sincronización**, en esa ficha, inicia una sincronización. Funciona
+  como una tarea, muestra su avance y se puede detener; lo que queda se
+  hace la próxima vez.
 
 Lo que hace una sincronización:
 
@@ -274,7 +275,10 @@ años, meses y días.
 En la parte superior de la ventana. Escribe parte de un nombre de álbum,
 una fecha como `2026-08`, una búsqueda, o una orden como `import`, y luego
 pulsa Intro. Atrás y adelante funcionan como en un navegador web, y
-cualquier página se puede añadir a los marcadores.
+cualquier página se puede añadir a los marcadores. Al lado están los
+botones siempre presentes: **Inicio**, **Importar**, **Historial**,
+**Marcadores**, **Configuración** y el menú. Lo que está previsto y aún no
+está hecho se muestra en gris, en su futuro lugar.
 
 ### La Cronología
 
@@ -286,7 +290,12 @@ de miles de fotos se abre tan rápido como una pequeña.
 ### La lista de fotos
 
 - Las fotos se muestran como una cuadrícula de imágenes; un control
-  deslizante fija su tamaño.
+  deslizante, abajo a la derecha, fija su tamaño.
+- Encima, la primera línea cambia lo que se ve: con o sin vídeos, todas las
+  fotos parecidas o solo la mejor, con o sin la calidad. La segunda actúa
+  sobre las fotos seleccionadas: puntuación, etiqueta, **Comparar**,
+  **Analizar**, **Compartir**, **Copiar**, **Abrir con** y la papelera. Un
+  clic derecho en una foto ofrece lo mismo.
 - Al apuntar a una foto se indican su tamaño, su fecha, su álbum y cuándo
   se verificó por última vez.
 - La marca de la esquina inferior derecha de una foto la selecciona además
@@ -337,25 +346,29 @@ más de dos veces más larga que ancha se considera corregida en otro sitio.
 
 ### Copiar una foto
 
-Un clic derecho en una foto ofrece dos copias:
+**Copiar**, encima de las fotos o en el menú de una foto, ofrece dos
+copias:
 
-- **Copiar la imagen al portapapeles** hace un JPEG de la foto, sea cual sea
-  su formato, para pegarlo en un mensaje o un documento. En **General**, la
+- **Imagen al portapapeles** hace un JPEG de la foto, sea cual sea su
+  formato, para pegarlo en un mensaje o un documento. En **General**, la
   configuración dice cómo: su lado más largo (1920 px si no se cambia, o el
   tamaño original), su calidad (85 %) y qué metadatos lleva: todos, todos
   menos la ubicación, o ninguno, que es la opción habitual. También dice
   cuánto pesa una imagen así, a partir de algunas fotos de la unidad.
-- **Copiar los archivos al portapapeles** copia los archivos originales de
-  las fotos seleccionadas, tal cual, para pegarlos en un gestor de archivos.
+- **Archivos al portapapeles** copia los archivos originales de las fotos
+  seleccionadas, tal cual, para pegarlos en un gestor de archivos.
 
 ## Clasificar las fotos
 
 ### Estrellas y etiquetas de color
 
-Las teclas 0 a 5 dan ese número de estrellas a las fotos seleccionadas. F1
-a F5 ponen una etiqueta de color (rojo, amarillo, verde, azul, morado); la
-misma tecla la quita. Ambas cosas funcionan en la lista, en el visor y al
-comparar.
+Haz clic en una de las cinco cámaras de una foto para darle ese número de
+estrellas, sin seleccionarla antes; un clic en la misma las quita. La línea
+encima de las fotos y el panel derecho lo hacen, también con las etiquetas,
+para todas las fotos seleccionadas. Las teclas 0 a 5 dan ese número de
+estrellas a las fotos seleccionadas. F1 a F5 ponen una etiqueta de color
+(rojo, amarillo, verde, azul, morado); la misma tecla la quita. Ambas cosas
+funcionan en la lista, en el visor y al comparar.
 
 ### Título, pie de foto y palabras clave
 
@@ -401,13 +414,17 @@ muestra juntas.
 ### Desechar, en dos pasos
 
 1. Supr o Retroceso **marca** las fotos seleccionadas: un marco rojo y un
-   icono de papelera. La misma tecla quita la marca.
+   icono de papelera. La misma tecla quita la marca. El botón **Marcar para
+   la papelera** también lo hace, y dice **Desmarcar** para las fotos ya
+   marcadas. Se quedan en su sitio, atenuadas.
 2. **Mover a la papelera** mueve todas las fotos marcadas, cada una con
-   todos sus archivos, a la papelera de su álbum.
+   todos sus archivos, a la papelera de su álbum. **Desmarcar todo** quita
+   en cambio todas las marcas.
 
-El botón de papelera de un álbum muestra lo que contiene su papelera,
-devuelve las fotos a donde estaban, y la vacía. Vaciar la papelera es la
-única manera en que rangée elimina una foto de la unidad.
+**Papelera de este álbum…**, encima de las fotos de un álbum, muestra lo
+que contiene su papelera, devuelve las fotos a donde estaban, y la vacía.
+Vaciar la papelera es la única manera en que rangée elimina una foto de la
+unidad.
 
 ### Álbumes
 
@@ -433,12 +450,11 @@ recibe 5.
 
 - Estas estrellas se dibujan como una fila de cinco destellos, primero
   llenos y luego huecos. Las estrellas que pones tú son una fila de cinco
-  cámaras, encima. Esa fila no se muestra si no has puesto ninguna.
+  cámaras, encima. Están huecas si no has puesto ninguna.
 - Las fotos de un mismo álbum cuyas imágenes casi coinciden forman un
   grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
-- Un botón situado encima de las fotos **pliega** los grupos: solo se
-  muestra la mejor de cada uno. Al hacer clic en su número se muestra el
-  grupo entero.
+- **La mejor de las parecidas**, encima de las fotos, muestra solo la mejor
+  de cada grupo. Al hacer clic en su número se muestra el grupo entero.
 - La configuración tiene un control deslizante que fija cuánto deben
   parecerse las fotos.
 
@@ -448,8 +464,8 @@ Lo que se ha medido se ve en dos sitios:
   nueve barras, y luego un histograma de los colores. Tres de las barras
   tratan de la cara, cuando hay una: la nitidez de los ojos, lo abiertos que
   están y la sonrisa.
-- El botón del **indicador**, encima de las fotos, pone lo mismo sobre cada
-  foto de la lista. Las fotos pequeñas solo muestran la telaraña.
+- **Calidad visible**, encima de las fotos, pone lo mismo sobre cada foto
+  de la lista. Las fotos pequeñas solo muestran la telaraña.
 
 Cada barra compara la foto con todo su álbum: vacía para la peor, llena para
 la mejor, y roja por debajo de un cuarto. Una barra no es una nota: en un
@@ -481,24 +497,25 @@ modelos que tiene Ollama y que pueden mirar una imagen.
 
 ### Pedir, rehacer, borrar
 
-- El botón de destello sobre las fotos, o la tecla D, lanza los tres
-  trabajos sobre las fotos seleccionadas, o sobre todas las mostradas si
-  no hay ninguna seleccionada. Solo se calcula lo que falta.
-- Una foto aún sin procesar muestra cinco destellos grises: un clic en
-  ellos procesa esa foto. Cuando se conoce su calidad toman el color de
+- **Analizar**, y luego **Lo que falta**, encima de las fotos, o la tecla
+  A, lanza los tres trabajos sobre las fotos seleccionadas, o sobre todas
+  las mostradas si no hay ninguna seleccionada. Solo se calcula lo que
+  falta.
+- Una foto aún sin analizar muestra cinco destellos grises: un clic en
+  ellos analiza esa foto. Cuando se conoce su calidad toman el color de
   énfasis, con uno a cinco llenos.
 - Un álbum entero espera en la cola del panel Tareas; unas pocas fotos se
   procesan enseguida.
-- El menú de un álbum tiene **Calcular**, **Recalcular** y **Borrar**,
-  cada uno con los tres trabajos. El menú de una foto tiene los dos
-  últimos.
-- **Borrar** quita lo que rangée ha calculado y conserva lo que has dicho
-  tú: tus estrellas, los textos que has escrito, las caras que has
-  nombrado.
+- **Analizar** está también en el menú de un álbum y de una foto. **Todo de
+  nuevo** y **Borrar los resultados** preguntan de cuál de los tres
+  trabajos se trata.
+- **Borrar los resultados** quita lo que rangée ha calculado y conserva lo
+  que has dicho tú: tus estrellas, los textos que has escrito, las caras
+  que has nombrado.
 - El panel derecho tiene una línea para cada trabajo: su resultado, «Sin
-  calcular», «En espera de proceso», «En pausa», o «En proceso» con la
+  analizar», «En espera de análisis», «En pausa», o «Analizándose» con la
   hora a la que debería terminar. Un clic derecho en una línea en espera
-  ofrece **Procesar este álbum primero**.
+  ofrece **Analizar primero este álbum**.
 
 ## Personas
 
@@ -672,12 +689,12 @@ una importación a esa unidad.
 
 ### Informes de salud
 
-El termómetro de la ficha de una unidad abre sus informes y hace uno
-nuevo. Para una unidad de trabajo es el informe completo del disco (el
-sistema pide la contraseña de administrador). Una tarjeta de memoria no da
-datos de salud, así que en su lugar se lee: todos sus archivos, o la
-tarjeta entera. El informe indica lo que no se pudo leer y la velocidad de
-lectura. No se escribe nada en la tarjeta.
+**Informes de salud…**, en **Más** en la ficha de una unidad, abre sus
+informes y hace uno nuevo. Para una unidad de trabajo es el informe
+completo del disco (el sistema pide la contraseña de administrador). Una
+tarjeta de memoria no da datos de salud, así que en su lugar se lee: todos
+sus archivos, o la tarjeta entera. El informe indica lo que no se pudo leer
+y la velocidad de lectura. No se escribe nada en la tarjeta.
 
 ## Cómo se guardan las fotos en la unidad
 
@@ -826,10 +843,11 @@ nombre a un lugar o dibujar un mapa.
 
 ## Configuración
 
-- **General**: tema claro u oscuro; el idioma (inglés, francés, alemán,
-  español, italiano, neerlandés), que se aplica en el próximo inicio; qué
-  hacer con lo que han escrito otros programas; qué hace un doble clic y
-  qué programas abren las fotos.
+- **General**: tema claro u oscuro; si los botones muestran un icono, texto
+  o ambos (los de la barra superior son siempre iconos); el idioma (inglés,
+  francés, alemán, español, italiano, neerlandés), que se aplica en el
+  próximo inicio; qué hacer con lo que han escrito otros programas; qué
+  hace un doble clic y qué programas abren las fotos.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
@@ -840,6 +858,7 @@ nombre a un lugar o dibujar un mapa.
   Importar; cuánto deben parecerse las fotos para ir juntas; la dirección
   de Ollama, el modelo y el idioma de escritura.
 - **Compartir**: la dirección de Immich y su clave.
+- **Copia de seguridad** y **Scripts**: previstos, mostrados en gris.
 
 ## Teclado
 
@@ -849,7 +868,7 @@ nombre a un lugar o dibujar un mapa.
 - F11: la foto en toda la pantalla, y vuelta.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
-- C: comparar. D: procesar. E: versión siguiente de una foto editada.
+- C: comparar. A: analizar. E: versión siguiente de una foto editada.
 - Ctrl+D: revelar el archivo RAW de la foto seleccionada.
 - Izquierda, Derecha: foto anterior y siguiente. Esc: volver a la lista, o
   deseleccionar.
@@ -879,6 +898,8 @@ instalado.
 
 Esto está previsto y no está hecho:
 
+- Filtrar las fotos mostradas por puntuación, etiqueta, cámara o persona, y
+  añadir fotos a un álbum desde su menú.
 - Una copia de seguridad cifrada en un almacenamiento en línea.
 - Compartir en Wikimedia Commons y Pixelfed, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.

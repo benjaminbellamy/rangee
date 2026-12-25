@@ -377,6 +377,11 @@ grootte, datums, album, positie met een kleine kaart, wat de camera heeft
 geschreven (camera, objectief, belichting), wat rangée heeft berekend, en
 de velden die u kunt invullen.
 
+Als er geen foto is geselecteerd, vertelt het paneel over de hele pagina:
+hoeveel foto’s, wanneer ze zijn gemaakt, hun grootte, hoeveel u en rangée er
+hebben gewaardeerd, hun albums, hun camera’s en de personen die erop zijn
+benoemd. Met een filter gaat het over de getoonde foto’s.
+
 Het paneel heeft acht secties: Aantekeningen, Kwaliteit, Personen, Gedeeld
 en beschreven, Bestand, Camera, Andere EXIF-velden en Plaats. Een klik op
 een titel vouwt die sectie dicht of open, en elke sectie blijft zoals u ze

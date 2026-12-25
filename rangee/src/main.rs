@@ -12,6 +12,7 @@ mod manual;
 mod map;
 mod message;
 mod navigation;
+mod page_info;
 mod place;
 mod rating;
 mod resume;

@@ -263,6 +263,24 @@ msgstr "De foto’s tonen die hier zijn gemaakt"
 msgid "Look closer: these photos were taken at different places"
 msgstr "Kijk van dichterbij: deze foto’s zijn op verschillende plaatsen gemaakt"
 
+msgid "{shown} of {all}"
+msgstr "{shown} van {all}"
+
+msgid "Taken"
+msgstr "Gemaakt"
+
+msgid "Size on the drive"
+msgstr "Grootte op de schijf"
+
+msgid "Rating by rangée"
+msgstr "Waardering door rangée"
+
+msgid "Albums"
+msgstr "Albums"
+
+msgid "Cameras"
+msgstr "Camera’s"
+
 msgid "Home"
 msgstr "Start"
 
@@ -1147,12 +1165,6 @@ msgstr "Naam"
 
 msgid "Formats"
 msgstr "Formaten"
-
-msgid "Size on the drive"
-msgstr "Grootte op de schijf"
-
-msgid "Taken"
-msgstr "Gemaakt"
 
 msgid "Imported"
 msgstr "Geïmporteerd"
@@ -2327,9 +2339,6 @@ msgstr "Camera, objectief en belichting worden getoond voor"
 msgid "photos or fewer."
 msgstr "foto’s of minder."
 
-msgid "Rating by rangée"
-msgstr "Waardering door rangée"
-
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Gevonden: de ogen en de glimlach tellen mee in de sterren"
 
@@ -2516,9 +2525,6 @@ msgstr "Meer"
 msgid "Everything that can be done with it"
 msgstr "Alles wat u ermee kunt doen"
 
-msgid "{shown} of {all}"
-msgstr "{shown} van {all}"
-
 msgid "1 selected"
 msgstr "1 geselecteerd"
 
@@ -2533,12 +2539,6 @@ msgstr "De prullenbak antwoordt niet meer: sluit rangée en open het opnieuw."
 
 msgid "Folders"
 msgstr "Mappen"
-
-msgid "Albums"
-msgstr "Albums"
-
-msgid "Cameras"
-msgstr "Camera’s"
 
 msgid "Date"
 msgstr "Datum"
@@ -2739,6 +2739,11 @@ msgid_plural "parts could not be read"
 msgstr[0] "deel kon niet worden gelezen"
 msgstr[1] "delen konden niet worden gelezen"
 
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "foto"
+msgstr[1] "foto’s"
+
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"
 msgstr[0] "{} nieuwe foto overgebracht en gecontroleerd"
@@ -2758,11 +2763,6 @@ msgid "photo in the trash"
 msgid_plural "photos in the trash"
 msgstr[0] "foto in de prullenbak"
 msgstr[1] "foto’s in de prullenbak"
-
-msgid "photo"
-msgid_plural "photos"
-msgstr[0] "foto"
-msgstr[1] "foto’s"
 
 msgid "video hidden"
 msgid_plural "videos hidden"

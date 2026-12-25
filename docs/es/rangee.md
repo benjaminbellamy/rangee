@@ -373,6 +373,11 @@ formatos, tamaño, fechas, álbum, posición con un pequeño mapa, lo que
 escribió la cámara (cámara, objetivo, exposición), lo que rangée ha
 calculado, y los campos que puedes rellenar.
 
+Cuando no hay ninguna foto seleccionada, el panel habla de toda la página:
+cuántas fotos, cuándo se hicieron, su tamaño, cuántas habéis puntuado tú y
+rangée, sus álbumes, sus cámaras y las personas nombradas en ellas. Con un
+filtro, habla de las fotos mostradas.
+
 El panel tiene ocho secciones: Anotaciones, Calidad, Personas, Compartido y
 descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un clic en un título
 pliega o abre su sección, y cada una queda como la dejaste. Una sección que

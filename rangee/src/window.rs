@@ -45,6 +45,7 @@ use crate::filter_panel::{FilterPanel, Offered};
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
+use crate::page_info::{Page, Shown};
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::rating::{self, Giver};
 use crate::resume::{self, Unfinished};
@@ -2579,6 +2580,8 @@ pub struct Ui {
     photo_selection: gtk::MultiSelection,
     photos_title: gtk::Label,
     filter_panel: FilterPanel,
+    /// The page of photos, for the panel to tell of when none is selected.
+    page: RefCell<Page>,
     /// How many photos are selected, when several are.
     selected_count: gtk::Label,
     /// The buttons above the photos that need some selected, and the one
@@ -7248,6 +7251,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         photo_selection,
         photos_title,
         filter_panel,
+        page: RefCell::default(),
         selected_count,
         on_selection,
         compare_button,
@@ -11467,8 +11471,7 @@ impl Ui {
             map.show(&positions);
         }
         if rows.is_empty() {
-            self.info_lines
-                .append(&left_label(&tr("No photo selected"), Some("dim-label")));
+            self.fill_page_info();
             return;
         }
         if rows.len() > 1 {
@@ -11563,6 +11566,28 @@ impl Ui {
             // What other software keeps for the photo comes after what
             // its file says, once that is read.
             tasks::spawn_photo_info(self.sender.clone(), self.info_round.clone(), round, files);
+        }
+    }
+
+    /// Tells in the panel of the whole page, no photo being selected.
+    fn fill_page_info(&self) {
+        let page = self.page.borrow();
+        if page.photos.is_empty() {
+            self.info_lines
+                .append(&left_label(&tr("No photo selected"), Some("dim-label")));
+            return;
+        }
+        self.info_lines
+            .append(&left_label(&page.title, Some("heading")));
+        self.info_lines.append(&left_label(&page.contents, None));
+        let said = self.said.borrow();
+        let lines = page.lines(
+            |key| said.get(key).is_some_and(|said| said.stars > 0),
+            |key| self.own_stars_of(key) > 0,
+        );
+        for (name, value) in lines {
+            self.info_lines
+                .append(&info_line(&name, &Shared::Same(value)));
         }
     }
 
@@ -13257,16 +13282,19 @@ impl Ui {
             .into_iter()
             .map(|(album, stem, said)| ((album, stem.to_lowercase()), said))
             .collect();
-        let filtering = self.filter(&mut photos);
-        self.photos_title.set_text(&if filtering {
-            format!(
-                "{title} — {}",
-                tr("{shown} of {all}")
-                    .replace("{shown}", &photos.len().to_string())
-                    .replace("{all}", &contents)
-            )
+        let (filtering, shown) = self.filter(&mut photos);
+        let contents = if filtering {
+            tr("{shown} of {all}")
+                .replace("{shown}", &photos.len().to_string())
+                .replace("{all}", &contents)
         } else {
-            format!("{title} — {contents}")
+            contents
+        };
+        self.photos_title.set_text(&format!("{title} — {contents}"));
+        self.page.replace(Page {
+            title: title.to_string(),
+            contents,
+            photos: shown,
         });
         if by_day {
             tell_days(&mut photos);
@@ -13386,8 +13414,8 @@ impl Ui {
 
     /// Leaves of the photos of a page those the filter lets through, and
     /// shows in its panel what can be asked for there. Tells whether a
-    /// filter is on.
-    fn filter(&self, photos: &mut Vec<ListedPhoto>) -> bool {
+    /// filter is on, and what is known of the photos left.
+    fn filter(&self, photos: &mut Vec<ListedPhoto>) -> (bool, Vec<Shown>) {
         let (camera_of, people_of) = match self.state.borrow().library.as_ref() {
             Some(library) => (
                 self.checked(library.camera_of_photos()),
@@ -13430,11 +13458,12 @@ impl Ui {
             .sort_by_key(|camera| (camera.is_none(), camera.clone()));
         offered.people.sort_by_key(|name| name.to_lowercase());
         self.filter_panel.show(offered, &state.filter);
-        if state.filter.is_empty() {
-            return false;
-        }
+        let on = !state.filter.is_empty();
         let (said, nothing) = (self.said.borrow(), Annotations::default());
         photos.retain(|listed| {
+            if !on {
+                return true;
+            }
             let key = picture_key(&listed.photo);
             let kept = state.let_through.contains(&key)
                 || state.filter.keeps(
@@ -13447,7 +13476,22 @@ impl Ui {
             }
             kept
         });
-        true
+        let shown = photos
+            .iter()
+            .map(|listed| {
+                let photo = &listed.photo;
+                let key = picture_key(photo);
+                Shown {
+                    day: photo.dated.then(|| day_of(photo).to_string()),
+                    size: photo.size,
+                    album: photo.album.clone(),
+                    camera: camera_of.get(&key).cloned(),
+                    people: named.get(&key).cloned().unwrap_or_default(),
+                    key,
+                }
+            })
+            .collect();
+        (on, shown)
     }
 
     /// Asks for a frame of each film listed of an album that has no small

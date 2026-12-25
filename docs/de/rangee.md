@@ -391,6 +391,11 @@ Größe, Datumsangaben, Album, Position mit einer kleinen Karte, was die
 Kamera geschrieben hat (Kamera, Objektiv, Belichtung), was rangée
 berechnet hat, und die Felder, die Sie ausfüllen können.
 
+Ist kein Foto ausgewählt, sagt die Seitenleiste etwas über die ganze Seite:
+wie viele Fotos, wann sie aufgenommen wurden, ihre Größe, wie viele Sie und
+rangée bewertet haben, ihre Alben, ihre Kameras und die darauf benannten
+Personen. Mit einem Filter gilt das für die gezeigten Fotos.
+
 Die Seitenleiste hat acht Abschnitte: Anmerkungen, Qualität, Personen,
 Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und Ort. Ein
 Klick auf einen Titel klappt seinen Abschnitt ein oder auf, und jeder bleibt

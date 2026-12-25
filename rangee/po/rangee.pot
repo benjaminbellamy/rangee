@@ -257,6 +257,24 @@ msgstr ""
 msgid "Look closer: these photos were taken at different places"
 msgstr ""
 
+msgid "{shown} of {all}"
+msgstr ""
+
+msgid "Taken"
+msgstr ""
+
+msgid "Size on the drive"
+msgstr ""
+
+msgid "Rating by rangée"
+msgstr ""
+
+msgid "Albums"
+msgstr ""
+
+msgid "Cameras"
+msgstr ""
+
 msgid "Home"
 msgstr ""
 
@@ -1140,12 +1158,6 @@ msgid "Name"
 msgstr ""
 
 msgid "Formats"
-msgstr ""
-
-msgid "Size on the drive"
-msgstr ""
-
-msgid "Taken"
 msgstr ""
 
 msgid "Imported"
@@ -2321,9 +2333,6 @@ msgstr ""
 msgid "photos or fewer."
 msgstr ""
 
-msgid "Rating by rangée"
-msgstr ""
-
 msgid "Found: its eyes and its smile count in the stars"
 msgstr ""
 
@@ -2510,9 +2519,6 @@ msgstr ""
 msgid "Everything that can be done with it"
 msgstr ""
 
-msgid "{shown} of {all}"
-msgstr ""
-
 msgid "1 selected"
 msgstr ""
 
@@ -2526,12 +2532,6 @@ msgid "The trash no longer answers: close rangée and open it again."
 msgstr ""
 
 msgid "Folders"
-msgstr ""
-
-msgid "Albums"
-msgstr ""
-
-msgid "Cameras"
 msgstr ""
 
 msgid "Date"
@@ -2733,6 +2733,11 @@ msgid_plural "parts could not be read"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"
 msgstr[0] ""
@@ -2750,11 +2755,6 @@ msgstr[1] ""
 
 msgid "photo in the trash"
 msgid_plural "photos in the trash"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "photo"
-msgid_plural "photos"
 msgstr[0] ""
 msgstr[1] ""
 

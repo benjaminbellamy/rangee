@@ -377,6 +377,11 @@ taille, dates, album, position avec une petite carte, ce que l’appareil a
 écrit (appareil, objectif, exposition), ce que rangée a calculé, et les champs
 que vous pouvez remplir.
 
+Quand aucune photo n’est sélectionnée, le panneau parle de toute la page :
+combien de photos, quand elles ont été prises, leur taille, combien vous et
+rangée en avez noté, leurs albums, leurs appareils et les personnes qui y
+sont nommées. Avec un filtre, il parle des photos affichées.
+
 Le panneau a huit sections : Annotations, Qualité, Personnes, Partage et
 description, Fichier, Appareil, Autres champs EXIF et Lieu. Un clic sur un
 titre replie ou ouvre sa section, et chacune reste comme vous l’avez

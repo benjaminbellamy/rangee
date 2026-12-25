@@ -376,6 +376,11 @@ dimensione, date, album, posizione con una piccola mappa, ciò che ha
 scritto la fotocamera (fotocamera, obiettivo, esposizione), ciò che rangée
 ha calcolato, e i campi che si possono compilare.
 
+Quando nessuna foto è selezionata, il pannello parla di tutta la pagina:
+quante foto, quando sono state scattate, la loro dimensione, quante ne avete
+valutate tu e rangée, i loro album, le loro fotocamere e le persone nominate.
+Con un filtro, parla delle foto mostrate.
+
 Il pannello ha otto sezioni: Annotazioni, Qualità, Persone, Condivisione e
 descrizione, File, Fotocamera, Altri campi EXIF e Luogo. Un clic su un
 titolo ripiega o apre la sua sezione, e ciascuna resta come è stata

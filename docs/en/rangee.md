@@ -352,6 +352,11 @@ Ctrl+I shows what is known of the selected photos: name, formats, size,
 dates, album, position with a small map, what the camera wrote (camera,
 lens, exposure), what rangée worked out, and the fields you can fill.
 
+When no photo is selected, the panel tells of the whole page: how many
+photos, when they were taken, their size, how many you and rangée rated,
+their albums, their cameras and the people named on them. With a filter on,
+it tells of the photos shown.
+
 The panel is in eight sections: Annotations, Quality, People, Shared and
 described, File, Camera, Other EXIF fields and Place. A click on a title
 folds or opens its section, and each stays as you left it. A section with

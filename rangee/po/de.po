@@ -263,6 +263,24 @@ msgstr "Hier aufgenommene Fotos anzeigen"
 msgid "Look closer: these photos were taken at different places"
 msgstr "Näher hinsehen: Diese Fotos wurden an verschiedenen Orten aufgenommen"
 
+msgid "{shown} of {all}"
+msgstr "{shown} von {all}"
+
+msgid "Taken"
+msgstr "Aufgenommen"
+
+msgid "Size on the drive"
+msgstr "Größe auf dem Laufwerk"
+
+msgid "Rating by rangée"
+msgstr "Bewertung durch rangée"
+
+msgid "Albums"
+msgstr "Alben"
+
+msgid "Cameras"
+msgstr "Kameras"
+
 msgid "Home"
 msgstr "Startseite"
 
@@ -1147,12 +1165,6 @@ msgstr "Name"
 
 msgid "Formats"
 msgstr "Formate"
-
-msgid "Size on the drive"
-msgstr "Größe auf dem Laufwerk"
-
-msgid "Taken"
-msgstr "Aufgenommen"
 
 msgid "Imported"
 msgstr "Importiert"
@@ -2327,9 +2339,6 @@ msgstr "Kamera, Objektiv und Belichtung werden angezeigt für"
 msgid "photos or fewer."
 msgstr "Fotos oder weniger."
 
-msgid "Rating by rangée"
-msgstr "Bewertung durch rangée"
-
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Gefunden: Augen und Lächeln zählen bei den Sternen mit"
 
@@ -2516,9 +2525,6 @@ msgstr "Mehr"
 msgid "Everything that can be done with it"
 msgstr "Alles, was man damit tun kann"
 
-msgid "{shown} of {all}"
-msgstr "{shown} von {all}"
-
 msgid "1 selected"
 msgstr "1 ausgewählt"
 
@@ -2533,12 +2539,6 @@ msgstr "Der Papierkorb antwortet nicht mehr: Schließen Sie rangée und öffnen 
 
 msgid "Folders"
 msgstr "Ordner"
-
-msgid "Albums"
-msgstr "Alben"
-
-msgid "Cameras"
-msgstr "Kameras"
 
 msgid "Date"
 msgstr "Datum"
@@ -2739,6 +2739,11 @@ msgid_plural "parts could not be read"
 msgstr[0] "Bereich konnte nicht gelesen werden"
 msgstr[1] "Bereiche konnten nicht gelesen werden"
 
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "Foto"
+msgstr[1] "Fotos"
+
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"
 msgstr[0] "{} neues Foto geholt und geprüft"
@@ -2758,11 +2763,6 @@ msgid "photo in the trash"
 msgid_plural "photos in the trash"
 msgstr[0] "Foto im Papierkorb"
 msgstr[1] "Fotos im Papierkorb"
-
-msgid "photo"
-msgid_plural "photos"
-msgstr[0] "Foto"
-msgstr[1] "Fotos"
 
 msgid "video hidden"
 msgid_plural "videos hidden"

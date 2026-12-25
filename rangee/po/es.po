@@ -263,6 +263,24 @@ msgstr "Mostrar las fotos tomadas aquí"
 msgid "Look closer: these photos were taken at different places"
 msgstr "Mirar más de cerca: estas fotos se tomaron en lugares distintos"
 
+msgid "{shown} of {all}"
+msgstr "{shown} de {all}"
+
+msgid "Taken"
+msgstr "Tomada"
+
+msgid "Size on the drive"
+msgstr "Tamaño en la unidad"
+
+msgid "Rating by rangée"
+msgstr "Puntuación de rangée"
+
+msgid "Albums"
+msgstr "Álbumes"
+
+msgid "Cameras"
+msgstr "Cámaras"
+
 msgid "Home"
 msgstr "Inicio"
 
@@ -1147,12 +1165,6 @@ msgstr "Nombre"
 
 msgid "Formats"
 msgstr "Formatos"
-
-msgid "Size on the drive"
-msgstr "Tamaño en la unidad"
-
-msgid "Taken"
-msgstr "Tomada"
 
 msgid "Imported"
 msgstr "Importada"
@@ -2327,9 +2339,6 @@ msgstr "La cámara, el objetivo y la exposición se muestran para"
 msgid "photos or fewer."
 msgstr "fotos o menos."
 
-msgid "Rating by rangée"
-msgstr "Puntuación de rangée"
-
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Encontrada: sus ojos y su sonrisa cuentan en las estrellas"
 
@@ -2516,9 +2525,6 @@ msgstr "Más"
 msgid "Everything that can be done with it"
 msgstr "Todo lo que se puede hacer con él"
 
-msgid "{shown} of {all}"
-msgstr "{shown} de {all}"
-
 msgid "1 selected"
 msgstr "1 seleccionada"
 
@@ -2533,12 +2539,6 @@ msgstr "La papelera ya no responde: cierra rangée y ábrelo de nuevo."
 
 msgid "Folders"
 msgstr "Carpetas"
-
-msgid "Albums"
-msgstr "Álbumes"
-
-msgid "Cameras"
-msgstr "Cámaras"
 
 msgid "Date"
 msgstr "Fecha"
@@ -2739,6 +2739,11 @@ msgid_plural "parts could not be read"
 msgstr[0] "fragmento no se pudo leer"
 msgstr[1] "fragmentos no se pudieron leer"
 
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "foto"
+msgstr[1] "fotos"
+
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"
 msgstr[0] "{} foto nueva traída y verificada"
@@ -2758,11 +2763,6 @@ msgid "photo in the trash"
 msgid_plural "photos in the trash"
 msgstr[0] "foto en la papelera"
 msgstr[1] "fotos en la papelera"
-
-msgid "photo"
-msgid_plural "photos"
-msgstr[0] "foto"
-msgstr[1] "fotos"
 
 msgid "video hidden"
 msgid_plural "videos hidden"

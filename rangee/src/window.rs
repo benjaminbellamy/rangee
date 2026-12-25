@@ -369,10 +369,12 @@ gridview.photos > child:selected .photo-name { font-weight: bold; }
 .photo-tick { margin: 2px; }
 .reading { padding: 16px; border-radius: 12px; background-color: alpha(white, 0.8); }
 /* A text that grows with its lines, dressed as the fields of one line. */
-textview.field { background-color: alpha(currentColor, 0.1); border-radius: 9px; padding: 7px 9px; outline: 2px solid transparent; outline-offset: -2px; }
-textview.field > text { background: none; }
+scrolledwindow.field { background-color: alpha(currentColor, 0.1); border-radius: 9px; padding: 7px 9px; outline: 2px solid transparent; outline-offset: -2px; }
+scrolledwindow.field textview, scrolledwindow.field text { background: none; }
+/* Never needed there, and would keep the frame from being one line high. */
+scrolledwindow.field scrollbar, scrolledwindow.field scrollbar * { min-height: 0; min-width: 0; margin: 0; padding: 0; border: none; opacity: 0; }
 .field-height { padding: 7px 9px; opacity: 0; }
-textview.field:focus-within { outline-color: alpha(@accent_color, 0.5); }
+scrolledwindow.field:focus-within { outline-color: alpha(@accent_color, 0.5); }
 checkbutton.photo-tick check { background-color: alpha(black, 0.6); box-shadow: inset 0 0 0 2px white; color: white; }
 checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .badge.stars { border-radius: 10px; padding: 2px 7px; }
@@ -12158,7 +12160,6 @@ impl Ui {
             title.add_css_class("dim-label");
             line.append(&title);
             let entry = gtk::TextView::new();
-            entry.add_css_class("field");
             entry.set_wrap_mode(gtk::WrapMode::WordChar);
             entry.set_accepts_tab(false);
             entry.set_tooltip_text(Some(&tr(
@@ -12206,8 +12207,9 @@ impl Ui {
             });
             entry.add_controller(leaving);
             // As high as its text. The field itself tells its height too
-            // late, and is at times laid out with none: an unseen label
-            // under it, with the same text, gives the height.
+            // late, at times none or that of the whole panel: an unseen
+            // label under it, with the same text, gives the height, and
+            // the field is in a frame that asks for none.
             let height = gtk::Label::new(None);
             height.add_css_class("field-height");
             height.set_wrap(true);
@@ -12227,7 +12229,10 @@ impl Ui {
             });
             let field = gtk::Overlay::new();
             field.set_child(Some(&height));
-            field.add_overlay(&entry);
+            let frame = scrolled(&entry);
+            frame.set_vexpand(false);
+            frame.add_css_class("field");
+            field.add_overlay(&frame);
             line.append(&field);
             self.info_section("annotations").append(&line);
         };

@@ -37,15 +37,11 @@ struct Stores<'a> {
     thumbs: &'a ThumbStore,
 }
 
-/// Moves one photo, with all its files, its records and its small picture.
+/// Moves one photo, with all its files and its small picture. The folder it
+/// leaves still tells of it: [`FolderDb::take_known`] is to come.
 /// Returns whether it moved: it stays where it is when the folder it goes
 /// to already holds a photo or a file of that name.
-fn move_photo(
-    files: &[FileRecord],
-    stores: &Stores,
-    source: &mut FolderDb,
-    destination: &mut FolderDb,
-) -> Result<bool> {
+fn move_photo(files: &[FileRecord], stores: &Stores, destination: &mut FolderDb) -> Result<bool> {
     let stem = &files[0].stem;
     let mut taken = destination.has_photo(stem)?;
     for file in files {
@@ -62,10 +58,6 @@ fn move_photo(
         destination.insert_file(file)?;
     }
     destination.take_sidecar(stem)?;
-    if let Some(taken) = source.how_taken_of(stem)? {
-        destination.keep_how_taken(stem, &taken)?;
-    }
-    source.remove_photo(stem)?;
     if let Some(jpeg) = stores.source_thumbs.get(stem)? {
         stores.thumbs.put(stem, &jpeg)?;
         stores.source_thumbs.remove(stem)?;
@@ -77,6 +69,16 @@ fn move_photo(
 /// photo can be named so, a name holding no `/`.
 fn trashed_thumb(stem: &str) -> String {
     format!("{}/{stem}", folder_db::TRASH_DIR)
+}
+
+/// The day a file recorded in the folder `dir` was taken.
+fn day_of(record: &FileRecord, dir: &Path) -> Result<NaiveDate> {
+    chrono::NaiveDateTime::parse_from_str(&record.taken_at, TAKEN_AT_FORMAT)
+        .map(|taken| taken.date())
+        .map_err(|_| Error::BadValue {
+            path: dir.to_path_buf(),
+            value: record.taken_at.clone(),
+        })
 }
 
 /// The files of each photo together, in the order of the files.
@@ -968,13 +970,7 @@ impl Library {
             {
                 Some((_, files)) => files.push(record),
                 None => {
-                    let day =
-                        chrono::NaiveDateTime::parse_from_str(&record.taken_at, TAKEN_AT_FORMAT)
-                            .map_err(|_| Error::BadValue {
-                                path: from_dir.clone(),
-                                value: record.taken_at.clone(),
-                            })?
-                            .date();
+                    let day = day_of(&record, &from_dir)?;
                     photos.push((day, vec![record]));
                 }
             }
@@ -997,14 +993,16 @@ impl Library {
                     source_thumbs: &source_thumbs,
                     thumbs: &thumbs,
                 };
-                source.begin()?;
                 destination.begin()?;
                 source_thumbs.begin()?;
                 thumbs.begin()?;
                 let mut moved = Ok(());
+                let mut arrived: Vec<String> = Vec::new();
                 for files in group {
-                    match move_photo(files, &stores, &mut source, &mut destination) {
-                        Ok(true) => report.moved += 1,
+                    match move_photo(files, &stores, &mut destination) {
+                        Ok(true) => {
+                            arrived.push(files[0].stem.clone());
+                        }
                         Ok(false) => report.kept.push(files[0].stem.clone()),
                         Err(error) => {
                             moved = Err(error);
@@ -1017,7 +1015,13 @@ impl Library {
                 thumbs.commit()?;
                 source_thumbs.commit()?;
                 destination.commit()?;
+                destination.take_known(&from_dir, &arrived)?;
+                source.begin()?;
+                for stem in &arrived {
+                    source.remove_photo(stem)?;
+                }
                 source.commit()?;
+                report.moved += arrived.len();
                 moved?;
             }
             destination.write_manifest_and_state()?;

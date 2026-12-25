@@ -310,7 +310,46 @@ pub struct TrashedFile {
     pub trashed_at: String,
 }
 
-/// A photo two folders of different drives hold, by its name in each.
+/// The photos two folders hold, as `p` here and `o` there, for what is told
+/// of them there as `t`: see [`FolderDb::beside`].
+const BOTH: &str = "JOIN other.photos o ON o.id = t.photo_id
+                    JOIN temp.same s ON s.there = o.stem
+                    JOIN photos p ON p.stem = s.here";
+
+/// Takes what the other folder worked out of the photos both hold, and where
+/// it shared them, for those this one knows nothing of.
+fn take_worked_out(tx: &rusqlite::Transaction, db_path: &Path) -> Result<()> {
+    tx.execute_batch(&format!(
+        "INSERT INTO measures
+                 SELECT p.id, t.version, t.sharpness, t.sharpest_areas, t.blown, t.crushed,
+                        t.brightness, t.contrast, t.fingerprint, t.eyes_sharpness, t.eyes_open,
+                        t.smile
+                 FROM other.measures t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM measures);
+                 INSERT INTO described
+                 SELECT p.id, t.model, t.caption, t.keywords FROM other.described t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM described);
+                 INSERT INTO how_taken
+                 SELECT p.id, t.camera, t.lens, t.focal_length, t.aperture, t.exposure_time,
+                        t.iso, t.flash
+                 FROM other.how_taken t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM how_taken);
+                 INSERT OR IGNORE INTO published
+                 SELECT p.id, t.service, t.at, t.link FROM other.published t {BOTH};
+                 INSERT INTO faces
+                 SELECT p.id, t.rank, t.x, t.y, t.width, t.signature, t.picture, t.person,
+                        t.refused, t.ignored
+                 FROM other.faces t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM faces_looked)
+                   AND o.id IN (SELECT photo_id FROM other.faces_looked);
+                 INSERT INTO faces_looked
+                 SELECT p.id FROM other.faces_looked t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM faces_looked);"
+    ))
+    .map_err(Error::db(db_path))
+}
+
+/// A photo two folders hold, by its name in each.
 pub(crate) struct SamePhoto {
     pub there: String,
     pub here: String,
@@ -679,25 +718,15 @@ impl FolderDb {
 
     /// What took each photo that says so, sorted by name.
     pub fn how_taken(&self) -> Result<Vec<(String, HowTaken)>> {
-        self.how_taken_where("")
-    }
-
-    pub(crate) fn how_taken_of(&self, stem: &str) -> Result<Option<HowTaken>> {
-        Ok(self.how_taken_where(stem)?.pop().map(|(_, taken)| taken))
-    }
-
-    /// Of the photo of that name, or of all for an empty name.
-    fn how_taken_where(&self, stem: &str) -> Result<Vec<(String, HowTaken)>> {
         let mut statement = self
             .conn
             .prepare(
                 "SELECT stem, camera, lens, focal_length, aperture, exposure_time, iso, flash
-                 FROM how_taken JOIN photos ON photos.id = photo_id
-                 WHERE ?1 = '' OR stem = ?1 ORDER BY stem",
+                 FROM how_taken JOIN photos ON photos.id = photo_id ORDER BY stem",
             )
             .map_err(Error::db(&self.db_path))?;
         let rows = statement
-            .query_map([stem], |row| {
+            .query_map([], |row| {
                 Ok((
                     row.get(0)?,
                     HowTaken {
@@ -2114,88 +2143,9 @@ impl FolderDb {
             }
             self.take_sidecar(stem)?;
         }
-        let other = from.join(RANGEE_DIR).join(DB_NAME);
         let db_path = self.db_path.clone();
-        // Which photo here is which there, for the statements below.
-        self.conn
-            .execute_batch(
-                "DROP TABLE IF EXISTS temp.same;
-                 CREATE TEMP TABLE same (there TEXT NOT NULL, here TEXT NOT NULL)",
-            )
-            .map_err(Error::db(&db_path))?;
-        let pairing = self.conn.transaction().map_err(Error::db(&db_path))?;
-        for photo in both {
-            pairing
-                .execute(
-                    "INSERT INTO temp.same (there, here) VALUES (?1, ?2)",
-                    [&photo.there, &photo.here],
-                )
-                .map_err(Error::db(&db_path))?;
-        }
-        pairing.commit().map_err(Error::db(&db_path))?;
-        let before = self.conn.total_changes();
-        // Opened to be read only, whatever its path holds.
-        let address: String = other
-            .to_string_lossy()
-            .bytes()
-            .map(|byte| match byte {
-                b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'/' | b'-' | b'.' | b'_' => {
-                    char::from(byte).to_string()
-                }
-                _ => format!("%{byte:02X}"),
-            })
-            .collect();
-        self.conn
-            .execute(
-                "ATTACH DATABASE ?1 AS other",
-                [format!("file:{address}?mode=ro")],
-            )
-            .map_err(Error::db(&other))?;
-        let taken = (|| {
-            let found: i64 = self
-                .conn
-                .query_row("PRAGMA other.user_version", [], |row| row.get(0))
-                .map_err(Error::db(&other))?;
-            if found != SCHEMA_VERSION {
-                return Err(Error::SchemaVersion {
-                    path: other.clone(),
-                    found,
-                    expected: SCHEMA_VERSION,
-                });
-            }
-            let tx = self.conn.transaction().map_err(Error::db(&db_path))?;
-            // The photos both hold, as `p` here and `o` there.
-            const BOTH: &str = "JOIN other.photos o ON o.id = t.photo_id
-                                JOIN temp.same s ON s.there = o.stem
-                                JOIN photos p ON p.stem = s.here";
-            tx.execute_batch(&format!(
-                "INSERT INTO measures
-                 SELECT p.id, t.version, t.sharpness, t.sharpest_areas, t.blown, t.crushed,
-                        t.brightness, t.contrast, t.fingerprint, t.eyes_sharpness, t.eyes_open,
-                        t.smile
-                 FROM other.measures t {BOTH}
-                 WHERE p.id NOT IN (SELECT photo_id FROM measures);
-                 INSERT INTO described
-                 SELECT p.id, t.model, t.caption, t.keywords FROM other.described t {BOTH}
-                 WHERE p.id NOT IN (SELECT photo_id FROM described);
-                 INSERT INTO how_taken
-                 SELECT p.id, t.camera, t.lens, t.focal_length, t.aperture, t.exposure_time,
-                        t.iso, t.flash
-                 FROM other.how_taken t {BOTH}
-                 WHERE p.id NOT IN (SELECT photo_id FROM how_taken);
-                 INSERT OR IGNORE INTO published
-                 SELECT p.id, t.service, t.at, t.link FROM other.published t {BOTH};
-                 INSERT INTO faces
-                 SELECT p.id, t.rank, t.x, t.y, t.width, t.signature, t.picture, t.person,
-                        t.refused, t.ignored
-                 FROM other.faces t {BOTH}
-                 WHERE p.id NOT IN (SELECT photo_id FROM faces_looked)
-                   AND o.id IN (SELECT photo_id FROM other.faces_looked);
-                 INSERT INTO faces_looked
-                 SELECT p.id FROM other.faces_looked t {BOTH}
-                 WHERE p.id NOT IN (SELECT photo_id FROM faces_looked);"
-            ))
-            .map_err(Error::db(&db_path))?;
+        let taken = self.beside(from, both, |tx| {
+            take_worked_out(tx, &db_path)?;
             for (stem, kind) in said {
                 let taking = match kind {
                     // Read from its XMP file, above.
@@ -2252,17 +2202,108 @@ impl FolderDb {
                 )
                 .map_err(Error::db(&db_path))?;
             }
+            Ok(())
+        })?;
+        let changed = taken || !said.is_empty();
+        if changed {
+            self.write_manifest_and_state()?;
+        }
+        Ok(changed)
+    }
+
+    /// Takes from the folder at `from` all it knows of these photos, which
+    /// were just moved here with the same names and are still told of there.
+    pub(crate) fn take_known(&mut self, from: &Path, stems: &[String]) -> Result<()> {
+        let both: Vec<SamePhoto> = stems
+            .iter()
+            .map(|stem| SamePhoto {
+                there: stem.clone(),
+                here: stem.clone(),
+            })
+            .collect();
+        let db_path = self.db_path.clone();
+        self.beside(from, &both, |tx| {
+            take_worked_out(tx, &db_path)?;
+            // Moving is not saying: it was said when it was said there.
+            tx.execute_batch(&format!(
+                "DELETE FROM changed WHERE photo_id IN
+                     (SELECT p.id FROM photos p JOIN temp.same s ON s.here = p.stem);
+                 INSERT INTO changed
+                 SELECT p.id, t.kind, t.at FROM other.changed t {BOTH};"
+            ))
+            .map_err(Error::db(&db_path))
+        })?;
+        Ok(())
+    }
+
+    /// Does something with the database of the folder at `from` open beside
+    /// this one, as `other`, and the photos `both` hold paired in
+    /// `temp.same`. That one is only read. Tells whether anything changed
+    /// here.
+    fn beside(
+        &mut self,
+        from: &Path,
+        both: &[SamePhoto],
+        take: impl FnOnce(&rusqlite::Transaction) -> Result<()>,
+    ) -> Result<bool> {
+        let other = from.join(RANGEE_DIR).join(DB_NAME);
+        let db_path = self.db_path.clone();
+        // Which photo here is which there, for the statements below.
+        self.conn
+            .execute_batch(
+                "DROP TABLE IF EXISTS temp.same;
+                 CREATE TEMP TABLE same (there TEXT NOT NULL, here TEXT NOT NULL)",
+            )
+            .map_err(Error::db(&db_path))?;
+        let pairing = self.conn.transaction().map_err(Error::db(&db_path))?;
+        for photo in both {
+            pairing
+                .execute(
+                    "INSERT INTO temp.same (there, here) VALUES (?1, ?2)",
+                    [&photo.there, &photo.here],
+                )
+                .map_err(Error::db(&db_path))?;
+        }
+        pairing.commit().map_err(Error::db(&db_path))?;
+        let before = self.conn.total_changes();
+        // Opened to be read only, whatever its path holds.
+        let address: String = other
+            .to_string_lossy()
+            .bytes()
+            .map(|byte| match byte {
+                b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'/' | b'-' | b'.' | b'_' => {
+                    char::from(byte).to_string()
+                }
+                _ => format!("%{byte:02X}"),
+            })
+            .collect();
+        self.conn
+            .execute(
+                "ATTACH DATABASE ?1 AS other",
+                [format!("file:{address}?mode=ro")],
+            )
+            .map_err(Error::db(&other))?;
+        let taken = (|| {
+            let found: i64 = self
+                .conn
+                .query_row("PRAGMA other.user_version", [], |row| row.get(0))
+                .map_err(Error::db(&other))?;
+            if found != SCHEMA_VERSION {
+                return Err(Error::SchemaVersion {
+                    path: other.clone(),
+                    found,
+                    expected: SCHEMA_VERSION,
+                });
+            }
+            let tx = self.conn.transaction().map_err(Error::db(&db_path))?;
+            take(&tx)?;
             tx.commit().map_err(Error::db(&db_path))
         })();
         self.conn
             .execute_batch("DETACH DATABASE other")
             .map_err(Error::db(&other))?;
         taken?;
-        let changed = self.conn.total_changes() != before || !said.is_empty();
-        if changed {
-            self.write_manifest_and_state()?;
-        }
-        Ok(changed)
+        Ok(self.conn.total_changes() != before)
     }
 
     /// Rewrites `SHA256SUMS` and `STATE` from the database.

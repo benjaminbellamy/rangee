@@ -11,6 +11,8 @@ use common::{card, import_card, jpeg, jpeg_at, on_card, picture, raf, raf_holdin
 use rangee_core::Error;
 use rangee_core::albums::{Change, OtherSidecarRule, taken_from_other};
 use rangee_core::card_cleanup::{KeepReason, could_be_deleted, delete_verified_from_card};
+use rangee_core::describe::Described;
+use rangee_core::faces::{ClearFace, SIGNATURE_LENGTH};
 use rangee_core::folder_db::{FileRecord, FolderDb, PositionOrigin, Said, SaidOfFace};
 use rangee_core::glance::{card_glance, drive_glance};
 use rangee_core::groups::borrow_positions;
@@ -22,8 +24,9 @@ use rangee_core::library_db::{
     Whereabouts,
 };
 use rangee_core::places::{PlaceKey, PlaceName};
+use rangee_core::publish::Published;
 use rangee_core::quality::{
-    Looking, erase, fill, fill_among, fill_measures, missing, missing_measures,
+    Looking, Measures, erase, fill, fill_among, fill_measures, missing, missing_measures,
 };
 use rangee_core::scan::{Kind, scan_card, scan_folder};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
@@ -4175,6 +4178,99 @@ fn what_is_said_of_a_photo_follows_it_to_another_album() {
             said_of_the_first()
         )]
     );
+    assert!(library.sync().unwrap().discrepancies.is_empty());
+}
+
+#[test]
+fn all_that_is_known_of_a_photo_follows_it_to_another_album_and_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let (root, mut library) = annotated_tour(dir.path());
+    let (tour, best) = (target(2026, 8, "Tour"), target(2026, 8, "Best"));
+    let first = ["DSCF0001".to_string()];
+    let mut folder = FolderDb::open_or_create(&root.join("2026/2026-08 Tour")).unwrap();
+    folder
+        .set_measures(
+            "DSCF0001",
+            Some(&Measures {
+                sharpness: 12.0,
+                sharpest_areas: 34.0,
+                blown: 1.0,
+                crushed: 2.0,
+                brightness: 120.0,
+                contrast: 50.0,
+                fingerprint: [7; 32],
+                face: None,
+            }),
+        )
+        .unwrap();
+    folder
+        .set_described(
+            "DSCF0001",
+            &Described {
+                model: "a model".to_string(),
+                caption: "The first song".to_string(),
+                keywords: vec!["concert".to_string()],
+            },
+        )
+        .unwrap();
+    folder
+        .set_faces(
+            "DSCF0001",
+            &[ClearFace {
+                x: 0.5,
+                y: 0.4,
+                width: 0.1,
+                signature: [0.5; SIGNATURE_LENGTH],
+                picture: b"a face".to_vec(),
+            }],
+        )
+        .unwrap();
+    folder
+        .say_of_face("DSCF0001", 0, &SaidOfFace::Is("Lou".to_string()))
+        .unwrap();
+    folder
+        .set_published(
+            "DSCF0001",
+            &Published {
+                service: "immich".to_string(),
+                at: "2026-08-20T10:00:00Z".to_string(),
+                link: "https://photos.example/1".to_string(),
+            },
+        )
+        .unwrap();
+    drop(folder);
+    library.mark_photos(&tour, &first, true).unwrap();
+    let known = |album: &str| {
+        let folder = FolderDb::open_or_create(&root.join(album)).unwrap();
+        (
+            folder.measures().unwrap(),
+            folder.described().unwrap(),
+            folder.faces().unwrap(),
+            folder.faces_unlooked().unwrap(),
+            folder.published().unwrap(),
+            folder.changed().unwrap(),
+        )
+    };
+    let before = known("2026/2026-08 Tour");
+    assert_eq!((before.0.len(), before.1.len()), (1, 1));
+    assert_eq!((before.2.len(), before.4.len()), (1, 1));
+    assert!(!before.5.is_empty());
+
+    library.move_photos(&tour, &first, Some("Best")).unwrap();
+
+    let there = known("2026/2026-08 Best");
+    assert_eq!(
+        (&there.0, &there.1, &there.2, &there.4, &there.5),
+        (&before.0, &before.1, &before.2, &before.4, &before.5)
+    );
+    assert!(there.3.is_empty());
+    let left = known("2026/2026-08 Tour");
+    assert!(left.0.is_empty() && left.1.is_empty() && left.2.is_empty() && left.4.is_empty());
+    assert!(library.photos_in_album("2026/2026-08 Best").unwrap()[0].marked);
+    assert_eq!(library.published().unwrap().len(), 1);
+
+    library.move_photos(&best, &first, Some("Tour")).unwrap();
+    assert_eq!(known("2026/2026-08 Tour"), before);
     assert!(library.sync().unwrap().discrepancies.is_empty());
 }
 

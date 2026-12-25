@@ -1937,6 +1937,8 @@ pub fn spawn_move_photos(
                 moved += report.moved;
                 kept.extend(report.kept);
             }
+            // The faces are known by the folder of their photo.
+            library.group_people()?;
             Ok((moved, kept))
         };
         match moving() {

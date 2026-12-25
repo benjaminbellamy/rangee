@@ -328,9 +328,9 @@ one.
 
 - Photos are shown as a grid of pictures; a slider at the bottom right sets
   their size.
-- Above them, the first line changes what is seen: videos or not, all
-  look-alikes or the best only, quality or not. The second line acts on the
-  selected photos: rating, label, **Compare**, **Analyse**, **Share**,
+- Above them, the first line changes what is seen: photos, videos or both,
+  all look-alikes or the best only, quality or not. The second line acts on
+  the selected photos: rating, label, **Compare**, **Analyse**, **Share**,
   **Copy**, **Move**, **Open with** and the trash. A right click on a photo
   offers the same.
 - Pointing at a photo tells its size, date, album and when it was last

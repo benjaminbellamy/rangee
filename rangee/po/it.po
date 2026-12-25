@@ -1385,14 +1385,17 @@ msgstr "Mostra:"
 msgid "Size of the pictures"
 msgstr "Dimensione delle immagini"
 
-msgid "Whether the videos are shown among the photos"
-msgstr "Se i video sono mostrati tra le foto"
+msgid "Show the photos, the videos or both"
+msgstr "Mostrare le foto, i video o entrambi"
 
 msgid "Photos and videos"
 msgstr "Foto e video"
 
 msgid "Photos only"
 msgstr "Solo foto"
+
+msgid "Videos only"
+msgstr "Solo video"
 
 msgid "Of the photos that look alike, show all or only the best"
 msgstr "Delle foto simili, mostrare tutte o solo la migliore"
@@ -2903,15 +2906,20 @@ msgid_plural "photos in the trash"
 msgstr[0] "foto nel cestino"
 msgstr[1] "foto nel cestino"
 
-msgid "video hidden"
-msgid_plural "videos hidden"
-msgstr[0] "video nascosto"
-msgstr[1] "video nascosti"
+msgid "photo hidden"
+msgid_plural "photos hidden"
+msgstr[0] "foto nascosta"
+msgstr[1] "foto nascoste"
 
 msgid "video"
 msgid_plural "videos"
 msgstr[0] "video"
 msgstr[1] "video"
+
+msgid "video hidden"
+msgid_plural "videos hidden"
+msgstr[0] "video nascosto"
+msgstr[1] "video nascosti"
 
 msgid "other file"
 msgid_plural "other files"

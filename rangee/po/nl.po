@@ -1385,14 +1385,17 @@ msgstr "Tonen:"
 msgid "Size of the pictures"
 msgstr "Grootte van de afbeeldingen"
 
-msgid "Whether the videos are shown among the photos"
-msgstr "Of de video’s tussen de foto’s worden getoond"
+msgid "Show the photos, the videos or both"
+msgstr "De foto’s, de video’s of beide tonen"
 
 msgid "Photos and videos"
 msgstr "Foto’s en video’s"
 
 msgid "Photos only"
 msgstr "Alleen foto’s"
+
+msgid "Videos only"
+msgstr "Alleen video’s"
 
 msgid "Of the photos that look alike, show all or only the best"
 msgstr "Van gelijkende foto’s alle of alleen de beste tonen"
@@ -2903,15 +2906,20 @@ msgid_plural "photos in the trash"
 msgstr[0] "foto in de prullenbak"
 msgstr[1] "foto’s in de prullenbak"
 
-msgid "video hidden"
-msgid_plural "videos hidden"
-msgstr[0] "video verborgen"
-msgstr[1] "video's verborgen"
+msgid "photo hidden"
+msgid_plural "photos hidden"
+msgstr[0] "foto verborgen"
+msgstr[1] "foto’s verborgen"
 
 msgid "video"
 msgid_plural "videos"
 msgstr[0] "video"
 msgstr[1] "video’s"
+
+msgid "video hidden"
+msgid_plural "videos hidden"
+msgstr[0] "video verborgen"
+msgstr[1] "video's verborgen"
 
 msgid "other file"
 msgid_plural "other files"

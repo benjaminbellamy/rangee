@@ -349,11 +349,11 @@ di foto si apre velocemente quanto una piccola.
 
 - Le foto sono mostrate come una griglia di immagini; un cursore in basso a
   destra ne regola la dimensione.
-- Sopra, la prima riga cambia ciò che si vede: con o senza video, tutte le
-  foto simili o solo la migliore, con o senza la qualità. La seconda agisce
-  sulle foto selezionate: valutazione, etichetta, **Confronta**, **Analizza**,
-  **Condividi**, **Copia**, **Sposta**, **Apri con** e il cestino. Un clic
-  destro su una foto propone le stesse cose.
+- Sopra, la prima riga cambia ciò che si vede: foto, video o entrambi, tutte
+  le foto simili o solo la migliore, con o senza la qualità. La seconda
+  agisce sulle foto selezionate: valutazione, etichetta, **Confronta**,
+  **Analizza**, **Condividi**, **Copia**, **Sposta**, **Apri con** e il
+  cestino. Un clic destro su una foto propone le stesse cose.
 - Puntando una foto se ne leggono la dimensione, la data, l'album e la
   data dell'ultima verifica.
 - La spunta in basso a destra di una foto la seleziona insieme a quelle

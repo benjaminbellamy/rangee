@@ -361,11 +361,12 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 
 - Die Fotos werden als Raster von Bildern gezeigt; ein Schieberegler unten
   rechts legt ihre Größe fest.
-- Darüber ändert die erste Zeile, was zu sehen ist: mit oder ohne Videos, alle
-  ähnlichen Fotos oder nur das beste, mit oder ohne Qualität. Die zweite wirkt
-  auf die ausgewählten Fotos: Bewertung, Farbmarkierung, **Vergleichen**,
-  **Analysieren**, **Teilen**, **Kopieren**, **Verschieben**, **Öffnen mit**
-  und der Papierkorb. Ein Rechtsklick auf ein Foto bietet dasselbe an.
+- Darüber ändert die erste Zeile, was zu sehen ist: Fotos, Videos oder
+  beides, alle ähnlichen Fotos oder nur das beste, mit oder ohne Qualität.
+  Die zweite wirkt auf die ausgewählten Fotos: Bewertung, Farbmarkierung,
+  **Vergleichen**, **Analysieren**, **Teilen**, **Kopieren**,
+  **Verschieben**, **Öffnen mit** und der Papierkorb. Ein Rechtsklick auf
+  ein Foto bietet dasselbe an.
 - Zeigen Sie auf ein Foto, um seine Größe, sein Datum, sein Album und den
   Zeitpunkt der letzten Überprüfung zu erfahren.
 - Der Haken unten rechts an einem Foto wählt es zusätzlich zu den bereits

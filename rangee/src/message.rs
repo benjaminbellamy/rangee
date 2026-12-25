@@ -49,7 +49,7 @@ pub enum QueueAsk {
     /// To a place among the albums that wait, 0 being the first.
     Move(String, usize),
 }
-use crate::settings::OpenWith;
+use crate::settings::{Kinds, OpenWith};
 
 /// How much of the tree of folders of a device the Import page shows.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -636,8 +636,8 @@ pub enum Message {
     CloseCompare,
     /// Whether, of the photos that look alike, only the best is shown.
     FoldAlikeChosen(bool),
-    /// Whether videos are left out of what is listed.
-    HideVideosChosen(bool),
+    /// Whether photos, videos or both are listed.
+    KindsChosen(Kinds),
     /// Which photos of the page are shown.
     FilterChosen(Filter),
     /// Whether the grid lays over each photo what was measured of it.

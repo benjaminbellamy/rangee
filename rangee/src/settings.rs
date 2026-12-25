@@ -32,7 +32,7 @@ const SIDEBAR_WIDTH: &str = "sidebar-width";
 const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
 const FOLD_ALIKE: &str = "fold-alike";
-const HIDE_VIDEOS: &str = "hide-videos";
+const SHOWN_KINDS: &str = "shown-kinds";
 const QUALITY_ON_GRID: &str = "quality-on-grid";
 const ALIKE_LIMIT: &str = "alike-limit";
 const DESCRIBE_ADDRESS: &str = "describe-address";
@@ -146,6 +146,36 @@ impl OpenWith {
             OpenWith::Raw => Some("darktable"),
             OpenWith::Edit => Some("gimp"),
             OpenWith::View => Some("loupe"),
+        }
+    }
+}
+
+/// What is listed of the photos and the videos of a page.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kinds {
+    Both,
+    Photos,
+    Videos,
+}
+
+impl Kinds {
+    /// In the order they are offered.
+    pub const ALL: [Kinds; 3] = [Kinds::Both, Kinds::Photos, Kinds::Videos];
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Kinds::Both => "both",
+            Kinds::Photos => "photos",
+            Kinds::Videos => "videos",
+        }
+    }
+
+    /// Whether a photo, or else a video, is listed.
+    pub fn show(self, video: bool) -> bool {
+        match self {
+            Kinds::Both => true,
+            Kinds::Photos => !video,
+            Kinds::Videos => video,
         }
     }
 }
@@ -467,14 +497,18 @@ impl Settings {
         self.save()
     }
 
-    /// Whether videos are left out of what is listed.
-    pub fn hide_videos(&self) -> bool {
-        // Absent until the user chooses: videos are shown.
-        self.file.boolean(GROUP, HIDE_VIDEOS).unwrap_or(false)
+    /// Whether photos, videos or both are listed.
+    pub fn shown_kinds(&self) -> Kinds {
+        // Absent until the user chooses: both are shown.
+        let written = self.file.string(GROUP, SHOWN_KINDS).ok();
+        Kinds::ALL
+            .into_iter()
+            .find(|kinds| Some(kinds.as_str()) == written.as_deref())
+            .unwrap_or(Kinds::Both)
     }
 
-    pub fn set_hide_videos(&self, hide: bool) -> Result<(), glib::Error> {
-        self.file.set_boolean(GROUP, HIDE_VIDEOS, hide);
+    pub fn set_shown_kinds(&self, kinds: Kinds) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, SHOWN_KINDS, kinds.as_str());
         self.save()
     }
 

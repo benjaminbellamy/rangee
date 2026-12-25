@@ -352,11 +352,12 @@ een kleine.
 
 - Foto’s worden getoond als een raster van afbeeldingen; een schuifregelaar
   rechtsonder bepaalt hun grootte.
-- Erboven verandert de eerste regel wat u ziet: met of zonder video’s, alle
-  gelijkende foto’s of alleen de beste, met of zonder de kwaliteit. De tweede
-  werkt op de geselecteerde foto’s: waardering, label, **Vergelijken**,
-  **Analyseren**, **Delen**, **Kopiëren**, **Verplaatsen**, **Openen met** en
-  de prullenbak. Een rechtsklik op een foto biedt hetzelfde.
+- Erboven verandert de eerste regel wat u ziet: foto’s, video’s of beide,
+  alle gelijkende foto’s of alleen de beste, met of zonder de kwaliteit. De
+  tweede werkt op de geselecteerde foto’s: waardering, label,
+  **Vergelijken**, **Analyseren**, **Delen**, **Kopiëren**, **Verplaatsen**,
+  **Openen met** en de prullenbak. Een rechtsklik op een foto biedt
+  hetzelfde.
 - Als u een foto aanwijst, ziet u de grootte, de datum, het album en
   wanneer de foto voor het laatst is geverifieerd.
 - Het vinkje rechtsonder op een foto selecteert die naast de al

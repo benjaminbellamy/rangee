@@ -350,11 +350,12 @@ photos s’ouvre aussi vite qu’un petit.
 
 - Les photos sont montrées en grille d’images ; un curseur, en bas à
   droite, règle leur taille.
-- Au-dessus, la première ligne change ce qui est vu : avec ou sans vidéos,
-  toutes les photos semblables ou seulement la meilleure, avec ou sans la
-  qualité. La seconde agit sur les photos sélectionnées : note, étiquette,
-  **Comparer**, **Analyser**, **Partager**, **Copier**, **Déplacer**, **Ouvrir
-  avec** et la corbeille. Un clic droit sur une photo propose la même chose.
+- Au-dessus, la première ligne change ce qui est vu : photos, vidéos ou les
+  deux, toutes les photos semblables ou seulement la meilleure, avec ou sans
+  la qualité. La seconde agit sur les photos sélectionnées : note,
+  étiquette, **Comparer**, **Analyser**, **Partager**, **Copier**,
+  **Déplacer**, **Ouvrir avec** et la corbeille. Un clic droit sur une photo
+  propose la même chose.
 - Pointer une photo indique sa taille, sa date, son album et quand elle a été
   vérifiée pour la dernière fois.
 - La coche en bas à droite d’une photo la sélectionne en plus de celles déjà

@@ -52,8 +52,8 @@ use crate::place::{Fold, Place, Section, branch_name, country_label, group_name}
 use crate::rating::{self, Giver};
 use crate::resume::{self, Unfinished};
 use crate::settings::{
-    COPY_SIZES, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, Sound, THEMES, THUMB_WIDTHS,
-    language_code,
+    COPY_SIZES, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, Sound, THEMES,
+    THUMB_WIDTHS, language_code,
 };
 use crate::tasks;
 
@@ -186,19 +186,26 @@ fn is_video(photo: &PhotoRow) -> bool {
 
 /// How many photos and videos are listed, in words: videos are only told
 /// when there are some, and photos when there are some or nothing else.
-/// Videos left out of the list are told as hidden.
-fn listed_contents(photos: u32, videos: u32, hidden: bool) -> String {
+/// Those left out of the list are told as hidden.
+fn listed_contents(photos: u32, videos: u32, shown: Kinds) -> String {
     let mut parts = Vec::new();
     if photos > 0 || videos == 0 {
-        parts.push(format!("{photos} {}", ngettext("photo", "photos", photos)));
+        parts.push(format!(
+            "{photos} {}",
+            if photos == 0 || shown.show(false) {
+                ngettext("photo", "photos", photos)
+            } else {
+                ngettext("photo hidden", "photos hidden", photos)
+            }
+        ));
     }
     if videos > 0 {
         parts.push(format!(
             "{videos} {}",
-            if hidden {
-                ngettext("video hidden", "videos hidden", videos)
-            } else {
+            if shown.show(true) {
                 ngettext("video", "videos", videos)
+            } else {
+                ngettext("video hidden", "videos hidden", videos)
             }
         ));
     }
@@ -1469,7 +1476,7 @@ fn album_holding(folders: &[AlbumTarget]) -> Option<&str> {
 
 /// A choice of what the page of photos shows: what it is about, its two
 /// ways by their names, whether the second is chosen, and what choosing says.
-type View = (String, [String; 2], bool, fn(bool) -> Message);
+type View = (String, Vec<String>, u32, fn(u32) -> Message);
 
 /// The photos being dragged from the grid: for each, the path of its album
 /// and its name.
@@ -5899,30 +5906,38 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     let views: [View; 3] = [
         (
-            tr("Whether the videos are shown among the photos"),
-            [tr("Photos and videos"), tr("Photos only")],
-            settings.hide_videos(),
-            Message::HideVideosChosen,
+            tr("Show the photos, the videos or both"),
+            vec![
+                tr("Photos and videos"),
+                tr("Photos only"),
+                tr("Videos only"),
+            ],
+            Kinds::ALL
+                .iter()
+                .position(|kinds| *kinds == settings.shown_kinds())
+                .unwrap_or_default() as u32,
+            |chosen| Message::KindsChosen(Kinds::ALL[chosen as usize]),
         ),
         (
             tr("Of the photos that look alike, show all or only the best"),
-            [tr("All look-alikes"), tr("Best of look-alikes")],
-            settings.fold_alike(),
-            Message::FoldAlikeChosen,
+            vec![tr("All look-alikes"), tr("Best of look-alikes")],
+            settings.fold_alike().into(),
+            |chosen| Message::FoldAlikeChosen(chosen == 1),
         ),
         (
             tr("Show on each photo what was measured of it, and its place among its look-alikes"),
-            [tr("Quality hidden"), tr("Quality shown")],
-            settings.quality_on_grid(),
-            Message::QualityOnGridChosen,
+            vec![tr("Quality hidden"), tr("Quality shown")],
+            settings.quality_on_grid().into(),
+            |chosen| Message::QualityOnGridChosen(chosen == 1),
         ),
     ];
-    for (tooltip, names, second, chosen) in views {
-        let list = gtk::DropDown::from_strings(&[&names[0], &names[1]]);
+    for (tooltip, names, now, chosen) in views {
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let list = gtk::DropDown::from_strings(&names);
         list.set_tooltip_text(Some(&tooltip));
-        list.set_selected(u32::from(second));
+        list.set_selected(now);
         let sender = sender.clone();
-        list.connect_selected_notify(move |list| post(&sender, chosen(list.selected() == 1)));
+        list.connect_selected_notify(move |list| post(&sender, chosen(list.selected())));
         seeing.append(&list);
     }
     let filter_panel = FilterPanel::new(&sender);
@@ -8214,8 +8229,8 @@ impl Ui {
                 }
                 self.show_current();
             }
-            Message::HideVideosChosen(hide) => {
-                if let Err(error) = self.settings.set_hide_videos(hide) {
+            Message::KindsChosen(kinds) => {
+                if let Err(error) = self.settings.set_shown_kinds(kinds) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.show_current();
@@ -13604,19 +13619,13 @@ impl Ui {
     fn fill_listed(&self, title: &str, mut photos: Vec<ListedPhoto>) {
         let by_day = photos.iter().any(|listed| listed.day.is_some());
         let all = photos.len();
-        let hidden = self.settings.hide_videos();
-        if hidden {
-            photos.retain(|listed| !is_video(&listed.photo));
-        }
-        let videos = if hidden {
-            all - photos.len()
-        } else {
-            photos
-                .iter()
-                .filter(|listed| is_video(&listed.photo))
-                .count()
-        };
-        let contents = listed_contents((all - videos) as u32, videos as u32, hidden);
+        let videos = photos
+            .iter()
+            .filter(|listed| is_video(&listed.photo))
+            .count();
+        let shown = self.settings.shown_kinds();
+        photos.retain(|listed| shown.show(is_video(&listed.photo)));
+        let contents = listed_contents((all - videos) as u32, videos as u32, shown);
         self.close_viewer();
         // The pictures read for the photos listed until now are dropped;
         // each album is read when the grid comes to show one of its photos.
@@ -18208,11 +18217,18 @@ mod tests {
 
     #[test]
     fn videos_are_counted_apart_from_photos() {
-        assert_eq!(listed_contents(0, 0, false), "0 photos");
-        assert_eq!(listed_contents(5, 0, true), "5 photos");
-        assert_eq!(listed_contents(5, 11, false), "5 photos, 11 videos");
-        assert_eq!(listed_contents(0, 1, false), "1 video");
-        assert_eq!(listed_contents(5, 11, true), "5 photos, 11 videos hidden");
+        for (photos, videos, shown, said) in [
+            (0, 0, Kinds::Both, "0 photos"),
+            (5, 0, Kinds::Photos, "5 photos"),
+            (5, 11, Kinds::Both, "5 photos, 11 videos"),
+            (0, 1, Kinds::Both, "1 video"),
+            (5, 11, Kinds::Photos, "5 photos, 11 videos hidden"),
+            (5, 11, Kinds::Videos, "5 photos hidden, 11 videos"),
+            (1, 0, Kinds::Videos, "1 photo hidden"),
+            (0, 0, Kinds::Videos, "0 photos"),
+        ] {
+            assert_eq!(listed_contents(photos, videos, shown), said);
+        }
     }
 
     #[test]

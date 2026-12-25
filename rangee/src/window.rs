@@ -367,7 +367,7 @@ gridview.photos > child:selected .photo-name { font-weight: bold; }
 /* Beside the tick that selects the photo, not under it. */
 .badge.verified-mark { margin-right: 36px; }
 .photo-tick { margin: 2px; }
-.reading { min-width: 48px; min-height: 48px; padding: 12px; border-radius: 999px; background-color: alpha(black, 0.6); color: white; }
+.reading { padding: 16px; border-radius: 12px; background-color: alpha(white, 0.8); }
 /* A text that grows with its lines, dressed as the fields of one line. */
 textview.field { background-color: alpha(currentColor, 0.1); border-radius: 9px; padding: 7px 9px; outline: 2px solid transparent; outline-offset: -2px; }
 textview.field > text { background: none; }
@@ -2624,7 +2624,7 @@ pub struct Ui {
     /// Says over the photo of the viewer which version of it is shown.
     viewer_version: gtk::Label,
     /// Turns while the photo of the viewer is read.
-    viewer_reading: adw::Spinner,
+    viewer_reading: gtk::DrawingArea,
     /// Over the photo of the viewer, when darktable keeps edit steps for
     /// it and no copy of it was exported.
     render_button: gtk::Button,
@@ -6328,10 +6328,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // Over the photo of the viewer when it has exported copies: which
     // version is shown.
     // Over the photo before, which stays until the one asked for is read.
-    let viewer_reading = adw::Spinner::new();
+    let viewer_reading = block_spinner(48);
     viewer_reading.add_css_class("reading");
     viewer_reading.set_halign(gtk::Align::Center);
-    viewer_reading.set_valign(gtk::Align::Center);
     viewer_reading.set_can_target(false);
     viewer_reading.set_visible(false);
     viewer.add_overlay(&viewer_reading);

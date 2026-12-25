@@ -368,6 +368,11 @@ gridview.photos > child:selected .photo-name { font-weight: bold; }
 .badge.verified-mark { margin-right: 36px; }
 .photo-tick { margin: 2px; }
 .reading { min-width: 48px; min-height: 48px; padding: 12px; border-radius: 999px; background-color: alpha(black, 0.6); color: white; }
+/* A text that grows with its lines, dressed as the fields of one line. */
+textview.field { background-color: alpha(currentColor, 0.1); border-radius: 9px; padding: 7px 9px; outline: 2px solid transparent; outline-offset: -2px; }
+textview.field > text { background: none; }
+.field-height { padding: 7px 9px; opacity: 0; }
+textview.field:focus-within { outline-color: alpha(@accent_color, 0.5); }
 checkbutton.photo-tick check { background-color: alpha(black, 0.6); box-shadow: inset 0 0 0 2px white; color: white; }
 checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .badge.stars { border-radius: 10px; padding: 2px 7px; }
@@ -12153,18 +12158,22 @@ impl Ui {
             let title = left_label(&name, Some("caption"));
             title.add_css_class("dim-label");
             line.append(&title);
-            let entry = gtk::Entry::new();
+            let entry = gtk::TextView::new();
+            entry.add_css_class("field");
+            entry.set_wrap_mode(gtk::WrapMode::WordChar);
+            entry.set_accepts_tab(false);
             entry.set_tooltip_text(Some(&tr(
                 "Type, then press Enter or click elsewhere: it is written on the selected photos",
             )));
             match &shown {
-                Some(shown) => entry.set_text(shown),
-                None => entry.set_placeholder_text(Some(&tr("Different values"))),
+                Some(shown) => entry.buffer().set_text(shown),
+                None => title.set_text(&format!("{name} — {}", tr("Different values"))),
             }
             let (sender, photos) = (self.sender.clone(), photos.clone());
             let shown = shown.unwrap_or_default();
-            let keep = move |entry: &gtk::Entry| {
-                let typed = entry.text();
+            let keep = move |entry: &gtk::TextView| {
+                let buffer = entry.buffer();
+                let typed = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
                 if typed.trim() != shown.trim() {
                     post(
                         &sender,
@@ -12175,7 +12184,20 @@ impl Ui {
                     );
                 }
             };
-            entry.connect_activate(keep.clone());
+            let keys = gtk::EventControllerKey::new();
+            // Before the field, which would start a new line.
+            keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+            let entered = keep.clone();
+            keys.connect_key_pressed(move |keys, key, _, _| {
+                if !matches!(key, gdk::Key::Return | gdk::Key::KP_Enter) {
+                    return glib::Propagation::Proceed;
+                }
+                if let Some(entry) = keys.widget().and_downcast::<gtk::TextView>() {
+                    entered(&entry);
+                }
+                glib::Propagation::Stop
+            });
+            entry.add_controller(keys);
             let leaving = gtk::EventControllerFocus::new();
             let left = entry.downgrade();
             leaving.connect_leave(move |_| {
@@ -12184,7 +12206,30 @@ impl Ui {
                 }
             });
             entry.add_controller(leaving);
-            line.append(&entry);
+            // As high as its text. The field itself tells its height too
+            // late, and is at times laid out with none: an unseen label
+            // under it, with the same text, gives the height.
+            let height = gtk::Label::new(None);
+            height.add_css_class("field-height");
+            height.set_wrap(true);
+            height.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+            height.set_xalign(0.0);
+            // A last empty line has no height of its own in a label.
+            let text_in = |buffer: &gtk::TextBuffer| {
+                let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+                format!("{text}\u{200b}")
+            };
+            height.set_text(&text_in(&entry.buffer()));
+            let grown = height.downgrade();
+            entry.buffer().connect_changed(move |buffer| {
+                if let Some(height) = grown.upgrade() {
+                    height.set_text(&text_in(buffer));
+                }
+            });
+            let field = gtk::Overlay::new();
+            field.set_child(Some(&height));
+            field.add_overlay(&entry);
+            line.append(&field);
             self.info_section("annotations").append(&line);
         };
         field(

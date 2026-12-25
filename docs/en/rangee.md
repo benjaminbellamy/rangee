@@ -371,7 +371,8 @@ bar: Space plays or pauses.
 The screen button, or F11, shows the photo alone on the whole screen; from
 the list, F11 opens the selected photo that way, and so does the screen icon
 at the top right of the photo under the pointer. The arrows and the star
-keys work there. F11 or Escape comes back to the window.
+keys work there; the hearts and the sparkles show for a moment when you
+press a star key. F11 or Escape comes back to the window.
 
 ### The right panel
 

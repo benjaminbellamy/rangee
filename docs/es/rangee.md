@@ -393,7 +393,9 @@ una barra de tiempo: Espacio lo reproduce o lo pone en pausa.
 El botón de pantalla, o F11, muestra la foto sola en toda la pantalla; desde
 la lista, F11 abre así la foto seleccionada, igual que el icono de pantalla
 arriba a la derecha de la foto que está bajo el puntero. Las flechas y las
-teclas de estrellas funcionan ahí. F11 o Escape vuelve a la ventana.
+teclas de estrellas funcionan ahí; los corazones y los destellos aparecen un
+momento cuando pulsas una tecla de estrellas. F11 o Escape vuelve a la
+ventana.
 
 ### El panel derecho
 

@@ -396,7 +396,8 @@ la riproduzione o la mette in pausa.
 Il pulsante dello schermo, o F11, mostra la foto da sola a tutto schermo;
 dall'elenco, F11 apre così la foto selezionata, come fa l'icona dello
 schermo in alto a destra sulla foto sotto il puntatore. Le frecce e i tasti
-delle stelle vi funzionano. F11 o Esc riporta alla finestra.
+delle stelle vi funzionano; i cuori e le scintille appaiono per un momento
+quando si preme un tasto delle stelle. F11 o Esc riporta alla finestra.
 
 ### Il pannello destro
 

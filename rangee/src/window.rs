@@ -408,6 +408,7 @@ box.badge image { -gtk-icon-size: 12px; }
 .viewer { background-color: black; }
 /* The photo alone. */
 .viewer.alone > .badge, .viewer.alone > button { opacity: 0; }
+.viewer.alone.rated > .badge.viewer-stars { opacity: 1; }
 .corner { min-width: 16px; min-height: 16px; padding: 0; }
 .corner image { -gtk-icon-size: 10px; }
 .tip-bulb { color: alpha(currentColor, 0.65); }
@@ -753,6 +754,9 @@ pub(crate) fn cover(thumbnail: &Thumbnail) -> Result<gdk::Texture, glib::Error> 
         .unwrap_or(square);
     Ok(texture_of(&upright))
 }
+
+/// How long a rating given on the whole screen is shown there.
+const RATING_SHOWN: Duration = Duration::from_secs(2);
 
 /// How long the blocks of a spinner take to pulse once round, in
 /// microseconds.
@@ -2661,6 +2665,9 @@ pub struct Ui {
     around_photo: Vec<gtk::Widget>,
     /// Those of them hidden now, to be shown again.
     hidden_around: RefCell<Vec<gtk::Widget>>,
+    /// How many times a rating was shown on the whole screen: only the last
+    /// one hides it again.
+    ratings_shown: Rc<Cell<u64>>,
     /// The table of the lenses in the settings.
     lens_lines: gtk::Box,
     /// What a copied image weighs, in the settings, and which choice is being
@@ -7537,6 +7544,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         info_panel,
         around_photo,
         hidden_around: RefCell::default(),
+        ratings_shown: Rc::default(),
         lens_lines,
         copy_weight,
         weighing: Arc::default(),
@@ -9052,6 +9060,7 @@ impl Ui {
                 });
                 self.show_compared();
                 self.show_selection_tools();
+                self.show_rating_awhile();
             }
             Message::ToggleLabel(label) => {
                 self.annotate_selected(|said| rangee_core::albums::Change {
@@ -16501,7 +16510,11 @@ impl Ui {
     /// Shows a photo in the viewer, in place of the list. An exported copy
     /// `may_change`; the file of the camera does not.
     fn view(&self, path: PathBuf, may_change: bool) {
-        self.state.borrow_mut().viewing = Some(path.clone());
+        let before = self.state.borrow_mut().viewing.replace(path.clone());
+        if before.as_ref() != Some(&path) {
+            // It was about the photo before.
+            self.viewer.remove_css_class("rated");
+        }
         self.zoom.reset();
         self.photo_stack.set_visible_child_name("viewer");
         self.viewer.grab_focus();
@@ -16757,6 +16770,22 @@ impl Ui {
         // film stops with it.
         self.picture.set_paintable(gdk::Paintable::NONE);
         self.film.set_file(gio::File::NONE);
+    }
+
+    /// Shows the rating over the photo for a moment: on the whole screen it
+    /// is hidden, and nothing would tell that the key was understood.
+    fn show_rating_awhile(&self) {
+        self.viewer.add_css_class("rated");
+        let round = self.ratings_shown.get() + 1;
+        self.ratings_shown.set(round);
+        let (viewer, last) = (self.viewer.downgrade(), self.ratings_shown.clone());
+        glib::timeout_add_local_once(RATING_SHOWN, move || {
+            if let Some(viewer) = viewer.upgrade()
+                && last.get() == round
+            {
+                viewer.remove_css_class("rated");
+            }
+        });
     }
 
     /// Hides all that is around the photo, or shows again what was hidden.

@@ -397,7 +397,8 @@ afspeelknop en een tijdbalk: Spatie speelt af of pauzeert.
 De schermknop, of F11, toont alleen de foto op het hele scherm; vanuit de
 lijst opent F11 zo de geselecteerde foto, net als het schermpictogram
 rechtsboven op de foto onder de aanwijzer. De pijlen en de sterrentoetsen
-werken daar. F11 of Escape gaat terug naar het venster.
+werken daar; de harten en de fonkelingen verschijnen even wanneer u op een
+sterrentoets drukt. F11 of Escape gaat terug naar het venster.
 
 ### Het rechterpaneel
 

@@ -409,8 +409,9 @@ pausiert es.
 Die Bildschirm-Schaltfläche oder F11 zeigt das Foto allein auf dem ganzen
 Bildschirm; aus der Liste öffnet F11 so das ausgewählte Foto, ebenso das
 Bildschirmsymbol oben rechts auf dem Foto unter dem Mauszeiger. Die Pfeile
-und die Sternetasten funktionieren dort. F11 oder Escape führt zum Fenster
-zurück.
+und die Sternetasten funktionieren dort; die Herzen und die Funken
+erscheinen kurz, wenn Sie eine Sternetaste drücken. F11 oder Escape führt
+zum Fenster zurück.
 
 ### Die rechte Seitenleiste
 

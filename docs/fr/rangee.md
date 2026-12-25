@@ -399,7 +399,9 @@ pause.
 Le bouton d’écran, ou F11, montre la photo seule sur tout l’écran ; depuis
 la liste, F11 ouvre ainsi la photo sélectionnée, de même que l’icône d’écran
 en haut à droite de la photo sous le pointeur. Les flèches et les touches
-d’étoiles y fonctionnent. F11 ou Échap revient à la fenêtre.
+d’étoiles y fonctionnent ; les cœurs et les étincelles apparaissent un
+instant quand vous appuyez sur une touche d’étoiles. F11 ou Échap revient à
+la fenêtre.
 
 ### Le panneau de droite
 

@@ -367,6 +367,7 @@ gridview.photos > child:selected .photo-name { font-weight: bold; }
 /* Beside the tick that selects the photo, not under it. */
 .badge.verified-mark { margin-right: 36px; }
 .photo-tick { margin: 2px; }
+.reading { min-width: 48px; min-height: 48px; padding: 12px; border-radius: 999px; background-color: alpha(black, 0.6); color: white; }
 checkbutton.photo-tick check { background-color: alpha(black, 0.6); box-shadow: inset 0 0 0 2px white; color: white; }
 checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .badge.stars { border-radius: 10px; padding: 2px 7px; }
@@ -2617,6 +2618,8 @@ pub struct Ui {
     exports: RefCell<HashMap<(String, String), Vec<String>>>,
     /// Says over the photo of the viewer which version of it is shown.
     viewer_version: gtk::Label,
+    /// Turns while the photo of the viewer is read.
+    viewer_reading: adw::Spinner,
     /// Over the photo of the viewer, when darktable keeps edit steps for
     /// it and no copy of it was exported.
     render_button: gtk::Button,
@@ -6319,6 +6322,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     viewer.add_overlay(&viewer_stars);
     // Over the photo of the viewer when it has exported copies: which
     // version is shown.
+    // Over the photo before, which stays until the one asked for is read.
+    let viewer_reading = adw::Spinner::new();
+    viewer_reading.add_css_class("reading");
+    viewer_reading.set_halign(gtk::Align::Center);
+    viewer_reading.set_valign(gtk::Align::Center);
+    viewer_reading.set_can_target(false);
+    viewer_reading.set_visible(false);
+    viewer.add_overlay(&viewer_reading);
     let viewer_version = gtk::Label::new(None);
     viewer_version.add_css_class("badge");
     viewer_version.set_halign(gtk::Align::Start);
@@ -7482,6 +7493,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         other_sidecars: RefCell::default(),
         exports: RefCell::default(),
         viewer_version,
+        viewer_reading,
         render_button,
         darktable: std::cell::OnceCell::new(),
         thumb_style,
@@ -9406,6 +9418,7 @@ impl Ui {
                 // Only the photo still wanted is shown: an earlier one may
                 // finish decoding after the user moved on.
                 if self.state.borrow().viewing.as_ref() == Some(&path) {
+                    self.viewer_reading.set_visible(false);
                     match result {
                         Ok(photo) => self.picture.set_paintable(Some(&photo)),
                         Err(error) => self.say(&format!("{}: {error}", path.display())),
@@ -16401,6 +16414,7 @@ impl Ui {
         self.zoom.reset();
         self.photo_stack.set_visible_child_name("viewer");
         self.viewer.grab_focus();
+        self.viewer_reading.set_visible(!is_film(&path));
         if is_film(&path) {
             self.picture.set_paintable(gdk::Paintable::NONE);
             self.film.set_file(Some(&gio::File::for_path(&path)));
@@ -16639,6 +16653,7 @@ impl Ui {
 
     fn close_viewer(&self) {
         self.state.borrow_mut().viewing = None;
+        self.viewer_reading.set_visible(false);
         self.compare.clear();
         self.photo_stack.set_visible_child_name("list");
         // A decoded photo is large: it is not kept once out of sight. A

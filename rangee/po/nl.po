@@ -122,11 +122,17 @@ msgstr "Deze gezichten een naam geven"
 msgid "no picture came out of this film"
 msgstr "uit deze film kon geen beeld worden gehaald"
 
+msgid "Show or hide what is under it"
+msgstr "Tonen of verbergen wat eronder staat"
+
+msgid "Show the photos with these keywords"
+msgstr "De foto’s met deze trefwoorden tonen"
+
 msgid "Filter"
 msgstr "Filteren"
 
-msgid "Show only some photos of this page, by rating, label, camera or person"
-msgstr "Alleen bepaalde foto’s van deze pagina tonen, op waardering, label, camera of persoon"
+msgid "Show only some photos of this page, by rating, label, camera, lens, keyword or person"
+msgstr "Alleen bepaalde foto’s van deze pagina tonen, op waardering, label, camera, objectief, trefwoord of persoon"
 
 msgid "Clear the filter"
 msgstr "Filter wissen"
@@ -143,11 +149,20 @@ msgstr "Onbekende camera"
 msgid "Show the photos taken with this camera"
 msgstr "De foto’s tonen die met deze camera zijn gemaakt"
 
+msgid "Lens"
+msgstr "Objectief"
+
+msgid "Unknown lens"
+msgstr "Onbekend objectief"
+
+msgid "Show the photos taken with this lens"
+msgstr "De foto’s tonen die met dit objectief zijn gemaakt"
+
+msgid "Keywords"
+msgstr "Trefwoorden"
+
 msgid "Person"
 msgstr "Persoon"
-
-msgid "Your rating"
-msgstr "Uw waardering"
 
 msgid "Any"
 msgstr "Alle"
@@ -163,6 +178,21 @@ msgstr "Foto’s die u niet hebt gewaardeerd"
 
 msgid "Photos you gave five cameras"
 msgstr "Foto’s die u vijf camera’s hebt gegeven"
+
+msgid "Your rating"
+msgstr "Uw waardering"
+
+msgid "Whatever the rating by rangée"
+msgstr "Wat de waardering door rangée ook is"
+
+msgid "Photos rangée has not rated"
+msgstr "Foto’s die rangée niet heeft gewaardeerd"
+
+msgid "Photos rangée gave five sparkles"
+msgstr "Foto’s die van rangée vijf fonkelingen kregen"
+
+msgid "Rating by rangée"
+msgstr "Waardering door rangée"
 
 msgid "Colour label"
 msgstr "Kleurlabel"
@@ -305,9 +335,6 @@ msgstr "Gemaakt"
 msgid "Size on the drive"
 msgstr "Grootte op de schijf"
 
-msgid "Rating by rangée"
-msgstr "Waardering door rangée"
-
 msgid "Albums"
 msgstr "Albums"
 
@@ -340,9 +367,6 @@ msgstr "Landkaart"
 
 msgid "Timeline"
 msgstr "Tijdlijn"
-
-msgid "Keywords"
-msgstr "Trefwoorden"
 
 msgid "Search"
 msgstr "Zoeken"
@@ -1001,9 +1025,6 @@ msgstr "Gezichten vastleggen"
 msgid "Renaming a person"
 msgstr "Een persoon hernoemen"
 
-msgid "Unknown lens"
-msgstr "Onbekend objectief"
-
 msgid "Can borrow"
 msgstr "Kunnen lenen"
 
@@ -1216,9 +1237,6 @@ msgstr "Geflitst"
 
 msgid "Not fired"
 msgstr "Niet geflitst"
-
-msgid "Lens"
-msgstr "Objectief"
 
 msgid "Focal length"
 msgstr "Brandpuntsafstand"
@@ -2775,6 +2793,11 @@ msgid "Photos you gave {} camera or more"
 msgid_plural "Photos you gave {} cameras or more"
 msgstr[0] "Foto’s die u minstens {} camera hebt gegeven"
 msgstr[1] "Foto’s die u minstens {} camera’s hebt gegeven"
+
+msgid "Photos rangée gave {} sparkle or more"
+msgid_plural "Photos rangée gave {} sparkles or more"
+msgstr[0] "Foto’s die van rangée {} fonkeling of meer kregen"
+msgstr[1] "Foto’s die van rangée {} fonkelingen of meer kregen"
 
 msgid "part could not be read"
 msgid_plural "parts could not be read"

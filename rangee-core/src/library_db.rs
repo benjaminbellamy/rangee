@@ -2671,6 +2671,15 @@ impl Library {
         )
     }
 
+    /// The lens each photo that says so was taken with: the relative path of
+    /// the album, the name of the photo, then the lens.
+    pub fn lens_of_photos(&self) -> Result<Vec<(String, String, String)>> {
+        self.photos_with_a_name(
+            "SELECT a.path, h.stem, h.lens FROM how_taken h
+             JOIN albums a ON a.id = h.album_id WHERE h.lens IS NOT NULL",
+        )
+    }
+
     /// Who was named on the photos: the relative path of the album, the
     /// name of the photo, then that of the person, one line for each.
     pub fn people_of_photos(&self) -> Result<Vec<(String, String, String)>> {

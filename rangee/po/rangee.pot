@@ -116,10 +116,16 @@ msgstr ""
 msgid "no picture came out of this film"
 msgstr ""
 
+msgid "Show or hide what is under it"
+msgstr ""
+
+msgid "Show the photos with these keywords"
+msgstr ""
+
 msgid "Filter"
 msgstr ""
 
-msgid "Show only some photos of this page, by rating, label, camera or person"
+msgid "Show only some photos of this page, by rating, label, camera, lens, keyword or person"
 msgstr ""
 
 msgid "Clear the filter"
@@ -137,10 +143,19 @@ msgstr ""
 msgid "Show the photos taken with this camera"
 msgstr ""
 
-msgid "Person"
+msgid "Lens"
 msgstr ""
 
-msgid "Your rating"
+msgid "Unknown lens"
+msgstr ""
+
+msgid "Show the photos taken with this lens"
+msgstr ""
+
+msgid "Keywords"
+msgstr ""
+
+msgid "Person"
 msgstr ""
 
 msgid "Any"
@@ -156,6 +171,21 @@ msgid "Photos you have not rated"
 msgstr ""
 
 msgid "Photos you gave five cameras"
+msgstr ""
+
+msgid "Your rating"
+msgstr ""
+
+msgid "Whatever the rating by rangée"
+msgstr ""
+
+msgid "Photos rangée has not rated"
+msgstr ""
+
+msgid "Photos rangée gave five sparkles"
+msgstr ""
+
+msgid "Rating by rangée"
 msgstr ""
 
 msgid "Colour label"
@@ -299,9 +329,6 @@ msgstr ""
 msgid "Size on the drive"
 msgstr ""
 
-msgid "Rating by rangée"
-msgstr ""
-
 msgid "Albums"
 msgstr ""
 
@@ -333,9 +360,6 @@ msgid "Map"
 msgstr ""
 
 msgid "Timeline"
-msgstr ""
-
-msgid "Keywords"
 msgstr ""
 
 msgid "Search"
@@ -995,9 +1019,6 @@ msgstr ""
 msgid "Renaming a person"
 msgstr ""
 
-msgid "Unknown lens"
-msgstr ""
-
 msgid "Can borrow"
 msgstr ""
 
@@ -1209,9 +1230,6 @@ msgid "Fired"
 msgstr ""
 
 msgid "Not fired"
-msgstr ""
-
-msgid "Lens"
 msgstr ""
 
 msgid "Focal length"
@@ -2767,6 +2785,11 @@ msgstr[1] ""
 
 msgid "Photos you gave {} camera or more"
 msgid_plural "Photos you gave {} cameras or more"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Photos rangée gave {} sparkle or more"
+msgid_plural "Photos rangée gave {} sparkles or more"
 msgstr[0] ""
 msgstr[1] ""
 

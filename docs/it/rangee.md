@@ -345,11 +345,16 @@ di foto si apre velocemente quanto una piccola.
 
 **Filtra**, sulla prima riga sopra le foto, mostra solo alcune foto della
 pagina: per la tua valutazione (tante fotocamere o più, o nessuna), per
-etichetta colore, per fotocamera e per persona. Le fotocamere e le persone
-proposte sono quelle della pagina.
+quella di rangée (tante scintille), per etichetta colore, fotocamera,
+obiettivo, parola chiave e persona. Viene proposto ciò che hanno le foto
+della pagina.
 
 - Una foto deve soddisfare ogni tipo di cosa richiesta. Di più etichette,
-  fotocamere o persone, ne basta una.
+  fotocamere, obiettivi, parole chiave o persone, ne basta uno.
+- Le parole chiave formano un albero, come nel pannello di sinistra. Una
+  freccia apre un ramo o un gruppo; la sua casella seleziona tutte le parole
+  chiave che ci sono sotto, e mostra un trattino quando solo alcune sono
+  selezionate.
 - Il titolo dice quante foto sono mostrate, come «12 di 340 foto». **Togli
   il filtro** le mostra di nuovo tutte; lo fa anche andare a un'altra pagina.
 - Una foto che valuti o etichetti con il filtro attivo resta lì finché non

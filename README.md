@@ -75,7 +75,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Browses by folder, album, date, place, keyword, person, camera and lens,
   with a map and a search field.
 - Moves photos from an album to another, or to a new one, and can undo it.
-- Filters the photos of a page by rating, label, camera or person.
+- Filters the photos of a page by rating, label, camera, lens, keyword or
+  person.
 - Marks videos, plays them, and finds or hides them.
 - Lets you rate photos with one click, from one to five cameras, and give
   them colour labels, titles, captions and keywords.

@@ -322,12 +322,15 @@ one.
 ### Filtering a page
 
 **Filter**, on the first line above the photos, shows only some photos of
-the page: by your rating (so many cameras or more, or none), by colour
-label, by camera and by person. The cameras and people offered are those of
-the page.
+the page: by your rating (so many cameras or more, or none), by rangée's (so
+many sparkles), by colour label, camera, lens, keyword and person. What is
+offered is what the photos of the page have.
 
 - A photo must match each kind of thing you ask for. Of several labels,
-  cameras or people, one is enough.
+  cameras, lenses, keywords or people, one is enough.
+- Keywords are a tree, as in the left panel. An arrow opens a branch or a
+  group; its box ticks all the keywords under it, and shows a dash when only
+  some are ticked.
 - The title tells how many photos are shown, such as "12 of 340 photos".
   **Clear the filter** shows them all again; so does going to another page.
 - A photo you rate or label while the filter is on stays there until you

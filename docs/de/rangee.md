@@ -357,11 +357,15 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 
 **Filtern**, in der ersten Zeile über den Fotos, zeigt nur bestimmte Fotos
 der Seite: nach Ihrer Bewertung (so viele Kameras oder mehr, oder keine),
-nach Farbmarkierung, nach Kamera und nach Person. Angeboten werden die
-Kameras und Personen der Seite.
+nach der von rangée (so viele Funken), nach Farbmarkierung, Kamera,
+Objektiv, Stichwort und Person. Angeboten wird, was die Fotos der Seite
+haben.
 
-- Ein Foto muss jeder Art von Angabe entsprechen. Von mehreren
-  Markierungen, Kameras oder Personen genügt eine.
+- Ein Foto muss jeder Art von Angabe entsprechen. Von mehreren Markierungen,
+  Kameras, Objektiven, Stichwörtern oder Personen genügt eines.
+- Die Stichwörter bilden einen Baum, wie in der linken Seitenleiste. Ein
+  Pfeil öffnet einen Zweig oder eine Gruppe; das Kästchen wählt alle
+  Stichwörter darunter und zeigt einen Strich, wenn nur einige gewählt sind.
 - Der Titel sagt, wie viele Fotos gezeigt werden, etwa „12 von 340 Fotos“.
   **Filter aufheben** zeigt wieder alle; der Wechsel zu einer anderen Seite
   ebenso.

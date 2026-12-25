@@ -345,11 +345,15 @@ photos s’ouvre aussi vite qu’un petit.
 
 **Filtrer**, sur la première ligne au-dessus des photos, ne montre que
 certaines photos de la page : par votre note (tant d’appareils ou plus, ou
-aucune), par étiquette de couleur, par appareil et par personne. Les
-appareils et les personnes proposés sont ceux de la page.
+aucune), par celle de rangée (tant d’étincelles), par étiquette de couleur,
+appareil, objectif, mot-clé et personne. Ce qui est proposé est ce qu’ont
+les photos de la page.
 
 - Une photo doit répondre à chaque sorte de chose demandée. De plusieurs
-  étiquettes, appareils ou personnes, un seul suffit.
+  étiquettes, appareils, objectifs, mots-clés ou personnes, un seul suffit.
+- Les mots-clés forment un arbre, comme dans le panneau de gauche. Une
+  flèche ouvre une branche ou un groupe ; sa case coche tous les mots-clés
+  qui sont dessous, et montre un tiret quand certains seulement sont cochés.
 - Le titre dit combien de photos sont affichées, comme « 12 sur 340
   photos ». **Enlever le filtre** les montre toutes de nouveau ; aller à une
   autre page aussi.

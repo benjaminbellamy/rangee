@@ -4892,6 +4892,17 @@ fn photos_are_found_by_what_took_them_and_cameras_are_counted() {
             ]
             .map(|(stem, camera)| (stem.to_string(), camera.to_string()))
         );
+        let with_lens: Vec<(String, String)> = library
+            .lens_of_photos()
+            .unwrap()
+            .into_iter()
+            .map(|(_, stem, lens)| (stem, lens))
+            .collect();
+        assert_eq!(
+            with_lens,
+            [("A", "XF23mmF2 R WR"), ("B", "XF35mmF1.4 R")]
+                .map(|(stem, lens)| (stem.to_string(), lens.to_string()))
+        );
         assert_eq!(found(library, "iso:200"), ["A"]);
         assert_eq!(found(library, "iso:200+"), ["A", "B"]);
         assert_eq!(found(library, "iso:0-200"), ["A", "C"]);

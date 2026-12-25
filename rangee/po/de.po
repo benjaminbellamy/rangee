@@ -122,11 +122,17 @@ msgstr "Diese Gesichter benennen"
 msgid "no picture came out of this film"
 msgstr "aus diesem Film ließ sich kein Bild gewinnen"
 
+msgid "Show or hide what is under it"
+msgstr "Zeigen oder verbergen, was darunter steht"
+
+msgid "Show the photos with these keywords"
+msgstr "Die Fotos mit diesen Stichwörtern zeigen"
+
 msgid "Filter"
 msgstr "Filtern"
 
-msgid "Show only some photos of this page, by rating, label, camera or person"
-msgstr "Nur bestimmte Fotos dieser Seite zeigen, nach Bewertung, Markierung, Kamera oder Person"
+msgid "Show only some photos of this page, by rating, label, camera, lens, keyword or person"
+msgstr "Nur bestimmte Fotos dieser Seite zeigen, nach Bewertung, Markierung, Kamera, Objektiv, Stichwort oder Person"
 
 msgid "Clear the filter"
 msgstr "Filter aufheben"
@@ -143,11 +149,20 @@ msgstr "Unbekannte Kamera"
 msgid "Show the photos taken with this camera"
 msgstr "Die mit dieser Kamera aufgenommenen Fotos zeigen"
 
+msgid "Lens"
+msgstr "Objektiv"
+
+msgid "Unknown lens"
+msgstr "Unbekanntes Objektiv"
+
+msgid "Show the photos taken with this lens"
+msgstr "Die mit diesem Objektiv aufgenommenen Fotos zeigen"
+
+msgid "Keywords"
+msgstr "Stichwörter"
+
 msgid "Person"
 msgstr "Person"
-
-msgid "Your rating"
-msgstr "Ihre Bewertung"
 
 msgid "Any"
 msgstr "Alle"
@@ -163,6 +178,21 @@ msgstr "Fotos, die Sie nicht bewertet haben"
 
 msgid "Photos you gave five cameras"
 msgstr "Fotos, denen Sie fünf Kameras gegeben haben"
+
+msgid "Your rating"
+msgstr "Ihre Bewertung"
+
+msgid "Whatever the rating by rangée"
+msgstr "Egal, wie rangée bewertet"
+
+msgid "Photos rangée has not rated"
+msgstr "Fotos, die rangée nicht bewertet hat"
+
+msgid "Photos rangée gave five sparkles"
+msgstr "Fotos, denen rangée fünf Funken gab"
+
+msgid "Rating by rangée"
+msgstr "Bewertung durch rangée"
 
 msgid "Colour label"
 msgstr "Farbmarkierung"
@@ -305,9 +335,6 @@ msgstr "Aufgenommen"
 msgid "Size on the drive"
 msgstr "Größe auf dem Laufwerk"
 
-msgid "Rating by rangée"
-msgstr "Bewertung durch rangée"
-
 msgid "Albums"
 msgstr "Alben"
 
@@ -340,9 +367,6 @@ msgstr "Karte"
 
 msgid "Timeline"
 msgstr "Zeitleiste"
-
-msgid "Keywords"
-msgstr "Stichwörter"
 
 msgid "Search"
 msgstr "Suche"
@@ -1001,9 +1025,6 @@ msgstr "Speichern der Gesichter"
 msgid "Renaming a person"
 msgstr "Umbenennen einer Person"
 
-msgid "Unknown lens"
-msgstr "Unbekanntes Objektiv"
-
 msgid "Can borrow"
 msgstr "Übernahme möglich"
 
@@ -1216,9 +1237,6 @@ msgstr "Ausgelöst"
 
 msgid "Not fired"
 msgstr "Nicht ausgelöst"
-
-msgid "Lens"
-msgstr "Objektiv"
 
 msgid "Focal length"
 msgstr "Brennweite"
@@ -2775,6 +2793,11 @@ msgid "Photos you gave {} camera or more"
 msgid_plural "Photos you gave {} cameras or more"
 msgstr[0] "Fotos, denen Sie mindestens {} Kamera gegeben haben"
 msgstr[1] "Fotos, denen Sie mindestens {} Kameras gegeben haben"
+
+msgid "Photos rangée gave {} sparkle or more"
+msgid_plural "Photos rangée gave {} sparkles or more"
+msgstr[0] "Fotos, denen rangée {} Funken oder mehr gab"
+msgstr[1] "Fotos, denen rangée {} Funken oder mehr gab"
 
 msgid "part could not be read"
 msgid_plural "parts could not be read"

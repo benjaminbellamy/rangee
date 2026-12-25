@@ -347,11 +347,14 @@ een kleine.
 
 **Filteren**, op de eerste regel boven de foto’s, toont alleen bepaalde
 foto’s van de pagina: op uw waardering (zoveel camera’s of meer, of geen),
-op kleurlabel, op camera en op persoon. De aangeboden camera’s en personen
-zijn die van de pagina.
+op die van rangée (zoveel fonkelingen), op kleurlabel, camera, objectief,
+trefwoord en persoon. Aangeboden wordt wat de foto’s van de pagina hebben.
 
 - Een foto moet aan elk gevraagd soort ding voldoen. Van meerdere labels,
-  camera’s of personen is één genoeg.
+  camera’s, objectieven, trefwoorden of personen is één genoeg.
+- De trefwoorden vormen een boom, zoals in het linkerpaneel. Een pijl opent
+  een tak of een groep; het vakje vinkt alle trefwoorden eronder aan, en
+  toont een streepje als er maar enkele zijn aangevinkt.
 - De titel zegt hoeveel foto’s worden getoond, zoals ‘12 van 340 foto’s’.
   **Filter wissen** toont ze allemaal weer; naar een andere pagina gaan ook.
 - Een foto die u waardeert of labelt terwijl het filter aan staat, blijft

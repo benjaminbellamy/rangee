@@ -343,11 +343,14 @@ de miles de fotos se abre tan rápido como una pequeña.
 
 **Filtrar**, en la primera línea encima de las fotos, muestra solo algunas
 fotos de la página: por tu puntuación (tantas cámaras o más, o ninguna), por
-etiqueta de color, por cámara y por persona. Las cámaras y personas
-propuestas son las de la página.
+la de rangée (tantos destellos), por etiqueta de color, cámara, objetivo,
+palabra clave y persona. Se propone lo que tienen las fotos de la página.
 
 - Una foto debe cumplir cada tipo de cosa que pides. De varias etiquetas,
-  cámaras o personas, basta una.
+  cámaras, objetivos, palabras clave o personas, basta uno.
+- Las palabras clave forman un árbol, como en el panel izquierdo. Una flecha
+  abre una rama o un grupo; su casilla marca todas las palabras clave que
+  hay debajo, y muestra un guion cuando solo algunas están marcadas.
 - El título dice cuántas fotos se muestran, como «12 de 340 fotos».
   **Quitar el filtro** las muestra todas de nuevo; ir a otra página también.
 - Una foto que puntúas o etiquetas con el filtro puesto sigue ahí hasta que

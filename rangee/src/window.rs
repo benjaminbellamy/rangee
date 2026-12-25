@@ -3,7 +3,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::cmp::Reverse;
-use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -17,7 +17,7 @@ use gtk::{gdk, gdk_pixbuf, gio, glib};
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
-use rangee_core::filter::Filter;
+use rangee_core::filter::{Filter, Told, one_case};
 use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
 use rangee_core::groups::{ShootingGroup, borrow_positions, group_by_event};
@@ -42,7 +42,7 @@ use rangee_core::xmp::{Annotations, Label, MOST_STARS};
 use crate::best_pictures::{BestPhoto, best_pictures};
 use crate::bring_window;
 use crate::button_face::{self, FACES};
-use crate::filter_panel::{FilterPanel, Offered};
+use crate::filter_panel::{Branching, FilterPanel, Offered};
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
@@ -335,6 +335,8 @@ button.card-press:hover { background-color: alpha(currentColor, 0.04); }
 .navigation-sidebar button.fold, .folder-tree button.fold { min-width: 16px; min-height: 0; padding: 0; }
 .tip { background-color: alpha(currentColor, 0.07); border-radius: 12px; padding: 12px 16px; }
 .bottom-bar { background-color: alpha(currentColor, 0.09); }
+button.tree-arrow { padding: 0; min-height: 20px; min-width: 20px; }
+button.tree-arrow:checked:not(:hover) { background: none; }
 button.best-photo { padding: 0; min-height: 0; min-width: 0; border-radius: 4px; }
 button.importing { color: @accent_color; }
 .import-ring { color: @accent_bg_color; }
@@ -3189,6 +3191,38 @@ fn keyword_lines(
         }));
     }
     lines
+}
+
+/// The keywords of photos as the tree the filter offers.
+fn keywords_offered<'a>(
+    said: impl Iterator<Item = &'a Annotations>,
+    tree: &KeywordTree,
+) -> Vec<Branching> {
+    let words: BTreeMap<String, &String> = said
+        .flat_map(|said| &said.keywords)
+        .map(|word| (one_case(word), word))
+        .collect();
+    let words: Vec<(String, u64)> = words.into_values().map(|word| (word.clone(), 0)).collect();
+    branching(&keyword_lines(&words, tree, &HashMap::new()), 0)
+}
+
+/// The lines of a tree that are `level` deep, each with those under it.
+fn branching(lines: &[Line], level: i32) -> Vec<Branching> {
+    lines
+        .chunk_by(|_, next| next.indent > level)
+        .map(|chunk| {
+            let under = branching(&chunk[1..], level + 1);
+            let words = match &chunk[0].place {
+                Some(Place::Keyword(word)) => BTreeSet::from([one_case(word)]),
+                _ => under.iter().flat_map(|line| line.words.clone()).collect(),
+            };
+            Branching {
+                name: chunk[0].label.clone(),
+                words,
+                under,
+            }
+        })
+        .collect()
 }
 
 /// The name and the count in a label that `people_lines` wrote for
@@ -13438,6 +13472,21 @@ impl Ui {
             .into_iter()
             .map(|(album, stem, said)| ((album, stem.to_lowercase()), said))
             .collect();
+        let own_stars = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.automatic_stars()),
+            None => Vec::new(),
+        };
+        *self.own_stars.borrow_mut() = own_stars
+            .into_iter()
+            .map(|(album, stem, stars)| ((album, stem.to_lowercase()), stars))
+            .collect();
+        {
+            // 0 for the photos not processed yet; a video never is.
+            let mut own_stars = self.own_stars.borrow_mut();
+            for listed in photos.iter().filter(|listed| !is_video(&listed.photo)) {
+                own_stars.entry(picture_key(&listed.photo)).or_insert(0);
+            }
+        }
         let (filtering, shown) = self.filter(&mut photos);
         let contents = if filtering {
             tr("{shown} of {all}")
@@ -13454,21 +13503,6 @@ impl Ui {
         });
         if by_day {
             tell_days(&mut photos);
-        }
-        let own_stars = match self.state.borrow().library.as_ref() {
-            Some(library) => self.checked(library.automatic_stars()),
-            None => Vec::new(),
-        };
-        *self.own_stars.borrow_mut() = own_stars
-            .into_iter()
-            .map(|(album, stem, stars)| ((album, stem.to_lowercase()), stars))
-            .collect();
-        {
-            // 0 for the photos not processed yet; a video never is.
-            let mut own_stars = self.own_stars.borrow_mut();
-            for listed in photos.iter().filter(|listed| !is_video(&listed.photo)) {
-                own_stars.entry(picture_key(&listed.photo)).or_insert(0);
-            }
         }
         let albums: HashSet<&str> = photos
             .iter()
@@ -13572,17 +13606,29 @@ impl Ui {
     /// shows in its panel what can be asked for there. Tells whether a
     /// filter is on, and what is known of the photos left.
     fn filter(&self, photos: &mut Vec<ListedPhoto>) -> (bool, Vec<Shown>) {
-        let (camera_of, people_of) = match self.state.borrow().library.as_ref() {
+        let (camera_of, lens_of, people_of) = match self.state.borrow().library.as_ref() {
             Some(library) => (
                 self.checked(library.camera_of_photos()),
+                self.checked(library.lens_of_photos()),
                 self.checked(library.people_of_photos()),
             ),
-            None => (Vec::new(), Vec::new()),
+            None => Default::default(),
         };
-        let camera_of: HashMap<(String, String), String> = camera_of
-            .into_iter()
-            .map(|(album, stem, camera)| ((album, stem.to_lowercase()), camera))
-            .collect();
+        let by_photo = |named: Vec<(String, String, String)>| -> HashMap<(String, String), String> {
+            named
+                .into_iter()
+                .map(|(album, stem, name)| ((album, stem.to_lowercase()), name))
+                .collect()
+        };
+        let (camera_of, lens_of) = (by_photo(camera_of), by_photo(lens_of));
+        let tree = self.keyword_tree();
+        let (said, nothing) = (self.said.borrow(), Annotations::default());
+        let keywords = keywords_offered(
+            photos
+                .iter()
+                .filter_map(|listed| said.get(&picture_key(&listed.photo))),
+            &tree,
+        );
         let mut named: HashMap<(String, String), Vec<String>> = HashMap::new();
         for (album, stem, person) in people_of {
             named
@@ -13598,35 +13644,46 @@ impl Ui {
             state.filter = Filter::default();
             state.let_through.clear();
         }
-        let (mut cameras, mut people) = (HashSet::new(), HashSet::new());
+        let (mut cameras, mut lenses) = (HashSet::new(), HashSet::new());
+        let mut people = HashSet::new();
         for listed in photos.iter() {
             let key = picture_key(&listed.photo);
             cameras.insert(camera_of.get(&key).cloned());
+            lenses.insert(lens_of.get(&key).cloned());
             people.extend(named.get(&key).into_iter().flatten().cloned());
         }
         let mut offered = Offered {
             cameras: cameras.into_iter().collect(),
+            lenses: lenses.into_iter().collect(),
+            keywords,
             people: people.into_iter().collect(),
         };
         // Photos that do not say what took them come last.
         offered
             .cameras
             .sort_by_key(|camera| (camera.is_none(), camera.clone()));
+        offered.lenses.sort_by_key(|lens| {
+            (
+                lens.is_none(),
+                lens.as_ref().map(|name| name.to_lowercase()),
+            )
+        });
         offered.people.sort_by_key(|name| name.to_lowercase());
         self.filter_panel.show(offered, &state.filter);
         let on = !state.filter.is_empty();
-        let (said, nothing) = (self.said.borrow(), Annotations::default());
         photos.retain(|listed| {
             if !on {
                 return true;
             }
             let key = picture_key(&listed.photo);
             let kept = state.let_through.contains(&key)
-                || state.filter.keeps(
-                    said.get(&key).unwrap_or(&nothing),
-                    camera_of.get(&key).map(String::as_str),
-                    named.get(&key).map_or(&[], Vec::as_slice),
-                );
+                || state.filter.keeps(&Told {
+                    said: said.get(&key).unwrap_or(&nothing),
+                    own_stars: self.own_stars_of(&key),
+                    camera: camera_of.get(&key).map(String::as_str),
+                    lens: lens_of.get(&key).map(String::as_str),
+                    people: named.get(&key).map_or(&[], Vec::as_slice),
+                });
             if kept {
                 state.let_through.insert(key);
             }
@@ -18197,6 +18254,43 @@ mod tests {
         assert!(said.contains("111") && said.contains("49"), "{said}");
         assert!(!room_said(gigabytes(111), gigabytes(111)).1);
         assert!(!room_said(gigabytes(111), 0).1);
+    }
+
+    #[test]
+    fn the_filter_offers_the_keywords_of_the_page_as_a_tree() {
+        let mut tree = KeywordTree::default();
+        tree.put("chair", Branch::Object, "Furniture", false);
+        tree.put("umbrella", Branch::Object, "", false);
+        tree.put("sea", Branch::Nature, "", false);
+        let said = |words: &[&str]| Annotations {
+            keywords: words.iter().map(|word| word.to_string()).collect(),
+            ..Annotations::default()
+        };
+        let offered = keywords_offered(
+            [said(&["Chair", "umbrella"]), said(&["chair"])].iter(),
+            &tree,
+        );
+        let line = |name: &str, words: &[&str], under| Branching {
+            name: name.to_string(),
+            words: words.iter().map(|word| word.to_string()).collect(),
+            under,
+        };
+        // Nothing of what only other pages have.
+        assert_eq!(
+            offered,
+            [line(
+                "Object",
+                &["chair", "umbrella"],
+                vec![
+                    line(
+                        "Furniture",
+                        &["chair"],
+                        vec![line("chair", &["chair"], Vec::new())]
+                    ),
+                    line("umbrella", &["umbrella"], Vec::new()),
+                ]
+            )]
+        );
     }
 
     #[test]

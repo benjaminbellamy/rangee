@@ -1,25 +1,53 @@
 //! Which photos of a page are shown: those of a rating, of a colour label,
-//! of a camera or of a person. Nothing is changed of the others.
+//! of a camera, of a lens, of a keyword or of a person. Nothing is changed
+//! of the others.
+
+use std::collections::BTreeSet;
 
 use crate::xmp::{Annotations, Label};
 
-/// The rating the user gave.
+/// A rating, the one the user gave or rangée's own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Rated {
     Not,
     AtLeast(u8),
 }
 
+impl Rated {
+    fn is(self, stars: u8) -> bool {
+        match self {
+            Rated::Not => stars == 0,
+            Rated::AtLeast(least) => stars >= least,
+        }
+    }
+}
+
+/// What is known of a photo that a filter may ask for.
+#[derive(Debug, Clone, Copy)]
+pub struct Told<'a> {
+    pub said: &'a Annotations,
+    /// The stars rangée gives it; 0 for one it has not measured.
+    pub own_stars: u8,
+    pub camera: Option<&'a str>,
+    pub lens: Option<&'a str>,
+    pub people: &'a [String],
+}
+
 /// What a photo must match, every kind of thing asked for. Of several
-/// labels, cameras or people, one is enough; none asked for is no
-/// condition.
+/// labels, cameras, lenses, keywords or people, one is enough; none asked
+/// for is no condition.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Filter {
     pub rated: Option<Rated>,
+    pub rated_by_rangee: Option<Rated>,
     /// `None` is a photo without a label.
     pub labels: Vec<Option<Label>>,
     /// The makers and models; `None` is a photo that does not say.
     pub cameras: Vec<Option<String>>,
+    /// `None` is a photo that does not say.
+    pub lenses: Vec<Option<String>>,
+    /// As [`one_case`] writes them.
+    pub keywords: BTreeSet<String>,
     pub people: Vec<String>,
 }
 
@@ -29,23 +57,31 @@ impl Filter {
         *self == Filter::default()
     }
 
-    /// Whether a photo is kept: what is said of it, what took it and who
-    /// was named on it.
-    pub fn keeps(&self, said: &Annotations, camera: Option<&str>, people: &[String]) -> bool {
-        let rated = match self.rated {
-            None => true,
-            Some(Rated::Not) => said.stars == 0,
-            Some(Rated::AtLeast(stars)) => said.stars >= stars,
+    pub fn keeps(&self, photo: &Told) -> bool {
+        let one_of = |wanted: &[Option<String>], thing: Option<&str>| {
+            wanted.is_empty() || wanted.iter().any(|wanted| wanted.as_deref() == thing)
         };
-        rated
-            && (self.labels.is_empty() || self.labels.contains(&said.label))
-            && (self.cameras.is_empty()
-                || self
-                    .cameras
+        self.rated.is_none_or(|rated| rated.is(photo.said.stars))
+            && self
+                .rated_by_rangee
+                .is_none_or(|rated| rated.is(photo.own_stars))
+            && (self.labels.is_empty() || self.labels.contains(&photo.said.label))
+            && one_of(&self.cameras, photo.camera)
+            && one_of(&self.lenses, photo.lens)
+            && (self.keywords.is_empty()
+                || photo
+                    .said
+                    .keywords
                     .iter()
-                    .any(|wanted| wanted.as_deref() == camera))
-            && (self.people.is_empty() || self.people.iter().any(|name| people.contains(name)))
+                    .any(|word| self.keywords.contains(&one_case(word))))
+            && (self.people.is_empty()
+                || self.people.iter().any(|name| photo.people.contains(name)))
     }
+}
+
+/// A keyword as filters compare it: it is one whatever its case.
+pub fn one_case(word: &str) -> String {
+    word.to_lowercase()
 }
 
 /// Asks for a thing of a list, or no longer when it was asked for.
@@ -70,11 +106,21 @@ mod tests {
         }
     }
 
+    fn told(said: &Annotations) -> Told<'_> {
+        Told {
+            said,
+            own_stars: 0,
+            camera: None,
+            lens: None,
+            people: &[],
+        }
+    }
+
     #[test]
     fn a_filter_that_asks_for_nothing_keeps_all() {
         let filter = Filter::default();
         assert!(filter.is_empty());
-        assert!(filter.keeps(&said(0, None), None, &[]));
+        assert!(filter.keeps(&told(&said(0, None))));
     }
 
     #[test]
@@ -84,7 +130,7 @@ mod tests {
             ..Filter::default()
         };
         let kept =
-            |filter: &Filter| [0, 2, 3, 5].map(|stars| filter.keeps(&said(stars, None), None, &[]));
+            |filter: &Filter| [0, 2, 3, 5].map(|stars| filter.keeps(&told(&said(stars, None))));
         assert_eq!(kept(&filter), [false, false, true, true]);
         filter.rated = Some(Rated::Not);
         assert_eq!(kept(&filter), [true, false, false, false]);
@@ -96,25 +142,79 @@ mod tests {
             labels: vec![Some(Label::Red), None],
             ..Filter::default()
         };
-        assert!(labels.keeps(&said(0, Some(Label::Red)), None, &[]));
-        assert!(labels.keeps(&said(0, None), None, &[]));
-        assert!(!labels.keeps(&said(0, Some(Label::Blue)), None, &[]));
+        assert!(labels.keeps(&told(&said(0, Some(Label::Red)))));
+        assert!(labels.keeps(&told(&said(0, None))));
+        assert!(!labels.keeps(&told(&said(0, Some(Label::Blue)))));
 
+        let nothing = said(0, None);
+        let taken = |camera, lens| Told {
+            camera,
+            lens,
+            ..told(&nothing)
+        };
         let cameras = Filter {
             cameras: vec![Some("FUJIFILM X-T3".to_string()), None],
             ..Filter::default()
         };
-        assert!(cameras.keeps(&said(0, None), Some("FUJIFILM X-T3"), &[]));
-        assert!(cameras.keeps(&said(0, None), None, &[]));
-        assert!(!cameras.keeps(&said(0, None), Some("FUJIFILM X-T30"), &[]));
+        assert!(cameras.keeps(&taken(Some("FUJIFILM X-T3"), None)));
+        assert!(cameras.keeps(&taken(None, None)));
+        assert!(!cameras.keeps(&taken(Some("FUJIFILM X-T30"), None)));
+        let lenses = Filter {
+            lenses: vec![Some("XF35mmF1.4 R".to_string())],
+            ..Filter::default()
+        };
+        assert!(lenses.keeps(&taken(Some("FUJIFILM X-T3"), Some("XF35mmF1.4 R"))));
+        assert!(!lenses.keeps(&taken(Some("FUJIFILM X-T3"), None)));
 
         let people = Filter {
             people: vec!["Ann".to_string(), "Lou".to_string()],
             ..Filter::default()
         };
-        assert!(people.keeps(&said(0, None), None, &["Lou".to_string()]));
-        assert!(!people.keeps(&said(0, None), None, &["Sam".to_string()]));
-        assert!(!people.keeps(&said(0, None), None, &[]));
+        let with = |names: &[&str]| {
+            let named: Vec<String> = names.iter().map(|name| name.to_string()).collect();
+            people.keeps(&Told {
+                people: &named,
+                ..told(&nothing)
+            })
+        };
+        assert!(with(&["Lou"]));
+        assert!(!with(&["Sam"]));
+        assert!(!with(&[]));
+    }
+
+    #[test]
+    fn a_keyword_is_one_whatever_its_case() {
+        let filter = Filter {
+            keywords: ["chair", "église"].map(one_case).into(),
+            ..Filter::default()
+        };
+        let kept = |words: &[&str]| {
+            let said = Annotations {
+                keywords: words.iter().map(|word| word.to_string()).collect(),
+                ..Annotations::default()
+            };
+            filter.keeps(&told(&said))
+        };
+        assert!(kept(&["tree", "Chair"]));
+        assert!(kept(&["Église"]));
+        assert!(!kept(&["armchair"]));
+        assert!(!kept(&[]));
+    }
+
+    #[test]
+    fn the_rating_by_rangee_is_not_that_of_the_user() {
+        let filter = Filter {
+            rated_by_rangee: Some(Rated::AtLeast(4)),
+            ..Filter::default()
+        };
+        let kept = |stars, own_stars| {
+            filter.keeps(&Told {
+                own_stars,
+                ..told(&said(stars, None))
+            })
+        };
+        assert!(kept(0, 4));
+        assert!(!kept(5, 3));
     }
 
     #[test]
@@ -124,9 +224,9 @@ mod tests {
             labels: vec![Some(Label::Green)],
             ..Filter::default()
         };
-        assert!(filter.keeps(&said(5, Some(Label::Green)), None, &[]));
-        assert!(!filter.keeps(&said(5, None), None, &[]));
-        assert!(!filter.keeps(&said(1, Some(Label::Green)), None, &[]));
+        assert!(filter.keeps(&told(&said(5, Some(Label::Green)))));
+        assert!(!filter.keeps(&told(&said(5, None))));
+        assert!(!filter.keeps(&told(&said(1, Some(Label::Green)))));
     }
 
     #[test]

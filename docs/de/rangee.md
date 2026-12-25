@@ -312,7 +312,8 @@ Der Bereich Aufgaben unten im Fenster zeigt jeden Vorgang mit seinem
 Fortschritt, der vergangenen Zeit, der verbleibenden Zeit und dem
 voraussichtlichen Ende. Eine Aufgabe kann angehalten werden; was sie getan
 hat, bleibt getan. Das Protokoll daneben führt Datei für Datei auf, was
-geschehen ist.
+geschehen ist. Während eine Aufgabe läuft, zeigt ein Kreis um das Symbol der
+Schaltfläche **Aufgaben**, wie weit sie ist.
 
 Alben, die auf Verarbeitung warten, bilden im selben Bereich eine
 Warteschlange, eine Zeile pro Album. Pfeile rücken ein Album nach vorn

@@ -297,9 +297,11 @@ para un origen protegido contra escritura.
 ## Las tareas, y salir mientras están en curso
 
 El panel Tareas, en la parte inferior de la ventana, muestra cada trabajo
-con su progreso, el tiempo transcurrido, el tiempo restante y cuándo
-debería terminar. Una tarea se puede detener; lo que ha hecho queda hecho.
-El Registro, a su lado, recoge lo ocurrido archivo por archivo.
+con su progreso, el tiempo transcurrido, el tiempo restante y cuándo debería
+terminar. Una tarea se puede detener; lo que ha hecho queda hecho. El
+Registro, a su lado, recoge lo ocurrido archivo por archivo. Mientras una
+tarea está en curso, un círculo alrededor del icono del botón **Tareas**
+muestra su avance.
 
 Los álbumes que esperan a ser procesados forman una cola en el mismo
 panel, con una línea por álbum. Unas flechas adelantan o retrasan un

@@ -301,8 +301,10 @@ ou annulé, et le choix n’est pas proposé pour une source protégée en écri
 
 Le panneau Tâches, en bas de la fenêtre, montre chaque travail avec sa
 progression, le temps écoulé, le temps restant et l’heure à laquelle il
-devrait finir. Une tâche peut être arrêtée ; ce qu’elle a fait reste fait. Le
-Journal, à côté, liste ce qui s’est passé fichier par fichier.
+devrait finir. Une tâche peut être arrêtée ; ce qu’elle a fait reste fait.
+Le Journal, à côté, liste ce qui s’est passé fichier par fichier. Pendant
+qu’une tâche tourne, un cercle autour de l’icône du bouton **Tâches** montre
+où elle en est.
 
 Les albums qui attendent d’être traités forment une file d’attente dans le
 même panneau, une ligne par album. Des flèches font passer un album plus tôt

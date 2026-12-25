@@ -301,10 +301,11 @@ bron die tegen schrijven is beveiligd wordt de keuze niet aangeboden.
 
 ## Taken, en afsluiten terwijl ze lopen
 
-Het paneel Taken, onderaan het venster, toont elke taak met de voortgang,
-de verstreken tijd, de resterende tijd en wanneer ze klaar zou moeten zijn.
-Een taak kan worden gestopt; wat al is gedaan blijft gedaan. Het Logboek
-ernaast vermeldt bestand voor bestand wat er is gebeurd.
+Het paneel Taken, onderaan het venster, toont elke taak met de voortgang, de
+verstreken tijd, de resterende tijd en wanneer ze klaar zou moeten zijn. Een
+taak kan worden gestopt; wat al is gedaan blijft gedaan. Het Logboek ernaast
+vermeldt bestand voor bestand wat er is gebeurd. Terwijl een taak loopt,
+toont een cirkel om het pictogram van de knop **Taken** hoe ver ze is.
 
 Albums die op verwerking wachten, vormen in hetzelfde paneel een wachtrij,
 één regel per album. Met pijlen zet u een album eerder of later, een knop

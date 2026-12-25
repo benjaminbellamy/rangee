@@ -346,8 +346,8 @@ button.card-press:hover { background-color: alpha(currentColor, 0.04); }
 button.tree-arrow { padding: 0; min-height: 20px; min-width: 20px; }
 button.tree-arrow:checked:not(:hover) { background: none; }
 button.best-photo { padding: 0; min-height: 0; min-width: 0; border-radius: 4px; }
-button.importing { color: @accent_color; }
-.import-ring { color: @accent_bg_color; }
+button.importing, button.working image { color: @accent_color; }
+.progress-ring { color: @accent_bg_color; }
 .sidebar-pane { background-color: @sidebar_bg_color; }
 .logo { color: @accent_bg_color; }
 .home-action { padding: 4px 18px; min-height: 28px; }
@@ -946,7 +946,7 @@ fn strip_button(
     icon: &str,
     words: &str,
     tooltip: &str,
-    message: impl Fn() -> Message + 'static,
+    message: fn() -> Message,
 ) -> (gtk::Button, gtk::Image) {
     let button = gtk::Button::new();
     let picture = button_face::dress_in_full(&button, icon, words);
@@ -2550,6 +2550,10 @@ pub struct Ui {
     import_ring: gtk::DrawingArea,
     /// How far what the Import page is at has gone, while it is at something.
     import_done: Rc<Cell<Option<f64>>>,
+    tasks_button: gtk::Button,
+    tasks_ring: gtk::DrawingArea,
+    /// How far the running tasks have gone, or none when none runs.
+    tasks_done: Rc<Cell<Option<f64>>>,
     sidebar: PlaceList,
     stack: gtk::Stack,
     home: gtk::Box,
@@ -2737,20 +2741,36 @@ fn import_page_done(
 const RING_RADIUS: f64 = 13.0;
 const RING_THICKNESS: f64 = 1.5;
 
-/// A circle drawn around the Import button while the Import page is at
-/// something: in the accent colour, which grey replaces clockwise from the
-/// top as it goes.
-fn import_ring(done: &Rc<Cell<Option<f64>>>) -> gtk::DrawingArea {
+/// A circle drawn around an icon while what it stands for is at something:
+/// in the accent colour, which grey replaces clockwise from the top as it
+/// goes. To be laid over the button of the icon, `around` being the widget
+/// it has at its centre.
+fn progress_ring(done: &Rc<Cell<Option<f64>>>, around: &impl IsA<gtk::Widget>) -> gtk::DrawingArea {
     let ring = gtk::DrawingArea::new();
     ring.set_can_target(false);
-    ring.add_css_class("import-ring");
-    let done = done.clone();
+    ring.add_css_class("progress-ring");
+    let (done, around) = (done.clone(), around.clone());
     ring.set_draw_func(move |ring, context, width, height| {
         let Some(done) = done.get() else {
             return;
         };
-        let (across, down) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
-        let radius = RING_RADIUS.min(across.min(down) - RING_THICKNESS / 2.0);
+        // None until it has its place, and it is then drawn again.
+        let Some(place) = around.compute_bounds(ring) else {
+            return;
+        };
+        let (across, down) = (
+            f64::from(place.x() + place.width() / 2.0),
+            f64::from(place.y() + place.height() / 2.0),
+        );
+        let room = [
+            across,
+            f64::from(width) - across,
+            down,
+            f64::from(height) - down,
+        ]
+        .into_iter()
+        .fold(f64::INFINITY, f64::min);
+        let radius = RING_RADIUS.min(room - RING_THICKNESS / 2.0);
         let top = -std::f64::consts::FRAC_PI_2;
         let reached = top + std::f64::consts::TAU * done.clamp(0.0, 1.0);
         context.set_line_width(RING_THICKNESS);
@@ -5625,7 +5645,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         || Message::Go(Place::Import),
     );
     let import_done = Rc::new(Cell::new(None));
-    let import_ring = import_ring(&import_done);
+    let import_ring = progress_ring(&import_done, &import_button);
     let ringed = gtk::Overlay::new();
     ringed.set_child(Some(&import_button));
     ringed.add_overlay(&import_ring);
@@ -7147,24 +7167,31 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let strip = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     strip.add_css_class("toolbar");
     strip.add_css_class("bottom-bar");
-    for (label, icon, tab, tooltip) in [
-        (
-            tr("Tasks"),
-            "rangee-tasks-symbolic",
-            "tasks",
-            tr("Show or hide what rangée is doing, did, and has waiting"),
-        ),
-        (
-            tr("Log"),
-            "text-x-generic-symbolic",
-            "log",
-            tr("Show or hide what rangée wrote down as it worked"),
-        ),
-    ] {
-        let (button, _) = strip_button(&sender, icon, &label, &tooltip, move || Message::Drawer(tab));
-        button.add_css_class("flat");
-        strip.append(&button);
-    }
+    let (tasks_button, tasks_icon) = strip_button(
+        &sender,
+        "rangee-tasks-symbolic",
+        &tr("Tasks"),
+        &tr("Show or hide what rangée is doing, did, and has waiting"),
+        || Message::Drawer("tasks"),
+    );
+    tasks_button.add_css_class("flat");
+    // Room for the circle between the icon and the word.
+    tasks_icon.set_margin_end(4);
+    let tasks_done = Rc::new(Cell::new(None));
+    let tasks_ring = progress_ring(&tasks_done, &tasks_icon);
+    let ringed = gtk::Overlay::new();
+    ringed.set_child(Some(&tasks_button));
+    ringed.add_overlay(&tasks_ring);
+    strip.append(&ringed);
+    let (log_button, _) = strip_button(
+        &sender,
+        "text-x-generic-symbolic",
+        &tr("Log"),
+        &tr("Show or hide what rangée wrote down as it worked"),
+        || Message::Drawer("log"),
+    );
+    log_button.add_css_class("flat");
+    strip.append(&log_button);
     let status = left_label("", Some("dim-label"));
     status.set_wrap(false);
     status.set_ellipsize(gtk::pango::EllipsizeMode::End);
@@ -7351,6 +7378,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         import_button,
         import_ring,
         import_done,
+        tasks_button,
+        tasks_ring,
+        tasks_done,
         sidebar,
         stack,
         home,
@@ -7531,6 +7561,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             let begun = Instant::now();
             handler.handle(message);
             handler.show_importing();
+            handler.show_working();
             let held = begun.elapsed();
             if held >= HELD_TOO_LONG {
                 eprintln!(
@@ -14605,6 +14636,27 @@ impl Ui {
         }
         if self.import_done.replace(done) != done {
             self.import_ring.queue_draw();
+        }
+    }
+
+    /// Marks the Tasks button of the bar at the bottom while a task runs,
+    /// and how far the one with the most left to do has gone.
+    fn show_working(&self) {
+        let state = self.state.borrow();
+        let done = state
+            .tasks
+            .values()
+            .filter(|task| !task.finished)
+            .map(|task| task.bar.fraction())
+            .chain(state.job.iter().map(RunningJob::fraction))
+            .reduce(f64::min);
+        if done.is_some() {
+            self.tasks_button.add_css_class("working");
+        } else {
+            self.tasks_button.remove_css_class("working");
+        }
+        if self.tasks_done.replace(done) != done {
+            self.tasks_ring.queue_draw();
         }
     }
 

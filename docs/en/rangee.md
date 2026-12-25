@@ -280,9 +280,10 @@ and the choice is not offered for a write-protected source.
 ## Tasks, and quitting while they run
 
 The Tasks panel, at the bottom of the window, shows each job with its
-progress, the time elapsed, the time left and when it should end. A task
-can be stopped; what it has done stays done. The Log beside it lists what
-happened file by file.
+progress, the time elapsed, the time left and when it should end. A task can
+be stopped; what it has done stays done. The Log beside it lists what
+happened file by file. While a task runs, a circle around the icon of the
+**Tasks** button shows how far it has gone.
 
 Albums that wait to be processed form a queue in the same panel, one line
 per album. Arrows move an album earlier or later, a button pauses it, and

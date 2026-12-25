@@ -299,10 +299,12 @@ viene proposta per una sorgente protetta da scrittura.
 
 ## Le attività, e uscire mentre sono in corso
 
-Il pannello Attività, in fondo alla finestra, mostra ogni lavoro con il
-suo avanzamento, il tempo trascorso, il tempo rimanente e l'ora prevista
-per la fine. Un'attività può essere interrotta; ciò che ha fatto resta
-fatto. Il Registro, lì accanto, elenca ciò che è successo file per file.
+Il pannello Attività, in fondo alla finestra, mostra ogni lavoro con il suo
+avanzamento, il tempo trascorso, il tempo rimanente e l'ora prevista per la
+fine. Un'attività può essere interrotta; ciò che ha fatto resta fatto. Il
+Registro, lì accanto, elenca ciò che è successo file per file. Mentre
+un'attività è in corso, un cerchio attorno all'icona del pulsante
+**Attività** ne mostra l'avanzamento.
 
 Gli album in attesa di elaborazione formano una coda nello stesso
 pannello, una riga per album. Alcune frecce anticipano o posticipano un

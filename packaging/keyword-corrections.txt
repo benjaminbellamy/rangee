@@ -1,0 +1,277 @@
+# Translations put right by hand, read by packaging/keyword-list.py.
+# Wikidata gives another sense of these words than a photo has ("race" for
+# mankind, "match" for a matchstick), a clumsy name, or none.
+# en | fr | de | es | it | nl
+# A word alone on its line is left out of the list: it is seen in photos in
+# too many senses, or the sense it has in the list is never the one meant.
+rings
+bass
+mole
+fell
+cool
+dude
+tan
+pest
+property
+bow
+formation
+asian
+chevrolet
+peugeot
+citroën
+pokémon
+naruto
+ipod
+ipod touch
+tvr
+jaguar s-type
+atari lynx
+yamaha p-120
+yamaha sy77
+cdj
+borjomi
+medical
+vulnerable native breeds
+hair | cheveux | Haare | cabello | capelli | haar
+hood | capuche | Kapuze | capucha | cappuccio | capuchon
+speaker | orateur | Redner | orador | oratore | spreker
+top | haut | Oberteil | top | top | topje
+female | femme | Frau | mujer | donna | vrouw
+male | homme | Mann | hombre | uomo | man
+man | homme | Mann | hombre | uomo | man
+lady | dame | Dame | dama | signora | dame
+people | gens | Menschen | gente | persone | mensen
+face | visage | Gesicht | cara | viso | gezicht
+head | tête | Kopf | cabeza | testa | hoofd
+line | ligne | Linie | línea | linea | lijn
+lane | voie | Spur | carril | corsia | rijstrook
+race | course | Rennen | carrera | gara | race
+match | match | Spiel | partido | partita | wedstrijd
+court | court | Spielfeld | cancha | campo da gioco | speelveld
+pitch | terrain | Spielfeld | campo de juego | campo da gioco | speelveld
+goal | but | Tor | gol | gol | doelpunt
+pool | piscine | Schwimmbecken | piscina | piscina | zwembad
+track | piste | Bahn | pista | pista | baan
+path | chemin | Weg | camino | sentiero | pad
+screen | écran | Bildschirm | pantalla | schermo | scherm
+tablet | tablette | Tablet | tableta | tablet | tablet
+keyboard | clavier | Tastatur | teclado | tastiera | toetsenbord
+trunk | tronc | Stamm | tronco | tronco | stam
+sign | panneau | Schild | letrero | cartello | bord
+square | place | Platz | plaza | piazza | plein
+bank | rive | Ufer | orilla | riva | oever
+wave | vague | Welle | ola | onda | golf
+water | eau | Wasser | agua | acqua | water
+glass | verre | Glas | vidrio | vetro | glas
+cable | câble | Kabel | cable | cavo | kabel
+area | zone | Bereich | zona | area | gebied
+monitor | moniteur | Monitor | monitor | monitor | monitor
+microphone stand | pied de micro | Mikrofonständer | pie de micrófono | asta per microfono | microfoonstandaard
+black belt | ceinture noire | Schwarzer Gürtel | cinturón negro | cintura nera | zwarte band
+knee pad | genouillère | Knieschoner | rodillera | ginocchiera | kniebeschermer
+gym | salle de sport | Sporthalle | gimnasio | palestra | sportzaal
+glasses | lunettes | Brille | gafas | occhiali | bril
+fireplace | cheminée | Kamin | chimenea | camino | open haard
+footwear | chaussures | Schuhe | calzado | calzature | schoeisel
+badge | badge | Abzeichen | insignia | distintivo | badge
+banner | banderole | Banner | pancarta | striscione | spandoek
+floor | sol | Fußboden | suelo | pavimento | vloer
+headset | micro-casque | Headset | auriculares con micrófono | cuffie con microfono | headset
+headphones | casque audio | Kopfhörer | auriculares | cuffie | koptelefoon
+earrings | boucles d'oreilles | Ohrringe | pendientes | orecchini | oorbellen
+hoodie | sweat à capuche | Kapuzenpullover | sudadera con capucha | felpa con cappuccio | hoodie
+jewellery | bijoux | Schmuck | joyas | gioielli | sieraden
+jacket | veste | Jacke | chaqueta | giacca | jas
+chandelier | lustre | Kronleuchter | lámpara de araña | lampadario | kroonluchter
+lighting | éclairage | Beleuchtung | iluminación | illuminazione | verlichting
+reflection | reflet | Spiegelung | reflejo | riflesso | weerspiegeling
+recording | enregistrement | Aufnahme | grabación | registrazione | opname
+radio | radio | Radio | radio | radio | radio
+stage | scène | Bühne | escenario | palco | podium
+speech | discours | Rede | discurso | discorso | toespraak
+training | entraînement | Training | entrenamiento | allenamento | training
+student | étudiant | Student | estudiante | studente | student
+event | événement | Veranstaltung | evento | evento | evenement
+convention | congrès | Tagung | convención | convegno | congres
+studio | studio | Studio | estudio | studio | studio
+standing | debout | Stehen | de pie | in piedi | staan
+sitting | assis | Sitzen | sentado | seduto | zitten
+play | jeu | Spielen | juego | gioco | spelen
+artwork | œuvre d'art | Kunstwerk | obra de arte | opera d'arte | kunstwerk
+decor | décoration | Dekoration | decoración | decorazione | decoratie
+carving | sculpture | Schnitzerei | talla | intaglio | houtsnijwerk
+sculpture | sculpture | Skulptur | escultura | scultura | beeldhouwwerk
+painting | peinture | Gemälde | pintura | dipinto | schilderij
+dress | robe | Kleid | vestido | vestito | jurk
+gown | robe longue | Abendkleid | vestido largo | abito lungo | lange jurk
+suit | costume | Anzug | traje | completo | pak
+costume | costume | Kostüm | disfraz | costume | kostuum
+coat | manteau | Mantel | abrigo | cappotto | jas
+sweater | pull | Pullover | jersey | maglione | trui
+bag | sac | Tasche | bolsa | borsa | tas
+sock | chaussette | Socke | calcetín | calzino | sok
+sneakers | baskets | Turnschuhe | zapatillas | scarpe da ginnastica | sneakers
+watch | montre | Armbanduhr | reloj | orologio | horloge
+umbrella | parapluie | Regenschirm | paraguas | ombrello | paraplu
+sun hat | chapeau de soleil | Sonnenhut | sombrero para el sol | cappello da sole | zonnehoed
+goggles | lunettes de protection | Schutzbrille | gafas protectoras | occhiali protettivi | veiligheidsbril
+camera | appareil photo | Kamera | cámara | fotocamera | camera
+bench | banc | Bank | banco | panchina | bank
+couch | canapé | Sofa | sofá | divano | bank
+cupboard | placard | Schrank | armario | credenza | kast
+shelving | rayonnage | Regale | estantería | scaffalatura | schappen
+chest of drawers | commode | Kommode | cómoda | cassettiera | ladekast
+cup | tasse | Tasse | taza | tazza | kopje
+mug | mug | Becher | taza | tazza | mok
+coffee cup | tasse à café | Kaffeetasse | taza de café | tazza da caffè | koffiekopje
+saucer | soucoupe | Untertasse | platillo | piattino | schotel
+dishware | vaisselle | Geschirr | vajilla | stoviglie | servies
+serveware | plats de service | Serviergeschirr | vajilla de servir | piatti da portata | serveerschalen
+baked goods | produits de boulangerie | Backwaren | productos horneados | prodotti da forno | gebak
+cookies and crackers | biscuits | Kekse und Cracker | galletas | biscotti e cracker | koekjes en crackers
+snack food | en-cas | Snack | tentempié | spuntino | snack
+breakfast | petit déjeuner | Frühstück | desayuno | colazione | ontbijt
+lunch | déjeuner | Mittagessen | almuerzo | pranzo | lunch
+supper | dîner | Abendessen | cena | cena | avondeten
+rice | riz | Reis | arroz | riso | rijst
+steamed rice | riz vapeur | gedämpfter Reis | arroz al vapor | riso al vapore | gestoomde rijst
+cream | crème | Sahne | nata | panna | room
+pizza | pizza | Pizza | pizza | pizza | pizza
+lemon | citron | Zitrone | limón | limone | citroen
+tomato | tomate | Tomate | tomate | pomodoro | tomaat
+strawberry | fraise | Erdbeere | fresa | fragola | aardbei
+bell peppers and chili peppers | poivrons et piments | Paprika und Chili | pimientos y chiles | peperoni e peperoncini | paprika's en pepers
+cake | gâteau | Kuchen | pastel | torta | taart
+pie | tarte | Pie | pastel | torta | taart
+egg | œuf | Ei | huevo | uovo | ei
+mushroom | champignon | Pilz | seta | fungo | paddenstoel
+fungus | champignon | Pilz | hongo | fungo | schimmel
+rose | rose | Rose | rosa | rosa | roos
+garden roses | roses de jardin | Gartenrosen | rosas de jardín | rose da giardino | tuinrozen
+rose family | famille des roses | Rosengewächse | familia de las rosas | famiglia delle rose | rozenfamilie
+daisy family | famille des marguerites | Korbblütler | familia de las margaritas | famiglia delle margherite | composietenfamilie
+grass family | graminées | Süßgräser | gramíneas | graminacee | grassenfamilie
+lily | lys | Lilie | lirio | giglio | lelie
+tulip | tulipe | Tulpe | tulipán | tulipano | tulp
+plant | plante | Pflanze | planta | pianta | plant
+flowering plant | plante à fleurs | Blütenpflanze | planta con flores | pianta da fiore | bloeiende plant
+terrestrial plant | plante terrestre | Landpflanze | planta terrestre | pianta terrestre | landplant
+subshrub | sous-arbrisseau | Halbstrauch | subarbusto | suffrutice | halfheester
+twig | brindille | Zweig | ramita | ramoscello | twijg
+branch | branche | Ast | rama | ramo | tak
+animal | animal | Tier | animal | animale | dier
+terrestrial animal | animal terrestre | Landtier | animal terrestre | animale terrestre | landdier
+bird | oiseau | Vogel | pájaro | uccello | vogel
+water bird | oiseau aquatique | Wasservogel | ave acuática | uccello acquatico | watervogel
+perching bird | passereau | Sperlingsvogel | pájaro cantor | passeriforme | zangvogel
+bird of prey | rapace | Greifvogel | ave rapaz | rapace | roofvogel
+parrot | perroquet | Papagei | loro | pappagallo | papegaai
+finch | pinson | Fink | pinzón | fringuello | vink
+buzzard | buse | Bussard | ratonero | poiana | buizerd
+swan | cygne | Schwan | cisne | cigno | zwaan
+duck | canard | Ente | pato | anatra | eend
+chicken | poulet | Huhn | pollo | pollo | kip
+fowl | volaille | Geflügel | ave de corral | pollame | gevogelte
+turkey | dinde | Truthahn | pavo | tacchino | kalkoen
+dog | chien | Hund | perro | cane | hond
+cat | chat | Katze | gato | gatto | kat
+wild cat | chat sauvage | Wildkatze | gato montés | gatto selvatico | wilde kat
+big cats | grands félins | Großkatzen | grandes felinos | grandi felini | grote katten
+small to medium-sized cats | petits félins | Kleinkatzen | felinos pequeños y medianos | piccoli felini | kleine katten
+horse | cheval | Pferd | caballo | cavallo | paard
+cattle | bovins | Rinder | ganado vacuno | bovini | runderen
+cattle-like mammal | bovidé | rinderartiges Säugetier | bóvido | bovide | rundachtige
+sheep | mouton | Schaf | oveja | pecora | schaap
+goats | chèvres | Ziegen | cabras | capre | geiten
+domestic goat | chèvre | Ziege | cabra | capra | geit
+pig | cochon | Schwein | cerdo | maiale | varken
+deer | cerf | Hirsch | ciervo | cervo | hert
+rabits and hares | lapins et lièvres | Hasen und Kaninchen | conejos y liebres | conigli e lepri | konijnen en hazen
+rodent | rongeur | Nagetier | roedor | roditore | knaagdier
+mouse | souris | Maus | ratón | topo | muis
+bat | chauve-souris | Fledermaus | murciélago | pipistrello | vleermuis
+reptile | reptile | Reptil | reptil | rettile | reptiel
+scaled reptile | reptile à écailles | Schuppenkriechtier | reptil escamoso | rettile squamato | schubreptiel
+lizard | lézard | Eidechse | lagarto | lucertola | hagedis
+serpent | serpent | Schlange | serpiente | serpente | slang
+fish | poisson | Fisch | pez | pesce | vis
+crab | crabe | Krabbe | cangrejo | granchio | krab
+insect | insecte | Insekt | insecto | insetto | insect
+butterfly | papillon | Schmetterling | mariposa | farfalla | vlinder
+moths and butterflies | papillons | Schmetterlinge | mariposas y polillas | farfalle e falene | vlinders en motten
+bee | abeille | Biene | abeja | ape | bij
+beetle | coléoptère | Käfer | escarabajo | coleottero | kever
+spider | araignée | Spinne | araña | ragno | spin
+new world monkey | singe du Nouveau Monde | Neuweltaffe | mono del Nuevo Mundo | scimmia del Nuovo Mondo | apen van de Nieuwe Wereld
+jaw | mâchoire | Kiefer | mandíbula | mascella | kaak
+wing | aile | Flügel | ala | ala | vleugel
+leg | jambe | Bein | pierna | gamba | been
+human leg | jambe | Bein | pierna | gamba | been
+toddler | tout-petit | Kleinkind | niño pequeño | bimbo | peuter
+infant | bébé | Baby | bebé | neonato | baby
+senior citizen | personne âgée | Senior | persona mayor | anziano | oudere
+military person | militaire | Soldat | militar | militare | militair
+adolescence | adolescence | Jugend | adolescencia | adolescenza | adolescentie
+model | mannequin | Model | modelo | modello | model
+cook | cuisinier | Koch | cocinero | cuoco | kok
+wedding | mariage | Hochzeit | boda | matrimonio | bruiloft
+tourism | tourisme | Tourismus | turismo | turismo | toerisme
+temple | temple | Tempel | templo | tempio | tempel
+church | église | Kirche | iglesia | chiesa | kerk
+castle | château | Burg | castillo | castello | kasteel
+playground | aire de jeux | Spielplatz | parque infantil | parco giochi | speeltuin
+place of worship | lieu de culte | Kultstätte | lugar de culto | luogo di culto | gebedshuis
+farm | ferme | Bauernhof | granja | fattoria | boerderij
+cliff | falaise | Klippe | acantilado | scogliera | klif
+river | rivière | Fluss | río | fiume | rivier
+rock | rocher | Felsen | roca | roccia | rots
+street | rue | Straße | calle | strada | straat
+yard | cour | Hof | patio | cortile | erf
+downtown | centre-ville | Innenstadt | centro de la ciudad | centro città | binnenstad
+sky | ciel | Himmel | cielo | cielo | lucht
+wildlife | animaux sauvages | Wildtiere | fauna salvaje | fauna selvatica | wilde dieren
+freezing | gel | Frost | congelación | gelo | vorst
+horn | corne | Horn | cuerno | corno | hoorn
+key | clé | Schlüssel | llave | chiave | sleutel
+fan | ventilateur | Ventilator | ventilador | ventilatore | ventilator
+macro photography | macrophotographie | Makrofotografie | macrofotografía | macrofotografia | macrofotografie
+black-and-white | noir et blanc | Schwarzweiß | blanco y negro | bianco e nero | zwart-wit
+monochrome photography | photographie monochrome | Monochromfotografie | fotografía monocroma | fotografia monocromatica | monochrome fotografie
+snapshot | instantané | Schnappschuss | instantánea | istantanea | kiekje
+close-up | gros plan | Nahaufnahme | primer plano | primo piano | close-up
+portrait photography | photographie de portrait | Porträtfotografie | fotografía de retrato | fotografia di ritratto | portretfotografie
+still life photography | photographie de nature morte | Stilllebenfotografie | fotografía de bodegón | fotografia di natura morta | stillevenfotografie
+skiing | ski | Skifahren | esquí | sci | skiën
+skating | patinage | Schlittschuhlaufen | patinaje | pattinaggio | schaatsen
+bicycle racing | course cycliste | Radrennen | carrera ciclista | gara ciclistica | wielerwedstrijd
+sailing | voile | Segeln | vela | vela | zeilen
+watercraft rowing | aviron | Rudern | remo | canottaggio | roeien
+equestrian sport | sport équestre | Pferdesport | deporte ecuestre | sport equestre | paardensport
+animal sports | sport avec des animaux | Sport mit Tieren | deporte con animales | sport con animali | sport met dieren
+athletics | athlétisme | Leichtathletik | atletismo | atletica | atletiek
+endurance sports | sport d'endurance | Ausdauersport | deporte de resistencia | sport di resistenza | duursport
+striking combat sports | sport de percussion | Schlagkampfsport | deporte de combate de golpeo | sport da combattimento a percussione | slag- en trapsport
+surface water sports | sport nautique de surface | Wassersport auf der Oberfläche | deporte acuático de superficie | sport acquatico di superficie | watersport op het water
+windsports | sport de vent | Windsport | deporte de viento | sport del vento | windsport
+stick and ball games | jeu de balle avec crosse | Ballspiel mit Schläger | juego de palo y pelota | gioco con mazza e palla | bal- en stokspel
+competition event | compétition | Wettkampf | competición | competizione | wedstrijd
+contact sport | sport de contact | Kontaktsport | deporte de contacto | sport di contatto | contactsport
+japanese martial arts | arts martiaux japonais | japanische Kampfkunst | artes marciales japonesas | arti marziali giapponesi | Japanse vechtkunst
+automotive exterior | extérieur de voiture | Fahrzeugexterieur | exterior del automóvil | esterno dell'auto | auto-exterieur
+automotive tire | pneu de voiture | Autoreifen | neumático de automóvil | pneumatico per auto | autoband
+automotive window part | vitre de voiture | Autofenster | ventanilla de automóvil | finestrino dell'auto | autoruit
+performance car | voiture de performance | Hochleistungsauto | automóvil de altas prestaciones | auto ad alte prestazioni | prestatieauto
+propeller driven aircraft | avion à hélice | Propellerflugzeug | avión de hélice | aereo a elica | propellervliegtuig
+airplane | avion | Flugzeug | avión | aereo | vliegtuig
+outdoor shoe | chaussure de plein air | Outdoorschuh | calzado de exterior | scarpa da esterni | outdoorschoen
+communication device | appareil de communication | Kommunikationsgerät | dispositivo de comunicación | dispositivo di comunicazione | communicatieapparaat
+personal computer hardware | matériel informatique | Computerhardware | hardware de ordenador | componenti del computer | computerhardware
+computer component | composant d'ordinateur | Computerkomponente | componente de ordenador | componente del computer | computeronderdeel
+circuit component | composant de circuit | Schaltungsbauteil | componente de circuito | componente di circuito | circuitonderdeel
+electronics accessory | accessoire électronique | Elektronikzubehör | accesorio electrónico | accessorio elettronico | elektronica-accessoire
+camera accessory | accessoire photo | Kamerazubehör | accesorio de cámara | accessorio fotografico | camera-accessoire
+electrical supply | matériel électrique | Elektromaterial | material eléctrico | materiale elettrico | elektromateriaal
+flower arranging | composition florale | Blumenstecken | arreglo floral | composizione floreale | bloemschikken
+eyewear | lunettes | Brillen | gafas | occhiali | brillen
+laptop | ordinateur portable | Laptop | portátil | portatile | laptop
+computer | ordinateur | Computer | ordenador | computer | computer

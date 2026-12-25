@@ -754,6 +754,10 @@ impl Run<'_> {
         if !same_size.is_empty() {
             match hash_source(self.device, &mut self.ahead, &source) {
                 Ok(hash) => {
+                    if is_damaged(&source, &hash) {
+                        self.finish_failed(index, source, &CopyError::Damaged);
+                        return Ok(());
+                    }
                     if let Some(known) = same_size.into_iter().find(|k| k.sha256 == hash) {
                         let outcome = Outcome::AlreadyInLibrary {
                             existing: known.path,
@@ -825,6 +829,10 @@ impl Run<'_> {
             already_there,
         } = place;
         if let Some(sha256) = already_there {
+            if is_damaged(&source, &sha256) {
+                self.finish_failed(index, source, &CopyError::Damaged);
+                return Ok(());
+            }
             return self.accept(index, source, name, renamed, sha256);
         }
 
@@ -904,6 +912,11 @@ impl Run<'_> {
                 file.partial.discard();
                 continue;
             }
+            if is_damaged(&file.source, &file.partial.hash) {
+                file.partial.discard();
+                self.finish_failed(file.index, file.source, &CopyError::Damaged);
+                continue;
+            }
             (self.after_sync)(&file.partial.path);
             let destination = album_dir.join(&file.name);
             let proven = file
@@ -929,7 +942,7 @@ impl Run<'_> {
                     drive_failed = true;
                     self.stop(&file.source, error);
                 }
-                Err(error @ (CopyError::Source(_) | CopyError::Mismatch)) => {
+                Err(error @ (CopyError::Source(_) | CopyError::Mismatch | CopyError::Damaged)) => {
                     self.finish_failed(file.index, file.source, &error);
                     self.mismatches_in_a_row += 1;
                     if self.mismatches_in_a_row == MISMATCHES_BEFORE_STOPPING {
@@ -1005,6 +1018,11 @@ impl Run<'_> {
             None => Ok(()),
         }
     }
+}
+
+/// Whether a file, read as `sha256`, is not what it is known to be.
+fn is_damaged(source: &SourceFile, sha256: &str) -> bool {
+    source.sha256.as_ref().is_some_and(|known| known != sha256)
 }
 
 /// Read once to tell whether the drive holds the file, and once more if it is

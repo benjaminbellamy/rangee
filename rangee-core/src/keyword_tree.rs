@@ -346,10 +346,10 @@ pub fn change<T>(root: &Path, change: impl FnOnce(&mut KeywordTree) -> T) -> Res
     Ok(done)
 }
 
-/// Makes the trees of two copies of a drive the same: of a word both have,
-/// what the user said wins over what a model did, then the latest. Returns
-/// the words that moved on each copy, whose photos are to be told.
-pub(crate) fn merge(here: &Path, there: &Path) -> Result<[Vec<String>; 2]> {
+/// The tree at `here` with what the one at `there` says besides: of a word
+/// both have, what the user said wins over what a model did, then the
+/// latest.
+fn merged(here: &Path, there: &Path) -> Result<KeywordTree> {
     let mut merged = read(here)?;
     for (word, position) in read(there)?.words {
         let rank = |position: &Position| (position.by_hand, position.at.clone());
@@ -360,20 +360,35 @@ pub(crate) fn merge(here: &Path, there: &Path) -> Result<[Vec<String>; 2]> {
             }
         }
     }
-    let mut moved = [Vec::new(), Vec::new()];
-    for (root, moved) in [here, there].into_iter().zip(&mut moved) {
-        change(root, |tree| {
-            moved.extend(
-                merged
-                    .words
-                    .keys()
-                    .filter(|word| tree.place(word) != merged.place(word))
-                    .cloned(),
-            );
-            *tree = merged.clone();
-        })?;
-    }
-    Ok(moved)
+    Ok(merged)
+}
+
+/// Replaces the tree of a drive, and returns the words that moved, whose
+/// photos are to be told.
+fn replace(root: &Path, by: &KeywordTree) -> Result<Vec<String>> {
+    change(root, |tree| {
+        let moved = by
+            .words
+            .keys()
+            .filter(|word| tree.place(word) != by.place(word))
+            .cloned()
+            .collect();
+        *tree = by.clone();
+        moved
+    })
+}
+
+/// Makes the trees of two copies of a drive the same. Returns the words
+/// that moved on each copy.
+pub(crate) fn merge(here: &Path, there: &Path) -> Result<[Vec<String>; 2]> {
+    let merged = merged(here, there)?;
+    Ok([replace(here, &merged)?, replace(there, &merged)?])
+}
+
+/// Takes into the tree of a drive what the one of another says, where
+/// nothing is written. Returns the words that moved.
+pub(crate) fn take(here: &Path, there: &Path) -> Result<Vec<String>> {
+    replace(here, &merged(here, there)?)
 }
 
 #[cfg(test)]

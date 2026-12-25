@@ -16073,6 +16073,7 @@ mod tests {
             dated: true,
             position: None,
             position_borrowed: false,
+            sha256: None,
         }
     }
 

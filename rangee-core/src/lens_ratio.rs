@@ -52,6 +52,14 @@ fn told_by_name(lens: &str) -> Option<f64> {
 }
 
 impl Lenses {
+    /// Takes what `other` was told of the lenses these were not.
+    fn learn(&mut self, other: &Lenses) {
+        for (name, lens) in &other.lenses {
+            let known = self.lenses.entry(name.clone()).or_default();
+            known.given = known.given.or(lens.given);
+        }
+    }
+
     /// By how much photos taken with this lens are squeezed: what the user
     /// said, else what its name tells, else 1.
     pub fn ratio(&self, lens: &str) -> f64 {
@@ -217,15 +225,24 @@ pub fn forget_outdated_thumbnails(library: &Library) -> Result<usize> {
     Ok(forgotten)
 }
 
+/// Takes what was said on another drive of the lenses this one was told
+/// nothing of. Nothing is written there.
+pub(crate) fn take(here: &Path, there: &Path) -> Result<()> {
+    let mut mine = read(here)?;
+    let before = mine.clone();
+    mine.learn(&read(there)?);
+    if mine != before {
+        write(here, &mine)?;
+    }
+    Ok(())
+}
+
 /// Has each of two copies of a drive know what was said of lenses on the
 /// other; of a lens both know, each keeps what it was told, `here` first.
 pub(crate) fn merge(here: &Path, there: &Path) -> Result<()> {
     let (mut mine, mut theirs) = (read(here)?, read(there)?);
     let before = (mine.clone(), theirs.clone());
-    for (name, lens) in &before.1.lenses {
-        let known = mine.lenses.entry(name.clone()).or_default();
-        known.given = known.given.or(lens.given);
-    }
+    mine.learn(&theirs);
     for (name, lens) in &mine.lenses {
         let known = theirs.lenses.entry(name.clone()).or_default();
         known.given = lens.given.or(known.given);

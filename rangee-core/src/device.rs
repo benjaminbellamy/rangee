@@ -198,6 +198,7 @@ pub fn describe(device: &dyn Device, file: &DeviceFile) -> Result<SourceFile> {
         dated: said.taken_at.is_some(),
         position: said.position,
         position_borrowed: false,
+        sha256: None,
     })
 }
 

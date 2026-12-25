@@ -209,6 +209,7 @@ mod tests {
             dated: true,
             position,
             position_borrowed: false,
+            sha256: None,
         }
     }
 

@@ -93,6 +93,9 @@ pub struct SourceFile {
     /// Whether that position is not its own but the one of a photo taken
     /// shortly before or after (see [`crate::groups::borrow_positions`]).
     pub position_borrowed: bool,
+    /// The checksum its content is known to have, when its drive keeps one:
+    /// a file that no longer matches it is damaged, and is not copied.
+    pub sha256: Option<String>,
 }
 
 /// Every file under the card's `DCIM` folder, sorted by path.
@@ -184,6 +187,7 @@ pub fn describe(path: &Path) -> Result<SourceFile> {
         dated: exif_date.is_some(),
         position: shot.position,
         position_borrowed: false,
+        sha256: None,
     })
 }
 

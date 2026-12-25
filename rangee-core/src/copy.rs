@@ -24,6 +24,8 @@ pub enum CopyError {
     Destination(io::Error),
     #[error("the copy read back from the drive differs from the source")]
     Mismatch,
+    #[error("the file no longer matches the checksum its drive keeps of it")]
+    Damaged,
     #[error("cancelled")]
     Cancelled,
 }

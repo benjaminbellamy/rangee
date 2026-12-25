@@ -1,6 +1,7 @@
 //! The database each album carries in its hidden `.rangee` folder, with the
 //! two plain-text files derived from it: `SHA256SUMS` and `STATE`.
 
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -307,6 +308,12 @@ pub struct TrashedFile {
     pub record: FileRecord,
     /// When it was moved there, as a UTC timestamp.
     pub trashed_at: String,
+}
+
+/// A photo two folders of different drives hold, by its name in each.
+pub(crate) struct SamePhoto {
+    pub there: String,
+    pub here: String,
 }
 
 /// What `STATE` holds: enough to tell whether the master database is stale.
@@ -2047,17 +2054,48 @@ impl FolderDb {
         Ok(to_hex(&hasher.finalize()))
     }
 
-    /// Takes from the folder at `from`, the same folder on another copy of
-    /// the drive, what that copy knows of the photos both hold and this one
-    /// lacks: what was measured, described and published, and the faces
-    /// found. Takes also each kind of thing listed in `said`, by photo, as
-    /// the other copy says it, with the time it says it since. Nothing is
-    /// written at `from`. Tells whether anything changed here.
+    /// [`Self::take_from`] the same folder on another copy of the drive: a
+    /// photo has the same name on both.
     pub(crate) fn take_from_copy(&mut self, from: &Path, said: &[(String, Said)]) -> Result<bool> {
+        let theirs: HashSet<String> = FolderDb::open_read_only(from)?
+            .photo_stems()?
+            .into_iter()
+            .collect();
+        let both: Vec<SamePhoto> = self
+            .photo_stems()?
+            .into_iter()
+            .filter(|stem| theirs.contains(stem))
+            .map(|stem| SamePhoto {
+                there: stem.clone(),
+                here: stem,
+            })
+            .collect();
+        self.take_from(from, &both, said)
+    }
+
+    /// Takes from the folder at `from`, of another drive, what it knows of
+    /// the photos `both` hold and this one lacks: what was measured,
+    /// described and published, and the faces found. Takes also each kind of
+    /// thing listed in `said`, by the name the photo has here, as it is said
+    /// there, with the time it is said since. Nothing is written at `from`.
+    /// Tells whether anything changed here.
+    pub(crate) fn take_from(
+        &mut self,
+        from: &Path,
+        both: &[SamePhoto],
+        said: &[(String, Said)],
+    ) -> Result<bool> {
+        let there: HashMap<&str, &str> = both
+            .iter()
+            .map(|photo| (photo.here.as_str(), photo.there.as_str()))
+            .collect();
         // An XMP file says the annotations: it is brought, then read.
         for (stem, _) in said.iter().filter(|(_, kind)| *kind == Said::Annotations) {
-            let name = sidecar_name(stem);
-            let (theirs, ours) = (from.join(&name), self.album_dir.join(&name));
+            let Some(named) = there.get(stem.as_str()) else {
+                continue;
+            };
+            let theirs = from.join(sidecar_name(named));
+            let ours = self.album_dir.join(sidecar_name(stem));
             match fs::read(&theirs) {
                 Ok(content) => {
                     let temporary = ours.with_extension("tmp");
@@ -2078,6 +2116,23 @@ impl FolderDb {
         }
         let other = from.join(RANGEE_DIR).join(DB_NAME);
         let db_path = self.db_path.clone();
+        // Which photo here is which there, for the statements below.
+        self.conn
+            .execute_batch(
+                "DROP TABLE IF EXISTS temp.same;
+                 CREATE TEMP TABLE same (there TEXT NOT NULL, here TEXT NOT NULL)",
+            )
+            .map_err(Error::db(&db_path))?;
+        let pairing = self.conn.transaction().map_err(Error::db(&db_path))?;
+        for photo in both {
+            pairing
+                .execute(
+                    "INSERT INTO temp.same (there, here) VALUES (?1, ?2)",
+                    [&photo.there, &photo.here],
+                )
+                .map_err(Error::db(&db_path))?;
+        }
+        pairing.commit().map_err(Error::db(&db_path))?;
         let before = self.conn.total_changes();
         // Opened to be read only, whatever its path holds.
         let address: String = other
@@ -2111,7 +2166,8 @@ impl FolderDb {
             let tx = self.conn.transaction().map_err(Error::db(&db_path))?;
             // The photos both hold, as `p` here and `o` there.
             const BOTH: &str = "JOIN other.photos o ON o.id = t.photo_id
-                                JOIN photos p ON p.stem = o.stem";
+                                JOIN temp.same s ON s.there = o.stem
+                                JOIN photos p ON p.stem = s.here";
             tx.execute_batch(&format!(
                 "INSERT INTO measures
                  SELECT p.id, t.version, t.sharpness, t.sharpest_areas, t.blown, t.crushed,
@@ -2146,13 +2202,15 @@ impl FolderDb {
                     Said::Annotations => "",
                     Said::Mark => {
                         "UPDATE photos SET marked =
-                             (SELECT o.marked FROM other.photos o WHERE o.stem = ?1)
+                             (SELECT o.marked FROM other.photos o
+                              JOIN temp.same s ON s.there = o.stem WHERE s.here = ?1)
                          WHERE stem = ?1"
                     }
                     Said::Position => {
                         "UPDATE photos SET (latitude, longitude, position_origin) =
                              (SELECT o.latitude, o.longitude, o.position_origin
-                              FROM other.photos o WHERE o.stem = ?1)
+                              FROM other.photos o
+                              JOIN temp.same s ON s.there = o.stem WHERE s.here = ?1)
                          WHERE stem = ?1"
                     }
                     // The faces themselves with what is said of them: found
@@ -2171,7 +2229,7 @@ impl FolderDb {
                             "INSERT INTO faces
                              SELECT p.id, t.rank, t.x, t.y, t.width, t.signature, t.picture,
                                     t.person, t.refused, t.ignored
-                             FROM other.faces t {BOTH} WHERE o.stem = ?1"
+                             FROM other.faces t {BOTH} WHERE s.here = ?1"
                         ),
                         [stem],
                     )
@@ -2188,7 +2246,7 @@ impl FolderDb {
                     &format!(
                         "INSERT INTO changed
                          SELECT p.id, t.kind, t.at FROM other.changed t {BOTH}
-                         WHERE o.stem = ?1 AND t.kind = ?2"
+                         WHERE s.here = ?1 AND t.kind = ?2"
                     ),
                     params![stem, kind.as_str()],
                 )

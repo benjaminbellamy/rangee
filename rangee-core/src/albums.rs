@@ -99,16 +99,30 @@ fn by_photo(files: impl IntoIterator<Item = FileRecord>) -> Vec<Vec<FileRecord>>
 /// for each of its files (`DSCF1234.RAF.xmp`), and the copies of it other
 /// software exported.
 fn companions(dir: &Path, files: &[FileRecord]) -> Result<Vec<String>> {
+    Ok(companions_among(
+        dir,
+        &folder_db::listed_exports(dir)?,
+        files,
+    ))
+}
+
+/// [`companions`] in a folder whose exported copies are listed already.
+pub(crate) fn companions_among(
+    dir: &Path,
+    exports: &[String],
+    files: &[FileRecord],
+) -> Vec<String> {
     let stem = &files[0].stem;
     let mut names = vec![sidecar_name(stem)];
     names.extend(files.iter().map(|file| sidecar_name(&file.name)));
     names.retain(|name| dir.join(name).is_file());
     names.extend(
-        folder_db::listed_exports(dir)?
-            .into_iter()
-            .filter(|export| is_export_of(stem, file_part(export))),
+        exports
+            .iter()
+            .filter(|export| is_export_of(stem, file_part(export)))
+            .cloned(),
     );
-    Ok(names)
+    names
 }
 
 /// Moves the files of a photo from a folder to another, with the files

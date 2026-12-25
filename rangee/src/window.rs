@@ -376,7 +376,7 @@ checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 /* On the colour of a label, which may be the accent colour. */
 .badge.label-red .sparkles, .badge.label-yellow .sparkles, .badge.label-green .sparkles, .badge.label-blue .sparkles, .badge.label-purple .sparkles { background-color: alpha(black, 0.75); border-radius: 6px; padding: 1px 3px; }
 levelbar.quality block.filled.low { background-color: @error_bg_color; }
-button.badge.alike { min-height: 0; min-width: 0; }
+button.badge.alike, button.badge.whole-screen { min-height: 0; min-width: 0; }
 .badge.stars .hearts { opacity: 0.95; }
 .rating-editor button, .label-picker button { min-width: 0; min-height: 0; padding: 5px 3px; }
 .label-colour { min-width: 14px; min-height: 14px; border-radius: 999px; }
@@ -5150,8 +5150,12 @@ fn photo_cells(
         let film: gtk::Image = next(&picture);
         let quality: gtk::DrawingArea = next(&film);
         let formats: gtk::Label = next(&quality);
-        let position: gtk::Box = next(&formats);
-        let verified: gtk::Image = next(&position);
+        let corner: gtk::Box = next(&formats);
+        let position: gtk::Box = corner
+            .first_child()
+            .and_downcast()
+            .expect("setup built the corner in this order");
+        let verified: gtk::Image = next(&corner);
         let name: gtk::Label = next(&verified);
         let day: gtk::Label = next(&name);
         let stars: gtk::Box = next(&day);
@@ -5210,11 +5214,27 @@ fn photo_cells(
         let formats = badge(gtk::Align::Start, gtk::Align::Start);
         let position = gtk::Box::new(gtk::Orientation::Horizontal, 3);
         position.add_css_class("badge");
-        position.set_halign(gtk::Align::End);
-        position.set_valign(gtk::Align::Start);
         // The pin of the map: the word is about where the photo was taken.
         position.append(&gtk::Image::from_icon_name("mark-location-symbolic"));
         position.append(&gtk::Label::new(None));
+        let whole_screen = gtk::Button::from_icon_name("view-fullscreen-symbolic");
+        whole_screen.add_css_class("badge");
+        whole_screen.add_css_class("whole-screen");
+        whole_screen.set_tooltip_text(Some(&tr("Full screen (F11)")));
+        let (clicked, selection, asked) =
+            (item.downgrade(), menu.selection.clone(), opened.clone());
+        whole_screen.connect_clicked(move |_| {
+            if let Some(line) = clicked.upgrade() {
+                selection.select_item(line.position(), true);
+                post(&asked, Message::ToggleFullScreen);
+            }
+        });
+        // The button keeps the very corner, beside the word on the position.
+        let corner = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        corner.set_halign(gtk::Align::End);
+        corner.set_valign(gtk::Align::Start);
+        corner.append(&position);
+        corner.append(&whole_screen);
         let verified = gtk::Image::from_icon_name("object-select-symbolic");
         verified.add_css_class("badge");
         verified.add_css_class("verified-mark");
@@ -5274,7 +5294,7 @@ fn photo_cells(
         });
         frame.add_overlay(&quality);
         frame.add_overlay(&formats);
-        frame.add_overlay(&position);
+        frame.add_overlay(&corner);
         frame.add_overlay(&verified);
         // The name lies over the picture, so that rows of photos touch.
         let name = badge(gtk::Align::Start, gtk::Align::End);
@@ -5366,6 +5386,13 @@ fn photo_cells(
             }
         });
         frame.add_overlay(&tick);
+        // Seen only on the photo under the pointer.
+        let pointer = gtk::EventControllerMotion::new();
+        pointer
+            .bind_property("contains-pointer", &whole_screen, "visible")
+            .sync_create()
+            .build();
+        frame.add_controller(pointer);
         let note = gtk::Label::new(None);
         note.set_ellipsize(gtk::pango::EllipsizeMode::End);
         note.add_css_class("caption");

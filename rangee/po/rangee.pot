@@ -1286,6 +1286,9 @@ msgstr ""
 msgid "Different values"
 msgstr ""
 
+msgid "Full screen (F11)"
+msgstr ""
+
 msgid "Select this photo along with those already selected"
 msgstr ""
 
@@ -1482,9 +1485,6 @@ msgid "Next photo (Right)"
 msgstr ""
 
 msgid "Back to the list (Escape)"
-msgstr ""
-
-msgid "Full screen (F11)"
 msgstr ""
 
 msgid "Render with darktable"

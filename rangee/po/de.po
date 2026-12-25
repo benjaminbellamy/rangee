@@ -1292,6 +1292,9 @@ msgstr "Position in der Datei"
 msgid "Different values"
 msgstr "Unterschiedliche Werte"
 
+msgid "Full screen (F11)"
+msgstr "Vollbild (F11)"
+
 msgid "Select this photo along with those already selected"
 msgstr "Dieses Foto zusätzlich zu den bereits ausgewählten auswählen"
 
@@ -1489,9 +1492,6 @@ msgstr "Nächstes Foto (Rechts)"
 
 msgid "Back to the list (Escape)"
 msgstr "Zurück zur Liste (Esc)"
-
-msgid "Full screen (F11)"
-msgstr "Vollbild (F11)"
 
 msgid "Render with darktable"
 msgstr "Mit darktable rendern"

@@ -391,8 +391,9 @@ táctil, la amplían. Un vídeo se abre igual, con un botón de reproducción y
 una barra de tiempo: Espacio lo reproduce o lo pone en pausa.
 
 El botón de pantalla, o F11, muestra la foto sola en toda la pantalla; desde
-la lista, F11 abre así la foto seleccionada. Las flechas y las teclas de
-estrellas funcionan ahí. F11 o Escape vuelve a la ventana.
+la lista, F11 abre así la foto seleccionada, igual que el icono de pantalla
+arriba a la derecha de la foto que está bajo el puntero. Las flechas y las
+teclas de estrellas funcionan ahí. F11 o Escape vuelve a la ventana.
 
 ### El panel derecho
 

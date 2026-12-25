@@ -407,8 +407,9 @@ mit einer Wiedergabetaste und einer Zeitleiste: Die Leertaste startet oder
 pausiert es.
 
 Die Bildschirm-Schaltfläche oder F11 zeigt das Foto allein auf dem ganzen
-Bildschirm; aus der Liste öffnet F11 so das ausgewählte Foto. Die Pfeile und
-die Sternetasten funktionieren dort. F11 oder Escape führt zum Fenster
+Bildschirm; aus der Liste öffnet F11 so das ausgewählte Foto, ebenso das
+Bildschirmsymbol oben rechts auf dem Foto unter dem Mauszeiger. Die Pfeile
+und die Sternetasten funktionieren dort. F11 oder Escape führt zum Fenster
 zurück.
 
 ### Die rechte Seitenleiste

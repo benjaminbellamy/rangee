@@ -395,7 +395,8 @@ touchpad, vergroten de foto. Een video opent op dezelfde manier, met een
 afspeelknop en een tijdbalk: Spatie speelt af of pauzeert.
 
 De schermknop, of F11, toont alleen de foto op het hele scherm; vanuit de
-lijst opent F11 zo de geselecteerde foto. De pijlen en de sterrentoetsen
+lijst opent F11 zo de geselecteerde foto, net als het schermpictogram
+rechtsboven op de foto onder de aanwijzer. De pijlen en de sterrentoetsen
 werken daar. F11 of Escape gaat terug naar het venster.
 
 ### Het rechterpaneel

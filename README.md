@@ -294,7 +294,13 @@ What is compiled into the program is under licences that allow it: the Rust
 packages (MIT, Apache 2.0, BSD, ISC, Zlib, Unicode and the like; LGPL 2.1
 for `gphoto2`, which that licence lets a GPL program hold) and the
 face models (Apache 2.0). Apache 2.0 goes with version 3 of the GPL, not
-with version 2. The system libraries it uses are under the LGPL (GTK,
+with version 2. The words given to described photos come from
+[Open Images](https://github.com/openimages/dataset) by Google (Apache 2.0,
+annotations [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), their
+translations from [Wikidata](https://www.wikidata.org) (CC0): see
+[rangee-core/keywords](rangee-core/keywords/README.md).
+
+The system libraries it uses are under the LGPL (GTK,
 libadwaita, libshumate, libheif, libde265, libgphoto2), BSD (protobuf-c) or in the
 public domain (SQLite). The packages carry the licence texts of all that is
 compiled in, gathered by `packaging/third-party-licences.py`: under

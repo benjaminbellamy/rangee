@@ -782,9 +782,23 @@ impl Library {
         let mut folder = FolderDb::open_or_create(&album_dir)?;
         let thumbs = ThumbStore::open_or_create(&album_dir)?;
         let photos = by_photo(folder.files()?.into_iter().filter(|file| those(file)));
+        // What is known of the photos in the trash is kept beside them, to
+        // come back with them.
+        let mut trash = FolderDb::open_or_create(&trash_dir)?;
 
         let mut report = MoveReport::default();
         for group in photos.chunks(PHOTOS_PER_WRITE) {
+            let mut going = Vec::new();
+            for files in group {
+                let mut held = false;
+                for file in files {
+                    held = held || folder.trash_has(&file.stem, &file.name)?;
+                }
+                if !held {
+                    going.push(files);
+                }
+            }
+            trash.keep_known(&album_dir, &going)?;
             folder.begin()?;
             thumbs.begin()?;
             let mut moved = Ok(());
@@ -875,11 +889,14 @@ impl Library {
                 .filter(|record| stems.contains(&record.stem.to_lowercase())),
         );
 
+        let mut trash = FolderDb::open_or_create(&trash_dir)?;
+
         let mut report = MoveReport::default();
         for group in photos.chunks(PHOTOS_PER_WRITE) {
             folder.begin()?;
             thumbs.begin()?;
             let mut moved = Ok(());
+            let mut back: Vec<String> = Vec::new();
             for files in group {
                 let stem = &files[0].stem;
                 let restored = (|| {
@@ -906,7 +923,7 @@ impl Library {
                     Ok(true)
                 })();
                 match restored {
-                    Ok(true) => report.moved += 1,
+                    Ok(true) => back.push(stem.clone()),
                     Ok(false) => report.kept.push(stem.clone()),
                     Err(error) => {
                         moved = Err(error);
@@ -916,6 +933,21 @@ impl Library {
             }
             thumbs.commit()?;
             folder.commit()?;
+            report.moved += back.len();
+            // Nothing was kept of the photos an earlier rangée put there.
+            let mut known = Vec::new();
+            for stem in back {
+                if trash.has_photo(&stem)? {
+                    known.push(stem);
+                }
+            }
+            folder.take_known(&trash_dir, &known)?;
+            folder.unmarked_now(&known)?;
+            trash.begin()?;
+            for stem in &known {
+                trash.remove_photo(stem)?;
+            }
+            trash.commit()?;
             moved?;
         }
         folder.write_manifest_and_state()?;
@@ -948,6 +980,11 @@ impl Library {
             folder.take_from_trash(&files[0].stem)?;
             thumbs.remove(&trashed_thumb(&files[0].stem))?;
             emptied.photos += 1;
+        }
+        // What was kept of these photos goes with them.
+        let known = trash_dir.join(RANGEE_DIR);
+        if known.is_dir() {
+            fs::remove_dir_all(&known).map_err(Error::io(&known))?;
         }
         // The master knows what the trash holds, to tell a card so.
         self.refresh_album(album)?;

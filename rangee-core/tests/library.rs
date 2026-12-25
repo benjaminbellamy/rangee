@@ -13,7 +13,7 @@ use rangee_core::albums::{Change, OtherSidecarRule, taken_from_other};
 use rangee_core::card_cleanup::{KeepReason, could_be_deleted, delete_verified_from_card};
 use rangee_core::describe::Described;
 use rangee_core::faces::{ClearFace, SIGNATURE_LENGTH};
-use rangee_core::folder_db::{FileRecord, FolderDb, PositionOrigin, Said, SaidOfFace};
+use rangee_core::folder_db::{FileRecord, FolderDb, KeptFace, PositionOrigin, Said, SaidOfFace};
 use rangee_core::glance::{card_glance, drive_glance};
 use rangee_core::groups::borrow_positions;
 use rangee_core::import::{
@@ -4248,12 +4248,10 @@ fn what_is_said_of_a_photo_follows_it_to_another_album() {
     assert!(library.sync().unwrap().discrepancies.is_empty());
 }
 
-#[test]
-fn all_that_is_known_of_a_photo_follows_it_to_another_album_and_back() {
-    let dir = tempfile::tempdir().unwrap();
-    let (root, mut library) = annotated_tour(dir.path());
-    let (tour, best) = (target(2026, 8, "Tour"), target(2026, 8, "Best"));
-    let first = ["DSCF0001".to_string()];
+/// The tour of [`annotated_tour`], its first photo measured, described, with
+/// a face the user named, and shared.
+fn tour_with_all_known(dir: &Path) -> (std::path::PathBuf, Library) {
+    let (root, library) = annotated_tour(dir);
     let mut folder = FolderDb::open_or_create(&root.join("2026/2026-08 Tour")).unwrap();
     folder
         .set_measures(
@@ -4305,39 +4303,106 @@ fn all_that_is_known_of_a_photo_follows_it_to_another_album_and_back() {
             },
         )
         .unwrap();
-    drop(folder);
+    (root, library)
+}
+
+/// What rangée worked out of the photos of a folder and where it shared
+/// them, and when what is said of them changed.
+#[derive(Debug, PartialEq)]
+struct AllKnown {
+    measures: Vec<(String, Measures)>,
+    described: Vec<(String, Described)>,
+    faces: Vec<(String, Vec<KeptFace>)>,
+    published: Vec<(String, Published)>,
+    changed: Vec<(String, Said, String)>,
+}
+
+fn all_known(folder: &Path) -> AllKnown {
+    let folder = FolderDb::open_or_create(folder).unwrap();
+    AllKnown {
+        measures: folder.measures().unwrap(),
+        described: folder.described().unwrap(),
+        faces: folder.faces().unwrap(),
+        published: folder.published().unwrap(),
+        changed: folder.changed().unwrap(),
+    }
+}
+
+/// Nothing known of any photo.
+fn nothing_known() -> AllKnown {
+    AllKnown {
+        measures: Vec::new(),
+        described: Vec::new(),
+        faces: Vec::new(),
+        published: Vec::new(),
+        changed: Vec::new(),
+    }
+}
+
+#[test]
+fn all_that_is_known_of_a_photo_follows_it_to_another_album_and_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let (root, mut library) = tour_with_all_known(dir.path());
+    let (tour, best) = (target(2026, 8, "Tour"), target(2026, 8, "Best"));
+    let (tour_dir, best_dir) = (
+        root.join("2026/2026-08 Tour"),
+        root.join("2026/2026-08 Best"),
+    );
+    let first = ["DSCF0001".to_string()];
     library.mark_photos(&tour, &first, true).unwrap();
-    let known = |album: &str| {
-        let folder = FolderDb::open_or_create(&root.join(album)).unwrap();
-        (
-            folder.measures().unwrap(),
-            folder.described().unwrap(),
-            folder.faces().unwrap(),
-            folder.faces_unlooked().unwrap(),
-            folder.published().unwrap(),
-            folder.changed().unwrap(),
-        )
-    };
-    let before = known("2026/2026-08 Tour");
-    assert_eq!((before.0.len(), before.1.len()), (1, 1));
-    assert_eq!((before.2.len(), before.4.len()), (1, 1));
-    assert!(!before.5.is_empty());
+    let before = all_known(&tour_dir);
+    assert_eq!((before.measures.len(), before.described.len()), (1, 1));
+    assert_eq!((before.faces.len(), before.published.len()), (1, 1));
+    assert!(!before.changed.is_empty());
 
     library.move_photos(&tour, &first, Some("Best")).unwrap();
 
-    let there = known("2026/2026-08 Best");
-    assert_eq!(
-        (&there.0, &there.1, &there.2, &there.4, &there.5),
-        (&before.0, &before.1, &before.2, &before.4, &before.5)
-    );
-    assert!(there.3.is_empty());
-    let left = known("2026/2026-08 Tour");
-    assert!(left.0.is_empty() && left.1.is_empty() && left.2.is_empty() && left.4.is_empty());
+    assert_eq!(all_known(&best_dir), before);
+    assert_eq!(all_known(&tour_dir), nothing_known());
+    let there = FolderDb::open_or_create(&best_dir).unwrap();
+    assert!(there.faces_unlooked().unwrap().is_empty());
     assert!(library.photos_in_album("2026/2026-08 Best").unwrap()[0].marked);
     assert_eq!(library.published().unwrap().len(), 1);
 
     library.move_photos(&best, &first, Some("Tour")).unwrap();
-    assert_eq!(known("2026/2026-08 Tour"), before);
+    assert_eq!(all_known(&tour_dir), before);
+    assert!(library.sync().unwrap().discrepancies.is_empty());
+}
+
+#[test]
+fn all_that_is_known_of_a_photo_comes_back_with_it_from_the_trash() {
+    let dir = tempfile::tempdir().unwrap();
+    let (root, mut library) = tour_with_all_known(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let tour_dir = root.join("2026/2026-08 Tour");
+    let trash_dir = tour_dir.join(".rangee/trash");
+    let first = ["DSCF0001".to_string()];
+    let before = all_known(&tour_dir);
+
+    // Twice: what was kept the first time is not in the way.
+    for _ in 0..2 {
+        library.mark_photos(&tour, &first, true).unwrap();
+        library.trash_marked(&tour, "2026-08-20T10:00:00Z").unwrap();
+        assert_eq!(all_known(&tour_dir), nothing_known());
+        assert!(library.published().unwrap().is_empty());
+
+        library.restore_photos(&tour, &first).unwrap();
+        let mut after = all_known(&tour_dir);
+        // Coming back takes the mark away, which is said now.
+        let marks = after.changed.iter().filter(|said| said.1 == Said::Mark);
+        assert_eq!(marks.count(), 1);
+        after.changed.retain(|said| said.1 != Said::Mark);
+        assert_eq!(after, before);
+        assert_eq!(all_known(&trash_dir), nothing_known());
+        assert!(!library.photos_in_album("2026/2026-08 Tour").unwrap()[0].marked);
+    }
+
+    // Deleted for good, nothing is kept of it.
+    library.mark_photos(&tour, &first, true).unwrap();
+    library.trash_marked(&tour, "2026-08-21T10:00:00Z").unwrap();
+    assert_eq!(all_known(&trash_dir).faces, before.faces);
+    library.empty_trash(&tour).unwrap();
+    assert_eq!(all_known(&trash_dir), nothing_known());
     assert!(library.sync().unwrap().discrepancies.is_empty());
 }
 

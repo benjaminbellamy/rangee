@@ -2267,6 +2267,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             moved += report.moved;
                             kept.extend(report.kept);
                         }
+                        library.group_people()?;
                         Ok((moved, kept))
                     };
                     match trashing() {
@@ -2289,6 +2290,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             moved += report.moved;
                             kept.extend(report.kept);
                         }
+                        library.group_people()?;
                         Ok((moved, kept))
                     };
                     match restoring() {

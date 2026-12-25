@@ -2236,6 +2236,36 @@ impl FolderDb {
         Ok(())
     }
 
+    /// Keeps here all that the folder at `from` knows of these photos, each
+    /// told by its files, in place of what was kept of them before.
+    pub(crate) fn keep_known(&mut self, from: &Path, photos: &[&Vec<FileRecord>]) -> Result<()> {
+        self.begin()?;
+        let mut stems = Vec::new();
+        for files in photos {
+            self.remove_photo(&files[0].stem)?;
+            for file in files.iter() {
+                self.insert_file(file)?;
+            }
+            stems.push(files[0].stem.clone());
+        }
+        self.commit()?;
+        self.take_known(from, &stems)
+    }
+
+    /// Records that photos which were marked are not since now.
+    pub(crate) fn unmarked_now(&mut self, stems: &[String]) -> Result<()> {
+        for stem in stems {
+            self.conn
+                .execute(
+                    "UPDATE changed SET at = ?3 WHERE kind = ?2
+                     AND photo_id = (SELECT id FROM photos WHERE stem = ?1)",
+                    params![stem, Said::Mark.as_str(), now_utc()],
+                )
+                .map_err(Error::db(&self.db_path))?;
+        }
+        Ok(())
+    }
+
     /// Does something with the database of the folder at `from` open beside
     /// this one, as `other`, and the photos `both` hold paired in
     /// `temp.same`. That one is only read. Tells whether anything changed

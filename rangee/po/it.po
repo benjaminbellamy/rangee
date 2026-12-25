@@ -1145,8 +1145,11 @@ msgstr "Elabora (D)"
 msgid "Share"
 msgstr "Condividi"
 
-msgid "Copy the photo"
-msgstr "Copia la foto"
+msgid "Copy image to clipboard"
+msgstr "Copia l'immagine negli appunti"
+
+msgid "Copy files to clipboard"
+msgstr "Copia i file negli appunti"
 
 msgid "Mark for the trash, or unmark (Delete or Backspace)"
 msgstr "Contrassegna per il cestino, o rimuove il contrassegno (Canc o Backspace)"
@@ -1321,6 +1324,39 @@ msgstr "Doppio clic su una foto"
 
 msgid "The installed program this is done with"
 msgstr "Il programma installato con cui viene fatto"
+
+msgid "Original size"
+msgstr "Dimensioni originali"
+
+msgid "The longer side of the copied image; a smaller photo is not enlarged"
+msgstr "Il lato più lungo dell'immagine copiata; una foto più piccola non viene ingrandita"
+
+msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
+msgstr "La qualità del JPEG, in percentuale: una più bassa pesa meno e mostra più difetti"
+
+msgid "Copy all metadata"
+msgstr "Copia tutti i metadati"
+
+msgid "Copy metadata without the location"
+msgstr "Copia i metadati senza la posizione"
+
+msgid "Remove all metadata"
+msgstr "Rimuovi tutti i metadati"
+
+msgid "Whether the copied image says when, with what and where it was taken"
+msgstr "Se l'immagine copiata dice quando, con che cosa e dove è stata scattata"
+
+msgid "Longest side"
+msgstr "Lato più lungo"
+
+msgid "JPEG quality (%)"
+msgstr "Qualità del JPEG (%)"
+
+msgid "Metadata"
+msgstr "Metadati"
+
+msgid "The image is copied as a JPEG, whatever the format of the photo, with the ratio of an anamorphic lens applied. “Copy files to clipboard” copies the original files instead."
+msgstr "L'immagine viene copiata come JPEG, qualunque sia il formato della foto, con il rapporto di un obiettivo anamorfico applicato. «Copia i file negli appunti» copia invece i file originali."
 
 msgid "Rebuild"
 msgstr "Ricostruisci"
@@ -1760,17 +1796,26 @@ msgstr "Sposta"
 msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
 msgstr "I file possono essere rilasciati solo su un album: aprirne uno, o rilasciarli su un album del pannello sinistro."
 
-msgid "Copying the photo…"
-msgstr "Copia della foto…"
+msgid "Select one photo only: a clipboard holds one image"
+msgstr "Selezionare una sola foto: gli appunti contengono una sola immagine"
 
-msgid "photos copied"
-msgstr "foto copiate"
+msgid "Copying the image…"
+msgstr "Copia dell'immagine…"
+
+msgid "files copied"
+msgstr "file copiati"
 
 msgid "Could not copy"
 msgstr "Impossibile copiare"
 
-msgid "Photo copied"
-msgstr "Foto copiata"
+msgid "no picture to copy"
+msgstr "nessuna immagine da copiare"
+
+msgid "Image copied"
+msgstr "Immagine copiata"
+
+msgid "The drive has no photo yet to tell what an image weighs."
+msgstr "L'unità non ha ancora foto per dire quanto pesa un'immagine."
 
 msgid "Do not quit"
 msgstr "Non uscire"
@@ -2369,6 +2414,9 @@ msgstr "Il rapporto di un obiettivo è un numero da 1 a 2,5"
 msgid "Add"
 msgstr "Aggiungi"
 
+msgid "Working out what an image weighs…"
+msgstr "Calcolo di quanto pesa un'immagine…"
+
 msgid "no installed program reads such files"
 msgstr "nessun programma installato legge file di questo tipo"
 
@@ -2447,6 +2495,11 @@ msgid "photo or film there"
 msgid_plural "photos and films there"
 msgstr[0] "foto o filmato si trova lì"
 msgstr[1] "foto e filmati si trovano lì"
+
+msgid "An image weighs about {weight}, from {} photo of the drive."
+msgid_plural "An image weighs about {weight} on average, from {} photos of the drive."
+msgstr[0] "Un'immagine pesa circa {weight}, in base a {} foto dell'unità."
+msgstr[1] "Un'immagine pesa in media circa {weight}, in base a {} foto dell'unità."
 
 msgid "file to take"
 msgid_plural "files to take"

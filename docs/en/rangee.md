@@ -316,6 +316,19 @@ date, the camera and the position; raw files are sent as they are. Other
 software still shows the picture squeezed. A picture that is already more
 than twice as long as wide is taken for one put right elsewhere.
 
+### Copying a photo
+
+A right click on a photo offers two copies:
+
+- **Copy image to clipboard** makes a JPEG of the photo, whatever its
+  format, to paste into a message or a document. Under **General**, the
+  settings say how: its longest side (1920 px unless changed, or the
+  original size), its quality (85 %), and whether it carries metadata: all
+  of it, all but the location, or none, which is the usual choice. They also
+  tell what such an image weighs, from a few photos of the drive.
+- **Copy files to clipboard** copies the original files of the selected
+  photos, as they are, to paste into a file manager.
+
 ## Sorting photos
 
 ### Stars and colour labels

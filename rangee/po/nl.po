@@ -1145,8 +1145,11 @@ msgstr "Verwerken (D)"
 msgid "Share"
 msgstr "Delen"
 
-msgid "Copy the photo"
-msgstr "De foto kopiëren"
+msgid "Copy image to clipboard"
+msgstr "Afbeelding naar het klembord kopiëren"
+
+msgid "Copy files to clipboard"
+msgstr "Bestanden naar het klembord kopiëren"
 
 msgid "Mark for the trash, or unmark (Delete or Backspace)"
 msgstr "Markeren voor de prullenbak, of de markering opheffen (Delete of Backspace)"
@@ -1321,6 +1324,39 @@ msgstr "Dubbelklikken op een foto"
 
 msgid "The installed program this is done with"
 msgstr "Het geïnstalleerde programma waarmee dit gebeurt"
+
+msgid "Original size"
+msgstr "Oorspronkelijke grootte"
+
+msgid "The longer side of the copied image; a smaller photo is not enlarged"
+msgstr "De langste zijde van de gekopieerde afbeelding; een kleinere foto wordt niet vergroot"
+
+msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
+msgstr "De kwaliteit van de JPEG, in procenten: een lagere is kleiner en toont meer fouten"
+
+msgid "Copy all metadata"
+msgstr "Alle metadata kopiëren"
+
+msgid "Copy metadata without the location"
+msgstr "Metadata zonder de locatie kopiëren"
+
+msgid "Remove all metadata"
+msgstr "Alle metadata verwijderen"
+
+msgid "Whether the copied image says when, with what and where it was taken"
+msgstr "Of de gekopieerde afbeelding zegt wanneer, waarmee en waar ze is gemaakt"
+
+msgid "Longest side"
+msgstr "Langste zijde"
+
+msgid "JPEG quality (%)"
+msgstr "JPEG-kwaliteit (%)"
+
+msgid "Metadata"
+msgstr "Metadata"
+
+msgid "The image is copied as a JPEG, whatever the format of the photo, with the ratio of an anamorphic lens applied. “Copy files to clipboard” copies the original files instead."
+msgstr "De afbeelding wordt als JPEG gekopieerd, welk formaat de foto ook heeft, met de verhouding van een anamorf objectief toegepast. “Bestanden naar het klembord kopiëren” kopieert in plaats daarvan de originele bestanden."
 
 msgid "Rebuild"
 msgstr "Opnieuw opbouwen"
@@ -1760,17 +1796,26 @@ msgstr "Verplaatsen"
 msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
 msgstr "Bestanden kunnen alleen op een album worden neergezet: open er een, of zet ze neer op een album in het linkerpaneel."
 
-msgid "Copying the photo…"
-msgstr "De foto kopiëren…"
+msgid "Select one photo only: a clipboard holds one image"
+msgstr "Selecteer één foto: een klembord bevat één afbeelding"
 
-msgid "photos copied"
-msgstr "foto’s gekopieerd"
+msgid "Copying the image…"
+msgstr "Afbeelding wordt gekopieerd…"
+
+msgid "files copied"
+msgstr "bestanden gekopieerd"
 
 msgid "Could not copy"
 msgstr "Kon niet kopiëren"
 
-msgid "Photo copied"
-msgstr "Foto gekopieerd"
+msgid "no picture to copy"
+msgstr "geen afbeelding om te kopiëren"
+
+msgid "Image copied"
+msgstr "Afbeelding gekopieerd"
+
+msgid "The drive has no photo yet to tell what an image weighs."
+msgstr "De schijf heeft nog geen foto om te zeggen hoe groot een afbeelding is."
 
 msgid "Do not quit"
 msgstr "Niet afsluiten"
@@ -2369,6 +2414,9 @@ msgstr "De verhouding van een objectief is een getal van 1 tot 2,5"
 msgid "Add"
 msgstr "Toevoegen"
 
+msgid "Working out what an image weighs…"
+msgstr "Grootte van een afbeelding wordt bepaald…"
+
 msgid "no installed program reads such files"
 msgstr "geen geïnstalleerd programma leest zulke bestanden"
 
@@ -2447,6 +2495,11 @@ msgid "photo or film there"
 msgid_plural "photos and films there"
 msgstr[0] "foto of film aanwezig"
 msgstr[1] "foto’s en films aanwezig"
+
+msgid "An image weighs about {weight}, from {} photo of the drive."
+msgid_plural "An image weighs about {weight} on average, from {} photos of the drive."
+msgstr[0] "Een afbeelding is ongeveer {weight}, op basis van {} foto van de schijf."
+msgstr[1] "Een afbeelding is gemiddeld ongeveer {weight}, op basis van {} foto’s van de schijf."
 
 msgid "file to take"
 msgid_plural "files to take"

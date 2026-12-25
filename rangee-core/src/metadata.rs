@@ -288,13 +288,20 @@ const LONGEST_FIELD: usize = 200;
 /// The EXIF block of a photo file, made to go with a copy of its picture
 /// that is upright and of another size: what it says of how the picture is
 /// stored is changed, and the small picture in it, which shows the one of
-/// before, is left out. `None` for a file without such a block.
-pub(crate) fn exif_for_copy(path: &Path, width: u32, height: u32) -> io::Result<Option<Vec<u8>>> {
-    Ok(read_exif(path)?.and_then(|exif| adapted(exif.buf().to_vec(), width, height)))
+/// before, is left out; so is where the photo was taken unless `with_place`.
+/// `None` for a file without such a block.
+pub(crate) fn exif_for_copy(
+    path: &Path,
+    width: u32,
+    height: u32,
+    with_place: bool,
+) -> io::Result<Option<Vec<u8>>> {
+    Ok(read_exif(path)?.and_then(|exif| adapted(exif.buf().to_vec(), (width, height), with_place)))
 }
 
 /// `None` when the block is cut short.
-fn adapted(mut block: Vec<u8>, width: u32, height: u32) -> Option<Vec<u8>> {
+fn adapted(mut block: Vec<u8>, (width, height): (u32, u32), with_place: bool) -> Option<Vec<u8>> {
+    const PLACE_FIELDS: u16 = 0x8825;
     const ORIENTATION: u16 = 0x0112;
     const EXIF_FIELDS: u16 = 0x8769;
     const WIDTH: u16 = 0xA002;
@@ -316,7 +323,41 @@ fn adapted(mut block: Vec<u8>, width: u32, height: u32) -> Option<Vec<u8>> {
             false => u32::from_be_bytes(bytes),
         })
     };
-    // Each entry: its name, its type, how many values, then the value.
+    // Each entry: its name, its type, how many values, then the value, or
+    // where it is when four bytes do not hold it.
+    if !with_place {
+        let start = long(&block, 4)? as usize;
+        let count = usize::from(short(&block, start)?);
+        let entry_at = |index: usize| start + 2 + index * ENTRY;
+        let place = (0..count).find(|index| short(&block, entry_at(*index)) == Some(PLACE_FIELDS));
+        if let Some(index) = place {
+            let fields = long(&block, entry_at(index) + 8)? as usize;
+            let values = usize::from(short(&block, fields)?);
+            for entry in (0..values).map(|index| fields + 2 + index * ENTRY) {
+                let size = match short(&block, entry + 2)? {
+                    3 | 8 => 2,
+                    4 | 9 | 11 => 4,
+                    5 | 10 | 12 => 8,
+                    _ => 1,
+                } * long(&block, entry + 4)? as usize;
+                if size > 4 {
+                    let at = long(&block, entry + 8)? as usize;
+                    block.get_mut(at..at.checked_add(size)?)?.fill(0);
+                }
+            }
+            block.get_mut(fields..fields + 2 + values * ENTRY)?.fill(0);
+            // The entries after it, and what follows them, take its room.
+            let end = entry_at(count) + 4;
+            block.get(..end)?;
+            block.copy_within(entry_at(index + 1)..end, entry_at(index));
+            let left = (count - 1) as u16;
+            let left = match little {
+                true => left.to_le_bytes(),
+                false => left.to_be_bytes(),
+            };
+            block[start..start + 2].copy_from_slice(&left);
+        }
+    }
     let mut fields = vec![long(&block, 4)? as usize];
     let mut first = true;
     while let Some(start) = fields.pop() {

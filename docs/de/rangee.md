@@ -351,6 +351,20 @@ gesendet. Andere Programme zeigen das Bild weiterhin gestaucht. Ein Bild,
 das schon mehr als doppelt so lang wie breit ist, gilt als anderswo
 korrigiert.
 
+### Ein Foto kopieren
+
+Ein Rechtsklick auf ein Foto bietet zwei Kopien an:
+
+- **Bild in die Zwischenablage kopieren** macht aus dem Foto ein JPEG,
+  welches Format es auch hat, zum Einfügen in eine Nachricht oder ein
+  Dokument. Unter **Allgemein** sagen die Einstellungen, wie: seine längste
+  Seite (1920 px, wenn nicht geändert, oder die Originalgröße), seine
+  Qualität (85 %) und welche Metadaten es mitnimmt: alle, alle außer dem Ort
+  oder keine, was die übliche Wahl ist. Sie sagen auch, wie groß ein solches
+  Bild wird, anhand einiger Fotos des Laufwerks.
+- **Dateien in die Zwischenablage kopieren** kopiert die Originaldateien der
+  ausgewählten Fotos unverändert, zum Einfügen in eine Dateiverwaltung.
+
 ## Fotos sortieren
 
 ### Sterne und Farbmarkierungen

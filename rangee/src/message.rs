@@ -254,12 +254,24 @@ pub enum Message {
         root: PathBuf,
         result: Result<Vec<rangee_core::import::Batch>, String>,
     },
-    /// The right-click menu of a photo: copy it.
-    CopyPhoto,
+    /// Puts the image of the selected photo on the clipboard, as the settings
+    /// say.
+    CopyImage,
+    /// Puts the files of the selected photos on the clipboard, as they are.
+    CopyFiles,
+    /// How images are copied was changed in the settings.
+    CopyAsChosen(rangee_core::image_copy::CopyAs),
+    /// What images copied that way weigh: the mean, in bytes, and of how many
+    /// photos. `round` tells which choice it is of.
+    CopyWeighed {
+        round: u64,
+        mean: Option<(u64, usize)>,
+    },
     /// The photo to copy has been decoded.
-    PhotoToCopy {
+    ImageToCopy {
         path: PathBuf,
-        result: Result<gtk::gdk::Texture, String>,
+        /// A JPEG; none when the file holds no picture.
+        result: Result<Option<Vec<u8>>, String>,
     },
     /// A photo was decoded for the viewer.
     PhotoLoaded {

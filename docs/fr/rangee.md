@@ -334,6 +334,21 @@ tels quels. Les autres logiciels montrent toujours l’image comprimée. Une
 image déjà plus de deux fois plus longue que large est considérée comme
 corrigée ailleurs.
 
+### Copier une photo
+
+Un clic droit sur une photo propose deux copies :
+
+- **Copier l’image dans le presse-papiers** fait un JPEG de la photo, quel
+  que soit son format, à coller dans un message ou un document. Sous
+  **Général**, les paramètres disent comment : son plus grand côté (1920 px
+  sauf changement, ou la taille d’origine), sa qualité (85 %), et les
+  métadonnées qu’elle emporte : toutes, toutes sauf le lieu, ou aucune, ce
+  qui est le choix habituel. Ils disent aussi ce que pèse une telle image,
+  d’après quelques photos du disque.
+- **Copier les fichiers dans le presse-papiers** copie les fichiers
+  d’origine des photos sélectionnées, tels quels, à coller dans un
+  gestionnaire de fichiers.
+
 ## Trier les photos
 
 ### Étoiles et étiquettes de couleur

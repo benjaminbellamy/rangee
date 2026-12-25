@@ -10,10 +10,11 @@ use std::path::{Path, PathBuf};
 
 use crate::error::{Error, Result};
 use crate::folder_db::{RANGEE_DIR, write_atomically};
+use crate::image_copy::{CopyAs, Metadata, jpeg_of};
 use crate::library_db::Library;
-use crate::metadata::{exif_for_copy, read_how_taken};
+use crate::metadata::read_how_taken;
 use crate::scan::Kind;
-use crate::thumbs::{ThumbStore, picture_within};
+use crate::thumbs::ThumbStore;
 
 const FILE_NAME: &str = "LENSES";
 /// The ratios a lens may have: 1 for one that squeezes nothing.
@@ -112,28 +113,14 @@ pub fn copy_put_right(path: &Path) -> Result<Option<Vec<u8>>> {
     if !matches!(kind, Some(Kind::Jpeg | Kind::Heif)) || of_photo(path)? <= SMALLEST {
         return Ok(None);
     }
-    let Some(picture) = picture_within(path, u32::MAX)? else {
-        return Ok(None);
-    };
-    let refused = |error: jpeg_encoder::EncodingError| Error::Picture {
-        path: path.to_path_buf(),
-        reason: error.to_string(),
-    };
-    let mut jpeg = Vec::new();
-    let mut encoder = jpeg_encoder::Encoder::new(&mut jpeg, COPY_QUALITY);
-    let said = exif_for_copy(path, picture.width, picture.height).map_err(Error::io(path))?;
-    if let Some(said) = said {
-        encoder.add_exif_metadata(&said).map_err(refused)?;
-    }
-    encoder
-        .encode(
-            &picture.rgb,
-            picture.width as u16,
-            picture.height as u16,
-            jpeg_encoder::ColorType::Rgb,
-        )
-        .map_err(refused)?;
-    Ok(Some(jpeg))
+    jpeg_of(
+        path,
+        &CopyAs {
+            longest: None,
+            quality: COPY_QUALITY,
+            metadata: Metadata::All,
+        },
+    )
 }
 
 fn file(root: &Path) -> PathBuf {

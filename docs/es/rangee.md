@@ -335,6 +335,19 @@ la fecha, la cámara y la posición; los archivos RAW se envían tal cual. Los
 demás programas siguen mostrando la imagen comprimida. Una imagen que ya es
 más de dos veces más larga que ancha se considera corregida en otro sitio.
 
+### Copiar una foto
+
+Un clic derecho en una foto ofrece dos copias:
+
+- **Copiar la imagen al portapapeles** hace un JPEG de la foto, sea cual sea
+  su formato, para pegarlo en un mensaje o un documento. En **General**, la
+  configuración dice cómo: su lado más largo (1920 px si no se cambia, o el
+  tamaño original), su calidad (85 %) y qué metadatos lleva: todos, todos
+  menos la ubicación, o ninguno, que es la opción habitual. También dice
+  cuánto pesa una imagen así, a partir de algunas fotos de la unidad.
+- **Copiar los archivos al portapapeles** copia los archivos originales de
+  las fotos seleccionadas, tal cual, para pegarlos en un gestor de archivos.
+
 ## Clasificar las fotos
 
 ### Estrellas y etiquetas de color

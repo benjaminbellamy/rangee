@@ -1,0 +1,75 @@
+//! Copies of photos made for elsewhere than the drive: a JPEG of the picture
+//! as rangée shows it, whatever the format of the photo.
+
+use std::path::Path;
+
+use crate::error::{Error, Result};
+use crate::metadata::exif_for_copy;
+use crate::thumbs::picture_within;
+
+/// What a copy keeps of what the file says beside its picture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Metadata {
+    All,
+    /// All but where the photo was taken.
+    AllButPlace,
+    None,
+}
+
+impl Metadata {
+    pub const ALL: [Metadata; 3] = [Metadata::All, Metadata::AllButPlace, Metadata::None];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Metadata::All => "all",
+            Metadata::AllButPlace => "all-but-place",
+            Metadata::None => "none",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Metadata> {
+        Metadata::ALL.into_iter().find(|kept| kept.as_str() == text)
+    }
+}
+
+/// How a copy is made.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CopyAs {
+    /// The most pixels of its longer side; `None` for all the photo has.
+    pub longest: Option<u32>,
+    /// From 1 to 100.
+    pub quality: u8,
+    pub metadata: Metadata,
+}
+
+/// The picture of a photo file as a JPEG, upright, and put right when its
+/// lens squeezed it. `None` for a file that holds no picture rangée can
+/// read, such as a video.
+pub fn jpeg_of(path: &Path, copy: &CopyAs) -> Result<Option<Vec<u8>>> {
+    let Some(picture) = picture_within(path, copy.longest.unwrap_or(u32::MAX))? else {
+        return Ok(None);
+    };
+    let refused = |error: jpeg_encoder::EncodingError| Error::Picture {
+        path: path.to_path_buf(),
+        reason: error.to_string(),
+    };
+    let mut jpeg = Vec::new();
+    let mut encoder = jpeg_encoder::Encoder::new(&mut jpeg, copy.quality.clamp(1, 100));
+    let said = match copy.metadata {
+        Metadata::None => None,
+        kept => exif_for_copy(path, picture.width, picture.height, kept == Metadata::All)
+            .map_err(Error::io(path))?,
+    };
+    if let Some(said) = said {
+        encoder.add_exif_metadata(&said).map_err(refused)?;
+    }
+    encoder
+        .encode(
+            &picture.rgb,
+            picture.width as u16,
+            picture.height as u16,
+            jpeg_encoder::ColorType::Rgb,
+        )
+        .map_err(refused)?;
+    Ok(Some(jpeg))
+}

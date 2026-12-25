@@ -792,6 +792,35 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
+    /// Some of the pictures of the drive, spread over the time they were
+    /// taken in: to tell what is usual among them.
+    pub fn some_pictures(&self, count: usize) -> Result<Vec<PathBuf>> {
+        const PICTURES: &str = "FROM files f JOIN albums a ON a.id = f.album_id
+                                WHERE f.kind IN ('jpeg', 'heif')";
+        let held: usize = self
+            .conn
+            .query_row(&format!("SELECT count(*) {PICTURES}"), [], |row| {
+                row.get::<_, i64>(0)
+            })
+            .map_err(Error::db(&self.db_path))? as usize;
+        let mut statement = self
+            .conn
+            .prepare(&format!(
+                "SELECT a.path, f.name {PICTURES} ORDER BY f.taken_at, f.name LIMIT 1 OFFSET ?1"
+            ))
+            .map_err(Error::db(&self.db_path))?;
+        (0..count.min(held))
+            .map(|index| {
+                statement
+                    .query_row([(index * held / count.min(held)) as i64], |row| {
+                        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                    })
+                    .map(|(album, name)| self.root.join(album).join(name))
+                    .map_err(Error::db(&self.db_path))
+            })
+            .collect()
+    }
+
     /// The photos that stand for the drive: the latest one of each of its
     /// three latest albums, then the oldest one of all, then other recent
     /// ones when that makes fewer than four.

@@ -20,6 +20,7 @@ use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{card_glance, drive_glance};
 use rangee_core::groups::borrow_positions;
+use rangee_core::image_copy::{CopyAs, jpeg_of};
 use rangee_core::immich::{self, Immich};
 use rangee_core::import::{
     Batch, ImportEvent, ImportedFile, Outcome, import_batches, import_batches_from,
@@ -1350,11 +1351,43 @@ pub fn spawn_load_compared(
     });
 }
 
-/// Decodes a photo to put it on the clipboard, beside its file.
-pub fn spawn_copy_photo(sender: Sender<Message>, path: PathBuf) {
+/// Makes the image of a photo that goes on the clipboard.
+pub fn spawn_copy_image(sender: Sender<Message>, path: PathBuf, copy: CopyAs) {
     thread::spawn(move || {
-        let result = decoded(&path, None);
-        post(&sender, Message::PhotoToCopy { path, result });
+        let result = jpeg_of(&path, &copy).map_err(|error| error.to_string());
+        post(&sender, Message::ImageToCopy { path, result });
+    });
+}
+
+/// How many photos are copied to tell what a copy weighs.
+const WEIGHED: usize = 5;
+
+/// Tells what images copied this way weigh, from some photos of the drive;
+/// given up once `current` is no longer `round`.
+pub fn spawn_weigh_copies(
+    sender: Sender<Message>,
+    root: PathBuf,
+    copy: CopyAs,
+    round: u64,
+    current: Arc<AtomicU64>,
+) {
+    thread::spawn(move || {
+        let photos = Library::open_or_create(&root)
+            .and_then(|library| library.some_pictures(WEIGHED))
+            .unwrap_or_default();
+        let mut weights = Vec::new();
+        for photo in photos {
+            if current.load(Ordering::Relaxed) != round {
+                return;
+            }
+            // One that cannot be read weighs nothing here.
+            if let Ok(Some(jpeg)) = jpeg_of(&photo, &copy) {
+                weights.push(jpeg.len() as u64);
+            }
+        }
+        let count = weights.len();
+        let mean = (count > 0).then(|| (weights.iter().sum::<u64>() / count as u64, count));
+        post(&sender, Message::CopyWeighed { round, mean });
     });
 }
 

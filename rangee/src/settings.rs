@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use gtk::glib;
+use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::places::DEFAULT_SERVICE;
 use rangee_core::quality::{LOOSEST_ALIKE_LIMIT, USUAL_ALIKE_LIMIT};
 use rangee_core::queue::Job;
@@ -91,6 +92,13 @@ pub const LANGUAGES: [&str; 7] = ["auto", "en", "fr", "de", "es", "it", "nl"];
 /// the latest file win, or only show it.
 pub const OTHER_XMP_RULES: [&str; 3] = ["fill", "latest", "show"];
 const OTHER_XMP: &str = "other-xmp";
+const COPY_LONGEST: &str = "copy-longest";
+const COPY_QUALITY: &str = "copy-quality";
+const COPY_METADATA: &str = "copy-metadata";
+/// The longer sides a copied image may be given, in pixels.
+pub const COPY_SIZES: [u32; 4] = [1280, 1920, 2560, 3840];
+const USUAL_COPY_SIZE: u32 = 1920;
+const USUAL_COPY_QUALITY: u8 = 85;
 
 /// What can be done with a photo in another program.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -575,6 +583,46 @@ impl Settings {
 
     pub fn set_borrow_minutes(&self, minutes: u32) -> Result<(), glib::Error> {
         self.file.set_integer(GROUP, BORROW_MINUTES, minutes as i32);
+        self.save()
+    }
+
+    /// How an image is made for the clipboard.
+    pub fn copy_as(&self) -> CopyAs {
+        CopyAs {
+            // 0 is the size of the photo. Absent, or written by hand as
+            // something else: the usual size.
+            longest: match self.file.integer(GROUP, COPY_LONGEST) {
+                Ok(0) => None,
+                Ok(size) => u32::try_from(size)
+                    .ok()
+                    .filter(|size| COPY_SIZES.contains(size))
+                    .or(Some(USUAL_COPY_SIZE)),
+                Err(_) => Some(USUAL_COPY_SIZE),
+            },
+            quality: self
+                .file
+                .integer(GROUP, COPY_QUALITY)
+                .ok()
+                .and_then(|quality| u8::try_from(quality).ok())
+                .filter(|quality| (1..=100).contains(quality))
+                .unwrap_or(USUAL_COPY_QUALITY),
+            // Nothing goes out with an image unless the user says so.
+            metadata: self
+                .file
+                .string(GROUP, COPY_METADATA)
+                .ok()
+                .and_then(|kept| Metadata::parse(&kept))
+                .unwrap_or(Metadata::None),
+        }
+    }
+
+    pub fn set_copy_as(&self, copy: &CopyAs) -> Result<(), glib::Error> {
+        self.file
+            .set_integer(GROUP, COPY_LONGEST, copy.longest.unwrap_or(0) as i32);
+        self.file
+            .set_integer(GROUP, COPY_QUALITY, i32::from(copy.quality));
+        self.file
+            .set_string(GROUP, COPY_METADATA, copy.metadata.as_str());
         self.save()
     }
 

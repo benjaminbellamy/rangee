@@ -1139,7 +1139,10 @@ msgstr ""
 msgid "Share"
 msgstr ""
 
-msgid "Copy the photo"
+msgid "Copy image to clipboard"
+msgstr ""
+
+msgid "Copy files to clipboard"
 msgstr ""
 
 msgid "Mark for the trash, or unmark (Delete or Backspace)"
@@ -1314,6 +1317,39 @@ msgid "Double-clicking a photo"
 msgstr ""
 
 msgid "The installed program this is done with"
+msgstr ""
+
+msgid "Original size"
+msgstr ""
+
+msgid "The longer side of the copied image; a smaller photo is not enlarged"
+msgstr ""
+
+msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
+msgstr ""
+
+msgid "Copy all metadata"
+msgstr ""
+
+msgid "Copy metadata without the location"
+msgstr ""
+
+msgid "Remove all metadata"
+msgstr ""
+
+msgid "Whether the copied image says when, with what and where it was taken"
+msgstr ""
+
+msgid "Longest side"
+msgstr ""
+
+msgid "JPEG quality (%)"
+msgstr ""
+
+msgid "Metadata"
+msgstr ""
+
+msgid "The image is copied as a JPEG, whatever the format of the photo, with the ratio of an anamorphic lens applied. “Copy files to clipboard” copies the original files instead."
 msgstr ""
 
 msgid "Rebuild"
@@ -1754,16 +1790,25 @@ msgstr ""
 msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
 msgstr ""
 
-msgid "Copying the photo…"
+msgid "Select one photo only: a clipboard holds one image"
 msgstr ""
 
-msgid "photos copied"
+msgid "Copying the image…"
+msgstr ""
+
+msgid "files copied"
 msgstr ""
 
 msgid "Could not copy"
 msgstr ""
 
-msgid "Photo copied"
+msgid "no picture to copy"
+msgstr ""
+
+msgid "Image copied"
+msgstr ""
+
+msgid "The drive has no photo yet to tell what an image weighs."
 msgstr ""
 
 msgid "Do not quit"
@@ -2363,6 +2408,9 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
+msgid "Working out what an image weighs…"
+msgstr ""
+
 msgid "no installed program reads such files"
 msgstr ""
 
@@ -2439,6 +2487,11 @@ msgstr[1] ""
 
 msgid "photo or film there"
 msgid_plural "photos and films there"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "An image weighs about {weight}, from {} photo of the drive."
+msgid_plural "An image weighs about {weight} on average, from {} photos of the drive."
 msgstr[0] ""
 msgstr[1] ""
 

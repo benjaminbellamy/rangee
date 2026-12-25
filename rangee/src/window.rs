@@ -21,6 +21,7 @@ use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
 use rangee_core::groups::{ShootingGroup, borrow_positions, group_by_event};
 use rangee_core::health::{Health, Worry};
+use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::import::Batch;
 use rangee_core::keyword_tree::{self, Branch, KeywordTree};
 use rangee_core::library_db::{
@@ -44,7 +45,8 @@ use crate::place::{Fold, Place, Section, branch_name, country_label, group_name}
 use crate::rating::{self, Giver};
 use crate::resume::{self, Unfinished};
 use crate::settings::{
-    LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, Sound, THEMES, THUMB_WIDTHS, language_code,
+    COPY_SIZES, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, Sound, THEMES, THUMB_WIDTHS,
+    language_code,
 };
 use crate::tasks;
 
@@ -2489,6 +2491,10 @@ pub struct Ui {
     hidden_around: RefCell<Vec<gtk::Widget>>,
     /// The table of the lenses in the settings.
     lens_lines: gtk::Box,
+    /// What a copied image weighs, in the settings, and which choice is being
+    /// weighed.
+    copy_weight: gtk::Label,
+    weighing: Arc<AtomicU64>,
     /// The lines of that panel.
     info_lines: gtk::Box,
     /// The small map of that panel; `None` when no map can be built.
@@ -3752,6 +3758,17 @@ fn draw_cell_quality(
     {
         curves.draw(context, (8.0, CELL_BADGES + upper), width - 16.0, colours);
     }
+}
+
+/// What the settings say images copied to the clipboard weigh.
+fn copy_weight_text(mean: u64, photos: usize) -> String {
+    ngettext(
+        "An image weighs about {weight}, from {} photo of the drive.",
+        "An image weighs about {weight} on average, from {} photos of the drive.",
+        photos as u32,
+    )
+    .replace("{weight}", &glib::format_size(mean))
+    .replace("{}", &photos.to_string())
 }
 
 /// The ratio typed for a lens, with a comma or a point; 1 when nothing is
@@ -5515,12 +5532,22 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         }
     }
     photo_menu_model.append_section(None, &work_menus("photo", false));
-    let copy = gio::SimpleAction::new("copy", None);
-    let copied = sender.clone();
-    copy.connect_activate(move |_, _| post(&copied, Message::CopyPhoto));
-    photo_actions.add_action(&copy);
     let more = gio::Menu::new();
-    more.append(Some(&tr("Copy the photo")), Some("photo.copy"));
+    let copies: [MenuEntry; 2] = [
+        (tr("Copy image to clipboard"), "copy-image", || {
+            Message::CopyImage
+        }),
+        (tr("Copy files to clipboard"), "copy-files", || {
+            Message::CopyFiles
+        }),
+    ];
+    for (label, name, message) in copies {
+        let entry = gio::SimpleAction::new(name, None);
+        let sender = sender.clone();
+        entry.connect_activate(move |_, _| post(&sender, message()));
+        photo_actions.add_action(&entry);
+        more.append(Some(&label), Some(&format!("photo.{name}")));
+    }
     let mark = gio::SimpleAction::new("mark", None);
     let marked = sender.clone();
     mark.connect_activate(move |_, _| post(&marked, Message::ToggleMark));
@@ -6174,6 +6201,82 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         name.append(&left_label(&action_name(action), None));
         setting_line(&table, &name, &list);
     }
+
+    table.heading(&tr("Copy image to clipboard"));
+    let copy_as = settings.copy_as();
+    let original = tr("Original size");
+    let size_names: Vec<String> = COPY_SIZES.iter().map(|size| format!("{size} px")).collect();
+    let mut size_names: Vec<&str> = size_names.iter().map(String::as_str).collect();
+    size_names.push(&original);
+    let copy_size = setting_list(&lists, &size_names);
+    copy_size.set_tooltip_text(Some(&tr(
+        "The longer side of the copied image; a smaller photo is not enlarged",
+    )));
+    copy_size.set_selected(
+        copy_as
+            .longest
+            .and_then(|longest| COPY_SIZES.iter().position(|size| *size == longest))
+            .unwrap_or(COPY_SIZES.len()) as u32,
+    );
+    let copy_quality = gtk::SpinButton::with_range(10.0, 100.0, 5.0);
+    copy_quality.set_value(f64::from(copy_as.quality));
+    copy_quality.set_halign(gtk::Align::Start);
+    copy_quality.set_valign(gtk::Align::Center);
+    copy_quality.set_tooltip_text(Some(&tr(
+        "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws",
+    )));
+    let metadata_names = [
+        tr("Copy all metadata"),
+        tr("Copy metadata without the location"),
+        tr("Remove all metadata"),
+    ];
+    let metadata_names: Vec<&str> = metadata_names.iter().map(String::as_str).collect();
+    let copy_metadata = setting_list(&lists, &metadata_names);
+    copy_metadata.set_tooltip_text(Some(&tr(
+        "Whether the copied image says when, with what and where it was taken",
+    )));
+    copy_metadata.set_selected(
+        Metadata::ALL
+            .iter()
+            .position(|kept| *kept == copy_as.metadata)
+            .unwrap_or(0) as u32,
+    );
+    let copy_chosen = {
+        let (sender, size, quality, metadata) = (
+            sender.clone(),
+            copy_size.clone(),
+            copy_quality.clone(),
+            copy_metadata.clone(),
+        );
+        move || {
+            let copy = CopyAs {
+                longest: COPY_SIZES.get(size.selected() as usize).copied(),
+                quality: quality.value() as u8,
+                metadata: Metadata::ALL[metadata.selected() as usize],
+            };
+            post(&sender, Message::CopyAsChosen(copy));
+        }
+    };
+    let chosen = copy_chosen.clone();
+    copy_size.connect_selected_notify(move |_| chosen());
+    let chosen = copy_chosen.clone();
+    copy_quality.connect_value_changed(move |_| chosen());
+    copy_metadata.connect_selected_notify(move |_| copy_chosen());
+    setting_line(&table, &left_label(&tr("Longest side"), None), &copy_size);
+    setting_line(
+        &table,
+        &left_label(&tr("JPEG quality (%)"), None),
+        &copy_quality,
+    );
+    setting_line(&table, &left_label(&tr("Metadata"), None), &copy_metadata);
+    let copy_weight = setting_note("");
+    setting_span(&table, &copy_weight);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "The image is copied as a JPEG, whatever the format of the photo, with the ratio of an anamorphic lens applied. “Copy files to clipboard” copies the original files instead.",
+        )),
+    );
 
     table.heading(&tr("Working drive"));
     let rebuild = text_button(&sender, tr("Rebuild"), || Message::RebuildMaster);
@@ -6857,6 +6960,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         around_photo,
         hidden_around: RefCell::default(),
         lens_lines,
+        copy_weight,
+        weighing: Arc::default(),
         info_lines,
         info_map,
         info_sections: RefCell::new(HashMap::new()),
@@ -8634,61 +8739,88 @@ impl Ui {
                 Ok(batches) => self.launch_import(root, None, batches, false),
                 Err(error) => self.say(&format!("{}: {error}", tr("Import not started"))),
             },
-            Message::CopyPhoto => {
+            Message::CopyImage => {
+                // The version shown by the viewer, which may be an export.
+                let viewed = match self.viewer_shown() {
+                    true => self.state.borrow().viewing.clone(),
+                    false => None,
+                };
                 let mut files = self.selected_files();
-                match files.len() {
-                    0 => self.say(&tr("No photo selected")),
-                    1 => {
-                        let path = files.remove(0);
-                        // The viewer may hold this very photo, decoded.
-                        let shown = (self.viewer_shown()
-                            && self.state.borrow().viewing.as_ref() == Some(&path))
-                        .then(|| self.picture.paintable().and_downcast::<gdk::Texture>())
-                        .flatten();
-                        match shown {
-                            Some(photo) => post(
-                                &self.sender,
-                                Message::PhotoToCopy {
-                                    path,
-                                    result: Ok(photo),
-                                },
-                            ),
-                            None => {
-                                self.say(&tr("Copying the photo…"));
-                                tasks::spawn_copy_photo(self.sender.clone(), path);
-                            }
-                        }
+                match (viewed, files.len()) {
+                    (None, 0) => self.say(&tr("No photo selected")),
+                    (None, 2..) => {
+                        self.say(&tr("Select one photo only: a clipboard holds one image"))
                     }
-                    // Several photos are copied as their files: a clipboard
-                    // holds one picture only.
-                    count => {
-                        let files: Vec<gio::File> = files.iter().map(gio::File::for_path).collect();
-                        let list = gdk::FileList::from_array(&files);
-                        let content = gdk::ContentProvider::for_value(&list.to_value());
-                        match self.window.clipboard().set_content(Some(&content)) {
-                            Ok(()) => self.say(&format!("{count} {}", tr("photos copied"))),
-                            Err(error) => self.say(&format!("{}: {error}", tr("Could not copy"))),
-                        }
+                    (viewed, _) => {
+                        let path = viewed.unwrap_or_else(|| files.remove(0));
+                        self.say(&tr("Copying the image…"));
+                        let copy = self.settings.copy_as();
+                        tasks::spawn_copy_image(self.sender.clone(), path, copy);
                     }
                 }
             }
-            Message::PhotoToCopy { path, result } => match result {
-                Ok(photo) => {
-                    // Both the file and its picture: a file manager pastes
-                    // the first, a program that edits or sends pictures
-                    // takes whichever it understands.
-                    let file = gdk::FileList::from_array(&[gio::File::for_path(&path)]);
-                    let content = gdk::ContentProvider::new_union(&[
-                        gdk::ContentProvider::for_value(&file.to_value()),
-                        gdk::ContentProvider::for_value(&photo.to_value()),
-                    ]);
-                    match self.window.clipboard().set_content(Some(&content)) {
-                        Ok(()) => self.say(&tr("Photo copied")),
-                        Err(error) => self.say(&format!("{}: {error}", tr("Could not copy"))),
-                    }
+            Message::CopyFiles => {
+                let files: Vec<gio::File> = self
+                    .selected_files()
+                    .iter()
+                    .map(gio::File::for_path)
+                    .collect();
+                if files.is_empty() {
+                    self.say(&tr("No photo selected"));
+                    return;
                 }
-                Err(error) => self.say(&format!("{}: {error}", path.display())),
-            },
+                let list = gdk::FileList::from_array(&files);
+                let content = gdk::ContentProvider::for_value(&list.to_value());
+                match self.window.clipboard().set_content(Some(&content)) {
+                    Ok(()) => self.say(&format!("{} {}", files.len(), tr("files copied"))),
+                    Err(error) => self.say(&format!("{}: {error}", tr("Could not copy"))),
+                }
+            }
+            Message::ImageToCopy { path, result } => {
+                let jpeg = match result {
+                    Ok(Some(jpeg)) => glib::Bytes::from_owned(jpeg),
+                    Ok(None) => {
+                        self.say(&format!("{}: {}", path.display(), tr("no picture to copy")));
+                        return;
+                    }
+                    Err(error) => return self.say(&error),
+                };
+                let weight = glib::format_size(jpeg.len() as u64);
+                // The JPEG as it was made, then the same image for the
+                // programs that ask for another format, PNG most often.
+                let copied = gdk::Texture::from_bytes(&jpeg).and_then(|image| {
+                    let content = gdk::ContentProvider::new_union(&[
+                        gdk::ContentProvider::for_bytes("image/jpeg", &jpeg),
+                        gdk::ContentProvider::for_value(&image.to_value()),
+                    ]);
+                    self.window
+                        .clipboard()
+                        .set_content(Some(&content))
+                        .map(|()| (image.width(), image.height()))
+                        .map_err(|error| glib::Error::new(gio::IOErrorEnum::Failed, &error.message))
+                });
+                match copied {
+                    Ok((width, height)) => self.say(&format!(
+                        "{} — {width} × {height}, {weight}",
+                        tr("Image copied")
+                    )),
+                    Err(error) => self.say(&format!("{}: {error}", tr("Could not copy"))),
+                }
+            }
+            Message::CopyAsChosen(copy) => {
+                if let Err(error) = self.settings.set_copy_as(&copy) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.weigh_copies();
+            }
+            Message::CopyWeighed { round, mean } => {
+                if round == self.weighing.load(Ordering::Relaxed) {
+                    self.copy_weight.set_text(&match mean {
+                        Some((mean, photos)) => copy_weight_text(mean, photos),
+                        None => tr("The drive has no photo yet to tell what an image weighs."),
+                    });
+                }
+            }
             Message::PhotoLoaded { path, result } => {
                 // Only the photo still wanted is shown: an earlier one may
                 // finish decoding after the user moved on.
@@ -11737,6 +11869,7 @@ impl Ui {
                 }
                 Place::Settings => {
                     self.fill_lenses();
+                    self.weigh_copies();
                     "settings"
                 }
                 Place::Help => "help",
@@ -15470,6 +15603,25 @@ impl Ui {
         dialog.present(Some(&self.window));
     }
 
+    /// Tells in the settings what a copied image weighs, once some photos of
+    /// the drive were copied to know it.
+    fn weigh_copies(&self) {
+        let round = self.weighing.fetch_add(1, Ordering::Relaxed) + 1;
+        let Some(root) = self.library_root() else {
+            self.copy_weight.set_text("");
+            return;
+        };
+        self.copy_weight
+            .set_text(&tr("Working out what an image weighs…"));
+        tasks::spawn_weigh_copies(
+            self.sender.clone(),
+            root,
+            self.settings.copy_as(),
+            round,
+            self.weighing.clone(),
+        );
+    }
+
     /// Keeps the ratio typed for a lens, and has the small pictures of its
     /// photos made again.
     fn set_lens_ratio(&self, lens: &str, typed: &str) {
@@ -17219,6 +17371,13 @@ mod tests {
                 line("Unsorted", 0, 0),
             ]
         );
+    }
+
+    #[test]
+    fn the_settings_tell_what_a_copied_image_weighs() {
+        let said = copy_weight_text(600_000, 5);
+        assert!(said.contains("600") && said.contains(" 5 photos"), "{said}");
+        assert!(copy_weight_text(600_000, 1).contains(" 1 photo of"));
     }
 
     #[test]

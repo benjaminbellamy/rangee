@@ -18,6 +18,7 @@ pub mod hash;
 pub mod health;
 pub mod heif;
 pub mod identity;
+pub mod image_copy;
 pub mod immich;
 pub mod import;
 pub mod in_use;

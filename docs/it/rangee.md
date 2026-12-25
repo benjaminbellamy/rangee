@@ -337,6 +337,20 @@ data, la fotocamera e la posizione; i file raw sono inviati così come sono.
 Gli altri programmi mostrano ancora l'immagine compressa. Un'immagine già
 lunga più del doppio della sua larghezza è considerata corretta altrove.
 
+### Copiare una foto
+
+Un clic destro su una foto propone due copie:
+
+- **Copia l'immagine negli appunti** fa un JPEG della foto, qualunque sia il
+  suo formato, da incollare in un messaggio o in un documento. In
+  **Generale**, le impostazioni dicono come: il suo lato più lungo (1920 px
+  se non cambiato, o le dimensioni originali), la sua qualità (85 %) e quali
+  metadati porta con sé: tutti, tutti tranne la posizione, o nessuno, che è
+  la scelta abituale. Dicono anche quanto pesa un'immagine del genere, in
+  base ad alcune foto dell'unità.
+- **Copia i file negli appunti** copia i file originali delle foto
+  selezionate, così come sono, da incollare in un gestore di file.
+
 ## Fare la cernita delle foto
 
 ### Stelle ed etichette colore

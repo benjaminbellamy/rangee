@@ -5,6 +5,7 @@ mod ahead;
 pub mod albums;
 mod brought_home;
 pub mod card_cleanup;
+pub mod choose;
 pub mod copy;
 pub mod describe;
 pub mod device;

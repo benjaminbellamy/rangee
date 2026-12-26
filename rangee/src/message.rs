@@ -4,6 +4,7 @@
 use std::path::PathBuf;
 
 use async_channel::Sender;
+use rangee_core::choose::{Chosen, ToHold};
 use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
 use rangee_core::other_library::{Emptying, OtherAlbum};
@@ -761,8 +762,30 @@ pub enum Message {
     KeptElsewhere(PathBuf),
     /// Asks which empty folder becomes a copy of the active working drive.
     MakeCopy,
-    /// An empty folder was picked for the copy: starts it, then syncs.
+    /// An empty folder was picked for the copy: asks which albums it holds.
     CopyFolderChosen(PathBuf),
+    /// Asks which albums a copy of the library holds.
+    ChooseAlbums(PathBuf),
+    /// What a copy can hold; `new` when it is still to be made.
+    AlbumsToHold {
+        here: PathBuf,
+        there: PathBuf,
+        new: bool,
+        result: Result<ToHold, String>,
+    },
+    /// The albums a copy holds were chosen, and what leaves it agreed to:
+    /// makes the copy if it is new, then syncs.
+    AlbumsChosen {
+        here: PathBuf,
+        there: PathBuf,
+        new: bool,
+        chosen: Chosen,
+    },
+    /// Tells what was to leave a copy and stays there, with why.
+    StaysOnCopy {
+        copy: PathBuf,
+        stays: Vec<String>,
+    },
     /// Syncs the active working drive with another copy of its library.
     SyncCopy(PathBuf),
     /// Looks at the albums of another library, to bring its photos to the

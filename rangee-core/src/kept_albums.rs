@@ -78,6 +78,15 @@ impl KeptAlbums {
         write_atomically(&file(root), &text)
     }
 
+    /// Makes the copy hold everything, albums to come included.
+    pub(crate) fn hold_everything(root: &Path) -> Result<()> {
+        let path = file(root);
+        match fs::remove_file(&path) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => Err(Error::io(&path)(error)),
+            _ => Ok(()),
+        }
+    }
+
     /// Follows an album that was given another name.
     pub(crate) fn rename(&mut self, from: &str, to: &str) {
         for names in [&mut self.kept, &mut self.leaving] {

@@ -99,7 +99,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   without its metadata.
 - Shares chosen photos on an Immich server.
 - Keeps a second copy of the working drive, on another disk or a NAS, in
-  sync when you ask.
+  sync when you ask. The copy can hold only the albums you tick.
 - Brings the photos of a trip from the laptop to the main drive, only what
   is new, with all that was said and done of them.
 - Empties the laptop for the next trip, once each photo is proven to be on the
@@ -116,8 +116,8 @@ already shown at its place, greyed and marked "later".
 
 What is planned and not built yet, roughly in this order:
 
-- **Copies of the working drive**: a copy that holds only some albums,
-  switching which copy is the active one, and writes grouped for a NAS.
+- **Copies of the working drive**: switching which copy is the active one,
+  and writes grouped for a NAS.
 - **Help with Ollama**: install it from rangée and fetch a model that can
   look at pictures.
 - **Encrypted backup** to S3-compatible storage, with full and partial

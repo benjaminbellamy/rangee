@@ -174,8 +174,9 @@ rangée como las primeras. Nada pasa de una a otra por sí solo: tú pides cada
 sincronización.
 
 - **Hacer una copia sincronizada…**, en la página de inicio, pide una
-  carpeta vacía. Pasa a ser una copia de la unidad de trabajo activa, y la
-  primera sincronización empieza enseguida.
+  carpeta vacía y luego qué álbumes copiar. La carpeta pasa a ser una copia
+  de la unidad de trabajo activa, y la primera sincronización empieza
+  enseguida.
 - La tarjeta de una copia se titula **Unidad de trabajo sincronizada**. Dice
   lo que haría una sincronización: archivos por traer, archivos por mover a
   la papelera, cosas dichas de las fotos por llevar; o que es igual que la
@@ -197,6 +198,26 @@ Lo que hace una sincronización:
 - Lo que se calculó (calidad, caras, pies de foto) y dónde se compartieron las
   fotos también se lleva.
 - Una copia marcada como en uso por otro ordenador no se sincroniza.
+
+Una copia puede contener solo algunos álbumes, para un disco más pequeño o
+un NAS. La unidad de trabajo activa siempre lo guarda todo.
+
+- **Elegir los álbumes que contiene…**, en el menú de su tarjeta, muestra
+  cada álbum con una casilla, su número de fotos y su tamaño. Debajo dice lo
+  que se copiará, lo que se liberará y el espacio que queda en la copia; si
+  no cabe, no se puede seguir.
+- Un álbum que desmarcas se elimina de la copia, tras una pregunta. Primero
+  se sincroniza; luego cada foto se vuelve a leer en la unidad de trabajo
+  activa y se compara. Una foto que falta o está dañada allí se queda en la
+  copia, y rangée te dice cuál es.
+- Un álbum se queda entero en la copia, y rangée te dice por qué, cuando su
+  papelera allí aún contiene fotos, o cuando contiene archivos que la unidad
+  de trabajo activa no tiene, como los de darktable.
+- Con todas las casillas marcadas, los álbumes que hagas después también se
+  copian. Si no, un álbum nuevo solo viene cuando lo marcas, y la tarjeta
+  dice **Contiene 12 de 40 álbumes**.
+- Un álbum hecho en la copia va a la unidad de trabajo activa, y se queda en
+  la copia.
 
 Aún no se lleva: el contenido de la papelera, los archivos que otros
 programas escriben junto a las fotos, y las copias editadas.
@@ -1087,8 +1108,7 @@ instalado.
 
 Esto está previsto y no está hecho:
 
-- Una copia que solo contenga algunos álbumes, y trabajar en una copia en
-  lugar de la primera unidad.
+- Trabajar en una copia en lugar de la primera unidad.
 - Una copia de seguridad cifrada en un almacenamiento en línea.
 - Compartir en Wikimedia Commons y Pixelfed, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.

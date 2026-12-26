@@ -186,8 +186,9 @@ rangée lesbar wie die ersten. Nichts wandert von selbst zwischen beiden: Sie
 stoßen jede Synchronisierung an.
 
 - **Synchronisierte Kopie anlegen…** auf der Startseite fragt nach einem
-  leeren Ordner. Er wird zu einer Kopie des aktiven Arbeitslaufwerks, und
-  die erste Synchronisierung beginnt sofort.
+  leeren Ordner und dann, welche Alben kopiert werden. Der Ordner wird zu
+  einer Kopie des aktiven Arbeitslaufwerks, und die erste Synchronisierung
+  beginnt sofort.
 - Die Karte einer Kopie heißt **Synchronisiertes Arbeitslaufwerk**. Sie
   sagt, was eine Synchronisierung täte: Dateien zu übertragen, Dateien in
   den Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass
@@ -210,6 +211,27 @@ Was eine Synchronisierung tut:
   geteilt wurden, wird ebenfalls übernommen.
 - Eine Kopie, die als von einem anderen Rechner in Gebrauch markiert ist,
   wird nicht synchronisiert.
+
+Eine Kopie kann auch nur einige Alben enthalten, für ein kleineres Laufwerk
+oder ein NAS. Das aktive Arbeitslaufwerk behält immer alles.
+
+- **Die Alben wählen, die sie enthält…** im Menü ihrer Karte listet jedes
+  Album mit einem Kästchen, der Zahl seiner Fotos und seiner Größe auf.
+  Darunter steht, was kopiert wird, was frei wird und wie viel Platz auf der
+  Kopie bleibt; passt es nicht, geht es nicht weiter.
+- Ein Album, dessen Häkchen Sie entfernen, wird nach einer Rückfrage von der
+  Kopie gelöscht. Es wird zuerst synchronisiert, dann wird jedes Foto auf
+  dem aktiven Arbeitslaufwerk erneut gelesen und verglichen. Ein Foto, das
+  dort fehlt oder beschädigt ist, bleibt auf der Kopie, und rangée nennt es
+  Ihnen.
+- Ein Album bleibt ganz auf der Kopie, und rangée sagt Ihnen warum, wenn
+  sein Papierkorb dort noch Fotos enthält oder wenn es Dateien enthält, die
+  dem aktiven Arbeitslaufwerk fehlen, etwa die von darktable.
+- Sind alle Kästchen angekreuzt, werden auch die Alben kopiert, die Sie
+  später anlegen. Sonst kommt ein neues Album erst, wenn Sie es ankreuzen,
+  und die Karte sagt **Enthält 12 von 40 Alben**.
+- Ein auf der Kopie angelegtes Album kommt auf das aktive Arbeitslaufwerk
+  und bleibt auf der Kopie.
 
 Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere
 Software neben die Fotos schreibt, und bearbeitete Kopien.
@@ -1132,8 +1154,7 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
-- Eine Kopie, die nur einige Alben enthält, und das Arbeiten auf einer Kopie
-  anstelle des ersten Laufwerks.
+- Mit einer Kopie anstelle des ersten Laufwerks arbeiten.
 - Eine verschlüsselte Sicherung in einem Online-Speicher.
 - Teilen auf Wikimedia Commons und Pixelfed sowie ein Album hinter einem Link.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu

@@ -11,6 +11,7 @@ mod film_frames;
 mod filter_panel;
 mod health;
 mod health_window;
+mod hold_window;
 mod kept;
 mod keyring;
 mod keywords;

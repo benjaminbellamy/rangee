@@ -166,9 +166,9 @@ A copy is a second drive, or a folder on a NAS, that holds the same library
 as the working drive: the same folders, readable without rangée like the
 first. Nothing moves between the two by itself: you ask for each sync.
 
-- **Make a synced copy…**, on the home page, asks for an empty folder. It
-  becomes a copy of the active working drive, and the first sync starts at
-  once.
+- **Make a synced copy…**, on the home page, asks for an empty folder, then
+  which albums to copy. The folder becomes a copy of the active working
+  drive, and the first sync starts at once.
 - The card of a copy is titled **Synced working drive**. It tells what a
   sync would do: files to bring, files to move to the trash, things said of
   photos to carry; or that it is the same as the active working drive.
@@ -188,6 +188,26 @@ What a sync does:
 - What was worked out (quality, faces, captions) and where photos were
   shared is carried too.
 - A copy marked as in use by another computer is not synced.
+
+A copy can hold only some albums, for a smaller disk or a NAS. The active
+working drive always keeps everything.
+
+- **Choose the albums it holds…**, in the menu of its card, lists every
+  album with a box to tick, its number of photos and its size. Below, it
+  tells what will be copied, what will be freed and the room left on the
+  copy; it does not go on if it does not fit.
+- An album you untick is deleted from the copy, after a question. It is
+  synced first, then each photo is read again on the active working drive
+  and compared. A photo that is missing or damaged there stays on the copy,
+  and you are told which.
+- An album stays whole on the copy, and you are told why, when its trash
+  there still holds photos, or when it holds files the active working drive
+  lacks, such as those of darktable.
+- With every box ticked, the albums you make later are copied too. Otherwise
+  a new album comes only once you tick it, and the card says **Holds 12 of
+  40 albums**.
+- An album made on the copy goes to the active working drive, and stays on
+  the copy.
 
 Not carried yet: what is in the trash, the files other software writes
 beside the photos, and edited copies.
@@ -1027,8 +1047,7 @@ installed.
 
 These are planned and not built:
 
-- A copy that holds only some albums, and working on a copy in place of the
-  first drive.
+- Working on a copy in place of the first drive.
 - An encrypted backup to online storage.
 - Sharing on Wikimedia Commons and Pixelfed, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

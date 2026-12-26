@@ -178,8 +178,8 @@ zoals de eerste. Niets gaat vanzelf van de ene naar de andere: u vraagt om
 elke synchronisatie.
 
 - **Gesynchroniseerde kopie maken…**, op de startpagina, vraagt om een lege
-  map. Die wordt een kopie van de actieve werkschijf, en de eerste
-  synchronisatie begint meteen.
+  map en daarna welke albums te kopiëren. De map wordt een kopie van de
+  actieve werkschijf, en de eerste synchronisatie begint meteen.
 - De kaart van een kopie heet **Gesynchroniseerde werkschijf**. Ze zegt wat
   een synchronisatie zou doen: bestanden over te brengen, bestanden naar de
   prullenbak te verplaatsen, dingen over foto’s gezegd om over te nemen; of
@@ -202,6 +202,26 @@ Wat een synchronisatie doet:
   gedeeld, wordt ook overgenomen.
 - Een kopie die is gemarkeerd als in gebruik door een andere computer wordt
   niet gesynchroniseerd.
+
+Een kopie kan ook maar enkele albums bevatten, voor een kleinere schijf of
+een NAS. De actieve werkschijf houdt altijd alles.
+
+- **De albums kiezen die ze bevat…**, in het menu van haar kaart, toont elk
+  album met een vakje, het aantal foto’s en de grootte. Eronder staat wat er
+  wordt gekopieerd, wat er vrijkomt en hoeveel ruimte er op de kopie
+  overblijft; past het niet, dan kunt u niet verder.
+- Een album dat u uitvinkt, wordt na een vraag van de kopie verwijderd. Het
+  wordt eerst gesynchroniseerd, daarna wordt elke foto op de actieve
+  werkschijf opnieuw gelezen en vergeleken. Een foto die daar ontbreekt of
+  beschadigd is, blijft op de kopie, en rangée zegt u welke.
+- Een album blijft heel op de kopie, en rangée zegt u waarom, als de
+  prullenbak ervan daar nog foto’s bevat, of als het bestanden bevat die de
+  actieve werkschijf niet heeft, zoals die van darktable.
+- Met alle vakjes aangevinkt worden ook de albums die u later maakt
+  gekopieerd. Anders komt een nieuw album pas als u het aanvinkt, en de
+  kaart zegt **Bevat 12 van 40 albums**.
+- Een album dat op de kopie is gemaakt, gaat naar de actieve werkschijf en
+  blijft op de kopie.
 
 Nog niet overgenomen: de inhoud van de prullenbak, de bestanden die andere
 software naast de foto’s schrijft, en bewerkte kopieën.
@@ -1107,8 +1127,7 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
-- Een kopie die maar enkele albums bevat, en werken op een kopie in plaats
-  van op de eerste schijf.
+- Op een kopie werken in plaats van op de eerste schijf.
 - Een versleutelde back-up naar online opslag.
 - Delen op Wikimedia Commons en Pixelfed, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.

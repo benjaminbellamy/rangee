@@ -416,6 +416,60 @@ msgstr ""
 msgid "Card checked"
 msgstr ""
 
+msgid "Room left on the copy afterwards:"
+msgstr ""
+
+msgid "It does not fit. Room lacking on the copy:"
+msgstr ""
+
+msgid "To copy:"
+msgstr ""
+
+msgid "To free:"
+msgstr ""
+
+msgid "Albums of the copy"
+msgstr ""
+
+msgid "The active working drive always keeps everything. With every box ticked, the albums you make later are copied too; otherwise, you tick them here when you want them."
+msgstr ""
+
+msgid "Untick it to delete this album from the copy"
+msgstr ""
+
+msgid "Tick it to have this album on the copy"
+msgstr ""
+
+msgid "Make the copy"
+msgstr ""
+
+msgid "Sync these albums"
+msgstr ""
+
+msgid "This frees {}. Nothing is deleted from the active working drive."
+msgstr ""
+
+msgid "Each photo is first read on the active working drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
+msgstr ""
+
+msgid "Delete from the copy"
+msgstr ""
+
+msgid "the active working drive does not have these files, or not the same:"
+msgstr ""
+
+msgid "missing on the active working drive"
+msgstr ""
+
+msgid "damaged or different on the active working drive"
+msgstr ""
+
+msgid "cannot be read on the active working drive"
+msgstr ""
+
+msgid "what is said of it did not reach the active working drive"
+msgstr ""
+
 msgid "The map is not available: no OpenStreetMap source."
 msgstr ""
 
@@ -728,10 +782,19 @@ msgstr ""
 msgid "Could not update the master database"
 msgstr ""
 
+msgid "The active working drive holds only some albums: work on the one that holds them all first."
+msgstr ""
+
 msgid "Sync not started"
 msgstr ""
 
+msgid "Checking"
+msgstr ""
+
 msgid "NOT brought to the other copy:"
+msgstr ""
+
+msgid "Stays on the copy:"
 msgstr ""
 
 msgid "Sync stopped"
@@ -753,6 +816,9 @@ msgid "folders updated"
 msgstr ""
 
 msgid "files not brought (see the Log)"
+msgstr ""
+
+msgid "photos deleted from the copy"
 msgstr ""
 
 msgid "Sync failed"
@@ -1296,6 +1362,12 @@ msgid "Contrast"
 msgstr ""
 
 msgid "Not enough room, this much more is needed:"
+msgstr ""
+
+msgid "Up to date for the albums it holds"
+msgstr ""
+
+msgid "Up to date for the albums the active drive holds"
 msgstr ""
 
 msgid "Same as the active working drive"
@@ -2420,7 +2492,16 @@ msgstr ""
 msgid "Choose the working drive first: a copy is made of it."
 msgstr ""
 
+msgid "Reading the albums of"
+msgstr ""
+
 msgid "Could not make the copy"
+msgstr ""
+
+msgid "The others are in the Log."
+msgstr ""
+
+msgid "Not everything could leave the copy “{}”"
 msgstr ""
 
 msgid "marked as in use by another computer; its photos are not brought"
@@ -2747,7 +2828,7 @@ msgstr ""
 msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
 msgstr ""
 
-msgid "Choose the albums it holds"
+msgid "Choose the albums it holds…"
 msgstr ""
 
 msgid "Make it the active working drive, where imports go"
@@ -2814,6 +2895,9 @@ msgid "Open the settings of sharing"
 msgstr ""
 
 msgid "No photo yet"
+msgstr ""
+
+msgid "The active working drive holds them all. Choose those of the copy in its menu."
 msgstr ""
 
 msgid "Comparing with the active working drive…"
@@ -3167,6 +3251,21 @@ msgid_plural "parts could not be read"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Delete {} photo from the copy “{copy}”?"
+msgid_plural "Delete {} photos from the copy “{copy}”?"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} file is in its trash on the copy. Empty it, then sync again."
+msgid_plural "{} files are in its trash on the copy. Empty it, then sync again."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] ""
@@ -3257,6 +3356,16 @@ msgid_plural "An image weighs about {weight} on average, from {} photos of the d
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "album to delete from the copy"
+msgid_plural "albums to delete from the copy"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Holds {held} of {} album"
+msgid_plural "Holds {held} of {} albums"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{} photo to bring"
 msgid_plural "{} photos to bring"
 msgstr[0] ""
@@ -3284,11 +3393,6 @@ msgstr[1] ""
 
 msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "{} photo"
-msgid_plural "{} photos"
 msgstr[0] ""
 msgstr[1] ""
 

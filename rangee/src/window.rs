@@ -14,6 +14,7 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
+use rangee_core::choose::{Chosen, ToHold};
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
@@ -48,6 +49,7 @@ use crate::dashboard::{self, Dashboard};
 use crate::empty_window;
 use crate::face_fields::FaceFields;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
+use crate::hold_window;
 use crate::kept;
 use crate::keywords;
 use crate::map::MapPage;
@@ -4169,8 +4171,13 @@ fn in_a_row(tiles: &gtk::Grid) {
 /// What the card of a synced copy says of what a sync would do.
 fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
     if differences.is_empty() {
-        return tr("Same as the active working drive");
+        return match (differences.albums_there, differences.albums_here) {
+            (Some(_), _) => tr("Up to date for the albums it holds"),
+            (None, Some(_)) => tr("Up to date for the albums the active drive holds"),
+            (None, None) => tr("Same as the active working drive"),
+        };
     }
+    let leaving = differences.albums_there.map_or(0, |some| some.leaving);
     let mut parts = Vec::new();
     for (count, what) in [
         (
@@ -4193,12 +4200,32 @@ fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
             differences.differ.len(),
             tr("files that differ and are left alone"),
         ),
+        (
+            leaving,
+            ngettext(
+                "album to delete from the copy",
+                "albums to delete from the copy",
+                leaving as u32,
+            ),
+        ),
     ] {
         if count > 0 {
             parts.push(format!("{count} {what}"));
         }
     }
     parts.join(", ")
+}
+
+/// What the card of a copy says of the albums it holds, when it does not
+/// hold them all.
+fn albums_held(some: rangee_core::choose::HoldsSome) -> String {
+    ngettext(
+        "Holds {held} of {} album",
+        "Holds {held} of {} albums",
+        some.all as u32,
+    )
+    .replace("{held}", &some.held.to_string())
+    .replace("{}", &some.all.to_string())
 }
 
 /// What the card of a drive of another library says of what is to bring to
@@ -10637,15 +10664,68 @@ impl Ui {
                 let Some(here) = self.library_root() else {
                     return;
                 };
-                if let Err(error) = rangee_core::sync::start_copy(&here, &there) {
-                    return self.say(&format!("{}: {error}", tr("Could not make the copy")));
-                }
-                if let Err(error) = self.settings.remember_copy(&there) {
-                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
-                }
-                post(&self.sender, Message::SyncCopy(there));
+                tasks::spawn_albums_to_hold(self.sender.clone(), here, there, true);
             }
-            Message::SyncCopy(there) => self.sync_copy(there),
+            Message::ChooseAlbums(there) => {
+                let Some(here) = self.library_root() else {
+                    return;
+                };
+                self.say(&format!(
+                    "{} {}",
+                    tr("Reading the albums of"),
+                    folder_name(&there)
+                ));
+                tasks::spawn_albums_to_hold(self.sender.clone(), here, there, false);
+            }
+            Message::AlbumsToHold {
+                here,
+                there,
+                new,
+                result,
+            } => match result {
+                Ok(to_hold) => {
+                    self.say("");
+                    self.ask_what_copy_holds(here, there, new, to_hold);
+                }
+                Err(error) if new => {
+                    self.say(&format!("{}: {error}", tr("Could not make the copy")))
+                }
+                Err(error) => self.say(&error),
+            },
+            Message::AlbumsChosen {
+                here,
+                there,
+                new,
+                chosen,
+            } => {
+                // Another drive may be active since it was asked.
+                if self.library_root().as_ref() != Some(&here) || self.busy_with_a_task() {
+                    return;
+                }
+                if new {
+                    if let Err(error) = rangee_core::sync::start_copy(&here, &there) {
+                        return self.say(&format!("{}: {error}", tr("Could not make the copy")));
+                    }
+                    if let Err(error) = self.settings.remember_copy(&there) {
+                        self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                    }
+                }
+                self.sync_copy(there, Some(chosen));
+            }
+            Message::StaysOnCopy { copy, stays } => {
+                const SHOWN: usize = 12;
+                let mut lines: Vec<String> = stays.iter().take(SHOWN).cloned().collect();
+                if stays.len() > SHOWN {
+                    lines.push(tr("The others are in the Log."));
+                }
+                let heading = tr("Not everything could leave the copy “{}”")
+                    .replace("{}", &folder_name(&copy));
+                let dialog = adw::AlertDialog::new(Some(&heading), Some(&lines.join("\n")));
+                dialog.add_response("close", &tr("Close"));
+                dialog.set_close_response("close");
+                dialog.present(Some(&self.window));
+            }
+            Message::SyncCopy(there) => self.sync_copy(there, None),
             Message::BringFrom(there) => {
                 let Some(here) = self.library_root() else {
                     return;
@@ -13865,7 +13945,7 @@ impl Ui {
                     buttons.push(("view-refresh-symbolic", tr(
                         "Sync with the active working drive: bring to each what the other has more, and what is said of the photos",
                     )));
-                    planned.push(tr("Choose the albums it holds"));
+                    menu.push((tr("Choose the albums it holds…"), Message::ChooseAlbums));
                 } else {
                     // On a synced copy the switch is enough: Sync is the button.
                     buttons.push((
@@ -14524,6 +14604,15 @@ impl Ui {
             words.append(&line);
         }
         if item.synced {
+            if let Some(Ok(differences)) = self.state.borrow().differences.get(item.root)
+                && let Some(some) = differences.albums_there
+            {
+                let line = card_line(&albums_held(some), None);
+                line.set_tooltip_text(Some(&tr(
+                    "The active working drive holds them all. Choose those of the copy in its menu.",
+                )));
+                words.append(&line);
+            }
             let line = match self.state.borrow().differences.get(item.root) {
                 Some(Ok(differences)) => card_line(&differences_summary(differences), None),
                 Some(Err(error)) => card_line(error, Some("error")),
@@ -17337,8 +17426,9 @@ impl Ui {
     }
 
     /// Syncs the active working drive with the copy at `there`, as a task.
-    /// A copy another computer marked as in use is left alone.
-    fn sync_copy(&self, there: PathBuf) {
+    /// A copy another computer marked as in use is left alone. `chosen` when
+    /// the albums it holds were just chosen.
+    fn sync_copy(&self, there: PathBuf, chosen: Option<Chosen>) {
         let Some(here) = self.library_root() else {
             return;
         };
@@ -17356,7 +17446,33 @@ impl Ui {
         );
         let (task, cancel) = self.add_task(&title, None, true);
         self.log_line(&title);
-        tasks::spawn_sync_copies(self.sender.clone(), task, here, there, cancel);
+        tasks::spawn_sync_copies(self.sender.clone(), task, here, there, chosen, cancel);
+    }
+
+    /// Asks which albums the copy at `there` holds, then whether what
+    /// leaves it may be deleted.
+    fn ask_what_copy_holds(&self, here: PathBuf, there: PathBuf, new: bool, to_hold: ToHold) {
+        let copy = folder_name(&there);
+        let (sender, window, named) = (self.sender.clone(), self.window.clone(), copy.clone());
+        hold_window::ask(&self.window, &copy, new, to_hold, move |chosen, leaving| {
+            let sender = sender.clone();
+            let (here, there) = (here.clone(), there.clone());
+            let go = move || {
+                post(
+                    &sender,
+                    Message::AlbumsChosen {
+                        here: here.clone(),
+                        there: there.clone(),
+                        new,
+                        chosen: chosen.clone(),
+                    },
+                );
+            };
+            match leaving {
+                (0, _) => go(),
+                leaving => hold_window::ask_to_delete(&window, &named, leaving, go),
+            }
+        });
     }
 
     /// Whether another computer marked the drive at `there` as in use, or
@@ -19596,6 +19712,33 @@ mod tests {
         // Apart, the page keeps its order.
         let shown = tell_alike(page_for_alike(), &groups, false);
         assert_eq!(told(&shown)[1].0, "0002");
+    }
+
+    #[test]
+    fn a_card_says_the_same_only_of_a_whole_copy_of_a_whole_drive() {
+        use rangee_core::choose::HoldsSome;
+        use rangee_core::sync::Differences;
+        let some = |leaving| {
+            Some(HoldsSome {
+                held: 1,
+                all: 3,
+                leaving,
+            })
+        };
+        let told = |albums_there, albums_here| {
+            differences_summary(&Differences {
+                albums_there,
+                albums_here,
+                ..Differences::default()
+            })
+        };
+        assert_eq!(told(None, None), "Same as the active working drive");
+        assert_eq!(told(some(0), None), "Up to date for the albums it holds");
+        assert_eq!(
+            told(None, some(0)),
+            "Up to date for the albums the active drive holds"
+        );
+        assert_eq!(told(some(1), None), "1 album to delete from the copy");
     }
 
     #[test]

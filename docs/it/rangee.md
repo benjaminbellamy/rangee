@@ -175,8 +175,8 @@ rangée come le prime. Nulla passa dall'una all'altra da solo: sei tu a
 chiedere ogni sincronizzazione.
 
 - **Fai una copia sincronizzata…**, nella pagina iniziale, chiede una
-  cartella vuota. Diventa una copia dell'unità di lavoro attiva, e la prima
-  sincronizzazione parte subito.
+  cartella vuota, poi quali album copiare. La cartella diventa una copia
+  dell'unità di lavoro attiva, e la prima sincronizzazione parte subito.
 - La scheda di una copia si intitola **Unità di lavoro sincronizzata**. Dice
   che cosa farebbe una sincronizzazione: file da portare, file da spostare
   nel cestino, cose dette delle foto da riportare; oppure che è uguale
@@ -199,6 +199,26 @@ Che cosa fa una sincronizzazione:
   state condivise viene riportato anch'esso.
 - Una copia segnata come in uso da un altro computer non viene
   sincronizzata.
+
+Una copia può contenere solo alcuni album, per un disco più piccolo o un
+NAS. L'unità di lavoro attiva conserva sempre tutto.
+
+- **Scegli gli album che contiene…**, nel menu della sua scheda, elenca ogni
+  album con una casella, il numero di foto e la dimensione. Sotto dice che
+  cosa verrà copiato, che cosa verrà liberato e lo spazio che resta sulla
+  copia; se non ci sta, non si può proseguire.
+- Un album a cui togli la spunta viene eliminato dalla copia, dopo una
+  domanda. Prima viene sincronizzato, poi ogni foto viene riletta sull'unità
+  di lavoro attiva e confrontata. Una foto che lì manca o è danneggiata
+  resta sulla copia, e rangée ti dice quale.
+- Un album resta intero sulla copia, e rangée ti dice perché, quando il suo
+  cestino lì contiene ancora foto, o quando contiene file che l'unità di
+  lavoro attiva non ha, come quelli di darktable.
+- Con tutte le caselle spuntate, anche gli album che farai dopo vengono
+  copiati. Altrimenti un nuovo album arriva solo quando lo spunti, e la
+  scheda dice **Contiene 12 di 40 album**.
+- Un album fatto sulla copia va sull'unità di lavoro attiva, e resta sulla
+  copia.
 
 Non ancora riportato: il contenuto del cestino, i file che altri programmi
 scrivono accanto alle foto, e le copie modificate.
@@ -1091,8 +1111,7 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
-- Una copia che contiene solo alcuni album, e lavorare su una copia al posto
-  della prima unità.
+- Lavorare su una copia al posto della prima unità.
 - Un backup cifrato su uno spazio di archiviazione online.
 - La condivisione su Wikimedia Commons e Pixelfed, e un album dietro un
   collegamento.

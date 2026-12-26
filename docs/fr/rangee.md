@@ -179,8 +179,8 @@ sans rangée comme les premiers. Rien ne passe de l’un à l’autre tout seul�
 vous demandez chaque synchronisation.
 
 - **Faire une copie synchronisée…**, sur la page d’accueil, demande un
-  dossier vide. Il devient une copie du disque de travail actif, et la
-  première synchronisation commence aussitôt.
+  dossier vide, puis quels albums copier. Le dossier devient une copie du
+  disque de travail actif, et la première synchronisation commence aussitôt.
 - La carte d’une copie s’intitule **Disque de travail synchronisé**. Elle dit
   ce qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à
   la corbeille, choses dites des photos à reporter ; ou qu’elle est identique
@@ -203,6 +203,26 @@ Ce que fait une synchronisation :
   photos ont été partagées sont reportés aussi.
 - Une copie marquée comme utilisée par un autre ordinateur n’est pas
   synchronisée.
+
+Une copie peut ne contenir que certains albums, pour un disque plus petit ou
+un NAS. Le disque de travail actif garde toujours tout.
+
+- **Choisir les albums qu’elle contient…**, dans le menu de sa carte, liste
+  chaque album avec une case à cocher, son nombre de photos et sa taille. En
+  dessous, il est dit ce qui sera copié, ce qui sera libéré et la place
+  restante sur la copie ; impossible de continuer si cela ne tient pas.
+- Un album que vous décochez est supprimé de la copie, après une question.
+  Il est d’abord synchronisé, puis chaque photo est relue sur le disque de
+  travail actif et comparée. Une photo qui y manque ou y est abîmée reste
+  sur la copie, et rangée vous dit laquelle.
+- Un album reste entier sur la copie, et rangée vous dit pourquoi, quand sa
+  corbeille y contient encore des photos, ou quand il contient des fichiers
+  que le disque de travail actif n’a pas, comme ceux de darktable.
+- Quand toutes les cases sont cochées, les albums que vous ferez plus tard
+  sont copiés aussi. Sinon, un nouvel album ne vient que si vous le cochez,
+  et la carte dit **Contient 12 albums sur 40**.
+- Un album fait sur la copie va sur le disque de travail actif, et reste sur
+  la copie.
 
 Pas encore reporté : le contenu de la corbeille, les fichiers que d’autres
 logiciels écrivent à côté des photos, et les copies retouchées.
@@ -1105,8 +1125,7 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
-- Une copie qui ne contient que certains albums, et travailler sur une copie
-  à la place du premier disque.
+- Travailler sur une copie à la place du premier disque.
 - Une sauvegarde chiffrée vers un stockage en ligne.
 - Le partage sur Wikimedia Commons et Pixelfed, et un album derrière un lien.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

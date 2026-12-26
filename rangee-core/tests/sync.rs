@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use common::{card, import_card, jpeg, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
+use rangee_core::choose::{Chosen, HoldsSome, albums_to_hold, hold_only};
 use rangee_core::describe::Described;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::folder_db::Said;
@@ -322,6 +323,7 @@ fn files_brought_across_are_the_same_there_and_nothing_is_left_to_bring() {
             SyncEvent::Brought(file) => told.push(file.name.clone()),
             SyncEvent::Bytes(_) => {}
             SyncEvent::Failed(file, reason) => panic!("{file:?}: {reason}"),
+            SyncEvent::Checking(folder, stem) => panic!("{folder}/{stem} does not leave"),
         },
     )
     .unwrap();
@@ -1211,4 +1213,153 @@ fn only_what_is_to_leave_is_deleted_from_a_copy() {
     assert!(free_now(&main, &copy).left.is_empty());
     assert_eq!(albums_of(&copy).len(), 2);
     assert_eq!(snapshot(&main).len(), before.len());
+}
+
+/// Two copies of a library of two albums and a day, the copy lacking the
+/// second album and the day.
+fn a_copy_of_one_album(dir: &Path) -> (PathBuf, PathBuf) {
+    let (main, copy) = two_copies(dir);
+    choose(&copy, &["Tour"], &[], false);
+    take_in(&main, "C.JPG", SEPTEMBER, &target(2026, 9, "Home"));
+    let day = AlbumTarget::Day(chrono::NaiveDate::from_ymd_opt(2026, 9, 2).unwrap());
+    take_in(&main, "D.JPG", SEPTEMBER, &day);
+    (main, copy)
+}
+
+fn chosen(ticked: &[&str], unticked: &[&str], days: bool) -> Chosen {
+    let names = |names: &[&str]| names.iter().map(|name| name.to_string()).collect();
+    Chosen {
+        ticked: names(ticked),
+        unticked: names(unticked),
+        days,
+    }
+}
+
+fn holds(held: usize, all: usize, leaving: usize) -> Option<HoldsSome> {
+    Some(HoldsSome { held, all, leaving })
+}
+
+fn hold_now(main: &Path, copy: &Path, chosen: &Chosen) -> Freed {
+    let when = rangee_core::now_utc();
+    let go_on = AtomicBool::new(false);
+    hold_only(main, copy, chosen, &when, &go_on, &mut |_| {}).unwrap()
+}
+
+#[test]
+fn the_albums_to_choose_tell_what_each_copies_and_frees() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+    let before = (snapshot(&main), snapshot(&copy));
+
+    let to_hold = albums_to_hold(&main, &copy).unwrap();
+
+    let told: Vec<_> = to_hold
+        .albums
+        .iter()
+        .map(|album| {
+            assert!(album.bytes > 0);
+            assert_eq!(album.bytes, album.to_copy + album.there);
+            let name = album.name.as_deref();
+            (name, album.photos, album.photos_there, album.held)
+        })
+        .collect();
+    assert_eq!(
+        told,
+        [
+            (None, 1, 0, false),
+            (Some("Home"), 1, 0, false),
+            (Some("Tour"), 2, 2, true),
+        ]
+    );
+    assert!(to_hold.free > 0);
+    assert_eq!(compare(&main, &copy).unwrap().albums_there, holds(1, 2, 0));
+    // Seen from the copy, as when it is the active drive.
+    let from_copy = compare(&copy, &main).unwrap();
+    assert_eq!(from_copy.albums_here, holds(1, 2, 0));
+    assert_eq!(from_copy.albums_there, None);
+    assert_eq!((snapshot(&main), snapshot(&copy)), before);
+    // The folder of a copy to be made: everything is to come.
+    let empty = dir.path().join("empty");
+    fs::create_dir(&empty).unwrap();
+    let to_hold = albums_to_hold(&main, &empty).unwrap();
+    assert!(
+        to_hold
+            .albums
+            .iter()
+            .all(|album| album.held && album.there == 0)
+    );
+    assert_eq!(fs::read_dir(&empty).unwrap().count(), 0);
+}
+
+#[test]
+fn a_copy_is_made_to_hold_other_albums() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+    let whole = albums_of(&main);
+
+    let freed = hold_now(&main, &copy, &chosen(&["Home"], &["Tour"], false));
+
+    assert_eq!(freed.left[0].photos, 2);
+    assert_eq!(freed.synced.to_there.files, 1);
+    assert_eq!(albums_of(&copy).len(), 1);
+    assert!(!copy.join(TOUR).exists());
+    assert_eq!(albums_of(&main), whole);
+    assert_eq!(photos_in_trash(&main), 0);
+    assert_eq!(compare(&main, &copy).unwrap().albums_there, holds(1, 2, 0));
+
+    // All ticked: it holds everything, and what comes later.
+    hold_now(&main, &copy, &chosen(&["Home", "Tour"], &[], true));
+    assert_eq!(albums_of(&copy), whole);
+    assert_eq!(KeptAlbums::read(&copy).unwrap(), None);
+    take_in(&main, "E.JPG", SEPTEMBER, &target(2026, 9, "Later"));
+    sync_now(&main, &copy);
+    assert_eq!(albums_of(&copy), albums_of(&main));
+}
+
+#[test]
+fn an_album_renamed_on_the_main_drive_is_chosen_by_its_new_name() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    Library::open_or_create(&main)
+        .unwrap()
+        .rename_album("Tour", "On tour")
+        .unwrap();
+    let to_hold = albums_to_hold(&main, &copy).unwrap();
+    let names: Vec<_> = to_hold
+        .albums
+        .iter()
+        .map(|album| album.name.as_deref())
+        .collect();
+    assert_eq!(names, [None, Some("Home"), Some("On tour")]);
+    assert!(to_hold.albums[2].held);
+
+    let freed = hold_now(&main, &copy, &chosen(&["Home"], &["On tour"], false));
+
+    assert_eq!(freed.left[0].photos, 2);
+    assert_eq!(albums_of(&copy).len(), 1);
+    assert_eq!(albums_of(&main).len(), 3);
+}
+
+#[test]
+fn a_choice_that_is_stopped_is_what_the_next_sync_goes_by() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+    // Something to bring first, for the sync to be stopped at.
+    take_in(&main, "F.JPG", AUGUST, &target(2026, 8, "Tour"));
+    let when = rangee_core::now_utc();
+    let stop = AtomicBool::new(true);
+    let wanted = chosen(&["Home"], &["Tour"], false);
+    let freed = hold_only(&main, &copy, &wanted, &when, &stop, &mut |_| {}).unwrap();
+    assert!(freed.stopped);
+    assert!(copy.join(TOUR).join("A.JPG").exists());
+    let differences = compare(&main, &copy).unwrap();
+    assert_eq!(differences.albums_there, holds(1, 2, 1));
+    assert!(!differences.is_empty());
+
+    free_now(&main, &copy);
+
+    assert_eq!(albums_of(&copy).len(), 1);
+    assert!(!copy.join(TOUR).exists());
+    assert_eq!(albums_of(&main).len(), 3);
 }

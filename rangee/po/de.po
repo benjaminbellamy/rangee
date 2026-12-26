@@ -422,6 +422,60 @@ msgstr "Karte geprüft: Alles konnte gelesen werden"
 msgid "Card checked"
 msgstr "Karte geprüft"
 
+msgid "Room left on the copy afterwards:"
+msgstr "Danach freier Platz auf der Kopie:"
+
+msgid "It does not fit. Room lacking on the copy:"
+msgstr "Es passt nicht. Fehlender Platz auf der Kopie:"
+
+msgid "To copy:"
+msgstr "Zu kopieren:"
+
+msgid "To free:"
+msgstr "Freizugeben:"
+
+msgid "Albums of the copy"
+msgstr "Alben der Kopie"
+
+msgid "The active working drive always keeps everything. With every box ticked, the albums you make later are copied too; otherwise, you tick them here when you want them."
+msgstr "Das aktive Arbeitslaufwerk behält immer alles. Sind alle Kästchen angekreuzt, werden auch die Alben kopiert, die Sie später anlegen; sonst kreuzen Sie sie hier an, wenn Sie sie wollen."
+
+msgid "Untick it to delete this album from the copy"
+msgstr "Häkchen entfernen, um dieses Album von der Kopie zu löschen"
+
+msgid "Tick it to have this album on the copy"
+msgstr "Ankreuzen, um dieses Album auf der Kopie zu haben"
+
+msgid "Make the copy"
+msgstr "Kopie anlegen"
+
+msgid "Sync these albums"
+msgstr "Diese Alben synchronisieren"
+
+msgid "This frees {}. Nothing is deleted from the active working drive."
+msgstr "Das gibt {} frei. Vom aktiven Arbeitslaufwerk wird nichts gelöscht."
+
+msgid "Each photo is first read on the active working drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
+msgstr "Jedes Foto wird zuerst auf dem aktiven Arbeitslaufwerk gelesen und verglichen. Eines, das dort fehlt oder beschädigt ist, bleibt auf der Kopie, und rangée nennt es Ihnen."
+
+msgid "Delete from the copy"
+msgstr "Von der Kopie löschen"
+
+msgid "the active working drive does not have these files, or not the same:"
+msgstr "das aktive Arbeitslaufwerk hat diese Dateien nicht oder nicht dieselben:"
+
+msgid "missing on the active working drive"
+msgstr "fehlt auf dem aktiven Arbeitslaufwerk"
+
+msgid "damaged or different on the active working drive"
+msgstr "auf dem aktiven Arbeitslaufwerk beschädigt oder anders"
+
+msgid "cannot be read on the active working drive"
+msgstr "auf dem aktiven Arbeitslaufwerk nicht lesbar"
+
+msgid "what is said of it did not reach the active working drive"
+msgstr "die Angaben dazu sind nicht auf dem aktiven Arbeitslaufwerk angekommen"
+
 msgid "The map is not available: no OpenStreetMap source."
 msgstr "Die Karte ist nicht verfügbar: keine OpenStreetMap-Quelle."
 
@@ -734,11 +788,20 @@ msgstr "Dateien zu prüfen (siehe Protokoll)"
 msgid "Could not update the master database"
 msgstr "Hauptdatenbank konnte nicht aktualisiert werden"
 
+msgid "The active working drive holds only some albums: work on the one that holds them all first."
+msgstr "Das aktive Arbeitslaufwerk enthält nur einige Alben: Arbeiten Sie zuerst auf dem, das alle enthält."
+
 msgid "Sync not started"
 msgstr "Synchronisierung nicht gestartet"
 
+msgid "Checking"
+msgstr "Prüfung von"
+
 msgid "NOT brought to the other copy:"
 msgstr "NICHT zur anderen Kopie übertragen:"
+
+msgid "Stays on the copy:"
+msgstr "Bleibt auf der Kopie:"
 
 msgid "Sync stopped"
 msgstr "Synchronisierung angehalten"
@@ -760,6 +823,9 @@ msgstr "Ordner aktualisiert"
 
 msgid "files not brought (see the Log)"
 msgstr "Dateien nicht übertragen (siehe Protokoll)"
+
+msgid "photos deleted from the copy"
+msgstr "Fotos von der Kopie gelöscht"
 
 msgid "Sync failed"
 msgstr "Synchronisierung fehlgeschlagen"
@@ -1303,6 +1369,12 @@ msgstr "Kontrast"
 
 msgid "Not enough room, this much more is needed:"
 msgstr "Nicht genug Platz, es fehlen noch:"
+
+msgid "Up to date for the albums it holds"
+msgstr "Aktuell für die Alben, die sie enthält"
+
+msgid "Up to date for the albums the active drive holds"
+msgstr "Aktuell für die Alben, die das aktive Laufwerk enthält"
 
 msgid "Same as the active working drive"
 msgstr "Gleich wie das aktive Arbeitslaufwerk"
@@ -2426,8 +2498,17 @@ msgstr "Leeren Ordner für die Kopie wählen"
 msgid "Choose the working drive first: a copy is made of it."
 msgstr "Wählen Sie zuerst das Arbeitslaufwerk: Von ihm wird die Kopie gemacht."
 
+msgid "Reading the albums of"
+msgstr "Die Alben werden gelesen:"
+
 msgid "Could not make the copy"
 msgstr "Die Kopie konnte nicht angelegt werden"
+
+msgid "The others are in the Log."
+msgstr "Die übrigen stehen im Protokoll."
+
+msgid "Not everything could leave the copy “{}”"
+msgstr "Nicht alles konnte die Kopie „{}“ verlassen"
 
 msgid "marked as in use by another computer; its photos are not brought"
 msgstr "als von einem anderen Computer benutzt vermerkt; seine Fotos werden nicht geholt"
@@ -2753,8 +2834,8 @@ msgstr "Synchronisierung"
 msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
 msgstr "Mit dem aktiven Arbeitslaufwerk synchronisieren: jedem bringen, was das andere mehr hat, und was über die Fotos gesagt wird"
 
-msgid "Choose the albums it holds"
-msgstr "Alben wählen, die es enthält"
+msgid "Choose the albums it holds…"
+msgstr "Die Alben wählen, die sie enthält…"
 
 msgid "Make it the active working drive, where imports go"
 msgstr "Zum aktiven Arbeitslaufwerk machen, wohin importiert wird"
@@ -2821,6 +2902,9 @@ msgstr "Einstellungen zum Teilen öffnen"
 
 msgid "No photo yet"
 msgstr "Noch kein Foto"
+
+msgid "The active working drive holds them all. Choose those of the copy in its menu."
+msgstr "Das aktive Arbeitslaufwerk enthält sie alle. Wählen Sie die der Kopie in ihrem Menü."
 
 msgid "Comparing with the active working drive…"
 msgstr "Vergleich mit dem aktiven Arbeitslaufwerk…"
@@ -3173,6 +3257,21 @@ msgid_plural "parts could not be read"
 msgstr[0] "Bereich konnte nicht gelesen werden"
 msgstr[1] "Bereiche konnten nicht gelesen werden"
 
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} Foto"
+msgstr[1] "{} Fotos"
+
+msgid "Delete {} photo from the copy “{copy}”?"
+msgid_plural "Delete {} photos from the copy “{copy}”?"
+msgstr[0] "{} Foto von der Kopie „{copy}“ löschen?"
+msgstr[1] "{} Fotos von der Kopie „{copy}“ löschen?"
+
+msgid "{} file is in its trash on the copy. Empty it, then sync again."
+msgid_plural "{} files are in its trash on the copy. Empty it, then sync again."
+msgstr[0] "{} Datei ist in seinem Papierkorb auf der Kopie. Leeren Sie ihn, dann synchronisieren Sie erneut."
+msgstr[1] "{} Dateien sind in seinem Papierkorb auf der Kopie. Leeren Sie ihn, dann synchronisieren Sie erneut."
+
 msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] "{} Foto in ein Album verschieben"
@@ -3263,6 +3362,16 @@ msgid_plural "An image weighs about {weight} on average, from {} photos of the d
 msgstr[0] "Ein Bild ist etwa {weight} groß, nach {} Foto des Laufwerks."
 msgstr[1] "Ein Bild ist im Mittel etwa {weight} groß, nach {} Fotos des Laufwerks."
 
+msgid "album to delete from the copy"
+msgid_plural "albums to delete from the copy"
+msgstr[0] "Album von der Kopie zu löschen"
+msgstr[1] "Alben von der Kopie zu löschen"
+
+msgid "Holds {held} of {} album"
+msgid_plural "Holds {held} of {} albums"
+msgstr[0] "Enthält {held} von {} Album"
+msgstr[1] "Enthält {held} von {} Alben"
+
 msgid "{} photo to bring"
 msgid_plural "{} photos to bring"
 msgstr[0] "{} Foto zu holen"
@@ -3292,11 +3401,6 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "{} Foto auf Immich teilen"
 msgstr[1] "{} Fotos auf Immich teilen"
-
-msgid "{} photo"
-msgid_plural "{} photos"
-msgstr[0] "{} Foto"
-msgstr[1] "{} Fotos"
 
 msgid "more folder"
 msgid_plural "more folders"

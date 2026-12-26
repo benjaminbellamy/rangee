@@ -269,6 +269,7 @@ impl Looked<'_> {
         {
             return Some(PhotoStays::SaidHereOnly);
         }
+        on_event(SyncEvent::Checking(place, &files[0].stem));
         for file in files {
             let Some(held) = there.get(&file.name.to_lowercase()) else {
                 return Some(PhotoStays::Missing);

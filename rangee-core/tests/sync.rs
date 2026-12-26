@@ -867,3 +867,23 @@ fn two_albums_that_share_one_photo_are_not_taken_for_one_renamed() {
         (3, 3)
     );
 }
+
+#[test]
+fn photos_moved_to_another_album_do_not_come_back_once_theirs_is_deleted() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    take_in(&here, "C.JPG", AUGUST, &target(2026, 8, "Home"));
+    sync_now(&here, &there);
+    let mut library = Library::open_or_create(&here).unwrap();
+    let both = ["A".to_string(), "B".to_string()];
+    library
+        .move_photos(&target(2026, 8, "Tour"), &both, Some("Home"))
+        .unwrap();
+    library
+        .trash_empty_album("Tour", &rangee_core::now_utc())
+        .unwrap();
+    drop(library);
+
+    assert_eq!(sync_now(&here, &there).to_here.files, 0);
+    assert_eq!(albums_of(&here), [("2026/2026-08 Home".to_string(), 3)]);
+}

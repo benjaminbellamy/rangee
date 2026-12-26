@@ -585,11 +585,20 @@ impl Library {
         let mut gone = Vec::new();
         for folder in &folders {
             let place = folder.relative_path();
-            for file in FolderDb::open_or_create(&self.album_dir(folder))?.files()? {
+            let db = FolderDb::open_or_create(&self.album_dir(folder))?;
+            for file in db.files()? {
                 gone.push(GoneFile {
                     place: format!("{place}/{}", file.name),
                     sha256: file.sha256,
                     at: when.to_string(),
+                });
+            }
+            // Those that had left it before: its database goes with it.
+            for file in db.gone()? {
+                gone.push(GoneFile {
+                    place: format!("{place}/{}", file.name),
+                    sha256: file.sha256,
+                    at: file.at,
                 });
             }
         }

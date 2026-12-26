@@ -406,6 +406,11 @@ für jede Seite lässt sich ein Lesezeichen setzen. **Startseite** und
 **Importieren**, **Lesezeichen**, **Einstellungen** und das Menü. Was
 geplant und noch nicht gebaut ist, steht grau an seinem künftigen Platz.
 
+**Dokumentation**, im Menü und auf der Startseite, öffnet diesen Text in
+einem eigenen Fenster, das über dem von rangée bleibt. Links steht das
+Inhaltsverzeichnis. Die Liste oben ändert die Sprache: **Automatisch** ist
+die von rangée.
+
 ### Die Zeitleiste
 
 Alle Fotos des Laufwerks auf einer Seite, die neuesten zuerst. Das erste

@@ -476,6 +476,12 @@ msgstr "no se puede leer en la unidad de trabajo activa"
 msgid "what is said of it did not reach the active working drive"
 msgstr "lo que se dice de ella no llegó a la unidad de trabajo activa"
 
+msgid "The language of the documentation. Automatic: that of rangée"
+msgstr "El idioma de la documentación. Automático: el de rangée"
+
+msgid "Documentation"
+msgstr "Documentación"
+
 msgid "The map is not available: no OpenStreetMap source."
 msgstr "El mapa no está disponible: no hay ninguna fuente de OpenStreetMap."
 
@@ -565,9 +571,6 @@ msgstr "Verificar"
 
 msgid "Settings"
 msgstr "Configuración"
-
-msgid "Documentation"
-msgstr "Documentación"
 
 msgid "Not named"
 msgstr "Sin nombre"
@@ -1796,24 +1799,6 @@ msgstr "Oscuro"
 msgid "Light"
 msgstr "Claro"
 
-msgid "English"
-msgstr "Inglés"
-
-msgid "French"
-msgstr "Francés"
-
-msgid "German"
-msgstr "Alemán"
-
-msgid "Spanish"
-msgstr "Español"
-
-msgid "Italian"
-msgstr "Italiano"
-
-msgid "Dutch"
-msgstr "Neerlandés"
-
 msgid "Icons and text"
 msgstr "Iconos y texto"
 
@@ -2245,6 +2230,24 @@ msgstr "Los archivos que la comprobación detenida había verificado no se leen 
 
 msgid "Read every file again and compare it with its checksum"
 msgstr "Leer de nuevo cada archivo y compararlo con su suma de verificación"
+
+msgid "English"
+msgstr "Inglés"
+
+msgid "French"
+msgstr "Francés"
+
+msgid "German"
+msgstr "Alemán"
+
+msgid "Spanish"
+msgstr "Español"
+
+msgid "Italian"
+msgstr "Italiano"
+
+msgid "Dutch"
+msgstr "Neerlandés"
 
 msgid "No active working drive"
 msgstr "Ninguna unidad de trabajo activa"

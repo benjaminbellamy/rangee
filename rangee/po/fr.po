@@ -476,6 +476,12 @@ msgstr "illisible sur le disque de travail actif"
 msgid "what is said of it did not reach the active working drive"
 msgstr "ce qui en est dit n’est pas arrivé sur le disque de travail actif"
 
+msgid "The language of the documentation. Automatic: that of rangée"
+msgstr "La langue de la documentation. Automatique : celle de rangée"
+
+msgid "Documentation"
+msgstr "Documentation"
+
 msgid "The map is not available: no OpenStreetMap source."
 msgstr "La carte n’est pas disponible : aucune source OpenStreetMap."
 
@@ -565,9 +571,6 @@ msgstr "Vérifier"
 
 msgid "Settings"
 msgstr "Paramètres"
-
-msgid "Documentation"
-msgstr "Documentation"
 
 msgid "Not named"
 msgstr "Sans nom"
@@ -1796,24 +1799,6 @@ msgstr "Sombre"
 msgid "Light"
 msgstr "Clair"
 
-msgid "English"
-msgstr "Anglais"
-
-msgid "French"
-msgstr "Français"
-
-msgid "German"
-msgstr "Allemand"
-
-msgid "Spanish"
-msgstr "Espagnol"
-
-msgid "Italian"
-msgstr "Italien"
-
-msgid "Dutch"
-msgstr "Néerlandais"
-
 msgid "Icons and text"
 msgstr "Icônes et texte"
 
@@ -2245,6 +2230,24 @@ msgstr "Les fichiers que le contrôle arrêté avait vérifiés ne sont pas relu
 
 msgid "Read every file again and compare it with its checksum"
 msgstr "Relire chaque fichier et le comparer à sa somme de contrôle"
+
+msgid "English"
+msgstr "Anglais"
+
+msgid "French"
+msgstr "Français"
+
+msgid "German"
+msgstr "Allemand"
+
+msgid "Spanish"
+msgstr "Espagnol"
+
+msgid "Italian"
+msgstr "Italien"
+
+msgid "Dutch"
+msgstr "Néerlandais"
 
 msgid "No active working drive"
 msgstr "Aucun disque de travail actif"

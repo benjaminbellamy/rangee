@@ -390,6 +390,11 @@ alla sua sinistra, dopo Indietro e Avanti. Alla sua destra ci sono
 **Importa**, **Segnalibri**, **Impostazioni** e il menù. Ciò che è previsto
 e non ancora realizzato è mostrato in grigio, al suo futuro posto.
 
+**Documentazione**, nel menù e nella pagina iniziale, apre questo testo in
+una finestra a parte, che resta sopra quella di rangée. L'indice è a
+sinistra. L'elenco in alto cambia la lingua: **Automatico** è quella di
+rangée.
+
 ### La Cronologia
 
 Tutte le foto dell'unità in una sola pagina, le più recenti per prime. La

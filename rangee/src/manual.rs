@@ -1,4 +1,4 @@
-//! The documentation of the application, shown in its window. It is the
+//! The documentation of the application, in a window of its own. It is the
 //! Markdown document of the `docs` folder, compiled into the program with
 //! its pictures, and read here: only the forms that document uses are
 //! understood (headings, paragraphs, lists, code, bold, links, pictures).
@@ -7,8 +7,13 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use gettextrs::gettext as tr;
 use gtk::prelude::*;
 use gtk::{gdk, glib, graphene};
+
+use crate::message::{Message, post};
+use crate::settings::LANGUAGES;
+use crate::window::language_names;
 
 /// A document and its pictures, by the name it gives them.
 struct Manual {
@@ -75,6 +80,8 @@ fn manual_for(languages: &[String]) -> &'static Manual {
 
 /// How wide the text may get, to stay easy to read.
 const WIDTH: i32 = 860;
+/// How wide the index is until it is dragged.
+const INDEX_WIDTH: i32 = 290;
 
 #[derive(Debug, PartialEq)]
 enum Block {
@@ -240,19 +247,130 @@ fn text(markup: &str, anchors: &Anchors, scroller: &gtk::ScrolledWindow) -> gtk:
         };
         if let Some(scroller) = scroller.upgrade()
             && let Some(heading) = anchors.borrow().get(name)
-            && let Some(content) = scroller.child()
-            && let Some(place) = heading.compute_point(&content, &graphene::Point::new(0.0, 0.0))
         {
-            let scroll = scroller.vadjustment();
-            scroll.set_value(scroll.value() + f64::from(place.y()));
+            scroll_to(&scroller, heading);
         }
         glib::Propagation::Stop
     });
     label
 }
 
-/// The page that shows the documentation.
-pub fn page() -> gtk::ScrolledWindow {
+/// Brings a heading to the top of the text.
+fn scroll_to(scroller: &gtk::ScrolledWindow, heading: &gtk::Label) {
+    if let Some(content) = scroller.child()
+        && let Some(place) = heading.compute_point(&content, &graphene::Point::new(0.0, 0.0))
+    {
+        let scroll = scroller.vadjustment();
+        scroll.set_value(scroll.value() + f64::from(place.y()));
+    }
+}
+
+/// The blocks without the list of contents: the first heading under the
+/// title, and the links that follow it. The index stands for it.
+fn without_contents(mut blocks: Vec<Block>) -> Vec<Block> {
+    let is_heading = |block: &Block| matches!(block, Block::Heading { level, .. } if *level > 1);
+    if let Some(start) = blocks.iter().position(is_heading) {
+        let end = blocks[start + 1..]
+            .iter()
+            .position(is_heading)
+            .map_or(blocks.len(), |after| start + 1 + after);
+        blocks.drain(start..end);
+    }
+    blocks
+}
+
+/// The window of the documentation: its index on the left, its text on the
+/// right. Closed, it is only hidden: it opens again where it was left.
+pub struct ManualWindow {
+    window: gtk::Window,
+    body: gtk::Paned,
+}
+
+impl ManualWindow {
+    /// `language` is one of [`LANGUAGES`].
+    pub fn new(
+        parent: &impl IsA<gtk::Window>,
+        sender: &async_channel::Sender<Message>,
+        language: &str,
+    ) -> ManualWindow {
+        let names = language_names();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let languages = gtk::DropDown::from_strings(&names);
+        languages.set_tooltip_text(Some(&tr(
+            "The language of the documentation. Automatic: that of rangée",
+        )));
+        let chosen = LANGUAGES.iter().position(|known| *known == language);
+        languages.set_selected(chosen.unwrap_or(0) as u32);
+        let sender = sender.clone();
+        languages.connect_selected_notify(move |languages| {
+            post(&sender, Message::ManualLanguageChosen(languages.selected()));
+        });
+        let header = gtk::HeaderBar::new();
+        header.pack_end(&languages);
+
+        let body = gtk::Paned::new(gtk::Orientation::Horizontal);
+        body.set_position(INDEX_WIDTH);
+        body.set_shrink_start_child(false);
+        body.set_shrink_end_child(false);
+        body.set_resize_start_child(false);
+        // A window that belongs to another stays above it: the only way
+        // there is under Wayland to keep one on top.
+        let window = gtk::Window::builder()
+            .transient_for(parent)
+            .destroy_with_parent(true)
+            .hide_on_close(true)
+            .title(tr("Documentation"))
+            .default_width(1200)
+            .default_height(760)
+            .titlebar(&header)
+            .child(&body)
+            .build();
+        let keys = gtk::EventControllerKey::new();
+        keys.connect_key_pressed(|keys, key, _, _| {
+            let window = keys.widget().and_downcast::<gtk::Window>();
+            match window.filter(|_| key == gdk::Key::Escape) {
+                Some(window) => {
+                    window.close();
+                    glib::Propagation::Stop
+                }
+                None => glib::Propagation::Proceed,
+            }
+        });
+        window.add_controller(keys);
+        let manual = ManualWindow { window, body };
+        manual.show(language);
+        manual
+    }
+
+    pub fn present(&self) {
+        self.window.present();
+    }
+
+    /// Shows the documentation in one of [`LANGUAGES`].
+    pub fn show(&self, language: &str) {
+        let languages: Vec<String> = if language == LANGUAGES[0] {
+            // Those the interface was asked in, the choice of the settings
+            // first.
+            glib::language_names()
+                .iter()
+                .map(|name| name.to_string())
+                .collect()
+        } else {
+            vec![language.to_string()]
+        };
+        let (index, text) = index_and_text(manual_for(&languages));
+        self.body.set_start_child(Some(&index));
+        self.body.set_end_child(Some(&text));
+    }
+}
+
+/// The headings of a document, each leading to its place in the text, and
+/// that text.
+fn index_and_text(manual: &'static Manual) -> (gtk::ScrolledWindow, gtk::ScrolledWindow) {
+    let index = gtk::ListBox::new();
+    index.set_selection_mode(gtk::SelectionMode::None);
+    index.add_css_class("navigation-sidebar");
+    let mut headings: Vec<gtk::Label> = Vec::new();
     let scroller = gtk::ScrolledWindow::new();
     scroller.set_hexpand(true);
     scroller.set_vexpand(true);
@@ -262,14 +380,7 @@ pub fn page() -> gtk::ScrolledWindow {
     column.set_margin_start(18);
     column.set_margin_end(18);
     let anchors: Anchors = Rc::default();
-    // The languages the interface was asked in, the choice of the settings
-    // first.
-    let languages: Vec<String> = glib::language_names()
-        .iter()
-        .map(|name| name.to_string())
-        .collect();
-    let manual = manual_for(&languages);
-    for block in parse(manual.text) {
+    for block in without_contents(parse(manual.text)) {
         match block {
             Block::Heading { level, text: title } => {
                 let label = text(&markup(&title), &anchors, &scroller);
@@ -282,6 +393,16 @@ pub fn page() -> gtk::ScrolledWindow {
                     label.set_margin_top(12);
                 }
                 anchors.borrow_mut().insert(anchor(&title), label.clone());
+                let line = gtk::Label::new(None);
+                line.set_markup(&markup(&title));
+                line.set_xalign(0.0);
+                line.set_wrap(true);
+                if level > 2 {
+                    line.set_margin_start(16);
+                    line.add_css_class("dim-label");
+                }
+                index.append(&line);
+                headings.push(label.clone());
                 column.append(&label);
             }
             Block::Paragraph(said) => column.append(&text(&markup(&said), &anchors, &scroller)),
@@ -306,7 +427,11 @@ pub fn page() -> gtk::ScrolledWindow {
                 label.set_selectable(true);
                 label.add_css_class("monospace");
                 label.set_margin_start(12);
-                column.append(&label);
+                // Its lines are not cut: a long one would widen all the text.
+                let aside = gtk::ScrolledWindow::new();
+                aside.set_policy(gtk::PolicyType::Automatic, gtk::PolicyType::Never);
+                aside.set_child(Some(&label));
+                column.append(&aside);
             }
             Block::Picture { said, file } => {
                 let drawn = manual
@@ -321,7 +446,7 @@ pub fn page() -> gtk::ScrolledWindow {
                 match drawn {
                     Ok(texture) => {
                         let picture = gtk::Picture::for_paintable(&texture);
-                        picture.set_can_shrink(false);
+                        picture.set_halign(gtk::Align::Center);
                         picture.set_content_fit(gtk::ContentFit::ScaleDown);
                         picture.set_alternative_text(Some(&said));
                         column.append(&picture);
@@ -339,8 +464,23 @@ pub fn page() -> gtk::ScrolledWindow {
     let clamp = adw::Clamp::new();
     clamp.set_maximum_size(WIDTH);
     clamp.set_child(Some(&column));
-    scroller.set_child(Some(&clamp));
-    scroller
+    // The least height of a picture that may shrink is nothing: as tall as
+    // they want to be, they only follow the width.
+    let viewport = gtk::Viewport::builder()
+        .vscroll_policy(gtk::ScrollablePolicy::Natural)
+        .child(&clamp)
+        .build();
+    scroller.set_child(Some(&viewport));
+    let text = scroller.downgrade();
+    index.connect_row_activated(move |_, row| {
+        if let (Some(text), Some(heading)) = (text.upgrade(), headings.get(row.index() as usize)) {
+            scroll_to(&text, heading);
+        }
+    });
+    let beside = gtk::ScrolledWindow::new();
+    beside.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
+    beside.set_child(Some(&index));
+    (beside, scroller)
 }
 
 #[cfg(test)]
@@ -393,6 +533,31 @@ mod tests {
             "tasks-and-quitting-while-they-run"
         );
         assert_eq!(anchor("What rangée is for"), "what-rangée-is-for");
+    }
+
+    #[test]
+    fn the_index_stands_for_the_contents_of_each_document() {
+        for (language, manual) in &MANUALS {
+            let all = parse(manual.text);
+            let sections = |blocks: &[Block]| -> Vec<String> {
+                blocks
+                    .iter()
+                    .filter_map(|block| match block {
+                        Block::Heading { level: 2, text } => Some(anchor(text)),
+                        _ => None,
+                    })
+                    .collect()
+            };
+            let before = sections(&all);
+            let shown = without_contents(all);
+            // Only the heading of the contents is gone, and its links.
+            assert_eq!(sections(&shown), before[1..], "{language}");
+            let left = shown.iter().any(|block| {
+                matches!(block, Block::Item { text, .. }
+                    if text.starts_with('[') && text.ends_with(&format!("(#{})", before[1])))
+            });
+            assert!(!left, "{language} still lists its contents");
+        }
     }
 
     #[test]

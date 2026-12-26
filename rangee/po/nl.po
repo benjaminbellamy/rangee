@@ -476,6 +476,12 @@ msgstr "niet leesbaar op de actieve werkschijf"
 msgid "what is said of it did not reach the active working drive"
 msgstr "wat erover is gezegd, is niet op de actieve werkschijf aangekomen"
 
+msgid "The language of the documentation. Automatic: that of rangée"
+msgstr "De taal van de documentatie. Automatisch: die van rangée"
+
+msgid "Documentation"
+msgstr "Documentatie"
+
 msgid "The map is not available: no OpenStreetMap source."
 msgstr "De landkaart is niet beschikbaar: geen OpenStreetMap-bron."
 
@@ -565,9 +571,6 @@ msgstr "Verifiëren"
 
 msgid "Settings"
 msgstr "Instellingen"
-
-msgid "Documentation"
-msgstr "Documentatie"
 
 msgid "Not named"
 msgstr "Zonder naam"
@@ -1796,24 +1799,6 @@ msgstr "Donker"
 msgid "Light"
 msgstr "Licht"
 
-msgid "English"
-msgstr "Engels"
-
-msgid "French"
-msgstr "Frans"
-
-msgid "German"
-msgstr "Duits"
-
-msgid "Spanish"
-msgstr "Spaans"
-
-msgid "Italian"
-msgstr "Italiaans"
-
-msgid "Dutch"
-msgstr "Nederlands"
-
 msgid "Icons and text"
 msgstr "Pictogrammen en tekst"
 
@@ -2245,6 +2230,24 @@ msgstr "Bestanden die de gestopte controle al had geverifieerd worden niet opnie
 
 msgid "Read every file again and compare it with its checksum"
 msgstr "Elk bestand opnieuw lezen en met zijn controlesom vergelijken"
+
+msgid "English"
+msgstr "Engels"
+
+msgid "French"
+msgstr "Frans"
+
+msgid "German"
+msgstr "Duits"
+
+msgid "Spanish"
+msgstr "Spaans"
+
+msgid "Italian"
+msgstr "Italiaans"
+
+msgid "Dutch"
+msgstr "Nederlands"
 
 msgid "No active working drive"
 msgstr "Geen actieve werkschijf"

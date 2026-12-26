@@ -476,6 +476,12 @@ msgstr "illeggibile sull'unità di lavoro attiva"
 msgid "what is said of it did not reach the active working drive"
 msgstr "ciò che se ne dice non è arrivato sull'unità di lavoro attiva"
 
+msgid "The language of the documentation. Automatic: that of rangée"
+msgstr "La lingua della documentazione. Automatico: quella di rangée"
+
+msgid "Documentation"
+msgstr "Documentazione"
+
 msgid "The map is not available: no OpenStreetMap source."
 msgstr "La mappa non è disponibile: nessuna sorgente OpenStreetMap."
 
@@ -565,9 +571,6 @@ msgstr "Verifica"
 
 msgid "Settings"
 msgstr "Impostazioni"
-
-msgid "Documentation"
-msgstr "Documentazione"
 
 msgid "Not named"
 msgstr "Senza nome"
@@ -1796,24 +1799,6 @@ msgstr "Scuro"
 msgid "Light"
 msgstr "Chiaro"
 
-msgid "English"
-msgstr "Inglese"
-
-msgid "French"
-msgstr "Francese"
-
-msgid "German"
-msgstr "Tedesco"
-
-msgid "Spanish"
-msgstr "Spagnolo"
-
-msgid "Italian"
-msgstr "Italiano"
-
-msgid "Dutch"
-msgstr "Olandese"
-
 msgid "Icons and text"
 msgstr "Icone e testo"
 
@@ -2245,6 +2230,24 @@ msgstr "I file che il controllo interrotto aveva verificato non vengono riletti"
 
 msgid "Read every file again and compare it with its checksum"
 msgstr "Rilegge ogni file e lo confronta con la sua somma di controllo"
+
+msgid "English"
+msgstr "Inglese"
+
+msgid "French"
+msgstr "Francese"
+
+msgid "German"
+msgstr "Tedesco"
+
+msgid "Spanish"
+msgstr "Spagnolo"
+
+msgid "Italian"
+msgstr "Italiano"
+
+msgid "Dutch"
+msgstr "Olandese"
 
 msgid "No active working drive"
 msgstr "Nessuna unità di lavoro attiva"

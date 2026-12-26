@@ -476,6 +476,12 @@ msgstr "auf dem aktiven Arbeitslaufwerk nicht lesbar"
 msgid "what is said of it did not reach the active working drive"
 msgstr "die Angaben dazu sind nicht auf dem aktiven Arbeitslaufwerk angekommen"
 
+msgid "The language of the documentation. Automatic: that of rangée"
+msgstr "Die Sprache der Dokumentation. Automatisch: die von rangée"
+
+msgid "Documentation"
+msgstr "Dokumentation"
+
 msgid "The map is not available: no OpenStreetMap source."
 msgstr "Die Karte ist nicht verfügbar: keine OpenStreetMap-Quelle."
 
@@ -565,9 +571,6 @@ msgstr "Überprüfen"
 
 msgid "Settings"
 msgstr "Einstellungen"
-
-msgid "Documentation"
-msgstr "Dokumentation"
 
 msgid "Not named"
 msgstr "Unbenannt"
@@ -1796,24 +1799,6 @@ msgstr "Dunkel"
 msgid "Light"
 msgstr "Hell"
 
-msgid "English"
-msgstr "Englisch"
-
-msgid "French"
-msgstr "Französisch"
-
-msgid "German"
-msgstr "Deutsch"
-
-msgid "Spanish"
-msgstr "Spanisch"
-
-msgid "Italian"
-msgstr "Italienisch"
-
-msgid "Dutch"
-msgstr "Niederländisch"
-
 msgid "Icons and text"
 msgstr "Symbole und Text"
 
@@ -2245,6 +2230,24 @@ msgstr "Dateien, die die angehaltene Prüfung überprüft hatte, werden nicht er
 
 msgid "Read every file again and compare it with its checksum"
 msgstr "Jede Datei erneut lesen und mit ihrer Prüfsumme vergleichen"
+
+msgid "English"
+msgstr "Englisch"
+
+msgid "French"
+msgstr "Französisch"
+
+msgid "German"
+msgstr "Deutsch"
+
+msgid "Spanish"
+msgstr "Spanisch"
+
+msgid "Italian"
+msgstr "Italienisch"
+
+msgid "Dutch"
+msgstr "Niederländisch"
 
 msgid "No active working drive"
 msgstr "Kein aktives Arbeitslaufwerk"

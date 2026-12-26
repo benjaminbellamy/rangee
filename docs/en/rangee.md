@@ -367,6 +367,11 @@ and forward work as in a web browser, and any page can be bookmarked.
 right are **Import**, **Bookmarks**, **Settings** and the menu. What is
 planned and not built yet is shown in grey, at its future place.
 
+**Documentation**, in the menu and on the home page, opens this text in a
+window of its own, which stays above that of rangée. Its index is on the
+left. The list at the top changes its language: **Automatic** is that of
+rangée.
+
 ### The Timeline
 
 Every photo of the drive on one page, the latest first. The first photo of

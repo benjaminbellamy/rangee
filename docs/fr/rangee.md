@@ -394,6 +394,11 @@ n’importe quelle page peut être ajoutée aux favoris. **Accueil** et
 trouvent **Importer**, **Favoris**, **Paramètres** et le menu. Ce qui est
 prévu et pas encore construit est affiché en gris, à sa future place.
 
+**Documentation**, dans le menu et sur la page d’accueil, ouvre ce texte
+dans une fenêtre à part, qui reste au-dessus de celle de rangée. Son
+sommaire est à gauche. La liste en haut change sa langue : **Automatique**
+est celle de rangée.
+
 ### La Chronologie
 
 Toutes les photos du disque sur une seule page, les plus récentes d’abord. La

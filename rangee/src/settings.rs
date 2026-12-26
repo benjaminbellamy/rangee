@@ -23,6 +23,7 @@ const MAX_RECENT_DRIVES: usize = 8;
 const VERIFY_STARTED: &str = "verify-started";
 const THEME: &str = "theme";
 const LANGUAGE: &str = "language";
+const MANUAL_LANGUAGE: &str = "manual-language";
 const DEFAULT_ACTION: &str = "default-action";
 const PLACE_SERVICE: &str = "place-service";
 const IMPORT_BY_PLACE: &str = "import-by-place";
@@ -405,6 +406,20 @@ impl Settings {
 
     pub fn set_language(&self, language: &str) -> Result<(), glib::Error> {
         self.file.set_string(GROUP, LANGUAGE, language);
+        self.save()
+    }
+
+    /// The language of the documentation, one of [`LANGUAGES`]: that of the
+    /// interface when it is "auto".
+    pub fn manual_language(&self) -> &'static str {
+        known(
+            self.file.string(GROUP, MANUAL_LANGUAGE).ok().as_deref(),
+            &LANGUAGES,
+        )
+    }
+
+    pub fn set_manual_language(&self, language: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, MANUAL_LANGUAGE, language);
         self.save()
     }
 

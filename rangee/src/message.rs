@@ -410,6 +410,8 @@ pub enum Message {
     /// The desktop changed its main colour, or went dark or light.
     ColoursChanged,
     LanguageChosen(u32),
+    /// The language of the documentation, by its place in the list.
+    ManualLanguageChosen(u32),
     /// A rule of [`crate::settings::OTHER_XMP_RULES`] was chosen, by its
     /// position.
     OtherXmpChosen(u32),

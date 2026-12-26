@@ -1,7 +1,7 @@
 //! The window: a header shaped like a browser's, a left panel, the page of
 //! the current place, and a drawer for tasks and the log.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
@@ -52,6 +52,7 @@ use crate::filter_panel::{Branching, FilterPanel, Offered};
 use crate::hold_window;
 use crate::kept;
 use crate::keywords;
+use crate::manual::ManualWindow;
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
@@ -2596,6 +2597,8 @@ pub struct Ui {
     home_shown_at: Rc<Cell<Option<Instant>>>,
     /// The sound being played: it stops if it is let go of.
     sound: RefCell<Option<gtk::MediaFile>>,
+    /// The window of the documentation, once it was opened.
+    manual: OnceCell<ManualWindow>,
     /// The window of health reports, while one is open.
     health_window: RefCell<Option<Rc<crate::health_window::HealthWindow>>>,
     /// The window of the trash of an album, while one is open.
@@ -7137,15 +7140,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     table.heading(&tr("Appearance"));
     let theme_names = [tr("Automatic"), tr("Dark"), tr("Light")];
-    let language_names = [
-        tr("Automatic"),
-        tr("English"),
-        tr("French"),
-        tr("German"),
-        tr("Spanish"),
-        tr("Italian"),
-        tr("Dutch"),
-    ];
+    let language_names = language_names();
     let face_names = [tr("Icons and text"), tr("Icons"), tr("Text")];
     let choices: [SettingChoice; 3] = [
         (
@@ -7766,7 +7761,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     post(&sender, Message::ListDescribeModels);
     stack.add_named(&scrolled(&settings_page), Some("settings"));
-    stack.add_named(&crate::manual::page(), Some("help"));
 
     // The line between the panel and the page can be dragged.
     let body = gtk::Paned::new(gtk::Orientation::Horizontal);
@@ -8102,6 +8096,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         opening: RefCell::default(),
         home_shown_at,
         sound: RefCell::new(None),
+        manual: OnceCell::new(),
         health_window: RefCell::default(),
         trash_window: RefCell::default(),
         trash_jobs,
@@ -8254,8 +8249,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
 
     ui.volumes_changed();
-    if let Some(place) = start {
-        ui.state.borrow_mut().history.visit(place);
+    match start {
+        Some(Place::Help) => post(&ui.sender, Message::Go(Place::Help)),
+        Some(place) => ui.state.borrow_mut().history.visit(place),
+        None => {}
     }
     ui.show_current();
     let handler = ui.clone();
@@ -8599,6 +8596,19 @@ fn clear(container: &gtk::Box) {
     }
 }
 
+/// What the lists call each of [`LANGUAGES`].
+pub fn language_names() -> [String; LANGUAGES.len()] {
+    [
+        tr("Automatic"),
+        tr("English"),
+        tr("French"),
+        tr("German"),
+        tr("Spanish"),
+        tr("Italian"),
+        tr("Dutch"),
+    ]
+}
+
 fn month_label(year: i32, month: u32) -> String {
     format!("{year:04}-{month:02}")
 }
@@ -8616,6 +8626,19 @@ impl Ui {
                     .modal(true)
                     .build()
                     .show(Some(&self.window));
+            }
+            // Read beside the page it is about, which stays shown.
+            Message::Go(Place::Help) => {
+                self.close_prompt();
+                self.manual
+                    .get_or_init(|| {
+                        ManualWindow::new(
+                            &self.window,
+                            &self.sender,
+                            self.settings.manual_language(),
+                        )
+                    })
+                    .present();
             }
             Message::Go(place) => {
                 self.state.borrow_mut().history.visit(place);
@@ -10294,6 +10317,15 @@ impl Ui {
             Message::LanguageChosen(index) => {
                 if let Err(error) = self.settings.set_language(LANGUAGES[index as usize]) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::ManualLanguageChosen(index) => {
+                let language = LANGUAGES[index as usize];
+                if let Err(error) = self.settings.set_manual_language(language) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                if let Some(manual) = self.manual.get() {
+                    manual.show(language);
                 }
             }
             Message::OpenLink(link) => {
@@ -13503,10 +13535,7 @@ impl Ui {
 
     fn show_current(self: &Rc<Self>) {
         let place = self.state.borrow().history.current().clone();
-        let needs_drive = !matches!(
-            place,
-            Place::Home | Place::Settings | Place::Import | Place::Help
-        );
+        let needs_drive = !matches!(place, Place::Home | Place::Settings | Place::Import);
         let page = if needs_drive && self.library_root().is_none() {
             self.fill_home();
             "home"
@@ -13816,7 +13845,7 @@ impl Ui {
                     self.weigh_copies();
                     "settings"
                 }
-                Place::Help => "help",
+                Place::Help => unreachable!("it has a window, and is not gone to"),
             }
         };
         self.stack.set_visible_child_name(page);

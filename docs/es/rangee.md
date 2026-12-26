@@ -390,6 +390,11 @@ su izquierda, después de Atrás y Adelante. A su derecha están **Importar**,
 **Marcadores**, **Configuración** y el menú. Lo que está previsto y aún no
 está hecho se muestra en gris, en su futuro lugar.
 
+**Documentación**, en el menú y en la página de inicio, abre este texto en
+una ventana aparte, que queda encima de la de rangée. El índice está a la
+izquierda. La lista de arriba cambia el idioma: **Automático** es el de
+rangée.
+
 ### La Cronología
 
 Todas las fotos de la unidad en una sola página, las más recientes

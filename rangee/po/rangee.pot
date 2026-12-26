@@ -470,6 +470,12 @@ msgstr ""
 msgid "what is said of it did not reach the active working drive"
 msgstr ""
 
+msgid "The language of the documentation. Automatic: that of rangée"
+msgstr ""
+
+msgid "Documentation"
+msgstr ""
+
 msgid "The map is not available: no OpenStreetMap source."
 msgstr ""
 
@@ -558,9 +564,6 @@ msgid "Verify"
 msgstr ""
 
 msgid "Settings"
-msgstr ""
-
-msgid "Documentation"
 msgstr ""
 
 msgid "Not named"
@@ -1790,24 +1793,6 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-msgid "English"
-msgstr ""
-
-msgid "French"
-msgstr ""
-
-msgid "German"
-msgstr ""
-
-msgid "Spanish"
-msgstr ""
-
-msgid "Italian"
-msgstr ""
-
-msgid "Dutch"
-msgstr ""
-
 msgid "Icons and text"
 msgstr ""
 
@@ -2238,6 +2223,24 @@ msgid "Files the stopped check had verified are not read again"
 msgstr ""
 
 msgid "Read every file again and compare it with its checksum"
+msgstr ""
+
+msgid "English"
+msgstr ""
+
+msgid "French"
+msgstr ""
+
+msgid "German"
+msgstr ""
+
+msgid "Spanish"
+msgstr ""
+
+msgid "Italian"
+msgstr ""
+
+msgid "Dutch"
 msgstr ""
 
 msgid "No active working drive"

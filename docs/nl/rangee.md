@@ -395,6 +395,10 @@ ervan, na Terug en Vooruit. Rechts ervan staan **Importeren**,
 **Bladwijzers**, **Instellingen** en het menu. Wat gepland is en nog niet
 gebouwd, staat in grijs op zijn toekomstige plaats.
 
+**Documentatie**, in het menu en op de startpagina, opent deze tekst in een
+eigen venster, dat boven dat van rangée blijft. De inhoudsopgave staat
+links. De lijst bovenaan wijzigt de taal: **Automatisch** is die van rangée.
+
 ### De Tijdlijn
 
 Alle foto’s van de schijf op één pagina, de nieuwste eerst. De eerste foto

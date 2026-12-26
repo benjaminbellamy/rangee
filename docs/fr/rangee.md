@@ -387,10 +387,11 @@ photos s’ouvre aussi vite qu’un petit.
   droite, règle leur taille.
 - Au-dessus, la première ligne change ce qui est vu : photos, vidéos ou les
   deux, photos semblables ensemble ou séparées, avec ou sans la qualité.
-  Chaque appui sur l’un de ses trois boutons passe au choix suivant. La
-  seconde agit sur les photos sélectionnées : note, étiquette, **Comparer**,
-  **Analyser**, **Partager**, **Copier**, **Déplacer**, **Ouvrir avec** et
-  la corbeille. Un clic droit sur une photo propose la même chose.
+  Chaque appui sur **Photos et vidéos** passe au choix suivant ; les deux
+  autres sont des cases à cocher. La seconde agit sur les photos
+  sélectionnées : note, étiquette, **Comparer**, **Analyser**, **Partager**,
+  **Copier**, **Déplacer**, **Ouvrir avec** et la corbeille. Un clic droit
+  sur une photo propose la même chose.
 - Pointer une photo indique sa taille, sa date, son album et quand elle a été
   vérifiée pour la dernière fois.
 - La coche en bas à droite d’une photo la sélectionne en plus de celles déjà
@@ -640,11 +641,11 @@ toujours 5.
 - Les photos d’un même album dont les images sont presque identiques forment
   un groupe de **photos semblables**, et chacune indique combien elles sont
   (`≈ 7`).
-- **Semblables ensemble**, au-dessus des photos, met les photos d’un groupe
-  côte à côte dans un cadre de couleur qui dit combien elles sont. Rien
-  n’est caché : vous les voyez toutes et vous choisissez. Un clic sur
-  l’étiquette sélectionne tout le groupe, puis C le compare. **Semblables
-  séparées** laisse chaque photo à son heure.
+- **Grouper les semblables**, au-dessus des photos, met les photos d’un
+  groupe côte à côte dans un cadre de couleur qui dit combien elles sont.
+  Aucune autre photo n’est sur leur ligne. Rien n’est caché : vous les voyez
+  toutes et vous choisissez. Un clic sur l’étiquette sélectionne tout le
+  groupe, puis C le compare. Case décochée, chaque photo reste à son heure.
 - Les paramètres ont un curseur pour régler à quel point les photos doivent se
   ressembler.
 
@@ -654,8 +655,8 @@ Ce qui a été mesuré se voit à deux endroits :
   barres, puis un histogramme des couleurs. Trois des barres concernent le
   visage, quand il y en a un : la netteté des yeux, leur ouverture, et le
   sourire.
-- **Qualité affichée**, au-dessus des photos, pose la même chose sur chaque
-  photo de la liste. Les petites photos ne montrent que la toile.
+- **Afficher la qualité**, au-dessus des photos, pose la même chose sur
+  chaque photo de la liste. Les petites photos ne montrent que la toile.
 
 Chaque barre compare la photo à tout son album : vide pour la moins bonne,
 pleine pour la meilleure, et rouge sous un quart. Une barre n’est pas une

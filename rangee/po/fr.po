@@ -1601,9 +1601,6 @@ msgstr "Afficher :"
 msgid "Size of the pictures"
 msgstr "Taille des images"
 
-msgid "Show the photos, the videos or both"
-msgstr "Montrer les photos, les vidéos ou les deux"
-
 msgid "Photos and videos"
 msgstr "Photos et vidéos"
 
@@ -1613,26 +1610,23 @@ msgstr "Photos seulement"
 msgid "Videos only"
 msgstr "Vidéos seulement"
 
+msgid "Show the photos, the videos or both"
+msgstr "Montrer les photos, les vidéos ou les deux"
+
+msgid "Each press goes to the next choice"
+msgstr "Chaque appui passe au choix suivant"
+
 msgid "Show the photos that look alike side by side in a frame, or each at its own time"
 msgstr "Montrer les photos qui se ressemblent côte à côte dans un cadre, ou chacune à son heure"
 
-msgid "Look-alikes apart"
-msgstr "Semblables séparées"
-
-msgid "Look-alikes together"
-msgstr "Semblables ensemble"
+msgid "Group look-alikes"
+msgstr "Grouper les semblables"
 
 msgid "Show on each photo what was measured of it, and its place among its look-alikes"
 msgstr "Afficher sur chaque photo ce qui en a été mesuré, et son rang parmi ses semblables"
 
-msgid "Quality hidden"
-msgstr "Qualité masquée"
-
-msgid "Quality shown"
-msgstr "Qualité affichée"
-
-msgid "Each press goes to the next choice"
-msgstr "Chaque appui passe au choix suivant"
+msgid "Show quality"
+msgstr "Afficher la qualité"
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Montrer les photos sélectionnées, de 2 à 16, côte à côte (C)"

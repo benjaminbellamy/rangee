@@ -1601,9 +1601,6 @@ msgstr "Tonen:"
 msgid "Size of the pictures"
 msgstr "Grootte van de afbeeldingen"
 
-msgid "Show the photos, the videos or both"
-msgstr "De foto’s, de video’s of beide tonen"
-
 msgid "Photos and videos"
 msgstr "Foto’s en video’s"
 
@@ -1613,26 +1610,23 @@ msgstr "Alleen foto’s"
 msgid "Videos only"
 msgstr "Alleen video’s"
 
+msgid "Show the photos, the videos or both"
+msgstr "De foto’s, de video’s of beide tonen"
+
+msgid "Each press goes to the next choice"
+msgstr "Elke druk gaat naar de volgende keuze"
+
 msgid "Show the photos that look alike side by side in a frame, or each at its own time"
 msgstr "Gelijkende foto’s naast elkaar in een kader tonen, of elk op zijn eigen tijd"
 
-msgid "Look-alikes apart"
-msgstr "Gelijkende apart"
-
-msgid "Look-alikes together"
-msgstr "Gelijkende samen"
+msgid "Group look-alikes"
+msgstr "Gelijkende groeperen"
 
 msgid "Show on each photo what was measured of it, and its place among its look-alikes"
 msgstr "Op elke foto tonen wat ervan gemeten is, en de plaats onder de gelijkende foto’s"
 
-msgid "Quality hidden"
-msgstr "Kwaliteit verborgen"
-
-msgid "Quality shown"
-msgstr "Kwaliteit getoond"
-
-msgid "Each press goes to the next choice"
-msgstr "Elke druk gaat naar de volgende keuze"
+msgid "Show quality"
+msgstr "Kwaliteit tonen"
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "De geselecteerde foto’s, 2 tot 16, naast elkaar tonen (C)"

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- The outline of the same bars: nothing is told. GTK fills shapes and
-     leaves lines out: every stroke is a shape. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <path fill="#222222" fill-rule="evenodd" d="M1.5 9h3v5h-3zM2.5 10v3h1v-3zM6.5 2h3v12h-3zM7.5 3v10h1V3zM11.5 5.5h3V14h-3zM12.5 6.5V13h1V6.5z"/>
-</svg>

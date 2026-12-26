@@ -390,6 +390,8 @@ button.badge.alike, button.badge.whole-screen { min-height: 0; min-width: 0; }
 .label-colour.label-purple { background-color: #9141ac; }
 /* Words on buttons are to be read, not to stand out: one weight for all. */
 button { font-weight: normal; }
+.bar-check { background-color: alpha(currentColor, 0.08); border-radius: 9px; padding: 3px 9px; min-height: 22px; }
+.bar-check:hover { background-color: alpha(currentColor, 0.13); }
 button.text-button, button.faced, dropdown > button, menubutton > button { padding: 3px 9px; min-height: 22px; }
 .photo-actions { background-color: alpha(currentColor, 0.05); border-radius: 9px; padding: 4px 8px; }
 .badge.viewer-stars { padding: 6px 14px; }
@@ -1502,15 +1504,9 @@ fn album_holding(folders: &[AlbumTarget]) -> Option<&str> {
         .then_some(first)
 }
 
-/// A choice of what the page of photos shows: what it is about, its key, its
-/// ways by their icons and names, the place of the one chosen, and what choosing says.
-type View = (
-    String,
-    &'static str,
-    Vec<(&'static str, String)>,
-    usize,
-    fn(usize) -> Message,
-);
+/// Something the page of photos shows or not: what it is about, its key,
+/// its name, whether it is on, and what changing it says.
+type Switch = (String, &'static str, String, bool, fn(bool) -> Message);
 
 /// The photos being dragged from the grid: for each, the path of its album
 /// and its name.
@@ -2748,11 +2744,14 @@ pub struct Ui {
     state: RefCell<State>,
 }
 
+/// A key, the widget it is the key of, and what pressing it does.
+type KeyOf = (gdk::Key, gtk::Widget, Box<dyn Fn()>);
+
 /// The keys of the buttons that choose which photos are shown, whatever has
 /// the focus but a field being typed in. A button that is not on the screen
 /// has no key.
 fn filter_keys(
-    pressed_by: Vec<(gdk::Key, gtk::Button)>,
+    pressed_by: Vec<KeyOf>,
     filter: gtk::MenuButton,
     clear: gtk::Button,
 ) -> gtk::EventControllerKey {
@@ -2776,11 +2775,11 @@ fn filter_keys(
             }
             return glib::Propagation::Stop;
         }
-        let button = pressed_by.iter().find(|(letter, _)| *letter == key);
-        let Some((_, button)) = button.filter(|(_, button)| button.is_mapped()) else {
+        let pressed = pressed_by.iter().find(|(letter, _, _)| *letter == key);
+        let Some((_, _, press)) = pressed.filter(|(_, widget, _)| widget.is_mapped()) else {
             return glib::Propagation::Proceed;
         };
-        button.emit_clicked();
+        press();
         glib::Propagation::Stop
     });
     keys
@@ -4610,6 +4609,52 @@ fn tell_alike(
     blocks.into_iter().flatten().collect()
 }
 
+/// The places of a grid of so many `columns`: each holds a photo, by its
+/// index, or nothing. The photos of a frame have their rows for themselves.
+fn places(frames: &[Option<Framed>], columns: usize) -> Vec<Option<usize>> {
+    let mut places: Vec<Option<usize>> = Vec::new();
+    let fill_row = |places: &mut Vec<Option<usize>>| {
+        places.resize(places.len().next_multiple_of(columns), None);
+    };
+    let mut after_a_group = false;
+    for (index, frame) in frames.iter().enumerate() {
+        // The only photo of its group under its day stands among the others.
+        let group = frame.filter(|frame| !(frame.first && frame.last));
+        if after_a_group || group.is_some_and(|frame| frame.first) {
+            fill_row(&mut places);
+        }
+        places.push(Some(index));
+        after_a_group = group.is_some_and(|frame| frame.last);
+    }
+    places
+}
+
+/// Where an arrow key leads from the place `from` of a grid, when the place
+/// beside it is left empty: the grid itself would stay where it is.
+fn past_empty(
+    key: gdk::Key,
+    from: u32,
+    columns: u32,
+    count: u32,
+    holds_photo: &dyn Fn(u32) -> bool,
+) -> Option<u32> {
+    let beside = match key {
+        gdk::Key::Right => from + 1,
+        gdk::Key::Left => from.checked_sub(1)?,
+        gdk::Key::Down => from + columns,
+        gdk::Key::Up => from.checked_sub(columns)?,
+        _ => return None,
+    };
+    if beside >= count || holds_photo(beside) {
+        return None;
+    }
+    match key {
+        gdk::Key::Right => (beside..count).find(|place| holds_photo(*place)),
+        // A row starts with a photo: the last one of that row.
+        _ => (0..beside).rev().find(|place| holds_photo(*place)),
+    }
+}
+
 /// The menu of what can be done with a photo, opened by a right click.
 #[derive(Clone)]
 struct PhotoMenu {
@@ -5314,10 +5359,20 @@ fn selected_rows(selection: &gtk::MultiSelection) -> Vec<glib::BoxedAnyObject> {
         .collect()
 }
 
+/// Whether there is a photo at this place of the grid, and not a place left
+/// empty for a group to have its rows for itself.
+fn holds_photo(grid: &impl IsA<gio::ListModel>, place: u32) -> bool {
+    grid.item(place)
+        .and_downcast::<glib::BoxedAnyObject>()
+        .is_some()
+}
+
 /// Where the first of the selected photos is in the list.
 fn first_selected(selection: &gtk::MultiSelection) -> Option<u32> {
     let chosen = selection.selection();
-    (chosen.size() > 0).then(|| chosen.minimum())
+    (0..chosen.size() as u32)
+        .map(|nth| chosen.nth(nth))
+        .find(|place| holds_photo(selection, *place))
 }
 
 /// One line of the panel about a photo: what it tells, in grey, then the
@@ -5806,7 +5861,7 @@ fn photo_cells(
             let with_a_key = gesture
                 .current_event_state()
                 .intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK);
-            if with_a_key || selection.selection().size() < 2 {
+            if with_a_key || selected_rows(&selection).len() < 2 {
                 return;
             }
             gesture.set_state(gtk::EventSequenceState::Claimed);
@@ -5843,10 +5898,15 @@ fn photo_cells(
     let measured = quality.clone();
     factory.connect_bind(move |_, item| {
         let (item, parts) = parts(item);
-        let row = item
-            .item()
-            .and_downcast::<glib::BoxedAnyObject>()
-            .expect("the store holds boxed photo rows");
+        let row = item.item().and_downcast::<glib::BoxedAnyObject>();
+        parts.cell.set_visible(row.is_some());
+        item.set_selectable(row.is_some());
+        item.set_activatable(row.is_some());
+        item.set_focusable(row.is_some());
+        // A place left empty.
+        let Some(row) = row else {
+            return;
+        };
         let listed = row.borrow::<ListedPhoto>();
         let photo = &listed.photo;
         parts.name.set_text(&photo.stem);
@@ -6177,7 +6237,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     home_column.set_child(Some(&home));
     stack.add_named(&scrolled(&home_column), Some("home"));
 
-    let photos = gio::ListStore::new::<glib::BoxedAnyObject>();
+    // Boxed photo rows, and plain objects for the places left empty.
+    let photos = gio::ListStore::new::<glib::Object>();
     let photo_selection = gtk::MultiSelection::new(Some(photos.clone()));
     let selected = sender.clone();
     photo_selection
@@ -6309,6 +6370,33 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     photo_view.add_controller(files_drop(&sender, Message::FilesDroppedHere));
     let activate = sender.clone();
     photo_view.connect_activate(move |_, _| post(&activate, Message::ActivatePhoto));
+    let arrows = gtk::EventControllerKey::new();
+    arrows.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let (grid, selection) = (photo_view.downgrade(), photo_selection.clone());
+    arrows.connect_key_pressed(move |_, key, _, held| {
+        let with_a_key = held.intersects(
+            gdk::ModifierType::CONTROL_MASK
+                | gdk::ModifierType::SHIFT_MASK
+                | gdk::ModifierType::ALT_MASK,
+        );
+        let chosen = selection.selection();
+        let Some(grid) = grid.upgrade().filter(|_| !with_a_key && !chosen.is_empty()) else {
+            return glib::Propagation::Proceed;
+        };
+        let from = match key {
+            gdk::Key::Left | gdk::Key::Up => chosen.minimum(),
+            _ => chosen.maximum(),
+        };
+        let holds_photo = |place| holds_photo(&selection, place);
+        let count = selection.n_items();
+        let Some(place) = past_empty(key, from, grid.max_columns(), count, &holds_photo) else {
+            return glib::Propagation::Proceed;
+        };
+        let how = gtk::ListScrollFlags::SELECT | gtk::ListScrollFlags::FOCUS;
+        grid.scroll_to(place, how, None);
+        glib::Propagation::Stop
+    });
+    photo_view.add_controller(arrows);
     let photos_title = left_label("", Some("title-3"));
     // Two lines: what changes the view, then what is done to the photos.
     let photos_bar = gtk::Box::new(gtk::Orientation::Vertical, 6);
@@ -6374,52 +6462,63 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     thumb_size.connect_value_changed(move |scale| {
         post(&resized, Message::ThumbWidthChosen(scale.value() as i32));
     });
-    let views: [View; 3] = [
-        (
-            tr("Show the photos, the videos or both"),
-            "v",
-            vec![
-                ("rangee-photos-and-films-symbolic", tr("Photos and videos")),
-                ("image-x-generic-symbolic", tr("Photos only")),
-                ("video-x-generic-symbolic", tr("Videos only")),
-            ],
-            Kinds::ALL
-                .iter()
-                .position(|kinds| *kinds == settings.shown_kinds())
-                .unwrap_or_default(),
-            |chosen| Message::KindsChosen(Kinds::ALL[chosen]),
-        ),
+    // What each key presses, on the page of photos.
+    let mut pressed_by: Vec<KeyOf> = Vec::new();
+    let chosen = sender.clone();
+    let kinds_button = button_face::with_states(
+        vec![
+            ("rangee-photos-and-films-symbolic", tr("Photos and videos")),
+            ("image-x-generic-symbolic", tr("Photos only")),
+            ("video-x-generic-symbolic", tr("Videos only")),
+        ],
+        Kinds::ALL
+            .iter()
+            .position(|kinds| *kinds == settings.shown_kinds())
+            .unwrap_or_default(),
+        move |now| post(&chosen, Message::KindsChosen(Kinds::ALL[now])),
+    );
+    let what = button_face::tooltip_with_key(&tr("Show the photos, the videos or both"), "v");
+    let how = tr("Each press goes to the next choice");
+    kinds_button.set_tooltip_text(Some(&format!("{what}\n{how}")));
+    seeing.append(&kinds_button);
+    let pressed = kinds_button.clone();
+    pressed_by.push((
+        gdk::Key::v,
+        kinds_button.upcast(),
+        Box::new(move || pressed.emit_clicked()),
+    ));
+    let switches: [Switch; 2] = [
         (
             tr("Show the photos that look alike side by side in a frame, or each at its own time"),
             "l",
-            vec![
-                ("rangee-alike-apart-symbolic", tr("Look-alikes apart")),
-                ("rangee-alike-together-symbolic", tr("Look-alikes together")),
-            ],
-            settings.group_alike().into(),
-            |chosen| Message::GroupAlikeChosen(chosen == 1),
+            tr("Group look-alikes"),
+            settings.group_alike(),
+            Message::GroupAlikeChosen,
         ),
         (
             tr("Show on each photo what was measured of it, and its place among its look-alikes"),
             "q",
-            vec![
-                ("rangee-quality-hidden-symbolic", tr("Quality hidden")),
-                ("rangee-quality-shown-symbolic", tr("Quality shown")),
-            ],
-            settings.quality_on_grid().into(),
-            |chosen| Message::QualityOnGridChosen(chosen == 1),
+            tr("Show quality"),
+            settings.quality_on_grid(),
+            Message::QualityOnGridChosen,
         ),
     ];
-    // What each key presses, on the page of photos.
-    let mut pressed_by: Vec<(gdk::Key, gtk::Button)> = Vec::new();
-    for (tooltip, key, states, now, chosen) in views {
+    for (tooltip, key, name, on, changed) in switches {
+        // A box to tick tells by itself whether it is on.
+        let check = gtk::CheckButton::with_label(&name);
+        check.add_css_class("bar-check");
+        check.set_active(on);
+        check.set_tooltip_text(Some(&button_face::tooltip_with_key(&tooltip, key)));
         let sender = sender.clone();
-        let button = button_face::with_states(states, now, move |now| post(&sender, chosen(now)));
-        let how = tr("Each press goes to the next choice");
-        let tooltip = button_face::tooltip_with_key(&tooltip, key);
-        button.set_tooltip_text(Some(&format!("{tooltip}\n{how}")));
-        seeing.append(&button);
-        pressed_by.push((gdk::Key::from_name(key).expect("a letter"), button));
+        check.connect_toggled(move |check| post(&sender, changed(check.is_active())));
+        seeing.append(&check);
+        let letter = gdk::Key::from_name(key).expect("a letter");
+        let ticked = check.clone();
+        pressed_by.push((
+            letter,
+            check.upcast(),
+            Box::new(move || ticked.set_active(!ticked.is_active())),
+        ));
     }
     let filter_panel = FilterPanel::new(&sender);
     window.add_controller(filter_keys(
@@ -9085,9 +9184,10 @@ impl Ui {
             }
             Message::ViewerMove(step) => {
                 let shown = first_selected(&self.photo_selection).unwrap_or(0);
-                let target = i64::from(shown) + i64::from(step);
-                if self.viewer_shown() && (0..i64::from(self.photos.n_items())).contains(&target) {
-                    self.photo_selection.select_item(target as u32, true);
+                if self.viewer_shown()
+                    && let Some(target) = self.photo_beside(shown, step > 0)
+                {
+                    self.photo_selection.select_item(target, true);
                 }
             }
             // Escape first leaves the whole screen, then the photo.
@@ -9759,9 +9859,11 @@ impl Ui {
             }
             Message::GoToPhoto(index) => {
                 // The page may have changed since the picture was shown.
-                if index < self.photos.n_items() {
+                let mut photos =
+                    (0..self.photos.n_items()).filter(|place| holds_photo(&self.photos, *place));
+                if let Some(place) = photos.nth(index as usize) {
                     let how = gtk::ListScrollFlags::SELECT | gtk::ListScrollFlags::FOCUS;
-                    self.photo_grid.scroll_to(index, how, None);
+                    self.photo_grid.scroll_to(place, how, None);
                 }
             }
             Message::MoveToAlbum => self.ask_which_album(),
@@ -11000,9 +11102,13 @@ impl Ui {
         // where it was, on the next one.
         let selected = first_selected(&self.photo_selection).unwrap_or(0);
         self.show_current();
-        if self.photos.n_items() > 0 {
-            self.photo_selection
-                .select_item(selected.min(self.photos.n_items() - 1), true);
+        let next = match holds_photo(&self.photos, selected) {
+            true => Some(selected),
+            false => (self.photo_beside(selected, true))
+                .or_else(|| self.photo_beside(selected.min(self.photos.n_items()), false)),
+        };
+        if let Some(next) = next {
+            self.photo_selection.select_item(next, true);
         }
         self.name_places();
     }
@@ -12894,8 +13000,81 @@ impl Ui {
         // really has, it keeps a fraction of the memory. Before it is
         // laid out, its width is not known.
         if room > 0 {
+            self.photo_grid.set_max_columns(self.columns());
+            self.lay_out_again();
+        }
+    }
+
+    /// How many photos a row of the grid holds. Before it is laid out, as
+    /// many as in a window as wide as it opens.
+    fn columns(&self) -> u32 {
+        let room = match self.state.borrow().grid_room {
+            0 => OPENING_WIDTH,
+            room => room,
+        };
+        grid_columns(room, self.settings.thumb_width()) as u32
+    }
+
+    /// The photos as the grid is to hold them, with the places left empty.
+    fn placed(&self, rows: &[glib::BoxedAnyObject]) -> Vec<glib::Object> {
+        let frames: Vec<Option<Framed>> = rows
+            .iter()
+            .map(|row| row.borrow::<ListedPhoto>().alike.as_ref()?.frame)
+            .collect();
+        places(&frames, self.columns() as usize)
+            .into_iter()
+            .map(|place| match place {
+                Some(index) => rows[index].clone().upcast(),
+                None => glib::Object::new::<glib::Object>(),
+            })
+            .collect()
+    }
+
+    /// Leaves other places empty once the rows hold more photos, or fewer.
+    /// What is selected stays so, and the photos in view stay in view.
+    fn lay_out_again(&self) {
+        let placed = self.placed(&self.listed_rows());
+        let same = placed.len() == self.photos.n_items() as usize
+            && (0..).zip(&placed).all(|(place, object)| {
+                holds_photo(&self.photos, place) == object.is::<glib::BoxedAnyObject>()
+            });
+        if same {
+            return;
+        }
+        let scroll = self.grid_scroller.vadjustment();
+        let part = scroll.value() / scroll.upper().max(1.0);
+        let seen = (part * f64::from(self.photos.n_items())) as u32;
+        let seen = (seen..self.photos.n_items())
+            .find(|place| holds_photo(&self.photos, *place))
+            .and_then(|place| self.photos.item(place));
+        let chosen: HashSet<glib::Object> = selected_rows(&self.photo_selection)
+            .into_iter()
+            .map(|row| row.upcast())
+            .collect();
+        self.photos.splice(0, self.photos.n_items(), &placed);
+        let selected = gtk::Bitset::new_empty();
+        for (place, object) in (0..).zip(&placed) {
+            if chosen.contains(object) {
+                selected.add(place);
+            }
+        }
+        if !chosen.is_empty() {
+            let all = gtk::Bitset::new_range(0, placed.len() as u32);
+            self.photo_selection.set_selection(&selected, &all);
+        }
+        let seen = seen.and_then(|seen| placed.iter().position(|object| *object == seen));
+        if let Some(place) = seen.filter(|_| part > 0.0) {
             self.photo_grid
-                .set_max_columns(grid_columns(room, wanted) as u32);
+                .scroll_to(place as u32, gtk::ListScrollFlags::NONE, None);
+        }
+    }
+
+    /// The place of the next photo of the grid, or of the one before.
+    fn photo_beside(&self, place: u32, next: bool) -> Option<u32> {
+        let photo = |place: &u32| holds_photo(&self.photos, *place);
+        match next {
+            true => (place + 1..self.photos.n_items()).find(photo),
+            false => (0..place).rev().find(photo),
         }
     }
 
@@ -14647,7 +14826,8 @@ impl Ui {
         // for each one more, and a long list takes minutes.
         let rows: Vec<glib::BoxedAnyObject> =
             photos.into_iter().map(glib::BoxedAnyObject::new).collect();
-        self.photos.splice(0, self.photos.n_items(), &rows);
+        self.photos
+            .splice(0, self.photos.n_items(), &self.placed(&rows));
         self.fill_info();
         self.show_marks();
         self.show_day();
@@ -14964,12 +15144,11 @@ impl Ui {
             return;
         }
         let scroll = self.grid_scroller.vadjustment();
-        let columns = grid_columns(state.grid_room, self.settings.thumb_width()) as u32;
         let first = first_shown(
             scroll.value(),
             scroll.upper(),
             self.photos.n_items(),
-            columns,
+            self.columns(),
         );
         let day = self
             .photos
@@ -17388,9 +17567,9 @@ impl Ui {
         else {
             return Vec::new();
         };
-        [Some(shown + 1), shown.checked_sub(1)]
+        [true, false]
             .into_iter()
-            .flatten()
+            .filter_map(|next| self.photo_beside(shown, next))
             .filter_map(|place| self.photos.item(place))
             .filter_map(|row| row.downcast::<glib::BoxedAnyObject>().ok())
             .filter_map(|row| {
@@ -17635,9 +17814,13 @@ impl Ui {
     /// Selects these photos of the list and no other.
     fn select_only(&self, keys: &[(String, String)]) {
         self.photo_selection.unselect_all();
-        for (index, row) in self.listed_rows().iter().enumerate() {
+        for place in 0..self.photos.n_items() {
+            let photo = self.photos.item(place);
+            let Some(row) = photo.and_downcast::<glib::BoxedAnyObject>() else {
+                continue;
+            };
             if keys.contains(&picture_key(&row.borrow::<ListedPhoto>().photo)) {
-                self.photo_selection.select_item(index as u32, false);
+                self.photo_selection.select_item(place, false);
             }
         }
     }
@@ -19381,6 +19564,54 @@ mod tests {
         // Apart, the page keeps its order.
         let shown = tell_alike(page_for_alike(), &groups, false);
         assert_eq!(told(&shown)[1].0, "0002");
+    }
+
+    #[test]
+    fn a_group_has_its_rows_for_itself() {
+        let frame = |first, last| {
+            Some(Framed {
+                first,
+                last,
+                second_colour: false,
+            })
+        };
+        let pair = [frame(true, false), frame(false, true)];
+        let photos = [&[None][..], &pair, &pair, &[None, None]].concat();
+        assert_eq!(
+            places(&photos, 3),
+            [
+                [Some(0), None, None],
+                [Some(1), Some(2), None],
+                [Some(3), Some(4), None],
+            ]
+            .concat()
+            .into_iter()
+            .chain([Some(5), Some(6)])
+            .collect::<Vec<_>>()
+        );
+        // Rows that are full need nothing, and one longer than a row goes on.
+        assert_eq!(places(&photos[1..], 2).len(), 6);
+        assert_eq!(places(&photos, 1).len(), photos.len());
+        // The only one of its group under its day stands among the others.
+        let alone = [None, frame(true, true), None];
+        assert_eq!(places(&alone, 3), [Some(0), Some(1), Some(2)]);
+        assert!(places(&[], 3).is_empty());
+    }
+
+    #[test]
+    fn arrow_keys_go_past_the_places_left_empty() {
+        // Rows of three: 0 1 -, 3 4 5, 6 - -.
+        let holds = |place: u32| [0, 1, 3, 4, 5, 6].contains(&place);
+        let go = |key, from| past_empty(key, from, 3, 9, &holds);
+        assert_eq!(go(gdk::Key::Right, 1), Some(3));
+        assert_eq!(go(gdk::Key::Left, 3), Some(1));
+        assert_eq!(go(gdk::Key::Up, 5), Some(1));
+        assert_eq!(go(gdk::Key::Down, 5), Some(6));
+        // Beside a photo, and at both ends, the grid does it.
+        assert_eq!(go(gdk::Key::Right, 0), None);
+        assert_eq!(go(gdk::Key::Left, 0), None);
+        assert_eq!(go(gdk::Key::Down, 6), None);
+        assert_eq!(go(gdk::Key::Right, 6), None);
     }
 
     #[test]

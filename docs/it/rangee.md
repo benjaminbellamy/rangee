@@ -382,11 +382,12 @@ di foto si apre velocemente quanto una piccola.
 - Le foto sono mostrate come una griglia di immagini; un cursore in basso a
   destra ne regola la dimensione.
 - Sopra, la prima riga cambia ciò che si vede: foto, video o entrambi, foto
-  simili insieme o separate, con o senza la qualità. Ogni pressione su uno
-  dei suoi tre pulsanti passa alla scelta successiva. La seconda agisce
-  sulle foto selezionate: valutazione, etichetta, **Confronta**,
-  **Analizza**, **Condividi**, **Copia**, **Sposta**, **Apri con** e il
-  cestino. Un clic destro su una foto propone le stesse cose.
+  simili insieme o separate, con o senza la qualità. Ogni pressione su
+  **Foto e video** passa alla scelta successiva; gli altri due sono caselle
+  da spuntare. La seconda agisce sulle foto selezionate: valutazione,
+  etichetta, **Confronta**, **Analizza**, **Condividi**, **Copia**,
+  **Sposta**, **Apri con** e il cestino. Un clic destro su una foto propone
+  le stesse cose.
 - Puntando una foto se ne leggono la dimensione, la data, l'album e la
   data dell'ultima verifica.
 - La spunta in basso a destra di una foto la seleziona insieme a quelle
@@ -626,11 +627,11 @@ la migliore sempre 5.
   sopra. Sono vuoti se non ne è stata data nessuna.
 - Le foto di uno stesso album le cui immagini quasi coincidono formano un
   gruppo di **foto simili**, e ciascuna indica quante sono (`≈ 7`).
-- **Simili insieme**, sopra le foto, mette le foto di un gruppo fianco a
-  fianco in una cornice colorata che dice quante sono. Nulla è nascosto: si
-  vedono tutte e si sceglie. Un clic sull'etichetta seleziona tutto il
-  gruppo, poi C lo confronta. **Simili separate** lascia ogni foto alla sua
-  ora.
+- **Raggruppa le simili**, sopra le foto, mette le foto di un gruppo fianco
+  a fianco in una cornice colorata che dice quante sono. Nessun'altra foto
+  sta sulla loro riga. Nulla è nascosto: si vedono tutte e si sceglie. Un
+  clic sull'etichetta seleziona tutto il gruppo, poi C lo confronta. Senza
+  spunta, ogni foto resta alla sua ora.
 - Le impostazioni hanno un cursore per quanto le foto devono somigliarsi.
 
 Ciò che è stato misurato si vede in due punti:
@@ -639,7 +640,7 @@ Ciò che è stato misurato si vede in due punti:
   nove barre, poi un istogramma dei colori. Tre delle barre riguardano il
   volto, quando ce n'è uno: quanto sono nitidi gli occhi, quanto sono
   aperti, e il sorriso.
-- **Qualità mostrata**, sopra le foto, mette le stesse cose su ogni foto
+- **Mostra la qualità**, sopra le foto, mette le stesse cose su ogni foto
   dell'elenco. Le foto piccole mostrano solo la ragnatela.
 
 Ogni barra confronta la foto con tutto il suo album: vuota per la peggiore,

@@ -1595,9 +1595,6 @@ msgstr ""
 msgid "Size of the pictures"
 msgstr ""
 
-msgid "Show the photos, the videos or both"
-msgstr ""
-
 msgid "Photos and videos"
 msgstr ""
 
@@ -1607,25 +1604,22 @@ msgstr ""
 msgid "Videos only"
 msgstr ""
 
+msgid "Show the photos, the videos or both"
+msgstr ""
+
+msgid "Each press goes to the next choice"
+msgstr ""
+
 msgid "Show the photos that look alike side by side in a frame, or each at its own time"
 msgstr ""
 
-msgid "Look-alikes apart"
-msgstr ""
-
-msgid "Look-alikes together"
+msgid "Group look-alikes"
 msgstr ""
 
 msgid "Show on each photo what was measured of it, and its place among its look-alikes"
 msgstr ""
 
-msgid "Quality hidden"
-msgstr ""
-
-msgid "Quality shown"
-msgstr ""
-
-msgid "Each press goes to the next choice"
+msgid "Show quality"
 msgstr ""
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"

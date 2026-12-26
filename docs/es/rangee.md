@@ -381,11 +381,12 @@ de miles de fotos se abre tan rápido como una pequeña.
 - Las fotos se muestran como una cuadrícula de imágenes; un control
   deslizante, abajo a la derecha, fija su tamaño.
 - Encima, la primera línea cambia lo que se ve: fotos, vídeos o ambos, fotos
-  parecidas juntas o separadas, con o sin la calidad. Cada pulsación en uno
-  de sus tres botones pasa a la opción siguiente. La segunda actúa sobre las
-  fotos seleccionadas: puntuación, etiqueta, **Comparar**, **Analizar**,
-  **Compartir**, **Copiar**, **Mover**, **Abrir con** y la papelera. Un clic
-  derecho en una foto ofrece lo mismo.
+  parecidas juntas o separadas, con o sin la calidad. Cada pulsación en
+  **Fotos y vídeos** pasa a la opción siguiente; los otros dos son casillas
+  para marcar. La segunda actúa sobre las fotos seleccionadas: puntuación,
+  etiqueta, **Comparar**, **Analizar**, **Compartir**, **Copiar**,
+  **Mover**, **Abrir con** y la papelera. Un clic derecho en una foto ofrece
+  lo mismo.
 - Al apuntar a una foto se indican su tamaño, su fecha, su álbum y cuándo
   se verificó por última vez.
 - La marca de la esquina inferior derecha de una foto la selecciona además
@@ -626,11 +627,11 @@ recibe 5.
   corazones, encima. Están huecos si no has puesto ninguna.
 - Las fotos de un mismo álbum cuyas imágenes casi coinciden forman un
   grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
-- **Parecidas juntas**, encima de las fotos, pone las fotos de un grupo una
-  al lado de otra en un marco de color que dice cuántas son. No se oculta
-  nada: las ves todas y eliges. Un clic en la etiqueta selecciona todo el
-  grupo, y luego C lo compara. **Parecidas separadas** deja cada foto a su
-  hora.
+- **Agrupar las parecidas**, encima de las fotos, pone las fotos de un grupo
+  una al lado de otra en un marco de color que dice cuántas son. Ninguna
+  otra foto está en su línea. No se oculta nada: las ves todas y eliges. Un
+  clic en la etiqueta selecciona todo el grupo, y luego C lo compara. Sin
+  marcar, cada foto queda a su hora.
 - La configuración tiene un control deslizante que fija cuánto deben
   parecerse las fotos.
 
@@ -640,7 +641,7 @@ Lo que se ha medido se ve en dos sitios:
   nueve barras, y luego un histograma de los colores. Tres de las barras
   tratan de la cara, cuando hay una: la nitidez de los ojos, lo abiertos que
   están y la sonrisa.
-- **Calidad visible**, encima de las fotos, pone lo mismo sobre cada foto
+- **Mostrar la calidad**, encima de las fotos, pone lo mismo sobre cada foto
   de la lista. Las fotos pequeñas solo muestran la telaraña.
 
 Cada barra compara la foto con todo su álbum: vacía para la peor, llena para

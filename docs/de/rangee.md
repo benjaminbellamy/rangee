@@ -397,11 +397,11 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
   rechts legt ihre Größe fest.
 - Darüber ändert die erste Zeile, was zu sehen ist: Fotos, Videos oder
   beides, ähnliche Fotos zusammen oder getrennt, mit oder ohne Qualität.
-  Jeder Druck auf eine ihrer drei Schaltflächen geht zur nächsten Wahl. Die
-  zweite wirkt auf die ausgewählten Fotos: Bewertung, Farbmarkierung,
-  **Vergleichen**, **Analysieren**, **Teilen**, **Kopieren**,
-  **Verschieben**, **Öffnen mit** und der Papierkorb. Ein Rechtsklick auf
-  ein Foto bietet dasselbe an.
+  Jeder Druck auf **Fotos und Videos** geht zur nächsten Wahl; die beiden
+  anderen sind Kästchen zum Ankreuzen. Die zweite wirkt auf die ausgewählten
+  Fotos: Bewertung, Farbmarkierung, **Vergleichen**, **Analysieren**,
+  **Teilen**, **Kopieren**, **Verschieben**, **Öffnen mit** und der
+  Papierkorb. Ein Rechtsklick auf ein Foto bietet dasselbe an.
 - Zeigen Sie auf ein Foto, um seine Größe, sein Datum, sein Album und den
   Zeitpunkt der letzten Überprüfung zu erfahren.
 - Der Haken unten rechts an einem Foto wählt es zusätzlich zu den bereits
@@ -653,11 +653,11 @@ Sterne, das beste immer 5.
   darüber. Sie sind leer, wenn Sie keine vergeben haben.
 - Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
   **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).
-- **Ähnliche zusammen**, über den Fotos, stellt die Fotos einer Gruppe
-  nebeneinander in einen farbigen Rahmen, der sagt, wie viele es sind.
-  Nichts ist verborgen: Sie sehen alle und wählen selbst. Ein Klick auf das
-  Schild wählt die ganze Gruppe aus, C vergleicht sie dann. **Ähnliche
-  getrennt** lässt jedes Foto an seiner Zeit.
+- **Ähnliche gruppieren**, über den Fotos, stellt die Fotos einer Gruppe
+  nebeneinander in einen farbigen Rahmen, der sagt, wie viele es sind. Kein
+  anderes Foto steht in ihrer Zeile. Nichts ist verborgen: Sie sehen alle
+  und wählen selbst. Ein Klick auf das Schild wählt die ganze Gruppe aus, C
+  vergleicht sie dann. Ohne Häkchen bleibt jedes Foto an seiner Zeit.
 - Die Einstellungen haben einen Schieberegler dafür, wie ähnlich sich
   Fotos sein müssen.
 
@@ -667,7 +667,7 @@ Was gemessen wurde, ist an zwei Stellen zu sehen:
   und neun Balken, dann ein Histogramm der Farben. Drei der Balken betreffen
   das Gesicht, wenn es eines gibt: wie scharf die Augen sind, wie offen sie
   sind, und das Lächeln.
-- **Qualität angezeigt**, über den Fotos, legt dasselbe über jedes Foto der
+- **Qualität anzeigen**, über den Fotos, legt dasselbe über jedes Foto der
   Liste. Kleine Fotos zeigen nur das Netz.
 
 Jeder Balken vergleicht das Foto mit seinem ganzen Album: leer beim

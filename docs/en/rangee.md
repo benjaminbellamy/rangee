@@ -359,11 +359,11 @@ one.
 - Photos are shown as a grid of pictures; a slider at the bottom right sets
   their size.
 - Above them, the first line changes what is seen: photos, videos or both,
-  look-alikes together or apart, quality or not. Each press on one of its
-  three buttons goes to the next choice. The second line acts on the
-  selected photos: rating, label, **Compare**, **Analyse**, **Share**,
-  **Copy**, **Move**, **Open with** and the trash. A right click on a photo
-  offers the same.
+  look-alikes together or apart, quality or not. Each press on **Photos and
+  videos** goes to the next choice; the two others are boxes to tick. The
+  second line acts on the selected photos: rating, label, **Compare**,
+  **Analyse**, **Share**, **Copy**, **Move**, **Open with** and the trash. A
+  right click on a photo offers the same.
 - Pointing at a photo tells its size, date, album and when it was last
   verified.
 - The tick at the lower right of a photo selects it along with those
@@ -585,11 +585,11 @@ with one another and given 1 to 5 stars, the best always 5.
   you gave none.
 - Photos of one album whose pictures nearly match form a group of
   **look-alikes**, and each shows how many they are (`≈ 7`).
-- **Look-alikes together**, above the photos, puts the photos of a group
-  side by side in a coloured frame that says how many they are. Nothing is
-  hidden: you see them all and choose. Clicking the mark selects the whole
-  group, and C then compares it. **Look-alikes apart** leaves each photo at
-  its own time.
+- **Group look-alikes**, above the photos, puts the photos of a group side
+  by side in a coloured frame that says how many they are. No other photo is
+  on their line. Nothing is hidden: you see them all and choose. Clicking
+  the mark selects the whole group, and C then compares it. Unticked, each
+  photo stays at its own time.
 - The settings have a slider for how alike photos must be.
 
 What was measured can be seen in two places:
@@ -598,7 +598,7 @@ What was measured can be seen in two places:
   then a histogram of the colours. Three of the bars are about the face,
   when there is one: how sharp the eyes are, how open they are, and the
   smile.
-- **Quality shown**, above the photos, lays the same over each photo of the
+- **Show quality**, above the photos, lays the same over each photo of the
   list. Small photos only show the web.
 
 Each bar compares the photo with its whole album: empty for the lowest, full

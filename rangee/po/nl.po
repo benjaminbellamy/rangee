@@ -2768,6 +2768,9 @@ msgstr "Niet gelezen"
 msgid "XMP file:"
 msgstr "XMP-bestand:"
 
+msgid "the photo could not be decoded"
+msgstr "de foto kon niet worden gedecodeerd"
+
 msgid "Could not play a sound"
 msgstr "Kon geen geluid afspelen"
 

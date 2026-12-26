@@ -327,6 +327,13 @@ pub enum Message {
         album: String,
         pictures: Vec<(String, Vec<u8>)>,
     },
+    /// A photo of the grid has been read from its file, `edge` pixels wide
+    /// or high at most, to be shown larger than its small picture allows.
+    SharpPicture {
+        photo: (String, String),
+        edge: i32,
+        result: Result<gtk::gdk::Texture, String>,
+    },
     /// Albums of a drive lack small pictures: `photos` of them in all.
     ThumbnailsWanted {
         root: PathBuf,

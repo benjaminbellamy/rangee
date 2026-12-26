@@ -382,7 +382,7 @@ one.
 ### The list of photos
 
 - Photos are shown as a grid of pictures; a slider at the bottom right sets
-  their size.
+  their size. At its right end, each row holds one photo.
 - Above them, the first line changes what is seen: photos, videos or both,
   look-alikes together or apart, quality or not. Each is a box to tick;
   photos and videos cannot both be left out. The second line acts on the

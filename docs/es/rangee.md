@@ -405,7 +405,8 @@ de miles de fotos se abre tan rápido como una pequeña.
 ### La lista de fotos
 
 - Las fotos se muestran como una cuadrícula de imágenes; un control
-  deslizante, abajo a la derecha, fija su tamaño.
+  deslizante, abajo a la derecha, fija su tamaño. Del todo a la derecha,
+  cada fila tiene una sola foto.
 - Encima, la primera línea cambia lo que se ve: fotos, vídeos o ambos, fotos
   parecidas juntas o separadas, con o sin la calidad. Cada opción es una
   casilla para marcar; fotos y vídeos no se pueden ocultar a la vez. La

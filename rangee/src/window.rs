@@ -123,6 +123,9 @@ const OPENING_WIDTH: i32 = 1600;
 
 /// How many photos a row of the grid holds.
 fn grid_columns(room: i32, wanted: i32) -> i32 {
+    if wanted >= *THUMB_WIDTHS.end() {
+        return 1;
+    }
     (room / (wanted + CELL_GAP)).clamp(1, MAX_COLUMNS)
 }
 
@@ -180,11 +183,54 @@ fn fitted_thumb_width(room: i32, wanted: i32) -> i32 {
     (room / columns - CELL_GAP).max(1)
 }
 
-fn thumb_rules(width: i32) -> String {
+/// The size of the photos of the grid: three wide for two high, but no
+/// higher than the `tall` pixels the grid shows at once.
+fn thumb_rules(width: i32, tall: i32) -> String {
     format!(
         ".thumb {{ min-width: {width}px; min-height: {}px; }}",
-        width * 2 / 3
+        (width * 2 / 3).min(tall)
     )
+}
+
+/// How much wider each step of the slider makes the photos of the grid.
+const THUMB_STEP: f64 = 1.2;
+
+/// How far along the slider the width of a photo is, in steps.
+fn thumb_steps(width: i32) -> f64 {
+    (f64::from(width) / f64::from(*THUMB_WIDTHS.start())).log(THUMB_STEP)
+}
+
+/// How wide photos are asked to be, `steps` along the slider.
+fn thumb_width_at(steps: f64) -> i32 {
+    let width = f64::from(*THUMB_WIDTHS.start()) * THUMB_STEP.powf(steps);
+    (width.round() as i32).clamp(*THUMB_WIDTHS.start(), *THUMB_WIDTHS.end())
+}
+
+/// The longer side the photos of the grid are read at from their files, to
+/// be shown `width` pixels of the screen wide; `None` when their small
+/// pictures do. In large steps: the window being resized does not have
+/// them read over and over.
+fn sharp_edge(width: f64) -> Option<i32> {
+    let small = f64::from(rangee_core::thumbs::EDGE);
+    (width > small * 1.5).then(|| ((width / small).ceil() * small) as i32)
+}
+
+/// The places of the grid in view, then those of the row after and of the
+/// row before. The grid shows `page` pixels of its `height`, from
+/// `scrolled` down.
+fn places_in_view(scrolled: f64, page: f64, height: f64, places: u32, columns: u32) -> Vec<u32> {
+    if places == 0 || height <= 0.0 {
+        return Vec::new();
+    }
+    let rows = places.div_ceil(columns);
+    let row = height / f64::from(rows);
+    let first = ((scrolled / row) as u32).min(rows - 1);
+    let end = (((scrolled + page) / row).ceil() as u32).clamp(first + 1, rows);
+    (first..end)
+        .chain((end < rows).then_some(end))
+        .chain(first.checked_sub(1))
+        .flat_map(|row| row * columns..((row + 1) * columns).min(places))
+        .collect()
 }
 
 /// Whether what is listed as a photo is a video.
@@ -4764,6 +4810,14 @@ struct GridPictures {
     /// size of its pictures.
     read: VecDeque<(String, usize)>,
     shown: HashMap<(String, String), glib::WeakRef<gtk::Picture>>,
+    /// The photos in view, when they are shown larger than their small
+    /// pictures allow, with the file each is read from.
+    sharp_wanted: Vec<((String, String), PathBuf)>,
+    /// Those of them read so far; `None` for one that could not be.
+    sharp: HashMap<(String, String), Option<gdk::Texture>>,
+    /// The longer side they are read at.
+    sharp_edge: i32,
+    reading_sharp: bool,
 }
 
 /// How many bytes of small pictures are kept in memory: a page of all the
@@ -4798,6 +4852,8 @@ impl GridPictures {
         self.jpegs.clear();
         self.asked.clear();
         self.read.clear();
+        self.sharp_wanted.clear();
+        self.sharp.clear();
     }
 
     /// Keeps the pictures just read of an album, and forgets those of
@@ -5210,8 +5266,9 @@ fn picture_key(photo: &PhotoRow) -> (String, String) {
     (photo.album.clone(), photo.stem.to_lowercase())
 }
 
-/// Shows the small picture of a photo in its cell, if both are there. It is
-/// decoded away from the main loop, so that scrolling stays smooth.
+/// Shows the small picture of a photo in its cell, if both are there, or
+/// the larger one read from its file. The small one is decoded away from the
+/// main loop, so that scrolling stays smooth.
 fn show_small_picture(
     pictures: &Rc<RefCell<GridPictures>>,
     sender: &Sender<Message>,
@@ -5219,7 +5276,13 @@ fn show_small_picture(
 ) {
     let jpeg = {
         let pictures = pictures.borrow();
-        if !pictures.shown.contains_key(&key) {
+        let Some(cell) = pictures.shown.get(&key) else {
+            return;
+        };
+        if let Some(Some(sharp)) = pictures.sharp.get(&key) {
+            if let Some(cell) = cell.upgrade() {
+                cell.set_paintable(Some(sharp));
+            }
             return;
         }
         match pictures
@@ -5251,7 +5314,12 @@ fn show_small_picture(
             .get(&key)
             .and_then(glib::WeakRef::upgrade);
         match (decoded, cell) {
-            (Ok(Ok(texture)), Some(cell)) => cell.set_paintable(Some(&texture)),
+            // The larger one may have come first.
+            (Ok(Ok(texture)), Some(cell)) => {
+                if !matches!(pictures.borrow().sharp.get(&key), Some(Some(_))) {
+                    cell.set_paintable(Some(&texture));
+                }
+            }
             (Ok(Err(error)), _) => post(&sender, Message::Log(format!("{}: {error}", key.1))),
             (Err(_), _) => post(
                 &sender,
@@ -6503,7 +6571,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     show.set_wrap(false);
     seeing.append(&show);
     let thumb_style = gtk::CssProvider::new();
-    thumb_style.load_from_string(&thumb_rules(settings.thumb_width()));
+    thumb_style.load_from_string(&thumb_rules(settings.thumb_width(), i32::MAX));
     gtk::style_context_add_provider_for_display(
         &gtk::prelude::WidgetExt::display(&window),
         &thumb_style,
@@ -6511,16 +6579,19 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     let thumb_size = gtk::Scale::with_range(
         gtk::Orientation::Horizontal,
-        f64::from(*THUMB_WIDTHS.start()),
-        f64::from(*THUMB_WIDTHS.end()),
-        40.0,
+        0.0,
+        thumb_steps(*THUMB_WIDTHS.end()),
+        1.0,
     );
-    thumb_size.set_value(f64::from(settings.thumb_width()));
+    thumb_size.set_value(thumb_steps(settings.thumb_width()));
     thumb_size.set_size_request(140, -1);
     thumb_size.set_tooltip_text(Some(&tr("Size of the pictures")));
     let resized = sender.clone();
     thumb_size.connect_value_changed(move |scale| {
-        post(&resized, Message::ThumbWidthChosen(scale.value() as i32));
+        post(
+            &resized,
+            Message::ThumbWidthChosen(thumb_width_at(scale.value())),
+        );
     });
     // What each key presses, on the page of photos.
     let mut pressed_by: Vec<KeyOf> = Vec::new();
@@ -6998,6 +7069,15 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     grid_scroller
         .vadjustment()
         .connect_value_changed(move |_| post(&scrolled_to, Message::GridScrolled));
+    // Its content or its height changed: other photos are in view.
+    let laid_out = sender.clone();
+    grid_scroller
+        .vadjustment()
+        .connect_changed(move |_| post(&laid_out, Message::GridScrolled));
+    let (resized, room) = (sender.clone(), grid_room.clone());
+    grid_scroller
+        .vadjustment()
+        .connect_page_size_notify(move |_| post(&resized, Message::GridRoom(room.width())));
     grid_scroller.set_vexpand(true);
     grid.append(&grid_scroller);
     photo_stack.add_named(&grid, Some("list"));
@@ -9075,7 +9155,15 @@ impl Ui {
                 self.size_thumbs();
                 self.show_day();
             }
-            Message::GridScrolled => self.show_day(),
+            Message::GridScrolled => {
+                self.show_day();
+                self.want_sharp_pictures();
+            }
+            Message::SharpPicture {
+                photo,
+                edge,
+                result,
+            } => self.keep_sharp_picture(photo, edge, result),
             Message::BorrowMinutesChosen(minutes) => {
                 if let Err(error) = self.settings.set_borrow_minutes(minutes) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -13239,8 +13327,15 @@ impl Ui {
     fn size_thumbs(&self) {
         let room = self.state.borrow().grid_room;
         let wanted = self.settings.thumb_width();
+        // Not known either before the grid is laid out.
+        let tall = match self.grid_scroller.vadjustment().page_size() as i32 {
+            0 => i32::MAX,
+            // With the gap under it, a photo as high as the page would be
+            // higher: Page Down would come back to it for ever.
+            tall => tall - CELL_GAP,
+        };
         self.thumb_style
-            .load_from_string(&thumb_rules(fitted_thumb_width(room, wanted)));
+            .load_from_string(&thumb_rules(fitted_thumb_width(room, wanted), tall));
         // The grid draws thirty rows of as many cells as it may ever hold
         // in a row, each with its decoded picture: told the columns it
         // really has, it keeps a fraction of the memory. Before it is
@@ -13248,7 +13343,123 @@ impl Ui {
         if room > 0 {
             self.photo_grid.set_max_columns(self.columns());
             self.lay_out_again();
+            self.want_sharp_pictures();
         }
+    }
+
+    /// Has the photos in view read from their files when they are shown
+    /// larger than their small pictures allow. The others go back to their
+    /// small picture: a large one takes over 10 MB.
+    fn want_sharp_pictures(&self) {
+        let room = self.state.borrow().grid_room;
+        let scale = self.window.surface().map_or(1.0, |surface| surface.scale());
+        let width = fitted_thumb_width(room, self.settings.thumb_width());
+        let edge = sharp_edge(f64::from(width) * scale);
+        let wanted: Vec<((String, String), PathBuf)> = match (edge, self.library_root()) {
+            (Some(_), Some(root)) => {
+                let scroll = self.grid_scroller.vadjustment();
+                places_in_view(
+                    scroll.value(),
+                    scroll.page_size(),
+                    scroll.upper(),
+                    self.photos.n_items(),
+                    self.columns(),
+                )
+                .into_iter()
+                .filter_map(|place| self.photos.item(place))
+                .filter_map(|row| row.downcast::<glib::BoxedAnyObject>().ok())
+                .filter_map(|row| {
+                    let photo = &row.borrow::<ListedPhoto>().photo;
+                    let path = root.join(&photo.album).join(&photo.viewable_file);
+                    (!is_film(&path)).then(|| (picture_key(photo), path))
+                })
+                .collect()
+            }
+            _ => Vec::new(),
+        };
+        let let_go: Vec<(String, String)> = {
+            let mut pictures = self.pictures.borrow_mut();
+            let edge = edge.unwrap_or_default();
+            let same_edge = pictures.sharp_edge == edge;
+            pictures.sharp_edge = edge;
+            let let_go = pictures
+                .sharp
+                .extract_if(|key, _| !same_edge || !wanted.iter().any(|(of, _)| of == key))
+                .map(|(key, _)| key)
+                .collect();
+            pictures.sharp_wanted = wanted;
+            let_go
+        };
+        for key in let_go {
+            show_small_picture(&self.pictures, &self.sender, key);
+        }
+        self.read_sharp_picture();
+    }
+
+    /// Reads the next of the photos wanted large. One at a time: those
+    /// passed over by a long scroll are never read.
+    fn read_sharp_picture(&self) {
+        let (photo, path, edge) = {
+            let mut pictures = self.pictures.borrow_mut();
+            if pictures.reading_sharp {
+                return;
+            }
+            let next = pictures
+                .sharp_wanted
+                .iter()
+                .find(|(key, _)| !pictures.sharp.contains_key(key))
+                .cloned();
+            let Some((photo, path)) = next else {
+                return;
+            };
+            pictures.reading_sharp = true;
+            (photo, path, pictures.sharp_edge)
+        };
+        let sender = self.sender.clone();
+        glib::spawn_future_local(async move {
+            let result = gio::spawn_blocking(move || tasks::decoded(&path, Some(edge)))
+                .await
+                .unwrap_or_else(|_| Err(tr("the photo could not be decoded")));
+            post(
+                &sender,
+                Message::SharpPicture {
+                    photo,
+                    edge,
+                    result,
+                },
+            );
+        });
+    }
+
+    /// Shows a photo read from its file, if it is still wanted so large,
+    /// and reads the next one.
+    fn keep_sharp_picture(
+        &self,
+        photo: (String, String),
+        edge: i32,
+        result: Result<gdk::Texture, String>,
+    ) {
+        let wanted = {
+            let mut pictures = self.pictures.borrow_mut();
+            pictures.reading_sharp = false;
+            let wanted = pictures.sharp_edge == edge
+                && pictures.sharp_wanted.iter().any(|(key, _)| *key == photo);
+            if wanted {
+                // One that cannot be read keeps its small picture, and is
+                // not tried again while it is in view.
+                let read = result
+                    .map_err(|error| {
+                        post(&self.sender, Message::Log(format!("{}: {error}", photo.1)));
+                    })
+                    .ok();
+                pictures.sharp.insert(photo.clone(), read);
+            }
+            wanted
+        };
+        if wanted {
+            show_small_picture(&self.pictures, &self.sender, photo);
+        }
+        self.read_sharp_picture();
     }
 
     /// How many photos a row of the grid holds. Before it is laid out, as
@@ -20029,6 +20240,42 @@ mod tests {
     }
 
     #[test]
+    fn the_end_of_the_slider_is_one_photo_on_each_row_however_wide_the_window() {
+        let end = thumb_width_at(thumb_steps(*THUMB_WIDTHS.end()));
+        for room in [400, 1500, 8000] {
+            assert_eq!(grid_columns(room, end), 1);
+        }
+        assert_eq!(thumb_width_at(0.0), *THUMB_WIDTHS.start());
+        // A width that was chosen comes back as it was.
+        assert_eq!(thumb_width_at(thumb_steps(480)), 480);
+        // Two photos on a row come before one.
+        assert!((0..13).any(|step| grid_columns(1500, thumb_width_at(f64::from(step))) == 2));
+    }
+
+    #[test]
+    fn photos_shown_larger_than_their_small_pictures_are_read_from_their_files() {
+        assert_eq!(sharp_edge(512.0), None);
+        assert_eq!(sharp_edge(768.0), None);
+        assert_eq!(sharp_edge(1100.0), Some(1536));
+        assert_eq!(sharp_edge(1101.0), Some(1536));
+        assert_eq!(sharp_edge(2250.0), Some(2560));
+    }
+
+    #[test]
+    fn the_photos_in_view_are_read_before_those_around_them() {
+        // Ten photos, two on each of five rows of 100 pixels.
+        assert_eq!(
+            places_in_view(150.0, 100.0, 500.0, 10, 2),
+            [2, 3, 4, 5, 6, 7, 0, 1]
+        );
+        // At both ends, and a last row that is not full.
+        assert_eq!(places_in_view(0.0, 100.0, 500.0, 10, 2), [0, 1, 2, 3]);
+        assert_eq!(places_in_view(400.0, 100.0, 500.0, 9, 2), [8, 6, 7]);
+        assert!(places_in_view(0.0, 100.0, 0.0, 10, 2).is_empty());
+        assert!(places_in_view(0.0, 100.0, 500.0, 0, 2).is_empty());
+    }
+
+    #[test]
     fn photos_are_widened_to_fill_the_rows_of_the_grid() {
         // Four photos of 240 and the pixel beside each fit in 1000, with 36
         // left: each takes 9 more.
@@ -20044,12 +20291,17 @@ mod tests {
     #[test]
     fn a_photo_has_room_for_a_picture_three_wide_for_two_high() {
         assert_eq!(
-            thumb_rules(240),
+            thumb_rules(240, 900),
             ".thumb { min-width: 240px; min-height: 160px; }"
         );
         assert_eq!(
-            thumb_rules(120),
+            thumb_rules(120, 900),
             ".thumb { min-width: 120px; min-height: 80px; }"
+        );
+        // Never higher than what is seen of the grid.
+        assert_eq!(
+            thumb_rules(1500, 900),
+            ".thumb { min-width: 1500px; min-height: 900px; }"
         );
     }
 

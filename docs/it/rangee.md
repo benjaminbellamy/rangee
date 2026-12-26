@@ -405,7 +405,8 @@ di foto si apre velocemente quanto una piccola.
 ### L'elenco delle foto
 
 - Le foto sono mostrate come una griglia di immagini; un cursore in basso a
-  destra ne regola la dimensione.
+  destra ne regola la dimensione. Tutto a destra, ogni riga contiene una
+  sola foto.
 - Sopra, la prima riga cambia ciò che si vede: foto, video o entrambi, foto
   simili insieme o separate, con o senza la qualità. Ogni scelta è una
   casella da spuntare; foto e video non si possono nascondere insieme. La

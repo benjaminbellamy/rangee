@@ -409,7 +409,8 @@ een kleine.
 ### De lijst met foto’s
 
 - Foto’s worden getoond als een raster van afbeeldingen; een schuifregelaar
-  rechtsonder bepaalt hun grootte.
+  rechtsonder bepaalt hun grootte. Helemaal rechts staat op elke rij één
+  foto.
 - Erboven verandert de eerste regel wat u ziet: foto’s, video’s of beide,
   gelijkende foto’s samen of apart, met of zonder de kwaliteit. Elke keuze
   is een vakje om aan te vinken; foto’s en video’s kunnen niet allebei

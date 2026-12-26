@@ -408,8 +408,8 @@ photos s’ouvre aussi vite qu’un petit.
 
 ### La liste des photos
 
-- Les photos sont montrées en grille d’images ; un curseur, en bas à
-  droite, règle leur taille.
+- Les photos sont montrées en grille d’images ; un curseur, en bas à droite,
+  règle leur taille. Tout à droite, chaque ligne contient une seule photo.
 - Au-dessus, la première ligne change ce qui est vu : photos, vidéos ou les
   deux, photos semblables ensemble ou séparées, avec ou sans la qualité.
   Chaque choix est une case à cocher ; photos et vidéos ne peuvent pas être

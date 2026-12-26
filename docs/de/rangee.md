@@ -421,7 +421,8 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 ### Die Fotoliste
 
 - Die Fotos werden als Raster von Bildern gezeigt; ein Schieberegler unten
-  rechts legt ihre Größe fest.
+  rechts legt ihre Größe fest. Ganz rechts steht in jeder Zeile ein einziges
+  Foto.
 - Darüber ändert die erste Zeile, was zu sehen ist: Fotos, Videos oder
   beides, ähnliche Fotos zusammen oder getrennt, mit oder ohne Qualität.
   Jede Wahl ist ein Kästchen zum Ankreuzen; Fotos und Videos lassen sich

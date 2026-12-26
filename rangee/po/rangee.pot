@@ -2762,6 +2762,9 @@ msgstr ""
 msgid "XMP file:"
 msgstr ""
 
+msgid "the photo could not be decoded"
+msgstr ""
+
 msgid "Could not play a sound"
 msgstr ""
 

@@ -451,6 +451,40 @@ gesendet. Andere Programme zeigen das Bild weiterhin gestaucht. Ein Bild,
 das schon mehr als doppelt so lang wie breit ist, gilt als anderswo
 korrigiert.
 
+### Fotos mit falsch angegebenem Objektiv
+
+Ein Objektiv ohne Kontakte sagt der Kamera nichts: Sie schreibt das zuletzt
+in ihrem Menü gewählte Objektiv, das nicht das benutzte sein muss. rangée
+betrachtet die Fotos ohne Blendenangabe, und nur diese. Wenn ihre Gesichter
+analysiert werden, beurteilt es sie zusammen mit den Fotos, die zur gleichen
+Zeit entstanden:
+
+- gestauchte oder nicht gestauchte Gesichter unterscheiden ein
+  anamorphotisches Objektiv von den anderen;
+- ein Gesicht, das das Bild füllt, stammt kaum von einem starken Weitwinkel;
+- Fotos im Abstand weniger Sekunden haben dasselbe Objektiv.
+
+Das Foto selbst fragt dann **Falsches Objektiv?** und nennt das angegebene
+Objektiv. Darunter behält **Ignorieren** dieses Objektiv und beendet den
+Zweifel, die nächste Taste nimmt das wahrscheinliche an. **Anderes** listet
+Ihre übrigen Objektive ohne Kontakte auf, dann **Kein Objektiv**, für ein
+Foto, das keines nennen soll, und **Ein neues hinzufügen…**. Ein
+hinzugefügtes Objektiv kann sofort für die anderen Fotos gewählt werden.
+Eine Antwort kann auch die zur gleichen Zeit entstandenen Fotos klären.
+
+Das rechte Feld sagt auch **Wahrscheinlich falsches Objektiv** und warum,
+und bietet dieselbe Auswahl, für ein Foto oder alle ausgewählten. Bei einem
+Foto ohne Zweifel bietet **Objektiv wählen** alle an, auch das von der
+Kamera angegebene. Der Filter zeigt mit **Wahrscheinlich falsches Objektiv**
+nur die zweifelhaften Fotos.
+
+Die Fotodateien werden nicht verändert. Das gewählte Objektiv wird in die
+XMP-Datei geschrieben (`exifEX:LensModel` und `exif:FocalLength`) und
+überall verwendet: Listen, Suche, Filter und Verhältnis eines
+anamorphotischen Objektivs. Über Fotos ohne Gesicht und ohne Nachbarn zum
+Vergleich wird nichts gesagt, und rangée kann sich irren: Nichts ändert
+sich, bevor Sie zustimmen.
+
 ### Ein Foto kopieren
 
 **Kopieren**, über den Fotos oder im Menü eines Fotos, bietet zwei Kopien

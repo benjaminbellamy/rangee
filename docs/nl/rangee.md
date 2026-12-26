@@ -439,6 +439,40 @@ ongewijzigd verstuurd. Andere programma’s tonen het beeld nog steeds
 samengedrukt. Een beeld dat al meer dan twee keer zo lang als breed is,
 geldt als elders gecorrigeerd.
 
+### Foto’s die het verkeerde objectief noemen
+
+Een objectief zonder contacten vertelt de camera niets: die schrijft het
+objectief dat het laatst in het menu is gekozen, en dat hoeft niet het
+gebruikte te zijn. rangée bekijkt de foto’s die geen diafragma vermelden, en
+alleen die. Als hun gezichten worden geanalyseerd, beoordeelt het ze samen
+met de foto’s die tegelijk zijn gemaakt:
+
+- wel of niet samengedrukte gezichten onderscheiden een anamorf objectief
+  van de andere;
+- een gezicht dat het beeld vult, komt zelden van een extreme groothoek;
+- foto’s die een paar seconden na elkaar zijn gemaakt, hebben hetzelfde
+  objectief.
+
+De foto zelf vraagt dan **Verkeerd objectief?**, met het objectief dat ze
+noemt. Daaronder behoudt **Negeren** dat objectief en neemt de twijfel weg,
+de volgende knop aanvaardt het waarschijnlijke. **Overig** toont uw andere
+objectieven zonder contacten, dan **Geen objectief**, voor een foto die er
+geen moet noemen, en **Een nieuw toevoegen…**. Een toegevoegd objectief kan
+meteen voor de andere foto’s worden gekozen. Een antwoord kan ook de foto’s
+oplossen die tegelijk zijn gemaakt.
+
+Het rechterpaneel zegt ook **Waarschijnlijk verkeerd objectief** en waarom,
+en biedt dezelfde keuzes, voor één foto of alle geselecteerde. Bij een foto
+zonder twijfel biedt **Objectief kiezen** ze allemaal aan, ook het objectief
+dat de camera schreef. Het filter toont met **Waarschijnlijk verkeerd
+objectief** alleen de twijfelachtige foto’s.
+
+De fotobestanden worden niet gewijzigd. Het gekozen objectief wordt in het
+XMP-bestand geschreven (`exifEX:LensModel` en `exif:FocalLength`) en overal
+gebruikt: lijsten, zoeken, filter en verhouding van een anamorf objectief.
+Over foto’s zonder gezicht of buurfoto om ze mee te beoordelen wordt niets
+gezegd, en rangée kan zich vergissen: er verandert niets tot u aanvaardt.
+
 ### Een foto kopiëren
 
 **Kopiëren**, boven de foto’s of in het menu van een foto, biedt twee

@@ -18,6 +18,10 @@ const META: &str = "adobe:ns:meta/";
 const DARKTABLE: &str = "http://darktable.sf.net/";
 /// The IPTC extension, whose `PersonInImage` names the people a photo shows.
 const IPTC_EXT: &str = "http://iptc.org/std/Iptc4xmpExt/2008-02-29/";
+/// EXIF as XMP says it: the names of the later editions of EXIF, such as the
+/// lens, have a namespace of their own.
+const EXIF: &str = "http://ns.adobe.com/exif/1.0/";
+const EXIF_EX: &str = "http://cipa.jp/exif/1.0/";
 const LIGHTROOM: &str = "http://ns.adobe.com/lightroom/1.0/";
 /// The start of the keywords darktable adds by itself to tell what it did
 /// with a file, in the list that keeps keywords with their parents.
@@ -63,6 +67,47 @@ impl Label {
     }
 }
 
+/// The lens a photo was taken with, said beside the photo when the camera
+/// wrote another one: it knows nothing of a lens without contacts.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SaidLens {
+    /// Empty when the photo was taken without a lens, or with one that has no
+    /// name: the camera is still wrong.
+    pub name: String,
+    /// In tenths of a millimetre; `None` when it is not known.
+    pub focal_tenths: Option<u32>,
+}
+
+impl SaidLens {
+    pub fn new(name: &str, focal_length: Option<f64>) -> SaidLens {
+        SaidLens {
+            name: name.to_string(),
+            focal_tenths: focal_length.map(|focal| (focal * 10.0).round() as u32),
+        }
+    }
+
+    /// Said of a photo no lens is to be named for.
+    pub fn no_lens() -> SaidLens {
+        SaidLens::default()
+    }
+
+    pub fn is_no_lens(&self) -> bool {
+        self.name.is_empty()
+    }
+
+    /// In millimetres.
+    pub fn focal_length(&self) -> Option<f64> {
+        self.focal_tenths.map(|tenths| f64::from(tenths) / 10.0)
+    }
+}
+
+/// The millimetres of a focal length as EXIF writes it, a fraction.
+fn millimetres(text: &str) -> Option<f64> {
+    let (part, whole) = text.split_once('/').unwrap_or((text, "1"));
+    let (part, whole): (f64, f64) = (part.trim().parse().ok()?, whole.trim().parse().ok()?);
+    (part > 0.0 && whole > 0.0).then(|| part / whole)
+}
+
 /// What is said of one photo. Empty texts and no stars mean nothing is said.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Annotations {
@@ -76,6 +121,8 @@ pub struct Annotations {
     /// The people the photo shows, each once. rangée writes there the
     /// names given to its faces, and nothing else.
     pub people: Vec<String>,
+    /// `None` leaves what the photo file says.
+    pub lens: Option<SaidLens>,
 }
 
 impl Annotations {
@@ -199,6 +246,11 @@ pub fn revised(
         gone.push((IPTC_EXT, "PersonInImage"));
         added.people = wanted.people.clone();
     }
+    if wanted.lens != said.lens {
+        gone.push((EXIF_EX, "LensModel"));
+        gone.push((EXIF, "FocalLength"));
+        added.lens = wanted.lens.clone();
+    }
     let paths_before = paths_in(existing)?;
     let mut paths_after: Vec<String> = paths_before
         .iter()
@@ -279,20 +331,24 @@ pub fn from_xmp(text: &str) -> std::result::Result<Annotations, String> {
         .filter(|node| node.has_tag_name((RDF, "Description")));
     for description in descriptions {
         // A simple value is written either as an attribute or as an element.
-        let simple = |name: &str| -> Option<String> {
+        let simple = |namespace: &str, name: &str| -> Option<String> {
             description
-                .attribute((XMP, name))
-                .or_else(|| child(description, XMP, name)?.text())
+                .attribute((namespace, name))
+                .or_else(|| child(description, namespace, name)?.text())
                 .map(|value| value.trim().to_string())
         };
-        if let Some(rating) = simple("Rating") {
+        if let Some(name) = simple(EXIF_EX, "LensModel") {
+            let focal = simple(EXIF, "FocalLength").and_then(|focal| millimetres(&focal));
+            found.lens = Some(SaidLens::new(&name, focal));
+        }
+        if let Some(rating) = simple(XMP, "Rating") {
             let rating: f64 = rating
                 .parse()
                 .map_err(|_| format!("rating {rating:?} is not a number"))?;
             // Below zero is how some software says "rejected".
             found.stars = rating.clamp(0.0, f64::from(MOST_STARS)).round() as u8;
         }
-        if let Some(label) = simple("Label") {
+        if let Some(label) = simple(XMP, "Label") {
             found.label = Label::parse(&label);
         }
         if let Some(subject) = child(description, DC, "subject") {
@@ -457,6 +513,15 @@ fn description_of(annotations: &Annotations, paths: &[String]) -> String {
     if let Some(label) = annotations.label {
         simple.push_str(&format!(" xmp:Label=\"{}\"", label.as_str()));
     }
+    // Its namespaces are told only when they are used, as those below.
+    let mut exif = String::new();
+    if let Some(lens) = &annotations.lens {
+        exif = format!("xmlns:exif=\"{EXIF}\"\n    xmlns:exifEX=\"{EXIF_EX}\"\n   ");
+        simple.push_str(&format!(" exifEX:LensModel=\"{}\"", escaped(&lens.name)));
+        if let Some(tenths) = lens.focal_tenths {
+            simple.push_str(&format!(" exif:FocalLength=\"{tenths}/10\""));
+        }
+    }
     let mut lists = String::new();
     if !annotations.keywords.is_empty() {
         lists.push_str("   <dc:subject>\n    <rdf:Bag>\n");
@@ -501,7 +566,7 @@ fn description_of(annotations: &Annotations, paths: &[String]) -> String {
         "  <rdf:Description rdf:about=\"\"\n    \
          xmlns:rdf=\"{RDF}\"\n    \
          xmlns:xmp=\"{XMP}\"\n    \
-         xmlns:dc=\"{DC}\"\n   {lightroom}{iptc}{simple}>\n\
+         xmlns:dc=\"{DC}\"\n   {lightroom}{iptc}{exif}{simple}>\n\
          {lists}  \
          </rdf:Description>\n "
     )
@@ -554,6 +619,54 @@ mod tests {
             keywords: words.iter().map(|word| word.to_string()).collect(),
             ..Annotations::default()
         }
+    }
+
+    #[test]
+    fn the_lens_said_of_a_photo_is_written_as_exif_names_it() {
+        let nikon = Annotations {
+            stars: 4,
+            lens: Some(SaidLens::new("Nikon \"105\" & 2.5", Some(105.0))),
+            ..Annotations::default()
+        };
+        let text = to_xmp(&nikon);
+        assert!(text.contains("exif:FocalLength=\"1050/10\""), "{text}");
+        assert_eq!(from_xmp(&text).unwrap(), nikon);
+        assert!(!to_xmp(&with_keywords(&["gym"])).contains("exif"));
+
+        // Beside what other software wrote, which stays.
+        let theirs = text.replace(
+            "<rdf:Description",
+            "<rdf:Description tiff:Make=\"Fuji\" xmlns:tiff=\"http://ns.adobe.com/tiff/1.0/\"",
+        );
+        let samyang = Annotations {
+            lens: Some(SaidLens::new("Samyang 12mm", Some(12.0))),
+            ..nikon.clone()
+        };
+        let changed = revised(&theirs, &samyang).unwrap();
+        assert!(
+            changed.contains("tiff:Make") && !changed.contains("1050/10"),
+            "{changed}"
+        );
+        assert_eq!(from_xmp(&changed).unwrap(), samyang);
+        let none = Annotations {
+            lens: None,
+            ..nikon
+        };
+        assert_eq!(from_xmp(&revised(&changed, &none).unwrap()).unwrap(), none);
+    }
+
+    #[test]
+    fn a_photo_can_be_said_to_have_no_lens() {
+        let said = Annotations {
+            lens: Some(SaidLens::no_lens()),
+            ..Annotations::default()
+        };
+        let text = to_xmp(&said);
+        assert!(!text.contains("FocalLength"), "{text}");
+        assert_eq!(from_xmp(&text).unwrap(), said);
+        // Which is not the same as saying nothing.
+        let nothing = revised(&text, &Annotations::default()).unwrap();
+        assert_eq!(from_xmp(&nothing).unwrap(), Annotations::default());
     }
 
     #[test]
@@ -625,6 +738,7 @@ mod tests {
             people: vec!["Sarah B.".to_string(), "Lou".to_string()],
             title: "Sur \"scène\"".to_string(),
             caption: "Deux lignes\nd'un texte".to_string(),
+            lens: Some(SaidLens::new("Nikon 105-2.5", Some(105.0))),
         }
     }
 
@@ -763,6 +877,7 @@ mod tests {
                 title: "Title".to_string(),
                 caption: "Seul texte".to_string(),
                 people: Vec::new(),
+                lens: None,
             }
         );
     }

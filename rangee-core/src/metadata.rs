@@ -281,6 +281,30 @@ pub fn read_how_taken(path: &Path) -> io::Result<HowTaken> {
     })
 }
 
+/// How wide the sensor that took a photo is, in millimetres, from the focal
+/// length and the one a film camera would have needed; that of film when the
+/// file does not say.
+pub(crate) fn sensor_width(path: &Path) -> io::Result<f64> {
+    const FILM: f64 = 36.0;
+    let Some(exif) = read_exif(path)? else {
+        return Ok(FILM);
+    };
+    let number = |tag| {
+        let field = exif.get_field(tag, exif::In::PRIMARY)?;
+        match &field.value {
+            exif::Value::Rational(parts) => parts.first().map(|part| part.to_f64()),
+            value => value.get_uint(0).map(f64::from),
+        }
+        .filter(|number| number.is_normal())
+    };
+    let focal = number(exif::Tag::FocalLength);
+    let on_film = number(exif::Tag::FocalLengthIn35mmFilm);
+    Ok(match (focal, on_film) {
+        (Some(focal), Some(on_film)) => FILM * focal / on_film,
+        _ => FILM,
+    })
+}
+
 /// The longest value `read_all_fields` gives whole: makers keep blocks of
 /// thousands of bytes in some fields, which nobody reads.
 const LONGEST_FIELD: usize = 200;

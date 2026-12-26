@@ -29,6 +29,8 @@ pub struct Offered {
     /// `None` for photos that do not say.
     pub cameras: Vec<Option<String>>,
     pub lenses: Vec<Option<String>>,
+    /// Whether some probably name the wrong lens.
+    pub lens_doubted: bool,
     pub keywords: Vec<Branching>,
     pub people: Vec<String>,
 }
@@ -245,6 +247,15 @@ impl FilterPanel {
                 &tr("Show the photos taken with this lens"),
                 filter.lenses.contains(&lens),
                 Box::new(move |filter| toggle(&mut filter.lenses, lens.clone())),
+            );
+        }
+        // Still there to be unticked once no photo of the page is.
+        if offered.lens_doubted || filter.lens_doubted {
+            self.add_box(
+                &tr("Probably wrong lens"),
+                &tr("Show the photos that seem to have been taken with another lens than the one the camera wrote"),
+                filter.lens_doubted,
+                Box::new(|filter| filter.lens_doubted = !filter.lens_doubted),
             );
         }
         if !offered.keywords.is_empty() {

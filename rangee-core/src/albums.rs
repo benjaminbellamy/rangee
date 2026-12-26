@@ -16,7 +16,8 @@ use crate::library_db::{AlbumTarget, Discrepancy, DiscrepancyKind, Library};
 use crate::names::{file_part, is_export_of, validate_album_name};
 use crate::thumbs::ThumbStore;
 use crate::xmp::{
-    Annotations, Label, MOST_STARS, read_other_sidecar, read_sidecar, sidecar_name, write_sidecar,
+    Annotations, Label, MOST_STARS, SaidLens, read_other_sidecar, read_sidecar, sidecar_name,
+    write_sidecar,
 };
 use crate::{Error, Result};
 
@@ -192,6 +193,8 @@ pub fn taken_from_other(
         } else {
             Vec::new()
         },
+        // Other software repeats there what the camera said.
+        lens: None,
     }
 }
 
@@ -206,6 +209,8 @@ pub struct Change {
     pub caption: Option<String>,
     pub add_keywords: Vec<String>,
     pub remove_keywords: Vec<String>,
+    /// `Some(None)` leaves what the photo file says.
+    pub lens: Option<Option<SaidLens>>,
 }
 
 impl Change {
@@ -218,6 +223,9 @@ impl Change {
         }
         if let Some(label) = self.label {
             said.label = label;
+        }
+        if let Some(lens) = &self.lens {
+            said.lens = lens.clone();
         }
         if let Some(title) = &self.title {
             said.title = title.trim().to_string();

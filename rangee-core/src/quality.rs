@@ -9,9 +9,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use fast_image_resize as fr;
 
 use crate::faces::{FaceFinder, FaceMeasures};
-use crate::folder_db::FolderDb;
+use crate::folder_db::{FileRecord, FolderDb};
 use crate::heif::Pixels;
-use crate::thumbs::picture_within;
+use crate::lens_check::Look;
+use crate::metadata::sensor_width;
+use crate::thumbs::{picture_stretched, picture_within};
 use crate::{Error, Result};
 
 /// The longer side of the picture photos are measured on, in pixels: the
@@ -469,9 +471,13 @@ pub fn fill_among(
     let unlooked = folder.faces_unlooked()?;
     let to_measure = |stem: &str| looking.measures && lacks(&unmeasured, stem);
     let to_look = |stem: &str| looking.faces && lacks(&unlooked, stem);
+    // The faces of a photo also tell of its lens, when the camera could not.
+    let lens_unlooked = folder.lens_unlooked()?;
+    let to_check_lens = |stem: &str| looking.faces && lacks(&lens_unlooked, stem);
     let waiting = photos
         .iter()
-        .filter(|photo| to_measure(&photo[0].stem) || to_look(&photo[0].stem))
+        .map(|photo| &photo[0].stem)
+        .filter(|stem| to_measure(stem) || to_look(stem) || to_check_lens(stem))
         .count();
     if waiting == 0 {
         return Ok(Vec::new());
@@ -486,6 +492,17 @@ pub fn fill_among(
         }
         let stem = &photo[0].stem;
         let (measuring, looking_for_faces) = (to_measure(stem), to_look(stem));
+        if to_check_lens(stem) {
+            let finder = match &mut finder {
+                Some(finder) => finder,
+                none => none.insert(FaceFinder::new().map_err(Error::Faces)?),
+            };
+            folder.set_lens_look(stem, &lens_look(album_dir, photo, finder)?)?;
+            if !measuring && !looking_for_faces {
+                looked_at += 1;
+                on_photo(looked_at, waiting);
+            }
+        }
         if !measuring && !looking_for_faces {
             continue;
         }
@@ -559,6 +576,24 @@ pub fn fill_among(
     Ok(failed)
 }
 
+/// What the faces of a photo tell of its lens, on the first of its files that
+/// gives a picture. A file that gives none is told when it is measured.
+fn lens_look(album_dir: &Path, photo: &[FileRecord], finder: &FaceFinder) -> Result<Look> {
+    for file in photo {
+        let path = album_dir.join(&file.name);
+        let picture = match picture_stretched(&path, EDGE, 1.0) {
+            Ok(Some(picture)) => picture,
+            Ok(None) | Err(Error::Picture { .. }) => continue,
+            Err(error) => return Err(error),
+        };
+        let film = sensor_width(&path).map_err(Error::io(&path))?;
+        return finder
+            .look_at_lens(&picture, film)
+            .map_err(|reason| Error::Picture { path, reason });
+    }
+    Ok(Look::default())
+}
+
 /// Forgets what `looking` tells of the photos of an album, of those named
 /// in `stems` when given, so that it can be worked out again. A face the
 /// user said something of stays.
@@ -594,6 +629,7 @@ pub fn missing(album_dir: &Path, looking: Looking) -> Result<usize> {
     }
     if looking.faces {
         lacking.extend(folder.faces_unlooked()?);
+        lacking.extend(folder.lens_unlooked()?);
     }
     lacking.sort_by_key(|stem| stem.to_lowercase());
     lacking.dedup_by_key(|stem| stem.to_lowercase());

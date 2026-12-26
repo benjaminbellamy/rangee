@@ -170,6 +170,12 @@ msgstr "Unbekanntes Objektiv"
 msgid "Show the photos taken with this lens"
 msgstr "Die mit diesem Objektiv aufgenommenen Fotos zeigen"
 
+msgid "Probably wrong lens"
+msgstr "Wahrscheinlich falsches Objektiv"
+
+msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
+msgstr "Die Fotos zeigen, die mit einem anderen Objektiv aufgenommen scheinen als dem, das die Kamera angibt"
+
 msgid "Keywords"
 msgstr "Stichwörter"
 
@@ -770,6 +776,12 @@ msgstr "Der fortzusetzende Import konnte nicht erneut gelesen werden"
 msgid "Places not named"
 msgstr "Orte nicht benannt"
 
+msgid "No lens"
+msgstr "Kein Objektiv"
+
+msgid "the camera wrote"
+msgstr "die Kamera schrieb"
+
 msgid "copied and verified:"
 msgstr "kopiert und überprüft:"
 
@@ -1238,6 +1250,18 @@ msgstr "Foto bearbeiten"
 msgid "Open in the image viewer"
 msgstr "Im Bildbetrachter öffnen"
 
+msgid "The faces are squeezed, which this lens does not do"
+msgstr "Die Gesichter sind gestaucht, was dieses Objektiv nicht macht"
+
+msgid "The faces are not squeezed, which this lens does"
+msgstr "Die Gesichter sind nicht gestaucht, obwohl dieses Objektiv das Bild staucht"
+
+msgid "With this lens, the photo would have been taken too close to the face"
+msgstr "Mit diesem Objektiv wäre das Foto zu nah am Gesicht aufgenommen worden"
+
+msgid "Photos taken just before or after were with another lens"
+msgstr "Die Fotos kurz davor oder danach entstanden mit einem anderen Objektiv"
+
 msgid "Exported copy:"
 msgstr "Exportierte Kopie:"
 
@@ -1267,6 +1291,33 @@ msgstr "Rechte"
 
 msgid "Edit steps"
 msgstr "Bearbeitungsschritte"
+
+msgid "Wrong lens?"
+msgstr "Falsches Objektiv?"
+
+msgid "Ignore"
+msgstr "Ignorieren"
+
+msgid "The camera is right: do not ask again"
+msgstr "Die Kamera hat recht: nicht mehr fragen"
+
+msgid "It was"
+msgstr "Es war"
+
+msgid "No lens is to be named for these photos"
+msgstr "Für diese Fotos kein Objektiv angeben"
+
+msgid "Add a new one…"
+msgstr "Ein neues hinzufügen…"
+
+msgid "Name a lens that no photo names yet"
+msgstr "Ein Objektiv benennen, das noch kein Foto nennt"
+
+msgid "Choose the lens"
+msgstr "Objektiv wählen"
+
+msgid "Choose another lens without contacts"
+msgstr "Ein anderes Objektiv ohne Kontakte wählen"
 
 msgid "file date"
 msgstr "Dateidatum"
@@ -2668,6 +2719,21 @@ msgstr "Mehr"
 
 msgid "Everything that can be done with it"
 msgstr "Alles, was man damit tun kann"
+
+msgid "Add a lens"
+msgstr "Objektiv hinzufügen"
+
+msgid "It can then be chosen for the other photos too. When its name says “anamorphic” and a ratio, such as 1.6, its photos are put right."
+msgstr "Es kann dann auch für die anderen Fotos gewählt werden. Wenn sein Name „anamorphic“ und ein Verhältnis wie 1.6 nennt, werden seine Fotos entzerrt."
+
+msgid "The name of the lens, such as Helios 44-2 58mm f/2"
+msgstr "Der Name des Objektivs, zum Beispiel Helios 44-2 58mm f/2"
+
+msgid "Focal length in mm, if you know it"
+msgstr "Brennweite in mm, falls bekannt"
+
+msgid "Helps rangée tell which photos were taken with this lens"
+msgstr "Hilft rangée zu erkennen, welche Fotos mit diesem Objektiv entstanden"
 
 msgid "1 selected"
 msgstr "1 ausgewählt"

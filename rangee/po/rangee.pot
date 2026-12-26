@@ -164,6 +164,12 @@ msgstr ""
 msgid "Show the photos taken with this lens"
 msgstr ""
 
+msgid "Probably wrong lens"
+msgstr ""
+
+msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
+msgstr ""
+
 msgid "Keywords"
 msgstr ""
 
@@ -764,6 +770,12 @@ msgstr ""
 msgid "Places not named"
 msgstr ""
 
+msgid "No lens"
+msgstr ""
+
+msgid "the camera wrote"
+msgstr ""
+
 msgid "copied and verified:"
 msgstr ""
 
@@ -1232,6 +1244,18 @@ msgstr ""
 msgid "Open in the image viewer"
 msgstr ""
 
+msgid "The faces are squeezed, which this lens does not do"
+msgstr ""
+
+msgid "The faces are not squeezed, which this lens does"
+msgstr ""
+
+msgid "With this lens, the photo would have been taken too close to the face"
+msgstr ""
+
+msgid "Photos taken just before or after were with another lens"
+msgstr ""
+
 msgid "Exported copy:"
 msgstr ""
 
@@ -1260,6 +1284,33 @@ msgid "Rights"
 msgstr ""
 
 msgid "Edit steps"
+msgstr ""
+
+msgid "Wrong lens?"
+msgstr ""
+
+msgid "Ignore"
+msgstr ""
+
+msgid "The camera is right: do not ask again"
+msgstr ""
+
+msgid "It was"
+msgstr ""
+
+msgid "No lens is to be named for these photos"
+msgstr ""
+
+msgid "Add a new one…"
+msgstr ""
+
+msgid "Name a lens that no photo names yet"
+msgstr ""
+
+msgid "Choose the lens"
+msgstr ""
+
+msgid "Choose another lens without contacts"
 msgstr ""
 
 msgid "file date"
@@ -2661,6 +2712,21 @@ msgid "More"
 msgstr ""
 
 msgid "Everything that can be done with it"
+msgstr ""
+
+msgid "Add a lens"
+msgstr ""
+
+msgid "It can then be chosen for the other photos too. When its name says “anamorphic” and a ratio, such as 1.6, its photos are put right."
+msgstr ""
+
+msgid "The name of the lens, such as Helios 44-2 58mm f/2"
+msgstr ""
+
+msgid "Focal length in mm, if you know it"
+msgstr ""
+
+msgid "Helps rangée tell which photos were taken with this lens"
 msgstr ""
 
 msgid "1 selected"

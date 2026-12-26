@@ -9,6 +9,7 @@ use tract_onnx::prelude::InferenceModelExt;
 use tract_tflite::prelude::*;
 
 use crate::heif::Pixels;
+use crate::lens_check::{self, Look};
 
 static DETECTOR: &[u8] = include_bytes!("../models/face_detector.tflite");
 static LANDMARKS: &[u8] = include_bytes!("../models/face_landmarks_detector.tflite");
@@ -69,6 +70,17 @@ const EYES: [[usize; 6]; 2] = [
 /// The corners of the mouth, and the two sides of the face.
 const MOUTH: (usize, usize) = (61, 291);
 const FACE_SIDES: (usize, usize) = (234, 454);
+
+/// The outer corners of the eyes, the place between them, and the chin.
+const EYE_ENDS: (usize, usize) = (33, 263);
+const BETWEEN_EYES: usize = 168;
+const CHIN: usize = 152;
+/// What [`shape_of`] says of most faces, measured on 103 of them. How many
+/// faces of a photo are looked at for it, and how far apart their eyes must
+/// be, in pixels.
+const USUAL_SHAPE: f64 = 1.32;
+const MOST_SHAPES: usize = 4;
+const LEAST_EYES: f64 = 12.0;
 
 /// What is measured of the main face of a photo.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -304,6 +316,38 @@ fn eye_sharpness(picture: &Pixels, points: &[(f32, f32)], eye: [usize; 6]) -> Op
     Some((squares / count - mean * mean).max(0.0))
 }
 
+/// How long a face is from between its eyes to its chin, over how wide its
+/// eyes are, then how wide the face is, were the longer side of the picture
+/// stretched by `ratio`. Measured in depth too, a face turned away keeps its
+/// shape; the depth is stretched half as much as the picture, for want of
+/// knowing which side it goes with.
+fn shape_of(points: &[[f32; 3]], square: &Square, picture: &Pixels, ratio: f64) -> (f64, f64) {
+    let (sin, cos) = f64::from(square.angle).sin_cos();
+    let (across, down) = match picture.width >= picture.height {
+        true => (ratio, 1.0),
+        false => (1.0, ratio),
+    };
+    let place = |point: usize| {
+        let [x, y, z] = points[point].map(f64::from);
+        [
+            (x * cos - y * sin) * across,
+            (x * sin + y * cos) * down,
+            z * ratio.sqrt(),
+        ]
+    };
+    let apart = |a: usize, b: usize| {
+        let squares = place(a)
+            .into_iter()
+            .zip(place(b))
+            .map(|(a, b)| (a - b) * (a - b));
+        squares.sum::<f64>().sqrt()
+    };
+    (
+        apart(BETWEEN_EYES, CHIN) / apart(EYE_ENDS.0, EYE_ENDS.1).max(f64::MIN_POSITIVE),
+        apart(FACE_SIDES.0, FACE_SIDES.1),
+    )
+}
+
 /// The three models, ready to run.
 pub struct FaceFinder {
     detector: std::sync::Arc<TypedRunnableModel>,
@@ -395,6 +439,26 @@ impl FaceFinder {
     /// The 478 points of a face the detector found, in the pixels of the
     /// picture; `None` when the second model sees no face there.
     fn points_of(&self, picture: &Pixels, face: &Found) -> TractResult<Option<Vec<(f32, f32)>>> {
+        Ok(self.placed_points(picture, face)?.map(|(square, points)| {
+            points
+                .iter()
+                .map(|point| {
+                    square.to_picture(
+                        point[0] / LANDMARKS_SIDE as f32,
+                        point[1] / LANDMARKS_SIDE as f32,
+                    )
+                })
+                .collect()
+        }))
+    }
+
+    /// The same points as the model gives them, across, down and towards the
+    /// camera, in the square of the picture it was shown.
+    fn placed_points(
+        &self,
+        picture: &Pixels,
+        face: &Found,
+    ) -> TractResult<Option<(Square, Vec<[f32; 3]>)>> {
         let square = Square {
             centre: face.centre,
             side: face.size.0.max(face.size.1) * ROOM_AROUND_FACE,
@@ -414,17 +478,7 @@ impl FaceFinder {
         }
         let values = answers[0].to_plain_array_view::<f32>()?;
         let values: Vec<f32> = values.iter().copied().collect();
-        let points: Vec<(f32, f32)> = values
-            .as_chunks::<3>()
-            .0
-            .iter()
-            .map(|point| {
-                square.to_picture(
-                    point[0] / LANDMARKS_SIDE as f32,
-                    point[1] / LANDMARKS_SIDE as f32,
-                )
-            })
-            .collect();
+        let points = values.as_chunks::<3>().0.to_vec();
         let needed = EYES.iter().flatten().copied().max().unwrap_or(0);
         if points.len() <= needed.max(FACE_SIDES.1) {
             tract_tflite::internal::bail!(
@@ -432,7 +486,50 @@ impl FaceFinder {
                 points.len()
             );
         }
-        Ok(Some(points))
+        Ok(Some((square, points)))
+    }
+
+    /// What the faces of an upright picture tell of the lens that took it, the
+    /// picture being as the lens made it; `film` is how wide the sensor is, in
+    /// millimetres.
+    pub fn look_at_lens(&self, picture: &Pixels, film: f64) -> Result<Look, String> {
+        if picture.width < 2 || picture.height < 2 {
+            return Ok(Look::default());
+        }
+        self.shapes(picture, film)
+            .map_err(|error| format!("{error:#}"))
+    }
+
+    fn shapes(&self, picture: &Pixels, film: f64) -> TractResult<Look> {
+        let mut found = self.detect(picture)?;
+        found.sort_by(|a, b| b.area().total_cmp(&a.area()));
+        let longer_side = f64::from(picture.width.max(picture.height));
+        let mut told = Vec::new();
+        let mut widest: Option<f64> = None;
+        for face in found.iter().take(MOST_SHAPES) {
+            let Some((square, points)) = self.placed_points(picture, face)? else {
+                continue;
+            };
+            let scale = f64::from(square.side) / LANDMARKS_SIDE as f64;
+            let width = shape_of(&points, &square, picture, 1.0).1 * scale;
+            widest = Some(widest.map_or(width, |widest| widest.max(width)));
+            let eyes = distance(
+                (points[EYE_ENDS.0][0], points[EYE_ENDS.0][1]),
+                (points[EYE_ENDS.1][0], points[EYE_ENDS.1][1]),
+            );
+            if eyes * scale < LEAST_EYES {
+                continue;
+            }
+            let odd = |ratio| {
+                let (shape, _) = shape_of(&points, &square, picture, ratio);
+                (shape / USUAL_SHAPE).ln().abs()
+            };
+            told.push(odd(1.0) - odd(lens_check::SQUEEZE));
+        }
+        Ok(Look {
+            squeezed: (!told.is_empty()).then(|| told.iter().sum::<f64>() / told.len() as f64),
+            face_on_film: widest.map(|width| width / longer_side * film),
+        })
     }
 
     /// What tells a face from those of other people: the third model is

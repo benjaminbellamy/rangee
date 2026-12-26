@@ -7,10 +7,14 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use common::{card, import_card, jpeg_taken_with, picture, target};
+use rangee_core::albums::Change;
+use rangee_core::folder_db::FolderDb;
+use rangee_core::lens_check::Reason;
 use rangee_core::lens_ratio::{copy_put_right, forget_outdated_thumbnails, give};
 use rangee_core::library_db::Library;
 use rangee_core::metadata::{read_all_fields, read_how_taken, read_taken_at};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails};
+use rangee_core::xmp::SaidLens;
 
 const SIRUI: &str = "Sirui 35mm anamorphic 1.6";
 const DATE: &str = "2026:08:12 10:00:00";
@@ -96,4 +100,135 @@ fn the_copy_for_other_software_keeps_what_the_file_says() {
         read_all_fields(&photo).unwrap().len()
     );
     assert_eq!(copy_put_right(&ordinary).unwrap(), None);
+}
+
+#[test]
+fn a_lens_said_of_a_photo_stands_for_the_one_its_file_names() {
+    const SAMYANG: &str = "Samyang 12mm f/2";
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", photo_with(SAMYANG)),
+            // The same file twice would be imported once.
+            ("DSCF0002.JPG", [photo_with(SAMYANG), vec![0]].concat()),
+            ("DSCF0003.JPG", photo_with(SIRUI)),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let shoot = target(2026, 8, "Shoot");
+    let album = import_card(&mut library, &card_root, &shoot).album_dir;
+    let first = ["DSCF0001".to_string()];
+    let of_lens = |library: &Library, lens: &str| -> Vec<String> {
+        let taken = library.lens_of_photos().unwrap();
+        let mut stems: Vec<String> = taken
+            .into_iter()
+            .filter(|(_, _, named)| named == lens)
+            .map(|(_, stem, _)| stem)
+            .collect();
+        stems.sort();
+        stems
+    };
+    let say = |library: &mut Library, lens: Option<SaidLens>| {
+        let change = Change {
+            lens: Some(lens),
+            ..Change::default()
+        };
+        library.annotate(&shoot, &first, &change).unwrap();
+        fill_thumbnails(&album, &AtomicBool::new(false), &mut |_, _| {}).unwrap();
+    };
+    assert!(library.lens_doubts().unwrap().is_empty());
+    assert_eq!(small_picture(&album, "DSCF0001"), (240, 160));
+
+    say(&mut library, Some(SaidLens::new(SIRUI, Some(35.0))));
+
+    // The lists, the focal length and the picture follow.
+    assert_eq!(of_lens(&library, SIRUI), ["DSCF0001", "DSCF0003"]);
+    assert_eq!(small_picture(&album, "DSCF0001"), (240, 100));
+    let files = FolderDb::open_or_create(&album)
+        .unwrap()
+        .how_taken()
+        .unwrap();
+    assert_eq!(files[0].1.lens.as_deref(), Some(SAMYANG));
+    // The one beside it, which names the lens the first one did, follows.
+    let doubts = library.lens_doubts().unwrap();
+    assert_eq!(doubts.len(), 1, "{doubts:?}");
+    assert_eq!(doubts[0].stem, "DSCF0002");
+    assert_eq!(doubts[0].reason, Reason::Neighbours);
+    assert_eq!(doubts[0].suggested.as_ref().unwrap().name, SIRUI);
+
+    // It goes with the photo, and is still known once all is read again.
+    library.move_photos(&shoot, &first, Some("Best")).unwrap();
+    library.rebuild().unwrap();
+    assert_eq!(of_lens(&library, SIRUI), ["DSCF0001", "DSCF0003"]);
+    library
+        .move_photos(&target(2026, 8, "Best"), &first, Some("Shoot"))
+        .unwrap();
+
+    // Without any lens, it names none, is not doubted, and says nothing of
+    // the one beside it.
+    say(&mut library, Some(SaidLens::no_lens()));
+    library.rebuild().unwrap();
+    assert_eq!(of_lens(&library, SIRUI), ["DSCF0003"]);
+    assert_eq!(of_lens(&library, SAMYANG), ["DSCF0002"]);
+    assert_eq!(small_picture(&album, "DSCF0001"), (240, 160));
+    assert!(library.lens_doubts().unwrap().is_empty());
+
+    // A lens no photo named yet can be proposed for the others at once.
+    let known = |library: &Library| -> Vec<String> {
+        let known = library.lenses_without_contacts().unwrap();
+        known.into_iter().map(|known| known.lens.name).collect()
+    };
+    assert_eq!(known(&library), [SAMYANG, SIRUI]);
+    say(&mut library, Some(SaidLens::new("Helios 44-2", Some(58.0))));
+    assert_eq!(known(&library), ["Helios 44-2", SAMYANG, SIRUI]);
+    let doubts = library.lens_doubts().unwrap();
+    assert_eq!(
+        doubts[0].suggested,
+        Some(SaidLens::new("Helios 44-2", Some(58.0)))
+    );
+
+    say(&mut library, None);
+    assert_eq!(of_lens(&library, SIRUI), ["DSCF0003"]);
+    assert_eq!(small_picture(&album, "DSCF0001"), (240, 160));
+    assert!(library.lens_doubts().unwrap().is_empty());
+}
+
+#[test]
+fn an_album_of_before_lenses_were_said_takes_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[("DSCF0001.JPG", photo_with("Samyang 12mm f/2"))],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let shoot = target(2026, 8, "Shoot");
+    let album = import_card(&mut library, &card_root, &shoot).album_dir;
+    let stems = ["DSCF0001".to_string()];
+    let rated = Change {
+        stars: Some(3),
+        ..Change::default()
+    };
+    library.annotate(&shoot, &stems, &rated).unwrap();
+    rusqlite::Connection::open(album.join(".rangee/folder.db"))
+        .unwrap()
+        .execute_batch(
+            "ALTER TABLE annotations DROP COLUMN lens;
+             ALTER TABLE annotations DROP COLUMN focal_tenths;
+             DROP TABLE lens_looked; PRAGMA user_version = 18;",
+        )
+        .unwrap();
+
+    let sirui = SaidLens::new(SIRUI, Some(35.0));
+    let said = Change {
+        lens: Some(Some(sirui.clone())),
+        ..Change::default()
+    };
+    library.annotate(&shoot, &stems, &said).unwrap();
+
+    let kept = FolderDb::open_or_create(&album)
+        .unwrap()
+        .annotations_of("DSCF0001")
+        .unwrap();
+    assert_eq!((kept.stars, kept.lens), (3, Some(sirui)));
 }

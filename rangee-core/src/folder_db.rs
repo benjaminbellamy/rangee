@@ -12,12 +12,14 @@ use sha2::{Digest, Sha256};
 use crate::describe::Described;
 use crate::faces::{ClearFace, FaceMeasures, SIGNATURE_LENGTH, Signature};
 use crate::hash::to_hex;
+use crate::lens_check::Look;
 use crate::metadata::{HowTaken, read_how_taken};
 use crate::names::{RAW_DIR, in_raw_dir};
 use crate::publish::Published;
 use crate::quality::{self, Measures};
 use crate::scan::Kind;
-use crate::xmp::{Annotations, Label, read_sidecar, sidecar_name, write_sidecar};
+use crate::thumbs::ThumbStore;
+use crate::xmp::{Annotations, Label, SaidLens, read_sidecar, sidecar_name, write_sidecar};
 use crate::{Error, Result, now_utc};
 
 pub const RANGEE_DIR: &str = ".rangee";
@@ -29,7 +31,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 18;
+const SCHEMA_VERSION: i64 = 19;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -67,7 +69,9 @@ CREATE TABLE IF NOT EXISTS annotations (
     title         TEXT NOT NULL,
     caption       TEXT NOT NULL,
     sidecar_size  INTEGER NOT NULL,
-    sidecar_mtime INTEGER NOT NULL
+    sidecar_mtime INTEGER NOT NULL,
+    lens          TEXT NOT NULL DEFAULT '',
+    focal_tenths  INTEGER
 );
 CREATE TABLE IF NOT EXISTS keywords (
     photo_id INTEGER NOT NULL REFERENCES photos(id),
@@ -177,6 +181,16 @@ CREATE TABLE IF NOT EXISTS faces (
 const FACES_LOOKED: &str = "
 CREATE TABLE IF NOT EXISTS faces_looked (
     photo_id INTEGER PRIMARY KEY REFERENCES photos(id)
+);
+";
+// What the faces of a photo tell of the lens that took it, for the photos
+// whose camera knew nothing of the lens: see `lens_check::Look`. Nothing is
+// told of a photo without a face.
+const LENS_LOOKED: &str = "
+CREATE TABLE IF NOT EXISTS lens_looked (
+    photo_id     INTEGER PRIMARY KEY REFERENCES photos(id),
+    squeezed     REAL,
+    face_on_film REAL
 );
 ";
 // What was done once for the whole album and is not to be done again, by
@@ -291,6 +305,31 @@ pub struct Annotated {
     pub sidecar: (i64, i64),
 }
 
+/// The focal length kept beside an empty name for a photo said to have no
+/// lens. Without it nothing was said.
+const NO_LENS: u32 = 0;
+
+/// The name and the focal length kept for the lens said of a photo, as
+/// `said_lens` reads them.
+pub(crate) fn lens_columns(said: &Annotations) -> (&str, Option<u32>) {
+    match &said.lens {
+        Some(lens) if lens.is_no_lens() => ("", Some(NO_LENS)),
+        Some(lens) => (&lens.name, lens.focal_tenths),
+        None => ("", None),
+    }
+}
+
+/// The lens said of a photo, kept in two columns from `first` on.
+pub(crate) fn said_lens(row: &rusqlite::Row, first: usize) -> rusqlite::Result<Option<SaidLens>> {
+    let name: String = row.get(first)?;
+    let focal_tenths = row.get(first + 1)?;
+    Ok(match (name.is_empty(), focal_tenths) {
+        (true, Some(NO_LENS)) => Some(SaidLens::no_lens()),
+        (true, _) => None,
+        (false, focal_tenths) => Some(SaidLens { name, focal_tenths }),
+    })
+}
+
 /// Size of a file and its modification time in seconds since the Unix
 /// epoch: enough to tell that it was changed.
 pub(crate) fn file_stamp(path: &Path) -> Result<(i64, i64)> {
@@ -334,6 +373,8 @@ fn take_worked_out(tx: &rusqlite::Transaction, db_path: &Path) -> Result<()> {
                         t.iso, t.flash
                  FROM other.how_taken t {BOTH}
                  WHERE p.id NOT IN (SELECT photo_id FROM how_taken);
+                 INSERT OR IGNORE INTO lens_looked
+                 SELECT p.id, t.squeezed, t.face_on_film FROM other.lens_looked t {BOTH};
                  INSERT OR IGNORE INTO published
                  SELECT p.id, t.service, t.at, t.link FROM other.published t {BOTH};
                  INSERT INTO faces
@@ -547,7 +588,7 @@ impl FolderDb {
             0 => conn
                 .execute_batch(&format!(
                     "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED}
-                     {CHANGED} {GONE} {HOW_TAKEN} {FACES_LOOKED} {DONE_ONCE}
+                     {CHANGED} {GONE} {HOW_TAKEN} {FACES_LOOKED} {DONE_ONCE} {LENS_LOOKED}
                      INSERT INTO done_once VALUES ('{HOW_TAKEN_READ}');
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
@@ -709,6 +750,28 @@ impl FolderDb {
             ))
             .map_err(Error::db(&db_path))?
         }
+        // Up to version 18, nothing was said of the lens beside the photos.
+        if (1..=18).contains(&version) {
+            // Added only where it is missing: a table made just above, or by
+            // the tests, has the columns.
+            let held: i64 = conn
+                .query_row(
+                    "SELECT count(*) FROM pragma_table_info('annotations') WHERE name = 'lens'",
+                    [],
+                    |row| row.get(0),
+                )
+                .map_err(Error::db(&db_path))?;
+            let columns = if held == 0 {
+                "ALTER TABLE annotations ADD COLUMN lens TEXT NOT NULL DEFAULT '';
+                 ALTER TABLE annotations ADD COLUMN focal_tenths INTEGER;"
+            } else {
+                ""
+            };
+            conn.execute_batch(&format!(
+                "BEGIN; {columns} {LENS_LOOKED} PRAGMA user_version = 19; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
         Ok(FolderDb {
             conn,
             album_dir: album_dir.to_path_buf(),
@@ -742,6 +805,63 @@ impl FolderDb {
             })
             .map_err(Error::db(&self.db_path))?;
         rows.collect::<rusqlite::Result<_>>()
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// The photos still to look at for the lens that took them: those whose
+    /// file names one and no aperture, as a lens without contacts leaves it.
+    pub(crate) fn lens_unlooked(&self) -> Result<Vec<String>> {
+        self.conn
+            .prepare(
+                "SELECT stem FROM photos JOIN how_taken h ON h.photo_id = id
+                 WHERE h.lens IS NOT NULL AND h.aperture IS NULL
+                   AND id NOT IN (SELECT photo_id FROM lens_looked)
+                 ORDER BY stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| row.get(0))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Whether the faces of the album were all looked for before they could
+    /// tell of the lenses, so that nothing else would have them looked at.
+    pub fn only_lens_unlooked(&self) -> Result<bool> {
+        Ok(self.faces_unlooked()?.is_empty() && !self.lens_unlooked()?.is_empty())
+    }
+
+    /// What the faces of the photos looked at for their lens tell of it, by
+    /// the name of the photo.
+    pub(crate) fn lens_looks(&self) -> Result<HashMap<String, Look>> {
+        self.conn
+            .prepare(
+                "SELECT stem, squeezed, face_on_film FROM lens_looked
+                 JOIN photos ON photos.id = photo_id",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        let look = Look {
+                            squeezed: row.get(1)?,
+                            face_on_film: row.get(2)?,
+                        };
+                        Ok((row.get(0)?, look))
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    pub(crate) fn set_lens_look(&self, stem: &str, look: &Look) -> Result<()> {
+        self.conn
+            .execute(
+                "INSERT OR REPLACE INTO lens_looked (photo_id, squeezed, face_on_film)
+                 SELECT id, ?2, ?3 FROM photos WHERE stem = ?1",
+                params![stem, look.squeezed, look.face_on_film],
+            )
+            .map(|_| ())
             .map_err(Error::db(&self.db_path))
     }
 
@@ -906,7 +1026,7 @@ impl FolderDb {
             .conn
             .prepare(
                 "SELECT p.id, p.stem, a.stars, a.label, a.title, a.caption,
-                        a.sidecar_size, a.sidecar_mtime
+                        a.sidecar_size, a.sidecar_mtime, a.lens, a.focal_tenths
                  FROM annotations a JOIN photos p ON p.id = a.photo_id ORDER BY p.stem",
             )
             .map_err(Error::db(db_path))?;
@@ -920,6 +1040,7 @@ impl FolderDb {
                             stars: row.get(2)?,
                             title: row.get(4)?,
                             caption: row.get(5)?,
+                            lens: said_lens(row, 8)?,
                             ..Annotations::default()
                         },
                         sidecar: (row.get(6)?, row.get(7)?),
@@ -1565,11 +1686,20 @@ impl FolderDb {
         };
         // What was kept, to tell whether the file says something else: a
         // file written again with the same things is no change.
-        let kept: (u8, String, String, String) = tx
+        let kept: (u8, String, String, String, Option<SaidLens>) = tx
             .query_row(
-                "SELECT stars, label, title, caption FROM annotations WHERE photo_id = ?1",
+                "SELECT stars, label, title, caption, lens, focal_tenths
+                 FROM annotations WHERE photo_id = ?1",
                 [id],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        said_lens(row, 4)?,
+                    ))
+                },
             )
             .optional()
             .map_err(Error::db(db_path))?
@@ -1589,10 +1719,16 @@ impl FolderDb {
                     said.label.map_or("", Label::as_str).to_string(),
                     said.title.clone(),
                     said.caption.clone(),
+                    said.lens.clone(),
                 ),
                 said.keywords.clone(),
             )
         });
+        // The lens may be one that squeezes: the small picture of the photo is
+        // to be made again.
+        if says.0.4 != kept.4 {
+            ThumbStore::open_or_create(&self.album_dir)?.remove(stem)?;
+        }
         if says != (kept, kept_words) {
             touch(&tx, stem, Said::Annotations).map_err(Error::db(db_path))?;
         }
@@ -1604,8 +1740,9 @@ impl FolderDb {
             let (size, mtime) = file_stamp(&path)?;
             tx.execute(
                 "INSERT INTO annotations
-                     (photo_id, stars, label, title, caption, sidecar_size, sidecar_mtime)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                     (photo_id, stars, label, title, caption, sidecar_size, sidecar_mtime,
+                      lens, focal_tenths)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
                 params![
                     id,
                     said.stars,
@@ -1613,7 +1750,9 @@ impl FolderDb {
                     said.title,
                     said.caption,
                     size,
-                    mtime
+                    mtime,
+                    lens_columns(&said).0,
+                    lens_columns(&said).1,
                 ],
             )
             .map_err(Error::db(db_path))?;
@@ -1738,6 +1877,7 @@ impl FolderDb {
             "published",
             "changed",
             "how_taken",
+            "lens_looked",
         ] {
             tx.execute(
                 &format!(
@@ -2048,6 +2188,15 @@ impl FolderDb {
                 )
                 .as_bytes(),
             );
+            // The same for a photo of which no lens is said.
+            if let Some(lens) = &said.lens {
+                hasher.update(format!("lens\0{}\0{:?}\n", lens.name, lens.focal_tenths).as_bytes());
+            }
+        }
+        let mut looks: Vec<_> = self.lens_looks()?.into_iter().collect();
+        looks.sort_by(|a, b| a.0.cmp(&b.0));
+        for (stem, look) in looks {
+            hasher.update(format!("lens looked\0{stem}\0{look:?}\n").as_bytes());
         }
         for (stem, faces) in self.faces()? {
             hasher.update(format!("faces\0{stem}\0{}\n", faces.len()).as_bytes());

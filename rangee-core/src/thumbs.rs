@@ -150,6 +150,12 @@ pub fn make_thumbnail(path: &Path) -> Result<Option<Vec<u8>>> {
 /// The picture of a photo file, upright, its longer side no more than
 /// `edge` pixels; `None` for a file that holds no picture rangée can read.
 pub(crate) fn picture_within(path: &Path, edge: u32) -> Result<Option<Pixels>> {
+    picture_stretched(path, edge, lens_ratio::of_photo(path)?)
+}
+
+/// The same picture as its lens made it, or put right after one that
+/// squeezed it by `ratio`.
+pub(crate) fn picture_stretched(path: &Path, edge: u32, ratio: f64) -> Result<Option<Pixels>> {
     let name = path.file_name().and_then(|name| name.to_str());
     let (picture, orientation) = if name.map(Kind::of) == Some(Kind::Heif) {
         // libheif gives the picture upright already.
@@ -160,7 +166,6 @@ pub(crate) fn picture_within(path: &Path, edge: u32) -> Result<Option<Pixels>> {
         };
         read
     };
-    let ratio = lens_ratio::of_photo(path)?;
     resized(picture, orientation, edge, ratio)
         .map(Some)
         .map_err(|reason| Error::Picture {

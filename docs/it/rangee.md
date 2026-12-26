@@ -436,6 +436,39 @@ data, la fotocamera e la posizione; i file raw sono inviati così come sono.
 Gli altri programmi mostrano ancora l'immagine compressa. Un'immagine già
 lunga più del doppio della sua larghezza è considerata corretta altrove.
 
+### Foto che indicano l’obiettivo sbagliato
+
+Un obiettivo senza contatti non dice nulla alla fotocamera: questa scrive
+l'ultimo obiettivo scelto nel suo menu, che può non essere quello usato.
+rangée guarda le foto che non indicano il diaframma, e solo quelle. Quando i
+loro volti vengono analizzati, le giudica insieme alle foto scattate nello
+stesso momento:
+
+- i volti compressi o no distinguono un obiettivo anamorfico dagli altri;
+- un volto che riempie l'immagine difficilmente viene da un grandangolo
+  estremo;
+- le foto scattate a pochi secondi di distanza hanno lo stesso obiettivo.
+
+La foto stessa chiede allora **Obiettivo sbagliato?**, con l'obiettivo che
+indica. Sotto, **Ignora** tiene quell'obiettivo e toglie il dubbio, il
+pulsante seguente accetta quello che era probabilmente. **Altro** elenca gli
+altri tuoi obiettivi senza contatti, poi **Nessun obiettivo**, per una foto
+che non deve indicarne, e **Aggiungine uno nuovo…**. Un obiettivo aggiunto
+può essere scelto subito per le altre foto. Una risposta può risolvere le
+foto scattate nello stesso momento.
+
+Il pannello destro dice anche **Probabilmente obiettivo sbagliato**, perché,
+e offre le stesse scelte, per una foto o per tutte quelle selezionate. Su
+una foto senza dubbi, **Scegli l’obiettivo** li propone tutti, compreso
+quello scritto dalla fotocamera. Il filtro mostra solo le foto dubbie con
+**Probabilmente obiettivo sbagliato**.
+
+I file delle foto non vengono modificati. L'obiettivo scelto viene scritto
+nel file XMP (`exifEX:LensModel` e `exif:FocalLength`) e usato ovunque:
+elenchi, ricerca, filtro e rapporto di un obiettivo anamorfico. Nulla viene
+detto delle foto senza un volto né una vicina con cui giudicarle, e rangée
+può sbagliare: nulla cambia finché non accetti.
+
 ### Copiare una foto
 
 **Copia**, sopra le foto o nel menù di una foto, propone due copie:

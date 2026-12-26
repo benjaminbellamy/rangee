@@ -407,6 +407,36 @@ date, the camera and the position; raw files are sent as they are. Other
 software still shows the picture squeezed. A picture that is already more
 than twice as long as wide is taken for one put right elsewhere.
 
+### Photos that name the wrong lens
+
+A lens without contacts tells the camera nothing: the camera writes the lens
+last chosen in its menu, which may not be the one you used. rangée looks at
+the photos that say no aperture, and only at those. When their faces are
+analysed, it judges them together with the photos taken along with them:
+
+- faces squeezed or not tell an anamorphic lens from the others;
+- a face that fills the picture hardly comes from a very wide lens;
+- photos taken a few seconds apart have the same lens.
+
+The photo itself then asks **Wrong lens?**, with the lens it names. Below,
+**Ignore** keeps that lens and ends the doubt, the next button accepts the
+lens it probably was. **Other** lists your other lenses without contacts,
+then **No lens**, for a photo that is to name none, and **Add a new one…**.
+A lens you add can be chosen for the other photos at once. An answer may
+settle the photos taken along with it.
+
+The right panel says too **Probably wrong lens**, why, and has the same
+choices, for one photo or all those selected. On a photo that is not
+doubted, **Choose the lens** offers them all, the one the camera wrote
+included. The filter shows only the doubted photos with **Probably wrong
+lens**.
+
+The photo files are not changed. The lens you choose is written in the XMP
+file (`exifEX:LensModel` and `exif:FocalLength`), and used everywhere:
+lists, search, filter, and the ratio of an anamorphic lens. Nothing is said
+of photos without a face nor a neighbour to judge them by, and rangée can be
+wrong: nothing changes until you accept.
+
 ### Copying a photo
 
 **Copy**, above the photos or in the menu of a photo, offers two copies:

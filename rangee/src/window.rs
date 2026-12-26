@@ -25,6 +25,7 @@ use rangee_core::health::{Health, Worry};
 use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::import::Batch;
 use rangee_core::keyword_tree::{self, Branch, KeywordTree};
+use rangee_core::lens_check::{Doubt, KnownLens, Reason};
 use rangee_core::library_db::{
     AlbumInfo, AlbumTarget, FaceKey, FaceSet, Library, People, PhotoRow, PositionChoice,
     Whereabouts,
@@ -37,7 +38,7 @@ use rangee_core::queue::{self, Job, Queue};
 use rangee_core::scan::{DCIM, Kind, SourceFile};
 use rangee_core::search::{Search, Term};
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
-use rangee_core::xmp::{Annotations, Label, MOST_STARS};
+use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
 use crate::best_pictures::{BestPhoto, best_pictures};
 use crate::bring_window;
@@ -390,6 +391,11 @@ button.text-button, button.faced, dropdown > button, menubutton > button { paddi
 .folder-heading { padding: 2px 2px 2px 10px; border-bottom: 1px solid alpha(currentColor, 0.15); }
 .folder-tree { padding: 4px 8px; }
 .maybe-mark { background-color: @accent_bg_color; color: @accent_fg_color; border-radius: 999px; min-width: 30px; min-height: 30px; margin: 6px; font-size: 20px; font-weight: bold; }
+.badge.lens-question { border-radius: 10px; padding: 4px 6px; }
+.lens-question button { min-height: 0; min-width: 0; padding: 1px 6px; color: white; background-color: alpha(white, 0.25); }
+.lens-question button.suggested-action { background-color: @accent_bg_color; color: @accent_fg_color; }
+.lens-question popover button { color: inherit; background-color: transparent; padding: 4px 9px; }
+.lens-question popover button:hover { background-color: alpha(currentColor, 0.1); }
 .trash-mark { opacity: 0; background-color: @error_bg_color; color: @error_fg_color; border-radius: 999px; padding: 10px; -gtk-icon-size: 28px; }
 .thumb-frame.marked .trash-mark { opacity: 1; }
 .compare-pane { background-color: black; }
@@ -2579,6 +2585,8 @@ pub struct Ui {
     own_stars: OwnStars,
     grid_quality: Rc<RefCell<GridQuality>>,
     with_face: WithFace,
+    /// What is known of the photos whose camera knew nothing of the lens.
+    lens_check: Rc<RefCell<LensCheck>>,
     /// The photos whose caption or keywords are still as a model wrote
     /// them, with the name of that model, under the same keys.
     described_by: RefCell<HashMap<(String, String), String>>,
@@ -4588,6 +4596,39 @@ type OwnStars = Rc<RefCell<HashMap<(String, String), u8>>>;
 /// The measured photos a face was found in, by album and lowercase stem.
 type WithFace = Rc<RefCell<HashSet<(String, String)>>>;
 
+/// What is known of the photos whose camera knew nothing of the lens, by
+/// album and lowercase stem.
+#[derive(Default)]
+struct LensCheck {
+    /// The lens the file of each names, if any.
+    written: HashMap<(String, String), Option<String>>,
+    doubts: HashMap<(String, String), Doubt>,
+    /// The lenses they may have been taken with.
+    known: Vec<KnownLens>,
+}
+
+/// Why a photo probably names the wrong lens, for the panel about it.
+fn doubt_text(reason: Reason) -> String {
+    match reason {
+        Reason::Squeezed => tr("The faces are squeezed, which this lens does not do"),
+        Reason::NotSqueezed => tr("The faces are not squeezed, which this lens does"),
+        Reason::TooNear => {
+            tr("With this lens, the photo would have been taken too close to the face")
+        }
+        Reason::Neighbours => tr("Photos taken just before or after were with another lens"),
+    }
+}
+
+/// The lens proposed for all these photos: the only one there is a doubt for.
+fn same_suggestion<'a>(doubts: impl Iterator<Item = &'a Doubt>) -> Option<SaidLens> {
+    let mut suggested: Vec<&Option<SaidLens>> = doubts.map(|doubt| &doubt.suggested).collect();
+    suggested.dedup();
+    match suggested.as_slice() {
+        [lens] => (*lens).clone(),
+        _ => None,
+    }
+}
+
 /// The formats of a photo as its label writes them, with a word for the
 /// XMP files there are for it, whatever wrote them, one for the copies
 /// of it other software exported, and an arrow when it was published.
@@ -4719,11 +4760,180 @@ fn same_label(said: &[Annotations]) -> Option<Label> {
         .then_some(first)
 }
 
-/// The badge of the stars in the cell of a photo, told by its picture.
-fn stars_badge(picture: &gtk::Picture) -> Option<gtk::Box> {
+/// What lies over the picture of a photo in its cell and has this class.
+fn over_picture(picture: &gtk::Picture, class: &str) -> Option<gtk::Box> {
     std::iter::successors(picture.next_sibling(), |widget| widget.next_sibling())
-        .find(|widget| widget.has_css_class("stars"))
+        .find(|widget| widget.has_css_class(class))
         .and_downcast()
+}
+
+/// Asks over a photo which lens took it, when it probably names the wrong
+/// one: to leave it so, to take the lens proposed, or another.
+fn show_lens_question(
+    question: &gtk::Box,
+    check: &LensCheck,
+    key: &(String, String),
+    sender: &Sender<Message>,
+) {
+    clear(question);
+    let doubt = check.doubts.get(key);
+    question.set_visible(doubt.is_some());
+    let Some(doubt) = doubt else {
+        return;
+    };
+    let written = check
+        .written
+        .get(key)
+        .cloned()
+        .flatten()
+        .unwrap_or_default();
+    let asked = format!("{} ({written})", tr("Wrong lens?"));
+    let words = shortened(&asked);
+    words.set_tooltip_text(Some(&format!("{asked}\n{}", doubt_text(doubt.reason))));
+    question.append(&words);
+    // On two lines over a small photo, for the lens proposed to be read.
+    let answers = lens_answers(check, &[(doubt.album.clone(), doubt.stem.clone())], sender);
+    answers.set_align(0.5);
+    question.append(&answers);
+}
+
+/// A word that gives way when there is no room.
+fn shortened(text: &str) -> gtk::Label {
+    let label = gtk::Label::new(Some(text));
+    label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    label
+}
+
+/// What can be said of the lens of photos whose camera knew nothing of it,
+/// over a photo as in the panel: when some probably name the wrong one, to
+/// leave it so or to take the one proposed, for these; and another, for all.
+fn lens_answers(
+    check: &LensCheck,
+    photos: &[(String, String)],
+    sender: &Sender<Message>,
+) -> adw::WrapBox {
+    let key = |photo: &(String, String)| (photo.0.clone(), photo.1.to_lowercase());
+    let doubted: Vec<(String, String)> = photos
+        .iter()
+        .filter(|photo| check.doubts.contains_key(&key(photo)))
+        .cloned()
+        .collect();
+    let suggested = same_suggestion(doubted.iter().map(|photo| &check.doubts[&key(photo)]));
+    let say = |photos: &[(String, String)], lens: Option<SaidLens>| {
+        let (photos, sender) = (photos.to_vec(), sender.clone());
+        move || {
+            let (photos, lens) = (photos.clone(), lens.clone());
+            post(&sender, Message::SayLens { photos, lens });
+        }
+    };
+    let answers = adw::WrapBox::new();
+    answers.set_child_spacing(3);
+    answers.set_line_spacing(3);
+    answers.set_wrap_policy(adw::WrapPolicy::Natural);
+    if !doubted.is_empty() {
+        let ignore = gtk::Button::with_label(&tr("Ignore"));
+        ignore.set_tooltip_text(Some(&tr("The camera is right: do not ask again")));
+        let said = say(&doubted, None);
+        ignore.connect_clicked(move |_| said());
+        answers.append(&ignore);
+    }
+    if let Some(lens) = &suggested {
+        let accept = gtk::Button::new();
+        accept.set_child(Some(&shortened(&lens.name)));
+        accept.add_css_class("suggested-action");
+        accept.set_tooltip_text(Some(&format!("{} {}", tr("It was"), lens.name)));
+        let said = say(&doubted, Some(lens.clone()));
+        accept.connect_clicked(move |_| said());
+        answers.append(&accept);
+    }
+
+    let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    let popover = gtk::Popover::new();
+    let offer = |label: &str, tooltip: Option<String>, chosen: Box<dyn Fn()>| {
+        let choice = gtk::Button::with_label(label);
+        choice.add_css_class("flat");
+        choice.set_tooltip_text(tooltip.as_deref());
+        let popover = popover.downgrade();
+        choice.connect_clicked(move |_| {
+            if let Some(popover) = popover.upgrade() {
+                popover.popdown();
+            }
+            chosen();
+        });
+        list.append(&choice);
+    };
+    // The lens they all name is what is doubted; without a doubt it is the
+    // way back to what the camera says.
+    let mut written = doubted.iter().map(|photo| check.written.get(&key(photo)));
+    let named = written.next().flatten().cloned().flatten();
+    let named = named.filter(|named| written.all(|other| other == Some(&Some(named.clone()))));
+    for lens in other_lenses(
+        &check.known,
+        named.as_deref().unwrap_or_default(),
+        suggested.as_ref(),
+    ) {
+        offer(&lens.name, None, Box::new(say(photos, Some(lens.clone()))));
+    }
+    offer(
+        &tr("No lens"),
+        Some(tr("No lens is to be named for these photos")),
+        Box::new(say(photos, Some(SaidLens::no_lens()))),
+    );
+    let (added, asked) = (photos.to_vec(), sender.clone());
+    offer(
+        &tr("Add a new one…"),
+        Some(tr("Name a lens that no photo names yet")),
+        Box::new(move || post(&asked, Message::NewLens(added.clone()))),
+    );
+    let scroller = gtk::ScrolledWindow::new();
+    scroller.set_hscrollbar_policy(gtk::PolicyType::Never);
+    scroller.set_propagate_natural_height(true);
+    scroller.set_max_content_height(300);
+    scroller.set_child(Some(&list));
+    popover.set_child(Some(&scroller));
+    let other = gtk::MenuButton::new();
+    other.set_label(&if doubted.is_empty() {
+        tr("Choose the lens")
+    } else {
+        tr("Other")
+    });
+    other.set_tooltip_text(Some(&tr("Choose another lens without contacts")));
+    other.set_popover(Some(&popover));
+    answers.append(&other);
+    answers
+}
+
+/// The lens typed in two fields: a name, and a focal length in millimetres
+/// that may be left out. `None` while that is not what they say.
+fn typed_lens(name: &str, focal: &str) -> Option<SaidLens> {
+    let name = name.trim();
+    let focal = focal.trim().trim_end_matches("mm").trim_end();
+    let focal = match focal {
+        "" => None,
+        // Longer than any lens there is.
+        focal => Some(
+            focal
+                .replace(',', ".")
+                .parse()
+                .ok()
+                .filter(|focal| (1.0..=5000.0).contains(focal))?,
+        ),
+    };
+    (!name.is_empty()).then(|| SaidLens::new(name, focal))
+}
+
+/// The lenses a photo may have been taken with, but the one it names and the
+/// one proposed, which are offered apart.
+fn other_lenses<'a>(
+    known: &'a [KnownLens],
+    written: &str,
+    suggested: Option<&SaidLens>,
+) -> Vec<&'a SaidLens> {
+    known
+        .iter()
+        .map(|known| &known.lens)
+        .filter(|lens| lens.name != written && Some(*lens) != suggested)
+        .collect()
 }
 
 fn picture_key(photo: &PhotoRow) -> (String, String) {
@@ -5106,6 +5316,7 @@ fn photo_cells(
     pictures: &Rc<RefCell<GridPictures>>,
     said: &Said,
     own_stars: &OwnStars,
+    lens_check: &Rc<RefCell<LensCheck>>,
     quality: &Rc<RefCell<GridQuality>>,
     sender: &Sender<Message>,
 ) -> gtk::SignalListItemFactory {
@@ -5366,6 +5577,14 @@ fn photo_cells(
         trash_mark.set_valign(gtk::Align::Center);
         trash_mark.set_can_target(false);
         frame.add_overlay(&trash_mark);
+        let question = gtk::Box::new(gtk::Orientation::Vertical, 3);
+        question.add_css_class("badge");
+        question.add_css_class("lens-question");
+        question.set_halign(gtk::Align::Center);
+        // Just above the ratings, where it hides the fewest faces.
+        question.set_valign(gtk::Align::End);
+        question.set_margin_bottom(36);
+        frame.add_overlay(&question);
         // Ticking a photo selects it along with those already selected,
         // which a plain click does not.
         let tick = gtk::CheckButton::new();
@@ -5494,7 +5713,7 @@ fn photo_cells(
         item.set_child(Some(&cell));
     });
     let (shared, loading, said) = (pictures.clone(), sender.clone(), said.clone());
-    let own_stars = own_stars.clone();
+    let (own_stars, lens_check) = (own_stars.clone(), lens_check.clone());
     let measured = quality.clone();
     factory.connect_bind(move |_, item| {
         let (item, parts) = parts(item);
@@ -5582,6 +5801,9 @@ fn photo_cells(
             said.borrow().get(&key),
             own_stars.borrow().get(&key).copied(),
         );
+        if let Some(question) = over_picture(&picture, "lens-question") {
+            show_lens_question(&question, &lens_check.borrow(), &key, &loading);
+        }
         let unasked = {
             let mut shared = shared.borrow_mut();
             shared.shown.insert(key.clone(), picture.downgrade());
@@ -5903,6 +6125,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let pictures: Rc<RefCell<GridPictures>> = Rc::default();
     let said = Said::default();
     let own_stars = OwnStars::default();
+    let lens_check: Rc<RefCell<LensCheck>> = Rc::default();
     let grid_quality: Rc<RefCell<GridQuality>> = Rc::default();
     let photo_view = gtk::GridView::new(
         Some(photo_selection.clone()),
@@ -5911,6 +6134,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             &pictures,
             &said,
             &own_stars,
+            &lens_check,
             &grid_quality,
             &sender,
         )),
@@ -7493,6 +7717,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         own_stars,
         grid_quality,
         with_face: WithFace::default(),
+        lens_check,
         described_by: RefCell::default(),
         published: RefCell::default(),
         immich_note,
@@ -8537,17 +8762,18 @@ impl Ui {
                 match result {
                     Ok(details) => {
                         let written: Vec<_> = details.iter().map(detail_lines).collect();
-                        let mut lines: Vec<gtk::Box> = shared_lines(&written)
-                            .iter()
-                            .map(|(name, value)| info_line(name, value))
-                            .collect();
-                        for (name, value) in credit_lines(&fields) {
-                            lines.push(info_line(&name, &Shared::Same(value)));
-                        }
                         // A file that says nothing of how it was taken
                         // has no such section.
-                        for line in &lines {
-                            self.info_section("camera").append(line);
+                        for (name, value) in shared_lines(&written) {
+                            self.info_section("camera")
+                                .append(&info_line(&name, &value));
+                            if name == tr("Lens") {
+                                self.fill_lens_check();
+                            }
+                        }
+                        for (name, value) in credit_lines(&fields) {
+                            self.info_section("camera")
+                                .append(&info_line(&name, &Shared::Same(value)));
                         }
                         for (name, value) in other_fields(fields) {
                             self.info_section("exif")
@@ -10267,6 +10493,30 @@ impl Ui {
                     tasks::spawn_cameras(self.sender.clone(), task, root, albums, cancel);
                 }
             }
+            Message::LensLooksWanted { root, albums } => {
+                // The drive may have been left meanwhile.
+                if self.library_root().as_ref() == Some(&root) {
+                    self.change_queue(|queue| {
+                        for album in &albums {
+                            queue.ask(album, &[Job::People]);
+                        }
+                    });
+                }
+            }
+            Message::LensesSaid { root, album } => {
+                // The pictures were read with the ratio of the other lens.
+                self.read_ahead.forget();
+                if self.library_root().as_ref() == Some(&root) {
+                    // The page is not filled anew: the photos stay selected.
+                    *self.lens_check.borrow_mut() = self.read_lens_check();
+                    self.show_lens_questions();
+                    self.fill_sidebar();
+                    self.fill_info();
+                    post(&self.sender, Message::PicturesWanted(album));
+                }
+            }
+            Message::NewLens(photos) => self.ask_new_lens(photos),
+            Message::SayLens { photos, lens } => self.say_lens(&photos, lens),
             Message::ThumbnailsWanted {
                 root,
                 albums,
@@ -11978,6 +12228,7 @@ impl Ui {
         // Reading many files takes long on a hard disk: beyond a few, the
         // panel tells what rangée knows already, and says so.
         if rows.len() > INFO_FILES_AT_MOST {
+            self.fill_lens_check();
             self.info_section("camera").append(&left_label(
                 &format!(
                     "{} {INFO_FILES_AT_MOST} {}",
@@ -13850,6 +14101,7 @@ impl Ui {
                 own_stars.entry(picture_key(&listed.photo)).or_insert(0);
             }
         }
+        *self.lens_check.borrow_mut() = self.read_lens_check();
         let (filtering, shown) = self.filter(&mut photos);
         let contents = if filtering {
             tr("{shown} of {all}")
@@ -13965,6 +14217,163 @@ impl Ui {
         self.show_day();
     }
 
+    fn read_lens_check(&self) -> LensCheck {
+        let state = self.state.borrow();
+        let Some(library) = state.library.as_ref() else {
+            return LensCheck::default();
+        };
+        let key = |album: String, stem: &str| (album, stem.to_lowercase());
+        LensCheck {
+            written: self
+                .checked(library.photos_without_contacts())
+                .into_iter()
+                .map(|(album, stem, lens)| (key(album, &stem), lens))
+                .collect(),
+            doubts: self
+                .checked(library.lens_doubts())
+                .into_iter()
+                .map(|doubt| (key(doubt.album.clone(), &doubt.stem), doubt))
+                .collect(),
+            known: self.checked(library.lenses_without_contacts()),
+        }
+    }
+
+    /// Asks again over the photos on screen, now that one was answered: the
+    /// answer may settle those taken along with it.
+    fn show_lens_questions(&self) {
+        let check = self.lens_check.borrow();
+        for (key, picture) in &self.pictures.borrow().shown {
+            let question = picture
+                .upgrade()
+                .and_then(|picture| over_picture(&picture, "lens-question"));
+            if let Some(question) = question {
+                show_lens_question(&question, &check, key, &self.sender);
+            }
+        }
+    }
+
+    /// Tells in the panel which of the selected photos probably name the wrong
+    /// lens, and offers to say which one it was. Only when the camera knew
+    /// nothing of the lens of any of them.
+    fn fill_lens_check(&self) {
+        let check = self.lens_check.borrow();
+        let photos = self.selected_photos();
+        let key = |photo: &(String, String)| (photo.0.clone(), photo.1.to_lowercase());
+        if !photos
+            .iter()
+            .all(|photo| check.written.contains_key(&key(photo)))
+        {
+            return;
+        }
+        let section = self.info_section("camera");
+        let doubted: Vec<&(String, String)> = photos
+            .iter()
+            .filter(|photo| check.doubts.contains_key(&key(photo)))
+            .collect();
+        let doubts = || doubted.iter().map(|photo| &check.doubts[&key(photo)]);
+        if let Some(first) = doubts().next() {
+            let mut lines = Vec::new();
+            if photos.len() > 1 {
+                lines.push(
+                    tr("{shown} of {all}")
+                        .replace("{shown}", &doubted.len().to_string())
+                        .replace("{all}", &photos.len().to_string()),
+                );
+            }
+            if doubts().all(|doubt| doubt.reason == first.reason) {
+                lines.push(doubt_text(first.reason));
+            }
+            section.append(&info_line(
+                &tr("Probably wrong lens"),
+                &Shared::Same(lines.join("\n")),
+            ));
+        }
+        section.append(&lens_answers(&check, &photos, &self.sender));
+    }
+
+    /// Asks for a lens no photo names yet, and says that it took these.
+    fn ask_new_lens(&self, photos: Vec<(String, String)>) {
+        let dialog = adw::AlertDialog::new(
+            Some(&tr("Add a lens")),
+            Some(&tr(
+                "It can then be chosen for the other photos too. When its name says “anamorphic” and a ratio, such as 1.6, its photos are put right.",
+            )),
+        );
+        let name = adw::EntryRow::new();
+        name.set_title(&tr("Name"));
+        name.set_tooltip_text(Some(&tr(
+            "The name of the lens, such as Helios 44-2 58mm f/2",
+        )));
+        name.set_activates_default(true);
+        let focal = adw::EntryRow::new();
+        focal.set_title(&tr("Focal length in mm, if you know it"));
+        focal.set_tooltip_text(Some(&tr(
+            "Helps rangée tell which photos were taken with this lens",
+        )));
+        focal.set_activates_default(true);
+        let fields = gtk::ListBox::new();
+        fields.set_selection_mode(gtk::SelectionMode::None);
+        fields.add_css_class("boxed-list");
+        fields.append(&name);
+        fields.append(&focal);
+        dialog.set_extra_child(Some(&fields));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("add", &tr("Add"));
+        dialog.set_response_appearance("add", adw::ResponseAppearance::Suggested);
+        dialog.set_response_enabled("add", false);
+        dialog.set_default_response(Some("add"));
+        dialog.set_close_response("cancel");
+        for field in [&name, &focal] {
+            let (dialog, name, focal) = (dialog.downgrade(), name.downgrade(), focal.downgrade());
+            field.connect_changed(move |_| {
+                if let (Some(dialog), Some(name), Some(focal)) =
+                    (dialog.upgrade(), name.upgrade(), focal.upgrade())
+                {
+                    let lens = typed_lens(&name.text(), &focal.text());
+                    dialog.set_response_enabled("add", lens.is_some());
+                }
+            });
+        }
+        let sender = self.sender.clone();
+        let typed = name.clone();
+        dialog.connect_response(Some("add"), move |_, _| {
+            if let Some(lens) = typed_lens(&typed.text(), &focal.text()) {
+                let (photos, lens) = (photos.clone(), Some(lens));
+                post(&sender, Message::SayLens { photos, lens });
+            }
+        });
+        dialog.present(Some(&self.window));
+        name.grab_focus();
+    }
+
+    /// Says which lens took these photos. The one the camera wrote is said
+    /// too: the photo is then no longer doubted.
+    fn say_lens(&self, photos: &[(String, String)], lens: Option<SaidLens>) {
+        type Photos = Vec<(String, String)>;
+        let mut by_lens: Vec<(Option<SaidLens>, Photos)> = Vec::new();
+        for photo in photos {
+            let check = self.lens_check.borrow();
+            let written = || {
+                let key = (photo.0.clone(), photo.1.to_lowercase());
+                let name = check.written.get(&key)?.as_ref()?;
+                let known = check.known.iter().find(|known| known.lens.name == *name)?;
+                Some(known.lens.clone())
+            };
+            let lens = lens.clone().or_else(written);
+            match by_lens.iter_mut().find(|(known, _)| *known == lens) {
+                Some((_, photos)) => photos.push(photo.clone()),
+                None => by_lens.push((lens, vec![photo.clone()])),
+            }
+        }
+        for (lens, photos) in by_lens {
+            let change = rangee_core::albums::Change {
+                lens: Some(lens),
+                ..Default::default()
+            };
+            self.annotate(&photos, &change);
+        }
+    }
+
     /// Leaves of the photos of a page those the filter lets through, and
     /// shows in its panel what can be asked for there. Tells whether a
     /// filter is on, and what is known of the photos left.
@@ -14007,6 +14416,7 @@ impl Ui {
             state.filter = Filter::default();
             state.let_through.clear();
         }
+        let lens_check = self.lens_check.borrow();
         let (mut cameras, mut lenses) = (HashSet::new(), HashSet::new());
         let mut people = HashSet::new();
         for listed in photos.iter() {
@@ -14018,6 +14428,9 @@ impl Ui {
         let mut offered = Offered {
             cameras: cameras.into_iter().collect(),
             lenses: lenses.into_iter().collect(),
+            lens_doubted: photos
+                .iter()
+                .any(|listed| lens_check.doubts.contains_key(&picture_key(&listed.photo))),
             keywords,
             people: people.into_iter().collect(),
         };
@@ -14045,6 +14458,7 @@ impl Ui {
                     own_stars: self.own_stars_of(&key),
                     camera: camera_of.get(&key).map(String::as_str),
                     lens: lens_of.get(&key).map(String::as_str),
+                    lens_doubted: lens_check.doubts.contains_key(&key),
                     people: named.get(&key).map_or(&[], Vec::as_slice),
                 });
             if kept {
@@ -14299,7 +14713,7 @@ impl Ui {
                 .shown
                 .get(&key)
                 .and_then(glib::WeakRef::upgrade);
-            if let Some(badge) = cell.as_ref().and_then(stars_badge) {
+            if let Some(badge) = cell.as_ref().and_then(|cell| over_picture(cell, "stars")) {
                 let own = self.own_stars.borrow().get(&key).copied();
                 rating::show(&badge, Some(&wanted), own);
             }
@@ -17008,6 +17422,36 @@ impl Ui {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_other_lenses_are_neither_the_one_named_nor_the_one_proposed() {
+        let known: Vec<KnownLens> = [("Sirui", 35.0), ("Nikon", 105.0), ("Samyang", 12.0)]
+            .into_iter()
+            .map(|(name, focal)| KnownLens {
+                lens: SaidLens::new(name, Some(focal)),
+                ratio: 1.0,
+            })
+            .collect();
+        let names = |suggested| -> Vec<&str> {
+            other_lenses(&known, "Samyang", suggested)
+                .iter()
+                .map(|lens| lens.name.as_str())
+                .collect()
+        };
+        assert_eq!(names(Some(&known[1].lens)), ["Sirui"]);
+        assert_eq!(names(None), ["Sirui", "Nikon"]);
+    }
+
+    #[test]
+    fn a_lens_is_typed_with_or_without_its_focal_length() {
+        let helios = |focal| Some(SaidLens::new("Helios 44-2", focal));
+        assert_eq!(typed_lens(" Helios 44-2 ", ""), helios(None));
+        assert_eq!(typed_lens("Helios 44-2", "58 mm"), helios(Some(58.0)));
+        assert_eq!(typed_lens("Helios 44-2", "57,5"), helios(Some(57.5)));
+        assert_eq!(typed_lens("Helios 44-2", "long"), None);
+        assert_eq!(typed_lens("Helios 44-2", "0"), None);
+        assert_eq!(typed_lens("  ", "58"), None);
+    }
 
     #[test]
     fn a_card_says_what_is_to_bring_a_line_each() {

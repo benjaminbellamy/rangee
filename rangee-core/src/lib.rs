@@ -26,6 +26,7 @@ pub mod import;
 pub mod in_use;
 pub mod keyword_list;
 pub mod keyword_tree;
+pub mod lens_check;
 pub mod lens_ratio;
 pub mod library_db;
 pub mod metadata;

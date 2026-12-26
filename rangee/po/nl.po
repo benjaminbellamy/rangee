@@ -170,6 +170,12 @@ msgstr "Onbekend objectief"
 msgid "Show the photos taken with this lens"
 msgstr "De foto’s tonen die met dit objectief zijn gemaakt"
 
+msgid "Probably wrong lens"
+msgstr "Waarschijnlijk verkeerd objectief"
+
+msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
+msgstr "De foto’s tonen die met een ander objectief lijken te zijn gemaakt dan de camera schreef"
+
 msgid "Keywords"
 msgstr "Trefwoorden"
 
@@ -770,6 +776,12 @@ msgstr "De te hervatten import kon niet opnieuw worden gelezen"
 msgid "Places not named"
 msgstr "Plaatsen niet benoemd"
 
+msgid "No lens"
+msgstr "Geen objectief"
+
+msgid "the camera wrote"
+msgstr "de camera schreef"
+
 msgid "copied and verified:"
 msgstr "gekopieerd en geverifieerd:"
 
@@ -1238,6 +1250,18 @@ msgstr "De foto bewerken"
 msgid "Open in the image viewer"
 msgstr "In de afbeeldingsweergave openen"
 
+msgid "The faces are squeezed, which this lens does not do"
+msgstr "De gezichten zijn samengedrukt, wat dit objectief niet doet"
+
+msgid "The faces are not squeezed, which this lens does"
+msgstr "De gezichten zijn niet samengedrukt, terwijl dit objectief het beeld samendrukt"
+
+msgid "With this lens, the photo would have been taken too close to the face"
+msgstr "Met dit objectief zou de foto te dicht bij het gezicht zijn gemaakt"
+
+msgid "Photos taken just before or after were with another lens"
+msgstr "De foto’s van vlak ervoor of erna zijn met een ander objectief gemaakt"
+
 msgid "Exported copy:"
 msgstr "Geëxporteerde kopie:"
 
@@ -1267,6 +1291,33 @@ msgstr "Rechten"
 
 msgid "Edit steps"
 msgstr "Bewerkingsstappen"
+
+msgid "Wrong lens?"
+msgstr "Verkeerd objectief?"
+
+msgid "Ignore"
+msgstr "Negeren"
+
+msgid "The camera is right: do not ask again"
+msgstr "De camera heeft gelijk: niet meer vragen"
+
+msgid "It was"
+msgstr "Het was"
+
+msgid "No lens is to be named for these photos"
+msgstr "Voor deze foto’s geen objectief noemen"
+
+msgid "Add a new one…"
+msgstr "Een nieuw toevoegen…"
+
+msgid "Name a lens that no photo names yet"
+msgstr "Een objectief noemen dat nog bij geen foto staat"
+
+msgid "Choose the lens"
+msgstr "Objectief kiezen"
+
+msgid "Choose another lens without contacts"
+msgstr "Een ander objectief zonder contacten kiezen"
 
 msgid "file date"
 msgstr "bestandsdatum"
@@ -2668,6 +2719,21 @@ msgstr "Meer"
 
 msgid "Everything that can be done with it"
 msgstr "Alles wat u ermee kunt doen"
+
+msgid "Add a lens"
+msgstr "Objectief toevoegen"
+
+msgid "It can then be chosen for the other photos too. When its name says “anamorphic” and a ratio, such as 1.6, its photos are put right."
+msgstr "Het kan daarna ook voor de andere foto’s worden gekozen. Als de naam “anamorphic” en een verhouding zoals 1.6 bevat, worden de foto’s ervan rechtgetrokken."
+
+msgid "The name of the lens, such as Helios 44-2 58mm f/2"
+msgstr "De naam van het objectief, zoals Helios 44-2 58mm f/2"
+
+msgid "Focal length in mm, if you know it"
+msgstr "Brandpuntsafstand in mm, als u die kent"
+
+msgid "Helps rangée tell which photos were taken with this lens"
+msgstr "Helpt rangée te herkennen welke foto’s met dit objectief zijn gemaakt"
 
 msgid "1 selected"
 msgstr "1 geselecteerd"

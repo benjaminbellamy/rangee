@@ -433,6 +433,38 @@ la fecha, la cámara y la posición; los archivos RAW se envían tal cual. Los
 demás programas siguen mostrando la imagen comprimida. Una imagen que ya es
 más de dos veces más larga que ancha se considera corregida en otro sitio.
 
+### Fotos que indican un objetivo equivocado
+
+Un objetivo sin contactos no dice nada a la cámara: esta escribe el último
+objetivo elegido en su menú, que puede no ser el que usaste. rangée mira las
+fotos que no indican la apertura, y solo esas. Cuando se analizan sus caras,
+las juzga junto con las fotos tomadas al mismo tiempo:
+
+- las caras comprimidas o no distinguen un objetivo anamórfico de los demás;
+- una cara que llena la imagen casi nunca viene de un gran angular extremo;
+- las fotos tomadas con pocos segundos de diferencia tienen el mismo
+  objetivo.
+
+La propia foto pregunta entonces **¿Objetivo equivocado?**, con el objetivo
+que indica. Debajo, **Ignorar** conserva ese objetivo y quita la duda, el
+botón siguiente acepta el que era probablemente. **Otro** muestra tus demás
+objetivos sin contactos, luego **Ningún objetivo**, para una foto que no
+debe indicar ninguno, y **Añadir uno nuevo…**. Un objetivo añadido se puede
+elegir enseguida para las demás fotos. Una respuesta puede resolver las
+fotos tomadas al mismo tiempo.
+
+El panel derecho dice también **Probablemente el objetivo equivocado**, por
+qué, y ofrece las mismas opciones, para una foto o todas las seleccionadas.
+En una foto sin duda, **Elegir el objetivo** los ofrece todos, incluido el
+que escribió la cámara. El filtro muestra solo las fotos dudosas con
+**Probablemente el objetivo equivocado**.
+
+Los archivos de las fotos no se modifican. El objetivo elegido se escribe en
+el archivo XMP (`exifEX:LensModel` y `exif:FocalLength`) y se usa en todas
+partes: listas, búsqueda, filtro y proporción de un objetivo anamórfico. No
+se dice nada de las fotos sin cara ni vecina con la que juzgarlas, y rangée
+puede equivocarse: nada cambia hasta que aceptas.
+
 ### Copiar una foto
 
 **Copiar**, encima de las fotos o en el menú de una foto, ofrece dos

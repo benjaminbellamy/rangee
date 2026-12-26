@@ -9,12 +9,13 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::error::{Error, Result};
-use crate::folder_db::{RANGEE_DIR, write_atomically};
+use crate::folder_db::{RANGEE_DIR, has_folder_db, write_atomically};
 use crate::image_copy::{CopyAs, Metadata, jpeg_of};
 use crate::library_db::Library;
 use crate::metadata::read_how_taken;
 use crate::scan::Kind;
 use crate::thumbs::ThumbStore;
+use crate::xmp::{SaidLens, read_sidecar, sidecar_name};
 
 const FILE_NAME: &str = "LENSES";
 /// The ratios a lens may have: 1 for one that squeezes nothing.
@@ -82,10 +83,28 @@ impl Lenses {
     }
 }
 
-/// By how much the picture in a photo file is squeezed, from the lens the
-/// file names.
+/// The lens said beside a photo file of an album, in its XMP file. One that
+/// cannot be read is told when the album is: it is no reason not to show the
+/// photo.
+pub fn said_beside(path: &Path) -> Option<SaidLens> {
+    // The raw files of an album are in a folder of their own.
+    let album = path
+        .ancestors()
+        .skip(1)
+        .take(2)
+        .find(|dir| has_folder_db(dir))?;
+    let sidecar = album.join(sidecar_name(path.file_stem()?.to_str()?));
+    read_sidecar(&sidecar).ok()??.lens
+}
+
+/// By how much the picture in a photo file is squeezed, from the lens said
+/// beside it, else from the one the file names.
 pub fn of_photo(path: &Path) -> Result<f64> {
-    Ok(match read_how_taken(path).map_err(Error::io(path))?.lens {
+    let lens = match said_beside(path) {
+        Some(lens) => Some(lens.name),
+        None => read_how_taken(path).map_err(Error::io(path))?.lens,
+    };
+    Ok(match lens {
         Some(lens) => Lenses::of_folder(path)?.ratio(&lens),
         None => SMALLEST,
     })

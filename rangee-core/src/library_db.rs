@@ -13,10 +13,12 @@ use rusqlite::{Connection, OptionalExtension, ToSql, params};
 use crate::brought_home::BroughtFiles;
 use crate::folder_db::{
     AlbumState, FileRecord, FolderDb, PositionOrigin, RANGEE_DIR, SaidOfFace, TAKEN_AT_FORMAT,
-    face_of, file_stamp, has_folder_db, listed_exports, listed_files, read_state, signature_bytes,
-    signature_from,
+    face_of, file_stamp, has_folder_db, lens_columns, listed_exports, listed_files, read_state,
+    said_lens, signature_bytes, signature_from,
 };
 use crate::identity::Identity;
+use crate::lens_check::{self, Doubt, KnownLens, Look, Shot};
+use crate::lens_ratio;
 use crate::metadata::HowTaken;
 use crate::names::{file_part, in_raw_dir, is_export_of, split_extension, validate_album_name};
 use crate::people::{Known, Standing, sort_out};
@@ -25,14 +27,14 @@ use crate::publish::Published;
 use crate::quality::{LEVELS, Measures, alike_groups, automatic_stars, levels, ranks, scores};
 use crate::scan::{Kind, SourceFile};
 use crate::search::{Search, Setting, Term};
-use crate::xmp::{Annotations, Label, sidecar_name};
+use crate::xmp::{Annotations, Label, SaidLens, sidecar_name};
 use crate::{Error, Result};
 
 const DB_NAME: &str = "library.db";
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
-const SCHEMA_VERSION: i64 = 19;
+const SCHEMA_VERSION: i64 = 20;
 const DAY_FORMAT: &str = "%Y-%m-%d";
 /// How far from what is typed a setting may be and still be that number,
 /// as a part of it.
@@ -115,7 +117,10 @@ CREATE TABLE published (
     PRIMARY KEY (album_id, stem, service)
 );
 ";
-// What took each photo that says so, as each album keeps it.
+// What took each photo that says so, as each album keeps it, but for the lens
+// and the focal length said beside a photo, which stand for those its file
+// says. `file_lens` and `file_focal` are what the file says. The last two are what its faces
+// tell of its lens: see `lens_check::Look`.
 const HOW_TAKEN: &str = "
 CREATE TABLE how_taken (
     album_id      INTEGER NOT NULL REFERENCES albums(id),
@@ -127,6 +132,11 @@ CREATE TABLE how_taken (
     exposure_time REAL,
     iso           INTEGER,
     flash         INTEGER,
+    file_lens     TEXT,
+    file_focal    REAL,
+    lens_said     INTEGER NOT NULL,
+    squeezed      REAL,
+    face_on_film  REAL,
     PRIMARY KEY (album_id, stem)
 );
 ";
@@ -198,6 +208,8 @@ CREATE TABLE annotations (
     caption       TEXT NOT NULL,
     sidecar_size  INTEGER NOT NULL,
     sidecar_mtime INTEGER NOT NULL,
+    lens          TEXT NOT NULL,
+    focal_tenths  INTEGER,
     PRIMARY KEY (album_id, stem)
 );
 CREATE TABLE keywords (
@@ -681,11 +693,11 @@ impl Library {
             // measured of each photo, version 14 of its face, version 15
             // which photos a model described, version 16 the faces of
             // photos, version 17 where photos were published, version 18
-            // what took each photo: an album
+            // what took each photo, version 19 the lens said beside it: an album
             // without a checksum is
             // read again by the next sync. Before version 6, place names, where there
             // were any, were kept as one text: those are asked again.
-            2..=18 => {
+            2..=19 => {
                 let places = if version >= 6 {
                     String::new()
                 } else {
@@ -1027,6 +1039,101 @@ impl Library {
             })
             .and_then(|rows| rows.collect())
             .map_err(Error::db(&self.db_path))
+    }
+
+    /// The lenses without contacts photos of the drive name, by name: those
+    /// a photo whose camera knew nothing of its lens may have been taken
+    /// with. One keeps its place when no photo is left to it.
+    pub fn lenses_without_contacts(&self) -> Result<Vec<KnownLens>> {
+        let ratios = lens_ratio::read(&self.root)?;
+        let lenses: Vec<(String, Option<f64>)> = self
+            .conn
+            .prepare(
+                "SELECT name, max(focal) FROM (
+                     SELECT lens AS name, focal_length AS focal FROM how_taken
+                     WHERE aperture IS NULL AND lens IS NOT NULL
+                     UNION ALL
+                     SELECT file_lens, file_focal FROM how_taken
+                     WHERE aperture IS NULL AND file_lens IS NOT NULL)
+                 GROUP BY name ORDER BY lower(name), name",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))?;
+        Ok(lenses
+            .into_iter()
+            .map(|(name, focal)| KnownLens {
+                ratio: ratios.ratio(&name),
+                lens: SaidLens::new(&name, focal),
+            })
+            .collect())
+    }
+
+    /// The photos whose camera knew nothing of the lens: the relative path of
+    /// the album, the name of the photo, then the lens its file names, if any.
+    /// Those of no camera are pictures that come from elsewhere.
+    pub fn photos_without_contacts(&self) -> Result<Vec<(String, String, Option<String>)>> {
+        self.conn
+            .prepare(
+                "SELECT a.path, h.stem, h.file_lens FROM how_taken h
+                 JOIN albums a ON a.id = h.album_id
+                 WHERE h.aperture IS NULL AND h.camera IS NOT NULL",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// The photos that probably name the wrong lens: see [`lens_check`].
+    pub fn lens_doubts(&self) -> Result<Vec<Doubt>> {
+        let known = self.lenses_without_contacts()?;
+        // A lens is only taken for another one.
+        if known.len() < 2 {
+            return Ok(Vec::new());
+        }
+        let shots: Vec<Shot> = self
+            .conn
+            .prepare(
+                // Only the albums that hold such a photo are read; what is
+                // beside it is there too.
+                "WITH held AS (SELECT DISTINCT album_id FROM how_taken
+                               WHERE aperture IS NULL AND file_lens IS NOT NULL),
+                      shot AS (SELECT album_id, stem, unixepoch(min(taken_at)) AS at FROM files
+                               WHERE dated AND album_id IN held GROUP BY album_id, stem)
+                 SELECT a.path, h.stem, COALESCE(h.camera, ''), f.at,
+                        CASE WHEN h.aperture IS NULL THEN h.file_lens END,
+                        CASE WHEN h.lens_said THEN COALESCE(h.lens, '') END, h.squeezed, h.face_on_film
+                 FROM shot f
+                 JOIN how_taken h ON h.album_id = f.album_id AND h.stem = f.stem
+                 JOIN albums a ON a.id = h.album_id
+                 ORDER BY 3, 4, h.stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok(Shot {
+                            album: row.get(0)?,
+                            stem: row.get(1)?,
+                            camera: row.get(2)?,
+                            taken_at: row.get(3)?,
+                            unchecked_lens: row.get(4)?,
+                            said: row.get(5)?,
+                            look: Look {
+                                squeezed: row.get(6)?,
+                                face_on_film: row.get(7)?,
+                            },
+                        })
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))?;
+        Ok(lens_check::doubts(&shots, &known))
     }
 
     /// The photos taken with a lens, each by the path of its album and its
@@ -1778,12 +1885,23 @@ impl Library {
         let mut statement = self
             .conn
             .prepare(
-                "SELECT a.path, n.stem, n.stars, n.label, n.title, n.caption, n.album_id
+                "SELECT a.path, n.stem, n.stars, n.label, n.title, n.caption, n.album_id,
+                        n.lens, n.focal_tenths
                  FROM annotations n JOIN albums a ON a.id = n.album_id
                  ORDER BY a.path, n.stem",
             )
             .map_err(Error::db(db_path))?;
-        let rows: Vec<(String, String, u8, String, String, String, i64)> = statement
+        type Row = (
+            String,
+            String,
+            u8,
+            String,
+            String,
+            String,
+            i64,
+            Option<SaidLens>,
+        );
+        let rows: Vec<Row> = statement
             .query_map([], |row| {
                 Ok((
                     row.get(0)?,
@@ -1793,6 +1911,7 @@ impl Library {
                     row.get(4)?,
                     row.get(5)?,
                     row.get(6)?,
+                    said_lens(row, 7)?,
                 ))
             })
             .and_then(|rows| rows.collect())
@@ -1810,7 +1929,7 @@ impl Library {
             )
             .map_err(Error::db(db_path))?;
         let mut all = Vec::new();
-        for (album, stem, stars, label, title, caption, album_id) in rows {
+        for (album, stem, stars, label, title, caption, album_id, lens) in rows {
             // No label is kept as an empty text.
             let label = match label.as_str() {
                 "" => None,
@@ -1837,6 +1956,7 @@ impl Library {
                     title,
                     caption,
                     people,
+                    lens,
                 },
             ));
         }
@@ -1981,7 +2101,7 @@ impl Library {
             .map_err(Error::db(&self.db_path))?;
         for (record, taken) in files {
             if *taken != HowTaken::default() {
-                insert_how_taken(&self.conn, album_id, &record.stem, taken)
+                insert_how_taken(&self.conn, album_id, &record.stem, taken, None, None)
                     .map_err(Error::db(&self.db_path))?;
             }
             self.add_file(album_id, record)?;
@@ -2029,6 +2149,7 @@ impl Library {
         let described = folder.described_by()?;
         let published = folder.published()?;
         let how_taken = folder.how_taken()?;
+        let lens_looks = folder.lens_looks()?;
         let faces = folder.faces()?;
 
         let album_id = self.register_album(target)?;
@@ -2059,8 +2180,9 @@ impl Library {
             let said = &photo.annotations;
             tx.execute(
                 "INSERT INTO annotations
-                     (album_id, stem, stars, label, title, caption, sidecar_size, sidecar_mtime)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                     (album_id, stem, stars, label, title, caption, sidecar_size, sidecar_mtime,
+                      lens, focal_tenths)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
                 params![
                     album_id,
                     photo.stem,
@@ -2069,7 +2191,9 @@ impl Library {
                     said.title,
                     said.caption,
                     photo.sidecar.0,
-                    photo.sidecar.1
+                    photo.sidecar.1,
+                    lens_columns(said).0,
+                    lens_columns(said).1,
                 ],
             )
             .map_err(Error::db(db_path))?;
@@ -2082,7 +2206,12 @@ impl Library {
             }
         }
         for (stem, taken) in &how_taken {
-            insert_how_taken(&tx, album_id, stem, taken).map_err(Error::db(db_path))?;
+            let said = annotated
+                .iter()
+                .find(|photo| photo.stem.eq_ignore_ascii_case(stem))
+                .and_then(|photo| photo.annotations.lens.as_ref());
+            insert_how_taken(&tx, album_id, stem, taken, said, lens_looks.get(stem))
+                .map_err(Error::db(db_path))?;
         }
         tx.execute("DELETE FROM faces WHERE album_id = ?1", [album_id])
             .map_err(Error::db(db_path))?;
@@ -3203,21 +3332,31 @@ fn insert_how_taken(
     album_id: i64,
     stem: &str,
     taken: &HowTaken,
+    said: Option<&SaidLens>,
+    look: Option<&Look>,
 ) -> rusqlite::Result<()> {
     conn.execute(
         "INSERT OR IGNORE INTO how_taken
-             (album_id, stem, camera, lens, focal_length, aperture, exposure_time, iso, flash)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+             (album_id, stem, camera, lens, focal_length, aperture, exposure_time, iso, flash,
+              file_lens, file_focal, lens_said, squeezed, face_on_film)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
         params![
             album_id,
             stem,
             taken.camera,
-            taken.lens,
-            taken.focal_length,
+            // Nothing for a photo said to have none.
+            said.map_or(taken.lens.as_ref(), |lens| Some(&lens.name))
+                .filter(|name| !name.is_empty()),
+            said.map_or(taken.focal_length, SaidLens::focal_length),
             taken.aperture,
             taken.exposure_time,
             taken.iso,
             taken.flash_fired,
+            taken.lens,
+            taken.focal_length,
+            said.is_some(),
+            look.and_then(|look| look.squeezed),
+            look.and_then(|look| look.face_on_film),
         ],
     )
     .map(|_| ())

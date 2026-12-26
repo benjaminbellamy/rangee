@@ -27,7 +27,7 @@ use rangee_core::import::{
 };
 use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
-use rangee_core::metadata::read_thumbnail;
+use rangee_core::metadata::{Details, read_thumbnail};
 use rangee_core::other_library::{
     Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes, trash_brought,
 };
@@ -752,7 +752,27 @@ pub fn spawn_thumbnail_check(sender: Sender<Message>, root: PathBuf) {
             }
             Ok((albums, photos))
         };
-        // The same albums, for another thing they may lack.
+        // The same albums, for two other things they may lack.
+        let lenses_unlooked = || -> rangee_core::Result<Vec<String>> {
+            let mut albums = Vec::new();
+            for path in Library::open_or_create(&root)?.album_paths()? {
+                if FolderDb::open_or_create(&root.join(&path))?.only_lens_unlooked()? {
+                    albums.push(path);
+                }
+            }
+            Ok(albums)
+        };
+        match lenses_unlooked() {
+            Ok(albums) if albums.is_empty() => {}
+            Ok(albums) => post(
+                &sender,
+                Message::LensLooksWanted {
+                    root: root.clone(),
+                    albums,
+                },
+            ),
+            Err(error) => post(&sender, Message::Notice(error.to_string())),
+        }
         let unasked = || -> rangee_core::Result<Vec<String>> {
             let mut albums = Vec::new();
             for path in Library::open_or_create(&root)?.album_paths()? {
@@ -1582,6 +1602,27 @@ pub fn spawn_read_dropped(
     });
 }
 
+/// The details of a photo with the lens said beside it, if one is, in place of
+/// the one the camera wrote, which is told after it.
+fn with_said_lens(path: &Path, mut details: Details) -> Details {
+    let Some(said) = rangee_core::lens_ratio::said_beside(path) else {
+        return details;
+    };
+    details.focal_length = said.focal_length().map(|focal| format!("{focal} mm"));
+    let name = if said.is_no_lens() {
+        tr("No lens")
+    } else {
+        said.name.clone()
+    };
+    details.lens = Some(match details.lens {
+        Some(written) if written != said.name => {
+            format!("{name} ({} {written})", tr("the camera wrote"))
+        }
+        _ => name,
+    });
+    details
+}
+
 /// Reads what the camera wrote in a photo, for the panel about it.
 pub fn spawn_photo_info(
     sender: Sender<Message>,
@@ -1597,7 +1638,7 @@ pub fn spawn_photo_info(
                 return;
             }
             match rangee_core::metadata::read_details(path) {
-                Ok(read) => details.push(read),
+                Ok(read) => details.push(with_said_lens(path, read)),
                 Err(error) => {
                     let result = Err(format!("{}: {error}", path.display()));
                     let fields = Vec::new();
@@ -2369,6 +2410,25 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             if !change.add_keywords.is_empty() || !change.remove_keywords.is_empty()
                             {
                                 post(&sender, Message::KeywordsWritten);
+                            }
+                            if change.lens.is_some() {
+                                // Those it had were made with the ratio of the
+                                // other lens. The grid reads them after this.
+                                let made = fill_thumbnails(
+                                    &root.join(&folder),
+                                    &AtomicBool::new(false),
+                                    &mut |_, _| {},
+                                );
+                                if let Err(error) = made {
+                                    post(&sender, Message::Notice(error.to_string()));
+                                }
+                                post(
+                                    &sender,
+                                    Message::LensesSaid {
+                                        root,
+                                        album: folder,
+                                    },
+                                );
                             }
                         }
                         // As for a mark: the window showed it at once.

@@ -440,6 +440,39 @@ tels quels. Les autres logiciels montrent toujours l’image comprimée. Une
 image déjà plus de deux fois plus longue que large est considérée comme
 corrigée ailleurs.
 
+### Les photos qui indiquent le mauvais objectif
+
+Un objectif sans contacts ne dit rien à l’appareil : celui-ci écrit le
+dernier objectif choisi dans son menu, qui n’est pas forcément celui
+utilisé. rangée regarde les photos qui n’indiquent pas d’ouverture, et
+seulement celles-là. Quand leurs visages sont analysés, il les juge avec les
+photos prises en même temps :
+
+- des visages comprimés ou non distinguent un objectif anamorphique des
+  autres ;
+- un visage qui remplit l’image vient rarement d’un très grand angle ;
+- des photos prises à quelques secondes d’écart ont le même objectif.
+
+La photo elle-même demande alors **Mauvais objectif ?**, avec l’objectif
+qu’elle indique. En dessous, **Ignorer** garde cet objectif et lève le
+doute, le bouton suivant accepte celui que c’était probablement. **Autre**
+propose vos autres objectifs sans contacts, puis **Aucun objectif**, pour
+une photo qui ne doit en nommer aucun, et **En ajouter un nouveau…**. Un
+objectif ajouté peut aussitôt être choisi pour les autres photos. Une
+réponse peut régler les photos prises en même temps.
+
+Le panneau de droite indique aussi **Sans doute le mauvais objectif**,
+pourquoi, et offre les mêmes choix, pour une photo ou toutes celles
+sélectionnées. Sur une photo sans doute, **Choisir l’objectif** les propose
+tous, y compris celui écrit par l’appareil. Le filtre n’affiche que les
+photos douteuses avec **Sans doute le mauvais objectif**.
+
+Les fichiers des photos ne sont pas modifiés. L’objectif choisi est écrit
+dans le fichier XMP (`exifEX:LensModel` et `exif:FocalLength`) et utilisé
+partout : listes, recherche, filtre, et rapport d’un objectif anamorphique.
+Rien n’est dit des photos sans visage ni voisine pour les juger, et rangée
+peut se tromper : rien ne change tant que vous n’acceptez pas.
+
 ### Copier une photo
 
 **Copier**, au-dessus des photos ou dans le menu d’une photo, propose deux

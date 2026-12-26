@@ -8,6 +8,7 @@ use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
 use rangee_core::other_library::{Emptying, OtherAlbum};
 use rangee_core::scan::SourceFile;
+use rangee_core::xmp::SaidLens;
 
 use crate::place::{Fold, Place};
 
@@ -334,6 +335,26 @@ pub enum Message {
     CamerasWanted {
         root: PathBuf,
         albums: Vec<String>,
+    },
+    /// Albums whose faces were looked for before they told of the lenses.
+    LensLooksWanted {
+        root: PathBuf,
+        albums: Vec<String>,
+    },
+    /// The lens of some photos of an album was said, and their small pictures
+    /// made again.
+    LensesSaid {
+        root: PathBuf,
+        album: String,
+    },
+    /// Asks for the name of a lens these photos were taken with, which no
+    /// photo names yet.
+    NewLens(Vec<(String, String)>),
+    /// These photos were taken with this lens; `None` for the one the camera
+    /// wrote in each.
+    SayLens {
+        photos: Vec<(String, String)>,
+        lens: Option<SaidLens>,
     },
     /// How far the job of the queue that runs is.
     JobProgress {

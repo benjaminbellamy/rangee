@@ -3729,6 +3729,7 @@ fn said_of_the_first() -> Annotations {
         title: "On stage".to_string(),
         caption: "The first song".to_string(),
         people: Vec::new(),
+        lens: None,
     }
 }
 
@@ -3742,6 +3743,7 @@ fn annotated_tour(dir: &Path) -> (std::path::PathBuf, Library) {
         caption: Some("The first song".to_string()),
         add_keywords: vec!["concert".to_string(), "Paris".to_string()],
         remove_keywords: Vec::new(),
+        lens: None,
     };
     library
         .annotate(&target(2026, 8, "Tour"), &["DSCF0001".to_string()], &change)

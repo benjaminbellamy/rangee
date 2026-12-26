@@ -30,6 +30,8 @@ pub struct Told<'a> {
     pub own_stars: u8,
     pub camera: Option<&'a str>,
     pub lens: Option<&'a str>,
+    /// Whether it probably names the wrong lens.
+    pub lens_doubted: bool,
     pub people: &'a [String],
 }
 
@@ -46,6 +48,8 @@ pub struct Filter {
     pub cameras: Vec<Option<String>>,
     /// `None` is a photo that does not say.
     pub lenses: Vec<Option<String>>,
+    /// Only the photos that probably name the wrong lens.
+    pub lens_doubted: bool,
     /// As [`one_case`] writes them.
     pub keywords: BTreeSet<String>,
     pub people: Vec<String>,
@@ -68,6 +72,7 @@ impl Filter {
             && (self.labels.is_empty() || self.labels.contains(&photo.said.label))
             && one_of(&self.cameras, photo.camera)
             && one_of(&self.lenses, photo.lens)
+            && (!self.lens_doubted || photo.lens_doubted)
             && (self.keywords.is_empty()
                 || photo
                     .said
@@ -112,6 +117,7 @@ mod tests {
             own_stars: 0,
             camera: None,
             lens: None,
+            lens_doubted: false,
             people: &[],
         }
     }
@@ -121,6 +127,23 @@ mod tests {
         let filter = Filter::default();
         assert!(filter.is_empty());
         assert!(filter.keeps(&told(&said(0, None))));
+    }
+
+    #[test]
+    fn photos_that_name_the_wrong_lens_can_be_asked_for() {
+        let nothing = said(0, None);
+        let doubted = Told {
+            lens_doubted: true,
+            ..told(&nothing)
+        };
+        let filter = Filter {
+            lens_doubted: true,
+            ..Filter::default()
+        };
+        assert!(!filter.is_empty());
+        assert!(filter.keeps(&doubted));
+        assert!(!filter.keeps(&told(&nothing)));
+        assert!(Filter::default().keeps(&doubted));
     }
 
     #[test]

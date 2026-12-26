@@ -572,13 +572,19 @@ pub enum Message {
         faces: Vec<rangee_core::library_db::FaceKey>,
         name: String,
     },
+    /// The user says a face is not the person it was proposed for.
+    FaceRefused {
+        face: rangee_core::library_db::FaceKey,
+        name: String,
+    },
     /// Shows the photo of the face the menu was opened on.
     FacesShowPhoto,
     /// Marks the photos of the selected faces to be moved to the trash.
     FacesMarkPhotos,
-    /// Small pictures of faces were read, for the `round`-th showing.
+    /// Small pictures of faces were read, for the `round`-th showing of a
+    /// page of faces, or with none for the panel beside the photos.
     FacePicturesLoaded {
-        round: u64,
+        round: Option<u64>,
         pictures: Vec<(
             rangee_core::library_db::FaceKey,
             Result<gtk::gdk::Texture, String>,

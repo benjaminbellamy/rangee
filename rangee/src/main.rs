@@ -5,6 +5,7 @@ mod compare;
 mod darktable;
 mod dashboard;
 mod empty_window;
+mod face_fields;
 mod faces_page;
 mod film_frames;
 mod filter_panel;

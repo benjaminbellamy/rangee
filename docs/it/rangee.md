@@ -712,6 +712,11 @@ Una riga apre una pagina con i volti:
 - Un clic destro su una riga della sezione Persone propone **Rinomina…**,
   **Unisci con…** e il resto per tutti i suoi volti.
 
+Lo fa anche la sezione Persone del pannello destro, per la foto selezionata:
+accanto a ogni volto trovato, scrivere il nome e premere Invio. I nomi già
+usati vengono proposti durante la digitazione; un nome vuoto lo toglie.
+Quando rangée crede di conoscere il volto, lo chiede.
+
 Ciò che si dice viene usato subito: ogni volto nominato o confermato
 migliora le proposte successive per quella persona.
 

@@ -176,11 +176,29 @@ msgstr "Spazio che si libera:"
 msgid "Name of the person"
 msgstr "Nome della persona"
 
-msgid "Type who this is, then press Enter: the faces shown take that name"
-msgstr "Digitare chi è, quindi premere Invio: i volti mostrati prendono questo nome"
+msgid "Type who this is, then press Enter; an empty name takes it away"
+msgstr "Scrivi chi è, poi premi Invio; un nome vuoto lo toglie"
 
 msgid "Save name"
 msgstr "Salva nome"
+
+msgid "Give this name to the face"
+msgstr "Dai questo nome al volto"
+
+msgid "Is it {}?"
+msgstr "È {}?"
+
+msgid "Yes, it is"
+msgstr "Sì, è lei"
+
+msgid "No, it is not"
+msgstr "No, non è lei"
+
+msgid "This face is not that person: the name will not be proposed again"
+msgstr "Questo volto non è di quella persona: il nome non verrà più proposto"
+
+msgid "Type who this is, then press Enter: the faces shown take that name"
+msgstr "Digitare chi è, quindi premere Invio: i volti mostrati prendono questo nome"
 
 msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
 msgstr "Assegna questo nome ai volti selezionati, o a tutti i volti della pagina se nessuno è selezionato"
@@ -191,14 +209,8 @@ msgstr "Foto"
 msgid "Show the photos of this person"
 msgstr "Mostra le foto di questa persona"
 
-msgid "Yes, it is"
-msgstr "Sì, è lei"
-
 msgid "The selected faces marked “?” are this person; all of them when none is selected"
 msgstr "I volti selezionati contrassegnati con «?» sono questa persona; tutti se nessuno è selezionato"
-
-msgid "No, it is not"
-msgstr "No, non è lei"
 
 msgid "The selected faces are not this person: they will not be proposed again"
 msgstr "I volti selezionati non sono questa persona: non verranno più proposti"
@@ -914,9 +926,6 @@ msgstr "la copia già presente sull'unità è danneggiata"
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "l'origine è in sola lettura (su una scheda, controllare il blocco di protezione)"
 
-msgid "faces"
-msgstr "volti"
-
 msgid "Card not checked"
 msgstr "Scheda non controllata"
 
@@ -1201,6 +1210,9 @@ msgstr "selezionate"
 
 msgid "Recording faces"
 msgstr "Registrazione dei volti"
+
+msgid "faces"
+msgstr "volti"
 
 msgid "Renaming a person"
 msgstr "Ridenominazione di una persona"

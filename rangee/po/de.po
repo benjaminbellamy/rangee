@@ -176,11 +176,29 @@ msgstr "Frei werdender Platz:"
 msgid "Name of the person"
 msgstr "Name der Person"
 
-msgid "Type who this is, then press Enter: the faces shown take that name"
-msgstr "Geben Sie ein, wer das ist, und drücken Sie die Eingabetaste: Die angezeigten Gesichter erhalten diesen Namen"
+msgid "Type who this is, then press Enter; an empty name takes it away"
+msgstr "Geben Sie ein, wer das ist, und drücken Sie die Eingabetaste; ein leerer Name nimmt ihn weg"
 
 msgid "Save name"
 msgstr "Namen speichern"
+
+msgid "Give this name to the face"
+msgstr "Dem Gesicht diesen Namen geben"
+
+msgid "Is it {}?"
+msgstr "Ist das {}?"
+
+msgid "Yes, it is"
+msgstr "Ja, das ist sie"
+
+msgid "No, it is not"
+msgstr "Nein, das ist sie nicht"
+
+msgid "This face is not that person: the name will not be proposed again"
+msgstr "Dieses Gesicht ist nicht diese Person: Der Name wird nicht mehr vorgeschlagen"
+
+msgid "Type who this is, then press Enter: the faces shown take that name"
+msgstr "Geben Sie ein, wer das ist, und drücken Sie die Eingabetaste: Die angezeigten Gesichter erhalten diesen Namen"
 
 msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
 msgstr "Diesen Namen den ausgewählten Gesichtern geben, oder allen Gesichtern der Seite, wenn keines ausgewählt ist"
@@ -191,14 +209,8 @@ msgstr "Fotos"
 msgid "Show the photos of this person"
 msgstr "Fotos dieser Person anzeigen"
 
-msgid "Yes, it is"
-msgstr "Ja, das ist sie"
-
 msgid "The selected faces marked “?” are this person; all of them when none is selected"
 msgstr "Die ausgewählten, mit „?“ markierten Gesichter sind diese Person; alle, wenn keines ausgewählt ist"
-
-msgid "No, it is not"
-msgstr "Nein, das ist sie nicht"
 
 msgid "The selected faces are not this person: they will not be proposed again"
 msgstr "Die ausgewählten Gesichter sind nicht diese Person: Sie werden nicht mehr vorgeschlagen"
@@ -914,9 +926,6 @@ msgstr "die bereits auf dem Laufwerk vorhandene Kopie ist beschädigt"
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "der Ursprung ist schreibgeschützt (bei einer Karte den Schreibschutzschalter prüfen)"
 
-msgid "faces"
-msgstr "Gesichter"
-
 msgid "Card not checked"
 msgstr "Karte nicht geprüft"
 
@@ -1201,6 +1210,9 @@ msgstr "ausgewählt"
 
 msgid "Recording faces"
 msgstr "Speichern der Gesichter"
+
+msgid "faces"
+msgstr "Gesichter"
 
 msgid "Renaming a person"
 msgstr "Umbenennen einer Person"

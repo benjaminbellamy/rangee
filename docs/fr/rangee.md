@@ -732,6 +732,11 @@ Une ligne ouvre une page avec les visages :
 - Un clic droit sur une ligne de la section Personnes propose **Renommer…**,
   **Fusionner avec…** et le reste pour tous ses visages.
 
+La partie Personnes du panneau de droite le fait aussi, pour la photo
+sélectionnée : à côté de chaque visage trouvé, tapez le nom et appuyez sur
+Entrée. Les noms déjà utilisés sont proposés pendant que vous tapez ; un nom
+vide le retire. Quand rangée pense connaître le visage, il pose la question.
+
 Ce que vous dites sert tout de suite : chaque visage nommé ou confirmé
 améliore les propositions suivantes pour cette personne.
 

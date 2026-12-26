@@ -170,10 +170,28 @@ msgstr ""
 msgid "Name of the person"
 msgstr ""
 
-msgid "Type who this is, then press Enter: the faces shown take that name"
+msgid "Type who this is, then press Enter; an empty name takes it away"
 msgstr ""
 
 msgid "Save name"
+msgstr ""
+
+msgid "Give this name to the face"
+msgstr ""
+
+msgid "Is it {}?"
+msgstr ""
+
+msgid "Yes, it is"
+msgstr ""
+
+msgid "No, it is not"
+msgstr ""
+
+msgid "This face is not that person: the name will not be proposed again"
+msgstr ""
+
+msgid "Type who this is, then press Enter: the faces shown take that name"
 msgstr ""
 
 msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
@@ -185,13 +203,7 @@ msgstr ""
 msgid "Show the photos of this person"
 msgstr ""
 
-msgid "Yes, it is"
-msgstr ""
-
 msgid "The selected faces marked “?” are this person; all of them when none is selected"
-msgstr ""
-
-msgid "No, it is not"
 msgstr ""
 
 msgid "The selected faces are not this person: they will not be proposed again"
@@ -908,9 +920,6 @@ msgstr ""
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr ""
 
-msgid "faces"
-msgstr ""
-
 msgid "Card not checked"
 msgstr ""
 
@@ -1194,6 +1203,9 @@ msgid "selected"
 msgstr ""
 
 msgid "Recording faces"
+msgstr ""
+
+msgid "faces"
 msgstr ""
 
 msgid "Renaming a person"

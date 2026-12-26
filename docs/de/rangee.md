@@ -744,6 +744,12 @@ Eine Zeile öffnet eine Seite mit den Gesichtern:
   **Umbenennen…**, **Zusammenführen mit…** und das Übrige für alle ihre
   Gesichter an.
 
+Der Abschnitt Personen der rechten Seitenleiste kann es auch, für das
+ausgewählte Foto: Geben Sie neben jedem gefundenen Gesicht den Namen ein und
+drücken Sie die Eingabetaste. Bereits verwendete Namen werden beim Tippen
+angeboten; ein leerer Name nimmt ihn weg. Glaubt rangée, das Gesicht zu
+kennen, fragt es nach.
+
 Was Sie sagen, wird sofort verwendet: Jedes benannte oder bestätigte
 Gesicht verbessert die nächsten Vorschläge für diese Person.
 

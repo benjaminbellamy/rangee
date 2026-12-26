@@ -669,6 +669,11 @@ A line opens a page with the faces:
 - A right click on a line of the People section offers **Rename…**,
   **Merge with…** and the rest for all its faces.
 
+The People section of the right panel does it too, for the photo selected:
+beside each face found, type the name and press Enter. The names you use
+already are offered as you type; an empty name takes it away. Where rangée
+thinks it knows the face, it asks.
+
 What you say is used at once: each face named or confirmed makes the next
 proposals for that person better.
 

@@ -46,6 +46,7 @@ use crate::bring_window;
 use crate::button_face::{self, FACES};
 use crate::dashboard::{self, Dashboard};
 use crate::empty_window;
+use crate::face_fields::FaceFields;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
 use crate::kept;
 use crate::keywords;
@@ -2709,6 +2710,8 @@ pub struct Ui {
     /// The sections of the panel as it is filled now, by their keys: what
     /// folds, and what holds their lines.
     info_sections: RefCell<HashMap<&'static str, (gtk::Expander, gtk::Box)>>,
+    /// The faces of the photo the panel is about.
+    face_fields: RefCell<Option<FaceFields>>,
     viewer: gtk::Overlay,
     /// How much the photo of the viewer is enlarged.
     zoom: Rc<crate::zoom::Zoom>,
@@ -4215,7 +4218,7 @@ fn shown_new_first(new: usize, known: usize, room: i32) -> Vec<usize> {
 /// The album names to offer for what is typed: those that hold it, whatever
 /// the case, a few at most. Nothing typed, or a name typed in full, offers
 /// nothing.
-fn matching_albums(names: &[String], typed: &str) -> Vec<String> {
+pub fn names_holding(names: &[String], typed: &str) -> Vec<String> {
     if typed.is_empty() {
         return Vec::new();
     }
@@ -7831,6 +7834,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         info_lines,
         info_map,
         info_sections: RefCell::new(HashMap::new()),
+        face_fields: RefCell::default(),
         viewer,
         zoom,
         compare,
@@ -9084,6 +9088,9 @@ impl Ui {
             Message::FacesNamed { faces, name } => {
                 self.say_of_faces(faces, SaidOfFace::Is(name), None);
             }
+            Message::FaceRefused { face, name } => {
+                self.say_of_faces(vec![face], SaidOfFace::IsNot(name), None);
+            }
             Message::FacesShowPhoto => {
                 if let Some(face) = self.faces_page.clicked() {
                     let (album, stem, _) = face.key;
@@ -9099,9 +9106,14 @@ impl Ui {
             }
             Message::FacesMarkPhotos => self.mark_photos_of_faces(),
             Message::FacePicturesLoaded { round, pictures } => {
-                if round == self.faces_round.get() {
+                if round.is_none_or(|round| round == self.faces_round.get()) {
                     for (key, picture) in pictures {
                         match picture {
+                            Ok(picture) if round.is_none() => {
+                                if let Some(fields) = self.face_fields.borrow().as_ref() {
+                                    fields.set_picture(&key, &picture);
+                                }
+                            }
                             Ok(picture) => {
                                 self.faces_page.set_picture(&key, &picture);
                                 self.people_page.set_picture(&key, &picture);
@@ -9121,6 +9133,9 @@ impl Ui {
                 let on_people = *self.state.borrow().history.current() == Place::People;
                 if on_people || self.faces_shown().is_some() {
                     self.show_current();
+                } else {
+                    self.read_said();
+                    self.fill_info();
                 }
             }
             Message::Process => {
@@ -12258,6 +12273,32 @@ impl Ui {
     /// Writes what is known of the selected photo in the panel beside the
     /// photos, if it is shown: first what rangée recorded, then what the
     /// camera wrote, once read from the file.
+    /// The faces of a photo in the panel, each with a field for its name.
+    fn fill_faces(&self, photo: &PhotoRow, before: Option<&FaceFields>) {
+        let (faces, names) = {
+            let state = self.state.borrow();
+            let Some(library) = state.library.as_ref() else {
+                return;
+            };
+            let faces = self.checked(library.faces_of_photo(&photo.album, &photo.stem));
+            if faces.is_empty() {
+                return;
+            }
+            let named = self.checked(library.people()).named;
+            let names = named.into_iter().map(|person| person.name).collect();
+            (faces, names)
+        };
+        let fields = FaceFields::new(&self.sender, faces, names, before);
+        self.info_section("people").append(&fields.root);
+        let wanted = fields.without_picture();
+        if let Some(root) = self.library_root()
+            && !wanted.is_empty()
+        {
+            tasks::spawn_load_face_pictures(self.sender.clone(), None, root, wanted);
+        }
+        self.face_fields.replace(Some(fields));
+    }
+
     fn fill_info(&self) {
         if !self.info_button.is_active() {
             return;
@@ -12269,6 +12310,9 @@ impl Ui {
         {
             holder.remove(map.widget());
         }
+        // Asked before the fields go: a name may be being typed.
+        let faces_before = self.face_fields.take();
+        let typing = faces_before.as_ref().and_then(FaceFields::typing);
         clear(&self.info_lines);
         self.info_sections.borrow_mut().clear();
         let rows = selected_rows(&self.photo_selection);
@@ -12302,6 +12346,10 @@ impl Ui {
         self.fill_annotations();
         if let [row] = rows.as_slice() {
             self.fill_quality(&row.borrow::<ListedPhoto>().photo);
+            self.fill_faces(&row.borrow::<ListedPhoto>().photo, faces_before.as_ref());
+            if let (Some(typing), Some(fields)) = (typing, self.face_fields.borrow().as_ref()) {
+                fields.type_on(&typing);
+            }
         }
         let (worked_out, waiting) = self.work_lines(&rows);
         let recorded: Vec<_> = rows
@@ -12499,7 +12547,8 @@ impl Ui {
             &tr("Face"),
             &face.map_or(Shared::Differ, Shared::Same),
         ));
-        if said.iter().any(|said| !said.people.is_empty()) {
+        // Of one photo, the fields of its faces tell it.
+        if photos.len() > 1 && said.iter().any(|said| !said.people.is_empty()) {
             self.info_section("people").append(&info_line(
                 &tr("People"),
                 &shared(|said| said.people.join(", ")),
@@ -13032,7 +13081,7 @@ impl Ui {
                     if let Some(root) = self.library_root() {
                         tasks::spawn_load_face_pictures(
                             self.sender.clone(),
-                            round,
+                            Some(round),
                             root,
                             people.iter().map(|(_, face, ..)| face.clone()).collect(),
                         );
@@ -13057,7 +13106,7 @@ impl Ui {
                     if let Some(root) = self.library_root() {
                         tasks::spawn_load_face_pictures(
                             self.sender.clone(),
-                            round,
+                            Some(round),
                             root,
                             faces.iter().map(|face| face.key.clone()).collect(),
                         );
@@ -14307,6 +14356,18 @@ impl Ui {
         );
     }
 
+    /// Reads what is said of the photos of the drive.
+    fn read_said(&self) {
+        let annotated = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.annotated()),
+            None => Vec::new(),
+        };
+        *self.said.borrow_mut() = annotated
+            .into_iter()
+            .map(|(album, stem, said)| ((album, stem.to_lowercase()), said))
+            .collect();
+    }
+
     fn fill_listed(&self, title: &str, mut photos: Vec<ListedPhoto>) {
         let by_day = photos.iter().any(|listed| listed.day.is_some());
         let all = photos.len();
@@ -14322,14 +14383,7 @@ impl Ui {
         // each album is read when the grid comes to show one of its photos.
         self.photo_round.fetch_add(1, Ordering::Relaxed);
         self.pictures.borrow_mut().clear();
-        let annotated = match self.state.borrow().library.as_ref() {
-            Some(library) => self.checked(library.annotated()),
-            None => Vec::new(),
-        };
-        *self.said.borrow_mut() = annotated
-            .into_iter()
-            .map(|(album, stem, said)| ((album, stem.to_lowercase()), said))
-            .collect();
+        self.read_said();
         let own_stars = match self.state.borrow().library.as_ref() {
             Some(library) => self.checked(library.automatic_stars()),
             None => Vec::new(),
@@ -16504,7 +16558,7 @@ impl Ui {
             .collect();
         names.sort_by_key(|name| name.to_lowercase());
         names.dedup();
-        let names = matching_albums(&names, &typed);
+        let names = names_holding(&names, &typed);
         clear(&self.import.album_choices);
         if names.is_empty()
             || !self.import.brush_name.has_focus()
@@ -18037,12 +18091,12 @@ mod tests {
         let names: Vec<String> = ["Concert Paris", "Salon", "Salon du livre"]
             .map(str::to_string)
             .into();
-        assert_eq!(matching_albums(&names, "sal"), ["Salon", "Salon du livre"]);
-        assert_eq!(matching_albums(&names, "paris"), ["Concert Paris"]);
+        assert_eq!(names_holding(&names, "sal"), ["Salon", "Salon du livre"]);
+        assert_eq!(names_holding(&names, "paris"), ["Concert Paris"]);
         // A name typed in full is not offered again, only longer ones.
-        assert_eq!(matching_albums(&names, "salon"), ["Salon du livre"]);
-        assert!(matching_albums(&names, "").is_empty());
-        assert!(matching_albums(&names, "zoo").is_empty());
+        assert_eq!(names_holding(&names, "salon"), ["Salon du livre"]);
+        assert!(names_holding(&names, "").is_empty());
+        assert!(names_holding(&names, "zoo").is_empty());
     }
 
     #[test]

@@ -729,6 +729,11 @@ Een regel opent een pagina met de gezichten:
 - Een rechterklik op een regel van de sectie Personen biedt **Hernoemen…**,
   **Samenvoegen met…** en de rest aan voor alle gezichten ervan.
 
+Het deel Personen van het rechterpaneel doet het ook, voor de geselecteerde
+foto: typ naast elk gevonden gezicht de naam en druk op Enter. Namen die u
+al gebruikt worden tijdens het typen aangeboden; een lege naam haalt hem
+weg. Als rangée het gezicht denkt te kennen, vraagt het dat.
+
 Wat u zegt wordt meteen gebruikt: elk gezicht dat u een naam geeft of
 bevestigt, maakt de volgende voorstellen voor die persoon beter.
 

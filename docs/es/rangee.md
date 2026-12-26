@@ -716,6 +716,11 @@ Una línea abre una página con las caras:
 - Un clic derecho en una línea de la sección Personas ofrece
   **Renombrar…**, **Fusionar con…** y lo demás para todas sus caras.
 
+La sección Personas del panel derecho también lo hace, para la foto
+seleccionada: junto a cada cara encontrada, escribe el nombre y pulsa Intro.
+Los nombres que ya usas se ofrecen mientras escribes; un nombre vacío lo
+quita. Cuando rangée cree conocer la cara, lo pregunta.
+
 Lo que dices se usa de inmediato: cada cara nombrada o confirmada mejora
 las siguientes propuestas para esa persona.
 

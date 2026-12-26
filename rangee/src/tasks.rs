@@ -1040,7 +1040,7 @@ pub fn spawn_job(
 /// Reads the small pictures of faces of a drive, album by album.
 pub fn spawn_load_face_pictures(
     sender: Sender<Message>,
-    round: u64,
+    round: Option<u64>,
     root: PathBuf,
     faces: Vec<FaceKey>,
 ) {
@@ -2372,7 +2372,14 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         });
                     // Not `finish`: the photos themselves did not change.
                     let (summary, failed, go) = match written {
-                        Ok(()) => (format!("{faces_done} {}", tr("faces")), false, go),
+                        Ok(()) => (
+                            format!(
+                                "{faces_done} {}",
+                                ngettext("face", "faces", faces_done as u32)
+                            ),
+                            false,
+                            go,
+                        ),
                         Err(error) => (error.to_string(), true, None),
                     };
                     post(&sender, Message::Log(summary.clone()));

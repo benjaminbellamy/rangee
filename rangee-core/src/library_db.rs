@@ -645,6 +645,16 @@ pub struct ListedFace {
     pub maybe: bool,
 }
 
+/// A face of a photo, as the photo itself is looked at.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhotoFace {
+    pub key: FaceKey,
+    /// Who it is, or may be; empty when nobody named it.
+    pub person: String,
+    /// Whether it only may be that person.
+    pub maybe: bool,
+}
+
 pub struct Library {
     conn: Connection,
     root: PathBuf,
@@ -2785,6 +2795,30 @@ impl Library {
                         Ok(ListedFace {
                             key: (row.get(0)?, row.get(1)?, row.get::<_, i64>(2)? as usize),
                             maybe: row.get(3)?,
+                        })
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// The faces of a photo but those set aside, in the order they are kept.
+    pub fn faces_of_photo(&self, album: &str, stem: &str) -> Result<Vec<PhotoFace>> {
+        self.conn
+            .prepare(
+                "SELECT f.rank, f.who, f.standing = 'maybe'
+                 FROM faces f JOIN albums a ON a.id = f.album_id
+                 WHERE a.path = ?1 AND f.stem = ?2 AND f.standing <> 'ignored'
+                 ORDER BY f.rank",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([album, stem], |row| {
+                        let rank = row.get::<_, i64>(0)? as usize;
+                        Ok(PhotoFace {
+                            key: (album.to_string(), stem.to_string(), rank),
+                            person: row.get(1)?,
+                            maybe: row.get(2)?,
                         })
                     })
                     .and_then(|rows| rows.collect())

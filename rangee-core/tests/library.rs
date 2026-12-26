@@ -2754,6 +2754,22 @@ fn faces_are_grouped_named_and_corrected_across_albums() {
     assert_eq!(hers.len(), 2);
     assert_eq!((hers[0].maybe, hers[1].maybe), (false, true));
     assert_eq!(hers[1].key, keys[1]);
+    // The same, asked of the photos themselves.
+    let on_photo = |library: &Library, face: &FaceKey| -> Vec<(String, bool)> {
+        library
+            .faces_of_photo(&face.0, &face.1)
+            .unwrap()
+            .into_iter()
+            .map(|face| (face.person, face.maybe))
+            .collect()
+    };
+    assert_eq!(on_photo(&library, &keys[0]), [("Sarah".to_string(), false)]);
+    let mut together = on_photo(&library, &keys[1]);
+    together.sort();
+    assert_eq!(
+        together,
+        [(String::new(), false), ("Sarah".to_string(), true)]
+    );
     let named = |library: &Library| library.people().unwrap().named;
     assert_eq!(
         named(&library),

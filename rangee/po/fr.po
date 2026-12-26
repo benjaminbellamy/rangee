@@ -176,11 +176,29 @@ msgstr "Place libérée :"
 msgid "Name of the person"
 msgstr "Nom de la personne"
 
-msgid "Type who this is, then press Enter: the faces shown take that name"
-msgstr "Tapez de qui il s’agit, puis appuyez sur Entrée : les visages affichés prennent ce nom"
+msgid "Type who this is, then press Enter; an empty name takes it away"
+msgstr "Tapez de qui il s’agit, puis appuyez sur Entrée ; un nom vide le retire"
 
 msgid "Save name"
 msgstr "Enregistrer le nom"
+
+msgid "Give this name to the face"
+msgstr "Donner ce nom au visage"
+
+msgid "Is it {}?"
+msgstr "Est-ce {} ?"
+
+msgid "Yes, it is"
+msgstr "Oui, c’est elle"
+
+msgid "No, it is not"
+msgstr "Non, ce n’est pas elle"
+
+msgid "This face is not that person: the name will not be proposed again"
+msgstr "Ce visage n’est pas cette personne : le nom ne sera plus proposé"
+
+msgid "Type who this is, then press Enter: the faces shown take that name"
+msgstr "Tapez de qui il s’agit, puis appuyez sur Entrée : les visages affichés prennent ce nom"
 
 msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
 msgstr "Donner ce nom aux visages sélectionnés, ou à tous les visages de la page si aucun n’est sélectionné"
@@ -191,14 +209,8 @@ msgstr "Photos"
 msgid "Show the photos of this person"
 msgstr "Afficher les photos de cette personne"
 
-msgid "Yes, it is"
-msgstr "Oui, c’est elle"
-
 msgid "The selected faces marked “?” are this person; all of them when none is selected"
 msgstr "Les visages sélectionnés marqués « ? » sont cette personne ; tous si aucun n’est sélectionné"
-
-msgid "No, it is not"
-msgstr "Non, ce n’est pas elle"
 
 msgid "The selected faces are not this person: they will not be proposed again"
 msgstr "Les visages sélectionnés ne sont pas cette personne : ils ne seront plus proposés"
@@ -914,9 +926,6 @@ msgstr "la copie déjà sur le disque est endommagée"
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "l’origine est en lecture seule (sur une carte, vérifiez le verrou)"
 
-msgid "faces"
-msgstr "visages"
-
 msgid "Card not checked"
 msgstr "Carte non contrôlée"
 
@@ -1201,6 +1210,9 @@ msgstr "sélectionnées"
 
 msgid "Recording faces"
 msgstr "Enregistrement des visages"
+
+msgid "faces"
+msgstr "visages"
 
 msgid "Renaming a person"
 msgstr "Renommage d’une personne"

@@ -176,11 +176,29 @@ msgstr "Ruimte die vrijkomt:"
 msgid "Name of the person"
 msgstr "Naam van de persoon"
 
-msgid "Type who this is, then press Enter: the faces shown take that name"
-msgstr "Typ wie dit is en druk op Enter: de getoonde gezichten krijgen die naam"
+msgid "Type who this is, then press Enter; an empty name takes it away"
+msgstr "Typ wie dit is en druk op Enter; een lege naam haalt hem weg"
 
 msgid "Save name"
 msgstr "Naam opslaan"
+
+msgid "Give this name to the face"
+msgstr "Het gezicht deze naam geven"
+
+msgid "Is it {}?"
+msgstr "Is dit {}?"
+
+msgid "Yes, it is"
+msgstr "Ja, dat klopt"
+
+msgid "No, it is not"
+msgstr "Nee, dat klopt niet"
+
+msgid "This face is not that person: the name will not be proposed again"
+msgstr "Dit gezicht is niet die persoon: de naam wordt niet meer voorgesteld"
+
+msgid "Type who this is, then press Enter: the faces shown take that name"
+msgstr "Typ wie dit is en druk op Enter: de getoonde gezichten krijgen die naam"
 
 msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
 msgstr "Deze naam geven aan de geselecteerde gezichten, of aan alle gezichten op de pagina als er geen is geselecteerd"
@@ -191,14 +209,8 @@ msgstr "Foto’s"
 msgid "Show the photos of this person"
 msgstr "De foto’s van deze persoon tonen"
 
-msgid "Yes, it is"
-msgstr "Ja, dat klopt"
-
 msgid "The selected faces marked “?” are this person; all of them when none is selected"
 msgstr "De geselecteerde gezichten met “?” zijn deze persoon; allemaal als er geen is geselecteerd"
-
-msgid "No, it is not"
-msgstr "Nee, dat klopt niet"
 
 msgid "The selected faces are not this person: they will not be proposed again"
 msgstr "De geselecteerde gezichten zijn niet deze persoon: ze worden niet opnieuw voorgesteld"
@@ -914,9 +926,6 @@ msgstr "de kopie die al op de schijf staat is beschadigd"
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "de bron is alleen-lezen (controleer bij een kaart het schrijfbeveiligingsschuifje)"
 
-msgid "faces"
-msgstr "gezichten"
-
 msgid "Card not checked"
 msgstr "Kaart niet gecontroleerd"
 
@@ -1201,6 +1210,9 @@ msgstr "geselecteerd"
 
 msgid "Recording faces"
 msgstr "Gezichten vastleggen"
+
+msgid "faces"
+msgstr "gezichten"
 
 msgid "Renaming a person"
 msgstr "Een persoon hernoemen"

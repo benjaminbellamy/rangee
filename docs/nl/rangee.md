@@ -577,6 +577,9 @@ Vergelijken ze samen.
   foto die u bedient. Zet het uit om er één apart te bedienen.
 - Een klik kiest een foto, wat aan het kader te zien is: sterren, labels
   en Delete werken op die foto.
+- De schermknop rechtsboven op de foto onder de aanwijzer toont die foto
+  alleen op het hele scherm. De pijlen gaan daar langs de vergeleken foto’s;
+  F11 of Esc gaat terug naar de vergelijking.
 - Esc gaat terug naar de lijst.
 
 ### Weggooien, in twee stappen

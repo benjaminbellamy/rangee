@@ -654,6 +654,9 @@ pub enum Message {
     /// Makes one of the photos compared, told by its place, the one the
     /// keys act on.
     CompareChoose(usize),
+    /// Shows one of the photos compared, told by its place, alone on the
+    /// whole screen; leaving it comes back to the comparison.
+    CompareAlone(usize),
     /// Goes back from the photos compared to the list.
     CloseCompare,
     /// Whether, of the photos that look alike, only the best is shown.

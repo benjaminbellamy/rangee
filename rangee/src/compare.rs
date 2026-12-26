@@ -60,6 +60,23 @@ pub struct Pane {
     zoom: Rc<Zoom>,
 }
 
+/// Shows a button only while the pointer is on the photo it lies over.
+pub fn show_under_pointer(photo: &gtk::Overlay, button: &gtk::Button) {
+    let pointer = gtk::EventControllerMotion::new();
+    pointer
+        .bind_property("contains-pointer", button, "visible")
+        .sync_create()
+        .build();
+    photo.add_controller(pointer);
+}
+
+/// The place `step` away from `place` among `count`, if there is one.
+fn beside(place: usize, step: i32, count: usize) -> Option<usize> {
+    place
+        .checked_add_signed(step as isize)
+        .filter(|place| *place < count)
+}
+
 pub struct Compare {
     /// The whole view: this goes in the window.
     pub root: gtk::Box,
@@ -196,6 +213,18 @@ impl Compare {
             trash.set_can_target(false);
             trash.set_visible(false);
             frame.add_overlay(&trash);
+            let whole_screen = gtk::Button::from_icon_name("view-fullscreen-symbolic");
+            whole_screen.add_css_class("osd");
+            whole_screen.add_css_class("circular");
+            whole_screen.set_tooltip_text(Some(&tr("This photo on the full screen")));
+            whole_screen.set_halign(gtk::Align::End);
+            whole_screen.set_valign(gtk::Align::Start);
+            whole_screen.set_margin_top(12);
+            whole_screen.set_margin_end(12);
+            let alone = self.sender.clone();
+            whole_screen.connect_clicked(move |_| post(&alone, Message::CompareAlone(index)));
+            frame.add_overlay(&whole_screen);
+            show_under_pointer(&frame, &whole_screen);
             // A click chooses the photo; it is left to the dragging too.
             let click = gtk::GestureClick::new();
             let chosen = self.sender.clone();
@@ -270,6 +299,12 @@ impl Compare {
             .map(|pane| pane.key.clone())
     }
 
+    /// The place of the photo so many steps from the chosen one; `None`
+    /// past the first and the last.
+    pub fn beside_chosen(&self, step: i32) -> Option<usize> {
+        beside(self.chosen.get(), step, self.panes.borrow().len())
+    }
+
     /// Calls `each` with every photo shown.
     pub fn for_each_pane(&self, mut each: impl FnMut(&Pane)) {
         for pane in self.panes.borrow().iter() {
@@ -302,6 +337,14 @@ mod tests {
     fn photos_are_laid_out_in_as_many_rows_as_columns_or_one_less() {
         let across: Vec<usize> = (1..=16).map(columns).collect();
         assert_eq!(across, [1, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4]);
+    }
+
+    #[test]
+    fn going_from_photo_to_photo_stops_at_the_first_and_the_last() {
+        assert_eq!(beside(0, 1, 3), Some(1));
+        assert_eq!(beside(2, -1, 3), Some(1));
+        assert_eq!(beside(0, -1, 3), None);
+        assert_eq!(beside(2, 1, 3), None);
     }
 
     #[test]

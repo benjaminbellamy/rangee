@@ -531,6 +531,9 @@ together.
   on. Switch it off to handle one alone.
 - A click chooses a photo, shown by its frame: stars, labels and Delete
   act on it.
+- The screen button at the top right of the photo under the pointer shows
+  that photo alone on the whole screen. There the arrows go through the
+  photos compared; F11 or Escape comes back to the comparison.
 - Escape goes back to the list.
 
 ### Throwing away, in two steps

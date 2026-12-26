@@ -50,6 +50,9 @@ msgstr ""
 msgid "Leave the comparison and show the list of photos again"
 msgstr ""
 
+msgid "This photo on the full screen"
+msgstr ""
+
 msgid "no photo known yet"
 msgstr ""
 

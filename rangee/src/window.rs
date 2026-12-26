@@ -2693,6 +2693,9 @@ pub struct Ui {
     around_photo: Vec<gtk::Widget>,
     /// Those of them hidden now, to be shown again.
     hidden_around: RefCell<Vec<gtk::Widget>>,
+    /// The photo on the whole screen is one of those compared, shown again
+    /// once it is left.
+    from_comparison: Cell<bool>,
     /// The table of the lenses in the settings.
     lens_lines: gtk::Box,
     /// What a copied image weighs, in the settings, and which choice is being
@@ -5650,12 +5653,7 @@ fn photo_cells(
         });
         frame.add_overlay(&tick);
         // Seen only on the photo under the pointer.
-        let pointer = gtk::EventControllerMotion::new();
-        pointer
-            .bind_property("contains-pointer", &whole_screen, "visible")
-            .sync_create()
-            .build();
-        frame.add_controller(pointer);
+        crate::compare::show_under_pointer(&frame, &whole_screen);
         let note = gtk::Label::new(None);
         note.set_ellipsize(gtk::pango::EllipsizeMode::End);
         note.add_css_class("caption");
@@ -6510,7 +6508,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     viewer_stack.add_named(&zoom.scroller, Some("photo"));
     viewer_stack.add_named(&film, Some("film"));
     viewer.set_child(Some(&viewer_stack));
-    let viewer_buttons: [(&str, String, gtk::Align, gtk::Align, MessageMaker); 4] = [
+    let viewer_buttons: [(&str, String, gtk::Align, gtk::Align, MessageMaker); 3] = [
         (
             "go-previous-symbolic",
             tr("Previous photo (Left)"),
@@ -6532,13 +6530,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             gtk::Align::Start,
             || Message::CloseViewer,
         ),
-        (
-            "view-fullscreen-symbolic",
-            tr("Full screen (F11)"),
-            gtk::Align::End,
-            gtk::Align::End,
-            || Message::ToggleFullScreen,
-        ),
     ];
     // What is hidden on the whole screen, beside the photo.
     let mut around_photo: Vec<gtk::Widget> = Vec::new();
@@ -6556,6 +6547,27 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         viewer.add_overlay(&button);
         around_photo.push(button.upcast());
     }
+    // As on the photos of the list: at the top right, under the pointer.
+    // Its box is what the whole screen hides: the pointer rules the button.
+    let whole_screen = icon_button(
+        &sender,
+        "view-fullscreen-symbolic",
+        tr("Full screen (F11)"),
+        || Message::ToggleFullScreen,
+    );
+    whole_screen.remove_css_class("flat");
+    whole_screen.add_css_class("osd");
+    whole_screen.add_css_class("circular");
+    let corner = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    corner.set_halign(gtk::Align::End);
+    corner.set_valign(gtk::Align::Start);
+    corner.set_margin_top(12);
+    // Beside the button that closes the photo.
+    corner.set_margin_end(56);
+    corner.append(&whole_screen);
+    viewer.add_overlay(&corner);
+    crate::compare::show_under_pointer(&viewer, &whole_screen);
+    around_photo.push(corner.upcast());
     let viewer_keys = gtk::EventControllerKey::new();
     let pressed = sender.clone();
     viewer_keys.connect_key_pressed(move |_, key, _, _| {
@@ -7814,6 +7826,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         info_panel,
         around_photo,
         hidden_around: RefCell::default(),
+        from_comparison: Cell::default(),
         lens_lines,
         copy_weight,
         weighing: Arc::default(),
@@ -8919,6 +8932,11 @@ impl Ui {
                 Ok(None) => self.say(&format!("{text}: {}", tr("no place found by that name"))),
                 Err(error) => self.say(&error),
             },
+            Message::ViewerMove(step) if self.from_comparison.get() => {
+                if let Some(place) = self.compare.beside_chosen(step) {
+                    self.choose_compared(place);
+                }
+            }
             Message::ViewerMove(step) => {
                 let shown = first_selected(&self.photo_selection).unwrap_or(0);
                 let target = i64::from(shown) + i64::from(step);
@@ -9293,9 +9311,15 @@ impl Ui {
                     }
                 }
             }
-            Message::CompareChoose(index) => {
-                self.compare.choose(index);
-                self.select_only(&self.compare.chosen_key().into_iter().collect::<Vec<_>>());
+            Message::CompareChoose(index) => self.choose_compared(index),
+            Message::CompareAlone(index) => {
+                self.choose_compared(index);
+                if let Some(path) = self.selected_file(OpenWith::Here) {
+                    self.from_comparison.set(true);
+                    self.state.borrow_mut().version = 0;
+                    self.view_version(path);
+                    self.window.fullscreen();
+                }
             }
             Message::CloseCompare => self.close_compare(),
             Message::SelectNone => {
@@ -17440,12 +17464,23 @@ impl Ui {
         self.photo_grid.grab_focus();
     }
 
+    /// Makes one of the photos compared the chosen and only selected one.
+    fn choose_compared(&self, place: usize) {
+        self.compare.choose(place);
+        self.select_only(&self.compare.chosen_key().into_iter().collect::<Vec<_>>());
+    }
+
     fn close_viewer(&self) {
+        self.from_comparison.set(false);
+        self.compare.clear();
+        self.photo_stack.set_visible_child_name("list");
+        self.empty_viewer();
+    }
+
+    fn empty_viewer(&self) {
         self.state.borrow_mut().viewing = None;
         self.read_ahead.forget();
         self.viewer_reading.set_visible(false);
-        self.compare.clear();
-        self.photo_stack.set_visible_child_name("list");
         // A decoded photo is large: it is not kept once out of sight. A
         // film stops with it.
         self.picture.set_paintable(gdk::Paintable::NONE);
@@ -17468,6 +17503,12 @@ impl Ui {
             self.viewer.remove_css_class("rated");
             for widget in hidden.drain(..) {
                 widget.set_visible(true);
+            }
+            if self.from_comparison.replace(false) {
+                self.photo_stack.set_visible_child_name("compare");
+                self.empty_viewer();
+                self.show_compared();
+                self.compare.root.grab_focus();
             }
         }
         if self.viewer_shown() {

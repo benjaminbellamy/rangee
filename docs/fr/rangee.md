@@ -580,6 +580,9 @@ ensemble.
   seule.
 - Un clic choisit une photo, signalée par son cadre : les étoiles, les
   étiquettes et Suppr agissent sur elle.
+- Le bouton d’écran en haut à droite de la photo sous le pointeur montre
+  cette photo seule sur tout l’écran. Les flèches y parcourent les photos
+  comparées ; F11 ou Échap revient à la comparaison.
 - Échap revient à la liste.
 
 ### Jeter, en deux temps

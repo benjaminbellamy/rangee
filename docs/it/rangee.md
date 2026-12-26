@@ -569,6 +569,9 @@ mostra insieme.
   quella su cui si agisce. Disattivarlo per manovrarne una da sola.
 - Un clic sceglie una foto, indicata dalla sua cornice: stelle, etichette
   e Canc agiscono su di essa.
+- Il pulsante dello schermo in alto a destra sulla foto sotto il puntatore
+  mostra quella foto da sola a tutto schermo. Lì le frecce scorrono le foto
+  confrontate; F11 o Esc riporta al confronto.
 - Esc torna all'elenco.
 
 ### Buttare via, in due passaggi

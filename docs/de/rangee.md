@@ -593,6 +593,9 @@ Vergleichen sie zusammen.
   bewegen.
 - Ein Klick wählt ein Foto, erkennbar an seinem Rahmen: Sterne,
   Markierungen und Entf wirken auf dieses Foto.
+- Die Bildschirm-Schaltfläche oben rechts auf dem Foto unter dem Mauszeiger
+  zeigt dieses Foto allein auf dem ganzen Bildschirm. Die Pfeile gehen dort
+  durch die verglichenen Fotos; F11 oder Esc führt zum Vergleich zurück.
 - Esc führt zurück zur Liste.
 
 ### Wegwerfen, in zwei Schritten

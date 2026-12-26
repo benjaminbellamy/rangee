@@ -56,6 +56,9 @@ msgstr "Weer hele foto’s (*)"
 msgid "Leave the comparison and show the list of photos again"
 msgstr "De vergelijking verlaten en de lijst met foto’s weer tonen"
 
+msgid "This photo on the full screen"
+msgstr "Deze foto op het hele scherm"
+
 msgid "no photo known yet"
 msgstr "nog geen foto bekend"
 

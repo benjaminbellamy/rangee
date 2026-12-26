@@ -566,6 +566,9 @@ muestra juntas.
   aquella sobre la que actúas. Desactívalo para manejar una sola.
 - Un clic elige una foto, que se distingue por su marco: las estrellas,
   las etiquetas y Supr actúan sobre ella.
+- El botón de pantalla arriba a la derecha de la foto que está bajo el
+  puntero muestra esa foto sola en toda la pantalla. Ahí las flechas
+  recorren las fotos comparadas; F11 o Esc vuelve a la comparación.
 - Esc vuelve a la lista.
 
 ### Desechar, en dos pasos

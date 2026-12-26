@@ -56,6 +56,9 @@ msgstr "Di nuovo foto intere (*)"
 msgid "Leave the comparison and show the list of photos again"
 msgstr "Esce dal confronto e mostra di nuovo l'elenco delle foto"
 
+msgid "This photo on the full screen"
+msgstr "Questa foto a tutto schermo"
+
 msgid "no photo known yet"
 msgstr "nessuna foto conosciuta per ora"
 

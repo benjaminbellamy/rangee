@@ -628,11 +628,11 @@ Vergleichen sie zusammen.
 
 ### Wegwerfen, in zwei Schritten
 
-1. Entf oder die Rücktaste **markiert** die ausgewählten Fotos: ein roter
-   Rahmen und ein Papierkorbsymbol. Dieselbe Taste nimmt die Markierung
-   wieder weg. Die Schaltfläche **Für den Papierkorb markieren** tut dies
-   auch und heißt bei schon markierten Fotos **Markierung aufheben**. Sie
-   bleiben ausgegraut an ihrem Platz.
+1. Entf oder die Rücktaste **markiert** die ausgewählten Fotos: ein
+   gestrichelter roter Rahmen und ein Papierkorbsymbol. Dieselbe Taste nimmt
+   die Markierung wieder weg. Die Schaltfläche **Für den Papierkorb
+   markieren** tut dies auch und heißt bei schon markierten Fotos
+   **Markierung aufheben**. Sie bleiben ausgegraut an ihrem Platz.
 2. **In den Papierkorb verschieben** verschiebt alle markierten Fotos,
    jedes mit allen seinen Dateien, in den Papierkorb ihres Albums. **Alle
    Markierungen aufheben** nimmt stattdessen jede Markierung weg.

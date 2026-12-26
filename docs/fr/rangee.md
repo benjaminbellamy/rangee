@@ -614,9 +614,10 @@ ensemble.
 ### Jeter, en deux temps
 
 1. Suppr ou Retour arrière **marque** les photos sélectionnées : un cadre
-   rouge et une icône de corbeille. La même touche enlève la marque. Le
-   bouton **Marquer pour la corbeille** le fait aussi, et dit **Démarquer**
-   pour des photos déjà marquées. Elles restent à leur place, grisées.
+   rouge en tirets et une icône de corbeille. La même touche enlève la
+   marque. Le bouton **Marquer pour la corbeille** le fait aussi, et dit
+   **Démarquer** pour des photos déjà marquées. Elles restent à leur place,
+   grisées.
 2. **Mettre à la corbeille** déplace toutes les photos marquées, chacune
    avec tous ses fichiers, dans la corbeille de leur album. **Tout
    démarquer** enlève au contraire toutes les marques.

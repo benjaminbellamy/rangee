@@ -610,11 +610,11 @@ Vergelijken ze samen.
 
 ### Weggooien, in twee stappen
 
-1. Delete of Backspace **markeert** de geselecteerde foto’s: een rood kader
-   en een prullenbakpictogram. Dezelfde toets heft de markering op. De knop
-   **Markeren voor de prullenbak** doet dit ook, en heet **Markering
-   weghalen** bij foto’s die al gemarkeerd zijn. Ze blijven op hun plaats,
-   vervaagd.
+1. Delete of Backspace **markeert** de geselecteerde foto’s: een rood
+   streepjeskader en een prullenbakpictogram. Dezelfde toets heft de
+   markering op. De knop **Markeren voor de prullenbak** doet dit ook, en
+   heet **Markering weghalen** bij foto’s die al gemarkeerd zijn. Ze blijven
+   op hun plaats, vervaagd.
 2. **Naar prullenbak verplaatsen** verplaatst alle gemarkeerde foto’s, elk
    met al haar bestanden, naar de prullenbak van hun album. **Alle
    markeringen opheffen** haalt juist elke markering weg.

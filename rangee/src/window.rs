@@ -416,8 +416,9 @@ button.text-button, button.faced, dropdown > button, menubutton > button { paddi
 .thumb-frame.marked .trash-mark { opacity: 1; }
 .compare-pane { background-color: black; }
 .compare-pane.chosen { outline: 3px solid @accent_bg_color; outline-offset: -3px; }
-.thumb-frame.marked { outline: 4px solid @error_bg_color; outline-offset: -4px; }
-gridview.photos > child:selected .thumb-frame.marked { outline: 4px dashed @error_bg_color; outline-offset: -4px; }
+.thumb-frame.marked, gridview.photos > child:selected .thumb-frame.marked { outline: 4px dashed @error_bg_color; outline-offset: -4px; }
+/* Selected as well: seen between the dashes. */
+gridview.photos > child:selected .thumb-frame.marked .alike-frame { border: 4px solid @accent_bg_color; }
 .thumb-frame.marked picture { opacity: 0.5; }
 .thumb-frame.marked .photo-name, .viewer-mark { background-color: @error_bg_color; color: @error_fg_color; }
 .viewer-mark { border-radius: 999px; padding: 4px 14px; font-weight: bold; }

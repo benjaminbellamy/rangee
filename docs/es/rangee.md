@@ -600,10 +600,10 @@ muestra juntas.
 
 ### Desechar, en dos pasos
 
-1. Supr o Retroceso **marca** las fotos seleccionadas: un marco rojo y un
-   icono de papelera. La misma tecla quita la marca. El botón **Marcar para
-   la papelera** también lo hace, y dice **Desmarcar** para las fotos ya
-   marcadas. Se quedan en su sitio, atenuadas.
+1. Supr o Retroceso **marca** las fotos seleccionadas: un marco rojo
+   discontinuo y un icono de papelera. La misma tecla quita la marca. El
+   botón **Marcar para la papelera** también lo hace, y dice **Desmarcar**
+   para las fotos ya marcadas. Se quedan en su sitio, atenuadas.
 2. **Mover a la papelera** mueve todas las fotos marcadas, cada una con
    todos sus archivos, a la papelera de su álbum. **Desmarcar todo** quita
    en cambio todas las marcas.

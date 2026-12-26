@@ -564,10 +564,10 @@ together.
 
 ### Throwing away, in two steps
 
-1. Delete or Backspace **marks** the selected photos: a red frame and a
-   trash icon. The same key takes the mark away. The **Mark for the trash**
-   button does it too, and says **Unmark** for photos already marked. They
-   stay in place, greyed.
+1. Delete or Backspace **marks** the selected photos: a dashed red frame and
+   a trash icon. The same key takes the mark away. The **Mark for the
+   trash** button does it too, and says **Unmark** for photos already
+   marked. They stay in place, greyed.
 2. **Move to trash** moves all marked photos, each with all its files, to
    the trash of their album. **Unmark all** takes every mark away instead.
 

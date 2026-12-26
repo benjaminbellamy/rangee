@@ -604,9 +604,10 @@ mostra insieme.
 ### Buttare via, in due passaggi
 
 1. Canc o Backspace **contrassegna** le foto selezionate: una cornice rossa
-   e un'icona del cestino. Lo stesso tasto toglie il contrassegno. Anche il
-   pulsante **Segna per il cestino** lo fa, e dice **Togli il segno** per
-   le foto già contrassegnate. Restano al loro posto, sbiadite.
+   tratteggiata e un'icona del cestino. Lo stesso tasto toglie il
+   contrassegno. Anche il pulsante **Segna per il cestino** lo fa, e dice
+   **Togli il segno** per le foto già contrassegnate. Restano al loro posto,
+   sbiadite.
 2. **Sposta nel cestino** sposta tutte le foto contrassegnate, ciascuna con
    tutti i suoi file, nel cestino del loro album. **Rimuovi tutti i
    contrassegni** toglie invece tutti i contrassegni.

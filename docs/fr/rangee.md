@@ -662,10 +662,11 @@ toujours 5.
   un groupe de **photos semblables**, et chacune indique combien elles sont
   (`≈ 7`).
 - **Grouper les semblables**, au-dessus des photos, met les photos d’un
-  groupe côte à côte dans un cadre de couleur qui dit combien elles sont.
-  Aucune autre photo n’est sur leur ligne. Rien n’est caché : vous les voyez
-  toutes et vous choisissez. Un clic sur l’étiquette sélectionne tout le
-  groupe, puis C le compare. Case décochée, chaque photo reste à son heure.
+  groupe côte à côte dans un cadre de couleur qui dit combien elles sont. La
+  meilleure vient en premier. Aucune autre photo n’est sur leur ligne. Rien
+  n’est caché : vous les voyez toutes et vous choisissez. Un clic sur
+  l’étiquette sélectionne tout le groupe, puis C le compare. Case décochée,
+  chaque photo reste à son heure.
 - Les paramètres ont un curseur pour régler à quel point les photos doivent se
   ressembler.
 

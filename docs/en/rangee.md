@@ -606,10 +606,10 @@ with one another and given 1 to 5 stars, the best always 5.
 - Photos of one album whose pictures nearly match form a group of
   **look-alikes**, and each shows how many they are (`≈ 7`).
 - **Group look-alikes**, above the photos, puts the photos of a group side
-  by side in a coloured frame that says how many they are. No other photo is
-  on their line. Nothing is hidden: you see them all and choose. Clicking
-  the mark selects the whole group, and C then compares it. Unticked, each
-  photo stays at its own time.
+  by side in a coloured frame that says how many they are. The best comes
+  first. No other photo is on their line. Nothing is hidden: you see them
+  all and choose. Clicking the mark selects the whole group, and C then
+  compares it. Unticked, each photo stays at its own time.
 - The settings have a slider for how alike photos must be.
 
 What was measured can be seen in two places:

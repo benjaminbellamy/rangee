@@ -4568,8 +4568,8 @@ struct ListedPhoto {
 /// A group of photos of a page that look alike, as told on each of them.
 #[derive(Debug, Clone, PartialEq)]
 struct Alike {
-    /// What tells the group: the album and the lowercase stem of its
-    /// sharpest photo.
+    /// What tells the group: the album and the lowercase stem of its best
+    /// photo.
     group: (String, String),
     /// How many photos of the page it holds.
     count: usize,
@@ -4589,23 +4589,25 @@ struct Framed {
 }
 
 /// Tells the photos of a list that look alike. `groups` are those of the
-/// drive; a group counts for the photos of the list only. With `together`,
-/// the photos of a group follow the first of them, in one frame; those of
-/// another day stay under their day.
+/// drive, the best photo of each first; a group counts for the photos of
+/// the list only. With `together`, the photos of a group stand where the
+/// first of them was, in one frame, the best first; those of another day
+/// stay under their day.
 fn tell_alike(
     photos: Vec<ListedPhoto>,
     groups: &[Vec<(String, String)>],
     together: bool,
 ) -> Vec<ListedPhoto> {
-    let mut group_of: HashMap<(String, String), usize> = HashMap::new();
+    // Its group, and its place in it.
+    let mut group_of: HashMap<(String, String), (usize, usize)> = HashMap::new();
     for (group, members) in groups.iter().enumerate() {
-        for (album, stem) in members {
-            group_of.insert((album.clone(), stem.to_lowercase()), group);
+        for (place, (album, stem)) in members.iter().enumerate() {
+            group_of.insert((album.clone(), stem.to_lowercase()), (group, place));
         }
     }
     let mut listed: HashMap<usize, usize> = HashMap::new();
     for photo in &photos {
-        if let Some(group) = group_of.get(&picture_key(&photo.photo)) {
+        if let Some((group, _)) = group_of.get(&picture_key(&photo.photo)) {
             *listed.entry(*group).or_default() += 1;
         }
     }
@@ -4616,9 +4618,9 @@ fn tell_alike(
         if photo.day.is_some() {
             block_of.clear();
         }
-        let group = group_of.get(&picture_key(&photo.photo)).copied();
+        let group = group_of.get(&picture_key(&photo.photo));
         let Some((group, count)) = group
-            .map(|group| (group, listed[&group]))
+            .map(|(group, _)| (*group, listed[group]))
             .filter(|(_, count)| *count > 1)
         else {
             blocks.push(vec![photo]);
@@ -4641,6 +4643,10 @@ fn tell_alike(
     if together {
         let mut second_colour = false;
         for block in &mut blocks {
+            // The day is told on the first photo, whichever it becomes.
+            let day = block[0].day.take();
+            block.sort_by_key(|photo| group_of.get(&picture_key(&photo.photo)).copied());
+            block[0].day = day;
             let last = block.len() - 1;
             for (index, photo) in block.iter_mut().enumerate() {
                 if let Some(alike) = &mut photo.alike {
@@ -19698,7 +19704,7 @@ mod tests {
         let two = Some(2);
         assert_eq!(
             told(&shown),
-            [("0001", two), ("0003", two), ("0002", two), ("0004", two)]
+            [("0003", two), ("0001", two), ("0004", two), ("0002", two)]
         );
         assert_eq!(
             framed(&shown),
@@ -19787,6 +19793,26 @@ mod tests {
         assert_eq!(go(gdk::Key::Left, 0), None);
         assert_eq!(go(gdk::Key::Down, 6), None);
         assert_eq!(go(gdk::Key::Right, 6), None);
+    }
+
+    #[test]
+    fn the_best_of_a_group_takes_the_day_told_on_its_first_photo() {
+        let key = |stem: &str| ("A".to_string(), stem.to_string());
+        let groups = [vec![key("0002"), key("0003"), key("0001")]];
+        let page = vec![
+            listed_for_alike("0001", Some("2026-06-22")),
+            listed_for_alike("0002", None),
+            listed_for_alike("0003", None),
+        ];
+        let shown = tell_alike(page, &groups, true);
+        let days: Vec<(&str, Option<&str>)> = shown
+            .iter()
+            .map(|listed| (listed.photo.stem.as_str(), listed.day.as_deref()))
+            .collect();
+        assert_eq!(
+            days,
+            [("0002", Some("2026-06-22")), ("0003", None), ("0001", None)]
+        );
     }
 
     #[test]

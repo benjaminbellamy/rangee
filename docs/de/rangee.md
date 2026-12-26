@@ -676,10 +676,11 @@ Sterne, das beste immer 5.
 - Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
   **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).
 - **Ähnliche gruppieren**, über den Fotos, stellt die Fotos einer Gruppe
-  nebeneinander in einen farbigen Rahmen, der sagt, wie viele es sind. Kein
-  anderes Foto steht in ihrer Zeile. Nichts ist verborgen: Sie sehen alle
-  und wählen selbst. Ein Klick auf das Schild wählt die ganze Gruppe aus, C
-  vergleicht sie dann. Ohne Häkchen bleibt jedes Foto an seiner Zeit.
+  nebeneinander in einen farbigen Rahmen, der sagt, wie viele es sind. Das
+  beste kommt zuerst. Kein anderes Foto steht in ihrer Zeile. Nichts ist
+  verborgen: Sie sehen alle und wählen selbst. Ein Klick auf das Schild
+  wählt die ganze Gruppe aus, C vergleicht sie dann. Ohne Häkchen bleibt
+  jedes Foto an seiner Zeit.
 - Die Einstellungen haben einen Schieberegler dafür, wie ähnlich sich
   Fotos sein müssen.
 

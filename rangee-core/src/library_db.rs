@@ -2456,10 +2456,26 @@ impl Library {
     }
 
     /// The groups of photos that look alike, each of two photos or more
-    /// told by the relative path of its album and its name, the sharpest
-    /// first. Photos are compared within their album, all its folders
-    /// together; `limit` is how many bits of their fingerprints may differ.
+    /// told by the relative path of its album and its name, the best first:
+    /// see [`Library::alike_ranks`]. Photos are compared within their
+    /// album, all its folders together; `limit` is how many bits of their
+    /// fingerprints may differ.
     pub fn alike_photos(&self, limit: u32) -> Result<Vec<Vec<(String, String)>>> {
+        let groups = self.ranked_groups(limit)?;
+        Ok(groups
+            .into_iter()
+            .map(|group| {
+                group
+                    .into_iter()
+                    .map(|ranked| (ranked.album, ranked.stem))
+                    .collect()
+            })
+            .collect())
+    }
+
+    /// The groups of [`Library::alike_photos`], the sharpest photo of each
+    /// first.
+    fn groups_alike(&self, limit: u32) -> Result<Vec<Vec<(String, String)>>> {
         let rows: Vec<(String, String, [u8; 32])> = self
             .conn
             .prepare(
@@ -2565,6 +2581,12 @@ impl Library {
     /// it is next to them: see [`scores`]. `limit` is as for
     /// [`Library::alike_photos`].
     pub fn alike_ranks(&self, limit: u32) -> Result<Vec<Ranked>> {
+        Ok(self.ranked_groups(limit)?.into_iter().flatten().collect())
+    }
+
+    /// The photos of each group that look alike, the best first; those as
+    /// good as each other, the sharpest first.
+    fn ranked_groups(&self, limit: u32) -> Result<Vec<Vec<Ranked>>> {
         let measured: HashMap<(String, String), Measures> = self
             .conn
             .prepare(
@@ -2593,8 +2615,8 @@ impl Library {
                     .and_then(|rows| rows.collect())
             })
             .map_err(Error::db(&self.db_path))?;
-        let mut ranked = Vec::new();
-        for group in self.alike_photos(limit)? {
+        let mut groups = Vec::new();
+        for group in self.groups_alike(limit)? {
             let measures: Vec<Measures> = group
                 .iter()
                 .filter_map(|photo| measured.get(photo).cloned())
@@ -2604,17 +2626,23 @@ impl Library {
                 continue;
             }
             let scores = scores(&measures);
-            for (((album, stem), score), rank) in group.iter().zip(&scores).zip(ranks(&scores)) {
-                ranked.push(Ranked {
-                    album: album.clone(),
-                    stem: stem.clone(),
+            let of = group.len();
+            let mut ranked: Vec<Ranked> = group
+                .into_iter()
+                .zip(&scores)
+                .zip(ranks(&scores))
+                .map(|(((album, stem), score), rank)| Ranked {
+                    album,
+                    stem,
                     rank,
-                    of: group.len(),
+                    of,
                     score: *score,
-                });
-            }
+                })
+                .collect();
+            ranked.sort_by_key(|ranked| ranked.rank);
+            groups.push(ranked);
         }
-        Ok(ranked)
+        Ok(groups)
     }
 
     /// What the master holds of the faces of an album, by photo and rank:

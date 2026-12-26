@@ -2467,6 +2467,44 @@ fn photos_that_look_alike_are_grouped_within_their_album() {
 }
 
 #[test]
+fn photos_that_look_alike_come_the_best_first() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut twin = checkers(20);
+    twin.push(0);
+    let shoot_card = card(
+        &dir.path().join("shoot"),
+        &[("DSCF0001.JPG", checkers(20)), ("DSCF0002.JPG", twin)],
+    );
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    let shoot = import_card(&mut library, &shoot_card, &target(2026, 8, "Shoot")).album_dir;
+    fill_measures(&shoot, &never(), &mut |_, _| {}).unwrap();
+    library.sync().unwrap();
+    // The first has the sharpest areas; the second is better at all else.
+    let master = rusqlite::Connection::open(root.join(".rangee/library.db")).unwrap();
+    for (stem, sharpest_areas, sharpness, lost, brightness, contrast) in [
+        ("DSCF0001", 500.0, 100.0, 10.0, 10.0, 10.0),
+        ("DSCF0002", 400.0, 200.0, 0.0, 127.0, 50.0),
+    ] {
+        master
+            .execute(
+                "UPDATE measures SET sharpest_areas = ?2, sharpness = ?3, blown = ?4,
+                        crushed = ?4, brightness = ?5, contrast = ?6
+                 WHERE stem = ?1",
+                rusqlite::params![stem, sharpest_areas, sharpness, lost, brightness, contrast],
+            )
+            .unwrap();
+    }
+
+    let groups = library.alike_photos(80).unwrap();
+
+    let stems: Vec<&str> = groups[0].iter().map(|(_, stem)| stem.as_str()).collect();
+    assert_eq!(stems, ["DSCF0002", "DSCF0001"]);
+    let ranked = library.alike_ranks(80).unwrap();
+    assert_eq!((ranked[0].stem.as_str(), ranked[0].rank), ("DSCF0002", 1));
+}
+
+#[test]
 fn the_face_of_a_photo_is_measured_and_kept() {
     let dir = tempfile::tempdir().unwrap();
     let card_root = card(

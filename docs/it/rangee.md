@@ -419,9 +419,10 @@ di foto si apre velocemente quanto una piccola.
 ### Filtrare una pagina
 
 **Filtra**, sulla prima riga sopra le foto, mostra solo alcune foto della
-pagina: per la tua valutazione (tanti cuori o più, o nessuna), per quella di
-rangée (tante scintille), per etichetta colore, fotocamera, obiettivo,
-parola chiave e persona. Viene proposto ciò che hanno le foto della pagina.
+pagina: per la tua valutazione (tanti cuori o più, o nessuna), per la
+valutazione automatica (tante scintille), per etichetta colore, fotocamera,
+obiettivo, parola chiave e persona. Viene proposto ciò che hanno le foto
+della pagina.
 
 - Una foto deve soddisfare ogni tipo di cosa richiesta. Di più etichette,
   fotocamere, obiettivi, parole chiave o persone, ne basta uno.

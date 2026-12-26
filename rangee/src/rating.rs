@@ -219,7 +219,7 @@ pub fn show(badge: &gtk::Box, said: Option<&Annotations>, own: Option<u8>) {
             )));
         } else {
             sparkles.set_tooltip_text(Some(&tr(
-                "The rating by rangée, among the photos of the album",
+                "The automatic rating, among the photos of the album",
             )));
         }
         badge.append(&sparkles);

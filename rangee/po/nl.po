@@ -317,8 +317,8 @@ msgstr "Foto’s die u vijf harten hebt gegeven"
 msgid "Your rating"
 msgstr "Uw waardering"
 
-msgid "Whatever the rating by rangée"
-msgstr "Wat de waardering door rangée ook is"
+msgid "Whatever the automatic rating"
+msgstr "Ongeacht de automatische waardering"
 
 msgid "Photos rangée has not rated"
 msgstr "Foto’s die rangée niet heeft gewaardeerd"
@@ -326,8 +326,8 @@ msgstr "Foto’s die rangée niet heeft gewaardeerd"
 msgid "Photos rangée gave five sparkles"
 msgstr "Foto’s die van rangée vijf fonkelingen kregen"
 
-msgid "Rating by rangée"
-msgstr "Waardering door rangée"
+msgid "Automatic rating"
+msgstr "Automatische waardering"
 
 msgid "Colour label"
 msgstr "Kleurlabel"
@@ -746,8 +746,8 @@ msgstr "Paars label (F5)"
 msgid "Not analysed yet. Click to find its quality, its look-alikes, its people and a description"
 msgstr "Nog niet geanalyseerd. Klik om de kwaliteit, gelijkende foto’s, personen en een beschrijving te vinden"
 
-msgid "The rating by rangée, among the photos of the album"
-msgstr "De waardering door rangée, tussen de foto’s van het album"
+msgid "The automatic rating, among the photos of the album"
+msgstr "De automatische waardering, tussen de foto’s van het album"
 
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "foto’s hebben sterren, labels, teksten of trefwoorden uit andere software overgenomen"

@@ -327,7 +327,7 @@ impl FilterPanel {
 
     fn add_ratings_by_rangee(&self, filter: &Filter) {
         let mut choices = vec![
-            (None, tr("Any"), tr("Whatever the rating by rangée")),
+            (None, tr("Any"), tr("Whatever the automatic rating")),
             (
                 Some(Rated::Not),
                 tr("None"),
@@ -347,7 +347,7 @@ impl FilterPanel {
             };
             (Some(Rated::AtLeast(stars)), or_more(stars), tooltip)
         }));
-        self.add_choices(&tr("Rating by rangée"), choices, filter, |filter| {
+        self.add_choices(&tr("Automatic rating"), choices, filter, |filter| {
             &mut filter.rated_by_rangee
         });
     }

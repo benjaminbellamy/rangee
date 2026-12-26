@@ -114,7 +114,7 @@ impl Page {
                 gtk::glib::format_size(size).to_string(),
             ),
             (tr("Your rating"), of_all(count(&rated))),
-            (tr("Rating by rangée"), of_all(count(&analysed))),
+            (tr("Automatic rating"), of_all(count(&analysed))),
             (
                 tr("Albums"),
                 counted(self.photos.iter().map(|photo| photo.album.as_str())),
@@ -175,7 +175,7 @@ mod tests {
         };
         assert_eq!(value("Taken"), Some("2026-08-14 → 2026-08-16"));
         assert_eq!(value("Your rating"), Some("1 of 3 photos"));
-        assert_eq!(value("Rating by rangée"), Some("3 of 3 photos"));
+        assert_eq!(value("Automatic rating"), Some("3 of 3 photos"));
         assert_eq!(value("Albums"), Some("2026/2026-08 Tour (3)"));
         assert_eq!(value("Cameras"), Some("X-T4 (2)\nSM-S926U1 (1)"));
         assert_eq!(value("People"), Some("Lou (2)\nAnn (1)"));

@@ -425,9 +425,9 @@ photos s’ouvre aussi vite qu’un petit.
 
 **Filtrer**, sur la première ligne au-dessus des photos, ne montre que
 certaines photos de la page : par votre note (tant de cœurs ou plus, ou
-aucune), par celle de rangée (tant d’étincelles), par étiquette de couleur,
-appareil, objectif, mot-clé et personne. Ce qui est proposé est ce qu’ont
-les photos de la page.
+aucune), par la note automatique (tant d’étincelles), par étiquette de
+couleur, appareil, objectif, mot-clé et personne. Ce qui est proposé est ce
+qu’ont les photos de la page.
 
 - Une photo doit répondre à chaque sorte de chose demandée. De plusieurs
   étiquettes, appareils, objectifs, mots-clés ou personnes, un seul suffit.

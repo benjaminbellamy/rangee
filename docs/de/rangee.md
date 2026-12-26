@@ -437,9 +437,9 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 
 **Filtern**, in der ersten Zeile über den Fotos, zeigt nur bestimmte Fotos
 der Seite: nach Ihrer Bewertung (so viele Herzen oder mehr, oder keine),
-nach der von rangée (so viele Funken), nach Farbmarkierung, Kamera,
-Objektiv, Stichwort und Person. Angeboten wird, was die Fotos der Seite
-haben.
+nach der automatischen Bewertung (so viele Funken), nach Farbmarkierung,
+Kamera, Objektiv, Stichwort und Person. Angeboten wird, was die Fotos der
+Seite haben.
 
 - Ein Foto muss jeder Art von Angabe entsprechen. Von mehreren Markierungen,
   Kameras, Objektiven, Stichwörtern oder Personen genügt eines.

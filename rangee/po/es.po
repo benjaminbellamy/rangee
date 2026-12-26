@@ -317,8 +317,8 @@ msgstr "Las fotos a las que diste cinco corazones"
 msgid "Your rating"
 msgstr "Tu puntuación"
 
-msgid "Whatever the rating by rangée"
-msgstr "Sea cual sea la puntuación de rangée"
+msgid "Whatever the automatic rating"
+msgstr "Sea cual sea la puntuación automática"
 
 msgid "Photos rangée has not rated"
 msgstr "Fotos que rangée no ha puntuado"
@@ -326,8 +326,8 @@ msgstr "Fotos que rangée no ha puntuado"
 msgid "Photos rangée gave five sparkles"
 msgstr "Fotos a las que rangée dio cinco destellos"
 
-msgid "Rating by rangée"
-msgstr "Puntuación de rangée"
+msgid "Automatic rating"
+msgstr "Puntuación automática"
 
 msgid "Colour label"
 msgstr "Etiqueta de color"
@@ -746,8 +746,8 @@ msgstr "Etiqueta morada (F5)"
 msgid "Not analysed yet. Click to find its quality, its look-alikes, its people and a description"
 msgstr "Aún sin analizar. Haz clic para hallar su calidad, sus fotos parecidas, sus personas y una descripción"
 
-msgid "The rating by rangée, among the photos of the album"
-msgstr "La puntuación dada por rangée, entre las fotos del álbum"
+msgid "The automatic rating, among the photos of the album"
+msgstr "La puntuación automática, entre las fotos del álbum"
 
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "fotos han recibido estrellas, etiquetas, textos o palabras clave de otros programas"

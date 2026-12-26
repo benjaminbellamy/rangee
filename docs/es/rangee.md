@@ -420,9 +420,9 @@ de miles de fotos se abre tan rápido como una pequeña.
 
 **Filtrar**, en la primera línea encima de las fotos, muestra solo algunas
 fotos de la página: por tu puntuación (tantos corazones o más, o ninguna),
-por la de rangée (tantos destellos), por etiqueta de color, cámara,
-objetivo, palabra clave y persona. Se propone lo que tienen las fotos de la
-página.
+por la puntuación automática (tantos destellos), por etiqueta de color,
+cámara, objetivo, palabra clave y persona. Se propone lo que tienen las
+fotos de la página.
 
 - Una foto debe cumplir cada tipo de cosa que pides. De varias etiquetas,
   cámaras, objetivos, palabras clave o personas, basta uno.

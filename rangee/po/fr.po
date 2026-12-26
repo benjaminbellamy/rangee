@@ -317,8 +317,8 @@ msgstr "Les photos auxquelles vous avez donné cinq cœurs"
 msgid "Your rating"
 msgstr "Votre note"
 
-msgid "Whatever the rating by rangée"
-msgstr "Quelle que soit la note de rangée"
+msgid "Whatever the automatic rating"
+msgstr "Quelle que soit la note automatique"
 
 msgid "Photos rangée has not rated"
 msgstr "Les photos que rangée n’a pas notées"
@@ -326,8 +326,8 @@ msgstr "Les photos que rangée n’a pas notées"
 msgid "Photos rangée gave five sparkles"
 msgstr "Les photos auxquelles rangée a donné cinq étincelles"
 
-msgid "Rating by rangée"
-msgstr "Note de rangée"
+msgid "Automatic rating"
+msgstr "Note automatique"
 
 msgid "Colour label"
 msgstr "Étiquette de couleur"
@@ -746,8 +746,8 @@ msgstr "Étiquette violette (F5)"
 msgid "Not analysed yet. Click to find its quality, its look-alikes, its people and a description"
 msgstr "Pas encore analysée. Cliquez pour trouver sa qualité, ses photos semblables, ses personnes et une description"
 
-msgid "The rating by rangée, among the photos of the album"
-msgstr "La note donnée par rangée, parmi les photos de l’album"
+msgid "The automatic rating, among the photos of the album"
+msgstr "La note automatique, parmi les photos de l’album"
 
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "photos ont reçu des étoiles, des étiquettes, des textes ou des mots-clés d’un autre logiciel"

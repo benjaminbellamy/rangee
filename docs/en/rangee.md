@@ -395,9 +395,9 @@ one.
 ### Filtering a page
 
 **Filter**, on the first line above the photos, shows only some photos of
-the page: by your rating (so many hearts or more, or none), by rangée's (so
-many sparkles), by colour label, camera, lens, keyword and person. What is
-offered is what the photos of the page have.
+the page: by your rating (so many hearts or more, or none), by the automatic
+rating (so many sparkles), by colour label, camera, lens, keyword and
+person. What is offered is what the photos of the page have.
 
 - A photo must match each kind of thing you ask for. Of several labels,
   cameras, lenses, keywords or people, one is enough.

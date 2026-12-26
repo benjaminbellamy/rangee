@@ -12889,7 +12889,7 @@ impl Ui {
         let own = photos
             .iter()
             .map(|(album, stem)| self.own_stars_of(&(album.clone(), stem.to_lowercase())));
-        let title = tr("Rating by rangée");
+        let title = tr("Automatic rating");
         self.info_section("quality").append(&match same_stars(own) {
             None => info_line(&title, &Shared::Differ),
             Some(0) => info_line(&title, &Shared::Same(tr("Not analysed"))),

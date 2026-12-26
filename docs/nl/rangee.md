@@ -426,8 +426,9 @@ een kleine.
 
 **Filteren**, op de eerste regel boven de foto’s, toont alleen bepaalde
 foto’s van de pagina: op uw waardering (zoveel harten of meer, of geen), op
-die van rangée (zoveel fonkelingen), op kleurlabel, camera, objectief,
-trefwoord en persoon. Aangeboden wordt wat de foto’s van de pagina hebben.
+de automatische waardering (zoveel fonkelingen), op kleurlabel, camera,
+objectief, trefwoord en persoon. Aangeboden wordt wat de foto’s van de
+pagina hebben.
 
 - Een foto moet aan elk gevraagd soort ding voldoen. Van meerdere labels,
   camera’s, objectieven, trefwoorden of personen is één genoeg.

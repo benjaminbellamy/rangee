@@ -317,8 +317,8 @@ msgstr "Fotos, denen Sie fünf Herzen gegeben haben"
 msgid "Your rating"
 msgstr "Ihre Bewertung"
 
-msgid "Whatever the rating by rangée"
-msgstr "Egal, wie rangée bewertet"
+msgid "Whatever the automatic rating"
+msgstr "Unabhängig von der automatischen Bewertung"
 
 msgid "Photos rangée has not rated"
 msgstr "Fotos, die rangée nicht bewertet hat"
@@ -326,8 +326,8 @@ msgstr "Fotos, die rangée nicht bewertet hat"
 msgid "Photos rangée gave five sparkles"
 msgstr "Fotos, denen rangée fünf Funken gab"
 
-msgid "Rating by rangée"
-msgstr "Bewertung durch rangée"
+msgid "Automatic rating"
+msgstr "Automatische Bewertung"
 
 msgid "Colour label"
 msgstr "Farbmarkierung"
@@ -746,8 +746,8 @@ msgstr "Violette Markierung (F5)"
 msgid "Not analysed yet. Click to find its quality, its look-alikes, its people and a description"
 msgstr "Noch nicht analysiert. Klicken Sie, um Qualität, ähnliche Fotos, Personen und eine Beschreibung zu ermitteln"
 
-msgid "The rating by rangée, among the photos of the album"
-msgstr "Die Bewertung durch rangée, unter den Fotos des Albums"
+msgid "The automatic rating, among the photos of the album"
+msgstr "Die automatische Bewertung, unter den Fotos des Albums"
 
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "Fotos haben Sterne, Markierungen, Texte oder Stichwörter aus anderer Software übernommen"

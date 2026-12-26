@@ -311,7 +311,7 @@ msgstr ""
 msgid "Your rating"
 msgstr ""
 
-msgid "Whatever the rating by rangée"
+msgid "Whatever the automatic rating"
 msgstr ""
 
 msgid "Photos rangée has not rated"
@@ -320,7 +320,7 @@ msgstr ""
 msgid "Photos rangée gave five sparkles"
 msgstr ""
 
-msgid "Rating by rangée"
+msgid "Automatic rating"
 msgstr ""
 
 msgid "Colour label"
@@ -740,7 +740,7 @@ msgstr ""
 msgid "Not analysed yet. Click to find its quality, its look-alikes, its people and a description"
 msgstr ""
 
-msgid "The rating by rangée, among the photos of the album"
+msgid "The automatic rating, among the photos of the album"
 msgstr ""
 
 msgid "photos took stars, labels, texts or keywords from other software"

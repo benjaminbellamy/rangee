@@ -1601,6 +1601,9 @@ msgstr ""
 msgid "Quality shown"
 msgstr ""
 
+msgid "Each press goes to the next choice"
+msgstr ""
+
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr ""
 

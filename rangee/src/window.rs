@@ -1497,9 +1497,9 @@ fn album_holding(folders: &[AlbumTarget]) -> Option<&str> {
         .then_some(first)
 }
 
-/// A choice of what the page of photos shows: what it is about, its two
-/// ways by their names, whether the second is chosen, and what choosing says.
-type View = (String, Vec<String>, u32, fn(u32) -> Message);
+/// A choice of what the page of photos shows: what it is about, its ways by
+/// their names, the place of the one chosen, and what choosing says.
+type View = (String, Vec<String>, usize, fn(usize) -> Message);
 
 /// The photos being dragged from the grid: for each, the path of its album
 /// and its name.
@@ -6256,8 +6256,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             Kinds::ALL
                 .iter()
                 .position(|kinds| *kinds == settings.shown_kinds())
-                .unwrap_or_default() as u32,
-            |chosen| Message::KindsChosen(Kinds::ALL[chosen as usize]),
+                .unwrap_or_default(),
+            |chosen| Message::KindsChosen(Kinds::ALL[chosen]),
         ),
         (
             tr("Of the photos that look alike, show all or only the best"),
@@ -6273,13 +6273,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
     ];
     for (tooltip, names, now, chosen) in views {
-        let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        let list = gtk::DropDown::from_strings(&names);
-        list.set_tooltip_text(Some(&tooltip));
-        list.set_selected(now);
         let sender = sender.clone();
-        list.connect_selected_notify(move |list| post(&sender, chosen(list.selected())));
-        seeing.append(&list);
+        let button = button_face::with_states(names, now, move |now| post(&sender, chosen(now)));
+        let how = tr("Each press goes to the next choice");
+        button.set_tooltip_text(Some(&format!("{tooltip}\n{how}")));
+        seeing.append(&button);
     }
     let filter_panel = FilterPanel::new(&sender);
     // Before it: the panel stays in place under the pointer when it shows.

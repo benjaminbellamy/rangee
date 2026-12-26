@@ -382,7 +382,8 @@ di foto si apre velocemente quanto una piccola.
 - Le foto sono mostrate come una griglia di immagini; un cursore in basso a
   destra ne regola la dimensione.
 - Sopra, la prima riga cambia ciò che si vede: foto, video o entrambi, tutte
-  le foto simili o solo la migliore, con o senza la qualità. La seconda
+  le foto simili o solo la migliore, con o senza la qualità. Ogni pressione
+  su uno dei suoi tre pulsanti passa alla scelta successiva. La seconda
   agisce sulle foto selezionate: valutazione, etichetta, **Confronta**,
   **Analizza**, **Condividi**, **Copia**, **Sposta**, **Apri con** e il
   cestino. Un clic destro su una foto propone le stesse cose.

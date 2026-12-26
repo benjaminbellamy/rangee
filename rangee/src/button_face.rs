@@ -70,6 +70,36 @@ pub fn dress_menu(button: &gtk::MenuButton, icon: &str, words: &str) {
     button.update_property(&[gtk::accessible::Property::Label(words)]);
 }
 
+/// A button that says which of its states it is in, and goes to the next at
+/// each press, after the last to the first. It is as wide as the longest, so
+/// that nothing moves under the pointer.
+pub fn with_states(
+    names: Vec<String>,
+    now: usize,
+    chosen: impl Fn(usize) + 'static,
+) -> gtk::Button {
+    let words = gtk::Stack::new();
+    for (index, name) in names.iter().enumerate() {
+        words.add_named(&gtk::Label::new(Some(name)), Some(&index.to_string()));
+    }
+    let button = gtk::Button::new();
+    button.set_child(Some(&words));
+    button.add_css_class("faced");
+    let count = names.len();
+    let show = move |button: &gtk::Button, state: usize| {
+        words.set_visible_child_name(&state.to_string());
+        button.update_property(&[gtk::accessible::Property::Label(&names[state])]);
+    };
+    show(&button, now);
+    let state = Cell::new(now);
+    button.connect_clicked(move |button| {
+        state.set((state.get() + 1) % count);
+        show(button, state.get());
+        chosen(state.get());
+    });
+    button
+}
+
 /// Takes the choice, and applies it to every button already under `root`.
 pub fn choose(face: &'static str, root: &impl IsA<gtk::Widget>) {
     FACE.set(face);

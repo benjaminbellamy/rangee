@@ -1607,6 +1607,9 @@ msgstr "Qualité masquée"
 msgid "Quality shown"
 msgstr "Qualité affichée"
 
+msgid "Each press goes to the next choice"
+msgstr "Chaque appui passe au choix suivant"
+
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Montrer les photos sélectionnées, de 2 à 16, côte à côte (C)"
 

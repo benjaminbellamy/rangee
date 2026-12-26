@@ -397,7 +397,8 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
   rechts legt ihre Größe fest.
 - Darüber ändert die erste Zeile, was zu sehen ist: Fotos, Videos oder
   beides, alle ähnlichen Fotos oder nur das beste, mit oder ohne Qualität.
-  Die zweite wirkt auf die ausgewählten Fotos: Bewertung, Farbmarkierung,
+  Jeder Druck auf eine ihrer drei Schaltflächen geht zur nächsten Wahl. Die
+  zweite wirkt auf die ausgewählten Fotos: Bewertung, Farbmarkierung,
   **Vergleichen**, **Analysieren**, **Teilen**, **Kopieren**,
   **Verschieben**, **Öffnen mit** und der Papierkorb. Ein Rechtsklick auf
   ein Foto bietet dasselbe an.

@@ -381,8 +381,9 @@ de miles de fotos se abre tan rápido como una pequeña.
 - Las fotos se muestran como una cuadrícula de imágenes; un control
   deslizante, abajo a la derecha, fija su tamaño.
 - Encima, la primera línea cambia lo que se ve: fotos, vídeos o ambos, todas
-  las fotos parecidas o solo la mejor, con o sin la calidad. La segunda
-  actúa sobre las fotos seleccionadas: puntuación, etiqueta, **Comparar**,
+  las fotos parecidas o solo la mejor, con o sin la calidad. Cada pulsación
+  en uno de sus tres botones pasa a la opción siguiente. La segunda actúa
+  sobre las fotos seleccionadas: puntuación, etiqueta, **Comparar**,
   **Analizar**, **Compartir**, **Copiar**, **Mover**, **Abrir con** y la
   papelera. Un clic derecho en una foto ofrece lo mismo.
 - Al apuntar a una foto se indican su tamaño, su fecha, su álbum y cuándo

@@ -1607,6 +1607,9 @@ msgstr "Kwaliteit verborgen"
 msgid "Quality shown"
 msgstr "Kwaliteit getoond"
 
+msgid "Each press goes to the next choice"
+msgstr "Elke druk gaat naar de volgende keuze"
+
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "De geselecteerde foto’s, 2 tot 16, naast elkaar tonen (C)"
 

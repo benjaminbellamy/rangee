@@ -221,12 +221,14 @@ pub fn spawn_sync_copies(
                 let failed = synced.to_here.failed.len() + synced.to_there.failed.len();
                 let stopped = synced.to_here.stopped || synced.to_there.stopped;
                 let summary = format!(
-                    "{}: {} {}, {} {}, {} {}, {} {}",
+                    "{}: {} {}, {} {}, {} {}, {} {}, {} {}",
                     if stopped {
                         tr("Sync stopped")
                     } else {
                         tr("Sync done")
                     },
+                    synced.albums_moved,
+                    tr("albums renamed or moved"),
                     synced.to_here.files + synced.to_there.files,
                     tr("files brought"),
                     synced.trashed_here + synced.trashed_there,

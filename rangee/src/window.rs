@@ -4107,6 +4107,10 @@ fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
     let mut parts = Vec::new();
     for (count, what) in [
         (
+            differences.moves_here.albums() + differences.moves_there.albums(),
+            tr("albums to rename or move"),
+        ),
+        (
             differences.to_here.len() + differences.to_there.len(),
             tr("files to bring"),
         ),

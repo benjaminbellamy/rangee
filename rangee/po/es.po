@@ -746,6 +746,9 @@ msgstr "Sincronización detenida"
 msgid "Sync done"
 msgstr "Sincronización terminada"
 
+msgid "albums renamed or moved"
+msgstr "álbumes renombrados o movidos"
+
 msgid "files brought"
 msgstr "archivos traídos"
 
@@ -1303,6 +1306,9 @@ msgstr "No hay espacio suficiente, faltan:"
 
 msgid "Same as the active working drive"
 msgstr "Igual que la unidad de trabajo activa"
+
+msgid "albums to rename or move"
+msgstr "álbumes por renombrar o mover"
 
 msgid "files to bring"
 msgstr "archivos por traer"

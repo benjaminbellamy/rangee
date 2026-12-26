@@ -746,6 +746,9 @@ msgstr "Sincronizzazione interrotta"
 msgid "Sync done"
 msgstr "Sincronizzazione terminata"
 
+msgid "albums renamed or moved"
+msgstr "album rinominati o spostati"
+
 msgid "files brought"
 msgstr "file portati"
 
@@ -1303,6 +1306,9 @@ msgstr "Spazio insufficiente, mancano:"
 
 msgid "Same as the active working drive"
 msgstr "Uguale all'unità di lavoro attiva"
+
+msgid "albums to rename or move"
+msgstr "album da rinominare o spostare"
 
 msgid "files to bring"
 msgstr "file da portare"

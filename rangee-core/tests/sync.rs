@@ -14,7 +14,9 @@ use rangee_core::describe::Described;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::folder_db::Said;
 use rangee_core::identity::Identity;
-use rangee_core::library_db::Library;
+use rangee_core::import::import_sorted;
+use rangee_core::library_db::{AlbumTarget, Library};
+use rangee_core::scan::scan_card;
 use rangee_core::sync::{
     Brought, Differences, FileAt, SaidOf, SyncEvent, bring_across, compare, merge_said, start_copy,
     sync, trash_left,
@@ -770,4 +772,98 @@ fn a_sync_stopped_on_the_way_leaves_copies_whose_index_lists_what_they_hold() {
         .sum();
     assert_eq!(photos, 2);
     assert_eq!(compare(&here, &new).unwrap().to_there.len(), 2);
+}
+
+/// The folders of the albums a copy holds, each with how many photos.
+fn albums_of(root: &Path) -> Vec<(String, usize)> {
+    let library = Library::open_or_create(root).unwrap();
+    let mut albums: Vec<(String, usize)> = library
+        .album_paths()
+        .unwrap()
+        .into_iter()
+        .map(|path| (path.clone(), library.photos_in_album(&path).unwrap().len()))
+        .collect();
+    albums.sort();
+    albums
+}
+
+fn sync_now(here: &Path, there: &Path) -> rangee_core::sync::Synced {
+    let when = rangee_core::now_utc();
+    sync(here, there, &when, &AtomicBool::new(false), &mut |_| {}).unwrap()
+}
+
+#[test]
+fn an_album_renamed_on_one_copy_is_renamed_on_the_other_and_nothing_is_copied() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let mut library = Library::open_or_create(&here).unwrap();
+    library.rename_album("Tour", "Concert").unwrap();
+    drop(library);
+
+    let synced = sync_now(&here, &there);
+
+    let concert = [("2026/2026-08 Concert".to_string(), 2)];
+    assert_eq!(albums_of(&here), concert);
+    assert_eq!(albums_of(&there), concert);
+    assert_eq!((synced.to_here.files, synced.to_there.files), (0, 0));
+    assert!(!there.join(TOUR).exists());
+    assert!(compare(&here, &there).unwrap().is_empty());
+}
+
+/// Adds one photo to a library, in an album or in the folder of its day.
+fn take_in(root: &Path, name: &str, taken: &str, to: &AlbumTarget) {
+    let cards = tempfile::tempdir().unwrap();
+    let card_root = card(cards.path(), &[(name, jpeg(taken, name.as_bytes()))]);
+    import_card(&mut Library::open_or_create(root).unwrap(), &card_root, to);
+}
+
+const SEPTEMBER: &str = "2026:09:02 10:00:00";
+
+#[test]
+fn an_album_that_grew_by_a_day_on_one_copy_is_filed_the_same_on_the_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let next_day = jpeg("2026:08:15 10:00:00", b"three");
+    let card_root = card(&dir.path().join("next"), &[("C.JPG", next_day)]);
+    import_sorted(
+        &mut Library::open_or_create(&here).unwrap(),
+        scan_card(&card_root).unwrap(),
+        Some("Tour"),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    let grown = albums_of(&here);
+    assert_eq!(grown.len(), 2, "{grown:?}");
+
+    let synced = sync_now(&here, &there);
+
+    // Only the new photo is copied.
+    assert_eq!((synced.to_here.files, synced.to_there.files), (0, 1));
+    assert_eq!(albums_of(&here), grown);
+    assert_eq!(albums_of(&there), grown);
+    assert!(compare(&here, &there).unwrap().is_empty());
+}
+
+#[test]
+fn two_albums_that_share_one_photo_are_not_taken_for_one_renamed() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let home = target(2026, 9, "Home");
+    let away = target(2026, 9, "Away");
+    for (root, album, others) in [
+        (&here, &home, ["C.JPG", "D.JPG"]),
+        (&there, &away, ["E.JPG", "F.JPG"]),
+    ] {
+        for name in ["SAME.JPG", others[0], others[1]] {
+            take_in(root, name, SEPTEMBER, album);
+        }
+    }
+    let differences = compare(&here, &there).unwrap();
+    assert_eq!(differences.moves_here.albums(), 0);
+    assert_eq!(differences.moves_there.albums(), 0);
+    assert_eq!(
+        (differences.to_here.len(), differences.to_there.len()),
+        (3, 3)
+    );
 }

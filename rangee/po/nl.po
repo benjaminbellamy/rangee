@@ -746,6 +746,9 @@ msgstr "Synchronisatie gestopt"
 msgid "Sync done"
 msgstr "Synchronisatie klaar"
 
+msgid "albums renamed or moved"
+msgstr "albums hernoemd of verplaatst"
+
 msgid "files brought"
 msgstr "bestanden overgebracht"
 
@@ -1303,6 +1306,9 @@ msgstr "Niet genoeg ruimte, er is nog nodig:"
 
 msgid "Same as the active working drive"
 msgstr "Gelijk aan de actieve werkschijf"
+
+msgid "albums to rename or move"
+msgstr "albums te hernoemen of te verplaatsen"
 
 msgid "files to bring"
 msgstr "bestanden over te brengen"

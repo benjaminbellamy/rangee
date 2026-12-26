@@ -740,6 +740,9 @@ msgstr ""
 msgid "Sync done"
 msgstr ""
 
+msgid "albums renamed or moved"
+msgstr ""
+
 msgid "files brought"
 msgstr ""
 
@@ -1296,6 +1299,9 @@ msgid "Not enough room, this much more is needed:"
 msgstr ""
 
 msgid "Same as the active working drive"
+msgstr ""
+
+msgid "albums to rename or move"
 msgstr ""
 
 msgid "files to bring"

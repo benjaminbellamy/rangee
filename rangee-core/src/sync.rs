@@ -40,6 +40,11 @@ pub struct SaidOf {
 /// the same.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Differences {
+    /// Albums of this copy that the other one named or filed otherwise
+    /// since: to move here first. The places told below are those after.
+    pub moves_here: Moves,
+    /// The same, of the other copy.
+    pub moves_there: Moves,
     /// Files only this copy holds, which the other never had: to copy
     /// there.
     pub to_there: Vec<FileAt>,
@@ -63,6 +68,25 @@ pub struct Differences {
 impl Differences {
     pub fn is_empty(&self) -> bool {
         *self == Differences::default()
+    }
+}
+
+/// What is to move on a copy for its albums to be where the other has them.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Moves {
+    /// The albums to rename: the name each has, and its new one.
+    pub renamed: Vec<(String, String)>,
+    /// The folders to move, once albums are renamed: an album that grew
+    /// has one for each day. From where, and to where.
+    pub folders: Vec<(AlbumTarget, AlbumTarget)>,
+}
+
+impl Moves {
+    /// How many albums it is about.
+    pub fn albums(&self) -> usize {
+        let named = self.renamed.iter().map(|(_, new)| new.as_str());
+        let filed = self.folders.iter().filter_map(|(folder, _)| folder.name());
+        named.chain(filed).collect::<BTreeSet<&str>>().len()
     }
 }
 
@@ -92,6 +116,171 @@ struct Held {
 struct Copy {
     folders: BTreeMap<String, Folder>,
     deleted: BTreeMap<(String, String), String>,
+}
+
+/// The files of an album, or of one folder, by checksum, with when each was
+/// placed there.
+type Placed = BTreeMap<String, String>;
+
+impl Copy {
+    fn names(&self) -> BTreeSet<String> {
+        self.folders
+            .keys()
+            .filter_map(|place| album_of(place))
+            .collect()
+    }
+
+    /// The files of each group of folders, by the group `group` gives a
+    /// folder of an album.
+    fn placed<K: Ord>(&self, group: impl Fn(&str) -> Option<K>) -> BTreeMap<K, Placed> {
+        let mut groups: BTreeMap<K, Placed> = BTreeMap::new();
+        for (place, folder) in &self.folders {
+            if let Some(key) = group(place) {
+                let files = folder.files.values();
+                groups
+                    .entry(key)
+                    .or_default()
+                    .extend(files.map(|held| (held.sha256.clone(), held.placed_at.clone())));
+            }
+        }
+        groups
+    }
+
+    /// Moves a folder in what was read of the copy, not on the drive.
+    fn move_folder(&mut self, from: &str, to: String) {
+        if let Some(folder) = self.folders.remove(from) {
+            self.folders.insert(to, folder);
+        }
+    }
+
+    /// Renames an album in what was read of the copy, not on the drive.
+    fn rename_album(&mut self, name: &str, new_name: &str) {
+        let places: Vec<String> = self.folders.keys().cloned().collect();
+        for place in places {
+            let folder = AlbumTarget::from_relative_path(&place);
+            if let Some(folder) = folder.filter(|folder| folder.name() == Some(name)) {
+                self.move_folder(&place, folder.renamed(new_name).relative_path());
+            }
+        }
+    }
+}
+
+/// The name of the album of a folder; `None` for a day without an album.
+fn album_of(place: &str) -> Option<String> {
+    AlbumTarget::from_relative_path(place)?
+        .name()
+        .map(str::to_string)
+}
+
+/// Pairs what only one copy has, here, with what only the other has, there,
+/// when most of the files are the same: it is one album or folder, that
+/// moved on one of them. Tells for each pair whether this copy moved it
+/// last.
+fn same_moved<K: Ord + Clone>(
+    ours: &BTreeMap<K, Placed>,
+    theirs: &BTreeMap<K, Placed>,
+) -> Vec<(K, K, bool)> {
+    let only = |of: &BTreeMap<K, Placed>, not: &BTreeMap<K, Placed>| -> Vec<K> {
+        of.keys()
+            .filter(|key| !not.contains_key(key))
+            .cloned()
+            .collect()
+    };
+    let mut there = only(theirs, ours);
+    let mut pairs = Vec::new();
+    for our_key in only(ours, theirs) {
+        let mine = &ours[&our_key];
+        let shared = |key: &K| -> usize {
+            let other = &theirs[key];
+            mine.keys().filter(|file| other.contains_key(*file)).count()
+        };
+        let most = there
+            .iter()
+            .enumerate()
+            .map(|(index, key)| (shared(key), index))
+            .max();
+        let Some((count, index)) = most else {
+            break;
+        };
+        // One photo that happens to be in two albums does not make them one.
+        if count == 0 || 2 * count < mine.len().min(theirs[&there[index]].len()) {
+            continue;
+        }
+        let their_key = there.remove(index);
+        let other = &theirs[&their_key];
+        // Of the files both hold: those added since tell nothing of it.
+        let last = |of: &Placed, with: &Placed| {
+            of.iter()
+                .filter(|(file, _)| with.contains_key(*file))
+                .map(|(_, at)| at.clone())
+                .max()
+        };
+        let ours_is_last = last(mine, other) >= last(other, mine);
+        pairs.push((our_key, their_key, ours_is_last));
+    }
+    pairs
+}
+
+/// Finds the albums named or filed otherwise on the two copies, and moves
+/// them, in what was read, to where the last to move them has them.
+fn follow_moves(ours: &mut Copy, theirs: &mut Copy, differences: &mut Differences) {
+    let pairs = same_moved(&ours.placed(album_of), &theirs.placed(album_of));
+    for (our_name, their_name, ours_is_last) in pairs {
+        let (copy, moves, old, new) = if ours_is_last {
+            (
+                &mut *theirs,
+                &mut differences.moves_there,
+                their_name,
+                our_name,
+            )
+        } else {
+            (
+                &mut *ours,
+                &mut differences.moves_here,
+                our_name,
+                their_name,
+            )
+        };
+        copy.rename_album(&old, &new);
+        moves.renamed.push((old, new));
+    }
+    // Then the folders of one album, which has the same name on both.
+    let shared: BTreeSet<String> = ours
+        .names()
+        .intersection(&theirs.names())
+        .cloned()
+        .collect();
+    for name in shared {
+        let folder = |place: &str| {
+            AlbumTarget::from_relative_path(place)
+                .filter(|folder| folder.name() == Some(&name))
+                .map(|_| place.to_string())
+        };
+        for (our_place, their_place, ours_is_last) in
+            same_moved(&ours.placed(folder), &theirs.placed(folder))
+        {
+            let (copy, moves, from, to) = if ours_is_last {
+                (
+                    &mut *theirs,
+                    &mut differences.moves_there,
+                    their_place,
+                    our_place,
+                )
+            } else {
+                (
+                    &mut *ours,
+                    &mut differences.moves_here,
+                    our_place,
+                    their_place,
+                )
+            };
+            let target = |place: &str| {
+                AlbumTarget::from_relative_path(place).expect("it was found by its shape")
+            };
+            moves.folders.push((target(&from), target(&to)));
+            copy.move_folder(&from, to);
+        }
+    }
 }
 
 fn read_copy(root: &Path) -> Result<Copy> {
@@ -184,8 +373,9 @@ fn lacking(holder: &Copy, other: &Copy, never_had: &mut Vec<FileAt>, left: &mut 
 /// What differs between the copy at `here` and the one at `there`.
 pub fn compare(here: &Path, there: &Path) -> Result<Differences> {
     check_copies(here, there)?;
-    let (ours, theirs) = (read_copy(here)?, read_copy(there)?);
+    let (mut ours, mut theirs) = (read_copy(here)?, read_copy(there)?);
     let mut differences = Differences::default();
+    follow_moves(&mut ours, &mut theirs, &mut differences);
     lacking(
         &ours,
         &theirs,
@@ -481,6 +671,21 @@ pub fn start_copy(from: &Path, to: &Path) -> Result<Identity> {
     Ok(identity)
 }
 
+/// Moves the albums of the copy at `root` to where the other copy has them.
+fn move_albums(root: &Path, moves: &Moves) -> Result<()> {
+    if *moves == Moves::default() {
+        return Ok(());
+    }
+    let mut library = Library::open_or_create(root)?;
+    for (name, new_name) in &moves.renamed {
+        library.rename_album(name, new_name)?;
+    }
+    for (from, to) in &moves.folders {
+        library.move_folder(from, to)?;
+    }
+    Ok(())
+}
+
 /// What syncing two copies did.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Synced {
@@ -492,11 +697,14 @@ pub struct Synced {
     pub trashed_there: usize,
     /// Folders in which what is said or known of photos changed.
     pub folders_merged: usize,
+    /// Albums renamed or filed otherwise on either copy, as on the other.
+    pub albums_moved: usize,
 }
 
-/// Makes the copies at `here` and `there` the same: brings to each the
-/// files it lacks, moves to the trash of each the photos that left the
-/// other, then carries what is said and known of the photos both hold.
+/// Makes the copies at `here` and `there` the same: names and files the
+/// albums of each as the last to change them did, brings to each the files
+/// it lacks, moves to the trash of each the photos that left the other,
+/// then carries what is said and known of the photos both hold.
 /// Stopped before the end, it leaves the rest for the next time.
 pub fn sync(
     here: &Path,
@@ -526,6 +734,10 @@ fn sync_steps(
     synced: &mut Synced,
 ) -> Result<()> {
     let differences = compare(here, there)?;
+    // First: files are brought to where the albums are then.
+    move_albums(here, &differences.moves_here)?;
+    move_albums(there, &differences.moves_there)?;
+    synced.albums_moved = differences.moves_here.albums() + differences.moves_there.albums();
     // Before files are brought: their small pictures are made on arrival.
     lens_ratio::merge(here, there)?;
     synced.to_there = bring_across(here, there, &differences.to_there, cancel, on_event)?;

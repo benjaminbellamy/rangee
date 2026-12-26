@@ -98,9 +98,9 @@ rangée is at an early stage: version 0.1.0, developed and tested on Linux.
 4. rangée works out the quality of the photos, groups those that look
    alike, finds faces, and can write captions, as ticked on the Import
    page.
-5. Open the album. Fold the look-alikes to see only the best of each
-   group, compare the close ones side by side, and mark the bad ones for
-   the trash.
+5. Open the album. The look-alikes stand together in a frame: click its mark
+   to select them, compare them side by side, and mark the bad ones for the
+   trash.
 6. Give stars, colour labels, a title, a caption and keywords. Name the
    people.
 7. Develop the raw files in darktable or another program; rangée shows the
@@ -359,7 +359,7 @@ one.
 - Photos are shown as a grid of pictures; a slider at the bottom right sets
   their size.
 - Above them, the first line changes what is seen: photos, videos or both,
-  all look-alikes or the best only, quality or not. Each press on one of its
+  look-alikes together or apart, quality or not. Each press on one of its
   three buttons goes to the next choice. The second line acts on the
   selected photos: rating, label, **Compare**, **Analyse**, **Share**,
   **Copy**, **Move**, **Open with** and the trash. A right click on a photo
@@ -585,8 +585,11 @@ with one another and given 1 to 5 stars, the best always 5.
   you gave none.
 - Photos of one album whose pictures nearly match form a group of
   **look-alikes**, and each shows how many they are (`≈ 7`).
-- **Best of look-alikes**, above the photos, shows only the best of each
-  group. Clicking its count shows the whole group.
+- **Look-alikes together**, above the photos, puts the photos of a group
+  side by side in a coloured frame that says how many they are. Nothing is
+  hidden: you see them all and choose. Clicking the mark selects the whole
+  group, and C then compares it. **Look-alikes apart** leaves each photo at
+  its own time.
 - The settings have a slider for how alike photos must be.
 
 What was measured can be seen in two places:
@@ -994,8 +997,8 @@ map.
 - F11: the photo on the whole screen, and back.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
-- V: photos, videos or both. L: all look-alikes or the best only. Q: quality
-  or not. F: the filter. Shift+F: clear it.
+- V: photos, videos or both. L: look-alikes together or apart. Q: quality or
+  not. F: the filter. Shift+F: clear it.
 - C: compare. A: analyse. E: next version of an edited photo.
 - Ctrl+D: develop the raw file of the selected photo.
 - Left, Right: previous and next photo. Escape: back to the list, or

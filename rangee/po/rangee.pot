@@ -1502,10 +1502,10 @@ msgstr ""
 msgid "Select this photo along with those already selected"
 msgstr ""
 
-msgid "The best of photos that look alike. Click to show them all"
+msgid "{} look-alikes"
 msgstr ""
 
-msgid "Photos that look alike. Click to show only the best, when they are folded"
+msgid "Photos that look alike. Click to select them all, then C compares them"
 msgstr ""
 
 msgid "borrowed"
@@ -1607,13 +1607,13 @@ msgstr ""
 msgid "Videos only"
 msgstr ""
 
-msgid "Of the photos that look alike, show all or only the best"
+msgid "Show the photos that look alike side by side in a frame, or each at its own time"
 msgstr ""
 
-msgid "All look-alikes"
+msgid "Look-alikes apart"
 msgstr ""
 
-msgid "Best of look-alikes"
+msgid "Look-alikes together"
 msgstr ""
 
 msgid "Show on each photo what was measured of it, and its place among its look-alikes"

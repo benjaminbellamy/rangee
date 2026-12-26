@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Three photos that look alike, in one frame. GTK fills shapes and
+     leaves lines out: every stroke is a shape. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M0 2h16v12H0zM1.4 3.4v9.2h13.2V3.4zM2.6 4.8h3v6.4h-3zM6.5 4.8h3v6.4h-3zM10.4 4.8h3v6.4h-3z"/>
+</svg>

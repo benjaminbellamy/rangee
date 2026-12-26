@@ -101,9 +101,9 @@ Linux.
 4. rangée calcula la calidad de las fotos, agrupa las que se parecen,
    busca las caras y puede escribir pies de foto, según lo marcado en la
    página Importar.
-5. Abre el álbum. Pliega las fotos parecidas para ver solo la mejor de
-   cada grupo, compara las más cercanas una al lado de otra, y marca las
-   malas para la papelera.
+5. Abre el álbum. Las fotos parecidas están juntas en un marco: haz clic en
+   su etiqueta para seleccionarlas, compáralas una al lado de otra, y marca
+   las malas para la papelera.
 6. Pon estrellas, etiquetas de color, un título, un pie de foto y palabras
    clave. Nombra a las personas.
 7. Revela los archivos RAW en darktable o en otro programa; rangée muestra
@@ -380,12 +380,12 @@ de miles de fotos se abre tan rápido como una pequeña.
 
 - Las fotos se muestran como una cuadrícula de imágenes; un control
   deslizante, abajo a la derecha, fija su tamaño.
-- Encima, la primera línea cambia lo que se ve: fotos, vídeos o ambos, todas
-  las fotos parecidas o solo la mejor, con o sin la calidad. Cada pulsación
-  en uno de sus tres botones pasa a la opción siguiente. La segunda actúa
-  sobre las fotos seleccionadas: puntuación, etiqueta, **Comparar**,
-  **Analizar**, **Compartir**, **Copiar**, **Mover**, **Abrir con** y la
-  papelera. Un clic derecho en una foto ofrece lo mismo.
+- Encima, la primera línea cambia lo que se ve: fotos, vídeos o ambos, fotos
+  parecidas juntas o separadas, con o sin la calidad. Cada pulsación en uno
+  de sus tres botones pasa a la opción siguiente. La segunda actúa sobre las
+  fotos seleccionadas: puntuación, etiqueta, **Comparar**, **Analizar**,
+  **Compartir**, **Copiar**, **Mover**, **Abrir con** y la papelera. Un clic
+  derecho en una foto ofrece lo mismo.
 - Al apuntar a una foto se indican su tamaño, su fecha, su álbum y cuándo
   se verificó por última vez.
 - La marca de la esquina inferior derecha de una foto la selecciona además
@@ -626,8 +626,11 @@ recibe 5.
   corazones, encima. Están huecos si no has puesto ninguna.
 - Las fotos de un mismo álbum cuyas imágenes casi coinciden forman un
   grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
-- **La mejor de las parecidas**, encima de las fotos, muestra solo la mejor
-  de cada grupo. Al hacer clic en su número se muestra el grupo entero.
+- **Parecidas juntas**, encima de las fotos, pone las fotos de un grupo una
+  al lado de otra en un marco de color que dice cuántas son. No se oculta
+  nada: las ves todas y eliges. Un clic en la etiqueta selecciona todo el
+  grupo, y luego C lo compara. **Parecidas separadas** deja cada foto a su
+  hora.
 - La configuración tiene un control deslizante que fija cuánto deben
   parecerse las fotos.
 
@@ -1052,7 +1055,7 @@ nombre a un lugar o dibujar un mapa.
 - F11: la foto en toda la pantalla, y vuelta.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
-- V: fotos, vídeos o ambos. L: todas las fotos parecidas o solo la mejor. Q:
+- V: fotos, vídeos o ambos. L: fotos parecidas juntas o separadas. Q:
   calidad o no. F: el filtro. Mayús+F: quitarlo.
 - C: comparar. A: analizar. E: versión siguiente de una foto editada.
 - Ctrl+D: revelar el archivo RAW de la foto seleccionada.

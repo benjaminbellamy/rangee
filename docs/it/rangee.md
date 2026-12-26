@@ -102,9 +102,9 @@ Linux.
 4. rangée calcola la qualità delle foto, raggruppa quelle che si
    somigliano, trova i volti e può scrivere le didascalie, secondo le
    caselle spuntate nella pagina Importa.
-5. Aprire l'album. Ripiegare le foto simili per vedere solo la migliore di
-   ogni gruppo, confrontare fianco a fianco quelle vicine e contrassegnare
-   quelle brutte per il cestino.
+5. Aprire l'album. Le foto simili stanno insieme in una cornice: fare clic
+   sulla sua etichetta per selezionarle, confrontarle fianco a fianco e
+   contrassegnare quelle brutte per il cestino.
 6. Dare stelle, etichette colore, un titolo, una didascalia e parole
    chiave. Dare un nome alle persone.
 7. Sviluppare i file raw in darktable o in un altro programma; rangée
@@ -381,10 +381,10 @@ di foto si apre velocemente quanto una piccola.
 
 - Le foto sono mostrate come una griglia di immagini; un cursore in basso a
   destra ne regola la dimensione.
-- Sopra, la prima riga cambia ciò che si vede: foto, video o entrambi, tutte
-  le foto simili o solo la migliore, con o senza la qualità. Ogni pressione
-  su uno dei suoi tre pulsanti passa alla scelta successiva. La seconda
-  agisce sulle foto selezionate: valutazione, etichetta, **Confronta**,
+- Sopra, la prima riga cambia ciò che si vede: foto, video o entrambi, foto
+  simili insieme o separate, con o senza la qualità. Ogni pressione su uno
+  dei suoi tre pulsanti passa alla scelta successiva. La seconda agisce
+  sulle foto selezionate: valutazione, etichetta, **Confronta**,
   **Analizza**, **Condividi**, **Copia**, **Sposta**, **Apri con** e il
   cestino. Un clic destro su una foto propone le stesse cose.
 - Puntando una foto se ne leggono la dimensione, la data, l'album e la
@@ -626,8 +626,11 @@ la migliore sempre 5.
   sopra. Sono vuoti se non ne è stata data nessuna.
 - Le foto di uno stesso album le cui immagini quasi coincidono formano un
   gruppo di **foto simili**, e ciascuna indica quante sono (`≈ 7`).
-- **Migliore delle simili**, sopra le foto, mostra solo la migliore di ogni
-  gruppo. Un clic sul suo numero mostra l'intero gruppo.
+- **Simili insieme**, sopra le foto, mette le foto di un gruppo fianco a
+  fianco in una cornice colorata che dice quante sono. Nulla è nascosto: si
+  vedono tutte e si sceglie. Un clic sull'etichetta seleziona tutto il
+  gruppo, poi C lo confronta. **Simili separate** lascia ogni foto alla sua
+  ora.
 - Le impostazioni hanno un cursore per quanto le foto devono somigliarsi.
 
 Ciò che è stato misurato si vede in due punti:
@@ -1056,8 +1059,8 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - F11: la foto a tutto schermo, e ritorno.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
-- V: foto, video o entrambi. L: tutte le foto simili o solo la migliore. Q:
-  qualità o no. F: il filtro. Maiusc+F: toglierlo.
+- V: foto, video o entrambi. L: foto simili insieme o separate. Q: qualità o
+  no. F: il filtro. Maiusc+F: toglierlo.
 - C: confronta. A: analizza. E: versione successiva di una foto modificata.
 - Ctrl+D: sviluppa il file raw della foto selezionata.
 - Sinistra, Destra: foto precedente e successiva. Esc: torna all'elenco, o

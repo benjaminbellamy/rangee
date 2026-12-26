@@ -373,6 +373,12 @@ checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .badge.label-red .sparkles, .badge.label-yellow .sparkles, .badge.label-green .sparkles, .badge.label-blue .sparkles, .badge.label-purple .sparkles { background-color: alpha(black, 0.75); border-radius: 6px; padding: 1px 3px; }
 levelbar.quality block.filled.low { background-color: @error_bg_color; }
 button.badge.alike, button.badge.whole-screen { min-height: 0; min-width: 0; }
+.alike-frame { border: 0 solid #1c71d8; border-top-width: 5px; border-bottom-width: 5px; }
+.alike-frame.first { border-left-width: 5px; }
+.alike-frame.last { border-right-width: 5px; }
+.alike-frame.second { border-color: #9141ac; }
+.badge.alike.framed { background-color: #1c71d8; color: white; }
+.badge.alike.framed.second { background-color: #9141ac; }
 .badge.stars .hearts { opacity: 0.95; }
 .rating-editor button, .label-picker button { min-width: 0; min-height: 0; padding: 5px 3px; }
 .label-colour { min-width: 14px; min-height: 14px; border-radius: 999px; }
@@ -2446,9 +2452,6 @@ struct State {
     to_process: Vec<(String, String)>,
     /// Whether photos are being published: one task at a time.
     publishing: bool,
-    /// The groups of photos that look alike shown whole although groups
-    /// are folded, each told by its sharpest photo.
-    unfolded: HashSet<(String, String)>,
     /// Which photos are shown of the page at `filtered`; another page
     /// shows all of its own.
     filter: Filter,
@@ -4523,70 +4526,88 @@ struct Alike {
     group: (String, String),
     /// How many photos of the page it holds.
     count: usize,
-    /// Whether only its best photo is listed.
-    folded: bool,
+    /// How the photo stands in the frame of its group, when groups are
+    /// framed.
+    frame: Option<Framed>,
 }
 
-/// Tells the photos of a list that look alike, and leaves only the best of
-/// each folded group: the one with the most stars, the sharpest of those.
-/// `groups` are those of the drive, the sharpest photo of each first; a
-/// group counts for the photos of the list only. Groups are folded when
-/// `fold` is set, but for those in `unfolded`.
+/// A photo in the frame around a group of photos.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Framed {
+    first: bool,
+    last: bool,
+    /// Of two frames that follow each other, one is and one is not: they
+    /// have different colours.
+    second_colour: bool,
+}
+
+/// Tells the photos of a list that look alike. `groups` are those of the
+/// drive; a group counts for the photos of the list only. With `together`,
+/// the photos of a group follow the first of them, in one frame; those of
+/// another day stay under their day.
 fn tell_alike(
     photos: Vec<ListedPhoto>,
     groups: &[Vec<(String, String)>],
-    stars: impl Fn(&(String, String)) -> u8,
-    fold: bool,
-    unfolded: &HashSet<(String, String)>,
+    together: bool,
 ) -> Vec<ListedPhoto> {
-    // Each photo of a group: its group and its rank in it.
-    let mut places: HashMap<(String, String), (usize, usize)> = HashMap::new();
+    let mut group_of: HashMap<(String, String), usize> = HashMap::new();
     for (group, members) in groups.iter().enumerate() {
-        for (rank, (album, stem)) in members.iter().enumerate() {
-            places.insert((album.clone(), stem.to_lowercase()), (group, rank));
+        for (album, stem) in members {
+            group_of.insert((album.clone(), stem.to_lowercase()), group);
         }
     }
-    // Of each group, how many photos are listed and which is the best.
-    let mut listed: HashMap<usize, (usize, (std::cmp::Reverse<u8>, usize))> = HashMap::new();
+    let mut listed: HashMap<usize, usize> = HashMap::new();
     for photo in &photos {
-        let key = picture_key(&photo.photo);
-        if let Some((group, rank)) = places.get(&key) {
-            let worth = (std::cmp::Reverse(stars(&key)), *rank);
-            let (count, best) = listed.entry(*group).or_insert((0, worth));
-            *count += 1;
-            *best = (*best).min(worth);
+        if let Some(group) = group_of.get(&picture_key(&photo.photo)) {
+            *listed.entry(*group).or_default() += 1;
         }
     }
-    // The day a photo left out was the first of goes to the next one of
-    // that day.
-    let mut day_left_out: Option<String> = None;
-    photos
-        .into_iter()
-        .filter_map(|mut photo| {
-            let place = places.get(&picture_key(&photo.photo)).copied();
-            if let Some((group, rank)) = place
-                && let (count @ 2.., (_, best)) = listed[&group]
-            {
-                let (album, stem) = &groups[group][0];
-                let told = (album.clone(), stem.to_lowercase());
-                let folded = fold && !unfolded.contains(&told);
-                if folded && rank != best {
-                    day_left_out = photo.day.or(day_left_out.take());
-                    return None;
+    // What is shown together: a frame, or a photo alone.
+    let mut blocks: Vec<Vec<ListedPhoto>> = Vec::new();
+    let mut block_of: HashMap<usize, usize> = HashMap::new();
+    for mut photo in photos {
+        if photo.day.is_some() {
+            block_of.clear();
+        }
+        let group = group_of.get(&picture_key(&photo.photo)).copied();
+        let Some((group, count)) = group
+            .map(|group| (group, listed[&group]))
+            .filter(|(_, count)| *count > 1)
+        else {
+            blocks.push(vec![photo]);
+            continue;
+        };
+        let (album, stem) = &groups[group][0];
+        photo.alike = Some(Alike {
+            group: (album.clone(), stem.to_lowercase()),
+            count,
+            frame: None,
+        });
+        match block_of.get(&group).filter(|_| together) {
+            Some(block) => blocks[*block].push(photo),
+            None => {
+                block_of.insert(group, blocks.len());
+                blocks.push(vec![photo]);
+            }
+        }
+    }
+    if together {
+        let mut second_colour = false;
+        for block in &mut blocks {
+            let last = block.len() - 1;
+            for (index, photo) in block.iter_mut().enumerate() {
+                if let Some(alike) = &mut photo.alike {
+                    alike.frame = Some(Framed {
+                        first: index == 0,
+                        last: index == last,
+                        second_colour,
+                    });
                 }
-                photo.alike = Some(Alike {
-                    group: told,
-                    count,
-                    folded,
-                });
             }
-            match &photo.day {
-                Some(_) => day_left_out = None,
-                None => photo.day = day_left_out.take(),
-            }
-            Some(photo)
-        })
-        .collect()
+            second_colour ^= block[0].alike.is_some();
+        }
+    }
+    blocks.into_iter().flatten().collect()
 }
 
 /// The menu of what can be done with a photo, opened by a right click.
@@ -5432,6 +5453,8 @@ fn photo_cells(
         film: gtk::Image,
         /// What was measured of the photo, laid over its picture.
         quality: gtk::DrawingArea,
+        /// The part of the frame around photos that look alike.
+        alike_frame: gtk::Box,
         formats: gtk::Label,
         /// A pin and a word: where the position comes from.
         position: gtk::Box,
@@ -5470,7 +5493,8 @@ fn photo_cells(
         let picture: gtk::Picture = next(&no_picture);
         let film: gtk::Image = next(&picture);
         let quality: gtk::DrawingArea = next(&film);
-        let formats: gtk::Label = next(&quality);
+        let alike_frame: gtk::Box = next(&quality);
+        let formats: gtk::Label = next(&alike_frame);
         let corner: gtk::Box = next(&formats);
         let position: gtk::Box = corner
             .first_child()
@@ -5495,6 +5519,7 @@ fn photo_cells(
                 picture,
                 film,
                 quality,
+                alike_frame,
                 formats,
                 position,
                 verified,
@@ -5614,6 +5639,10 @@ fn photo_cells(
             }
         });
         frame.add_overlay(&quality);
+        let alike_frame = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        alike_frame.add_css_class("alike-frame");
+        alike_frame.set_can_target(false);
+        frame.add_overlay(&alike_frame);
         frame.add_overlay(&formats);
         frame.add_overlay(&corner);
         frame.add_overlay(&verified);
@@ -5651,11 +5680,11 @@ fn photo_cells(
         stars.set_valign(gtk::Align::End);
         frame.add_overlay(&stars);
         // On a photo of a group of photos that look alike: how many they
-        // are. Clicking it shows them all, or only the best again.
+        // are. Clicking it selects them all.
         let alike = gtk::Button::new();
         alike.add_css_class("badge");
         alike.add_css_class("alike");
-        let (clicked, toggled) = (item.downgrade(), opened.clone());
+        let (clicked, asked) = (item.downgrade(), opened.clone());
         alike.connect_clicked(move |_| {
             let group = clicked
                 .upgrade()
@@ -5663,7 +5692,7 @@ fn photo_cells(
                 .and_downcast::<glib::BoxedAnyObject>()
                 .and_then(|row| row.borrow::<ListedPhoto>().alike.clone());
             if let Some(alike) = group {
-                post(&toggled, Message::ToggleAlike(alike.group));
+                post(&asked, Message::SelectAlike(alike.group));
             }
         });
         let rank = badge(gtk::Align::Start, gtk::Align::Center);
@@ -5830,14 +5859,50 @@ fn photo_cells(
             .set_text(listed.offer.as_ref().map_or("", |(_, place)| place));
         parts.note.set_visible(listed.offer.is_some());
         parts.cell.set_tooltip_text(Some(&photo_details(&listed)));
-        parts.alike.set_visible(listed.alike.is_some());
-        if let Some(alike) = &listed.alike {
-            parts.alike.set_label(&format!("≈ {}", alike.count));
-            parts.alike.set_tooltip_text(Some(&if alike.folded {
-                tr("The best of photos that look alike. Click to show them all")
+        let framed = listed.alike.as_ref().and_then(|alike| alike.frame);
+        parts.alike_frame.set_visible(framed.is_some());
+        let marks: [(&gtk::Widget, &str, bool); 5] = [
+            (
+                parts.alike_frame.upcast_ref(),
+                "first",
+                framed.is_some_and(|frame| frame.first),
+            ),
+            (
+                parts.alike_frame.upcast_ref(),
+                "last",
+                framed.is_some_and(|frame| frame.last),
+            ),
+            (
+                parts.alike_frame.upcast_ref(),
+                "second",
+                framed.is_some_and(|frame| frame.second_colour),
+            ),
+            (parts.alike.upcast_ref(), "framed", framed.is_some()),
+            (
+                parts.alike.upcast_ref(),
+                "second",
+                framed.is_some_and(|frame| frame.second_colour),
+            ),
+        ];
+        for (widget, class, on) in marks {
+            if on {
+                widget.add_css_class(class);
             } else {
-                tr("Photos that look alike. Click to show only the best, when they are folded")
-            }));
+                widget.remove_css_class(class);
+            }
+        }
+        // A frame is named once, on its first photo.
+        parts
+            .alike
+            .set_visible(listed.alike.is_some() && framed.is_none_or(|frame| frame.first));
+        if let Some(alike) = &listed.alike {
+            parts.alike.set_label(&match framed {
+                Some(_) => tr("{} look-alikes").replace("{}", &alike.count.to_string()),
+                None => format!("≈ {}", alike.count),
+            });
+            parts.alike.set_tooltip_text(Some(&tr(
+                "Photos that look alike. Click to select them all, then C compares them",
+            )));
         }
         {
             let measured = measured.borrow();
@@ -6325,14 +6390,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             |chosen| Message::KindsChosen(Kinds::ALL[chosen]),
         ),
         (
-            tr("Of the photos that look alike, show all or only the best"),
+            tr("Show the photos that look alike side by side in a frame, or each at its own time"),
             "l",
             vec![
-                ("rangee-alike-all-symbolic", tr("All look-alikes")),
-                ("rangee-alike-best-symbolic", tr("Best of look-alikes")),
+                ("rangee-alike-apart-symbolic", tr("Look-alikes apart")),
+                ("rangee-alike-together-symbolic", tr("Look-alikes together")),
             ],
-            settings.fold_alike().into(),
-            |chosen| Message::FoldAlikeChosen(chosen == 1),
+            settings.group_alike().into(),
+            |chosen| Message::GroupAlikeChosen(chosen == 1),
         ),
         (
             tr("Show on each photo what was measured of it, and its place among its look-alikes"),
@@ -7965,7 +8030,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             sorting_gave_up: false,
             to_process: Vec::new(),
             publishing: false,
-            unfolded: HashSet::new(),
             filter: Filter::default(),
             moved: None,
             filtered: None,
@@ -8716,11 +8780,10 @@ impl Ui {
                     }
                 });
             }
-            Message::FoldAlikeChosen(fold) => {
-                if let Err(error) = self.settings.set_fold_alike(fold) {
+            Message::GroupAlikeChosen(group) => {
+                if let Err(error) = self.settings.set_group_alike(group) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
-                self.state.borrow_mut().unfolded.clear();
                 self.show_current();
             }
             Message::QualityOnGridChosen(shown) => {
@@ -8751,17 +8814,19 @@ impl Ui {
                 }
                 self.state.borrow_mut().alike_ranks = None;
             }
-            Message::ToggleAlike(group) => {
-                // Without folding, every group is shown whole already.
-                if self.settings.fold_alike() {
-                    {
-                        let mut state = self.state.borrow_mut();
-                        if !state.unfolded.remove(&group) {
-                            state.unfolded.insert(group);
-                        }
-                    }
-                    self.show_current();
-                }
+            Message::SelectAlike(group) => {
+                let members: Vec<(String, String)> = self
+                    .listed_rows()
+                    .iter()
+                    .filter_map(|row| {
+                        let listed = row.borrow::<ListedPhoto>();
+                        let alike = listed.alike.as_ref()?;
+                        (alike.group == group).then(|| picture_key(&listed.photo))
+                    })
+                    .collect();
+                self.select_only(&members);
+                // For the keys to act on them.
+                self.photo_grid.grab_focus();
             }
             Message::BorrowPositionsChosen(borrow) => {
                 if let Err(error) = self.settings.set_borrow_positions(borrow) {
@@ -14565,19 +14630,7 @@ impl Ui {
             Some(library) => self.checked(library.alike_photos(self.settings.alike_limit())),
             None => Vec::new(),
         };
-        let mut photos = {
-            let (said, state) = (self.said.borrow(), self.state.borrow());
-            tell_alike(
-                photos,
-                &groups,
-                |key| match said.get(key).map_or(0, |said| said.stars) {
-                    0 => self.own_stars_of(key),
-                    stars => stars,
-                },
-                self.settings.fold_alike(),
-                &state.unfolded,
-            )
-        };
+        let mut photos = tell_alike(photos, &groups, self.settings.group_alike());
         for listed in &mut photos {
             let key = picture_key(&listed.photo);
             let has_xmp = self.said.borrow().contains_key(&key) || by_photo.contains_key(&key);
@@ -19258,18 +19311,25 @@ mod tests {
             .collect()
     }
 
-    fn told(photos: &[ListedPhoto]) -> Vec<(String, Option<(usize, bool)>)> {
+    fn told(photos: &[ListedPhoto]) -> Vec<(&str, Option<usize>)> {
         photos
             .iter()
             .map(|listed| {
                 (
-                    listed.photo.stem.clone(),
-                    listed
-                        .alike
-                        .as_ref()
-                        .map(|alike| (alike.count, alike.folded)),
+                    listed.photo.stem.as_str(),
+                    listed.alike.as_ref().map(|alike| alike.count),
                 )
             })
+            .collect()
+    }
+
+    /// For each photo in a frame: whether it is its first, its last, and of
+    /// the second colour.
+    fn framed(photos: &[ListedPhoto]) -> Vec<Option<(bool, bool, bool)>> {
+        photos
+            .iter()
+            .map(|listed| listed.alike.as_ref()?.frame)
+            .map(|frame| frame.map(|frame| (frame.first, frame.last, frame.second_colour)))
             .collect()
     }
 
@@ -19281,69 +19341,66 @@ mod tests {
             vec![key("0002"), key("0001"), key("0009")],
             vec![key("0004"), key("0008")],
         ];
-        let shown = tell_alike(page_for_alike(), &groups, |_| 0, false, &HashSet::new());
+        let shown = tell_alike(page_for_alike(), &groups, false);
         assert_eq!(
             told(&shown),
             [
-                ("0001".to_string(), Some((2, false))),
-                ("0002".to_string(), Some((2, false))),
-                ("0003".to_string(), None),
+                ("0001", Some(2)),
+                ("0002", Some(2)),
+                ("0003", None),
                 // The only one of its group on the page.
-                ("0004".to_string(), None),
+                ("0004", None),
             ]
         );
         assert_eq!(shown[0].alike.as_ref().unwrap().group, key("0002"));
+        assert_eq!(framed(&shown), [None; 4]);
     }
 
     #[test]
-    fn a_folded_group_shows_its_best_photo_only() {
+    fn photos_that_look_alike_are_brought_together_in_frames() {
         let key = |stem: &str| ("A".to_string(), stem.to_string());
-        let groups = [vec![key("0002"), key("0001"), key("0003")]];
-        // Without stars, the sharpest.
-        let shown = tell_alike(page_for_alike(), &groups, |_| 0, true, &HashSet::new());
+        let groups = [
+            vec![key("0003"), key("0001")],
+            vec![key("0004"), key("0002")],
+        ];
+        let shown = tell_alike(page_for_alike(), &groups, true);
+        let two = Some(2);
         assert_eq!(
             told(&shown),
+            [("0001", two), ("0003", two), ("0002", two), ("0004", two)]
+        );
+        assert_eq!(
+            framed(&shown),
             [
-                ("0002".to_string(), Some((3, true))),
-                ("0004".to_string(), None)
+                Some((true, false, false)),
+                Some((false, true, false)),
+                Some((true, false, true)),
+                Some((false, true, true)),
             ]
         );
-        // The one with the most stars comes before the sharpest.
-        let stars = |key: &(String, String)| if key.1 == "0003" { 4 } else { 1 };
-        let shown = tell_alike(page_for_alike(), &groups, stars, true, &HashSet::new());
-        assert_eq!(
-            told(&shown),
-            [
-                ("0003".to_string(), Some((3, true))),
-                ("0004".to_string(), None)
-            ]
-        );
-        // A group unfolded is whole again.
-        let unfolded = HashSet::from([key("0002")]);
-        let shown = tell_alike(page_for_alike(), &groups, |_| 0, true, &unfolded);
-        assert_eq!(shown.len(), 4);
-        assert_eq!(
-            shown[0].alike.as_ref().map(|alike| alike.folded),
-            Some(false)
-        );
+        // Apart, the page keeps its order.
+        let shown = tell_alike(page_for_alike(), &groups, false);
+        assert_eq!(told(&shown)[1].0, "0002");
     }
 
     #[test]
-    fn the_day_of_a_photo_folded_away_goes_to_the_next_of_that_day() {
+    fn photos_that_look_alike_stay_under_their_day() {
         let key = |stem: &str| ("A".to_string(), stem.to_string());
-        let groups = [vec![key("0002"), key("0001")]];
+        let groups = [vec![key("0003"), key("0001")]];
         let page = vec![
             listed_for_alike("0001", Some("2026-06-22")),
             listed_for_alike("0002", None),
             listed_for_alike("0003", Some("2026-06-21")),
         ];
-        let shown = tell_alike(page, &groups, |_| 0, true, &HashSet::new());
+        let shown = tell_alike(page, &groups, true);
+        let stems: Vec<&str> = shown
+            .iter()
+            .map(|listed| listed.photo.stem.as_str())
+            .collect();
+        assert_eq!(stems, ["0001", "0002", "0003"]);
         assert_eq!(
-            shown
-                .iter()
-                .map(|listed| (listed.photo.stem.as_str(), listed.day.as_deref()))
-                .collect::<Vec<_>>(),
-            [("0002", Some("2026-06-22")), ("0003", Some("2026-06-21"))]
+            framed(&shown),
+            [Some((true, true, false)), None, Some((true, true, true))]
         );
     }
 

@@ -107,8 +107,8 @@ getestet.
 4. rangée berechnet die Qualität der Fotos, gruppiert die, die sich
    ähneln, findet Gesichter und kann Bildunterschriften schreiben, je
    nachdem, was auf der Seite Importieren angehakt ist.
-5. Öffnen Sie das Album. Klappen Sie die ähnlichen Fotos ein, um nur das
-   beste jeder Gruppe zu sehen, vergleichen Sie die fast gleichen
+5. Öffnen Sie das Album. Ähnliche Fotos stehen zusammen in einem Rahmen:
+   Klicken Sie auf sein Schild, um sie auszuwählen, vergleichen Sie sie
    nebeneinander und markieren Sie die schlechten für den Papierkorb.
 6. Vergeben Sie Sterne, Farbmarkierungen, einen Titel, eine
    Bildunterschrift und Stichwörter. Benennen Sie die Personen.
@@ -396,7 +396,7 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 - Die Fotos werden als Raster von Bildern gezeigt; ein Schieberegler unten
   rechts legt ihre Größe fest.
 - Darüber ändert die erste Zeile, was zu sehen ist: Fotos, Videos oder
-  beides, alle ähnlichen Fotos oder nur das beste, mit oder ohne Qualität.
+  beides, ähnliche Fotos zusammen oder getrennt, mit oder ohne Qualität.
   Jeder Druck auf eine ihrer drei Schaltflächen geht zur nächsten Wahl. Die
   zweite wirkt auf die ausgewählten Fotos: Bewertung, Farbmarkierung,
   **Vergleichen**, **Analysieren**, **Teilen**, **Kopieren**,
@@ -653,8 +653,11 @@ Sterne, das beste immer 5.
   darüber. Sie sind leer, wenn Sie keine vergeben haben.
 - Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
   **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).
-- **Bestes der ähnlichen**, über den Fotos, zeigt nur das beste jeder
-  Gruppe. Ein Klick auf seine Zahl zeigt die ganze Gruppe.
+- **Ähnliche zusammen**, über den Fotos, stellt die Fotos einer Gruppe
+  nebeneinander in einen farbigen Rahmen, der sagt, wie viele es sind.
+  Nichts ist verborgen: Sie sehen alle und wählen selbst. Ein Klick auf das
+  Schild wählt die ganze Gruppe aus, C vergleicht sie dann. **Ähnliche
+  getrennt** lässt jedes Foto an seiner Zeit.
 - Die Einstellungen haben einen Schieberegler dafür, wie ähnlich sich
   Fotos sein müssen.
 
@@ -1096,8 +1099,8 @@ zeichnen.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.
-- V: Fotos, Videos oder beides. L: alle ähnlichen Fotos oder nur das beste.
-  Q: Qualität oder nicht. F: der Filter. Umschalt+F: ihn löschen.
+- V: Fotos, Videos oder beides. L: ähnliche Fotos zusammen oder getrennt. Q:
+  Qualität oder nicht. F: der Filter. Umschalt+F: ihn löschen.
 - C: vergleichen. A: analysieren. E: nächste Version eines bearbeiteten
   Fotos.
 - Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.

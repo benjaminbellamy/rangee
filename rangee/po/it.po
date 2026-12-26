@@ -1508,11 +1508,11 @@ msgstr "Schermo intero (F11)"
 msgid "Select this photo along with those already selected"
 msgstr "Seleziona questa foto insieme a quelle già selezionate"
 
-msgid "The best of photos that look alike. Click to show them all"
-msgstr "La migliore tra foto simili. Fare clic per mostrarle tutte"
+msgid "{} look-alikes"
+msgstr "{} simili"
 
-msgid "Photos that look alike. Click to show only the best, when they are folded"
-msgstr "Foto simili. Fare clic per mostrare solo la migliore, quando sono ripiegate"
+msgid "Photos that look alike. Click to select them all, then C compares them"
+msgstr "Foto che si assomigliano. Fai clic per selezionarle tutte, poi C le confronta"
 
 msgid "borrowed"
 msgstr "in prestito"
@@ -1613,14 +1613,14 @@ msgstr "Solo foto"
 msgid "Videos only"
 msgstr "Solo video"
 
-msgid "Of the photos that look alike, show all or only the best"
-msgstr "Delle foto simili, mostrare tutte o solo la migliore"
+msgid "Show the photos that look alike side by side in a frame, or each at its own time"
+msgstr "Mostra le foto che si assomigliano affiancate in una cornice, o ognuna alla sua ora"
 
-msgid "All look-alikes"
-msgstr "Tutte le simili"
+msgid "Look-alikes apart"
+msgstr "Simili separate"
 
-msgid "Best of look-alikes"
-msgstr "Migliore delle simili"
+msgid "Look-alikes together"
+msgstr "Simili insieme"
 
 msgid "Show on each photo what was measured of it, and its place among its look-alikes"
 msgstr "Mostrare su ogni foto ciò che ne è stato misurato e il suo posto tra le sue simili"

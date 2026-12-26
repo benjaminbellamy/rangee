@@ -102,9 +102,9 @@ rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
 4. rangée berekent de kwaliteit van de foto’s, groepeert de foto’s die op
    elkaar lijken, zoekt gezichten en kan bijschriften schrijven, zoals
    aangevinkt op de pagina Importeren.
-5. Open het album. Vouw de gelijkende foto’s samen om alleen de beste van
-   elke groep te zien, vergelijk de foto’s die dicht bij elkaar liggen
-   naast elkaar, en markeer de slechte voor de prullenbak.
+5. Open het album. Gelijkende foto’s staan samen in een kader: klik op het
+   label ervan om ze te selecteren, vergelijk ze naast elkaar, en markeer de
+   slechte voor de prullenbak.
 6. Geef sterren, kleurlabels, een titel, een bijschrift en trefwoorden.
    Geef de personen een naam.
 7. Ontwikkel de raw-bestanden in darktable of een ander programma; rangée
@@ -387,12 +387,11 @@ een kleine.
 - Foto’s worden getoond als een raster van afbeeldingen; een schuifregelaar
   rechtsonder bepaalt hun grootte.
 - Erboven verandert de eerste regel wat u ziet: foto’s, video’s of beide,
-  alle gelijkende foto’s of alleen de beste, met of zonder de kwaliteit.
-  Elke druk op een van de drie knoppen gaat naar de volgende keuze. De
-  tweede werkt op de geselecteerde foto’s: waardering, label,
-  **Vergelijken**, **Analyseren**, **Delen**, **Kopiëren**, **Verplaatsen**,
-  **Openen met** en de prullenbak. Een rechtsklik op een foto biedt
-  hetzelfde.
+  gelijkende foto’s samen of apart, met of zonder de kwaliteit. Elke druk op
+  een van de drie knoppen gaat naar de volgende keuze. De tweede werkt op de
+  geselecteerde foto’s: waardering, label, **Vergelijken**, **Analyseren**,
+  **Delen**, **Kopiëren**, **Verplaatsen**, **Openen met** en de prullenbak.
+  Een rechtsklik op een foto biedt hetzelfde.
 - Als u een foto aanwijst, ziet u de grootte, de datum, het album en
   wanneer de foto voor het laatst is geverifieerd.
 - Het vinkje rechtsonder op een foto selecteert die naast de al
@@ -639,8 +638,11 @@ de beste altijd 5.
 - Foto’s van één album waarvan de afbeeldingen bijna gelijk zijn, vormen
   een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn
   (`≈ 7`).
-- **Beste van gelijkende**, boven de foto’s, toont alleen de beste van elke
-  groep. Een klik op het aantal toont de hele groep.
+- **Gelijkende samen**, boven de foto’s, zet de foto’s van een groep naast
+  elkaar in een gekleurd kader dat zegt met hoeveel ze zijn. Er wordt niets
+  verborgen: u ziet ze allemaal en kiest zelf. Een klik op het label
+  selecteert de hele groep, en C vergelijkt die dan. **Gelijkende apart**
+  laat elke foto op zijn eigen tijd.
 - De instellingen hebben een schuifregelaar voor hoe sterk foto’s op elkaar
   moeten lijken.
 
@@ -1072,8 +1074,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.
-- V: foto’s, video’s of beide. L: alle gelijkende foto’s of alleen de beste.
-  Q: kwaliteit of niet. F: het filter. Shift+F: het wissen.
+- V: foto’s, video’s of beide. L: gelijkende foto’s samen of apart. Q:
+  kwaliteit of niet. F: het filter. Shift+F: het wissen.
 - C: vergelijken. A: analyseren. E: volgende versie van een bewerkte foto.
 - Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.
 - Links, Rechts: vorige en volgende foto. Esc: terug naar de lijst, of

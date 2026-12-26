@@ -32,7 +32,7 @@ const THUMB_WIDTH: &str = "thumb-width";
 const SIDEBAR_WIDTH: &str = "sidebar-width";
 const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
-const FOLD_ALIKE: &str = "fold-alike";
+const GROUP_ALIKE: &str = "group-alike";
 const SHOWN_KINDS: &str = "shown-kinds";
 const QUALITY_ON_GRID: &str = "quality-on-grid";
 const ALIKE_LIMIT: &str = "alike-limit";
@@ -502,14 +502,14 @@ impl Settings {
         self.save()
     }
 
-    /// Whether, of the photos that look alike, only the best is shown.
-    pub fn fold_alike(&self) -> bool {
-        // Absent until the user chooses: every photo is shown.
-        self.file.boolean(GROUP, FOLD_ALIKE).unwrap_or(false)
+    /// Whether the photos that look alike are shown side by side, framed.
+    pub fn group_alike(&self) -> bool {
+        // Absent until the user chooses: they are.
+        self.file.boolean(GROUP, GROUP_ALIKE).unwrap_or(true)
     }
 
-    pub fn set_fold_alike(&self, fold: bool) -> Result<(), glib::Error> {
-        self.file.set_boolean(GROUP, FOLD_ALIKE, fold);
+    pub fn set_group_alike(&self, group: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, GROUP_ALIKE, group);
         self.save()
     }
 

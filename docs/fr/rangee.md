@@ -104,9 +104,9 @@ rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
 4. rangée calcule la qualité des photos, regroupe celles qui se ressemblent,
    trouve les visages, et peut écrire des légendes, selon ce qui est coché sur
    la page Importer.
-5. Ouvrez l’album. Repliez les photos semblables pour ne voir que la meilleure
-   de chaque groupe, comparez côte à côte celles qui sont proches, et marquez
-   les mauvaises pour la corbeille.
+5. Ouvrez l’album. Les photos semblables sont ensemble dans un cadre :
+   cliquez sur son étiquette pour les sélectionner, comparez-les côte à
+   côte, et marquez les mauvaises pour la corbeille.
 6. Donnez des étoiles, des étiquettes de couleur, un titre, une légende et des
    mots-clés. Nommez les personnes.
 7. Développez les fichiers bruts dans darktable ou un autre programme ; rangée
@@ -386,12 +386,11 @@ photos s’ouvre aussi vite qu’un petit.
 - Les photos sont montrées en grille d’images ; un curseur, en bas à
   droite, règle leur taille.
 - Au-dessus, la première ligne change ce qui est vu : photos, vidéos ou les
-  deux, toutes les photos semblables ou seulement la meilleure, avec ou sans
-  la qualité. Chaque appui sur l’un de ses trois boutons passe au choix
-  suivant. La seconde agit sur les photos sélectionnées : note, étiquette,
-  **Comparer**, **Analyser**, **Partager**, **Copier**, **Déplacer**,
-  **Ouvrir avec** et la corbeille. Un clic droit sur une photo propose la
-  même chose.
+  deux, photos semblables ensemble ou séparées, avec ou sans la qualité.
+  Chaque appui sur l’un de ses trois boutons passe au choix suivant. La
+  seconde agit sur les photos sélectionnées : note, étiquette, **Comparer**,
+  **Analyser**, **Partager**, **Copier**, **Déplacer**, **Ouvrir avec** et
+  la corbeille. Un clic droit sur une photo propose la même chose.
 - Pointer une photo indique sa taille, sa date, son album et quand elle a été
   vérifiée pour la dernière fois.
 - La coche en bas à droite d’une photo la sélectionne en plus de celles déjà
@@ -641,9 +640,11 @@ toujours 5.
 - Les photos d’un même album dont les images sont presque identiques forment
   un groupe de **photos semblables**, et chacune indique combien elles sont
   (`≈ 7`).
-- **Meilleure des semblables**, au-dessus des photos, ne montre que la
-  meilleure de chaque groupe. Cliquer sur son nombre montre le groupe
-  entier.
+- **Semblables ensemble**, au-dessus des photos, met les photos d’un groupe
+  côte à côte dans un cadre de couleur qui dit combien elles sont. Rien
+  n’est caché : vous les voyez toutes et vous choisissez. Un clic sur
+  l’étiquette sélectionne tout le groupe, puis C le compare. **Semblables
+  séparées** laisse chaque photo à son heure.
 - Les paramètres ont un curseur pour régler à quel point les photos doivent se
   ressembler.
 
@@ -1071,9 +1072,8 @@ pour nommer un lieu ou dessiner une carte.
 - F11 : la photo sur tout l’écran, et retour.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
-- V : photos, vidéos ou les deux. L : toutes les photos semblables ou
-  seulement la meilleure. Q : qualité ou non. F : le filtre. Maj+F :
-  l’effacer.
+- V : photos, vidéos ou les deux. L : photos semblables ensemble ou
+  séparées. Q : qualité ou non. F : le filtre. Maj+F : l’effacer.
 - C : comparer. A : analyser. E : version suivante d’une photo retouchée.
 - Ctrl+D : développer le fichier brut de la photo sélectionnée.
 - Gauche, Droite : photo précédente et suivante. Échap : retour à la liste, ou

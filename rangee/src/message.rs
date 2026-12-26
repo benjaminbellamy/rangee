@@ -665,8 +665,8 @@ pub enum Message {
     CompareAlone(usize),
     /// Goes back from the photos compared to the list.
     CloseCompare,
-    /// Whether, of the photos that look alike, only the best is shown.
-    FoldAlikeChosen(bool),
+    /// Whether the photos that look alike are shown side by side, framed.
+    GroupAlikeChosen(bool),
     /// Whether photos, videos or both are listed.
     KindsChosen(Kinds),
     /// Which photos of the page are shown.
@@ -675,9 +675,9 @@ pub enum Message {
     QualityOnGridChosen(bool),
     /// How many bits the fingerprints of photos that look alike may differ by.
     AlikeLimitChosen(u32),
-    /// Shows all the photos of a group of photos that look alike, told by
-    /// its first photo, or only the best of them again.
-    ToggleAlike((String, String)),
+    /// Selects the photos of the page that are of a group of photos that
+    /// look alike, told by its first photo.
+    SelectAlike((String, String)),
     /// An import ended with every file on the drive, in these albums,
     /// told by their place on it.
     ImportDone {

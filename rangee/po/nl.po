@@ -1508,11 +1508,11 @@ msgstr "Volledig scherm (F11)"
 msgid "Select this photo along with those already selected"
 msgstr "Deze foto selecteren naast de al geselecteerde"
 
-msgid "The best of photos that look alike. Click to show them all"
-msgstr "De beste van foto’s die op elkaar lijken. Klik om ze allemaal te tonen"
+msgid "{} look-alikes"
+msgstr "{} gelijkende"
 
-msgid "Photos that look alike. Click to show only the best, when they are folded"
-msgstr "Foto’s die op elkaar lijken. Klik om alleen de beste te tonen, wanneer ze zijn samengevouwen"
+msgid "Photos that look alike. Click to select them all, then C compares them"
+msgstr "Foto’s die op elkaar lijken. Klik om ze allemaal te selecteren; C vergelijkt ze daarna"
 
 msgid "borrowed"
 msgstr "geleend"
@@ -1613,14 +1613,14 @@ msgstr "Alleen foto’s"
 msgid "Videos only"
 msgstr "Alleen video’s"
 
-msgid "Of the photos that look alike, show all or only the best"
-msgstr "Van gelijkende foto’s alle of alleen de beste tonen"
+msgid "Show the photos that look alike side by side in a frame, or each at its own time"
+msgstr "Gelijkende foto’s naast elkaar in een kader tonen, of elk op zijn eigen tijd"
 
-msgid "All look-alikes"
-msgstr "Alle gelijkende"
+msgid "Look-alikes apart"
+msgstr "Gelijkende apart"
 
-msgid "Best of look-alikes"
-msgstr "Beste van gelijkende"
+msgid "Look-alikes together"
+msgstr "Gelijkende samen"
 
 msgid "Show on each photo what was measured of it, and its place among its look-alikes"
 msgstr "Op elke foto tonen wat ervan gemeten is, en de plaats onder de gelijkende foto’s"

@@ -336,10 +336,10 @@ années, ses mois et ses jours.
 En haut de la fenêtre. Tapez une partie d’un nom d’album, une date comme
 `2026-08`, une recherche, ou une commande comme `import`, puis appuyez sur
 Entrée. Précédent et suivant fonctionnent comme dans un navigateur web, et
-n’importe quelle page peut être ajoutée aux favoris. À côté se trouvent les
-boutons toujours présents : **Accueil**, **Importer**, **Historique**,
-**Favoris**, **Paramètres** et le menu. Ce qui est prévu et pas encore
-construit est affiché en gris, à sa future place.
+n’importe quelle page peut être ajoutée aux favoris. **Accueil** et
+**Historique** sont à sa gauche, après Précédent et Suivant. À sa droite se
+trouvent **Importer**, **Favoris**, **Paramètres** et le menu. Ce qui est
+prévu et pas encore construit est affiché en gris, à sa future place.
 
 ### La Chronologie
 

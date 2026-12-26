@@ -314,9 +314,9 @@ days.
 At the top of the window. Type part of an album name, a date such as
 `2026-08`, a search, or a command such as `import`, then press Enter. Back
 and forward work as in a web browser, and any page can be bookmarked.
-Beside it are the buttons that are always there: **Home**, **Import**,
-**History**, **Bookmarks**, **Settings** and the menu. What is planned and
-not built yet is shown in grey, at its future place.
+**Home** and **History** are on its left, after Back and Forward. On its
+right are **Import**, **Bookmarks**, **Settings** and the menu. What is
+planned and not built yet is shown in grey, at its future place.
 
 ### The Timeline
 

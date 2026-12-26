@@ -335,10 +335,10 @@ che ha più cartelle è un albero: l'album, poi i suoi anni, mesi e giorni.
 In cima alla finestra. Digitare parte di un nome di album, una data come
 `2026-08`, una ricerca, o un comando come `import`, quindi premere Invio.
 Indietro e avanti funzionano come in un browser web, e qualsiasi pagina può
-essere aggiunta ai segnalibri. Accanto ci sono i pulsanti sempre presenti:
-**Pagina iniziale**, **Importa**, **Cronologia**, **Segnalibri**,
-**Impostazioni** e il menù. Ciò che è previsto e non ancora realizzato è
-mostrato in grigio, al suo futuro posto.
+essere aggiunta ai segnalibri. **Pagina iniziale** e **Cronologia** sono
+alla sua sinistra, dopo Indietro e Avanti. Alla sua destra ci sono
+**Importa**, **Segnalibri**, **Impostazioni** e il menù. Ciò che è previsto
+e non ancora realizzato è mostrato in grigio, al suo futuro posto.
 
 ### La Cronologia
 

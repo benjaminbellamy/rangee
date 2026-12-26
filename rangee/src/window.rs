@@ -5875,12 +5875,19 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     header.append(&back);
     header.append(&forward);
+    header.append(&icon_button(
+        &sender,
+        "go-home-symbolic",
+        tr("Home"),
+        || Message::Go(Place::Home),
+    ));
     let history = PlaceList::new(&sender, gtk::SelectionMode::None);
     let history_button = gtk::MenuButton::new();
     history_button.set_icon_name("document-open-recent-symbolic");
     history_button.set_tooltip_text(Some(&tr("Places you have been")));
     history_button.add_css_class("flat");
     history_button.set_popover(Some(&popover_with(&history.list)));
+    header.append(&history_button);
 
     let prompt = gtk::Entry::new();
     prompt.set_hexpand(true);
@@ -5900,12 +5907,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     suggestions_popover.set_position(gtk::PositionType::Bottom);
     suggestions_popover.set_halign(gtk::Align::Start);
 
-    header.append(&icon_button(
-        &sender,
-        "go-home-symbolic",
-        tr("Home"),
-        || Message::Go(Place::Home),
-    ));
     let import_button = icon_button(
         &sender,
         "rangee-import-card-symbolic",
@@ -5918,7 +5919,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     ringed.set_child(Some(&import_button));
     ringed.add_overlay(&import_ring);
     header.append(&ringed);
-    header.append(&history_button);
     let bookmark = text_button(&sender, tr("Bookmark this place"), || {
         Message::ToggleBookmark
     });

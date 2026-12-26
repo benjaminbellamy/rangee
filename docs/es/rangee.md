@@ -330,11 +330,11 @@ años, meses y días.
 
 ### El campo de ubicación
 
-En la parte superior de la ventana. Escribe parte de un nombre de álbum,
-una fecha como `2026-08`, una búsqueda, o una orden como `import`, y luego
-pulsa Intro. Atrás y adelante funcionan como en un navegador web, y
-cualquier página se puede añadir a los marcadores. Al lado están los
-botones siempre presentes: **Inicio**, **Importar**, **Historial**,
+En la parte superior de la ventana. Escribe parte de un nombre de álbum, una
+fecha como `2026-08`, una búsqueda, o una orden como `import`, y luego pulsa
+Intro. Atrás y adelante funcionan como en un navegador web, y cualquier
+página se puede añadir a los marcadores. **Inicio** e **Historial** están a
+su izquierda, después de Atrás y Adelante. A su derecha están **Importar**,
 **Marcadores**, **Configuración** y el menú. Lo que está previsto y aún no
 está hecho se muestra en gris, en su futuro lugar.
 

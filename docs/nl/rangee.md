@@ -337,10 +337,10 @@ dagen ervan.
 Bovenaan het venster. Typ een deel van een albumnaam, een datum zoals
 `2026-08`, een zoekopdracht, of een opdracht zoals `import`, en druk op
 Enter. Terug en vooruit werken zoals in een webbrowser, en voor elke pagina
-kan een bladwijzer worden gemaakt. Ernaast staan de knoppen die er altijd
-zijn: **Start**, **Importeren**, **Geschiedenis**, **Bladwijzers**,
-**Instellingen** en het menu. Wat gepland is en nog niet gebouwd, staat in
-grijs op zijn toekomstige plaats.
+kan een bladwijzer worden gemaakt. **Start** en **Geschiedenis** staan links
+ervan, na Terug en Vooruit. Rechts ervan staan **Importeren**,
+**Bladwijzers**, **Instellingen** en het menu. Wat gepland is en nog niet
+gebouwd, staat in grijs op zijn toekomstige plaats.
 
 ### De Tijdlijn
 

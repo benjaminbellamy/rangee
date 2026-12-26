@@ -346,10 +346,10 @@ dann seine Jahre, Monate und Tage.
 Oben im Fenster. Geben Sie einen Teil eines Albumnamens, ein Datum wie
 `2026-08`, eine Suche oder einen Befehl wie `import` ein und drücken Sie
 dann die Eingabetaste. Zurück und Vor arbeiten wie in einem Webbrowser, und
-für jede Seite lässt sich ein Lesezeichen setzen. Daneben stehen die
-Schaltflächen, die immer da sind: **Startseite**, **Importieren**,
-**Verlauf**, **Lesezeichen**, **Einstellungen** und das Menü. Was geplant
-und noch nicht gebaut ist, steht grau an seinem künftigen Platz.
+für jede Seite lässt sich ein Lesezeichen setzen. **Startseite** und
+**Verlauf** stehen links davon, nach Zurück und Vor. Rechts davon stehen
+**Importieren**, **Lesezeichen**, **Einstellungen** und das Menü. Was
+geplant und noch nicht gebaut ist, steht grau an seinem künftigen Platz.
 
 ### Die Zeitleiste
 

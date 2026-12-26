@@ -56,6 +56,108 @@ msgstr "Photos entières à nouveau (*)"
 msgid "Leave the comparison and show the list of photos again"
 msgstr "Quitter la comparaison et réafficher la liste des photos"
 
+msgid "no photo known yet"
+msgstr "aucune photo connue pour l’instant"
+
+msgid "all your photos"
+msgstr "toutes vos photos"
+
+msgid "never"
+msgstr "jamais"
+
+msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
+msgstr "La règle 3-2-1 : trois copies, sur deux sortes de disques, dont une gardée ailleurs"
+
+msgid "3 copies"
+msgstr "3 copies"
+
+msgid "Each photo is on three disks. Two folders of the same disk count as one."
+msgstr "Chaque photo est sur trois disques. Deux dossiers du même disque comptent pour un seul."
+
+msgid "2 kinds of disk"
+msgstr "2 sortes de disques"
+
+msgid "Each photo is on two kinds of disk: inside the computer, plugged in, or on the network"
+msgstr "Chaque photo est sur deux sortes de disques : dans l’ordinateur, branché, ou sur le réseau"
+
+msgid "1 somewhere else"
+msgstr "1 ailleurs"
+
+msgid "Each photo is on a drive kept somewhere else. Say which one under More, on its card."
+msgstr "Chaque photo est sur un disque gardé ailleurs. Dites lequel dans Plus, sur sa carte."
+
+msgid "See all the photos of the active working drive"
+msgstr "Voir toutes les photos du disque de travail actif"
+
+msgid "photos"
+msgstr "photos"
+
+msgid "The room of all your drives, as it was when each was last connected"
+msgstr "La place de tous vos disques, telle qu’elle était quand chacun a été connecté pour la dernière fois"
+
+msgid "free"
+msgstr "libres"
+
+msgid "See the albums in the left panel"
+msgstr "Voir les albums dans le panneau de gauche"
+
+msgid "See the cameras in the left panel"
+msgstr "Voir les appareils dans le panneau de gauche"
+
+msgid "See the lenses in the left panel, under their cameras"
+msgstr "Voir les objectifs dans le panneau de gauche, sous leurs appareils"
+
+msgid "See the countries in the left panel"
+msgstr "Voir les pays dans le panneau de gauche"
+
+msgid "See the people of your photos"
+msgstr "Voir les personnes de vos photos"
+
+msgid "See the keywords in the left panel"
+msgstr "Voir les mots-clés dans le panneau de gauche"
+
+msgid "within reach now"
+msgstr "accessibles maintenant"
+
+msgid "of"
+msgstr "sur"
+
+msgid "of photos"
+msgstr "de photos"
+
+msgid "With one copy only:"
+msgstr "Avec une seule copie :"
+
+msgid "With two copies:"
+msgstr "Avec deux copies :"
+
+msgid "With three copies or more:"
+msgstr "Avec trois copies ou plus :"
+
+msgid "On one kind of disk only:"
+msgstr "Sur une seule sorte de disques :"
+
+msgid "Without a copy somewhere else:"
+msgstr "Sans copie ailleurs :"
+
+msgid "Three copies of each photo, on two kinds of disk, one of them kept somewhere else."
+msgstr "Trois copies de chaque photo, sur deux sortes de disques, dont une gardée ailleurs."
+
+msgid "Two folders of the same disk count as one copy. To say that a drive is kept somewhere else, press More on its card."
+msgstr "Deux dossiers du même disque comptent pour une seule copie. Pour dire qu’un disque est gardé ailleurs, appuyez sur Plus sur sa carte."
+
+msgid "In all:"
+msgstr "En tout :"
+
+msgid "Photos:"
+msgstr "Photos :"
+
+msgid "Other files:"
+msgstr "Autres fichiers :"
+
+msgid "Free:"
+msgstr "Libre :"
+
 msgid "Empty “{}” for the next trip?"
 msgstr "Vider « {} » pour le prochain voyage ?"
 
@@ -292,9 +394,6 @@ msgstr "Contrôle de la carte entière"
 
 msgid "Read"
 msgstr "Lu"
-
-msgid "of"
-msgstr "sur"
 
 msgid "Unreadable parts"
 msgstr "Parties illisibles"
@@ -815,9 +914,6 @@ msgstr "l’origine est en lecture seule (sur une carte, vérifiez le verrou)"
 msgid "faces"
 msgstr "visages"
 
-msgid "photos"
-msgstr "photos"
-
 msgid "Card not checked"
 msgstr "Carte non contrôlée"
 
@@ -1183,9 +1279,6 @@ msgstr "Exposition"
 
 msgid "Contrast"
 msgstr "Contraste"
-
-msgid "free"
-msgstr "libres"
 
 msgid "Not enough room, this much more is needed:"
 msgstr "Pas assez de place, il manque :"
@@ -2297,6 +2390,18 @@ msgstr "Lecture de la date et du lieu de prise de chaque fichier :"
 msgid "Reading the files:"
 msgstr "Lecture des fichiers :"
 
+msgid "The 3-2-1 rule"
+msgstr "La règle 3-2-1"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Make a synced copy…"
+msgstr "Faire une copie synchronisée…"
+
+msgid "The room of all your drives"
+msgstr "La place de tous vos disques"
+
 msgid "Choose an empty folder for the copy"
 msgstr "Choisir un dossier vide pour la copie"
 
@@ -2615,9 +2720,6 @@ msgstr "Choisir le disque ou le dossier où rangée conserve les photos"
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Copier des photos d’une carte, d’un téléphone, d’un appareil ou d’un dossier vers le disque de travail"
 
-msgid "Make a synced copy…"
-msgstr "Faire une copie synchronisée…"
-
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Choisir un dossier vide, sur un autre disque ou un NAS, qui devient une seconde copie du disque de travail"
 
@@ -2708,11 +2810,17 @@ msgstr "Comparaison avec le disque de travail actif…"
 msgid "What this drive has that the active working drive lacks"
 msgstr "Ce que ce disque a et qui manque au disque de travail actif"
 
+msgid "Not connected: its pictures are those of the last time it was"
+msgstr "Non connecté : ses images sont celles de la dernière fois qu’il l’était"
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr "Activé : c’est le disque de travail actif, où vont les imports. Le désactiver ne change rien sur le disque et ne l’éjecte pas."
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Activez ceci pour utiliser ce disque comme disque de travail, où vont les imports."
+
+msgid "Kept somewhere else"
+msgstr "Gardé ailleurs"
 
 msgid "More"
 msgstr "Plus"
@@ -2939,6 +3047,66 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} laissée de côté, dans la corbeille du disque actif"
 msgstr[1] "{} laissées de côté, dans la corbeille du disque actif"
 
+msgid "{} photo without"
+msgid_plural "{} photos without"
+msgstr[0] "{} photo sans"
+msgstr[1] "{} photos sans"
+
+msgid "not for {} day"
+msgid_plural "not for {} days"
+msgstr[0] "plus depuis {} jour"
+msgstr[1] "plus depuis {} jours"
+
+msgid "not for {} week"
+msgid_plural "not for {} weeks"
+msgstr[0] "plus depuis {} semaine"
+msgstr[1] "plus depuis {} semaines"
+
+msgid "not for {} month"
+msgid_plural "not for {} months"
+msgstr[0] "plus depuis {} mois"
+msgstr[1] "plus depuis {} mois"
+
+msgid "not for {} year"
+msgid_plural "not for {} years"
+msgstr[0] "plus depuis {} an"
+msgstr[1] "plus depuis {} ans"
+
+msgid "album"
+msgid_plural "albums"
+msgstr[0] "album"
+msgstr[1] "albums"
+
+msgid "camera"
+msgid_plural "cameras"
+msgstr[0] "appareil"
+msgstr[1] "appareils"
+
+msgid "lens"
+msgid_plural "lenses"
+msgstr[0] "objectif"
+msgstr[1] "objectifs"
+
+msgid "country"
+msgid_plural "countries"
+msgstr[0] "pays"
+msgstr[1] "pays"
+
+msgid "face"
+msgid_plural "faces"
+msgstr[0] "visage"
+msgstr[1] "visages"
+
+msgid "keyword"
+msgid_plural "keywords"
+msgstr[0] "mot-clé"
+msgstr[1] "mots-clés"
+
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "photo"
+msgstr[1] "photos"
+
 msgid "{} photo stays: the active drive no longer holds it whole."
 msgid_plural "{} photos stay: the active drive no longer holds them whole."
 msgstr[0] "{} photo reste : le disque actif ne l’a plus en entier."
@@ -2988,11 +3156,6 @@ msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] "Déplacer {} photo vers un album"
 msgstr[1] "Déplacer {} photos vers un album"
-
-msgid "photo"
-msgid_plural "photos"
-msgstr[0] "photo"
-msgstr[1] "photos"
 
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"
@@ -3113,16 +3276,6 @@ msgid "{} photo"
 msgid_plural "{} photos"
 msgstr[0] "{} photo"
 msgstr[1] "{} photos"
-
-msgid "face"
-msgid_plural "faces"
-msgstr[0] "visage"
-msgstr[1] "visages"
-
-msgid "album"
-msgid_plural "albums"
-msgstr[0] "album"
-msgstr[1] "albums"
 
 msgid "more folder"
 msgid_plural "more folders"

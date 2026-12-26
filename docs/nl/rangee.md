@@ -58,8 +58,9 @@ Het berust op een paar keuzes:
   het is geïmporteerd, en voordat er iets van de kaart wordt verwijderd.
 - **De schijf is op zichzelf compleet.** Alles wat rangée over uw foto’s
   weet, wordt op de schijf bewaard, naast de foto’s. De computer bewaart
-  alleen voorkeuren. Sluit de schijf op een andere computer aan en alles
-  is er.
+  alleen voorkeuren en, voor de startpagina, enkele kleine afbeeldingen en
+  de cijfers van uw schijven. Sluit de schijf op een andere computer aan en
+  alles is er.
 - **Originelen worden nooit gewijzigd.** Wat u over een foto zegt, komt in
   een klein standaardbestand ernaast.
 - **Niets verlaat de computer tenzij u erom vraagt.** Gezichten, kwaliteit
@@ -126,7 +127,8 @@ en de plaats om te delen zodra er een is ingesteld.
   foto’s en de gezondheid. Onderaan doen **Openen**, **Importeren** of
   **Erop werken** de gewone dingen. **Meer** bevat de rest: de
   gezondheidsrapporten, of de schijf uit de lijst verwijderen (er wordt
-  niets op de schijf verwijderd).
+  niets op de schijf verwijderd). De foto’s blijven op de kaart staan, in
+  grijs, zolang de schijf niet verbonden is.
 - Een netwerkmap moet eerst in het bestandsbeheer worden verbonden; rangée
   kan die daarna met één klik opnieuw verbinden. Een netwerkmap is trager,
   en de databases erin kunnen beschadigd raken als de verbinding wegvalt
@@ -136,6 +138,37 @@ en de plaats om te delen zodra er een is ingesteld.
   gemarkeerd, wordt niet vanzelf geopend: rangée zegt welke computer en
   sinds wanneer, en vraagt het voordat de schijf toch wordt gebruikt. Zo
   kunnen twee computers niet tegelijk op dezelfde netwerkschijf werken.
+
+### De cijfers op de startpagina
+
+De tegels boven aan de startpagina vertellen hoe uw foto’s ervoor staan.
+Druk op een tegel om meer te zien.
+
+- **3 kopieën, 2 soorten schijven, 1 op een andere plaats** zijn de drie
+  delen van de 3-2-1-regel. Groen: al uw foto’s volgen die. Rood: geen
+  enkele heeft die ooit gevolgd. Geel: de nieuwste foto’s volgen die nog
+  niet, en rangée vertelt hoelang al, van de laatste foto die de regel volgt
+  tot uw laatste foto, of hoeveel het er zijn als dat minder dan een dag is.
+  Twee mappen op dezelfde schijf tellen als één kopie, en een plaats om te
+  delen is er geen.
+- rangée kan niet weten waar een schijf wordt bewaard. Vink **Op een andere
+  plaats bewaard** aan in het menu **Meer** van de kaart om dat aan te
+  geven.
+- **Foto’s** telt de foto’s op al uw schijven, verbonden of niet, elke foto
+  één keer, hoeveel kopieën er ook zijn; daarna de foto’s die nu bereikbaar
+  zijn.
+- **Vrij** is de ruimte die op al uw schijven overblijft, met wat uw foto’s
+  en wat andere bestanden innemen.
+- Albums, camera’s, objectieven, landen, gezichten en trefwoorden zijn die
+  van de actieve werkschijf.
+- Een druk op de 3-2-1-tegel vertelt hoeveel foto’s een kopie missen, een
+  druk op **Vrij** geeft de ruimte in detail. **Foto’s** opent de Tijdlijn,
+  gezichten openen de pagina met personen, en de andere tonen hun deel van
+  het linkerpaneel.
+
+Voor schijven die niet verbonden zijn, gelden de cijfers van de laatste keer
+dat ze dat waren. rangée bewaart ze op deze computer, en verwijdert ze
+wanneer u de schijf uit de lijst haalt.
 
 ## Kopieën van de werkschijf
 

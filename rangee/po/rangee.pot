@@ -50,6 +50,108 @@ msgstr ""
 msgid "Leave the comparison and show the list of photos again"
 msgstr ""
 
+msgid "no photo known yet"
+msgstr ""
+
+msgid "all your photos"
+msgstr ""
+
+msgid "never"
+msgstr ""
+
+msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
+msgstr ""
+
+msgid "3 copies"
+msgstr ""
+
+msgid "Each photo is on three disks. Two folders of the same disk count as one."
+msgstr ""
+
+msgid "2 kinds of disk"
+msgstr ""
+
+msgid "Each photo is on two kinds of disk: inside the computer, plugged in, or on the network"
+msgstr ""
+
+msgid "1 somewhere else"
+msgstr ""
+
+msgid "Each photo is on a drive kept somewhere else. Say which one under More, on its card."
+msgstr ""
+
+msgid "See all the photos of the active working drive"
+msgstr ""
+
+msgid "photos"
+msgstr ""
+
+msgid "The room of all your drives, as it was when each was last connected"
+msgstr ""
+
+msgid "free"
+msgstr ""
+
+msgid "See the albums in the left panel"
+msgstr ""
+
+msgid "See the cameras in the left panel"
+msgstr ""
+
+msgid "See the lenses in the left panel, under their cameras"
+msgstr ""
+
+msgid "See the countries in the left panel"
+msgstr ""
+
+msgid "See the people of your photos"
+msgstr ""
+
+msgid "See the keywords in the left panel"
+msgstr ""
+
+msgid "within reach now"
+msgstr ""
+
+msgid "of"
+msgstr ""
+
+msgid "of photos"
+msgstr ""
+
+msgid "With one copy only:"
+msgstr ""
+
+msgid "With two copies:"
+msgstr ""
+
+msgid "With three copies or more:"
+msgstr ""
+
+msgid "On one kind of disk only:"
+msgstr ""
+
+msgid "Without a copy somewhere else:"
+msgstr ""
+
+msgid "Three copies of each photo, on two kinds of disk, one of them kept somewhere else."
+msgstr ""
+
+msgid "Two folders of the same disk count as one copy. To say that a drive is kept somewhere else, press More on its card."
+msgstr ""
+
+msgid "In all:"
+msgstr ""
+
+msgid "Photos:"
+msgstr ""
+
+msgid "Other files:"
+msgstr ""
+
+msgid "Free:"
+msgstr ""
+
 msgid "Empty “{}” for the next trip?"
 msgstr ""
 
@@ -285,9 +387,6 @@ msgid "Check of the whole card"
 msgstr ""
 
 msgid "Read"
-msgstr ""
-
-msgid "of"
 msgstr ""
 
 msgid "Unreadable parts"
@@ -809,9 +908,6 @@ msgstr ""
 msgid "faces"
 msgstr ""
 
-msgid "photos"
-msgstr ""
-
 msgid "Card not checked"
 msgstr ""
 
@@ -1176,9 +1272,6 @@ msgid "Exposure"
 msgstr ""
 
 msgid "Contrast"
-msgstr ""
-
-msgid "free"
 msgstr ""
 
 msgid "Not enough room, this much more is needed:"
@@ -2291,6 +2384,18 @@ msgstr ""
 msgid "Reading the files:"
 msgstr ""
 
+msgid "The 3-2-1 rule"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Make a synced copy…"
+msgstr ""
+
+msgid "The room of all your drives"
+msgstr ""
+
 msgid "Choose an empty folder for the copy"
 msgstr ""
 
@@ -2609,9 +2714,6 @@ msgstr ""
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr ""
 
-msgid "Make a synced copy…"
-msgstr ""
-
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr ""
 
@@ -2702,10 +2804,16 @@ msgstr ""
 msgid "What this drive has that the active working drive lacks"
 msgstr ""
 
+msgid "Not connected: its pictures are those of the last time it was"
+msgstr ""
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr ""
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
+msgstr ""
+
+msgid "Kept somewhere else"
 msgstr ""
 
 msgid "More"
@@ -2933,6 +3041,66 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "{} photo without"
+msgid_plural "{} photos without"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "not for {} day"
+msgid_plural "not for {} days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "not for {} week"
+msgid_plural "not for {} weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "not for {} month"
+msgid_plural "not for {} months"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "not for {} year"
+msgid_plural "not for {} years"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "album"
+msgid_plural "albums"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "camera"
+msgid_plural "cameras"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "lens"
+msgid_plural "lenses"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "country"
+msgid_plural "countries"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "face"
+msgid_plural "faces"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "keyword"
+msgid_plural "keywords"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{} photo stays: the active drive no longer holds it whole."
 msgid_plural "{} photos stay: the active drive no longer holds them whole."
 msgstr[0] ""
@@ -2980,11 +3148,6 @@ msgstr[1] ""
 
 msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "photo"
-msgid_plural "photos"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -3105,16 +3268,6 @@ msgstr[1] ""
 
 msgid "{} photo"
 msgid_plural "{} photos"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "face"
-msgid_plural "faces"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "album"
-msgid_plural "albums"
 msgstr[0] ""
 msgstr[1] ""
 

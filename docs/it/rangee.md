@@ -58,7 +58,8 @@ Si basa su poche scelte:
   importato, e prima che qualcosa venga eliminato dalla scheda.
 - **L'unità è completa da sola.** Tutto ciò che rangée sa delle foto è
   conservato sull'unità, accanto a esse. Il computer conserva solo le
-  preferenze. Collegando l'unità a un altro computer, vi si ritrova
+  preferenze e, per la pagina iniziale, alcune piccole immagini e i numeri
+  delle tue unità. Collegando l'unità a un altro computer, vi si ritrova
   tutto.
 - **Gli originali non vengono mai modificati.** Ciò che si dice di una foto
   va in un piccolo file standard accanto a essa.
@@ -126,7 +127,8 @@ collegate e il luogo di condivisione, una volta impostato.
   ultime foto e la sua salute. In basso, **Apri**, **Importa** o
   **Lavoraci** fanno le cose abituali. **Altro** contiene il resto: i suoi
   rapporti di salute, o la rimozione dall'elenco (nulla viene eliminato
-  dall'unità).
+  dall'unità). Le foto restano sulla scheda, in grigio, quando l'unità non è
+  connessa.
 - Una cartella di rete deve prima essere connessa nel gestore di file;
   rangée può poi connetterla di nuovo con un clic. È più lenta, e i suoi
   database possono danneggiarsi se la connessione cade mentre rangée
@@ -136,6 +138,34 @@ collegate e il luogo di condivisione, una volta impostato.
   aperta automaticamente: rangée dice quale computer e da quando, e chiede
   prima di usarla comunque. Così due computer non lavorano sulla stessa
   unità di rete nello stesso momento.
+
+### I numeri della pagina iniziale
+
+I riquadri in cima alla pagina iniziale dicono a che punto sono le tue foto.
+Premine uno per saperne di più.
+
+- **3 copie, 2 tipi di unità, 1 altrove** sono le tre parti della regola
+  3-2-1. Verde: tutte le tue foto la seguono. Rosso: nessuna l'ha mai
+  seguita. Giallo: le ultime foto non la seguono ancora, e rangée dice da
+  quanto tempo, dall'ultima foto che la segue alla tua ultima foto, o quante
+  sono se è meno di un giorno. Due cartelle della stessa unità contano come
+  una sola copia, e un luogo di condivisione non è una copia.
+- rangée non può sapere dove è conservata un'unità. Per dirlo, spunta
+  **Conservata altrove** nel menu **Altro** della sua scheda.
+- **Foto** conta le foto di tutte le tue unità, connesse o no, ciascuna una
+  sola volta anche se ha più copie; poi quelle raggiungibili ora.
+- **Liberi** è lo spazio che resta su tutte le tue unità, con quello che
+  occupano le tue foto e gli altri file.
+- Album, fotocamere, obiettivi, paesi, volti e parole chiave sono quelli
+  dell'unità di lavoro attiva.
+- Premere il riquadro 3-2-1 dice a quante foto manca una copia, e premere
+  **Liberi** dà lo spazio in dettaglio. **Foto** apre la Cronologia, i volti
+  aprono la pagina delle persone, e gli altri mostrano la loro sezione del
+  pannello sinistro.
+
+Per le unità non connesse, i numeri sono quelli dell'ultima volta che lo
+erano. rangée li conserva su questo computer, e li elimina quando rimuovi
+l'unità dall'elenco.
 
 ## Copie dell'unità di lavoro
 

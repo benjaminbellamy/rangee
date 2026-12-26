@@ -56,6 +56,108 @@ msgstr "Fotos enteras de nuevo (*)"
 msgid "Leave the comparison and show the list of photos again"
 msgstr "Salir de la comparación y volver a mostrar la lista de fotos"
 
+msgid "no photo known yet"
+msgstr "ninguna foto conocida todavía"
+
+msgid "all your photos"
+msgstr "todas tus fotos"
+
+msgid "never"
+msgstr "nunca"
+
+msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
+msgstr "La regla 3-2-1: tres copias, en dos tipos de unidad, una de ellas guardada en otro lugar"
+
+msgid "3 copies"
+msgstr "3 copias"
+
+msgid "Each photo is on three disks. Two folders of the same disk count as one."
+msgstr "Cada foto está en tres unidades. Dos carpetas de la misma unidad cuentan como una."
+
+msgid "2 kinds of disk"
+msgstr "2 tipos de unidad"
+
+msgid "Each photo is on two kinds of disk: inside the computer, plugged in, or on the network"
+msgstr "Cada foto está en dos tipos de unidad: dentro del equipo, conectada o en la red"
+
+msgid "1 somewhere else"
+msgstr "1 en otro lugar"
+
+msgid "Each photo is on a drive kept somewhere else. Say which one under More, on its card."
+msgstr "Cada foto está en una unidad guardada en otro lugar. Di cuál en Más, en su ficha."
+
+msgid "See all the photos of the active working drive"
+msgstr "Ver todas las fotos de la unidad de trabajo activa"
+
+msgid "photos"
+msgstr "fotos"
+
+msgid "The room of all your drives, as it was when each was last connected"
+msgstr "El espacio de todas tus unidades, tal como estaba cuando cada una se conectó por última vez"
+
+msgid "free"
+msgstr "libres"
+
+msgid "See the albums in the left panel"
+msgstr "Ver los álbumes en el panel izquierdo"
+
+msgid "See the cameras in the left panel"
+msgstr "Ver las cámaras en el panel izquierdo"
+
+msgid "See the lenses in the left panel, under their cameras"
+msgstr "Ver los objetivos en el panel izquierdo, bajo sus cámaras"
+
+msgid "See the countries in the left panel"
+msgstr "Ver los países en el panel izquierdo"
+
+msgid "See the people of your photos"
+msgstr "Ver las personas de tus fotos"
+
+msgid "See the keywords in the left panel"
+msgstr "Ver las palabras clave en el panel izquierdo"
+
+msgid "within reach now"
+msgstr "accesibles ahora"
+
+msgid "of"
+msgstr "de"
+
+msgid "of photos"
+msgstr "de fotos"
+
+msgid "With one copy only:"
+msgstr "Con una sola copia:"
+
+msgid "With two copies:"
+msgstr "Con dos copias:"
+
+msgid "With three copies or more:"
+msgstr "Con tres copias o más:"
+
+msgid "On one kind of disk only:"
+msgstr "En un solo tipo de unidad:"
+
+msgid "Without a copy somewhere else:"
+msgstr "Sin copia en otro lugar:"
+
+msgid "Three copies of each photo, on two kinds of disk, one of them kept somewhere else."
+msgstr "Tres copias de cada foto, en dos tipos de unidad, una de ellas guardada en otro lugar."
+
+msgid "Two folders of the same disk count as one copy. To say that a drive is kept somewhere else, press More on its card."
+msgstr "Dos carpetas de la misma unidad cuentan como una sola copia. Para decir que una unidad se guarda en otro lugar, pulsa Más en su ficha."
+
+msgid "In all:"
+msgstr "En total:"
+
+msgid "Photos:"
+msgstr "Fotos:"
+
+msgid "Other files:"
+msgstr "Otros archivos:"
+
+msgid "Free:"
+msgstr "Libre:"
+
 msgid "Empty “{}” for the next trip?"
 msgstr "¿Vaciar «{}» para el próximo viaje?"
 
@@ -292,9 +394,6 @@ msgstr "Comprobación de la tarjeta entera"
 
 msgid "Read"
 msgstr "Leídos"
-
-msgid "of"
-msgstr "de"
 
 msgid "Unreadable parts"
 msgstr "Fragmentos ilegibles"
@@ -815,9 +914,6 @@ msgstr "el origen es de solo lectura (en una tarjeta, comprueba la pestaña de b
 msgid "faces"
 msgstr "caras"
 
-msgid "photos"
-msgstr "fotos"
-
 msgid "Card not checked"
 msgstr "Tarjeta no comprobada"
 
@@ -1183,9 +1279,6 @@ msgstr "Exposición"
 
 msgid "Contrast"
 msgstr "Contraste"
-
-msgid "free"
-msgstr "libres"
 
 msgid "Not enough room, this much more is needed:"
 msgstr "No hay espacio suficiente, faltan:"
@@ -2297,6 +2390,18 @@ msgstr "Leyendo cuándo y dónde se tomó cada archivo:"
 msgid "Reading the files:"
 msgstr "Leyendo los archivos:"
 
+msgid "The 3-2-1 rule"
+msgstr "La regla 3-2-1"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Make a synced copy…"
+msgstr "Hacer una copia sincronizada…"
+
+msgid "The room of all your drives"
+msgstr "El espacio de todas tus unidades"
+
 msgid "Choose an empty folder for the copy"
 msgstr "Elegir una carpeta vacía para la copia"
 
@@ -2615,9 +2720,6 @@ msgstr "Elegir la unidad o la carpeta donde rangée guarda las fotos"
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Copiar fotos de una tarjeta, un teléfono, una cámara o una carpeta a la unidad de trabajo"
 
-msgid "Make a synced copy…"
-msgstr "Hacer una copia sincronizada…"
-
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de la unidad de trabajo"
 
@@ -2708,11 +2810,17 @@ msgstr "Comparando con la unidad de trabajo activa…"
 msgid "What this drive has that the active working drive lacks"
 msgstr "Lo que esta unidad tiene y le falta a la unidad de trabajo activa"
 
+msgid "Not connected: its pictures are those of the last time it was"
+msgstr "No conectada: sus imágenes son las de la última vez que lo estuvo"
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr "Activada: esta es la unidad de trabajo activa, a la que van las importaciones. Desactivarla no cambia nada en la unidad y no la expulsa."
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Activa esto para usar esta unidad como unidad de trabajo, a la que van las importaciones."
+
+msgid "Kept somewhere else"
+msgstr "Se guarda en otro lugar"
 
 msgid "More"
 msgstr "Más"
@@ -2939,6 +3047,66 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} omitida, en la papelera de la unidad activa"
 msgstr[1] "{} omitidas, en la papelera de la unidad activa"
 
+msgid "{} photo without"
+msgid_plural "{} photos without"
+msgstr[0] "{} foto sin ello"
+msgstr[1] "{} fotos sin ello"
+
+msgid "not for {} day"
+msgid_plural "not for {} days"
+msgstr[0] "no desde hace {} día"
+msgstr[1] "no desde hace {} días"
+
+msgid "not for {} week"
+msgid_plural "not for {} weeks"
+msgstr[0] "no desde hace {} semana"
+msgstr[1] "no desde hace {} semanas"
+
+msgid "not for {} month"
+msgid_plural "not for {} months"
+msgstr[0] "no desde hace {} mes"
+msgstr[1] "no desde hace {} meses"
+
+msgid "not for {} year"
+msgid_plural "not for {} years"
+msgstr[0] "no desde hace {} año"
+msgstr[1] "no desde hace {} años"
+
+msgid "album"
+msgid_plural "albums"
+msgstr[0] "álbum"
+msgstr[1] "álbumes"
+
+msgid "camera"
+msgid_plural "cameras"
+msgstr[0] "cámara"
+msgstr[1] "cámaras"
+
+msgid "lens"
+msgid_plural "lenses"
+msgstr[0] "objetivo"
+msgstr[1] "objetivos"
+
+msgid "country"
+msgid_plural "countries"
+msgstr[0] "país"
+msgstr[1] "países"
+
+msgid "face"
+msgid_plural "faces"
+msgstr[0] "cara"
+msgstr[1] "caras"
+
+msgid "keyword"
+msgid_plural "keywords"
+msgstr[0] "palabra clave"
+msgstr[1] "palabras clave"
+
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "foto"
+msgstr[1] "fotos"
+
 msgid "{} photo stays: the active drive no longer holds it whole."
 msgid_plural "{} photos stay: the active drive no longer holds them whole."
 msgstr[0] "{} foto se queda: la unidad activa ya no la tiene entera."
@@ -2988,11 +3156,6 @@ msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] "Mover {} foto a un álbum"
 msgstr[1] "Mover {} fotos a un álbum"
-
-msgid "photo"
-msgid_plural "photos"
-msgstr[0] "foto"
-msgstr[1] "fotos"
 
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"
@@ -3113,16 +3276,6 @@ msgid "{} photo"
 msgid_plural "{} photos"
 msgstr[0] "{} foto"
 msgstr[1] "{} fotos"
-
-msgid "face"
-msgid_plural "faces"
-msgstr[0] "cara"
-msgstr[1] "caras"
-
-msgid "album"
-msgid_plural "albums"
-msgstr[0] "álbum"
-msgstr[1] "álbumes"
 
 msgid "more folder"
 msgid_plural "more folders"

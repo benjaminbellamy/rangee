@@ -58,7 +58,8 @@ Se apoya en unas pocas decisiones:
   diga que está importado, y antes de eliminar nada de la tarjeta.
 - **La unidad está completa por sí sola.** Todo lo que rangée sabe de tus
   fotos se guarda en la unidad, junto a ellas. El equipo solo guarda las
-  preferencias. Conecta la unidad a otro equipo y todo está ahí.
+  preferencias y, para la página de inicio, unas pequeñas imágenes y los
+  números de tus unidades. Conecta la unidad a otro equipo y todo está ahí.
 - **Los originales no se modifican nunca.** Lo que dices de una foto va en
   un pequeño archivo estándar junto a ella.
 - **Nada sale del equipo si no lo pides.** Las caras, la calidad y las
@@ -124,7 +125,8 @@ conectados, y el lugar donde se comparte una vez configurado.
 - La ficha de una unidad muestra su tamaño, su espacio libre, sus últimas
   fotos y su salud. Debajo, **Abrir**, **Importar** o **Trabajar en ella**
   hacen lo habitual. **Más** contiene el resto: sus informes de salud, o
-  quitarla de la lista (no se elimina nada de la unidad).
+  quitarla de la lista (no se elimina nada de la unidad). Las fotos siguen
+  en la ficha, en gris, cuando la unidad no está conectada.
 - Una carpeta de red debe conectarse primero en el gestor de archivos;
   después rangée puede volver a conectarla con un clic. Es más lenta, y
   sus bases de datos pueden dañarse si la conexión se corta mientras
@@ -134,6 +136,35 @@ conectados, y el lugar donde se comparte una vez configurado.
   rangée dice qué equipo y desde cuándo, y pregunta antes de usarla de
   todos modos. Así se evita que dos equipos trabajen a la vez en la misma
   unidad de red.
+
+### Los números de la página de inicio
+
+Las fichas de arriba de la página de inicio dicen cómo están tus fotos.
+Pulsa una para saber más.
+
+- **3 copias, 2 tipos de unidad, 1 en otro lugar** son las tres partes de la
+  regla 3-2-1. Verde: todas tus fotos la siguen. Rojo: ninguna la ha seguido
+  nunca. Amarillo: las últimas fotos aún no la siguen, y rangée dice desde
+  cuándo, de la última foto que la sigue a tu última foto, o cuántas son si
+  hace menos de un día. Dos carpetas de la misma unidad cuentan como una
+  sola copia, y un lugar donde se comparte no es una copia.
+- rangée no puede saber dónde se guarda una unidad. Para decirlo, marca **Se
+  guarda en otro lugar** en el menú **Más** de su ficha.
+- **Fotos** cuenta las fotos de todas tus unidades, conectadas o no, cada
+  una una sola vez aunque tenga varias copias; después, las que son
+  accesibles ahora.
+- **Libres** es el espacio que queda en todas tus unidades, con lo que
+  ocupan tus fotos y los demás archivos.
+- Los álbumes, cámaras, objetivos, países, caras y palabras clave son los de
+  la unidad de trabajo activa.
+- Pulsar la ficha 3-2-1 dice a cuántas fotos les falta una copia, y pulsar
+  **Libres** da el espacio en detalle. **Fotos** abre la Cronología, las
+  caras abren la página de personas, y las demás muestran su sección del
+  panel izquierdo.
+
+Para las unidades que no están conectadas, los números son los de la última
+vez que lo estuvieron. rangée los guarda en este equipo, y los elimina
+cuando quitas la unidad de la lista.
 
 ## Copias de la unidad de trabajo
 

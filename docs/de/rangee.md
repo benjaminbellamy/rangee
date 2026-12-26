@@ -60,8 +60,9 @@ Es beruht auf einigen Grundsätzen:
   wird.
 - **Das Laufwerk ist für sich allein vollständig.** Alles, was rangée über
   Ihre Fotos weiß, liegt auf dem Laufwerk, neben den Fotos. Der Rechner
-  behält nur die Einstellungen. Schließen Sie das Laufwerk an einen anderen
-  Rechner an, und alles ist da.
+  behält nur die Einstellungen und, für die Startseite, einige kleine Bilder
+  und die Zahlen Ihrer Laufwerke. Schließen Sie das Laufwerk an einen
+  anderen Rechner an, und alles ist da.
 - **Originale werden nie verändert.** Was Sie über ein Foto sagen, kommt in
   eine kleine Standarddatei daneben.
 - **Nichts verlässt den Rechner, wenn Sie es nicht verlangen.** Gesichter,
@@ -133,7 +134,8 @@ eingerichtet ist.
   neuesten Fotos und seinen Zustand. Unten stehen für das Übliche
   **Öffnen**, **Importieren** oder **Damit arbeiten**. **Mehr** enthält den
   Rest: seine Zustandsberichte oder das Entfernen aus der Liste (auf dem
-  Laufwerk wird nichts gelöscht).
+  Laufwerk wird nichts gelöscht). Die Fotos bleiben auf der Karte, in Grau,
+  solange das Laufwerk nicht verbunden ist.
 - Ein Netzwerkordner muss zuerst in der Dateiverwaltung verbunden werden;
   rangée kann ihn danach mit einem Klick wieder verbinden. Er ist
   langsamer, und seine Datenbanken können beschädigt werden, wenn die
@@ -144,6 +146,37 @@ eingerichtet ist.
   Rechner es ist und seit wann, und fragt, bevor es das Laufwerk trotzdem
   verwendet. So arbeiten nie zwei Rechner gleichzeitig auf demselben
   Netzlaufwerk.
+
+### Die Zahlen der Startseite
+
+Die Kacheln oben auf der Startseite sagen, wie es um Ihre Fotos steht.
+Drücken Sie auf eine, um mehr zu erfahren.
+
+- **3 Kopien, 2 Arten von Laufwerken, 1 an einem anderen Ort** sind die drei
+  Teile der 3-2-1-Regel. Grün: Alle Ihre Fotos folgen ihr. Rot: Noch nie
+  folgte ihr eines. Gelb: Die neuesten Fotos folgen ihr noch nicht, und
+  rangée sagt, wie lange schon: vom letzten Foto, das ihr folgt, bis zu
+  Ihrem letzten Foto, oder wie viele es sind, wenn es weniger als ein Tag
+  ist. Zwei Ordner desselben Laufwerks zählen als eine Kopie, und ein Ort
+  zum Teilen ist keine.
+- rangée kann nicht wissen, wo ein Laufwerk aufbewahrt wird. Um es
+  anzugeben, setzen Sie im Menü **Mehr** seiner Karte das Häkchen bei **An
+  einem anderen Ort**.
+- **Fotos** zählt die Fotos auf allen Ihren Laufwerken, ob verbunden oder
+  nicht, jedes nur einmal, wie viele Kopien es auch hat; dann die, die jetzt
+  erreichbar sind.
+- **Frei** ist der Platz, der auf allen Ihren Laufwerken bleibt, mit dem,
+  was Ihre Fotos und was andere Dateien belegen.
+- Alben, Kameras, Objektive, Länder, Gesichter und Stichwörter sind die des
+  aktiven Arbeitslaufwerks.
+- Ein Druck auf die 3-2-1-Kachel sagt, wie vielen Fotos eine Kopie fehlt,
+  einer auf **Frei** zeigt den Platz im Einzelnen. **Fotos** öffnet die
+  Zeitleiste, Gesichter öffnen die Seite der Personen, und die anderen
+  zeigen ihren Abschnitt der linken Seitenleiste.
+
+Für Laufwerke, die nicht verbunden sind, gelten die Zahlen vom letzten Mal,
+als sie es waren. rangée bewahrt sie auf diesem Rechner auf und löscht sie,
+wenn Sie das Laufwerk aus der Liste entfernen.
 
 ## Kopien des Arbeitslaufwerks
 

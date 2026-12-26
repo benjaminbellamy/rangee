@@ -8,9 +8,10 @@ use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
 use rangee_core::other_library::{Emptying, OtherAlbum};
 use rangee_core::scan::SourceFile;
+use rangee_core::tally::{Counts, Tally};
 use rangee_core::xmp::SaidLens;
 
-use crate::place::{Fold, Place};
+use crate::place::{Fold, Place, Section};
 
 /// What can be asked of all the boxes of a list at once.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -733,6 +734,22 @@ pub enum Message {
     },
     /// A section of the panel about photos was folded or opened.
     InfoSectionFolded(&'static str, bool),
+    /// What all the drives hold was counted, in answer to the question of
+    /// this number, and what the active one holds.
+    Tallied {
+        question: u64,
+        tally: Tally,
+        counts: Option<Counts>,
+    },
+    /// Opens the left panel on one of its categories.
+    ShowSection(Section),
+    /// Tells how the photos follow the 3-2-1 rule.
+    ShowRule,
+    /// Tells what takes the room of the drives.
+    ShowRoom,
+    /// Says that a drive is kept somewhere else than the others, or no
+    /// longer is.
+    KeptElsewhere(PathBuf),
     /// Asks which empty folder becomes a copy of the active working drive.
     MakeCopy,
     /// An empty folder was picked for the copy: starts it, then syncs.

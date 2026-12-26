@@ -56,6 +56,108 @@ msgstr "Weer hele foto’s (*)"
 msgid "Leave the comparison and show the list of photos again"
 msgstr "De vergelijking verlaten en de lijst met foto’s weer tonen"
 
+msgid "no photo known yet"
+msgstr "nog geen foto bekend"
+
+msgid "all your photos"
+msgstr "al uw foto’s"
+
+msgid "never"
+msgstr "nooit"
+
+msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
+msgstr "De 3-2-1-regel: drie kopieën, op twee soorten schijven, waarvan één op een andere plaats"
+
+msgid "3 copies"
+msgstr "3 kopieën"
+
+msgid "Each photo is on three disks. Two folders of the same disk count as one."
+msgstr "Elke foto staat op drie schijven. Twee mappen op dezelfde schijf tellen als één."
+
+msgid "2 kinds of disk"
+msgstr "2 soorten schijven"
+
+msgid "Each photo is on two kinds of disk: inside the computer, plugged in, or on the network"
+msgstr "Elke foto staat op twee soorten schijven: in de computer, aangesloten of op het netwerk"
+
+msgid "1 somewhere else"
+msgstr "1 op een andere plaats"
+
+msgid "Each photo is on a drive kept somewhere else. Say which one under More, on its card."
+msgstr "Elke foto staat op een schijf die op een andere plaats wordt bewaard. Geef onder Meer op de kaart aan welke."
+
+msgid "See all the photos of the active working drive"
+msgstr "Alle foto’s van de actieve werkschijf bekijken"
+
+msgid "photos"
+msgstr "foto’s"
+
+msgid "The room of all your drives, as it was when each was last connected"
+msgstr "De ruimte op al uw schijven, zoals die was toen elke schijf voor het laatst verbonden was"
+
+msgid "free"
+msgstr "vrij"
+
+msgid "See the albums in the left panel"
+msgstr "De albums in het linkerpaneel bekijken"
+
+msgid "See the cameras in the left panel"
+msgstr "De camera’s in het linkerpaneel bekijken"
+
+msgid "See the lenses in the left panel, under their cameras"
+msgstr "De objectieven in het linkerpaneel bekijken, onder hun camera’s"
+
+msgid "See the countries in the left panel"
+msgstr "De landen in het linkerpaneel bekijken"
+
+msgid "See the people of your photos"
+msgstr "De personen op uw foto’s bekijken"
+
+msgid "See the keywords in the left panel"
+msgstr "De trefwoorden in het linkerpaneel bekijken"
+
+msgid "within reach now"
+msgstr "nu bereikbaar"
+
+msgid "of"
+msgstr "van"
+
+msgid "of photos"
+msgstr "foto’s"
+
+msgid "With one copy only:"
+msgstr "Met maar één kopie:"
+
+msgid "With two copies:"
+msgstr "Met twee kopieën:"
+
+msgid "With three copies or more:"
+msgstr "Met drie kopieën of meer:"
+
+msgid "On one kind of disk only:"
+msgstr "Op maar één soort schijf:"
+
+msgid "Without a copy somewhere else:"
+msgstr "Zonder kopie op een andere plaats:"
+
+msgid "Three copies of each photo, on two kinds of disk, one of them kept somewhere else."
+msgstr "Drie kopieën van elke foto, op twee soorten schijven, waarvan één op een andere plaats."
+
+msgid "Two folders of the same disk count as one copy. To say that a drive is kept somewhere else, press More on its card."
+msgstr "Twee mappen op dezelfde schijf tellen als één kopie. Om aan te geven dat een schijf op een andere plaats wordt bewaard, drukt u op Meer op de kaart ervan."
+
+msgid "In all:"
+msgstr "In totaal:"
+
+msgid "Photos:"
+msgstr "Foto’s:"
+
+msgid "Other files:"
+msgstr "Andere bestanden:"
+
+msgid "Free:"
+msgstr "Vrij:"
+
 msgid "Empty “{}” for the next trip?"
 msgstr "‘{}’ leegmaken voor de volgende reis?"
 
@@ -292,9 +394,6 @@ msgstr "Controle van de hele kaart"
 
 msgid "Read"
 msgstr "Gelezen"
-
-msgid "of"
-msgstr "van"
 
 msgid "Unreadable parts"
 msgstr "Onleesbare delen"
@@ -815,9 +914,6 @@ msgstr "de bron is alleen-lezen (controleer bij een kaart het schrijfbeveiliging
 msgid "faces"
 msgstr "gezichten"
 
-msgid "photos"
-msgstr "foto’s"
-
 msgid "Card not checked"
 msgstr "Kaart niet gecontroleerd"
 
@@ -1183,9 +1279,6 @@ msgstr "Belichting"
 
 msgid "Contrast"
 msgstr "Contrast"
-
-msgid "free"
-msgstr "vrij"
 
 msgid "Not enough room, this much more is needed:"
 msgstr "Niet genoeg ruimte, er is nog nodig:"
@@ -2297,6 +2390,18 @@ msgstr "Lezen wanneer en waar elk bestand is gemaakt:"
 msgid "Reading the files:"
 msgstr "De bestanden lezen:"
 
+msgid "The 3-2-1 rule"
+msgstr "De 3-2-1-regel"
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "Make a synced copy…"
+msgstr "Gesynchroniseerde kopie maken…"
+
+msgid "The room of all your drives"
+msgstr "De ruimte op al uw schijven"
+
 msgid "Choose an empty folder for the copy"
 msgstr "Kies een lege map voor de kopie"
 
@@ -2615,9 +2720,6 @@ msgstr "De schijf of de map kiezen waar rangée de foto’s bewaart"
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de werkschijf kopiëren"
 
-msgid "Make a synced copy…"
-msgstr "Gesynchroniseerde kopie maken…"
-
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van de werkschijf wordt"
 
@@ -2708,11 +2810,17 @@ msgstr "Vergelijken met de actieve werkschijf…"
 msgid "What this drive has that the active working drive lacks"
 msgstr "Wat deze schijf heeft en op de actieve werkschijf ontbreekt"
 
+msgid "Not connected: its pictures are those of the last time it was"
+msgstr "Niet verbonden: de afbeeldingen zijn die van de laatste keer dat hij dat was"
+
 msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
 msgstr "Aan: dit is de actieve werkschijf, waar imports naartoe gaan. Uitzetten verandert niets op de schijf en werpt die niet uit."
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Zet dit aan om deze schijf als werkschijf te gebruiken, waar imports naartoe gaan."
+
+msgid "Kept somewhere else"
+msgstr "Op een andere plaats bewaard"
 
 msgid "More"
 msgstr "Meer"
@@ -2939,6 +3047,66 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} overgeslagen, in de prullenbak van de actieve schijf"
 msgstr[1] "{} overgeslagen, in de prullenbak van de actieve schijf"
 
+msgid "{} photo without"
+msgid_plural "{} photos without"
+msgstr[0] "{} foto zonder"
+msgstr[1] "{} foto’s zonder"
+
+msgid "not for {} day"
+msgid_plural "not for {} days"
+msgstr[0] "al {} dag niet"
+msgstr[1] "al {} dagen niet"
+
+msgid "not for {} week"
+msgid_plural "not for {} weeks"
+msgstr[0] "al {} week niet"
+msgstr[1] "al {} weken niet"
+
+msgid "not for {} month"
+msgid_plural "not for {} months"
+msgstr[0] "al {} maand niet"
+msgstr[1] "al {} maanden niet"
+
+msgid "not for {} year"
+msgid_plural "not for {} years"
+msgstr[0] "al {} jaar niet"
+msgstr[1] "al {} jaar niet"
+
+msgid "album"
+msgid_plural "albums"
+msgstr[0] "album"
+msgstr[1] "albums"
+
+msgid "camera"
+msgid_plural "cameras"
+msgstr[0] "camera"
+msgstr[1] "camera’s"
+
+msgid "lens"
+msgid_plural "lenses"
+msgstr[0] "objectief"
+msgstr[1] "objectieven"
+
+msgid "country"
+msgid_plural "countries"
+msgstr[0] "land"
+msgstr[1] "landen"
+
+msgid "face"
+msgid_plural "faces"
+msgstr[0] "gezicht"
+msgstr[1] "gezichten"
+
+msgid "keyword"
+msgid_plural "keywords"
+msgstr[0] "trefwoord"
+msgstr[1] "trefwoorden"
+
+msgid "photo"
+msgid_plural "photos"
+msgstr[0] "foto"
+msgstr[1] "foto’s"
+
 msgid "{} photo stays: the active drive no longer holds it whole."
 msgid_plural "{} photos stay: the active drive no longer holds them whole."
 msgstr[0] "{} foto blijft: de actieve schijf heeft haar niet meer volledig."
@@ -2988,11 +3156,6 @@ msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] "{} foto naar een album verplaatsen"
 msgstr[1] "{} foto’s naar een album verplaatsen"
-
-msgid "photo"
-msgid_plural "photos"
-msgstr[0] "foto"
-msgstr[1] "foto’s"
 
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"
@@ -3113,16 +3276,6 @@ msgid "{} photo"
 msgid_plural "{} photos"
 msgstr[0] "{} foto"
 msgstr[1] "{} foto’s"
-
-msgid "face"
-msgid_plural "faces"
-msgstr[0] "gezicht"
-msgstr[1] "gezichten"
-
-msgid "album"
-msgid_plural "albums"
-msgstr[0] "album"
-msgstr[1] "albums"
 
 msgid "more folder"
 msgid_plural "more folders"

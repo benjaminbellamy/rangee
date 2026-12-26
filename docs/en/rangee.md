@@ -57,7 +57,8 @@ It rests on a few choices:
   and before anything is deleted from the card.
 - **The drive is complete on its own.** Everything rangée knows about your
   photos is kept on the drive, beside them. The computer keeps only
-  preferences. Plug the drive into another computer and everything is
+  preferences and, for the home page, a few small pictures and the numbers
+  of your drives. Plug the drive into another computer and everything is
   there.
 - **Originals are never changed.** What you say of a photo goes in a small
   standard file beside it.
@@ -121,7 +122,8 @@ the sharing place once one is set.
 - A drive's card shows its size, its free room, its latest photos, and its
   health. Under it, **Open**, **Import** or **Work on it** do the usual
   things. **More** holds the rest: its health reports, or removing it from
-  the list (nothing on the drive is deleted).
+  the list (nothing on the drive is deleted). The pictures stay on the card,
+  in grey, while the drive is not connected.
 - A network folder must first be connected in the file manager; rangée can
   then connect it again with a click. It is slower, and its databases can
   be damaged if the connection drops while rangée writes.
@@ -130,6 +132,33 @@ the sharing place once one is set.
   rangée tells which computer and since when, and asks before using it
   anyway. This keeps two computers from working on the same network drive
   at once.
+
+### The numbers of the home page
+
+The tiles at the top of the home page tell where your photos stand. Press
+one to see more.
+
+- **3 copies, 2 kinds of disk, 1 somewhere else** are the three parts of the
+  3-2-1 rule. Green: all your photos follow it. Red: none ever did. Yellow:
+  the latest photos do not yet, and rangée tells for how long, from the last
+  photo that follows it to your last photo, or how many they are when that
+  is less than a day. Two folders of the same disk count as one copy, and a
+  sharing place is not one.
+- rangée cannot know where a disk is kept. To say it, tick **Kept somewhere
+  else** in the **More** menu of its card.
+- **Photos** counts the photos of all your drives, connected or not, each
+  once however many copies it has; then those you can reach now.
+- **Free** is the room left on all your drives, with what your photos take
+  and what other files do.
+- Albums, cameras, lenses, countries, faces and keywords are those of the
+  active working drive.
+- A press on the 3-2-1 tile tells how many photos lack a copy, and one on
+  **Free** gives the room in detail. **Photos** opens the Timeline, faces
+  open the People page, and the others show their section of the left panel.
+
+For the drives that are not connected, the numbers are those of the last
+time they were. rangée keeps them on this computer, and removes them when
+you remove the drive from the list.
 
 ## Copies of the working drive
 

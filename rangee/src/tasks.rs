@@ -36,9 +36,11 @@ use rangee_core::publish::{Files, Service, publish};
 use rangee_core::quality::{Looking, erase, fill, fill_among};
 use rangee_core::queue::Job;
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
+use rangee_core::tally::{Drive, DriveSeen, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 
+use crate::kept;
 use crate::message::{Message, post};
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
@@ -2006,12 +2008,85 @@ pub fn spawn_scan(sender: Sender<Message>, source: PathBuf, card: bool) {
     });
 }
 
+/// Remembers on this computer what a connected drive holds.
+fn remember_drive(root: &Path) -> Result<(), String> {
+    let seen = Library::open_or_create(root)
+        .and_then(|library| DriveSeen::of(&library))
+        .map_err(|error| error.to_string())?;
+    kept::keep_drive(&kept::drives_folder(), &root.display().to_string(), &seen)
+        .map_err(|error| error.to_string())
+}
+
+/// A drive the home page shows, to be counted.
+pub struct ToCount {
+    pub root: PathBuf,
+    pub connected: bool,
+    pub elsewhere: bool,
+}
+
+/// Counts what the drives hold together, from what is remembered of them,
+/// and what the `active` one holds.
+pub fn spawn_tally(
+    sender: Sender<Message>,
+    drives: Vec<ToCount>,
+    active: Option<PathBuf>,
+    language: String,
+    question: u64,
+) {
+    thread::spawn(move || {
+        let tell = |root: &Path, error: String| {
+            post(
+                &sender,
+                Message::Log(format!("{}: {error}", root.display())),
+            );
+        };
+        let folder = kept::drives_folder();
+        let mut known = Vec::new();
+        for drive in &drives {
+            match kept::drive(&folder, &drive.root.display().to_string()) {
+                Ok(Some(seen)) => known.push((drive, seen)),
+                // Never connected since rangée remembers.
+                Ok(None) => {}
+                Err(error) => tell(&drive.root, error.to_string()),
+            }
+        }
+        let counted: Vec<Drive> = known
+            .iter()
+            .map(|(drive, seen)| Drive {
+                seen,
+                connected: drive.connected,
+                elsewhere: drive.elsewhere,
+            })
+            .collect();
+        let counts = active.and_then(|root| {
+            Library::open_or_create(&root)
+                .and_then(|library| library.counts(&language))
+                .map_err(|error| tell(&root, error.to_string()))
+                .ok()
+        });
+        post(
+            &sender,
+            Message::Tallied {
+                question,
+                tally: tally(&counted),
+                counts,
+            },
+        );
+    });
+}
+
 /// Reads what the home page shows of a drive, or of a card.
 pub fn spawn_glance(sender: Sender<Message>, root: PathBuf, card: bool, round: u64) {
     thread::spawn(move || {
         let glanced = if card {
             card_glance(&root)
         } else {
+            if let Err(error) = remember_drive(&root) {
+                post(
+                    &sender,
+                    Message::Log(format!("{}: {error}", root.display())),
+                );
+            }
             drive_glance(&root)
         };
         let result = glanced.map_err(|error| error.to_string());

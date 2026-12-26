@@ -105,6 +105,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Empties the laptop for the next trip, once each photo is proven to be on the
   main drive, and remembers what it held.
 - Verifies the drive and reports on its health.
+- Tells on its home page how many photos all your drives hold, whether they
+  follow the 3-2-1 rule, and how much room is left.
 
 The interface is in English, French, Spanish, German, Italian and Dutch.
 Its buttons show icons, text or both, as you prefer. What is planned is

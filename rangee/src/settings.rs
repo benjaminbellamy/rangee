@@ -17,6 +17,7 @@ const MAX_RECENT_ALBUMS: usize = 5;
 const HIDDEN_DRIVES: &str = "hidden-drives";
 const INFO_FOLDED: &str = "info-folded";
 const ACTIVE_DRIVE: &str = "active-drive";
+const DRIVES_ELSEWHERE: &str = "drives-elsewhere";
 const COMPUTER: &str = "computer";
 const MAX_RECENT_DRIVES: usize = 8;
 const VERIFY_STARTED: &str = "verify-started";
@@ -325,6 +326,21 @@ impl Settings {
         self.save()
     }
 
+    /// The drives kept somewhere else than the others, as the user said.
+    pub fn drives_elsewhere(&self) -> Vec<PathBuf> {
+        self.paths(DRIVES_ELSEWHERE)
+    }
+
+    /// Says that a drive is kept somewhere else, or no longer is.
+    pub fn set_drive_elsewhere(&self, drive: &Path, elsewhere: bool) -> Result<(), glib::Error> {
+        let mut drives = without(self.drives_elsewhere(), drive);
+        if elsewhere {
+            drives.push(drive.to_path_buf());
+        }
+        self.set_paths(DRIVES_ELSEWHERE, &drives);
+        self.save()
+    }
+
     /// Removes a drive from the list. Nothing on the drive changes.
     pub fn forget_drive(&self, drive: &Path) -> Result<(), glib::Error> {
         if self.active_drive().as_deref() == Some(drive) {
@@ -334,7 +350,7 @@ impl Settings {
         let mut hidden = without(self.hidden_drives(), drive);
         hidden.push(drive.to_path_buf());
         self.set_paths(HIDDEN_DRIVES, &hidden);
-        self.save()
+        self.set_drive_elsewhere(drive, false)
     }
 
     /// One of [`THEMES`].

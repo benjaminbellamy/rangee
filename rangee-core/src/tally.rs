@@ -1,0 +1,354 @@
+//! What all the drives hold together, connected or not: how many photos,
+//! how many can be reached now, and whether they follow the 3-2-1 rule:
+//! three copies, on two kinds of disk, one of them kept elsewhere.
+//!
+//! What a drive holds is remembered on the computer, for when the drive is
+//! not connected: its room, and of each photo, what tells it from the others
+//! and the day it was taken.
+
+use std::collections::{HashMap, HashSet};
+
+use chrono::{Datelike, NaiveDate};
+
+use crate::disk::{Disk, DiskKind, disk_of};
+use crate::library_db::Library;
+use crate::platform::{available_space, total_space};
+use crate::{Error, Result};
+
+/// How many copies the rule asks for.
+const COPIES: usize = 3;
+
+/// A photo as it is remembered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Seen {
+    /// The start of the checksum of its file: the same on every copy.
+    pub id: u64,
+    /// The day it was taken, counted from the year 1.
+    pub day: i32,
+}
+
+/// What a drive held when it was last connected.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DriveSeen {
+    pub disk: Disk,
+    pub room: Room,
+    pub photos: Vec<Seen>,
+}
+
+/// The room of a drive, or of several, in bytes.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Room {
+    pub total: u64,
+    pub free: u64,
+    /// What the files of the photos take.
+    pub photos: u64,
+}
+
+impl Room {
+    /// What is taken by anything but the photos.
+    pub fn others(&self) -> u64 {
+        self.total
+            .saturating_sub(self.free)
+            .saturating_sub(self.photos)
+    }
+}
+
+impl DriveSeen {
+    /// What a connected drive holds.
+    pub fn of(library: &Library) -> Result<DriveSeen> {
+        let root = library.root();
+        Ok(DriveSeen {
+            disk: disk_of(root).map_err(Error::io(root))?,
+            room: Room {
+                total: total_space(root).map_err(Error::io(root))?,
+                free: available_space(root).map_err(Error::io(root))?,
+                photos: library.weight()?,
+            },
+            photos: library.photos_seen()?,
+        })
+    }
+
+    /// As it is written on the computer: the kind of disk, its room and its
+    /// name, then a line for each photo.
+    pub fn to_text(&self) -> String {
+        let kind = match self.disk.kind {
+            DiskKind::Internal => "internal",
+            DiskKind::External => "external",
+            DiskKind::Network => "network",
+        };
+        let Room {
+            total,
+            free,
+            photos,
+        } = self.room;
+        let mut text = format!("{kind} {total} {free} {photos} {}\n", self.disk.id);
+        for photo in &self.photos {
+            text.push_str(&format!("{:016x} {}\n", photo.id, photo.day));
+        }
+        text
+    }
+
+    /// `None` for a text that is not one of those.
+    pub fn from_text(text: &str) -> Option<DriveSeen> {
+        let mut lines = text.lines();
+        let mut first = lines.next()?.splitn(5, ' ');
+        let kind = match first.next()? {
+            "internal" => DiskKind::Internal,
+            "external" => DiskKind::External,
+            "network" => DiskKind::Network,
+            _ => return None,
+        };
+        let mut bytes = || first.next()?.parse().ok();
+        let room = Room {
+            total: bytes()?,
+            free: bytes()?,
+            photos: bytes()?,
+        };
+        let id = first.next()?.to_string();
+        let photos = lines
+            .map(|line| {
+                let (id, day) = line.split_once(' ')?;
+                Some(Seen {
+                    id: u64::from_str_radix(id, 16).ok()?,
+                    day: day.parse().ok()?,
+                })
+            })
+            .collect::<Option<_>>()?;
+        Some(DriveSeen {
+            disk: Disk { id, kind },
+            room,
+            photos,
+        })
+    }
+}
+
+/// A drive, and what is known of it besides what it holds.
+#[derive(Debug, Clone, Copy)]
+pub struct Drive<'a> {
+    pub seen: &'a DriveSeen,
+    pub connected: bool,
+    /// Kept somewhere else than the others, as the user said.
+    pub elsewhere: bool,
+}
+
+/// How far the photos follow one part of the rule.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Followed {
+    /// The photos that do not follow it.
+    pub lacking: usize,
+    /// How many days passed from the last photo that follows it to the last
+    /// photo of all; `None` when none does.
+    pub behind: Option<i32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tally {
+    /// The photos of all the drives, each counted once.
+    pub photos: usize,
+    /// Those of the drives that are connected.
+    pub within_reach: usize,
+    /// How many photos have one copy, two, and three or more.
+    pub by_copies: [usize; COPIES],
+    pub three_copies: Followed,
+    pub two_kinds: Followed,
+    pub one_elsewhere: Followed,
+    /// The room of all the drives, connected or not.
+    pub room: Room,
+}
+
+/// Where the copies of a photo are.
+#[derive(Default)]
+struct Copies<'a> {
+    day: i32,
+    disks: HashSet<&'a str>,
+    kinds: HashSet<DiskKind>,
+    elsewhere: bool,
+    connected: bool,
+}
+
+/// Counts the photos of all the drives.
+pub fn tally(drives: &[Drive]) -> Tally {
+    let mut photos: HashMap<u64, Copies> = HashMap::new();
+    for drive in drives {
+        for photo in &drive.seen.photos {
+            let copies = photos.entry(photo.id).or_default();
+            copies.day = photo.day;
+            copies.disks.insert(&drive.seen.disk.id);
+            copies.kinds.insert(drive.seen.disk.kind);
+            copies.elsewhere |= drive.elsewhere;
+            copies.connected |= drive.connected;
+        }
+    }
+    let last = photos.values().map(|copies| copies.day).max();
+    let followed = |follows: &dyn Fn(&Copies) -> bool| {
+        let last_followed = photos
+            .values()
+            .filter(|copies| follows(copies))
+            .map(|copies| copies.day)
+            .max();
+        Followed {
+            lacking: photos.values().filter(|copies| !follows(copies)).count(),
+            behind: last.zip(last_followed).map(|(last, day)| last - day),
+        }
+    };
+    let mut room = Room::default();
+    let mut counted = HashSet::new();
+    for DriveSeen {
+        disk, room: own, ..
+    } in drives.iter().map(|drive| drive.seen)
+    {
+        room.photos += own.photos;
+        // Two folders of one file system share its room.
+        if counted.insert((&disk.id, own.total)) {
+            room.total += own.total;
+            room.free += own.free;
+        }
+    }
+    let mut by_copies = [0; COPIES];
+    for copies in photos.values() {
+        by_copies[copies.disks.len().min(COPIES) - 1] += 1;
+    }
+    Tally {
+        photos: photos.len(),
+        within_reach: photos.values().filter(|copies| copies.connected).count(),
+        by_copies,
+        three_copies: followed(&|copies| copies.disks.len() >= COPIES),
+        two_kinds: followed(&|copies| copies.kinds.len() >= 2),
+        one_elsewhere: followed(&|copies| copies.elsewhere),
+        room,
+    }
+}
+
+/// What a library holds, in numbers.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Counts {
+    pub albums: usize,
+    pub cameras: usize,
+    pub lenses: usize,
+    pub countries: usize,
+    pub faces: usize,
+    pub keywords: usize,
+}
+
+impl Library {
+    /// The photos of the drive, to be remembered.
+    pub fn photos_seen(&self) -> Result<Vec<Seen>> {
+        Ok(self
+            .one_file_of_each_photo()?
+            .into_iter()
+            .filter_map(|(sha256, taken_at)| {
+                Some(Seen {
+                    id: u64::from_str_radix(sha256.get(..16)?, 16).ok()?,
+                    day: NaiveDate::parse_from_str(taken_at.get(..10)?, "%Y-%m-%d")
+                        .ok()?
+                        .num_days_from_ce(),
+                })
+            })
+            .collect())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn seen(disk: &str, kind: DiskKind, photos: &[(u64, i32)]) -> DriveSeen {
+        DriveSeen {
+            disk: Disk {
+                id: disk.to_string(),
+                kind,
+            },
+            room: Room {
+                total: 1000,
+                free: 600,
+                photos: 100,
+            },
+            photos: photos.iter().map(|&(id, day)| Seen { id, day }).collect(),
+        }
+    }
+
+    fn drive(seen: &DriveSeen, connected: bool, elsewhere: bool) -> Drive<'_> {
+        Drive {
+            seen,
+            connected,
+            elsewhere,
+        }
+    }
+
+    #[test]
+    fn a_photo_on_several_drives_is_one_photo_with_several_copies() {
+        let laptop = seen("nvme", DiskKind::Internal, &[(1, 100), (2, 110), (3, 121)]);
+        let disk = seen("usb", DiskKind::External, &[(1, 100), (2, 110)]);
+        let nas = seen("nas", DiskKind::Network, &[(1, 100), (4, 90)]);
+
+        let found = tally(&[
+            drive(&laptop, true, false),
+            drive(&disk, false, false),
+            drive(&nas, false, true),
+        ]);
+
+        assert_eq!(found.photos, 4);
+        assert_eq!(found.within_reach, 3);
+        assert_eq!(found.by_copies, [2, 1, 1]);
+        let followed = |lacking, days| Followed {
+            lacking,
+            behind: Some(days),
+        };
+        assert_eq!(found.three_copies, followed(3, 21));
+        assert_eq!(found.two_kinds, followed(2, 11));
+        assert_eq!(found.one_elsewhere, followed(2, 21));
+        assert_eq!((found.room.total, found.room.free), (3000, 1800));
+    }
+
+    #[test]
+    fn two_folders_of_one_disk_are_one_copy() {
+        let one = seen("nvme", DiskKind::Internal, &[(1, 100)]);
+        let same = seen("nvme", DiskKind::Internal, &[(1, 100)]);
+        let found = tally(&[drive(&one, true, false), drive(&same, true, false)]);
+        assert_eq!(found.by_copies, [1, 0, 0]);
+        assert_eq!(found.three_copies.behind, None);
+        // They share its room, and each has its own photos.
+        let room = Room {
+            total: 1000,
+            free: 600,
+            photos: 200,
+        };
+        assert_eq!(found.room, room);
+        assert_eq!(room.others(), 200);
+    }
+
+    #[test]
+    fn a_rule_every_photo_follows_lacks_none() {
+        let one = seen("nvme", DiskKind::Internal, &[(1, 100)]);
+        let other = seen("usb", DiskKind::External, &[(1, 100)]);
+        let found = tally(&[drive(&one, true, false), drive(&other, true, false)]);
+        assert_eq!(
+            found.two_kinds,
+            Followed {
+                lacking: 0,
+                behind: Some(0)
+            }
+        );
+    }
+
+    #[test]
+    fn no_drive_holds_no_photo() {
+        let found = tally(&[]);
+        assert_eq!((found.photos, found.within_reach), (0, 0));
+        assert_eq!(found.three_copies.behind, None);
+    }
+
+    #[test]
+    fn what_a_drive_held_is_read_as_it_was_written() {
+        let held = seen(
+            "smb-share:server=nas,share=my photos",
+            DiskKind::Network,
+            &[(u64::MAX, 739_000), (0, -1)],
+        );
+        assert_eq!(DriveSeen::from_text(&held.to_text()), Some(held.clone()));
+        assert_eq!(DriveSeen::from_text(""), None);
+        assert_eq!(DriveSeen::from_text("floppy 1 1 1 a\n"), None);
+        let cut = held.to_text();
+        assert_eq!(DriveSeen::from_text(&cut[..cut.len() - 4]), None);
+    }
+}

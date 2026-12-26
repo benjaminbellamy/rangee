@@ -61,7 +61,9 @@ Il repose sur quelques choix :
   avant que quoi que ce soit soit supprimé de la carte.
 - **Le disque se suffit à lui-même.** Tout ce que rangée sait de vos photos
   est conservé sur le disque, à côté d’elles. L’ordinateur ne garde que des
-  préférences. Branchez le disque sur un autre ordinateur et tout y est.
+  préférences et, pour la page d’accueil, quelques petites images et les
+  chiffres de vos disques. Branchez le disque sur un autre ordinateur et
+  tout y est.
 - **Les originaux ne sont jamais modifiés.** Ce que vous dites d’une photo va
   dans un petit fichier standard à côté d’elle.
 - **Rien ne quitte l’ordinateur sans que vous le demandiez.** Les visages, la
@@ -127,7 +129,8 @@ et le lieu de partage une fois qu’il est réglé.
   photos et sa santé. En bas, **Ouvrir**, **Importer** ou **Travailler
   dessus** font les choses habituelles. **Plus** contient le reste : ses
   rapports de santé, ou le retirer de la liste (rien n’est supprimé sur le
-  disque).
+  disque). Les photos restent sur la carte, en gris, quand le disque n’est
+  pas connecté.
 - Un dossier réseau doit d’abord être connecté dans le gestionnaire de
   fichiers ; rangée peut ensuite le reconnecter d’un clic. Il est plus lent,
   et ses bases de données peuvent être endommagées si la connexion tombe
@@ -137,6 +140,36 @@ et le lieu de partage une fois qu’il est réglé.
   d’office : rangée dit quel ordinateur et depuis quand, et demande avant de
   l’utiliser quand même. Cela empêche deux ordinateurs de travailler en même
   temps sur le même disque réseau.
+
+### Les chiffres de la page d’accueil
+
+Les tuiles en haut de la page d’accueil disent où en sont vos photos.
+Appuyez sur l’une d’elles pour en savoir plus.
+
+- **3 copies, 2 sortes de disques, 1 ailleurs** sont les trois parties de la
+  règle 3-2-1. Vert : toutes vos photos la suivent. Rouge : aucune ne l’a
+  jamais suivie. Jaune : les dernières photos ne la suivent pas encore, et
+  rangée dit depuis combien de temps, de la dernière photo qui la suit à
+  votre dernière photo, ou combien elles sont quand cela fait moins d’un
+  jour. Deux dossiers du même disque comptent pour une seule copie, et un
+  lieu de partage n’en est pas une.
+- rangée ne peut pas savoir où un disque est gardé. Pour le dire, cochez
+  **Gardé ailleurs** dans le menu **Plus** de sa carte.
+- **Photos** compte les photos de tous vos disques, connectés ou non,
+  chacune une seule fois quel que soit son nombre de copies ; puis celles
+  qui sont accessibles maintenant.
+- **Libres** est la place qui reste sur tous vos disques, avec ce que
+  prennent vos photos et les autres fichiers.
+- Les albums, appareils, objectifs, pays, visages et mots-clés sont ceux du
+  disque de travail actif.
+- Appuyer sur la tuile 3-2-1 dit à combien de photos il manque une copie, et
+  sur **Libres** donne la place en détail. **Photos** ouvre la Chronologie,
+  les visages ouvrent la page des personnes, et les autres montrent leur
+  partie du panneau de gauche.
+
+Pour les disques qui ne sont pas connectés, les chiffres sont ceux de la
+dernière fois qu’ils l’étaient. rangée les garde sur cet ordinateur, et les
+supprime quand vous retirez le disque de la liste.
 
 ## Copies du disque de travail
 

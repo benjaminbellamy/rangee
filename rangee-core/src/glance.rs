@@ -66,7 +66,6 @@ fn room(root: &Path) -> Result<(u64, u64)> {
 /// A drive, from its master database and four of its photos.
 pub fn drive_glance(root: &Path) -> Result<Glance> {
     let library = Library::open_or_create(root)?;
-    let albums = library.albums()?;
     let range = library.date_range()?;
     let (total, free) = room(root)?;
     Ok(Glance {
@@ -76,7 +75,10 @@ pub fn drive_glance(root: &Path) -> Result<Glance> {
         latest_day: range.as_ref().map(|(_, latest)| latest[..10].to_string()),
         total,
         free,
-        contents: Some((albums.len(), albums.iter().map(|album| album.photos).sum())),
+        contents: Some((
+            library.album_names()?.len(),
+            library.albums()?.iter().map(|album| album.photos).sum(),
+        )),
         library: Some(library.identity().library.clone()),
     })
 }

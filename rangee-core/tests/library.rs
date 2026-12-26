@@ -29,6 +29,7 @@ use rangee_core::quality::{
     Looking, Measures, erase, fill, fill_among, fill_measures, missing, missing_measures,
 };
 use rangee_core::scan::{Kind, scan_card, scan_folder};
+use rangee_core::tally::DriveSeen;
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 use rangee_core::xmp::{Annotations, Label, read_sidecar, to_xmp, write_sidecar};
@@ -851,6 +852,14 @@ fn a_drive_is_summed_up_by_its_latest_albums_and_its_oldest_photo() {
     assert_eq!(glance.latest_day.as_deref(), Some("2024-10-05"));
     // Albums count their entries, and a video is one.
     assert_eq!(glance.contents, Some((4, 12)));
+    let counts = library.counts("en").unwrap();
+    assert_eq!((counts.albums, counts.cameras, counts.faces), (4, 0, 0));
+    let seen = DriveSeen::of(&library).unwrap();
+    assert_eq!(seen.photos.len(), 12);
+    assert_eq!(
+        (seen.room.total, seen.room.photos > 0),
+        (glance.total, true)
+    );
     assert!(glance.total >= glance.free);
     // The test photos carry no preview.
     assert!(glance.covers.is_empty());
@@ -4979,4 +4988,25 @@ fn videos_are_found_apart_from_photos() {
     assert_eq!(found("kind:video"), ["B"]);
     assert_eq!(found("kind:photo"), ["A", "C"]);
     assert!(rangee_core::search::Search::parse("kind:other").is_err());
+}
+
+#[test]
+fn a_photo_is_known_as_the_same_on_a_drive_without_its_raw_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let photo = jpeg("2026:08:14 10:00:00", b"one");
+    let seen = |name: &str, files: &[(&str, Vec<u8>)]| {
+        let card_root = card(&dir.path().join(format!("{name} card")), files);
+        let mut library = Library::open_or_create(&dir.path().join(name)).unwrap();
+        import_card(&mut library, &card_root, &target(2026, 8, "Tour"));
+        library.photos_seen().unwrap()
+    };
+
+    let both = seen(
+        "both",
+        &[("A.JPG", photo.clone()), ("A.RAF", b"raw".to_vec())],
+    );
+    let alone = seen("alone", &[("A.JPG", photo)]);
+
+    assert_eq!(both.len(), 1);
+    assert_eq!(both, alone);
 }

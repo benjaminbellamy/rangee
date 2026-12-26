@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The blades of an aperture, in the ring of a lens. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM8 2.6a5.4 5.4 0 1 1 0 10.8a5.4 5.4 0 1 1 0-10.8z"/>
+  <path fill="none" stroke="#222222" stroke-width="1.2" d="M9.4 5.6L4.6 3.6M10.8 8L10.2 2.9M9.4 10.4L13.4 7.4M6.6 10.4L11.4 12.4M5.2 8L5.8 13.1M6.6 5.6L2.6 8.6M6.6 5.6h2.8L10.8 8l-1.4 2.4H6.6L5.2 8z"/>
+</svg>

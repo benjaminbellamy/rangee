@@ -37,18 +37,22 @@ use rangee_core::publish::{Files, Published};
 use rangee_core::queue::{self, Job, Queue};
 use rangee_core::scan::{DCIM, Kind, SourceFile};
 use rangee_core::search::{Search, Term};
+use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
 use crate::best_pictures::{BestPhoto, best_pictures};
 use crate::bring_window;
 use crate::button_face::{self, FACES};
+use crate::dashboard::{self, Dashboard};
 use crate::empty_window;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
+use crate::kept;
 use crate::keywords;
 use crate::map::MapPage;
 use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
+use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::rating::{self, Giver};
@@ -94,6 +98,8 @@ const CARD_PADDING: i32 = 10;
 /// widen its card.
 const CARD_TEXT_WIDTH: i32 = 26;
 const MAX_CARDS_PER_ROW: u32 = 5;
+/// Fewer cards keep their width, in the middle of the page.
+const CARDS_FOR_A_ROW: u32 = 4;
 /// Side of the pie that shows how full a drive is.
 const PIE_SIZE: i32 = 14;
 const SOURCE_CODE: &str = "https://github.com/benjaminbellamy/rangee";
@@ -309,6 +315,7 @@ fn is_film(path: &Path) -> bool {
 }
 
 const STYLE: &str = "
+.home-wall > flowboxchild { padding: 0; }
 .home-tile { border-radius: 10px; }
 button.card-press { padding: 0; background: none; }
 button.card-press:hover { background-color: alpha(currentColor, 0.04); }
@@ -318,6 +325,7 @@ button.card-press:hover { background-color: alpha(currentColor, 0.04); }
 .task-failed .task-status { color: @accent_color; }
 .card.working { border-top: 6px solid @accent_bg_color; }
 .card.source { border-top: 6px solid @blue_3; }
+.card.away { border-top: 6px solid alpha(currentColor, 0.15); }
 .card.publishing { border-top: 6px solid @green_4; }
 .home-tile.empty { background-color: alpha(currentColor, 0.06); }
 .navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
@@ -332,7 +340,6 @@ button.importing, button.working image { color: @accent_color; }
 .progress-ring { color: @accent_bg_color; }
 .sidebar-pane { background-color: @sidebar_bg_color; }
 .logo { color: @accent_bg_color; }
-.home-action { padding: 4px 18px; min-height: 28px; }
 .album-tag { background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; border-radius: 999px; padding: 1px 2px 1px 10px; }
 .map-circle { min-width: 40px; min-height: 40px; padding: 0; border-radius: 999px; background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; box-shadow: 0 1px 4px alpha(black, 0.45); }
 .map-circle.photo { border: 3px solid @accent_bg_color; }
@@ -996,6 +1003,9 @@ struct HomeItem<'a> {
     synced: bool,
     /// A drive of another library than the active one.
     other_library: bool,
+    /// Whether it is said to be kept somewhere else, for a drive that can
+    /// be.
+    elsewhere: Option<bool>,
     /// The control in the item's corner, if it has one.
     corner: Option<Corner>,
     pressed: Message,
@@ -2560,7 +2570,20 @@ pub struct Ui {
     /// change.
     immich_held: RefCell<Option<Result<rangee_core::immich::Held, String>>>,
     immich_asked: Cell<bool>,
+    /// The pictures kept on this computer for the cards of the home page,
+    /// by drive or by address, once read.
+    kept_covers: RefCell<HashMap<String, Vec<Thumbnail>>>,
+    /// The numbers at the top of the home page, and what they tell. Asked
+    /// again when what a drive holds may have changed: the number of the
+    /// last question, and whether it is still to be asked.
+    dashboard: Dashboard,
+    tally: RefCell<Option<Tally>>,
+    tally_question: Cell<u64>,
+    tally_wanted: Cell<bool>,
     slide_style: gtk::CssProvider,
+    /// The items falling into place, and when the home page was first shown.
+    opening: RefCell<Opening>,
+    home_shown_at: Rc<Cell<Option<Instant>>>,
     /// The sound being played: it stops if it is let go of.
     sound: RefCell<Option<gtk::MediaFile>>,
     /// The window of health reports, while one is open.
@@ -4043,6 +4066,19 @@ fn room_said(free: u64, to_copy: u64) -> (String, bool) {
         ),
         _ => (left, false),
     }
+}
+
+/// The latest pictures of Immich, as the server made them: upright, and of
+/// the shape of the photo.
+fn immich_covers(held: &rangee_core::immich::Held) -> Vec<Thumbnail> {
+    held.latest
+        .iter()
+        .map(|jpeg| Thumbnail {
+            jpeg: jpeg.clone(),
+            orientation: 1,
+            photo_size: None,
+        })
+        .collect()
 }
 
 /// What the card of a synced copy says of what a sync would do.
@@ -7624,13 +7660,21 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     volumes.connect_volume_removed(move |_, _| post(&unplugged, Message::MountsChanged));
 
     let style = gtk::CssProvider::new();
-    style.load_from_string(STYLE);
+    style.load_from_string(&format!("{STYLE}{}", dashboard::STYLE));
     gtk::style_context_add_provider_for_display(
         &gtk::prelude::WidgetExt::display(&window),
         &style,
         gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
     );
     // The rules that make home page items slide are written as items move.
+    let dashboard = Dashboard::new(&sender);
+    let home_shown_at = Rc::new(Cell::new(None));
+    let shown_at = home_shown_at.clone();
+    home.connect_map(move |_| {
+        if shown_at.get().is_none() {
+            shown_at.set(Some(Instant::now()));
+        }
+    });
     let slide_style = gtk::CssProvider::new();
     gtk::style_context_add_provider_for_display(
         &gtk::prelude::WidgetExt::display(&window),
@@ -7700,7 +7744,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         home_places: RefCell::default(),
         immich_held: RefCell::default(),
         immich_asked: Cell::new(false),
+        kept_covers: RefCell::default(),
+        dashboard,
+        tally: RefCell::default(),
+        tally_question: Cell::new(0),
+        tally_wanted: Cell::new(true),
         slide_style,
+        opening: RefCell::default(),
+        home_shown_at,
         sound: RefCell::new(None),
         health_window: RefCell::default(),
         trash_window: RefCell::default(),
@@ -8333,6 +8384,12 @@ impl Ui {
                 Err(error) => self.say(&format!("{}: {error}", tr("Could not connect"))),
             },
             Message::RemoveDrive(root) => {
+                let name = root.display().to_string();
+                self.forget_covers(&name);
+                if let Err(error) = kept::forget(&kept::drives_folder(), &name) {
+                    self.log_line(&format!("{name}: {error}"));
+                }
+                self.tally_wanted.set(true);
                 if let Err(error) = self.settings.forget_drive(&root) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
@@ -8368,23 +8425,7 @@ impl Ui {
                 }
                 self.arrange_import_lines();
             }
-            Message::ToggleFold(fold) => {
-                let Some(path) = self.panel_path() else {
-                    return;
-                };
-                let mut folded = self.folded();
-                match folded.iter().position(|known| *known == fold) {
-                    Some(index) => {
-                        folded.remove(index);
-                    }
-                    None => folded.push(fold),
-                }
-                if let Err(error) = std::fs::write(&path, Fold::to_text(&folded)) {
-                    self.say(&format!("{}: {error}", path.display()));
-                    return;
-                }
-                self.fill_sidebar();
-            }
+            Message::ToggleFold(fold) => self.toggle_fold(fold),
             Message::PlaceServiceChanged(service) => {
                 if let Err(error) = self.settings.set_place_service(&service) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -9161,6 +9202,10 @@ impl Ui {
                 self.forget_immich();
             }
             Message::ImmichAddressChanged(address) => {
+                let before = self.settings.immich_address();
+                if address != before {
+                    self.forget_covers(&before);
+                }
                 if let Err(error) = self.settings.set_immich_address(&address) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
@@ -9169,6 +9214,9 @@ impl Ui {
             Message::ImmichGlanced(held) => {
                 // An answer to a question forgotten since is dropped.
                 if self.immich_asked.get() {
+                    if let Ok(held) = &held {
+                        self.keep_covers(&self.settings.immich_address(), &immich_covers(held));
+                    }
                     self.immich_held.replace(Some(held));
                     if *self.state.borrow().history.current() == Place::Home {
                         self.fill_home();
@@ -9180,6 +9228,9 @@ impl Ui {
             }
             Message::ImmichKeySaved(saved) => {
                 show_immich_key(&self.immich_key, &self.forget_immich_key, saved);
+                if !saved {
+                    self.forget_covers(&self.settings.immich_address());
+                }
                 if let Err(error) = self.settings.set_immich_key_saved(saved) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
@@ -10185,12 +10236,72 @@ impl Ui {
                     if round != state.glance_round {
                         return;
                     }
+                    // The pictures of a card are not kept: it is only shown
+                    // while it is plugged.
+                    if let Ok(glance) = &result
+                        && glance.library.is_some()
+                    {
+                        self.keep_covers(&root.display().to_string(), &glance.covers);
+                        self.tally_wanted.set(true);
+                    }
                     state.glancing.remove(&root);
                     state.glances.insert(root, result);
                 }
                 if *self.state.borrow().history.current() == Place::Home {
                     self.fill_home();
                 }
+            }
+            Message::Tallied {
+                question,
+                tally,
+                counts,
+            } => {
+                if question == self.tally_question.get() {
+                    self.dashboard.show(&tally, counts.as_ref());
+                    self.tally.replace(Some(tally));
+                }
+            }
+            Message::ShowSection(section) => self.show_section(section),
+            Message::ShowRule => {
+                let Some(details) = self.tally.borrow().as_ref().map(dashboard::rule_details)
+                else {
+                    return;
+                };
+                let dialog = adw::AlertDialog::new(Some(&tr("The 3-2-1 rule")), Some(&details));
+                dialog.add_response("close", &tr("Close"));
+                dialog.set_close_response("close");
+                if self.library_root().is_some() {
+                    dialog.add_response("copy", &tr("Make a synced copy…"));
+                    dialog.set_response_appearance("copy", adw::ResponseAppearance::Suggested);
+                    let sender = self.sender.clone();
+                    dialog.connect_response(Some("copy"), move |_, _| {
+                        post(&sender, Message::MakeCopy);
+                    });
+                }
+                dialog.present(Some(&self.window));
+            }
+            Message::ShowRoom => {
+                let Some(details) = self
+                    .tally
+                    .borrow()
+                    .as_ref()
+                    .map(|tally| dashboard::room_details(&tally.room))
+                else {
+                    return;
+                };
+                let dialog =
+                    adw::AlertDialog::new(Some(&tr("The room of all your drives")), Some(&details));
+                dialog.add_response("close", &tr("Close"));
+                dialog.set_close_response("close");
+                dialog.present(Some(&self.window));
+            }
+            Message::KeptElsewhere(root) => {
+                let elsewhere = !self.settings.drives_elsewhere().contains(&root);
+                if let Err(error) = self.settings.set_drive_elsewhere(&root, elsewhere) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.tally_wanted.set(true);
+                self.show_current();
             }
             Message::InfoSectionFolded(key, folded) => {
                 if let Err(error) = self.settings.set_info_section_folded(key, folded) {
@@ -13129,9 +13240,14 @@ impl Ui {
     }
 
     fn fill_home(self: &Rc<Self>) {
+        let since_shown = self
+            .home_shown_at
+            .get()
+            .map_or(0, |at| at.elapsed().as_millis() as i64);
         // Where the items are now, to slide those that change place. Items
         // that were never laid out say nothing: the places known before stay.
-        {
+        // Nor do items still falling into place.
+        if !self.opening.borrow().is_going_on(since_shown) {
             let cards = self.home_cards.borrow();
             let laid_out = |card: &HomeCard| card.card.is_mapped() && card.card.width() > 0;
             if !cards.is_empty() && cards.iter().all(laid_out) {
@@ -13236,7 +13352,7 @@ impl Ui {
         head.append(&words);
 
         // The working drive comes first: nothing can be done without one.
-        let actions = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        let actions = gtk::Box::new(gtk::Orientation::Vertical, 2);
         actions.set_valign(gtk::Align::Center);
         for (icon, label, tooltip, message) in [
             (
@@ -13261,16 +13377,22 @@ impl Ui {
             ),
         ] {
             let button = labelled_button(&self.sender, icon, label, tooltip, message);
-            // One colour for the one thing done most.
-            if icon == "rangee-import-card-symbolic" {
-                button.add_css_class("suggested-action");
-            }
+            // Links, as those at the foot of the page, one under the other.
+            button.add_css_class("flat");
+            button.set_halign(gtk::Align::Start);
             // Their icons are small drawings: too fine for the usual size.
             button.add_css_class("home-action");
             actions.append(&button);
         }
         head.append(&actions);
         self.home.append(&head);
+        // Kept while the page is made anew, with its numbers.
+        let dashboard = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        if let Some(before) = self.dashboard.root.parent().and_downcast::<gtk::Box>() {
+            before.remove(&self.dashboard.root);
+        }
+        dashboard.append(&self.dashboard.root);
+        self.home.append(&dashboard);
 
         let state = self.state.borrow();
         let open = state.library.as_ref().map(|l| l.root().to_path_buf());
@@ -13280,9 +13402,16 @@ impl Ui {
             .map(|library| library.identity().library.as_str());
 
         let recents = self.settings.recent_drives();
+        let elsewhere = self.settings.drives_elsewhere();
+        let mut counted = Vec::new();
         let mut drives: Vec<HomeItem> = Vec::new();
         for root in working_drives(&recents, &state.libraries, &state.other_drives) {
             let connected = Library::exists(root);
+            counted.push(tasks::ToCount {
+                root: root.clone(),
+                connected,
+                elsewhere: elsewhere.contains(root),
+            });
             // Without an active drive there is nothing to be synced with.
             let synced = connected
                 && active_library.is_some()
@@ -13348,6 +13477,7 @@ impl Ui {
                 glanced: connected,
                 connected,
                 synced: synced && !active,
+                elsewhere: Some(elsewhere.contains(root)),
                 // Known once it was looked at: until then it may be a copy.
                 other_library: !active
                     && active_library.is_some()
@@ -13377,6 +13507,7 @@ impl Ui {
                 connected: true,
                 synced: false,
                 other_library: false,
+                elsewhere: None,
                 corner: Some(Corner::Unused),
                 pressed: Message::DriveChosen(root.clone()),
                 menu: {
@@ -13415,6 +13546,7 @@ impl Ui {
                 connected: true,
                 synced: false,
                 other_library: false,
+                elsewhere: None,
                 corner: Some(Corner::Source),
                 pressed: Message::ImportFrom(root.clone()),
                 menu: vec![
@@ -13443,6 +13575,7 @@ impl Ui {
             connected: true,
             synced: false,
             other_library: false,
+            elsewhere: None,
             corner: Some(Corner::Source),
             pressed: Message::ImportFrom(name.clone()),
             menu: vec![(tr("Import"), Message::ImportFrom)],
@@ -13458,10 +13591,13 @@ impl Ui {
         let mut wanted = Vec::new();
         let (mut to_compare, mut to_count) = (Vec::new(), Vec::new());
         let wall = gtk::FlowBox::new();
+        wall.add_css_class("home-wall");
         wall.set_selection_mode(gtk::SelectionMode::None);
         // The buttons at the foot of the cards stretch them to the tallest,
         // not to the height of the page.
         wall.set_vexpand(false);
+        // One size for all, on every row.
+        wall.set_homogeneous(true);
         wall.set_max_children_per_line(MAX_CARDS_PER_ROW);
         wall.set_halign(gtk::Align::Center);
         wall.set_column_spacing(12);
@@ -13471,6 +13607,16 @@ impl Ui {
             .map(|item| (item, false))
             .chain(cards.into_iter().map(|item| (item, true)));
         let mut shown = Vec::new();
+        let mut falling = String::new();
+        let mut fall = |widget: &gtk::Widget, item: &Path| {
+            let mut opening = self.opening.borrow_mut();
+            if let Some(wait) = opening.wait(item, since_shown) {
+                let class = format!("fall-{}", falling.len());
+                falling.push_str(&opening::rule(&class, wait));
+                widget.add_css_class(&class);
+            }
+        };
+        fall(dashboard.upcast_ref(), Path::new("dashboard"));
         for (item, card) in items {
             let glance = state.glances.get(item.root);
             if item.glanced && glance.is_none() {
@@ -13483,12 +13629,22 @@ impl Ui {
                 to_count.push(item.root.to_path_buf());
             }
             let root = item.root.to_path_buf();
-            let covers = phone_covers.get(item.root).copied().unwrap_or(&[]);
+            let kept;
+            let covers = match phone_covers.get(item.root) {
+                Some(covers) => covers,
+                None if card => &[][..],
+                None => {
+                    kept = self.kept_covers(&root.display().to_string());
+                    &kept
+                }
+            };
             let card = self.home_card(item, glance, covers);
+            card.set_hexpand(true);
             // The slot stays in its place of the wall while the card slides
             // to it.
             let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
             slot.append(&card);
+            fall(slot.upcast_ref(), &root);
             wall.insert(&slot, -1);
             shown.push(HomeCard { root, slot, card });
         }
@@ -13509,10 +13665,13 @@ impl Ui {
                 tasks::spawn_immich_glance(self.sender.clone(), immich.clone());
             }
             let held = self.immich_held.borrow();
-            wall.insert(
-                &self.publishing_card("Immich", &immich, key_saved, held.as_ref(), sent),
-                -1,
-            );
+            let card = self.publishing_card("Immich", &immich, key_saved, held.as_ref(), sent);
+            fall(card.upcast_ref(), Path::new(&immich));
+            wall.insert(&card, -1);
+        }
+        // Cards enough for a row are as wide together as the tiles above.
+        if wall.observe_children().n_items() >= CARDS_FOR_A_ROW {
+            wall.set_halign(gtk::Align::Fill);
         }
         self.home.append(&wall);
         // What is planned beside the drives.
@@ -13529,7 +13688,7 @@ impl Ui {
             coming.append(&later_button(&label));
         }
         self.home.append(&coming);
-        self.slide(&shown);
+        self.slide(&shown, falling);
         self.home_cards.replace(shown);
         if recents.is_empty() && state.libraries.is_empty() && state.other_drives.is_empty() {
             let hint = left_label(
@@ -13543,6 +13702,18 @@ impl Ui {
         }
         drop(state);
         self.glance_at(wanted);
+        self.dashboard.root.set_visible(!counted.is_empty());
+        if self.tally_wanted.replace(false) {
+            let question = self.tally_question.get() + 1;
+            self.tally_question.set(question);
+            tasks::spawn_tally(
+                self.sender.clone(),
+                counted,
+                open.clone(),
+                self.place_language(),
+                question,
+            );
+        }
         if let Some(here) = open {
             let mut state = self.state.borrow_mut();
             let round = state.glance_round;
@@ -13630,20 +13801,10 @@ impl Ui {
         let kind = card_line(&tr("Sharing place"), Some("heading"));
         kind.set_margin_bottom(6);
         words.append(&kind);
-        // As the server made them: upright, and of the shape of the photo.
-        let covers: Vec<Thumbnail> = held
+        let covers = held
             .and_then(|held| held.as_ref().ok())
-            .map(|held| {
-                let pictures = held.latest.iter().cloned();
-                pictures
-                    .map(|jpeg| Thumbnail {
-                        jpeg,
-                        orientation: 1,
-                        photo_size: None,
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+            .map(immich_covers)
+            .unwrap_or_else(|| self.kept_covers(address));
         words.append(&self.cover_tiles(&covers, name));
         let identity = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         let icon = gtk::Image::from_icon_name("rangee-network-drive-symbolic");
@@ -13687,7 +13848,6 @@ impl Ui {
         press.set_child(Some(&words));
         press.add_css_class("card");
         press.add_css_class("publishing");
-        press.set_valign(gtk::Align::Start);
         press.set_tooltip_text(Some(&tr("Open the settings of sharing")));
         let sender = self.sender.clone();
         press.connect_clicked(move |_| post(&sender, Message::Go(Place::Settings)));
@@ -13716,13 +13876,15 @@ impl Ui {
         state.to_bring.clear();
         state.alike_ranks = None;
         state.glance_round += 1;
+        self.tally_wanted.set(true);
     }
 
     /// The card of a drive or of a memory card: what it is, four previews,
     /// then its details. Pressing it opens the drive, or imports from the card.
     /// Makes the items that changed place slide from where they were to
-    /// where they are, so that the eye can follow them.
-    fn slide(&self, shown: &[HomeCard]) {
+    /// where they are, so that the eye can follow them. `rules` are the other
+    /// styles of the items.
+    fn slide(&self, shown: &[HomeCard], mut rules: String) {
         let before = self.home_places.borrow();
         // Only when the same items are shown again: the places of the wall
         // are then the same, and only who is where has changed.
@@ -13730,7 +13892,6 @@ impl Ui {
             && shown
                 .iter()
                 .all(|card| before.iter().any(|known| known.root == card.root));
-        let mut rules = String::new();
         if same {
             for (index, card) in shown.iter().enumerate() {
                 let Some(was) = before.iter().find(|known| known.root == card.root) else {
@@ -13764,23 +13925,64 @@ impl Ui {
         self.slide_style.load_from_string(&rules);
     }
 
+    /// The pictures kept of the card of a drive or of a sharing place, for
+    /// when it cannot be read. They are read from this computer once.
+    fn kept_covers(&self, of: &str) -> Vec<Thumbnail> {
+        if let Some(kept) = self.kept_covers.borrow().get(of) {
+            return kept.clone();
+        }
+        let kept = kept::covers(&kept::covers_folder(), of).unwrap_or_else(|error| {
+            self.log_line(&format!("{of}: {error}"));
+            Vec::new()
+        });
+        self.kept_covers
+            .borrow_mut()
+            .insert(of.to_string(), kept.clone());
+        kept
+    }
+
+    /// Keeps the pictures of a card on this computer, when they changed.
+    fn keep_covers(&self, of: &str, covers: &[Thumbnail]) {
+        if self.kept_covers(of) == covers {
+            return;
+        }
+        if let Err(error) = kept::keep_covers(&kept::covers_folder(), of, covers) {
+            self.log_line(&format!("{of}: {error}"));
+        }
+        self.kept_covers
+            .borrow_mut()
+            .insert(of.to_string(), covers.to_vec());
+    }
+
+    /// Deletes the pictures kept of a card that is no longer to be shown.
+    fn forget_covers(&self, of: &str) {
+        if let Err(error) = kept::forget(&kept::covers_folder(), of) {
+            self.log_line(&format!("{of}: {error}"));
+        }
+        self.kept_covers.borrow_mut().remove(of);
+    }
+
     /// The four pictures of a card of the home page: those given, then
     /// empty squares. `of` names the card in the log when one cannot be shown.
     fn cover_tiles(&self, covers: &[Thumbnail], of: &str) -> gtk::Grid {
         let tiles = gtk::Grid::new();
         tiles.set_row_spacing(TILE_GAP as u32);
         tiles.set_column_spacing(TILE_GAP as u32);
+        tiles.set_column_homogeneous(true);
         for index in 0..4 {
             let preview = covers.get(index).map(cover);
             let tile: gtk::Widget = match preview {
                 Some(Ok(texture)) => {
-                    // Drawn at the size of the square whatever its own:
-                    // a larger picture must not widen the card.
-                    let picture = gtk::Image::from_paintable(Some(&texture));
-                    picture.set_pixel_size(TILE_SIZE);
+                    let picture = gtk::Picture::for_paintable(&texture);
+                    picture.set_content_fit(gtk::ContentFit::Cover);
+                    // Laid over an empty box, which gives the size: a
+                    // larger picture must not widen the card.
+                    let framed = gtk::Overlay::new();
+                    framed.set_child(Some(&gtk::Box::new(gtk::Orientation::Vertical, 0)));
+                    framed.add_overlay(&picture);
                     // The rounded corners clip the picture.
-                    picture.set_overflow(gtk::Overflow::Hidden);
-                    picture.upcast()
+                    framed.set_overflow(gtk::Overflow::Hidden);
+                    framed.upcast()
                 }
                 other => {
                     if let Some(Err(error)) = other {
@@ -13795,13 +13997,15 @@ impl Ui {
             };
             tile.add_css_class("home-tile");
             tile.set_size_request(TILE_SIZE, TILE_SIZE);
+            tile.set_hexpand(true);
             tiles.attach(&tile, (index % 2) as i32, (index / 2) as i32, 1, 1);
         }
         tiles
     }
 
     /// The card of a drive or of a source: `covers` are the previews that
-    /// stand for one that is not glanced at, a phone or a camera.
+    /// stand for one that is not glanced at: a phone or a camera, or a drive
+    /// that is not connected.
     fn home_card(
         &self,
         item: HomeItem,
@@ -13933,10 +14137,16 @@ impl Ui {
         match item.corner {
             Some(Corner::Active(_) | Corner::Unused) => whole.add_css_class("working"),
             Some(Corner::Source) => whole.add_css_class("source"),
-            None => {}
+            None => whole.add_css_class("away"),
         }
         press.set_sensitive(item.connected);
-        press.set_tooltip_text(Some(&item.root.display().to_string()));
+        let path = item.root.display().to_string();
+        press.set_tooltip_text(Some(&if item.connected {
+            path
+        } else {
+            let seen = tr("Not connected: its pictures are those of the last time it was");
+            format!("{path}\n{seen}")
+        }));
         let sender = self.sender.clone();
         let pressed = RefCell::new(Some(item.pressed));
         // The page is rebuilt after a press, and this button with it.
@@ -14019,6 +14229,18 @@ impl Ui {
                 button.set_tooltip_text(Some(tooltip));
                 below.append(&button);
             }
+        }
+        if let Some(elsewhere) = item.elsewhere {
+            let action =
+                gio::SimpleAction::new_stateful("elsewhere", None, &elsewhere.to_variant());
+            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
+            action.connect_activate(move |_, _| {
+                post(&sender, Message::KeptElsewhere(root.clone()));
+            });
+            actions.add_action(&action);
+            let said = gio::Menu::new();
+            said.append(Some(&tr("Kept somewhere else")), Some("item.elsewhere"));
+            entries.append_section(None, &said);
         }
         if !item.planned.is_empty() {
             let later = gio::Menu::new();
@@ -15081,6 +15303,58 @@ impl Ui {
         if self.prompt.text() != trail {
             self.prompt.set_text(&trail);
         }
+    }
+
+    /// Folds a line of the left panel, or unfolds it.
+    fn toggle_fold(&self, fold: Fold) {
+        let Some(path) = self.panel_path() else {
+            return;
+        };
+        let mut folded = self.folded();
+        match folded.iter().position(|known| *known == fold) {
+            Some(index) => {
+                folded.remove(index);
+            }
+            None => folded.push(fold),
+        }
+        if let Err(error) = std::fs::write(&path, Fold::to_text(&folded)) {
+            self.say(&format!("{}: {error}", path.display()));
+            return;
+        }
+        self.fill_sidebar();
+    }
+
+    /// Shows the left panel at one of its categories, unfolded.
+    fn show_section(&self, section: Section) {
+        self.sidebar_scroller.set_visible(true);
+        let fold = Fold::Category(section);
+        if self.folded().contains(&fold) {
+            self.toggle_fold(fold.clone());
+        }
+        let row = self
+            .sidebar
+            .headings
+            .borrow()
+            .iter()
+            .position(|heading| heading.as_ref() == Some(&fold))
+            .and_then(|index| self.sidebar.list.row_at_index(index as i32));
+        let Some(row) = row else {
+            return;
+        };
+        // Its place is known once the lines are laid out.
+        let scroller = self.sidebar_scroller.clone();
+        let list = self.sidebar.list.clone();
+        let frames = Cell::new(0);
+        self.sidebar.list.add_tick_callback(move |_, _| {
+            frames.set(frames.get() + 1);
+            if frames.get() < 3 {
+                return glib::ControlFlow::Continue;
+            }
+            if let Some(place) = row.compute_point(&list, &gtk::graphene::Point::zero()) {
+                scroller.vadjustment().set_value(f64::from(place.y()));
+            }
+            glib::ControlFlow::Break
+        });
     }
 
     // ----- bookmarks -----------------------------------------------------

@@ -2,7 +2,7 @@
 //! one file, so that searching does not open each album.
 
 use std::cell::OnceCell;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
@@ -27,6 +27,7 @@ use crate::publish::Published;
 use crate::quality::{LEVELS, Measures, alike_groups, automatic_stars, levels, ranks, scores};
 use crate::scan::{Kind, SourceFile};
 use crate::search::{Search, Setting, Term};
+use crate::tally::Counts;
 use crate::xmp::{Annotations, Label, SaidLens, sidecar_name};
 use crate::{Error, Result};
 
@@ -790,6 +791,76 @@ impl Library {
                 })
             })
             .collect()
+    }
+
+    /// The checksum of one file of each photo, and when it was taken: the
+    /// raw file only stands for a photo that has no other, so that a copy
+    /// without the raw files is known as one.
+    pub(crate) fn one_file_of_each_photo(&self) -> Result<Vec<(String, String)>> {
+        self.conn
+            .prepare(
+                // Of the columns beside min(), SQLite gives those of its row.
+                "SELECT sha256, taken_at, min((kind = 'raw') || sha256) FROM files
+                 GROUP BY album_id, lower(stem)",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// What the files of the photos weigh together.
+    pub(crate) fn weight(&self) -> Result<u64> {
+        self.conn
+            .query_row("SELECT coalesce(sum(size), 0) FROM files", [], |row| {
+                row.get::<_, i64>(0)
+            })
+            .map(|bytes| bytes as u64)
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// The names of the albums: one may be several folders, a day in each.
+    pub(crate) fn album_names(&self) -> Result<BTreeSet<String>> {
+        Ok(self
+            .album_paths()?
+            .iter()
+            .filter_map(|path| {
+                AlbumTarget::from_relative_path(path)?
+                    .name()
+                    .map(str::to_string)
+            })
+            .collect())
+    }
+
+    /// What the drive holds, in numbers; its countries are those of the
+    /// places named in `language`.
+    pub fn counts(&self, language: &str) -> Result<Counts> {
+        let albums = self.album_names()?.len();
+        self.conn
+            .query_row(
+                "SELECT (SELECT count(DISTINCT camera) FROM how_taken),
+                        (SELECT count(DISTINCT lens) FROM how_taken),
+                        (SELECT count(DISTINCT p.country) FROM files f JOIN places p
+                           ON p.latitude = f.place_latitude AND p.longitude = f.place_longitude
+                          WHERE p.language = ?1 AND p.country <> ''),
+                        (SELECT count(*) FROM faces WHERE NOT ignored),
+                        (SELECT count(DISTINCT lower(word)) FROM keywords)",
+                [language],
+                |row| {
+                    let number = |index| row.get::<_, i64>(index).map(|count| count as usize);
+                    Ok(Counts {
+                        albums,
+                        cameras: number(0)?,
+                        lenses: number(1)?,
+                        countries: number(2)?,
+                        faces: number(3)?,
+                        keywords: number(4)?,
+                    })
+                },
+            )
+            .map_err(Error::db(&self.db_path))
     }
 
     /// When the oldest and the latest photos were taken, as stored, or `None`

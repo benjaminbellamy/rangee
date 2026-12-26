@@ -99,8 +99,6 @@ const CARD_PADDING: i32 = 10;
 /// widen its card.
 const CARD_TEXT_WIDTH: i32 = 26;
 const MAX_CARDS_PER_ROW: u32 = 5;
-/// Fewer cards keep their width, in the middle of the page.
-const CARDS_FOR_A_ROW: u32 = 4;
 /// Side of the pie that shows how full a drive is.
 const PIE_SIZE: i32 = 14;
 const SOURCE_CODE: &str = "https://github.com/benjaminbellamy/rangee";
@@ -4086,6 +4084,19 @@ fn immich_covers(held: &rangee_core::immich::Held) -> Vec<Thumbnail> {
             photo_size: None,
         })
         .collect()
+}
+
+/// Puts the four pictures of a card side by side, as tall as two rows were:
+/// a card as wide as the page would make thin strips of them.
+fn in_a_row(tiles: &gtk::Grid) {
+    let all: Vec<gtk::Widget> = (0..4)
+        .filter_map(|index| tiles.child_at(index % 2, index / 2))
+        .collect();
+    for (column, tile) in (0..).zip(&all) {
+        tiles.remove(tile);
+        tile.set_size_request(TILE_SIZE, 2 * TILE_SIZE + TILE_GAP);
+        tiles.attach(tile, column, 0, 1, 1);
+    }
 }
 
 /// What the card of a synced copy says of what a sync would do.
@@ -13673,8 +13684,6 @@ impl Ui {
         wall.set_vexpand(false);
         // One size for all, on every row.
         wall.set_homogeneous(true);
-        wall.set_max_children_per_line(MAX_CARDS_PER_ROW);
-        wall.set_halign(gtk::Align::Center);
         wall.set_column_spacing(12);
         wall.set_row_spacing(12);
         let items = drives
@@ -13682,6 +13691,7 @@ impl Ui {
             .map(|item| (item, false))
             .chain(cards.into_iter().map(|item| (item, true)));
         let mut shown = Vec::new();
+        let mut pictures = Vec::new();
         let mut falling = String::new();
         let mut fall = |widget: &gtk::Widget, item: &Path| {
             let mut opening = self.opening.borrow_mut();
@@ -13713,7 +13723,15 @@ impl Ui {
                     &kept
                 }
             };
-            let card = self.home_card(item, glance, covers);
+            let tiles = self.cover_tiles(
+                match glance {
+                    Some(Ok(glance)) => &glance.covers,
+                    _ => covers,
+                },
+                &root.display().to_string(),
+            );
+            let card = self.home_card(item, glance, &tiles);
+            pictures.push(tiles);
             card.set_hexpand(true);
             // The slot stays in its place of the wall while the card slides
             // to it.
@@ -13744,10 +13762,14 @@ impl Ui {
             fall(card.upcast_ref(), Path::new(&immich));
             wall.insert(&card, -1);
         }
-        // Cards enough for a row are as wide together as the tiles above.
-        if wall.observe_children().n_items() >= CARDS_FOR_A_ROW {
-            wall.set_halign(gtk::Align::Fill);
+        // No place is left empty at the end of the row: the cards share it.
+        let count = wall.observe_children().n_items();
+        if let [tiles] = &pictures[..]
+            && count == 1
+        {
+            in_a_row(tiles);
         }
+        wall.set_max_children_per_line(count.clamp(1, MAX_CARDS_PER_ROW));
         self.home.append(&wall);
         // What is planned beside the drives.
         let coming = adw::WrapBox::new();
@@ -14078,20 +14100,14 @@ impl Ui {
         tiles
     }
 
-    /// The card of a drive or of a source: `covers` are the previews that
-    /// stand for one that is not glanced at: a phone or a camera, or a drive
-    /// that is not connected.
+    /// The card of a drive or of a source, with its pictures.
     fn home_card(
         &self,
         item: HomeItem,
         glance: Option<&Result<Glance, String>>,
-        covers: &[Thumbnail],
+        tiles: &gtk::Grid,
     ) -> gtk::Overlay {
         let known = glance.and_then(|glance| glance.as_ref().ok());
-        let tiles = self.cover_tiles(
-            known.map_or(covers, |glance| &glance.covers),
-            &item.root.display().to_string(),
-        );
 
         let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         let icon = gtk::Image::from_icon_name(item.icon);
@@ -14123,7 +14139,7 @@ impl Ui {
         let kind = card_line(&item.status, Some("heading"));
         kind.set_margin_bottom(6);
         words.append(&kind);
-        words.append(&tiles);
+        words.append(tiles);
         name.set_margin_top(6);
         name.set_margin_bottom(8);
         words.append(&name);

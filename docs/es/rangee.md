@@ -654,10 +654,11 @@ recibe 5.
   otra, y cuyas imágenes coinciden salvo un pequeño desplazamiento, forman
   un grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
 - **Agrupar las parecidas**, encima de las fotos, pone las fotos de un grupo
-  una al lado de otra en un marco de color que dice cuántas son. La mejor va
-  primero. Ninguna otra foto está en su línea. No se oculta nada: las ves
-  todas y eliges. Un clic en la etiqueta selecciona todo el grupo, y luego C
-  lo compara. Sin marcar, cada foto queda a su hora.
+  una al lado de otra, cada una en un marco del mismo color. La primera dice
+  cuántas son. La mejor va primero. Ninguna otra foto está en su línea. No
+  se oculta nada: las ves todas y eliges. Un clic en la etiqueta selecciona
+  todo el grupo, y luego C lo compara. Sin marcar, cada foto queda a su
+  hora.
 - La configuración tiene un control deslizante que fija cuánto deben
   parecerse las fotos.
 

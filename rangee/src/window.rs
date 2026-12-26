@@ -376,10 +376,8 @@ checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .badge.label-red .sparkles, .badge.label-yellow .sparkles, .badge.label-green .sparkles, .badge.label-blue .sparkles, .badge.label-purple .sparkles { background-color: alpha(black, 0.75); border-radius: 6px; padding: 1px 3px; }
 levelbar.quality block.filled.low { background-color: @error_bg_color; }
 button.badge.alike, button.badge.whole-screen { min-height: 0; min-width: 0; }
-.alike-frame { border: 0 solid #1c71d8; border-top-width: 5px; border-bottom-width: 5px; }
-.alike-frame.first { border-left-width: 5px; }
-.alike-frame.last { border-right-width: 5px; }
-.alike-frame.second { border-color: #9141ac; }
+.alike-frame.framed { border: 4px solid #1c71d8; }
+.alike-frame.framed.second { border-color: #9141ac; }
 .badge.alike.framed { background-color: #1c71d8; color: white; }
 .badge.alike.framed.second { background-color: #9141ac; }
 .badge.stars .hearts { opacity: 0.95; }
@@ -6017,18 +6015,8 @@ fn photo_cells(
         parts.note.set_visible(listed.offer.is_some());
         parts.cell.set_tooltip_text(Some(&photo_details(&listed)));
         let framed = listed.alike.as_ref().and_then(|alike| alike.frame);
-        parts.alike_frame.set_visible(framed.is_some());
-        let marks: [(&gtk::Widget, &str, bool); 5] = [
-            (
-                parts.alike_frame.upcast_ref(),
-                "first",
-                framed.is_some_and(|frame| frame.first),
-            ),
-            (
-                parts.alike_frame.upcast_ref(),
-                "last",
-                framed.is_some_and(|frame| frame.last),
-            ),
+        let marks: [(&gtk::Widget, &str, bool); 4] = [
+            (parts.alike_frame.upcast_ref(), "framed", framed.is_some()),
             (
                 parts.alike_frame.upcast_ref(),
                 "second",
@@ -6048,7 +6036,7 @@ fn photo_cells(
                 widget.remove_css_class(class);
             }
         }
-        // A frame is named once, on its first photo.
+        // A group is named once, on its first photo.
         parts
             .alike
             .set_visible(listed.alike.is_some() && framed.is_none_or(|frame| frame.first));

@@ -666,11 +666,11 @@ de beste altijd 5.
   een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn
   (`≈ 7`).
 - **Gelijkende groeperen**, boven de foto’s, zet de foto’s van een groep
-  naast elkaar in een gekleurd kader dat zegt met hoeveel ze zijn. De beste
-  komt eerst. Er staat geen andere foto op hun regel. Er wordt niets
-  verborgen: u ziet ze allemaal en kiest zelf. Een klik op het label
-  selecteert de hele groep, en C vergelijkt die dan. Zonder vinkje blijft
-  elke foto op zijn eigen tijd.
+  naast elkaar, elk in een kader van dezelfde kleur. De eerste zegt met
+  hoeveel ze zijn. De beste komt eerst. Er staat geen andere foto op hun
+  regel. Er wordt niets verborgen: u ziet ze allemaal en kiest zelf. Een
+  klik op het label selecteert de hele groep, en C vergelijkt die dan.
+  Zonder vinkje blijft elke foto op zijn eigen tijd.
 - De instellingen hebben een schuifregelaar voor hoe sterk foto’s op elkaar
   moeten lijken.
 

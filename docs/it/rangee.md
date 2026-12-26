@@ -654,10 +654,11 @@ la migliore sempre 5.
   e le cui immagini coincidono salvo un piccolo spostamento, formano un
   gruppo di **foto simili**, e ciascuna indica quante sono (`≈ 7`).
 - **Raggruppa le simili**, sopra le foto, mette le foto di un gruppo fianco
-  a fianco in una cornice colorata che dice quante sono. La migliore viene
-  per prima. Nessun'altra foto sta sulla loro riga. Nulla è nascosto: si
-  vedono tutte e si sceglie. Un clic sull'etichetta seleziona tutto il
-  gruppo, poi C lo confronta. Senza spunta, ogni foto resta alla sua ora.
+  a fianco, ciascuna in una cornice dello stesso colore. La prima dice
+  quante sono. La migliore viene per prima. Nessun'altra foto sta sulla loro
+  riga. Nulla è nascosto: si vedono tutte e si sceglie. Un clic
+  sull'etichetta seleziona tutto il gruppo, poi C lo confronta. Senza
+  spunta, ogni foto resta alla sua ora.
 - Le impostazioni hanno un cursore per quanto le foto devono somigliarsi.
 
 Ciò che è stato misurato si vede in due punti:

@@ -160,7 +160,6 @@ pub enum Kinds {
 }
 
 impl Kinds {
-    /// In the order they are offered.
     pub const ALL: [Kinds; 3] = [Kinds::Both, Kinds::Photos, Kinds::Videos];
 
     fn as_str(self) -> &'static str {

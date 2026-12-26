@@ -381,12 +381,11 @@ de miles de fotos se abre tan rápido como una pequeña.
 - Las fotos se muestran como una cuadrícula de imágenes; un control
   deslizante, abajo a la derecha, fija su tamaño.
 - Encima, la primera línea cambia lo que se ve: fotos, vídeos o ambos, fotos
-  parecidas juntas o separadas, con o sin la calidad. Cada pulsación en
-  **Fotos y vídeos** pasa a la opción siguiente; los otros dos son casillas
-  para marcar. La segunda actúa sobre las fotos seleccionadas: puntuación,
-  etiqueta, **Comparar**, **Analizar**, **Compartir**, **Copiar**,
-  **Mover**, **Abrir con** y la papelera. Un clic derecho en una foto ofrece
-  lo mismo.
+  parecidas juntas o separadas, con o sin la calidad. Cada opción es una
+  casilla para marcar; fotos y vídeos no se pueden ocultar a la vez. La
+  segunda actúa sobre las fotos seleccionadas: puntuación, etiqueta,
+  **Comparar**, **Analizar**, **Compartir**, **Copiar**, **Mover**, **Abrir
+  con** y la papelera. Un clic derecho en una foto ofrece lo mismo.
 - Al apuntar a una foto se indican su tamaño, su fecha, su álbum y cuándo
   se verificó por última vez.
 - La marca de la esquina inferior derecha de una foto la selecciona además
@@ -1056,7 +1055,7 @@ nombre a un lugar o dibujar un mapa.
 - F11: la foto en toda la pantalla, y vuelta.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
-- V: fotos, vídeos o ambos. L: fotos parecidas juntas o separadas. Q:
+- P: fotos o no. V: vídeos o no. L: fotos parecidas juntas o separadas. Q:
   calidad o no. F: el filtro. Mayús+F: quitarlo.
 - C: comparar. A: analizar. E: versión siguiente de una foto editada.
 - Ctrl+D: revelar el archivo RAW de la foto seleccionada.

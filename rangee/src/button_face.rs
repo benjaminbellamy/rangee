@@ -77,37 +77,6 @@ pub fn tooltip_with_key(tooltip: &str, key: &str) -> String {
     format!("{tooltip} ({})", gtk::accelerator_get_label(key, held))
 }
 
-/// A button that says which of its states it is in, by an icon and words,
-/// and goes to the next at each press, after the last to the first. It is as wide as the longest, so
-/// that nothing moves under the pointer.
-pub fn with_states(
-    states: Vec<(&str, String)>,
-    now: usize,
-    chosen: impl Fn(usize) + 'static,
-) -> gtk::Button {
-    let faces = gtk::Stack::new();
-    for (index, (icon, name)) in states.iter().enumerate() {
-        faces.add_named(&face(icon, name), Some(&index.to_string()));
-    }
-    let names: Vec<String> = states.into_iter().map(|(_, name)| name).collect();
-    let button = gtk::Button::new();
-    button.set_child(Some(&faces));
-    button.add_css_class("faced");
-    let count = names.len();
-    let show = move |button: &gtk::Button, state: usize| {
-        faces.set_visible_child_name(&state.to_string());
-        button.update_property(&[gtk::accessible::Property::Label(&names[state])]);
-    };
-    show(&button, now);
-    let state = Cell::new(now);
-    button.connect_clicked(move |button| {
-        state.set((state.get() + 1) % count);
-        show(button, state.get());
-        chosen(state.get());
-    });
-    button
-}
-
 /// Takes the choice, and applies it to every button already under `root`.
 pub fn choose(face: &'static str, root: &impl IsA<gtk::Widget>) {
     FACE.set(face);

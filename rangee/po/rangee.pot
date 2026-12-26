@@ -1595,19 +1595,13 @@ msgstr ""
 msgid "Size of the pictures"
 msgstr ""
 
-msgid "Photos and videos"
+msgid "Show the photos"
 msgstr ""
 
-msgid "Photos only"
+msgid "Videos"
 msgstr ""
 
-msgid "Videos only"
-msgstr ""
-
-msgid "Show the photos, the videos or both"
-msgstr ""
-
-msgid "Each press goes to the next choice"
+msgid "Show the videos"
 msgstr ""
 
 msgid "Show the photos that look alike side by side in a frame, or each at its own time"

@@ -397,11 +397,11 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
   rechts legt ihre Größe fest.
 - Darüber ändert die erste Zeile, was zu sehen ist: Fotos, Videos oder
   beides, ähnliche Fotos zusammen oder getrennt, mit oder ohne Qualität.
-  Jeder Druck auf **Fotos und Videos** geht zur nächsten Wahl; die beiden
-  anderen sind Kästchen zum Ankreuzen. Die zweite wirkt auf die ausgewählten
-  Fotos: Bewertung, Farbmarkierung, **Vergleichen**, **Analysieren**,
-  **Teilen**, **Kopieren**, **Verschieben**, **Öffnen mit** und der
-  Papierkorb. Ein Rechtsklick auf ein Foto bietet dasselbe an.
+  Jede Wahl ist ein Kästchen zum Ankreuzen; Fotos und Videos lassen sich
+  nicht beide ausblenden. Die zweite wirkt auf die ausgewählten Fotos:
+  Bewertung, Farbmarkierung, **Vergleichen**, **Analysieren**, **Teilen**,
+  **Kopieren**, **Verschieben**, **Öffnen mit** und der Papierkorb. Ein
+  Rechtsklick auf ein Foto bietet dasselbe an.
 - Zeigen Sie auf ein Foto, um seine Größe, sein Datum, sein Album und den
   Zeitpunkt der letzten Überprüfung zu erfahren.
 - Der Haken unten rechts an einem Foto wählt es zusätzlich zu den bereits
@@ -1099,8 +1099,8 @@ zeichnen.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.
-- V: Fotos, Videos oder beides. L: ähnliche Fotos zusammen oder getrennt. Q:
-  Qualität oder nicht. F: der Filter. Umschalt+F: ihn löschen.
+- P: Fotos oder nicht. V: Videos oder nicht. L: ähnliche Fotos zusammen oder
+  getrennt. Q: Qualität oder nicht. F: der Filter. Umschalt+F: ihn löschen.
 - C: vergleichen. A: analysieren. E: nächste Version eines bearbeiteten
   Fotos.
 - Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.

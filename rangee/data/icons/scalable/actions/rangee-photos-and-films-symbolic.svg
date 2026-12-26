@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- A photo, and before it the triangle that plays a film. GTK fills shapes and
-     leaves lines out: every stroke is a shape. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <path fill="#222222" fill-rule="evenodd" d="M1 2h13v3.4h-1.6V3.6H2.6v6.8h4.4V12H1zM3.6 9.4l2-2.8 1.4 1.6v1.2zM8.4 6.4v8.4l6.8-4.2z"/>
-</svg>

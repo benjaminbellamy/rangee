@@ -1601,20 +1601,14 @@ msgstr "Afficher :"
 msgid "Size of the pictures"
 msgstr "Taille des images"
 
-msgid "Photos and videos"
-msgstr "Photos et vidéos"
+msgid "Show the photos"
+msgstr "Montrer les photos"
 
-msgid "Photos only"
-msgstr "Photos seulement"
+msgid "Videos"
+msgstr "Vidéos"
 
-msgid "Videos only"
-msgstr "Vidéos seulement"
-
-msgid "Show the photos, the videos or both"
-msgstr "Montrer les photos, les vidéos ou les deux"
-
-msgid "Each press goes to the next choice"
-msgstr "Chaque appui passe au choix suivant"
+msgid "Show the videos"
+msgstr "Montrer les vidéos"
 
 msgid "Show the photos that look alike side by side in a frame, or each at its own time"
 msgstr "Montrer les photos qui se ressemblent côte à côte dans un cadre, ou chacune à son heure"

@@ -390,7 +390,8 @@ button.badge.alike, button.badge.whole-screen { min-height: 0; min-width: 0; }
 .label-colour.label-purple { background-color: #9141ac; }
 /* Words on buttons are to be read, not to stand out: one weight for all. */
 button { font-weight: normal; }
-.bar-check { background-color: alpha(currentColor, 0.08); border-radius: 9px; padding: 3px 9px; min-height: 22px; }
+.bar-check { background-color: alpha(currentColor, 0.08); border-radius: 9px; padding: 3px 9px; min-height: 22px; border-spacing: 5px; }
+.bar-check check { min-width: 10px; min-height: 10px; padding: 1px; border-radius: 4px; -gtk-icon-size: 10px; }
 .bar-check:hover { background-color: alpha(currentColor, 0.13); }
 button.text-button, button.faced, dropdown > button, menubutton > button { padding: 3px 9px; min-height: 22px; }
 .photo-actions { background-color: alpha(currentColor, 0.05); border-radius: 9px; padding: 4px 8px; }
@@ -2746,6 +2747,26 @@ pub struct Ui {
 
 /// A key, the widget it is the key of, and what pressing it does.
 type KeyOf = (gdk::Key, gtk::Widget, Box<dyn Fn()>);
+
+/// A choice of the line above the photos that is on or off: a box to tick
+/// tells it by itself.
+fn bar_check(name: &str, tooltip: &str, key: &str, on: bool) -> gtk::CheckButton {
+    let check = gtk::CheckButton::with_label(name);
+    check.add_css_class("bar-check");
+    check.set_active(on);
+    check.set_tooltip_text(Some(&button_face::tooltip_with_key(tooltip, key)));
+    check
+}
+
+/// A box that `key` ticks, or unticks.
+fn ticked_by(key: gdk::Key, check: gtk::CheckButton) -> KeyOf {
+    let ticked = check.clone();
+    (
+        key,
+        check.upcast(),
+        Box::new(move || ticked.set_active(!ticked.is_active())),
+    )
+}
 
 /// The keys of the buttons that choose which photos are shown, whatever has
 /// the focus but a field being typed in. A button that is not on the screen
@@ -6464,29 +6485,49 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     // What each key presses, on the page of photos.
     let mut pressed_by: Vec<KeyOf> = Vec::new();
-    let chosen = sender.clone();
-    let kinds_button = button_face::with_states(
-        vec![
-            ("rangee-photos-and-films-symbolic", tr("Photos and videos")),
-            ("image-x-generic-symbolic", tr("Photos only")),
-            ("video-x-generic-symbolic", tr("Videos only")),
-        ],
-        Kinds::ALL
-            .iter()
-            .position(|kinds| *kinds == settings.shown_kinds())
-            .unwrap_or_default(),
-        move |now| post(&chosen, Message::KindsChosen(Kinds::ALL[now])),
+    let kinds = settings.shown_kinds();
+    let photos_check = bar_check(
+        &tr("Photos"),
+        &tr("Show the photos"),
+        "p",
+        kinds != Kinds::Videos,
     );
-    let what = button_face::tooltip_with_key(&tr("Show the photos, the videos or both"), "v");
-    let how = tr("Each press goes to the next choice");
-    kinds_button.set_tooltip_text(Some(&format!("{what}\n{how}")));
-    seeing.append(&kinds_button);
-    let pressed = kinds_button.clone();
-    pressed_by.push((
-        gdk::Key::v,
-        kinds_button.upcast(),
-        Box::new(move || pressed.emit_clicked()),
-    ));
+    let videos_check = bar_check(
+        &tr("Videos"),
+        &tr("Show the videos"),
+        "v",
+        kinds != Kinds::Photos,
+    );
+    for (check, other) in [
+        (&photos_check, &videos_check),
+        (&videos_check, &photos_check),
+    ] {
+        let (sender, other) = (sender.clone(), other.downgrade());
+        let (photos, videos) = (photos_check.downgrade(), videos_check.downgrade());
+        check.connect_toggled(move |_| {
+            let on = |check: &glib::WeakRef<gtk::CheckButton>| {
+                check.upgrade().is_some_and(|check| check.is_active())
+            };
+            let kinds = match (on(&photos), on(&videos)) {
+                (true, true) => Kinds::Both,
+                (true, false) => Kinds::Photos,
+                (false, true) => Kinds::Videos,
+                // A page of nothing is no use: the other kind is shown,
+                // and says so in turn.
+                (false, false) => {
+                    if let Some(other) = other.upgrade() {
+                        other.set_active(true);
+                    }
+                    return;
+                }
+            };
+            post(&sender, Message::KindsChosen(kinds));
+        });
+    }
+    for (check, key) in [(photos_check, gdk::Key::p), (videos_check, gdk::Key::v)] {
+        seeing.append(&check);
+        pressed_by.push(ticked_by(key, check));
+    }
     let switches: [Switch; 2] = [
         (
             tr("Show the photos that look alike side by side in a frame, or each at its own time"),
@@ -6504,21 +6545,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
     ];
     for (tooltip, key, name, on, changed) in switches {
-        // A box to tick tells by itself whether it is on.
-        let check = gtk::CheckButton::with_label(&name);
-        check.add_css_class("bar-check");
-        check.set_active(on);
-        check.set_tooltip_text(Some(&button_face::tooltip_with_key(&tooltip, key)));
+        let check = bar_check(&name, &tooltip, key, on);
         let sender = sender.clone();
         check.connect_toggled(move |check| post(&sender, changed(check.is_active())));
         seeing.append(&check);
         let letter = gdk::Key::from_name(key).expect("a letter");
-        let ticked = check.clone();
-        pressed_by.push((
-            letter,
-            check.upcast(),
-            Box::new(move || ticked.set_active(!ticked.is_active())),
-        ));
+        pressed_by.push(ticked_by(letter, check));
     }
     let filter_panel = FilterPanel::new(&sender);
     window.add_controller(filter_keys(

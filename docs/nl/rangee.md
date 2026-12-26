@@ -387,12 +387,12 @@ een kleine.
 - Foto’s worden getoond als een raster van afbeeldingen; een schuifregelaar
   rechtsonder bepaalt hun grootte.
 - Erboven verandert de eerste regel wat u ziet: foto’s, video’s of beide,
-  gelijkende foto’s samen of apart, met of zonder de kwaliteit. Elke druk op
-  **Foto’s en video’s** gaat naar de volgende keuze; de twee andere zijn
-  vakjes om aan te vinken. De tweede werkt op de geselecteerde foto’s:
-  waardering, label, **Vergelijken**, **Analyseren**, **Delen**,
-  **Kopiëren**, **Verplaatsen**, **Openen met** en de prullenbak. Een
-  rechtsklik op een foto biedt hetzelfde.
+  gelijkende foto’s samen of apart, met of zonder de kwaliteit. Elke keuze
+  is een vakje om aan te vinken; foto’s en video’s kunnen niet allebei
+  worden verborgen. De tweede werkt op de geselecteerde foto’s: waardering,
+  label, **Vergelijken**, **Analyseren**, **Delen**, **Kopiëren**,
+  **Verplaatsen**, **Openen met** en de prullenbak. Een rechtsklik op een
+  foto biedt hetzelfde.
 - Als u een foto aanwijst, ziet u de grootte, de datum, het album en
   wanneer de foto voor het laatst is geverifieerd.
 - Het vinkje rechtsonder op een foto selecteert die naast de al
@@ -1075,8 +1075,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.
-- V: foto’s, video’s of beide. L: gelijkende foto’s samen of apart. Q:
-  kwaliteit of niet. F: het filter. Shift+F: het wissen.
+- P: foto’s of niet. V: video’s of niet. L: gelijkende foto’s samen of
+  apart. Q: kwaliteit of niet. F: het filter. Shift+F: het wissen.
 - C: vergelijken. A: analyseren. E: volgende versie van een bewerkte foto.
 - Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.
 - Links, Rechts: vorige en volgende foto. Esc: terug naar de lijst, of

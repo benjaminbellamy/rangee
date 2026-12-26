@@ -382,12 +382,11 @@ di foto si apre velocemente quanto una piccola.
 - Le foto sono mostrate come una griglia di immagini; un cursore in basso a
   destra ne regola la dimensione.
 - Sopra, la prima riga cambia ciò che si vede: foto, video o entrambi, foto
-  simili insieme o separate, con o senza la qualità. Ogni pressione su
-  **Foto e video** passa alla scelta successiva; gli altri due sono caselle
-  da spuntare. La seconda agisce sulle foto selezionate: valutazione,
-  etichetta, **Confronta**, **Analizza**, **Condividi**, **Copia**,
-  **Sposta**, **Apri con** e il cestino. Un clic destro su una foto propone
-  le stesse cose.
+  simili insieme o separate, con o senza la qualità. Ogni scelta è una
+  casella da spuntare; foto e video non si possono nascondere insieme. La
+  seconda agisce sulle foto selezionate: valutazione, etichetta,
+  **Confronta**, **Analizza**, **Condividi**, **Copia**, **Sposta**, **Apri
+  con** e il cestino. Un clic destro su una foto propone le stesse cose.
 - Puntando una foto se ne leggono la dimensione, la data, l'album e la
   data dell'ultima verifica.
 - La spunta in basso a destra di una foto la seleziona insieme a quelle
@@ -1060,8 +1059,8 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - F11: la foto a tutto schermo, e ritorno.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
-- V: foto, video o entrambi. L: foto simili insieme o separate. Q: qualità o
-  no. F: il filtro. Maiusc+F: toglierlo.
+- P: foto o no. V: video o no. L: foto simili insieme o separate. Q: qualità
+  o no. F: il filtro. Maiusc+F: toglierlo.
 - C: confronta. A: analizza. E: versione successiva di una foto modificata.
 - Ctrl+D: sviluppa il file raw della foto selezionata.
 - Sinistra, Destra: foto precedente e successiva. Esc: torna all'elenco, o

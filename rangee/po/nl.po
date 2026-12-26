@@ -1601,20 +1601,14 @@ msgstr "Tonen:"
 msgid "Size of the pictures"
 msgstr "Grootte van de afbeeldingen"
 
-msgid "Photos and videos"
-msgstr "Foto’s en video’s"
+msgid "Show the photos"
+msgstr "De foto’s tonen"
 
-msgid "Photos only"
-msgstr "Alleen foto’s"
+msgid "Videos"
+msgstr "Video’s"
 
-msgid "Videos only"
-msgstr "Alleen video’s"
-
-msgid "Show the photos, the videos or both"
-msgstr "De foto’s, de video’s of beide tonen"
-
-msgid "Each press goes to the next choice"
-msgstr "Elke druk gaat naar de volgende keuze"
+msgid "Show the videos"
+msgstr "De video’s tonen"
 
 msgid "Show the photos that look alike side by side in a frame, or each at its own time"
 msgstr "Gelijkende foto’s naast elkaar in een kader tonen, of elk op zijn eigen tijd"

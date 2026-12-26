@@ -387,11 +387,11 @@ photos s’ouvre aussi vite qu’un petit.
   droite, règle leur taille.
 - Au-dessus, la première ligne change ce qui est vu : photos, vidéos ou les
   deux, photos semblables ensemble ou séparées, avec ou sans la qualité.
-  Chaque appui sur **Photos et vidéos** passe au choix suivant ; les deux
-  autres sont des cases à cocher. La seconde agit sur les photos
-  sélectionnées : note, étiquette, **Comparer**, **Analyser**, **Partager**,
-  **Copier**, **Déplacer**, **Ouvrir avec** et la corbeille. Un clic droit
-  sur une photo propose la même chose.
+  Chaque choix est une case à cocher ; photos et vidéos ne peuvent pas être
+  décochées toutes les deux. La seconde agit sur les photos sélectionnées :
+  note, étiquette, **Comparer**, **Analyser**, **Partager**, **Copier**,
+  **Déplacer**, **Ouvrir avec** et la corbeille. Un clic droit sur une photo
+  propose la même chose.
 - Pointer une photo indique sa taille, sa date, son album et quand elle a été
   vérifiée pour la dernière fois.
 - La coche en bas à droite d’une photo la sélectionne en plus de celles déjà
@@ -1073,7 +1073,7 @@ pour nommer un lieu ou dessiner une carte.
 - F11 : la photo sur tout l’écran, et retour.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
-- V : photos, vidéos ou les deux. L : photos semblables ensemble ou
+- P : photos ou non. V : vidéos ou non. L : photos semblables ensemble ou
   séparées. Q : qualité ou non. F : le filtre. Maj+F : l’effacer.
 - C : comparer. A : analyser. E : version suivante d’une photo retouchée.
 - Ctrl+D : développer le fichier brut de la photo sélectionnée.

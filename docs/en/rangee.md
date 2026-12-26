@@ -359,11 +359,11 @@ one.
 - Photos are shown as a grid of pictures; a slider at the bottom right sets
   their size.
 - Above them, the first line changes what is seen: photos, videos or both,
-  look-alikes together or apart, quality or not. Each press on **Photos and
-  videos** goes to the next choice; the two others are boxes to tick. The
-  second line acts on the selected photos: rating, label, **Compare**,
-  **Analyse**, **Share**, **Copy**, **Move**, **Open with** and the trash. A
-  right click on a photo offers the same.
+  look-alikes together or apart, quality or not. Each is a box to tick;
+  photos and videos cannot both be left out. The second line acts on the
+  selected photos: rating, label, **Compare**, **Analyse**, **Share**,
+  **Copy**, **Move**, **Open with** and the trash. A right click on a photo
+  offers the same.
 - Pointing at a photo tells its size, date, album and when it was last
   verified.
 - The tick at the lower right of a photo selects it along with those
@@ -997,8 +997,8 @@ map.
 - F11: the photo on the whole screen, and back.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
-- V: photos, videos or both. L: look-alikes together or apart. Q: quality or
-  not. F: the filter. Shift+F: clear it.
+- P: photos or not. V: videos or not. L: look-alikes together or apart. Q:
+  quality or not. F: the filter. Shift+F: clear it.
 - C: compare. A: analyse. E: next version of an edited photo.
 - Ctrl+D: develop the raw file of the selected photo.
 - Left, Right: previous and next photo. Escape: back to the list, or

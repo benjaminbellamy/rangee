@@ -1157,6 +1157,9 @@ msgstr "Resultaten wissen"
 msgid "later"
 msgstr "later"
 
+msgid "Planned, not built yet"
+msgstr "Gepland, nog niet gemaakt"
+
 msgid "On Immich…"
 msgstr "Op Immich…"
 
@@ -1534,6 +1537,9 @@ msgstr "Importeren naar de werkschijf"
 
 msgid "Bookmark this place"
 msgstr "Bladwijzer voor deze plaats maken"
+
+msgid "Keep the page shown in the bookmarks, or take it out of them"
+msgstr "De getoonde pagina in de bladwijzers bewaren, of eruit halen"
 
 msgid "No bookmark"
 msgstr "Geen bladwijzer"
@@ -2824,6 +2830,9 @@ msgstr "Nog geen foto"
 
 msgid "Comparing with the active working drive…"
 msgstr "Vergelijken met de actieve werkschijf…"
+
+msgid "What a sync would do"
+msgstr "Wat een synchronisatie zou doen"
 
 msgid "What this drive has that the active working drive lacks"
 msgstr "Wat deze schijf heeft en op de actieve werkschijf ontbreekt"

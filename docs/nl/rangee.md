@@ -1048,7 +1048,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   onderste tonen altijd beide); de taal (Engels, Frans, Duits, Spaans,
   Italiaans, Nederlands), toegepast bij de volgende start; wat er gebeurt
   met wat andere software heeft geschreven; wat een dubbelklik doet en welke
-  programma’s foto’s openen.
+  programma’s foto’s openen; hoe een gekopieerde afbeelding wordt gemaakt;
+  en een knop die de index van de werkschijf opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
@@ -1057,7 +1058,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   minuten.
 - **Analyse**: welke vakjes bij het begin zijn aangevinkt op de pagina
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
-  horen; het adres van Ollama, het model en de taal om in te schrijven.
+  horen; het adres van Ollama, het model en de taal om in te schrijven; de
+  tabel met anamorfe objectieven.
 - **Delen**: het adres van Immich en de sleutel ervan.
 - **Back-up** en **Scripts**: gepland, in grijs getoond.
 
@@ -1100,6 +1102,8 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
+- Een kopie die maar enkele albums bevat, en werken op een kopie in plaats
+  van op de eerste schijf.
 - Een versleutelde back-up naar online opslag.
 - Delen op Wikimedia Commons en Pixelfed, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.

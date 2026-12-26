@@ -1029,7 +1029,8 @@ nombre a un lugar o dibujar un mapa.
   inferior muestran siempre ambos); el idioma (inglés, francés, alemán,
   español, italiano, neerlandés), que se aplica en el próximo inicio; qué
   hacer con lo que han escrito otros programas; qué hace un doble clic y qué
-  programas abren las fotos.
+  programas abren las fotos; cómo se hace una imagen copiada; y un botón que
+  reconstruye el índice de la unidad de trabajo.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
@@ -1037,8 +1038,9 @@ nombre a un lugar o dibujar un mapa.
   a poner el habitual; si las fotos sin posición toman una prestada, y
   dentro de cuántos minutos.
 - **Análisis**: qué casillas aparecen marcadas de entrada en la página
-  Importar; cuánto deben parecerse las fotos para ir juntas; la dirección
-  de Ollama, el modelo y el idioma de escritura.
+  Importar; cuánto deben parecerse las fotos para ir juntas; la dirección de
+  Ollama, el modelo y el idioma de escritura; la tabla de objetivos
+  anamórficos.
 - **Compartir**: la dirección de Immich y su clave.
 - **Copia de seguridad** y **Scripts**: previstos, mostrados en gris.
 
@@ -1080,6 +1082,8 @@ instalado.
 
 Esto está previsto y no está hecho:
 
+- Una copia que solo contenga algunos álbumes, y trabajar en una copia en
+  lugar de la primera unidad.
 - Una copia de seguridad cifrada en un almacenamiento en línea.
 - Compartir en Wikimedia Commons y Pixelfed, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.

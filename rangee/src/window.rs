@@ -2217,6 +2217,7 @@ fn planned(label: &str) -> gio::MenuItem {
 fn later_button(label: &str) -> gtk::Button {
     let button = gtk::Button::with_label(&format!("{label} — {}", tr("later")));
     button.set_sensitive(false);
+    button.set_tooltip_text(Some(&tr("Planned, not built yet")));
     button.set_halign(gtk::Align::Start);
     button.set_valign(gtk::Align::Center);
     button
@@ -5959,6 +5960,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let bookmark = text_button(&sender, tr("Bookmark this place"), || {
         Message::ToggleBookmark
     });
+    bookmark.set_tooltip_text(Some(&tr(
+        "Keep the page shown in the bookmarks, or take it out of them",
+    )));
     let bookmarks = PlaceList::new(&sender, gtk::SelectionMode::None);
     let no_bookmark = gtk::Label::new(Some(&tr("No bookmark")));
     no_bookmark.add_css_class("dim-label");
@@ -14169,6 +14173,7 @@ impl Ui {
                 Some(Err(error)) => card_line(error, Some("error")),
                 None => card_line(&tr("Comparing with the active working drive…"), None),
             };
+            line.set_tooltip_text(Some(&tr("What a sync would do")));
             words.append(&line);
         }
         if item.other_library {

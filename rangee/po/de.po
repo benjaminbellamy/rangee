@@ -1157,6 +1157,9 @@ msgstr "Ergebnisse löschen"
 msgid "later"
 msgstr "später"
 
+msgid "Planned, not built yet"
+msgstr "Geplant, noch nicht umgesetzt"
+
 msgid "On Immich…"
 msgstr "Auf Immich…"
 
@@ -1534,6 +1537,9 @@ msgstr "Auf das Arbeitslaufwerk importieren"
 
 msgid "Bookmark this place"
 msgstr "Lesezeichen für diesen Ort setzen"
+
+msgid "Keep the page shown in the bookmarks, or take it out of them"
+msgstr "Die angezeigte Seite in den Lesezeichen behalten oder daraus entfernen"
 
 msgid "No bookmark"
 msgstr "Kein Lesezeichen"
@@ -2824,6 +2830,9 @@ msgstr "Noch kein Foto"
 
 msgid "Comparing with the active working drive…"
 msgstr "Vergleich mit dem aktiven Arbeitslaufwerk…"
+
+msgid "What a sync would do"
+msgstr "Was eine Synchronisierung tun würde"
 
 msgid "What this drive has that the active working drive lacks"
 msgstr "Was dieses Laufwerk hat und dem aktiven Arbeitslaufwerk fehlt"

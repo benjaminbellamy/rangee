@@ -1032,7 +1032,9 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   della barra in basso mostrano sempre entrambi); la lingua (inglese,
   francese, tedesco, spagnolo, italiano, olandese), applicata al prossimo
   avvio; che cosa fare di ciò che hanno scritto altri programmi; che cosa fa
-  un doppio clic e quali programmi aprono le foto.
+  un doppio clic e quali programmi aprono le foto; come viene fatta
+  un'immagine copiata; e un pulsante che ricostruisce l'indice dell'unità di
+  lavoro.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
@@ -1040,8 +1042,9 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.
 - **Analisi**: quali caselle sono inizialmente spuntate nella pagina
-  Importa; quanto le foto devono somigliarsi per stare insieme;
-  l'indirizzo di Ollama, il modello e la lingua di scrittura.
+  Importa; quanto le foto devono somigliarsi per stare insieme; l'indirizzo
+  di Ollama, il modello e la lingua di scrittura; la tabella degli obiettivi
+  anamorfici.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave.
 - **Backup** e **Script**: previsti, mostrati in grigio.
 
@@ -1083,6 +1086,8 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
+- Una copia che contiene solo alcuni album, e lavorare su una copia al posto
+  della prima unità.
 - Un backup cifrato su uno spazio di archiviazione online.
 - La condivisione su Wikimedia Commons e Pixelfed, e un album dietro un
   collegamento.

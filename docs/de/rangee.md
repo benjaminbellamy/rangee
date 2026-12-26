@@ -1071,7 +1071,9 @@ zeichnen.
   unteren zeigen immer beides); die Sprache (Englisch, Französisch, Deutsch,
   Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start gilt;
   was mit dem geschieht, was andere Software geschrieben hat; was ein
-  Doppelklick tut und welche Programme Fotos öffnen.
+  Doppelklick tut und welche Programme Fotos öffnen; wie ein kopiertes Bild
+  gemacht wird; und eine Schaltfläche, die den Index des Arbeitslaufwerks
+  neu aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
@@ -1081,7 +1083,7 @@ zeichnen.
 - **Analyse**: welche Felder auf der Seite Importieren von Anfang an
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
   die Adresse von Ollama, das Modell und die Sprache, in der geschrieben
-  wird.
+  wird; die Tabelle der anamorphotischen Objektive.
 - **Teilen**: die Adresse von Immich und sein Schlüssel.
 - **Sicherung** und **Skripte**: geplant, grau dargestellt.
 
@@ -1125,6 +1127,8 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
+- Eine Kopie, die nur einige Alben enthält, und das Arbeiten auf einer Kopie
+  anstelle des ersten Laufwerks.
 - Eine verschlüsselte Sicherung in einem Online-Speicher.
 - Teilen auf Wikimedia Commons und Pixelfed sowie ein Album hinter einem Link.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu

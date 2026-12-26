@@ -972,7 +972,9 @@ map.
   both (those of the top bar are always icons, those of the bottom bar
   always both); the language (English, French, German, Spanish, Italian,
   Dutch), applied at the next start; what to do with what other software
-  wrote; what a double click does and which programs open photos.
+  wrote; what a double click does and which programs open photos; how a
+  copied image is made; and a button that rebuilds the index of the working
+  drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Places**: the place-name service, with a button that puts back the
@@ -980,7 +982,7 @@ map.
   many minutes.
 - **Analysis**: which boxes start ticked on the Import page; how alike
   photos must be to go together; the address of Ollama, the model and the
-  language to write in.
+  language to write in; the table of anamorphic lenses.
 - **Sharing**: the address of Immich and its key.
 - **Backup** and **Scripts**: planned, shown in grey.
 
@@ -1020,6 +1022,8 @@ installed.
 
 These are planned and not built:
 
+- A copy that holds only some albums, and working on a copy in place of the
+  first drive.
 - An encrypted backup to online storage.
 - Sharing on Wikimedia Commons and Pixelfed, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

@@ -1047,16 +1047,19 @@ pour nommer un lieu ou dessiner une carte.
   ceux de la barre du bas montrent toujours les deux) ; la langue (anglais,
   français, allemand, espagnol, italien, néerlandais), appliquée au prochain
   démarrage ; que faire de ce que d’autres logiciels ont écrit ; ce que fait
-  un double clic et quels programmes ouvrent les photos.
+  un double clic et quels programmes ouvrent les photos ; comment une image
+  copiée est faite ; et un bouton qui reconstruit l’index du disque de
+  travail.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
 - **Lieux** : le service de noms de lieux, avec un bouton qui remet le service
   habituel ; si les photos sans position en empruntent une, et dans quelle
   limite de minutes.
-- **Analyse** : quelles cases sont cochées au départ sur la page Importer ; à
-  quel point les photos doivent se ressembler pour aller ensemble ; l’adresse
-  d’Ollama, le modèle et la langue d’écriture.
+- **Analyse** : quelles cases sont cochées au départ sur la page Importer ;
+  à quel point les photos doivent se ressembler pour aller ensemble ;
+  l’adresse d’Ollama, le modèle et la langue d’écriture ; le tableau des
+  objectifs anamorphiques.
 - **Partage** : l’adresse d’Immich et sa clé.
 - **Sauvegarde** et **Scripts** : prévus, affichés en gris.
 
@@ -1098,6 +1101,8 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
+- Une copie qui ne contient que certains albums, et travailler sur une copie
+  à la place du premier disque.
 - Une sauvegarde chiffrée vers un stockage en ligne.
 - Le partage sur Wikimedia Commons et Pixelfed, et un album derrière un lien.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

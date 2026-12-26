@@ -92,7 +92,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Puts right the photos of anamorphic lenses when showing and sharing
   them, without changing the files.
 - Finds the photos that name the wrong lens, when the camera knew nothing
-  of it, and suggests the right one
+  of it, and suggests the right one.
 - Opens photos in darktable and other programs, and reads and writes XMP
   files.
 - Copies photos to the clipboard, as files or as a smaller JPEG, with or

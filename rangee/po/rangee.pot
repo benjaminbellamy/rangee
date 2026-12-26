@@ -1151,6 +1151,9 @@ msgstr ""
 msgid "later"
 msgstr ""
 
+msgid "Planned, not built yet"
+msgstr ""
+
 msgid "On Immich…"
 msgstr ""
 
@@ -1527,6 +1530,9 @@ msgid "Import to working drive"
 msgstr ""
 
 msgid "Bookmark this place"
+msgstr ""
+
+msgid "Keep the page shown in the bookmarks, or take it out of them"
 msgstr ""
 
 msgid "No bookmark"
@@ -2817,6 +2823,9 @@ msgid "No photo yet"
 msgstr ""
 
 msgid "Comparing with the active working drive…"
+msgstr ""
+
+msgid "What a sync would do"
 msgstr ""
 
 msgid "What this drive has that the active working drive lacks"

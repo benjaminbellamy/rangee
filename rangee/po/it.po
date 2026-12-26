@@ -1157,6 +1157,9 @@ msgstr "Cancella i risultati"
 msgid "later"
 msgstr "più avanti"
 
+msgid "Planned, not built yet"
+msgstr "Previsto, non ancora realizzato"
+
 msgid "On Immich…"
 msgstr "Su Immich…"
 
@@ -1534,6 +1537,9 @@ msgstr "Importa nell'unità di lavoro"
 
 msgid "Bookmark this place"
 msgstr "Aggiunge questo posto ai segnalibri"
+
+msgid "Keep the page shown in the bookmarks, or take it out of them"
+msgstr "Tenere la pagina mostrata nei segnalibri, o toglierla"
 
 msgid "No bookmark"
 msgstr "Nessun segnalibro"
@@ -2824,6 +2830,9 @@ msgstr "Ancora nessuna foto"
 
 msgid "Comparing with the active working drive…"
 msgstr "Confronto con l'unità di lavoro attiva…"
+
+msgid "What a sync would do"
+msgstr "Che cosa farebbe una sincronizzazione"
 
 msgid "What this drive has that the active working drive lacks"
 msgstr "Ciò che questa unità ha e che manca all’unità di lavoro attiva"

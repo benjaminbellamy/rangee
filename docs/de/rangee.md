@@ -494,21 +494,22 @@ haben.
 
 Stichwörter werden in zehn Zweige einsortiert: Personen, Aktivität und
 Ereignis, Ort und Umgebung, Natur, Gegenstand, Gebäude und Kunst, Marke und
-Text, Aussehen, Stimmung und Nicht einsortiert. Die meisten haben Gruppen,
-etwa Gegenstand, dann Möbel, dann `Stuhl`. Ein Klick auf einen Zweig oder
-eine Gruppe zeigt die Fotos; der Pfeil klappt sie auf.
+Text, Aussehen, Stimmung und Nicht einsortiert. Alle außer dem letzten haben
+Gruppen, ein Stichwort steht also auf der dritten Ebene: Gegenstand, dann
+Möbel, dann `Stuhl`. Ein Klick auf einen Zweig oder eine Gruppe zeigt die
+Fotos; der Pfeil klappt sie auf.
 
-- Das Modell, das Fotos beschreibt, sortiert die Stichwörter ein, Ihre
-  ebenso wie seine eigenen, allein anhand der Wortliste. Es tut das von
-  selbst: wenn ein Laufwerk geöffnet wird, nachdem Fotos beschrieben wurden
-  oder wenn Sie ein neues Stichwort eingeben.
+- rangée kennt den Platz der 11.000 Wörter, die es vergeben kann, und
+  sortiert sie von selbst ein, ohne Modell. Die anderen Stichwörter, etwa
+  Namen, die Sie eingeben, sortiert das Modell ein, das Fotos beschreibt,
+  allein anhand der Wörter; ohne Modell bleiben sie unter Nicht einsortiert.
 - Um ein Stichwort zu verschieben, ziehen Sie es auf einen Zweig oder eine
   Gruppe, oder klicken Sie es rechts an und wählen Sie **Verschieben
   nach…**, wo Sie auch eine Gruppe anlegen können. Das Modell verschiebt es
   nie wieder.
 - Der Baum wird einmal auf dem Laufwerk aufbewahrt, in `.rangee/KEYWORDS`.
   Die XMP-Dateien enthalten wie bisher die einfachen Stichwörter und daneben
-  die einsortierten mit ihren übergeordneten (`Object|Furniture|Stuhl`), für
+  die einsortierten mit ihren übergeordneten (`Object|Furniture|chair`), für
   Programme, die einen Baum zeigen. Die Namen der Zweige stehen dort immer
   auf Englisch.
 

@@ -16,3 +16,7 @@
 Changed by rangée: makes, models, made-up people, Latin names and names with
 commas are left out, and the translations of
 `packaging/keyword-corrections.txt` replace those of Wikidata.
+
+`places.tsv` gives each of these words its place in the tree of keywords. It
+is made by `packaging/keyword-places.py`: a model running on the computer
+sorts them, and `packaging/keyword-place-corrections.txt` has the last word.

@@ -452,6 +452,21 @@ msgstr "Eten en drinken"
 msgid "Vehicle"
 msgstr "Voertuig"
 
+msgid "Tool"
+msgstr "Gereedschap"
+
+msgid "Household"
+msgstr "Huishouden"
+
+msgid "Toy"
+msgstr "Speelgoed"
+
+msgid "Age and gender"
+msgstr "Leeftijd en geslacht"
+
+msgid "Job"
+msgstr "Beroep"
+
 msgid "Body"
 msgstr "Lichaam"
 
@@ -467,11 +482,20 @@ msgstr "Sport"
 msgid "Gesture"
 msgstr "Gebaar"
 
+msgid "Work"
+msgstr "Werk"
+
+msgid "Leisure"
+msgstr "Vrije tijd"
+
 msgid "Indoors"
 msgstr "Binnen"
 
 msgid "Outdoors"
 msgstr "Buiten"
+
+msgid "Kind of place"
+msgstr "Soort plaats"
 
 msgid "Animal"
 msgstr "Dier"
@@ -485,6 +509,18 @@ msgstr "Landschap"
 msgid "Weather"
 msgstr "Weer"
 
+msgid "Element"
+msgstr "Element"
+
+msgid "House"
+msgstr "Woning"
+
+msgid "Religious"
+msgstr "Religieus"
+
+msgid "Public"
+msgstr "Openbaar"
+
 msgid "Part"
 msgstr "Onderdeel"
 
@@ -493,6 +529,9 @@ msgstr "Kunst"
 
 msgid "Sign"
 msgstr "Bord"
+
+msgid "Name"
+msgstr "Naam"
 
 msgid "Colour"
 msgstr "Kleur"
@@ -505,6 +544,12 @@ msgstr "Patroon"
 
 msgid "Shot"
 msgstr "Opname"
+
+msgid "Feeling"
+msgstr "Gevoel"
+
+msgid "Other"
+msgstr "Overig"
 
 msgid "Your rating: click a heart, or press a key from 0 to 5"
 msgstr "Uw waardering: klik op een hart, of druk op een toets van 0 tot 5"
@@ -1237,9 +1282,6 @@ msgstr "Positie geleend"
 
 msgid "Position set by hand"
 msgstr "Positie met de hand ingesteld"
-
-msgid "Name"
-msgstr "Naam"
 
 msgid "Formats"
 msgstr "Formaten"

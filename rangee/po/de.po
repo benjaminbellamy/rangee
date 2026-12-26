@@ -452,6 +452,21 @@ msgstr "Essen und Trinken"
 msgid "Vehicle"
 msgstr "Fahrzeug"
 
+msgid "Tool"
+msgstr "Werkzeug"
+
+msgid "Household"
+msgstr "Haushalt"
+
+msgid "Toy"
+msgstr "Spielzeug"
+
+msgid "Age and gender"
+msgstr "Alter und Geschlecht"
+
+msgid "Job"
+msgstr "Beruf"
+
 msgid "Body"
 msgstr "Körper"
 
@@ -467,11 +482,20 @@ msgstr "Sport"
 msgid "Gesture"
 msgstr "Geste"
 
+msgid "Work"
+msgstr "Arbeit"
+
+msgid "Leisure"
+msgstr "Freizeit"
+
 msgid "Indoors"
 msgstr "Innen"
 
 msgid "Outdoors"
 msgstr "Außen"
+
+msgid "Kind of place"
+msgstr "Art des Ortes"
 
 msgid "Animal"
 msgstr "Tier"
@@ -485,6 +509,18 @@ msgstr "Landschaft"
 msgid "Weather"
 msgstr "Wetter"
 
+msgid "Element"
+msgstr "Element"
+
+msgid "House"
+msgstr "Wohnhaus"
+
+msgid "Religious"
+msgstr "Religiös"
+
+msgid "Public"
+msgstr "Öffentlich"
+
 msgid "Part"
 msgstr "Bauteil"
 
@@ -493,6 +529,9 @@ msgstr "Kunst"
 
 msgid "Sign"
 msgstr "Schild"
+
+msgid "Name"
+msgstr "Name"
 
 msgid "Colour"
 msgstr "Farbe"
@@ -505,6 +544,12 @@ msgstr "Muster"
 
 msgid "Shot"
 msgstr "Aufnahme"
+
+msgid "Feeling"
+msgstr "Gefühl"
+
+msgid "Other"
+msgstr "Anderes"
 
 msgid "Your rating: click a heart, or press a key from 0 to 5"
 msgstr "Ihre Bewertung: Klicken Sie auf ein Herz oder drücken Sie eine Taste von 0 bis 5"
@@ -1237,9 +1282,6 @@ msgstr "Position übernommen"
 
 msgid "Position set by hand"
 msgstr "Position von Hand festgelegt"
-
-msgid "Name"
-msgstr "Name"
 
 msgid "Formats"
 msgstr "Formate"

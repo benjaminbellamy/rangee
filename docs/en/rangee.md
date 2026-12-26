@@ -445,13 +445,14 @@ name, is written as you typed it.
 
 Keywords are sorted in ten branches: People, Activity and event, Place and
 setting, Nature, Object, Building and art, Brand and text, Look, Mood, and
-Unsorted. Most have groups, such as Object, then Furniture, then `chair`. A
-click on a branch or a group shows its photos; its arrow opens it.
+Unsorted. All but the last have groups, so that a keyword is on the third
+level: Object, then Furniture, then `chair`. A click on a branch or a group
+shows its photos; its arrow opens it.
 
-- The model that describes photos sorts the keywords, those you type as well
-  as its own, from the list of words alone. It does so by itself, when a
-  drive is opened, once photos are described, or when you type a new
-  keyword.
+- rangée knows the place of the 11,000 words it can give, and sorts them by
+  itself, without a model. The other keywords, such as names you type, are
+  sorted by the model that describes photos, from the words alone; without a
+  model they stay in Unsorted.
 - To move a keyword, drag it onto a branch or a group, or right click it and
   choose **Move to…**, where you can also make a group. The model never
   moves it again.

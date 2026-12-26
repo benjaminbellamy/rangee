@@ -474,20 +474,21 @@ como la has escrito.
 
 Las palabras clave se ordenan en diez ramas: Personas, Actividad y evento,
 Lugar y entorno, Naturaleza, Objeto, Edificio y arte, Marca y texto,
-Aspecto, Ambiente y Sin ordenar. La mayoría tiene grupos, como Objeto, luego
-Mobiliario, luego `silla`. Un clic en una rama o en un grupo muestra sus
-fotos; su flecha lo abre.
+Aspecto, Ambiente y Sin ordenar. Todas menos la última tienen grupos, así
+que una palabra clave está en el tercer nivel: Objeto, luego Mobiliario,
+luego `silla`. Un clic en una rama o en un grupo muestra sus fotos; su
+flecha lo abre.
 
-- El modelo que describe las fotos ordena las palabras clave, tanto las que
-  escribes como las suyas, solo a partir de la lista de palabras. Lo hace
-  por sí solo al abrir una unidad, tras describir fotos o cuando escribes
-  una palabra clave nueva.
+- rangée conoce el lugar de las 11 000 palabras que puede poner y las ordena
+  por sí solo, sin modelo. Las demás palabras clave, como los nombres que
+  escribes, las ordena el modelo que describe las fotos, solo a partir de
+  las palabras; sin modelo se quedan en Sin ordenar.
 - Para mover una palabra clave, arrástrala a una rama o a un grupo, o haz
   clic derecho en ella y elige **Mover a…**, donde también puedes crear un
   grupo. El modelo no vuelve a moverla.
 - El árbol se guarda una sola vez en la unidad, en `.rangee/KEYWORDS`. Los
   archivos XMP contienen las palabras clave simples como antes y, junto a
-  ellas, las ordenadas con sus ramas (`Object|Furniture|silla`), para los
+  ellas, las ordenadas con sus ramas (`Object|Furniture|chair`), para los
   programas que muestran un árbol. Los nombres de las ramas están ahí
   siempre en inglés.
 

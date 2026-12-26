@@ -3,17 +3,20 @@
 //! of the words and not of the photos; the XMP files of the photos follow
 //! (see [`crate::xmp::write_sidecar`]).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{LazyLock, Mutex};
 
 use crate::error::{Error, Result};
 use crate::folder_db::{RANGEE_DIR, write_atomically};
 use crate::now_utc;
 
 const FILE_NAME: &str = "KEYWORDS";
+/// Where the words of [`crate::keyword_list`] stand, made once for all by
+/// `packaging/keyword-places.py`.
+const PLACES: &str = include_str!("../keywords/places.tsv");
 const BY_HAND: &str = "hand";
 const BY_MODEL: &str = "model";
 /// What parts the levels in an XMP file.
@@ -68,65 +71,82 @@ impl Branch {
         }
     }
 
-    /// The groups it has from the start, each with words that go there; the
-    /// one without a name is for what goes right under the branch. A model
-    /// chooses among them, which it does well, where it makes up poor ones.
+    /// The groups it has from the start, each with words that go there. A
+    /// model chooses among them, which it does well, where it makes up poor
+    /// ones. The last one is for what goes in no other: every keyword that is
+    /// sorted has a group. Only the unsorted ones have none.
     pub fn first_groups(self) -> &'static [(&'static str, &'static str)] {
         match self {
             Branch::Object => &[
                 ("Furniture", "chair, table, cushion"),
-                ("Clothing", "shirt, suit, hat"),
+                ("Clothing", "shirt, suit, shoe, hat"),
                 ("Accessory", "glasses, ring, bag, watch"),
-                ("Device", "laptop, screen, cable, microphone, lamp"),
+                ("Device", "laptop, screen, cable, microphone"),
                 ("Instrument", "guitar, piano, drum"),
-                ("Food", "bread, coffee, bottle, plate"),
-                ("Vehicle", "car, bicycle, boat"),
-                ("", "any other thing"),
+                ("Food", "bread, coffee, cake, meal"),
+                ("Vehicle", "car, bicycle, boat, wheel"),
+                ("Tool", "hammer, knife, rope, machine"),
+                ("Household", "bottle, plate, candle, lamp, curtain"),
+                ("Toy", "doll, ball, board game"),
+                ("Other", "any other thing: paper, box, weapon, metal"),
             ],
             Branch::People => &[
+                ("Age and gender", "man, woman, child, adult"),
+                ("Job", "singer, chef, soldier, athlete"),
                 ("Body", "hand, face, hair, beard"),
                 ("Group", "crowd, audience, team, family"),
-                ("", "man, woman, child, singer"),
+                ("Other", "person, friend, customer, bride"),
             ],
             Branch::Activity => &[
-                ("Event", "concert, wedding, conference"),
+                ("Event", "concert, wedding, conference, christmas"),
                 ("Sport", "football, judo, running"),
                 ("Gesture", "sitting, speaking, pointing, smiling"),
-                ("", "work, travel"),
+                ("Work", "cooking, farming, teaching, construction"),
+                ("Leisure", "travel, dance, music, reading, game"),
+                ("Other", "any other thing people do"),
             ],
             Branch::Setting => &[
                 ("Indoors", "room, kitchen, stage, office"),
-                ("Outdoors", "street, garden, beach"),
-                ("", "background, place"),
+                ("Outdoors", "street, garden, beach, park"),
+                ("Kind of place", "city, village, border, background"),
             ],
             Branch::Nature => &[
-                ("Animal", "dog, bird"),
+                ("Animal", "dog, bird, insect"),
                 ("Plant", "tree, flower, grass"),
-                ("Landscape", "river, mountain, sea, water"),
-                ("Weather", "sky, snow, rain, cloud"),
-                ("", "fire, stone"),
+                ("Landscape", "river, mountain, sea, forest"),
+                ("Weather", "sky, snow, rain, cloud, sunset, winter"),
+                ("Element", "water, fire, stone, sand"),
             ],
             Branch::Building => &[
+                ("House", "house, cottage, apartment, castle"),
+                ("Religious", "church, temple, mosque"),
+                ("Public", "school, museum, station, shop"),
                 ("Part", "wall, door, window, ceiling, stairs"),
                 ("Art", "statue, painting, mural"),
-                ("", "house, tower, church"),
+                ("Other", "tower, bridge, factory, barn"),
             ],
             Branch::Brand => &[
                 ("Sign", "poster, banner, logo, label, sign"),
-                ("", "name of a brand or of a company"),
+                ("Name", "name of a brand or of a company"),
             ],
             Branch::Look => &[
                 ("Colour", "red, dark blue, white"),
                 ("Light", "bright, shadow, backlight"),
                 ("Pattern", "striped, checkered, round"),
                 ("Shot", "portrait, close-up, blurry"),
+                ("Other", "vintage, elegant, colourful"),
             ],
-            Branch::Mood => &[("", "happy, calm, tense")],
+            Branch::Mood => &[("Feeling", "happy, calm, tense")],
             Branch::Unsorted => &[(
                 "",
                 "not a useful word: in, with, them, front, or a misspelt word",
             )],
         }
+    }
+
+    /// The group of what goes in no other.
+    fn last_group(self) -> &'static str {
+        self.first_groups().last().map_or("", |(group, _)| group)
     }
 
     pub fn parse(text: &str) -> Option<Branch> {
@@ -136,11 +156,24 @@ impl Branch {
     }
 }
 
+static PREPARED: LazyLock<HashMap<&str, (Branch, &str)>> = LazyLock::new(|| {
+    PLACES
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            let (word, place) = line.split_once('\t').expect("a word and its place");
+            let (branch, group) = place.split_once('/').unwrap_or((place, ""));
+            (word, (Branch::parse(branch).expect("a branch"), group))
+        })
+        .collect()
+});
+
 /// Where a keyword stands.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Position {
     pub branch: Branch,
-    /// Empty when the keyword stands right under its branch.
+    /// Empty for the unsorted ones, and for those sorted when a keyword
+    /// could stand right under its branch.
     pub group: String,
     /// Put there by the user: a model never moves it.
     pub by_hand: bool,
@@ -204,9 +237,10 @@ impl KeywordTree {
         if key.is_empty() || (!by_hand && known.is_some_and(|known| known.by_hand)) {
             return false;
         }
-        let group = match branch {
-            Branch::Unsorted => String::new(),
-            _ => plain(group),
+        let group = match (branch, plain(group)) {
+            (Branch::Unsorted, _) => String::new(),
+            (_, group) if group.is_empty() => branch.last_group().to_string(),
+            (_, group) => group,
         };
         // A group is one whatever its case: the first spelling stays.
         let group = (branch.first_groups().iter().map(|(first, _)| *first))
@@ -225,6 +259,38 @@ impl KeywordTree {
             },
         );
         moved
+    }
+
+    /// Where a keyword goes without a model being asked, when it stands
+    /// elsewhere: the prepared place of a word of the list, unless the user
+    /// placed it or the model put it in a group the user made; and a group
+    /// for one that has none.
+    fn settling(&self, word: &str) -> Option<(Branch, &'static str)> {
+        let known = self.position(word);
+        let first = |position: &Position| {
+            let groups = position.branch.first_groups();
+            position.group.is_empty() || groups.iter().any(|(group, _)| *group == position.group)
+        };
+        let to = match PREPARED.get(word.trim().to_lowercase().as_str()) {
+            Some(place) if known.is_none_or(|known| !known.by_hand && first(known)) => *place,
+            _ => known
+                .filter(|known| known.group.is_empty())
+                .map(|known| (known.branch, known.branch.last_group()))?,
+        };
+        (known.is_none() || self.place(word) != to).then_some(to)
+    }
+
+    /// Whether a keyword goes elsewhere without a model being asked.
+    pub fn unsettled(&self, word: &str) -> bool {
+        self.settling(word).is_some()
+    }
+
+    /// Puts a keyword where it goes without a model being asked. Tells
+    /// whether it stands elsewhere than before.
+    pub fn settle(&mut self, word: &str) -> bool {
+        let by_hand = self.position(word).is_some_and(|known| known.by_hand);
+        self.settling(word)
+            .is_some_and(|(branch, group)| self.put(word, branch, group, by_hand))
     }
 
     /// A keyword with its parents, as XMP files write it; none for one that
@@ -412,7 +478,10 @@ mod tests {
         .unwrap();
         let tree = read(drive.path()).unwrap();
         assert_eq!(tree.place("chair"), (Branch::Object, "Furniture"));
-        assert_eq!(tree.place("Jardin des plantes"), (Branch::Setting, ""));
+        assert_eq!(
+            tree.place("Jardin des plantes"),
+            (Branch::Setting, "Kind of place")
+        );
         assert_eq!(tree.place("never seen"), (Branch::Unsorted, ""));
         let album = drive.path().join("2026/2026-08 Tour");
         assert_eq!(KeywordTree::of_folder(&album).unwrap(), tree);
@@ -424,11 +493,74 @@ mod tests {
         assert!(tree.put("stage", Branch::Object, "", false));
         assert!(tree.put("stage", Branch::Setting, "", true));
         assert!(!tree.put("stage", Branch::Object, "", false));
-        assert_eq!(tree.place("stage"), (Branch::Setting, ""));
+        assert_eq!(tree.place("stage"), (Branch::Setting, "Kind of place"));
         // Left unsorted on purpose is a place too.
         assert!(tree.put("front", Branch::Unsorted, "ignored", true));
         assert!(!tree.put("front", Branch::Look, "", false));
         assert_eq!(tree.place("front"), (Branch::Unsorted, ""));
+    }
+
+    #[test]
+    fn every_word_of_the_list_has_a_place_there_is() {
+        let words = include_str!("../keywords/open-images.tsv")
+            .lines()
+            .filter(|line| !line.starts_with('#'))
+            .map(|line| line.split('\t').next().unwrap());
+        let mut count = 0;
+        for word in words {
+            let (branch, group) = PREPARED[word];
+            assert!(
+                branch
+                    .first_groups()
+                    .iter()
+                    .any(|(first, _)| *first == group),
+                "{word}: {branch:?} {group}"
+            );
+            count += 1;
+        }
+        assert_eq!(count, PREPARED.len());
+    }
+
+    #[test]
+    fn a_word_of_the_list_takes_its_place_without_a_model() {
+        let mut tree = KeywordTree::default();
+        assert!(tree.unsettled("Church"));
+        assert!(tree.settle("Church"));
+        assert_eq!(
+            tree.path_of("church").as_deref(),
+            Some("Building|Religious|church")
+        );
+        assert!(!tree.unsettled("church") && !tree.settle("church"));
+        // One the list does not know is for the model.
+        assert!(!tree.unsettled("Sarah") && !tree.settle("Sarah"));
+        assert!(tree.position("Sarah").is_none());
+    }
+
+    #[test]
+    fn a_prepared_place_replaces_the_guess_of_a_model_only() {
+        let mut tree = KeywordTree::default();
+        tree.put("church", Branch::Setting, "Outdoors", false);
+        tree.put("chair", Branch::Mood, "", true);
+        tree.put("table", Branch::Object, "Grandmother's", false);
+        assert!(tree.settle("church"));
+        assert_eq!(tree.place("church"), (Branch::Building, "Religious"));
+        assert!(!tree.settle("chair"));
+        assert_eq!(tree.place("chair"), (Branch::Mood, "Feeling"));
+        // In a group the user made.
+        assert!(!tree.settle("table"));
+        assert_eq!(tree.place("table"), (Branch::Object, "Grandmother's"));
+    }
+
+    #[test]
+    fn a_keyword_of_before_without_a_group_gets_one_and_stays_the_users() {
+        let drive = a_drive();
+        let old = "hand\t2026-01-01\tNature\t\tchurch\nmodel\t2026-01-01\tObject\t\tthingy\n";
+        fs::write(file(drive.path()), old).unwrap();
+        let mut tree = read(drive.path()).unwrap();
+        assert!(tree.settle("church") && tree.settle("thingy"));
+        assert_eq!(tree.place("church"), (Branch::Nature, "Element"));
+        assert!(tree.position("church").unwrap().by_hand);
+        assert_eq!(tree.place("thingy"), (Branch::Object, "Other"));
     }
 
     #[test]
@@ -470,7 +602,7 @@ mod tests {
         assert_eq!(moved, [vec!["oak", "red"], vec!["stage"]]);
         let tree = read(here.path()).unwrap();
         assert_eq!(tree, read(there.path()).unwrap());
-        assert_eq!(tree.place("stage"), (Branch::Setting, ""));
-        assert_eq!(tree.place("red"), (Branch::Look, ""));
+        assert_eq!(tree.place("stage"), (Branch::Setting, "Kind of place"));
+        assert_eq!(tree.place("red"), (Branch::Look, "Other"));
     }
 }

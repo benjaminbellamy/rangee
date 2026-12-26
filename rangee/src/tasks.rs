@@ -1152,16 +1152,17 @@ pub fn spawn_process(
     });
 }
 
-/// Has the model sort these keywords in the tree of the drive, which is
-/// shown as it fills, then has the XMP files of their photos follow. The
-/// user did not ask for it: a model that does not answer is told without the
-/// sound and the colour of an error.
+/// Sorts these keywords in the tree of the drive, which is shown as it
+/// fills, then has the XMP files of their photos follow. The words of the
+/// list have their place; the model, when there is one, is asked about the
+/// others. The user did not ask for it: a model that does not answer is told
+/// without the sound and the colour of an error.
 pub fn spawn_sort_keywords(
     sender: Sender<Message>,
     task: u64,
     root: PathBuf,
     words: Vec<String>,
-    describer: Describer,
+    describer: Option<Describer>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
@@ -1176,11 +1177,17 @@ pub fn spawn_sort_keywords(
                 },
             );
         };
-        // Those the model placed: a user may have placed others meanwhile.
+        // Those placed here: a user may have placed others meanwhile.
         let mut moved = Vec::new();
         let mut run = || -> rangee_core::Result<()> {
-            let tree = keyword_tree::read(&root)?;
-            let sorting = describer.sort_keywords(&words, &tree, &cancel, &mut |done, placed| {
+            let (tree, asked) = keyword_tree::change(&root, |tree| {
+                moved.extend(words.iter().filter(|word| tree.settle(word)).cloned());
+                let unknown = words.iter().filter(|word| tree.position(word).is_none());
+                (tree.clone(), unknown.cloned().collect::<Vec<_>>())
+            })?;
+            post(&sender, Message::KeywordTreeChanged);
+            let settled = count - asked.len();
+            let mut placing = |done: usize, placed: &[rangee_core::describe::Placed]| {
                 keyword_tree::change(&root, |tree| {
                     for (word, branch, group) in placed {
                         if tree.put(word, *branch, group, false) {
@@ -1190,12 +1197,16 @@ pub fn spawn_sort_keywords(
                 })?;
                 // Asking takes nearly all the time, writing the rest.
                 progress(
-                    0.9 * done as f64 / count as f64,
-                    format!("{done} / {count}"),
+                    0.9 * (settled + done) as f64 / count as f64,
+                    format!("{} / {count}", settled + done),
                 );
                 post(&sender, Message::KeywordTreeChanged);
                 Ok(())
-            });
+            };
+            let sorting = match &describer {
+                Some(describer) => describer.sort_keywords(&asked, &tree, &cancel, &mut placing),
+                None => Ok(true),
+            };
             // Also after a failure, for those sorted before it.
             Library::open_or_create(&root)?.write_branches(
                 &moved,

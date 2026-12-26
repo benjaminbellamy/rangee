@@ -481,20 +481,21 @@ u het hebt getypt.
 
 Trefwoorden worden ingedeeld in tien takken: Personen, Activiteit en
 evenement, Plaats en omgeving, Natuur, Voorwerp, Gebouw en kunst, Merk en
-tekst, Uiterlijk, Sfeer en Niet ingedeeld. De meeste hebben groepen, zoals
-Voorwerp, dan Meubilair, dan `stoel`. Een klik op een tak of een groep toont
-de foto’s ervan; het pijltje opent die.
+tekst, Uiterlijk, Sfeer en Niet ingedeeld. Alle behalve de laatste hebben
+groepen; een trefwoord staat dus op het derde niveau: Voorwerp, dan
+Meubilair, dan `stoel`. Een klik op een tak of een groep toont de foto’s
+ervan; het pijltje opent die.
 
-- Het model dat foto’s beschrijft, deelt de trefwoorden in, zowel die u typt
-  als zijn eigen, alleen op basis van de lijst met woorden. Dat gebeurt
-  vanzelf: bij het openen van een schijf, nadat foto’s zijn beschreven, of
-  wanneer u een nieuw trefwoord typt.
+- rangée kent de plaats van de 11.000 woorden die het kan geven en deelt ze
+  vanzelf in, zonder model. De andere trefwoorden, zoals namen die u typt,
+  worden ingedeeld door het model dat foto’s beschrijft, alleen op basis van
+  de woorden; zonder model blijven ze in Niet ingedeeld.
 - Om een trefwoord te verplaatsen, sleept u het naar een tak of een groep,
   of klikt u er met rechts op en kiest u **Verplaatsen naar…**, waar u ook
   een groep kunt maken. Het model verplaatst het nooit meer.
 - De boom wordt één keer op de schijf bewaard, in `.rangee/KEYWORDS`. De
   XMP-bestanden bevatten de gewone trefwoorden zoals voorheen, en daarnaast
-  de ingedeelde met hun takken (`Object|Furniture|stoel`), voor programma’s
+  de ingedeelde met hun takken (`Object|Furniture|chair`), voor programma’s
   die een boom tonen. De namen van de takken staan daar altijd in het
   Engels.
 

@@ -575,14 +575,17 @@ mod tests {
         place("chair", Branch::Object, "Furniture");
         place("red & blue", Branch::Look, "");
         write_sidecar(&sidecar, &said).unwrap();
-        assert_eq!(paths(), ["Object|Furniture|chair", "Look|Red & blue"]);
+        assert_eq!(paths(), ["Object|Furniture|chair", "Look|Other|Red & blue"]);
         // The plain ones are all there, and are what is read.
         assert_eq!(read_sidecar(&sidecar).unwrap(), Some(said.clone()));
 
         // Moved in the tree, then the photo loses it.
         place("chair", Branch::Setting, "");
         write_sidecar(&sidecar, &said).unwrap();
-        assert_eq!(paths(), ["Setting|chair", "Look|Red & blue"]);
+        assert_eq!(
+            paths(),
+            ["Setting|Kind of place|chair", "Look|Other|Red & blue"]
+        );
         write_sidecar(&sidecar, &with_keywords(&["unknown"])).unwrap();
         assert!(paths().is_empty());
         // Nothing left to say: the file is still known as rangée's own.

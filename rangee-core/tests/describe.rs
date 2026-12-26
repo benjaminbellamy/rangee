@@ -495,8 +495,9 @@ fn a_model_sorts_keywords_and_the_files_of_the_photos_follow() {
     };
     give(&mut library, "DSCF0001", &["Chair", "red"]);
     give(&mut library, "DSCF0002", &["table", "chair"]);
-    let (address, asked) =
-        stand_in(r#"{"Chair": "Object/Furniture", "table": "Object", "never asked": "Mood"}"#);
+    let (address, asked) = stand_in(
+        r#"{"Chair": "Object/Furniture", "table": "Object/Other", "never asked": "Mood"}"#,
+    );
     let words: Vec<String> = library
         .keywords()
         .unwrap()
@@ -531,7 +532,7 @@ fn a_model_sorts_keywords_and_the_files_of_the_photos_follow() {
     assert!(asked.lock().unwrap()[0].1["images"].is_null());
     let tree = keyword_tree::read(&root).unwrap();
     assert_eq!(tree.place("chair"), (Branch::Object, "Furniture"));
-    assert_eq!(tree.place("table"), (Branch::Object, ""));
+    assert_eq!(tree.place("table"), (Branch::Object, "Other"));
     // Left out of the answer: unsorted, and known to have been asked about.
     assert!(tree.position("red").is_some());
     assert_eq!(tree.place("red"), (Branch::Unsorted, ""));

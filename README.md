@@ -56,7 +56,8 @@ lets you sort, annotate, find and share them.
   drains the battery, it is only worth it on photos you keep, and you know
   what runs.
   One light exception: new keywords are sorted into their tree by
-  themselves, by the model you chose for descriptions.
+  themselves; the model you chose for descriptions is asked only about the
+  words rangée does not know.
 - **Why throwing away takes two steps.** When sorting thousands of photos
   you mark fast, and must be able to take it back at once. Marked photos
   stay in place, greyed, until you move them to the trash, and from there

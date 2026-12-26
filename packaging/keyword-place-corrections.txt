@@ -1,0 +1,156 @@
+# Where words of open-images.tsv stand in the tree of keywords when the
+# model of keyword-places.py put them elsewhere, one place a line.
+Activity/Event: photo shoot
+Activity/Gesture: interaction, speech
+Activity/Leisure: astronomy, fishing, recreational fishing, writing
+Activity/Other: religion, transport of water
+Activity/Sport: air racing, air sports, animal sports, ball game, boardsport, dog sports, jumping, motorcycling, parachuting, regularity rally, sailing, sports training, stick and ball games, surface water sports, swimming, watercraft rowing
+Activity/Work: cake decorating, carving, electronic engineering, fashion design, floristry, flower arranging, roasting
+Brand/Sign: flag, font, graphics, handwriting, number, text
+Building/Art: art style, cartoon, line art, stone carving
+Building/House: estate, shack
+Building/Other: ancient roman architecture, building, classical architecture, historic site, infrastructure, mixed-use
+Building/Part: arch, facade, fence, floor, flooring
+Building/Public: marketplace, supermarket
+Look/Colour: aqua
+Look/Light: daylighting, sunlight
+Look/Pattern: circle, cylinder, line, parallel, sphere, symmetry
+Look/Shot: aerial photography, black-and-white, monochrome, monochrome photography, photograph, screenshot, selfie, still life, still life photography, stock photography
+Mood/Feeling: comfort, fun
+Nature/Animal: coral, cow-goat family, fawn, herd, invertebrate, mouse, tail, toy dog, vertebrate, whiskers
+Nature/Element: astronomical object, space
+Nature/Landscape: biome, channel, field, geology, nature, plain, rapid, stream, tropics, waterway
+Nature/Plant: botany, branch, floral design, palm family, pollen, rose order, trunk
+Nature/Weather: evening, spring, wind
+Object/Accessory: bicycle helmet, bridle, gemstone, helmet, horse harness, rein, vision care
+Object/Clothing: hood
+Object/Device: camera accessory, circuit component, electrical supply, gadget, office equipment
+Object/Food: animal fat, citrus, diet food, flavor, garnish, gluten, japanese cuisine, naporitan, produce, punch, recipe, superfood, vegan nutrition, à la carte
+Object/Furniture: cupboard
+Object/Household: bed sheet, champagne stemware, cosmetics, home appliance, linens
+Object/Other: bronze, ceramic, cold weapon, concrete, gun barrel, hardwood, leather, plywood, rifle, silver, textile, trigger, wire, wood, wood stain, woolen
+Object/Tool: paddle
+Object/Vehicle: aircraft engine, airline, automotive design, automotive exterior, automotive lighting, automotive window part, car door, cart, center console, fender, hardtop, headlamp, helicopter rotor, jet engine, naval architecture, propeller, public transport, rail transport, spoke, vehicle registration plate
+People/Age and gender: adolescence
+People/Body: barechestedness, chest, eyelash, foot, hair coloring, lip, tattoo
+People/Group: air force, military
+People/Job: fashion model, football player, military person, model, official, player, swimmer
+People/Other: occupation
+Setting/Indoors: bathroom, interior design
+Setting/Outdoors: controlled-access highway, lane, lawn, swimming pool, thoroughfare, walkway
+Activity/Event: graduation, storm
+Activity/Gesture: conversation, laughter, public speaking
+Activity/Leisure: crochet, gambling, scuba diving, dog walking, driving, casting fishing, cirque
+Activity/Other: animal migration, bird migration, collection, disaster, freight transport, parasitism, puppy love, wedding ceremony supply
+Activity/Sport: aerobatics, ball over a net games, bodybuilding, bowling equipment, diving equipment, exercise equipment, football helmet, formula libre, formula one, formula racing, fourball, gliding, golf equipment, hockey protective equipment, ice hockey equipment, indycar series, kayaking, kite sports, paragliding, professional wrestling, roller skating, setter, ski equipment, skateboarding--equipment and supplies, strength training, strike, surfing--equipment and supplies, table tennis, time attack, underwater diving, volleyball, world rally championship
+Activity/Work: canning, costume design, food preservation, harvest, laundry, medical imaging, tire care, employment, graphic design
+Brand/Sign: banknote, publication
+Building/House: ranch
+Building/Other: aquarium, bight, dome, toolroom
+Building/Part: brick, brickwork, chute, display case, fireplace, hearth, porch, tile, wood flooring
+Building/Public: animal shelter, arcade, corporate headquarters, delicatessen, gym, nightclub, pâtisserie
+Look/Other: antique, computer graphics, fractal art
+Look/Pattern: heart, square, star, triangle, mesh, balance
+Mood/Feeling: love
+Nature/Animal: aegean cat, balinese, bolonka, bombay, boxer, chortai, claw, coton de tulear, dragon li, drever, fur, german spitz klein, hamiltonstövare, iguania, maltese, persian, pointing breed, ragdoll, requiem shark, seashell, skull, spider web, stony coral, thai, tiffanie, toy bulldog, toy poodle, polydactyl cat
+Nature/Element: cosmos, diamond, drop, galaxy, liquid, milky way, outer space, relief, stalactite
+Nature/Landscape: inlet, lake district, park, state park, vineyard
+Nature/Plant: agaricomycetes, nut, pine family, pink family, rosa 'julia child', sorrel, straw, triticale, violet family, vitis
+Nature/Weather: moonlight, sea breeze, bay breeze
+Object/Accessory: pocket, umbrella, hand luggage, motorcycle helmet, wig
+Object/Clothing: roller skates
+Object/Device: airsoft, clock, clothes dryer, lamp, mirror, oven, refrigerator, sewing machine, washing machine, passive circuit component
+Object/Food: aguas frescas, al dente, citric acid, fodder, guk, lager, nabemono, pincho, rangpur, shahe fen, spritzer, yi mein
+Object/Household: barbecue grill, barware, basket, beer glass, comb, cutlery, fork, kitchen utensil, lipstick, nail polish, outdoor grill, pint (us), spoon, waste container
+Object/Instrument: sound box
+Object/Other: airsoft gun, air gun, assault rifle, bead, billiard ball, dagger, dobok, fencing weapon, fireworks, golf club, handgun, lumber, machine gun, mannequin, melee weapon, plank, plaster, racket, rope, self-propelled artillery, shotgun, skewer, ski, sniper rifle, suede, sword, table tennis racket, tennis racquet, tent, thread, barbell, ice skate, baseball glove, hiking equipment, net, religious item, paint, leash, saddle, hunt seat, billiard table
+Object/Tool: gauge, crane
+Object/Toy: miniature, pc game, scale model, video game console
+Object/Vehicle: automotive mirror, bicycle drivetrain part, bicycle saddle, crankset, engine, formula one tyres, gear shift, groupset, gun turret, liftback, oar, rear-view mirror, roof rack, sled, speedometer, steering part, tread, truck bed part, vehicle audio
+People/Body: navel, hip, bone, feathered hair, stomach, nail care, manicure
+People/Group: police, marines, fire department, law enforcement, government, priesthood
+People/Job: basketball player, bishop, guitarist, monk, nuncio, orator, professional boxer, soccer player, spokesperson, stunt performer, tennis player, wrestler, fisherman, skateboarder, fetish model, art model
+People/Other: baseball positions, class, elder, military rank, student
+Setting/Indoors: cockpit, lobby, operating theater
+Setting/Kind of place: caribbean, back, middle ages, port, runway
+Setting/Outdoors: artificial turf, campus, courtyard, intersection, junction, overpass, paddy field, piste, plaza, trail
+Activity/Event: childbirth, war, shipwreck, explosion, wedding favors, romance, new year, launch
+Activity/Gesture: hug, kiss, marching, walking, cheering, shout, throwing, sign language, stretching, crawling, touch, sleep, nap, making out, singing
+Activity/Leisure: shopping, bathing, caving, drinking, go, snow angel, tubing, child art, reading, sun tanning
+Activity/Other: extinction, erosion, solar power, solar energy, health care, personal care, hair care, skin care, security, anthropology, project, sharing, ophthalmology, bioluminescence, rite, blessing
+Activity/Sport: 800 metres, abseiling, baseball equipment, belay device, big game fishing, bowls, canyoning, clay pigeon shooting, creeking, drifting, fly fishing, folkrace, football--equipment and supplies, forward, freebord, freediving, grappling, hot air ballooning, jigging, match play, mushing, obedience trial, one day international, paintball equipment, parasailing, pit stop, pitch, protective equipment in gridiron football, rally obedience, rock and sport climbing equipment, sailboat racing, shootfighting, sledding, snorkeling, snowboarding, sprint car racing, straight pool, super bowl, tandem skydiving, towed water sport, waterskiing, whitewater kayaking, overhead press, dinghy sailing, powerboating, para table tennis, gallery rifle shooting, bullfighting, kinomichi, hickory golf, flatland bmx, hurdle, obstacle race, acrobatic flip, kun khmer
+Activity/Work: archaeology, broadcasting, digital compositing, filmmaking, animation, herbalism, inventory, laser printing, medical procedure, medical radiography, package delivery, radiography, research, snow removal
+Brand/Sign: album cover, map legend, website, emoticon, red flag, menu, scoreboard, ticket, bulletin board, display board, whiteboard, blackboard, calendar, greeting card, letter, sheet music
+Building/Art: collage, graffiti, totem pole
+Building/House: igloo
+Building/Other: apiary, beehive, birdhouse, garden buildings, headstone, letter box, levee, megalith, mausoleum, solar panel, studio, thatching, pier
+Building/Part: deck, laminate flooring, molding, canopy, wood-burning stove, patio, stained glass, steeple, terrace, wallpaper, altar
+Building/Public: boutique, casino, coffeehouse, fast food restaurant, filling station, hotel, kindergarten, movie theater, opera house, jazz club
+Building/Religious: abbey, basilica, convent, gautama buddha, torii, wat
+Look/Other: mythical creature, manga, comics, technical drawing
+Look/Pattern: lace, spiral, stitch, plot
+Look/Colour: caramel color, copper
+Nature/Animal: agama, akita, alaunt, arabian mau, aspin, bird nest, braque d'auvergne, broholmer, california spangled, cardigan welsh corgi, chamois, chausie, chippiparai, colt, cymric, diplopoda, eurasier, feist, giant dog breed, great anglo-french tricolour hound, havana brown, hellenikos ichnilatis, huntaway, khao manee, kintamani, kyi-leo, molossian, mountain cur, nebelung, ojos azules, phalène, potcake dog, pražský krysařík, procyon, pungsan, ragamuffin, ratonero bodeguero andaluz, renascence bulldogge, russkiy toy, sapsali, singapura, sole, tosa, toy manchester terrier, treeing feist, wood rabbit
+Nature/Element: constellation, nebula, planet, full moon, foil, opal, amethyst, emerald, jade
+Nature/Landscape: cay, puddle, path, hot spring, mineral spring, ditch, quarry
+Nature/Plant: angelica, banana family, barbary fig, borage family, broomrape, cannabis, citrullus, elaeis, germanders, hemp family, horsetail family, lotus family, lupin, moschatel family, root, ti plant, wreath
+Nature/Weather: lightning, rainbow, thunder, dew, icicle, lunar eclipse
+Object/Accessory: bridal veil, veil, boxing glove, diving mask, full-harness
+Object/Clothing: ballet flat, dry suit, fur clothing
+Object/Device: computer data storage, cellular network, satellite, photocopier, alarm clock, wall clock, espresso machine, television set, fan, ceiling fan, kitchen stove, gas stove, stove, masonry oven, blender, food processor, vending machine, network interface controller, resistor, operational amplifier, video game arcade cabinet, payphone, gramophone record
+Object/Food: ants climbing a tree, biga, black russian, black velvet, blood and sand, boilermaker, bottled water, bourbon ball, boyoz, champon, cosmopolitan, cuba libre, dark 'n' stormy, daube, dianhong, diot, fizz, fuzzy navel, gringas, hefekranz, honeycomb, jack rose, jeongol, kai-lan, kasuzuke, kozhakkattai, lekach, lemonsoda, maeuntang, makunouchi, marocchino, mi rebus, mineral water, nem, nem rán, omurice, old fashioned, parkin, pebre, phat si io, pinkladies, plate lunch, puliyogare, red cooking, rickey, rob roy, sazerac, siu mei, spritz, sujebi, sweet and sour, tokneneng, tursu, unadon, whisky, woo woo, yong tau foo, drinking water, distilled water, peel
+Object/Furniture: bathroom cabinet, pantry, locker, rug
+Object/Household: aluminum can, beverage can, box-spring, chandelier, chopsticks, clothes hanger, cushion, cutting board, duvet cover, foundation, frying pan, hamper, highball, karahi, kitchen knife, lid, mat, mattress pad, perfume, portable toilet, quilt, recycling bin, rotisserie, serving tray, slipcover, snifter, storage basket, throw pillow, toilet seat, toothbrush, wok, wicker, eye shadow, lotion
+Object/Instrument: bell, biniou, konghou, tololoche, trikiti, types of trombone
+Object/Other: bat, bow and arrow, bungee cord, cannon, chalk, chigi, cigar, cue stick, fishing rod, golf ball, lacrosse stick, longbow, manhole cover, missile, passport, pencil, pill, powder, putter, rackets, revolver, sabre, sand wedge, shipping container, softball, sharpie, tennis ball, trekking pole, ball pen, baseball bat, ski pole, ski binding, twine, natural rubber, latex, tapestry, liturgical vestments and insignia, crucifix, writing implement, paintball marker, padlock, lock
+Object/Toy: snowman
+Object/Vehicle: aircraft carrier, automotive engine part, automotive exhaust, automotive tail & brake light, brake, brig, bicycle chain, chassis, exhaust system, hot air balloon, hub gear, jet bridge, kamikaze, lighter aboard ship, rocket, shopping cart, space station, truggy, vehicle brake, windscreen wiper, wrangler, opel, odometer, tachometer, baby carriage, car seat, first-rate, group b, traffic congestion
+People/Age and gender: father, mother, grandparent, daughter, sibling
+People/Body: artificial nails, eyelash extensions, henna, hime cut, lap, curtained hair, mehndi, rib, skeleton, temporary tattoo, blood, body piercing
+People/Group: army men, coast guard, goth subculture, parish, kennel club, north american fraternity and sorority housing
+People/Job: accordionist, aerialist, astronaut, barber, bodybuilder, child model, clown, cowboy, geisha, gymnast, jazz guitarist, matador, monarch, motorcycle racer, nun, pope, rugby player, shopkeeper, showgirl, skier, street vendor, volleyball player, gravure idol, japanese idol, metropolitan bishop, patriarch, auxiliary bishop, archimandrite, lama
+People/Other: angel, black belt, demon, phd, zombie, captain america, bust, mascot
+Setting/Indoors: ballroom, billiard room, garage, hall, closet, wine cellar, function hall, sugar house
+Setting/Kind of place: arctic ocean, sahara, oil field, polder, walt disney world, hokkaido
+Setting/Outdoors: bird bath, car park, dirt road, driveway, marina, nguyễn bá khoản street, pedestrian crossing, town square, zebra crossing, alley
+Object/Instrument: singing bowl
+Activity/Event: rebellion, trial, wolf hunting, motorcycle drag racing, robot combat, engagement
+Activity/Gesture: biting, greeting, scratching, smoking, thought, typing, diving, spinning, hearing
+Activity/Leisure: camp, conkers, cornhole, crossword, dance pad, drinking game, geocaching, juggling, mahjong, nude photography, rogaining, russian pyramid, skee ball, stage magic, wine tasting, clay animation, trick-or-treating, erotic literature, noodling, rock fishing, trophy hunting, dog hiking
+Activity/Other: photobombing, optoelectronics, computed tomography, biology, chemistry, birth control, emotion, human action, human positions, future, test, sense, pulse, oral hygiene, shaving & grooming, meteorological phenomenon, management of hair loss
+Activity/Sport: aerobic exercise, artistic cycling, artistic roller skating, ball badminton, base jumping, basque pelota, beer pong, bikejoring, boccia, bodyboarding, box lacrosse, broomball, bungee jumping, campdrafting, candlepin bowling, capoeira, cani cross, carting, cluster ballooning, coasteering, combat pistol shooting, croquet, crunch, dirt jumping, disc dog, dock jumping, dodgeball, dumbbell, endurance, f1 powerboat racing, field trial, finswimming, flyball, flying disc freestyle, flying disc sports, foxhunting, highland games, hound trailing, hydroplane racing, ice sailing, kin-ball, kneeboarding, kung fu term, land sailing, leg extension, leg press, lucha libre, lunge, marine corps martial arts program, mud bogging, musical performance sports, ninjutsu, nordic walking, parallel bars, ribbon rhythmic gymnastics, sheepdog trial, sikaran, sit-up, slacklining, slamball, snowkiting, street racing, surf kayaking, swimfins, swiss ball, synchronized swimming, tchoukball, tent pegging, tracking trial, trick shot, tricking, ultimate, wallball, wallyball, wheelie, windsurfing, zui quan, baguazhang, bujinkan, fujian white crane, kobudō, kajukenbo, boarding, pommel horse, flying trapeze, static trapeze, stage combat, matkot, pato, air hockey, vintage base ball, clap skate, trapeze, medicine ball, kettlebell, uneven bars, horizontal bar
+Activity/Work: car wash, dredging, horse grooming, sound design, special effects, public relations, pediatrics, acupuncture, therapy, marinating, automotive cleaning, conducting, recycling, relocation, washing, videoconferencing
+Brand/Sign: notebook, novel, postcard, business card, wedding invitation, cheque, coupon, driver's license, penalty card, academic certificate, diary, science book, scroll, stencil, doodle, bookmark, place card, house numbering, romance novel, vehicle service manual, united states passport
+Building/House: doghouse, pueblo, tollhouse, capsule hotel, motel, hostel
+Building/Other: water well, sand castle, playhouse, boardwalk, storm drain, barricade, hall of fame, chambered cairn, dam, breakwater
+Building/Part: gargoyle, screen door, window screen, window valance, attic, theater curtain, roof lantern
+Building/Public: beauty salon, call center, chinese restaurant, floating restaurant, love hotel, skatepark, spa, sauna, strip club, nursing home, prison, planetarium, television studio, hot dog stand
+Building/Religious: pulpit, house of millions of years, spanish missions in california
+Look/Other: gothic fashion, classic, image, computer wallpaper
+Look/Pattern: shape, volute
+Nature/Animal: africanis, alano español, apatura, aries, ariege pointer, aricia, berger picard, blue lacy, braque du bourbonnais, bruno jura hound, canada goose, cavalier, cesky fousek, chow chow, cingulata, crotaphytus, cupido, dog snapper, dogo sardesco, donskoy, dunker, elgaria, eurohound, fila brasileiro, gaddi kutta, gascon saintongeois, grand bleu de gascogne, hesperia, icterus, kai ken, koolie, kromfohrländer, laekenois, laperm, melanargia, mucuchies, ochlodes, oniscidea, pachon navarro, pumpkinseed, rafeiro do alentejo, rajapalayam, rex mutation, rubber boa, sarplaninac, sokoke, somali, taricha, tilefish, ukrainian levkoy, vanessa, brain coral, wings, black crappie, conger, haddock, california halibut, red seabream, bait fish, atlantic mackerel, atlantic spanish mackerel, plebejus, polygonia, speckled wood, quill, glycera
+Nature/Element: propane, snowball, snowflake, sapphire, onyx, ruby, ice cube, lead, aluminium, ash, coal, energy, comet, meteoroid, foam, material, solution
+Nature/Landscape: volcanic plug, granite dome, whirlpool, blue lagoon
+Nature/Plant: annona, arethusa, aristea, barlia, beaked hazel, busy lizzie, butomus, canada columbine, canna family, centella, cicely, cooperia, cynorkis, enokitake, fagus, fumaria, gyromitra, hedgehog cactus, hericium, houttuynia, ixia, jasione, ludisia, malva, marrubium, mertensia, myrciaria, octomeria, platystele, pontederia, rainbow rose, saintpaulia, schisandra, scaphosepalum, summer savory, tetragonia, weed, zigzag clover, zingiber, tarragon, calabash, manilkara, kombu, morinda, coccinia
+Nature/Weather: tornado, aurora, hail
+Object/Accessory: spectacle, handkerchief, knee pad, seat belt
+Object/Clothing: bib, waders, muffler, batting helmet, cricket helmet, soccer goalie glove, lacrosse glove, welding helmet
+Object/Device: telescope, video camera light, dishwasher, toaster, hair dryer, slow cooker, drum machine, vacuum cleaner, memory card, minidisc, hair iron, jukebox, digital photo frame, parking meter, electric motor, electric generator, inverter, battery, ethernet hub, patch panel, circuit breaker, coil, current transformer, thermostat, flashlight, ice cream maker, rice cooker, photo booth, icemaker, bread machine, cooktop, caller id, heater, deep fryer, laboratory oven, waffle iron
+Object/Food: acqua pazza, acıka, agar, agwa de bolivia, agua de valencia, alcapurria, american whiskey, anelli, annatto, appletini, baihao yinzhen, banana cue, betutu, bicol express, binalot, biskotso, black and tan, bopis, bosintang, brandy alexander, burasa, cabanossi, calvados, caper, carajillo, carbonated water, carimañola, casado, cawl, cervelle de canut, chapulines, chạo tôm, chilorio, chinsuko, chitranna, churchkhela, cincalok, coca, corn starch, corunda, cougnou, creme de violette, cretons, cuisine of madrid, cuisine of odisha, cuisine of the southwestern united states, curaçao, cynar, czernina, dagang rice, dal, dashi, debrecener, dinengdeng, ding dong, dodger dog, dolly mixture, dominostein, dopiaza, dotorimuk, energy shot, enhanced water, extract, fa gao, farfalle, fatányéros, fontange, fortune cookie, french 75, fuet, fukujinzuke, gachas, gaisburger marsch, gata, gin, gopchang, grape seed extract, grattachecca, güveç, higashi, himmel und erde, hiyayakko, hojuela, hoppang, hoppy, hot sauce, hutspot, hwachae, hyson, imam bayıldı, irish car bomb, jeotgal, jin deui, jokbal, kazy, kir, kiribath, kitfo, knickerbocker glory, kola nut, koozh, kosher salt, kugelis, lalap, landjäger, lechazo, lechona, lemon pepper, lillet, lomi, luther burger, lye roll, mandelbrodt, mathri, maultasche, mendiant, mett, mititei, mizuame, mizuwari, mixiote, mollete, montasio, muisjes, mukimono, munguzá, muthia, mämmi, nau'in kyankyaso, ndolé, negimaki, noppe, oliang, onde-onde, palt, panada, pane carasau, paris–brest, pathiri, paya, pecel, pignolata di messina pat, pink slime, pisco, pisto, pla ra, pochas, poon choi, ptitim, radiatori, ras el hanout, rat na, rice flour, rigó jancsi, rocky road, rompope, rosolio, rouille, rousong, saccharin, saeujeot, sake kasu, salty dog, sarapatel, saumagen, scacciata pat, schnecken, schwenker, sheftalia, shichimi, shanklish, sichuan pepper, skyr, slatko, sope, soprèssa vicentina pdo, sorghum, steckerlfisch, stockfish, taiping houkui, tapai, tartufo, teh talua, tekwan, tex-mex, tiffin, tofu skin, tokwa’t baboy, tombet, totopo, triple sec, tulumba, tutti frutti, uirō, umai, vegetable oil, vispipuuro, wat (food), woku, yatsuhashi, yeast extract, yuenyeung, yukhoe, yuvarlakia, zelnik, beyti, absinthe, pectin, dai pai dong, pisum sativum subsp. sativum convar. axiphium, brine, menta, rusty nail, dampfnudel, anago
+Object/Furniture: fire screen, workbench, podium, casket
+Object/Household: aluminium foil, bin bag, body wash, bouldering, bucket, cauldron, cloche, coffee cup sleeve, deodorant, face powder, facial tissue, facial tissue holder, hair gel, household hardware, household paper product, ladle, laundry detergent, lip gloss, mascara, mop, broom, paper towel, pressure cooker, sauté pan, shampoo, sheet pan, shower head, soap, spatula, sponge, stock pot, sunscreen, tissue paper, toilet brush, toilet paper, toothpaste, whisk, wooden spoon, aftershave, hourglass, blanket, duvet, bed skirt, beer stein, bread pan, cake stand, food steamer, napkin, rolling pin, mortar and pestle, table knife, watering can, clothes iron, plunger, drinking straw, eye liner, lip liner, tray, pizza cutter, cookie cutter, bottle opener, corkscrew, lighter, soda straw, razor, shave brush, dentures, cleaver, christmas stocking, charcoal
+Object/Instrument: bawu, bedug, bipa, bianzhong, cümbüş, dhak, dizi, dulzaina, frula, helicon, ipu, jarana jarocha, kaval, khlui, naqareh, qanbūs, ranat, ryūteki, timple, tzouras, xun, zabumba, ghanta, wind chime, egg shaker, wood block
+Object/Other: arsenal, basketball hoop, bamboo fly rod, bullet, compound bow, cricket ball, cricket bat, crossbow, dart, fishing lure, fishing net, fishing reel, golf bag, handcuffs, handgun holster, javelin, lance, lob wedge, machete, match, mousepad, photograph album, pitching wedge, pencil case, prism, quarterstaff, shield, spear, starting pistol, throwing knife, water polo ball, gap wedge, christmas cracker, decorative nutcracker, football autographed paraphernalia, animal feed, dog food, cat food, pet food, plectrum, guitar pick, drum stick, percussion mallet, walking stick, crutch, bandage, painkiller, scabbard, breastplate, tobacco, fish meal, tincture of cannabis, vellum, manger
+Object/Vehicle: automotive battery, bicycle basket, bicycle trailer, bede bd-4, boat, carburetor, catalytic converter, clutch part, connecting rod, crane vessel (floating), crankshaft, derailleur, differential, disc brake, drive shaft, exhaust manifold, fuel gauge, fuel line, fuel tank, galley, galway hooker, head restraint, lcvp, livestock carrier, locking hubs, loyd carrier, mk indy, oil pump, penteconter, plymouth breeze, replenishment oiler, rocker cover, roll-on/roll-off, seat alhambra, seat bocanegra, shock absorber, spark plug, suspension, suspension part, sunroof, tartane, tjotter, toboggan, trabaccolo, training wheels, very large floating structure, wheelbarrow, xr-400, flotel, c300 sport, road roller, polivoks, buccaneer, aircraft cabin, automotive ignition part, motor oil, jetsprint, cable layer, dean razorback, automobile make
+People/Age and gender: female, child actor, flower girl, bridesmaid
+People/Body: temple fade, hi-top fade, pompadour, caesar cut, asymmetric cut, high and tight, liberty spikes, dental braces, vein, blood vessel, nerve, throat
+People/Group: three sisters, cossacks, amish, militia, monarchy
+People/Job: abbess, actor, author, ballet dancer, bodyguard, executioner, gladiator, imam, lady's maid, maid, nanny, orchestra leader, pageboy, plus-size model, rabbi, receptionist, secretary, street artist, strongwoman, supermodel, television presenter, tradesperson, trombonist, waiting staff, friar, conquistador, scribe, staff, hieromonk, handball player, kannushi, majorette, goatherd, pallbearer, town crier, vendor, peddler, surgeon's assistant, backing vocalist
+People/Other: mermaid, vampire, ghost, neanderthal, elf, cryptid, body man
+Setting/Indoors: canteen
+Setting/Kind of place: hinterland, habitat, ecosystem, maya city, mecca
+Setting/Outdoors: traffic circle, bus stop
+Mood/Feeling: surprise, humor
+Object/Clothing: top
+Building/Part: beam
+Activity/Leisure: british bulldogs

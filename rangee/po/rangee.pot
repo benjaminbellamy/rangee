@@ -446,6 +446,21 @@ msgstr ""
 msgid "Vehicle"
 msgstr ""
 
+msgid "Tool"
+msgstr ""
+
+msgid "Household"
+msgstr ""
+
+msgid "Toy"
+msgstr ""
+
+msgid "Age and gender"
+msgstr ""
+
+msgid "Job"
+msgstr ""
+
 msgid "Body"
 msgstr ""
 
@@ -461,10 +476,19 @@ msgstr ""
 msgid "Gesture"
 msgstr ""
 
+msgid "Work"
+msgstr ""
+
+msgid "Leisure"
+msgstr ""
+
 msgid "Indoors"
 msgstr ""
 
 msgid "Outdoors"
+msgstr ""
+
+msgid "Kind of place"
 msgstr ""
 
 msgid "Animal"
@@ -479,6 +503,18 @@ msgstr ""
 msgid "Weather"
 msgstr ""
 
+msgid "Element"
+msgstr ""
+
+msgid "House"
+msgstr ""
+
+msgid "Religious"
+msgstr ""
+
+msgid "Public"
+msgstr ""
+
 msgid "Part"
 msgstr ""
 
@@ -486,6 +522,9 @@ msgid "Art"
 msgstr ""
 
 msgid "Sign"
+msgstr ""
+
+msgid "Name"
 msgstr ""
 
 msgid "Colour"
@@ -498,6 +537,12 @@ msgid "Pattern"
 msgstr ""
 
 msgid "Shot"
+msgstr ""
+
+msgid "Feeling"
+msgstr ""
+
+msgid "Other"
 msgstr ""
 
 msgid "Your rating: click a heart, or press a key from 0 to 5"
@@ -1230,9 +1275,6 @@ msgid "Position borrowed"
 msgstr ""
 
 msgid "Position set by hand"
-msgstr ""
-
-msgid "Name"
 msgstr ""
 
 msgid "Formats"

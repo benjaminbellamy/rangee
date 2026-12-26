@@ -10655,16 +10655,15 @@ impl Ui {
             .unwrap_or_default()
     }
 
-    /// Has the model sort the keywords that never were, unless it is at it:
-    /// those that come meanwhile are sorted after.
+    /// Sorts the keywords that never were, unless that is being done: those
+    /// that come meanwhile are sorted after. The model, when one is chosen,
+    /// is asked about those that have no place prepared.
     fn sort_keywords(&self) {
         let Some(root) = self.library_root() else {
             return;
         };
         let model = self.settings.describe_model();
-        if model.is_empty() || self.state.borrow().sorting_gave_up {
-            return;
-        }
+        let asking = !model.is_empty() && !self.state.borrow().sorting_gave_up;
         let tree = self.keyword_tree();
         let words: Vec<String> = match &self.state.borrow().library {
             Some(library) => self.checked(library.keywords()),
@@ -10672,7 +10671,7 @@ impl Ui {
         }
         .into_iter()
         .map(|(word, _)| word)
-        .filter(|word| tree.position(word).is_none())
+        .filter(|word| tree.unsettled(word) || (asking && tree.position(word).is_none()))
         .collect();
         if words.is_empty() {
             return;
@@ -10681,11 +10680,13 @@ impl Ui {
             return;
         }
         let (task, cancel) = self.add_task(&tr("Sorting the keywords"), None, false);
-        let describer = rangee_core::describe::Describer::new(
-            &self.settings.describe_address(),
-            &model,
-            &self.settings.describe_language(),
-        );
+        let describer = asking.then(|| {
+            rangee_core::describe::Describer::new(
+                &self.settings.describe_address(),
+                &model,
+                &self.settings.describe_language(),
+            )
+        });
         tasks::spawn_sort_keywords(self.sender.clone(), task, root, words, describer, cancel);
     }
 
@@ -10722,12 +10723,10 @@ impl Ui {
         let tree = self.keyword_tree();
         let mut places: Vec<(Branch, String)> = Vec::new();
         for branch in Branch::ALL {
-            places.push((branch, String::new()));
             let mut groups: Vec<&str> = branch
                 .first_groups()
                 .iter()
                 .map(|(group, _)| *group)
-                .filter(|group| !group.is_empty())
                 .collect();
             for group in tree.groups(branch) {
                 if !groups.contains(&group) {
@@ -18714,7 +18713,11 @@ mod tests {
                         &["chair"],
                         vec![line("chair", &["chair"], Vec::new())]
                     ),
-                    line("umbrella", &["umbrella"], Vec::new()),
+                    line(
+                        "Other",
+                        &["umbrella"],
+                        vec![line("umbrella", &["umbrella"], Vec::new())]
+                    ),
                 ]
             )]
         );
@@ -18751,6 +18754,7 @@ mod tests {
         let under = HashMap::from([
             ((Branch::Object, String::new()), 3),
             ((Branch::Object, "Furniture".to_string()), 2),
+            ((Branch::Object, "Other".to_string()), 1),
         ]);
         let shown = |folded: &[Fold]| -> Vec<(String, i32, Option<u64>)> {
             let lines = keyword_lines(&keywords, &tree, &under, "en");
@@ -18768,12 +18772,13 @@ mod tests {
         let opened =
             |group: &str| Fold::Under(Place::KeywordGroup(Branch::Object, group.to_string()));
         assert_eq!(
-            shown(&[opened(""), opened("Furniture")]),
+            shown(&[opened(""), opened("Furniture"), opened("Other")]),
             [
                 line("Object", 0, 3),
                 line("Furniture", 1, 2),
                 line("chair", 2, 2),
-                line("umbrella", 1, 2),
+                line("Other", 1, 1),
+                line("umbrella", 2, 2),
                 line("Unsorted", 0, 0),
             ]
         );

@@ -484,20 +484,21 @@ nom, est écrit tel que vous l’avez tapé.
 
 Les mots-clés sont rangés dans dix branches : Personnes, Activité et
 événement, Lieu et cadre, Nature, Objet, Bâtiment et art, Marque et texte,
-Aspect, Ambiance, et Non rangés. La plupart ont des groupes, comme Objet,
-puis Mobilier, puis `chaise`. Un clic sur une branche ou un groupe montre
-ses photos ; sa flèche l’ouvre.
+Aspect, Ambiance, et Non rangés. Toutes sauf la dernière ont des groupes ;
+un mot-clé est donc au troisième niveau : Objet, puis Mobilier, puis
+`chaise`. Un clic sur une branche ou un groupe montre ses photos ; sa flèche
+l’ouvre.
 
-- Le modèle qui décrit les photos range les mots-clés, ceux que vous tapez
-  comme les siens, à partir de la seule liste des mots. Il le fait de
-  lui-même, à l’ouverture d’un disque, une fois des photos décrites, ou
-  quand vous tapez un nouveau mot-clé.
+- rangée connaît la place des 11 000 mots qu’il peut donner, et les range de
+  lui-même, sans modèle. Les autres mots-clés, comme les noms que vous
+  tapez, sont rangés par le modèle qui décrit les photos, à partir des seuls
+  mots ; sans modèle, ils restent dans Non rangés.
 - Pour déplacer un mot-clé, faites-le glisser sur une branche ou un groupe,
   ou faites un clic droit dessus et choisissez **Déplacer vers…**, où vous
   pouvez aussi créer un groupe. Le modèle ne le déplace plus jamais.
 - L’arbre est gardé une seule fois sur le disque, dans `.rangee/KEYWORDS`.
   Les fichiers XMP contiennent les mots-clés simples comme avant, et à côté
-  ceux qui sont rangés avec leurs parents (`Object|Furniture|chaise`), pour
+  ceux qui sont rangés avec leurs parents (`Object|Furniture|chair`), pour
   les logiciels qui montrent un arbre. Les noms des branches y sont toujours
   en anglais.
 

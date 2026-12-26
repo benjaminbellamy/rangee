@@ -476,20 +476,21 @@ non conosce, come un nome, viene scritta così come è stata digitata.
 
 Le parole chiave sono ordinate in dieci rami: Persone, Attività ed evento,
 Luogo e ambiente, Natura, Oggetto, Edificio e arte, Marchio e testo,
-Aspetto, Atmosfera e Non ordinate. La maggior parte ha dei gruppi, come
-Oggetto, poi Arredamento, poi `sedia`. Un clic su un ramo o su un gruppo
-mostra le sue foto; la sua freccia lo apre.
+Aspetto, Atmosfera e Non ordinate. Tutti tranne l'ultimo hanno dei gruppi,
+quindi una parola chiave sta al terzo livello: Oggetto, poi Arredamento, poi
+`sedia`. Un clic su un ramo o su un gruppo mostra le sue foto; la sua
+freccia lo apre.
 
-- Il modello che descrive le foto ordina le parole chiave, quelle digitate
-  come le proprie, a partire dal solo elenco delle parole. Lo fa da solo,
-  all'apertura di un'unità, dopo aver descritto delle foto o quando si
-  digita una nuova parola chiave.
+- rangée conosce il posto delle 11.000 parole che può assegnare e le ordina
+  da solo, senza modello. Le altre parole chiave, come i nomi digitati, le
+  ordina il modello che descrive le foto, a partire dalle sole parole; senza
+  modello restano in Non ordinate.
 - Per spostare una parola chiave, trascinarla su un ramo o su un gruppo,
   oppure fare clic destro su di essa e scegliere **Sposta in…**, dove si può
   anche creare un gruppo. Il modello non la sposta più.
 - L'albero è conservato una sola volta sull'unità, in `.rangee/KEYWORDS`. I
   file XMP contengono le parole chiave semplici come prima e, accanto,
-  quelle ordinate con i loro rami (`Object|Furniture|sedia`), per i
+  quelle ordinate con i loro rami (`Object|Furniture|chair`), per i
   programmi che mostrano un albero. I nomi dei rami vi sono sempre in
   inglese.
 

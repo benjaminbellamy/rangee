@@ -16,6 +16,7 @@ use rangee_core::folder_db::Said;
 use rangee_core::identity::Identity;
 use rangee_core::import::import_sorted;
 use rangee_core::kept_albums::KeptAlbums;
+use rangee_core::leave::{AlbumStays, Freed, PhotoStays, free_copy};
 use rangee_core::library_db::{AlbumTarget, Library};
 use rangee_core::scan::scan_card;
 use rangee_core::sync::{
@@ -817,6 +818,7 @@ fn choose(root: &Path, kept: &[&str], leaving: &[&str], days: bool) {
         kept: names(kept),
         leaving: names(leaving),
         days,
+        days_leaving: !days,
     }
     .write(root)
     .unwrap();
@@ -1031,4 +1033,182 @@ fn photos_moved_to_another_album_do_not_come_back_once_theirs_is_deleted() {
 
     assert_eq!(sync_now(&here, &there).to_here.files, 0);
     assert_eq!(albums_of(&here), [("2026/2026-08 Home".to_string(), 3)]);
+}
+
+/// Two copies, the second of which is to hold "Tour" no longer.
+fn a_copy_tour_leaves(dir: &Path) -> (PathBuf, PathBuf) {
+    let (main, copy) = two_copies(dir);
+    choose(&copy, &[], &["Tour"], true);
+    (main, copy)
+}
+
+fn free_now(main: &Path, copy: &Path) -> Freed {
+    let when = rangee_core::now_utc();
+    free_copy(main, copy, &when, &AtomicBool::new(false), &mut |_| {}).unwrap()
+}
+
+fn still_leaving(copy: &Path) -> bool {
+    let choice = KeptAlbums::read(copy).unwrap().unwrap();
+    choice.leaving.contains("Tour")
+}
+
+#[test]
+fn an_album_that_leaves_a_copy_is_deleted_there_and_stays_whole_on_the_main_drive() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_tour_leaves(dir.path());
+    // Said and taken in on the copy only: it is to reach the main drive.
+    take_in(&copy, "C.JPG", AUGUST, &target(2026, 8, "Tour"));
+    Library::open_or_create(&copy)
+        .unwrap()
+        .annotate(&target(2026, 8, "Tour"), &["A".to_string()], &stars(4))
+        .unwrap();
+
+    let freed = free_now(&main, &copy);
+
+    assert_eq!(freed.left.len(), 1);
+    assert_eq!(freed.left[0].photos, 3);
+    assert!(freed.left[0].bytes > 0);
+    assert!(freed.left[0].kept.is_empty(), "{:?}", freed.left);
+    assert_eq!(freed.left[0].stays, None);
+    assert!(!copy.join("2026").exists());
+    assert!(!copy.join(".rangee/leaving").exists());
+    assert!(albums_of(&copy).is_empty());
+    assert!(!still_leaving(&copy));
+    let whole = [(TOUR.to_string(), 3)];
+    assert_eq!(albums_of(&main), whole);
+    assert_eq!(stars_and_mark(&main, "A").0, 4);
+
+    // The next syncs take nothing for thrown away, and bring nothing.
+    for _ in 0..2 {
+        assert_eq!(sync_now(&main, &copy), Default::default());
+    }
+    assert_eq!(albums_of(&main), whole);
+    assert_eq!(photos_in_trash(&main), 0);
+
+    // Chosen again, it comes back.
+    choose(&copy, &["Tour"], &[], true);
+    assert_eq!(sync_now(&main, &copy).to_there.files, 3);
+    assert_eq!(albums_of(&copy), whole);
+}
+
+#[test]
+fn a_photo_damaged_or_missing_on_the_main_drive_stays_on_the_copy() {
+    for damaged in [true, false] {
+        let dir = tempfile::tempdir().unwrap();
+        let (main, copy) = a_copy_tour_leaves(dir.path());
+        let on_main = main.join(TOUR).join("A.JPG");
+        if damaged {
+            // As a bad sector does: the size stays.
+            let mut bytes = fs::read(&on_main).unwrap();
+            *bytes.last_mut().unwrap() ^= 1;
+            fs::write(&on_main, bytes).unwrap();
+        } else {
+            fs::remove_file(&on_main).unwrap();
+        }
+
+        let freed = free_now(&main, &copy);
+
+        let why = if damaged {
+            PhotoStays::Differs
+        } else {
+            PhotoStays::Missing
+        };
+        assert_eq!(
+            freed.left[0].kept,
+            [(TOUR.to_string(), "A".to_string(), why)]
+        );
+        assert_eq!(freed.left[0].photos, 1);
+        assert!(copy.join(TOUR).join("A.JPG").exists());
+        assert!(!copy.join(TOUR).join("B.JPG").exists());
+        assert!(still_leaving(&copy));
+        assert_eq!(albums_of(&copy), [(TOUR.to_string(), 1)]);
+        // B left the copy, and is not taken for thrown away.
+        sync_now(&main, &copy);
+        assert!(main.join(TOUR).join("B.JPG").exists());
+        assert_eq!(photos_in_trash(&main), 0);
+    }
+}
+
+#[test]
+fn an_album_with_photos_in_its_trash_stays_on_the_copy() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_tour_leaves(dir.path());
+    Library::open_or_create(&copy)
+        .unwrap()
+        .trash_photos(
+            &target(2026, 8, "Tour"),
+            &["A".to_string()],
+            &rangee_core::now_utc(),
+        )
+        .unwrap();
+
+    let freed = free_now(&main, &copy);
+
+    assert_eq!(freed.left[0].stays, Some(AlbumStays::InTrash(1)));
+    assert_eq!(freed.left[0].photos, 0);
+    assert!(copy.join(TOUR).join("B.JPG").exists());
+    assert!(still_leaving(&copy));
+}
+
+#[test]
+fn an_album_with_files_the_main_drive_lacks_stays_on_the_copy() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_tour_leaves(dir.path());
+    let edit = format!("{TOUR}/A.JPG.xmp");
+    fs::write(copy.join(&edit), "an edit").unwrap();
+
+    let freed = free_now(&main, &copy);
+    assert_eq!(
+        freed.left[0].stays,
+        Some(AlbumStays::OtherFiles(vec![edit.clone()]))
+    );
+    assert_eq!(albums_of(&copy), [(TOUR.to_string(), 2)]);
+
+    // Another edit there is not the same file.
+    fs::write(main.join(&edit), "another").unwrap();
+    assert!(free_now(&main, &copy).left[0].stays.is_some());
+    fs::write(main.join(&edit), "an edit").unwrap();
+    assert_eq!(free_now(&main, &copy).left[0].photos, 2);
+    assert!(!copy.join(TOUR).exists());
+    assert!(main.join(&edit).exists());
+}
+
+#[test]
+fn freeing_a_copy_that_is_stopped_deletes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_tour_leaves(dir.path());
+    let stop = AtomicBool::new(true);
+    let when = rangee_core::now_utc();
+    let freed = free_copy(&main, &copy, &when, &stop, &mut |_| {}).unwrap();
+    assert!(freed.stopped);
+    assert_eq!(albums_of(&copy), [(TOUR.to_string(), 2)]);
+    assert!(still_leaving(&copy));
+}
+
+#[test]
+fn only_what_is_to_leave_is_deleted_from_a_copy() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = two_copies(dir.path());
+    let day = AlbumTarget::Day(chrono::NaiveDate::from_ymd_opt(2026, 9, 2).unwrap());
+    take_in(&main, "C.JPG", SEPTEMBER, &day);
+    sync_now(&main, &copy);
+    assert_eq!(albums_of(&copy).len(), 2);
+
+    // The photos without an album leave, the album stays.
+    choose(&copy, &["Tour"], &[], false);
+    let freed = free_now(&main, &copy);
+
+    assert_eq!(
+        (freed.left[0].album.clone(), freed.left[0].photos),
+        (None, 1)
+    );
+    assert_eq!(albums_of(&copy), [(TOUR.to_string(), 2)]);
+    assert_eq!(albums_of(&main).len(), 2);
+    assert!(!KeptAlbums::read(&copy).unwrap().unwrap().days_leaving);
+    // A copy that holds everything loses nothing.
+    let before = snapshot(&main);
+    fs::remove_file(copy.join(".rangee/ALBUMS")).unwrap();
+    assert!(free_now(&main, &copy).left.is_empty());
+    assert_eq!(albums_of(&copy).len(), 2);
+    assert_eq!(snapshot(&main).len(), before.len());
 }

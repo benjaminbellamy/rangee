@@ -1853,13 +1853,23 @@ impl FolderDb {
     /// Takes a photo and its files out of the database. The files themselves
     /// are not touched.
     pub fn remove_photo(&mut self, stem: &str) -> Result<()> {
+        self.take_out(stem, true)
+    }
+
+    /// [`Self::remove_photo`] for a copy that is to hold the photo no
+    /// longer: it is not told as gone, and stays on the other copies.
+    pub(crate) fn forget_photo(&mut self, stem: &str) -> Result<()> {
+        self.take_out(stem, false)
+    }
+
+    fn take_out(&mut self, stem: &str, gone: bool) -> Result<()> {
         let db_path = &self.db_path;
         let tx = self.conn.savepoint().map_err(Error::db(db_path))?;
         tx.execute(
             "INSERT OR REPLACE INTO gone (sha256, name, at)
              SELECT sha256, name, ?2 FROM files
-             WHERE photo_id = (SELECT id FROM photos WHERE stem = ?1)",
-            params![stem, now_utc()],
+             WHERE ?3 AND photo_id = (SELECT id FROM photos WHERE stem = ?1)",
+            params![stem, now_utc(), gone],
         )
         .map_err(Error::db(db_path))?;
         tx.execute(

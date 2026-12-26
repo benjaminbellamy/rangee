@@ -178,7 +178,7 @@ pub fn write_sidecar(path: &Path, wanted: &Annotations) -> Result<()> {
 }
 
 /// Whether an XMP text holds nothing but what rangée writes.
-fn is_own(text: &str) -> std::result::Result<bool, String> {
+pub(crate) fn is_own(text: &str) -> std::result::Result<bool, String> {
     Ok(own_xmp(&from_xmp(text)?, &paths_in(text)?) == text)
 }
 

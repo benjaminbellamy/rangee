@@ -28,6 +28,7 @@ pub mod in_use;
 pub mod kept_albums;
 pub mod keyword_list;
 pub mod keyword_tree;
+pub mod leave;
 pub mod lens_check;
 pub mod lens_ratio;
 pub mod library_db;

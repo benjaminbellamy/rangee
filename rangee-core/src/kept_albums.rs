@@ -23,6 +23,8 @@ pub struct KeptAlbums {
     pub leaving: BTreeSet<String>,
     /// Whether it holds the photos filed by day, without an album.
     pub days: bool,
+    /// Whether those it has are to leave it.
+    pub days_leaving: bool,
 }
 
 fn file(root: &Path) -> PathBuf {
@@ -48,6 +50,7 @@ impl KeptAlbums {
                     choice.leaving.insert(name.to_string());
                 }
                 None if line == "days" => choice.days = true,
+                None if line == "days-leave" => choice.days_leaving = true,
                 // Guessing could fill the copy, or empty it.
                 _ => {
                     return Err(Error::BadValue {
@@ -62,8 +65,10 @@ impl KeptAlbums {
 
     pub fn write(&self, root: &Path) -> Result<()> {
         let mut text = String::new();
-        if self.days {
-            text.push_str("days\n");
+        for (word, on) in [("days", self.days), ("days-leave", self.days_leaving)] {
+            if on {
+                text.push_str(&format!("{word}\n"));
+            }
         }
         for (word, names) in [("keep", &self.kept), ("leave", &self.leaving)] {
             for name in names {
@@ -101,6 +106,7 @@ mod tests {
             kept: ["On tour".to_string(), "Noël".to_string()].into(),
             leaving: ["leave me".to_string()].into(),
             days: true,
+            days_leaving: true,
         };
         choice.write(copy.path()).unwrap();
         assert_eq!(KeptAlbums::read(copy.path()).unwrap(), Some(choice));

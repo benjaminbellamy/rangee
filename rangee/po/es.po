@@ -1685,17 +1685,17 @@ msgstr "Vídeos"
 msgid "Show the videos"
 msgstr "Mostrar los vídeos"
 
-msgid "Show the photos that look alike side by side in a frame, or each at its own time"
-msgstr "Mostrar las fotos que se parecen juntas en un marco, o cada una a su hora"
-
 msgid "Group look-alikes"
 msgstr "Agrupar las parecidas"
 
-msgid "Show on each photo what was measured of it, and its place among its look-alikes"
-msgstr "Mostrar en cada foto lo que se midió de ella y su puesto entre sus parecidas"
+msgid "Show the photos that look alike side by side in a frame, or each at its own time"
+msgstr "Mostrar las fotos que se parecen juntas en un marco, o cada una a su hora"
 
-msgid "Show quality"
-msgstr "Mostrar la calidad"
+msgid "Quality"
+msgstr "Calidad"
+
+msgid "Show on each photo what was measured of it: as a spider web, as bars, or not"
+msgstr "Mostrar en cada foto lo que se midió de ella: como una telaraña, en barras o no"
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "Mostrar las fotos seleccionadas, de 2 a 16, una al lado de la otra (C)"
@@ -2644,9 +2644,6 @@ msgstr "Entre sus parecidas:"
 
 msgid "Annotations"
 msgstr "Anotaciones"
-
-msgid "Quality"
-msgstr "Calidad"
 
 msgid "Shared and described"
 msgstr "Compartido y descrito"

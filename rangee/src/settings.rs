@@ -35,7 +35,7 @@ const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
 const GROUP_ALIKE: &str = "group-alike";
 const SHOWN_KINDS: &str = "shown-kinds";
-const QUALITY_ON_GRID: &str = "quality-on-grid";
+const SHOWN_QUALITY: &str = "shown-quality";
 const ALIKE_DIFFERENCE: &str = "alike-difference";
 const DESCRIBE_ADDRESS: &str = "describe-address";
 const DESCRIBE_MODEL: &str = "describe-model";
@@ -178,6 +178,36 @@ impl Kinds {
             Kinds::Both => true,
             Kinds::Photos => !video,
             Kinds::Videos => video,
+        }
+    }
+}
+
+/// How what was measured of a photo is drawn over it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ShownQuality {
+    #[default]
+    Nothing,
+    Web,
+    Bars,
+}
+
+impl ShownQuality {
+    const ALL: [ShownQuality; 3] = [ShownQuality::Nothing, ShownQuality::Web, ShownQuality::Bars];
+
+    /// What it changes to when its box, or its key, is pressed.
+    pub fn next(self) -> ShownQuality {
+        match self {
+            ShownQuality::Nothing => ShownQuality::Web,
+            ShownQuality::Web => ShownQuality::Bars,
+            ShownQuality::Bars => ShownQuality::Nothing,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ShownQuality::Nothing => "nothing",
+            ShownQuality::Web => "web",
+            ShownQuality::Bars => "bars",
         }
     }
 }
@@ -543,14 +573,18 @@ impl Settings {
         self.save()
     }
 
-    /// Whether the grid lays over each photo what was measured of it.
-    pub fn quality_on_grid(&self) -> bool {
+    /// How what was measured of a photo is drawn over it.
+    pub fn shown_quality(&self) -> ShownQuality {
         // Absent until the user chooses: photos are shown bare.
-        self.file.boolean(GROUP, QUALITY_ON_GRID).unwrap_or(false)
+        let written = self.file.string(GROUP, SHOWN_QUALITY).ok();
+        ShownQuality::ALL
+            .into_iter()
+            .find(|shown| Some(shown.as_str()) == written.as_deref())
+            .unwrap_or_default()
     }
 
-    pub fn set_quality_on_grid(&self, shown: bool) -> Result<(), glib::Error> {
-        self.file.set_boolean(GROUP, QUALITY_ON_GRID, shown);
+    pub fn set_shown_quality(&self, shown: ShownQuality) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, SHOWN_QUALITY, shown.as_str());
         self.save()
     }
 

@@ -52,7 +52,7 @@ pub enum QueueAsk {
     /// To a place among the albums that wait, 0 being the first.
     Move(String, usize),
 }
-use crate::settings::{Kinds, OpenWith};
+use crate::settings::{Kinds, OpenWith, ShownQuality};
 
 /// How much of the tree of folders of a device the Import page shows.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -681,8 +681,8 @@ pub enum Message {
     KindsChosen(Kinds),
     /// Which photos of the page are shown.
     FilterChosen(Filter),
-    /// Whether the grid lays over each photo what was measured of it.
-    QualityOnGridChosen(bool),
+    /// How what was measured of a photo is drawn over it.
+    ShownQualityChosen(ShownQuality),
     /// How much photos that look alike may differ, in percent.
     AlikeDifferenceChosen(u32),
     /// Selects the photos of the page that are of a group of photos that

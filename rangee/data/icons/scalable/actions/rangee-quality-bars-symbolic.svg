@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Three bars of different lengths: the quality drawn as bars. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" d="M1 1.5h14v3H1zM1 6.5h7v3H1zM1 11.5h11v3H1z"/>
+</svg>

@@ -1685,17 +1685,17 @@ msgstr "Video’s"
 msgid "Show the videos"
 msgstr "De video’s tonen"
 
-msgid "Show the photos that look alike side by side in a frame, or each at its own time"
-msgstr "Gelijkende foto’s naast elkaar in een kader tonen, of elk op zijn eigen tijd"
-
 msgid "Group look-alikes"
 msgstr "Gelijkende groeperen"
 
-msgid "Show on each photo what was measured of it, and its place among its look-alikes"
-msgstr "Op elke foto tonen wat ervan gemeten is, en de plaats onder de gelijkende foto’s"
+msgid "Show the photos that look alike side by side in a frame, or each at its own time"
+msgstr "Gelijkende foto’s naast elkaar in een kader tonen, of elk op zijn eigen tijd"
 
-msgid "Show quality"
-msgstr "Kwaliteit tonen"
+msgid "Quality"
+msgstr "Kwaliteit"
+
+msgid "Show on each photo what was measured of it: as a spider web, as bars, or not"
+msgstr "Op elke foto tonen wat eraan is gemeten: als spinnenweb, als balken of niet"
 
 msgid "Show the selected photos, from 2 to 16, side by side (C)"
 msgstr "De geselecteerde foto’s, 2 tot 16, naast elkaar tonen (C)"
@@ -2644,9 +2644,6 @@ msgstr "Onder de gelijkende foto’s:"
 
 msgid "Annotations"
 msgstr "Aantekeningen"
-
-msgid "Quality"
-msgstr "Kwaliteit"
 
 msgid "Shared and described"
 msgstr "Gedeeld en beschreven"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A spider web: the quality drawn as a web. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M8 0 15.6 5.5 12.7 14.5H3.3L.4 5.5zM8 2 2.2 6.2 4.4 13h7.2l2.2-6.8z"/>
+  <path fill="#222222" d="M8 4.2 11 7.1 10.6 11.2 5 10.2 4.2 6.8z"/>
+</svg>

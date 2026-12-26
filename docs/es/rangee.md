@@ -669,10 +669,10 @@ Lo que se ha medido se ve en dos sitios:
   nueve barras, y luego un histograma de los colores. Tres de las barras
   tratan de la cara, cuando hay una: la nitidez de los ojos, lo abiertos que
   están y la sonrisa.
-- **Mostrar la calidad**, encima de las fotos, pone lo mismo sobre cada foto
-  de la lista. Las fotos pequeñas solo muestran la telaraña. En una foto
-  abierta sola, también a pantalla completa, está abajo a la izquierda, y Q
-  lo muestra o lo oculta.
+- **Calidad**, encima de las fotos, pone lo mismo sobre cada foto de la
+  lista, con sus colores debajo. Cada clic, o Q, pasa de nada a la telaraña,
+  luego a las barras y otra vez a nada; su casilla muestra cuál. En una foto
+  abierta sola, también a pantalla completa, está abajo a la izquierda.
 
 Cada barra compara la foto con todo su álbum: vacía para la peor, llena para
 la mejor, y roja por debajo de un cuarto. Una barra no es una nota: en un
@@ -1087,7 +1087,7 @@ nombre a un lugar o dibujar un mapa.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
 - P: fotos o no. V: vídeos o no. L: fotos parecidas juntas o separadas. Q:
-  calidad o no. F: el filtro. Mayús+F: quitarlo.
+  calidad en telaraña, en barras o no. F: el filtro. Mayús+F: quitarlo.
 - C: comparar. A: analizar. E: versión siguiente de una foto editada.
 - Ctrl+D: revelar el archivo RAW de la foto seleccionada.
 - Izquierda, Derecha: foto anterior y siguiente. Esc: volver a la lista, o

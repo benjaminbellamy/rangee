@@ -698,10 +698,10 @@ Was gemessen wurde, ist an zwei Stellen zu sehen:
   und neun Balken, dann ein Histogramm der Farben. Drei der Balken betreffen
   das Gesicht, wenn es eines gibt: wie scharf die Augen sind, wie offen sie
   sind, und das Lächeln.
-- **Qualität anzeigen**, über den Fotos, legt dasselbe über jedes Foto der
-  Liste. Kleine Fotos zeigen nur das Netz. Bei einem einzeln geöffneten
-  Foto, auch im Vollbild, steht es unten links, und Q blendet es ein oder
-  aus.
+- **Qualität**, über den Fotos, legt dasselbe über jedes Foto der Liste, mit
+  seinen Farben darunter. Jeder Klick, oder Q, wechselt von nichts zum Netz,
+  dann zu den Balken, dann wieder zu nichts; das Kästchen zeigt, was gilt.
+  Bei einem einzeln geöffneten Foto, auch im Vollbild, steht es unten links.
 
 Jeder Balken vergleicht das Foto mit seinem ganzen Album: leer beim
 schlechtesten, voll beim besten, und rot unter einem Viertel. Ein Balken ist
@@ -1134,7 +1134,8 @@ zeichnen.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.
 - P: Fotos oder nicht. V: Videos oder nicht. L: ähnliche Fotos zusammen oder
-  getrennt. Q: Qualität oder nicht. F: der Filter. Umschalt+F: ihn löschen.
+  getrennt. Q: Qualität als Netz, als Balken oder nicht. F: der Filter.
+  Umschalt+F: ihn löschen.
 - C: vergleichen. A: analysieren. E: nächste Version eines bearbeiteten
   Fotos.
 - Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.

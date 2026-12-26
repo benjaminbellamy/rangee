@@ -624,9 +624,10 @@ What was measured can be seen in two places:
   then a histogram of the colours. Three of the bars are about the face,
   when there is one: how sharp the eyes are, how open they are, and the
   smile.
-- **Show quality**, above the photos, lays the same over each photo of the
-  list. Small photos only show the web. Over a photo opened alone, on the
-  whole screen too, it is at the bottom left, and Q shows or hides it.
+- **Quality**, above the photos, lays the same over each photo of the list,
+  with its colours under it. Each click, or Q, goes from nothing to the web,
+  then to the bars, then to nothing again; its box shows which. Over a photo
+  opened alone, on the whole screen too, it is at the bottom left.
 
 Each bar compares the photo with its whole album: empty for the lowest, full
 for the best, and red below a quarter. A bar is not a mark: in an album of
@@ -1026,7 +1027,7 @@ map.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
 - P: photos or not. V: videos or not. L: look-alikes together or apart. Q:
-  quality or not. F: the filter. Shift+F: clear it.
+  quality as a web, as bars, or not. F: the filter. Shift+F: clear it.
 - C: compare. A: analyse. E: next version of an edited photo.
 - Ctrl+D: develop the raw file of the selected photo.
 - Left, Right: previous and next photo. Escape: back to the list, or

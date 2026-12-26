@@ -669,10 +669,10 @@ Ciò che è stato misurato si vede in due punti:
   nove barre, poi un istogramma dei colori. Tre delle barre riguardano il
   volto, quando ce n'è uno: quanto sono nitidi gli occhi, quanto sono
   aperti, e il sorriso.
-- **Mostra la qualità**, sopra le foto, mette le stesse cose su ogni foto
-  dell'elenco. Le foto piccole mostrano solo la ragnatela. Su una foto
-  aperta da sola, anche a schermo intero, si trova in basso a sinistra, e Q
-  lo mostra o lo nasconde.
+- **Qualità**, sopra le foto, mette le stesse cose su ogni foto dell'elenco,
+  con i suoi colori sotto. Ogni clic, o Q, passa da niente alla ragnatela,
+  poi alle barre, poi di nuovo a niente; la sua casella mostra quale. Su una
+  foto aperta da sola, anche a schermo intero, si trova in basso a sinistra.
 
 Ogni barra confronta la foto con tutto il suo album: vuota per la peggiore,
 piena per la migliore, e rossa sotto un quarto. Una barra non è un voto: in
@@ -1093,7 +1093,7 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
 - P: foto o no. V: video o no. L: foto simili insieme o separate. Q: qualità
-  o no. F: il filtro. Maiusc+F: toglierlo.
+  a ragnatela, a barre o no. F: il filtro. Maiusc+F: toglierlo.
 - C: confronta. A: analizza. E: versione successiva di una foto modificata.
 - Ctrl+D: sviluppa il file raw della foto selezionata.
 - Sinistra, Destra: foto precedente e successiva. Esc: torna all'elenco, o

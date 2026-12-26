@@ -681,10 +681,11 @@ Wat is gemeten, is op twee plaatsen te zien:
   en negen balken, en daarna een histogram van de kleuren. Drie van de
   balken gaan over het gezicht, als er een is: hoe scherp de ogen zijn, hoe
   open ze zijn, en de glimlach.
-- **Kwaliteit tonen**, boven de foto’s, legt hetzelfde over elke foto van de
-  lijst. Kleine foto’s tonen alleen het web. Bij een foto die alleen is
-  geopend, ook op het volledige scherm, staat het linksonder, en Q toont of
-  verbergt het.
+- **Kwaliteit**, boven de foto’s, legt hetzelfde over elke foto van de
+  lijst, met de kleuren eronder. Elke klik, of Q, gaat van niets naar het
+  web, dan naar de balken en dan weer naar niets; het vakje toont welke. Bij
+  een foto die alleen is geopend, ook op het volledige scherm, staat het
+  linksonder.
 
 Elke balk vergelijkt de foto met het hele album: leeg voor de slechtste, vol
 voor de beste, en rood onder een kwart. Een balk is geen cijfer: in een
@@ -1106,7 +1107,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.
 - P: foto’s of niet. V: video’s of niet. L: gelijkende foto’s samen of
-  apart. Q: kwaliteit of niet. F: het filter. Shift+F: het wissen.
+  apart. Q: kwaliteit als web, als balken of niet. F: het filter. Shift+F:
+  het wissen.
 - C: vergelijken. A: analyseren. E: volgende versie van een bewerkte foto.
 - Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.
 - Links, Rechts: vorige en volgende foto. Esc: terug naar de lijst, of

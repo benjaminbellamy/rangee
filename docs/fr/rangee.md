@@ -683,10 +683,10 @@ Ce qui a été mesuré se voit à deux endroits :
   barres, puis un histogramme des couleurs. Trois des barres concernent le
   visage, quand il y en a un : la netteté des yeux, leur ouverture, et le
   sourire.
-- **Afficher la qualité**, au-dessus des photos, pose la même chose sur
-  chaque photo de la liste. Les petites photos ne montrent que la toile. Sur
-  une photo ouverte seule, en plein écran aussi, c’est en bas à gauche, et Q
-  l’affiche ou le cache.
+- **Qualité**, au-dessus des photos, pose la même chose sur chaque photo de
+  la liste, avec ses couleurs dessous. Chaque clic, ou Q, passe de rien à la
+  toile, puis aux barres, puis de nouveau à rien ; sa case montre lequel.
+  Sur une photo ouverte seule, en plein écran aussi, c’est en bas à gauche.
 
 Chaque barre compare la photo à tout son album : vide pour la moins bonne,
 pleine pour la meilleure, et rouge sous un quart. Une barre n’est pas une
@@ -1105,7 +1105,8 @@ pour nommer un lieu ou dessiner une carte.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
 - P : photos ou non. V : vidéos ou non. L : photos semblables ensemble ou
-  séparées. Q : qualité ou non. F : le filtre. Maj+F : l’effacer.
+  séparées. Q : qualité en toile, en barres, ou non. F : le filtre. Maj+F :
+  l’effacer.
 - C : comparer. A : analyser. E : version suivante d’une photo retouchée.
 - Ctrl+D : développer le fichier brut de la photo sélectionnée.
 - Gauche, Droite : photo précédente et suivante. Échap : retour à la liste, ou

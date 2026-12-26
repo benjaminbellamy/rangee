@@ -63,8 +63,8 @@ use crate::rating::{self, Giver};
 use crate::read_ahead::ReadAhead;
 use crate::resume::{self, Unfinished};
 use crate::settings::{
-    COPY_SIZES, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, Sound, THEMES,
-    THUMB_WIDTHS, language_code,
+    COPY_SIZES, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, ShownQuality, Sound,
+    THEMES, THUMB_WIDTHS, language_code,
 };
 use crate::tasks;
 
@@ -439,6 +439,9 @@ button.badge.alike, button.badge.whole-screen { min-height: 0; min-width: 0; }
 button { font-weight: normal; }
 .bar-check { background-color: alpha(currentColor, 0.08); border-radius: 9px; padding: 3px 9px; min-height: 22px; border-spacing: 5px; }
 .bar-check check { min-width: 10px; min-height: 10px; padding: 1px; border-radius: 4px; -gtk-icon-size: 10px; }
+.bar-check.quality check { padding: 3px; }
+.bar-check.web check:checked { -gtk-icon-source: -gtk-icontheme('rangee-quality-web-symbolic'); }
+.bar-check.bars check:checked { -gtk-icon-source: -gtk-icontheme('rangee-quality-bars-symbolic'); }
 .bar-check:hover { background-color: alpha(currentColor, 0.13); }
 button.text-button, button.faced, dropdown > button, menubutton > button { padding: 3px 9px; min-height: 22px; }
 .photo-actions { background-color: alpha(currentColor, 0.05); border-radius: 9px; padding: 4px 8px; }
@@ -1554,10 +1557,6 @@ fn album_holding(folders: &[AlbumTarget]) -> Option<&str> {
         .all(|folder| named_album(folder) == Some(first))
         .then_some(first)
 }
-
-/// Something the page of photos shows or not: what it is about, its key,
-/// its name, whether it is on, and what changing it says.
-type Switch = (String, &'static str, String, bool, fn(bool) -> Message);
 
 /// The photos being dragged from the grid: for each, the path of its album
 /// and its name.
@@ -3879,6 +3878,7 @@ const WEB_HEIGHT: i32 = 170;
 const WEB_SIDE: f64 = 0.3;
 const WEB_GAP: f64 = 4.0;
 const WEB_SMALLEST: f64 = 30.0;
+const WEB_FONT: f64 = 10.0;
 /// The green of what is good, as on the labels.
 const WEB_INK: (f64, f64, f64) = (0.149, 0.635, 0.412);
 
@@ -3943,7 +3943,6 @@ fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::Drawi
     let web = gtk::DrawingArea::new();
     web.set_content_width(WEB_WIDTH);
     web.set_content_height(WEB_HEIGHT);
-    let names = level_names();
     web.set_draw_func(move |web, context, width, height| {
         let colour = web.color();
         let ink = (
@@ -3951,48 +3950,63 @@ fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::Drawi
             f64::from(colour.green()),
             f64::from(colour.blue()),
         );
-        let (across, down) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
-        context.set_font_size(10.0);
-        // Room is left around the web for the names: above and below, and
-        // beside it for the widest of those written on its sides.
-        let radius = names
-            .iter()
-            .enumerate()
-            .filter(|(index, _)| web_angle(*index).cos().abs() > WEB_SIDE)
-            .filter_map(|(index, name)| {
-                let wide = context.text_extents(name).ok()?.width();
-                Some((across - WEB_GAP - wide) / web_angle(index).cos().abs())
-            })
-            .fold(down - 26.0, f64::min)
-            .max(WEB_SMALLEST);
-        draw_web(context, &levels, (across, down), radius, ink);
-        context.set_source_rgba(ink.0, ink.1, ink.2, 0.8);
-        for (index, name) in names.iter().enumerate() {
-            let aside = web_angle(index).cos();
-            let (x, y) = (
-                across + radius * aside,
-                down + radius * web_angle(index).sin(),
-            );
-            let Ok(size) = context.text_extents(name) else {
-                continue;
-            };
-            // Each name outside its spoke: beside it on the sides, centred
-            // above or below it elsewhere.
-            let (left, base) = if aside > WEB_SIDE {
-                (x + WEB_GAP, y + size.height() / 2.0)
-            } else if aside < -WEB_SIDE {
-                (x - WEB_GAP - size.width(), y + size.height() / 2.0)
-            } else if y > down {
-                (x - size.width() / 2.0, y + size.height() + WEB_GAP)
-            } else {
-                (x - size.width() / 2.0, y - WEB_GAP)
-            };
-            context.move_to(left.clamp(0.0, f64::from(width) - size.width()), base);
-            // Drawing into a widget only fails once the widget is gone.
-            let _ = context.show_text(name);
-        }
+        let (width, height) = (f64::from(width), f64::from(height));
+        let radius = named_web_radius(context, (width, height)).max(WEB_SMALLEST);
+        draw_named_web(context, &levels, (width / 2.0, height / 2.0), radius, ink);
     });
     web
+}
+
+/// How large a web may be for the names of its levels to fit around it:
+/// above and below, and beside it for the widest of those on its sides.
+fn named_web_radius(context: &gtk::cairo::Context, (width, height): (f64, f64)) -> f64 {
+    context.set_font_size(WEB_FONT);
+    level_names()
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| web_angle(*index).cos().abs() > WEB_SIDE)
+        .filter_map(|(index, name)| {
+            let wide = context.text_extents(name).ok()?.width();
+            Some((width / 2.0 - WEB_GAP - wide) / web_angle(index).cos().abs())
+        })
+        .fold(height / 2.0 - 26.0, f64::min)
+}
+
+/// Draws a web with the name of each level outside its spoke.
+fn draw_named_web(
+    context: &gtk::cairo::Context,
+    levels: &[Option<f64>; rangee_core::quality::LEVELS],
+    (across, down): (f64, f64),
+    radius: f64,
+    ink: Ink,
+) {
+    draw_web(context, levels, (across, down), radius, ink);
+    context.set_font_size(WEB_FONT);
+    context.set_source_rgba(ink.0, ink.1, ink.2, 0.8);
+    for (index, name) in level_names().iter().enumerate() {
+        let aside = web_angle(index).cos();
+        let (x, y) = (
+            across + radius * aside,
+            down + radius * web_angle(index).sin(),
+        );
+        let Ok(size) = context.text_extents(name) else {
+            continue;
+        };
+        // Beside the spoke on the sides, centred above or below it
+        // elsewhere.
+        let (left, base) = if aside > WEB_SIDE {
+            (x + WEB_GAP, y + size.height() / 2.0)
+        } else if aside < -WEB_SIDE {
+            (x - WEB_GAP - size.width(), y + size.height() / 2.0)
+        } else if y > down {
+            (x - size.width() / 2.0, y + size.height() + WEB_GAP)
+        } else {
+            (x - size.width() / 2.0, y - WEB_GAP)
+        };
+        context.move_to(left.clamp(0.0, 2.0 * across - size.width()), base);
+        // Drawing into a widget only fails once the widget is gone.
+        let _ = context.show_text(name);
+    }
 }
 
 const HISTOGRAM_HEIGHT: i32 = 70;
@@ -4071,7 +4085,7 @@ fn histogram_picture(picture: &gdk::Texture) -> gtk::DrawingArea {
 /// colours of its small picture once it has been drawn.
 #[derive(Default)]
 struct GridQuality {
-    shown: bool,
+    shown: ShownQuality,
     levels: HashMap<(String, String), [Option<f64>; rangee_core::quality::LEVELS]>,
     ranks: HashMap<(String, String), rangee_core::library_db::Ranked>,
     curves: HashMap<(String, String), Rc<Curves>>,
@@ -4085,75 +4099,119 @@ const CELL_MARGINS: Margins = (24.0, 46.0);
 /// Over the photo of the viewer, and how large it is drawn there.
 const VIEWER_MARGINS: Margins = (4.0, 6.0);
 const VIEWER_QUALITY: (i32, i32) = (330, 230);
-/// The narrowest room that shows the levels as bars beside the web, and the
-/// lowest that still shows the colours.
-const CELL_WITH_BARS: f64 = 220.0;
-const CELL_WITH_COLOURS: f64 = 100.0;
+/// The most a large photo of the grid has of it hidden by its quality.
+const LARGEST_QUALITY: (f64, f64) = (360.0, 310.0);
+/// The narrowest room that names the bars, and the lowest that still shows
+/// the colours.
+const NAMED_BARS: f64 = 160.0;
+const WITH_COLOURS: f64 = 100.0;
+/// The smallest web that is worth naming the levels of.
+const NAMED_WEB: f64 = 40.0;
+/// The lowest row that has room for the name of a level above its bar.
+const NAME_ABOVE: f64 = 15.0;
 /// Under this level a bar is red.
 const LOW_LEVEL: f64 = 0.25;
 
-/// Draws over a photo the web of its levels, each level as a bar where
-/// there is room, and its colours under them.
+/// Draws over a photo its levels, as a web or as bars, and its colours
+/// under them.
 fn draw_quality(
     context: &gtk::cairo::Context,
+    shown: ShownQuality,
     (width, height): (f64, f64),
     (above, below): Margins,
     levels: &[Option<f64>; rangee_core::quality::LEVELS],
     curves: Option<&Curves>,
 ) {
-    let white = (1.0, 1.0, 1.0);
+    // Over a small photo, all of it; over a large one, its corner.
+    let large = width > 1.5 * LARGEST_QUALITY.0 && height > LARGEST_QUALITY.1;
+    let ((width, height), below) = match large {
+        true => (LARGEST_QUALITY, VIEWER_MARGINS.1),
+        false => ((width, height), below),
+    };
     // Drawing into a widget only fails once the widget is gone.
     context.set_source_rgba(0.0, 0.0, 0.0, 0.6);
     context.rectangle(0.0, 0.0, width, height);
     let _ = context.fill();
     let room = height - above - below;
     let colours = match curves {
-        Some(_) if room >= CELL_WITH_COLOURS => room / 4.0,
+        Some(_) if room >= WITH_COLOURS => room / 4.0,
         _ => 0.0,
     };
     let upper = room - colours;
-    let radius = (upper / 2.0 - 2.0).min(width / 5.0).max(1.0);
-    let down = above + upper / 2.0;
-    if width < CELL_WITH_BARS {
-        draw_web(context, levels, (width / 2.0, down), radius, white);
-    } else {
-        draw_web(context, levels, (radius + 10.0, down), radius, white);
-        let left = 2.0 * radius + 22.0;
-        let wide = width - left - 8.0;
-        let row = upper / levels.len() as f64;
-        let bar_left = left + wide * 0.6;
-        let bar_wide = wide * 0.4;
-        let thick = (row * 0.35).max(2.0);
-        context.set_font_size((row - 3.0).clamp(6.0, 10.0));
-        for ((index, level), name) in levels.iter().enumerate().zip(level_names()) {
-            let top = above + row * index as f64;
-            // A name too long for its room is cut, not written on the bar.
-            let _ = context.save();
-            context.rectangle(left, top, bar_left - left - 4.0, row);
-            context.clip();
-            context.set_source_rgba(1.0, 1.0, 1.0, 0.9);
-            context.move_to(left, top + row * 0.8);
-            let _ = context.show_text(&name);
-            let _ = context.restore();
-            let bar_top = top + (row - thick) / 2.0;
-            context.set_source_rgba(1.0, 1.0, 1.0, 0.25);
-            context.rectangle(bar_left, bar_top, bar_wide, thick);
-            let _ = context.fill();
-            if let Some(level) = level {
-                if *level < LOW_LEVEL {
-                    context.set_source_rgb(0.878, 0.106, 0.141);
-                } else {
-                    context.set_source_rgb(WEB_INK.0, WEB_INK.1, WEB_INK.2);
-                }
-                context.rectangle(bar_left, bar_top, bar_wide * level, thick);
-                let _ = context.fill();
+    match shown {
+        ShownQuality::Nothing => {}
+        ShownQuality::Web => {
+            let white = (1.0, 1.0, 1.0);
+            let centre = (width / 2.0, above + upper / 2.0);
+            let named = named_web_radius(context, (width, upper));
+            if named >= NAMED_WEB {
+                draw_named_web(context, levels, centre, named, white);
+            } else {
+                let radius = (upper / 2.0 - 2.0).min(width / 2.0 - 8.0).max(1.0);
+                draw_web(context, levels, centre, radius, white);
             }
         }
+        ShownQuality::Bars => draw_bars(context, levels, above, (width, upper)),
     }
     if let Some(curves) = curves
         && colours > 0.0
     {
         curves.draw(context, (8.0, above + upper), width - 16.0, colours);
+    }
+}
+
+/// Draws each level as a bar, from `above` down: under its name, beside it
+/// where rows are low, or alone where there is no room for names.
+fn draw_bars(
+    context: &gtk::cairo::Context,
+    levels: &[Option<f64>; rangee_core::quality::LEVELS],
+    above: f64,
+    (width, height): (f64, f64),
+) {
+    let row = height / levels.len() as f64;
+    let wide = width - 16.0;
+    let name_above = row >= NAME_ABOVE;
+    let named = width >= NAMED_BARS;
+    let (bar_left, bar_wide) = match named && !name_above {
+        true => (8.0 + wide * 0.6, wide * 0.4),
+        false => (8.0, wide),
+    };
+    let name_wide = match name_above {
+        true => wide,
+        false => bar_left - 12.0,
+    };
+    context.set_font_size((row - 3.0).clamp(6.0, 11.0));
+    for ((index, level), name) in levels.iter().enumerate().zip(level_names()) {
+        let top = above + row * index as f64;
+        let (base, bar_top, thick) = match name_above {
+            true => (top + row - 7.0, top + row - 4.0, 3.0),
+            false => {
+                let thick = (row * 0.35).max(2.0);
+                (top + row * 0.8, top + (row - thick) / 2.0, thick)
+            }
+        };
+        if named {
+            // A name too long for its room is cut, not written on the bar.
+            let _ = context.save();
+            context.rectangle(8.0, top, name_wide, row);
+            context.clip();
+            context.set_source_rgba(1.0, 1.0, 1.0, 0.9);
+            context.move_to(8.0, base);
+            let _ = context.show_text(&name);
+            let _ = context.restore();
+        }
+        context.set_source_rgba(1.0, 1.0, 1.0, 0.25);
+        context.rectangle(bar_left, bar_top, bar_wide, thick);
+        let _ = context.fill();
+        if let Some(level) = level {
+            if *level < LOW_LEVEL {
+                context.set_source_rgb(0.878, 0.106, 0.141);
+            } else {
+                context.set_source_rgb(WEB_INK.0, WEB_INK.1, WEB_INK.2);
+            }
+            context.rectangle(bar_left, bar_top, bar_wide * level, thick);
+            let _ = context.fill();
+        }
     }
 }
 
@@ -5060,7 +5118,7 @@ fn show_cell_quality(picture: &gtk::Picture, measured: &GridQuality, key: &(Stri
         return;
     };
     // Just above the name while quality is shown, off its bars.
-    let (across, down, under) = if measured.shown {
+    let (across, down, under) = if measured.shown != ShownQuality::Nothing {
         (gtk::Align::Start, gtk::Align::End, 21)
     } else {
         (gtk::Align::End, gtk::Align::Center, 0)
@@ -5843,6 +5901,7 @@ fn photo_cells(
             if let Some(levels) = measured.levels.get(&key) {
                 draw_quality(
                     context,
+                    measured.shown,
                     (f64::from(width), f64::from(height)),
                     CELL_MARGINS,
                     levels,
@@ -6638,31 +6697,44 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         seeing.append(&check);
         pressed_by.push(ticked_by(key, check));
     }
-    let switches: [Switch; 2] = [
-        (
-            tr("Show the photos that look alike side by side in a frame, or each at its own time"),
-            "l",
-            tr("Group look-alikes"),
-            settings.group_alike(),
-            Message::GroupAlikeChosen,
-        ),
-        (
-            tr("Show on each photo what was measured of it, and its place among its look-alikes"),
-            "q",
-            tr("Show quality"),
-            settings.quality_on_grid(),
-            Message::QualityOnGridChosen,
-        ),
-    ];
-    let [_, quality_check] = switches.map(|(tooltip, key, name, on, changed)| {
-        let check = bar_check(&name, &tooltip, key, on);
-        let sender = sender.clone();
-        check.connect_toggled(move |check| post(&sender, changed(check.is_active())));
-        seeing.append(&check);
-        let letter = gdk::Key::from_name(key).expect("a letter");
-        pressed_by.push(ticked_by(letter, check.clone()));
-        check
+    let alike_check = bar_check(
+        &tr("Group look-alikes"),
+        &tr("Show the photos that look alike side by side in a frame, or each at its own time"),
+        "l",
+        settings.group_alike(),
+    );
+    let chosen = sender.clone();
+    alike_check.connect_toggled(move |check| {
+        post(&chosen, Message::GroupAlikeChosen(check.is_active()));
     });
+    seeing.append(&alike_check);
+    pressed_by.push(ticked_by(gdk::Key::l, alike_check));
+    // Its box is empty, or holds a small web or small bars.
+    let shown = settings.shown_quality();
+    let quality_check = bar_check(
+        &tr("Quality"),
+        &tr("Show on each photo what was measured of it: as a spider web, as bars, or not"),
+        "q",
+        shown != ShownQuality::Nothing,
+    );
+    quality_check.add_css_class("quality");
+    quality_check.add_css_class(shown.as_str());
+    let (chosen, shown) = (sender.clone(), Cell::new(shown));
+    quality_check.connect_toggled(move |check| {
+        let before = shown.get();
+        // Ticked again below, on its way from the web to the bars.
+        if check.is_active() == (before != ShownQuality::Nothing) {
+            return;
+        }
+        let next = before.next();
+        shown.set(next);
+        check.remove_css_class(before.as_str());
+        check.add_css_class(next.as_str());
+        check.set_active(next != ShownQuality::Nothing);
+        post(&chosen, Message::ShownQualityChosen(next));
+    });
+    seeing.append(&quality_check);
+    pressed_by.push(ticked_by(gdk::Key::q, quality_check.clone()));
     let filter_panel = FilterPanel::new(&sender);
     window.add_controller(filter_keys(
         pressed_by,
@@ -9074,8 +9146,8 @@ impl Ui {
                 }
                 self.show_current();
             }
-            Message::QualityOnGridChosen(shown) => {
-                if let Err(error) = self.settings.set_quality_on_grid(shown) {
+            Message::ShownQualityChosen(shown) => {
+                if let Err(error) = self.settings.set_shown_quality(shown) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 // The page is not filled again: that would leave the photo
@@ -11948,10 +12020,10 @@ impl Ui {
     /// is asked to.
     fn fill_grid_quality(&self, albums: &HashSet<&str>) {
         let mut quality = GridQuality {
-            shown: self.settings.quality_on_grid(),
+            shown: self.settings.shown_quality(),
             ..GridQuality::default()
         };
-        if quality.shown
+        if quality.shown != ShownQuality::Nothing
             && let Some(library) = self.state.borrow().library.as_ref()
         {
             for album in albums {
@@ -12026,12 +12098,14 @@ impl Ui {
             }
         }
         let curves = measured.curves.get(&key).cloned();
+        let shown = measured.shown;
         let drawn = gtk::DrawingArea::new();
         drawn.set_content_width(VIEWER_QUALITY.0);
         drawn.set_content_height(VIEWER_QUALITY.1);
         drawn.set_draw_func(move |_, context, width, height| {
             draw_quality(
                 context,
+                shown,
                 (f64::from(width), f64::from(height)),
                 VIEWER_MARGINS,
                 &levels,

@@ -15,6 +15,7 @@ use rangee_core::folder_db::FolderDb;
 use rangee_core::folder_db::Said;
 use rangee_core::identity::Identity;
 use rangee_core::import::import_sorted;
+use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::library_db::{AlbumTarget, Library};
 use rangee_core::scan::scan_card;
 use rangee_core::sync::{
@@ -810,6 +811,17 @@ fn an_album_renamed_on_one_copy_is_renamed_on_the_other_and_nothing_is_copied() 
     assert!(compare(&here, &there).unwrap().is_empty());
 }
 
+fn choose(root: &Path, kept: &[&str], leaving: &[&str], days: bool) {
+    let names = |names: &[&str]| names.iter().map(|name| name.to_string()).collect();
+    KeptAlbums {
+        kept: names(kept),
+        leaving: names(leaving),
+        days,
+    }
+    .write(root)
+    .unwrap();
+}
+
 /// Adds one photo to a library, in an album or in the folder of its day.
 fn take_in(root: &Path, name: &str, taken: &str, to: &AlbumTarget) {
     let cards = tempfile::tempdir().unwrap();
@@ -817,7 +829,128 @@ fn take_in(root: &Path, name: &str, taken: &str, to: &AlbumTarget) {
     import_card(&mut Library::open_or_create(root).unwrap(), &card_root, to);
 }
 
+const HOME: &str = "2026/2026-09 Home";
 const SEPTEMBER: &str = "2026:09:02 10:00:00";
+
+fn photos_in_trash(root: &Path) -> usize {
+    let mut library = Library::open_or_create(root).unwrap();
+    library.sync().unwrap();
+    library
+        .album_paths()
+        .unwrap()
+        .iter()
+        .map(|path| {
+            FolderDb::open_read_only(&root.join(path))
+                .unwrap()
+                .trashed()
+                .unwrap()
+                .len()
+        })
+        .sum()
+}
+
+#[test]
+fn an_album_not_chosen_for_a_copy_is_not_brought_there_and_stays_on_the_main_drive() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    take_in(&here, "C.JPG", SEPTEMBER, &target(2026, 9, "Home"));
+    choose(&there, &["Tour"], &[], true);
+
+    assert!(compare(&here, &there).unwrap().is_empty());
+    sync_now(&here, &there);
+    // Whichever of the two asks.
+    sync_now(&there, &here);
+
+    let both = [(TOUR.to_string(), 2), (HOME.to_string(), 1)];
+    assert_eq!(albums_of(&here), both);
+    assert_eq!(albums_of(&there), both[..1]);
+    assert_eq!(photos_in_trash(&here), 0);
+
+    // Once chosen, it comes.
+    choose(&there, &["Home", "Tour"], &[], true);
+    assert_eq!(sync_now(&here, &there).to_there.files, 1);
+    assert_eq!(albums_of(&there), both);
+}
+
+#[test]
+fn an_album_a_copy_deleted_long_ago_and_no_longer_holds_stays_on_the_main_drive() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    // The copy remembers having deleted it, later than all.
+    Library::open_or_create(&there)
+        .unwrap()
+        .trash_album("Tour", "2099-01-01T00:00:00Z")
+        .unwrap();
+    choose(&there, &[], &[], true);
+
+    let synced = sync_now(&here, &there);
+
+    assert_eq!((synced.trashed_here, synced.trashed_there), (0, 0));
+    assert_eq!(albums_of(&here), [(TOUR.to_string(), 2)]);
+    assert!(albums_of(&there).is_empty());
+}
+
+#[test]
+fn an_album_leaving_a_copy_gives_what_it_has_and_takes_no_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    take_in(&here, "C.JPG", AUGUST, &target(2026, 8, "Tour"));
+    take_in(&there, "D.JPG", AUGUST, &target(2026, 8, "Tour"));
+    Library::open_or_create(&there)
+        .unwrap()
+        .annotate(&target(2026, 8, "Tour"), &["A".to_string()], &stars(4))
+        .unwrap();
+    choose(&there, &[], &["Tour"], true);
+
+    let synced = sync_now(&here, &there);
+
+    assert_eq!((synced.to_here.files, synced.to_there.files), (1, 0));
+    assert_eq!(stars_and_mark(&here, "A").0, 4);
+    assert_eq!(albums_of(&here), [(TOUR.to_string(), 4)]);
+    assert_eq!(albums_of(&there), [(TOUR.to_string(), 3)]);
+    // It still leaves: holding it does not choose it again.
+    let choice = KeptAlbums::read(&there).unwrap().unwrap();
+    assert!(choice.kept.is_empty() && choice.leaving.contains("Tour"));
+}
+
+#[test]
+fn an_album_made_on_a_copy_goes_to_the_main_drive_and_is_chosen() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    choose(&there, &["Tour"], &[], true);
+    take_in(&there, "C.JPG", SEPTEMBER, &target(2026, 9, "Home"));
+
+    assert_eq!(sync_now(&here, &there).to_here.files, 1);
+
+    let choice = KeptAlbums::read(&there).unwrap().unwrap();
+    assert_eq!(choice.kept, ["Home".to_string(), "Tour".to_string()].into());
+    take_in(&here, "D.JPG", SEPTEMBER, &target(2026, 9, "Home"));
+    assert_eq!(sync_now(&here, &there).to_there.files, 1);
+}
+
+#[test]
+fn a_chosen_album_stays_chosen_once_renamed_on_either_copy() {
+    for on_the_copy in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let (here, there) = two_copies(dir.path());
+        choose(&there, &["Tour"], &[], true);
+        // Times are kept to the second.
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        Library::open_or_create(if on_the_copy { &there } else { &here })
+            .unwrap()
+            .rename_album("Tour", "Concert")
+            .unwrap();
+
+        let synced = sync_now(&here, &there);
+
+        assert_eq!((synced.to_here.files, synced.to_there.files), (0, 0));
+        let concert = [("2026/2026-08 Concert".to_string(), 2)];
+        assert_eq!(albums_of(&here), concert);
+        assert_eq!(albums_of(&there), concert);
+        let choice = KeptAlbums::read(&there).unwrap().unwrap();
+        assert_eq!(choice.kept, ["Concert".to_string()].into());
+    }
+}
 
 #[test]
 fn an_album_that_grew_by_a_day_on_one_copy_is_filed_the_same_on_the_other() {
@@ -843,6 +976,18 @@ fn an_album_that_grew_by_a_day_on_one_copy_is_filed_the_same_on_the_other() {
     assert_eq!(albums_of(&here), grown);
     assert_eq!(albums_of(&there), grown);
     assert!(compare(&here, &there).unwrap().is_empty());
+}
+
+#[test]
+fn photos_filed_by_day_come_to_a_copy_only_when_chosen() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let day = AlbumTarget::Day(chrono::NaiveDate::from_ymd_opt(2026, 9, 2).unwrap());
+    take_in(&here, "C.JPG", SEPTEMBER, &day);
+    choose(&there, &["Tour"], &[], false);
+    assert!(compare(&here, &there).unwrap().is_empty());
+    choose(&there, &["Tour"], &[], true);
+    assert_eq!(compare(&here, &there).unwrap().to_there.len(), 1);
 }
 
 #[test]

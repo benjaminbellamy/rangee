@@ -25,6 +25,7 @@ pub mod image_copy;
 pub mod immich;
 pub mod import;
 pub mod in_use;
+pub mod kept_albums;
 pub mod keyword_list;
 pub mod keyword_tree;
 pub mod lens_check;

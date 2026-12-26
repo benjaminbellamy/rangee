@@ -12,6 +12,7 @@ use crate::copy::{CopyError, copy_verified, remove_empty_incoming};
 use crate::folder_db::{FileRecord, FolderDb, RANGEE_DIR, Said};
 use crate::gone;
 use crate::identity::Identity;
+use crate::kept_albums::KeptAlbums;
 use crate::keyword_tree;
 use crate::lens_ratio;
 use crate::library_db::{AlbumTarget, Library, discover_albums, unix_seconds};
@@ -116,6 +117,8 @@ struct Held {
 struct Copy {
     folders: BTreeMap<String, Folder>,
     deleted: BTreeMap<(String, String), String>,
+    /// The albums chosen for it, unless it holds them all.
+    chosen: Option<KeptAlbums>,
 }
 
 /// The files of an album, or of one folder, by checksum, with when each was
@@ -123,6 +126,20 @@ struct Copy {
 type Placed = BTreeMap<String, String>;
 
 impl Copy {
+    /// Whether what the other copy holds in the folder at `place` is to be
+    /// here too.
+    fn wants(&self, place: &str) -> bool {
+        let Some(chosen) = &self.chosen else {
+            return true;
+        };
+        match album_of(place) {
+            None => chosen.days,
+            Some(name) if chosen.leaving.contains(&name) => false,
+            // One nothing is said of was made on this copy.
+            Some(name) => chosen.kept.contains(&name) || self.names().contains(&name),
+        }
+    }
+
     fn names(&self) -> BTreeSet<String> {
         self.folders
             .keys()
@@ -242,6 +259,9 @@ fn follow_moves(ours: &mut Copy, theirs: &mut Copy, differences: &mut Difference
             )
         };
         copy.rename_album(&old, &new);
+        for chosen in [&mut ours.chosen, &mut theirs.chosen].into_iter().flatten() {
+            chosen.rename(&old, &new);
+        }
         moves.renamed.push((old, new));
     }
     // Then the folders of one album, which has the same name on both.
@@ -318,7 +338,11 @@ fn read_copy(root: &Path) -> Result<Copy> {
         .into_iter()
         .map(|file| ((file.place.to_lowercase(), file.sha256), file.at))
         .collect();
-    Ok(Copy { folders, deleted })
+    Ok(Copy {
+        folders,
+        deleted,
+        chosen: KeptAlbums::read(root)?,
+    })
 }
 
 /// Checks that the two drives are two copies of one library.
@@ -344,9 +368,16 @@ fn check_copies(here: &Path, there: &Path) -> Result<()> {
 /// The files of `holder` that `other` lacks, sorted into those `other`
 /// never had and those that left it. A file that left `other` and was
 /// placed in `holder` since is one it never had: it came back.
+///
+/// Of a folder `other` neither wants nor has, nothing is told: an album it
+/// was not to hold is not one that was deleted.
 fn lacking(holder: &Copy, other: &Copy, never_had: &mut Vec<FileAt>, left: &mut Vec<FileAt>) {
     for (place, folder) in &holder.folders {
         let there = other.folders.get(place);
+        let wanted = other.wants(place);
+        if there.is_none() && !wanted {
+            continue;
+        }
         for (key, held) in &folder.files {
             if there.is_some_and(|there| there.files.contains_key(key)) {
                 continue;
@@ -364,7 +395,8 @@ fn lacking(holder: &Copy, other: &Copy, never_had: &mut Vec<FileAt>, left: &mut 
             };
             match left_at {
                 Some(left_at) if *left_at >= held.placed_at => left.push(file),
-                _ => never_had.push(file),
+                _ if wanted => never_had.push(file),
+                _ => {}
             }
         }
     }
@@ -686,6 +718,27 @@ fn move_albums(root: &Path, moves: &Moves) -> Result<()> {
     Ok(())
 }
 
+/// Brings up to date the choice of albums written on the copy at `root`:
+/// those renamed keep their place in it, and those made there are held.
+fn follow_choice(root: &Path, renamed: &[&(String, String)]) -> Result<()> {
+    let Some(before) = KeptAlbums::read(root)? else {
+        return Ok(());
+    };
+    let mut choice = before.clone();
+    for (name, new_name) in renamed {
+        choice.rename(name, new_name);
+    }
+    for folder in discover_albums(root)? {
+        if let Some(name) = folder.name().filter(|name| !choice.leaving.contains(*name)) {
+            choice.kept.insert(name.to_string());
+        }
+    }
+    if choice != before {
+        choice.write(root)?;
+    }
+    Ok(())
+}
+
 /// What syncing two copies did.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Synced {
@@ -701,10 +754,10 @@ pub struct Synced {
     pub albums_moved: usize,
 }
 
-/// Makes the copies at `here` and `there` the same: names and files the
-/// albums of each as the last to change them did, brings to each the files
-/// it lacks, moves to the trash of each the photos that left the other,
-/// then carries what is said and known of the photos both hold.
+/// Makes the copies at `here` and `there` the same, but for the albums not
+/// chosen for one of them: names and files the albums of each as the last
+/// to change them did, brings to each the files it lacks, moves to the trash of each the photos that left the
+/// other, then carries what is said and known of the photos both hold.
 /// Stopped before the end, it leaves the rest for the next time.
 pub fn sync(
     here: &Path,
@@ -738,6 +791,13 @@ fn sync_steps(
     move_albums(here, &differences.moves_here)?;
     move_albums(there, &differences.moves_there)?;
     synced.albums_moved = differences.moves_here.albums() + differences.moves_there.albums();
+    let renamed: Vec<&(String, String)> = [&differences.moves_here, &differences.moves_there]
+        .into_iter()
+        .flat_map(|moves| &moves.renamed)
+        .collect();
+    // Before files are brought, which would look like albums made there.
+    follow_choice(here, &renamed)?;
+    follow_choice(there, &renamed)?;
     // Before files are brought: their small pictures are made on arrival.
     lens_ratio::merge(here, there)?;
     synced.to_there = bring_across(here, there, &differences.to_there, cancel, on_event)?;

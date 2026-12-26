@@ -7533,27 +7533,30 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
     table.heading(&tr("Photos that look alike"));
-    let alike_limit = gtk::Scale::with_range(
+    let alike_difference = gtk::Scale::with_range(
         gtk::Orientation::Horizontal,
         0.0,
-        f64::from(rangee_core::quality::LOOSEST_ALIKE_LIMIT),
+        f64::from(rangee_core::alike::LOOSEST_DIFFERENCE),
         1.0,
     );
-    alike_limit.set_value(f64::from(settings.alike_limit()));
-    alike_limit.set_tooltip_text(Some(&tr(
+    alike_difference.set_value(f64::from(settings.alike_difference()));
+    alike_difference.set_tooltip_text(Some(&tr(
         "How much two photos may differ and still be taken as look-alikes",
     )));
-    alike_limit.set_size_request(260, -1);
-    alike_limit.set_halign(gtk::Align::Start);
-    alike_limit.set_draw_value(true);
-    alike_limit.add_mark(
-        f64::from(rangee_core::quality::USUAL_ALIKE_LIMIT),
+    alike_difference.set_size_request(260, -1);
+    alike_difference.set_halign(gtk::Align::Start);
+    alike_difference.set_draw_value(true);
+    alike_difference.add_mark(
+        f64::from(rangee_core::alike::USUAL_DIFFERENCE),
         gtk::PositionType::Bottom,
         Some(&tr("usual")),
     );
     let chosen = sender.clone();
-    alike_limit.connect_value_changed(move |scale| {
-        post(&chosen, Message::AlikeLimitChosen(scale.value() as u32));
+    alike_difference.connect_value_changed(move |scale| {
+        post(
+            &chosen,
+            Message::AlikeDifferenceChosen(scale.value() as u32),
+        );
     });
     setting_line(
         &table,
@@ -7563,7 +7566,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             ),
             None,
         ),
-        &alike_limit,
+        &alike_difference,
     );
     setting_span(
         &table,
@@ -8323,7 +8326,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         "Once imported, the faces of the photos are looked for, to name the people",
     )));
     after[2].set_tooltip_text(Some(&tr(
-        "Once imported, a model writes a caption and keywords for photos that have none; look-alikes get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked.",
+        "Once imported, a model writes a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked.",
     )));
     // Describing leans on which photos look alike.
     let measure = after[0].clone();
@@ -9024,9 +9027,9 @@ impl Ui {
                 }
                 self.show_current();
             }
-            Message::AlikeLimitChosen(limit) => {
-                if limit != self.settings.alike_limit()
-                    && let Err(error) = self.settings.set_alike_limit(limit)
+            Message::AlikeDifferenceChosen(difference) => {
+                if difference != self.settings.alike_difference()
+                    && let Err(error) = self.settings.set_alike_difference(difference)
                 {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
@@ -11677,7 +11680,7 @@ impl Ui {
                     &model,
                     &self.settings.describe_language(),
                 )
-                .sharing_between_alike(self.settings.alike_limit())
+                .sharing_between_alike(rangee_core::quality::USUAL_ALIKE_LIMIT)
             });
             let (task, cancel) = self.add_task(&tr("Analysing photos"), None, false);
             tasks::spawn_process(self.sender.clone(), task, root, some, describer, cancel);
@@ -11881,7 +11884,7 @@ impl Ui {
                         .insert((album.to_string(), stem.to_lowercase()), levelled.levels);
                 }
             }
-            for ranked in self.checked(library.alike_ranks(self.settings.alike_limit())) {
+            for ranked in self.checked(library.alike_ranks(self.settings.alike_difference())) {
                 quality
                     .ranks
                     .insert((ranked.album.clone(), ranked.stem.to_lowercase()), ranked);
@@ -11966,7 +11969,9 @@ impl Ui {
         let mut state = self.state.borrow_mut();
         if state.alike_ranks.is_none() {
             let ranked = match state.library.as_ref() {
-                Some(library) => self.checked(library.alike_ranks(self.settings.alike_limit())),
+                Some(library) => {
+                    self.checked(library.alike_ranks(self.settings.alike_difference()))
+                }
                 None => Vec::new(),
             };
             state.alike_ranks = Some(
@@ -12254,7 +12259,7 @@ impl Ui {
                 &model,
                 &self.settings.describe_language(),
             )
-            .sharing_between_alike(self.settings.alike_limit())
+            .sharing_between_alike(rangee_core::quality::USUAL_ALIKE_LIMIT)
         });
         let stop = Arc::new(AtomicBool::new(false));
         self.state.borrow_mut().job = Some(RunningJob {
@@ -15064,7 +15069,7 @@ impl Ui {
             }
         }
         let groups = match self.state.borrow().library.as_ref() {
-            Some(library) => self.checked(library.alike_photos(self.settings.alike_limit())),
+            Some(library) => self.checked(library.alike_photos(self.settings.alike_difference())),
             None => Vec::new(),
         };
         let mut photos = tell_alike(photos, &groups, self.settings.group_alike());

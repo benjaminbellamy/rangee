@@ -10,6 +10,7 @@ use std::time::UNIX_EPOCH;
 use chrono::{Datelike, NaiveDate, NaiveDateTime, TimeDelta};
 use rusqlite::{Connection, OptionalExtension, ToSql, params};
 
+use crate::alike::{SAME_SERIES, Sketch, likeness, look_alike};
 use crate::brought_home::BroughtFiles;
 use crate::folder_db::{
     AlbumState, FileRecord, FolderDb, PositionOrigin, RANGEE_DIR, SaidOfFace, TAKEN_AT_FORMAT,
@@ -24,10 +25,11 @@ use crate::names::{file_part, in_raw_dir, is_export_of, split_extension, validat
 use crate::people::{Known, Standing, sort_out};
 use crate::places::{PlaceKey, PlaceName};
 use crate::publish::Published;
-use crate::quality::{LEVELS, Measures, alike_groups, automatic_stars, levels, ranks, scores};
+use crate::quality::{LEVELS, Measures, automatic_stars, levels, ranks, scores};
 use crate::scan::{Kind, SourceFile};
 use crate::search::{Search, Setting, Term};
 use crate::tally::Counts;
+use crate::thumbs::{ThumbStore, small_pixels};
 use crate::xmp::{Annotations, Label, SaidLens, sidecar_name};
 use crate::{Error, Result};
 
@@ -35,7 +37,7 @@ const DB_NAME: &str = "library.db";
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
-const SCHEMA_VERSION: i64 = 20;
+const SCHEMA_VERSION: i64 = 21;
 const DAY_FORMAT: &str = "%Y-%m-%d";
 /// How far from what is typed a setting may be and still be that number,
 /// as a part of it.
@@ -84,7 +86,8 @@ const DROP_LATER_TABLES: &str = "DROP TABLE IF EXISTS trashed;
     DROP TABLE IF EXISTS annotations; DROP TABLE IF EXISTS keywords;
     DROP TABLE IF EXISTS sidecars; DROP TABLE IF EXISTS measures;
     DROP TABLE IF EXISTS described; DROP TABLE IF EXISTS faces;
-    DROP TABLE IF EXISTS published; DROP TABLE IF EXISTS how_taken;";
+    DROP TABLE IF EXISTS published; DROP TABLE IF EXISTS how_taken;
+    DROP TABLE IF EXISTS likeness;";
 /// What was measured of each photo that was, and the stars rangée gives it
 /// by itself: those compare the photos of a whole album, whose folders may
 /// be several, so that they are worked out here and not in the albums.
@@ -140,6 +143,17 @@ CREATE TABLE how_taken (
     face_on_film  REAL,
     PRIMARY KEY (album_id, stem)
 );
+";
+// How well a photo matches the one taken before it: see `alike::likeness`.
+// Both are told by their fingerprints, which follow them from an album to
+// another.
+const LIKENESS: &str = "
+CREATE TABLE likeness (
+    before   BLOB NOT NULL,
+    after    BLOB NOT NULL,
+    likeness REAL NOT NULL,
+    PRIMARY KEY (before, after)
+) WITHOUT ROWID;
 ";
 // The photos whose caption or keywords are still as a model wrote them.
 const DESCRIBED: &str = "
@@ -550,6 +564,19 @@ pub struct Levelled {
     pub levels: [Option<f64>; LEVELS],
 }
 
+/// How wide or high at least the picture is that photos are compared from.
+const SKETCHED_FROM: u16 = 128;
+
+/// A measured photo, as it is looked at to find those that look like it.
+struct Shown {
+    folder: String,
+    stem: String,
+    fingerprint: [u8; 32],
+    sharpest_areas: f64,
+    /// When it was taken, in seconds.
+    at: i64,
+}
+
 /// Where a photo stands among those that look like it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Ranked {
@@ -680,7 +707,7 @@ impl Library {
         match version {
             0 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {ALBUMS} {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {PLACES}
+                    "BEGIN; {ALBUMS} {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {LIKENESS} {PLACES}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -691,7 +718,7 @@ impl Library {
             1 => conn
                 .execute_batch(&format!(
                     "BEGIN; DROP TABLE files; {DROP_LATER_TABLES} DELETE FROM albums;
-                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {PLACES}
+                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {LIKENESS} {PLACES}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -717,11 +744,18 @@ impl Library {
                 conn.execute_batch(&format!(
                     "BEGIN; DROP TABLE files; {DROP_LATER_TABLES}
                      UPDATE albums SET checksum = '';
-                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {places}
+                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {LIKENESS} {places}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?
             }
+            // Version 20 only lacked how well photos match: the next sync
+            // works it out.
+            20 => conn
+                .execute_batch(&format!(
+                    "BEGIN; {LIKENESS} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
+                ))
+                .map_err(Error::db(&db_path))?,
             SCHEMA_VERSION => {}
             found => {
                 return Err(Error::SchemaVersion {
@@ -2457,11 +2491,12 @@ impl Library {
 
     /// The groups of photos that look alike, each of two photos or more
     /// told by the relative path of its album and its name, the best first:
-    /// see [`Library::alike_ranks`]. Photos are compared within their
-    /// album, all its folders together; `limit` is how many bits of their
-    /// fingerprints may differ.
-    pub fn alike_photos(&self, limit: u32) -> Result<Vec<Vec<(String, String)>>> {
-        let groups = self.ranked_groups(limit)?;
+    /// see [`Library::alike_ranks`]. Each photo is compared with the one
+    /// taken before it in its album, all its folders together;
+    /// `difference` is how much they may differ, in percent. Photos not
+    /// compared yet are in no group: see [`Library::compare_neighbours`].
+    pub fn alike_photos(&self, difference: u32) -> Result<Vec<Vec<(String, String)>>> {
+        let groups = self.ranked_groups(difference)?;
         Ok(groups
             .into_iter()
             .map(|group| {
@@ -2475,48 +2510,151 @@ impl Library {
 
     /// The groups of [`Library::alike_photos`], the sharpest photo of each
     /// first.
-    fn groups_alike(&self, limit: u32) -> Result<Vec<Vec<(String, String)>>> {
-        let rows: Vec<(String, String, [u8; 32])> = self
+    fn groups_alike(&self, difference: u32) -> Result<Vec<Vec<(String, String)>>> {
+        let known: HashMap<([u8; 32], [u8; 32]), f64> = self
             .conn
-            .prepare(
-                "SELECT a.path, m.stem, m.fingerprint FROM measures m
-                 JOIN albums a ON a.id = m.album_id
-                 ORDER BY m.sharpest_areas DESC, a.path, m.stem",
-            )
+            .prepare("SELECT before, after, likeness FROM likeness")
             .and_then(|mut statement| {
                 statement
-                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+                    .query_map([], |row| Ok(((row.get(0)?, row.get(1)?), row.get(2)?)))
                     .and_then(|rows| rows.collect())
             })
             .map_err(Error::db(&self.db_path))?;
-        // The photos of each album together: by its name, or by its folder
-        // for the photos that are in none.
-        let mut albums: BTreeMap<(bool, String), Vec<usize>> = BTreeMap::new();
-        for (index, (path, _, _)) in rows.iter().enumerate() {
-            let name = AlbumTarget::from_relative_path(path)
-                .and_then(|folder| folder.name().map(str::to_string));
-            let album = match name {
-                Some(name) => (true, name),
-                None => (false, path.clone()),
-            };
-            albums.entry(album).or_default().push(index);
-        }
         let mut groups = Vec::new();
-        for photos in albums.values() {
-            let fingerprints: Vec<[u8; 32]> = photos.iter().map(|index| rows[*index].2).collect();
-            for group in alike_groups(&fingerprints, limit) {
+        for series in self.series()? {
+            let mut alike = series.chunk_by(|before, after| {
+                known
+                    .get(&(before.fingerprint, after.fingerprint))
+                    .is_some_and(|likeness| look_alike(*likeness, difference))
+            });
+            for group in alike.by_ref().filter(|group| group.len() > 1) {
+                let mut group: Vec<&Shown> = group.iter().collect();
+                group.sort_by(|a, b| b.sharpest_areas.total_cmp(&a.sharpest_areas));
                 groups.push(
                     group
                         .into_iter()
-                        .map(|member| {
-                            let (path, stem, _) = &rows[photos[member]];
-                            (path.clone(), stem.clone())
-                        })
+                        .map(|photo| (photo.folder.clone(), photo.stem.clone()))
                         .collect(),
                 );
             }
         }
         Ok(groups)
+    }
+
+    /// The measured photos of each album, all its folders together, in the
+    /// order they were taken; a new series starts where none was taken for
+    /// [`SAME_SERIES`].
+    fn series(&self) -> Result<Vec<Vec<Shown>>> {
+        let photos: Vec<Shown> = self
+            .conn
+            .prepare(
+                "WITH shot AS (SELECT album_id, stem, unixepoch(min(taken_at)) AS at
+                               FROM files GROUP BY album_id, stem)
+                 SELECT a.path, m.stem, m.fingerprint, m.sharpest_areas, s.at
+                 FROM measures m
+                 JOIN shot s ON s.album_id = m.album_id AND s.stem = m.stem
+                 JOIN albums a ON a.id = m.album_id
+                 ORDER BY s.at, m.stem, a.path",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok(Shown {
+                            folder: row.get(0)?,
+                            stem: row.get(1)?,
+                            fingerprint: row.get(2)?,
+                            sharpest_areas: row.get(3)?,
+                            at: row.get(4)?,
+                        })
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))?;
+        // The photos of each album together: by its name, or by its folder
+        // for the photos that are in none.
+        let mut albums: BTreeMap<(bool, String), Vec<Shown>> = BTreeMap::new();
+        for photo in photos {
+            let name = AlbumTarget::from_relative_path(&photo.folder)
+                .and_then(|folder| folder.name().map(str::to_string));
+            let album = match name {
+                Some(name) => (true, name),
+                None => (false, photo.folder.clone()),
+            };
+            albums.entry(album).or_default().push(photo);
+        }
+        let mut series: Vec<Vec<Shown>> = Vec::new();
+        for photos in albums.into_values() {
+            let mut last: Option<i64> = None;
+            for photo in photos {
+                if last.is_none_or(|last| photo.at - last > SAME_SERIES) {
+                    series.push(Vec::new());
+                }
+                last = Some(photo.at);
+                series.last_mut().expect("one was just made").push(photo);
+            }
+        }
+        Ok(series)
+    }
+
+    /// Works out how well each photo matches the one taken before it, on
+    /// their small pictures, where that is not known yet. Photos without a
+    /// small picture are left for a later time. It takes a few
+    /// milliseconds a photo: not for the window to wait for.
+    pub fn compare_neighbours(&mut self) -> Result<()> {
+        let known: HashSet<([u8; 32], [u8; 32])> = self
+            .conn
+            .prepare("SELECT before, after FROM likeness")
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))?;
+        for series in self.series()? {
+            let mut found = Vec::new();
+            // The one before, kept for the next: most are looked at twice.
+            let mut sketched: Option<(usize, Option<Sketch>)> = None;
+            for (index, pair) in series.windows(2).enumerate() {
+                let fingerprints = (pair[0].fingerprint, pair[1].fingerprint);
+                if known.contains(&fingerprints) {
+                    continue;
+                }
+                let before = match sketched.take() {
+                    Some((of, sketch)) if of == index => sketch,
+                    _ => self.sketch(&pair[0])?,
+                };
+                let after = self.sketch(&pair[1])?;
+                if let (Some(before), Some(after)) = (&before, &after) {
+                    found.push((fingerprints, likeness(before, after)));
+                }
+                sketched = Some((index + 1, after));
+            }
+            if found.is_empty() {
+                continue;
+            }
+            // Series by series: what was worked out stays when it is
+            // stopped.
+            let tx = self.conn.transaction().map_err(Error::db(&self.db_path))?;
+            for ((before, after), likeness) in found {
+                tx.execute(
+                    "INSERT OR REPLACE INTO likeness (before, after, likeness)
+                     VALUES (?1, ?2, ?3)",
+                    params![before, after, likeness],
+                )
+                .map_err(Error::db(&self.db_path))?;
+            }
+            tx.commit().map_err(Error::db(&self.db_path))?;
+        }
+        Ok(())
+    }
+
+    /// What is compared of a photo, from its small picture. `None` when it
+    /// has none, or one that cannot be read.
+    fn sketch(&self, photo: &Shown) -> Result<Option<Sketch>> {
+        let store = ThumbStore::open_or_create(&self.root.join(&photo.folder))?;
+        let jpeg = store.get(&photo.stem)?.filter(|jpeg| !jpeg.is_empty());
+        // One that cannot be read shows as such in the list of photos.
+        Ok(jpeg.and_then(|jpeg| small_pixels(&jpeg, SKETCHED_FROM).and_then(Sketch::of).ok()))
     }
 
     /// What was measured of each photo of the folder at `path`, by its name,
@@ -2578,15 +2716,19 @@ impl Library {
     }
 
     /// Where each photo that has look-alikes stands among them, by how good
-    /// it is next to them: see [`scores`]. `limit` is as for
+    /// it is next to them: see [`scores`]. `difference` is as for
     /// [`Library::alike_photos`].
-    pub fn alike_ranks(&self, limit: u32) -> Result<Vec<Ranked>> {
-        Ok(self.ranked_groups(limit)?.into_iter().flatten().collect())
+    pub fn alike_ranks(&self, difference: u32) -> Result<Vec<Ranked>> {
+        Ok(self
+            .ranked_groups(difference)?
+            .into_iter()
+            .flatten()
+            .collect())
     }
 
     /// The photos of each group that look alike, the best first; those as
     /// good as each other, the sharpest first.
-    fn ranked_groups(&self, limit: u32) -> Result<Vec<Vec<Ranked>>> {
+    fn ranked_groups(&self, difference: u32) -> Result<Vec<Vec<Ranked>>> {
         let measured: HashMap<(String, String), Measures> = self
             .conn
             .prepare(
@@ -2616,7 +2758,7 @@ impl Library {
             })
             .map_err(Error::db(&self.db_path))?;
         let mut groups = Vec::new();
-        for group in self.groups_alike(limit)? {
+        for group in self.groups_alike(difference)? {
             let measures: Vec<Measures> = group
                 .iter()
                 .filter_map(|photo| measured.get(photo).cloned())
@@ -3114,6 +3256,7 @@ impl Library {
             }
         }
         self.group_people()?;
+        self.compare_neighbours()?;
         Ok(report)
     }
 
@@ -3124,6 +3267,7 @@ impl Library {
                 "BEGIN; DELETE FROM files; DELETE FROM trashed; DELETE FROM annotations;
                  DELETE FROM keywords; DELETE FROM sidecars; DELETE FROM measures;
                  DELETE FROM described; DELETE FROM faces; DELETE FROM published;
+                 DELETE FROM likeness;
                  DELETE FROM albums; COMMIT;",
             )
             .map_err(Error::db(&self.db_path))?;

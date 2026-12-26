@@ -1089,6 +1089,9 @@ pub fn spawn_job(
             // drive.
             let mut library = Library::open_or_create(&root)?;
             library.refresh_album(&folder_named(&album)?)?;
+            if job == Job::Measure {
+                library.compare_neighbours()?;
+            }
             if job == Job::People {
                 // The faces just found take their place among people.
                 library.group_people()?;
@@ -1191,6 +1194,7 @@ pub fn spawn_process(
         let refresh = |folder: &str| -> rangee_core::Result<Library> {
             let mut library = Library::open_or_create(&root)?;
             library.refresh_album(&folder_named(folder)?)?;
+            library.compare_neighbours()?;
             Ok(library)
         };
         let run = || -> rangee_core::Result<()> {

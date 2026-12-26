@@ -10,6 +10,7 @@ use chrono::TimeDelta;
 use common::{card, import_card, jpeg, jpeg_at, on_card, picture, raf, raf_holding, target};
 use rangee_core::Error;
 use rangee_core::albums::{Change, OtherSidecarRule, taken_from_other};
+use rangee_core::alike::USUAL_DIFFERENCE;
 use rangee_core::card_cleanup::{KeepReason, could_be_deleted, delete_verified_from_card};
 use rangee_core::describe::Described;
 use rangee_core::faces::{ClearFace, SIGNATURE_LENGTH};
@@ -2426,12 +2427,14 @@ fn photos_that_look_alike_are_grouped_within_their_album() {
     let shoot = import_card(&mut library, &shoot_card, &target(2026, 8, "Shoot")).album_dir;
     let other = import_card(&mut library, &other_card, &target(2026, 8, "Other")).album_dir;
     assert_eq!(
-        library.alike_photos(80).unwrap(),
+        library.alike_photos(USUAL_DIFFERENCE).unwrap(),
         [] as [Vec<(String, String)>; 0]
     );
 
     fill_measures(&shoot, &never(), &mut |_, _| {}).unwrap();
     fill_measures(&other, &never(), &mut |_, _| {}).unwrap();
+    fill_thumbnails(&shoot, &never(), &mut |_, _| {}).unwrap();
+    fill_thumbnails(&other, &never(), &mut |_, _| {}).unwrap();
     library.sync().unwrap();
 
     // The one of the other album looks the same, and is left out.
@@ -2439,7 +2442,7 @@ fn photos_that_look_alike_are_grouped_within_their_album() {
         ("2026/2026-08 Shoot".to_string(), "DSCF0001".to_string()),
         ("2026/2026-08 Shoot".to_string(), "DSCF0002".to_string()),
     ]];
-    assert_eq!(library.alike_photos(80).unwrap(), twins);
+    assert_eq!(library.alike_photos(USUAL_DIFFERENCE).unwrap(), twins);
     assert_eq!(library.alike_photos(0).unwrap(), twins);
     // In its album the photo of small checkers is the sharpest; its twins
     // of large checkers are the least sharp, and as sharp as each other.
@@ -2452,7 +2455,7 @@ fn photos_that_look_alike_are_grouped_within_their_album() {
     // Two photos as good as each other share the first place of their
     // group; a photo without a look-alike has no place.
     let ranked: Vec<(String, usize, usize, f64)> = library
-        .alike_ranks(80)
+        .alike_ranks(USUAL_DIFFERENCE)
         .unwrap()
         .into_iter()
         .map(|ranked| (ranked.stem, ranked.rank, ranked.of, ranked.score))
@@ -2479,6 +2482,7 @@ fn photos_that_look_alike_come_the_best_first() {
     let mut library = Library::open_or_create(&root).unwrap();
     let shoot = import_card(&mut library, &shoot_card, &target(2026, 8, "Shoot")).album_dir;
     fill_measures(&shoot, &never(), &mut |_, _| {}).unwrap();
+    fill_thumbnails(&shoot, &never(), &mut |_, _| {}).unwrap();
     library.sync().unwrap();
     // The first has the sharpest areas; the second is better at all else.
     let master = rusqlite::Connection::open(root.join(".rangee/library.db")).unwrap();
@@ -2496,12 +2500,72 @@ fn photos_that_look_alike_come_the_best_first() {
             .unwrap();
     }
 
-    let groups = library.alike_photos(80).unwrap();
+    let groups = library.alike_photos(USUAL_DIFFERENCE).unwrap();
 
     let stems: Vec<&str> = groups[0].iter().map(|(_, stem)| stem.as_str()).collect();
     assert_eq!(stems, ["DSCF0002", "DSCF0001"]);
-    let ranked = library.alike_ranks(80).unwrap();
+    let ranked = library.alike_ranks(USUAL_DIFFERENCE).unwrap();
     assert_eq!((ranked[0].stem.as_str(), ranked[0].rank), ("DSCF0002", 1));
+}
+
+#[test]
+fn a_series_ends_when_no_photo_was_taken_for_a_minute() {
+    let dir = tempfile::tempdir().unwrap();
+    let same = |others: usize| {
+        let mut photo = checkers(20);
+        photo.extend(vec![0; others]);
+        photo
+    };
+    let shoot_card = card(
+        &dir.path().join("shoot"),
+        &[
+            ("DSCF0001.JPG", same(0)),
+            ("DSCF0002.JPG", same(1)),
+            ("DSCF0003.JPG", same(2)),
+            ("DSCF0004.JPG", same(3)),
+        ],
+    );
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    let shoot = import_card(&mut library, &shoot_card, &target(2026, 8, "Shoot")).album_dir;
+    fill_measures(&shoot, &never(), &mut |_, _| {}).unwrap();
+    fill_thumbnails(&shoot, &never(), &mut |_, _| {}).unwrap();
+    library.refresh_album(&target(2026, 8, "Shoot")).unwrap();
+    let master = rusqlite::Connection::open(root.join(".rangee/library.db")).unwrap();
+    for (stem, at) in [
+        ("DSCF0001", "10:00:00"),
+        ("DSCF0002", "10:01:00"),
+        ("DSCF0003", "10:02:01"),
+        ("DSCF0004", "10:02:05"),
+    ] {
+        master
+            .execute(
+                "UPDATE files SET taken_at = ?2 WHERE stem = ?1",
+                [stem, &format!("2026-08-01T{at}+00:00")],
+            )
+            .unwrap();
+    }
+    let alike = |library: &Library| -> Vec<Vec<String>> {
+        library
+            .alike_photos(USUAL_DIFFERENCE)
+            .unwrap()
+            .into_iter()
+            .map(|group| {
+                let mut stems: Vec<String> = group.into_iter().map(|(_, stem)| stem).collect();
+                stems.sort();
+                stems
+            })
+            .collect()
+    };
+    // Nothing is known of them until they are compared.
+    assert_eq!(alike(&library), [] as [Vec<String>; 0]);
+
+    library.compare_neighbours().unwrap();
+
+    assert_eq!(
+        alike(&library),
+        [["DSCF0001", "DSCF0002"], ["DSCF0003", "DSCF0004"]]
+    );
 }
 
 #[test]

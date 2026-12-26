@@ -650,8 +650,9 @@ recibe 5.
 - Estas estrellas se dibujan como una fila de cinco destellos, primero
   llenos y luego huecos. Las estrellas que pones tú son una fila de cinco
   corazones, encima. Están huecos si no has puesto ninguna.
-- Las fotos de un mismo álbum cuyas imágenes casi coinciden forman un
-  grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
+- Las fotos de un mismo álbum hechas con menos de un minuto entre una y
+  otra, y cuyas imágenes coinciden salvo un pequeño desplazamiento, forman
+  un grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
 - **Agrupar las parecidas**, encima de las fotos, pone las fotos de un grupo
   una al lado de otra en un marco de color que dice cuántas son. La mejor va
   primero. Ninguna otra foto está en su línea. No se oculta nada: las ves
@@ -694,8 +695,8 @@ tiene Ollama y que pueden mirar una imagen.
 
 - Solo se rellenan un pie de foto vacío y unas palabras clave vacías: lo
   que has escrito tú no se sustituye nunca.
-- Las fotos parecidas reciben una sola descripción, escrita para la más
-  nítida.
+- Las fotos que son casi la misma imagen reciben una sola descripción,
+  escrita para la más nítida. Es más estricto que para las fotos parecidas.
 - El modelo solo puede usar palabras de la lista de Open Images: «belts» se
   convierte en «belt», y una palabra que no está en la lista se descarta.
   Una palabra sin traducción se muestra en inglés.

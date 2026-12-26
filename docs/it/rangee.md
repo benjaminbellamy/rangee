@@ -650,7 +650,8 @@ la migliore sempre 5.
 - Queste stelle sono disegnate come una fila di cinque scintille, piene poi
   vuote. Le stelle date dall'utente sono una fila di cinque cuori, al di
   sopra. Sono vuoti se non ne è stata data nessuna.
-- Le foto di uno stesso album le cui immagini quasi coincidono formano un
+- Le foto di uno stesso album scattate a meno di un minuto l'una dall'altra,
+  e le cui immagini coincidono salvo un piccolo spostamento, formano un
   gruppo di **foto simili**, e ciascuna indica quante sono (`≈ 7`).
 - **Raggruppa le simili**, sopra le foto, mette le foto di un gruppo fianco
   a fianco in una cornice colorata che dice quante sono. La migliore viene
@@ -692,7 +693,8 @@ modelli di Ollama in grado di guardare un'immagine.
 
 - Vengono riempite solo una didascalia vuota e parole chiave vuote: ciò
   che è stato digitato a mano non viene mai sostituito.
-- Le foto simili ricevono una sola descrizione, scritta per la più nitida.
+- Le foto che sono quasi la stessa immagine ricevono una sola descrizione,
+  scritta per la più nitida. È più severo che per le foto simili.
 - Il modello può usare solo parole della lista di Open Images: «belts»
   diventa «belt», e una parola che non è nella lista viene scartata. Una
   parola senza traduzione è mostrata in inglese.

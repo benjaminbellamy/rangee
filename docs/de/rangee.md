@@ -678,8 +678,10 @@ Sterne, das beste immer 5.
 - Diese Sterne werden als Reihe von fünf Funken gezeichnet, erst gefüllte,
   dann leere. Die Sterne, die Sie vergeben, sind eine Reihe von fünf Herzen
   darüber. Sie sind leer, wenn Sie keine vergeben haben.
-- Fotos eines Albums, deren Bilder fast übereinstimmen, bilden eine Gruppe
-  **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈ 7`).
+- Fotos eines Albums, die höchstens eine Minute nacheinander entstanden sind
+  und deren Bilder bis auf eine kleine Verschiebung übereinstimmen, bilden
+  eine Gruppe **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈
+  7`).
 - **Ähnliche gruppieren**, über den Fotos, stellt die Fotos einer Gruppe
   nebeneinander in einen farbigen Rahmen, der sagt, wie viele es sind. Das
   beste kommt zuerst. Kein anderes Foto steht in ihrer Zeile. Nichts ist
@@ -723,8 +725,9 @@ Modelle auf, die Ollama bereithält und die ein Bild ansehen können.
 
 - Nur eine leere Bildunterschrift und leere Stichwörter werden gefüllt:
   Was Sie eingegeben haben, wird nie ersetzt.
-- Fotos, die sich ähneln, erhalten eine gemeinsame Beschreibung, die für das
-  schärfste geschrieben wird.
+- Fotos, die fast dasselbe Bild zeigen, erhalten eine gemeinsame
+  Beschreibung, die für das schärfste geschrieben wird. Das ist strenger als
+  bei ähnlichen Fotos.
 - Das Modell darf nur Wörter der Liste von Open Images verwenden: Aus
   „belts“ wird „belt“, und ein Wort, das nicht in der Liste steht, entfällt.
   Ein Wort ohne Übersetzung wird auf Englisch gezeigt.

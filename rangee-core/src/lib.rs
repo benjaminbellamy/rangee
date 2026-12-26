@@ -3,6 +3,7 @@
 
 mod ahead;
 pub mod albums;
+pub mod alike;
 mod brought_home;
 pub mod card_cleanup;
 pub mod choose;

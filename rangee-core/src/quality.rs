@@ -64,12 +64,11 @@ pub fn distance(a: &[u8; 32], b: &[u8; 32]) -> u32 {
     a.iter().zip(b).map(|(a, b)| (a ^ b).count_ones()).sum()
 }
 
-/// How many bits the fingerprints of two photos that look alike differ by
-/// at most, unless the user says otherwise.
+/// How many bits the fingerprints of two photos differ by at most when
+/// they are nearly the same picture, so that one description suits both.
+/// Pictures that have nothing in common differ by about half of the 256.
+/// Photos that look alike may differ more: see [`crate::alike`].
 pub const USUAL_ALIKE_LIMIT: u32 = 80;
-/// The loosest limit that still means something: pictures that have
-/// nothing in common differ by about half of the 256 bits.
-pub const LOOSEST_ALIKE_LIMIT: u32 = 128;
 
 /// The groups of photos that look alike among those whose fingerprints are
 /// given: two photos are in the same group when their fingerprints differ

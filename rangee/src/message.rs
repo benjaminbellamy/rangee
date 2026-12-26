@@ -676,8 +676,8 @@ pub enum Message {
     FilterChosen(Filter),
     /// Whether the grid lays over each photo what was measured of it.
     QualityOnGridChosen(bool),
-    /// How many bits the fingerprints of photos that look alike may differ by.
-    AlikeLimitChosen(u32),
+    /// How much photos that look alike may differ, in percent.
+    AlikeDifferenceChosen(u32),
     /// Selects the photos of the page that are of a group of photos that
     /// look alike, told by its first photo.
     SelectAlike((String, String)),

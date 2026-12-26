@@ -2165,8 +2165,8 @@ msgstr "Una volta importate, le foto ricevono stelle in base a nitidezza ed espo
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Una volta importate le foto, vengono cercati i loro volti, per dare un nome alle persone"
 
-msgid "Once imported, a model writes a caption and keywords for photos that have none; look-alikes get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
-msgstr "Una volta importate le foto, un modello scrive una didascalia e parole chiave per quelle che non ne hanno; le foto simili ricevono le stesse. Richiede «Qualità e foto simili», che questa casella spunta e mantiene spuntata."
+msgid "Once imported, a model writes a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgstr "Una volta importate le foto, un modello scrive una didascalia e parole chiave per quelle che non ne hanno; le foto quasi identiche ricevono le stesse. Richiede «Qualità e foto simili», che questa casella spunta e mantiene spuntata."
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
 msgstr "Copia le foto scelte sull'unità di lavoro e verifica ogni copia"

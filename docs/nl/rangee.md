@@ -661,7 +661,8 @@ de beste altijd 5.
 - Deze sterren worden getekend als een rij van vijf fonkelingen, eerst
   gevuld en dan hol. De sterren die u geeft zijn een rij van vijf harten
   erboven. Ze zijn hol als u er geen hebt gegeven.
-- Foto’s van één album waarvan de afbeeldingen bijna gelijk zijn, vormen
+- Foto’s van één album die binnen een minuut na elkaar zijn genomen en
+  waarvan de afbeeldingen op een kleine verschuiving na overeenkomen, vormen
   een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn
   (`≈ 7`).
 - **Gelijkende groeperen**, boven de foto’s, zet de foto’s van een groep
@@ -707,8 +708,8 @@ modellen van Ollama die een afbeelding kunnen bekijken.
 
 - Alleen een leeg bijschrift en lege trefwoorden worden ingevuld: wat u
   hebt getypt wordt nooit vervangen.
-- Foto’s die op elkaar lijken krijgen één beschrijving, geschreven voor de
-  scherpste.
+- Foto’s die bijna dezelfde afbeelding tonen, krijgen één beschrijving,
+  geschreven voor de scherpste. Dat is strenger dan bij gelijkende foto’s.
 - Het model mag alleen woorden van de lijst van Open Images gebruiken:
   ‘belts’ wordt ‘belt’, en een woord dat niet in de lijst staat, vervalt.
   Een woord zonder vertaling wordt in het Engels getoond.

@@ -250,17 +250,40 @@ fn jpeg_pixels(path: &Path, edge: u32) -> Result<Option<(Pixels, u32)>> {
     let pixels = decoder
         .decode()
         .map_err(|error| unreadable(error.to_string()))?;
-    let rgb = match info.pixel_format {
-        jpeg_decoder::PixelFormat::RGB24 => pixels,
-        jpeg_decoder::PixelFormat::L8 => pixels.iter().flat_map(|grey| [*grey; 3]).collect(),
-        other => return Err(unreadable(format!("colours stored as {other:?}"))),
-    };
+    let rgb = in_rgb(pixels, info.pixel_format).map_err(unreadable)?;
     let picture = Pixels {
         width: u32::from(width),
         height: u32::from(height),
         rgb,
     };
     Ok(Some((picture, orientation)))
+}
+
+/// What a JPEG holds, as red, green and blue.
+fn in_rgb(
+    pixels: Vec<u8>,
+    stored: jpeg_decoder::PixelFormat,
+) -> std::result::Result<Vec<u8>, String> {
+    match stored {
+        jpeg_decoder::PixelFormat::RGB24 => Ok(pixels),
+        jpeg_decoder::PixelFormat::L8 => Ok(pixels.iter().flat_map(|grey| [*grey; 3]).collect()),
+        other => Err(format!("colours stored as {other:?}")),
+    }
+}
+
+/// The pixels of a small picture, about `edge` wide or high at least.
+pub(crate) fn small_pixels(jpeg: &[u8], edge: u16) -> std::result::Result<Pixels, String> {
+    let mut decoder = jpeg_decoder::Decoder::new(jpeg);
+    let (width, height) = decoder
+        .scale(edge, edge)
+        .map_err(|error| error.to_string())?;
+    let pixels = decoder.decode().map_err(|error| error.to_string())?;
+    let info = decoder.info().expect("it was decoded");
+    Ok(Pixels {
+        width: u32::from(width),
+        height: u32::from(height),
+        rgb: in_rgb(pixels, info.pixel_format)?,
+    })
 }
 
 /// The size of a picture shrunk so that its longer side is `edge`; a

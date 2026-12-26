@@ -2165,8 +2165,8 @@ msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en beli
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Na het importeren worden de gezichten op de foto’s gezocht, om de personen een naam te geven"
 
-msgid "Once imported, a model writes a caption and keywords for photos that have none; look-alikes get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
-msgstr "Na het importeren schrijft een model een bijschrift en trefwoorden voor de foto’s die er geen hebben; foto’s die op elkaar lijken krijgen dezelfde. Dit heeft “Kwaliteit en gelijkende foto’s” nodig, dat hierdoor aangevinkt wordt en blijft."
+msgid "Once imported, a model writes a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgstr "Na het importeren schrijft een model een bijschrift en trefwoorden voor de foto’s die er geen hebben; bijna identieke foto’s krijgen dezelfde. Dit heeft “Kwaliteit en gelijkende foto’s” nodig, dat hierdoor aangevinkt wordt en blijft."
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
 msgstr "De gekozen foto’s naar de werkschijf kopiëren en elke kopie verifiëren"

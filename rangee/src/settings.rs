@@ -4,9 +4,9 @@ use crate::button_face::FACES;
 use std::path::{Path, PathBuf};
 
 use gtk::glib;
+use rangee_core::alike::{LOOSEST_DIFFERENCE, USUAL_DIFFERENCE};
 use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::places::DEFAULT_SERVICE;
-use rangee_core::quality::{LOOSEST_ALIKE_LIMIT, USUAL_ALIKE_LIMIT};
 use rangee_core::queue::Job;
 
 const GROUP: &str = "rangee";
@@ -36,7 +36,7 @@ const INFO_SHOWN: &str = "info-shown";
 const GROUP_ALIKE: &str = "group-alike";
 const SHOWN_KINDS: &str = "shown-kinds";
 const QUALITY_ON_GRID: &str = "quality-on-grid";
-const ALIKE_LIMIT: &str = "alike-limit";
+const ALIKE_DIFFERENCE: &str = "alike-difference";
 const DESCRIBE_ADDRESS: &str = "describe-address";
 const DESCRIBE_MODEL: &str = "describe-model";
 const DESCRIBE_LANGUAGE: &str = "describe-language";
@@ -553,20 +553,20 @@ impl Settings {
         self.save()
     }
 
-    /// How many bits the fingerprints of two photos that look alike may
-    /// differ by.
-    pub fn alike_limit(&self) -> u32 {
-        // Absent, or written by hand as something else: the usual limit.
+    /// How much two photos that look alike may differ, in percent.
+    pub fn alike_difference(&self) -> u32 {
+        // Absent, or written by hand as something else: the usual one.
         self.file
-            .integer(GROUP, ALIKE_LIMIT)
+            .integer(GROUP, ALIKE_DIFFERENCE)
             .ok()
-            .and_then(|limit| u32::try_from(limit).ok())
-            .filter(|limit| *limit <= LOOSEST_ALIKE_LIMIT)
-            .unwrap_or(USUAL_ALIKE_LIMIT)
+            .and_then(|difference| u32::try_from(difference).ok())
+            .filter(|difference| *difference <= LOOSEST_DIFFERENCE)
+            .unwrap_or(USUAL_DIFFERENCE)
     }
 
-    pub fn set_alike_limit(&self, limit: u32) -> Result<(), glib::Error> {
-        self.file.set_integer(GROUP, ALIKE_LIMIT, limit as i32);
+    pub fn set_alike_difference(&self, difference: u32) -> Result<(), glib::Error> {
+        self.file
+            .set_integer(GROUP, ALIKE_DIFFERENCE, difference as i32);
         self.save()
     }
 

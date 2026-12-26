@@ -663,9 +663,10 @@ toujours 5.
 - Ces étoiles sont dessinées par une rangée de cinq étincelles, pleines puis
   creuses. Les étoiles que vous donnez sont une rangée de cinq cœurs,
   au-dessus. Ils sont creux si vous n’en avez donné aucune.
-- Les photos d’un même album dont les images sont presque identiques forment
-  un groupe de **photos semblables**, et chacune indique combien elles sont
-  (`≈ 7`).
+- Les photos d’un même album prises à moins d’une minute l’une de l’autre,
+  et dont les images concordent à un petit déplacement près, forment un
+  groupe de **photos semblables**, et chacune indique combien elles sont (`≈
+  7`).
 - **Grouper les semblables**, au-dessus des photos, met les photos d’un
   groupe côte à côte dans un cadre de couleur qui dit combien elles sont. La
   meilleure vient en premier. Aucune autre photo n’est sur leur ligne. Rien
@@ -709,8 +710,9 @@ modèles que détient Ollama et qui peuvent regarder une image.
 
 - Seuls une légende vide et des mots-clés vides sont remplis : ce que vous
   avez tapé n’est jamais remplacé.
-- Les photos qui se ressemblent reçoivent une seule description, écrite pour
-  la plus nette.
+- Les photos dont l’image est presque la même reçoivent une seule
+  description, écrite pour la plus nette. C’est plus strict que pour les
+  photos semblables.
 - Le modèle ne peut employer que des mots de la liste d’Open Images :
   « belts » devient « belt », et un mot absent de la liste est écarté. Un
   mot sans traduction est montré en anglais.

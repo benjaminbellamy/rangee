@@ -608,8 +608,9 @@ with one another and given 1 to 5 stars, the best always 5.
 - These stars are drawn as a row of five sparkles, full then hollow. The
   stars you give are a row of five hearts above them. They are hollow when
   you gave none.
-- Photos of one album whose pictures nearly match form a group of
-  **look-alikes**, and each shows how many they are (`≈ 7`).
+- Photos of one album taken within a minute of each other, whose pictures
+  match but for a small move, form a group of **look-alikes**, and each
+  shows how many they are (`≈ 7`).
 - **Group look-alikes**, above the photos, puts the photos of a group side
   by side in a coloured frame that says how many they are. The best comes
   first. No other photo is on their line. Nothing is hidden: you see them
@@ -650,7 +651,8 @@ picture.
 
 - Only an empty caption and empty keywords are filled: what you typed is
   never replaced.
-- Photos that look alike get one description, written for the sharpest.
+- Photos that are nearly the same picture get one description, written for
+  the sharpest. This is stricter than for look-alikes.
 - The model may only use words of the list of Open Images: “belts” becomes
   “belt”, and a word that is not in the list is dropped. A word without a
   translation is shown in English.

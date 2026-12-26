@@ -2159,7 +2159,7 @@ msgstr ""
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr ""
 
-msgid "Once imported, a model writes a caption and keywords for photos that have none; look-alikes get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgid "Once imported, a model writes a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr ""
 
 msgid "Copy the chosen photos to the working drive and verify each copy"

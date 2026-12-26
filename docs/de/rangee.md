@@ -691,7 +691,9 @@ Was gemessen wurde, ist an zwei Stellen zu sehen:
   das Gesicht, wenn es eines gibt: wie scharf die Augen sind, wie offen sie
   sind, und das Lächeln.
 - **Qualität anzeigen**, über den Fotos, legt dasselbe über jedes Foto der
-  Liste. Kleine Fotos zeigen nur das Netz.
+  Liste. Kleine Fotos zeigen nur das Netz. Bei einem einzeln geöffneten
+  Foto, auch im Vollbild, steht es unten links, und Q blendet es ein oder
+  aus.
 
 Jeder Balken vergleicht das Foto mit seinem ganzen Album: leer beim
 schlechtesten, voll beim besten, und rot unter einem Viertel. Ein Balken ist

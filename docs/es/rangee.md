@@ -662,7 +662,9 @@ Lo que se ha medido se ve en dos sitios:
   tratan de la cara, cuando hay una: la nitidez de los ojos, lo abiertos que
   están y la sonrisa.
 - **Mostrar la calidad**, encima de las fotos, pone lo mismo sobre cada foto
-  de la lista. Las fotos pequeñas solo muestran la telaraña.
+  de la lista. Las fotos pequeñas solo muestran la telaraña. En una foto
+  abierta sola, también a pantalla completa, está abajo a la izquierda, y Q
+  lo muestra o lo oculta.
 
 Cada barra compara la foto con todo su álbum: vacía para la peor, llena para
 la mejor, y roja por debajo de un cuarto. Una barra no es una nota: en un

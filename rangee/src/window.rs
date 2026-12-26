@@ -429,6 +429,8 @@ gridview.photos > child:selected .thumb-frame.marked { outline: 4px dashed @erro
 image.badge { padding: 3px; -gtk-icon-size: 12px; }
 box.badge image { -gtk-icon-size: 12px; }
 .viewer { background-color: black; }
+.viewer-quality { margin: 12px; }
+.viewer-quality label { background-color: alpha(black, 0.6); color: white; padding: 4px 10px; }
 /* The photo alone. */
 .viewer.alone > .badge, .viewer.alone > button { opacity: 0; }
 .viewer.alone.rated > .badge.viewer-stars { opacity: 1; }
@@ -2611,6 +2613,8 @@ pub struct Ui {
     trash_button: gtk::Button,
     /// Says over the photo of the viewer that it is marked.
     viewer_mark: gtk::Label,
+    /// Holds what was measured of the photo of the viewer.
+    viewer_quality: gtk::Box,
     viewer_stars: gtk::Box,
     said: Said,
     own_stars: OwnStars,
@@ -4025,22 +4029,27 @@ struct GridQuality {
     curves: HashMap<(String, String), Rc<Curves>>,
 }
 
-/// The room the badges of a cell take above what is laid over its picture,
-/// and below it, where they are on two rows; the narrowest cell that shows
-/// the levels as bars beside the web; the lowest room that still shows the
-/// colours.
-const CELL_BADGES: f64 = 24.0;
-const CELL_STARS: f64 = 46.0;
+/// The room left free above and below what is drawn of the quality of a
+/// photo.
+type Margins = (f64, f64);
+/// In a cell, that of its badges, which are on two rows below.
+const CELL_MARGINS: Margins = (24.0, 46.0);
+/// Over the photo of the viewer, and how large it is drawn there.
+const VIEWER_MARGINS: Margins = (4.0, 6.0);
+const VIEWER_QUALITY: (i32, i32) = (330, 230);
+/// The narrowest room that shows the levels as bars beside the web, and the
+/// lowest that still shows the colours.
 const CELL_WITH_BARS: f64 = 220.0;
 const CELL_WITH_COLOURS: f64 = 100.0;
 /// Under this level a bar is red.
 const LOW_LEVEL: f64 = 0.25;
 
-/// Draws over the picture of a cell the web of its levels, each level as
-/// a bar where there is room, and its colours under them.
-fn draw_cell_quality(
+/// Draws over a photo the web of its levels, each level as a bar where
+/// there is room, and its colours under them.
+fn draw_quality(
     context: &gtk::cairo::Context,
     (width, height): (f64, f64),
+    (above, below): Margins,
     levels: &[Option<f64>; rangee_core::quality::LEVELS],
     curves: Option<&Curves>,
 ) {
@@ -4049,14 +4058,14 @@ fn draw_cell_quality(
     context.set_source_rgba(0.0, 0.0, 0.0, 0.6);
     context.rectangle(0.0, 0.0, width, height);
     let _ = context.fill();
-    let room = height - CELL_BADGES - CELL_STARS;
+    let room = height - above - below;
     let colours = match curves {
         Some(_) if room >= CELL_WITH_COLOURS => room / 4.0,
         _ => 0.0,
     };
     let upper = room - colours;
     let radius = (upper / 2.0 - 2.0).min(width / 5.0).max(1.0);
-    let down = CELL_BADGES + upper / 2.0;
+    let down = above + upper / 2.0;
     if width < CELL_WITH_BARS {
         draw_web(context, levels, (width / 2.0, down), radius, white);
     } else {
@@ -4069,7 +4078,7 @@ fn draw_cell_quality(
         let thick = (row * 0.35).max(2.0);
         context.set_font_size((row - 3.0).clamp(6.0, 10.0));
         for ((index, level), name) in levels.iter().enumerate().zip(level_names()) {
-            let top = CELL_BADGES + row * index as f64;
+            let top = above + row * index as f64;
             // A name too long for its room is cut, not written on the bar.
             let _ = context.save();
             context.rectangle(left, top, bar_left - left - 4.0, row);
@@ -4096,7 +4105,7 @@ fn draw_cell_quality(
     if let Some(curves) = curves
         && colours > 0.0
     {
-        curves.draw(context, (8.0, CELL_BADGES + upper), width - 16.0, colours);
+        curves.draw(context, (8.0, above + upper), width - 16.0, colours);
     }
 }
 
@@ -4982,8 +4991,45 @@ fn same_label(said: &[Annotations]) -> Option<Label> {
         .then_some(first)
 }
 
+/// Shows over a photo of the list what was measured of it, with its place
+/// among its look-alikes, or hides them.
+fn show_cell_quality(picture: &gtk::Picture, measured: &GridQuality, key: &(String, String)) {
+    if let Some(quality) = over_picture::<gtk::DrawingArea>(picture, "quality") {
+        quality.set_visible(measured.levels.contains_key(key));
+        quality.queue_draw();
+    }
+    let Some(group) = over_picture::<gtk::Box>(picture, "alike-group") else {
+        return;
+    };
+    // Just above the name while quality is shown, off its bars.
+    let (across, down, under) = if measured.shown {
+        (gtk::Align::Start, gtk::Align::End, 21)
+    } else {
+        (gtk::Align::End, gtk::Align::Center, 0)
+    };
+    group.set_halign(across);
+    group.set_valign(down);
+    group.set_margin_bottom(under);
+    if let Some(rank) = group.first_child().and_downcast::<gtk::Label>() {
+        show_rank(&rank, measured.ranks.get(key));
+    }
+}
+
+/// Says the place of a photo among its look-alikes, when it has some.
+fn show_rank(label: &gtk::Label, ranked: Option<&rangee_core::library_db::Ranked>) {
+    label.set_visible(ranked.is_some());
+    if let Some(ranked) = ranked {
+        label.set_text(&format!(
+            "#{}/{} · {:.0} %",
+            ranked.rank,
+            ranked.of,
+            ranked.score * 100.0
+        ));
+    }
+}
+
 /// What lies over the picture of a photo in its cell and has this class.
-fn over_picture(picture: &gtk::Picture, class: &str) -> Option<gtk::Box> {
+fn over_picture<W: IsA<gtk::Widget>>(picture: &gtk::Picture, class: &str) -> Option<W> {
     std::iter::successors(picture.next_sibling(), |widget| widget.next_sibling())
         .find(|widget| widget.has_css_class(class))
         .and_downcast()
@@ -5560,9 +5606,7 @@ fn photo_cells(
         picture: gtk::Picture,
         /// A play mark over the picture of a video.
         film: gtk::Image,
-        /// What was measured of the photo, laid over its picture.
-        quality: gtk::DrawingArea,
-        /// The part of the frame around photos that look alike.
+        /// The frame of a photo of a group that look alike.
         alike_frame: gtk::Box,
         formats: gtk::Label,
         /// A pin and a word: where the position comes from.
@@ -5573,10 +5617,6 @@ fn photo_cells(
         day: gtk::Label,
         /// Its stars, in the colour of its label.
         stars: gtk::Box,
-        /// Holds the two that follow, side by side.
-        group: gtk::Box,
-        /// Its place among the photos that look like it.
-        rank: gtk::Label,
         /// How many photos look like it, on a photo of such a group.
         alike: gtk::Button,
         note: gtk::Label,
@@ -5627,7 +5667,6 @@ fn photo_cells(
                 no_picture,
                 picture,
                 film,
-                quality,
                 alike_frame,
                 formats,
                 position,
@@ -5635,8 +5674,6 @@ fn photo_cells(
                 name,
                 day,
                 stars,
-                group,
-                rank,
                 alike,
                 note,
             },
@@ -5709,6 +5746,7 @@ fn photo_cells(
         frame.add_overlay(&film);
         // Under the badges, so that they stay readable.
         let quality = gtk::DrawingArea::new();
+        quality.add_css_class("quality");
         quality.set_can_target(false);
         let (drawn, small, measured) = (item.downgrade(), picture.downgrade(), measured.clone());
         quality.set_draw_func(move |_, context, width, height| {
@@ -5733,9 +5771,10 @@ fn photo_cells(
                     .insert(key.clone(), Rc::new(Curves::of(&texture)));
             }
             if let Some(levels) = measured.levels.get(&key) {
-                draw_cell_quality(
+                draw_quality(
                     context,
                     (f64::from(width), f64::from(height)),
+                    CELL_MARGINS,
                     levels,
                     measured.curves.get(&key).map(Rc::as_ref),
                 );
@@ -5806,6 +5845,7 @@ fn photo_cells(
         });
         let rank = badge(gtk::Align::Start, gtk::Align::Center);
         let group = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        group.add_css_class("alike-group");
         group.append(&rank);
         group.append(&alike);
         frame.add_overlay(&group);
@@ -6018,33 +6058,7 @@ fn photo_cells(
                 "Photos that look alike. Click to select them all, then C compares them",
             )));
         }
-        {
-            let measured = measured.borrow();
-            let key = picture_key(photo);
-            parts
-                .quality
-                .set_visible(measured.shown && measured.levels.contains_key(&key));
-            parts.quality.queue_draw();
-            let ranked = measured.ranks.get(&key).filter(|_| measured.shown);
-            parts.rank.set_visible(ranked.is_some());
-            // Just above the name while quality is shown, off its bars.
-            let (across, down, under) = if measured.shown {
-                (gtk::Align::Start, gtk::Align::End, 21)
-            } else {
-                (gtk::Align::End, gtk::Align::Center, 0)
-            };
-            parts.group.set_halign(across);
-            parts.group.set_valign(down);
-            parts.group.set_margin_bottom(under);
-            if let Some(ranked) = ranked {
-                parts.rank.set_text(&format!(
-                    "#{}/{} · {:.0} %",
-                    ranked.rank,
-                    ranked.of,
-                    ranked.score * 100.0
-                ));
-            }
-        }
+        show_cell_quality(&parts.picture, &measured.borrow(), &picture_key(photo));
         parts.formats.set_text(&photo.formats);
         let origin = match photo.position_origin {
             PositionOrigin::Borrowed => Some(tr("borrowed")),
@@ -6577,14 +6591,15 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             Message::QualityOnGridChosen,
         ),
     ];
-    for (tooltip, key, name, on, changed) in switches {
+    let [_, quality_check] = switches.map(|(tooltip, key, name, on, changed)| {
         let check = bar_check(&name, &tooltip, key, on);
         let sender = sender.clone();
         check.connect_toggled(move |check| post(&sender, changed(check.is_active())));
         seeing.append(&check);
         let letter = gdk::Key::from_name(key).expect("a letter");
-        pressed_by.push(ticked_by(letter, check));
-    }
+        pressed_by.push(ticked_by(letter, check.clone()));
+        check
+    });
     let filter_panel = FilterPanel::new(&sender);
     window.add_controller(filter_keys(
         pressed_by,
@@ -6881,6 +6896,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let pressed = sender.clone();
     viewer_keys.connect_key_pressed(move |_, key, _, _| {
         let message = match key {
+            // Its box is with the list, out of sight.
+            gdk::Key::q | gdk::Key::Q => {
+                quality_check.set_active(!quality_check.is_active());
+                return glib::Propagation::Stop;
+            }
             gdk::Key::Left => Message::ViewerMove(-1),
             gdk::Key::Right => Message::ViewerMove(1),
             gdk::Key::Escape => Message::CloseViewer,
@@ -6947,6 +6967,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let pressed_render = sender.clone();
     render_button.connect_clicked(move |_| post(&pressed_render, Message::RenderWithDarktable));
     viewer.add_overlay(&render_button);
+    // Over the photo of the viewer: what was measured of it, if asked.
+    let viewer_quality = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    viewer_quality.add_css_class("viewer-quality");
+    viewer_quality.set_halign(gtk::Align::Start);
+    viewer_quality.set_valign(gtk::Align::End);
+    viewer_quality.set_can_target(false);
+    viewer_quality.set_visible(false);
+    viewer.add_overlay(&viewer_quality);
     // Over the photo of the viewer while it is marked.
     let viewer_mark = gtk::Label::new(Some(&tr("Marked for the trash")));
     viewer_mark.add_css_class("viewer-mark");
@@ -8084,6 +8112,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         unmark_button,
         trash_button,
         viewer_mark,
+        viewer_quality,
         viewer_stars,
         said,
         own_stars,
@@ -8954,7 +8983,9 @@ impl Ui {
                 if let Err(error) = self.settings.set_quality_on_grid(shown) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
-                self.show_current();
+                // The page is not filled again: that would leave the photo
+                // looked at.
+                self.show_quality();
             }
             Message::KindsChosen(kinds) => {
                 if let Err(error) = self.settings.set_shown_kinds(kinds) {
@@ -11825,6 +11856,77 @@ impl Ui {
             }
         }
         *self.grid_quality.borrow_mut() = quality;
+    }
+
+    /// Shows on the photos listed, and on the one of the viewer, what was
+    /// measured of them, or hides it.
+    fn show_quality(&self) {
+        let rows = self.listed_rows();
+        let albums: HashSet<String> = rows
+            .iter()
+            .map(|row| row.borrow::<ListedPhoto>().photo.album.clone())
+            .collect();
+        self.fill_grid_quality(&albums.iter().map(String::as_str).collect());
+        let measured = self.grid_quality.borrow();
+        for (key, picture) in &self.pictures.borrow().shown {
+            if let Some(picture) = picture.upgrade() {
+                show_cell_quality(&picture, &measured, key);
+            }
+        }
+        drop(measured);
+        self.show_viewer_quality();
+    }
+
+    /// Shows over the photo of the viewer, the first selected, what was
+    /// measured of it, when that is asked for.
+    fn show_viewer_quality(&self) {
+        clear(&self.viewer_quality);
+        let key = selected_rows(&self.photo_selection)
+            .first()
+            .map(|row| picture_key(&row.borrow::<ListedPhoto>().photo));
+        let mut measured = self.grid_quality.borrow_mut();
+        let levels = key.and_then(|key| Some((measured.levels.get(&key).copied()?, key)));
+        self.viewer_quality.set_visible(levels.is_some());
+        let Some((levels, key)) = levels else {
+            return;
+        };
+        let rank = gtk::Label::new(None);
+        rank.set_halign(gtk::Align::Start);
+        show_rank(&rank, measured.ranks.get(&key));
+        self.viewer_quality.append(&rank);
+        // The colours are those of the small picture, as in the list.
+        if !measured.curves.contains_key(&key) {
+            let jpeg = self
+                .pictures
+                .borrow()
+                .jpegs
+                .get(&key.0)
+                .and_then(|album| album.get(&key.1))
+                .filter(|jpeg| !jpeg.is_empty())
+                .cloned();
+            match jpeg.map(|jpeg| gdk::Texture::from_bytes(&jpeg)) {
+                Some(Ok(texture)) => {
+                    let curves = Rc::new(Curves::of(&texture));
+                    measured.curves.insert(key.clone(), curves);
+                }
+                Some(Err(error)) => self.log_line(&format!("{}: {error}", key.1)),
+                None => {}
+            }
+        }
+        let curves = measured.curves.get(&key).cloned();
+        let drawn = gtk::DrawingArea::new();
+        drawn.set_content_width(VIEWER_QUALITY.0);
+        drawn.set_content_height(VIEWER_QUALITY.1);
+        drawn.set_draw_func(move |_, context, width, height| {
+            draw_quality(
+                context,
+                (f64::from(width), f64::from(height)),
+                VIEWER_MARGINS,
+                &levels,
+                curves.as_deref(),
+            );
+        });
+        self.viewer_quality.append(&drawn);
     }
 
     /// Where the photo stands among its look-alikes, if it has some.
@@ -15359,6 +15461,7 @@ impl Ui {
         );
         self.viewer_mark
             .set_visible(viewed.is_some_and(|row| row.borrow::<ListedPhoto>().photo.marked));
+        self.show_viewer_quality();
     }
 
     /// Marks the selected photos to be moved to the trash, or takes their

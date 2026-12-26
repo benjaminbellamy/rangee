@@ -676,7 +676,9 @@ Wat is gemeten, is op twee plaatsen te zien:
   balken gaan over het gezicht, als er een is: hoe scherp de ogen zijn, hoe
   open ze zijn, en de glimlach.
 - **Kwaliteit tonen**, boven de foto’s, legt hetzelfde over elke foto van de
-  lijst. Kleine foto’s tonen alleen het web.
+  lijst. Kleine foto’s tonen alleen het web. Bij een foto die alleen is
+  geopend, ook op het volledige scherm, staat het linksonder, en Q toont of
+  verbergt het.
 
 Elke balk vergelijkt de foto met het hele album: leeg voor de slechtste, vol
 voor de beste, en rood onder een kwart. Een balk is geen cijfer: in een

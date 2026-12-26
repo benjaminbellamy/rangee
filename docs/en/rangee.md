@@ -619,7 +619,8 @@ What was measured can be seen in two places:
   when there is one: how sharp the eyes are, how open they are, and the
   smile.
 - **Show quality**, above the photos, lays the same over each photo of the
-  list. Small photos only show the web.
+  list. Small photos only show the web. Over a photo opened alone, on the
+  whole screen too, it is at the bottom left, and Q shows or hides it.
 
 Each bar compares the photo with its whole album: empty for the lowest, full
 for the best, and red below a quarter. A bar is not a mark: in an album of

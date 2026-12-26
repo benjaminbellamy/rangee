@@ -677,7 +677,9 @@ Ce qui a été mesuré se voit à deux endroits :
   visage, quand il y en a un : la netteté des yeux, leur ouverture, et le
   sourire.
 - **Afficher la qualité**, au-dessus des photos, pose la même chose sur
-  chaque photo de la liste. Les petites photos ne montrent que la toile.
+  chaque photo de la liste. Les petites photos ne montrent que la toile. Sur
+  une photo ouverte seule, en plein écran aussi, c’est en bas à gauche, et Q
+  l’affiche ou le cache.
 
 Chaque barre compare la photo à tout son album : vide pour la moins bonne,
 pleine pour la meilleure, et rouge sous un quart. Une barre n’est pas une

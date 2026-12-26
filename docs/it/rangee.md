@@ -661,7 +661,9 @@ Ciò che è stato misurato si vede in due punti:
   volto, quando ce n'è uno: quanto sono nitidi gli occhi, quanto sono
   aperti, e il sorriso.
 - **Mostra la qualità**, sopra le foto, mette le stesse cose su ogni foto
-  dell'elenco. Le foto piccole mostrano solo la ragnatela.
+  dell'elenco. Le foto piccole mostrano solo la ragnatela. Su una foto
+  aperta da sola, anche a schermo intero, si trova in basso a sinistra, e Q
+  lo mostra o lo nasconde.
 
 Ogni barra confronta la foto con tutto il suo album: vuota per la peggiore,
 piena per la migliore, e rossa sotto un quarto. Una barra non è un voto: in

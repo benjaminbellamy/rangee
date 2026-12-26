@@ -1052,6 +1052,8 @@ nombre a un lugar o dibujar un mapa.
 - F11: la foto en toda la pantalla, y vuelta.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
+- V: fotos, vídeos o ambos. L: todas las fotos parecidas o solo la mejor. Q:
+  calidad o no. F: el filtro. Mayús+F: quitarlo.
 - C: comparar. A: analizar. E: versión siguiente de una foto editada.
 - Ctrl+D: revelar el archivo RAW de la foto seleccionada.
 - Izquierda, Derecha: foto anterior y siguiente. Esc: volver a la lista, o

@@ -1096,6 +1096,8 @@ zeichnen.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.
+- V: Fotos, Videos oder beides. L: alle ähnlichen Fotos oder nur das beste.
+  Q: Qualität oder nicht. F: der Filter. Umschalt+F: ihn löschen.
 - C: vergleichen. A: analysieren. E: nächste Version eines bearbeiteten
   Fotos.
 - Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.

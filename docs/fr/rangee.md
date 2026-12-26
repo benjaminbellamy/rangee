@@ -1071,6 +1071,9 @@ pour nommer un lieu ou dessiner une carte.
 - F11 : la photo sur tout l’écran, et retour.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
+- V : photos, vidéos ou les deux. L : toutes les photos semblables ou
+  seulement la meilleure. Q : qualité ou non. F : le filtre. Maj+F :
+  l’effacer.
 - C : comparer. A : analyser. E : version suivante d’une photo retouchée.
 - Ctrl+D : développer le fichier brut de la photo sélectionnée.
 - Gauche, Droite : photo précédente et suivante. Échap : retour à la liste, ou

@@ -70,24 +70,32 @@ pub fn dress_menu(button: &gtk::MenuButton, icon: &str, words: &str) {
     button.update_property(&[gtk::accessible::Property::Label(words)]);
 }
 
-/// A button that says which of its states it is in, and goes to the next at
-/// each press, after the last to the first. It is as wide as the longest, so
+/// A tooltip, with the key that does the same as the button: `key` as GTK
+/// writes them, such as `<Alt>Left`, shown as the keyboard names it.
+pub fn tooltip_with_key(tooltip: &str, key: &str) -> String {
+    let (key, held) = gtk::accelerator_parse(key).expect("a key GTK knows");
+    format!("{tooltip} ({})", gtk::accelerator_get_label(key, held))
+}
+
+/// A button that says which of its states it is in, by an icon and words,
+/// and goes to the next at each press, after the last to the first. It is as wide as the longest, so
 /// that nothing moves under the pointer.
 pub fn with_states(
-    names: Vec<String>,
+    states: Vec<(&str, String)>,
     now: usize,
     chosen: impl Fn(usize) + 'static,
 ) -> gtk::Button {
-    let words = gtk::Stack::new();
-    for (index, name) in names.iter().enumerate() {
-        words.add_named(&gtk::Label::new(Some(name)), Some(&index.to_string()));
+    let faces = gtk::Stack::new();
+    for (index, (icon, name)) in states.iter().enumerate() {
+        faces.add_named(&face(icon, name), Some(&index.to_string()));
     }
+    let names: Vec<String> = states.into_iter().map(|(_, name)| name).collect();
     let button = gtk::Button::new();
-    button.set_child(Some(&words));
+    button.set_child(Some(&faces));
     button.add_css_class("faced");
     let count = names.len();
     let show = move |button: &gtk::Button, state: usize| {
-        words.set_visible_child_name(&state.to_string());
+        faces.set_visible_child_name(&state.to_string());
         button.update_property(&[gtk::accessible::Property::Label(&names[state])]);
     };
     show(&button, now);

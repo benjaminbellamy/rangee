@@ -1056,6 +1056,8 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - F11: la foto a tutto schermo, e ritorno.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
+- V: foto, video o entrambi. L: tutte le foto simili o solo la migliore. Q:
+  qualità o no. F: il filtro. Maiusc+F: toglierlo.
 - C: confronta. A: analizza. E: versione successiva di una foto modificata.
 - Ctrl+D: sviluppa il file raw della foto selezionata.
 - Sinistra, Destra: foto precedente e successiva. Esc: torna all'elenco, o

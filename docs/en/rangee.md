@@ -994,6 +994,8 @@ map.
 - F11: the photo on the whole screen, and back.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
+- V: photos, videos or both. L: all look-alikes or the best only. Q: quality
+  or not. F: the filter. Shift+F: clear it.
 - C: compare. A: analyse. E: next version of an edited photo.
 - Ctrl+D: develop the raw file of the selected photo.
 - Left, Right: previous and next photo. Escape: back to the list, or

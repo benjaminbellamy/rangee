@@ -168,9 +168,10 @@ impl FilterPanel {
         let button = gtk::MenuButton::new();
         button_face::dress_menu(&button, "rangee-filter-symbolic", &tr("Filter"));
         button.set_always_show_arrow(true);
-        button.set_tooltip_text(Some(&tr(
+        let only = tr(
             "Show only some photos of this page, by rating, label, camera, lens, keyword or person",
-        )));
+        );
+        button.set_tooltip_text(Some(&button_face::tooltip_with_key(&only, "f")));
         let inside = gtk::Box::new(gtk::Orientation::Vertical, 8);
         inside.set_margin_top(6);
         inside.set_margin_bottom(6);
@@ -188,7 +189,8 @@ impl FilterPanel {
         button.set_popover(Some(&popover));
         let clear = gtk::Button::new();
         button_face::dress(&clear, "edit-clear-symbolic", &tr("Clear the filter"));
-        clear.set_tooltip_text(Some(&tr("Show every photo of this page again")));
+        let every = tr("Show every photo of this page again");
+        clear.set_tooltip_text(Some(&button_face::tooltip_with_key(&every, "<Shift>f")));
         clear.set_visible(false);
         let cleared = sender.clone();
         clear.connect_clicked(move |_| post(&cleared, Message::FilterChosen(Filter::default())));

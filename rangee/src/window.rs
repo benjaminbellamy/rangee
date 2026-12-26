@@ -1496,9 +1496,15 @@ fn album_holding(folders: &[AlbumTarget]) -> Option<&str> {
         .then_some(first)
 }
 
-/// A choice of what the page of photos shows: what it is about, its ways by
-/// their names, the place of the one chosen, and what choosing says.
-type View = (String, Vec<String>, usize, fn(usize) -> Message);
+/// A choice of what the page of photos shows: what it is about, its key, its
+/// ways by their icons and names, the place of the one chosen, and what choosing says.
+type View = (
+    String,
+    &'static str,
+    Vec<(&'static str, String)>,
+    usize,
+    fn(usize) -> Message,
+);
 
 /// The photos being dragged from the grid: for each, the path of its album
 /// and its name.
@@ -2737,6 +2743,44 @@ pub struct Ui {
     status: gtk::Label,
 
     state: RefCell<State>,
+}
+
+/// The keys of the buttons that choose which photos are shown, whatever has
+/// the focus but a field being typed in. A button that is not on the screen
+/// has no key.
+fn filter_keys(
+    pressed_by: Vec<(gdk::Key, gtk::Button)>,
+    filter: gtk::MenuButton,
+    clear: gtk::Button,
+) -> gtk::EventControllerKey {
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(move |keys, key, _, held| {
+        let window = keys.widget().and_downcast::<adw::ApplicationWindow>();
+        let busy = window.is_none_or(|window| {
+            window.visible_dialog().is_some()
+                || gtk::prelude::GtkWindowExt::focus(&window)
+                    .is_some_and(|focus| focus.is::<gtk::Editable>() || focus.is::<gtk::TextView>())
+        });
+        if busy || held.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK) {
+            return glib::Propagation::Proceed;
+        }
+        let key = key.to_lower();
+        if key == gdk::Key::f && filter.is_mapped() {
+            if !held.contains(gdk::ModifierType::SHIFT_MASK) {
+                filter.set_active(!filter.is_active());
+            } else if clear.is_mapped() {
+                clear.emit_clicked();
+            }
+            return glib::Propagation::Stop;
+        }
+        let button = pressed_by.iter().find(|(letter, _)| *letter == key);
+        let Some((_, button)) = button.filter(|(_, button)| button.is_mapped()) else {
+            return glib::Propagation::Proceed;
+        };
+        button.emit_clicked();
+        glib::Propagation::Stop
+    });
+    keys
 }
 
 fn icon_button(
@@ -5920,12 +5964,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         || Message::ToggleSidebar,
     );
     header.append(&sidebar_button);
-    let back = icon_button(&sender, "go-previous-symbolic", tr("Back"), || {
-        Message::Back
-    });
-    let forward = icon_button(&sender, "go-next-symbolic", tr("Forward"), || {
-        Message::Forward
-    });
+    let tooltip = button_face::tooltip_with_key(&tr("Back"), "<Alt>Left");
+    let back = icon_button(&sender, "go-previous-symbolic", tooltip, || Message::Back);
+    let tooltip = button_face::tooltip_with_key(&tr("Forward"), "<Alt>Right");
+    let forward = icon_button(&sender, "go-next-symbolic", tooltip, || Message::Forward);
     header.append(&back);
     header.append(&forward);
     header.append(&icon_button(
@@ -5947,9 +5989,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     prompt.set_margin_start(6);
     prompt.set_margin_end(6);
     prompt.set_placeholder_text(Some(&tr("Search an album or a date, or type a command")));
-    prompt.set_tooltip_text(Some(&tr(
-        "Type part of an album name or a date to go there, or a command, then press Enter",
-    )));
+    let how =
+        tr("Type part of an album name or a date to go there, or a command, then press Enter");
+    prompt.set_tooltip_text(Some(&button_face::tooltip_with_key(&how, "<Control>l")));
     header.append(&prompt);
     let suggestions = PlaceList::new(&sender, gtk::SelectionMode::Single);
     let suggestions_popover = popover_with(&suggestions.list);
@@ -6270,10 +6312,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let views: [View; 3] = [
         (
             tr("Show the photos, the videos or both"),
+            "v",
             vec![
-                tr("Photos and videos"),
-                tr("Photos only"),
-                tr("Videos only"),
+                ("rangee-photos-and-films-symbolic", tr("Photos and videos")),
+                ("image-x-generic-symbolic", tr("Photos only")),
+                ("video-x-generic-symbolic", tr("Videos only")),
             ],
             Kinds::ALL
                 .iter()
@@ -6283,25 +6326,42 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         (
             tr("Of the photos that look alike, show all or only the best"),
-            vec![tr("All look-alikes"), tr("Best of look-alikes")],
+            "l",
+            vec![
+                ("rangee-alike-all-symbolic", tr("All look-alikes")),
+                ("rangee-alike-best-symbolic", tr("Best of look-alikes")),
+            ],
             settings.fold_alike().into(),
             |chosen| Message::FoldAlikeChosen(chosen == 1),
         ),
         (
             tr("Show on each photo what was measured of it, and its place among its look-alikes"),
-            vec![tr("Quality hidden"), tr("Quality shown")],
+            "q",
+            vec![
+                ("rangee-quality-hidden-symbolic", tr("Quality hidden")),
+                ("rangee-quality-shown-symbolic", tr("Quality shown")),
+            ],
             settings.quality_on_grid().into(),
             |chosen| Message::QualityOnGridChosen(chosen == 1),
         ),
     ];
-    for (tooltip, names, now, chosen) in views {
+    // What each key presses, on the page of photos.
+    let mut pressed_by: Vec<(gdk::Key, gtk::Button)> = Vec::new();
+    for (tooltip, key, states, now, chosen) in views {
         let sender = sender.clone();
-        let button = button_face::with_states(names, now, move |now| post(&sender, chosen(now)));
+        let button = button_face::with_states(states, now, move |now| post(&sender, chosen(now)));
         let how = tr("Each press goes to the next choice");
+        let tooltip = button_face::tooltip_with_key(&tooltip, key);
         button.set_tooltip_text(Some(&format!("{tooltip}\n{how}")));
         seeing.append(&button);
+        pressed_by.push((gdk::Key::from_name(key).expect("a letter"), button));
     }
     let filter_panel = FilterPanel::new(&sender);
+    window.add_controller(filter_keys(
+        pressed_by,
+        filter_panel.button.clone(),
+        filter_panel.clear.clone(),
+    ));
     // Before it: the panel stays in place under the pointer when it shows.
     seeing.append(&filter_panel.clear);
     seeing.append(&filter_panel.button);

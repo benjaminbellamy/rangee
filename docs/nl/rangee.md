@@ -1072,6 +1072,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.
+- V: foto’s, video’s of beide. L: alle gelijkende foto’s of alleen de beste.
+  Q: kwaliteit of niet. F: het filter. Shift+F: het wissen.
 - C: vergelijken. A: analyseren. E: volgende versie van een bewerkte foto.
 - Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.
 - Links, Rechts: vorige en volgende foto. Esc: terug naar de lijst, of

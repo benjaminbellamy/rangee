@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- One photo in front of those it was chosen among. GTK fills shapes and
+     leaves lines out: every stroke is a shape. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M4 1h8v1.4H4zM2.8 3.6h10.4V5H2.8zM2.5 6.2h11a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V7.2a1 1 0 0 1 1-1zM8 7.4l-.9 2.2-2.4.2 1.8 1.5-.6 2.3L8 12.4l2.1 1.2-.6-2.3 1.8-1.5-2.4-.2z"/>
+</svg>

@@ -620,10 +620,11 @@ with one another and given 1 to 5 stars, the best always 5.
 
 What was measured can be seen in two places:
 
-- The **Quality** section of the right panel has a spider web and nine bars,
-  then a histogram of the colours. Three of the bars are about the face,
-  when there is one: how sharp the eyes are, how open they are, and the
-  smile.
+- The **Quality** section of the right panel has a spider web and eleven
+  bars, then a histogram of the colours. Three of the bars are about the
+  face, when there is one: how sharp the eyes are, how open they are, and
+  the smile. In a group, the most closed eyes count: one person looking down
+  is enough.
 - **Quality**, above the photos, lays the same over each photo of the list,
   with its colours under it. Each click, or Q, goes from nothing to the web,
   then to the bars, then to nothing again; its box shows which. Over a photo
@@ -632,6 +633,12 @@ What was measured can be seen in two places:
 Each bar compares the photo with its whole album: empty for the lowest, full
 for the best, and red below a quarter. A bar is not a mark: in an album of
 sharp photos, the least sharp still has an empty one.
+
+Two more bars are told by the photo at its full size and by the camera.
+**Little grain** looks at the smooth parts of the picture. It says nothing
+when the camera was asked to add grain, as on film. **Straight** says by how
+many degrees the camera leaned. Only some cameras write it, such as the
+Fujifilm X-T6. It is only shown, and never counts in the stars.
 
 A photo that has look-alikes also shows its rank among them: `#2/5 · 73 %`
 is the second best of five. The percentage tells how good it is next to

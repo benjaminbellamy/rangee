@@ -281,6 +281,66 @@ pub fn read_how_taken(path: &Path) -> io::Result<HowTaken> {
     })
 }
 
+/// The most degrees a photo leans by without meaning to. More is a choice,
+/// or a camera held upright.
+const MOST_LEAN: f64 = 10.0;
+
+/// What a Fujifilm camera writes of a photo in a part of its own.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub(crate) struct MakerNote {
+    /// How many degrees off level the camera was held, either way; 0 for
+    /// less than one.
+    pub leans: Option<f64>,
+    /// Whether the camera was asked to add grain, as on film.
+    pub grain_added: bool,
+}
+
+/// Reads that part; nothing is said by other cameras, nor by those of
+/// Fujifilm that lack a tag.
+pub(crate) fn read_maker_note(path: &Path) -> io::Result<MakerNote> {
+    let Some(exif) = read_exif(path)? else {
+        return Ok(MakerNote::default());
+    };
+    let note = exif.get_field(exif::Tag::MakerNote, exif::In::PRIMARY);
+    Ok(match note.map(|field| &field.value) {
+        Some(exif::Value::Undefined(note, _)) => fujifilm_note(note).unwrap_or_default(),
+        _ => MakerNote::default(),
+    })
+}
+
+/// The part as Fujifilm lays it out: its name, where its list of tags
+/// starts, then that list, the numbers with their lowest byte first and
+/// places counted from the start of the part. `None` for any other.
+fn fujifilm_note(note: &[u8]) -> Option<MakerNote> {
+    const NAME: &[u8] = b"FUJIFILM";
+    const GRAIN_EFFECT: u16 = 0x1047;
+    const ROLL_ANGLE: u16 = 0x144d;
+    let short = |at: usize| Some(u16::from_le_bytes(note.get(at..at + 2)?.try_into().ok()?));
+    let long = |at: usize| Some(i32::from_le_bytes(note.get(at..at + 4)?.try_into().ok()?));
+    if !note.starts_with(NAME) {
+        return None;
+    }
+    let list = usize::try_from(long(NAME.len())?).ok()?;
+    let mut said = MakerNote::default();
+    for entry in 0..usize::from(short(list)?) {
+        let at = list + 2 + 12 * entry;
+        let value = long(at + 8)?;
+        match short(at)? {
+            GRAIN_EFFECT => said.grain_added = value != 0,
+            // A fraction, kept elsewhere in the part.
+            ROLL_ANGLE => {
+                let place = usize::try_from(value).ok()?;
+                let (over, under) = (long(place)?, long(place + 4)?);
+                said.leans = (under != 0)
+                    .then(|| (f64::from(over) / f64::from(under)).abs())
+                    .filter(|leans| *leans <= MOST_LEAN);
+            }
+            _ => {}
+        }
+    }
+    Some(said)
+}
+
 /// How wide the sensor that took a photo is, in millimetres, from the focal
 /// length and the one a film camera would have needed; that of film when the
 /// file does not say.
@@ -656,6 +716,47 @@ mod tests {
         jpeg.extend_from_slice(&tiff);
         jpeg.extend_from_slice(&[0xFF, 0xD9]);
         jpeg
+    }
+
+    /// What a Fujifilm camera writes: whether it adds grain, and its lean in
+    /// tenths of a degree.
+    fn note_of(grain: i32, lean: i32) -> Vec<u8> {
+        let mut note = b"FUJIFILM\x0c\0\0\0\x02\0".to_vec();
+        for (tag, kind, value) in [(0x1047u16, 9u16, grain), (0x144d, 10, 42)] {
+            note.extend(tag.to_le_bytes());
+            note.extend(kind.to_le_bytes());
+            note.extend(1u32.to_le_bytes());
+            note.extend(value.to_le_bytes());
+        }
+        // What the list of tags ends with, then the fraction, at 42.
+        note.extend([0; 4]);
+        note.extend(lean.to_le_bytes());
+        note.extend(10i32.to_le_bytes());
+        note
+    }
+
+    #[test]
+    fn a_fujifilm_camera_says_how_it_was_held_and_whether_it_adds_grain() {
+        use exif::{Field, In, Tag, Value};
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.jpg");
+        let read = |note: Vec<u8>| {
+            let field = Field {
+                tag: Tag::MakerNote,
+                ifd_num: In::PRIMARY,
+                value: Value::Undefined(note, 0),
+            };
+            std::fs::write(&path, jpeg_with_fields(&[field])).unwrap();
+            read_maker_note(&path).unwrap()
+        };
+        let said = |leans, grain_added| MakerNote { leans, grain_added };
+        assert_eq!(read(note_of(0, -34)), said(Some(3.4), false));
+        assert_eq!(read(note_of(64, 0)), said(Some(0.0), true));
+        // Leaning on purpose, or held upright.
+        assert_eq!(read(note_of(0, 450)), said(None, false));
+        // Another maker, and a part cut short.
+        assert_eq!(read(b"Nikon something".to_vec()), MakerNote::default());
+        assert_eq!(read(note_of(64, 20)[..30].to_vec()), MakerNote::default());
     }
 
     #[test]

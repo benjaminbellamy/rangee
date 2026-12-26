@@ -662,6 +662,8 @@ mod tests {
             contrast: 0.0,
             fingerprint: [fingerprint; 32],
             face: None,
+            grain: None,
+            leans: None,
         }
     }
 

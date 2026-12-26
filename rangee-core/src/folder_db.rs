@@ -31,7 +31,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 19;
+const SCHEMA_VERSION: i64 = 20;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -95,7 +95,9 @@ CREATE TABLE IF NOT EXISTS measures (
     fingerprint    BLOB,
     eyes_sharpness REAL,
     eyes_open      REAL,
-    smile          REAL
+    smile          REAL,
+    grain          REAL,
+    leans          REAL
 );
 ";
 // What a model wrote in the caption and the keywords of each photo it was
@@ -362,7 +364,7 @@ fn take_worked_out(tx: &rusqlite::Transaction, db_path: &Path) -> Result<()> {
         "INSERT INTO measures
                  SELECT p.id, t.version, t.sharpness, t.sharpest_areas, t.blown, t.crushed,
                         t.brightness, t.contrast, t.fingerprint, t.eyes_sharpness, t.eyes_open,
-                        t.smile
+                        t.smile, t.grain, t.leans
                  FROM other.measures t {BOTH}
                  WHERE p.id NOT IN (SELECT photo_id FROM measures);
                  INSERT INTO described
@@ -467,9 +469,31 @@ pub(crate) fn signature_from(bytes: &[u8]) -> Option<Signature> {
     Some(signature)
 }
 
+/// The columns [`measures_of`] reads, of a table of measures called `m`.
+pub(crate) const MEASURED: &str = "m.sharpness, m.sharpest_areas, m.blown, m.crushed,
+    m.brightness, m.contrast, m.fingerprint, m.eyes_sharpness, m.eyes_open, m.smile, m.grain,
+    m.leans";
+
+/// The measures of a photo, kept in the columns of [`MEASURED`] from `first`
+/// on.
+pub(crate) fn measures_of(row: &rusqlite::Row, first: usize) -> rusqlite::Result<Measures> {
+    Ok(Measures {
+        sharpness: row.get(first)?,
+        sharpest_areas: row.get(first + 1)?,
+        blown: row.get(first + 2)?,
+        crushed: row.get(first + 3)?,
+        brightness: row.get(first + 4)?,
+        contrast: row.get(first + 5)?,
+        fingerprint: row.get(first + 6)?,
+        face: face_of(row, first + 7)?,
+        grain: row.get(first + 10)?,
+        leans: row.get(first + 11)?,
+    })
+}
+
 /// The measures of a face kept in three columns from `first` on, all set
 /// or none.
-pub(crate) fn face_of(row: &rusqlite::Row, first: usize) -> rusqlite::Result<Option<FaceMeasures>> {
+fn face_of(row: &rusqlite::Row, first: usize) -> rusqlite::Result<Option<FaceMeasures>> {
     let eyes_sharpness: Option<f64> = row.get(first)?;
     let eyes_open: Option<f64> = row.get(first + 1)?;
     let smile: Option<f64> = row.get(first + 2)?;
@@ -769,6 +793,27 @@ impl FolderDb {
             };
             conn.execute_batch(&format!(
                 "BEGIN; {columns} {LENS_LOOKED} PRAGMA user_version = 19; COMMIT;"
+            ))
+            .map_err(Error::db(&db_path))?
+        }
+        // Up to version 19, neither grain nor lean was measured.
+        if (1..=19).contains(&version) {
+            // Added only where they are missing, as above.
+            let held: i64 = conn
+                .query_row(
+                    "SELECT count(*) FROM pragma_table_info('measures') WHERE name = 'grain'",
+                    [],
+                    |row| row.get(0),
+                )
+                .map_err(Error::db(&db_path))?;
+            let columns = if held == 0 {
+                "ALTER TABLE measures ADD COLUMN grain REAL;
+                 ALTER TABLE measures ADD COLUMN leans REAL;"
+            } else {
+                ""
+            };
+            conn.execute_batch(&format!(
+                "BEGIN; {columns} PRAGMA user_version = 20; COMMIT;"
             ))
             .map_err(Error::db(&db_path))?
         }
@@ -1133,8 +1178,9 @@ impl FolderDb {
             .execute(
                 "INSERT OR REPLACE INTO measures
                      (photo_id, version, sharpness, sharpest_areas, blown, crushed,
-                      brightness, contrast, fingerprint, eyes_sharpness, eyes_open, smile)
-                 SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12
+                      brightness, contrast, fingerprint, eyes_sharpness, eyes_open, smile,
+                      grain, leans)
+                 SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14
                  FROM photos WHERE stem = ?1",
                 params![
                     stem,
@@ -1149,6 +1195,8 @@ impl FolderDb {
                     face.map(|face| face.eyes_sharpness),
                     face.map(|face| face.eyes_open),
                     face.map(|face| face.smile),
+                    measures.and_then(|m| m.grain),
+                    measures.and_then(|m| m.leans),
                 ],
             )
             .map_err(Error::db(&self.db_path))?;
@@ -1586,29 +1634,15 @@ impl FolderDb {
     /// What was measured of each photo that has measures, sorted by name.
     pub fn measures(&self) -> Result<Vec<(String, Measures)>> {
         self.conn
-            .prepare(
-                "SELECT p.stem, m.sharpness, m.sharpest_areas, m.blown, m.crushed,
-                        m.brightness, m.contrast, m.fingerprint,
-                        m.eyes_sharpness, m.eyes_open, m.smile
+            .prepare(&format!(
+                "SELECT p.stem, {MEASURED}
                  FROM measures m JOIN photos p ON p.id = m.photo_id
-                 WHERE m.version = ?1 AND m.fingerprint IS NOT NULL ORDER BY p.stem",
-            )
+                 WHERE m.version = ?1 AND m.fingerprint IS NOT NULL ORDER BY p.stem"
+            ))
             .and_then(|mut statement| {
                 statement
                     .query_map([quality::VERSION], |row| {
-                        Ok((
-                            row.get(0)?,
-                            Measures {
-                                sharpness: row.get(1)?,
-                                sharpest_areas: row.get(2)?,
-                                blown: row.get(3)?,
-                                crushed: row.get(4)?,
-                                brightness: row.get(5)?,
-                                contrast: row.get(6)?,
-                                fingerprint: row.get(7)?,
-                                face: face_of(row, 8)?,
-                            },
-                        ))
+                        Ok((row.get(0)?, measures_of(row, 1)?))
                     })
                     .and_then(|rows| rows.collect())
             })

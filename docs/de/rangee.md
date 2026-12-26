@@ -695,9 +695,10 @@ Sterne, das beste immer 5.
 Was gemessen wurde, ist an zwei Stellen zu sehen:
 
 - Der Abschnitt **Qualität** der rechten Seitenleiste hat ein Netzdiagramm
-  und neun Balken, dann ein Histogramm der Farben. Drei der Balken betreffen
+  und elf Balken, dann ein Histogramm der Farben. Drei der Balken betreffen
   das Gesicht, wenn es eines gibt: wie scharf die Augen sind, wie offen sie
-  sind, und das Lächeln.
+  sind, und das Lächeln. In einer Gruppe zählen die am weitesten
+  geschlossenen Augen: Eine Person, die nach unten schaut, genügt.
 - **Qualität**, über den Fotos, legt dasselbe über jedes Foto der Liste, mit
   seinen Farben darunter. Jeder Klick, oder Q, wechselt von nichts zum Netz,
   dann zu den Balken, dann wieder zu nichts; das Kästchen zeigt, was gilt.
@@ -707,6 +708,12 @@ Jeder Balken vergleicht das Foto mit seinem ganzen Album: leer beim
 schlechtesten, voll beim besten, und rot unter einem Viertel. Ein Balken ist
 keine Note: In einem Album voller scharfer Fotos hat das am wenigsten
 scharfe trotzdem einen leeren.
+
+Zwei weitere Balken stammen vom Foto in voller Größe und von der Kamera.
+**Wenig Korn** betrachtet die glatten Stellen des Bildes. Er sagt nichts,
+wenn die Kamera Korn hinzufügen sollte, wie bei einem Film. **Gerade** sagt,
+um wie viel Grad die Kamera geneigt war. Nur manche Kameras schreiben das,
+etwa die Fujifilm X-T6. Es wird nur gezeigt und zählt nie für die Sterne.
 
 Ein Foto mit ähnlichen Fotos zeigt auch seinen Rang unter ihnen: `#2/5 · 73 %` ist das zweitbeste von fünf. Der Prozentwert sagt, wie gut es nur neben
 diesen fünf ist, alle Messungen zusammengenommen.

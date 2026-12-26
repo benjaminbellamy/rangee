@@ -666,9 +666,10 @@ recibe 5.
 Lo que se ha medido se ve en dos sitios:
 
 - La sección **Calidad** del panel derecho tiene un gráfico de telaraña y
-  nueve barras, y luego un histograma de los colores. Tres de las barras
+  once barras, y luego un histograma de los colores. Tres de las barras
   tratan de la cara, cuando hay una: la nitidez de los ojos, lo abiertos que
-  están y la sonrisa.
+  están y la sonrisa. En un grupo cuentan los ojos más cerrados: basta con
+  que una persona mire hacia abajo.
 - **Calidad**, encima de las fotos, pone lo mismo sobre cada foto de la
   lista, con sus colores debajo. Cada clic, o Q, pasa de nada a la telaraña,
   luego a las barras y otra vez a nada; su casilla muestra cuál. En una foto
@@ -677,6 +678,12 @@ Lo que se ha medido se ve en dos sitios:
 Cada barra compara la foto con todo su álbum: vacía para la peor, llena para
 la mejor, y roja por debajo de un cuarto. Una barra no es una nota: en un
 álbum de fotos nítidas, la menos nítida tiene aun así una barra vacía.
+
+Otras dos barras salen de la foto a tamaño real y de la cámara. **Poco
+grano** mira las partes lisas de la imagen. No dice nada cuando la cámara
+debía añadir grano, como en una película. **Recta** dice cuántos grados se
+inclinaba la cámara. Solo algunas cámaras lo escriben, como la Fujifilm
+X-T6. Solo se muestra, y nunca cuenta en las estrellas.
 
 Una foto que tiene fotos parecidas muestra también su puesto entre ellas:
 `#2/5 · 73 %` es la segunda mejor de cinco. El porcentaje indica lo buena

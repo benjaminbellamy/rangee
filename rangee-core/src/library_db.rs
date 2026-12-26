@@ -13,9 +13,9 @@ use rusqlite::{Connection, OptionalExtension, ToSql, params};
 use crate::alike::{SAME_SERIES, Sketch, likeness, look_alike};
 use crate::brought_home::BroughtFiles;
 use crate::folder_db::{
-    AlbumState, FileRecord, FolderDb, PositionOrigin, RANGEE_DIR, SaidOfFace, TAKEN_AT_FORMAT,
-    face_of, file_stamp, has_folder_db, lens_columns, listed_exports, listed_files, read_state,
-    said_lens, signature_bytes, signature_from,
+    AlbumState, FileRecord, FolderDb, MEASURED, PositionOrigin, RANGEE_DIR, SaidOfFace,
+    TAKEN_AT_FORMAT, file_stamp, has_folder_db, lens_columns, listed_exports, listed_files,
+    measures_of, read_state, said_lens, signature_bytes, signature_from,
 };
 use crate::identity::Identity;
 use crate::lens_check::{self, Doubt, KnownLens, Look, Shot};
@@ -37,7 +37,7 @@ const DB_NAME: &str = "library.db";
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
-const SCHEMA_VERSION: i64 = 21;
+const SCHEMA_VERSION: i64 = 22;
 const DAY_FORMAT: &str = "%Y-%m-%d";
 /// How far from what is typed a setting may be and still be that number,
 /// as a part of it.
@@ -178,6 +178,8 @@ CREATE TABLE measures (
     eyes_sharpness REAL,
     eyes_open      REAL,
     smile          REAL,
+    grain          REAL,
+    leans          REAL,
     stars          INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (album_id, stem)
 );
@@ -749,13 +751,19 @@ impl Library {
                 ))
                 .map_err(Error::db(&db_path))?
             }
-            // Version 20 only lacked how well photos match: the next sync
-            // works it out.
-            20 => conn
-                .execute_batch(&format!(
-                    "BEGIN; {LIKENESS} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
+            // Version 20 lacked how well photos match, which the next sync
+            // works out, and version 21 their grain and their lean. What it
+            // holds stays: photos keep their stars until measured again.
+            20 | 21 => {
+                let likeness = if version == 20 { LIKENESS } else { "" };
+                conn.execute_batch(&format!(
+                    "BEGIN; {likeness}
+                     ALTER TABLE measures ADD COLUMN grain REAL;
+                     ALTER TABLE measures ADD COLUMN leans REAL;
+                     PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
-                .map_err(Error::db(&db_path))?,
+                .map_err(Error::db(&db_path))?
+            }
             SCHEMA_VERSION => {}
             found => {
                 return Err(Error::SchemaVersion {
@@ -2389,8 +2397,9 @@ impl Library {
             tx.execute(
                 "INSERT INTO measures
                      (album_id, stem, sharpness, sharpest_areas, blown, crushed,
-                      brightness, contrast, fingerprint, eyes_sharpness, eyes_open, smile)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+                      brightness, contrast, fingerprint, eyes_sharpness, eyes_open, smile,
+                      grain, leans)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
                 params![
                     album_id,
                     stem,
@@ -2404,6 +2413,8 @@ impl Library {
                     measures.face.map(|face| face.eyes_sharpness),
                     measures.face.map(|face| face.eyes_open),
                     measures.face.map(|face| face.smile),
+                    measures.grain,
+                    measures.leans,
                 ],
             )
             .map_err(Error::db(db_path))?;
@@ -2445,30 +2456,16 @@ impl Library {
         {
             let mut statement = self
                 .conn
-                .prepare(
-                    "SELECT m.album_id, m.stem, m.sharpness, m.sharpest_areas, m.blown,
-                            m.crushed, m.brightness, m.contrast, m.fingerprint,
-                            m.eyes_sharpness, m.eyes_open, m.smile
+                .prepare(&format!(
+                    "SELECT m.album_id, m.stem, {MEASURED}
                      FROM measures m JOIN albums a ON a.id = m.album_id
-                     WHERE a.path = ?1 ORDER BY m.stem",
-                )
+                     WHERE a.path = ?1 ORDER BY m.stem"
+                ))
                 .map_err(Error::db(db_path))?;
             for folder in &folders {
                 let rows = statement
                     .query_map([folder.relative_path()], |row| {
-                        Ok((
-                            (row.get(0)?, row.get(1)?),
-                            Measures {
-                                sharpness: row.get(2)?,
-                                sharpest_areas: row.get(3)?,
-                                blown: row.get(4)?,
-                                crushed: row.get(5)?,
-                                brightness: row.get(6)?,
-                                contrast: row.get(7)?,
-                                fingerprint: row.get(8)?,
-                                face: face_of(row, 9)?,
-                            },
-                        ))
+                        Ok(((row.get(0)?, row.get(1)?), measures_of(row, 2)?))
                     })
                     .map_err(Error::db(db_path))?;
                 for row in rows {
@@ -2672,32 +2669,16 @@ impl Library {
         let mut album = Vec::new();
         let mut statement = self
             .conn
-            .prepare(
-                "SELECT m.stem, m.sharpness, m.sharpest_areas, m.blown, m.crushed,
-                        m.brightness, m.contrast, m.fingerprint,
-                        m.eyes_sharpness, m.eyes_open, m.smile
+            .prepare(&format!(
+                "SELECT m.stem, {MEASURED}
                  FROM measures m JOIN albums a ON a.id = m.album_id
-                 WHERE a.path = ?1 ORDER BY m.stem",
-            )
+                 WHERE a.path = ?1 ORDER BY m.stem"
+            ))
             .map_err(Error::db(&self.db_path))?;
         for folder in &folders {
             let place = folder.relative_path();
             let rows = statement
-                .query_map([&place], |row| {
-                    Ok((
-                        row.get(0)?,
-                        Measures {
-                            sharpness: row.get(1)?,
-                            sharpest_areas: row.get(2)?,
-                            blown: row.get(3)?,
-                            crushed: row.get(4)?,
-                            brightness: row.get(5)?,
-                            contrast: row.get(6)?,
-                            fingerprint: row.get(7)?,
-                            face: face_of(row, 8)?,
-                        },
-                    ))
-                })
+                .query_map([&place], |row| Ok((row.get(0)?, measures_of(row, 1)?)))
                 .map_err(Error::db(&self.db_path))?;
             for row in rows {
                 let (stem, measures) = row.map_err(Error::db(&self.db_path))?;
@@ -2731,28 +2712,14 @@ impl Library {
     fn ranked_groups(&self, difference: u32) -> Result<Vec<Vec<Ranked>>> {
         let measured: HashMap<(String, String), Measures> = self
             .conn
-            .prepare(
-                "SELECT a.path, m.stem, m.sharpness, m.sharpest_areas, m.blown, m.crushed,
-                        m.brightness, m.contrast, m.fingerprint,
-                        m.eyes_sharpness, m.eyes_open, m.smile
-                 FROM measures m JOIN albums a ON a.id = m.album_id",
-            )
+            .prepare(&format!(
+                "SELECT a.path, m.stem, {MEASURED}
+                 FROM measures m JOIN albums a ON a.id = m.album_id"
+            ))
             .and_then(|mut statement| {
                 statement
                     .query_map([], |row| {
-                        Ok((
-                            (row.get(0)?, row.get(1)?),
-                            Measures {
-                                sharpness: row.get(2)?,
-                                sharpest_areas: row.get(3)?,
-                                blown: row.get(4)?,
-                                crushed: row.get(5)?,
-                                brightness: row.get(6)?,
-                                contrast: row.get(7)?,
-                                fingerprint: row.get(8)?,
-                                face: face_of(row, 9)?,
-                            },
-                        ))
+                        Ok(((row.get(0)?, row.get(1)?), measures_of(row, 2)?))
                     })
                     .and_then(|rows| rows.collect())
             })

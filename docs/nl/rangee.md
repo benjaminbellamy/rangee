@@ -678,9 +678,10 @@ de beste altijd 5.
 Wat is gemeten, is op twee plaatsen te zien:
 
 - De sectie **Kwaliteit** van het rechterpaneel heeft een spinnenwebdiagram
-  en negen balken, en daarna een histogram van de kleuren. Drie van de
-  balken gaan over het gezicht, als er een is: hoe scherp de ogen zijn, hoe
-  open ze zijn, en de glimlach.
+  en elf balken, en daarna een histogram van de kleuren. Drie van de balken
+  gaan over het gezicht, als er een is: hoe scherp de ogen zijn, hoe open ze
+  zijn, en de glimlach. In een groep tellen de meest gesloten ogen: één
+  persoon die naar beneden kijkt is genoeg.
 - **Kwaliteit**, boven de foto’s, legt hetzelfde over elke foto van de
   lijst, met de kleuren eronder. Elke klik, of Q, gaat van niets naar het
   web, dan naar de balken en dan weer naar niets; het vakje toont welke. Bij
@@ -690,6 +691,12 @@ Wat is gemeten, is op twee plaatsen te zien:
 Elke balk vergelijkt de foto met het hele album: leeg voor de slechtste, vol
 voor de beste, en rood onder een kwart. Een balk is geen cijfer: in een
 album met scherpe foto’s heeft de minst scherpe toch een lege balk.
+
+Nog twee balken komen van de foto op ware grootte en van de camera. **Weinig
+korrel** kijkt naar de gladde delen van de afbeelding. Hij zegt niets als de
+camera korrel moest toevoegen, zoals op film. **Recht** zegt hoeveel graden
+de camera scheef hing. Alleen sommige camera’s schrijven dat, zoals de
+Fujifilm X-T6. Het wordt alleen getoond en telt nooit mee in de sterren.
 
 Een foto met gelijkende foto’s toont ook de plaats daartussen: `#2/5 · 73 %`
 is de op een na beste van vijf. Het percentage zegt hoe goed de foto is

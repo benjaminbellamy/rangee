@@ -666,9 +666,10 @@ la migliore sempre 5.
 Ciò che è stato misurato si vede in due punti:
 
 - La sezione **Qualità** del pannello destro ha un grafico a ragnatela e
-  nove barre, poi un istogramma dei colori. Tre delle barre riguardano il
+  undici barre, poi un istogramma dei colori. Tre delle barre riguardano il
   volto, quando ce n'è uno: quanto sono nitidi gli occhi, quanto sono
-  aperti, e il sorriso.
+  aperti, e il sorriso. In un gruppo contano gli occhi più chiusi: basta una
+  persona che guarda in basso.
 - **Qualità**, sopra le foto, mette le stesse cose su ogni foto dell'elenco,
   con i suoi colori sotto. Ogni clic, o Q, passa da niente alla ragnatela,
   poi alle barre, poi di nuovo a niente; la sua casella mostra quale. Su una
@@ -677,6 +678,13 @@ Ciò che è stato misurato si vede in due punti:
 Ogni barra confronta la foto con tutto il suo album: vuota per la peggiore,
 piena per la migliore, e rossa sotto un quarto. Una barra non è un voto: in
 un album di foto nitide, la meno nitida ha comunque una barra vuota.
+
+Altre due barre vengono dalla foto a grandezza reale e dalla fotocamera.
+**Poca grana** guarda le parti lisce dell'immagine. Non dice nulla quando la
+fotocamera doveva aggiungere grana, come su pellicola. **Dritta** dice di
+quanti gradi era inclinata la fotocamera. Solo alcune fotocamere lo
+scrivono, come la Fujifilm X-T6. È solo mostrata, e non conta mai nelle
+stelle.
 
 Una foto che ha foto simili mostra anche il suo posto tra di esse: `#2/5 · 73 %` è la seconda migliore di cinque. La percentuale dice quanto vale solo
 accanto a quelle cinque, con tutte le misure insieme.

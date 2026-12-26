@@ -2610,6 +2610,8 @@ fn the_face_of_a_photo_is_measured_and_kept() {
             "ALTER TABLE measures DROP COLUMN eyes_sharpness;
              ALTER TABLE measures DROP COLUMN eyes_open;
              ALTER TABLE measures DROP COLUMN smile;
+             ALTER TABLE measures DROP COLUMN grain;
+             ALTER TABLE measures DROP COLUMN leans;
              UPDATE measures SET version = 1;
              PRAGMA user_version = 7;",
         )
@@ -2623,6 +2625,50 @@ fn the_face_of_a_photo_is_measured_and_kept() {
             .unwrap(),
         measured
     );
+}
+
+#[test]
+fn photos_keep_their_stars_until_their_grain_is_measured() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", checkers(20)),
+            ("DSCF0002.JPG", checkers(4)),
+        ],
+    );
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+    fill_measures(&album, &never(), &mut |_, _| {}).unwrap();
+    library.sync().unwrap();
+    let stars = library.automatic_stars().unwrap();
+    assert_eq!(stars.len(), 2);
+    drop(library);
+
+    // The album and the master as they were before grain and lean.
+    let columns = "ALTER TABLE measures DROP COLUMN grain;
+                   ALTER TABLE measures DROP COLUMN leans;";
+    for (database, older) in [
+        (
+            album.join(".rangee/folder.db"),
+            "UPDATE measures SET version = 4; PRAGMA user_version = 19;",
+        ),
+        (root.join(".rangee/library.db"), "PRAGMA user_version = 21;"),
+    ] {
+        rusqlite::Connection::open(database)
+            .unwrap()
+            .execute_batch(&format!("{columns} {older}"))
+            .unwrap();
+    }
+
+    let mut library = Library::open_or_create(&root).unwrap();
+    library.sync().unwrap();
+    assert_eq!(library.automatic_stars().unwrap(), stars);
+    assert_eq!(missing_measures(&album).unwrap(), 2);
+    fill_measures(&album, &never(), &mut |_, _| {}).unwrap();
+    library.sync().unwrap();
+    assert_eq!(library.automatic_stars().unwrap(), stars);
 }
 
 #[test]
@@ -4423,6 +4469,8 @@ fn tour_with_all_known(dir: &Path) -> (std::path::PathBuf, Library) {
                 contrast: 50.0,
                 fingerprint: [7; 32],
                 face: None,
+                grain: None,
+                leans: None,
             }),
         )
         .unwrap();

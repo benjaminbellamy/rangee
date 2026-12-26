@@ -679,10 +679,11 @@ toujours 5.
 
 Ce qui a été mesuré se voit à deux endroits :
 
-- La section **Qualité** du panneau de droite a une toile d’araignée et neuf
+- La section **Qualité** du panneau de droite a une toile d’araignée et onze
   barres, puis un histogramme des couleurs. Trois des barres concernent le
   visage, quand il y en a un : la netteté des yeux, leur ouverture, et le
-  sourire.
+  sourire. Dans un groupe, ce sont les yeux les plus fermés qui comptent :
+  une seule personne qui baisse les yeux suffit.
 - **Qualité**, au-dessus des photos, pose la même chose sur chaque photo de
   la liste, avec ses couleurs dessous. Chaque clic, ou Q, passe de rien à la
   toile, puis aux barres, puis de nouveau à rien ; sa case montre lequel.
@@ -692,6 +693,13 @@ Chaque barre compare la photo à tout son album : vide pour la moins bonne,
 pleine pour la meilleure, et rouge sous un quart. Une barre n’est pas une
 note : dans un album de photos nettes, la moins nette a quand même une barre
 vide.
+
+Deux autres barres viennent de la photo en taille réelle et de l’appareil.
+**Peu de grain** regarde les parties lisses de l’image. Elle ne dit rien
+quand l’appareil devait ajouter du grain, comme sur une pellicule.
+**Droite** dit de combien de degrés l’appareil penchait. Seuls certains
+appareils l’écrivent, comme le Fujifilm X-T6. Elle est seulement montrée, et
+ne compte jamais dans les étoiles.
 
 Une photo qui a des semblables montre aussi son rang parmi elles : `#2/5 · 73 %` est la deuxième sur cinq. Le pourcentage dit ce qu’elle vaut à côté de
 ces cinq-là seulement, toutes mesures réunies.

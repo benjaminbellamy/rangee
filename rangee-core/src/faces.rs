@@ -82,13 +82,24 @@ const USUAL_SHAPE: f64 = 1.32;
 const MOST_SHAPES: usize = 4;
 const LEAST_EYES: f64 = 12.0;
 
-/// What is measured of the main face of a photo.
+/// The eyes of a face other than the main one are judged when it is a clear
+/// one, or at least this wide, as a part of the longer side of the picture,
+/// with eyes that hold this much detail. Of any, this much of the far side
+/// must show next to the near one. On other faces, open eyes look closed.
+const LEAST_JUDGED_WIDTH: f64 = 0.028;
+const LEAST_JUDGED_SHARPNESS: f64 = 60.0;
+const LEAST_JUDGED_TURN: f64 = 0.3;
+
+/// What is measured of the main face of a photo, and of the eyes of the
+/// others.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct FaceMeasures {
     /// How much detail the eyes hold; the higher the sharper.
     pub eyes_sharpness: f64,
-    /// How open the less open eye is: the height of the eye over its
-    /// width. Below about 0.2, it is closed or looks down.
+    /// How open the eyes are of the person whose eyes are the most closed:
+    /// the height of an eye over its width, for the more open of the two,
+    /// since the far eye of a face half turned looks closed. Below about
+    /// 0.15, they are closed or look down.
     pub eyes_open: f64,
     /// The width of the mouth over the width of the face.
     pub smile: f64,
@@ -275,6 +286,16 @@ fn distance(a: (f32, f32), b: (f32, f32)) -> f64 {
     f64::from((a.0 - b.0).hypot(a.1 - b.1))
 }
 
+/// How far the nose is from the far side of a face, over how far it is from
+/// the near one: 1 for a face seen from the front, 0 from the side.
+fn shown_of_far_side(points: &[(f32, f32)]) -> f64 {
+    let (one, other) = (
+        distance(points[FACE_SIDES.0], points[NOSE]),
+        distance(points[FACE_SIDES.1], points[NOSE]),
+    );
+    one.min(other) / one.max(other)
+}
+
 /// How open an eye is, from the six points around it.
 fn eye_opening(points: &[(f32, f32)], eye: [usize; 6]) -> f64 {
     let at = |index: usize| points[eye[index]];
@@ -408,18 +429,30 @@ impl FaceFinder {
             }
             let eyes_sharpness = sharpness.iter().sum::<f64>() / sharpness.len() as f64;
             let face_width = distance(points[FACE_SIDES.0], points[FACE_SIDES.1]);
+            let clear = face_width / longer_side >= SMALLEST_CLEAR_FACE
+                && eyes_sharpness >= LEAST_CLEAR_SHARPNESS;
+            let eyes_open = eye_opening(&points, EYES[0]).max(eye_opening(&points, EYES[1]));
             // The main face is the largest of those the models are sure of.
-            if looked.main.is_none() {
-                looked.main = Some(FaceMeasures {
-                    eyes_sharpness,
-                    eyes_open: eye_opening(&points, EYES[0]).min(eye_opening(&points, EYES[1])),
-                    smile: (distance(points[MOUTH.0], points[MOUTH.1]) / face_width)
-                        .clamp(0.0, 1.0),
-                });
+            match &mut looked.main {
+                None => {
+                    looked.main = Some(FaceMeasures {
+                        eyes_sharpness,
+                        eyes_open,
+                        smile: (distance(points[MOUTH.0], points[MOUTH.1]) / face_width)
+                            .clamp(0.0, 1.0),
+                    });
+                }
+                Some(main) => {
+                    let sharp = face_width / longer_side >= LEAST_JUDGED_WIDTH
+                        && eyes_sharpness >= LEAST_JUDGED_SHARPNESS;
+                    let judged =
+                        (clear || sharp) && shown_of_far_side(&points) >= LEAST_JUDGED_TURN;
+                    if judged {
+                        main.eyes_open = main.eyes_open.min(eyes_open);
+                    }
+                }
             }
-            if face_width / longer_side >= SMALLEST_CLEAR_FACE
-                && eyes_sharpness >= LEAST_CLEAR_SHARPNESS
-            {
+            if clear {
                 let nose = points[NOSE];
                 looked.clear.push(ClearFace {
                     x: f64::from(nose.0) / f64::from(picture.width),
@@ -740,11 +773,14 @@ mod tests {
         let moved = face("DSCF3792.jpg");
         // Looking at the camera, sharp.
         let facing = face("DSCF3822.jpg");
-        // Sharp, with a wider mouth.
+        // Two women, sharp, with wider mouths; one laughs, her eyes half shut.
         let wide = face("DSCF3851.jpg");
 
         assert!(facing.eyes_open > 0.3, "{facing:?}");
-        assert!(wide.eyes_open > 0.2, "{wide:?}");
+        assert!(
+            wide.eyes_open > 0.15 && wide.eyes_open < facing.eyes_open,
+            "{wide:?} {facing:?}"
+        );
         assert!(moved.eyes_open < 0.2, "{moved:?}");
         assert!(
             facing.eyes_sharpness > 20.0 * moved.eyes_sharpness,

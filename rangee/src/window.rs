@@ -3822,19 +3822,19 @@ fn level_names() -> [String; rangee_core::quality::LEVELS] {
         tr("Shadows kept"),
         tr("Exposure"),
         tr("Contrast"),
+        tr("Little grain"),
+        tr("Straight"),
     ]
 }
 
 /// What was measured for each level, as written beside its bar; a dash
-/// where the photo has no face.
+/// where the photo has no face, or where nothing is known.
 fn level_values(
     measures: &rangee_core::quality::Measures,
 ) -> [String; rangee_core::quality::LEVELS] {
+    let or_dash = |value: Option<String>| value.unwrap_or_else(|| "—".to_string());
     let of_face = |value: fn(&rangee_core::faces::FaceMeasures) -> String| {
-        measures
-            .face
-            .as_ref()
-            .map_or_else(|| "—".to_string(), value)
+        or_dash(measures.face.as_ref().map(value))
     };
     [
         format!("{:.0}", measures.sharpness),
@@ -3846,6 +3846,8 @@ fn level_values(
         format!("{:.1} %", 100.0 - measures.crushed),
         format!("{:.0}", measures.brightness),
         format!("{:.0}", measures.contrast),
+        or_dash(measures.grain.map(|grain| format!("{grain:.1}"))),
+        or_dash(measures.leans.map(|leans| format!("{leans:.1}°"))),
     ]
 }
 
@@ -3875,7 +3877,7 @@ const WEB_HEIGHT: i32 = 170;
 /// How far aside a spoke points, of 1, for its name to be written beside
 /// it; the gap between a spoke and its name; and the smallest web drawn
 /// when the names are long.
-const WEB_SIDE: f64 = 0.3;
+const WEB_SIDE: f64 = 0.2;
 const WEB_GAP: f64 = 4.0;
 const WEB_SMALLEST: f64 = 30.0;
 const WEB_FONT: f64 = 10.0;
@@ -4098,7 +4100,7 @@ type Margins = (f64, f64);
 const CELL_MARGINS: Margins = (24.0, 46.0);
 /// Over the photo of the viewer, and how large it is drawn there.
 const VIEWER_MARGINS: Margins = (4.0, 6.0);
-const VIEWER_QUALITY: (i32, i32) = (330, 230);
+const VIEWER_QUALITY: (i32, i32) = (330, 270);
 /// The most a large photo of the grid has of it hidden by its quality.
 const LARGEST_QUALITY: (f64, f64) = (360.0, 310.0);
 /// The narrowest room that names the bars, and the lowest that still shows

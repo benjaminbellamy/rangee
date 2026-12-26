@@ -1364,6 +1364,12 @@ msgstr ""
 msgid "Contrast"
 msgstr ""
 
+msgid "Little grain"
+msgstr ""
+
+msgid "Straight"
+msgstr ""
+
 msgid "Not enough room, this much more is needed:"
 msgstr ""
 

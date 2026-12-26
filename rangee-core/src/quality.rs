@@ -12,7 +12,7 @@ use crate::faces::{FaceFinder, FaceMeasures};
 use crate::folder_db::{FileRecord, FolderDb};
 use crate::heif::Pixels;
 use crate::lens_check::Look;
-use crate::metadata::sensor_width;
+use crate::metadata::{read_maker_note, sensor_width};
 use crate::thumbs::{picture_stretched, picture_within};
 use crate::{Error, Result};
 
@@ -21,7 +21,7 @@ use crate::{Error, Result};
 const EDGE: u32 = 1920;
 /// Raised when the way photos are measured changes: what was measured
 /// before is then measured again.
-pub const VERSION: i64 = 4;
+pub const VERSION: i64 = 5;
 
 /// The side of the areas sharpness is looked for in, and how far apart
 /// they start.
@@ -33,6 +33,16 @@ const SHARPEST_SHARE: f64 = 0.05;
 /// Greys from this one up are blown, down to this one crushed.
 const BLOWN_FROM: u8 = 250;
 const CRUSHED_TO: u8 = 5;
+/// Grain is looked for in areas of this side, one in four, where nothing
+/// else shows: neither dark nor light, and whose squares of `GRAIN_CELL`
+/// are within `SMOOTH` greys of each other. The first quarter of them, from the
+/// smoothest, tells: the others may hold detail. Under `LEAST_SMOOTH` areas
+/// nothing is said.
+const GRAIN_AREA: usize = 32;
+const GRAIN_CELL: usize = 8;
+const SMOOTH: f64 = 6.0;
+const GRAIN_GREYS: std::ops::Range<f64> = 40.0..215.0;
+const LEAST_SMOOTH: usize = 10;
 /// The fingerprint tells the `FINGERPRINT_SIDE`² lowest frequencies of the
 /// picture reduced to a square of `FINGERPRINT_PICTURE` pixels.
 const FINGERPRINT_SIDE: usize = 16;
@@ -55,8 +65,13 @@ pub struct Measures {
     pub contrast: f64,
     /// 256 bits; pictures that look alike differ by few of them.
     pub fingerprint: [u8; 32],
-    /// What was measured of its main face, when one was found.
+    /// What was measured of its faces, when some were found.
     pub face: Option<FaceMeasures>,
+    /// How much grain its smooth areas show at full size; `None` when it
+    /// has too few, or when the camera was asked to add some.
+    pub grain: Option<f64>,
+    /// How many degrees it leans by, for a camera that writes it.
+    pub leans: Option<f64>,
 }
 
 /// How many bits two fingerprints differ by, from 0 to 256.
@@ -124,11 +139,14 @@ const CONTRAST_WEIGHT: f64 = 1.0;
 const EYES_SHARPNESS_WEIGHT: f64 = 4.0;
 const EYES_OPEN_WEIGHT: f64 = 4.0;
 const SMILE_WEIGHT: f64 = 2.0;
+const GRAIN_WEIGHT: f64 = 1.0;
+/// Shown only: a photo may lean on purpose.
+const STRAIGHT_WEIGHT: f64 = 0.0;
 /// The most stars a photo is given.
 const MOST_STARS: usize = 5;
 
 /// How many measures a photo is judged by.
-pub const LEVELS: usize = 9;
+pub const LEVELS: usize = 11;
 /// What each of them weighs in the score, in the order of [`levels`].
 const WEIGHTS: [f64; LEVELS] = [
     SHARPNESS_WEIGHT,
@@ -140,14 +158,17 @@ const WEIGHTS: [f64; LEVELS] = [
     CRUSHED_WEIGHT,
     BALANCE_WEIGHT,
     CONTRAST_WEIGHT,
+    GRAIN_WEIGHT,
+    STRAIGHT_WEIGHT,
 ];
 
 /// Where each measure of each photo of a group stands between the lowest
 /// and the highest of the group, from 0 (the worst) to 1 (the best): its
 /// sharpness, that of its sharpest areas, that of the eyes, the smile, how
 /// open the eyes are, how little is blown, how little is crushed, how close
-/// to mid grey it is, its contrast. A photo without a face has none of the
-/// three that are of the face.
+/// to mid grey it is, its contrast, how little grain it shows, how straight
+/// it is. A photo without a face has none of the three that are of the face,
+/// nor one whose grain or lean is not known the last two.
 pub fn levels(album: &[Measures]) -> Vec<[Option<f64>; LEVELS]> {
     // How far a photo is from mid grey counts against it.
     let balance = |measures: &Measures| -(measures.brightness - 128.0).abs();
@@ -162,6 +183,8 @@ pub fn levels(album: &[Measures]) -> Vec<[Option<f64>; LEVELS]> {
         Box::new(|m| Some(-m.crushed)),
         Box::new(move |m| Some(balance(m))),
         Box::new(|m| Some(m.contrast)),
+        Box::new(|m| m.grain.map(|grain| -grain)),
+        Box::new(|m| m.leans.map(|leans| -leans)),
     ];
     let mut levels = vec![[None; LEVELS]; album.len()];
     for (part, value) in parts.iter().enumerate() {
@@ -251,10 +274,68 @@ pub fn automatic_stars(album: &[Measures]) -> Vec<u8> {
         .collect()
 }
 
-/// Measures a picture, but for its face: see `FaceFinder`.
-pub fn measure(picture: &Pixels) -> std::result::Result<Measures, String> {
+/// How much grain the smooth areas of a picture show: how far each pixel is
+/// from what those around it tell, once slopes and curves are taken out
+/// (Immerkær's method). To be given at full size: a reduced one hides it.
+fn grain(picture: &Pixels) -> Option<f64> {
     let (width, height) = (picture.width as usize, picture.height as usize);
-    let grey: Vec<u8> = picture
+    let grey = grey_of(picture);
+    let across = GRAIN_AREA / GRAIN_CELL;
+    let mut found = Vec::new();
+    // A pixel short of the edges: each one is compared with its neighbours.
+    for top in (1..height.saturating_sub(GRAIN_AREA)).step_by(2 * GRAIN_AREA) {
+        for left in (1..width.saturating_sub(GRAIN_AREA)).step_by(2 * GRAIN_AREA) {
+            let mut cells = [0u32; (GRAIN_AREA / GRAIN_CELL).pow(2)];
+            let mut squares = 0i64;
+            for y in 0..GRAIN_AREA {
+                let row = (top + y) * width + left;
+                for x in 0..GRAIN_AREA {
+                    let at = row + x;
+                    let of = |place: usize| i64::from(grey[place]);
+                    let (above, below) = (at - width, at + width);
+                    let odd = of(above - 1) + of(above + 1) + of(below - 1) + of(below + 1)
+                        - 2 * (of(above) + of(below) + of(at - 1) + of(at + 1))
+                        + 4 * of(at);
+                    squares += odd * odd;
+                    cells[y / GRAIN_CELL * across + x / GRAIN_CELL] += u32::from(grey[at]);
+                }
+            }
+            let means = cells.map(|sum| f64::from(sum) / GRAIN_CELL.pow(2) as f64);
+            let darkest = means.into_iter().fold(f64::INFINITY, f64::min);
+            let lightest = means.into_iter().fold(f64::NEG_INFINITY, f64::max);
+            if GRAIN_GREYS.contains(&darkest)
+                && GRAIN_GREYS.contains(&lightest)
+                && lightest - darkest < SMOOTH
+            {
+                // 36 is the sum of the squares of what each pixel counts for.
+                let pixels = (GRAIN_AREA * GRAIN_AREA) as f64;
+                found.push((squares as f64 / pixels / 36.0).sqrt());
+            }
+        }
+    }
+    if found.len() < LEAST_SMOOTH {
+        return None;
+    }
+    found.sort_by(f64::total_cmp);
+    Some(found[found.len() / 4])
+}
+
+/// The grain of the photo in `path`, and by how much it leans: the two that
+/// are not measured on its reduced picture.
+fn grain_and_lean(path: &Path) -> Result<(Option<f64>, Option<f64>)> {
+    let note = read_maker_note(path).map_err(Error::io(path))?;
+    let grain = match note.grain_added {
+        // Chosen, not suffered; and the full size takes long to read.
+        true => None,
+        // As the lens made it: put right, a squeezed photo would have its
+        // grain smoothed.
+        false => picture_stretched(path, u32::MAX, 1.0)?.and_then(|picture| grain(&picture)),
+    };
+    Ok((grain, note.leans))
+}
+
+fn grey_of(picture: &Pixels) -> Vec<u8> {
+    picture
         .rgb
         .as_chunks::<3>()
         .0
@@ -264,7 +345,14 @@ pub fn measure(picture: &Pixels) -> std::result::Result<Measures, String> {
                 299 * u32::from(rgb[0]) + 587 * u32::from(rgb[1]) + 114 * u32::from(rgb[2]);
             ((weighted + 500) / 1000) as u8
         })
-        .collect();
+        .collect()
+}
+
+/// Measures a reduced picture, but for its faces: see `FaceFinder`. Its
+/// grain and its lean are told by its file: see `grain_and_lean`.
+pub fn measure(picture: &Pixels) -> std::result::Result<Measures, String> {
+    let (width, height) = (picture.width as usize, picture.height as usize);
+    let grey = grey_of(picture);
     if grey.is_empty() || grey.len() != width * height {
         return Err(format!(
             "{} pixels in a picture of {width} by {height}",
@@ -287,6 +375,8 @@ pub fn measure(picture: &Pixels) -> std::result::Result<Measures, String> {
         contrast: grey_variance.sqrt(),
         fingerprint: fingerprint(&grey, width, height)?,
         face: None,
+        grain: None,
+        leans: None,
     })
 }
 
@@ -531,6 +621,12 @@ pub fn fill_among(
                         reason,
                     })
             });
+            let read = read.and_then(|mut found| {
+                if let Some((Some(measures), _)) = &mut found {
+                    (measures.grain, measures.leans) = grain_and_lean(&path)?;
+                }
+                Ok(found)
+            });
             match read {
                 Ok(Some((measures, looked))) => {
                     measured = measures;
@@ -771,6 +867,8 @@ mod tests {
             contrast: 60.0,
             fingerprint: [0; 32],
             face: None,
+            grain: None,
+            leans: None,
         }
     }
 
@@ -882,6 +980,52 @@ mod tests {
         // Each is 10 from the next, the first 30 from the last.
         let prints = [print(30), print(0), print(20), print(10)];
         assert_eq!(alike_groups(&prints, 10), [vec![0, 1, 2, 3]]);
+    }
+
+    #[test]
+    fn grain_is_told_in_smooth_areas_and_not_from_what_the_photo_shows() {
+        // Noise that comes out the same each time, `strength` greys either
+        // way, over a slope.
+        let noisy = |strength: u32| {
+            picture(1200, 800, |x, y| {
+                let mixed = (x * 7919 + y * 104_729).wrapping_mul(2_654_435_761);
+                let noise = (mixed ^ (mixed >> 15)).wrapping_mul(2_246_822_519) >> 16;
+                (100 + x / 20 + noise % (2 * strength + 1) - strength) as u8
+            })
+        };
+        let (clean, some, more) = (grain(&noisy(0)), grain(&noisy(2)), grain(&noisy(6)));
+        assert!(clean.unwrap() < 0.4, "{clean:?}");
+        assert!(
+            some.unwrap() > 1.0 && more.unwrap() > 2.0 * some.unwrap(),
+            "{some:?} {more:?}"
+        );
+        // Detail everywhere, or a photo all white: nothing is said.
+        let busy = picture(
+            1200,
+            800,
+            |x, y| if (x / 9 + y / 9) % 2 == 0 { 60 } else { 200 },
+        );
+        assert_eq!(grain(&picture(1200, 800, |_, _| 255)), None);
+        assert_eq!(grain(&picture(20, 20, |_, _| 128)), None);
+        assert_eq!(grain(&busy), None);
+    }
+
+    #[test]
+    fn grain_lowers_the_score_and_a_lean_is_only_shown() {
+        let with = |grain: f64, leans: f64| Measures {
+            grain: Some(grain),
+            leans: Some(leans),
+            ..measures(100.0)
+        };
+        let album = [with(0.5, 0.0), with(2.0, 0.0), with(0.5, 4.0)];
+        let scored = scores(&album);
+        assert!(scored[1] < scored[0]);
+        assert_eq!(scored[2], scored[0]);
+        let placed = levels(&album);
+        assert_eq!([placed[0][9], placed[1][9]], [Some(1.0), Some(0.0)]);
+        assert_eq!([placed[0][10], placed[2][10]], [Some(1.0), Some(0.0)]);
+        // A camera that writes no lean: no level.
+        assert_eq!(levels(&[measures(1.0)])[0][9..], [None, None]);
     }
 
     #[test]

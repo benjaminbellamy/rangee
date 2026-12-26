@@ -1370,6 +1370,12 @@ msgstr "Belichting"
 msgid "Contrast"
 msgstr "Contrast"
 
+msgid "Little grain"
+msgstr "Weinig korrel"
+
+msgid "Straight"
+msgstr "Recht"
+
 msgid "Not enough room, this much more is needed:"
 msgstr "Niet genoeg ruimte, er is nog nodig:"
 

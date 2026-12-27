@@ -1121,6 +1121,24 @@ msgstr ""
 msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
 msgstr ""
 
+msgid "This computer"
+msgstr ""
+
+msgid "External disk"
+msgstr ""
+
+msgid "NAS"
+msgstr ""
+
+msgid "This folder is not there any more."
+msgstr ""
+
+msgid "Plug in this disk to see its photos."
+msgstr ""
+
+msgid "Connect this NAS to see its photos."
+msgstr ""
+
 msgid "Could not read a picture"
 msgstr ""
 
@@ -1400,13 +1418,19 @@ msgstr ""
 msgid "Nothing to bring"
 msgstr ""
 
-msgid "Active working drive"
+msgid "Active"
+msgstr ""
+
+msgid "Not found"
+msgstr ""
+
+msgid "Not plugged in"
 msgstr ""
 
 msgid "Not connected"
 msgstr ""
 
-msgid "Synced working drive"
+msgid "Synced copy"
 msgstr ""
 
 msgid "Working drive"
@@ -2264,6 +2288,9 @@ msgstr ""
 msgid "Connected:"
 msgstr ""
 
+msgid "Connected, but this folder is not there any more:"
+msgstr ""
+
 msgid "Could not connect"
 msgstr ""
 
@@ -2861,7 +2888,16 @@ msgstr ""
 msgid "Remove from this list"
 msgstr ""
 
+msgid "Connected, no rangée photos here"
+msgstr ""
+
+msgid "Turn on its switch to keep photos on it."
+msgstr ""
+
 msgid "Source drive"
+msgstr ""
+
+msgid "Connected"
 msgstr ""
 
 msgid "Eject"
@@ -2891,13 +2927,13 @@ msgstr ""
 msgid "Sharing place"
 msgstr ""
 
-msgid "Key saved"
+msgid "Reading…"
 msgstr ""
 
 msgid "No key saved yet"
 msgstr ""
 
-msgid "Reading…"
+msgid "Key saved"
 msgstr ""
 
 msgid "Open the settings of sharing"

@@ -120,6 +120,11 @@ collegate e il luogo di condivisione, una volta impostato.
 
 - **Scegli l'unità di lavoro** chiede una cartella. rangée vi crea una
   cartella nascosta `.rangee` e non cambia nient'altro di ciò che c'è già.
+- La scheda di un'unità dice prima che cos'è: **Questo computer**, **Disco
+  esterno** o **NAS**; poi il suo stato: attiva, copia sincronizzata, non
+  collegata, non connessa. Lo dice anche quando l'unità è assente, con che
+  cosa fare per vedere le sue foto. **Connessa, nessuna foto di rangée**
+  vuol dire che l'unità c'è, ma non contiene una libreria.
 - L'interruttore sulla scheda di un'unità ne fa l'**unità di lavoro
   attiva**, dove vanno le importazioni. Disattivarlo non cambia nulla
   sull'unità e non la espelle.
@@ -177,10 +182,10 @@ chiedere ogni sincronizzazione.
 - **Fai una copia sincronizzata…**, nella pagina iniziale, chiede una
   cartella vuota, poi quali album copiare. La cartella diventa una copia
   dell'unità di lavoro attiva, e la prima sincronizzazione parte subito.
-- La scheda di una copia si intitola **Unità di lavoro sincronizzata**. Dice
-  che cosa farebbe una sincronizzazione: file da portare, file da spostare
-  nel cestino, cose dette delle foto da riportare; oppure che è uguale
-  all'unità di lavoro attiva.
+- La scheda di una copia porta la dicitura **Copia sincronizzata**. Dice che
+  cosa farebbe una sincronizzazione: file da portare, file da spostare nel
+  cestino, cose dette delle foto da riportare; oppure che è uguale all'unità
+  di lavoro attiva.
 - **Sincronizzazione**, su quella scheda, avvia una sincronizzazione. Gira
   come un'attività, mostra l'avanzamento e si può fermare; il resto viene
   fatto la volta dopo.

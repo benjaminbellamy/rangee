@@ -127,6 +127,12 @@ eingerichtet ist.
 - **Arbeitslaufwerk wählen** fragt nach einem Ordner. rangée legt darin
   einen versteckten Ordner `.rangee` an und ändert sonst nichts, was
   bereits dort ist.
+- Die Karte eines Laufwerks sagt zuerst, was es ist: **Dieser Computer**,
+  **Externe Festplatte** oder **NAS**; dann seinen Zustand: aktiv,
+  synchronisierte Kopie, nicht angeschlossen, nicht verbunden. Das sagt sie
+  auch, wenn das Laufwerk fehlt, und was zu tun ist, um seine Fotos zu
+  sehen. **Verbunden, keine Fotos von rangée** heißt: Das Laufwerk ist da,
+  enthält aber keine Bibliothek.
 - Der Schalter auf der Karte eines Laufwerks macht es zum **aktiven
   Arbeitslaufwerk**, auf das importiert wird. Ihn auszuschalten ändert
   nichts auf dem Laufwerk und wirft es nicht aus.
@@ -189,10 +195,10 @@ stoßen jede Synchronisierung an.
   leeren Ordner und dann, welche Alben kopiert werden. Der Ordner wird zu
   einer Kopie des aktiven Arbeitslaufwerks, und die erste Synchronisierung
   beginnt sofort.
-- Die Karte einer Kopie heißt **Synchronisiertes Arbeitslaufwerk**. Sie
-  sagt, was eine Synchronisierung täte: Dateien zu übertragen, Dateien in
-  den Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass
-  sie dem aktiven Arbeitslaufwerk gleicht.
+- Auf der Karte einer Kopie steht **Synchronisierte Kopie**. Sie sagt, was
+  eine Synchronisierung täte: Dateien zu übertragen, Dateien in den
+  Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass sie
+  dem aktiven Arbeitslaufwerk gleicht.
 - **Synchronisierung** auf dieser Karte startet eine Synchronisierung. Sie
   läuft als Aufgabe, zeigt ihren Fortschritt und lässt sich anhalten; der
   Rest folgt beim nächsten Mal.

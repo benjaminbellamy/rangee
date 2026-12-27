@@ -1127,6 +1127,24 @@ msgstr "Verifica la unidad de vez en cuando: cada archivo se lee de nuevo y se c
 msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
 msgstr "Esta es una carpeta de red: es más lenta, y sus bases de datos pueden dañarse si la conexión se corta mientras rangée escribe."
 
+msgid "This computer"
+msgstr "Este ordenador"
+
+msgid "External disk"
+msgstr "Disco externo"
+
+msgid "NAS"
+msgstr "NAS"
+
+msgid "This folder is not there any more."
+msgstr "Esta carpeta ya no está."
+
+msgid "Plug in this disk to see its photos."
+msgstr "Enchufa este disco para ver sus fotos."
+
+msgid "Connect this NAS to see its photos."
+msgstr "Conecta este NAS para ver sus fotos."
+
 msgid "Could not read a picture"
 msgstr "No se pudo leer una imagen"
 
@@ -1406,14 +1424,20 @@ msgstr "archivos que difieren y se dejan como están"
 msgid "Nothing to bring"
 msgstr "Nada que traer"
 
-msgid "Active working drive"
-msgstr "Unidad de trabajo activa"
+msgid "Active"
+msgstr "Activa"
+
+msgid "Not found"
+msgstr "No encontrada"
+
+msgid "Not plugged in"
+msgstr "Sin enchufar"
 
 msgid "Not connected"
 msgstr "No conectada"
 
-msgid "Synced working drive"
-msgstr "Unidad de trabajo sincronizada"
+msgid "Synced copy"
+msgstr "Copia sincronizada"
 
 msgid "Working drive"
 msgstr "Unidad de trabajo"
@@ -2270,6 +2294,9 @@ msgstr "no es una carpeta de red que rangée pueda conectar"
 msgid "Connected:"
 msgstr "Conectado:"
 
+msgid "Connected, but this folder is not there any more:"
+msgstr "Conectado, pero esta carpeta ya no está:"
+
 msgid "Could not connect"
 msgstr "No se pudo conectar"
 
@@ -2867,8 +2894,17 @@ msgstr "Dejar de trabajar en ella"
 msgid "Remove from this list"
 msgstr "Quitar de esta lista"
 
+msgid "Connected, no rangée photos here"
+msgstr "Conectada, sin fotos de rangée"
+
+msgid "Turn on its switch to keep photos on it."
+msgstr "Activa su interruptor para guardar fotos en ella."
+
 msgid "Source drive"
 msgstr "Unidad de origen"
+
+msgid "Connected"
+msgstr "Conectada"
 
 msgid "Eject"
 msgstr "Expulsar"
@@ -2897,14 +2933,14 @@ msgstr "Elegir el aspecto y el comportamiento de rangée"
 msgid "Sharing place"
 msgstr "Lugar donde se comparte"
 
-msgid "Key saved"
-msgstr "Clave guardada"
+msgid "Reading…"
+msgstr "Leyendo…"
 
 msgid "No key saved yet"
 msgstr "Aún no hay ninguna clave guardada"
 
-msgid "Reading…"
-msgstr "Leyendo…"
+msgid "Key saved"
+msgstr "Clave guardada"
 
 msgid "Open the settings of sharing"
 msgstr "Abrir la configuración para compartir"

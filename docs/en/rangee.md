@@ -116,6 +116,11 @@ the sharing place once one is set.
 
 - **Choose the working drive** asks for a folder. rangée creates a hidden
   `.rangee` folder in it and changes nothing else that is already there.
+- A drive's card says first what it is: **This computer**, **External disk**
+  or **NAS**; then its state: active, synced copy, not plugged in, not
+  connected. It says so when the drive is away too, with what to do to see
+  its photos. **Connected, no rangée photos here** means that the drive is
+  there, but holds no library.
 - The switch on a drive's card makes it the **active working drive**, where
   imports go. Turning it off changes nothing on the drive and does not
   eject it.
@@ -169,9 +174,9 @@ first. Nothing moves between the two by itself: you ask for each sync.
 - **Make a synced copy…**, on the home page, asks for an empty folder, then
   which albums to copy. The folder becomes a copy of the active working
   drive, and the first sync starts at once.
-- The card of a copy is titled **Synced working drive**. It tells what a
-  sync would do: files to bring, files to move to the trash, things said of
-  photos to carry; or that it is the same as the active working drive.
+- The card of a copy says **Synced copy**. It tells what a sync would do:
+  files to bring, files to move to the trash, things said of photos to
+  carry; or that it is the same as the active working drive.
 - **Sync**, on that card, starts a sync. It runs as a task, shows its
   progress and can be stopped; what is left is done the next time.
 

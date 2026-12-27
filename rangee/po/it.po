@@ -1127,6 +1127,24 @@ msgstr "Verificare l'unità di tanto in tanto: ogni file viene riletto e confron
 msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
 msgstr "Questa è una cartella di rete: è più lenta, e i suoi database possono danneggiarsi se la connessione cade mentre rangée scrive."
 
+msgid "This computer"
+msgstr "Questo computer"
+
+msgid "External disk"
+msgstr "Disco esterno"
+
+msgid "NAS"
+msgstr "NAS"
+
+msgid "This folder is not there any more."
+msgstr "Questa cartella non c'è più."
+
+msgid "Plug in this disk to see its photos."
+msgstr "Collega questo disco per vedere le sue foto."
+
+msgid "Connect this NAS to see its photos."
+msgstr "Connetti questo NAS per vedere le sue foto."
+
 msgid "Could not read a picture"
 msgstr "Impossibile leggere un'immagine"
 
@@ -1406,14 +1424,20 @@ msgstr "file che differiscono e restano come sono"
 msgid "Nothing to bring"
 msgstr "Niente da portare"
 
-msgid "Active working drive"
-msgstr "Unità di lavoro attiva"
+msgid "Active"
+msgstr "Attiva"
+
+msgid "Not found"
+msgstr "Non trovata"
+
+msgid "Not plugged in"
+msgstr "Non collegata"
 
 msgid "Not connected"
 msgstr "Non connessa"
 
-msgid "Synced working drive"
-msgstr "Unità di lavoro sincronizzata"
+msgid "Synced copy"
+msgstr "Copia sincronizzata"
 
 msgid "Working drive"
 msgstr "Unità di lavoro"
@@ -2270,6 +2294,9 @@ msgstr "non è una cartella di rete che rangée può connettere"
 msgid "Connected:"
 msgstr "Connessione riuscita:"
 
+msgid "Connected, but this folder is not there any more:"
+msgstr "Connesso, ma questa cartella non c'è più:"
+
 msgid "Could not connect"
 msgstr "Impossibile connettersi"
 
@@ -2867,8 +2894,17 @@ msgstr "Smetti di lavorarci"
 msgid "Remove from this list"
 msgstr "Rimuovi da questo elenco"
 
+msgid "Connected, no rangée photos here"
+msgstr "Connessa, nessuna foto di rangée"
+
+msgid "Turn on its switch to keep photos on it."
+msgstr "Attiva il suo interruttore per tenerci delle foto."
+
 msgid "Source drive"
 msgstr "Unità sorgente"
+
+msgid "Connected"
+msgstr "Connessa"
 
 msgid "Eject"
 msgstr "Espelli"
@@ -2897,14 +2933,14 @@ msgstr "Sceglie l'aspetto e il comportamento di rangée"
 msgid "Sharing place"
 msgstr "Luogo di condivisione"
 
-msgid "Key saved"
-msgstr "Chiave salvata"
+msgid "Reading…"
+msgstr "Lettura…"
 
 msgid "No key saved yet"
 msgstr "Ancora nessuna chiave salvata"
 
-msgid "Reading…"
-msgstr "Lettura…"
+msgid "Key saved"
+msgstr "Chiave salvata"
 
 msgid "Open the settings of sharing"
 msgstr "Apre le impostazioni di condivisione"

@@ -18,6 +18,7 @@ use rangee_core::choose::{Chosen, ToHold};
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
+use rangee_core::disk::DiskKind;
 use rangee_core::filter::{Filter, Told, one_case};
 use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
@@ -375,6 +376,11 @@ button.card-press:hover { background-color: alpha(currentColor, 0.04); }
 .card.source { border-top: 6px solid @blue_3; }
 .card.away { border-top: 6px solid alpha(currentColor, 0.15); }
 .card.publishing { border-top: 6px solid @green_4; }
+.home-tile.missing { background-color: alpha(currentColor, 0.04); }
+/* A drive that is away is faded, but not what it is nor what to do. */
+.card.away button.card-press:disabled, .card.away button.card-press:disabled label:not(.dim-label) { filter: none; color: inherit; opacity: 1; }
+.card.away .home-tile > * { opacity: 0.45; }
+.card.away .home-tile.missing > * { opacity: 1; }
 .home-tile.empty { background-color: alpha(currentColor, 0.06); }
 .navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
 .navigation-sidebar > row { min-height: 28px; padding-top: 0; padding-bottom: 0; }
@@ -713,23 +719,51 @@ fn remote_warning() -> String {
     )
 }
 
-/// The icon of a working drive: a disk when it is on a volume of its own
-/// (an external disk), a folder when it is a folder of the computer, and a
-/// network icon when it is reached through the network. A drive that is not
-/// connected cannot be asked, and is shown as a disk.
-fn drive_icon(root: &Path, connected: bool) -> &'static str {
-    if !connected {
-        "drive-harddisk-symbolic"
-    } else if is_remote(root) {
-        "rangee-network-drive-symbolic"
-    } else if gio::File::for_path(root)
-        .find_enclosing_mount(gio::Cancellable::NONE)
-        .is_ok()
+/// What kind of drive a working drive is, connected or not: one that is away
+/// is told by what was kept of it, or by where the system puts such drives.
+fn drive_kind(root: &Path) -> DiskKind {
+    if network_address(root).is_some() {
+        return DiskKind::Network;
+    }
+    if let Ok(disk) = rangee_core::disk::disk_of(root) {
+        return disk.kind;
+    }
+    if ["/run/media", "/media"]
+        .iter()
+        .any(|of| root.starts_with(of))
     {
-        "drive-harddisk-symbolic"
-    } else {
-        // The computer's own disk is not a volume the system lists.
-        "folder-symbolic"
+        return DiskKind::External;
+    }
+    match kept::drive(&kept::drives_folder(), &root.display().to_string()) {
+        Ok(Some(seen)) => seen.disk.kind,
+        // Nothing tells: a folder like any other.
+        _ => DiskKind::Internal,
+    }
+}
+
+fn drive_icon(kind: DiskKind) -> &'static str {
+    match kind {
+        DiskKind::Internal => "computer-symbolic",
+        DiskKind::External => "drive-harddisk-symbolic",
+        DiskKind::Network => "rangee-network-drive-symbolic",
+    }
+}
+
+/// What a drive is, as the title of its card.
+fn drive_title(kind: DiskKind) -> String {
+    match kind {
+        DiskKind::Internal => tr("This computer"),
+        DiskKind::External => tr("External disk"),
+        DiskKind::Network => tr("NAS"),
+    }
+}
+
+/// What to do to see the photos of a drive that is away.
+fn away_hint(kind: DiskKind) -> String {
+    match kind {
+        DiskKind::Internal => tr("This folder is not there any more."),
+        DiskKind::External => tr("Plug in this disk to see its photos."),
+        DiskKind::Network => tr("Connect this NAS to see its photos."),
     }
 }
 
@@ -1055,8 +1089,12 @@ type ItemAction = (String, fn(PathBuf) -> Message);
 struct HomeItem<'a> {
     root: &'a Path,
     icon: &'static str,
-    /// Its last line: what it is, or what it holds.
+    /// What it is, whether it is connected or not.
+    title: String,
+    /// Its state, under the title.
     status: String,
+    /// What to do to see its photos, when they cannot be.
+    hint: Option<String>,
     /// Whether its previews, dates and room are to be read.
     glanced: bool,
     connected: bool,
@@ -3707,6 +3745,35 @@ fn how_long(seconds: u64) -> String {
     }
 }
 
+/// What a card shows when it has no pictures: a large icon of what the drive
+/// is, and what to do to see its photos. As large as the four pictures.
+fn away_tiles(icon: &str, hint: &str) -> gtk::Grid {
+    let picture = gtk::Image::from_icon_name(icon);
+    picture.set_pixel_size(TILE_SIZE * 3 / 4);
+    picture.add_css_class("dim-label");
+    let words = gtk::Label::new(Some(hint));
+    words.set_wrap(true);
+    words.set_justify(gtk::Justification::Center);
+    let both = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    both.set_valign(gtk::Align::Center);
+    both.set_margin_start(CARD_PADDING);
+    both.set_margin_end(CARD_PADDING);
+    both.append(&picture);
+    both.append(&words);
+    let whole = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    whole.add_css_class("home-tile");
+    whole.add_css_class("missing");
+    whole.set_size_request(2 * TILE_SIZE + TILE_GAP, 2 * TILE_SIZE + TILE_GAP);
+    both.set_vexpand(true);
+    whole.append(&both);
+    whole.set_hexpand(true);
+    // Said, or it would take what its content asks for: the room left below.
+    whole.set_vexpand(false);
+    let tiles = gtk::Grid::new();
+    tiles.attach(&whole, 0, 0, 1, 1);
+    tiles
+}
+
 /// The network address of a folder the system reaches through a Windows
 /// share, read from its path: the system names such a folder after the
 /// server and the share, and cannot tell the address itself while the share
@@ -4433,13 +4500,18 @@ fn to_bring_lines(new: usize, changed: usize) -> Vec<String> {
     lines
 }
 
-fn drive_status(active: bool, connected: bool, synced: bool) -> String {
+/// The state of a drive, under its title.
+fn drive_status(kind: DiskKind, active: bool, connected: bool, synced: bool) -> String {
     if active {
-        tr("Active working drive")
+        tr("Active")
     } else if !connected {
-        tr("Not connected")
+        match kind {
+            DiskKind::Internal => tr("Not found"),
+            DiskKind::External => tr("Not plugged in"),
+            DiskKind::Network => tr("Not connected"),
+        }
     } else if synced {
-        tr("Synced working drive")
+        tr("Synced copy")
     } else {
         tr("Working drive")
     }
@@ -8946,7 +9018,13 @@ impl Ui {
                         Some(&asking),
                         gio::Cancellable::NONE,
                         move |result| {
-                            let result = result.map_err(|error| error.to_string());
+                            let result = match result {
+                                // Something else connected it meanwhile.
+                                Err(error) if error.matches(gio::IOErrorEnum::AlreadyMounted) => {
+                                    Ok(())
+                                }
+                                other => other.map_err(|error| error.to_string()),
+                            };
                             post(&sender, Message::DriveConnected(root, result));
                         },
                     );
@@ -8960,7 +9038,15 @@ impl Ui {
             // The drive then shows as connected by itself: the system tells
             // of every drive that appears.
             Message::DriveConnected(root, result) => match result {
-                Ok(()) => self.say(&format!("{} {}", tr("Connected:"), root.display())),
+                Ok(()) => {
+                    let said = match root.is_dir() {
+                        true => tr("Connected:"),
+                        false => tr("Connected, but this folder is not there any more:"),
+                    };
+                    self.say(&format!("{said} {}", root.display()));
+                    self.volumes_changed();
+                    self.show_current();
+                }
                 Err(error) => self.say(&format!("{}: {error}", tr("Could not connect"))),
             },
             Message::RemoveDrive(root) => {
@@ -12709,6 +12795,15 @@ impl Ui {
             }
         }
 
+        // The folders used before that are there without a library: those of
+        // the network, or of this computer, are no volume listed above.
+        let recents = self.settings.recent_drives();
+        for root in &recents {
+            if !others.contains(root) && root.is_dir() && !Library::exists(root) {
+                others.push(root.clone());
+            }
+        }
+
         let open = self.library_root();
         if open.as_ref().is_some_and(|root| !root.is_dir()) {
             self.state.borrow_mut().library = None;
@@ -12718,7 +12813,7 @@ impl Ui {
             let mut state = self.state.borrow_mut();
             state.cards = cards.clone();
             state.libraries = libraries.clone();
-            state.other_drives = known_drives(others, &self.settings.recent_drives());
+            state.other_drives = known_drives(others, &recents);
         }
         if self.library_root().is_none() {
             let choice = drive_to_open(
@@ -14408,8 +14503,8 @@ impl Ui {
                     state.glances.get(root),
                     Some(Ok(glance)) if glance.library.as_deref() == active_library
                 );
-            let status = drive_status(open.as_ref() == Some(root), connected, synced);
             let active = open.as_ref() == Some(root);
+            let kind = drive_kind(root);
             // A network folder that is not connected can be: a disk that is
             // unplugged cannot.
             let reachable = !connected && network_address(root).is_some();
@@ -14461,8 +14556,10 @@ impl Ui {
             menu.push((tr("Remove from this list"), Message::RemoveDrive));
             drives.push(HomeItem {
                 root,
-                icon: drive_icon(root, connected),
-                status,
+                icon: drive_icon(kind),
+                title: drive_title(kind),
+                status: drive_status(kind, active, connected, synced),
+                hint: (!connected).then(|| away_hint(kind)),
                 glanced: connected,
                 connected,
                 synced: synced && !active,
@@ -14486,12 +14583,13 @@ impl Ui {
             });
         }
         for root in &state.other_drives {
+            let kind = drive_kind(root);
             drives.push(HomeItem {
                 root,
-                icon: drive_icon(root, true),
-                // A drive like the others, only not in use: nothing is wrong
-                // with it, so nothing more is said.
-                status: tr("Working drive"),
+                icon: drive_icon(kind),
+                title: drive_title(kind),
+                status: tr("Connected, no rangée photos here"),
+                hint: Some(tr("Turn on its switch to keep photos on it.")),
                 glanced: false,
                 connected: true,
                 synced: false,
@@ -14505,6 +14603,7 @@ impl Ui {
                         menu.push((bring_label(), Message::BringFrom));
                         menu.push((empty_label(), Message::EmptyForTrip));
                     }
+                    menu.push((tr("Remove from this list"), Message::RemoveDrive));
                     menu
                 },
                 buttons: vec![(
@@ -14530,7 +14629,9 @@ impl Ui {
             .map(|root| HomeItem {
                 root,
                 icon: "media-flash-symbolic",
-                status: tr("Source drive"),
+                title: tr("Source drive"),
+                status: tr("Connected"),
+                hint: None,
                 glanced: true,
                 connected: true,
                 synced: false,
@@ -14559,7 +14660,9 @@ impl Ui {
         cards.extend(phones.iter().map(|name| HomeItem {
             root: name,
             icon: "phone-symbolic",
-            status: tr("Phone or camera by USB"),
+            title: tr("Phone or camera by USB"),
+            status: tr("Connected"),
+            hint: None,
             glanced: false,
             connected: true,
             synced: false,
@@ -14626,13 +14729,14 @@ impl Ui {
                     &kept
                 }
             };
-            let tiles = self.cover_tiles(
-                match glance {
-                    Some(Ok(glance)) => &glance.covers,
-                    _ => covers,
-                },
-                &root.display().to_string(),
-            );
+            let covers = match glance {
+                Some(Ok(glance)) => &glance.covers,
+                _ => covers,
+            };
+            let tiles = match &item.hint {
+                Some(hint) if covers.is_empty() => away_tiles(item.icon, hint),
+                _ => self.cover_tiles(covers, &root.display().to_string()),
+            };
             let card = self.home_card(item, glance, &tiles);
             pictures.push(tiles);
             card.set_hexpand(true);
@@ -14669,6 +14773,7 @@ impl Ui {
         let count = wall.observe_children().n_items();
         if let [tiles] = &pictures[..]
             && count == 1
+            && tiles.observe_children().n_items() == 4
         {
             in_a_row(tiles);
         }
@@ -14798,9 +14903,18 @@ impl Ui {
         ] {
             margin(&words, CARD_PADDING);
         }
-        let kind = card_line(&tr("Sharing place"), Some("heading"));
-        kind.set_margin_bottom(6);
-        words.append(&kind);
+        words.append(&card_line(&tr("Sharing place"), Some("heading")));
+        let state = card_line(
+            &match held {
+                Some(Ok(_)) => tr("Connected"),
+                Some(Err(_)) => tr("Not connected"),
+                None if key_saved => tr("Reading…"),
+                None => tr("No key saved yet"),
+            },
+            None,
+        );
+        state.set_margin_bottom(6);
+        words.append(&state);
         let covers = held
             .and_then(|held| held.as_ref().ok())
             .map(immich_covers)
@@ -15003,7 +15117,8 @@ impl Ui {
         tiles
     }
 
-    /// The card of a drive or of a source, with its pictures.
+    /// The card of a drive or of a source, with its pictures: four of them,
+    /// or what stands in their place.
     fn home_card(
         &self,
         item: HomeItem,
@@ -15039,9 +15154,13 @@ impl Ui {
             margin(&words, CARD_PADDING);
         }
         words.set_margin_bottom(0);
-        let kind = card_line(&item.status, Some("heading"));
-        kind.set_margin_bottom(6);
-        words.append(&kind);
+        words.append(&card_line(&item.title, Some("heading")));
+        let state = card_line(&item.status, None);
+        state.set_margin_bottom(6);
+        if matches!(item.corner, Some(Corner::Active(true))) {
+            state.add_css_class("accent");
+        }
+        words.append(&state);
         words.append(tiles);
         name.set_margin_top(6);
         name.set_margin_bottom(8);
@@ -15071,6 +15190,12 @@ impl Ui {
             Some(Err(error)) => words.append(&card_line(error, Some("error"))),
             None if item.glanced => words.append(&card_line(&tr("Reading…"), None)),
             None => {}
+        }
+        // Without pictures, it is written in their place.
+        if let Some(hint) = &item.hint
+            && tiles.observe_children().n_items() == 4
+        {
+            words.append(&card_line(hint, None));
         }
         if let Some((_, health, worries)) = self
             .state
@@ -15143,7 +15268,8 @@ impl Ui {
             Some(Corner::Source) => whole.add_css_class("source"),
             None => whole.add_css_class("away"),
         }
-        press.set_sensitive(item.connected);
+        // Pressing a network folder connects it.
+        press.set_sensitive(item.connected || matches!(item.pressed, Message::ConnectDrive(_)));
         let path = item.root.display().to_string();
         press.set_tooltip_text(Some(&if item.connected {
             path
@@ -19988,11 +20114,24 @@ mod tests {
     }
 
     #[test]
-    fn a_connected_drive_of_the_active_library_is_a_synced_working_drive() {
-        assert_eq!(drive_status(true, true, false), "Active working drive");
-        assert_eq!(drive_status(false, true, true), "Synced working drive");
-        assert_eq!(drive_status(false, true, false), "Working drive");
-        assert_eq!(drive_status(false, false, false), "Not connected");
+    fn the_state_of_a_drive_is_told_by_what_it_is() {
+        let status =
+            |active, connected, synced| drive_status(DiskKind::External, active, connected, synced);
+        assert_eq!(status(true, true, false), "Active");
+        assert_eq!(status(false, true, true), "Synced copy");
+        assert_eq!(status(false, true, false), "Working drive");
+        assert_eq!(status(false, false, false), "Not plugged in");
+        let nas = drive_status(DiskKind::Network, false, false, false);
+        assert_eq!(nas, "Not connected");
+    }
+
+    #[test]
+    fn a_drive_that_is_away_still_tells_what_it_is() {
+        let kind = |path: &str| drive_kind(Path::new(path));
+        let share = "/run/user/1/gvfs/smb-share:server=nas.invalid,share=public/Photos";
+        assert_eq!(kind(share), DiskKind::Network);
+        assert_eq!(kind("/run/media/nobody/Away"), DiskKind::External);
+        assert_eq!(kind("/nowhere/Pictures"), DiskKind::Internal);
     }
 
     #[test]

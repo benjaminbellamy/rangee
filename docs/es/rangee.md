@@ -119,6 +119,11 @@ conectados, y el lugar donde se comparte una vez configurado.
 
 - **Elegir la unidad de trabajo** pide una carpeta. rangée crea en ella una
   carpeta oculta `.rangee` y no cambia nada más de lo que ya hay allí.
+- La tarjeta de una unidad dice primero qué es: **Este ordenador**, **Disco
+  externo** o **NAS**; luego su estado: activa, copia sincronizada, sin
+  enchufar, no conectada. Lo dice también cuando la unidad no está, con lo
+  que hay que hacer para ver sus fotos. **Conectada, sin fotos de rangée**
+  quiere decir que la unidad está ahí, pero no contiene ninguna biblioteca.
 - El interruptor de la ficha de una unidad la convierte en la **unidad de
   trabajo activa**, a la que van las importaciones. Desactivarlo no cambia
   nada en la unidad y no la expulsa.
@@ -177,9 +182,9 @@ sincronización.
   carpeta vacía y luego qué álbumes copiar. La carpeta pasa a ser una copia
   de la unidad de trabajo activa, y la primera sincronización empieza
   enseguida.
-- La tarjeta de una copia se titula **Unidad de trabajo sincronizada**. Dice
-  lo que haría una sincronización: archivos por traer, archivos por mover a
-  la papelera, cosas dichas de las fotos por llevar; o que es igual que la
+- La tarjeta de una copia lleva la mención **Copia sincronizada**. Dice lo
+  que haría una sincronización: archivos por traer, archivos por mover a la
+  papelera, cosas dichas de las fotos por llevar; o que es igual que la
   unidad de trabajo activa.
 - **Sincronización**, en esa ficha, inicia una sincronización. Funciona
   como una tarea, muestra su avance y se puede detener; lo que queda se

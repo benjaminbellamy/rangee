@@ -122,6 +122,12 @@ et le lieu de partage une fois qu’il est réglé.
 
 - **Choisir le disque de travail** demande un dossier. rangée y crée un
   dossier caché `.rangee` et ne change rien d’autre à ce qui s’y trouve déjà.
+- La carte d’un disque dit d’abord ce qu’il est : **Cet ordinateur**,
+  **Disque externe** ou **NAS** ; puis son état : actif, copie synchronisée,
+  non branché, non connecté. Elle le dit aussi quand le disque est absent,
+  avec ce qu’il faut faire pour voir ses photos. **Connecté, sans photos de
+  rangée** veut dire que le disque est là, mais ne contient pas de
+  photothèque.
 - L’interrupteur de la carte d’un disque en fait le **disque de travail
   actif**, celui où vont les imports. L’éteindre ne change rien sur le disque
   et ne l’éjecte pas.
@@ -181,10 +187,10 @@ vous demandez chaque synchronisation.
 - **Faire une copie synchronisée…**, sur la page d’accueil, demande un
   dossier vide, puis quels albums copier. Le dossier devient une copie du
   disque de travail actif, et la première synchronisation commence aussitôt.
-- La carte d’une copie s’intitule **Disque de travail synchronisé**. Elle dit
-  ce qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à
-  la corbeille, choses dites des photos à reporter ; ou qu’elle est identique
-  au disque de travail actif.
+- La carte d’une copie porte la mention **Copie synchronisée**. Elle dit ce
+  qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à
+  la corbeille, choses dites des photos à reporter ; ou qu’elle est
+  identique au disque de travail actif.
 - **Synchronisation**, sur cette carte, lance une synchronisation. Elle
   tourne comme une tâche, montre son avancement et peut être arrêtée ; le
   reste est fait la fois suivante.

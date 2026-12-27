@@ -120,6 +120,12 @@ en de plaats om te delen zodra er een is ingesteld.
 
 - **De werkschijf kiezen** vraagt om een map. rangée maakt er een verborgen
   map `.rangee` in aan en wijzigt verder niets van wat er al staat.
+- De kaart van een schijf zegt eerst wat ze is: **Deze computer**, **Externe
+  schijf** of **NAS**; daarna haar toestand: actief, gesynchroniseerde
+  kopie, niet aangesloten, niet verbonden. Dat zegt ze ook als de schijf er
+  niet is, met wat u moet doen om haar foto’s te zien. **Verbonden, geen
+  foto’s van rangée** betekent dat de schijf er is, maar geen bibliotheek
+  bevat.
 - De schakelaar op de kaart van een schijf maakt er de **actieve
   werkschijf** van, waar imports naartoe gaan. Uitzetten verandert niets op
   de schijf en werpt die niet uit.
@@ -180,7 +186,7 @@ elke synchronisatie.
 - **Gesynchroniseerde kopie maken…**, op de startpagina, vraagt om een lege
   map en daarna welke albums te kopiëren. De map wordt een kopie van de
   actieve werkschijf, en de eerste synchronisatie begint meteen.
-- De kaart van een kopie heet **Gesynchroniseerde werkschijf**. Ze zegt wat
+- Op de kaart van een kopie staat **Gesynchroniseerde kopie**. Ze zegt wat
   een synchronisatie zou doen: bestanden over te brengen, bestanden naar de
   prullenbak te verplaatsen, dingen over foto’s gezegd om over te nemen; of
   dat ze gelijk is aan de actieve werkschijf.

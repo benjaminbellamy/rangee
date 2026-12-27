@@ -1127,6 +1127,24 @@ msgstr "Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en met 
 msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
 msgstr "Dit is een netwerkmap: die is trager, en de databases erin kunnen beschadigd raken als de verbinding wegvalt terwijl rangée schrijft."
 
+msgid "This computer"
+msgstr "Deze computer"
+
+msgid "External disk"
+msgstr "Externe schijf"
+
+msgid "NAS"
+msgstr "NAS"
+
+msgid "This folder is not there any more."
+msgstr "Deze map is er niet meer."
+
+msgid "Plug in this disk to see its photos."
+msgstr "Sluit deze schijf aan om haar foto’s te zien."
+
+msgid "Connect this NAS to see its photos."
+msgstr "Maak verbinding met deze NAS om de foto’s te zien."
+
 msgid "Could not read a picture"
 msgstr "Kon een afbeelding niet lezen"
 
@@ -1406,14 +1424,20 @@ msgstr "bestanden die verschillen en met rust worden gelaten"
 msgid "Nothing to bring"
 msgstr "Niets over te brengen"
 
-msgid "Active working drive"
-msgstr "Actieve werkschijf"
+msgid "Active"
+msgstr "Actief"
+
+msgid "Not found"
+msgstr "Niet gevonden"
+
+msgid "Not plugged in"
+msgstr "Niet aangesloten"
 
 msgid "Not connected"
 msgstr "Niet verbonden"
 
-msgid "Synced working drive"
-msgstr "Gesynchroniseerde werkschijf"
+msgid "Synced copy"
+msgstr "Gesynchroniseerde kopie"
 
 msgid "Working drive"
 msgstr "Werkschijf"
@@ -2270,6 +2294,9 @@ msgstr "geen netwerkmap die rangée kan verbinden"
 msgid "Connected:"
 msgstr "Verbonden:"
 
+msgid "Connected, but this folder is not there any more:"
+msgstr "Verbonden, maar deze map is er niet meer:"
+
 msgid "Could not connect"
 msgstr "Kon geen verbinding maken"
 
@@ -2867,8 +2894,17 @@ msgstr "Er niet meer op werken"
 msgid "Remove from this list"
 msgstr "Uit deze lijst verwijderen"
 
+msgid "Connected, no rangée photos here"
+msgstr "Verbonden, geen foto’s van rangée"
+
+msgid "Turn on its switch to keep photos on it."
+msgstr "Zet de schakelaar aan om er foto’s op te bewaren."
+
 msgid "Source drive"
 msgstr "Bronschijf"
+
+msgid "Connected"
+msgstr "Verbonden"
 
 msgid "Eject"
 msgstr "Uitwerpen"
@@ -2897,14 +2933,14 @@ msgstr "Kiezen hoe rangée eruitziet en zich gedraagt"
 msgid "Sharing place"
 msgstr "Plaats om te delen"
 
-msgid "Key saved"
-msgstr "Sleutel opgeslagen"
+msgid "Reading…"
+msgstr "Lezen…"
 
 msgid "No key saved yet"
 msgstr "Nog geen sleutel opgeslagen"
 
-msgid "Reading…"
-msgstr "Lezen…"
+msgid "Key saved"
+msgstr "Sleutel opgeslagen"
 
 msgid "Open the settings of sharing"
 msgstr "De instellingen voor delen openen"

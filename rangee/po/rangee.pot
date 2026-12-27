@@ -1652,7 +1652,7 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
-msgid "Choose the working drive"
+msgid "Select the working drive"
 msgstr ""
 
 msgid "Verify the drive"
@@ -2273,7 +2273,7 @@ msgstr ""
 msgid "No active working drive"
 msgstr ""
 
-msgid "Photos are imported to the active working drive. Choose the working drive first, then import."
+msgid "Photos are imported to the active working drive. Select the working drive first, then import."
 msgstr ""
 
 msgid "Could not save the settings"
@@ -2522,7 +2522,7 @@ msgstr ""
 msgid "Choose an empty folder for the copy"
 msgstr ""
 
-msgid "Choose the working drive first: a copy is made of it."
+msgid "Select the working drive first: a copy is made of it."
 msgstr ""
 
 msgid "Reading the albums of"
@@ -3065,7 +3065,7 @@ msgstr ""
 msgid "Use the name of this album"
 msgstr ""
 
-msgid "Choose the working drive first, from Home."
+msgid "Select the working drive first, from Home."
 msgstr ""
 
 msgid "files"

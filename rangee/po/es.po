@@ -1658,7 +1658,7 @@ msgstr "Ningún marcador"
 msgid "Bookmarks"
 msgstr "Marcadores"
 
-msgid "Choose the working drive"
+msgid "Select the working drive"
 msgstr "Elegir la unidad de trabajo"
 
 msgid "Verify the drive"
@@ -2279,7 +2279,7 @@ msgstr "Neerlandés"
 msgid "No active working drive"
 msgstr "Ninguna unidad de trabajo activa"
 
-msgid "Photos are imported to the active working drive. Choose the working drive first, then import."
+msgid "Photos are imported to the active working drive. Select the working drive first, then import."
 msgstr "Las fotos se importan a la unidad de trabajo activa. Elige primero la unidad de trabajo y luego importa."
 
 msgid "Could not save the settings"
@@ -2528,7 +2528,7 @@ msgstr "El espacio de todas tus unidades"
 msgid "Choose an empty folder for the copy"
 msgstr "Elegir una carpeta vacía para la copia"
 
-msgid "Choose the working drive first: a copy is made of it."
+msgid "Select the working drive first: a copy is made of it."
 msgstr "Elige primero la unidad de trabajo: la copia se hace de ella."
 
 msgid "Reading the albums of"
@@ -3071,7 +3071,7 @@ msgstr "Sacar esta línea del álbum"
 msgid "Use the name of this album"
 msgstr "Usar el nombre de este álbum"
 
-msgid "Choose the working drive first, from Home."
+msgid "Select the working drive first, from Home."
 msgstr "Elige primero la unidad de trabajo, desde Inicio."
 
 msgid "files"

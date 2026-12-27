@@ -6495,7 +6495,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let menu_sections: [Vec<MenuEntry>; 2] = [
         vec![
-            (tr("Choose the working drive"), "working-drive", || {
+            (tr("Select the working drive"), "working-drive", || {
                 Message::ChooseDrive
             }),
             (tr("Verify the drive"), "verify", || {
@@ -8899,7 +8899,7 @@ impl Ui {
                 gtk::AlertDialog::builder()
                     .message(tr("No active working drive"))
                     .detail(tr(
-                        "Photos are imported to the active working drive. Choose the working drive first, then import.",
+                        "Photos are imported to the active working drive. Select the working drive first, then import.",
                     ))
                     .modal(true)
                     .build()
@@ -8982,7 +8982,7 @@ impl Ui {
                 self.show_current();
             }
             Message::ChooseDrive => {
-                self.choose_folder(tr("Choose the working drive"), Message::DriveChosen)
+                self.choose_folder(tr("Select the working drive"), Message::DriveChosen)
             }
             Message::DriveChosen(root) => self.drive_chosen(root),
             Message::OpenLibrary(root) => {
@@ -11026,7 +11026,7 @@ impl Ui {
                         Message::CopyFolderChosen,
                     );
                 } else {
-                    self.say(&tr("Choose the working drive first: a copy is made of it."));
+                    self.say(&tr("Select the working drive first: a copy is made of it."));
                 }
             }
             Message::CopyFolderChosen(there) => {
@@ -12768,7 +12768,7 @@ impl Ui {
             .map(|mount| mount.root())
             // Phones are mounted through a bridge and are not drives. Network
             // folders come through the same bridge: those are opened with
-            // "Choose the working drive" rather than offered here.
+            // "Select the working drive" rather than offered here.
             .filter(|root| root.is_native())
             .filter_map(|root| root.path())
             .collect();
@@ -14446,7 +14446,7 @@ impl Ui {
         for (icon, label, tooltip, message) in [
             (
                 "rangee-choose-drive-symbolic",
-                tr("Choose the working drive"),
+                tr("Select the working drive"),
                 tr("Choose the drive or the folder where rangée keeps the photos"),
                 (|| Message::ChooseDrive) as MessageMaker,
             ),
@@ -17776,7 +17776,7 @@ impl Ui {
         let Some(root) = self.library_root() else {
             self.import
                 .destination
-                .set_text(&tr("Choose the working drive first, from Home."));
+                .set_text(&tr("Select the working drive first, from Home."));
             return;
         };
         self.import.destination.set_text(&format!(

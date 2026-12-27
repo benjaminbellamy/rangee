@@ -1658,7 +1658,7 @@ msgstr "Kein Lesezeichen"
 msgid "Bookmarks"
 msgstr "Lesezeichen"
 
-msgid "Choose the working drive"
+msgid "Select the working drive"
 msgstr "Arbeitslaufwerk wählen"
 
 msgid "Verify the drive"
@@ -2279,7 +2279,7 @@ msgstr "Niederländisch"
 msgid "No active working drive"
 msgstr "Kein aktives Arbeitslaufwerk"
 
-msgid "Photos are imported to the active working drive. Choose the working drive first, then import."
+msgid "Photos are imported to the active working drive. Select the working drive first, then import."
 msgstr "Fotos werden auf das aktive Arbeitslaufwerk importiert. Wählen Sie zuerst das Arbeitslaufwerk und importieren Sie dann."
 
 msgid "Could not save the settings"
@@ -2528,7 +2528,7 @@ msgstr "Der Platz auf allen Ihren Laufwerken"
 msgid "Choose an empty folder for the copy"
 msgstr "Leeren Ordner für die Kopie wählen"
 
-msgid "Choose the working drive first: a copy is made of it."
+msgid "Select the working drive first: a copy is made of it."
 msgstr "Wählen Sie zuerst das Arbeitslaufwerk: Von ihm wird die Kopie gemacht."
 
 msgid "Reading the albums of"
@@ -3071,7 +3071,7 @@ msgstr "Diese Zeile aus dem Album nehmen"
 msgid "Use the name of this album"
 msgstr "Den Namen dieses Albums verwenden"
 
-msgid "Choose the working drive first, from Home."
+msgid "Select the working drive first, from Home."
 msgstr "Wählen Sie zuerst auf der Startseite das Arbeitslaufwerk."
 
 msgid "files"

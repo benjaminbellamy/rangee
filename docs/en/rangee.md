@@ -114,7 +114,7 @@ rangée is at an early stage: version 0.1.0, developed and tested on Linux.
 The home page lists the drives rangée knows, the sources plugged in, and
 the sharing place once one is set.
 
-- **Choose the working drive** asks for a folder. rangée creates a hidden
+- **Select the working drive** asks for a folder. rangée creates a hidden
   `.rangee` folder in it and changes nothing else that is already there.
 - A drive's card says first what it is: **This computer**, **External disk**
   or **NAS**; then its state: active, synced copy, not plugged in, not

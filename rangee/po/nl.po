@@ -1691,9 +1691,6 @@ msgstr "Video’s"
 msgid "Show the videos"
 msgstr "De video’s tonen"
 
-msgid "Group look-alikes"
-msgstr "Gelijkende groeperen"
-
 msgid "Show the photos that look alike side by side in a frame, or each at its own time"
 msgstr "Gelijkende foto’s naast elkaar in een kader tonen, of elk op zijn eigen tijd"
 

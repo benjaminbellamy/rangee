@@ -1685,9 +1685,6 @@ msgstr ""
 msgid "Show the videos"
 msgstr ""
 
-msgid "Group look-alikes"
-msgstr ""
-
 msgid "Show the photos that look alike side by side in a frame, or each at its own time"
 msgstr ""
 

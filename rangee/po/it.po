@@ -1691,9 +1691,6 @@ msgstr "Video"
 msgid "Show the videos"
 msgstr "Mostrare i video"
 
-msgid "Group look-alikes"
-msgstr "Raggruppa le simili"
-
 msgid "Show the photos that look alike side by side in a frame, or each at its own time"
 msgstr "Mostra le foto che si assomigliano affiancate in una cornice, o ognuna alla sua ora"
 

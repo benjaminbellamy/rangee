@@ -6700,7 +6700,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         pressed_by.push(ticked_by(key, check));
     }
     let alike_check = bar_check(
-        &tr("Group look-alikes"),
+        &tr("Group"),
         &tr("Show the photos that look alike side by side in a frame, or each at its own time"),
         "l",
         settings.group_alike(),

@@ -14289,6 +14289,11 @@ impl Ui {
                 Place::Help => unreachable!("it has a window, and is not gone to"),
             }
         };
+        // A drive slides to its new place once, while it is looked at: not
+        // again each time the home page is come back to.
+        if page != "home" {
+            self.home_places.borrow_mut().clear();
+        }
         self.stack.set_visible_child_name(page);
         if page == "faces" {
             self.faces_page.focus();

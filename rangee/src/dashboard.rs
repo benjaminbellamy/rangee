@@ -574,11 +574,11 @@ impl Tiles {
         let bytes = |index: usize| glib::format_size(numbers[index] as u64);
         self.room.number.set_label(&bytes(ROOM_FREE));
         self.room.details.set_label(&format!(
-            "{} {}, {} {}",
-            tr("of"),
+            "{} {}\n{} {}",
+            tr("All your drives together:"),
             bytes(ROOM_TOTAL),
-            bytes(ROOM_PHOTOS),
-            tr("of photos")
+            tr("Your photos take:"),
+            bytes(ROOM_PHOTOS)
         ));
         self.photos.bar.queue_draw();
         self.room.bar.queue_draw();

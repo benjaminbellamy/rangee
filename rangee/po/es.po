@@ -128,11 +128,11 @@ msgstr "accesibles ahora"
 msgid "known in all"
 msgstr "conocidas en total"
 
-msgid "of"
-msgstr "de"
+msgid "All your drives together:"
+msgstr "Todas tus unidades juntas:"
 
-msgid "of photos"
-msgstr "de fotos"
+msgid "Your photos take:"
+msgstr "Tus fotos ocupan:"
 
 msgid "With one copy only:"
 msgstr "Con una sola copia:"
@@ -415,6 +415,9 @@ msgstr "Comprobación de la tarjeta entera"
 
 msgid "Read"
 msgstr "Leídos"
+
+msgid "of"
+msgstr "de"
 
 msgid "Unreadable parts"
 msgstr "Fragmentos ilegibles"

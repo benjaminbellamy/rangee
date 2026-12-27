@@ -128,11 +128,11 @@ msgstr "nu bereikbaar"
 msgid "known in all"
 msgstr "in totaal bekend"
 
-msgid "of"
-msgstr "van"
+msgid "All your drives together:"
+msgstr "Al uw schijven samen:"
 
-msgid "of photos"
-msgstr "foto’s"
+msgid "Your photos take:"
+msgstr "Uw foto’s nemen in:"
 
 msgid "With one copy only:"
 msgstr "Met maar één kopie:"
@@ -415,6 +415,9 @@ msgstr "Controle van de hele kaart"
 
 msgid "Read"
 msgstr "Gelezen"
+
+msgid "of"
+msgstr "van"
 
 msgid "Unreadable parts"
 msgstr "Onleesbare delen"

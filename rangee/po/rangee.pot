@@ -122,10 +122,10 @@ msgstr ""
 msgid "known in all"
 msgstr ""
 
-msgid "of"
+msgid "All your drives together:"
 msgstr ""
 
-msgid "of photos"
+msgid "Your photos take:"
 msgstr ""
 
 msgid "With one copy only:"
@@ -408,6 +408,9 @@ msgid "Check of the whole card"
 msgstr ""
 
 msgid "Read"
+msgstr ""
+
+msgid "of"
 msgstr ""
 
 msgid "Unreadable parts"

@@ -155,9 +155,6 @@ msgstr "nessuna foto conosciuta per ora"
 msgid "all your photos"
 msgstr "tutte le tue foto"
 
-msgid "never"
-msgstr "mai"
-
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr "La regola 3-2-1: tre copie, su due tipi di unità, una conservata altrove"
 
@@ -4122,30 +4119,15 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} esclusa, nel cestino dell’unità attiva"
 msgstr[1] "{} escluse, nel cestino dell’unità attiva"
 
+msgid "{done} of {all} album"
+msgid_plural "{done} of {all} albums"
+msgstr[0] "{done} di {all} album"
+msgstr[1] "{done} di {all} album"
+
 msgid "{} photo without"
 msgid_plural "{} photos without"
 msgstr[0] "{} foto senza"
 msgstr[1] "{} foto senza"
-
-msgid "not for {} day"
-msgid_plural "not for {} days"
-msgstr[0] "non da {} giorno"
-msgstr[1] "non da {} giorni"
-
-msgid "not for {} week"
-msgid_plural "not for {} weeks"
-msgstr[0] "non da {} settimana"
-msgstr[1] "non da {} settimane"
-
-msgid "not for {} month"
-msgid_plural "not for {} months"
-msgstr[0] "non da {} mese"
-msgstr[1] "non da {} mesi"
-
-msgid "not for {} year"
-msgid_plural "not for {} years"
-msgstr[0] "non da {} anno"
-msgstr[1] "non da {} anni"
 
 msgid "album"
 msgid_plural "albums"

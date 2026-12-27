@@ -154,11 +154,11 @@ Druk op een tegel om meer te zien.
 
 - **3 kopieën, 2 soorten schijven, 1 op een andere plaats** zijn de drie
   delen van de 3-2-1-regel. Groen: al uw foto’s volgen die. Rood: geen
-  enkele heeft die ooit gevolgd. Geel: de nieuwste foto’s volgen die nog
-  niet, en rangée vertelt hoelang al, van de laatste foto die de regel volgt
-  tot uw laatste foto, of hoeveel het er zijn als dat minder dan een dag is.
-  Twee mappen op dezelfde schijf tellen als één kopie, en een plaats om te
-  delen is er geen.
+  enkele volgt die. Geel: sommige volgen die, en rangée vertelt hoeveel
+  albums die helemaal volgen, zoals **1 van 3 albums**; of hoeveel foto’s
+  die niet volgen, als ze in geen album zitten of niet op de actieve schijf
+  staan. Twee mappen op dezelfde schijf tellen als één kopie, en een plaats
+  om te delen is er geen.
 - De versleutelde online back-up telt als een kopie op een andere plaats, op
   een eigen soort schijf. Foto’s die nog niet zijn verstuurd, maken de regel
   geel.

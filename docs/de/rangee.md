@@ -161,12 +161,12 @@ Die Kacheln oben auf der Startseite sagen, wie es um Ihre Fotos steht.
 Drücken Sie auf eine, um mehr zu erfahren.
 
 - **3 Kopien, 2 Arten von Laufwerken, 1 an einem anderen Ort** sind die drei
-  Teile der 3-2-1-Regel. Grün: Alle Ihre Fotos folgen ihr. Rot: Noch nie
-  folgte ihr eines. Gelb: Die neuesten Fotos folgen ihr noch nicht, und
-  rangée sagt, wie lange schon: vom letzten Foto, das ihr folgt, bis zu
-  Ihrem letzten Foto, oder wie viele es sind, wenn es weniger als ein Tag
-  ist. Zwei Ordner desselben Laufwerks zählen als eine Kopie, und ein Ort
-  zum Teilen ist keine.
+  Teile der 3-2-1-Regel. Grün: Alle Ihre Fotos folgen ihr. Rot: Keines folgt
+  ihr. Gelb: Einige folgen ihr, und rangée sagt, wie viele Alben ihr ganz
+  folgen, etwa **1 von 3 Alben**; oder wie viele Fotos ihr nicht folgen,
+  wenn sie in keinem Album oder nicht auf dem aktiven Laufwerk sind. Zwei
+  Ordner desselben Laufwerks zählen als eine Kopie, und ein Ort zum Teilen
+  ist keine.
 - Die verschlüsselte Online-Sicherung zählt als Kopie an einem anderen Ort,
   auf einer eigenen Art von Laufwerk. Noch nicht gesendete Fotos machen die
   Regel gelb.

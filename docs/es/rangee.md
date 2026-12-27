@@ -149,11 +149,12 @@ Las fichas de arriba de la página de inicio dicen cómo están tus fotos.
 Pulsa una para saber más.
 
 - **3 copias, 2 tipos de unidad, 1 en otro lugar** son las tres partes de la
-  regla 3-2-1. Verde: todas tus fotos la siguen. Rojo: ninguna la ha seguido
-  nunca. Amarillo: las últimas fotos aún no la siguen, y rangée dice desde
-  cuándo, de la última foto que la sigue a tu última foto, o cuántas son si
-  hace menos de un día. Dos carpetas de la misma unidad cuentan como una
-  sola copia, y un lugar donde se comparte no es una copia.
+  regla 3-2-1. Verde: todas tus fotos la siguen. Rojo: ninguna la sigue.
+  Amarillo: algunas la siguen, y rangée dice cuántos álbumes la siguen
+  enteros, como **1 de 3 álbumes**; o cuántas fotos no la siguen, cuando no
+  están en ningún álbum o no están en la unidad activa. Dos carpetas de la
+  misma unidad cuentan como una sola copia, y un lugar donde se comparte no
+  es una copia.
 - La copia de seguridad cifrada en línea cuenta como una copia guardada en
   otro lugar, en un tipo de disco aparte. Las fotos aún sin enviar ponen la
   regla en amarillo.

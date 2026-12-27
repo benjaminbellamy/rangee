@@ -2854,11 +2854,17 @@ pub fn spawn_tally(
                 .map_err(|error| tell(root, error.to_string()))
                 .ok()
         });
+        let albums = active.as_ref().and_then(|root| {
+            Library::open_or_create(root)
+                .and_then(|library| library.album_sums())
+                .map_err(|error| tell(root, error.to_string()))
+                .ok()
+        });
         post(
             &sender,
             Message::Tallied {
                 question,
-                tally: tally(&counted),
+                tally: tally(&counted, &albums.unwrap_or_default()),
                 counts,
                 to_back_up,
             },

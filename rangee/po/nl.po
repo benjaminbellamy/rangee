@@ -155,9 +155,6 @@ msgstr "nog geen foto bekend"
 msgid "all your photos"
 msgstr "al uw foto’s"
 
-msgid "never"
-msgstr "nooit"
-
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr "De 3-2-1-regel: drie kopieën, op twee soorten schijven, waarvan één op een andere plaats"
 
@@ -4122,30 +4119,15 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} overgeslagen, in de prullenbak van de actieve schijf"
 msgstr[1] "{} overgeslagen, in de prullenbak van de actieve schijf"
 
+msgid "{done} of {all} album"
+msgid_plural "{done} of {all} albums"
+msgstr[0] "{done} van {all} album"
+msgstr[1] "{done} van {all} albums"
+
 msgid "{} photo without"
 msgid_plural "{} photos without"
 msgstr[0] "{} foto zonder"
 msgstr[1] "{} foto’s zonder"
-
-msgid "not for {} day"
-msgid_plural "not for {} days"
-msgstr[0] "al {} dag niet"
-msgstr[1] "al {} dagen niet"
-
-msgid "not for {} week"
-msgid_plural "not for {} weeks"
-msgstr[0] "al {} week niet"
-msgstr[1] "al {} weken niet"
-
-msgid "not for {} month"
-msgid_plural "not for {} months"
-msgstr[0] "al {} maand niet"
-msgstr[1] "al {} maanden niet"
-
-msgid "not for {} year"
-msgid_plural "not for {} years"
-msgstr[0] "al {} jaar niet"
-msgstr[1] "al {} jaar niet"
 
 msgid "album"
 msgid_plural "albums"

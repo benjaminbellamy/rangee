@@ -90,10 +90,9 @@ fn rolled(share: f64) -> f64 {
 }
 
 /// The colour, the icon and the words for how far a part of the rule is
-/// followed by `photos` photos.
-fn standing(followed: Followed, photos: usize) -> (&'static str, &'static str, String) {
-    const LATE: (&str, &str) = ("dash-yellow", "document-open-recent-symbolic");
-    if photos == 0 {
+/// followed: by how many albums, as each is copied or backed up whole.
+fn standing(followed: Followed, tally: &Tally) -> (&'static str, &'static str, String) {
+    if tally.photos == 0 {
         return (
             "dash-none",
             "content-loading-symbolic",
@@ -107,35 +106,27 @@ fn standing(followed: Followed, photos: usize) -> (&'static str, &'static str, S
             tr("all your photos"),
         );
     }
-    let Some(days) = followed.behind else {
-        return ("dash-red", "dialog-warning-symbolic", tr("never"));
+    let words = if followed.albums < tally.albums {
+        ngettext(
+            "{done} of {all} album",
+            "{done} of {all} albums",
+            tally.albums as u32,
+        )
+        .replace("{done}", &followed.albums.to_string())
+        .replace("{all}", &tally.albums.to_string())
+    } else {
+        // What lacks is in no album, or not on the active drive.
+        ngettext(
+            "{} photo without",
+            "{} photos without",
+            followed.lacking as u32,
+        )
+        .replace("{}", &followed.lacking.to_string())
     };
-    let late = |number: i32, one: String| (LATE.0, LATE.1, one.replace("{}", &number.to_string()));
-    match days {
-        ..=0 => late(
-            followed.lacking as i32,
-            ngettext(
-                "{} photo without",
-                "{} photos without",
-                followed.lacking as u32,
-            ),
-        ),
-        1..14 => late(
-            days,
-            ngettext("not for {} day", "not for {} days", days as u32),
-        ),
-        14..61 => late(
-            days / 7,
-            ngettext("not for {} week", "not for {} weeks", days as u32 / 7),
-        ),
-        61..731 => late(
-            days / 30,
-            ngettext("not for {} month", "not for {} months", days as u32 / 30),
-        ),
-        _ => late(
-            days / 365,
-            ngettext("not for {} year", "not for {} years", days as u32 / 365),
-        ),
+    if followed.lacking == tally.photos {
+        ("dash-red", "dialog-warning-symbolic", words)
+    } else {
+        ("dash-yellow", "document-open-recent-symbolic", words)
     }
 }
 
@@ -265,8 +256,8 @@ struct Rule {
 }
 
 impl Rule {
-    fn show(&self, followed: Followed, photos: usize) {
-        let (colour, icon, words) = standing(followed, photos);
+    fn show(&self, followed: Followed, tally: &Tally) {
+        let (colour, icon, words) = standing(followed, tally);
         self.icon.set_icon_name(Some(icon));
         self.icon.set_css_classes(&["dash-icon", colour]);
         self.said.set_label(&words);
@@ -505,7 +496,7 @@ impl Dashboard {
                 .iter()
                 .zip([tally.three_copies, tally.two_kinds, tally.one_elsewhere])
         {
-            rule.show(followed, tally.photos);
+            rule.show(followed, tally);
         }
         let held = counts.copied().unwrap_or_default();
         let to = numbers_of(tally, &held);
@@ -652,6 +643,7 @@ pub fn room_details(room: &Room) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rangee_core::tally::tally;
 
     #[test]
     fn thousands_are_set_apart() {
@@ -670,21 +662,21 @@ mod tests {
     }
 
     #[test]
-    fn the_rule_says_never_or_for_how_long_it_was_not_followed() {
-        let said = |lacking, behind| standing(Followed { lacking, behind }, 100).2;
-        assert_eq!(said(100, None), "never");
-        assert_eq!(said(0, Some(0)), "all your photos");
-        assert_eq!(said(3, Some(0)), "3 photos without");
-        assert_eq!(said(3, Some(1)), "not for 1 day");
-        assert_eq!(said(3, Some(13)), "not for 13 days");
-        assert_eq!(said(3, Some(21)), "not for 3 weeks");
-        assert_eq!(said(3, Some(61)), "not for 2 months");
-        assert_eq!(said(3, Some(731)), "not for 2 years");
-        let nothing = Followed {
-            lacking: 0,
-            behind: None,
+    fn the_rule_says_how_many_albums_follow_it() {
+        let said = |lacking, albums| {
+            let mut tally = tally(&[], &[]);
+            (tally.photos, tally.albums) = (100, 3);
+            let (colour, _, words) = standing(Followed { lacking, albums }, &tally);
+            (colour, words)
         };
-        assert_eq!(standing(nothing, 0).0, "dash-none");
+        let told = |colour, words: &str| (colour, words.to_string());
+        assert_eq!(said(0, 3), told("dash-green", "all your photos"));
+        assert_eq!(said(80, 1), told("dash-yellow", "1 of 3 albums"));
+        assert_eq!(said(100, 0), told("dash-red", "0 of 3 albums"));
+        // All the albums do, but not photos that are in none.
+        assert_eq!(said(5, 3), told("dash-yellow", "5 photos without"));
+        let nothing = tally(&[], &[]);
+        assert_eq!(standing(nothing.two_kinds, &nothing).0, "dash-none");
     }
 
     #[test]

@@ -181,15 +181,16 @@ pub struct Drive<'a> {
 pub struct Followed {
     /// The photos that do not follow it.
     pub lacking: usize,
-    /// How many days passed from the last photo that follows it to the last
-    /// photo of all; `None` when none does.
-    pub behind: Option<i32>,
+    /// The albums of the active drive all the photos of which follow it.
+    pub albums: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tally {
     /// The photos of all the drives, each counted once.
     pub photos: usize,
+    /// The albums of the active drive.
+    pub albums: usize,
     /// Those of the active drive.
     pub on_active: usize,
     /// Those of the drives that are connected.
@@ -206,7 +207,6 @@ pub struct Tally {
 /// Where the copies of a photo are.
 #[derive(Default)]
 struct Copies<'a> {
-    day: i32,
     disks: HashSet<&'a str>,
     kinds: HashSet<DiskKind>,
     elsewhere: bool,
@@ -214,13 +214,12 @@ struct Copies<'a> {
     connected: bool,
 }
 
-/// Counts the photos of all the drives.
-pub fn tally(drives: &[Drive]) -> Tally {
+/// Counts the photos of all the drives; `albums` are those of the active one.
+pub fn tally(drives: &[Drive], albums: &[AlbumSum]) -> Tally {
     let mut photos: HashMap<u64, Copies> = HashMap::new();
     for drive in drives {
         for photo in &drive.seen.photos {
             let copies = photos.entry(photo.id).or_default();
-            copies.day = photo.day;
             copies.disks.insert(&drive.seen.disk.id);
             copies.kinds.insert(drive.seen.disk.kind);
             copies.elsewhere |= drive.elsewhere;
@@ -228,16 +227,16 @@ pub fn tally(drives: &[Drive]) -> Tally {
             copies.connected |= drive.connected;
         }
     }
-    let last = photos.values().map(|copies| copies.day).max();
+    // The photos filed by day are no album.
+    let albums: Vec<&AlbumSum> = albums.iter().filter(|sum| sum.name.is_some()).collect();
     let followed = |follows: &dyn Fn(&Copies) -> bool| {
-        let last_followed = photos
-            .values()
-            .filter(|copies| follows(copies))
-            .map(|copies| copies.day)
-            .max();
+        let whole = |album: &&&AlbumSum| {
+            let mut held = album.seen.iter().map(|photo| photos.get(&photo.id));
+            held.all(|copies| copies.is_some_and(follows))
+        };
         Followed {
             lacking: photos.values().filter(|copies| !follows(copies)).count(),
-            behind: last.zip(last_followed).map(|(last, day)| last - day),
+            albums: albums.iter().filter(whole).count(),
         }
     };
     let mut room = Room::default();
@@ -259,6 +258,7 @@ pub fn tally(drives: &[Drive]) -> Tally {
     }
     Tally {
         photos: photos.len(),
+        albums: albums.len(),
         on_active: photos.values().filter(|copies| copies.active).count(),
         within_reach: photos.values().filter(|copies| copies.connected).count(),
         by_copies,
@@ -373,32 +373,48 @@ mod tests {
         }
     }
 
+    fn album(name: Option<&str>, photos: &[Seen]) -> AlbumSum {
+        AlbumSum {
+            name: name.map(str::to_string),
+            photos: photos.len(),
+            seen: photos.to_vec(),
+            ..AlbumSum::default()
+        }
+    }
+
     #[test]
     fn a_photo_on_several_drives_is_one_photo_with_several_copies() {
         let laptop = seen("nvme", DiskKind::Internal, &[(1, 100), (2, 110), (3, 121)]);
         let disk = seen("usb", DiskKind::External, &[(1, 100), (2, 110)]);
         let nas = seen("nas", DiskKind::Network, &[(1, 100), (4, 90)]);
 
-        let found = tally(&[
-            drive(&laptop, true, false),
-            Drive {
-                active: true,
-                ..drive(&disk, true, false)
-            },
-            drive(&nas, false, true),
-        ]);
+        let found = tally(
+            &[
+                drive(&laptop, true, false),
+                Drive {
+                    active: true,
+                    ..drive(&disk, true, false)
+                },
+                drive(&nas, false, true),
+            ],
+            &[
+                album(Some("Lunch"), &disk.photos[..1]),
+                album(Some("Dinner"), &disk.photos),
+                album(None, &disk.photos[..1]),
+            ],
+        );
 
         assert_eq!(found.photos, 4);
         assert_eq!(found.on_active, 2);
         assert_eq!(found.within_reach, 3);
         assert_eq!(found.by_copies, [2, 1, 1]);
-        let followed = |lacking, days| Followed {
-            lacking,
-            behind: Some(days),
-        };
-        assert_eq!(found.three_copies, followed(3, 21));
-        assert_eq!(found.two_kinds, followed(2, 11));
-        assert_eq!(found.one_elsewhere, followed(2, 21));
+        // An album follows a part of the rule once all its photos do; the
+        // photos filed by day are no album.
+        assert_eq!(found.albums, 2);
+        let followed = |lacking, albums| Followed { lacking, albums };
+        assert_eq!(found.three_copies, followed(3, 1));
+        assert_eq!(found.two_kinds, followed(2, 2));
+        assert_eq!(found.one_elsewhere, followed(2, 1));
         assert_eq!((found.room.total, found.room.free), (3000, 1800));
     }
 
@@ -406,9 +422,9 @@ mod tests {
     fn two_folders_of_one_disk_are_one_copy() {
         let one = seen("nvme", DiskKind::Internal, &[(1, 100)]);
         let same = seen("nvme", DiskKind::Internal, &[(1, 100)]);
-        let found = tally(&[drive(&one, true, false), drive(&same, true, false)]);
+        let found = tally(&[drive(&one, true, false), drive(&same, true, false)], &[]);
         assert_eq!(found.by_copies, [1, 0, 0]);
-        assert_eq!(found.three_copies.behind, None);
+        assert_eq!(found.three_copies.lacking, found.photos);
         // They share its room, and each has its own photos.
         let room = Room {
             total: 1000,
@@ -423,21 +439,21 @@ mod tests {
     fn a_rule_every_photo_follows_lacks_none() {
         let one = seen("nvme", DiskKind::Internal, &[(1, 100)]);
         let other = seen("usb", DiskKind::External, &[(1, 100)]);
-        let found = tally(&[drive(&one, true, false), drive(&other, true, false)]);
+        let found = tally(&[drive(&one, true, false), drive(&other, true, false)], &[]);
         assert_eq!(
             found.two_kinds,
             Followed {
                 lacking: 0,
-                behind: Some(0)
+                albums: 0
             }
         );
     }
 
     #[test]
     fn no_drive_holds_no_photo() {
-        let found = tally(&[]);
+        let found = tally(&[], &[]);
         assert_eq!((found.photos, found.within_reach), (0, 0));
-        assert_eq!(found.three_copies.behind, None);
+        assert_eq!(found.three_copies.lacking, 0);
     }
 
     #[test]

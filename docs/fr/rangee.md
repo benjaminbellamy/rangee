@@ -155,11 +155,11 @@ Les tuiles en haut de la page d’accueil disent où en sont vos photos.
 Appuyez sur l’une d’elles pour en savoir plus.
 
 - **3 copies, 2 sortes de disques, 1 ailleurs** sont les trois parties de la
-  règle 3-2-1. Vert : toutes vos photos la suivent. Rouge : aucune ne l’a
-  jamais suivie. Jaune : les dernières photos ne la suivent pas encore, et
-  rangée dit depuis combien de temps, de la dernière photo qui la suit à
-  votre dernière photo, ou combien elles sont quand cela fait moins d’un
-  jour. Deux dossiers du même disque comptent pour une seule copie, et un
+  règle 3-2-1. Vert : toutes vos photos la suivent. Rouge : aucune ne la
+  suit. Jaune : certaines la suivent, et rangée dit combien d’albums la
+  suivent en entier, comme **1 album sur 3** ; ou combien de photos ne la
+  suivent pas, quand elles ne sont dans aucun album ou pas sur le disque
+  actif. Deux dossiers du même disque comptent pour une seule copie, et un
   lieu de partage n’en est pas une.
 - La sauvegarde chiffrée en ligne compte pour une copie gardée ailleurs, sur
   une sorte de disque à part. Des photos pas encore envoyées font passer la

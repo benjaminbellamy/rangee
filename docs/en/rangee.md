@@ -146,10 +146,10 @@ The tiles at the top of the home page tell where your photos stand. Press
 one to see more.
 
 - **3 copies, 2 kinds of disk, 1 somewhere else** are the three parts of the
-  3-2-1 rule. Green: all your photos follow it. Red: none ever did. Yellow:
-  the latest photos do not yet, and rangée tells for how long, from the last
-  photo that follows it to your last photo, or how many they are when that
-  is less than a day. Two folders of the same disk count as one copy, and a
+  3-2-1 rule. Green: all your photos follow it. Red: none does. Yellow: some
+  do, and rangée tells how many albums follow it whole, such as **1 of 3
+  albums**; or how many photos do not, when they are in no album or not on
+  the active drive. Two folders of the same disk count as one copy, and a
   sharing place is not one.
 - The encrypted backup online counts as a copy kept somewhere else, on a
   kind of disk of its own. Photos not sent yet turn the rule yellow.

@@ -152,11 +152,12 @@ I riquadri in cima alla pagina iniziale dicono a che punto sono le tue foto.
 Premine uno per saperne di più.
 
 - **3 copie, 2 tipi di unità, 1 altrove** sono le tre parti della regola
-  3-2-1. Verde: tutte le tue foto la seguono. Rosso: nessuna l'ha mai
-  seguita. Giallo: le ultime foto non la seguono ancora, e rangée dice da
-  quanto tempo, dall'ultima foto che la segue alla tua ultima foto, o quante
-  sono se è meno di un giorno. Due cartelle della stessa unità contano come
-  una sola copia, e un luogo di condivisione non è una copia.
+  3-2-1. Verde: tutte le tue foto la seguono. Rosso: nessuna la segue.
+  Giallo: alcune la seguono, e rangée dice quanti album la seguono per
+  intero, come **1 di 3 album**; o quante foto non la seguono, quando non
+  sono in nessun album o non sono sull'unità attiva. Due cartelle della
+  stessa unità contano come una sola copia, e un luogo di condivisione non è
+  una copia.
 - Il backup cifrato online conta come una copia conservata altrove, su un
   tipo di disco a sé. Le foto non ancora inviate fanno diventare gialla la
   regola.

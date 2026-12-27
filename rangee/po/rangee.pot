@@ -149,9 +149,6 @@ msgstr ""
 msgid "all your photos"
 msgstr ""
 
-msgid "never"
-msgstr ""
-
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr ""
 
@@ -4116,28 +4113,13 @@ msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "{done} of {all} album"
+msgid_plural "{done} of {all} albums"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{} photo without"
 msgid_plural "{} photos without"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "not for {} day"
-msgid_plural "not for {} days"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "not for {} week"
-msgid_plural "not for {} weeks"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "not for {} month"
-msgid_plural "not for {} months"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "not for {} year"
-msgid_plural "not for {} years"
 msgstr[0] ""
 msgstr[1] ""
 

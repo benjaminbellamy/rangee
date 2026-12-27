@@ -117,11 +117,15 @@ already shown at its place, greyed and marked "later".
 
 What is planned and not built yet, roughly in this order:
 
-- **Copies of the working drive**: writes grouped for a NAS.
+- **Local copies made clearer**, on a NAS or an external disk: shown and
+  handled as the S3 backup is, album by album, and still able to become the
+  active working drive. Writes are grouped for a NAS.
 - **Help with Ollama**: install it from rangée and fetch a model that can
   look at pictures.
 - **Restoring the encrypted backup**, all of it or some albums.
-- **Sharing on Wikimedia Commons**, with the fields Commons asks for.
+- **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
+  title, subjects, captions and descriptions in several languages,
+  categories, licence. A subject that Wikidata lacks is created there.
 - **Sharing an album** by a link, through S3-compatible storage.
 - **Browsing the backup** without restoring it.
 - **A new drive when the old one is full**, that still knows what was

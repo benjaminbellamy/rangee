@@ -38,6 +38,7 @@ pub mod metadata;
 pub mod names;
 pub mod other_library;
 pub mod people;
+pub mod pixelfed;
 pub mod places;
 pub mod platform;
 pub mod publish;

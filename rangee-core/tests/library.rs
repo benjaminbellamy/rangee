@@ -1466,6 +1466,14 @@ fn photos_are_counted_and_listed_by_the_place_they_were_taken_at() {
             .unwrap();
     }
 
+    let album = library.album_paths().unwrap().remove(0);
+    let place_of = |stem: &str, language: &str| library.place_of(&album, stem, language).unwrap();
+    assert_eq!(
+        place_of("dscf0003", "fr"),
+        Some(named("France", "Paris", "Sentier"))
+    );
+    assert_eq!(place_of("DSCF0003", "en"), None);
+    assert_eq!(place_of("DSCF0006", "fr"), None);
     assert!(library.places_to_name("fr").unwrap().is_empty());
     assert_eq!(library.places_to_name("en").unwrap().len(), 4);
     assert_eq!(

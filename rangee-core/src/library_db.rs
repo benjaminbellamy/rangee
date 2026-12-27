@@ -1783,6 +1783,32 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
+    /// The name of the place a photo of an album was taken at, in a
+    /// language; `None` when it says no position, or one not named yet.
+    pub fn place_of(&self, album: &str, stem: &str, language: &str) -> Result<Option<PlaceName>> {
+        let position = self
+            .conn
+            .query_row(
+                "SELECT f.place_latitude, f.place_longitude FROM files f
+                 JOIN albums a ON a.id = f.album_id
+                 WHERE a.path = ?1 AND lower(f.stem) = lower(?2)
+                   AND f.place_latitude IS NOT NULL",
+                params![album, stem],
+                |row| {
+                    Ok(PlaceKey {
+                        latitude: row.get(0)?,
+                        longitude: row.get(1)?,
+                    })
+                },
+            )
+            .optional()
+            .map_err(Error::db(&self.db_path))?;
+        match position {
+            Some(position) => self.place_name(position, language),
+            None => Ok(None),
+        }
+    }
+
     pub fn remember_place(&self, place: PlaceKey, language: &str, name: &PlaceName) -> Result<()> {
         self.conn
             .execute(

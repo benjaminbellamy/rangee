@@ -281,6 +281,27 @@ pub fn read_how_taken(path: &Path) -> io::Result<HowTaken> {
     })
 }
 
+/// How much lighter or darker than it measured the camera was asked for, in
+/// steps of exposure.
+pub(crate) fn read_exposure_bias(path: &Path) -> io::Result<Option<f64>> {
+    let exif = read_exif(path)?;
+    let field = exif
+        .as_ref()
+        .and_then(|exif| exif.get_field(exif::Tag::ExposureBiasValue, exif::In::PRIMARY));
+    Ok(match field.map(|field| &field.value) {
+        Some(exif::Value::SRational(parts)) => parts
+            .first()
+            .filter(|part| part.denom != 0)
+            .map(|part| part.to_f64()),
+        _ => None,
+    })
+}
+
+/// The software that made a file, as it signs it.
+pub(crate) fn read_edited_with(path: &Path) -> io::Result<Option<String>> {
+    Ok(read_exif(path)?.and_then(|exif| text_of(&exif, exif::Tag::Software)))
+}
+
 /// The most degrees a photo leans by without meaning to. More is a choice,
 /// or a camera held upright.
 const MOST_LEAN: f64 = 10.0;

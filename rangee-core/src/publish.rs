@@ -123,7 +123,7 @@ fn outgoing_file(path: PathBuf) -> Result<OutgoingFile> {
 
 /// The files to send of a photo of an album: `exports` are the copies
 /// other software made of the photos of the album, by their place in it.
-fn files_to_send(
+pub(crate) fn files_to_send(
     album_dir: &Path,
     photo: &[FileRecord],
     exports: &[String],

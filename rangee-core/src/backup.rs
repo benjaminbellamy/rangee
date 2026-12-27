@@ -34,7 +34,7 @@ use crate::hash::{CHUNK_SIZE, hash_file, to_hex};
 use crate::identity::Identity;
 use crate::kept_albums::KeptAlbums;
 use crate::library_db::{AlbumTarget, Library, discover_albums};
-use crate::names::RAW_DIR;
+use crate::names::{EXPORT_DIRS, RAW_DIR};
 use crate::platform::available_space;
 use crate::s3::{Access, Bucket, Upload, keyed_hash};
 use crate::{Error, Result};
@@ -859,6 +859,12 @@ impl Sending<'_> {
                     let error = Error::NonUnicodeName(path.clone());
                     self.failed(&path.to_string_lossy(), error.to_string())?;
                 }
+            }
+        }
+        // The pictures other software made of the photos.
+        for exports in EXPORT_DIRS {
+            if folder_dir.join(exports).is_dir() {
+                self.tree(folder, exports, &recorded)?;
             }
         }
         self.tree(folder, RANGEE_DIR, &recorded)

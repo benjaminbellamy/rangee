@@ -254,7 +254,10 @@ fn library(dir: &Path) -> Library {
         &[("DSCF0009.JPG", jpeg(AUGUST, b"nine"))],
     );
     let mut library = Library::open_or_create(&dir.join("drive")).unwrap();
-    import_card(&mut library, &shoot, &target(2026, 8, "Shoot"));
+    let album = import_card(&mut library, &shoot, &target(2026, 8, "Shoot")).album_dir;
+    let developed = album.join("raw/darktable_exported");
+    fs::create_dir(&developed).unwrap();
+    fs::write(developed.join("DSCF0001.jpg"), b"developed").unwrap();
     import_card(&mut library, &lunch, &target(2026, 8, "Lunch"));
     let shoot = target(2026, 8, "Shoot");
     library

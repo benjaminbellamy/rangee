@@ -132,7 +132,8 @@ What is planned and not built yet, roughly in this order:
 - **A message center**, behind a bell in the top bar: a task that is done, a
   backup that is late.
 - **Memories**: old photos brought back, such as "a year ago" or "2026 in
-  pictures", picked from what rangée already knows of them.
+  pictures", picked from what rangée already knows of them. With them, albums
+  on the home page that fill themselves.
 - **A speed test** for cards and disks.
 - **Scripts** in Lua, and an MCP server so that an assistant can drive
   rangée.

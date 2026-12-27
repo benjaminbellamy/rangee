@@ -39,7 +39,7 @@ use rangee_core::other_library::{
 };
 use rangee_core::pixelfed::{self, Connecting, Pixelfed, Post, Said};
 use rangee_core::places::{Lookup, PlaceKey};
-use rangee_core::publish::{Files, Service, publish};
+use rangee_core::publish::{Destination, Files, Service, publish};
 use rangee_core::quality::{Looking, erase, fill, fill_among};
 use rangee_core::queue::Job;
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
@@ -1656,15 +1656,24 @@ pub fn spawn_test_immich(sender: Sender<Message>, address: String) {
     });
 }
 
+/// Asks Immich for its albums.
+pub fn spawn_immich_albums(sender: Sender<Message>, address: String) {
+    thread::spawn(move || {
+        let albums = immich_account(&address)
+            .and_then(|account| account.albums().map_err(|error| error.to_string()));
+        post(&sender, Message::ImmichAlbums(albums));
+    });
+}
+
 /// What to publish to Immich and how: each folder of the drive with the
 /// names of its photos, where the server answers, which files go, and the
-/// album there they go into when one is named.
+/// album there they go into, if any.
 pub struct ToPublish {
     pub root: PathBuf,
     pub wanted: Vec<(String, Vec<String>)>,
     pub address: String,
     pub files: Files,
-    pub into: Option<String>,
+    pub into: Option<Destination>,
 }
 
 /// Publishes photos to Immich as a task.
@@ -1689,7 +1698,7 @@ pub fn spawn_publish(
                 &wanted,
                 &account,
                 files,
-                into.as_deref(),
+                into.as_ref(),
                 &cancel,
                 &mut |done| {
                     post(

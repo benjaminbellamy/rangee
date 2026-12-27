@@ -956,13 +956,18 @@ unidad de las fotos. **Probar** pregunta al servidor si acepta la clave.
 ### Compartir fotos
 
 Selecciona unas fotos y pulsa Compartir, o elige «Compartir…» en el menú de
-un álbum. Una ventana pregunta en qué álbum de Immich ponerlas (vacío para
-que vayan solo a la cronología) y si hay que enviar también los archivos
-RAW. Con cada archivo va lo que has dicho de la foto: el pie de foto, las
-estrellas, las palabras clave y los nombres de las personas.
+un álbum. Sin ninguna foto seleccionada, compartir en Immich toma todas las
+fotos mostradas. Una ventana lista los álbumes de Immich, el último creado
+primero: elige uno, escribe el nombre de uno nuevo, o «Ningún álbum» para
+que vayan solo a la cronología. También pregunta si hay que enviar los
+archivos RAW: la configuración, en Compartir, dice si esa casilla aparece
+marcada de entrada. Con cada archivo va lo que has dicho de la foto: el pie
+de foto, las estrellas, las palabras clave y los nombres de las personas.
 
-Un archivo que el servidor ya tiene no se envía de nuevo. Una foto
-compartida lleva un «↑», y el panel derecho enlaza con ella en el servidor.
+Un archivo que el servidor ya tiene no se envía de nuevo. Si has editado una
+foto después de compartirla, la nueva versión se apila sobre la antigua, y
+no se borra nada en el servidor. Una foto compartida lleva un «↑», y el
+panel derecho enlaza con ella en el servidor.
 
 Límites: los vídeos no se envían; lo que cambias después de enviar una
 foto no se envía de nuevo; una foto quitada en un lado no se quita en el

@@ -476,6 +476,45 @@ msgstr ""
 msgid "what is said of it did not reach the active working drive"
 msgstr ""
 
+msgid "New album “{}”"
+msgstr ""
+
+msgid "Make this album in Immich and put the photos in it"
+msgstr ""
+
+msgid "No album"
+msgstr ""
+
+msgid "The photos only go to the timeline of Immich"
+msgstr ""
+
+msgid "Put the photos in this album of Immich"
+msgstr ""
+
+msgid "Photos the server holds already are not sent again."
+msgstr ""
+
+msgid "Name of an album"
+msgstr ""
+
+msgid "Type part of the name of an album of Immich, or the name of a new one"
+msgstr ""
+
+msgid "Asking Immich for its albums…"
+msgstr ""
+
+msgid "Send the raw files too, stacked under the picture"
+msgstr ""
+
+msgid "Each raw file is sent with its picture, which stays the one shown"
+msgstr ""
+
+msgid "Share"
+msgstr ""
+
+msgid "Immich did not tell its albums: {}"
+msgstr ""
+
 msgid "The language of the documentation. Automatic: that of rangée"
 msgstr ""
 
@@ -494,22 +533,13 @@ msgstr ""
 msgid "Move the photos to this album"
 msgstr ""
 
-msgid "New album “{}”"
-msgstr ""
-
 msgid "Make this album and move the photos to it"
-msgstr ""
-
-msgid "No album"
 msgstr ""
 
 msgid "Take the photos out of their album: they go to the folder of the day they were taken"
 msgstr ""
 
 msgid "A photo is in one album only: it leaves the one it is in."
-msgstr ""
-
-msgid "Name of an album"
 msgstr ""
 
 msgid "Type part of the name of an album, or the name of a new one"
@@ -723,9 +753,6 @@ msgid "Language"
 msgstr ""
 
 msgid "Who can quote it"
-msgstr ""
-
-msgid "Share"
 msgstr ""
 
 msgid "description for blind people"
@@ -1988,7 +2015,7 @@ msgstr ""
 msgid "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)"
 msgstr ""
 
-msgid "Send the selected photos to a server, for others to see them"
+msgid "Send photos to a server, for others to see them: those selected or, on Immich, all those shown when none is selected"
 msgstr ""
 
 msgid "Put the image, or the files, of the selected photos on the clipboard"
@@ -2319,6 +2346,9 @@ msgid "Remove the saved key from the keyring of the system"
 msgstr ""
 
 msgid "Key of Immich"
+msgstr ""
+
+msgid "Whether this box starts ticked when you share on Immich"
 msgstr ""
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
@@ -2756,7 +2786,7 @@ msgstr ""
 msgid "not a folder of photos"
 msgstr ""
 
-msgid "Select the photos to share"
+msgid "There is no photo to share here"
 msgstr ""
 
 msgid "This album has no photo to share"
@@ -3002,6 +3032,9 @@ msgstr ""
 msgid "These photos will be analysed after those being analysed now"
 msgstr ""
 
+msgid "Select the photos to share"
+msgstr ""
+
 msgid "A post holds a few photos: select {} at most"
 msgstr ""
 
@@ -3012,21 +3045,6 @@ msgid "Sharing on Pixelfed"
 msgstr ""
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
-msgstr ""
-
-msgid "Photos the server holds already are not sent again. The album is made there when none has that name; without a name, the photos only go to the timeline."
-msgstr ""
-
-msgid "Album in Immich"
-msgstr ""
-
-msgid "The album of Immich the photos go to; empty, they only go to the timeline"
-msgstr ""
-
-msgid "Send the raw files too, stacked under the picture"
-msgstr ""
-
-msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr ""
 
 msgid "{} is not installed. Type this in a terminal, then press the button beside the list:"
@@ -3731,6 +3749,11 @@ msgid_plural "{} files are in its trash on the copy. Empty it, then sync again."
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Share {} photo on Immich"
+msgid_plural "Share {} photos on Immich"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] ""
@@ -3873,11 +3896,6 @@ msgstr[1] ""
 
 msgid "{} photo of these albums is on the active drive, with all that goes with it."
 msgid_plural "{} photos of these albums are on the active drive, with all that goes with them."
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Share {} photo on Immich"
-msgid_plural "Share {} photos on Immich"
 msgstr[0] ""
 msgstr[1] ""
 

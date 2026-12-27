@@ -976,13 +976,18 @@ disque des photos. **Tester** demande au serveur s’il accepte la clé.
 ### Partager des photos
 
 Sélectionnez des photos et appuyez sur Partager, ou choisissez « Partager… »
-dans le menu d’un album. Une fenêtre demande dans quel album Immich les mettre
-(vide pour la chronologie seule) et s’il faut envoyer aussi les fichiers
-bruts. Avec chaque fichier part ce que vous avez dit de la photo : la légende,
-les étoiles, les mots-clés et les noms des personnes.
+dans le menu d’un album. Sans photo sélectionnée, le partage sur Immich
+prend toutes les photos affichées. Une fenêtre liste les albums d’Immich, le
+dernier créé en premier : choisissez-en un, tapez le nom d’un nouveau, ou
+« Aucun album » pour la chronologie seule. Elle demande aussi s’il faut
+envoyer les fichiers bruts : les paramètres, sous Partage, disent si cette
+case est cochée au départ. Avec chaque fichier part ce que vous avez dit de
+la photo : la légende, les étoiles, les mots-clés et les noms des personnes.
 
-Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Une photo
-partagée porte un « ↑ », et le panneau de droite donne un lien vers elle sur le
+Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Si vous
+avez retouché une photo depuis son partage, la nouvelle version est empilée
+sur l’ancienne, et rien n’est supprimé sur le serveur. Une photo partagée
+porte un « ↑ », et le panneau de droite donne un lien vers elle sur le
 serveur.
 
 Limites : les vidéos ne sont pas envoyées ; ce que vous changez après l’envoi

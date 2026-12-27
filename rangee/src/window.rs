@@ -36,7 +36,7 @@ use rangee_core::library_db::{
 use rangee_core::metadata::{Details, Thumbnail};
 use rangee_core::names::validate_album_name;
 use rangee_core::places::{ATTRIBUTION, PlaceKey, parse_position};
-use rangee_core::publish::{Files, Published};
+use rangee_core::publish::{Destination, Files, Published};
 use rangee_core::queue::{self, Job, Queue};
 use rangee_core::scan::{DCIM, Kind, SourceFile};
 use rangee_core::search::{Search, Term};
@@ -52,6 +52,7 @@ use crate::empty_window;
 use crate::face_fields::FaceFields;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
 use crate::hold_window;
+use crate::immich_window::ImmichWindow;
 use crate::kept;
 use crate::keywords;
 use crate::manual::ManualWindow;
@@ -2744,6 +2745,7 @@ pub struct Ui {
     pixelfed: pixelfed::Account,
     connecting: RefCell<Arc<AtomicBool>>,
     settings_tabs: gtk::Stack,
+    immich_window: RefCell<std::rc::Weak<ImmichWindow>>,
     post_window: RefCell<Option<Rc<pixelfed::PostWindow>>>,
     to_post: RefCell<Option<ToPost>>,
     /// Stops the model that writes the texts of that window.
@@ -2810,6 +2812,8 @@ pub struct Ui {
     /// that needs several.
     on_selection: Vec<gtk::Widget>,
     compare_button: gtk::Button,
+    /// Sharing on Pixelfed, which needs photos selected.
+    post_action: gio::SimpleAction,
     mark_button: gtk::Button,
     /// Where the photos selected are rated and labelled: above them, and in
     /// their menu.
@@ -6817,6 +6821,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         entry.connect_activate(move |_, _| post(&sender, message()));
         photo_actions.add_action(&entry);
     }
+    let post_action = photo_actions
+        .lookup_action("post")
+        .and_downcast::<gio::SimpleAction>()
+        .expect("it was just added");
     for ask in [WorkAsk::Redo, WorkAsk::Erase] {
         for job in Job::ALL {
             let entry = gio::SimpleAction::new(&work_action(ask, job), None);
@@ -7151,7 +7159,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         (
             "send-to-symbolic",
             tr("Share"),
-            tr("Send the selected photos to a server, for others to see them"),
+            tr(
+                "Send photos to a server, for others to see them: those selected or, on Immich, all those shown when none is selected",
+            ),
             share_menu(),
         ),
         (
@@ -7185,8 +7195,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             on_selection.push(move_button.clone().upcast());
         }
         doing.append(&button);
-        // The first one, without a selection, is about all the photos shown.
-        if index > 0 {
+        // The first two, without a selection, are about all the photos shown.
+        if index > 1 {
             on_selection.push(button.upcast());
         }
     }
@@ -8156,6 +8166,25 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     key_line.append(&test_key);
     key_line.append(&forget_immich_key);
     setting_line(&table, &left_label(&tr("Key of Immich"), None), &key_line);
+    let raw_to_immich = gtk::Switch::new();
+    raw_to_immich.set_tooltip_text(Some(&tr(
+        "Whether this box starts ticked when you share on Immich",
+    )));
+    raw_to_immich.set_halign(gtk::Align::Start);
+    raw_to_immich.set_valign(gtk::Align::Center);
+    raw_to_immich.set_active(settings.publish_with_raw());
+    let chosen = sender.clone();
+    raw_to_immich.connect_active_notify(move |switch| {
+        post(&chosen, Message::RawToImmichChosen(switch.is_active()));
+    });
+    setting_line(
+        &table,
+        &left_label(
+            &tr("Send the raw files too, stacked under the picture"),
+            None,
+        ),
+        &raw_to_immich,
+    );
     let immich_note = setting_note("");
     immich_note.set_visible(false);
     setting_span(&table, &immich_note);
@@ -8831,6 +8860,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         connecting: RefCell::default(),
         writing: RefCell::default(),
         settings_tabs: tabs,
+        immich_window: RefCell::default(),
         post_window: RefCell::default(),
         to_post: RefCell::default(),
         immich_note,
@@ -8866,6 +8896,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         selected_count,
         on_selection,
         compare_button,
+        post_action,
         mark_button,
         ratings: [bar_rating, menu_rating],
         labels: [bar_labels, menu_labels],
@@ -10282,17 +10313,7 @@ impl Ui {
                 }
             }
             Message::Process => {
-                let mut photos = self.selected_photos();
-                if photos.is_empty() {
-                    photos = self
-                        .listed_rows()
-                        .iter()
-                        .map(|row| row.borrow::<ListedPhoto>())
-                        .filter(|listed| !is_video(&listed.photo))
-                        .map(|listed| (listed.photo.album.clone(), listed.photo.stem.clone()))
-                        .collect();
-                }
-                self.process(photos);
+                self.process(self.selected_or_shown_photos());
             }
             Message::ProcessPhoto(album, stem) => self.process(vec![(album, stem)]),
             Message::RatePhoto(album, stem, stars) => {
@@ -10328,9 +10349,9 @@ impl Ui {
                 }
             }
             Message::Publish => {
-                let photos = self.selected_photos();
+                let photos = self.selected_or_shown_photos();
                 if photos.is_empty() {
-                    self.say(&tr("Select the photos to share"));
+                    self.say(&tr("There is no photo to share here"));
                 } else {
                     self.ask_how_to_publish(photos);
                 }
@@ -10508,6 +10529,11 @@ impl Ui {
                     tasks::spawn_test_immich(self.sender.clone(), address);
                 }
             }
+            Message::ImmichAlbums(albums) => {
+                if let Some(window) = self.immich_window.borrow().upgrade() {
+                    window.show_albums(albums);
+                }
+            }
             Message::ImmichSaid(said) => self.say_of_immich(&said),
             Message::DescribeAddressChanged(address) => {
                 if let Err(error) = self.settings.set_describe_address(&address) {
@@ -10538,6 +10564,11 @@ impl Ui {
                     && !ai.does(running.job)
                 {
                     running.stop.store(true, Ordering::Relaxed);
+                }
+            }
+            Message::RawToImmichChosen(with_raw) => {
+                if let Err(error) = self.settings.set_publish_with_raw(with_raw) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
             Message::RewriteTemperature(temperature) => {
@@ -12841,64 +12872,23 @@ impl Ui {
             ));
             return;
         }
-        let dialog = adw::AlertDialog::new(
-            Some(
-                &ngettext(
-                    "Share {} photo on Immich",
-                    "Share {} photos on Immich",
-                    photos.len() as u32,
-                )
-                .replace("{}", &photos.len().to_string()),
-            ),
-            Some(&tr(
-                "Photos the server holds already are not sent again. The album is made there when none has that name; without a name, the photos only go to the timeline.",
-            )),
+        let proposed = proposed_album(&photos);
+        let window = ImmichWindow::open(
+            &self.window,
+            &self.sender,
+            photos,
+            proposed,
+            self.settings.publish_with_raw(),
         );
-        let fields = gtk::Box::new(gtk::Orientation::Vertical, 8);
-        let into = gtk::Entry::new();
-        into.set_text(&proposed_album(&photos));
-        into.set_placeholder_text(Some(&tr("Album in Immich")));
-        into.set_tooltip_text(Some(&tr(
-            "The album of Immich the photos go to; empty, they only go to the timeline",
-        )));
-        into.set_activates_default(true);
-        fields.append(&into);
-        let with_raw =
-            gtk::CheckButton::with_label(&tr("Send the raw files too, stacked under the picture"));
-        with_raw.set_active(self.settings.publish_with_raw());
-        with_raw.set_tooltip_text(Some(&tr(
-            "Each raw file is sent with its picture, which stays the one shown",
-        )));
-        fields.append(&with_raw);
-        dialog.set_extra_child(Some(&fields));
-        dialog.set_focus(Some(&into));
-        dialog.add_response("cancel", &tr("Cancel"));
-        dialog.add_response("publish", &tr("Share"));
-        dialog.set_response_appearance("publish", adw::ResponseAppearance::Suggested);
-        dialog.set_default_response(Some("publish"));
-        dialog.set_close_response("cancel");
-        let sender = self.sender.clone();
-        dialog.connect_response(Some("publish"), move |_, _| {
-            post(
-                &sender,
-                Message::PublishConfirmed {
-                    photos: photos.clone(),
-                    into: into.text().trim().to_string(),
-                    with_raw: with_raw.is_active(),
-                },
-            );
-        });
-        dialog.present(Some(&self.window));
+        self.immich_window.replace(Rc::downgrade(&window));
+        tasks::spawn_immich_albums(self.sender.clone(), self.settings.immich_address());
     }
 
     /// Publishes photos to Immich as a task; one at a time.
-    fn publish(&self, photos: Vec<(String, String)>, into: String, with_raw: bool) {
+    fn publish(&self, photos: Vec<(String, String)>, into: Option<Destination>, with_raw: bool) {
         let Some(root) = self.library_root() else {
             return;
         };
-        if let Err(error) = self.settings.set_publish_with_raw(with_raw) {
-            self.say(&format!("{}: {error}", tr("Could not save the settings")));
-        }
         if std::mem::replace(&mut self.state.borrow_mut().publishing, true) {
             self.say(&tr(
                 "Photos are being shared already: see the Tasks, where that can be stopped",
@@ -12924,7 +12914,7 @@ impl Ui {
                 } else {
                     Files::BestOnly
                 },
-                into: (!into.is_empty()).then_some(into),
+                into,
             },
             cancel,
         );
@@ -17009,6 +16999,7 @@ impl Ui {
             tool.set_sensitive(!photos.is_empty());
         }
         self.compare_button.set_sensitive(photos.len() > 1);
+        self.post_action.set_enabled(!photos.is_empty());
         // The button does the other way round once all are marked.
         let marked = selected_rows(&self.photo_selection)
             .iter()
@@ -17114,6 +17105,20 @@ impl Ui {
                 let photo = &row.borrow::<ListedPhoto>().photo;
                 (photo.album.clone(), photo.stem.clone())
             })
+            .collect()
+    }
+
+    /// The photos selected; when none is, all those shown but the videos.
+    fn selected_or_shown_photos(&self) -> Vec<(String, String)> {
+        let selected = self.selected_photos();
+        if !selected.is_empty() {
+            return selected;
+        }
+        self.listed_rows()
+            .iter()
+            .map(|row| row.borrow::<ListedPhoto>())
+            .filter(|listed| !is_video(&listed.photo))
+            .map(|listed| (listed.photo.album.clone(), listed.photo.stem.clone()))
             .collect()
     }
 

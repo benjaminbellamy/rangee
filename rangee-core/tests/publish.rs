@@ -12,9 +12,9 @@ use common::{card, import_card, jpeg, raf, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
-use rangee_core::immich::{Held, Immich};
+use rangee_core::immich::{Held, HeldAlbum, Immich};
 use rangee_core::library_db::Library;
-use rangee_core::publish::{Files, NotPublished, Service, publish};
+use rangee_core::publish::{Destination, Files, NotPublished, Published, Service, publish};
 use serde_json::{Value, json};
 
 const AUGUST: &str = "2026:08:12 20:22:40";
@@ -65,7 +65,13 @@ impl Server {
                 self.albums
                     .iter()
                     .enumerate()
-                    .map(|(n, (name, _))| json!({ "id": format!("album-{n}"), "albumName": name }))
+                    .map(|(n, (name, photos))| {
+                        json!({
+                            "id": format!("album-{n}"), "albumName": name,
+                            "createdAt": format!("2026-12-{:02}T10:00:00.000Z", n + 1),
+                            "assetCount": photos.len()
+                        })
+                    })
                     .collect(),
             ),
             "POST /api/assets/bulk-upload-check" => {
@@ -95,6 +101,15 @@ impl Server {
                 )
             }
             "POST /api/stacks" => {
+                let held = (0..self.assets.len()).map(|n| json!(format!("asset-{n}")));
+                let held: Vec<Value> = held.collect();
+                let asked = sent["assetIds"].as_array().unwrap();
+                if asked.iter().any(|id| !held.contains(id)) {
+                    return (
+                        400,
+                        json!({ "message": "Not found or no asset.update access" }),
+                    );
+                }
                 self.stacks.push(sent["assetIds"].clone());
                 (201, json!({ "id": "stack" }))
             }
@@ -244,7 +259,7 @@ fn photos_are_sent_once_with_what_is_said_of_them_and_recorded() {
         &photos(&["DSCF0001", "DSCF0002"]),
         &immich,
         Files::BestOnly,
-        Some("Lunch"),
+        Some(&Destination::Named("Lunch".to_string())),
         &AtomicBool::new(false),
         &mut |done| seen.push(done),
     )
@@ -314,7 +329,7 @@ fn photos_are_sent_once_with_what_is_said_of_them_and_recorded() {
         &photos(&["DSCF0001", "DSCF0002"]),
         &immich,
         Files::WithRaw,
-        Some("Lunch"),
+        Some(&Destination::Named("Lunch".to_string())),
         &AtomicBool::new(false),
         &mut |_| {},
     )
@@ -450,7 +465,7 @@ fn a_refused_key_stops_everything_and_a_stop_is_no_error() {
         &photos(&["DSCF0001", "DSCF0002"]),
         &refused,
         Files::BestOnly,
-        Some("Lunch"),
+        Some(&Destination::Named("Lunch".to_string())),
         &AtomicBool::new(false),
         &mut |_| {},
     );
@@ -464,7 +479,7 @@ fn a_refused_key_stops_everything_and_a_stop_is_no_error() {
         &photos(&["DSCF0001", "DSCF0002"]),
         &Immich::new(&address, KEY),
         Files::BestOnly,
-        Some("Lunch"),
+        Some(&Destination::Named("Lunch".to_string())),
         &cancel,
         &mut |_| cancel.store(true, Ordering::Relaxed),
     )
@@ -481,4 +496,113 @@ fn a_refused_key_stops_everything_and_a_stop_is_no_error() {
         .published()
         .unwrap();
     assert_eq!(recorded.len(), 1);
+}
+
+/// Sends the first photo of the album of [`album_of_two`].
+fn send_first(library: &Library, address: &str) -> (usize, usize) {
+    let report = publish(
+        library.root(),
+        &photos(&["DSCF0001"]),
+        &Immich::new(address, KEY),
+        Files::BestOnly,
+        None,
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    assert!(report.not_published.is_empty());
+    (report.new, report.already)
+}
+
+#[test]
+fn a_new_version_of_a_photo_goes_on_top_of_the_one_sent_before() {
+    let dir = tempfile::tempdir().unwrap();
+    let (library, album) = album_of_two(dir.path());
+    let (address, server) = stand_in();
+    assert_eq!(send_first(&library, &address), (1, 0));
+    std::fs::create_dir(album.join("exported")).unwrap();
+    std::fs::write(album.join("exported/DSCF0001.jpg"), b"edited").unwrap();
+    assert_eq!(send_first(&library, &address), (1, 0));
+    // Nothing changed since: nothing is sent, nothing is put together.
+    assert_eq!(send_first(&library, &address), (0, 1));
+
+    let server = server.lock().unwrap();
+    assert_eq!(server.assets.len(), 2);
+    assert_eq!(server.stacks, [json!(["asset-1", "asset-0"])]);
+    let recorded = FolderDb::open_or_create(&album)
+        .unwrap()
+        .published()
+        .unwrap();
+    assert_eq!(recorded.len(), 1);
+    assert_eq!(recorded[0].1.link, format!("{address}/photos/asset-1"));
+}
+
+#[test]
+fn a_photo_whose_version_sent_before_is_gone_is_sent_all_the_same() {
+    let dir = tempfile::tempdir().unwrap();
+    let (library, album) = album_of_two(dir.path());
+    let (address, server) = stand_in();
+    FolderDb::open_or_create(&album)
+        .unwrap()
+        .set_published(
+            "DSCF0001",
+            &Published {
+                service: "immich".to_string(),
+                at: "2026-12-01T10:00:00Z".to_string(),
+                link: format!("{address}/photos/removed-there"),
+            },
+        )
+        .unwrap();
+    assert_eq!(send_first(&library, &address), (1, 0));
+    assert!(server.lock().unwrap().stacks.is_empty());
+}
+
+#[test]
+fn photos_go_to_the_album_chosen_among_those_held_each_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let (library, _) = album_of_two(dir.path());
+    let (address, server) = stand_in();
+    // Two albums of the same name: the one chosen is the one that counts.
+    server.lock().unwrap().albums = vec![
+        ("Lunch".to_string(), Vec::new()),
+        ("Winter".to_string(), vec![json!("other")]),
+        ("Lunch".to_string(), Vec::new()),
+    ];
+    let immich = Immich::new(&address, KEY);
+    let album = |n: usize, name: &str, count: u64| HeldAlbum {
+        id: format!("album-{n}"),
+        name: name.to_string(),
+        count,
+    };
+    assert_eq!(
+        immich.albums().unwrap(),
+        [
+            album(2, "Lunch", 0),
+            album(1, "Winter", 1),
+            album(0, "Lunch", 0)
+        ]
+    );
+
+    let mut twice = photos(&["DSCF0001"]);
+    twice.extend(photos(&["DSCF0001"]));
+    let report = publish(
+        library.root(),
+        &twice,
+        &immich,
+        Files::BestOnly,
+        Some(&Destination::Held("album-0".to_string())),
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    assert_eq!(report.album, Some(format!("{address}/albums/album-0")));
+    let server = server.lock().unwrap();
+    assert_eq!(server.assets.len(), 1);
+    assert_eq!(server.albums.len(), 3);
+    assert_eq!(server.albums[0].1, [json!("asset-0")]);
+    let (_, _, sent) = server.asked.last().unwrap();
+    assert_eq!(
+        serde_json::from_slice::<Value>(sent).unwrap(),
+        json!({ "ids": ["asset-0"] })
+    );
 }

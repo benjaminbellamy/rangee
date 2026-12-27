@@ -482,6 +482,45 @@ msgstr "illeggibile sull'unità di lavoro attiva"
 msgid "what is said of it did not reach the active working drive"
 msgstr "ciò che se ne dice non è arrivato sull'unità di lavoro attiva"
 
+msgid "New album “{}”"
+msgstr "Nuovo album «{}»"
+
+msgid "Make this album in Immich and put the photos in it"
+msgstr "Creare questo album in Immich e metterci le foto"
+
+msgid "No album"
+msgstr "Nessun album"
+
+msgid "The photos only go to the timeline of Immich"
+msgstr "Le foto vanno solo nella cronologia di Immich"
+
+msgid "Put the photos in this album of Immich"
+msgstr "Mettere le foto in questo album di Immich"
+
+msgid "Photos the server holds already are not sent again."
+msgstr "Le foto che il server possiede già non vengono inviate di nuovo."
+
+msgid "Name of an album"
+msgstr "Nome di un album"
+
+msgid "Type part of the name of an album of Immich, or the name of a new one"
+msgstr "Scrivi parte del nome di un album di Immich, o il nome di uno nuovo"
+
+msgid "Asking Immich for its albums…"
+msgstr "Richiesta degli album a Immich…"
+
+msgid "Send the raw files too, stacked under the picture"
+msgstr "Inviare anche i file raw, impilati sotto l'immagine"
+
+msgid "Each raw file is sent with its picture, which stays the one shown"
+msgstr "Ogni file raw viene inviato con la sua immagine, che resta quella mostrata"
+
+msgid "Share"
+msgstr "Condividi"
+
+msgid "Immich did not tell its albums: {}"
+msgstr "Immich non ha comunicato i suoi album: {}"
+
 msgid "The language of the documentation. Automatic: that of rangée"
 msgstr "La lingua della documentazione. Automatico: quella di rangée"
 
@@ -500,23 +539,14 @@ msgstr "Guarda più da vicino: queste foto sono state scattate in luoghi diversi
 msgid "Move the photos to this album"
 msgstr "Sposta le foto in questo album"
 
-msgid "New album “{}”"
-msgstr "Nuovo album «{}»"
-
 msgid "Make this album and move the photos to it"
 msgstr "Crea questo album e spostaci le foto"
-
-msgid "No album"
-msgstr "Nessun album"
 
 msgid "Take the photos out of their album: they go to the folder of the day they were taken"
 msgstr "Togli le foto dal loro album: vanno nella cartella del giorno in cui sono state scattate"
 
 msgid "A photo is in one album only: it leaves the one it is in."
 msgstr "Una foto sta in un solo album: lascia quello in cui si trova."
-
-msgid "Name of an album"
-msgstr "Nome di un album"
 
 msgid "Type part of the name of an album, or the name of a new one"
 msgstr "Scrivi una parte del nome di un album, o il nome di uno nuovo"
@@ -730,9 +760,6 @@ msgstr "Lingua"
 
 msgid "Who can quote it"
 msgstr "Chi può citarlo"
-
-msgid "Share"
-msgstr "Condividi"
 
 msgid "description for blind people"
 msgstr "descrizione per le persone cieche"
@@ -1994,8 +2021,8 @@ msgstr "Mostrare le foto selezionate, da 2 a 16, fianco a fianco (C)"
 msgid "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)"
 msgstr "Qualità e foto simili, persone, descrizioni: delle foto selezionate, o di tutte quelle mostrate se nessuna è selezionata (A)"
 
-msgid "Send the selected photos to a server, for others to see them"
-msgstr "Inviare le foto selezionate a un server, perché altri le vedano"
+msgid "Send photos to a server, for others to see them: those selected or, on Immich, all those shown when none is selected"
+msgstr "Inviare foto a un server, perché altri le vedano: quelle selezionate o, su Immich, tutte quelle mostrate se nessuna è selezionata"
 
 msgid "Put the image, or the files, of the selected photos on the clipboard"
 msgstr "Mettere l'immagine, o i file, delle foto selezionate negli appunti"
@@ -2326,6 +2353,9 @@ msgstr "Rimuove la chiave salvata dal portachiavi del sistema"
 
 msgid "Key of Immich"
 msgstr "Chiave di Immich"
+
+msgid "Whether this box starts ticked when you share on Immich"
+msgstr "Se questa casella è inizialmente spuntata quando condividi su Immich"
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
 msgstr "Il pulsante Condividi sopra le foto invia le foto selezionate al proprio server Immich, con didascalia, stelle, parole chiave e i nomi delle persone che vi compaiono; una foto che il server possiede già non viene inviata di nuovo. Creare la chiave in Immich, nelle impostazioni del proprio account, con questi permessi e nessun altro: asset.upload, album.read, album.create, albumAsset.create, stack.create. Salva mette la chiave nel portachiavi di questo computer, mai sull'unità delle foto; il campo mostra allora dei puntini, e mai la chiave. Prova chiede al server se accetta la chiave salvata. Dimentica la rimuove dal portachiavi."
@@ -2762,8 +2792,8 @@ msgstr "I volti selezionati ricevono il nome."
 msgid "not a folder of photos"
 msgstr "non è una cartella di foto"
 
-msgid "Select the photos to share"
-msgstr "Selezionare le foto da condividere"
+msgid "There is no photo to share here"
+msgstr "Qui non c'è nessuna foto da condividere"
 
 msgid "This album has no photo to share"
 msgstr "Questo album non ha foto da condividere"
@@ -3008,6 +3038,9 @@ msgstr "Qui non ci sono foto da analizzare"
 msgid "These photos will be analysed after those being analysed now"
 msgstr "Queste foto verranno analizzate dopo quelle in corso"
 
+msgid "Select the photos to share"
+msgstr "Selezionare le foto da condividere"
+
 msgid "A post holds a few photos: select {} at most"
 msgstr "Un post contiene poche foto: selezionane al massimo {}"
 
@@ -3019,21 +3052,6 @@ msgstr "Condivisione su Pixelfed"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Nessun server Immich è ancora indicato: fornire il suo indirizzo e una chiave nelle impostazioni, sotto Condivisione"
-
-msgid "Photos the server holds already are not sent again. The album is made there when none has that name; without a name, the photos only go to the timeline."
-msgstr "Le foto che il server possiede già non vengono inviate di nuovo. L'album viene creato lì se nessuno ha questo nome; senza nome, le foto vanno solo nella cronologia."
-
-msgid "Album in Immich"
-msgstr "Album in Immich"
-
-msgid "The album of Immich the photos go to; empty, they only go to the timeline"
-msgstr "L'album di Immich in cui vanno le foto; vuoto, vanno solo nella cronologia"
-
-msgid "Send the raw files too, stacked under the picture"
-msgstr "Inviare anche i file raw, impilati sotto l'immagine"
-
-msgid "Each raw file is sent with its picture, which stays the one shown"
-msgstr "Ogni file raw viene inviato con la sua immagine, che resta quella mostrata"
 
 msgid "{} is not installed. Type this in a terminal, then press the button beside the list:"
 msgstr "{} non è installato. Scrivi questo in un terminale, poi premi il pulsante accanto all'elenco:"
@@ -3737,6 +3755,11 @@ msgid_plural "{} files are in its trash on the copy. Empty it, then sync again."
 msgstr[0] "{} file è nel suo cestino sulla copia. Svuotalo, poi sincronizza di nuovo."
 msgstr[1] "{} file sono nel suo cestino sulla copia. Svuotalo, poi sincronizza di nuovo."
 
+msgid "Share {} photo on Immich"
+msgid_plural "Share {} photos on Immich"
+msgstr[0] "Condividi {} foto su Immich"
+msgstr[1] "Condividi {} foto su Immich"
+
 msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] "Sposta {} foto in un album"
@@ -3881,11 +3904,6 @@ msgid "{} photo of these albums is on the active drive, with all that goes with 
 msgid_plural "{} photos of these albums are on the active drive, with all that goes with them."
 msgstr[0] "{} foto di questi album è sull’unità attiva, con tutto ciò che la accompagna."
 msgstr[1] "{} foto di questi album sono sull’unità attiva, con tutto ciò che le accompagna."
-
-msgid "Share {} photo on Immich"
-msgid_plural "Share {} photos on Immich"
-msgstr[0] "Condividi {} foto su Immich"
-msgstr[1] "Condividi {} foto su Immich"
 
 msgid "album has photos in the trash"
 msgid_plural "albums have photos in the trash"

@@ -959,14 +959,18 @@ toglie la chiave dal portachiavi.
 ### Condividere le foto
 
 Selezionare delle foto e premere Condividi, o scegliere «Condividi…» nel
-menù di un album. Una finestra chiede in quale album di Immich metterle
-(vuoto per la sola cronologia) e se inviare anche i file raw. Con ogni
-file va ciò che è stato detto della foto: la didascalia, le stelle, le
-parole chiave e i nomi delle persone.
+menù di un album. Senza foto selezionate, la condivisione su Immich prende
+tutte le foto mostrate. Una finestra elenca gli album di Immich, l'ultimo
+creato per primo: sceglierne uno, scrivere il nome di uno nuovo, o «Nessun
+album» per la sola cronologia. Chiede anche se inviare i file raw: le
+impostazioni, in Condivisione, dicono se quella casella è inizialmente
+spuntata. Con ogni file va ciò che è stato detto della foto: la didascalia,
+le stelle, le parole chiave e i nomi delle persone.
 
-Un file che il server possiede già non viene inviato di nuovo. Una foto
-condivisa porta un «↑», e il pannello destro ha un collegamento alla foto
-sul server.
+Un file che il server possiede già non viene inviato di nuovo. Se una foto è
+stata modificata dopo la condivisione, la nuova versione viene impilata
+sulla vecchia, e sul server non viene eliminato nulla. Una foto condivisa
+porta un «↑», e il pannello destro ha un collegamento alla foto sul server.
 
 Limiti: i video non vengono inviati; ciò che si cambia dopo l'invio di una
 foto non viene inviato di nuovo; una foto rimossa da una parte non viene

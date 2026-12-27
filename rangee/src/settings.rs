@@ -898,7 +898,8 @@ impl Settings {
         self.save()
     }
 
-    /// Whether the raw file of a photo is published with its picture.
+    /// Whether the raw file of a photo goes to Immich with its picture, until
+    /// said otherwise when sharing.
     pub fn publish_with_raw(&self) -> bool {
         // Absent until the user chooses: the picture only.
         self.file.boolean(GROUP, PUBLISH_WITH_RAW).unwrap_or(false)

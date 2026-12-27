@@ -45,6 +45,16 @@ pub struct OutgoingFile {
     pub mtime: i64,
 }
 
+/// The album of a service photos go into.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Destination {
+    /// The one of this name, made when there is none.
+    Named(String),
+    /// One the service holds, by what the service calls it: several may
+    /// have the same name.
+    Held(String),
+}
+
 /// A photo to send: its files, the one to show first, and what is said of
 /// it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,6 +62,8 @@ pub struct Outgoing {
     pub stem: String,
     pub files: Vec<OutgoingFile>,
     pub said: Annotations,
+    /// The address that shows what was sent of it before, if anything was.
+    pub before: Option<String>,
 }
 
 /// A photo or a file that was not published, and why.
@@ -88,9 +100,9 @@ pub trait Service {
     /// The inner `Err` says why the service takes none of its files.
     fn send(&self, photo: &Outgoing) -> Result<std::result::Result<Sent, String>>;
 
-    /// Puts photos the service holds into its album of this name, made
-    /// when there is none. Returns the address that shows the album.
-    fn gather(&self, album: &str, ids: &[String]) -> Result<String>;
+    /// Puts photos the service holds into one of its albums. Returns the
+    /// address that shows the album.
+    fn gather(&self, album: &Destination, ids: &[String]) -> Result<String>;
 }
 
 /// What became of the photos to publish.
@@ -181,6 +193,10 @@ fn publish_album(
                 stem: stem.clone(),
                 files: files_to_send(album_dir, photo, &exports, files)?,
                 said: folder.annotations_of(stem)?,
+                before: recorded
+                    .iter()
+                    .find(|(photo, published)| photo == stem && published.service == service.name())
+                    .map(|(_, published)| published.link.clone()),
             };
             let sent = if outgoing.files.is_empty() {
                 Err("it has no picture file".to_string())
@@ -235,7 +251,7 @@ fn publish_album(
 /// Sends photos of a drive to a service: for each album, by its place on
 /// the drive, the photos named. Those the service holds already are not
 /// sent again. All are then put into the album `into` of the service,
-/// when one is named. Each album records where its photos went. `on_photo`
+/// when one is given. Each album records where its photos went. `on_photo`
 /// is told, after each photo, how many were dealt with. Stopping early is
 /// not an error; the service not answering is one, and what was sent
 /// before stays recorded.
@@ -244,14 +260,14 @@ pub fn publish(
     photos: &[(String, Vec<String>)],
     service: &dyn Service,
     files: Files,
-    into: Option<&str>,
+    into: Option<&Destination>,
     cancel: &AtomicBool,
     on_photo: &mut dyn FnMut(usize),
 ) -> Result<Report> {
     let mut report = Report::default();
     let mut ids = Vec::new();
     for (album, stems) in photos {
-        ids.extend(publish_album(
+        let held = publish_album(
             &root.join(album),
             stems,
             service,
@@ -259,7 +275,13 @@ pub fn publish(
             cancel,
             &mut report,
             on_photo,
-        )?);
+        )?;
+        // Photos with the same picture are one photo there.
+        for id in held {
+            if !ids.contains(&id) {
+                ids.push(id);
+            }
+        }
     }
     if let Some(into) = into
         && !ids.is_empty()

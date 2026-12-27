@@ -897,14 +897,18 @@ takes the key out of the keyring.
 
 ### Sharing photos
 
-Select photos and press Share, or choose "Share…" in the menu of an
-album. A window asks the Immich album to put them in (empty for the
-timeline only) and whether to send the raw files too. With each file goes
-what you said of the photo: the caption, the stars, the keywords and the
-names of the people.
+Select photos and press Share, or choose "Share…" in the menu of an album.
+With no photo selected, Share on Immich takes all the photos shown. A window
+lists the albums of Immich, the last made first: choose one, type the name
+of a new one, or "No album" for the timeline only. It also asks whether to
+send the raw files too: the settings, under Sharing, say whether that box
+starts ticked. With each file goes what you said of the photo: the caption,
+the stars, the keywords and the names of the people.
 
-A file the server holds already is not sent again. A shared photo
-carries a "↑", and the right panel links to it on the server.
+A file the server holds already is not sent again. If you edited a photo
+since you shared it, the new version is stacked on top of the old one, and
+nothing is deleted on the server. A shared photo carries a "↑", and the
+right panel links to it on the server.
 
 Limits: videos are not sent; what you change after a photo was sent is not
 sent again; a photo removed on one side is not removed on the other. This

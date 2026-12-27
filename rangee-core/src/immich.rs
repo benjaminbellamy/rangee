@@ -14,7 +14,7 @@ use ureq::unversioned::multipart::{Form, Part};
 use crate::hash::{CHUNK_SIZE, to_hex};
 use crate::lens_ratio;
 use crate::names::split_extension;
-use crate::publish::{NotPublished, Outgoing, OutgoingFile, Sent, Service};
+use crate::publish::{Destination, NotPublished, Outgoing, OutgoingFile, Sent, Service};
 use crate::xmp::{Annotations, DC, RDF, XMP, escaped, packet};
 use crate::{Error, Result};
 
@@ -33,6 +33,16 @@ pub struct Held {
     /// The small pictures of its latest ones, the latest first, as the
     /// server makes them.
     pub latest: Vec<Vec<u8>>,
+}
+
+/// An album of an account.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HeldAlbum {
+    /// What Immich calls it.
+    pub id: String,
+    pub name: String,
+    /// The photos and films in it.
+    pub count: u64,
 }
 
 /// An account on an Immich server.
@@ -243,6 +253,52 @@ impl Immich {
         Ok(Held { count, latest })
     }
 
+    /// The albums of the account, the last made first.
+    pub fn albums(&self) -> Result<Vec<HeldAlbum>> {
+        let unexpected =
+            || Error::Publishing(format!("{} does not answer as Immich does", self.address));
+        let held = self.get("/albums")?;
+        let mut albums = Vec::new();
+        for album in held.as_array().ok_or_else(unexpected)? {
+            let text = |field: &str| album[field].as_str().ok_or_else(unexpected);
+            let made = chrono::DateTime::parse_from_rfc3339(text("createdAt")?)
+                .map_err(|_| unexpected())?;
+            albums.push((
+                made,
+                HeldAlbum {
+                    id: text("id")?.to_string(),
+                    name: text("albumName")?.to_string(),
+                    count: album["assetCount"].as_u64().ok_or_else(unexpected)?,
+                },
+            ));
+        }
+        albums.sort_by_key(|(made, _)| std::cmp::Reverse(*made));
+        Ok(albums.into_iter().map(|(_, album)| album).collect())
+    }
+
+    /// Puts the files of one photo together, the first on top, and under
+    /// them what was sent of it `before`, with all that was under that.
+    fn stack(&self, ids: &[String], before: Option<&str>) -> Result<()> {
+        if let Some(before) = before {
+            let all: Vec<&str> = ids.iter().map(String::as_str).chain([before]).collect();
+            let response = self
+                .agent
+                .post(format!("{}/api/stacks", self.address))
+                .header("x-api-key", &self.key)
+                .send_json(json!({ "assetIds": all }));
+            let answered = self.answered(response)?;
+            // Refused as a bad request when the server no longer holds what
+            // was sent before: the photo then goes without it.
+            if answered.0 != 400 {
+                return self.accepted(answered).map(|_| ());
+            }
+        }
+        if ids.len() > 1 {
+            self.send_json(false, "/stacks", json!({ "assetIds": ids }))?;
+        }
+        Ok(())
+    }
+
     /// The version of the server, as `4.0.0`.
     pub fn version(&self) -> Result<String> {
         let version = self.get("/server/version")?;
@@ -364,7 +420,9 @@ impl Service for Immich {
             match self.take(file, sidecar.as_deref())? {
                 Taken::Held { id, new: sent } => {
                     new |= sent;
-                    ids.push(id);
+                    if !ids.contains(&id) {
+                        ids.push(id);
+                    }
                 }
                 Taken::LeftOut(reason) => left_out.push(NotPublished {
                     name: file.name.clone(),
@@ -379,10 +437,13 @@ impl Service for Immich {
                 .collect::<Vec<_>>()
                 .join("; ")));
         };
-        // The files of one photo show as one there, the first on top.
-        if ids.len() > 1 {
-            self.send_json(false, "/stacks", json!({ "assetIds": ids }))?;
-        }
+        let before = photo
+            .before
+            .as_deref()
+            .and_then(|link| link.rsplit_once("/photos/"))
+            .map(|(_, before)| before)
+            .filter(|before| !ids.iter().any(|id| id == before));
+        self.stack(&ids, before)?;
         Ok(Ok(Sent {
             link: format!("{}/photos/{id}", self.address),
             id,
@@ -391,16 +452,18 @@ impl Service for Immich {
         }))
     }
 
-    fn gather(&self, album: &str, ids: &[String]) -> Result<String> {
-        let albums = self.get("/albums")?;
-        let existing = albums
-            .as_array()
-            .into_iter()
-            .flatten()
-            .find(|held| held["albumName"] == album)
-            .and_then(|held| held["id"].as_str());
+    fn gather(&self, album: &Destination, ids: &[String]) -> Result<String> {
+        let existing = match album {
+            Destination::Held(id) => Ok(id.clone()),
+            Destination::Named(name) => self
+                .albums()?
+                .into_iter()
+                .find(|held| held.name == *name)
+                .map(|held| held.id)
+                .ok_or(name),
+        };
         let id = match existing {
-            Some(id) => {
+            Ok(id) => {
                 let added =
                     self.send_json(true, &format!("/albums/{id}/assets"), json!({ "ids": ids }))?;
                 // A photo the album holds already is where it should be.
@@ -412,22 +475,22 @@ impl Service for Immich {
                     .count();
                 if refused > 0 {
                     return Err(Error::Publishing(format!(
-                        "Immich did not put {refused} of {} photos into the album {album}",
+                        "Immich did not put {refused} of {} photos into the album",
                         ids.len()
                     )));
                 }
-                id.to_string()
+                id
             }
-            None => {
+            Err(name) => {
                 let made = self.send_json(
                     false,
                     "/albums",
-                    json!({ "albumName": album, "assetIds": ids }),
+                    json!({ "albumName": name, "assetIds": ids }),
                 )?;
                 made["id"]
                     .as_str()
                     .ok_or_else(|| {
-                        Error::Publishing(format!("Immich did not make the album {album}"))
+                        Error::Publishing(format!("Immich did not make the album {name}"))
                     })?
                     .to_string()
             }

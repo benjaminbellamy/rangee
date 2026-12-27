@@ -997,16 +997,20 @@ annimmt. **Vergessen** nimmt den Schlüssel aus dem Schlüsselbund.
 
 ### Fotos teilen
 
-Wählen Sie Fotos aus und klicken Sie auf Teilen, oder wählen Sie
-„Teilen…“ im Menü eines Albums. Ein Fenster fragt nach dem
-Immich-Album, in das sie kommen sollen (leer: nur in die Zeitleiste), und
-ob auch die Rohdateien gesendet werden sollen. Mit jeder Datei geht mit,
-was Sie über das Foto gesagt haben: die Bildunterschrift, die Sterne, die
+Wählen Sie Fotos aus und klicken Sie auf Teilen, oder wählen Sie „Teilen…“
+im Menü eines Albums. Ist kein Foto ausgewählt, nimmt das Teilen auf Immich
+alle angezeigten Fotos. Ein Fenster listet die Alben von Immich auf, das
+zuletzt angelegte zuerst: Wählen Sie eines, geben Sie den Namen eines neuen
+ein, oder „Kein Album“ nur für die Zeitleiste. Es fragt auch, ob die
+Rohdateien mitgesendet werden sollen: Die Einstellungen sagen unter Teilen,
+ob dieses Feld von Anfang an angehakt ist. Mit jeder Datei geht mit, was Sie
+über das Foto gesagt haben: die Bildunterschrift, die Sterne, die
 Stichwörter und die Namen der Personen.
 
-Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Ein
-geteiltes Foto trägt ein „↑“, und die rechte Seitenleiste verweist
-auf das Foto auf dem Server.
+Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Haben
+Sie ein Foto seit dem Teilen bearbeitet, wird die neue Fassung auf die alte
+gestapelt, und auf dem Server wird nichts gelöscht. Ein geteiltes Foto trägt
+ein „↑“, und die rechte Seitenleiste verweist auf das Foto auf dem Server.
 
 Grenzen: Videos werden nicht gesendet; was Sie ändern, nachdem ein Foto
 gesendet wurde, wird nicht erneut gesendet; ein Foto, das auf einer Seite

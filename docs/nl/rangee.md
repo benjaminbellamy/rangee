@@ -970,15 +970,19 @@ aanneemt. **Vergeten** haalt de sleutel uit de sleutelbos.
 
 ### Foto’s delen
 
-Selecteer foto’s en druk op Delen, of kies "Delen…" in het menu
-van een album. Een venster vraagt in welk album van Immich ze moeten komen
-(leeg voor alleen de tijdlijn) en of ook de raw-bestanden moeten worden
-verzonden. Met elk bestand gaat mee wat u over de foto hebt gezegd: het
-bijschrift, de sterren, de trefwoorden en de namen van de personen.
+Selecteer foto’s en druk op Delen, of kies "Delen…" in het menu van een
+album. Zonder geselecteerde foto neemt delen op Immich alle getoonde foto’s.
+Een venster toont de albums van Immich, het laatst gemaakte eerst: kies er
+een, typ de naam van een nieuw album, of "Geen album" voor alleen de
+tijdlijn. Het vraagt ook of de raw-bestanden moeten worden verzonden: de
+instellingen zeggen onder Delen of dat vakje bij het begin is aangevinkt.
+Met elk bestand gaat mee wat u over de foto hebt gezegd: het bijschrift, de
+sterren, de trefwoorden en de namen van de personen.
 
-Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Een
-gedeelde foto draagt een "↑", en het rechterpaneel heeft een link naar
-de foto op de server.
+Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Hebt u een
+foto na het delen bewerkt, dan wordt de nieuwe versie op de oude gestapeld,
+en op de server wordt niets verwijderd. Een gedeelde foto draagt een "↑", en
+het rechterpaneel heeft een link naar de foto op de server.
 
 Beperkingen: video’s worden niet verzonden; wat u wijzigt nadat een foto is
 verzonden, wordt niet opnieuw verzonden; een foto die aan de ene kant is

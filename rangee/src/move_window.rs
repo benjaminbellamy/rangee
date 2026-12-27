@@ -83,6 +83,35 @@ fn line(choice: &Choice) -> gtk::ListBoxRow {
     row
 }
 
+/// Lets the arrows move along the list while a name is typed in the field.
+pub fn arrows_choose(entry: &gtk::SearchEntry, list: &gtk::ListBox) {
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let moved = list.downgrade();
+    keys.connect_key_pressed(move |_, key, _, _| {
+        let step = match key {
+            gdk::Key::Down => 1,
+            gdk::Key::Up => -1,
+            _ => return glib::Propagation::Proceed,
+        };
+        if let Some(list) = moved.upgrade() {
+            let now = list.selected_row().map_or(-1, |row| row.index());
+            if let Some(row) = list.row_at_index((now + step).max(0)) {
+                list.select_row(Some(&row));
+                // The list follows, the typing stays in the field.
+                if let (Some(bounds), Some(adjustment)) =
+                    (row.compute_bounds(&list), list.adjustment())
+                {
+                    let top = f64::from(bounds.y());
+                    adjustment.clamp_page(top, top + f64::from(bounds.height()));
+                }
+            }
+        }
+        glib::Propagation::Stop
+    });
+    entry.add_controller(keys);
+}
+
 /// Asks where `count` photos go, and hands over the name of the album, or
 /// `None` for the folders by day. `out_of_album` tells whether some of them
 /// are in an album, and so can leave it.
@@ -185,32 +214,7 @@ pub fn ask(
     let activated = accept.clone();
     list.connect_row_activated(move |_, _| activated());
     entry.connect_activate(move |_| accept());
-    // The arrows move along the list while the name is being typed.
-    let keys = gtk::EventControllerKey::new();
-    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-    let moved = list.downgrade();
-    keys.connect_key_pressed(move |_, key, _, _| {
-        let step = match key {
-            gdk::Key::Down => 1,
-            gdk::Key::Up => -1,
-            _ => return glib::Propagation::Proceed,
-        };
-        if let Some(list) = moved.upgrade() {
-            let now = list.selected_row().map_or(-1, |row| row.index());
-            if let Some(row) = list.row_at_index((now + step).max(0)) {
-                list.select_row(Some(&row));
-                // The list follows, the typing stays in the field.
-                if let (Some(bounds), Some(adjustment)) =
-                    (row.compute_bounds(&list), list.adjustment())
-                {
-                    let top = f64::from(bounds.y());
-                    adjustment.clamp_page(top, top + f64::from(bounds.height()));
-                }
-            }
-        }
-        glib::Propagation::Stop
-    });
-    entry.add_controller(keys);
+    arrows_choose(&entry, &list);
     dialog.connect_response(Some("move"), move |_, _| go());
     dialog.present(Some(parent));
 }

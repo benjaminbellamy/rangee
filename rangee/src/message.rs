@@ -664,11 +664,11 @@ pub enum Message {
     /// The menu of an album: asks how to publish its photos.
     PublishAlbum(rangee_core::library_db::AlbumTarget),
     /// How to publish photos was said: each by its album and its name,
-    /// the album of the service they go into, empty for none, and whether
+    /// the album of the service they go into, if any, and whether
     /// their raw files go too.
     PublishConfirmed {
         photos: Vec<(String, String)>,
-        into: String,
+        into: Option<rangee_core::publish::Destination>,
         with_raw: bool,
     },
     /// The publishing of photos ended.
@@ -728,6 +728,8 @@ pub enum Message {
     TestImmich,
     /// What to say in the settings of the key of Immich.
     ImmichSaid(String),
+    /// The albums Immich holds, or why it did not tell.
+    ImmichAlbums(Result<Vec<rangee_core::immich::HeldAlbum>, String>),
     /// What Immich holds, for the home page, or why it did not tell.
     ImmichGlanced(Result<rangee_core::immich::Held, String>),
     /// Where Ollama answers, as typed in the settings.
@@ -743,6 +745,9 @@ pub enum Message {
     DescribeModelChosen(String),
     /// Which models rangée may ask, from now on.
     AiChosen(crate::settings::Ai),
+    /// Whether raw files go to Immich with their pictures, unless said
+    /// otherwise when sharing.
+    RawToImmichChosen(bool),
     /// How freely a model writes a text again.
     RewriteTemperature(f64),
     /// The language captions are written in, one of `settings::IN_ENGLISH`.

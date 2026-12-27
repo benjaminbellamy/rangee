@@ -2659,12 +2659,12 @@ pub fn spawn_weigh_copies(
 /// The photo in `path`, upright, as something GTK draws; its longer side
 /// is `edge` at most when one is given.
 pub fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, String> {
-    let heif = path
+    let kind = path
         .file_name()
         .and_then(|name| name.to_str())
-        .is_some_and(|name| Kind::of(name) == Kind::Heif);
+        .map_or(Kind::Other, Kind::of);
     let ratio = rangee_core::lens_ratio::of_photo(path).map_err(|error| error.to_string())?;
-    if heif {
+    if kind == Kind::Heif {
         return rangee_core::heif::decode(path, edge.map(i32::unsigned_abs))
             .map_err(|error| error.to_string())
             .and_then(|photo| match ratio > rangee_core::lens_ratio::SMALLEST {
@@ -2682,9 +2682,29 @@ pub fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, Stri
                 .into()
             });
     }
-    let read = match edge {
-        Some(edge) => gtk::gdk_pixbuf::Pixbuf::from_file_at_size(path, edge, edge),
-        None => gtk::gdk_pixbuf::Pixbuf::from_file(path),
+    // What reads the other formats knows nothing of raw files: it is given
+    // the JPEG the camera put in them.
+    let held = match kind {
+        Kind::Raw => {
+            rangee_core::metadata::read_picture(path).map_err(|error| error.to_string())?
+        }
+        _ => None,
+    };
+    let read = match (held, edge) {
+        (Some((jpeg, _)), edge) => {
+            let jpeg = gtk::glib::Bytes::from_owned(jpeg);
+            let stream = gtk::gio::MemoryInputStream::from_bytes(&jpeg);
+            let edge = edge.unwrap_or(-1);
+            gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
+                &stream,
+                edge,
+                edge,
+                true,
+                gtk::gio::Cancellable::NONE,
+            )
+        }
+        (None, Some(edge)) => gtk::gdk_pixbuf::Pixbuf::from_file_at_size(path, edge, edge),
+        (None, None) => gtk::gdk_pixbuf::Pixbuf::from_file(path),
     };
     read.map(|photo| {
         // Cameras store a portrait photo lying down, with a note that
@@ -4048,4 +4068,32 @@ pub fn spawn_verify(
             problems > 0,
         );
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use gtk::prelude::TextureExt;
+
+    use super::*;
+
+    #[test]
+    fn a_raw_file_is_looked_at_through_the_jpeg_it_holds() {
+        let rgb = gtk::gdk_pixbuf::Colorspace::Rgb;
+        let photo = gtk::gdk_pixbuf::Pixbuf::new(rgb, false, 8, 60, 40).unwrap();
+        let jpeg = photo.save_to_bufferv("jpeg", &[]).unwrap();
+        let mut raf = b"FUJIFILMCCD-RAW ".to_vec();
+        raf.resize(84, 0);
+        raf.extend_from_slice(&92u32.to_be_bytes());
+        raf.extend_from_slice(&(jpeg.len() as u32).to_be_bytes());
+        raf.extend_from_slice(&jpeg);
+        raf.extend_from_slice(b"what the sensor saw");
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("DSCF0001.RAF");
+        std::fs::write(&path, raf).unwrap();
+
+        let whole = decoded(&path, None).unwrap();
+        assert_eq!((whole.width(), whole.height()), (60, 40));
+        let small = decoded(&path, Some(30)).unwrap();
+        assert_eq!((small.width(), small.height()), (30, 20));
+    }
 }

@@ -146,6 +146,9 @@ msgstr "Vaciar la papelera…"
 msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
 msgstr "Eliminar definitivamente todas las fotos de la papelera de los álbumes, después de una pregunta: luego no se pueden recuperar"
 
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "Ver las fotos de la papelera de todos los álbumes, devolverlas o borrarlas definitivamente"
+
 msgid "within reach now"
 msgstr "accesibles ahora"
 

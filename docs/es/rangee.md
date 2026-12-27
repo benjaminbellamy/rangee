@@ -171,7 +171,8 @@ Pulsa una para saber más.
   dice cuántas, en todos los álbumes de la unidad de trabajo activa, con
   **Mover todas a la papelera** y **Desmarcar todo**. Cuando hay fotos en la
   papelera de los álbumes, dice cuántas y el espacio que ocupan, con
-  **Restaurar todas** y **Vaciar la papelera…**, que pregunta antes.
+  **Restaurar todas** y **Vaciar la papelera…**, que pregunta antes. Un clic
+  en **fotos en la papelera** las muestra todas.
 
 Para las unidades que no están conectadas, los números son los de la última
 vez que lo estuvieron. rangée los guarda en este equipo, y los elimina

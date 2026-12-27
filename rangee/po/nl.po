@@ -146,6 +146,9 @@ msgstr "Prullenbak legen…"
 msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
 msgstr "Alle foto’s in de prullenbak van de albums definitief verwijderen, na een vraag: ze kunnen daarna niet worden teruggehaald"
 
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "De foto’s in de prullenbak van alle albums bekijken, ze terugzetten of voorgoed verwijderen"
+
 msgid "within reach now"
 msgstr "nu bereikbaar"
 

@@ -32,6 +32,7 @@ pub const STYLE: &str = "
 .dash-tile { padding: 12px 16px; }
 .dash-number { font-size: 30px; font-weight: 300; font-feature-settings: \"tnum\"; }
 .dash-count { font-size: 18px; font-weight: 700; font-feature-settings: \"tnum\"; }
+button.dash-link.flat { padding: 0; min-height: 0; min-width: 0; font-weight: normal; color: var(--accent-color); }
 .dash-icon { border-radius: 999px; min-width: 32px; min-height: 32px; }
 .dash-blue { color: oklab(from var(--accent-blue) var(--standalone-color-oklab)); background-color: alpha(var(--accent-blue), 0.16); }
 .dash-purple { color: oklab(from var(--accent-purple) var(--standalone-color-oklab)); background-color: alpha(var(--accent-purple), 0.16); }
@@ -335,6 +336,31 @@ impl Waiting {
         Waiting { tile, number, name }
     }
 
+    /// Makes of what the photos are a link to them.
+    fn leading_to(
+        self,
+        sender: &Sender<Message>,
+        tooltip: &str,
+        message: fn() -> Message,
+    ) -> Waiting {
+        let Some(words) = self.name.parent().and_downcast::<gtk::Box>() else {
+            return self;
+        };
+        words.remove(&self.name);
+        self.name.remove_css_class("dim-label");
+        let link = gtk::Button::builder()
+            .child(&self.name)
+            .halign(gtk::Align::Start)
+            .tooltip_text(tooltip)
+            .build();
+        link.add_css_class("flat");
+        link.add_css_class("dash-link");
+        let sender = sender.clone();
+        link.connect_clicked(move |_| post(&sender, message()));
+        words.append(&link);
+        self
+    }
+
     fn show(&self, count: usize, name: &str) {
         self.number.set_label(&grouped(count as f64));
         self.name.set_label(name);
@@ -573,6 +599,11 @@ impl Dashboard {
                     || Message::EmptyAllTrashes,
                 ),
             ],
+        )
+        .leading_to(
+            sender,
+            &tr("See the photos in the trash of all the albums, put them back or delete them for good"),
+            || Message::ShowAllTrashes,
         );
         let throwing = in_rows();
         throwing.append(&marked.tile);

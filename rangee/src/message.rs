@@ -238,6 +238,8 @@ pub enum Message {
     TrashAllMarked,
     UnmarkAllMarked,
     RestoreAllTrashed,
+    /// Shows the photos in the trashes of all the albums together.
+    ShowAllTrashes,
     EmptyAllTrashes,
     EmptyAllTrashesConfirmed,
     /// The menu of an album: show its folder in the file manager.

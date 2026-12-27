@@ -178,7 +178,7 @@ Appuyez sur l’une d’elles pour en savoir plus.
   **Tout mettre à la corbeille** et **Tout démarquer**. Quand des photos
   sont dans la corbeille des albums, elle dit combien et la place qu’elles
   prennent, avec **Tout restaurer** et **Vider la corbeille…**, qui demande
-  d’abord.
+  d’abord. Un clic sur **photos dans la corbeille** les montre toutes.
 
 Pour les disques qui ne sont pas connectés, les chiffres sont ceux de la
 dernière fois qu’ils l’étaient. rangée les garde sur cet ordinateur, et les

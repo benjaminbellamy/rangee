@@ -146,6 +146,9 @@ msgstr "Svuota il cestino…"
 msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
 msgstr "Elimina definitivamente tutte le foto nel cestino degli album, dopo una domanda: poi non si possono recuperare"
 
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "Vedere le foto nel cestino di tutti gli album, rimetterle a posto o eliminarle definitivamente"
+
 msgid "within reach now"
 msgstr "raggiungibili ora"
 

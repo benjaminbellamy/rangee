@@ -185,7 +185,8 @@ Drücken Sie auf eine, um mehr zu erfahren.
   mit **Alle in den Papierkorb** und **Alle Markierungen aufheben**. Wenn
   Fotos im Papierkorb der Alben sind, sagt sie, wie viele es sind und wie
   viel Platz sie belegen, mit **Alle wiederherstellen** und **Papierkorb
-  leeren…**, das zuerst nachfragt.
+  leeren…**, das zuerst nachfragt. Ein Klick auf **Fotos im Papierkorb**
+  zeigt sie alle.
 
 Für Laufwerke, die nicht verbunden sind, gelten die Zahlen vom letzten Mal,
 als sie es waren. rangée bewahrt sie auf diesem Rechner auf und löscht sie,

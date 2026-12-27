@@ -146,6 +146,9 @@ msgstr "Papierkorb leeren…"
 msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
 msgstr "Alle Fotos im Papierkorb der Alben nach einer Rückfrage endgültig löschen: Sie können danach nicht zurückgeholt werden"
 
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "Die Fotos im Papierkorb aller Alben ansehen, sie zurücklegen oder endgültig löschen"
+
 msgid "within reach now"
 msgstr "jetzt erreichbar"
 

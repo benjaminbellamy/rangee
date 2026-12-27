@@ -140,6 +140,9 @@ msgstr ""
 msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
 msgstr ""
 
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr ""
+
 msgid "within reach now"
 msgstr ""
 

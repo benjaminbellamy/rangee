@@ -10151,6 +10151,21 @@ impl Ui {
                 let trash = self.of_library(Library::photos_in_trash);
                 post(&self.sender, Message::RestoreTrashed(trash.photos));
             }
+            Message::ShowAllTrashes => {
+                let Some(root) = self.library_root() else {
+                    return;
+                };
+                let trash = self.of_library(Library::photos_in_trash);
+                let holding: HashSet<String> =
+                    trash.photos.into_iter().map(|(folder, _)| folder).collect();
+                let folders = self
+                    .albums()
+                    .into_iter()
+                    .map(|album| album.target)
+                    .filter(|target| holding.contains(&target.relative_path()))
+                    .collect();
+                self.show_trash(&folder_name(&root), folders);
+            }
             Message::EmptyAllTrashes => {
                 let trash = self.of_library(Library::photos_in_trash);
                 if !trash.photos.is_empty() {

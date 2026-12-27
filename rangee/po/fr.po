@@ -146,6 +146,9 @@ msgstr "Vider la corbeille…"
 msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
 msgstr "Supprimer définitivement toutes les photos de la corbeille des albums, après une question : elles ne pourront plus être récupérées"
 
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "Voir les photos dans la corbeille de tous les albums, les remettre ou les supprimer définitivement"
+
 msgid "within reach now"
 msgstr "accessibles maintenant"
 

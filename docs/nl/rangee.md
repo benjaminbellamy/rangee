@@ -177,7 +177,7 @@ Druk op een tegel om meer te zien.
   de prullenbak** en **Alle markeringen opheffen**. Als er foto’s in de
   prullenbak van de albums zijn, zegt hij hoeveel en hoeveel ruimte ze
   innemen, met **Alles terugzetten** en **Prullenbak legen…**, dat eerst een
-  vraag stelt.
+  vraag stelt. Een klik op **foto’s in de prullenbak** toont ze allemaal.
 
 Voor schijven die niet verbonden zijn, gelden de cijfers van de laatste keer
 dat ze dat waren. rangée bewaart ze op deze computer, en verwijdert ze

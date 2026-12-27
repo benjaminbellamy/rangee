@@ -166,7 +166,8 @@ one to see more.
   many, in all the albums of the active working drive, with **Move all to
   trash** and **Unmark all**. When photos are in the trash of the albums, it
   tells how many and what room they take, with **Restore all** and **Empty
-  the trash…**, which asks first.
+  the trash…**, which asks first. A press on **photos in the trash** shows
+  them all.
 
 For the drives that are not connected, the numbers are those of the last
 time they were. rangée keeps them on this computer, and removes them when

@@ -16,6 +16,7 @@ mod immich_window;
 mod kept;
 mod keyring;
 mod keywords;
+mod level_icons;
 mod manual;
 mod map;
 mod message;

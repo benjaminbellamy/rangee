@@ -55,6 +55,7 @@ use crate::hold_window;
 use crate::immich_window::ImmichWindow;
 use crate::kept;
 use crate::keywords;
+use crate::level_icons;
 use crate::manual::ManualWindow;
 use crate::map::MapPage;
 use crate::message::{
@@ -4035,12 +4036,13 @@ fn level_values(
     ]
 }
 
-/// One level of a photo: its name, what was measured, and a bar that tells
-/// where it stands in its album.
-fn level_line(name: &str, value: &str, level: Option<f64>) -> gtk::Box {
+/// One level of a photo: its icon, its name, what was measured, and a bar
+/// that tells where it stands in its album.
+fn level_line(index: usize, name: &str, value: &str, level: Option<f64>) -> gtk::Box {
     let words = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     let name = left_label(name, Some("caption"));
     name.set_hexpand(true);
+    words.append(&level_icons::picture(index));
     words.append(&name);
     words.append(&left_label(value, Some("caption")));
     let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
@@ -4058,13 +4060,25 @@ fn level_line(name: &str, value: &str, level: Option<f64>) -> gtk::Box {
 
 const WEB_WIDTH: i32 = 260;
 const WEB_HEIGHT: i32 = 170;
-/// How far aside a spoke points, of 1, for its name to be written beside
-/// it; the gap between a spoke and its name; and the smallest web drawn
+/// How far aside a spoke points, of 1, for its name to be written on that
+/// side; the gap between a name and what is beside it; and the smallest web drawn
 /// when the names are long.
 const WEB_SIDE: f64 = 0.2;
 const WEB_GAP: f64 = 4.0;
 const WEB_SMALLEST: f64 = 30.0;
+/// The least from a name to the web, for the dotted line to be seen.
+const WEB_POINTER: f64 = 8.0;
 const WEB_FONT: f64 = 10.0;
+/// The least from one name to the next.
+const WEB_LINE: f64 = 13.0;
+/// The icon of a level before its name around a web, and the gap between.
+const WEB_ICON: f64 = 10.0;
+const ICON_GAP: f64 = 3.0;
+/// An icon around a web without names, and the room left free around it.
+const LONE_ICON: f64 = 14.0;
+const ICON_MARGIN: f64 = 5.0;
+/// Smaller, an icon says nothing.
+const SMALLEST_ICON: f64 = 7.0;
 /// The green of what is good, as on the labels.
 const WEB_INK: (f64, f64, f64) = (0.149, 0.635, 0.412);
 
@@ -4137,60 +4151,154 @@ fn spider_web(levels: [Option<f64>; rangee_core::quality::LEVELS]) -> gtk::Drawi
             f64::from(colour.blue()),
         );
         let (width, height) = (f64::from(width), f64::from(height));
-        let radius = named_web_radius(context, (width, height)).max(WEB_SMALLEST);
-        draw_named_web(context, &levels, (width / 2.0, height / 2.0), radius, ink);
+        let centre = (width / 2.0, height / 2.0);
+        draw_fitting_web(context, &levels, centre, (width, height), WEB_SMALLEST, ink);
     });
     web
 }
 
-/// How large a web may be for the names of its levels to fit around it:
-/// above and below, and beside it for the widest of those on its sides.
-fn named_web_radius(context: &gtk::cairo::Context, (width, height): (f64, f64)) -> f64 {
+/// How wide the name of each level is around a web, with its icon.
+fn web_name_wides(context: &gtk::cairo::Context) -> [f64; rangee_core::quality::LEVELS] {
     context.set_font_size(WEB_FONT);
-    level_names()
-        .iter()
-        .enumerate()
-        .filter(|(index, _)| web_angle(*index).cos().abs() > WEB_SIDE)
-        .filter_map(|(index, name)| {
-            let wide = context.text_extents(name).ok()?.width();
-            Some((width / 2.0 - WEB_GAP - wide) / web_angle(index).cos().abs())
-        })
-        .fold(height / 2.0 - 26.0, f64::min)
+    level_names().map(|name| {
+        // Measuring only fails once the widget is gone.
+        let name = context.text_extents(&name);
+        WEB_ICON + ICON_GAP + name.map_or(0.0, |size| size.x_advance())
+    })
 }
 
-/// Draws a web with the name of each level outside its spoke.
+/// How far from the centre of a web of this radius its two columns of names
+/// must be for each name to stand clear of the web and of its spoke.
+fn web_column(wides: &[f64; rangee_core::quality::LEVELS], radius: f64) -> f64 {
+    let heights = web_name_heights(radius);
+    (1..wides.len())
+        .map(|index| {
+            let spoke = radius * web_angle(index).cos().abs();
+            let web = (radius.powi(2) - heights[index].powi(2)).max(0.0).sqrt();
+            wides[index] + WEB_POINTER + spoke.max(web)
+        })
+        .fold(0.0, f64::max)
+}
+
+/// The largest web that fits with its names in a room of this size, none
+/// when it would be smaller than `smallest`.
+fn named_web_radius(
+    wides: &[f64; rangee_core::quality::LEVELS],
+    (width, height): (f64, f64),
+    smallest: f64,
+) -> Option<f64> {
+    let mut radius = height / 2.0 - WEB_GAP - WEB_LINE;
+    while radius >= smallest {
+        if web_column(wides, radius) <= width / 2.0 {
+            return Some(radius);
+        }
+        radius -= 1.0;
+    }
+    None
+}
+
+/// How far below the centre of a web the name of each level is. Those of
+/// each side are equally spaced, the first and the last as high as the end
+/// of their spokes.
+fn web_name_heights(radius: f64) -> [f64; rangee_core::quality::LEVELS] {
+    let end = |index: usize| radius * web_angle(index).sin();
+    let half = rangee_core::quality::LEVELS / 2;
+    let step = (end(half) - end(1)) / (half - 1) as f64;
+    std::array::from_fn(|index| match index {
+        0 => end(0) - WEB_GAP - WEB_LINE / 2.0,
+        // Down the right side, then up the left one.
+        _ if index <= half => end(1) + step * (index - 1) as f64,
+        _ => end(1) + step * (rangee_core::quality::LEVELS - 1 - index) as f64,
+    })
+}
+
+/// Draws a web in a room of this size around a centre: with the names of
+/// its levels when it is then no smaller than `smallest`, else with their icons alone, else bare.
+fn draw_fitting_web(
+    context: &gtk::cairo::Context,
+    levels: &[Option<f64>; rangee_core::quality::LEVELS],
+    centre: (f64, f64),
+    (width, height): (f64, f64),
+    smallest: f64,
+    ink: Ink,
+) {
+    let wides = web_name_wides(context);
+    let column = width / 2.0;
+    if let Some(radius) = named_web_radius(&wides, (width, height), smallest) {
+        draw_named_web(context, levels, centre, radius, (column, &wides), ink);
+        return;
+    }
+    // Alone, the icons are larger, unless the web would then be too small.
+    let half = height.min(width) / 2.0;
+    let alone = [LONE_ICON, WEB_ICON]
+        .map(|icon| (icon, half - icon - 2.0 * ICON_MARGIN))
+        .into_iter()
+        .find(|(_, radius)| *radius >= WEB_SMALLEST);
+    let Some((icon, radius)) = alone else {
+        draw_web(context, levels, centre, (half - 2.0).max(1.0), ink);
+        return;
+    };
+    draw_web(context, levels, centre, radius, ink);
+    context.set_source_rgba(ink.0, ink.1, ink.2, 0.8);
+    for index in 0..levels.len() {
+        let (down, across) = web_angle(index).sin_cos();
+        let away = radius + ICON_MARGIN + icon / 2.0;
+        let corner = (
+            centre.0 + away * across - icon / 2.0,
+            centre.1 + away * down - icon / 2.0,
+        );
+        level_icons::draw(context, index, corner, icon);
+    }
+}
+
+/// Draws a web with the icon and the name of each level: that of the first
+/// above it, the others in two columns this far from its centre, each with
+/// a dotted line to its spoke. The icons are on the outside.
 fn draw_named_web(
     context: &gtk::cairo::Context,
     levels: &[Option<f64>; rangee_core::quality::LEVELS],
     (across, down): (f64, f64),
     radius: f64,
+    (column, wides): (f64, &[f64; rangee_core::quality::LEVELS]),
     ink: Ink,
 ) {
     draw_web(context, levels, (across, down), radius, ink);
-    context.set_font_size(WEB_FONT);
-    context.set_source_rgba(ink.0, ink.1, ink.2, 0.8);
-    for (index, name) in level_names().iter().enumerate() {
-        let aside = web_angle(index).cos();
-        let (x, y) = (
-            across + radius * aside,
-            down + radius * web_angle(index).sin(),
-        );
-        let Ok(size) = context.text_extents(name) else {
-            continue;
-        };
-        // Beside the spoke on the sides, centred above or below it
-        // elsewhere.
-        let (left, base) = if aside > WEB_SIDE {
-            (x + WEB_GAP, y + size.height() / 2.0)
-        } else if aside < -WEB_SIDE {
-            (x - WEB_GAP - size.width(), y + size.height() / 2.0)
-        } else if y > down {
-            (x - size.width() / 2.0, y + size.height() + WEB_GAP)
+    let heights = web_name_heights(radius);
+    // Letters are about three quarters as high as their font.
+    let half_letter = WEB_FONT * 0.36;
+    for (index, (name, height)) in level_names().iter().zip(heights).enumerate() {
+        let wide = wides[index] - WEB_ICON - ICON_GAP;
+        let (tip_down, tip_across) = web_angle(index).sin_cos();
+        let tip = (across + radius * tip_across, down + radius * tip_down);
+        let middle = down + height;
+        // Where the icon and the name start, and where the name ends on the
+        // side of the web.
+        let (icon, text, inner) = if tip_across > WEB_SIDE {
+            let icon = across + column - WEB_ICON;
+            let text = icon - ICON_GAP - wide;
+            (icon, text, Some(text - WEB_GAP))
+        } else if tip_across < -WEB_SIDE {
+            let icon = across - column;
+            let text = icon + WEB_ICON + ICON_GAP;
+            (icon, text, Some(text + wide + WEB_GAP))
         } else {
-            (x - size.width() / 2.0, y - WEB_GAP)
+            let icon = across - (WEB_ICON + ICON_GAP + wide) / 2.0;
+            (icon, icon + WEB_ICON + ICON_GAP, None)
         };
-        context.move_to(left.clamp(0.0, 2.0 * across - size.width()), base);
         // Drawing into a widget only fails once the widget is gone.
+        if let Some(inner) = inner {
+            let _ = context.save();
+            context.set_source_rgba(ink.0, ink.1, ink.2, 0.5);
+            context.set_line_width(1.0);
+            context.set_dash(&[1.0, 2.0], 0.0);
+            context.move_to(inner, middle);
+            context.line_to(tip.0, tip.1);
+            let _ = context.stroke();
+            let _ = context.restore();
+        }
+        context.set_source_rgba(ink.0, ink.1, ink.2, 0.8);
+        level_icons::draw(context, index, (icon, middle - WEB_ICON / 2.0), WEB_ICON);
+        context.move_to(text, middle + half_letter);
         let _ = context.show_text(name);
     }
 }
@@ -4292,8 +4400,11 @@ const LARGEST_QUALITY: (f64, f64) = (360.0, 310.0);
 /// the colours.
 const NAMED_BARS: f64 = 130.0;
 const WITH_COLOURS: f64 = 100.0;
-/// The smallest web that is worth naming the levels of.
+/// The smallest web that shows the names of its levels over a photo: rather
+/// than a smaller one, a larger one with their icons alone.
 const NAMED_WEB: f64 = 40.0;
+/// The room left free at the right of the bars.
+const BARS_RIGHT: f64 = 16.0;
 /// Under this level a bar is red.
 const LOW_LEVEL: f64 = 0.25;
 
@@ -4388,27 +4499,41 @@ fn draw_quality(
     match shown {
         ShownQuality::Nothing => {}
         ShownQuality::Web => {
-            let white = (1.0, 1.0, 1.0);
             let centre = (width / 2.0, above + upper / 2.0);
-            let named = named_web_radius(context, (width, upper));
-            if named >= NAMED_WEB {
-                draw_named_web(context, levels, centre, named, white);
-            } else {
-                let radius = (upper / 2.0 - 2.0).min(width / 2.0 - 8.0).max(1.0);
-                draw_web(context, levels, centre, radius, white);
-            }
+            let white = (1.0, 1.0, 1.0);
+            let size = (width - 16.0, upper);
+            draw_fitting_web(context, levels, centre, size, NAMED_WEB, white);
         }
         ShownQuality::Bars => draw_bars(context, levels, above, (width, upper)),
     }
     if let Some(curves) = curves
         && colours > 0.0
     {
-        curves.draw(context, (8.0, above + upper), width - 16.0, colours);
+        let right = match shown {
+            ShownQuality::Bars => BARS_RIGHT,
+            _ => 8.0,
+        };
+        curves.draw(context, (8.0, above + upper), width - 8.0 - right, colours);
     }
 }
 
-/// Draws each level as a bar, from `above` down: beside its name, or alone
-/// where there is no room for names.
+/// Traces a bar with round ends.
+fn round_bar(context: &gtk::cairo::Context, (left, top): (f64, f64), (wide, thick): (f64, f64)) {
+    use std::f64::consts::{FRAC_PI_2, PI};
+    let radius = wide.min(thick) / 2.0;
+    let (right, bottom) = (left + wide - radius, top + thick - radius);
+    let (left, top) = (left + radius, top + radius);
+    context.new_sub_path();
+    context.arc(left, top, radius, PI, PI + FRAC_PI_2);
+    context.arc(right, top, radius, -FRAC_PI_2, 0.0);
+    context.arc(right, bottom, radius, 0.0, FRAC_PI_2);
+    context.arc(left, bottom, radius, FRAC_PI_2, PI);
+    context.close_path();
+}
+
+/// Draws each level as a bar, from `above` down: beside its icon and its
+/// name, or its icon alone where there is no room for names. Very low rows
+/// have neither.
 fn draw_bars(
     context: &gtk::cairo::Context,
     levels: &[Option<f64>; rangee_core::quality::LEVELS],
@@ -4416,7 +4541,7 @@ fn draw_bars(
     (width, height): (f64, f64),
 ) {
     let row = height / levels.len() as f64;
-    let wide = width - 16.0;
+    let wide = width - 8.0 - BARS_RIGHT;
     let names = level_names();
     context.set_font_size((row * 0.8).clamp(6.0, 13.0));
     // The bars start together, after the longest name.
@@ -4425,30 +4550,39 @@ fn draw_bars(
             .iter()
             .filter_map(|name| Some(context.text_extents(name).ok()?.x_advance()))
             .fold(0.0, f64::max)
-            .min(wide * 0.6),
+            .min(wide * 0.5),
         false => 0.0,
     };
-    let bar_left = match name_wide > 0.0 {
-        true => 8.0 + name_wide + 8.0,
+    let icon = (row * 0.85).min(12.0);
+    let with_icons = icon >= SMALLEST_ICON;
+    let name_left = match with_icons {
+        true => 8.0 + icon + 4.0,
         false => 8.0,
     };
-    let bar_wide = width - 8.0 - bar_left;
+    let bar_left = match name_wide > 0.0 {
+        true => name_left + name_wide + 8.0,
+        false => name_left,
+    };
+    let bar_wide = width - BARS_RIGHT - bar_left;
     let thick = (row * 0.5).max(2.0);
     for ((index, level), name) in levels.iter().enumerate().zip(names) {
         let top = above + row * index as f64;
+        context.set_source_rgb(1.0, 1.0, 1.0);
+        if with_icons {
+            level_icons::draw(context, index, (8.0, top + (row - icon) / 2.0), icon);
+        }
         if name_wide > 0.0 {
             // A name too long for its room is cut, not written on the bar.
             let _ = context.save();
-            context.rectangle(8.0, top, name_wide, row);
+            context.rectangle(name_left, top, name_wide, row);
             context.clip();
-            context.set_source_rgb(1.0, 1.0, 1.0);
-            context.move_to(8.0, top + row * 0.78);
+            context.move_to(name_left, top + row * 0.78);
             let _ = context.show_text(&name);
             let _ = context.restore();
         }
         let bar_top = top + (row - thick) / 2.0;
         context.set_source_rgba(1.0, 1.0, 1.0, 0.25);
-        context.rectangle(bar_left, bar_top, bar_wide, thick);
+        round_bar(context, (bar_left, bar_top), (bar_wide, thick));
         let _ = context.fill();
         if let Some(level) = level {
             if *level < LOW_LEVEL {
@@ -4456,7 +4590,7 @@ fn draw_bars(
             } else {
                 context.set_source_rgb(WEB_INK.0, WEB_INK.1, WEB_INK.2);
             }
-            context.rectangle(bar_left, bar_top, bar_wide * level, thick);
+            round_bar(context, (bar_left, bar_top), (bar_wide * level, thick));
             let _ = context.fill();
         }
     }
@@ -13173,6 +13307,7 @@ impl Ui {
             return;
         };
         let part = self.info_section("quality");
+        part.set_margin_end(12);
         if let Some(ranked) = self.alike_rank(photo) {
             part.append(&left_label(
                 &format!(
@@ -13191,12 +13326,13 @@ impl Ui {
             &Shared::Same(score_text(&levelled.levels)),
         ));
         part.append(&spider_web(levelled.levels));
-        for ((name, value), level) in level_names()
+        for (index, ((name, value), level)) in level_names()
             .into_iter()
             .zip(level_values(&levelled.measures))
             .zip(levelled.levels)
+            .enumerate()
         {
-            part.append(&level_line(&name, &value, level));
+            part.append(&level_line(index, &name, &value, level));
         }
         let small = rangee_core::thumbs::ThumbStore::open_or_create(&root.join(&photo.album))
             .and_then(|store| store.get(&photo.stem));
@@ -21794,6 +21930,35 @@ mod tests {
         assert_eq!(thumb_width_at(thumb_steps(480)), 480);
         // Two photos on a row come before one.
         assert!((0..13).any(|step| grid_columns(1500, thumb_width_at(f64::from(step))) == 2));
+    }
+
+    #[test]
+    fn the_names_around_a_web_are_equally_spaced_and_touch_nothing() {
+        // As wide as in English.
+        let wides = [
+            58.0, 71.0, 80.0, 40.0, 62.0, 80.0, 77.0, 60.0, 54.0, 62.0, 52.0,
+        ];
+        // The panel, and a large photo.
+        for size in [(248.0, 170.0), (344.0, 200.0)] {
+            let radius = named_web_radius(&wides, size, WEB_SMALLEST).expect("the names fit");
+            let heights = web_name_heights(radius);
+            for (index, wide) in wides.iter().enumerate().skip(1) {
+                let end = radius * web_angle(index).cos().abs();
+                assert!(size.0 / 2.0 - wide >= end + WEB_POINTER, "{index}");
+            }
+            for side in [&heights[1..=5], &heights[6..]] {
+                for pair in side.windows(2) {
+                    let step = (pair[1] - pair[0]).abs();
+                    assert!(step >= WEB_LINE, "{heights:?}");
+                    let first = (side[1] - side[0]).abs();
+                    assert!((step - first).abs() < 0.001, "{heights:?}");
+                }
+            }
+            assert!(heights.iter().all(|height| height.abs() < size.1 / 2.0));
+        }
+        // Too narrow for the names, or for a web that is large enough.
+        assert_eq!(named_web_radius(&wides, (180.0, 180.0), WEB_SMALLEST), None);
+        assert_eq!(named_web_radius(&wides, (240.0, 180.0), NAMED_WEB), None);
     }
 
     #[test]

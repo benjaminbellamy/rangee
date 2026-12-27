@@ -984,6 +984,9 @@ envoyer les fichiers bruts : les paramètres, sous Partage, disent si cette
 case est cochée au départ. Avec chaque fichier part ce que vous avez dit de
 la photo : la légende, les étoiles, les mots-clés et les noms des personnes.
 
+Les photos marquées pour la corbeille, ou qui y sont, ne sont jamais
+partagées.
+
 Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Si vous
 avez retouché une photo depuis son partage, la nouvelle version est empilée
 sur l’ancienne, et rien n’est supprimé sur le serveur. Une photo partagée

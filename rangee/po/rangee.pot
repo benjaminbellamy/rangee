@@ -3425,6 +3425,9 @@ msgstr ""
 msgid "Move to trash"
 msgstr ""
 
+msgid "Marked for the trash, so not shared: {}"
+msgstr ""
+
 msgid "Writing annotations"
 msgstr ""
 

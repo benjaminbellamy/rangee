@@ -1007,6 +1007,9 @@ ob dieses Feld von Anfang an angehakt ist. Mit jeder Datei geht mit, was Sie
 über das Foto gesagt haben: die Bildunterschrift, die Sterne, die
 Stichwörter und die Namen der Personen.
 
+Fotos, die für den Papierkorb markiert sind oder darin liegen, werden nie
+geteilt.
+
 Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Haben
 Sie ein Foto seit dem Teilen bearbeitet, wird die neue Fassung auf die alte
 gestapelt, und auf dem Server wird nichts gelöscht. Ein geteiltes Foto trägt

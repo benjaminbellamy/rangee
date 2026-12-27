@@ -979,6 +979,9 @@ instellingen zeggen onder Delen of dat vakje bij het begin is aangevinkt.
 Met elk bestand gaat mee wat u over de foto hebt gezegd: het bijschrift, de
 sterren, de trefwoorden en de namen van de personen.
 
+Foto’s die voor de prullenbak zijn gemarkeerd, of erin liggen, worden nooit
+gedeeld.
+
 Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Hebt u een
 foto na het delen bewerkt, dan wordt de nieuwe versie op de oude gestapeld,
 en op de server wordt niets verwijderd. Een gedeelde foto draagt een "↑", en

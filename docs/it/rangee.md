@@ -967,6 +967,9 @@ impostazioni, in Condivisione, dicono se quella casella è inizialmente
 spuntata. Con ogni file va ciò che è stato detto della foto: la didascalia,
 le stelle, le parole chiave e i nomi delle persone.
 
+Le foto contrassegnate per il cestino, o già nel cestino, non vengono mai
+condivise.
+
 Un file che il server possiede già non viene inviato di nuovo. Se una foto è
 stata modificata dopo la condivisione, la nuova versione viene impilata
 sulla vecchia, e sul server non viene eliminato nulla. Una foto condivisa

@@ -905,6 +905,8 @@ send the raw files too: the settings, under Sharing, say whether that box
 starts ticked. With each file goes what you said of the photo: the caption,
 the stars, the keywords and the names of the people.
 
+Photos marked for the trash, or in it, are never shared.
+
 A file the server holds already is not sent again. If you edited a photo
 since you shared it, the new version is stacked on top of the old one, and
 nothing is deleted on the server. A shared photo carries a "↑", and the

@@ -964,6 +964,9 @@ archivos RAW: la configuración, en Compartir, dice si esa casilla aparece
 marcada de entrada. Con cada archivo va lo que has dicho de la foto: el pie
 de foto, las estrellas, las palabras clave y los nombres de las personas.
 
+Las fotos marcadas para la papelera, o que están en ella, nunca se
+comparten.
+
 Un archivo que el servidor ya tiene no se envía de nuevo. Si has editado una
 foto después de compartirla, la nueva versión se apila sobre la antigua, y
 no se borra nada en el servidor. Una foto compartida lleva un «↑», y el

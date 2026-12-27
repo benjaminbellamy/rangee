@@ -5398,6 +5398,18 @@ fn proposed_album(photos: &[(String, String)]) -> String {
     }
 }
 
+/// The photos that are not among those `marked`.
+fn left_unmarked(
+    photos: Vec<(String, String)>,
+    marked: &[(String, String)],
+) -> Vec<(String, String)> {
+    let marked: HashSet<_> = marked.iter().collect();
+    photos
+        .into_iter()
+        .filter(|photo| !marked.contains(photo))
+        .collect()
+}
+
 /// What the panel says of where a photo was published: the service with
 /// its first letter large, and the day.
 fn published_text(published: &Published) -> String {
@@ -12740,6 +12752,10 @@ impl Ui {
             self.say(&tr("Select the photos to share"));
             return;
         };
+        let photos = self.without_marked(photos);
+        if photos.is_empty() {
+            return;
+        }
         if photos.len() > pixelfed::MOST_LISTED {
             self.say(
                 &tr("A post holds a few photos: select {} at most")
@@ -12870,6 +12886,10 @@ impl Ui {
             self.say(&tr(
                 "No Immich server is named yet: give its address and a key in the settings, under Sharing",
             ));
+            return;
+        }
+        let photos = self.without_marked(photos);
+        if photos.is_empty() {
             return;
         }
         let proposed = proposed_album(&photos);
@@ -17106,6 +17126,20 @@ impl Ui {
                 (photo.album.clone(), photo.stem.clone())
             })
             .collect()
+    }
+
+    /// These photos but those marked for the trash, which are not to be
+    /// shared; tells how many were left out.
+    fn without_marked(&self, photos: Vec<(String, String)>) -> Vec<(String, String)> {
+        let count = photos.len();
+        let kept = left_unmarked(photos, &self.of_library(Library::photos_marked));
+        if kept.len() < count {
+            self.say(
+                &tr("Marked for the trash, so not shared: {}")
+                    .replace("{}", &(count - kept.len()).to_string()),
+            );
+        }
+        kept
     }
 
     /// The photos selected; when none is, all those shown but the videos.
@@ -21760,6 +21794,16 @@ mod tests {
         assert_eq!(thumb_width_at(thumb_steps(480)), 480);
         // Two photos on a row come before one.
         assert!((0..13).any(|step| grid_columns(1500, thumb_width_at(f64::from(step))) == 2));
+    }
+
+    #[test]
+    fn a_marked_photo_is_left_out_but_not_one_of_the_same_name_elsewhere() {
+        let photo = |album: &str, stem: &str| (album.to_string(), stem.to_string());
+        let photos = vec![photo("a", "1"), photo("a", "2"), photo("b", "1")];
+        assert_eq!(
+            left_unmarked(photos, &[photo("a", "1")]),
+            [photo("a", "2"), photo("b", "1")]
+        );
     }
 
     #[test]

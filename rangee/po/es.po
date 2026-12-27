@@ -3431,6 +3431,9 @@ msgstr "Desmarcar"
 msgid "Move to trash"
 msgstr "Mover a la papelera"
 
+msgid "Marked for the trash, so not shared: {}"
+msgstr "Marcadas para la papelera, así que no se comparten: {}"
+
 msgid "Writing annotations"
 msgstr "Escritura de las anotaciones"
 

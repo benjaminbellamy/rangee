@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use gtk::glib;
 use rangee_core::alike::{LOOSEST_DIFFERENCE, USUAL_DIFFERENCE};
+use rangee_core::backup::{Albums, StorageClass};
 use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::places::DEFAULT_SERVICE;
 use rangee_core::queue::Job;
@@ -60,7 +61,94 @@ const BACKUP_KEYS_SAVED: &str = "backup-keys-saved";
 const BACKUP_PASSPHRASE_SAVED: &str = "backup-passphrase-saved";
 const BACKUP_LIBRARY: &str = "backup-library";
 const BACKUP_DONE: &str = "backup-done";
+const STORAGE_RECEIVES: &str = "receives";
+/// Before the number of a storage, the name of its group.
+const STORAGE_GROUP: &str = "storage-";
+const STORAGE_ADDRESS: &str = "address";
+const STORAGE_BUCKET: &str = "bucket";
+const STORAGE_KEYS_SAVED: &str = "keys-saved";
+const STORAGE_PASSPHRASE_SAVED: &str = "passphrase-saved";
+const STORAGE_LIBRARY: &str = "library";
+const STORAGE_LACKING: &str = "lacking";
+const STORAGE_UNFINISHED: &str = "unfinished";
+const STORAGE_UNFINISHED_ALBUM: &str = "unfinished-album";
+const INTERRUPTED: &str = "interrupted";
+const FAILED: &str = "failed";
+const STORAGE_ALL_ALBUMS: &str = "all-albums";
+const STORAGE_ALBUMS_SENT: &str = "albums-sent";
+const STORAGE_ALBUMS_NOT_SENT: &str = "albums-not-sent";
+/// The photos filed by day, among the names of albums, none of which is so.
+const FILED_BY_DAY: &str = "/";
+const STORAGE_CLASS: &str = "class";
+const STORAGE_DONE: &str = "done";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
+
+fn storage_group(id: u32) -> String {
+    format!("{STORAGE_GROUP}{id}")
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WhyUnfinished {
+    /// The user stopped it, or rangée did not run until its end.
+    Interrupted,
+    Failed,
+}
+
+/// A backup that did not go to its end: of one album, or of all.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unfinished {
+    pub why: WhyUnfinished,
+    pub album: Option<String>,
+}
+
+/// A storage the encrypted backup can go to.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Storage {
+    pub id: u32,
+    /// Both empty until the user says.
+    pub address: String,
+    pub bucket: String,
+    /// Whether the keyring held its keys, and its passphrase, when it was
+    /// last asked.
+    pub keys_saved: bool,
+    pub passphrase_saved: bool,
+    /// Which library was last backed up whole there from this computer, and
+    /// when.
+    pub last_backup: Option<(String, String)>,
+    /// How many of the photos to send were not there when it was last looked
+    /// at, if it was since the last backup.
+    pub lacking: Option<usize>,
+    /// The last backup, when it did not go to its end.
+    pub unfinished: Option<Unfinished>,
+    /// Whether the backups go there: not to one that another fills.
+    pub receives: bool,
+    pub sends: Albums,
+    /// How the photos sent from now on are kept there.
+    pub class: StorageClass,
+}
+
+impl Storage {
+    pub fn is_named(&self) -> bool {
+        !self.address.is_empty() && !self.bucket.is_empty()
+    }
+
+    /// Whether the albums have something to say of it: not when it is not
+    /// ticked, as nothing is sent there.
+    pub fn takes_albums(&self) -> bool {
+        self.receives && self.is_named()
+    }
+
+    /// Whether everything needed to back up was given, as far as is known
+    /// without asking the keyring.
+    pub fn is_ready(&self) -> bool {
+        self.is_named() && self.keys_saved && self.passphrase_saved
+    }
+
+    /// What tells it from the others, for what is remembered of it.
+    pub fn name(&self) -> String {
+        format!("{}/{}", self.address, self.bucket)
+    }
+}
 
 /// What rangée tells with a sound, for who is not looking at it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -349,7 +437,9 @@ impl Settings {
         if path.exists() {
             file.load_from_file(&path, glib::KeyFileFlags::NONE)?;
         }
-        Ok(Settings { file, path })
+        let settings = Settings { file, path };
+        settings.list_single_storage()?;
+        Ok(settings)
     }
 
     fn save(&self) -> Result<(), glib::Error> {
@@ -904,45 +994,220 @@ impl Settings {
         self.save()
     }
 
-    /// Where the encrypted backup goes: the address of the storage and the
-    /// name of the bucket, each empty until the user says.
-    pub fn backup_place(&self) -> (String, String) {
-        let text = |key| text_or(self.file.string(GROUP, key).ok().as_deref(), "");
-        (text(BACKUP_ADDRESS), text(BACKUP_BUCKET))
+    /// The storages the encrypted backup can go to, in the order they were
+    /// added.
+    pub fn storages(&self) -> Vec<Storage> {
+        let mut ids: Vec<u32> = self
+            .file
+            .groups()
+            .iter()
+            .filter_map(|group| group.as_str().strip_prefix(STORAGE_GROUP)?.parse().ok())
+            .collect();
+        ids.sort_unstable();
+        ids.into_iter()
+            .map(|id| {
+                let group = storage_group(id);
+                let kept = |key| self.file.string(&group, key).ok().map(String::from);
+                let saved = |key| self.file.boolean(&group, key).unwrap_or(false);
+                Storage {
+                    id,
+                    address: text_or(kept(STORAGE_ADDRESS).as_deref(), ""),
+                    bucket: text_or(kept(STORAGE_BUCKET).as_deref(), ""),
+                    keys_saved: saved(STORAGE_KEYS_SAVED),
+                    passphrase_saved: saved(STORAGE_PASSPHRASE_SAVED),
+                    last_backup: kept(STORAGE_LIBRARY).zip(kept(STORAGE_DONE)),
+                    lacking: kept(STORAGE_LACKING).and_then(|count| count.parse().ok()),
+                    unfinished: match kept(STORAGE_UNFINISHED).as_deref() {
+                        Some(INTERRUPTED) => Some(WhyUnfinished::Interrupted),
+                        Some(FAILED) => Some(WhyUnfinished::Failed),
+                        _ => None,
+                    }
+                    .map(|why| Unfinished {
+                        why,
+                        album: kept(STORAGE_UNFINISHED_ALBUM).filter(|album| !album.is_empty()),
+                    }),
+                    receives: self
+                        .file
+                        .boolean(&storage_group(id), STORAGE_RECEIVES)
+                        .unwrap_or(true),
+                    sends: Albums {
+                        by_default: saved(STORAGE_ALL_ALBUMS),
+                        said: [
+                            (STORAGE_ALBUMS_SENT, true),
+                            (STORAGE_ALBUMS_NOT_SENT, false),
+                        ]
+                        .into_iter()
+                        .flat_map(|(key, send)| {
+                            let names = kept(key).unwrap_or_default();
+                            let names = names.lines().map(str::to_string);
+                            names
+                                .map(|name| ((name != FILED_BY_DAY).then_some(name), send))
+                                .collect::<Vec<_>>()
+                        })
+                        .collect(),
+                    },
+                    class: StorageClass::ALL
+                        .into_iter()
+                        .find(|class| kept(STORAGE_CLASS).as_deref() == Some(class.code()))
+                        .unwrap_or_default(),
+                }
+            })
+            .collect()
     }
 
-    pub fn set_backup_place(&self, address: &str, bucket: &str) -> Result<(), glib::Error> {
-        self.file.set_string(GROUP, BACKUP_ADDRESS, address);
-        self.file.set_string(GROUP, BACKUP_BUCKET, bucket);
+    pub fn storage(&self, id: u32) -> Option<Storage> {
+        self.storages().into_iter().find(|storage| storage.id == id)
+    }
+
+    pub fn add_storage(&self) -> Result<u32, glib::Error> {
+        let id = self.storages().last().map_or(1, |last| last.id + 1);
+        self.keep_storage(&Storage {
+            id,
+            receives: true,
+            ..Storage::default()
+        })?;
+        Ok(id)
+    }
+
+    /// The albums that should be in a storage: its own when the backups go
+    /// there, or else those of the storages they go to, as one of these
+    /// fills it.
+    pub fn albums_expected_in(&self, storage: &Storage) -> Vec<Albums> {
+        if storage.receives {
+            return vec![storage.sends.clone()];
+        }
+        let storages = self.storages().into_iter();
+        storages
+            .filter(Storage::takes_albums)
+            .map(|storage| storage.sends)
+            .collect()
+    }
+
+    /// Adds a storage like this one but for its endpoint and its name, to be
+    /// typed; its secrets are not in the keyring yet. `None` when there is no such storage.
+    pub fn duplicate_storage(&self, id: u32) -> Result<Option<u32>, glib::Error> {
+        let Some(first) = self.storage(id) else {
+            return Ok(None);
+        };
+        let id = self.add_storage()?;
+        self.keep_storage(&Storage {
+            id,
+            address: String::new(),
+            bucket: String::new(),
+            keys_saved: false,
+            passphrase_saved: false,
+            last_backup: None,
+            lacking: None,
+            unfinished: None,
+            receives: false,
+            ..first
+        })?;
+        Ok(Some(id))
+    }
+
+    pub fn keep_storage(&self, storage: &Storage) -> Result<(), glib::Error> {
+        self.write_storage(storage);
         self.save()
     }
 
-    /// Whether the keyring held the keys of the storage, and the passphrase,
-    /// when it was last asked.
-    pub fn backup_secrets_saved(&self) -> (bool, bool) {
+    fn write_storage(&self, storage: &Storage) {
+        let group = storage_group(storage.id);
+        self.file
+            .set_string(&group, STORAGE_ADDRESS, &storage.address);
+        self.file
+            .set_string(&group, STORAGE_BUCKET, &storage.bucket);
+        self.file
+            .set_boolean(&group, STORAGE_KEYS_SAVED, storage.keys_saved);
+        self.file
+            .set_boolean(&group, STORAGE_PASSPHRASE_SAVED, storage.passphrase_saved);
+        if let Some((library, when)) = &storage.last_backup {
+            self.file.set_string(&group, STORAGE_LIBRARY, library);
+            self.file.set_string(&group, STORAGE_DONE, when);
+        }
+        // Empty when it is not known.
+        let lacking = storage.lacking.map(|count| count.to_string());
+        self.file
+            .set_string(&group, STORAGE_LACKING, &lacking.unwrap_or_default());
+        let unfinished = storage.unfinished.as_ref();
+        let why = unfinished.map(|unfinished| match unfinished.why {
+            WhyUnfinished::Interrupted => INTERRUPTED,
+            WhyUnfinished::Failed => FAILED,
+        });
+        let album = unfinished.and_then(|unfinished| unfinished.album.as_deref());
+        self.file
+            .set_string(&group, STORAGE_UNFINISHED, why.unwrap_or_default());
+        self.file
+            .set_string(&group, STORAGE_UNFINISHED_ALBUM, album.unwrap_or_default());
+        self.file
+            .set_boolean(&group, STORAGE_RECEIVES, storage.receives);
+        self.file
+            .set_boolean(&group, STORAGE_ALL_ALBUMS, storage.sends.by_default);
+        for (key, sent) in [
+            (STORAGE_ALBUMS_SENT, true),
+            (STORAGE_ALBUMS_NOT_SENT, false),
+        ] {
+            let names: Vec<&str> = storage
+                .sends
+                .said
+                .iter()
+                .filter(|(_, send)| **send == sent)
+                .map(|(name, _)| name.as_deref().unwrap_or(FILED_BY_DAY))
+                .collect();
+            self.file.set_string(&group, key, &names.join("\n"));
+        }
+        self.file
+            .set_string(&group, STORAGE_CLASS, storage.class.code());
+    }
+
+    /// Follows an album that was given another name: the backups go on
+    /// sending it, or leaving it out.
+    pub fn rename_album_sent(&self, old: &str, new: &str) -> Result<(), glib::Error> {
+        for mut storage in self.storages() {
+            if let Some(send) = storage.sends.said.remove(&Some(old.to_string())) {
+                storage.sends.say(Some(new), Some(send));
+                self.write_storage(&storage);
+            }
+        }
+        self.save()
+    }
+
+    /// Takes a storage off the list. Its secrets are to have left the
+    /// keyring: its number may be given to another one.
+    pub fn remove_storage(&self, id: u32) -> Result<(), glib::Error> {
+        self.file.remove_group(&storage_group(id))?;
+        self.save()
+    }
+
+    /// Makes the only storage there was before there could be several the
+    /// first of the list.
+    fn list_single_storage(&self) -> Result<(), glib::Error> {
+        let kept = |key| self.file.string(GROUP, key).ok().map(String::from);
         let saved = |key| self.file.boolean(GROUP, key).unwrap_or(false);
-        (saved(BACKUP_KEYS_SAVED), saved(BACKUP_PASSPHRASE_SAVED))
-    }
-
-    pub fn set_backup_keys_saved(&self, saved: bool) -> Result<(), glib::Error> {
-        self.file.set_boolean(GROUP, BACKUP_KEYS_SAVED, saved);
-        self.save()
-    }
-
-    pub fn set_backup_passphrase_saved(&self, saved: bool) -> Result<(), glib::Error> {
-        self.file.set_boolean(GROUP, BACKUP_PASSPHRASE_SAVED, saved);
-        self.save()
-    }
-
-    /// Which library was last backed up whole from this computer, and when.
-    pub fn last_backup(&self) -> Option<(String, String)> {
-        let text = |key| self.file.string(GROUP, key).ok().map(String::from);
-        text(BACKUP_LIBRARY).zip(text(BACKUP_DONE))
-    }
-
-    pub fn set_last_backup(&self, library: &str, when: &str) -> Result<(), glib::Error> {
-        self.file.set_string(GROUP, BACKUP_LIBRARY, library);
-        self.file.set_string(GROUP, BACKUP_DONE, when);
+        let Some((address, bucket)) = kept(BACKUP_ADDRESS).zip(kept(BACKUP_BUCKET)) else {
+            return Ok(());
+        };
+        self.write_storage(&Storage {
+            id: 1,
+            address,
+            bucket,
+            receives: true,
+            keys_saved: saved(BACKUP_KEYS_SAVED),
+            passphrase_saved: saved(BACKUP_PASSPHRASE_SAVED),
+            last_backup: kept(BACKUP_LIBRARY).zip(kept(BACKUP_DONE)),
+            ..Storage::default()
+        });
+        for key in [
+            BACKUP_ADDRESS,
+            BACKUP_BUCKET,
+            BACKUP_KEYS_SAVED,
+            BACKUP_PASSPHRASE_SAVED,
+            BACKUP_LIBRARY,
+            BACKUP_DONE,
+        ] {
+            if self.file.has_key(GROUP, key)? {
+                self.file.remove_key(GROUP, key)?;
+            }
+        }
         self.save()
     }
 
@@ -1180,6 +1445,191 @@ mod tests {
         assert_eq!(text_or(None, "English"), "English");
         assert_eq!(text_or(Some("  "), "English"), "English");
         assert_eq!(text_or(Some(" French "), "English"), "French");
+    }
+
+    fn settings_with(text: &str, dir: &Path) -> Settings {
+        let file = glib::KeyFile::new();
+        file.load_from_data(text, glib::KeyFileFlags::NONE).unwrap();
+        Settings {
+            file,
+            path: dir.join("settings.ini"),
+        }
+    }
+
+    #[test]
+    fn the_only_storage_there_was_is_the_first_of_the_list() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with(
+            &format!(
+                "[{GROUP}]\nbackup-address=https://s3.example\nbackup-bucket=photos\n\
+                 backup-keys-saved=true\nbackup-library=one\nbackup-done=2026-12-27T10:00:00Z\n"
+            ),
+            dir.path(),
+        );
+        settings.list_single_storage().unwrap();
+        let first = Storage {
+            id: 1,
+            address: "https://s3.example".to_string(),
+            bucket: "photos".to_string(),
+            keys_saved: true,
+            passphrase_saved: false,
+            last_backup: Some(("one".to_string(), "2026-12-27T10:00:00Z".to_string())),
+            receives: true,
+            ..Storage::default()
+        };
+        assert_eq!(settings.storages(), [first]);
+        // Once only: what is changed or removed later stays so.
+        settings.remove_storage(1).unwrap();
+        settings.list_single_storage().unwrap();
+        assert_eq!(settings.storages(), []);
+    }
+
+    #[test]
+    fn a_duplicate_is_a_storage_of_its_own() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        let first = Storage {
+            id: settings.add_storage().unwrap(),
+            address: "https://s3.rbx.example".to_string(),
+            bucket: "photos".to_string(),
+            keys_saved: true,
+            passphrase_saved: true,
+            last_backup: Some(("one".to_string(), "2026-12-27T10:00:00Z".to_string())),
+            lacking: Some(3),
+            unfinished: Some(Unfinished {
+                why: WhyUnfinished::Failed,
+                album: Some("Lunch".to_string()),
+            }),
+            receives: true,
+            sends: Albums::all(),
+            class: StorageClass::InfrequentAccess,
+        };
+        settings.keep_storage(&first).unwrap();
+        assert_eq!(settings.storage(first.id), Some(first.clone()));
+        let id = settings.duplicate_storage(first.id).unwrap().unwrap();
+        assert_ne!(id, first.id);
+        // The keyring does not hold its secrets yet, and nothing was seen
+        // of what it holds.
+        let second = settings.storage(id).unwrap();
+        assert!(!second.keys_saved && !second.passphrase_saved);
+        assert_eq!((&second.last_backup, second.lacking), (&None, None));
+        assert_eq!(second.unfinished, None);
+        assert!(second.address.is_empty() && second.bucket.is_empty());
+        assert_eq!((&second.sends, second.class), (&first.sends, first.class));
+        // The other one fills it: nothing is sent there twice.
+        assert!(!second.receives);
+        settings
+            .keep_storage(&Storage {
+                address: "https://s3.de.example".to_string(),
+                ..second
+            })
+            .unwrap();
+        assert_eq!(settings.storage(first.id), Some(first.clone()));
+        assert_eq!(settings.duplicate_storage(99).unwrap(), None);
+    }
+
+    #[test]
+    fn a_storage_another_one_fills_should_hold_the_albums_of_that_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        let first = Storage {
+            id: settings.add_storage().unwrap(),
+            address: "https://s3.rbx.example".to_string(),
+            bucket: "photos".to_string(),
+            receives: true,
+            ..Storage::default()
+        };
+        settings.keep_storage(&first).unwrap();
+        let id = settings.duplicate_storage(first.id).unwrap().unwrap();
+        // Chosen once the duplicate was made.
+        let sends = Albums::only("Lunch");
+        settings
+            .keep_storage(&Storage {
+                sends: sends.clone(),
+                ..first
+            })
+            .unwrap();
+        let second = settings.storage(id).unwrap();
+        assert_eq!(second.sends, Albums::default());
+        assert_eq!(settings.albums_expected_in(&second), [sends]);
+        // Once the backups go there, its own choices count.
+        let ticked = Storage {
+            receives: true,
+            ..second
+        };
+        assert_eq!(settings.albums_expected_in(&ticked), [Albums::default()]);
+    }
+
+    #[test]
+    fn the_albums_sent_are_kept_and_follow_their_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        let id = settings.add_storage().unwrap();
+        // Nothing leaves before the user says so.
+        assert_eq!(settings.storage(id).unwrap().sends, Albums::default());
+        let mut sends = Albums::all();
+        sends.say(Some("Été; à la mer"), Some(false));
+        sends.say(Some("Lunch"), Some(true));
+        sends.say(None, Some(false));
+        settings
+            .keep_storage(&Storage {
+                id,
+                sends: sends.clone(),
+                ..Storage::default()
+            })
+            .unwrap();
+        assert_eq!(settings.storage(id).unwrap().sends, sends);
+        settings.rename_album_sent("Été; à la mer", "Mer").unwrap();
+        settings.rename_album_sent("Unknown", "Other").unwrap();
+        let renamed = settings.storage(id).unwrap().sends;
+        assert_eq!(renamed.said_of(Some("Mer")), Some(false));
+        assert_eq!(renamed.said_of(Some("Été; à la mer")), None);
+        assert_eq!(renamed.said_of(Some("Other")), None);
+        assert_eq!(renamed.said.len(), 3);
+    }
+
+    #[test]
+    fn the_albums_do_not_tell_of_a_storage_that_is_not_ticked() {
+        let ticked = Storage {
+            address: "https://s3.example".to_string(),
+            bucket: "photos".to_string(),
+            receives: true,
+            ..Storage::default()
+        };
+        assert!(ticked.takes_albums());
+        let unticked = Storage {
+            receives: false,
+            ..ticked
+        };
+        assert!(!unticked.takes_albums());
+        // Nor of one whose place is still to be typed.
+        let begun = Storage {
+            receives: true,
+            ..Storage::default()
+        };
+        assert!(!begun.takes_albums());
+    }
+
+    #[test]
+    fn a_storage_receives_the_backups_until_told_otherwise() {
+        let dir = tempfile::tempdir().unwrap();
+        // As it was written before each storage said so.
+        let settings = settings_with("[storage-1]\naddress=a\nbucket=b\n", dir.path());
+        let second = settings.add_storage().unwrap();
+        let receiving = || {
+            let storages = settings.storages().into_iter();
+            let receiving = storages.filter(|storage| storage.receives);
+            receiving.map(|storage| storage.id).collect::<Vec<_>>()
+        };
+        assert_eq!(receiving(), [1, second]);
+        let first = settings.storage(1).unwrap();
+        settings
+            .keep_storage(&Storage {
+                receives: false,
+                ..first
+            })
+            .unwrap();
+        assert_eq!(receiving(), [second]);
     }
 
     fn paths(names: &[&str]) -> Vec<PathBuf> {

@@ -552,6 +552,13 @@ pub struct SyncReport {
     pub discrepancies: Vec<Discrepancy>,
 }
 
+/// What a folder of photos weighs.
+pub(crate) struct AlbumSize {
+    pub folder: String,
+    pub bytes: u64,
+    pub analysed: usize,
+}
+
 /// An album and how many photos it holds.
 #[derive(Debug, Clone)]
 pub struct AlbumInfo {
@@ -682,6 +689,13 @@ pub struct PhotoFace {
     pub person: String,
     /// Whether it only may be that person.
     pub maybe: bool,
+}
+
+/// One of the files of a photo, and the folder it is in.
+pub(crate) struct OneFile {
+    pub folder: String,
+    pub sha256: String,
+    pub taken_at: String,
 }
 
 pub struct Library {
@@ -867,13 +881,35 @@ impl Library {
             .collect()
     }
 
-    /// The checksum of one file of each photo, and when it was taken: the
-    /// raw file only stands for a photo that has no other, so that a copy
-    /// without the raw files is known as one.
+    /// What each folder of photos weighs, and how many of them were measured.
+    pub(crate) fn album_sizes(&self) -> Result<Vec<AlbumSize>> {
+        self.conn
+            .prepare(
+                "SELECT path,
+                        (SELECT coalesce(sum(size), 0) FROM files WHERE album_id = a.id),
+                        (SELECT count(*) FROM measures WHERE album_id = a.id)
+                 FROM albums a ORDER BY path",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok(AlbumSize {
+                            folder: row.get(0)?,
+                            bytes: row.get::<_, i64>(1)? as u64,
+                            analysed: row.get::<_, i64>(2)? as usize,
+                        })
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// One file of each photo: the raw file only stands for a photo that has
+    /// no other, so that a copy without the raw files is known as one.
     pub(crate) fn one_file_of_each_photo(
         &self,
         left_out: &BTreeSet<String>,
-    ) -> Result<Vec<(String, String)>> {
+    ) -> Result<Vec<OneFile>> {
         let error = || Error::db(&self.db_path);
         let mut out = HashSet::new();
         if !left_out.is_empty() {
@@ -894,26 +930,32 @@ impl Library {
                 }
             }
         }
-        let photos: Vec<((i64, String), String, String)> = self
+        let photos: Vec<((i64, String), OneFile)> = self
             .conn
             .prepare(
                 // Of the columns beside min(), SQLite gives those of its row.
-                "SELECT album_id, lower(stem), sha256, taken_at,
-                        min((kind = 'raw') || sha256)
-                 FROM files GROUP BY album_id, lower(stem)",
+                "SELECT f.album_id, lower(f.stem), a.path, f.sha256, f.taken_at,
+                        min((f.kind = 'raw') || f.sha256)
+                 FROM files f JOIN albums a ON a.id = f.album_id
+                 GROUP BY f.album_id, lower(f.stem)",
             )
             .and_then(|mut statement| {
                 statement
                     .query_map([], |row| {
-                        Ok(((row.get(0)?, row.get(1)?), row.get(2)?, row.get(3)?))
+                        let file = OneFile {
+                            folder: row.get(2)?,
+                            sha256: row.get(3)?,
+                            taken_at: row.get(4)?,
+                        };
+                        Ok(((row.get(0)?, row.get(1)?), file))
                     })
                     .and_then(|rows| rows.collect())
             })
             .map_err(error())?;
         Ok(photos
             .into_iter()
-            .filter(|(photo, ..)| !out.contains(photo))
-            .map(|(_, sha256, taken_at)| (sha256, taken_at))
+            .filter(|(photo, _)| !out.contains(photo))
+            .map(|(_, file)| file)
             .collect())
     }
 

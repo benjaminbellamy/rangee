@@ -312,6 +312,13 @@ impl Bucket {
         self.put_with(key, body, &[])?.accepted().map(|_| ())
     }
 
+    /// The same, for the storage to keep it as one of its classes.
+    pub fn put_as(&self, key: &str, body: &[u8], class: &str) -> Result<()> {
+        self.put_with(key, body, &[("x-amz-storage-class", class)])?
+            .accepted()
+            .map(|_| ())
+    }
+
     /// Sends a small object unless there is one of that key; tells whether
     /// it was sent.
     pub fn put_new(&self, key: &str, body: &[u8]) -> Result<bool> {
@@ -338,13 +345,16 @@ impl Bucket {
     }
 
     /// Begins to send a large object in parts.
-    pub fn start_upload(&self, key: &str) -> Result<Upload> {
+    pub fn start_upload(&self, key: &str, class: &str) -> Result<Upload> {
         let answer = self
             .ask(&Request {
                 method: "POST",
                 key,
                 query: &[("uploads", "")],
-                headers: &[("x-amz-checksum-algorithm", "SHA256")],
+                headers: &[
+                    ("x-amz-checksum-algorithm", "SHA256"),
+                    ("x-amz-storage-class", class),
+                ],
                 body: &[],
             })?
             .accepted()?;

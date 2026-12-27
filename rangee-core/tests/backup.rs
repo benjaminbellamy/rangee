@@ -16,7 +16,9 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use common::{card, import_card, jpeg, raf, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
-use rangee_core::backup::{Backup, BackupEvent, List, Report, random_passphrase};
+use rangee_core::backup::{
+    Albums, Backup, BackupEvent, List, Report, StorageClass, random_passphrase,
+};
 use rangee_core::disk::DiskKind;
 use rangee_core::identity::Identity;
 use rangee_core::kept_albums::KeptAlbums;
@@ -43,6 +45,8 @@ struct Server {
     cut: usize,
     busy: usize,
     versions: bool,
+    /// How each object is to be kept, for those that said it.
+    classes: BTreeMap<String, String>,
     /// Stops the backup once that many objects are held.
     stop_at: Option<(usize, Arc<AtomicBool>)>,
 }
@@ -73,6 +77,9 @@ impl Server {
             && *told != checksum
         {
             return refusal(400, "BadDigest");
+        }
+        if let Some(class) = headers.get("x-amz-storage-class") {
+            self.classes.insert(key.to_string(), class.clone());
         }
         let ok = |headers: &str, body: &str| (200, headers.to_string(), body.as_bytes().to_vec());
         let kept = format!("ETag: \"part\"\r\nx-amz-checksum-sha256: {checksum}\r\n");
@@ -316,7 +323,7 @@ fn never() -> AtomicBool {
 
 fn send(backup: &Backup, root: &Path, when: &str) -> Report {
     backup
-        .send_library(root, when, &never(), &mut |_| {})
+        .send_library(root, &Albums::all(), when, &never(), &mut |_| {})
         .unwrap()
 }
 
@@ -348,11 +355,17 @@ fn a_library_comes_back_the_same_from_the_passphrase_alone() {
     let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
     let (mut told, mut sent) = ((0, 0), 0);
     let report = backup
-        .send_library(root, FIRST, &never(), &mut |event| match event {
-            BackupEvent::ToDo { files, bytes } => told = (files, bytes),
-            BackupEvent::Bytes(bytes) if told.0 > 0 => sent += bytes,
-            _ => {}
-        })
+        .send_library(
+            root,
+            &Albums::all(),
+            FIRST,
+            &never(),
+            &mut |event| match event {
+                BackupEvent::ToDo { files, bytes } => told = (files, bytes),
+                BackupEvent::Bytes(bytes) if told.0 > 0 => sent += bytes,
+                _ => {}
+            },
+        )
         .unwrap();
     assert_eq!((report.failed.len(), report.stopped), (0, false));
     assert_eq!(report.lacking, Some(BTreeSet::new()));
@@ -430,11 +443,17 @@ fn what_is_there_is_never_sent_again_even_moved() {
         .unwrap();
     let mut photos = None;
     backup
-        .send_library(&root, "2026-12-29T20:00:00Z", &never(), &mut |event| {
-            if let BackupEvent::ToDo { files, .. } = event {
-                photos = Some(files);
-            }
-        })
+        .send_library(
+            &root,
+            &Albums::all(),
+            "2026-12-29T20:00:00Z",
+            &never(),
+            &mut |event| {
+                if let BackupEvent::ToDo { files, .. } = event {
+                    photos = Some(files);
+                }
+            },
+        )
         .unwrap();
     assert_eq!(photos, Some(0));
     let folders = last_list(&backup);
@@ -465,10 +484,16 @@ fn a_backup_is_refused_where_it_would_lose_something() {
         Err(Error::WrongPassphrase)
     ));
     let other = Library::open_or_create(&dir.path().join("other")).unwrap();
-    let refused = backup.send_library(other.root(), SECOND, &never(), &mut |_| {});
+    let refused = backup.send_library(other.root(), &Albums::all(), SECOND, &never(), &mut |_| {});
     assert!(matches!(refused, Err(Error::OtherBackup)));
     KeptAlbums::default().write(library.root()).unwrap();
-    let refused = backup.send_library(library.root(), SECOND, &never(), &mut |_| {});
+    let refused = backup.send_library(
+        library.root(),
+        &Albums::all(),
+        SECOND,
+        &never(),
+        &mut |_| {},
+    );
     assert!(matches!(refused, Err(Error::PartialCopy)));
     assert_eq!(backup.lists().unwrap().len(), 1);
 
@@ -488,14 +513,20 @@ fn a_backup_stopped_goes_on_and_what_was_sent_can_be_restored() {
     let cancel = never();
     let mut photos = false;
     let report = backup
-        .send_library(library.root(), FIRST, &cancel, &mut |event| match event {
-            BackupEvent::ToDo { .. } => photos = true,
-            BackupEvent::Done(place) if photos => {
-                done.push(place.to_string());
-                cancel.store(true, Ordering::Relaxed);
-            }
-            _ => {}
-        })
+        .send_library(
+            library.root(),
+            &Albums::all(),
+            FIRST,
+            &cancel,
+            &mut |event| match event {
+                BackupEvent::ToDo { .. } => photos = true,
+                BackupEvent::Done(place) if photos => {
+                    done.push(place.to_string());
+                    cancel.store(true, Ordering::Relaxed);
+                }
+                _ => {}
+            },
+        )
         .unwrap();
     assert!(report.stopped);
     assert_eq!(done, [format!("{LUNCH}/DSCF0009.JPG")]);
@@ -545,7 +576,7 @@ fn a_backup_stopped_before_its_list_is_there_leaves_the_last_one() {
     let cancel = Arc::new(never());
     server.lock().unwrap().stop_at = Some((3, cancel.clone()));
     let report = backup
-        .send_library(library.root(), FIRST, &cancel, &mut |_| {})
+        .send_library(library.root(), &Albums::all(), FIRST, &cancel, &mut |_| {})
         .unwrap();
     assert!(report.stopped);
     assert_eq!(report.lacking, None);
@@ -607,12 +638,18 @@ fn a_line_that_fails_a_moment_stops_nothing() {
     server.lock().unwrap().cut = 1;
     let mut again = false;
     let report = backup
-        .send_library(library.root(), FIRST, &never(), &mut |event| {
-            if let BackupEvent::ToDo { .. } = event {
-                server.lock().unwrap().busy = 1;
-                again = true;
-            }
-        })
+        .send_library(
+            library.root(),
+            &Albums::all(),
+            FIRST,
+            &never(),
+            &mut |event| {
+                if let BackupEvent::ToDo { .. } = event {
+                    server.lock().unwrap().busy = 1;
+                    again = true;
+                }
+            },
+        )
         .unwrap();
     assert!(again && report.failed.is_empty() && !report.stopped);
     server.lock().unwrap().cut = 1;
@@ -631,7 +668,7 @@ fn a_photo_thrown_away_meanwhile_is_told_and_stops_nothing() {
     let (access, _server) = stand_in();
     let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
     let report = backup
-        .send_library(root, FIRST, &never(), &mut |event| {
+        .send_library(root, &Albums::all(), FIRST, &never(), &mut |event| {
             if let BackupEvent::ToDo { .. } = event {
                 fs::remove_file(root.join(SHOOT).join("DSCF0002.JPG")).unwrap();
             }
@@ -643,6 +680,213 @@ fn a_photo_thrown_away_meanwhile_is_told_and_stops_nothing() {
         [(gone.clone(), "it is no longer there".to_string())]
     );
     assert_eq!(report.lacking, Some(BTreeSet::from([gone])));
+}
+
+#[test]
+fn another_passphrase_opens_the_same_backup() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let before = server.lock().unwrap().objects.clone();
+
+    // Who does not know the passphrase changes nothing.
+    assert!(matches!(
+        Backup::change_passphrase(&access, "other words", "newer words"),
+        Err(Error::WrongPassphrase)
+    ));
+    assert_eq!(server.lock().unwrap().objects, before);
+
+    let backup = Backup::change_passphrase(&access, PASSPHRASE, "newer words").unwrap();
+    let after = server.lock().unwrap().objects.clone();
+    let changed: Vec<&String> = after
+        .iter()
+        .filter(|(key, body)| before.get(*key) != Some(body))
+        .map(|(key, _)| key)
+        .collect();
+    assert_eq!(changed, ["key.age"]);
+    assert_eq!(after.len(), before.len());
+    assert!(matches!(
+        Backup::open(&access, PASSPHRASE),
+        Err(Error::WrongPassphrase)
+    ));
+    let to = dir.path().join("to");
+    fs::create_dir(&to).unwrap();
+    let report = restore(&backup, None, &to);
+    assert!(report.failed.is_empty());
+    assert!(to.join(SHOOT).join("DSCF0001.JPG").is_file());
+
+    // An emptied bucket begins again, with the new one.
+    server.lock().unwrap().objects.clear();
+    Backup::change_passphrase(&access, "newer words", "the last words").unwrap();
+    assert!(Backup::open(&access, "the last words").unwrap().is_some());
+}
+
+#[test]
+fn only_the_albums_chosen_are_sent_and_what_was_sent_stays() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let root = library.root().to_path_buf();
+    let (access, _) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let send_only = |albums: &Albums, when: &str| {
+        let mut told = Vec::new();
+        let report = backup
+            .send_library(&root, albums, when, &never(), &mut |event| {
+                if let BackupEvent::Album(name) = event {
+                    told.push(name.map(str::to_string));
+                }
+            })
+            .unwrap();
+        (report, told)
+    };
+    let lunch = Albums::only("Lunch");
+    let (report, told) = send_only(&lunch, FIRST);
+    assert!(report.failed.is_empty());
+    assert_eq!(told, [Some("Lunch".to_string())]);
+    let photo = format!("{SHOOT}/DSCF0001.JPG");
+    let lacking = report.lacking.unwrap();
+    assert!(lacking.contains(&photo));
+    assert!(lacking.iter().all(|place| place.starts_with(SHOOT)));
+    assert_eq!(last_list(&backup).folders().collect::<Vec<_>>(), [LUNCH]);
+    let held = DriveSeen::online(&library, "a bucket", &lacking).unwrap();
+    assert_eq!(held.photos, library.photos_seen_in(&lunch).unwrap());
+    assert_eq!(held.photos.len(), 1);
+    // One that goes with neither: what was said of it wins.
+    let mut albums = Albums::all();
+    albums.say(Some("Shoot"), Some(false));
+    assert!(albums.wants(Some("Lunch")) && !albums.wants(Some("Shoot")));
+    assert!(albums.wants(None));
+    albums.say(Some("Shoot"), None);
+    assert_eq!(albums, Albums::all());
+
+    // Another one sent instead: what was sent of the first is restored too.
+    let shoot = Albums::only("Shoot");
+    let (report, told) = send_only(&shoot, SECOND);
+    assert_eq!(told, [Some("Shoot".to_string())]);
+    assert_eq!(report.lacking, Some(BTreeSet::new()));
+    let new = dir.path().join("new");
+    let report = restore(&backup, None, &new);
+    assert!(report.failed.is_empty());
+    assert_eq!(tree(&new.join(LUNCH)), tree(&root.join(LUNCH)));
+    assert!(new.join(&photo).is_file());
+
+    // A photo moved to the album left out is found where it went.
+    library
+        .move_photos(
+            &target(2026, 8, "Shoot"),
+            &["DSCF0002".to_string()],
+            Some("Lunch"),
+        )
+        .unwrap();
+    let (report, _) = send_only(&shoot, "2026-12-29T20:00:00Z");
+    assert_eq!(report.lacking, Some(BTreeSet::new()));
+    let moved = dir.path().join("moved");
+    assert!(restore(&backup, None, &moved).failed.is_empty());
+    assert!(moved.join(LUNCH).join("DSCF0002.JPG").is_file());
+    assert!(!moved.join(SHOOT).join("DSCF0002.JPG").exists());
+}
+
+#[test]
+fn each_album_is_summed_up() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let sums = library.album_sums().unwrap();
+    let told: Vec<_> = sums
+        .iter()
+        .map(|sum| (sum.name.as_deref(), sum.folders.clone(), sum.photos))
+        .collect();
+    assert_eq!(
+        told,
+        [
+            (Some("Lunch"), vec![LUNCH.to_string()], 1),
+            (Some("Shoot"), vec![SHOOT.to_string()], 2)
+        ]
+    );
+    let shoot = &sums[1];
+    let on_disk: u64 = tree(&library.root().join(SHOOT))
+        .into_iter()
+        // The photos of the album, not what is said of them nor its trash.
+        .filter(|(path, _)| !path.starts_with(".rangee"))
+        .filter(|(path, _)| path.ends_with(".JPG") || path.ends_with(".RAF"))
+        .map(|(_, (bytes, _))| bytes.len() as u64)
+        .sum();
+    assert_eq!(shoot.bytes, on_disk);
+    assert_eq!((shoot.analysed, shoot.marked), (0, 0));
+    let day = chrono::NaiveDate::from_ymd_opt(2026, 8, 12).unwrap();
+    assert_eq!(shoot.days(), Some((day, day)));
+    let marked = ["DSCF0002".to_string()];
+    library
+        .mark_photos(&target(2026, 8, "Shoot"), &marked, true)
+        .unwrap();
+    assert_eq!(library.album_sums().unwrap()[1].marked, 1);
+}
+
+#[test]
+fn photos_are_kept_as_asked_and_the_rest_as_usual() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE)
+        .unwrap()
+        .stored_as(StorageClass::InfrequentAccess);
+    send(&backup, library.root(), FIRST);
+    let classes = server.lock().unwrap().classes.clone();
+    let (lists, files): (Vec<_>, Vec<_>) = classes
+        .iter()
+        .partition(|(key, _)| key.starts_with("lists/"));
+    assert!(!lists.is_empty() && lists.iter().all(|(_, class)| *class == "STANDARD"));
+    assert!(files.iter().any(|(_, class)| *class == "STANDARD_IA"));
+}
+
+#[test]
+fn a_container_filled_by_the_storage_tells_alone_what_it_holds() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let (second, copy) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let copy_all = |but: &str| {
+        let mut objects = server.lock().unwrap().objects.clone();
+        objects.retain(|key, _| but.is_empty() || !key.starts_with(but));
+        copy.lock().unwrap().objects = objects;
+    };
+    // Opening it begins nothing: the key of the first is still to come.
+    assert!(Backup::open(&second, PASSPHRASE).unwrap().is_none());
+    assert!(copy.lock().unwrap().objects.is_empty());
+    copy_all("");
+    let there = Backup::open(&second, PASSPHRASE).unwrap().unwrap();
+    let lacking = || there.lacking(library.root()).unwrap();
+    assert_eq!(lacking(), None);
+
+    send(&backup, library.root(), FIRST);
+    copy_all("");
+    assert_eq!(lacking(), Some(BTreeSet::new()));
+    // Files no list there tells of could not be found again.
+    copy_all("lists/");
+    assert_eq!(lacking(), None);
+
+    // Any one content that did not arrive, named by its place: a photo, or
+    // what goes with the photos.
+    let mut named = BTreeSet::new();
+    let keys: Vec<String> = server.lock().unwrap().objects.keys().cloned().collect();
+    let files = keys.iter().filter(|key| key.starts_with("files/"));
+    for key in files.clone() {
+        copy_all(key);
+        let one = lacking().unwrap();
+        assert!(!one.is_empty(), "{key}");
+        named.extend(one);
+    }
+    assert!(named.len() >= files.count());
+    assert!(named.iter().any(|place| place.ends_with(".JPG")));
+
+    // The first is gone for good: the backup goes on with the second.
+    server.lock().unwrap().objects.clear();
+    send(&there, library.root(), "2026-12-28T09:00:00Z");
+    assert_eq!(lacking(), Some(BTreeSet::new()));
+    let new = dir.path().join("new");
+    assert!(restore(&there, None, &new).failed.is_empty());
 }
 
 #[test]
@@ -728,11 +972,17 @@ fn a_file_damaged_on_the_storage_is_told_and_not_restored() {
     let before: BTreeSet<String> = {
         let mut before = BTreeSet::new();
         backup
-            .send_library(library.root(), FIRST, &never(), &mut |event| {
-                if let BackupEvent::ToDo { .. } = event {
-                    before = server.lock().unwrap().objects.keys().cloned().collect();
-                }
-            })
+            .send_library(
+                library.root(),
+                &Albums::all(),
+                FIRST,
+                &never(),
+                &mut |event| {
+                    if let BackupEvent::ToDo { .. } = event {
+                        before = server.lock().unwrap().objects.keys().cloned().collect();
+                    }
+                },
+            )
             .unwrap();
         before
     };

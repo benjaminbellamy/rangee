@@ -328,24 +328,25 @@ aktiven Laufwerk sind.
 
 ## Online sichern
 
-rangée kann eine Kopie aller Ihrer Fotos und dessen, was Sie über sie sagen,
-an einen Speicher senden, den Sie mieten. Alles wird auf Ihrem Rechner
-verschlüsselt, bevor es ihn verlässt. Die Firma, die es aufbewahrt, sieht
-weder Ihre Fotos noch deren Namen; sie sieht, wie viele Dateien es sind, wie
-groß sie sind und wann sie ankommen.
+rangée kann eine Kopie der Alben, die Sie wählen, und dessen, was Sie über
+ihre Fotos sagen, an einen Speicher senden, den Sie mieten. Alles wird auf
+Ihrem Rechner verschlüsselt, bevor es ihn verlässt. Die Firma, die es
+aufbewahrt, sieht weder Ihre Fotos noch deren Namen; sie sieht, wie viele
+Dateien es sind, wie groß sie sind und wann sie ankommen.
 
 Das Wiederherstellen aus rangée ist noch nicht gebaut, und die Sicherung
-wurde nur an einem Ersatzserver erprobt. Verlassen Sie sich bis dahin nicht
-auf sie als einzige Kopie.
+wurde bei OVH nur mit einem einzigen Album erprobt. Verlassen Sie sich bis
+dahin nicht auf sie als einzige Kopie.
 
 ### Die Sicherung einrichten
 
 Öffnen Sie die Einstellungen, unter S3-Sicherung. Die Schritte bei OVH
 stehen dort; jeder andere S3-kompatible Speicher geht auch. Dann:
 
-1. Geben Sie die Adresse des Speichers und den Namen des Containers ein, den
-   andere Bucket nennen. Ein Container enthält die Sicherung einer einzigen
-   Fotosammlung.
+1. Drücken Sie **Speicher hinzufügen** und geben Sie den Endpoint und den
+   Namen des Containers ein, den andere Bucket nennen. Der Endpoint ist die
+   Adresse, die der Anbieter für den Speicher angibt. Ein Container enthält
+   die Sicherung einer einzigen Fotosammlung.
 2. Geben Sie die beiden Schlüssel ein und drücken Sie **Speichern**. rangée
    fragt den Speicher, ob sie gehen, und sagt, was nicht stimmt. **Testen**
    fragt noch einmal.
@@ -353,14 +354,78 @@ stehen dort; jeder andere S3-kompatible Speicher geht auch. Dann:
    zweimal ein und drücken Sie **Speichern**. Oder drücken Sie **Erzeugen**:
    rangée zieht sechs englische Wörter zufällig und zeigt sie, bis Sie die
    Seite verlassen.
+4. Sagen Sie, welche Alben dorthin gehen: Vorher geht keines.
+   **Standardmäßig alle Alben sichern** nimmt alle; mit **Alben ansehen**
+   wählen Sie sie einzeln.
 
 Schreiben Sie die Passphrase auf Papier und bewahren Sie sie getrennt vom
 Rechner auf. Niemand kann die Sicherung ohne sie öffnen, auch Sie nicht, und
 nichts kann sie ersetzen.
 
 Die Schlüssel und die Passphrase liegen im Schlüsselbund des Rechners, nie
-auf dem Laufwerk. **Vergessen** nimmt sie heraus; die Sicherung bleibt
-online.
+auf dem Laufwerk. **Vergessen** nimmt sie heraus. Die Sicherung bleibt
+online, aber rangée kann sie erst wieder nutzen, wenn Sie beides neu
+eingeben.
+
+### Mehrere Speicher
+
+Die Einstellungen führen Ihre Speicher auf. Die Sicherungen gehen an jeden
+angekreuzten, einen nach dem anderen. Ein günstiger Speicher kann alles
+enthalten und ein schnellerer nur einige Alben: Jeder hat eigene Schlüssel,
+eine eigene Passphrase und eigene Alben. **Speicher hinzufügen** fügt einen
+hinzu.
+
+Die Einzelheiten der Speicher stehen unter der Liste, mit einem Reiter für
+jeden. Sie sagen zuerst, ob die Sicherungen an diesen Speicher gehen.
+**Bearbeiten** öffnet seinen Reiter.
+
+**Entfernen** nimmt einen Speicher aus der Liste, mit seinen Schlüsseln und
+seiner Passphrase. Was er enthält, bleibt online. In der 3-2-1-Regel zählen
+die Fotos, die an jeden Speicher der Liste gesendet wurden.
+
+### Die Alben auswählen
+
+**Ein Album wird ganz oder gar nicht gesichert.** Alle seine Fotos und
+Videos gehen mit, samt dem, was Sie dazu sagen. Nur einen Teil der Fotos
+eines Albums zu sichern ist nicht möglich: Um einige auszunehmen,
+verschieben Sie sie in ein anderes Album.
+
+Jedes Album hat für jeden angekreuzten Speicher einen Status. Ein nicht
+angekreuzter wird bei den Alben nicht gezeigt.
+
+- **Standard**: Es richtet sich nach dem Speicher. **Standardmäßig alle
+  Alben sichern**, in den Einzelheiten des Speichers, ist ja oder nein und
+  gilt auch für die Alben, die Sie später anlegen. Es ist nein, bis Sie es
+  ändern.
+- **Sichern**: Es geht dorthin, was auch immer der Standard ist.
+- **Nicht sichern**: Es geht nicht dorthin, was auch immer der Standard ist.
+
+Der Status wird an drei Stellen gesetzt: auf der Seite der Alben, die ein
+Klick auf **Alben** in der linken Leiste öffnet und die zu jedem Album sagt,
+wie es um seine Sicherung steht; im Menü des Albums, unter
+**Online-Sicherung**; und in der rechten Leiste, wenn das Album offen und
+kein Foto ausgewählt ist.
+
+Werden Fotos in ein neues Album importiert, fragt die Import-Seite dasselbe
+unter dem Namen des Albums, für jeden Speicher.
+
+**Dieses Album jetzt sichern**, im selben Menü, sendet dieses Album ohne die
+anderen. Sollte es dort nicht gesichert werden, wird sein Status
+**Sichern**.
+
+Ein Album, das Sie nicht mehr sichern, wird nicht mehr gesendet. Was davon
+gesendet wurde, bleibt online und wird mit dem Rest wiederhergestellt. Wird
+eine Sicherung mitten in einem Album angehalten, sendet die nächste, was
+davon fehlt.
+
+### Die Speicherart
+
+Die Einstellungen bieten drei an, für die ab dann gesendeten Fotos.
+**Standard** hat keine Bedingungen. **Infrequent Access** und **Active
+Archive** sind für das gedacht, was selten gelesen wird: OVH berechnet das
+Zurückholen der Fotos und mindestens 30 oder 90 Tage. Nicht jede Region hat
+sie. Vergleichen Sie zuerst die Preise. Die langsamste Art, Cold Archive,
+wird nicht angeboten: Ihre Fotos muss man anfordern und dann abwarten.
 
 ### Die Fotos senden
 
@@ -371,12 +436,49 @@ verbleibende Zeit. Sie können jederzeit anhalten: Die nächste Sicherung
 macht dort weiter. Eine Datei, die nicht gesendet werden konnte, steht im
 Protokoll und wird beim nächsten Mal gesendet.
 
-Die Karte **Online-Sicherung** sagt, wie viele Fotos noch zu senden sind und
-wann zuletzt gesichert wurde. rangée sichert nie von selbst: Drücken Sie die
-Schaltfläche nach jedem Import.
+Die Startseite hat für jeden Speicher eine Karte **Online-Sicherung**. Sie
+sagt, wie viele Fotos noch zu senden sind und wann zuletzt gesichert wurde.
+rangée sichert nie von selbst: Drücken Sie die Schaltfläche nach jedem
+Import.
 
 Eine Kopie, die nur einen Teil der Alben enthält, lässt sich nicht sichern:
 Arbeiten Sie auf dem Laufwerk, das alle enthält.
+
+Ein Symbol zeigt, wie es um jede Sicherung steht: gesichert, wartet auf die
+nächste Sicherung, wird gesendet, unterbrochen, fehlgeschlagen, nicht
+gesichert, oder nicht mehr gesichert, aber noch online. Der Mauszeiger
+darüber sagt, was davon.
+
+### Ein Container, den OVH in eine andere Region kopiert
+
+OVH kann einen Container von selbst in eine andere Region kopieren, was dort
+Replikation heißt. Sie schalten sie bei OVH ein. Drücken Sie in den
+Einstellungen von rangée neben dem Speicher **Duplizieren** und geben Sie
+Endpoint und Name des anderen Containers ein. Alles andere wird übernommen;
+die Schlüssel müssen den anderen Container lesen können.
+
+Das Duplikat ist ein Speicher wie die anderen, aber nicht angekreuzt: OVH
+füllt es, nicht rangée. Nach jeder Sicherung sieht rangée nach, welche Fotos
+dort angekommen sind, und danach eine Stunde lang alle fünf Minuten, bis
+alle da sind. **Prüfen** sieht sofort nach. Ein Foto zählt dort, als weitere
+Kopie in der 3-2-1-Regel, sobald alle seine Dateien angekommen sind. Beide
+Container hängen weiterhin an Ihrem einen Konto bei OVH.
+
+Geht der erste Container verloren, kreuzen Sie ihn ab und das Duplikat an:
+Die Sicherungen gehen dort weiter. Der erste wird dafür nicht gebraucht.
+
+OVH kopiert nicht von selbst, was vor dem Einschalten der Replikation
+gesendet wurde: Lassen Sie dort die vorhandenen Objekte replizieren. Wenn
+Sie die Passphrase des ersten Containers ändern, geben Sie die neue auch im
+Duplikat ein.
+
+### Die Passphrase ändern
+
+Geben Sie eine andere Passphrase ein oder erzeugen Sie eine, und drücken Sie
+**Passphrase ändern**. Die Fotos werden nicht noch einmal gesendet. Ein
+Container, der Versionen behält, hat noch seinen früheren Schlüssel, den die
+frühere Passphrase öffnet: Hat jemand diese Passphrase gesehen, beginnen Sie
+in einem neuen Container von vorn.
 
 ## Importieren
 
@@ -477,9 +579,10 @@ Wenn Sie beenden, während ein Vorgang läuft, fragt rangée zuerst:
 ### Die linke Seitenleiste
 
 Sie führt das Laufwerk nach Ordnern, Alben, Datum, Orten, Personen,
-Stichwörtern und Kameras auf. Ein Klick auf **Datum** öffnet die Zeitleiste,
-einer auf **Orte** die Karte. Ein Album mit mehreren Ordnern ist ein Baum:
-das Album, dann seine Jahre, Monate und Tage.
+Stichwörtern und Kameras auf. Ein Klick auf **Alben** öffnet die Seite der
+Alben, einer auf **Datum** die Zeitleiste und einer auf **Orte** die Karte.
+Ein Album mit mehreren Ordnern ist ein Baum: das Album, dann seine Jahre,
+Monate und Tage.
 
 ### Das Adressfeld
 
@@ -502,6 +605,15 @@ Alle Fotos des Laufwerks auf einer Seite, die neuesten zuerst. Das erste
 Foto jedes Tages trägt sein Datum. Vorschaubilder werden erst gelesen,
 wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 öffnet sich deshalb so schnell wie ein kleines.
+
+### Die Seite der Alben
+
+Eine Tabelle aller Alben: ihr Datum, ihre Fotos, ihre Größe, wie viele Fotos
+analysiert und wie viele für den Papierkorb markiert sind. Für jeden
+angekreuzten Speicher sagt eine Spalte, wie es um die Sicherung des Albums
+steht, und lässt Sie wählen, ob das Album dorthin geht. Ein Klick auf ein
+Album öffnet es; ein Klick auf den Titel einer der ersten Spalten sortiert
+die Tabelle.
 
 ### Die Fotoliste
 
@@ -577,6 +689,10 @@ Personen. Mit einem Filter gilt das für die gezeigten Fotos. Darunter füllen
 sehr kleine Bilder den übrigen Platz, die besten Fotos zuerst: nach Ihrer
 Bewertung, dann nach der von rangée. Fotos, die einem besseren ähneln,
 kommen zuletzt. Ein Klick auf eines führt zu diesem Foto.
+
+Bei einem Album sagt die Seitenleiste auch für jeden angekreuzten Speicher,
+wie es um die Sicherung des Albums steht, und lässt Sie wählen, ob das Album
+dorthin geht.
 
 Die Seitenleiste hat acht Abschnitte: Anmerkungen, Qualität, Personen,
 Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und Ort. Ein
@@ -1349,8 +1465,9 @@ zeichnen.
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
   die Tabelle der anamorphotischen Objektive.
 - **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
-- **S3-Sicherung**: wohin die verschlüsselte Sicherung geht, ihre Schlüssel
-  und ihre Passphrase.
+- **S3-Sicherung**: Ihre Speicher; für jeden seine Schlüssel, seine
+  Passphrase, ob standardmäßig alle Alben dorthin gehen und die Art des
+  Speichers.
 - **Skripte**: geplant, grau dargestellt.
 - **KI**: was KI darf; die Adresse von Ollama, seine zwei Modelle, die
   Sprache der Bildunterschriften und die Temperatur.
@@ -1400,6 +1517,8 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
+- Lokale Kopien, auf einem NAS oder einer externen Festplatte, die wie die
+  Online-Sicherung gezeigt und verwaltet werden, Album für Album.
 - Das Wiederherstellen der verschlüsselten Sicherung, und das Ansehen ihres
   Inhalts.
 - Teilen auf Wikimedia Commons sowie ein Album hinter einem Link.

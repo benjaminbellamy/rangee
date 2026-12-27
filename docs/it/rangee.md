@@ -312,35 +312,97 @@ sull'unità attiva.
 
 ## Fare il backup online
 
-rangée può inviare una copia di tutte le foto, e di ciò che se ne dice, a
-uno spazio online in affitto. Tutto viene cifrato sul computer prima di
-partire. L'azienda che lo conserva non vede né le foto né i loro nomi; vede
-quanti file ci sono, la loro dimensione e quando arrivano.
+rangée può inviare una copia degli album scelti, e di ciò che si dice delle
+loro foto, a uno spazio online in affitto. Tutto viene cifrato sul computer
+prima di partire. L'azienda che lo conserva non vede né le foto né i loro
+nomi; vede quanti file ci sono, la loro dimensione e quando arrivano.
 
 Il ripristino da rangée non è ancora realizzato, e il backup è stato provato
-solo su un server fittizio. Fino ad allora, non considerarlo l'unica copia.
+da OVH con un solo album. Fino ad allora, non considerarlo l'unica copia.
 
 ### Configurare il backup
 
 Aprire le impostazioni, sotto Backup S3. I passi da seguire su OVH sono
 scritti lì; va bene anche qualsiasi altro spazio compatibile S3. Poi:
 
-1. Scrivere l'indirizzo dello spazio online e il nome del contenitore, che
-   altri chiamano bucket. Un contenitore ha il backup di una sola raccolta
-   di foto.
+1. Premere **Aggiungi uno spazio online**, poi scrivere l'endpoint e il nome
+   del contenitore, che altri chiamano bucket. L'endpoint è l'indirizzo che
+   l'azienda dà per lo spazio. Un contenitore ha il backup di una sola
+   raccolta di foto.
 2. Scrivere le due chiavi e premere **Salva**. rangée chiede allo spazio
    online se funzionano, e dice che cosa non va se non è così. **Prova** lo
    chiede di nuovo.
 3. Scegliere una passphrase di 12 caratteri o più, scriverla due volte e
    premere **Salva**. Oppure premere **Genera**: rangée estrae a caso sei
    parole inglesi e le mostra finché non si lascia la pagina.
+4. Dire quali album vanno lì: nessuno ci va finché non lo si dice. **Fai il
+   backup di tutti gli album per impostazione predefinita** li prende tutti;
+   **Vedi gli album** permette di sceglierli uno per uno.
 
 Scrivere la passphrase su carta e conservarla lontano dal computer. Nessuno
 può aprire il backup senza di essa, nemmeno chi l'ha scelta, e niente può
 sostituirla.
 
 Le chiavi e la passphrase sono conservate nel portachiavi del computer, mai
-sull'unità. **Dimentica** le toglie da lì; il backup resta online.
+sull'unità. **Dimentica** le toglie da lì. Il backup resta online, ma rangée
+non può usarlo finché non vengono scritte di nuovo.
+
+### Più spazi online
+
+Le impostazioni elencano gli spazi online. I backup vanno in ognuno di
+quelli spuntati, uno dopo l'altro. Uno spazio che costa poco può contenere
+tutto, e uno più veloce solo alcuni album: ognuno ha le sue chiavi, la sua
+passphrase e i suoi album. **Aggiungi uno spazio online** ne aggiunge uno.
+
+I dettagli degli spazi sono sotto l'elenco, con una scheda per ognuno.
+Dicono per prima cosa se i backup vanno in quello spazio. **Modifica** apre
+la sua scheda.
+
+**Rimuovi** toglie uno spazio dall'elenco, con le sue chiavi e la sua
+passphrase. Ciò che contiene resta online. Nella regola 3-2-1 contano le
+foto inviate a ogni spazio dell'elenco.
+
+### Scegliere gli album
+
+**Un album va nel backup intero o non ci va affatto.** Vanno tutte le sue
+foto e i suoi video, con ciò che se ne dice. Non è possibile fare il backup
+solo di una parte delle foto di un album: per lasciarne fuori alcune,
+spostarle in un altro album.
+
+Ogni album ha uno stato per ogni spazio spuntato. Uno non spuntato non è
+mostrato con gli album.
+
+- **Predefinito**: fa come dice lo spazio. **Fai il backup di tutti gli
+  album per impostazione predefinita**, nei dettagli dello spazio, è sì o
+  no, e vale anche per gli album creati in seguito. È no finché non lo si
+  cambia.
+- **Fai il backup**: va lì, qualunque sia il valore predefinito.
+- **Non fare il backup**: non va lì, qualunque sia il valore predefinito.
+
+Lo stato si imposta in tre posti: nella pagina degli album, che si apre con
+un clic su **Album** nel pannello sinistro e dice di ogni album a che punto
+è il suo backup; nel menu dell'album, sotto **Backup online**; e nel
+pannello destro, quando l'album è aperto e nessuna foto è selezionata.
+
+Quando si importano foto in un nuovo album, la pagina Importa chiede la
+stessa cosa sotto il nome dell'album, per ogni spazio.
+
+**Fai ora il backup di questo album**, nello stesso menu, invia questo album
+senza gli altri. Se non doveva andare lì, il suo stato diventa **Fai il
+backup**.
+
+Un album tolto dal backup non viene più inviato. Ciò che ne è stato inviato
+resta online, ed è ripristinato con il resto. Quando un backup viene
+interrotto a metà di un album, il successivo invia ciò che ne manca.
+
+### Il tipo di spazio
+
+Le impostazioni ne offrono tre, per le foto inviate da quel momento.
+**Standard** non ha condizioni. **Infrequent Access** e **Active Archive**
+sono pensati per ciò che si legge di rado: OVH fa pagare il recupero delle
+foto, e almeno 30 o 90 giorni. Non tutte le regioni li hanno. Confrontare
+prima i prezzi. Il tipo più lento, Cold Archive, non è offerto: le sue foto
+vanno richieste, e poi attese.
 
 ### Inviare le foto
 
@@ -351,12 +413,47 @@ tempo rimanente. Si può interrompere in qualsiasi momento: il backup
 successivo riprende da lì. Un file che non è stato possibile inviare è
 indicato nel Registro, e viene inviato la volta dopo.
 
-La scheda **Backup online** dice quante foto restano da inviare e quando è
-stato fatto l'ultimo backup. rangée non fa mai il backup da solo: premere il
-pulsante dopo ogni importazione.
+La pagina iniziale ha una scheda **Backup online** per ogni spazio online.
+Dice quante foto restano da inviare e quando è stato fatto l'ultimo backup.
+rangée non fa mai il backup da solo: premere il pulsante dopo ogni
+importazione.
 
 Di una copia che ha solo una parte degli album non si può fare il backup:
 lavorare sull'unità che li ha tutti.
+
+Un'icona mostra a che punto è ogni backup: fatto, in attesa del prossimo
+backup, in invio, interrotto, non riuscito, non nel backup, oppure non più
+nel backup ma ancora online. Il puntatore sopra lo dice.
+
+### Un contenitore che OVH copia in un'altra regione
+
+OVH può copiare da solo un contenitore in un'altra regione, cosa che chiama
+replica. Si attiva su OVH. Nelle impostazioni di rangée, premere **Duplica**
+accanto allo spazio, poi scrivere l'endpoint e il nome dell'altro
+contenitore. Tutto il resto viene copiato; le chiavi devono poter leggere
+l'altro contenitore.
+
+Il duplicato è uno spazio come gli altri, ma non è spuntato: lo riempie OVH,
+non rangée. Dopo ogni backup, rangée guarda quali foto sono arrivate lì, e
+guarda di nuovo ogni cinque minuti per un'ora finché ci sono tutte.
+**Controlla** guarda subito. Una foto conta lì, come una copia in più nella
+regola 3-2-1, quando tutti i suoi file sono arrivati. I due contenitori
+dipendono sempre dallo stesso account su OVH.
+
+Se il primo contenitore va perso, togliere la spunta al primo e metterla al
+duplicato: i backup continuano lì. Il primo non serve per questo.
+
+OVH non copia da solo ciò che è stato inviato prima di attivare la replica:
+chiedere lì di replicare gli oggetti esistenti. Quando si cambia la
+passphrase del primo contenitore, scrivere quella nuova anche nel duplicato.
+
+### Cambiare la passphrase
+
+Scrivere o generare un'altra passphrase e premere **Cambia la passphrase**.
+Le foto non vengono inviate di nuovo. Un contenitore che conserva le
+versioni ha ancora la sua chiave precedente, che la passphrase precedente
+apre: se qualcuno ha visto quella passphrase, ricominciare in un nuovo
+contenitore.
 
 ## Importare
 
@@ -456,9 +553,9 @@ Se si esce mentre un lavoro è in corso, rangée prima chiede:
 ### Il pannello sinistro
 
 Elenca l'unità per cartelle, album, date, luoghi, persone, parole chiave e
-fotocamere. Un clic su **Date** apre la Cronologia, e uno su **Luoghi** la
-mappa. Un album che ha più cartelle è un albero: l'album, poi i suoi anni,
-mesi e giorni.
+fotocamere. Un clic su **Album** apre la pagina degli album, uno su **Date**
+la Cronologia, e uno su **Luoghi** la mappa. Un album che ha più cartelle è
+un albero: l'album, poi i suoi anni, mesi e giorni.
 
 ### Il campo dell'indirizzo
 
@@ -481,6 +578,14 @@ Tutte le foto dell'unità in una sola pagina, le più recenti per prime. La
 prima foto di ogni giorno porta la sua data. Le miniature vengono lette
 man mano che la pagina le raggiunge, così un'unità con decine di migliaia
 di foto si apre velocemente quanto una piccola.
+
+### La pagina degli album
+
+Una tabella di tutti gli album: le date, le foto, la dimensione, quante foto
+sono analizzate e quante sono contrassegnate per il cestino. Per ogni spazio
+online spuntato, una colonna dice a che punto è il backup dell'album, e
+permette di scegliere se l'album va lì. Un clic su un album lo apre; un clic
+sul titolo di una delle prime colonne ordina la tabella.
 
 ### L'elenco delle foto
 
@@ -555,6 +660,9 @@ nominate. Con un filtro, parla delle foto mostrate. Sotto, immagini molto
 piccole riempiono lo spazio rimasto, le foto migliori per prime: per la tua
 valutazione, poi per quella di rangée. Quelle simili a una migliore vengono
 per ultime. Un clic su una porta a quella foto.
+
+Per un album, il pannello dice anche, per ogni spazio online spuntato, a che
+punto è il backup dell'album, e permette di scegliere se l'album va lì.
 
 Il pannello ha otto sezioni: Annotazioni, Qualità, Persone, Condivisione e
 descrizione, File, Fotocamera, Altri campi EXIF e Luogo. Un clic su un
@@ -1302,8 +1410,8 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   degli obiettivi anamorfici.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
   Pixelfed.
-- **Backup S3**: dove va il backup cifrato, le sue chiavi e la sua
-  passphrase.
+- **Backup S3**: gli spazi online; per ognuno, le chiavi, la passphrase, se
+  tutti gli album ci vanno per impostazione predefinita e il tipo di spazio.
 - **Script**: previsti, mostrati in grigio.
 - **IA**: che cosa può fare l'IA; l'indirizzo di Ollama, i suoi due modelli,
   la lingua delle didascalie e la temperatura.
@@ -1350,6 +1458,8 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
+- Copie locali, su un NAS o un disco esterno, mostrate e gestite come il
+  backup online, album per album.
 - Il ripristino del backup cifrato, e la consultazione di ciò che contiene.
 - La condivisione su Wikimedia Commons, e un album dietro un collegamento.
 - Gli script, e la possibilità di far guidare rangée da un assistente.

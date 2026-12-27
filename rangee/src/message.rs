@@ -54,7 +54,10 @@ pub enum QueueAsk {
     /// To a place among the albums that wait, 0 being the first.
     Move(String, usize),
 }
-use crate::settings::{Kinds, OpenWith, ShownQuality};
+use crate::albums_page::AlbumRow;
+use crate::online_backup::Checked;
+use crate::settings::{Kinds, OpenWith, ShownQuality, Storage};
+use rangee_core::backup::StorageClass;
 
 /// How much of the tree of folders of a device the Import page shows.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -717,6 +720,17 @@ pub enum Message {
     DisconnectPixelfed,
     /// The key is forgotten, or why it is not.
     PixelfedDisconnected(Result<(), String>),
+    /// The list of storages of the settings: one more, the one whose
+    /// fields are shown, if any, the one backups are sent to, and one to take off, which is
+    /// asked first.
+    AddStorage,
+    EditStorage(u32),
+    DuplicateStorage(u32),
+    /// Whether the backups are to go to a storage.
+    ReceiveBackups(u32, bool),
+    RemoveStorage(u32),
+    /// The keyring holds nothing more of this storage.
+    StorageForgotten(u32),
     /// Where the encrypted backup goes, as typed in the settings.
     BackupPlaceChanged {
         address: String,
@@ -732,22 +746,63 @@ pub enum Message {
     BackupPassphraseTyped(String),
     /// Whether the keyring holds the keys, or the passphrase, as just learnt
     /// from it.
-    BackupKeysSaved(bool),
-    BackupPassphraseSaved(bool),
+    BackupKeysSaved(u32, bool),
+    BackupPassphraseSaved(u32, bool),
+    /// Looks at which photos a storage holds, and up to `again` times more
+    /// later until it holds them all.
+    CheckStorage {
+        id: u32,
+        again: u8,
+    },
+    StorageChecked {
+        storage: Storage,
+        held: Checked,
+        again: u8,
+    },
     /// Asks the storage whether it takes the keys that are kept.
     TestBackup,
     /// What to say in the settings of the keys, or of the passphrase.
-    BackupKeysSaid(String),
-    BackupPassphraseSaid(String),
-    /// Removes the keys and the passphrase from the keyring.
+    BackupKeysSaid(u32, String),
+    BackupPassphraseSaid(u32, String),
+    /// Removes the keys and the passphrase from the keyring, once asked.
     ForgetBackup,
-    /// Sends to the backup what it lacks of the active drive, or opens the
-    /// settings when it is not set up.
-    BackUp,
+    /// How the storage the settings show keeps the photos.
+    StorageClassChosen(StorageClass),
+    /// Sends what is new to a storage, or to all those that receive the
+    /// backups.
+    BackUp(Option<u32>),
+    /// Sends one album to a storage now, and from now on.
+    BackUpAlbum {
+        storage: u32,
+        album: String,
+    },
+    /// Whether an album goes to a storage; `None` for as the others do there.
+    /// Without a name, the photos filed by day.
+    AlbumBackup {
+        storage: u32,
+        album: Option<String>,
+        send: Option<bool>,
+    },
+    /// Whether the albums nothing is said of go to the storage of the fields.
+    AlbumsByDefault(bool),
+    /// The settings of a storage are to be shown.
+    ShowStorage(u32),
+    /// The albums of the active drive at `root`, for their page.
+    AlbumsSummed {
+        root: PathBuf,
+        albums: Result<Vec<AlbumRow>, String>,
+    },
     ShowBackupSettings,
-    /// The backup ended; with the library and the time when it holds all of
-    /// it that could be sent.
-    BackedUp(Option<(String, String)>),
+    /// A backup to a storage ended.
+    BackedUp {
+        storage: Storage,
+        /// Of which library, and when, if all that was to go there went.
+        whole: Option<(String, String)>,
+        /// The user stopped it.
+        stopped: bool,
+        /// All of it, or some files, could not be sent.
+        failed: bool,
+    },
     /// Where Immich answers, as typed in the settings.
     ImmichAddressChanged(String),
     /// The key of Immich typed in the settings is to be saved; an empty
@@ -883,9 +938,9 @@ pub enum Message {
         question: u64,
         tally: Tally,
         counts: Option<Counts>,
-        /// How many photos of the active drive the online backup lacks;
-        /// `None` when nothing was sent there from this computer.
-        to_back_up: Option<usize>,
+        /// How many photos of the active drive each storage lacks, by its
+        /// number, of those something was sent to from this computer.
+        to_back_up: HashMap<u32, usize>,
     },
     /// The photos that wait to be thrown away, for the numbers just told;
     /// `None` when they could not be read.

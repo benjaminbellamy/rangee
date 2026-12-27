@@ -296,32 +296,92 @@ active drive.
 
 ## Backing up online
 
-rangée can send a copy of all your photos, and of what you say of them, to
-storage you rent. Everything is encrypted on your computer before it leaves.
-The company that keeps it sees neither your photos nor their names; it sees
-how many files there are, their size and when they arrive.
+rangée can send a copy of the albums you choose, and of what you say of
+their photos, to storage you rent. Everything is encrypted on your computer
+before it leaves. The company that keeps it sees neither your photos nor
+their names; it sees how many files there are, their size and when they
+arrive.
 
-Restoring from rangée is not built yet, and the backup was tried on a
-stand-in server only. Until then, do not count on it as your only copy.
+Restoring from rangée is not built yet, and the backup was tried at OVH with
+one album only. Until then, do not count on it as your only copy.
 
 ### Setting up the backup
 
 Open the settings, under S3 Backup. The steps to follow at OVH are written
 there; any other S3-compatible storage works too. Then:
 
-1. Type the address of the storage and the name of the container, which
-   others call a bucket. One container holds the backup of one library.
+1. Press **Add a storage**, then type the endpoint and the name of the
+   container, which others call a bucket. The endpoint is the address the
+   company gives for the storage. One container holds the backup of one
+   library.
 2. Type the two keys and press **Save**. rangée asks the storage whether
    they work, and says what is wrong when they do not. **Test** asks again.
 3. Choose a passphrase of 12 characters or more, type it twice and press
    **Save**. Or press **Generate**: rangée draws six English words at random
    and shows them until you leave the page.
+4. Say which albums go there: none does until you do. **Back up all the
+   albums by default** takes them all; **See the albums** lets you choose
+   them one by one.
 
 Write the passphrase on paper and keep it away from the computer. Nobody can
 open the backup without it, not even you, and nothing can replace it.
 
 The keys and the passphrase are kept in the keyring of the computer, never
-on the drive. **Forget** takes them out; the backup stays online.
+on the drive. **Forget** takes them out. The backup stays online, but rangée
+cannot use it until you type them again.
+
+### Several storages
+
+The settings list your storages. The backups go to every one that is ticked,
+one after the other. A storage that costs little can hold everything, and a
+faster one only a few albums: each has its own keys, its own passphrase and
+its own albums. **Add a storage** adds one.
+
+The details of the storages are under the list, with a tab for each. They
+say first whether the backups go to that storage. **Edit** opens its tab.
+
+**Remove** takes a storage off the list, with its keys and its passphrase.
+What it holds stays online. In the 3-2-1 rule, the photos sent to each
+storage of the list count.
+
+### Choosing the albums
+
+**An album is backed up whole or not at all.** All its photos and films go,
+with what you say of them. There is no way to back up only some of the
+photos of an album: to keep some of them out, move them to another album.
+
+Each album has a status for each storage that is ticked. One that is not
+ticked is not shown with the albums.
+
+- **Default**: it does as the storage says. **Back up all the albums by
+  default**, in the details of the storage, is yes or no, and holds for the
+  albums you make later too. It is no until you change it.
+- **Back up**: it goes there, whatever the default is.
+- **Do not back up**: it does not go there, whatever the default is.
+
+The status is set at three places: on the page of the albums, which a click
+on **Albums** in the left panel opens and which tells of each album how its
+backup stands; in the menu of the album, under **Online backup**; and in the
+right panel, when the album is open and no photo is selected.
+
+When photos are imported into a new album, the Import page asks the same
+under the name of the album, for each storage.
+
+**Back up this album now**, in the same menu, sends this album without the
+others. If it was not to be backed up there, its status becomes **Back up**.
+
+An album you no longer back up is not sent any more. What was sent of it
+stays online, and is restored with the rest. When a backup is stopped in the
+middle of an album, the next one sends what is left of it.
+
+### The kind of storage
+
+The settings offer three kinds, for the photos sent from then on.
+**Standard** has no conditions. **Infrequent Access** and **Active Archive**
+are meant for what is seldom read: OVH charges for getting photos back, and
+for at least 30 or 90 days. Not every region has them. Compare the prices
+first. The slowest kind, Cold Archive, is not offered: its photos must be
+asked for, then waited for.
 
 ### Sending the photos
 
@@ -331,12 +391,45 @@ are sent, and the time left. You can stop at any time: the next backup goes
 on from there. A file that could not be sent is named in the Log, and sent
 the next time.
 
-The card **Online backup** tells how many photos are left to send and when
-the last backup was done. rangée never backs up by itself: press the button
-after each import.
+The home page has a card **Online backup** for each storage. It tells how
+many photos are left to send and when the last backup was done. rangée never
+backs up by itself: press the button after each import.
 
 A copy that holds only some of the albums cannot be backed up: work on the
 drive that holds them all.
+
+An icon shows how each backup stands: backed up, waiting for the next
+backup, being sent, interrupted, failed, not backed up, or no longer backed
+up but still online. The pointer over it says which.
+
+### A container OVH copies to another region
+
+OVH can copy a container to another region by itself, which it calls
+replication. You turn it on at OVH. In the settings of rangée, press
+**Duplicate** beside the storage, then type the endpoint and the name of the
+other container. Everything else is copied; the keys must be able to read
+the other container.
+
+The duplicate is a storage like the others, but it is not ticked: OVH fills
+it, not rangée. After each backup, rangée looks at which photos arrived
+there, and looks again every five minutes for an hour until all have.
+**Check** looks at once. A photo counts there, as one more copy in the 3-2-1
+rule, once all its files have arrived. Both containers still depend on your
+one account at OVH.
+
+Should the first container be lost, untick it and tick the duplicate: the
+backups go on there. The first one is not needed for that.
+
+OVH does not copy by itself what was sent before replication was on: ask it
+there to replicate the existing objects. When you change the passphrase of
+the first container, type the new one in the duplicate too.
+
+### Changing the passphrase
+
+Type or generate another passphrase and press **Change the passphrase**. The
+photos are not sent again. A container that keeps versions still has its
+earlier key, which the earlier passphrase opens: if somebody saw that
+passphrase, begin again in a new container.
 
 ## Importing
 
@@ -427,9 +520,9 @@ Quitting while a job runs asks first:
 ### The left panel
 
 It lists the drive by folders, albums, dates, places, people, keywords and
-cameras. A click on **Dates** opens the Timeline, and one on **Places** the
-map. An album that has several folders is a tree: the album, then its years,
-months and days.
+cameras. A click on **Albums** opens the page of the albums, one on
+**Dates** the Timeline, and one on **Places** the map. An album that has
+several folders is a tree: the album, then its years, months and days.
 
 ### The location field
 
@@ -451,6 +544,14 @@ Every photo of the drive on one page, the latest first. The first photo of
 each day carries its date. Small pictures are read as the page comes to
 them, so a drive of tens of thousands of photos opens as fast as a small
 one.
+
+### The page of the albums
+
+A table of all the albums: their dates, their photos, their size, how many
+photos are analysed and how many are marked for the trash. For each ticked
+storage, a column tells how the backup of the album stands, and lets you
+choose whether the album goes there. A click on an album opens it; a click
+on the title of one of the first columns sorts the table.
 
 ### The list of photos
 
@@ -517,6 +618,9 @@ their albums, their cameras and the people named on them. With a filter on,
 it tells of the photos shown. Under that, very small pictures fill the room
 left, the best photos first: by your rating, then by rangée's. Those that
 look like a better one come last. A click on one goes to that photo.
+
+For an album, the panel also tells of each ticked storage how the backup of
+the album stands, and lets you choose whether the album goes there.
 
 The panel is in eight sections: Annotations, Quality, People, Shared and
 described, File, Camera, Other EXIF fields and Place. A click on a title
@@ -1218,8 +1322,8 @@ map.
 - **Analysis**: which boxes start ticked on the Import page; how alike
   photos must be to go together; the table of anamorphic lenses.
 - **Sharing**: the address of Immich and its key; your Pixelfed account.
-- **S3 Backup**: where the encrypted backup goes, its keys and its
-  passphrase.
+- **S3 Backup**: your storages; for each, its keys, its passphrase, whether
+  all the albums go there by default and the kind of storage.
 - **Scripts**: planned, shown in grey.
 - **AI**: what AI may do; the address of Ollama, its two models, the
   language of the captions, and the temperature.
@@ -1264,6 +1368,8 @@ installed.
 
 These are planned and not built:
 
+- Local copies, on a NAS or an external disk, shown and handled as the
+  online backup is, album by album.
 - Restoring the encrypted backup, and looking at what it holds.
 - Sharing on Wikimedia Commons, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

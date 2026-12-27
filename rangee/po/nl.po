@@ -8,6 +8,84 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Default (back up)"
+msgstr "Standaard (wel back-uppen)"
+
+msgid "Default (do not back up)"
+msgstr "Standaard (niet back-uppen)"
+
+msgid "Back up"
+msgstr "Wel back-uppen"
+
+msgid "Do not back up"
+msgstr "Niet back-uppen"
+
+msgid "Whether this album goes to this storage. An album goes whole or not at all"
+msgstr "Of dit album naar deze opslag gaat. Een album gaat in zijn geheel of helemaal niet"
+
+msgid "Backup:"
+msgstr "Back-up:"
+
+msgid "Backed up"
+msgstr "Back-up gemaakt"
+
+msgid "Not backed up"
+msgstr "Geen back-up"
+
+msgid "Being sent…"
+msgstr "Wordt verzonden…"
+
+msgid "Interrupted:"
+msgstr "Onderbroken:"
+
+msgid "Failed:"
+msgstr "Mislukt:"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "None"
+msgstr "Geen"
+
+msgid "Albums"
+msgstr "Albums"
+
+msgid "Click an album to open it. An album is backed up whole or not at all: never only some of its photos."
+msgstr "Klik op een album om het te openen. Van een album wordt een volledige back-up gemaakt of geen: nooit van een deel van de foto’s."
+
+msgid "Album"
+msgstr "Album"
+
+msgid "Filed by day"
+msgstr "Per dag opgeborgen"
+
+msgid "Dates"
+msgstr "Datums"
+
+msgid "Photos"
+msgstr "Foto’s"
+
+msgid "Size"
+msgstr "Grootte"
+
+msgid "Analysed"
+msgstr "Geanalyseerd"
+
+msgid "Marked for the trash"
+msgstr "Gemarkeerd voor de prullenbak"
+
+msgid "No longer backed up, but still online"
+msgstr "Geen back-up meer, maar nog wel online"
+
+msgid "Waiting for the next backup"
+msgstr "Wacht op de volgende back-up"
+
+msgid "Interrupted: the next backup goes on from there"
+msgstr "Onderbroken: de volgende back-up gaat daar verder"
+
+msgid "Failed: see the Log"
+msgstr "Mislukt: zie het Logboek"
+
 msgid "Go to this photo"
 msgstr "Naar deze foto gaan"
 
@@ -28,9 +106,6 @@ msgstr "Alle albums"
 
 msgid "Tick every album, or none"
 msgstr "Alle albums aanvinken, of geen"
-
-msgid "Filed by day"
-msgstr "Per dag opgeborgen"
 
 msgid "Bring the photos of this album"
 msgstr "De foto’s van dit album overbrengen"
@@ -209,9 +284,6 @@ msgstr "Typ wie dit is en druk op Enter: de getoonde gezichten krijgen die naam"
 msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
 msgstr "Deze naam geven aan de geselecteerde gezichten, of aan alle gezichten op de pagina als er geen is geselecteerd"
 
-msgid "Photos"
-msgstr "Foto’s"
-
 msgid "Show the photos of this person"
 msgstr "De foto’s van deze persoon tonen"
 
@@ -310,9 +382,6 @@ msgstr "Alle"
 
 msgid "Whatever your rating"
 msgstr "Ongeacht uw waardering"
-
-msgid "None"
-msgstr "Geen"
 
 msgid "Photos you have not rated"
 msgstr "Foto’s die u niet hebt gewaardeerd"
@@ -557,11 +626,59 @@ msgstr "Typ een deel van de naam van een album, of de naam van een nieuw album"
 msgid "Move"
 msgstr "Verplaatsen"
 
+msgid "New storage"
+msgstr "Nieuwe opslag"
+
+msgid "no endpoint yet"
+msgstr "nog geen endpoint"
+
+msgid "This storage is not ready: fill in its form."
+msgstr "Deze opslag is niet klaar: vul het formulier in."
+
+msgid "The backups go to this storage."
+msgstr "De back-ups gaan naar deze opslag."
+
+msgid "The backups do NOT go to this storage."
+msgstr "De back-ups gaan NIET naar deze opslag."
+
+msgid "Its endpoint or its name is lacking"
+msgstr "Het endpoint of de naam ontbreekt"
+
+msgid "Its keys are lacking"
+msgstr "De sleutels ontbreken"
+
+msgid "Its passphrase is lacking"
+msgstr "De wachtwoordzin ontbreekt"
+
+msgid "Last backup:"
+msgstr "Laatste back-up:"
+
+msgid "Ready, nothing sent yet"
+msgstr "Klaar, nog niets verzonden"
+
 msgid "Too short: type at least 12 characters."
 msgstr "Te kort: typ minstens 12 tekens."
 
 msgid "The two are not the same yet."
 msgstr "De twee zijn nog niet gelijk."
+
+msgid "This container works. No photo is there yet."
+msgstr "Deze container werkt. Er staan nog geen foto’s in."
+
+msgid "All the photos to back up are there."
+msgstr "Alle foto’s voor de back-up staan er."
+
+msgid "No album is to be backed up yet: there is nothing to look for."
+msgstr "Er is nog geen album om een back-up van te maken: er valt niets te zoeken."
+
+msgid "This container holds no backup. If another container is to fill it by replication, turn that on at OVH, and ask OVH there to replicate the existing objects. Otherwise type a passphrase in the settings to begin one."
+msgstr "Deze container bevat geen back-up. Moet een andere container hem via replicatie vullen, zet die dan aan bij OVH en laat daar de bestaande objecten repliceren. Typ anders een wachtwoordzin in de instellingen om er een te beginnen."
+
+msgid "All the albums, and those to come"
+msgstr "Alle albums, ook toekomstige"
+
+msgid "No album yet"
+msgstr "Nog geen album"
 
 msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
 msgstr "1. Open de console van OVH en maak een project “Public Cloud”. Er wordt om een betaalwijze gevraagd: u betaalt elke maand voor de ruimte die u gebruikt."
@@ -575,11 +692,14 @@ msgstr "3. Kies onder “Container type” de “S3-compatible API”. Geef een 
 msgid "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both above at once."
 msgstr "4. Druk onder “User” op “Create a user”. OVH toont een “Access key” en een “Secret key”: kopieer ze allebei meteen hierboven."
 
-msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint”: it is the address to type above."
-msgstr "5. Druk op de naam van de container zodra die is gemaakt. Kopieer op het tabblad “Overview”, onder “Connection details”, het “Endpoint”: dat is het adres dat u hierboven typt."
+msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint” and type it above."
+msgstr "5. Is de container gemaakt, klik dan op de naam. Kopieer op het tabblad ‘Overview’, onder ‘Connection details’, het ‘Endpoint’ en typ het hierboven."
 
-msgid "The storage does not answer. Check its address, and your Internet connection."
-msgstr "De opslag antwoordt niet. Controleer het adres en uw internetverbinding."
+msgid "6. OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” above, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgstr "6. OVH kan uw container vanzelf naar een andere regio kopiëren, wat daar replicatie heet. Staat dat aan, druk dan hierboven op ‘Dupliceren’ en typ het endpoint en de naam van die andere container: al het andere is hetzelfde. Valt de eerste uit, vink hem dan uit in de lijst en vink de andere aan."
+
+msgid "The storage does not answer. Check its endpoint, and your Internet connection."
+msgstr "De opslag antwoordt niet. Controleer het endpoint en uw internetverbinding."
 
 msgid "This container already holds a backup, made with another passphrase. Type that one."
 msgstr "Deze container bevat al een back-up, gemaakt met een andere wachtwoordzin. Typ die."
@@ -596,23 +716,38 @@ msgstr "De opslag kent deze toegangssleutel niet. Kopieer hem opnieuw."
 msgid "The secret key is not the right one. Copy it again."
 msgstr "De geheime sleutel is niet de juiste. Kopieer hem opnieuw."
 
-msgid "There is no container of this name at this address. Check the name and the address."
-msgstr "Er is geen container met deze naam op dit adres. Controleer de naam en het adres."
+msgid "There is no container of this name at this endpoint. Check the name and the endpoint."
+msgstr "Er is geen container met deze naam op dit endpoint. Controleer de naam en het endpoint."
 
 msgid "These keys may not use this container. At OVH, let their user read and write in it."
 msgstr "Deze sleutels mogen deze container niet gebruiken. Laat hun gebruiker er bij OVH in lezen en schrijven."
 
+msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3 Backup."
+msgstr "Deze regio biedt het gekozen soort opslag niet aan. Kies een ander soort in de instellingen, onder S3-back-up."
+
 msgid "The clock of this computer is wrong. Set it right, then try again."
 msgstr "De klok van deze computer loopt verkeerd. Zet hem goed en probeer het opnieuw."
 
-msgid "This container is in another region. Copy its address again."
-msgstr "Deze container staat in een andere regio. Kopieer het adres opnieuw."
+msgid "This container is in another region. Copy its endpoint again."
+msgstr "Deze container staat in een andere regio. Kopieer het endpoint opnieuw."
 
-msgid "The address of the storage, which OVH calls Endpoint"
-msgstr "Het adres van de opslag, dat OVH Endpoint noemt"
+msgid "Add a storage"
+msgstr "Opslag toevoegen"
+
+msgid "Add another container to the list, at OVH or elsewhere"
+msgstr "Nog een container aan de lijst toevoegen, bij OVH of elders"
+
+msgid "The endpoint of the storage: the address its company gives for it"
+msgstr "Het endpoint van de opslag: het adres dat het bedrijf ervoor geeft"
 
 msgid "The name you gave to the container"
 msgstr "De naam die u de container hebt gegeven"
+
+msgid "Check"
+msgstr "Controleren"
+
+msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
+msgstr "Kijken welke foto’s deze container bevat, en ze meetellen in de 3-2-1-regel"
 
 msgid "Access key"
 msgstr "Toegangssleutel (Access key)"
@@ -635,8 +770,8 @@ msgstr "Beide sleutels in de sleutelbos van het systeem bewaren en de opslag vra
 msgid "Test"
 msgstr "Testen"
 
-msgid "Ask the storage whether the address, the name and the keys work"
-msgstr "De opslag vragen of het adres, de naam en de sleutels werken"
+msgid "Ask the storage whether the endpoint, the name and the keys work"
+msgstr "De opslag vragen of het endpoint, de naam en de sleutels werken"
 
 msgid "Passphrase"
 msgstr "Wachtwoordzin"
@@ -650,26 +785,74 @@ msgstr "Nog een keer dezelfde"
 msgid "Type it a second time, to be sure of it"
 msgstr "Typ hem een tweede keer, om zeker te zijn"
 
-msgid "Begin the backup with this passphrase, or open the one that is there"
-msgstr "De back-up met deze wachtwoordzin beginnen, of de bestaande openen"
-
 msgid "Generate"
 msgstr "Genereren"
 
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Zes Engelse woorden willekeurig trekken en tonen, zodat u ze op papier kunt schrijven"
 
+msgid "Copy these words"
+msgstr "Deze woorden kopiëren"
+
+msgid "Whether an album goes to this storage when nothing else is said of it"
+msgstr "Of een album naar deze opslag gaat wanneer er niets anders over gezegd is"
+
+msgid "See the albums"
+msgstr "Albums bekijken"
+
+msgid "Show all the albums, and say of each whether it goes to this storage"
+msgstr "Alle albums tonen, en van elk zeggen of het naar deze opslag gaat"
+
+msgid "How the storage keeps the photos sent from now on. The cheaper kinds charge for getting them back"
+msgstr "Hoe de opslag de vanaf nu verstuurde foto’s bewaart. De goedkopere soorten rekenen geld om ze terug te halen"
+
 msgid "Back up now"
 msgstr "Nu een back-up maken"
 
-msgid "Send online what the backup does not hold yet, encrypted"
-msgstr "Versleuteld online versturen wat de back-up nog niet bevat"
+msgid "Send to every ticked storage what it does not hold yet, encrypted"
+msgstr "Naar elke aangevinkte opslag sturen, versleuteld, wat die nog niet bevat"
 
 msgid "Forget"
 msgstr "Vergeten"
 
 msgid "Remove the keys and the passphrase from the keyring of the system"
 msgstr "De sleutels en de wachtwoordzin uit de sleutelbos van het systeem verwijderen"
+
+msgid "The same place as another one: change its endpoint and its name"
+msgstr "Dezelfde plaats als een andere: wijzig het endpoint en de naam"
+
+msgid "Send the backups to this storage"
+msgstr "De back-ups naar deze opslag sturen"
+
+msgid "Edit"
+msgstr "Bewerken"
+
+msgid "Show the details of this storage below: its endpoint, keys, passphrase and albums"
+msgstr "De details van deze opslag hieronder tonen: endpoint, sleutels, wachtwoordzin en albums"
+
+msgid "Duplicate"
+msgstr "Dupliceren"
+
+msgid "Add a storage that is the same but for its endpoint and its name, which you then type: for a container OVH copies this one to"
+msgstr "Een opslag toevoegen die gelijk is op het endpoint en de naam na, die u daarna typt: voor een container waarnaar OVH deze kopieert"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Take this storage off the list. What it holds stays online"
+msgstr "Deze opslag uit de lijst halen. Wat erin staat, blijft online"
+
+msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
+msgstr "De sleutels en de wachtwoordzin van ‘{}’ op deze computer vergeten. De back-up blijft online, maar rangée kan hem pas weer gebruiken als u ze opnieuw typt"
+
+msgid "Change the passphrase"
+msgstr "Wachtwoordzin wijzigen"
+
+msgid "Lock the backup with this passphrase in place of the one it has. The photos are not sent again"
+msgstr "De back-up met deze wachtwoordzin vergrendelen in plaats van de huidige. De foto’s worden niet opnieuw verstuurd"
+
+msgid "Begin the backup with this passphrase, or open the one that is there"
+msgstr "De back-up met deze wachtwoordzin beginnen, of de bestaande openen"
 
 msgid "{shown} of {all}"
 msgstr "{shown} van {all}"
@@ -679,9 +862,6 @@ msgstr "Gemaakt"
 
 msgid "Size on the drive"
 msgstr "Grootte op de schijf"
-
-msgid "Albums"
-msgstr "Albums"
 
 msgid "Cameras"
 msgstr "Camera’s"
@@ -925,9 +1105,6 @@ msgstr "{} van {most} tekens"
 
 msgid "Home"
 msgstr "Start"
-
-msgid "Dates"
-msgstr "Datums"
 
 msgid "Places"
 msgstr "Plaatsen"
@@ -1352,14 +1529,29 @@ msgstr "De sleutels konden niet worden opgeslagen"
 msgid "The keys are saved in the keyring of this computer."
 msgstr "De sleutels zijn opgeslagen in de sleutelbos van deze computer."
 
+msgid "The passphrase is no longer in the keyring of this computer"
+msgstr "De wachtwoordzin staat niet meer in de sleutelbos van deze computer"
+
 msgid "The passphrase could not be saved"
 msgstr "De wachtwoordzin kon niet worden opgeslagen"
 
 msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
 msgstr "De back-up gaat open met deze wachtwoordzin. Schrijf hem nu op papier, als dat nog niet is gebeurd."
 
+msgid "The storage may keep the earlier version of its key, which the earlier passphrase opens: if somebody saw that passphrase, begin again in a new container."
+msgstr "De opslag bewaart misschien de vorige versie van zijn sleutel, die met de vorige wachtwoordzin opengaat: als iemand die zin heeft gezien, begin dan opnieuw in een nieuwe container."
+
 msgid "The keys and the passphrase are forgotten. The backup itself is still online."
 msgstr "De sleutels en de wachtwoordzin zijn vergeten. De back-up zelf staat nog online."
+
+msgid "No passphrase is saved: give it in the settings, under S3 Backup"
+msgstr "Er is geen wachtwoordzin opgeslagen: geef hem op in de instellingen, onder S3-back-up"
+
+msgid "No working drive is active"
+msgstr "Er is geen werkschijf actief"
+
+msgid "It is no longer in the keyring of this computer"
+msgstr "Het staat niet meer in de sleutelbos van deze computer"
 
 msgid "Looking for what is new…"
 msgstr "Zoeken naar wat nieuw is…"
@@ -1369,9 +1561,6 @@ msgstr "Verzonden bestanden:"
 
 msgid "NOT backed up:"
 msgstr "NIET in de back-up:"
-
-msgid "No passphrase is saved: give it in the settings, under S3 Backup"
-msgstr "Er is geen wachtwoordzin opgeslagen: geef hem op in de instellingen, onder S3-back-up"
 
 msgid "Backup stopped, the next one goes on from there."
 msgstr "Back-up gestopt, de volgende gaat daar verder."
@@ -1393,9 +1582,6 @@ msgstr "de sleutel is geaccepteerd"
 
 msgid "not shared"
 msgstr "niet gedeeld"
-
-msgid "Album"
-msgstr "Album"
 
 msgid "Sharing on Immich"
 msgstr "Delen op Immich"
@@ -1642,6 +1828,12 @@ msgstr "In het album gelaten, omdat de prullenbak al een foto met die naam bevat
 
 msgid "Left in the trash, the album holding a photo of that name again:"
 msgstr "In de prullenbak gelaten, omdat het album weer een foto met die naam bevat:"
+
+msgid "Back up this album now"
+msgstr "Nu een back-up van dit album maken"
+
+msgid "Set up…"
+msgstr "Instellen…"
 
 msgid "Rename…"
 msgstr "Hernoemen…"
@@ -1901,11 +2093,11 @@ msgstr "Niets over te brengen"
 msgid "Not set up yet"
 msgstr "Nog niet ingesteld"
 
-msgid "Being sent…"
-msgstr "Wordt verzonden…"
-
 msgid "Nothing sent yet"
 msgstr "Nog niets verzonden"
+
+msgid "Holds all the albums you chose"
+msgstr "Bevat alle gekozen albums"
 
 msgid "Holds all your photos"
 msgstr "Bevat al uw foto’s"
@@ -2279,9 +2471,6 @@ msgstr "Renderen met darktable"
 msgid "Have darktable make the picture of this raw file, with the edits made there"
 msgstr "De afbeelding van dit raw-bestand door darktable laten maken, met de daar gemaakte bewerkingen"
 
-msgid "Marked for the trash"
-msgstr "Gemarkeerd voor de prullenbak"
-
 msgid "Enlarge and move together"
 msgstr "Samen vergroten en verplaatsen"
 
@@ -2570,14 +2759,26 @@ msgstr "S3-back-up"
 msgid "Encrypted backup online"
 msgstr "Versleutelde online back-up"
 
-msgid "rangée sends a copy of all your photos, and of what you say of them, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
-msgstr "rangée stuurt een kopie van al uw foto’s, en van wat u erover zegt, naar opslag die u huurt. Alles gaat op deze computer op slot voordat het vertrekt: het bedrijf dat het bewaart, ziet uw foto’s niet en hun namen ook niet. De stappen bij OVH staan onderaan deze pagina. Andere S3-opslag werkt ook."
+msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
+msgstr "rangée stuurt een kopie van de albums die u kiest, en van wat u over uw foto’s zegt, naar opslag die u huurt. Alles gaat op deze computer op slot voordat het vertrekt: het bedrijf dat het bewaart, ziet uw foto’s niet en hun namen ook niet. De stappen bij OVH staan onderaan deze pagina. Andere S3-opslag werkt ook."
+
+msgid "Your storages"
+msgstr "Uw opslagplaatsen"
+
+msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
+msgstr "De back-ups gaan naar elke aangevinkte opslag. Elke opslag heeft eigen sleutels, een eigen wachtwoordzin en eigen albums."
+
+msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
+msgstr "Naar elke aangevinkte opslag sturen wat die nog niet bevat. U kunt stoppen: de volgende back-up gaat daar verder"
+
+msgid "Restore all, or some albums"
+msgstr "Alles terugzetten, of enkele albums"
 
 msgid "The storage"
 msgstr "De opslag"
 
-msgid "Address"
-msgstr "Adres"
+msgid "Endpoint"
+msgstr "Endpoint"
 
 msgid "Name of the container"
 msgstr "Naam van de container"
@@ -2594,17 +2795,23 @@ msgstr "U kiest hem en typt hem twee keer, of laat hem genereren. Hij doet de ba
 msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
 msgstr "Schrijf hem op papier en bewaar hem niet bij deze computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
 
-msgid "The backup"
-msgstr "De back-up"
+msgid "What is sent"
+msgstr "Wat wordt verstuurd"
 
-msgid "Send what the backup does not hold yet. You can stop it: the next one goes on from there"
-msgstr "Versturen wat de back-up nog niet bevat. U kunt hem stoppen: de volgende gaat daar verder"
+msgid "Back up all the albums by default"
+msgstr "Standaard van alle albums een back-up maken"
 
-msgid "Restore all, or some albums"
-msgstr "Alles terugzetten, of enkele albums"
+msgid "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
+msgstr "Van een album wordt een volledige back-up gemaakt of geen: nooit van een deel van de foto’s. ‘Standaard’ geldt voor de albums waarover u niets zegt; wat u van een album zegt, gaat voor."
 
-msgid "Forget the keys and the passphrase on this computer. The backup stays online"
-msgstr "De sleutels en de wachtwoordzin op deze computer vergeten. De back-up blijft online"
+msgid "The kind of storage, for the photos sent from now on"
+msgstr "Het soort opslag, voor de foto’s die vanaf nu worden verstuurd"
+
+msgid "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first."
+msgstr "Infrequent Access en Active Archive zijn bedoeld voor wat zelden wordt gelezen. OVH rekent dan kosten voor het terughalen van foto’s, en minstens 30 of 90 dagen. Niet elke regio biedt ze aan: Active Archive is er alleen in Parijs en Milaan. Vergelijk eerst de prijzen bij OVH."
+
+msgid "See which photos are in this container"
+msgstr "Bekijken welke foto’s in deze container staan"
 
 msgid "At OVH"
 msgstr "Bij OVH"
@@ -3254,8 +3461,23 @@ msgstr "Er worden al foto’s gedeeld: zie de Taken, waar dat kan worden gestopt
 msgid "Sharing on Pixelfed"
 msgstr "Delen op Pixelfed"
 
-msgid "Type the address and the name of the container first."
-msgstr "Typ eerst het adres en de naam van de container."
+msgid "Type the endpoint and the name of the container first."
+msgstr "Typ eerst het endpoint en de naam van de container."
+
+msgid "Remove “{}” from your storages?"
+msgstr "‘{}’ uit uw opslagplaatsen verwijderen?"
+
+msgid "Forget the keys and the passphrase of “{}”?"
+msgstr "De sleutels en de wachtwoordzin van ‘{}’ vergeten?"
+
+msgid "What it holds stays online. To use it again, you will have to type its keys and its passphrase."
+msgstr "Wat erin staat, blijft online. Om hem weer te gebruiken, moet u de sleutels en de wachtwoordzin typen."
+
+msgid "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it."
+msgstr "Controleer of de wachtwoordzin op papier staat: rangée kent hem dan niet meer, en zonder die zin kan niemand de back-up openen."
+
+msgid "No album is to be backed up yet: say here which ones are"
+msgstr "Er is nog geen album om een back-up van te maken: zeg hier welke"
 
 msgid "Select the working drive first: it is what is backed up."
 msgstr "Kies eerst de werkschijf: daarvan wordt de back-up gemaakt."
@@ -3572,17 +3794,20 @@ msgstr "Alle foto’s in de prullenbak van de albums definitief verwijderen, na 
 msgid "Restore all"
 msgstr "Alles terugzetten"
 
+msgid "Filled by another container, not checked yet"
+msgstr "Gevuld door een andere container, nog niet gecontroleerd"
+
 msgid "Encrypted: only your passphrase opens it."
 msgstr "Versleuteld: alleen uw wachtwoordzin opent hem."
-
-msgid "Last backup:"
-msgstr "Laatste back-up:"
 
 msgid "Finish setting up"
 msgstr "Instellen afmaken"
 
 msgid "Open the settings of the backup, where what is lacking is typed"
 msgstr "De instellingen van de back-up openen, waar u typt wat ontbreekt"
+
+msgid "Send online what the backup does not hold yet, encrypted"
+msgstr "Versleuteld online versturen wat de back-up nog niet bevat"
 
 msgid "Sharing place"
 msgstr "Plaats om te delen"
@@ -3845,6 +4070,16 @@ msgstr "Geopend in"
 msgid "Could not start"
 msgstr "Starten mislukt"
 
+msgid "{} photo to send"
+msgid_plural "{} photos to send"
+msgstr[0] "{} foto te verzenden"
+msgstr[1] "{} foto’s te verzenden"
+
+msgid "No longer backed up, {} photo is still online"
+msgid_plural "No longer backed up, {} photos are still online"
+msgstr[0] "Geen back-up meer, {} foto staat nog online"
+msgstr[1] "Geen back-up meer, {} foto’s staan nog online"
+
 msgid "{} new photo"
 msgid_plural "{} new photos"
 msgstr[0] "{} nieuwe foto"
@@ -3990,6 +4225,21 @@ msgid_plural "Move {} photos to an album"
 msgstr[0] "{} foto naar een album verplaatsen"
 msgstr[1] "{} foto’s naar een album verplaatsen"
 
+msgid "{} photo is not there yet"
+msgid_plural "{} photos are not there yet"
+msgstr[0] "{} foto staat er nog niet"
+msgstr[1] "{} foto’s staan er nog niet"
+
+msgid "All the albums but {}"
+msgid_plural "All the albums but {}"
+msgstr[0] "Alle albums behalve {}"
+msgstr[1] "Alle albums behalve {}"
+
+msgid "{} album"
+msgid_plural "{} albums"
+msgstr[0] "{} album"
+msgstr[1] "{} albums"
+
 msgid "Your server takes {} photo in a post: select fewer."
 msgid_plural "Your server takes {} photos in a post: select fewer."
 msgstr[0] "Uw server neemt {} foto per bericht aan: selecteer er minder."
@@ -4109,11 +4359,6 @@ msgid "{} photo to bring"
 msgid_plural "{} photos to bring"
 msgstr[0] "{} foto over te brengen"
 msgstr[1] "{} foto’s over te brengen"
-
-msgid "{} photo to send"
-msgid_plural "{} photos to send"
-msgstr[0] "{} foto te verzenden"
-msgstr[1] "{} foto’s te verzenden"
 
 msgid "file to take"
 msgid_plural "files to take"

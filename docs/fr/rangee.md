@@ -321,14 +321,14 @@ disque actif.
 
 ## Sauvegarder en ligne
 
-rangée peut envoyer une copie de toutes vos photos, et de ce que vous en
-dites, sur un stockage que vous louez. Tout est chiffré sur votre ordinateur
-avant de partir. L’entreprise qui le garde ne voit ni vos photos ni leurs
-noms ; elle voit combien il y a de fichiers, leur taille et quand ils
-arrivent.
+rangée peut envoyer une copie des albums que vous choisissez, et de ce que
+vous dites de leurs photos, sur un stockage que vous louez. Tout est chiffré
+sur votre ordinateur avant de partir. L’entreprise qui le garde ne voit ni
+vos photos ni leurs noms ; elle voit combien il y a de fichiers, leur taille
+et quand ils arrivent.
 
 La restauration depuis rangée n’est pas encore faite, et la sauvegarde n’a
-été essayée que sur un serveur factice. D’ici là, n’en faites pas votre
+été essayée chez OVH qu’avec un seul album. D’ici là, n’en faites pas votre
 seule copie.
 
 ### Configurer la sauvegarde
@@ -336,9 +336,10 @@ seule copie.
 Ouvrez les paramètres, sous Sauvegarde S3. Les étapes à suivre chez OVH y
 sont écrites ; tout autre stockage compatible S3 convient aussi. Ensuite :
 
-1. Tapez l’adresse du stockage et le nom du conteneur, que d’autres
-   appellent bucket. Un conteneur contient la sauvegarde d’une seule
-   photothèque.
+1. Appuyez sur **Ajouter un stockage**, puis tapez l’endpoint et le nom du
+   conteneur, que d’autres appellent bucket. L’endpoint est l’adresse que
+   l’hébergeur donne pour le stockage. Un conteneur contient la sauvegarde
+   d’une seule photothèque.
 2. Tapez les deux clés et appuyez sur **Enregistrer**. rangée demande au
    stockage si elles marchent, et dit ce qui ne va pas sinon. **Tester** le
    redemande.
@@ -346,14 +347,77 @@ sont écrites ; tout autre stockage compatible S3 convient aussi. Ensuite :
    fois et appuyez sur **Enregistrer**. Ou appuyez sur **Générer** : rangée
    tire six mots anglais au hasard et les montre jusqu’à ce que vous
    quittiez la page.
+4. Dites quels albums y vont : aucun n’y va tant que vous ne l’avez pas dit.
+   **Sauvegarder tous les albums par défaut** les prend tous ; **Voir les
+   albums** permet de les choisir un par un.
 
 Écrivez la phrase secrète sur papier et gardez-la loin de l’ordinateur.
 Personne ne peut ouvrir la sauvegarde sans elle, pas même vous, et rien ne
 peut la remplacer.
 
 Les clés et la phrase secrète sont gardées dans le trousseau de
-l’ordinateur, jamais sur le disque. **Oublier** les en retire ; la
-sauvegarde reste en ligne.
+l’ordinateur, jamais sur le disque. **Oublier** les en retire. La sauvegarde
+reste en ligne, mais rangée ne peut plus s’en servir tant que vous ne les
+avez pas tapées à nouveau.
+
+### Plusieurs stockages
+
+Les paramètres donnent la liste de vos stockages. Les sauvegardes vont vers
+chacun de ceux qui sont cochés, l’un après l’autre. Un stockage qui coûte
+peu peut tout contenir, et un plus rapide quelques albums seulement : chacun
+a ses propres clés, sa propre phrase secrète et ses propres albums.
+**Ajouter un stockage** en ajoute un.
+
+Les détails des stockages sont sous la liste, avec un onglet pour chacun.
+Ils disent d’abord si les sauvegardes vont vers ce stockage. **Modifier**
+ouvre son onglet.
+
+**Retirer** enlève un stockage de la liste, avec ses clés et sa phrase
+secrète. Ce qu’il contient reste en ligne. Dans la règle 3-2-1, les photos
+envoyées à chaque stockage de la liste comptent.
+
+### Choisir les albums
+
+**Un album est sauvegardé en entier ou pas du tout.** Toutes ses photos et
+ses vidéos partent, avec ce que vous en dites. Il est impossible de
+sauvegarder seulement une partie des photos d’un album : pour en laisser de
+côté, déplacez-les dans un autre album.
+
+Chaque album a un statut pour chaque stockage coché. Un stockage qui n’est
+pas coché n’est pas montré avec les albums.
+
+- **Par défaut** : il fait comme le stockage le dit. **Sauvegarder tous les
+  albums par défaut**, dans les détails du stockage, est oui ou non, et vaut
+  aussi pour les albums que vous créerez plus tard. C’est non tant que vous
+  n’y touchez pas.
+- **Sauvegarder** : il y va, quel que soit le choix par défaut.
+- **Ne pas sauvegarder** : il n’y va pas, quel que soit le choix par défaut.
+
+Le statut se règle à trois endroits : sur la page des albums, qu’un clic sur
+**Albums** dans le panneau de gauche ouvre et qui dit de chaque album où en
+est sa sauvegarde ; dans le menu de l’album, sous **Sauvegarde en ligne** ;
+et dans le panneau de droite, quand l’album est ouvert et qu’aucune photo
+n’est sélectionnée.
+
+Quand des photos sont importées dans un nouvel album, la page Importer le
+demande aussi, sous le nom de l’album, pour chaque stockage.
+
+**Sauvegarder cet album maintenant**, dans le même menu, envoie cet album
+sans les autres. S’il ne devait pas y être sauvegardé, son statut devient
+**Sauvegarder**.
+
+Un album que vous ne sauvegardez plus n’est plus envoyé. Ce qui en a été
+envoyé reste en ligne, et est restauré avec le reste. Quand une sauvegarde
+est arrêtée au milieu d’un album, la suivante envoie ce qu’il en reste.
+
+### La sorte de stockage
+
+Les paramètres en offrent trois, pour les photos envoyées à partir de là.
+**Standard** n’a pas de condition. **Infrequent Access** et **Active
+Archive** sont faits pour ce qu’on lit rarement : OVH fait payer la
+récupération des photos, et au moins 30 ou 90 jours. Toutes les régions ne
+les ont pas. Comparez d’abord les prix. La sorte la plus lente, Cold
+Archive, n’est pas offerte : il faut demander ses photos, puis les attendre.
 
 ### Envoyer les photos
 
@@ -364,12 +428,49 @@ restant. Vous pouvez arrêter à tout moment : la sauvegarde suivante reprend
 de là. Un fichier qui n’a pas pu être envoyé est nommé dans le Journal, et
 envoyé la fois suivante.
 
-La carte **Sauvegarde en ligne** dit combien de photos restent à envoyer et
-quand la dernière sauvegarde a été faite. rangée ne sauvegarde jamais de
-lui-même : appuyez sur le bouton après chaque import.
+La page d’accueil a une carte **Sauvegarde en ligne** pour chaque stockage.
+Elle dit combien de photos restent à envoyer et quand la dernière sauvegarde
+a été faite. rangée ne sauvegarde jamais de lui-même : appuyez sur le bouton
+après chaque import.
 
 Une copie qui ne contient qu’une partie des albums ne peut pas être
 sauvegardée : travaillez sur le disque qui les contient tous.
+
+Une icône montre où en est chaque sauvegarde : sauvegardé, attend la
+prochaine sauvegarde, en cours d’envoi, interrompue, échec, pas sauvegardé,
+ou plus sauvegardé mais encore en ligne. Le pointeur posé dessus le dit.
+
+### Un conteneur qu’OVH copie dans une autre région
+
+OVH peut copier un conteneur dans une autre région tout seul, ce qu’il
+appelle réplication. Vous l’activez chez OVH. Dans les paramètres de rangée,
+appuyez sur **Dupliquer** à côté du stockage, puis tapez l’endpoint et le
+nom de l’autre conteneur. Tout le reste est copié ; les clés doivent pouvoir
+lire l’autre conteneur.
+
+Le double est un stockage comme les autres, mais il n’est pas coché : c’est
+OVH qui le remplit, pas rangée. Après chaque sauvegarde, rangée regarde
+quelles photos y sont arrivées, et regarde à nouveau toutes les cinq minutes
+pendant une heure jusqu’à ce qu’elles y soient toutes. **Vérifier** regarde
+tout de suite. Une photo y compte, comme une copie de plus dans la règle
+3-2-1, quand tous ses fichiers sont arrivés. Les deux conteneurs dépendent
+toujours de votre seul compte chez OVH.
+
+Si le premier conteneur est perdu, décochez-le et cochez le double : les
+sauvegardes continuent là. Le premier n’est pas nécessaire pour cela.
+
+OVH ne copie pas tout seul ce qui a été envoyé avant l’activation de la
+réplication : demandez-lui là-bas de répliquer les objets existants. Quand
+vous changez la phrase secrète du premier conteneur, tapez aussi la nouvelle
+dans le double.
+
+### Changer la phrase secrète
+
+Tapez ou générez une autre phrase secrète et appuyez sur **Changer la phrase
+secrète**. Les photos ne sont pas envoyées à nouveau. Un conteneur qui garde
+les versions a encore son ancienne clé, que l’ancienne phrase secrète
+ouvre : si quelqu’un a vu cette phrase, recommencez dans un nouveau
+conteneur.
 
 ## Importer
 
@@ -465,9 +566,10 @@ Quitter pendant qu’un travail tourne pose d’abord la question :
 ### Le panneau de gauche
 
 Il liste le disque par dossiers, albums, dates, lieux, personnes, mots-clés
-et appareils. Un clic sur **Dates** ouvre la Chronologie, et un clic sur
-**Lieux** la carte. Un album qui a plusieurs dossiers est un arbre :
-l’album, puis ses années, ses mois et ses jours.
+et appareils. Un clic sur **Albums** ouvre la page des albums, un clic sur
+**Dates** la Chronologie, et un clic sur **Lieux** la carte. Un album qui a
+plusieurs dossiers est un arbre : l’album, puis ses années, ses mois et ses
+jours.
 
 ### Le champ d’emplacement
 
@@ -490,6 +592,14 @@ Toutes les photos du disque sur une seule page, les plus récentes d’abord. La
 première photo de chaque jour porte sa date. Les vignettes sont lues à mesure
 que la page arrive à elles, si bien qu’un disque de dizaines de milliers de
 photos s’ouvre aussi vite qu’un petit.
+
+### La page des albums
+
+Un tableau de tous les albums : leurs dates, leurs photos, leur taille,
+combien de photos sont analysées et combien sont marquées pour la corbeille.
+Pour chaque stockage coché, une colonne dit où en est la sauvegarde de
+l’album, et permet de choisir si l’album y va. Un clic sur un album
+l’ouvre ; un clic sur le titre d’une des premières colonnes trie le tableau.
 
 ### La liste des photos
 
@@ -564,6 +674,9 @@ sont nommées. Avec un filtre, il parle des photos affichées. En dessous, de
 très petites images remplissent la place qui reste, les meilleures photos
 d’abord : par votre note, puis par celle de rangée. Celles qui ressemblent à
 une meilleure viennent en dernier. Un clic sur l’une va à cette photo.
+
+Pour un album, le panneau dit aussi, pour chaque stockage coché, où en est
+la sauvegarde de l’album, et permet de choisir si l’album y va.
 
 Le panneau a huit sections : Annotations, Qualité, Personnes, Partage et
 description, Fichier, Appareil, Autres champs EXIF et Lieu. Un clic sur un
@@ -1325,8 +1438,8 @@ pour nommer un lieu ou dessiner une carte.
   à quel point les photos doivent se ressembler pour aller ensemble ; le
   tableau des objectifs anamorphiques.
 - **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
-- **Sauvegarde S3** : où va la sauvegarde chiffrée, ses clés et sa phrase
-  secrète.
+- **Sauvegarde S3** : vos stockages ; pour chacun, ses clés, sa phrase
+  secrète, si tous les albums y vont par défaut et le type de stockage.
 - **Scripts** : prévus, affichés en gris.
 - **IA** : ce que l’IA peut faire ; l’adresse d’Ollama, ses deux modèles, la
   langue des légendes, et la température.
@@ -1375,6 +1488,8 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
+- Des copies locales, sur un NAS ou un disque externe, montrées et gérées
+  comme la sauvegarde en ligne, album par album.
 - La restauration de la sauvegarde chiffrée, et la consultation de ce
   qu’elle contient.
 - Le partage sur Wikimedia Commons, et un album derrière un lien.

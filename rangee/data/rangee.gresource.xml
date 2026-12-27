@@ -2,6 +2,12 @@
 <gresources>
   <!-- GTK looks for an application's own icons under its id, in "icons". -->
   <gresource prefix="/fr/benjaminbellamy/rangee">
+    <file>icons/scalable/actions/rangee-backup-done-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-backup-failed-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-backup-interrupted-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-backup-left-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-backup-none-symbolic.svg</file>
+    <file>icons/scalable/actions/rangee-backup-pending-symbolic.svg</file>
     <file>icons/scalable/actions/rangee-choose-drive-symbolic.svg</file>
     <file>icons/scalable/actions/rangee-develop-symbolic.svg</file>
     <file>icons/scalable/actions/rangee-edit-symbolic.svg</file>

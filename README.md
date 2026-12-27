@@ -26,8 +26,9 @@ lets you sort, annotate, find and share them.
 - **Three copies, two kinds of storage, one elsewhere.** The [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule):
   the working drive, a second drive or a NAS holding a readable copy, and
   an encrypted backup on S3-compatible storage that you rent or run
-  yourself. Both are brought up to date when you ask. Restoring the backup
-  from rangée is not built yet.
+  yourself. You say of each album whether it goes to each storage; an album
+  goes whole or not at all. The copies and the backups are brought up to
+  date when you ask. Restoring the backup from rangée is not built yet.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
   others see them: an Immich server or Pixelfed today; Wikimedia Commons and
   an album behind a link are planned. Such a place holds copies to show,
@@ -101,6 +102,11 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Shares chosen photos on an Immich server, or in a post on Pixelfed.
 - Keeps a second copy of the working drive, on another disk or a NAS, in
   sync when you ask. The copy can hold only the albums you tick.
+- Backs up the albums you choose, encrypted, to one or more S3-compatible
+  storages. Each album has its own choice for each storage, and an icon
+  shows how its backup stands.
+- Shows all the albums in one table, with their dates, their size and their
+  backups.
 - Brings the photos of a trip from the laptop to the main drive, only what
   is new, with all that was said and done of them.
 - Empties the laptop for the next trip, once each photo is proven to be on the

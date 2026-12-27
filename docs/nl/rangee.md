@@ -317,35 +317,101 @@ actieve schijf staan.
 
 ## Online een back-up maken
 
-rangée kan een kopie van al uw foto’s, en van wat u erover zegt, naar opslag
-sturen die u huurt. Alles wordt op uw computer versleuteld voordat het
-vertrekt. Het bedrijf dat het bewaart, ziet uw foto’s niet en hun namen ook
-niet; het ziet hoeveel bestanden er zijn, hoe groot ze zijn en wanneer ze
-aankomen.
+rangée kan een kopie van de albums die u kiest, en van wat u over de foto’s
+ervan zegt, naar opslag sturen die u huurt. Alles wordt op uw computer
+versleuteld voordat het vertrekt. Het bedrijf dat het bewaart, ziet uw
+foto’s niet en hun namen ook niet; het ziet hoeveel bestanden er zijn, hoe
+groot ze zijn en wanneer ze aankomen.
 
-Terugzetten vanuit rangée is nog niet gebouwd, en de back-up is alleen op
-een namaakserver geprobeerd. Reken er tot dan niet op als uw enige kopie.
+Terugzetten vanuit rangée is nog niet gebouwd, en de back-up is bij OVH met
+maar één album geprobeerd. Reken er tot dan niet op als uw enige kopie.
 
 ### De back-up instellen
 
 Open de instellingen, onder S3-back-up. De stappen bij OVH staan daar;
 andere S3-compatibele opslag werkt ook. Daarna:
 
-1. Typ het adres van de opslag en de naam van de container, die anderen een
-   bucket noemen. Eén container bevat de back-up van één fotoverzameling.
+1. Druk op **Opslag toevoegen** en typ het endpoint en de naam van de
+   container, die anderen een bucket noemen. Het endpoint is het adres dat
+   het bedrijf voor de opslag geeft. Eén container bevat de back-up van één
+   fotoverzameling.
 2. Typ de twee sleutels en druk op **Opslaan**. rangée vraagt de opslag of
    ze werken, en vertelt wat er mis is als dat niet zo is. **Testen** vraagt
    het opnieuw.
 3. Kies een wachtwoordzin van 12 tekens of meer, typ hem twee keer en druk
    op **Opslaan**. Of druk op **Genereren**: rangée trekt willekeurig zes
    Engelse woorden en toont ze tot u de pagina verlaat.
+4. Zeg welke albums daarheen gaan: tot dan gaat er geen. **Standaard van
+   alle albums een back-up maken** neemt ze allemaal; met **Albums
+   bekijken** kiest u ze een voor een.
 
 Schrijf de wachtwoordzin op papier en bewaar hem niet bij de computer.
 Niemand kan de back-up zonder die zin openen, ook u niet, en niets kan hem
 vervangen.
 
 De sleutels en de wachtwoordzin staan in de sleutelbos van de computer,
-nooit op de schijf. **Vergeten** haalt ze eruit; de back-up blijft online.
+nooit op de schijf. **Vergeten** haalt ze eruit. De back-up blijft online,
+maar rangée kan hem pas weer gebruiken als u ze opnieuw typt.
+
+### Meerdere opslagplaatsen
+
+De instellingen tonen de lijst van uw opslagplaatsen. De back-ups gaan naar
+elke aangevinkte, de ene na de andere. Een goedkope opslag kan alles
+bevatten, en een snellere maar enkele albums: elke opslag heeft eigen
+sleutels, een eigen wachtwoordzin en eigen albums. **Opslag toevoegen**
+voegt er een toe.
+
+De details van de opslagplaatsen staan onder de lijst, met een tabblad voor
+elke opslag. Bovenaan staat of de back-ups daarheen gaan. **Bewerken** opent
+het tabblad.
+
+**Verwijderen** haalt een opslag uit de lijst, met de sleutels en de
+wachtwoordzin. Wat erin staat, blijft online. In de 3-2-1-regel tellen de
+foto’s mee die naar elke opslag in de lijst zijn verstuurd.
+
+### De albums kiezen
+
+**Van een album wordt een volledige back-up gemaakt of geen.** Alle foto’s
+en video’s gaan mee, met wat u erover zegt. Een back-up van maar een deel
+van de foto’s van een album is niet mogelijk: verplaats foto’s die u
+erbuiten wilt laten naar een ander album.
+
+Elk album heeft een status voor elke aangevinkte opslag. Een
+niet-aangevinkte wordt niet bij de albums getoond.
+
+- **Standaard**: het doet wat de opslag zegt. **Standaard van alle albums
+  een back-up maken**, in de details van de opslag, is ja of nee, en geldt
+  ook voor de albums die u later maakt. Het is nee tot u het wijzigt.
+- **Wel back-uppen**: het gaat daarheen, wat de standaard ook is.
+- **Niet back-uppen**: het gaat daar niet heen, wat de standaard ook is.
+
+De status stelt u op drie plaatsen in: op de pagina van de albums, die een
+klik op **Albums** in het linkerpaneel opent en die van elk album zegt hoe
+het met de back-up staat; in het menu van het album, onder **Online
+back-up**; en in het rechterpaneel, wanneer het album open is en er geen
+foto is geselecteerd.
+
+Worden foto’s in een nieuw album geïmporteerd, dan vraagt de pagina
+Importeren hetzelfde onder de naam van het album, voor elke opslag.
+
+**Nu een back-up van dit album maken**, in hetzelfde menu, verstuurt dit
+album zonder de andere. Hoorde het daar niet in de back-up, dan wordt de
+status **Wel back-uppen**.
+
+Een album dat niet meer in de back-up hoort, wordt niet meer verstuurd. Wat
+ervan is verstuurd, blijft online en wordt met de rest teruggezet. Stopt een
+back-up midden in een album, dan verstuurt de volgende wat er nog van
+ontbreekt.
+
+### Het soort opslag
+
+De instellingen bieden er drie aan, voor de foto’s die vanaf dan worden
+verstuurd. **Standard** heeft geen voorwaarden. **Infrequent Access** en
+**Active Archive** zijn bedoeld voor wat zelden wordt gelezen: OVH rekent
+kosten voor het terughalen van foto’s, en minstens 30 of 90 dagen. Niet elke
+regio heeft ze. Vergelijk eerst de prijzen. Het traagste soort, Cold
+Archive, wordt niet aangeboden: die foto’s moet u opvragen, en er dan op
+wachten.
 
 ### De foto’s versturen
 
@@ -356,12 +422,47 @@ U kunt altijd stoppen: de volgende back-up gaat daar verder. Een bestand dat
 niet kon worden verstuurd, staat in het Logboek en wordt de volgende keer
 verstuurd.
 
-De kaart **Online back-up** vertelt hoeveel foto’s nog te versturen zijn en
-wanneer de laatste back-up is gemaakt. rangée maakt nooit vanzelf een
-back-up: druk op de knop na elke import.
+De startpagina heeft voor elke opslag een kaart **Online back-up**. Die
+vertelt hoeveel foto’s nog te versturen zijn en wanneer de laatste back-up
+is gemaakt. rangée maakt nooit vanzelf een back-up: druk op de knop na elke
+import.
 
 Van een kopie die maar een deel van de albums bevat, kan geen back-up worden
 gemaakt: werk op de schijf die ze allemaal bevat.
+
+Een pictogram toont hoe elke back-up ervoor staat: back-up gemaakt, wacht op
+de volgende back-up, wordt verzonden, onderbroken, mislukt, geen back-up, of
+geen back-up meer maar nog wel online. De aanwijzer erop zegt welke.
+
+### Een container die OVH naar een andere regio kopieert
+
+OVH kan een container vanzelf naar een andere regio kopiëren, wat daar
+replicatie heet. U zet dat aan bij OVH. Druk in de instellingen van rangée
+naast de opslag op **Dupliceren** en typ het endpoint en de naam van de
+andere container. Al het andere wordt overgenomen; de sleutels moeten de
+andere container kunnen lezen.
+
+Het duplicaat is een opslag als de andere, maar niet aangevinkt: OVH vult
+het, niet rangée. Na elke back-up kijkt rangée welke foto’s daar zijn
+aangekomen, en kijkt een uur lang elke vijf minuten opnieuw tot ze er
+allemaal zijn. **Controleren** kijkt meteen. Een foto telt daar, als extra
+kopie in de 3-2-1-regel, zodra al haar bestanden zijn aangekomen. Beide
+containers hangen nog steeds af van uw ene account bij OVH.
+
+Gaat de eerste container verloren, vink hem dan uit en vink het duplicaat
+aan: de back-ups gaan daar verder. De eerste is daar niet voor nodig.
+
+OVH kopieert niet vanzelf wat is verstuurd voordat replicatie aanstond: laat
+OVH daar de bestaande objecten repliceren. Wijzigt u de wachtwoordzin van de
+eerste container, typ de nieuwe dan ook in het duplicaat.
+
+### De wachtwoordzin wijzigen
+
+Typ of genereer een andere wachtwoordzin en druk op **Wachtwoordzin
+wijzigen**. De foto’s worden niet opnieuw verstuurd. Een container die
+versies bewaart, heeft nog zijn vorige sleutel, die met de vorige
+wachtwoordzin opengaat: als iemand die zin heeft gezien, begin dan opnieuw
+in een nieuwe container.
 
 ## Importeren
 
@@ -461,9 +562,10 @@ Als u afsluit terwijl een taak loopt, vraagt rangée eerst:
 ### Het linkerpaneel
 
 Het toont de schijf per map, album, datum, plaats, persoon, trefwoord en
-camera. Een klik op **Datums** opent de Tijdlijn, en een op **Plaatsen** de
-landkaart. Een album met meerdere mappen is een boom: het album, dan de
-jaren, maanden en dagen ervan.
+camera. Een klik op **Albums** opent de pagina van de albums, een op
+**Datums** de Tijdlijn, en een op **Plaatsen** de landkaart. Een album met
+meerdere mappen is een boom: het album, dan de jaren, maanden en dagen
+ervan.
 
 ### Het locatieveld
 
@@ -485,6 +587,15 @@ Alle foto’s van de schijf op één pagina, de nieuwste eerst. De eerste foto
 van elke dag draagt de datum. Miniaturen worden gelezen naarmate de pagina
 ze bereikt, zodat een schijf met tienduizenden foto’s even snel opent als
 een kleine.
+
+### De pagina van de albums
+
+Een tabel van alle albums: hun datums, hun foto’s, hun grootte, hoeveel
+foto’s zijn geanalyseerd en hoeveel er zijn gemarkeerd voor de prullenbak.
+Voor elke aangevinkte opslag vertelt een kolom hoe de back-up van het album
+ervoor staat, en laat u kiezen of het album daarheen gaat. Een klik op een
+album opent het; een klik op de titel van een van de eerste kolommen
+sorteert de tabel.
 
 ### De lijst met foto’s
 
@@ -558,6 +669,10 @@ benoemd. Met een filter gaat het over de getoonde foto’s. Daaronder vullen
 heel kleine afbeeldingen de ruimte die over is, de beste foto’s eerst: op uw
 waardering, dan op die van rangée. Foto’s die op een betere lijken, komen
 als laatste. Een klik op een ervan gaat naar die foto.
+
+Van een album vertelt het paneel ook voor elke aangevinkte opslag hoe de
+back-up van het album ervoor staat, en laat het u kiezen of het album
+daarheen gaat.
 
 Het paneel heeft acht secties: Aantekeningen, Kwaliteit, Personen, Gedeeld
 en beschreven, Bestand, Camera, Andere EXIF-velden en Plaats. Een klik op
@@ -1310,8 +1425,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
   horen; de tabel met anamorfe objectieven.
 - **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
-- **S3-back-up**: waar de versleutelde back-up heen gaat, de sleutels en de
-  wachtwoordzin.
+- **S3-back-up**: uw opslagplaatsen; voor elke de sleutels, de
+  wachtwoordzin, of alle albums er standaard heen gaan en het soort opslag.
 - **Scripts**: gepland, in grijs getoond.
 - **AI**: wat AI mag doen; het adres van Ollama, de twee modellen, de taal
   van de bijschriften en de temperatuur.
@@ -1360,6 +1475,8 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
+- Lokale kopieën, op een NAS of een externe schijf, die net als de online
+  back-up worden getoond en beheerd, album per album.
 - De versleutelde back-up terugzetten, en bekijken wat hij bevat.
 - Delen op Wikimedia Commons, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.

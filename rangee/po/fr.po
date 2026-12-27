@@ -8,6 +8,84 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "Default (back up)"
+msgstr "Par défaut (sauvegarder)"
+
+msgid "Default (do not back up)"
+msgstr "Par défaut (ne pas sauvegarder)"
+
+msgid "Back up"
+msgstr "Sauvegarder"
+
+msgid "Do not back up"
+msgstr "Ne pas sauvegarder"
+
+msgid "Whether this album goes to this storage. An album goes whole or not at all"
+msgstr "Si cet album va vers ce stockage. Un album y va en entier ou pas du tout"
+
+msgid "Backup:"
+msgstr "Sauvegarde :"
+
+msgid "Backed up"
+msgstr "Sauvegardé"
+
+msgid "Not backed up"
+msgstr "Pas sauvegardé"
+
+msgid "Being sent…"
+msgstr "Envoi en cours…"
+
+msgid "Interrupted:"
+msgstr "Interrompue :"
+
+msgid "Failed:"
+msgstr "Échec :"
+
+msgid "All"
+msgstr "Toutes"
+
+msgid "None"
+msgstr "Aucune"
+
+msgid "Albums"
+msgstr "Albums"
+
+msgid "Click an album to open it. An album is backed up whole or not at all: never only some of its photos."
+msgstr "Cliquez sur un album pour l’ouvrir. Un album est sauvegardé en entier ou pas du tout : jamais une partie de ses photos seulement."
+
+msgid "Album"
+msgstr "Album"
+
+msgid "Filed by day"
+msgstr "Classées par jour"
+
+msgid "Dates"
+msgstr "Dates"
+
+msgid "Photos"
+msgstr "Photos"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Analysed"
+msgstr "Analysées"
+
+msgid "Marked for the trash"
+msgstr "Marquée pour la corbeille"
+
+msgid "No longer backed up, but still online"
+msgstr "N’est plus sauvegardé, mais encore en ligne"
+
+msgid "Waiting for the next backup"
+msgstr "Attend la prochaine sauvegarde"
+
+msgid "Interrupted: the next backup goes on from there"
+msgstr "Interrompue : la prochaine sauvegarde reprend de là"
+
+msgid "Failed: see the Log"
+msgstr "Échec : voir le Journal"
+
 msgid "Go to this photo"
 msgstr "Aller à cette photo"
 
@@ -28,9 +106,6 @@ msgstr "Tous les albums"
 
 msgid "Tick every album, or none"
 msgstr "Cocher tous les albums, ou aucun"
-
-msgid "Filed by day"
-msgstr "Classées par jour"
 
 msgid "Bring the photos of this album"
 msgstr "Rapporter les photos de cet album"
@@ -209,9 +284,6 @@ msgstr "Tapez de qui il s’agit, puis appuyez sur Entrée : les visages affich
 msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
 msgstr "Donner ce nom aux visages sélectionnés, ou à tous les visages de la page si aucun n’est sélectionné"
 
-msgid "Photos"
-msgstr "Photos"
-
 msgid "Show the photos of this person"
 msgstr "Afficher les photos de cette personne"
 
@@ -310,9 +382,6 @@ msgstr "Toutes"
 
 msgid "Whatever your rating"
 msgstr "Quelle que soit votre note"
-
-msgid "None"
-msgstr "Aucune"
 
 msgid "Photos you have not rated"
 msgstr "Les photos que vous n’avez pas notées"
@@ -557,11 +626,59 @@ msgstr "Tapez une partie du nom d’un album, ou le nom d’un nouveau"
 msgid "Move"
 msgstr "Déplacer"
 
+msgid "New storage"
+msgstr "Nouveau stockage"
+
+msgid "no endpoint yet"
+msgstr "pas encore d’endpoint"
+
+msgid "This storage is not ready: fill in its form."
+msgstr "Ce stockage n’est pas prêt : remplissez son formulaire."
+
+msgid "The backups go to this storage."
+msgstr "Les sauvegardes vont vers ce stockage."
+
+msgid "The backups do NOT go to this storage."
+msgstr "Les sauvegardes ne vont PAS vers ce stockage."
+
+msgid "Its endpoint or its name is lacking"
+msgstr "Il manque son endpoint ou son nom"
+
+msgid "Its keys are lacking"
+msgstr "Il manque ses clés"
+
+msgid "Its passphrase is lacking"
+msgstr "Il manque sa phrase secrète"
+
+msgid "Last backup:"
+msgstr "Dernière sauvegarde :"
+
+msgid "Ready, nothing sent yet"
+msgstr "Prêt, rien n’a encore été envoyé"
+
 msgid "Too short: type at least 12 characters."
 msgstr "Trop court : tapez au moins 12 caractères."
 
 msgid "The two are not the same yet."
 msgstr "Les deux ne sont pas encore identiques."
+
+msgid "This container works. No photo is there yet."
+msgstr "Ce conteneur fonctionne. Aucune photo n’y est encore."
+
+msgid "All the photos to back up are there."
+msgstr "Toutes les photos à sauvegarder y sont."
+
+msgid "No album is to be backed up yet: there is nothing to look for."
+msgstr "Aucun album n’est à sauvegarder pour l’instant : il n’y a rien à chercher."
+
+msgid "This container holds no backup. If another container is to fill it by replication, turn that on at OVH, and ask OVH there to replicate the existing objects. Otherwise type a passphrase in the settings to begin one."
+msgstr "Ce conteneur ne contient aucune sauvegarde. Si un autre conteneur doit le remplir par réplication, activez-la chez OVH et demandez-y de répliquer les objets existants. Sinon, tapez une phrase secrète dans les paramètres pour en commencer une."
+
+msgid "All the albums, and those to come"
+msgstr "Tous les albums, et ceux à venir"
+
+msgid "No album yet"
+msgstr "Aucun album pour l’instant"
 
 msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
 msgstr "1. Ouvrez l’espace client OVH et créez un projet « Public Cloud ». Il demande un moyen de paiement : vous payez chaque mois la place utilisée."
@@ -575,11 +692,14 @@ msgstr "3. Sous « Type de conteneur », choisissez « API compatible S3 ».
 msgid "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both above at once."
 msgstr "4. Sous « Utilisateur », appuyez sur « Créer un utilisateur ». OVH affiche une clé d’accès (« Access key ») et une clé secrète (« Secret key ») : copiez tout de suite les deux ci-dessus."
 
-msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint”: it is the address to type above."
-msgstr "5. Une fois le conteneur créé, appuyez sur son nom. Dans l’onglet « Vue d'ensemble », sous « Détails de connexion », copiez l’« Endpoint » : c’est l’adresse à taper ci-dessus."
+msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint” and type it above."
+msgstr "5. Une fois le conteneur créé, appuyez sur son nom. Dans l’onglet « Vue d'ensemble », sous « Détails de connexion », copiez l’« Endpoint » et tapez-le ci-dessus."
 
-msgid "The storage does not answer. Check its address, and your Internet connection."
-msgstr "Le stockage ne répond pas. Vérifiez son adresse, et votre connexion à Internet."
+msgid "6. OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” above, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgstr "6. OVH peut copier votre conteneur dans une autre région tout seul, ce qu’il appelle réplication. Une fois qu’elle est activée, appuyez sur « Dupliquer » ci-dessus, puis tapez l’endpoint et le nom de cet autre conteneur : tout le reste est identique. Si le premier tombe en panne, décochez-le dans la liste et cochez l’autre."
+
+msgid "The storage does not answer. Check its endpoint, and your Internet connection."
+msgstr "Le stockage ne répond pas. Vérifiez son endpoint, et votre connexion à Internet."
 
 msgid "This container already holds a backup, made with another passphrase. Type that one."
 msgstr "Ce conteneur contient déjà une sauvegarde, faite avec une autre phrase secrète. Tapez celle-là."
@@ -596,23 +716,38 @@ msgstr "Le stockage ne connaît pas cette clé d’accès. Copiez-la de nouveau.
 msgid "The secret key is not the right one. Copy it again."
 msgstr "La clé secrète n’est pas la bonne. Copiez-la de nouveau."
 
-msgid "There is no container of this name at this address. Check the name and the address."
-msgstr "Il n’y a pas de conteneur de ce nom à cette adresse. Vérifiez le nom et l’adresse."
+msgid "There is no container of this name at this endpoint. Check the name and the endpoint."
+msgstr "Il n’y a pas de conteneur de ce nom à cet endpoint. Vérifiez le nom et l’endpoint."
 
 msgid "These keys may not use this container. At OVH, let their user read and write in it."
 msgstr "Ces clés n’ont pas le droit d’utiliser ce conteneur. Chez OVH, autorisez leur utilisateur à y lire et à y écrire."
 
+msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3 Backup."
+msgstr "Cette région n’offre pas la sorte de stockage choisie. Choisissez-en une autre dans les paramètres, sous Sauvegarde S3."
+
 msgid "The clock of this computer is wrong. Set it right, then try again."
 msgstr "L’horloge de cet ordinateur n’est pas à l’heure. Réglez-la, puis réessayez."
 
-msgid "This container is in another region. Copy its address again."
-msgstr "Ce conteneur est dans une autre région. Copiez de nouveau son adresse."
+msgid "This container is in another region. Copy its endpoint again."
+msgstr "Ce conteneur est dans une autre région. Copiez de nouveau son endpoint."
 
-msgid "The address of the storage, which OVH calls Endpoint"
-msgstr "L’adresse du stockage, qu’OVH appelle Endpoint"
+msgid "Add a storage"
+msgstr "Ajouter un stockage"
+
+msgid "Add another container to the list, at OVH or elsewhere"
+msgstr "Ajouter un autre conteneur à la liste, chez OVH ou ailleurs"
+
+msgid "The endpoint of the storage: the address its company gives for it"
+msgstr "L’endpoint du stockage : l’adresse que donne son hébergeur"
 
 msgid "The name you gave to the container"
 msgstr "Le nom que vous avez donné au conteneur"
+
+msgid "Check"
+msgstr "Vérifier"
+
+msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
+msgstr "Regarder quelles photos ce conteneur contient, et les compter dans la règle 3-2-1"
 
 msgid "Access key"
 msgstr "Clé d’accès"
@@ -635,8 +770,8 @@ msgstr "Garder les deux clés dans le trousseau du système, et demander au stoc
 msgid "Test"
 msgstr "Tester"
 
-msgid "Ask the storage whether the address, the name and the keys work"
-msgstr "Demander au stockage si l’adresse, le nom et les clés marchent"
+msgid "Ask the storage whether the endpoint, the name and the keys work"
+msgstr "Demander au stockage si l’endpoint, le nom et les clés marchent"
 
 msgid "Passphrase"
 msgstr "Phrase secrète"
@@ -650,26 +785,74 @@ msgstr "La même encore"
 msgid "Type it a second time, to be sure of it"
 msgstr "La taper une deuxième fois, pour en être sûr"
 
-msgid "Begin the backup with this passphrase, or open the one that is there"
-msgstr "Commencer la sauvegarde avec cette phrase secrète, ou ouvrir celle qui s’y trouve"
-
 msgid "Generate"
 msgstr "Générer"
 
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Tirer au hasard six mots anglais, et les montrer pour que vous puissiez les écrire sur papier"
 
+msgid "Copy these words"
+msgstr "Copier ces mots"
+
+msgid "Whether an album goes to this storage when nothing else is said of it"
+msgstr "Si un album va vers ce stockage quand rien d’autre n’est dit de lui"
+
+msgid "See the albums"
+msgstr "Voir les albums"
+
+msgid "Show all the albums, and say of each whether it goes to this storage"
+msgstr "Afficher tous les albums, et dire pour chacun s’il va vers ce stockage"
+
+msgid "How the storage keeps the photos sent from now on. The cheaper kinds charge for getting them back"
+msgstr "Comment le stockage garde les photos envoyées à partir de maintenant. Les types moins chers font payer leur récupération"
+
 msgid "Back up now"
 msgstr "Sauvegarder maintenant"
 
-msgid "Send online what the backup does not hold yet, encrypted"
-msgstr "Envoyer en ligne, chiffré, ce que la sauvegarde n’a pas encore"
+msgid "Send to every ticked storage what it does not hold yet, encrypted"
+msgstr "Envoyer à chaque stockage coché ce qu’il ne contient pas encore, chiffré"
 
 msgid "Forget"
 msgstr "Oublier"
 
 msgid "Remove the keys and the passphrase from the keyring of the system"
 msgstr "Retirer les clés et la phrase secrète du trousseau du système"
+
+msgid "The same place as another one: change its endpoint and its name"
+msgstr "Le même endroit qu’un autre : changez son endpoint et son nom"
+
+msgid "Send the backups to this storage"
+msgstr "Envoyer les sauvegardes à ce stockage"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Show the details of this storage below: its endpoint, keys, passphrase and albums"
+msgstr "Montrer plus bas les détails de ce stockage : son endpoint, ses clés, sa phrase secrète et ses albums"
+
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+msgid "Add a storage that is the same but for its endpoint and its name, which you then type: for a container OVH copies this one to"
+msgstr "Ajouter un stockage identique sauf son endpoint et son nom, que vous tapez ensuite : pour un conteneur où OVH copie celui-ci"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Take this storage off the list. What it holds stays online"
+msgstr "Retirer ce stockage de la liste. Ce qu’il contient reste en ligne"
+
+msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
+msgstr "Oublier les clés et la phrase secrète de « {} » sur cet ordinateur. La sauvegarde reste en ligne, mais rangée ne peut plus s’en servir tant que vous ne les avez pas saisies à nouveau"
+
+msgid "Change the passphrase"
+msgstr "Changer la phrase secrète"
+
+msgid "Lock the backup with this passphrase in place of the one it has. The photos are not sent again"
+msgstr "Verrouiller la sauvegarde avec cette phrase secrète à la place de la sienne. Les photos ne sont pas envoyées à nouveau"
+
+msgid "Begin the backup with this passphrase, or open the one that is there"
+msgstr "Commencer la sauvegarde avec cette phrase secrète, ou ouvrir celle qui s’y trouve"
 
 msgid "{shown} of {all}"
 msgstr "{shown} sur {all}"
@@ -679,9 +862,6 @@ msgstr "Prise"
 
 msgid "Size on the drive"
 msgstr "Taille sur le disque"
-
-msgid "Albums"
-msgstr "Albums"
 
 msgid "Cameras"
 msgstr "Appareils"
@@ -925,9 +1105,6 @@ msgstr "{} caractères sur {most}"
 
 msgid "Home"
 msgstr "Accueil"
-
-msgid "Dates"
-msgstr "Dates"
 
 msgid "Places"
 msgstr "Lieux"
@@ -1352,14 +1529,29 @@ msgstr "Les clés n’ont pas pu être enregistrées"
 msgid "The keys are saved in the keyring of this computer."
 msgstr "Les clés sont enregistrées dans le trousseau de cet ordinateur."
 
+msgid "The passphrase is no longer in the keyring of this computer"
+msgstr "La phrase secrète n’est plus dans le trousseau de cet ordinateur"
+
 msgid "The passphrase could not be saved"
 msgstr "La phrase secrète n’a pas pu être enregistrée"
 
 msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
 msgstr "La sauvegarde s’ouvre avec cette phrase secrète. Écrivez-la sur papier maintenant, si ce n’est pas fait."
 
+msgid "The storage may keep the earlier version of its key, which the earlier passphrase opens: if somebody saw that passphrase, begin again in a new container."
+msgstr "Le stockage garde peut-être l’ancienne version de sa clé, que l’ancienne phrase secrète ouvre : si quelqu’un a vu cette phrase, recommencez dans un nouveau conteneur."
+
 msgid "The keys and the passphrase are forgotten. The backup itself is still online."
 msgstr "Les clés et la phrase secrète sont oubliées. La sauvegarde elle-même est toujours en ligne."
+
+msgid "No passphrase is saved: give it in the settings, under S3 Backup"
+msgstr "Aucune phrase secrète n’est enregistrée : donnez-la dans les paramètres, sous Sauvegarde S3"
+
+msgid "No working drive is active"
+msgstr "Aucun disque de travail n’est actif"
+
+msgid "It is no longer in the keyring of this computer"
+msgstr "Ce n’est plus dans le trousseau de cet ordinateur"
 
 msgid "Looking for what is new…"
 msgstr "Recherche de ce qui est nouveau…"
@@ -1369,9 +1561,6 @@ msgstr "Fichiers envoyés :"
 
 msgid "NOT backed up:"
 msgstr "NON sauvegardé :"
-
-msgid "No passphrase is saved: give it in the settings, under S3 Backup"
-msgstr "Aucune phrase secrète n’est enregistrée : donnez-la dans les paramètres, sous Sauvegarde S3"
 
 msgid "Backup stopped, the next one goes on from there."
 msgstr "Sauvegarde arrêtée, la prochaine reprendra de là."
@@ -1393,9 +1582,6 @@ msgstr "la clé est acceptée"
 
 msgid "not shared"
 msgstr "non partagé"
-
-msgid "Album"
-msgstr "Album"
 
 msgid "Sharing on Immich"
 msgstr "Partage sur Immich"
@@ -1642,6 +1828,12 @@ msgstr "Laissées dans l’album, la corbeille contenant déjà une photo de ce 
 
 msgid "Left in the trash, the album holding a photo of that name again:"
 msgstr "Laissées dans la corbeille, l’album contenant de nouveau une photo de ce nom :"
+
+msgid "Back up this album now"
+msgstr "Sauvegarder cet album maintenant"
+
+msgid "Set up…"
+msgstr "Configurer…"
 
 msgid "Rename…"
 msgstr "Renommer…"
@@ -1901,11 +2093,11 @@ msgstr "Rien à rapporter"
 msgid "Not set up yet"
 msgstr "Pas encore configurée"
 
-msgid "Being sent…"
-msgstr "Envoi en cours…"
-
 msgid "Nothing sent yet"
 msgstr "Rien d’envoyé pour l’instant"
+
+msgid "Holds all the albums you chose"
+msgstr "Contient tous les albums choisis"
 
 msgid "Holds all your photos"
 msgstr "Contient toutes vos photos"
@@ -2279,9 +2471,6 @@ msgstr "Rendre avec darktable"
 msgid "Have darktable make the picture of this raw file, with the edits made there"
 msgstr "Faire produire par darktable l’image de ce fichier brut, avec les retouches qui y ont été faites"
 
-msgid "Marked for the trash"
-msgstr "Marquée pour la corbeille"
-
 msgid "Enlarge and move together"
 msgstr "Agrandir et déplacer ensemble"
 
@@ -2570,14 +2759,26 @@ msgstr "Sauvegarde S3"
 msgid "Encrypted backup online"
 msgstr "Sauvegarde chiffrée en ligne"
 
-msgid "rangée sends a copy of all your photos, and of what you say of them, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
-msgstr "rangée envoie une copie de toutes vos photos, et de ce que vous en dites, sur un stockage que vous louez. Tout est verrouillé sur cet ordinateur avant de partir : l’entreprise qui le garde ne voit ni vos photos ni leurs noms. Les étapes à suivre chez OVH sont en bas de cette page. Tout autre stockage S3 convient aussi."
+msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
+msgstr "rangée envoie une copie des albums que vous choisissez, et de ce que vous dites de vos photos, sur un stockage que vous louez. Tout est verrouillé sur cet ordinateur avant de partir : l’entreprise qui le garde ne voit ni vos photos ni leurs noms. Les étapes à suivre chez OVH sont en bas de cette page. Tout autre stockage S3 convient aussi."
+
+msgid "Your storages"
+msgstr "Vos stockages"
+
+msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
+msgstr "Les sauvegardes vont vers chaque stockage coché. Chacun a ses propres clés, sa propre phrase secrète et ses propres albums."
+
+msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
+msgstr "Envoyer à chaque stockage coché ce qu’il ne contient pas encore. Vous pouvez l’arrêter : la suivante reprendra où elle en était"
+
+msgid "Restore all, or some albums"
+msgstr "Tout restaurer, ou quelques albums"
 
 msgid "The storage"
 msgstr "Le stockage"
 
-msgid "Address"
-msgstr "Adresse"
+msgid "Endpoint"
+msgstr "Endpoint"
 
 msgid "Name of the container"
 msgstr "Nom du conteneur"
@@ -2594,17 +2795,23 @@ msgstr "Vous la choisissez et la tapez deux fois, ou rangée la génère. Elle v
 msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
 msgstr "Écrivez-la sur papier et gardez-la loin de cet ordinateur. Sans elle, personne ne peut ouvrir la sauvegarde, pas même vous : rien ne peut la remplacer."
 
-msgid "The backup"
-msgstr "La sauvegarde"
+msgid "What is sent"
+msgstr "Ce qui est envoyé"
 
-msgid "Send what the backup does not hold yet. You can stop it: the next one goes on from there"
-msgstr "Envoyer ce que la sauvegarde n’a pas encore. Vous pouvez l’arrêter : la suivante reprend de là"
+msgid "Back up all the albums by default"
+msgstr "Sauvegarder tous les albums par défaut"
 
-msgid "Restore all, or some albums"
-msgstr "Tout restaurer, ou quelques albums"
+msgid "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
+msgstr "Un album est sauvegardé en entier ou pas du tout : jamais une partie de ses photos seulement. « Par défaut » vaut pour les albums dont vous ne dites rien ; ce que vous dites d’un album passe avant."
 
-msgid "Forget the keys and the passphrase on this computer. The backup stays online"
-msgstr "Oublier les clés et la phrase secrète sur cet ordinateur. La sauvegarde reste en ligne"
+msgid "The kind of storage, for the photos sent from now on"
+msgstr "La sorte de stockage, pour les photos envoyées à partir de maintenant"
+
+msgid "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first."
+msgstr "Infrequent Access et Active Archive sont faits pour ce qu’on lit rarement. OVH fait alors payer la récupération des photos, et au moins 30 ou 90 jours. Toutes les régions ne les offrent pas : Active Archive n’existe qu’à Paris et à Milan. Comparez d’abord les prix chez OVH."
+
+msgid "See which photos are in this container"
+msgstr "Voir quelles photos sont dans ce conteneur"
 
 msgid "At OVH"
 msgstr "Chez OVH"
@@ -3254,8 +3461,23 @@ msgstr "Des photos sont déjà en cours de partage : voyez les Tâches, où cel
 msgid "Sharing on Pixelfed"
 msgstr "Partage sur Pixelfed"
 
-msgid "Type the address and the name of the container first."
-msgstr "Tapez d’abord l’adresse et le nom du conteneur."
+msgid "Type the endpoint and the name of the container first."
+msgstr "Tapez d’abord l’endpoint et le nom du conteneur."
+
+msgid "Remove “{}” from your storages?"
+msgstr "Retirer « {} » de vos stockages ?"
+
+msgid "Forget the keys and the passphrase of “{}”?"
+msgstr "Oublier les clés et la phrase secrète de « {} » ?"
+
+msgid "What it holds stays online. To use it again, you will have to type its keys and its passphrase."
+msgstr "Ce qu’il contient reste en ligne. Pour vous en servir à nouveau, il faudra saisir ses clés et sa phrase secrète."
+
+msgid "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it."
+msgstr "Vérifiez que la phrase secrète est écrite sur papier : rangée ne la connaîtra plus, et personne ne peut ouvrir la sauvegarde sans elle."
+
+msgid "No album is to be backed up yet: say here which ones are"
+msgstr "Aucun album n’est à sauvegarder pour l’instant : dites ici lesquels le sont"
 
 msgid "Select the working drive first: it is what is backed up."
 msgstr "Choisissez d’abord le disque de travail : c’est lui qui est sauvegardé."
@@ -3572,17 +3794,20 @@ msgstr "Supprimer définitivement toutes les photos de la corbeille des albums, 
 msgid "Restore all"
 msgstr "Tout restaurer"
 
+msgid "Filled by another container, not checked yet"
+msgstr "Rempli par un autre conteneur, pas encore vérifié"
+
 msgid "Encrypted: only your passphrase opens it."
 msgstr "Chiffrée : seule votre phrase secrète l’ouvre."
-
-msgid "Last backup:"
-msgstr "Dernière sauvegarde :"
 
 msgid "Finish setting up"
 msgstr "Terminer la configuration"
 
 msgid "Open the settings of the backup, where what is lacking is typed"
 msgstr "Ouvrir les paramètres de la sauvegarde, où se tape ce qui manque"
+
+msgid "Send online what the backup does not hold yet, encrypted"
+msgstr "Envoyer en ligne, chiffré, ce que la sauvegarde n’a pas encore"
 
 msgid "Sharing place"
 msgstr "Lieu de partage"
@@ -3845,6 +4070,16 @@ msgstr "Ouvert dans"
 msgid "Could not start"
 msgstr "Impossible de démarrer"
 
+msgid "{} photo to send"
+msgid_plural "{} photos to send"
+msgstr[0] "{} photo à envoyer"
+msgstr[1] "{} photos à envoyer"
+
+msgid "No longer backed up, {} photo is still online"
+msgid_plural "No longer backed up, {} photos are still online"
+msgstr[0] "N’est plus sauvegardé, {} photo est encore en ligne"
+msgstr[1] "N’est plus sauvegardé, {} photos sont encore en ligne"
+
 msgid "{} new photo"
 msgid_plural "{} new photos"
 msgstr[0] "{} nouvelle photo"
@@ -3990,6 +4225,21 @@ msgid_plural "Move {} photos to an album"
 msgstr[0] "Déplacer {} photo vers un album"
 msgstr[1] "Déplacer {} photos vers un album"
 
+msgid "{} photo is not there yet"
+msgid_plural "{} photos are not there yet"
+msgstr[0] "{} photo n’y est pas encore"
+msgstr[1] "{} photos n’y sont pas encore"
+
+msgid "All the albums but {}"
+msgid_plural "All the albums but {}"
+msgstr[0] "Tous les albums sauf {}"
+msgstr[1] "Tous les albums sauf {}"
+
+msgid "{} album"
+msgid_plural "{} albums"
+msgstr[0] "{} album"
+msgstr[1] "{} albums"
+
 msgid "Your server takes {} photo in a post: select fewer."
 msgid_plural "Your server takes {} photos in a post: select fewer."
 msgstr[0] "Votre serveur accepte {} photo par publication : sélectionnez-en moins."
@@ -4109,11 +4359,6 @@ msgid "{} photo to bring"
 msgid_plural "{} photos to bring"
 msgstr[0] "{} photo à rapporter"
 msgstr[1] "{} photos à rapporter"
-
-msgid "{} photo to send"
-msgid_plural "{} photos to send"
-msgstr[0] "{} photo à envoyer"
-msgstr[1] "{} photos à envoyer"
 
 msgid "file to take"
 msgid_plural "files to take"

@@ -6,13 +6,15 @@
 //! not connected: its room, and of each photo, what tells it from the others
 //! and the day it was taken.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use chrono::{Datelike, NaiveDate};
 
+use crate::backup::Albums;
 use crate::disk::{Disk, DiskKind, disk_of};
-use crate::library_db::Library;
+use crate::library_db::{Library, OneFile};
 use crate::platform::{available_space, total_space};
+use crate::sync::album_of;
 use crate::{Error, Result};
 
 /// How many copies the rule asks for.
@@ -25,6 +27,30 @@ pub struct Seen {
     pub id: u64,
     /// The day it was taken, counted from the year 1.
     pub day: i32,
+}
+
+/// What is worth knowing of an album in a list of them all.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct AlbumSum {
+    /// `None` for the photos filed by day, without an album.
+    pub name: Option<String>,
+    /// Its folders, from the root of the drive.
+    pub folders: Vec<String>,
+    pub photos: usize,
+    pub bytes: u64,
+    /// How many of its photos were measured, and are marked for the trash.
+    pub analysed: usize,
+    pub marked: usize,
+    pub seen: Vec<Seen>,
+}
+
+impl AlbumSum {
+    /// The days its first and its last photos were taken.
+    pub fn days(&self) -> Option<(NaiveDate, NaiveDate)> {
+        let days = || self.seen.iter().map(|photo| photo.day);
+        let date = NaiveDate::from_num_days_from_ce_opt;
+        date(days().min()?).zip(date(days().max()?))
+    }
 }
 
 /// What a drive held when it was last connected.
@@ -265,22 +291,58 @@ impl Library {
         self.photos_seen_but(&BTreeSet::new())
     }
 
-    /// The same, but the photos one of the files of which is at a place of
-    /// `left_out`.
-    fn photos_seen_but(&self, left_out: &BTreeSet<String>) -> Result<Vec<Seen>> {
-        Ok(self
-            .one_file_of_each_photo(left_out)?
-            .into_iter()
-            .filter_map(|(sha256, taken_at)| {
-                Some(Seen {
-                    id: u64::from_str_radix(sha256.get(..16)?, 16).ok()?,
-                    day: NaiveDate::parse_from_str(taken_at.get(..10)?, "%Y-%m-%d")
-                        .ok()?
-                        .num_days_from_ce(),
-                })
-            })
-            .collect())
+    /// The photos of these albums only.
+    pub fn photos_seen_in(&self, albums: &Albums) -> Result<Vec<Seen>> {
+        let mut photos = self.one_file_of_each_photo(&BTreeSet::new())?;
+        photos.retain(|photo| albums.wants(album_of(&photo.folder).as_deref()));
+        Ok(seen(photos))
     }
+
+    /// The albums of the drive with what is worth knowing of each, by name;
+    /// the photos filed by day, without an album, come first as one.
+    pub fn album_sums(&self) -> Result<Vec<AlbumSum>> {
+        let mut sums: BTreeMap<Option<String>, AlbumSum> = BTreeMap::new();
+        for size in self.album_sizes()? {
+            let name = album_of(&size.folder);
+            let sum = sums.entry(name.clone()).or_insert_with(|| AlbumSum {
+                name,
+                ..AlbumSum::default()
+            });
+            sum.folders.push(size.folder);
+            sum.bytes += size.bytes;
+            sum.analysed += size.analysed;
+        }
+        for photo in self.one_file_of_each_photo(&BTreeSet::new())? {
+            if let Some(sum) = sums.get_mut(&album_of(&photo.folder)) {
+                sum.photos += 1;
+                sum.seen.extend(seen(vec![photo]));
+            }
+        }
+        for (folder, _) in self.photos_marked()? {
+            if let Some(sum) = sums.get_mut(&album_of(&folder)) {
+                sum.marked += 1;
+            }
+        }
+        Ok(sums.into_values().filter(|sum| sum.photos > 0).collect())
+    }
+
+    fn photos_seen_but(&self, left_out: &BTreeSet<String>) -> Result<Vec<Seen>> {
+        Ok(seen(self.one_file_of_each_photo(left_out)?))
+    }
+}
+
+fn seen(photos: Vec<OneFile>) -> Vec<Seen> {
+    photos
+        .into_iter()
+        .filter_map(|photo| {
+            Some(Seen {
+                id: u64::from_str_radix(photo.sha256.get(..16)?, 16).ok()?,
+                day: NaiveDate::parse_from_str(photo.taken_at.get(..10)?, "%Y-%m-%d")
+                    .ok()?
+                    .num_days_from_ce(),
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]

@@ -44,6 +44,8 @@ use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
+use crate::albums_page::{self, AlbumsPage};
+use crate::backup_status::{self, Running, Standing, Underway};
 use crate::best_pictures::{BestPhoto, best_pictures, small_texture};
 use crate::bring_window;
 use crate::button_face::{self, FACES};
@@ -62,7 +64,7 @@ use crate::message::{
     Compared, Decision, FolderView, Message, QueueAsk, Tick, Waiting, WorkAsk, post,
 };
 use crate::navigation::History;
-use crate::online_backup;
+use crate::online_backup::{self, Checked};
 use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
 use crate::pixelfed;
@@ -71,8 +73,9 @@ use crate::rating::{self, Giver};
 use crate::read_ahead::ReadAhead;
 use crate::resume::{self, Unfinished};
 use crate::settings::{
-    Ai, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
-    ShownQuality, Sound, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, language_code,
+    self, Ai, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
+    ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished,
+    language_code,
 };
 use crate::tasks;
 
@@ -89,6 +92,10 @@ const LOGO_ANIMATED: &[u8] = include_bytes!("../data/rangee-animated.svg");
 const LOGO_BACKGROUND: &str = "#c83771";
 const LOGO_SIZE: i32 = 96;
 const HOME_WIDTH: i32 = 1720;
+/// Between the cards of the home page.
+const CARD_GAP: u32 = 20;
+/// Above the numbers of the home page, and above its cards.
+const HOME_PART_MARGIN: i32 = 10;
 /// Side of one of the four previews of a drive or a card, in pixels.
 const TILE_SIZE: i32 = 112;
 const TILE_GAP: i32 = 4;
@@ -385,6 +392,8 @@ button.card-press:hover { background-color: alpha(currentColor, 0.04); }
 .card.publishing { border-top: 6px solid @green_4; }
 .card.online-backup { border-top: 6px solid @purple_3; }
 .card.trash { border-top: 6px solid @dark_2; }
+columnview.albums header button { padding: 10px 14px; }
+columnview.albums listview > row > cell { padding: 12px 14px; }
 /* As a photo marked for the trash is shown among the others. */
 .card.trash .home-tile:not(.empty) { outline: 3px dashed @error_bg_color; outline-offset: -3px; }
 .card.trash .home-tile:not(.empty) > picture { opacity: 0.45; }
@@ -1111,6 +1120,13 @@ struct HomePlace {
 /// to the item's folder.
 type ItemAction = (String, fn(PathBuf) -> Message);
 
+/// The number of a storage, as the actions of its card are given it.
+fn storage_in(id: &Path) -> u32 {
+    id.to_str()
+        .and_then(|id| id.parse().ok())
+        .expect("the card of a storage is given its number")
+}
+
 struct HomeItem<'a> {
     root: &'a Path,
     icon: &'static str,
@@ -1729,7 +1745,7 @@ fn line_depth(line: &Line) -> usize {
     if line.place.is_none()
         || matches!(
             line.place,
-            Some(Place::Map | Place::Timeline | Place::People)
+            Some(Place::Map | Place::Timeline | Place::People | Place::Albums)
         )
     {
         0
@@ -1827,6 +1843,75 @@ fn fold_arrow(folded: bool) -> gtk::DrawingArea {
     arrow
 }
 
+/// Fills the menu that says of an album whether it goes to each storage, and
+/// sends it there now.
+fn offer_backups(
+    menu: &gio::Menu,
+    actions: &gio::SimpleActionGroup,
+    sender: &Sender<Message>,
+    storages: &[Storage],
+    album: &str,
+) {
+    menu.remove_all();
+    for storage in storages.iter().filter(|one| one.takes_albums()) {
+        let id = storage.id;
+        let said = storage.sends.said_of(Some(album));
+        let at = albums_page::SAID.iter().position(|one| *one == said);
+        let choice = format!("backup-{id}");
+        let action = gio::SimpleAction::new_stateful(
+            &choice,
+            Some(glib::VariantTy::INT32),
+            &(at.unwrap_or(0) as i32).to_variant(),
+        );
+        let (to, about) = (sender.clone(), album.to_string());
+        action.connect_activate(move |_, chosen| {
+            let chosen = chosen.and_then(|chosen| chosen.get::<i32>());
+            if let Some(send) = chosen.and_then(|at| albums_page::SAID.get(at as usize)) {
+                let (album, send) = (Some(about.clone()), *send);
+                post(
+                    &to,
+                    Message::AlbumBackup {
+                        storage: id,
+                        album,
+                        send,
+                    },
+                );
+            }
+        });
+        actions.add_action(&action);
+        let choices = gio::Menu::new();
+        for (at, label) in albums_page::choices(&storage.sends).iter().enumerate() {
+            let item = gio::MenuItem::new(Some(label), None);
+            let target = (at as i32).to_variant();
+            item.set_action_and_target_value(Some(&format!("album.{choice}")), Some(&target));
+            choices.append_item(&item);
+        }
+        let now = format!("backup-now-{id}");
+        let action = gio::SimpleAction::new(&now, None);
+        action.set_enabled(storage.is_ready());
+        let (to, about) = (sender.clone(), album.to_string());
+        action.connect_activate(move |_, _| {
+            let album = about.clone();
+            post(&to, Message::BackUpAlbum { storage: id, album });
+        });
+        actions.add_action(&action);
+        let send = gio::Menu::new();
+        send.append(
+            Some(&tr("Back up this album now")),
+            Some(&format!("album.{now}")),
+        );
+        choices.append_section(None, &send);
+        menu.append_submenu(Some(&online_backup::called(storage)), &choices);
+    }
+    if menu.n_items() == 0 {
+        let set_up = gio::SimpleAction::new("backup-settings", None);
+        let to = sender.clone();
+        set_up.connect_activate(move |_, _| post(&to, Message::ShowBackupSettings));
+        actions.add_action(&set_up);
+        menu.append(Some(&tr("Set up…")), Some("album.backup-settings"));
+    }
+}
+
 /// A list whose rows lead to places: the left panel, the history, the
 /// bookmarks, the suggestions under the location field.
 struct PlaceList {
@@ -1878,7 +1963,7 @@ impl PlaceList {
     /// album and, on the line of an album, opening its folder, renaming and
     /// deleting it; and the one of people: their photos, naming them,
     /// setting them aside. One menu serves every line.
-    fn add_album_menu(&mut self) {
+    fn add_album_menu(&mut self, storages: Rc<RefCell<Vec<Storage>>>) {
         let chosen_people: Rc<RefCell<Option<FaceSet>>> = Rc::default();
         let people_actions = gio::SimpleActionGroup::new();
         let about_people = |name: &str, message: fn(FaceSet) -> Message| {
@@ -1976,6 +2061,8 @@ impl PlaceList {
         for_album.append(Some(&tr("Rename…")), Some("album.rename"));
         for_album.append(Some(&tr("Share…")), Some("album.publish"));
         for_album.append_submenu(Some(&tr("Analyse")), &analysis_menu("album"));
+        let online = gio::Menu::new();
+        for_album.append_submenu(Some(&tr("Online backup")), &online);
         for_album.append(Some(&tr("Trash…")), Some("album.trash"));
         for_album.append(Some(&tr("Delete…")), Some("album.delete"));
 
@@ -1985,6 +2072,7 @@ impl PlaceList {
         let right_click = gtk::GestureClick::new();
         right_click.set_button(gdk::BUTTON_SECONDARY);
         let (albums, headings, shown) = (self.albums.clone(), self.headings.clone(), menu.clone());
+        let sender = self.sender.clone();
         right_click.connect_pressed(move |gesture, _, x, y| {
             let Some(list) = gesture.widget().and_downcast::<gtk::ListBox>() else {
                 return;
@@ -2025,6 +2113,9 @@ impl PlaceList {
             }));
             chosen_people.replace(people);
             chosen_word.replace(word);
+            if let Some(name) = album.as_ref().and_then(AlbumTarget::name) {
+                offer_backups(&online, &actions, &sender, &storages.borrow(), name);
+            }
             chosen.replace(album);
             // The menu hangs from the line it is about.
             if shown.parent().is_some() {
@@ -2423,6 +2514,9 @@ enum Work {
     },
 }
 
+/// What was said of the backup of an album, by the number of each storage.
+type SaidOfBackups = BTreeMap<u32, Option<bool>>;
+
 struct ImportPage {
     page: gtk::Box,
     sources: gtk::DropDown,
@@ -2437,6 +2531,10 @@ struct ImportPage {
     /// The title, the caption and the keywords typed for each album named,
     /// as typed: its photos are given them when they are imported.
     said: Rc<RefCell<HashMap<String, [String; 3]>>>,
+    /// Whether the new album named goes to each storage, and what was said
+    /// of it for each album named.
+    backups: gtk::Box,
+    backed_up: Rc<RefCell<HashMap<String, SaidOfBackups>>>,
     album_choices: gtk::Box,
     album_popover: gtk::Popover,
     destination: gtk::Label,
@@ -2760,11 +2858,15 @@ pub struct Ui {
     /// Where a key of Immich is typed in the settings.
     immich_key: gtk::PasswordEntry,
     backup: online_backup::Setup,
-    /// How many photos of the active drive the online backup lacks, once
-    /// known.
-    to_back_up: Cell<Option<usize>>,
-    /// A backup is running: one at a time.
-    backing_up: Cell<bool>,
+    /// The backup that runs, and what is left to send.
+    underway: Rc<Underway>,
+    /// The backups to run after it: to which storage, and of which album
+    /// when it is of one only.
+    backups_to_do: RefCell<VecDeque<(u32, Option<String>)>>,
+    /// The storages, as they are now, for the menu of the albums and their
+    /// page.
+    storages: Rc<RefCell<Vec<Storage>>>,
+    albums_page: AlbumsPage,
     forget_immich_key: gtk::Button,
     faces_page: crate::faces_page::FacesPage,
     people_page: crate::faces_page::PeoplePage,
@@ -2858,6 +2960,8 @@ pub struct Ui {
     weighing: Arc<AtomicU64>,
     /// The lines of that panel.
     info_lines: gtk::Box,
+    /// In them, how the album shown is backed up.
+    info_backups: gtk::Box,
     /// The small map of that panel; `None` when no map can be built.
     info_map: Option<crate::map::SmallMap>,
     /// The sections of the panel as it is filled now, by their keys: what
@@ -4829,12 +4933,26 @@ fn to_bring_lines(new: usize, changed: usize) -> Vec<String> {
     lines
 }
 
-/// How the online backup stands, under its title.
-fn backup_state(ready: bool, running: bool, lacking: Option<usize>) -> String {
+/// How often the storages that did not receive a backup are looked at after
+/// it, one storage being able to copy itself to another, and how many times
+/// more: an hour in all.
+const STORAGES_LOOKED_AT_EVERY: Duration = Duration::from_secs(300);
+const STORAGES_LOOKS: u8 = 12;
+
+/// How the online backup stands, under its title; `part` when it is made of
+/// some of the albums only.
+fn backup_state(ready: bool, standing: Standing, part: bool, lacking: Option<usize>) -> String {
     match lacking {
         _ if !ready => tr("Not set up yet"),
-        _ if running => tr("Being sent…"),
+        _ if matches!(
+            standing,
+            Standing::Ongoing | Standing::Interrupted | Standing::Failed
+        ) =>
+        {
+            standing.told()
+        }
         None => tr("Nothing sent yet"),
+        Some(0) if part => tr("Holds all the albums you chose"),
         Some(0) => tr("Holds all your photos"),
         Some(count) => ngettext("{} photo to send", "{} photos to send", count as u32)
             .replace("{}", &count.to_string()),
@@ -6950,7 +7068,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // Left panel.
     let mut sidebar = PlaceList::new(&sender, gtk::SelectionMode::None);
     sidebar.tree = true;
-    sidebar.add_album_menu();
+    let storages = Rc::new(RefCell::new(settings.storages()));
+    let underway = Rc::new(Underway::default());
+    sidebar.add_album_menu(storages.clone());
     sidebar.list.add_css_class("navigation-sidebar");
     let sidebar_scroller = scrolled(&sidebar.list);
     sidebar_scroller.set_hexpand(false);
@@ -7810,6 +7930,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     stack.add_named(&faces_page.root, Some("faces"));
     let people_page = crate::faces_page::PeoplePage::new(&sender);
     stack.add_named(&people_page.root, Some("people"));
+    let albums_page = AlbumsPage::new(&sender, storages.clone(), underway.clone());
+    stack.add_named(&albums_page.root, Some("albums"));
 
     let import = build_import_page(
         &sender,
@@ -8431,54 +8553,28 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     // What is planned has its place already, for the whole to be seen.
     let table = tab(online_backup::TAB, tr("S3 Backup"));
-    let backup = online_backup::Setup::new(&sender, &settings);
+    let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
     table.heading(&tr("Encrypted backup online"));
     setting_span(
         &table,
         &setting_note(&tr(
-            "rangée sends a copy of all your photos, and of what you say of them, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too.",
+            "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too.",
         )),
     );
-    table.heading(&tr("The storage"));
-    setting_line(&table, &left_label(&tr("Address"), None), &backup.address);
-    setting_line(
+    table.heading(&tr("Your storages"));
+    setting_span(
         &table,
-        &left_label(&tr("Name of the container"), None),
-        &backup.bucket,
+        &setting_note(&tr(
+            "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums.",
+        )),
     );
-    setting_line(
-        &table,
-        &left_label(
-            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
-            None,
-        ),
-        &backup.keys,
-    );
-    setting_span(&table, &backup.said_of_keys);
-    table.heading(&tr("The passphrase"));
-    setting_line(
-        &table,
-        &left_label(
-            &tr("You choose it and type it twice, or have it generated. It locks the backup"),
-            None,
-        ),
-        &backup.passphrase,
-    );
-    setting_span(&table, &backup.said_of_passphrase);
-    let warning = left_label(
-        &tr(
-            "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it.",
-        ),
-        Some("warning"),
-    );
-    warning.set_max_width_chars(80);
-    setting_span(&table, &warning);
-    table.heading(&tr("The backup"));
+    setting_span(&table, &backup.list);
+    setting_span(&table, &backup.add);
     setting_line(
         &table,
         &left_label(
             &tr(
-                "Send what the backup does not hold yet. You can stop it: the next one goes on from there",
+                "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there",
             ),
             None,
         ),
@@ -8489,14 +8585,82 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Restore all, or some albums"), None),
         &later_button(&tr("Restore")),
     );
+    // The fields of one storage.
+    let details = SettingRows::new();
+    details.heading(&tr("The storage"));
     setting_line(
-        &table,
+        &details,
+        &left_label(&tr("Endpoint"), None),
+        &backup.address,
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("Name of the container"), None),
+        &backup.bucket,
+    );
+    setting_line(
+        &details,
         &left_label(
-            &tr("Forget the keys and the passphrase on this computer. The backup stays online"),
+            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
             None,
         ),
-        &backup.forget,
+        &backup.keys,
     );
+    setting_span(&details, &backup.said_of_keys);
+    details.heading(&tr("The passphrase"));
+    setting_line(
+        &details,
+        &left_label(
+            &tr("You choose it and type it twice, or have it generated. It locks the backup"),
+            None,
+        ),
+        &backup.passphrase,
+    );
+    setting_span(&details, &backup.said_of_passphrase);
+    let warning = left_label(
+        &tr(
+            "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it.",
+        ),
+        Some("warning"),
+    );
+    warning.set_max_width_chars(80);
+    setting_span(&details, &warning);
+    details.heading(&tr("What is sent"));
+    setting_line(
+        &details,
+        &left_label(&tr("Back up all the albums by default"), None),
+        &backup.by_default,
+    );
+    setting_line(&details, &backup.chosen, &backup.choose);
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first.",
+        )),
+    );
+    setting_line(
+        &details,
+        &left_label(
+            &tr("The kind of storage, for the photos sent from now on"),
+            None,
+        ),
+        &backup.class,
+    );
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first.",
+        )),
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("See which photos are in this container"), None),
+        &backup.check,
+    );
+    setting_span(&details, &backup.said_of_check);
+    setting_line(&details, &backup.about_forget, &backup.forget);
+    backup.details.append(&details.column);
+    setting_span(&table, &backup.details);
     table.heading(&tr("At OVH"));
     for step in online_backup::steps() {
         let step = left_label(&step, None);
@@ -8999,7 +9163,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     volumes.connect_volume_removed(move |_, _| post(&unplugged, Message::MountsChanged));
 
     let style = gtk::CssProvider::new();
-    style.load_from_string(&format!("{STYLE}{}", dashboard::STYLE));
+    style.load_from_string(&format!(
+        "{STYLE}{}{}",
+        dashboard::STYLE,
+        backup_status::STYLE
+    ));
     gtk::style_context_add_provider_for_display(
         &gtk::prelude::WidgetExt::display(&window),
         &style,
@@ -9124,8 +9292,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         immich_note,
         immich_key,
         backup,
-        to_back_up: Cell::new(None),
-        backing_up: Cell::new(false),
+        backups_to_do: RefCell::default(),
+        storages,
+        albums_page,
+        underway,
         forget_immich_key,
         faces_page,
         people_page,
@@ -9177,6 +9347,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         copy_weight,
         weighing: Arc::default(),
         info_lines,
+        info_backups: gtk::Box::new(gtk::Orientation::Vertical, 6),
         info_map,
         info_sections: RefCell::new(HashMap::new()),
         face_fields: RefCell::default(),
@@ -9477,6 +9648,8 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         }
     });
     choices.attach(&said_fields, 1, 3, 2, 1);
+    let backups = gtk::Box::new(gtk::Orientation::Horizontal, 16);
+    choices.attach(&backups, 1, 4, 2, 1);
     // The existing albums whose name holds what is typed, to choose from.
     let album_choices = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let album_popover = gtk::Popover::new();
@@ -9558,6 +9731,8 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         brush_armed,
         brush_hint,
         said,
+        backups,
+        backed_up: Rc::default(),
         album_choices,
         album_popover,
         destination,
@@ -10746,66 +10921,256 @@ impl Ui {
                 let (address, _) = self.settings.pixelfed_account();
                 self.keep_pixelfed_account(&address, "");
             }
-            Message::BackupPlaceChanged { address, bucket } => {
-                if let Err(error) = self.settings.set_backup_place(&address, &bucket) {
+            Message::AddStorage => {
+                if let Some(storage) = self.new_storage() {
+                    self.backup.edit(storage.id, &self.settings);
+                }
+            }
+            Message::EditStorage(id) => self.backup.edit(id, &self.settings),
+            Message::DuplicateStorage(id) => match self.settings.duplicate_storage(id) {
+                Ok(new) => {
+                    if let (Some(from), Some(new)) = (self.settings.storage(id), new) {
+                        self.backup.edit(new, &self.settings);
+                        tasks::spawn_duplicate_secrets(self.sender.clone(), from, new);
+                    }
+                }
+                Err(error) => {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
-                self.backup.say_of_keys("");
-                self.backup.show(&self.settings);
+            },
+            Message::ReceiveBackups(id, receives) => {
+                if let Some(storage) = self.settings.storage(id) {
+                    self.storage_changed(Storage {
+                        receives,
+                        ..storage
+                    });
+                }
+            }
+            Message::RemoveStorage(id) => self.ask_to_forget_storage(id, true),
+            Message::StorageForgotten(id) => {
+                if let Some(storage) = self.settings.storage(id) {
+                    self.backup_kept(self.settings.remove_storage(id));
+                    // What it held is not counted should it be added again:
+                    // it may have been emptied meanwhile.
+                    let name = storage.name();
+                    let still = self.settings.storages().iter().any(|s| s.name() == name);
+                    if !still && let Err(error) = kept::forget(&kept::drives_folder(), &name) {
+                        self.log_line(&format!("{name}: {error}"));
+                    }
+                    self.tally_wanted.set(true);
+                }
+            }
+            Message::BackupPlaceChanged { address, bucket } => {
+                let edited = self.edited_storage();
+                if let Some(before) = edited {
+                    self.backup.say_of_keys("");
+                    self.backup_kept(self.settings.keep_storage(&Storage {
+                        address,
+                        bucket,
+                        lacking: None,
+                        ..before
+                    }));
+                    self.tally_wanted.set(true);
+                }
+            }
+            Message::CheckStorage { id, again } => {
+                if let Some(storage) = self.settings.storage(id) {
+                    if self.backup.edited() == Some(id) {
+                        self.backup.say_of_check(&tr("Asking the storage…"));
+                    }
+                    let root = self.library_root();
+                    let expected = self.settings.albums_expected_in(&storage);
+                    tasks::spawn_check_storage(self.sender.clone(), storage, expected, root, again);
+                }
+            }
+            Message::StorageChecked {
+                storage: of,
+                held,
+                again,
+            } => {
+                if self.backup.edited() == Some(of.id) {
+                    self.backup.say_of_check(&held.told());
+                } else if matches!(held, Checked::Failed(_)) {
+                    self.log_line(&format!("{}: {}", of.name(), held.told()));
+                }
+                let now = self.settings.storage(of.id);
+                if let Some(storage) = now.filter(|now| now.name() == of.name()) {
+                    let lacking = match held {
+                        Checked::AllBut(count) => Some(count),
+                        Checked::Failed(_) => storage.lacking,
+                        Checked::Nothing | Checked::NoAlbum => None,
+                    };
+                    self.backup_kept(self.settings.keep_storage(&Storage { lacking, ..storage }));
+                    // A storage fills another when it can.
+                    if again > 0 && !matches!(held, Checked::AllBut(0) | Checked::NoAlbum) {
+                        let sender = self.sender.clone();
+                        glib::timeout_add_local_once(STORAGES_LOOKED_AT_EVERY, move || {
+                            let again = again - 1;
+                            post(&sender, Message::CheckStorage { id: of.id, again });
+                        });
+                    }
+                }
                 self.tally_wanted.set(true);
             }
             Message::BackupKeysTyped { key_id, secret } => {
-                self.backup.say_of_keys(&tr("Asking the storage…"));
-                tasks::spawn_keep_backup_keys(
-                    self.sender.clone(),
-                    self.settings.backup_place(),
-                    key_id,
-                    secret,
-                );
+                if let Some(storage) = self.edited_storage() {
+                    self.backup.say_of_keys(&tr("Asking the storage…"));
+                    tasks::spawn_keep_backup_keys(self.sender.clone(), storage, key_id, secret);
+                }
             }
             Message::TestBackup => {
-                if self.backup_place_given() {
+                if let Some(storage) = self.storage_with_place() {
                     self.backup.say_of_keys(&tr("Asking the storage…"));
-                    tasks::spawn_test_backup(self.sender.clone(), self.settings.backup_place());
+                    tasks::spawn_test_backup(self.sender.clone(), storage);
                 }
             }
             Message::BackupPassphraseTyped(passphrase) => {
-                if self.backup_place_given() {
+                if let Some(storage) = self.storage_with_place() {
                     self.backup.say_of_passphrase(&tr("Asking the storage…"));
-                    tasks::spawn_keep_passphrase(
-                        self.sender.clone(),
-                        self.settings.backup_place(),
-                        passphrase,
-                    );
+                    tasks::spawn_keep_passphrase(self.sender.clone(), storage, passphrase);
                 }
             }
-            Message::BackupKeysSaved(saved) => {
-                self.backup_kept(self.settings.set_backup_keys_saved(saved));
+            Message::BackupKeysSaved(id, saved) => {
+                if let Some(storage) = self.settings.storage(id) {
+                    self.backup_kept(self.settings.keep_storage(&Storage {
+                        keys_saved: saved,
+                        ..storage
+                    }));
+                }
             }
-            Message::BackupPassphraseSaved(saved) => {
-                self.backup_kept(self.settings.set_backup_passphrase_saved(saved));
+            Message::BackupPassphraseSaved(id, saved) => {
+                if let Some(storage) = self.settings.storage(id) {
+                    self.backup_kept(self.settings.keep_storage(&Storage {
+                        passphrase_saved: saved,
+                        ..storage
+                    }));
+                }
             }
-            Message::BackupKeysSaid(said) => self.backup.say_of_keys(&said),
-            Message::BackupPassphraseSaid(said) => self.backup.say_of_passphrase(&said),
-            Message::ForgetBackup => tasks::spawn_forget_backup(self.sender.clone()),
-            Message::BackUp => self.back_up(),
+            Message::BackupKeysSaid(id, said) => {
+                // Another one may be shown by the time the answer comes.
+                if self.backup.edited() == Some(id) {
+                    self.backup.say_of_keys(&said);
+                }
+            }
+            Message::BackupPassphraseSaid(id, said) => {
+                if self.backup.edited() == Some(id) {
+                    self.backup.say_of_passphrase(&said);
+                }
+            }
+            Message::ForgetBackup => {
+                if let Some(id) = self.backup.edited() {
+                    self.ask_to_forget_storage(id, false);
+                }
+            }
+            Message::AlbumsByDefault(by_default) => {
+                if let Some(mut storage) = self.edited_storage() {
+                    storage.sends.by_default = by_default;
+                    self.storage_changed(storage);
+                }
+            }
+            Message::AlbumBackup {
+                storage,
+                album,
+                send,
+            } => {
+                if let Some(mut storage) = self.settings.storage(storage)
+                    && storage.sends.said_of(album.as_deref()) != send
+                {
+                    storage.sends.say(album.as_deref(), send);
+                    self.storage_changed(storage);
+                    self.albums_page.show_again(album.as_deref());
+                    if self.stack.visible_child_name().as_deref() == Some("photos") {
+                        self.fill_info();
+                    }
+                }
+            }
+            Message::BackUpAlbum { storage, album } => {
+                if let Some(mut of) = self.settings.storage(storage) {
+                    // An album is backed up or it is not: what is sent now
+                    // goes on being so.
+                    if !of.sends.wants(Some(&album)) {
+                        of.sends.say(Some(&album), Some(true));
+                        self.storage_changed(of);
+                    }
+                    self.back_up(vec![(storage, Some(album))]);
+                }
+            }
+            Message::AlbumsSummed { root, albums } => {
+                if self.library_root() == Some(root) {
+                    match albums {
+                        Ok(albums) => {
+                            self.albums_page.show(albums);
+                            self.fill_album_backups();
+                        }
+                        Err(why) => self.say(&why),
+                    }
+                }
+            }
+            Message::StorageClassChosen(class) => {
+                if let Some(storage) = self.edited_storage() {
+                    self.backup_kept(self.settings.keep_storage(&Storage { class, ..storage }));
+                }
+            }
+            Message::BackUp(Some(id)) => self.back_up(vec![(id, None)]),
+            Message::BackUp(None) => {
+                let storages = self.settings.storages().into_iter();
+                self.back_up(
+                    storages
+                        .filter(|storage| storage.receives && storage.is_ready())
+                        .map(|storage| (storage.id, None))
+                        .collect(),
+                );
+            }
+            Message::ShowStorage(id) => {
+                self.handle(Message::ShowBackupSettings);
+                self.backup.edit(id, &self.settings);
+            }
             Message::ShowBackupSettings => {
                 self.handle(Message::Go(Place::Settings));
                 self.settings_tabs
                     .set_visible_child_name(online_backup::TAB);
             }
-            Message::BackedUp(whole) => {
-                self.backing_up.set(false);
-                if let Some((library, when)) = whole
-                    && let Err(error) = self.settings.set_last_backup(&library, &when)
-                {
-                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+            Message::BackedUp {
+                storage: to,
+                whole,
+                stopped,
+                failed,
+            } => {
+                let run = self.underway.running.take();
+                if stopped {
+                    self.backups_to_do.borrow_mut().clear();
+                }
+                // It may have been changed or removed meanwhile.
+                let storage = self.settings.storage(to.id);
+                if let Some(storage) = storage.filter(|now| now.name() == to.name()) {
+                    let why = match (stopped, failed) {
+                        (true, _) => Some(WhyUnfinished::Interrupted),
+                        (false, true) => Some(WhyUnfinished::Failed),
+                        (false, false) => None,
+                    };
+                    let album = run.and_then(|run| run.album);
+                    let (last_backup, lacking) = match whole {
+                        Some(whole) => (Some(whole), None),
+                        None => (storage.last_backup.clone(), storage.lacking),
+                    };
+                    self.backup_kept(self.settings.keep_storage(&Storage {
+                        last_backup,
+                        lacking,
+                        unfinished: why.map(|why| settings::Unfinished { why, album }),
+                        ..storage
+                    }));
+                    // Those that receive nothing are filled by another one.
+                    for other in self.settings.storages() {
+                        if other.is_ready() && !other.receives {
+                            let (id, again) = (other.id, STORAGES_LOOKS);
+                            post(&self.sender, Message::CheckStorage { id, again });
+                        }
+                    }
                 }
                 // The 3-2-1 rule is counted again.
                 self.tally_wanted.set(true);
-                if *self.state.borrow().history.current() == Place::Home {
-                    self.fill_home();
-                }
+                self.back_up_next();
+                self.show_backups_again();
             }
             Message::ImmichAddressChanged(address) => {
                 let before = self.settings.immich_address();
@@ -11193,6 +11558,12 @@ impl Ui {
                 if let Some(old) = album.name() {
                     self.change_albums(Some(&album), |library| {
                         let renamed = library.rename_album(old, &name)?;
+                        if let Err(error) = self.settings.rename_album_sent(old, &name) {
+                            self.log_line(&format!(
+                                "{}: {error}",
+                                tr("Could not save the settings")
+                            ));
+                        }
                         Ok((
                             format!("{} {old} → {name}", tr("Album renamed:")),
                             Some(match &renamed[..] {
@@ -11605,7 +11976,10 @@ impl Ui {
                     widgets.status.set_text(&text);
                 }
             }
-            Message::AlbumNameTyped => self.suggest_albums(),
+            Message::AlbumNameTyped => {
+                self.suggest_albums();
+                self.ask_backups_of_new_album();
+            }
             Message::UnassignAlbum(line) => {
                 if let Some(line) = self.state.borrow().import_lines.get(line) {
                     line.album.set_text("");
@@ -11919,10 +12293,11 @@ impl Ui {
                 if question == self.tally_question.get() {
                     self.dashboard.show(&tally, counts.as_ref());
                     self.tally.replace(Some(tally));
-                    if self.to_back_up.replace(to_back_up) != to_back_up
-                        && *self.state.borrow().history.current() == Place::Home
-                    {
-                        self.fill_home();
+                    if self.underway.to_send.replace(to_back_up.clone()) != to_back_up {
+                        self.backup.show(&self.settings);
+                        if *self.state.borrow().history.current() == Place::Home {
+                            self.fill_home();
+                        }
                     }
                 }
             }
@@ -13190,16 +13565,72 @@ impl Ui {
         tasks::spawn_post(self.sender.clone(), task, root, address, to_post, cancel);
     }
 
-    /// Whether the address and the name of the container were typed; what is
-    /// lacking is asked for otherwise.
-    fn backup_place_given(&self) -> bool {
-        let (address, bucket) = self.settings.backup_place();
-        let given = !address.is_empty() && !bucket.is_empty();
-        if !given {
-            self.backup
-                .say_of_keys(&tr("Type the address and the name of the container first."));
+    /// The storage the fields of the settings are about.
+    fn edited_storage(&self) -> Option<Storage> {
+        self.settings.storage(self.backup.edited()?)
+    }
+
+    /// Adds a storage to the list; `None` when that could not be saved.
+    fn new_storage(&self) -> Option<Storage> {
+        match self.settings.add_storage() {
+            Ok(id) => self.settings.storage(id),
+            Err(error) => {
+                self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                None
+            }
         }
-        given
+    }
+
+    /// The storage the fields are about, once its address and the name of its
+    /// container were typed; they are asked for otherwise.
+    fn storage_with_place(&self) -> Option<Storage> {
+        let storage = self.edited_storage().filter(Storage::is_named);
+        if storage.is_none() {
+            self.backup.say_of_keys(&tr(
+                "Type the endpoint and the name of the container first.",
+            ));
+        }
+        storage
+    }
+
+    /// Asks before the keys and the passphrase of a storage are forgotten:
+    /// rangée keeps the passphrase nowhere else. `remove` when it then leaves
+    /// the list.
+    fn ask_to_forget_storage(&self, id: u32, remove: bool) {
+        let Some(storage) = self.settings.storage(id) else {
+            return;
+        };
+        let (heading, go) = if remove {
+            (tr("Remove “{}” from your storages?"), tr("Remove"))
+        } else {
+            (
+                tr("Forget the keys and the passphrase of “{}”?"),
+                tr("Forget"),
+            )
+        };
+        let mut body = tr(
+            "What it holds stays online. To use it again, you will have to type its keys and its passphrase.",
+        );
+        if storage.passphrase_saved {
+            body = format!(
+                "{body}\n\n{}",
+                tr(
+                    "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it.",
+                )
+            );
+        }
+        let heading = heading.replace("{}", &online_backup::called(&storage));
+        let dialog = adw::AlertDialog::new(Some(&heading), Some(&body));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("go", &go);
+        dialog.set_response_appearance("go", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("go"), move |_, _| {
+            tasks::spawn_forget_backup(sender.clone(), id, remove);
+        });
+        dialog.present(Some(&self.window));
     }
 
     /// Shows what the keyring holds from now on.
@@ -13207,38 +13638,107 @@ impl Ui {
         if let Err(error) = saved {
             self.say(&format!("{}: {error}", tr("Could not save the settings")));
         }
+        self.storages.replace(self.settings.storages());
+        self.ask_backups_of_new_album();
         self.backup.show(&self.settings);
     }
 
-    /// Sends to the backup what it lacks of the active drive, as a task; the
-    /// settings open when it is not set up.
-    fn back_up(self: &Rc<Self>) {
-        if !online_backup::is_ready(&self.settings) {
+    /// Keeps a storage as the user just changed it, and shows it so.
+    fn storage_changed(self: &Rc<Self>, storage: Storage) {
+        self.backup_kept(self.settings.keep_storage(&storage));
+        self.tally_wanted.set(true);
+        if *self.state.borrow().history.current() == Place::Home {
+            self.fill_home();
+        }
+    }
+
+    /// Shows the backups anew on the pages that tell of them.
+    fn show_backups_again(self: &Rc<Self>) {
+        let place = self.state.borrow().history.current().clone();
+        match place {
+            Place::Home => self.fill_home(),
+            _ => self.sum_albums(),
+        }
+    }
+
+    fn sum_albums(&self) {
+        if let Some(root) = self.library_root() {
+            tasks::spawn_album_sums(self.sender.clone(), root, self.settings.storages());
+        }
+    }
+
+    /// Sends to these storages, one after the other, what they lack of the
+    /// active drive, or of one of its albums. What lacks for that is shown
+    /// where it is set.
+    fn back_up(self: &Rc<Self>, wanted: Vec<(u32, Option<String>)>) {
+        let ready = |id| self.settings.storage(id).filter(Storage::is_ready);
+        let mut wanted: VecDeque<_> = wanted
+            .into_iter()
+            .filter(|(id, _)| ready(*id).is_some())
+            .collect();
+        if wanted.is_empty() {
             self.handle(Message::ShowBackupSettings);
             return;
         }
-        let Some(root) = self.library_root() else {
+        wanted.retain(|(id, album)| {
+            album.is_some() || ready(*id).is_some_and(|storage| storage.sends.sends_any())
+        });
+        if wanted.is_empty() {
+            self.handle(Message::Go(Place::Albums));
+            self.say(&tr(
+                "No album is to be backed up yet: say here which ones are",
+            ));
+            return;
+        }
+        if self.library_root().is_none() {
             self.say(&tr(
                 "Select the working drive first: it is what is backed up.",
             ));
             return;
-        };
-        if self.backing_up.replace(true) {
+        }
+        if self.underway.running.borrow().is_some() {
             self.say(&tr(
                 "A backup is running already: see the Tasks, where that can be stopped",
             ));
             return;
         }
-        let title = format!("{} — {}", tr("Online backup"), folder_name(&root));
+        self.backups_to_do.replace(wanted);
+        self.back_up_next();
+        self.show_backups_again();
+    }
+
+    /// Starts the next backup of those to do, as a task.
+    fn back_up_next(&self) {
+        let next = self.backups_to_do.borrow_mut().pop_front();
+        let Some((id, album)) = next else {
+            return;
+        };
+        let storage = self.settings.storage(id).filter(Storage::is_ready);
+        let (Some(storage), Some(root)) = (storage, self.library_root()) else {
+            self.back_up_next();
+            return;
+        };
+        self.underway.running.replace(Some(Running {
+            storage: id,
+            album: album.clone(),
+        }));
+        // So that it is known, should rangée not run until its end.
+        self.backup_kept(self.settings.keep_storage(&Storage {
+            unfinished: Some(settings::Unfinished {
+                why: WhyUnfinished::Interrupted,
+                album: album.clone(),
+            }),
+            ..storage.clone()
+        }));
+        let what = album.clone().unwrap_or_else(|| folder_name(&root));
+        let title = format!(
+            "{} — {what} → {}",
+            tr("Online backup"),
+            online_backup::called(&storage)
+        );
         let (task, cancel) = self.add_task(&title, None, true);
         self.log_line(&title);
-        tasks::spawn_backup(
-            self.sender.clone(),
-            task,
-            root,
-            self.settings.backup_place(),
-            cancel,
-        );
+        tasks::spawn_backup(self.sender.clone(), task, root, storage, album, cancel);
     }
 
     fn say_of_immich(&self, said: &str) {
@@ -14547,7 +15047,55 @@ impl Ui {
             self.info_lines
                 .append(&info_line(&name, &Shared::Same(value)));
         }
+        self.info_lines.append(&self.info_backups);
+        self.fill_album_backups();
         self.show_best_pictures();
+    }
+
+    /// Tells in the panel how the album shown is backed up on each storage,
+    /// and lets that be changed.
+    fn fill_album_backups(&self) {
+        clear(&self.info_backups);
+        if let Some(album) = self.album_shown() {
+            for storage in self
+                .settings
+                .storages()
+                .iter()
+                .filter(|one| one.takes_albums())
+            {
+                let said = storage.sends.said_of(Some(&album));
+                let (sender, id, about) = (self.sender.clone(), storage.id, album.clone());
+                let choice = albums_page::backup_choice(storage, said, move |send| {
+                    let album = Some(about.clone());
+                    post(
+                        &sender,
+                        Message::AlbumBackup {
+                            storage: id,
+                            album,
+                            send,
+                        },
+                    );
+                });
+                if let Some(standing) = self.albums_page.standing_of(storage, &album) {
+                    choice.append(&standing);
+                }
+                self.info_backups.append(&choice);
+            }
+        }
+    }
+
+    /// The name of the album whose page is shown.
+    fn album_shown(&self) -> Option<String> {
+        let place = self.state.borrow().history.current().clone();
+        match place {
+            Place::Album(album) => album.name().map(str::to_string),
+            Place::AlbumFolder(folder) => self
+                .albums()
+                .iter()
+                .find(|album| Path::new(&album.target.relative_path()).starts_with(&folder))
+                .and_then(|album| album.target.name().map(str::to_string)),
+            _ => None,
+        }
     }
 
     /// Adds to the panel what is said of the selected photos, with fields
@@ -15247,6 +15795,10 @@ impl Ui {
         {
             self.say(&format!("{}: {error}", tr("Could not save the settings")));
         }
+        if self.album_shown().is_some() {
+            // The right panel tells how it is backed up.
+            self.sum_albums();
+        }
         let needs_drive = !matches!(place, Place::Home | Place::Settings | Place::Import);
         let page = if needs_drive && self.library_root().is_none() {
             self.fill_home();
@@ -15302,6 +15854,10 @@ impl Ui {
                     };
                     self.fill_listed(&tr("Timeline"), with_days(photos));
                     "photos"
+                }
+                Place::Albums => {
+                    self.sum_albums();
+                    "albums"
                 }
                 Place::TakenInYear(year) => {
                     let photos = {
@@ -15752,6 +16308,7 @@ impl Ui {
             before.remove(&self.dashboard.root);
         }
         dashboard.append(&self.dashboard.root);
+        dashboard.set_margin_top(HOME_PART_MARGIN);
         self.home.append(&dashboard);
 
         let state = self.state.borrow();
@@ -15796,7 +16353,7 @@ impl Ui {
                     tr("See the album you last opened on this drive"),
                 ));
                 buttons.push(("rangee-import-card-symbolic", tr("Import to working drive")));
-                menu.push((tr("Back up now"), |_| Message::BackUp));
+                menu.push((tr("Back up now"), |_| Message::BackUp(None)));
             } else if connected {
                 if synced {
                     menu.push((tr("Sync"), Message::SyncCopy));
@@ -15972,8 +16529,9 @@ impl Ui {
         wall.set_vexpand(false);
         // One size for all, on every row.
         wall.set_homogeneous(true);
-        wall.set_column_spacing(12);
-        wall.set_row_spacing(12);
+        wall.set_column_spacing(CARD_GAP);
+        wall.set_row_spacing(CARD_GAP);
+        wall.set_margin_top(HOME_PART_MARGIN);
         let items = drives
             .into_iter()
             .map(|item| (item, false))
@@ -16036,11 +16594,12 @@ impl Ui {
             }
             shown.push(HomeCard { root, slot, card });
         }
-        let (address, bucket) = self.settings.backup_place();
-        let backup = (!address.is_empty() && !bucket.is_empty()).then_some((address, bucket));
-        if let Some((address, bucket)) = &backup {
-            let card = self.backup_card(address, bucket, active_library);
-            fall(card.upcast_ref(), Path::new("online-backup"));
+        for storage in self.settings.storages().iter().filter(|one| one.is_named()) {
+            let card = self.backup_card(storage, active_library);
+            fall(
+                card.upcast_ref(),
+                Path::new(&format!("online-backup-{}", storage.id)),
+            );
             wall.insert(&card, -1);
         }
         // A place photos are published to is no drive, and is listed after
@@ -16105,7 +16664,7 @@ impl Ui {
                 self.sender.clone(),
                 counted,
                 open.clone(),
-                backup.map(|(address, bucket)| online_backup::name_of(&address, &bucket)),
+                self.settings.storages(),
                 self.place_language(),
                 question,
             );
@@ -16378,19 +16937,32 @@ impl Ui {
 
     /// The card of the encrypted backup online: where it is, when it was last
     /// done, and how many photos of the active drive it lacks.
-    fn backup_card(&self, address: &str, bucket: &str, library: Option<&str>) -> gtk::Overlay {
+    fn backup_card(&self, storage: &Storage, library: Option<&str>) -> gtk::Overlay {
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
         words.set_margin_top(CARD_PADDING);
         words.set_margin_start(CARD_PADDING);
         words.set_margin_end(CARD_PADDING);
         words.append(&card_line(&tr("Online backup"), Some("heading")));
-        let ready = online_backup::is_ready(&self.settings);
+        let ready = storage.is_ready();
+        let standing = backup_status::of_storage(storage, &self.underway);
         let state = card_line(
-            &backup_state(ready, self.backing_up.get(), self.to_back_up.get()),
+            &match storage.lacking {
+                _ if !ready || storage.receives => backup_state(
+                    ready,
+                    standing,
+                    storage.sends != rangee_core::backup::Albums::all(),
+                    self.underway.to_send.borrow().get(&storage.id).copied(),
+                ),
+                Some(lacking) => Checked::AllBut(lacking).told(),
+                None => tr("Filled by another container, not checked yet"),
+            },
             None,
         );
-        state.set_margin_bottom(6);
-        words.append(&state);
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        line.set_margin_bottom(6);
+        line.append(&standing.picture());
+        line.append(&state);
+        words.append(&line);
         let icon = "rangee-online-backup-symbolic";
         words.append(&away_tiles(
             icon,
@@ -16404,47 +16976,60 @@ impl Ui {
         name.append(&picture);
         let identity = gtk::Box::new(gtk::Orientation::Vertical, 2);
         identity.set_valign(gtk::Align::Center);
-        identity.append(&card_line(bucket, Some("heading")));
-        let path = card_line(address, Some("caption"));
+        identity.append(&card_line(&storage.bucket, Some("heading")));
+        let path = card_line(&storage.address, Some("caption"));
         path.add_css_class("dim-label");
         identity.append(&path);
         name.append(&identity);
         words.append(&name);
         // Of another library, it says nothing of this one.
-        let last = self
-            .settings
-            .last_backup()
+        let last = storage
+            .last_backup
+            .as_ref()
             .filter(|(of, _)| Some(of.as_str()) == library)
-            .and_then(|(_, when)| local_time(&when));
+            .and_then(|(_, when)| local_time(when));
         if let Some(when) = last {
             words.append(&card_line(&format!("{} {when}", tr("Last backup:")), None));
         }
+        words.append(&card_line(&online_backup::sends_told(&storage.sends), None));
         let whole = gtk::Box::new(gtk::Orientation::Vertical, 0);
         whole.add_css_class("card");
         whole.add_css_class("online-backup");
         whole.append(&words);
         let card = gtk::Overlay::new();
         card.set_child(Some(&whole));
-        let (label, tooltip) = if ready {
-            (
-                tr("Back up now"),
-                tr("Send online what the backup does not hold yet, encrypted"),
-            )
+        let settings: ItemAction = (tr("Settings"), |id| Message::ShowStorage(storage_in(&id)));
+        let check: ItemAction = (tr("Check"), |id| Message::CheckStorage {
+            id: storage_in(&id),
+            again: 0,
+        });
+        let send: ItemAction = (tr("Back up now"), |id| {
+            Message::BackUp(Some(storage_in(&id)))
+        });
+        let albums: ItemAction = (tr("See the albums"), |_| Message::Go(Place::Albums));
+        let (menu, icon, tooltip) = if !ready {
+            let finish = (tr("Finish setting up"), settings.1);
+            let tooltip = tr("Open the settings of the backup, where what is lacking is typed");
+            (vec![finish, albums], icon, tooltip)
+        } else if storage.receives {
+            let tooltip = tr("Send online what the backup does not hold yet, encrypted");
+            (vec![send, albums, check, settings], icon, tooltip)
         } else {
+            let tooltip =
+                tr("Look at which photos this container holds, and count them in the 3-2-1 rule");
             (
-                tr("Finish setting up"),
-                tr("Open the settings of the backup, where what is lacking is typed"),
+                vec![check, albums, settings],
+                "view-refresh-symbolic",
+                tooltip,
             )
         };
         self.offer(
             &card,
             &whole,
-            Path::new(""),
+            // What the actions are about, which for a drive is its folder.
+            Path::new(&storage.id.to_string()),
             CardOffer {
-                menu: vec![
-                    (label, |_| Message::BackUp),
-                    (tr("Settings"), |_| Message::ShowBackupSettings),
-                ],
+                menu,
                 buttons: vec![(icon, tooltip)],
                 elsewhere: None,
                 planned: vec![tr("Restore")],
@@ -17961,6 +18546,13 @@ impl Ui {
         {
             heading.place = Some(Place::Map);
         }
+        // That of the albums tells of each, and whether it is backed up.
+        if let Some(heading) = lines
+            .iter_mut()
+            .find(|line| matches!(line.fold, Some((Fold::Category(Section::Albums), _))))
+        {
+            heading.place = Some(Place::Albums);
+        }
         // The page of the dates is the timeline, which goes through them all.
         if let Some(heading) = lines
             .iter_mut()
@@ -18000,6 +18592,7 @@ impl Ui {
             (tr("Verify the drive"), Place::Verify),
             (tr("Map"), Place::Map),
             (tr("Timeline"), Place::Timeline),
+            (tr("Albums"), Place::Albums),
             (tr("Settings"), Place::Settings),
             (tr("Documentation"), Place::Help),
             (tr("Home"), Place::Home),
@@ -19254,6 +19847,58 @@ impl Ui {
         self.selection_changed();
     }
 
+    /// Asks whether the album being named goes to each storage, when it is a
+    /// new one: of the others, that is said already.
+    fn ask_backups_of_new_album(&self) {
+        clear(&self.import.backups);
+        let name = self.import.brush_name.text().trim().to_string();
+        if name.is_empty() || self.holds_album(&name) {
+            return;
+        }
+        let said = self.import.backed_up.borrow().get(&name).cloned();
+        let said = said.unwrap_or_default();
+        for storage in self
+            .storages
+            .borrow()
+            .iter()
+            .filter(|one| one.takes_albums())
+        {
+            let id = storage.id;
+            let before = said.get(&id).copied();
+            let before = before.unwrap_or_else(|| storage.sends.said_of(Some(&name)));
+            let (backed_up, album) = (self.import.backed_up.clone(), name.clone());
+            let choice = albums_page::backup_choice(storage, before, move |send| {
+                let mut backed_up = backed_up.borrow_mut();
+                backed_up.entry(album.clone()).or_default().insert(id, send);
+            });
+            self.import.backups.append(&choice);
+        }
+    }
+
+    fn holds_album(&self, name: &str) -> bool {
+        self.albums()
+            .iter()
+            .any(|album| album.target.name() == Some(name))
+    }
+
+    /// Keeps what was said of the backup of the albums an import makes.
+    fn keep_backups_of_new_albums(&self, batches: &[Batch]) {
+        let albums: BTreeSet<&str> = batches
+            .iter()
+            .filter_map(|batch| batch.album.as_deref())
+            .collect();
+        for album in albums {
+            let said = self.import.backed_up.borrow_mut().remove(album);
+            for (id, send) in said.unwrap_or_default() {
+                if let Some(mut storage) = self.settings.storage(id) {
+                    storage.sends.say(Some(album), send);
+                    self.backup_kept(self.settings.keep_storage(&storage));
+                    self.tally_wanted.set(true);
+                }
+            }
+        }
+    }
+
     /// Shows, under the album name being typed, the existing albums whose
     /// name holds it.
     fn suggest_albums(&self) {
@@ -19544,6 +20189,7 @@ impl Ui {
                 return;
             }
         }
+        self.keep_backups_of_new_albums(&batches);
         let source = self.state.borrow().scanned.clone();
         self.import
             .status
@@ -21788,12 +22434,34 @@ mod tests {
 
     #[test]
     fn the_online_backup_says_what_is_left_to_send() {
-        assert_eq!(backup_state(false, false, Some(3)), "Not set up yet");
-        assert_eq!(backup_state(true, true, Some(3)), "Being sent…");
-        assert_eq!(backup_state(true, false, None), "Nothing sent yet");
-        assert_eq!(backup_state(true, false, Some(0)), "Holds all your photos");
-        assert_eq!(backup_state(true, false, Some(1)), "1 photo to send");
-        assert_eq!(backup_state(true, false, Some(3)), "3 photos to send");
+        assert_eq!(
+            backup_state(false, Standing::Nothing, false, Some(3)),
+            "Not set up yet"
+        );
+        assert_eq!(
+            backup_state(true, Standing::Ongoing, false, Some(3)),
+            "Being sent…"
+        );
+        assert_eq!(
+            backup_state(true, Standing::Pending, false, None),
+            "Nothing sent yet"
+        );
+        assert_eq!(
+            backup_state(true, Standing::Pending, false, Some(0)),
+            "Holds all your photos"
+        );
+        assert_eq!(
+            backup_state(true, Standing::Pending, true, Some(0)),
+            "Holds all the albums you chose"
+        );
+        assert_eq!(
+            backup_state(true, Standing::Pending, false, Some(1)),
+            "1 photo to send"
+        );
+        assert_eq!(
+            backup_state(true, Standing::Pending, false, Some(3)),
+            "3 photos to send"
+        );
     }
 
     #[test]

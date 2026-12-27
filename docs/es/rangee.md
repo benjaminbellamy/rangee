@@ -309,14 +309,14 @@ la unidad activa.
 
 ## Hacer la copia de seguridad en línea
 
-rangée puede enviar una copia de todas tus fotos, y de lo que dices de
-ellas, a un almacenamiento que alquilas. Todo se cifra en tu ordenador antes
-de salir. La empresa que lo guarda no ve ni tus fotos ni sus nombres; ve
-cuántos archivos hay, su tamaño y cuándo llegan.
+rangée puede enviar una copia de los álbumes que elijas, y de lo que dices
+de sus fotos, a un almacenamiento que alquilas. Todo se cifra en tu
+ordenador antes de salir. La empresa que lo guarda no ve ni tus fotos ni sus
+nombres; ve cuántos archivos hay, su tamaño y cuándo llegan.
 
 Restaurar desde rangée no está hecho todavía, y la copia de seguridad solo
-se ha probado en un servidor simulado. Hasta entonces, no la tengas como
-única copia.
+se ha probado en OVH con un álbum. Hasta entonces, no la tengas como única
+copia.
 
 ### Configurar la copia de seguridad
 
@@ -324,23 +324,85 @@ Abre la configuración, en Copia de seguridad S3. Los pasos que hay que
 seguir en OVH están escritos ahí; cualquier otro almacenamiento compatible
 con S3 también sirve. Después:
 
-1. Escribe la dirección del almacenamiento y el nombre del contenedor, que
-   otros llaman bucket. Un contenedor tiene la copia de seguridad de una
-   sola fototeca.
+1. Pulsa **Añadir un almacenamiento** y escribe el endpoint y el nombre del
+   contenedor, que otros llaman bucket. El endpoint es la dirección que la
+   empresa da para el almacenamiento. Un contenedor tiene la copia de
+   seguridad de una sola fototeca.
 2. Escribe las dos claves y pulsa **Guardar**. rangée pregunta al
    almacenamiento si funcionan, y dice qué falla si no. **Probar** lo
    pregunta de nuevo.
 3. Elige una frase de contraseña de 12 caracteres o más, escríbela dos veces
    y pulsa **Guardar**. O pulsa **Generar**: rangée saca al azar seis
    palabras inglesas y las muestra hasta que sales de la página.
+4. Di qué álbumes van allí: ninguno va hasta que lo digas. **Copiar todos
+   los álbumes de forma predeterminada** los toma todos; **Ver los álbumes**
+   permite elegirlos uno a uno.
 
 Escribe la frase de contraseña en papel y guárdala lejos del ordenador.
 Nadie puede abrir la copia de seguridad sin ella, ni siquiera tú, y nada
 puede sustituirla.
 
 Las claves y la frase de contraseña se guardan en el depósito de claves del
-ordenador, nunca en la unidad. **Olvidar** las quita de ahí; la copia de
-seguridad sigue en línea.
+ordenador, nunca en la unidad. **Olvidar** las quita de ahí. La copia de
+seguridad sigue en línea, pero rangée no puede usarla hasta que las escribas
+de nuevo.
+
+### Varios almacenamientos
+
+La configuración muestra la lista de tus almacenamientos. Las copias de
+seguridad van a cada uno de los marcados, uno tras otro. Un almacenamiento
+barato puede contenerlo todo, y uno más rápido solo algunos álbumes: cada
+uno tiene sus propias claves, su propia frase de contraseña y sus propios
+álbumes. **Añadir un almacenamiento** añade uno.
+
+Los detalles de los almacenamientos están debajo de la lista, con una
+pestaña para cada uno. Dicen primero si las copias van a ese almacenamiento.
+**Editar** abre su pestaña.
+
+**Quitar** saca un almacenamiento de la lista, con sus claves y su frase de
+contraseña. Lo que contiene sigue en línea. En la regla 3-2-1 cuentan las
+fotos enviadas a cada almacenamiento de la lista.
+
+### Elegir los álbumes
+
+**Un álbum se copia entero o no se copia.** Van todas sus fotos y sus
+vídeos, con lo que dices de ellos. No es posible copiar solo una parte de
+las fotos de un álbum: para dejar algunas fuera, muévelas a otro álbum.
+
+Cada álbum tiene un estado para cada almacenamiento marcado. Uno sin marcar
+no se muestra con los álbumes.
+
+- **Predeterminado**: hace lo que diga el almacenamiento. **Copiar todos los
+  álbumes de forma predeterminada**, en los detalles del almacenamiento, es
+  sí o no, y vale también para los álbumes que crees después. Es no hasta
+  que lo cambies.
+- **Copiar**: va allí, sea cual sea el valor predeterminado.
+- **No copiar**: no va allí, sea cual sea el valor predeterminado.
+
+El estado se elige en tres sitios: en la página de los álbumes, que se abre
+con un clic en **Álbumes** en el panel izquierdo y dice de cada álbum cómo
+está su copia; en el menú del álbum, en **Copia de seguridad en línea**; y
+en el panel derecho, cuando el álbum está abierto y no hay ninguna foto
+seleccionada.
+
+Cuando se importan fotos a un álbum nuevo, la página Importar pregunta lo
+mismo debajo del nombre del álbum, para cada almacenamiento.
+
+**Copiar este álbum ahora**, en el mismo menú, envía este álbum sin los
+demás. Si no debía copiarse allí, su estado pasa a ser **Copiar**.
+
+Un álbum que ya no copias deja de enviarse. Lo que se envió de él sigue en
+línea, y se restaura con lo demás. Si una copia se detiene en mitad de un
+álbum, la siguiente envía lo que falta de él.
+
+### El tipo de almacenamiento
+
+La configuración ofrece tres, para las fotos enviadas a partir de entonces.
+**Standard** no tiene condiciones. **Infrequent Access** y **Active
+Archive** son para lo que se lee pocas veces: OVH cobra por recuperar las
+fotos, y al menos 30 o 90 días. No todas las regiones los tienen. Compara
+antes los precios. El tipo más lento, Cold Archive, no se ofrece: hay que
+pedir sus fotos y luego esperarlas.
 
 ### Enviar las fotos
 
@@ -351,12 +413,46 @@ Puedes detenerla en cualquier momento: la siguiente sigue desde ahí. Un
 archivo que no se pudo enviar aparece en el Registro, y se envía la próxima
 vez.
 
-La ficha **Copia de seguridad en línea** dice cuántas fotos quedan por
-enviar y cuándo se hizo la última copia. rangée nunca hace la copia por sí
-solo: pulsa el botón después de cada importación.
+La página de inicio tiene una ficha **Copia de seguridad en línea** para
+cada almacenamiento. Dice cuántas fotos quedan por enviar y cuándo se hizo
+la última copia. rangée nunca hace la copia por sí solo: pulsa el botón
+después de cada importación.
 
 De una copia que solo tiene una parte de los álbumes no se puede hacer copia
 de seguridad: trabaja en la unidad que los tiene todos.
+
+Un icono muestra cómo está cada copia de seguridad: copiado, espera la
+próxima copia, enviándose, interrumpida, fallida, sin copiar, o ya no se
+copia pero sigue en línea. El puntero encima dice cuál.
+
+### Un contenedor que OVH copia a otra región
+
+OVH puede copiar un contenedor a otra región por sí solo, lo que llama
+replicación. Se activa en OVH. En la configuración de rangée, pulsa
+**Duplicar** junto al almacenamiento y escribe el endpoint y el nombre del
+otro contenedor. Todo lo demás se copia; las claves deben poder leer el otro
+contenedor.
+
+El duplicado es un almacenamiento como los demás, pero no está marcado: lo
+llena OVH, no rangée. Después de cada copia de seguridad, rangée mira qué
+fotos han llegado allí, y vuelve a mirar cada cinco minutos durante una hora
+hasta que estén todas. **Comprobar** mira enseguida. Una foto cuenta allí,
+como una copia más en la regla 3-2-1, cuando han llegado todos sus archivos.
+Los dos contenedores siguen dependiendo de tu única cuenta en OVH.
+
+Si se pierde el primer contenedor, desmárcalo y marca el duplicado: las
+copias de seguridad continúan allí. El primero no hace falta para eso.
+
+OVH no copia por sí solo lo que se envió antes de activar la replicación:
+pídele allí que replique los objetos existentes. Cuando cambies la frase de
+contraseña del primer contenedor, escribe también la nueva en el duplicado.
+
+### Cambiar la frase de contraseña
+
+Escribe o genera otra frase de contraseña y pulsa **Cambiar la frase de
+contraseña**. Las fotos no se envían de nuevo. Un contenedor que guarda
+versiones aún tiene su clave anterior, que se abre con la frase anterior: si
+alguien vio esa frase, empieza de nuevo en otro contenedor.
 
 ## Importar
 
@@ -457,9 +553,9 @@ Al salir mientras hay un trabajo en curso, rangée pregunta primero:
 ### El panel izquierdo
 
 Muestra la unidad por carpetas, álbumes, fechas, lugares, personas, palabras
-clave y cámaras. Un clic en **Fechas** abre la Cronología, y uno en
-**Lugares** el mapa. Un álbum que tiene varias carpetas es un árbol: el
-álbum, y luego sus años, meses y días.
+clave y cámaras. Un clic en **Álbumes** abre la página de los álbumes, uno
+en **Fechas** la Cronología, y uno en **Lugares** el mapa. Un álbum que
+tiene varias carpetas es un árbol: el álbum, y luego sus años, meses y días.
 
 ### El campo de ubicación
 
@@ -482,6 +578,14 @@ Todas las fotos de la unidad en una sola página, las más recientes
 primero. La primera foto de cada día lleva su fecha. Las miniaturas se
 leen a medida que la página llega a ellas, así que una unidad con decenas
 de miles de fotos se abre tan rápido como una pequeña.
+
+### La página de los álbumes
+
+Una tabla de todos los álbumes: sus fechas, sus fotos, su tamaño, cuántas
+fotos están analizadas y cuántas están marcadas para la papelera. Para cada
+almacenamiento marcado, una columna dice cómo está la copia de seguridad del
+álbum, y permite elegir si el álbum va allí. Un clic en un álbum lo abre; un
+clic en el título de una de las primeras columnas ordena la tabla.
 
 ### La lista de fotos
 
@@ -554,6 +658,9 @@ filtro, habla de las fotos mostradas. Debajo, unas imágenes muy pequeñas
 llenan el espacio que queda, las mejores fotos primero: por tu puntuación,
 luego por la de rangée. Las que se parecen a otra mejor van al final. Un
 clic en una va a esa foto.
+
+De un álbum, el panel dice también, para cada almacenamiento marcado, cómo
+está la copia de seguridad del álbum, y permite elegir si el álbum va allí.
 
 El panel tiene ocho secciones: Anotaciones, Calidad, Personas, Compartido y
 descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un clic en un título
@@ -1297,8 +1404,9 @@ nombre a un lugar o dibujar un mapa.
   Importar; cuánto deben parecerse las fotos para ir juntas; la tabla de
   objetivos anamórficos.
 - **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed.
-- **Copia de seguridad S3**: adónde va la copia cifrada, sus claves y su
-  frase de contraseña.
+- **Copia de seguridad S3**: tus almacenamientos; de cada uno, sus claves,
+  su frase de contraseña, si todos los álbumes van allí por defecto y el
+  tipo de almacenamiento.
 - **Scripts**: previstos, mostrados en gris.
 - **IA**: qué puede hacer la IA; la dirección de Ollama, sus dos modelos, el
   idioma de los pies de foto y la temperatura.
@@ -1346,6 +1454,8 @@ instalado.
 
 Esto está previsto y no está hecho:
 
+- Copias locales, en un NAS o un disco externo, mostradas y gestionadas como
+  la copia de seguridad en línea, álbum por álbum.
 - Restaurar la copia de seguridad cifrada, y ver lo que contiene.
 - Compartir en Wikimedia Commons, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.

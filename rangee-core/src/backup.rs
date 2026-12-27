@@ -37,6 +37,7 @@ use crate::library_db::{AlbumTarget, Library, discover_albums};
 use crate::names::{EXPORT_DIRS, RAW_DIR};
 use crate::platform::available_space;
 use crate::s3::{Access, Bucket, Upload, keyed_hash};
+use crate::sync::album_of;
 use crate::{Error, Result};
 
 const KEY: &str = "key.age";
@@ -79,6 +80,9 @@ pub enum BackupEvent<'a> {
     Bytes(u64),
     /// A file is there: its place.
     Done(&'a str),
+    /// The files that follow are those of this album; `None` for the photos
+    /// filed by day.
+    Album(Option<&'a str>),
     /// A file was left out, and why. The others go on.
     Failed(&'a str, &'a str),
 }
@@ -105,6 +109,82 @@ struct Listed {
     /// In nanoseconds since the Unix epoch.
     modified: i64,
     sha256: String,
+}
+
+/// The albums a backup is made of. An album goes whole or not at all.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Albums {
+    /// Whether an album nothing was said of is sent.
+    pub by_default: bool,
+    /// Whether these are, whatever goes for the others. `None` stands for the
+    /// photos filed by day, without an album.
+    pub said: BTreeMap<Option<String>, bool>,
+}
+
+impl Albums {
+    pub fn all() -> Albums {
+        Albums {
+            by_default: true,
+            said: BTreeMap::new(),
+        }
+    }
+
+    /// This one and no other.
+    pub fn only(album: &str) -> Albums {
+        Albums {
+            by_default: false,
+            said: BTreeMap::from([(Some(album.to_string()), true)]),
+        }
+    }
+
+    pub fn wants(&self, album: Option<&str>) -> bool {
+        self.said_of(album).unwrap_or(self.by_default)
+    }
+
+    /// Whether there may be anything to send.
+    pub fn sends_any(&self) -> bool {
+        self.by_default || self.said.values().any(|send| *send)
+    }
+
+    /// What was said of this album, `None` when it goes as the others.
+    pub fn said_of(&self, album: Option<&str>) -> Option<bool> {
+        self.said.get(&album.map(str::to_string)).copied()
+    }
+
+    pub fn say(&mut self, album: Option<&str>, send: Option<bool>) {
+        let album = album.map(str::to_string);
+        match send {
+            Some(send) => self.said.insert(album, send),
+            None => self.said.remove(&album),
+        };
+    }
+}
+
+/// How a storage keeps the photos: what it keeps for less costs something
+/// to read again, and is paid for a while even when deleted.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum StorageClass {
+    #[default]
+    Standard,
+    InfrequentAccess,
+    ActiveArchive,
+}
+
+impl StorageClass {
+    pub const ALL: [StorageClass; 3] = [
+        StorageClass::Standard,
+        StorageClass::InfrequentAccess,
+        StorageClass::ActiveArchive,
+    ];
+
+    /// Its name among those of S3.
+    pub fn code(self) -> &'static str {
+        match self {
+            StorageClass::Standard => "STANDARD",
+            StorageClass::InfrequentAccess => "STANDARD_IA",
+            StorageClass::ActiveArchive => "GLACIER_IR",
+        }
+    }
 }
 
 /// Every file a library held when it was backed up.
@@ -215,6 +295,7 @@ pub struct Backup {
     /// What the names of contents are made with: the storage cannot tell
     /// from them whether a known picture is there.
     naming: Vec<u8>,
+    class: StorageClass,
 }
 
 fn unreadable(what: &str) -> Error {
@@ -225,7 +306,7 @@ impl Backup {
     /// Opens the backup of a bucket; `None` when the bucket holds none yet.
     pub fn open(access: &Access, passphrase: &str) -> Result<Option<Backup>> {
         let bucket = Bucket::new(access);
-        let Some(mut kept) = bucket.read(KEY)? else {
+        let Some(encrypted) = whole(&bucket, KEY)? else {
             // Another key would make unreadable all that is there.
             if !bucket.list(FILES)?.is_empty() || !bucket.list(LISTS)?.is_empty() {
                 return Err(Error::Backup(format!(
@@ -234,10 +315,6 @@ impl Backup {
             }
             return Ok(None);
         };
-        let mut encrypted = Vec::new();
-        if let Err(error) = kept.read_to_end(&mut encrypted) {
-            return Err(kept.failure().unwrap_or(Error::Backup(error.to_string())));
-        }
         let mut opened = age::scrypt::Identity::new(SecretString::from(passphrase.to_string()));
         opened.set_max_work_factor(PASSPHRASE_WORK);
         let text = age::decrypt(&opened, &encrypted).map_err(|error| match error {
@@ -258,16 +335,22 @@ impl Backup {
         if let Some(backup) = Backup::open(access, passphrase)? {
             return Ok(backup);
         }
-        let identity = age::pq::Identity::generate();
-        let mut lock = age::scrypt::Recipient::new(SecretString::from(passphrase.to_string()));
-        lock.set_work_factor(PASSPHRASE_WORK);
-        let text = format!("{}\n", identity.to_string().expose_secret());
-        let encrypted = age::encrypt(&lock, text.as_bytes())
-            .map_err(|error| Error::Backup(error.to_string()))?;
-        Bucket::new(access).put_new(KEY, &encrypted)?;
+        let key = locked(&age::pq::Identity::generate(), passphrase)?;
+        Bucket::new(access).put_new(KEY, &key)?;
         // Read again: what counts is the key the bucket holds, and that
         // this passphrase opens it.
         Backup::open(access, passphrase)?.ok_or_else(|| unreadable(KEY))
+    }
+
+    /// Makes `new` open the backup in place of `old`; one is begun when the
+    /// bucket holds none. Only the key is sent again: a bucket that keeps
+    /// versions still has the one `old` opens.
+    pub fn change_passphrase(access: &Access, old: &str, new: &str) -> Result<Backup> {
+        let Some(backup) = Backup::open(access, old)? else {
+            return Backup::open_or_start(access, new);
+        };
+        backup.bucket.put(KEY, &locked(&backup.identity, new)?)?;
+        Backup::open(access, new)?.ok_or_else(|| unreadable(KEY))
     }
 
     fn with(bucket: Bucket, identity: age::pq::Identity) -> Backup {
@@ -277,7 +360,13 @@ impl Backup {
             recipient: identity.to_public(),
             naming: keyed_hash(secret.expose_secret().as_bytes(), b"names of contents"),
             identity,
+            class: StorageClass::default(),
         }
+    }
+
+    /// The same backup, the photos sent from now on being kept so.
+    pub fn stored_as(self, class: StorageClass) -> Backup {
+        Backup { class, ..self }
     }
 
     /// The key of the object that holds a content.
@@ -323,11 +412,47 @@ impl Backup {
         Ok(objects.into_iter().map(|object| object.key).collect())
     }
 
-    /// Encrypts what `source` hands over and sends it as `key`, unless it is
-    /// not the content `sha256` tells.
+    /// The places of the files of the library at `root`, or of the last
+    /// backup of it, that could not be
+    /// brought back from this bucket alone, whoever filled it: another
+    /// storage may copy itself there. `None` when no backup reached it yet.
+    pub fn lacking(&self, root: &Path) -> Result<Option<BTreeSet<String>>> {
+        let Some(last) = self.lists()?.pop() else {
+            return Ok(None);
+        };
+        // Without a list that tells of it, a file cannot be restored.
+        let last = self.list(&last)?;
+        let held = self.held()?;
+        let mut told = HashSet::new();
+        let mut lacking = BTreeSet::new();
+        // What goes with the photos too, such as what was said of them.
+        for (folder, files) in &last.folders {
+            for file in files {
+                if held.contains(&self.object_of(&file.sha256)) {
+                    told.insert(&file.sha256);
+                } else {
+                    lacking.insert(place_of(folder, &file.name));
+                }
+            }
+        }
+        for folder in discover_albums(root)? {
+            let place = folder.relative_path();
+            for file in FolderDb::open_read_only(&root.join(&place))?.files()? {
+                if !told.contains(&file.sha256) {
+                    lacking.insert(place_of(&place, &file.name));
+                }
+            }
+        }
+        Ok(Some(lacking))
+    }
+
+    /// Encrypts what `source` hands over and sends it as `key`, kept as
+    /// `class`, unless it is not the content `sha256` tells.
+    #[allow(clippy::too_many_arguments)]
     fn send(
         &self,
         key: &str,
+        class: StorageClass,
         source: &mut dyn Read,
         size: u64,
         sha256: &str,
@@ -335,7 +460,16 @@ impl Backup {
         on_bytes: &mut dyn FnMut(u64),
     ) -> Result<One> {
         let mut upload = None;
-        let outcome = self.send_parts(key, source, size, sha256, cancel, on_bytes, &mut upload);
+        let outcome = self.send_parts(
+            key,
+            class,
+            source,
+            size,
+            sha256,
+            cancel,
+            on_bytes,
+            &mut upload,
+        );
         if let Some(upload) = upload {
             if matches!(outcome, Ok(One::Sent)) {
                 self.bucket.finish_upload(upload)?;
@@ -356,6 +490,7 @@ impl Backup {
     fn send_parts(
         &self,
         key: &str,
+        class: StorageClass,
         source: &mut dyn Read,
         size: u64,
         sha256: &str,
@@ -393,7 +528,7 @@ impl Backup {
                 let rest = waiting.0.borrow_mut().split_off(part);
                 let full = waiting.0.replace(rest);
                 if upload.is_none() {
-                    *upload = Some(self.bucket.start_upload(key)?);
+                    *upload = Some(self.bucket.start_upload(key, class.code())?);
                 }
                 let upload = upload.as_mut().expect("it was just begun");
                 self.bucket.send_part(upload, &full)?;
@@ -409,7 +544,7 @@ impl Backup {
         let last = waiting.0.take();
         match upload {
             Some(upload) => self.bucket.send_part(upload, &last)?,
-            None => self.bucket.put(key, &last)?,
+            None => self.bucket.put_as(key, &last, class.code())?,
         }
         on_bytes(read_since);
         Ok(One::Sent)
@@ -421,9 +556,13 @@ impl Backup {
     ///
     /// The list of the library is sent before its photos: stopped at any
     /// time, what was sent can be restored.
+    ///
+    /// Only `albums` are sent; what the bucket holds of the others stays in
+    /// the list, as it was.
     pub fn send_library(
         &self,
         root: &Path,
+        albums: &Albums,
         when: &str,
         cancel: &AtomicBool,
         on_event: &mut dyn FnMut(BackupEvent),
@@ -445,6 +584,8 @@ impl Backup {
         let mut sending = Sending {
             backup: self,
             root,
+            albums,
+            left_out: Vec::new(),
             held: self.held()?,
             before,
             list: List {
@@ -633,16 +774,27 @@ impl Backup {
     }
 }
 
+/// A file to be sent, its place and its album.
+struct ToSend {
+    album: Option<String>,
+    place: String,
+    file: Listed,
+}
+
 /// A backup going on.
 struct Sending<'a> {
     backup: &'a Backup,
     root: &'a Path,
+    /// `None` for all of them.
+    albums: &'a Albums,
+    /// The folders of the others.
+    left_out: Vec<String>,
     held: HashSet<String>,
     /// The list of the last backup.
     before: Option<List>,
     list: List,
     /// The files whose album keeps their checksum, that the bucket lacks.
-    to_send: Vec<(String, Listed)>,
+    to_send: Vec<ToSend>,
     report: Report,
     failures_in_a_row: usize,
     cancel: &'a AtomicBool,
@@ -686,6 +838,10 @@ impl Sending<'_> {
         self.root_files()?;
         for album in discover_albums(self.root)? {
             let folder = album.relative_path();
+            if !self.wants(&folder) {
+                self.left_out.push(folder);
+                continue;
+            }
             match self.folder(&folder) {
                 // The other albums are worth sending all the same.
                 Err(error @ (Error::Db { .. } | Error::SchemaVersion { .. })) => {
@@ -697,6 +853,7 @@ impl Sending<'_> {
         if self.stopped() {
             return Ok(());
         }
+        let not_sent = self.list_what_was_sent()?;
         let list = self.list.write();
         let sha256 = to_hex(&Sha256::digest(&list));
         // Colons are awkward in the names of objects.
@@ -704,6 +861,7 @@ impl Sending<'_> {
         let size = list.len() as u64;
         let sent = self.backup.send(
             &key,
+            StorageClass::Standard,
             &mut list.as_slice(),
             size,
             &sha256,
@@ -715,22 +873,31 @@ impl Sending<'_> {
             return Ok(());
         }
 
-        let to_send = std::mem::take(&mut self.to_send);
+        let mut to_send = std::mem::take(&mut self.to_send);
+        // One album after the other, whatever the folders it has: stopped,
+        // the first ones are whole.
+        to_send.sort_by(|one, other| one.album.cmp(&other.album));
         (self.on_event)(BackupEvent::ToDo {
             files: to_send.len(),
-            bytes: to_send.iter().map(|(_, file)| file.size).sum(),
+            bytes: to_send.iter().map(|next| next.file.size).sum(),
         });
-        for (place, file) in to_send {
+        let mut album = None;
+        for next in &to_send {
             if self.stopped() {
                 break;
             }
-            self.send_file(&place, &file)?;
+            if album != Some(&next.album) {
+                album = Some(&next.album);
+                (self.on_event)(BackupEvent::Album(next.album.as_deref()));
+            }
+            self.send_file(&next.place, &next.file)?;
         }
         let mut lacking: BTreeSet<String> = self
             .report
             .failed
             .iter()
             .map(|(place, _)| place.clone())
+            .chain(not_sent)
             .collect();
         for (folder, files) in &self.list.folders {
             for file in files {
@@ -741,6 +908,56 @@ impl Sending<'_> {
         }
         self.report.lacking = Some(lacking);
         Ok(())
+    }
+
+    /// Whether the album of a folder, or of one in the trash of the drive,
+    /// is to be sent.
+    fn wants(&self, folder: &str) -> bool {
+        let trash = format!("{RANGEE_DIR}/{TRASH_DIR}/");
+        let folder = folder.strip_prefix(&trash).unwrap_or(folder);
+        self.albums.wants(album_of(folder).as_deref())
+    }
+
+    /// Lists, of the albums left out, what the bucket holds: as the last
+    /// backup told it, then the photos moved there since. Tells the places of
+    /// the files it does not hold.
+    fn list_what_was_sent(&mut self) -> Result<Vec<String>> {
+        for (folder, files) in self.before.iter().flat_map(|list| &list.folders) {
+            // The root of the drive is always sent.
+            if folder.is_empty() || self.wants(folder) {
+                continue;
+            }
+            let held = |file: &&Listed| self.held.contains(&self.backup.object_of(&file.sha256));
+            let files: Vec<Listed> = files.iter().filter(held).cloned().collect();
+            self.list.folders.insert(folder.clone(), files);
+        }
+        let mut told: HashSet<String> = (self.list.folders.values().flatten())
+            .map(|file| file.sha256.clone())
+            .collect();
+        let mut not_sent = Vec::new();
+        for folder in std::mem::take(&mut self.left_out) {
+            for record in FolderDb::open_read_only(&self.root.join(&folder))?.files()? {
+                if told.contains(&record.sha256) {
+                    continue;
+                }
+                let files = self.list.folders.entry(folder.clone()).or_default();
+                if self.held.contains(&self.backup.object_of(&record.sha256))
+                    && files.iter().all(|file| file.name != record.name)
+                {
+                    told.insert(record.sha256.clone());
+                    files.push(Listed {
+                        name: record.name,
+                        size: record.size,
+                        modified: record.mtime * 1_000_000_000,
+                        sha256: record.sha256,
+                    });
+                } else {
+                    not_sent.push(place_of(&folder, &record.name));
+                }
+            }
+        }
+        self.list.folders.retain(|_, files| !files.is_empty());
+        Ok(not_sent)
     }
 
     /// Sends a file of the drive that is the content `file` tells; whether
@@ -755,6 +972,7 @@ impl Sending<'_> {
         let outcome = match File::open(self.root.join(place)) {
             Ok(mut source) => self.backup.send(
                 &key,
+                self.backup.class,
                 &mut source,
                 file.size,
                 &file.sha256,
@@ -817,7 +1035,7 @@ impl Sending<'_> {
     fn trashed_albums(&mut self, place: &str) -> Result<()> {
         let dir = self.root.join(place);
         let is_album = has_folder_db(&dir);
-        if is_album {
+        if is_album && self.wants(place) {
             self.folder(place)?;
         }
         for (name, is_dir) in entries(&dir)? {
@@ -867,8 +1085,11 @@ impl Sending<'_> {
             };
             recorded.insert(name);
             if !self.held.contains(&self.backup.object_of(&file.sha256)) {
-                self.to_send
-                    .push((place_of(folder, &file.name), file.clone()));
+                self.to_send.push(ToSend {
+                    album: album_of(folder),
+                    place: place_of(folder, &file.name),
+                    file: file.clone(),
+                });
             }
             self.keep(folder, file);
         }
@@ -957,6 +1178,9 @@ impl Sending<'_> {
         if !self.held.contains(&key) {
             let sent = self.backup.send(
                 &key,
+                // It is replaced at each change: what is kept for less is
+                // paid for months.
+                StorageClass::Standard,
                 &mut bytes.as_slice(),
                 file.size,
                 &file.sha256,
@@ -998,6 +1222,28 @@ fn entries(dir: &Path) -> Result<Vec<(String, bool)>> {
     }
     found.sort();
     Ok(found)
+}
+
+/// A small object, `None` when there is none of that key.
+fn whole(bucket: &Bucket, key: &str) -> Result<Option<Vec<u8>>> {
+    let Some(mut reading) = bucket.read(key)? else {
+        return Ok(None);
+    };
+    let mut bytes = Vec::new();
+    if let Err(error) = reading.read_to_end(&mut bytes) {
+        return Err(reading
+            .failure()
+            .unwrap_or(Error::Backup(error.to_string())));
+    }
+    Ok(Some(bytes))
+}
+
+/// The key of a backup, as only this passphrase opens it.
+fn locked(identity: &age::pq::Identity, passphrase: &str) -> Result<Vec<u8>> {
+    let mut lock = age::scrypt::Recipient::new(SecretString::from(passphrase.to_string()));
+    lock.set_work_factor(PASSPHRASE_WORK);
+    let text = format!("{}\n", identity.to_string().expose_secret());
+    age::encrypt(&lock, text.as_bytes()).map_err(|error| Error::Backup(error.to_string()))
 }
 
 /// The words a passphrase is made of: the English list of BIP 39, short and

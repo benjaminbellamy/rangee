@@ -45,6 +45,8 @@ pub enum Place {
     Map,
     /// Every photo of the drive, the latest first.
     Timeline,
+    /// The albums of the drive, in a table.
+    Albums,
     /// The photos that have a keyword.
     Keyword(String),
     /// The photos whose keywords stand in a branch of their tree, or in one
@@ -229,6 +231,7 @@ impl Place {
             ],
             Place::Map => vec![drive.to_string(), tr("Places"), tr("Map")],
             Place::Timeline => vec![drive.to_string(), tr("Timeline")],
+            Place::Albums => vec![drive.to_string(), tr("Albums")],
             Place::Keyword(word) => vec![
                 drive.to_string(),
                 tr("Keywords"),
@@ -278,6 +281,7 @@ impl Place {
             Place::BorrowingRefused => "refused".to_string(),
             Place::Map => "map".to_string(),
             Place::Timeline => "timeline".to_string(),
+            Place::Albums => "albums".to_string(),
             // A keyword may hold spaces: a tab sets it apart.
             Place::Keyword(word) => format!("keyword\t{word}"),
             Place::KeywordGroup(branch, group) => {
@@ -347,6 +351,7 @@ impl Place {
             "refused" => Place::BorrowingRefused,
             "map" => Place::Map,
             "timeline" => Place::Timeline,
+            "albums" => Place::Albums,
             "people" => Place::People,
             "facegroup" => Place::Faces(FaceSet::Group(number()? as usize)),
             "facesalone" => Place::Faces(FaceSet::Alone),
@@ -528,6 +533,7 @@ mod tests {
             Place::BorrowingRefused,
             Place::Map,
             Place::Timeline,
+            Place::Albums,
             Place::Import,
             Place::Verify,
             Place::Settings,

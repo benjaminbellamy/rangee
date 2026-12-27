@@ -3986,6 +3986,8 @@ fn away_tiles(icon: &str, hint: &str) -> gtk::Grid {
     picture.add_css_class("dim-label");
     let words = gtk::Label::new(Some(hint));
     words.set_wrap(true);
+    // A long hint takes a second line rather than widen every card.
+    words.set_max_width_chars(CARD_TEXT_WIDTH);
     words.set_justify(gtk::Justification::Center);
     let both = gtk::Box::new(gtk::Orientation::Vertical, 12);
     both.set_valign(gtk::Align::Center);
@@ -7087,6 +7089,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     home.set_spacing(18);
     let home_column = adw::Clamp::new();
     home_column.set_maximum_size(HOME_WIDTH);
+    // All of the window is used up to that width: a row holds more cards.
+    home_column.set_tightening_threshold(HOME_WIDTH);
     home_column.set_child(Some(&home));
     stack.add_named(&scrolled(&home_column), Some("home"));
 
@@ -16994,6 +16998,8 @@ impl Ui {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         line.set_margin_bottom(6);
         line.append(&standing.picture());
+        // Cut only when the card itself is too narrow.
+        state.set_hexpand(true);
         line.append(&state);
         words.append(&line);
         let icon = "rangee-online-backup-symbolic";

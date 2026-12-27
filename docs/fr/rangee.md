@@ -23,6 +23,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Rechercher](#rechercher)
 - [Autres logiciels](#autres-logiciels)
 - [Partager sur Immich](#partager-sur-immich)
+- [Partager sur Pixelfed](#partager-sur-pixelfed)
 - [Vérifier, et la santé des disques](#vérifier-et-la-santé-des-disques)
 - [Comment les photos sont rangées sur le
   disque](#comment-les-photos-sont-rangées-sur-le-disque)
@@ -111,7 +112,7 @@ rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
    mots-clés. Nommez les personnes.
 7. Développez les fichiers bruts dans darktable ou un autre programme ; rangée
    affiche la copie retouchée.
-8. Partagez les photos choisies sur votre serveur Immich.
+8. Partagez les photos choisies sur votre serveur Immich, ou sur Pixelfed.
 9. De temps en temps, vérifiez le disque : chaque fichier est relu et comparé
    à sa somme de contrôle.
 
@@ -611,7 +612,7 @@ l’ouvre.
 
 - rangée connaît la place des 11 000 mots qu’il peut donner, et les range de
   lui-même, sans modèle. Les autres mots-clés, comme les noms que vous
-  tapez, sont rangés par le modèle qui décrit les photos, à partir des seuls
+  tapez, sont rangés par le modèle qui écrit les textes, à partir des seuls
   mots ; sans modèle, ils restent dans Non rangés.
 - Pour déplacer un mot-clé, faites-le glisser sur une branche ou un groupe,
   ou faites un clic droit dessus et choisissez **Déplacer vers…**, où vous
@@ -759,6 +760,54 @@ modèles que détient Ollama et qui peuvent regarder une image.
   mot sans traduction est montré en anglais.
 - Le panneau de droite nomme le modèle qui a écrit un texte. Un texte que vous
   avez modifié est désormais le vôtre.
+
+### Choisir ce que fait l’IA
+
+L’IA fait deux choses dans rangée. Vous choisissez lesquelles.
+
+- **Reconnaître les visages** : elle trouve les visages dans vos photos,
+  regroupe les photos d’une même personne, et voit les sourires et les yeux
+  ouverts. Cela fait partie de rangée : il n’y a rien à installer.
+- **Écrire des textes** : elle regarde une photo et écrit sa légende et ses
+  mots-clés. Elle écrit et traduit aussi le texte de vos publications, et
+  range les mots-clés que vous avez tapés. Une IA qui écrit s’appelle un
+  LLM. Elle tourne dans Ollama, un programme à part que vous installez.
+
+Les paramètres, sous IA, offrent trois choix :
+
+- **Désactiver toute IA** : l’IA ne reconnaît pas les visages et n’écrit
+  rien. Vous écrivez vous-même légendes, mots-clés et publications.
+- **Désactiver les LLM** : l’IA reconnaît les visages, mais n’écrit rien.
+  Vous écrivez vous-même légendes, mots-clés et publications. Ollama ne sert
+  pas.
+- **Activer l’IA et les LLM** : l’IA reconnaît les visages et écrit des
+  textes. Ollama doit être installé.
+
+La netteté, la lumière, la note automatique et les photos semblables
+marchent dans les trois cas : elles sont calculées, sans IA. Désactiver l’IA
+n’efface rien : les noms, les légendes et les mots-clés restent.
+
+Tout tourne sur cet ordinateur, et aucune photo n’en sort, sauf si vous
+tapez l’adresse d’un autre ordinateur sous Ollama.
+
+Deux modèles d’Ollama servent : l’un regarde les photos
+(`qwen3-vl:4b-instruct` au départ), l’autre écrit les textes (`qwen3.5:4b`
+au départ). Quand l’un n’est pas installé, les paramètres montrent la
+commande à taper.
+
+Les légendes peuvent être en 15 langues : anglais, français, allemand,
+espagnol, italien, néerlandais, catalan, chinois, indonésien, japonais,
+portugais, russe, suédois, thaï et vietnamien. Les deux modèles ont été
+essayés dans 36 langues, et voici celles qu’ils écrivent assez bien. Ils
+font encore des fautes : relisez ce qu’ils écrivent. Les publications
+peuvent être dans les mêmes langues. Les hashtags ne sont traduits que dans
+les six premières, et sont en anglais dans les autres.
+
+La **température** dit avec quelle liberté le modèle choisit ses mots quand
+vous demandez un autre texte. Plus basse : des textes sages et simples, qui
+se ressemblent à chaque fois ; à 0, toujours le même. Plus haute : des
+textes plus variés et plus surprenants, mais avec plus de fautes et plus de
+choses fausses. 1 est un bon début.
 
 ### Demander, refaire, effacer
 
@@ -940,6 +989,80 @@ Limites : les vidéos ne sont pas envoyées ; ce que vous changez après l’e
 d’une photo n’est pas envoyé à nouveau ; une photo retirée d’un côté n’est pas
 retirée de l’autre. Cela n’a été contrôlé qu’avec un serveur factice, pas
 encore avec un vrai serveur Immich.
+
+## Partager sur Pixelfed
+
+rangée peut partager quelques photos dans une publication sur
+[Pixelfed](https://pixelfed.org/), où chacun suit les photos des autres. Ni
+photo ni texte n’est envoyé tant que vous n’avez pas appuyé sur Partager et
+confirmé. Seul le nom de la ville part à l’ouverture de la fenêtre, pour le
+chercher sur votre serveur.
+
+### Connecter votre compte
+
+Dans les paramètres, sous Partage, tapez l’adresse de votre serveur
+Pixelfed, comme `https://pixelfed.social`, et appuyez sur **Connecter**.
+Votre navigateur s’ouvre sur ce serveur. Acceptez : rangée se connecte alors
+tout seul. rangée ne voit jamais votre mot de passe. La clé que donne le
+serveur est gardée dans le trousseau de l’ordinateur. **Déconnecter** l’en
+retire.
+
+### Partager des photos dans une publication
+
+Sélectionnez des photos, puis **Partager**, **Sur Pixelfed…**. Une fenêtre
+demande :
+
+- Le texte. Un modèle en écrit un court à partir des légendes des photos et
+  du nom de leur album. Sans modèle, ce sont leurs titres et leurs légendes.
+  Vos mots-clés suivent en hashtags : décochez ceux dont vous ne voulez pas.
+- Une description de chaque photo, pour les personnes aveugles. Elle
+  commence par la légende. Les flèches changent l’ordre des photos.
+- Ce qui a pris chaque photo : appareil, objectif, focale, ouverture,
+  vitesse, ISO, exposition, flash et logiciel de retouche. C’est rempli
+  d’après le fichier. Changez ou videz ce que vous voulez, ou décochez
+  **Dire l’appareil et ses réglages**.
+- Le lieu. Quand les photos disent où elles ont été prises, et que rangée
+  connaît le nom de la ville, il est cherché sur votre serveur et rempli.
+  Choisissez **Aucun lieu** pour ne rien dire.
+- Qui peut voir la publication : tout le monde, toute personne ayant le
+  lien, ou vos abonnés seulement. Une publication pour toute personne ayant
+  le lien n’est pas privée : elle se voit sans compte.
+- Si la publication reste seulement sur votre serveur, sa langue, qui peut
+  la citer, si elle est sensible, et si les commentaires sont autorisés ou
+  protégés. Les commentaires protégés ne sont montrés qu’une fois acceptés
+  par vous.
+
+Le modèle écrit le texte à l’ouverture de la fenêtre. La **flèche dans le
+sens des aiguilles d’une montre** lui en fait écrire un autre, autant de
+fois que vous voulez. La **flèche en sens inverse** revient au texte
+d’avant, sans limite. Ensuite, la flèche dans le sens des aiguilles d’une
+montre repasse d’abord par les textes déjà écrits, et n’en demande un
+nouveau qu’après le dernier. Le **carré** arrête l’attente et laisse les
+textes tels quels. Relisez et corrigez ce qu’un modèle a écrit avant de
+partager.
+
+Les paramètres, sous Partage, ont une **Langue de vos publications**. Si ce
+n’est pas celle de vos légendes, le modèle traduit aussi les descriptions.
+Choisissez une autre langue dans la fenêtre et les textes y sont réécrits.
+Si le modèle ne répond pas, les textes restent tels quels et la fenêtre dit
+pourquoi. Vos photos gardent leurs légendes.
+
+Le serveur reçoit une copie JPEG de chaque photo, réduite quand elle est
+trop lourde pour lui. La copie elle-même ne dit ni où, ni quand, ni qui, ni
+quel appareil : seul ce que vous voyez dans la fenêtre est envoyé. Un
+serveur plus ancien n’a pas tous ces choix : ils sont grisés. Vos fichiers
+ne sont pas modifiés.
+
+Chaque serveur dit combien de photos et de caractères il accepte par
+publication : la fenêtre vous le dit avant tout envoi. Une publication est
+faite avec toutes ses photos ou pas du tout.
+
+Une photo partagée porte un « ↑ », et le panneau de droite mène à la
+publication.
+
+Limites : les vidéos ne sont pas envoyées ; rangée ne modifie ni ne supprime
+une publication. Cela n’a été essayé pour l’instant que sur un seul vrai
+serveur Pixelfed.
 
 ## Vérifier, et la santé des disques
 
@@ -1130,11 +1253,12 @@ pour nommer un lieu ou dessiner une carte.
   habituel ; si les photos sans position en empruntent une, et dans quelle
   limite de minutes.
 - **Analyse** : quelles cases sont cochées au départ sur la page Importer ;
-  à quel point les photos doivent se ressembler pour aller ensemble ;
-  l’adresse d’Ollama, le modèle et la langue d’écriture ; le tableau des
-  objectifs anamorphiques.
-- **Partage** : l’adresse d’Immich et sa clé.
+  à quel point les photos doivent se ressembler pour aller ensemble ; le
+  tableau des objectifs anamorphiques.
+- **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
 - **Sauvegarde** et **Scripts** : prévus, affichés en gris.
+- **IA** : ce que l’IA peut faire ; l’adresse d’Ollama, ses deux modèles, la
+  langue des légendes, et la température.
 
 ## Clavier
 
@@ -1177,7 +1301,6 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
-- Travailler sur une copie à la place du premier disque.
 - Une sauvegarde chiffrée vers un stockage en ligne.
-- Le partage sur Wikimedia Commons et Pixelfed, et un album derrière un lien.
+- Le partage sur Wikimedia Commons, et un album derrière un lien.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

@@ -539,6 +539,246 @@ msgstr "Albums"
 msgid "Cameras"
 msgstr "Camera’s"
 
+msgid "The address of the Pixelfed server your account is on, such as https://pixelfed.social"
+msgstr "Het adres van de Pixelfed-server waarop uw account staat, zoals https://pixelfed.social"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Open your server in the browser, where you say yes to rangée"
+msgstr "Uw server openen in de browser, waar u rangée toestemming geeft"
+
+msgid "Disconnect"
+msgstr "Verbinding verbreken"
+
+msgid "Remove the key of this account from the keyring of the system"
+msgstr "De sleutel van dit account uit de sleutelbos van het systeem verwijderen"
+
+msgid "Connected as {}"
+msgstr "Verbonden als {}"
+
+msgid "Connect your account to share photos on it."
+msgstr "Verbind uw account om er foto’s op te delen."
+
+msgid "Focal, mm"
+msgstr "Brandp., mm"
+
+msgid "Aperture, f/"
+msgstr "Diafragma, f/"
+
+msgid "Speed, s"
+msgstr "Tijd, s"
+
+msgid "ISO"
+msgstr "ISO"
+
+msgid "Exposure, EV"
+msgstr "Belichting, EV"
+
+msgid "Edited with"
+msgstr "Bewerkt met"
+
+msgid "{}: shown with the photo; leave it empty to tell nothing"
+msgstr "{}: wordt bij de foto getoond; laat leeg om niets te zeggen"
+
+msgid "Not said"
+msgstr "Niet vermeld"
+
+msgid "Fired"
+msgstr "Geflitst"
+
+msgid "Did not fire"
+msgstr "Niet afgegaan"
+
+msgid "Whether the flash fired"
+msgstr "Of de flits is afgegaan"
+
+msgid "Flash"
+msgstr "Flits"
+
+msgid "The text is too long: your server takes {} letters, hashtags included."
+msgstr "De tekst is te lang: uw server neemt {} tekens aan, hashtags inbegrepen."
+
+msgid "The description of {photo} is too long: your server takes {} letters."
+msgstr "De beschrijving van {photo} is te lang: uw server neemt {} tekens aan."
+
+msgid "The warning is too long: your server takes {} letters."
+msgstr "De waarschuwing is te lang: uw server neemt {} tekens."
+
+msgid "Your server does not take what is written for {photo} under “{}”."
+msgstr "Uw server neemt niet aan wat voor {photo} onder ‘{}’ staat."
+
+msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when, nor who."
+msgstr "Eén bericht, met een kopie van elke foto. Alleen wat u hier ziet wordt verstuurd: de kopieën zelf zeggen niet waar, wanneer of wie."
+
+msgid "The text of the post"
+msgstr "De tekst van het bericht"
+
+msgid "Go back to the text as it was before, as many times as you want (Ctrl+Z)"
+msgstr "Terug naar de vorige tekst, zo vaak u wilt (Ctrl+Z)"
+
+msgid "The next of the texts already written; after the last one, the model writes another"
+msgstr "De volgende van de al geschreven teksten; na de laatste schrijft het model een nieuwe"
+
+msgid "No model can write: it needs photos with a caption, and “Enable AI and LLM” in the settings, under AI"
+msgstr "Geen model kan schrijven: er zijn foto’s met een bijschrift nodig, en ‘AI en LLM inschakelen’ in de instellingen, onder AI"
+
+msgid "Stop: do not wait for the model, and keep the texts as they are"
+msgstr "Stoppen: niet op het model wachten en de teksten laten zoals ze zijn"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Everyone"
+msgstr "Iedereen"
+
+msgid "Anyone with the link"
+msgstr "Iedereen met de link"
+
+msgid "Followers only"
+msgstr "Alleen volgers"
+
+msgid "Who can see the post"
+msgstr "Wie het bericht kan zien"
+
+msgid "Shown to all, also in the public lists of the server."
+msgstr "Voor iedereen zichtbaar, ook in de openbare lijsten van de server."
+
+msgid "Not private: whoever has the link sees it, even without an account. It is only left out of public lists."
+msgstr "Niet privé: wie de link heeft, ziet het, ook zonder account. Het staat alleen niet in openbare lijsten."
+
+msgid "Only for the people who follow you."
+msgstr "Alleen voor mensen die u volgen."
+
+msgid "Tell the camera and its settings"
+msgstr "De camera en de instellingen vermelden"
+
+msgid "Show under each photo what is written here of its camera; empty fields tell nothing"
+msgstr "Onder elke foto tonen wat hier over de camera staat; lege velden zeggen niets"
+
+msgid "A town"
+msgstr "Een plaats"
+
+msgid "Type a town and press Enter: your server lists the places of that name"
+msgstr "Typ een plaats en druk op Enter: uw server toont de plaatsen met die naam"
+
+msgid "Ask your server for the places of that name"
+msgstr "Uw server vragen naar de plaatsen met die naam"
+
+msgid "No place"
+msgstr "Geen plaats"
+
+msgid "The place shown with the post"
+msgstr "De plaats die bij het bericht wordt getoond"
+
+msgid "Only on {}"
+msgstr "Alleen op {}"
+
+msgid "People on other servers cannot see it, answer it or share it"
+msgstr "Op andere servers kan niemand het zien, beantwoorden of delen"
+
+msgid "The language of the post: choose another and the texts are written again in it"
+msgstr "De taal van het bericht: kies een andere en de teksten worden daarin opnieuw geschreven"
+
+msgid "As set in your account"
+msgstr "Zoals in uw account ingesteld"
+
+msgid "Nobody"
+msgstr "Niemand"
+
+msgid "Who can show your post inside one of theirs"
+msgstr "Wie uw bericht in een eigen bericht kan tonen"
+
+msgid "Sensitive content"
+msgstr "Gevoelige inhoud"
+
+msgid "Hide the photos behind a warning until people press it"
+msgstr "De foto’s achter een waarschuwing verbergen tot men erop drukt"
+
+msgid "Why, if you want to say"
+msgstr "Waarom, als u dat wilt zeggen"
+
+msgid "The warning shown over the photos"
+msgstr "De waarschuwing die over de foto’s staat"
+
+msgid "Allow comments"
+msgstr "Reacties toestaan"
+
+msgid "People can comment on the post"
+msgstr "Men kan op het bericht reageren"
+
+msgid "Protect comments"
+msgstr "Reacties beschermen"
+
+msgid "Only the comments you let in are shown. Not for a post to followers only"
+msgstr "Alleen reacties die u toelaat worden getoond. Niet bij een bericht alleen voor volgers"
+
+msgid "Asking your server what it takes…"
+msgstr "Uw server wordt gevraagd wat hij aanneemt…"
+
+msgid "Place"
+msgstr "Plaats"
+
+msgid "The post"
+msgstr "Het bericht"
+
+msgid "Who can see it"
+msgstr "Wie het kan zien"
+
+msgid "Language"
+msgstr "Taal"
+
+msgid "Who can quote it"
+msgstr "Wie het kan citeren"
+
+msgid "Share"
+msgstr "Delen"
+
+msgid "description for blind people"
+msgstr "beschrijving voor blinde mensen"
+
+msgid "What the photo shows, read aloud to those who cannot see it"
+msgstr "Wat de foto toont, voorgelezen aan wie haar niet kan zien"
+
+msgid "Show this photo earlier"
+msgstr "Deze foto eerder tonen"
+
+msgid "Show this photo later"
+msgstr "Deze foto later tonen"
+
+msgid "Add this hashtag at the end of the text"
+msgstr "Deze hashtag aan het eind van de tekst toevoegen"
+
+msgid "Your server knows no place of that name."
+msgstr "Uw server kent geen plaats met die naam."
+
+msgid "Your server did not find places: {}"
+msgstr "Uw server heeft geen plaatsen gevonden: {}"
+
+msgid "Several places have that name: choose one."
+msgstr "Meerdere plaatsen heten zo: kies er een."
+
+msgid "Your server is an older one: it cannot do what is grey here."
+msgstr "Uw server is een oudere: wat hier grijs is, kan hij niet."
+
+msgid "Your server does not show cameras."
+msgstr "Uw server toont geen camera’s."
+
+msgid "A model writes the texts…"
+msgstr "Een model schrijft de teksten…"
+
+msgid "Written by a model: read the texts before you share."
+msgstr "Geschreven door een model: lees de teksten voordat u deelt."
+
+msgid "The model wrote nothing, the texts are as they were: {}"
+msgstr "Het model schreef niets, de teksten zijn zoals ze waren: {}"
+
+msgid "Stopped: the texts are as they were."
+msgstr "Gestopt: de teksten zijn zoals ze waren."
+
+msgid "{} letters of {most}"
+msgstr "{} van {most} tekens"
+
 msgid "Home"
 msgstr "Start"
 
@@ -905,6 +1145,9 @@ msgstr "dit gezicht bestaat niet"
 msgid "Quality, look-alikes and people"
 msgstr "Kwaliteit, gelijkende foto’s en personen"
 
+msgid "Quality and look-alikes"
+msgstr "Kwaliteit en gelijkende foto’s"
+
 msgid "Describing"
 msgstr "Beschrijven"
 
@@ -923,20 +1166,35 @@ msgstr "trefwoorden"
 msgid "Sorting the keywords"
 msgstr "Trefwoorden indelen"
 
+msgid "Your account is connected. You can close this page and go back to rangée."
+msgstr "Uw account is verbonden. U kunt deze pagina sluiten en teruggaan naar rangée."
+
+msgid "Your account is not connected. Go back to rangée to try again."
+msgstr "Uw account is niet verbonden. Ga terug naar rangée om het opnieuw te proberen."
+
+msgid "The key could not be saved"
+msgstr "De sleutel kon niet worden opgeslagen"
+
+msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
+msgstr "De sleutel van uw Pixelfed-account is weg: verbreek de verbinding in de instellingen, onder Delen, en verbind het opnieuw"
+
+msgid "The keyring does not answer"
+msgstr "De sleutelbos antwoordt niet"
+
+msgid "Shared on Pixelfed"
+msgstr "Gedeeld op Pixelfed"
+
+msgid "Photos not shared"
+msgstr "Foto’s niet gedeeld"
+
 msgid "The key is forgotten"
 msgstr "De sleutel is vergeten"
 
 msgid "The key is saved in the keyring of this computer"
 msgstr "De sleutel is opgeslagen in de sleutelbos van deze computer"
 
-msgid "The key could not be saved"
-msgstr "De sleutel kon niet worden opgeslagen"
-
 msgid "No key of Immich is saved: give one in the settings, under Sharing"
 msgstr "Er is geen sleutel van Immich opgeslagen: geef er een op in de instellingen, onder Delen"
-
-msgid "The keyring does not answer"
-msgstr "De sleutelbos antwoordt niet"
 
 msgid "the key is accepted"
 msgstr "de sleutel is geaccepteerd"
@@ -958,9 +1216,6 @@ msgstr "al aanwezig"
 
 msgid "not taken (see the Log)"
 msgstr "niet aangenomen (zie het Logboek)"
-
-msgid "Photos not shared"
-msgstr "Foto’s niet gedeeld"
 
 msgid "The import to resume could not be read again"
 msgstr "De te hervatten import kon niet opnieuw worden gelezen"
@@ -1223,9 +1478,6 @@ msgstr "Tonen wat onder deze regel staat"
 msgid "Hide what is under this line"
 msgstr "Verbergen wat onder deze regel staat"
 
-msgid "Quality and look-alikes"
-msgstr "Kwaliteit en gelijkende foto’s"
-
 msgid "Find people"
 msgstr "Personen zoeken"
 
@@ -1265,8 +1517,8 @@ msgstr "Op Immich…"
 msgid "On Wikimedia Commons"
 msgstr "Op Wikimedia Commons"
 
-msgid "On Pixelfed"
-msgstr "Op Pixelfed"
+msgid "On Pixelfed…"
+msgstr "Op Pixelfed…"
 
 msgid "Album by a link"
 msgstr "Album via een link"
@@ -1598,9 +1850,6 @@ msgstr "Met de hand ingesteld"
 msgid "Position"
 msgstr "Positie"
 
-msgid "Fired"
-msgstr "Geflitst"
-
 msgid "Not fired"
 msgstr "Niet geflitst"
 
@@ -1613,14 +1862,8 @@ msgstr "Diafragma"
 msgid "Exposure time"
 msgstr "Belichtingstijd"
 
-msgid "ISO"
-msgstr "ISO"
-
 msgid "Exposure correction"
 msgstr "Belichtingscorrectie"
-
-msgid "Flash"
-msgstr "Flits"
 
 msgid "Picture size"
 msgstr "Afbeeldingsgrootte"
@@ -1708,9 +1951,6 @@ msgstr "Openen met"
 
 msgid "Compare"
 msgstr "Vergelijken"
-
-msgid "Share"
-msgstr "Delen"
 
 msgid "Move to an album…"
 msgstr "Naar een album verplaatsen…"
@@ -1856,9 +2096,6 @@ msgstr "Pictogrammen en tekst"
 msgid "Icons"
 msgstr "Pictogrammen"
 
-msgid "Text"
-msgstr "Tekst"
-
 msgid "Theme"
 msgstr "Thema"
 
@@ -1870,9 +2107,6 @@ msgstr "Knoppen"
 
 msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar always both"
 msgstr "Wat knoppen tonen. Die van de bovenste balk zijn altijd pictogrammen, die van de onderste tonen altijd beide"
-
-msgid "Language"
-msgstr "Taal"
 
 msgid "The language rangée speaks, from its next start"
 msgstr "De taal die rangée spreekt, vanaf de volgende start"
@@ -2057,38 +2291,11 @@ msgstr "Anamorfe objectieven"
 msgid "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
 msgstr "Een anamorf objectief drukt het beeld in de lengte samen. Voeg het hier toe met de verhouding en rangée toont de foto’s zoals ze horen te zijn: met 1,6 wordt 7728×5152 7728×3220. Een objectief waarvan de naam de verhouding noemt, wordt vanzelf toegevoegd. De bestanden worden nooit gewijzigd; Immich krijgt een gecorrigeerde kopie. Andere programma’s tonen het beeld nog steeds zoals de camera het schreef."
 
-msgid "The address of the service on this computer that writes descriptions"
-msgstr "Het adres van de dienst op deze computer die beschrijvingen schrijft"
-
-msgid "Address of Ollama"
-msgstr "Adres van Ollama"
-
-msgid "The model that writes the descriptions, among those installed"
-msgstr "Het model dat de beschrijvingen schrijft, uit de geïnstalleerde modellen"
-
-msgid "Ask Ollama again which models it holds"
-msgstr "Ollama opnieuw vragen welke modellen het heeft"
-
-msgid "Model that describes photos"
-msgstr "Model dat foto’s beschrijft"
-
-msgid "The language captions are written in"
-msgstr "De taal waarin bijschriften worden geschreven"
-
-msgid "Language to write in, by its English name"
-msgstr "Taal om in te schrijven, met de Engelse naam"
-
-msgid "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
-msgstr "Analyseren, boven de foto’s (toets A), vraagt ook een model dat afbeeldingen kan zien om een bijschrift en trefwoorden. Hetzelfde model deelt de trefwoorden in hun boom in. rangée heeft zelf niet zo’n model: het vraagt het aan Ollama, een apart programma dat modellen op deze computer uitvoert, en toont de modellen van Ollama die een afbeelding kunnen bekijken. Alleen een leeg bijschrift en lege trefwoorden worden ingevuld; wat u hebt getypt wordt nooit vervangen, en wat een model heeft geschreven wordt opnieuw geschreven wanneer u het opnieuw vraagt. Elke foto wordt verkleind naar het adres hierboven gestuurd: laat het op deze computer staan en geen enkele foto verlaat die; stel het in op een andere computer en de foto’s worden daarheen gestuurd. Een foto duurt seconden tot tientallen seconden."
-
-msgid "Install Ollama and a model that sees pictures"
-msgstr "Ollama installeren en een model dat beelden ziet"
-
-msgid "Install"
-msgstr "Installeren"
-
 msgid "Sharing"
 msgstr "Delen"
+
+msgid "Immich"
+msgstr "Immich"
 
 msgid "The address of your Immich server"
 msgstr "Het adres van uw Immich-server"
@@ -2123,17 +2330,29 @@ msgstr "Sleutel van Immich"
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
 msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft wordt niet opnieuw verzonden. Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create. Opslaan zet de sleutel in de sleutelbos van deze computer, nooit op de schijf met de foto’s; het veld toont daarna stippen, en nooit de sleutel. Testen vraagt de server of die de opgeslagen sleutel aanneemt. Vergeten haalt de sleutel uit de sleutelbos."
 
+msgid "Pixelfed"
+msgstr "Pixelfed"
+
+msgid "Address of your Pixelfed server"
+msgstr "Adres van uw Pixelfed-server"
+
+msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr "Selecteer enkele foto’s, dan Delen, Op Pixelfed: ze komen in één bericht, met een tekst. Verbinden opent uw server in de browser: geef daar toestemming, en rangée is verbonden. rangée ziet uw wachtwoord nooit. De sleutel die de server dan geeft, blijft in de sleutelbos van deze computer, nooit op de schijf van de foto’s."
+
+msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgstr "De taal van de tekst, de beschrijvingen en de hashtags van uw berichten"
+
+msgid "Language of your posts"
+msgstr "Taal van uw berichten"
+
+msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr "Als het niet de taal van uw bijschriften is, vertaalt een model ze voor het bericht. Het schrijft ook de tekst van het bericht, uit de bijschriften en de naam van het album. Het model kiest u onder AI. U leest en verbetert de teksten voor ze worden verstuurd. Uw foto’s houden hun bijschriften."
+
 msgid "Other places"
 msgstr "Andere plekken"
 
 msgid "Wikimedia Commons"
 msgstr "Wikimedia Commons"
-
-msgid "Connect"
-msgstr "Verbinden"
-
-msgid "Pixelfed"
-msgstr "Pixelfed"
 
 msgid "An album behind a link"
 msgstr "Een album achter een link"
@@ -2182,6 +2401,102 @@ msgstr "Een AI-assistent rangée laten bedienen (MCP)"
 
 msgid "Allow"
 msgstr "Toestaan"
+
+msgid "AI"
+msgstr "AI"
+
+msgid "What AI may do"
+msgstr "Wat AI mag doen"
+
+msgid "AI does two things in rangée. You choose which ones it may do."
+msgstr "AI doet twee dingen in rangée. U kiest welke."
+
+msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
+msgstr "Gezichten herkennen: ze vindt de gezichten in uw foto’s, groepeert de foto’s van dezelfde persoon, en ziet een glimlach en open ogen. Dit hoort bij rangée: er is niets te installeren."
+
+msgid "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, and sorts the keywords you typed. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install."
+msgstr "Teksten schrijven: ze bekijkt een foto en schrijft het bijschrift en de trefwoorden. Ze schrijft en vertaalt ook de tekst van uw berichten, en sorteert de trefwoorden die u hebt getypt. Een AI die schrijft heet een LLM. Ze draait in Ollama, een apart programma dat u installeert."
+
+msgid "Disable all AI"
+msgstr "Alle AI uitschakelen"
+
+msgid "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself."
+msgstr "AI herkent geen gezichten en schrijft niets. U schrijft bijschriften, trefwoorden en berichten zelf."
+
+msgid "Disable LLM"
+msgstr "LLM uitschakelen"
+
+msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
+msgstr "AI herkent gezichten, maar schrijft niets. U schrijft bijschriften, trefwoorden en berichten zelf. Ollama wordt niet gebruikt."
+
+msgid "Enable AI and LLM"
+msgstr "AI en LLM inschakelen"
+
+msgid "AI recognises faces and writes texts. Ollama must be installed."
+msgstr "AI herkent gezichten en schrijft teksten. Ollama moet geïnstalleerd zijn."
+
+msgid "Sharpness, light, the automatic rating and look-alikes work in all three cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay."
+msgstr "Scherpte, licht, de automatische waardering en gelijkende foto’s werken in alle drie de gevallen: ze worden berekend, zonder AI. AI uitschakelen wist niets: namen, bijschriften en trefwoorden blijven."
+
+msgid "Everything runs on this computer, and no photo leaves it, unless you type the address of another computer under Ollama."
+msgstr "Alles draait op deze computer, en geen foto verlaat die, tenzij u onder Ollama het adres van een andere computer typt."
+
+msgid "Ollama"
+msgstr "Ollama"
+
+msgid "The address of the service on this computer that writes descriptions"
+msgstr "Het adres van de dienst op deze computer die beschrijvingen schrijft"
+
+msgid "Address of Ollama"
+msgstr "Adres van Ollama"
+
+msgid "The model that looks at your photos and describes them, among those installed that can see"
+msgstr "Het model dat uw foto’s bekijkt en beschrijft, uit de geïnstalleerde die kunnen zien"
+
+msgid "Ask Ollama again which models it holds"
+msgstr "Ollama opnieuw vragen welke modellen het heeft"
+
+msgid "Model for captions and keywords"
+msgstr "Model voor bijschriften en trefwoorden"
+
+msgid "The model that writes and translates your posts, and sorts keywords, among those installed"
+msgstr "Het model dat uw berichten schrijft en vertaalt, en trefwoorden sorteert, uit de geïnstalleerde"
+
+msgid "Model for posts and translations"
+msgstr "Model voor berichten en vertalingen"
+
+msgid "Texts"
+msgstr "Teksten"
+
+msgid "The language captions are written in, among those the usual models know well"
+msgstr "De taal van de bijschriften, uit de talen die de gebruikelijke modellen goed kennen"
+
+msgid "Language of the captions"
+msgstr "Taal van de bijschriften"
+
+msgid "How different the text is each time you have a post written again"
+msgstr "Hoe anders de tekst is telkens als u een bericht opnieuw laat schrijven"
+
+msgid "plain"
+msgstr "eenvoudig"
+
+msgid "surprising"
+msgstr "verrassend"
+
+msgid "Temperature when a post is written again"
+msgstr "Temperatuur wanneer een bericht opnieuw wordt geschreven"
+
+msgid "The temperature is how freely the model picks its words. Lower: safe and plain texts, that look alike each time; at 0, always the same one. Higher: more varied and surprising texts, but with more mistakes and more things that are not true. 1 is a good start; well above, read the texts twice."
+msgstr "De temperatuur zegt hoe vrij het model zijn woorden kiest. Lager: veilige, eenvoudige teksten, die telkens op elkaar lijken; bij 0 altijd dezelfde. Hoger: meer gevarieerde en verrassende teksten, maar met meer fouten en meer dingen die niet kloppen. 1 is een goed begin; ver daarboven leest u de teksten twee keer."
+
+msgid "Captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds."
+msgstr "Bijschriften en trefwoorden worden geschreven als u boven de foto’s op Analyseren drukt (toets A), en alleen waar ze leeg zijn. Wat u hebt getypt wordt nooit vervangen. Vraagt u ze opnieuw, dan wordt alleen vervangen wat AI schreef. Een foto duurt enkele seconden tot tientallen seconden."
+
+msgid "Install Ollama and a model that sees pictures"
+msgstr "Ollama installeren en een model dat beelden ziet"
+
+msgid "Install"
+msgstr "Installeren"
 
 msgid "Remove the finished tasks from this list"
 msgstr "De voltooide taken uit deze lijst verwijderen"
@@ -2299,6 +2614,36 @@ msgstr "Italiaans"
 
 msgid "Dutch"
 msgstr "Nederlands"
+
+msgid "Same as the captions"
+msgstr "Die van de bijschriften"
+
+msgid "Catalan"
+msgstr "Catalaans"
+
+msgid "Chinese"
+msgstr "Chinees"
+
+msgid "Indonesian"
+msgstr "Indonesisch"
+
+msgid "Japanese"
+msgstr "Japans"
+
+msgid "Portuguese"
+msgstr "Portugees"
+
+msgid "Russian"
+msgstr "Russisch"
+
+msgid "Swedish"
+msgstr "Zweeds"
+
+msgid "Thai"
+msgstr "Thais"
+
+msgid "Vietnamese"
+msgstr "Vietnamees"
 
 msgid "No active working drive"
 msgstr "Geen actieve werkschijf"
@@ -2422,6 +2767,15 @@ msgstr "Selecteer de foto’s om te delen"
 
 msgid "This album has no photo to share"
 msgstr "Dit album heeft geen foto om te delen"
+
+msgid "Asking the server…"
+msgstr "De server wordt gevraagd…"
+
+msgid "Say yes in your browser: rangée is then connected by itself."
+msgstr "Geef toestemming in uw browser: rangée verbindt dan vanzelf."
+
+msgid "Not connected: the server was told no."
+msgstr "Niet verbonden: op de server is geweigerd."
 
 msgid "Give the address of Immich first"
 msgstr "Geef eerst het adres van Immich op"
@@ -2654,8 +3008,14 @@ msgstr "Er is hier geen foto om te analyseren"
 msgid "These photos will be analysed after those being analysed now"
 msgstr "Deze foto’s worden geanalyseerd na de foto’s die nu bezig zijn"
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr "Nog geen model beschrijft foto’s: kies er een in de instellingen, onder Beschrijvingen"
+msgid "A post holds a few photos: select {} at most"
+msgstr "Een bericht bevat enkele foto’s: selecteer er hoogstens {}"
+
+msgid "Photos are being shared already: see the Tasks, where that can be stopped"
+msgstr "Er worden al foto’s gedeeld: zie de Taken, waar dat kan worden gestopt"
+
+msgid "Sharing on Pixelfed"
+msgstr "Delen op Pixelfed"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Er is nog geen Immich-server opgegeven: geef het adres en een sleutel op in de instellingen, onder Delen"
@@ -2675,11 +3035,8 @@ msgstr "Ook de raw-bestanden verzenden, gestapeld onder de afbeelding"
 msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr "Elk raw-bestand wordt verzonden met zijn afbeelding, die de getoonde blijft"
 
-msgid "Photos are being shared already: see the Tasks, where that can be stopped"
-msgstr "Er worden al foto’s gedeeld: zie de Taken, waar dat kan worden gestopt"
-
-msgid "Ollama holds no model that can look at a picture."
-msgstr "Ollama heeft geen model dat een afbeelding kan bekijken."
+msgid "{} is not installed. Type this in a terminal, then press the button beside the list:"
+msgstr "{} is niet geïnstalleerd. Typ dit in een terminal en druk dan op de knop naast de lijst:"
 
 msgid "Ollama does not answer at this address"
 msgstr "Ollama antwoordt niet op dit adres"
@@ -2701,9 +3058,6 @@ msgstr "Bestand"
 
 msgid "Other EXIF fields"
 msgstr "Andere EXIF-velden"
-
-msgid "Place"
-msgstr "Plaats"
 
 msgid "Not analysed"
 msgstr "Niet geanalyseerd"
@@ -3387,6 +3741,21 @@ msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] "{} foto naar een album verplaatsen"
 msgstr[1] "{} foto’s naar een album verplaatsen"
+
+msgid "Your server takes {} photo in a post: select fewer."
+msgid_plural "Your server takes {} photos in a post: select fewer."
+msgstr[0] "Uw server neemt {} foto per bericht aan: selecteer er minder."
+msgstr[1] "Uw server neemt {} foto’s per bericht aan: selecteer er minder."
+
+msgid "Share {} photo on Pixelfed"
+msgid_plural "Share {} photos on Pixelfed"
+msgstr[0] "{} foto op Pixelfed delen"
+msgstr[1] "{} foto’s op Pixelfed delen"
+
+msgid "{} of these photos is on Pixelfed already."
+msgid_plural "{} of these photos are on Pixelfed already."
+msgstr[0] "{} van deze foto’s staat al op Pixelfed."
+msgstr[1] "{} van deze foto’s staan al op Pixelfed."
 
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"

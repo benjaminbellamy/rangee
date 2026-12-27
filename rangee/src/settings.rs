@@ -43,12 +43,18 @@ const DESCRIBE_LANGUAGE: &str = "describe-language";
 const DESCRIBE_BY_ITSELF: &str = "describe-by-itself";
 const MEASURE_AT_IMPORT: &str = "measure-at-import";
 const PEOPLE_AT_IMPORT: &str = "people-at-import";
+const POST_MODEL: &str = "post-model";
+const POST_LANGUAGE: &str = "post-language";
 const LAST_ALBUM: &str = "last-album";
+const PIXELFED_ADDRESS: &str = "pixelfed-address";
+const PIXELFED_ACCOUNT: &str = "pixelfed-account";
+const POST_SEEN_BY: &str = "post-seen-by";
+const POST_CAMERA: &str = "post-camera";
+const AI: &str = "ai";
+const REWRITE_TEMPERATURE: &str = "rewrite-temperature";
 const IMMICH_ADDRESS: &str = "immich-address";
 const IMMICH_KEY_SAVED: &str = "immich-key-saved";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
-/// The language models write in until the user names another.
-const USUAL_DESCRIBE_LANGUAGE: &str = "English";
 
 /// What rangée tells with a sound, for who is not looking at it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -94,6 +100,63 @@ pub const MAX_BORROW_MINUTES: u32 = 24 * 60;
 /// The first of each list is the default: follow the system.
 pub const THEMES: [&str; 3] = ["auto", "dark", "light"];
 pub const LANGUAGES: [&str; 7] = ["auto", "en", "fr", "de", "es", "it", "nl"];
+/// The languages captions and posts may be in; "auto" is that of the captions,
+/// for a post. The usual models were tried in 36 languages: in the others
+/// they make words up, mix languages or break the grammar.
+pub const TEXT_LANGUAGES: [&str; 16] = [
+    "auto", "en", "fr", "de", "es", "it", "nl", "ca", "zh", "id", "ja", "pt", "ru", "sv", "th",
+    "vi",
+];
+/// The English names of [`TEXT_LANGUAGES`], which models are told; "auto" has
+/// none.
+pub const IN_ENGLISH: [&str; TEXT_LANGUAGES.len()] = [
+    "",
+    "English",
+    "French",
+    "German",
+    "Spanish",
+    "Italian",
+    "Dutch",
+    "Catalan",
+    "Chinese",
+    "Indonesian",
+    "Japanese",
+    "Portuguese",
+    "Russian",
+    "Swedish",
+    "Thai",
+    "Vietnamese",
+];
+
+/// The languages of a post, chosen in the settings, and of the captions, by
+/// its English name: the code of the language the post is in, and the
+/// English name to translate the captions to when they are in another.
+fn language_of_post(chosen: &str, captions: &str) -> (&'static str, Option<&'static str>) {
+    let is_theirs = |name: &str| name.eq_ignore_ascii_case(captions.trim());
+    let place = match TEXT_LANGUAGES.iter().position(|code| *code == chosen) {
+        Some(at) if at > 0 => at,
+        // As the captions; the keywords have no other language than these.
+        _ => IN_ENGLISH
+            .iter()
+            .position(|name| !name.is_empty() && is_theirs(name))
+            .unwrap_or(1),
+    };
+    let translated = chosen == TEXT_LANGUAGES[place] && !is_theirs(IN_ENGLISH[place]);
+    (
+        TEXT_LANGUAGES[place],
+        translated.then_some(IN_ENGLISH[place]),
+    )
+}
+
+/// The language captions are in, by its English name. It could be typed once:
+/// one that is not in the list is no longer asked for.
+fn caption_language(saved: Option<&str>) -> &'static str {
+    IN_ENGLISH[1..]
+        .iter()
+        .find(|name| saved.is_some_and(|saved| name.eq_ignore_ascii_case(saved.trim())))
+        .unwrap_or(&IN_ENGLISH[1])
+}
+
 /// What is done with what the XMP file of other software, such as
 /// darktable's, says of a photo: fill what the photo does not have, let
 /// the latest file win, or only show it.
@@ -212,6 +275,53 @@ impl ShownQuality {
         }
     }
 }
+
+/// Which models rangée may ask.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Ai {
+    Off,
+    /// Those it holds itself, which find faces.
+    BuiltIn,
+    /// Those of Ollama too, which write.
+    #[default]
+    All,
+}
+
+impl Ai {
+    pub const ALL: [Ai; 3] = [Ai::Off, Ai::BuiltIn, Ai::All];
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Ai::Off => "off",
+            Ai::BuiltIn => "built-in",
+            Ai::All => "all",
+        }
+    }
+
+    /// Whether a job can be done: measuring asks no model.
+    pub fn does(self, job: Job) -> bool {
+        match job {
+            Job::Measure => true,
+            Job::People => self != Ai::Off,
+            Job::Describe => self == Ai::All,
+        }
+    }
+
+    /// Whether models may write.
+    pub fn writes(self) -> bool {
+        self == Ai::All
+    }
+}
+
+/// The models asked until the user chooses others: small enough for most
+/// computers, and the best of those tried at each.
+pub const USUAL_DESCRIBE_MODEL: &str = "qwen3-vl:4b-instruct";
+pub const USUAL_POST_MODEL: &str = "qwen3.5:4b";
+/// Tried on posts: under it texts come back nearly the same, well over it
+/// they have mistakes.
+pub const USUAL_REWRITE_TEMPERATURE: f64 = 1.0;
+/// The highest Ollama models are of any use at.
+pub const HIGHEST_TEMPERATURE: f64 = 2.0;
 
 pub struct Settings {
     file: glib::KeyFile,
@@ -629,12 +739,43 @@ impl Settings {
         self.save()
     }
 
-    /// The model asked to describe photos; empty until one is chosen.
-    pub fn describe_model(&self) -> String {
-        self.file
-            .string(GROUP, DESCRIBE_MODEL)
-            .map(|model| model.trim().to_string())
+    pub fn ai(&self) -> Ai {
+        // Absent until the user chooses: all of it, asked for by the user
+        // each time.
+        let written = self.file.string(GROUP, AI).ok();
+        Ai::ALL
+            .into_iter()
+            .find(|ai| Some(ai.as_str()) == written.as_deref())
             .unwrap_or_default()
+    }
+
+    pub fn set_ai(&self, ai: Ai) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, AI, ai.as_str());
+        self.save()
+    }
+
+    /// How freely a model writes a text again: the higher, the more the
+    /// texts differ.
+    pub fn rewrite_temperature(&self) -> f64 {
+        self.file
+            .double(GROUP, REWRITE_TEMPERATURE)
+            .ok()
+            .filter(|temperature| (0.0..=HIGHEST_TEMPERATURE).contains(temperature))
+            .unwrap_or(USUAL_REWRITE_TEMPERATURE)
+    }
+
+    pub fn set_rewrite_temperature(&self, temperature: f64) -> Result<(), glib::Error> {
+        self.file
+            .set_double(GROUP, REWRITE_TEMPERATURE, temperature);
+        self.save()
+    }
+
+    /// The model asked to describe photos.
+    pub fn describe_model(&self) -> String {
+        text_or(
+            self.file.string(GROUP, DESCRIBE_MODEL).ok().as_deref(),
+            USUAL_DESCRIBE_MODEL,
+        )
     }
 
     pub fn set_describe_model(&self, model: &str) -> Result<(), glib::Error> {
@@ -642,12 +783,9 @@ impl Settings {
         self.save()
     }
 
-    /// The language models are asked to write in, by its English name.
-    pub fn describe_language(&self) -> String {
-        text_or(
-            self.file.string(GROUP, DESCRIBE_LANGUAGE).ok().as_deref(),
-            USUAL_DESCRIBE_LANGUAGE,
-        )
+    /// The language captions are asked in, one of [`IN_ENGLISH`].
+    pub fn describe_language(&self) -> &'static str {
+        caption_language(self.file.string(GROUP, DESCRIBE_LANGUAGE).ok().as_deref())
     }
 
     pub fn set_describe_language(&self, language: &str) -> Result<(), glib::Error> {
@@ -668,6 +806,74 @@ impl Settings {
     pub fn set_at_import(&self, job: Job, ticked: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, at_import_key(job), ticked);
         self.save()
+    }
+
+    /// The Pixelfed account that is connected: the address of its server
+    /// and its name, both empty when there is none.
+    pub fn pixelfed_account(&self) -> (String, String) {
+        let kept = |key| text_or(self.file.string(GROUP, key).ok().as_deref(), "");
+        (kept(PIXELFED_ADDRESS), kept(PIXELFED_ACCOUNT))
+    }
+
+    pub fn set_pixelfed_account(&self, address: &str, name: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, PIXELFED_ADDRESS, address);
+        self.file.set_string(GROUP, PIXELFED_ACCOUNT, name);
+        self.save()
+    }
+
+    /// Who sees a post, by its place in the list, and whether its copies
+    /// tell the camera, as last chosen. At first the fewest people, the last
+    /// of the list, and yes.
+    pub fn post_choices(&self) -> (usize, bool) {
+        let seen_by = self.file.integer(GROUP, POST_SEEN_BY).unwrap_or(2);
+        (
+            usize::try_from(seen_by).unwrap_or(2),
+            self.file.boolean(GROUP, POST_CAMERA).unwrap_or(true),
+        )
+    }
+
+    pub fn set_post_choices(&self, seen_by: usize, camera: bool) -> Result<(), glib::Error> {
+        self.file.set_integer(GROUP, POST_SEEN_BY, seen_by as i32);
+        self.file.set_boolean(GROUP, POST_CAMERA, camera);
+        self.save()
+    }
+
+    /// The language of posts, one of [`TEXT_LANGUAGES`]: that of the captions
+    /// when it is "auto".
+    pub fn post_language(&self) -> &'static str {
+        known(
+            self.file.string(GROUP, POST_LANGUAGE).ok().as_deref(),
+            &TEXT_LANGUAGES,
+        )
+    }
+
+    pub fn set_post_language(&self, language: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, POST_LANGUAGE, language);
+        self.save()
+    }
+
+    /// The model that writes: posts, translations, and where keywords go.
+    pub fn post_model(&self) -> String {
+        text_or(
+            self.file.string(GROUP, POST_MODEL).ok().as_deref(),
+            USUAL_POST_MODEL,
+        )
+    }
+
+    pub fn set_post_model(&self, model: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, POST_MODEL, model);
+        self.save()
+    }
+
+    /// The code of the language a post is in, and the English name of the
+    /// one to translate the captions to, if they are in another.
+    pub fn language_of_post(&self) -> (&'static str, Option<&'static str>) {
+        self.language_of_post_in(self.post_language())
+    }
+
+    /// The same for a post in another of [`TEXT_LANGUAGES`] than usual.
+    pub fn language_of_post_in(&self, chosen: &str) -> (&'static str, Option<&'static str>) {
+        language_of_post(chosen, self.describe_language())
     }
 
     /// Where the Immich server photos are published to answers; empty
@@ -888,6 +1094,37 @@ fn text_or(held: Option<&str>, usual: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_post_is_translated_only_when_its_language_is_not_that_of_the_captions() {
+        assert_eq!(language_of_post("auto", "English"), ("en", None));
+        assert_eq!(language_of_post("auto", "french "), ("fr", None));
+        assert_eq!(language_of_post("auto", "Portuguese"), ("pt", None));
+        assert_eq!(language_of_post("fr", "French"), ("fr", None));
+        assert_eq!(language_of_post("fr", "English"), ("fr", Some("French")));
+        assert_eq!(
+            language_of_post("en", "Portuguese"),
+            ("en", Some("English"))
+        );
+    }
+
+    #[test]
+    fn a_language_the_models_do_not_know_well_is_not_asked_for() {
+        assert_eq!(caption_language(None), "English");
+        assert_eq!(caption_language(Some("french ")), "French");
+        assert_eq!(caption_language(Some("Breton")), "English");
+        assert_eq!(caption_language(Some("")), "English");
+    }
+
+    #[test]
+    fn without_ai_photos_are_still_measured() {
+        let done = |ai: Ai| Job::ALL.map(|job| ai.does(job));
+        // Measuring, finding people, describing.
+        assert_eq!(done(Ai::Off), [true, false, false]);
+        assert_eq!(done(Ai::BuiltIn), [true, true, false]);
+        assert_eq!(done(Ai::All), [true, true, true]);
+        assert!(!Ai::BuiltIn.writes() && Ai::All.writes());
+    }
 
     #[test]
     fn a_setting_left_empty_means_its_usual_value() {

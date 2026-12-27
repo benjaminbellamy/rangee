@@ -533,6 +533,246 @@ msgstr ""
 msgid "Cameras"
 msgstr ""
 
+msgid "The address of the Pixelfed server your account is on, such as https://pixelfed.social"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "Open your server in the browser, where you say yes to rangée"
+msgstr ""
+
+msgid "Disconnect"
+msgstr ""
+
+msgid "Remove the key of this account from the keyring of the system"
+msgstr ""
+
+msgid "Connected as {}"
+msgstr ""
+
+msgid "Connect your account to share photos on it."
+msgstr ""
+
+msgid "Focal, mm"
+msgstr ""
+
+msgid "Aperture, f/"
+msgstr ""
+
+msgid "Speed, s"
+msgstr ""
+
+msgid "ISO"
+msgstr ""
+
+msgid "Exposure, EV"
+msgstr ""
+
+msgid "Edited with"
+msgstr ""
+
+msgid "{}: shown with the photo; leave it empty to tell nothing"
+msgstr ""
+
+msgid "Not said"
+msgstr ""
+
+msgid "Fired"
+msgstr ""
+
+msgid "Did not fire"
+msgstr ""
+
+msgid "Whether the flash fired"
+msgstr ""
+
+msgid "Flash"
+msgstr ""
+
+msgid "The text is too long: your server takes {} letters, hashtags included."
+msgstr ""
+
+msgid "The description of {photo} is too long: your server takes {} letters."
+msgstr ""
+
+msgid "The warning is too long: your server takes {} letters."
+msgstr ""
+
+msgid "Your server does not take what is written for {photo} under “{}”."
+msgstr ""
+
+msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when, nor who."
+msgstr ""
+
+msgid "The text of the post"
+msgstr ""
+
+msgid "Go back to the text as it was before, as many times as you want (Ctrl+Z)"
+msgstr ""
+
+msgid "The next of the texts already written; after the last one, the model writes another"
+msgstr ""
+
+msgid "No model can write: it needs photos with a caption, and “Enable AI and LLM” in the settings, under AI"
+msgstr ""
+
+msgid "Stop: do not wait for the model, and keep the texts as they are"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Everyone"
+msgstr ""
+
+msgid "Anyone with the link"
+msgstr ""
+
+msgid "Followers only"
+msgstr ""
+
+msgid "Who can see the post"
+msgstr ""
+
+msgid "Shown to all, also in the public lists of the server."
+msgstr ""
+
+msgid "Not private: whoever has the link sees it, even without an account. It is only left out of public lists."
+msgstr ""
+
+msgid "Only for the people who follow you."
+msgstr ""
+
+msgid "Tell the camera and its settings"
+msgstr ""
+
+msgid "Show under each photo what is written here of its camera; empty fields tell nothing"
+msgstr ""
+
+msgid "A town"
+msgstr ""
+
+msgid "Type a town and press Enter: your server lists the places of that name"
+msgstr ""
+
+msgid "Ask your server for the places of that name"
+msgstr ""
+
+msgid "No place"
+msgstr ""
+
+msgid "The place shown with the post"
+msgstr ""
+
+msgid "Only on {}"
+msgstr ""
+
+msgid "People on other servers cannot see it, answer it or share it"
+msgstr ""
+
+msgid "The language of the post: choose another and the texts are written again in it"
+msgstr ""
+
+msgid "As set in your account"
+msgstr ""
+
+msgid "Nobody"
+msgstr ""
+
+msgid "Who can show your post inside one of theirs"
+msgstr ""
+
+msgid "Sensitive content"
+msgstr ""
+
+msgid "Hide the photos behind a warning until people press it"
+msgstr ""
+
+msgid "Why, if you want to say"
+msgstr ""
+
+msgid "The warning shown over the photos"
+msgstr ""
+
+msgid "Allow comments"
+msgstr ""
+
+msgid "People can comment on the post"
+msgstr ""
+
+msgid "Protect comments"
+msgstr ""
+
+msgid "Only the comments you let in are shown. Not for a post to followers only"
+msgstr ""
+
+msgid "Asking your server what it takes…"
+msgstr ""
+
+msgid "Place"
+msgstr ""
+
+msgid "The post"
+msgstr ""
+
+msgid "Who can see it"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Who can quote it"
+msgstr ""
+
+msgid "Share"
+msgstr ""
+
+msgid "description for blind people"
+msgstr ""
+
+msgid "What the photo shows, read aloud to those who cannot see it"
+msgstr ""
+
+msgid "Show this photo earlier"
+msgstr ""
+
+msgid "Show this photo later"
+msgstr ""
+
+msgid "Add this hashtag at the end of the text"
+msgstr ""
+
+msgid "Your server knows no place of that name."
+msgstr ""
+
+msgid "Your server did not find places: {}"
+msgstr ""
+
+msgid "Several places have that name: choose one."
+msgstr ""
+
+msgid "Your server is an older one: it cannot do what is grey here."
+msgstr ""
+
+msgid "Your server does not show cameras."
+msgstr ""
+
+msgid "A model writes the texts…"
+msgstr ""
+
+msgid "Written by a model: read the texts before you share."
+msgstr ""
+
+msgid "The model wrote nothing, the texts are as they were: {}"
+msgstr ""
+
+msgid "Stopped: the texts are as they were."
+msgstr ""
+
+msgid "{} letters of {most}"
+msgstr ""
+
 msgid "Home"
 msgstr ""
 
@@ -899,6 +1139,9 @@ msgstr ""
 msgid "Quality, look-alikes and people"
 msgstr ""
 
+msgid "Quality and look-alikes"
+msgstr ""
+
 msgid "Describing"
 msgstr ""
 
@@ -917,19 +1160,34 @@ msgstr ""
 msgid "Sorting the keywords"
 msgstr ""
 
+msgid "Your account is connected. You can close this page and go back to rangée."
+msgstr ""
+
+msgid "Your account is not connected. Go back to rangée to try again."
+msgstr ""
+
+msgid "The key could not be saved"
+msgstr ""
+
+msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
+msgstr ""
+
+msgid "The keyring does not answer"
+msgstr ""
+
+msgid "Shared on Pixelfed"
+msgstr ""
+
+msgid "Photos not shared"
+msgstr ""
+
 msgid "The key is forgotten"
 msgstr ""
 
 msgid "The key is saved in the keyring of this computer"
 msgstr ""
 
-msgid "The key could not be saved"
-msgstr ""
-
 msgid "No key of Immich is saved: give one in the settings, under Sharing"
-msgstr ""
-
-msgid "The keyring does not answer"
 msgstr ""
 
 msgid "the key is accepted"
@@ -951,9 +1209,6 @@ msgid "already there"
 msgstr ""
 
 msgid "not taken (see the Log)"
-msgstr ""
-
-msgid "Photos not shared"
 msgstr ""
 
 msgid "The import to resume could not be read again"
@@ -1217,9 +1472,6 @@ msgstr ""
 msgid "Hide what is under this line"
 msgstr ""
 
-msgid "Quality and look-alikes"
-msgstr ""
-
 msgid "Find people"
 msgstr ""
 
@@ -1259,7 +1511,7 @@ msgstr ""
 msgid "On Wikimedia Commons"
 msgstr ""
 
-msgid "On Pixelfed"
+msgid "On Pixelfed…"
 msgstr ""
 
 msgid "Album by a link"
@@ -1592,9 +1844,6 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
-msgid "Fired"
-msgstr ""
-
 msgid "Not fired"
 msgstr ""
 
@@ -1607,13 +1856,7 @@ msgstr ""
 msgid "Exposure time"
 msgstr ""
 
-msgid "ISO"
-msgstr ""
-
 msgid "Exposure correction"
-msgstr ""
-
-msgid "Flash"
 msgstr ""
 
 msgid "Picture size"
@@ -1701,9 +1944,6 @@ msgid "Open with"
 msgstr ""
 
 msgid "Compare"
-msgstr ""
-
-msgid "Share"
 msgstr ""
 
 msgid "Move to an album…"
@@ -1850,9 +2090,6 @@ msgstr ""
 msgid "Icons"
 msgstr ""
 
-msgid "Text"
-msgstr ""
-
 msgid "Theme"
 msgstr ""
 
@@ -1863,9 +2100,6 @@ msgid "Buttons"
 msgstr ""
 
 msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar always both"
-msgstr ""
-
-msgid "Language"
 msgstr ""
 
 msgid "The language rangée speaks, from its next start"
@@ -2051,37 +2285,10 @@ msgstr ""
 msgid "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
 msgstr ""
 
-msgid "The address of the service on this computer that writes descriptions"
-msgstr ""
-
-msgid "Address of Ollama"
-msgstr ""
-
-msgid "The model that writes the descriptions, among those installed"
-msgstr ""
-
-msgid "Ask Ollama again which models it holds"
-msgstr ""
-
-msgid "Model that describes photos"
-msgstr ""
-
-msgid "The language captions are written in"
-msgstr ""
-
-msgid "Language to write in, by its English name"
-msgstr ""
-
-msgid "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
-msgstr ""
-
-msgid "Install Ollama and a model that sees pictures"
-msgstr ""
-
-msgid "Install"
-msgstr ""
-
 msgid "Sharing"
+msgstr ""
+
+msgid "Immich"
 msgstr ""
 
 msgid "The address of your Immich server"
@@ -2117,16 +2324,28 @@ msgstr ""
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
 msgstr ""
 
+msgid "Pixelfed"
+msgstr ""
+
+msgid "Address of your Pixelfed server"
+msgstr ""
+
+msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr ""
+
+msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgstr ""
+
+msgid "Language of your posts"
+msgstr ""
+
+msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr ""
+
 msgid "Other places"
 msgstr ""
 
 msgid "Wikimedia Commons"
-msgstr ""
-
-msgid "Connect"
-msgstr ""
-
-msgid "Pixelfed"
 msgstr ""
 
 msgid "An album behind a link"
@@ -2175,6 +2394,102 @@ msgid "Let an AI assistant drive rangée (MCP)"
 msgstr ""
 
 msgid "Allow"
+msgstr ""
+
+msgid "AI"
+msgstr ""
+
+msgid "What AI may do"
+msgstr ""
+
+msgid "AI does two things in rangée. You choose which ones it may do."
+msgstr ""
+
+msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
+msgstr ""
+
+msgid "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, and sorts the keywords you typed. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install."
+msgstr ""
+
+msgid "Disable all AI"
+msgstr ""
+
+msgid "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself."
+msgstr ""
+
+msgid "Disable LLM"
+msgstr ""
+
+msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
+msgstr ""
+
+msgid "Enable AI and LLM"
+msgstr ""
+
+msgid "AI recognises faces and writes texts. Ollama must be installed."
+msgstr ""
+
+msgid "Sharpness, light, the automatic rating and look-alikes work in all three cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay."
+msgstr ""
+
+msgid "Everything runs on this computer, and no photo leaves it, unless you type the address of another computer under Ollama."
+msgstr ""
+
+msgid "Ollama"
+msgstr ""
+
+msgid "The address of the service on this computer that writes descriptions"
+msgstr ""
+
+msgid "Address of Ollama"
+msgstr ""
+
+msgid "The model that looks at your photos and describes them, among those installed that can see"
+msgstr ""
+
+msgid "Ask Ollama again which models it holds"
+msgstr ""
+
+msgid "Model for captions and keywords"
+msgstr ""
+
+msgid "The model that writes and translates your posts, and sorts keywords, among those installed"
+msgstr ""
+
+msgid "Model for posts and translations"
+msgstr ""
+
+msgid "Texts"
+msgstr ""
+
+msgid "The language captions are written in, among those the usual models know well"
+msgstr ""
+
+msgid "Language of the captions"
+msgstr ""
+
+msgid "How different the text is each time you have a post written again"
+msgstr ""
+
+msgid "plain"
+msgstr ""
+
+msgid "surprising"
+msgstr ""
+
+msgid "Temperature when a post is written again"
+msgstr ""
+
+msgid "The temperature is how freely the model picks its words. Lower: safe and plain texts, that look alike each time; at 0, always the same one. Higher: more varied and surprising texts, but with more mistakes and more things that are not true. 1 is a good start; well above, read the texts twice."
+msgstr ""
+
+msgid "Captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds."
+msgstr ""
+
+msgid "Install Ollama and a model that sees pictures"
+msgstr ""
+
+msgid "Install"
 msgstr ""
 
 msgid "Remove the finished tasks from this list"
@@ -2292,6 +2607,36 @@ msgid "Italian"
 msgstr ""
 
 msgid "Dutch"
+msgstr ""
+
+msgid "Same as the captions"
+msgstr ""
+
+msgid "Catalan"
+msgstr ""
+
+msgid "Chinese"
+msgstr ""
+
+msgid "Indonesian"
+msgstr ""
+
+msgid "Japanese"
+msgstr ""
+
+msgid "Portuguese"
+msgstr ""
+
+msgid "Russian"
+msgstr ""
+
+msgid "Swedish"
+msgstr ""
+
+msgid "Thai"
+msgstr ""
+
+msgid "Vietnamese"
 msgstr ""
 
 msgid "No active working drive"
@@ -2415,6 +2760,15 @@ msgid "Select the photos to share"
 msgstr ""
 
 msgid "This album has no photo to share"
+msgstr ""
+
+msgid "Asking the server…"
+msgstr ""
+
+msgid "Say yes in your browser: rangée is then connected by itself."
+msgstr ""
+
+msgid "Not connected: the server was told no."
 msgstr ""
 
 msgid "Give the address of Immich first"
@@ -2648,7 +3002,13 @@ msgstr ""
 msgid "These photos will be analysed after those being analysed now"
 msgstr ""
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
+msgid "A post holds a few photos: select {} at most"
+msgstr ""
+
+msgid "Photos are being shared already: see the Tasks, where that can be stopped"
+msgstr ""
+
+msgid "Sharing on Pixelfed"
 msgstr ""
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
@@ -2669,10 +3029,7 @@ msgstr ""
 msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr ""
 
-msgid "Photos are being shared already: see the Tasks, where that can be stopped"
-msgstr ""
-
-msgid "Ollama holds no model that can look at a picture."
+msgid "{} is not installed. Type this in a terminal, then press the button beside the list:"
 msgstr ""
 
 msgid "Ollama does not answer at this address"
@@ -2694,9 +3051,6 @@ msgid "File"
 msgstr ""
 
 msgid "Other EXIF fields"
-msgstr ""
-
-msgid "Place"
 msgstr ""
 
 msgid "Not analysed"
@@ -3379,6 +3733,21 @@ msgstr[1] ""
 
 msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Your server takes {} photo in a post: select fewer."
+msgid_plural "Your server takes {} photos in a post: select fewer."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Share {} photo on Pixelfed"
+msgid_plural "Share {} photos on Pixelfed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} of these photos is on Pixelfed already."
+msgid_plural "{} of these photos are on Pixelfed already."
 msgstr[0] ""
 msgstr[1] ""
 

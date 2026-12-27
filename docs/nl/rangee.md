@@ -21,6 +21,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Zoeken](#zoeken)
 - [Andere software](#andere-software)
 - [Delen op Immich](#delen-op-immich)
+- [Delen op Pixelfed](#delen-op-pixelfed)
 - [Verifiëren, en de gezondheid van schijven](#verifiëren-en-de-gezondheid-van-schijven)
 - [Hoe foto’s op de schijf worden opgeborgen](#hoe-fotos-op-de-schijf-worden-opgeborgen)
 - [Privacy en het netwerk](#privacy-en-het-netwerk)
@@ -109,7 +110,7 @@ rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
    Geef de personen een naam.
 7. Ontwikkel de raw-bestanden in darktable of een ander programma; rangée
    toont de bewerkte kopie.
-8. Deel de gekozen foto’s op uw Immich-server.
+8. Deel de gekozen foto’s op uw Immich-server, of op Pixelfed.
 9. Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en
    met zijn controlesom vergeleken.
 
@@ -609,7 +610,7 @@ ervan; het pijltje opent die.
 
 - rangée kent de plaats van de 11.000 woorden die het kan geven en deelt ze
   vanzelf in, zonder model. De andere trefwoorden, zoals namen die u typt,
-  worden ingedeeld door het model dat foto’s beschrijft, alleen op basis van
+  worden ingedeeld door het model dat teksten schrijft, alleen op basis van
   de woorden; zonder model blijven ze in Niet ingedeeld.
 - Om een trefwoord te verplaatsen, sleept u het naar een tak of een groep,
   of klikt u er met rechts op en kiest u **Verplaatsen naar…**, waar u ook
@@ -755,6 +756,52 @@ modellen van Ollama die een afbeelding kunnen bekijken.
   Een woord zonder vertaling wordt in het Engels getoond.
 - Het rechterpaneel noemt het model dat een tekst heeft geschreven. Een
   tekst die u hebt gewijzigd, is vanaf dan van u.
+
+### Kiezen wat AI doet
+
+AI doet twee dingen in rangée. U kiest welke.
+
+- **Gezichten herkennen**: ze vindt de gezichten in uw foto’s, groepeert de
+  foto’s van dezelfde persoon, en ziet een glimlach en open ogen. Dit hoort
+  bij rangée: er is niets te installeren.
+- **Teksten schrijven**: ze bekijkt een foto en schrijft het bijschrift en
+  de trefwoorden. Ze schrijft en vertaalt ook de tekst van uw berichten, en
+  sorteert de trefwoorden die u hebt getypt. Een AI die schrijft heet een
+  LLM. Ze draait in Ollama, een apart programma dat u installeert.
+
+De instellingen bieden onder AI drie keuzes:
+
+- **Alle AI uitschakelen**: AI herkent geen gezichten en schrijft niets. U
+  schrijft bijschriften, trefwoorden en berichten zelf.
+- **LLM uitschakelen**: AI herkent gezichten, maar schrijft niets. U
+  schrijft bijschriften, trefwoorden en berichten zelf. Ollama wordt niet
+  gebruikt.
+- **AI en LLM inschakelen**: AI herkent gezichten en schrijft teksten.
+  Ollama moet geïnstalleerd zijn.
+
+Scherpte, licht, de automatische waardering en gelijkende foto’s werken in
+alle drie de gevallen: ze worden berekend, zonder AI. AI uitschakelen wist
+niets: namen, bijschriften en trefwoorden blijven.
+
+Alles draait op deze computer, en geen foto verlaat die, tenzij u onder
+Ollama het adres van een andere computer typt.
+
+Er worden twee modellen van Ollama gebruikt: een dat foto’s bekijkt (eerst
+`qwen3-vl:4b-instruct`) en een dat teksten schrijft (eerst `qwen3.5:4b`). Is
+er een niet geïnstalleerd, dan tonen de instellingen de opdracht daarvoor.
+
+Bijschriften kunnen in 15 talen zijn: Engels, Frans, Duits, Spaans,
+Italiaans, Nederlands, Catalaans, Chinees, Indonesisch, Japans, Portugees,
+Russisch, Zweeds, Thais en Vietnamees. De twee modellen zijn in 36 talen
+geprobeerd, en deze schrijven ze goed genoeg. Ze maken nog steeds fouten:
+lees wat ze schrijven. Berichten kunnen in dezelfde talen zijn. Hashtags
+worden alleen in de eerste zes vertaald, en zijn in de andere in het Engels.
+
+De **temperatuur** zegt hoe vrij het model zijn woorden kiest als u een
+andere tekst vraagt. Lager: veilige, eenvoudige teksten, die telkens op
+elkaar lijken; bij 0 altijd dezelfde. Hoger: meer gevarieerde en verrassende
+teksten, maar met meer fouten en meer dingen die niet kloppen. 1 is een goed
+begin.
 
 ### Vragen, opnieuw doen, wissen
 
@@ -938,6 +985,74 @@ verzonden, wordt niet opnieuw verzonden; een foto die aan de ene kant is
 verwijderd, wordt aan de andere kant niet verwijderd. Dit is alleen
 gecontroleerd met een vervangende server, nog niet met een echte
 Immich-server.
+
+## Delen op Pixelfed
+
+rangée kan enkele foto’s delen in een bericht op
+[Pixelfed](https://pixelfed.org/), waar mensen elkaars foto’s volgen. Er
+wordt geen foto en geen tekst verstuurd zolang u niet op Delen drukt en
+bevestigt. Alleen de naam van de plaats gaat weg als het venster opent, om
+die op uw server te zoeken.
+
+### Uw account verbinden
+
+Typ in de instellingen, onder Delen, het adres van uw Pixelfed-server, zoals
+`https://pixelfed.social`, en druk op **Verbinden**. Uw browser opent die
+server. Geef daar toestemming: rangée verbindt dan vanzelf. rangée ziet uw
+wachtwoord nooit. De sleutel die de server geeft, blijft in de sleutelbos
+van de computer. **Verbinding verbreken** haalt hem eruit.
+
+### Foto’s delen in een bericht
+
+Selecteer foto’s, dan **Delen**, **Op Pixelfed…**. Een venster vraagt:
+
+- De tekst. Een model schrijft een korte uit de bijschriften van de foto’s
+  en de naam van hun album. Zonder model zijn het hun titels en
+  bijschriften. Uw trefwoorden volgen als hashtags: haal het vinkje weg bij
+  die u niet wilt.
+- Een beschrijving van elke foto, voor blinde mensen. Die begint met het
+  bijschrift. De pijlen veranderen de volgorde van de foto’s.
+- Waarmee elke foto is gemaakt: camera, lens, brandpunt, diafragma, tijd,
+  ISO, belichting, flits en de software van de bewerking. Het wordt uit het
+  bestand ingevuld. Verander of leeg wat u wilt, of haal het vinkje weg bij
+  **De camera en de instellingen vermelden**.
+- De plaats. Als de foto’s zeggen waar ze zijn gemaakt, en rangée de naam
+  van de plaats kent, wordt die op uw server gezocht en ingevuld. Kies
+  **Geen plaats** om niets te zeggen.
+- Wie het bericht kan zien: iedereen, iedereen met de link, of alleen uw
+  volgers. Een bericht voor iedereen met de link is niet privé: het is
+  zonder account te zien.
+- Of het bericht alleen op uw server blijft, de taal, wie het kan citeren,
+  of het gevoelig is, en of reacties zijn toegestaan of beschermd.
+  Beschermde reacties worden pas getoond als u ze toelaat.
+
+Het model schrijft de tekst als het venster opent. De **pijl met de klok
+mee** laat het een andere schrijven, zo vaak u wilt. De **pijl tegen de klok
+in** gaat naar de vorige tekst, zonder grens. Daarna gaat de pijl met de
+klok mee eerst door de al geschreven teksten, en vraagt pas na de laatste om
+een nieuwe. Het **vierkant** beëindigt het wachten en laat de teksten zoals
+ze zijn. Lees en verbeter wat een model schreef voordat u deelt.
+
+De instellingen hebben onder Delen een **Taal van uw berichten**. Is het
+niet die van uw bijschriften, dan vertaalt het model ook de beschrijvingen.
+Kies in het venster een andere taal en de teksten worden daarin opnieuw
+geschreven. Antwoordt het model niet, dan blijven de teksten zoals ze zijn
+en zegt het venster waarom. Uw foto’s houden hun bijschriften.
+
+De server krijgt een JPEG-kopie van elke foto, verkleind als ze te zwaar
+voor hem is. De kopie zelf zegt niet waar, wanneer, wie of welke camera:
+alleen wat u in het venster ziet wordt verstuurd. Een oudere server mist
+sommige van deze keuzes: ze zijn grijs. Uw bestanden veranderen niet.
+
+Elke server zegt hoeveel foto’s en tekens hij per bericht aanneemt: het
+venster zegt het u voordat er iets wordt verstuurd. Een bericht wordt met al
+zijn foto’s gemaakt of helemaal niet.
+
+Een gedeelde foto draagt een “↑”, en het rechterpaneel leidt naar het
+bericht.
+
+Grenzen: video’s worden niet verstuurd; rangée verandert of verwijdert geen
+bericht. Dit is tot nu toe op één echte Pixelfed-server geprobeerd.
 
 ## Verifiëren, en de gezondheid van schijven
 
@@ -1130,10 +1245,11 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   minuten.
 - **Analyse**: welke vakjes bij het begin zijn aangevinkt op de pagina
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
-  horen; het adres van Ollama, het model en de taal om in te schrijven; de
-  tabel met anamorfe objectieven.
-- **Delen**: het adres van Immich en de sleutel ervan.
+  horen; de tabel met anamorfe objectieven.
+- **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
 - **Back-up** en **Scripts**: gepland, in grijs getoond.
+- **AI**: wat AI mag doen; het adres van Ollama, de twee modellen, de taal
+  van de bijschriften en de temperatuur.
 
 ## Toetsenbord
 
@@ -1177,7 +1293,6 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
-- Op een kopie werken in plaats van op de eerste schijf.
 - Een versleutelde back-up naar online opslag.
-- Delen op Wikimedia Commons en Pixelfed, en een album achter een link.
+- Delen op Wikimedia Commons, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.

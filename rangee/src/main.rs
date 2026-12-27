@@ -22,6 +22,7 @@ mod move_window;
 mod navigation;
 mod opening;
 mod page_info;
+mod pixelfed;
 mod place;
 mod rating;
 mod read_ahead;

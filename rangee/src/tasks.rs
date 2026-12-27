@@ -1,5 +1,6 @@
 //! Long jobs, each on its own thread, reporting to the window through messages.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -15,8 +16,8 @@ use rangee_core::card_cleanup::{
 };
 use rangee_core::choose::{AlbumToHold, Chosen, albums_to_hold, hold_only};
 use rangee_core::describe::{
-    Describer, describe_photos, erase_described, photos_never_described, photos_to_describe,
-    vision_models,
+    Describer, describe_photos, erase_described, installed, photos_never_described,
+    photos_to_describe,
 };
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
@@ -36,6 +37,7 @@ use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
 use rangee_core::other_library::{
     Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes, trash_brought,
 };
+use rangee_core::pixelfed::{self, Connecting, Pixelfed, Post, Said};
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Files, Service, publish};
 use rangee_core::quality::{Looking, erase, fill, fill_among};
@@ -46,7 +48,7 @@ use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 
 use crate::kept;
-use crate::message::{Compared, Message, Waiting, post};
+use crate::message::{Compared, Message, PostTexts, Waiting, post};
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
     post(sender, Message::Log(summary.clone()));
@@ -1178,10 +1180,10 @@ pub fn spawn_load_face_pictures(
     });
 }
 
-/// Asks Ollama which of its models can describe photos.
-pub fn spawn_list_vision_models(sender: Sender<Message>, address: String) {
+/// Asks Ollama which models it holds.
+pub fn spawn_list_models(sender: Sender<Message>, address: String) {
     thread::spawn(move || {
-        let result = vision_models(&address).map_err(|error| error.to_string());
+        let result = installed(&address).map_err(|error| error.to_string());
         post(&sender, Message::DescribeModelsListed { address, result });
     });
 }
@@ -1189,12 +1191,13 @@ pub fn spawn_list_vision_models(sender: Sender<Message>, address: String) {
 /// Works out all that is missing of the photos given, each folder with the
 /// names of its photos: quality, look-alikes and people first, which take
 /// little and are shown at once, then descriptions when there is a
-/// `describer`. Only what the user left empty is written.
+/// `describer`; people only `with_faces`. Only what the user left empty is written.
 pub fn spawn_process(
     sender: Sender<Message>,
     task: u64,
     root: PathBuf,
     wanted: Vec<(String, Vec<String>)>,
+    with_faces: bool,
     describer: Option<Describer>,
     cancel: Arc<AtomicBool>,
 ) {
@@ -1229,11 +1232,18 @@ pub fn spawn_process(
             for (folder, stems) in &wanted {
                 let looked = fill_among(
                     &root.join(folder),
-                    Looking::BOTH,
+                    Looking {
+                        measures: true,
+                        faces: with_faces,
+                    },
                     Some(stems),
                     &cancel,
                     &mut |done, _| {
-                        tell(&tr("Quality, look-alikes and people"), 0, before + done);
+                        let step = match with_faces {
+                            true => tr("Quality, look-alikes and people"),
+                            false => tr("Quality and look-alikes"),
+                        };
+                        tell(&step, 0, before + done);
                     },
                 );
                 refresh(folder)?.group_people()?;
@@ -1368,6 +1378,212 @@ pub fn spawn_sort_keywords(
             format!("{}: {summary}", tr("Sorting the keywords")),
             false,
         );
+    });
+}
+
+/// Connects an account on the Pixelfed server at `address`: tells it of
+/// rangée, has its page opened, waits for the user to say yes there, and
+/// keeps the key it then gives in the keyring. Once stopped, says nothing.
+pub fn spawn_connect_pixelfed(sender: Sender<Message>, address: String, stop: Arc<AtomicBool>) {
+    // Only what is wrong: it is written beside the address.
+    let reason = |error: rangee_core::Error| match error {
+        rangee_core::Error::Publishing(reason) => reason,
+        error => error.to_string(),
+    };
+    thread::spawn(move || {
+        let connecting = match Connecting::start(&address) {
+            Ok(connecting) => connecting,
+            Err(error) => {
+                post(&sender, Message::PixelfedAsks(Err(reason(error))));
+                return;
+            }
+        };
+        if stop.load(Ordering::Relaxed) {
+            return;
+        }
+        post(&sender, Message::PixelfedAsks(Ok(connecting.page())));
+        let said = Said {
+            connected: tr(
+                "Your account is connected. You can close this page and go back to rangée.",
+            ),
+            not_connected: tr("Your account is not connected. Go back to rangée to try again."),
+        };
+        let connected = connecting
+            .key(&said, &stop)
+            .and_then(|key| {
+                key.map(|key| {
+                    let name = Pixelfed::new(connecting.address(), &key)?.check()?;
+                    Ok((key, name))
+                })
+                .transpose()
+            })
+            .map_err(reason)
+            .and_then(|account| {
+                account
+                    .map(|(key, name)| {
+                        crate::keyring::keep_key(pixelfed::NAME, &key).map_err(|error| {
+                            format!("{}: {error}", tr("The key could not be saved"))
+                        })?;
+                        Ok((connecting.address().to_string(), name))
+                    })
+                    .transpose()
+            });
+        if stop.load(Ordering::Relaxed) {
+            return;
+        }
+        post(&sender, Message::PixelfedConnected(connected));
+    });
+}
+
+pub fn spawn_disconnect_pixelfed(sender: Sender<Message>) {
+    thread::spawn(move || {
+        let forgotten = crate::keyring::keep_key(pixelfed::NAME, "");
+        post(&sender, Message::PixelfedDisconnected(forgotten));
+    });
+}
+
+/// The Pixelfed account on the server at `address`, with the key the
+/// keyring holds.
+fn pixelfed_account(address: &str) -> Result<Pixelfed, String> {
+    match crate::keyring::key_of(pixelfed::NAME) {
+        Ok(Some(key)) => Pixelfed::new(address, &key).map_err(|error| error.to_string()),
+        Ok(None) => Err(tr(
+            "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again",
+        )),
+        Err(error) => Err(format!("{}: {error}", tr("The keyring does not answer"))),
+    }
+}
+
+/// Asks the server what it takes in a post.
+pub fn spawn_post_limits(sender: Sender<Message>, address: String) {
+    thread::spawn(move || {
+        let limits = pixelfed_account(&address)
+            .and_then(|account| account.limits().map_err(|error| error.to_string()));
+        post(&sender, Message::PostLimits(limits));
+    });
+}
+
+/// Reads what took each of these photos, for the window that asks what to
+/// post.
+pub fn spawn_post_cameras(sender: Sender<Message>, root: PathBuf, photos: Vec<(String, String)>) {
+    thread::spawn(move || {
+        for (folder, stem) in photos {
+            match pixelfed::Camera::of(&root.join(&folder), &stem) {
+                Ok(camera) => post(
+                    &sender,
+                    Message::PostCamera {
+                        folder,
+                        stem,
+                        camera,
+                    },
+                ),
+                Err(error) => post(&sender, Message::Log(format!("{stem}: {error}"))),
+            }
+        }
+    });
+}
+
+/// Asks the server which places have this name. `taken_at` is where the
+/// photos were taken, when it is not the user who asks.
+pub fn spawn_find_post_places(
+    sender: Sender<Message>,
+    address: String,
+    name: String,
+    taken_at: Option<rangee_core::places::PlaceName>,
+) {
+    thread::spawn(move || {
+        let found = pixelfed_account(&address)
+            .and_then(|account| account.places(&name).map_err(|error| error.to_string()));
+        post(&sender, Message::PostPlaces { found, taken_at });
+    });
+}
+
+/// Has the model write the text of a post out of what is `said` of its
+/// photos, and translate their descriptions. Nothing is told once `stop` is
+/// set: the window that waited is closed.
+pub fn spawn_write_post(
+    sender: Sender<Message>,
+    model: rangee_core::describe::Describer,
+    album: Option<String>,
+    said: Vec<String>,
+    temperature: f64,
+    to_translate: Vec<String>,
+    stop: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let write = || -> rangee_core::Result<PostTexts> {
+            let mut texts = PostTexts {
+                text: model.text_of_post(album.as_deref(), &said, temperature)?,
+                ..PostTexts::default()
+            };
+            for text in to_translate {
+                if stop.load(Ordering::Relaxed) {
+                    break;
+                }
+                let translated = model.translate(&text)?;
+                texts.translated.insert(text, translated);
+            }
+            Ok(texts)
+        };
+        let written = write().map_err(|error| error.to_string());
+        if !stop.load(Ordering::Relaxed) {
+            post(&sender, Message::PostWritten(written));
+        }
+    });
+}
+
+/// Shares photos in a post on Pixelfed as a task.
+pub fn spawn_post(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    address: String,
+    to_post: Post,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let photos = to_post.photos.len();
+        let shared = pixelfed_account(&address).and_then(|account| {
+            pixelfed::share(&root, &to_post, &account, &cancel, &mut |sent| {
+                post(
+                    &sender,
+                    Message::Progress {
+                        task,
+                        fraction: sent as f64 / photos as f64,
+                        text: format!("{sent} / {photos}"),
+                    },
+                );
+            })
+            .map_err(|error| error.to_string())
+        });
+        let recorded = || -> rangee_core::Result<()> {
+            let folders: BTreeSet<&str> = to_post
+                .photos
+                .iter()
+                .map(|photo| photo.folder.as_str())
+                .collect();
+            let mut library = Library::open_or_create(&root)?;
+            for folder in folders {
+                library.refresh_album(&folder_named(folder)?)?;
+            }
+            Ok(())
+        };
+        let (summary, failed) = match shared {
+            Ok(Some(link)) => match recorded() {
+                Ok(()) => (format!("{}: {link}", tr("Shared on Pixelfed")), false),
+                Err(error) => (
+                    format!("{}: {link} ({error})", tr("Shared on Pixelfed")),
+                    true,
+                ),
+            },
+            Ok(None) => (
+                format!("{} — {}", tr("Photos not shared"), tr("stopped")),
+                false,
+            ),
+            Err(reason) => (format!("{}: {reason}", tr("Photos not shared")), true),
+        };
+        post(&sender, Message::Published);
+        finish(&sender, task, summary, failed);
     });
 }
 

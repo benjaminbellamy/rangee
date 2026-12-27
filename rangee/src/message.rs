@@ -1,6 +1,7 @@
 //! Everything that can happen in the window, from a click or from a worker
 //! thread, goes through one queue read by the main loop.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use async_channel::Sender;
@@ -82,6 +83,14 @@ pub struct Compared {
     pub differences: rangee_core::sync::Differences,
     /// When the two were last synced, if rangée knows.
     pub last_synced: Option<String>,
+}
+
+/// What a model wrote for a post: its text, and the descriptions of its
+/// photos with their translation, none when they are in the right language.
+#[derive(Default)]
+pub struct PostTexts {
+    pub text: String,
+    pub translated: HashMap<String, String>,
 }
 
 /// The photos of the active drive that wait for a step of their throwing
@@ -454,7 +463,7 @@ pub enum Message {
     /// Shows the album last looked at, or the Timeline when it is gone.
     OpenLastAlbum,
     /// Opens a web page in the browser.
-    OpenLink(&'static str),
+    OpenLink(String),
 
     // From worker threads and dialogs.
     Log(String),
@@ -664,6 +673,50 @@ pub enum Message {
     },
     /// The publishing of photos ended.
     Published,
+    /// Asks what to post of the selected photos on Pixelfed.
+    AskPost,
+    /// What the server of the window that asks it takes.
+    PostLimits(Result<rangee_core::pixelfed::Limits, String>),
+    /// The language posts are to be in, one of `settings::TEXT_LANGUAGES`.
+    PostLanguage(&'static str),
+    /// The model that writes: posts, translations, and where keywords go.
+    PostModelChosen(String),
+    /// The user does not wait for the model that writes a post any longer.
+    StopWritingPost,
+    /// The model is to write another text of the post.
+    WritePostAgain,
+    /// The post of the window is to be in this language, one of
+    /// `settings::TEXT_LANGUAGES`.
+    PostWrittenIn(&'static str),
+    /// What took a photo of the window that asks what to post.
+    PostCamera {
+        folder: String,
+        stem: String,
+        camera: rangee_core::pixelfed::Camera,
+    },
+    /// The user looks for a place to show with the post.
+    FindPostPlace(String),
+    /// The places the server found, with where the photos were taken when it
+    /// is not the user who looked for it.
+    PostPlaces {
+        found: Result<Vec<rangee_core::pixelfed::Spot>, String>,
+        taken_at: Option<rangee_core::places::PlaceName>,
+    },
+    /// What the model wrote for the window that asks what to post.
+    PostWritten(Result<PostTexts, String>),
+    /// What to post, or nothing when the window was closed.
+    PostDecided(Option<Box<rangee_core::pixelfed::Post>>),
+    /// The server of this address is to know the user's account.
+    ConnectPixelfed(String),
+    /// The page of the server where the user is to say yes, or why there is
+    /// none.
+    PixelfedAsks(Result<String, String>),
+    /// The address of the server and the name of the account, whose key is
+    /// kept: nothing when the user said no there.
+    PixelfedConnected(Result<Option<(String, String)>, String>),
+    DisconnectPixelfed,
+    /// The key is forgotten, or why it is not.
+    PixelfedDisconnected(Result<(), String>),
     /// Where Immich answers, as typed in the settings.
     ImmichAddressChanged(String),
     /// The key of Immich typed in the settings is to be saved; an empty
@@ -685,11 +738,15 @@ pub enum Message {
     /// or why they could not be listed.
     DescribeModelsListed {
         address: String,
-        result: Result<Vec<String>, String>,
+        result: Result<rangee_core::describe::Installed, String>,
     },
     DescribeModelChosen(String),
-    /// The language models write in, as typed in the settings.
-    DescribeLanguageChanged(String),
+    /// Which models rangée may ask, from now on.
+    AiChosen(crate::settings::Ai),
+    /// How freely a model writes a text again.
+    RewriteTemperature(f64),
+    /// The language captions are written in, one of `settings::IN_ENGLISH`.
+    DescribeLanguageChosen(&'static str),
     /// Whether photos are described without being asked after an import.
     AtImportChosen(rangee_core::queue::Job, bool),
     /// A photo of those compared was decoded, for the `round`-th showing.

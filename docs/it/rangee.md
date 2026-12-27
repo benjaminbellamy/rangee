@@ -21,6 +21,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Cercare](#cercare)
 - [Altri programmi](#altri-programmi)
 - [Condividere su Immich](#condividere-su-immich)
+- [Condividere su Pixelfed](#condividere-su-pixelfed)
 - [La verifica, e la salute delle unità](#la-verifica-e-la-salute-delle-unità)
 - [Come sono archiviate le foto sull'unità](#come-sono-archiviate-le-foto-sullunità)
 - [La riservatezza e la rete](#la-riservatezza-e-la-rete)
@@ -109,7 +110,7 @@ Linux.
    chiave. Dare un nome alle persone.
 7. Sviluppare i file raw in darktable o in un altro programma; rangée
    mostra la copia modificata.
-8. Condividere le foto scelte sul proprio server Immich.
+8. Condividere le foto scelte sul proprio server Immich, o su Pixelfed.
 9. Di tanto in tanto, verificare l'unità: ogni file viene riletto e
    confrontato con la sua somma di controllo.
 
@@ -600,7 +601,7 @@ freccia lo apre.
 
 - rangée conosce il posto delle 11.000 parole che può assegnare e le ordina
   da solo, senza modello. Le altre parole chiave, come i nomi digitati, le
-  ordina il modello che descrive le foto, a partire dalle sole parole; senza
+  ordina il modello che scrive i testi, a partire dalle sole parole; senza
   modello restano in Non ordinate.
 - Per spostare una parola chiave, trascinarla su un ramo o su un gruppo,
   oppure fare clic destro su di essa e scegliere **Sposta in…**, dove si può
@@ -741,6 +742,53 @@ modelli di Ollama in grado di guardare un'immagine.
   parola senza traduzione è mostrata in inglese.
 - Il pannello destro indica il modello che ha scritto un testo. Un testo
   modificato dall'utente è suo da quel momento in poi.
+
+### Scegliere che cosa fa l'IA
+
+L'IA fa due cose in rangée. Scegli tu quali.
+
+- **Riconoscere i volti**: trova i volti nelle foto, raggruppa le foto della
+  stessa persona, e vede i sorrisi e gli occhi aperti. Fa parte di rangée:
+  non c'è nulla da installare.
+- **Scrivere testi**: guarda una foto e ne scrive la didascalia e le parole
+  chiave. Scrive e traduce anche il testo dei post, e ordina le parole
+  chiave digitate a mano. Un'IA che scrive si chiama LLM. Funziona in
+  Ollama, un programma separato da installare.
+
+Le impostazioni, in IA, offrono tre scelte:
+
+- **Disattiva tutta l'IA**: l'IA non riconosce i volti e non scrive nulla.
+  Didascalie, parole chiave e post si scrivono a mano.
+- **Disattiva gli LLM**: l'IA riconosce i volti, ma non scrive nulla.
+  Didascalie, parole chiave e post si scrivono a mano. Ollama non viene
+  usato.
+- **Attiva IA e LLM**: l'IA riconosce i volti e scrive testi. Ollama deve
+  essere installato.
+
+Nitidezza, luce, valutazione automatica e foto simili funzionano in tutti e
+tre i casi: sono calcolate, senza IA. Disattivare l'IA non cancella nulla:
+nomi, didascalie e parole chiave restano.
+
+Tutto funziona su questo computer, e nessuna foto ne esce, a meno di
+scrivere sotto Ollama l'indirizzo di un altro computer.
+
+Si usano due modelli di Ollama: uno guarda le foto (all'inizio
+`qwen3-vl:4b-instruct`), uno scrive i testi (all'inizio `qwen3.5:4b`).
+Quando uno non è installato, le impostazioni mostrano il comando da
+scrivere.
+
+Le didascalie possono essere in 15 lingue: inglese, francese, tedesco,
+spagnolo, italiano, olandese, catalano, cinese, indonesiano, giapponese,
+portoghese, russo, svedese, thailandese e vietnamita. I due modelli sono
+stati provati in 36 lingue, e queste sono quelle che scrivono abbastanza
+bene. Fanno comunque errori: rileggere ciò che scrivono. I post possono
+essere nelle stesse lingue. Gli hashtag sono tradotti solo nelle prime sei,
+e sono in inglese nelle altre.
+
+La **temperatura** dice con quanta libertà il modello sceglie le parole
+quando si chiede un altro testo. Più bassa: testi prudenti e semplici, che
+si somigliano ogni volta; a 0, sempre lo stesso. Più alta: testi più vari e
+sorprendenti, ma con più errori e più cose non vere. 1 è un buon inizio.
 
 ### Chiedere, rifare, cancellare
 
@@ -924,6 +972,76 @@ Limiti: i video non vengono inviati; ciò che si cambia dopo l'invio di una
 foto non viene inviato di nuovo; una foto rimossa da una parte non viene
 rimossa dall'altra. Tutto questo è stato controllato solo con un server
 sostitutivo, non ancora con un vero server Immich.
+
+## Condividere su Pixelfed
+
+rangée può condividere alcune foto in un post su
+[Pixelfed](https://pixelfed.org/), dove ognuno segue le foto degli altri.
+Nessuna foto e nessun testo viene inviato se non si preme Condividi e si
+conferma. Solo il nome della città parte all'apertura della finestra, per
+cercarla sul server.
+
+### Connettere il proprio account
+
+Nelle impostazioni, in Condivisione, scrivere l'indirizzo del proprio server
+Pixelfed, come `https://pixelfed.social`, e premere **Connetti**. Il browser
+si apre su quel server. Accettare: rangée si connette allora da solo. rangée
+non vede mai la password. La chiave data dal server è tenuta nel portachiavi
+del computer. **Disconnetti** la toglie.
+
+### Condividere foto in un post
+
+Selezionare delle foto, poi **Condividi**, **Su Pixelfed…**. Una finestra
+chiede:
+
+- Il testo. Un modello ne scrive uno breve a partire dalle didascalie delle
+  foto e dal nome del loro album. Senza modello, sono i loro titoli e le
+  loro didascalie. Le parole chiave seguono come hashtag: togliere la spunta
+  a quelle non volute.
+- Una descrizione di ogni foto, per le persone cieche. Comincia con la
+  didascalia. Le frecce cambiano l'ordine delle foto.
+- Con che cosa è stata scattata ogni foto: fotocamera, obiettivo, focale,
+  apertura, tempo, ISO, esposizione, flash e programma di modifica. È
+  compilato a partire dal file. Cambiare o svuotare ciò che si vuole, o
+  togliere la spunta a **Dire la fotocamera e le sue impostazioni**.
+- Il luogo. Quando le foto dicono dove sono state scattate, e rangée conosce
+  il nome della città, viene cercato sul server e compilato. Scegliere
+  **Nessun luogo** per non dire nulla.
+- Chi può vedere il post: tutti, chiunque abbia il link, o solo chi segue
+  l'account. Un post per chiunque abbia il link non è privato: si vede senza
+  account.
+- Se il post resta solo sul proprio server, la sua lingua, chi può citarlo,
+  se è sensibile, e se i commenti sono permessi o protetti. I commenti
+  protetti sono mostrati solo una volta accettati.
+
+Il modello scrive il testo all'apertura della finestra. La **freccia in
+senso orario** gliene fa scrivere un altro, tutte le volte che si vuole. La
+**freccia in senso antiorario** torna al testo di prima, senza limiti. Dopo,
+la freccia in senso orario ripassa prima per i testi già scritti, e ne
+chiede uno nuovo solo dopo l'ultimo. Il **quadrato** interrompe l'attesa e
+lascia i testi come sono. Leggere e correggere ciò che un modello ha scritto
+prima di condividere.
+
+Le impostazioni, in Condivisione, hanno una **Lingua dei tuoi post**. Se non
+è quella delle didascalie, il modello traduce anche le descrizioni.
+Scegliendo un'altra lingua nella finestra, i testi vengono riscritti in
+quella. Se il modello non risponde, i testi restano come sono e la finestra
+dice perché. Le foto conservano le loro didascalie.
+
+Il server riceve una copia JPEG di ogni foto, ridotta quando è troppo
+pesante per lui. La copia non dice né dove, né quando, né chi, né quale
+fotocamera: si invia solo ciò che si vede nella finestra. A un server meno
+recente mancano alcune di queste scelte: sono in grigio. I file non vengono
+modificati.
+
+Ogni server dice quante foto e quanti caratteri accetta per post: la
+finestra lo dice prima di ogni invio. Un post è fatto con tutte le sue foto
+o non è fatto.
+
+Una foto condivisa porta un «↑», e il pannello di destra porta al post.
+
+Limiti: i video non vengono inviati; rangée non modifica né elimina un post.
+Finora è stato provato su un solo vero server Pixelfed.
 
 ## La verifica, e la salute delle unità
 
@@ -1116,11 +1234,13 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.
 - **Analisi**: quali caselle sono inizialmente spuntate nella pagina
-  Importa; quanto le foto devono somigliarsi per stare insieme; l'indirizzo
-  di Ollama, il modello e la lingua di scrittura; la tabella degli obiettivi
-  anamorfici.
-- **Condivisione**: l'indirizzo di Immich e la sua chiave.
+  Importa; quanto le foto devono somigliarsi per stare insieme; la tabella
+  degli obiettivi anamorfici.
+- **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
+  Pixelfed.
 - **Backup** e **Script**: previsti, mostrati in grigio.
+- **IA**: che cosa può fare l'IA; l'indirizzo di Ollama, i suoi due modelli,
+  la lingua delle didascalie e la temperatura.
 
 ## Tastiera
 
@@ -1162,8 +1282,6 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
-- Lavorare su una copia al posto della prima unità.
 - Un backup cifrato su uno spazio di archiviazione online.
-- La condivisione su Wikimedia Commons e Pixelfed, e un album dietro un
-  collegamento.
+- La condivisione su Wikimedia Commons, e un album dietro un collegamento.
 - Gli script, e la possibilità di far guidare rangée da un assistente.

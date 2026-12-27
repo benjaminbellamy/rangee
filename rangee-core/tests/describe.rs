@@ -12,8 +12,8 @@ use common::{card, import_card, picture, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::describe::{
-    Describer, describe_photos, erase_described, photos_never_described, photos_to_describe,
-    vision_models,
+    Describer, describe_photos, erase_described, installed, photos_never_described,
+    photos_to_describe,
 };
 use rangee_core::folder_db::FolderDb;
 use rangee_core::keyword_tree::{self, Branch, KeywordTree};
@@ -304,7 +304,7 @@ fn describing_fails_when_nothing_answers_and_stops_when_asked() {
     );
     assert!(matches!(nobody, Err(Error::Describing(_))), "{nobody:?}");
     assert!(matches!(
-        vision_models(&format!("http://{free}")),
+        installed(&format!("http://{free}")),
         Err(Error::Describing(_))
     ));
 
@@ -323,10 +323,13 @@ fn describing_fails_when_nothing_answers_and_stops_when_asked() {
 }
 
 #[test]
-fn only_the_models_that_see_are_offered() {
+fn the_models_that_see_are_told_from_those_that_only_write() {
     let (address, _) = stand_in(SAYS);
-    assert_eq!(vision_models(&address).unwrap(), ["seer:1"]);
-    assert_eq!(vision_models(&format!("{address}/")).unwrap(), ["seer:1"]);
+    for address in [address.clone(), format!("{address}/")] {
+        let held = installed(&address).unwrap();
+        assert_eq!(held.seeing, ["seer:1"]);
+        assert_eq!(held.writing, ["seer:1", "talker:1"]);
+    }
 }
 
 /// A picture of stripes, upright or lying, whose white is as bright as
@@ -557,4 +560,66 @@ fn a_model_sorts_keywords_and_the_files_of_the_photos_follow() {
     );
     // The databases know the files as they now are.
     assert!(library.sync().unwrap().refreshed.is_empty());
+}
+
+#[test]
+fn a_text_is_translated_or_the_model_that_did_not_is_told() {
+    let (address, asked) = stand_in(r#"{"text_in_French": " Deux assiettes. "}"#);
+    let model = Describer::new(&address, "seer:1", "French");
+    assert_eq!(model.translate("Two plates.").unwrap(), "Deux assiettes.");
+    let question = asked.lock().unwrap()[0].1["prompt"].to_string();
+    assert!(question.contains("into French") && question.contains("Two plates."));
+
+    // Cut short, empty, or not what was asked for.
+    for says in [
+        r#"{"text_in_French": "Deux ass"#,
+        r#"{"text_in_French": ""}"#,
+        "{}",
+    ] {
+        let (address, _) = stand_in(says);
+        let model = Describer::new(&address, "seer:1", "French");
+        assert!(model.translate("Two plates.").is_err(), "{says}");
+    }
+}
+
+#[test]
+fn the_text_of_a_post_is_written_from_what_is_said_of_its_photos() {
+    let (address, asked) = stand_in(r#"{"text_in_French": "Le salon de la radio"}"#);
+    let model = Describer::new(&address, "seer:1", "French");
+    let said = ["Two trophies".to_string(), "A microphone".to_string()];
+    let text = model.text_of_post(Some("Radio Show"), &said, 0.0).unwrap();
+    assert_eq!(text, "Le salon de la radio");
+    // Some models quote what they write; a quotation inside stays.
+    for (says, kept) in [
+        (r#"{"text_in_French": "\"Bravo !\""}"#, "Bravo !"),
+        (
+            r#"{"text_in_French": "\"Bravo\" et \"merci\""}"#,
+            r#""Bravo" et "merci""#,
+        ),
+    ] {
+        let (address, _) = stand_in(says);
+        let model = Describer::new(&address, "seer:1", "French");
+        assert_eq!(model.text_of_post(None, &said, 0.0).unwrap(), kept);
+    }
+    // The question stays short enough for the model to read it whole.
+    let long = vec!["x".repeat(1000); 20];
+    model.text_of_post(None, &long, 1.5).unwrap();
+
+    let asked = asked.lock().unwrap();
+    let question = |at: usize| asked[at].1["prompt"].as_str().unwrap().to_string();
+    for told in ["French", "Album: Radio Show", "Two trophies A microphone"] {
+        assert!(question(0).contains(told), "{told}");
+    }
+    assert!(!question(1).contains("Album: Radio Show"));
+    // The examples are kept apart from the photos: small models copied them.
+    let question_of_these = question(0);
+    let (examples, these) = question_of_these
+        .split_once("with nothing taken from the posts above")
+        .unwrap();
+    assert!(examples.contains("Album: Village fair"));
+    assert!(these.contains("Album: Radio Show") && !these.contains("Village fair"));
+    assert_eq!(asked[0].1["options"]["temperature"], 0.0);
+    assert_eq!(asked[1].1["options"]["temperature"], 1.5);
+    assert_eq!(asked[0].1["think"], false);
+    assert!(question(1).len() < 5000, "{}", question(1).len());
 }

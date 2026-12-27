@@ -21,6 +21,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Suchen](#suchen)
 - [Andere Software](#andere-software)
 - [Auf Immich teilen](#auf-immich-teilen)
+- [Auf Pixelfed teilen](#auf-pixelfed-teilen)
 - [Überprüfen, und der Zustand der Laufwerke](#überprüfen-und-der-zustand-der-laufwerke)
 - [Wie Fotos auf dem Laufwerk abgelegt werden](#wie-fotos-auf-dem-laufwerk-abgelegt-werden)
 - [Privatsphäre und das Netzwerk](#privatsphäre-und-das-netzwerk)
@@ -114,7 +115,7 @@ getestet.
    Bildunterschrift und Stichwörter. Benennen Sie die Personen.
 7. Entwickeln Sie die Rohdateien in darktable oder einem anderen Programm;
    rangée zeigt die bearbeitete Kopie.
-8. Teilen Sie die gewählten Fotos auf Ihrem Immich-Server.
+8. Teilen Sie die gewählten Fotos auf Ihrem Immich-Server oder auf Pixelfed.
 9. Überprüfen Sie das Laufwerk von Zeit zu Zeit: Jede Datei wird erneut
    gelesen und mit ihrer Prüfsumme verglichen.
 
@@ -625,7 +626,7 @@ Fotos; der Pfeil klappt sie auf.
 
 - rangée kennt den Platz der 11.000 Wörter, die es vergeben kann, und
   sortiert sie von selbst ein, ohne Modell. Die anderen Stichwörter, etwa
-  Namen, die Sie eingeben, sortiert das Modell ein, das Fotos beschreibt,
+  Namen, die Sie eingeben, sortiert das Modell ein, das Texte schreibt,
   allein anhand der Wörter; ohne Modell bleiben sie unter Nicht einsortiert.
 - Um ein Stichwort zu verschieben, ziehen Sie es auf einen Zweig oder eine
   Gruppe, oder klicken Sie es rechts an und wählen Sie **Verschieben
@@ -774,6 +775,54 @@ Modelle auf, die Ollama bereithält und die ein Bild ansehen können.
   Ein Wort ohne Übersetzung wird auf Englisch gezeigt.
 - Die rechte Seitenleiste nennt das Modell, das einen Text geschrieben
   hat. Ein Text, den Sie geändert haben, ist von da an Ihrer.
+
+### Wählen, was KI tut
+
+KI tut in rangée zwei Dinge. Sie wählen, welche sie tun darf.
+
+- **Gesichter erkennen**: Sie findet die Gesichter in Ihren Fotos, fasst die
+  Fotos derselben Person zusammen und erkennt Lächeln und offene Augen. Das
+  ist Teil von rangée: Es ist nichts zu installieren.
+- **Texte schreiben**: Sie sieht ein Foto an und schreibt seine
+  Bildunterschrift und seine Stichwörter. Sie schreibt und übersetzt auch
+  den Text Ihrer Beiträge und ordnet die Stichwörter, die Sie eingegeben
+  haben. Eine KI, die schreibt, heißt LLM. Sie läuft in Ollama, einem
+  eigenen Programm, das Sie installieren.
+
+Die Einstellungen bieten unter KI drei Möglichkeiten:
+
+- **Alle KI ausschalten**: KI erkennt keine Gesichter und schreibt nichts.
+  Sie schreiben Bildunterschriften, Stichwörter und Beiträge selbst.
+- **LLM ausschalten**: KI erkennt Gesichter, schreibt aber nichts. Sie
+  schreiben Bildunterschriften, Stichwörter und Beiträge selbst. Ollama wird
+  nicht verwendet.
+- **KI und LLM einschalten**: KI erkennt Gesichter und schreibt Texte.
+  Ollama muss installiert sein.
+
+Schärfe, Licht, die automatische Bewertung und ähnliche Fotos funktionieren
+in allen drei Fällen: Sie werden berechnet, ohne KI. KI auszuschalten löscht
+nichts: Namen, Bildunterschriften und Stichwörter bleiben.
+
+Alles läuft auf diesem Rechner, und kein Foto verlässt ihn, außer Sie geben
+unter Ollama die Adresse eines anderen Rechners ein.
+
+Zwei Modelle von Ollama werden verwendet: eines sieht die Fotos an (anfangs
+`qwen3-vl:4b-instruct`), eines schreibt die Texte (anfangs `qwen3.5:4b`).
+Ist eines nicht installiert, zeigen die Einstellungen den Befehl dafür.
+
+Bildunterschriften gibt es in 15 Sprachen: Englisch, Französisch, Deutsch,
+Spanisch, Italienisch, Niederländisch, Katalanisch, Chinesisch, Indonesisch,
+Japanisch, Portugiesisch, Russisch, Schwedisch, Thailändisch und
+Vietnamesisch. Die beiden Modelle wurden in 36 Sprachen ausprobiert, und
+diese schreiben sie gut genug. Sie machen trotzdem Fehler: Lesen Sie, was
+sie schreiben. Beiträge können in denselben Sprachen sein. Hashtags werden
+nur in die ersten sechs übersetzt und sind in den anderen auf Englisch.
+
+Die **Temperatur** sagt, wie frei das Modell seine Wörter wählt, wenn Sie
+einen anderen Text verlangen. Niedriger: sichere, schlichte Texte, die sich
+jedes Mal ähneln; bei 0 immer derselbe. Höher: abwechslungsreichere und
+überraschendere Texte, aber mit mehr Fehlern und mehr Dingen, die nicht
+stimmen. 1 ist ein guter Anfang.
 
 ### Verlangen, wiederholen, entfernen
 
@@ -964,6 +1013,78 @@ gesendet wurde, wird nicht erneut gesendet; ein Foto, das auf einer Seite
 entfernt wird, wird auf der anderen nicht entfernt. Das wurde bisher nur
 mit einem Ersatzserver geprüft, noch nicht mit einem echten
 Immich-Server.
+
+## Auf Pixelfed teilen
+
+rangée kann einige Fotos in einem Beitrag auf
+[Pixelfed](https://pixelfed.org/) teilen, wo man den Fotos anderer folgt.
+Kein Foto und kein Text wird gesendet, solange Sie nicht auf Teilen drücken
+und bestätigen. Nur der Name des Ortes geht hinaus, wenn das Fenster sich
+öffnet, um ihn auf Ihrem Server zu suchen.
+
+### Ihr Konto verbinden
+
+Geben Sie in den Einstellungen unter Teilen die Adresse Ihres
+Pixelfed-Servers ein, zum Beispiel `https://pixelfed.social`, und drücken
+Sie **Verbinden**. Ihr Browser öffnet diesen Server. Stimmen Sie dort zu:
+rangée verbindet sich dann von selbst. rangée sieht nie Ihr Passwort. Der
+Schlüssel, den der Server gibt, bleibt im Schlüsselbund des Computers.
+**Trennen** entfernt ihn daraus.
+
+### Fotos in einem Beitrag teilen
+
+Wählen Sie Fotos, dann **Teilen**, **Auf Pixelfed…**. Ein Fenster fragt
+nach:
+
+- Dem Text. Ein Modell schreibt einen kurzen aus den Beschreibungen der
+  Fotos und dem Namen ihres Albums. Ohne Modell sind es ihre Titel und
+  Beschreibungen. Ihre Schlagwörter folgen als Hashtags: Entfernen Sie das
+  Häkchen bei denen, die Sie nicht möchten.
+- Einer Beschreibung jedes Fotos für blinde Menschen. Sie beginnt mit der
+  Bildbeschreibung. Die Pfeile ändern die Reihenfolge der Fotos.
+- Womit jedes Foto aufgenommen wurde: Kamera, Objektiv, Brennweite, Blende,
+  Zeit, ISO, Belichtung, Blitz und die Software der Bearbeitung. Es wird aus
+  der Datei ausgefüllt. Ändern oder leeren Sie, was Sie wollen, oder
+  entfernen Sie das Häkchen bei **Kamera und Einstellungen angeben**.
+- Der Ort. Sagen die Fotos, wo sie aufgenommen wurden, und kennt rangée den
+  Namen des Ortes, wird er auf Ihrem Server gesucht und ausgefüllt. Wählen
+  Sie **Kein Ort**, um nichts zu sagen.
+- Wer den Beitrag sehen kann: alle, alle mit dem Link, oder nur Ihre
+  Follower. Ein Beitrag für alle mit dem Link ist nicht privat: Er ist ohne
+  Konto zu sehen.
+- Ob der Beitrag nur auf Ihrem Server bleibt, seine Sprache, wer ihn
+  zitieren kann, ob er heikel ist, und ob Kommentare erlaubt oder geschützt
+  sind. Geschützte Kommentare werden erst gezeigt, wenn Sie sie zulassen.
+
+Das Modell schreibt den Text, wenn das Fenster sich öffnet. Der **Pfeil im
+Uhrzeigersinn** lässt es einen anderen schreiben, so oft Sie wollen. Der
+**Pfeil gegen den Uhrzeigersinn** kehrt zum vorigen Text zurück, ohne
+Grenze. Danach geht der Pfeil im Uhrzeigersinn zuerst durch die schon
+geschriebenen Texte und verlangt erst nach dem letzten einen neuen. Das
+**Quadrat** beendet das Warten und lässt die Texte, wie sie sind. Lesen und
+korrigieren Sie, was ein Modell geschrieben hat, bevor Sie teilen.
+
+In den Einstellungen unter Teilen gibt es die **Sprache Ihrer Beiträge**.
+Ist es nicht die Ihrer Beschreibungen, übersetzt das Modell auch die
+Beschreibungen. Wählen Sie im Fenster eine andere Sprache, und die Texte
+werden darin neu geschrieben. Antwortet das Modell nicht, bleiben die Texte,
+wie sie sind, und das Fenster sagt, warum. Ihre Fotos behalten ihre
+Beschreibungen.
+
+Der Server erhält eine JPEG-Kopie jedes Fotos, verkleinert, wenn sie ihm zu
+groß ist. Die Kopie selbst sagt weder wo, wann, wer noch welche Kamera: Nur
+was Sie im Fenster sehen, wird gesendet. Einem älteren Server fehlen einige
+dieser Möglichkeiten: Sie sind grau. Ihre Dateien werden nicht geändert.
+
+Jeder Server sagt, wie viele Fotos und Zeichen er pro Beitrag annimmt: Das
+Fenster sagt es Ihnen, bevor etwas gesendet wird. Ein Beitrag entsteht mit
+allen Fotos oder gar nicht.
+
+Ein geteiltes Foto trägt ein „↑“, und das rechte Feld führt zum Beitrag.
+
+Grenzen: Videos werden nicht gesendet; rangée ändert oder löscht keinen
+Beitrag. Dies wurde bisher auf einem einzigen echten Pixelfed-Server
+ausprobiert.
 
 ## Überprüfen, und der Zustand der Laufwerke
 
@@ -1159,10 +1280,11 @@ zeichnen.
   von wie vielen Minuten.
 - **Analyse**: welche Felder auf der Seite Importieren von Anfang an
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
-  die Adresse von Ollama, das Modell und die Sprache, in der geschrieben
-  wird; die Tabelle der anamorphotischen Objektive.
-- **Teilen**: die Adresse von Immich und sein Schlüssel.
+  die Tabelle der anamorphotischen Objektive.
+- **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
 - **Sicherung** und **Skripte**: geplant, grau dargestellt.
+- **KI**: was KI darf; die Adresse von Ollama, seine zwei Modelle, die
+  Sprache der Bildunterschriften und die Temperatur.
 
 ## Tastatur
 
@@ -1207,8 +1329,7 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
-- Mit einer Kopie anstelle des ersten Laufwerks arbeiten.
 - Eine verschlüsselte Sicherung in einem Online-Speicher.
-- Teilen auf Wikimedia Commons und Pixelfed sowie ein Album hinter einem Link.
+- Teilen auf Wikimedia Commons sowie ein Album hinter einem Link.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu
   lassen.

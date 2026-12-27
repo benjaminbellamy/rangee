@@ -35,7 +35,7 @@ fn fitting(room: i32, size: i32) -> (i32, i32) {
 }
 
 /// The small picture of a photo of the folder at `folder`, if it has one.
-fn small_texture(folder: &Path, stem: &str) -> Result<Option<gdk::Texture>, String> {
+pub fn small_texture(folder: &Path, stem: &str) -> Result<Option<gdk::Texture>, String> {
     let jpeg = rangee_core::thumbs::ThumbStore::open_or_create(folder)
         .and_then(|store| store.get(stem))
         .map_err(|error| error.to_string())?;

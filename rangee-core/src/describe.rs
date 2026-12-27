@@ -62,6 +62,41 @@ const CAPTION_FIELD: &str = "sentence_in_";
 const SORTED_AT_ONCE: usize = 10;
 const LONGEST_SORTING: u32 = 600;
 
+/// The field of a text the model writes or translates, with its language as
+/// for a caption, and the most it may answer, in tokens: a text to translate
+/// is in the question as well, and both are to fit in [`ROOM`].
+const TEXT_FIELD: &str = "text_in_";
+const LONGEST_TEXT: u32 = 900;
+/// How much of what is said of the photos of a post the model is told, in
+/// characters: less than half of [`ROOM`].
+const MOST_SAID: usize = 3000;
+/// Posts as people write them: an album, what its photos show, and the post.
+/// Told the tone without examples, small models write bad poetry or describe
+/// the photos once more. No city: asked for Portuguese, the model gave the
+/// post about Lisbon that was here as its own.
+const POSTS: [(Option<&str>, &str, &str); 4] = [
+    (
+        Some("A week on the boat"),
+        "A sailing boat is moored in a small harbour. A plate of grilled fish on a wooden table.",
+        "Back from a week on the boat! Sun, fish, and very little sleep.",
+    ),
+    (
+        Some("Village fair"),
+        "Children wait in line in front of a carousel. An old man plays the accordion on a bench.",
+        "Great afternoon at the village fair. See you next year!",
+    ),
+    (
+        None,
+        "Fog covers a field at dawn, with a single tree.",
+        "Foggy morning. Glad I had the camera with me.",
+    ),
+    (
+        None,
+        "A baby laughs in a high chair, with food on her face. A baby holds a spoon.",
+        "Lunch is going well, as you can see 😄",
+    ),
+];
+
 /// What a model says of a photo.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Proposal {
@@ -182,9 +217,16 @@ fn failed(error: ureq::Error) -> Error {
     Error::Describing(error.to_string())
 }
 
-/// The models Ollama holds at `address` that can look at a picture,
-/// sorted by name.
-pub fn vision_models(address: &str) -> Result<Vec<String>> {
+/// The models Ollama holds that can be asked for a text, by name.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Installed {
+    pub writing: Vec<String>,
+    /// Those that can also look at a picture.
+    pub seeing: Vec<String>,
+}
+
+/// Asks Ollama, at this address, which models it holds.
+pub fn installed(address: &str) -> Result<Installed> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(LISTING_TIMEOUT))
         .build()
@@ -197,7 +239,7 @@ pub fn vision_models(address: &str) -> Result<Vec<String>> {
         .body_mut()
         .read_json()
         .map_err(failed)?;
-    let mut models = Vec::new();
+    let mut models = Installed::default();
     for model in held["models"].as_array().into_iter().flatten() {
         let Some(name) = model["name"].as_str() else {
             continue;
@@ -209,14 +251,20 @@ pub fn vision_models(address: &str) -> Result<Vec<String>> {
             .body_mut()
             .read_json()
             .map_err(failed)?;
-        let sees = about["capabilities"]
-            .as_array()
-            .is_some_and(|able| able.iter().any(|able| able == "vision"));
-        if sees {
-            models.push(name.to_string());
+        let can = |what: &str| {
+            about["capabilities"]
+                .as_array()
+                .is_some_and(|able| able.iter().any(|able| able == what))
+        };
+        if can("completion") {
+            models.writing.push(name.to_string());
+            if can("vision") {
+                models.seeing.push(name.to_string());
+            }
         }
     }
-    models.sort();
+    models.writing.sort();
+    models.seeing.sort();
     Ok(models)
 }
 
@@ -341,10 +389,108 @@ impl Describer {
         Ok(true)
     }
 
+    /// A text in the language of this describer. One that is too long for
+    /// the model is an error, never a text cut short.
+    pub fn translate(&self, text: &str) -> Result<String> {
+        self.write(
+            &format!(
+                "Translate this text about photographs into {}. Keep its meaning and its tone, \
+                 add nothing, and leave the names of people, places and brands as they are. If \
+                 it is in that language already, give it unchanged. The text:\n\n{text}",
+                self.language
+            ),
+            json!({ "type": "string" }),
+            0.0,
+        )
+    }
+
+    /// The text of a post of photos, in the language of this describer, out
+    /// of what is `said` of each and the name of the `album` they are in. It
+    /// is about the occasion: each photo has its description already. Asked
+    /// again at a `temperature` above 0, the model writes another.
+    pub fn text_of_post(
+        &self,
+        album: Option<&str>,
+        said: &[String],
+        temperature: f64,
+    ) -> Result<String> {
+        let shown = |album: Option<&str>, photos: &str| match album {
+            Some(album) => format!("Album: {album}\nPhotos: {photos}\nPost:"),
+            None => format!("Photos: {photos}\nPost:"),
+        };
+        let examples: String = POSTS
+            .iter()
+            .map(|(album, photos, post)| format!("{} {post}\n\n", shown(*album, photos)))
+            .collect();
+        let mut told = String::new();
+        for said in said {
+            // The first photos tell enough; Ollama would drop the
+            // instructions of a question that is too long.
+            if told.chars().count() + said.chars().count() > MOST_SAID {
+                break;
+            }
+            told.push_str(said);
+            told.push(' ');
+        }
+        let text = self.write(
+            &format!(
+                "Someone shares photos they took with friends and followers. Write their post in \
+                 {}, as they would type it on their phone: one or two short, simple sentences \
+                 about the day or the occasion, friendly. The photos are seen under the post, so \
+                 do not describe them. The writer is behind the camera, not in the photos. \
+                 Everyday words: no poetry, no wordplay, no big ideas about life. Do not make up \
+                 events, names, places or what anyone said. No hashtag.\n\nPosts of other people \
+                 about other photos, to show the tone:\n\n{examples}Now the post in {} of these \
+                 photos, with nothing taken from the posts above:\n\n{}",
+                self.language,
+                self.language,
+                shown(album, told.trim_end())
+            ),
+            json!({ "type": "string", "maxLength": LONGEST_CAPTION }),
+            temperature,
+        )?;
+        // Some models quote what the writer would type.
+        let quoted = text
+            .strip_prefix('"')
+            .and_then(|text| text.strip_suffix('"'))
+            .filter(|text| !text.is_empty() && !text.contains('"'));
+        Ok(quoted.map(str::to_string).unwrap_or(text))
+    }
+
+    /// Has the model write one text in the language of this describer, of
+    /// this kind: the higher the temperature, the less it writes the same
+    /// twice; at 0 it always does.
+    fn write(&self, prompt: &str, kind: Value, temperature: f64) -> Result<String> {
+        let field = format!("{TEXT_FIELD}{}", self.language);
+        let answer = self.ask(json!({
+            "prompt": prompt,
+            "options": {
+                "temperature": temperature,
+                "num_ctx": ROOM,
+                "num_predict": LONGEST_TEXT
+            },
+            "format": {
+                "type": "object",
+                "properties": { field.as_str(): kind },
+                "required": [field]
+            }
+        }))?;
+        let said: Value = serde_json::from_str(answer["response"].as_str().unwrap_or_default())
+            .map_err(|error| {
+                Error::Describing(format!("the model did not answer as asked: {error}"))
+            })?;
+        match said[field.as_str()].as_str().map(str::trim) {
+            Some(text) if !text.is_empty() => Ok(text.to_string()),
+            _ => Err(Error::Describing("the model wrote nothing".to_string())),
+        }
+    }
+
     /// Asks the model something, and waits for its whole answer.
     fn ask(&self, mut question: Value) -> Result<Value> {
         question["model"] = json!(self.model);
         question["stream"] = json!(false);
+        // A model that can think first would take its answer's room.
+        question["think"] = json!(false);
         question["keep_alive"] = json!(KEPT_READY);
         self.agent
             .post(format!("{}/api/generate", self.address))

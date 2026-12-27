@@ -44,7 +44,7 @@ use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
-use crate::best_pictures::{BestPhoto, best_pictures};
+use crate::best_pictures::{BestPhoto, best_pictures, small_texture};
 use crate::bring_window;
 use crate::button_face::{self, FACES};
 use crate::dashboard::{self, Dashboard};
@@ -62,13 +62,14 @@ use crate::message::{
 use crate::navigation::History;
 use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
+use crate::pixelfed;
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::rating::{self, Giver};
 use crate::read_ahead::ReadAhead;
 use crate::resume::{self, Unfinished};
 use crate::settings::{
-    COPY_SIZES, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings, ShownQuality, Sound,
-    THEMES, THUMB_WIDTHS, language_code,
+    Ai, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
+    ShownQuality, Sound, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, language_code,
 };
 use crate::tasks;
 
@@ -890,7 +891,7 @@ fn block_scale(round: f64, delay: f64) -> f64 {
 
 /// Something is being waited for: nine blocks in a square, pulsing one
 /// after the other from a corner to the opposite one.
-fn block_spinner(side: i32) -> gtk::DrawingArea {
+pub fn block_spinner(side: i32) -> gtk::DrawingArea {
     // How late each block starts, row after row.
     const DELAYS: [f64; 9] = [0.0, 0.1, 0.1, 0.2, 0.2, 0.2, 0.3, 0.3, 0.4];
     let spinner = gtk::DrawingArea::new();
@@ -1833,6 +1834,9 @@ struct PlaceList {
     /// The right-click menu of the album tree, on the line it was last
     /// opened for.
     album_menu: Option<gtk::PopoverMenu>,
+    /// The actions of that menu that are grey while the AI they need is
+    /// turned off.
+    actions_need_ai: Vec<(Job, gio::SimpleAction)>,
     sender: Sender<Message>,
 }
 
@@ -1858,6 +1862,7 @@ impl PlaceList {
             albums: Rc::default(),
             headings,
             album_menu: None,
+            actions_need_ai: Vec::new(),
             sender: sender.clone(),
         }
     }
@@ -1945,6 +1950,9 @@ impl PlaceList {
                     }
                 });
                 actions.add_action(&action);
+                if ask == WorkAsk::Redo {
+                    self.actions_need_ai.push((job, action));
+                }
             }
         }
         let new = gio::SimpleAction::new("new", None);
@@ -2338,13 +2346,9 @@ fn later_button(label: &str) -> gtk::Button {
 fn share_menu() -> gio::Menu {
     let menu = gio::Menu::new();
     menu.append(Some(&tr("On Immich…")), Some("photo.publish"));
-    for place in [
-        tr("On Wikimedia Commons"),
-        tr("On Pixelfed"),
-        tr("Album by a link"),
-    ] {
-        menu.append_item(&planned(&place));
-    }
+    menu.append_item(&planned(&tr("On Wikimedia Commons")));
+    menu.append(Some(&tr("On Pixelfed…")), Some("photo.post"));
+    menu.append_item(&planned(&tr("Album by a link")));
     menu
 }
 
@@ -2735,6 +2739,15 @@ pub struct Ui {
     described_by: RefCell<HashMap<(String, String), String>>,
     /// Where the photos of the drive were published, under the same keys.
     published: RefCell<HashMap<(String, String), Vec<Published>>>,
+    /// The Pixelfed account in the settings, what stops waiting for the
+    /// user to say yes on its server, and the window that asks what to post.
+    pixelfed: pixelfed::Account,
+    connecting: RefCell<Arc<AtomicBool>>,
+    settings_tabs: gtk::Stack,
+    post_window: RefCell<Option<Rc<pixelfed::PostWindow>>>,
+    to_post: RefCell<Option<ToPost>>,
+    /// Stops the model that writes the texts of that window.
+    writing: RefCell<Arc<AtomicBool>>,
     /// What the settings say of the key of Immich.
     immich_note: gtk::Label,
     /// Where a key of Immich is typed in the settings.
@@ -2744,13 +2757,19 @@ pub struct Ui {
     people_page: crate::faces_page::PeoplePage,
     /// Which showing of the page of faces its pictures are read for.
     faces_round: Cell<u64>,
-    /// The choice of the model that describes photos, in the settings:
-    /// its list, what says why the list is short, and what is set while
-    /// rangée itself changes the list, when the choice is not the user's.
+    /// The choice of the models that look at photos and that write, in the
+    /// settings: their lists, what says which are missing, and what is set
+    /// while rangée itself changes the lists, when the choice is not the
+    /// user's.
     describe_models: gtk::DropDown,
     describe_model_names: gtk::StringList,
-    describe_models_note: gtk::Label,
-    describe_models_filling: Rc<Cell<bool>>,
+    post_models: gtk::DropDown,
+    post_model_names: gtk::StringList,
+    models_note: gtk::Label,
+    filling_models: Rc<Cell<bool>>,
+    /// What is grey while the AI it needs is turned off.
+    needs_ai: Vec<(Job, gtk::Widget)>,
+    actions_need_ai: Vec<(Job, gio::SimpleAction)>,
     /// The XMP files other software keeps for the photos of the drive, by
     /// their names in the album, under the same keys.
     other_sidecars: RefCell<HashMap<(String, String), Vec<String>>>,
@@ -3091,6 +3110,37 @@ fn scrolled(child: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
     scroller
 }
 
+/// A field for a text over several lines, as high as what it holds. The
+/// field itself tells its height too late, at times none or that of the
+/// whole panel: an unseen label under it, with the same text, gives the
+/// height, and the field is in a frame that asks for none.
+pub fn as_high_as_its_text(entry: &gtk::TextView) -> gtk::Overlay {
+    let height = gtk::Label::new(None);
+    height.add_css_class("field-height");
+    height.set_wrap(true);
+    height.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    height.set_xalign(0.0);
+    // A last empty line has no height of its own in a label.
+    let text_in = |buffer: &gtk::TextBuffer| {
+        let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+        format!("{text}\u{200b}")
+    };
+    height.set_text(&text_in(&entry.buffer()));
+    let grown = height.downgrade();
+    entry.buffer().connect_changed(move |buffer| {
+        if let Some(height) = grown.upgrade() {
+            height.set_text(&text_in(buffer));
+        }
+    });
+    let field = gtk::Overlay::new();
+    field.set_child(Some(&height));
+    let frame = scrolled(entry);
+    frame.set_vexpand(false);
+    frame.add_css_class("field");
+    field.add_overlay(&frame);
+    field
+}
+
 fn page_box() -> gtk::Box {
     let page = gtk::Box::new(gtk::Orientation::Vertical, 12);
     page.set_margin_top(18);
@@ -3253,6 +3303,30 @@ impl SettingRows {
         self.column.append(&heading);
         self.card.replace(None);
     }
+}
+
+/// A list of the models of Ollama, and the names it holds. A choice is told
+/// unless rangée itself is `filling` the list.
+fn model_list(
+    sender: &Sender<Message>,
+    filling: &Rc<Cell<bool>>,
+    tooltip: &str,
+    chosen: fn(String) -> Message,
+) -> (gtk::DropDown, gtk::StringList) {
+    let names = gtk::StringList::new(&[]);
+    let list = gtk::DropDown::new(Some(names.clone()), gtk::Expression::NONE);
+    list.set_tooltip_text(Some(tooltip));
+    let (sender, filling) = (sender.clone(), filling.clone());
+    list.connect_selected_notify(move |list| {
+        let model = list
+            .selected_item()
+            .and_downcast::<gtk::StringObject>()
+            .filter(|_| !filling.get());
+        if let Some(model) = model {
+            post(&sender, chosen(model.string().to_string()));
+        }
+    });
+    (list, names)
 }
 
 /// Adds a line to the settings: what is set, then its control.
@@ -5218,6 +5292,52 @@ fn same_suggestion<'a>(doubts: impl Iterator<Item = &'a Doubt>) -> Option<SaidLe
     }
 }
 
+/// What the texts of a post are written from.
+struct ToPost {
+    said: Vec<Annotations>,
+    /// The same as a model is told it, for each photo that says something.
+    told: Vec<String>,
+    album: Option<String>,
+    /// One of `settings::LANGUAGES`.
+    language: Cell<&'static str>,
+}
+
+/// The text proposed for a post: the titles of its photos, then their
+/// captions, each said once.
+fn proposed_text(said: &[Annotations]) -> String {
+    let titles = said.iter().map(|said| said.title.as_str());
+    let mut parts: Vec<&str> = Vec::new();
+    for text in titles.chain(said.iter().map(|said| said.caption.as_str())) {
+        if !text.is_empty() && !parts.contains(&text) {
+            parts.push(text);
+        }
+    }
+    parts.join("\n\n")
+}
+
+/// The hashtags proposed for a post: the keywords of its photos, in the
+/// language of this code, without the names of the people.
+fn proposed_hashtags(said: &[Annotations], language: &str) -> Vec<String> {
+    let people: HashSet<String> = said
+        .iter()
+        .flat_map(|said| &said.people)
+        .map(|name| name.to_lowercase())
+        .collect();
+    let mut hashtags: Vec<String> = Vec::new();
+    for word in said.iter().flat_map(|said| &said.keywords) {
+        if people.contains(&word.to_lowercase()) {
+            continue;
+        }
+        if let Some(hashtag) =
+            rangee_core::pixelfed::hashtag(rangee_core::keyword_list::shown(word, language))
+            && !hashtags.contains(&hashtag)
+        {
+            hashtags.push(hashtag);
+        }
+    }
+    hashtags
+}
+
 /// The formats of a photo as its label writes them, with a word for the
 /// XMP files there are for it, whatever wrote them, one for the copies
 /// of it other software exported, and an arrow when it was published.
@@ -6674,7 +6794,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let photos_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
     // The same actions serve the menu of a photo and the line above them.
     let photo_actions = gio::SimpleActionGroup::new();
-    let selection_actions: [(&str, MessageMaker); 13] = [
+    let mut actions_need_ai = std::mem::take(&mut sidebar.actions_need_ai);
+    let selection_actions: [(&str, MessageMaker); 14] = [
         ("here", || Message::OpenPhoto(OpenWith::Here)),
         ("full-screen", || Message::ToggleFullScreen),
         ("raw", || Message::OpenPhoto(OpenWith::Raw)),
@@ -6684,6 +6805,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ("compare", || Message::Compare),
         ("analyse", || Message::Process),
         ("publish", || Message::Publish),
+        ("post", || Message::AskPost),
         ("copy-image", || Message::CopyImage),
         ("copy-files", || Message::CopyFiles),
         ("move", || Message::MoveToAlbum),
@@ -6701,6 +6823,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             let sender = sender.clone();
             entry.connect_activate(move |_, _| post(&sender, Message::PhotosWork(job, ask)));
             photo_actions.add_action(&entry);
+            if ask == WorkAsk::Redo {
+                actions_need_ai.push((job, entry));
+            }
         }
     }
     let photo_menu_model = gio::Menu::new();
@@ -7899,6 +8024,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel.",
         )),
     );
+    // What is grey while the AI it needs is turned off.
+    let mut needs_ai: Vec<(Job, gtk::Widget)> = Vec::new();
     let table = tab("analysis", tr("Analysis"));
     table.heading(&tr("After an import"));
     for job in SHOWN_JOBS {
@@ -7909,6 +8036,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ticked.set_halign(gtk::Align::Start);
         ticked.set_valign(gtk::Align::Center);
         ticked.set_active(settings.at_import(job));
+        needs_ai.push((job, ticked.clone().upcast()));
         let chosen = sender.clone();
         ticked.connect_active_notify(move |switch| {
             post(&chosen, Message::AtImportChosen(job, switch.is_active()));
@@ -7972,92 +8100,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it.",
         )),
     );
-    table.heading(&tr("Descriptions"));
-    let describe_address = gtk::Entry::new();
-    describe_address.set_text(&settings.describe_address());
-    describe_address.set_tooltip_text(Some(&tr(
-        "The address of the service on this computer that writes descriptions",
-    )));
-    describe_address.set_width_chars(44);
-    let changed = sender.clone();
-    describe_address.connect_changed(move |entry| {
-        post(
-            &changed,
-            Message::DescribeAddressChanged(entry.text().trim().to_string()),
-        );
-    });
-    // Enter asks at the address just typed.
-    let typed = sender.clone();
-    describe_address.connect_activate(move |_| post(&typed, Message::ListDescribeModels));
-    setting_line(
-        &table,
-        &left_label(&tr("Address of Ollama"), None),
-        &describe_address,
-    );
-    let describe_model_names = gtk::StringList::new(&[]);
-    let describe_models =
-        gtk::DropDown::new(Some(describe_model_names.clone()), gtk::Expression::NONE);
-    let describe_models_filling = Rc::new(Cell::new(false));
-    describe_models.set_tooltip_text(Some(&tr(
-        "The model that writes the descriptions, among those installed",
-    )));
-    let (chosen, filling) = (sender.clone(), describe_models_filling.clone());
-    describe_models.connect_selected_notify(move |models| {
-        let model = models
-            .selected_item()
-            .and_downcast::<gtk::StringObject>()
-            .map(|model| model.string().to_string());
-        if let Some(model) = model
-            && !filling.get()
-        {
-            post(&chosen, Message::DescribeModelChosen(model));
-        }
-    });
-    let list_models = gtk::Button::from_icon_name("view-refresh-symbolic");
-    list_models.add_css_class("flat");
-    list_models.set_tooltip_text(Some(&tr("Ask Ollama again which models it holds")));
-    let asked = sender.clone();
-    list_models.connect_clicked(move |_| post(&asked, Message::ListDescribeModels));
-    let model_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    model_line.set_halign(gtk::Align::Start);
-    model_line.append(&describe_models);
-    model_line.append(&list_models);
-    setting_line(
-        &table,
-        &left_label(&tr("Model that describes photos"), None),
-        &model_line,
-    );
-    let describe_models_note = setting_note("");
-    describe_models_note.set_visible(false);
-    setting_span(&table, &describe_models_note);
-    let describe_language = gtk::Entry::new();
-    describe_language.set_text(&settings.describe_language());
-    describe_language.set_tooltip_text(Some(&tr("The language captions are written in")));
-    let changed = sender.clone();
-    describe_language.connect_changed(move |entry| {
-        post(
-            &changed,
-            Message::DescribeLanguageChanged(entry.text().trim().to_string()),
-        );
-    });
-    setting_line(
-        &table,
-        &left_label(&tr("Language to write in, by its English name"), None),
-        &describe_language,
-    );
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds.",
-        )),
-    );
-    setting_line(
-        &table,
-        &left_label(&tr("Install Ollama and a model that sees pictures"), None),
-        &later_button(&tr("Install")),
-    );
-    let table = tab("publishing", tr("Sharing"));
-    table.heading(&tr("Sharing"));
+    let table = tab(SHARING_TAB, tr("Sharing"));
+    table.heading(&tr("Immich"));
     let immich_address = gtk::Entry::new();
     immich_address.set_text(&settings.immich_address());
     immich_address.set_tooltip_text(Some(&tr("The address of your Immich server")));
@@ -8121,10 +8165,52 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
         )),
     );
+    table.heading(&tr("Pixelfed"));
+    let pixelfed = pixelfed::Account::new(&sender);
+    let (address, name) = settings.pixelfed_account();
+    pixelfed.show(&address, &name);
+    setting_line(
+        &table,
+        &left_label(&tr("Address of your Pixelfed server"), None),
+        &pixelfed.root,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos.",
+        )),
+    );
+    let languages = text_language_names();
+    let languages: Vec<&str> = languages.iter().map(String::as_str).collect();
+    let post_language = gtk::DropDown::from_strings(&languages);
+    post_language.set_tooltip_text(Some(&tr(
+        "The language of the text, the descriptions and the hashtags of your posts",
+    )));
+    let chosen = settings.post_language();
+    if let Some(at) = TEXT_LANGUAGES.iter().position(|known| *known == chosen) {
+        post_language.set_selected(at as u32);
+    }
+    let changed = sender.clone();
+    post_language.connect_selected_notify(move |list| {
+        post(
+            &changed,
+            Message::PostLanguage(TEXT_LANGUAGES[list.selected() as usize]),
+        );
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("Language of your posts"), None),
+        &post_language,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions.",
+        )),
+    );
     table.heading(&tr("Other places"));
     for (name, action) in [
         (tr("Wikimedia Commons"), tr("Connect")),
-        (tr("Pixelfed"), tr("Connect")),
         (tr("An album behind a link"), tr("Set up")),
     ] {
         setting_line(&table, &left_label(&name, None), &later_button(&action));
@@ -8150,6 +8236,213 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         (tr("Let an AI assistant drive rangée (MCP)"), tr("Allow")),
     ] {
         setting_line(&table, &left_label(&name, None), &later_button(&action));
+    }
+    let table = tab("ai", tr("AI"));
+    table.heading(&tr("What AI may do"));
+    for explained in [
+        tr("AI does two things in rangée. You choose which ones it may do."),
+        tr(
+            "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install.",
+        ),
+        tr(
+            "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, and sorts the keywords you typed. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install.",
+        ),
+    ] {
+        setting_span(&table, &setting_note(&explained));
+    }
+    let mut first: Option<gtk::CheckButton> = None;
+    for (ai, name, about) in [
+        (
+            Ai::Off,
+            tr("Disable all AI"),
+            tr(
+                "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself.",
+            ),
+        ),
+        (
+            Ai::BuiltIn,
+            tr("Disable LLM"),
+            tr(
+                "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used.",
+            ),
+        ),
+        (
+            Ai::All,
+            tr("Enable AI and LLM"),
+            tr("AI recognises faces and writes texts. Ollama must be installed."),
+        ),
+    ] {
+        let choice = gtk::CheckButton::new();
+        choice.set_group(first.as_ref());
+        choice.set_active(settings.ai() == ai);
+        choice.set_tooltip_text(Some(&about));
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        words.append(&left_label(&name, None));
+        words.append(&setting_note(&about));
+        choice.set_child(Some(&words));
+        let chosen = sender.clone();
+        choice.connect_toggled(move |choice| {
+            if choice.is_active() {
+                post(&chosen, Message::AiChosen(ai));
+            }
+        });
+        let nothing = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        setting_line(&table, &choice, &nothing);
+        first.get_or_insert(choice);
+    }
+    for note in [
+        tr(
+            "Sharpness, light, the automatic rating and look-alikes work in all three cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay.",
+        ),
+        tr(
+            "Everything runs on this computer, and no photo leaves it, unless you type the address of another computer under Ollama.",
+        ),
+    ] {
+        setting_span(&table, &setting_note(&note));
+    }
+    table.heading(&tr("Ollama"));
+    let describe_address = gtk::Entry::new();
+    describe_address.set_text(&settings.describe_address());
+    describe_address.set_tooltip_text(Some(&tr(
+        "The address of the service on this computer that writes descriptions",
+    )));
+    describe_address.set_width_chars(44);
+    let changed = sender.clone();
+    describe_address.connect_changed(move |entry| {
+        post(
+            &changed,
+            Message::DescribeAddressChanged(entry.text().trim().to_string()),
+        );
+    });
+    // Enter asks at the address just typed.
+    let typed = sender.clone();
+    describe_address.connect_activate(move |_| post(&typed, Message::ListDescribeModels));
+    setting_line(
+        &table,
+        &left_label(&tr("Address of Ollama"), None),
+        &describe_address,
+    );
+    let filling_models = Rc::new(Cell::new(false));
+    let (describe_models, describe_model_names) = model_list(
+        &sender,
+        &filling_models,
+        &tr(
+            "The model that looks at your photos and describes them, among those installed that can see",
+        ),
+        Message::DescribeModelChosen,
+    );
+    let list_models = gtk::Button::from_icon_name("view-refresh-symbolic");
+    list_models.add_css_class("flat");
+    list_models.set_tooltip_text(Some(&tr("Ask Ollama again which models it holds")));
+    let asked = sender.clone();
+    list_models.connect_clicked(move |_| post(&asked, Message::ListDescribeModels));
+    let model_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    model_line.set_halign(gtk::Align::Start);
+    model_line.append(&describe_models);
+    model_line.append(&list_models);
+    setting_line(
+        &table,
+        &left_label(&tr("Model for captions and keywords"), None),
+        &model_line,
+    );
+    let (post_models, post_model_names) = model_list(
+        &sender,
+        &filling_models,
+        &tr(
+            "The model that writes and translates your posts, and sorts keywords, among those installed",
+        ),
+        Message::PostModelChosen,
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Model for posts and translations"), None),
+        &post_models,
+    );
+    let models_note = setting_note("");
+    // The command it tells is to be copied.
+    models_note.set_selectable(true);
+    models_note.set_visible(false);
+    setting_span(&table, &models_note);
+    table.heading(&tr("Texts"));
+    // The first of the list is none.
+    let describe_language = gtk::DropDown::from_strings(&languages[1..]);
+    describe_language.set_tooltip_text(Some(&tr(
+        "The language captions are written in, among those the usual models know well",
+    )));
+    let chosen = settings.describe_language();
+    if let Some(at) = IN_ENGLISH[1..].iter().position(|known| *known == chosen) {
+        describe_language.set_selected(at as u32);
+    }
+    let changed = sender.clone();
+    describe_language.connect_selected_notify(move |list| {
+        post(
+            &changed,
+            Message::DescribeLanguageChosen(IN_ENGLISH[1 + list.selected() as usize]),
+        );
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("Language of the captions"), None),
+        &describe_language,
+    );
+    let temperature = gtk::Scale::with_range(
+        gtk::Orientation::Horizontal,
+        0.0,
+        crate::settings::HIGHEST_TEMPERATURE,
+        0.1,
+    );
+    temperature.set_value(settings.rewrite_temperature());
+    temperature.set_tooltip_text(Some(&tr(
+        "How different the text is each time you have a post written again",
+    )));
+    temperature.set_size_request(260, -1);
+    // The words of its two ends are wider than the ends themselves.
+    temperature.set_margin_start(40);
+    temperature.set_margin_end(40);
+    temperature.set_halign(gtk::Align::Start);
+    temperature.set_draw_value(true);
+    temperature.set_digits(1);
+    for (value, word) in [
+        (0.0, tr("plain")),
+        (crate::settings::USUAL_REWRITE_TEMPERATURE, tr("usual")),
+        (crate::settings::HIGHEST_TEMPERATURE, tr("surprising")),
+    ] {
+        temperature.add_mark(value, gtk::PositionType::Bottom, Some(&word));
+    }
+    let chosen = sender.clone();
+    temperature.connect_value_changed(move |scale| {
+        post(&chosen, Message::RewriteTemperature(scale.value()));
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("Temperature when a post is written again"), None),
+        &temperature,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "The temperature is how freely the model picks its words. Lower: safe and plain texts, that look alike each time; at 0, always the same one. Higher: more varied and surprising texts, but with more mistakes and more things that are not true. 1 is a good start; well above, read the texts twice.",
+        )),
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds.",
+        )),
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Install Ollama and a model that sees pictures"), None),
+        &later_button(&tr("Install")),
+    );
+    for asks in [
+        describe_address.upcast_ref::<gtk::Widget>(),
+        model_line.upcast_ref(),
+        post_models.upcast_ref(),
+        describe_language.upcast_ref(),
+        temperature.upcast_ref(),
+    ] {
+        needs_ai.push((Job::Describe, asks.clone()));
     }
     post(&sender, Message::ListDescribeModels);
     stack.add_named(&scrolled(&settings_page), Some("settings"));
@@ -8534,6 +8827,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         lens_check,
         described_by: RefCell::default(),
         published: RefCell::default(),
+        pixelfed,
+        connecting: RefCell::default(),
+        writing: RefCell::default(),
+        settings_tabs: tabs,
+        post_window: RefCell::default(),
+        to_post: RefCell::default(),
         immich_note,
         immich_key,
         forget_immich_key,
@@ -8542,8 +8841,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         faces_round: Cell::new(0),
         describe_models,
         describe_model_names,
-        describe_models_note,
-        describe_models_filling,
+        post_models,
+        post_model_names,
+        models_note,
+        filling_models,
+        needs_ai,
+        actions_need_ai,
         other_sidecars: RefCell::default(),
         exports: RefCell::default(),
         viewer_version,
@@ -8672,6 +8975,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         Some(place) => ui.state.borrow_mut().history.visit(place),
         None => {}
     }
+    ui.arrange_ai();
     ui.show_current();
     let handler = ui.clone();
     let clock = ui.sender.clone();
@@ -9014,6 +9318,9 @@ fn clear(container: &gtk::Box) {
     }
 }
 
+/// The tab of the settings that has the accounts.
+const SHARING_TAB: &str = "sharing";
+
 /// What the lists call each of [`LANGUAGES`].
 pub fn language_names() -> [String; LANGUAGES.len()] {
     [
@@ -9024,6 +9331,28 @@ pub fn language_names() -> [String; LANGUAGES.len()] {
         tr("Spanish"),
         tr("Italian"),
         tr("Dutch"),
+    ]
+}
+
+/// What the lists call each of [`TEXT_LANGUAGES`].
+pub fn text_language_names() -> [String; TEXT_LANGUAGES.len()] {
+    [
+        tr("Same as the captions"),
+        tr("English"),
+        tr("French"),
+        tr("German"),
+        tr("Spanish"),
+        tr("Italian"),
+        tr("Dutch"),
+        tr("Catalan"),
+        tr("Chinese"),
+        tr("Indonesian"),
+        tr("Japanese"),
+        tr("Portuguese"),
+        tr("Russian"),
+        tr("Swedish"),
+        tr("Thai"),
+        tr("Vietnamese"),
     ]
 }
 
@@ -9430,7 +9759,7 @@ impl Ui {
                 let jobs: Vec<Job> = Job::ALL
                     .into_iter()
                     .zip(&self.import.after)
-                    .filter(|(_, box_of)| box_of.is_active())
+                    .filter(|(job, box_of)| box_of.is_active() && self.settings.ai().does(*job))
                     .map(|(job, _)| job)
                     .collect();
                 self.change_queue(|queue| {
@@ -9977,7 +10306,8 @@ impl Ui {
                 self.fill_info();
             }
             Message::AnalyseAlbum(album) => {
-                for job in Job::ALL {
+                let ai = self.settings.ai();
+                for job in Job::ALL.into_iter().filter(|job| ai.does(*job)) {
                     post(
                         &self.sender,
                         Message::AlbumWork(album.clone(), job, WorkAsk::Do),
@@ -10046,6 +10376,94 @@ impl Ui {
                 self.state.borrow_mut().publishing = false;
                 self.forget_immich();
             }
+            Message::AskPost => self.ask_what_to_post(),
+            Message::PostLimits(limits) => {
+                if let Some(window) = &*self.post_window.borrow() {
+                    window.show_limits(limits);
+                }
+            }
+            Message::PostLanguage(language) => {
+                if let Err(error) = self.settings.set_post_language(language) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::PostModelChosen(model) => {
+                if let Err(error) = self.settings.set_post_model(&model) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::StopWritingPost => {
+                self.writing.borrow().store(true, Ordering::Relaxed);
+                if let Some(window) = &*self.post_window.borrow() {
+                    window.show_stopped();
+                }
+            }
+            Message::WritePostAgain => self.write_post_again(None),
+            Message::PostWrittenIn(language) => self.write_post_again(Some(language)),
+            Message::PostCamera {
+                folder,
+                stem,
+                camera,
+            } => {
+                if let Some(window) = &*self.post_window.borrow() {
+                    window.show_camera(&folder, &stem, &camera);
+                }
+            }
+            Message::FindPostPlace(name) => {
+                let (address, _) = self.settings.pixelfed_account();
+                tasks::spawn_find_post_places(self.sender.clone(), address, name, None);
+            }
+            Message::PostPlaces { found, taken_at } => {
+                if let Some(window) = &*self.post_window.borrow() {
+                    window.show_places(found, taken_at.as_ref());
+                }
+            }
+            Message::PostWritten(written) => {
+                if let Some(window) = &*self.post_window.borrow() {
+                    window.show_written(written);
+                }
+            }
+            Message::PostDecided(decided) => {
+                self.writing.borrow().store(true, Ordering::Relaxed);
+                self.post_window.replace(None);
+                self.to_post.replace(None);
+                if let Some(decided) = decided {
+                    self.post(*decided);
+                }
+            }
+            Message::ConnectPixelfed(address) => {
+                self.pixelfed.say(&tr("Asking the server…"));
+                let stop = Arc::new(AtomicBool::new(false));
+                self.connecting
+                    .replace(stop.clone())
+                    .store(true, Ordering::Relaxed);
+                tasks::spawn_connect_pixelfed(self.sender.clone(), address, stop);
+            }
+            Message::PixelfedAsks(Ok(page)) => {
+                self.handle(Message::OpenLink(page));
+                self.pixelfed.say(&tr(
+                    "Say yes in your browser: rangée is then connected by itself.",
+                ));
+            }
+            Message::PixelfedConnected(Ok(Some((address, name)))) => {
+                self.keep_pixelfed_account(&address, &name);
+                // The browser is over it since the page was opened.
+                self.window.present();
+            }
+            Message::PixelfedConnected(Ok(None)) => {
+                self.pixelfed
+                    .say(&tr("Not connected: the server was told no."));
+            }
+            Message::PixelfedAsks(Err(error))
+            | Message::PixelfedConnected(Err(error))
+            | Message::PixelfedDisconnected(Err(error)) => self.pixelfed.say(&error),
+            Message::DisconnectPixelfed => {
+                tasks::spawn_disconnect_pixelfed(self.sender.clone());
+            }
+            Message::PixelfedDisconnected(Ok(())) => {
+                let (address, _) = self.settings.pixelfed_account();
+                self.keep_pixelfed_account(&address, "");
+            }
             Message::ImmichAddressChanged(address) => {
                 let before = self.settings.immich_address();
                 if address != before {
@@ -10096,14 +10514,13 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
-            Message::ListDescribeModels => tasks::spawn_list_vision_models(
-                self.sender.clone(),
-                self.settings.describe_address(),
-            ),
+            Message::ListDescribeModels => {
+                tasks::spawn_list_models(self.sender.clone(), self.settings.describe_address())
+            }
             Message::DescribeModelsListed { address, result } => {
                 // The answer of an address since replaced is of no use.
                 if address == self.settings.describe_address() {
-                    self.show_describe_models(result);
+                    self.show_models(result);
                 }
             }
             Message::DescribeModelChosen(model) => {
@@ -10111,8 +10528,25 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
-            Message::DescribeLanguageChanged(language) => {
-                if let Err(error) = self.settings.set_describe_language(&language) {
+            Message::AiChosen(ai) => {
+                if let Err(error) = self.settings.set_ai(ai) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.arrange_ai();
+                // Stopped, it leaves the queue when its turn comes again.
+                if let Some(running) = &self.state.borrow().job
+                    && !ai.does(running.job)
+                {
+                    running.stop.store(true, Ordering::Relaxed);
+                }
+            }
+            Message::RewriteTemperature(temperature) => {
+                if let Err(error) = self.settings.set_rewrite_temperature(temperature) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::DescribeLanguageChosen(language) => {
+                if let Err(error) = self.settings.set_describe_language(language) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
@@ -10791,7 +11225,7 @@ impl Ui {
             }
             Message::OpenLink(link) => {
                 let sender = self.sender.clone();
-                gtk::UriLauncher::new(link).launch(
+                gtk::UriLauncher::new(&link).launch(
                     Some(&self.window),
                     gio::Cancellable::NONE,
                     move |result| {
@@ -11559,7 +11993,9 @@ impl Ui {
             }
             Message::LensLooksWanted { root, albums } => {
                 // The drive may have been left meanwhile.
-                if self.library_root().as_ref() == Some(&root) {
+                if self.library_root().as_ref() == Some(&root)
+                    && self.settings.ai().does(Job::People)
+                {
                     self.change_queue(|queue| {
                         for album in &albums {
                             queue.ask(album, &[Job::People]);
@@ -11974,14 +12410,13 @@ impl Ui {
     }
 
     /// Sorts the keywords that never were, unless that is being done: those
-    /// that come meanwhile are sorted after. The model, when one is chosen,
-    /// is asked about those that have no place prepared.
+    /// that come meanwhile are sorted after. The model that writes, unless it
+    /// is turned off, is asked about those that have no place prepared.
     fn sort_keywords(&self) {
         let Some(root) = self.library_root() else {
             return;
         };
-        let model = self.settings.describe_model();
-        let asking = !model.is_empty() && !self.state.borrow().sorting_gave_up;
+        let asking = self.settings.ai().writes() && !self.state.borrow().sorting_gave_up;
         let tree = self.keyword_tree();
         let words: Vec<String> = match &self.state.borrow().library {
             Some(library) => self.checked(library.keywords()),
@@ -12001,8 +12436,8 @@ impl Ui {
         let describer = asking.then(|| {
             rangee_core::describe::Describer::new(
                 &self.settings.describe_address(),
-                &model,
-                &self.settings.describe_language(),
+                &self.settings.post_model(),
+                self.settings.describe_language(),
             )
         });
         tasks::spawn_sort_keywords(self.sender.clone(), task, root, words, describer, cancel);
@@ -12132,12 +12567,9 @@ impl Ui {
                 .find(|album| album.target.relative_path() == folder)
                 .map(|album| album.photos)
         });
-        let model = self.settings.describe_model();
+        let ai = self.settings.ai();
         if !whole.is_empty() {
-            let jobs: Vec<Job> = Job::ALL
-                .into_iter()
-                .filter(|job| *job != Job::Describe || !model.is_empty())
-                .collect();
+            let jobs: Vec<Job> = Job::ALL.into_iter().filter(|job| ai.does(*job)).collect();
             self.change_queue(|queue| {
                 for album in &whole {
                     queue.ask(album, &jobs);
@@ -12160,22 +12592,239 @@ impl Ui {
                 return;
             }
             drop(state);
-            let describer = (!model.is_empty()).then(|| {
+            let describer = ai.does(Job::Describe).then(|| {
                 rangee_core::describe::Describer::new(
                     &self.settings.describe_address(),
-                    &model,
-                    &self.settings.describe_language(),
+                    &self.settings.describe_model(),
+                    self.settings.describe_language(),
                 )
                 .sharing_between_alike(rangee_core::quality::USUAL_ALIKE_LIMIT)
             });
             let (task, cancel) = self.add_task(&tr("Analysing photos"), None, false);
-            tasks::spawn_process(self.sender.clone(), task, root, some, describer, cancel);
+            tasks::spawn_process(
+                self.sender.clone(),
+                task,
+                root,
+                some,
+                ai.does(Job::People),
+                describer,
+                cancel,
+            );
         }
-        if model.is_empty() {
+    }
+
+    /// Greys what needs the AI that is turned off.
+    fn arrange_ai(&self) {
+        let ai = self.settings.ai();
+        for (job, control) in &self.needs_ai {
+            control.set_sensitive(ai.does(*job));
+        }
+        for (job, action) in &self.actions_need_ai {
+            action.set_enabled(ai.does(*job));
+        }
+        for (job, box_of) in Job::ALL.into_iter().zip(&self.import.after) {
+            if job != Job::Measure {
+                box_of.set_sensitive(ai.does(job));
+                box_of.set_active(ai.does(job) && self.settings.at_import(job));
+            }
+        }
+    }
+
+    fn keep_pixelfed_account(&self, address: &str, name: &str) {
+        if let Err(error) = self.settings.set_pixelfed_account(address, name) {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
+        self.pixelfed.show(address, name);
+    }
+
+    /// Has the text of the post of the window written out of what is said of
+    /// its photos, at this temperature, and the captions translated when
+    /// asked to. The window shows its texts as they are until then, and when
+    /// no model answers.
+    fn write_post(
+        &self,
+        window: &pixelfed::PostWindow,
+        to_post: &ToPost,
+        temperature: f64,
+        translating: bool,
+    ) {
+        if to_post.told.is_empty() || !self.settings.ai().writes() {
+            return;
+        }
+        window.wait_for_model();
+        let stop = Arc::new(AtomicBool::new(false));
+        self.writing.replace(stop.clone());
+        let captions = self.settings.describe_language();
+        let (_, translate_to) = self.settings.language_of_post_in(to_post.language.get());
+        let model = rangee_core::describe::Describer::new(
+            &self.settings.describe_address(),
+            &self.settings.post_model(),
+            translate_to.unwrap_or(captions),
+        );
+        let to_translate = match translate_to {
+            Some(_) if translating => window.captions(),
+            _ => Vec::new(),
+        };
+        tasks::spawn_write_post(
+            self.sender.clone(),
+            model,
+            to_post.album.clone(),
+            to_post.told.clone(),
+            temperature,
+            to_translate,
+            stop,
+        );
+    }
+
+    /// Has another text written for the post, or all its texts in another
+    /// language.
+    fn write_post_again(&self, language: Option<&'static str>) {
+        let (window, to_post) = (self.post_window.borrow(), self.to_post.borrow());
+        let (Some(window), Some(to_post)) = (&*window, &*to_post) else {
+            return;
+        };
+        let Some(language) = language else {
+            let temperature = self.settings.rewrite_temperature();
+            return self.write_post(window, to_post, temperature, false);
+        };
+        to_post.language.set(language);
+        window.show_hashtags(&proposed_hashtags(&to_post.said, language));
+        if self.settings.language_of_post_in(language).1.is_none() {
+            window.show_captions();
+        }
+        self.write_post(window, to_post, 0.0, true);
+    }
+
+    /// Asks what goes in a post on Pixelfed with the selected photos.
+    fn ask_what_to_post(self: &Rc<Self>) {
+        let (address, name) = self.settings.pixelfed_account();
+        if name.is_empty() {
+            self.handle(Message::Go(Place::Settings));
+            self.settings_tabs.set_visible_child_name(SHARING_TAB);
+            self.pixelfed.ask_address();
+            return;
+        }
+        let photos = self.selected_photos();
+        let Some(root) = self.library_root().filter(|_| !photos.is_empty()) else {
+            self.say(&tr("Select the photos to share"));
+            return;
+        };
+        if photos.len() > pixelfed::MOST_LISTED {
+            self.say(
+                &tr("A post holds a few photos: select {} at most")
+                    .replace("{}", &pixelfed::MOST_LISTED.to_string()),
+            );
+            return;
+        }
+        let said = self.said_of(&photos);
+        let already = {
+            let published = self.published.borrow();
+            photos
+                .iter()
+                .filter_map(|(folder, stem)| published.get(&(folder.clone(), stem.to_lowercase())))
+                .filter(|places| {
+                    places
+                        .iter()
+                        .any(|place| place.service == rangee_core::pixelfed::NAME)
+                })
+                .count()
+        };
+        let (language, _) = self.settings.language_of_post();
+        let folders: Vec<AlbumTarget> = photos
+            .iter()
+            .filter_map(|(folder, _)| AlbumTarget::from_relative_path(folder))
+            .collect();
+        let told: Vec<String> = said
+            .iter()
+            .map(|said| proposed_text(std::slice::from_ref(said)).replace('\n', " "))
+            .filter(|told| !told.is_empty())
+            .collect();
+        let taken_at = {
+            let state = self.state.borrow();
+            let named = |(folder, stem): &(String, String)| {
+                let place = state
+                    .library
+                    .as_ref()?
+                    .place_of(folder, stem, &self.place_language());
+                self.checked(place).filter(|place| !place.city.is_empty())
+            };
+            photos.iter().find_map(named)
+        };
+        let proposal = pixelfed::Proposal {
+            server: address
+                .split_once("://")
+                .map_or(address.as_str(), |(_, server)| server)
+                .to_string(),
+            language,
+            can_rewrite: !told.is_empty() && self.settings.ai().writes(),
+            choices: self.settings.post_choices(),
+            text: proposed_text(&said),
+            hashtags: proposed_hashtags(&said, language),
+            already,
+            photos: photos
+                .iter()
+                .cloned()
+                .zip(&said)
+                .map(|((folder, stem), said)| pixelfed::Proposed {
+                    picture: small_texture(&root.join(&folder), &stem).unwrap_or_else(|error| {
+                        self.log_line(&error);
+                        None
+                    }),
+                    described: said.caption.clone(),
+                    folder,
+                    stem,
+                })
+                .collect(),
+        };
+        let window = pixelfed::PostWindow::open(&self.window, &self.sender, proposal);
+        let to_post = ToPost {
+            said,
+            told,
+            album: album_holding(&folders).map(str::to_string),
+            language: Cell::new(language),
+        };
+        self.write_post(&window, &to_post, 0.0, true);
+        tasks::spawn_post_cameras(self.sender.clone(), root, photos);
+        if let Some(taken_at) = taken_at {
+            window.propose_place(&taken_at.city);
+            let town = taken_at.city.clone();
+            tasks::spawn_find_post_places(
+                self.sender.clone(),
+                address.clone(),
+                town,
+                Some(taken_at),
+            );
+        }
+        self.post_window.replace(Some(window));
+        self.to_post.replace(Some(to_post));
+        tasks::spawn_post_limits(self.sender.clone(), address);
+    }
+
+    /// Shares photos in a post on Pixelfed as a task; one at a time.
+    fn post(&self, to_post: rangee_core::pixelfed::Post) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let seen_by = pixelfed::place_of(to_post.seen_by);
+        let camera = to_post.photos.iter().any(|photo| photo.camera.is_some());
+        if let Err(error) = self.settings.set_post_choices(seen_by, camera) {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
+        if std::mem::replace(&mut self.state.borrow_mut().publishing, true) {
             self.say(&tr(
-                "No model describes photos yet: choose one in the settings, under Descriptions",
+                "Photos are being shared already: see the Tasks, where that can be stopped",
             ));
+            return;
         }
+        let photos = to_post.photos.len();
+        let title = format!(
+            "{} — {}",
+            tr("Sharing on Pixelfed"),
+            ngettext("{} photo", "{} photos", photos as u32).replace("{}", &photos.to_string())
+        );
+        let (task, cancel) = self.add_task(&title, None, false);
+        let (address, _) = self.settings.pixelfed_account();
+        tasks::spawn_post(self.sender.clone(), task, root, address, to_post, cancel);
     }
 
     fn say_of_immich(&self, said: &str) {
@@ -12281,43 +12930,65 @@ impl Ui {
         );
     }
 
-    /// Shows in the settings the models Ollama holds that can describe
-    /// photos, the one chosen selected; the first one is chosen when none
-    /// was yet. When Ollama did not answer, the model chosen stays, alone.
-    fn show_describe_models(&self, listed: Result<Vec<String>, String>) {
-        let mut chosen = self.settings.describe_model();
-        let (mut models, note) = match listed {
-            Ok(models) if models.is_empty() => (
-                models,
-                tr("Ollama holds no model that can look at a picture."),
-            ),
-            Ok(models) => (models, String::new()),
+    /// Shows in the settings the models Ollama holds, those chosen selected,
+    /// and how to install the ones it lacks. When Ollama did not answer, the
+    /// models chosen stay, alone.
+    fn show_models(&self, listed: Result<rangee_core::describe::Installed, String>) {
+        let sees = self.settings.describe_model();
+        let writes = self.settings.post_model();
+        let (held, note) = match listed {
+            Ok(held) => {
+                let mut missing = Vec::new();
+                for (model, among) in [(&sees, &held.seeing), (&writes, &held.writing)] {
+                    if !among.contains(model) && !missing.contains(model) {
+                        missing.push(model.clone());
+                    }
+                }
+                let note = missing
+                    .iter()
+                    .map(|model| {
+                        tr("{} is not installed. Type this in a terminal, then press the button beside the list:")
+                            .replace("{}", model)
+                            + &format!("\nollama pull {model}")
+                    })
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                (held, note)
+            }
             Err(error) => (
-                Vec::new(),
+                Default::default(),
                 format!("{}: {error}", tr("Ollama does not answer at this address")),
             ),
         };
-        if chosen.is_empty()
-            && let Some(first) = models.first()
-        {
-            chosen = first.clone();
-            if let Err(error) = self.settings.set_describe_model(&chosen) {
-                self.say(&format!("{}: {error}", tr("Could not save the settings")));
-            }
+        self.filling_models.set(true);
+        for (list, names, mut models, chosen) in [
+            (
+                &self.describe_models,
+                &self.describe_model_names,
+                held.seeing,
+                sees,
+            ),
+            (
+                &self.post_models,
+                &self.post_model_names,
+                held.writing,
+                writes,
+            ),
+        ] {
+            let place = models
+                .iter()
+                .position(|model| *model == chosen)
+                .unwrap_or_else(|| {
+                    models.insert(0, chosen);
+                    0
+                });
+            let listed: Vec<&str> = models.iter().map(String::as_str).collect();
+            names.splice(0, names.n_items(), &listed);
+            list.set_selected(place as u32);
         }
-        if !chosen.is_empty() && !models.contains(&chosen) {
-            models.insert(0, chosen.clone());
-        }
-        let names: Vec<&str> = models.iter().map(String::as_str).collect();
-        self.describe_models_filling.set(true);
-        self.describe_model_names
-            .splice(0, self.describe_model_names.n_items(), &names);
-        if let Some(place) = models.iter().position(|model| *model == chosen) {
-            self.describe_models.set_selected(place as u32);
-        }
-        self.describe_models_filling.set(false);
-        self.describe_models_note.set_text(&note);
-        self.describe_models_note.set_visible(!note.is_empty());
+        self.filling_models.set(false);
+        self.models_note.set_text(&note);
+        self.models_note.set_visible(!note.is_empty());
     }
 
     // ----- the albums that wait to be worked on ---------------------------
@@ -12738,19 +13409,16 @@ impl Ui {
         let Some((album, job)) = waiting.next() else {
             return;
         };
-        let model = self.settings.describe_model();
-        if job == Job::Describe && model.is_empty() {
-            self.say(&tr(
-                "No model describes photos yet: choose one in the settings, under Descriptions",
-            ));
+        if !self.settings.ai().does(job) {
+            // Asked for before the AI it needs was turned off.
             let album = album.to_string();
-            return self.change_queue(|queue| queue.set_paused(&album, true));
+            return self.change_queue(|queue| queue.done(&album, job));
         }
         let describer = (job == Job::Describe).then(|| {
             rangee_core::describe::Describer::new(
                 &self.settings.describe_address(),
-                &model,
-                &self.settings.describe_language(),
+                &self.settings.describe_model(),
+                self.settings.describe_language(),
             )
             .sharing_between_alike(rangee_core::quality::USUAL_ALIKE_LIMIT)
         });
@@ -13661,34 +14329,7 @@ impl Ui {
                     }
                 });
                 entry.add_controller(leaving);
-                // As high as its text. The field itself tells its height too
-                // late, at times none or that of the whole panel: an unseen
-                // label under it, with the same text, gives the height, and
-                // the field is in a frame that asks for none.
-                let height = gtk::Label::new(None);
-                height.add_css_class("field-height");
-                height.set_wrap(true);
-                height.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-                height.set_xalign(0.0);
-                // A last empty line has no height of its own in a label.
-                let text_in = |buffer: &gtk::TextBuffer| {
-                    let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
-                    format!("{text}\u{200b}")
-                };
-                height.set_text(&text_in(&entry.buffer()));
-                let grown = height.downgrade();
-                entry.buffer().connect_changed(move |buffer| {
-                    if let Some(height) = grown.upgrade() {
-                        height.set_text(&text_in(buffer));
-                    }
-                });
-                let field = gtk::Overlay::new();
-                field.set_child(Some(&height));
-                let frame = scrolled(&entry);
-                frame.set_vexpand(false);
-                frame.add_css_class("field");
-                field.add_overlay(&frame);
-                line.append(&field);
+                line.append(&as_high_as_its_text(&entry));
                 self.info_section("annotations").append(&line);
             };
         field(
@@ -14666,10 +15307,10 @@ impl Ui {
             &self.sender,
             "rangee-opensource-symbolic",
             tr("Free software: GNU General Public License, version 3 or later"),
-            || Message::OpenLink(LICENCE),
+            || Message::OpenLink(LICENCE.to_string()),
         );
         let source = text_button(&self.sender, tr("Source code"), || {
-            Message::OpenLink(SOURCE_CODE)
+            Message::OpenLink(SOURCE_CODE.to_string())
         });
         source.set_tooltip_text(Some(SOURCE_CODE));
         source.add_css_class("flat");
@@ -15056,7 +15697,6 @@ impl Ui {
             tr("Encrypted backup online"),
             tr("Browse the backup"),
             tr("Wikimedia Commons"),
-            tr("Pixelfed"),
         ] {
             coming.append(&later_button(&label));
         }
@@ -20634,6 +21274,27 @@ mod tests {
             in_use_by(&mark("", "")),
             "A computer that does not say its name"
         );
+    }
+
+    #[test]
+    fn a_post_is_proposed_with_what_is_said_of_its_photos_and_never_with_names() {
+        let said = |title: &str, caption: &str, keywords: &[&str]| Annotations {
+            title: title.to_string(),
+            caption: caption.to_string(),
+            keywords: keywords.iter().map(|word| word.to_string()).collect(),
+            people: vec!["Ada B.".to_string()],
+            ..Annotations::default()
+        };
+        let one = said("Lunch", "Two plates", &["black and white", "ada b."]);
+        assert_eq!(
+            proposed_text(std::slice::from_ref(&one)),
+            "Lunch\n\nTwo plates"
+        );
+        let two = [one, said("Lunch", "A cup", &["2026", "black and white"])];
+        assert_eq!(proposed_text(&two), "Lunch\n\nTwo plates\n\nA cup");
+        assert_eq!(proposed_hashtags(&two, "en"), ["#BlackAndWhite"]);
+        let belt = [said("", "", &["belt", "Ada B."])];
+        assert_eq!(proposed_hashtags(&belt, "fr"), ["#ceinture"]);
     }
 
     #[test]

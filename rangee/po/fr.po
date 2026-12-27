@@ -483,7 +483,7 @@ msgid "what is said of it did not reach the active working drive"
 msgstr "ce qui en est dit n’est pas arrivé sur le disque de travail actif"
 
 msgid "The language of the documentation. Automatic: that of rangée"
-msgstr "La langue de la documentation. Automatique : celle de rangée"
+msgstr "La langue de la documentation. Automatique : celle de rangée"
 
 msgid "Documentation"
 msgstr "Documentation"
@@ -538,6 +538,246 @@ msgstr "Albums"
 
 msgid "Cameras"
 msgstr "Appareils"
+
+msgid "The address of the Pixelfed server your account is on, such as https://pixelfed.social"
+msgstr "L’adresse du serveur Pixelfed où est votre compte, comme https://pixelfed.social"
+
+msgid "Connect"
+msgstr "Connecter"
+
+msgid "Open your server in the browser, where you say yes to rangée"
+msgstr "Ouvrir votre serveur dans le navigateur, où vous acceptez rangée"
+
+msgid "Disconnect"
+msgstr "Déconnecter"
+
+msgid "Remove the key of this account from the keyring of the system"
+msgstr "Retirer la clé de ce compte du trousseau du système"
+
+msgid "Connected as {}"
+msgstr "Connecté en tant que {}"
+
+msgid "Connect your account to share photos on it."
+msgstr "Connectez votre compte pour y partager des photos."
+
+msgid "Focal, mm"
+msgstr "Focale, mm"
+
+msgid "Aperture, f/"
+msgstr "Ouverture, f/"
+
+msgid "Speed, s"
+msgstr "Vitesse, s"
+
+msgid "ISO"
+msgstr "ISO"
+
+msgid "Exposure, EV"
+msgstr "Exposition, IL"
+
+msgid "Edited with"
+msgstr "Retouchée avec"
+
+msgid "{}: shown with the photo; leave it empty to tell nothing"
+msgstr "{} : montré avec la photo ; laissez vide pour ne rien dire"
+
+msgid "Not said"
+msgstr "Non précisé"
+
+msgid "Fired"
+msgstr "Déclenché"
+
+msgid "Did not fire"
+msgstr "Non déclenché"
+
+msgid "Whether the flash fired"
+msgstr "Si le flash s’est déclenché"
+
+msgid "Flash"
+msgstr "Flash"
+
+msgid "The text is too long: your server takes {} letters, hashtags included."
+msgstr "Le texte est trop long : votre serveur accepte {} caractères, hashtags compris."
+
+msgid "The description of {photo} is too long: your server takes {} letters."
+msgstr "La description de {photo} est trop longue : votre serveur accepte {} caractères."
+
+msgid "The warning is too long: your server takes {} letters."
+msgstr "L’avertissement est trop long : votre serveur accepte {} lettres."
+
+msgid "Your server does not take what is written for {photo} under “{}”."
+msgstr "Votre serveur n’accepte pas ce qui est écrit pour {photo} sous « {} »."
+
+msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when, nor who."
+msgstr "Une seule publication, avec une copie de chaque photo. Seul ce que vous voyez ici est envoyé : les copies elles-mêmes ne disent ni où, ni quand, ni qui."
+
+msgid "The text of the post"
+msgstr "Le texte de la publication"
+
+msgid "Go back to the text as it was before, as many times as you want (Ctrl+Z)"
+msgstr "Revenir au texte d’avant, autant de fois que vous voulez (Ctrl+Z)"
+
+msgid "The next of the texts already written; after the last one, the model writes another"
+msgstr "Le texte suivant parmi ceux déjà écrits ; après le dernier, le modèle en écrit un autre"
+
+msgid "No model can write: it needs photos with a caption, and “Enable AI and LLM” in the settings, under AI"
+msgstr "Aucun modèle ne peut écrire : il faut des photos avec une légende, et « Activer l’IA et les LLM » dans les paramètres, sous IA"
+
+msgid "Stop: do not wait for the model, and keep the texts as they are"
+msgstr "Arrêter : ne pas attendre le modèle, et garder les textes tels quels"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Everyone"
+msgstr "Tout le monde"
+
+msgid "Anyone with the link"
+msgstr "Toute personne ayant le lien"
+
+msgid "Followers only"
+msgstr "Abonnés seulement"
+
+msgid "Who can see the post"
+msgstr "Qui peut voir la publication"
+
+msgid "Shown to all, also in the public lists of the server."
+msgstr "Montrée à tous, aussi dans les listes publiques du serveur."
+
+msgid "Not private: whoever has the link sees it, even without an account. It is only left out of public lists."
+msgstr "Pas privée : toute personne qui a le lien la voit, même sans compte. Elle est seulement absente des listes publiques."
+
+msgid "Only for the people who follow you."
+msgstr "Seulement pour les personnes qui vous suivent."
+
+msgid "Tell the camera and its settings"
+msgstr "Dire l’appareil et ses réglages"
+
+msgid "Show under each photo what is written here of its camera; empty fields tell nothing"
+msgstr "Montrer sous chaque photo ce qui est écrit ici de son appareil ; un champ vide ne dit rien"
+
+msgid "A town"
+msgstr "Une ville"
+
+msgid "Type a town and press Enter: your server lists the places of that name"
+msgstr "Tapez une ville puis Entrée : votre serveur liste les lieux de ce nom"
+
+msgid "Ask your server for the places of that name"
+msgstr "Demander à votre serveur les lieux de ce nom"
+
+msgid "No place"
+msgstr "Aucun lieu"
+
+msgid "The place shown with the post"
+msgstr "Le lieu montré avec la publication"
+
+msgid "Only on {}"
+msgstr "Seulement sur {}"
+
+msgid "People on other servers cannot see it, answer it or share it"
+msgstr "Sur les autres serveurs, personne ne peut la voir, y répondre ni la partager"
+
+msgid "The language of the post: choose another and the texts are written again in it"
+msgstr "La langue de la publication : choisissez-en une autre et les textes y sont réécrits"
+
+msgid "As set in your account"
+msgstr "Comme dans votre compte"
+
+msgid "Nobody"
+msgstr "Personne"
+
+msgid "Who can show your post inside one of theirs"
+msgstr "Qui peut montrer votre publication dans une des siennes"
+
+msgid "Sensitive content"
+msgstr "Contenu sensible"
+
+msgid "Hide the photos behind a warning until people press it"
+msgstr "Cacher les photos derrière un avertissement jusqu’à ce qu’on appuie dessus"
+
+msgid "Why, if you want to say"
+msgstr "Pourquoi, si vous voulez le dire"
+
+msgid "The warning shown over the photos"
+msgstr "L’avertissement montré sur les photos"
+
+msgid "Allow comments"
+msgstr "Autoriser les commentaires"
+
+msgid "People can comment on the post"
+msgstr "On peut commenter la publication"
+
+msgid "Protect comments"
+msgstr "Protéger les commentaires"
+
+msgid "Only the comments you let in are shown. Not for a post to followers only"
+msgstr "Seuls les commentaires que vous acceptez sont montrés. Pas pour une publication aux abonnés seulement"
+
+msgid "Asking your server what it takes…"
+msgstr "Votre serveur est interrogé sur ce qu’il accepte…"
+
+msgid "Place"
+msgstr "Lieu"
+
+msgid "The post"
+msgstr "La publication"
+
+msgid "Who can see it"
+msgstr "Qui peut la voir"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Who can quote it"
+msgstr "Qui peut la citer"
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "description for blind people"
+msgstr "description pour les personnes aveugles"
+
+msgid "What the photo shows, read aloud to those who cannot see it"
+msgstr "Ce que montre la photo, lu à voix haute à ceux qui ne la voient pas"
+
+msgid "Show this photo earlier"
+msgstr "Montrer cette photo plus tôt"
+
+msgid "Show this photo later"
+msgstr "Montrer cette photo plus tard"
+
+msgid "Add this hashtag at the end of the text"
+msgstr "Ajouter ce hashtag à la fin du texte"
+
+msgid "Your server knows no place of that name."
+msgstr "Votre serveur ne connaît aucun lieu de ce nom."
+
+msgid "Your server did not find places: {}"
+msgstr "Votre serveur n’a pas trouvé de lieux : {}"
+
+msgid "Several places have that name: choose one."
+msgstr "Plusieurs lieux portent ce nom : choisissez-en un."
+
+msgid "Your server is an older one: it cannot do what is grey here."
+msgstr "Votre serveur est plus ancien : il ne sait pas faire ce qui est grisé ici."
+
+msgid "Your server does not show cameras."
+msgstr "Votre serveur ne montre pas les appareils."
+
+msgid "A model writes the texts…"
+msgstr "Un modèle écrit les textes…"
+
+msgid "Written by a model: read the texts before you share."
+msgstr "Écrit par un modèle : relisez les textes avant de partager."
+
+msgid "The model wrote nothing, the texts are as they were: {}"
+msgstr "Le modèle n’a rien écrit, les textes sont comme avant : {}"
+
+msgid "Stopped: the texts are as they were."
+msgstr "Arrêté : les textes sont comme avant."
+
+msgid "{} letters of {most}"
+msgstr "{} caractères sur {most}"
 
 msgid "Home"
 msgstr "Accueil"
@@ -735,7 +975,7 @@ msgid "Other"
 msgstr "Autre"
 
 msgid "Your rating: click a heart, or press a key from 0 to 5"
-msgstr "Votre note : cliquez sur un cœur, ou appuyez sur une touche de 0 à 5"
+msgstr "Votre note : cliquez sur un cœur, ou appuyez sur une touche de 0 à 5"
 
 msgid "Red label (F1)"
 msgstr "Étiquette rouge (F1)"
@@ -905,6 +1145,9 @@ msgstr "ce visage n’existe pas"
 msgid "Quality, look-alikes and people"
 msgstr "Qualité, photos semblables et personnes"
 
+msgid "Quality and look-alikes"
+msgstr "Qualité et photos semblables"
+
 msgid "Describing"
 msgstr "Description"
 
@@ -923,20 +1166,35 @@ msgstr "mots-clés"
 msgid "Sorting the keywords"
 msgstr "Rangement des mots-clés"
 
+msgid "Your account is connected. You can close this page and go back to rangée."
+msgstr "Votre compte est connecté. Vous pouvez fermer cette page et revenir à rangée."
+
+msgid "Your account is not connected. Go back to rangée to try again."
+msgstr "Votre compte n’est pas connecté. Revenez à rangée pour réessayer."
+
+msgid "The key could not be saved"
+msgstr "La clé n’a pas pu être enregistrée"
+
+msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
+msgstr "La clé de votre compte Pixelfed n’est plus là : déconnectez-le dans les paramètres, sous Partage, puis reconnectez-le"
+
+msgid "The keyring does not answer"
+msgstr "Le trousseau ne répond pas"
+
+msgid "Shared on Pixelfed"
+msgstr "Partagé sur Pixelfed"
+
+msgid "Photos not shared"
+msgstr "Photos non partagées"
+
 msgid "The key is forgotten"
 msgstr "La clé est oubliée"
 
 msgid "The key is saved in the keyring of this computer"
 msgstr "La clé est enregistrée dans le trousseau de cet ordinateur"
 
-msgid "The key could not be saved"
-msgstr "La clé n’a pas pu être enregistrée"
-
 msgid "No key of Immich is saved: give one in the settings, under Sharing"
 msgstr "Aucune clé Immich n’est enregistrée : donnez-en une dans les paramètres, sous Partage"
-
-msgid "The keyring does not answer"
-msgstr "Le trousseau ne répond pas"
 
 msgid "the key is accepted"
 msgstr "la clé est acceptée"
@@ -958,9 +1216,6 @@ msgstr "déjà présentes"
 
 msgid "not taken (see the Log)"
 msgstr "non prises (voir le Journal)"
-
-msgid "Photos not shared"
-msgstr "Photos non partagées"
 
 msgid "The import to resume could not be read again"
 msgstr "L’import à reprendre n’a pas pu être relu"
@@ -1223,9 +1478,6 @@ msgstr "Afficher ce qui est sous cette ligne"
 msgid "Hide what is under this line"
 msgstr "Masquer ce qui est sous cette ligne"
 
-msgid "Quality and look-alikes"
-msgstr "Qualité et photos semblables"
-
 msgid "Find people"
 msgstr "Trouver les personnes"
 
@@ -1265,8 +1517,8 @@ msgstr "Sur Immich…"
 msgid "On Wikimedia Commons"
 msgstr "Sur Wikimedia Commons"
 
-msgid "On Pixelfed"
-msgstr "Sur Pixelfed"
+msgid "On Pixelfed…"
+msgstr "Sur Pixelfed…"
 
 msgid "Album by a link"
 msgstr "Album par un lien"
@@ -1431,19 +1683,19 @@ msgid "files that differ and are left alone"
 msgstr "fichiers qui diffèrent, laissés tels quels"
 
 msgid "Last synced:"
-msgstr "Dernière synchronisation :"
+msgstr "Dernière synchronisation :"
 
 msgid "When they were last synced is not known."
 msgstr "La date de leur dernière synchronisation n’est pas connue."
 
 msgid "It is not compared yet with “{}”."
-msgstr "Elle n’est pas encore comparée avec « {} »."
+msgstr "Elle n’est pas encore comparée avec « {} »."
 
 msgid "It could not be compared with “{}”:"
-msgstr "Elle n’a pas pu être comparée avec « {} » :"
+msgstr "Elle n’a pas pu être comparée avec « {} » :"
 
 msgid "A sync would do this:"
-msgstr "Une synchronisation ferait ceci :"
+msgstr "Une synchronisation ferait ceci :"
 
 msgid "Nothing to bring"
 msgstr "Rien à rapporter"
@@ -1598,9 +1850,6 @@ msgstr "Donnée à la main"
 msgid "Position"
 msgstr "Position"
 
-msgid "Fired"
-msgstr "Déclenché"
-
 msgid "Not fired"
 msgstr "Non déclenché"
 
@@ -1613,14 +1862,8 @@ msgstr "Ouverture"
 msgid "Exposure time"
 msgstr "Temps de pose"
 
-msgid "ISO"
-msgstr "ISO"
-
 msgid "Exposure correction"
 msgstr "Correction d’exposition"
-
-msgid "Flash"
-msgstr "Flash"
 
 msgid "Picture size"
 msgstr "Taille de l’image"
@@ -1708,9 +1951,6 @@ msgstr "Ouvrir avec"
 
 msgid "Compare"
 msgstr "Comparer"
-
-msgid "Share"
-msgstr "Partager"
 
 msgid "Move to an album…"
 msgstr "Déplacer vers un album…"
@@ -1856,9 +2096,6 @@ msgstr "Icônes et texte"
 msgid "Icons"
 msgstr "Icônes"
 
-msgid "Text"
-msgstr "Texte"
-
 msgid "Theme"
 msgstr "Thème"
 
@@ -1870,9 +2107,6 @@ msgstr "Boutons"
 
 msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar always both"
 msgstr "Ce que montrent les boutons. Ceux de la barre du haut sont toujours des icônes, ceux de la barre du bas montrent toujours les deux"
-
-msgid "Language"
-msgstr "Langue"
 
 msgid "The language rangée speaks, from its next start"
 msgstr "La langue que parle rangée, à partir de son prochain démarrage"
@@ -1959,7 +2193,7 @@ msgid "Rebuild the master database"
 msgstr "Reconstruire la base principale"
 
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
-msgstr "La base principale est un index des albums, conservé à la racine du disque. rangée la tient à jour toute seule ; ne la reconstruisez que si elle semble fausse."
+msgstr "La base principale est un index des albums, conservé à la racine du disque. rangée la tient à jour toute seule ; ne la reconstruisez que si elle semble fausse."
 
 msgid "Keep the files on the source drive"
 msgstr "Conserver les fichiers sur le disque source"
@@ -2057,38 +2291,11 @@ msgstr "Objectifs anamorphiques"
 msgid "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
 msgstr "Un objectif anamorphique comprime l’image dans sa longueur. Ajoutez-le ici avec son rapport et rangée montre ses photos comme elles doivent être : avec 1,6, 7728×5152 devient 7728×3220. Un objectif dont le nom indique le rapport est ajouté tout seul. Les fichiers ne sont jamais modifiés ; Immich reçoit une copie corrigée. Les autres logiciels montrent toujours l’image telle que l’appareil l’a écrite."
 
-msgid "The address of the service on this computer that writes descriptions"
-msgstr "L’adresse du service qui, sur cet ordinateur, écrit les descriptions"
-
-msgid "Address of Ollama"
-msgstr "Adresse d’Ollama"
-
-msgid "The model that writes the descriptions, among those installed"
-msgstr "Le modèle qui écrit les descriptions, parmi ceux installés"
-
-msgid "Ask Ollama again which models it holds"
-msgstr "Redemander à Ollama quels modèles il détient"
-
-msgid "Model that describes photos"
-msgstr "Modèle qui décrit les photos"
-
-msgid "The language captions are written in"
-msgstr "La langue dans laquelle les légendes sont écrites"
-
-msgid "Language to write in, by its English name"
-msgstr "Langue d’écriture, par son nom anglais"
-
-msgid "Analyse, above the photos (key A), also asks a model that sees pictures for a caption and keywords. The same model sorts the keywords into their tree. rangée does not hold such a model: it asks Ollama, a separate program that runs models on this computer, and lists the models Ollama holds that can look at a picture. Only an empty caption and empty keywords are filled; what you typed is never replaced, and what a model wrote is written again when you ask again. Each photo is sent, reduced, to the address above: leave it on this computer and no photo leaves it; set it to another computer and photos are sent there. A photo takes seconds to tens of seconds."
-msgstr "Analyser, au-dessus des photos (touche A), demande aussi à un modèle qui voit les images une légende et des mots-clés. Le même modèle range les mots-clés dans leur arbre. rangée ne détient pas un tel modèle : il interroge Ollama, un programme distinct qui fait tourner des modèles sur cet ordinateur, et liste les modèles d’Ollama capables de regarder une image. Seules une légende vide et des mots-clés vides sont remplis ; ce que vous avez tapé n’est jamais remplacé, et ce qu’un modèle a écrit est réécrit quand vous redemandez. Chaque photo est envoyée, réduite, à l’adresse ci-dessus : laissez-la sur cet ordinateur et aucune photo ne le quitte ; indiquez un autre ordinateur et les photos y sont envoyées. Une photo prend de quelques secondes à quelques dizaines de secondes."
-
-msgid "Install Ollama and a model that sees pictures"
-msgstr "Installer Ollama et un modèle qui voit les images"
-
-msgid "Install"
-msgstr "Installer"
-
 msgid "Sharing"
 msgstr "Partage"
+
+msgid "Immich"
+msgstr "Immich"
 
 msgid "The address of your Immich server"
 msgstr "L’adresse de votre serveur Immich"
@@ -2123,17 +2330,29 @@ msgstr "Clé d’Immich"
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
 msgstr "Le bouton Partager au-dessus des photos envoie les photos sélectionnées à votre serveur Immich, avec leur légende, leurs étoiles, leurs mots-clés et les noms des personnes qui y figurent ; une photo que le serveur détient déjà n’est pas renvoyée. Créez la clé dans Immich, dans les paramètres de votre compte, avec ces permissions et aucune autre : asset.upload, album.read, album.create, albumAsset.create, stack.create. Enregistrer met la clé dans le trousseau de cet ordinateur, jamais sur le disque des photos ; le champ affiche alors des points, et jamais la clé. Tester demande au serveur s’il accepte la clé enregistrée. Oublier la retire du trousseau."
 
+msgid "Pixelfed"
+msgstr "Pixelfed"
+
+msgid "Address of your Pixelfed server"
+msgstr "Adresse de votre serveur Pixelfed"
+
+msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr "Sélectionnez quelques photos, puis Partager, Sur Pixelfed : elles vont dans une seule publication, avec un texte. Connecter ouvre votre serveur dans le navigateur : acceptez, et rangée est connecté. rangée ne voit jamais votre mot de passe. La clé que donne alors le serveur est gardée dans le trousseau de cet ordinateur, jamais sur le disque des photos."
+
+msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgstr "La langue du texte, des descriptions et des hashtags de vos publications"
+
+msgid "Language of your posts"
+msgstr "Langue de vos publications"
+
+msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr "Quand ce n’est pas la langue de vos légendes, un modèle les traduit pour la publication. Il écrit aussi le texte de la publication, à partir des légendes et du nom de l’album. Le modèle se choisit sous IA. Vous lisez et corrigez les textes avant l’envoi. Vos photos gardent leurs légendes."
+
 msgid "Other places"
 msgstr "Autres endroits"
 
 msgid "Wikimedia Commons"
 msgstr "Wikimedia Commons"
-
-msgid "Connect"
-msgstr "Connecter"
-
-msgid "Pixelfed"
-msgstr "Pixelfed"
 
 msgid "An album behind a link"
 msgstr "Un album derrière un lien"
@@ -2182,6 +2401,102 @@ msgstr "Laisser un assistant IA piloter rangée (MCP)"
 
 msgid "Allow"
 msgstr "Autoriser"
+
+msgid "AI"
+msgstr "IA"
+
+msgid "What AI may do"
+msgstr "Ce que l’IA peut faire"
+
+msgid "AI does two things in rangée. You choose which ones it may do."
+msgstr "L’IA fait deux choses dans rangée. Vous choisissez lesquelles."
+
+msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
+msgstr "Reconnaître les visages : elle trouve les visages dans vos photos, regroupe les photos d’une même personne, et voit les sourires et les yeux ouverts. Cela fait partie de rangée : il n’y a rien à installer."
+
+msgid "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, and sorts the keywords you typed. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install."
+msgstr "Écrire des textes : elle regarde une photo et écrit sa légende et ses mots-clés. Elle écrit et traduit aussi le texte de vos publications, et range les mots-clés que vous avez tapés. Une IA qui écrit s’appelle un LLM. Elle tourne dans Ollama, un programme à part que vous installez."
+
+msgid "Disable all AI"
+msgstr "Désactiver toute IA"
+
+msgid "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself."
+msgstr "L’IA ne reconnaît pas les visages et n’écrit rien. Vous écrivez vous-même légendes, mots-clés et publications."
+
+msgid "Disable LLM"
+msgstr "Désactiver les LLM"
+
+msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
+msgstr "L’IA reconnaît les visages, mais n’écrit rien. Vous écrivez vous-même légendes, mots-clés et publications. Ollama ne sert pas."
+
+msgid "Enable AI and LLM"
+msgstr "Activer l’IA et les LLM"
+
+msgid "AI recognises faces and writes texts. Ollama must be installed."
+msgstr "L’IA reconnaît les visages et écrit des textes. Ollama doit être installé."
+
+msgid "Sharpness, light, the automatic rating and look-alikes work in all three cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay."
+msgstr "La netteté, la lumière, la note automatique et les photos semblables marchent dans les trois cas : elles sont calculées, sans IA. Désactiver l’IA n’efface rien : les noms, les légendes et les mots-clés restent."
+
+msgid "Everything runs on this computer, and no photo leaves it, unless you type the address of another computer under Ollama."
+msgstr "Tout tourne sur cet ordinateur, et aucune photo n’en sort, sauf si vous tapez l’adresse d’un autre ordinateur sous Ollama."
+
+msgid "Ollama"
+msgstr "Ollama"
+
+msgid "The address of the service on this computer that writes descriptions"
+msgstr "L’adresse du service qui, sur cet ordinateur, écrit les descriptions"
+
+msgid "Address of Ollama"
+msgstr "Adresse d’Ollama"
+
+msgid "The model that looks at your photos and describes them, among those installed that can see"
+msgstr "Le modèle qui regarde vos photos et les décrit, parmi ceux installés qui savent voir"
+
+msgid "Ask Ollama again which models it holds"
+msgstr "Redemander à Ollama quels modèles il détient"
+
+msgid "Model for captions and keywords"
+msgstr "Modèle pour les légendes et les mots-clés"
+
+msgid "The model that writes and translates your posts, and sorts keywords, among those installed"
+msgstr "Le modèle qui écrit et traduit vos publications, et range les mots-clés, parmi ceux installés"
+
+msgid "Model for posts and translations"
+msgstr "Modèle pour les publications et les traductions"
+
+msgid "Texts"
+msgstr "Textes"
+
+msgid "The language captions are written in, among those the usual models know well"
+msgstr "La langue des légendes, parmi celles que les modèles habituels connaissent bien"
+
+msgid "Language of the captions"
+msgstr "Langue des légendes"
+
+msgid "How different the text is each time you have a post written again"
+msgstr "À quel point le texte change chaque fois que vous faites réécrire une publication"
+
+msgid "plain"
+msgstr "sage"
+
+msgid "surprising"
+msgstr "surprenant"
+
+msgid "Temperature when a post is written again"
+msgstr "Température quand une publication est réécrite"
+
+msgid "The temperature is how freely the model picks its words. Lower: safe and plain texts, that look alike each time; at 0, always the same one. Higher: more varied and surprising texts, but with more mistakes and more things that are not true. 1 is a good start; well above, read the texts twice."
+msgstr "La température dit avec quelle liberté le modèle choisit ses mots. Plus basse : des textes sages et simples, qui se ressemblent à chaque fois ; à 0, toujours le même. Plus haute : des textes plus variés et plus surprenants, mais avec plus de fautes et plus de choses fausses. 1 est un bon début ; bien au-dessus, relisez les textes deux fois."
+
+msgid "Captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds."
+msgstr "Les légendes et les mots-clés sont écrits quand vous appuyez sur Analyser, au-dessus des photos (touche A), et seulement là où ils sont vides. Ce que vous avez tapé n’est jamais remplacé. Si vous les redemandez, seul ce que l’IA a écrit est remplacé. Une photo prend de quelques secondes à quelques dizaines de secondes."
+
+msgid "Install Ollama and a model that sees pictures"
+msgstr "Installer Ollama et un modèle qui voit les images"
+
+msgid "Install"
+msgstr "Installer"
 
 msgid "Remove the finished tasks from this list"
 msgstr "Retirer de cette liste les tâches terminées"
@@ -2299,6 +2614,36 @@ msgstr "Italien"
 
 msgid "Dutch"
 msgstr "Néerlandais"
+
+msgid "Same as the captions"
+msgstr "Celle des légendes"
+
+msgid "Catalan"
+msgstr "Catalan"
+
+msgid "Chinese"
+msgstr "Chinois"
+
+msgid "Indonesian"
+msgstr "Indonésien"
+
+msgid "Japanese"
+msgstr "Japonais"
+
+msgid "Portuguese"
+msgstr "Portugais"
+
+msgid "Russian"
+msgstr "Russe"
+
+msgid "Swedish"
+msgstr "Suédois"
+
+msgid "Thai"
+msgstr "Thaï"
+
+msgid "Vietnamese"
+msgstr "Vietnamien"
 
 msgid "No active working drive"
 msgstr "Aucun disque de travail actif"
@@ -2422,6 +2767,15 @@ msgstr "Sélectionnez les photos à partager"
 
 msgid "This album has no photo to share"
 msgstr "Cet album n’a aucune photo à partager"
+
+msgid "Asking the server…"
+msgstr "Le serveur est interrogé…"
+
+msgid "Say yes in your browser: rangée is then connected by itself."
+msgstr "Acceptez dans votre navigateur : rangée se connecte alors tout seul."
+
+msgid "Not connected: the server was told no."
+msgstr "Non connecté : vous avez refusé sur le serveur."
 
 msgid "Give the address of Immich first"
 msgstr "Donnez d’abord l’adresse d’Immich"
@@ -2654,8 +3008,14 @@ msgstr "Il n’y a aucune photo à analyser ici"
 msgid "These photos will be analysed after those being analysed now"
 msgstr "Ces photos seront analysées après celles en cours d’analyse"
 
-msgid "No model describes photos yet: choose one in the settings, under Descriptions"
-msgstr "Aucun modèle ne décrit encore les photos : choisissez-en un dans les paramètres, sous Descriptions"
+msgid "A post holds a few photos: select {} at most"
+msgstr "Une publication contient quelques photos : sélectionnez-en {} au plus"
+
+msgid "Photos are being shared already: see the Tasks, where that can be stopped"
+msgstr "Des photos sont déjà en cours de partage : voyez les Tâches, où cela peut être arrêté"
+
+msgid "Sharing on Pixelfed"
+msgstr "Partage sur Pixelfed"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Aucun serveur Immich n’est encore indiqué : donnez son adresse et une clé dans les paramètres, sous Partage"
@@ -2675,11 +3035,8 @@ msgstr "Envoyer aussi les fichiers bruts, empilés sous l’image"
 msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr "Chaque fichier brut est envoyé avec son image, qui reste celle affichée"
 
-msgid "Photos are being shared already: see the Tasks, where that can be stopped"
-msgstr "Des photos sont déjà en cours de partage : voyez les Tâches, où cela peut être arrêté"
-
-msgid "Ollama holds no model that can look at a picture."
-msgstr "Ollama ne détient aucun modèle capable de regarder une image."
+msgid "{} is not installed. Type this in a terminal, then press the button beside the list:"
+msgstr "{} n’est pas installé. Tapez ceci dans un terminal, puis appuyez sur le bouton à côté de la liste :"
 
 msgid "Ollama does not answer at this address"
 msgstr "Ollama ne répond pas à cette adresse"
@@ -2701,9 +3058,6 @@ msgstr "Fichier"
 
 msgid "Other EXIF fields"
 msgstr "Autres champs EXIF"
-
-msgid "Place"
-msgstr "Lieu"
 
 msgid "Not analysed"
 msgstr "Non analysé"
@@ -2841,10 +3195,10 @@ msgid "If rangée is still open on this drive there, using it here as well could
 msgstr "Si rangée y est encore ouvert sur ce disque, l’utiliser ici aussi pourrait endommager ce que rangée y conserve. Si cet ordinateur est éteint, ou si rangée s’y est arrêté sans se fermer, le disque peut être utilisé ici."
 
 msgid "Not compared with “{}”, which is away"
-msgstr "Pas comparée avec « {} », absent"
+msgstr "Pas comparée avec « {} », absent"
 
 msgid "Work on “{}”?"
-msgstr "Travailler sur « {} » ?"
+msgstr "Travailler sur « {} » ?"
 
 msgid "Switch now"
 msgstr "Changer maintenant"
@@ -2985,7 +3339,7 @@ msgid "Move the marked photos of all the albums to the trash of their album, fro
 msgstr "Mettre les photos marquées de tous les albums dans la corbeille de leur album, d’où elles peuvent être restaurées"
 
 msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
-msgstr "Supprimer définitivement toutes les photos de la corbeille des albums, après une question : elles ne pourront plus être récupérées"
+msgstr "Supprimer définitivement toutes les photos de la corbeille des albums, après une question : elles ne pourront plus être récupérées"
 
 msgid "Restore all"
 msgstr "Tout restaurer"
@@ -3388,6 +3742,21 @@ msgid_plural "Move {} photos to an album"
 msgstr[0] "Déplacer {} photo vers un album"
 msgstr[1] "Déplacer {} photos vers un album"
 
+msgid "Your server takes {} photo in a post: select fewer."
+msgid_plural "Your server takes {} photos in a post: select fewer."
+msgstr[0] "Votre serveur accepte {} photo par publication : sélectionnez-en moins."
+msgstr[1] "Votre serveur accepte {} photos par publication : sélectionnez-en moins."
+
+msgid "Share {} photo on Pixelfed"
+msgid_plural "Share {} photos on Pixelfed"
+msgstr[0] "Partager {} photo sur Pixelfed"
+msgstr[1] "Partager {} photos sur Pixelfed"
+
+msgid "{} of these photos is on Pixelfed already."
+msgid_plural "{} of these photos are on Pixelfed already."
+msgstr[0] "{} de ces photos est déjà sur Pixelfed."
+msgstr[1] "{} de ces photos sont déjà sur Pixelfed."
+
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"
 msgstr[0] "{} nouvelle photo rapportée et vérifiée"
@@ -3480,8 +3849,8 @@ msgstr[1] "albums à supprimer de la copie"
 
 msgid "“{lacking}” lacks {} photo of “{holding}”."
 msgid_plural "“{lacking}” lacks {} photos of “{holding}”."
-msgstr[0] "Il manque à « {lacking} » {} photo de « {holding} »."
-msgstr[1] "Il manque à « {lacking} » {} photos de « {holding} »."
+msgstr[0] "Il manque à « {lacking} » {} photo de « {holding} »."
+msgstr[1] "Il manque à « {lacking} » {} photos de « {holding} »."
 
 msgid "Holds {held} of {} album"
 msgid_plural "Holds {held} of {} albums"

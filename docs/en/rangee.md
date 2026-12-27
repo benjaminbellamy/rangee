@@ -21,6 +21,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Searching](#searching)
 - [Other software](#other-software)
 - [Sharing on Immich](#sharing-on-immich)
+- [Sharing on Pixelfed](#sharing-on-pixelfed)
 - [Verifying, and the health of drives](#verifying-and-the-health-of-drives)
 - [How photos are filed on the drive](#how-photos-are-filed-on-the-drive)
 - [Privacy and the network](#privacy-and-the-network)
@@ -105,7 +106,7 @@ rangée is at an early stage: version 0.1.0, developed and tested on Linux.
    people.
 7. Develop the raw files in darktable or another program; rangée shows the
    edited copy.
-8. Share the chosen photos on your Immich server.
+8. Share the chosen photos on your Immich server, or on Pixelfed.
 9. Now and then, verify the drive: every file is read again and compared
    with its checksum.
 
@@ -561,7 +562,7 @@ shows its photos; its arrow opens it.
 
 - rangée knows the place of the 11,000 words it can give, and sorts them by
   itself, without a model. The other keywords, such as names you type, are
-  sorted by the model that describes photos, from the words alone; without a
+  sorted by the model that writes texts, from the words alone; without a
   model they stay in Unsorted.
 - To move a keyword, drag it onto a branch or a group, or right click it and
   choose **Move to…**, where you can also make a group. The model never
@@ -695,6 +696,50 @@ picture.
   translation is shown in English.
 - The right panel names the model that wrote a text. A text you changed is
   yours from then on.
+
+### Choosing what AI does
+
+AI does two things in rangée. You choose which ones it may do.
+
+- **Recognising faces**: it finds the faces in your photos, groups the
+  photos of the same person, and sees smiles and open eyes. This is part of
+  rangée: there is nothing to install.
+- **Writing texts**: it looks at a photo and writes its caption and
+  keywords. It also writes and translates the text of your posts, and sorts
+  the keywords you typed. An AI that writes is called an LLM. It runs in
+  Ollama, a separate program that you install.
+
+The settings, under AI, offer three choices:
+
+- **Disable all AI**: AI recognises no faces and writes nothing. You write
+  captions, keywords and posts yourself.
+- **Disable LLM**: AI recognises faces, but writes nothing. You write
+  captions, keywords and posts yourself. Ollama is not used.
+- **Enable AI and LLM**: AI recognises faces and writes texts. Ollama must
+  be installed.
+
+Sharpness, light, the automatic rating and look-alikes work in all three
+cases: they are calculated, without AI. Turning AI off erases nothing:
+names, captions and keywords stay.
+
+Everything runs on this computer, and no photo leaves it, unless you type
+the address of another computer under Ollama.
+
+Two models of Ollama are used: one that looks at photos
+(`qwen3-vl:4b-instruct` at first) and one that writes texts (`qwen3.5:4b` at
+first). When one is not installed, the settings show the command to type.
+
+Captions can be in 15 languages: English, French, German, Spanish, Italian,
+Dutch, Catalan, Chinese, Indonesian, Japanese, Portuguese, Russian, Swedish,
+Thai and Vietnamese. The two models were tried in 36 languages, and these
+are the ones they write well enough. They still make mistakes: read what
+they write. Posts can be in the same languages. Hashtags are translated in
+the first six only, and are in English in the others.
+
+The **temperature** is how freely the model picks its words when you ask for
+another text. Lower: safe and plain texts, that look alike each time; at 0,
+always the same one. Higher: more varied and surprising texts, but with more
+mistakes and more things that are not true. 1 is a good start.
 
 ### Asking, redoing, erasing
 
@@ -865,6 +910,71 @@ Limits: videos are not sent; what you change after a photo was sent is not
 sent again; a photo removed on one side is not removed on the other. This
 has been checked against a stand-in server only, not a real Immich server
 yet.
+
+## Sharing on Pixelfed
+
+rangée can share a few photos in a post on
+[Pixelfed](https://pixelfed.org/), where people follow each other's photos.
+No photo and no text is sent until you press Share and confirm. Only the
+name of the town goes when the window opens, to look for it on your server.
+
+### Connecting your account
+
+In the settings, under Sharing, type the address of your Pixelfed server,
+such as `https://pixelfed.social`, and press **Connect**. Your browser opens
+on that server. Say yes there: rangée is then connected by itself. rangée
+never sees your password. The key the server gives is kept in the keyring of
+the computer. **Disconnect** takes it out.
+
+### Sharing photos in a post
+
+Select photos, then **Share**, **On Pixelfed…**. A window asks:
+
+- The text. A model writes a short one from the captions of the photos and
+  the name of their album. Without a model, it is their titles and captions.
+  Your keywords follow as hashtags: untick those you do not want.
+- A description of each photo, for blind people. It starts with the caption.
+  The arrows change the order of the photos.
+- What took each photo: camera, lens, focal length, aperture, speed, ISO,
+  exposure, flash and the software it was edited with. It is filled from the
+  file. Change or empty what you want, or untick **Tell the camera and its
+  settings**.
+- The place. When the photos say where they were taken, and rangée knows the
+  name of the town, it is looked for on your server and filled. Choose **No
+  place** to say nothing.
+- Who can see the post: everyone, anyone with the link, or your followers
+  only. A post for anyone with the link is not private: it can be seen
+  without an account.
+- Whether the post stays only on your server, its language, who can quote
+  it, whether it is sensitive, and whether comments are allowed or
+  protected. Protected comments are shown only once you let them in.
+
+The model writes the text when the window opens. The **clockwise arrow** has
+it write another one, as many times as you want. The **anticlockwise arrow**
+goes back to the text before, without limit. After that, the clockwise arrow
+first goes forward through the texts already written, and asks for a new one
+only after the last. The **square** stops the wait and leaves the texts as
+they are. Read and correct what a model wrote before you share.
+
+The settings, under Sharing, have a **Language of your posts**. When it is
+not the language of your captions, the model translates the descriptions
+too. Choose another language in the window and the texts are written again
+in it. When the model does not answer, the texts stay as they are and the
+window says why. Your photos keep their captions.
+
+The server gets a JPEG copy of each photo, made smaller when it is too heavy
+for it. The copy itself says nothing of where, when, who or which camera:
+only what you see in the window is sent. An older server lacks some of these
+choices: they are grey. Your files are not changed.
+
+Each server says how many photos and letters it takes in a post: the window
+tells you before anything is sent. A post is made with all its photos or not
+at all.
+
+A shared photo carries a "↑", and the right panel links to the post.
+
+Limits: videos are not sent; rangée does not change or delete a post. This
+has been tried on one real Pixelfed server so far.
 
 ## Verifying, and the health of drives
 
@@ -1049,10 +1159,11 @@ map.
   usual one; whether photos without a position borrow one, and within how
   many minutes.
 - **Analysis**: which boxes start ticked on the Import page; how alike
-  photos must be to go together; the address of Ollama, the model and the
-  language to write in; the table of anamorphic lenses.
-- **Sharing**: the address of Immich and its key.
+  photos must be to go together; the table of anamorphic lenses.
+- **Sharing**: the address of Immich and its key; your Pixelfed account.
 - **Backup** and **Scripts**: planned, shown in grey.
+- **AI**: what AI may do; the address of Ollama, its two models, the
+  language of the captions, and the temperature.
 
 ## Keyboard
 
@@ -1092,7 +1203,6 @@ installed.
 
 These are planned and not built:
 
-- Working on a copy in place of the first drive.
 - An encrypted backup to online storage.
-- Sharing on Wikimedia Commons and Pixelfed, and an album behind a link.
+- Sharing on Wikimedia Commons, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

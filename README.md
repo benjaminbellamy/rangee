@@ -29,7 +29,7 @@ lets you sort, annotate, find and share them.
   yourself. The copy is synced when you ask; the backup is planned, not
   built yet.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
-  others see them: an Immich server today; Wikimedia Commons, Pixelfed and
+  others see them: an Immich server or Pixelfed today; Wikimedia Commons and
   an album behind a link are planned. Such a place holds copies to show,
   never your library: it is neither a working drive nor a backup.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on
@@ -83,7 +83,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   them colour labels, titles, captions and keywords.
 - Analyses photos, all on this computer: gives its own rating, in
   sparkles beside yours, groups those that look alike, finds faces, and
-  writes captions and keywords with the help of Ollama.
+  writes captions and keywords with the help of Ollama. All of the AI, or
+  only Ollama, can be turned off.
 - Keeps to one word for one thing: described photos get keywords of a fixed
   list, shown in your language and written in English in the files.
 - Files keywords in a tree by itself, and lets you move them.
@@ -97,7 +98,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   files.
 - Copies photos to the clipboard, as files or as a smaller JPEG, with or
   without its metadata.
-- Shares chosen photos on an Immich server.
+- Shares chosen photos on an Immich server, or in a post on Pixelfed.
 - Keeps a second copy of the working drive, on another disk or a NAS, in
   sync when you ask. The copy can hold only the albums you tick.
 - Brings the photos of a trip from the laptop to the main drive, only what
@@ -116,14 +117,12 @@ already shown at its place, greyed and marked "later".
 
 What is planned and not built yet, roughly in this order:
 
-- **Copies of the working drive**: switching which copy is the active one,
-  and writes grouped for a NAS.
+- **Copies of the working drive**: writes grouped for a NAS.
 - **Help with Ollama**: install it from rangée and fetch a model that can
   look at pictures.
 - **Encrypted backup** to S3-compatible storage, with full and partial
   restore.
 - **Sharing on Wikimedia Commons**, with the fields Commons asks for.
-- **Sharing on Pixelfed.**
 - **Sharing an album** by a link, through S3-compatible storage.
 - **Browsing the backup** without restoring it.
 - **A new drive when the old one is full**, that still knows what was
@@ -183,14 +182,16 @@ To run, besides the libraries above:
 
 For some features only:
 
-- [Ollama](https://ollama.com), with a model that can look at pictures,
-  to describe photos.
+- [Ollama](https://ollama.com), with a model that looks at pictures, to
+  describe photos (`qwen3-vl:4b-instruct` to start with), and one that
+  writes, for posts and keywords (`qwen3.5:4b` to start with).
 - [darktable](https://www.darktable.org), to develop raw files and to
   render photos it holds edits for.
 - `smartmontools` and `pkexec`, for the full health report of a drive.
-- A keyring service, such as GNOME Keyring, to keep the key of the Immich
-  server.
-- An [Immich](https://immich.app) server, to share photos.
+- A keyring service, such as GNOME Keyring, to keep the keys of the places
+  you share on.
+- An [Immich](https://immich.app) server or a
+  [Pixelfed](https://pixelfed.org) account, to share photos.
 - The network, for the map (OpenStreetMap tiles) and the names of places
   (Nominatim). The documentation lists all that goes over the network.
 

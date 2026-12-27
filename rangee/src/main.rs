@@ -18,6 +18,7 @@ mod hold_window;
 mod immich_window;
 mod kept;
 mod keyring;
+mod keyword_cloud;
 mod keywords;
 mod level_icons;
 mod manual;

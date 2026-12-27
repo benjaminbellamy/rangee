@@ -601,8 +601,9 @@ Se si esce mentre un lavoro è in corso, rangée prima chiede:
 
 Elenca l'unità per cartelle, album, date, luoghi, persone, parole chiave e
 fotocamere. Un clic su **Album** apre la pagina degli album, uno su **Date**
-la Cronologia, e uno su **Luoghi** la mappa. Un album che ha più cartelle è
-un albero: l'album, poi i suoi anni, mesi e giorni.
+la Cronologia, uno su **Luoghi** la mappa, e uno su **Parole chiave** la
+nuvola di parole chiave. Un album che ha più cartelle è un albero: l'album,
+poi i suoi anni, mesi e giorni.
 
 ### Il campo dell'indirizzo
 
@@ -810,6 +811,12 @@ Aspetto, Atmosfera e Non ordinate. Tutti tranne l'ultimo hanno dei gruppi,
 quindi una parola chiave sta al terzo livello: Oggetto, poi Arredamento, poi
 `sedia`. Un clic su un ramo o su un gruppo mostra le sue foto; la sua
 freccia lo apre.
+
+Un clic su **Parole chiave**, nel pannello sinistro, le mostra tutte in una
+sola nuvola, in ordine alfabetico. Più foto ha una parola chiave, più è
+grande, e il suo colore è quello del suo ramo. Un clic su una parola chiave
+mostra le sue foto. Ci sono anche i gruppi e i rami: `(Arredamento)` è un
+gruppo, `((Oggetto))` un ramo.
 
 - rangée conosce il posto delle 11.000 parole che può assegnare e le ordina
   da solo, senza modello. Le altre parole chiave, come i nomi digitati, le

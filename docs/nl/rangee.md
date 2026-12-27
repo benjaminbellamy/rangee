@@ -609,9 +609,9 @@ Als u afsluit terwijl een taak loopt, vraagt rangée eerst:
 
 Het toont de schijf per map, album, datum, plaats, persoon, trefwoord en
 camera. Een klik op **Albums** opent de pagina van de albums, een op
-**Datums** de Tijdlijn, en een op **Plaatsen** de landkaart. Een album met
-meerdere mappen is een boom: het album, dan de jaren, maanden en dagen
-ervan.
+**Datums** de Tijdlijn, een op **Plaatsen** de landkaart, en een op
+**Trefwoorden** de trefwoordenwolk. Een album met meerdere mappen is een
+boom: het album, dan de jaren, maanden en dagen ervan.
 
 ### Het locatieveld
 
@@ -823,6 +823,12 @@ tekst, Uiterlijk, Sfeer en Niet ingedeeld. Alle behalve de laatste hebben
 groepen; een trefwoord staat dus op het derde niveau: Voorwerp, dan
 Meubilair, dan `stoel`. Een klik op een tak of een groep toont de foto’s
 ervan; het pijltje opent die.
+
+Een klik op **Trefwoorden**, in het linkerpaneel, toont ze allemaal in één
+wolk, op alfabet. Hoe meer foto’s een trefwoord heeft, hoe groter het is, en
+de kleur is die van zijn tak. Een klik op een trefwoord toont de foto’s
+ervan. Ook de groepen en de takken staan erin: `(Meubilair)` is een groep,
+`((Voorwerp))` een tak.
 
 - rangée kent de plaats van de 11.000 woorden die het kan geven en deelt ze
   vanzelf in, zonder model. De andere trefwoorden, zoals namen die u typt,

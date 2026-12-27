@@ -602,8 +602,9 @@ Al salir mientras hay un trabajo en curso, rangée pregunta primero:
 
 Muestra la unidad por carpetas, álbumes, fechas, lugares, personas, palabras
 clave y cámaras. Un clic en **Álbumes** abre la página de los álbumes, uno
-en **Fechas** la Cronología, y uno en **Lugares** el mapa. Un álbum que
-tiene varias carpetas es un árbol: el álbum, y luego sus años, meses y días.
+en **Fechas** la Cronología, uno en **Lugares** el mapa, y uno en **Palabras
+clave** la nube de palabras clave. Un álbum que tiene varias carpetas es un
+árbol: el álbum, y luego sus años, meses y días.
 
 ### El campo de ubicación
 
@@ -810,6 +811,12 @@ Aspecto, Ambiente y Sin ordenar. Todas menos la última tienen grupos, así
 que una palabra clave está en el tercer nivel: Objeto, luego Mobiliario,
 luego `silla`. Un clic en una rama o en un grupo muestra sus fotos; su
 flecha lo abre.
+
+Un clic en **Palabras clave**, en el panel izquierdo, las muestra todas en
+una sola nube, por orden alfabético. Cuantas más fotos tiene una palabra
+clave, más grande es, y su color es el de su rama. Un clic en una palabra
+clave muestra sus fotos. Los grupos y las ramas también están:
+`(Mobiliario)` es un grupo, `((Objeto))` una rama.
 
 - rangée conoce el lugar de las 11 000 palabras que puede poner y las ordena
   por sí solo, sin modelo. Las demás palabras clave, como los nombres que

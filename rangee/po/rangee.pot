@@ -602,6 +602,15 @@ msgstr ""
 msgid "Immich did not tell its albums: {}"
 msgstr ""
 
+msgid "Show the photos of this branch"
+msgstr ""
+
+msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
+msgstr ""
+
+msgid "The more photos a word has, the larger it is. (Groups) and ((branches)) stand among the keywords. Click one to see its photos. The colours are those of the branches:"
+msgstr ""
+
 msgid "The language of the documentation. Automatic: that of rangée"
 msgstr ""
 

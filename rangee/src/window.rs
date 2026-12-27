@@ -57,6 +57,7 @@ use crate::filter_panel::{Branching, FilterPanel, Offered};
 use crate::hold_window;
 use crate::immich_window::ImmichWindow;
 use crate::kept;
+use crate::keyword_cloud::{self, KeywordCloud};
 use crate::keywords;
 use crate::level_icons;
 use crate::manual::ManualWindow;
@@ -1198,15 +1199,15 @@ pub struct Options {
 /// One line of a list of places. A line without a place is the heading of
 /// a category, which a click folds or unfolds.
 #[derive(Debug, PartialEq)]
-struct Line {
-    label: String,
-    place: Option<Place>,
+pub(crate) struct Line {
+    pub(crate) label: String,
+    pub(crate) place: Option<Place>,
     indent: i32,
     /// For a heading or a line with lines under it: what a click on its
     /// arrow folds, and whether it is folded.
     fold: Option<(Fold, bool)>,
     /// How many photos it leads to, written after the label, in grey.
-    photos: Option<u64>,
+    pub(crate) photos: Option<u64>,
     /// The folder of photos that what is dropped on the line goes to, and
     /// whose album its menu is about: its own, or for an album that keeps
     /// its photos in several folders one of those, which stands for it.
@@ -1240,7 +1241,7 @@ impl Line {
         }
     }
 
-    fn counted(label: String, photos: u64, place: Place, indent: i32) -> Line {
+    pub(crate) fn counted(label: String, photos: u64, place: Place, indent: i32) -> Line {
         Line {
             photos: Some(photos),
             ..Line::to(label, place, indent)
@@ -1747,7 +1748,7 @@ fn line_depth(line: &Line) -> usize {
     if line.place.is_none()
         || matches!(
             line.place,
-            Some(Place::Map | Place::Timeline | Place::People | Place::Albums)
+            Some(Place::Map | Place::Timeline | Place::People | Place::Albums | Place::Keywords)
         )
     {
         0
@@ -2872,6 +2873,7 @@ pub struct Ui {
     /// page.
     storages: Rc<RefCell<Vec<Storage>>>,
     albums_page: AlbumsPage,
+    keyword_cloud: KeywordCloud,
     forget_immich_key: gtk::Button,
     faces_page: crate::faces_page::FacesPage,
     people_page: crate::faces_page::PeoplePage,
@@ -7963,6 +7965,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     stack.add_named(&people_page.root, Some("people"));
     let albums_page = AlbumsPage::new(&sender, storages.clone(), underway.clone());
     stack.add_named(&albums_page.root, Some("albums"));
+    let keyword_cloud = KeywordCloud::new(&sender);
+    stack.add_named(&keyword_cloud.root, Some("keywords"));
 
     let import = build_import_page(
         &sender,
@@ -9202,8 +9206,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let style = gtk::CssProvider::new();
     style.load_from_string(&format!(
-        "{STYLE}{}{}",
+        "{STYLE}{}{}{}",
         dashboard::STYLE,
+        keyword_cloud::STYLE,
         backup_status::STYLE
     ));
     gtk::style_context_add_provider_for_display(
@@ -9335,6 +9340,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         restoring: Cell::new(false),
         storages,
         albums_page,
+        keyword_cloud,
         underway,
         forget_immich_key,
         faces_page,
@@ -16009,6 +16015,8 @@ impl Ui {
                     self.sum_albums();
                     "albums"
                 }
+                // Filled with the left panel, that shows the same keywords.
+                Place::Keywords => "keywords",
                 Place::TakenInYear(year) => {
                     let photos = {
                         let state = self.state.borrow();
@@ -18673,8 +18681,9 @@ impl Ui {
             Some(library) => self.checked(library.keywords()),
             None => Vec::new(),
         };
-        if !keywords.is_empty() {
-            categories.push((Section::Keywords, tr("Keywords"), {
+        let keywords = match keywords.is_empty() {
+            true => Vec::new(),
+            false => {
                 let tree = self.keyword_tree();
                 let under = match &self.state.borrow().library {
                     Some(library) => self.checked(library.count_keywords_under(|word| {
@@ -18684,7 +18693,13 @@ impl Ui {
                     None => HashMap::new(),
                 };
                 keyword_lines(&keywords, &tree, &under, keywords::language())
-            }));
+            }
+        };
+        if *self.state.borrow().history.current() == Place::Keywords {
+            self.keyword_cloud.show(&keywords);
+        }
+        if !keywords.is_empty() {
+            categories.push((Section::Keywords, tr("Keywords"), keywords));
         }
         let people = match &self.state.borrow().library {
             Some(library) => self.checked(library.people()),
@@ -18728,6 +18743,13 @@ impl Ui {
         {
             heading.place = Some(Place::Albums);
         }
+        // That of the keywords is a cloud of them all.
+        if let Some(heading) = lines
+            .iter_mut()
+            .find(|line| matches!(line.fold, Some((Fold::Category(Section::Keywords), _))))
+        {
+            heading.place = Some(Place::Keywords);
+        }
         // The page of the dates is the timeline, which goes through them all.
         if let Some(heading) = lines
             .iter_mut()
@@ -18768,6 +18790,7 @@ impl Ui {
             (tr("Map"), Place::Map),
             (tr("Timeline"), Place::Timeline),
             (tr("Albums"), Place::Albums),
+            (tr("Keywords"), Place::Keywords),
             (tr("Settings"), Place::Settings),
             (tr("Documentation"), Place::Help),
             (tr("Home"), Place::Home),

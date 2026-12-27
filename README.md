@@ -76,7 +76,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Files photos by date and album on a working drive, each folder standing
   alone with its own database and checksums.
 - Browses by folder, album, date, place, keyword, person, camera and lens,
-  with a map and a search field.
+  with a map, a cloud of the keywords and a search field.
 - Moves photos from an album to another, or to a new one, and can undo it.
 - Filters the photos of a page by rating, label, camera, lens, keyword or
   person.

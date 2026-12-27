@@ -608,6 +608,15 @@ msgstr "Condividi"
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich non ha comunicato i suoi album: {}"
 
+msgid "Show the photos of this branch"
+msgstr "Mostra le foto di questo ramo"
+
+msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
+msgstr "Ancora nessuna parola chiave. Scrivine qualcuna nel pannello destro, o lascia che «Analizza» le trovi."
+
+msgid "The more photos a word has, the larger it is. (Groups) and ((branches)) stand among the keywords. Click one to see its photos. The colours are those of the branches:"
+msgstr "Più foto ha una parola, più è grande. I (gruppi) e i ((rami)) stanno tra le parole chiave. Fai clic su una parola per vedere le sue foto. I colori sono quelli dei rami:"
+
 msgid "The language of the documentation. Automatic: that of rangée"
 msgstr "La lingua della documentazione. Automatico: quella di rangée"
 

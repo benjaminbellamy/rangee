@@ -566,8 +566,9 @@ Quitting while a job runs asks first:
 
 It lists the drive by folders, albums, dates, places, people, keywords and
 cameras. A click on **Albums** opens the page of the albums, one on
-**Dates** the Timeline, and one on **Places** the map. An album that has
-several folders is a tree: the album, then its years, months and days.
+**Dates** the Timeline, one on **Places** the map, and one on **Keywords**
+the keyword cloud. An album that has several folders is a tree: the album,
+then its years, months and days.
 
 ### The location field
 
@@ -759,6 +760,12 @@ setting, Nature, Object, Building and art, Brand and text, Look, Mood, and
 Unsorted. All but the last have groups, so that a keyword is on the third
 level: Object, then Furniture, then `chair`. A click on a branch or a group
 shows its photos; its arrow opens it.
+
+A click on **Keywords**, in the left panel, shows them all in one cloud, in
+alphabetical order. The more photos a keyword has, the larger it is, and its
+colour is that of its branch. A click on a keyword shows its photos. Groups
+and branches stand there too: `(Furniture)` is a group, `((Object))` a
+branch.
 
 - rangée knows the place of the 11,000 words it can give, and sorts them by
   itself, without a model. The other keywords, such as names you type, are

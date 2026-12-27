@@ -629,9 +629,9 @@ Wenn Sie beenden, während ein Vorgang läuft, fragt rangée zuerst:
 
 Sie führt das Laufwerk nach Ordnern, Alben, Datum, Orten, Personen,
 Stichwörtern und Kameras auf. Ein Klick auf **Alben** öffnet die Seite der
-Alben, einer auf **Datum** die Zeitleiste und einer auf **Orte** die Karte.
-Ein Album mit mehreren Ordnern ist ein Baum: das Album, dann seine Jahre,
-Monate und Tage.
+Alben, einer auf **Datum** die Zeitleiste, einer auf **Orte** die Karte und
+einer auf **Stichwörter** die Stichwortwolke. Ein Album mit mehreren Ordnern
+ist ein Baum: das Album, dann seine Jahre, Monate und Tage.
 
 ### Das Adressfeld
 
@@ -847,6 +847,12 @@ Text, Aussehen, Stimmung und Nicht einsortiert. Alle außer dem letzten haben
 Gruppen, ein Stichwort steht also auf der dritten Ebene: Gegenstand, dann
 Möbel, dann `Stuhl`. Ein Klick auf einen Zweig oder eine Gruppe zeigt die
 Fotos; der Pfeil klappt sie auf.
+
+Ein Klick auf **Stichwörter** in der linken Seitenleiste zeigt sie alle in
+einer Wolke, in alphabetischer Reihenfolge. Je mehr Fotos ein Stichwort hat,
+desto größer ist es, und seine Farbe ist die seines Zweigs. Ein Klick auf
+ein Stichwort zeigt seine Fotos. Auch Gruppen und Zweige stehen darin:
+`(Möbel)` ist eine Gruppe, `((Gegenstand))` ein Zweig.
 
 - rangée kennt den Platz der 11.000 Wörter, die es vergeben kann, und
   sortiert sie von selbst ein, ohne Modell. Die anderen Stichwörter, etwa

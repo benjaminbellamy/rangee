@@ -615,9 +615,9 @@ Quitter pendant qu’un travail tourne pose d’abord la question :
 
 Il liste le disque par dossiers, albums, dates, lieux, personnes, mots-clés
 et appareils. Un clic sur **Albums** ouvre la page des albums, un clic sur
-**Dates** la Chronologie, et un clic sur **Lieux** la carte. Un album qui a
-plusieurs dossiers est un arbre : l’album, puis ses années, ses mois et ses
-jours.
+**Dates** la Chronologie, un clic sur **Lieux** la carte, et un clic sur
+**Mots-clés** le nuage de mots-clés. Un album qui a plusieurs dossiers est
+un arbre : l’album, puis ses années, ses mois et ses jours.
 
 ### Le champ d’emplacement
 
@@ -831,6 +831,12 @@ Aspect, Ambiance, et Non rangés. Toutes sauf la dernière ont des groupes ;
 un mot-clé est donc au troisième niveau : Objet, puis Mobilier, puis
 `chaise`. Un clic sur une branche ou un groupe montre ses photos ; sa flèche
 l’ouvre.
+
+Un clic sur **Mots-clés**, dans le panneau de gauche, les montre tous dans
+un seul nuage, par ordre alphabétique. Plus un mot-clé a de photos, plus il
+est grand, et sa couleur est celle de sa branche. Un clic sur un mot-clé
+montre ses photos. Les groupes et les branches y sont aussi : `(Mobilier)`
+est un groupe, `((Objet))` une branche.
 
 - rangée connaît la place des 11 000 mots qu’il peut donner, et les range de
   lui-même, sans modèle. Les autres mots-clés, comme les noms que vous

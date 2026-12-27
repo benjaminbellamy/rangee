@@ -4109,8 +4109,6 @@ const NAMED_BARS: f64 = 160.0;
 const WITH_COLOURS: f64 = 100.0;
 /// The smallest web that is worth naming the levels of.
 const NAMED_WEB: f64 = 40.0;
-/// The lowest row that has room for the name of a level above its bar.
-const NAME_ABOVE: f64 = 15.0;
 /// Under this level a bar is red.
 const LOW_LEVEL: f64 = 0.25;
 
@@ -4142,7 +4140,12 @@ fn draw_quality(
         false => ((width, height), below),
     };
     // Drawing into a widget only fails once the widget is gone.
-    context.set_source_rgba(0.0, 0.0, 0.0, 0.6);
+    // The bars and their names are thin: less of the photo shows behind.
+    let dark = match shown {
+        ShownQuality::Bars => 0.78,
+        _ => 0.6,
+    };
+    context.set_source_rgba(0.0, 0.0, 0.0, dark);
     context.rectangle(0.0, 0.0, width, height);
     let _ = context.fill();
     let room = height - above - below;
@@ -4187,8 +4190,8 @@ fn draw_quality(
     }
 }
 
-/// Draws each level as a bar, from `above` down: under its name, beside it
-/// where rows are low, or alone where there is no room for names.
+/// Draws each level as a bar, from `above` down: beside its name, or alone
+/// where there is no room for names.
 fn draw_bars(
     context: &gtk::cairo::Context,
     levels: &[Option<f64>; rangee_core::quality::LEVELS],
@@ -4197,36 +4200,36 @@ fn draw_bars(
 ) {
     let row = height / levels.len() as f64;
     let wide = width - 16.0;
-    let name_above = row >= NAME_ABOVE;
-    let named = width >= NAMED_BARS;
-    let (bar_left, bar_wide) = match named && !name_above {
-        true => (8.0 + wide * 0.6, wide * 0.4),
-        false => (8.0, wide),
+    let names = level_names();
+    context.set_font_size((row * 0.8).clamp(6.0, 13.0));
+    // The bars start together, after the longest name.
+    let name_wide = match width >= NAMED_BARS {
+        true => names
+            .iter()
+            .filter_map(|name| Some(context.text_extents(name).ok()?.x_advance()))
+            .fold(0.0, f64::max)
+            .min(wide * 0.6),
+        false => 0.0,
     };
-    let name_wide = match name_above {
-        true => wide,
-        false => bar_left - 12.0,
+    let bar_left = match name_wide > 0.0 {
+        true => 8.0 + name_wide + 8.0,
+        false => 8.0,
     };
-    context.set_font_size((row - 3.0).clamp(6.0, 11.0));
-    for ((index, level), name) in levels.iter().enumerate().zip(level_names()) {
+    let bar_wide = width - 8.0 - bar_left;
+    let thick = (row * 0.5).max(2.0);
+    for ((index, level), name) in levels.iter().enumerate().zip(names) {
         let top = above + row * index as f64;
-        let (base, bar_top, thick) = match name_above {
-            true => (top + row - 7.0, top + row - 4.0, 3.0),
-            false => {
-                let thick = (row * 0.35).max(2.0);
-                (top + row * 0.8, top + (row - thick) / 2.0, thick)
-            }
-        };
-        if named {
+        if name_wide > 0.0 {
             // A name too long for its room is cut, not written on the bar.
             let _ = context.save();
             context.rectangle(8.0, top, name_wide, row);
             context.clip();
-            context.set_source_rgba(1.0, 1.0, 1.0, 0.9);
-            context.move_to(8.0, base);
+            context.set_source_rgb(1.0, 1.0, 1.0);
+            context.move_to(8.0, top + row * 0.78);
             let _ = context.show_text(&name);
             let _ = context.restore();
         }
+        let bar_top = top + (row - thick) / 2.0;
         context.set_source_rgba(1.0, 1.0, 1.0, 0.25);
         context.rectangle(bar_left, bar_top, bar_wide, thick);
         let _ = context.fill();

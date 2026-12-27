@@ -414,9 +414,9 @@ archivo que no se pudo enviar aparece en el Registro, y se envía la próxima
 vez.
 
 La página de inicio tiene una ficha **Copia de seguridad en línea** para
-cada almacenamiento. Dice cuántas fotos quedan por enviar y cuándo se hizo
-la última copia. rangée nunca hace la copia por sí solo: pulsa el botón
-después de cada importación.
+cada almacenamiento. Dice cuántas fotos quedan por enviar, cuándo se hizo la
+última copia y lo que cuesta el almacenamiento al mes. rangée nunca hace la
+copia por sí solo: pulsa el botón después de cada importación.
 
 De una copia que solo tiene una parte de los álbumes no se puede hacer copia
 de seguridad: trabaja en la unidad que los tiene todos.
@@ -424,6 +424,24 @@ de seguridad: trabaja en la unidad que los tiene todos.
 Un icono muestra cómo está cada copia de seguridad: copiado, espera la
 próxima copia, enviándose, interrumpida, fallida, sin copiar, o ya no se
 copia pero sigue en línea. El puntero encima dice cuál.
+
+### Lo que cuesta
+
+rangée estima lo que cuesta cada almacenamiento al mes: para cada álbum en
+la página de los álbumes y en el panel derecho, y para cada almacenamiento
+en la configuración y en la página de inicio. La configuración también los
+suma. De un álbum que no va a un almacenamiento, la página dice lo que
+costaría allí.
+
+La estimación cuenta todo lo que debe estar allí cuando la copia de
+seguridad esté completa. Para OVH, rangée usa sus precios públicos de
+diciembre de 2026, sin impuestos. Para otra empresa, escribe el precio de 1
+GiB durante un mes en los detalles del almacenamiento; lo que escribas ahí
+también sustituye el precio de OVH.
+
+No se cuentan la recuperación de fotos, las versiones antiguas que guarda un
+contenedor ni los días que OVH cobra como mínimo. La factura de la empresa
+es la que vale.
 
 ### Un contenedor que OVH copia a otra región
 
@@ -584,8 +602,9 @@ de miles de fotos se abre tan rápido como una pequeña.
 Una tabla de todos los álbumes: sus fechas, sus fotos, su tamaño, cuántas
 fotos están analizadas y cuántas están marcadas para la papelera. Para cada
 almacenamiento marcado, una columna dice cómo está la copia de seguridad del
-álbum, y permite elegir si el álbum va allí. Un clic en un álbum lo abre; un
-clic en el título de una de las primeras columnas ordena la tabla.
+álbum y lo que cuesta, y permite elegir si el álbum va allí. Un clic en un
+álbum lo abre; un clic en el título de una de las primeras columnas ordena
+la tabla.
 
 ### La lista de fotos
 
@@ -660,7 +679,8 @@ luego por la de rangée. Las que se parecen a otra mejor van al final. Un
 clic en una va a esa foto.
 
 De un álbum, el panel dice también, para cada almacenamiento marcado, cómo
-está la copia de seguridad del álbum, y permite elegir si el álbum va allí.
+está la copia de seguridad del álbum y lo que cuesta, y permite elegir si el
+álbum va allí.
 
 El panel tiene ocho secciones: Anotaciones, Calidad, Personas, Compartido y
 descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un clic en un título
@@ -1405,8 +1425,8 @@ nombre a un lugar o dibujar un mapa.
   objetivos anamórficos.
 - **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed.
 - **Copia de seguridad S3**: tus almacenamientos; de cada uno, sus claves,
-  su frase de contraseña, si todos los álbumes van allí por defecto y el
-  tipo de almacenamiento.
+  su frase de contraseña, si todos los álbumes van allí por defecto, el tipo
+  de almacenamiento y su precio.
 - **Scripts**: previstos, mostrados en gris.
 - **IA**: qué puede hacer la IA; la dirección de Ollama, sus dos modelos, el
   idioma de los pies de foto y la temperatura.

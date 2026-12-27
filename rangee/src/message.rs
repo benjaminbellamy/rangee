@@ -768,6 +768,8 @@ pub enum Message {
     ForgetBackup,
     /// How the storage the settings show keeps the photos.
     StorageClassChosen(StorageClass),
+    /// What a GiB costs for a month in the storage of the fields, as typed.
+    StoragePrice(String),
     /// Sends what is new to a storage, or to all those that receive the
     /// backups.
     BackUp(Option<u32>),

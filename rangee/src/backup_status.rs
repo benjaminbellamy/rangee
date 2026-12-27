@@ -5,8 +5,10 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use gettextrs::gettext as tr;
+use gtk::glib::format_size;
 use gtk::prelude::*;
 
+use crate::cost;
 use crate::settings::{Storage, Unfinished, WhyUnfinished};
 use crate::window::block_spinner;
 
@@ -35,6 +37,25 @@ pub struct Underway {
     /// How many photos of the active drive each storage lacks, by its
     /// number, as last counted.
     pub to_send: RefCell<HashMap<u32, usize>>,
+    /// How many bytes are paid for on each storage, once all that is to go
+    /// there is sent.
+    pub weights: RefCell<HashMap<u32, u64>>,
+}
+
+impl Underway {
+    /// What a storage costs in a month, in euros, if its price is known and
+    /// something is to be there.
+    pub fn cost(&self, storage: &Storage) -> Option<f64> {
+        let weight = self.weights.borrow().get(&storage.id).copied()?;
+        cost::a_month(storage, weight).filter(|_| weight > 0)
+    }
+
+    /// The same in words, with the room it takes.
+    pub fn cost_told(&self, storage: &Storage) -> Option<String> {
+        let weight = self.weights.borrow().get(&storage.id).copied()?;
+        let cost = self.cost(storage)?;
+        Some(format!("{} — {}", format_size(weight), cost::told(cost)))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

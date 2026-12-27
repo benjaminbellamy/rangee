@@ -13,6 +13,7 @@ use rangee_core::Error;
 use rangee_core::backup::{Albums, StorageClass, random_passphrase};
 
 use crate::backup_status::{self, Standing, Underway};
+use crate::cost;
 use crate::message::{Message, post};
 use crate::place::Place;
 use crate::settings::{Settings, Storage};
@@ -259,6 +260,9 @@ pub struct Setup {
     /// Which albums are chosen.
     pub chosen: gtk::Label,
     pub class: gtk::DropDown,
+    pub price: gtk::Entry,
+    /// What all the storages cost together.
+    pub total: gtk::Label,
     pub back_up: gtk::Button,
     pub forget: gtk::Button,
     /// What the storage answered about the keys, and about the passphrase.
@@ -547,6 +551,30 @@ impl Setup {
             }
         });
 
+        let price = gtk::Entry::new();
+        price.set_width_chars(8);
+        price.set_max_width_chars(8);
+        price.set_valign(gtk::Align::Center);
+        price.set_tooltip_text(Some(&tr(
+            "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows",
+        )));
+        let (asked, being_filled) = (sender.clone(), filling.clone());
+        price.connect_changed(move |entry| {
+            let typed = entry.text().trim().to_string();
+            if typed.is_empty() || cost::read_price(&typed).is_some() {
+                entry.remove_css_class("error");
+                if !being_filled.get() {
+                    post(&asked, Message::StoragePrice(typed));
+                }
+            } else {
+                entry.add_css_class("error");
+            }
+        });
+        let total = gtk::Label::new(None);
+        total.set_xalign(0.0);
+        total.set_wrap(true);
+        total.set_tooltip_text(Some(&cost::how()));
+
         let back_up = button(
             &tr("Back up now"),
             &tr("Send to every ticked storage what it does not hold yet, encrypted"),
@@ -607,6 +635,8 @@ impl Setup {
             choose,
             chosen,
             class,
+            price,
+            total,
             back_up,
             forget,
             said_of_keys: note(),
@@ -644,6 +674,7 @@ impl Setup {
             .iter()
             .position(|class| *class == storage.class);
         self.by_default.set_active(storage.sends.by_default);
+        self.price.set_text(&storage.price);
         self.class.set_selected(class.unwrap_or(0) as u32);
         for secret in [&self.key_id, &self.secret, &self.first, &self.second] {
             secret.set_text("");
@@ -674,7 +705,8 @@ impl Setup {
             } else {
                 state_of(storage, standing)
             };
-            let lines = [&called(storage), &state];
+            let cost = self.underway.cost_told(storage).unwrap_or_default();
+            let lines = [&called(storage), &state, &cost];
             for (at, text) in lines.into_iter().enumerate() {
                 let label = gtk::Label::new(Some(text));
                 label.set_xalign(0.0);
@@ -683,6 +715,9 @@ impl Setup {
                 if at > 0 {
                     label.add_css_class("caption");
                     label.add_css_class("dim-label");
+                }
+                if at == 2 {
+                    label.set_tooltip_text(Some(&cost::how()));
                 }
                 texts.append(&label);
             }
@@ -701,7 +736,7 @@ impl Setup {
             let edit = button(
                 &tr("Edit"),
                 &tr(
-                    "Show the details of this storage below: its endpoint, keys, passphrase and albums",
+                    "Show the details of this storage below: its endpoint, keys, passphrase, albums and price",
                 ),
             );
             edit.connect_clicked(move |_| post(&sender, Message::EditStorage(id)));
@@ -760,6 +795,18 @@ impl Setup {
         let storage = edited(self.edited.get()).cloned().unwrap_or_default();
         self.fill_list(&storages);
         self.fill_tabs(&storages);
+        let costs: Vec<f64> = storages
+            .iter()
+            .filter_map(|storage| self.underway.cost(storage))
+            .collect();
+        self.total.set_text(&format!(
+            "{} {}",
+            tr("All your storages together:"),
+            cost::told(costs.iter().sum())
+        ));
+        self.total.set_visible(costs.len() > 1);
+        let known = cost::known_price(&storage).map(|price| cost::number(price, 4));
+        self.price.set_placeholder_text(known.as_deref());
         self.stands.set_text(&stands(&storage));
         self.details.set_visible(!storages.is_empty());
         self.back_up

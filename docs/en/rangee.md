@@ -392,8 +392,9 @@ on from there. A file that could not be sent is named in the Log, and sent
 the next time.
 
 The home page has a card **Online backup** for each storage. It tells how
-many photos are left to send and when the last backup was done. rangée never
-backs up by itself: press the button after each import.
+many photos are left to send, when the last backup was done and what the
+storage costs in a month. rangée never backs up by itself: press the button
+after each import.
 
 A copy that holds only some of the albums cannot be backed up: work on the
 drive that holds them all.
@@ -401,6 +402,22 @@ drive that holds them all.
 An icon shows how each backup stands: backed up, waiting for the next
 backup, being sent, interrupted, failed, not backed up, or no longer backed
 up but still online. The pointer over it says which.
+
+### What it costs
+
+rangée estimates what each storage costs in a month: for each album on the
+page of the albums and in the right panel, and for each storage in the
+settings and on the home page. The settings also add them up. Of an album
+that does not go to a storage, the page says what it would cost there.
+
+The estimate counts everything that is to be there once the backup is
+complete. For OVH, rangée uses its public prices of December 2026, without
+tax. For another company, type the price of 1 GiB for a month in the details
+of the storage; what you type there also replaces the price of OVH.
+
+Getting photos back, the older versions a container keeps, and the days OVH
+charges at least are not counted. The bill of the company is the one that is
+right.
 
 ### A container OVH copies to another region
 
@@ -549,9 +566,9 @@ one.
 
 A table of all the albums: their dates, their photos, their size, how many
 photos are analysed and how many are marked for the trash. For each ticked
-storage, a column tells how the backup of the album stands, and lets you
-choose whether the album goes there. A click on an album opens it; a click
-on the title of one of the first columns sorts the table.
+storage, a column tells how the backup of the album stands and what it
+costs, and lets you choose whether the album goes there. A click on an album
+opens it; a click on the title of one of the first columns sorts the table.
 
 ### The list of photos
 
@@ -620,7 +637,8 @@ left, the best photos first: by your rating, then by rangée's. Those that
 look like a better one come last. A click on one goes to that photo.
 
 For an album, the panel also tells of each ticked storage how the backup of
-the album stands, and lets you choose whether the album goes there.
+the album stands and what it costs, and lets you choose whether the album
+goes there.
 
 The panel is in eight sections: Annotations, Quality, People, Shared and
 described, File, Camera, Other EXIF fields and Place. A click on a title
@@ -1323,7 +1341,7 @@ map.
   photos must be to go together; the table of anamorphic lenses.
 - **Sharing**: the address of Immich and its key; your Pixelfed account.
 - **S3 Backup**: your storages; for each, its keys, its passphrase, whether
-  all the albums go there by default and the kind of storage.
+  all the albums go there by default, the kind of storage and its price.
 - **Scripts**: planned, shown in grey.
 - **AI**: what AI may do; the address of Ollama, its two models, the
   language of the captions, and the temperature.

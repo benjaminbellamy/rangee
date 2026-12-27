@@ -3,6 +3,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::cmp::Ordering;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use async_channel::Sender;
@@ -15,6 +16,7 @@ use rangee_core::library_db::AlbumTarget;
 use rangee_core::tally::AlbumSum;
 
 use crate::backup_status::{self, Standing, Underway};
+use crate::cost;
 use crate::message::{Message, post};
 use crate::online_backup::called;
 use crate::place::Place;
@@ -149,7 +151,8 @@ fn small_line(text: &str) -> gtk::Label {
     line
 }
 
-/// How the backup of an album stands on a storage, after its icon.
+/// How the backup of an album stands on a storage, after its icon, and what
+/// it costs there.
 fn standing_lines(storage: &Storage, underway: &Underway, row: &AlbumRow) -> gtk::Box {
     let (album, photos) = (row.sum.name.as_deref(), row.sum.photos);
     let there = row.there(storage.id);
@@ -160,6 +163,16 @@ fn standing_lines(storage: &Storage, underway: &Underway, row: &AlbumRow) -> gtk
     line.append(&small_line(&backup_told(standing, photos, there)));
     let lines = gtk::Box::new(gtk::Orientation::Vertical, 6);
     lines.append(&line);
+    // Of an album that does not go there: what it would cost.
+    let (says, bytes) = match standing {
+        Standing::Nothing => (tr("It would cost"), row.sum.bytes),
+        _ => (tr("It costs"), cost::paid_for(storage, row)),
+    };
+    if let Some(euros) = cost::a_month(storage, bytes) {
+        let price = small_line(&format!("{says} {}", cost::told(euros)));
+        price.set_tooltip_text(Some(&cost::how()));
+        lines.append(&price);
+    }
     lines
 }
 
@@ -425,6 +438,17 @@ impl AlbumsPage {
         let albums: Vec<glib::BoxedAnyObject> =
             albums.into_iter().map(glib::BoxedAnyObject::new).collect();
         self.rows.splice(0, self.rows.n_items(), &albums);
+    }
+
+    /// How much is paid for on each storage, by its number.
+    pub fn weights(&self) -> HashMap<u32, u64> {
+        let rows: Vec<glib::Object> = self.rows.iter::<glib::Object>().flatten().collect();
+        let storages = self.storages.borrow();
+        let weight = |storage: &Storage| {
+            let albums = rows.iter().filter_map(row_of);
+            albums.map(|album| cost::paid_for(storage, &album)).sum()
+        };
+        storages.iter().map(|one| (one.id, weight(one))).collect()
     }
 
     /// How the backup of an album stands on a storage, for the right panel;

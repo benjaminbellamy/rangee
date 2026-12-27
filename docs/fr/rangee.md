@@ -429,9 +429,9 @@ de là. Un fichier qui n’a pas pu être envoyé est nommé dans le Journal, et
 envoyé la fois suivante.
 
 La page d’accueil a une carte **Sauvegarde en ligne** pour chaque stockage.
-Elle dit combien de photos restent à envoyer et quand la dernière sauvegarde
-a été faite. rangée ne sauvegarde jamais de lui-même : appuyez sur le bouton
-après chaque import.
+Elle dit combien de photos restent à envoyer, quand la dernière sauvegarde a
+été faite et ce que le stockage coûte par mois. rangée ne sauvegarde jamais
+de lui-même : appuyez sur le bouton après chaque import.
 
 Une copie qui ne contient qu’une partie des albums ne peut pas être
 sauvegardée : travaillez sur le disque qui les contient tous.
@@ -439,6 +439,24 @@ sauvegardée : travaillez sur le disque qui les contient tous.
 Une icône montre où en est chaque sauvegarde : sauvegardé, attend la
 prochaine sauvegarde, en cours d’envoi, interrompue, échec, pas sauvegardé,
 ou plus sauvegardé mais encore en ligne. Le pointeur posé dessus le dit.
+
+### Ce que cela coûte
+
+rangée estime ce que chaque stockage coûte par mois : pour chaque album sur
+la page des albums et dans le panneau de droite, et pour chaque stockage
+dans les paramètres et sur la page d’accueil. Les paramètres en font aussi
+la somme. Pour un album qui ne va pas vers un stockage, la page dit ce qu’il
+y coûterait.
+
+L’estimation compte tout ce qui doit s’y trouver une fois la sauvegarde
+complète. Pour OVH, rangée utilise ses prix publics de décembre 2026, hors
+taxes. Pour une autre entreprise, tapez le prix de 1 Gio pendant un mois
+dans les détails du stockage ; ce que vous y tapez remplace aussi le prix
+d’OVH.
+
+Récupérer des photos, les anciennes versions qu’un conteneur garde et la
+durée minimale facturée par OVH ne sont pas comptés. C’est la facture de
+l’entreprise qui fait foi.
 
 ### Un conteneur qu’OVH copie dans une autre région
 
@@ -598,8 +616,9 @@ photos s’ouvre aussi vite qu’un petit.
 Un tableau de tous les albums : leurs dates, leurs photos, leur taille,
 combien de photos sont analysées et combien sont marquées pour la corbeille.
 Pour chaque stockage coché, une colonne dit où en est la sauvegarde de
-l’album, et permet de choisir si l’album y va. Un clic sur un album
-l’ouvre ; un clic sur le titre d’une des premières colonnes trie le tableau.
+l’album et ce qu’elle coûte, et permet de choisir si l’album y va. Un clic
+sur un album l’ouvre ; un clic sur le titre d’une des premières colonnes
+trie le tableau.
 
 ### La liste des photos
 
@@ -676,7 +695,8 @@ d’abord : par votre note, puis par celle de rangée. Celles qui ressemblent �
 une meilleure viennent en dernier. Un clic sur l’une va à cette photo.
 
 Pour un album, le panneau dit aussi, pour chaque stockage coché, où en est
-la sauvegarde de l’album, et permet de choisir si l’album y va.
+la sauvegarde de l’album et ce qu’elle coûte, et permet de choisir si
+l’album y va.
 
 Le panneau a huit sections : Annotations, Qualité, Personnes, Partage et
 description, Fichier, Appareil, Autres champs EXIF et Lieu. Un clic sur un
@@ -1439,7 +1459,8 @@ pour nommer un lieu ou dessiner une carte.
   tableau des objectifs anamorphiques.
 - **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
 - **Sauvegarde S3** : vos stockages ; pour chacun, ses clés, sa phrase
-  secrète, si tous les albums y vont par défaut et le type de stockage.
+  secrète, si tous les albums y vont par défaut, le type de stockage et son
+  prix.
 - **Scripts** : prévus, affichés en gris.
 - **IA** : ce que l’IA peut faire ; l’adresse d’Ollama, ses deux modèles, la
   langue des légendes, et la température.

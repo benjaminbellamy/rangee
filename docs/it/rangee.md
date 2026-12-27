@@ -414,9 +414,9 @@ successivo riprende da lì. Un file che non è stato possibile inviare è
 indicato nel Registro, e viene inviato la volta dopo.
 
 La pagina iniziale ha una scheda **Backup online** per ogni spazio online.
-Dice quante foto restano da inviare e quando è stato fatto l'ultimo backup.
-rangée non fa mai il backup da solo: premere il pulsante dopo ogni
-importazione.
+Dice quante foto restano da inviare, quando è stato fatto l'ultimo backup e
+quanto costa lo spazio al mese. rangée non fa mai il backup da solo: premere
+il pulsante dopo ogni importazione.
 
 Di una copia che ha solo una parte degli album non si può fare il backup:
 lavorare sull'unità che li ha tutti.
@@ -424,6 +424,23 @@ lavorare sull'unità che li ha tutti.
 Un'icona mostra a che punto è ogni backup: fatto, in attesa del prossimo
 backup, in invio, interrotto, non riuscito, non nel backup, oppure non più
 nel backup ma ancora online. Il puntatore sopra lo dice.
+
+### Quanto costa
+
+rangée stima quanto costa al mese ogni spazio online: per ogni album nella
+pagina degli album e nel pannello destro, e per ogni spazio nelle
+impostazioni e nella pagina iniziale. Le impostazioni ne fanno anche la
+somma. Di un album che non va in uno spazio, la pagina dice quanto
+costerebbe lì.
+
+La stima conta tutto ciò che deve trovarsi lì a backup completo. Per OVH,
+rangée usa i suoi prezzi pubblici di dicembre 2026, tasse escluse. Per
+un'altra azienda, scrivere il prezzo di 1 GiB per un mese nei dettagli dello
+spazio; ciò che si scrive lì sostituisce anche il prezzo di OVH.
+
+Il recupero delle foto, le vecchie versioni che un contenitore conserva e i
+giorni minimi addebitati da OVH non sono contati. Fa fede la fattura
+dell'azienda.
 
 ### Un contenitore che OVH copia in un'altra regione
 
@@ -583,9 +600,9 @@ di foto si apre velocemente quanto una piccola.
 
 Una tabella di tutti gli album: le date, le foto, la dimensione, quante foto
 sono analizzate e quante sono contrassegnate per il cestino. Per ogni spazio
-online spuntato, una colonna dice a che punto è il backup dell'album, e
-permette di scegliere se l'album va lì. Un clic su un album lo apre; un clic
-sul titolo di una delle prime colonne ordina la tabella.
+online spuntato, una colonna dice a che punto è il backup dell'album e
+quanto costa, e permette di scegliere se l'album va lì. Un clic su un album
+lo apre; un clic sul titolo di una delle prime colonne ordina la tabella.
 
 ### L'elenco delle foto
 
@@ -662,7 +679,8 @@ valutazione, poi per quella di rangée. Quelle simili a una migliore vengono
 per ultime. Un clic su una porta a quella foto.
 
 Per un album, il pannello dice anche, per ogni spazio online spuntato, a che
-punto è il backup dell'album, e permette di scegliere se l'album va lì.
+punto è il backup dell'album e quanto costa, e permette di scegliere se
+l'album va lì.
 
 Il pannello ha otto sezioni: Annotazioni, Qualità, Persone, Condivisione e
 descrizione, File, Fotocamera, Altri campi EXIF e Luogo. Un clic su un
@@ -1411,7 +1429,8 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
   Pixelfed.
 - **Backup S3**: gli spazi online; per ognuno, le chiavi, la passphrase, se
-  tutti gli album ci vanno per impostazione predefinita e il tipo di spazio.
+  tutti gli album ci vanno per impostazione predefinita, il tipo di spazio e
+  il suo prezzo.
 - **Script**: previsti, mostrati in grigio.
 - **IA**: che cosa può fare l'IA; l'indirizzo di Ollama, i suoi due modelli,
   la lingua delle didascalie e la temperatura.

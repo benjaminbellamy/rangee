@@ -105,6 +105,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible
   storages. Each album has its own choice for each storage, and an icon
   shows how its backup stands.
+- Estimates what each storage, and each album on it, costs in a month.
 - Shows all the albums in one table, with their dates, their size and their
   backups.
 - Brings the photos of a trip from the laptop to the main drive, only what

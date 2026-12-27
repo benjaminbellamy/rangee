@@ -35,6 +35,12 @@ msgstr ""
 msgid "Failed:"
 msgstr ""
 
+msgid "It would cost"
+msgstr ""
+
+msgid "It costs"
+msgstr ""
+
 msgid "All"
 msgstr ""
 
@@ -126,6 +132,15 @@ msgid "Leave the comparison and show the list of photos again"
 msgstr ""
 
 msgid "This photo on the full screen"
+msgstr ""
+
+msgid "An estimate, without tax for the prices of OVH: the size of the photos and the price of 1 GiB for a month, once all are sent. Getting photos back and older versions are not counted"
+msgstr ""
+
+msgid "less than {} € a month"
+msgstr ""
+
+msgid "about {} € a month"
 msgstr ""
 
 msgid "no photo known yet"
@@ -800,6 +815,9 @@ msgstr ""
 msgid "How the storage keeps the photos sent from now on. The cheaper kinds charge for getting them back"
 msgstr ""
 
+msgid "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows"
+msgstr ""
+
 msgid "Back up now"
 msgstr ""
 
@@ -821,7 +839,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-msgid "Show the details of this storage below: its endpoint, keys, passphrase and albums"
+msgid "Show the details of this storage below: its endpoint, keys, passphrase, albums and price"
 msgstr ""
 
 msgid "Duplicate"
@@ -834,6 +852,9 @@ msgid "Remove"
 msgstr ""
 
 msgid "Take this storage off the list. What it holds stays online"
+msgstr ""
+
+msgid "All your storages together:"
 msgstr ""
 
 msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
@@ -2802,6 +2823,12 @@ msgid "The kind of storage, for the photos sent from now on"
 msgstr ""
 
 msgid "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first."
+msgstr ""
+
+msgid "Price of 1 GiB for a month, in euros"
+msgstr ""
+
+msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
 msgstr ""
 
 msgid "See which photos are in this container"

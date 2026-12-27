@@ -41,6 +41,12 @@ msgstr "Interrotto:"
 msgid "Failed:"
 msgstr "Non riuscito:"
 
+msgid "It would cost"
+msgstr "Costerebbe"
+
+msgid "It costs"
+msgstr "Costa"
+
 msgid "All"
 msgstr "Tutte"
 
@@ -133,6 +139,15 @@ msgstr "Esce dal confronto e mostra di nuovo l'elenco delle foto"
 
 msgid "This photo on the full screen"
 msgstr "Questa foto a tutto schermo"
+
+msgid "An estimate, without tax for the prices of OVH: the size of the photos and the price of 1 GiB for a month, once all are sent. Getting photos back and older versions are not counted"
+msgstr "Una stima, tasse escluse per i prezzi di OVH: la dimensione delle foto e il prezzo di 1 GiB per un mese, una volta inviate tutte. Non sono contati il recupero delle foto e le vecchie versioni"
+
+msgid "less than {} € a month"
+msgstr "meno di {} € al mese"
+
+msgid "about {} € a month"
+msgstr "circa {} € al mese"
 
 msgid "no photo known yet"
 msgstr "nessuna foto conosciuta per ora"
@@ -806,6 +821,9 @@ msgstr "Mostra tutti gli album e di' per ognuno se va in questo spazio online"
 msgid "How the storage keeps the photos sent from now on. The cheaper kinds charge for getting them back"
 msgstr "Come lo spazio online conserva le foto inviate da ora in poi. I tipi più economici fanno pagare il recupero"
 
+msgid "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows"
+msgstr "Quanto chiede lo spazio online per tenere 1 GiB per un mese. Vuoto per il prezzo di OVH che rangée conosce"
+
 msgid "Back up now"
 msgstr "Esegui il backup ora"
 
@@ -827,8 +845,8 @@ msgstr "Invia i backup a questo spazio online"
 msgid "Edit"
 msgstr "Modifica"
 
-msgid "Show the details of this storage below: its endpoint, keys, passphrase and albums"
-msgstr "Mostra sotto i dettagli di questo spazio online: endpoint, chiavi, passphrase e album"
+msgid "Show the details of this storage below: its endpoint, keys, passphrase, albums and price"
+msgstr "Mostra sotto i dettagli di questo spazio online: endpoint, chiavi, passphrase, album e prezzo"
 
 msgid "Duplicate"
 msgstr "Duplica"
@@ -841,6 +859,9 @@ msgstr "Rimuovi"
 
 msgid "Take this storage off the list. What it holds stays online"
 msgstr "Togli questo spazio online dall'elenco. Ciò che contiene resta online"
+
+msgid "All your storages together:"
+msgstr "Tutti i tuoi spazi online insieme:"
 
 msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
 msgstr "Dimentica le chiavi e la passphrase di “{}” su questo computer. Il backup resta online, ma rangée non può usarlo finché non le digiti di nuovo"
@@ -2809,6 +2830,12 @@ msgstr "Il tipo di spazio, per le foto inviate da ora in poi"
 
 msgid "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first."
 msgstr "Infrequent Access e Active Archive sono pensati per ciò che si legge di rado. OVH fa allora pagare il recupero delle foto, e almeno 30 o 90 giorni. Non tutte le regioni li offrono: Active Archive è solo a Parigi e a Milano. Confronta prima i prezzi su OVH."
+
+msgid "Price of 1 GiB for a month, in euros"
+msgstr "Prezzo di 1 GiB per un mese, in euro"
+
+msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
+msgstr "Per OVH, rangée usa i suoi prezzi pubblici di dicembre 2026, tasse escluse. Per un'altra azienda, scrivi il suo prezzo. I costi mostrati sono stime: non sono contati il recupero delle foto e le vecchie versioni che un contenitore conserva."
 
 msgid "See which photos are in this container"
 msgstr "Vedi quali foto sono in questo contenitore"

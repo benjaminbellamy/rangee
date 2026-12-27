@@ -423,9 +423,9 @@ niet kon worden verstuurd, staat in het Logboek en wordt de volgende keer
 verstuurd.
 
 De startpagina heeft voor elke opslag een kaart **Online back-up**. Die
-vertelt hoeveel foto’s nog te versturen zijn en wanneer de laatste back-up
-is gemaakt. rangée maakt nooit vanzelf een back-up: druk op de knop na elke
-import.
+vertelt hoeveel foto’s nog te versturen zijn, wanneer de laatste back-up is
+gemaakt en wat de opslag per maand kost. rangée maakt nooit vanzelf een
+back-up: druk op de knop na elke import.
 
 Van een kopie die maar een deel van de albums bevat, kan geen back-up worden
 gemaakt: werk op de schijf die ze allemaal bevat.
@@ -433,6 +433,22 @@ gemaakt: werk op de schijf die ze allemaal bevat.
 Een pictogram toont hoe elke back-up ervoor staat: back-up gemaakt, wacht op
 de volgende back-up, wordt verzonden, onderbroken, mislukt, geen back-up, of
 geen back-up meer maar nog wel online. De aanwijzer erop zegt welke.
+
+### Wat het kost
+
+rangée schat wat elke opslag per maand kost: voor elk album op de pagina van
+de albums en in het rechterpaneel, en voor elke opslag in de instellingen en
+op de startpagina. De instellingen tellen ze ook op. Van een album dat niet
+naar een opslag gaat, zegt de pagina wat het daar zou kosten.
+
+De schatting telt alles wat er moet staan als de back-up volledig is. Voor
+OVH gebruikt rangée de openbare prijzen van december 2026, zonder belasting.
+Typ voor een ander bedrijf de prijs van 1 GiB per maand in de details van de
+opslag; wat u daar typt, vervangt ook de prijs van OVH.
+
+Foto’s terughalen, de oudere versies die een container bewaart en de dagen
+die OVH minstens rekent, zijn niet meegeteld. De rekening van het bedrijf is
+de juiste.
 
 ### Een container die OVH naar een andere regio kopieert
 
@@ -593,9 +609,9 @@ een kleine.
 Een tabel van alle albums: hun datums, hun foto’s, hun grootte, hoeveel
 foto’s zijn geanalyseerd en hoeveel er zijn gemarkeerd voor de prullenbak.
 Voor elke aangevinkte opslag vertelt een kolom hoe de back-up van het album
-ervoor staat, en laat u kiezen of het album daarheen gaat. Een klik op een
-album opent het; een klik op de titel van een van de eerste kolommen
-sorteert de tabel.
+ervoor staat en wat die kost, en laat u kiezen of het album daarheen gaat.
+Een klik op een album opent het; een klik op de titel van een van de eerste
+kolommen sorteert de tabel.
 
 ### De lijst met foto’s
 
@@ -671,8 +687,8 @@ waardering, dan op die van rangée. Foto’s die op een betere lijken, komen
 als laatste. Een klik op een ervan gaat naar die foto.
 
 Van een album vertelt het paneel ook voor elke aangevinkte opslag hoe de
-back-up van het album ervoor staat, en laat het u kiezen of het album
-daarheen gaat.
+back-up van het album ervoor staat en wat die kost, en laat het u kiezen of
+het album daarheen gaat.
 
 Het paneel heeft acht secties: Aantekeningen, Kwaliteit, Personen, Gedeeld
 en beschreven, Bestand, Camera, Andere EXIF-velden en Plaats. Een klik op
@@ -1426,7 +1442,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   horen; de tabel met anamorfe objectieven.
 - **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
 - **S3-back-up**: uw opslagplaatsen; voor elke de sleutels, de
-  wachtwoordzin, of alle albums er standaard heen gaan en het soort opslag.
+  wachtwoordzin, of alle albums er standaard heen gaan, het soort opslag en
+  de prijs ervan.
 - **Scripts**: gepland, in grijs getoond.
 - **AI**: wat AI mag doen; het adres van Ollama, de twee modellen, de taal
   van de bijschriften en de temperatuur.

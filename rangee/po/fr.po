@@ -41,6 +41,12 @@ msgstr "Interrompue :"
 msgid "Failed:"
 msgstr "Échec :"
 
+msgid "It would cost"
+msgstr "Il coûterait"
+
+msgid "It costs"
+msgstr "Il coûte"
+
 msgid "All"
 msgstr "Toutes"
 
@@ -133,6 +139,15 @@ msgstr "Quitter la comparaison et réafficher la liste des photos"
 
 msgid "This photo on the full screen"
 msgstr "Cette photo sur tout l’écran"
+
+msgid "An estimate, without tax for the prices of OVH: the size of the photos and the price of 1 GiB for a month, once all are sent. Getting photos back and older versions are not counted"
+msgstr "Une estimation, hors taxes pour les prix d’OVH : la taille des photos et le prix de 1 Gio pendant un mois, une fois que toutes sont envoyées. Récupérer des photos et les anciennes versions ne sont pas comptés"
+
+msgid "less than {} € a month"
+msgstr "moins de {} € par mois"
+
+msgid "about {} € a month"
+msgstr "environ {} € par mois"
 
 msgid "no photo known yet"
 msgstr "aucune photo connue pour l’instant"
@@ -806,6 +821,9 @@ msgstr "Afficher tous les albums, et dire pour chacun s’il va vers ce stockage
 msgid "How the storage keeps the photos sent from now on. The cheaper kinds charge for getting them back"
 msgstr "Comment le stockage garde les photos envoyées à partir de maintenant. Les types moins chers font payer leur récupération"
 
+msgid "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows"
+msgstr "Ce que le stockage demande pour garder 1 Gio pendant un mois. Vide pour le prix d’OVH que rangée connaît"
+
 msgid "Back up now"
 msgstr "Sauvegarder maintenant"
 
@@ -827,8 +845,8 @@ msgstr "Envoyer les sauvegardes à ce stockage"
 msgid "Edit"
 msgstr "Modifier"
 
-msgid "Show the details of this storage below: its endpoint, keys, passphrase and albums"
-msgstr "Montrer plus bas les détails de ce stockage : son endpoint, ses clés, sa phrase secrète et ses albums"
+msgid "Show the details of this storage below: its endpoint, keys, passphrase, albums and price"
+msgstr "Montrer plus bas les détails de ce stockage : son endpoint, ses clés, sa phrase secrète, ses albums et son prix"
 
 msgid "Duplicate"
 msgstr "Dupliquer"
@@ -841,6 +859,9 @@ msgstr "Retirer"
 
 msgid "Take this storage off the list. What it holds stays online"
 msgstr "Retirer ce stockage de la liste. Ce qu’il contient reste en ligne"
+
+msgid "All your storages together:"
+msgstr "Tous vos stockages ensemble :"
 
 msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
 msgstr "Oublier les clés et la phrase secrète de « {} » sur cet ordinateur. La sauvegarde reste en ligne, mais rangée ne peut plus s’en servir tant que vous ne les avez pas saisies à nouveau"
@@ -2809,6 +2830,12 @@ msgstr "La sorte de stockage, pour les photos envoyées à partir de maintenant"
 
 msgid "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first."
 msgstr "Infrequent Access et Active Archive sont faits pour ce qu’on lit rarement. OVH fait alors payer la récupération des photos, et au moins 30 ou 90 jours. Toutes les régions ne les offrent pas : Active Archive n’existe qu’à Paris et à Milan. Comparez d’abord les prix chez OVH."
+
+msgid "Price of 1 GiB for a month, in euros"
+msgstr "Prix de 1 Gio pendant un mois, en euros"
+
+msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
+msgstr "Pour OVH, rangée utilise ses prix publics de décembre 2026, hors taxes. Pour une autre entreprise, tapez son prix. Les coûts affichés sont des estimations : récupérer des photos et les anciennes versions qu’un conteneur garde ne sont pas comptés."
 
 msgid "See which photos are in this container"
 msgstr "Voir quelles photos sont dans ce conteneur"

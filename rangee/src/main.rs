@@ -4,6 +4,7 @@ mod best_pictures;
 mod bring_window;
 mod button_face;
 mod compare;
+mod cost;
 mod darktable;
 mod dashboard;
 mod empty_window;

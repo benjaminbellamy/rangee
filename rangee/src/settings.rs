@@ -80,6 +80,7 @@ const STORAGE_ALBUMS_NOT_SENT: &str = "albums-not-sent";
 /// The photos filed by day, among the names of albums, none of which is so.
 const FILED_BY_DAY: &str = "/";
 const STORAGE_CLASS: &str = "class";
+const STORAGE_PRICE: &str = "price";
 const STORAGE_DONE: &str = "done";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
 
@@ -125,6 +126,9 @@ pub struct Storage {
     pub sends: Albums,
     /// How the photos sent from now on are kept there.
     pub class: StorageClass,
+    /// What a GiB costs there for a month, in euros, as typed; empty when
+    /// nothing was.
+    pub price: String,
 }
 
 impl Storage {
@@ -1046,6 +1050,7 @@ impl Settings {
                         })
                         .collect(),
                     },
+                    price: text_or(kept(STORAGE_PRICE).as_deref(), ""),
                     class: StorageClass::ALL
                         .into_iter()
                         .find(|class| kept(STORAGE_CLASS).as_deref() == Some(class.code()))
@@ -1157,6 +1162,7 @@ impl Settings {
         }
         self.file
             .set_string(&group, STORAGE_CLASS, storage.class.code());
+        self.file.set_string(&group, STORAGE_PRICE, &storage.price);
     }
 
     /// Follows an album that was given another name: the backups go on
@@ -1503,6 +1509,7 @@ mod tests {
             receives: true,
             sends: Albums::all(),
             class: StorageClass::InfrequentAccess,
+            price: "0,02".to_string(),
         };
         settings.keep_storage(&first).unwrap();
         assert_eq!(settings.storage(first.id), Some(first.clone()));

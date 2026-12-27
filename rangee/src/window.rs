@@ -49,6 +49,7 @@ use crate::backup_status::{self, Running, Standing, Underway};
 use crate::best_pictures::{BestPhoto, best_pictures, small_texture};
 use crate::bring_window;
 use crate::button_face::{self, FACES};
+use crate::cost;
 use crate::dashboard::{self, Dashboard};
 use crate::empty_window;
 use crate::face_fields::FaceFields;
@@ -8569,6 +8570,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
     setting_span(&table, &backup.list);
+    setting_span(&table, &backup.total);
     setting_span(&table, &backup.add);
     setting_line(
         &table,
@@ -8650,6 +8652,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &details,
         &setting_note(&tr(
             "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first.",
+        )),
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("Price of 1 GiB for a month, in euros"), None),
+        &backup.price,
+    );
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted.",
         )),
     );
     setting_line(
@@ -11101,6 +11114,12 @@ impl Ui {
                         Ok(albums) => {
                             self.albums_page.show(albums);
                             self.fill_album_backups();
+                            if self.weigh_backups() {
+                                self.backup.show(&self.settings);
+                                if *self.state.borrow().history.current() == Place::Home {
+                                    self.fill_home();
+                                }
+                            }
                         }
                         Err(why) => self.say(&why),
                     }
@@ -11109,6 +11128,11 @@ impl Ui {
             Message::StorageClassChosen(class) => {
                 if let Some(storage) = self.edited_storage() {
                     self.backup_kept(self.settings.keep_storage(&Storage { class, ..storage }));
+                }
+            }
+            Message::StoragePrice(price) => {
+                if let Some(storage) = self.edited_storage() {
+                    self.backup_kept(self.settings.keep_storage(&Storage { price, ..storage }));
                 }
             }
             Message::BackUp(Some(id)) => self.back_up(vec![(id, None)]),
@@ -13640,7 +13664,15 @@ impl Ui {
         }
         self.storages.replace(self.settings.storages());
         self.ask_backups_of_new_album();
+        self.weigh_backups();
         self.backup.show(&self.settings);
+    }
+
+    /// Counts again how much is paid for on each storage; tells whether that
+    /// changed.
+    fn weigh_backups(&self) -> bool {
+        let weights = self.albums_page.weights();
+        self.underway.weights.replace(weights.clone()) != weights
     }
 
     /// Keeps a storage as the user just changed it, and shows it so.
@@ -16658,6 +16690,7 @@ impl Ui {
         self.glance_at(wanted);
         self.dashboard.root.set_visible(!counted.is_empty());
         if self.tally_wanted.replace(false) {
+            self.sum_albums();
             let question = self.tally_question.get() + 1;
             self.tally_question.set(question);
             tasks::spawn_tally(
@@ -16992,6 +17025,11 @@ impl Ui {
             words.append(&card_line(&format!("{} {when}", tr("Last backup:")), None));
         }
         words.append(&card_line(&online_backup::sends_told(&storage.sends), None));
+        if let Some(cost) = self.underway.cost_told(storage) {
+            let cost = card_line(&cost, None);
+            cost.set_tooltip_text(Some(&cost::how()));
+            words.append(&cost);
+        }
         let whole = gtk::Box::new(gtk::Orientation::Vertical, 0);
         whole.add_css_class("card");
         whole.add_css_class("online-backup");

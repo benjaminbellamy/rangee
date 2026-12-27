@@ -437,9 +437,9 @@ macht dort weiter. Eine Datei, die nicht gesendet werden konnte, steht im
 Protokoll und wird beim nächsten Mal gesendet.
 
 Die Startseite hat für jeden Speicher eine Karte **Online-Sicherung**. Sie
-sagt, wie viele Fotos noch zu senden sind und wann zuletzt gesichert wurde.
-rangée sichert nie von selbst: Drücken Sie die Schaltfläche nach jedem
-Import.
+sagt, wie viele Fotos noch zu senden sind, wann zuletzt gesichert wurde und
+was der Speicher im Monat kostet. rangée sichert nie von selbst: Drücken Sie
+die Schaltfläche nach jedem Import.
 
 Eine Kopie, die nur einen Teil der Alben enthält, lässt sich nicht sichern:
 Arbeiten Sie auf dem Laufwerk, das alle enthält.
@@ -448,6 +448,24 @@ Ein Symbol zeigt, wie es um jede Sicherung steht: gesichert, wartet auf die
 nächste Sicherung, wird gesendet, unterbrochen, fehlgeschlagen, nicht
 gesichert, oder nicht mehr gesichert, aber noch online. Der Mauszeiger
 darüber sagt, was davon.
+
+### Was es kostet
+
+rangée schätzt, was jeder Speicher im Monat kostet: für jedes Album auf der
+Seite der Alben und in der rechten Seitenleiste, und für jeden Speicher in
+den Einstellungen und auf der Startseite. Die Einstellungen zählen sie auch
+zusammen. Bei einem Album, das nicht zu einem Speicher geht, sagt die Seite,
+was es dort kosten würde.
+
+Die Schätzung zählt alles, was nach der vollständigen Sicherung dort sein
+soll. Für OVH nimmt rangée dessen öffentliche Preise vom Dezember 2026, ohne
+Steuern. Für ein anderes Unternehmen geben Sie in den Details des Speichers
+den Preis für 1 GiB im Monat ein; was Sie dort eingeben, ersetzt auch den
+Preis von OVH.
+
+Das Zurückholen von Fotos, die älteren Versionen, die ein Container behält,
+und die Mindestdauer, die OVH berechnet, sind nicht mitgezählt. Es gilt die
+Rechnung des Unternehmens.
 
 ### Ein Container, den OVH in eine andere Region kopiert
 
@@ -611,9 +629,9 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 Eine Tabelle aller Alben: ihr Datum, ihre Fotos, ihre Größe, wie viele Fotos
 analysiert und wie viele für den Papierkorb markiert sind. Für jeden
 angekreuzten Speicher sagt eine Spalte, wie es um die Sicherung des Albums
-steht, und lässt Sie wählen, ob das Album dorthin geht. Ein Klick auf ein
-Album öffnet es; ein Klick auf den Titel einer der ersten Spalten sortiert
-die Tabelle.
+steht und was sie kostet, und lässt Sie wählen, ob das Album dorthin geht.
+Ein Klick auf ein Album öffnet es; ein Klick auf den Titel einer der ersten
+Spalten sortiert die Tabelle.
 
 ### Die Fotoliste
 
@@ -691,8 +709,8 @@ Bewertung, dann nach der von rangée. Fotos, die einem besseren ähneln,
 kommen zuletzt. Ein Klick auf eines führt zu diesem Foto.
 
 Bei einem Album sagt die Seitenleiste auch für jeden angekreuzten Speicher,
-wie es um die Sicherung des Albums steht, und lässt Sie wählen, ob das Album
-dorthin geht.
+wie es um die Sicherung des Albums steht und was sie kostet, und lässt Sie
+wählen, ob das Album dorthin geht.
 
 Die Seitenleiste hat acht Abschnitte: Anmerkungen, Qualität, Personen,
 Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und Ort. Ein
@@ -1466,8 +1484,8 @@ zeichnen.
   die Tabelle der anamorphotischen Objektive.
 - **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
 - **S3-Sicherung**: Ihre Speicher; für jeden seine Schlüssel, seine
-  Passphrase, ob standardmäßig alle Alben dorthin gehen und die Art des
-  Speichers.
+  Passphrase, ob standardmäßig alle Alben dorthin gehen, die Art des
+  Speichers und sein Preis.
 - **Skripte**: geplant, grau dargestellt.
 - **KI**: was KI darf; die Adresse von Ollama, seine zwei Modelle, die
   Sprache der Bildunterschriften und die Temperatur.

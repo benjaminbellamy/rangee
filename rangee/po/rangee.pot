@@ -2189,10 +2189,16 @@ msgstr ""
 msgid "When they were last synced is not known."
 msgstr ""
 
-msgid "It is not compared yet with “{}”."
+msgid "“Sync, then switch” first copies what is new from one to the other. This can take a while."
 msgstr ""
 
-msgid "It could not be compared with “{}”:"
+msgid "“Switch now” works on “{to}” as it is. Nothing is lost: what is new on “{from}” stays there until you sync."
+msgstr ""
+
+msgid "“{from}” and “{to}” are two copies of the same library. rangée has not compared them yet: one may lack what is new on the other."
+msgstr ""
+
+msgid "“{from}” and “{to}” could not be compared:"
 msgstr ""
 
 msgid "A sync would do this:"

@@ -2195,11 +2195,17 @@ msgstr "Dernière synchronisation :"
 msgid "When they were last synced is not known."
 msgstr "La date de leur dernière synchronisation n’est pas connue."
 
-msgid "It is not compared yet with “{}”."
-msgstr "Elle n’est pas encore comparée avec « {} »."
+msgid "“Sync, then switch” first copies what is new from one to the other. This can take a while."
+msgstr "« Synchroniser, puis changer » copie d’abord ce qui est nouveau de l’un à l’autre. Cela peut prendre du temps."
 
-msgid "It could not be compared with “{}”:"
-msgstr "Elle n’a pas pu être comparée avec « {} » :"
+msgid "“Switch now” works on “{to}” as it is. Nothing is lost: what is new on “{from}” stays there until you sync."
+msgstr "« Changer maintenant » travaille sur « {to} » tel quel. Rien n’est perdu : ce qui est nouveau sur « {from} » y reste jusqu’à la prochaine synchronisation."
+
+msgid "“{from}” and “{to}” are two copies of the same library. rangée has not compared them yet: one may lack what is new on the other."
+msgstr "« {from} » et « {to} » sont deux copies de la même bibliothèque. rangée ne les a pas encore comparées : il peut manquer à l’une ce qui est nouveau sur l’autre."
+
+msgid "“{from}” and “{to}” could not be compared:"
+msgstr "« {from} » et « {to} » n’ont pas pu être comparés :"
 
 msgid "A sync would do this:"
 msgstr "Une synchronisation ferait ceci :"

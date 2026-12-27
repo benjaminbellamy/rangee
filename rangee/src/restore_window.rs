@@ -572,7 +572,8 @@ pub fn tell_end(parent: &impl IsA<gtk::Widget>, sender: &Sender<Message>, restor
     dialog.set_close_response("close");
     let (sender, to) = (sender.clone(), restored.to.clone());
     dialog.connect_response(Some("work"), move |_, _| {
-        post(&sender, Message::OpenLibrary(to.clone()));
+        // Without a word on syncing: it was just asked for, as it is.
+        post(&sender, Message::SwitchNow(to.clone()));
     });
     dialog.present(Some(parent));
 }

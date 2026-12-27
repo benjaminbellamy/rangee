@@ -4859,14 +4859,36 @@ fn photos_among(files: &[rangee_core::sync::FileAt]) -> usize {
 }
 
 /// What is told before leaving the drive called `from` for the copy called
-/// `to`, which is not the same or was not compared.
+/// `to`: how the two differ, and what each answer does.
 fn before_switching(from: &str, to: &str, compared: Option<&Result<Compared, String>>) -> String {
+    let answers = [
+        tr(
+            "“Sync, then switch” first copies what is new from one to the other. This can take a while.",
+        ),
+        tr(
+            "“Switch now” works on “{to}” as it is. Nothing is lost: what is new on “{from}” stays there until you sync.",
+        ),
+    ];
+    format!(
+        "{}\n\n{}",
+        how_they_differ(from, to, compared),
+        answers.join("\n\n")
+    )
+    .replace("{from}", from)
+    .replace("{to}", to)
+}
+
+fn how_they_differ(from: &str, to: &str, compared: Option<&Result<Compared, String>>) -> String {
     let found = match compared {
-        None => return tr("It is not compared yet with “{}”.").replace("{}", from),
+        None => {
+            return tr(
+                "“{from}” and “{to}” are two copies of the same library. rangée has not compared them yet: one may lack what is new on the other.",
+            );
+        }
         Some(Err(error)) => {
             return format!(
                 "{} {error}",
-                tr("It could not be compared with “{}”:").replace("{}", from)
+                tr("“{from}” and “{to}” could not be compared:")
             );
         }
         Some(Ok(found)) => found,
@@ -22857,9 +22879,16 @@ mod tests {
             name: name.to_string(),
             size: 1,
         };
+        let answers = "\n\n“Sync, then switch” first copies what is new from one to the other. \
+             This can take a while.\n\n\
+             “Switch now” works on “NAS” as it is. Nothing is lost: what is new on “Disk” \
+             stays there until you sync.";
+        let told = before_switching("Disk", "NAS", None);
+        let told = told.strip_suffix(answers).unwrap();
         assert_eq!(
-            before_switching("Disk", "NAS", None),
-            "It is not compared yet with “Disk”."
+            told,
+            "“Disk” and “NAS” are two copies of the same library. rangée has not compared \
+             them yet: one may lack what is new on the other."
         );
         let told = before_switching(
             "Disk",
@@ -22873,13 +22902,16 @@ mod tests {
             })),
         );
         assert_eq!(
-            told,
+            told.strip_suffix(answers).unwrap(),
             "“NAS” lacks 2 photos of “Disk”.\n\n\
              A sync would do this: 3 files to bring.\n\n\
              When they were last synced is not known."
         );
         let failed = before_switching("Disk", "NAS", Some(&Err("no answer".to_string())));
-        assert_eq!(failed, "It could not be compared with “Disk”: no answer");
+        assert_eq!(
+            failed.strip_suffix(answers).unwrap(),
+            "“Disk” and “NAS” could not be compared: no answer"
+        );
     }
 
     #[test]

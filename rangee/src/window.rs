@@ -11940,6 +11940,9 @@ impl Ui {
                 if *self.state.borrow().history.current() == Place::Home {
                     self.fill_home();
                 }
+                if let Some(manual) = self.manual.get() {
+                    manual.show(self.settings.manual_language());
+                }
             }
             Message::ThemeChosen(index) => {
                 let theme = THEMES[index as usize];

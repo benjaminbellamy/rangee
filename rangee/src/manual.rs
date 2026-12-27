@@ -356,6 +356,21 @@ impl ManualWindow {
     }
 }
 
+/// A picture in the colours of the theme. Its dark ones are in a rule for the
+/// dark pages of web browsers, which means nothing here: on a dark theme they
+/// are taken out of it, to hold always.
+fn coloured(svg: &'static [u8], dark: bool) -> glib::Bytes {
+    match std::str::from_utf8(svg) {
+        Ok(text) if dark => {
+            let text = text
+                .replace("@media (prefers-color-scheme: dark) {\n", "")
+                .replace("\n}\n  </style>", "\n  </style>");
+            glib::Bytes::from_owned(text.into_bytes())
+        }
+        _ => glib::Bytes::from_static(svg),
+    }
+}
+
 /// The headings of a document, each leading to its place in the text, and
 /// that text.
 fn index_and_text(manual: &'static Manual) -> (gtk::ScrolledWindow, gtk::ScrolledWindow) {
@@ -432,7 +447,8 @@ fn index_and_text(manual: &'static Manual) -> (gtk::ScrolledWindow, gtk::Scrolle
                     .find(|(name, _)| *name == file)
                     .ok_or_else(|| format!("{file}: no such picture"))
                     .and_then(|(_, bytes)| {
-                        gdk::Texture::from_bytes(&glib::Bytes::from_static(bytes))
+                        let dark = adw::StyleManager::default().is_dark();
+                        gdk::Texture::from_bytes(&coloured(bytes, dark))
                             .map_err(|error| format!("{file}: {error}"))
                     });
                 match drawn {
@@ -588,6 +604,21 @@ mod tests {
             }
             assert!(links > 20, "{language}: only {links} links to headings");
             assert_eq!(pictures, manual.pictures.len(), "{language}");
+        }
+    }
+
+    #[test]
+    fn the_pictures_have_colours_of_their_own_on_a_dark_theme() {
+        for (language, manual) in &MANUALS {
+            for (name, svg) in manual.pictures {
+                assert_eq!(&*coloured(svg, false), svg);
+                let dark = coloured(svg, true);
+                let dark = std::str::from_utf8(&dark).unwrap();
+                let style = dark.split("</style>").next().unwrap();
+                assert!(!style.contains("@media"), "{language}: {name}");
+                assert!(style.contains("[fill=\"#1f2328\"] { fill: "));
+                assert_eq!(style.matches('{').count(), style.matches('}').count());
+            }
         }
     }
 

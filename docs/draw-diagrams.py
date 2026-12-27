@@ -5,7 +5,8 @@
 
 writes the six pictures in docs/LANGUAGE. For a language other than "en",
 docs/LANGUAGE/diagrams.json gives each English text its translation; a text
-it lacks is an error. With "texts" in place of a language, the English texts
+it lacks is an error. The pictures have no background, and colours of their
+own on a dark page. With "texts" in place of a language, the English texts
 are listed, one a line.
 """
 import html
@@ -26,10 +27,18 @@ def tr(text):
 
 
 INK, LINE, FILL, SOFT, ACC = "#1f2328", "#57606a", "#f3f4f6", "#ffffff", "#c2410c"
+# What each colour becomes on a dark page. Text that is white stays so: it is
+# written on red. rangée reads this style too, whose media rule must keep its
+# first and its last line to itself.
+DARK = {INK: "#e8eaed", LINE: "#a9b1ba", FILL: "#35383d", ACC: "#f0793a", "#0073e5": "#62a0ea", "#308280": "#5fb8b5", "#4b8501": "#8fc74a", "#7764d8": "#b0a4f5", "#c88800": "#e5b040"}
+STYLE = ("  <style>\n@media (prefers-color-scheme: dark) {\n"
+         + "".join(f'[fill="{a}"] {{ fill: {b}; }}\n[stroke="{a}"] {{ stroke: {b}; }}\n' for a, b in DARK.items())
+         + f'rect[fill="{SOFT}"] {{ fill: #1f2125; }}\n'
+         + "}\n  </style>\n")
 HEAD = ('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
         'font-family="sans-serif" font-size="14">\n  <title>{t}</title>\n'
         '  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-        '<path d="M0 0L10 5L0 10z" fill="%s"/></marker></defs>\n  <rect width="{w}" height="{h}" rx="10" fill="%s"/>\n' % (LINE, SOFT))
+        '<path d="M0 0L10 5L0 10z" fill="%s"/></marker></defs>\n' % LINE)
 class D:
     def __init__(s, w, h, t): s.w, s.h, s.t, s.b = w, h, tr(t), []
     def box(s, x, y, w, h, lines, dashed=False, strong=False, fill=FILL):
@@ -44,7 +53,7 @@ class D:
         if label: s.text((x1 + x2) / 2, (y1 + y2) / 2 - 6, [label], small=True, color=LINE)
     def save(s, name):
         if language != "texts":
-            (out / f"{name}.svg").write_text(HEAD.format(w=s.w, h=s.h, t=html.escape(s.t)) + "\n".join(s.b) + "\n</svg>\n", encoding="utf-8")
+            (out / f"{name}.svg").write_text(HEAD.format(w=s.w, h=s.h, t=html.escape(s.t)) + STYLE + "\n".join(s.b) + "\n</svg>\n", encoding="utf-8")
 
 # 1. Typical workflow
 d = D(860, 300, "A typical workflow")
@@ -79,7 +88,7 @@ d.save("import")
 
 # 3. Layout of the drive
 d = D(860, 400, "How the working drive is laid out")
-d.box(30, 30, 800, 340, [], fill=SOFT)
+d.box(30, 30, 800, 340, [], fill="none")
 d.text(50, 56, ["Working drive"], bold_first=True, anchor="start")
 d.box(50, 75, 250, 270, [])
 d.text(70, 100, [".rangee/"], bold_first=True, anchor="start")

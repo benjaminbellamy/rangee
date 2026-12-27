@@ -839,6 +839,12 @@ msgstr "Dezelfde plaats als een andere: wijzig het endpoint en de naam"
 msgid "Send the backups to this storage"
 msgstr "De back-ups naar deze opslag sturen"
 
+msgid "Restore…"
+msgstr "Terugzetten…"
+
+msgid "Bring back photos from this storage to an empty folder"
+msgstr "Foto’s van deze opslag terughalen naar een lege map"
+
 msgid "Edit"
 msgstr "Bewerken"
 
@@ -1337,6 +1343,75 @@ msgstr "Nog niet geanalyseerd. Klik om de kwaliteit, gelijkende foto’s, person
 msgid "The automatic rating, among the photos of the album"
 msgstr "De automatische waardering, tussen de foto’s van het album"
 
+msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
+msgstr "Het terugzetten dat in deze map is gestopt, betrof andere albums of een andere back-up. Kies een andere map."
+
+msgid "There is not enough room in this folder. Choose another disk, or fewer albums."
+msgstr "Er is niet genoeg ruimte in deze map. Kies een andere schijf of minder albums."
+
+msgid "Restore from “{}”"
+msgstr "Terugzetten uit “{}”"
+
+msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online."
+msgstr "De foto’s worden één voor één gedownload, ontsleuteld en gecontroleerd. Er verandert niets op de werkschijf of online."
+
+msgid "Each backup tells the albums as they were that day"
+msgstr "Elke back-up toont de albums zoals ze die dag waren"
+
+msgid "Asking the storage…"
+msgstr "De opslag raadplegen…"
+
+msgid "Choose an empty folder…"
+msgstr "Een lege map kiezen…"
+
+msgid "Choose where the photos come back: an empty folder or an empty disk. To go on with a restore that was stopped, choose its folder again"
+msgstr "Kies waar de foto’s terugkomen: een lege map of een lege schijf. Kies dezelfde map opnieuw om verder te gaan met terugzetten dat is gestopt"
+
+msgid "Which backup"
+msgstr "Welke back-up"
+
+msgid "Which albums"
+msgstr "Welke albums"
+
+msgid "Where to"
+msgstr "Waarheen"
+
+msgid "Your kind of storage is meant for what is seldom read: getting photos back from it may be charged."
+msgstr "Uw soort opslag is bedoeld voor wat zelden wordt gelezen: het terughalen van foto’s kan geld kosten."
+
+msgid "Restore"
+msgstr "Terugzetten"
+
+msgid "Restore the photos of this album"
+msgstr "De foto’s van dit album terugzetten"
+
+msgid "A restore was stopped in this folder: it goes on from there."
+msgstr "In deze map is het terugzetten gestopt: het gaat verder waar het was."
+
+msgid "To restore:"
+msgstr "Terug te zetten:"
+
+msgid "Free in this folder:"
+msgstr "Vrij in deze map:"
+
+msgid "it is not in this storage"
+msgstr "het staat niet in deze opslag"
+
+msgid "it is damaged online"
+msgstr "het is online beschadigd"
+
+msgid "Your photos are back"
+msgstr "Uw foto’s zijn terug"
+
+msgid "Some files did not come back"
+msgstr "Sommige bestanden zijn niet teruggekomen"
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "Make it the working drive"
+msgstr "Er de werkschijf van maken"
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "foto’s hebben sterren, labels, teksten of trefwoorden uit andere software overgenomen"
 
@@ -1592,6 +1667,33 @@ msgstr "Bestanden NIET in de back-up (zie het Logboek):"
 msgid "Backup failed"
 msgstr "De back-up is mislukt"
 
+msgid "This folder is not empty. Choose an empty one, or make a new one."
+msgstr "Deze map is niet leeg. Kies een lege map of maak een nieuwe."
+
+msgid "This folder is inside a drive of rangée. Choose one that is outside."
+msgstr "Deze map staat op een schijf van rangée. Kies een map daarbuiten."
+
+msgid "Files restored:"
+msgstr "Teruggezette bestanden:"
+
+msgid "NOT restored:"
+msgstr "NIET teruggezet:"
+
+msgid "To go on, restore into the same folder again."
+msgstr "Zet opnieuw terug naar dezelfde map om verder te gaan."
+
+msgid "Restore stopped."
+msgstr "Terugzetten gestopt."
+
+msgid "Restore done."
+msgstr "Terugzetten klaar."
+
+msgid "Files NOT restored (see the Log):"
+msgstr "NIET teruggezette bestanden (zie het Logboek):"
+
+msgid "Restore failed"
+msgstr "Terugzetten mislukt"
+
 msgid "No key of Immich is saved: give one in the settings, under Sharing"
 msgstr "Er is geen sleutel van Immich opgeslagen: geef er een op in de instellingen, onder Delen"
 
@@ -1741,9 +1843,6 @@ msgstr "bestanden niet door rangée geïmporteerd"
 
 msgid "The trash is empty."
 msgstr "De prullenbak is leeg."
-
-msgid "Restore"
-msgstr "Terugzetten"
 
 msgid "Put the selected photos back where they were in the album"
 msgstr "De geselecteerde foto’s terugzetten waar ze in het album stonden"
@@ -2789,9 +2888,6 @@ msgstr "De back-ups gaan naar elke aangevinkte opslag. Elke opslag heeft eigen s
 msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
 msgstr "Naar elke aangevinkte opslag sturen wat die nog niet bevat. U kunt stoppen: de volgende back-up gaat daar verder"
 
-msgid "Restore all, or some albums"
-msgstr "Alles terugzetten, of enkele albums"
-
 msgid "The storage"
 msgstr "De opslag"
 
@@ -3239,8 +3335,11 @@ msgstr "Geef toestemming in uw browser: rangée verbindt dan vanzelf."
 msgid "Not connected: the server was told no."
 msgstr "Niet verbonden: op de server is geweigerd."
 
-msgid "Asking the storage…"
-msgstr "De opslag raadplegen…"
+msgid "A restore is running already: see the Tasks, where that can be stopped"
+msgstr "Er wordt al teruggezet: zie de Taken, waar het kan worden gestopt"
+
+msgid "Choose an empty folder for the photos"
+msgstr "Kies een lege map voor de foto’s"
 
 msgid "Give the address of Immich first"
 msgstr "Geef eerst het adres van Immich op"
@@ -3349,9 +3448,6 @@ msgstr "De bestanden lezen:"
 
 msgid "The 3-2-1 rule"
 msgstr "De 3-2-1-regel"
-
-msgid "Close"
-msgstr "Sluiten"
 
 msgid "Make a synced copy…"
 msgstr "Gesynchroniseerde kopie maken…"
@@ -4263,6 +4359,16 @@ msgid "{} of these photos is on Pixelfed already."
 msgid_plural "{} of these photos are on Pixelfed already."
 msgstr[0] "{} van deze foto’s staat al op Pixelfed."
 msgstr[1] "{} van deze foto’s staan al op Pixelfed."
+
+msgid "{} photo is not in this storage"
+msgid_plural "{} photos are not in this storage"
+msgstr[0] "{} foto staat niet in deze opslag"
+msgstr[1] "{} foto’s staan niet in deze opslag"
+
+msgid "{} photo is now in this folder, checked:"
+msgid_plural "{} photos are now in this folder, checked:"
+msgstr[0] "{} foto staat nu in deze map, gecontroleerd:"
+msgstr[1] "{} foto’s staan nu in deze map, gecontroleerd:"
 
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"

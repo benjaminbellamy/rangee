@@ -32,6 +32,7 @@ mod pixelfed;
 mod place;
 mod rating;
 mod read_ahead;
+mod restore_window;
 mod resume;
 mod settings;
 mod tasks;

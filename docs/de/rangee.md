@@ -334,9 +334,9 @@ Ihrem Rechner verschlüsselt, bevor es ihn verlässt. Die Firma, die es
 aufbewahrt, sieht weder Ihre Fotos noch deren Namen; sie sieht, wie viele
 Dateien es sind, wie groß sie sind und wann sie ankommen.
 
-Das Wiederherstellen aus rangée ist noch nicht gebaut, und die Sicherung
-wurde bei OVH nur mit einem einzigen Album erprobt. Verlassen Sie sich bis
-dahin nicht auf sie als einzige Kopie.
+Die Sicherung wurde bei OVH nur mit einem einzigen Album erprobt, und das
+Wiederherstellen dort noch gar nicht. Verlassen Sie sich bis dahin nicht auf
+sie als einzige Kopie.
 
 ### Die Sicherung einrichten
 
@@ -450,6 +450,35 @@ Ein Symbol zeigt, wie es um jede Sicherung steht: gesichert, wartet auf die
 nächste Sicherung, wird gesendet, unterbrochen, fehlgeschlagen, nicht
 gesichert, oder nicht mehr gesichert, aber noch online. Der Mauszeiger
 darüber sagt, was davon.
+
+### Die Fotos wiederherstellen
+
+Drücken Sie **Wiederherstellen…** neben dem Speicher, auf der Startseite
+oder in den Einstellungen. Ein Fenster fragt drei Dinge:
+
+- **Welche Sicherung**: die letzte oder eine frühere, nach Datum.
+- **Welche Alben**: alle oder die, die Sie ankreuzen. Bei jedem stehen die
+  Anzahl der Fotos und die Größe.
+- **Wohin**: in einen leeren Ordner oder auf ein leeres Laufwerk.
+
+Das Fenster sagt, wie viel wiederherzustellen ist und wie viel Platz frei
+ist. Reicht der Platz nicht, beginnt nichts. Die Fotos werden einzeln
+heruntergeladen, entschlüsselt und mit ihrer Prüfsumme verglichen. Auf dem
+Arbeitslaufwerk und online ändert sich nichts.
+
+Die Aufgaben zeigen den Fortschritt, und Sie können anhalten. Um
+fortzufahren, stellen Sie dieselben Alben erneut in denselben Ordner wieder
+her: Was schon da ist, wird nicht zweimal heruntergeladen. Am Ende sagt
+rangée, wie viele Fotos zurück sind, und nennt jede Datei, die nicht
+zurückkam, mit dem Grund.
+
+Der Ordner ist dann ein Laufwerk von rangée wie jedes andere: Drücken Sie
+**Zum Arbeitslaufwerk machen**, um damit zu arbeiten. Haben Sie nur einige
+Alben wiederhergestellt, ist es eine Kopie, die nur diese enthält: Sie lässt
+sich synchronisieren, aber nicht online sichern.
+
+Die Firma kann das Zurückholen der Fotos berechnen, vor allem bei den
+Speicherarten für selten Gelesenes.
 
 ### Was es kostet
 
@@ -1539,8 +1568,8 @@ Das ist geplant und noch nicht gebaut:
 
 - Lokale Kopien, auf einem NAS oder einer externen Festplatte, die wie die
   Online-Sicherung gezeigt und verwaltet werden, Album für Album.
-- Das Wiederherstellen der verschlüsselten Sicherung, und das Ansehen ihres
-  Inhalts.
+- Das Ansehen des Inhalts der verschlüsselten Sicherung, ohne sie
+  wiederherzustellen.
 - Teilen auf Wikimedia Commons sowie ein Album hinter einem Link.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu
   lassen.

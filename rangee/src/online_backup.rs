@@ -733,6 +733,14 @@ impl Setup {
             line.append(&check);
             line.append(&standing.picture());
             let sender = self.sender.clone();
+            let restore = button(
+                &tr("Restore…"),
+                &tr("Bring back photos from this storage to an empty folder"),
+            );
+            restore.set_sensitive(storage.is_ready());
+            restore.connect_clicked(move |_| post(&sender, Message::Restore(id)));
+            line.append(&restore);
+            let sender = self.sender.clone();
             let edit = button(
                 &tr("Edit"),
                 &tr(

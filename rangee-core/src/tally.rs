@@ -326,7 +326,9 @@ impl Library {
         Ok(sums.into_values().filter(|sum| sum.photos > 0).collect())
     }
 
-    fn photos_seen_but(&self, left_out: &BTreeSet<String>) -> Result<Vec<Seen>> {
+    /// The photos that lack none of their files, `left_out` being the places
+    /// of the files that are not there.
+    pub fn photos_seen_but(&self, left_out: &BTreeSet<String>) -> Result<Vec<Seen>> {
         Ok(seen(self.one_file_of_each_photo(left_out)?))
     }
 }

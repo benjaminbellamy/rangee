@@ -323,8 +323,8 @@ versleuteld voordat het vertrekt. Het bedrijf dat het bewaart, ziet uw
 foto’s niet en hun namen ook niet; het ziet hoeveel bestanden er zijn, hoe
 groot ze zijn en wanneer ze aankomen.
 
-Terugzetten vanuit rangée is nog niet gebouwd, en de back-up is bij OVH met
-maar één album geprobeerd. Reken er tot dan niet op als uw enige kopie.
+De back-up is bij OVH met maar één album geprobeerd, en terugzetten is daar
+nog niet geprobeerd. Reken er tot dan niet op als uw enige kopie.
 
 ### De back-up instellen
 
@@ -435,6 +435,34 @@ gemaakt: werk op de schijf die ze allemaal bevat.
 Een pictogram toont hoe elke back-up ervoor staat: back-up gemaakt, wacht op
 de volgende back-up, wordt verzonden, onderbroken, mislukt, geen back-up, of
 geen back-up meer maar nog wel online. De aanwijzer erop zegt welke.
+
+### De foto’s terugzetten
+
+Druk op **Terugzetten…** naast de opslag, op de startpagina of in de
+instellingen. Een venster vraagt drie dingen:
+
+- **Welke back-up**: de laatste, of een eerdere op datum.
+- **Welke albums**: allemaal, of de albums die u aanvinkt. Bij elk staan het
+  aantal foto’s en de grootte.
+- **Waarheen**: naar een lege map, of een lege schijf.
+
+Het venster vertelt hoeveel er terug te zetten is en hoeveel ruimte er vrij
+is. Er begint niets als het niet past. De foto’s worden één voor één
+gedownload, ontsleuteld en met hun controlesom vergeleken. Er verandert
+niets op de werkschijf of online.
+
+De Taken tonen de voortgang, en u kunt stoppen. Zet dezelfde albums opnieuw
+terug naar dezelfde map om verder te gaan: wat er al staat, wordt niet twee
+keer gedownload. Aan het eind vertelt rangée hoeveel foto’s terug zijn, en
+noemt het elk bestand dat niet terugkwam, met de reden.
+
+De map is dan een schijf van rangée zoals elke andere: druk op **Er de
+werkschijf van maken** om erop te werken. Hebt u maar enkele albums
+teruggezet, dan is het een kopie die alleen die bevat: die kan worden
+gesynchroniseerd, maar er kan geen online back-up van worden gemaakt.
+
+Het bedrijf kan geld vragen voor het terughalen van foto’s, vooral uit de
+soorten opslag voor wat zelden wordt gelezen.
 
 ### Wat het kost
 
@@ -1496,6 +1524,6 @@ Dit is gepland en nog niet gebouwd:
 
 - Lokale kopieën, op een NAS of een externe schijf, die net als de online
   back-up worden getoond en beheerd, album per album.
-- De versleutelde back-up terugzetten, en bekijken wat hij bevat.
+- Bekijken wat de versleutelde back-up bevat, zonder hem terug te zetten.
 - Delen op Wikimedia Commons, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.

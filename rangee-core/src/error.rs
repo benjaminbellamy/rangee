@@ -96,6 +96,9 @@ pub enum Error {
     #[error("{0}: not an empty folder")]
     NotEmpty(PathBuf),
 
+    #[error("{0}: inside the folder of another library")]
+    InALibrary(PathBuf),
+
     #[error("describing photos: {0}")]
     Describing(String),
 

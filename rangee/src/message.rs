@@ -1,7 +1,7 @@
 //! Everything that can happen in the window, from a click or from a worker
 //! thread, goes through one queue read by the main loop.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 
 use async_channel::Sender;
@@ -56,6 +56,7 @@ pub enum QueueAsk {
 }
 use crate::albums_page::AlbumRow;
 use crate::online_backup::Checked;
+use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::{Kinds, OpenWith, ShownQuality, Storage};
 use rangee_core::backup::StorageClass;
 
@@ -795,6 +796,23 @@ pub enum Message {
         albums: Result<Vec<AlbumRow>, String>,
     },
     ShowBackupSettings,
+    /// Asks what to restore from a storage, and where to.
+    Restore(u32),
+    /// Looks at a backup a storage holds: the one of this list, or the last.
+    LookAtList(u32, Option<String>),
+    ListLookedAt(u32, Result<Looked, String>),
+    ChooseRestoreFolder,
+    RestoreFolderChosen(PathBuf),
+    RestoreFolderSeen(PathBuf, Result<Room, String>),
+    RestoreChosen {
+        storage: u32,
+        list: String,
+        /// `None` for the whole backup.
+        folders: Option<BTreeSet<String>>,
+        to: PathBuf,
+    },
+    /// A restore ended; `None` when it did not reach its end.
+    Restored(Option<Restored>),
     /// The pictures of the photos each storage holds, by its name.
     OnlineCovers(Vec<(String, Vec<Thumbnail>)>),
     /// A backup to a storage ended.

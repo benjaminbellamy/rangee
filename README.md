@@ -28,7 +28,8 @@ lets you sort, annotate, find and share them.
   an encrypted backup on S3-compatible storage that you rent or run
   yourself. You say of each album whether it goes to each storage; an album
   goes whole or not at all. The copies and the backups are brought up to
-  date when you ask. Restoring the backup from rangée is not built yet.
+  date when you ask. A backup is restored to an empty folder, all of it or
+  some albums, each file checked.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
   others see them: an Immich server or Pixelfed today; Wikimedia Commons and
   an album behind a link are planned. Such a place holds copies to show,
@@ -129,7 +130,6 @@ What is planned and not built yet, roughly in this order:
   active working drive. Writes are grouped for a NAS.
 - **Help with Ollama**: install it from rangée and fetch a model that can
   look at pictures.
-- **Restoring the encrypted backup**, all of it or some albums.
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.

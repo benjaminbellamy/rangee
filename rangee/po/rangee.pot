@@ -833,6 +833,12 @@ msgstr ""
 msgid "Send the backups to this storage"
 msgstr ""
 
+msgid "Restore…"
+msgstr ""
+
+msgid "Bring back photos from this storage to an empty folder"
+msgstr ""
+
 msgid "Edit"
 msgstr ""
 
@@ -1331,6 +1337,75 @@ msgstr ""
 msgid "The automatic rating, among the photos of the album"
 msgstr ""
 
+msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
+msgstr ""
+
+msgid "There is not enough room in this folder. Choose another disk, or fewer albums."
+msgstr ""
+
+msgid "Restore from “{}”"
+msgstr ""
+
+msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online."
+msgstr ""
+
+msgid "Each backup tells the albums as they were that day"
+msgstr ""
+
+msgid "Asking the storage…"
+msgstr ""
+
+msgid "Choose an empty folder…"
+msgstr ""
+
+msgid "Choose where the photos come back: an empty folder or an empty disk. To go on with a restore that was stopped, choose its folder again"
+msgstr ""
+
+msgid "Which backup"
+msgstr ""
+
+msgid "Which albums"
+msgstr ""
+
+msgid "Where to"
+msgstr ""
+
+msgid "Your kind of storage is meant for what is seldom read: getting photos back from it may be charged."
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Restore the photos of this album"
+msgstr ""
+
+msgid "A restore was stopped in this folder: it goes on from there."
+msgstr ""
+
+msgid "To restore:"
+msgstr ""
+
+msgid "Free in this folder:"
+msgstr ""
+
+msgid "it is not in this storage"
+msgstr ""
+
+msgid "it is damaged online"
+msgstr ""
+
+msgid "Your photos are back"
+msgstr ""
+
+msgid "Some files did not come back"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Make it the working drive"
+msgstr ""
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr ""
 
@@ -1586,6 +1661,33 @@ msgstr ""
 msgid "Backup failed"
 msgstr ""
 
+msgid "This folder is not empty. Choose an empty one, or make a new one."
+msgstr ""
+
+msgid "This folder is inside a drive of rangée. Choose one that is outside."
+msgstr ""
+
+msgid "Files restored:"
+msgstr ""
+
+msgid "NOT restored:"
+msgstr ""
+
+msgid "To go on, restore into the same folder again."
+msgstr ""
+
+msgid "Restore stopped."
+msgstr ""
+
+msgid "Restore done."
+msgstr ""
+
+msgid "Files NOT restored (see the Log):"
+msgstr ""
+
+msgid "Restore failed"
+msgstr ""
+
 msgid "No key of Immich is saved: give one in the settings, under Sharing"
 msgstr ""
 
@@ -1734,9 +1836,6 @@ msgid "files not imported by rangée"
 msgstr ""
 
 msgid "The trash is empty."
-msgstr ""
-
-msgid "Restore"
 msgstr ""
 
 msgid "Put the selected photos back where they were in the album"
@@ -2783,9 +2882,6 @@ msgstr ""
 msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
 msgstr ""
 
-msgid "Restore all, or some albums"
-msgstr ""
-
 msgid "The storage"
 msgstr ""
 
@@ -3233,7 +3329,10 @@ msgstr ""
 msgid "Not connected: the server was told no."
 msgstr ""
 
-msgid "Asking the storage…"
+msgid "A restore is running already: see the Tasks, where that can be stopped"
+msgstr ""
+
+msgid "Choose an empty folder for the photos"
 msgstr ""
 
 msgid "Give the address of Immich first"
@@ -3342,9 +3441,6 @@ msgid "Reading the files:"
 msgstr ""
 
 msgid "The 3-2-1 rule"
-msgstr ""
-
-msgid "Close"
 msgstr ""
 
 msgid "Make a synced copy…"
@@ -4255,6 +4351,16 @@ msgstr[1] ""
 
 msgid "{} of these photos is on Pixelfed already."
 msgid_plural "{} of these photos are on Pixelfed already."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo is not in this storage"
+msgid_plural "{} photos are not in this storage"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo is now in this folder, checked:"
+msgid_plural "{} photos are now in this folder, checked:"
 msgstr[0] ""
 msgstr[1] ""
 

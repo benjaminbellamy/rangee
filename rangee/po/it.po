@@ -839,6 +839,12 @@ msgstr "Lo stesso posto di un altro: cambia l'endpoint e il nome"
 msgid "Send the backups to this storage"
 msgstr "Invia i backup a questo spazio online"
 
+msgid "Restore…"
+msgstr "Ripristina…"
+
+msgid "Bring back photos from this storage to an empty folder"
+msgstr "Riporta le foto da questo spazio online in una cartella vuota"
+
 msgid "Edit"
 msgstr "Modifica"
 
@@ -1337,6 +1343,75 @@ msgstr "Non ancora analizzata. Fare clic per trovare la qualità, le foto simili
 msgid "The automatic rating, among the photos of the album"
 msgstr "La valutazione automatica, tra le foto dell'album"
 
+msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
+msgstr "Il ripristino interrotto in questa cartella riguardava altri album, o un altro backup. Scegli un'altra cartella."
+
+msgid "There is not enough room in this folder. Choose another disk, or fewer albums."
+msgstr "Non c'è abbastanza spazio in questa cartella. Scegli un altro disco, o meno album."
+
+msgid "Restore from “{}”"
+msgstr "Ripristina da «{}»"
+
+msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online."
+msgstr "Le foto vengono scaricate, decifrate e controllate una per una. Non cambia nulla sull'unità di lavoro, né online."
+
+msgid "Each backup tells the albums as they were that day"
+msgstr "Ogni backup mostra gli album com'erano quel giorno"
+
+msgid "Asking the storage…"
+msgstr "Interrogazione dello spazio online…"
+
+msgid "Choose an empty folder…"
+msgstr "Scegli una cartella vuota…"
+
+msgid "Choose where the photos come back: an empty folder or an empty disk. To go on with a restore that was stopped, choose its folder again"
+msgstr "Scegli dove tornano le foto: una cartella vuota o un disco vuoto. Per continuare un ripristino interrotto, scegli di nuovo la sua cartella"
+
+msgid "Which backup"
+msgstr "Quale backup"
+
+msgid "Which albums"
+msgstr "Quali album"
+
+msgid "Where to"
+msgstr "Dove"
+
+msgid "Your kind of storage is meant for what is seldom read: getting photos back from it may be charged."
+msgstr "Il tuo tipo di spazio online è pensato per ciò che si legge di rado: riportare le foto può avere un costo."
+
+msgid "Restore"
+msgstr "Ripristina"
+
+msgid "Restore the photos of this album"
+msgstr "Ripristina le foto di questo album"
+
+msgid "A restore was stopped in this folder: it goes on from there."
+msgstr "In questa cartella è stato interrotto un ripristino: continua da dove era arrivato."
+
+msgid "To restore:"
+msgstr "Da ripristinare:"
+
+msgid "Free in this folder:"
+msgstr "Libero in questa cartella:"
+
+msgid "it is not in this storage"
+msgstr "non è in questo spazio online"
+
+msgid "it is damaged online"
+msgstr "è danneggiato online"
+
+msgid "Your photos are back"
+msgstr "Le tue foto sono tornate"
+
+msgid "Some files did not come back"
+msgstr "Alcuni file non sono tornati"
+
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "Make it the working drive"
+msgstr "Usala come unità di lavoro"
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "foto hanno ricevuto stelle, etichette, testi o parole chiave da altri programmi"
 
@@ -1592,6 +1667,33 @@ msgstr "File NON salvati nel backup (vedere il Registro):"
 msgid "Backup failed"
 msgstr "Il backup non è riuscito"
 
+msgid "This folder is not empty. Choose an empty one, or make a new one."
+msgstr "Questa cartella non è vuota. Scegline una vuota, o creane una nuova."
+
+msgid "This folder is inside a drive of rangée. Choose one that is outside."
+msgstr "Questa cartella è dentro un'unità di rangée. Scegline una che sia fuori."
+
+msgid "Files restored:"
+msgstr "File ripristinati:"
+
+msgid "NOT restored:"
+msgstr "NON ripristinato:"
+
+msgid "To go on, restore into the same folder again."
+msgstr "Per continuare, ripristina di nuovo nella stessa cartella."
+
+msgid "Restore stopped."
+msgstr "Ripristino interrotto."
+
+msgid "Restore done."
+msgstr "Ripristino terminato."
+
+msgid "Files NOT restored (see the Log):"
+msgstr "File NON ripristinati (vedi il Registro):"
+
+msgid "Restore failed"
+msgstr "Ripristino non riuscito"
+
 msgid "No key of Immich is saved: give one in the settings, under Sharing"
 msgstr "Nessuna chiave di Immich salvata: indicarne una nelle impostazioni, sotto Condivisione"
 
@@ -1741,9 +1843,6 @@ msgstr "file non importati da rangée"
 
 msgid "The trash is empty."
 msgstr "Il cestino è vuoto."
-
-msgid "Restore"
-msgstr "Ripristina"
 
 msgid "Put the selected photos back where they were in the album"
 msgstr "Rimette le foto selezionate dove erano nell'album"
@@ -2789,9 +2888,6 @@ msgstr "I backup vanno in ogni spazio online spuntato. Ognuno ha le sue chiavi, 
 msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
 msgstr "Invia a ogni spazio online spuntato ciò che non contiene ancora. Puoi interromperlo: il prossimo riprenderà da lì"
 
-msgid "Restore all, or some albums"
-msgstr "Ripristina tutto, o alcuni album"
-
 msgid "The storage"
 msgstr "Lo spazio online"
 
@@ -3239,8 +3335,11 @@ msgstr "Accetta nel browser: rangée si connette allora da solo."
 msgid "Not connected: the server was told no."
 msgstr "Non connesso: sul server è stato rifiutato."
 
-msgid "Asking the storage…"
-msgstr "Interrogazione dello spazio online…"
+msgid "A restore is running already: see the Tasks, where that can be stopped"
+msgstr "Un ripristino è già in corso: vedi le Attività, dove si può interrompere"
+
+msgid "Choose an empty folder for the photos"
+msgstr "Scegli una cartella vuota per le foto"
 
 msgid "Give the address of Immich first"
 msgstr "Indicare prima l'indirizzo di Immich"
@@ -3349,9 +3448,6 @@ msgstr "Lettura dei file:"
 
 msgid "The 3-2-1 rule"
 msgstr "La regola 3-2-1"
-
-msgid "Close"
-msgstr "Chiudi"
 
 msgid "Make a synced copy…"
 msgstr "Fai una copia sincronizzata…"
@@ -4263,6 +4359,16 @@ msgid "{} of these photos is on Pixelfed already."
 msgid_plural "{} of these photos are on Pixelfed already."
 msgstr[0] "{} di queste foto è già su Pixelfed."
 msgstr[1] "{} di queste foto sono già su Pixelfed."
+
+msgid "{} photo is not in this storage"
+msgid_plural "{} photos are not in this storage"
+msgstr[0] "{} foto non è in questo spazio online"
+msgstr[1] "{} foto non sono in questo spazio online"
+
+msgid "{} photo is now in this folder, checked:"
+msgid_plural "{} photos are now in this folder, checked:"
+msgstr[0] "{} foto è ora in questa cartella, controllata:"
+msgstr[1] "{} foto sono ora in questa cartella, controllate:"
 
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"

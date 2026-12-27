@@ -327,8 +327,8 @@ sur votre ordinateur avant de partir. L’entreprise qui le garde ne voit ni
 vos photos ni leurs noms ; elle voit combien il y a de fichiers, leur taille
 et quand ils arrivent.
 
-La restauration depuis rangée n’est pas encore faite, et la sauvegarde n’a
-été essayée chez OVH qu’avec un seul album. D’ici là, n’en faites pas votre
+La sauvegarde n’a été essayée chez OVH qu’avec un seul album, et la
+restauration n’y a pas encore été essayée. D’ici là, n’en faites pas votre
 seule copie.
 
 ### Configurer la sauvegarde
@@ -441,6 +441,34 @@ sauvegardée : travaillez sur le disque qui les contient tous.
 Une icône montre où en est chaque sauvegarde : sauvegardé, attend la
 prochaine sauvegarde, en cours d’envoi, interrompue, échec, pas sauvegardé,
 ou plus sauvegardé mais encore en ligne. Le pointeur posé dessus le dit.
+
+### Restaurer les photos
+
+Appuyez sur **Restaurer…** à côté du stockage, sur la page d’accueil ou dans
+les paramètres. Une fenêtre demande trois choses :
+
+- **Quelle sauvegarde** : la dernière, ou une plus ancienne, par sa date.
+- **Quels albums** : tous, ou ceux que vous cochez. Chacun montre son nombre
+  de photos et sa taille.
+- **Vers quel endroit** : un dossier vide, ou un disque vide.
+
+La fenêtre dit combien il y a à restaurer et combien de place est libre.
+Rien ne commence si la place manque. Les photos sont téléchargées,
+déchiffrées et comparées à leur somme de contrôle une par une. Rien ne
+change sur le disque de travail, ni en ligne.
+
+Les Tâches montrent l’avancement, et vous pouvez arrêter. Pour continuer,
+restaurez de nouveau les mêmes albums dans le même dossier : ce qui y est
+déjà n’est pas téléchargé deux fois. À la fin, rangée dit combien de photos
+sont revenues, et nomme chaque fichier qui n’est pas revenu, avec la raison.
+
+Le dossier est alors un disque de rangée comme un autre : appuyez sur **En
+faire le disque de travail** pour travailler dessus. Si vous n’avez restauré
+que certains albums, c’est une copie qui ne contient que ceux-là : elle peut
+être synchronisée, mais pas sauvegardée en ligne.
+
+L’entreprise peut facturer le retour des photos, surtout depuis les sortes
+de stockage prévues pour ce qui est rarement lu.
 
 ### Ce que cela coûte
 
@@ -1513,7 +1541,7 @@ Ceci est prévu et pas encore construit :
 
 - Des copies locales, sur un NAS ou un disque externe, montrées et gérées
   comme la sauvegarde en ligne, album par album.
-- La restauration de la sauvegarde chiffrée, et la consultation de ce
-  qu’elle contient.
+- La consultation de ce que contient la sauvegarde chiffrée, sans la
+  restaurer.
 - Le partage sur Wikimedia Commons, et un album derrière un lien.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

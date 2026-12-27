@@ -302,8 +302,8 @@ before it leaves. The company that keeps it sees neither your photos nor
 their names; it sees how many files there are, their size and when they
 arrive.
 
-Restoring from rangée is not built yet, and the backup was tried at OVH with
-one album only. Until then, do not count on it as your only copy.
+The backup was tried at OVH with a single album, and restoring has not been
+tried there yet. Until then, do not make it your only copy.
 
 ### Setting up the backup
 
@@ -403,6 +403,33 @@ drive that holds them all.
 An icon shows how each backup stands: backed up, waiting for the next
 backup, being sent, interrupted, failed, not backed up, or no longer backed
 up but still online. The pointer over it says which.
+
+### Restoring the photos
+
+Press **Restore…** beside the storage, on the home page or in the settings.
+A window asks three things:
+
+- **Which backup**: the last one, or an earlier one by its date.
+- **Which albums**: all of them, or those you tick. Each shows its number of
+  photos and its size.
+- **Where to**: an empty folder, or an empty drive.
+
+The window tells how much there is to restore and how much room is free.
+Nothing starts if it does not fit. The photos are downloaded, decrypted and
+compared with their checksum one by one. Nothing changes on the working
+drive, nor online.
+
+The Tasks show the progress, and you can stop. To go on, restore the same
+albums into the same folder again: what is already there is not downloaded
+twice. At the end, rangée tells how many photos came back, and names each
+file that did not, with the reason.
+
+The folder is then a drive of rangée like any other: press **Make it the
+working drive** to work on it. If you restored only some albums, it is a
+copy that holds only those: it can be synced, but not backed up online.
+
+The company may charge for getting photos back, mostly from the kinds of
+storage meant for what is seldom read.
 
 ### What it costs
 
@@ -1389,6 +1416,6 @@ These are planned and not built:
 
 - Local copies, on a NAS or an external disk, shown and handled as the
   online backup is, album by album.
-- Restoring the encrypted backup, and looking at what it holds.
+- Looking at what the encrypted backup holds without restoring it.
 - Sharing on Wikimedia Commons, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

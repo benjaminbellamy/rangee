@@ -17,7 +17,8 @@ use common::{card, import_card, jpeg, raf, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::backup::{
-    Albums, Backup, BackupEvent, List, Report, StorageClass, random_passphrase,
+    Albums, Backup, BackupEvent, List, NOT_AS_SENT, Report, StorageClass, can_restore_in,
+    random_passphrase,
 };
 use rangee_core::disk::DiskKind;
 use rangee_core::identity::Identity;
@@ -552,7 +553,7 @@ fn a_backup_stopped_goes_on_and_what_was_sent_can_be_restored() {
         report
             .failed
             .iter()
-            .all(|(_, why)| why == "it was never sent")
+            .all(|(_, why)| why == "it is not in this storage")
     );
     assert!(new.join(LUNCH).join("DSCF0009.JPG").is_file());
 
@@ -934,6 +935,14 @@ fn a_restore_stopped_goes_on_where_it_was() {
         .unwrap();
     assert_eq!((report.files, report.stopped), (1, true));
     assert!(Identity::read(&new).unwrap().is_none());
+    let begun = can_restore_in(&new).unwrap().unwrap();
+    assert_eq!((begun.when.as_str(), begun.folders), (FIRST, None));
+    // Not with something else asked for.
+    let lunch = BTreeSet::from([LUNCH.to_string()]);
+    assert!(matches!(
+        backup.restore(&list, Some(&lunch), &new, &never(), &mut |_| {}),
+        Err(Error::NotEmpty(_))
+    ));
 
     let (mut all, mut left) = (0, 0);
     let count = |to: &mut usize, event: BackupEvent| {
@@ -961,6 +970,83 @@ fn a_restore_stopped_goes_on_where_it_was() {
         backup.restore(&list, None, &new, &never(), &mut |_| {}),
         Err(Error::NotEmpty(_))
     ));
+}
+
+#[test]
+fn a_restore_of_some_albums_stopped_tells_which() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let new = dir.path().join("new");
+    fs::create_dir(&new).unwrap();
+    let lunch = BTreeSet::from([LUNCH.to_string()]);
+    backup
+        .restore(
+            &last_list(&backup),
+            Some(&lunch),
+            &new,
+            &AtomicBool::new(true),
+            &mut |_| {},
+        )
+        .unwrap();
+    let begun = can_restore_in(&new).unwrap().unwrap();
+    assert_eq!(begun.folders, Some(lunch.clone()));
+    assert!(restore(&backup, Some(&lunch), &new).failed.is_empty());
+    assert_eq!(tree(&new.join(LUNCH)), tree(&library.root().join(LUNCH)));
+}
+
+#[test]
+fn a_library_is_restored_only_where_nothing_is() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    // A disk just formatted, that photos were once deleted from.
+    let disk = dir.path().join("disk");
+    for name in ["lost+found", ".Trash-1000"] {
+        fs::create_dir_all(disk.join(name)).unwrap();
+    }
+    assert_eq!(can_restore_in(&disk).unwrap(), None);
+    fs::write(disk.join("a letter"), b"mine").unwrap();
+    assert!(matches!(can_restore_in(&disk), Err(Error::NotEmpty(_))));
+
+    let inside = library.root().join("2026/new");
+    fs::create_dir(&inside).unwrap();
+    assert!(matches!(can_restore_in(&inside), Err(Error::InALibrary(_))));
+}
+
+#[test]
+fn a_backup_tells_the_albums_that_can_be_restored() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let list = last_list(&backup);
+    let albums = backup.restorable(&list).unwrap();
+    let told: Vec<_> = albums
+        .iter()
+        .map(|album| (album.name.as_deref(), album.photos, album.lacking))
+        .collect();
+    // Neither the photo in the trash, nor the picture made of another one.
+    assert_eq!(told, [(Some("Lunch"), 1, 0), (Some("Shoot"), 2, 0)]);
+    assert_eq!(albums[0].folders, [LUNCH]);
+    let weigh = |folder: &str| -> u64 {
+        let files = tree(&library.root().join(folder));
+        files.values().map(|(body, _)| body.len() as u64).sum()
+    };
+    assert_eq!(albums[0].bytes, weigh(LUNCH));
+    assert_eq!(albums[1].bytes, weigh(SHOOT));
+
+    // What the storage lost is not promised.
+    server
+        .lock()
+        .unwrap()
+        .objects
+        .retain(|key, _| !key.starts_with("files/"));
+    let albums = backup.restorable(&list).unwrap();
+    assert_eq!((albums[1].photos, albums[1].lacking), (0, 2));
+    assert_eq!(albums[1].bytes, 0);
 }
 
 #[test]
@@ -1027,8 +1113,9 @@ fn a_file_damaged_on_the_storage_is_told_and_not_restored() {
     let new = dir.path().join("new");
     let report = restore(&backup, None, &new);
     assert_eq!(report.failed.len(), 2, "{:?}", report.failed);
-    for (place, _) in &report.failed {
+    for (place, why) in &report.failed {
         assert!(!new.join(place).exists());
+        assert_eq!(why, NOT_AS_SENT);
     }
 }
 

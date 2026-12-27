@@ -5,7 +5,7 @@ use std::cell::{Cell, OnceCell, RefCell};
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -72,6 +72,7 @@ use crate::pixelfed;
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::rating::{self, Giver};
 use crate::read_ahead::ReadAhead;
+use crate::restore_window::{self, RestoreWindow};
 use crate::resume::{self, Unfinished};
 use crate::settings::{
     self, Ai, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
@@ -2864,6 +2865,9 @@ pub struct Ui {
     /// The backups to run after it: to which storage, and of which album
     /// when it is of one only.
     backups_to_do: RefCell<VecDeque<(u32, Option<String>)>>,
+    restore_window: RefCell<Weak<RestoreWindow>>,
+    /// Whether photos are being brought back from a storage.
+    restoring: Cell<bool>,
     /// The storages, as they are now, for the menu of the albums and their
     /// page.
     storages: Rc<RefCell<Vec<Storage>>>,
@@ -8586,11 +8590,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         &backup.back_up,
     );
-    setting_line(
-        &table,
-        &left_label(&tr("Restore all, or some albums"), None),
-        &later_button(&tr("Restore")),
-    );
     // The fields of one storage.
     let details = SettingRows::new();
     details.heading(&tr("The storage"));
@@ -9310,6 +9309,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         immich_key,
         backup,
         backups_to_do: RefCell::default(),
+        restore_window: RefCell::default(),
+        restoring: Cell::new(false),
         storages,
         albums_page,
         underway,
@@ -11160,6 +11161,69 @@ impl Ui {
                 self.handle(Message::Go(Place::Settings));
                 self.settings_tabs
                     .set_visible_child_name(online_backup::TAB);
+            }
+            Message::Restore(id) => {
+                let Some(storage) = self.settings.storage(id).filter(Storage::is_ready) else {
+                    return;
+                };
+                if self.restoring.get() {
+                    self.say(&tr(
+                        "A restore is running already: see the Tasks, where that can be stopped",
+                    ));
+                    return;
+                }
+                let window = RestoreWindow::open(&self.window, &self.sender, &storage);
+                self.restore_window.replace(Rc::downgrade(&window));
+                self.handle(Message::LookAtList(id, None));
+            }
+            Message::LookAtList(id, list) => {
+                if let Some(storage) = self.settings.storage(id) {
+                    tasks::spawn_look_at_list(self.sender.clone(), storage, list);
+                }
+            }
+            Message::ListLookedAt(id, looked) => {
+                if let Some(window) = self.restore_window().filter(|window| window.storage == id) {
+                    window.show(&self.sender, looked);
+                }
+            }
+            Message::ChooseRestoreFolder => self.choose_folder(
+                tr("Choose an empty folder for the photos"),
+                Message::RestoreFolderChosen,
+            ),
+            Message::RestoreFolderChosen(folder) => {
+                tasks::spawn_look_at_room(self.sender.clone(), folder);
+            }
+            Message::RestoreFolderSeen(folder, room) => {
+                if let Some(window) = self.restore_window() {
+                    window.show_room(&self.sender, &folder, room);
+                }
+            }
+            Message::RestoreChosen {
+                storage: id,
+                list,
+                folders,
+                to,
+            } => {
+                let Some(storage) = self.settings.storage(id) else {
+                    return;
+                };
+                self.restoring.set(true);
+                let title = format!(
+                    "{} — {} → {}",
+                    tr("Restore"),
+                    online_backup::called(&storage),
+                    folder_name(&to)
+                );
+                let (task, cancel) = self.add_task(&title, None, true);
+                self.log_line(&title);
+                let sender = self.sender.clone();
+                tasks::spawn_restore(sender, task, storage, list, folders, to, cancel);
+            }
+            Message::Restored(end) => {
+                self.restoring.set(false);
+                if let Some(end) = end.filter(|_| !self.state.borrow().stopping) {
+                    restore_window::tell_end(&self.window, &self.sender, &end);
+                }
             }
             Message::OnlineCovers(covers) => {
                 let mut changed = false;
@@ -15607,6 +15671,12 @@ impl Ui {
         *self.sound.borrow_mut() = Some(media);
     }
 
+    /// The window that asks what to restore, while it is open.
+    fn restore_window(&self) -> Option<Rc<RestoreWindow>> {
+        let window = self.restore_window.borrow().upgrade();
+        window.filter(|window| window.is_open())
+    }
+
     /// Asks for a folder and sends what `chosen` makes of it.
     fn choose_folder(&self, title: String, chosen: fn(PathBuf) -> Message) {
         let dialog = gtk::FileDialog::builder().title(title).modal(true).build();
@@ -17078,21 +17148,28 @@ impl Ui {
         let send: ItemAction = (tr("Back up now"), |id| {
             Message::BackUp(Some(storage_in(&id)))
         });
+        let restore: ItemAction = (tr("Restore…"), |id| Message::Restore(storage_in(&id)));
         let albums: ItemAction = (tr("See the albums"), |_| Message::Go(Place::Albums));
-        let (menu, icon, tooltip) = if !ready {
+        let bring_back = (
+            "document-save-symbolic",
+            tr("Bring back photos from this storage to an empty folder"),
+        );
+        let (menu, buttons) = if !ready {
             let finish = (tr("Finish setting up"), settings.1);
             let tooltip = tr("Open the settings of the backup, where what is lacking is typed");
-            (vec![finish, albums], icon, tooltip)
+            (vec![finish, albums], vec![(icon, tooltip)])
         } else if storage.receives {
             let tooltip = tr("Send online what the backup does not hold yet, encrypted");
-            (vec![send, albums, check, settings], icon, tooltip)
+            (
+                vec![send, restore, albums, check, settings],
+                vec![(icon, tooltip), bring_back],
+            )
         } else {
             let tooltip =
                 tr("Look at which photos this container holds, and count them in the 3-2-1 rule");
             (
-                vec![check, albums, settings],
-                "view-refresh-symbolic",
-                tooltip,
+                vec![check, restore, albums, settings],
+                vec![("view-refresh-symbolic", tooltip), bring_back],
             )
         };
         self.offer(
@@ -17102,9 +17179,9 @@ impl Ui {
             Path::new(&storage.id.to_string()),
             CardOffer {
                 menu,
-                buttons: vec![(icon, tooltip)],
+                buttons,
                 elsewhere: None,
-                planned: vec![tr("Restore")],
+                planned: Vec::new(),
             },
         );
         card

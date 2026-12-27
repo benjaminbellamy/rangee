@@ -315,9 +315,8 @@ de sus fotos, a un almacenamiento que alquilas. Todo se cifra en tu
 ordenador antes de salir. La empresa que lo guarda no ve ni tus fotos ni sus
 nombres; ve cuántos archivos hay, su tamaño y cuándo llegan.
 
-Restaurar desde rangée no está hecho todavía, y la copia de seguridad solo
-se ha probado en OVH con un álbum. Hasta entonces, no la tengas como única
-copia.
+La copia de seguridad solo se ha probado en OVH con un álbum, y restaurar no
+se ha probado allí todavía. Hasta entonces, no la tengas como única copia.
 
 ### Configurar la copia de seguridad
 
@@ -427,6 +426,34 @@ de seguridad: trabaja en la unidad que los tiene todos.
 Un icono muestra cómo está cada copia de seguridad: copiado, espera la
 próxima copia, enviándose, interrumpida, fallida, sin copiar, o ya no se
 copia pero sigue en línea. El puntero encima dice cuál.
+
+### Restaurar las fotos
+
+Pulsa **Restaurar…** junto al almacenamiento, en la página de inicio o en
+los ajustes. Una ventana pregunta tres cosas:
+
+- **Qué copia de seguridad**: la última, o una anterior por su fecha.
+- **Qué álbumes**: todos, o los que marques. Cada uno muestra su número de
+  fotos y su tamaño.
+- **Adónde**: a una carpeta vacía o a un disco vacío.
+
+La ventana dice cuánto hay por restaurar y cuánto espacio queda libre. Nada
+empieza si no cabe. Las fotos se descargan, se descifran y se comparan con
+su suma de comprobación una a una. Nada cambia en la unidad de trabajo ni en
+línea.
+
+Las Tareas muestran el avance, y puedes detenerla. Para continuar, restaura
+de nuevo los mismos álbumes en la misma carpeta: lo que ya está allí no se
+descarga dos veces. Al final, rangée dice cuántas fotos han vuelto, y nombra
+cada archivo que no ha vuelto, con el motivo.
+
+La carpeta es entonces una unidad de rangée como cualquier otra: pulsa
+**Convertirla en la unidad de trabajo** para trabajar en ella. Si solo has
+restaurado algunos álbumes, es una copia que contiene solo esos: se puede
+sincronizar, pero no copiar en línea.
+
+La empresa puede cobrar por traer las fotos de vuelta, sobre todo desde los
+tipos de almacenamiento pensados para lo que se lee pocas veces.
 
 ### Lo que cuesta
 
@@ -1479,6 +1506,6 @@ Esto está previsto y no está hecho:
 
 - Copias locales, en un NAS o un disco externo, mostradas y gestionadas como
   la copia de seguridad en línea, álbum por álbum.
-- Restaurar la copia de seguridad cifrada, y ver lo que contiene.
+- Ver lo que contiene la copia de seguridad cifrada sin restaurarla.
 - Compartir en Wikimedia Commons, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.

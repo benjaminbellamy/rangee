@@ -34,7 +34,7 @@ use crate::hash::{CHUNK_SIZE, hash_file, to_hex};
 use crate::identity::Identity;
 use crate::kept_albums::KeptAlbums;
 use crate::library_db::{AlbumTarget, Library, discover_albums};
-use crate::names::{EXPORT_DIRS, RAW_DIR};
+use crate::names::{EXPORT_DIRS, RAW_DIR, split_extension};
 use crate::platform::available_space;
 use crate::s3::{Access, Bucket, Upload, keyed_hash};
 use crate::sync::album_of;
@@ -185,6 +185,103 @@ impl StorageClass {
             StorageClass::ActiveArchive => "GLACIER_IR",
         }
     }
+}
+
+/// The name of the list of a backup, as [`Backup::lists`] gives it: colons
+/// are awkward in the names of objects.
+pub fn list_name(when: &str) -> String {
+    when.replace(':', "-")
+}
+
+/// An album a list tells of, as it can be brought back.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Restorable {
+    /// `None` for the photos filed by day.
+    pub name: Option<String>,
+    /// Its folders, from the root of the drive.
+    pub folders: Vec<String>,
+    /// How many photos and videos the bucket holds with all their files.
+    pub photos: usize,
+    /// How many others it was told of, but was not sent whole.
+    pub lacking: usize,
+    /// The size of what would come back.
+    pub bytes: u64,
+}
+
+/// A restore that did not reach its end, as its folder tells it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Begun {
+    /// Which list it is of.
+    pub when: String,
+    /// The folders asked for; `None` for all.
+    pub folders: Option<BTreeSet<String>>,
+}
+
+impl Begun {
+    /// What a restore stopped in the folder at `to` was doing, if one was.
+    pub fn read(to: &Path) -> Result<Option<Begun>> {
+        let mark = to.join(RANGEE_DIR).join(RESTORING);
+        let text = match fs::read_to_string(&mark) {
+            Ok(text) => text,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(Error::io(&mark)(error)),
+        };
+        let mut lines = text.lines();
+        let when = lines.next().unwrap_or_default().to_string();
+        let folders: BTreeSet<String> = lines.map(str::to_string).collect();
+        Ok(Some(Begun {
+            when,
+            folders: (!folders.is_empty()).then_some(folders),
+        }))
+    }
+
+    fn write(&self, to: &Path) -> Result<()> {
+        let folders = self.folders.iter().flatten().map(String::as_str);
+        let lines: Vec<&str> = iter::once(self.when.as_str()).chain(folders).collect();
+        write_atomically(&to.join(RANGEE_DIR).join(RESTORING), &lines.join("\n"))
+    }
+}
+
+/// What a system puts by itself at the root of an empty disk.
+const OF_THE_SYSTEM: [&str; 3] = ["lost+found", "System Volume Information", "$RECYCLE.BIN"];
+
+/// Checks that a library can be restored in the folder at `to`: it holds
+/// nothing, or a restore that was stopped, which is returned, and it is in no
+/// other library.
+pub fn can_restore_in(to: &Path) -> Result<Option<Begun>> {
+    if to
+        .ancestors()
+        .skip(1)
+        .any(|above| above.join(RANGEE_DIR).is_dir())
+    {
+        return Err(Error::InALibrary(to.to_path_buf()));
+    }
+    if let Some(begun) = Begun::read(to)? {
+        return Ok(Some(begun));
+    }
+    for entry in fs::read_dir(to).map_err(Error::io(to))? {
+        let name = entry.map_err(Error::io(to))?.file_name();
+        let name = name.to_string_lossy();
+        if !OF_THE_SYSTEM.contains(&&*name) && !name.starts_with(".Trash-") {
+            return Err(Error::NotEmpty(to.to_path_buf()));
+        }
+    }
+    Ok(None)
+}
+
+/// Why a file is not restored.
+pub const NOT_THERE: &str = "it is not in this storage";
+pub const NOT_AS_SENT: &str = "it is not the file that was sent";
+
+/// The photo or the video a file of a folder is part of; `None` for what
+/// goes with one, or was made from it.
+fn photo_of(name: &str) -> Option<String> {
+    let in_raw = format!("{RAW_DIR}/");
+    let file = name.strip_prefix(&in_raw).unwrap_or(name);
+    let (stem, extension) = split_extension(file);
+    let is_photo =
+        !file.contains('/') && extension.is_some_and(|it| !it.eq_ignore_ascii_case("xmp"));
+    is_photo.then(|| stem.to_lowercase())
 }
 
 /// Every file a library held when it was backed up.
@@ -398,6 +495,36 @@ impl Backup {
             return Err(reading.failure().unwrap_or_else(|| unreadable(&key)));
         }
         List::parse(&text).ok_or_else(|| unreadable(&key))
+    }
+
+    /// The albums a list tells of, those filed by day first, and what the
+    /// bucket holds of each now.
+    pub fn restorable(&self, list: &List) -> Result<Vec<Restorable>> {
+        let held = self.held()?;
+        let mut albums: BTreeMap<Option<String>, Restorable> = BTreeMap::new();
+        for folder in list.folders() {
+            let name = album_of(folder);
+            let album = albums.entry(name.clone()).or_insert_with(|| Restorable {
+                name,
+                ..Restorable::default()
+            });
+            album.folders.push(folder.to_string());
+            // Whether all the files of each photo are there.
+            let mut photos: BTreeMap<String, bool> = BTreeMap::new();
+            for file in &list.folders[folder] {
+                let is_there = held.contains(&self.object_of(&file.sha256));
+                if is_there {
+                    album.bytes += file.size;
+                }
+                if let Some(photo) = photo_of(&file.name) {
+                    *photos.entry(photo).or_insert(true) &= is_there;
+                }
+            }
+            let whole = photos.values().filter(|whole| **whole).count();
+            album.photos += whole;
+            album.lacking += photos.len() - whole;
+        }
+        Ok(albums.into_values().collect())
     }
 
     fn decrypted<'a>(&self, encrypted: impl Read + 'a) -> io::Result<impl Read + 'a> {
@@ -615,21 +742,14 @@ impl Backup {
         cancel: &AtomicBool,
         on_event: &mut dyn FnMut(BackupEvent),
     ) -> Result<Report> {
-        let rangee_dir = to.join(RANGEE_DIR);
-        let mark = rangee_dir.join(RESTORING);
-        match fs::read_to_string(&mark) {
-            Ok(begun) if begun == list.when => {}
-            Ok(_) => return Err(Error::NotEmpty(to.to_path_buf())),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                if fs::read_dir(to).map_err(Error::io(to))?.next().is_some() {
-                    return Err(Error::NotEmpty(to.to_path_buf()));
-                }
-                fs::create_dir(&rangee_dir).map_err(Error::io(&rangee_dir))?;
-                write_atomically(&mark, &list.when)?;
-            }
-            Err(error) => return Err(Error::io(&mark)(error)),
+        let asked = Begun {
+            when: list.when.clone(),
+            folders: folders.cloned(),
+        };
+        let begun = can_restore_in(to)?;
+        if begun.as_ref().is_some_and(|begun| *begun != asked) {
+            return Err(Error::NotEmpty(to.to_path_buf()));
         }
-
         let held = self.held()?;
         let mut report = Report::default();
         let mut to_bring = Vec::new();
@@ -658,9 +778,8 @@ impl Backup {
                 if held.contains(&self.object_of(&file.sha256)) {
                     to_bring.push((folder, file, place));
                 } else {
-                    let why = "it was never sent";
-                    on_event(BackupEvent::Failed(&place, why));
-                    report.failed.push((place, why.to_string()));
+                    on_event(BackupEvent::Failed(&place, NOT_THERE));
+                    report.failed.push((place, NOT_THERE.to_string()));
                 }
             }
         }
@@ -671,6 +790,12 @@ impl Backup {
                 needed: bytes,
                 available,
             });
+        }
+        // Only now: refused, it leaves the folder as it was.
+        if begun.is_none() {
+            let rangee_dir = to.join(RANGEE_DIR);
+            fs::create_dir(&rangee_dir).map_err(Error::io(&rangee_dir))?;
+            asked.write(to)?;
         }
         on_event(BackupEvent::ToDo {
             files: to_bring.len(),
@@ -718,6 +843,7 @@ impl Backup {
             choice.write(to)?;
         }
         Library::open_or_create(to)?.sync()?;
+        let mark = to.join(RANGEE_DIR).join(RESTORING);
         fs::remove_file(&mark).map_err(Error::io(&mark))?;
         Ok(report)
     }
@@ -762,12 +888,16 @@ impl Backup {
             Ok(sha256) if sha256 == file.sha256 => Ok(One::Sent),
             Ok(_) => {
                 fs::remove_file(&destination).map_err(Error::io(&destination))?;
-                Ok(One::Failed("it is not the file that was sent".to_string()))
+                Ok(One::Failed(NOT_AS_SENT.to_string()))
             }
             Err(CopyError::Cancelled) => Ok(One::Stopped),
             Err(CopyError::Destination(error)) => Err(Error::io(&destination)(error)),
             Err(error) => match reading.failure() {
                 Some(failure) => Err(failure),
+                // All of it came, and the key does not open it.
+                None if matches!(error, CopyError::Source(_)) => {
+                    Ok(One::Failed(NOT_AS_SENT.to_string()))
+                }
                 None => Ok(One::Failed(error.to_string())),
             },
         }
@@ -856,8 +986,7 @@ impl Sending<'_> {
         let not_sent = self.list_what_was_sent()?;
         let list = self.list.write();
         let sha256 = to_hex(&Sha256::digest(&list));
-        // Colons are awkward in the names of objects.
-        let key = format!("{LISTS}{}.age", self.list.when.replace(':', "-"));
+        let key = format!("{LISTS}{}.age", list_name(&self.list.when));
         let size = list.len() as u64;
         let sent = self.backup.send(
             &key,

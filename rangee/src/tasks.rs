@@ -12,7 +12,7 @@ use crate::hold_window::stays_told;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib;
-use rangee_core::backup::{Albums, Backup, BackupEvent};
+use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
 use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
@@ -54,6 +54,7 @@ use crate::albums_page::AlbumRow;
 use crate::kept;
 use crate::message::{Compared, Message, PostTexts, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
+use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::Storage;
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
@@ -2015,6 +2016,159 @@ pub fn spawn_backup(
             },
         );
         finish(&sender, task, summary, failed);
+    });
+}
+
+/// Looks at the albums a storage holds, in one of its lists or in the last.
+pub fn spawn_look_at_list(sender: Sender<Message>, storage: Storage, list: Option<String>) {
+    thread::spawn(move || {
+        let look = || {
+            let backup = open_backup(&storage)?;
+            let looked = || -> rangee_core::Result<Option<Looked>> {
+                let lists = backup.lists()?;
+                let Some(list) = list.or_else(|| lists.last().cloned()) else {
+                    return Ok(None);
+                };
+                let albums = backup.restorable(&backup.list(&list)?)?;
+                Ok(Some(Looked {
+                    lists,
+                    list,
+                    albums,
+                }))
+            };
+            looked()
+                .map_err(|error| trouble(&error))?
+                .ok_or_else(|| Checked::Nothing.told())
+        };
+        post(&sender, Message::ListLookedAt(storage.id, look()));
+    });
+}
+
+/// Looks whether photos can be restored in a folder.
+pub fn spawn_look_at_room(sender: Sender<Message>, folder: PathBuf) {
+    thread::spawn(move || {
+        let room = can_restore_in(&folder)
+            .map_err(|error| match error {
+                rangee_core::Error::NotEmpty(_) => {
+                    tr("This folder is not empty. Choose an empty one, or make a new one.")
+                }
+                rangee_core::Error::InALibrary(_) => {
+                    tr("This folder is inside a drive of rangée. Choose one that is outside.")
+                }
+                _ => error.to_string(),
+            })
+            .and_then(|begun| {
+                let free = rangee_core::platform::available_space(&folder);
+                Ok(Room {
+                    folder: folder.clone(),
+                    free: free.map_err(|error| error.to_string())?,
+                    begun,
+                })
+            });
+        post(&sender, Message::RestoreFolderSeen(folder, room));
+    });
+}
+
+/// Brings back to the folder at `to` what a list of a storage tells, or only
+/// some of its folders, as a task.
+pub fn spawn_restore(
+    sender: Sender<Message>,
+    task: u64,
+    storage: Storage,
+    list: String,
+    folders: Option<BTreeSet<String>>,
+    to: PathBuf,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let progress = |fraction: f64, text: String| {
+            let progress = Message::Progress {
+                task,
+                fraction,
+                text,
+            };
+            post(&sender, progress);
+        };
+        progress(0.0, tr("Asking the storage…"));
+        let (mut files, mut bytes) = (0, 0u64);
+        let (mut back, mut back_bytes) = (0, 0u64);
+        let mut on_event = |event: BackupEvent| match event {
+            BackupEvent::ToDo {
+                files: all,
+                bytes: size,
+            } => (files, bytes) = (all, size),
+            BackupEvent::Bytes(size) => {
+                back_bytes += size;
+                progress(
+                    (back_bytes as f64 / bytes.max(1) as f64).min(1.0),
+                    format!(
+                        "{} {back} / {files}, {} / {}",
+                        tr("Files restored:"),
+                        glib::format_size(back_bytes),
+                        glib::format_size(bytes)
+                    ),
+                );
+            }
+            BackupEvent::Album(_) => {}
+            BackupEvent::Done(_) => back += 1,
+            BackupEvent::Failed(place, why) => post(
+                &sender,
+                Message::Log(format!("{} {place}: {why}", tr("NOT restored:"))),
+            ),
+        };
+        let restored = open_backup(&storage).and_then(|backup| {
+            let mut restore = || {
+                let list = backup.list(&list)?;
+                let folders = folders.as_ref();
+                let report = backup.restore(&list, folders, &to, &cancel, &mut on_event)?;
+                let photos = match report.stopped {
+                    true => 0,
+                    false => {
+                        let failed = report.failed.iter().map(|(place, _)| place.clone());
+                        Library::open_or_create(&to)?
+                            .photos_seen_but(&failed.collect())?
+                            .len()
+                    }
+                };
+                Ok((report, photos))
+            };
+            restore().map_err(|error| trouble(&error))
+        });
+        let again = tr("To go on, restore into the same folder again.");
+        let (summary, failed, end) = match restored {
+            Ok((report, _)) if report.stopped => {
+                (format!("{} {again}", tr("Restore stopped.")), false, None)
+            }
+            Ok((report, photos)) => {
+                let mut summary = format!(
+                    "{} {} {}",
+                    tr("Restore done."),
+                    tr("Files restored:"),
+                    report.files
+                );
+                if !report.failed.is_empty() {
+                    summary = format!(
+                        "{summary}. {} {}",
+                        tr("Files NOT restored (see the Log):"),
+                        report.failed.len()
+                    );
+                }
+                let failed = !report.failed.is_empty();
+                let end = Restored {
+                    to,
+                    photos,
+                    failed: report.failed,
+                };
+                (summary, failed, Some(end))
+            }
+            Err(why) => (
+                format!("{}: {why} {again}", tr("Restore failed")),
+                true,
+                None,
+            ),
+        };
+        finish(&sender, task, summary, failed);
+        post(&sender, Message::Restored(end));
     });
 }
 

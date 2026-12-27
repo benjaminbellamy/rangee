@@ -318,8 +318,8 @@ loro foto, a uno spazio online in affitto. Tutto viene cifrato sul computer
 prima di partire. L'azienda che lo conserva non vede né le foto né i loro
 nomi; vede quanti file ci sono, la loro dimensione e quando arrivano.
 
-Il ripristino da rangée non è ancora realizzato, e il backup è stato provato
-da OVH con un solo album. Fino ad allora, non considerarlo l'unica copia.
+Il backup è stato provato da OVH con un solo album, e il ripristino non vi è
+ancora stato provato. Fino ad allora, non considerarlo l'unica copia.
 
 ### Configurare il backup
 
@@ -426,6 +426,34 @@ lavorare sull'unità che li ha tutti.
 Un'icona mostra a che punto è ogni backup: fatto, in attesa del prossimo
 backup, in invio, interrotto, non riuscito, non nel backup, oppure non più
 nel backup ma ancora online. Il puntatore sopra lo dice.
+
+### Ripristinare le foto
+
+Premere **Ripristina…** accanto allo spazio online, nella pagina iniziale o
+nelle impostazioni. Una finestra chiede tre cose:
+
+- **Quale backup**: l'ultimo, o uno precedente secondo la data.
+- **Quali album**: tutti, o quelli spuntati. Ognuno mostra il numero di foto
+  e le dimensioni.
+- **Dove**: in una cartella vuota, o su un disco vuoto.
+
+La finestra dice quanto c'è da ripristinare e quanto spazio è libero. Nulla
+comincia se lo spazio non basta. Le foto vengono scaricate, decifrate e
+confrontate con la loro somma di controllo una per una. Non cambia nulla
+sull'unità di lavoro, né online.
+
+Le Attività mostrano l'avanzamento, ed è possibile interrompere. Per
+continuare, ripristinare di nuovo gli stessi album nella stessa cartella:
+ciò che c'è già non viene scaricato due volte. Alla fine rangée dice quante
+foto sono tornate, e nomina ogni file che non è tornato, con il motivo.
+
+La cartella è allora un'unità di rangée come le altre: premere **Usala come
+unità di lavoro** per lavorarci. Se sono stati ripristinati solo alcuni
+album, è una copia che contiene solo quelli: può essere sincronizzata, ma
+non se ne può fare il backup online.
+
+L'azienda può far pagare il ritorno delle foto, soprattutto dai tipi di
+spazio pensati per ciò che si legge di rado.
 
 ### Quanto costa
 
@@ -1481,6 +1509,7 @@ Queste funzioni sono previste e non ancora realizzate:
 
 - Copie locali, su un NAS o un disco esterno, mostrate e gestite come il
   backup online, album per album.
-- Il ripristino del backup cifrato, e la consultazione di ciò che contiene.
+- La consultazione di ciò che contiene il backup cifrato, senza
+  ripristinarlo.
 - La condivisione su Wikimedia Commons, e un album dietro un collegamento.
 - Gli script, e la possibilità di far guidare rangée da un assistente.

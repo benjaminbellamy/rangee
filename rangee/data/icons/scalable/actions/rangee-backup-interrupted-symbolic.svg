@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A disc with two bars cut out of it: the backup was stopped before its end. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 1 1 8 1zM5.300 5h1.900v6H5.300zM8.800 5h1.900v6H8.800z"/>
+</svg>

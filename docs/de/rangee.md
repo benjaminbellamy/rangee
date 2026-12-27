@@ -488,7 +488,7 @@ Oben im Fenster. Geben Sie einen Teil eines Albumnamens, ein Datum wie
 dann die Eingabetaste. Zurück und Vor arbeiten wie in einem Webbrowser, und
 für jede Seite lässt sich ein Lesezeichen setzen. **Startseite** und
 **Verlauf** stehen links davon, nach Zurück und Vor. Rechts davon stehen
-**Importieren**, **Lesezeichen**, **Einstellungen** und das Menü. Was
+**Lesezeichen**, **Importieren**, **Einstellungen** und das Menü. Was
 geplant und noch nicht gebaut ist, steht grau an seinem künftigen Platz.
 
 **Dokumentation**, im Menü und auf der Startseite, öffnet diesen Text in

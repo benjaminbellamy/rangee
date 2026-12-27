@@ -6870,7 +6870,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let ringed = gtk::Overlay::new();
     ringed.set_child(Some(&import_button));
     ringed.add_overlay(&import_ring);
-    header.append(&ringed);
     let bookmark = text_button(&sender, tr("Bookmark this place"), || {
         Message::ToggleBookmark
     });
@@ -6897,6 +6896,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     kept.set_child(Some(&inside));
     bookmarks_button.set_popover(Some(&kept));
     header.append(&bookmarks_button);
+    header.append(&ringed);
     header.append(&icon_button(
         &sender,
         "rangee-settings-symbolic",

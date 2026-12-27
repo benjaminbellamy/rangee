@@ -467,7 +467,7 @@ In cima alla finestra. Digitare parte di un nome di album, una data come
 Indietro e avanti funzionano come in un browser web, e qualsiasi pagina può
 essere aggiunta ai segnalibri. **Pagina iniziale** e **Cronologia** sono
 alla sua sinistra, dopo Indietro e Avanti. Alla sua destra ci sono
-**Importa**, **Segnalibri**, **Impostazioni** e il menù. Ciò che è previsto
+**Segnalibri**, **Importa**, **Impostazioni** e il menù. Ciò che è previsto
 e non ancora realizzato è mostrato in grigio, al suo futuro posto.
 
 **Documentazione**, nel menù e nella pagina iniziale, apre questo testo in

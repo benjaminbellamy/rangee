@@ -437,7 +437,7 @@ At the top of the window. Type part of an album name, a date such as
 `2026-08`, a search, or a command such as `import`, then press Enter. Back
 and forward work as in a web browser, and any page can be bookmarked.
 **Home** and **History** are on its left, after Back and Forward. On its
-right are **Import**, **Bookmarks**, **Settings** and the menu. What is
+right are **Bookmarks**, **Import**, **Settings** and the menu. What is
 planned and not built yet is shown in grey, at its future place.
 
 **Documentation**, in the menu and on the home page, opens this text in a

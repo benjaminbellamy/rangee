@@ -80,6 +80,9 @@ msgstr "Geanalyseerd"
 msgid "Marked for the trash"
 msgstr "Gemarkeerd voor de prullenbak"
 
+msgid "No album yet"
+msgstr "Nog geen album"
+
 msgid "No longer backed up, but still online"
 msgstr "Geen back-up meer, maar nog wel online"
 
@@ -688,9 +691,6 @@ msgstr "Deze container bevat geen back-up. Moet een andere container hem via rep
 
 msgid "All the albums, and those to come"
 msgstr "Alle albums, ook toekomstige"
-
-msgid "No album yet"
-msgstr "Nog geen album"
 
 msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
 msgstr "1. Open de console van OVH en maak een project “Public Cloud”. Er wordt om een betaalwijze gevraagd: u betaalt elke maand voor de ruimte die u gebruikt."
@@ -4200,6 +4200,11 @@ msgid_plural "No longer backed up, {} photos are still online"
 msgstr[0] "Geen back-up meer, {} foto staat nog online"
 msgstr[1] "Geen back-up meer, {} foto’s staan nog online"
 
+msgid "{} album"
+msgid_plural "{} albums"
+msgstr[0] "{} album"
+msgstr[1] "{} albums"
+
 msgid "{} new photo"
 msgid_plural "{} new photos"
 msgstr[0] "{} nieuwe foto"
@@ -4339,11 +4344,6 @@ msgid "All the albums but {}"
 msgid_plural "All the albums but {}"
 msgstr[0] "Alle albums behalve {}"
 msgstr[1] "Alle albums behalve {}"
-
-msgid "{} album"
-msgid_plural "{} albums"
-msgstr[0] "{} album"
-msgstr[1] "{} albums"
 
 msgid "Your server takes {} photo in a post: select fewer."
 msgid_plural "Your server takes {} photos in a post: select fewer."

@@ -80,6 +80,9 @@ msgstr "Analysiert"
 msgid "Marked for the trash"
 msgstr "Für den Papierkorb markiert"
 
+msgid "No album yet"
+msgstr "Noch kein Album"
+
 msgid "No longer backed up, but still online"
 msgstr "Wird nicht mehr gesichert, ist aber noch online"
 
@@ -688,9 +691,6 @@ msgstr "Dieser Container enthält keine Sicherung. Soll ein anderer Container ih
 
 msgid "All the albums, and those to come"
 msgstr "Alle Alben, auch künftige"
-
-msgid "No album yet"
-msgstr "Noch kein Album"
 
 msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
 msgstr "1. Öffnen Sie die OVH-Konsole und legen Sie ein Projekt „Public Cloud“ an. Es wird nach einer Zahlungsart gefragt: Sie zahlen jeden Monat für den belegten Platz."
@@ -4200,6 +4200,11 @@ msgid_plural "No longer backed up, {} photos are still online"
 msgstr[0] "Nicht mehr gesichert, {} Foto ist noch online"
 msgstr[1] "Nicht mehr gesichert, {} Fotos sind noch online"
 
+msgid "{} album"
+msgid_plural "{} albums"
+msgstr[0] "{} Album"
+msgstr[1] "{} Alben"
+
 msgid "{} new photo"
 msgid_plural "{} new photos"
 msgstr[0] "{} neues Foto"
@@ -4339,11 +4344,6 @@ msgid "All the albums but {}"
 msgid_plural "All the albums but {}"
 msgstr[0] "Alle Alben außer {}"
 msgstr[1] "Alle Alben außer {}"
-
-msgid "{} album"
-msgid_plural "{} albums"
-msgstr[0] "{} Album"
-msgstr[1] "{} Alben"
 
 msgid "Your server takes {} photo in a post: select fewer."
 msgid_plural "Your server takes {} photos in a post: select fewer."

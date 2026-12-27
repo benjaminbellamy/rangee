@@ -13754,11 +13754,15 @@ impl Ui {
         self.backup.show(&self.settings);
     }
 
-    /// Counts again how much is paid for on each storage; tells whether that
-    /// changed.
+    /// Counts again how much is paid for on each storage, and how many albums
+    /// are there; tells whether that changed.
     fn weigh_backups(&self) -> bool {
         let weights = self.albums_page.weights();
-        self.underway.weights.replace(weights.clone()) != weights
+        let there = self.albums_page.albums_there();
+        let as_before = self.underway.weights.replace(weights.clone()) == weights
+            && *self.underway.albums_there.borrow() == there;
+        self.underway.albums_there.replace(there);
+        !as_before
     }
 
     /// Keeps a storage as the user just changed it, and shows it so.
@@ -17128,7 +17132,7 @@ impl Ui {
         if let Some(when) = last {
             words.append(&card_line(&format!("{} {when}", tr("Last backup:")), None));
         }
-        words.append(&card_line(&online_backup::sends_told(&storage.sends), None));
+        words.append(&card_line(&self.underway.albums_told(storage), None));
         if let Some(cost) = self.underway.cost_told(storage) {
             let cost = card_line(&cost, None);
             cost.set_tooltip_text(Some(&cost::how()));

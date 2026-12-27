@@ -74,6 +74,9 @@ msgstr ""
 msgid "Marked for the trash"
 msgstr ""
 
+msgid "No album yet"
+msgstr ""
+
 msgid "No longer backed up, but still online"
 msgstr ""
 
@@ -681,9 +684,6 @@ msgid "This container holds no backup. If another container is to fill it by rep
 msgstr ""
 
 msgid "All the albums, and those to come"
-msgstr ""
-
-msgid "No album yet"
 msgstr ""
 
 msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
@@ -4194,6 +4194,11 @@ msgid_plural "No longer backed up, {} photos are still online"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "{} album"
+msgid_plural "{} albums"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{} new photo"
 msgid_plural "{} new photos"
 msgstr[0] ""
@@ -4331,11 +4336,6 @@ msgstr[1] ""
 
 msgid "All the albums but {}"
 msgid_plural "All the albums but {}"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "{} album"
-msgid_plural "{} albums"
 msgstr[0] ""
 msgstr[1] ""
 

@@ -451,6 +451,19 @@ impl AlbumsPage {
         storages.iter().map(|one| (one.id, weight(one))).collect()
     }
 
+    /// How many albums each storage holds something of, by its number.
+    pub fn albums_there(&self) -> HashMap<u32, usize> {
+        let rows: Vec<glib::Object> = self.rows.iter::<glib::Object>().flatten().collect();
+        let count = |storage: &Storage| {
+            let albums = rows.iter().filter_map(row_of);
+            albums
+                .filter(|album| album.sum.name.is_some() && album.there(storage.id) > 0)
+                .count()
+        };
+        let storages = self.storages.borrow();
+        storages.iter().map(|one| (one.id, count(one))).collect()
+    }
+
     /// How the backup of an album stands on a storage, for the right panel;
     /// `None` until the albums were counted.
     pub fn standing_of(&self, storage: &Storage, album: &str) -> Option<gtk::Box> {

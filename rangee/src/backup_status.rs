@@ -4,11 +4,12 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use gettextrs::gettext as tr;
+use gettextrs::{gettext as tr, ngettext};
 use gtk::glib::format_size;
 use gtk::prelude::*;
 
 use crate::cost;
+use crate::online_backup::sends_told;
 use crate::settings::{Storage, Unfinished, WhyUnfinished};
 use crate::window::block_spinner;
 
@@ -40,6 +41,8 @@ pub struct Underway {
     /// How many bytes are paid for on each storage, once all that is to go
     /// there is sent.
     pub weights: RefCell<HashMap<u32, u64>>,
+    /// How many albums of the active drive each storage holds something of.
+    pub albums_there: RefCell<HashMap<u32, usize>>,
 }
 
 impl Underway {
@@ -48,6 +51,21 @@ impl Underway {
     pub fn cost(&self, storage: &Storage) -> Option<f64> {
         let weight = self.weights.borrow().get(&storage.id).copied()?;
         cost::a_month(storage, weight).filter(|_| weight > 0)
+    }
+
+    /// Which albums a storage is for. Nothing is chosen for one that another
+    /// container fills: it tells those that arrived.
+    pub fn albums_told(&self, storage: &Storage) -> String {
+        if storage.receives {
+            return sends_told(&storage.sends);
+        }
+        let there = self.albums_there.borrow().get(&storage.id).copied();
+        match there.unwrap_or(0) {
+            0 => tr("No album yet"),
+            count => {
+                ngettext("{} album", "{} albums", count as u32).replace("{}", &count.to_string())
+            }
+        }
     }
 
     /// The same in words, with the room it takes.
@@ -267,5 +285,21 @@ mod tests {
         assert_eq!(of_storage(&storage, &underway), Standing::Nothing);
         storage.lacking = Some(0);
         assert_eq!(of_storage(&storage, &underway), Standing::Done);
+    }
+
+    #[test]
+    fn a_storage_another_fills_tells_the_albums_that_arrived() {
+        let underway = Underway::default();
+        let mut storage = Storage {
+            id: 2,
+            receives: true,
+            ..Storage::default()
+        };
+        underway.albums_there.borrow_mut().insert(2, 1);
+        assert_eq!(underway.albums_told(&storage), "No album yet");
+        storage.receives = false;
+        assert_eq!(underway.albums_told(&storage), "1 album");
+        underway.albums_there.borrow_mut().clear();
+        assert_eq!(underway.albums_told(&storage), "No album yet");
     }
 }

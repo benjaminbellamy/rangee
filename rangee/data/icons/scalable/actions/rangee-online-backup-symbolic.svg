@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A cloud with an arrow going up into it: a backup sent online. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M6 12H4A3.500 3.500 0 0 1 3.400 5.050 4.500 4.500 0 0 1 12 5.100 3.500 3.500 0 0 1 12 12h-2v-1h2a2.500 2.500 0 0 0 0-5h-.850A3.500 3.500 0 0 0 4.300 6H4a2.500 2.500 0 0 0 0 5h2zM8 7l3 3H8.600v5H7.400v-5H5z"/>
+</svg>

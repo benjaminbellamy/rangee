@@ -91,6 +91,9 @@ pub struct Report {
     pub failed: Vec<(String, String)>,
     /// It was stopped before the end: the next time goes on from there.
     pub stopped: bool,
+    /// After a backup, the places of the files of the library the bucket
+    /// does not hold. `None` when it was stopped too early to know.
+    pub lacking: Option<BTreeSet<String>>,
 }
 
 /// A file of a library as a list tells it.
@@ -430,18 +433,14 @@ impl Backup {
             .library;
         // Its list would tell the other albums as gone.
         if KeptAlbums::read(root)?.is_some() {
-            return Err(Error::Backup(
-                "this copy holds only some of the albums".to_string(),
-            ));
+            return Err(Error::PartialCopy);
         }
         let before = match self.lists()?.last() {
             Some(last) => Some(self.list(last)?),
             None => None,
         };
         if before.as_ref().is_some_and(|list| list.library != library) {
-            return Err(Error::Backup(
-                "the bucket holds the backup of another library".to_string(),
-            ));
+            return Err(Error::OtherBackup);
         }
         let mut sending = Sending {
             backup: self,
@@ -727,6 +726,20 @@ impl Sending<'_> {
             }
             self.send_file(&place, &file)?;
         }
+        let mut lacking: BTreeSet<String> = self
+            .report
+            .failed
+            .iter()
+            .map(|(place, _)| place.clone())
+            .collect();
+        for (folder, files) in &self.list.folders {
+            for file in files {
+                if !self.held.contains(&self.backup.object_of(&file.sha256)) {
+                    lacking.insert(place_of(folder, &file.name));
+                }
+            }
+        }
+        self.report.lacking = Some(lacking);
         Ok(())
     }
 
@@ -748,6 +761,15 @@ impl Sending<'_> {
                 self.cancel,
                 &mut |bytes| (self.on_event)(BackupEvent::Bytes(bytes)),
             )?,
+            // Moved or thrown away since the backup began: the next one
+            // finds it where it is. All of them are when the drive left.
+            Err(error)
+                if error.kind() == io::ErrorKind::NotFound
+                    && self.root.join(RANGEE_DIR).is_dir() =>
+            {
+                self.failures_in_a_row = 0;
+                One::Failed("it is no longer there".to_string())
+            }
             Err(error) => One::Failed(CopyError::Source(error).to_string()),
         };
         match outcome {
@@ -976,6 +998,25 @@ fn entries(dir: &Path) -> Result<Vec<(String, bool)>> {
     }
     found.sort();
     Ok(found)
+}
+
+/// The words a passphrase is made of: the English list of BIP 39, short and
+/// told apart by their first four letters.
+const WORDS: &str = include_str!("../words/passphrase.txt");
+/// Each word is one among 2048: together, more than can be tried.
+const WORDS_IN_A_PASSPHRASE: usize = 6;
+
+/// A passphrase of a few words drawn at random, to be written on paper.
+pub fn random_passphrase() -> Result<String> {
+    let words: Vec<&str> = WORDS.lines().collect();
+    let mut drawn = [0; 2 * WORDS_IN_A_PASSPHRASE];
+    getrandom::fill(&mut drawn).map_err(|error| Error::Backup(error.to_string()))?;
+    let words: Vec<&str> = drawn
+        .chunks(2)
+        // The number of words divides that of the draws: all are as likely.
+        .map(|two| words[usize::from(u16::from_le_bytes([two[0], two[1]])) % words.len()])
+        .collect();
+    Ok(words.join(" "))
 }
 
 #[cfg(test)]

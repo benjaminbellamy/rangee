@@ -10,6 +10,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Choosing the working drive](#choosing-the-working-drive)
 - [Copies of the working drive](#copies-of-the-working-drive)
 - [Bringing the photos of a trip to the main drive](#bringing-the-photos-of-a-trip-to-the-main-drive)
+- [Backing up online](#backing-up-online)
 - [Importing](#importing)
 - [Tasks, and quitting while they run](#tasks-and-quitting-while-they-run)
 - [Browsing](#browsing)
@@ -38,11 +39,11 @@ rangée is meant to replace online photo services with something you own: one
 program that imports, sorts, shares and backs up, and that runs on your own
 computer, with no account and no subscription.
 
-Sharing an album by a link, and backing up, are planned on S3-compatible
-storage that you rent or run yourself; neither is built yet. With the
-working drive, a second drive or a NAS, and that storage elsewhere, your
-photos will follow the [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies, on two kinds of storage,
-one of them away from home.
+The encrypted backup goes to S3-compatible storage that you rent or run
+yourself; sharing an album by a link, through the same storage, is planned.
+With the working drive, a second drive or a NAS, and that storage elsewhere,
+your photos follow the [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies, on two kinds of storage, one of
+them away from home.
 
 rangée takes the photos out of a memory card, a phone or a camera, puts them
 on a drive of yours, proves that each copy is the same as its original, and
@@ -150,6 +151,8 @@ one to see more.
   photo that follows it to your last photo, or how many they are when that
   is less than a day. Two folders of the same disk count as one copy, and a
   sharing place is not one.
+- The encrypted backup online counts as a copy kept somewhere else, on a
+  kind of disk of its own. Photos not sent yet turn the rule yellow.
 - rangée cannot know where a disk is kept. To say it, tick **Kept somewhere
   else** in the **More** menu of its card.
 - **Photos** counts the photos of the active working drive; then those you
@@ -290,6 +293,50 @@ the photos are checked there first.
 
 The card of the laptop's drive tells how many of its photos are not on the
 active drive.
+
+## Backing up online
+
+rangée can send a copy of all your photos, and of what you say of them, to
+storage you rent. Everything is encrypted on your computer before it leaves.
+The company that keeps it sees neither your photos nor their names; it sees
+how many files there are, their size and when they arrive.
+
+Restoring from rangée is not built yet, and the backup was tried on a
+stand-in server only. Until then, do not count on it as your only copy.
+
+### Setting up the backup
+
+Open the settings, under S3 Backup. The steps to follow at OVH are written
+there; any other S3-compatible storage works too. Then:
+
+1. Type the address of the storage and the name of the container, which
+   others call a bucket. One container holds the backup of one library.
+2. Type the two keys and press **Save**. rangée asks the storage whether
+   they work, and says what is wrong when they do not. **Test** asks again.
+3. Choose a passphrase of 12 characters or more, type it twice and press
+   **Save**. Or press **Generate**: rangée draws six English words at random
+   and shows them until you leave the page.
+
+Write the passphrase on paper and keep it away from the computer. Nobody can
+open the backup without it, not even you, and nothing can replace it.
+
+The keys and the passphrase are kept in the keyring of the computer, never
+on the drive. **Forget** takes them out; the backup stays online.
+
+### Sending the photos
+
+Press **Back up now**, on the home page or in the settings. Only what the
+backup does not hold yet is sent. The Tasks show how many files and how much
+are sent, and the time left. You can stop at any time: the next backup goes
+on from there. A file that could not be sent is named in the Log, and sent
+the next time.
+
+The card **Online backup** tells how many photos are left to send and when
+the last backup was done. rangée never backs up by itself: press the button
+after each import.
+
+A copy that holds only some of the albums cannot be backed up: work on the
+drive that holds them all.
 
 ## Importing
 
@@ -1145,6 +1192,8 @@ rangée works without a network, with these exceptions:
 - **The map.** The pictures of the map are downloaded from the
   OpenStreetMap tile server, which thus learns which areas are looked at.
 - **Sharing**, when you ask for it.
+- **The backup**, when you ask for it: everything is encrypted before it is
+  sent.
 - **Describing**, only if you set the address of Ollama to another
   computer: photos are then sent there, reduced.
 
@@ -1169,7 +1218,9 @@ map.
 - **Analysis**: which boxes start ticked on the Import page; how alike
   photos must be to go together; the table of anamorphic lenses.
 - **Sharing**: the address of Immich and its key; your Pixelfed account.
-- **Backup** and **Scripts**: planned, shown in grey.
+- **S3 Backup**: where the encrypted backup goes, its keys and its
+  passphrase.
+- **Scripts**: planned, shown in grey.
 - **AI**: what AI may do; the address of Ollama, its two models, the
   language of the captions, and the temperature.
 
@@ -1213,6 +1264,6 @@ installed.
 
 These are planned and not built:
 
-- An encrypted backup to online storage.
+- Restoring the encrypted backup, and looking at what it holds.
 - Sharing on Wikimedia Commons, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

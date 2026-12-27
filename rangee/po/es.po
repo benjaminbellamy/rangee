@@ -152,8 +152,8 @@ msgstr "Sin copia en otro lugar:"
 msgid "Three copies of each photo, on two kinds of disk, one of them kept somewhere else."
 msgstr "Tres copias de cada foto, en dos tipos de unidad, una de ellas guardada en otro lugar."
 
-msgid "Two folders of the same disk count as one copy. To say that a drive is kept somewhere else, press More on its card."
-msgstr "Dos carpetas de la misma unidad cuentan como una sola copia. Para decir que una unidad se guarda en otro lugar, pulsa Más en su ficha."
+msgid "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a drive is kept somewhere else, press More on its card."
+msgstr "Dos carpetas de la misma unidad cuentan como una sola copia. La copia de seguridad cifrada en línea cuenta como una copia guardada en otro lugar, en un tipo de disco aparte. Para decir que una unidad se guarda en otro lugar, pulsa Más en su ficha."
 
 msgid "In all:"
 msgstr "En total:"
@@ -556,6 +556,120 @@ msgstr "Escribe parte del nombre de un álbum, o el nombre de uno nuevo"
 
 msgid "Move"
 msgstr "Mover"
+
+msgid "Too short: type at least 12 characters."
+msgstr "Demasiado corta: escribe al menos 12 caracteres."
+
+msgid "The two are not the same yet."
+msgstr "Las dos aún no son iguales."
+
+msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
+msgstr "1. Abre la consola de OVH y crea un proyecto «Public Cloud». Pide una forma de pago: pagas cada mes por el espacio que usas."
+
+msgid "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”. OVH says container where others say bucket: the place your backup goes to."
+msgstr "2. En el proyecto, abre «Storage» y luego «Object Storage». En la pestaña «Containers», pulsa «Create an object container». OVH dice contenedor donde otros dicen bucket: es el lugar al que va tu copia de seguridad."
+
+msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters. Choose a region far from your home. Turn “Versioning” on: a file deleted by mistake can then be brought back."
+msgstr "3. En «Container type», elige «S3-compatible API». Ponle un nombre en minúsculas. Elige una región lejos de tu casa. Activa «Versioning»: así se puede recuperar un archivo borrado por error."
+
+msgid "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both above at once."
+msgstr "4. En «User», pulsa «Create a user». OVH muestra una «Access key» y una «Secret key»: copia las dos arriba enseguida."
+
+msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint”: it is the address to type above."
+msgstr "5. Una vez creado el contenedor, pulsa su nombre. En la pestaña «Overview», en «Connection details», copia el «Endpoint»: es la dirección que hay que escribir arriba."
+
+msgid "The storage does not answer. Check its address, and your Internet connection."
+msgstr "El almacenamiento no responde. Comprueba su dirección y tu conexión a Internet."
+
+msgid "This container already holds a backup, made with another passphrase. Type that one."
+msgstr "Este contenedor ya tiene una copia de seguridad, hecha con otra frase de contraseña. Escribe esa."
+
+msgid "This container holds the backup of another library. Create another container for this one."
+msgstr "Este contenedor tiene la copia de seguridad de otra fototeca. Crea otro contenedor para esta."
+
+msgid "The active working drive holds only some of the albums. Back up from the drive that holds them all."
+msgstr "La unidad de trabajo activa solo tiene una parte de los álbumes. Haz la copia desde la unidad que los tiene todos."
+
+msgid "The storage does not know this access key. Copy it again."
+msgstr "El almacenamiento no conoce esta clave de acceso. Cópiala de nuevo."
+
+msgid "The secret key is not the right one. Copy it again."
+msgstr "La clave secreta no es la correcta. Cópiala de nuevo."
+
+msgid "There is no container of this name at this address. Check the name and the address."
+msgstr "No hay ningún contenedor con ese nombre en esa dirección. Comprueba el nombre y la dirección."
+
+msgid "These keys may not use this container. At OVH, let their user read and write in it."
+msgstr "Estas claves no pueden usar este contenedor. En OVH, permite que su usuario lea y escriba en él."
+
+msgid "The clock of this computer is wrong. Set it right, then try again."
+msgstr "El reloj de este ordenador no está en hora. Ajústalo y vuelve a intentarlo."
+
+msgid "This container is in another region. Copy its address again."
+msgstr "Este contenedor está en otra región. Copia de nuevo su dirección."
+
+msgid "The address of the storage, which OVH calls Endpoint"
+msgstr "La dirección del almacenamiento, que OVH llama Endpoint"
+
+msgid "The name you gave to the container"
+msgstr "El nombre que le diste al contenedor"
+
+msgid "Access key"
+msgstr "Clave de acceso (Access key)"
+
+msgid "The access key of the user you created at OVH"
+msgstr "La clave de acceso del usuario creado en OVH"
+
+msgid "Secret key"
+msgstr "Clave secreta (Secret key)"
+
+msgid "The secret key of the user you created at OVH"
+msgstr "La clave secreta del usuario creado en OVH"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Keep both keys in the keyring of the system, and ask the storage whether they work"
+msgstr "Guardar las dos claves en el depósito de claves del sistema y preguntar al almacenamiento si funcionan"
+
+msgid "Test"
+msgstr "Probar"
+
+msgid "Ask the storage whether the address, the name and the keys work"
+msgstr "Preguntar al almacenamiento si la dirección, el nombre y las claves funcionan"
+
+msgid "Passphrase"
+msgstr "Frase de contraseña"
+
+msgid "At least 12 characters: four words that do not go together are a good one"
+msgstr "Al menos 12 caracteres: cuatro palabras que no tengan que ver entre sí son una buena"
+
+msgid "The same again"
+msgstr "La misma otra vez"
+
+msgid "Type it a second time, to be sure of it"
+msgstr "Escribirla una segunda vez, para estar seguro"
+
+msgid "Begin the backup with this passphrase, or open the one that is there"
+msgstr "Empezar la copia de seguridad con esta frase, o abrir la que ya hay"
+
+msgid "Generate"
+msgstr "Generar"
+
+msgid "Draw six English words at random, and show them so that you can write them on paper"
+msgstr "Sacar al azar seis palabras inglesas y mostrarlas para que puedas escribirlas en papel"
+
+msgid "Back up now"
+msgstr "Hacer copia ahora"
+
+msgid "Send online what the backup does not hold yet, encrypted"
+msgstr "Enviar en línea, cifrado, lo que la copia de seguridad aún no tiene"
+
+msgid "Forget"
+msgstr "Olvidar"
+
+msgid "Remove the keys and the passphrase from the keyring of the system"
+msgstr "Quitar las claves y la frase de contraseña del depósito de claves del sistema"
 
 msgid "{shown} of {all}"
 msgstr "{shown} de {all}"
@@ -1223,6 +1337,54 @@ msgstr "La clave se ha olvidado"
 msgid "The key is saved in the keyring of this computer"
 msgstr "La clave está guardada en el depósito de claves de este equipo"
 
+msgid "No key of the storage is saved: give both in the settings, under S3 Backup"
+msgstr "No hay ninguna clave del almacenamiento guardada: indica las dos en la configuración, en Copia de seguridad S3"
+
+msgid "The storage accepts the keys."
+msgstr "El almacenamiento acepta las claves."
+
+msgid "But it does not keep versions: turn Versioning on for this container, so that a file deleted by mistake can be brought back."
+msgstr "Pero no guarda versiones: activa Versioning en este contenedor, para poder recuperar un archivo borrado por error."
+
+msgid "The keys could not be saved"
+msgstr "No se pudieron guardar las claves"
+
+msgid "The keys are saved in the keyring of this computer."
+msgstr "Las claves están guardadas en el depósito de claves de este ordenador."
+
+msgid "The passphrase could not be saved"
+msgstr "No se pudo guardar la frase de contraseña"
+
+msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
+msgstr "La copia de seguridad se abre con esta frase. Escríbela ahora en papel, si aún no lo has hecho."
+
+msgid "The keys and the passphrase are forgotten. The backup itself is still online."
+msgstr "Las claves y la frase de contraseña se han olvidado. La copia de seguridad sigue en línea."
+
+msgid "Looking for what is new…"
+msgstr "Buscando lo que hay de nuevo…"
+
+msgid "Files sent:"
+msgstr "Archivos enviados:"
+
+msgid "NOT backed up:"
+msgstr "SIN copia de seguridad:"
+
+msgid "No passphrase is saved: give it in the settings, under S3 Backup"
+msgstr "No hay ninguna frase de contraseña guardada: indícala en la configuración, en Copia de seguridad S3"
+
+msgid "Backup stopped, the next one goes on from there."
+msgstr "Copia de seguridad detenida, la próxima seguirá desde ahí."
+
+msgid "Backup done."
+msgstr "Copia de seguridad terminada."
+
+msgid "Files NOT backed up (see the Log):"
+msgstr "Archivos SIN copia de seguridad (ver el Registro):"
+
+msgid "Backup failed"
+msgstr "La copia de seguridad ha fallado"
+
 msgid "No key of Immich is saved: give one in the settings, under Sharing"
 msgstr "No hay ninguna clave de Immich guardada: indica una en la configuración, en Compartir"
 
@@ -1430,6 +1592,9 @@ msgstr "Disco externo"
 msgid "NAS"
 msgstr "NAS"
 
+msgid "Online backup"
+msgstr "Copia de seguridad en línea"
+
 msgid "This folder is not there any more."
 msgstr "Esta carpeta ya no está."
 
@@ -1438,6 +1603,9 @@ msgstr "Enchufa este disco para ver sus fotos."
 
 msgid "Connect this NAS to see its photos."
 msgstr "Conecta este NAS para ver sus fotos."
+
+msgid "Its photos can be seen once they are restored."
+msgstr "Sus fotos se pueden ver una vez restauradas."
 
 msgid "Could not read a picture"
 msgstr "No se pudo leer una imagen"
@@ -1729,6 +1897,18 @@ msgstr "Una sincronización haría esto:"
 
 msgid "Nothing to bring"
 msgstr "Nada que traer"
+
+msgid "Not set up yet"
+msgstr "Aún sin configurar"
+
+msgid "Being sent…"
+msgstr "Enviando…"
+
+msgid "Nothing sent yet"
+msgstr "Aún no se ha enviado nada"
+
+msgid "Holds all your photos"
+msgstr "Tiene todas tus fotos"
 
 msgid "Active"
 msgstr "Activa"
@@ -2336,20 +2516,11 @@ msgstr "Dirección de Immich"
 msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
 msgstr "Una clave de API creada en tu cuenta de Immich; se guarda en el depósito de claves del sistema, no en la unidad"
 
-msgid "Save"
-msgstr "Guardar"
-
 msgid "Keep the key typed in the keyring of the system"
 msgstr "Guardar la clave escrita en el depósito de claves del sistema"
 
-msgid "Test"
-msgstr "Probar"
-
 msgid "Ask the server whether the address and the key work"
 msgstr "Preguntar al servidor si la dirección y la clave funcionan"
-
-msgid "Forget"
-msgstr "Olvidar"
 
 msgid "Remove the saved key from the keyring of the system"
 msgstr "Quitar la clave guardada del depósito de claves del sistema"
@@ -2393,29 +2564,56 @@ msgstr "Un álbum tras un enlace"
 msgid "Set up"
 msgstr "Configurar"
 
-msgid "Backup"
-msgstr "Copia de seguridad"
+msgid "S3 Backup"
+msgstr "Copia de seguridad S3"
 
 msgid "Encrypted backup online"
 msgstr "Copia de seguridad cifrada en línea"
 
-msgid "S3-compatible storage, such as OVH"
-msgstr "Almacenamiento compatible con S3, como OVH"
+msgid "rangée sends a copy of all your photos, and of what you say of them, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
+msgstr "rangée envía una copia de todas tus fotos, y de lo que dices de ellas, a un almacenamiento que alquilas. Todo se cierra con llave en este ordenador antes de salir: la empresa que lo guarda no ve ni tus fotos ni sus nombres. Los pasos que hay que seguir en OVH están al final de esta página. Cualquier otro almacenamiento S3 también sirve."
 
-msgid "Passphrase, without which nothing can be read"
-msgstr "Frase de contraseña, sin la cual no se puede leer nada"
+msgid "The storage"
+msgstr "El almacenamiento"
 
-msgid "Choose"
-msgstr "Elegir"
+msgid "Address"
+msgstr "Dirección"
 
-msgid "Back up now"
-msgstr "Hacer copia ahora"
+msgid "Name of the container"
+msgstr "Nombre del contenedor"
 
-msgid "Start"
-msgstr "Iniciar"
+msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
+msgstr "Las dos claves. Se guardan en el depósito de claves de este ordenador, nunca en la unidad"
+
+msgid "The passphrase"
+msgstr "La frase de contraseña"
+
+msgid "You choose it and type it twice, or have it generated. It locks the backup"
+msgstr "La eliges tú y la escribes dos veces, o la genera rangée. Cierra la copia de seguridad con llave"
+
+msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr "Escríbela en papel y guárdala lejos de este ordenador. Sin ella nadie puede abrir la copia de seguridad, ni siquiera tú: nada puede sustituirla."
+
+msgid "The backup"
+msgstr "La copia de seguridad"
+
+msgid "Send what the backup does not hold yet. You can stop it: the next one goes on from there"
+msgstr "Enviar lo que la copia de seguridad aún no tiene. Puedes detenerla: la siguiente sigue desde ahí"
 
 msgid "Restore all, or some albums"
 msgstr "Restaurar todo, o algunos álbumes"
+
+msgid "Forget the keys and the passphrase on this computer. The backup stays online"
+msgstr "Olvidar las claves y la frase de contraseña en este ordenador. La copia de seguridad sigue en línea"
+
+msgid "At OVH"
+msgstr "En OVH"
+
+msgid "Open the guide of OVH"
+msgstr "Abrir la guía de OVH"
+
+msgid "Read these steps in the documentation of OVH, in your browser"
+msgstr "Leer estos pasos en la documentación de OVH, en tu navegador"
 
 msgid "Scripts"
 msgstr "Scripts"
@@ -2810,6 +3008,9 @@ msgstr "Acepta en tu navegador: rangée se conecta entonces solo."
 msgid "Not connected: the server was told no."
 msgstr "No conectado: se rechazó en el servidor."
 
+msgid "Asking the storage…"
+msgstr "Consultando al almacenamiento…"
+
 msgid "Give the address of Immich first"
 msgstr "Indica primero la dirección de Immich"
 
@@ -3053,6 +3254,15 @@ msgstr "Ya se están compartiendo fotos: consulta las Tareas, donde se puede det
 msgid "Sharing on Pixelfed"
 msgstr "Compartir en Pixelfed"
 
+msgid "Type the address and the name of the container first."
+msgstr "Escribe primero la dirección y el nombre del contenedor."
+
+msgid "Select the working drive first: it is what is backed up."
+msgstr "Elige primero la unidad de trabajo: es la que se copia."
+
+msgid "A backup is running already: see the Tasks, where that can be stopped"
+msgstr "Ya hay una copia de seguridad en curso: consulta las Tareas, donde se puede detener"
+
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Aún no se ha indicado ningún servidor Immich: indica su dirección y una clave en la configuración, en Compartir"
 
@@ -3263,9 +3473,6 @@ msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una
 msgid "See the album you last opened on this drive"
 msgstr "Ver el último álbum abierto en esta unidad"
 
-msgid "Back up online"
-msgstr "Copia de seguridad en línea"
-
 msgid "Sync"
 msgstr "Sincronización"
 
@@ -3364,6 +3571,18 @@ msgstr "Eliminar definitivamente todas las fotos de la papelera de los álbumes,
 
 msgid "Restore all"
 msgstr "Restaurar todas"
+
+msgid "Encrypted: only your passphrase opens it."
+msgstr "Cifrada: solo tu frase de contraseña la abre."
+
+msgid "Last backup:"
+msgstr "Última copia de seguridad:"
+
+msgid "Finish setting up"
+msgstr "Terminar la configuración"
+
+msgid "Open the settings of the backup, where what is lacking is typed"
+msgstr "Abrir la configuración de la copia de seguridad, donde se escribe lo que falta"
 
 msgid "Sharing place"
 msgstr "Lugar donde se comparte"
@@ -3890,6 +4109,11 @@ msgid "{} photo to bring"
 msgid_plural "{} photos to bring"
 msgstr[0] "{} foto por traer"
 msgstr[1] "{} fotos por traer"
+
+msgid "{} photo to send"
+msgid_plural "{} photos to send"
+msgstr[0] "{} foto por enviar"
+msgstr[1] "{} fotos por enviar"
 
 msgid "file to take"
 msgid_plural "files to take"

@@ -10,6 +10,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [De werkschijf kiezen](#de-werkschijf-kiezen)
 - [Kopieën van de werkschijf](#kopieën-van-de-werkschijf)
 - [De foto’s van een reis naar de hoofdschijf brengen](#de-fotos-van-een-reis-naar-de-hoofdschijf-brengen)
+- [Online een back-up maken](#online-een-back-up-maken)
 - [Importeren](#importeren)
 - [Taken, en afsluiten terwijl ze lopen](#taken-en-afsluiten-terwijl-ze-lopen)
 - [Bladeren](#bladeren)
@@ -38,11 +39,11 @@ rangée is bedoeld om online fotodiensten te vervangen door iets van uzelf: éé
 programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen
 computer draait, zonder account en zonder abonnement.
 
-Een album delen via een link, en de back-up, zijn gepland op
-S3-compatibele opslag die u huurt of zelf beheert; geen van beide is al
-gebouwd. Met de werkschijf, een tweede schijf of een NAS, en die opslag
-elders, volgen uw foto’s dan de [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie kopieën, op twee soorten
-opslag, waarvan één buitenshuis.
+De versleutelde back-up gaat naar S3-compatibele opslag die u huurt of zelf
+beheert; een album delen via een link, met dezelfde opslag, is gepland. Met
+de werkschijf, een tweede schijf of een NAS, en die opslag elders, volgen uw
+foto’s de [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie kopieën, op twee soorten opslag, waarvan één
+buitenshuis.
 
 rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera,
 zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het
@@ -158,6 +159,9 @@ Druk op een tegel om meer te zien.
   tot uw laatste foto, of hoeveel het er zijn als dat minder dan een dag is.
   Twee mappen op dezelfde schijf tellen als één kopie, en een plaats om te
   delen is er geen.
+- De versleutelde online back-up telt als een kopie op een andere plaats, op
+  een eigen soort schijf. Foto’s die nog niet zijn verstuurd, maken de regel
+  geel.
 - rangée kan niet weten waar een schijf wordt bewaard. Vink **Op een andere
   plaats bewaard** aan in het menu **Meer** van de kaart om dat aan te
   geven.
@@ -310,6 +314,54 @@ actief zijn: daar worden de foto’s eerst gecontroleerd.
 
 De kaart van de schijf van de laptop zegt hoeveel van zijn foto’s niet op de
 actieve schijf staan.
+
+## Online een back-up maken
+
+rangée kan een kopie van al uw foto’s, en van wat u erover zegt, naar opslag
+sturen die u huurt. Alles wordt op uw computer versleuteld voordat het
+vertrekt. Het bedrijf dat het bewaart, ziet uw foto’s niet en hun namen ook
+niet; het ziet hoeveel bestanden er zijn, hoe groot ze zijn en wanneer ze
+aankomen.
+
+Terugzetten vanuit rangée is nog niet gebouwd, en de back-up is alleen op
+een namaakserver geprobeerd. Reken er tot dan niet op als uw enige kopie.
+
+### De back-up instellen
+
+Open de instellingen, onder S3-back-up. De stappen bij OVH staan daar;
+andere S3-compatibele opslag werkt ook. Daarna:
+
+1. Typ het adres van de opslag en de naam van de container, die anderen een
+   bucket noemen. Eén container bevat de back-up van één fotoverzameling.
+2. Typ de twee sleutels en druk op **Opslaan**. rangée vraagt de opslag of
+   ze werken, en vertelt wat er mis is als dat niet zo is. **Testen** vraagt
+   het opnieuw.
+3. Kies een wachtwoordzin van 12 tekens of meer, typ hem twee keer en druk
+   op **Opslaan**. Of druk op **Genereren**: rangée trekt willekeurig zes
+   Engelse woorden en toont ze tot u de pagina verlaat.
+
+Schrijf de wachtwoordzin op papier en bewaar hem niet bij de computer.
+Niemand kan de back-up zonder die zin openen, ook u niet, en niets kan hem
+vervangen.
+
+De sleutels en de wachtwoordzin staan in de sleutelbos van de computer,
+nooit op de schijf. **Vergeten** haalt ze eruit; de back-up blijft online.
+
+### De foto’s versturen
+
+Druk op **Nu een back-up maken**, op de startpagina of in de instellingen.
+Alleen wat de back-up nog niet bevat, wordt verstuurd. De Taken tonen
+hoeveel bestanden en hoeveel gegevens zijn verstuurd, en de resterende tijd.
+U kunt altijd stoppen: de volgende back-up gaat daar verder. Een bestand dat
+niet kon worden verstuurd, staat in het Logboek en wordt de volgende keer
+verstuurd.
+
+De kaart **Online back-up** vertelt hoeveel foto’s nog te versturen zijn en
+wanneer de laatste back-up is gemaakt. rangée maakt nooit vanzelf een
+back-up: druk op de knop na elke import.
+
+Van een kopie die maar een deel van de albums bevat, kan geen back-up worden
+gemaakt: werk op de schijf die ze allemaal bevat.
 
 ## Importeren
 
@@ -1230,6 +1282,8 @@ rangée werkt zonder netwerk, met deze uitzonderingen:
   de tegelserver van OpenStreetMap, die zo te weten komt welke gebieden
   worden bekeken.
 - **Delen**, wanneer u erom vraagt.
+- **De back-up**, wanneer u erom vraagt: alles wordt versleuteld voordat het
+  wordt verstuurd.
 - **Beschrijven**, alleen als u het adres van Ollama op een andere computer
   instelt: de foto’s worden dan verkleind daarheen gestuurd.
 
@@ -1256,7 +1310,9 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
   horen; de tabel met anamorfe objectieven.
 - **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
-- **Back-up** en **Scripts**: gepland, in grijs getoond.
+- **S3-back-up**: waar de versleutelde back-up heen gaat, de sleutels en de
+  wachtwoordzin.
+- **Scripts**: gepland, in grijs getoond.
 - **AI**: wat AI mag doen; het adres van Ollama, de twee modellen, de taal
   van de bijschriften en de temperatuur.
 
@@ -1304,6 +1360,6 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
-- Een versleutelde back-up naar online opslag.
+- De versleutelde back-up terugzetten, en bekijken wat hij bevat.
 - Delen op Wikimedia Commons, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.

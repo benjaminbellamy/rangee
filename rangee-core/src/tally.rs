@@ -6,7 +6,7 @@
 //! not connected: its room, and of each photo, what tells it from the others
 //! and the day it was taken.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use chrono::{Datelike, NaiveDate};
 
@@ -68,6 +68,21 @@ impl DriveSeen {
         })
     }
 
+    /// What the online backup called `id` holds of a library, once it was
+    /// backed up but for the files at the places `lacking`: the photos all
+    /// the files of which are there.
+    pub fn online(library: &Library, id: &str, lacking: &BTreeSet<String>) -> Result<DriveSeen> {
+        Ok(DriveSeen {
+            disk: Disk {
+                id: id.to_string(),
+                kind: DiskKind::Online,
+            },
+            // It has no end, and its photos cannot be opened there.
+            room: Room::default(),
+            photos: library.photos_seen_but(lacking)?,
+        })
+    }
+
     /// As it is written on the computer: the kind of disk, its room and its
     /// name, then a line for each photo.
     pub fn to_text(&self) -> String {
@@ -75,6 +90,7 @@ impl DriveSeen {
             DiskKind::Internal => "internal",
             DiskKind::External => "external",
             DiskKind::Network => "network",
+            DiskKind::Online => "online",
         };
         let Room {
             total,
@@ -96,6 +112,7 @@ impl DriveSeen {
             "internal" => DiskKind::Internal,
             "external" => DiskKind::External,
             "network" => DiskKind::Network,
+            "online" => DiskKind::Online,
             _ => return None,
         };
         let mut bytes = || first.next()?.parse().ok();
@@ -245,8 +262,14 @@ pub struct Counts {
 impl Library {
     /// The photos of the drive, to be remembered.
     pub fn photos_seen(&self) -> Result<Vec<Seen>> {
+        self.photos_seen_but(&BTreeSet::new())
+    }
+
+    /// The same, but the photos one of the files of which is at a place of
+    /// `left_out`.
+    fn photos_seen_but(&self, left_out: &BTreeSet<String>) -> Result<Vec<Seen>> {
         Ok(self
-            .one_file_of_each_photo()?
+            .one_file_of_each_photo(left_out)?
             .into_iter()
             .filter_map(|(sha256, taken_at)| {
                 Some(Seen {

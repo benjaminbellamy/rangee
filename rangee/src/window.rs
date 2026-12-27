@@ -62,6 +62,7 @@ use crate::message::{
     Compared, Decision, FolderView, Message, QueueAsk, Tick, Waiting, WorkAsk, post,
 };
 use crate::navigation::History;
+use crate::online_backup;
 use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
 use crate::pixelfed;
@@ -382,6 +383,7 @@ button.card-press:hover { background-color: alpha(currentColor, 0.04); }
 .card.source { border-top: 6px solid @blue_3; }
 .card.away { border-top: 6px solid alpha(currentColor, 0.15); }
 .card.publishing { border-top: 6px solid @green_4; }
+.card.online-backup { border-top: 6px solid @purple_3; }
 .card.trash { border-top: 6px solid @dark_2; }
 /* As a photo marked for the trash is shown among the others. */
 .card.trash .home-tile:not(.empty) { outline: 3px dashed @error_bg_color; outline-offset: -3px; }
@@ -756,6 +758,7 @@ fn drive_icon(kind: DiskKind) -> &'static str {
         DiskKind::Internal => "computer-symbolic",
         DiskKind::External => "drive-harddisk-symbolic",
         DiskKind::Network => "rangee-network-drive-symbolic",
+        DiskKind::Online => "rangee-online-backup-symbolic",
     }
 }
 
@@ -765,6 +768,7 @@ fn drive_title(kind: DiskKind) -> String {
         DiskKind::Internal => tr("This computer"),
         DiskKind::External => tr("External disk"),
         DiskKind::Network => tr("NAS"),
+        DiskKind::Online => tr("Online backup"),
     }
 }
 
@@ -774,6 +778,7 @@ fn away_hint(kind: DiskKind) -> String {
         DiskKind::Internal => tr("This folder is not there any more."),
         DiskKind::External => tr("Plug in this disk to see its photos."),
         DiskKind::Network => tr("Connect this NAS to see its photos."),
+        DiskKind::Online => tr("Its photos can be seen once they are restored."),
     }
 }
 
@@ -2754,6 +2759,12 @@ pub struct Ui {
     immich_note: gtk::Label,
     /// Where a key of Immich is typed in the settings.
     immich_key: gtk::PasswordEntry,
+    backup: online_backup::Setup,
+    /// How many photos of the active drive the online backup lacks, once
+    /// known.
+    to_back_up: Cell<Option<usize>>,
+    /// A backup is running: one at a time.
+    backing_up: Cell<bool>,
     forget_immich_key: gtk::Button,
     faces_page: crate::faces_page::FacesPage,
     people_page: crate::faces_page::PeoplePage,
@@ -4818,6 +4829,18 @@ fn to_bring_lines(new: usize, changed: usize) -> Vec<String> {
     lines
 }
 
+/// How the online backup stands, under its title.
+fn backup_state(ready: bool, running: bool, lacking: Option<usize>) -> String {
+    match lacking {
+        _ if !ready => tr("Not set up yet"),
+        _ if running => tr("Being sent…"),
+        None => tr("Nothing sent yet"),
+        Some(0) => tr("Holds all your photos"),
+        Some(count) => ngettext("{} photo to send", "{} photos to send", count as u32)
+            .replace("{}", &count.to_string()),
+    }
+}
+
 /// The state of a drive, under its title.
 fn drive_status(kind: DiskKind, active: bool, connected: bool, synced: bool) -> String {
     if active {
@@ -4826,7 +4849,7 @@ fn drive_status(kind: DiskKind, active: bool, connected: bool, synced: bool) -> 
         match kind {
             DiskKind::Internal => tr("Not found"),
             DiskKind::External => tr("Not plugged in"),
-            DiskKind::Network => tr("Not connected"),
+            DiskKind::Network | DiskKind::Online => tr("Not connected"),
         }
     } else if synced {
         tr("Synced copy")
@@ -8407,19 +8430,87 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         setting_line(&table, &left_label(&name, None), &later_button(&action));
     }
     // What is planned has its place already, for the whole to be seen.
-    let table = tab("backup", tr("Backup"));
+    let table = tab(online_backup::TAB, tr("S3 Backup"));
+    let backup = online_backup::Setup::new(&sender, &settings);
     table.heading(&tr("Encrypted backup online"));
-    for (name, action) in [
-        (tr("S3-compatible storage, such as OVH"), tr("Connect")),
-        (
-            tr("Passphrase, without which nothing can be read"),
-            tr("Choose"),
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "rangée sends a copy of all your photos, and of what you say of them, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too.",
+        )),
+    );
+    table.heading(&tr("The storage"));
+    setting_line(&table, &left_label(&tr("Address"), None), &backup.address);
+    setting_line(
+        &table,
+        &left_label(&tr("Name of the container"), None),
+        &backup.bucket,
+    );
+    setting_line(
+        &table,
+        &left_label(
+            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
+            None,
         ),
-        (tr("Back up now"), tr("Start")),
-        (tr("Restore all, or some albums"), tr("Restore")),
-    ] {
-        setting_line(&table, &left_label(&name, None), &later_button(&action));
+        &backup.keys,
+    );
+    setting_span(&table, &backup.said_of_keys);
+    table.heading(&tr("The passphrase"));
+    setting_line(
+        &table,
+        &left_label(
+            &tr("You choose it and type it twice, or have it generated. It locks the backup"),
+            None,
+        ),
+        &backup.passphrase,
+    );
+    setting_span(&table, &backup.said_of_passphrase);
+    let warning = left_label(
+        &tr(
+            "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it.",
+        ),
+        Some("warning"),
+    );
+    warning.set_max_width_chars(80);
+    setting_span(&table, &warning);
+    table.heading(&tr("The backup"));
+    setting_line(
+        &table,
+        &left_label(
+            &tr(
+                "Send what the backup does not hold yet. You can stop it: the next one goes on from there",
+            ),
+            None,
+        ),
+        &backup.back_up,
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Restore all, or some albums"), None),
+        &later_button(&tr("Restore")),
+    );
+    setting_line(
+        &table,
+        &left_label(
+            &tr("Forget the keys and the passphrase on this computer. The backup stays online"),
+            None,
+        ),
+        &backup.forget,
+    );
+    table.heading(&tr("At OVH"));
+    for step in online_backup::steps() {
+        let step = left_label(&step, None);
+        step.set_max_width_chars(80);
+        setting_span(&table, &step);
     }
+    let guide = text_button(&sender, tr("Open the guide of OVH"), || {
+        Message::OpenLink(online_backup::GUIDE.to_string())
+    });
+    guide.set_tooltip_text(Some(&tr(
+        "Read these steps in the documentation of OVH, in your browser",
+    )));
+    guide.set_halign(gtk::Align::Start);
+    setting_span(&table, &guide);
     let table = tab("scripts", tr("Scripts"));
     table.heading(&tr("Automation"));
     setting_line(
@@ -9032,6 +9123,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         to_post: RefCell::default(),
         immich_note,
         immich_key,
+        backup,
+        to_back_up: Cell::new(None),
+        backing_up: Cell::new(false),
         forget_immich_key,
         faces_page,
         people_page,
@@ -10652,6 +10746,67 @@ impl Ui {
                 let (address, _) = self.settings.pixelfed_account();
                 self.keep_pixelfed_account(&address, "");
             }
+            Message::BackupPlaceChanged { address, bucket } => {
+                if let Err(error) = self.settings.set_backup_place(&address, &bucket) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.backup.say_of_keys("");
+                self.backup.show(&self.settings);
+                self.tally_wanted.set(true);
+            }
+            Message::BackupKeysTyped { key_id, secret } => {
+                self.backup.say_of_keys(&tr("Asking the storage…"));
+                tasks::spawn_keep_backup_keys(
+                    self.sender.clone(),
+                    self.settings.backup_place(),
+                    key_id,
+                    secret,
+                );
+            }
+            Message::TestBackup => {
+                if self.backup_place_given() {
+                    self.backup.say_of_keys(&tr("Asking the storage…"));
+                    tasks::spawn_test_backup(self.sender.clone(), self.settings.backup_place());
+                }
+            }
+            Message::BackupPassphraseTyped(passphrase) => {
+                if self.backup_place_given() {
+                    self.backup.say_of_passphrase(&tr("Asking the storage…"));
+                    tasks::spawn_keep_passphrase(
+                        self.sender.clone(),
+                        self.settings.backup_place(),
+                        passphrase,
+                    );
+                }
+            }
+            Message::BackupKeysSaved(saved) => {
+                self.backup_kept(self.settings.set_backup_keys_saved(saved));
+            }
+            Message::BackupPassphraseSaved(saved) => {
+                self.backup_kept(self.settings.set_backup_passphrase_saved(saved));
+            }
+            Message::BackupKeysSaid(said) => self.backup.say_of_keys(&said),
+            Message::BackupPassphraseSaid(said) => self.backup.say_of_passphrase(&said),
+            Message::ForgetBackup => tasks::spawn_forget_backup(self.sender.clone()),
+            Message::BackUp => self.back_up(),
+            Message::ShowBackupSettings => {
+                self.handle(Message::Go(Place::Settings));
+                self.settings_tabs
+                    .set_visible_child_name(online_backup::TAB);
+            }
+            Message::BackedUp(whole) => {
+                self.backing_up.set(false);
+                if let Some((library, when)) = whole
+                    && let Err(error) = self.settings.set_last_backup(&library, &when)
+                {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                // The 3-2-1 rule is counted again.
+                self.tally_wanted.set(true);
+                if *self.state.borrow().history.current() == Place::Home {
+                    self.fill_home();
+                }
+            }
             Message::ImmichAddressChanged(address) => {
                 let before = self.settings.immich_address();
                 if address != before {
@@ -11759,10 +11914,16 @@ impl Ui {
                 question,
                 tally,
                 counts,
+                to_back_up,
             } => {
                 if question == self.tally_question.get() {
                     self.dashboard.show(&tally, counts.as_ref());
                     self.tally.replace(Some(tally));
+                    if self.to_back_up.replace(to_back_up) != to_back_up
+                        && *self.state.borrow().history.current() == Place::Home
+                    {
+                        self.fill_home();
+                    }
                 }
             }
             Message::WaitingSeen { question, waiting } => {
@@ -13027,6 +13188,57 @@ impl Ui {
         let (task, cancel) = self.add_task(&title, None, false);
         let (address, _) = self.settings.pixelfed_account();
         tasks::spawn_post(self.sender.clone(), task, root, address, to_post, cancel);
+    }
+
+    /// Whether the address and the name of the container were typed; what is
+    /// lacking is asked for otherwise.
+    fn backup_place_given(&self) -> bool {
+        let (address, bucket) = self.settings.backup_place();
+        let given = !address.is_empty() && !bucket.is_empty();
+        if !given {
+            self.backup
+                .say_of_keys(&tr("Type the address and the name of the container first."));
+        }
+        given
+    }
+
+    /// Shows what the keyring holds from now on.
+    fn backup_kept(&self, saved: Result<(), glib::Error>) {
+        if let Err(error) = saved {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
+        self.backup.show(&self.settings);
+    }
+
+    /// Sends to the backup what it lacks of the active drive, as a task; the
+    /// settings open when it is not set up.
+    fn back_up(self: &Rc<Self>) {
+        if !online_backup::is_ready(&self.settings) {
+            self.handle(Message::ShowBackupSettings);
+            return;
+        }
+        let Some(root) = self.library_root() else {
+            self.say(&tr(
+                "Select the working drive first: it is what is backed up.",
+            ));
+            return;
+        };
+        if self.backing_up.replace(true) {
+            self.say(&tr(
+                "A backup is running already: see the Tasks, where that can be stopped",
+            ));
+            return;
+        }
+        let title = format!("{} — {}", tr("Online backup"), folder_name(&root));
+        let (task, cancel) = self.add_task(&title, None, true);
+        self.log_line(&title);
+        tasks::spawn_backup(
+            self.sender.clone(),
+            task,
+            root,
+            self.settings.backup_place(),
+            cancel,
+        );
     }
 
     fn say_of_immich(&self, said: &str) {
@@ -15584,7 +15796,7 @@ impl Ui {
                     tr("See the album you last opened on this drive"),
                 ));
                 buttons.push(("rangee-import-card-symbolic", tr("Import to working drive")));
-                planned.push(tr("Back up online"));
+                menu.push((tr("Back up now"), |_| Message::BackUp));
             } else if connected {
                 if synced {
                     menu.push((tr("Sync"), Message::SyncCopy));
@@ -15824,6 +16036,13 @@ impl Ui {
             }
             shown.push(HomeCard { root, slot, card });
         }
+        let (address, bucket) = self.settings.backup_place();
+        let backup = (!address.is_empty() && !bucket.is_empty()).then_some((address, bucket));
+        if let Some((address, bucket)) = &backup {
+            let card = self.backup_card(address, bucket, active_library);
+            fall(card.upcast_ref(), Path::new("online-backup"));
+            wall.insert(&card, -1);
+        }
         // A place photos are published to is no drive, and is listed after
         // them once it is set up.
         let immich = self.settings.immich_address();
@@ -15860,11 +16079,7 @@ impl Ui {
         coming.set_child_spacing(8);
         coming.set_line_spacing(6);
         coming.set_halign(gtk::Align::Center);
-        for label in [
-            tr("Encrypted backup online"),
-            tr("Browse the backup"),
-            tr("Wikimedia Commons"),
-        ] {
+        for label in [tr("Browse the backup"), tr("Wikimedia Commons")] {
             coming.append(&later_button(&label));
         }
         self.home.append(&coming);
@@ -15890,6 +16105,7 @@ impl Ui {
                 self.sender.clone(),
                 counted,
                 open.clone(),
+                backup.map(|(address, bucket)| online_backup::name_of(&address, &bucket)),
                 self.place_language(),
                 question,
             );
@@ -16158,6 +16374,83 @@ impl Ui {
             },
         );
         Some(card)
+    }
+
+    /// The card of the encrypted backup online: where it is, when it was last
+    /// done, and how many photos of the active drive it lacks.
+    fn backup_card(&self, address: &str, bucket: &str, library: Option<&str>) -> gtk::Overlay {
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        words.set_margin_top(CARD_PADDING);
+        words.set_margin_start(CARD_PADDING);
+        words.set_margin_end(CARD_PADDING);
+        words.append(&card_line(&tr("Online backup"), Some("heading")));
+        let ready = online_backup::is_ready(&self.settings);
+        let state = card_line(
+            &backup_state(ready, self.backing_up.get(), self.to_back_up.get()),
+            None,
+        );
+        state.set_margin_bottom(6);
+        words.append(&state);
+        let icon = "rangee-online-backup-symbolic";
+        words.append(&away_tiles(
+            icon,
+            &tr("Encrypted: only your passphrase opens it."),
+        ));
+        let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        name.set_margin_top(6);
+        name.set_margin_bottom(8);
+        let picture = gtk::Image::from_icon_name(icon);
+        picture.set_pixel_size(DRIVE_ICON_SIZE);
+        name.append(&picture);
+        let identity = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        identity.set_valign(gtk::Align::Center);
+        identity.append(&card_line(bucket, Some("heading")));
+        let path = card_line(address, Some("caption"));
+        path.add_css_class("dim-label");
+        identity.append(&path);
+        name.append(&identity);
+        words.append(&name);
+        // Of another library, it says nothing of this one.
+        let last = self
+            .settings
+            .last_backup()
+            .filter(|(of, _)| Some(of.as_str()) == library)
+            .and_then(|(_, when)| local_time(&when));
+        if let Some(when) = last {
+            words.append(&card_line(&format!("{} {when}", tr("Last backup:")), None));
+        }
+        let whole = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        whole.add_css_class("card");
+        whole.add_css_class("online-backup");
+        whole.append(&words);
+        let card = gtk::Overlay::new();
+        card.set_child(Some(&whole));
+        let (label, tooltip) = if ready {
+            (
+                tr("Back up now"),
+                tr("Send online what the backup does not hold yet, encrypted"),
+            )
+        } else {
+            (
+                tr("Finish setting up"),
+                tr("Open the settings of the backup, where what is lacking is typed"),
+            )
+        };
+        self.offer(
+            &card,
+            &whole,
+            Path::new(""),
+            CardOffer {
+                menu: vec![
+                    (label, |_| Message::BackUp),
+                    (tr("Settings"), |_| Message::ShowBackupSettings),
+                ],
+                buttons: vec![(icon, tooltip)],
+                elsewhere: None,
+                planned: vec![tr("Restore")],
+            },
+        );
+        card
     }
 
     /// The card of a place photos are published to, laid out as the card
@@ -21491,6 +21784,16 @@ mod tests {
         assert_eq!(proposed_hashtags(&two, "en"), ["#BlackAndWhite"]);
         let belt = [said("", "", &["belt", "Ada B."])];
         assert_eq!(proposed_hashtags(&belt, "fr"), ["#ceinture"]);
+    }
+
+    #[test]
+    fn the_online_backup_says_what_is_left_to_send() {
+        assert_eq!(backup_state(false, false, Some(3)), "Not set up yet");
+        assert_eq!(backup_state(true, true, Some(3)), "Being sent…");
+        assert_eq!(backup_state(true, false, None), "Nothing sent yet");
+        assert_eq!(backup_state(true, false, Some(0)), "Holds all your photos");
+        assert_eq!(backup_state(true, false, Some(1)), "1 photo to send");
+        assert_eq!(backup_state(true, false, Some(3)), "3 photos to send");
     }
 
     #[test]

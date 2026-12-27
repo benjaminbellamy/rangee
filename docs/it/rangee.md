@@ -10,6 +10,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Scegliere l'unità di lavoro](#scegliere-lunità-di-lavoro)
 - [Copie dell'unità di lavoro](#copie-dellunità-di-lavoro)
 - [Portare le foto di un viaggio sull'unità principale](#portare-le-foto-di-un-viaggio-sullunità-principale)
+- [Fare il backup online](#fare-il-backup-online)
 - [Importare](#importare)
 - [Le attività, e uscire mentre sono in corso](#le-attività-e-uscire-mentre-sono-in-corso)
 - [Sfogliare](#sfogliare)
@@ -38,11 +39,11 @@ rangée è pensato per sostituire i servizi di foto online con qualcosa di tuo: 
 programma che importa, ordina, condivide e salva, e che funziona sul tuo
 computer, senza account e senza abbonamento.
 
-La condivisione di un album tramite un link, e il backup, sono previsti su
-uno spazio compatibile S3 che affitti o gestisci tu; nessuno dei due è
-ancora fatto. Con l'unità di lavoro, un secondo disco o un NAS, e quello
-spazio altrove, le tue foto seguiranno la [regola 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre copie, su due
-tipi di supporto, una delle quali fuori casa.
+Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu;
+la condivisione di un album tramite un link, con lo stesso spazio, è
+prevista. Con l'unità di lavoro, un secondo disco o un NAS, e quello spazio
+altrove, le tue foto seguono la [regola 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre copie, su due tipi di supporto,
+una delle quali fuori casa.
 
 rangée prende le foto da una scheda di memoria, da un telefono o da una
 fotocamera, le mette su un'unità dell'utente, dimostra che ogni copia è
@@ -156,6 +157,9 @@ Premine uno per saperne di più.
   quanto tempo, dall'ultima foto che la segue alla tua ultima foto, o quante
   sono se è meno di un giorno. Due cartelle della stessa unità contano come
   una sola copia, e un luogo di condivisione non è una copia.
+- Il backup cifrato online conta come una copia conservata altrove, su un
+  tipo di disco a sé. Le foto non ancora inviate fanno diventare gialla la
+  regola.
 - rangée non può sapere dove è conservata un'unità. Per dirlo, spunta
   **Conservata altrove** nel menu **Altro** della sua scheda.
 - **Foto** conta le foto dell'unità di lavoro attiva; poi quelle
@@ -305,6 +309,54 @@ collegata e attiva: lì le foto vengono prima controllate.
 
 La scheda dell'unità del portatile dice quante delle sue foto non sono
 sull'unità attiva.
+
+## Fare il backup online
+
+rangée può inviare una copia di tutte le foto, e di ciò che se ne dice, a
+uno spazio online in affitto. Tutto viene cifrato sul computer prima di
+partire. L'azienda che lo conserva non vede né le foto né i loro nomi; vede
+quanti file ci sono, la loro dimensione e quando arrivano.
+
+Il ripristino da rangée non è ancora realizzato, e il backup è stato provato
+solo su un server fittizio. Fino ad allora, non considerarlo l'unica copia.
+
+### Configurare il backup
+
+Aprire le impostazioni, sotto Backup S3. I passi da seguire su OVH sono
+scritti lì; va bene anche qualsiasi altro spazio compatibile S3. Poi:
+
+1. Scrivere l'indirizzo dello spazio online e il nome del contenitore, che
+   altri chiamano bucket. Un contenitore ha il backup di una sola raccolta
+   di foto.
+2. Scrivere le due chiavi e premere **Salva**. rangée chiede allo spazio
+   online se funzionano, e dice che cosa non va se non è così. **Prova** lo
+   chiede di nuovo.
+3. Scegliere una passphrase di 12 caratteri o più, scriverla due volte e
+   premere **Salva**. Oppure premere **Genera**: rangée estrae a caso sei
+   parole inglesi e le mostra finché non si lascia la pagina.
+
+Scrivere la passphrase su carta e conservarla lontano dal computer. Nessuno
+può aprire il backup senza di essa, nemmeno chi l'ha scelta, e niente può
+sostituirla.
+
+Le chiavi e la passphrase sono conservate nel portachiavi del computer, mai
+sull'unità. **Dimentica** le toglie da lì; il backup resta online.
+
+### Inviare le foto
+
+Premere **Esegui il backup ora**, nella pagina iniziale o nelle
+impostazioni. Viene inviato solo ciò che il backup non ha ancora. Le
+Attività mostrano quanti file e quale quantità sono stati inviati, e il
+tempo rimanente. Si può interrompere in qualsiasi momento: il backup
+successivo riprende da lì. Un file che non è stato possibile inviare è
+indicato nel Registro, e viene inviato la volta dopo.
+
+La scheda **Backup online** dice quante foto restano da inviare e quando è
+stato fatto l'ultimo backup. rangée non fa mai il backup da solo: premere il
+pulsante dopo ogni importazione.
+
+Di una copia che ha solo una parte degli album non si può fare il backup:
+lavorare sull'unità che li ha tutti.
 
 ## Importare
 
@@ -1220,6 +1272,8 @@ rangée funziona senza rete, con queste eccezioni:
   tasselli di OpenStreetMap, che viene così a sapere quali zone vengono
   guardate.
 - **La condivisione**, quando la si chiede.
+- **Il backup**, quando lo si chiede: tutto viene cifrato prima di essere
+  inviato.
 - **La descrizione**, solo se come indirizzo di Ollama si indica un altro
   computer: le foto vengono allora inviate lì, ridotte.
 
@@ -1248,7 +1302,9 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   degli obiettivi anamorfici.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
   Pixelfed.
-- **Backup** e **Script**: previsti, mostrati in grigio.
+- **Backup S3**: dove va il backup cifrato, le sue chiavi e la sua
+  passphrase.
+- **Script**: previsti, mostrati in grigio.
 - **IA**: che cosa può fare l'IA; l'indirizzo di Ollama, i suoi due modelli,
   la lingua delle didascalie e la temperatura.
 
@@ -1294,6 +1350,6 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
-- Un backup cifrato su uno spazio di archiviazione online.
+- Il ripristino del backup cifrato, e la consultazione di ciò che contiene.
 - La condivisione su Wikimedia Commons, e un album dietro un collegamento.
 - Gli script, e la possibilità di far guidare rangée da un assistente.

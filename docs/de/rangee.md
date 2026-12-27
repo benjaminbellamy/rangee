@@ -10,6 +10,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Das Arbeitslaufwerk wählen](#das-arbeitslaufwerk-wählen)
 - [Kopien des Arbeitslaufwerks](#kopien-des-arbeitslaufwerks)
 - [Die Fotos einer Reise auf das Hauptlaufwerk holen](#die-fotos-einer-reise-auf-das-hauptlaufwerk-holen)
+- [Online sichern](#online-sichern)
 - [Importieren](#importieren)
 - [Aufgaben, und Beenden, während sie laufen](#aufgaben-und-beenden-während-sie-laufen)
 - [Fotos durchsehen](#fotos-durchsehen)
@@ -38,10 +39,10 @@ rangée soll Online-Fotodienste durch etwas ersetzen, das Ihnen gehört: ein
 einziges Programm, das importiert, sortiert, teilt und sichert und auf Ihrem
 eigenen Rechner läuft, ohne Konto und ohne Abonnement.
 
-Das Teilen eines Albums per Link und das Backup sind auf S3-kompatiblem
-Speicher geplant, den Sie mieten oder selbst betreiben; beides ist noch
-nicht gebaut. Mit dem Arbeitslaufwerk, einer zweiten Platte oder einem NAS
-und diesem Speicher anderswo folgen Ihre Fotos dann der [3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
+Die verschlüsselte Sicherung geht an S3-kompatiblen Speicher, den Sie mieten
+oder selbst betreiben; das Teilen eines Albums per Link über denselben
+Speicher ist geplant. Mit dem Arbeitslaufwerk, einer zweiten Platte oder
+einem NAS und diesem Speicher anderswo folgen Ihre Fotos der [3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
 Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
 
 rangée holt die Fotos von einer Speicherkarte, einem Telefon oder einer
@@ -166,6 +167,9 @@ Drücken Sie auf eine, um mehr zu erfahren.
   Ihrem letzten Foto, oder wie viele es sind, wenn es weniger als ein Tag
   ist. Zwei Ordner desselben Laufwerks zählen als eine Kopie, und ein Ort
   zum Teilen ist keine.
+- Die verschlüsselte Online-Sicherung zählt als Kopie an einem anderen Ort,
+  auf einer eigenen Art von Laufwerk. Noch nicht gesendete Fotos machen die
+  Regel gelb.
 - rangée kann nicht wissen, wo ein Laufwerk aufbewahrt wird. Um es
   anzugeben, setzen Sie im Menü **Mehr** seiner Karte das Häkchen bei **An
   einem anderen Ort**.
@@ -321,6 +325,58 @@ und aktiv sein: Dort werden die Fotos zuerst geprüft.
 
 Die Karte des Laptop-Laufwerks sagt, wie viele seiner Fotos nicht auf dem
 aktiven Laufwerk sind.
+
+## Online sichern
+
+rangée kann eine Kopie aller Ihrer Fotos und dessen, was Sie über sie sagen,
+an einen Speicher senden, den Sie mieten. Alles wird auf Ihrem Rechner
+verschlüsselt, bevor es ihn verlässt. Die Firma, die es aufbewahrt, sieht
+weder Ihre Fotos noch deren Namen; sie sieht, wie viele Dateien es sind, wie
+groß sie sind und wann sie ankommen.
+
+Das Wiederherstellen aus rangée ist noch nicht gebaut, und die Sicherung
+wurde nur an einem Ersatzserver erprobt. Verlassen Sie sich bis dahin nicht
+auf sie als einzige Kopie.
+
+### Die Sicherung einrichten
+
+Öffnen Sie die Einstellungen, unter S3-Sicherung. Die Schritte bei OVH
+stehen dort; jeder andere S3-kompatible Speicher geht auch. Dann:
+
+1. Geben Sie die Adresse des Speichers und den Namen des Containers ein, den
+   andere Bucket nennen. Ein Container enthält die Sicherung einer einzigen
+   Fotosammlung.
+2. Geben Sie die beiden Schlüssel ein und drücken Sie **Speichern**. rangée
+   fragt den Speicher, ob sie gehen, und sagt, was nicht stimmt. **Testen**
+   fragt noch einmal.
+3. Wählen Sie eine Passphrase mit 12 Zeichen oder mehr, geben Sie sie
+   zweimal ein und drücken Sie **Speichern**. Oder drücken Sie **Erzeugen**:
+   rangée zieht sechs englische Wörter zufällig und zeigt sie, bis Sie die
+   Seite verlassen.
+
+Schreiben Sie die Passphrase auf Papier und bewahren Sie sie getrennt vom
+Rechner auf. Niemand kann die Sicherung ohne sie öffnen, auch Sie nicht, und
+nichts kann sie ersetzen.
+
+Die Schlüssel und die Passphrase liegen im Schlüsselbund des Rechners, nie
+auf dem Laufwerk. **Vergessen** nimmt sie heraus; die Sicherung bleibt
+online.
+
+### Die Fotos senden
+
+Drücken Sie **Jetzt sichern**, auf der Startseite oder in den Einstellungen.
+Gesendet wird nur, was die Sicherung noch nicht enthält. Die Aufgaben
+zeigen, wie viele Dateien und welche Menge gesendet sind, und die
+verbleibende Zeit. Sie können jederzeit anhalten: Die nächste Sicherung
+macht dort weiter. Eine Datei, die nicht gesendet werden konnte, steht im
+Protokoll und wird beim nächsten Mal gesendet.
+
+Die Karte **Online-Sicherung** sagt, wie viele Fotos noch zu senden sind und
+wann zuletzt gesichert wurde. rangée sichert nie von selbst: Drücken Sie die
+Schaltfläche nach jedem Import.
+
+Eine Kopie, die nur einen Teil der Alben enthält, lässt sich nicht sichern:
+Arbeiten Sie auf dem Laufwerk, das alle enthält.
 
 ## Importieren
 
@@ -1263,6 +1319,8 @@ rangée arbeitet ohne Netzwerk, mit diesen Ausnahmen:
   OpenStreetMap heruntergeladen, der so erfährt, welche Gebiete angesehen
   werden.
 - **Teilen**, wenn Sie es verlangen.
+- **Die Sicherung**, wenn Sie sie verlangen: Alles wird vor dem Senden
+  verschlüsselt.
 - **Beschreiben**, nur wenn Sie als Adresse von Ollama einen anderen
   Rechner eintragen: Die Fotos werden dann verkleinert dorthin gesendet.
 
@@ -1291,7 +1349,9 @@ zeichnen.
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
   die Tabelle der anamorphotischen Objektive.
 - **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
-- **Sicherung** und **Skripte**: geplant, grau dargestellt.
+- **S3-Sicherung**: wohin die verschlüsselte Sicherung geht, ihre Schlüssel
+  und ihre Passphrase.
+- **Skripte**: geplant, grau dargestellt.
 - **KI**: was KI darf; die Adresse von Ollama, seine zwei Modelle, die
   Sprache der Bildunterschriften und die Temperatur.
 
@@ -1340,7 +1400,8 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
-- Eine verschlüsselte Sicherung in einem Online-Speicher.
+- Das Wiederherstellen der verschlüsselten Sicherung, und das Ansehen ihres
+  Inhalts.
 - Teilen auf Wikimedia Commons sowie ein Album hinter einem Link.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu
   lassen.

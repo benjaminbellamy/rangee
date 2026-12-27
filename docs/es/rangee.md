@@ -10,6 +10,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Elegir la unidad de trabajo](#elegir-la-unidad-de-trabajo)
 - [Copias de la unidad de trabajo](#copias-de-la-unidad-de-trabajo)
 - [Traer las fotos de un viaje a la unidad principal](#traer-las-fotos-de-un-viaje-a-la-unidad-principal)
+- [Hacer la copia de seguridad en línea](#hacer-la-copia-de-seguridad-en-línea)
 - [Importar](#importar)
 - [Las tareas, y salir mientras están en curso](#las-tareas-y-salir-mientras-están-en-curso)
 - [Explorar](#explorar)
@@ -38,12 +39,11 @@ rangée está pensado para sustituir a los servicios de fotos en línea por algo
 solo programa que importa, clasifica, comparte y respalda, y que funciona en
 tu propio ordenador, sin cuenta ni suscripción.
 
-Compartir un álbum mediante un enlace, y la copia de seguridad, están
-previstos sobre un almacenamiento compatible con S3 que alquilas o gestionas
-tú; ninguno de los dos está hecho todavía. Con la unidad de trabajo, un
-segundo disco o un NAS, y ese almacenamiento en otro lugar, tus fotos
-seguirán la [regla 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias, en dos tipos de soporte, una de ellas
-fuera de casa.
+La copia de seguridad cifrada va a un almacenamiento compatible con S3 que
+alquilas o gestionas tú; compartir un álbum mediante un enlace, con el mismo
+almacenamiento, está previsto. Con la unidad de trabajo, un segundo disco o
+un NAS, y ese almacenamiento en otro lugar, tus fotos siguen la [regla 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres
+copias, en dos tipos de soporte, una de ellas fuera de casa.
 
 rangée saca las fotos de una tarjeta de memoria, un teléfono o una cámara,
 las pone en una unidad tuya, demuestra que cada copia es igual que su
@@ -154,6 +154,9 @@ Pulsa una para saber más.
   cuándo, de la última foto que la sigue a tu última foto, o cuántas son si
   hace menos de un día. Dos carpetas de la misma unidad cuentan como una
   sola copia, y un lugar donde se comparte no es una copia.
+- La copia de seguridad cifrada en línea cuenta como una copia guardada en
+  otro lugar, en un tipo de disco aparte. Las fotos aún sin enviar ponen la
+  regla en amarillo.
 - rangée no puede saber dónde se guarda una unidad. Para decirlo, marca **Se
   guarda en otro lugar** en el menú **Más** de su ficha.
 - **Fotos** cuenta las fotos de la unidad de trabajo activa; después, las
@@ -303,6 +306,57 @@ conectada y activa: allí se comprueban primero las fotos.
 
 La tarjeta de la unidad del portátil dice cuántas de sus fotos no están en
 la unidad activa.
+
+## Hacer la copia de seguridad en línea
+
+rangée puede enviar una copia de todas tus fotos, y de lo que dices de
+ellas, a un almacenamiento que alquilas. Todo se cifra en tu ordenador antes
+de salir. La empresa que lo guarda no ve ni tus fotos ni sus nombres; ve
+cuántos archivos hay, su tamaño y cuándo llegan.
+
+Restaurar desde rangée no está hecho todavía, y la copia de seguridad solo
+se ha probado en un servidor simulado. Hasta entonces, no la tengas como
+única copia.
+
+### Configurar la copia de seguridad
+
+Abre la configuración, en Copia de seguridad S3. Los pasos que hay que
+seguir en OVH están escritos ahí; cualquier otro almacenamiento compatible
+con S3 también sirve. Después:
+
+1. Escribe la dirección del almacenamiento y el nombre del contenedor, que
+   otros llaman bucket. Un contenedor tiene la copia de seguridad de una
+   sola fototeca.
+2. Escribe las dos claves y pulsa **Guardar**. rangée pregunta al
+   almacenamiento si funcionan, y dice qué falla si no. **Probar** lo
+   pregunta de nuevo.
+3. Elige una frase de contraseña de 12 caracteres o más, escríbela dos veces
+   y pulsa **Guardar**. O pulsa **Generar**: rangée saca al azar seis
+   palabras inglesas y las muestra hasta que sales de la página.
+
+Escribe la frase de contraseña en papel y guárdala lejos del ordenador.
+Nadie puede abrir la copia de seguridad sin ella, ni siquiera tú, y nada
+puede sustituirla.
+
+Las claves y la frase de contraseña se guardan en el depósito de claves del
+ordenador, nunca en la unidad. **Olvidar** las quita de ahí; la copia de
+seguridad sigue en línea.
+
+### Enviar las fotos
+
+Pulsa **Hacer copia ahora**, en la página de inicio o en la configuración.
+Solo se envía lo que la copia de seguridad aún no tiene. Las Tareas muestran
+cuántos archivos y qué cantidad se han enviado, y el tiempo que queda.
+Puedes detenerla en cualquier momento: la siguiente sigue desde ahí. Un
+archivo que no se pudo enviar aparece en el Registro, y se envía la próxima
+vez.
+
+La ficha **Copia de seguridad en línea** dice cuántas fotos quedan por
+enviar y cuándo se hizo la última copia. rangée nunca hace la copia por sí
+solo: pulsa el botón después de cada importación.
+
+De una copia que solo tiene una parte de los álbumes no se puede hacer copia
+de seguridad: trabaja en la unidad que los tiene todos.
 
 ## Importar
 
@@ -1215,6 +1269,8 @@ rangée funciona sin red, con estas excepciones:
 - **El mapa.** Las imágenes del mapa se descargan del servidor de teselas
   de OpenStreetMap, que así sabe qué zonas se miran.
 - **Compartir**, cuando lo pides.
+- **La copia de seguridad**, cuando la pides: todo se cifra antes de
+  enviarse.
 - **Describir**, solo si pones como dirección de Ollama la de otro equipo:
   en ese caso las fotos se envían allí, reducidas.
 
@@ -1241,7 +1297,9 @@ nombre a un lugar o dibujar un mapa.
   Importar; cuánto deben parecerse las fotos para ir juntas; la tabla de
   objetivos anamórficos.
 - **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed.
-- **Copia de seguridad** y **Scripts**: previstos, mostrados en gris.
+- **Copia de seguridad S3**: adónde va la copia cifrada, sus claves y su
+  frase de contraseña.
+- **Scripts**: previstos, mostrados en gris.
 - **IA**: qué puede hacer la IA; la dirección de Ollama, sus dos modelos, el
   idioma de los pies de foto y la temperatura.
 
@@ -1288,6 +1346,6 @@ instalado.
 
 Esto está previsto y no está hecho:
 
-- Una copia de seguridad cifrada en un almacenamiento en línea.
+- Restaurar la copia de seguridad cifrada, y ver lo que contiene.
 - Compartir en Wikimedia Commons, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.

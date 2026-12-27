@@ -105,6 +105,12 @@ pub enum Error {
     #[error("backing up: {0}")]
     Backup(String),
 
+    #[error("the bucket holds the backup of another library")]
+    OtherBackup,
+
+    #[error("this copy holds only some of the albums")]
+    PartialCopy,
+
     #[error("this passphrase does not open the backup")]
     WrongPassphrase,
 

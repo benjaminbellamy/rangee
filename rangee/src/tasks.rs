@@ -1,6 +1,6 @@
 //! Long jobs, each on its own thread, reporting to the window through messages.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -11,6 +11,8 @@ use std::time::{Duration, Instant};
 use crate::hold_window::stays_told;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
+use gtk::glib;
+use rangee_core::backup::{Backup, BackupEvent};
 use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
@@ -42,6 +44,7 @@ use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Destination, Files, Service, publish};
 use rangee_core::quality::{Looking, erase, fill, fill_among};
 use rangee_core::queue::Job;
+use rangee_core::s3::{Access, Bucket};
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::tally::{Drive, DriveSeen, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
@@ -49,6 +52,7 @@ use rangee_core::verify::{Problem, verify_album};
 
 use crate::kept;
 use crate::message::{Compared, Message, PostTexts, Waiting, post};
+use crate::online_backup::{self, trouble};
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
     post(sender, Message::Log(summary.clone()));
@@ -1604,6 +1608,241 @@ pub fn spawn_keep_immich_key(sender: Sender<Message>, key: String) {
     });
 }
 
+/// The names the keyring keeps the secrets of the backup under.
+const BACKUP_KEYS: &str = "online-backup";
+const BACKUP_PASSPHRASE: &str = "online-backup-passphrase";
+
+/// A secret of the backup, or why there is none.
+fn backup_secret(service: &str, lacking: &str) -> Result<String, String> {
+    match crate::keyring::key_of(service) {
+        Ok(Some(secret)) => Ok(secret),
+        Ok(None) => Err(lacking.to_string()),
+        Err(error) => Err(format!("{}: {error}", tr("The keyring does not answer"))),
+    }
+}
+
+/// How to reach the storage, with the keys the keyring holds.
+fn backup_access(address: String, bucket: String) -> Result<Access, String> {
+    let lacking = tr("No key of the storage is saved: give both in the settings, under S3 Backup");
+    let kept = backup_secret(BACKUP_KEYS, &lacking)?;
+    // Both are in one entry, a line each.
+    let (key_id, secret) = kept.split_once('\n').ok_or(lacking)?;
+    Ok(Access {
+        address,
+        bucket,
+        key_id: key_id.to_string(),
+        secret: secret.to_string(),
+    })
+}
+
+/// What the storage answers to the keys, in words.
+fn ask_storage(access: &Access) -> String {
+    let bucket = Bucket::new(access);
+    // Whatever there is: the answer tells that the keys may look.
+    match bucket.list("lists/").and_then(|_| bucket.keeps_versions()) {
+        Ok(Some(false)) => format!(
+            "{} {}",
+            tr("The storage accepts the keys."),
+            tr(
+                "But it does not keep versions: turn Versioning on for this container, so that a file deleted by mistake can be brought back.",
+            )
+        ),
+        Ok(_) => tr("The storage accepts the keys."),
+        Err(error) => trouble(&error),
+    }
+}
+
+/// Keeps the keys of the storage in the keyring, then asks the storage
+/// whether it takes them.
+pub fn spawn_keep_backup_keys(
+    sender: Sender<Message>,
+    (address, bucket): (String, String),
+    key_id: String,
+    secret: String,
+) {
+    thread::spawn(move || {
+        let kept = crate::keyring::keep_key(BACKUP_KEYS, &format!("{key_id}\n{secret}"));
+        if let Err(error) = kept {
+            let said = format!("{}: {error}", tr("The keys could not be saved"));
+            return post(&sender, Message::BackupKeysSaid(said));
+        }
+        post(&sender, Message::BackupKeysSaved(true));
+        let saved = tr("The keys are saved in the keyring of this computer.");
+        let said = if address.is_empty() || bucket.is_empty() {
+            saved
+        } else {
+            let access = Access {
+                address,
+                bucket,
+                key_id,
+                secret,
+            };
+            format!("{saved} {}", ask_storage(&access))
+        };
+        post(&sender, Message::BackupKeysSaid(said));
+    });
+}
+
+/// Asks the storage whether it takes the keys that are kept.
+pub fn spawn_test_backup(sender: Sender<Message>, (address, bucket): (String, String)) {
+    thread::spawn(move || {
+        let said = match backup_access(address, bucket) {
+            Ok(access) => ask_storage(&access),
+            Err(why) => why,
+        };
+        post(&sender, Message::BackupKeysSaid(said));
+    });
+}
+
+/// Opens the backup with this passphrase, or begins it, then keeps the
+/// passphrase in the keyring: one that does not open it is not kept.
+pub fn spawn_keep_passphrase(
+    sender: Sender<Message>,
+    (address, bucket): (String, String),
+    passphrase: String,
+) {
+    thread::spawn(move || {
+        let done = backup_access(address, bucket).and_then(|access| {
+            Backup::open_or_start(&access, &passphrase).map_err(|error| trouble(&error))?;
+            crate::keyring::keep_key(BACKUP_PASSPHRASE, &passphrase)
+                .map_err(|error| format!("{}: {error}", tr("The passphrase could not be saved")))
+        });
+        let said = match done {
+            Ok(()) => {
+                post(&sender, Message::BackupPassphraseSaved(true));
+                tr(
+                    "The backup opens with this passphrase. Write it on paper now, if it is not done.",
+                )
+            }
+            Err(why) => why,
+        };
+        post(&sender, Message::BackupPassphraseSaid(said));
+    });
+}
+
+/// Removes the keys and the passphrase from the keyring.
+pub fn spawn_forget_backup(sender: Sender<Message>) {
+    thread::spawn(move || {
+        let forgotten = crate::keyring::keep_key(BACKUP_KEYS, "")
+            .and_then(|()| crate::keyring::keep_key(BACKUP_PASSPHRASE, ""));
+        let said = match forgotten {
+            Ok(()) => {
+                post(&sender, Message::BackupKeysSaved(false));
+                post(&sender, Message::BackupPassphraseSaved(false));
+                tr("The keys and the passphrase are forgotten. The backup itself is still online.")
+            }
+            Err(error) => format!("{}: {error}", tr("The keyring does not answer")),
+        };
+        post(&sender, Message::BackupKeysSaid(said));
+    });
+}
+
+/// Sends to the backup what it lacks of the library at `root`, as a task.
+pub fn spawn_backup(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    (address, bucket): (String, String),
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let name = online_backup::name_of(&address, &bucket);
+        let progress = |fraction: f64, text: String| {
+            let progress = Message::Progress {
+                task,
+                fraction,
+                text,
+            };
+            post(&sender, progress);
+        };
+        progress(0.0, tr("Looking for what is new…"));
+        let when = rangee_core::now_utc();
+        let (mut files, mut bytes) = (0, 0u64);
+        let (mut sent, mut sent_bytes) = (0, 0u64);
+        let mut on_event = |event: BackupEvent| match event {
+            BackupEvent::ToDo {
+                files: all,
+                bytes: size,
+            } => {
+                (files, bytes) = (all, size);
+                (sent, sent_bytes) = (0, 0);
+            }
+            BackupEvent::Bytes(size) => {
+                sent_bytes += size;
+                // What rangée says of the photos goes first, before how much
+                // there is to send is known.
+                if files > 0 {
+                    progress(
+                        (sent_bytes as f64 / bytes.max(1) as f64).min(1.0),
+                        format!(
+                            "{} {sent} / {files}, {} / {}",
+                            tr("Files sent:"),
+                            glib::format_size(sent_bytes),
+                            glib::format_size(bytes)
+                        ),
+                    );
+                }
+            }
+            BackupEvent::Done(_) => sent += 1,
+            BackupEvent::Failed(place, why) => post(
+                &sender,
+                Message::Log(format!("{} {place}: {why}", tr("NOT backed up:"))),
+            ),
+        };
+        let report = backup_access(address, bucket).and_then(|access| {
+            let lacking = tr("No passphrase is saved: give it in the settings, under S3 Backup");
+            let passphrase = backup_secret(BACKUP_PASSPHRASE, &lacking)?;
+            Backup::open_or_start(&access, &passphrase)
+                .and_then(|backup| backup.send_library(&root, &when, &cancel, &mut on_event))
+                .map_err(|error| trouble(&error))
+        });
+        let mut whole = None;
+        let (summary, failed) = match report {
+            Ok(report) => {
+                // Remembered for the 3-2-1 rule, until the next backup.
+                if let Some(lacking) = &report.lacking {
+                    let kept = Library::open_or_create(&root).and_then(|library| {
+                        let seen = DriveSeen::online(&library, &name, lacking)?;
+                        Ok((library.identity().library.clone(), seen))
+                    });
+                    let kept = kept.map_err(|error| error.to_string());
+                    let kept = kept.and_then(|(library, seen)| {
+                        kept::keep_drive(&kept::drives_folder(), &name, &seen)
+                            .map_err(|error| error.to_string())?;
+                        Ok(library)
+                    });
+                    match kept {
+                        Ok(library) if !report.stopped => whole = Some((library, when)),
+                        Ok(_) => {}
+                        Err(error) => post(&sender, Message::Log(format!("{name}: {error}"))),
+                    }
+                }
+                let mut summary = format!(
+                    "{} {} {}",
+                    if report.stopped {
+                        tr("Backup stopped, the next one goes on from there.")
+                    } else {
+                        tr("Backup done.")
+                    },
+                    tr("Files sent:"),
+                    report.files
+                );
+                if !report.failed.is_empty() {
+                    summary = format!(
+                        "{summary}. {} {}",
+                        tr("Files NOT backed up (see the Log):"),
+                        report.failed.len()
+                    );
+                }
+                (summary, !report.failed.is_empty())
+            }
+            Err(why) => (format!("{}: {why}", tr("Backup failed")), true),
+        };
+        post(&sender, Message::BackedUp(whole));
+        finish(&sender, task, summary, failed);
+    });
+}
+
 /// The account of Immich at `address`, with the key the keyring holds.
 fn immich_account(address: &str) -> Result<Immich, String> {
     account_with(address, crate::keyring::key_of(immich::NAME))
@@ -2357,12 +2596,13 @@ pub struct ToCount {
     pub elsewhere: bool,
 }
 
-/// Counts what the drives hold together, from what is remembered of them,
-/// and what the `active` one holds.
+/// Counts what the drives and the backup `online` hold together, from what is
+/// remembered of them, and what the `active` drive holds.
 pub fn spawn_tally(
     sender: Sender<Message>,
     drives: Vec<ToCount>,
     active: Option<PathBuf>,
+    online: Option<String>,
     language: String,
     question: u64,
 ) {
@@ -2383,7 +2623,13 @@ pub fn spawn_tally(
                 Err(error) => tell(&drive.root, error.to_string()),
             }
         }
-        let counted: Vec<Drive> = known
+        let online = online.and_then(|name| {
+            kept::drive(&folder, &name).unwrap_or_else(|error| {
+                tell(Path::new(&name), error.to_string());
+                None
+            })
+        });
+        let mut counted: Vec<Drive> = known
             .iter()
             .map(|(drive, seen)| Drive {
                 seen,
@@ -2392,6 +2638,29 @@ pub fn spawn_tally(
                 elsewhere: drive.elsewhere,
             })
             .collect();
+        counted.extend(online.iter().map(|seen| Drive {
+            seen,
+            active: false,
+            // Its photos can be restored, not looked at.
+            connected: false,
+            elsewhere: true,
+        }));
+        let to_back_up = active
+            .as_ref()
+            .zip(online.as_ref())
+            .and_then(|(root, online)| {
+                let held: HashSet<u64> = online.photos.iter().map(|photo| photo.id).collect();
+                Library::open_or_create(root)
+                    .and_then(|library| library.photos_seen())
+                    .map(|photos| {
+                        photos
+                            .iter()
+                            .filter(|photo| !held.contains(&photo.id))
+                            .count()
+                    })
+                    .map_err(|error| tell(root, error.to_string()))
+                    .ok()
+            });
         let counts = active.as_ref().and_then(|root| {
             Library::open_or_create(root)
                 .and_then(|library| library.counts(&language))
@@ -2404,6 +2673,7 @@ pub fn spawn_tally(
                 question,
                 tally: tally(&counted),
                 counts,
+                to_back_up,
             },
         );
         // After the numbers, which do not wait for them.

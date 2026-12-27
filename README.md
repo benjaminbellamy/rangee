@@ -26,8 +26,8 @@ lets you sort, annotate, find and share them.
 - **Three copies, two kinds of storage, one elsewhere.** The [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule):
   the working drive, a second drive or a NAS holding a readable copy, and
   an encrypted backup on S3-compatible storage that you rent or run
-  yourself. The copy is synced when you ask; the backup is planned, not
-  built yet.
+  yourself. Both are brought up to date when you ask. Restoring the backup
+  from rangée is not built yet.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
   others see them: an Immich server or Pixelfed today; Wikimedia Commons and
   an album behind a link are planned. Such a place holds copies to show,
@@ -120,8 +120,7 @@ What is planned and not built yet, roughly in this order:
 - **Copies of the working drive**: writes grouped for a NAS.
 - **Help with Ollama**: install it from rangée and fetch a model that can
   look at pictures.
-- **Encrypted backup** to S3-compatible storage, with full and partial
-  restore.
+- **Restoring the encrypted backup**, all of it or some albums.
 - **Sharing on Wikimedia Commons**, with the fields Commons asks for.
 - **Sharing an album** by a link, through S3-compatible storage.
 - **Browsing the backup** without restoring it.
@@ -310,7 +309,9 @@ with version 2. The words given to described photos come from
 [Open Images](https://github.com/openimages/dataset) by Google (Apache 2.0,
 annotations [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), their
 translations from [Wikidata](https://www.wikidata.org) (CC0): see
-[rangee-core/keywords](rangee-core/keywords/README.md).
+[rangee-core/keywords](rangee-core/keywords/README.md). The words a passphrase
+is drawn from are the English list of BIP 39, as `age` carries it (MIT or
+Apache 2.0).
 
 The system libraries it uses are under the LGPL (GTK,
 libadwaita, libshumate, libheif, libde265, libgphoto2), BSD (protobuf-c) or in the

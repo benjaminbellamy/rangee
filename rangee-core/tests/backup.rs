@@ -16,11 +16,13 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use common::{card, import_card, jpeg, raf, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
-use rangee_core::backup::{Backup, BackupEvent, List, Report};
+use rangee_core::backup::{Backup, BackupEvent, List, Report, random_passphrase};
+use rangee_core::disk::DiskKind;
 use rangee_core::identity::Identity;
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::library_db::Library;
-use rangee_core::s3::Access;
+use rangee_core::s3::{Access, Bucket};
+use rangee_core::tally::DriveSeen;
 use sha2::{Digest, Sha256};
 
 const AUGUST: &str = "2026:08:12 20:22:40";
@@ -40,6 +42,7 @@ struct Server {
     /// that the server is busy.
     cut: usize,
     busy: usize,
+    versions: bool,
     /// Stops the backup once that many objects are held.
     stop_at: Option<(usize, Arc<AtomicBool>)>,
 }
@@ -102,6 +105,13 @@ impl Server {
                     ),
                 )
             }
+            ("GET", _) if query.contains_key("versioning") => match self.versions {
+                true => ok(
+                    "",
+                    "<VersioningConfiguration><Status>Enabled</Status></VersioningConfiguration>",
+                ),
+                false => ok("", "<VersioningConfiguration/>"),
+            },
             ("GET", _) => {
                 let Some(object) = self.objects.get(key) else {
                     return refusal(404, "NoSuchKey");
@@ -345,6 +355,7 @@ fn a_library_comes_back_the_same_from_the_passphrase_alone() {
         })
         .unwrap();
     assert_eq!((report.failed.len(), report.stopped), (0, false));
+    assert_eq!(report.lacking, Some(BTreeSet::new()));
     // The four files of the albums and the one in the trash.
     assert_eq!(told.0, 5);
     assert_eq!(sent, told.1);
@@ -455,10 +466,10 @@ fn a_backup_is_refused_where_it_would_lose_something() {
     ));
     let other = Library::open_or_create(&dir.path().join("other")).unwrap();
     let refused = backup.send_library(other.root(), SECOND, &never(), &mut |_| {});
-    assert!(refused.unwrap_err().to_string().contains("another library"));
+    assert!(matches!(refused, Err(Error::OtherBackup)));
     KeptAlbums::default().write(library.root()).unwrap();
     let refused = backup.send_library(library.root(), SECOND, &never(), &mut |_| {});
-    assert!(refused.unwrap_err().to_string().contains("only some"));
+    assert!(matches!(refused, Err(Error::PartialCopy)));
     assert_eq!(backup.lists().unwrap().len(), 1);
 
     // Its key gone, no other one is put there.
@@ -488,6 +499,20 @@ fn a_backup_stopped_goes_on_and_what_was_sent_can_be_restored() {
         .unwrap();
     assert!(report.stopped);
     assert_eq!(done, [format!("{LUNCH}/DSCF0009.JPG")]);
+    // What the dashboard counts: a photo is there with all its files.
+    let lacking = report.lacking.unwrap();
+    assert_eq!(lacking.len(), 4);
+    let held = |lacking: &BTreeSet<String>| {
+        let seen = DriveSeen::online(&library, "a bucket", lacking).unwrap();
+        assert_eq!(seen.disk.kind, DiskKind::Online);
+        assert_eq!(DriveSeen::from_text(&seen.to_text()), Some(seen.clone()));
+        seen.photos.len()
+    };
+    assert_eq!(held(&lacking), 1);
+    assert_eq!(held(&BTreeSet::new()), 3);
+    let raw = BTreeSet::from([format!("{SHOOT}/raw/DSCF0001.RAF")]);
+    assert!(lacking.is_superset(&raw));
+    assert_eq!(held(&raw), 2);
 
     let new = dir.path().join("new");
     let report = restore(&backup, None, &new);
@@ -523,6 +548,7 @@ fn a_backup_stopped_before_its_list_is_there_leaves_the_last_one() {
         .send_library(library.root(), FIRST, &cancel, &mut |_| {})
         .unwrap();
     assert!(report.stopped);
+    assert_eq!(report.lacking, None);
     assert!(backup.lists().unwrap().is_empty());
 }
 
@@ -595,6 +621,52 @@ fn a_line_that_fails_a_moment_stops_nothing() {
             .failed
             .is_empty()
     );
+}
+
+#[test]
+fn a_photo_thrown_away_meanwhile_is_told_and_stops_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let root = library.root();
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let report = backup
+        .send_library(root, FIRST, &never(), &mut |event| {
+            if let BackupEvent::ToDo { .. } = event {
+                fs::remove_file(root.join(SHOOT).join("DSCF0002.JPG")).unwrap();
+            }
+        })
+        .unwrap();
+    let gone = format!("{SHOOT}/DSCF0002.JPG");
+    assert_eq!(
+        report.failed,
+        [(gone.clone(), "it is no longer there".to_string())]
+    );
+    assert_eq!(report.lacking, Some(BTreeSet::from([gone])));
+}
+
+#[test]
+fn a_passphrase_drawn_is_six_words_never_the_same() {
+    let list = include_str!("../words/passphrase.txt");
+    let known: BTreeSet<&str> = list.lines().collect();
+    // A power of two, so that no word is drawn more often than another.
+    assert_eq!((list.lines().count(), known.len()), (2048, 2048));
+    let drawn: BTreeSet<String> = (0..50).map(|_| random_passphrase().unwrap()).collect();
+    assert_eq!(drawn.len(), 50);
+    for passphrase in &drawn {
+        let words: Vec<&str> = passphrase.split(' ').collect();
+        assert_eq!(words.len(), 6);
+        assert!(words.iter().all(|word| known.contains(word)));
+    }
+}
+
+#[test]
+fn a_bucket_tells_whether_it_keeps_versions() {
+    let (access, server) = stand_in();
+    let bucket = Bucket::new(&access);
+    assert_eq!(bucket.keeps_versions().unwrap(), Some(false));
+    server.lock().unwrap().versions = true;
+    assert_eq!(bucket.keeps_versions().unwrap(), Some(true));
 }
 
 #[test]

@@ -630,7 +630,7 @@ pub fn rule_details(tally: &Tally) -> String {
         tr("Three copies of each photo, on two kinds of disk, one of them kept somewhere else."),
         lines.join("\n"),
         tr(
-            "Two folders of the same disk count as one copy. To say that a drive is kept somewhere else, press More on its card."
+            "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a drive is kept somewhere else, press More on its card."
         )
     )
 }

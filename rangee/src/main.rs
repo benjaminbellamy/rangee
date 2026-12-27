@@ -22,6 +22,7 @@ mod map;
 mod message;
 mod move_window;
 mod navigation;
+mod online_backup;
 mod opening;
 mod page_info;
 mod pixelfed;

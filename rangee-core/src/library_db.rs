@@ -870,19 +870,51 @@ impl Library {
     /// The checksum of one file of each photo, and when it was taken: the
     /// raw file only stands for a photo that has no other, so that a copy
     /// without the raw files is known as one.
-    pub(crate) fn one_file_of_each_photo(&self) -> Result<Vec<(String, String)>> {
-        self.conn
+    pub(crate) fn one_file_of_each_photo(
+        &self,
+        left_out: &BTreeSet<String>,
+    ) -> Result<Vec<(String, String)>> {
+        let error = || Error::db(&self.db_path);
+        let mut out = HashSet::new();
+        if !left_out.is_empty() {
+            let mut statement = self
+                .conn
+                .prepare(
+                    "SELECT a.path || '/' || f.name, a.id, lower(f.stem)
+                     FROM files f JOIN albums a ON a.id = f.album_id",
+                )
+                .map_err(error())?;
+            let mut rows = statement.query([]).map_err(error())?;
+            while let Some(row) = rows.next().map_err(error())? {
+                let place: String = row.get(0).map_err(error())?;
+                if left_out.contains(&place) {
+                    let photo: (i64, String) =
+                        (row.get(1).map_err(error())?, row.get(2).map_err(error())?);
+                    out.insert(photo);
+                }
+            }
+        }
+        let photos: Vec<((i64, String), String, String)> = self
+            .conn
             .prepare(
                 // Of the columns beside min(), SQLite gives those of its row.
-                "SELECT sha256, taken_at, min((kind = 'raw') || sha256) FROM files
-                 GROUP BY album_id, lower(stem)",
+                "SELECT album_id, lower(stem), sha256, taken_at,
+                        min((kind = 'raw') || sha256)
+                 FROM files GROUP BY album_id, lower(stem)",
             )
             .and_then(|mut statement| {
                 statement
-                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+                    .query_map([], |row| {
+                        Ok(((row.get(0)?, row.get(1)?), row.get(2)?, row.get(3)?))
+                    })
                     .and_then(|rows| rows.collect())
             })
-            .map_err(Error::db(&self.db_path))
+            .map_err(error())?;
+        Ok(photos
+            .into_iter()
+            .filter(|(photo, ..)| !out.contains(photo))
+            .map(|(_, sha256, taken_at)| (sha256, taken_at))
+            .collect())
     }
 
     /// What the files of the photos weigh together.

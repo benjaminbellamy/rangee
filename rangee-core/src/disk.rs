@@ -14,6 +14,8 @@ pub enum DiskKind {
     External,
     /// Of another machine, such as a NAS.
     Network,
+    /// Rented from a provider: an encrypted backup.
+    Online,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

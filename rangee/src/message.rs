@@ -717,6 +717,37 @@ pub enum Message {
     DisconnectPixelfed,
     /// The key is forgotten, or why it is not.
     PixelfedDisconnected(Result<(), String>),
+    /// Where the encrypted backup goes, as typed in the settings.
+    BackupPlaceChanged {
+        address: String,
+        bucket: String,
+    },
+    /// The keys of the storage typed in the settings are to be kept.
+    BackupKeysTyped {
+        key_id: String,
+        secret: String,
+    },
+    /// The passphrase typed in the settings is to open the backup, or begin
+    /// it.
+    BackupPassphraseTyped(String),
+    /// Whether the keyring holds the keys, or the passphrase, as just learnt
+    /// from it.
+    BackupKeysSaved(bool),
+    BackupPassphraseSaved(bool),
+    /// Asks the storage whether it takes the keys that are kept.
+    TestBackup,
+    /// What to say in the settings of the keys, or of the passphrase.
+    BackupKeysSaid(String),
+    BackupPassphraseSaid(String),
+    /// Removes the keys and the passphrase from the keyring.
+    ForgetBackup,
+    /// Sends to the backup what it lacks of the active drive, or opens the
+    /// settings when it is not set up.
+    BackUp,
+    ShowBackupSettings,
+    /// The backup ended; with the library and the time when it holds all of
+    /// it that could be sent.
+    BackedUp(Option<(String, String)>),
     /// Where Immich answers, as typed in the settings.
     ImmichAddressChanged(String),
     /// The key of Immich typed in the settings is to be saved; an empty
@@ -852,6 +883,9 @@ pub enum Message {
         question: u64,
         tally: Tally,
         counts: Option<Counts>,
+        /// How many photos of the active drive the online backup lacks;
+        /// `None` when nothing was sent there from this computer.
+        to_back_up: Option<usize>,
     },
     /// The photos that wait to be thrown away, for the numbers just told;
     /// `None` when they could not be read.

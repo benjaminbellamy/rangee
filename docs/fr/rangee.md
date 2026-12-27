@@ -10,6 +10,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Choisir le disque de travail](#choisir-le-disque-de-travail)
 - [Copies du disque de travail](#copies-du-disque-de-travail)
 - [Rapporter les photos d’un voyage sur le disque principal](#rapporter-les-photos-dun-voyage-sur-le-disque-principal)
+- [Sauvegarder en ligne](#sauvegarder-en-ligne)
 - [Importer](#importer)
 - [Les tâches, et quitter pendant qu’elles
   tournent](#les-tâches-et-quitter-pendant-quelles-tournent)
@@ -41,11 +42,11 @@ rangée est fait pour remplacer les services de photos en ligne par quelque chos
 appartient : un seul programme qui importe, trie, partage et sauvegarde, et
 qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 
-Le partage d’un album par un lien, et la sauvegarde, sont prévus sur un
-stockage compatible S3 que vous louez ou hébergez vous-même ; ni l’un ni
-l’autre n’est encore fait. Avec le disque de travail, un second disque ou un
-NAS, et ce stockage ailleurs, vos photos suivront la [règle 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois
-copies, sur deux sortes de supports, dont une hors de chez vous.
+La sauvegarde chiffrée va sur un stockage compatible S3 que vous louez ou
+hébergez vous-même ; le partage d’un album par un lien, avec le même
+stockage, est prévu. Avec le disque de travail, un second disque ou un NAS,
+et ce stockage ailleurs, vos photos suivent la [règle 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois copies, sur deux
+sortes de supports, dont une hors de chez vous.
 
 rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
 photo, les met sur un disque qui vous appartient, prouve que chaque copie est
@@ -160,6 +161,9 @@ Appuyez sur l’une d’elles pour en savoir plus.
   votre dernière photo, ou combien elles sont quand cela fait moins d’un
   jour. Deux dossiers du même disque comptent pour une seule copie, et un
   lieu de partage n’en est pas une.
+- La sauvegarde chiffrée en ligne compte pour une copie gardée ailleurs, sur
+  une sorte de disque à part. Des photos pas encore envoyées font passer la
+  règle au jaune.
 - rangée ne peut pas savoir où un disque est gardé. Pour le dire, cochez
   **Gardé ailleurs** dans le menu **Plus** de sa carte.
 - **Photos** compte les photos du disque de travail actif ; puis celles qui
@@ -314,6 +318,58 @@ portable, le portable peut être vidé d’un coup. Le disque principal doit
 
 La carte du disque du portable dit combien de ses photos ne sont pas sur le
 disque actif.
+
+## Sauvegarder en ligne
+
+rangée peut envoyer une copie de toutes vos photos, et de ce que vous en
+dites, sur un stockage que vous louez. Tout est chiffré sur votre ordinateur
+avant de partir. L’entreprise qui le garde ne voit ni vos photos ni leurs
+noms ; elle voit combien il y a de fichiers, leur taille et quand ils
+arrivent.
+
+La restauration depuis rangée n’est pas encore faite, et la sauvegarde n’a
+été essayée que sur un serveur factice. D’ici là, n’en faites pas votre
+seule copie.
+
+### Configurer la sauvegarde
+
+Ouvrez les paramètres, sous Sauvegarde S3. Les étapes à suivre chez OVH y
+sont écrites ; tout autre stockage compatible S3 convient aussi. Ensuite :
+
+1. Tapez l’adresse du stockage et le nom du conteneur, que d’autres
+   appellent bucket. Un conteneur contient la sauvegarde d’une seule
+   photothèque.
+2. Tapez les deux clés et appuyez sur **Enregistrer**. rangée demande au
+   stockage si elles marchent, et dit ce qui ne va pas sinon. **Tester** le
+   redemande.
+3. Choisissez une phrase secrète de 12 caractères ou plus, tapez-la deux
+   fois et appuyez sur **Enregistrer**. Ou appuyez sur **Générer** : rangée
+   tire six mots anglais au hasard et les montre jusqu’à ce que vous
+   quittiez la page.
+
+Écrivez la phrase secrète sur papier et gardez-la loin de l’ordinateur.
+Personne ne peut ouvrir la sauvegarde sans elle, pas même vous, et rien ne
+peut la remplacer.
+
+Les clés et la phrase secrète sont gardées dans le trousseau de
+l’ordinateur, jamais sur le disque. **Oublier** les en retire ; la
+sauvegarde reste en ligne.
+
+### Envoyer les photos
+
+Appuyez sur **Sauvegarder maintenant**, sur la page d’accueil ou dans les
+paramètres. Seul ce que la sauvegarde n’a pas encore est envoyé. Les Tâches
+montrent combien de fichiers et quelle quantité sont envoyés, et le temps
+restant. Vous pouvez arrêter à tout moment : la sauvegarde suivante reprend
+de là. Un fichier qui n’a pas pu être envoyé est nommé dans le Journal, et
+envoyé la fois suivante.
+
+La carte **Sauvegarde en ligne** dit combien de photos restent à envoyer et
+quand la dernière sauvegarde a été faite. rangée ne sauvegarde jamais de
+lui-même : appuyez sur le bouton après chaque import.
+
+Une copie qui ne contient qu’une partie des albums ne peut pas être
+sauvegardée : travaillez sur le disque qui les contient tous.
 
 ## Importer
 
@@ -1240,6 +1296,8 @@ rangée fonctionne sans réseau, à ces exceptions près :
 - **La carte.** Les images de la carte sont téléchargées depuis le serveur de
   tuiles d’OpenStreetMap, qui apprend ainsi quelles zones sont regardées.
 - **Le partage**, quand vous le demandez.
+- **La sauvegarde**, quand vous la demandez : tout est chiffré avant d’être
+  envoyé.
 - **La description**, seulement si vous réglez l’adresse d’Ollama sur un autre
   ordinateur : les photos y sont alors envoyées, réduites.
 
@@ -1267,7 +1325,9 @@ pour nommer un lieu ou dessiner une carte.
   à quel point les photos doivent se ressembler pour aller ensemble ; le
   tableau des objectifs anamorphiques.
 - **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
-- **Sauvegarde** et **Scripts** : prévus, affichés en gris.
+- **Sauvegarde S3** : où va la sauvegarde chiffrée, ses clés et sa phrase
+  secrète.
+- **Scripts** : prévus, affichés en gris.
 - **IA** : ce que l’IA peut faire ; l’adresse d’Ollama, ses deux modèles, la
   langue des légendes, et la température.
 
@@ -1315,6 +1375,7 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
-- Une sauvegarde chiffrée vers un stockage en ligne.
+- La restauration de la sauvegarde chiffrée, et la consultation de ce
+  qu’elle contient.
 - Le partage sur Wikimedia Commons, et un album derrière un lien.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.

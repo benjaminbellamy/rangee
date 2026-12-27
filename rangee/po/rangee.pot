@@ -146,7 +146,7 @@ msgstr ""
 msgid "Three copies of each photo, on two kinds of disk, one of them kept somewhere else."
 msgstr ""
 
-msgid "Two folders of the same disk count as one copy. To say that a drive is kept somewhere else, press More on its card."
+msgid "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a drive is kept somewhere else, press More on its card."
 msgstr ""
 
 msgid "In all:"
@@ -549,6 +549,120 @@ msgid "Type part of the name of an album, or the name of a new one"
 msgstr ""
 
 msgid "Move"
+msgstr ""
+
+msgid "Too short: type at least 12 characters."
+msgstr ""
+
+msgid "The two are not the same yet."
+msgstr ""
+
+msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
+msgstr ""
+
+msgid "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”. OVH says container where others say bucket: the place your backup goes to."
+msgstr ""
+
+msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters. Choose a region far from your home. Turn “Versioning” on: a file deleted by mistake can then be brought back."
+msgstr ""
+
+msgid "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both above at once."
+msgstr ""
+
+msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint”: it is the address to type above."
+msgstr ""
+
+msgid "The storage does not answer. Check its address, and your Internet connection."
+msgstr ""
+
+msgid "This container already holds a backup, made with another passphrase. Type that one."
+msgstr ""
+
+msgid "This container holds the backup of another library. Create another container for this one."
+msgstr ""
+
+msgid "The active working drive holds only some of the albums. Back up from the drive that holds them all."
+msgstr ""
+
+msgid "The storage does not know this access key. Copy it again."
+msgstr ""
+
+msgid "The secret key is not the right one. Copy it again."
+msgstr ""
+
+msgid "There is no container of this name at this address. Check the name and the address."
+msgstr ""
+
+msgid "These keys may not use this container. At OVH, let their user read and write in it."
+msgstr ""
+
+msgid "The clock of this computer is wrong. Set it right, then try again."
+msgstr ""
+
+msgid "This container is in another region. Copy its address again."
+msgstr ""
+
+msgid "The address of the storage, which OVH calls Endpoint"
+msgstr ""
+
+msgid "The name you gave to the container"
+msgstr ""
+
+msgid "Access key"
+msgstr ""
+
+msgid "The access key of the user you created at OVH"
+msgstr ""
+
+msgid "Secret key"
+msgstr ""
+
+msgid "The secret key of the user you created at OVH"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Keep both keys in the keyring of the system, and ask the storage whether they work"
+msgstr ""
+
+msgid "Test"
+msgstr ""
+
+msgid "Ask the storage whether the address, the name and the keys work"
+msgstr ""
+
+msgid "Passphrase"
+msgstr ""
+
+msgid "At least 12 characters: four words that do not go together are a good one"
+msgstr ""
+
+msgid "The same again"
+msgstr ""
+
+msgid "Type it a second time, to be sure of it"
+msgstr ""
+
+msgid "Begin the backup with this passphrase, or open the one that is there"
+msgstr ""
+
+msgid "Generate"
+msgstr ""
+
+msgid "Draw six English words at random, and show them so that you can write them on paper"
+msgstr ""
+
+msgid "Back up now"
+msgstr ""
+
+msgid "Send online what the backup does not hold yet, encrypted"
+msgstr ""
+
+msgid "Forget"
+msgstr ""
+
+msgid "Remove the keys and the passphrase from the keyring of the system"
 msgstr ""
 
 msgid "{shown} of {all}"
@@ -1217,6 +1331,54 @@ msgstr ""
 msgid "The key is saved in the keyring of this computer"
 msgstr ""
 
+msgid "No key of the storage is saved: give both in the settings, under S3 Backup"
+msgstr ""
+
+msgid "The storage accepts the keys."
+msgstr ""
+
+msgid "But it does not keep versions: turn Versioning on for this container, so that a file deleted by mistake can be brought back."
+msgstr ""
+
+msgid "The keys could not be saved"
+msgstr ""
+
+msgid "The keys are saved in the keyring of this computer."
+msgstr ""
+
+msgid "The passphrase could not be saved"
+msgstr ""
+
+msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
+msgstr ""
+
+msgid "The keys and the passphrase are forgotten. The backup itself is still online."
+msgstr ""
+
+msgid "Looking for what is new…"
+msgstr ""
+
+msgid "Files sent:"
+msgstr ""
+
+msgid "NOT backed up:"
+msgstr ""
+
+msgid "No passphrase is saved: give it in the settings, under S3 Backup"
+msgstr ""
+
+msgid "Backup stopped, the next one goes on from there."
+msgstr ""
+
+msgid "Backup done."
+msgstr ""
+
+msgid "Files NOT backed up (see the Log):"
+msgstr ""
+
+msgid "Backup failed"
+msgstr ""
+
 msgid "No key of Immich is saved: give one in the settings, under Sharing"
 msgstr ""
 
@@ -1424,6 +1586,9 @@ msgstr ""
 msgid "NAS"
 msgstr ""
 
+msgid "Online backup"
+msgstr ""
+
 msgid "This folder is not there any more."
 msgstr ""
 
@@ -1431,6 +1596,9 @@ msgid "Plug in this disk to see its photos."
 msgstr ""
 
 msgid "Connect this NAS to see its photos."
+msgstr ""
+
+msgid "Its photos can be seen once they are restored."
 msgstr ""
 
 msgid "Could not read a picture"
@@ -1722,6 +1890,18 @@ msgid "A sync would do this:"
 msgstr ""
 
 msgid "Nothing to bring"
+msgstr ""
+
+msgid "Not set up yet"
+msgstr ""
+
+msgid "Being sent…"
+msgstr ""
+
+msgid "Nothing sent yet"
+msgstr ""
+
+msgid "Holds all your photos"
 msgstr ""
 
 msgid "Active"
@@ -2330,19 +2510,10 @@ msgstr ""
 msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
 msgstr ""
 
-msgid "Save"
-msgstr ""
-
 msgid "Keep the key typed in the keyring of the system"
 msgstr ""
 
-msgid "Test"
-msgstr ""
-
 msgid "Ask the server whether the address and the key work"
-msgstr ""
-
-msgid "Forget"
 msgstr ""
 
 msgid "Remove the saved key from the keyring of the system"
@@ -2387,28 +2558,55 @@ msgstr ""
 msgid "Set up"
 msgstr ""
 
-msgid "Backup"
+msgid "S3 Backup"
 msgstr ""
 
 msgid "Encrypted backup online"
 msgstr ""
 
-msgid "S3-compatible storage, such as OVH"
+msgid "rangée sends a copy of all your photos, and of what you say of them, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
 msgstr ""
 
-msgid "Passphrase, without which nothing can be read"
+msgid "The storage"
 msgstr ""
 
-msgid "Choose"
+msgid "Address"
 msgstr ""
 
-msgid "Back up now"
+msgid "Name of the container"
 msgstr ""
 
-msgid "Start"
+msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
+msgstr ""
+
+msgid "The passphrase"
+msgstr ""
+
+msgid "You choose it and type it twice, or have it generated. It locks the backup"
+msgstr ""
+
+msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr ""
+
+msgid "The backup"
+msgstr ""
+
+msgid "Send what the backup does not hold yet. You can stop it: the next one goes on from there"
 msgstr ""
 
 msgid "Restore all, or some albums"
+msgstr ""
+
+msgid "Forget the keys and the passphrase on this computer. The backup stays online"
+msgstr ""
+
+msgid "At OVH"
+msgstr ""
+
+msgid "Open the guide of OVH"
+msgstr ""
+
+msgid "Read these steps in the documentation of OVH, in your browser"
 msgstr ""
 
 msgid "Scripts"
@@ -2804,6 +3002,9 @@ msgstr ""
 msgid "Not connected: the server was told no."
 msgstr ""
 
+msgid "Asking the storage…"
+msgstr ""
+
 msgid "Give the address of Immich first"
 msgstr ""
 
@@ -3047,6 +3248,15 @@ msgstr ""
 msgid "Sharing on Pixelfed"
 msgstr ""
 
+msgid "Type the address and the name of the container first."
+msgstr ""
+
+msgid "Select the working drive first: it is what is backed up."
+msgstr ""
+
+msgid "A backup is running already: see the Tasks, where that can be stopped"
+msgstr ""
+
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr ""
 
@@ -3257,9 +3467,6 @@ msgstr ""
 msgid "See the album you last opened on this drive"
 msgstr ""
 
-msgid "Back up online"
-msgstr ""
-
 msgid "Sync"
 msgstr ""
 
@@ -3357,6 +3564,18 @@ msgid "Delete for good every photo in the trash of the albums, after a question:
 msgstr ""
 
 msgid "Restore all"
+msgstr ""
+
+msgid "Encrypted: only your passphrase opens it."
+msgstr ""
+
+msgid "Last backup:"
+msgstr ""
+
+msgid "Finish setting up"
+msgstr ""
+
+msgid "Open the settings of the backup, where what is lacking is typed"
 msgstr ""
 
 msgid "Sharing place"
@@ -3882,6 +4101,11 @@ msgstr[1] ""
 
 msgid "{} photo to bring"
 msgid_plural "{} photos to bring"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo to send"
+msgid_plural "{} photos to send"
 msgstr[0] ""
 msgstr[1] ""
 

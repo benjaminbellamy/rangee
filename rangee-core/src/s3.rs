@@ -420,6 +420,22 @@ impl Bucket {
         .map(|_| ())
     }
 
+    /// Whether an object deleted by mistake can be brought back; `None` when
+    /// the server does not let these keys know.
+    pub fn keeps_versions(&self) -> Result<Option<bool>> {
+        let answer = self.ask(&Request {
+            method: "GET",
+            key: "",
+            query: &[("versioning", "")],
+            headers: &[],
+            body: &[],
+        })?;
+        match answer.accepted() {
+            Ok(answer) => Ok(Some(answer.text_of("Status").as_deref() == Some("Enabled"))),
+            Err(_) => Ok(None),
+        }
+    }
+
     /// The objects whose keys begin with `prefix`, sorted by key.
     pub fn list(&self, prefix: &str) -> Result<Vec<Object>> {
         let mut objects = Vec::new();

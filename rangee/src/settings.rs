@@ -54,6 +54,12 @@ const AI: &str = "ai";
 const REWRITE_TEMPERATURE: &str = "rewrite-temperature";
 const IMMICH_ADDRESS: &str = "immich-address";
 const IMMICH_KEY_SAVED: &str = "immich-key-saved";
+const BACKUP_ADDRESS: &str = "backup-address";
+const BACKUP_BUCKET: &str = "backup-bucket";
+const BACKUP_KEYS_SAVED: &str = "backup-keys-saved";
+const BACKUP_PASSPHRASE_SAVED: &str = "backup-passphrase-saved";
+const BACKUP_LIBRARY: &str = "backup-library";
+const BACKUP_DONE: &str = "backup-done";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
 
 /// What rangée tells with a sound, for who is not looking at it.
@@ -895,6 +901,48 @@ impl Settings {
 
     pub fn set_immich_key_saved(&self, saved: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, IMMICH_KEY_SAVED, saved);
+        self.save()
+    }
+
+    /// Where the encrypted backup goes: the address of the storage and the
+    /// name of the bucket, each empty until the user says.
+    pub fn backup_place(&self) -> (String, String) {
+        let text = |key| text_or(self.file.string(GROUP, key).ok().as_deref(), "");
+        (text(BACKUP_ADDRESS), text(BACKUP_BUCKET))
+    }
+
+    pub fn set_backup_place(&self, address: &str, bucket: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, BACKUP_ADDRESS, address);
+        self.file.set_string(GROUP, BACKUP_BUCKET, bucket);
+        self.save()
+    }
+
+    /// Whether the keyring held the keys of the storage, and the passphrase,
+    /// when it was last asked.
+    pub fn backup_secrets_saved(&self) -> (bool, bool) {
+        let saved = |key| self.file.boolean(GROUP, key).unwrap_or(false);
+        (saved(BACKUP_KEYS_SAVED), saved(BACKUP_PASSPHRASE_SAVED))
+    }
+
+    pub fn set_backup_keys_saved(&self, saved: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, BACKUP_KEYS_SAVED, saved);
+        self.save()
+    }
+
+    pub fn set_backup_passphrase_saved(&self, saved: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, BACKUP_PASSPHRASE_SAVED, saved);
+        self.save()
+    }
+
+    /// Which library was last backed up whole from this computer, and when.
+    pub fn last_backup(&self) -> Option<(String, String)> {
+        let text = |key| self.file.string(GROUP, key).ok().map(String::from);
+        text(BACKUP_LIBRARY).zip(text(BACKUP_DONE))
+    }
+
+    pub fn set_last_backup(&self, library: &str, when: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, BACKUP_LIBRARY, library);
+        self.file.set_string(GROUP, BACKUP_DONE, when);
         self.save()
     }
 

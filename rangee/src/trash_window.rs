@@ -12,6 +12,7 @@ use rangee_core::albums::TrashedPhoto;
 use rangee_core::library_db::AlbumTarget;
 
 use crate::message::{Message, post};
+use crate::window::close_on_escape;
 
 /// How wide the small picture of a photo is shown in the list.
 const PICTURE_WIDTH: i32 = 120;
@@ -102,6 +103,7 @@ impl TrashWindow {
             .child(&body)
             .build();
         window.set_titlebar(Some(&header));
+        close_on_escape(&window);
 
         let trash = Rc::new(TrashWindow {
             folders,

@@ -13,7 +13,7 @@ use gtk::{gdk, glib, graphene};
 
 use crate::message::{Message, post};
 use crate::settings::LANGUAGES;
-use crate::window::language_names;
+use crate::window::{close_on_escape, language_names};
 
 /// A document and its pictures, by the name it gives them.
 struct Manual {
@@ -325,18 +325,7 @@ impl ManualWindow {
             .titlebar(&header)
             .child(&body)
             .build();
-        let keys = gtk::EventControllerKey::new();
-        keys.connect_key_pressed(|keys, key, _, _| {
-            let window = keys.widget().and_downcast::<gtk::Window>();
-            match window.filter(|_| key == gdk::Key::Escape) {
-                Some(window) => {
-                    window.close();
-                    glib::Propagation::Stop
-                }
-                None => glib::Propagation::Proceed,
-            }
-        });
-        window.add_controller(keys);
+        close_on_escape(&window);
         let manual = ManualWindow { window, body };
         manual.show(language);
         manual

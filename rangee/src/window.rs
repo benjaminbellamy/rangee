@@ -2901,6 +2901,22 @@ fn filter_keys(
     keys
 }
 
+/// Has Escape close a window opened beside the main one.
+pub fn close_on_escape(window: &gtk::Window) {
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(|keys, key, _, _| {
+        let window = keys.widget().and_downcast::<gtk::Window>();
+        match window.filter(|_| key == gdk::Key::Escape) {
+            Some(window) => {
+                window.close();
+                glib::Propagation::Stop
+            }
+            None => glib::Propagation::Proceed,
+        }
+    });
+    window.add_controller(keys);
+}
+
 fn icon_button(
     sender: &Sender<Message>,
     icon: &str,
@@ -8296,6 +8312,30 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let entered = sender.clone();
     focus.connect_enter(move |_| post(&entered, Message::PromptEntered));
     prompt.add_controller(focus);
+
+    // A dialog only hears Escape while something in it has the focus: that is
+    // lost when the button or the field that had it goes grey.
+    let escape = gtk::EventControllerKey::new();
+    escape.set_propagation_phase(gtk::PropagationPhase::Capture);
+    escape.connect_key_pressed(|keys, key, _, _| {
+        let window = keys.widget().and_downcast::<adw::ApplicationWindow>();
+        let lost = window
+            .filter(|_| key == gdk::Key::Escape)
+            .and_then(|window| {
+                let dialog = window.visible_dialog()?;
+                let focused = gtk::prelude::GtkWindowExt::focus(&window);
+                let hears = focused.is_some_and(|focused| focused.is_ancestor(&dialog));
+                (!hears).then_some(dialog)
+            });
+        match lost {
+            Some(dialog) => {
+                dialog.close();
+                glib::Propagation::Stop
+            }
+            None => glib::Propagation::Proceed,
+        }
+    });
+    window.add_controller(escape);
 
     // On the whole screen, the arrows go from photo to photo whatever has
     // the focus: the time bar of a video would keep them for itself.

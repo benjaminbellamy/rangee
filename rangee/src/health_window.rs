@@ -13,6 +13,7 @@ use rangee_core::reports::{self, FilesRead, Kind, Report};
 
 use crate::health::WholeRead;
 use crate::message::{Message, post};
+use crate::window::close_on_escape;
 
 /// A button that makes a new report: its label, what it tells when pointed
 /// at, and the message it sends.
@@ -100,6 +101,7 @@ impl HealthWindow {
             .child(&body)
             .build();
         window.set_titlebar(Some(&header));
+        close_on_escape(&window);
 
         let health = Rc::new(HealthWindow {
             of: of.to_path_buf(),

@@ -10059,24 +10059,39 @@ impl Ui {
                     .filter(|listed| listed.photo.marked)
                     .map(|listed| (listed.photo.album.clone(), listed.photo.stem.clone()))
                     .collect();
-                let count = marked.len() as u32;
-                let Some(root) = self.library_root() else {
-                    return;
-                };
-                if count == 0 || self.busy_with_a_task() {
-                    return;
+                self.trash_photos(marked);
+            }
+            Message::TrashAllMarked => {
+                let marked = self.of_library(Library::photos_marked);
+                self.trash_photos(marked);
+            }
+            Message::UnmarkAllMarked => {
+                let marked = self.of_library(Library::photos_marked);
+                if let Some(root) = self.library_root() {
+                    self.ask_trash(tasks::TrashJob::Unmark {
+                        root,
+                        by_folder: by_folder(marked),
+                    });
                 }
-                let title = format!(
-                    "{} — {count} {}",
-                    tr("Move to trash"),
-                    ngettext("photo", "photos", count)
-                );
-                let (task, _) = self.add_task(&title, None, false);
-                self.ask_trash(tasks::TrashJob::Trash {
-                    task,
-                    root,
-                    by_folder: by_folder(marked),
-                });
+            }
+            Message::RestoreAllTrashed => {
+                let trash = self.of_library(Library::photos_in_trash);
+                post(&self.sender, Message::RestoreTrashed(trash.photos));
+            }
+            Message::EmptyAllTrashes => {
+                let trash = self.of_library(Library::photos_in_trash);
+                if !trash.photos.is_empty() {
+                    self.ask_to_empty(trash.photos.len(), trash.bytes, &self.window, || {
+                        Message::EmptyAllTrashesConfirmed
+                    });
+                }
+            }
+            Message::EmptyAllTrashesConfirmed => {
+                let trash = self.of_library(Library::photos_in_trash);
+                let folders = by_folder(trash.photos)
+                    .into_iter()
+                    .map(|(folder, _)| folder);
+                self.empty_trashes(folders.collect());
             }
             Message::ShowTrash(album) => {
                 let here = self.state.borrow().history.current().clone();
@@ -10127,41 +10142,21 @@ impl Ui {
                     return;
                 };
                 let (photos, bytes) = trash.held();
-                let dialog = adw::AlertDialog::new(
-                    Some(&tr("Empty the trash?")),
-                    Some(&emptying_warning(photos, &glib::format_size(bytes))),
-                );
-                dialog.add_response("cancel", &tr("Cancel"));
-                dialog.add_response("empty", &tr("Delete for good"));
-                dialog.set_response_appearance("empty", adw::ResponseAppearance::Destructive);
-                dialog.set_default_response(Some("cancel"));
-                dialog.set_close_response("cancel");
-                let sender = self.sender.clone();
-                dialog.connect_response(Some("empty"), move |_, _| {
-                    post(&sender, Message::EmptyTrashConfirmed);
+                self.ask_to_empty(photos, bytes, trash.window(), || {
+                    Message::EmptyTrashConfirmed
                 });
-                dialog.present(Some(trash.window()));
             }
             Message::EmptyTrashConfirmed => {
                 let Some(trash) = self.trash_window.borrow().clone() else {
                     return;
                 };
-                let Some(root) = self.library_root() else {
-                    return;
-                };
-                if self.busy_with_a_task() {
-                    return;
-                }
-                let (task, _) = self.add_task(&tr("Empty the trash"), None, false);
-                self.ask_trash(tasks::TrashJob::Empty {
-                    task,
-                    root,
-                    folders: trash
+                self.empty_trashes(
+                    trash
                         .folders
                         .iter()
                         .map(AlbumTarget::relative_path)
                         .collect(),
-                });
+                );
             }
             Message::ShowPhotoFiles => {
                 let files = self.files_of_selected_photo();
@@ -16141,6 +16136,8 @@ impl Ui {
                 marked,
             });
         }
+        // The home page tells how many are marked.
+        self.tally_wanted.set(true);
         self.show_marks();
     }
 
@@ -16152,6 +16149,76 @@ impl Ui {
                 "The trash no longer answers: close rangée and open it again.",
             ));
         }
+    }
+
+    /// What the library in use tells; nothing without one, or when it
+    /// cannot be read, which is then said.
+    fn of_library<T: Default>(&self, read: fn(&Library) -> rangee_core::Result<T>) -> T {
+        match &self.state.borrow().library {
+            Some(library) => self.checked(read(library)),
+            None => T::default(),
+        }
+    }
+
+    /// Moves these photos to the trash of their album, as a task.
+    fn trash_photos(&self, photos: Vec<(String, String)>) {
+        let count = photos.len() as u32;
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        if count == 0 || self.busy_with_a_task() {
+            return;
+        }
+        let title = format!(
+            "{} — {count} {}",
+            tr("Move to trash"),
+            ngettext("photo", "photos", count)
+        );
+        let (task, _) = self.add_task(&title, None, false);
+        self.ask_trash(tasks::TrashJob::Trash {
+            task,
+            root,
+            by_folder: by_folder(photos),
+        });
+    }
+
+    /// Asks over `parent` whether to delete for good this many photos;
+    /// `confirmed` is posted on a yes.
+    fn ask_to_empty(
+        &self,
+        photos: usize,
+        bytes: u64,
+        parent: &impl IsA<gtk::Widget>,
+        confirmed: fn() -> Message,
+    ) {
+        let dialog = adw::AlertDialog::new(
+            Some(&tr("Empty the trash?")),
+            Some(&emptying_warning(photos, &glib::format_size(bytes))),
+        );
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("empty", &tr("Delete for good"));
+        dialog.set_response_appearance("empty", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("empty"), move |_, _| post(&sender, confirmed()));
+        dialog.present(Some(parent));
+    }
+
+    /// Deletes for good what the trashes of these folders hold, as a task.
+    fn empty_trashes(&self, folders: Vec<String>) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        if folders.is_empty() || self.busy_with_a_task() {
+            return;
+        }
+        let (task, _) = self.add_task(&tr("Empty the trash"), None, false);
+        self.ask_trash(tasks::TrashJob::Empty {
+            task,
+            root,
+            folders,
+        });
     }
 
     /// The folders of an album: its own, or one per day; a folder of photos

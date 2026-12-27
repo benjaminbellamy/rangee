@@ -169,6 +169,11 @@ Premine uno per saperne di più.
   **Liberi** dà lo spazio in dettaglio. **Foto** apre la Cronologia, i volti
   aprono la pagina delle persone, e gli altri mostrano la loro sezione del
   pannello sinistro.
+- Quando ci sono foto contrassegnate per il cestino, una riga sotto i
+  riquadri dice quante, in tutti gli album dell'unità di lavoro attiva, con
+  **Sposta tutte nel cestino** e **Rimuovi tutti i contrassegni**. Quando ci
+  sono foto nel cestino degli album, dice quante e lo spazio che occupano,
+  con **Ripristina tutte** e **Svuota il cestino…**, che prima chiede.
 
 Per le unità non connesse, i numeri sono quelli dell'ultima volta che lo
 erano. rangée li conserva su questo computer, e li elimina quando rimuovi

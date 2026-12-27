@@ -693,6 +693,15 @@ pub struct Library {
     brought_home: OnceCell<BroughtFiles>,
 }
 
+/// What the trashes of the albums of a drive hold.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct InTrash {
+    /// Each photo by its folder and its name.
+    pub photos: Vec<(String, String)>,
+    /// The size of all their files.
+    pub bytes: u64,
+}
+
 impl Library {
     pub fn exists(root: &Path) -> bool {
         root.join(RANGEE_DIR).join(DB_NAME).is_file()
@@ -890,6 +899,8 @@ impl Library {
     /// places named in `language`.
     pub fn counts(&self, language: &str) -> Result<Counts> {
         let albums = self.album_names()?.len();
+        let marked = self.photos_marked()?.len();
+        let trash = self.photos_in_trash()?;
         self.conn
             .query_row(
                 "SELECT (SELECT count(DISTINCT camera) FROM how_taken),
@@ -909,10 +920,60 @@ impl Library {
                         countries: number(2)?,
                         faces: number(3)?,
                         keywords: number(4)?,
+                        marked,
+                        trashed: trash.photos.len(),
+                        trashed_bytes: trash.bytes,
                     })
                 },
             )
             .map_err(Error::db(&self.db_path))
+    }
+
+    /// The photos marked for the trash in all the albums, each by its
+    /// folder and its name.
+    pub fn photos_marked(&self) -> Result<Vec<(String, String)>> {
+        self.conn
+            .prepare(
+                "SELECT DISTINCT a.path, f.stem FROM files f JOIN albums a ON a.id = f.album_id
+                 WHERE f.marked ORDER BY a.path, f.stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+                    .collect()
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// What the trashes of all the albums hold.
+    pub fn photos_in_trash(&self) -> Result<InTrash> {
+        let files: Vec<(String, String, i64)> = self
+            .conn
+            .prepare(
+                "SELECT a.path, t.name, t.size FROM trashed t JOIN albums a ON a.id = t.album_id
+                 ORDER BY a.path, t.name",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+                    .collect()
+            })
+            .map_err(Error::db(&self.db_path))?;
+        // A photo and its raw file, which is in a folder of its own, are one.
+        let photos: BTreeMap<(String, String), String> = files
+            .iter()
+            .map(|(folder, name, _)| {
+                let stem = split_extension(file_part(name)).0;
+                ((folder.clone(), stem.to_lowercase()), stem.to_string())
+            })
+            .collect();
+        Ok(InTrash {
+            photos: photos
+                .into_iter()
+                .map(|((folder, _), stem)| (folder, stem))
+                .collect(),
+            bytes: files.iter().map(|&(_, _, size)| size as u64).sum(),
+        })
     }
 
     /// When the oldest and the latest photos were taken, as stored, or `None`

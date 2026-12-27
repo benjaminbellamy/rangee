@@ -3630,14 +3630,26 @@ fn an_album_keeps_which_files_left_it_until_they_come_back() {
         gone.into_iter().map(|file| file.name).collect()
     };
     let first = ["DSCF0001".to_string()];
+    let waiting = |library: &Library| {
+        let counts = library.counts("en").unwrap();
+        (counts.marked, counts.trashed, counts.trashed_bytes > 0)
+    };
+    let one = [("2026/2026-08 Tour".to_string(), "DSCF0001".to_string())];
     assert!(gone(&album).is_empty());
+    assert_eq!(waiting(&library), (0, 0, false));
 
     // In the trash, both files of the photo left the album.
     library.mark_photos(&tour, &first, true).unwrap();
+    assert_eq!(library.photos_marked().unwrap(), one);
+    assert_eq!(waiting(&library), (1, 0, false));
     library.trash_marked(&tour, "2026-08-20T10:00:00Z").unwrap();
     assert_eq!(gone(&album), ["DSCF0001.JPG", "raw/DSCF0001.RAF"]);
+    // With its raw file, it is one photo.
+    assert_eq!(library.photos_in_trash().unwrap().photos, one);
+    assert_eq!(waiting(&library), (0, 1, true));
     // Put back, they did not.
     library.restore_photos(&tour, &first).unwrap();
+    assert_eq!(waiting(&library), (0, 0, false));
     assert!(gone(&album).is_empty());
 
     // The trash emptied, they are still known to have left.

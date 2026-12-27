@@ -2360,6 +2360,11 @@ pub enum TrashJob {
         stems: Vec<String>,
         marked: bool,
     },
+    /// Take the mark of these photos away, by folder.
+    Unmark {
+        root: PathBuf,
+        by_folder: Vec<(String, Vec<String>)>,
+    },
     /// Change what is said of photos of a folder.
     Annotate {
         root: PathBuf,
@@ -2525,6 +2530,17 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         post(&sender, Message::Notice(error.to_string()));
                         post(&sender, Message::LibraryChanged);
                     }
+                }
+                TrashJob::Unmark { root, by_folder } => {
+                    let written = Library::open_or_create(&root).and_then(|mut library| {
+                        by_folder.iter().try_for_each(|(folder, stems)| {
+                            library.mark_photos(&folder_named(folder)?, stems, false)
+                        })
+                    });
+                    if let Err(error) = written {
+                        post(&sender, Message::Notice(error.to_string()));
+                    }
+                    post(&sender, Message::LibraryChanged);
                 }
                 TrashJob::Annotate {
                     root,

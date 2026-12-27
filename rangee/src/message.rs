@@ -226,6 +226,12 @@ pub enum Message {
     /// The trash window: delete for good what it lists, once confirmed.
     EmptyTrash,
     EmptyTrashConfirmed,
+    /// The home page: the same for all the albums of the active drive.
+    TrashAllMarked,
+    UnmarkAllMarked,
+    RestoreAllTrashed,
+    EmptyAllTrashes,
+    EmptyAllTrashesConfirmed,
     /// The menu of an album: show its folder in the file manager.
     OpenAlbumFolder(rangee_core::library_db::AlbumTarget),
     /// The menu of the album tree: make a new album.

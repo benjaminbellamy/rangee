@@ -173,6 +173,12 @@ Appuyez sur l’une d’elles pour en savoir plus.
   sur **Libres** donne la place en détail. **Photos** ouvre la Chronologie,
   les visages ouvrent la page des personnes, et les autres montrent leur
   partie du panneau de gauche.
+- Quand des photos sont marquées pour la corbeille, une ligne sous les
+  tuiles dit combien, dans tous les albums du disque de travail actif, avec
+  **Tout mettre à la corbeille** et **Tout démarquer**. Quand des photos
+  sont dans la corbeille des albums, elle dit combien et la place qu’elles
+  prennent, avec **Tout restaurer** et **Vider la corbeille…**, qui demande
+  d’abord.
 
 Pour les disques qui ne sont pas connectés, les chiffres sont ceux de la
 dernière fois qu’ils l’étaient. rangée les garde sur cet ordinateur, et les

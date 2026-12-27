@@ -235,6 +235,11 @@ pub struct Counts {
     pub countries: usize,
     pub faces: usize,
     pub keywords: usize,
+    /// The photos marked for the trash, and those in the trash of their
+    /// album.
+    pub marked: usize,
+    pub trashed: usize,
+    pub trashed_bytes: u64,
 }
 
 impl Library {

@@ -122,6 +122,30 @@ msgstr "De personen op uw foto’s bekijken"
 msgid "See the keywords in the left panel"
 msgstr "De trefwoorden in het linkerpaneel bekijken"
 
+msgid "Move all to trash"
+msgstr "Alles naar de prullenbak"
+
+msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
+msgstr "De gemarkeerde foto’s van alle albums naar de prullenbak van hun album verplaatsen, waaruit ze teruggezet kunnen worden"
+
+msgid "Unmark all"
+msgstr "Alle markeringen opheffen"
+
+msgid "Take the mark away from every marked photo of the active working drive: none is moved to the trash"
+msgstr "De markering opheffen van elke gemarkeerde foto op de actieve werkschijf: er wordt er geen naar de prullenbak verplaatst"
+
+msgid "Restore all"
+msgstr "Alles terugzetten"
+
+msgid "Put every photo in the trash back where it was in its album"
+msgstr "Elke foto in de prullenbak terugzetten op haar plaats in het album"
+
+msgid "Empty the trash…"
+msgstr "Prullenbak legen…"
+
+msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
+msgstr "Alle foto’s in de prullenbak van de albums definitief verwijderen, na een vraag: ze kunnen daarna niet worden teruggehaald"
+
 msgid "within reach now"
 msgstr "nu bereikbaar"
 
@@ -1097,9 +1121,6 @@ msgstr "Terugzetten"
 msgid "Put the selected photos back where they were in the album"
 msgstr "De geselecteerde foto’s terugzetten waar ze in het album stonden"
 
-msgid "Empty the trash…"
-msgstr "Prullenbak legen…"
-
 msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
 msgstr "Alle foto’s in deze lijst definitief verwijderen: ze kunnen daarna niet meer worden teruggehaald"
 
@@ -1760,9 +1781,6 @@ msgstr "De geselecteerde foto’s markeren, of de markering weghalen (Delete of 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
 msgstr "De gemarkeerde foto’s, met al hun bestanden, naar de prullenbak van hun album verplaatsen, waar ze kunnen worden teruggezet"
 
-msgid "Unmark all"
-msgstr "Alle markeringen opheffen"
-
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "De markering opheffen van elke gemarkeerde foto op deze pagina: er wordt er geen naar de prullenbak verplaatst"
 
@@ -2414,17 +2432,8 @@ msgstr "Geef eerst het adres van Immich op"
 msgid "Asking Immich…"
 msgstr "Immich raadplegen…"
 
-msgid "Move to trash"
-msgstr "Naar prullenbak verplaatsen"
-
 msgid "Restore from the trash"
 msgstr "Terugzetten uit de prullenbak"
-
-msgid "Empty the trash?"
-msgstr "Prullenbak legen?"
-
-msgid "Empty the trash"
-msgstr "Prullenbak legen"
 
 msgid "No photo selected"
 msgstr "Geen foto geselecteerd"
@@ -3008,11 +3017,20 @@ msgstr "1 geselecteerd"
 msgid "Unmark"
 msgstr "Markering weghalen"
 
+msgid "Move to trash"
+msgstr "Naar prullenbak verplaatsen"
+
 msgid "Writing annotations"
 msgstr "Annotaties schrijven"
 
 msgid "The trash no longer answers: close rangée and open it again."
 msgstr "De prullenbak antwoordt niet meer: sluit rangée en open het opnieuw."
+
+msgid "Empty the trash?"
+msgstr "Prullenbak legen?"
+
+msgid "Empty the trash"
+msgstr "Prullenbak legen"
 
 msgid "Folders"
 msgstr "Mappen"
@@ -3231,6 +3249,16 @@ msgid_plural "not for {} years"
 msgstr[0] "al {} jaar niet"
 msgstr[1] "al {} jaar niet"
 
+msgid "photo marked for the trash"
+msgid_plural "photos marked for the trash"
+msgstr[0] "foto gemarkeerd voor de prullenbak"
+msgstr[1] "foto’s gemarkeerd voor de prullenbak"
+
+msgid "photo in the trash"
+msgid_plural "photos in the trash"
+msgstr[0] "foto in de prullenbak"
+msgstr[1] "foto’s in de prullenbak"
+
 msgid "album"
 msgid_plural "albums"
 msgstr[0] "album"
@@ -3345,11 +3373,6 @@ msgid "place named"
 msgid_plural "places named"
 msgstr[0] "plaats benoemd"
 msgstr[1] "plaatsen benoemd"
-
-msgid "photo in the trash"
-msgid_plural "photos in the trash"
-msgstr[0] "foto in de prullenbak"
-msgstr[1] "foto’s in de prullenbak"
 
 msgid "photo hidden"
 msgid_plural "photos hidden"

@@ -151,6 +151,91 @@ fn a_copy_written_by_an_earlier_version_is_compared_untouched_then_synced() {
     assert!(compare(&here, &there).unwrap().is_empty());
 }
 
+/// Takes from a drive the times rangée did not keep at first of what is said
+/// of its photos.
+fn said_before_times_were_kept(root: &Path) {
+    rusqlite::Connection::open(root.join(TOUR).join(".rangee/folder.db"))
+        .unwrap()
+        .execute_batch("DELETE FROM changed;")
+        .unwrap();
+}
+
+#[test]
+fn what_was_said_before_its_time_was_kept_goes_to_the_other_copy() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let stem = |stem: &str| [stem.to_string()];
+    let mut library = Library::open_or_create(&here).unwrap();
+    library.annotate(&tour, &stem("A"), &stars(4)).unwrap();
+    library.mark_photos(&tour, &stem("B"), true).unwrap();
+    drop(library);
+    let sql = |root: &Path, sql: &str| {
+        rusqlite::Connection::open(root.join(TOUR).join(".rangee/folder.db"))
+            .unwrap()
+            .execute_batch(sql)
+            .unwrap();
+    };
+    for root in [&here, &there] {
+        sql(
+            root,
+            "INSERT INTO faces (photo_id, rank, x, y, width, signature)
+             SELECT id, 0, 0.5, 0.5, 0.1, zeroblob(512) FROM photos WHERE stem = 'A';
+             INSERT INTO faces_looked SELECT id FROM photos WHERE stem = 'A';",
+        );
+    }
+    sql(
+        &here,
+        "UPDATE faces SET person = 'Ada';
+         UPDATE photos SET latitude = 48.5, longitude = 2.25, position_origin = 'by-hand'
+         WHERE stem = 'A';",
+    );
+    said_before_times_were_kept(&here);
+
+    let seen = compare(&here, &there).unwrap();
+    assert_eq!((seen.said_here.len(), seen.said_there.len()), (4, 0));
+    // The same, seen from the other one.
+    let seen = compare(&there, &here).unwrap();
+    assert_eq!((seen.said_here.len(), seen.said_there.len()), (0, 4));
+    sync_now(&here, &there);
+
+    assert_eq!(stars_and_mark(&there, "A"), (4, false));
+    assert_eq!(stars_and_mark(&there, "B"), (0, true));
+    let folder = rusqlite::Connection::open(there.join(TOUR).join(".rangee/folder.db")).unwrap();
+    let person: String = folder
+        .query_row("SELECT person FROM faces", [], |row| row.get(0))
+        .unwrap();
+    let origin: String = folder
+        .query_row(
+            "SELECT position_origin FROM photos WHERE stem = 'A'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!((person.as_str(), origin.as_str()), ("Ada", "by-hand"));
+    assert!(compare(&here, &there).unwrap().is_empty());
+}
+
+#[test]
+fn what_was_said_before_its_time_was_kept_gives_way_to_what_has_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let say = |root: &Path, given: u8| {
+        Library::open_or_create(root)
+            .unwrap()
+            .annotate(&target(2026, 8, "Tour"), &["A".to_string()], &stars(given))
+            .unwrap();
+    };
+    say(&here, 4);
+    said_before_times_were_kept(&here);
+    say(&there, 2);
+
+    sync_now(&here, &there);
+
+    assert_eq!(stars_and_mark(&here, "A").0, 2);
+    assert_eq!(stars_and_mark(&there, "A").0, 2);
+}
+
 #[test]
 fn what_one_copy_took_in_since_goes_to_the_other() {
     let dir = tempfile::tempdir().unwrap();

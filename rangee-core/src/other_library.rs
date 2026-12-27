@@ -163,7 +163,7 @@ fn holdings(root: &Path) -> Result<Holdings> {
         held.trashed
             .extend(db.trashed()?.into_iter().map(|file| file.record.sha256));
         let since = db
-            .changed()?
+            .said()?
             .into_iter()
             .map(|(stem, kind, at)| ((stem.to_lowercase(), kind.as_str()), at))
             .collect();
@@ -284,7 +284,7 @@ fn look(held: &Holdings, here: &Path, there: &Path) -> Result<Vec<OtherAlbum>> {
         let db = FolderDb::open_read_only(&dir)?;
         let exports = listed_exports(&dir)?;
         let mut said: HashMap<String, Vec<(Said, String)>> = HashMap::new();
-        for (stem, kind, at) in db.changed()? {
+        for (stem, kind, at) in db.said()? {
             said.entry(stem.to_lowercase())
                 .or_default()
                 .push((kind, at));

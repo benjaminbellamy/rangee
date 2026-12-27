@@ -1080,11 +1080,36 @@ impl FolderDb {
     /// When each kind of thing said of a photo last changed, for the
     /// photos and the kinds that did, sorted by photo then by kind.
     pub fn changed(&self) -> Result<Vec<(String, Said, String)>> {
+        self.said_since(
+            "SELECT p.stem, c.kind, c.at FROM changed c JOIN photos p ON p.id = c.photo_id
+             ORDER BY p.stem, c.kind",
+        )
+    }
+
+    /// The same, with what was said before its time was kept: since an empty
+    /// time, which comes before any other.
+    pub(crate) fn said(&self) -> Result<Vec<(String, Said, String)>> {
+        self.said_since(
+            "WITH said (photo_id, kind) AS (
+                 SELECT photo_id, 'annotations' FROM annotations
+                 WHERE stars <> 0 OR label <> '' OR title <> '' OR caption <> ''
+                    OR lens <> '' OR focal_tenths IS NOT NULL
+                 UNION SELECT photo_id, 'annotations' FROM keywords
+                 UNION SELECT photo_id, 'faces' FROM faces
+                 WHERE person <> '' OR refused <> '' OR ignored
+                 UNION SELECT id, 'mark' FROM photos WHERE marked
+                 UNION SELECT id, 'position' FROM photos WHERE position_origin <> 'photo'
+                 UNION SELECT photo_id, kind FROM changed)
+             SELECT p.stem, s.kind, coalesce(c.at, '')
+             FROM said s JOIN photos p ON p.id = s.photo_id
+             LEFT JOIN changed c ON c.photo_id = s.photo_id AND c.kind = s.kind
+             ORDER BY p.stem, s.kind",
+        )
+    }
+
+    fn said_since(&self, sql: &str) -> Result<Vec<(String, Said, String)>> {
         self.conn
-            .prepare(
-                "SELECT p.stem, c.kind, c.at FROM changed c JOIN photos p ON p.id = c.photo_id
-                 ORDER BY p.stem, c.kind",
-            )
+            .prepare(sql)
             .and_then(|mut statement| {
                 statement
                     .query_map([], |row| {

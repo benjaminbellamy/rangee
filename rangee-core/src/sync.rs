@@ -353,7 +353,7 @@ pub(crate) fn read_copy(root: &Path) -> Result<Copy> {
                 .gone
                 .insert((left.name.to_lowercase(), left.sha256), left.at);
         }
-        for (stem, kind, at) in db.changed()? {
+        for (stem, kind, at) in db.said()? {
             folder
                 .changed
                 .insert((stem.to_lowercase(), kind.as_str()), (stem, kind, at));

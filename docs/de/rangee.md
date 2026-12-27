@@ -209,6 +209,17 @@ stoßen jede Synchronisierung an.
 - **Synchronisierung** auf dieser Karte startet eine Synchronisierung. Sie
   läuft als Aufgabe, zeigt ihren Fortschritt und lässt sich anhalten; der
   Rest folgt beim nächsten Mal.
+- Um mit einer Kopie zu arbeiten, schalten Sie den Schalter ihrer Karte ein.
+  Sind beide gleich, geschieht es sofort. Sonst werden Sie gefragt und
+  erfahren, was jeder fehlt: **Synchronisieren, dann wechseln**, **Jetzt
+  wechseln** oder **Abbrechen**. Eine Synchronisierung, die angehalten wird
+  oder fehlschlägt, lässt das aktive Laufwerk, wie es ist.
+- Ist das Laufwerk, das Sie verlassen, nicht da, können die beiden nicht
+  verglichen werden: Der Wechsel geschieht, und die Karte sagt es. Die Karte
+  einer Kopie sagt, wann sie zuletzt synchronisiert wurde.
+- Eine Kopie, die nur einige Alben enthält, kann die aktive sein: Ihre Karte
+  sagt, wie viele sie enthält. Was Sie dort importieren, kommt bei der
+  nächsten Synchronisierung auf das Laufwerk, das alle enthält.
 
 Was eine Synchronisierung tut:
 
@@ -226,7 +237,7 @@ Was eine Synchronisierung tut:
   wird nicht synchronisiert.
 
 Eine Kopie kann auch nur einige Alben enthalten, für ein kleineres Laufwerk
-oder ein NAS. Das aktive Arbeitslaufwerk behält immer alles.
+oder ein NAS. Eines der Laufwerke behält immer alles, meist das aktive.
 
 - **Die Alben wählen, die sie enthält…** im Menü ihrer Karte listet jedes
   Album mit einem Kästchen, der Zahl seiner Fotos und seiner Größe auf.

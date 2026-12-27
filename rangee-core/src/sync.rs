@@ -74,7 +74,8 @@ pub struct Differences {
 impl Differences {
     /// Whether a sync has nothing to do.
     pub fn is_empty(&self) -> bool {
-        if self.albums_there.is_some_and(|some| some.leaving > 0) {
+        let leaving = [self.albums_there, self.albums_here];
+        if leaving.iter().flatten().any(|some| some.leaving > 0) {
             return false;
         }
         *self
@@ -875,6 +876,9 @@ fn sync_steps(
             library.sync()?;
             library.write_branches(&moved, cancel, &mut |_, _| {})?;
         }
+    }
+    if synced.to_here.failed.is_empty() && synced.to_there.failed.is_empty() {
+        crate::synced::note(here, there, when)?;
     }
     Ok(())
 }

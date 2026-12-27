@@ -24,6 +24,7 @@ use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
 use rangee_core::groups::{ShootingGroup, borrow_positions, group_by_event};
 use rangee_core::health::{Health, Worry};
+use rangee_core::identity::Identity;
 use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::import::Batch;
 use rangee_core::keyword_tree::{self, Branch, KeywordTree};
@@ -55,7 +56,7 @@ use crate::kept;
 use crate::keywords;
 use crate::manual::ManualWindow;
 use crate::map::MapPage;
-use crate::message::{Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
+use crate::message::{Compared, Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
 use crate::navigation::History;
 use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
@@ -2604,7 +2605,7 @@ struct State {
     glance_round: u64,
     /// What differs between the active working drive and each other copy
     /// of its library that is connected, read with the glances.
-    differences: HashMap<PathBuf, Result<rangee_core::sync::Differences, String>>,
+    differences: HashMap<PathBuf, Result<Compared, String>>,
     comparing: HashSet<PathBuf>,
     /// How many photos of each other library that is connected are not on
     /// the active working drive, and how many it lacks something of.
@@ -2657,6 +2658,9 @@ pub struct Ui {
     stack: gtk::Stack,
     home: gtk::Box,
     home_cards: RefCell<Vec<HomeCard>>,
+    /// What the card of the active drive says when it was taken while the
+    /// copy worked on before was away: in short, then in full.
+    not_compared: RefCell<Option<(String, String)>>,
     home_places: RefCell<Vec<HomePlace>>,
     /// What Immich said it holds, once it was asked, and whether it was
     /// asked: once, and again when its settings or what was sent there
@@ -4422,7 +4426,11 @@ fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
             (None, None) => tr("Same as the active working drive"),
         };
     }
-    let leaving = differences.albums_there.map_or(0, |some| some.leaving);
+    let leaving: usize = [differences.albums_there, differences.albums_here]
+        .iter()
+        .flatten()
+        .map(|some| some.leaving)
+        .sum();
     let mut parts = Vec::new();
     for (count, what) in [
         (
@@ -4459,6 +4467,70 @@ fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
         }
     }
     parts.join(", ")
+}
+
+/// When two copies were last synced, in a sentence.
+fn last_synced(when: Option<&str>) -> String {
+    match when.and_then(local_time) {
+        Some(when) => format!("{} {when}.", tr("Last synced:")),
+        None => tr("When they were last synced is not known."),
+    }
+}
+
+/// How many photos these files are of: a raw file goes with its photo.
+fn photos_among(files: &[rangee_core::sync::FileAt]) -> usize {
+    let photos: HashSet<(&str, String)> = files
+        .iter()
+        .map(|file| {
+            let name = rangee_core::names::file_part(&file.name);
+            let stem = rangee_core::names::split_extension(name).0;
+            (file.folder.as_str(), stem.to_lowercase())
+        })
+        .collect();
+    photos.len()
+}
+
+/// What is told before leaving the drive called `from` for the copy called
+/// `to`, which is not the same or was not compared.
+fn before_switching(from: &str, to: &str, compared: Option<&Result<Compared, String>>) -> String {
+    let found = match compared {
+        None => return tr("It is not compared yet with “{}”.").replace("{}", from),
+        Some(Err(error)) => {
+            return format!(
+                "{} {error}",
+                tr("It could not be compared with “{}”:").replace("{}", from)
+            );
+        }
+        Some(Ok(found)) => found,
+    };
+    let lacks = |files: &[rangee_core::sync::FileAt], lacking: &str, holding: &str| {
+        let count = photos_among(files);
+        (count > 0).then(|| {
+            ngettext(
+                "“{lacking}” lacks {} photo of “{holding}”.",
+                "“{lacking}” lacks {} photos of “{holding}”.",
+                count as u32,
+            )
+            .replace("{}", &count.to_string())
+            .replace("{lacking}", lacking)
+            .replace("{holding}", holding)
+        })
+    };
+    let differences = &found.differences;
+    let lines: Vec<String> = [
+        lacks(&differences.to_there, to, from),
+        lacks(&differences.to_here, from, to),
+        Some(format!(
+            "{} {}.",
+            tr("A sync would do this:"),
+            differences_summary(differences)
+        )),
+        Some(last_synced(found.last_synced.as_deref())),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    lines.join("\n\n")
 }
 
 /// What the card of a copy says of the albums it holds, when it does not
@@ -8362,6 +8434,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         stack,
         home,
         home_cards: RefCell::default(),
+        not_compared: RefCell::default(),
         home_places: RefCell::default(),
         immich_held: RefCell::default(),
         immich_asked: Cell::new(false),
@@ -8986,11 +9059,11 @@ impl Ui {
             }
             Message::DriveChosen(root) => self.drive_chosen(root),
             Message::OpenLibrary(root) => {
-                if self.library_root().as_ref() != Some(&root) {
-                    self.open_library(&root, Taking::Asked);
-                    self.volumes_changed();
+                if self.library_root().as_ref() == Some(&root) {
+                    self.show_current();
+                } else if !self.ask_to_switch(&root) {
+                    self.switch_to(&root);
                 }
-                self.show_current();
             }
             Message::OpenLibraryAnyway(root) => {
                 self.open_library(&root, Taking::Decided);
@@ -11074,7 +11147,7 @@ impl Ui {
                         self.say(&format!("{}: {error}", tr("Could not save the settings")));
                     }
                 }
-                self.sync_copy(there, Some(chosen));
+                self.sync_copy(there, Some(chosen), None);
             }
             Message::StaysOnCopy { copy, stays } => {
                 const SHOWN: usize = 12;
@@ -11089,7 +11162,25 @@ impl Ui {
                 dialog.set_close_response("close");
                 dialog.present(Some(&self.window));
             }
-            Message::SyncCopy(there) => self.sync_copy(there, None),
+            Message::SyncCopy(there) => self.sync_copy(there, None, None),
+            Message::SyncThenSwitch(to) => {
+                if let Some(from) = self.library_root() {
+                    let then = Message::SyncedToSwitch {
+                        from,
+                        to: to.clone(),
+                    };
+                    self.sync_copy(to, None, Some(then));
+                }
+            }
+            Message::SwitchNow(root) => self.switch_to(&root),
+            // The switch that was pressed is put back.
+            Message::SwitchDeclined => self.show_current(),
+            Message::SyncedToSwitch { from, to } => {
+                // Another drive may have been taken during the sync.
+                if self.library_root() == Some(from) {
+                    self.switch_to(&to);
+                }
+            }
             Message::BringFrom(there) => {
                 let Some(here) = self.library_root() else {
                     return;
@@ -13897,6 +13988,62 @@ impl Ui {
         });
     }
 
+    /// Works on the drive at `root` from now on, unless another computer
+    /// does, which is then asked about.
+    fn switch_to(self: &Rc<Self>, root: &Path) {
+        self.open_library(root, Taking::Asked);
+        self.volumes_changed();
+        self.show_current();
+    }
+
+    /// Asks what to do before working on the copy at `to`, when it is not the
+    /// same as the active drive. Tells whether it asked.
+    fn ask_to_switch(&self, to: &Path) -> bool {
+        self.not_compared.replace(None);
+        let state = self.state.borrow();
+        let Some(library) = &state.library else {
+            return false;
+        };
+        let (from, active) = (library.root(), library.identity());
+        // Of another library, or one to be made: there is nothing to compare.
+        let same_library =
+            |other: &Identity| other.library == active.library && other.copy != active.copy;
+        if !matches!(Identity::read(to), Ok(Some(other)) if same_library(&other)) {
+            return false;
+        }
+        let names = (folder_name(from), folder_name(to));
+        if !Library::exists(from) {
+            let last = self.checked(rangee_core::synced::with(to, &active.copy));
+            let short = tr("Not compared with “{}”, which is away").replace("{}", &names.0);
+            let whole = format!("{short}. {}", last_synced(last.as_deref()));
+            self.log_line(&whole);
+            self.not_compared.replace(Some((short, whole)));
+            return false;
+        }
+        let compared = state.differences.get(to);
+        if matches!(compared, Some(Ok(found)) if found.differences.is_empty()) {
+            return false;
+        }
+        let dialog = adw::AlertDialog::new(
+            Some(&tr("Work on “{}”?").replace("{}", &names.1)),
+            Some(&before_switching(&names.0, &names.1, compared)),
+        );
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("now", &tr("Switch now"));
+        dialog.add_response("sync", &tr("Sync, then switch"));
+        dialog.set_response_appearance("sync", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("sync"));
+        dialog.set_close_response("cancel");
+        let (sender, to) = (self.sender.clone(), to.to_path_buf());
+        dialog.connect_response(None, move |_, response| match response {
+            "now" => post(&sender, Message::SwitchNow(to.clone())),
+            "sync" => post(&sender, Message::SyncThenSwitch(to.clone())),
+            _ => post(&sender, Message::SwitchDeclined),
+        });
+        dialog.present(Some(&self.window));
+        true
+    }
+
     fn open_library(self: &Rc<Self>, root: &Path, taking: Taking) {
         let Some(computer) = self.computer() else {
             return;
@@ -15212,9 +15359,39 @@ impl Ui {
             line.set_tooltip_text(Some(&health_details(health, worries)));
             words.append(&line);
         }
+        if matches!(item.corner, Some(Corner::Active(true)))
+            && let Some((short, whole)) = &*self.not_compared.borrow()
+        {
+            let line = card_line(short, None);
+            line.set_tooltip_text(Some(whole));
+            words.append(&line);
+        }
+        if matches!(item.corner, Some(Corner::Active(true)))
+            && self
+                .checked(rangee_core::kept_albums::KeptAlbums::read(item.root))
+                .is_some()
+        {
+            let state = self.state.borrow();
+            // How many there are is known from the copies it was compared
+            // with.
+            let some = state
+                .differences
+                .values()
+                .flatten()
+                .filter_map(|found| found.differences.albums_here)
+                .max_by_key(|some| some.all);
+            let line = card_line(
+                &some.map_or_else(|| tr("Holds only some albums"), albums_held),
+                None,
+            );
+            line.set_tooltip_text(Some(&tr(
+                "Another copy holds them all. What you import here goes there at the next sync.",
+            )));
+            words.append(&line);
+        }
         if item.synced {
-            if let Some(Ok(differences)) = self.state.borrow().differences.get(item.root)
-                && let Some(some) = differences.albums_there
+            if let Some(Ok(found)) = self.state.borrow().differences.get(item.root)
+                && let Some(some) = found.differences.albums_there
             {
                 let line = card_line(&albums_held(some), None);
                 line.set_tooltip_text(Some(&tr(
@@ -15223,12 +15400,22 @@ impl Ui {
                 words.append(&line);
             }
             let line = match self.state.borrow().differences.get(item.root) {
-                Some(Ok(differences)) => card_line(&differences_summary(differences), None),
+                Some(Ok(found)) => card_line(&differences_summary(&found.differences), None),
                 Some(Err(error)) => card_line(error, Some("error")),
                 None => card_line(&tr("Comparing with the active working drive…"), None),
             };
             line.set_tooltip_text(Some(&tr("What a sync would do")));
             words.append(&line);
+            if let Some(Ok(Compared {
+                last_synced: Some(when),
+                ..
+            })) = self.state.borrow().differences.get(item.root)
+            {
+                words.append(&card_line(
+                    last_synced(Some(when)).trim_end_matches('.'),
+                    None,
+                ));
+            }
         }
         if item.other_library {
             let state = self.state.borrow();
@@ -18111,7 +18298,8 @@ impl Ui {
     /// Syncs the active working drive with the copy at `there`, as a task.
     /// A copy another computer marked as in use is left alone. `chosen` when
     /// the albums it holds were just chosen.
-    fn sync_copy(&self, there: PathBuf, chosen: Option<Chosen>) {
+    /// `then` is what to do once it went to its end.
+    fn sync_copy(&self, there: PathBuf, chosen: Option<Chosen>, then: Option<Message>) {
         let Some(here) = self.library_root() else {
             return;
         };
@@ -18129,7 +18317,7 @@ impl Ui {
         );
         let (task, cancel) = self.add_task(&title, None, true);
         self.log_line(&title);
-        tasks::spawn_sync_copies(self.sender.clone(), task, here, there, chosen, cancel);
+        tasks::spawn_sync_copies(self.sender.clone(), task, here, there, chosen, then, cancel);
     }
 
     /// Asks which albums the copy at `there` holds, then whether what
@@ -20408,6 +20596,39 @@ mod tests {
         // Apart, the page keeps its order.
         let shown = tell_alike(page_for_alike(), &groups, false);
         assert_eq!(told(&shown)[1].0, "0002");
+    }
+
+    #[test]
+    fn a_switch_to_a_copy_that_is_behind_tells_what_it_lacks() {
+        use rangee_core::sync::{Differences, FileAt};
+        let file = |name: &str| FileAt {
+            folder: "2026/2026-08 Tour".to_string(),
+            name: name.to_string(),
+            size: 1,
+        };
+        assert_eq!(
+            before_switching("Disk", "NAS", None),
+            "It is not compared yet with “Disk”."
+        );
+        let told = before_switching(
+            "Disk",
+            "NAS",
+            Some(&Ok(Compared {
+                differences: Differences {
+                    to_there: vec![file("A.JPG"), file("raw/A.RAF"), file("B.JPG")],
+                    ..Differences::default()
+                },
+                last_synced: None,
+            })),
+        );
+        assert_eq!(
+            told,
+            "“NAS” lacks 2 photos of “Disk”.\n\n\
+             A sync would do this: 3 files to bring.\n\n\
+             When they were last synced is not known."
+        );
+        let failed = before_switching("Disk", "NAS", Some(&Err("no answer".to_string())));
+        assert_eq!(failed, "It could not be compared with “Disk”: no answer");
     }
 
     #[test]

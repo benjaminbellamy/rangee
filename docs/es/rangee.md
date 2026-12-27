@@ -195,6 +195,17 @@ sincronización.
 - **Sincronización**, en esa ficha, inicia una sincronización. Funciona
   como una tarea, muestra su avance y se puede detener; lo que queda se
   hace la próxima vez.
+- Para trabajar en una copia, activa el interruptor de su ficha. Si las dos
+  son iguales, se hace al instante. Si no, rangée pregunta y dice qué le
+  falta a cada una: **Sincronizar y luego cambiar**, **Cambiar ahora** o
+  **Cancelar**. Una sincronización detenida o que falla deja la unidad
+  activa como está.
+- Cuando la unidad que dejas está ausente, no se pueden comparar: el cambio
+  se hace, y la ficha lo dice. La ficha de una copia dice cuándo se
+  sincronizó por última vez.
+- Una copia que solo contiene algunos álbumes puede ser la activa: su ficha
+  dice cuántos contiene. Lo que importes en ella irá a la unidad que los
+  contiene todos en la próxima sincronización.
 
 Lo que hace una sincronización:
 
@@ -211,7 +222,7 @@ Lo que hace una sincronización:
 - Una copia marcada como en uso por otro ordenador no se sincroniza.
 
 Una copia puede contener solo algunos álbumes, para un disco más pequeño o
-un NAS. La unidad de trabajo activa siempre lo guarda todo.
+un NAS. Una de las unidades siempre lo guarda todo, normalmente la activa.
 
 - **Elegir los álbumes que contiene…**, en el menú de su tarjeta, muestra
   cada álbum con una casilla, su número de fotos y su tamaño. Debajo dice lo

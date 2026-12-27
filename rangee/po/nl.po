@@ -1451,6 +1451,21 @@ msgstr "dingen over foto’s gezegd om over te nemen"
 msgid "files that differ and are left alone"
 msgstr "bestanden die verschillen en met rust worden gelaten"
 
+msgid "Last synced:"
+msgstr "Laatst gesynchroniseerd:"
+
+msgid "When they were last synced is not known."
+msgstr "Wanneer ze voor het laatst zijn gesynchroniseerd, is niet bekend."
+
+msgid "It is not compared yet with “{}”."
+msgstr "Ze is nog niet vergeleken met “{}”."
+
+msgid "It could not be compared with “{}”:"
+msgstr "Ze kon niet worden vergeleken met “{}”:"
+
+msgid "A sync would do this:"
+msgstr "Een synchronisatie zou dit doen:"
+
 msgid "Nothing to bring"
 msgstr "Niets over te brengen"
 
@@ -2843,6 +2858,18 @@ msgstr "Een andere computer is gemarkeerd als gebruiker van deze werkschijf"
 msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
 msgstr "Als rangée daar nog op deze schijf geopend is, kan het gebruik hier beschadigen wat rangée erop bewaart. Als die computer uit staat, of rangée daar is gestopt zonder af te sluiten, kan de schijf hier worden gebruikt."
 
+msgid "Not compared with “{}”, which is away"
+msgstr "Niet vergeleken met “{}”, afwezig"
+
+msgid "Work on “{}”?"
+msgstr "Met “{}” werken?"
+
+msgid "Switch now"
+msgstr "Nu wisselen"
+
+msgid "Sync, then switch"
+msgstr "Synchroniseren, dan wisselen"
+
 msgid "marked as in use by another computer; open it from the home page to use it here"
 msgstr "gemarkeerd als in gebruik door een andere computer; open de schijf vanaf de startpagina om die hier te gebruiken"
 
@@ -2965,6 +2992,12 @@ msgstr "De instellingen voor delen openen"
 
 msgid "No photo yet"
 msgstr "Nog geen foto"
+
+msgid "Holds only some albums"
+msgstr "Bevat maar enkele albums"
+
+msgid "Another copy holds them all. What you import here goes there at the next sync."
+msgstr "Een andere kopie bevat ze allemaal. Wat u hier importeert, gaat er bij de volgende synchronisatie heen."
 
 msgid "The active working drive holds them all. Choose those of the copy in its menu."
 msgstr "De actieve werkschijf bevat ze allemaal. Kies die van de kopie in haar menu."
@@ -3443,6 +3476,11 @@ msgid "album to delete from the copy"
 msgid_plural "albums to delete from the copy"
 msgstr[0] "album van de kopie te verwijderen"
 msgstr[1] "albums van de kopie te verwijderen"
+
+msgid "“{lacking}” lacks {} photo of “{holding}”."
+msgid_plural "“{lacking}” lacks {} photos of “{holding}”."
+msgstr[0] "“{lacking}” mist {} foto van “{holding}”."
+msgstr[1] "“{lacking}” mist {} foto’s van “{holding}”."
 
 msgid "Holds {held} of {} album"
 msgid_plural "Holds {held} of {} albums"

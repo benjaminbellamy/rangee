@@ -196,6 +196,17 @@ chiedere ogni sincronizzazione.
 - **Sincronizzazione**, su quella scheda, avvia una sincronizzazione. Gira
   come un'attività, mostra l'avanzamento e si può fermare; il resto viene
   fatto la volta dopo.
+- Per lavorare su una copia, attiva l'interruttore della sua scheda. Se le
+  due sono uguali, è fatto subito. Altrimenti rangée chiede, dicendo che
+  cosa manca a ciascuna: **Sincronizza, poi cambia**, **Cambia ora** o
+  **Annulla**. Una sincronizzazione interrotta o non riuscita lascia l'unità
+  attiva com'è.
+- Quando l'unità che lasci è assente, le due non possono essere confrontate:
+  il cambio è fatto, e la scheda lo dice. La scheda di una copia dice quando
+  è stata sincronizzata l'ultima volta.
+- Una copia che contiene solo alcuni album può essere quella attiva: la sua
+  scheda dice quanti ne contiene. Ciò che vi importi va sull'unità che li
+  contiene tutti alla prossima sincronizzazione.
 
 Che cosa fa una sincronizzazione:
 
@@ -213,7 +224,7 @@ Che cosa fa una sincronizzazione:
   sincronizzata.
 
 Una copia può contenere solo alcuni album, per un disco più piccolo o un
-NAS. L'unità di lavoro attiva conserva sempre tutto.
+NAS. Una delle unità conserva sempre tutto, di solito quella attiva.
 
 - **Scegli gli album che contiene…**, nel menu della sua scheda, elenca ogni
   album con una casella, il numero di foto e la dimensione. Sotto dice che

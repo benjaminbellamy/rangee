@@ -1451,6 +1451,21 @@ msgstr "Angaben zu Fotos zu übernehmen"
 msgid "files that differ and are left alone"
 msgstr "Dateien, die sich unterscheiden und unberührt bleiben"
 
+msgid "Last synced:"
+msgstr "Zuletzt synchronisiert:"
+
+msgid "When they were last synced is not known."
+msgstr "Wann sie zuletzt synchronisiert wurden, ist nicht bekannt."
+
+msgid "It is not compared yet with “{}”."
+msgstr "Sie ist noch nicht mit „{}“ verglichen."
+
+msgid "It could not be compared with “{}”:"
+msgstr "Sie konnte nicht mit „{}“ verglichen werden:"
+
+msgid "A sync would do this:"
+msgstr "Eine Synchronisierung würde dies tun:"
+
 msgid "Nothing to bring"
 msgstr "Nichts zu holen"
 
@@ -2843,6 +2858,18 @@ msgstr "Ein anderer Rechner ist als Nutzer dieses Arbeitslaufwerks vermerkt"
 msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
 msgstr "Wenn rangée dort noch auf diesem Laufwerk geöffnet ist, könnte die gleichzeitige Verwendung hier beschädigen, was rangée darauf aufbewahrt. Wenn jener Rechner ausgeschaltet ist oder rangée dort ohne Schließen beendet wurde, kann das Laufwerk hier verwendet werden."
 
+msgid "Not compared with “{}”, which is away"
+msgstr "Nicht verglichen mit „{}“, nicht da"
+
+msgid "Work on “{}”?"
+msgstr "Mit „{}“ arbeiten?"
+
+msgid "Switch now"
+msgstr "Jetzt wechseln"
+
+msgid "Sync, then switch"
+msgstr "Synchronisieren, dann wechseln"
+
 msgid "marked as in use by another computer; open it from the home page to use it here"
 msgstr "als von einem anderen Rechner verwendet vermerkt; öffnen Sie es von der Startseite aus, um es hier zu verwenden"
 
@@ -2965,6 +2992,12 @@ msgstr "Einstellungen zum Teilen öffnen"
 
 msgid "No photo yet"
 msgstr "Noch kein Foto"
+
+msgid "Holds only some albums"
+msgstr "Enthält nur einige Alben"
+
+msgid "Another copy holds them all. What you import here goes there at the next sync."
+msgstr "Eine andere Kopie enthält sie alle. Was Sie hier importieren, kommt bei der nächsten Synchronisierung dorthin."
 
 msgid "The active working drive holds them all. Choose those of the copy in its menu."
 msgstr "Das aktive Arbeitslaufwerk enthält sie alle. Wählen Sie die der Kopie in ihrem Menü."
@@ -3443,6 +3476,11 @@ msgid "album to delete from the copy"
 msgid_plural "albums to delete from the copy"
 msgstr[0] "Album von der Kopie zu löschen"
 msgstr[1] "Alben von der Kopie zu löschen"
+
+msgid "“{lacking}” lacks {} photo of “{holding}”."
+msgid_plural "“{lacking}” lacks {} photos of “{holding}”."
+msgstr[0] "„{lacking}“ fehlt {} Foto von „{holding}“."
+msgstr[1] "„{lacking}“ fehlen {} Fotos von „{holding}“."
 
 msgid "Holds {held} of {} album"
 msgid_plural "Holds {held} of {} albums"

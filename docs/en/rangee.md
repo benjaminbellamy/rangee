@@ -186,6 +186,16 @@ first. Nothing moves between the two by itself: you ask for each sync.
   carry; or that it is the same as the active working drive.
 - **Sync**, on that card, starts a sync. It runs as a task, shows its
   progress and can be stopped; what is left is done the next time.
+- To work on a copy, turn on the switch of its card. When the two are the
+  same, it is done at once. Otherwise you are asked, and told what each
+  lacks: **Sync, then switch**, **Switch now** or **Cancel**. A sync that is
+  stopped or fails leaves the active drive as it is.
+- When the drive you leave is away, the two cannot be compared: the switch
+  is done, and the card says so. The card of a copy tells when it was last
+  synced.
+- A copy that holds only some albums can be the active one: its card tells
+  how many it holds. What you import there goes to the drive that holds them
+  all at the next sync.
 
 What a sync does:
 
@@ -201,8 +211,8 @@ What a sync does:
   shared is carried too.
 - A copy marked as in use by another computer is not synced.
 
-A copy can hold only some albums, for a smaller disk or a NAS. The active
-working drive always keeps everything.
+A copy can hold only some albums, for a smaller disk or a NAS. One of the
+drives always keeps everything, usually the active one.
 
 - **Choose the albums it holds…**, in the menu of its card, lists every
   album with a box to tick, its number of photos and its size. Below, it

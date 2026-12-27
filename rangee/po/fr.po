@@ -1451,6 +1451,21 @@ msgstr "choses dites des photos à reporter"
 msgid "files that differ and are left alone"
 msgstr "fichiers qui diffèrent, laissés tels quels"
 
+msgid "Last synced:"
+msgstr "Dernière synchronisation :"
+
+msgid "When they were last synced is not known."
+msgstr "La date de leur dernière synchronisation n’est pas connue."
+
+msgid "It is not compared yet with “{}”."
+msgstr "Elle n’est pas encore comparée avec « {} »."
+
+msgid "It could not be compared with “{}”:"
+msgstr "Elle n’a pas pu être comparée avec « {} » :"
+
+msgid "A sync would do this:"
+msgstr "Une synchronisation ferait ceci :"
+
 msgid "Nothing to bring"
 msgstr "Rien à rapporter"
 
@@ -2843,6 +2858,18 @@ msgstr "Un autre ordinateur est marqué comme utilisant ce disque de travail"
 msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
 msgstr "Si rangée y est encore ouvert sur ce disque, l’utiliser ici aussi pourrait endommager ce que rangée y conserve. Si cet ordinateur est éteint, ou si rangée s’y est arrêté sans se fermer, le disque peut être utilisé ici."
 
+msgid "Not compared with “{}”, which is away"
+msgstr "Pas comparée avec « {} », absent"
+
+msgid "Work on “{}”?"
+msgstr "Travailler sur « {} » ?"
+
+msgid "Switch now"
+msgstr "Changer maintenant"
+
+msgid "Sync, then switch"
+msgstr "Synchroniser, puis changer"
+
 msgid "marked as in use by another computer; open it from the home page to use it here"
 msgstr "marqué comme utilisé par un autre ordinateur ; ouvrez-le depuis la page d’accueil pour l’utiliser ici"
 
@@ -2965,6 +2992,12 @@ msgstr "Ouvrir les paramètres de partage"
 
 msgid "No photo yet"
 msgstr "Pas encore de photo"
+
+msgid "Holds only some albums"
+msgstr "Ne contient que certains albums"
+
+msgid "Another copy holds them all. What you import here goes there at the next sync."
+msgstr "Une autre copie les contient tous. Ce que vous importez ici y va à la prochaine synchronisation."
 
 msgid "The active working drive holds them all. Choose those of the copy in its menu."
 msgstr "Le disque de travail actif les contient tous. Choisissez ceux de la copie dans son menu."
@@ -3443,6 +3476,11 @@ msgid "album to delete from the copy"
 msgid_plural "albums to delete from the copy"
 msgstr[0] "album à supprimer de la copie"
 msgstr[1] "albums à supprimer de la copie"
+
+msgid "“{lacking}” lacks {} photo of “{holding}”."
+msgid_plural "“{lacking}” lacks {} photos of “{holding}”."
+msgstr[0] "Il manque à « {lacking} » {} photo de « {holding} »."
+msgstr[1] "Il manque à « {lacking} » {} photos de « {holding} »."
 
 msgid "Holds {held} of {} album"
 msgid_plural "Holds {held} of {} albums"

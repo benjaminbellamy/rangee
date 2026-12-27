@@ -22,6 +22,7 @@ use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{card_glance, drive_glance};
 use rangee_core::groups::borrow_positions;
+use rangee_core::identity::Identity;
 use rangee_core::image_copy::{CopyAs, jpeg_of};
 use rangee_core::immich::{self, Immich};
 use rangee_core::import::{
@@ -29,7 +30,7 @@ use rangee_core::import::{
 };
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
-use rangee_core::leave::free_copy;
+use rangee_core::leave::{free_copy, main_and_copy};
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::{Details, read_thumbnail};
 use rangee_core::other_library::{
@@ -45,7 +46,7 @@ use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 
 use crate::kept;
-use crate::message::{Message, post};
+use crate::message::{Compared, Message, post};
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
     post(sender, Message::Log(summary.clone()));
@@ -152,7 +153,17 @@ pub fn spawn_sync(
 /// of its library. Nothing is written.
 pub fn spawn_compare(sender: Sender<Message>, here: PathBuf, there: PathBuf, round: u64) {
     thread::spawn(move || {
-        let result = rangee_core::sync::compare(&here, &there).map_err(|error| error.to_string());
+        let compared = || {
+            let last_synced = match Identity::read(&there)? {
+                Some(other) => rangee_core::synced::with(&here, &other.copy)?,
+                None => None,
+            };
+            Ok(Compared {
+                differences: rangee_core::sync::compare(&here, &there)?,
+                last_synced,
+            })
+        };
+        let result = compared().map_err(|error: rangee_core::Error| error.to_string());
         post(
             &sender,
             Message::Compared {
@@ -204,17 +215,28 @@ pub fn spawn_albums_to_hold(sender: Sender<Message>, here: PathBuf, there: PathB
 
 /// Makes the active working drive and another copy of its library the same,
 /// but for the albums the copy is not to hold, which are deleted from it.
-/// `chosen` when these were just chosen.
+/// `chosen` when these were just chosen. `then` is posted when it went to
+/// the end with every file brought.
 pub fn spawn_sync_copies(
     sender: Sender<Message>,
     task: u64,
     here: PathBuf,
     there: PathBuf,
     chosen: Option<Chosen>,
+    then: Option<Message>,
     cancel: Arc<AtomicBool>,
 ) {
     use rangee_core::sync::{SyncEvent, compare};
     thread::spawn(move || {
+        // An album leaves the copy that holds only some, also when that one
+        // is the active drive.
+        let (here, there) = match main_and_copy(&here, &there) {
+            Ok((main, copy)) => (main.to_path_buf(), copy.to_path_buf()),
+            Err(error) => {
+                let summary = format!("{}: {error}", tr("Sync not started"));
+                return finish(&sender, task, summary, true);
+            }
+        };
         // Each file is written, then read back: twice its size in all. One
         // that leaves is read once.
         let work = compare(&here, &there).and_then(|differences| {
@@ -273,6 +295,7 @@ pub fn spawn_sync_copies(
             Some(chosen) => hold_only(&here, &there, chosen, &when, &cancel, &mut on_event),
             None => free_copy(&here, &there, &when, &cancel, &mut on_event),
         };
+        let mut whole = false;
         let (summary, failed) = match result {
             Ok(freed) => {
                 let stays = stays_told(&freed.left);
@@ -291,6 +314,7 @@ pub fn spawn_sync_copies(
                 let synced = freed.synced;
                 let failed = synced.to_here.failed.len() + synced.to_there.failed.len();
                 let stopped = freed.stopped;
+                whole = !stopped && failed == 0;
                 let mut summary = format!(
                     "{}: {} {}, {} {}, {} {}, {} {}, {} {}",
                     if stopped {
@@ -317,6 +341,9 @@ pub fn spawn_sync_copies(
             Err(error) => (format!("{}: {error}", tr("Sync failed")), true),
         };
         finish(&sender, task, summary, failed);
+        if let Some(then) = then.filter(|_| whole) {
+            post(&sender, then);
+        }
     });
 }
 

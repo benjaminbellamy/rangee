@@ -201,6 +201,17 @@ vous demandez chaque synchronisation.
 - **Synchronisation**, sur cette carte, lance une synchronisation. Elle
   tourne comme une tâche, montre son avancement et peut être arrêtée ; le
   reste est fait la fois suivante.
+- Pour travailler sur une copie, activez l’interrupteur de sa carte. Quand
+  les deux sont identiques, c’est fait aussitôt. Sinon, rangée vous demande,
+  en disant ce qui manque à chacune : **Synchroniser, puis changer**,
+  **Changer maintenant** ou **Annuler**. Une synchronisation arrêtée ou qui
+  échoue laisse le disque actif tel quel.
+- Quand le disque que vous quittez est absent, les deux ne peuvent pas être
+  comparés : le changement est fait, et la carte le dit. La carte d’une
+  copie dit quand elle a été synchronisée pour la dernière fois.
+- Une copie qui ne contient que certains albums peut être la copie active :
+  sa carte dit combien elle en contient. Ce que vous y importez va sur le
+  disque qui les contient tous à la prochaine synchronisation.
 
 Ce que fait une synchronisation :
 
@@ -218,7 +229,7 @@ Ce que fait une synchronisation :
   synchronisée.
 
 Une copie peut ne contenir que certains albums, pour un disque plus petit ou
-un NAS. Le disque de travail actif garde toujours tout.
+un NAS. L’un des disques garde toujours tout, d’ordinaire le disque actif.
 
 - **Choisir les albums qu’elle contient…**, dans le menu de sa carte, liste
   chaque album avec une case à cocher, son nombre de photos et sa taille. En

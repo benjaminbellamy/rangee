@@ -1445,6 +1445,21 @@ msgstr ""
 msgid "files that differ and are left alone"
 msgstr ""
 
+msgid "Last synced:"
+msgstr ""
+
+msgid "When they were last synced is not known."
+msgstr ""
+
+msgid "It is not compared yet with “{}”."
+msgstr ""
+
+msgid "It could not be compared with “{}”:"
+msgstr ""
+
+msgid "A sync would do this:"
+msgstr ""
+
 msgid "Nothing to bring"
 msgstr ""
 
@@ -2837,6 +2852,18 @@ msgstr ""
 msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
 msgstr ""
 
+msgid "Not compared with “{}”, which is away"
+msgstr ""
+
+msgid "Work on “{}”?"
+msgstr ""
+
+msgid "Switch now"
+msgstr ""
+
+msgid "Sync, then switch"
+msgstr ""
+
 msgid "marked as in use by another computer; open it from the home page to use it here"
 msgstr ""
 
@@ -2958,6 +2985,12 @@ msgid "Open the settings of sharing"
 msgstr ""
 
 msgid "No photo yet"
+msgstr ""
+
+msgid "Holds only some albums"
+msgstr ""
+
+msgid "Another copy holds them all. What you import here goes there at the next sync."
 msgstr ""
 
 msgid "The active working drive holds them all. Choose those of the copy in its menu."
@@ -3435,6 +3468,11 @@ msgstr[1] ""
 
 msgid "album to delete from the copy"
 msgid_plural "albums to delete from the copy"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "“{lacking}” lacks {} photo of “{holding}”."
+msgid_plural "“{lacking}” lacks {} photos of “{holding}”."
 msgstr[0] ""
 msgstr[1] ""
 

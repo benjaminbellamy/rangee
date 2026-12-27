@@ -69,6 +69,17 @@ pub struct Freed {
     pub stopped: bool,
 }
 
+/// Which of two copies of a library keeps everything, then which one may
+/// hold only some albums: the one that does when a single one does,
+/// whichever is worked on.
+pub fn main_and_copy<'a>(here: &'a Path, there: &'a Path) -> Result<(&'a Path, &'a Path)> {
+    let some = |root: &Path| Ok::<_, Error>(KeptAlbums::read(root)?.is_some());
+    Ok(match some(here)? && !some(there)? {
+        true => (there, here),
+        false => (here, there),
+    })
+}
+
 /// Syncs the copy at `copy` with the drive at `main`, then deletes from the
 /// copy the albums that are to leave it. Nothing is deleted at `main`, nor
 /// recorded as deleted: a later sync does not take these photos for thrown

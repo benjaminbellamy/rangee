@@ -47,6 +47,7 @@ pub mod reports;
 pub mod scan;
 pub mod search;
 pub mod sync;
+pub mod synced;
 pub mod taken;
 pub mod tally;
 pub mod thumbs;

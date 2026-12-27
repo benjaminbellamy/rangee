@@ -200,6 +200,17 @@ elke synchronisatie.
 - **Synchronisatie**, op die kaart, start een synchronisatie. Ze loopt als
   een taak, toont haar voortgang en kan worden gestopt; de rest gebeurt de
   volgende keer.
+- Zet de schakelaar op de kaart van een kopie aan om ermee te werken. Zijn
+  de twee gelijk, dan gebeurt het meteen. Anders vraagt rangée het u en zegt
+  het wat elk mist: **Synchroniseren, dan wisselen**, **Nu wisselen** of
+  **Annuleren**. Een synchronisatie die gestopt wordt of mislukt, laat de
+  actieve schijf zoals ze is.
+- Is de schijf die u verlaat er niet, dan kunnen de twee niet worden
+  vergeleken: de wissel gebeurt, en de kaart zegt het. De kaart van een
+  kopie zegt wanneer ze voor het laatst is gesynchroniseerd.
+- Een kopie die maar enkele albums bevat, kan de actieve zijn: haar kaart
+  zegt hoeveel ze er bevat. Wat u daar importeert, gaat bij de volgende
+  synchronisatie naar de schijf die ze allemaal bevat.
 
 Wat een synchronisatie doet:
 
@@ -217,7 +228,7 @@ Wat een synchronisatie doet:
   niet gesynchroniseerd.
 
 Een kopie kan ook maar enkele albums bevatten, voor een kleinere schijf of
-een NAS. De actieve werkschijf houdt altijd alles.
+een NAS. Een van de schijven houdt altijd alles, meestal de actieve.
 
 - **De albums kiezen die ze bevat…**, in het menu van haar kaart, toont elk
   album met een vakje, het aantal foto’s en de grootte. Eronder staat wat er

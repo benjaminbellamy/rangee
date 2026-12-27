@@ -75,6 +75,14 @@ pub enum Decision {
     Refuse,
 }
 
+/// The active working drive and another copy of its library, compared.
+#[derive(Debug)]
+pub struct Compared {
+    pub differences: rangee_core::sync::Differences,
+    /// When the two were last synced, if rangée knows.
+    pub last_synced: Option<String>,
+}
+
 pub enum Message {
     Go(Place),
     Back,
@@ -803,6 +811,17 @@ pub enum Message {
     },
     /// Syncs the active working drive with another copy of its library.
     SyncCopy(PathBuf),
+    /// The same, then works on that copy.
+    SyncThenSwitch(PathBuf),
+    /// Works on another drive, whatever differs from the one worked on.
+    SwitchNow(PathBuf),
+    /// The active drive stays the one it is.
+    SwitchDeclined,
+    /// The sync that was to come before the switch went to its end.
+    SyncedToSwitch {
+        from: PathBuf,
+        to: PathBuf,
+    },
     /// Looks at the albums of another library, to bring its photos to the
     /// active working drive.
     BringFrom(PathBuf),
@@ -856,7 +875,7 @@ pub enum Message {
         root: PathBuf,
         /// Which round of reading this answers; older rounds are stale.
         round: u64,
-        result: Result<rangee_core::sync::Differences, String>,
+        result: Result<Compared, String>,
     },
     LibraryChanged,
     /// Files may have left the origin: an import with deletion has ended.

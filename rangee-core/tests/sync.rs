@@ -17,13 +17,14 @@ use rangee_core::folder_db::Said;
 use rangee_core::identity::Identity;
 use rangee_core::import::import_sorted;
 use rangee_core::kept_albums::KeptAlbums;
-use rangee_core::leave::{AlbumStays, Freed, PhotoStays, free_copy};
+use rangee_core::leave::{AlbumStays, Freed, PhotoStays, free_copy, main_and_copy};
 use rangee_core::library_db::{AlbumTarget, Library};
 use rangee_core::scan::scan_card;
 use rangee_core::sync::{
     Brought, Differences, FileAt, SaidOf, SyncEvent, bring_across, compare, merge_said, start_copy,
     sync, trash_left,
 };
+use rangee_core::synced;
 use std::sync::atomic::AtomicBool;
 
 const AUGUST: &str = "2026:08:14 10:00:00";
@@ -695,8 +696,13 @@ fn syncing_fills_a_first_copy_with_the_files_and_all_that_is_said_of_them() {
         fs::read(here.join(TOUR).join("A.xmp")).unwrap()
     );
     assert!(compare(&here, &new).unwrap().is_empty());
-    // The copy it was made from was only read.
-    assert_eq!(snapshot(&here), before);
+    // The copy it was made from was only read, but for when it was synced.
+    let but_for_when = |root: &Path| {
+        let mut found = snapshot(root);
+        found.retain(|(path, ..)| !path.ends_with(".rangee/SYNCED"));
+        found
+    };
+    assert_eq!(but_for_when(&here), before);
     // The new copy opens as a library that lists its albums.
     let opened = Library::open_or_create(&new).unwrap();
     let mut albums: Vec<(String, u64)> = opened
@@ -715,7 +721,7 @@ fn syncing_fills_a_first_copy_with_the_files_and_all_that_is_said_of_them() {
     );
     drop(opened);
     // A second sync has nothing left to do and writes nothing.
-    let before = (snapshot(&here), snapshot(&new));
+    let before = (but_for_when(&here), but_for_when(&new));
     let again = sync(
         &here,
         &new,
@@ -725,7 +731,7 @@ fn syncing_fills_a_first_copy_with_the_files_and_all_that_is_said_of_them() {
     )
     .unwrap();
     assert_eq!(again, rangee_core::sync::Synced::default());
-    assert_eq!((snapshot(&here), snapshot(&new)), before);
+    assert_eq!((but_for_when(&here), but_for_when(&new)), before);
 }
 
 #[test]
@@ -1133,6 +1139,52 @@ fn an_album_that_leaves_a_copy_is_deleted_there_and_stays_whole_on_the_main_driv
     choose(&copy, &["Tour"], &[], true);
     assert_eq!(sync_now(&main, &copy).to_there.files, 3);
     assert_eq!(albums_of(&copy), whole);
+}
+
+#[test]
+fn an_album_leaves_a_copy_that_is_the_active_drive() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_tour_leaves(dir.path());
+    // Seen from the copy, which is worked on.
+    let seen = compare(&copy, &main).unwrap();
+    assert!(!seen.is_empty());
+
+    let (whole, some) = main_and_copy(&copy, &main).unwrap();
+    assert_eq!((whole, some), (main.as_path(), copy.as_path()));
+    free_now(whole, some);
+
+    assert_eq!(albums_of(&copy), []);
+    assert_eq!(albums_of(&main), [(TOUR.to_string(), 2)]);
+    // Two whole copies stay as they are given.
+    fs::remove_file(copy.join(".rangee/ALBUMS")).unwrap();
+    let given = main_and_copy(&copy, &main).unwrap();
+    assert_eq!(given, (copy.as_path(), main.as_path()));
+}
+
+#[test]
+fn both_copies_tell_when_they_were_last_synced_to_the_end() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies_and_two_more_photos(dir.path());
+    let copy = |root: &Path| Identity::of(root).unwrap().copy;
+    assert_eq!(synced::with(&here, &copy(&there)).unwrap(), None);
+    let run = |when: &str, stopped: bool| {
+        sync(&here, &there, when, &AtomicBool::new(stopped), &mut |_| {}).unwrap();
+        let told = synced::with(&here, &copy(&there)).unwrap();
+        assert_eq!(synced::with(&there, &copy(&here)).unwrap(), told);
+        told
+    };
+    assert_eq!(run("2026-12-20T10:00:00Z", true), None);
+    let second = "2026-12-21T10:00:00Z";
+    assert_eq!(run(second, false).as_deref(), Some(second));
+    // One that could not bring a file did not make them the same.
+    let more = card(&dir.path().join("more"), &[("Z.JPG", jpeg(AUGUST, b"z"))]);
+    import_card(
+        &mut Library::open_or_create(&here).unwrap(),
+        &more,
+        &target(2026, 8, "Tour"),
+    );
+    fs::write(here.join(TOUR).join("Z.JPG"), b"damaged").unwrap();
+    assert_eq!(run("2026-12-22T10:00:00Z", false).as_deref(), Some(second));
 }
 
 #[test]

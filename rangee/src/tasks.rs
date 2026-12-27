@@ -23,7 +23,7 @@ use rangee_core::describe::{
 };
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
-use rangee_core::glance::{card_glance, drive_glance};
+use rangee_core::glance::{card_glance, covers_among, drive_glance};
 use rangee_core::groups::borrow_positions;
 use rangee_core::identity::Identity;
 use rangee_core::image_copy::{CopyAs, jpeg_of};
@@ -2880,6 +2880,29 @@ pub fn spawn_tally(
             }
         };
         post(&sender, Message::WaitingSeen { question, waiting });
+        let Some(root) = &active else {
+            return;
+        };
+        let online_covers = || {
+            let library = Library::open_or_create(root)?;
+            let mut covers = Vec::new();
+            for held in &online {
+                let ids = held.photos.iter().map(|photo| photo.id).collect();
+                let some = covers_among(&library, &ids)?;
+                // Of another library, those seen before stay.
+                if !some.is_empty() {
+                    covers.push((held.disk.id.clone(), some));
+                }
+            }
+            Ok(covers)
+        };
+        match online_covers() {
+            Ok(covers) => post(&sender, Message::OnlineCovers(covers)),
+            Err(error) => {
+                let error: rangee_core::Error = error;
+                tell(root, error.to_string());
+            }
+        }
     });
 }
 

@@ -394,7 +394,8 @@ the next time.
 The home page has a card **Online backup** for each storage. It tells how
 many photos are left to send, when the last backup was done and what the
 storage costs in a month. rangée never backs up by itself: press the button
-after each import.
+after each import. The card shows four of the photos the storage holds, from
+the small pictures kept on this computer.
 
 A copy that holds only some of the albums cannot be backed up: work on the
 drive that holds them all.

@@ -10974,6 +10974,9 @@ impl Ui {
                     if !still && let Err(error) = kept::forget(&kept::drives_folder(), &name) {
                         self.log_line(&format!("{name}: {error}"));
                     }
+                    if !still {
+                        self.forget_covers(&name);
+                    }
                     self.tally_wanted.set(true);
                 }
             }
@@ -11157,6 +11160,18 @@ impl Ui {
                 self.handle(Message::Go(Place::Settings));
                 self.settings_tabs
                     .set_visible_child_name(online_backup::TAB);
+            }
+            Message::OnlineCovers(covers) => {
+                let mut changed = false;
+                for (name, covers) in covers {
+                    if self.kept_covers(&name) != covers {
+                        self.keep_covers(&name, &covers);
+                        changed = true;
+                    }
+                }
+                if changed && *self.state.borrow().history.current() == Place::Home {
+                    self.fill_home();
+                }
             }
             Message::BackedUp {
                 storage: to,
@@ -17011,10 +17026,15 @@ impl Ui {
         line.append(&state);
         words.append(&line);
         let icon = "rangee-online-backup-symbolic";
-        words.append(&away_tiles(
-            icon,
-            &tr("Encrypted: only your passphrase opens it."),
-        ));
+        let encrypted = tr("Encrypted: only your passphrase opens it.");
+        let covers = self.kept_covers(&storage.name());
+        if covers.is_empty() {
+            words.append(&away_tiles(icon, &encrypted));
+        } else {
+            let tiles = self.cover_tiles(&covers, &storage.name());
+            tiles.set_tooltip_text(Some(&encrypted));
+            words.append(&tiles);
+        }
         let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         name.set_margin_top(6);
         name.set_margin_bottom(8);

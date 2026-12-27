@@ -417,7 +417,9 @@ vez.
 La página de inicio tiene una ficha **Copia de seguridad en línea** para
 cada almacenamiento. Dice cuántas fotos quedan por enviar, cuándo se hizo la
 última copia y lo que cuesta el almacenamiento al mes. rangée nunca hace la
-copia por sí solo: pulsa el botón después de cada importación.
+copia por sí solo: pulsa el botón después de cada importación. La ficha
+muestra cuatro de las fotos que contiene el almacenamiento, a partir de las
+imágenes pequeñas guardadas en este ordenador.
 
 De una copia que solo tiene una parte de los álbumes no se puede hacer copia
 de seguridad: trabaja en la unidad que los tiene todos.

@@ -431,7 +431,9 @@ envoyé la fois suivante.
 La page d’accueil a une carte **Sauvegarde en ligne** pour chaque stockage.
 Elle dit combien de photos restent à envoyer, quand la dernière sauvegarde a
 été faite et ce que le stockage coûte par mois. rangée ne sauvegarde jamais
-de lui-même : appuyez sur le bouton après chaque import.
+de lui-même : appuyez sur le bouton après chaque import. La carte montre
+quatre des photos que contient le stockage, à partir des petites images
+gardées sur cet ordinateur.
 
 Une copie qui ne contient qu’une partie des albums ne peut pas être
 sauvegardée : travaillez sur le disque qui les contient tous.

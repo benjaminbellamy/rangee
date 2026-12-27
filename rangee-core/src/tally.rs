@@ -331,12 +331,17 @@ impl Library {
     }
 }
 
+/// What a photo is remembered by: the start of the checksum of its file.
+pub(crate) fn seen_id(sha256: &str) -> Option<u64> {
+    u64::from_str_radix(sha256.get(..16)?, 16).ok()
+}
+
 fn seen(photos: Vec<OneFile>) -> Vec<Seen> {
     photos
         .into_iter()
         .filter_map(|photo| {
             Some(Seen {
-                id: u64::from_str_radix(photo.sha256.get(..16)?, 16).ok()?,
+                id: seen_id(&photo.sha256)?,
                 day: NaiveDate::parse_from_str(photo.taken_at.get(..10)?, "%Y-%m-%d")
                     .ok()?
                     .num_days_from_ce(),

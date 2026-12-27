@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -961,6 +961,25 @@ fn a_restore_stopped_goes_on_where_it_was() {
         backup.restore(&list, None, &new, &never(), &mut |_| {}),
         Err(Error::NotEmpty(_))
     ));
+}
+
+#[test]
+fn the_photos_that_stand_for_a_storage_are_some_it_holds() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let photos = |albums: &Albums| -> Vec<String> {
+        let held = library.photos_seen_in(albums).unwrap();
+        let held = held.iter().map(|photo| photo.id).collect();
+        let files = library.cover_files_among(&held).unwrap();
+        let name = |file: &PathBuf| file.file_name().unwrap().to_str().unwrap().to_string();
+        files.iter().map(name).collect()
+    };
+    assert_eq!(photos(&Albums::only("Lunch")), ["DSCF0009.JPG"]);
+    assert_eq!(
+        photos(&Albums::all()),
+        ["DSCF0009.JPG", "DSCF0002.JPG", "DSCF0001.JPG"]
+    );
+    assert!(photos(&Albums::default()).is_empty());
 }
 
 #[test]

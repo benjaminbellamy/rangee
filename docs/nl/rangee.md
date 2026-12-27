@@ -425,7 +425,9 @@ verstuurd.
 De startpagina heeft voor elke opslag een kaart **Online back-up**. Die
 vertelt hoeveel foto’s nog te versturen zijn, wanneer de laatste back-up is
 gemaakt en wat de opslag per maand kost. rangée maakt nooit vanzelf een
-back-up: druk op de knop na elke import.
+back-up: druk op de knop na elke import. De kaart toont vier van de foto’s
+die de opslag bevat, uit de kleine afbeeldingen die op deze computer worden
+bewaard.
 
 Van een kopie die maar een deel van de albums bevat, kan geen back-up worden
 gemaakt: werk op de schijf die ze allemaal bevat.

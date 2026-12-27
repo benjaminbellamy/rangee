@@ -439,7 +439,9 @@ Protokoll und wird beim nächsten Mal gesendet.
 Die Startseite hat für jeden Speicher eine Karte **Online-Sicherung**. Sie
 sagt, wie viele Fotos noch zu senden sind, wann zuletzt gesichert wurde und
 was der Speicher im Monat kostet. rangée sichert nie von selbst: Drücken Sie
-die Schaltfläche nach jedem Import.
+die Schaltfläche nach jedem Import. Die Karte zeigt vier der Fotos, die der
+Speicher enthält, aus den kleinen Bildern, die auf diesem Rechner aufbewahrt
+werden.
 
 Eine Kopie, die nur einen Teil der Alben enthält, lässt sich nicht sichern:
 Arbeiten Sie auf dem Laufwerk, das alle enthält.

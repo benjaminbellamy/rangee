@@ -1,6 +1,7 @@
 //! What a drive or a card holds, at a glance: a few previews, its dates and
 //! its room. Reads a handful of files, never the whole content.
 
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -54,6 +55,12 @@ fn covers_of(files: &[PathBuf]) -> Result<Vec<Thumbnail>> {
         covers.extend(read_thumbnail(file).map_err(Error::io(file))?);
     }
     Ok(covers)
+}
+
+/// The previews that stand for the photos an online storage holds of a
+/// library.
+pub fn covers_among(library: &Library, held: &HashSet<u64>) -> Result<Vec<Thumbnail>> {
+    covers_of(&library.cover_files_among(held)?)
 }
 
 fn room(root: &Path) -> Result<(u64, u64)> {

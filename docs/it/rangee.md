@@ -417,7 +417,8 @@ indicato nel Registro, e viene inviato la volta dopo.
 La pagina iniziale ha una scheda **Backup online** per ogni spazio online.
 Dice quante foto restano da inviare, quando è stato fatto l'ultimo backup e
 quanto costa lo spazio al mese. rangée non fa mai il backup da solo: premere
-il pulsante dopo ogni importazione.
+il pulsante dopo ogni importazione. La scheda mostra quattro delle foto che
+lo spazio contiene, dalle piccole immagini conservate su questo computer.
 
 Di una copia che ha solo una parte degli album non si può fare il backup:
 lavorare sull'unità che li ha tutti.

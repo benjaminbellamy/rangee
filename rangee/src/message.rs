@@ -795,6 +795,8 @@ pub enum Message {
         albums: Result<Vec<AlbumRow>, String>,
     },
     ShowBackupSettings,
+    /// The pictures of the photos each storage holds, by its name.
+    OnlineCovers(Vec<(String, Vec<Thumbnail>)>),
     /// A backup to a storage ended.
     BackedUp {
         storage: Storage,

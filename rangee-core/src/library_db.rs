@@ -28,7 +28,7 @@ use crate::publish::Published;
 use crate::quality::{LEVELS, Measures, automatic_stars, levels, ranks, scores};
 use crate::scan::{Kind, SourceFile};
 use crate::search::{Search, Setting, Term};
-use crate::tally::Counts;
+use crate::tally::{Counts, seen_id};
 use crate::thumbs::{ThumbStore, small_pixels};
 use crate::xmp::{Annotations, Label, SaidLens, sidecar_name};
 use crate::{Error, Result};
@@ -1149,6 +1149,39 @@ impl Library {
         let recent = chosen.pop().unwrap_or_default();
         let mut covers = chosen.concat();
         crate::glance::fill_covers(&mut covers, recent);
+        Ok(covers)
+    }
+
+    /// The photos that stand for what an online storage holds of the drive,
+    /// chosen as those of [`Library::cover_files`] among those `held`, each
+    /// told as [`crate::tally::Seen`] does.
+    pub fn cover_files_among(&self, held: &HashSet<u64>) -> Result<Vec<PathBuf>> {
+        let photos: Vec<(String, String, String)> = self
+            .conn
+            .prepare(
+                "SELECT a.path, f.name, f.sha256 FROM files f JOIN albums a ON a.id = f.album_id
+                 WHERE f.kind IN ('jpeg', 'raw') ORDER BY f.taken_at DESC, f.name DESC",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))?;
+        let there: Vec<(String, PathBuf)> = photos
+            .into_iter()
+            .filter(|(_, _, sha256)| seen_id(sha256).is_some_and(|id| held.contains(&id)))
+            .map(|(album, name, _)| {
+                let file = self.root.join(&album).join(name);
+                (album, file)
+            })
+            .collect();
+        let mut albums = HashSet::new();
+        let latest = there.iter().filter(|(album, _)| albums.insert(album));
+        let mut covers: Vec<PathBuf> = latest.map(|(_, file)| file.clone()).take(3).collect();
+        let oldest = there.last().map(|(_, file)| file.clone());
+        let recent = there.iter().map(|(_, file)| file.clone());
+        crate::glance::fill_covers(&mut covers, oldest.into_iter().chain(recent));
         Ok(covers)
     }
 

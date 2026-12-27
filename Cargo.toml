@@ -6,3 +6,11 @@ resolver = "3"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
+
+# A passphrase is made slow to guess: without this, tests take a minute.
+[profile.dev.package]
+chacha20.opt-level = 3
+poly1305.opt-level = 3
+salsa20.opt-level = 3
+scrypt.opt-level = 3
+sha2.opt-level = 3

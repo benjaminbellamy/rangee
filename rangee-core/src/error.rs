@@ -102,6 +102,18 @@ pub enum Error {
     #[error("sharing photos: {0}")]
     Publishing(String),
 
+    #[error("backing up: {0}")]
+    Backup(String),
+
+    #[error("this passphrase does not open the backup")]
+    WrongPassphrase,
+
+    #[error("the online storage refused: {code}: {message}")]
+    Storage { code: String, message: String },
+
+    #[error("the online storage cannot be reached: {0}")]
+    Unreachable(String),
+
     #[error("faces cannot be looked for: {0}")]
     Faces(String),
 

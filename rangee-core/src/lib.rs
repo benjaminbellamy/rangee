@@ -4,6 +4,7 @@
 mod ahead;
 pub mod albums;
 pub mod alike;
+pub mod backup;
 mod brought_home;
 pub mod card_cleanup;
 pub mod choose;
@@ -45,6 +46,7 @@ pub mod publish;
 pub mod quality;
 pub mod queue;
 pub mod reports;
+pub mod s3;
 pub mod scan;
 pub mod search;
 pub mod sync;

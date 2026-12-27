@@ -200,10 +200,11 @@ Rust packages, fetched by Cargo:
 - `rangee`: `gtk4`, `libadwaita`, `libshumate`, `gstreamer`,
   `gstreamer-app`, `async-channel`, `chrono`, `gettext-rs`, `oo7`,
   `serde_json`, and `glib-build-tools` to build.
-- `rangee-core`: `base64`, `chrono`, `fast_image_resize`, `getrandom`,
-  `gphoto2`, `jpeg-decoder`, `jpeg-encoder`, `kamadak-exif`, `libc`,
-  `libheif-rs`, `roxmltree`, `rusqlite`, `serde_json`, `sha1`, `sha2`,
-  `thiserror`, `tract-onnx`, `tract-tflite`, `ureq`.
+- `rangee-core`: `age`, `base64`, `chrono`, `fast_image_resize`,
+  `getrandom`, `gphoto2`, `hmac`, `jpeg-decoder`, `jpeg-encoder`,
+  `kamadak-exif`, `libc`, `libheif-rs`, `roxmltree`, `rusqlite`,
+  `serde_json`, `sha1`, `sha2`, `thiserror`, `tract-onnx`, `tract-tflite`,
+  `ureq`.
 - For the tests: `tempfile`.
 
 `Cargo.toml` and `Cargo.lock` give their versions. The three face models in

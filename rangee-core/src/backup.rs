@@ -1,0 +1,1004 @@
+//! Keeps an encrypted copy of a library on an online storage, and brings it
+//! back from there.
+//!
+//! What a bucket holds, all of it age files (<https://age-encryption.org>):
+//!
+//! - `key.age`, opened by the passphrase: the key that opens the rest;
+//! - `files/…`, each content once, whatever its names and places;
+//! - `lists/<when>.age`, one for each backup: every file of the library,
+//!   where it is and what tells its content.
+//!
+//! Without rangée, `age -d key.age > key` then `age -d -i key <file>` read
+//! them, with an age that knows its post-quantum keys. Nothing is ever
+//! deleted there.
+
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::fs::{self, File};
+use std::io::{self, BufReader, Read, Write};
+use std::iter;
+use std::path::{Component, Path};
+use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use age::secrecy::{ExposeSecret, SecretString};
+use rusqlite::{Connection, OpenFlags};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+
+use crate::copy::{CopyError, copy_verified_from, remove_empty_incoming};
+use crate::folder_db::{FolderDb, RANGEE_DIR, TRASH_DIR, has_folder_db, listed_files};
+use crate::folder_db::{file_stamp, write_atomically};
+use crate::hash::{CHUNK_SIZE, hash_file, to_hex};
+use crate::identity::Identity;
+use crate::kept_albums::KeptAlbums;
+use crate::library_db::{AlbumTarget, Library, discover_albums};
+use crate::names::RAW_DIR;
+use crate::platform::available_space;
+use crate::s3::{Access, Bucket, Upload, keyed_hash};
+use crate::{Error, Result};
+
+const KEY: &str = "key.age";
+const FILES: &str = "files/";
+const LISTS: &str = "lists/";
+const LIST_VERSION: u64 = 1;
+/// How hard a passphrase is to guess: as the age tool does, about a second
+/// for each try. The same on every computer, for a slow one to be able to
+/// restore what a fast one sent.
+const PASSPHRASE_WORK: u8 = 18;
+/// A file no larger than this is sent whole, and a larger one in parts of
+/// this size, or more for them to be no more than a storage accepts.
+const PART: usize = 8 * 1024 * 1024;
+const MOST_PARTS: u64 = 9_000;
+/// Files in a row that could not be read before giving up: the drive is
+/// then more likely gone than each of them damaged.
+const MOST_FAILURES: usize = 20;
+/// Names the files being restored until all are there.
+const RESTORING: &str = "RESTORING";
+/// What the root of a drive keeps for itself: who it is, what can be made
+/// again from the folders, and what is only true of that drive.
+const NOT_BACKED_UP: [&str; 9] = [
+    "library.db",
+    "IDENTITY",
+    "SYNCED",
+    "IN_USE",
+    "QUEUE",
+    "import-speed",
+    "panel",
+    "leaving",
+    RESTORING,
+];
+const INCOMING: &str = "incoming";
+
+/// What backing up and restoring tell while they go.
+pub enum BackupEvent<'a> {
+    /// How many files are to be sent, or restored, and their size.
+    ToDo { files: usize, bytes: u64 },
+    /// Bytes sent, or restored.
+    Bytes(u64),
+    /// A file is there: its place.
+    Done(&'a str),
+    /// A file was left out, and why. The others go on.
+    Failed(&'a str, &'a str),
+}
+
+/// What backing up or restoring did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Report {
+    pub files: usize,
+    /// The place of each file left out, with why.
+    pub failed: Vec<(String, String)>,
+    /// It was stopped before the end: the next time goes on from there.
+    pub stopped: bool,
+}
+
+/// A file of a library as a list tells it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Listed {
+    /// From its folder, with `/`.
+    name: String,
+    size: u64,
+    /// In nanoseconds since the Unix epoch.
+    modified: i64,
+    sha256: String,
+}
+
+/// Every file a library held when it was backed up.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct List {
+    library: String,
+    pub when: String,
+    /// By folder, from the root of the drive with `/`; the root is empty.
+    folders: BTreeMap<String, Vec<Listed>>,
+}
+
+impl List {
+    /// The folders of photos, as [`Library::album_paths`] tells them.
+    pub fn folders(&self) -> impl Iterator<Item = &str> {
+        self.folders
+            .keys()
+            .map(String::as_str)
+            .filter(|folder| !folder.is_empty() && !folder.starts_with(RANGEE_DIR))
+    }
+
+    fn write(&self) -> Vec<u8> {
+        let folders: Vec<Value> = self
+            .folders
+            .iter()
+            .map(|(folder, files)| {
+                let files: Vec<Value> = files
+                    .iter()
+                    .map(|file| json!([file.name, file.size, file.modified, file.sha256]))
+                    .collect();
+                json!({ "folder": folder, "files": files })
+            })
+            .collect();
+        json!({
+            "version": LIST_VERSION, "library": self.library, "when": self.when,
+            "folders": folders
+        })
+        .to_string()
+        .into_bytes()
+    }
+
+    fn parse(text: &[u8]) -> Option<List> {
+        let value: Value = serde_json::from_slice(text).ok()?;
+        if value["version"] != LIST_VERSION {
+            return None;
+        }
+        let mut folders = BTreeMap::new();
+        for folder in value["folders"].as_array()? {
+            let mut files = Vec::new();
+            for file in folder["files"].as_array()? {
+                files.push(Listed {
+                    name: file[0].as_str()?.to_string(),
+                    size: file[1].as_u64()?,
+                    modified: file[2].as_i64()?,
+                    sha256: file[3].as_str()?.to_string(),
+                });
+            }
+            folders.insert(folder["folder"].as_str()?.to_string(), files);
+        }
+        Some(List {
+            library: value["library"].as_str()?.to_string(),
+            when: value["when"].as_str()?.to_string(),
+            folders,
+        })
+    }
+}
+
+fn place_of(folder: &str, name: &str) -> String {
+    match folder {
+        "" => name.to_string(),
+        _ => format!("{folder}/{name}"),
+    }
+}
+
+/// Whether a place told by a list stays inside the drive it is restored on.
+fn stays_inside(place: &str) -> bool {
+    Path::new(place)
+        .components()
+        .all(|part| matches!(part, Component::Normal(_)))
+}
+
+/// Where encrypted bytes wait until there are enough of them to be sent.
+#[derive(Clone, Default)]
+struct Waiting(Rc<RefCell<Vec<u8>>>);
+
+impl Write for Waiting {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.0.borrow_mut().extend_from_slice(bytes);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+/// What became of one file to send.
+enum One {
+    Sent,
+    Failed(String),
+    Stopped,
+}
+
+/// The backup of a library, opened.
+pub struct Backup {
+    bucket: Bucket,
+    identity: age::pq::Identity,
+    recipient: age::pq::Recipient,
+    /// What the names of contents are made with: the storage cannot tell
+    /// from them whether a known picture is there.
+    naming: Vec<u8>,
+}
+
+fn unreadable(what: &str) -> Error {
+    Error::Backup(format!("{what} cannot be read"))
+}
+
+impl Backup {
+    /// Opens the backup of a bucket; `None` when the bucket holds none yet.
+    pub fn open(access: &Access, passphrase: &str) -> Result<Option<Backup>> {
+        let bucket = Bucket::new(access);
+        let Some(mut kept) = bucket.read(KEY)? else {
+            // Another key would make unreadable all that is there.
+            if !bucket.list(FILES)?.is_empty() || !bucket.list(LISTS)?.is_empty() {
+                return Err(Error::Backup(format!(
+                    "the bucket holds a backup, but its {KEY} is gone"
+                )));
+            }
+            return Ok(None);
+        };
+        let mut encrypted = Vec::new();
+        if let Err(error) = kept.read_to_end(&mut encrypted) {
+            return Err(kept.failure().unwrap_or(Error::Backup(error.to_string())));
+        }
+        let mut opened = age::scrypt::Identity::new(SecretString::from(passphrase.to_string()));
+        opened.set_max_work_factor(PASSPHRASE_WORK);
+        let text = age::decrypt(&opened, &encrypted).map_err(|error| match error {
+            age::DecryptError::DecryptionFailed
+            | age::DecryptError::KeyDecryptionFailed
+            | age::DecryptError::NoMatchingKeys => Error::WrongPassphrase,
+            _ => unreadable(KEY),
+        })?;
+        let identity = std::str::from_utf8(&text)
+            .ok()
+            .and_then(|text| text.trim().parse().ok())
+            .ok_or_else(|| unreadable(KEY))?;
+        Ok(Some(Backup::with(bucket, identity)))
+    }
+
+    /// Opens the backup of a bucket, begun now when it holds none.
+    pub fn open_or_start(access: &Access, passphrase: &str) -> Result<Backup> {
+        if let Some(backup) = Backup::open(access, passphrase)? {
+            return Ok(backup);
+        }
+        let identity = age::pq::Identity::generate();
+        let mut lock = age::scrypt::Recipient::new(SecretString::from(passphrase.to_string()));
+        lock.set_work_factor(PASSPHRASE_WORK);
+        let text = format!("{}\n", identity.to_string().expose_secret());
+        let encrypted = age::encrypt(&lock, text.as_bytes())
+            .map_err(|error| Error::Backup(error.to_string()))?;
+        Bucket::new(access).put_new(KEY, &encrypted)?;
+        // Read again: what counts is the key the bucket holds, and that
+        // this passphrase opens it.
+        Backup::open(access, passphrase)?.ok_or_else(|| unreadable(KEY))
+    }
+
+    fn with(bucket: Bucket, identity: age::pq::Identity) -> Backup {
+        let secret = identity.to_string();
+        Backup {
+            bucket,
+            recipient: identity.to_public(),
+            naming: keyed_hash(secret.expose_secret().as_bytes(), b"names of contents"),
+            identity,
+        }
+    }
+
+    /// The key of the object that holds a content.
+    fn object_of(&self, sha256: &str) -> String {
+        let name = to_hex(&keyed_hash(&self.naming, sha256.as_bytes()));
+        format!("{FILES}{}/{name}.age", &name[..2])
+    }
+
+    /// When each backup was made, the last one at the end.
+    pub fn lists(&self) -> Result<Vec<String>> {
+        Ok(self
+            .bucket
+            .list(LISTS)?
+            .iter()
+            .filter_map(|object| object.key.strip_prefix(LISTS)?.strip_suffix(".age"))
+            .map(str::to_string)
+            .collect())
+    }
+
+    /// The list of one of [`Backup::lists`].
+    pub fn list(&self, name: &str) -> Result<List> {
+        let key = format!("{LISTS}{name}.age");
+        let mut reading = self.bucket.read(&key)?.ok_or_else(|| unreadable(&key))?;
+        let mut text = Vec::new();
+        let read = self
+            .decrypted(&mut reading)
+            .and_then(|mut opened| opened.read_to_end(&mut text));
+        if read.is_err() {
+            return Err(reading.failure().unwrap_or_else(|| unreadable(&key)));
+        }
+        List::parse(&text).ok_or_else(|| unreadable(&key))
+    }
+
+    fn decrypted<'a>(&self, encrypted: impl Read + 'a) -> io::Result<impl Read + 'a> {
+        age::Decryptor::new_buffered(BufReader::new(encrypted))
+            .and_then(|sealed| sealed.decrypt(iter::once(&self.identity as &dyn age::Identity)))
+            .map_err(io::Error::other)
+    }
+
+    /// The contents the bucket holds, by the key of their object.
+    fn held(&self) -> Result<HashSet<String>> {
+        let objects = self.bucket.list(FILES)?;
+        Ok(objects.into_iter().map(|object| object.key).collect())
+    }
+
+    /// Encrypts what `source` hands over and sends it as `key`, unless it is
+    /// not the content `sha256` tells.
+    fn send(
+        &self,
+        key: &str,
+        source: &mut dyn Read,
+        size: u64,
+        sha256: &str,
+        cancel: &AtomicBool,
+        on_bytes: &mut dyn FnMut(u64),
+    ) -> Result<One> {
+        let mut upload = None;
+        let outcome = self.send_parts(key, source, size, sha256, cancel, on_bytes, &mut upload);
+        if let Some(upload) = upload {
+            if matches!(outcome, Ok(One::Sent)) {
+                self.bucket.finish_upload(upload)?;
+            } else {
+                let dropped = self.bucket.drop_upload(upload);
+                // Why it was not sent matters more than the parts left.
+                if outcome.is_ok() {
+                    dropped?;
+                }
+            }
+        }
+        outcome
+    }
+
+    /// Sends a small file whole, a large one in parts: then `upload` is
+    /// theirs, to finish or to drop.
+    #[allow(clippy::too_many_arguments)]
+    fn send_parts(
+        &self,
+        key: &str,
+        source: &mut dyn Read,
+        size: u64,
+        sha256: &str,
+        cancel: &AtomicBool,
+        on_bytes: &mut dyn FnMut(u64),
+        upload: &mut Option<Upload>,
+    ) -> Result<One> {
+        let part = PART.max((size / MOST_PARTS) as usize);
+        let waiting = Waiting::default();
+        let sealed = |error: io::Error| Error::Backup(error.to_string());
+        let mut sealing =
+            age::Encryptor::with_recipients(iter::once(&self.recipient as &dyn age::Recipient))
+                .map_err(|error| Error::Backup(error.to_string()))?
+                .wrap_output(waiting.clone())
+                .map_err(sealed)?;
+        let mut hasher = Sha256::new();
+        let mut buffer = vec![0u8; CHUNK_SIZE];
+        // What was read since the last part left.
+        let mut read_since = 0;
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(One::Stopped);
+            }
+            let read = match source.read(&mut buffer) {
+                Ok(read) => read,
+                Err(error) => return Ok(One::Failed(CopyError::Source(error).to_string())),
+            };
+            if read == 0 {
+                break;
+            }
+            hasher.update(&buffer[..read]);
+            sealing.write_all(&buffer[..read]).map_err(sealed)?;
+            read_since += read as u64;
+            if waiting.0.borrow().len() > part {
+                let rest = waiting.0.borrow_mut().split_off(part);
+                let full = waiting.0.replace(rest);
+                if upload.is_none() {
+                    *upload = Some(self.bucket.start_upload(key)?);
+                }
+                let upload = upload.as_mut().expect("it was just begun");
+                self.bucket.send_part(upload, &full)?;
+                on_bytes(std::mem::take(&mut read_since));
+            }
+        }
+        if to_hex(&hasher.finalize()) != sha256 {
+            return Ok(One::Failed(
+                "it no longer matches the checksum its album keeps of it".to_string(),
+            ));
+        }
+        sealing.finish().map_err(sealed)?;
+        let last = waiting.0.take();
+        match upload {
+            Some(upload) => self.bucket.send_part(upload, &last)?,
+            None => self.bucket.put(key, &last)?,
+        }
+        on_bytes(read_since);
+        Ok(One::Sent)
+    }
+
+    /// Sends what the library at `root` holds and the bucket lacks, and
+    /// deletes nothing there: a photo that left the library stays. Nothing
+    /// is written on the drive.
+    ///
+    /// The list of the library is sent before its photos: stopped at any
+    /// time, what was sent can be restored.
+    pub fn send_library(
+        &self,
+        root: &Path,
+        when: &str,
+        cancel: &AtomicBool,
+        on_event: &mut dyn FnMut(BackupEvent),
+    ) -> Result<Report> {
+        let library = Identity::read(root)?
+            .ok_or_else(|| Error::NoIdentity(root.to_path_buf()))?
+            .library;
+        // Its list would tell the other albums as gone.
+        if KeptAlbums::read(root)?.is_some() {
+            return Err(Error::Backup(
+                "this copy holds only some of the albums".to_string(),
+            ));
+        }
+        let before = match self.lists()?.last() {
+            Some(last) => Some(self.list(last)?),
+            None => None,
+        };
+        if before.as_ref().is_some_and(|list| list.library != library) {
+            return Err(Error::Backup(
+                "the bucket holds the backup of another library".to_string(),
+            ));
+        }
+        let mut sending = Sending {
+            backup: self,
+            root,
+            held: self.held()?,
+            before,
+            list: List {
+                library,
+                when: when.to_string(),
+                folders: BTreeMap::new(),
+            },
+            to_send: Vec::new(),
+            report: Report::default(),
+            failures_in_a_row: 0,
+            cancel,
+            on_event,
+        };
+        sending.run()?;
+        Ok(sending.report)
+    }
+
+    /// Brings back to the empty folder at `to` the library as `list` tells
+    /// it, or only the photos of `folders` when they are given. Each file is
+    /// read back and compared with the checksum it was sent with. Stopped,
+    /// it goes on when asked again with the same list.
+    pub fn restore(
+        &self,
+        list: &List,
+        folders: Option<&BTreeSet<String>>,
+        to: &Path,
+        cancel: &AtomicBool,
+        on_event: &mut dyn FnMut(BackupEvent),
+    ) -> Result<Report> {
+        let rangee_dir = to.join(RANGEE_DIR);
+        let mark = rangee_dir.join(RESTORING);
+        match fs::read_to_string(&mark) {
+            Ok(begun) if begun == list.when => {}
+            Ok(_) => return Err(Error::NotEmpty(to.to_path_buf())),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                if fs::read_dir(to).map_err(Error::io(to))?.next().is_some() {
+                    return Err(Error::NotEmpty(to.to_path_buf()));
+                }
+                fs::create_dir(&rangee_dir).map_err(Error::io(&rangee_dir))?;
+                write_atomically(&mark, &list.when)?;
+            }
+            Err(error) => return Err(Error::io(&mark)(error)),
+        }
+
+        let held = self.held()?;
+        let mut report = Report::default();
+        let mut to_bring = Vec::new();
+        let drive_trash = format!("{RANGEE_DIR}/{TRASH_DIR}/");
+        for (folder, files) in &list.folders {
+            // With only some albums, what is said of the whole library
+            // comes too, but not the albums thrown away.
+            if let Some(folders) = folders
+                && !folder.is_empty()
+                && !folders.contains(folder)
+            {
+                continue;
+            }
+            for file in files {
+                let place = place_of(folder, &file.name);
+                if folders.is_some() && place.starts_with(&drive_trash) {
+                    continue;
+                }
+                if !stays_inside(&place) {
+                    return Err(unreadable(&place));
+                }
+                // Only files proven whole are ever at their place.
+                if to.join(&place).exists() {
+                    continue;
+                }
+                if held.contains(&self.object_of(&file.sha256)) {
+                    to_bring.push((folder, file, place));
+                } else {
+                    let why = "it was never sent";
+                    on_event(BackupEvent::Failed(&place, why));
+                    report.failed.push((place, why.to_string()));
+                }
+            }
+        }
+        let bytes = to_bring.iter().map(|(_, file, _)| file.size).sum();
+        let available = available_space(to).map_err(Error::io(to))?;
+        if bytes > available {
+            return Err(Error::DriveFull {
+                needed: bytes,
+                available,
+            });
+        }
+        on_event(BackupEvent::ToDo {
+            files: to_bring.len(),
+            bytes,
+        });
+
+        let mut visited = BTreeSet::new();
+        for (folder, file, place) in to_bring {
+            let folder_dir = to.join(folder);
+            visited.insert(folder_dir.clone());
+            match self.restore_one(file, &folder_dir, cancel, on_event)? {
+                One::Sent => {
+                    report.files += 1;
+                    on_event(BackupEvent::Done(&place));
+                }
+                One::Failed(why) => {
+                    on_event(BackupEvent::Failed(&place, &why));
+                    report.failed.push((place, why));
+                }
+                One::Stopped => {
+                    report.stopped = true;
+                    break;
+                }
+            }
+        }
+        for folder_dir in visited {
+            remove_empty_incoming(&folder_dir).map_err(Error::io(&folder_dir))?;
+        }
+        if report.stopped {
+            return Ok(report);
+        }
+        // Another copy of the same library, that syncs with those left.
+        if Identity::read(to)?.is_none() {
+            Identity::new_copy_of(&list.library, to)?;
+        }
+        if let Some(folders) = folders {
+            let mut choice = KeptAlbums::default();
+            for folder in folders {
+                let album = AlbumTarget::from_relative_path(folder);
+                match album.as_ref().and_then(AlbumTarget::name) {
+                    Some(name) => drop(choice.kept.insert(name.to_string())),
+                    None => choice.days = true,
+                }
+            }
+            choice.write(to)?;
+        }
+        Library::open_or_create(to)?.sync()?;
+        fs::remove_file(&mark).map_err(Error::io(&mark))?;
+        Ok(report)
+    }
+
+    fn restore_one(
+        &self,
+        file: &Listed,
+        folder_dir: &Path,
+        cancel: &AtomicBool,
+        on_event: &mut dyn FnMut(BackupEvent),
+    ) -> Result<One> {
+        let key = self.object_of(&file.sha256);
+        let mut reading = self.bucket.read(&key)?.ok_or_else(|| unreadable(&key))?;
+        let modified = match file.modified >= 0 {
+            true => UNIX_EPOCH + Duration::from_nanos(file.modified.unsigned_abs()),
+            false => UNIX_EPOCH - Duration::from_nanos(file.modified.unsigned_abs()),
+        };
+        // Told once as it is written, and again as it is read back: the
+        // first is what the line brought.
+        let mut written = 0;
+        let copied = self
+            .decrypted(&mut reading)
+            .map_err(CopyError::Source)
+            .and_then(|mut opened| {
+                copy_verified_from(
+                    &mut opened,
+                    file.size,
+                    folder_dir,
+                    &file.name,
+                    modified,
+                    cancel,
+                    &mut |bytes| {
+                        if written < file.size {
+                            written += bytes;
+                            on_event(BackupEvent::Bytes(bytes));
+                        }
+                    },
+                )
+            });
+        let destination = folder_dir.join(&file.name);
+        match copied {
+            Ok(sha256) if sha256 == file.sha256 => Ok(One::Sent),
+            Ok(_) => {
+                fs::remove_file(&destination).map_err(Error::io(&destination))?;
+                Ok(One::Failed("it is not the file that was sent".to_string()))
+            }
+            Err(CopyError::Cancelled) => Ok(One::Stopped),
+            Err(CopyError::Destination(error)) => Err(Error::io(&destination)(error)),
+            Err(error) => match reading.failure() {
+                Some(failure) => Err(failure),
+                None => Ok(One::Failed(error.to_string())),
+            },
+        }
+    }
+}
+
+/// A backup going on.
+struct Sending<'a> {
+    backup: &'a Backup,
+    root: &'a Path,
+    held: HashSet<String>,
+    /// The list of the last backup.
+    before: Option<List>,
+    list: List,
+    /// The files whose album keeps their checksum, that the bucket lacks.
+    to_send: Vec<(String, Listed)>,
+    report: Report,
+    failures_in_a_row: usize,
+    cancel: &'a AtomicBool,
+    on_event: &'a mut dyn FnMut(BackupEvent),
+}
+
+/// When a file was last changed, in nanoseconds since the Unix epoch.
+fn modified_at(modified: SystemTime) -> i64 {
+    match modified.duration_since(UNIX_EPOCH) {
+        Ok(after) => after.as_nanos() as i64,
+        Err(before) => -(before.duration().as_nanos() as i64),
+    }
+}
+
+/// A database as it is between two changes, even while rangée works in it.
+fn database_bytes(path: &Path) -> Result<Vec<u8>> {
+    Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .and_then(|mut conn| conn.serialize("main").map(|data| data.to_vec()))
+        .map_err(Error::db(path))
+}
+
+impl Sending<'_> {
+    fn stopped(&mut self) -> bool {
+        self.report.stopped = self.report.stopped || self.cancel.load(Ordering::Relaxed);
+        self.report.stopped
+    }
+
+    fn failed(&mut self, place: &str, why: String) -> Result<()> {
+        (self.on_event)(BackupEvent::Failed(place, &why));
+        self.report.failed.push((place.to_string(), why));
+        self.failures_in_a_row += 1;
+        if self.failures_in_a_row == MOST_FAILURES {
+            return Err(Error::Backup(format!(
+                "{MOST_FAILURES} files in a row could not be read"
+            )));
+        }
+        Ok(())
+    }
+
+    fn run(&mut self) -> Result<()> {
+        self.root_files()?;
+        for album in discover_albums(self.root)? {
+            let folder = album.relative_path();
+            match self.folder(&folder) {
+                // The other albums are worth sending all the same.
+                Err(error @ (Error::Db { .. } | Error::SchemaVersion { .. })) => {
+                    self.failed(&folder, error.to_string())?;
+                }
+                outcome => outcome?,
+            }
+        }
+        if self.stopped() {
+            return Ok(());
+        }
+        let list = self.list.write();
+        let sha256 = to_hex(&Sha256::digest(&list));
+        // Colons are awkward in the names of objects.
+        let key = format!("{LISTS}{}.age", self.list.when.replace(':', "-"));
+        let size = list.len() as u64;
+        let sent = self.backup.send(
+            &key,
+            &mut list.as_slice(),
+            size,
+            &sha256,
+            self.cancel,
+            &mut |_| {},
+        )?;
+        if matches!(sent, One::Stopped) {
+            self.report.stopped = true;
+            return Ok(());
+        }
+
+        let to_send = std::mem::take(&mut self.to_send);
+        (self.on_event)(BackupEvent::ToDo {
+            files: to_send.len(),
+            bytes: to_send.iter().map(|(_, file)| file.size).sum(),
+        });
+        for (place, file) in to_send {
+            if self.stopped() {
+                break;
+            }
+            self.send_file(&place, &file)?;
+        }
+        Ok(())
+    }
+
+    /// Sends a file of the drive that is the content `file` tells; whether
+    /// the bucket holds it now.
+    fn send_file(&mut self, place: &str, file: &Listed) -> Result<bool> {
+        let key = self.backup.object_of(&file.sha256);
+        // The same content may be at several places.
+        if self.held.contains(&key) {
+            (self.on_event)(BackupEvent::Bytes(file.size));
+            return Ok(true);
+        }
+        let outcome = match File::open(self.root.join(place)) {
+            Ok(mut source) => self.backup.send(
+                &key,
+                &mut source,
+                file.size,
+                &file.sha256,
+                self.cancel,
+                &mut |bytes| (self.on_event)(BackupEvent::Bytes(bytes)),
+            )?,
+            Err(error) => One::Failed(CopyError::Source(error).to_string()),
+        };
+        match outcome {
+            One::Sent => {
+                self.sent(place, key);
+                Ok(true)
+            }
+            One::Failed(why) => {
+                self.failed(place, why)?;
+                Ok(false)
+            }
+            One::Stopped => {
+                self.report.stopped = true;
+                Ok(false)
+            }
+        }
+    }
+
+    fn sent(&mut self, place: &str, key: String) {
+        self.held.insert(key);
+        self.report.files += 1;
+        self.failures_in_a_row = 0;
+        (self.on_event)(BackupEvent::Done(place));
+    }
+
+    /// What the root of the drive says of the whole library, and the albums
+    /// in its trash.
+    fn root_files(&mut self) -> Result<()> {
+        let rangee_dir = self.root.join(RANGEE_DIR);
+        for (name, is_dir) in entries(&rangee_dir)? {
+            if NOT_BACKED_UP.contains(&name.as_str()) || is_journal(&name) {
+                continue;
+            }
+            let place = format!("{RANGEE_DIR}/{name}");
+            match (name.as_str(), is_dir) {
+                (TRASH_DIR, true) => self.trashed_albums(&place)?,
+                (_, true) => self.tree("", &place, &BTreeSet::new())?,
+                (_, false) => self.loose_file("", &place)?,
+            }
+        }
+        Ok(())
+    }
+
+    /// The albums in the trash of the drive, wherever their days are.
+    fn trashed_albums(&mut self, place: &str) -> Result<()> {
+        let dir = self.root.join(place);
+        let is_album = has_folder_db(&dir);
+        if is_album {
+            self.folder(place)?;
+        }
+        for (name, is_dir) in entries(&dir)? {
+            if is_dir && !name.starts_with('.') && !(is_album && name == RAW_DIR) {
+                self.trashed_albums(&format!("{place}/{name}"))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// A folder of photos: its files, those in its trash, and what rangée
+    /// keeps of them.
+    fn folder(&mut self, folder: &str) -> Result<()> {
+        if self.stopped() {
+            return Ok(());
+        }
+        let folder_dir = self.root.join(folder);
+        let db = FolderDb::open_read_only(&folder_dir)?;
+        let mut recorded = BTreeSet::new();
+        let trash = format!("{RANGEE_DIR}/{TRASH_DIR}/");
+        let there = db
+            .files()?
+            .into_iter()
+            .map(|record| (record.name.clone(), record));
+        let thrown = db
+            .trashed()?
+            .into_iter()
+            .map(|file| (format!("{trash}{}", file.record.name), file.record));
+        for (name, record) in there.chain(thrown) {
+            let path = folder_dir.join(&name);
+            let modified = match fs::metadata(&path).and_then(|metadata| metadata.modified()) {
+                // Changed since its album took it in: it is told apart
+                // below, by what it holds now.
+                Ok(_) if file_stamp(&path)? != (record.size as i64, record.mtime) => continue,
+                Ok(modified) => modified_at(modified),
+                // Lost from the drive: the bucket may hold it.
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                    record.mtime * 1_000_000_000
+                }
+                Err(error) => return Err(Error::io(&path)(error)),
+            };
+            let file = Listed {
+                name: name.clone(),
+                size: record.size,
+                modified,
+                sha256: record.sha256,
+            };
+            recorded.insert(name);
+            if !self.held.contains(&self.backup.object_of(&file.sha256)) {
+                self.to_send
+                    .push((place_of(folder, &file.name), file.clone()));
+            }
+            self.keep(folder, file);
+        }
+        drop(db);
+        for (path, name) in listed_files(&folder_dir)? {
+            match name {
+                Some(name) if recorded.contains(&name) => {}
+                Some(name) => self.loose_file(folder, &name)?,
+                None => {
+                    let error = Error::NonUnicodeName(path.clone());
+                    self.failed(&path.to_string_lossy(), error.to_string())?;
+                }
+            }
+        }
+        self.tree(folder, RANGEE_DIR, &recorded)
+    }
+
+    /// Every file under `inside`, a place in `folder`, but those `recorded`.
+    fn tree(&mut self, folder: &str, inside: &str, recorded: &BTreeSet<String>) -> Result<()> {
+        for (name, is_dir) in entries(&self.root.join(folder).join(inside))? {
+            let place = format!("{inside}/{name}");
+            if is_dir && name != INCOMING {
+                self.tree(folder, &place, recorded)?;
+            } else if !is_dir && !is_journal(&name) && !recorded.contains(&place) {
+                self.loose_file(folder, &place)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn keep(&mut self, folder: &str, file: Listed) {
+        let files = self.list.folders.entry(folder.to_string()).or_default();
+        files.push(file);
+    }
+
+    /// A file no album keeps the checksum of: read, and sent at once.
+    fn loose_file(&mut self, folder: &str, name: &str) -> Result<()> {
+        if self.stopped() {
+            return Ok(());
+        }
+        let path = self.root.join(folder).join(name);
+        let place = place_of(folder, name);
+        let metadata = fs::metadata(&path).map_err(Error::io(&path))?;
+        let modified = modified_at(metadata.modified().map_err(Error::io(&path))?);
+        let known = self.before.as_ref().and_then(|list| {
+            list.folders.get(folder)?.iter().find(|file| {
+                (file.name.as_str(), file.size, file.modified) == (name, metadata.len(), modified)
+            })
+        });
+        if let Some(known) = known
+            && self.held.contains(&self.backup.object_of(&known.sha256))
+        {
+            let known = known.clone();
+            self.keep(folder, known);
+            return Ok(());
+        }
+        let mut file = Listed {
+            name: name.to_string(),
+            size: metadata.len(),
+            modified,
+            sha256: String::new(),
+        };
+        if !name.ends_with(".db") {
+            match hash_file(&path) {
+                Ok(sha256) => file.sha256 = sha256,
+                Err(error) => return self.failed(&place, CopyError::Source(error).to_string()),
+            }
+            if self.send_file(&place, &file)? {
+                self.keep(folder, file);
+            }
+            return Ok(());
+        }
+        let bytes = match database_bytes(&path) {
+            Ok(bytes) => bytes,
+            Err(error) => return self.failed(&place, error.to_string()),
+        };
+        file.sha256 = to_hex(&Sha256::digest(&bytes));
+        file.size = bytes.len() as u64;
+        let key = self.backup.object_of(&file.sha256);
+        if !self.held.contains(&key) {
+            let sent = self.backup.send(
+                &key,
+                &mut bytes.as_slice(),
+                file.size,
+                &file.sha256,
+                self.cancel,
+                &mut |_| {},
+            )?;
+            if matches!(sent, One::Stopped) {
+                self.report.stopped = true;
+                return Ok(());
+            }
+            self.sent(&place, key);
+        }
+        self.keep(folder, file);
+        Ok(())
+    }
+}
+
+/// What SQLite writes beside a database while it changes it.
+fn is_journal(name: &str) -> bool {
+    ["-journal", "-wal", "-shm"]
+        .iter()
+        .any(|end| name.ends_with(end))
+}
+
+/// The files and folders in `dir`, by name, and whether each is a folder.
+fn entries(dir: &Path) -> Result<Vec<(String, bool)>> {
+    let mut found = Vec::new();
+    for entry in fs::read_dir(dir).map_err(Error::io(dir))? {
+        let entry = entry.map_err(Error::io(dir))?;
+        let path = entry.path();
+        let kind = entry.file_type().map_err(Error::io(&path))?;
+        let name = entry
+            .file_name()
+            .into_string()
+            .map_err(|_| Error::NonUnicodeName(path))?;
+        if kind.is_dir() || kind.is_file() {
+            found.push((name, kind.is_dir()));
+        }
+    }
+    found.sort();
+    Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_list_reads_back_as_it_was_written() {
+        let file = Listed {
+            name: "raw/DSCF0001.RAF".to_string(),
+            size: 7,
+            modified: -1_500_000_000,
+            sha256: "ab".to_string(),
+        };
+        let list = List {
+            library: "one".to_string(),
+            when: "2026-12-27T20:00:00Z".to_string(),
+            folders: BTreeMap::from([("2026/2026-08 Été".to_string(), vec![file])]),
+        };
+        assert_eq!(List::parse(&list.write()), Some(list));
+        assert_eq!(List::parse(b"{\"version\":2}"), None);
+    }
+
+    #[test]
+    fn no_place_leads_out_of_the_drive() {
+        assert!(stays_inside("2026/2026-08 Shoot/raw/a.RAF"));
+        assert!(stays_inside(".rangee/KEYWORDS"));
+        for place in ["../a", "2026/../../a", "/etc/a"] {
+            assert!(!stays_inside(place), "{place}");
+        }
+    }
+}

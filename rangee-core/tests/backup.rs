@@ -1,0 +1,752 @@
+// Only some of the shared helpers are used here.
+#[allow(dead_code)]
+mod common;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpListener;
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+use age::secrecy::SecretString;
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD as BASE64;
+use common::{card, import_card, jpeg, raf, target};
+use rangee_core::Error;
+use rangee_core::albums::Change;
+use rangee_core::backup::{Backup, BackupEvent, List, Report};
+use rangee_core::identity::Identity;
+use rangee_core::kept_albums::KeptAlbums;
+use rangee_core::library_db::Library;
+use rangee_core::s3::Access;
+use sha2::{Digest, Sha256};
+
+const AUGUST: &str = "2026:08:12 20:22:40";
+const PASSPHRASE: &str = "four plain words together";
+const SHOOT: &str = "2026/2026-08 Shoot";
+const LUNCH: &str = "2026/2026-08 Lunch";
+
+/// What a stand-in for an S3 storage holds.
+#[derive(Default)]
+struct Server {
+    objects: BTreeMap<String, Vec<u8>>,
+    /// The parts of each object being sent, by its key.
+    uploads: BTreeMap<String, Vec<Vec<u8>>>,
+    /// Each question: its method and its address.
+    asked: Vec<String>,
+    /// How many of the next questions get no answer, and how many are told
+    /// that the server is busy.
+    cut: usize,
+    busy: usize,
+    /// Stops the backup once that many objects are held.
+    stop_at: Option<(usize, Arc<AtomicBool>)>,
+}
+
+fn refusal(status: u16, code: &str) -> (u16, String, Vec<u8>) {
+    let text = format!("<Error><Code>{code}</Code><Message>As asked</Message></Error>");
+    (status, String::new(), text.into_bytes())
+}
+
+impl Server {
+    fn answer(
+        &mut self,
+        method: &str,
+        key: &str,
+        query: &BTreeMap<String, String>,
+        headers: &BTreeMap<String, String>,
+        body: Vec<u8>,
+    ) -> (u16, String, Vec<u8>) {
+        if self.busy > 0 {
+            self.busy -= 1;
+            return refusal(503, "SlowDown");
+        }
+        let signed = headers["authorization"].starts_with("AWS4-HMAC-SHA256 Credential=the-id/")
+            && headers.contains_key("x-amz-date");
+        assert!(signed);
+        let checksum = BASE64.encode(Sha256::digest(&body));
+        if let Some(told) = headers.get("x-amz-checksum-sha256")
+            && *told != checksum
+        {
+            return refusal(400, "BadDigest");
+        }
+        let ok = |headers: &str, body: &str| (200, headers.to_string(), body.as_bytes().to_vec());
+        let kept = format!("ETag: \"part\"\r\nx-amz-checksum-sha256: {checksum}\r\n");
+        match (method, query.contains_key("uploadId")) {
+            ("GET", _) if query.contains_key("list-type") => {
+                // Two at a time, for the pages to be asked for.
+                let after = query.get("continuation-token").cloned().unwrap_or_default();
+                let mut keys = self
+                    .objects
+                    .iter()
+                    .filter(|(key, _)| key.starts_with(&query["prefix"]) && **key > after);
+                let page: Vec<_> = keys.by_ref().take(2).collect();
+                let more = keys.next().is_some();
+                let listed: String = page
+                    .iter()
+                    .map(|(key, body)| {
+                        format!(
+                            "<Contents><Key>{key}</Key><Size>{}</Size></Contents>",
+                            body.len()
+                        )
+                    })
+                    .collect();
+                let next = page.last().map(|(key, _)| key.as_str()).unwrap_or("");
+                ok(
+                    "",
+                    &format!(
+                        "<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\
+                         <IsTruncated>{more}</IsTruncated>{listed}\
+                         <NextContinuationToken>{next}</NextContinuationToken></ListBucketResult>"
+                    ),
+                )
+            }
+            ("GET", _) => {
+                let Some(object) = self.objects.get(key) else {
+                    return refusal(404, "NoSuchKey");
+                };
+                let (from, to) = headers["range"]
+                    .strip_prefix("bytes=")
+                    .and_then(|range| range.split_once('-'))
+                    .unwrap();
+                let (from, to): (usize, usize) = (from.parse().unwrap(), to.parse().unwrap());
+                let to = object.len().min(to + 1);
+                (
+                    206,
+                    format!(
+                        "Content-Range: bytes {from}-{}/{}\r\n",
+                        to - 1,
+                        object.len()
+                    ),
+                    object[from..to].to_vec(),
+                )
+            }
+            ("PUT", true) => {
+                assert!(headers.contains_key("x-amz-checksum-sha256"));
+                let parts = self.uploads.get_mut(key).unwrap();
+                assert_eq!(query["partNumber"], (parts.len() + 1).to_string());
+                parts.push(body);
+                ok(&kept, "")
+            }
+            ("PUT", false) => {
+                assert!(headers.contains_key("x-amz-checksum-sha256"));
+                if headers.contains_key("if-none-match") && self.objects.contains_key(key) {
+                    return refusal(412, "PreconditionFailed");
+                }
+                self.objects.insert(key.to_string(), body);
+                ok(&kept, "")
+            }
+            ("POST", false) => {
+                self.uploads.insert(key.to_string(), Vec::new());
+                ok(
+                    "",
+                    "<InitiateMultipartUploadResult><UploadId>an upload</UploadId></InitiateMultipartUploadResult>",
+                )
+            }
+            ("POST", true) => {
+                let parts = self.uploads.remove(key).unwrap();
+                let told = String::from_utf8(body).unwrap();
+                for (index, part) in parts.iter().enumerate() {
+                    // As the protocol has it, but for the last one.
+                    assert!(index + 1 == parts.len() || part.len() >= 5 * 1024 * 1024);
+                    assert!(told.contains(&BASE64.encode(Sha256::digest(part))));
+                }
+                self.objects.insert(key.to_string(), parts.concat());
+                ok("", "<CompleteMultipartUploadResult/>")
+            }
+            ("DELETE", true) => {
+                self.uploads.remove(key).unwrap();
+                (204, String::new(), Vec::new())
+            }
+            _ => panic!("{method} {key} is never asked"),
+        }
+    }
+
+    fn files(&self) -> usize {
+        self.objects
+            .keys()
+            .filter(|key| key.starts_with("files/"))
+            .count()
+    }
+}
+
+/// Starts the stand-in, and tells how to reach it.
+fn stand_in() -> (Access, Arc<Mutex<Server>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let access = Access {
+        address: format!("http://{}", listener.local_addr().unwrap()),
+        bucket: "photos".to_string(),
+        key_id: "the-id".to_string(),
+        secret: "the-secret".to_string(),
+    };
+    let server = Arc::new(Mutex::new(Server::default()));
+    let shared = server.clone();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut reader = BufReader::new(stream.unwrap());
+            let mut line = String::new();
+            if reader.read_line(&mut line).unwrap() == 0 {
+                continue;
+            }
+            let mut words = line.split(' ');
+            let (method, address) = (words.next().unwrap(), words.next().unwrap());
+            let mut headers = BTreeMap::new();
+            loop {
+                let mut header = String::new();
+                reader.read_line(&mut header).unwrap();
+                let Some((name, value)) = header.trim_end().split_once(": ") else {
+                    break;
+                };
+                headers.insert(name.to_lowercase(), value.to_string());
+            }
+            let length = headers
+                .get("content-length")
+                .map_or(0, |length| length.parse().unwrap());
+            let mut body = vec![0; length];
+            reader.read_exact(&mut body).unwrap();
+
+            let (path, query) = address.split_once('?').unwrap_or((address, ""));
+            let query = query
+                .split('&')
+                .filter_map(|pair| pair.split_once('='))
+                .map(|(name, value)| (name.to_string(), value.replace("%2F", "/")))
+                .collect();
+            let key = path.strip_prefix("/photos/").unwrap();
+            let mut server = shared.lock().unwrap();
+            server.asked.push(format!("{method} {address}"));
+            if server.cut > 0 {
+                server.cut -= 1;
+                continue;
+            }
+            let (status, more, answer) = server.answer(method, key, &query, &headers, body);
+            if let Some((count, stop)) = &server.stop_at
+                && server.objects.len() >= *count
+            {
+                stop.store(true, Ordering::Relaxed);
+            }
+            let mut stream = reader.into_inner();
+            write!(
+                stream,
+                "HTTP/1.1 {status} Said\r\n{more}Content-Length: {}\r\nConnection: close\r\n\r\n",
+                answer.len()
+            )
+            .unwrap();
+            stream.write_all(&answer).unwrap();
+        }
+    });
+    (access, server)
+}
+
+/// A drive with two albums, things said of a photo, and one in the trash.
+fn library(dir: &Path) -> Library {
+    let shoot = card(
+        &dir.join("card"),
+        &[
+            ("DSCF0001.JPG", jpeg(AUGUST, b"one")),
+            ("DSCF0001.RAF", raf(AUGUST, b"raw one")),
+            ("DSCF0002.JPG", jpeg(AUGUST, b"two")),
+            ("DSCF0003.JPG", jpeg(AUGUST, b"three")),
+        ],
+    );
+    let lunch = card(
+        &dir.join("other card"),
+        &[("DSCF0009.JPG", jpeg(AUGUST, b"nine"))],
+    );
+    let mut library = Library::open_or_create(&dir.join("drive")).unwrap();
+    import_card(&mut library, &shoot, &target(2026, 8, "Shoot"));
+    import_card(&mut library, &lunch, &target(2026, 8, "Lunch"));
+    let shoot = target(2026, 8, "Shoot");
+    library
+        .annotate(
+            &shoot,
+            &["DSCF0001".to_string()],
+            &Change {
+                caption: Some("Lunch & sushi".to_string()),
+                stars: Some(4),
+                ..Change::default()
+            },
+        )
+        .unwrap();
+    library
+        .trash_photos(&shoot, &["DSCF0003".to_string()], "2026-12-27T10:00:00Z")
+        .unwrap();
+    library
+}
+
+/// Every file under `root`, with what it holds and when it was changed.
+fn tree(root: &Path) -> BTreeMap<String, (Vec<u8>, std::time::SystemTime)> {
+    fn walk(
+        root: &Path,
+        dir: &Path,
+        found: &mut BTreeMap<String, (Vec<u8>, std::time::SystemTime)>,
+    ) {
+        for entry in fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                walk(root, &path, found);
+            } else {
+                let name = path.strip_prefix(root).unwrap().to_str().unwrap();
+                let modified = fs::metadata(&path).unwrap().modified().unwrap();
+                found.insert(name.to_string(), (fs::read(&path).unwrap(), modified));
+            }
+        }
+    }
+    let mut found = BTreeMap::new();
+    walk(root, root, &mut found);
+    found
+}
+
+fn never() -> AtomicBool {
+    AtomicBool::new(false)
+}
+
+fn send(backup: &Backup, root: &Path, when: &str) -> Report {
+    backup
+        .send_library(root, when, &never(), &mut |_| {})
+        .unwrap()
+}
+
+fn last_list(backup: &Backup) -> List {
+    backup
+        .list(backup.lists().unwrap().last().unwrap())
+        .unwrap()
+}
+
+fn restore(backup: &Backup, folders: Option<&BTreeSet<String>>, to: &Path) -> Report {
+    fs::create_dir_all(to).unwrap();
+    backup
+        .restore(&last_list(backup), folders, to, &never(), &mut |_| {})
+        .unwrap()
+}
+
+const FIRST: &str = "2026-12-27T20:00:00Z";
+const SECOND: &str = "2026-12-28T20:00:00Z";
+
+#[test]
+fn a_library_comes_back_the_same_from_the_passphrase_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let root = library.root();
+    let before = tree(root);
+    let (access, server) = stand_in();
+
+    assert!(Backup::open(&access, PASSPHRASE).unwrap().is_none());
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let (mut told, mut sent) = ((0, 0), 0);
+    let report = backup
+        .send_library(root, FIRST, &never(), &mut |event| match event {
+            BackupEvent::ToDo { files, bytes } => told = (files, bytes),
+            BackupEvent::Bytes(bytes) if told.0 > 0 => sent += bytes,
+            _ => {}
+        })
+        .unwrap();
+    assert_eq!((report.failed.len(), report.stopped), (0, false));
+    // The four files of the albums and the one in the trash.
+    assert_eq!(told.0, 5);
+    assert_eq!(sent, told.1);
+    assert_eq!(tree(root), before, "backing up wrote on the drive");
+
+    // The storage learns neither a name nor what a file holds.
+    for (key, body) in &server.lock().unwrap().objects {
+        assert!(body.starts_with(b"age-encryption.org/v1\n"), "{key}");
+        for known in ["Shoot", "DSCF", "sushi", "Exif"] {
+            assert!(!key.contains(known));
+            let found = body
+                .windows(known.len())
+                .any(|part| part == known.as_bytes());
+            assert!(!found, "{known} is in {key}");
+        }
+    }
+
+    // As on a new computer: only what is needed to reach it, and the words.
+    let backup = Backup::open(&access, PASSPHRASE).unwrap().unwrap();
+    let new = dir.path().join("new");
+    let report = restore(&backup, None, &new);
+    assert_eq!((report.failed.len(), report.stopped), (0, false));
+    let after = tree(&new);
+    let own =
+        |name: &String| !name.starts_with(".rangee/library.db") && !name.ends_with("IDENTITY");
+    let expected: Vec<_> = before.iter().filter(|(name, _)| own(name)).collect();
+    let found: Vec<_> = after.iter().filter(|(name, _)| own(name)).collect();
+    let names = |files: &[(&String, &(Vec<u8>, std::time::SystemTime))]| {
+        files
+            .iter()
+            .map(|(name, _)| name.to_string())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(&found), names(&expected));
+    assert!(found == expected, "a file is not the same");
+
+    let restored = Library::open_or_create(&new).unwrap();
+    assert_eq!(
+        restored.album_paths().unwrap(),
+        library.album_paths().unwrap()
+    );
+    assert_eq!(restored.annotated().unwrap(), library.annotated().unwrap());
+    assert_eq!(restored.identity().library, library.identity().library);
+    assert_ne!(restored.identity().copy, library.identity().copy);
+    assert_eq!(KeptAlbums::read(&new).unwrap(), None);
+}
+
+#[test]
+fn what_is_there_is_never_sent_again_even_moved() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let root = library.root().to_path_buf();
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, &root, FIRST);
+
+    let held = server.lock().unwrap().files();
+    assert_eq!(send(&backup, &root, SECOND).files, 0);
+    assert_eq!(server.lock().unwrap().files(), held);
+    assert_eq!(
+        backup.lists().unwrap(),
+        ["2026-12-27T20-00-00Z", "2026-12-28T20-00-00Z"]
+    );
+
+    library.rename_album("Shoot", "Portraits").unwrap();
+    library
+        .trash_photos(
+            &target(2026, 8, "Lunch"),
+            &["DSCF0009".to_string()],
+            "2026-12-28T21:00:00Z",
+        )
+        .unwrap();
+    let mut photos = None;
+    backup
+        .send_library(&root, "2026-12-29T20:00:00Z", &never(), &mut |event| {
+            if let BackupEvent::ToDo { files, .. } = event {
+                photos = Some(files);
+            }
+        })
+        .unwrap();
+    assert_eq!(photos, Some(0));
+    let folders = last_list(&backup);
+    let folders: Vec<&str> = folders.folders().collect();
+    assert_eq!(folders, [LUNCH, "2026/2026-08 Portraits"]);
+
+    // An earlier backup still tells the library as it was.
+    let first = backup.list("2026-12-27T20-00-00Z").unwrap();
+    let old = dir.path().join("old");
+    fs::create_dir(&old).unwrap();
+    let report = backup
+        .restore(&first, None, &old, &never(), &mut |_| {})
+        .unwrap();
+    assert!(report.failed.is_empty());
+    assert!(old.join(SHOOT).join("DSCF0001.JPG").is_file());
+}
+
+#[test]
+fn a_backup_is_refused_where_it_would_lose_something() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+
+    assert!(matches!(
+        Backup::open_or_start(&access, "other words"),
+        Err(Error::WrongPassphrase)
+    ));
+    let other = Library::open_or_create(&dir.path().join("other")).unwrap();
+    let refused = backup.send_library(other.root(), SECOND, &never(), &mut |_| {});
+    assert!(refused.unwrap_err().to_string().contains("another library"));
+    KeptAlbums::default().write(library.root()).unwrap();
+    let refused = backup.send_library(library.root(), SECOND, &never(), &mut |_| {});
+    assert!(refused.unwrap_err().to_string().contains("only some"));
+    assert_eq!(backup.lists().unwrap().len(), 1);
+
+    // Its key gone, no other one is put there.
+    server.lock().unwrap().objects.remove("key.age");
+    assert!(Backup::open_or_start(&access, PASSPHRASE).is_err());
+    assert!(!server.lock().unwrap().objects.contains_key("key.age"));
+}
+
+#[test]
+fn a_backup_stopped_goes_on_and_what_was_sent_can_be_restored() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let mut done = Vec::new();
+    let cancel = never();
+    let mut photos = false;
+    let report = backup
+        .send_library(library.root(), FIRST, &cancel, &mut |event| match event {
+            BackupEvent::ToDo { .. } => photos = true,
+            BackupEvent::Done(place) if photos => {
+                done.push(place.to_string());
+                cancel.store(true, Ordering::Relaxed);
+            }
+            _ => {}
+        })
+        .unwrap();
+    assert!(report.stopped);
+    assert_eq!(done, [format!("{LUNCH}/DSCF0009.JPG")]);
+
+    let new = dir.path().join("new");
+    let report = restore(&backup, None, &new);
+    assert_eq!(report.failed.len(), 4);
+    assert!(
+        report
+            .failed
+            .iter()
+            .all(|(_, why)| why == "it was never sent")
+    );
+    assert!(new.join(LUNCH).join("DSCF0009.JPG").is_file());
+
+    let held = server.lock().unwrap().files();
+    let report = send(&backup, library.root(), SECOND);
+    assert_eq!((report.files, report.stopped), (4, false));
+    assert_eq!(server.lock().unwrap().files(), held + 4);
+    assert!(
+        restore(&backup, None, &dir.path().join("whole"))
+            .failed
+            .is_empty()
+    );
+}
+
+#[test]
+fn a_backup_stopped_before_its_list_is_there_leaves_the_last_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let cancel = Arc::new(never());
+    server.lock().unwrap().stop_at = Some((3, cancel.clone()));
+    let report = backup
+        .send_library(library.root(), FIRST, &cancel, &mut |_| {})
+        .unwrap();
+    assert!(report.stopped);
+    assert!(backup.lists().unwrap().is_empty());
+}
+
+#[test]
+fn a_photo_damaged_on_the_drive_is_told_and_not_sent() {
+    let dir = tempfile::tempdir().unwrap();
+    let film = vec![7u8; 20 * 1024 * 1024];
+    let photos = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", jpeg(AUGUST, &film)),
+            ("DSCF0002.JPG", jpeg(AUGUST, &film[1..])),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    import_card(&mut library, &photos, &target(2026, 8, "Shoot"));
+    // One byte changes at the end, and the drive does not tell.
+    let path = library.root().join(SHOOT).join("DSCF0002.JPG");
+    let modified = fs::metadata(&path).unwrap().modified().unwrap();
+    let mut bytes = fs::read(&path).unwrap();
+    *bytes.last_mut().unwrap() ^= 1;
+    fs::write(&path, bytes).unwrap();
+    let file = fs::File::options().write(true).open(&path).unwrap();
+    file.set_modified(modified).unwrap();
+
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let report = send(&backup, library.root(), FIRST);
+    assert_eq!(report.failed.len(), 1);
+    assert_eq!(report.failed[0].0, format!("{SHOOT}/DSCF0002.JPG"));
+    {
+        let server = server.lock().unwrap();
+        // Both went in parts, and those of the damaged one were dropped.
+        let asked = |start: &str, end: &str| {
+            let one = |asked: &&String| asked.starts_with(start) && asked.contains(end);
+            server.asked.iter().filter(one).count()
+        };
+        assert_eq!(asked("POST", "?uploads="), 2);
+        assert_eq!(asked("PUT", "partNumber=3"), 1);
+        assert_eq!(asked("DELETE", "uploadId"), 1);
+        assert!(server.uploads.is_empty());
+    }
+    // The large one that was whole comes back in several pieces.
+    let new = dir.path().join("new");
+    assert_eq!(restore(&backup, None, &new).failed.len(), 1);
+    let whole = |root: &Path| fs::read(root.join(SHOOT).join("DSCF0001.JPG")).unwrap();
+    assert!(whole(&new) == whole(library.root()));
+}
+
+#[test]
+fn a_line_that_fails_a_moment_stops_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    server.lock().unwrap().cut = 1;
+    let mut again = false;
+    let report = backup
+        .send_library(library.root(), FIRST, &never(), &mut |event| {
+            if let BackupEvent::ToDo { .. } = event {
+                server.lock().unwrap().busy = 1;
+                again = true;
+            }
+        })
+        .unwrap();
+    assert!(again && report.failed.is_empty() && !report.stopped);
+    server.lock().unwrap().cut = 1;
+    assert!(
+        restore(&backup, None, &dir.path().join("new"))
+            .failed
+            .is_empty()
+    );
+}
+
+#[test]
+fn a_restore_stopped_goes_on_where_it_was() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let list = last_list(&backup);
+    let new = dir.path().join("new");
+    fs::create_dir(&new).unwrap();
+
+    let cancel = never();
+    let report = backup
+        .restore(&list, None, &new, &cancel, &mut |event| {
+            if let BackupEvent::Done(_) = event {
+                cancel.store(true, Ordering::Relaxed);
+            }
+        })
+        .unwrap();
+    assert_eq!((report.files, report.stopped), (1, true));
+    assert!(Identity::read(&new).unwrap().is_none());
+
+    let (mut all, mut left) = (0, 0);
+    let count = |to: &mut usize, event: BackupEvent| {
+        if let BackupEvent::ToDo { files, .. } = event {
+            *to = files;
+        }
+    };
+    let report = backup
+        .restore(&list, None, &new, &never(), &mut |event| {
+            count(&mut left, event)
+        })
+        .unwrap();
+    assert_eq!((report.files, report.stopped), (left, false));
+    let whole = dir.path().join("whole");
+    fs::create_dir(&whole).unwrap();
+    backup
+        .restore(&list, None, &whole, &never(), &mut |event| {
+            count(&mut all, event)
+        })
+        .unwrap();
+    assert_eq!(left, all - 1);
+
+    // Finished, the folder is a library like another: not written over.
+    assert!(matches!(
+        backup.restore(&list, None, &new, &never(), &mut |_| {}),
+        Err(Error::NotEmpty(_))
+    ));
+}
+
+#[test]
+fn a_file_damaged_on_the_storage_is_told_and_not_restored() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let before: BTreeSet<String> = {
+        let mut before = BTreeSet::new();
+        backup
+            .send_library(library.root(), FIRST, &never(), &mut |event| {
+                if let BackupEvent::ToDo { .. } = event {
+                    before = server.lock().unwrap().objects.keys().cloned().collect();
+                }
+            })
+            .unwrap();
+        before
+    };
+    {
+        // A byte of one photo changed, and one put for another of its size.
+        let mut server = server.lock().unwrap();
+        let key = key_of(&server);
+        let mut photos: Vec<(usize, String)> = server
+            .objects
+            .iter()
+            .filter(|(name, _)| !before.contains(*name))
+            .map(|(name, body)| (age::decrypt(&key, body).unwrap().len(), name.clone()))
+            .collect();
+        photos.sort();
+        let twins = photos.windows(2).position(|two| two[0].0 == two[1].0);
+        let (_, one) = photos.remove(twins.unwrap());
+        let (_, twin) = photos.remove(twins.unwrap());
+        let other = server.objects[&twin].clone();
+        server.objects.insert(one, other);
+        let changed = server.objects.get_mut(&photos[0].1).unwrap();
+        *changed.last_mut().unwrap() ^= 1;
+    }
+    let new = dir.path().join("new");
+    let report = restore(&backup, None, &new);
+    assert_eq!(report.failed.len(), 2, "{:?}", report.failed);
+    for (place, _) in &report.failed {
+        assert!(!new.join(place).exists());
+    }
+}
+
+#[test]
+fn only_the_albums_asked_for_come_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let new = dir.path().join("new");
+    let report = restore(&backup, Some(&BTreeSet::from([LUNCH.to_string()])), &new);
+    assert!(report.failed.is_empty());
+    let restored = Library::open_or_create(&new).unwrap();
+    assert_eq!(restored.album_paths().unwrap(), [LUNCH]);
+    // A copy of some albums: a sync does not fill it, nor is it backed up
+    // as if the others were gone.
+    let kept = KeptAlbums::read(&new).unwrap().unwrap();
+    assert_eq!(kept.kept, BTreeSet::from(["Lunch".to_string()]));
+    assert!(!kept.days);
+}
+
+#[test]
+fn a_database_that_cannot_be_read_does_not_stop_the_others() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let db = library.root().join(LUNCH).join(".rangee/folder.db");
+    fs::write(&db, b"this is no database at all, whatever its name says").unwrap();
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let report = send(&backup, library.root(), FIRST);
+    assert_eq!(report.failed.len(), 1);
+    assert_eq!(report.failed[0].0, LUNCH);
+    let restored = dir.path().join("new");
+    restore(&backup, None, &restored);
+    assert!(restored.join(SHOOT).join("DSCF0001.JPG").is_file());
+}
+
+/// The key a backup holds, opened as the age tool does.
+fn key_of(server: &Server) -> age::pq::Identity {
+    let words = age::scrypt::Identity::new(SecretString::from(PASSPHRASE.to_string()));
+    let key = age::decrypt(&words, &server.objects["key.age"]).unwrap();
+    let key = String::from_utf8(key).unwrap();
+    assert!(key.starts_with("AGE-SECRET-KEY-PQ-1"));
+    key.trim().parse().unwrap()
+}
+
+/// What the documentation promises: the age tool alone opens a backup.
+#[test]
+fn a_backup_opens_without_rangee() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let server = server.lock().unwrap();
+    let key = key_of(&server);
+    let photo = fs::read(library.root().join(SHOOT).join("DSCF0002.JPG")).unwrap();
+    let found = server
+        .objects
+        .iter()
+        .filter(|(name, _)| name.starts_with("files/"))
+        .any(|(_, object)| age::decrypt(&key, object).unwrap() == photo);
+    assert!(found);
+}

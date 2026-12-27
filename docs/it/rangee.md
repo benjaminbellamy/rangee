@@ -975,10 +975,9 @@ stata modificata dopo la condivisione, la nuova versione viene impilata
 sulla vecchia, e sul server non viene eliminato nulla. Una foto condivisa
 porta un «↑», e il pannello destro ha un collegamento alla foto sul server.
 
-Limiti: i video non vengono inviati; ciò che si cambia dopo l'invio di una
-foto non viene inviato di nuovo; una foto rimossa da una parte non viene
-rimossa dall'altra. Tutto questo è stato controllato solo con un server
-sostitutivo, non ancora con un vero server Immich.
+Limiti: i video non vengono inviati; la didascalia, le stelle, le parole
+chiave e i nomi cambiati dopo l'invio di una foto non vengono inviati di
+nuovo; una foto rimossa da una parte non viene rimossa dall'altra.
 
 ## Condividere su Pixelfed
 

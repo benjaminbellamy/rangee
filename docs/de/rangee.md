@@ -1015,11 +1015,10 @@ Sie ein Foto seit dem Teilen bearbeitet, wird die neue Fassung auf die alte
 gestapelt, und auf dem Server wird nichts gelöscht. Ein geteiltes Foto trägt
 ein „↑“, und die rechte Seitenleiste verweist auf das Foto auf dem Server.
 
-Grenzen: Videos werden nicht gesendet; was Sie ändern, nachdem ein Foto
-gesendet wurde, wird nicht erneut gesendet; ein Foto, das auf einer Seite
-entfernt wird, wird auf der anderen nicht entfernt. Das wurde bisher nur
-mit einem Ersatzserver geprüft, noch nicht mit einem echten
-Immich-Server.
+Grenzen: Videos werden nicht gesendet; Bildunterschrift, Sterne, Stichwörter
+und Namen, die Sie ändern, nachdem ein Foto gesendet wurde, werden nicht
+erneut gesendet; ein Foto, das auf einer Seite entfernt wird, wird auf der
+anderen nicht entfernt.
 
 ## Auf Pixelfed teilen
 

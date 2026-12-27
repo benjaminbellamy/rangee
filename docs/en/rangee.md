@@ -912,10 +912,9 @@ since you shared it, the new version is stacked on top of the old one, and
 nothing is deleted on the server. A shared photo carries a "↑", and the
 right panel links to it on the server.
 
-Limits: videos are not sent; what you change after a photo was sent is not
-sent again; a photo removed on one side is not removed on the other. This
-has been checked against a stand-in server only, not a real Immich server
-yet.
+Limits: videos are not sent; a caption, stars, keywords or names you change
+after a photo was sent are not sent again; a photo removed on one side is
+not removed on the other.
 
 ## Sharing on Pixelfed
 

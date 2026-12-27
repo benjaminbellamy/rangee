@@ -987,11 +987,10 @@ foto na het delen bewerkt, dan wordt de nieuwe versie op de oude gestapeld,
 en op de server wordt niets verwijderd. Een gedeelde foto draagt een "↑", en
 het rechterpaneel heeft een link naar de foto op de server.
 
-Beperkingen: video’s worden niet verzonden; wat u wijzigt nadat een foto is
-verzonden, wordt niet opnieuw verzonden; een foto die aan de ene kant is
-verwijderd, wordt aan de andere kant niet verwijderd. Dit is alleen
-gecontroleerd met een vervangende server, nog niet met een echte
-Immich-server.
+Beperkingen: video’s worden niet verzonden; het bijschrift, de sterren, de
+trefwoorden en de namen die u wijzigt nadat een foto is verzonden, worden
+niet opnieuw verzonden; een foto die aan de ene kant is verwijderd, wordt
+aan de andere kant niet verwijderd.
 
 ## Delen op Pixelfed
 

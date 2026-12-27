@@ -972,10 +972,9 @@ foto después de compartirla, la nueva versión se apila sobre la antigua, y
 no se borra nada en el servidor. Una foto compartida lleva un «↑», y el
 panel derecho enlaza con ella en el servidor.
 
-Límites: los vídeos no se envían; lo que cambias después de enviar una
-foto no se envía de nuevo; una foto quitada en un lado no se quita en el
-otro. Esto solo se ha comprobado con un servidor de sustitución, todavía
-no con un servidor Immich real.
+Límites: los vídeos no se envían; el pie de foto, las estrellas, las
+palabras clave y los nombres que cambias después de enviar una foto no se
+envían de nuevo; una foto quitada en un lado no se quita en el otro.
 
 ## Compartir en Pixelfed
 

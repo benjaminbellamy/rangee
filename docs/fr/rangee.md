@@ -993,10 +993,10 @@ sur l’ancienne, et rien n’est supprimé sur le serveur. Une photo partagée
 porte un « ↑ », et le panneau de droite donne un lien vers elle sur le
 serveur.
 
-Limites : les vidéos ne sont pas envoyées ; ce que vous changez après l’envoi
-d’une photo n’est pas envoyé à nouveau ; une photo retirée d’un côté n’est pas
-retirée de l’autre. Cela n’a été contrôlé qu’avec un serveur factice, pas
-encore avec un vrai serveur Immich.
+Limites : les vidéos ne sont pas envoyées ; la légende, les étoiles, les
+mots-clés et les noms que vous changez après l’envoi d’une photo ne sont pas
+envoyés à nouveau ; une photo retirée d’un côté n’est pas retirée de
+l’autre.
 
 ## Partager sur Pixelfed
 

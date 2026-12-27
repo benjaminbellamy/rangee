@@ -791,14 +791,14 @@ msgstr "Votre serveur est plus ancien : il ne sait pas faire ce qui est grisé 
 msgid "Your server does not show cameras."
 msgstr "Votre serveur ne montre pas les appareils."
 
-msgid "A model writes the texts…"
-msgstr "Un modèle écrit les textes…"
+msgid "{model} writes the texts…"
+msgstr "{model} écrit les textes…"
 
-msgid "Written by a model: read the texts before you share."
-msgstr "Écrit par un modèle : relisez les textes avant de partager."
+msgid "Written by {model}: read the texts before you share."
+msgstr "Écrit par {model} : relisez les textes avant de partager."
 
-msgid "The model wrote nothing, the texts are as they were: {}"
-msgstr "Le modèle n’a rien écrit, les textes sont comme avant : {}"
+msgid "{model} wrote nothing, the texts are as they were: {}"
+msgstr "{model} n’a rien écrit, les textes sont comme avant : {}"
 
 msgid "Stopped: the texts are as they were."
 msgstr "Arrêté : les textes sont comme avant."

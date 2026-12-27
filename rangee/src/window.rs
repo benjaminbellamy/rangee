@@ -12844,7 +12844,6 @@ impl Ui {
         if to_post.told.is_empty() || !self.settings.ai().writes() {
             return;
         }
-        window.wait_for_model();
         let stop = Arc::new(AtomicBool::new(false));
         self.writing.replace(stop.clone());
         let captions = self.settings.describe_language();
@@ -12854,6 +12853,7 @@ impl Ui {
             &self.settings.post_model(),
             translate_to.unwrap_or(captions),
         );
+        window.wait_for_model(model.model());
         let to_translate = match translate_to {
             Some(_) if translating => window.captions(),
             _ => Vec::new(),

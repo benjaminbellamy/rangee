@@ -791,14 +791,14 @@ msgstr "Ihr Server ist ein älterer: Was hier grau ist, kann er nicht."
 msgid "Your server does not show cameras."
 msgstr "Ihr Server zeigt keine Kameras."
 
-msgid "A model writes the texts…"
-msgstr "Ein Modell schreibt die Texte…"
+msgid "{model} writes the texts…"
+msgstr "{model} schreibt die Texte…"
 
-msgid "Written by a model: read the texts before you share."
-msgstr "Von einem Modell geschrieben: Lesen Sie die Texte, bevor Sie teilen."
+msgid "Written by {model}: read the texts before you share."
+msgstr "Von {model} geschrieben: Lesen Sie die Texte, bevor Sie teilen."
 
-msgid "The model wrote nothing, the texts are as they were: {}"
-msgstr "Das Modell hat nichts geschrieben, die Texte sind wie vorher: {}"
+msgid "{model} wrote nothing, the texts are as they were: {}"
+msgstr "{model} hat nichts geschrieben, die Texte sind wie vorher: {}"
 
 msgid "Stopped: the texts are as they were."
 msgstr "Angehalten: Die Texte sind wie vorher."

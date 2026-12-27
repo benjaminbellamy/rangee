@@ -785,13 +785,13 @@ msgstr ""
 msgid "Your server does not show cameras."
 msgstr ""
 
-msgid "A model writes the texts…"
+msgid "{model} writes the texts…"
 msgstr ""
 
-msgid "Written by a model: read the texts before you share."
+msgid "Written by {model}: read the texts before you share."
 msgstr ""
 
-msgid "The model wrote nothing, the texts are as they were: {}"
+msgid "{model} wrote nothing, the texts are as they were: {}"
 msgstr ""
 
 msgid "Stopped: the texts are as they were."

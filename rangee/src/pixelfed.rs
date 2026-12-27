@@ -319,6 +319,8 @@ pub struct PostWindow {
     /// What is said of the model, with what turns while it writes.
     model_line: gtk::Box,
     model_note: gtk::Label,
+    /// The name of the model that writes the texts.
+    writer: RefCell<String>,
     waiting: gtk::DrawingArea,
     undo: gtk::Button,
     rewrite: gtk::Button,
@@ -743,6 +745,7 @@ impl PostWindow {
             fields,
             model_line,
             model_note,
+            writer: RefCell::default(),
             waiting,
             undo,
             rewrite,
@@ -1051,9 +1054,11 @@ impl PostWindow {
 
     /// Nothing is typed nor sent until the model is done: it would write
     /// over what is typed.
-    pub fn wait_for_model(&self) {
+    pub fn wait_for_model(&self, name: &str) {
+        self.writer.replace(name.to_string());
         self.fields.set_sensitive(false);
-        self.model_note.set_text(&tr("A model writes the texts…"));
+        self.model_note
+            .set_text(&tr("{model} writes the texts…").replace("{model}", name));
         self.model_note.remove_css_class("warning");
         self.waiting.set_visible(true);
         self.undo.set_sensitive(false);
@@ -1072,12 +1077,15 @@ impl PostWindow {
                         write_over(&row.described, translated);
                     }
                 }
-                self.model_note
-                    .set_text(&tr("Written by a model: read the texts before you share."));
+                self.model_note.set_text(
+                    &tr("Written by {model}: read the texts before you share.")
+                        .replace("{model}", &self.writer.borrow()),
+                );
             }
             Err(error) => {
                 self.model_note.set_text(
-                    &tr("The model wrote nothing, the texts are as they were: {}")
+                    &tr("{model} wrote nothing, the texts are as they were: {}")
+                        .replace("{model}", &self.writer.borrow())
                         .replace("{}", &error),
                 );
                 self.model_note.add_css_class("warning");

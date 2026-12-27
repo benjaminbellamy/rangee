@@ -122,33 +122,6 @@ msgstr "De personen op uw foto’s bekijken"
 msgid "See the keywords in the left panel"
 msgstr "De trefwoorden in het linkerpaneel bekijken"
 
-msgid "Move all to trash"
-msgstr "Alles naar de prullenbak"
-
-msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
-msgstr "De gemarkeerde foto’s van alle albums naar de prullenbak van hun album verplaatsen, waaruit ze teruggezet kunnen worden"
-
-msgid "Unmark all"
-msgstr "Alle markeringen opheffen"
-
-msgid "Take the mark away from every marked photo of the active working drive: none is moved to the trash"
-msgstr "De markering opheffen van elke gemarkeerde foto op de actieve werkschijf: er wordt er geen naar de prullenbak verplaatst"
-
-msgid "Restore all"
-msgstr "Alles terugzetten"
-
-msgid "Put every photo in the trash back where it was in its album"
-msgstr "Elke foto in de prullenbak terugzetten op haar plaats in het album"
-
-msgid "Empty the trash…"
-msgstr "Prullenbak legen…"
-
-msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
-msgstr "Alle foto’s in de prullenbak van de albums definitief verwijderen, na een vraag: ze kunnen daarna niet worden teruggehaald"
-
-msgid "See the photos in the trash of all the albums, put them back or delete them for good"
-msgstr "De foto’s in de prullenbak van alle albums bekijken, ze terugzetten of voorgoed verwijderen"
-
 msgid "within reach now"
 msgstr "nu bereikbaar"
 
@@ -1124,6 +1097,9 @@ msgstr "Terugzetten"
 msgid "Put the selected photos back where they were in the album"
 msgstr "De geselecteerde foto’s terugzetten waar ze in het album stonden"
 
+msgid "Empty the trash…"
+msgstr "Prullenbak legen…"
+
 msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
 msgstr "Alle foto’s in deze lijst definitief verwijderen: ze kunnen daarna niet meer worden teruggehaald"
 
@@ -1798,6 +1774,9 @@ msgstr "De geselecteerde foto’s markeren, of de markering weghalen (Delete of 
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
 msgstr "De gemarkeerde foto’s, met al hun bestanden, naar de prullenbak van hun album verplaatsen, waar ze kunnen worden teruggezet"
+
+msgid "Unmark all"
+msgstr "Alle markeringen opheffen"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "De markering opheffen van elke gemarkeerde foto op deze pagina: er wordt er geen naar de prullenbak verplaatst"
@@ -2978,6 +2957,39 @@ msgstr "Lezen hoe rangée werkt"
 msgid "Choose how rangée looks and behaves"
 msgstr "Kiezen hoe rangée eruitziet en zich gedraagt"
 
+msgid "Kept somewhere else"
+msgstr "Op een andere plaats bewaard"
+
+msgid "More"
+msgstr "Meer"
+
+msgid "Everything that can be done with it"
+msgstr "Alles wat u ermee kunt doen"
+
+msgid "Of the active working drive"
+msgstr "Van de actieve werkschijf"
+
+msgid "The trash is empty"
+msgstr "De prullenbak is leeg"
+
+msgid "Counting the photos…"
+msgstr "De foto’s worden geteld…"
+
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "De foto’s in de prullenbak van alle albums bekijken, ze terugzetten of voorgoed verwijderen"
+
+msgid "Move all to trash"
+msgstr "Alles naar de prullenbak"
+
+msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
+msgstr "De gemarkeerde foto’s van alle albums naar de prullenbak van hun album verplaatsen, waaruit ze teruggezet kunnen worden"
+
+msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
+msgstr "Alle foto’s in de prullenbak van de albums definitief verwijderen, na een vraag: ze kunnen daarna niet worden teruggehaald"
+
+msgid "Restore all"
+msgstr "Alles terugzetten"
+
 msgid "Sharing place"
 msgstr "Plaats om te delen"
 
@@ -3022,15 +3034,6 @@ msgstr "Aan: dit is de actieve werkschijf, waar imports naartoe gaan. Uitzetten 
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Zet dit aan om deze schijf als werkschijf te gebruiken, waar imports naartoe gaan."
-
-msgid "Kept somewhere else"
-msgstr "Op een andere plaats bewaard"
-
-msgid "More"
-msgstr "Meer"
-
-msgid "Everything that can be done with it"
-msgstr "Alles wat u ermee kunt doen"
 
 msgid "Add a lens"
 msgstr "Objectief toevoegen"
@@ -3285,16 +3288,6 @@ msgid_plural "not for {} years"
 msgstr[0] "al {} jaar niet"
 msgstr[1] "al {} jaar niet"
 
-msgid "photo marked for the trash"
-msgid_plural "photos marked for the trash"
-msgstr[0] "foto gemarkeerd voor de prullenbak"
-msgstr[1] "foto’s gemarkeerd voor de prullenbak"
-
-msgid "photo in the trash"
-msgid_plural "photos in the trash"
-msgstr[0] "foto in de prullenbak"
-msgstr[1] "foto’s in de prullenbak"
-
 msgid "album"
 msgid_plural "albums"
 msgstr[0] "album"
@@ -3410,6 +3403,11 @@ msgid_plural "places named"
 msgstr[0] "plaats benoemd"
 msgstr[1] "plaatsen benoemd"
 
+msgid "photo in the trash"
+msgid_plural "photos in the trash"
+msgstr[0] "foto in de prullenbak"
+msgstr[1] "foto’s in de prullenbak"
+
 msgid "photo hidden"
 msgid_plural "photos hidden"
 msgstr[0] "foto verborgen"
@@ -3519,6 +3517,16 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "{} foto op Immich delen"
 msgstr[1] "{} foto’s op Immich delen"
+
+msgid "album has photos in the trash"
+msgid_plural "albums have photos in the trash"
+msgstr[0] "album heeft foto’s in de prullenbak"
+msgstr[1] "albums hebben foto’s in de prullenbak"
+
+msgid "photo marked for the trash"
+msgid_plural "photos marked for the trash"
+msgstr[0] "foto gemarkeerd voor de prullenbak"
+msgstr[1] "foto’s gemarkeerd voor de prullenbak"
 
 msgid "more folder"
 msgid_plural "more folders"

@@ -162,12 +162,14 @@ one to see more.
 - A press on the 3-2-1 tile tells how many photos lack a copy, and one on
   **Free** gives the room in detail. **Photos** opens the Timeline, faces
   open the People page, and the others show their section of the left panel.
-- When photos are marked for the trash, a line under the tiles tells how
-  many, in all the albums of the active working drive, with **Move all to
-  trash** and **Unmark all**. When photos are in the trash of the albums, it
-  tells how many and what room they take, with **Restore all** and **Empty
-  the trash…**, which asks first. A press on **photos in the trash** shows
-  them all.
+- A card **Trash** beside the active working drive shows four of the photos
+  that are marked for the trash or in the trash of its albums. It tells how
+  many there are, how many albums have photos in the trash, and what room
+  they take, or that the trash is empty. Its button is the next step: **Move
+  all to trash**, then **Empty the trash…**, which asks first. **Unmark
+  all** and **Restore all** are under **More**. A press on the card shows
+  all the photos in the trash.
+- A press on the active working drive opens the album you last looked at.
 
 For the drives that are not connected, the numbers are those of the last
 time they were. rangée keeps them on this computer, and removes them when

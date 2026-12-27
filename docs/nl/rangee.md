@@ -172,12 +172,15 @@ Druk op een tegel om meer te zien.
   druk op **Vrij** geeft de ruimte in detail. **Foto’s** opent de Tijdlijn,
   gezichten openen de pagina met personen, en de andere tonen hun deel van
   het linkerpaneel.
-- Als er foto’s voor de prullenbak gemarkeerd zijn, zegt een regel onder de
-  tegels hoeveel, in alle albums van de actieve werkschijf, met **Alles naar
-  de prullenbak** en **Alle markeringen opheffen**. Als er foto’s in de
-  prullenbak van de albums zijn, zegt hij hoeveel en hoeveel ruimte ze
-  innemen, met **Alles terugzetten** en **Prullenbak legen…**, dat eerst een
-  vraag stelt. Een klik op **foto’s in de prullenbak** toont ze allemaal.
+- Een kaart **Prullenbak** naast de actieve werkschijf toont vier van de
+  foto’s die voor de prullenbak gemarkeerd zijn of in de prullenbak van haar
+  albums liggen. Ze zegt hoeveel het er zijn, hoeveel albums foto’s in de
+  prullenbak hebben en hoeveel ruimte ze innemen, of dat de prullenbak leeg
+  is. De knop is de volgende stap: **Alles naar de prullenbak**, dan
+  **Prullenbak legen…**, dat eerst een vraag stelt. **Alle markeringen
+  opheffen** en **Alles terugzetten** staan onder **Meer**. Een klik op de
+  kaart toont alle foto’s in de prullenbak.
+- Een klik op de actieve werkschijf opent het album dat u het laatst bekeek.
 
 Voor schijven die niet verbonden zijn, gelden de cijfers van de laatste keer
 dat ze dat waren. rangée bewaart ze op deze computer, en verwijdert ze

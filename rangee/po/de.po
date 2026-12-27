@@ -122,33 +122,6 @@ msgstr "Die Personen auf Ihren Fotos ansehen"
 msgid "See the keywords in the left panel"
 msgstr "Die Stichwörter in der linken Seitenleiste ansehen"
 
-msgid "Move all to trash"
-msgstr "Alle in den Papierkorb"
-
-msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
-msgstr "Die markierten Fotos aller Alben in den Papierkorb ihres Albums verschieben, aus dem sie wiederhergestellt werden können"
-
-msgid "Unmark all"
-msgstr "Alle Markierungen aufheben"
-
-msgid "Take the mark away from every marked photo of the active working drive: none is moved to the trash"
-msgstr "Die Markierung von jedem markierten Foto des aktiven Arbeitslaufwerks entfernen: Keines wird in den Papierkorb verschoben"
-
-msgid "Restore all"
-msgstr "Alle wiederherstellen"
-
-msgid "Put every photo in the trash back where it was in its album"
-msgstr "Jedes Foto im Papierkorb wieder an seinen Platz im Album legen"
-
-msgid "Empty the trash…"
-msgstr "Papierkorb leeren…"
-
-msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
-msgstr "Alle Fotos im Papierkorb der Alben nach einer Rückfrage endgültig löschen: Sie können danach nicht zurückgeholt werden"
-
-msgid "See the photos in the trash of all the albums, put them back or delete them for good"
-msgstr "Die Fotos im Papierkorb aller Alben ansehen, sie zurücklegen oder endgültig löschen"
-
 msgid "within reach now"
 msgstr "jetzt erreichbar"
 
@@ -1124,6 +1097,9 @@ msgstr "Wiederherstellen"
 msgid "Put the selected photos back where they were in the album"
 msgstr "Die ausgewählten Fotos dorthin zurücklegen, wo sie im Album waren"
 
+msgid "Empty the trash…"
+msgstr "Papierkorb leeren…"
+
 msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
 msgstr "Alle hier aufgeführten Fotos endgültig löschen: Sie lassen sich danach nicht zurückholen"
 
@@ -1798,6 +1774,9 @@ msgstr "Die ausgewählten Fotos markieren oder ihre Markierung aufheben (Entf od
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
 msgstr "Die markierten Fotos mit allen ihren Dateien in den Papierkorb ihres Albums verschieben, aus dem sie wiederhergestellt werden können"
+
+msgid "Unmark all"
+msgstr "Alle Markierungen aufheben"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Die Markierung von jedem markierten Foto dieser Seite entfernen: Keines wird in den Papierkorb verschoben"
@@ -2978,6 +2957,39 @@ msgstr "Lesen, wie rangée funktioniert"
 msgid "Choose how rangée looks and behaves"
 msgstr "Wählen, wie rangée aussieht und sich verhält"
 
+msgid "Kept somewhere else"
+msgstr "An einem anderen Ort"
+
+msgid "More"
+msgstr "Mehr"
+
+msgid "Everything that can be done with it"
+msgstr "Alles, was man damit tun kann"
+
+msgid "Of the active working drive"
+msgstr "Des aktiven Arbeitslaufwerks"
+
+msgid "The trash is empty"
+msgstr "Der Papierkorb ist leer"
+
+msgid "Counting the photos…"
+msgstr "Die Fotos werden gezählt…"
+
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "Die Fotos im Papierkorb aller Alben ansehen, sie zurücklegen oder endgültig löschen"
+
+msgid "Move all to trash"
+msgstr "Alle in den Papierkorb"
+
+msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
+msgstr "Die markierten Fotos aller Alben in den Papierkorb ihres Albums verschieben, aus dem sie wiederhergestellt werden können"
+
+msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
+msgstr "Alle Fotos im Papierkorb der Alben nach einer Rückfrage endgültig löschen: Sie können danach nicht zurückgeholt werden"
+
+msgid "Restore all"
+msgstr "Alle wiederherstellen"
+
 msgid "Sharing place"
 msgstr "Ort zum Teilen"
 
@@ -3022,15 +3034,6 @@ msgstr "An: Dies ist das aktive Arbeitslaufwerk, auf das importiert wird. Aussch
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Schalten Sie dies ein, um dieses Laufwerk als Arbeitslaufwerk zu verwenden, auf das importiert wird."
-
-msgid "Kept somewhere else"
-msgstr "An einem anderen Ort"
-
-msgid "More"
-msgstr "Mehr"
-
-msgid "Everything that can be done with it"
-msgstr "Alles, was man damit tun kann"
 
 msgid "Add a lens"
 msgstr "Objektiv hinzufügen"
@@ -3285,16 +3288,6 @@ msgid_plural "not for {} years"
 msgstr[0] "seit {} Jahr nicht mehr"
 msgstr[1] "seit {} Jahren nicht mehr"
 
-msgid "photo marked for the trash"
-msgid_plural "photos marked for the trash"
-msgstr[0] "Foto für den Papierkorb markiert"
-msgstr[1] "Fotos für den Papierkorb markiert"
-
-msgid "photo in the trash"
-msgid_plural "photos in the trash"
-msgstr[0] "Foto im Papierkorb"
-msgstr[1] "Fotos im Papierkorb"
-
 msgid "album"
 msgid_plural "albums"
 msgstr[0] "Album"
@@ -3410,6 +3403,11 @@ msgid_plural "places named"
 msgstr[0] "Ort benannt"
 msgstr[1] "Orte benannt"
 
+msgid "photo in the trash"
+msgid_plural "photos in the trash"
+msgstr[0] "Foto im Papierkorb"
+msgstr[1] "Fotos im Papierkorb"
+
 msgid "photo hidden"
 msgid_plural "photos hidden"
 msgstr[0] "Foto ausgeblendet"
@@ -3519,6 +3517,16 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "{} Foto auf Immich teilen"
 msgstr[1] "{} Fotos auf Immich teilen"
+
+msgid "album has photos in the trash"
+msgid_plural "albums have photos in the trash"
+msgstr[0] "Album hat Fotos im Papierkorb"
+msgstr[1] "Alben haben Fotos im Papierkorb"
+
+msgid "photo marked for the trash"
+msgid_plural "photos marked for the trash"
+msgstr[0] "Foto für den Papierkorb markiert"
+msgstr[1] "Fotos für den Papierkorb markiert"
 
 msgid "more folder"
 msgid_plural "more folders"

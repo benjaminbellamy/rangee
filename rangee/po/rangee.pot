@@ -116,33 +116,6 @@ msgstr ""
 msgid "See the keywords in the left panel"
 msgstr ""
 
-msgid "Move all to trash"
-msgstr ""
-
-msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
-msgstr ""
-
-msgid "Unmark all"
-msgstr ""
-
-msgid "Take the mark away from every marked photo of the active working drive: none is moved to the trash"
-msgstr ""
-
-msgid "Restore all"
-msgstr ""
-
-msgid "Put every photo in the trash back where it was in its album"
-msgstr ""
-
-msgid "Empty the trash…"
-msgstr ""
-
-msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
-msgstr ""
-
-msgid "See the photos in the trash of all the albums, put them back or delete them for good"
-msgstr ""
-
 msgid "within reach now"
 msgstr ""
 
@@ -1118,6 +1091,9 @@ msgstr ""
 msgid "Put the selected photos back where they were in the album"
 msgstr ""
 
+msgid "Empty the trash…"
+msgstr ""
+
 msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
 msgstr ""
 
@@ -1791,6 +1767,9 @@ msgid "Mark the selected photos, or take their mark away (Delete or Backspace). 
 msgstr ""
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
+msgstr ""
+
+msgid "Unmark all"
 msgstr ""
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
@@ -2972,6 +2951,39 @@ msgstr ""
 msgid "Choose how rangée looks and behaves"
 msgstr ""
 
+msgid "Kept somewhere else"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "Everything that can be done with it"
+msgstr ""
+
+msgid "Of the active working drive"
+msgstr ""
+
+msgid "The trash is empty"
+msgstr ""
+
+msgid "Counting the photos…"
+msgstr ""
+
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr ""
+
+msgid "Move all to trash"
+msgstr ""
+
+msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
+msgstr ""
+
+msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
+msgstr ""
+
+msgid "Restore all"
+msgstr ""
+
 msgid "Sharing place"
 msgstr ""
 
@@ -3015,15 +3027,6 @@ msgid "On: this is the active working drive, where imports go. Turning it off ch
 msgstr ""
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
-msgstr ""
-
-msgid "Kept somewhere else"
-msgstr ""
-
-msgid "More"
-msgstr ""
-
-msgid "Everything that can be done with it"
 msgstr ""
 
 msgid "Add a lens"
@@ -3279,16 +3282,6 @@ msgid_plural "not for {} years"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "photo marked for the trash"
-msgid_plural "photos marked for the trash"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "photo in the trash"
-msgid_plural "photos in the trash"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "album"
 msgid_plural "albums"
 msgstr[0] ""
@@ -3404,6 +3397,11 @@ msgid_plural "places named"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "photo in the trash"
+msgid_plural "photos in the trash"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "photo hidden"
 msgid_plural "photos hidden"
 msgstr[0] ""
@@ -3511,6 +3509,16 @@ msgstr[1] ""
 
 msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "album has photos in the trash"
+msgid_plural "albums have photos in the trash"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "photo marked for the trash"
+msgid_plural "photos marked for the trash"
 msgstr[0] ""
 msgstr[1] ""
 

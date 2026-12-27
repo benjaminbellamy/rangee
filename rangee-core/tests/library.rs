@@ -3620,6 +3620,27 @@ fn tour_of_two_photos(dir: &Path) -> (std::path::PathBuf, Library) {
 }
 
 #[test]
+fn the_trash_tells_how_many_albums_its_photos_are_from() {
+    let from = |folders: &[&str]| rangee_core::library_db::InTrash {
+        photos: folders
+            .iter()
+            .map(|folder| (folder.to_string(), "DSCF0001".to_string()))
+            .collect(),
+        bytes: 0,
+    };
+    // An album may be several folders; a day without a name is no album.
+    let days = [
+        "2026/2026-08 Tour/2026-08-01",
+        "2026/2026-08 Tour/2026-08-02",
+        "2026/2026-09 Sea",
+        "2026/2026-10-04",
+    ];
+    assert_eq!(from(&days).albums(), 2);
+    assert_eq!(from(&days[3..]).albums(), 0);
+    assert_eq!(from(&[]).albums(), 0);
+}
+
+#[test]
 fn an_album_keeps_which_files_left_it_until_they_come_back() {
     let dir = tempfile::tempdir().unwrap();
     let (root, mut library) = tour_of_two_photos(dir.path());

@@ -169,12 +169,14 @@ Premine uno per saperne di più.
   **Liberi** dà lo spazio in dettaglio. **Foto** apre la Cronologia, i volti
   aprono la pagina delle persone, e gli altri mostrano la loro sezione del
   pannello sinistro.
-- Quando ci sono foto contrassegnate per il cestino, una riga sotto i
-  riquadri dice quante, in tutti gli album dell'unità di lavoro attiva, con
-  **Sposta tutte nel cestino** e **Rimuovi tutti i contrassegni**. Quando ci
-  sono foto nel cestino degli album, dice quante e lo spazio che occupano,
-  con **Ripristina tutte** e **Svuota il cestino…**, che prima chiede. Un
-  clic su **foto nel cestino** le mostra tutte.
+- Una scheda **Cestino**, accanto all'unità di lavoro attiva, mostra quattro
+  delle foto contrassegnate per il cestino o già nel cestino dei suoi album.
+  Dice quante sono, quanti album hanno foto nel cestino e lo spazio che
+  occupano, o che il cestino è vuoto. Il suo pulsante è il passo successivo:
+  **Sposta tutte nel cestino**, poi **Svuota il cestino…**, che prima
+  chiede. **Rimuovi tutti i contrassegni** e **Ripristina tutte** sono in
+  **Altro**. Un clic sulla scheda mostra tutte le foto nel cestino.
+- Un clic sull'unità di lavoro attiva apre l'ultimo album guardato.
 
 Per le unità non connesse, i numeri sono quelli dell'ultima volta che lo
 erano. rangée li conserva su questo computer, e li elimina quando rimuovi

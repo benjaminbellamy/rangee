@@ -122,33 +122,6 @@ msgstr "Vedi le persone delle tue foto"
 msgid "See the keywords in the left panel"
 msgstr "Vedi le parole chiave nel pannello sinistro"
 
-msgid "Move all to trash"
-msgstr "Sposta tutte nel cestino"
-
-msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
-msgstr "Sposta le foto contrassegnate di tutti gli album nel cestino del loro album, da dove possono essere ripristinate"
-
-msgid "Unmark all"
-msgstr "Rimuovi tutti i contrassegni"
-
-msgid "Take the mark away from every marked photo of the active working drive: none is moved to the trash"
-msgstr "Rimuove il contrassegno da tutte le foto contrassegnate dell'unità di lavoro attiva: nessuna viene spostata nel cestino"
-
-msgid "Restore all"
-msgstr "Ripristina tutte"
-
-msgid "Put every photo in the trash back where it was in its album"
-msgstr "Rimette ogni foto del cestino al suo posto nel suo album"
-
-msgid "Empty the trash…"
-msgstr "Svuota il cestino…"
-
-msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
-msgstr "Elimina definitivamente tutte le foto nel cestino degli album, dopo una domanda: poi non si possono recuperare"
-
-msgid "See the photos in the trash of all the albums, put them back or delete them for good"
-msgstr "Vedere le foto nel cestino di tutti gli album, rimetterle a posto o eliminarle definitivamente"
-
 msgid "within reach now"
 msgstr "raggiungibili ora"
 
@@ -1124,6 +1097,9 @@ msgstr "Ripristina"
 msgid "Put the selected photos back where they were in the album"
 msgstr "Rimette le foto selezionate dove erano nell'album"
 
+msgid "Empty the trash…"
+msgstr "Svuota il cestino…"
+
 msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
 msgstr "Elimina definitivamente tutte le foto elencate qui: dopo non potranno più essere recuperate"
 
@@ -1798,6 +1774,9 @@ msgstr "Segna le foto selezionate, o togli loro il segno (Canc o Backspace). Res
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
 msgstr "Sposta le foto contrassegnate, con tutti i loro file, nel cestino del loro album, da dove possono essere ripristinate"
+
+msgid "Unmark all"
+msgstr "Rimuovi tutti i contrassegni"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Rimuove il contrassegno da tutte le foto contrassegnate di questa pagina: nessuna viene spostata nel cestino"
@@ -2978,6 +2957,39 @@ msgstr "Spiega come funziona rangée"
 msgid "Choose how rangée looks and behaves"
 msgstr "Sceglie l'aspetto e il comportamento di rangée"
 
+msgid "Kept somewhere else"
+msgstr "Conservata altrove"
+
+msgid "More"
+msgstr "Altro"
+
+msgid "Everything that can be done with it"
+msgstr "Tutto ciò che se ne può fare"
+
+msgid "Of the active working drive"
+msgstr "Dell'unità di lavoro attiva"
+
+msgid "The trash is empty"
+msgstr "Il cestino è vuoto"
+
+msgid "Counting the photos…"
+msgstr "Conteggio delle foto…"
+
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "Vedere le foto nel cestino di tutti gli album, rimetterle a posto o eliminarle definitivamente"
+
+msgid "Move all to trash"
+msgstr "Sposta tutte nel cestino"
+
+msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
+msgstr "Sposta le foto contrassegnate di tutti gli album nel cestino del loro album, da dove possono essere ripristinate"
+
+msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
+msgstr "Elimina definitivamente tutte le foto nel cestino degli album, dopo una domanda: poi non si possono recuperare"
+
+msgid "Restore all"
+msgstr "Ripristina tutte"
+
 msgid "Sharing place"
 msgstr "Luogo di condivisione"
 
@@ -3022,15 +3034,6 @@ msgstr "Attivo: questa è l'unità di lavoro attiva, dove vanno le importazioni.
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Attivare per usare questa unità come unità di lavoro, dove vanno le importazioni."
-
-msgid "Kept somewhere else"
-msgstr "Conservata altrove"
-
-msgid "More"
-msgstr "Altro"
-
-msgid "Everything that can be done with it"
-msgstr "Tutto ciò che se ne può fare"
 
 msgid "Add a lens"
 msgstr "Aggiungi un obiettivo"
@@ -3285,16 +3288,6 @@ msgid_plural "not for {} years"
 msgstr[0] "non da {} anno"
 msgstr[1] "non da {} anni"
 
-msgid "photo marked for the trash"
-msgid_plural "photos marked for the trash"
-msgstr[0] "foto contrassegnata per il cestino"
-msgstr[1] "foto contrassegnate per il cestino"
-
-msgid "photo in the trash"
-msgid_plural "photos in the trash"
-msgstr[0] "foto nel cestino"
-msgstr[1] "foto nel cestino"
-
 msgid "album"
 msgid_plural "albums"
 msgstr[0] "album"
@@ -3410,6 +3403,11 @@ msgid_plural "places named"
 msgstr[0] "luogo denominato"
 msgstr[1] "luoghi denominati"
 
+msgid "photo in the trash"
+msgid_plural "photos in the trash"
+msgstr[0] "foto nel cestino"
+msgstr[1] "foto nel cestino"
+
 msgid "photo hidden"
 msgid_plural "photos hidden"
 msgstr[0] "foto nascosta"
@@ -3519,6 +3517,16 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "Condividi {} foto su Immich"
 msgstr[1] "Condividi {} foto su Immich"
+
+msgid "album has photos in the trash"
+msgid_plural "albums have photos in the trash"
+msgstr[0] "album ha foto nel cestino"
+msgstr[1] "album hanno foto nel cestino"
+
+msgid "photo marked for the trash"
+msgid_plural "photos marked for the trash"
+msgstr[0] "foto contrassegnata per il cestino"
+msgstr[1] "foto contrassegnate per il cestino"
 
 msgid "more folder"
 msgid_plural "more folders"

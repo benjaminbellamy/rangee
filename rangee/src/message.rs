@@ -7,6 +7,7 @@ use async_channel::Sender;
 use rangee_core::choose::{Chosen, ToHold};
 use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
+use rangee_core::metadata::Thumbnail;
 use rangee_core::other_library::{Emptying, OtherAlbum};
 use rangee_core::scan::SourceFile;
 use rangee_core::tally::{Counts, Tally};
@@ -81,6 +82,18 @@ pub struct Compared {
     pub differences: rangee_core::sync::Differences,
     /// When the two were last synced, if rangée knows.
     pub last_synced: Option<String>,
+}
+
+/// The photos of the active drive that wait for a step of their throwing
+/// away: how many are marked for it, how many are in the trash, of how many
+/// albums, the room they take, and pictures of the first ones.
+#[derive(Clone, Default, PartialEq, Eq)]
+pub struct Waiting {
+    pub marked: usize,
+    pub trashed: usize,
+    pub albums: usize,
+    pub bytes: u64,
+    pub pictures: Vec<Thumbnail>,
 }
 
 pub enum Message {
@@ -777,6 +790,12 @@ pub enum Message {
         question: u64,
         tally: Tally,
         counts: Option<Counts>,
+    },
+    /// The photos that wait to be thrown away, for the numbers just told;
+    /// `None` when they could not be read.
+    WaitingSeen {
+        question: u64,
+        waiting: Option<Waiting>,
     },
     /// Opens the left panel on one of its categories.
     ShowSection(Section),

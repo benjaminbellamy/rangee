@@ -173,12 +173,16 @@ Appuyez sur l’une d’elles pour en savoir plus.
   sur **Libres** donne la place en détail. **Photos** ouvre la Chronologie,
   les visages ouvrent la page des personnes, et les autres montrent leur
   partie du panneau de gauche.
-- Quand des photos sont marquées pour la corbeille, une ligne sous les
-  tuiles dit combien, dans tous les albums du disque de travail actif, avec
-  **Tout mettre à la corbeille** et **Tout démarquer**. Quand des photos
-  sont dans la corbeille des albums, elle dit combien et la place qu’elles
-  prennent, avec **Tout restaurer** et **Vider la corbeille…**, qui demande
-  d’abord. Un clic sur **photos dans la corbeille** les montre toutes.
+- Une carte **Corbeille**, à côté du disque de travail actif, montre quatre
+  des photos marquées pour la corbeille ou déjà dans la corbeille de ses
+  albums. Elle dit combien il y en a, combien d’albums ont des photos dans
+  la corbeille, et la place qu’elles prennent, ou que la corbeille est vide.
+  Son bouton est l’étape suivante : **Tout mettre à la corbeille**, puis
+  **Vider la corbeille…**, qui demande d’abord. **Tout démarquer** et **Tout
+  restaurer** sont sous **Plus**. Un clic sur la carte montre toutes les
+  photos de la corbeille.
+- Un clic sur le disque de travail actif ouvre le dernier album que vous
+  avez regardé.
 
 Pour les disques qui ne sont pas connectés, les chiffres sont ceux de la
 dernière fois qu’ils l’étaient. rangée les garde sur cet ordinateur, et les

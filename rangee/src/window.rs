@@ -56,7 +56,9 @@ use crate::kept;
 use crate::keywords;
 use crate::manual::ManualWindow;
 use crate::map::MapPage;
-use crate::message::{Compared, Decision, FolderView, Message, QueueAsk, Tick, WorkAsk, post};
+use crate::message::{
+    Compared, Decision, FolderView, Message, QueueAsk, Tick, Waiting, WorkAsk, post,
+};
 use crate::navigation::History;
 use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
@@ -377,6 +379,10 @@ button.card-press:hover { background-color: alpha(currentColor, 0.04); }
 .card.source { border-top: 6px solid @blue_3; }
 .card.away { border-top: 6px solid alpha(currentColor, 0.15); }
 .card.publishing { border-top: 6px solid @green_4; }
+.card.trash { border-top: 6px solid @dark_2; }
+/* As a photo marked for the trash is shown among the others. */
+.card.trash .home-tile:not(.empty) { outline: 3px dashed @error_bg_color; outline-offset: -3px; }
+.card.trash .home-tile:not(.empty) > picture { opacity: 0.45; }
 .home-tile.missing { background-color: alpha(currentColor, 0.04); }
 /* A drive that is away is faded, but not what it is nor what to do. */
 .card.away button.card-press:disabled, .card.away button.card-press:disabled label:not(.dim-label) { filter: none; color: inherit; opacity: 1; }
@@ -1064,6 +1070,16 @@ enum Corner {
     Unused,
     /// Nothing, on what photos come from.
     Source,
+}
+
+/// What can be done with the item of a card. The first entries of the menu
+/// are buttons too, each with its icon and its tooltip.
+struct CardOffer {
+    menu: Vec<ItemAction>,
+    buttons: Vec<(&'static str, String)>,
+    /// Whether it is kept somewhere else, when that can be said of it.
+    elsewhere: Option<bool>,
+    planned: Vec<String>,
 }
 
 /// What the home page shows of one drive or card.
@@ -2677,6 +2693,9 @@ pub struct Ui {
     tally: RefCell<Option<Tally>>,
     tally_question: Cell<u64>,
     tally_wanted: Cell<bool>,
+    /// The photos that wait to be thrown away, as last seen.
+    /// `None` until they are counted, and within when they could not be read.
+    waiting: RefCell<Option<Option<Waiting>>>,
     slide_style: gtk::CssProvider,
     /// The items falling into place, and when the home page was first shown.
     opening: RefCell<Opening>,
@@ -8490,6 +8509,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         tally: RefCell::default(),
         tally_question: Cell::new(0),
         tally_wanted: Cell::new(true),
+        waiting: RefCell::default(),
         slide_style,
         opening: RefCell::default(),
         home_shown_at,
@@ -11111,6 +11131,16 @@ impl Ui {
                 if question == self.tally_question.get() {
                     self.dashboard.show(&tally, counts.as_ref());
                     self.tally.replace(Some(tally));
+                }
+            }
+            Message::WaitingSeen { question, waiting } => {
+                if question == self.tally_question.get()
+                    && *self.waiting.borrow() != Some(waiting.clone())
+                {
+                    self.waiting.replace(Some(waiting));
+                    if *self.state.borrow().history.current() == Place::Home {
+                        self.fill_home();
+                    }
                 }
             }
             Message::ShowSection(section) => self.show_section(section),
@@ -14969,6 +14999,7 @@ impl Ui {
                 Some(hint) if covers.is_empty() => away_tiles(item.icon, hint),
                 _ => self.cover_tiles(covers, &root.display().to_string()),
             };
+            let active = matches!(item.corner, Some(Corner::Active(true)));
             let card = self.home_card(item, glance, &tiles);
             pictures.push(tiles);
             card.set_hexpand(true);
@@ -14978,6 +15009,11 @@ impl Ui {
             slot.append(&card);
             fall(slot.upcast_ref(), &root);
             wall.insert(&slot, -1);
+            // Its trash is right beside the active drive.
+            if active && let Some(card) = self.trash_card(&root) {
+                fall(card.upcast_ref(), Path::new("trash"));
+                wall.insert(&card, -1);
+            }
             shown.push(HomeCard { root, slot, card });
         }
         // A place photos are published to is no drive, and is listed after
@@ -15111,6 +15147,210 @@ impl Ui {
     fn forget_immich(&self) {
         self.immich_held.replace(None);
         self.immich_asked.set(false);
+    }
+
+    /// Offers what can be done with the item of a card, under what is said
+    /// of it: the usual in buttons, all of it in a menu, which a right click
+    /// opens too.
+    fn offer(&self, card: &gtk::Overlay, whole: &gtk::Box, root: &Path, offered: CardOffer) {
+        let entries = gio::Menu::new();
+        let actions = gio::SimpleActionGroup::new();
+        let below = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        below.add_css_class("card-buttons");
+        below.set_valign(gtk::Align::End);
+        below.set_vexpand(true);
+        below.set_margin_top(6);
+        below.set_margin_end(CARD_PADDING);
+        below.set_margin_bottom(CARD_PADDING);
+        below.set_margin_start(CARD_PADDING);
+        for (index, (label, message)) in offered.menu.into_iter().enumerate() {
+            let action = gio::SimpleAction::new(&index.to_string(), None);
+            let (sender, root) = (self.sender.clone(), root.to_path_buf());
+            action.connect_activate(move |_, _| post(&sender, message(root.clone())));
+            actions.add_action(&action);
+            let name = format!("item.{index}");
+            entries.append(Some(&label), Some(&name));
+            if let Some((icon, tooltip)) = offered.buttons.get(index) {
+                let button = gtk::Button::new();
+                button_face::dress(&button, icon, &label);
+                button.set_action_name(Some(&name));
+                button.set_tooltip_text(Some(tooltip));
+                below.append(&button);
+            }
+        }
+        if let Some(elsewhere) = offered.elsewhere {
+            let action =
+                gio::SimpleAction::new_stateful("elsewhere", None, &elsewhere.to_variant());
+            let (sender, root) = (self.sender.clone(), root.to_path_buf());
+            action.connect_activate(move |_, _| {
+                post(&sender, Message::KeptElsewhere(root.clone()));
+            });
+            actions.add_action(&action);
+            let said = gio::Menu::new();
+            said.append(Some(&tr("Kept somewhere else")), Some("item.elsewhere"));
+            entries.append_section(None, &said);
+        }
+        if !offered.planned.is_empty() {
+            let later = gio::Menu::new();
+            for label in &offered.planned {
+                later.append_item(&planned(label));
+            }
+            entries.append_section(None, &later);
+        }
+        let more = gtk::MenuButton::new();
+        button_face::dress_menu(&more, "view-more-symbolic", &tr("More"));
+        more.set_tooltip_text(Some(&tr("Everything that can be done with it")));
+        more.set_menu_model(Some(&entries));
+        below.append(&more);
+        whole.append(&below);
+        card.insert_action_group("item", Some(&actions));
+        let menu = gtk::PopoverMenu::from_model(Some(&entries));
+        menu.set_parent(card);
+        menu.set_has_arrow(false);
+        menu.set_halign(gtk::Align::Start);
+        let right_click = gtk::GestureClick::new();
+        right_click.set_button(gdk::BUTTON_SECONDARY);
+        right_click.connect_pressed(move |_, _, x, y| {
+            menu.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+            menu.popup();
+        });
+        card.add_controller(right_click);
+    }
+
+    /// The card of the trash of the active drive at `root`, laid out as the
+    /// card of a drive: the photos in the trash of its albums, and those
+    /// marked for it. It has its place before they are counted, for the cards
+    /// to fall in their order; `None` when they could not be read.
+    fn trash_card(&self, root: &Path) -> Option<gtk::Overlay> {
+        let waiting = self.waiting.borrow();
+        let counted = waiting.is_some();
+        let waiting = match waiting.as_ref() {
+            Some(waiting) => waiting.as_ref()?,
+            None => &Waiting::default(),
+        };
+        let empty = waiting.marked + waiting.trashed == 0;
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        words.set_margin_top(CARD_PADDING);
+        words.set_margin_start(CARD_PADDING);
+        words.set_margin_end(CARD_PADDING);
+        words.append(&card_line(&tr("Trash"), Some("heading")));
+        let state = card_line(&tr("Of the active working drive"), None);
+        state.set_margin_bottom(6);
+        words.append(&state);
+        words.append(&self.cover_tiles(&waiting.pictures, &tr("Trash")));
+        let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        name.set_margin_top(6);
+        name.set_margin_bottom(8);
+        let icon = gtk::Image::from_icon_name("user-trash-symbolic");
+        icon.set_pixel_size(DRIVE_ICON_SIZE);
+        name.append(&icon);
+        let identity = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        identity.set_valign(gtk::Align::Center);
+        identity.append(&card_line(&folder_name(root), Some("heading")));
+        let path = card_line(&root.display().to_string(), Some("caption"));
+        path.add_css_class("dim-label");
+        identity.append(&path);
+        if waiting.trashed > 0 {
+            identity.append(&card_line(&glib::format_size(waiting.bytes), None));
+        }
+        name.append(&identity);
+        words.append(&name);
+        if empty {
+            let state = match counted {
+                true => tr("The trash is empty"),
+                false => tr("Counting the photos…"),
+            };
+            words.append(&card_line(&state, None));
+        }
+        for (count, what) in [
+            (
+                waiting.trashed,
+                ngettext(
+                    "photo in the trash",
+                    "photos in the trash",
+                    waiting.trashed as u32,
+                ),
+            ),
+            (
+                waiting.albums,
+                ngettext(
+                    "album has photos in the trash",
+                    "albums have photos in the trash",
+                    waiting.albums as u32,
+                ),
+            ),
+            (
+                waiting.marked,
+                ngettext(
+                    "photo marked for the trash",
+                    "photos marked for the trash",
+                    waiting.marked as u32,
+                ),
+            ),
+        ] {
+            if count > 0 {
+                words.append(&card_line(&format!("{count} {what}"), None));
+            }
+        }
+
+        let press = gtk::Button::new();
+        press.set_child(Some(&words));
+        press.add_css_class("card-press");
+        // Marked photos are still in their albums: there is no trash to see.
+        press.set_can_target(waiting.trashed > 0);
+        press.set_focusable(waiting.trashed > 0);
+        press.set_tooltip_text(Some(&tr(
+            "See the photos in the trash of all the albums, put them back or delete them for good",
+        )));
+        let sender = self.sender.clone();
+        press.connect_clicked(move |_| post(&sender, Message::ShowAllTrashes));
+        let whole = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        whole.add_css_class("card");
+        whole.add_css_class("trash");
+        whole.append(&press);
+        let card = gtk::Overlay::new();
+        card.set_child(Some(&whole));
+
+        if empty {
+            return Some(card);
+        }
+
+        // The next step in a button, all of them in the menu.
+        let mut menu: Vec<ItemAction> = Vec::new();
+        let mut buttons = Vec::new();
+        if waiting.marked > 0 {
+            menu.push((tr("Move all to trash"), |_| Message::TrashAllMarked));
+            menu.push((tr("Unmark all"), |_| Message::UnmarkAllMarked));
+            buttons.push((
+                "user-trash-symbolic",
+                tr(
+                    "Move the marked photos of all the albums to the trash of their album, from where they can be restored",
+                ),
+            ));
+        } else {
+            buttons.push((
+                "user-trash-full-symbolic",
+                tr(
+                    "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards",
+                ),
+            ));
+        }
+        if waiting.trashed > 0 {
+            menu.push((tr("Empty the trash…"), |_| Message::EmptyAllTrashes));
+            menu.push((tr("Restore all"), |_| Message::RestoreAllTrashed));
+        }
+        self.offer(
+            &card,
+            &whole,
+            root,
+            CardOffer {
+                menu,
+                buttons,
+                elsewhere: None,
+                planned: Vec::new(),
+            },
+        );
+        Some(card)
     }
 
     /// The card of a place photos are published to, laid out as the card
@@ -15604,71 +15844,17 @@ impl Ui {
             corner.set_margin_end(CARD_PADDING);
             card.add_overlay(&corner);
         }
-        // What can be done with the item, under what is said of it: the
-        // usual in buttons, all of it in a menu, which a right click opens
-        // too.
-        let entries = gio::Menu::new();
-        let actions = gio::SimpleActionGroup::new();
-        let below = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        below.add_css_class("card-buttons");
-        below.set_valign(gtk::Align::End);
-        below.set_vexpand(true);
-        below.set_margin_top(6);
-        below.set_margin_end(CARD_PADDING);
-        below.set_margin_bottom(CARD_PADDING);
-        below.set_margin_start(CARD_PADDING);
-        for (index, (label, message)) in item.menu.into_iter().enumerate() {
-            let action = gio::SimpleAction::new(&index.to_string(), None);
-            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
-            action.connect_activate(move |_, _| post(&sender, message(root.clone())));
-            actions.add_action(&action);
-            let name = format!("item.{index}");
-            entries.append(Some(&label), Some(&name));
-            if let Some((icon, tooltip)) = item.buttons.get(index) {
-                let button = gtk::Button::new();
-                button_face::dress(&button, icon, &label);
-                button.set_action_name(Some(&name));
-                button.set_tooltip_text(Some(tooltip));
-                below.append(&button);
-            }
-        }
-        if let Some(elsewhere) = item.elsewhere {
-            let action =
-                gio::SimpleAction::new_stateful("elsewhere", None, &elsewhere.to_variant());
-            let (sender, root) = (self.sender.clone(), item.root.to_path_buf());
-            action.connect_activate(move |_, _| {
-                post(&sender, Message::KeptElsewhere(root.clone()));
-            });
-            actions.add_action(&action);
-            let said = gio::Menu::new();
-            said.append(Some(&tr("Kept somewhere else")), Some("item.elsewhere"));
-            entries.append_section(None, &said);
-        }
-        if !item.planned.is_empty() {
-            let later = gio::Menu::new();
-            for label in &item.planned {
-                later.append_item(&planned(label));
-            }
-            entries.append_section(None, &later);
-        }
-        let more = gtk::MenuButton::new();
-        button_face::dress_menu(&more, "view-more-symbolic", &tr("More"));
-        more.set_tooltip_text(Some(&tr("Everything that can be done with it")));
-        more.set_menu_model(Some(&entries));
-        below.append(&more);
-        whole.append(&below);
-        card.insert_action_group("item", Some(&actions));
-        let menu = gtk::PopoverMenu::from_model(Some(&entries));
-        menu.set_parent(&card);
-        menu.set_has_arrow(false);
-        menu.set_halign(gtk::Align::Start);
-        let right_click = gtk::GestureClick::new();
-        right_click.set_button(gdk::BUTTON_SECONDARY);
-        right_click.connect_pressed(move |_, _, x, y| {
-            menu.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-            menu.popup();
-        });
-        card.add_controller(right_click);
+        self.offer(
+            &card,
+            &whole,
+            item.root,
+            CardOffer {
+                menu: item.menu,
+                buttons: item.buttons,
+                elsewhere: item.elsewhere,
+                planned: item.planned,
+            },
+        );
         card
     }
 

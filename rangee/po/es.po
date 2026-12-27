@@ -122,33 +122,6 @@ msgstr "Ver las personas de tus fotos"
 msgid "See the keywords in the left panel"
 msgstr "Ver las palabras clave en el panel izquierdo"
 
-msgid "Move all to trash"
-msgstr "Mover todas a la papelera"
-
-msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
-msgstr "Mover las fotos marcadas de todos los álbumes a la papelera de su álbum, desde donde se pueden restaurar"
-
-msgid "Unmark all"
-msgstr "Desmarcar todo"
-
-msgid "Take the mark away from every marked photo of the active working drive: none is moved to the trash"
-msgstr "Quitar la marca de todas las fotos marcadas de la unidad de trabajo activa: ninguna se mueve a la papelera"
-
-msgid "Restore all"
-msgstr "Restaurar todas"
-
-msgid "Put every photo in the trash back where it was in its album"
-msgstr "Devolver cada foto de la papelera a su sitio en su álbum"
-
-msgid "Empty the trash…"
-msgstr "Vaciar la papelera…"
-
-msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
-msgstr "Eliminar definitivamente todas las fotos de la papelera de los álbumes, después de una pregunta: luego no se pueden recuperar"
-
-msgid "See the photos in the trash of all the albums, put them back or delete them for good"
-msgstr "Ver las fotos de la papelera de todos los álbumes, devolverlas o borrarlas definitivamente"
-
 msgid "within reach now"
 msgstr "accesibles ahora"
 
@@ -1124,6 +1097,9 @@ msgstr "Restaurar"
 msgid "Put the selected photos back where they were in the album"
 msgstr "Devolver las fotos seleccionadas al lugar que ocupaban en el álbum"
 
+msgid "Empty the trash…"
+msgstr "Vaciar la papelera…"
+
 msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
 msgstr "Eliminar definitivamente todas las fotos de esta lista: después no se podrán recuperar"
 
@@ -1798,6 +1774,9 @@ msgstr "Marcar las fotos seleccionadas, o quitarles la marca (Supr o Retroceso).
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
 msgstr "Mover las fotos marcadas, con todos sus archivos, a la papelera de su álbum, de donde se pueden restaurar"
+
+msgid "Unmark all"
+msgstr "Desmarcar todo"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Quitar la marca de todas las fotos marcadas de esta página: ninguna se mueve a la papelera"
@@ -2978,6 +2957,39 @@ msgstr "Leer cómo funciona rangée"
 msgid "Choose how rangée looks and behaves"
 msgstr "Elegir el aspecto y el comportamiento de rangée"
 
+msgid "Kept somewhere else"
+msgstr "Se guarda en otro lugar"
+
+msgid "More"
+msgstr "Más"
+
+msgid "Everything that can be done with it"
+msgstr "Todo lo que se puede hacer con él"
+
+msgid "Of the active working drive"
+msgstr "De la unidad de trabajo activa"
+
+msgid "The trash is empty"
+msgstr "La papelera está vacía"
+
+msgid "Counting the photos…"
+msgstr "Contando las fotos…"
+
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "Ver las fotos de la papelera de todos los álbumes, devolverlas o borrarlas definitivamente"
+
+msgid "Move all to trash"
+msgstr "Mover todas a la papelera"
+
+msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
+msgstr "Mover las fotos marcadas de todos los álbumes a la papelera de su álbum, desde donde se pueden restaurar"
+
+msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
+msgstr "Eliminar definitivamente todas las fotos de la papelera de los álbumes, después de una pregunta: luego no se pueden recuperar"
+
+msgid "Restore all"
+msgstr "Restaurar todas"
+
 msgid "Sharing place"
 msgstr "Lugar donde se comparte"
 
@@ -3022,15 +3034,6 @@ msgstr "Activada: esta es la unidad de trabajo activa, a la que van las importac
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Activa esto para usar esta unidad como unidad de trabajo, a la que van las importaciones."
-
-msgid "Kept somewhere else"
-msgstr "Se guarda en otro lugar"
-
-msgid "More"
-msgstr "Más"
-
-msgid "Everything that can be done with it"
-msgstr "Todo lo que se puede hacer con él"
 
 msgid "Add a lens"
 msgstr "Añadir un objetivo"
@@ -3285,16 +3288,6 @@ msgid_plural "not for {} years"
 msgstr[0] "no desde hace {} año"
 msgstr[1] "no desde hace {} años"
 
-msgid "photo marked for the trash"
-msgid_plural "photos marked for the trash"
-msgstr[0] "foto marcada para la papelera"
-msgstr[1] "fotos marcadas para la papelera"
-
-msgid "photo in the trash"
-msgid_plural "photos in the trash"
-msgstr[0] "foto en la papelera"
-msgstr[1] "fotos en la papelera"
-
 msgid "album"
 msgid_plural "albums"
 msgstr[0] "álbum"
@@ -3410,6 +3403,11 @@ msgid_plural "places named"
 msgstr[0] "lugar nombrado"
 msgstr[1] "lugares nombrados"
 
+msgid "photo in the trash"
+msgid_plural "photos in the trash"
+msgstr[0] "foto en la papelera"
+msgstr[1] "fotos en la papelera"
+
 msgid "photo hidden"
 msgid_plural "photos hidden"
 msgstr[0] "foto oculta"
@@ -3519,6 +3517,16 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "Compartir {} foto en Immich"
 msgstr[1] "Compartir {} fotos en Immich"
+
+msgid "album has photos in the trash"
+msgid_plural "albums have photos in the trash"
+msgstr[0] "álbum tiene fotos en la papelera"
+msgstr[1] "álbumes tienen fotos en la papelera"
+
+msgid "photo marked for the trash"
+msgid_plural "photos marked for the trash"
+msgstr[0] "foto marcada para la papelera"
+msgstr[1] "fotos marcadas para la papelera"
 
 msgid "more folder"
 msgid_plural "more folders"

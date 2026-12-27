@@ -180,13 +180,16 @@ Drücken Sie auf eine, um mehr zu erfahren.
   einer auf **Frei** zeigt den Platz im Einzelnen. **Fotos** öffnet die
   Zeitleiste, Gesichter öffnen die Seite der Personen, und die anderen
   zeigen ihren Abschnitt der linken Seitenleiste.
-- Wenn Fotos für den Papierkorb markiert sind, sagt eine Zeile unter den
-  Kacheln, wie viele es in allen Alben des aktiven Arbeitslaufwerks sind,
-  mit **Alle in den Papierkorb** und **Alle Markierungen aufheben**. Wenn
-  Fotos im Papierkorb der Alben sind, sagt sie, wie viele es sind und wie
-  viel Platz sie belegen, mit **Alle wiederherstellen** und **Papierkorb
-  leeren…**, das zuerst nachfragt. Ein Klick auf **Fotos im Papierkorb**
-  zeigt sie alle.
+- Eine Karte **Papierkorb** neben dem aktiven Arbeitslaufwerk zeigt vier der
+  Fotos, die für den Papierkorb markiert sind oder im Papierkorb seiner
+  Alben liegen. Sie sagt, wie viele es sind, wie viele Alben Fotos im
+  Papierkorb haben und wie viel Platz sie belegen, oder dass der Papierkorb
+  leer ist. Ihre Schaltfläche ist der nächste Schritt: **Alle in den
+  Papierkorb**, dann **Papierkorb leeren…**, das zuerst nachfragt. **Alle
+  Markierungen aufheben** und **Alle wiederherstellen** stehen unter
+  **Mehr**. Ein Klick auf die Karte zeigt alle Fotos im Papierkorb.
+- Ein Klick auf das aktive Arbeitslaufwerk öffnet das Album, das Sie zuletzt
+  angesehen haben.
 
 Für Laufwerke, die nicht verbunden sind, gelten die Zahlen vom letzten Mal,
 als sie es waren. rangée bewahrt sie auf diesem Rechner auf und löscht sie,

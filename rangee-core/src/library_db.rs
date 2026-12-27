@@ -702,6 +702,19 @@ pub struct InTrash {
     pub bytes: u64,
 }
 
+impl InTrash {
+    /// How many albums these photos are from, those filed by day only being
+    /// in none.
+    pub fn albums(&self) -> usize {
+        self.photos
+            .iter()
+            .filter_map(|(folder, _)| AlbumTarget::from_relative_path(folder))
+            .filter_map(|album| album.name().map(str::to_string))
+            .collect::<BTreeSet<_>>()
+            .len()
+    }
+}
+
 impl Library {
     pub fn exists(root: &Path) -> bool {
         root.join(RANGEE_DIR).join(DB_NAME).is_file()

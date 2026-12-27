@@ -1,7 +1,6 @@
 //! The numbers at the top of the home page: whether the photos are safe,
 //! how many the active drive holds, how many can be reached and how many
-//! there are, the room of the disks, what the active working drive holds,
-//! and which of its photos wait to be thrown away.
+//! there are, the room of the disks, and what the active working drive holds.
 
 use std::cell::{Cell, RefCell};
 use std::f64::consts::PI;
@@ -14,7 +13,6 @@ use gettextrs::{gettext as tr, ngettext};
 use gtk::glib;
 use rangee_core::tally::{Counts, Followed, Room, Tally};
 
-use crate::button_face;
 use crate::message::{Message, post};
 use crate::place::{Place, Section};
 
@@ -32,7 +30,6 @@ pub const STYLE: &str = "
 .dash-tile { padding: 12px 16px; }
 .dash-number { font-size: 30px; font-weight: 300; font-feature-settings: \"tnum\"; }
 .dash-count { font-size: 18px; font-weight: 700; font-feature-settings: \"tnum\"; }
-button.dash-link.flat { padding: 0; min-height: 0; min-width: 0; font-weight: normal; color: var(--accent-color); }
 .dash-icon { border-radius: 999px; min-width: 32px; min-height: 32px; }
 .dash-blue { color: oklab(from var(--accent-blue) var(--standalone-color-oklab)); background-color: alpha(var(--accent-blue), 0.16); }
 .dash-purple { color: oklab(from var(--accent-purple) var(--standalone-color-oklab)); background-color: alpha(var(--accent-purple), 0.16); }
@@ -297,81 +294,8 @@ struct Tiles {
     first: Cell<bool>,
 }
 
-/// The photos that wait for a step of their throwing away: how many, and
-/// what can be done with them. Shown while there are some.
-struct Waiting {
-    tile: gtk::Box,
-    number: gtk::Label,
-    name: gtk::Label,
-}
-
-/// A button of such a tile: its icon, its words, its tooltip, and what it
-/// asks.
-type Action = (&'static str, String, String, fn() -> Message);
-
-impl Waiting {
-    fn new(sender: &Sender<Message>, icon: (&str, &str), actions: [Action; 2]) -> Waiting {
-        let number = label("", &["dash-count"]);
-        let name = label("", &["caption", "dim-label"]);
-        let words = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        words.set_valign(gtk::Align::Center);
-        words.set_hexpand(true);
-        words.append(&number);
-        words.append(&name);
-        let tile = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        tile.add_css_class("card");
-        tile.add_css_class("dash-tile");
-        tile.set_hexpand(true);
-        tile.append(&round_icon(icon.0, icon.1));
-        tile.append(&words);
-        for (icon, said, tooltip, message) in actions {
-            let button = gtk::Button::new();
-            button_face::dress(&button, icon, &said);
-            button.set_tooltip_text(Some(&tooltip));
-            button.set_valign(gtk::Align::Center);
-            let sender = sender.clone();
-            button.connect_clicked(move |_| post(&sender, message()));
-            tile.append(&button);
-        }
-        Waiting { tile, number, name }
-    }
-
-    /// Makes of what the photos are a link to them.
-    fn leading_to(
-        self,
-        sender: &Sender<Message>,
-        tooltip: &str,
-        message: fn() -> Message,
-    ) -> Waiting {
-        let Some(words) = self.name.parent().and_downcast::<gtk::Box>() else {
-            return self;
-        };
-        words.remove(&self.name);
-        self.name.remove_css_class("dim-label");
-        let link = gtk::Button::builder()
-            .child(&self.name)
-            .halign(gtk::Align::Start)
-            .tooltip_text(tooltip)
-            .build();
-        link.add_css_class("flat");
-        link.add_css_class("dash-link");
-        let sender = sender.clone();
-        link.connect_clicked(move |_| post(&sender, message()));
-        words.append(&link);
-        self
-    }
-
-    fn show(&self, count: usize, name: &str) {
-        self.number.set_label(&grouped(count as f64));
-        self.name.set_label(name);
-        self.tile.set_visible(count > 0);
-    }
-}
-
 pub struct Dashboard {
-    pub root: gtk::Box,
-    marked: Waiting,
-    trashed: Waiting,
+    pub root: adw::WrapBox,
     tiles: Rc<Tiles>,
 }
 
@@ -547,71 +471,13 @@ impl Dashboard {
             tile.set_hexpand(true);
             large.append(tile);
         }
-        let in_rows = || {
-            let rows = adw::WrapBox::new();
-            rows.set_child_spacing(GAP);
-            rows.set_line_spacing(GAP);
-            rows.set_justify(adw::JustifyMode::Fill);
-            rows.set_justify_last_line(true);
-            rows
-        };
-        let numbers = in_rows();
-        numbers.append(&large);
-        numbers.append(&grid);
-        let marked = Waiting::new(
-            sender,
-            ("user-trash-symbolic", "dash-yellow"),
-            [
-                (
-                    "user-trash-symbolic",
-                    tr("Move all to trash"),
-                    tr(
-                        "Move the marked photos of all the albums to the trash of their album, from where they can be restored",
-                    ),
-                    || Message::TrashAllMarked,
-                ),
-                (
-                    "edit-undo-symbolic",
-                    tr("Unmark all"),
-                    tr(
-                        "Take the mark away from every marked photo of the active working drive: none is moved to the trash",
-                    ),
-                    || Message::UnmarkAllMarked,
-                ),
-            ],
-        );
-        let trashed = Waiting::new(
-            sender,
-            ("user-trash-full-symbolic", "dash-red"),
-            [
-                (
-                    "edit-undo-symbolic",
-                    tr("Restore all"),
-                    tr("Put every photo in the trash back where it was in its album"),
-                    || Message::RestoreAllTrashed,
-                ),
-                (
-                    "user-trash-full-symbolic",
-                    tr("Empty the trash…"),
-                    tr(
-                        "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards",
-                    ),
-                    || Message::EmptyAllTrashes,
-                ),
-            ],
-        )
-        .leading_to(
-            sender,
-            &tr("See the photos in the trash of all the albums, put them back or delete them for good"),
-            || Message::ShowAllTrashes,
-        );
-        let throwing = in_rows();
-        throwing.append(&marked.tile);
-        throwing.append(&trashed.tile);
-        let root = gtk::Box::new(gtk::Orientation::Vertical, GAP);
-        root.append(&numbers);
-        root.append(&throwing);
-
+        let root = adw::WrapBox::new();
+        root.set_child_spacing(GAP);
+        root.set_line_spacing(GAP);
+        root.set_justify(adw::JustifyMode::Fill);
+        root.set_justify_last_line(true);
+        root.append(&large);
+        root.append(&grid);
         let tiles = Rc::new(Tiles {
             rules,
             photos,
@@ -626,41 +492,7 @@ impl Dashboard {
             }),
             first: Cell::new(true),
         });
-        let dashboard = Dashboard {
-            root,
-            marked,
-            trashed,
-            tiles,
-        };
-        dashboard.show_waiting(&Counts::default());
-        dashboard
-    }
-
-    fn show_waiting(&self, counts: &Counts) {
-        self.marked.show(
-            counts.marked,
-            &ngettext(
-                "photo marked for the trash",
-                "photos marked for the trash",
-                counts.marked as u32,
-            ),
-        );
-        self.trashed.show(
-            counts.trashed,
-            &format!(
-                "{} — {}",
-                ngettext(
-                    "photo in the trash",
-                    "photos in the trash",
-                    counts.trashed as u32
-                ),
-                glib::format_size(counts.trashed_bytes)
-            ),
-        );
-        // Without either, no empty line is left under the numbers.
-        if let Some(line) = self.marked.tile.parent() {
-            line.set_visible(counts.marked + counts.trashed > 0);
-        }
+        Dashboard { root, tiles }
     }
 
     /// Shows what the drives hold, and what the active one does: `None`
@@ -676,7 +508,6 @@ impl Dashboard {
             rule.show(followed, tally.photos);
         }
         let held = counts.copied().unwrap_or_default();
-        self.show_waiting(&held);
         let to = numbers_of(tally, &held);
         for ((button, ..), number) in tiles.counts.iter().zip(&to[COUNTS..]) {
             button.set_sensitive(*number > 0.0);

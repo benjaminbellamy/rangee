@@ -32,7 +32,7 @@ use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
 use rangee_core::leave::{free_copy, main_and_copy};
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
-use rangee_core::metadata::{Details, read_thumbnail};
+use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
 use rangee_core::other_library::{
     Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes, trash_brought,
 };
@@ -46,7 +46,7 @@ use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 
 use crate::kept;
-use crate::message::{Compared, Message, post};
+use crate::message::{Compared, Message, Waiting, post};
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
     post(sender, Message::Log(summary.clone()));
@@ -2167,10 +2167,10 @@ pub fn spawn_tally(
                 elsewhere: drive.elsewhere,
             })
             .collect();
-        let counts = active.and_then(|root| {
-            Library::open_or_create(&root)
+        let counts = active.as_ref().and_then(|root| {
+            Library::open_or_create(root)
                 .and_then(|library| library.counts(&language))
-                .map_err(|error| tell(&root, error.to_string()))
+                .map_err(|error| tell(root, error.to_string()))
                 .ok()
         });
         post(
@@ -2181,6 +2181,17 @@ pub fn spawn_tally(
                 counts,
             },
         );
+        // After the numbers, which do not wait for them.
+        let waiting = match active.as_ref().map(|root| waiting(root)).transpose() {
+            Ok(waiting) => waiting,
+            Err(error) => {
+                if let Some(root) = &active {
+                    tell(root, error.to_string());
+                }
+                None
+            }
+        };
+        post(&sender, Message::WaitingSeen { question, waiting });
     });
 }
 
@@ -2441,6 +2452,44 @@ pub enum SaidOfPeople {
     Faces(Vec<FaceKey>, SaidOfFace),
     /// A person has another name.
     Renamed(String, String),
+}
+
+/// The pictures on the card of the trash, as on those of the drives.
+const WAITING_PICTURES: usize = 4;
+
+/// The photos of the drive that wait to be thrown away, with pictures of
+/// as many as a card shows: those in the trash first.
+fn waiting(root: &Path) -> rangee_core::Result<Waiting> {
+    let library = Library::open_or_create(root)?;
+    let marked = library.photos_marked()?;
+    let trash = library.photos_in_trash()?;
+    let in_trash = trash.photos.iter().map(|photo| (photo, true));
+    let mut pictures = Vec::new();
+    for ((folder, stem), trashed) in in_trash.chain(marked.iter().map(|photo| (photo, false))) {
+        if pictures.len() == WAITING_PICTURES {
+            break;
+        }
+        let jpeg = if trashed {
+            library.trashed_thumbnail(&folder_named(folder)?, stem)?
+        } else {
+            ThumbStore::open_or_create(&root.join(folder))?.get(stem)?
+        };
+        // Kept empty when the photo has none.
+        if let Some(jpeg) = jpeg.filter(|jpeg| !jpeg.is_empty()) {
+            pictures.push(Thumbnail {
+                jpeg,
+                orientation: 1,
+                photo_size: None,
+            });
+        }
+    }
+    Ok(Waiting {
+        marked: marked.len(),
+        trashed: trash.photos.len(),
+        albums: trash.albums(),
+        bytes: trash.bytes,
+        pictures,
+    })
 }
 
 fn folder_named(path: &str) -> rangee_core::Result<AlbumTarget> {

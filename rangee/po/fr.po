@@ -122,33 +122,6 @@ msgstr "Voir les personnes de vos photos"
 msgid "See the keywords in the left panel"
 msgstr "Voir les mots-clés dans le panneau de gauche"
 
-msgid "Move all to trash"
-msgstr "Tout mettre à la corbeille"
-
-msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
-msgstr "Mettre les photos marquées de tous les albums dans la corbeille de leur album, d’où elles peuvent être restaurées"
-
-msgid "Unmark all"
-msgstr "Tout démarquer"
-
-msgid "Take the mark away from every marked photo of the active working drive: none is moved to the trash"
-msgstr "Retirer la marque de toutes les photos marquées du disque de travail actif : aucune n’est déplacée dans la corbeille"
-
-msgid "Restore all"
-msgstr "Tout restaurer"
-
-msgid "Put every photo in the trash back where it was in its album"
-msgstr "Remettre chaque photo de la corbeille à sa place dans son album"
-
-msgid "Empty the trash…"
-msgstr "Vider la corbeille…"
-
-msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
-msgstr "Supprimer définitivement toutes les photos de la corbeille des albums, après une question : elles ne pourront plus être récupérées"
-
-msgid "See the photos in the trash of all the albums, put them back or delete them for good"
-msgstr "Voir les photos dans la corbeille de tous les albums, les remettre ou les supprimer définitivement"
-
 msgid "within reach now"
 msgstr "accessibles maintenant"
 
@@ -1124,6 +1097,9 @@ msgstr "Restaurer"
 msgid "Put the selected photos back where they were in the album"
 msgstr "Remettre les photos sélectionnées là où elles étaient dans l’album"
 
+msgid "Empty the trash…"
+msgstr "Vider la corbeille…"
+
 msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
 msgstr "Supprimer définitivement toutes les photos listées ici : elles ne pourront plus être récupérées"
 
@@ -1798,6 +1774,9 @@ msgstr "Marquer les photos sélectionnées, ou retirer leur marque (Suppr ou Ret
 
 msgid "Move the marked photos, with all their files, to the trash of their album, from where they can be restored"
 msgstr "Déplacer les photos marquées, avec tous leurs fichiers, dans la corbeille de leur album, d’où elles peuvent être restaurées"
+
+msgid "Unmark all"
+msgstr "Tout démarquer"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Retirer la marque de toutes les photos marquées de cette page : aucune n’est déplacée dans la corbeille"
@@ -2978,6 +2957,39 @@ msgstr "Lire comment rangée fonctionne"
 msgid "Choose how rangée looks and behaves"
 msgstr "Choisir l’apparence et le comportement de rangée"
 
+msgid "Kept somewhere else"
+msgstr "Gardé ailleurs"
+
+msgid "More"
+msgstr "Plus"
+
+msgid "Everything that can be done with it"
+msgstr "Tout ce qu’on peut en faire"
+
+msgid "Of the active working drive"
+msgstr "Du disque de travail actif"
+
+msgid "The trash is empty"
+msgstr "La corbeille est vide"
+
+msgid "Counting the photos…"
+msgstr "Comptage des photos…"
+
+msgid "See the photos in the trash of all the albums, put them back or delete them for good"
+msgstr "Voir les photos dans la corbeille de tous les albums, les remettre ou les supprimer définitivement"
+
+msgid "Move all to trash"
+msgstr "Tout mettre à la corbeille"
+
+msgid "Move the marked photos of all the albums to the trash of their album, from where they can be restored"
+msgstr "Mettre les photos marquées de tous les albums dans la corbeille de leur album, d’où elles peuvent être restaurées"
+
+msgid "Delete for good every photo in the trash of the albums, after a question: they cannot be taken back afterwards"
+msgstr "Supprimer définitivement toutes les photos de la corbeille des albums, après une question : elles ne pourront plus être récupérées"
+
+msgid "Restore all"
+msgstr "Tout restaurer"
+
 msgid "Sharing place"
 msgstr "Lieu de partage"
 
@@ -3022,15 +3034,6 @@ msgstr "Activé : c’est le disque de travail actif, où vont les imports. Le 
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Activez ceci pour utiliser ce disque comme disque de travail, où vont les imports."
-
-msgid "Kept somewhere else"
-msgstr "Gardé ailleurs"
-
-msgid "More"
-msgstr "Plus"
-
-msgid "Everything that can be done with it"
-msgstr "Tout ce qu’on peut en faire"
 
 msgid "Add a lens"
 msgstr "Ajouter un objectif"
@@ -3285,16 +3288,6 @@ msgid_plural "not for {} years"
 msgstr[0] "plus depuis {} an"
 msgstr[1] "plus depuis {} ans"
 
-msgid "photo marked for the trash"
-msgid_plural "photos marked for the trash"
-msgstr[0] "photo marquée pour la corbeille"
-msgstr[1] "photos marquées pour la corbeille"
-
-msgid "photo in the trash"
-msgid_plural "photos in the trash"
-msgstr[0] "photo dans la corbeille"
-msgstr[1] "photos dans la corbeille"
-
 msgid "album"
 msgid_plural "albums"
 msgstr[0] "album"
@@ -3410,6 +3403,11 @@ msgid_plural "places named"
 msgstr[0] "lieu nommé"
 msgstr[1] "lieux nommés"
 
+msgid "photo in the trash"
+msgid_plural "photos in the trash"
+msgstr[0] "photo dans la corbeille"
+msgstr[1] "photos dans la corbeille"
+
 msgid "photo hidden"
 msgid_plural "photos hidden"
 msgstr[0] "photo masquée"
@@ -3519,6 +3517,16 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "Partager {} photo sur Immich"
 msgstr[1] "Partager {} photos sur Immich"
+
+msgid "album has photos in the trash"
+msgid_plural "albums have photos in the trash"
+msgstr[0] "album a des photos dans la corbeille"
+msgstr[1] "albums ont des photos dans la corbeille"
+
+msgid "photo marked for the trash"
+msgid_plural "photos marked for the trash"
+msgstr[0] "photo marquée pour la corbeille"
+msgstr[1] "photos marquées pour la corbeille"
 
 msgid "more folder"
 msgid_plural "more folders"

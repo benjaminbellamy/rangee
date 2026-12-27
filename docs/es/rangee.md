@@ -167,12 +167,15 @@ Pulsa una para saber más.
   **Libres** da el espacio en detalle. **Fotos** abre la Cronología, las
   caras abren la página de personas, y las demás muestran su sección del
   panel izquierdo.
-- Cuando hay fotos marcadas para la papelera, una línea bajo los números
-  dice cuántas, en todos los álbumes de la unidad de trabajo activa, con
-  **Mover todas a la papelera** y **Desmarcar todo**. Cuando hay fotos en la
-  papelera de los álbumes, dice cuántas y el espacio que ocupan, con
-  **Restaurar todas** y **Vaciar la papelera…**, que pregunta antes. Un clic
-  en **fotos en la papelera** las muestra todas.
+- Una ficha **Papelera**, junto a la unidad de trabajo activa, muestra
+  cuatro de las fotos marcadas para la papelera o que ya están en la
+  papelera de sus álbumes. Dice cuántas hay, cuántos álbumes tienen fotos en
+  la papelera y el espacio que ocupan, o que la papelera está vacía. Su
+  botón es el paso siguiente: **Mover todas a la papelera**, luego **Vaciar
+  la papelera…**, que pregunta antes. **Desmarcar todo** y **Restaurar
+  todas** están en **Más**. Un clic en la ficha muestra todas las fotos de
+  la papelera.
+- Un clic en la unidad de trabajo activa abre el último álbum que miraste.
 
 Para las unidades que no están conectadas, los números son los de la última
 vez que lo estuvieron. rangée los guarda en este equipo, y los elimina

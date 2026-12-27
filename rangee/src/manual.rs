@@ -296,9 +296,6 @@ impl ManualWindow {
         let names = language_names();
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let languages = gtk::DropDown::from_strings(&names);
-        languages.set_tooltip_text(Some(&tr(
-            "The language of the documentation. Automatic: that of rangée",
-        )));
         let chosen = LANGUAGES.iter().position(|known| *known == language);
         languages.set_selected(chosen.unwrap_or(0) as u32);
         let sender = sender.clone();
@@ -306,7 +303,13 @@ impl ManualWindow {
             post(&sender, Message::ManualLanguageChosen(languages.selected()));
         });
         let header = gtk::HeaderBar::new();
-        header.pack_end(&languages);
+        let choice = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        choice.set_tooltip_text(Some(&tr(
+            "The language of the documentation. Automatic: that of rangée",
+        )));
+        choice.append(&gtk::Image::from_icon_name("rangee-language-symbolic"));
+        choice.append(&languages);
+        header.pack_end(&choice);
 
         let body = gtk::Paned::new(gtk::Orientation::Horizontal);
         body.set_position(INDEX_WIDTH);

@@ -48,11 +48,11 @@ class D:
 
 # 1. Typical workflow
 d = D(860, 300, "A typical workflow")
-steps = [["Import", "from a card,", "a folder or a phone"], ["Work out", "quality, look-alikes,", "people, captions"], ["Sort", "fold, compare,", "throw away"], ["Annotate", "stars, labels,", "texts, names"]]
+steps = [["Import", "from a card,", "a folder or a phone"], ["Analyse", "quality, look-alikes,", "people, captions"], ["Sort", "fold, compare,", "throw away"], ["Annotate", "stars, labels,", "texts, names"]]
 for i, s in enumerate(steps):
     d.box(30 + i * 210, 40, 170, 80, s)
     if i: d.arrow(30 + i * 210 - 40, 80, 30 + i * 210 - 3, 80)
-steps2 = [["Share", "the chosen photos", "on Immich"], ["Develop", "in darktable", "or another program"]]
+steps2 = [["Share", "the chosen photos", "on Immich or Pixelfed"], ["Develop", "in darktable", "or another program"]]
 for i, s in enumerate(steps2):
     d.box(240 + i * 210, 180, 170, 80, s)
 d.arrow(745, 120, 745, 220); d.arrow(745, 220, 623, 220)
@@ -99,7 +99,7 @@ d.save("drive")
 # 4. Processing queue
 d = D(860, 330, "The queue of albums to process")
 d.box(30, 40, 225, 70, ["Import page", "three boxes"])
-d.box(30, 140, 225, 70, ["Menu of an album", "Work out, Work out again"])
+d.box(30, 140, 225, 70, ["Menu of an album", "Analyse"])
 d.box(290, 70, 200, 110, [], strong=True)
 d.text(390, 96, ["Queue"], bold_first=True)
 d.text(390, 120, ["one line per album,", "kept on the drive,", "reordered or paused"], small=True)
@@ -108,21 +108,21 @@ jobs = [["1. Quality and look-alikes", "stars, groups"], ["2. Find people", "fac
 for i, j in enumerate(jobs):
     d.box(580, 30 + i * 90, 250, 65, j)
     d.arrow(490, 125, 577, 62 + i * 90)
-d.text(30, 270, ["Nothing is worked out unless it was asked for.", "Describing needs quality and look-alikes: photos that look alike share one description."], anchor="start", small=True, color=LINE)
+d.text(30, 270, ["Nothing is worked out unless it was asked for.", "Describing needs quality and look-alikes: nearly identical photos share one description."], anchor="start", small=True, color=LINE)
 d.save("queue")
 
 # 5. Working drive, copies, sharing
 d = D(860, 330, "The working drive, its copies and where photos are shared")
-d.box(320, 120, 220, 90, ["Working drive", "every photo, verified,", "the only one rangée writes to"], strong=True)
+d.box(320, 120, 220, 90, ["Working drive", "every photo, verified,", "the one you work on"], strong=True)
 d.box(30, 30, 200, 80, ["Card, folder,", "phone or camera"])
 d.arrow(230, 85, 317, 140); d.text(285, 96, ["import"], anchor="start", small=True, color=LINE)
-d.box(630, 30, 200, 80, ["Immich server", "the photos you chose"])
+d.box(630, 30, 200, 80, ["Immich, Pixelfed", "the photos you chose"])
 d.arrow(540, 140, 627, 85); d.text(575, 96, ["share"], anchor="end", small=True, color=LINE)
 d.box(30, 220, 200, 80, ["Second drive or NAS", "readable copy,", "synced when you ask"])
 d.arrow(317, 190, 233, 245)
-d.box(630, 220, 200, 80, ["Online storage", "encrypted backup — planned"], dashed=True)
-d.arrow(540, 190, 627, 245, dashed=True)
-d.box(310, 250, 240, 60, ["Commons, Pixelfed,", "album behind a link — planned"], dashed=True)
+d.box(630, 220, 200, 80, ["Online storage", "encrypted backup,", "the albums you choose"])
+d.arrow(540, 190, 627, 245)
+d.box(310, 250, 240, 60, ["Wikimedia Commons,", "album behind a link — planned"], dashed=True)
 d.arrow(430, 210, 430, 247, dashed=True)
 d.save("copies")
 
@@ -143,12 +143,12 @@ for y in (80, 155, 230):
 d.b.append(f'  <rect x="300" y="50" width="400" height="210" rx="14" fill="{RED}"/>')
 d.b.append(f'  <text x="500" y="118" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
 d.text(500, 150, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "face models, inside the program"], small=True, color="#ffffff")
-group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["S3 storage", "encrypted backup — planned"], True)])
+group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["S3 storage", "encrypted backup"], False)])
 link(700, 80, 757, 80, GREEN)
 link(700, 155, 757, 155, GREEN)
-link(700, 230, 757, 230, GREEN, dashed=True)
+link(700, 230, 757, 230, GREEN)
 # Sharing is its own area: a place photos are shared on keeps no library.
-group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich server", "the photos you chose"], False), (["Wikimedia Commons, Pixelfed", "planned"], True), (["Album behind a link", "through S3 storage — planned"], True)])
+group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "the photos you chose"], False), (["Wikimedia Commons", "planned"], True), (["Album behind a link", "through S3 storage — planned"], True)])
 link(315, 260, 315, 344, YELLOW)
 group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on this computer: captions"], False)])
 link(500, 260, 500, 344, PURPLE)

@@ -8,7 +8,7 @@
   <text x="142.5" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">drei Felder</text>
   <rect x="30" y="140" width="225" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="142.5" y="171.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Menü eines Albums</text>
-  <text x="142.5" y="189.0" text-anchor="middle" fill="#1f2328" font-size="12">Berechnen, Neu berechnen</text>
+  <text x="142.5" y="189.0" text-anchor="middle" fill="#1f2328" font-size="12">Analysieren</text>
   <rect x="290" y="70" width="200" height="110" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
   <text x="390" y="96" text-anchor="middle" fill="#1f2328" font-weight="bold">Warteschlange</text>
   <text x="390" y="120" text-anchor="middle" fill="#1f2328" font-size="12">eine Zeile pro Album,</text>

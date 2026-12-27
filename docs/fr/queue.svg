@@ -8,7 +8,7 @@
   <text x="142.5" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">trois cases</text>
   <rect x="30" y="140" width="225" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="142.5" y="171.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Menu d’un album</text>
-  <text x="142.5" y="189.0" text-anchor="middle" fill="#1f2328" font-size="12">Calculer, Recalculer</text>
+  <text x="142.5" y="189.0" text-anchor="middle" fill="#1f2328" font-size="12">Analyser</text>
   <rect x="290" y="70" width="200" height="110" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
   <text x="390" y="96" text-anchor="middle" fill="#1f2328" font-weight="bold">File d’attente</text>
   <text x="390" y="120" text-anchor="middle" fill="#1f2328" font-size="12">une ligne par album,</text>

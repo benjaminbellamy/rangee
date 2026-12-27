@@ -8,7 +8,7 @@
   <text x="115.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">von Karte,</text>
   <text x="115.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">Ordner oder Telefon</text>
   <rect x="240" y="40" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
-  <text x="325.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Berechnen</text>
+  <text x="325.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Analysieren</text>
   <text x="325.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">Qualität, ähnliche Fotos,</text>
   <text x="325.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">Personen, Texte</text>
   <line x1="200" y1="80" x2="237" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
@@ -25,7 +25,7 @@
   <rect x="240" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="325.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Teilen</text>
   <text x="325.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">die gewählten Fotos</text>
-  <text x="325.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">auf Immich</text>
+  <text x="325.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">auf Immich oder Pixelfed</text>
   <rect x="450" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="535.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Entwickeln</text>
   <text x="535.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">in darktable</text>

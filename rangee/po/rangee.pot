@@ -2423,12 +2423,6 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
-msgid "Let an AI assistant drive rangée (MCP)"
-msgstr ""
-
-msgid "Allow"
-msgstr ""
-
 msgid "AI"
 msgstr ""
 
@@ -2523,6 +2517,12 @@ msgid "Install Ollama and a model that sees pictures"
 msgstr ""
 
 msgid "Install"
+msgstr ""
+
+msgid "Let an AI assistant drive rangée (MCP)"
+msgstr ""
+
+msgid "Allow"
 msgstr ""
 
 msgid "Remove the finished tasks from this list"

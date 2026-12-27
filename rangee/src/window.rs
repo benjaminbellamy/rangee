@@ -8422,12 +8422,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     let table = tab("scripts", tr("Scripts"));
     table.heading(&tr("Automation"));
-    for (name, action) in [
-        (tr("Scripts in Lua"), tr("Add")),
-        (tr("Let an AI assistant drive rangée (MCP)"), tr("Allow")),
-    ] {
-        setting_line(&table, &left_label(&name, None), &later_button(&action));
-    }
+    setting_line(
+        &table,
+        &left_label(&tr("Scripts in Lua"), None),
+        &later_button(&tr("Add")),
+    );
     let table = tab("ai", tr("AI"));
     table.heading(&tr("What AI may do"));
     for explained in [
@@ -8625,6 +8624,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &table,
         &left_label(&tr("Install Ollama and a model that sees pictures"), None),
         &later_button(&tr("Install")),
+    );
+    table.heading(&tr("Automation"));
+    setting_line(
+        &table,
+        &left_label(&tr("Let an AI assistant drive rangée (MCP)"), None),
+        &later_button(&tr("Allow")),
     );
     for asks in [
         describe_address.upcast_ref::<gtk::Widget>(),

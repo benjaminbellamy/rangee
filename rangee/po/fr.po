@@ -2429,12 +2429,6 @@ msgstr "Scripts en Lua"
 msgid "Add"
 msgstr "Ajouter"
 
-msgid "Let an AI assistant drive rangée (MCP)"
-msgstr "Laisser un assistant IA piloter rangée (MCP)"
-
-msgid "Allow"
-msgstr "Autoriser"
-
 msgid "AI"
 msgstr "IA"
 
@@ -2530,6 +2524,12 @@ msgstr "Installer Ollama et un modèle qui voit les images"
 
 msgid "Install"
 msgstr "Installer"
+
+msgid "Let an AI assistant drive rangée (MCP)"
+msgstr "Laisser un assistant IA piloter rangée (MCP)"
+
+msgid "Allow"
+msgstr "Autoriser"
 
 msgid "Remove the finished tasks from this list"
 msgstr "Retirer de cette liste les tâches terminées"

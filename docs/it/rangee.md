@@ -318,8 +318,9 @@ loro foto, a uno spazio online in affitto. Tutto viene cifrato sul computer
 prima di partire. L'azienda che lo conserva non vede né le foto né i loro
 nomi; vede quanti file ci sono, la loro dimensione e quando arrivano.
 
-Il backup è stato provato da OVH con un solo album, e il ripristino non vi è
-ancora stato provato. Fino ad allora, non considerarlo l'unica copia.
+Il backup e il ripristino sono stati provati entrambi da OVH, con un solo
+album di 20 foto, ma non ancora con una grande libreria. Fino ad allora, non
+considerarlo l'unica copia.
 
 ### Configurare il backup
 
@@ -1471,6 +1472,19 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - **Script**: previsti, mostrati in grigio.
 - **IA**: che cosa può fare l'IA; l'indirizzo di Ollama, i suoi due modelli,
   la lingua delle didascalie e la temperatura.
+
+### Ricominciare da zero
+
+**Reimposta rangée…**, in fondo a **Generale**, cancella tutto ciò che
+rangée conserva su questo computer: le impostazioni, l'elenco delle unità,
+gli spazi online S3 con le loro chiavi e passphrase, e gli account Immich e
+Pixelfed. La domanda viene posta due volte, e la seconda volta bisogna
+scrivere `RESET`. Poi rangée si chiude, e si riapre come il primo giorno.
+
+Nessuna unità viene toccata: le foto, gli album, i cuori, le parole chiave e
+i nomi restano. Restano anche il backup online e ciò che è stato condiviso.
+Annotare prima le chiavi e le passphrase: senza di esse, nessuno potrà
+riaprire il backup online.
 
 ## Tastiera
 

@@ -54,6 +54,15 @@ pub fn keep_key(service: &str, key: &str) -> Result<(), String> {
     })
 }
 
+/// Forgets every key rangée ever kept.
+pub fn forget_all() -> Result<(), String> {
+    waited(async {
+        let keyring = oo7::Keyring::new().await?;
+        keyring.unlock().await?;
+        keyring.delete(&[("application", APPLICATION)]).await
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -69,5 +78,10 @@ mod tests {
         assert_eq!(key_of("another"), Ok(None));
         keep_key("rangee-test", "").unwrap();
         assert_eq!(key_of("rangee-test"), Ok(None));
+        keep_key("rangee-test", "third").unwrap();
+        keep_key("another", "fourth").unwrap();
+        forget_all().unwrap();
+        assert_eq!(key_of("rangee-test"), Ok(None));
+        assert_eq!(key_of("another"), Ok(None));
     }
 }

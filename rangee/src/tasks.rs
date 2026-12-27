@@ -1594,6 +1594,14 @@ pub fn spawn_post(
     });
 }
 
+/// Forgets every key of the keyring that is rangée's.
+pub fn spawn_forget_keys(sender: Sender<Message>) {
+    thread::spawn(move || {
+        let forgotten = crate::keyring::forget_all();
+        post(&sender, Message::KeysForgotten(forgotten));
+    });
+}
+
 /// Keeps the key of Immich in the keyring, or forgets the one kept when
 /// it is empty, and says in the settings how that went.
 pub fn spawn_keep_immich_key(sender: Sender<Message>, key: String) {

@@ -334,9 +334,9 @@ Ihrem Rechner verschlüsselt, bevor es ihn verlässt. Die Firma, die es
 aufbewahrt, sieht weder Ihre Fotos noch deren Namen; sie sieht, wie viele
 Dateien es sind, wie groß sie sind und wann sie ankommen.
 
-Die Sicherung wurde bei OVH nur mit einem einzigen Album erprobt, und das
-Wiederherstellen dort noch gar nicht. Verlassen Sie sich bis dahin nicht auf
-sie als einzige Kopie.
+Sichern und Wiederherstellen wurden beide bei OVH erprobt, mit einem
+einzigen Album von 20 Fotos, aber noch nicht mit einer großen Bibliothek.
+Verlassen Sie sich bis dahin nicht auf sie als einzige Kopie.
 
 ### Die Sicherung einrichten
 
@@ -1526,6 +1526,20 @@ zeichnen.
 - **Skripte**: geplant, grau dargestellt.
 - **KI**: was KI darf; die Adresse von Ollama, seine zwei Modelle, die
   Sprache der Bildunterschriften und die Temperatur.
+
+### Ganz von vorn anfangen
+
+**rangée zurücksetzen…**, unten in **Allgemein**, löscht alles, was rangée
+auf diesem Rechner aufbewahrt: Ihre Einstellungen, die Liste Ihrer
+Laufwerke, Ihre S3-Speicher mit ihren Schlüsseln und Passphrasen und Ihre
+Konten bei Immich und Pixelfed. Es wird zweimal gefragt, und beim zweiten
+Mal tippen Sie `RESET`. rangée schließt sich danach und öffnet sich wieder
+wie am ersten Tag.
+
+Kein Laufwerk wird angerührt: Ihre Fotos, Alben, Herzen, Stichwörter und
+Namen bleiben. Ihre Online-Sicherung und was Sie geteilt haben, bleiben
+ebenfalls. Schreiben Sie zuerst Ihre Schlüssel und Passphrasen auf: Ohne sie
+kann niemand die Online-Sicherung wieder öffnen.
 
 ## Tastatur
 

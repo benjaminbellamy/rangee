@@ -1352,6 +1352,54 @@ msgstr "Pas encore analysée. Cliquez pour trouver sa qualité, ses photos sembl
 msgid "The automatic rating, among the photos of the album"
 msgstr "La note automatique, parmi les photos de l’album"
 
+msgid "Erased from this computer:"
+msgstr "Effacé de cet ordinateur :"
+
+msgid "• all your settings"
+msgstr "• tous vos réglages"
+
+msgid "• the list of your drives"
+msgstr "• la liste de vos disques"
+
+msgid "• your S3 storages, with their keys and passphrases"
+msgstr "• vos stockages S3, avec leurs clés et leurs phrases secrètes"
+
+msgid "• your Immich and Pixelfed accounts"
+msgstr "• vos comptes Immich et Pixelfed"
+
+msgid "Not touched:"
+msgstr "Conservé :"
+
+msgid "• your photos, albums, hearts, keywords and names, on all your drives"
+msgstr "• vos photos, albums, cœurs, mots-clés et noms, sur tous vos disques"
+
+msgid "• your online backup"
+msgstr "• votre sauvegarde en ligne"
+
+msgid "• what you shared"
+msgstr "• ce que vous avez partagé"
+
+msgid "Write down your keys and your passphrases first: without them, nobody can open your online backup again."
+msgstr "Notez d’abord vos clés et vos phrases secrètes : sans elles, personne ne pourra rouvrir votre sauvegarde en ligne."
+
+msgid "Reset rangée?"
+msgstr "Réinitialiser rangée ?"
+
+msgid "Continue…"
+msgstr "Continuer…"
+
+msgid "Are you sure?"
+msgstr "Vous confirmez ?"
+
+msgid "Type {} to erase it all. rangée then closes."
+msgstr "Tapez {} pour tout effacer. rangée se ferme ensuite."
+
+msgid "The word to type, in capital letters"
+msgstr "Le mot à taper, en majuscules"
+
+msgid "Reset rangée"
+msgstr "Réinitialiser rangée"
+
 msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
 msgstr "La restauration arrêtée dans ce dossier portait sur d’autres albums, ou sur une autre sauvegarde. Choisissez un autre dossier."
 
@@ -2726,6 +2774,21 @@ msgstr "Reconstruire la base principale"
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr "La base principale est un index des albums, conservé à la racine du disque. rangée la tient à jour toute seule ; ne la reconstruisez que si elle semble fausse."
 
+msgid "Reset"
+msgstr "Réinitialisation"
+
+msgid "Reset rangée…"
+msgstr "Réinitialiser rangée…"
+
+msgid "Say what would be erased, and ask twice before erasing it"
+msgstr "Dire ce qui serait effacé, et demander deux fois avant de l’effacer"
+
+msgid "Erase all that rangée keeps on this computer"
+msgstr "Effacer tout ce que rangée garde sur cet ordinateur"
+
+msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
+msgstr "rangée se ferme, puis s’ouvre à nouveau comme au premier jour. Vos photos, vos disques et votre sauvegarde en ligne ne sont pas touchés."
+
 msgid "Keep the files on the source drive"
 msgstr "Conserver les fichiers sur le disque source"
 
@@ -3425,6 +3488,15 @@ msgstr "Image copiée"
 msgid "The drive has no photo yet to tell what an image weighs."
 msgstr "Le disque n’a pas encore de photo pour dire ce que pèse une image."
 
+msgid "rangée cannot be reset while a task is running: stop it, or wait for it to finish."
+msgstr "rangée ne peut pas être réinitialisé pendant une tâche : arrêtez-la, ou attendez qu’elle finisse."
+
+msgid "rangée could not be reset"
+msgstr "rangée n’a pas pu être réinitialisé"
+
+msgid "The keyring did not let rangée erase the keys. Your settings are as they were."
+msgstr "Le trousseau n’a pas laissé rangée effacer les clés. Vos réglages sont restés tels quels."
+
 msgid "Do not quit"
 msgstr "Ne pas quitter"
 
@@ -3448,6 +3520,9 @@ msgstr "Le fichier ou la photo en cours de traitement est d’abord terminé, po
 
 msgid "nothing was left to import"
 msgstr "il ne restait rien à importer"
+
+msgid "Some of it could not be erased"
+msgstr "Une partie n’a pas pu être effacée"
 
 msgid "Could not look for phones and cameras plugged by USB"
 msgstr "Impossible de chercher les téléphones et appareils branchés en USB"

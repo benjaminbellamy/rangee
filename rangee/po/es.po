@@ -1352,6 +1352,54 @@ msgstr "Aún sin analizar. Haz clic para hallar su calidad, sus fotos parecidas,
 msgid "The automatic rating, among the photos of the album"
 msgstr "La puntuación automática, entre las fotos del álbum"
 
+msgid "Erased from this computer:"
+msgstr "Se borra de este ordenador:"
+
+msgid "• all your settings"
+msgstr "• todos tus ajustes"
+
+msgid "• the list of your drives"
+msgstr "• la lista de tus unidades"
+
+msgid "• your S3 storages, with their keys and passphrases"
+msgstr "• tus almacenamientos S3, con sus claves y sus frases de contraseña"
+
+msgid "• your Immich and Pixelfed accounts"
+msgstr "• tus cuentas de Immich y Pixelfed"
+
+msgid "Not touched:"
+msgstr "No se toca:"
+
+msgid "• your photos, albums, hearts, keywords and names, on all your drives"
+msgstr "• tus fotos, álbumes, corazones, palabras clave y nombres, en todas tus unidades"
+
+msgid "• your online backup"
+msgstr "• tu copia de seguridad en línea"
+
+msgid "• what you shared"
+msgstr "• lo que has compartido"
+
+msgid "Write down your keys and your passphrases first: without them, nobody can open your online backup again."
+msgstr "Anota antes tus claves y tus frases de contraseña: sin ellas, nadie podrá volver a abrir tu copia de seguridad en línea."
+
+msgid "Reset rangée?"
+msgstr "¿Restablecer rangée?"
+
+msgid "Continue…"
+msgstr "Continuar…"
+
+msgid "Are you sure?"
+msgstr "¿Seguro?"
+
+msgid "Type {} to erase it all. rangée then closes."
+msgstr "Escribe {} para borrarlo todo. rangée se cierra después."
+
+msgid "The word to type, in capital letters"
+msgstr "La palabra que hay que escribir, en mayúsculas"
+
+msgid "Reset rangée"
+msgstr "Restablecer rangée"
+
 msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
 msgstr "La restauración detenida en esta carpeta era de otros álbumes o de otra copia de seguridad. Elige otra carpeta."
 
@@ -2726,6 +2774,21 @@ msgstr "Reconstruir la base de datos principal"
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr "La base de datos principal es un índice de los álbumes, guardado en la raíz del disco. rangée la mantiene al día por sí sola; reconstrúyala solo si parece incorrecta."
 
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Reset rangée…"
+msgstr "Restablecer rangée…"
+
+msgid "Say what would be erased, and ask twice before erasing it"
+msgstr "Decir qué se borraría, y preguntar dos veces antes de borrarlo"
+
+msgid "Erase all that rangée keeps on this computer"
+msgstr "Borrar todo lo que rangée guarda en este ordenador"
+
+msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
+msgstr "rangée se cierra, y vuelve a abrirse como el primer día. Tus fotos, tus unidades y tu copia de seguridad en línea no se tocan."
+
 msgid "Keep the files on the source drive"
 msgstr "Conservar los archivos en la unidad de origen"
 
@@ -3425,6 +3488,15 @@ msgstr "Imagen copiada"
 msgid "The drive has no photo yet to tell what an image weighs."
 msgstr "La unidad aún no tiene fotos para decir cuánto pesa una imagen."
 
+msgid "rangée cannot be reset while a task is running: stop it, or wait for it to finish."
+msgstr "rangée no se puede restablecer mientras hay una tarea en curso: detenla, o espera a que termine."
+
+msgid "rangée could not be reset"
+msgstr "No se ha podido restablecer rangée"
+
+msgid "The keyring did not let rangée erase the keys. Your settings are as they were."
+msgstr "El depósito de claves no ha dejado que rangée borre las claves. Tus ajustes siguen como estaban."
+
 msgid "Do not quit"
 msgstr "No salir"
 
@@ -3448,6 +3520,9 @@ msgstr "Primero se termina el archivo o la foto en curso, para que nada quede a 
 
 msgid "nothing was left to import"
 msgstr "no quedaba nada por importar"
+
+msgid "Some of it could not be erased"
+msgstr "Una parte no se ha podido borrar"
 
 msgid "Could not look for phones and cameras plugged by USB"
 msgstr "No se pudieron buscar los teléfonos y las cámaras conectados por USB"

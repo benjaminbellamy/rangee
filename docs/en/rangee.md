@@ -302,8 +302,9 @@ before it leaves. The company that keeps it sees neither your photos nor
 their names; it sees how many files there are, their size and when they
 arrive.
 
-The backup was tried at OVH with a single album, and restoring has not been
-tried there yet. Until then, do not make it your only copy.
+Backing up and restoring were both tried at OVH, with a single album of 20
+photos, but not yet with a large library. Until then, do not make it your
+only copy.
 
 ### Setting up the backup
 
@@ -1380,6 +1381,18 @@ map.
 - **Scripts**: planned, shown in grey.
 - **AI**: what AI may do; the address of Ollama, its two models, the
   language of the captions, and the temperature.
+
+### Starting again from nothing
+
+**Reset rangée…**, at the bottom of **General**, erases all that rangée
+keeps on this computer: your settings, the list of your drives, your S3
+storages with their keys and passphrases, and your Immich and Pixelfed
+accounts. It asks twice, and the second time you type `RESET`. rangée then
+closes, and opens again as on the first day.
+
+No drive is touched: your photos, albums, hearts, keywords and names stay.
+Your online backup and what you shared stay too. Write down your keys and
+passphrases first: without them, nobody can open the online backup again.
 
 ## Keyboard
 

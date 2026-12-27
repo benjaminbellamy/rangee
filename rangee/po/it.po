@@ -1352,6 +1352,54 @@ msgstr "Non ancora analizzata. Fare clic per trovare la qualità, le foto simili
 msgid "The automatic rating, among the photos of the album"
 msgstr "La valutazione automatica, tra le foto dell'album"
 
+msgid "Erased from this computer:"
+msgstr "Cancellato da questo computer:"
+
+msgid "• all your settings"
+msgstr "• tutte le tue impostazioni"
+
+msgid "• the list of your drives"
+msgstr "• l'elenco delle tue unità"
+
+msgid "• your S3 storages, with their keys and passphrases"
+msgstr "• i tuoi spazi online S3, con le loro chiavi e passphrase"
+
+msgid "• your Immich and Pixelfed accounts"
+msgstr "• i tuoi account Immich e Pixelfed"
+
+msgid "Not touched:"
+msgstr "Non viene toccato:"
+
+msgid "• your photos, albums, hearts, keywords and names, on all your drives"
+msgstr "• le tue foto, gli album, i cuori, le parole chiave e i nomi, su tutte le tue unità"
+
+msgid "• your online backup"
+msgstr "• il tuo backup online"
+
+msgid "• what you shared"
+msgstr "• ciò che hai condiviso"
+
+msgid "Write down your keys and your passphrases first: without them, nobody can open your online backup again."
+msgstr "Annota prima le chiavi e le passphrase: senza di esse, nessuno potrà riaprire il tuo backup online."
+
+msgid "Reset rangée?"
+msgstr "Reimpostare rangée?"
+
+msgid "Continue…"
+msgstr "Continua…"
+
+msgid "Are you sure?"
+msgstr "Confermi?"
+
+msgid "Type {} to erase it all. rangée then closes."
+msgstr "Scrivi {} per cancellare tutto. Poi rangée si chiude."
+
+msgid "The word to type, in capital letters"
+msgstr "La parola da scrivere, in maiuscolo"
+
+msgid "Reset rangée"
+msgstr "Reimposta rangée"
+
 msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
 msgstr "Il ripristino interrotto in questa cartella riguardava altri album, o un altro backup. Scegli un'altra cartella."
 
@@ -2726,6 +2774,21 @@ msgstr "Ricostruisci il database principale"
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr "Il database principale è un indice degli album, conservato nella radice del disco. rangée lo tiene aggiornato da sola; ricostruiscilo solo se sembra sbagliato."
 
+msgid "Reset"
+msgstr "Reimpostazione"
+
+msgid "Reset rangée…"
+msgstr "Reimposta rangée…"
+
+msgid "Say what would be erased, and ask twice before erasing it"
+msgstr "Dice che cosa verrebbe cancellato, e chiede due volte prima di cancellarlo"
+
+msgid "Erase all that rangée keeps on this computer"
+msgstr "Cancellare tutto ciò che rangée conserva su questo computer"
+
+msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
+msgstr "rangée si chiude, e si riapre come il primo giorno. Le tue foto, le tue unità e il tuo backup online non vengono toccati."
+
 msgid "Keep the files on the source drive"
 msgstr "Conservare i file sull'unità sorgente"
 
@@ -3425,6 +3488,15 @@ msgstr "Immagine copiata"
 msgid "The drive has no photo yet to tell what an image weighs."
 msgstr "L'unità non ha ancora foto per dire quanto pesa un'immagine."
 
+msgid "rangée cannot be reset while a task is running: stop it, or wait for it to finish."
+msgstr "rangée non può essere reimpostato mentre un'attività è in corso: fermala, o aspetta che finisca."
+
+msgid "rangée could not be reset"
+msgstr "Non è stato possibile reimpostare rangée"
+
+msgid "The keyring did not let rangée erase the keys. Your settings are as they were."
+msgstr "Il portachiavi non ha permesso a rangée di cancellare le chiavi. Le tue impostazioni sono rimaste com'erano."
+
 msgid "Do not quit"
 msgstr "Non uscire"
 
@@ -3448,6 +3520,9 @@ msgstr "Il file o la foto in lavorazione viene prima completato, in modo che nul
 
 msgid "nothing was left to import"
 msgstr "non restava nulla da importare"
+
+msgid "Some of it could not be erased"
+msgstr "Una parte non ha potuto essere cancellata"
 
 msgid "Could not look for phones and cameras plugged by USB"
 msgstr "Impossibile cercare telefoni e fotocamere collegati via USB"

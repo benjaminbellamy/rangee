@@ -339,6 +339,10 @@ pub enum Message {
         result: Result<gtk::gdk::Texture, String>,
     },
     RebuildMaster,
+    AskReset,
+    /// Asked twice: all that rangée keeps on this computer goes.
+    Reset,
+    KeysForgotten(Result<(), String>),
     About,
     /// Asked to quit: confirmed first when a task is still running.
     Quit,

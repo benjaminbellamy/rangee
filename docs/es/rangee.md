@@ -315,8 +315,9 @@ de sus fotos, a un almacenamiento que alquilas. Todo se cifra en tu
 ordenador antes de salir. La empresa que lo guarda no ve ni tus fotos ni sus
 nombres; ve cuántos archivos hay, su tamaño y cuándo llegan.
 
-La copia de seguridad solo se ha probado en OVH con un álbum, y restaurar no
-se ha probado allí todavía. Hasta entonces, no la tengas como única copia.
+Copiar y restaurar se han probado en OVH, con un solo álbum de 20 fotos,
+pero todavía no con una biblioteca grande. Hasta entonces, no la tengas como
+única copia.
 
 ### Configurar la copia de seguridad
 
@@ -1467,6 +1468,19 @@ nombre a un lugar o dibujar un mapa.
 - **Scripts**: previstos, mostrados en gris.
 - **IA**: qué puede hacer la IA; la dirección de Ollama, sus dos modelos, el
   idioma de los pies de foto y la temperatura.
+
+### Empezar de cero
+
+**Restablecer rangée…**, al final de **General**, borra todo lo que rangée
+guarda en este ordenador: tus ajustes, la lista de tus unidades, tus
+almacenamientos S3 con sus claves y sus frases de contraseña, y tus cuentas
+de Immich y Pixelfed. Pregunta dos veces, y la segunda vez hay que escribir
+`RESET`. rangée se cierra después, y vuelve a abrirse como el primer día.
+
+No se toca ninguna unidad: tus fotos, álbumes, corazones, palabras clave y
+nombres se quedan. Tu copia de seguridad en línea y lo que has compartido
+también se quedan. Anota antes tus claves y tus frases de contraseña: sin
+ellas, nadie podrá volver a abrir la copia de seguridad en línea.
 
 ## Teclado
 

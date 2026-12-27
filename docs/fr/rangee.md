@@ -327,9 +327,9 @@ sur votre ordinateur avant de partir. L’entreprise qui le garde ne voit ni
 vos photos ni leurs noms ; elle voit combien il y a de fichiers, leur taille
 et quand ils arrivent.
 
-La sauvegarde n’a été essayée chez OVH qu’avec un seul album, et la
-restauration n’y a pas encore été essayée. D’ici là, n’en faites pas votre
-seule copie.
+La sauvegarde et la restauration ont toutes deux été essayées chez OVH, avec
+un seul album de 20 photos, mais pas encore avec une grande photothèque.
+D’ici là, n’en faites pas votre seule copie.
 
 ### Configurer la sauvegarde
 
@@ -1500,6 +1500,20 @@ pour nommer un lieu ou dessiner une carte.
 - **Scripts** : prévus, affichés en gris.
 - **IA** : ce que l’IA peut faire ; l’adresse d’Ollama, ses deux modèles, la
   langue des légendes, et la température.
+
+### Repartir de zéro
+
+**Réinitialiser rangée…**, en bas de **Général**, efface tout ce que rangée
+garde sur cet ordinateur : vos réglages, la liste de vos disques, vos
+stockages S3 avec leurs clés et leurs phrases secrètes, et vos comptes
+Immich et Pixelfed. La question est posée deux fois, et la seconde fois il
+faut taper `RESET`. rangée se ferme ensuite, puis s’ouvre à nouveau comme au
+premier jour.
+
+Aucun disque n’est touché : vos photos, albums, cœurs, mots-clés et noms
+restent. Votre sauvegarde en ligne et ce que vous avez partagé restent
+aussi. Notez d’abord vos clés et vos phrases secrètes : sans elles, personne
+ne pourra rouvrir la sauvegarde en ligne.
 
 ## Clavier
 

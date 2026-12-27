@@ -1346,6 +1346,54 @@ msgstr ""
 msgid "The automatic rating, among the photos of the album"
 msgstr ""
 
+msgid "Erased from this computer:"
+msgstr ""
+
+msgid "• all your settings"
+msgstr ""
+
+msgid "• the list of your drives"
+msgstr ""
+
+msgid "• your S3 storages, with their keys and passphrases"
+msgstr ""
+
+msgid "• your Immich and Pixelfed accounts"
+msgstr ""
+
+msgid "Not touched:"
+msgstr ""
+
+msgid "• your photos, albums, hearts, keywords and names, on all your drives"
+msgstr ""
+
+msgid "• your online backup"
+msgstr ""
+
+msgid "• what you shared"
+msgstr ""
+
+msgid "Write down your keys and your passphrases first: without them, nobody can open your online backup again."
+msgstr ""
+
+msgid "Reset rangée?"
+msgstr ""
+
+msgid "Continue…"
+msgstr ""
+
+msgid "Are you sure?"
+msgstr ""
+
+msgid "Type {} to erase it all. rangée then closes."
+msgstr ""
+
+msgid "The word to type, in capital letters"
+msgstr ""
+
+msgid "Reset rangée"
+msgstr ""
+
 msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
 msgstr ""
 
@@ -2720,6 +2768,21 @@ msgstr ""
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr ""
 
+msgid "Reset"
+msgstr ""
+
+msgid "Reset rangée…"
+msgstr ""
+
+msgid "Say what would be erased, and ask twice before erasing it"
+msgstr ""
+
+msgid "Erase all that rangée keeps on this computer"
+msgstr ""
+
+msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
+msgstr ""
+
 msgid "Keep the files on the source drive"
 msgstr ""
 
@@ -3419,6 +3482,15 @@ msgstr ""
 msgid "The drive has no photo yet to tell what an image weighs."
 msgstr ""
 
+msgid "rangée cannot be reset while a task is running: stop it, or wait for it to finish."
+msgstr ""
+
+msgid "rangée could not be reset"
+msgstr ""
+
+msgid "The keyring did not let rangée erase the keys. Your settings are as they were."
+msgstr ""
+
 msgid "Do not quit"
 msgstr ""
 
@@ -3441,6 +3513,9 @@ msgid "The file or the photo being worked on is finished first, so that nothing 
 msgstr ""
 
 msgid "nothing was left to import"
+msgstr ""
+
+msgid "Some of it could not be erased"
 msgstr ""
 
 msgid "Could not look for phones and cameras plugged by USB"

@@ -323,8 +323,9 @@ versleuteld voordat het vertrekt. Het bedrijf dat het bewaart, ziet uw
 foto’s niet en hun namen ook niet; het ziet hoeveel bestanden er zijn, hoe
 groot ze zijn en wanneer ze aankomen.
 
-De back-up is bij OVH met maar één album geprobeerd, en terugzetten is daar
-nog niet geprobeerd. Reken er tot dan niet op als uw enige kopie.
+Back-uppen en terugzetten zijn allebei bij OVH geprobeerd, met één album van
+20 foto’s, maar nog niet met een grote bibliotheek. Reken er tot dan niet op
+als uw enige kopie.
 
 ### De back-up instellen
 
@@ -1483,6 +1484,19 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - **Scripts**: gepland, in grijs getoond.
 - **AI**: wat AI mag doen; het adres van Ollama, de twee modellen, de taal
   van de bijschriften en de temperatuur.
+
+### Helemaal opnieuw beginnen
+
+**rangée opnieuw instellen…**, onderaan bij **Algemeen**, wist alles wat
+rangée op deze computer bewaart: uw instellingen, de lijst van uw schijven,
+uw S3-opslagplaatsen met hun sleutels en wachtwoordzinnen, en uw accounts
+bij Immich en Pixelfed. Het wordt twee keer gevraagd, en de tweede keer typt
+u `RESET`. Daarna sluit rangée, en opent het weer zoals op de eerste dag.
+
+Geen enkele schijf wordt aangeraakt: uw foto’s, albums, hartjes, trefwoorden
+en namen blijven. Uw online back-up en wat u hebt gedeeld, blijven ook.
+Schrijf eerst uw sleutels en wachtwoordzinnen op: zonder die kan niemand de
+online back-up nog openen.
 
 ## Toetsenbord
 

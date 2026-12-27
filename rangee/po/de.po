@@ -1352,6 +1352,54 @@ msgstr "Noch nicht analysiert. Klicken Sie, um Qualität, ähnliche Fotos, Perso
 msgid "The automatic rating, among the photos of the album"
 msgstr "Die automatische Bewertung, unter den Fotos des Albums"
 
+msgid "Erased from this computer:"
+msgstr "Von diesem Rechner gelöscht:"
+
+msgid "• all your settings"
+msgstr "• alle Ihre Einstellungen"
+
+msgid "• the list of your drives"
+msgstr "• die Liste Ihrer Laufwerke"
+
+msgid "• your S3 storages, with their keys and passphrases"
+msgstr "• Ihre S3-Speicher mit ihren Schlüsseln und Passphrasen"
+
+msgid "• your Immich and Pixelfed accounts"
+msgstr "• Ihre Konten bei Immich und Pixelfed"
+
+msgid "Not touched:"
+msgstr "Bleibt unberührt:"
+
+msgid "• your photos, albums, hearts, keywords and names, on all your drives"
+msgstr "• Ihre Fotos, Alben, Herzen, Stichwörter und Namen auf allen Ihren Laufwerken"
+
+msgid "• your online backup"
+msgstr "• Ihre Online-Sicherung"
+
+msgid "• what you shared"
+msgstr "• was Sie geteilt haben"
+
+msgid "Write down your keys and your passphrases first: without them, nobody can open your online backup again."
+msgstr "Schreiben Sie zuerst Ihre Schlüssel und Passphrasen auf: Ohne sie kann niemand Ihre Online-Sicherung wieder öffnen."
+
+msgid "Reset rangée?"
+msgstr "rangée zurücksetzen?"
+
+msgid "Continue…"
+msgstr "Weiter…"
+
+msgid "Are you sure?"
+msgstr "Sind Sie sicher?"
+
+msgid "Type {} to erase it all. rangée then closes."
+msgstr "Tippen Sie {}, um alles zu löschen. rangée schließt sich danach."
+
+msgid "The word to type, in capital letters"
+msgstr "Das Wort, das zu tippen ist, in Großbuchstaben"
+
+msgid "Reset rangée"
+msgstr "rangée zurücksetzen"
+
 msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
 msgstr "Die in diesem Ordner angehaltene Wiederherstellung betraf andere Alben oder eine andere Sicherung. Wählen Sie einen anderen Ordner."
 
@@ -2726,6 +2774,21 @@ msgstr "Hauptdatenbank neu aufbauen"
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr "Die Hauptdatenbank ist ein Index der Alben im Wurzelverzeichnis des Laufwerks. rangée hält sie selbst aktuell; bauen Sie sie nur neu auf, wenn sie falsch erscheint."
 
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Reset rangée…"
+msgstr "rangée zurücksetzen…"
+
+msgid "Say what would be erased, and ask twice before erasing it"
+msgstr "Sagt, was gelöscht würde, und fragt vor dem Löschen zweimal nach"
+
+msgid "Erase all that rangée keeps on this computer"
+msgstr "Alles löschen, was rangée auf diesem Rechner aufbewahrt"
+
+msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
+msgstr "rangée schließt sich und öffnet sich danach wieder wie am ersten Tag. Ihre Fotos, Ihre Laufwerke und Ihre Online-Sicherung bleiben unberührt."
+
 msgid "Keep the files on the source drive"
 msgstr "Dateien auf dem Quelllaufwerk behalten"
 
@@ -3425,6 +3488,15 @@ msgstr "Bild kopiert"
 msgid "The drive has no photo yet to tell what an image weighs."
 msgstr "Das Laufwerk hat noch kein Foto, um zu sagen, wie groß ein Bild wird."
 
+msgid "rangée cannot be reset while a task is running: stop it, or wait for it to finish."
+msgstr "rangée kann nicht zurückgesetzt werden, solange eine Aufgabe läuft: Halten Sie sie an, oder warten Sie, bis sie fertig ist."
+
+msgid "rangée could not be reset"
+msgstr "rangée konnte nicht zurückgesetzt werden"
+
+msgid "The keyring did not let rangée erase the keys. Your settings are as they were."
+msgstr "Der Schlüsselbund ließ rangée die Schlüssel nicht löschen. Ihre Einstellungen sind unverändert."
+
 msgid "Do not quit"
 msgstr "Nicht beenden"
 
@@ -3448,6 +3520,9 @@ msgstr "Die Datei oder das Foto, das gerade bearbeitet wird, wird zuerst fertigg
 
 msgid "nothing was left to import"
 msgstr "es war nichts mehr zu importieren"
+
+msgid "Some of it could not be erased"
+msgstr "Ein Teil konnte nicht gelöscht werden"
 
 msgid "Could not look for phones and cameras plugged by USB"
 msgstr "Per USB angeschlossene Telefone und Kameras konnten nicht gesucht werden"

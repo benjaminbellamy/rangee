@@ -73,6 +73,7 @@ use crate::pixelfed;
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::rating::{self, Giver};
 use crate::read_ahead::ReadAhead;
+use crate::reset;
 use crate::restore_window::{self, RestoreWindow};
 use crate::resume::{self, Unfinished};
 use crate::settings::{
@@ -2748,6 +2749,8 @@ pub struct Ui {
     window: adw::ApplicationWindow,
     /// Set once quitting was decided: the window then closes for good.
     quitting: Rc<Cell<bool>>,
+    /// Whether all that is kept on this computer goes when the window closes.
+    resetting: Cell<bool>,
     sender: Sender<Message>,
     settings: Settings,
     extra: ExtraVolumes,
@@ -8233,6 +8236,24 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
 
+    table.heading(&tr("Reset"));
+    let reset = text_button(&sender, tr("Reset rangée…"), || Message::AskReset);
+    reset.add_css_class("destructive-action");
+    reset.set_tooltip_text(Some(&tr(
+        "Say what would be erased, and ask twice before erasing it",
+    )));
+    setting_line(
+        &table,
+        &left_label(&tr("Erase all that rangée keeps on this computer"), None),
+        &reset,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched.",
+        )),
+    );
+
     let table = tab("import", tr("Import"));
     table.heading(&tr("Import"));
     let keep = gtk::CheckButton::with_label(&tr("Keep the files on the source drive"));
@@ -9259,6 +9280,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let picture_wishes = tasks::spawn_small_pictures_worker(sender.clone(), photo_round.clone());
     let ui = Rc::new(Ui {
         quitting,
+        resetting: Cell::default(),
         borrow_minutes,
         window: window.clone(),
         sender,
@@ -11890,6 +11912,40 @@ impl Ui {
                 }
             }
             Message::RebuildMaster => self.start_sync(true),
+            Message::AskReset => {
+                let working = {
+                    let state = self.state.borrow();
+                    state.job.is_some() || state.tasks.values().any(|task| !task.finished)
+                };
+                if working {
+                    self.say(&tr(
+                        "rangée cannot be reset while a task is running: stop it, or wait for it to finish.",
+                    ));
+                } else {
+                    reset::ask(&self.window, &self.sender);
+                }
+            }
+            Message::Reset => {
+                // Nothing is to be started, nor kept again, meanwhile.
+                self.window.set_sensitive(false);
+                tasks::spawn_forget_keys(self.sender.clone());
+            }
+            Message::KeysForgotten(Ok(())) => {
+                self.resetting.set(true);
+                post(&self.sender, Message::QuitNow);
+            }
+            Message::KeysForgotten(Err(error)) => {
+                self.window.set_sensitive(true);
+                gtk::AlertDialog::builder()
+                    .message(tr("rangée could not be reset"))
+                    .detail(format!(
+                        "{}\n\n{error}",
+                        tr("The keyring did not let rangée erase the keys. Your settings are as they were.")
+                    ))
+                    .modal(true)
+                    .build()
+                    .show(Some(&self.window));
+            }
             Message::About => {
                 gtk::AboutDialog::builder()
                     .program_name("rangée")
@@ -12039,6 +12095,23 @@ impl Ui {
                 self.state.borrow_mut().phones.clear();
                 self.release_drive();
                 self.quitting.set(true);
+                if self.resetting.get() {
+                    let failed = reset::erase(&reset::folders());
+                    if !failed.is_empty() {
+                        self.window.set_sensitive(true);
+                        let window = self.window.clone();
+                        gtk::AlertDialog::builder()
+                            .message(tr("Some of it could not be erased"))
+                            .detail(failed.join("\n"))
+                            .buttons([tr("Quit").as_str()])
+                            .modal(true)
+                            .build()
+                            .choose(Some(&self.window), gio::Cancellable::NONE, move |_| {
+                                window.close();
+                            });
+                        return;
+                    }
+                }
                 self.window.close();
             }
             Message::ColoursChanged => {

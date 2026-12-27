@@ -16577,14 +16577,10 @@ impl Ui {
             .chain(cards.into_iter().map(|item| (item, true)));
         let mut shown = Vec::new();
         let mut pictures = Vec::new();
-        let mut falling = String::new();
+        let (mut widgets, mut names) = (Vec::new(), Vec::new());
         let mut fall = |widget: &gtk::Widget, item: &Path| {
-            let mut opening = self.opening.borrow_mut();
-            if let Some(wait) = opening.wait(item, since_shown) {
-                let class = format!("fall-{}", falling.len());
-                falling.push_str(&opening::rule(&class, wait));
-                widget.add_css_class(&class);
-            }
+            widgets.push(widget.clone());
+            names.push(item.to_path_buf());
         };
         fall(dashboard.upcast_ref(), Path::new("dashboard"));
         for (item, card) in items {
@@ -16681,6 +16677,15 @@ impl Ui {
             coming.append(&later_button(&label));
         }
         self.home.append(&coming);
+        let mut falling = String::new();
+        let waits = self.opening.borrow_mut().waits(&names, since_shown);
+        for (widget, wait) in widgets.iter().zip(waits) {
+            if let Some(wait) = wait {
+                let class = format!("fall-{}", falling.len());
+                falling.push_str(&opening::rule(&class, wait));
+                widget.add_css_class(&class);
+            }
+        }
         self.slide(&shown, falling);
         self.home_cards.replace(shown);
         if recents.is_empty() && state.libraries.is_empty() && state.other_drives.is_empty() {

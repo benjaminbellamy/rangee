@@ -1,5 +1,6 @@
 //! The items of the home page fall into place when rangée opens, one after
-//! the other, at the pace of the photos of the animated logo.
+//! the other, while the photos of the animated logo do: at their pace, or
+//! faster when there are more items than photos.
 
 use std::path::{Path, PathBuf};
 
@@ -8,6 +9,10 @@ use std::path::{Path, PathBuf};
 const FIRST: i64 = 300;
 const NEXT: i64 = 400;
 const FALL: i64 = 550;
+
+/// When the last photo of the logo starts to fall: the last item does too, at
+/// the latest.
+const LAST: i64 = 1900;
 
 /// An item that comes later than this after the page was first shown is
 /// something new, such as a drive just plugged: it does not fall.
@@ -25,25 +30,42 @@ pub struct Opening {
 }
 
 impl Opening {
-    /// How long to wait before `item` starts to fall, `now` milliseconds
-    /// after the page was first shown: less than nothing when it is falling
-    /// already, and `None` when it is in its place.
-    pub fn wait(&mut self, item: &Path, now: i64) -> Option<i64> {
-        let known = self.starts.iter().find(|(known, _)| known == item);
-        let start = match known {
-            Some((_, start)) => *start,
-            None if now > LATEST => return None,
-            None => {
-                let start = self
-                    .starts
-                    .last()
-                    .map_or(FIRST, |(_, last)| last + NEXT)
-                    .max(now);
-                self.starts.push((item.to_path_buf(), start));
-                start
+    /// How long each of `items`, in the order of the page, waits before it
+    /// starts to fall, `now` milliseconds after the page was first shown: less
+    /// than nothing when it is falling already, and `None` when it is in its
+    /// place. Those still waiting share the time that is left, so that one
+    /// more item makes them fall faster, not longer.
+    pub fn waits(&mut self, items: &[PathBuf], now: i64) -> Vec<Option<i64>> {
+        self.starts.retain(|(_, start)| *start <= now);
+        let waiting: Vec<&PathBuf> = items
+            .iter()
+            .filter(|item| now <= LATEST && self.start(item).is_none())
+            .collect();
+        let count = waiting.len() as i64;
+        let pace = |from: i64, gaps: i64| ((LAST - from).max(0) / gaps.max(1)).min(NEXT);
+        let (first, next) = match self.starts.last() {
+            Some((_, before)) => {
+                let next = pace(*before, count);
+                (before + next, next)
             }
+            None => (FIRST, pace(FIRST, count - 1)),
         };
-        (start + FALL > now).then_some(start - now)
+        for (rank, item) in (0..).zip(waiting) {
+            let start = (first + rank * next).max(now);
+            self.starts.push((item.clone(), start));
+        }
+        items
+            .iter()
+            .map(|item| {
+                let start = self.start(item)?;
+                (start + FALL > now).then_some(start - now)
+            })
+            .collect()
+    }
+
+    fn start(&self, item: &Path) -> Option<i64> {
+        let known = self.starts.iter().find(|(known, _)| known == item);
+        known.map(|(_, start)| *start)
     }
 
     /// Whether an item is still to land.
@@ -101,22 +123,49 @@ pub fn rule(class: &str, wait: i64) -> String {
 mod tests {
     use super::*;
 
+    fn items(names: &[&str]) -> Vec<PathBuf> {
+        names.iter().map(PathBuf::from).collect()
+    }
+
     #[test]
     fn items_fall_one_after_the_other_and_go_on_when_the_page_is_made_anew() {
         let mut opening = Opening::default();
-        let [disk, nas, late] = ["/disk", "/nas", "/late"].map(Path::new);
-
-        assert_eq!(opening.wait(disk, 0), Some(300));
-        assert_eq!(opening.wait(nas, 0), Some(700));
+        let two = items(&["/disk", "/nas"]);
+        assert_eq!(opening.waits(&two, 0), [Some(300), Some(700)]);
 
         // The first is on its way, the second waits, and one more was found.
-        assert_eq!(opening.wait(disk, 500), Some(-200));
-        assert_eq!(opening.wait(nas, 500), Some(200));
-        assert_eq!(opening.wait(late, 500), Some(600));
+        let three = items(&["/disk", "/nas", "/late"]);
+        assert_eq!(
+            opening.waits(&three, 500),
+            [Some(-200), Some(200), Some(600)]
+        );
 
-        assert_eq!(opening.wait(disk, 850), None);
+        assert_eq!(opening.waits(&three, 850)[0], None);
         assert!(opening.is_going_on(1649));
         assert!(!opening.is_going_on(1650));
+    }
+
+    #[test]
+    fn many_items_fall_faster_to_land_with_the_logo() {
+        let nine: Vec<PathBuf> = (0..9).map(|n| PathBuf::from(format!("/{n}"))).collect();
+        let mut opening = Opening::default();
+        let waits: Vec<i64> = opening.waits(&nine, 0).into_iter().flatten().collect();
+        assert_eq!(waits, [300, 500, 700, 900, 1100, 1300, 1500, 1700, 1900]);
+
+        // Made anew, the page changes nothing to those that wait.
+        let again = opening.waits(&nine, 600);
+        assert_eq!(again[..3], [Some(-300), Some(-100), Some(100)]);
+        assert_eq!(again[8], Some(1300));
+    }
+
+    #[test]
+    fn an_item_found_meanwhile_takes_its_place_in_the_order_of_the_page() {
+        let mut opening = Opening::default();
+        opening.waits(&items(&["/a", "/c", "/d", "/e", "/f"]), 0);
+        assert_eq!(
+            opening.waits(&items(&["/a", "/b", "/c", "/d", "/e", "/f"]), 400),
+            [-100, 220, 540, 860, 1180, 1500].map(Some)
+        );
     }
 
     #[test]
@@ -136,14 +185,17 @@ mod tests {
     #[test]
     fn an_item_found_when_the_others_have_landed_falls_at_once() {
         let mut opening = Opening::default();
-        opening.wait(Path::new("/disk"), 0);
-        assert_eq!(opening.wait(Path::new("/nas"), 2000), Some(0));
+        opening.waits(&items(&["/disk"]), 0);
+        assert_eq!(
+            opening.waits(&items(&["/disk", "/nas"]), 2000),
+            [None, Some(0)]
+        );
     }
 
     #[test]
     fn a_drive_plugged_later_does_not_fall() {
         let mut opening = Opening::default();
-        assert_eq!(opening.wait(Path::new("/disk"), 3001), None);
+        assert_eq!(opening.waits(&items(&["/disk"]), 3001), [None]);
         assert!(!opening.is_going_on(3001));
     }
 }

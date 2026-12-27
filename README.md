@@ -129,6 +129,10 @@ What is planned and not built yet, roughly in this order:
 - **A new drive when the old one is full**, that still knows what was
   already imported.
 - **Drives that already hold photos**: taking them in as they are.
+- **A message center**, behind a bell in the top bar: a task that is done, a
+  backup that is late.
+- **Memories**: old photos brought back, such as "a year ago" or "2026 in
+  pictures", picked from what rangée already knows of them.
 - **A speed test** for cards and disks.
 - **Scripts** in Lua, and an MCP server so that an assistant can drive
   rangée.

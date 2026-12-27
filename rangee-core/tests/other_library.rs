@@ -100,6 +100,15 @@ fn each_album_tells_its_new_photos_and_both_drives_are_left_untouched() {
             (&day, &[("D.JPG", jpeg(AUGUST, b"four"))]),
         ],
     );
+    // One of its albums was last written by an earlier rangée.
+    rusqlite::Connection::open(laptop.join("2026/2026-08 Trip/.rangee/folder.db"))
+        .unwrap()
+        .execute_batch(
+            "ALTER TABLE measures DROP COLUMN grain;
+             ALTER TABLE measures DROP COLUMN leans;
+             PRAGMA user_version = 19;",
+        )
+        .unwrap();
     let before = (snapshot(&main), snapshot(&laptop));
 
     let albums = look_at(&main, &laptop).unwrap();

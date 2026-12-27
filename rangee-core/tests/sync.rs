@@ -108,6 +108,48 @@ fn two_copies_that_hold_the_same_differ_in_nothing_and_are_left_untouched() {
     assert_eq!((snapshot(&here), snapshot(&there)), before);
 }
 
+/// The albums of a drive as rangée left them before it measured grain and
+/// lean.
+fn written_by_an_earlier_version(root: &Path) {
+    rusqlite::Connection::open(root.join(TOUR).join(".rangee/folder.db"))
+        .unwrap()
+        .execute_batch(
+            "ALTER TABLE measures DROP COLUMN grain;
+             ALTER TABLE measures DROP COLUMN leans;
+             PRAGMA user_version = 19;",
+        )
+        .unwrap();
+}
+
+#[test]
+fn a_copy_written_by_an_earlier_version_is_compared_untouched_then_synced() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let say = |root: &Path, stem: &str, given: u8| {
+        let mut library = Library::open_or_create(root).unwrap();
+        let tour = target(2026, 8, "Tour");
+        library
+            .annotate(&tour, &[stem.to_string()], &stars(given))
+            .unwrap();
+    };
+    say(&here, "A", 4);
+    say(&there, "B", 2);
+    written_by_an_earlier_version(&here);
+    written_by_an_earlier_version(&there);
+    let before = (snapshot(&here), snapshot(&there));
+
+    let differences = compare(&here, &there).unwrap();
+
+    assert!(!differences.is_empty());
+    assert_eq!((snapshot(&here), snapshot(&there)), before);
+    sync_now(&here, &there);
+    for root in [&here, &there] {
+        assert_eq!(stars_and_mark(root, "A").0, 4);
+        assert_eq!(stars_and_mark(root, "B").0, 2);
+    }
+    assert!(compare(&here, &there).unwrap().is_empty());
+}
+
 #[test]
 fn what_one_copy_took_in_since_goes_to_the_other() {
     let dir = tempfile::tempdir().unwrap();

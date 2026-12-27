@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
@@ -572,25 +572,257 @@ pub(crate) fn how_taken_in(album_dir: &Path, file: &FileRecord) -> Result<HowTak
     read_how_taken(&path).map_err(Error::io(&path))
 }
 
+/// Opens the database of an album to read it only, with the address another
+/// connection can attach it by. One an earlier rangée wrote is read from a
+/// copy in memory that is brought up to date: nothing is written beside the
+/// photos.
+fn open_to_read(db_path: &Path) -> Result<(Connection, String)> {
+    // Opened to be read only, whatever its path holds.
+    let address = format!("file:{}?mode=ro", in_address(db_path));
+    let conn = Connection::open_with_flags(
+        &address,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_URI,
+    )
+    .map_err(Error::db(db_path))?;
+    let found: i64 = conn
+        .query_row("PRAGMA user_version", [], |row| row.get(0))
+        .map_err(Error::db(db_path))?;
+    match found {
+        SCHEMA_VERSION => Ok((conn, address)),
+        1..SCHEMA_VERSION => {
+            // A name of its own: copies of one name would be one database.
+            static COPIES: AtomicU64 = AtomicU64::new(0);
+            let copy = COPIES.fetch_add(1, Ordering::Relaxed);
+            let address = format!("file:earlier-{copy}?mode=memory&cache=shared");
+            let held = Connection::open(&address).map_err(Error::db(db_path))?;
+            conn.execute("VACUUM INTO ?1", [&address])
+                .map_err(Error::db(db_path))?;
+            bring_up_to_date(&held, db_path, found)?;
+            Ok((held, address))
+        }
+        found => Err(Error::SchemaVersion {
+            path: db_path.to_path_buf(),
+            found,
+            expected: SCHEMA_VERSION,
+        }),
+    }
+}
+
+/// A path as the address of a file: SQLite reads some signs in another way.
+fn in_address(path: &Path) -> String {
+    path.to_string_lossy()
+        .bytes()
+        .map(|byte| match byte {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'/' | b'-' | b'.' | b'_' => {
+                char::from(byte).to_string()
+            }
+            _ => format!("%{byte:02X}"),
+        })
+        .collect()
+}
+
+/// Brings a database that is of `version` to the present one.
+fn bring_up_to_date(conn: &Connection, db_path: &Path, version: i64) -> Result<()> {
+    // An older database is brought up to date one step after the other.
+    // Version 1 did not keep where photos were taken: its photos have
+    // no position. Version 2 did not borrow positions. Version 3 only
+    // told borrowed positions from the others.
+    if (1..=3).contains(&version) {
+        let earlier = match version {
+            1 => {
+                "ALTER TABLE photos ADD COLUMN latitude REAL;
+                         ALTER TABLE photos ADD COLUMN longitude REAL;"
+            }
+            2 => "",
+            _ => {
+                "UPDATE photos SET position_origin = 'borrowed'
+                             WHERE position_borrowed = 1;
+                         ALTER TABLE photos DROP COLUMN position_borrowed;"
+            }
+        };
+        conn.execute_batch(&format!(
+            "BEGIN;
+                     ALTER TABLE photos ADD COLUMN position_origin TEXT NOT NULL DEFAULT 'photo';
+                     {earlier}
+                     PRAGMA user_version = 4; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 4, photos could not be marked nor moved to the trash.
+    if (1..=4).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN;
+                 ALTER TABLE photos ADD COLUMN marked INTEGER NOT NULL DEFAULT 0;
+                 {TRASHED}
+                 PRAGMA user_version = 5; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 5, nothing was kept of what XMP files say.
+    if (1..=5).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; {ANNOTATIONS} PRAGMA user_version = 6; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 6, photos were not measured; in version 7, not
+    // their faces.
+    if (1..=6).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; {MEASURES} {DESCRIBED} {FACES} PRAGMA user_version = 11; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    if version == 7 {
+        conn.execute_batch(&format!(
+            "BEGIN; {FACE_MEASURES} {DESCRIBED} {FACES} PRAGMA user_version = 11; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // In version 8, no model was asked what photos show.
+    if version == 8 {
+        conn.execute_batch(&format!(
+            "BEGIN; {DESCRIBED} {FACES} PRAGMA user_version = 11; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // In version 9, only the main face of a photo was looked at.
+    if version == 9 {
+        conn.execute_batch(&format!("BEGIN; {FACES} PRAGMA user_version = 11; COMMIT;"))
+            .map_err(Error::db(db_path))?
+    }
+    // In version 10, faces had no picture and nobody named them.
+    if version == 10 {
+        conn.execute_batch(&format!(
+            "BEGIN; {FACE_PEOPLE} PRAGMA user_version = 11; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 11, nothing was kept of where photos were
+    // published.
+    if (1..=11).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; {PUBLISHED} PRAGMA user_version = 12; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 12, nothing was kept of when things were said.
+    if (1..=12).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; {CHANGED} PRAGMA user_version = 13; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 14, files did not say since when they are where
+    // they are: those it held say nothing.
+    if (1..=14).contains(&version) {
+        // Added only where it is missing: the tests make older
+        // databases out of new ones, which keep the column.
+        let held: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM pragma_table_info('files') WHERE name = 'placed_at'",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(db_path))?;
+        let column = if held == 0 {
+            "ALTER TABLE files ADD COLUMN placed_at TEXT NOT NULL DEFAULT '';"
+        } else {
+            ""
+        };
+        conn.execute_batch(&format!(
+            "BEGIN; {column} PRAGMA user_version = 15; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // In version 13, nothing was kept of the files that left.
+    if (1..=13).contains(&version) {
+        conn.execute_batch(&format!("BEGIN; {GONE} PRAGMA user_version = 14; COMMIT;"))
+            .map_err(Error::db(db_path))?
+    }
+    // Up to version 15, nothing was kept of what took the photos:
+    // those it held say nothing until they are imported again.
+    if (1..=15).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; {HOW_TAKEN} PRAGMA user_version = 16; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 16, faces were looked for whenever a photo was
+    // measured: a photo measured as photos are today had its faces
+    // looked for. What the table held is dropped first: the tests make
+    // older databases out of new ones, which keep it.
+    if (1..=16).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; {FACES_LOOKED}
+                 DELETE FROM faces_looked;
+                 INSERT OR IGNORE INTO faces_looked
+                     SELECT photo_id FROM measures WHERE version = {};
+                 PRAGMA user_version = 17; COMMIT;",
+            quality::VERSION
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 17, an album did not tell whether all its photos
+    // were asked what took them: those of before version 16 were not.
+    if (1..=17).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; {DONE_ONCE} PRAGMA user_version = 18; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 18, nothing was said of the lens beside the photos.
+    if (1..=18).contains(&version) {
+        // Added only where it is missing: a table made just above, or by
+        // the tests, has the columns.
+        let held: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM pragma_table_info('annotations') WHERE name = 'lens'",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(db_path))?;
+        let columns = if held == 0 {
+            "ALTER TABLE annotations ADD COLUMN lens TEXT NOT NULL DEFAULT '';
+                 ALTER TABLE annotations ADD COLUMN focal_tenths INTEGER;"
+        } else {
+            ""
+        };
+        conn.execute_batch(&format!(
+            "BEGIN; {columns} {LENS_LOOKED} PRAGMA user_version = 19; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 19, neither grain nor lean was measured.
+    if (1..=19).contains(&version) {
+        // Added only where they are missing, as above.
+        let held: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM pragma_table_info('measures') WHERE name = 'grain'",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(db_path))?;
+        let columns = if held == 0 {
+            "ALTER TABLE measures ADD COLUMN grain REAL;
+                 ALTER TABLE measures ADD COLUMN leans REAL;"
+        } else {
+            ""
+        };
+        conn.execute_batch(&format!(
+            "BEGIN; {columns} PRAGMA user_version = 20; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    Ok(())
+}
+
 impl FolderDb {
     /// Opens the album's database to read it only: nothing is created and
-    /// nothing is brought up to date, so a database written by an earlier
-    /// rangée is refused.
+    /// nothing is written, even when an earlier rangée wrote it.
     pub fn open_read_only(album_dir: &Path) -> Result<FolderDb> {
         let db_path = album_dir.join(RANGEE_DIR).join(DB_NAME);
-        let conn =
-            Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
-                .map_err(Error::db(&db_path))?;
-        let found: i64 = conn
-            .query_row("PRAGMA user_version", [], |row| row.get(0))
-            .map_err(Error::db(&db_path))?;
-        if found != SCHEMA_VERSION {
-            return Err(Error::SchemaVersion {
-                path: db_path,
-                found,
-                expected: SCHEMA_VERSION,
-            });
-        }
+        let (conn, _) = open_to_read(&db_path)?;
         Ok(FolderDb {
             conn,
             album_dir: album_dir.to_path_buf(),
@@ -626,197 +858,7 @@ impl FolderDb {
                 });
             }
         }
-        // An older database is brought up to date one step after the other.
-        // Version 1 did not keep where photos were taken: its photos have
-        // no position. Version 2 did not borrow positions. Version 3 only
-        // told borrowed positions from the others.
-        if (1..=3).contains(&version) {
-            let earlier = match version {
-                1 => {
-                    "ALTER TABLE photos ADD COLUMN latitude REAL;
-                         ALTER TABLE photos ADD COLUMN longitude REAL;"
-                }
-                2 => "",
-                _ => {
-                    "UPDATE photos SET position_origin = 'borrowed'
-                             WHERE position_borrowed = 1;
-                         ALTER TABLE photos DROP COLUMN position_borrowed;"
-                }
-            };
-            conn.execute_batch(&format!(
-                "BEGIN;
-                     ALTER TABLE photos ADD COLUMN position_origin TEXT NOT NULL DEFAULT 'photo';
-                     {earlier}
-                     PRAGMA user_version = 4; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 4, photos could not be marked nor moved to the trash.
-        if (1..=4).contains(&version) {
-            conn.execute_batch(&format!(
-                "BEGIN;
-                 ALTER TABLE photos ADD COLUMN marked INTEGER NOT NULL DEFAULT 0;
-                 {TRASHED}
-                 PRAGMA user_version = 5; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 5, nothing was kept of what XMP files say.
-        if (1..=5).contains(&version) {
-            conn.execute_batch(&format!(
-                "BEGIN; {ANNOTATIONS} PRAGMA user_version = 6; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 6, photos were not measured; in version 7, not
-        // their faces.
-        if (1..=6).contains(&version) {
-            conn.execute_batch(&format!(
-                "BEGIN; {MEASURES} {DESCRIBED} {FACES} PRAGMA user_version = 11; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        if version == 7 {
-            conn.execute_batch(&format!(
-                "BEGIN; {FACE_MEASURES} {DESCRIBED} {FACES} PRAGMA user_version = 11; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // In version 8, no model was asked what photos show.
-        if version == 8 {
-            conn.execute_batch(&format!(
-                "BEGIN; {DESCRIBED} {FACES} PRAGMA user_version = 11; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // In version 9, only the main face of a photo was looked at.
-        if version == 9 {
-            conn.execute_batch(&format!("BEGIN; {FACES} PRAGMA user_version = 11; COMMIT;"))
-                .map_err(Error::db(&db_path))?
-        }
-        // In version 10, faces had no picture and nobody named them.
-        if version == 10 {
-            conn.execute_batch(&format!(
-                "BEGIN; {FACE_PEOPLE} PRAGMA user_version = 11; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 11, nothing was kept of where photos were
-        // published.
-        if (1..=11).contains(&version) {
-            conn.execute_batch(&format!(
-                "BEGIN; {PUBLISHED} PRAGMA user_version = 12; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 12, nothing was kept of when things were said.
-        if (1..=12).contains(&version) {
-            conn.execute_batch(&format!(
-                "BEGIN; {CHANGED} PRAGMA user_version = 13; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 14, files did not say since when they are where
-        // they are: those it held say nothing.
-        if (1..=14).contains(&version) {
-            // Added only where it is missing: the tests make older
-            // databases out of new ones, which keep the column.
-            let held: i64 = conn
-                .query_row(
-                    "SELECT count(*) FROM pragma_table_info('files') WHERE name = 'placed_at'",
-                    [],
-                    |row| row.get(0),
-                )
-                .map_err(Error::db(&db_path))?;
-            let column = if held == 0 {
-                "ALTER TABLE files ADD COLUMN placed_at TEXT NOT NULL DEFAULT '';"
-            } else {
-                ""
-            };
-            conn.execute_batch(&format!(
-                "BEGIN; {column} PRAGMA user_version = 15; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // In version 13, nothing was kept of the files that left.
-        if (1..=13).contains(&version) {
-            conn.execute_batch(&format!("BEGIN; {GONE} PRAGMA user_version = 14; COMMIT;"))
-                .map_err(Error::db(&db_path))?
-        }
-        // Up to version 15, nothing was kept of what took the photos:
-        // those it held say nothing until they are imported again.
-        if (1..=15).contains(&version) {
-            conn.execute_batch(&format!(
-                "BEGIN; {HOW_TAKEN} PRAGMA user_version = 16; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 16, faces were looked for whenever a photo was
-        // measured: a photo measured as photos are today had its faces
-        // looked for. What the table held is dropped first: the tests make
-        // older databases out of new ones, which keep it.
-        if (1..=16).contains(&version) {
-            conn.execute_batch(&format!(
-                "BEGIN; {FACES_LOOKED}
-                 DELETE FROM faces_looked;
-                 INSERT OR IGNORE INTO faces_looked
-                     SELECT photo_id FROM measures WHERE version = {};
-                 PRAGMA user_version = 17; COMMIT;",
-                quality::VERSION
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 17, an album did not tell whether all its photos
-        // were asked what took them: those of before version 16 were not.
-        if (1..=17).contains(&version) {
-            conn.execute_batch(&format!(
-                "BEGIN; {DONE_ONCE} PRAGMA user_version = 18; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 18, nothing was said of the lens beside the photos.
-        if (1..=18).contains(&version) {
-            // Added only where it is missing: a table made just above, or by
-            // the tests, has the columns.
-            let held: i64 = conn
-                .query_row(
-                    "SELECT count(*) FROM pragma_table_info('annotations') WHERE name = 'lens'",
-                    [],
-                    |row| row.get(0),
-                )
-                .map_err(Error::db(&db_path))?;
-            let columns = if held == 0 {
-                "ALTER TABLE annotations ADD COLUMN lens TEXT NOT NULL DEFAULT '';
-                 ALTER TABLE annotations ADD COLUMN focal_tenths INTEGER;"
-            } else {
-                ""
-            };
-            conn.execute_batch(&format!(
-                "BEGIN; {columns} {LENS_LOOKED} PRAGMA user_version = 19; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
-        // Up to version 19, neither grain nor lean was measured.
-        if (1..=19).contains(&version) {
-            // Added only where they are missing, as above.
-            let held: i64 = conn
-                .query_row(
-                    "SELECT count(*) FROM pragma_table_info('measures') WHERE name = 'grain'",
-                    [],
-                    |row| row.get(0),
-                )
-                .map_err(Error::db(&db_path))?;
-            let columns = if held == 0 {
-                "ALTER TABLE measures ADD COLUMN grain REAL;
-                 ALTER TABLE measures ADD COLUMN leans REAL;"
-            } else {
-                ""
-            };
-            conn.execute_batch(&format!(
-                "BEGIN; {columns} PRAGMA user_version = 20; COMMIT;"
-            ))
-            .map_err(Error::db(&db_path))?
-        }
+        bring_up_to_date(&conn, &db_path, version)?;
         Ok(FolderDb {
             conn,
             album_dir: album_dir.to_path_buf(),
@@ -2489,35 +2531,12 @@ impl FolderDb {
         }
         pairing.commit().map_err(Error::db(&db_path))?;
         let before = self.conn.total_changes();
-        // Opened to be read only, whatever its path holds.
-        let address: String = other
-            .to_string_lossy()
-            .bytes()
-            .map(|byte| match byte {
-                b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'/' | b'-' | b'.' | b'_' => {
-                    char::from(byte).to_string()
-                }
-                _ => format!("%{byte:02X}"),
-            })
-            .collect();
+        // Held until the end: a copy in memory goes with it.
+        let (held, address) = open_to_read(&other)?;
         self.conn
-            .execute(
-                "ATTACH DATABASE ?1 AS other",
-                [format!("file:{address}?mode=ro")],
-            )
+            .execute("ATTACH DATABASE ?1 AS other", [address])
             .map_err(Error::db(&other))?;
         let taken = (|| {
-            let found: i64 = self
-                .conn
-                .query_row("PRAGMA other.user_version", [], |row| row.get(0))
-                .map_err(Error::db(&other))?;
-            if found != SCHEMA_VERSION {
-                return Err(Error::SchemaVersion {
-                    path: other.clone(),
-                    found,
-                    expected: SCHEMA_VERSION,
-                });
-            }
             let tx = self.conn.transaction().map_err(Error::db(&db_path))?;
             take(&tx)?;
             tx.commit().map_err(Error::db(&db_path))
@@ -2525,6 +2544,7 @@ impl FolderDb {
         self.conn
             .execute_batch("DETACH DATABASE other")
             .map_err(Error::db(&other))?;
+        drop(held);
         taken?;
         Ok(self.conn.total_changes() != before)
     }

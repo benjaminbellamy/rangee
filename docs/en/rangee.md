@@ -380,9 +380,9 @@ Quitting while a job runs asks first:
 ### The left panel
 
 It lists the drive by folders, albums, dates, places, people, keywords and
-cameras, plus the Timeline. A click on **Places** opens the map. An album
-that has several folders is a tree: the album, then its years, months and
-days.
+cameras. A click on **Dates** opens the Timeline, and one on **Places** the
+map. An album that has several folders is a tree: the album, then its years,
+months and days.
 
 ### The location field
 

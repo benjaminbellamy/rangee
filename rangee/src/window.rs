@@ -2119,8 +2119,7 @@ impl PlaceList {
                     label.add_css_class("heading");
                 }
                 (None, Some(Place::Timeline)) => {
-                    // Nor is the timeline a date among the others; the
-                    // calendar is the icon of the dates.
+                    // Nor is the timeline a date among the others.
                     content.append(&gtk::Image::from_icon_name("view-continuous-symbolic"));
                     label.add_css_class("heading");
                 }
@@ -17664,12 +17663,12 @@ impl Ui {
         {
             heading.place = Some(Place::Map);
         }
-        // And the timeline just above the dates.
-        let dates = lines
-            .iter()
-            .position(|line| matches!(line.fold, Some((Fold::Category(Section::Dates), _))));
-        if let Some(dates) = dates {
-            lines.insert(dates, Line::to(tr("Timeline"), Place::Timeline, 0));
+        // The page of the dates is the timeline, which goes through them all.
+        if let Some(heading) = lines
+            .iter_mut()
+            .find(|line| matches!(line.fold, Some((Fold::Category(Section::Dates), _))))
+        {
+            heading.place = Some(Place::Timeline);
         }
         self.sidebar.fill(lines);
         self.sidebar

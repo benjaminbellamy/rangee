@@ -409,9 +409,9 @@ Quitter pendant qu’un travail tourne pose d’abord la question :
 ### Le panneau de gauche
 
 Il liste le disque par dossiers, albums, dates, lieux, personnes, mots-clés
-et appareils, avec en plus la Chronologie. Un clic sur **Lieux** ouvre la
-carte. Un album qui a plusieurs dossiers est un arbre : l’album, puis ses
-années, ses mois et ses jours.
+et appareils. Un clic sur **Dates** ouvre la Chronologie, et un clic sur
+**Lieux** la carte. Un album qui a plusieurs dossiers est un arbre :
+l’album, puis ses années, ses mois et ses jours.
 
 ### Le champ d’emplacement
 

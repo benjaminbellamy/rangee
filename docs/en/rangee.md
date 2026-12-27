@@ -151,8 +151,10 @@ one to see more.
   sharing place is not one.
 - rangée cannot know where a disk is kept. To say it, tick **Kept somewhere
   else** in the **More** menu of its card.
-- **Photos** counts the photos of all your drives, connected or not, each
-  once however many copies it has; then those you can reach now.
+- **Photos** counts the photos of the active working drive; then those you
+  can reach now, on all the drives that are connected; then all those rangée
+  knows, also on the drives that are away. Each photo counts once, however
+  many copies it has.
 - **Free** is the room left on all your drives, with what your photos take
   and what other files do.
 - Albums, cameras, lenses, countries, faces and keywords are those of the

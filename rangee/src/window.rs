@@ -14498,6 +14498,7 @@ impl Ui {
             let connected = Library::exists(root);
             counted.push(tasks::ToCount {
                 root: root.clone(),
+                active: open.as_deref() == Some(root.as_path()),
                 connected,
                 elsewhere: elsewhere.contains(root),
             });

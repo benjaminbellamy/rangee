@@ -157,8 +157,10 @@ Premine uno per saperne di più.
   una sola copia, e un luogo di condivisione non è una copia.
 - rangée non può sapere dove è conservata un'unità. Per dirlo, spunta
   **Conservata altrove** nel menu **Altro** della sua scheda.
-- **Foto** conta le foto di tutte le tue unità, connesse o no, ciascuna una
-  sola volta anche se ha più copie; poi quelle raggiungibili ora.
+- **Foto** conta le foto dell'unità di lavoro attiva; poi quelle
+  raggiungibili ora, su tutte le unità connesse; poi tutte quelle che rangée
+  conosce, anche sulle unità assenti. Ogni foto conta una sola volta, anche
+  se ha più copie.
 - **Liberi** è lo spazio che resta su tutte le tue unità, con quello che
   occupano le tue foto e gli altri file.
 - Album, fotocamere, obiettivi, paesi, volti e parole chiave sono quelli

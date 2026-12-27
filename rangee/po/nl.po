@@ -92,8 +92,11 @@ msgstr "Elke foto staat op een schijf die op een andere plaats wordt bewaard. Ge
 msgid "See all the photos of the active working drive"
 msgstr "Alle foto’s van de actieve werkschijf bekijken"
 
-msgid "photos"
-msgstr "foto’s"
+msgid "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
+msgstr "Daaronder de foto’s van de schijven die nu verbonden zijn, daarna die van alle bekende schijven, ook de afwezige. Elke foto telt één keer."
+
+msgid "photos on the active drive"
+msgstr "foto’s op de actieve schijf"
 
 msgid "The room of all your drives, as it was when each was last connected"
 msgstr "De ruimte op al uw schijven, zoals die was toen elke schijf voor het laatst verbonden was"
@@ -121,6 +124,9 @@ msgstr "De trefwoorden in het linkerpaneel bekijken"
 
 msgid "within reach now"
 msgstr "nu bereikbaar"
+
+msgid "known in all"
+msgstr "in totaal bekend"
 
 msgid "of"
 msgstr "van"
@@ -997,6 +1003,9 @@ msgstr "de kopie die al op de schijf staat is beschadigd"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "de bron is alleen-lezen (controleer bij een kaart het schrijfbeveiligingsschuifje)"
+
+msgid "photos"
+msgstr "foto’s"
 
 msgid "Card not checked"
 msgstr "Kaart niet gecontroleerd"

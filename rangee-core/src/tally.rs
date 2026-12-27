@@ -126,6 +126,8 @@ impl DriveSeen {
 #[derive(Debug, Clone, Copy)]
 pub struct Drive<'a> {
     pub seen: &'a DriveSeen,
+    /// The working drive in use.
+    pub active: bool,
     pub connected: bool,
     /// Kept somewhere else than the others, as the user said.
     pub elsewhere: bool,
@@ -145,6 +147,8 @@ pub struct Followed {
 pub struct Tally {
     /// The photos of all the drives, each counted once.
     pub photos: usize,
+    /// Those of the active drive.
+    pub on_active: usize,
     /// Those of the drives that are connected.
     pub within_reach: usize,
     /// How many photos have one copy, two, and three or more.
@@ -163,6 +167,7 @@ struct Copies<'a> {
     disks: HashSet<&'a str>,
     kinds: HashSet<DiskKind>,
     elsewhere: bool,
+    active: bool,
     connected: bool,
 }
 
@@ -176,6 +181,7 @@ pub fn tally(drives: &[Drive]) -> Tally {
             copies.disks.insert(&drive.seen.disk.id);
             copies.kinds.insert(drive.seen.disk.kind);
             copies.elsewhere |= drive.elsewhere;
+            copies.active |= drive.active;
             copies.connected |= drive.connected;
         }
     }
@@ -210,6 +216,7 @@ pub fn tally(drives: &[Drive]) -> Tally {
     }
     Tally {
         photos: photos.len(),
+        on_active: photos.values().filter(|copies| copies.active).count(),
         within_reach: photos.values().filter(|copies| copies.connected).count(),
         by_copies,
         three_copies: followed(&|copies| copies.disks.len() >= COPIES),
@@ -270,6 +277,7 @@ mod tests {
     fn drive(seen: &DriveSeen, connected: bool, elsewhere: bool) -> Drive<'_> {
         Drive {
             seen,
+            active: false,
             connected,
             elsewhere,
         }
@@ -283,11 +291,15 @@ mod tests {
 
         let found = tally(&[
             drive(&laptop, true, false),
-            drive(&disk, false, false),
+            Drive {
+                active: true,
+                ..drive(&disk, true, false)
+            },
             drive(&nas, false, true),
         ]);
 
         assert_eq!(found.photos, 4);
+        assert_eq!(found.on_active, 2);
         assert_eq!(found.within_reach, 3);
         assert_eq!(found.by_copies, [2, 1, 1]);
         let followed = |lacking, days| Followed {

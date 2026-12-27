@@ -160,9 +160,10 @@ Druk op een tegel om meer te zien.
 - rangée kan niet weten waar een schijf wordt bewaard. Vink **Op een andere
   plaats bewaard** aan in het menu **Meer** van de kaart om dat aan te
   geven.
-- **Foto’s** telt de foto’s op al uw schijven, verbonden of niet, elke foto
-  één keer, hoeveel kopieën er ook zijn; daarna de foto’s die nu bereikbaar
-  zijn.
+- **Foto’s** telt de foto’s op de actieve werkschijf; daarna de foto’s die
+  nu bereikbaar zijn, op alle verbonden schijven; daarna alle foto’s die
+  rangée kent, ook op schijven die er nu niet zijn. Elke foto telt één keer,
+  hoeveel kopieën er ook zijn.
 - **Vrij** is de ruimte die op al uw schijven overblijft, met wat uw foto’s
   en wat andere bestanden innemen.
 - Albums, camera’s, objectieven, landen, gezichten en trefwoorden zijn die

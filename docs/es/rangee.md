@@ -155,9 +155,10 @@ Pulsa una para saber más.
   sola copia, y un lugar donde se comparte no es una copia.
 - rangée no puede saber dónde se guarda una unidad. Para decirlo, marca **Se
   guarda en otro lugar** en el menú **Más** de su ficha.
-- **Fotos** cuenta las fotos de todas tus unidades, conectadas o no, cada
-  una una sola vez aunque tenga varias copias; después, las que son
-  accesibles ahora.
+- **Fotos** cuenta las fotos de la unidad de trabajo activa; después, las
+  que son accesibles ahora, en todas las unidades conectadas; después, todas
+  las que rangée conoce, también en las unidades ausentes. Cada foto cuenta
+  una sola vez, aunque tenga varias copias.
 - **Libres** es el espacio que queda en todas tus unidades, con lo que
   ocupan tus fotos y los demás archivos.
 - Los álbumes, cámaras, objetivos, países, caras y palabras clave son los de

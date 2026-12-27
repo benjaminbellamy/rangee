@@ -1,5 +1,6 @@
 //! The numbers at the top of the home page: whether the photos are safe,
-//! how many there are and how many can be reached, the room of the disks,
+//! how many the active drive holds, how many can be reached and how many
+//! there are, the room of the disks,
 //! and what the active working drive holds.
 
 use std::cell::{Cell, RefCell};
@@ -44,11 +45,12 @@ pub const STYLE: &str = "
 
 /// The numbers that roll, in this order.
 const PHOTOS: usize = 0;
-const WITHIN_REACH: usize = 1;
-const ROOM_PHOTOS: usize = 2;
-const ROOM_TOTAL: usize = 3;
-const ROOM_FREE: usize = 4;
-const COUNTS: usize = 5;
+const ON_ACTIVE: usize = 1;
+const WITHIN_REACH: usize = 2;
+const ROOM_PHOTOS: usize = 3;
+const ROOM_TOTAL: usize = 4;
+const ROOM_FREE: usize = 5;
+const COUNTS: usize = 6;
 const NUMBERS: usize = COUNTS + 6;
 
 type Numbers = [f64; NUMBERS];
@@ -56,6 +58,7 @@ type Numbers = [f64; NUMBERS];
 fn numbers_of(tally: &Tally, counts: &Counts) -> Numbers {
     [
         tally.photos as f64,
+        tally.on_active as f64,
         tally.within_reach as f64,
         tally.room.photos as f64,
         tally.room.total as f64,
@@ -170,6 +173,7 @@ fn tile(sender: &Sender<Message>, tooltip: &str, message: fn() -> Message) -> gt
 /// A large number and its name, over a bar and a line of details.
 struct Large {
     number: gtk::Label,
+    name: gtk::Label,
     bar: gtk::DrawingArea,
     details: gtk::Label,
 }
@@ -205,6 +209,7 @@ impl Large {
         tile.set_child(Some(&content));
         Large {
             number,
+            name: what,
             bar,
             details,
         }
@@ -215,6 +220,8 @@ impl Large {
 enum BarColour {
     /// The main colour of the theme.
     Accent,
+    /// The same, lighter.
+    LightAccent,
     /// The colour of the text, lighter.
     Grey,
 }
@@ -236,8 +243,10 @@ fn draw_bar(
     context.paint()?;
     let mut from = 0.0;
     for &(share, colour) in shares {
+        let accent = adw::StyleManager::default().accent_color_rgba();
         let colour = match colour {
-            BarColour::Accent => adw::StyleManager::default().accent_color_rgba(),
+            BarColour::Accent => accent,
+            BarColour::LightAccent => accent.with_alpha(0.45),
             BarColour::Grey => text.with_alpha(0.4),
         };
         context.set_source_color(&colour);
@@ -348,15 +357,32 @@ impl Dashboard {
 
         let photos_tile = tile(
             sender,
-            &tr("See all the photos of the active working drive"),
+            &format!(
+                "{}\n{}",
+                tr("See all the photos of the active working drive"),
+                tr(
+                    "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
+                )
+            ),
             || Message::Go(Place::Timeline),
         );
         photos_tile.set_size_request(LARGE_WIDTH, -1);
         let numbers = shown.clone();
-        let photos = Large::new(&photos_tile, &tr("photos"), move || {
+        let photos = Large::new(&photos_tile, &tr("photos on the active drive"), move || {
             let shown = numbers.get();
-            vec![(share(shown[WITHIN_REACH], shown[PHOTOS]), BarColour::Accent)]
+            let all = shown[PHOTOS];
+            let others = shown[WITHIN_REACH] - shown[ON_ACTIVE];
+            vec![
+                (share(shown[ON_ACTIVE], all), BarColour::Accent),
+                (share(others, all), BarColour::LightAccent),
+            ]
         });
+        // On two lines beside the number: on one, the tile would be so wide
+        // that the small ones would no longer fit on its row.
+        photos.name.set_wrap(true);
+        photos.name.set_lines(2);
+        photos.name.set_max_width_chars(14);
+        photos.name.set_valign(gtk::Align::Center);
 
         let room_tile = tile(
             sender,
@@ -541,11 +567,13 @@ impl Tiles {
 
     fn draw(&self, numbers: Numbers) {
         self.shown.set(numbers);
-        self.photos.number.set_label(&grouped(numbers[PHOTOS]));
+        self.photos.number.set_label(&grouped(numbers[ON_ACTIVE]));
         self.photos.details.set_label(&format!(
-            "{} {}",
+            "{} {}\n{} {}",
             grouped(numbers[WITHIN_REACH]),
-            tr("within reach now")
+            tr("within reach now"),
+            grouped(numbers[PHOTOS]),
+            tr("known in all")
         ));
         let bytes = |index: usize| glib::format_size(numbers[index] as u64);
         self.room.number.set_label(&bytes(ROOM_FREE));

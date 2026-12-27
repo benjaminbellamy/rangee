@@ -92,8 +92,11 @@ msgstr "Cada foto está en una unidad guardada en otro lugar. Di cuál en Más, 
 msgid "See all the photos of the active working drive"
 msgstr "Ver todas las fotos de la unidad de trabajo activa"
 
-msgid "photos"
-msgstr "fotos"
+msgid "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
+msgstr "Debajo, las fotos de las unidades conectadas ahora y después las de todas las unidades conocidas, también las ausentes. Cada foto cuenta una sola vez."
+
+msgid "photos on the active drive"
+msgstr "fotos en la unidad activa"
 
 msgid "The room of all your drives, as it was when each was last connected"
 msgstr "El espacio de todas tus unidades, tal como estaba cuando cada una se conectó por última vez"
@@ -121,6 +124,9 @@ msgstr "Ver las palabras clave en el panel izquierdo"
 
 msgid "within reach now"
 msgstr "accesibles ahora"
+
+msgid "known in all"
+msgstr "conocidas en total"
 
 msgid "of"
 msgstr "de"
@@ -997,6 +1003,9 @@ msgstr "la copia que ya está en la unidad está dañada"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "el origen es de solo lectura (en una tarjeta, comprueba la pestaña de bloqueo)"
+
+msgid "photos"
+msgstr "fotos"
 
 msgid "Card not checked"
 msgstr "Tarjeta no comprobada"

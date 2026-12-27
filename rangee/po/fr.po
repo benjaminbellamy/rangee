@@ -92,8 +92,11 @@ msgstr "Chaque photo est sur un disque gardé ailleurs. Dites lequel dans Plus, 
 msgid "See all the photos of the active working drive"
 msgstr "Voir toutes les photos du disque de travail actif"
 
-msgid "photos"
-msgstr "photos"
+msgid "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
+msgstr "En dessous, les photos des disques connectés maintenant, puis celles de tous les disques connus, même absents. Chaque photo compte une seule fois."
+
+msgid "photos on the active drive"
+msgstr "photos sur le disque actif"
 
 msgid "The room of all your drives, as it was when each was last connected"
 msgstr "La place de tous vos disques, telle qu’elle était quand chacun a été connecté pour la dernière fois"
@@ -121,6 +124,9 @@ msgstr "Voir les mots-clés dans le panneau de gauche"
 
 msgid "within reach now"
 msgstr "accessibles maintenant"
+
+msgid "known in all"
+msgstr "connues en tout"
 
 msgid "of"
 msgstr "sur"
@@ -997,6 +1003,9 @@ msgstr "la copie déjà sur le disque est endommagée"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "l’origine est en lecture seule (sur une carte, vérifiez le verrou)"
+
+msgid "photos"
+msgstr "photos"
 
 msgid "Card not checked"
 msgstr "Carte non contrôlée"

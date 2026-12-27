@@ -168,9 +168,10 @@ Drücken Sie auf eine, um mehr zu erfahren.
 - rangée kann nicht wissen, wo ein Laufwerk aufbewahrt wird. Um es
   anzugeben, setzen Sie im Menü **Mehr** seiner Karte das Häkchen bei **An
   einem anderen Ort**.
-- **Fotos** zählt die Fotos auf allen Ihren Laufwerken, ob verbunden oder
-  nicht, jedes nur einmal, wie viele Kopien es auch hat; dann die, die jetzt
-  erreichbar sind.
+- **Fotos** zählt die Fotos des aktiven Arbeitslaufwerks; dann die, die
+  jetzt erreichbar sind, auf allen verbundenen Laufwerken; dann alle, die
+  rangée kennt, auch auf Laufwerken, die gerade nicht da sind. Jedes Foto
+  zählt nur einmal, wie viele Kopien es auch hat.
 - **Frei** ist der Platz, der auf allen Ihren Laufwerken bleibt, mit dem,
   was Ihre Fotos und was andere Dateien belegen.
 - Alben, Kameras, Objektive, Länder, Gesichter und Stichwörter sind die des

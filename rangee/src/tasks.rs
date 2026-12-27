@@ -2100,6 +2100,7 @@ fn remember_drive(root: &Path) -> Result<(), String> {
 /// A drive the home page shows, to be counted.
 pub struct ToCount {
     pub root: PathBuf,
+    pub active: bool,
     pub connected: bool,
     pub elsewhere: bool,
 }
@@ -2134,6 +2135,7 @@ pub fn spawn_tally(
             .iter()
             .map(|(drive, seen)| Drive {
                 seen,
+                active: drive.active,
                 connected: drive.connected,
                 elsewhere: drive.elsewhere,
             })

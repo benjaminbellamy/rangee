@@ -161,9 +161,10 @@ Appuyez sur l’une d’elles pour en savoir plus.
   lieu de partage n’en est pas une.
 - rangée ne peut pas savoir où un disque est gardé. Pour le dire, cochez
   **Gardé ailleurs** dans le menu **Plus** de sa carte.
-- **Photos** compte les photos de tous vos disques, connectés ou non,
-  chacune une seule fois quel que soit son nombre de copies ; puis celles
-  qui sont accessibles maintenant.
+- **Photos** compte les photos du disque de travail actif ; puis celles qui
+  sont accessibles maintenant, sur tous les disques connectés ; puis toutes
+  celles que rangée connaît, y compris sur les disques absents. Chaque photo
+  compte une seule fois, quel que soit son nombre de copies.
 - **Libres** est la place qui reste sur tous vos disques, avec ce que
   prennent vos photos et les autres fichiers.
 - Les albums, appareils, objectifs, pays, visages et mots-clés sont ceux du

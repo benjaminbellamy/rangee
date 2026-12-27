@@ -439,6 +439,9 @@ een kleine.
 - Foto’s worden getoond als een raster van afbeeldingen; een schuifregelaar
   rechtsonder bepaalt hun grootte. Helemaal rechts staat op elke rij één
   foto.
+- Links en Rechts maken de foto’s kleiner of groter. Omhoog en Omlaag gaan
+  een rij omhoog of omlaag. Page Up en Page Down gaan naar de vorige of
+  volgende foto, één voor één.
 - Erboven verandert de eerste regel wat u ziet: foto’s, video’s of beide,
   gelijkende foto’s samen of apart, met of zonder de kwaliteit. Elke keuze
   is een vakje om aan te vinken; foto’s en video’s kunnen niet allebei
@@ -1271,8 +1274,10 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   het wissen.
 - C: vergelijken. A: analyseren. E: volgende versie van een bewerkte foto.
 - Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.
-- Links, Rechts: vorige en volgende foto. Esc: terug naar de lijst, of
-  deselecteren.
+- Tussen de foto’s: Links, Rechts: kleiner, groter. Omhoog, Omlaag: een rij
+  omhoog, omlaag. Page Up, Page Down: vorige, volgende foto.
+- Eén foto open: Links, Rechts: vorige en volgende foto.
+- Esc: terug naar de lijst, of deselecteren.
 - Bij het vergelijken: `+`, `-` en `*`.
 
 ## Wat waar werkt

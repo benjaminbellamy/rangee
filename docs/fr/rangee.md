@@ -439,6 +439,9 @@ photos s’ouvre aussi vite qu’un petit.
 
 - Les photos sont montrées en grille d’images ; un curseur, en bas à droite,
   règle leur taille. Tout à droite, chaque ligne contient une seule photo.
+- Gauche et Droite réduisent ou agrandissent les photos. Haut et Bas montent
+  ou descendent d’une ligne. Page préc. et Page suiv. vont à la photo
+  d’avant ou d’après, une par une.
 - Au-dessus, la première ligne change ce qui est vu : photos, vidéos ou les
   deux, photos semblables ensemble ou séparées, avec ou sans la qualité.
   Chaque choix est une case à cocher ; photos et vidéos ne peuvent pas être
@@ -1281,8 +1284,11 @@ pour nommer un lieu ou dessiner une carte.
   l’effacer.
 - C : comparer. A : analyser. E : version suivante d’une photo retouchée.
 - Ctrl+D : développer le fichier brut de la photo sélectionnée.
-- Gauche, Droite : photo précédente et suivante. Échap : retour à la liste, ou
-  désélectionner.
+- Parmi les photos : Gauche, Droite : plus petit, plus grand. Haut, Bas :
+  une ligne plus haut, plus bas. Page préc., Page suiv. : photo précédente,
+  suivante.
+- Une photo ouverte : Gauche, Droite : photo précédente et suivante.
+- Échap : retour à la liste, ou tout désélectionner.
 - Pendant une comparaison : `+`, `-` et `*`.
 
 ## Ce qui fonctionne, et où

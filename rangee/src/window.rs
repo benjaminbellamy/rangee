@@ -5252,29 +5252,41 @@ fn places(frames: &[Option<Framed>], columns: usize) -> Vec<Option<usize>> {
     places
 }
 
-/// Where an arrow key leads from the place `from` of a grid, when the place
-/// beside it is left empty: the grid itself would stay where it is.
-fn past_empty(
+/// Where a key leads in a grid whose selected photos go `from` a first place
+/// to a last one. Page Up and Page Down go to the photo before and after. Up
+/// and Down are left to the grid itself, but where the place they lead to is
+/// empty: it would stay where it is.
+fn led_to(
     key: gdk::Key,
-    from: u32,
+    from: Option<(u32, u32)>,
     columns: u32,
     count: u32,
     holds_photo: &dyn Fn(u32) -> bool,
 ) -> Option<u32> {
-    let beside = match key {
-        gdk::Key::Right => from + 1,
-        gdk::Key::Left => from.checked_sub(1)?,
-        gdk::Key::Down => from + columns,
-        gdk::Key::Up => from.checked_sub(columns)?,
-        _ => return None,
-    };
-    if beside >= count || holds_photo(beside) {
-        return None;
-    }
-    match key {
-        gdk::Key::Right => (beside..count).find(|place| holds_photo(*place)),
-        // A row starts with a photo: the last one of that row.
-        _ => (0..beside).rev().find(|place| holds_photo(*place)),
+    let before = |place: u32| (0..place).rev().find(|place| holds_photo(*place));
+    let after = |place: u32| (place..count).find(|place| holds_photo(*place));
+    match (key, from) {
+        (gdk::Key::Page_Up | gdk::Key::KP_Page_Up, Some((first, _))) => {
+            // At the very first, it stays, and does not page away.
+            before(first).or(Some(first))
+        }
+        (gdk::Key::Page_Down | gdk::Key::KP_Page_Down, Some((_, last))) => {
+            after(last + 1).or(Some(last))
+        }
+        (
+            gdk::Key::Page_Up | gdk::Key::KP_Page_Up | gdk::Key::Page_Down | gdk::Key::KP_Page_Down,
+            None,
+        ) => after(0),
+        (gdk::Key::Up, Some((first, _))) => {
+            let above = first.checked_sub(columns)?;
+            // A row starts with a photo: the last one of that row.
+            (!holds_photo(above)).then(|| before(above))?
+        }
+        (gdk::Key::Down, Some((_, last))) => {
+            let below = last + columns;
+            (below < count && !holds_photo(below)).then(|| before(below))?
+        }
+        _ => None,
     }
 }
 
@@ -7077,33 +7089,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     photo_view.add_controller(files_drop(&sender, Message::FilesDroppedHere));
     let activate = sender.clone();
     photo_view.connect_activate(move |_, _| post(&activate, Message::ActivatePhoto));
-    let arrows = gtk::EventControllerKey::new();
-    arrows.set_propagation_phase(gtk::PropagationPhase::Capture);
-    let (grid, selection) = (photo_view.downgrade(), photo_selection.clone());
-    arrows.connect_key_pressed(move |_, key, _, held| {
-        let with_a_key = held.intersects(
-            gdk::ModifierType::CONTROL_MASK
-                | gdk::ModifierType::SHIFT_MASK
-                | gdk::ModifierType::ALT_MASK,
-        );
-        let chosen = selection.selection();
-        let Some(grid) = grid.upgrade().filter(|_| !with_a_key && !chosen.is_empty()) else {
-            return glib::Propagation::Proceed;
-        };
-        let from = match key {
-            gdk::Key::Left | gdk::Key::Up => chosen.minimum(),
-            _ => chosen.maximum(),
-        };
-        let holds_photo = |place| holds_photo(&selection, place);
-        let count = selection.n_items();
-        let Some(place) = past_empty(key, from, grid.max_columns(), count, &holds_photo) else {
-            return glib::Propagation::Proceed;
-        };
-        let how = gtk::ListScrollFlags::SELECT | gtk::ListScrollFlags::FOCUS;
-        grid.scroll_to(place, how, None);
-        glib::Propagation::Stop
-    });
-    photo_view.add_controller(arrows);
     let photos_title = left_label("", Some("title-3"));
     // Two lines: what changes the view, then what is done to the photos.
     let photos_bar = gtk::Box::new(gtk::Orientation::Vertical, 6);
@@ -7357,7 +7342,39 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     )));
     doing.append(&mark_button);
     on_selection.push(mark_button.clone().upcast());
-    // Ctrl and the wheel over the pictures move that slider.
+    // Left and Right move that slider; the other keys go from photo to photo.
+    let arrows = gtk::EventControllerKey::new();
+    arrows.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let (grid, selection) = (photo_view.downgrade(), photo_selection.clone());
+    let slider = thumb_size.clone();
+    arrows.connect_key_pressed(move |_, key, _, held| {
+        let with_a_key = held.intersects(
+            gdk::ModifierType::CONTROL_MASK
+                | gdk::ModifierType::SHIFT_MASK
+                | gdk::ModifierType::ALT_MASK,
+        );
+        let Some(grid) = grid.upgrade().filter(|_| !with_a_key) else {
+            return glib::Propagation::Proceed;
+        };
+        let step = slider.adjustment().step_increment();
+        match key {
+            gdk::Key::Left | gdk::Key::KP_Left => slider.set_value(slider.value() - step),
+            gdk::Key::Right | gdk::Key::KP_Right => slider.set_value(slider.value() + step),
+            _ => {
+                let holds_photo = |place| holds_photo(&selection, place);
+                let (chosen, count) = (selection.selection(), selection.n_items());
+                let from = (!chosen.is_empty()).then(|| (chosen.minimum(), chosen.maximum()));
+                let Some(place) = led_to(key, from, grid.max_columns(), count, &holds_photo) else {
+                    return glib::Propagation::Proceed;
+                };
+                let how = gtk::ListScrollFlags::SELECT | gtk::ListScrollFlags::FOCUS;
+                grid.scroll_to(place, how, None);
+            }
+        }
+        glib::Propagation::Stop
+    });
+    photo_view.add_controller(arrows);
+    // Ctrl and the wheel over the pictures move it too.
     let wheel = gtk::EventControllerScroll::new(
         gtk::EventControllerScrollFlags::VERTICAL | gtk::EventControllerScrollFlags::DISCRETE,
     );
@@ -21797,19 +21814,26 @@ mod tests {
     }
 
     #[test]
-    fn arrow_keys_go_past_the_places_left_empty() {
+    fn keys_go_past_the_places_left_empty() {
         // Rows of three: 0 1 -, 3 4 5, 6 - -.
         let holds = |place: u32| [0, 1, 3, 4, 5, 6].contains(&place);
-        let go = |key, from| past_empty(key, from, 3, 9, &holds);
-        assert_eq!(go(gdk::Key::Right, 1), Some(3));
-        assert_eq!(go(gdk::Key::Left, 3), Some(1));
+        let go = |key, from| led_to(key, Some((from, from)), 3, 9, &holds);
         assert_eq!(go(gdk::Key::Up, 5), Some(1));
         assert_eq!(go(gdk::Key::Down, 5), Some(6));
-        // Beside a photo, and at both ends, the grid does it.
-        assert_eq!(go(gdk::Key::Right, 0), None);
-        assert_eq!(go(gdk::Key::Left, 0), None);
+        // Onto a photo, and at the end, the grid does it.
+        assert_eq!(go(gdk::Key::Up, 4), None);
         assert_eq!(go(gdk::Key::Down, 6), None);
-        assert_eq!(go(gdk::Key::Right, 6), None);
+        // One photo after another, from one row to the next.
+        assert_eq!(go(gdk::Key::Page_Down, 0), Some(1));
+        assert_eq!(go(gdk::Key::Page_Down, 1), Some(3));
+        assert_eq!(go(gdk::Key::Page_Up, 3), Some(1));
+        // It stays at both ends.
+        assert_eq!(go(gdk::Key::Page_Down, 6), Some(6));
+        assert_eq!(go(gdk::Key::Page_Up, 0), Some(0));
+        // From several, on from their end; from none, to the first photo.
+        let from = |from| led_to(gdk::Key::Page_Down, from, 3, 9, &holds);
+        assert_eq!(from(Some((0, 4))), Some(5));
+        assert_eq!(from(None), Some(0));
     }
 
     #[test]

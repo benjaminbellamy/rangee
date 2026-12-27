@@ -409,6 +409,9 @@ one.
 
 - Photos are shown as a grid of pictures; a slider at the bottom right sets
   their size. At its right end, each row holds one photo.
+- Left and Right make the photos smaller or larger. Up and Down go one row
+  up or down. Page Up and Page Down go to the photo before or after, one by
+  one.
 - Above them, the first line changes what is seen: photos, videos or both,
   look-alikes together or apart, quality or not. Each is a box to tick;
   photos and videos cannot both be left out. The second line acts on the
@@ -1182,8 +1185,10 @@ map.
   quality as a web, as bars, or not. F: the filter. Shift+F: clear it.
 - C: compare. A: analyse. E: next version of an edited photo.
 - Ctrl+D: develop the raw file of the selected photo.
-- Left, Right: previous and next photo. Escape: back to the list, or
-  unselect.
+- Among the photos: Left, Right: smaller, larger. Up, Down: one row up,
+  down. Page Up, Page Down: previous, next photo.
+- One photo open: Left, Right: previous and next photo.
+- Escape: back to the list, or unselect.
 - When comparing: `+`, `-` and `*`.
 
 ## What works where

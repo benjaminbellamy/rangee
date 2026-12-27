@@ -434,6 +434,9 @@ de miles de fotos se abre tan rápido como una pequeña.
 - Las fotos se muestran como una cuadrícula de imágenes; un control
   deslizante, abajo a la derecha, fija su tamaño. Del todo a la derecha,
   cada fila tiene una sola foto.
+- Izquierda y Derecha hacen las fotos más pequeñas o más grandes. Arriba y
+  Abajo suben o bajan una fila. Re Pág y Av Pág van a la foto anterior o
+  siguiente, una por una.
 - Encima, la primera línea cambia lo que se ve: fotos, vídeos o ambos, fotos
   parecidas juntas o separadas, con o sin la calidad. Cada opción es una
   casilla para marcar; fotos y vídeos no se pueden ocultar a la vez. La
@@ -1254,8 +1257,11 @@ nombre a un lugar o dibujar un mapa.
   calidad en telaraña, en barras o no. F: el filtro. Mayús+F: quitarlo.
 - C: comparar. A: analizar. E: versión siguiente de una foto editada.
 - Ctrl+D: revelar el archivo RAW de la foto seleccionada.
-- Izquierda, Derecha: foto anterior y siguiente. Esc: volver a la lista, o
-  deseleccionar.
+- Entre las fotos: Izquierda, Derecha: más pequeñas, más grandes. Arriba,
+  Abajo: una fila más arriba, más abajo. Re Pág, Av Pág: foto anterior,
+  siguiente.
+- Una foto abierta: Izquierda, Derecha: foto anterior y siguiente.
+- Esc: volver a la lista, o deseleccionar.
 - Al comparar: `+`, `-` y `*`.
 
 ## Qué funciona y dónde

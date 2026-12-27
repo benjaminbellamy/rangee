@@ -452,6 +452,9 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 - Die Fotos werden als Raster von Bildern gezeigt; ein Schieberegler unten
   rechts legt ihre Größe fest. Ganz rechts steht in jeder Zeile ein einziges
   Foto.
+- Links und Rechts machen die Fotos kleiner oder größer. Oben und Unten
+  gehen eine Zeile hinauf oder hinunter. Bild auf und Bild ab gehen zum
+  vorigen oder nächsten Foto, eines nach dem anderen.
 - Darüber ändert die erste Zeile, was zu sehen ist: Fotos, Videos oder
   beides, ähnliche Fotos zusammen oder getrennt, mit oder ohne Qualität.
   Jede Wahl ist ein Kästchen zum Ankreuzen; Fotos und Videos lassen sich
@@ -1307,8 +1310,10 @@ zeichnen.
 - C: vergleichen. A: analysieren. E: nächste Version eines bearbeiteten
   Fotos.
 - Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.
-- Links, Rechts: vorheriges und nächstes Foto. Esc: zurück zur Liste oder
-  Auswahl aufheben.
+- Zwischen den Fotos: Links, Rechts: kleiner, größer. Oben, Unten: eine
+  Zeile hinauf, hinunter. Bild auf, Bild ab: voriges, nächstes Foto.
+- Ein Foto geöffnet: Links, Rechts: vorheriges und nächstes Foto.
+- Esc: zurück zur Liste oder Auswahl aufheben.
 - Beim Vergleichen: `+`, `-` und `*`.
 
 ## Was wo funktioniert

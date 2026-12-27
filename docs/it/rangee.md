@@ -434,6 +434,9 @@ di foto si apre velocemente quanto una piccola.
 - Le foto sono mostrate come una griglia di immagini; un cursore in basso a
   destra ne regola la dimensione. Tutto a destra, ogni riga contiene una
   sola foto.
+- Sinistra e Destra rimpiccioliscono o ingrandiscono le foto. Su e Giù
+  salgono o scendono di una riga. Pag su e Pag giù vanno alla foto
+  precedente o successiva, una per una.
 - Sopra, la prima riga cambia ciò che si vede: foto, video o entrambi, foto
   simili insieme o separate, con o senza la qualità. Ogni scelta è una
   casella da spuntare; foto e video non si possono nascondere insieme. La
@@ -1260,8 +1263,10 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   a ragnatela, a barre o no. F: il filtro. Maiusc+F: toglierlo.
 - C: confronta. A: analizza. E: versione successiva di una foto modificata.
 - Ctrl+D: sviluppa il file raw della foto selezionata.
-- Sinistra, Destra: foto precedente e successiva. Esc: torna all'elenco, o
-  deseleziona.
+- Tra le foto: Sinistra, Destra: più piccole, più grandi. Su, Giù: una riga
+  più su, più giù. Pag su, Pag giù: foto precedente, successiva.
+- Una foto aperta: Sinistra, Destra: foto precedente e successiva.
+- Esc: torna all'elenco, o deseleziona.
 - Durante il confronto: `+`, `-` e `*`.
 
 ## Che cosa funziona dove

@@ -7339,10 +7339,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let grid_room = gtk::DrawingArea::new();
     grid_room.set_hexpand(true);
     let resized = sender.clone();
-    grid_room.connect_resize(move |_, width, _| post(&resized, Message::GridRoom(width)));
     let grid = gtk::Box::new(gtk::Orientation::Vertical, 0);
     grid.append(&grid_room);
     let grid_scroller = scrolled(&photo_view);
+    // Beside the photos: over them it would hide their boxes to tick. And
+    // always there, for the photos not to change size with it.
+    grid_scroller.set_overlay_scrolling(false);
+    grid_scroller.set_vscrollbar_policy(gtk::PolicyType::Always);
     let scrolled_to = sender.clone();
     grid_scroller
         .vadjustment()
@@ -7352,10 +7355,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     grid_scroller
         .vadjustment()
         .connect_changed(move |_| post(&laid_out, Message::GridScrolled));
+    let bar = grid_scroller.vscrollbar();
+    let beside = move |width: i32| width - bar.measure(gtk::Orientation::Horizontal, -1).1;
+    let left = beside.clone();
+    grid_room.connect_resize(move |_, width, _| post(&resized, Message::GridRoom(left(width))));
     let (resized, room) = (sender.clone(), grid_room.clone());
     grid_scroller
         .vadjustment()
-        .connect_page_size_notify(move |_| post(&resized, Message::GridRoom(room.width())));
+        .connect_page_size_notify(move |_| post(&resized, Message::GridRoom(beside(room.width()))));
     grid_scroller.set_vexpand(true);
     grid.append(&grid_scroller);
     photo_stack.add_named(&grid, Some("list"));

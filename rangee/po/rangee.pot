@@ -2900,7 +2900,7 @@ msgstr ""
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr ""
 
-msgid "See the photos of this drive"
+msgid "See the album you last opened on this drive"
 msgstr ""
 
 msgid "Back up online"

@@ -2906,8 +2906,8 @@ msgstr "Fotos von einer Karte, einem Telefon, einer Kamera oder aus einem Ordner
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Einen leeren Ordner auf einer anderen Platte oder einem NAS wählen, der zur zweiten Kopie des Arbeitslaufwerks wird"
 
-msgid "See the photos of this drive"
-msgstr "Die Fotos dieses Laufwerks ansehen"
+msgid "See the album you last opened on this drive"
+msgstr "Das zuletzt geöffnete Album auf diesem Laufwerk ansehen"
 
 msgid "Back up online"
 msgstr "Online sichern"

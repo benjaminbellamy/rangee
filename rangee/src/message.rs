@@ -438,6 +438,8 @@ pub enum Message {
     /// A rule of [`crate::settings::OTHER_XMP_RULES`] was chosen, by its
     /// position.
     OtherXmpChosen(u32),
+    /// Shows the album last looked at, or the Timeline when it is gone.
+    OpenLastAlbum,
     /// Opens a web page in the browser.
     OpenLink(&'static str),
 

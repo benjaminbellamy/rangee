@@ -63,6 +63,26 @@ pub enum Place {
     Help,
 }
 
+impl Place {
+    /// What an album is remembered by between two launches: its path on the
+    /// drive, with a stroke at its end when it is shown with all the folders
+    /// under it. `None` for what is not an album.
+    pub fn album_key(&self) -> Option<String> {
+        match self {
+            Place::Album(album) => Some(album.relative_path()),
+            Place::AlbumFolder(folder) => Some(format!("{folder}/")),
+            _ => None,
+        }
+    }
+
+    pub fn of_album_key(key: &str) -> Option<Place> {
+        match key.strip_suffix('/') {
+            Some(folder) => Some(Place::AlbumFolder(folder.to_string())),
+            None => AlbumTarget::from_relative_path(key).map(Place::Album),
+        }
+    }
+}
+
 /// The categories of the left panel, each of which can be folded away.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
@@ -427,6 +447,20 @@ pub fn group_name(group: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_album_is_found_again_by_what_is_remembered_of_it() {
+        let album = AlbumTarget::from_relative_path("2026/2026-08 Shoot").unwrap();
+        for place in [
+            Place::Album(album),
+            Place::AlbumFolder("2026/2026-08 Shoot".to_string()),
+        ] {
+            let key = place.album_key().unwrap();
+            assert_eq!(Place::of_album_key(&key), Some(place));
+        }
+        assert_eq!(Place::Timeline.album_key(), None);
+        assert_eq!(Place::of_album_key(""), None);
+    }
 
     #[test]
     fn sets_of_faces_survive_the_bookmarks_file() {

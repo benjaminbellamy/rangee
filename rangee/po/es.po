@@ -2906,8 +2906,8 @@ msgstr "Copiar fotos de una tarjeta, un teléfono, una cámara o una carpeta a l
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de la unidad de trabajo"
 
-msgid "See the photos of this drive"
-msgstr "Ver las fotos de esta unidad"
+msgid "See the album you last opened on this drive"
+msgstr "Ver el último álbum abierto en esta unidad"
 
 msgid "Back up online"
 msgstr "Copia de seguridad en línea"

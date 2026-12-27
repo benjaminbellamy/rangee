@@ -43,6 +43,7 @@ const DESCRIBE_LANGUAGE: &str = "describe-language";
 const DESCRIBE_BY_ITSELF: &str = "describe-by-itself";
 const MEASURE_AT_IMPORT: &str = "measure-at-import";
 const PEOPLE_AT_IMPORT: &str = "people-at-import";
+const LAST_ALBUM: &str = "last-album";
 const IMMICH_ADDRESS: &str = "immich-address";
 const IMMICH_KEY_SAVED: &str = "immich-key-saved";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
@@ -354,6 +355,16 @@ impl Settings {
     /// Remembers that no working drive is active.
     pub fn no_active_drive(&self) -> Result<(), glib::Error> {
         self.set_paths(ACTIVE_DRIVE, &[]);
+        self.save()
+    }
+
+    /// The album last looked at, as `Place::album_key` writes it.
+    pub fn last_album(&self) -> String {
+        text_or(self.file.string(GROUP, LAST_ALBUM).ok().as_deref(), "")
+    }
+
+    pub fn set_last_album(&self, album: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, LAST_ALBUM, album);
         self.save()
     }
 

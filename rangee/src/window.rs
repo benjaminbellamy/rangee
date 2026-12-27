@@ -9117,6 +9117,17 @@ impl Ui {
                 self.volumes_changed();
                 self.show_current();
             }
+            Message::OpenLastAlbum => {
+                let last =
+                    Place::of_album_key(&self.settings.last_album()).filter(|last| match last {
+                        Place::Album(album) => {
+                            self.albums().iter().any(|known| known.target == *album)
+                        }
+                        Place::AlbumFolder(folder) => self.album_under(folder).is_some(),
+                        _ => false,
+                    });
+                self.handle(Message::Go(last.unwrap_or(Place::Timeline)));
+            }
             Message::EjectSource(root) => self.eject(&root),
             Message::CloseDrive => {
                 self.release_drive();
@@ -14180,6 +14191,12 @@ impl Ui {
 
     fn show_current(self: &Rc<Self>) {
         let place = self.state.borrow().history.current().clone();
+        if let Some(album) = place.album_key()
+            && album != self.settings.last_album()
+            && let Err(error) = self.settings.set_last_album(&album)
+        {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
         let needs_drive = !matches!(place, Place::Home | Place::Settings | Place::Import);
         let page = if needs_drive && self.library_root().is_none() {
             self.fill_home();
@@ -14722,9 +14739,12 @@ impl Ui {
             let mut buttons = Vec::new();
             let mut planned = Vec::new();
             if active {
-                menu.push((tr("Open"), Message::OpenLibrary));
+                menu.push((tr("Open"), |_| Message::OpenLastAlbum));
                 menu.push((tr("Import"), |_| Message::Go(Place::Import)));
-                buttons.push(("folder-open-symbolic", tr("See the photos of this drive")));
+                buttons.push((
+                    "folder-open-symbolic",
+                    tr("See the album you last opened on this drive"),
+                ));
                 buttons.push(("rangee-import-card-symbolic", tr("Import to working drive")));
                 planned.push(tr("Back up online"));
             } else if connected {
@@ -14782,7 +14802,9 @@ impl Ui {
                         Some(Ok(glance)) if glance.library.is_some() && !synced
                     ),
                 corner: connected.then_some(Corner::Active(active)),
-                pressed: if reachable {
+                pressed: if active {
+                    Message::OpenLastAlbum
+                } else if reachable {
                     Message::ConnectDrive(root.clone())
                 } else {
                     Message::OpenLibrary(root.clone())

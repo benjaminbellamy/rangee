@@ -2906,8 +2906,8 @@ msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de werk
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van de werkschijf wordt"
 
-msgid "See the photos of this drive"
-msgstr "De foto’s van deze schijf bekijken"
+msgid "See the album you last opened on this drive"
+msgstr "Het laatst geopende album op deze schijf bekijken"
 
 msgid "Back up online"
 msgstr "Online back-up"

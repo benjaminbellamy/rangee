@@ -4098,14 +4098,15 @@ struct GridQuality {
 type Margins = (f64, f64);
 /// In a cell, that of its badges, which are on two rows below.
 const CELL_MARGINS: Margins = (24.0, 46.0);
-/// Over the photo of the viewer, and how large it is drawn there.
-const VIEWER_MARGINS: Margins = (4.0, 6.0);
-const VIEWER_QUALITY: (i32, i32) = (330, 270);
+/// Over the photo of the viewer, under the score, and how large it is drawn
+/// there.
+const VIEWER_MARGINS: Margins = (28.0, 6.0);
+const VIEWER_QUALITY: (i32, i32) = (330, 294);
 /// The most a large photo of the grid has of it hidden by its quality.
 const LARGEST_QUALITY: (f64, f64) = (360.0, 310.0);
 /// The narrowest room that names the bars, and the lowest that still shows
 /// the colours.
-const NAMED_BARS: f64 = 160.0;
+const NAMED_BARS: f64 = 130.0;
 const WITH_COLOURS: f64 = 100.0;
 /// The smallest web that is worth naming the levels of.
 const NAMED_WEB: f64 = 40.0;
@@ -4123,8 +4124,57 @@ fn score_text(levels: &[Option<f64>; rangee_core::quality::LEVELS]) -> String {
     format!("{:.0} %", rangee_core::quality::score(levels) * 100.0)
 }
 
-/// Draws over a photo its score, its levels, as a web or as bars, and its
-/// colours under them.
+/// Writes the score of a photo at the right of a room this wide, on a dark
+/// ground of its own.
+fn draw_score(
+    context: &gtk::cairo::Context,
+    levels: &[Option<f64>; rangee_core::quality::LEVELS],
+    (width, above): (f64, f64),
+) {
+    let text = score_text(levels);
+    let font = (width / 8.0).clamp(12.0, SCORE_FONT);
+    context.set_font_size(font);
+    let Ok(size) = context.text_extents(&text) else {
+        return;
+    };
+    let left = width - 8.0 - font / 2.0 - size.x_advance();
+    // Digits are about three quarters as high as their font.
+    let base = above + font * 0.9;
+    let middle = base - font * 0.36;
+    // Drawing into a widget only fails once the widget is gone.
+    context.set_source_rgba(0.0, 0.0, 0.0, 0.6);
+    context.set_line_width(font * 1.1);
+    context.set_line_cap(gtk::cairo::LineCap::Round);
+    context.move_to(left, middle);
+    context.line_to(left + size.x_advance(), middle);
+    let _ = context.stroke();
+    context.set_line_cap(gtk::cairo::LineCap::Butt);
+    context.set_source_rgb(1.0, 1.0, 1.0);
+    context.move_to(left, base);
+    let _ = context.show_text(&text);
+}
+
+/// Draws the quality of a photo of the list over its left half at most: the
+/// other half stays to be seen, but for the score at its right.
+fn draw_cell_quality(
+    context: &gtk::cairo::Context,
+    shown: ShownQuality,
+    (width, height): (f64, f64),
+    levels: &[Option<f64>; rangee_core::quality::LEVELS],
+    curves: Option<&Curves>,
+) {
+    // Over a large photo, only its corner, away from the badges below.
+    let large = width / 2.0 > LARGEST_QUALITY.0 && height > LARGEST_QUALITY.1;
+    let (size, margins) = match large {
+        true => (LARGEST_QUALITY, (CELL_MARGINS.0, VIEWER_MARGINS.1)),
+        false => ((width / 2.0, height), CELL_MARGINS),
+    };
+    draw_quality(context, shown, size, margins, levels, curves);
+    draw_score(context, levels, (width, CELL_MARGINS.0));
+}
+
+/// Draws the levels of a photo, as a web or as bars, and its colours under
+/// them, on a dark ground.
 fn draw_quality(
     context: &gtk::cairo::Context,
     shown: ShownQuality,
@@ -4133,12 +4183,10 @@ fn draw_quality(
     levels: &[Option<f64>; rangee_core::quality::LEVELS],
     curves: Option<&Curves>,
 ) {
-    // Over a small photo, all of it; over a large one, its corner.
-    let large = width > 1.5 * LARGEST_QUALITY.0 && height > LARGEST_QUALITY.1;
-    let ((width, height), below) = match large {
-        true => (LARGEST_QUALITY, VIEWER_MARGINS.1),
-        false => ((width, height), below),
-    };
+    let room = height - above - below;
+    if room < WITH_LEVELS {
+        return;
+    }
     // Drawing into a widget only fails once the widget is gone.
     // The bars and their names are thin: less of the photo shows behind.
     let dark = match shown {
@@ -4148,21 +4196,6 @@ fn draw_quality(
     context.set_source_rgba(0.0, 0.0, 0.0, dark);
     context.rectangle(0.0, 0.0, width, height);
     let _ = context.fill();
-    let room = height - above - below;
-    let font = room.clamp(12.0, SCORE_FONT);
-    context.set_font_size(font);
-    context.set_source_rgb(1.0, 1.0, 1.0);
-    // Digits are about three quarters as high as their font.
-    context.move_to(8.0, above + font * 0.8);
-    let _ = context.show_text(&score_text(levels));
-    if room < WITH_LEVELS {
-        return;
-    }
-    // The web leaves its corner free; the bars start under the score.
-    let (above, room) = match shown {
-        ShownQuality::Bars => (above + font, room - font),
-        _ => (above, room),
-    };
     let colours = match curves {
         Some(_) if room >= WITH_COLOURS => room / 4.0,
         _ => 0.0,
@@ -5929,11 +5962,10 @@ fn photo_cells(
                     .insert(key.clone(), Rc::new(Curves::of(&texture)));
             }
             if let Some(levels) = measured.levels.get(&key) {
-                draw_quality(
+                draw_cell_quality(
                     context,
                     measured.shown,
                     (f64::from(width), f64::from(height)),
-                    CELL_MARGINS,
                     levels,
                     measured.curves.get(&key).map(Rc::as_ref),
                 );
@@ -12141,6 +12173,7 @@ impl Ui {
                 &levels,
                 curves.as_deref(),
             );
+            draw_score(context, &levels, (f64::from(width), 4.0));
         });
         self.viewer_quality.append(&drawn);
     }

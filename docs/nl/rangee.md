@@ -698,6 +698,10 @@ camera korrel moest toevoegen, zoals op film. **Recht** zegt hoeveel graden
 de camera scheef hing. Alleen sommige camera’s schrijven dat, zoals de
 Fujifilm X-T6. Het wordt alleen getoond en telt nooit mee in de sterren.
 
+Het percentage op de foto, ook in het rechterpaneel, is de **gemiddelde
+score**: alle metingen samen, waarbij de scherpte van het onderwerp en de
+ogen het meest tellen. De fonkelingen komen daaruit.
+
 Een foto met gelijkende foto’s toont ook de plaats daartussen: `#2/5 · 73 %`
 is de op een na beste van vijf. Het percentage zegt hoe goed de foto is
 naast alleen die vijf, alle metingen samen.

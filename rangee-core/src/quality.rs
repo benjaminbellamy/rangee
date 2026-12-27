@@ -210,19 +210,19 @@ pub fn levels(album: &[Measures]) -> Vec<[Option<f64>; LEVELS]> {
 /// weighted mean of its [`levels`]. A photo without a face is scored by its
 /// other measures alone.
 pub fn scores(album: &[Measures]) -> Vec<f64> {
-    levels(album)
-        .iter()
-        .map(|levels| {
-            let known = || {
-                levels
-                    .iter()
-                    .zip(WEIGHTS)
-                    .filter_map(|(level, weight)| Some(((*level)?, weight)))
-            };
-            let sum: f64 = known().map(|(level, weight)| level * weight).sum();
-            sum / known().map(|(_, weight)| weight).sum::<f64>()
-        })
-        .collect()
+    levels(album).iter().map(score).collect()
+}
+
+/// The score of a photo whose [`levels`] are known.
+pub fn score(levels: &[Option<f64>; LEVELS]) -> f64 {
+    let known = || {
+        levels
+            .iter()
+            .zip(WEIGHTS)
+            .filter_map(|(level, weight)| Some(((*level)?, weight)))
+    };
+    let sum: f64 = known().map(|(level, weight)| level * weight).sum();
+    sum / known().map(|(_, weight)| weight).sum::<f64>()
 }
 
 /// How many pixels of a picture have each value of red, of green and of
@@ -1024,6 +1024,9 @@ mod tests {
         let placed = levels(&album);
         assert_eq!([placed[0][9], placed[1][9]], [Some(1.0), Some(0.0)]);
         assert_eq!([placed[0][10], placed[2][10]], [Some(1.0), Some(0.0)]);
+        // The first is the best at all it is judged by, whatever it leans.
+        assert_eq!(score(&placed[0]), 1.0);
+        assert_eq!(score(&placed[2]), 1.0);
         // A camera that writes no lean: no level.
         assert_eq!(levels(&[measures(1.0)])[0][9..], [None, None]);
     }

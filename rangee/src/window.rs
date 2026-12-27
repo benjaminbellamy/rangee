@@ -4114,8 +4114,19 @@ const NAME_ABOVE: f64 = 15.0;
 /// Under this level a bar is red.
 const LOW_LEVEL: f64 = 0.25;
 
-/// Draws over a photo its levels, as a web or as bars, and its colours
-/// under them.
+/// How high the score is written over a photo; and the lowest room that also
+/// shows the web or the bars.
+const SCORE_FONT: f64 = 22.0;
+const WITH_LEVELS: f64 = 40.0;
+
+/// The average of the levels of a photo, as a percentage: what its sparkles
+/// are given from.
+fn score_text(levels: &[Option<f64>; rangee_core::quality::LEVELS]) -> String {
+    format!("{:.0} %", rangee_core::quality::score(levels) * 100.0)
+}
+
+/// Draws over a photo its score, its levels, as a web or as bars, and its
+/// colours under them.
 fn draw_quality(
     context: &gtk::cairo::Context,
     shown: ShownQuality,
@@ -4135,6 +4146,20 @@ fn draw_quality(
     context.rectangle(0.0, 0.0, width, height);
     let _ = context.fill();
     let room = height - above - below;
+    let font = room.clamp(12.0, SCORE_FONT);
+    context.set_font_size(font);
+    context.set_source_rgb(1.0, 1.0, 1.0);
+    // Digits are about three quarters as high as their font.
+    context.move_to(8.0, above + font * 0.8);
+    let _ = context.show_text(&score_text(levels));
+    if room < WITH_LEVELS {
+        return;
+    }
+    // The web leaves its corner free; the bars start under the score.
+    let (above, room) = match shown {
+        ShownQuality::Bars => (above + font, room - font),
+        _ => (above, room),
+    };
     let colours = match curves {
         Some(_) if room >= WITH_COLOURS => room / 4.0,
         _ => 0.0,
@@ -12169,6 +12194,10 @@ impl Ui {
                 None,
             ));
         }
+        part.append(&info_line(
+            &tr("Average score"),
+            &Shared::Same(score_text(&levelled.levels)),
+        ));
         part.append(&spider_web(levelled.levels));
         for ((name, value), level) in level_names()
             .into_iter()

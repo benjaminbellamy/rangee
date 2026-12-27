@@ -684,6 +684,10 @@ debía añadir grano, como en una película. **Recta** dice cuántos grados se
 inclinaba la cámara. Solo algunas cámaras lo escriben, como la Fujifilm
 X-T6. Solo se muestra, y nunca cuenta en las estrellas.
 
+El porcentaje sobre la foto, también en el panel derecho, es su **puntuación
+media**: todas sus medidas juntas, y lo que más cuenta es la nitidez del
+sujeto y los ojos. Los destellos salen de ella.
+
 Una foto que tiene fotos parecidas muestra también su puesto entre ellas:
 `#2/5 · 73 %` es la segunda mejor de cinco. El porcentaje indica lo buena
 que es solo al lado de esas cinco, con todas las medidas juntas.

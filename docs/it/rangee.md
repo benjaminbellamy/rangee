@@ -686,6 +686,10 @@ quanti gradi era inclinata la fotocamera. Solo alcune fotocamere lo
 scrivono, come la Fujifilm X-T6. È solo mostrata, e non conta mai nelle
 stelle.
 
+La percentuale sulla foto, anche nel pannello destro, è il suo **punteggio
+medio**: tutte le sue misure insieme, e contano di più la nitidezza del
+soggetto e gli occhi. Le scintille vengono da lì.
+
 Una foto che ha foto simili mostra anche il suo posto tra di esse: `#2/5 · 73 %` è la seconda migliore di cinque. La percentuale dice quanto vale solo
 accanto a quelle cinque, con tutte le misure insieme.
 

@@ -715,6 +715,11 @@ wenn die Kamera Korn hinzufügen sollte, wie bei einem Film. **Gerade** sagt,
 um wie viel Grad die Kamera geneigt war. Nur manche Kameras schreiben das,
 etwa die Fujifilm X-T6. Es wird nur gezeigt und zählt nie für die Sterne.
 
+Die Prozentzahl auf dem Foto, auch in der rechten Seitenleiste, ist seine
+**durchschnittliche Bewertung**: alle Messungen zusammen, wobei die Schärfe
+des Motivs und die Augen am meisten zählen. Die Funken werden daraus
+vergeben.
+
 Ein Foto mit ähnlichen Fotos zeigt auch seinen Rang unter ihnen: `#2/5 · 73 %` ist das zweitbeste von fünf. Der Prozentwert sagt, wie gut es nur neben
 diesen fünf ist, alle Messungen zusammengenommen.
 

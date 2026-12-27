@@ -2639,6 +2639,9 @@ msgstr ""
 msgid "Among its look-alikes:"
 msgstr ""
 
+msgid "Average score"
+msgstr ""
+
 msgid "Annotations"
 msgstr ""
 

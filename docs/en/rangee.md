@@ -640,6 +640,10 @@ when the camera was asked to add grain, as on film. **Straight** says by how
 many degrees the camera leaned. Only some cameras write it, such as the
 Fujifilm X-T6. It is only shown, and never counts in the stars.
 
+The percentage over the photo, also in the right panel, is its **average
+score**: all its measures taken together, the sharpness of the subject and
+the eyes counting most. The sparkles are given from it.
+
 A photo that has look-alikes also shows its rank among them: `#2/5 · 73 %`
 is the second best of five. The percentage tells how good it is next to
 those five only, all measures taken together.

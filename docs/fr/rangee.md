@@ -701,6 +701,10 @@ quand l’appareil devait ajouter du grain, comme sur une pellicule.
 appareils l’écrivent, comme le Fujifilm X-T6. Elle est seulement montrée, et
 ne compte jamais dans les étoiles.
 
+Le pourcentage sur la photo, aussi dans le panneau de droite, est sa **note
+moyenne** : toutes ses mesures prises ensemble, la netteté du sujet et les
+yeux comptant le plus. Les étincelles en découlent.
+
 Une photo qui a des semblables montre aussi son rang parmi elles : `#2/5 · 73 %` est la deuxième sur cinq. Le pourcentage dit ce qu’elle vaut à côté de
 ces cinq-là seulement, toutes mesures réunies.
 

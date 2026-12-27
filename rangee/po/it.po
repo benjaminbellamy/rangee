@@ -2645,6 +2645,9 @@ msgstr "Ollama non risponde a questo indirizzo"
 msgid "Among its look-alikes:"
 msgstr "Tra le sue simili:"
 
+msgid "Average score"
+msgstr "Punteggio medio"
+
 msgid "Annotations"
 msgstr "Annotazioni"
 

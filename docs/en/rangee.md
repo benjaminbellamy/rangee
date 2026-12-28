@@ -601,6 +601,10 @@ A click on it, or Ctrl+M, opens the list, grouped by nature:
 
 - **Problems**: a task failed, or files need a look. Told even when the task
   was short.
+- **From rangée**: a new version, or an important message, written on the
+  website of rangée. It is read once a day. Nothing is sent about you or
+  your photos; the website sees your internet address, as for any page. A
+  switch in **Settings**, **General**, turns it off.
 - **Late copies and backups**: photos have been waiting for more than a
   month to go to one of your copies or of your S3 storages.
 - **Drives nearly full**: less than 5 % is free on the working drive or on a
@@ -1522,6 +1526,9 @@ rangée works without a network, with these exceptions:
   Leave the address empty in the settings to send nothing.
 - **The map.** The pictures of the map are downloaded from the
   OpenStreetMap tile server, which thus learns which areas are looked at.
+- **The messages of rangée.** Once a day, a file is read on the website of
+  rangée, which sees your internet address. Nothing is sent. A switch in the
+  settings stops it.
 - **Sharing**, when you ask for it.
 - **The backup**, when you ask for it: everything is encrypted before it is
   sent.
@@ -1540,8 +1547,9 @@ map.
   Dutch), applied at the next start; what to do with what other software
   wrote; what a double click does and which programs open photos; how a
   copied image is made; how long each photo of a slideshow stays; which
-  messages the bell gives, and whether the desktop shows them too; and a
-  button that rebuilds the index of the working drive.
+  messages the bell gives, those of the website of rangée included, and
+  whether the desktop shows them too; and a button that rebuilds the index
+  of the working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Places**: the place-name service, with a button that puts back the

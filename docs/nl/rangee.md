@@ -649,6 +649,11 @@ erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
 
 - **Problemen**: een taak is mislukt, of er zijn bestanden om te bekijken.
   Dat wordt ook bij een korte taak gemeld.
+- **Van rangée**: een nieuwe versie of een belangrijk bericht, geschreven op
+  de website van rangée. Ze worden één keer per dag gelezen. Er wordt niets
+  verzonden over u of uw foto’s; de website ziet uw internetadres, zoals bij
+  elke pagina. Een schakelaar in **Instellingen**, **Algemeen**, zet dit
+  uit.
 - **Late kopieën en back-ups**: foto’s wachten al meer dan een maand om naar
   een van uw kopieën of een van uw S3-opslagplaatsen te gaan.
 - **Bijna volle schijven**: er is minder dan 5 % vrij op de werkschijf of op
@@ -1636,6 +1641,9 @@ rangée werkt zonder netwerk, met deze uitzonderingen:
 - **De landkaart.** De afbeeldingen van de landkaart worden gedownload van
   de tegelserver van OpenStreetMap, die zo te weten komt welke gebieden
   worden bekeken.
+- **De berichten van rangée.** Eén keer per dag wordt een bestand gelezen op
+  de website van rangée, die uw internetadres ziet. Er wordt niets
+  verzonden. Een schakelaar in de instellingen zet dit uit.
 - **Delen**, wanneer u erom vraagt.
 - **De back-up**, wanneer u erom vraagt: alles wordt versleuteld voordat het
   wordt verstuurd.
@@ -1655,8 +1663,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   met wat andere software heeft geschreven; wat een dubbelklik doet en welke
   programma’s foto’s openen; hoe een gekopieerde afbeelding wordt gemaakt;
   hoelang elke foto van een diavoorstelling blijft; welke berichten de bel
-  geeft, en of het bureaublad ze ook toont; en een knop die de index van de
-  werkschijf opnieuw opbouwt.
+  geeft, ook die van de website van rangée, en of het bureaublad ze ook
+  toont; en een knop die de index van de werkschijf opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.

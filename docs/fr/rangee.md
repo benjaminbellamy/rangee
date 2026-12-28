@@ -655,6 +655,11 @@ clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
 
 - **Problèmes** : une tâche a échoué, ou des fichiers sont à regarder. C’est
   dit même quand la tâche était courte.
+- **De la part de rangée** : une nouvelle version, ou un message important,
+  écrits sur le site de rangée. Ils sont lus une fois par jour. Rien n’est
+  envoyé sur vous ni sur vos photos ; le site voit votre adresse internet,
+  comme pour toute page. Un interrupteur dans **Paramètres**, **Général**,
+  arrête cela.
 - **Copies et sauvegardes en retard** : des photos attendent depuis plus
   d’un mois de partir vers l’une de vos copies ou l’un de vos stockages S3.
 - **Disques presque pleins** : il reste moins de 5 % de libre sur le disque
@@ -1654,6 +1659,9 @@ rangée fonctionne sans réseau, à ces exceptions près :
   ne rien envoyer.
 - **La carte.** Les images de la carte sont téléchargées depuis le serveur de
   tuiles d’OpenStreetMap, qui apprend ainsi quelles zones sont regardées.
+- **Les messages de rangée.** Une fois par jour, un fichier est lu sur le
+  site de rangée, qui voit votre adresse internet. Rien n’est envoyé. Un
+  interrupteur dans les paramètres arrête cela.
 - **Le partage**, quand vous le demandez.
 - **La sauvegarde**, quand vous la demandez : tout est chiffré avant d’être
   envoyé.
@@ -1673,8 +1681,9 @@ pour nommer un lieu ou dessiner une carte.
   démarrage ; que faire de ce que d’autres logiciels ont écrit ; ce que fait
   un double clic et quels programmes ouvrent les photos ; comment une image
   copiée est faite ; combien de temps reste chaque photo d’un diaporama ;
-  quels messages donne la cloche, et si le bureau les montre aussi ; et un
-  bouton qui reconstruit l’index du disque de travail.
+  quels messages donne la cloche, ceux du site de rangée compris, et si le
+  bureau les montre aussi ; et un bouton qui reconstruit l’index du disque
+  de travail.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.

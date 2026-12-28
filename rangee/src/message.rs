@@ -618,6 +618,8 @@ pub enum Message {
     /// months a copy or a backup is late.
     ToldChosen(crate::bell::Kind, bool),
     LateAfterChosen(u32),
+    /// The messages of the website were read, or could not be.
+    News(rangee_core::Result<Vec<rangee_core::news::News>>),
     /// Whether messages are shown on the desktop too.
     OnDesktopChosen(bool),
     /// The panel about the selected photos was dragged to this width.

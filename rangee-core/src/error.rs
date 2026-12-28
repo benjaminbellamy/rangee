@@ -129,6 +129,9 @@ pub enum Error {
     #[error("place names: {0}")]
     PlaceService(String),
 
+    #[error("messages from the website: {0}")]
+    News(String),
+
     #[error("the device plugged by USB: {0}")]
     Device(String),
 }

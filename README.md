@@ -119,6 +119,9 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Verifies the drive and reports on its health.
 - Tells you, behind a bell, what went wrong, which copies and backups are
   late, which drives are nearly full, and which long tasks are done.
+- Shows there too the messages of its website: a new version, something
+  important. They are read once a day, nothing is sent about you, and a
+  switch turns this off.
 - Brings back a few old photos each day: a year ago, someone over the years,
   a trip, a season. They open as a slideshow. No AI picks them, and you can
   hide a memory or a person.
@@ -300,6 +303,23 @@ is, how wide), so other portraits need these numbers changed.
 - `rangee-core`: scanning, copying, hashing, databases and verification. It
   does not depend on GTK.
 - `rangee`: the GTK 4 and libadwaita application.
+
+## 📣 Messages to users
+
+rangée reads [website/messages.json](website/messages.json) on its website
+once a day, and shows each message once, behind the bell. A message holds:
+
+- `id`: a name no other message has. Never use one again.
+- `kind`: `version`, `important` or `news`. An important one can be shown on
+  the desktop too.
+- `title` and `text`: one text per language (`en`, `fr`, `de`, `es`, `it`,
+  `nl`). Plain text, without formatting.
+- `link`, if any: a page to open, starting with `https://`.
+- `until`, if any: the last day it is shown, as in `2027-01-31`.
+- `below`, if any: only versions older than this one show it, as in `0.2.0`.
+
+One mistake and rangée refuses the whole file: run
+`cargo test -p rangee-core --test news` before putting it online.
 
 ## ⚖️ Licence
 

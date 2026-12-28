@@ -128,6 +128,9 @@ msgstr "Fehlgeschlagen: siehe Protokoll"
 msgid "Problems"
 msgstr "Probleme"
 
+msgid "From rangée"
+msgstr "Von rangée"
+
 msgid "Late copies and backups"
 msgstr "Überfällige Kopien und Sicherungen"
 
@@ -163,6 +166,9 @@ msgstr "Löschen"
 
 msgid "Messages"
 msgstr "Mitteilungen"
+
+msgid "Open this page in your browser"
+msgstr "Diese Seite im Browser öffnen"
 
 msgid "Delete this message"
 msgstr "Diese Mitteilung löschen"
@@ -3257,6 +3263,12 @@ msgstr "Mitteilen, wenn eine lange Aufgabe erledigt ist"
 msgid "A task that took more than one minute"
 msgstr "Eine Aufgabe, die länger als eine Minute gedauert hat"
 
+msgid "Show messages from the website of rangée"
+msgstr "Mitteilungen von der Website von rangée zeigen"
+
+msgid "New versions and important messages, read once a day. Nothing is sent about you or your photos."
+msgstr "Neue Versionen und wichtige Mitteilungen, einmal am Tag gelesen. Über Sie und Ihre Fotos wird nichts gesendet."
+
 msgid "As a notification of your desktop, only while you are not using the window of rangée"
 msgstr "Als Benachrichtigung des Desktops, nur solange Sie das Fenster von rangée nicht benutzen"
 
@@ -3266,8 +3278,8 @@ msgstr "Gezählt ab der letzten Sicherung oder Synchronisierung, und nur, wenn F
 msgid "A copy or a backup is late after"
 msgstr "Eine Kopie oder Sicherung ist überfällig nach"
 
-msgid "Show problems and long tasks on the desktop too"
-msgstr "Probleme und lange Aufgaben auch auf dem Desktop zeigen"
+msgid "Show problems, long tasks and important messages on the desktop too"
+msgstr "Probleme, lange Aufgaben und wichtige Mitteilungen auch auf dem Desktop zeigen"
 
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
 msgstr "Mitteilungen stehen in der Glocke oben rechts im Fenster. Eine Erinnerung verschwindet von selbst, sobald die Sicherung oder Synchronisierung erledigt ist; vorher gelöscht, kommt sie nach derselben Zeit wieder."

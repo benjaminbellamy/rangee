@@ -39,6 +39,7 @@ pub mod library_db;
 pub mod memories;
 pub mod metadata;
 pub mod names;
+pub mod news;
 pub mod other_library;
 pub mod people;
 pub mod pixelfed;

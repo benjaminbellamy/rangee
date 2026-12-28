@@ -34,6 +34,7 @@ mod mosaic;
 mod move_window;
 mod moving;
 mod navigation;
+mod news;
 mod online_backup;
 mod opening;
 mod page_info;

@@ -2911,6 +2911,17 @@ pub fn spawn_find_place(
     });
 }
 
+/// Reads the messages of the website. Nothing is told of the user, not even
+/// the version they use.
+pub fn spawn_news(sender: Sender<Message>, address: String) {
+    thread::spawn(move || {
+        post(
+            &sender,
+            Message::News(rangee_core::news::read(&address, "rangee")),
+        );
+    });
+}
+
 pub fn spawn_name_places(
     sender: Sender<Message>,
     task: u64,

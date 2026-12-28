@@ -41,6 +41,8 @@ const WHEN: &str = "%Y-%m-%d %H:%M";
 pub enum Kind {
     /// Something went wrong.
     Trouble,
+    /// Something the website of rangée tells.
+    News,
     /// Photos have long been waiting for a copy or a backup.
     Late,
     /// Little room is left on a drive.
@@ -52,8 +54,9 @@ pub enum Kind {
 }
 
 impl Kind {
-    pub const ALL: [Kind; 5] = [
+    pub const ALL: [Kind; 6] = [
         Kind::Trouble,
+        Kind::News,
         Kind::Late,
         Kind::Full,
         Kind::Done,
@@ -64,6 +67,7 @@ impl Kind {
         match self {
             Kind::Done => "done",
             Kind::Trouble => "trouble",
+            Kind::News => "news",
             Kind::Late => "late",
             Kind::Full => "full",
             Kind::Memory => "memory",
@@ -78,6 +82,7 @@ impl Kind {
     fn heading(self) -> String {
         match self {
             Kind::Trouble => tr("Problems"),
+            Kind::News => tr("From rangée"),
             Kind::Late => tr("Late copies and backups"),
             Kind::Full => tr("Drives nearly full"),
             Kind::Done => tr("Finished tasks"),
@@ -89,6 +94,7 @@ impl Kind {
         match self {
             Kind::Done => "object-select-symbolic",
             Kind::Trouble => "dialog-warning-symbolic",
+            Kind::News => "dialog-information-symbolic",
             Kind::Late => "alarm-symbolic",
             Kind::Full => "drive-harddisk-symbolic",
             Kind::Memory => "rangee-memories-symbolic",
@@ -119,6 +125,8 @@ pub struct Told {
     /// wrong opens the Log instead.
     pub place: Place,
     pub drive: Option<PathBuf>,
+    /// The page of the web it opens instead.
+    pub link: Option<String>,
     pub seen: bool,
     /// What a reminder is about: it goes by itself once that is done.
     pub reminds_of: Option<String>,
@@ -129,7 +137,7 @@ pub enum Now {
     /// Not enough: the reminder there may be stays.
     Unknown,
     Fine,
-    Due(Told),
+    Due(Box<Told>),
 }
 
 /// Puts a message first of its nature, with its number. The same trouble
@@ -169,7 +177,7 @@ fn update(list: &mut Vec<(u64, Told)>, now: Vec<(String, Now)>, next: &Cell<u64>
             None => {
                 let id = next.get();
                 next.set(id + 1);
-                add(list, id, due);
+                add(list, id, *due);
             }
         }
     }
@@ -234,6 +242,7 @@ fn to_text(list: &[Told]) -> String {
                 "text": told.text,
                 "place": told.place.to_line(),
                 "drive": told.drive.as_ref().map(|drive| drive.to_string_lossy()),
+                "link": told.link,
                 "seen": told.seen,
                 "reminds_of": told.reminds_of,
             })
@@ -256,6 +265,7 @@ fn from_text(text: &str) -> Option<Vec<Told>> {
                 text: words("text")?,
                 place: Place::from_line(&words("place")?)?,
                 drive: words("drive").map(PathBuf::from),
+                link: words("link"),
                 seen: told.get("seen")?.as_bool()?,
                 reminds_of: words("reminds_of"),
             })
@@ -675,6 +685,16 @@ impl Bell {
         if !told.text.is_empty() {
             words.append(&label(&told.text, "body"));
         }
+        if let Some(link) = &told.link {
+            let open = gtk::Button::with_label(&tr("Open this page in your browser"));
+            open.set_tooltip_text(Some(link));
+            open.set_halign(gtk::Align::Start);
+            open.set_margin_top(4);
+            open.set_margin_bottom(4);
+            let to = self.sender.clone();
+            open.connect_clicked(move |_| post(&to, Message::OpenNotified(id)));
+            words.append(&open);
+        }
         let when = label(&when_said(told.when, now), "caption");
         when.add_css_class("dim-label");
         words.append(&when);
@@ -682,7 +702,7 @@ impl Bell {
         let icon = gtk::Image::from_icon_name(told.kind.icon());
         icon.set_valign(gtk::Align::Start);
         icon.set_margin_top(2);
-        if !matches!(told.kind, Kind::Done | Kind::Memory) {
+        if !matches!(told.kind, Kind::Done | Kind::Memory | Kind::News) {
             icon.add_css_class("warning");
         }
         let cross = gtk::Button::from_icon_name("window-close-symbolic");
@@ -713,10 +733,16 @@ impl Bell {
         // Read again to know where a nature begins.
         row.set_widget_name(told.kind.name());
         row.set_child(Some(&inside));
-        row.set_tooltip_text(Some(&match told.kind {
-            Kind::Trouble => tr("Open the Log, where the details are"),
-            _ => tr("Open the page this message is about"),
-        }));
+        let opens = match (told.kind, &told.link) {
+            (Kind::Trouble, _) => Some(tr("Open the Log, where the details are")),
+            (Kind::News, None) => None,
+            (Kind::News, Some(link)) => {
+                Some(format!("{}\n{link}", tr("Open this page in your browser")))
+            }
+            _ => Some(tr("Open the page this message is about")),
+        };
+        row.set_activatable(opens.is_some());
+        row.set_tooltip_text(opens.as_deref());
         row
     }
 }
@@ -740,6 +766,7 @@ mod tests {
             text: "the drive\t\"went\"\naway".to_string(),
             place: Place::from_line("album 2026/2026-08 A long walk").unwrap(),
             drive: Some(PathBuf::from("/run/media/me/Photos")),
+            link: None,
             seen: false,
             reminds_of: None,
         }
@@ -748,11 +775,11 @@ mod tests {
     #[test]
     fn a_reminder_is_told_once_and_goes_when_it_is_done() {
         let late = |text: &str| {
-            Now::Due(Told {
+            Now::Due(Box::new(Told {
                 text: text.to_string(),
                 reminds_of: Some("s3".to_string()),
                 ..told(Kind::Late, "Online backup", at(28, 9))
-            })
+            }))
         };
         let of = |now| vec![("s3".to_string(), now)];
         let next = Cell::new(7);
@@ -864,6 +891,10 @@ mod tests {
                 ..told(Kind::Done, "Sync", at(28, 9))
             },
             told(Kind::Trouble, "Import", at(27, 9)),
+            Told {
+                link: Some("https://example.org/new".to_string()),
+                ..told(Kind::News, "Version 2", at(26, 9))
+            },
         ];
         keep(&path, &list).unwrap();
         assert_eq!(read(&path).unwrap(), list);

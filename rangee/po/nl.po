@@ -128,6 +128,9 @@ msgstr "Mislukt: zie het Logboek"
 msgid "Problems"
 msgstr "Problemen"
 
+msgid "From rangée"
+msgstr "Van rangée"
+
 msgid "Late copies and backups"
 msgstr "Late kopieën en back-ups"
 
@@ -163,6 +166,9 @@ msgstr "Verwijderen"
 
 msgid "Messages"
 msgstr "Berichten"
+
+msgid "Open this page in your browser"
+msgstr "Deze pagina in uw browser openen"
 
 msgid "Delete this message"
 msgstr "Dit bericht verwijderen"
@@ -3257,6 +3263,12 @@ msgstr "Melden wanneer een lange taak klaar is"
 msgid "A task that took more than one minute"
 msgstr "Een taak die langer dan een minuut duurde"
 
+msgid "Show messages from the website of rangée"
+msgstr "Berichten van de website van rangée tonen"
+
+msgid "New versions and important messages, read once a day. Nothing is sent about you or your photos."
+msgstr "Nieuwe versies en belangrijke berichten, één keer per dag gelezen. Er wordt niets verzonden over u of uw foto’s."
+
 msgid "As a notification of your desktop, only while you are not using the window of rangée"
 msgstr "Als melding van het bureaublad, alleen zolang u het venster van rangée niet gebruikt"
 
@@ -3266,8 +3278,8 @@ msgstr "Geteld vanaf de laatste back-up of synchronisatie, en alleen als er foto
 msgid "A copy or a backup is late after"
 msgstr "Een kopie of back-up is te laat na"
 
-msgid "Show problems and long tasks on the desktop too"
-msgstr "Problemen en lange taken ook op het bureaublad tonen"
+msgid "Show problems, long tasks and important messages on the desktop too"
+msgstr "Problemen, lange taken en belangrijke berichten ook op het bureaublad tonen"
 
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
 msgstr "Berichten staan in de bel rechtsboven in het venster. Een herinnering verdwijnt vanzelf zodra de back-up of de synchronisatie is gedaan; eerder verwijderd komt ze na dezelfde tijd terug."

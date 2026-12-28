@@ -122,6 +122,9 @@ msgstr ""
 msgid "Problems"
 msgstr ""
 
+msgid "From rangée"
+msgstr ""
+
 msgid "Late copies and backups"
 msgstr ""
 
@@ -156,6 +159,9 @@ msgid "Delete"
 msgstr ""
 
 msgid "Messages"
+msgstr ""
+
+msgid "Open this page in your browser"
 msgstr ""
 
 msgid "Delete this message"
@@ -3251,6 +3257,12 @@ msgstr ""
 msgid "A task that took more than one minute"
 msgstr ""
 
+msgid "Show messages from the website of rangée"
+msgstr ""
+
+msgid "New versions and important messages, read once a day. Nothing is sent about you or your photos."
+msgstr ""
+
 msgid "As a notification of your desktop, only while you are not using the window of rangée"
 msgstr ""
 
@@ -3260,7 +3272,7 @@ msgstr ""
 msgid "A copy or a backup is late after"
 msgstr ""
 
-msgid "Show problems and long tasks on the desktop too"
+msgid "Show problems, long tasks and important messages on the desktop too"
 msgstr ""
 
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."

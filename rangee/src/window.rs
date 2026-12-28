@@ -35,6 +35,7 @@ use rangee_core::library_db::{
 };
 use rangee_core::metadata::{Details, Thumbnail};
 use rangee_core::names::validate_album_name;
+use rangee_core::news::{Kind as NewsKind, News};
 use rangee_core::places::{ATTRIBUTION, PlaceKey, parse_position};
 use rangee_core::publish::{Destination, Files, Published};
 use rangee_core::queue::{self, Job, Queue};
@@ -72,6 +73,7 @@ use crate::message::{
     Compared, Decision, FolderView, Message, QueueAsk, Tick, Waiting, WorkAsk, post,
 };
 use crate::navigation::History;
+use crate::news::Known;
 use crate::online_backup::{self, Checked};
 use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
@@ -2851,6 +2853,10 @@ pub struct Ui {
 
     /// The messages, just left of the menu.
     bell: Bell,
+    /// The messages of the website told so far, once they were read.
+    news: RefCell<Option<Known>>,
+    /// Set while they are being read.
+    reading_news: Cell<bool>,
     sidebar_scroller: gtk::ScrolledWindow,
     /// The button of the header that leads to the Import page: coloured
     /// while an import runs.
@@ -5248,6 +5254,10 @@ fn clock(time: Duration) -> String {
 }
 
 /// What the reminder of the backups to a storage is known by.
+fn news_path() -> PathBuf {
+    glib::user_data_dir().join("rangee").join("news")
+}
+
 fn reminder_of_storage(storage: &Storage) -> String {
     format!("backup {}", storage.name())
 }
@@ -8479,6 +8489,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tr("Tell when a long task is done"),
             tr("A task that took more than one minute"),
         ),
+        (
+            bell::Kind::News,
+            tr("Show messages from the website of rangée"),
+            tr(
+                "New versions and important messages, read once a day. Nothing is sent about you or your photos.",
+            ),
+        ),
     ] {
         let told = gtk::Switch::new();
         told.set_tooltip_text(Some(&tooltip));
@@ -8528,7 +8545,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     setting_line(
         &table,
-        &left_label(&tr("Show problems and long tasks on the desktop too"), None),
+        &left_label(
+            &tr("Show problems, long tasks and important messages on the desktop too"),
+            None,
+        ),
         &on_desktop,
     );
     setting_span(
@@ -9829,6 +9849,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         slideshow_mode,
         bookmarks,
         bell,
+        news: RefCell::default(),
+        reading_news: Cell::new(false),
         sidebar_scroller,
         import_button,
         import_ring,
@@ -10056,6 +10078,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     ui.arrange_ai();
     ui.bell_kept(ui.bell.load());
+    match Known::read(&news_path()) {
+        Ok(known) => {
+            ui.news.replace(Some(known));
+            ui.look_for_news();
+        }
+        Err(error) => ui.bell_kept(Err(error)),
+    }
     ui.show_current();
     let handler = ui.clone();
     let clock = ui.sender.clone();
@@ -10760,8 +10789,18 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.remind();
-                if kind == bell::Kind::Memory {
-                    self.ask_memories(None);
+                match kind {
+                    bell::Kind::Memory => self.ask_memories(None),
+                    bell::Kind::News => self.look_for_news(),
+                    _ => {}
+                }
+            }
+            Message::News(read) => {
+                self.reading_news.set(false);
+                if let Err(error) = read.and_then(|read| self.tell_news(read)) {
+                    // Looked for again in an hour: often only the network
+                    // is missing.
+                    self.log_line(&error.to_string());
                 }
             }
             Message::OnDesktopChosen(told) => {
@@ -10879,6 +10918,7 @@ impl Ui {
             Message::CheckHealth => {
                 // Months go by for an application left open too.
                 self.remind();
+                self.look_for_news();
                 if let Some(root) = self.library_root() {
                     tasks::spawn_health(self.sender.clone(), root);
                 }
@@ -13905,16 +13945,65 @@ impl Ui {
             text,
             place,
             drive: self.library_root(),
+            link: None,
             seen: false,
             reminds_of: None,
         };
+        self.bell_kept(self.bell.tell(told, self.told_on_desktop()));
+    }
+
+    /// Whether what cannot wait is told on the desktop too now.
+    fn told_on_desktop(&self) -> bool {
         // A window of rangée in use shows the bell, or is close to it.
         let in_use = gtk::Window::list_toplevels()
             .iter()
             .filter_map(|window| window.downcast_ref::<gtk::Window>())
             .any(|window| window.is_active());
-        let on_desktop = self.settings.on_desktop() && self.used.get() && !in_use;
-        self.bell_kept(self.bell.tell(told, on_desktop));
+        self.settings.on_desktop() && self.used.get() && !in_use
+    }
+
+    /// Looks for messages on the website, once a day.
+    fn look_for_news(&self) {
+        let now = chrono::Utc::now();
+        let due = self
+            .news
+            .borrow()
+            .as_ref()
+            .is_some_and(|known| known.is_due(now));
+        if due && self.settings.tells(bell::Kind::News) && !self.reading_news.replace(true) {
+            tasks::spawn_news(self.sender.clone(), self.settings.news_address());
+        }
+    }
+
+    /// Has the bell tell what is new among the messages of the website.
+    fn tell_news(&self, read: Vec<News>) -> rangee_core::Result<()> {
+        // Turned off while they were read.
+        if !self.settings.tells(bell::Kind::News) {
+            return Ok(());
+        }
+        let mut known = self.news.borrow_mut();
+        let Some(known) = known.as_mut() else {
+            return Ok(());
+        };
+        let new = known.take(read, env!("CARGO_PKG_VERSION"), chrono::Utc::now())?;
+        self.bell_kept(known.keep(&news_path()));
+        let language = keywords::language();
+        for news in new {
+            let on_desktop = news.kind == NewsKind::Important && self.told_on_desktop();
+            let told = bell::Told {
+                kind: bell::Kind::News,
+                when: chrono::Local::now().naive_local(),
+                title: news.title.said_in(language).to_string(),
+                text: news.text.said_in(language).to_string(),
+                place: Place::Home,
+                drive: None,
+                link: news.link,
+                seen: false,
+                reminds_of: None,
+            };
+            self.bell_kept(self.bell.tell(told, on_desktop));
+        }
+        Ok(())
     }
 
     /// Looks at what is known of the copies, the storages and the drives,
@@ -13934,16 +14023,17 @@ impl Ui {
         let mut reminders = self.bell.reminders.borrow_mut();
         let mut now = Vec::new();
         let due = |kind, what: &str, title, text| {
-            bell::Now::Due(bell::Told {
+            bell::Now::Due(Box::new(bell::Told {
                 kind,
                 when: today.naive_local(),
                 title,
                 text,
                 place: Place::Home,
                 drive: None,
+                link: None,
                 seen: false,
                 reminds_of: Some(what.to_string()),
-            })
+            }))
         };
         let today = today.date_naive();
 
@@ -14094,6 +14184,12 @@ impl Ui {
             }
             self.drawer_stack.set_visible_child_name("log");
             self.drawer.set_reveal_child(true);
+            return;
+        }
+        if told.kind == bell::Kind::News {
+            if let Some(link) = told.link {
+                post(&self.sender, Message::OpenLink(link));
+            }
             return;
         }
         match told.drive {
@@ -17900,6 +17996,7 @@ impl Ui {
             text: titles.join(", "),
             place: Place::Memories,
             drive: Some(root.to_path_buf()),
+            link: None,
             seen: false,
             reminds_of: None,
         });

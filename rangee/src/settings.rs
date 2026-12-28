@@ -83,6 +83,8 @@ const STORAGE_BUCKET: &str = "bucket";
 const STORAGE_KEYS_SAVED: &str = "keys-saved";
 const STORAGE_PASSPHRASE_SAVED: &str = "passphrase-saved";
 const STORAGE_LIBRARY: &str = "library";
+/// Where messages are read, when not on the website of rangée; for trials.
+const NEWS_ADDRESS: &str = "news-address";
 const ON_DESKTOP: &str = "tell-on-desktop";
 const MEMORIES: &str = "memories";
 const MEMORIES_WRITTEN: &str = "memories-written";
@@ -1345,6 +1347,12 @@ impl Settings {
         self.save()
     }
 
+    /// Where the messages of rangée are read.
+    pub fn news_address(&self) -> String {
+        let chosen = self.file.string(GROUP, NEWS_ADDRESS);
+        chosen.map_or(crate::news::ADDRESS.to_string(), |address| address.into())
+    }
+
     /// Whether old photos come back.
     pub fn memories(&self) -> bool {
         // Absent until the user chooses: they do.
@@ -1378,8 +1386,8 @@ impl Settings {
         self.save()
     }
 
-    /// Whether the end of long tasks and what goes wrong are told on the
-    /// desktop too, while the user works elsewhere.
+    /// Whether the end of long tasks, what goes wrong and what is important
+    /// are told on the desktop too, while the user works elsewhere.
     pub fn on_desktop(&self) -> bool {
         // Absent until the user chooses: they are.
         self.file.boolean(GROUP, ON_DESKTOP).unwrap_or(true)

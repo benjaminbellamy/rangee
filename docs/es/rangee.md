@@ -639,6 +639,10 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
 
 - **Problemas**: una tarea ha fallado, o hay archivos que mirar. Se avisa
   aunque la tarea fuera corta.
+- **De rangée**: una versión nueva, o un mensaje importante, escritos en el
+  sitio web de rangée. Se leen una vez al día. No se envía nada sobre ti ni
+  sobre tus fotos; el sitio ve tu dirección de internet, como con cualquier
+  página. Un interruptor en **Configuración**, **General**, lo desactiva.
 - **Copias y copias de seguridad atrasadas**: hay fotos que esperan desde
   hace más de un mes para ir a una de tus copias o a uno de tus
   almacenamientos S3.
@@ -1621,6 +1625,9 @@ rangée funciona sin red, con estas excepciones:
   en la configuración para no enviar nada.
 - **El mapa.** Las imágenes del mapa se descargan del servidor de teselas
   de OpenStreetMap, que así sabe qué zonas se miran.
+- **Los mensajes de rangée.** Una vez al día se lee un archivo en el sitio
+  web de rangée, que ve tu dirección de internet. No se envía nada. Un
+  interruptor en la configuración lo desactiva.
 - **Compartir**, cuando lo pides.
 - **La copia de seguridad**, cuando la pides: todo se cifra antes de
   enviarse.
@@ -1640,8 +1647,9 @@ nombre a un lugar o dibujar un mapa.
   hacer con lo que han escrito otros programas; qué hace un doble clic y qué
   programas abren las fotos; cómo se hace una imagen copiada; cuánto
   permanece cada foto de un pase de diapositivas; qué mensajes da la
-  campana, y si el escritorio los muestra también; y un botón que
-  reconstruye el índice de la unidad de trabajo.
+  campana, incluidos los del sitio web de rangée, y si el escritorio los
+  muestra también; y un botón que reconstruye el índice de la unidad de
+  trabajo.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.

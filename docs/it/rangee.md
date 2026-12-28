@@ -639,6 +639,11 @@ tipo:
 
 - **Problemi**: un'attività non è riuscita, o ci sono file da guardare.
   Viene detto anche quando l'attività era breve.
+- **Da rangée**: una nuova versione, o un messaggio importante, scritti sul
+  sito di rangée. Vengono letti una volta al giorno. Non viene inviato nulla
+  sull'utente né sulle foto; il sito vede l'indirizzo internet, come per
+  ogni pagina. Un interruttore in **Impostazioni**, **Generale**, li
+  disattiva.
 - **Copie e backup in ritardo**: alcune foto aspettano da più di un mese di
   andare in una delle copie o in uno degli spazi online S3.
 - **Unità quasi piene**: resta meno del 5 % libero sull'unità di lavoro o su
@@ -1619,6 +1624,9 @@ rangée funziona senza rete, con queste eccezioni:
 - **La mappa.** Le immagini della mappa vengono scaricate dal server di
   tasselli di OpenStreetMap, che viene così a sapere quali zone vengono
   guardate.
+- **I messaggi di rangée.** Una volta al giorno viene letto un file sul sito
+  di rangée, che vede l'indirizzo internet. Non viene inviato nulla. Un
+  interruttore nelle impostazioni li disattiva.
 - **La condivisione**, quando la si chiede.
 - **Il backup**, quando lo si chiede: tutto viene cifrato prima di essere
   inviato.
@@ -1638,8 +1646,9 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   avvio; che cosa fare di ciò che hanno scritto altri programmi; che cosa fa
   un doppio clic e quali programmi aprono le foto; come viene fatta
   un'immagine copiata; quanto resta ogni foto di una presentazione; quali
-  messaggi dà la campana, e se anche la scrivania li mostra; e un pulsante
-  che ricostruisce l'indice dell'unità di lavoro.
+  messaggi dà la campana, compresi quelli del sito di rangée, e se anche la
+  scrivania li mostra; e un pulsante che ricostruisce l'indice dell'unità di
+  lavoro.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.

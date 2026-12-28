@@ -665,6 +665,11 @@ geordnet:
 
 - **Probleme**: Eine Aufgabe ist gescheitert, oder Dateien sind anzusehen.
   Das wird auch bei einer kurzen Aufgabe mitgeteilt.
+- **Von rangée**: eine neue Version oder eine wichtige Mitteilung,
+  geschrieben auf der Website von rangée. Sie werden einmal am Tag gelesen.
+  Über Sie und Ihre Fotos wird nichts gesendet; die Website sieht Ihre
+  Internetadresse, wie bei jeder Seite. Ein Schalter unter
+  **Einstellungen**, **Allgemein**, stellt das ab.
 - **Überfällige Kopien und Sicherungen**: Fotos warten seit mehr als einem
   Monat darauf, auf eine Ihrer Kopien oder in einen Ihrer S3-Speicher zu
   kommen.
@@ -1678,6 +1683,9 @@ rangée arbeitet ohne Netzwerk, mit diesen Ausnahmen:
 - **Die Karte.** Die Bilder der Karte werden vom Kachelserver von
   OpenStreetMap heruntergeladen, der so erfährt, welche Gebiete angesehen
   werden.
+- **Die Mitteilungen von rangée.** Einmal am Tag wird eine Datei auf der
+  Website von rangée gelesen, die Ihre Internetadresse sieht. Es wird nichts
+  gesendet. Ein Schalter in den Einstellungen stellt das ab.
 - **Teilen**, wenn Sie es verlangen.
 - **Die Sicherung**, wenn Sie sie verlangen: Alles wird vor dem Senden
   verschlüsselt.
@@ -1698,8 +1706,9 @@ zeichnen.
   was mit dem geschieht, was andere Software geschrieben hat; was ein
   Doppelklick tut und welche Programme Fotos öffnen; wie lange jedes Foto
   einer Diaschau bleibt; wie ein kopiertes Bild gemacht wird; welche
-  Mitteilungen die Glocke gibt, und ob der Desktop sie auch zeigt; und eine
-  Schaltfläche, die den Index des Arbeitslaufwerks neu aufbaut.
+  Mitteilungen die Glocke gibt, auch die der Website von rangée, und ob der
+  Desktop sie auch zeigt; und eine Schaltfläche, die den Index des
+  Arbeitslaufwerks neu aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.

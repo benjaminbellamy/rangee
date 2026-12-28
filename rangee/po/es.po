@@ -128,6 +128,9 @@ msgstr "Fallida: mira el Registro"
 msgid "Problems"
 msgstr "Problemas"
 
+msgid "From rangée"
+msgstr "De rangée"
+
 msgid "Late copies and backups"
 msgstr "Copias y copias de seguridad atrasadas"
 
@@ -163,6 +166,9 @@ msgstr "Eliminar"
 
 msgid "Messages"
 msgstr "Mensajes"
+
+msgid "Open this page in your browser"
+msgstr "Abrir esta página en tu navegador"
 
 msgid "Delete this message"
 msgstr "Eliminar este mensaje"
@@ -3257,6 +3263,12 @@ msgstr "Avisar cuando termina una tarea larga"
 msgid "A task that took more than one minute"
 msgstr "Una tarea que ha durado más de un minuto"
 
+msgid "Show messages from the website of rangée"
+msgstr "Mostrar los mensajes del sitio web de rangée"
+
+msgid "New versions and important messages, read once a day. Nothing is sent about you or your photos."
+msgstr "Versiones nuevas y mensajes importantes, leídos una vez al día. No se envía nada sobre ti ni sobre tus fotos."
+
 msgid "As a notification of your desktop, only while you are not using the window of rangée"
 msgstr "Con una notificación del escritorio, solo mientras no usas la ventana de rangée"
 
@@ -3266,8 +3278,8 @@ msgstr "Se cuenta desde la última copia de seguridad o sincronización, y solo 
 msgid "A copy or a backup is late after"
 msgstr "Una copia o copia de seguridad está atrasada después de"
 
-msgid "Show problems and long tasks on the desktop too"
-msgstr "Mostrar también en el escritorio los problemas y las tareas largas"
+msgid "Show problems, long tasks and important messages on the desktop too"
+msgstr "Mostrar también en el escritorio los problemas, las tareas largas y los mensajes importantes"
 
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
 msgstr "Los mensajes están en la campana, arriba a la derecha de la ventana. Un recordatorio desaparece solo cuando se ha hecho la copia de seguridad o la sincronización; si lo eliminas antes, vuelve pasado el mismo tiempo."

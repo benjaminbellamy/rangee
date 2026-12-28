@@ -76,6 +76,7 @@ use crate::pixelfed;
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::rating::{self, Giver};
 use crate::read_ahead::ReadAhead;
+use crate::reminders::{self, DELAYS};
 use crate::reset;
 use crate::restore_window::{self, RestoreWindow};
 use crate::resume::{self, Unfinished};
@@ -2861,6 +2862,11 @@ pub struct Ui {
     dashboard: Dashboard,
     tally: RefCell<Option<Tally>>,
     tally_question: Cell<u64>,
+    /// The drive the last question was about, that of the last answer, and
+    /// that of the albums last counted.
+    tally_asked_of: RefCell<Option<PathBuf>>,
+    tallied: RefCell<Option<PathBuf>>,
+    summed: RefCell<Option<PathBuf>>,
     tally_wanted: Cell<bool>,
     /// The photos that wait to be thrown away, as last seen.
     /// `None` until they are counted, and within when they could not be read.
@@ -5195,6 +5201,26 @@ fn clock(time: Duration) -> String {
         seconds / 60 % 60,
         seconds % 60
     )
+}
+
+/// What the reminder of the backups to a storage is known by.
+fn reminder_of_storage(storage: &Storage) -> String {
+    format!("backup {}", storage.name())
+}
+
+/// The day in a time as `local_time` writes it.
+fn day_in(time: &str) -> Option<chrono::NaiveDate> {
+    time.split(' ').next()?.parse().ok()
+}
+
+/// How many photos wait, then when that was last done, if it is known.
+fn late_told(waiting: String, count: usize, last: Option<String>) -> String {
+    let waiting = waiting.replace("{}", &count.to_string());
+    [Some(waiting), last]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// The page of these albums: that of the album when there is only one.
@@ -8348,6 +8374,71 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
 
+    table.heading(&tr("Messages"));
+    for (kind, name, tooltip) in [
+        (
+            bell::Kind::Trouble,
+            tr("Tell when something went wrong"),
+            tr("A task failed, or a check found a damaged photo"),
+        ),
+        (
+            bell::Kind::Late,
+            tr("Remind of late copies and backups"),
+            tr("Photos have been waiting for longer than the time chosen below"),
+        ),
+        (
+            bell::Kind::Full,
+            tr("Tell when a drive is nearly full"),
+            tr("Less than 5 % of the working drive or of a copy is free"),
+        ),
+        (
+            bell::Kind::Done,
+            tr("Tell when a long task is done"),
+            tr("A task that took more than one minute"),
+        ),
+    ] {
+        let told = gtk::Switch::new();
+        told.set_tooltip_text(Some(&tooltip));
+        told.set_halign(gtk::Align::Start);
+        told.set_valign(gtk::Align::Center);
+        told.set_active(settings.tells(kind));
+        let chosen = sender.clone();
+        told.connect_active_notify(move |switch| {
+            post(&chosen, Message::ToldChosen(kind, switch.is_active()));
+        });
+        setting_line(&table, &left_label(&name, None), &told);
+    }
+    let delay_names = DELAYS
+        .map(|months| ngettext("{} month", "{} months", months).replace("{}", &months.to_string()));
+    let late_after = setting_list(&lists, &delay_names.each_ref().map(String::as_str));
+    late_after.set_tooltip_text(Some(&tr(
+        "Counted from the last backup or sync, and only when photos are waiting",
+    )));
+    let chosen_delay = settings.late_after();
+    late_after.set_selected(
+        DELAYS
+            .iter()
+            .position(|months| *months == chosen_delay)
+            .unwrap_or(0) as u32,
+    );
+    let chosen = sender.clone();
+    late_after.connect_selected_notify(move |list| {
+        if let Some(months) = DELAYS.get(list.selected() as usize) {
+            post(&chosen, Message::LateAfterChosen(*months));
+        }
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("A copy or a backup is late after"), None),
+        &late_after,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time.",
+        )),
+    );
+
     table.heading(&tr("Reset"));
     let reset = text_button(&sender, tr("Reset rangée…"), || Message::AskReset);
     reset.add_css_class("destructive-action");
@@ -9493,6 +9584,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         dashboard,
         tally: RefCell::default(),
         tally_question: Cell::new(0),
+        tally_asked_of: RefCell::default(),
+        tallied: RefCell::default(),
+        summed: RefCell::default(),
         tally_wanted: Cell::new(true),
         copies,
         copies_setup,
@@ -10297,6 +10391,18 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
+            Message::ToldChosen(kind, told) => {
+                if let Err(error) = self.settings.set_tells(kind, told) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.remind();
+            }
+            Message::LateAfterChosen(months) => {
+                if let Err(error) = self.settings.set_late_after(months) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.remind();
+            }
             Message::SoundChosen(sound, played) => {
                 if let Err(error) = self.settings.set_sound(sound, played) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -10399,6 +10505,8 @@ impl Ui {
                 )),
             },
             Message::CheckHealth => {
+                // Months go by for an application left open too.
+                self.remind();
                 if let Some(root) = self.library_root() {
                     tasks::spawn_health(self.sender.clone(), root);
                 }
@@ -11377,7 +11485,7 @@ impl Ui {
                 }
             }
             Message::AlbumsSummed { root, albums } => {
-                if self.library_root() == Some(root) {
+                if self.library_root().as_ref() == Some(&root) {
                     match albums {
                         Ok(Summed {
                             albums,
@@ -11389,6 +11497,7 @@ impl Ui {
                                 copy.used = !aside.contains(&copy.root);
                             }
                             self.copies.list.replace(copies);
+                            self.summed.replace(Some(root));
                             self.albums_page.show(albums, partial);
                             self.copies_setup.show(&self.why_no_copy());
                             self.fill_album_backups();
@@ -11401,6 +11510,7 @@ impl Ui {
                                     self.fill_home();
                                 }
                             }
+                            self.remind();
                         }
                         Err(why) => self.say(&why),
                     }
@@ -11519,6 +11629,12 @@ impl Ui {
                 let run = self.underway.running.take();
                 if stopped {
                     self.backups_to_do.borrow_mut().clear();
+                } else if !failed {
+                    self.bell
+                        .reminders
+                        .borrow_mut()
+                        .begin(&reminder_of_storage(&to), chrono::Local::now().date_naive());
+                    self.remind();
                 }
                 // It may have been changed or removed meanwhile.
                 let storage = self.settings.storage(to.id);
@@ -12733,6 +12849,7 @@ impl Ui {
                     state.glancing.remove(&root);
                     state.glances.insert(root, result);
                 }
+                self.remind();
                 if *self.state.borrow().history.current() == Place::Home {
                     self.fill_home();
                 }
@@ -12746,12 +12863,14 @@ impl Ui {
                 if question == self.tally_question.get() {
                     self.dashboard.show(&tally, counts.as_ref());
                     self.tally.replace(Some(tally));
+                    self.tallied.replace(self.tally_asked_of.borrow().clone());
                     if self.underway.to_send.replace(to_back_up.clone()) != to_back_up {
                         self.backup.show(&self.settings);
                         if *self.state.borrow().history.current() == Place::Home {
                             self.fill_home();
                         }
                     }
+                    self.remind();
                 }
             }
             Message::WaitingSeen { question, waiting } => {
@@ -13128,6 +13247,7 @@ impl Ui {
                     state.comparing.remove(&root);
                     state.differences.insert(root, result);
                 }
+                self.remind();
                 if *self.state.borrow().history.current() == Place::Home {
                     self.fill_home();
                 }
@@ -13296,6 +13416,9 @@ impl Ui {
 
     /// Has the bell tell this, about the active drive.
     fn tell(&self, kind: bell::Kind, title: String, text: String, place: Place) {
+        if !self.settings.tells(kind) {
+            return;
+        }
         self.bell_kept(self.bell.tell(bell::Told {
             kind,
             when: chrono::Local::now().naive_local(),
@@ -13304,7 +13427,163 @@ impl Ui {
             place,
             drive: self.library_root(),
             seen: false,
+            reminds_of: None,
         }));
+    }
+
+    /// Looks at what is known of the copies, the storages and the drives,
+    /// and has the bell remind of what was left aside.
+    fn remind(&self) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        // Until the copies are known, theirs would pass for done.
+        if self.summed.borrow().as_ref() != Some(&root) {
+            return;
+        }
+        let albums = self.albums_page.photos();
+        let state = self.state.borrow();
+        let today = chrono::Local::now();
+        let months = self.settings.late_after();
+        let mut reminders = self.bell.reminders.borrow_mut();
+        let mut now = Vec::new();
+        let due = |kind, what: &str, title, text| {
+            bell::Now::Due(bell::Told {
+                kind,
+                when: today.naive_local(),
+                title,
+                text,
+                place: Place::Home,
+                drive: None,
+                seen: false,
+                reminds_of: Some(what.to_string()),
+            })
+        };
+        let today = today.date_naive();
+
+        let copies = self.copies.used();
+        if self.settings.tells(bell::Kind::Late) {
+            let library = state
+                .glances
+                .get(&root)
+                .and_then(|glance| glance.as_ref().ok())
+                .and_then(|glance| glance.library.as_deref());
+            let counted = self.tallied.borrow().as_ref() == Some(&root);
+            // Another container fills those that receive nothing.
+            for storage in self.settings.storages() {
+                if !storage.is_ready() || !storage.receives {
+                    continue;
+                }
+                let what = reminder_of_storage(&storage);
+                let to_send = self.underway.to_send.borrow().get(&storage.id).copied();
+                // Not counted when nothing was ever sent there: all of it is.
+                let waiting = to_send.unwrap_or_else(|| {
+                    let wanted = albums
+                        .iter()
+                        .filter(|(name, _)| storage.sends.wants(name.as_deref()));
+                    wanted.map(|(_, photos)| photos).sum()
+                });
+                let found = match (counted && library.is_some()).then_some(waiting) {
+                    None => bell::Now::Unknown,
+                    Some(waiting) => {
+                        // Of another library, it says nothing of this one.
+                        let last = storage
+                            .last_backup
+                            .as_ref()
+                            .filter(|(of, _)| Some(of.as_str()) == library)
+                            .and_then(|(_, when)| local_time(when));
+                        let done = last.as_deref().and_then(day_in);
+                        match reminders.is_late(&what, waiting, done, today, months) {
+                            false => bell::Now::Fine,
+                            true => due(
+                                bell::Kind::Late,
+                                &what,
+                                format!(
+                                    "{} — {}",
+                                    tr("Online backup"),
+                                    online_backup::called(&storage)
+                                ),
+                                late_told(
+                                    ngettext(
+                                        "{} photo is waiting to be backed up.",
+                                        "{} photos are waiting to be backed up.",
+                                        waiting as u32,
+                                    ),
+                                    waiting,
+                                    last.map(|when| format!("{} {when}.", tr("Last backup:"))),
+                                ),
+                            ),
+                        }
+                    }
+                };
+                now.push((what, found));
+            }
+            for copy in &copies {
+                let what = format!("copy {}", copy.root.display());
+                let compared = state
+                    .differences
+                    .get(&copy.root)
+                    .and_then(|c| c.as_ref().ok());
+                let found = match &copy.seen {
+                    // When it was last synced is not known yet.
+                    _ if copy.connected && compared.is_none() => bell::Now::Unknown,
+                    Some(seen) => {
+                        let waiting = match copy.connected {
+                            true => seen.to_do().photos_lacking,
+                            false => seen.lacks_of(&albums),
+                        };
+                        let last = compared
+                            .and_then(|compared| compared.last_synced.as_deref())
+                            .and_then(local_time);
+                        let done = last.as_deref().and_then(day_in);
+                        match reminders.is_late(&what, waiting, done, today, months) {
+                            false => bell::Now::Fine,
+                            true => due(
+                                bell::Kind::Late,
+                                &what,
+                                format!("{} — {}", tr("Synced copy"), copy.called()),
+                                late_told(
+                                    ngettext(
+                                        "{} photo is waiting to be copied there.",
+                                        "{} photos are waiting to be copied there.",
+                                        waiting as u32,
+                                    ),
+                                    waiting,
+                                    last.map(|when| format!("{} {when}.", tr("Last synced:"))),
+                                ),
+                            ),
+                        }
+                    }
+                    _ => bell::Now::Unknown,
+                };
+                now.push((what, found));
+            }
+        }
+
+        if self.settings.tells(bell::Kind::Full) {
+            for drive in std::iter::once(&root).chain(copies.iter().map(|copy| &copy.root)) {
+                let what = format!("room {}", drive.display());
+                let found = match state.glances.get(drive) {
+                    Some(Ok(glance)) => {
+                        let full = reminders::nearly_full(glance.total, glance.free);
+                        match reminders.is_full(&what, full, today, months) {
+                            false => bell::Now::Fine,
+                            true => due(
+                                bell::Kind::Full,
+                                &what,
+                                folder_name(drive),
+                                tr("Only {} left for your photos.")
+                                    .replace("{}", &glib::format_size(glance.free)),
+                            ),
+                        }
+                    }
+                    _ => bell::Now::Unknown,
+                };
+                now.push((what, found));
+            }
+        }
+        drop((reminders, state));
+        self.bell_kept(self.bell.remind(now));
     }
 
     fn bell_kept(&self, kept: std::io::Result<()>) {
@@ -17412,6 +17691,7 @@ impl Ui {
             self.sum_albums();
             let question = self.tally_question.get() + 1;
             self.tally_question.set(question);
+            self.tally_asked_of.replace(open.clone());
             tasks::spawn_tally(
                 self.sender.clone(),
                 counted,

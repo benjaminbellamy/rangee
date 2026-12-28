@@ -577,6 +577,10 @@ pub enum Message {
     ToggleFold(Fold),
     /// Whether a sound is played, chosen in the settings.
     SoundChosen(crate::settings::Sound, bool),
+    /// Whether the bell tells messages of this nature, and after how many
+    /// months a copy or a backup is late.
+    ToldChosen(crate::bell::Kind, bool),
+    LateAfterChosen(u32),
     /// The panel about the selected photos was dragged to this width.
     InfoWidthChosen(i32),
     /// The left panel was dragged to this width.

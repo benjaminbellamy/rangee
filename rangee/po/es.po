@@ -128,6 +128,12 @@ msgstr "Fallida: mira el Registro"
 msgid "Problems"
 msgstr "Problemas"
 
+msgid "Late copies and backups"
+msgstr "Copias y copias de seguridad atrasadas"
+
+msgid "Drives nearly full"
+msgstr "Unidades casi llenas"
+
 msgid "Finished tasks"
 msgstr "Tareas terminadas"
 
@@ -146,11 +152,11 @@ msgstr "Mensajes"
 msgid "Remove this message"
 msgstr "Quitar este mensaje"
 
-msgid "Open the page this message is about"
-msgstr "Abrir la página de la que habla este mensaje"
-
 msgid "Open the Log, where the details are"
 msgstr "Abrir el Registro, donde están los detalles"
+
+msgid "Open the page this message is about"
+msgstr "Abrir la página de la que habla este mensaje"
 
 msgid "Go to this photo"
 msgstr "Ir a esta foto"
@@ -2909,6 +2915,39 @@ msgstr "Reconstruir la base de datos principal"
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr "La base de datos principal es un índice de los álbumes, guardado en la raíz del disco. rangée la mantiene al día por sí sola; reconstrúyala solo si parece incorrecta."
 
+msgid "Tell when something went wrong"
+msgstr "Avisar cuando algo ha salido mal"
+
+msgid "A task failed, or a check found a damaged photo"
+msgstr "Una tarea ha fallado, o una comprobación ha encontrado una foto dañada"
+
+msgid "Remind of late copies and backups"
+msgstr "Recordar las copias y copias de seguridad atrasadas"
+
+msgid "Photos have been waiting for longer than the time chosen below"
+msgstr "Hay fotos que esperan desde hace más tiempo del elegido abajo"
+
+msgid "Tell when a drive is nearly full"
+msgstr "Avisar cuando una unidad está casi llena"
+
+msgid "Less than 5 % of the working drive or of a copy is free"
+msgstr "Queda menos del 5 % de espacio en la unidad de trabajo o en una copia"
+
+msgid "Tell when a long task is done"
+msgstr "Avisar cuando termina una tarea larga"
+
+msgid "A task that took more than one minute"
+msgstr "Una tarea que ha durado más de un minuto"
+
+msgid "Counted from the last backup or sync, and only when photos are waiting"
+msgstr "Se cuenta desde la última copia de seguridad o sincronización, y solo si hay fotos en espera"
+
+msgid "A copy or a backup is late after"
+msgstr "Una copia o copia de seguridad está atrasada después de"
+
+msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
+msgstr "Los mensajes están en la campana, arriba a la derecha de la ventana. Un recordatorio desaparece solo cuando se ha hecho la copia de seguridad o la sincronización; si lo quitas antes, vuelve pasado el mismo tiempo."
+
 msgid "Reset"
 msgstr "Restablecer"
 
@@ -3766,6 +3805,9 @@ msgstr "Selecciona primero unas fotos"
 
 msgid "erased"
 msgstr "borrado"
+
+msgid "Only {} left for your photos."
+msgstr "Solo quedan {} para tus fotos."
 
 msgid "The messages could not be kept on this computer"
 msgstr "No se han podido guardar los mensajes en este ordenador"
@@ -4772,6 +4814,11 @@ msgid_plural "files to take"
 msgstr[0] "archivo por copiar"
 msgstr[1] "archivos por copiar"
 
+msgid "{} month"
+msgid_plural "{} months"
+msgstr[0] "{} mes"
+msgstr[1] "{} meses"
+
 msgid "file was copied and verified, or was already on the drive."
 msgid_plural "files were copied and verified, or were already on the drive."
 msgstr[0] "archivo se copió y se verificó, o ya estaba en la unidad."
@@ -4786,6 +4833,16 @@ msgid "{} photo of these albums is on the active drive, with all that goes with 
 msgid_plural "{} photos of these albums are on the active drive, with all that goes with them."
 msgstr[0] "{} foto de estos álbumes está en la unidad activa, con todo lo que la acompaña."
 msgstr[1] "{} fotos de estos álbumes están en la unidad activa, con todo lo que las acompaña."
+
+msgid "{} photo is waiting to be backed up."
+msgid_plural "{} photos are waiting to be backed up."
+msgstr[0] "{} foto espera a ser copiada en línea."
+msgstr[1] "{} fotos esperan a ser copiadas en línea."
+
+msgid "{} photo is waiting to be copied there."
+msgid_plural "{} photos are waiting to be copied there."
+msgstr[0] "{} foto espera a ser copiada allí."
+msgstr[1] "{} fotos esperan a ser copiadas allí."
 
 msgid "album has photos in the trash"
 msgid_plural "albums have photos in the trash"

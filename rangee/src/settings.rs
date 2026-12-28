@@ -1,6 +1,8 @@
 //! Preferences kept on the computer. Nothing about the photos is stored here.
 
+use crate::bell::Kind;
 use crate::button_face::FACES;
+use crate::reminders::{DELAYS, USUAL_DELAY};
 use std::path::{Path, PathBuf};
 
 use gtk::glib;
@@ -70,6 +72,7 @@ const STORAGE_BUCKET: &str = "bucket";
 const STORAGE_KEYS_SAVED: &str = "keys-saved";
 const STORAGE_PASSPHRASE_SAVED: &str = "passphrase-saved";
 const STORAGE_LIBRARY: &str = "library";
+const LATE_AFTER: &str = "late-after-months";
 const STORAGE_LACKING: &str = "lacking";
 const STORAGE_UNFINISHED: &str = "unfinished";
 const STORAGE_UNFINISHED_ALBUM: &str = "unfinished-album";
@@ -433,6 +436,10 @@ fn at_import_key(job: Job) -> &'static str {
         Job::People => PEOPLE_AT_IMPORT,
         Job::Describe => DESCRIBE_BY_ITSELF,
     }
+}
+
+fn tells_key(kind: Kind) -> String {
+    format!("tell-{}", kind.name())
 }
 
 impl Settings {
@@ -1254,6 +1261,33 @@ impl Settings {
 
     pub fn set_sound(&self, sound: Sound, played: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, sound.key(), played);
+        self.save()
+    }
+
+    /// Whether the bell tells messages of this nature.
+    pub fn tells(&self, kind: Kind) -> bool {
+        // Absent until the user chooses: all are told.
+        self.file.boolean(GROUP, &tells_key(kind)).unwrap_or(true)
+    }
+
+    pub fn set_tells(&self, kind: Kind, told: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, &tells_key(kind), told);
+        self.save()
+    }
+
+    /// After how many months a copy or a backup is late.
+    pub fn late_after(&self) -> u32 {
+        // Absent, or written by hand as something else: the usual delay.
+        self.file
+            .integer(GROUP, LATE_AFTER)
+            .ok()
+            .and_then(|months| u32::try_from(months).ok())
+            .filter(|months| DELAYS.contains(months))
+            .unwrap_or(USUAL_DELAY)
+    }
+
+    pub fn set_late_after(&self, months: u32) -> Result<(), glib::Error> {
+        self.file.set_integer(GROUP, LATE_AFTER, months as i32);
         self.save()
     }
 

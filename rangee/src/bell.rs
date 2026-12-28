@@ -17,6 +17,7 @@ use serde_json::{Value, json};
 use crate::button_face::tooltip_with_key;
 use crate::message::{Message, post};
 use crate::place::Place;
+use crate::reminders::Reminders;
 
 pub const STYLE: &str = "
 .bell-dot { min-width: 7px; min-height: 7px; border-radius: 999px; background-color: @accent_bg_color; }
@@ -34,28 +35,36 @@ const WHEN: &str = "%Y-%m-%d %H:%M";
 pub enum Kind {
     /// Something went wrong.
     Trouble,
+    /// Photos have long been waiting for a copy or a backup.
+    Late,
+    /// Little room is left on a drive.
+    Full,
     /// A long task is done.
     Done,
 }
 
 impl Kind {
-    fn name(self) -> &'static str {
+    pub const ALL: [Kind; 4] = [Kind::Trouble, Kind::Late, Kind::Full, Kind::Done];
+
+    pub fn name(self) -> &'static str {
         match self {
             Kind::Done => "done",
             Kind::Trouble => "trouble",
+            Kind::Late => "late",
+            Kind::Full => "full",
         }
     }
 
     fn named(name: &str) -> Option<Kind> {
-        [Kind::Done, Kind::Trouble]
-            .into_iter()
-            .find(|kind| kind.name() == name)
+        Kind::ALL.into_iter().find(|kind| kind.name() == name)
     }
 
     /// What stands above the messages of this nature.
     fn heading(self) -> String {
         match self {
             Kind::Trouble => tr("Problems"),
+            Kind::Late => tr("Late copies and backups"),
+            Kind::Full => tr("Drives nearly full"),
             Kind::Done => tr("Finished tasks"),
         }
     }
@@ -64,6 +73,8 @@ impl Kind {
         match self {
             Kind::Done => "object-select-symbolic",
             Kind::Trouble => "dialog-warning-symbolic",
+            Kind::Late => "alarm-symbolic",
+            Kind::Full => "drive-harddisk-symbolic",
         }
     }
 }
@@ -92,6 +103,16 @@ pub struct Told {
     pub place: Place,
     pub drive: Option<PathBuf>,
     pub seen: bool,
+    /// What a reminder is about: it goes by itself once that is done.
+    pub reminds_of: Option<String>,
+}
+
+/// What is known now of something to be reminded of.
+pub enum Now {
+    /// Not enough: the reminder there may be stays.
+    Unknown,
+    Fine,
+    Due(Told),
 }
 
 /// Puts a message first of its nature, with its number. The same trouble
@@ -107,6 +128,37 @@ fn add(list: &mut Vec<(u64, Told)>, id: u64, told: Told) {
     list.insert(place, (id, told));
 }
 
+/// Brings the reminders in step with what is known now of all that can be
+/// reminded of; `next` numbers the new ones. Tells whether that changed any.
+fn update(list: &mut Vec<(u64, Told)>, now: Vec<(String, Now)>, next: &Cell<u64>) -> bool {
+    let before = list.clone();
+    list.retain(|(_, told)| match &told.reminds_of {
+        None => true,
+        Some(what) => now
+            .iter()
+            .any(|(of, now)| of == what && !matches!(now, Now::Fine)),
+    });
+    for (what, now) in now {
+        let Now::Due(due) = now else { continue };
+        let known = list
+            .iter_mut()
+            .find(|(_, told)| told.reminds_of.as_ref() == Some(&what));
+        match known {
+            // Told already: how many photos wait may have changed.
+            Some((_, told)) => {
+                told.title = due.title;
+                told.text = due.text;
+            }
+            None => {
+                let id = next.get();
+                next.set(id + 1);
+                add(list, id, due);
+            }
+        }
+    }
+    *list != before
+}
+
 fn to_text(list: &[Told]) -> String {
     let list = list
         .iter()
@@ -119,6 +171,7 @@ fn to_text(list: &[Told]) -> String {
                 "place": told.place.to_line(),
                 "drive": told.drive.as_ref().map(|drive| drive.to_string_lossy()),
                 "seen": told.seen,
+                "reminds_of": told.reminds_of,
             })
         })
         .collect();
@@ -140,6 +193,7 @@ fn from_text(text: &str) -> Option<Vec<Told>> {
                 place: Place::from_line(&words("place")?)?,
                 drive: words("drive").map(PathBuf::from),
                 seen: told.get("seen")?.as_bool()?,
+                reminds_of: words("reminds_of"),
             })
         })
         .collect()
@@ -188,6 +242,8 @@ pub struct Bell {
     list: gtk::ListBox,
     remove_all: gtk::Button,
     path: PathBuf,
+    reminders_path: PathBuf,
+    pub reminders: RefCell<Reminders>,
     /// In the order of the list, each with its number: the list may
     /// have changed when what was clicked is dealt with.
     told: RefCell<Vec<(u64, Told)>>,
@@ -277,13 +333,16 @@ impl Bell {
         button.add_css_class("flat");
         button.set_popover(Some(&popover));
 
+        let folder = glib::user_data_dir().join("rangee");
         let bell = Bell {
             button,
             dot,
             popover,
             list,
             remove_all,
-            path: glib::user_data_dir().join("rangee").join("messages"),
+            path: folder.join("messages"),
+            reminders_path: folder.join("reminders"),
+            reminders: RefCell::default(),
             told: RefCell::default(),
             next: Cell::new(0),
             earlier: Cell::new(0),
@@ -302,7 +361,36 @@ impl Bell {
         self.next.set(count);
         self.earlier.set(count);
         self.show_count();
+        self.reminders
+            .replace(Reminders::read(&self.reminders_path)?);
         Ok(())
+    }
+
+    /// Tells what is due, and removes the reminders of what was done.
+    pub fn remind(&self, now: Vec<(String, Now)>) -> io::Result<()> {
+        self.reminders.borrow_mut().keep(&self.reminders_path)?;
+        if !update(&mut self.told.borrow_mut(), now, &self.next) {
+            return Ok(());
+        }
+        self.changed()
+    }
+
+    fn changed(&self) -> io::Result<()> {
+        if self.popover.is_visible() {
+            return self.opened();
+        }
+        self.show_count();
+        self.save()
+    }
+
+    /// Removed by the user, a reminder waits as long again.
+    fn put_off(&self, removed: &[Told]) -> io::Result<()> {
+        let today = chrono::Local::now().date_naive();
+        let mut reminders = self.reminders.borrow_mut();
+        for what in removed.iter().filter_map(|told| told.reminds_of.as_ref()) {
+            reminders.begin(what, today);
+        }
+        reminders.keep(&self.reminders_path)
     }
 
     fn save(&self) -> io::Result<()> {
@@ -319,11 +407,7 @@ impl Bell {
         let id = self.next.get();
         self.next.set(id + 1);
         add(&mut self.told.borrow_mut(), id, told);
-        if self.popover.is_visible() {
-            return self.opened();
-        }
-        self.show_count();
-        self.save()
+        self.changed()
     }
 
     /// The list is on the screen: all it holds is seen.
@@ -360,7 +444,8 @@ impl Bell {
             .iter()
             .position(|(known, _)| *known == id);
         if let Some(place) = place {
-            self.told.borrow_mut().remove(place);
+            let (_, removed) = self.told.borrow_mut().remove(place);
+            self.put_off(&[removed])?;
             // The others stay where they are under the pointer.
             if let Some(row) = self.list.row_at_index(place as i32) {
                 self.list.remove(&row);
@@ -371,7 +456,8 @@ impl Bell {
     }
 
     pub fn remove_all(&self) -> io::Result<()> {
-        self.told.borrow_mut().clear();
+        let removed: Vec<Told> = self.told.take().into_iter().map(|(_, told)| told).collect();
+        self.put_off(&removed)?;
         self.empty();
         self.show_count();
         self.save()
@@ -426,7 +512,7 @@ impl Bell {
         let icon = gtk::Image::from_icon_name(told.kind.icon());
         icon.set_valign(gtk::Align::Start);
         icon.set_margin_top(2);
-        if told.kind == Kind::Trouble {
+        if told.kind != Kind::Done {
             icon.add_css_class("warning");
         }
         let cross = gtk::Button::from_icon_name("window-close-symbolic");
@@ -448,8 +534,8 @@ impl Bell {
         row.set_widget_name(told.kind.name());
         row.set_child(Some(&inside));
         row.set_tooltip_text(Some(&match told.kind {
-            Kind::Done => tr("Open the page this message is about"),
             Kind::Trouble => tr("Open the Log, where the details are"),
+            _ => tr("Open the page this message is about"),
         }));
         row
     }
@@ -475,7 +561,40 @@ mod tests {
             place: Place::from_line("album 2026/2026-08 A long walk").unwrap(),
             drive: Some(PathBuf::from("/run/media/me/Photos")),
             seen: false,
+            reminds_of: None,
         }
+    }
+
+    #[test]
+    fn a_reminder_is_told_once_and_goes_when_it_is_done() {
+        let late = |text: &str| {
+            Now::Due(Told {
+                text: text.to_string(),
+                reminds_of: Some("s3".to_string()),
+                ..told(Kind::Late, "Online backup", at(28, 9))
+            })
+        };
+        let of = |now| vec![("s3".to_string(), now)];
+        let next = Cell::new(7);
+        let mut list = vec![(1, told(Kind::Trouble, "Import", at(27, 9)))];
+        assert!(update(&mut list, of(late("3 photos")), &next));
+        assert_eq!((list.len(), list[1].0), (2, 7));
+
+        list[1].1.seen = true;
+        assert!(!update(&mut list, of(late("3 photos")), &next));
+        assert!(update(&mut list, of(late("4 photos")), &next));
+        assert_eq!((list.len(), list[1].0), (2, 7));
+        assert_eq!(list[1].1.text, "4 photos");
+        assert!(list[1].1.seen);
+
+        assert!(!update(&mut list, of(Now::Unknown), &next));
+        assert!(update(&mut list, of(Now::Fine), &next));
+        assert_eq!(list.len(), 1);
+
+        // The storage it was about is no longer one.
+        assert!(update(&mut list, of(late("3 photos")), &next));
+        assert!(update(&mut list, Vec::new(), &next));
+        assert_eq!(list.len(), 1);
     }
 
     #[test]

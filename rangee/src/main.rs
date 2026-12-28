@@ -36,6 +36,7 @@ mod pixelfed;
 mod place;
 mod rating;
 mod read_ahead;
+mod reminders;
 mod remote_folder;
 mod reset;
 mod restore_window;

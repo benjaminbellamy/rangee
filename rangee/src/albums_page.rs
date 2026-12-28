@@ -613,6 +613,15 @@ impl AlbumsPage {
         storages.iter().map(|one| (one.id, weight(one))).collect()
     }
 
+    /// How many photos each album has.
+    pub fn photos(&self) -> Vec<(Option<String>, usize)> {
+        let rows: Vec<glib::Object> = self.rows.iter::<glib::Object>().flatten().collect();
+        let albums = rows.iter().filter_map(row_of);
+        albums
+            .map(|album| (album.sum.name.clone(), album.sum.photos))
+            .collect()
+    }
+
     /// How many albums each storage holds something of, by its number.
     pub fn albums_there(&self) -> HashMap<u32, usize> {
         let rows: Vec<glib::Object> = self.rows.iter::<glib::Object>().flatten().collect();

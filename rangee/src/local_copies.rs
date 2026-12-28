@@ -213,6 +213,21 @@ impl Seen {
         to_do
     }
 
+    /// How many photos it lacks of the albums of the active drive, as they
+    /// are `now`: a copy that is away was last compared some time ago.
+    pub fn lacks_of(&self, now: &[(Option<String>, usize)]) -> usize {
+        now.iter()
+            .filter(|(name, _)| !self.choice.leaving.contains(name))
+            .map(|(name, photos)| {
+                let held = self.held(name.as_deref());
+                match self.choice.albums.wants(name.as_deref()) || held.there > 0 {
+                    true => photos.saturating_sub(held.whole),
+                    false => 0,
+                }
+            })
+            .sum()
+    }
+
     /// Whether there will be room for what is to come.
     pub fn has_room(&self) -> bool {
         let to_do = self.to_do();

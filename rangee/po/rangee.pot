@@ -122,6 +122,12 @@ msgstr ""
 msgid "Problems"
 msgstr ""
 
+msgid "Late copies and backups"
+msgstr ""
+
+msgid "Drives nearly full"
+msgstr ""
+
 msgid "Finished tasks"
 msgstr ""
 
@@ -140,10 +146,10 @@ msgstr ""
 msgid "Remove this message"
 msgstr ""
 
-msgid "Open the page this message is about"
+msgid "Open the Log, where the details are"
 msgstr ""
 
-msgid "Open the Log, where the details are"
+msgid "Open the page this message is about"
 msgstr ""
 
 msgid "Go to this photo"
@@ -2903,6 +2909,39 @@ msgstr ""
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr ""
 
+msgid "Tell when something went wrong"
+msgstr ""
+
+msgid "A task failed, or a check found a damaged photo"
+msgstr ""
+
+msgid "Remind of late copies and backups"
+msgstr ""
+
+msgid "Photos have been waiting for longer than the time chosen below"
+msgstr ""
+
+msgid "Tell when a drive is nearly full"
+msgstr ""
+
+msgid "Less than 5 % of the working drive or of a copy is free"
+msgstr ""
+
+msgid "Tell when a long task is done"
+msgstr ""
+
+msgid "A task that took more than one minute"
+msgstr ""
+
+msgid "Counted from the last backup or sync, and only when photos are waiting"
+msgstr ""
+
+msgid "A copy or a backup is late after"
+msgstr ""
+
+msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
+msgstr ""
+
 msgid "Reset"
 msgstr ""
 
@@ -3759,6 +3798,9 @@ msgid "Select photos first"
 msgstr ""
 
 msgid "erased"
+msgstr ""
+
+msgid "Only {} left for your photos."
 msgstr ""
 
 msgid "The messages could not be kept on this computer"
@@ -4766,6 +4808,11 @@ msgid_plural "files to take"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "{} month"
+msgid_plural "{} months"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "file was copied and verified, or was already on the drive."
 msgid_plural "files were copied and verified, or were already on the drive."
 msgstr[0] ""
@@ -4778,6 +4825,16 @@ msgstr[1] ""
 
 msgid "{} photo of these albums is on the active drive, with all that goes with it."
 msgid_plural "{} photos of these albums are on the active drive, with all that goes with them."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo is waiting to be backed up."
+msgid_plural "{} photos are waiting to be backed up."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo is waiting to be copied there."
+msgid_plural "{} photos are waiting to be copied there."
 msgstr[0] ""
 msgstr[1] ""
 

@@ -1,0 +1,24 @@
+{
+  "messages": [
+    {
+      "id": "still-in-development",
+      "kind": "important",
+      "title": {
+        "en": "rangée is still being developed",
+        "fr": "rangée est encore en développement",
+        "de": "rangée wird noch entwickelt",
+        "es": "rangée todavía está en desarrollo",
+        "it": "rangée è ancora in fase di sviluppo",
+        "nl": "rangée is nog in ontwikkeling"
+      },
+      "text": {
+        "en": "It is not made for production yet.",
+        "fr": "Il n’est pas encore fait pour être utilisé en production.",
+        "de": "Es ist noch nicht für den produktiven Einsatz gedacht.",
+        "es": "Aún no está hecho para usarse en producción.",
+        "it": "Non è ancora fatto per essere usato in produzione.",
+        "nl": "Het is nog niet bedoeld voor gebruik in productie."
+      }
+    }
+  ]
+}

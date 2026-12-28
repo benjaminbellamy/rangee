@@ -321,6 +321,14 @@ once a day, and shows each message once, behind the bell. A message holds:
 One mistake and rangée refuses the whole file: run
 `cargo test -p rangee-core --test news` before putting it online.
 
+The website is published from the branch `gh-pages`, a copy of the folder
+`website`. Once the change is committed on `main`:
+
+```sh
+git fetch origin gh-pages
+git push origin "$(git commit-tree HEAD:website -p FETCH_HEAD -m 'Update the website')":refs/heads/gh-pages
+```
+
 ## ⚖️ Licence
 
 rangée is free software, licensed under the GNU General Public License,

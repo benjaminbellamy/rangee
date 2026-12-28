@@ -201,15 +201,23 @@ sans rangée comme les premiers. Rien ne passe de l’un à l’autre tout seul�
 vous demandez chaque synchronisation.
 
 - **Faire une copie synchronisée…**, sur la page d’accueil, demande un
-  dossier vide, puis quels albums copier. Le dossier devient une copie du
-  disque de travail actif, et la première synchronisation commence aussitôt.
+  dossier vide. **Tout copier** copie aussitôt tous les albums et, à chaque
+  synchronisation, ceux que vous ferez plus tard. **Choisir les albums** ne
+  copie encore rien : vous dites d’abord lesquels. **Ajouter une copie**,
+  dans l’onglet **Copies locales** des paramètres, fait la même chose.
 - La carte d’une copie porte la mention **Copie synchronisée**. Elle dit ce
   qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à
   la corbeille, choses dites des photos à reporter ; ou qu’elle est
   identique au disque de travail actif.
 - **Synchronisation**, sur cette carte, lance une synchronisation. Elle
-  tourne comme une tâche, montre son avancement et peut être arrêtée ; le
-  reste est fait la fois suivante.
+  tourne comme une tâche, montre son avancement et peut être arrêtée ; le
+  reste est fait la fois suivante. **Synchroniser maintenant**, dans les
+  paramètres, synchronise l’une après l’autre toutes les copies cochées qui
+  sont connectées.
+- **Vérifier**, sous **Plus** sur cette carte, relit chaque photo de la
+  copie et la compare à sa somme de contrôle. Les fichiers abîmés ou
+  manquants sont listés dans le Journal. Cela peut prendre des heures et
+  peut être arrêté ; la vérification suivante repart alors du début.
 - Pour travailler sur une copie, activez l’interrupteur de sa carte. Quand
   les deux sont identiques, c’est fait aussitôt. Sinon, rangée vous demande,
   en disant ce qui manque à chacune : **Synchroniser, puis changer**,
@@ -237,25 +245,53 @@ Ce que fait une synchronisation :
 - Une copie marquée comme utilisée par un autre ordinateur n’est pas
   synchronisée.
 
+### Choisir les albums d’une copie
+
 Une copie peut ne contenir que certains albums, pour un disque plus petit ou
 un NAS. L’un des disques garde toujours tout, d’ordinaire le disque actif.
+**Un album est copié en entier ou pas du tout**, jamais seulement
+quelques-unes de ses photos.
 
-- **Choisir les albums qu’elle contient…**, dans le menu de sa carte, liste
-  chaque album avec une case à cocher, son nombre de photos et sa taille. En
-  dessous, il est dit ce qui sera copié, ce qui sera libéré et la place
-  restante sur la copie ; impossible de continuer si cela ne tient pas.
-- Un album que vous décochez est supprimé de la copie, après une question.
-  Il est d’abord synchronisé, puis chaque photo est relue sur le disque de
+Chaque album a un état pour chaque copie, comme pour chaque stockage en
+ligne :
+
+- **Par défaut** : il fait ce que dit la copie. **Copier tous les albums par
+  défaut**, dans le détail de la copie, est oui ou non, et vaut aussi pour
+  les albums que vous ferez plus tard.
+- **Copier** : il y va, quel que soit le choix par défaut.
+- **Ne pas copier** : il n’y est pas gardé, quel que soit le choix par
+  défaut.
+
+L’état se choisit aux mêmes endroits que celui de la sauvegarde en ligne :
+sur la page des albums ; dans le menu de l’album, sous **Copies locales** ;
+dans le panneau de droite, quand l’album est ouvert et qu’aucune photo n’est
+sélectionnée ; et sur la page Importer, pour un nouvel album. Pour le
+choisir, travaillez sur le disque qui contient tous les albums. Rien n’est
+copié ni supprimé avant la prochaine synchronisation.
+
+**« Ne pas copier » supprime l’album de la copie.** La sauvegarde en ligne
+est différente : un album que vous ne sauvegardez plus y reste.
+
+- Une question vous est d’abord posée. À la prochaine synchronisation,
+  l’album est synchronisé, puis chaque photo est relue sur le disque de
   travail actif et comparée. Une photo qui y manque ou y est abîmée reste
   sur la copie, et rangée vous dit laquelle.
 - Un album reste entier sur la copie, et rangée vous dit pourquoi, quand sa
   corbeille y contient encore des photos, ou quand il contient des fichiers
   que le disque de travail actif n’a pas, comme ceux de darktable.
-- Quand toutes les cases sont cochées, les albums que vous ferez plus tard
-  sont copiés aussi. Sinon, un nouvel album ne vient que si vous le cochez,
-  et la carte dit **Contient 12 albums sur 40**.
+- Quand vous désactivez **Copier tous les albums par défaut**, rangée
+  demande si les albums déjà sur la copie sont gardés ou supprimés.
 - Un album fait sur la copie va sur le disque de travail actif, et reste sur
   la copie.
+
+L’onglet **Copies locales** des paramètres liste vos copies. Une copie
+cochée est synchronisée par **Synchroniser maintenant** et montrée avec les
+albums. Sous la liste, chaque copie a un onglet avec son dossier, sa place
+et ce que fera la prochaine synchronisation ; celle-ci ne commence pas s’il
+n’y a pas assez de place. **Retirer** ôte une copie de la liste, et ce
+qu’elle contient reste sur son disque. Quand une copie est absente, les
+albums montrent ce qui y a été vu en dernier, avec la date, et rien ne peut
+être choisi pour elle.
 
 Pas encore reporté : le contenu de la corbeille, les fichiers que d’autres
 logiciels écrivent à côté des photos, et les copies retouchées.
@@ -400,7 +436,7 @@ et dans le panneau de droite, quand l’album est ouvert et qu’aucune photo
 n’est sélectionnée.
 
 Quand des photos sont importées dans un nouvel album, la page Importer le
-demande aussi, sous le nom de l’album, pour chaque stockage.
+demande aussi, sous le nom de l’album, pour chaque copie et chaque stockage.
 
 **Sauvegarder cet album maintenant**, dans le même menu, envoie cet album
 sans les autres. S’il ne devait pas y être sauvegardé, son statut devient
@@ -643,12 +679,12 @@ photos s’ouvre aussi vite qu’un petit.
 
 ### La page des albums
 
-Un tableau de tous les albums : leurs dates, leurs photos, leur taille,
+Un tableau de tous les albums : leurs dates, leurs photos, leur taille,
 combien de photos sont analysées et combien sont marquées pour la corbeille.
-Pour chaque stockage coché, une colonne dit où en est la sauvegarde de
-l’album et ce qu’elle coûte, et permet de choisir si l’album y va. Un clic
-sur un album l’ouvre ; un clic sur le titre d’une des premières colonnes
-trie le tableau.
+Pour chaque copie cochée, une colonne dit si l’album y est ; pour chaque
+stockage coché, une colonne dit où en est sa sauvegarde et ce qu’elle coûte.
+Les deux permettent de choisir si l’album y va. Un clic sur un album l’ouvre
+; un clic sur le titre d’une des premières colonnes trie le tableau.
 
 ### La liste des photos
 
@@ -724,9 +760,9 @@ très petites images remplissent la place qui reste, les meilleures photos
 d’abord : par votre note, puis par celle de rangée. Celles qui ressemblent à
 une meilleure viennent en dernier. Un clic sur l’une va à cette photo.
 
-Pour un album, le panneau dit aussi, pour chaque stockage coché, où en est
-la sauvegarde de l’album et ce qu’elle coûte, et permet de choisir si
-l’album y va.
+Pour un album, le panneau dit aussi, pour chaque copie cochée, si l’album y
+est et, pour chaque stockage coché, où en est sa sauvegarde et ce qu’elle
+coûte. Les deux permettent de choisir si l’album y va.
 
 Le panneau a huit sections : Annotations, Qualité, Personnes, Partage et
 description, Fichier, Appareil, Autres champs EXIF et Lieu. Un clic sur un
@@ -1494,6 +1530,9 @@ pour nommer un lieu ou dessiner une carte.
   à quel point les photos doivent se ressembler pour aller ensemble ; le
   tableau des objectifs anamorphiques.
 - **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
+- **Copies locales** : vos copies sur d’autres disques ou un NAS ; pour
+  chacune, si tous les albums y vont par défaut, sa place et ce que fera la
+  prochaine synchronisation.
 - **Sauvegarde S3** : vos stockages ; pour chacun, ses clés, sa phrase
   secrète, si tous les albums y vont par défaut, le type de stockage et son
   prix.
@@ -1559,8 +1598,6 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
-- Des copies locales, sur un NAS ou un disque externe, montrées et gérées
-  comme la sauvegarde en ligne, album par album.
 - La consultation de ce que contient la sauvegarde chiffrée, sans la
   restaurer.
 - Le partage sur Wikimedia Commons, et un album derrière un lien.

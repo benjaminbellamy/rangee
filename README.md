@@ -24,12 +24,12 @@ lets you sort, annotate, find and share them.
   account, no subscription and no server to file, browse, sort and
   annotate them.
 - **Three copies, two kinds of storage, one elsewhere.** The [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule):
-  the working drive, a second drive or a NAS holding a readable copy, and
-  an encrypted backup on S3-compatible storage that you rent or run
-  yourself. You say of each album whether it goes to each storage; an album
-  goes whole or not at all. The copies and the backups are brought up to
-  date when you ask. A backup is restored to an empty folder, all of it or
-  some albums, each file checked.
+  the working drive, a second drive or a NAS holding a readable copy, and an
+  encrypted backup on S3-compatible storage that you rent or run yourself.
+  You say of each album whether it goes to each copy and each storage; an
+  album goes whole or not at all. The copies and the backups are brought up
+  to date when you ask. A backup is restored to an empty folder, all of it
+  or some albums, each file checked.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
   others see them: an Immich server or Pixelfed today; Wikimedia Commons and
   an album behind a link are planned. Such a place holds copies to show,
@@ -102,13 +102,14 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   without its metadata.
 - Shares chosen photos on an Immich server, or in a post on Pixelfed.
 - Keeps a second copy of the working drive, on another disk or a NAS, in
-  sync when you ask. The copy can hold only the albums you tick.
+  sync when you ask. You say of each album whether it goes to each copy; an
+  icon shows whether it is there.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible
   storages. Each album has its own choice for each storage, and an icon
   shows how its backup stands.
 - Estimates what each storage, and each album on it, costs in a month.
-- Shows all the albums in one table, with their dates, their size and their
-  backups.
+- Shows all the albums in one table, with their dates, their size, their
+  copies and their backups.
 - Brings the photos of a trip from the laptop to the main drive, only what
   is new, with all that was said and done of them.
 - Empties the laptop for the next trip, once each photo is proven to be on the
@@ -125,9 +126,6 @@ already shown at its place, greyed and marked "later".
 
 What is planned and not built yet, roughly in this order:
 
-- **Local copies made clearer**, on a NAS or an external disk: shown and
-  handled as the S3 backup is, album by album, and still able to become the
-  active working drive. Writes are grouped for a NAS.
 - **Help with Ollama**: install it from rangée and fetch a model that can
   look at pictures.
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique

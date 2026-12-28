@@ -194,16 +194,22 @@ rangée como las primeras. Nada pasa de una a otra por sí solo: tú pides cada
 sincronización.
 
 - **Hacer una copia sincronizada…**, en la página de inicio, pide una
-  carpeta vacía y luego qué álbumes copiar. La carpeta pasa a ser una copia
-  de la unidad de trabajo activa, y la primera sincronización empieza
-  enseguida.
+  carpeta vacía. **Copiar todo** copia enseguida todos los álbumes y, en
+  cada sincronización, los que hagas después. **Elegir los álbumes** no
+  copia nada todavía: primero dices cuáles. **Añadir una copia**, en la
+  pestaña **Copias locales** de la configuración, hace lo mismo.
 - La tarjeta de una copia lleva la mención **Copia sincronizada**. Dice lo
   que haría una sincronización: archivos por traer, archivos por mover a la
   papelera, cosas dichas de las fotos por llevar; o que es igual que la
   unidad de trabajo activa.
-- **Sincronización**, en esa ficha, inicia una sincronización. Funciona
-  como una tarea, muestra su avance y se puede detener; lo que queda se
-  hace la próxima vez.
+- **Sincronización**, en esa ficha, inicia una sincronización. Funciona como
+  una tarea, muestra su avance y se puede detener; lo que queda se hace la
+  próxima vez. **Sincronizar ahora**, en la configuración, sincroniza una
+  tras otra todas las copias marcadas que están conectadas.
+- **Comprobar**, en **Más** de esa tarjeta, vuelve a leer cada foto de la
+  copia y la compara con su suma de comprobación. Los archivos dañados o que
+  faltan aparecen en el Registro. Puede tardar horas y se puede detener; la
+  siguiente comprobación empieza entonces desde el principio.
 - Para trabajar en una copia, activa el interruptor de su ficha. Si las dos
   son iguales, se hace al instante. Si no, rangée pregunta y dice qué le
   falta a cada una: **Sincronizar y luego cambiar**, **Cambiar ahora** o
@@ -230,25 +236,52 @@ Lo que hace una sincronización:
   fotos también se lleva.
 - Una copia marcada como en uso por otro ordenador no se sincroniza.
 
+### Elegir los álbumes de una copia
+
 Una copia puede contener solo algunos álbumes, para un disco más pequeño o
 un NAS. Una de las unidades siempre lo guarda todo, normalmente la activa.
+**Un álbum se copia entero o no se copia**, nunca solo algunas de sus fotos.
 
-- **Elegir los álbumes que contiene…**, en el menú de su tarjeta, muestra
-  cada álbum con una casilla, su número de fotos y su tamaño. Debajo dice lo
-  que se copiará, lo que se liberará y el espacio que queda en la copia; si
-  no cabe, no se puede seguir.
-- Un álbum que desmarcas se elimina de la copia, tras una pregunta. Primero
-  se sincroniza; luego cada foto se vuelve a leer en la unidad de trabajo
+Cada álbum tiene un estado para cada copia, como para cada almacenamiento en
+línea:
+
+- **Predeterminado**: hace lo que dice la copia. **Copiar todos los álbumes
+  de forma predeterminada**, en los detalles de la copia, es sí o no, y vale
+  también para los álbumes que hagas después.
+- **Copiar**: va allí, sea cual sea la opción predeterminada.
+- **No copiar**: no se guarda allí, sea cual sea la opción predeterminada.
+
+El estado se elige en los mismos sitios que el de la copia de seguridad en
+línea: en la página de los álbumes; en el menú del álbum, en **Copias
+locales**; en el panel derecho, cuando el álbum está abierto y no hay
+ninguna foto seleccionada; y en la página Importar, para un álbum nuevo.
+Para elegirlo, trabaja en la unidad que contiene todos los álbumes. Nada se
+copia ni se elimina antes de la próxima sincronización.
+
+**«No copiar» elimina el álbum de la copia.** La copia de seguridad en línea
+es distinta: allí, un álbum que ya no copias sigue en línea.
+
+- Primero se te pregunta. En la próxima sincronización, el álbum se
+  sincroniza; luego cada foto se vuelve a leer en la unidad de trabajo
   activa y se compara. Una foto que falta o está dañada allí se queda en la
   copia, y rangée te dice cuál es.
 - Un álbum se queda entero en la copia, y rangée te dice por qué, cuando su
   papelera allí aún contiene fotos, o cuando contiene archivos que la unidad
   de trabajo activa no tiene, como los de darktable.
-- Con todas las casillas marcadas, los álbumes que hagas después también se
-  copian. Si no, un álbum nuevo solo viene cuando lo marcas, y la tarjeta
-  dice **Contiene 12 de 40 álbumes**.
+- Al desactivar **Copiar todos los álbumes de forma predeterminada**, rangée
+  pregunta si los álbumes que ya están en la copia se conservan o se
+  eliminan.
 - Un álbum hecho en la copia va a la unidad de trabajo activa, y se queda en
   la copia.
+
+La pestaña **Copias locales** de la configuración muestra la lista de tus
+copias. Una copia marcada se sincroniza con **Sincronizar ahora** y se
+muestra con los álbumes. Debajo de la lista, cada copia tiene una pestaña
+con su carpeta, su espacio y lo que hará la próxima sincronización; esta no
+empieza si no hay espacio suficiente. **Quitar** saca una copia de la lista,
+y lo que contiene se queda en su disco. Cuando una copia no está conectada,
+los álbumes muestran lo último que se vio en ella, con la fecha, y no se
+puede elegir nada para ella.
 
 Aún no se lleva: el contenido de la papelera, los archivos que otros
 programas escriben junto a las fotos, y las copias editadas.
@@ -387,7 +420,7 @@ en el panel derecho, cuando el álbum está abierto y no hay ninguna foto
 seleccionada.
 
 Cuando se importan fotos a un álbum nuevo, la página Importar pregunta lo
-mismo debajo del nombre del álbum, para cada almacenamiento.
+mismo debajo del nombre del álbum, para cada copia y cada almacenamiento.
 
 **Copiar este álbum ahora**, en el mismo menú, envía este álbum sin los
 demás. Si no debía copiarse allí, su estado pasa a ser **Copiar**.
@@ -633,8 +666,9 @@ de miles de fotos se abre tan rápido como una pequeña.
 
 Una tabla de todos los álbumes: sus fechas, sus fotos, su tamaño, cuántas
 fotos están analizadas y cuántas están marcadas para la papelera. Para cada
-almacenamiento marcado, una columna dice cómo está la copia de seguridad del
-álbum y lo que cuesta, y permite elegir si el álbum va allí. Un clic en un
+copia marcada, una columna dice si el álbum está allí; para cada
+almacenamiento marcado, una columna dice cómo está su copia de seguridad y
+lo que cuesta. Ambas permiten elegir si el álbum va allí. Un clic en un
 álbum lo abre; un clic en el título de una de las primeras columnas ordena
 la tabla.
 
@@ -710,9 +744,10 @@ llenan el espacio que queda, las mejores fotos primero: por tu puntuación,
 luego por la de rangée. Las que se parecen a otra mejor van al final. Un
 clic en una va a esa foto.
 
-De un álbum, el panel dice también, para cada almacenamiento marcado, cómo
-está la copia de seguridad del álbum y lo que cuesta, y permite elegir si el
-álbum va allí.
+De un álbum, el panel dice también, para cada copia marcada, si el álbum
+está allí y, para cada almacenamiento marcado, cómo está su copia de
+seguridad y lo que cuesta. En ambos casos permite elegir si el álbum va
+allí.
 
 El panel tiene ocho secciones: Anotaciones, Calidad, Personas, Compartido y
 descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un clic en un título
@@ -1462,6 +1497,9 @@ nombre a un lugar o dibujar un mapa.
   Importar; cuánto deben parecerse las fotos para ir juntas; la tabla de
   objetivos anamórficos.
 - **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed.
+- **Copias locales**: tus copias en otros discos o en un NAS; de cada una,
+  si todos los álbumes van allí de forma predeterminada, su espacio y lo que
+  hará la próxima sincronización.
 - **Copia de seguridad S3**: tus almacenamientos; de cada uno, sus claves,
   su frase de contraseña, si todos los álbumes van allí por defecto, el tipo
   de almacenamiento y su precio.
@@ -1525,8 +1563,6 @@ instalado.
 
 Esto está previsto y no está hecho:
 
-- Copias locales, en un NAS o un disco externo, mostradas y gestionadas como
-  la copia de seguridad en línea, álbum por álbum.
 - Ver lo que contiene la copia de seguridad cifrada sin restaurarla.
 - Compartir en Wikimedia Commons, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.

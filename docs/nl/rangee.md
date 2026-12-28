@@ -199,15 +199,22 @@ zoals de eerste. Niets gaat vanzelf van de ene naar de andere: u vraagt om
 elke synchronisatie.
 
 - **Gesynchroniseerde kopie maken…**, op de startpagina, vraagt om een lege
-  map en daarna welke albums te kopiëren. De map wordt een kopie van de
-  actieve werkschijf, en de eerste synchronisatie begint meteen.
+  map. **Alles kopiëren** kopieert meteen alle albums, en bij elke
+  synchronisatie de albums die u later maakt. **De albums kiezen** kopieert
+  nog niets: u zegt eerst welke. **Kopie toevoegen**, op het tabblad
+  **Lokale kopieën** van de instellingen, doet hetzelfde.
 - Op de kaart van een kopie staat **Gesynchroniseerde kopie**. Ze zegt wat
   een synchronisatie zou doen: bestanden over te brengen, bestanden naar de
   prullenbak te verplaatsen, dingen over foto’s gezegd om over te nemen; of
   dat ze gelijk is aan de actieve werkschijf.
 - **Synchronisatie**, op die kaart, start een synchronisatie. Ze loopt als
   een taak, toont haar voortgang en kan worden gestopt; de rest gebeurt de
-  volgende keer.
+  volgende keer. **Nu synchroniseren**, in de instellingen, synchroniseert
+  een voor een alle aangevinkte kopieën die verbonden zijn.
+- **Controleren**, onder **Meer** op die kaart, leest elke foto van de kopie
+  opnieuw en vergelijkt haar met haar controlesom. Beschadigde en
+  ontbrekende bestanden staan in het Logboek. Dat kan uren duren en kan
+  worden gestopt; de volgende controle begint dan weer van voren af aan.
 - Zet de schakelaar op de kaart van een kopie aan om ermee te werken. Zijn
   de twee gelijk, dan gebeurt het meteen. Anders vraagt rangée het u en zegt
   het wat elk mist: **Synchroniseren, dan wisselen**, **Nu wisselen** of
@@ -235,25 +242,52 @@ Wat een synchronisatie doet:
 - Een kopie die is gemarkeerd als in gebruik door een andere computer wordt
   niet gesynchroniseerd.
 
-Een kopie kan ook maar enkele albums bevatten, voor een kleinere schijf of
-een NAS. Een van de schijven houdt altijd alles, meestal de actieve.
+### De albums van een kopie kiezen
 
-- **De albums kiezen die ze bevat…**, in het menu van haar kaart, toont elk
-  album met een vakje, het aantal foto’s en de grootte. Eronder staat wat er
-  wordt gekopieerd, wat er vrijkomt en hoeveel ruimte er op de kopie
-  overblijft; past het niet, dan kunt u niet verder.
-- Een album dat u uitvinkt, wordt na een vraag van de kopie verwijderd. Het
-  wordt eerst gesynchroniseerd, daarna wordt elke foto op de actieve
-  werkschijf opnieuw gelezen en vergeleken. Een foto die daar ontbreekt of
-  beschadigd is, blijft op de kopie, en rangée zegt u welke.
+Een kopie kan ook maar enkele albums bevatten, voor een kleinere schijf of
+een NAS. Een van de schijven houdt altijd alles, meestal de actieve. **Een
+album wordt helemaal of helemaal niet gekopieerd**, nooit slechts enkele van
+zijn foto’s.
+
+Elk album heeft een status voor elke kopie, net als voor elke online opslag:
+
+- **Standaard**: het doet wat de kopie zegt. **Standaard alle albums
+  kopiëren**, bij de details van de kopie, is ja of nee, en geldt ook voor
+  de albums die u later maakt.
+- **Kopiëren**: het gaat erheen, wat de standaard ook is.
+- **Niet kopiëren**: het wordt daar niet bewaard, wat de standaard ook is.
+
+De status kiest u op dezelfde plaatsen als die van de online back-up: op de
+pagina van de albums; in het menu van het album, onder **Lokale kopieën**;
+in het rechterpaneel, als het album open is en er geen foto is geselecteerd;
+en op de pagina Importeren, voor een nieuw album. Werk daarvoor op de schijf
+die alle albums bevat. Vóór de volgende synchronisatie wordt er niets
+gekopieerd of verwijderd.
+
+**“Niet kopiëren” verwijdert het album van de kopie.** De online back-up is
+anders: daar blijft een album waarvan u geen back-up meer maakt online
+staan.
+
+- U krijgt eerst een vraag. Bij de volgende synchronisatie wordt het album
+  gesynchroniseerd, daarna wordt elke foto op de actieve werkschijf opnieuw
+  gelezen en vergeleken. Een foto die daar ontbreekt of beschadigd is,
+  blijft op de kopie, en rangée zegt u welke.
 - Een album blijft heel op de kopie, en rangée zegt u waarom, als de
   prullenbak ervan daar nog foto’s bevat, of als het bestanden bevat die de
   actieve werkschijf niet heeft, zoals die van darktable.
-- Met alle vakjes aangevinkt worden ook de albums die u later maakt
-  gekopieerd. Anders komt een nieuw album pas als u het aanvinkt, en de
-  kaart zegt **Bevat 12 van 40 albums**.
+- Zet u **Standaard alle albums kopiëren** uit, dan vraagt rangée of de
+  albums die al op de kopie staan, worden behouden of verwijderd.
 - Een album dat op de kopie is gemaakt, gaat naar de actieve werkschijf en
   blijft op de kopie.
+
+Het tabblad **Lokale kopieën** van de instellingen toont uw kopieën. Een
+aangevinkte kopie wordt door **Nu synchroniseren** gesynchroniseerd en bij
+de albums getoond. Onder de lijst heeft elke kopie een tabblad met haar map,
+haar ruimte en wat de volgende synchronisatie doet; die begint niet als er
+te weinig ruimte is. **Verwijderen** haalt een kopie uit de lijst, en wat ze
+bevat blijft op haar schijf. Is een kopie niet verbonden, dan tonen de
+albums wat er het laatst op is gezien, met de datum, en kan er niets voor
+worden gekozen.
 
 Nog niet overgenomen: de inhoud van de prullenbak, de bestanden die andere
 software naast de foto’s schrijft, en bewerkte kopieën.
@@ -393,7 +427,8 @@ back-up**; en in het rechterpaneel, wanneer het album open is en er geen
 foto is geselecteerd.
 
 Worden foto’s in een nieuw album geïmporteerd, dan vraagt de pagina
-Importeren hetzelfde onder de naam van het album, voor elke opslag.
+Importeren hetzelfde onder de naam van het album, voor elke kopie en elke
+opslag.
 
 **Nu een back-up van dit album maken**, in hetzelfde menu, verstuurt dit
 album zonder de andere. Hoorde het daar niet in de back-up, dan wordt de
@@ -639,10 +674,11 @@ een kleine.
 
 Een tabel van alle albums: hun datums, hun foto’s, hun grootte, hoeveel
 foto’s zijn geanalyseerd en hoeveel er zijn gemarkeerd voor de prullenbak.
-Voor elke aangevinkte opslag vertelt een kolom hoe de back-up van het album
-ervoor staat en wat die kost, en laat u kiezen of het album daarheen gaat.
-Een klik op een album opent het; een klik op de titel van een van de eerste
-kolommen sorteert de tabel.
+Voor elke aangevinkte kopie vertelt een kolom of het album daar staat; voor
+elke aangevinkte opslag vertelt een kolom hoe de back-up ervoor staat en wat
+die kost. Beide laten u kiezen of het album daarheen gaat. Een klik op een
+album opent het; een klik op de titel van een van de eerste kolommen
+sorteert de tabel.
 
 ### De lijst met foto’s
 
@@ -717,9 +753,10 @@ heel kleine afbeeldingen de ruimte die over is, de beste foto’s eerst: op uw
 waardering, dan op die van rangée. Foto’s die op een betere lijken, komen
 als laatste. Een klik op een ervan gaat naar die foto.
 
-Van een album vertelt het paneel ook voor elke aangevinkte opslag hoe de
-back-up van het album ervoor staat en wat die kost, en laat het u kiezen of
-het album daarheen gaat.
+Van een album vertelt het paneel ook voor elke aangevinkte kopie of het
+album daar staat, en voor elke aangevinkte opslag hoe de back-up ervoor
+staat en wat die kost. In beide gevallen kunt u kiezen of het album daarheen
+gaat.
 
 Het paneel heeft acht secties: Aantekeningen, Kwaliteit, Personen, Gedeeld
 en beschreven, Bestand, Camera, Andere EXIF-velden en Plaats. Een klik op
@@ -1478,6 +1515,9 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
   horen; de tabel met anamorfe objectieven.
 - **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
+- **Lokale kopieën**: uw kopieën op andere schijven of een NAS; voor elke of
+  alle albums er standaard heen gaan, de ruimte en wat de volgende
+  synchronisatie doet.
 - **S3-back-up**: uw opslagplaatsen; voor elke de sleutels, de
   wachtwoordzin, of alle albums er standaard heen gaan, het soort opslag en
   de prijs ervan.
@@ -1542,8 +1582,6 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
-- Lokale kopieën, op een NAS of een externe schijf, die net als de online
-  back-up worden getoond en beheerd, album per album.
 - Bekijken wat de versleutelde back-up bevat, zonder hem terug te zetten.
 - Delen op Wikimedia Commons, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.

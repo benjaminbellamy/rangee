@@ -196,15 +196,22 @@ rangée come le prime. Nulla passa dall'una all'altra da solo: sei tu a
 chiedere ogni sincronizzazione.
 
 - **Fai una copia sincronizzata…**, nella pagina iniziale, chiede una
-  cartella vuota, poi quali album copiare. La cartella diventa una copia
-  dell'unità di lavoro attiva, e la prima sincronizzazione parte subito.
+  cartella vuota. **Copia tutto** copia subito tutti gli album e, a ogni
+  sincronizzazione, quelli che farai dopo. **Scegli gli album** non copia
+  ancora nulla: prima dici quali. **Aggiungi una copia**, nella scheda
+  **Copie locali** delle impostazioni, fa la stessa cosa.
 - La scheda di una copia porta la dicitura **Copia sincronizzata**. Dice che
   cosa farebbe una sincronizzazione: file da portare, file da spostare nel
   cestino, cose dette delle foto da riportare; oppure che è uguale all'unità
   di lavoro attiva.
 - **Sincronizzazione**, su quella scheda, avvia una sincronizzazione. Gira
   come un'attività, mostra l'avanzamento e si può fermare; il resto viene
-  fatto la volta dopo.
+  fatto la volta dopo. **Sincronizza ora**, nelle impostazioni, sincronizza
+  una dopo l'altra tutte le copie spuntate che sono collegate.
+- **Controlla**, sotto **Altro** su quella scheda, rilegge ogni foto della
+  copia e la confronta con la sua somma di controllo. I file danneggiati o
+  mancanti sono elencati nel Registro. Può richiedere ore e si può fermare;
+  il controllo successivo riparte allora dall'inizio.
 - Per lavorare su una copia, attiva l'interruttore della sua scheda. Se le
   due sono uguali, è fatto subito. Altrimenti rangée chiede, dicendo che
   cosa manca a ciascuna: **Sincronizza, poi cambia**, **Cambia ora** o
@@ -232,25 +239,50 @@ Che cosa fa una sincronizzazione:
 - Una copia segnata come in uso da un altro computer non viene
   sincronizzata.
 
-Una copia può contenere solo alcuni album, per un disco più piccolo o un
-NAS. Una delle unità conserva sempre tutto, di solito quella attiva.
+### Scegliere gli album di una copia
 
-- **Scegli gli album che contiene…**, nel menu della sua scheda, elenca ogni
-  album con una casella, il numero di foto e la dimensione. Sotto dice che
-  cosa verrà copiato, che cosa verrà liberato e lo spazio che resta sulla
-  copia; se non ci sta, non si può proseguire.
-- Un album a cui togli la spunta viene eliminato dalla copia, dopo una
-  domanda. Prima viene sincronizzato, poi ogni foto viene riletta sull'unità
-  di lavoro attiva e confrontata. Una foto che lì manca o è danneggiata
-  resta sulla copia, e rangée ti dice quale.
+Una copia può contenere solo alcuni album, per un disco più piccolo o un
+NAS. Una delle unità conserva sempre tutto, di solito quella attiva. **Un
+album viene copiato intero o per niente**, mai solo alcune delle sue foto.
+
+Ogni album ha uno stato per ogni copia, come per ogni spazio online:
+
+- **Predefinito**: fa quello che dice la copia. **Copia tutti gli album in
+  modo predefinito**, nei dettagli della copia, è sì o no, e vale anche per
+  gli album che farai dopo.
+- **Copia**: ci va, qualunque sia la scelta predefinita.
+- **Non copiare**: non viene tenuto lì, qualunque sia la scelta predefinita.
+
+Lo stato si sceglie negli stessi posti di quello del backup online: nella
+pagina degli album; nel menu dell'album, sotto **Copie locali**; nel
+pannello destro, quando l'album è aperto e nessuna foto è selezionata; e
+nella pagina Importa, per un nuovo album. Per sceglierlo, lavora sull'unità
+che contiene tutti gli album. Nulla viene copiato né eliminato prima della
+prossima sincronizzazione.
+
+**«Non copiare» elimina l'album dalla copia.** Il backup online è diverso:
+lì un album di cui non fai più il backup resta online.
+
+- Prima ti viene chiesto. Alla prossima sincronizzazione l'album viene
+  sincronizzato, poi ogni foto viene riletta sull'unità di lavoro attiva e
+  confrontata. Una foto che lì manca o è danneggiata resta sulla copia, e
+  rangée ti dice quale.
 - Un album resta intero sulla copia, e rangée ti dice perché, quando il suo
   cestino lì contiene ancora foto, o quando contiene file che l'unità di
   lavoro attiva non ha, come quelli di darktable.
-- Con tutte le caselle spuntate, anche gli album che farai dopo vengono
-  copiati. Altrimenti un nuovo album arriva solo quando lo spunti, e la
-  scheda dice **Contiene 12 di 40 album**.
+- Quando disattivi **Copia tutti gli album in modo predefinito**, rangée
+  chiede se tenere o eliminare gli album già sulla copia.
 - Un album fatto sulla copia va sull'unità di lavoro attiva, e resta sulla
   copia.
+
+La scheda **Copie locali** delle impostazioni elenca le tue copie. Una copia
+spuntata viene sincronizzata da **Sincronizza ora** e mostrata con gli
+album. Sotto l'elenco, ogni copia ha una scheda con la sua cartella, il suo
+spazio e che cosa farà la prossima sincronizzazione; questa non parte se lo
+spazio non basta. **Rimuovi** toglie una copia dall'elenco, e ciò che
+contiene resta sul suo disco. Quando una copia non è collegata, gli album
+mostrano che cosa vi è stato visto l'ultima volta, con la data, e per quella
+copia non si può scegliere nulla.
 
 Non ancora riportato: il contenuto del cestino, i file che altri programmi
 scrivono accanto alle foto, e le copie modificate.
@@ -387,7 +419,7 @@ un clic su **Album** nel pannello sinistro e dice di ogni album a che punto
 pannello destro, quando l'album è aperto e nessuna foto è selezionata.
 
 Quando si importano foto in un nuovo album, la pagina Importa chiede la
-stessa cosa sotto il nome dell'album, per ogni spazio.
+stessa cosa sotto il nome dell'album, per ogni copia e ogni spazio online.
 
 **Fai ora il backup di questo album**, nello stesso menu, invia questo album
 senza gli altri. Se non doveva andare lì, il suo stato diventa **Fai il
@@ -631,10 +663,11 @@ di foto si apre velocemente quanto una piccola.
 ### La pagina degli album
 
 Una tabella di tutti gli album: le date, le foto, la dimensione, quante foto
-sono analizzate e quante sono contrassegnate per il cestino. Per ogni spazio
-online spuntato, una colonna dice a che punto è il backup dell'album e
-quanto costa, e permette di scegliere se l'album va lì. Un clic su un album
-lo apre; un clic sul titolo di una delle prime colonne ordina la tabella.
+sono analizzate e quante sono contrassegnate per il cestino. Per ogni copia
+spuntata, una colonna dice se l'album è lì; per ogni spazio online spuntato,
+una colonna dice a che punto è il suo backup e quanto costa. Entrambe
+permettono di scegliere se l'album va lì. Un clic su un album lo apre; un
+clic sul titolo di una delle prime colonne ordina la tabella.
 
 ### L'elenco delle foto
 
@@ -710,9 +743,9 @@ piccole riempiono lo spazio rimasto, le foto migliori per prime: per la tua
 valutazione, poi per quella di rangée. Quelle simili a una migliore vengono
 per ultime. Un clic su una porta a quella foto.
 
-Per un album, il pannello dice anche, per ogni spazio online spuntato, a che
-punto è il backup dell'album e quanto costa, e permette di scegliere se
-l'album va lì.
+Per un album, il pannello dice anche, per ogni copia spuntata, se l'album è
+lì e, per ogni spazio online spuntato, a che punto è il suo backup e quanto
+costa. In entrambi i casi permette di scegliere se l'album va lì.
 
 Il pannello ha otto sezioni: Annotazioni, Qualità, Persone, Condivisione e
 descrizione, File, Fotocamera, Altri campi EXIF e Luogo. Un clic su un
@@ -1466,6 +1499,9 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   degli obiettivi anamorfici.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
   Pixelfed.
+- **Copie locali**: le tue copie su altri dischi o su un NAS; per ognuna, se
+  tutti gli album ci vanno in modo predefinito, il suo spazio e che cosa
+  farà la prossima sincronizzazione.
 - **Backup S3**: gli spazi online; per ognuno, le chiavi, la passphrase, se
   tutti gli album ci vanno per impostazione predefinita, il tipo di spazio e
   il suo prezzo.
@@ -1528,8 +1564,6 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
-- Copie locali, su un NAS o un disco esterno, mostrate e gestite come il
-  backup online, album per album.
 - La consultazione di ciò che contiene il backup cifrato, senza
   ripristinarlo.
 - La condivisione su Wikimedia Commons, e un album dietro un collegamento.

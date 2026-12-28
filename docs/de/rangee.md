@@ -208,16 +208,23 @@ rangée lesbar wie die ersten. Nichts wandert von selbst zwischen beiden: Sie
 stoßen jede Synchronisierung an.
 
 - **Synchronisierte Kopie anlegen…** auf der Startseite fragt nach einem
-  leeren Ordner und dann, welche Alben kopiert werden. Der Ordner wird zu
-  einer Kopie des aktiven Arbeitslaufwerks, und die erste Synchronisierung
-  beginnt sofort.
+  leeren Ordner. **Alles kopieren** kopiert sofort alle Alben und bei jeder
+  Synchronisierung die, die Sie später anlegen. **Alben auswählen** kopiert
+  noch nichts: Sie sagen zuerst, welche. **Kopie hinzufügen** im Reiter
+  **Lokale Kopien** der Einstellungen tut dasselbe.
 - Auf der Karte einer Kopie steht **Synchronisierte Kopie**. Sie sagt, was
   eine Synchronisierung täte: Dateien zu übertragen, Dateien in den
   Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass sie
   dem aktiven Arbeitslaufwerk gleicht.
 - **Synchronisierung** auf dieser Karte startet eine Synchronisierung. Sie
   läuft als Aufgabe, zeigt ihren Fortschritt und lässt sich anhalten; der
-  Rest folgt beim nächsten Mal.
+  Rest folgt beim nächsten Mal. **Jetzt synchronisieren** in den
+  Einstellungen synchronisiert nacheinander alle angekreuzten Kopien, die
+  verbunden sind.
+- **Prüfen**, unter **Mehr** auf dieser Karte, liest jedes Foto der Kopie
+  erneut und vergleicht es mit seiner Prüfsumme. Beschädigte und fehlende
+  Dateien stehen im Protokoll. Das kann Stunden dauern und lässt sich
+  anhalten; die nächste Prüfung beginnt dann von vorn.
 - Um mit einer Kopie zu arbeiten, schalten Sie den Schalter ihrer Karte ein.
   Sind beide gleich, geschieht es sofort. Sonst werden Sie gefragt und
   erfahren, was jeder fehlt: **Synchronisieren, dann wechseln**, **Jetzt
@@ -245,26 +252,50 @@ Was eine Synchronisierung tut:
 - Eine Kopie, die als von einem anderen Rechner in Gebrauch markiert ist,
   wird nicht synchronisiert.
 
+### Die Alben einer Kopie auswählen
+
 Eine Kopie kann auch nur einige Alben enthalten, für ein kleineres Laufwerk
 oder ein NAS. Eines der Laufwerke behält immer alles, meist das aktive.
+**Ein Album wird ganz oder gar nicht kopiert**, nie nur einige seiner Fotos.
 
-- **Die Alben wählen, die sie enthält…** im Menü ihrer Karte listet jedes
-  Album mit einem Kästchen, der Zahl seiner Fotos und seiner Größe auf.
-  Darunter steht, was kopiert wird, was frei wird und wie viel Platz auf der
-  Kopie bleibt; passt es nicht, geht es nicht weiter.
-- Ein Album, dessen Häkchen Sie entfernen, wird nach einer Rückfrage von der
-  Kopie gelöscht. Es wird zuerst synchronisiert, dann wird jedes Foto auf
-  dem aktiven Arbeitslaufwerk erneut gelesen und verglichen. Ein Foto, das
-  dort fehlt oder beschädigt ist, bleibt auf der Kopie, und rangée nennt es
-  Ihnen.
+Jedes Album hat für jede Kopie einen Status, wie für jeden Online-Speicher:
+
+- **Standard**: Es richtet sich nach der Kopie. **Standardmäßig alle Alben
+  kopieren**, in den Einzelheiten der Kopie, ist ja oder nein und gilt auch
+  für Alben, die Sie später anlegen.
+- **Kopieren**: Es kommt dorthin, was auch immer der Standard ist.
+- **Nicht kopieren**: Es bleibt nicht dort, was auch immer der Standard ist.
+
+Der Status wird an denselben Stellen gewählt wie der der Online-Sicherung:
+auf der Seite der Alben; im Menü des Albums unter **Lokale Kopien**; in der
+rechten Seitenleiste, wenn das Album offen und kein Foto ausgewählt ist; und
+auf der Import-Seite für ein neues Album. Arbeiten Sie dazu auf dem
+Laufwerk, das alle Alben enthält. Vor der nächsten Synchronisierung wird
+nichts kopiert oder gelöscht.
+
+**„Nicht kopieren“ löscht das Album von der Kopie.** Die Online-Sicherung
+ist anders: Dort bleibt ein Album online, das Sie nicht mehr sichern.
+
+- Sie werden zuerst gefragt. Bei der nächsten Synchronisierung wird das
+  Album synchronisiert, dann wird jedes Foto auf dem aktiven Arbeitslaufwerk
+  erneut gelesen und verglichen. Ein Foto, das dort fehlt oder beschädigt
+  ist, bleibt auf der Kopie, und rangée nennt es Ihnen.
 - Ein Album bleibt ganz auf der Kopie, und rangée sagt Ihnen warum, wenn
   sein Papierkorb dort noch Fotos enthält oder wenn es Dateien enthält, die
   dem aktiven Arbeitslaufwerk fehlen, etwa die von darktable.
-- Sind alle Kästchen angekreuzt, werden auch die Alben kopiert, die Sie
-  später anlegen. Sonst kommt ein neues Album erst, wenn Sie es ankreuzen,
-  und die Karte sagt **Enthält 12 von 40 Alben**.
+- Schalten Sie **Standardmäßig alle Alben kopieren** aus, fragt rangée, ob
+  die Alben, die schon auf der Kopie sind, behalten oder gelöscht werden.
 - Ein auf der Kopie angelegtes Album kommt auf das aktive Arbeitslaufwerk
   und bleibt auf der Kopie.
+
+Der Reiter **Lokale Kopien** der Einstellungen listet Ihre Kopien auf. Eine
+angekreuzte wird von **Jetzt synchronisieren** synchronisiert und bei den
+Alben gezeigt. Unter der Liste hat jede Kopie einen Reiter mit ihrem Ordner,
+ihrem Platz und dem, was die nächste Synchronisierung tut; diese beginnt
+nicht, wenn der Platz nicht reicht. **Entfernen** nimmt eine Kopie aus der
+Liste, und was sie enthält, bleibt auf ihrem Laufwerk. Ist eine Kopie nicht
+verbunden, zeigen die Alben, was zuletzt auf ihr gesehen wurde, mit dem
+Datum, und für sie lässt sich nichts auswählen.
 
 Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere
 Software neben die Fotos schreibt, und bearbeitete Kopien.
@@ -407,7 +438,7 @@ wie es um seine Sicherung steht; im Menü des Albums, unter
 kein Foto ausgewählt ist.
 
 Werden Fotos in ein neues Album importiert, fragt die Import-Seite dasselbe
-unter dem Namen des Albums, für jeden Speicher.
+unter dem Namen des Albums, für jede Kopie und jeden Speicher.
 
 **Dieses Album jetzt sichern**, im selben Menü, sendet dieses Album ohne die
 anderen. Sollte es dort nicht gesichert werden, wird sein Status
@@ -658,10 +689,11 @@ wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
 ### Die Seite der Alben
 
 Eine Tabelle aller Alben: ihr Datum, ihre Fotos, ihre Größe, wie viele Fotos
-analysiert und wie viele für den Papierkorb markiert sind. Für jeden
-angekreuzten Speicher sagt eine Spalte, wie es um die Sicherung des Albums
-steht und was sie kostet, und lässt Sie wählen, ob das Album dorthin geht.
-Ein Klick auf ein Album öffnet es; ein Klick auf den Titel einer der ersten
+analysiert und wie viele für den Papierkorb markiert sind. Für jede
+angekreuzte Kopie sagt eine Spalte, ob das Album dort ist; für jeden
+angekreuzten Speicher sagt eine Spalte, wie es um seine Sicherung steht und
+was sie kostet. Beide lassen Sie wählen, ob das Album dorthin geht. Ein
+Klick auf ein Album öffnet es; ein Klick auf den Titel einer der ersten
 Spalten sortiert die Tabelle.
 
 ### Die Fotoliste
@@ -739,9 +771,10 @@ sehr kleine Bilder den übrigen Platz, die besten Fotos zuerst: nach Ihrer
 Bewertung, dann nach der von rangée. Fotos, die einem besseren ähneln,
 kommen zuletzt. Ein Klick auf eines führt zu diesem Foto.
 
-Bei einem Album sagt die Seitenleiste auch für jeden angekreuzten Speicher,
-wie es um die Sicherung des Albums steht und was sie kostet, und lässt Sie
-wählen, ob das Album dorthin geht.
+Bei einem Album sagt die Seitenleiste auch für jede angekreuzte Kopie, ob
+das Album dort ist, und für jeden angekreuzten Speicher, wie es um seine
+Sicherung steht und was sie kostet. Beide lassen Sie wählen, ob das Album
+dorthin geht.
 
 Die Seitenleiste hat acht Abschnitte: Anmerkungen, Qualität, Personen,
 Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und Ort. Ein
@@ -1520,6 +1553,9 @@ zeichnen.
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
   die Tabelle der anamorphotischen Objektive.
 - **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
+- **Lokale Kopien**: Ihre Kopien auf anderen Laufwerken oder einem NAS; für
+  jede, ob standardmäßig alle Alben dorthin gehen, ihr Platz und was die
+  nächste Synchronisierung tut.
 - **S3-Sicherung**: Ihre Speicher; für jeden seine Schlüssel, seine
   Passphrase, ob standardmäßig alle Alben dorthin gehen, die Art des
   Speichers und sein Preis.
@@ -1586,8 +1622,6 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
-- Lokale Kopien, auf einem NAS oder einer externen Festplatte, die wie die
-  Online-Sicherung gezeigt und verwaltet werden, Album für Album.
 - Das Ansehen des Inhalts der verschlüsselten Sicherung, ohne sie
   wiederherzustellen.
 - Teilen auf Wikimedia Commons sowie ein Album hinter einem Link.

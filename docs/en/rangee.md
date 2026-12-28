@@ -185,14 +185,22 @@ A copy is a second drive, or a folder on a NAS, that holds the same library
 as the working drive: the same folders, readable without rangée like the
 first. Nothing moves between the two by itself: you ask for each sync.
 
-- **Make a synced copy…**, on the home page, asks for an empty folder, then
-  which albums to copy. The folder becomes a copy of the active working
-  drive, and the first sync starts at once.
+- **Make a synced copy…**, on the home page, asks for an empty folder.
+  **Copy everything** copies all the albums at once, and at each sync those
+  you make later. **Choose the albums** copies nothing yet: you say first
+  which ones. **Add a copy**, in the **Local copies** tab of the settings,
+  does the same.
 - The card of a copy says **Synced copy**. It tells what a sync would do:
   files to bring, files to move to the trash, things said of photos to
   carry; or that it is the same as the active working drive.
 - **Sync**, on that card, starts a sync. It runs as a task, shows its
-  progress and can be stopped; what is left is done the next time.
+  progress and can be stopped; what is left is done the next time. **Sync
+  now**, in the settings, syncs every ticked copy that is connected, one
+  after the other.
+- **Check**, under **More** on that card, reads every photo of the copy
+  again and compares it with its checksum. Damaged and missing files are
+  listed in the Log. It can take hours, and can be stopped; the next check
+  then starts from the beginning.
 - To work on a copy, turn on the switch of its card. When the two are the
   same, it is done at once. Otherwise you are asked, and told what each
   lacks: **Sync, then switch**, **Switch now** or **Cancel**. A sync that is
@@ -218,25 +226,47 @@ What a sync does:
   shared is carried too.
 - A copy marked as in use by another computer is not synced.
 
-A copy can hold only some albums, for a smaller disk or a NAS. One of the
-drives always keeps everything, usually the active one.
+### Choosing the albums of a copy
 
-- **Choose the albums it holds…**, in the menu of its card, lists every
-  album with a box to tick, its number of photos and its size. Below, it
-  tells what will be copied, what will be freed and the room left on the
-  copy; it does not go on if it does not fit.
-- An album you untick is deleted from the copy, after a question. It is
-  synced first, then each photo is read again on the active working drive
-  and compared. A photo that is missing or damaged there stays on the copy,
-  and you are told which.
+A copy can hold only some albums, for a smaller disk or a NAS. One of the
+drives always keeps everything, usually the active one. **An album is copied
+whole or not at all**, never only some of its photos.
+
+Each album has a status for each copy, as it has for each online storage:
+
+- **Default**: it does as the copy says. **Copy all the albums by default**,
+  in the details of the copy, is yes or no, and holds for the albums you
+  make later too.
+- **Copy**: it goes there, whatever the default is.
+- **Do not copy**: it is not kept there, whatever the default is.
+
+The status is set at the same places as the one of the online backup: on the
+page of the albums; in the menu of the album, under **Local copies**; in the
+right panel, when the album is open and no photo is selected; and on the
+Import page, for a new album. To set it, work on the drive that holds all
+the albums. Nothing is copied nor deleted before the next sync.
+
+**“Do not copy” deletes the album from the copy.** The online backup is
+different: there, an album you no longer back up stays online.
+
+- You are asked first. At the next sync the album is synced, then each photo
+  is read again on the active working drive and compared. A photo that is
+  missing or damaged there stays on the copy, and you are told which.
 - An album stays whole on the copy, and you are told why, when its trash
   there still holds photos, or when it holds files the active working drive
   lacks, such as those of darktable.
-- With every box ticked, the albums you make later are copied too. Otherwise
-  a new album comes only once you tick it, and the card says **Holds 12 of
-  40 albums**.
+- Turning off **Copy all the albums by default** asks whether the albums
+  already on the copy are kept or deleted.
 - An album made on the copy goes to the active working drive, and stays on
   the copy.
+
+The **Local copies** tab of the settings lists your copies. A ticked one is
+synced by **Sync now** and shown with the albums. Under the list, each copy
+has a tab with its folder, its room and what the next sync does; a sync does
+not start when there is not enough room. **Remove** takes a copy off the
+list, and what it holds stays on its disk. While a copy is away, the albums
+show what was last seen on it, with the date, and nothing can be chosen for
+it.
 
 Not carried yet: what is in the trash, the files other software writes
 beside the photos, and edited copies.
@@ -366,7 +396,7 @@ backup stands; in the menu of the album, under **Online backup**; and in the
 right panel, when the album is open and no photo is selected.
 
 When photos are imported into a new album, the Import page asks the same
-under the name of the album, for each storage.
+under the name of the album, for each copy and each storage.
 
 **Back up this album now**, in the same menu, sends this album without the
 others. If it was not to be backed up there, its status becomes **Back up**.
@@ -596,9 +626,10 @@ one.
 
 A table of all the albums: their dates, their photos, their size, how many
 photos are analysed and how many are marked for the trash. For each ticked
-storage, a column tells how the backup of the album stands and what it
-costs, and lets you choose whether the album goes there. A click on an album
-opens it; a click on the title of one of the first columns sorts the table.
+copy, a column tells whether the album is there; for each ticked storage, a
+column tells how its backup stands and what it costs. Both let you choose
+whether the album goes there. A click on an album opens it; a click on the
+title of one of the first columns sorts the table.
 
 ### The list of photos
 
@@ -666,9 +697,9 @@ it tells of the photos shown. Under that, very small pictures fill the room
 left, the best photos first: by your rating, then by rangée's. Those that
 look like a better one come last. A click on one goes to that photo.
 
-For an album, the panel also tells of each ticked storage how the backup of
-the album stands and what it costs, and lets you choose whether the album
-goes there.
+For an album, the panel also tells of each ticked copy whether the album is
+there, and of each ticked storage how its backup stands and what it costs.
+Both let you choose whether the album goes there.
 
 The panel is in eight sections: Annotations, Quality, People, Shared and
 described, File, Camera, Other EXIF fields and Place. A click on a title
@@ -1376,6 +1407,8 @@ map.
 - **Analysis**: which boxes start ticked on the Import page; how alike
   photos must be to go together; the table of anamorphic lenses.
 - **Sharing**: the address of Immich and its key; your Pixelfed account.
+- **Local copies**: your copies on other disks or a NAS; for each, whether
+  all the albums go there by default, its room and what the next sync does.
 - **S3 Backup**: your storages; for each, its keys, its passphrase, whether
   all the albums go there by default, the kind of storage and its price.
 - **Scripts**: planned, shown in grey.
@@ -1434,8 +1467,6 @@ installed.
 
 These are planned and not built:
 
-- Local copies, on a NAS or an external disk, shown and handled as the
-  online backup is, album by album.
 - Looking at what the encrypted backup holds without restoring it.
 - Sharing on Wikimedia Commons, and an album behind a link.
 - Scripts, and letting an assistant drive rangée.

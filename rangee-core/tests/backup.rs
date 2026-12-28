@@ -421,7 +421,7 @@ fn a_library_comes_back_the_same_from_the_passphrase_alone() {
     assert_eq!(restored.annotated().unwrap(), library.annotated().unwrap());
     assert_eq!(restored.identity().library, library.identity().library);
     assert_ne!(restored.identity().copy, library.identity().copy);
-    assert_eq!(KeptAlbums::read(&new).unwrap(), None);
+    assert!(KeptAlbums::read(&new).unwrap().is_whole());
 }
 
 #[test]
@@ -1140,9 +1140,8 @@ fn only_the_albums_asked_for_come_back() {
     assert_eq!(restored.album_paths().unwrap(), [LUNCH]);
     // A copy of some albums: a sync does not fill it, nor is it backed up
     // as if the others were gone.
-    let kept = KeptAlbums::read(&new).unwrap().unwrap();
-    assert_eq!(kept.kept, BTreeSet::from(["Lunch".to_string()]));
-    assert!(!kept.days);
+    let kept = KeptAlbums::read(&new).unwrap();
+    assert_eq!(kept.albums, Albums::only("Lunch"));
 }
 
 #[test]

@@ -4,13 +4,15 @@
 #[allow(dead_code)]
 mod common;
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use common::{card, import_card, jpeg, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
-use rangee_core::choose::{Chosen, HoldsSome, albums_to_hold, hold_only};
+use rangee_core::backup::Albums;
+use rangee_core::choose::{HoldsSome, albums_to_hold, hold_only};
 use rangee_core::describe::Described;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::folder_db::Said;
@@ -948,15 +950,7 @@ fn an_album_renamed_on_one_copy_is_renamed_on_the_other_and_nothing_is_copied() 
 }
 
 fn choose(root: &Path, kept: &[&str], leaving: &[&str], days: bool) {
-    let names = |names: &[&str]| names.iter().map(|name| name.to_string()).collect();
-    KeptAlbums {
-        kept: names(kept),
-        leaving: names(leaving),
-        days,
-        days_leaving: !days,
-    }
-    .write(root)
-    .unwrap();
+    chosen(kept, leaving, days).write(root).unwrap();
 }
 
 /// Adds one photo to a library, in an album or in the folder of its day.
@@ -1046,8 +1040,8 @@ fn an_album_leaving_a_copy_gives_what_it_has_and_takes_no_file() {
     assert_eq!(albums_of(&here), [(TOUR.to_string(), 4)]);
     assert_eq!(albums_of(&there), [(TOUR.to_string(), 3)]);
     // It still leaves: holding it does not choose it again.
-    let choice = KeptAlbums::read(&there).unwrap().unwrap();
-    assert!(choice.kept.is_empty() && choice.leaving.contains("Tour"));
+    let choice = KeptAlbums::read(&there).unwrap();
+    assert!(!choice.albums.wants(Some("Tour")) && choice.leaving.contains(&album("Tour")));
 }
 
 #[test]
@@ -1059,8 +1053,8 @@ fn an_album_made_on_a_copy_goes_to_the_main_drive_and_is_chosen() {
 
     assert_eq!(sync_now(&here, &there).to_here.files, 1);
 
-    let choice = KeptAlbums::read(&there).unwrap().unwrap();
-    assert_eq!(choice.kept, ["Home".to_string(), "Tour".to_string()].into());
+    let choice = KeptAlbums::read(&there).unwrap();
+    assert_eq!(choice, chosen(&["Home", "Tour"], &[], true));
     take_in(&here, "D.JPG", SEPTEMBER, &target(2026, 9, "Home"));
     assert_eq!(sync_now(&here, &there).to_there.files, 1);
 }
@@ -1084,8 +1078,8 @@ fn a_chosen_album_stays_chosen_once_renamed_on_either_copy() {
         let concert = [("2026/2026-08 Concert".to_string(), 2)];
         assert_eq!(albums_of(&here), concert);
         assert_eq!(albums_of(&there), concert);
-        let choice = KeptAlbums::read(&there).unwrap().unwrap();
-        assert_eq!(choice.kept, ["Concert".to_string()].into());
+        let choice = KeptAlbums::read(&there).unwrap();
+        assert_eq!(choice, chosen(&["Concert"], &[], true));
     }
 }
 
@@ -1183,8 +1177,10 @@ fn free_now(main: &Path, copy: &Path) -> Freed {
 }
 
 fn still_leaving(copy: &Path) -> bool {
-    let choice = KeptAlbums::read(copy).unwrap().unwrap();
-    choice.leaving.contains("Tour")
+    KeptAlbums::read(copy)
+        .unwrap()
+        .leaving
+        .contains(&album("Tour"))
 }
 
 #[test]
@@ -1385,7 +1381,7 @@ fn only_what_is_to_leave_is_deleted_from_a_copy() {
     );
     assert_eq!(albums_of(&copy), [(TOUR.to_string(), 2)]);
     assert_eq!(albums_of(&main).len(), 2);
-    assert!(!KeptAlbums::read(&copy).unwrap().unwrap().days_leaving);
+    assert!(KeptAlbums::read(&copy).unwrap().leaving.is_empty());
     // A copy that holds everything loses nothing.
     let before = snapshot(&main);
     fs::remove_file(copy.join(".rangee/ALBUMS")).unwrap();
@@ -1405,20 +1401,30 @@ fn a_copy_of_one_album(dir: &Path) -> (PathBuf, PathBuf) {
     (main, copy)
 }
 
-fn chosen(ticked: &[&str], unticked: &[&str], days: bool) -> Chosen {
-    let names = |names: &[&str]| names.iter().map(|name| name.to_string()).collect();
-    Chosen {
-        ticked: names(ticked),
-        unticked: names(unticked),
-        days,
+/// These albums and no other, those `leaving` to be deleted.
+fn chosen(kept: &[&str], leaving: &[&str], days: bool) -> KeptAlbums {
+    let mut choice = KeptAlbums::default();
+    for name in kept {
+        choice.albums.say(Some(name), Some(true));
     }
+    choice.leaving = leaving.iter().map(|name| Some(name.to_string())).collect();
+    if days {
+        choice.albums.say(None, Some(true));
+    } else {
+        choice.leaving.insert(None);
+    }
+    choice
+}
+
+fn album(name: &str) -> Option<String> {
+    Some(name.to_string())
 }
 
 fn holds(held: usize, all: usize, leaving: usize) -> Option<HoldsSome> {
     Some(HoldsSome { held, all, leaving })
 }
 
-fn hold_now(main: &Path, copy: &Path, chosen: &Chosen) -> Freed {
+fn hold_now(main: &Path, copy: &Path, chosen: &KeptAlbums) -> Freed {
     let when = rangee_core::now_utc();
     let go_on = AtomicBool::new(false);
     hold_only(main, copy, chosen, &when, &go_on, &mut |_| {}).unwrap()
@@ -1487,9 +1493,10 @@ fn a_copy_is_made_to_hold_other_albums() {
     assert_eq!(compare(&main, &copy).unwrap().albums_there, holds(1, 2, 0));
 
     // All ticked: it holds everything, and what comes later.
-    hold_now(&main, &copy, &chosen(&["Home", "Tour"], &[], true));
+    let everything = KeptAlbums::new(Albums::all(), BTreeSet::new());
+    hold_now(&main, &copy, &everything);
     assert_eq!(albums_of(&copy), whole);
-    assert_eq!(KeptAlbums::read(&copy).unwrap(), None);
+    assert!(KeptAlbums::read(&copy).unwrap().is_whole());
     take_in(&main, "E.JPG", SEPTEMBER, &target(2026, 9, "Later"));
     sync_now(&main, &copy);
     assert_eq!(albums_of(&copy), albums_of(&main));
@@ -1541,4 +1548,104 @@ fn a_choice_that_is_stopped_is_what_the_next_sync_goes_by() {
     assert_eq!(albums_of(&copy).len(), 1);
     assert!(!copy.join(TOUR).exists());
     assert_eq!(albums_of(&main).len(), 3);
+}
+
+/// Everything but "Tour", which leaves; the albums to come too.
+fn all_but_tour() -> KeptAlbums {
+    let mut choice = KeptAlbums::new(Albums::all(), [album("Tour")].into());
+    choice.albums.say(Some("Tour"), Some(false));
+    choice
+}
+
+#[test]
+fn a_copy_that_leaves_one_album_out_takes_the_others_and_those_made_later() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+
+    let freed = hold_now(&main, &copy, &all_but_tour());
+
+    assert_eq!(freed.left[0].photos, 2);
+    assert_eq!(albums_of(&main).len(), 3);
+    assert_eq!(albums_of(&copy).len(), 2);
+    assert!(!copy.join(TOUR).exists());
+    take_in(&main, "E.JPG", SEPTEMBER, &target(2026, 9, "Later"));
+    take_in(&main, "F.JPG", AUGUST, &target(2026, 8, "Tour"));
+    sync_now(&main, &copy);
+    assert!(copy.join("2026/2026-09 Later").exists());
+    assert!(!copy.join(TOUR).exists());
+    assert_eq!(albums_of(&main).len(), 4);
+    let choice = KeptAlbums::read(&copy).unwrap();
+    assert_eq!(choice.albums, all_but_tour().albums);
+    assert!(choice.leaving.is_empty());
+    assert_eq!(compare(&main, &copy).unwrap().albums_there, holds(2, 3, 0));
+}
+
+#[test]
+fn an_album_goes_as_the_others_until_something_is_said_of_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = two_copies(dir.path());
+    take_in(&main, "C.JPG", SEPTEMBER, &target(2026, 9, "Home"));
+    let mut choice = KeptAlbums::new(Albums::all(), BTreeSet::new());
+    choice.albums.say(Some("Tour"), Some(true));
+    hold_now(&main, &copy, &choice);
+    assert_eq!(albums_of(&copy).len(), 2);
+
+    // No longer by default: "Home", of which nothing was said, leaves.
+    choice.albums.by_default = false;
+    choice.leaving = [album("Home")].into();
+    hold_now(&main, &copy, &choice);
+
+    assert_eq!(albums_of(&copy), [(TOUR.to_string(), 2)]);
+    assert_eq!(albums_of(&main).len(), 2);
+}
+
+#[test]
+fn an_album_there_that_was_not_told_as_leaving_is_not_deleted() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = two_copies(dir.path());
+    // Left out, but made on the copy after the question was asked.
+    let mut choice = all_but_tour();
+    choice.leaving.clear();
+
+    hold_now(&main, &copy, &choice);
+
+    assert_eq!(albums_of(&copy), [(TOUR.to_string(), 2)]);
+    let choice = KeptAlbums::read(&copy).unwrap();
+    assert_eq!(choice.albums.said_of(Some("Tour")), Some(true));
+}
+
+#[test]
+fn an_album_left_out_stays_so_once_renamed() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    Library::open_or_create(&main)
+        .unwrap()
+        .rename_album("Tour", "On tour")
+        .unwrap();
+    all_but_tour().write(&copy).unwrap();
+
+    free_now(&main, &copy);
+
+    assert_eq!(albums_of(&main).len(), 3);
+    assert_eq!(albums_of(&copy).len(), 2);
+    let choice = KeptAlbums::read(&copy).unwrap();
+    assert_eq!(choice.albums.said_of(Some("On tour")), Some(false));
+    assert_eq!(choice.albums.said_of(Some("Tour")), None);
+}
+
+#[test]
+fn a_computer_that_went_off_while_albums_left_does_not_hold_back_the_others() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+    all_but_tour().write(&copy).unwrap();
+    let file = copy.join(".rangee/ALBUMS");
+    let text = fs::read_to_string(&file).unwrap();
+    fs::write(&file, format!("{text}wait\n")).unwrap();
+
+    free_now(&main, &copy);
+
+    assert_eq!(albums_of(&copy).len(), 2);
+    assert!(!copy.join(TOUR).exists());
+    assert!(!fs::read_to_string(&file).unwrap().contains("wait"));
 }

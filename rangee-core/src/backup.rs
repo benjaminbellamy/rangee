@@ -111,7 +111,8 @@ struct Listed {
     sha256: String,
 }
 
-/// The albums a backup is made of. An album goes whole or not at all.
+/// The albums a backup is made of, or a copy. An album goes whole or not at
+/// all.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Albums {
     /// Whether an album nothing was said of is sent.
@@ -698,7 +699,7 @@ impl Backup {
             .ok_or_else(|| Error::NoIdentity(root.to_path_buf()))?
             .library;
         // Its list would tell the other albums as gone.
-        if KeptAlbums::read(root)?.is_some() {
+        if !KeptAlbums::read(root)?.is_whole() {
             return Err(Error::PartialCopy);
         }
         let before = match self.lists()?.last() {
@@ -835,10 +836,8 @@ impl Backup {
             let mut choice = KeptAlbums::default();
             for folder in folders {
                 let album = AlbumTarget::from_relative_path(folder);
-                match album.as_ref().and_then(AlbumTarget::name) {
-                    Some(name) => drop(choice.kept.insert(name.to_string())),
-                    None => choice.days = true,
-                }
+                let album = album.as_ref().and_then(AlbumTarget::name);
+                choice.albums.say(album, Some(true));
             }
             choice.write(to)?;
         }

@@ -14,7 +14,7 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
-use rangee_core::choose::{Chosen, ToHold};
+use rangee_core::choose::ToHold;
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
@@ -27,6 +27,7 @@ use rangee_core::health::{Health, Worry};
 use rangee_core::identity::Identity;
 use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::import::Batch;
+use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree::{self, Branch, KeywordTree};
 use rangee_core::lens_check::{Doubt, KnownLens, Reason};
 use rangee_core::library_db::{
@@ -17631,11 +17632,7 @@ impl Ui {
             line.set_tooltip_text(Some(whole));
             words.append(&line);
         }
-        if matches!(item.corner, Some(Corner::Active(true)))
-            && self
-                .checked(rangee_core::kept_albums::KeptAlbums::read(item.root))
-                .is_some()
-        {
+        if matches!(item.corner, Some(Corner::Active(true))) && self.holds_some_only(item.root) {
             let state = self.state.borrow();
             // How many there are is known from the copies it was compared
             // with.
@@ -20615,7 +20612,7 @@ impl Ui {
     /// A copy another computer marked as in use is left alone. `chosen` when
     /// the albums it holds were just chosen.
     /// `then` is what to do once it went to its end.
-    fn sync_copy(&self, there: PathBuf, chosen: Option<Chosen>, then: Option<Message>) {
+    fn sync_copy(&self, there: PathBuf, chosen: Option<KeptAlbums>, then: Option<Message>) {
         let Some(here) = self.library_root() else {
             return;
         };
@@ -20634,6 +20631,17 @@ impl Ui {
         let (task, cancel) = self.add_task(&title, None, true);
         self.log_line(&title);
         tasks::spawn_sync_copies(self.sender.clone(), task, here, there, chosen, then, cancel);
+    }
+
+    /// Whether the drive at `root` is a copy that leaves some albums out.
+    fn holds_some_only(&self, root: &Path) -> bool {
+        match KeptAlbums::read(root) {
+            Ok(choice) => !choice.is_whole(),
+            Err(error) => {
+                self.say(&error.to_string());
+                false
+            }
+        }
     }
 
     /// Asks which albums the copy at `there` holds, then whether what

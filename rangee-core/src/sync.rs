@@ -133,8 +133,7 @@ pub(crate) struct Held {
 pub(crate) struct Copy {
     pub(crate) folders: BTreeMap<String, Folder>,
     deleted: BTreeMap<(String, String), String>,
-    /// The albums chosen for it, unless it holds them all.
-    pub(crate) chosen: Option<KeptAlbums>,
+    pub(crate) chosen: KeptAlbums,
 }
 
 /// The files of an album, or of one folder, by checksum, with when each was
@@ -150,15 +149,18 @@ impl Copy {
 
     /// The same of an album; `None` for the photos without one.
     pub(crate) fn wants_album(&self, name: Option<&str>) -> bool {
-        let Some(chosen) = &self.chosen else {
-            return true;
-        };
-        match name {
-            None => chosen.days,
-            Some(name) if chosen.leaving.contains(name) => false,
-            // One nothing is said of was made on this copy.
-            Some(name) => chosen.kept.contains(name) || self.names().contains(name),
+        if self.chosen.leaving.contains(&name.map(str::to_string)) {
+            return false;
         }
+        let there = match name {
+            Some(name) => self.names().contains(name),
+            None => self.holds_days(),
+        };
+        if self.chosen.waiting {
+            return there;
+        }
+        // An album that is there without being chosen was made there.
+        self.chosen.albums.wants(name) || (there && name.is_some())
     }
 
     /// Whether it holds photos filed by day, without an album.
@@ -285,7 +287,7 @@ pub(crate) fn follow_moves(ours: &mut Copy, theirs: &mut Copy, differences: &mut
             )
         };
         copy.rename_album(&old, &new);
-        for chosen in [&mut ours.chosen, &mut theirs.chosen].into_iter().flatten() {
+        for chosen in [&mut ours.chosen, &mut theirs.chosen] {
             chosen.rename(&old, &new);
         }
         moves.renamed.push((old, new));
@@ -752,16 +754,15 @@ fn move_albums(root: &Path, moves: &Moves) -> Result<()> {
 /// Brings up to date the choice of albums written on the copy at `root`:
 /// those renamed keep their place in it, and those made there are held.
 fn follow_choice(root: &Path, renamed: &[&(String, String)]) -> Result<()> {
-    let Some(before) = KeptAlbums::read(root)? else {
-        return Ok(());
-    };
+    let before = KeptAlbums::read(root)?;
     let mut choice = before.clone();
     for (name, new_name) in renamed {
         choice.rename(name, new_name);
     }
     for folder in discover_albums(root)? {
-        if let Some(name) = folder.name().filter(|name| !choice.leaving.contains(*name)) {
-            choice.kept.insert(name.to_string());
+        let leaves = choice.leaving.contains(&folder.name().map(str::to_string));
+        if folder.name().is_some() && !leaves && !choice.albums.wants(folder.name()) {
+            choice.albums.say(folder.name(), Some(true));
         }
     }
     if choice != before {

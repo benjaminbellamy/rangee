@@ -1,12 +1,15 @@
 //! The small window that asks which albums a copy of the working drive
 //! holds, and the words for what could not leave it.
 
+use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use adw::prelude::*;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib::format_size;
-use rangee_core::choose::{AlbumToHold, Chosen, ToHold};
+use rangee_core::backup::Albums;
+use rangee_core::choose::{AlbumToHold, ToHold};
+use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::leave::{AlbumStays, Left, PhotoStays};
 
 /// What a choice does to the copy, in bytes.
@@ -61,22 +64,20 @@ fn room_told(room: &Room, free: u64) -> (String, bool) {
     (told, fits)
 }
 
-fn chosen(albums: &[AlbumToHold], ticked: &[bool]) -> Chosen {
-    let mut chosen = Chosen {
-        // Without a line for them, the photos filed by day come with the
-        // first of them.
-        days: true,
-        ..Chosen::default()
-    };
+fn chosen(albums: &[AlbumToHold], ticked: &[bool]) -> KeptAlbums {
+    if ticked.iter().all(|ticked| *ticked) {
+        return KeptAlbums::new(Albums::all(), BTreeSet::new());
+    }
+    let mut chosen = KeptAlbums::default();
+    // Without a line for them, the photos filed by day come with the first
+    // of them.
+    chosen.albums.say(None, Some(true));
     for (album, ticked) in albums.iter().zip(ticked) {
-        match &album.name {
-            None => chosen.days = *ticked,
-            Some(name) if *ticked => {
-                chosen.ticked.insert(name.clone());
-            }
-            Some(name) => {
-                chosen.unticked.insert(name.clone());
-            }
+        if *ticked {
+            chosen.albums.say(album.name.as_deref(), Some(true));
+        } else {
+            chosen.albums.say(album.name.as_deref(), None);
+            chosen.leaving.insert(album.name.clone());
         }
     }
     chosen
@@ -92,7 +93,7 @@ pub fn ask(
     copy: &str,
     new: bool,
     to_hold: ToHold,
-    answer: impl Fn(Chosen, Leaving) + 'static,
+    answer: impl Fn(KeptAlbums, Leaving) + 'static,
 ) {
     let ToHold { albums, free } = to_hold;
     let dialog = adw::AlertDialog::new(
@@ -312,8 +313,11 @@ mod tests {
         assert!(room_told(&room, 100).1);
         assert!(!room_told(&room, 99).1);
         let chosen = chosen(&albums, &[true, false, true]);
-        assert!(chosen.days);
-        assert!(chosen.ticked.contains("New") && chosen.unticked.contains("Here"));
+        assert!(chosen.albums.wants(None) && chosen.albums.wants(Some("New")));
+        assert!(!chosen.albums.wants(Some("Here")) && !chosen.albums.wants(Some("Later")));
+        assert_eq!(chosen.leaving, [Some("Here".to_string())].into());
+        // Every box ticked: the albums to come too.
+        assert!(super::chosen(&albums, &[true; 3]).is_whole());
     }
 
     #[test]

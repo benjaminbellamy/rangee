@@ -5,9 +5,10 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 
 use async_channel::Sender;
-use rangee_core::choose::{Chosen, ToHold};
+use rangee_core::choose::ToHold;
 use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
+use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::metadata::Thumbnail;
 use rangee_core::other_library::{Emptying, OtherAlbum};
 use rangee_core::scan::SourceFile;
@@ -1002,7 +1003,7 @@ pub enum Message {
         here: PathBuf,
         there: PathBuf,
         new: bool,
-        chosen: Chosen,
+        chosen: KeptAlbums,
     },
     /// Tells what was to leave a copy and stays there, with why.
     StaysOnCopy {

@@ -73,7 +73,7 @@ pub struct Freed {
 /// hold only some albums: the one that does when a single one does,
 /// whichever is worked on.
 pub fn main_and_copy<'a>(here: &'a Path, there: &'a Path) -> Result<(&'a Path, &'a Path)> {
-    let some = |root: &Path| Ok::<_, Error>(KeptAlbums::read(root)?.is_some());
+    let some = |root: &Path| Ok::<_, Error>(!KeptAlbums::read(root)?.is_whole());
     Ok(match some(here)? && !some(there)? {
         true => (there, here),
         false => (here, there),
@@ -91,6 +91,29 @@ pub fn free_copy(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(SyncEvent),
 ) -> Result<Freed> {
+    // Left by a computer that went off meanwhile.
+    end_waiting(copy)?;
+    free_once(main, copy, when, cancel, on_event)
+}
+
+/// Lets come the albums that waited for the room of those that left.
+pub(crate) fn end_waiting(copy: &Path) -> Result<()> {
+    let mut choice = KeptAlbums::read(copy)?;
+    if choice.waiting {
+        choice.waiting = false;
+        choice.write(copy)?;
+    }
+    Ok(())
+}
+
+/// The same, whether those that come wait or not.
+pub(crate) fn free_once(
+    main: &Path,
+    copy: &Path,
+    when: &str,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(SyncEvent),
+) -> Result<Freed> {
     empty_leaving(copy)?;
     let mut freed = Freed {
         synced: sync(main, copy, when, cancel, on_event)?,
@@ -100,9 +123,10 @@ pub fn free_copy(
         freed.stopped = true;
         return Ok(freed);
     }
-    let Some(mut choice) = KeptAlbums::read(copy)? else {
+    let mut choice = KeptAlbums::read(copy)?;
+    if choice.leaving.is_empty() {
         return Ok(freed);
-    };
+    }
     // What the sync could not carry to the main drive.
     let said_here_only: BTreeSet<(String, String)> = compare(main, copy)?
         .said_there
@@ -112,11 +136,8 @@ pub fn free_copy(
     let mut groups: BTreeMap<Option<String>, Vec<AlbumTarget>> = choice
         .leaving
         .iter()
-        .map(|name| (Some(name.clone()), Vec::new()))
+        .map(|name| (name.clone(), Vec::new()))
         .collect();
-    if choice.days_leaving {
-        groups.insert(None, Vec::new());
-    }
     for folder in discover_albums(copy)? {
         if let Some(folders) = groups.get_mut(&folder.name().map(str::to_string)) {
             folders.push(folder);
@@ -148,12 +169,7 @@ pub fn free_copy(
             }
         }
         if left.kept.is_empty() && left.stays.is_none() {
-            match &left.album {
-                Some(name) => {
-                    choice.leaving.remove(name);
-                }
-                None => choice.days_leaving = false,
-            }
+            choice.leaving.remove(&left.album);
             choice.write(copy)?;
         }
         freed.left.push(left);

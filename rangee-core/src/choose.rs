@@ -5,9 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
-use crate::identity::Identity;
 use crate::kept_albums::KeptAlbums;
-use crate::leave::{Freed, free_copy};
+use crate::leave::{Freed, end_waiting, free_copy, free_once};
 use crate::platform::available_space;
 use crate::sync::{Copy, Differences, SyncEvent, album_of, follow_albums, follow_moves, read_copy};
 use crate::{Error, Result};
@@ -50,17 +49,28 @@ pub struct HoldsSome {
     pub leaving: usize,
 }
 
+/// Those of these albums the copy has something of.
+fn still_there(albums: &BTreeSet<Option<String>>, copy: &Copy) -> BTreeSet<Option<String>> {
+    let names = copy.names();
+    let there = |album: &&Option<String>| match album {
+        Some(name) => names.contains(name),
+        None => copy.holds_days(),
+    };
+    albums.iter().filter(there).cloned().collect()
+}
+
 /// `None` when the copy holds everything.
 pub(crate) fn holds_some(main: &Copy, copy: &Copy) -> Option<HoldsSome> {
-    let chosen = copy.chosen.as_ref()?;
+    if copy.chosen.is_whole() {
+        return None;
+    }
     let all: BTreeSet<String> = main.names().union(&copy.names()).cloned().collect();
     let held = all.iter().filter(|name| copy.wants_album(Some(name)));
-    let there = copy.names();
-    let leaving = chosen.leaving.iter().filter(|name| there.contains(*name));
+    let leaving = still_there(&copy.chosen.leaving, copy);
     Some(HoldsSome {
         held: held.count(),
         all: all.len(),
-        leaving: leaving.count() + usize::from(chosen.days_leaving && copy.holds_days()),
+        leaving: leaving.len(),
     })
 }
 
@@ -69,10 +79,7 @@ pub(crate) fn holds_some(main: &Copy, copy: &Copy) -> Option<HoldsSome> {
 /// written.
 pub fn albums_to_hold(main: &Path, copy: &Path) -> Result<ToHold> {
     let mut ours = read_copy(main)?;
-    let mut theirs = match Identity::read(copy)? {
-        Some(_) => read_copy(copy)?,
-        None => Copy::default(),
-    };
+    let mut theirs = read_copy(copy)?;
     // An album renamed on one of them is one album.
     follow_moves(&mut ours, &mut theirs, &mut Differences::default());
     let mut albums: BTreeMap<Option<String>, AlbumToHold> = BTreeMap::new();
@@ -118,55 +125,34 @@ pub fn albums_to_hold(main: &Path, copy: &Path) -> Result<ToHold> {
     })
 }
 
-/// The albums chosen for a copy, by the names [`albums_to_hold`] gave.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Chosen {
-    pub ticked: BTreeSet<String>,
-    pub unticked: BTreeSet<String>,
-    /// Whether it holds the photos filed by day.
-    pub days: bool,
-}
-
-impl Chosen {
-    /// Nothing is left out: the copy is a whole one, new albums included.
-    fn everything(&self) -> bool {
-        self.unticked.is_empty() && self.days
-    }
-}
-
-/// Makes the copy at `copy` hold what was chosen, and nothing else. The
-/// albums that leave go first, for their room to serve those that come.
-/// Stopped, or failing on the way, it leaves the rest for the next sync.
+/// Makes the copy at `copy` hold what was chosen, by the names
+/// [`albums_to_hold`] gave. Of what it holds, only the albums told as
+/// leaving are deleted. They go first, for their room to serve those that
+/// come. Stopped, or failing on the way, it leaves the rest for the next
+/// sync.
 pub fn hold_only(
     main: &Path,
     copy: &Path,
-    chosen: &Chosen,
+    chosen: &KeptAlbums,
     when: &str,
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(SyncEvent),
 ) -> Result<Freed> {
     // The names chosen are those the albums have once this is done.
     follow_albums(main, copy)?;
-    let there = read_copy(copy)?;
-    let held = there.names();
-    let holds_days = there.holds_days();
-    let of_those_there =
-        |names: &BTreeSet<String>| names.intersection(&held).cloned().collect::<BTreeSet<_>>();
+    let leaving = still_there(&chosen.leaving, &read_copy(copy)?);
     let first = KeptAlbums {
-        kept: of_those_there(&chosen.ticked),
-        leaving: of_those_there(&chosen.unticked),
-        days: chosen.days && holds_days,
-        days_leaving: !chosen.days && holds_days,
+        albums: chosen.albums.clone(),
+        waiting: !leaving.is_empty(),
+        leaving,
     };
-    if first.leaving.is_empty() && !first.days_leaving {
-        write_choice(copy, chosen, first)?;
+    first.write(copy)?;
+    if !first.waiting {
         return free_copy(main, copy, when, cancel, on_event);
     }
-    first.write(copy)?;
-    let freed = free_copy(main, copy, when, cancel, on_event);
-    // Whatever happened, what was chosen is what the next sync goes by.
-    let left = KeptAlbums::read(copy)?.unwrap_or(first);
-    write_choice(copy, chosen, left)?;
+    let freed = free_once(main, copy, when, cancel, on_event);
+    // Whatever happened, those to come wait no longer.
+    end_waiting(copy)?;
     let mut freed = freed?;
     if !freed.stopped {
         let more = free_copy(main, copy, when, cancel, on_event)?;
@@ -183,15 +169,4 @@ pub fn hold_only(
         }
     }
     Ok(freed)
-}
-
-/// Writes on the copy what it is to hold, with what is still to leave it as
-/// told by `now`.
-fn write_choice(copy: &Path, chosen: &Chosen, mut now: KeptAlbums) -> Result<()> {
-    if chosen.everything() {
-        return KeptAlbums::hold_everything(copy);
-    }
-    now.kept.extend(chosen.ticked.iter().cloned());
-    now.days = chosen.days;
-    now.write(copy)
 }

@@ -16,7 +16,7 @@ use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
 use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
-use rangee_core::choose::{AlbumToHold, Chosen, albums_to_hold, hold_only};
+use rangee_core::choose::{AlbumToHold, albums_to_hold, hold_only};
 use rangee_core::describe::{
     Describer, describe_photos, erase_described, installed, photos_never_described,
     photos_to_describe,
@@ -199,8 +199,8 @@ pub fn spawn_albums_to_hold(sender: Sender<Message>, here: PathBuf, there: PathB
             }
             // It would pass for all there is.
             match KeptAlbums::read(&here) {
-                Ok(None) => {}
-                Ok(Some(_)) => {
+                Ok(choice) if choice.is_whole() => {}
+                Ok(_) => {
                     return Err(tr(
                         "The active working drive holds only some albums: work on the one that holds them all first.",
                     ));
@@ -231,7 +231,7 @@ pub fn spawn_sync_copies(
     task: u64,
     here: PathBuf,
     there: PathBuf,
-    chosen: Option<Chosen>,
+    chosen: Option<KeptAlbums>,
     then: Option<Message>,
     cancel: Arc<AtomicBool>,
 ) {
@@ -251,10 +251,9 @@ pub fn spawn_sync_copies(
         let work = compare(&here, &there).and_then(|differences| {
             let to_here: u64 = differences.to_here.iter().map(|file| file.size).sum();
             let to_hold = albums_to_hold(&here, &there)?;
-            let held = |album: &AlbumToHold| match (&chosen, &album.name) {
-                (None, _) => album.held,
-                (Some(chosen), None) => chosen.days,
-                (Some(chosen), Some(name)) => chosen.ticked.contains(name),
+            let held = |album: &AlbumToHold| match &chosen {
+                None => album.held,
+                Some(chosen) => chosen.albums.wants(album.name.as_deref()),
             };
             let album = |album: &AlbumToHold| match held(album) {
                 true => 2 * album.to_copy,

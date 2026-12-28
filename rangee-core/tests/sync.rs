@@ -12,7 +12,9 @@ use common::{card, import_card, jpeg, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::backup::Albums;
-use rangee_core::choose::{HoldsSome, albums_to_hold, hold_only};
+use rangee_core::choose::{
+    HoldsSome, albums_to_hold, hold_only, say_by_default, say_of_album, sync_as_chosen,
+};
 use rangee_core::describe::Described;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::folder_db::Said;
@@ -1648,4 +1650,125 @@ fn a_computer_that_went_off_while_albums_left_does_not_hold_back_the_others() {
     assert_eq!(albums_of(&copy).len(), 2);
     assert!(!copy.join(TOUR).exists());
     assert!(!fs::read_to_string(&file).unwrap().contains("wait"));
+}
+
+#[test]
+fn what_is_said_of_an_album_waits_for_the_next_sync() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = two_copies(dir.path());
+    let say = |said| say_of_album(&main, &copy, Some("Tour"), said).unwrap();
+    let before = albums_of(&copy);
+
+    say(Some(false));
+    assert_eq!(albums_of(&copy), before);
+    assert_eq!(compare(&main, &copy).unwrap().albums_there, holds(0, 1, 1));
+    // Taken back in time.
+    say(Some(true));
+    assert!(free_now(&main, &copy).left.is_empty());
+    assert_eq!(albums_of(&copy), before);
+
+    say(Some(false));
+    let freed = free_now(&main, &copy);
+    assert_eq!(freed.left[0].photos, 2);
+    assert!(albums_of(&copy).is_empty());
+    assert_eq!(albums_of(&main), before);
+
+    say(None);
+    sync_now(&main, &copy);
+    assert_eq!(albums_of(&copy), before);
+    assert!(KeptAlbums::read(&copy).unwrap().is_whole());
+}
+
+#[test]
+fn an_album_renamed_since_the_last_sync_leaves_by_its_new_name() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    let mut library = Library::open_or_create(&main).unwrap();
+    library.rename_album("Tour", "On tour").unwrap();
+
+    say_of_album(&main, &copy, Some("On tour"), Some(false)).unwrap();
+    let freed = free_now(&main, &copy);
+
+    let left = freed
+        .left
+        .iter()
+        .find(|left| left.album == album("On tour"));
+    assert_eq!(left.unwrap().photos, 2);
+    assert!(albums_of(&copy).is_empty());
+    assert_eq!(albums_of(&main).len(), 3);
+}
+
+#[test]
+fn nothing_is_left_out_of_a_copy_from_a_drive_that_lacks_albums() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+    let before = snapshot(&main);
+
+    let refused = say_of_album(&copy, &main, Some("Home"), Some(false));
+
+    assert!(matches!(refused, Err(rangee_core::Error::PartialCopy)));
+    assert_eq!(snapshot(&main), before);
+}
+
+#[test]
+fn a_photo_that_lacks_a_file_on_the_copy_is_not_there_whole() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = two_copies(dir.path());
+    take_in(&main, "A.RAF", AUGUST, &target(2026, 8, "Tour"));
+
+    let to_hold = albums_to_hold(&main, &copy).unwrap();
+
+    let tour = &to_hold.albums[0];
+    assert_eq!(
+        (tour.photos, tour.photos_there, tour.photos_whole),
+        (2, 2, 1)
+    );
+    assert!(to_hold.choice.is_whole());
+}
+
+#[test]
+fn a_copy_no_longer_filled_by_default_keeps_or_loses_what_it_holds() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = two_copies(dir.path());
+    say_by_default(&main, &copy, false, true).unwrap();
+    take_in(&main, "C.JPG", SEPTEMBER, &target(2026, 9, "Home"));
+    sync_now(&main, &copy);
+    assert_eq!(albums_of(&copy), [(TOUR.to_string(), 2)]);
+
+    say_by_default(&main, &copy, true, true).unwrap();
+    sync_now(&main, &copy);
+    assert_eq!(albums_of(&copy).len(), 2);
+
+    // "Tour" was said to be copied: only "Home" leaves.
+    say_by_default(&main, &copy, false, false).unwrap();
+    free_now(&main, &copy);
+    assert_eq!(albums_of(&copy), [(TOUR.to_string(), 2)]);
+    assert_eq!(albums_of(&main).len(), 2);
+}
+
+#[test]
+fn what_leaves_a_copy_goes_before_what_comes() {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, copy) = a_copy_of_one_album(dir.path());
+    say_of_album(&main, &copy, Some("Tour"), Some(false)).unwrap();
+    say_of_album(&main, &copy, Some("Home"), Some(true)).unwrap();
+    let (gone, new) = (copy.join(TOUR), copy.join("2026/2026-09 Home/C.JPG"));
+    let mut brought = false;
+    let mut on_event = |event: SyncEvent| {
+        if let SyncEvent::Brought(file) = &event
+            && file.name == "C.JPG"
+        {
+            brought = true;
+            assert!(!gone.exists());
+        }
+    };
+    let when = rangee_core::now_utc();
+    let go_on = AtomicBool::new(false);
+
+    let freed = sync_as_chosen(&main, &copy, &when, &go_on, &mut on_event).unwrap();
+
+    assert!(brought && !freed.stopped);
+    assert!(new.exists() && !copy.join(TOUR).exists());
+    assert_eq!(albums_of(&main).len(), 3);
 }

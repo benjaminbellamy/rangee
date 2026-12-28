@@ -14,7 +14,6 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
-use rangee_core::choose::ToHold;
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
@@ -45,11 +44,12 @@ use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
-use crate::albums_page::{self, AlbumsPage};
+use crate::albums_page::{self, AlbumsPage, Keeper, Summed};
 use crate::backup_status::{self, Running, Standing, Underway};
 use crate::best_pictures::{BestPhoto, best_pictures, small_texture};
 use crate::bring_window;
 use crate::button_face::{self, FACES};
+use crate::copies_setup;
 use crate::cost;
 use crate::dashboard::{self, Dashboard};
 use crate::empty_window;
@@ -61,6 +61,7 @@ use crate::kept;
 use crate::keyword_cloud::{self, KeywordCloud};
 use crate::keywords;
 use crate::level_icons;
+use crate::local_copies::{Copies, LocalCopy};
 use crate::manual::ManualWindow;
 use crate::map::MapPage;
 use crate::message::{
@@ -82,7 +83,7 @@ use crate::settings::{
     ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished,
     language_code,
 };
-use crate::tasks;
+use crate::tasks::{self, SaidToCopy};
 
 const BOOKMARKS_FILE: &str = "bookmarks";
 /// What is folded in the left panel, kept on each drive.
@@ -1848,6 +1849,72 @@ fn fold_arrow(folded: bool) -> gtk::DrawingArea {
     arrow
 }
 
+/// Fills the menu that says of an album whether it is on each copy.
+fn offer_copies(
+    menu: &gio::Menu,
+    actions: &gio::SimpleActionGroup,
+    sender: &Sender<Message>,
+    copies: &[LocalCopy],
+    album: &str,
+) {
+    menu.remove_all();
+    for (index, copy) in copies.iter().enumerate() {
+        let Some(seen) = &copy.seen else {
+            continue;
+        };
+        let choice = format!("copy-{index}");
+        let keeper = Keeper::Copy(copy.root.clone());
+        let action = said_action(&choice, copy.said_of(Some(album)), sender, keeper, album);
+        action.set_enabled(copy.answers());
+        actions.add_action(&action);
+        let choices = said_menu(&choice, &albums_page::copy_choices(&seen.choice.albums));
+        menu.append_submenu(Some(&copy.called()), &choices);
+    }
+    if menu.n_items() == 0 {
+        let make = gio::SimpleAction::new("make-copy", None);
+        let to = sender.clone();
+        make.connect_activate(move |_, _| post(&to, Message::MakeCopy));
+        actions.add_action(&make);
+        menu.append(Some(&tr("Make a synced copy…")), Some("album.make-copy"));
+    }
+}
+
+/// The action of a menu that says of an album whether it goes to `keeper`.
+fn said_action(
+    name: &str,
+    said: Option<bool>,
+    sender: &Sender<Message>,
+    keeper: Keeper,
+    album: &str,
+) -> gio::SimpleAction {
+    let at = albums_page::SAID.iter().position(|one| *one == said);
+    let action = gio::SimpleAction::new_stateful(
+        name,
+        Some(glib::VariantTy::INT32),
+        &(at.unwrap_or(0) as i32).to_variant(),
+    );
+    let (to, about) = (sender.clone(), album.to_string());
+    action.connect_activate(move |_, chosen| {
+        let chosen = chosen.and_then(|chosen| chosen.get::<i32>());
+        if let Some(said) = chosen.and_then(|at| albums_page::SAID.get(at as usize)) {
+            post(&to, keeper.told(Some(about.clone()), *said));
+        }
+    });
+    action
+}
+
+/// The lines of that menu.
+fn said_menu(action: &str, choices: &[String; 3]) -> gio::Menu {
+    let menu = gio::Menu::new();
+    for (at, label) in choices.iter().enumerate() {
+        let item = gio::MenuItem::new(Some(label), None);
+        let target = (at as i32).to_variant();
+        item.set_action_and_target_value(Some(&format!("album.{action}")), Some(&target));
+        menu.append_item(&item);
+    }
+    menu
+}
+
 /// Fills the menu that says of an album whether it goes to each storage, and
 /// sends it there now.
 fn offer_backups(
@@ -1861,36 +1928,10 @@ fn offer_backups(
     for storage in storages.iter().filter(|one| one.takes_albums()) {
         let id = storage.id;
         let said = storage.sends.said_of(Some(album));
-        let at = albums_page::SAID.iter().position(|one| *one == said);
         let choice = format!("backup-{id}");
-        let action = gio::SimpleAction::new_stateful(
-            &choice,
-            Some(glib::VariantTy::INT32),
-            &(at.unwrap_or(0) as i32).to_variant(),
-        );
-        let (to, about) = (sender.clone(), album.to_string());
-        action.connect_activate(move |_, chosen| {
-            let chosen = chosen.and_then(|chosen| chosen.get::<i32>());
-            if let Some(send) = chosen.and_then(|at| albums_page::SAID.get(at as usize)) {
-                let (album, send) = (Some(about.clone()), *send);
-                post(
-                    &to,
-                    Message::AlbumBackup {
-                        storage: id,
-                        album,
-                        send,
-                    },
-                );
-            }
-        });
+        let action = said_action(&choice, said, sender, Keeper::Storage(id), album);
         actions.add_action(&action);
-        let choices = gio::Menu::new();
-        for (at, label) in albums_page::choices(&storage.sends).iter().enumerate() {
-            let item = gio::MenuItem::new(Some(label), None);
-            let target = (at as i32).to_variant();
-            item.set_action_and_target_value(Some(&format!("album.{choice}")), Some(&target));
-            choices.append_item(&item);
-        }
+        let choices = said_menu(&choice, &albums_page::choices(&storage.sends));
         let now = format!("backup-now-{id}");
         let action = gio::SimpleAction::new(&now, None);
         action.set_enabled(storage.is_ready());
@@ -1968,7 +2009,7 @@ impl PlaceList {
     /// album and, on the line of an album, opening its folder, renaming and
     /// deleting it; and the one of people: their photos, naming them,
     /// setting them aside. One menu serves every line.
-    fn add_album_menu(&mut self, storages: Rc<RefCell<Vec<Storage>>>) {
+    fn add_album_menu(&mut self, storages: Rc<RefCell<Vec<Storage>>>, copies: Rc<Copies>) {
         let chosen_people: Rc<RefCell<Option<FaceSet>>> = Rc::default();
         let people_actions = gio::SimpleActionGroup::new();
         let about_people = |name: &str, message: fn(FaceSet) -> Message| {
@@ -2066,6 +2107,8 @@ impl PlaceList {
         for_album.append(Some(&tr("Rename…")), Some("album.rename"));
         for_album.append(Some(&tr("Share…")), Some("album.publish"));
         for_album.append_submenu(Some(&tr("Analyse")), &analysis_menu("album"));
+        let local = gio::Menu::new();
+        for_album.append_submenu(Some(&tr("Local copies")), &local);
         let online = gio::Menu::new();
         for_album.append_submenu(Some(&tr("Online backup")), &online);
         for_album.append(Some(&tr("Trash…")), Some("album.trash"));
@@ -2119,6 +2162,7 @@ impl PlaceList {
             chosen_people.replace(people);
             chosen_word.replace(word);
             if let Some(name) = album.as_ref().and_then(AlbumTarget::name) {
+                offer_copies(&local, &actions, &sender, &copies.used(), name);
                 offer_backups(&online, &actions, &sender, &storages.borrow(), name);
             }
             chosen.replace(album);
@@ -2519,8 +2563,8 @@ enum Work {
     },
 }
 
-/// What was said of the backup of an album, by the number of each storage.
-type SaidOfBackups = BTreeMap<u32, Option<bool>>;
+/// Whether an album is to go to each copy and storage, as was said.
+type SaidOfKeepers = BTreeMap<Keeper, Option<bool>>;
 
 struct ImportPage {
     page: gtk::Box,
@@ -2536,10 +2580,10 @@ struct ImportPage {
     /// The title, the caption and the keywords typed for each album named,
     /// as typed: its photos are given them when they are imported.
     said: Rc<RefCell<HashMap<String, [String; 3]>>>,
-    /// Whether the new album named goes to each storage, and what was said
+    /// Whether the new album named goes to each copy and storage, and what was said
     /// of it for each album named.
     backups: gtk::Box,
-    backed_up: Rc<RefCell<HashMap<String, SaidOfBackups>>>,
+    backed_up: Rc<RefCell<HashMap<String, SaidOfKeepers>>>,
     album_choices: gtk::Box,
     album_popover: gtk::Popover,
     destination: gtk::Label,
@@ -2867,6 +2911,11 @@ pub struct Ui {
     backup: online_backup::Setup,
     /// The backup that runs, and what is left to send.
     underway: Rc<Underway>,
+    copies: Rc<Copies>,
+    copies_setup: copies_setup::Setup,
+    copies_to_sync: RefCell<VecDeque<PathBuf>>,
+    /// Whether what the copies hold is to be read again.
+    copies_wanted: Cell<bool>,
     /// The backups to run after it: to which storage, and of which album
     /// when it is of one only.
     backups_to_do: RefCell<VecDeque<(u32, Option<String>)>>,
@@ -4791,14 +4840,20 @@ fn in_a_row(tiles: &gtk::Grid) {
     }
 }
 
-/// What the card of a synced copy says of what a sync would do.
+/// What a sync of two copies would do, in one line.
 fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
+    differences_told(differences).join(", ")
+}
+
+/// The same, one thing at a time.
+fn differences_told(differences: &rangee_core::sync::Differences) -> Vec<String> {
     if differences.is_empty() {
-        return match (differences.albums_there, differences.albums_here) {
+        return vec![match (differences.albums_there, differences.albums_here) {
+            (Some(some), _) if some.held == 0 => tr("No album chosen yet"),
             (Some(_), _) => tr("Up to date for the albums it holds"),
             (None, Some(_)) => tr("Up to date for the albums the active drive holds"),
             (None, None) => tr("Same as the active working drive"),
-        };
+        }];
     }
     let leaving: usize = [differences.albums_there, differences.albums_here]
         .iter()
@@ -4840,7 +4895,7 @@ fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
             parts.push(format!("{count} {what}"));
         }
     }
-    parts.join(", ")
+    parts
 }
 
 /// When two copies were last synced, in a sentence.
@@ -7105,7 +7160,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     sidebar.tree = true;
     let storages = Rc::new(RefCell::new(settings.storages()));
     let underway = Rc::new(Underway::default());
-    sidebar.add_album_menu(storages.clone());
+    let copies = Rc::new(Copies::default());
+    sidebar.add_album_menu(storages.clone(), copies.clone());
     sidebar.list.add_css_class("navigation-sidebar");
     let sidebar_scroller = scrolled(&sidebar.list);
     sidebar_scroller.set_hexpand(false);
@@ -7967,7 +8023,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     stack.add_named(&faces_page.root, Some("faces"));
     let people_page = crate::faces_page::PeoplePage::new(&sender);
     stack.add_named(&people_page.root, Some("people"));
-    let albums_page = AlbumsPage::new(&sender, storages.clone(), underway.clone());
+    let albums_page = AlbumsPage::new(&sender, storages.clone(), underway.clone(), copies.clone());
     stack.add_named(&albums_page.root, Some("albums"));
     let keyword_cloud = KeywordCloud::new(&sender);
     stack.add_named(&keyword_cloud.root, Some("keywords"));
@@ -8609,6 +8665,63 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         setting_line(&table, &left_label(&name, None), &later_button(&action));
     }
     // What is planned has its place already, for the whole to be seen.
+    let table = tab(copies_setup::TAB, tr("Local copies"));
+    let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
+    table.heading(&tr("Copies on your disks"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync.",
+        )),
+    );
+    table.heading(&tr("Your copies"));
+    setting_span(&table, &copies_setup.none);
+    setting_span(&table, &copies_setup.list);
+    setting_span(&table, &copies_setup.add);
+    setting_line(
+        &table,
+        &left_label(
+            &tr(
+                "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there",
+            ),
+            None,
+        ),
+        &copies_setup.sync,
+    );
+    // What is set for one copy.
+    let details = SettingRows::new();
+    details.heading(&tr("The copy"));
+    setting_line(
+        &details,
+        &left_label(&tr("Its folder"), None),
+        &copies_setup.folder,
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("What the next sync does"), None),
+        &copies_setup.room,
+    );
+    details.heading(&tr("What is copied"));
+    setting_line(
+        &details,
+        &left_label(&tr("Copy all the albums by default"), None),
+        &copies_setup.by_default,
+    );
+    setting_line(&details, &copies_setup.chosen, &copies_setup.choose);
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first.",
+        )),
+    );
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online.",
+        )),
+    );
+    copies_setup.details.append(&details.column);
+    setting_span(&table, &copies_setup.details);
     let table = tab(online_backup::TAB, tr("S3 Backup"));
     let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
     table.heading(&tr("Encrypted backup online"));
@@ -9323,6 +9436,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         tally: RefCell::default(),
         tally_question: Cell::new(0),
         tally_wanted: Cell::new(true),
+        copies,
+        copies_setup,
+        copies_to_sync: RefCell::default(),
+        copies_wanted: Cell::new(true),
         waiting: RefCell::default(),
         slide_style,
         opening: RefCell::default(),
@@ -10068,8 +10185,10 @@ impl Ui {
             Message::RemoveDrive(root) => {
                 let name = root.display().to_string();
                 self.forget_covers(&name);
-                if let Err(error) = kept::forget(&kept::drives_folder(), &name) {
-                    self.log_line(&format!("{name}: {error}"));
+                for folder in [kept::drives_folder(), kept::copies_folder()] {
+                    if let Err(error) = kept::forget(&folder, &name) {
+                        self.log_line(&format!("{name}: {error}"));
+                    }
                 }
                 self.tally_wanted.set(true);
                 if let Err(error) = self.settings.forget_drive(&root) {
@@ -11150,11 +11269,33 @@ impl Ui {
                 {
                     storage.sends.say(album.as_deref(), send);
                     self.storage_changed(storage);
-                    self.albums_page.show_again(album.as_deref());
-                    if self.stack.visible_child_name().as_deref() == Some("photos") {
-                        self.fill_info();
-                    }
+                    self.show_album_again(album.as_deref());
                 }
+            }
+            Message::AlbumAsBefore(album) => self.show_album_again(album.as_deref()),
+            Message::AlbumCopy { copy, album, said } => self.choose_for_copy(copy, album, said),
+            Message::AlbumCopyAgreed { copy, album, said } => {
+                self.say_to_copy(copy, SaidToCopy::Of(album, said));
+            }
+            Message::CopySeen { main, copy, seen } => {
+                if self.library_root() == Some(main) {
+                    match seen {
+                        Ok(seen) => self.copies.change(&copy, |copy| copy.seen = Some(seen)),
+                        Err(why) => self.say(&format!("{}: {why}", folder_name(&copy))),
+                    }
+                    self.show_copies_again();
+                }
+            }
+            Message::CopyAtRest(copy) => {
+                self.copies.running.borrow_mut().remove(&copy);
+                self.show_copies_again();
+                let seen = self.copies.find(&copy).and_then(|copy| copy.seen);
+                let why = seen.and_then(|seen| seen.unfinished);
+                // Stopping one is stopping them all.
+                if why == Some(WhyUnfinished::Interrupted) {
+                    self.copies_to_sync.borrow_mut().clear();
+                }
+                self.sync_next_copy();
             }
             Message::BackUpAlbum { storage, album } => {
                 if let Some(mut of) = self.settings.storage(storage) {
@@ -11170,9 +11311,22 @@ impl Ui {
             Message::AlbumsSummed { root, albums } => {
                 if self.library_root() == Some(root) {
                     match albums {
-                        Ok(albums) => {
-                            self.albums_page.show(albums);
+                        Ok(Summed {
+                            albums,
+                            mut copies,
+                            partial,
+                        }) => {
+                            let aside = self.settings.copies_aside();
+                            for copy in &mut copies {
+                                copy.used = !aside.contains(&copy.root);
+                            }
+                            self.copies.list.replace(copies);
+                            self.albums_page.show(albums, partial);
+                            self.copies_setup.show(&self.why_no_copy());
                             self.fill_album_backups();
+                            if *self.state.borrow().history.current() == Place::Import {
+                                self.ask_backups_of_new_album();
+                            }
                             if self.weigh_backups() {
                                 self.backup.show(&self.settings);
                                 if *self.state.borrow().history.current() == Place::Home {
@@ -11716,6 +11870,14 @@ impl Ui {
                 if let Some(old) = album.name() {
                     self.change_albums(Some(&album), |library| {
                         let renamed = library.rename_album(old, &name)?;
+                        let copies = self.copies.list.borrow();
+                        let there = copies.iter().filter(|copy| copy.connected);
+                        tasks::spawn_rename_on_copies(
+                            self.sender.clone(),
+                            there.map(|copy| copy.root.clone()).collect(),
+                            old.to_string(),
+                            name.clone(),
+                        );
                         if let Err(error) = self.settings.rename_album_sent(old, &name) {
                             self.log_line(&format!(
                                 "{}: {error}",
@@ -12584,53 +12746,95 @@ impl Ui {
                 let Some(here) = self.library_root() else {
                     return;
                 };
-                tasks::spawn_albums_to_hold(self.sender.clone(), here, there, true);
-            }
-            Message::ChooseAlbums(there) => {
-                let Some(here) = self.library_root() else {
-                    return;
-                };
-                self.say(&format!(
-                    "{} {}",
-                    tr("Reading the albums of"),
-                    folder_name(&there)
-                ));
-                tasks::spawn_albums_to_hold(self.sender.clone(), here, there, false);
+                tasks::spawn_albums_to_hold(self.sender.clone(), here, there);
             }
             Message::AlbumsToHold {
                 here,
                 there,
-                new,
                 result,
             } => match result {
                 Ok(to_hold) => {
-                    self.say("");
-                    self.ask_what_copy_holds(here, there, new, to_hold);
+                    let copy = folder_name(&there);
+                    hold_window::ask_new(
+                        &self.window,
+                        &copy,
+                        &to_hold,
+                        &self.sender,
+                        move |everything| Message::CopyAgreed {
+                            here: here.clone(),
+                            there: there.clone(),
+                            everything,
+                        },
+                    );
                 }
-                Err(error) if new => {
-                    self.say(&format!("{}: {error}", tr("Could not make the copy")))
-                }
-                Err(error) => self.say(&error),
+                Err(error) => self.say(&format!("{}: {error}", tr("Could not make the copy"))),
             },
-            Message::AlbumsChosen {
+            Message::CopyAgreed {
                 here,
                 there,
-                new,
-                chosen,
+                everything,
             } => {
                 // Another drive may be active since it was asked.
                 if self.library_root().as_ref() != Some(&here) || self.busy_with_a_task() {
                     return;
                 }
-                if new {
-                    if let Err(error) = rangee_core::sync::start_copy(&here, &there) {
-                        return self.say(&format!("{}: {error}", tr("Could not make the copy")));
+                let made = rangee_core::sync::start_copy(&here, &there).and_then(|_| {
+                    // Nothing goes there until it is said.
+                    match everything {
+                        true => Ok(()),
+                        false => KeptAlbums::default().write(&there),
                     }
-                    if let Err(error) = self.settings.remember_copy(&there) {
-                        self.say(&format!("{}: {error}", tr("Could not save the settings")));
-                    }
+                });
+                if let Err(error) = made {
+                    return self.say(&format!("{}: {error}", tr("Could not make the copy")));
                 }
-                self.sync_copy(there, Some(chosen), None);
+                if let Err(error) = self.settings.remember_copy(&there) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                if everything {
+                    self.sync_copy(there, None);
+                } else {
+                    self.forget_glances();
+                    self.handle(Message::Go(Place::Albums));
+                    self.say(&tr(
+                        "Say here which albums go to the copy, then sync it from the home page",
+                    ));
+                }
+            }
+            Message::EditCopy(copy) => self.copies_setup.edit(&copy, &self.why_no_copy()),
+            Message::ShowCopy(copy) => {
+                self.handle(Message::Go(Place::Settings));
+                self.settings_tabs.set_visible_child_name(copies_setup::TAB);
+                self.copies_setup.edit(&copy, &self.why_no_copy());
+            }
+            Message::CopyTicked(root, used) => {
+                if let Err(error) = self.settings.set_copy_aside(&root, !used) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.copies.change(&root, |copy| copy.used = used);
+                self.show_copies_again();
+            }
+            Message::CopyByDefault(copy, by_default) => {
+                self.choose_by_default_for_copy(copy, by_default);
+            }
+            Message::CopyByDefaultAgreed {
+                copy,
+                by_default,
+                keep,
+            } => {
+                let said = SaidToCopy::ByDefault {
+                    copied: by_default,
+                    keep,
+                };
+                self.say_to_copy(copy, said);
+            }
+            Message::CopiesAsBefore => self.show_copies_again(),
+            Message::SyncCopies => {
+                let ready = |copy: &LocalCopy| copy.answers() && self.copies.is_free(&copy.root);
+                let copies = self.copies.used().into_iter().filter(ready);
+                self.copies_to_sync
+                    .replace(copies.map(|copy| copy.root).collect());
+                self.sync_next_copy();
             }
             Message::StaysOnCopy { copy, stays } => {
                 const SHOWN: usize = 12;
@@ -12645,14 +12849,19 @@ impl Ui {
                 dialog.set_close_response("close");
                 dialog.present(Some(&self.window));
             }
-            Message::SyncCopy(there) => self.sync_copy(there, None, None),
+            Message::SyncCopy(there) => self.sync_copy(there, None),
+            Message::CheckCopy(copy) => self.check_copy(copy),
+            Message::CopyChecked(copy) => {
+                self.copies.checked.borrow_mut().remove(&copy);
+                self.show_copies_again();
+            }
             Message::SyncThenSwitch(to) => {
                 if let Some(from) = self.library_root() {
                     let then = Message::SyncedToSwitch {
                         from,
                         to: to.clone(),
                     };
-                    self.sync_copy(to, None, Some(then));
+                    self.sync_copy(to, Some(then));
                 }
             }
             Message::SwitchNow(root) => self.switch_to(&root),
@@ -13886,9 +14095,143 @@ impl Ui {
     }
 
     fn sum_albums(&self) {
-        if let Some(root) = self.library_root() {
-            tasks::spawn_album_sums(self.sender.clone(), root, self.settings.storages());
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let others = {
+            let state = self.state.borrow();
+            let recents = self.settings.recent_drives();
+            working_drives(&recents, &state.libraries, &state.other_drives)
+                .into_iter()
+                .filter(|other| **other != root)
+                .cloned()
+                .collect()
+        };
+        let read_copies = self.copies_wanted.replace(false);
+        let storages = self.settings.storages();
+        tasks::spawn_album_sums(self.sender.clone(), root, storages, others, read_copies);
+    }
+
+    /// Shows an album again where it is told how it is copied and backed up.
+    fn show_album_again(self: &Rc<Self>, album: Option<&str>) {
+        self.albums_page.show_again(album);
+        if self.stack.visible_child_name().as_deref() == Some("photos") {
+            self.fill_info();
         }
+    }
+
+    /// The same of all of them, once what is known of a copy changed.
+    fn show_copies_again(self: &Rc<Self>) {
+        self.copies_setup.show(&self.why_no_copy());
+        self.albums_page.show_copies_again();
+        self.fill_album_backups();
+        if *self.state.borrow().history.current() == Place::Import {
+            self.ask_backups_of_new_album();
+        }
+    }
+
+    /// Says whether an album is to be on a copy, once it is agreed that it is
+    /// deleted from there if it comes to that.
+    fn choose_for_copy(self: &Rc<Self>, copy: PathBuf, album: Option<String>, said: Option<bool>) {
+        let known = self.copies.find(&copy);
+        let Some((of, seen)) = known.and_then(|of| of.seen.clone().map(|seen| (of, seen))) else {
+            return;
+        };
+        if of.said_of(album.as_deref()) == said {
+            return;
+        }
+        if seen.would_leave(album.as_deref(), said) {
+            let held = seen.held(album.as_deref());
+            let agreed = Message::AlbumCopyAgreed {
+                copy,
+                album: album.clone(),
+                said,
+            };
+            let as_before = Message::AlbumAsBefore(album.clone());
+            hold_window::ask_to_leave(
+                &self.window,
+                &of.called(),
+                album.as_deref(),
+                (held.there, held.bytes),
+                &self.sender,
+                agreed,
+                as_before,
+            );
+        } else {
+            self.say_to_copy(copy, SaidToCopy::Of(album, said));
+        }
+    }
+
+    /// Says whether the albums nothing is said of are to be on a copy, once it
+    /// is known what becomes of those it holds.
+    fn choose_by_default_for_copy(self: &Rc<Self>, copy: PathBuf, by_default: bool) {
+        let known = self.copies.find(&copy);
+        let Some((of, seen)) = known.and_then(|of| of.seen.clone().map(|seen| (of, seen))) else {
+            return;
+        };
+        if seen.choice.albums.by_default == by_default {
+            return;
+        }
+        let there = match by_default {
+            true => BTreeSet::new(),
+            false => seen.choice.only_by_default(&seen.there()),
+        };
+        if there.is_empty() {
+            let said = SaidToCopy::ByDefault {
+                copied: by_default,
+                keep: true,
+            };
+            return self.say_to_copy(copy, said);
+        }
+        let held = || there.iter().map(|album| seen.held(album.as_deref()));
+        let leaving = (
+            held().map(|held| held.there).sum(),
+            held().map(|held| held.bytes).sum(),
+        );
+        hold_window::ask_to_keep(
+            &self.window,
+            &of.called(),
+            there.len(),
+            leaving,
+            &self.sender,
+            move |keep| Message::CopyByDefaultAgreed {
+                copy: copy.clone(),
+                by_default,
+                keep,
+            },
+            Message::CopiesAsBefore,
+        );
+    }
+
+    fn say_to_copy(self: &Rc<Self>, copy: PathBuf, said: SaidToCopy) {
+        let Some(main) = self.library_root() else {
+            return;
+        };
+        let refused = if self.copies.is_running(&copy) {
+            self.say(&tr("This copy is being synced: wait for the end."));
+            true
+        } else {
+            self.used_elsewhere(
+                &copy,
+                &tr("marked as in use by another computer; it is not changed"),
+            )
+        };
+        if refused {
+            return self.show_copies_again();
+        }
+        // Shown at once; what the copy then answers is shown in its turn.
+        self.copies.change(&copy, |copy| {
+            if let Some(seen) = &mut copy.seen {
+                match &said {
+                    SaidToCopy::Of(album, said) => seen.say(album.as_deref(), *said),
+                    SaidToCopy::ByDefault { copied, keep } => seen.say_by_default(*copied, *keep),
+                }
+            }
+        });
+        self.show_copies_again();
+        // What a sync would do is no longer what was told.
+        self.state.borrow_mut().differences.remove(&copy);
+        tasks::spawn_say_to_copy(self.sender.clone(), main, copy, said);
     }
 
     /// Sends to these storages, one after the other, what they lack of the
@@ -15276,11 +15619,22 @@ impl Ui {
         self.show_best_pictures();
     }
 
-    /// Tells in the panel how the album shown is backed up on each storage,
-    /// and lets that be changed.
+    /// Tells in the panel how the album shown stands on each copy and each
+    /// storage, and lets that be changed.
     fn fill_album_backups(&self) {
         clear(&self.info_backups);
         if let Some(album) = self.album_shown() {
+            let telling = |keeper: Keeper| {
+                let (sender, about) = (self.sender.clone(), album.clone());
+                move |said| post(&sender, keeper.told(Some(about.clone()), said))
+            };
+            for copy in &self.copies.used() {
+                let said = copy.said_of(Some(&album));
+                let to = Keeper::Copy(copy.root.clone());
+                let choice = albums_page::copy_choice(copy, said, telling(to));
+                choice.append(&self.albums_page.standing_on_copy(copy, &album));
+                self.info_backups.append(&choice);
+            }
             for storage in self
                 .settings
                 .storages()
@@ -15288,18 +15642,8 @@ impl Ui {
                 .filter(|one| one.takes_albums())
             {
                 let said = storage.sends.said_of(Some(&album));
-                let (sender, id, about) = (self.sender.clone(), storage.id, album.clone());
-                let choice = albums_page::backup_choice(storage, said, move |send| {
-                    let album = Some(about.clone());
-                    post(
-                        &sender,
-                        Message::AlbumBackup {
-                            storage: id,
-                            album,
-                            send,
-                        },
-                    );
-                });
+                let to = Keeper::Storage(storage.id);
+                let choice = albums_page::backup_choice(storage, said, telling(to));
                 if let Some(standing) = self.albums_page.standing_of(storage, &album) {
                     choice.append(&standing);
                 }
@@ -16343,6 +16687,7 @@ impl Ui {
                 Place::Settings => {
                     self.fill_lenses();
                     self.weigh_copies();
+                    self.sum_albums();
                     "settings"
                 }
                 Place::Help => unreachable!("it has a window, and is not gone to"),
@@ -16592,7 +16937,9 @@ impl Ui {
                     buttons.push(("view-refresh-symbolic", tr(
                         "Sync with the active working drive: bring to each what the other has more, and what is said of the photos",
                     )));
-                    menu.push((tr("Choose the albums it holds…"), Message::ChooseAlbums));
+                    menu.push((tr("See the albums"), |_| Message::Go(Place::Albums)));
+                    menu.push((tr("Check"), Message::CheckCopy));
+                    menu.push((tr("Settings"), Message::ShowCopy));
                 } else {
                     // On a synced copy the switch is enough: Sync is the button.
                     buttons.push((
@@ -17198,7 +17545,7 @@ impl Ui {
         );
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         line.set_margin_bottom(6);
-        line.append(&standing.picture());
+        line.append(&standing.picture(&standing.told()));
         // Cut only when the card itself is too narrow.
         state.set_hexpand(true);
         line.append(&state);
@@ -17405,6 +17752,7 @@ impl Ui {
         state.alike_ranks = None;
         state.glance_round += 1;
         self.tally_wanted.set(true);
+        self.copies_wanted.set(true);
     }
 
     /// The card of a drive or of a memory card: what it is, four previews,
@@ -17657,17 +18005,25 @@ impl Ui {
             {
                 let line = card_line(&albums_held(some), None);
                 line.set_tooltip_text(Some(&tr(
-                    "The active working drive holds them all. Choose those of the copy in its menu.",
+                    "The active working drive holds them all. Choose those of the copy on the page of the albums.",
                 )));
                 words.append(&line);
             }
-            let line = match self.state.borrow().differences.get(item.root) {
-                Some(Ok(found)) => card_line(&differences_summary(&found.differences), None),
-                Some(Err(error)) => card_line(error, Some("error")),
-                None => card_line(&tr("Comparing with the active working drive…"), None),
+            let lines = match self.state.borrow().differences.get(item.root) {
+                Some(Ok(found)) => differences_told(&found.differences)
+                    .iter()
+                    .map(|what| card_line(what, None))
+                    .collect(),
+                Some(Err(error)) => vec![card_line(error, Some("error"))],
+                None => vec![card_line(
+                    &tr("Comparing with the active working drive…"),
+                    None,
+                )],
             };
-            line.set_tooltip_text(Some(&tr("What a sync would do")));
-            words.append(&line);
+            for line in lines {
+                line.set_tooltip_text(Some(&tr("What a sync would do")));
+                words.append(&line);
+            }
             if let Some(Ok(Compared {
                 last_synced: Some(when),
                 ..
@@ -20115,8 +20471,8 @@ impl Ui {
         self.selection_changed();
     }
 
-    /// Asks whether the album being named goes to each storage, when it is a
-    /// new one: of the others, that is said already.
+    /// Asks whether the album being named goes to each copy and storage, when
+    /// it is a new one: of the others, that is said already.
     fn ask_backups_of_new_album(&self) {
         clear(&self.import.backups);
         let name = self.import.brush_name.text().trim().to_string();
@@ -20125,20 +20481,32 @@ impl Ui {
         }
         let said = self.import.backed_up.borrow().get(&name).cloned();
         let said = said.unwrap_or_default();
+        let keeping = |keeper: Keeper| {
+            let (backed_up, album) = (self.import.backed_up.clone(), name.clone());
+            move |send| {
+                let mut backed_up = backed_up.borrow_mut();
+                let said = backed_up.entry(album.clone()).or_default();
+                said.insert(keeper.clone(), send);
+            }
+        };
+        // Nothing can be said to a copy that is away.
+        for copy in self.copies.used().iter().filter(|c| c.answers()) {
+            let to = Keeper::Copy(copy.root.clone());
+            let before = said.get(&to).copied();
+            let before = before.unwrap_or_else(|| copy.said_of(Some(&name)));
+            let choice = albums_page::copy_choice(copy, before, keeping(to));
+            self.import.backups.append(&choice);
+        }
         for storage in self
             .storages
             .borrow()
             .iter()
             .filter(|one| one.takes_albums())
         {
-            let id = storage.id;
-            let before = said.get(&id).copied();
+            let to = Keeper::Storage(storage.id);
+            let before = said.get(&to).copied();
             let before = before.unwrap_or_else(|| storage.sends.said_of(Some(&name)));
-            let (backed_up, album) = (self.import.backed_up.clone(), name.clone());
-            let choice = albums_page::backup_choice(storage, before, move |send| {
-                let mut backed_up = backed_up.borrow_mut();
-                backed_up.entry(album.clone()).or_default().insert(id, send);
-            });
+            let choice = albums_page::backup_choice(storage, before, keeping(to));
             self.import.backups.append(&choice);
         }
     }
@@ -20149,7 +20517,8 @@ impl Ui {
             .any(|album| album.target.name() == Some(name))
     }
 
-    /// Keeps what was said of the backup of the albums an import makes.
+    /// Keeps what was said of the copies and the backup of the albums an import
+    /// makes.
     fn keep_backups_of_new_albums(&self, batches: &[Batch]) {
         let albums: BTreeSet<&str> = batches
             .iter()
@@ -20157,7 +20526,16 @@ impl Ui {
             .collect();
         for album in albums {
             let said = self.import.backed_up.borrow_mut().remove(album);
-            for (id, send) in said.unwrap_or_default() {
+            for (keeper, send) in said.unwrap_or_default() {
+                let id = match keeper {
+                    Keeper::Storage(id) => id,
+                    Keeper::Copy(copy) => {
+                        // Made by this import: nothing of it leaves.
+                        let (album, said) = (Some(album.to_string()), send);
+                        post(&self.sender, Message::AlbumCopyAgreed { copy, album, said });
+                        continue;
+                    }
+                };
                 if let Some(mut storage) = self.settings.storage(id) {
                     storage.sends.say(Some(album), send);
                     self.backup_kept(self.settings.keep_storage(&storage));
@@ -20609,10 +20987,9 @@ impl Ui {
     }
 
     /// Syncs the active working drive with the copy at `there`, as a task.
-    /// A copy another computer marked as in use is left alone. `chosen` when
-    /// the albums it holds were just chosen.
+    /// A copy another computer marked as in use is left alone.
     /// `then` is what to do once it went to its end.
-    fn sync_copy(&self, there: PathBuf, chosen: Option<KeptAlbums>, then: Option<Message>) {
+    fn sync_copy(&self, there: PathBuf, then: Option<Message>) {
         let Some(here) = self.library_root() else {
             return;
         };
@@ -20620,6 +20997,10 @@ impl Ui {
             &there,
             &tr("marked as in use by another computer; it is not synced"),
         ) {
+            return;
+        }
+        if !self.copies.is_free(&there) {
+            self.say(&self.why_busy(&there));
             return;
         }
         let title = format!(
@@ -20630,7 +21011,37 @@ impl Ui {
         );
         let (task, cancel) = self.add_task(&title, None, true);
         self.log_line(&title);
-        tasks::spawn_sync_copies(self.sender.clone(), task, here, there, chosen, then, cancel);
+        self.copies.running.borrow_mut().insert(there.clone());
+        tasks::spawn_sync_copies(self.sender.clone(), task, here, there, then, cancel);
+    }
+
+    /// Reads every photo of a copy again.
+    fn check_copy(self: &Rc<Self>, copy: PathBuf) {
+        if self.used_elsewhere(
+            &copy,
+            &tr("marked as in use by another computer; it is not checked"),
+        ) {
+            return;
+        }
+        if !self.copies.is_free(&copy) {
+            self.say(&self.why_busy(&copy));
+            return;
+        }
+        let title = format!("{} — {}", tr("Check"), folder_name(&copy));
+        let (task, cancel) = self.add_task(&title, None, true);
+        self.log_line(&title);
+        self.copies.checked.borrow_mut().insert(copy.clone());
+        self.show_copies_again();
+        tasks::spawn_check_copy(self.sender.clone(), task, copy, cancel);
+    }
+
+    /// Why nothing else can be done with a copy now.
+    fn why_busy(&self, copy: &Path) -> String {
+        if self.copies.is_running(copy) {
+            tr("This copy is being synced: wait for the end.")
+        } else {
+            tr("This copy is being checked: wait for the end, or stop it.")
+        }
     }
 
     /// Whether the drive at `root` is a copy that leaves some albums out.
@@ -20644,30 +21055,23 @@ impl Ui {
         }
     }
 
-    /// Asks which albums the copy at `there` holds, then whether what
-    /// leaves it may be deleted.
-    fn ask_what_copy_holds(&self, here: PathBuf, there: PathBuf, new: bool, to_hold: ToHold) {
-        let copy = folder_name(&there);
-        let (sender, window, named) = (self.sender.clone(), self.window.clone(), copy.clone());
-        hold_window::ask(&self.window, &copy, new, to_hold, move |chosen, leaving| {
-            let sender = sender.clone();
-            let (here, there) = (here.clone(), there.clone());
-            let go = move || {
-                post(
-                    &sender,
-                    Message::AlbumsChosen {
-                        here: here.clone(),
-                        there: there.clone(),
-                        new,
-                        chosen: chosen.clone(),
-                    },
-                );
-            };
-            match leaving {
-                (0, _) => go(),
-                leaving => hold_window::ask_to_delete(&window, &named, leaving, go),
-            }
-        });
+    /// Syncs the next of the copies that wait for it.
+    fn sync_next_copy(&self) {
+        let next = self.copies_to_sync.borrow_mut().pop_front();
+        if let Some(copy) = next {
+            self.sync_copy(copy, None);
+        }
+    }
+
+    /// Why no copy is shown in the settings.
+    fn why_no_copy(&self) -> String {
+        match self.library_root() {
+            None => tr("Select the working drive first: a copy is made of it."),
+            Some(_) if self.albums_page.is_partial() => tr(
+                "The active working drive holds only some of the albums. To choose the albums of each copy, work on the drive that holds them all.",
+            ),
+            Some(_) => String::new(),
+        }
     }
 
     /// Whether another computer marked the drive at `there` as in use, or
@@ -23038,6 +23442,11 @@ mod tests {
         };
         assert_eq!(told(None, None), "Same as the active working drive");
         assert_eq!(told(some(0), None), "Up to date for the albums it holds");
+        let empty = Differences {
+            albums_there: some(0).map(|some| HoldsSome { held: 0, ..some }),
+            ..Differences::default()
+        };
+        assert_eq!(differences_summary(&empty), "No album chosen yet");
         assert_eq!(
             told(None, some(0)),
             "Up to date for the albums the active drive holds"

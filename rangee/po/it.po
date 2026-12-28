@@ -20,11 +20,29 @@ msgstr "Fai il backup"
 msgid "Do not back up"
 msgstr "Non fare il backup"
 
+msgid "Default (copy)"
+msgstr "Predefinito (copia)"
+
+msgid "Default (do not copy)"
+msgstr "Predefinito (non copiare)"
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Do not copy"
+msgstr "Non copiare"
+
 msgid "Whether this album goes to this storage. An album goes whole or not at all"
 msgstr "Se questo album va in questo spazio online. Un album va intero o non va affatto"
 
+msgid "Whether this album is on this copy. The next sync does it: “Do not copy” deletes the album from this copy"
+msgstr "Se questo album è su questa copia. Se ne occupa la prossima sincronizzazione: «Non copiare» elimina l'album da questa copia"
+
 msgid "Backup:"
 msgstr "Backup:"
+
+msgid "Copy:"
+msgstr "Copia:"
 
 msgid "Backed up"
 msgstr "Backup fatto"
@@ -41,6 +59,15 @@ msgstr "Interrotto:"
 msgid "Failed:"
 msgstr "Non riuscito:"
 
+msgid "Reading this copy…"
+msgstr "Lettura di questa copia…"
+
+msgid "Away. As seen on {}"
+msgstr "Assente. Vista il {}"
+
+msgid "Connect this copy to choose its albums"
+msgstr "Collega questa copia per scegliere i suoi album"
+
 msgid "It would cost"
 msgstr "Costerebbe"
 
@@ -56,8 +83,11 @@ msgstr "Nessuna"
 msgid "Albums"
 msgstr "Album"
 
-msgid "Click an album to open it. An album is backed up whole or not at all: never only some of its photos."
-msgstr "Fai clic su un album per aprirlo. Un album va nel backup intero o non ci va affatto: mai solo una parte delle sue foto."
+msgid "Click an album to open it. An album is copied, or backed up, whole or not at all: never only some of its photos."
+msgstr "Fai clic su un album per aprirlo. Un album viene copiato, o va nel backup, intero o non ci va affatto: mai solo una parte delle sue foto."
+
+msgid "The active working drive holds only some of the albums. To choose the albums of each copy, work on the drive that holds them all."
+msgstr "L'unità di lavoro attiva contiene solo alcuni album. Per scegliere gli album di ogni copia, lavora sull'unità che li contiene tutti."
 
 msgid "Album"
 msgstr "Album"
@@ -142,6 +172,75 @@ msgstr "Esce dal confronto e mostra di nuovo l'elenco delle foto"
 
 msgid "This photo on the full screen"
 msgstr "Questa foto a tutto schermo"
+
+msgid "All the photos to copy are there"
+msgstr "Tutte le foto da copiare ci sono"
+
+msgid "No photo is there yet"
+msgstr "Nessuna foto c'è ancora"
+
+msgid "Being copied…"
+msgstr "Copia in corso…"
+
+msgid "The last sync was interrupted"
+msgstr "L'ultima sincronizzazione è stata interrotta"
+
+msgid "The last sync failed: see the Log"
+msgstr "L'ultima sincronizzazione non è riuscita: guarda il Registro"
+
+msgid "To copy:"
+msgstr "Da copiare:"
+
+msgid "To free:"
+msgstr "Da liberare:"
+
+msgid "Free on its disk:"
+msgstr "Liberi sul suo disco:"
+
+msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
+msgstr "Non c'è abbastanza spazio: scegli «Non copiare» per alcuni album, o fai spazio sul disco."
+
+msgid "Add a copy"
+msgstr "Aggiungi una copia"
+
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
+msgstr "Scegli una cartella vuota, su un altro disco o su un NAS, che diventa una seconda copia dell'unità di lavoro"
+
+msgid "Sync now"
+msgstr "Sincronizza ora"
+
+msgid "Sync every ticked copy that is connected, one after the other"
+msgstr "Sincronizza ogni copia spuntata e collegata, una dopo l'altra"
+
+msgid "Whether an album is on this copy when nothing else is said of it"
+msgstr "Se un album è su questa copia quando non si dice altro di esso"
+
+msgid "See the albums"
+msgstr "Vedi gli album"
+
+msgid "Show all the albums, and say of each whether it is on this copy"
+msgstr "Mostra tutti gli album, e di' per ognuno se è su questa copia"
+
+msgid "This copy is synced with the others."
+msgstr "Questa copia viene sincronizzata con le altre."
+
+msgid "This copy is NOT synced with the others: it is not ticked."
+msgstr "Questa copia NON viene sincronizzata con le altre: non è spuntata."
+
+msgid "Sync this copy with the others, and show it with the albums"
+msgstr "Sincronizza questa copia con le altre, e mostrala con gli album"
+
+msgid "Edit"
+msgstr "Modifica"
+
+msgid "Show the details of this copy below: its folder, its albums and its room"
+msgstr "Mostra qui sotto i dettagli di questa copia: la sua cartella, i suoi album e il suo spazio"
+
+msgid "Remove"
+msgstr "Rimuovi"
+
+msgid "Take this copy off the list. What it holds stays on its disk"
+msgstr "Togli questa copia dall'elenco. Ciò che contiene resta sul suo disco"
 
 msgid "An estimate, without tax for the prices of OVH: the size of the photos and the price of 1 GiB for a month, once all are sent. Getting photos back and older versions are not counted"
 msgstr "Una stima, tasse escluse per i prezzi di OVH: la dimensione delle foto e il prezzo di 1 GiB per un mese, una volta inviate tutte. Non sono contati il recupero delle foto e le vecchie versioni"
@@ -452,9 +551,6 @@ msgstr "File letti"
 msgid "Whole card read"
 msgstr "Intera scheda letta"
 
-msgid "Copy"
-msgstr "Copia"
-
 msgid "Copy the report shown"
 msgstr "Copia il rapporto mostrato"
 
@@ -515,44 +611,44 @@ msgstr "Scheda controllata: è stato possibile leggere tutto"
 msgid "Card checked"
 msgstr "Scheda controllata"
 
-msgid "Room left on the copy afterwards:"
-msgstr "Spazio libero poi sulla copia:"
+msgid "Make a copy in “{}”?"
+msgstr "Fare una copia in «{}»?"
 
-msgid "It does not fit. Room lacking on the copy:"
-msgstr "Non ci sta. Spazio che manca sulla copia:"
+msgid "Choose the albums"
+msgstr "Scegli gli album"
 
-msgid "To copy:"
-msgstr "Da copiare:"
+msgid "Copy everything"
+msgstr "Copia tutto"
 
-msgid "To free:"
-msgstr "Da liberare:"
+msgid "All the albums:"
+msgstr "Tutti gli album:"
 
-msgid "Albums of the copy"
-msgstr "Album della copia"
+msgid "“Copy everything” copies all the albums now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync."
+msgstr "«Copia tutto» copia ora tutti gli album e, a ogni sincronizzazione, quelli che farai dopo. «Scegli gli album» non copia ancora nulla: dici quali, poi premi Sincronizza."
 
-msgid "The active working drive always keeps everything. With every box ticked, the albums you make later are copied too; otherwise, you tick them here when you want them."
-msgstr "L'unità di lavoro attiva conserva sempre tutto. Con tutte le caselle spuntate, anche gli album che farai dopo vengono copiati; altrimenti li spunti qui quando li vuoi."
+msgid "There is not enough room for all of them."
+msgstr "Non c'è abbastanza spazio per tutti."
 
-msgid "Untick it to delete this album from the copy"
-msgstr "Togli la spunta per eliminare questo album dalla copia"
+msgid "From now on, a new album is not copied unless you say so."
+msgstr "D'ora in poi, un nuovo album viene copiato solo se lo dici."
 
-msgid "Tick it to have this album on the copy"
-msgstr "Spuntala per avere questo album sulla copia"
+msgid "Delete from the copy"
+msgstr "Elimina dalla copia"
 
-msgid "Make the copy"
-msgstr "Fai la copia"
+msgid "Keep"
+msgstr "Tieni"
 
-msgid "Sync these albums"
-msgstr "Sincronizza questi album"
+msgid "Delete the album “{album}” from the copy “{copy}”?"
+msgstr "Eliminare l'album «{album}» dalla copia «{copy}»?"
+
+msgid "Delete the photos filed by day from the copy “{copy}”?"
+msgstr "Eliminare le foto ordinate per giorno dalla copia «{copy}»?"
 
 msgid "This frees {}. Nothing is deleted from the active working drive."
 msgstr "Questo libera {}. Nulla viene eliminato dall'unità di lavoro attiva."
 
 msgid "Each photo is first read on the active working drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
 msgstr "Ogni foto viene prima letta sull'unità di lavoro attiva e confrontata. Quella che lì manca o è danneggiata resta sulla copia, e rangée ti dice quale."
-
-msgid "Delete from the copy"
-msgstr "Elimina dalla copia"
 
 msgid "the active working drive does not have these files, or not the same:"
 msgstr "l'unità di lavoro attiva non ha questi file, o non gli stessi:"
@@ -613,6 +709,21 @@ msgstr "Ancora nessuna parola chiave. Scrivine qualcuna nel pannello destro, o l
 
 msgid "The more photos a word has, the larger it is. (Groups) and ((branches)) stand among the keywords. Click one to see its photos. The colours are those of the branches."
 msgstr "Più foto ha una parola, più è grande. I (gruppi) e i ((rami)) stanno tra le parole chiave. Fai clic su una parola per vedere le sue foto. I colori sono quelli dei rami."
+
+msgid "Copied"
+msgstr "Copiato"
+
+msgid "Not copied"
+msgstr "Non copiato"
+
+msgid "Waiting for the next sync"
+msgstr "In attesa della prossima sincronizzazione"
+
+msgid "Interrupted: the next sync goes on from there"
+msgstr "Interrotta: la prossima sincronizzazione riprende da lì"
+
+msgid "To be deleted from this copy at the next sync"
+msgstr "Verrà eliminato da questa copia alla prossima sincronizzazione"
 
 msgid "The language of the documentation. Automatic: that of rangée"
 msgstr "La lingua della documentazione. Automatico: quella di rangée"
@@ -815,9 +926,6 @@ msgstr "Copia queste parole"
 msgid "Whether an album goes to this storage when nothing else is said of it"
 msgstr "Se un album va in questo spazio online quando non si dice altro"
 
-msgid "See the albums"
-msgstr "Vedi gli album"
-
 msgid "Show all the albums, and say of each whether it goes to this storage"
 msgstr "Mostra tutti gli album e di' per ognuno se va in questo spazio online"
 
@@ -851,9 +959,6 @@ msgstr "Ripristina…"
 msgid "Bring back photos from this storage to an empty folder"
 msgstr "Riporta le foto da questo spazio online in una cartella vuota"
 
-msgid "Edit"
-msgstr "Modifica"
-
 msgid "Show the details of this storage below: its endpoint, keys, passphrase, albums and price"
 msgstr "Mostra sotto i dettagli di questo spazio online: endpoint, chiavi, passphrase, album e prezzo"
 
@@ -862,9 +967,6 @@ msgstr "Duplica"
 
 msgid "Add a storage that is the same but for its endpoint and its name, which you then type: for a container OVH copies this one to"
 msgstr "Aggiungi uno spazio online uguale tranne l'endpoint e il nome, che scrivi poi: per un contenitore in cui OVH copia questo"
-
-msgid "Remove"
-msgstr "Rimuovi"
 
 msgid "Take this storage off the list. What it holds stays online"
 msgstr "Togli questo spazio online dall'elenco. Ciò che contiene resta online"
@@ -2000,6 +2102,9 @@ msgstr "Lasciate nell'album, perché il cestino contiene già una foto con lo st
 msgid "Left in the trash, the album holding a photo of that name again:"
 msgstr "Lasciate nel cestino, perché l'album contiene di nuovo una foto con lo stesso nome:"
 
+msgid "Make a synced copy…"
+msgstr "Fai una copia sincronizzata…"
+
 msgid "Back up this album now"
 msgstr "Fai ora il backup di questo album"
 
@@ -2026,6 +2131,9 @@ msgstr "Condividi…"
 
 msgid "Analyse"
 msgstr "Analizza"
+
+msgid "Local copies"
+msgstr "Copie locali"
 
 msgid "Trash…"
 msgstr "Cestino…"
@@ -2218,6 +2326,9 @@ msgstr "Dritta"
 
 msgid "Not enough room, this much more is needed:"
 msgstr "Spazio insufficiente, mancano:"
+
+msgid "No album chosen yet"
+msgstr "Nessun album scelto"
 
 msgid "Up to date for the albums it holds"
 msgstr "Aggiornata per gli album che contiene"
@@ -2945,6 +3056,39 @@ msgstr "Un album dietro un link"
 msgid "Set up"
 msgstr "Configura"
 
+msgid "Copies on your disks"
+msgstr "Copie sui tuoi dischi"
+
+msgid "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync."
+msgstr "Una copia contiene le foto dell'unità di lavoro attiva, tutte o solo gli album che scegli, su un altro disco o in una cartella di rete. Le sue foto sono file normali: qualsiasi programma le apre. Nulla viene copiato né eliminato finché non premi Sincronizza."
+
+msgid "Your copies"
+msgstr "Le tue copie"
+
+msgid "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there"
+msgstr "Sincronizza ogni copia spuntata e collegata, una dopo l'altra. Puoi fermarla: la volta dopo riprende da lì"
+
+msgid "The copy"
+msgstr "La copia"
+
+msgid "Its folder"
+msgstr "La sua cartella"
+
+msgid "What the next sync does"
+msgstr "Cosa farà la prossima sincronizzazione"
+
+msgid "What is copied"
+msgstr "Cosa viene copiato"
+
+msgid "Copy all the albums by default"
+msgstr "Copia tutti gli album in modo predefinito"
+
+msgid "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
+msgstr "Un album viene copiato intero o non viene copiato affatto: mai solo una parte delle sue foto. Il valore predefinito vale per gli album di cui non dici nulla; ciò che dici di un album viene prima."
+
+msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
+msgstr "«Non copiare» elimina l'album da questa copia alla prossima sincronizzazione, una volta ritrovata ogni sua foto sull'unità di lavoro attiva. Il backup online è diverso: un album che non va più nel backup resta online."
+
 msgid "S3 Backup"
 msgstr "Backup S3"
 
@@ -3536,9 +3680,6 @@ msgstr "Lettura dei file:"
 msgid "The 3-2-1 rule"
 msgstr "La regola 3-2-1"
 
-msgid "Make a synced copy…"
-msgstr "Fai una copia sincronizzata…"
-
 msgid "The room of all your drives"
 msgstr "Lo spazio di tutte le tue unità"
 
@@ -3548,11 +3689,11 @@ msgstr "Scegli una cartella vuota per la copia"
 msgid "Select the working drive first: a copy is made of it."
 msgstr "Scegli prima l'unità di lavoro: la copia viene fatta da essa."
 
-msgid "Reading the albums of"
-msgstr "Lettura degli album di"
-
 msgid "Could not make the copy"
 msgstr "Impossibile fare la copia"
+
+msgid "Say here which albums go to the copy, then sync it from the home page"
+msgstr "Di' qui quali album vanno sulla copia, poi sincronizzala dalla pagina iniziale"
 
 msgid "The others are in the Log."
 msgstr "Gli altri sono nel registro."
@@ -3682,6 +3823,12 @@ msgstr "Ciò che contiene resta online. Per usarlo di nuovo dovrai digitare le s
 
 msgid "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it."
 msgstr "Controlla che la passphrase sia scritta su carta: rangée non la conoscerà più, e senza di essa nessuno può aprire il backup."
+
+msgid "This copy is being synced: wait for the end."
+msgstr "Questa copia è in corso di sincronizzazione: attendi la fine."
+
+msgid "marked as in use by another computer; it is not changed"
+msgstr "segnata come in uso da un altro computer; non viene modificata"
 
 msgid "No album is to be backed up yet: say here which ones are"
 msgstr "Non c'è ancora nessun album per il backup: di' qui quali"
@@ -3896,9 +4043,6 @@ msgstr "Sceglie l'unità o la cartella in cui rangée conserva le foto"
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Copia le foto da una scheda, un telefono, una fotocamera o una cartella sull'unità di lavoro"
 
-msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
-msgstr "Scegli una cartella vuota, su un altro disco o su un NAS, che diventa una seconda copia dell'unità di lavoro"
-
 msgid "See the album you last opened on this drive"
 msgstr "Vedere l'ultimo album aperto su questa unità"
 
@@ -3907,9 +4051,6 @@ msgstr "Sincronizzazione"
 
 msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
 msgstr "Sincronizza con l'unità di lavoro attiva: porta a ciascuna ciò che l'altra ha in più, e ciò che si dice delle foto"
-
-msgid "Choose the albums it holds…"
-msgstr "Scegli gli album che contiene…"
 
 msgid "Make it the active working drive, where imports go"
 msgstr "Rendila l’unità di lavoro attiva, dove vanno le importazioni"
@@ -4040,8 +4181,8 @@ msgstr "Contiene solo alcuni album"
 msgid "Another copy holds them all. What you import here goes there at the next sync."
 msgstr "Un'altra copia li contiene tutti. Ciò che importi qui va là alla prossima sincronizzazione."
 
-msgid "The active working drive holds them all. Choose those of the copy in its menu."
-msgstr "L'unità di lavoro attiva li contiene tutti. Scegli quelli della copia nel suo menu."
+msgid "The active working drive holds them all. Choose those of the copy on the page of the albums."
+msgstr "L'unità di lavoro attiva li contiene tutti. Scegli quelli della copia nella pagina degli album."
 
 msgid "Comparing with the active working drive…"
 msgstr "Confronto con l'unità di lavoro attiva…"
@@ -4210,6 +4351,12 @@ msgstr "Verifica avviata. Seguirla in Attività, in basso."
 
 msgid "marked as in use by another computer; it is not synced"
 msgstr "segnata come in uso da un altro computer; non viene sincronizzata"
+
+msgid "marked as in use by another computer; it is not checked"
+msgstr "segnata come in uso da un altro computer; non viene controllata"
+
+msgid "This copy is being checked: wait for the end, or stop it."
+msgstr "Questa copia è in corso di controllo: attendi la fine, o ferma il controllo."
 
 msgid "albums"
 msgstr "album"
@@ -4397,15 +4544,20 @@ msgid_plural "parts could not be read"
 msgstr[0] "parte non leggibile"
 msgstr[1] "parti non leggibili"
 
-msgid "{} photo"
-msgid_plural "{} photos"
-msgstr[0] "{} foto"
-msgstr[1] "{} foto"
+msgid "Keep the album that is on the copy “{copy}”?"
+msgid_plural "Keep the {} albums that are on the copy “{copy}”?"
+msgstr[0] "Tenere l'album che è sulla copia «{copy}»?"
+msgstr[1] "Tenere i {} album che sono sulla copia «{copy}»?"
 
-msgid "Delete {} photo from the copy “{copy}”?"
-msgid_plural "Delete {} photos from the copy “{copy}”?"
-msgstr[0] "Eliminare {} foto dalla copia “{copy}”?"
-msgstr[1] "Eliminare {} foto dalla copia “{copy}”?"
+msgid "If you do not keep it, the next sync deletes its photo from this copy."
+msgid_plural "If you do not keep them, the next sync deletes their {} photos from this copy."
+msgstr[0] "Se non lo tieni, la prossima sincronizzazione eliminerà la sua foto da questa copia."
+msgstr[1] "Se non li tieni, la prossima sincronizzazione eliminerà le loro {} foto da questa copia."
+
+msgid "The next sync deletes its photo, not before: until then you can change your mind."
+msgid_plural "The next sync deletes its {} photos, not before: until then you can change your mind."
+msgstr[0] "La prossima sincronizzazione eliminerà la sua foto, non prima: fino ad allora puoi cambiare idea."
+msgstr[1] "La prossima sincronizzazione eliminerà le sue {} foto, non prima: fino ad allora puoi cambiare idea."
 
 msgid "{} file is in its trash on the copy. Empty it, then sync again."
 msgid_plural "{} files are in its trash on the copy. Empty it, then sync again."
@@ -4416,6 +4568,21 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "Condividi {} foto su Immich"
 msgstr[1] "Condividi {} foto su Immich"
+
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} foto"
+msgstr[1] "{} foto"
+
+msgid "{} photo to copy"
+msgid_plural "{} photos to copy"
+msgstr[0] "{} foto da copiare"
+msgstr[1] "{} foto da copiare"
+
+msgid "{} photo to delete at the next sync"
+msgid_plural "{} photos to delete at the next sync"
+msgstr[0] "{} foto da eliminare alla prossima sincronizzazione"
+msgstr[1] "{} foto da eliminare alla prossima sincronizzazione"
 
 msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"

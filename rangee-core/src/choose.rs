@@ -8,7 +8,9 @@ use std::sync::atomic::AtomicBool;
 use crate::kept_albums::KeptAlbums;
 use crate::leave::{Freed, end_waiting, free_copy, free_once};
 use crate::platform::available_space;
-use crate::sync::{Copy, Differences, SyncEvent, album_of, follow_albums, follow_moves, read_copy};
+use crate::sync::{
+    Copy, Differences, SyncEvent, album_of, check_copies, follow_albums, follow_moves, read_copy,
+};
 use crate::{Error, Result};
 
 /// An album of either drive, as it is to be chosen for the copy.
@@ -19,6 +21,8 @@ pub struct AlbumToHold {
     pub photos: usize,
     /// How many of them the copy holds.
     pub photos_there: usize,
+    /// Of these, those it lacks no file of.
+    pub photos_whole: usize,
     /// The size of its files.
     pub bytes: u64,
     /// Of those the copy lacks.
@@ -36,6 +40,8 @@ pub struct ToHold {
     pub albums: Vec<AlbumToHold>,
     /// The room left on the copy.
     pub free: u64,
+    /// The choice written on the copy, by the names the albums have here.
+    pub choice: KeptAlbums,
 }
 
 /// How many albums a copy holds that does not hold them all, the photos
@@ -91,12 +97,14 @@ pub fn albums_to_hold(main: &Path, copy: &Path) -> Result<ToHold> {
             name,
             photos: 0,
             photos_there: 0,
+            photos_whole: 0,
             bytes: 0,
             to_copy: 0,
             there: 0,
         });
         let mut stems = BTreeSet::new();
         let mut stems_there = BTreeSet::new();
+        let mut stems_lacking = BTreeSet::new();
         let there = theirs.folders.get(place);
         for (key, held) in there.iter().flat_map(|folder| &folder.files) {
             stems_there.insert(held.stem.to_lowercase());
@@ -111,10 +119,12 @@ pub fn albums_to_hold(main: &Path, copy: &Path) -> Result<ToHold> {
             album.bytes += held.size;
             if !there.is_some_and(|folder| folder.files.contains_key(key)) {
                 album.to_copy += held.size;
+                stems_lacking.insert(held.stem.to_lowercase());
             }
         }
         album.photos += stems.len();
         album.photos_there += stems_there.len();
+        album.photos_whole += stems_there.difference(&stems_lacking).count();
     }
     Ok(ToHold {
         albums: albums
@@ -122,7 +132,71 @@ pub fn albums_to_hold(main: &Path, copy: &Path) -> Result<ToHold> {
             .filter(|album| album.photos > 0)
             .collect(),
         free: available_space(copy).map_err(Error::io(copy))?,
+        choice: theirs.chosen,
     })
+}
+
+/// Says of an album of the drive at `main` whether the copy at `copy` is to
+/// hold it, `None` for as the others there. The next sync does it: until
+/// then, nothing is copied nor deleted.
+pub fn say_of_album(
+    main: &Path,
+    copy: &Path,
+    album: Option<&str>,
+    said: Option<bool>,
+) -> Result<()> {
+    change_choice(main, copy, |choice, there| {
+        let is_there = there.contains(&album.map(str::to_string));
+        choice.say(album, said, is_there);
+    })
+}
+
+/// Says whether the copy at `copy` is to hold the albums of the drive at
+/// `main` nothing is said of. When it is not to, those it holds are kept, by
+/// saying so of each, or leave at the next sync.
+pub fn say_by_default(main: &Path, copy: &Path, by_default: bool, keep: bool) -> Result<()> {
+    change_choice(main, copy, |choice, there| {
+        choice.say_by_default(by_default, there, keep);
+    })
+}
+
+/// Changes what was chosen for a copy, told the albums it holds something
+/// of.
+fn change_choice(
+    main: &Path,
+    copy: &Path,
+    change: impl FnOnce(&mut KeptAlbums, &BTreeSet<Option<String>>),
+) -> Result<()> {
+    check_copies(main, copy)?;
+    let mut ours = read_copy(main)?;
+    // Else no drive might hold everything.
+    if !ours.chosen.is_whole() {
+        return Err(Error::PartialCopy);
+    }
+    let mut theirs = read_copy(copy)?;
+    // An album renamed since the last sync goes by its new name.
+    follow_moves(&mut ours, &mut theirs, &mut Differences::default());
+    let mut there: BTreeSet<Option<String>> = theirs.names().into_iter().map(Some).collect();
+    if theirs.holds_days() {
+        there.insert(None);
+    }
+    change(&mut theirs.chosen, &there);
+    theirs.chosen.write(copy)
+}
+
+/// Syncs the copy at `copy` with the drive at `main` and makes it hold what
+/// is chosen for it. What leaves goes first, for its room to serve what
+/// comes.
+pub fn sync_as_chosen(
+    main: &Path,
+    copy: &Path,
+    when: &str,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(SyncEvent),
+) -> Result<Freed> {
+    follow_albums(main, copy)?;
+    let chosen = KeptAlbums::read(copy)?;
+    hold_only(main, copy, &chosen, when, cancel, on_event)
 }
 
 /// Makes the copy at `copy` hold what was chosen, by the names

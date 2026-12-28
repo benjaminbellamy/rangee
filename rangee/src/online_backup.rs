@@ -277,7 +277,7 @@ pub struct Setup {
     drawn: gtk::Label,
 }
 
-fn note() -> gtk::Label {
+pub fn note() -> gtk::Label {
     let note = gtk::Label::new(None);
     note.set_xalign(0.0);
     note.set_wrap(true);
@@ -291,7 +291,7 @@ fn say(note: &gtk::Label, said: &str) {
     note.set_visible(!said.is_empty());
 }
 
-fn column() -> gtk::Box {
+pub fn column() -> gtk::Box {
     gtk::Box::new(gtk::Orientation::Vertical, 6)
 }
 
@@ -310,7 +310,7 @@ fn secret_field(of: &gtk::Box, name: &str, tooltip: &str) -> gtk::PasswordEntry 
     field
 }
 
-fn button(label: &str, tooltip: &str) -> gtk::Button {
+pub fn button(label: &str, tooltip: &str) -> gtk::Button {
     let button = gtk::Button::with_label(label);
     button.set_tooltip_text(Some(tooltip));
     button.set_halign(gtk::Align::Start);
@@ -731,7 +731,7 @@ impl Setup {
                 post(&sender, Message::ReceiveBackups(id, check.is_active()));
             });
             line.append(&check);
-            line.append(&standing.picture());
+            line.append(&standing.picture(&standing.told()));
             let sender = self.sender.clone();
             let restore = button(
                 &tr("Restore…"),

@@ -19,6 +19,7 @@ const HIDDEN_DRIVES: &str = "hidden-drives";
 const INFO_FOLDED: &str = "info-folded";
 const ACTIVE_DRIVE: &str = "active-drive";
 const DRIVES_ELSEWHERE: &str = "drives-elsewhere";
+const COPIES_ASIDE: &str = "copies-set-aside";
 const COMPUTER: &str = "computer";
 const MAX_RECENT_DRIVES: usize = 8;
 const VERIFY_STARTED: &str = "verify-started";
@@ -593,6 +594,21 @@ impl Settings {
         self.save()
     }
 
+    /// The copies that are not synced with the others, nor shown with the
+    /// albums.
+    pub fn copies_aside(&self) -> Vec<PathBuf> {
+        self.paths(COPIES_ASIDE)
+    }
+
+    pub fn set_copy_aside(&self, copy: &Path, aside: bool) -> Result<(), glib::Error> {
+        let mut copies = without(self.copies_aside(), copy);
+        if aside {
+            copies.push(copy.to_path_buf());
+        }
+        self.set_paths(COPIES_ASIDE, &copies);
+        self.save()
+    }
+
     /// Removes a drive from the list. Nothing on the drive changes.
     pub fn forget_drive(&self, drive: &Path) -> Result<(), glib::Error> {
         if self.active_drive().as_deref() == Some(drive) {
@@ -602,6 +618,7 @@ impl Settings {
         let mut hidden = without(self.hidden_drives(), drive);
         hidden.push(drive.to_path_buf());
         self.set_paths(HIDDEN_DRIVES, &hidden);
+        self.set_paths(COPIES_ASIDE, &without(self.copies_aside(), drive));
         self.set_drive_elsewhere(drive, false)
     }
 

@@ -11,6 +11,8 @@ use gtk::glib;
 use rangee_core::metadata::Thumbnail;
 use rangee_core::tally::DriveSeen;
 
+use crate::local_copies::Seen;
+
 /// Where the pictures of all the cards are kept.
 pub fn covers_folder() -> PathBuf {
     glib::user_cache_dir().join("rangee").join("covers")
@@ -77,6 +79,27 @@ pub fn keep_drive(folder: &Path, of: &str, seen: &DriveSeen) -> io::Result<()> {
 pub fn drive(folder: &Path, of: &str) -> io::Result<Option<DriveSeen>> {
     read(folder, of, |content| {
         DriveSeen::from_text(std::str::from_utf8(content).ok()?)
+    })
+}
+
+/// Where what the copies of the drives held of each album is kept.
+pub fn copies_folder() -> PathBuf {
+    glib::user_data_dir().join("rangee").join("copies")
+}
+
+/// Keeps what a copy holds of each album.
+pub fn keep_copy(folder: &Path, root: &Path, seen: &Seen) -> io::Result<()> {
+    keep(
+        folder,
+        &root.display().to_string(),
+        seen.to_text().as_bytes(),
+    )
+}
+
+/// What a copy held of each album when it was last read, if it ever was.
+pub fn copy(folder: &Path, root: &Path) -> io::Result<Option<Seen>> {
+    read(folder, &root.display().to_string(), |content| {
+        Seen::from_text(std::str::from_utf8(content).ok()?)
     })
 }
 

@@ -4,19 +4,19 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc;
+use std::sync::{Mutex, PoisonError, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::hold_window::stays_told;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
-use gtk::glib;
+use gtk::glib::{self, format_size};
 use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
 use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
-use rangee_core::choose::{AlbumToHold, albums_to_hold, hold_only};
+use rangee_core::choose::{ToHold, albums_to_hold, say_by_default, say_of_album, sync_as_chosen};
 use rangee_core::describe::{
     Describer, describe_photos, erase_described, installed, photos_never_described,
     photos_to_describe,
@@ -33,7 +33,7 @@ use rangee_core::import::{
 };
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
-use rangee_core::leave::{free_copy, main_and_copy};
+use rangee_core::leave::main_and_copy;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
 use rangee_core::other_library::{
@@ -50,12 +50,13 @@ use rangee_core::tally::{Drive, DriveSeen, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 
-use crate::albums_page::AlbumRow;
+use crate::albums_page::{AlbumRow, Summed};
 use crate::kept;
+use crate::local_copies::{LocalCopy, Seen};
 use crate::message::{Compared, Message, PostTexts, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
 use crate::restore_window::{Looked, Restored, Room};
-use crate::settings::Storage;
+use crate::settings::{Storage, WhyUnfinished};
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
     post(sender, Message::Log(summary.clone()));
@@ -184,17 +185,13 @@ pub fn spawn_compare(sender: Sender<Message>, here: PathBuf, there: PathBuf, rou
     });
 }
 
-/// Reads what the copy at `there` can hold of the active working drive;
-/// `new` when it is an empty folder where a copy is to be made.
-pub fn spawn_albums_to_hold(sender: Sender<Message>, here: PathBuf, there: PathBuf, new: bool) {
+/// Reads what a copy of the active working drive can hold, to be made in the
+/// empty folder at `there`.
+pub fn spawn_albums_to_hold(sender: Sender<Message>, here: PathBuf, there: PathBuf) {
     thread::spawn(move || {
         let look = || {
-            if new
-                && std::fs::read_dir(&there)
-                    .map_err(|error| error.to_string())?
-                    .next()
-                    .is_some()
-            {
+            let mut inside = std::fs::read_dir(&there).map_err(|error| error.to_string())?;
+            if inside.next().is_some() {
                 return Err(rangee_core::Error::NotEmpty(there.clone()).to_string());
             }
             // It would pass for all there is.
@@ -215,7 +212,6 @@ pub fn spawn_albums_to_hold(sender: Sender<Message>, here: PathBuf, there: PathB
             Message::AlbumsToHold {
                 here,
                 there,
-                new,
                 result,
             },
         );
@@ -224,135 +220,191 @@ pub fn spawn_albums_to_hold(sender: Sender<Message>, here: PathBuf, there: PathB
 
 /// Makes the active working drive and another copy of its library the same,
 /// but for the albums the copy is not to hold, which are deleted from it.
-/// `chosen` when these were just chosen. `then` is posted when it went to
+/// `then` is posted when it went to
 /// the end with every file brought.
 pub fn spawn_sync_copies(
     sender: Sender<Message>,
     task: u64,
     here: PathBuf,
     there: PathBuf,
-    chosen: Option<KeptAlbums>,
     then: Option<Message>,
     cancel: Arc<AtomicBool>,
 ) {
-    use rangee_core::sync::{SyncEvent, compare};
     thread::spawn(move || {
-        // An album leaves the copy that holds only some, also when that one
-        // is the active drive.
-        let (here, there) = match main_and_copy(&here, &there) {
-            Ok((main, copy)) => (main.to_path_buf(), copy.to_path_buf()),
-            Err(error) => {
-                let summary = format!("{}: {error}", tr("Sync not started"));
-                return finish(&sender, task, summary, true);
-            }
-        };
-        // Each file is written, then read back: twice its size in all. One
-        // that leaves is read once.
-        let work = compare(&here, &there).and_then(|differences| {
-            let to_here: u64 = differences.to_here.iter().map(|file| file.size).sum();
-            let to_hold = albums_to_hold(&here, &there)?;
-            let held = |album: &AlbumToHold| match &chosen {
-                None => album.held,
-                Some(chosen) => chosen.albums.wants(album.name.as_deref()),
-            };
-            let album = |album: &AlbumToHold| match held(album) {
-                true => 2 * album.to_copy,
-                false => album.there,
-            };
-            Ok(2 * to_here + to_hold.albums.iter().map(album).sum::<u64>())
-        });
-        let total = match work {
-            Ok(total) => total,
-            Err(error) => {
-                let summary = format!("{}: {error}", tr("Sync not started"));
-                return finish(&sender, task, summary, true);
-            }
-        };
-        let mut done = 0u64;
-        let progress = |done: u64, text: String| {
-            let fraction = if total == 0 {
-                1.0
-            } else {
-                (done as f64 / total as f64).min(1.0)
-            };
-            let progress = Message::Progress {
-                task,
-                fraction,
-                text,
-            };
-            post(&sender, progress);
-        };
-        let mut on_event = |event: SyncEvent| match event {
-            SyncEvent::Bytes(bytes) => done += bytes,
-            SyncEvent::Brought(file) => progress(done, format!("{}/{}", file.folder, file.name)),
-            SyncEvent::Checking(folder, stem) => {
-                progress(done, format!("{} {folder}/{stem}", tr("Checking")))
-            }
-            SyncEvent::Failed(file, reason) => post(
-                &sender,
-                Message::Log(format!(
-                    "{} {}/{}: {reason}",
-                    tr("NOT brought to the other copy:"),
-                    file.folder,
-                    file.name
-                )),
-            ),
-        };
-        let when = rangee_core::now_utc();
-        let result = match &chosen {
-            Some(chosen) => hold_only(&here, &there, chosen, &when, &cancel, &mut on_event),
-            None => free_copy(&here, &there, &when, &cancel, &mut on_event),
-        };
-        let mut whole = false;
-        let (summary, failed) = match result {
-            Ok(freed) => {
-                let stays = stays_told(&freed.left);
-                for line in &stays {
-                    post(
-                        &sender,
-                        Message::Log(format!("{} {line}", tr("Stays on the copy:"))),
-                    );
-                }
-                let photos: usize = freed.left.iter().map(|left| left.photos).sum();
-                let still = !stays.is_empty();
-                if still {
-                    let copy = there.clone();
-                    post(&sender, Message::StaysOnCopy { copy, stays });
-                }
-                let synced = freed.synced;
-                let failed = synced.to_here.failed.len() + synced.to_there.failed.len();
-                let stopped = freed.stopped;
-                whole = !stopped && failed == 0;
-                let mut summary = format!(
-                    "{}: {} {}, {} {}, {} {}, {} {}, {} {}",
-                    if stopped {
-                        tr("Sync stopped")
-                    } else {
-                        tr("Sync done")
-                    },
-                    synced.albums_moved,
-                    tr("albums renamed or moved"),
-                    synced.to_here.files + synced.to_there.files,
-                    tr("files brought"),
-                    synced.trashed_here + synced.trashed_there,
-                    tr("photos moved to the trash"),
-                    synced.folders_merged,
-                    tr("folders updated"),
-                    failed,
-                    tr("files not brought (see the Log)"),
-                );
-                if photos > 0 {
-                    summary = format!("{summary}, {photos} {}", tr("photos deleted from the copy"));
-                }
-                (summary, failed > 0 || still)
-            }
-            Err(error) => (format!("{}: {error}", tr("Sync failed")), true),
-        };
-        finish(&sender, task, summary, failed);
-        if let Some(then) = then.filter(|_| whole) {
-            post(&sender, then);
-        }
+        let copy = there.clone();
+        sync_copies(&sender, task, here, there, then, &cancel);
+        post(&sender, Message::CopyAtRest(copy));
     });
+}
+
+fn sync_copies(
+    sender: &Sender<Message>,
+    task: u64,
+    here: PathBuf,
+    there: PathBuf,
+    then: Option<Message>,
+    cancel: &AtomicBool,
+) {
+    use rangee_core::sync::{SyncEvent, compare};
+    // An album leaves the copy that holds only some, also when that one
+    // is the active drive.
+    let (here, there) = match main_and_copy(&here, &there) {
+        Ok((main, copy)) => (main.to_path_buf(), copy.to_path_buf()),
+        Err(error) => {
+            let summary = format!("{}: {error}", tr("Sync not started"));
+            return finish(sender, task, summary, true);
+        }
+    };
+    // Each file is written, then read back: twice its size in all. One
+    // that leaves is read once.
+    let work = compare(&here, &there).and_then(|differences| {
+        let to_here: u64 = differences.to_here.iter().map(|file| file.size).sum();
+        let to_hold = albums_to_hold(&here, &there)?;
+        // What leaves makes room for what comes.
+        let (mut to_copy, mut to_free) = (0, 0);
+        for album in &to_hold.albums {
+            if album.held {
+                to_copy += album.to_copy;
+            } else {
+                to_free += album.there;
+            }
+        }
+
+        let work = 2 * (to_here + to_copy) + to_free;
+        Ok((work, to_copy.saturating_sub(to_free), to_hold))
+    });
+    let total = match work {
+        Ok((_, needed, to_hold)) if needed > to_hold.free => {
+            let summary = format!(
+                "{}: {} {}, {} {}. {}",
+                tr("Sync not started"),
+                tr("To copy:"),
+                format_size(needed),
+                tr("Free on its disk:"),
+                format_size(to_hold.free),
+                tr(
+                    "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
+                ),
+            );
+            return finish(sender, task, summary, true);
+        }
+        Ok((total, _, to_hold)) => {
+            // Kept before anything is done, should rangée not run until
+            // the end.
+            let unfinished = Some(Some(WhyUnfinished::Interrupted));
+            if let Err(why) = remember_copy(&here, &there, to_hold, unfinished) {
+                post(sender, Message::Log(why));
+            }
+            total
+        }
+        Err(error) => {
+            let summary = format!("{}: {error}", tr("Sync not started"));
+            return finish(sender, task, summary, true);
+        }
+    };
+    let mut done = 0u64;
+    let progress = |done: u64, text: String| {
+        let fraction = if total == 0 {
+            1.0
+        } else {
+            (done as f64 / total as f64).min(1.0)
+        };
+        let progress = Message::Progress {
+            task,
+            fraction,
+            text,
+        };
+        post(sender, progress);
+    };
+    let mut on_event = |event: SyncEvent| match event {
+        SyncEvent::Bytes(bytes) => done += bytes,
+        SyncEvent::Brought(file) => progress(done, format!("{}/{}", file.folder, file.name)),
+        SyncEvent::Checking(folder, stem) => {
+            progress(done, format!("{} {folder}/{stem}", tr("Checking")))
+        }
+        SyncEvent::Failed(file, reason) => post(
+            sender,
+            Message::Log(format!(
+                "{} {}/{}: {reason}",
+                tr("NOT brought to the other copy:"),
+                file.folder,
+                file.name
+            )),
+        ),
+    };
+    let when = rangee_core::now_utc();
+    let result = sync_as_chosen(&here, &there, &when, cancel, &mut on_event);
+    let mut whole = false;
+    let mut unfinished = Some(WhyUnfinished::Failed);
+    let (summary, failed) = match result {
+        Ok(freed) => {
+            let stays = stays_told(&freed.left);
+            for line in &stays {
+                post(
+                    sender,
+                    Message::Log(format!("{} {line}", tr("Stays on the copy:"))),
+                );
+            }
+            let photos: usize = freed.left.iter().map(|left| left.photos).sum();
+            let still = !stays.is_empty();
+            if still {
+                let copy = there.clone();
+                post(sender, Message::StaysOnCopy { copy, stays });
+            }
+            let synced = freed.synced;
+            let failed = synced.to_here.failed.len() + synced.to_there.failed.len();
+            let stopped = freed.stopped;
+            whole = !stopped && failed == 0;
+            if stopped {
+                unfinished = Some(WhyUnfinished::Interrupted);
+            } else if whole {
+                unfinished = None;
+            }
+            let mut summary = format!(
+                "{}: {} {}, {} {}, {} {}, {} {}, {} {}",
+                if stopped {
+                    tr("Sync stopped")
+                } else {
+                    tr("Sync done")
+                },
+                synced.albums_moved,
+                tr("albums renamed or moved"),
+                synced.to_here.files + synced.to_there.files,
+                tr("files brought"),
+                synced.trashed_here + synced.trashed_there,
+                tr("photos moved to the trash"),
+                synced.folders_merged,
+                tr("folders updated"),
+                failed,
+                tr("files not brought (see the Log)"),
+            );
+            if photos > 0 {
+                summary = format!("{summary}, {photos} {}", tr("photos deleted from the copy"));
+            }
+            (summary, failed > 0 || still)
+        }
+        Err(error) => (format!("{}: {error}", tr("Sync failed")), true),
+    };
+    let seen = look_at_copy(&here, &there, Some(unfinished));
+    let copy_seen = |seen| Message::CopySeen {
+        main: here.clone(),
+        copy: there.clone(),
+        seen,
+    };
+    match seen {
+        Ok(seen) => post(sender, copy_seen(Ok(seen))),
+        // It went away: what was known of it stays, but for the end.
+        Err(why) => {
+            if let Err(error) = remember_end(&there, unfinished) {
+                post(sender, Message::Log(error.to_string()));
+            }
+            post(sender, copy_seen(Err(why)));
+        }
+    }
+    finish(sender, task, summary, failed);
+    if let Some(then) = then.filter(|_| whole) {
+        post(sender, then);
+    }
 }
 
 /// Looks at what the library at `there` holds that the one at `here` lacks.
@@ -1784,7 +1836,17 @@ pub fn spawn_forget_backup(sender: Sender<Message>, storage: u32, remove: bool) 
 
 /// Sums up the albums of the active drive at `root`, and how many photos of
 /// each every storage holds.
-pub fn spawn_album_sums(sender: Sender<Message>, root: PathBuf, storages: Vec<Storage>) {
+///
+/// Tells too which of the drives at `others` are copies of this one, and what
+/// each was last seen to hold. With `read_copies`, those that are connected
+/// are then read again.
+pub fn spawn_album_sums(
+    sender: Sender<Message>,
+    root: PathBuf,
+    storages: Vec<Storage>,
+    others: Vec<PathBuf>,
+    read_copies: bool,
+) {
     thread::spawn(move || {
         let albums = || {
             let sums = Library::open_or_create(&root)
@@ -1798,7 +1860,14 @@ pub fn spawn_album_sums(sender: Sender<Message>, root: PathBuf, storages: Vec<St
                 let photos: HashSet<u64> = photos.iter().map(|photo| photo.id).collect();
                 held.push((storage.id, photos));
             }
-            Ok(sums
+            let partial = !KeptAlbums::read(&root)
+                .map_err(|error| error.to_string())?
+                .is_whole();
+            let copies = match partial {
+                true => Vec::new(),
+                false => copies_among(&root, others)?,
+            };
+            let albums = sums
                 .into_iter()
                 .map(|sum| {
                     let there = held
@@ -1810,10 +1879,174 @@ pub fn spawn_album_sums(sender: Sender<Message>, root: PathBuf, storages: Vec<St
                         .collect();
                     AlbumRow { sum, there }
                 })
-                .collect())
+                .collect();
+            Ok(Summed {
+                albums,
+                copies,
+                partial,
+            })
         };
         let albums = albums();
+        let mut to_read = Vec::new();
+        if let Ok(summed) = &albums {
+            let copies = summed.copies.iter().filter(|copy| copy.connected);
+            // One never read has nothing to show until it is.
+            let unread = copies.filter(|copy| read_copies || copy.seen.is_none());
+            to_read.extend(unread.map(|copy| copy.root.clone()));
+        }
+        let main = root.clone();
         post(&sender, Message::AlbumsSummed { root, albums });
+        for copy in to_read {
+            tell_of_copy(&sender, &main, &copy);
+        }
+    });
+}
+
+/// Those of these drives that are copies of the one at `main`, connected or
+/// known from the last time, in the same order.
+fn copies_among(main: &Path, others: Vec<PathBuf>) -> Result<Vec<LocalCopy>, String> {
+    let told = |error: rangee_core::Error| error.to_string();
+    let Some(active) = Identity::read(main).map_err(told)? else {
+        return Ok(Vec::new());
+    };
+    let mut copies = Vec::new();
+    for root in others {
+        let seen = kept::copy(&kept::copies_folder(), &root).map_err(|error| error.to_string())?;
+        let seen = seen.filter(|seen| seen.library == active.library);
+        let connected = Library::exists(&root);
+        let is_copy = match connected {
+            true => matches!(
+                Identity::read(&root).map_err(told)?,
+                Some(other) if other.library == active.library && other.copy != active.copy
+            ),
+            false => seen.is_some(),
+        };
+        if is_copy {
+            copies.push(LocalCopy {
+                root,
+                connected,
+                used: true,
+                seen,
+            });
+        }
+    }
+    Ok(copies)
+}
+
+/// One choice at a time is written on the copies, and nobody reads one half
+/// way: each is read, changed, then written.
+static COPIES_CHANGE: Mutex<()> = Mutex::new(());
+
+/// Reads what the copy at `copy` holds of the albums of the drive at `main`,
+/// and remembers it. `unfinished` is how its last sync ended, if it is to be
+/// told otherwise than before.
+fn look_at_copy(
+    main: &Path,
+    copy: &Path,
+    unfinished: Option<Option<WhyUnfinished>>,
+) -> Result<Seen, String> {
+    let held = albums_to_hold(main, copy).map_err(|error| error.to_string())?;
+    remember_copy(main, copy, held, unfinished)
+}
+
+fn remember_copy(
+    main: &Path,
+    copy: &Path,
+    held: ToHold,
+    unfinished: Option<Option<WhyUnfinished>>,
+) -> Result<Seen, String> {
+    let folder = kept::copies_folder();
+    let identity = Identity::of(main).map_err(|error| error.to_string())?;
+    let unfinished = match unfinished {
+        Some(unfinished) => unfinished,
+        None => kept::copy(&folder, copy)
+            .map_err(|error| error.to_string())?
+            .and_then(|before| before.unfinished),
+    };
+    let seen = Seen::now(&identity.library, held, unfinished);
+    kept::keep_copy(&folder, copy, &seen).map_err(|error| error.to_string())?;
+    Ok(seen)
+}
+
+/// Remembers how the last sync of a copy ended, when it cannot be read.
+fn remember_end(copy: &Path, unfinished: Option<WhyUnfinished>) -> std::io::Result<()> {
+    let folder = kept::copies_folder();
+    match kept::copy(&folder, copy)? {
+        Some(mut seen) => {
+            seen.unfinished = unfinished;
+            kept::keep_copy(&folder, copy, &seen)
+        }
+        None => Ok(()),
+    }
+}
+
+/// Reads a copy again and says what it holds.
+fn tell_of_copy(sender: &Sender<Message>, main: &Path, copy: &Path) {
+    let seen = {
+        let _one = COPIES_CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
+        look_at_copy(main, copy, None)
+    };
+    post(
+        sender,
+        Message::CopySeen {
+            main: main.to_path_buf(),
+            copy: copy.to_path_buf(),
+            seen,
+        },
+    );
+}
+
+/// What can be said to a copy of what it is to hold.
+pub enum SaidToCopy {
+    /// Of an album, or of the photos filed by day; `None` for as the others
+    /// there.
+    Of(Option<String>, Option<bool>),
+    /// Of those nothing is said of; whether those it holds are kept when they
+    /// are no longer to be copied.
+    ByDefault { copied: bool, keep: bool },
+}
+
+/// Says to the copy at `copy` what it is to hold of the drive at `main`.
+pub fn spawn_say_to_copy(sender: Sender<Message>, main: PathBuf, copy: PathBuf, said: SaidToCopy) {
+    thread::spawn(move || {
+        let result = {
+            let _one = COPIES_CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
+            match said {
+                SaidToCopy::Of(album, said) => say_of_album(&main, &copy, album.as_deref(), said),
+                SaidToCopy::ByDefault { copied, keep } => {
+                    say_by_default(&main, &copy, copied, keep)
+                }
+            }
+        };
+        if let Err(error) = result {
+            post(
+                &sender,
+                Message::CopySeen {
+                    main: main.clone(),
+                    copy: copy.clone(),
+                    seen: Err(error.to_string()),
+                },
+            );
+        }
+        tell_of_copy(&sender, &main, &copy);
+    });
+}
+
+/// Follows on the copies an album that was given another name, so that what
+/// was said of it is not lost.
+pub fn spawn_rename_on_copies(
+    sender: Sender<Message>,
+    copies: Vec<PathBuf>,
+    from: String,
+    to: String,
+) {
+    thread::spawn(move || {
+        let _one = COPIES_CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
+        for copy in copies {
+            if let Err(error) = KeptAlbums::follow_rename(&copy, &from, &to) {
+                post(&sender, Message::Log(error.to_string()));
+            }
+        }
     });
 }
 
@@ -3976,105 +4209,148 @@ pub fn spawn_verify(
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
-        let mut library = match Library::open_or_create(&root) {
-            Ok(library) => library,
-            Err(error) => {
-                finish(
-                    &sender,
-                    task,
-                    format!("{}: {error}", tr("Verification not started")),
-                    true,
-                );
-                return;
-            }
+        verify(
+            &sender,
+            task,
+            &root,
+            Some(albums),
+            skip_verified_since,
+            &cancel,
+        );
+    });
+}
+
+/// Re-reads every file of a copy of the active drive.
+pub fn spawn_check_copy(
+    sender: Sender<Message>,
+    task: u64,
+    copy: PathBuf,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        verify(&sender, task, &copy, None, None, &cancel);
+        post(&sender, Message::CopyChecked(copy));
+    });
+}
+
+/// Without `albums`, every album of the drive is verified.
+fn verify(
+    sender: &Sender<Message>,
+    task: u64,
+    root: &Path,
+    albums: Option<Vec<AlbumTarget>>,
+    skip_verified_since: Option<String>,
+    cancel: &AtomicBool,
+) {
+    let opened = Library::open_or_create(root).and_then(|library| {
+        let albums = match albums {
+            Some(albums) => albums,
+            None => library
+                .album_paths()?
+                .iter()
+                .filter_map(|path| AlbumTarget::from_relative_path(path))
+                .collect(),
         };
-        let (mut intact, mut skipped, mut problems, mut untracked) = (0, 0, 0, 0);
-        let mut cancelled = false;
-        for (index, album) in albums.iter().enumerate() {
-            let album_dir = library.album_dir(album);
-            let fraction = index as f64 / albums.len() as f64;
-            let result = verify_album(
-                &album_dir,
-                skip_verified_since.as_deref(),
-                &cancel,
-                &mut |path| {
-                    post(
-                        &sender,
-                        Message::Progress {
-                            task,
-                            fraction,
-                            text: path.display().to_string(),
-                        },
-                    );
-                },
+        Ok((library, albums))
+    });
+    let (mut library, albums) = match opened {
+        Ok(opened) => opened,
+        Err(error) => {
+            finish(
+                sender,
+                task,
+                format!("{}: {error}", tr("Verification not started")),
+                true,
             );
-            match result {
-                Ok(report) => {
-                    intact += report.intact;
-                    skipped += report.skipped;
-                    problems += report.problems.len();
-                    untracked += report.untracked.len();
-                    for (path, problem) in &report.problems {
-                        let what = match problem {
-                            Problem::Missing => tr("MISSING:"),
-                            Problem::ChecksumMismatch => tr("CORRUPTED (content changed):"),
-                            Problem::DeviceReadError(_) => {
-                                tr("CORRUPTED (the drive or the file system refused to read it):")
-                            }
-                            Problem::Unreadable(_) => tr("UNREADABLE:"),
-                        };
-                        post(&sender, Message::Log(format!("{what} {}", path.display())));
-                    }
-                    for path in &report.untracked {
-                        post(
-                            &sender,
-                            Message::Log(format!(
-                                "{} {}",
-                                tr("not imported by rangée:"),
-                                path.display()
-                            )),
-                        );
-                    }
-                    // The master copies when each file was last verified.
-                    if let Err(error) = library.refresh_album(album) {
-                        post(&sender, Message::Log(error.to_string()));
-                    }
-                    if report.cancelled {
-                        cancelled = true;
-                        break;
-                    }
+            return;
+        }
+    };
+    let (mut intact, mut skipped, mut problems, mut untracked) = (0, 0, 0, 0);
+    let mut cancelled = false;
+    for (index, album) in albums.iter().enumerate() {
+        let album_dir = library.album_dir(album);
+        let fraction = index as f64 / albums.len() as f64;
+        let result = verify_album(
+            &album_dir,
+            skip_verified_since.as_deref(),
+            cancel,
+            &mut |path| {
+                post(
+                    sender,
+                    Message::Progress {
+                        task,
+                        fraction,
+                        text: path.display().to_string(),
+                    },
+                );
+            },
+        );
+        match result {
+            Ok(report) => {
+                intact += report.intact;
+                skipped += report.skipped;
+                problems += report.problems.len();
+                untracked += report.untracked.len();
+                for (path, problem) in &report.problems {
+                    let what = match problem {
+                        Problem::Missing => tr("MISSING:"),
+                        Problem::ChecksumMismatch => tr("CORRUPTED (content changed):"),
+                        Problem::DeviceReadError(_) => {
+                            tr("CORRUPTED (the drive or the file system refused to read it):")
+                        }
+                        Problem::Unreadable(_) => tr("UNREADABLE:"),
+                    };
+                    post(sender, Message::Log(format!("{what} {}", path.display())));
                 }
-                Err(error) => {
-                    problems += 1;
+                for path in &report.untracked {
                     post(
-                        &sender,
+                        sender,
                         Message::Log(format!(
-                            "{} {}: {error}",
-                            tr("ALBUM NOT CHECKED:"),
-                            album_dir.display()
+                            "{} {}",
+                            tr("not imported by rangée:"),
+                            path.display()
                         )),
                     );
                 }
+                // The master copies when each file was last verified.
+                if let Err(error) = library.refresh_album(album) {
+                    post(sender, Message::Log(error.to_string()));
+                }
+                if report.cancelled {
+                    cancelled = true;
+                    break;
+                }
+            }
+            Err(error) => {
+                problems += 1;
+                post(
+                    sender,
+                    Message::Log(format!(
+                        "{} {}: {error}",
+                        tr("ALBUM NOT CHECKED:"),
+                        album_dir.display()
+                    )),
+                );
             }
         }
-        let state = if cancelled {
-            tr("Verification stopped")
-        } else {
-            tr("Verification finished")
-        };
-        finish(
-            &sender,
-            task,
-            format!(
-                "{state} — {intact} {}, {problems} {}, {skipped} {}, {untracked} {}",
-                tr("intact"),
-                tr("PROBLEMS (see the Log)"),
-                tr("already checked"),
-                tr("files not imported by rangée"),
-            ),
-            problems > 0,
-        );
-    });
+    }
+    let state = if cancelled {
+        tr("Verification stopped")
+    } else {
+        tr("Verification finished")
+    };
+    finish(
+        sender,
+        task,
+        format!(
+            "{state} — {intact} {}, {problems} {}, {skipped} {}, {untracked} {}",
+            tr("intact"),
+            tr("PROBLEMS (see the Log)"),
+            tr("already checked"),
+            tr("files not imported by rangée"),
+        ),
+        problems > 0,
+    );
 }
 
 #[cfg(test)]

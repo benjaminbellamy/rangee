@@ -44,16 +44,65 @@ impl KeptAlbums {
             && self.leaving.is_empty()
     }
 
+    /// Says of an album whether it is to be on the copy, `None` for as the
+    /// others; `there` when the copy holds something of it. One that is there
+    /// and is not to be leaves.
+    pub fn say(&mut self, album: Option<&str>, said: Option<bool>, there: bool) {
+        self.albums.say(album, said);
+        let name = album.map(str::to_string);
+        if there && !self.albums.wants(album) {
+            self.leaving.insert(name);
+        } else {
+            self.leaving.remove(&name);
+        }
+    }
+
+    /// Those of the albums `there`, on the copy, that would leave it were the
+    /// others no longer copied by default.
+    pub fn only_by_default(&self, there: &BTreeSet<Option<String>>) -> BTreeSet<Option<String>> {
+        let unsaid = |album: &&Option<String>| !self.albums.said.contains_key(*album);
+        let still = |album: &&Option<String>| !self.leaving.contains(*album);
+        there.iter().filter(unsaid).filter(still).cloned().collect()
+    }
+
+    /// Says whether the albums nothing is said of are to be on the copy,
+    /// which holds something of those `there`. When they are not to, these
+    /// are kept by saying so of each, or leave.
+    pub fn say_by_default(
+        &mut self,
+        by_default: bool,
+        there: &BTreeSet<Option<String>>,
+        keep: bool,
+    ) {
+        let concerned = self.only_by_default(there);
+        self.albums.by_default = by_default;
+        if by_default {
+            let said = &self.albums.said;
+            self.leaving.retain(|album| said.contains_key(album));
+        } else if keep {
+            let kept = concerned.into_iter().map(|album| (album, true));
+            self.albums.said.extend(kept);
+        } else {
+            self.leaving.extend(concerned);
+        }
+    }
+
     /// The choice written on the copy.
     pub fn read(root: &Path) -> Result<KeptAlbums> {
         let path = file(root);
-        let text = match fs::read_to_string(&path) {
-            Ok(text) => text,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                return Ok(KeptAlbums::new(Albums::all(), BTreeSet::new()));
+        match fs::read_to_string(&path) {
+            Ok(text) => {
+                KeptAlbums::from_text(&text).map_err(|value| Error::BadValue { path, value })
             }
-            Err(error) => return Err(Error::io(&path)(error)),
-        };
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                Ok(KeptAlbums::new(Albums::all(), BTreeSet::new()))
+            }
+            Err(error) => Err(Error::io(&path)(error)),
+        }
+    }
+
+    /// Fails with the line that is not one of a choice.
+    pub fn from_text(text: &str) -> std::result::Result<KeptAlbums, String> {
         let mut choice = KeptAlbums::default();
         for line in text.lines() {
             let (word, name) = match line.split_once(' ') {
@@ -69,18 +118,18 @@ impl KeptAlbums {
                     choice.leaving.insert(name.map(str::to_string));
                 }
                 // Guessing could fill the copy, or empty it.
-                _ => {
-                    return Err(Error::BadValue {
-                        path,
-                        value: line.to_string(),
-                    });
-                }
+                _ => return Err(line.to_string()),
             }
         }
         Ok(choice)
     }
 
     pub fn write(&self, root: &Path) -> Result<()> {
+        write_atomically(&file(root), &self.to_text())
+    }
+
+    /// As it is written, a line for each thing said.
+    pub fn to_text(&self) -> String {
         let mut text = String::new();
         for (word, on) in [("default", self.albums.by_default), ("wait", self.waiting)] {
             if on {
@@ -101,7 +150,19 @@ impl KeptAlbums {
                 None => format!("{days}\n"),
             });
         }
-        write_atomically(&file(root), &text)
+        text
+    }
+
+    /// Follows, on the copy at `root`, an album that was given another name.
+    /// A sync does it too, but only for an album the copy holds.
+    pub fn follow_rename(root: &Path, from: &str, to: &str) -> Result<()> {
+        let before = KeptAlbums::read(root)?;
+        let mut choice = before.clone();
+        choice.rename(from, to);
+        if choice != before {
+            choice.write(root)?;
+        }
+        Ok(())
     }
 
     /// Follows an album that was given another name.
@@ -169,6 +230,59 @@ mod tests {
         choice.albums.say(Some("Home"), None);
         choice.leaving.insert(album("Home"));
         assert!(!choice.is_whole());
+    }
+
+    #[test]
+    fn an_album_that_is_there_leaves_when_it_is_no_longer_to_be() {
+        let mut choice = KeptAlbums::new(Albums::all(), BTreeSet::new());
+        choice.say(Some("Away"), Some(false), false);
+        assert!(choice.leaving.is_empty());
+        choice.say(Some("Tour"), Some(false), true);
+        assert_eq!(choice.leaving, [album("Tour")].into());
+        choice.say(Some("Tour"), None, true);
+        assert!(choice.leaving.is_empty());
+        // As the others, which are not copied: it leaves too.
+        choice.albums.by_default = false;
+        choice.say(Some("Tour"), None, true);
+        assert_eq!(choice.leaving, [album("Tour")].into());
+    }
+
+    #[test]
+    fn the_albums_there_by_default_are_kept_or_leave_once_it_changes() {
+        let there = [album("Tour"), album("Home"), None].into();
+        let mut choice = KeptAlbums::new(Albums::all(), BTreeSet::new());
+        choice.say(Some("Home"), Some(true), true);
+        assert_eq!(choice.only_by_default(&there), [album("Tour"), None].into());
+
+        let mut kept = choice.clone();
+        kept.say_by_default(false, &there, true);
+        assert!(kept.leaving.is_empty());
+        assert!(kept.albums.wants(Some("Tour")) && kept.albums.wants(None));
+        assert!(!kept.albums.wants(Some("Later")));
+
+        choice.say_by_default(false, &there, false);
+        assert_eq!(choice.leaving, [album("Tour"), None].into());
+        // Asked again: they are leaving already.
+        assert!(choice.only_by_default(&there).is_empty());
+        // Changed back in time, but for one that was refused.
+        choice.say(Some("Home"), Some(false), true);
+        choice.say_by_default(true, &there, false);
+        assert_eq!(choice.leaving, [album("Home")].into());
+    }
+
+    #[test]
+    fn what_is_said_of_an_album_follows_its_new_name() {
+        let copy = a_copy();
+        KeptAlbums::follow_rename(copy.path(), "Tour", "On tour").unwrap();
+        assert!(!file(copy.path()).exists());
+        let mut choice = KeptAlbums::new(Albums::all(), BTreeSet::new());
+        choice.say(Some("Tour"), Some(false), true);
+        choice.write(copy.path()).unwrap();
+        KeptAlbums::follow_rename(copy.path(), "Tour", "On tour").unwrap();
+        let choice = KeptAlbums::read(copy.path()).unwrap();
+        assert_eq!(choice.albums.said_of(Some("On tour")), Some(false));
+        assert_eq!(choice.albums.said_of(Some("Tour")), None);
+        assert_eq!(choice.leaving, [album("On tour")].into());
     }
 
     #[test]

@@ -115,8 +115,8 @@ impl Standing {
         }
     }
 
-    /// The icon that shows it, and says it under the pointer.
-    pub fn picture(self) -> gtk::Widget {
+    /// The icon that shows it, and says `told` under the pointer.
+    pub fn picture(self, told: &str) -> gtk::Widget {
         let picture: gtk::Widget = if self == Standing::Ongoing {
             block_spinner(ICON_SIZE).upcast()
         } else {
@@ -127,7 +127,7 @@ impl Standing {
             picture.upcast()
         };
         picture.set_valign(gtk::Align::Center);
-        picture.set_tooltip_text(Some(&self.told()));
+        picture.set_tooltip_text(Some(told));
         picture
     }
 }

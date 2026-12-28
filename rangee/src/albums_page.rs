@@ -4,6 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::cmp::Ordering;
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use async_channel::Sender;
@@ -17,6 +18,7 @@ use rangee_core::tally::AlbumSum;
 
 use crate::backup_status::{self, Standing, Underway};
 use crate::cost;
+use crate::local_copies::{self, Copies, LocalCopy};
 use crate::message::{Message, post};
 use crate::online_backup::called;
 use crate::place::Place;
@@ -51,8 +53,45 @@ impl AlbumRow {
     }
 }
 
-/// The three choices there are for an album, the first one telling what it
-/// comes to.
+/// The albums of the active drive, and its copies.
+#[derive(Debug)]
+pub struct Summed {
+    pub albums: Vec<AlbumRow>,
+    pub copies: Vec<LocalCopy>,
+    /// Whether the active drive leaves some albums out: those of its copies
+    /// are then not to be chosen from here.
+    pub partial: bool,
+}
+
+/// Where an album can go besides the active drive.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Keeper {
+    /// By its number.
+    Storage(u32),
+    /// By its place.
+    Copy(PathBuf),
+}
+
+impl Keeper {
+    /// What tells that an album goes there or not.
+    pub fn told(&self, album: Option<String>, said: Option<bool>) -> Message {
+        match self {
+            Keeper::Storage(storage) => Message::AlbumBackup {
+                storage: *storage,
+                album,
+                send: said,
+            },
+            Keeper::Copy(copy) => Message::AlbumCopy {
+                copy: copy.clone(),
+                album,
+                said,
+            },
+        }
+    }
+}
+
+/// The three choices there are for an album on a storage, the first one
+/// telling what it comes to.
 pub fn choices(sends: &Albums) -> [String; 3] {
     [
         if sends.by_default {
@@ -65,6 +104,19 @@ pub fn choices(sends: &Albums) -> [String; 3] {
     ]
 }
 
+/// The same for a copy.
+pub fn copy_choices(copied: &Albums) -> [String; 3] {
+    [
+        if copied.by_default {
+            tr("Default (copy)")
+        } else {
+            tr("Default (do not copy)")
+        },
+        tr("Copy"),
+        tr("Do not copy"),
+    ]
+}
+
 /// What each of [`choices`] says of an album.
 pub const SAID: [Option<bool>; 3] = [None, Some(true), Some(false)];
 
@@ -72,21 +124,38 @@ fn at(said: Option<bool>) -> u32 {
     SAID.iter().position(|one| *one == said).unwrap_or(0) as u32
 }
 
-fn choice_list() -> gtk::DropDown {
+fn choice_list(tooltip: &str) -> gtk::DropDown {
     let list = gtk::DropDown::from_strings(&[]);
     list.set_halign(gtk::Align::Start);
     list.set_valign(gtk::Align::Center);
-    list.set_tooltip_text(Some(&tr(
-        "Whether this album goes to this storage. An album goes whole or not at all",
-    )));
+    list.set_tooltip_text(Some(tooltip));
     list
 }
 
-fn show_choice(list: &gtk::DropDown, sends: &Albums, said: Option<bool>) {
-    let names = choices(sends);
+fn about_storage() -> String {
+    tr("Whether this album goes to this storage. An album goes whole or not at all")
+}
+
+fn about_copy() -> String {
+    tr(
+        "Whether this album is on this copy. The next sync does it: “Do not copy” deletes the album from this copy",
+    )
+}
+
+fn show_choice(list: &gtk::DropDown, names: [String; 3], said: Option<bool>) {
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
     list.set_model(Some(&gtk::StringList::new(&names)));
     list.set_selected(at(said));
+}
+
+/// The title of what is about a storage.
+pub fn storage_title(storage: &Storage) -> String {
+    format!("{} {}", tr("Backup:"), called(storage))
+}
+
+/// The title of what is about a copy.
+pub fn copy_title(copy: &LocalCopy) -> String {
+    format!("{} {}", tr("Copy:"), copy.called())
 }
 
 /// The name of a storage and, under it, the list that says whether an album
@@ -97,14 +166,41 @@ pub fn backup_choice(
     said: Option<bool>,
     chosen: impl Fn(Option<bool>) + 'static,
 ) -> gtk::Box {
-    let list = choice_list();
-    show_choice(&list, &storage.sends, said);
+    let list = choice_list(&about_storage());
+    show_choice(&list, choices(&storage.sends), said);
+    titled_choice(&storage_title(storage), list, chosen)
+}
+
+/// The same for a copy, which cannot be chosen while it is away.
+pub fn copy_choice(
+    copy: &LocalCopy,
+    said: Option<bool>,
+    chosen: impl Fn(Option<bool>) + 'static,
+) -> gtk::Box {
+    let list = choice_list(&about_copy());
+    show_copy_choice(&list, copy, said);
+    titled_choice(&copy_title(copy), list, chosen)
+}
+
+fn show_copy_choice(list: &gtk::DropDown, copy: &LocalCopy, said: Option<bool>) {
+    if let Some(seen) = &copy.seen {
+        show_choice(list, copy_choices(&seen.choice.albums), said);
+    }
+    list.set_visible(copy.seen.is_some());
+    list.set_sensitive(copy.answers());
+}
+
+fn titled_choice(
+    title: &str,
+    list: gtk::DropDown,
+    chosen: impl Fn(Option<bool>) + 'static,
+) -> gtk::Box {
     list.connect_selected_notify(move |list| {
         if let Some(send) = SAID.get(list.selected() as usize) {
             chosen(*send);
         }
     });
-    let title = gtk::Label::new(Some(&format!("{} {}", tr("Backup:"), called(storage))));
+    let title = gtk::Label::new(Some(title));
     title.set_xalign(0.0);
     title.set_wrap(true);
     title.set_wrap_mode(gtk::pango::WrapMode::WordChar);
@@ -151,6 +247,36 @@ fn small_line(text: &str) -> gtk::Label {
     line
 }
 
+/// The icon of a standing, that says `under_pointer`, then its words.
+fn standing_line(standing: Standing, under_pointer: &str, words: &str) -> gtk::Box {
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    line.append(&standing.picture(under_pointer));
+    line.append(&small_line(words));
+    line
+}
+
+/// How an album stands on a copy, and when that was seen if the copy is
+/// away.
+fn copy_lines(copy: &LocalCopy, copies: &Copies, album: Option<&str>, photos: usize) -> gtk::Box {
+    let lines = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    let Some(seen) = &copy.seen else {
+        lines.append(&small_line(&tr("Reading this copy…")));
+        return lines;
+    };
+    let standing = seen.standing(album, photos, copies.is_running(&copy.root));
+    lines.append(&standing_line(
+        standing,
+        &local_copies::icon_told(standing),
+        &seen.told(standing, album, photos),
+    ));
+    if !copy.connected {
+        let when = small_line(&tr("Away. As seen on {}").replace("{}", &seen.day));
+        when.set_tooltip_text(Some(&tr("Connect this copy to choose its albums")));
+        lines.append(&when);
+    }
+    lines
+}
+
 /// How the backup of an album stands on a storage, after its icon, and what
 /// it costs there.
 fn standing_lines(storage: &Storage, underway: &Underway, row: &AlbumRow) -> gtk::Box {
@@ -158,11 +284,12 @@ fn standing_lines(storage: &Storage, underway: &Underway, row: &AlbumRow) -> gtk
     let there = row.there(storage.id);
     let running = underway.running.borrow();
     let standing = backup_status::of_album(storage, running.as_ref(), album, photos, there);
-    let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    line.append(&standing.picture());
-    line.append(&small_line(&backup_told(standing, photos, there)));
     let lines = gtk::Box::new(gtk::Orientation::Vertical, 6);
-    lines.append(&line);
+    lines.append(&standing_line(
+        standing,
+        &standing.told(),
+        &backup_told(standing, photos, there),
+    ));
     // Of an album that does not go there: what it would cost.
     let (says, bytes) = match standing {
         Standing::Nothing => (tr("It would cost"), row.sum.bytes),
@@ -243,8 +370,11 @@ pub struct AlbumsPage {
     /// The storages, as they are now.
     storages: Rc<RefCell<Vec<Storage>>>,
     underway: Rc<Underway>,
-    /// The column of each storage, with what its title says.
-    backups: RefCell<Vec<(u32, String, gtk::ColumnViewColumn)>>,
+    copies: Rc<Copies>,
+    /// Told when the albums of the copies cannot be chosen from here.
+    partial: gtk::Label,
+    /// The column of each copy and storage, with what its title says.
+    keepers: RefCell<Vec<(Keeper, String, gtk::ColumnViewColumn)>>,
 }
 
 impl AlbumsPage {
@@ -252,16 +382,24 @@ impl AlbumsPage {
         sender: &Sender<Message>,
         storages: Rc<RefCell<Vec<Storage>>>,
         underway: Rc<Underway>,
+        copies: Rc<Copies>,
     ) -> AlbumsPage {
         let title = gtk::Label::new(Some(&tr("Albums")));
         title.set_xalign(0.0);
         title.add_css_class("title-1");
         let note = gtk::Label::new(Some(&tr(
-            "Click an album to open it. An album is backed up whole or not at all: never only some of its photos.",
+            "Click an album to open it. An album is copied, or backed up, whole or not at all: never only some of its photos.",
         )));
         note.set_xalign(0.0);
         note.set_wrap(true);
         note.add_css_class("dim-label");
+
+        let partial = gtk::Label::new(Some(&tr(
+            "The active working drive holds only some of the albums. To choose the albums of each copy, work on the drive that holds them all.",
+        )));
+        partial.set_xalign(0.0);
+        partial.set_wrap(true);
+        partial.set_visible(false);
 
         let rows = gio::ListStore::new::<glib::BoxedAnyObject>();
         let view = gtk::ColumnView::new(None::<gtk::NoSelection>);
@@ -334,6 +472,7 @@ impl AlbumsPage {
         root.set_margin_end(PAGE_MARGIN);
         root.append(&title);
         root.append(&note);
+        root.append(&partial);
         root.append(&scroller);
         AlbumsPage {
             root,
@@ -342,22 +481,29 @@ impl AlbumsPage {
             rows,
             storages,
             underway,
-            backups: RefCell::default(),
+            copies,
+            partial,
+            keepers: RefCell::default(),
         }
     }
 
-    /// Whether, and how, each album goes to a storage.
-    fn backup_column(&self, storage: u32, title: &str) -> gtk::ColumnViewColumn {
+    /// Whether, and how, each album goes to a storage or a copy.
+    fn keeper_column(&self, keeper: &Keeper, title: &str) -> gtk::ColumnViewColumn {
         let factory = gtk::SignalListItemFactory::new();
         // Set while a line is given another album: nobody chose anything.
         let filling = Rc::new(Cell::new(false));
         let (sender, being_filled) = (self.sender.clone(), filling.clone());
+        let to = keeper.clone();
         factory.connect_setup(move |_, item| {
             let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
                 return;
             };
-            let list = choice_list();
+            let list = choice_list(&match to {
+                Keeper::Storage(_) => about_storage(),
+                Keeper::Copy(_) => about_copy(),
+            });
             let (sender, filling, about) = (sender.clone(), being_filled.clone(), item.downgrade());
+            let to = to.clone();
             list.connect_selected_notify(move |list| {
                 if filling.get() {
                     return;
@@ -368,15 +514,7 @@ impl AlbumsPage {
                     .and_then(row_of)
                     .map(|row| row.sum.name.clone());
                 if let Some((album, send)) = album.zip(SAID.get(list.selected() as usize)) {
-                    let send = *send;
-                    post(
-                        &sender,
-                        Message::AlbumBackup {
-                            storage,
-                            album,
-                            send,
-                        },
-                    );
+                    post(&sender, to.told(album, *send));
                 }
             });
             let cell = gtk::Box::new(gtk::Orientation::Vertical, 6);
@@ -384,22 +522,37 @@ impl AlbumsPage {
             item.set_child(Some(&cell));
         });
         let (storages, underway) = (self.storages.clone(), self.underway.clone());
+        let (copies, of) = (self.copies.clone(), keeper.clone());
         factory.connect_bind(move |_, item| {
             if let Some(item) = item.downcast_ref::<gtk::ListItem>()
                 && let Some(cell) = item.child().and_downcast::<gtk::Box>()
                 && let Some(list) = cell.first_child().and_downcast::<gtk::DropDown>()
                 && let Some(object) = item.item()
                 && let Some(row) = row_of(&object)
-                && let Some(of) = storages.borrow().iter().find(|one| one.id == storage)
             {
                 let album = row.sum.name.as_deref();
                 filling.set(true);
-                show_choice(&list, &of.sends, of.sends.said_of(album));
+                let lines = match &of {
+                    Keeper::Storage(id) => {
+                        let storages = storages.borrow();
+                        storages.iter().find(|one| one.id == *id).map(|storage| {
+                            let sends = &storage.sends;
+                            show_choice(&list, choices(sends), sends.said_of(album));
+                            standing_lines(storage, &underway, &row)
+                        })
+                    }
+                    Keeper::Copy(root) => copies.find(root).map(|copy| {
+                        show_copy_choice(&list, &copy, copy.said_of(album));
+                        copy_lines(&copy, &copies, album, row.sum.photos)
+                    }),
+                };
                 filling.set(false);
                 if let Some(before) = list.next_sibling() {
                     cell.remove(&before);
                 }
-                cell.append(&standing_lines(of, &underway, &row));
+                if let Some(lines) = lines {
+                    cell.append(&lines);
+                }
             }
         });
         let column = gtk::ColumnViewColumn::new(Some(title), Some(factory));
@@ -407,15 +560,27 @@ impl AlbumsPage {
         column
     }
 
-    pub fn show(&self, albums: Vec<AlbumRow>) {
-        let wanted: Vec<(u32, String)> = self
-            .storages
-            .borrow()
-            .iter()
-            .filter(|storage| storage.takes_albums())
-            .map(|storage| (storage.id, format!("{} {}", tr("Backup:"), called(storage))))
-            .collect();
-        let shown = self.backups.borrow();
+    pub fn show(&self, albums: Vec<AlbumRow>, partial: bool) {
+        self.partial.set_visible(partial);
+        self.show_keepers();
+        let albums: Vec<glib::BoxedAnyObject> =
+            albums.into_iter().map(glib::BoxedAnyObject::new).collect();
+        self.rows.splice(0, self.rows.n_items(), &albums);
+    }
+
+    /// Gives a column to each copy and storage that is ticked. The copies come
+    /// before the storages.
+    fn show_keepers(&self) {
+        let mut wanted: Vec<(Keeper, String)> = Vec::new();
+        for copy in &self.copies.used() {
+            wanted.push((Keeper::Copy(copy.root.clone()), copy_title(copy)));
+        }
+        for storage in self.storages.borrow().iter() {
+            if storage.takes_albums() {
+                wanted.push((Keeper::Storage(storage.id), storage_title(storage)));
+            }
+        }
+        let shown = self.keepers.borrow();
         let same = shown.len() == wanted.len()
             && shown
                 .iter()
@@ -425,19 +590,16 @@ impl AlbumsPage {
         if !same {
             let columns: Vec<_> = wanted
                 .into_iter()
-                .map(|(id, title)| {
-                    let column = self.backup_column(id, &title);
+                .map(|(keeper, title)| {
+                    let column = self.keeper_column(&keeper, &title);
                     self.view.append_column(&column);
-                    (id, title, column)
+                    (keeper, title, column)
                 })
                 .collect();
-            for (_, _, column) in self.backups.replace(columns) {
+            for (_, _, column) in self.keepers.replace(columns) {
                 self.view.remove_column(&column);
             }
         }
-        let albums: Vec<glib::BoxedAnyObject> =
-            albums.into_iter().map(glib::BoxedAnyObject::new).collect();
-        self.rows.splice(0, self.rows.n_items(), &albums);
     }
 
     /// How much is paid for on each storage, by its number.
@@ -476,7 +638,36 @@ impl AlbumsPage {
         Some(standing_lines(storage, &self.underway, &row))
     }
 
-    /// Shows again how an album is backed up, once that was changed.
+    /// How an album stands on a copy, for the right panel.
+    pub fn standing_on_copy(&self, copy: &LocalCopy, album: &str) -> gtk::Box {
+        let objects = self.rows.iter::<glib::Object>().flatten();
+        let rows: Vec<glib::Object> = objects.collect();
+        let row = rows
+            .iter()
+            .filter_map(row_of)
+            .find(|row| row.sum.name.as_deref() == Some(album));
+        let photos = row.map_or(0, |row| row.sum.photos);
+        copy_lines(copy, &self.copies, Some(album), photos)
+    }
+
+    pub fn is_partial(&self) -> bool {
+        self.partial.get_visible()
+    }
+
+    /// Shows the copies again, once what is known of them changed.
+    pub fn show_copies_again(&self) {
+        self.show_keepers();
+        let rows: Vec<glib::Object> = self.rows.iter::<glib::Object>().flatten().collect();
+        let anew: Vec<glib::BoxedAnyObject> = rows
+            .iter()
+            .filter_map(row_of)
+            .map(|row| glib::BoxedAnyObject::new(row.clone()))
+            .collect();
+        self.rows.splice(0, self.rows.n_items(), &anew);
+    }
+
+    /// Shows again how an album is copied and backed up, once that was
+    /// changed.
     pub fn show_again(&self, album: Option<&str>) {
         let at = (0..self.rows.n_items()).find(|at| {
             let object = self.rows.item(*at);
@@ -512,6 +703,8 @@ mod tests {
 
     #[test]
     fn the_default_says_what_it_comes_to() {
+        assert!(copy_choices(&Albums::all())[0].contains("(copy)"));
+        assert!(copy_choices(&Albums::default())[0].contains("(do not copy)"));
         assert!(choices(&Albums::all())[0].contains("(back up)"));
         assert!(choices(&Albums::default())[0].contains("(do not back up)"));
         for (index, said) in SAID.into_iter().enumerate() {

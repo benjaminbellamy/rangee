@@ -374,7 +374,7 @@ pub(crate) fn read_copy(root: &Path) -> Result<Copy> {
 }
 
 /// Checks that the two drives are two copies of one library.
-fn check_copies(here: &Path, there: &Path) -> Result<()> {
+pub(crate) fn check_copies(here: &Path, there: &Path) -> Result<()> {
     let identity =
         |root: &Path| Identity::read(root)?.ok_or_else(|| Error::NoIdentity(root.to_path_buf()));
     let (ours, theirs) = (identity(here)?, identity(there)?);

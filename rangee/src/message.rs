@@ -8,7 +8,6 @@ use async_channel::Sender;
 use rangee_core::choose::ToHold;
 use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
-use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::metadata::Thumbnail;
 use rangee_core::other_library::{Emptying, OtherAlbum};
 use rangee_core::scan::SourceFile;
@@ -55,7 +54,8 @@ pub enum QueueAsk {
     /// To a place among the albums that wait, 0 being the first.
     Move(String, usize),
 }
-use crate::albums_page::AlbumRow;
+use crate::albums_page::Summed;
+use crate::local_copies::Seen;
 use crate::online_backup::Checked;
 use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::{Kinds, OpenWith, ShownQuality, Storage};
@@ -798,8 +798,32 @@ pub enum Message {
     /// The albums of the active drive at `root`, for their page.
     AlbumsSummed {
         root: PathBuf,
-        albums: Result<Vec<AlbumRow>, String>,
+        albums: Result<Summed, String>,
     },
+    /// A copy of the drive at `main` was read again.
+    CopySeen {
+        main: PathBuf,
+        copy: PathBuf,
+        seen: Result<Seen, String>,
+    },
+    /// The sync of a copy is over, whatever came of it.
+    CopyAtRest(PathBuf),
+    /// Whether an album is to be on a copy; `None` for as the others there.
+    /// Without a name, the photos filed by day.
+    AlbumCopy {
+        copy: PathBuf,
+        album: Option<String>,
+        said: Option<bool>,
+    },
+    /// The same, once it was agreed that it is deleted from there.
+    AlbumCopyAgreed {
+        copy: PathBuf,
+        album: Option<String>,
+        said: Option<bool>,
+    },
+    /// Nothing was changed of an album after all: what is chosen is to be
+    /// shown again.
+    AlbumAsBefore(Option<String>),
     ShowBackupSettings,
     /// Asks what to restore from a storage, and where to.
     Restore(u32),
@@ -986,25 +1010,38 @@ pub enum Message {
     KeptElsewhere(PathBuf),
     /// Asks which empty folder becomes a copy of the active working drive.
     MakeCopy,
-    /// An empty folder was picked for the copy: asks which albums it holds.
+    /// An empty folder was picked for the copy: asks what goes there.
     CopyFolderChosen(PathBuf),
-    /// Asks which albums a copy of the library holds.
-    ChooseAlbums(PathBuf),
-    /// What a copy can hold; `new` when it is still to be made.
+    /// What the copy to be made at `there` can hold.
     AlbumsToHold {
         here: PathBuf,
         there: PathBuf,
-        new: bool,
         result: Result<ToHold, String>,
     },
-    /// The albums a copy holds were chosen, and what leaves it agreed to:
-    /// makes the copy if it is new, then syncs.
-    AlbumsChosen {
+    /// Makes the copy, and fills it with `everything`; else the albums are to
+    /// be chosen first.
+    CopyAgreed {
         here: PathBuf,
         there: PathBuf,
-        new: bool,
-        chosen: KeptAlbums,
+        everything: bool,
     },
+    /// The settings of a copy are to be shown, on their page or from anywhere.
+    EditCopy(PathBuf),
+    ShowCopy(PathBuf),
+    /// Whether a copy is synced with the others, and shown with the albums.
+    CopyTicked(PathBuf, bool),
+    /// Whether the albums nothing is said of are to be on a copy.
+    CopyByDefault(PathBuf, bool),
+    /// The same, once it is known whether those it holds are kept.
+    CopyByDefaultAgreed {
+        copy: PathBuf,
+        by_default: bool,
+        keep: bool,
+    },
+    /// The settings of the copies are to be shown as they are.
+    CopiesAsBefore,
+    /// Syncs every copy that is ticked and connected, one after the other.
+    SyncCopies,
     /// Tells what was to leave a copy and stays there, with why.
     StaysOnCopy {
         copy: PathBuf,
@@ -1012,7 +1049,11 @@ pub enum Message {
     },
     /// Syncs the active working drive with another copy of its library.
     SyncCopy(PathBuf),
-    /// The same, then works on that copy.
+    /// Reads every photo of a copy again.
+    CheckCopy(PathBuf),
+    /// That is over, whatever was found.
+    CopyChecked(PathBuf),
+    /// Syncs with a copy, then works on that copy.
     SyncThenSwitch(PathBuf),
     /// Works on another drive, whatever differs from the one worked on.
     SwitchNow(PathBuf),

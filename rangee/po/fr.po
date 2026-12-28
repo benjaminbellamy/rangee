@@ -143,17 +143,32 @@ msgstr "Souvenirs"
 msgid "No message"
 msgstr "Aucun message"
 
-msgid "Remove all"
-msgstr "Tout retirer"
+msgid "Mark all as read"
+msgstr "Tout marquer comme lu"
 
-msgid "Remove all the messages of this list"
-msgstr "Retirer tous les messages de cette liste"
+msgid "Mark all the messages of this list as read"
+msgstr "Marquer tous les messages de cette liste comme lus"
+
+msgid "Delete all"
+msgstr "Tout supprimer"
+
+msgid "Delete all the messages of this list"
+msgstr "Supprimer tous les messages de cette liste"
+
+msgid "Mark as read"
+msgstr "Marquer comme lu"
+
+msgid "Delete"
+msgstr "Supprimer"
 
 msgid "Messages"
 msgstr "Messages"
 
-msgid "Remove this message"
-msgstr "Retirer ce message"
+msgid "Delete this message"
+msgstr "Supprimer ce message"
+
+msgid "Mark this message as read"
+msgstr "Marquer ce message comme lu"
 
 msgid "Open the Log, where the details are"
 msgstr "Ouvrir le Journal, où sont les détails"
@@ -3206,8 +3221,8 @@ msgstr "Une copie ou une sauvegarde est en retard après"
 msgid "Show problems and long tasks on the desktop too"
 msgstr "Montrer aussi les problèmes et les longues tâches sur le bureau"
 
-msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
-msgstr "Les messages sont dans la cloche en haut à droite de la fenêtre. Un rappel disparaît de lui-même une fois la sauvegarde ou la synchronisation faite ; retiré avant, il revient après la même durée."
+msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
+msgstr "Les messages sont dans la cloche en haut à droite de la fenêtre. Un rappel disparaît de lui-même une fois la sauvegarde ou la synchronisation faite ; supprimé avant, il revient après la même durée."
 
 msgid "Reset"
 msgstr "Réinitialisation"

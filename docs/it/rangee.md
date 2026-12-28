@@ -633,8 +633,9 @@ Se si esce mentre un lavoro è in corso, rangée prima chiede:
 ## Messaggi
 
 La campana, in alto a destra nella finestra subito a sinistra del menù,
-conserva ciò che serve sapere. Un punto su di essa dice che c'è qualcosa di
-nuovo. Un clic sulla campana, o Ctrl+M, apre l'elenco, raggruppato per tipo:
+conserva ciò che serve sapere. Un punto su di essa dice che c'è un messaggio
+non letto. Un clic sulla campana, o Ctrl+M, apre l'elenco, raggruppato per
+tipo:
 
 - **Problemi**: un'attività non è riuscita, o ci sono file da guardare.
   Viene detto anche quando l'attività era breve.
@@ -648,10 +649,13 @@ nuovo. Un clic sulla campana, o Ctrl+M, apre l'elenco, raggruppato per tipo:
   quello del giorno prima.
 
 Un clic su un problema apre il Registro; un clic su un altro messaggio apre
-la pagina di cui parla. La croce rimuove un messaggio, e **Rimuovi tutti**
-svuota l'elenco. I messaggi restano finché non vengono rimossi, anche se nel
-frattempo rangée è stato chiuso. Sono conservati su questo computer, non
-sulle unità. Un'attività interrotta a mano non dà messaggi.
+la pagina di cui parla. Un messaggio conta come nuovo finché non viene
+aperto o segnato come letto. I due pulsanti accanto a un messaggio lo
+segnano come letto e lo eliminano; **Segna tutti come letti** e **Elimina
+tutti** lo fanno per tutto l'elenco. Una notifica della scrivania ha gli
+stessi due pulsanti. I messaggi restano finché non vengono eliminati, anche
+se nel frattempo rangée è stato chiuso. Sono conservati su questo computer,
+non sulle unità. Un'attività interrotta a mano non dà messaggi.
 
 ### I promemoria
 

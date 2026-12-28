@@ -650,8 +650,8 @@ Quitter pendant qu’un travail tourne pose d’abord la question :
 ## Messages
 
 La cloche, en haut à droite de la fenêtre juste à gauche du menu, garde ce
-qu’il faut savoir. Un point sur elle dit qu’il y a du nouveau. Un clic
-dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
+qu’il faut savoir. Un point sur elle dit qu’il y a un message non lu. Un
+clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
 
 - **Problèmes** : une tâche a échoué, ou des fichiers sont à regarder. C’est
   dit même quand la tâche était courte.
@@ -665,10 +665,13 @@ dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
   place de celui de la veille.
 
 Un clic sur un problème ouvre le Journal ; un clic sur un autre message
-ouvre la page dont il parle. La croix retire un message, et **Tout retirer**
-vide la liste. Les messages restent jusqu’à ce que vous les retiriez, même
-si rangée a été fermé entre-temps. Ils sont gardés sur cet ordinateur, pas
-sur vos disques. Une tâche que vous arrêtez vous-même ne donne pas de
+ouvre la page dont il parle. Un message reste nouveau jusqu’à ce que vous
+l’ouvriez ou le marquiez comme lu. Les deux boutons à côté d’un message le
+marquent comme lu et le suppriment ; **Tout marquer comme lu** et **Tout
+supprimer** le font pour toute la liste. Une notification du bureau a les
+deux mêmes boutons. Les messages restent jusqu’à ce que vous les supprimiez,
+même si rangée a été fermé entre-temps. Ils sont gardés sur cet ordinateur,
+pas sur vos disques. Une tâche que vous arrêtez vous-même ne donne pas de
 message.
 
 ### Les rappels

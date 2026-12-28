@@ -143,17 +143,32 @@ msgstr "Rückblicke"
 msgid "No message"
 msgstr "Keine Mitteilung"
 
-msgid "Remove all"
-msgstr "Alle entfernen"
+msgid "Mark all as read"
+msgstr "Alle als gelesen markieren"
 
-msgid "Remove all the messages of this list"
-msgstr "Alle Mitteilungen aus dieser Liste entfernen"
+msgid "Mark all the messages of this list as read"
+msgstr "Alle Mitteilungen dieser Liste als gelesen markieren"
+
+msgid "Delete all"
+msgstr "Alle löschen"
+
+msgid "Delete all the messages of this list"
+msgstr "Alle Mitteilungen dieser Liste löschen"
+
+msgid "Mark as read"
+msgstr "Als gelesen markieren"
+
+msgid "Delete"
+msgstr "Löschen"
 
 msgid "Messages"
 msgstr "Mitteilungen"
 
-msgid "Remove this message"
-msgstr "Diese Mitteilung entfernen"
+msgid "Delete this message"
+msgstr "Diese Mitteilung löschen"
+
+msgid "Mark this message as read"
+msgstr "Diese Mitteilung als gelesen markieren"
 
 msgid "Open the Log, where the details are"
 msgstr "Das Protokoll mit den Einzelheiten öffnen"
@@ -3206,8 +3221,8 @@ msgstr "Eine Kopie oder Sicherung ist überfällig nach"
 msgid "Show problems and long tasks on the desktop too"
 msgstr "Probleme und lange Aufgaben auch auf dem Desktop zeigen"
 
-msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
-msgstr "Mitteilungen stehen in der Glocke oben rechts im Fenster. Eine Erinnerung verschwindet von selbst, sobald die Sicherung oder Synchronisierung erledigt ist; vorher entfernt, kommt sie nach derselben Zeit wieder."
+msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
+msgstr "Mitteilungen stehen in der Glocke oben rechts im Fenster. Eine Erinnerung verschwindet von selbst, sobald die Sicherung oder Synchronisierung erledigt ist; vorher gelöscht, kommt sie nach derselben Zeit wieder."
 
 msgid "Reset"
 msgstr "Zurücksetzen"

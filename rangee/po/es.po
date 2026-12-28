@@ -143,17 +143,32 @@ msgstr "Recuerdos"
 msgid "No message"
 msgstr "Ningún mensaje"
 
-msgid "Remove all"
-msgstr "Quitar todos"
+msgid "Mark all as read"
+msgstr "Marcar todos como leídos"
 
-msgid "Remove all the messages of this list"
-msgstr "Quitar todos los mensajes de esta lista"
+msgid "Mark all the messages of this list as read"
+msgstr "Marcar como leídos todos los mensajes de esta lista"
+
+msgid "Delete all"
+msgstr "Eliminar todos"
+
+msgid "Delete all the messages of this list"
+msgstr "Eliminar todos los mensajes de esta lista"
+
+msgid "Mark as read"
+msgstr "Marcar como leído"
+
+msgid "Delete"
+msgstr "Eliminar"
 
 msgid "Messages"
 msgstr "Mensajes"
 
-msgid "Remove this message"
-msgstr "Quitar este mensaje"
+msgid "Delete this message"
+msgstr "Eliminar este mensaje"
+
+msgid "Mark this message as read"
+msgstr "Marcar este mensaje como leído"
 
 msgid "Open the Log, where the details are"
 msgstr "Abrir el Registro, donde están los detalles"
@@ -3206,8 +3221,8 @@ msgstr "Una copia o copia de seguridad está atrasada después de"
 msgid "Show problems and long tasks on the desktop too"
 msgstr "Mostrar también en el escritorio los problemas y las tareas largas"
 
-msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
-msgstr "Los mensajes están en la campana, arriba a la derecha de la ventana. Un recordatorio desaparece solo cuando se ha hecho la copia de seguridad o la sincronización; si lo quitas antes, vuelve pasado el mismo tiempo."
+msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
+msgstr "Los mensajes están en la campana, arriba a la derecha de la ventana. Un recordatorio desaparece solo cuando se ha hecho la copia de seguridad o la sincronización; si lo eliminas antes, vuelve pasado el mismo tiempo."
 
 msgid "Reset"
 msgstr "Restablecer"

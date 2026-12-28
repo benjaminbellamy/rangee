@@ -28,8 +28,11 @@ pub const KEY: &str = "<Control>m";
 /// A task that took no longer was most likely watched to its end.
 const LONG: Duration = Duration::from_secs(60);
 
-/// The action of the application that opens a message, by its number.
+/// The actions of the application that a notification of the desktop asks for,
+/// each about a message told by its number.
 const OPEN: &str = "open-message";
+const READ: &str = "read-message";
+const DELETE: &str = "delete-message";
 
 const WHEN: &str = "%Y-%m-%d %H:%M";
 
@@ -213,6 +216,13 @@ fn remember(
     }
 }
 
+/// Marks the message of this number as read, or all of them without one.
+fn mark_read(list: &mut [(u64, Told)], id: Option<u64>) {
+    for (known, told) in list {
+        told.seen |= id.is_none_or(|id| id == *known);
+    }
+}
+
 fn to_text(list: &[Told]) -> String {
     let list = list
         .iter()
@@ -299,6 +309,7 @@ pub struct Bell {
     dot: gtk::Box,
     popover: gtk::Popover,
     list: gtk::ListBox,
+    read_all: gtk::Button,
     remove_all: gtk::Button,
     path: PathBuf,
     reminders_path: PathBuf,
@@ -317,15 +328,24 @@ pub struct Bell {
 
 impl Bell {
     pub fn new(app: &gio::Application, sender: &Sender<Message>) -> Bell {
-        // What a click on a notification of the desktop does.
-        let open = gio::SimpleAction::new(OPEN, Some(glib::VariantTy::UINT64));
-        let to = sender.clone();
-        open.connect_activate(move |_, id| {
-            if let Some(id) = id.and_then(|id| id.get()) {
-                post(&to, Message::OpenNotified(id));
-            }
-        });
-        app.add_action(&open);
+        // What a notification of the desktop and its buttons do.
+        for name in [OPEN, READ, DELETE] {
+            let action = gio::SimpleAction::new(name, Some(glib::VariantTy::UINT64));
+            let to = sender.clone();
+            action.connect_activate(move |_, id| {
+                if let Some(id) = id.and_then(|id| id.get()) {
+                    post(
+                        &to,
+                        match name {
+                            READ => Message::ReadTold(id),
+                            DELETE => Message::RemoveTold(id),
+                            _ => Message::OpenNotified(id),
+                        },
+                    );
+                }
+            });
+            app.add_action(&action);
+        }
 
         let dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         dot.add_css_class("bell-dot");
@@ -375,15 +395,22 @@ impl Bell {
         // It would cover the crosses.
         scroller.set_overlay_scrolling(false);
 
-        let remove_all = gtk::Button::with_label(&tr("Remove all"));
-        remove_all.set_tooltip_text(Some(&tr("Remove all the messages of this list")));
-        remove_all.set_halign(gtk::Align::End);
+        let read_all = gtk::Button::with_label(&tr("Mark all as read"));
+        read_all.set_tooltip_text(Some(&tr("Mark all the messages of this list as read")));
+        let to = sender.clone();
+        read_all.connect_clicked(move |_| post(&to, Message::ReadAllTold));
+        let remove_all = gtk::Button::with_label(&tr("Delete all"));
+        remove_all.set_tooltip_text(Some(&tr("Delete all the messages of this list")));
         let to = sender.clone();
         remove_all.connect_clicked(move |_| post(&to, Message::RemoveAllTold));
 
         let inside = gtk::Box::new(gtk::Orientation::Vertical, 6);
         inside.append(&scroller);
-        inside.append(&remove_all);
+        let of_all = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        of_all.set_halign(gtk::Align::End);
+        of_all.append(&read_all);
+        of_all.append(&remove_all);
+        inside.append(&of_all);
         let popover = gtk::Popover::new();
         popover.set_child(Some(&inside));
         let to = sender.clone();
@@ -411,6 +438,7 @@ impl Bell {
             dot,
             popover,
             list,
+            read_all,
             remove_all,
             path: folder.join("messages"),
             reminders_path: folder.join("reminders"),
@@ -460,7 +488,7 @@ impl Bell {
 
     fn changed(&self) -> io::Result<()> {
         if self.popover.is_visible() {
-            return self.opened();
+            self.fill();
         }
         self.show_count();
         self.save()
@@ -497,6 +525,13 @@ impl Bell {
                 &format!("app.{OPEN}"),
                 Some(&id.to_variant()),
             );
+            for (words, action) in [(tr("Mark as read"), READ), (tr("Delete"), DELETE)] {
+                notification.add_button_with_target_value(
+                    &words,
+                    &format!("app.{action}"),
+                    Some(&id.to_variant()),
+                );
+            }
             self.app
                 .send_notification(Some(&notified_as(id)), &notification);
             self.on_desktop.borrow_mut().push(id);
@@ -530,21 +565,14 @@ impl Bell {
         told.iter().position(|(known, _)| *known == id)
     }
 
-    /// The message at this place was opened from the desktop: it is seen.
-    pub fn saw(&self, place: usize) -> io::Result<()> {
-        if let Some((_, told)) = self.told.borrow_mut().get_mut(place) {
-            told.seen = true;
+    /// Marks the message of this number as read, or all of them without one.
+    pub fn read(&self, id: Option<u64>) -> io::Result<()> {
+        mark_read(&mut self.told.borrow_mut(), id);
+        match id {
+            // The others stay where they are under the pointer.
+            Some(id) if self.popover.is_visible() => self.fill_again(id),
+            _ => self.fill(),
         }
-        self.show_count();
-        self.save()
-    }
-
-    /// The list is on the screen: all it holds is seen.
-    pub fn opened(&self) -> io::Result<()> {
-        for (_, told) in self.told.borrow_mut().iter_mut() {
-            told.seen = true;
-        }
-        self.fill();
         self.show_count();
         self.save()
     }
@@ -559,11 +587,11 @@ impl Bell {
 
     /// The message at this place of the list, and whether it is from before rangée was
     /// opened. The list has done its job: it closes.
-    pub fn chosen(&self, place: usize) -> Option<(Told, bool)> {
+    pub fn chosen(&self, place: usize) -> Option<(u64, Told, bool)> {
         self.button.popdown();
         let told = self.told.borrow();
         let (id, told) = told.get(place)?;
-        Some((told.clone(), *id < self.earlier.get()))
+        Some((*id, told.clone(), *id < self.earlier.get()))
     }
 
     pub fn remove(&self, id: u64) -> io::Result<()> {
@@ -597,8 +625,10 @@ impl Bell {
     fn show_count(&self) {
         self.tidy_desktop();
         let told = self.told.borrow();
-        self.dot
-            .set_visible(told.iter().any(|(_, told)| !told.seen));
+        let new = told.iter().any(|(_, told)| !told.seen);
+        self.dot.set_visible(new);
+        self.read_all.set_sensitive(new);
+        self.read_all.set_visible(!told.is_empty());
         self.remove_all.set_visible(!told.is_empty());
         let said = format!("{} — {}", tr("Messages"), count_said(told.len()));
         self.button
@@ -607,7 +637,21 @@ impl Bell {
             .update_property(&[gtk::accessible::Property::Label(&said)]);
     }
 
-    fn fill(&self) {
+    /// Shows the message of this number as it is now.
+    fn fill_again(&self, id: u64) {
+        let Some(place) = self.place_of(id) else {
+            return;
+        };
+        if let Some(row) = self.list.row_at_index(place as i32) {
+            self.list.remove(&row);
+        }
+        let now = chrono::Local::now().naive_local();
+        let line = self.line(id, &self.told.borrow()[place].1, now);
+        self.list.insert(&line, place as i32);
+    }
+
+    /// Writes the whole list, as it opens or when much of it changed.
+    pub fn fill(&self) {
         self.empty();
         let now = chrono::Local::now().naive_local();
         for (id, told) in self.told.borrow().iter() {
@@ -626,7 +670,8 @@ impl Bell {
         };
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
         words.set_hexpand(true);
-        words.append(&label(&told.title, "heading"));
+        let title = label(&told.title, if told.seen { "body" } else { "heading" });
+        words.append(&title);
         if !told.text.is_empty() {
             words.append(&label(&told.text, "body"));
         }
@@ -641,7 +686,7 @@ impl Bell {
             icon.add_css_class("warning");
         }
         let cross = gtk::Button::from_icon_name("window-close-symbolic");
-        cross.set_tooltip_text(Some(&tr("Remove this message")));
+        cross.set_tooltip_text(Some(&tr("Delete this message")));
         cross.add_css_class("flat");
         cross.add_css_class("circular");
         cross.set_valign(gtk::Align::Start);
@@ -653,6 +698,16 @@ impl Bell {
         inside.set_margin_bottom(8);
         inside.append(&icon);
         inside.append(&words);
+        if !told.seen {
+            let read = gtk::Button::from_icon_name("mail-read-symbolic");
+            read.set_tooltip_text(Some(&tr("Mark this message as read")));
+            read.add_css_class("flat");
+            read.add_css_class("circular");
+            read.set_valign(gtk::Align::Start);
+            let to = self.sender.clone();
+            read.connect_clicked(move |_| post(&to, Message::ReadTold(id)));
+            inside.append(&read);
+        }
         inside.append(&cross);
         let row = gtk::ListBoxRow::new();
         // Read again to know where a nature begins.
@@ -720,6 +775,23 @@ mod tests {
         assert!(update(&mut list, of(late("3 photos")), &next));
         assert!(update(&mut list, Vec::new(), &next));
         assert_eq!(list.len(), 1);
+    }
+
+    #[test]
+    fn a_message_is_new_until_it_is_marked_as_read() {
+        let mut list: Vec<(u64, Told)> = (0..3)
+            .map(|id| (id, told(Kind::Done, "Import", at(27, 9))))
+            .collect();
+        let new = |list: &[(u64, Told)]| -> Vec<u64> {
+            let new = list.iter().filter(|(_, told)| !told.seen);
+            new.map(|(id, _)| *id).collect()
+        };
+        mark_read(&mut list, Some(1));
+        assert_eq!(new(&list), [0, 2]);
+        mark_read(&mut list, Some(7));
+        assert_eq!(new(&list), [0, 2]);
+        mark_read(&mut list, None);
+        assert!(new(&list).is_empty());
     }
 
     #[test]

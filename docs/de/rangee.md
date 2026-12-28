@@ -659,8 +659,9 @@ Wenn Sie beenden, während ein Vorgang läuft, fragt rangée zuerst:
 ## Mitteilungen
 
 Die Glocke, oben rechts im Fenster direkt links vom Menü, bewahrt auf, was
-Sie wissen sollten. Ein Punkt an ihr sagt, dass es etwas Neues gibt. Ein
-Klick darauf, oder Strg+M, öffnet die Liste, nach Art geordnet:
+Sie wissen sollten. Ein Punkt an ihr sagt, dass es eine ungelesene
+Mitteilung gibt. Ein Klick darauf, oder Strg+M, öffnet die Liste, nach Art
+geordnet:
 
 - **Probleme**: Eine Aufgabe ist gescheitert, oder Dateien sind anzusehen.
   Das wird auch bei einer kurzen Aufgabe mitgeteilt.
@@ -675,11 +676,14 @@ Klick darauf, oder Strg+M, öffnet die Liste, nach Art geordnet:
   die vom Vortag ersetzt.
 
 Ein Klick auf ein Problem öffnet das Protokoll; ein Klick auf eine andere
-Mitteilung öffnet die Seite, um die es geht. Das Kreuz entfernt eine
-Mitteilung, und **Alle entfernen** leert die Liste. Mitteilungen bleiben,
-bis Sie sie entfernen, auch wenn rangée inzwischen geschlossen war. Sie
-liegen auf diesem Rechner, nicht auf Ihren Laufwerken. Eine Aufgabe, die Sie
-selbst anhalten, ergibt keine Mitteilung.
+Mitteilung öffnet die Seite, um die es geht. Eine Mitteilung gilt als neu,
+bis Sie sie öffnen oder als gelesen markieren. Die beiden Knöpfe neben einer
+Mitteilung markieren sie als gelesen und löschen sie; **Alle als gelesen
+markieren** und **Alle löschen** tun das für die ganze Liste. Eine
+Benachrichtigung auf dem Desktop hat dieselben beiden Knöpfe. Mitteilungen
+bleiben, bis Sie sie löschen, auch wenn rangée inzwischen geschlossen war.
+Sie liegen auf diesem Rechner, nicht auf Ihren Laufwerken. Eine Aufgabe, die
+Sie selbst anhalten, ergibt keine Mitteilung.
 
 ### Erinnerungen
 

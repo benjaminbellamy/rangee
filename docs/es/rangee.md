@@ -634,8 +634,8 @@ Al salir mientras hay un trabajo en curso, rangée pregunta primero:
 ## Mensajes
 
 La campana, arriba a la derecha de la ventana, justo a la izquierda del
-menú, guarda lo que conviene saber. Un punto en ella dice que hay algo
-nuevo. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
+menú, guarda lo que conviene saber. Un punto en ella dice que hay un mensaje
+sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
 
 - **Problemas**: una tarea ha fallado, o hay archivos que mirar. Se avisa
   aunque la tarea fuera corta.
@@ -650,10 +650,13 @@ nuevo. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
   del día anterior.
 
 Un clic en un problema abre el Registro; un clic en otro mensaje abre la
-página de la que habla. La cruz quita un mensaje, y **Quitar todos** vacía
-la lista. Los mensajes se quedan hasta que los quitas, aunque rangée se haya
-cerrado entretanto. Se guardan en este ordenador, no en tus unidades. Una
-tarea que detienes tú no da ningún mensaje.
+página de la que habla. Un mensaje cuenta como nuevo hasta que lo abres o lo
+marcas como leído. Los dos botones junto a un mensaje lo marcan como leído y
+lo eliminan; **Marcar todos como leídos** y **Eliminar todos** lo hacen con
+toda la lista. Una notificación del escritorio tiene los mismos dos botones.
+Los mensajes se quedan hasta que los eliminas, aunque rangée se haya cerrado
+entretanto. Se guardan en este ordenador, no en tus unidades. Una tarea que
+detienes tú no da ningún mensaje.
 
 ### Los recordatorios
 

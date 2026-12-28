@@ -644,8 +644,8 @@ Als u afsluit terwijl een taak loopt, vraagt rangée eerst:
 ## Berichten
 
 De bel, rechtsboven in het venster net links van het menu, bewaart wat u
-moet weten. Een stip erop zegt dat er iets nieuws is. Een klik erop, of
-Ctrl+M, opent de lijst, gegroepeerd naar soort:
+moet weten. Een stip erop zegt dat er een ongelezen bericht is. Een klik
+erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
 
 - **Problemen**: een taak is mislukt, of er zijn bestanden om te bekijken.
   Dat wordt ook bij een korte taak gemeld.
@@ -659,8 +659,11 @@ Ctrl+M, opent de lijst, gegroepeerd naar soort:
   dat van de vorige dag vervangt.
 
 Een klik op een probleem opent het Logboek; een klik op een ander bericht
-opent de pagina waar het over gaat. Het kruisje verwijdert één bericht, en
-**Alles verwijderen** maakt de lijst leeg. Berichten blijven tot u ze
+opent de pagina waar het over gaat. Een bericht geldt als nieuw tot u het
+opent of als gelezen markeert. De twee knoppen naast een bericht markeren
+het als gelezen en verwijderen het; **Alles als gelezen markeren** en
+**Alles verwijderen** doen dat voor de hele lijst. Een melding op het
+bureaublad heeft dezelfde twee knoppen. Berichten blijven tot u ze
 verwijdert, ook als rangée intussen gesloten was. Ze worden op deze computer
 bewaard, niet op uw schijven. Een taak die u zelf stopt, geeft geen bericht.
 

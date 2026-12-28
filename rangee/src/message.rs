@@ -146,7 +146,10 @@ pub enum Message {
     OpenTold(usize),
     /// A message was clicked on the desktop, told by its number.
     OpenNotified(u64),
-    /// The cross of a message was clicked, told by its number.
+    /// A message is to be marked as read, told by its number.
+    ReadTold(u64),
+    ReadAllTold,
+    /// A message is to be deleted, told by its number.
     RemoveTold(u64),
     RemoveAllTold,
     /// Opens the drawer on the named tab, or closes it if it shows that tab.

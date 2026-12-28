@@ -8492,7 +8492,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time.",
+            "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time.",
         )),
     );
 
@@ -10491,16 +10491,17 @@ impl Ui {
                 .sidebar_scroller
                 .set_visible(!self.sidebar_scroller.is_visible()),
             Message::ToggleBookmark => self.toggle_bookmark(),
-            Message::BellOpened => self.bell_kept(self.bell.opened()),
+            Message::BellOpened => self.bell.fill(),
             Message::ToggleBell => self.bell.toggle(),
             Message::OpenTold(place) => self.open_told(place),
             Message::OpenNotified(id) => {
                 self.window.present();
                 if let Some(place) = self.bell.place_of(id) {
-                    self.bell_kept(self.bell.saw(place));
                     self.open_told(place);
                 }
             }
+            Message::ReadTold(id) => self.bell_kept(self.bell.read(Some(id))),
+            Message::ReadAllTold => self.bell_kept(self.bell.read(None)),
             Message::RemoveTold(id) => self.bell_kept(self.bell.remove(id)),
             Message::RemoveAllTold => self.bell_kept(self.bell.remove_all()),
             Message::Drawer(tab) => {
@@ -13989,9 +13990,10 @@ impl Ui {
 
     /// Opens what a message of the bell is about.
     fn open_told(&self, place: usize) {
-        let Some((told, earlier)) = self.bell.chosen(place) else {
+        let Some((id, told, earlier)) = self.bell.chosen(place) else {
             return;
         };
+        self.bell_kept(self.bell.read(Some(id)));
         if told.kind == bell::Kind::Trouble {
             if earlier {
                 // The Log starts empty each time rangée is opened.

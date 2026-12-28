@@ -143,17 +143,32 @@ msgstr "Ricordi"
 msgid "No message"
 msgstr "Nessun messaggio"
 
-msgid "Remove all"
-msgstr "Rimuovi tutti"
+msgid "Mark all as read"
+msgstr "Segna tutti come letti"
 
-msgid "Remove all the messages of this list"
-msgstr "Rimuovi tutti i messaggi di questo elenco"
+msgid "Mark all the messages of this list as read"
+msgstr "Segna come letti tutti i messaggi di questo elenco"
+
+msgid "Delete all"
+msgstr "Elimina tutti"
+
+msgid "Delete all the messages of this list"
+msgstr "Elimina tutti i messaggi di questo elenco"
+
+msgid "Mark as read"
+msgstr "Segna come letto"
+
+msgid "Delete"
+msgstr "Elimina"
 
 msgid "Messages"
 msgstr "Messaggi"
 
-msgid "Remove this message"
-msgstr "Rimuovi questo messaggio"
+msgid "Delete this message"
+msgstr "Elimina questo messaggio"
+
+msgid "Mark this message as read"
+msgstr "Segna questo messaggio come letto"
 
 msgid "Open the Log, where the details are"
 msgstr "Apri il Registro, dove sono i dettagli"
@@ -3206,8 +3221,8 @@ msgstr "Una copia o un backup è in ritardo dopo"
 msgid "Show problems and long tasks on the desktop too"
 msgstr "Mostra anche sulla scrivania i problemi e le attività lunghe"
 
-msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
-msgstr "I messaggi sono nella campana in alto a destra nella finestra. Un promemoria sparisce da solo una volta fatto il backup o la sincronizzazione; se lo rimuovi prima, torna dopo lo stesso tempo."
+msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
+msgstr "I messaggi sono nella campana in alto a destra nella finestra. Un promemoria sparisce da solo una volta fatto il backup o la sincronizzazione; se lo elimini prima, torna dopo lo stesso tempo."
 
 msgid "Reset"
 msgstr "Reimpostazione"

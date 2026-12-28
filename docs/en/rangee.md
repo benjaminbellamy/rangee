@@ -596,8 +596,8 @@ Quitting while a job runs asks first:
 ## Messages
 
 The bell, at the top right of the window just left of the menu, keeps what
-you should know. A dot on it says that there is something new. A click on
-it, or Ctrl+M, opens the list, grouped by nature:
+you should know. A dot on it says that there is a message you have not read.
+A click on it, or Ctrl+M, opens the list, grouped by nature:
 
 - **Problems**: a task failed, or files need a look. Told even when the task
   was short.
@@ -611,10 +611,12 @@ it, or Ctrl+M, opens the list, grouped by nature:
   place of the one of the day before.
 
 A click on a problem opens the Log; a click on another message opens the
-page it is about. The cross removes one message, and **Remove all** empties
-the list. Messages stay until you remove them, even when rangée was closed
-in between. They are kept on this computer, not on your drives. A task you
-stop yourself gives no message.
+page it is about. A message counts as new until you open it or mark it as
+read. The two buttons beside a message mark it as read and delete it; **Mark
+all as read** and **Delete all** do so for the whole list. A notification on
+the desktop has the same two buttons. Messages stay until you delete them,
+even when rangée was closed in between. They are kept on this computer, not
+on your drives. A task you stop yourself gives no message.
 
 ### Reminders
 

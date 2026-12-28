@@ -137,16 +137,31 @@ msgstr ""
 msgid "No message"
 msgstr ""
 
-msgid "Remove all"
+msgid "Mark all as read"
 msgstr ""
 
-msgid "Remove all the messages of this list"
+msgid "Mark all the messages of this list as read"
+msgstr ""
+
+msgid "Delete all"
+msgstr ""
+
+msgid "Delete all the messages of this list"
+msgstr ""
+
+msgid "Mark as read"
+msgstr ""
+
+msgid "Delete"
 msgstr ""
 
 msgid "Messages"
 msgstr ""
 
-msgid "Remove this message"
+msgid "Delete this message"
+msgstr ""
+
+msgid "Mark this message as read"
 msgstr ""
 
 msgid "Open the Log, where the details are"
@@ -3200,7 +3215,7 @@ msgstr ""
 msgid "Show problems and long tasks on the desktop too"
 msgstr ""
 
-msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
+msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
 msgstr ""
 
 msgid "Reset"

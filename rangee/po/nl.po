@@ -143,17 +143,32 @@ msgstr "Terugblikken"
 msgid "No message"
 msgstr "Geen berichten"
 
-msgid "Remove all"
+msgid "Mark all as read"
+msgstr "Alles als gelezen markeren"
+
+msgid "Mark all the messages of this list as read"
+msgstr "Alle berichten van deze lijst als gelezen markeren"
+
+msgid "Delete all"
 msgstr "Alles verwijderen"
 
-msgid "Remove all the messages of this list"
-msgstr "Alle berichten uit deze lijst verwijderen"
+msgid "Delete all the messages of this list"
+msgstr "Alle berichten van deze lijst verwijderen"
+
+msgid "Mark as read"
+msgstr "Als gelezen markeren"
+
+msgid "Delete"
+msgstr "Verwijderen"
 
 msgid "Messages"
 msgstr "Berichten"
 
-msgid "Remove this message"
+msgid "Delete this message"
 msgstr "Dit bericht verwijderen"
+
+msgid "Mark this message as read"
+msgstr "Dit bericht als gelezen markeren"
 
 msgid "Open the Log, where the details are"
 msgstr "Het Logboek openen, waar de details staan"
@@ -3206,7 +3221,7 @@ msgstr "Een kopie of back-up is te laat na"
 msgid "Show problems and long tasks on the desktop too"
 msgstr "Problemen en lange taken ook op het bureaublad tonen"
 
-msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
+msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
 msgstr "Berichten staan in de bel rechtsboven in het venster. Een herinnering verdwijnt vanzelf zodra de back-up of de synchronisatie is gedaan; eerder verwijderd komt ze na dezelfde tijd terug."
 
 msgid "Reset"

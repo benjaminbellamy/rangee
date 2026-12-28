@@ -126,25 +126,25 @@ already shown at its place, greyed and marked "later".
 
 What is planned and not built yet, roughly in this order:
 
-- **Help with Ollama**: install it from rangée and fetch a model that can
-  look at pictures.
-- **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
-  title, subjects, captions and descriptions in several languages,
-  categories, licence. A subject that Wikidata lacks is created there.
-- **Sharing an album** by a link, through S3-compatible storage.
-- **Browsing the backup** without restoring it.
-- **A new drive when the old one is full**, that still knows what was
-  already imported.
-- **Drives that already hold photos**: taking them in as they are.
 - **A message center**, behind a bell in the top bar: a task that is done, a
   backup that is late.
 - **Memories**: old photos brought back, such as "a year ago" or "2026 in
   pictures", picked from what rangée already knows of them. With them, albums
   on the home page that fill themselves.
+- **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
+  title, subjects, captions and descriptions in several languages,
+  categories, licence. A subject that Wikidata lacks is created there.
 - **A speed test** for cards and disks.
 - **Scripts** in Lua, and an MCP server so that an assistant can drive
   rangée.
+- **Sharing an album** by a link, through S3-compatible storage.
+- **Browsing the backup** without restoring it.
+- **A new drive when the old one is full**, that still knows what was
+  already imported.
+- **Drives that already hold photos**: taking them in as they are.
 - **macOS and Windows** versions.
+- **Help with Ollama**: install it from rangée and fetch a model that can
+  look at pictures.
 
 ## 📖 Documentation
 

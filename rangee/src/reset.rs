@@ -47,7 +47,7 @@ pub fn ask(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Messa
         tr("• all your settings"),
         tr("• the list of your drives"),
         tr("• your S3 storages, with their keys and passphrases"),
-        tr("• your Immich and Pixelfed accounts"),
+        tr("• your Immich, Wikimedia Commons and Pixelfed accounts"),
         String::new(),
         tr("Not touched:"),
         tr("• your photos, albums, hearts, keywords and names, on all your drives"),

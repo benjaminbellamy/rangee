@@ -721,6 +721,47 @@ pub enum Message {
     },
     /// The publishing of photos ended.
     Published,
+    /// Asks what the page of the selected photo on Commons is to say.
+    AskCommons,
+    /// What the files of that photo say of when and where it was taken.
+    CommonsTaken {
+        folder: String,
+        stem: String,
+        /// With who was named on it.
+        taken: Result<(rangee_core::commons::Taken, Vec<String>), String>,
+    },
+    /// Searches Wikidata or the categories of Commons.
+    SearchCommons(crate::commons::Sought, String),
+    CommonsFound {
+        sought: crate::commons::Sought,
+        text: String,
+        found: Result<Vec<rangee_core::commons::Found>, String>,
+    },
+    /// Whether nobody uses this title on Commons yet.
+    CheckCommonsTitle(String),
+    CommonsTitle {
+        title: String,
+        free: Result<bool, String>,
+    },
+    ShareOnCommons(Box<rangee_core::commons::Page>),
+    /// The window is closed, with what was typed in it.
+    CommonsClosed(Box<rangee_core::commons::Page>),
+    /// The photo of this page is on Commons.
+    OnCommons {
+        folder: String,
+        stem: String,
+    },
+    ConnectCommons,
+    /// The page where the user is to say yes, or why there is none.
+    CommonsAsks(Result<String, String>),
+    /// The name of the account, whose key is kept: nothing when the user
+    /// said no there.
+    CommonsConnected(Result<Option<String>, String>),
+    DisconnectCommons,
+    CommonsDisconnected(Result<(), String>),
+    /// Whether photos go to Commons, and not to its test site.
+    CommonsLive(bool),
+    CommonsLicence(rangee_core::commons::Licence),
     /// Asks what to post of the selected photos on Pixelfed.
     AskPost,
     /// What the server of the window that asks it takes.

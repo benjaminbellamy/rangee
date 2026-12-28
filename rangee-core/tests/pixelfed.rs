@@ -14,9 +14,10 @@ use common::{card, import_card, jpeg_at, jpeg_taken_with, picture, target};
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
 use rangee_core::pixelfed::{
-    Camera, CameraField, Comments, Connecting, Pixelfed, Post, QuotedBy, Said, Says, SeenBy, Shown,
+    Camera, CameraField, Comments, Connecting, Pixelfed, Post, QuotedBy, Says, SeenBy, Shown,
     TooMuch, share, too_much,
 };
+use rangee_core::sign_in::Said;
 use serde_json::{Value, json};
 
 const ALBUM: &str = "2026/2026-08 Shoot";

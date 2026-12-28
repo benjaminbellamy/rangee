@@ -18,6 +18,7 @@ use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
 use rangee_core::choose::{ToHold, albums_to_hold, say_by_default, say_of_album, sync_as_chosen};
+use rangee_core::commons::{self, Commons, Site};
 use rangee_core::describe::{
     Describer, describe_photos, erase_described, installed, photos_never_described,
     photos_to_describe,
@@ -41,18 +42,20 @@ use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
 use rangee_core::other_library::{
     Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes, trash_brought,
 };
-use rangee_core::pixelfed::{self, Connecting, Pixelfed, Post, Said};
+use rangee_core::pixelfed::{self, Connecting, Pixelfed, Post};
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Destination, Files, Service, publish};
 use rangee_core::quality::{Looking, erase, fill, fill_among};
 use rangee_core::queue::Job;
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
+use rangee_core::sign_in::Said;
 use rangee_core::tally::{Drive, DriveSeen, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 
 use crate::albums_page::{AlbumRow, Summed};
+use crate::commons::Sought;
 use crate::kept;
 use crate::local_copies::{LocalCopy, Seen};
 use crate::message::{Compared, Message, PostTexts, Waiting, post};
@@ -1441,15 +1444,195 @@ pub fn spawn_sort_keywords(
     });
 }
 
+/// Only what is wrong with a service: it is written beside its name.
+fn reason(error: rangee_core::Error) -> String {
+    match error {
+        rangee_core::Error::Publishing(reason) => reason,
+        error => error.to_string(),
+    }
+}
+
+/// What the browser shows once the user answered there.
+fn said_in_browser() -> Said {
+    Said {
+        connected: tr("Your account is connected. You can close this page and go back to rangée."),
+        not_connected: tr("Your account is not connected. Go back to rangée to try again."),
+    }
+}
+
+/// Connects an account on Wikimedia Commons: has its page opened, waits for
+/// the user to say yes there, and keeps the keys then given in the keyring.
+/// Once stopped, says nothing.
+pub fn spawn_connect_commons(sender: Sender<Message>, site: Site, stop: Arc<AtomicBool>) {
+    thread::spawn(move || {
+        let connecting = match commons::Connecting::start(site.clone()) {
+            Ok(connecting) => connecting,
+            Err(error) => {
+                post(&sender, Message::CommonsAsks(Err(reason(error))));
+                return;
+            }
+        };
+        if stop.load(Ordering::Relaxed) {
+            return;
+        }
+        post(&sender, Message::CommonsAsks(Ok(connecting.page())));
+        let connected = connecting
+            .keys(&said_in_browser(), &stop)
+            .and_then(|keys| {
+                keys.map(|keys| {
+                    let (account, _) = Commons::open(site, &keys)?;
+                    Ok((keys, account.name().to_string()))
+                })
+                .transpose()
+            })
+            .map_err(reason)
+            .and_then(|account| {
+                account
+                    .map(|(keys, name)| keep_commons_keys(&keys).map(|()| name))
+                    .transpose()
+            });
+        if !stop.load(Ordering::Relaxed) {
+            post(&sender, Message::CommonsConnected(connected));
+        }
+    });
+}
+
+fn keep_commons_keys(keys: &commons::Keys) -> Result<(), String> {
+    crate::keyring::keep_key(commons::NAME, &keys.to_text())
+        .map_err(|error| format!("{}: {error}", tr("The key could not be saved")))
+}
+
+pub fn spawn_disconnect_commons(sender: Sender<Message>) {
+    thread::spawn(move || {
+        let forgotten = crate::keyring::keep_key(commons::NAME, "");
+        post(&sender, Message::CommonsDisconnected(forgotten));
+    });
+}
+
+/// The account on Commons, with the keys the keyring holds. Those given in
+/// place of old ones are kept at once: the old ones open nothing any longer.
+fn commons_account(site: Site) -> Result<Commons, String> {
+    let kept = crate::keyring::key_of(commons::NAME)
+        .map_err(|error| format!("{}: {error}", tr("The keyring does not answer")))?;
+    let keys = kept
+        .and_then(|text| commons::Keys::parse(&text))
+        .ok_or_else(|| {
+            tr(
+                "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again",
+            )
+        })?;
+    let (account, new) = Commons::open(site, &keys).map_err(reason)?;
+    if let Some(new) = new {
+        keep_commons_keys(&new)?;
+    }
+    Ok(account)
+}
+
+/// Reads when and where a photo was taken, for the window that asks what its
+/// page is to say.
+pub fn spawn_commons_taken(sender: Sender<Message>, root: PathBuf, folder: String, stem: String) {
+    thread::spawn(move || {
+        let album = root.join(&folder);
+        let taken = commons::Taken::of(&album, &stem)
+            .and_then(|taken| Ok((taken, FolderDb::open_read_only(&album)?.people_of(&stem)?)))
+            .map_err(reason);
+        post(
+            &sender,
+            Message::CommonsTaken {
+                folder,
+                stem,
+                taken,
+            },
+        );
+    });
+}
+
+/// Searches for `text`, told in this language, for the window that asks what
+/// the page of a photo is to say.
+pub fn spawn_search_commons(
+    sender: Sender<Message>,
+    site: Site,
+    sought: Sought,
+    text: String,
+    language: &'static str,
+) {
+    thread::spawn(move || {
+        let found = match sought {
+            Sought::Subjects => commons::search_subjects(site, &text, language),
+            Sought::Categories => commons::search_categories(site, &text),
+        }
+        .map_err(reason);
+        post(
+            &sender,
+            Message::CommonsFound {
+                sought,
+                text,
+                found,
+            },
+        );
+    });
+}
+
+pub fn spawn_check_commons_title(sender: Sender<Message>, site: Site, title: String) {
+    thread::spawn(move || {
+        let free = commons::is_free(site, &title).map_err(reason);
+        post(&sender, Message::CommonsTitle { title, free });
+    });
+}
+
+/// Shares a photo on Commons as a task.
+pub fn spawn_share_on_commons(
+    sender: Sender<Message>,
+    task: u64,
+    site: Site,
+    root: PathBuf,
+    page: commons::Page,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let shared_there = match site.service == commons::NAME {
+            true => tr("Shared on Wikimedia Commons"),
+            false => tr("Shared on the test site of Wikimedia Commons"),
+        };
+        let shared = commons_account(site)
+            .and_then(|account| commons::share(&root, &page, &account, &cancel).map_err(reason));
+        let recorded = || -> rangee_core::Result<()> {
+            Library::open_or_create(&root)?.refresh_album(&folder_named(&page.folder)?)?;
+            Ok(())
+        };
+        let (summary, failed) = match shared {
+            Ok(Some(shared)) => {
+                post(
+                    &sender,
+                    Message::OnCommons {
+                        folder: page.folder.clone(),
+                        stem: page.stem.clone(),
+                    },
+                );
+                let done = format!("{}: {}", shared_there, shared.link);
+                let caption = shared.without_data.map(|why| {
+                    format!("{}: {why}", tr("its captions and subjects were not taken"))
+                });
+                match caption.or_else(|| recorded().err().map(|error| error.to_string())) {
+                    None => (done, false),
+                    Some(wrong) => (format!("{done} ({wrong})"), true),
+                }
+            }
+            Ok(None) => (
+                format!("{} — {}", tr("Photos not shared"), tr("stopped")),
+                false,
+            ),
+            Err(reason) => (format!("{}: {reason}", tr("Photos not shared")), true),
+        };
+        post(&sender, Message::Published);
+        finish(&sender, task, summary, failed);
+    });
+}
+
 /// Connects an account on the Pixelfed server at `address`: tells it of
 /// rangée, has its page opened, waits for the user to say yes there, and
 /// keeps the key it then gives in the keyring. Once stopped, says nothing.
 pub fn spawn_connect_pixelfed(sender: Sender<Message>, address: String, stop: Arc<AtomicBool>) {
-    // Only what is wrong: it is written beside the address.
-    let reason = |error: rangee_core::Error| match error {
-        rangee_core::Error::Publishing(reason) => reason,
-        error => error.to_string(),
-    };
     thread::spawn(move || {
         let connecting = match Connecting::start(&address) {
             Ok(connecting) => connecting,
@@ -1462,14 +1645,8 @@ pub fn spawn_connect_pixelfed(sender: Sender<Message>, address: String, stop: Ar
             return;
         }
         post(&sender, Message::PixelfedAsks(Ok(connecting.page())));
-        let said = Said {
-            connected: tr(
-                "Your account is connected. You can close this page and go back to rangée.",
-            ),
-            not_connected: tr("Your account is not connected. Go back to rangée to try again."),
-        };
         let connected = connecting
-            .key(&said, &stop)
+            .key(&said_in_browser(), &stop)
             .and_then(|key| {
                 key.map(|key| {
                     let name = Pixelfed::new(connecting.address(), &key)?.check()?;

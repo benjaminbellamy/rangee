@@ -2,8 +2,6 @@
 //! posts: a few photos with one text. A server is an address, and a key it
 //! gives once the user said yes in their browser.
 
-use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
@@ -18,18 +16,14 @@ use crate::image_copy::{CopyAs, Metadata, jpeg_of};
 use crate::metadata::{read_edited_with, read_exposure_bias, read_how_taken};
 use crate::places::PlaceName;
 use crate::publish::{Files, Published, files_to_send};
+use crate::sign_in::{Said, Waiting};
 use crate::{Error, Result, now_utc};
 
 /// The name the albums keep of this service.
 pub const NAME: &str = "pixelfed";
 /// Where rangée listens while an account is connected, when no other program
-/// does. The same each time: a server that looks at new apps before taking
-/// them tells them apart by it.
+/// does.
 const PORT: u16 = 47813;
-const BETWEEN_LOOKS: Duration = Duration::from_millis(100);
-const BROWSER_TIMEOUT: Duration = Duration::from_secs(2);
-/// The most read of what a browser says, in bytes.
-const HEAD_MOST: u64 = 64 * 1024;
 const SCOPES: &str = "read write";
 /// How long to wait for the server to be reached. Sending a photo has no
 /// limit: it takes minutes on a slow line.
@@ -149,36 +143,23 @@ pub struct Connecting {
     line: Line,
     id: String,
     secret: String,
-    listener: TcpListener,
-    back: String,
-    /// Known to the page rangée opened only: another page cannot connect
-    /// the account of someone else.
-    mark: String,
-}
-
-/// What the browser shows once it is sent back to rangée.
-pub struct Said {
-    pub connected: String,
-    pub not_connected: String,
+    waiting: Waiting,
 }
 
 impl Connecting {
     /// Tells the server at `address` of rangée.
     pub fn start(address: &str) -> Result<Connecting> {
         let line = Line::to(address)?;
-        let here = |port| TcpListener::bind((Ipv4Addr::LOCALHOST, port));
-        let listening = |error: io::Error| refused(error.to_string());
-        let listener = here(PORT).or_else(|_| here(0)).map_err(listening)?;
-        // Looked at from time to time, to be stopped in between.
-        listener.set_nonblocking(true).map_err(listening)?;
-        let back = format!("http://{}/", listener.local_addr().map_err(listening)?);
+        // A server that looks at new apps before taking them tells them apart
+        // by where they listen.
+        let waiting = Waiting::on(PORT, "/").or_else(|_| Waiting::on(0, "/"))?;
         let made = line.accepted(
             line.agent
                 .post(format!("{}/api/v1/apps", line.address))
                 .header("Accept", "application/json")
                 .send_form([
                     ("client_name", "rangée"),
-                    ("redirect_uris", &back),
+                    ("redirect_uris", &waiting.back),
                     ("scopes", SCOPES),
                 ]),
         )?;
@@ -188,15 +169,11 @@ impl Connecting {
         let (Some(id), Some(secret)) = (id, name_in(&made["client_secret"])) else {
             return Err(line.unexpected());
         };
-        let mut mark = [0; 16];
-        getrandom::fill(&mut mark).map_err(|error| refused(error.to_string()))?;
         Ok(Connecting {
             line,
             id,
             secret,
-            listener,
-            back,
-            mark: to_hex(&mark),
+            waiting,
         })
     }
 
@@ -211,60 +188,16 @@ impl Connecting {
             "{}/oauth/authorize?client_id={}&redirect_uri={}&response_type=code&scope={}&state={}",
             self.line.address,
             self.id,
-            self.back.replace(':', "%3A").replace('/', "%2F"),
+            self.waiting.back_in_address(),
             SCOPES.replace(' ', "+"),
-            self.mark,
+            self.waiting.mark,
         )
     }
 
     /// Waits for the user to answer on that page, and returns the key the
     /// server then gives: `None` when they said no, or when it was stopped.
     pub fn key(&self, said: &Said, stop: &AtomicBool) -> Result<Option<String>> {
-        while !stop.load(Ordering::Relaxed) {
-            let mut browser = match self.listener.accept() {
-                Ok((browser, _)) => browser,
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                    thread::sleep(BETWEEN_LOOKS);
-                    continue;
-                }
-                Err(error) => return Err(refused(error.to_string())),
-            };
-            // Browsers also open lines they say nothing on, and ask for an
-            // icon: neither is the answer waited for.
-            let Some(answer) = asked_for(&mut browser).and_then(|asked| self.answer_in(&asked))
-            else {
-                show(&mut browser, "404 Not Found", "");
-                continue;
-            };
-            let key = answer.map(|code| self.key_for(&code)).transpose();
-            let told = match &key {
-                Ok(Some(_)) => &said.connected,
-                _ => &said.not_connected,
-            };
-            show(&mut browser, "200 OK", told);
-            return key;
-        }
-        Ok(None)
-    }
-
-    /// What the server had the browser bring back in this address: the
-    /// code, or nothing for a no. `None` when it is another address.
-    fn answer_in(&self, asked: &str) -> Option<Option<String>> {
-        let brought = asked.strip_prefix("/?")?;
-        let of = |name: &str| {
-            brought
-                .split('&')
-                .filter_map(|part| part.split_once('='))
-                .find(|(named, _)| *named == name)
-                .map(|(_, value)| value)
-        };
-        if of("state") != Some(&self.mark) {
-            return None;
-        }
-        match of("code") {
-            Some(code) => Some(Some(code.to_string())),
-            None => of("error").map(|_| None),
-        }
+        self.waiting.answer(said, stop, |code| self.key_for(code))
     }
 
     fn key_for(&self, code: &str) -> Result<String> {
@@ -277,43 +210,12 @@ impl Connecting {
                     ("grant_type", "authorization_code"),
                     ("client_id", &self.id),
                     ("client_secret", &self.secret),
-                    ("redirect_uri", &self.back),
+                    ("redirect_uri", &self.waiting.back),
                     ("code", code),
                 ]),
         )?;
         name_in(&given["access_token"]).ok_or_else(|| self.line.unexpected())
     }
-}
-
-/// The address a browser asks for on this line, if it asks for one.
-fn asked_for(browser: &mut TcpStream) -> Option<String> {
-    browser.set_nonblocking(false).ok()?;
-    browser.set_read_timeout(Some(BROWSER_TIMEOUT)).ok()?;
-    let mut head = BufReader::new(browser).take(HEAD_MOST);
-    let mut first = String::new();
-    head.read_line(&mut first).ok()?;
-    // All it says is read: a line closed before is an error to a browser.
-    let mut line = String::new();
-    while head.read_line(&mut line).ok()? > 2 {
-        line.clear();
-    }
-    let mut words = first.split(' ');
-    (words.next() == Some("GET")).then(|| words.next().map(str::to_string))?
-}
-
-/// Shows a line of text in the browser. It may be gone: nothing is lost.
-fn show(browser: &mut TcpStream, status: &str, text: &str) {
-    let page = format!(
-        "<!doctype html><meta charset=\"utf-8\"><meta name=\"color-scheme\" content=\"light dark\">\
-         <title>rangée</title><body style=\"font: 20px sans-serif; text-align: center; margin: 20vh 2em\">\
-         <p>{text}</p>"
-    );
-    let _ = write!(
-        browser,
-        "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\n\
-         Connection: close\r\n\r\n{page}",
-        page.len()
-    );
 }
 
 /// What a server takes in a post.

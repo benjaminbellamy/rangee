@@ -185,6 +185,240 @@ msgstr ""
 msgid "Bring"
 msgstr ""
 
+msgid "This photo goes to Wikimedia Commons."
+msgstr ""
+
+msgid "This photo goes to the test site, not to Wikimedia Commons."
+msgstr ""
+
+msgid "The test site"
+msgstr ""
+
+msgid "Try on the test site first, then choose Wikimedia Commons"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "Open Wikimedia in the browser, where you say yes to rangée"
+msgstr ""
+
+msgid "Disconnect"
+msgstr ""
+
+msgid "Remove the key of this account from the keyring of the system"
+msgstr ""
+
+msgid "Connected as {}"
+msgstr ""
+
+msgid "Connect your account to share photos on it."
+msgstr ""
+
+msgid "Everyone may reuse the photo if they name you, and share what they make of it under the same licence."
+msgstr ""
+
+msgid "Everyone may reuse the photo if they name you."
+msgstr ""
+
+msgid "Everyone may reuse the photo in any way, without naming you."
+msgstr ""
+
+msgid "Write a title."
+msgstr ""
+
+msgid "The title is too long."
+msgstr ""
+
+msgid "A title on Commons cannot hold this sign: {}"
+msgstr ""
+
+msgid "Commons already has a file of this title: choose another one."
+msgstr ""
+
+msgid "Write a caption, under Description."
+msgstr ""
+
+msgid "The caption is too long: Commons takes {} letters."
+msgstr ""
+
+msgid "Two texts are in the same language, under Description."
+msgstr ""
+
+msgid "The language the caption and the description are written in"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove the texts in this language"
+msgstr ""
+
+msgid "What the photo shows, in one line"
+msgstr ""
+
+msgid "A longer text, if you want one"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Caption"
+msgstr ""
+
+msgid "What the photo shows, in one line. Everyone may reuse this text, whatever the licence of the photo."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "A longer text, if you want one. Left empty, the caption takes its place."
+msgstr ""
+
+msgid "{} letters of {most}"
+msgstr ""
+
+msgid "Search Wikidata"
+msgstr ""
+
+msgid "Type a name, then choose among what Wikidata knows; Enter takes the first"
+msgstr ""
+
+msgid "Search the categories"
+msgstr ""
+
+msgid "Type how the category starts, then choose one; Enter takes the first"
+msgstr ""
+
+msgid "Named on this photo:"
+msgstr ""
+
+msgid "Search for this name in Wikidata"
+msgstr ""
+
+msgid "Searching…"
+msgstr ""
+
+msgid "Add it to the photo"
+msgstr ""
+
+msgid "Take it out of the photo"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "The title of the photo on Commons"
+msgstr ""
+
+msgid "It becomes the name of the file. It says what the photo shows, and no other file on Commons has it."
+msgstr ""
+
+msgid "Add a language"
+msgstr ""
+
+msgid "Write the caption and the description in one more language"
+msgstr ""
+
+msgid "Subjects"
+msgstr ""
+
+msgid "Who or what is on the photo"
+msgstr ""
+
+msgid "Searched for in Wikidata, that gets the words you type. Choose the right one: many people and places share a name."
+msgstr ""
+
+msgid "Searched for in Wikidata, that gets the words you type. The test site cannot keep subjects: they only go to Wikimedia Commons."
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid "Categories of Commons"
+msgstr ""
+
+msgid "People find photos on Commons by their categories. Most are in English; choose the most exact ones."
+msgstr ""
+
+msgid "Licence"
+msgstr ""
+
+msgid "What others may do with the photo"
+msgstr ""
+
+msgid "The name shown as the author of the photo"
+msgstr ""
+
+msgid "Author"
+msgstr ""
+
+msgid "Only share photos you took yourself. The name links to your account, {}, that everyone sees."
+msgstr ""
+
+msgid "Date and place"
+msgstr ""
+
+msgid "When the photo was taken: year, month, day, then the time if it is known"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Left empty, the page says that the date is not known."
+msgstr ""
+
+msgid "Show the place where it was taken"
+msgstr ""
+
+msgid "Whether the page and the file say where the photo was taken"
+msgstr ""
+
+msgid "Place"
+msgstr ""
+
+msgid "{}: everyone can see it. When the box is not ticked, the place is also taken out of the file."
+msgstr ""
+
+msgid "This photo does not say where it was taken."
+msgstr ""
+
+msgid "Share…"
+msgstr ""
+
+msgid "Share the photo, after a last question"
+msgstr ""
+
+msgid "Close this window; what you typed is kept until rangée is closed"
+msgstr ""
+
+msgid "You shared this photo there on {} already."
+msgstr ""
+
+msgid "Share on Wikimedia Commons"
+msgstr ""
+
+msgid "Nothing found."
+msgstr ""
+
+msgid "Asking Commons whether this title is free…"
+msgstr ""
+
+msgid "Nobody uses this title yet."
+msgstr ""
+
+msgid "Share this photo with everyone?"
+msgstr ""
+
+msgid "Everyone can see and reuse the photo. You cannot delete it yourself: only the administrators of Commons can."
+msgstr ""
+
+msgid "People you can recognise, taken in a private place, must have agreed."
+msgstr ""
+
+msgid "Share"
+msgstr ""
+
 msgid "While pressed, every photo is enlarged and moved along with the one you act on"
 msgstr ""
 
@@ -264,9 +498,6 @@ msgid "Edit"
 msgstr ""
 
 msgid "Show the details of this copy below: its folder, its albums and its room"
-msgstr ""
-
-msgid "Remove"
 msgstr ""
 
 msgid "Take this copy off the list. What it holds stays on its disk"
@@ -728,9 +959,6 @@ msgstr ""
 msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr ""
 
-msgid "Share"
-msgstr ""
-
 msgid "Immich did not tell its albums: {}"
 msgstr ""
 
@@ -1070,22 +1298,7 @@ msgstr ""
 msgid "The address of the Pixelfed server your account is on, such as https://pixelfed.social"
 msgstr ""
 
-msgid "Connect"
-msgstr ""
-
 msgid "Open your server in the browser, where you say yes to rangée"
-msgstr ""
-
-msgid "Disconnect"
-msgstr ""
-
-msgid "Remove the key of this account from the keyring of the system"
-msgstr ""
-
-msgid "Connected as {}"
-msgstr ""
-
-msgid "Connect your account to share photos on it."
 msgstr ""
 
 msgid "Focal, mm"
@@ -1244,16 +1457,10 @@ msgstr ""
 msgid "Asking your server what it takes…"
 msgstr ""
 
-msgid "Place"
-msgstr ""
-
 msgid "The post"
 msgstr ""
 
 msgid "Who can see it"
-msgstr ""
-
-msgid "Language"
 msgstr ""
 
 msgid "Who can quote it"
@@ -1299,9 +1506,6 @@ msgid "{model} wrote nothing, the texts are as they were: {}"
 msgstr ""
 
 msgid "Stopped: the texts are as they were."
-msgstr ""
-
-msgid "{} letters of {most}"
 msgstr ""
 
 msgid "Home"
@@ -1532,7 +1736,7 @@ msgstr ""
 msgid "• your S3 storages, with their keys and passphrases"
 msgstr ""
 
-msgid "• your Immich and Pixelfed accounts"
+msgid "• your Immich, Wikimedia Commons and Pixelfed accounts"
 msgstr ""
 
 msgid "Not touched:"
@@ -1814,16 +2018,28 @@ msgstr ""
 msgid "The key could not be saved"
 msgstr ""
 
-msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
-msgstr ""
-
 msgid "The keyring does not answer"
 msgstr ""
 
-msgid "Shared on Pixelfed"
+msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
+msgstr ""
+
+msgid "Shared on Wikimedia Commons"
+msgstr ""
+
+msgid "Shared on the test site of Wikimedia Commons"
+msgstr ""
+
+msgid "its captions and subjects were not taken"
 msgstr ""
 
 msgid "Photos not shared"
+msgstr ""
+
+msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
+msgstr ""
+
+msgid "Shared on Pixelfed"
 msgstr ""
 
 msgid "The key is forgotten"
@@ -2201,9 +2417,6 @@ msgstr ""
 msgid "Open folder"
 msgstr ""
 
-msgid "Share…"
-msgstr ""
-
 msgid "Analyse"
 msgstr ""
 
@@ -2258,7 +2471,7 @@ msgstr ""
 msgid "On Immich…"
 msgstr ""
 
-msgid "On Wikimedia Commons"
+msgid "On Wikimedia Commons…"
 msgstr ""
 
 msgid "On Pixelfed…"
@@ -2525,6 +2738,9 @@ msgstr ""
 msgid "Photos taken just before or after were with another lens"
 msgstr ""
 
+msgid "Test site of Wikimedia Commons"
+msgstr ""
+
 msgid "Exported copy:"
 msgstr ""
 
@@ -2538,15 +2754,6 @@ msgid "Written by"
 msgstr ""
 
 msgid "Stars"
-msgstr ""
-
-msgid "Title"
-msgstr ""
-
-msgid "Caption"
-msgstr ""
-
-msgid "Author"
 msgstr ""
 
 msgid "Rights"
@@ -3200,6 +3407,24 @@ msgstr ""
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
 msgstr ""
 
+msgid "Wikimedia Commons"
+msgstr ""
+
+msgid "Your Wikimedia account"
+msgstr ""
+
+msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr ""
+
+msgid "Where your photos go"
+msgstr ""
+
+msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
+msgstr ""
+
+msgid "Licence proposed for your photos"
+msgstr ""
+
 msgid "Pixelfed"
 msgstr ""
 
@@ -3219,9 +3444,6 @@ msgid "When it is not the language of your captions, a model translates them for
 msgstr ""
 
 msgid "Other places"
-msgstr ""
-
-msgid "Wikimedia Commons"
 msgstr ""
 
 msgid "An album behind a link"
@@ -3722,10 +3944,13 @@ msgstr ""
 msgid "This album has no photo to share"
 msgstr ""
 
-msgid "Asking the server…"
+msgid "Say yes in your browser: rangée is then connected by itself."
 msgstr ""
 
-msgid "Say yes in your browser: rangée is then connected by itself."
+msgid "Not connected: Wikimedia was told no."
+msgstr ""
+
+msgid "Asking the server…"
 msgstr ""
 
 msgid "Not connected: the server was told no."
@@ -3986,10 +4211,16 @@ msgstr ""
 msgid "Select the photos to share"
 msgstr ""
 
-msgid "A post holds a few photos: select {} at most"
+msgid "For now, photos go to Commons one at a time: select one"
 msgstr ""
 
 msgid "Photos are being shared already: see the Tasks, where that can be stopped"
+msgstr ""
+
+msgid "Sharing on Wikimedia Commons"
+msgstr ""
+
+msgid "A post holds a few photos: select {} at most"
 msgstr ""
 
 msgid "Sharing on Pixelfed"
@@ -4437,9 +4668,6 @@ msgid "Empty the trash"
 msgstr ""
 
 msgid "Folders"
-msgstr ""
-
-msgid "Date"
 msgstr ""
 
 msgid "Remove the bookmark of this place"

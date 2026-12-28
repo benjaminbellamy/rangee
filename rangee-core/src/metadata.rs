@@ -401,11 +401,68 @@ pub(crate) fn exif_for_copy(
     height: u32,
     with_place: bool,
 ) -> io::Result<Option<Vec<u8>>> {
-    Ok(read_exif(path)?.and_then(|exif| adapted(exif.buf().to_vec(), (width, height), with_place)))
+    Ok(read_exif(path)?
+        .and_then(|exif| adapted(exif.buf().to_vec(), Some((width, height)), with_place)))
 }
 
-/// `None` when the block is cut short.
-fn adapted(mut block: Vec<u8>, (width, height): (u32, u32), with_place: bool) -> Option<Vec<u8>> {
+/// A JPEG with the very same picture, that no longer says where it was taken.
+/// The parts where other software may repeat the place leave with it, as do
+/// the pictures some cameras put after the first. `None` when it is no whole
+/// JPEG.
+pub(crate) fn without_place(jpeg: &[u8]) -> Option<Vec<u8>> {
+    const EXIF_HEAD: &[u8] = b"Exif\0\0";
+    let mut kept = jpeg.strip_prefix(&[0xFF, 0xD8]).map(|_| vec![0xFF, 0xD8])?;
+    let mut at = 2;
+    loop {
+        let marker = *jpeg.get(at + 1).filter(|_| jpeg[at] == 0xFF)?;
+        match marker {
+            // Filling before a marker.
+            0xFF => {
+                at += 1;
+                continue;
+            }
+            // The end of the picture.
+            0xD9 => {
+                kept.extend([0xFF, 0xD9]);
+                return Some(kept);
+            }
+            _ => {}
+        }
+        let length = usize::from(u16::from_be_bytes(
+            jpeg.get(at + 2..at + 4)?.try_into().ok()?,
+        ));
+        let mut end = at + 2 + length;
+        let part = jpeg.get(at + 4..end)?;
+        match marker {
+            0xE1 if part.starts_with(EXIF_HEAD) => {
+                let block = part[EXIF_HEAD.len()..].to_vec();
+                if let Some(block) = adapted(block, None, false) {
+                    kept.extend(&jpeg[at..at + 4]);
+                    kept.extend(EXIF_HEAD);
+                    kept.extend(block);
+                }
+            }
+            // XMP, IPTC, comments, and the list of the other pictures.
+            0xE1 | 0xED | 0xFE => {}
+            0xE2 if part.starts_with(b"MPF\0") => {}
+            // The picture itself follows: up to a marker that is neither a
+            // written 0xFF nor a mark of its own.
+            0xDA => {
+                while !matches!(jpeg.get(end..end + 2)?, [0xFF, next] if *next != 0 && !(0xD0..=0xD7).contains(next))
+                {
+                    end += 1;
+                }
+                kept.extend(&jpeg[at..end]);
+            }
+            _ => kept.extend(&jpeg[at..end]),
+        }
+        at = end;
+    }
+}
+
+/// `picture` is the size of the picture the block is to stand with, upright;
+/// `None` when it stays with its own. `None` when the block is cut short.
+fn adapted(mut block: Vec<u8>, picture: Option<(u32, u32)>, with_place: bool) -> Option<Vec<u8>> {
     const PLACE_FIELDS: u16 = 0x8825;
     const ORIENTATION: u16 = 0x0112;
     const EXIF_FIELDS: u16 = 0x8769;
@@ -463,6 +520,9 @@ fn adapted(mut block: Vec<u8>, (width, height): (u32, u32), with_place: bool) ->
             block[start..start + 2].copy_from_slice(&left);
         }
     }
+    let Some((width, height)) = picture else {
+        return Some(block);
+    };
     let mut fields = vec![long(&block, 4)? as usize];
     let mut first = true;
     while let Some(start) = fields.pop() {

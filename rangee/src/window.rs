@@ -50,6 +50,7 @@ use crate::bell::{self, Bell};
 use crate::best_pictures::{BestPhoto, best_pictures, small_texture};
 use crate::bring_window;
 use crate::button_face::{self, FACES};
+use crate::commons;
 use crate::copies_setup;
 use crate::cost;
 use crate::dashboard::{self, Dashboard};
@@ -2507,7 +2508,7 @@ fn later_button(label: &str) -> gtk::Button {
 fn share_menu() -> gio::Menu {
     let menu = gio::Menu::new();
     menu.append(Some(&tr("On Immich…")), Some("photo.publish"));
-    menu.append_item(&planned(&tr("On Wikimedia Commons")));
+    menu.append(Some(&tr("On Wikimedia Commons…")), Some("photo.commons"));
     menu.append(Some(&tr("On Pixelfed…")), Some("photo.post"));
     menu.append_item(&planned(&tr("Album by a link")));
     menu
@@ -2934,6 +2935,11 @@ pub struct Ui {
     /// The Pixelfed account in the settings, what stops waiting for the
     /// user to say yes on its server, and the window that asks what to post.
     pixelfed: pixelfed::Account,
+    commons: commons::Account,
+    /// The window that asks what the page of a photo on Commons is to say,
+    /// and what was typed in it for each photo not shared yet.
+    commons_window: RefCell<Option<Rc<commons::PageWindow>>>,
+    commons_drafts: RefCell<HashMap<(String, String), rangee_core::commons::Page>>,
     connecting: RefCell<Arc<AtomicBool>>,
     settings_tabs: gtk::Stack,
     immich_window: RefCell<std::rc::Weak<ImmichWindow>>,
@@ -3026,8 +3032,9 @@ pub struct Ui {
     /// that needs several.
     on_selection: Vec<gtk::Widget>,
     compare_button: gtk::Button,
-    /// Sharing on Pixelfed, which needs photos selected.
+    /// Sharing on Pixelfed and on Commons, which need photos selected.
     post_action: gio::SimpleAction,
+    commons_action: gio::SimpleAction,
     mark_button: gtk::Button,
     /// Where the photos selected are rated and labelled: above them, and in
     /// their menu.
@@ -5893,7 +5900,11 @@ fn left_unmarked(
 /// What the panel says of where a photo was published: the service with
 /// its first letter large, and the day.
 fn published_text(published: &Published) -> String {
-    let mut service = published.service.clone();
+    let mut service = match published.service.as_str() {
+        rangee_core::commons::NAME => "Wikimedia Commons".to_string(),
+        rangee_core::commons::TEST_NAME => tr("Test site of Wikimedia Commons"),
+        other => other.to_string(),
+    };
     if let Some(first) = service.get_mut(0..1) {
         first.make_ascii_uppercase();
     }
@@ -7298,7 +7309,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // The same actions serve the menu of a photo and the line above them.
     let photo_actions = gio::SimpleActionGroup::new();
     let mut actions_need_ai = std::mem::take(&mut sidebar.actions_need_ai);
-    let selection_actions: [(&str, MessageMaker); 14] = [
+    let selection_actions: [(&str, MessageMaker); 15] = [
         ("here", || Message::OpenPhoto(OpenWith::Here)),
         ("full-screen", || Message::ToggleFullScreen),
         ("raw", || Message::OpenPhoto(OpenWith::Raw)),
@@ -7308,6 +7319,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ("compare", || Message::Compare),
         ("analyse", || Message::Process),
         ("publish", || Message::Publish),
+        ("commons", || Message::AskCommons),
         ("post", || Message::AskPost),
         ("copy-image", || Message::CopyImage),
         ("copy-files", || Message::CopyFiles),
@@ -7320,10 +7332,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         entry.connect_activate(move |_, _| post(&sender, message()));
         photo_actions.add_action(&entry);
     }
-    let post_action = photo_actions
-        .lookup_action("post")
-        .and_downcast::<gio::SimpleAction>()
-        .expect("it was just added");
+    let [post_action, commons_action] = ["post", "commons"].map(|name| {
+        photo_actions
+            .lookup_action(name)
+            .and_downcast::<gio::SimpleAction>()
+            .expect("it was just added")
+    });
     for ask in [WorkAsk::Redo, WorkAsk::Erase] {
         for job in Job::ALL {
             let entry = gio::SimpleAction::new(&work_action(ask, job), None);
@@ -8902,6 +8916,36 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
         )),
     );
+    table.heading(&tr("Wikimedia Commons"));
+    let commons = commons::Account::new(&sender);
+    commons.show(&settings.commons_account());
+    setting_line(
+        &table,
+        &left_label(&tr("Your Wikimedia account"), None),
+        &commons.root,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos.",
+        )),
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Where your photos go"), None),
+        &commons::site_list(settings.commons_live(), &sender),
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both.",
+        )),
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Licence proposed for your photos"), None),
+        &commons::licence_list(settings.commons_licence(), &sender),
+    );
     table.heading(&tr("Pixelfed"));
     let pixelfed = pixelfed::Account::new(&sender);
     let (address, name) = settings.pixelfed_account();
@@ -8946,12 +8990,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
     table.heading(&tr("Other places"));
-    for (name, action) in [
-        (tr("Wikimedia Commons"), tr("Connect")),
-        (tr("An album behind a link"), tr("Set up")),
-    ] {
-        setting_line(&table, &left_label(&name, None), &later_button(&action));
-    }
+    setting_line(
+        &table,
+        &left_label(&tr("An album behind a link"), None),
+        &later_button(&tr("Set up")),
+    );
     // What is planned has its place already, for the whole to be seen.
     let table = tab(copies_setup::TAB, tr("Local copies"));
     let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
@@ -9774,6 +9817,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         described_by: RefCell::default(),
         published: RefCell::default(),
         pixelfed,
+        commons,
+        commons_window: RefCell::new(None),
+        commons_drafts: RefCell::new(HashMap::new()),
         connecting: RefCell::default(),
         writing: RefCell::default(),
         settings_tabs: tabs,
@@ -9825,6 +9871,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         on_selection,
         compare_button,
         post_action,
+        commons_action,
         mark_button,
         ratings: [bar_rating, menu_rating],
         labels: [bar_labels, menu_labels],
@@ -11498,6 +11545,89 @@ impl Ui {
                 self.to_post.replace(None);
                 if let Some(decided) = decided {
                     self.post(*decided);
+                }
+            }
+            Message::AskCommons => self.ask_about_commons(),
+            Message::CommonsTaken {
+                folder,
+                stem,
+                taken,
+            } => match taken {
+                Ok((taken, people)) => self.ask_what_commons_says(folder, stem, taken, people),
+                Err(error) => self.say(&format!("{stem}: {error}")),
+            },
+            Message::SearchCommons(sought, text) => {
+                // Wikidata answers in the language of the screen.
+                let language = crate::keywords::language();
+                tasks::spawn_search_commons(
+                    self.sender.clone(),
+                    self.commons_site(),
+                    sought,
+                    text,
+                    language,
+                );
+            }
+            Message::CommonsFound {
+                sought,
+                text,
+                found,
+            } => {
+                if let Some(window) = &*self.commons_window.borrow() {
+                    window.show_found(sought, &text, &found);
+                }
+            }
+            Message::CheckCommonsTitle(title) => {
+                tasks::spawn_check_commons_title(self.sender.clone(), self.commons_site(), title);
+            }
+            Message::CommonsTitle { title, free } => {
+                if let Some(window) = &*self.commons_window.borrow() {
+                    window.show_title(&title, &free);
+                }
+            }
+            Message::ShareOnCommons(page) => self.share_on_commons(*page),
+            Message::CommonsClosed(page) => {
+                self.commons_window.replace(None);
+                self.commons_drafts
+                    .borrow_mut()
+                    .insert((page.folder.clone(), page.stem.clone()), *page);
+            }
+            Message::OnCommons { folder, stem } => {
+                self.commons_drafts.borrow_mut().remove(&(folder, stem));
+            }
+            Message::ConnectCommons => {
+                let stop = Arc::new(AtomicBool::new(false));
+                self.connecting
+                    .replace(stop.clone())
+                    .store(true, Ordering::Relaxed);
+                tasks::spawn_connect_commons(self.sender.clone(), self.commons_site(), stop);
+            }
+            Message::CommonsAsks(Ok(page)) => {
+                self.handle(Message::OpenLink(page));
+                self.commons.say(&tr(
+                    "Say yes in your browser: rangée is then connected by itself.",
+                ));
+            }
+            Message::CommonsConnected(Ok(Some(name))) => {
+                self.keep_commons_account(&name);
+                // The browser is over it since the page was opened.
+                self.window.present();
+            }
+            Message::CommonsConnected(Ok(None)) => self
+                .commons
+                .say(&tr("Not connected: Wikimedia was told no.")),
+            Message::CommonsAsks(Err(error))
+            | Message::CommonsConnected(Err(error))
+            | Message::CommonsDisconnected(Err(error)) => self.commons.say(&error),
+            Message::DisconnectCommons => tasks::spawn_disconnect_commons(self.sender.clone()),
+            Message::CommonsDisconnected(Ok(())) => self.keep_commons_account(""),
+            Message::CommonsLive(live) => {
+                if let Err(error) = self.settings.set_commons_live(live) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::CommonsLicence(licence) => {
+                if let Err(error) = self.settings.set_commons_licence(licence) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
             Message::ConnectPixelfed(address) => {
@@ -14458,6 +14588,119 @@ impl Ui {
                 box_of.set_active(ai.does(job) && self.settings.at_import(job));
             }
         }
+    }
+
+    fn commons_site(&self) -> rangee_core::commons::Site {
+        commons::site(self.settings.commons_live())
+    }
+
+    fn keep_commons_account(&self, name: &str) {
+        if let Err(error) = self.settings.set_commons_account(name) {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
+        self.commons.show(name);
+    }
+
+    /// Has what the page of the selected photo on Commons is to say asked,
+    /// once it is read when and where it was taken.
+    fn ask_about_commons(self: &Rc<Self>) {
+        if self.settings.commons_account().is_empty() {
+            self.handle(Message::Go(Place::Settings));
+            self.settings_tabs.set_visible_child_name(SHARING_TAB);
+            self.commons.ask();
+            return;
+        }
+        let photos = self.selected_photos();
+        let Some(root) = self.library_root().filter(|_| !photos.is_empty()) else {
+            self.say(&tr("Select the photos to share"));
+            return;
+        };
+        if photos.len() > 1 {
+            self.say(&tr(
+                "For now, photos go to Commons one at a time: select one",
+            ));
+            return;
+        }
+        if let Some((folder, stem)) = self.without_marked(photos).pop() {
+            tasks::spawn_commons_taken(self.sender.clone(), root, folder, stem);
+        }
+    }
+
+    fn ask_what_commons_says(
+        &self,
+        folder: String,
+        stem: String,
+        taken: rangee_core::commons::Taken,
+        people: Vec<String>,
+    ) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let photo = (folder.clone(), stem.clone());
+        let said = self.said_of(std::slice::from_ref(&photo));
+        let captions = self.settings.describe_language();
+        let language = settings::IN_ENGLISH
+            .iter()
+            .position(|name| *name == captions)
+            .map_or("en", |at| TEXT_LANGUAGES[at]);
+        let proposal = commons::Proposal {
+            draft: self.commons_drafts.borrow().get(&photo).cloned(),
+            picture: small_texture(&root.join(&folder), &stem).unwrap_or_else(|error| {
+                self.log_line(&error);
+                None
+            }),
+            taken,
+            caption: proposed_text(&said),
+            album: AlbumTarget::from_relative_path(&folder)
+                .and_then(|album| album.name().map(str::to_string))
+                .unwrap_or_default(),
+            language,
+            licence: self.settings.commons_licence(),
+            author: self.settings.commons_author(),
+            account: self.settings.commons_account(),
+            people,
+            already: self
+                .published
+                .borrow()
+                .get(&(folder.clone(), stem.to_lowercase()))
+                .and_then(|places| {
+                    places
+                        .iter()
+                        .find(|place| place.service == self.commons_site().service)
+                })
+                .map(|place| place.at.get(..10).unwrap_or(&place.at).to_string()),
+            live: self.settings.commons_live(),
+            folder,
+            stem,
+        };
+        let window = commons::PageWindow::open(&self.window, &self.sender, &proposal);
+        self.commons_window.replace(Some(window));
+    }
+
+    /// Shares a photo on Commons as a task; one at a time.
+    fn share_on_commons(&self, page: rangee_core::commons::Page) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        if let Err(error) = self.settings.set_commons_author(&page.author) {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
+        if std::mem::replace(&mut self.state.borrow_mut().publishing, true) {
+            self.say(&tr(
+                "Photos are being shared already: see the Tasks, where that can be stopped",
+            ));
+            return;
+        }
+        let title = format!("{} — {}", tr("Sharing on Wikimedia Commons"), page.title);
+        let (task, cancel) = self.add_task(&title, None, false);
+        tasks::spawn_share_on_commons(
+            self.sender.clone(),
+            task,
+            self.commons_site(),
+            root,
+            page,
+            cancel,
+        );
     }
 
     fn keep_pixelfed_account(&self, address: &str, name: &str) {
@@ -19609,6 +19852,7 @@ impl Ui {
         }
         self.compare_button.set_sensitive(photos.len() > 1);
         self.post_action.set_enabled(!photos.is_empty());
+        self.commons_action.set_enabled(!photos.is_empty());
         // The button does the other way round once all are marked.
         let marked = selected_rows(&self.photo_selection)
             .iter()
@@ -23357,6 +23601,16 @@ mod tests {
             }),
             "Immich — 2026-12-21"
         );
+        // A photo on the test site is not said to be on Commons.
+        let on = |live| {
+            published_text(&Published {
+                service: commons::site(live).service.to_string(),
+                at: "2026-12-28T00:10:00Z".to_string(),
+                link: String::new(),
+            })
+        };
+        assert_eq!(on(true), "Wikimedia Commons — 2026-12-28");
+        assert_eq!(on(false), "Test site of Wikimedia Commons — 2026-12-28");
     }
 
     #[test]

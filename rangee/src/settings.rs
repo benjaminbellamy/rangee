@@ -3,6 +3,7 @@
 use crate::bell::Kind;
 use crate::button_face::FACES;
 use crate::reminders::{DELAYS, USUAL_DELAY};
+use rangee_core::commons::Licence;
 use rangee_core::memories;
 use std::path::{Path, PathBuf};
 
@@ -51,6 +52,10 @@ const PEOPLE_AT_IMPORT: &str = "people-at-import";
 const POST_MODEL: &str = "post-model";
 const POST_LANGUAGE: &str = "post-language";
 const LAST_ALBUM: &str = "last-album";
+const COMMONS_ACCOUNT: &str = "commons-account";
+const COMMONS_LIVE: &str = "commons-live";
+const COMMONS_LICENCE: &str = "commons-licence";
+const COMMONS_AUTHOR: &str = "commons-author";
 const PIXELFED_ADDRESS: &str = "pixelfed-address";
 const PIXELFED_ACCOUNT: &str = "pixelfed-account";
 const POST_SEEN_BY: &str = "post-seen-by";
@@ -943,6 +948,52 @@ impl Settings {
 
     pub fn set_at_import(&self, job: Job, ticked: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, at_import_key(job), ticked);
+        self.save()
+    }
+
+    /// The name of the account on Commons that is connected, empty when there
+    /// is none.
+    pub fn commons_account(&self) -> String {
+        text_or(self.file.string(GROUP, COMMONS_ACCOUNT).ok().as_deref(), "")
+    }
+
+    pub fn set_commons_account(&self, name: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, COMMONS_ACCOUNT, name);
+        self.save()
+    }
+
+    /// Whether photos go to Commons: until the user says so, they go to the
+    /// site made to try on.
+    pub fn commons_live(&self) -> bool {
+        self.file.boolean(GROUP, COMMONS_LIVE).unwrap_or(false)
+    }
+
+    pub fn set_commons_live(&self, live: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, COMMONS_LIVE, live);
+        self.save()
+    }
+
+    /// The licence proposed for photos on Commons.
+    pub fn commons_licence(&self) -> Licence {
+        self.file
+            .string(GROUP, COMMONS_LICENCE)
+            .ok()
+            .and_then(|code| Licence::parse(&code))
+            .unwrap_or_default()
+    }
+
+    pub fn set_commons_licence(&self, licence: Licence) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, COMMONS_LICENCE, licence.code());
+        self.save()
+    }
+
+    /// The author named on Commons, as last typed; empty at first.
+    pub fn commons_author(&self) -> String {
+        text_or(self.file.string(GROUP, COMMONS_AUTHOR).ok().as_deref(), "")
+    }
+
+    pub fn set_commons_author(&self, author: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, COMMONS_AUTHOR, author);
         self.save()
     }
 

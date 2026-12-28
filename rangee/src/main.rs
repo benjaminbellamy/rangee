@@ -4,6 +4,7 @@ mod bell;
 mod best_pictures;
 mod bring_window;
 mod button_face;
+mod commons;
 mod compare;
 mod copies_setup;
 mod cost;

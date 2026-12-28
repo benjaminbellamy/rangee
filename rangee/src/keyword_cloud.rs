@@ -10,7 +10,7 @@ use gtk::prelude::*;
 use rangee_core::keyword_tree::Branch;
 
 use crate::message::{Message, post};
-use crate::place::{Place, branch_name};
+use crate::place::Place;
 use crate::window::Line;
 
 pub const STYLE: &str = "
@@ -102,7 +102,6 @@ pub struct KeywordCloud {
     pub root: gtk::ScrolledWindow,
     sender: Sender<Message>,
     note: gtk::Label,
-    branches: adw::WrapBox,
     cloud: adw::WrapBox,
     shown: RefCell<Vec<Word>>,
 }
@@ -116,15 +115,10 @@ impl KeywordCloud {
         note.set_xalign(0.0);
         note.set_wrap(true);
         note.add_css_class("dim-label");
-        let wrapping = |spacing: i32| {
-            let wrapping = adw::WrapBox::new();
-            wrapping.set_child_spacing(spacing);
-            wrapping.set_line_spacing(0);
-            wrapping.add_css_class("cloud");
-            wrapping
-        };
-        let branches = wrapping(4);
-        let cloud = wrapping(6);
+        let cloud = adw::WrapBox::new();
+        cloud.set_child_spacing(6);
+        cloud.set_line_spacing(0);
+        cloud.add_css_class("cloud");
         cloud.set_align(0.5);
         let page = gtk::Box::new(gtk::Orientation::Vertical, 12);
         page.set_margin_top(MARGIN);
@@ -133,7 +127,6 @@ impl KeywordCloud {
         page.set_margin_end(MARGIN);
         page.append(&title);
         page.append(&note);
-        page.append(&branches);
         page.append(&cloud);
         let root = gtk::ScrolledWindow::new();
         root.set_hscrollbar_policy(gtk::PolicyType::Never);
@@ -143,7 +136,6 @@ impl KeywordCloud {
             root,
             sender: sender.clone(),
             note,
-            branches,
             cloud,
             shown: RefCell::default(),
         };
@@ -158,33 +150,11 @@ impl KeywordCloud {
         if *self.shown.borrow() == words {
             return;
         }
-        for wrapping in [&self.branches, &self.cloud] {
-            while let Some(child) = wrapping.first_child() {
-                wrapping.remove(&child);
-            }
-        }
-        for branch in Branch::ALL {
-            if words.iter().any(|word| word.branch == branch) {
-                self.branches.append(&self.leading_to(
-                    &branch_name(branch),
-                    1.0,
-                    branch,
-                    &tr("Show the photos of this branch"),
-                    Place::KeywordGroup(branch, String::new()),
-                ));
-            }
+        while let Some(child) = self.cloud.first_child() {
+            self.cloud.remove(&child);
         }
         for word in &words {
-            self.cloud.append(
-                &self.leading_to(
-                    &word.name,
-                    word.scale,
-                    word.branch,
-                    &ngettext("{} photo", "{} photos", word.photos as u32)
-                        .replace("{}", &word.photos.to_string()),
-                    word.place.clone(),
-                ),
-            );
+            self.cloud.append(&self.leading_to(word));
         }
         self.shown.replace(words);
         self.tell();
@@ -194,22 +164,15 @@ impl KeywordCloud {
         self.note.set_text(&match self.shown.borrow().is_empty() {
             true => tr("No keyword yet. Type some in the right panel, or let “Analyse” find them."),
             false => tr(
-                "The more photos a word has, the larger it is. (Groups) and ((branches)) stand among the keywords. Click one to see its photos. The colours are those of the branches:",
+                "The more photos a word has, the larger it is. (Groups) and ((branches)) stand among the keywords. Click one to see its photos. The colours are those of the branches.",
             ),
         });
     }
 
-    fn leading_to(
-        &self,
-        name: &str,
-        scale: f64,
-        branch: Branch,
-        tooltip: &str,
-        place: Place,
-    ) -> gtk::Button {
-        let label = gtk::Label::new(Some(name));
+    fn leading_to(&self, word: &Word) -> gtk::Button {
+        let label = gtk::Label::new(Some(&word.name));
         let sizes = pango::AttrList::new();
-        sizes.insert(pango::AttrFloat::new_scale(scale));
+        sizes.insert(pango::AttrFloat::new_scale(word.scale));
         label.set_attributes(Some(&sizes));
         // One typed very long must not widen the window.
         label.set_ellipsize(pango::EllipsizeMode::End);
@@ -217,9 +180,12 @@ impl KeywordCloud {
         button.set_child(Some(&label));
         button.set_valign(gtk::Align::Center);
         button.add_css_class("flat");
-        button.add_css_class(colour(branch));
-        button.set_tooltip_text(Some(tooltip));
-        let sender = self.sender.clone();
+        button.add_css_class(colour(word.branch));
+        button.set_tooltip_text(Some(
+            &ngettext("{} photo", "{} photos", word.photos as u32)
+                .replace("{}", &word.photos.to_string()),
+        ));
+        let (sender, place) = (self.sender.clone(), word.place.clone());
         button.connect_clicked(move |_| post(&sender, Message::Go(place.clone())));
         button
     }

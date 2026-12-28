@@ -643,8 +643,11 @@ after 1, 3 or 6 months.
 
 Each day, rangée brings back a few of your old photos, up to four memories.
 They are cards on the home page, and lines under **Memories** in the left
-panel. A click opens the photos of a memory, thirty at most, as a page like
-any other: you can rate them, share them or see them full screen.
+panel. A click plays the photos of a memory, fifteen at most, as a sliding
+mosaic (see [Slideshow](#slideshow)). Escape then shows its page, like any
+other: you can rate the photos, share them or see them full screen. The
+settings, under **Memories**, let you choose another slideshow, or the page
+only.
 
 No AI picks them. rangée goes by what it already knows: dates, places,
 people, albums, your hearts, then its own rating. With a bit of chance, each
@@ -790,6 +793,36 @@ the list, F11 opens the selected photo that way, and so does the screen icon
 at the top right of the photo under the pointer. The arrows and the star
 keys work there; once you press a star key, the hearts and the sparkles show
 until you leave the whole screen. F11 or Escape comes back to the window.
+
+### Slideshow
+
+**Slideshow**, in the bar at the bottom beside the slider for the size of
+the pictures, plays the photos of the page on the whole screen. If several
+are selected, only those play; if one is, it starts from that one. Videos
+are left out. After the last photo it starts again, and the screen does not
+go to sleep.
+
+The small arrow beside the button lists three modes; rangée remembers the
+last one you used:
+
+- **Photos**: each photo is shown whole and does not move.
+- **Moving photos**: each photo fills the screen and comes closer, goes away
+  or slides, towards the faces if rangée found some. Its edges may leave the
+  screen.
+- **Sliding mosaic**: photos of different sizes fill a grid of three squares
+  by three. Others slide into their place, most often one by one, here and
+  there. With fewer than ten photos the grid is smaller, so that none is
+  seen twice. The edges of a photo may be cut; faces stay in view when
+  rangée found them.
+
+Space pauses. The Left and Right arrows go to the photo before and after, or
+have one photo of the mosaic come or leave. 1, 2 and 3 change the mode, and
+Escape comes back to the page. Moving the mouse shows a bar with the same
+choices.
+
+How long each photo stays, from 1 to 12 seconds, is set in the settings,
+under **General**. It is 3 seconds at first. The mosaic changes faster or
+slower with it.
 
 ### The right panel
 
@@ -1506,9 +1539,9 @@ map.
   always both); the language (English, French, German, Spanish, Italian,
   Dutch), applied at the next start; what to do with what other software
   wrote; what a double click does and which programs open photos; how a
-  copied image is made; which messages the bell gives, and whether the
-  desktop shows them too; and a button that rebuilds the index of the
-  working drive.
+  copied image is made; how long each photo of a slideshow stays; which
+  messages the bell gives, and whether the desktop shows them too; and a
+  button that rebuilds the index of the working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Places**: the place-name service, with a button that puts back the
@@ -1516,8 +1549,9 @@ map.
   many minutes.
 - **Analysis**: which boxes start ticked on the Import page; how alike
   photos must be to go together; the table of anamorphic lenses.
-- **Memories**: whether old photos come back, which kinds, and whether the
-  bell tells of them; whether a model writes their small line; what you hid.
+- **Memories**: whether old photos come back, which kinds, how a memory
+  opens, and whether the bell tells of them; whether a model writes their
+  small line; what you hid.
 - **Sharing**: the address of Immich and its key; your Pixelfed account.
 - **Local copies**: your copies on other disks or a NAS; for each, whether
   all the albums go there by default, its room and what the next sync does.
@@ -1546,6 +1580,9 @@ passphrases first: without them, nobody can open the online backup again.
 - Ctrl+I: the right panel.
 - Ctrl+M: the messages.
 - F11: the photo on the whole screen, and back.
+- Shift+F11: play the photos of the page. Then Space: pause, or go on. Left,
+  Right: previous, next photo. 1, 2, 3: photos, moving photos, mosaic.
+  Escape: back to the page.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
 - P: photos or not. V: videos or not. L: look-alikes together or apart. Q:

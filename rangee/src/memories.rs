@@ -478,7 +478,7 @@ pub fn title(subject: &Subject, south: bool) -> String {
 
 /// The small line under the title: when it was, as closely as the title
 /// does not say it.
-fn when(memory: &Memory) -> String {
+pub fn when(memory: &Memory) -> String {
     let (first, last) = (memory.first, memory.last);
     let format = match &memory.subject {
         Subject::Day(_) => "%Y-%m-%d",

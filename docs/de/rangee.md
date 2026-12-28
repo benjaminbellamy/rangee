@@ -712,9 +712,12 @@ Sicherung überfällig ist: nach 1, 3 oder 6 Monaten.
 
 Jeden Tag holt rangée einige Ihrer alten Fotos zurück, bis zu vier
 Rückblicke. Sie erscheinen als Karten auf der Startseite und als Zeilen
-unter **Rückblicke** in der linken Seitenleiste. Ein Klick öffnet die Fotos
-eines Rückblicks, höchstens dreißig, als eine Seite wie jede andere: Sie
-können sie bewerten, teilen oder im Vollbild ansehen.
+unter **Rückblicke** in der linken Seitenleiste. Ein Klick spielt die Fotos
+eines Rückblicks, höchstens fünfzehn, als gleitendes Mosaik ab (siehe
+[Diaschau](#diaschau)). Esc zeigt danach seine Seite, die wie jede andere
+ist: Sie können die Fotos bewerten, teilen oder im Vollbild ansehen. In den
+Einstellungen unter **Rückblicke** können Sie eine andere Diaschau wählen,
+oder nur die Seite.
 
 Keine KI wählt sie aus. rangée richtet sich nach dem, was es schon weiß:
 Datum, Orte, Personen, Alben, Ihre Herzen, dann seine eigene Bewertung. Mit
@@ -875,6 +878,37 @@ Bildschirmsymbol oben rechts auf dem Foto unter dem Mauszeiger. Die Pfeile
 und die Sternetasten funktionieren dort; sobald Sie eine Sternetaste
 drücken, sind die Herzen und die Funken zu sehen, bis Sie das Vollbild
 verlassen. F11 oder Escape führt zum Fenster zurück.
+
+### Diaschau
+
+**Diaschau**, in der unteren Leiste neben dem Regler für die Größe der
+Bilder, spielt die Fotos der Seite auf dem ganzen Bildschirm ab. Sind
+mehrere ausgewählt, werden nur diese gezeigt; ist eines ausgewählt, beginnt
+sie damit. Videos werden ausgelassen. Nach dem letzten Foto beginnt sie von
+vorn, und der Bildschirm schaltet sich nicht ab.
+
+Der kleine Pfeil neben dem Knopf bietet drei Arten an; rangée merkt sich die
+zuletzt benutzte:
+
+- **Fotos**: Jedes Foto wird ganz gezeigt und bewegt sich nicht.
+- **Bewegte Fotos**: Jedes Foto füllt den Bildschirm und kommt näher,
+  entfernt sich oder gleitet, auf die Gesichter zu, wenn rangée welche
+  gefunden hat. Seine Ränder können den Bildschirm verlassen.
+- **Gleitendes Mosaik**: Verschieden große Fotos füllen ein Raster aus drei
+  mal drei Feldern. Andere gleiten an ihren Platz, meist eines nach dem
+  anderen, mal hier, mal dort. Bei weniger als zehn Fotos ist das Raster
+  kleiner, damit keines zweimal zu sehen ist. Die Ränder eines Fotos können
+  beschnitten sein; Gesichter bleiben sichtbar, wenn rangée sie gefunden
+  hat.
+
+Die Leertaste hält an. Die Pfeile links und rechts gehen zum vorigen und
+nächsten Foto oder lassen ein Foto des Mosaiks kommen oder gehen. 1, 2 und 3
+wechseln die Art, und Esc führt zurück zur Seite. Eine Bewegung der Maus
+zeigt eine Leiste mit denselben Möglichkeiten.
+
+Wie lange jedes Foto bleibt, von 1 bis 12 Sekunden, wird in den
+Einstellungen unter **Allgemein** gewählt. Anfangs sind es 3 Sekunden. Das
+Mosaik wechselt entsprechend schneller oder langsamer.
 
 ### Die rechte Seitenleiste
 
@@ -1662,10 +1696,10 @@ zeichnen.
   unteren zeigen immer beides); die Sprache (Englisch, Französisch, Deutsch,
   Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start gilt;
   was mit dem geschieht, was andere Software geschrieben hat; was ein
-  Doppelklick tut und welche Programme Fotos öffnen; wie ein kopiertes Bild
-  gemacht wird; welche Mitteilungen die Glocke gibt, und ob der Desktop sie
-  auch zeigt; und eine Schaltfläche, die den Index des Arbeitslaufwerks neu
-  aufbaut.
+  Doppelklick tut und welche Programme Fotos öffnen; wie lange jedes Foto
+  einer Diaschau bleibt; wie ein kopiertes Bild gemacht wird; welche
+  Mitteilungen die Glocke gibt, und ob der Desktop sie auch zeigt; und eine
+  Schaltfläche, die den Index des Arbeitslaufwerks neu aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
@@ -1675,9 +1709,9 @@ zeichnen.
 - **Analyse**: welche Felder auf der Seite Importieren von Anfang an
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
   die Tabelle der anamorphotischen Objektive.
-- **Rückblicke**: ob alte Fotos zurückkommen, welche Arten, und ob die
-  Glocke sie meldet; ob ein Modell ihre kleine Zeile schreibt; was Sie
-  ausgeblendet haben.
+- **Rückblicke**: ob alte Fotos zurückkommen, welche Arten, wie sich ein
+  Rückblick öffnet, und ob die Glocke sie meldet; ob ein Modell ihre kleine
+  Zeile schreibt; was Sie ausgeblendet haben.
 - **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
 - **Lokale Kopien**: Ihre Kopien auf anderen Laufwerken oder einem NAS; für
   jede, ob standardmäßig alle Alben dorthin gehen, ihr Platz und was die
@@ -1710,6 +1744,9 @@ kann niemand die Online-Sicherung wieder öffnen.
 - Strg+I: die rechte Seitenleiste.
 - Strg+M: die Mitteilungen.
 - F11: das Foto auf dem ganzen Bildschirm, und zurück.
+- Umschalt+F11: die Fotos der Seite abspielen. Danach Leertaste: anhalten
+  oder weiter. Links, Rechts: voriges, nächstes Foto. 1, 2, 3: Fotos,
+  bewegte Fotos, Mosaik. Esc: zurück zur Seite.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.

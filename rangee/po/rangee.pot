@@ -1856,6 +1856,48 @@ msgstr ""
 msgid "Make it the working drive"
 msgstr ""
 
+msgid "Moving photos"
+msgstr ""
+
+msgid "Sliding mosaic"
+msgstr ""
+
+msgid "Each photo is shown whole and does not move"
+msgstr ""
+
+msgid "Each photo fills the screen and moves slowly, towards the faces if there are any"
+msgstr ""
+
+msgid "Photos of different sizes fill the screen, and others slide into their place one by one"
+msgstr ""
+
+msgid "Slideshow"
+msgstr ""
+
+msgid "The photo before"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "The photo after"
+msgstr ""
+
+msgid "Close the slideshow"
+msgstr ""
+
+msgid "A slideshow is playing"
+msgstr ""
+
+msgid "Go on"
+msgstr ""
+
+msgid "Play the photos of this page on the whole screen; if several are selected, only those"
+msgstr ""
+
+msgid "Other ways to play the photos"
+msgstr ""
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr ""
 
@@ -3179,6 +3221,12 @@ msgstr ""
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr ""
 
+msgid "How long a slideshow shows a photo before the next one"
+msgstr ""
+
+msgid "Each photo stays for"
+msgstr ""
+
 msgid "Tell when something went wrong"
 msgstr ""
 
@@ -3366,6 +3414,15 @@ msgid "Years and seasons"
 msgstr ""
 
 msgid "A year or a season that is over"
+msgstr ""
+
+msgid "Its page only"
+msgstr ""
+
+msgid "What a click on a memory shows. After a slideshow, Escape shows the page with its photos."
+msgstr ""
+
+msgid "A memory opens as"
 msgstr ""
 
 msgid "Small line under the title"
@@ -4808,6 +4865,12 @@ msgstr ""
 msgid "Photos wait to be brought. Plug in their drive, then open the working drive again:"
 msgstr ""
 
+msgid "Open a page of photos first"
+msgstr ""
+
+msgid "There is no photo to play here"
+msgstr ""
+
 msgid "Rendering…"
 msgstr ""
 
@@ -5176,6 +5239,11 @@ msgstr[1] ""
 
 msgid "file to take"
 msgid_plural "files to take"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} second"
+msgid_plural "{} seconds"
 msgstr[0] ""
 msgstr[1] ""
 

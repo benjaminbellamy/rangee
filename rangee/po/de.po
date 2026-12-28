@@ -1862,6 +1862,48 @@ msgstr "Schließen"
 msgid "Make it the working drive"
 msgstr "Zum Arbeitslaufwerk machen"
 
+msgid "Moving photos"
+msgstr "Bewegte Fotos"
+
+msgid "Sliding mosaic"
+msgstr "Gleitendes Mosaik"
+
+msgid "Each photo is shown whole and does not move"
+msgstr "Jedes Foto wird ganz gezeigt und bewegt sich nicht"
+
+msgid "Each photo fills the screen and moves slowly, towards the faces if there are any"
+msgstr "Jedes Foto füllt den Bildschirm und bewegt sich langsam, auf die Gesichter zu, wenn es welche gibt"
+
+msgid "Photos of different sizes fill the screen, and others slide into their place one by one"
+msgstr "Verschieden große Fotos füllen den Bildschirm, und andere gleiten eines nach dem anderen an ihren Platz"
+
+msgid "Slideshow"
+msgstr "Diaschau"
+
+msgid "The photo before"
+msgstr "Das vorige Foto"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "The photo after"
+msgstr "Das nächste Foto"
+
+msgid "Close the slideshow"
+msgstr "Die Diaschau schließen"
+
+msgid "A slideshow is playing"
+msgstr "Eine Diaschau läuft"
+
+msgid "Go on"
+msgstr "Weiter"
+
+msgid "Play the photos of this page on the whole screen; if several are selected, only those"
+msgstr "Die Fotos dieser Seite auf dem ganzen Bildschirm abspielen; sind mehrere ausgewählt, nur diese"
+
+msgid "Other ways to play the photos"
+msgstr "Andere Arten, die Fotos abzuspielen"
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "Fotos haben Sterne, Markierungen, Texte oder Stichwörter aus anderer Software übernommen"
 
@@ -3185,6 +3227,12 @@ msgstr "Hauptdatenbank neu aufbauen"
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr "Die Hauptdatenbank ist ein Index der Alben im Wurzelverzeichnis des Laufwerks. rangée hält sie selbst aktuell; bauen Sie sie nur neu auf, wenn sie falsch erscheint."
 
+msgid "How long a slideshow shows a photo before the next one"
+msgstr "Wie lange eine Diaschau ein Foto vor dem nächsten zeigt"
+
+msgid "Each photo stays for"
+msgstr "Jedes Foto bleibt"
+
 msgid "Tell when something went wrong"
 msgstr "Mitteilen, wenn etwas schiefgegangen ist"
 
@@ -3373,6 +3421,15 @@ msgstr "Jahre und Jahreszeiten"
 
 msgid "A year or a season that is over"
 msgstr "Ein Jahr oder eine Jahreszeit, die vorbei ist"
+
+msgid "Its page only"
+msgstr "Nur seine Seite"
+
+msgid "What a click on a memory shows. After a slideshow, Escape shows the page with its photos."
+msgstr "Was ein Klick auf einen Rückblick zeigt. Nach einer Diaschau zeigt Esc die Seite mit den Fotos."
+
+msgid "A memory opens as"
+msgstr "Ein Rückblick öffnet sich als"
 
 msgid "Small line under the title"
 msgstr "Kleine Zeile unter dem Titel"
@@ -4814,6 +4871,12 @@ msgstr "Import wird fortgesetzt von"
 msgid "Photos wait to be brought. Plug in their drive, then open the working drive again:"
 msgstr "Fotos warten darauf, geholt zu werden. Schließen Sie ihr Laufwerk an und öffnen Sie dann das Arbeitslaufwerk erneut:"
 
+msgid "Open a page of photos first"
+msgstr "Öffnen Sie zuerst eine Seite mit Fotos"
+
+msgid "There is no photo to play here"
+msgstr "Hier gibt es kein Foto zum Abspielen"
+
 msgid "Rendering…"
 msgstr "Wird gerendert…"
 
@@ -5184,6 +5247,11 @@ msgid "file to take"
 msgid_plural "files to take"
 msgstr[0] "zu übernehmende Datei"
 msgstr[1] "zu übernehmende Dateien"
+
+msgid "{} second"
+msgid_plural "{} seconds"
+msgstr[0] "{} Sekunde"
+msgstr[1] "{} Sekunden"
 
 msgid "{} month"
 msgid_plural "{} months"

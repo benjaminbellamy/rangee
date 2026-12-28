@@ -17,6 +17,7 @@ use rangee_core::xmp::SaidLens;
 
 use crate::memories::Today;
 use crate::place::{Fold, Place, Section};
+use crate::slideshow;
 
 /// What can be asked of all the boxes of a list at once.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -121,6 +122,8 @@ pub enum Message {
     },
     /// Never show this memory again, or do.
     HideMemory(Subject, bool),
+    /// How a memory opens; its page alone when no mode is given.
+    MemoriesPlayChosen(Option<slideshow::Mode>),
     /// The model wrote lines of the memories, or gave up.
     MemoriesWritten,
     /// Whether it does.
@@ -227,6 +230,12 @@ pub enum Message {
     CloseViewer,
     /// F11: shows the photo on the whole screen, or in the window again.
     ToggleFullScreen,
+    /// Plays the photos of the page on the whole screen, in the mode given
+    /// or in the last one.
+    PlaySlideshow(Option<slideshow::Mode>),
+    /// The mode was changed while the photos play.
+    SlideshowMode(slideshow::Mode),
+    SlideshowSeconds(u32),
     /// The window now takes the whole screen, or no longer does.
     FullScreenChanged,
     /// Asks which lens to add to the table of anamorphic lenses.

@@ -685,9 +685,12 @@ de seguridad: después de 1, 3 o 6 meses.
 
 Cada día, rangée hace volver algunas de tus fotos antiguas, hasta cuatro
 recuerdos. Son tarjetas en la página de inicio, y líneas en **Recuerdos** en
-el panel izquierdo. Un clic abre las fotos de un recuerdo, treinta como
-máximo, en una página como las demás: puedes puntuarlas, compartirlas o
-verlas a pantalla completa.
+el panel izquierdo. Un clic reproduce las fotos de un recuerdo, quince como
+máximo, en un mosaico deslizante (ver [Pase de
+diapositivas](#pase-de-diapositivas)). Escape muestra después su página,
+como las demás: puedes puntuar las fotos, compartirlas o verlas a pantalla
+completa. La configuración, en **Recuerdos**, permite elegir otro pase de
+diapositivas, o solo la página.
 
 Ninguna IA las elige. rangée se guía por lo que ya sabe: las fechas, los
 lugares, las personas, los álbumes, tus corazones y después su propia
@@ -844,6 +847,37 @@ arriba a la derecha de la foto que está bajo el puntero. Las flechas y las
 teclas de estrellas funcionan ahí; en cuanto pulsas una tecla de estrellas,
 los corazones y los destellos se muestran hasta que sales de la pantalla
 completa. F11 o Escape vuelve a la ventana.
+
+### Pase de diapositivas
+
+**Pase de diapositivas**, en la barra inferior junto al control del tamaño
+de las imágenes, reproduce las fotos de la página en toda la pantalla. Si
+hay varias seleccionadas, solo se ven esas; si hay una, empieza por ella.
+Los vídeos se dejan fuera. Tras la última foto vuelve a empezar, y la
+pantalla no se apaga.
+
+La pequeña flecha junto al botón ofrece tres modos; rangée recuerda el
+último que has usado:
+
+- **Fotos**: cada foto se muestra entera y no se mueve.
+- **Fotos en movimiento**: cada foto llena la pantalla y se acerca, se aleja
+  o se desliza, hacia las caras si rangée ha encontrado alguna. Sus bordes
+  pueden salir de la pantalla.
+- **Mosaico deslizante**: fotos de distintos tamaños llenan una cuadrícula
+  de tres por tres casillas. Otras se deslizan a su sitio, casi siempre una
+  por una, aquí y allá. Con menos de diez fotos la cuadrícula es más
+  pequeña, para que ninguna se vea dos veces. Los bordes de una foto pueden
+  quedar recortados; las caras siguen a la vista cuando rangée las ha
+  encontrado.
+
+Espacio pone en pausa. Las flechas izquierda y derecha van a la foto
+anterior y a la siguiente, o hacen llegar o salir una foto del mosaico. 1, 2
+y 3 cambian de modo, y Escape vuelve a la página. Al mover el ratón aparece
+una barra con las mismas opciones.
+
+Cuánto permanece cada foto, de 1 a 12 segundos, se elige en la
+configuración, en **General**. Al principio son 3 segundos. El mosaico
+cambia más o menos rápido según esa elección.
 
 ### El panel derecho
 
@@ -1604,8 +1638,9 @@ nombre a un lugar o dibujar un mapa.
   inferior muestran siempre ambos); el idioma (inglés, francés, alemán,
   español, italiano, neerlandés), que se aplica en el próximo inicio; qué
   hacer con lo que han escrito otros programas; qué hace un doble clic y qué
-  programas abren las fotos; cómo se hace una imagen copiada; qué mensajes
-  da la campana, y si el escritorio los muestra también; y un botón que
+  programas abren las fotos; cómo se hace una imagen copiada; cuánto
+  permanece cada foto de un pase de diapositivas; qué mensajes da la
+  campana, y si el escritorio los muestra también; y un botón que
   reconstruye el índice de la unidad de trabajo.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
@@ -1616,9 +1651,9 @@ nombre a un lugar o dibujar un mapa.
 - **Análisis**: qué casillas aparecen marcadas de entrada en la página
   Importar; cuánto deben parecerse las fotos para ir juntas; la tabla de
   objetivos anamórficos.
-- **Recuerdos**: si vuelven las fotos antiguas, de qué tipos, y si la
-  campana avisa de ellos; si un modelo escribe su línea pequeña; lo que has
-  ocultado.
+- **Recuerdos**: si vuelven las fotos antiguas, de qué tipos, cómo se abre
+  un recuerdo, y si la campana avisa de ellos; si un modelo escribe su línea
+  pequeña; lo que has ocultado.
 - **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed.
 - **Copias locales**: tus copias en otros discos o en un NAS; de cada una,
   si todos los álbumes van allí de forma predeterminada, su espacio y lo que
@@ -1651,6 +1686,9 @@ ellas, nadie podrá volver a abrir la copia de seguridad en línea.
 - Ctrl+I: el panel derecho.
 - Ctrl+M: los mensajes.
 - F11: la foto en toda la pantalla, y vuelta.
+- Mayús+F11: reproducir las fotos de la página. Después, Espacio: pausa, o
+  continuar. Izquierda, Derecha: foto anterior, siguiente. 1, 2, 3: fotos,
+  fotos en movimiento, mosaico. Escape: volver a la página.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
 - P: fotos o no. V: vídeos o no. L: fotos parecidas juntas o separadas. Q:

@@ -1862,6 +1862,48 @@ msgstr "Sluiten"
 msgid "Make it the working drive"
 msgstr "Er de werkschijf van maken"
 
+msgid "Moving photos"
+msgstr "Bewegende foto’s"
+
+msgid "Sliding mosaic"
+msgstr "Schuivend mozaïek"
+
+msgid "Each photo is shown whole and does not move"
+msgstr "Elke foto wordt in haar geheel getoond en beweegt niet"
+
+msgid "Each photo fills the screen and moves slowly, towards the faces if there are any"
+msgstr "Elke foto vult het scherm en beweegt langzaam, naar de gezichten toe als die er zijn"
+
+msgid "Photos of different sizes fill the screen, and others slide into their place one by one"
+msgstr "Foto’s van verschillende grootte vullen het scherm, en andere schuiven één voor één op hun plaats"
+
+msgid "Slideshow"
+msgstr "Diavoorstelling"
+
+msgid "The photo before"
+msgstr "De vorige foto"
+
+msgid "Pause"
+msgstr "Pauze"
+
+msgid "The photo after"
+msgstr "De volgende foto"
+
+msgid "Close the slideshow"
+msgstr "De diavoorstelling sluiten"
+
+msgid "A slideshow is playing"
+msgstr "Er loopt een diavoorstelling"
+
+msgid "Go on"
+msgstr "Doorgaan"
+
+msgid "Play the photos of this page on the whole screen; if several are selected, only those"
+msgstr "De foto’s van deze pagina op het hele scherm afspelen; zijn er meerdere geselecteerd, dan alleen die"
+
+msgid "Other ways to play the photos"
+msgstr "Andere manieren om de foto’s af te spelen"
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "foto’s hebben sterren, labels, teksten of trefwoorden uit andere software overgenomen"
 
@@ -3185,6 +3227,12 @@ msgstr "De hoofddatabase opnieuw opbouwen"
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr "De hoofddatabase is een index van de albums, bewaard in de hoofdmap van de schijf. rangée houdt die zelf bij; bouw ze alleen opnieuw op als ze niet lijkt te kloppen."
 
+msgid "How long a slideshow shows a photo before the next one"
+msgstr "Hoelang een diavoorstelling een foto toont vóór de volgende"
+
+msgid "Each photo stays for"
+msgstr "Elke foto blijft"
+
 msgid "Tell when something went wrong"
 msgstr "Melden wanneer er iets misging"
 
@@ -3373,6 +3421,15 @@ msgstr "Jaren en seizoenen"
 
 msgid "A year or a season that is over"
 msgstr "Een jaar of seizoen dat voorbij is"
+
+msgid "Its page only"
+msgstr "Alleen de pagina ervan"
+
+msgid "What a click on a memory shows. After a slideshow, Escape shows the page with its photos."
+msgstr "Wat een klik op een terugblik toont. Na een diavoorstelling toont Escape de pagina met de foto’s."
+
+msgid "A memory opens as"
+msgstr "Een terugblik opent als"
 
 msgid "Small line under the title"
 msgstr "Kleine regel onder de titel"
@@ -4814,6 +4871,12 @@ msgstr "De import hervatten vanaf"
 msgid "Photos wait to be brought. Plug in their drive, then open the working drive again:"
 msgstr "Er wachten foto’s om te worden overgebracht. Sluit hun schijf aan en open de werkschijf opnieuw:"
 
+msgid "Open a page of photos first"
+msgstr "Open eerst een pagina met foto’s"
+
+msgid "There is no photo to play here"
+msgstr "Hier is geen foto om af te spelen"
+
 msgid "Rendering…"
 msgstr "Renderen…"
 
@@ -5184,6 +5247,11 @@ msgid "file to take"
 msgid_plural "files to take"
 msgstr[0] "bestand om over te nemen"
 msgstr[1] "bestanden om over te nemen"
+
+msgid "{} second"
+msgid_plural "{} seconds"
+msgstr[0] "{} seconde"
+msgstr[1] "{} seconden"
 
 msgid "{} month"
 msgid_plural "{} months"

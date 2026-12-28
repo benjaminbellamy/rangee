@@ -694,9 +694,12 @@ na 1, 3 of 6 maanden.
 
 Elke dag haalt rangée enkele van uw oude foto’s terug, tot vier
 terugblikken. Het zijn kaarten op de startpagina, en regels onder
-**Terugblikken** in het linkerpaneel. Een klik opent de foto’s van een
-terugblik, hoogstens dertig, op een pagina zoals elke andere: u kunt ze
-waarderen, delen of op volledig scherm bekijken.
+**Terugblikken** in het linkerpaneel. Een klik speelt de foto’s van een
+terugblik, hoogstens vijftien, af als een schuivend mozaïek (zie
+[Diavoorstelling](#diavoorstelling)). Escape toont daarna de pagina ervan,
+zoals elke andere: u kunt de foto’s waarderen, delen of op volledig scherm
+bekijken. In de instellingen, onder **Terugblikken**, kiest u een andere
+diavoorstelling, of alleen de pagina.
 
 Geen AI kiest ze. rangée gaat af op wat het al weet: datums, plaatsen,
 personen, albums, uw hartjes, en dan zijn eigen waardering. Met een beetje
@@ -850,6 +853,37 @@ rechtsboven op de foto onder de aanwijzer. De pijlen en de sterrentoetsen
 werken daar; zodra u op een sterrentoets drukt, blijven de harten en de
 fonkelingen zichtbaar tot u het volledige scherm verlaat. F11 of Escape gaat
 terug naar het venster.
+
+### Diavoorstelling
+
+**Diavoorstelling**, in de onderste balk naast de schuif voor de grootte van
+de afbeeldingen, speelt de foto’s van de pagina af op het hele scherm. Zijn
+er meerdere geselecteerd, dan alleen die; is er één geselecteerd, dan begint
+ze daarmee. Video’s worden overgeslagen. Na de laatste foto begint ze
+opnieuw, en het scherm gaat niet uit.
+
+De kleine pijl naast de knop biedt drie manieren; rangée onthoudt de laatst
+gebruikte:
+
+- **Foto’s**: elke foto wordt in haar geheel getoond en beweegt niet.
+- **Bewegende foto’s**: elke foto vult het scherm en komt dichterbij, gaat
+  verder weg of schuift, naar de gezichten toe als rangée er heeft gevonden.
+  De randen kunnen buiten het scherm vallen.
+- **Schuivend mozaïek**: foto’s van verschillende grootte vullen een raster
+  van drie bij drie vakken. Andere schuiven op hun plaats, meestal één voor
+  één, nu eens hier, dan weer daar. Bij minder dan tien foto’s is het raster
+  kleiner, zodat geen enkele twee keer te zien is. De randen van een foto
+  kunnen afgesneden zijn; gezichten blijven in beeld als rangée ze heeft
+  gevonden.
+
+Spatie pauzeert. De pijlen links en rechts gaan naar de vorige en volgende
+foto, of laten een foto van het mozaïek komen of gaan. 1, 2 en 3 kiezen een
+andere manier, en Escape keert terug naar de pagina. Als u de muis beweegt,
+verschijnt een balk met dezelfde keuzes.
+
+Hoelang elke foto blijft, van 1 tot 12 seconden, kiest u in de instellingen,
+onder **Algemeen**. In het begin is dat 3 seconden. Het mozaïek verandert
+daarmee sneller of langzamer.
 
 ### Het rechterpaneel
 
@@ -1620,8 +1654,9 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   Italiaans, Nederlands), toegepast bij de volgende start; wat er gebeurt
   met wat andere software heeft geschreven; wat een dubbelklik doet en welke
   programma’s foto’s openen; hoe een gekopieerde afbeelding wordt gemaakt;
-  welke berichten de bel geeft, en of het bureaublad ze ook toont; en een
-  knop die de index van de werkschijf opnieuw opbouwt.
+  hoelang elke foto van een diavoorstelling blijft; welke berichten de bel
+  geeft, en of het bureaublad ze ook toont; en een knop die de index van de
+  werkschijf opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
@@ -1631,8 +1666,9 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - **Analyse**: welke vakjes bij het begin zijn aangevinkt op de pagina
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
   horen; de tabel met anamorfe objectieven.
-- **Terugblikken**: of oude foto’s terugkomen, welke soorten, en of de bel
-  ze meldt; of een model de kleine regel schrijft; wat u hebt verborgen.
+- **Terugblikken**: of oude foto’s terugkomen, welke soorten, hoe een
+  terugblik opent, en of de bel ze meldt; of een model de kleine regel
+  schrijft; wat u hebt verborgen.
 - **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
 - **Lokale kopieën**: uw kopieën op andere schijven of een NAS; voor elke of
   alle albums er standaard heen gaan, de ruimte en wat de volgende
@@ -1665,6 +1701,9 @@ online back-up nog openen.
 - Ctrl+I: het rechterpaneel.
 - Ctrl+M: de berichten.
 - F11: de foto op het hele scherm, en terug.
+- Shift+F11: de foto’s van de pagina afspelen. Daarna Spatie: pauze, of
+  doorgaan. Links, Rechts: vorige, volgende foto. 1, 2, 3: foto’s, bewegende
+  foto’s, mozaïek. Escape: terug naar de pagina.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.

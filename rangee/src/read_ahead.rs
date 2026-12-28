@@ -6,11 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, mpsc};
 use std::thread;
 
-use async_channel::Sender;
 use gtk::gdk;
-
-use crate::message::{Message, post};
-use crate::tasks;
 
 /// The photos worth keeping, and those of them read so far. Only these are
 /// kept: a photo of 40 megapixels takes over 100 MB.
@@ -39,19 +35,17 @@ fn locked<T>(kept: &Shared<T>) -> MutexGuard<'_, Kept<T>> {
     kept.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-impl ReadAhead {
-    /// Starts the one thread that reads the photos. Those to show that were
-    /// not read ahead come as [`Message::PhotoLoaded`].
-    pub fn start(sender: Sender<Message>) -> ReadAhead {
+impl<T: Clone + Send + 'static> ReadAhead<T> {
+    /// Starts the one thread that reads the photos with `read`. Those to
+    /// show that were not read ahead are `told`.
+    pub fn start(
+        read: impl FnMut(&Path) -> Result<T, String> + Send + 'static,
+        told: impl Fn(PathBuf, Result<T, String>) + Send + 'static,
+    ) -> ReadAhead<T> {
         let (ahead, asked) = ReadAhead::new();
         let kept = ahead.kept.clone();
         thread::spawn(move || {
-            work(
-                &asked,
-                &kept,
-                |path| tasks::decoded(path, None),
-                |path, result| post(&sender, Message::PhotoLoaded { path, result }),
-            );
+            work(&asked, &kept, read, told);
         });
         ahead
     }
@@ -105,7 +99,7 @@ impl<T: Clone> ReadAhead<T> {
 fn work<T: Clone>(
     asked: &mpsc::Receiver<Wish>,
     kept: &Shared<T>,
-    read: impl Fn(&Path) -> Result<T, String>,
+    mut read: impl FnMut(&Path) -> Result<T, String>,
     told: impl Fn(PathBuf, Result<T, String>),
 ) {
     let known = |path: &Path| {

@@ -684,9 +684,11 @@ ritardo: dopo 1, 3 o 6 mesi.
 
 Ogni giorno rangée riporta alcune vecchie foto, fino a quattro ricordi. Sono
 schede nella pagina iniziale, e righe sotto **Ricordi** nel pannello
-sinistro. Un clic apre le foto di un ricordo, trenta al massimo, in una
-pagina come le altre: si possono valutare, condividere o vedere a schermo
-intero.
+sinistro. Un clic mostra le foto di un ricordo, quindici al massimo, in un
+mosaico scorrevole (vedi [Presentazione](#presentazione)). Esc mostra poi la
+sua pagina, come le altre: si possono valutare le foto, condividerle o
+vederle a schermo intero. Le impostazioni, sotto **Ricordi**, permettono di
+scegliere un'altra presentazione, o solo la pagina.
 
 Nessuna IA le sceglie. rangée si basa su ciò che sa già: le date, i luoghi,
 le persone, gli album, i cuori, poi la propria valutazione. Con un po' di
@@ -844,6 +846,36 @@ schermo in alto a destra sulla foto sotto il puntatore. Le frecce e i tasti
 delle stelle vi funzionano; appena si preme un tasto delle stelle, i cuori e
 le scintille restano visibili fino all'uscita dallo schermo intero. F11 o
 Esc riporta alla finestra.
+
+### Presentazione
+
+**Presentazione**, nella barra in basso accanto al cursore della dimensione
+delle immagini, mostra in sequenza le foto della pagina a tutto schermo. Se
+ne sono selezionate più di una, si vedono solo quelle; se ne è selezionata
+una, comincia da quella. I video sono lasciati fuori. Dopo l'ultima foto
+ricomincia, e lo schermo non si spegne.
+
+La piccola freccia accanto al pulsante propone tre modi; rangée ricorda
+l'ultimo usato:
+
+- **Foto**: ogni foto si vede intera e non si muove.
+- **Foto in movimento**: ogni foto riempie lo schermo e si avvicina, si
+  allontana o scorre, verso i volti se rangée ne ha trovati. I suoi bordi
+  possono uscire dallo schermo.
+- **Mosaico scorrevole**: foto di dimensioni diverse riempiono una griglia
+  di tre caselle per tre. Altre scorrono al loro posto, quasi sempre una
+  alla volta, qua e là. Con meno di dieci foto la griglia è più piccola,
+  perché nessuna si veda due volte. I bordi di una foto possono essere
+  tagliati; i volti restano visibili quando rangée li ha trovati.
+
+Spazio mette in pausa. Le frecce sinistra e destra vanno alla foto
+precedente e successiva, o fanno arrivare o uscire una foto del mosaico. 1,
+2 e 3 cambiano modo, ed Esc torna alla pagina. Muovendo il mouse appare una
+barra con le stesse scelte.
+
+La durata di ogni foto, da 1 a 12 secondi, si sceglie nelle impostazioni,
+sotto **Generale**. All'inizio è di 3 secondi. Il mosaico cambia più o meno
+in fretta secondo questa scelta.
 
 ### Il pannello destro
 
@@ -1605,8 +1637,9 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   francese, tedesco, spagnolo, italiano, olandese), applicata al prossimo
   avvio; che cosa fare di ciò che hanno scritto altri programmi; che cosa fa
   un doppio clic e quali programmi aprono le foto; come viene fatta
-  un'immagine copiata; quali messaggi dà la campana, e se anche la scrivania
-  li mostra; e un pulsante che ricostruisce l'indice dell'unità di lavoro.
+  un'immagine copiata; quanto resta ogni foto di una presentazione; quali
+  messaggi dà la campana, e se anche la scrivania li mostra; e un pulsante
+  che ricostruisce l'indice dell'unità di lavoro.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
@@ -1616,9 +1649,9 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - **Analisi**: quali caselle sono inizialmente spuntate nella pagina
   Importa; quanto le foto devono somigliarsi per stare insieme; la tabella
   degli obiettivi anamorfici.
-- **Ricordi**: se le vecchie foto ritornano, di quali tipi, e se la campana
-  le segnala; se un modello scrive la loro piccola riga; ciò che è stato
-  nascosto.
+- **Ricordi**: se le vecchie foto ritornano, di quali tipi, come si apre un
+  ricordo, e se la campana le segnala; se un modello scrive la loro piccola
+  riga; ciò che è stato nascosto.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
   Pixelfed.
 - **Copie locali**: le tue copie su altri dischi o su un NAS; per ognuna, se
@@ -1652,6 +1685,9 @@ riaprire il backup online.
 - Ctrl+I: il pannello destro.
 - Ctrl+M: i messaggi.
 - F11: la foto a tutto schermo, e ritorno.
+- Maiusc+F11: mostrare in sequenza le foto della pagina. Poi, Spazio: pausa,
+  o continua. Sinistra, Destra: foto precedente, successiva. 1, 2, 3: foto,
+  foto in movimento, mosaico. Esc: ritorno alla pagina.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
 - P: foto o no. V: video o no. L: foto simili insieme o separate. Q: qualità

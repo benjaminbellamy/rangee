@@ -3140,6 +3140,7 @@ dependencies = [
  "libadwaita",
  "libshumate",
  "oo7",
+ "pango",
  "rangee-core",
  "serde_json",
  "tempfile",

@@ -57,6 +57,7 @@ use crate::dashboard::{self, Dashboard};
 use crate::empty_window;
 use crate::face_fields::FaceFields;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
+use crate::heading::Title;
 use crate::hold_window;
 use crate::immich_window::ImmichWindow;
 use crate::kept;
@@ -87,6 +88,7 @@ use crate::settings::{
     ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished, in_english,
     language_code,
 };
+use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
 use rangee_core::memories::{Memory, Subject};
 
@@ -344,12 +346,11 @@ fn shared_keywords(said: &[Annotations]) -> Vec<String> {
         .collect()
 }
 
-/// What a key asks about the selected photos: 0 to 5 gives them that many
-/// stars, and F1 to F5 a colour label, as in darktable.
-fn annotation_key(key: gdk::Key) -> Option<Message> {
+/// The digit from 0 to 5 a key stands for.
+pub fn digit(key: gdk::Key) -> Option<u8> {
     // The digit of the top row, the one of the number pad, and what the
     // key of that digit gives without Shift on a French keyboard.
-    let stars = [
+    let digits = [
         [gdk::Key::_0, gdk::Key::KP_0, gdk::Key::agrave],
         [gdk::Key::_1, gdk::Key::KP_1, gdk::Key::ampersand],
         [gdk::Key::_2, gdk::Key::KP_2, gdk::Key::eacute],
@@ -357,9 +358,16 @@ fn annotation_key(key: gdk::Key) -> Option<Message> {
         [gdk::Key::_4, gdk::Key::KP_4, gdk::Key::apostrophe],
         [gdk::Key::_5, gdk::Key::KP_5, gdk::Key::parenleft],
     ];
-    debug_assert_eq!(stars.len(), usize::from(MOST_STARS) + 1);
-    if let Some(count) = stars.iter().position(|keys| keys.contains(&key)) {
-        return Some(Message::SetStars(count as u8));
+    debug_assert_eq!(digits.len(), usize::from(MOST_STARS) + 1);
+    let digit = digits.iter().position(|keys| keys.contains(&key))?;
+    Some(digit as u8)
+}
+
+/// What a key asks about the selected photos: 0 to 5 gives them that many
+/// stars, and F1 to F5 a colour label, as in darktable.
+fn annotation_key(key: gdk::Key) -> Option<Message> {
+    if let Some(count) = digit(key) {
+        return Some(Message::SetStars(count));
     }
     let labels = [
         gdk::Key::F1,
@@ -2837,6 +2845,8 @@ pub struct Ui {
     suggestions_popover: gtk::Popover,
     history: PlaceList,
     bookmark: gtk::Button,
+    /// Which mode of slideshow is ticked in the list of its button.
+    slideshow_mode: gio::SimpleAction,
     bookmarks: PlaceList,
 
     /// The messages, just left of the menu.
@@ -2887,6 +2897,8 @@ pub struct Ui {
     /// The last memory asked for that is not one of the day; without a
     /// memory when it is no more.
     recalled: RefCell<Option<(PathBuf, Subject, Option<Memory>)>>,
+    /// A memory was just opened: it plays as soon as its photos are known.
+    memory_opened: Cell<bool>,
     tallied: RefCell<Option<PathBuf>>,
     summed: RefCell<Option<PathBuf>>,
     tally_wanted: Cell<bool>,
@@ -7610,6 +7622,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     small.set_pixel_size(11);
     let large = gtk::Image::from_icon_name("image-x-generic-symbolic");
     large.set_pixel_size(18);
+    let (slideshow, slideshow_mode) = slideshow::button(&sender, settings.slideshow_mode());
+    slideshow.set_margin_end(12);
+    sizing.append(&slideshow);
     sizing.append(&small);
     sizing.append(&thumb_size);
     sizing.append(&large);
@@ -8415,6 +8430,33 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
 
+    table.heading(&tr("Slideshow"));
+    let seconds_names = slideshow::SECONDS.map(|seconds| {
+        ngettext("{} second", "{} seconds", seconds).replace("{}", &seconds.to_string())
+    });
+    let stays = setting_list(&lists, &seconds_names.each_ref().map(String::as_str));
+    stays.set_tooltip_text(Some(&tr(
+        "How long a slideshow shows a photo before the next one",
+    )));
+    let chosen_time = settings.slideshow_seconds();
+    stays.set_selected(
+        slideshow::SECONDS
+            .iter()
+            .position(|seconds| *seconds == chosen_time)
+            .unwrap_or(0) as u32,
+    );
+    let chosen = sender.clone();
+    stays.connect_selected_notify(move |list| {
+        if let Some(seconds) = slideshow::SECONDS.get(list.selected() as usize) {
+            post(&chosen, Message::SlideshowSeconds(*seconds));
+        }
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("Each photo stays for"), None),
+        &stays,
+    );
+
     table.heading(&tr("Messages"));
     for (kind, name, tooltip) in [
         (
@@ -8792,6 +8834,27 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         );
         with_memories.push((name, remembers));
     }
+    let mut ways: Vec<String> = slideshow::Mode::ALL.map(slideshow::Mode::name).into();
+    ways.push(tr("Its page only"));
+    let ways: Vec<&str> = ways.iter().map(String::as_str).collect();
+    let opens = setting_list(&lists, &ways);
+    opens.set_tooltip_text(Some(&tr(
+        "What a click on a memory shows. After a slideshow, Escape shows the page with its photos.",
+    )));
+    let chosen_way = settings.memories_play();
+    let modes = slideshow::Mode::ALL;
+    let at = modes.iter().position(|mode| chosen_way == Some(*mode));
+    opens.set_selected(at.unwrap_or(modes.len()) as u32);
+    let chosen = sender.clone();
+    opens.connect_selected_notify(move |list| {
+        let mode = modes.get(list.selected() as usize).copied();
+        post(&chosen, Message::MemoriesPlayChosen(mode));
+    });
+    setting_line(&table, &left_label(&tr("A memory opens as"), None), &opens);
+    shown
+        .bind_property("active", &opens, "sensitive")
+        .sync_create()
+        .build();
     for (name, control) in &with_memories {
         setting_line(&table, &left_label(name, None), control);
         shown
@@ -9638,8 +9701,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let shortcuts = gtk::ShortcutController::new();
     shortcuts.set_scope(gtk::ShortcutScope::Global);
-    let bindings: [(&str, MessageMaker); 7] = [
+    let bindings: [(&str, MessageMaker); 8] = [
         ("F11", || Message::ToggleFullScreen),
+        (slideshow::KEY, || Message::PlaySlideshow(None)),
         ("<Control>l", || Message::FocusPrompt),
         ("<Control>i", || Message::ToggleInfo),
         (bell::KEY, || Message::ToggleBell),
@@ -9673,12 +9737,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let style = gtk::CssProvider::new();
     style.load_from_string(&format!(
-        "{STYLE}{}{}{}{}{}",
+        "{STYLE}{}{}{}{}{}{}",
         bell::STYLE,
         dashboard::STYLE,
         memories::STYLE,
         keyword_cloud::STYLE,
-        backup_status::STYLE
+        backup_status::STYLE,
+        slideshow::STYLE
     ));
     gtk::style_context_add_provider_for_display(
         &gtk::prelude::WidgetExt::display(&window),
@@ -9731,7 +9796,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let trash_jobs = tasks::spawn_trash_worker(sender.clone());
     let film_frames = crate::film_frames::FilmFrames::new(sender.clone());
     let photo_round: Arc<AtomicU64> = Arc::default();
-    let read_ahead = ReadAhead::start(sender.clone());
+    let loaded = sender.clone();
+    let read_ahead = ReadAhead::start(
+        |path| tasks::decoded(path, None),
+        move |path, result| post(&loaded, Message::PhotoLoaded { path, result }),
+    );
     let picture_wishes = tasks::spawn_small_pictures_worker(sender.clone(), photo_round.clone());
     let ui = Rc::new(Ui {
         quitting,
@@ -9757,6 +9826,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         suggestions_popover: suggestions_popover.clone(),
         history,
         bookmark,
+        slideshow_mode,
         bookmarks,
         bell,
         sidebar_scroller,
@@ -9784,6 +9854,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         memories_told: RefCell::default(),
         memories_writing: RefCell::default(),
         recalled: RefCell::default(),
+        memory_opened: Cell::new(false),
         tallied: RefCell::default(),
         summed: RefCell::default(),
         tally_wanted: Cell::new(true),
@@ -10472,12 +10543,17 @@ impl Ui {
                 self.recalled.replace(Some((root, subject, memory)));
                 if *self.state.borrow().history.current() == place {
                     self.show_current();
+                    self.play_memory();
                 }
             }
             Message::Go(place) => {
+                self.memory_opened.set(
+                    matches!(place, Place::Memory(_)) && self.settings.memories_play().is_some(),
+                );
                 self.state.borrow_mut().history.visit(place);
                 self.close_prompt();
                 self.show_current();
+                self.play_memory();
             }
             Message::Back => {
                 self.state.borrow_mut().history.back();
@@ -11232,6 +11308,23 @@ impl Ui {
                     self.window.fullscreen();
                 } else {
                     self.say(&tr("Select a photo first"));
+                }
+            }
+            Message::PlaySlideshow(mode) => {
+                if let Some(mode) = mode {
+                    self.set_slideshow_mode(mode);
+                }
+                self.play_slideshow(self.settings.slideshow_mode(), None);
+            }
+            Message::MemoriesPlayChosen(mode) => {
+                if let Err(error) = self.settings.set_memories_play(mode) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::SlideshowMode(mode) => self.set_slideshow_mode(mode),
+            Message::SlideshowSeconds(seconds) => {
+                if let Err(error) = self.settings.set_slideshow_seconds(seconds) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
             Message::FullScreenChanged => self.show_photo_alone(self.window.is_fullscreen()),
@@ -17869,19 +17962,17 @@ impl Ui {
         }
     }
 
-    /// Shows the photos of a memory: at once for one of the day, else once
-    /// they are picked again.
-    fn fill_memory(&self, subject: &Subject) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
+    /// What is known of this memory: nothing yet, or that no photo is left
+    /// for it, or its photos.
+    fn known_memory(&self, subject: &Subject) -> Option<Option<Memory>> {
+        let root = self.library_root()?;
         let of_the_day = self.memories.borrow().as_ref().and_then(|(of, today)| {
             let mut memories = today.cards.iter().map(|one| &one.memory);
             memories
                 .find(|memory| *of == root && memory.subject == *subject)
                 .cloned()
         });
-        let known = match of_the_day {
+        match of_the_day {
             Some(memory) => Some(Some(memory)),
             None => self
                 .recalled
@@ -17889,7 +17980,16 @@ impl Ui {
                 .as_ref()
                 .filter(|(of, about, _)| *of == root && about == subject)
                 .map(|(.., memory)| memory.clone()),
+        }
+    }
+
+    /// Shows the photos of a memory: at once for one of the day, else once
+    /// they are picked again.
+    fn fill_memory(&self, subject: &Subject) {
+        let Some(root) = self.library_root() else {
+            return;
         };
+        let known = self.known_memory(subject);
         if known.is_none() {
             let hidden = match self.memories.borrow().as_ref() {
                 Some((of, today)) if *of == root => today.hidden.clone(),
@@ -22482,6 +22582,92 @@ impl Ui {
         if let Err(error) = resume::save(root, &still_waiting) {
             self.say(&error.to_string());
         }
+    }
+
+    /// Remembers how the photos are to be played the next time.
+    fn set_slideshow_mode(&self, mode: slideshow::Mode) {
+        self.slideshow_mode.set_state(&mode.key().to_variant());
+        if let Err(error) = self.settings.set_slideshow_mode(mode) {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
+    }
+
+    /// Plays the memory whose page was just opened, once its photos are
+    /// known. Going back to that page does not play it again.
+    fn play_memory(&self) {
+        let place = self.state.borrow().history.current().clone();
+        let (Place::Memory(subject), true) = (place, self.memory_opened.get()) else {
+            return;
+        };
+        let (Some(known), Some(mode)) =
+            (self.known_memory(&subject), self.settings.memories_play())
+        else {
+            return;
+        };
+        self.memory_opened.set(false);
+        if let Some(memory) = known.filter(|_| self.photos.n_items() > 0) {
+            let written = self.line_of_memory_shown();
+            let written = written.filter(|_| self.settings.memories_written());
+            let title = Title {
+                name: memories::title(&subject, memory.south),
+                when: written.map_or_else(|| memories::when(&memory), |line| line.text),
+            };
+            self.play_slideshow(mode, Some(title));
+        }
+    }
+
+    /// Plays the photos of the page on the whole screen, without the
+    /// videos: those selected when there are several, else all of them from
+    /// the one selected on.
+    fn play_slideshow(&self, mode: slideshow::Mode, title: Option<Title>) {
+        let on_page = self.stack.visible_child_name().as_deref() == Some("photos");
+        let Some(root) = self.library_root().filter(|_| on_page) else {
+            self.say(&tr("Open a page of photos first"));
+            return;
+        };
+        let selected = selected_rows(&self.photo_selection);
+        let rows = match selected.len() {
+            0 | 1 => self.listed_rows(),
+            _ => selected.clone(),
+        };
+        let exports = self.exports.borrow();
+        let mut place = 0;
+        let mut photos = Vec::with_capacity(rows.len());
+        for row in &rows {
+            let photo = &row.borrow::<ListedPhoto>().photo;
+            if is_video(photo) {
+                continue;
+            }
+            if selected.first() == Some(row) {
+                place = photos.len();
+            }
+            // What the viewer shows first of a photo.
+            let exported = exports
+                .get(&picture_key(photo))
+                .and_then(|copies| copies.first());
+            let file = exported.unwrap_or(&photo.viewable_file);
+            let album = root.join(&photo.album);
+            photos.push(slideshow::Photo {
+                path: album.join(file),
+                // An exported copy may show a part of the photo only: its
+                // faces are not where they were found.
+                stem: exported.is_none().then(|| photo.stem.clone()),
+                album,
+            });
+        }
+        if photos.is_empty() {
+            self.say(&tr("There is no photo to play here"));
+            return;
+        }
+        Slideshow::play(
+            &self.window,
+            &self.sender,
+            photos,
+            place,
+            title,
+            mode,
+            self.settings.slideshow_seconds(),
+        );
     }
 
     // ----- other programs ------------------------------------------------

@@ -701,9 +701,12 @@ est en retard : après 1, 3 ou 6 mois.
 
 Chaque jour, rangée fait revenir quelques-unes de vos anciennes photos,
 jusqu’à quatre souvenirs. Ce sont des cartes sur la page d’accueil, et des
-lignes sous **Souvenirs** dans le panneau de gauche. Un clic ouvre les
-photos d’un souvenir, trente au plus, dans une page comme les autres : vous
-pouvez les noter, les partager ou les voir en plein écran.
+lignes sous **Souvenirs** dans le panneau de gauche. Un clic fait défiler
+les photos d’un souvenir, quinze au plus, en mosaïque glissante (voir
+[Diaporama](#diaporama)). Échap montre ensuite sa page, comme les autres :
+vous pouvez noter les photos, les partager ou les voir en plein écran. Les
+paramètres, sous **Souvenirs**, permettent de choisir un autre diaporama, ou
+la page seulement.
 
 Aucune IA ne les choisit. rangée se fie à ce qu’il sait déjà : les dates,
 les lieux, les personnes, les albums, vos cœurs, puis sa propre note. Avec
@@ -862,6 +865,37 @@ en haut à droite de la photo sous le pointeur. Les flèches et les touches
 d’étoiles y fonctionnent ; dès que vous appuyez sur une touche d’étoiles,
 les cœurs et les étincelles s’affichent jusqu’à ce que vous quittiez le
 plein écran. F11 ou Échap revient à la fenêtre.
+
+### Diaporama
+
+**Diaporama**, dans la barre du bas à côté du curseur de la taille des
+images, fait défiler les photos de la page sur tout l’écran. Si plusieurs
+sont sélectionnées, seules celles-là défilent ; si une seule l’est, il
+commence par elle. Les vidéos sont laissées de côté. Après la dernière photo
+il recommence, et l’écran ne se met pas en veille.
+
+La petite flèche à côté du bouton propose trois modes ; rangée retient le
+dernier utilisé :
+
+- **Photos** : chaque photo est montrée entière et ne bouge pas.
+- **Photos en mouvement** : chaque photo remplit l’écran et se rapproche,
+  s’éloigne ou glisse, vers les visages si rangée en a trouvé. Ses bords
+  peuvent sortir de l’écran.
+- **Mosaïque glissante** : des photos de tailles différentes remplissent une
+  grille de trois cases sur trois. D’autres glissent à leur place, le plus
+  souvent une par une, ici ou là. Avec moins de dix photos, la grille est
+  plus petite, pour qu’aucune ne se voie deux fois. Les bords d’une photo
+  peuvent être coupés ; les visages restent visibles quand rangée les a
+  trouvés.
+
+Espace met en pause. Les flèches gauche et droite vont à la photo précédente
+et suivante, ou font venir ou partir une photo de la mosaïque. 1, 2 et 3
+changent de mode, et Échap revient à la page. Bouger la souris montre une
+barre avec les mêmes choix.
+
+La durée de chaque photo, de 1 à 12 secondes, se règle dans les paramètres,
+sous **Général**. Elle est de 3 secondes au départ. La mosaïque change plus
+ou moins vite selon ce choix.
 
 ### Le panneau de droite
 
@@ -1638,8 +1672,9 @@ pour nommer un lieu ou dessiner une carte.
   français, allemand, espagnol, italien, néerlandais), appliquée au prochain
   démarrage ; que faire de ce que d’autres logiciels ont écrit ; ce que fait
   un double clic et quels programmes ouvrent les photos ; comment une image
-  copiée est faite ; quels messages donne la cloche, et si le bureau les
-  montre aussi ; et un bouton qui reconstruit l’index du disque de travail.
+  copiée est faite ; combien de temps reste chaque photo d’un diaporama ;
+  quels messages donne la cloche, et si le bureau les montre aussi ; et un
+  bouton qui reconstruit l’index du disque de travail.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
@@ -1649,9 +1684,9 @@ pour nommer un lieu ou dessiner une carte.
 - **Analyse** : quelles cases sont cochées au départ sur la page Importer ;
   à quel point les photos doivent se ressembler pour aller ensemble ; le
   tableau des objectifs anamorphiques.
-- **Souvenirs** : si d’anciennes photos reviennent, de quelles sortes, et si
-  la cloche les annonce ; si un modèle écrit leur petite ligne ; ce que vous
-  avez caché.
+- **Souvenirs** : si d’anciennes photos reviennent, de quelles sortes,
+  comment un souvenir s’ouvre, et si la cloche les annonce ; si un modèle
+  écrit leur petite ligne ; ce que vous avez caché.
 - **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
 - **Copies locales** : vos copies sur d’autres disques ou un NAS ; pour
   chacune, si tous les albums y vont par défaut, sa place et ce que fera la
@@ -1684,6 +1719,9 @@ ne pourra rouvrir la sauvegarde en ligne.
 - Ctrl+I : le panneau de droite.
 - Ctrl+M : les messages.
 - F11 : la photo sur tout l’écran, et retour.
+- Maj+F11 : faire défiler les photos de la page. Ensuite, Espace : pause, ou
+  continuer. Gauche, Droite : photo précédente, suivante. 1, 2, 3 : photos,
+  photos en mouvement, mosaïque. Échap : retour à la page.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
 - P : photos ou non. V : vidéos ou non. L : photos semblables ensemble ou

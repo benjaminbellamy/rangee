@@ -3,6 +3,7 @@
 use crate::bell::Kind;
 use crate::button_face::FACES;
 use crate::reminders::{DELAYS, USUAL_DELAY};
+use crate::slideshow;
 use rangee_core::commons::Licence;
 use rangee_core::memories;
 use std::path::{Path, PathBuf};
@@ -36,6 +37,10 @@ const IMPORT_BY_PLACE: &str = "import-by-place";
 const BORROW_POSITIONS: &str = "borrow-positions";
 const BORROW_MINUTES: &str = "borrow-positions-minutes";
 const THUMB_WIDTH: &str = "thumb-width";
+const SLIDESHOW_MODE: &str = "slideshow-mode";
+const MEMORIES_PLAY: &str = "memories-play";
+const MEMORIES_PAGE: &str = "page";
+const SLIDESHOW_SECONDS: &str = "slideshow-seconds";
 const SIDEBAR_WIDTH: &str = "sidebar-width";
 const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
@@ -1499,6 +1504,55 @@ impl Settings {
 
     pub fn set_thumb_width(&self, width: i32) -> Result<(), glib::Error> {
         self.file.set_integer(GROUP, THUMB_WIDTH, width);
+        self.save()
+    }
+
+    /// How the photos were last played on the whole screen.
+    pub fn slideshow_mode(&self) -> slideshow::Mode {
+        self.file
+            .string(GROUP, SLIDESHOW_MODE)
+            .ok()
+            .and_then(|key| slideshow::Mode::of(&key))
+            .unwrap_or_default()
+    }
+
+    pub fn set_slideshow_mode(&self, mode: slideshow::Mode) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, SLIDESHOW_MODE, mode.key());
+        self.save()
+    }
+
+    /// How a memory plays when it is opened; `None` when only its page is
+    /// shown.
+    pub fn memories_play(&self) -> Option<slideshow::Mode> {
+        match self.file.string(GROUP, MEMORIES_PLAY) {
+            Ok(key) if key == MEMORIES_PAGE => None,
+            // Absent until the user chooses.
+            chosen => {
+                let mode = chosen.ok().and_then(|key| slideshow::Mode::of(&key));
+                Some(mode.unwrap_or(slideshow::Mode::Mosaic))
+            }
+        }
+    }
+
+    pub fn set_memories_play(&self, mode: Option<slideshow::Mode>) -> Result<(), glib::Error> {
+        let key = mode.map_or(MEMORIES_PAGE, slideshow::Mode::key);
+        self.file.set_string(GROUP, MEMORIES_PLAY, key);
+        self.save()
+    }
+
+    /// How long each photo of a slideshow stays.
+    pub fn slideshow_seconds(&self) -> u32 {
+        self.file
+            .integer(GROUP, SLIDESHOW_SECONDS)
+            .ok()
+            .and_then(|seconds| u32::try_from(seconds).ok())
+            .filter(|seconds| slideshow::SECONDS.contains(seconds))
+            .unwrap_or(slideshow::USUAL_SECONDS)
+    }
+
+    pub fn set_slideshow_seconds(&self, seconds: u32) -> Result<(), glib::Error> {
+        self.file
+            .set_integer(GROUP, SLIDESHOW_SECONDS, seconds as i32);
         self.save()
     }
 

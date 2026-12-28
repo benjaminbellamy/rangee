@@ -92,6 +92,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Files keywords in a tree by itself, and lets you move them.
 - Shows a photo on the whole screen, compares photos side by side, and
   throws away in two steps.
+- Plays photos as a slideshow: one by one, slowly moving towards the faces,
+  or as a sliding mosaic.
 - Puts right the photos of anamorphic lenses when showing and sharing
   them, without changing the files.
 - Finds the photos that name the wrong lens, when the camera knew nothing
@@ -118,7 +120,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Tells you, behind a bell, what went wrong, which copies and backups are
   late, which drives are nearly full, and which long tasks are done.
 - Brings back a few old photos each day: a year ago, someone over the years,
-  a trip, a season. No AI picks them, and you can hide a memory or a person.
+  a trip, a season. They open as a slideshow. No AI picks them, and you can
+  hide a memory or a person.
 - Tells on its home page how many photos all your drives hold, whether they
   follow the 3-2-1 rule, and how much room is left.
 
@@ -325,7 +328,9 @@ annotations [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), their
 translations from [Wikidata](https://www.wikidata.org) (CC0): see
 [rangee-core/keywords](rangee-core/keywords/README.md). The words a passphrase
 is drawn from are the English list of BIP 39, as `age` carries it (MIT or
-Apache 2.0).
+Apache 2.0). The titles of the slideshows are written in
+[Montserrat](https://github.com/JulietaUla/Montserrat) (SIL Open Font License
+1.1): see [rangee/data/fonts](rangee/data/fonts/OFL.txt).
 
 The system libraries it uses are under the LGPL (GTK,
 libadwaita, libshumate, libheif, libde265, libgphoto2), BSD (protobuf-c) or in the

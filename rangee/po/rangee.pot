@@ -2933,10 +2933,16 @@ msgstr ""
 msgid "A task that took more than one minute"
 msgstr ""
 
+msgid "As a notification of your desktop, only while you are not using the window of rangée"
+msgstr ""
+
 msgid "Counted from the last backup or sync, and only when photos are waiting"
 msgstr ""
 
 msgid "A copy or a backup is late after"
+msgstr ""
+
+msgid "Show problems and long tasks on the desktop too"
 msgstr ""
 
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."

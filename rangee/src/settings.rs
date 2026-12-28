@@ -72,6 +72,7 @@ const STORAGE_BUCKET: &str = "bucket";
 const STORAGE_KEYS_SAVED: &str = "keys-saved";
 const STORAGE_PASSPHRASE_SAVED: &str = "passphrase-saved";
 const STORAGE_LIBRARY: &str = "library";
+const ON_DESKTOP: &str = "tell-on-desktop";
 const LATE_AFTER: &str = "late-after-months";
 const STORAGE_LACKING: &str = "lacking";
 const STORAGE_UNFINISHED: &str = "unfinished";
@@ -1272,6 +1273,18 @@ impl Settings {
 
     pub fn set_tells(&self, kind: Kind, told: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, &tells_key(kind), told);
+        self.save()
+    }
+
+    /// Whether the end of long tasks and what goes wrong are told on the
+    /// desktop too, while the user works elsewhere.
+    pub fn on_desktop(&self) -> bool {
+        // Absent until the user chooses: they are.
+        self.file.boolean(GROUP, ON_DESKTOP).unwrap_or(true)
+    }
+
+    pub fn set_on_desktop(&self, told: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, ON_DESKTOP, told);
         self.save()
     }
 

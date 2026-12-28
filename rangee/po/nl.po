@@ -2939,11 +2939,17 @@ msgstr "Melden wanneer een lange taak klaar is"
 msgid "A task that took more than one minute"
 msgstr "Een taak die langer dan een minuut duurde"
 
+msgid "As a notification of your desktop, only while you are not using the window of rangée"
+msgstr "Als melding van het bureaublad, alleen zolang u het venster van rangée niet gebruikt"
+
 msgid "Counted from the last backup or sync, and only when photos are waiting"
 msgstr "Geteld vanaf de laatste back-up of synchronisatie, en alleen als er foto’s wachten"
 
 msgid "A copy or a backup is late after"
 msgstr "Een kopie of back-up is te laat na"
+
+msgid "Show problems and long tasks on the desktop too"
+msgstr "Problemen en lange taken ook op het bureaublad tonen"
 
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
 msgstr "Berichten staan in de bel rechtsboven in het venster. Een herinnering verdwijnt vanzelf zodra de back-up of de synchronisatie is gedaan; eerder verwijderd komt ze na dezelfde tijd terug."

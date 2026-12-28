@@ -10,8 +10,8 @@ use std::time::Duration;
 use async_channel::Sender;
 use chrono::NaiveDateTime;
 use gettextrs::{gettext as tr, ngettext};
-use gtk::glib;
 use gtk::prelude::*;
+use gtk::{gio, glib};
 use serde_json::{Value, json};
 
 use crate::button_face::tooltip_with_key;
@@ -27,6 +27,9 @@ pub const KEY: &str = "<Control>m";
 
 /// A task that took no longer was most likely watched to its end.
 const LONG: Duration = Duration::from_secs(60);
+
+/// The action of the application that opens a message, by its number.
+const OPEN: &str = "open-message";
 
 const WHEN: &str = "%Y-%m-%d %H:%M";
 
@@ -235,6 +238,11 @@ fn count_said(count: usize) -> String {
     }
 }
 
+/// What a message is known by on the desktop.
+fn notified_as(id: u64) -> String {
+    format!("message-{id}")
+}
+
 pub struct Bell {
     pub button: gtk::MenuButton,
     dot: gtk::Box,
@@ -250,11 +258,24 @@ pub struct Bell {
     next: Cell<u64>,
     /// The messages under this number were told before rangée was opened.
     earlier: Cell<u64>,
+    app: gio::Application,
+    /// The messages that are on the desktop too, by their number.
+    on_desktop: RefCell<Vec<u64>>,
     sender: Sender<Message>,
 }
 
 impl Bell {
-    pub fn new(sender: &Sender<Message>) -> Bell {
+    pub fn new(app: &gio::Application, sender: &Sender<Message>) -> Bell {
+        // What a click on a notification of the desktop does.
+        let open = gio::SimpleAction::new(OPEN, Some(glib::VariantTy::UINT64));
+        let to = sender.clone();
+        open.connect_activate(move |_, id| {
+            if let Some(id) = id.and_then(|id| id.get()) {
+                post(&to, Message::OpenNotified(id));
+            }
+        });
+        app.add_action(&open);
+
         let dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         dot.add_css_class("bell-dot");
         dot.set_halign(gtk::Align::End);
@@ -346,6 +367,8 @@ impl Bell {
             told: RefCell::default(),
             next: Cell::new(0),
             earlier: Cell::new(0),
+            app: app.clone(),
+            on_desktop: RefCell::default(),
             sender: sender.clone(),
         };
         bell.show_count();
@@ -403,11 +426,57 @@ impl Bell {
         keep(&self.path, &list)
     }
 
-    pub fn tell(&self, told: Told) -> io::Result<()> {
+    /// Tells it, `on_desktop` too when the user may not see the bell.
+    pub fn tell(&self, told: Told, on_desktop: bool) -> io::Result<()> {
         let id = self.next.get();
         self.next.set(id + 1);
+        if on_desktop {
+            let notification = gio::Notification::new(&told.title);
+            notification.set_body(Some(&told.text));
+            notification.set_default_action_and_target_value(
+                &format!("app.{OPEN}"),
+                Some(&id.to_variant()),
+            );
+            self.app
+                .send_notification(Some(&notified_as(id)), &notification);
+            self.on_desktop.borrow_mut().push(id);
+        }
         add(&mut self.told.borrow_mut(), id, told);
         self.changed()
+    }
+
+    /// Takes off the desktop what was seen or removed here.
+    fn tidy_desktop(&self) {
+        let told = self.told.borrow();
+        self.on_desktop.borrow_mut().retain(|id| {
+            let new = told.iter().any(|(known, told)| known == id && !told.seen);
+            if !new {
+                self.app.withdraw_notification(&notified_as(*id));
+            }
+            new
+        });
+    }
+
+    /// Closed, rangée can no longer open what a notification is about.
+    pub fn leave_desktop(&self) {
+        for id in self.on_desktop.take() {
+            self.app.withdraw_notification(&notified_as(id));
+        }
+    }
+
+    /// Where the message of this number is in the list.
+    pub fn place_of(&self, id: u64) -> Option<usize> {
+        let told = self.told.borrow();
+        told.iter().position(|(known, _)| *known == id)
+    }
+
+    /// The message at this place was opened from the desktop: it is seen.
+    pub fn saw(&self, place: usize) -> io::Result<()> {
+        if let Some((_, told)) = self.told.borrow_mut().get_mut(place) {
+            told.seen = true;
+        }
+        self.show_count();
+        self.save()
     }
 
     /// The list is on the screen: all it holds is seen.
@@ -438,12 +507,7 @@ impl Bell {
     }
 
     pub fn remove(&self, id: u64) -> io::Result<()> {
-        let place = self
-            .told
-            .borrow()
-            .iter()
-            .position(|(known, _)| *known == id);
-        if let Some(place) = place {
+        if let Some(place) = self.place_of(id) {
             let (_, removed) = self.told.borrow_mut().remove(place);
             self.put_off(&[removed])?;
             // The others stay where they are under the pointer.
@@ -471,6 +535,7 @@ impl Bell {
     }
 
     fn show_count(&self) {
+        self.tidy_desktop();
         let told = self.told.borrow();
         self.dot
             .set_visible(told.iter().any(|(_, told)| !told.seen));

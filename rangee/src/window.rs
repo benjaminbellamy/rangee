@@ -2803,6 +2803,8 @@ pub struct Ui {
     window: adw::ApplicationWindow,
     /// Set once quitting was decided: the window then closes for good.
     quitting: Rc<Cell<bool>>,
+    /// Set once the window was in use: before that it is being opened.
+    used: Rc<Cell<bool>>,
     /// Whether all that is kept on this computer goes when the window closes.
     resetting: Cell<bool>,
     sender: Sender<Message>,
@@ -7227,7 +7229,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     menu_button.set_menu_model(Some(&menu));
     // F10 opens it, as in other applications.
     menu_button.set_primary(true);
-    let bell = Bell::new(&sender);
+    let bell = Bell::new(app.upcast_ref(), &sender);
     header.append(&bell.button);
     header.append(&menu_button);
     header.append(&gtk::WindowControls::new(gtk::PackType::End));
@@ -8408,6 +8410,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         });
         setting_line(&table, &left_label(&name, None), &told);
     }
+    let on_desktop = gtk::Switch::new();
+    on_desktop.set_tooltip_text(Some(&tr(
+        "As a notification of your desktop, only while you are not using the window of rangée",
+    )));
+    on_desktop.set_halign(gtk::Align::Start);
+    on_desktop.set_valign(gtk::Align::Center);
+    on_desktop.set_active(settings.on_desktop());
+    let chosen = sender.clone();
+    on_desktop.connect_active_notify(move |switch| {
+        post(&chosen, Message::OnDesktopChosen(switch.is_active()));
+    });
     let delay_names = DELAYS
         .map(|months| ngettext("{} month", "{} months", months).replace("{}", &months.to_string()));
     let late_after = setting_list(&lists, &delay_names.each_ref().map(String::as_str));
@@ -8431,6 +8444,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &table,
         &left_label(&tr("A copy or a backup is late after"), None),
         &late_after,
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Show problems and long tasks on the desktop too"), None),
+        &on_desktop,
     );
     setting_span(
         &table,
@@ -9526,6 +9544,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // Closing the window is asking to quit, however it is closed: with a
     // task still running, the user is asked first.
     let quitting = Rc::new(Cell::new(false));
+    let used = Rc::new(Cell::new(false));
+    let once = used.clone();
+    window.connect_is_active_notify(move |window| {
+        if window.is_active() {
+            once.set(true);
+        }
+    });
     let (decided, asked) = (quitting.clone(), sender.clone());
     window.connect_close_request(move |_| {
         if decided.get() {
@@ -9542,6 +9567,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let picture_wishes = tasks::spawn_small_pictures_worker(sender.clone(), photo_round.clone());
     let ui = Rc::new(Ui {
         quitting,
+        used,
         resetting: Cell::default(),
         borrow_minutes,
         window: window.clone(),
@@ -10214,6 +10240,13 @@ impl Ui {
             Message::BellOpened => self.bell_kept(self.bell.opened()),
             Message::ToggleBell => self.bell.toggle(),
             Message::OpenTold(place) => self.open_told(place),
+            Message::OpenNotified(id) => {
+                self.window.present();
+                if let Some(place) = self.bell.place_of(id) {
+                    self.bell_kept(self.bell.saw(place));
+                    self.open_told(place);
+                }
+            }
             Message::RemoveTold(id) => self.bell_kept(self.bell.remove(id)),
             Message::RemoveAllTold => self.bell_kept(self.bell.remove_all()),
             Message::Drawer(tab) => {
@@ -10396,6 +10429,11 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.remind();
+            }
+            Message::OnDesktopChosen(told) => {
+                if let Err(error) = self.settings.set_on_desktop(told) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
             }
             Message::LateAfterChosen(months) => {
                 if let Err(error) = self.settings.set_late_after(months) {
@@ -12438,6 +12476,7 @@ impl Ui {
                     });
                     return;
                 }
+                self.bell.leave_desktop();
                 self.state.borrow().stopping_said.cancel();
                 self.state.borrow_mut().phones.clear();
                 self.release_drive();
@@ -13419,7 +13458,7 @@ impl Ui {
         if !self.settings.tells(kind) {
             return;
         }
-        self.bell_kept(self.bell.tell(bell::Told {
+        let told = bell::Told {
             kind,
             when: chrono::Local::now().naive_local(),
             title,
@@ -13428,7 +13467,14 @@ impl Ui {
             drive: self.library_root(),
             seen: false,
             reminds_of: None,
-        }));
+        };
+        // A window of rangée in use shows the bell, or is close to it.
+        let in_use = gtk::Window::list_toplevels()
+            .iter()
+            .filter_map(|window| window.downcast_ref::<gtk::Window>())
+            .any(|window| window.is_active());
+        let on_desktop = self.settings.on_desktop() && self.used.get() && !in_use;
+        self.bell_kept(self.bell.tell(told, on_desktop));
     }
 
     /// Looks at what is known of the copies, the storages and the drives,

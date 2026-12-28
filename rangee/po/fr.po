@@ -2939,11 +2939,17 @@ msgstr "Prévenir quand une longue tâche est terminée"
 msgid "A task that took more than one minute"
 msgstr "Une tâche qui a duré plus d’une minute"
 
+msgid "As a notification of your desktop, only while you are not using the window of rangée"
+msgstr "Par une notification du bureau, seulement quand vous n’utilisez pas la fenêtre de rangée"
+
 msgid "Counted from the last backup or sync, and only when photos are waiting"
 msgstr "Compté depuis la dernière sauvegarde ou synchronisation, et seulement si des photos attendent"
 
 msgid "A copy or a backup is late after"
 msgstr "Une copie ou une sauvegarde est en retard après"
+
+msgid "Show problems and long tasks on the desktop too"
+msgstr "Montrer aussi les problèmes et les longues tâches sur le bureau"
 
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; removed before that, it comes back after the same time."
 msgstr "Les messages sont dans la cloche en haut à droite de la fenêtre. Un rappel disparaît de lui-même une fois la sauvegarde ou la synchronisation faite ; retiré avant, il revient après la même durée."

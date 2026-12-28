@@ -121,6 +121,8 @@ pub enum Message {
     ToggleBell,
     /// A message of the bell was clicked, told by its place in the list.
     OpenTold(usize),
+    /// A message was clicked on the desktop, told by its number.
+    OpenNotified(u64),
     /// The cross of a message was clicked, told by its number.
     RemoveTold(u64),
     RemoveAllTold,
@@ -581,6 +583,8 @@ pub enum Message {
     /// months a copy or a backup is late.
     ToldChosen(crate::bell::Kind, bool),
     LateAfterChosen(u32),
+    /// Whether messages are shown on the desktop too.
+    OnDesktopChosen(bool),
     /// The panel about the selected photos was dragged to this width.
     InfoWidthChosen(i32),
     /// The left panel was dragged to this width.

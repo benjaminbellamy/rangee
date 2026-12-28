@@ -18,6 +18,10 @@ const LAST: i64 = 1900;
 /// something new, such as a drive just plugged: it does not fall.
 const LATEST: i64 = 3000;
 
+/// The memories of the day, which are worked out once the page is shown: they
+/// fall however long that takes.
+pub const MEMORIES: &str = "memories";
+
 /// How far above its place an item starts, in pixels: out of the page.
 const HEIGHT: f64 = 1000.0;
 
@@ -39,7 +43,8 @@ impl Opening {
         self.starts.retain(|(_, start)| *start <= now);
         let waiting: Vec<&PathBuf> = items
             .iter()
-            .filter(|item| now <= LATEST && self.start(item).is_none())
+            .filter(|item| now <= LATEST || item.as_path() == Path::new(MEMORIES))
+            .filter(|item| self.start(item).is_none())
             .collect();
         let count = waiting.len() as i64;
         let pace = |from: i64, gaps: i64| ((LAST - from).max(0) / gaps.max(1)).min(NEXT);
@@ -190,6 +195,16 @@ mod tests {
             opening.waits(&items(&["/disk", "/nas"]), 2000),
             [None, Some(0)]
         );
+    }
+
+    #[test]
+    fn memories_fall_once_however_long_they_take_to_come() {
+        let mut opening = Opening::default();
+        opening.waits(&items(&["/disk"]), 0);
+        let both = items(&["/disk", MEMORIES]);
+        assert_eq!(opening.waits(&both, 9000), [None, Some(0)]);
+        assert_eq!(opening.waits(&both, 9200), [None, Some(-200)]);
+        assert_eq!(opening.waits(&both, 9550), [None, None]);
     }
 
     #[test]

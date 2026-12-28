@@ -18507,7 +18507,7 @@ impl Ui {
         };
         fall(dashboard.upcast_ref(), Path::new("dashboard"));
         if let Some(row) = &memories {
-            fall(row.upcast_ref(), Path::new("memories"));
+            fall(row.upcast_ref(), Path::new(opening::MEMORIES));
         }
         for (item, card) in items {
             let glance = state.glances.get(item.root);

@@ -8,6 +8,36 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Date"
+msgstr "Data"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Number of photos"
+msgstr "Numero di foto"
+
+msgid "Oldest first"
+msgstr "Prima i più vecchi"
+
+msgid "Latest first"
+msgstr "Prima i più recenti"
+
+msgid "From A to Z"
+msgstr "Dalla A alla Z"
+
+msgid "From Z to A"
+msgstr "Dalla Z alla A"
+
+msgid "Fewest photos first"
+msgstr "Prima quelli con meno foto"
+
+msgid "Most photos first"
+msgstr "Prima quelli con più foto"
+
+msgid "Sort the albums"
+msgstr "Ordina gli album"
+
 msgid "Default (back up)"
 msgstr "Predefinito (backup)"
 
@@ -515,9 +545,6 @@ msgstr "Data e luogo"
 msgid "When the photo was taken: year, month, day, then the time if it is known"
 msgstr "Quando è stata scattata la foto: anno, mese, giorno, poi l'ora se è nota"
 
-msgid "Date"
-msgstr "Data"
-
 msgid "Left empty, the page says that the date is not known."
 msgstr "Se resta vuoto, la pagina dice che la data non è nota."
 
@@ -592,9 +619,6 @@ msgstr "È una persona"
 
 msgid "Whether Wikidata is told that this is a human being"
 msgstr "Se dire a Wikidata che si tratta di un essere umano"
-
-msgid "Name"
-msgstr "Nome"
 
 msgid "What it is, in a few words"
 msgstr "Che cos'è, in poche parole"

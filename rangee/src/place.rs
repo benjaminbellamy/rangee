@@ -15,6 +15,8 @@ pub enum Place {
     Year(i32),
     /// A month folder of the drive.
     Month(i32, u32),
+    /// The photos in no album, whatever the year.
+    NoAlbum,
     Album(AlbumTarget),
     /// A folder of an album that keeps its photos in several folders, told
     /// by its path on the drive: the album itself, or one of its years or
@@ -203,6 +205,7 @@ impl Place {
                 format!("{year:04}"),
                 format!("{year:04}-{month:02}"),
             ],
+            Place::NoAlbum => vec![drive.to_string(), tr("No album")],
             Place::Album(album) => std::iter::once(drive.to_string())
                 .chain(album.relative_path().split('/').map(str::to_string))
                 .collect(),
@@ -283,6 +286,7 @@ impl Place {
             Place::Home => "home".to_string(),
             Place::Year(year) => format!("year {year}"),
             Place::Month(year, month) => format!("month {year} {month}"),
+            Place::NoAlbum => "no-album".to_string(),
             Place::Album(album) => format!("album {}", album.relative_path()),
             Place::AlbumFolder(path) => format!("under {path}"),
             Place::TakenIn(year, month) => format!("taken {year} {month}"),
@@ -382,6 +386,7 @@ impl Place {
             "map" => Place::Map,
             "timeline" => Place::Timeline,
             "albums" => Place::Albums,
+            "no-album" => Place::NoAlbum,
             "memories" => Place::Memories,
             "keywords" => Place::Keywords,
             "people" => Place::People,
@@ -541,6 +546,7 @@ mod tests {
             Place::Home,
             Place::Year(2026),
             Place::Month(2026, 12),
+            Place::NoAlbum,
             album,
             Place::AlbumFolder("Concert à Paris 2/2026/2026-08".to_string()),
             Place::Search("stars:4+ label:red \"jardin des plantes\"".to_string()),

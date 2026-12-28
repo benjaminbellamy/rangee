@@ -1,5 +1,6 @@
 //! Preferences kept on the computer. Nothing about the photos is stored here.
 
+use crate::album_order::AlbumOrder;
 use crate::bell::Kind;
 use crate::button_face::FACES;
 use crate::reminders::{DELAYS, USUAL_DELAY};
@@ -45,6 +46,7 @@ const SIDEBAR_WIDTH: &str = "sidebar-width";
 const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
 const GROUP_ALIKE: &str = "group-alike";
+const ALBUM_ORDER: &str = "album-order";
 const SHOWN_KINDS: &str = "shown-kinds";
 const SHOWN_QUALITY: &str = "shown-quality";
 const ALIKE_DIFFERENCE: &str = "alike-difference";
@@ -845,6 +847,21 @@ impl Settings {
 
     pub fn set_group_alike(&self, group: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, GROUP_ALIKE, group);
+        self.save()
+    }
+
+    /// The order of the albums in the left panel.
+    pub fn album_order(&self) -> AlbumOrder {
+        // Absent until the user chooses: by date, the latest first.
+        let written = self.file.string(GROUP, ALBUM_ORDER).ok();
+        written
+            .as_deref()
+            .and_then(AlbumOrder::from_text)
+            .unwrap_or_default()
+    }
+
+    pub fn set_album_order(&self, order: AlbumOrder) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, ALBUM_ORDER, &order.to_text());
         self.save()
     }
 

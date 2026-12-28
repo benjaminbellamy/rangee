@@ -1043,6 +1043,8 @@ pub enum Message {
     CloseCompare,
     /// Whether the photos that look alike are shown side by side, framed.
     GroupAlikeChosen(bool),
+    /// The albums of the left panel are to be in this order.
+    AlbumOrderChosen(crate::album_order::AlbumOrder),
     /// Whether photos, videos or both are listed.
     KindsChosen(Kinds),
     /// Which photos of the page are shown.

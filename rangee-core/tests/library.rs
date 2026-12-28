@@ -769,6 +769,10 @@ fn lists_show_one_row_per_photo_with_its_formats() {
     let albums = library.albums().unwrap();
     assert_eq!(albums.len(), 1);
     assert_eq!(albums[0].photos, 3);
+    // The film has no date of its own: it counts as of today.
+    let (first, last) = albums[0].taken.unwrap();
+    assert_eq!(first.to_string(), "2026-08-12");
+    assert!(last.to_string().as_str() >= "2026-09-01");
     let september = library.photos_in_month(2026, 9).unwrap();
     assert_eq!(september.len(), 1);
     assert_eq!(september[0].stem, "DSCF0002");

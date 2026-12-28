@@ -566,6 +566,9 @@ pub(crate) struct AlbumSize {
 pub struct AlbumInfo {
     pub target: AlbumTarget,
     pub photos: u64,
+    /// The days its first and its last photos were taken; `None` without
+    /// any.
+    pub taken: Option<(NaiveDate, NaiveDate)>,
 }
 
 /// The measures of a photo, and where each stands in its album.
@@ -874,24 +877,34 @@ impl Library {
         let mut statement = self
             .conn
             .prepare(
-                "SELECT a.path, count(DISTINCT lower(f.stem))
+                "SELECT a.path, count(DISTINCT lower(f.stem)),
+                        min(substr(f.taken_at, 1, 10)), max(substr(f.taken_at, 1, 10))
                  FROM albums a LEFT JOIN files f ON f.album_id = a.id
                  GROUP BY a.id ORDER BY a.path",
             )
             .map_err(Error::db(&self.db_path))?;
-        let rows: Vec<(String, i64)> = statement
-            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        type Row = (String, i64, Option<String>, Option<String>);
+        let rows: Vec<Row> = statement
+            .query_map([], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+            })
             .and_then(|rows| rows.collect())
             .map_err(Error::db(&self.db_path))?;
+        let bad = |value: String| Error::BadValue {
+            path: self.db_path.clone(),
+            value,
+        };
+        let day = |day: Option<String>| {
+            day.map(|day| NaiveDate::parse_from_str(&day, DAY_FORMAT).map_err(|_| bad(day)))
+                .transpose()
+        };
         rows.into_iter()
-            .map(|(path, photos)| {
-                let target = AlbumTarget::from_relative_path(&path).ok_or(Error::BadValue {
-                    path: self.db_path.clone(),
-                    value: path,
-                })?;
+            .map(|(path, photos, first, last)| {
+                let target = AlbumTarget::from_relative_path(&path).ok_or_else(|| bad(path))?;
                 Ok(AlbumInfo {
                     target,
                     photos: photos as u64,
+                    taken: day(first)?.zip(day(last)?),
                 })
             })
             .collect()

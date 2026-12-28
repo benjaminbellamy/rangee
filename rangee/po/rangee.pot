@@ -2,6 +2,36 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "Date"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Number of photos"
+msgstr ""
+
+msgid "Oldest first"
+msgstr ""
+
+msgid "Latest first"
+msgstr ""
+
+msgid "From A to Z"
+msgstr ""
+
+msgid "From Z to A"
+msgstr ""
+
+msgid "Fewest photos first"
+msgstr ""
+
+msgid "Most photos first"
+msgstr ""
+
+msgid "Sort the albums"
+msgstr ""
+
 msgid "Default (back up)"
 msgstr ""
 
@@ -509,9 +539,6 @@ msgstr ""
 msgid "When the photo was taken: year, month, day, then the time if it is known"
 msgstr ""
 
-msgid "Date"
-msgstr ""
-
 msgid "Left empty, the page says that the date is not known."
 msgstr ""
 
@@ -585,9 +612,6 @@ msgid "It is a person"
 msgstr ""
 
 msgid "Whether Wikidata is told that this is a human being"
-msgstr ""
-
-msgid "Name"
 msgstr ""
 
 msgid "What it is, in a few words"

@@ -45,6 +45,7 @@ use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
+use crate::album_order::{self, AlbumOrder, By};
 use crate::albums_page::{self, AlbumsPage, Keeper, Summed};
 use crate::asked_window::{AskedWindow, Reply};
 use crate::backup_status::{self, Running, Standing, Underway};
@@ -429,6 +430,7 @@ columnview.albums listview > row > cell { padding: 12px 14px; }
 .navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
 .navigation-sidebar > row { min-height: 28px; padding-top: 0; padding-bottom: 0; }
 .navigation-sidebar button.fold, .folder-tree button.fold { min-width: 16px; min-height: 0; padding: 0; }
+.navigation-sidebar .sort > button { min-width: 24px; min-height: 24px; padding: 0; }
 .tip { background-color: alpha(currentColor, 0.07); border-radius: 12px; padding: 12px 16px; }
 .bottom-bar { background-color: alpha(currentColor, 0.09); }
 button.tree-arrow { padding: 0; min-height: 20px; min-width: 20px; }
@@ -1373,33 +1375,60 @@ fn album_branch(target: &AlbumTarget) -> Trail {
     branch
 }
 
-/// The albums as a tree: those over several years, then the years, the latest
-/// first, each with its albums by name and its photos in no album by day. A
-/// line that several branches share comes once, with all their photos.
-fn album_lines(albums: &[AlbumInfo]) -> Vec<Line> {
+/// The albums as a tree, in this order. By date: those over several years,
+/// then the years, each with its albums and its photos in no album by day.
+/// By anything else: one list of albums, then the photos in none. A line that
+/// several branches share comes once, with all their photos.
+fn album_lines(albums: &[AlbumInfo], order: AlbumOrder) -> Vec<Line> {
+    let by_year = order.by == By::Date;
     let year_of = |target: &AlbumTarget| match target {
         AlbumTarget::AlbumYearDay { .. } => None,
-        _ => Some(target.year()),
+        _ => by_year.then(|| target.year()),
     };
+    // An album is all its folders together.
+    let mut whole: HashMap<&str, album_order::Album> = HashMap::new();
+    for info in albums {
+        let Some(name) = info.target.name() else {
+            continue;
+        };
+        let album = whole.entry(name).or_default();
+        album.name = name;
+        album.photos += info.photos;
+        album.taken = match (album.taken, info.taken) {
+            (Some((first, last)), Some((from, to))) => Some((first.min(from), last.max(to))),
+            (one, other) => one.or(other),
+        };
+    }
     let mut branches: Vec<(Trail, &AlbumInfo)> = albums
         .iter()
         .map(|album| {
-            let year = year_of(&album.target);
-            let mut branch: Trail = year
-                .map(|year| (format!("{year:04}"), Place::Year(year)))
-                .into_iter()
-                .collect();
+            let mut branch: Trail = Vec::new();
+            if let Some(year) = year_of(&album.target) {
+                branch.push((format!("{year:04}"), Place::Year(year)));
+            } else if album.target.name().is_none() {
+                branch.push((tr("No album"), Place::NoAlbum));
+            }
             branch.extend(album_branch(&album.target));
             (branch, album)
         })
         .collect();
-    branches.sort_by_cached_key(|(branch, album)| {
-        let names: Vec<String> = branch.iter().map(|(name, _)| name.to_lowercase()).collect();
-        (
-            year_of(&album.target).map(std::cmp::Reverse),
-            album.target.name().is_none(),
-            names,
-        )
+    branches.sort_by(|(branch, a), (other, b)| {
+        let names = |trail: &Trail| -> Vec<String> {
+            trail.iter().map(|(name, _)| name.to_lowercase()).collect()
+        };
+        let years = match (year_of(&a.target), year_of(&b.target)) {
+            (Some(year), Some(other)) => order.turned(year.cmp(&other)),
+            // Without a year first.
+            (year, other) => year.is_some().cmp(&other.is_some()),
+        };
+        let within = match (a.target.name(), b.target.name()) {
+            (Some(name), Some(other)) => order.compare(whole[name], whole[other]),
+            (None, None) if by_year => order.turned(a.taken.cmp(&b.taken)),
+            (name, other) => name.is_none().cmp(&other.is_none()),
+        };
+        years
+            .then(within)
+            .then_with(|| names(branch).cmp(&names(other)))
     });
     let mut lines: Vec<Line> = Vec::new();
     // The lines the branch being read hangs from: each with its place.
@@ -1415,7 +1444,7 @@ fn album_lines(albums: &[AlbumInfo]) -> Vec<Line> {
             let mut line = Line::to(label, place.clone(), open.len() as i32);
             line.photos = Some(0);
             // A day of an album stands for the album; a year is no album.
-            if !matches!(place, Place::Year(_)) {
+            if !matches!(place, Place::Year(_) | Place::NoAlbum) {
                 line.album = Some(album.target.clone());
             }
             open.push((place, lines.len()));
@@ -1474,18 +1503,19 @@ fn search_line(typed: &str) -> Option<(Line, bool)> {
     })
 }
 
-/// The folders of photos under a year or a month of the drive, sorted by
-/// where they are. An album over several months or years is above them.
+/// The folders of photos under a year or a month of the drive, or in no
+/// album, sorted by where they are. An album over several months or years is above them.
 fn folders_in(albums: &[AlbumInfo], place: &Place) -> Vec<AlbumTarget> {
     let mut inside: Vec<AlbumTarget> = albums
         .iter()
         .map(|album| &album.target)
         .filter(|target| match (place, target) {
+            (Place::NoAlbum, _) => target.name().is_none(),
             (_, AlbumTarget::AlbumYearDay { .. }) => false,
             (Place::Year(year), _) => target.year() == *year,
             (_, AlbumTarget::AlbumMonthDay { .. }) => false,
             (Place::Month(year, month), _) => (target.year(), target.month()) == (*year, *month),
-            _ => unreachable!("only a year or a month has folders under it"),
+            _ => unreachable!("only a year, a month and no album have folders under them"),
         })
         .cloned()
         .collect();
@@ -1545,7 +1575,11 @@ fn panel_lines(categories: Vec<(Section, String, Vec<Line>)>, folded: &[Fold]) -
         }
         // The indent of the folded line whose deeper lines are being hidden.
         let mut hidden_under: Option<i32> = None;
-        let mut latest_year_seen = false;
+        let years = content.iter().filter_map(|line| match line.place {
+            Some(Place::Year(year)) => Some(year),
+            _ => None,
+        });
+        let latest_year = years.max();
         let mut content = content.into_iter().peekable();
         while let Some(mut line) = content.next() {
             if hidden_under.is_some_and(|indent| line.indent > indent) {
@@ -1555,17 +1589,20 @@ fn panel_lines(categories: Vec<(Section, String, Vec<Line>)>, folded: &[Fold]) -
             let has_lines_under = content.peek().is_some_and(|next| next.indent > line.indent);
             if has_lines_under && let Some(place) = &line.place {
                 // The latest year of the albums is open at first, the others
-                // are not.
-                let earlier_year = matches!(place, Place::Year(_))
-                    && std::mem::replace(&mut latest_year_seen, true);
-                let fold = match earlier_year {
+                // are not, nor are the days of the photos in no album.
+                let folded_first = match place {
+                    Place::Year(year) => Some(*year) != latest_year,
+                    Place::NoAlbum => true,
+                    _ => false,
+                };
+                let fold = match folded_first {
                     true => Fold::Opened(place.clone()),
                     false => Fold::Under(place.clone()),
                 };
                 // Keywords are many: their branches are folded until asked
                 // for, and what is kept of them is that they are open.
                 let is_folded = folded.contains(&fold)
-                    != (earlier_year || matches!(place, Place::KeywordGroup(..)));
+                    != (folded_first || matches!(place, Place::KeywordGroup(..)));
                 if is_folded {
                     hidden_under = Some(line.indent);
                 }
@@ -2088,6 +2125,8 @@ struct PlaceList {
     actions_need_ai: Vec<(Job, gio::SimpleAction)>,
     /// The drive its albums are on.
     root: Rc<RefCell<Option<PathBuf>>>,
+    /// The order of its albums, that a button at their heading changes.
+    order: Cell<Option<AlbumOrder>>,
     sender: Sender<Message>,
 }
 
@@ -2125,6 +2164,7 @@ impl PlaceList {
             album_menu: None,
             actions_need_ai: Vec::new(),
             root: Rc::default(),
+            order: Cell::default(),
             sender: sender.clone(),
         }
     }
@@ -2439,6 +2479,15 @@ impl PlaceList {
                 content.append(&gtk::Image::from_icon_name(icon));
             }
             content.append(&label);
+            if let (Some(order), Some((Fold::Category(Section::Albums), _))) =
+                (self.order.get(), &line.fold)
+            {
+                label.set_hexpand(true);
+                let sender = self.sender.clone();
+                content.append(&album_order::button(order, move |order| {
+                    post(&sender, Message::AlbumOrderChosen(order))
+                }));
+            }
             row.set_child(Some(&content));
             if let (true, Some(album)) = (self.tree, &line.album) {
                 if named_album(album).is_some() {
@@ -11494,6 +11543,12 @@ impl Ui {
                 });
                 self.fill_imported_for_commons(&albums);
             }
+            Message::AlbumOrderChosen(order) => {
+                if let Err(error) = self.settings.set_album_order(order) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.fill_sidebar();
+            }
             Message::GroupAlikeChosen(group) => {
                 if let Err(error) = self.settings.set_group_alike(group) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -18332,7 +18387,7 @@ impl Ui {
                     self.fill_home();
                     "home"
                 }
-                Place::Year(_) | Place::Month(..) => {
+                Place::Year(_) | Place::Month(..) | Place::NoAlbum => {
                     // All the photos of the folders under it.
                     let inside = folders_in(&self.albums(), &place);
                     let photos = {
@@ -18346,7 +18401,7 @@ impl Ui {
                     let title = match &place {
                         Place::Month(year, month) => month_label(*year, *month),
                         Place::Year(year) => format!("{year:04}"),
-                        _ => unreachable!("only a year or a month comes here"),
+                        _ => tr("No album"),
                     };
                     self.fill_photos(&title, photos);
                     "photos"
@@ -21246,7 +21301,12 @@ impl Ui {
     fn fill_sidebar(&self) {
         let albums = self.albums();
         self.sidebar.root.replace(self.library_root());
-        let mut categories = vec![(Section::Albums, tr("Albums"), album_lines(&albums))];
+        let mut categories = vec![(
+            Section::Albums,
+            tr("Albums"),
+            album_lines(&albums, self.settings.album_order()),
+        )];
+        self.sidebar.order.set(Some(self.settings.album_order()));
 
         let (years, days) = match &self.state.borrow().library {
             Some(library) => (self.checked(library.years()), self.checked(library.days())),
@@ -25190,7 +25250,17 @@ mod tests {
             },
         ]
         .into_iter()
-        .map(|target| AlbumInfo { target, photos: 1 })
+        .map(|target| AlbumInfo {
+            photos: 1,
+            taken: match &target {
+                AlbumTarget::Day(day)
+                | AlbumTarget::AlbumDay { day, .. }
+                | AlbumTarget::AlbumMonthDay { day, .. }
+                | AlbumTarget::AlbumYearDay { day, .. } => Some((*day, *day)),
+                _ => None,
+            },
+            target,
+        })
         .collect()
     }
 
@@ -25219,8 +25289,9 @@ mod tests {
                 name: "Winter".to_string(),
             },
             photos: 4,
+            taken: None,
         });
-        let lines = album_lines(&albums);
+        let lines = album_lines(&albums, AlbumOrder::default());
         assert_eq!(
             drawn(&lines),
             [
@@ -25229,15 +25300,15 @@ mod tests {
                 "    2027-01 (1)",
                 "      2027-01-05 (1)",
                 "2026 (6)",
-                "  Concert (2)",
-                "    2026-06-01 (1)",
-                "    2026-06-02 (1)",
-                "  Party (1)",
                 "  Tour (2)",
                 "    2026-08 (1)",
                 "      2026-08-12 (1)",
                 "    2026-09 (1)",
                 "      2026-09-01 (1)",
+                "  Concert (2)",
+                "    2026-06-01 (1)",
+                "    2026-06-02 (1)",
+                "  Party (1)",
                 "  2026-06-22 (1)",
                 "2025 (4)",
                 "  Winter (4)",
@@ -25246,7 +25317,11 @@ mod tests {
         // The latest year is open until folded, the others folded until
         // opened.
         let shown = |folded: &[Fold]| -> Vec<String> {
-            let albums = vec![(Section::Albums, "Albums".to_string(), album_lines(&albums))];
+            let albums = vec![(
+                Section::Albums,
+                "Albums".to_string(),
+                album_lines(&albums, AlbumOrder::default()),
+            )];
             let lines = panel_lines(albums, folded);
             lines
                 .into_iter()
@@ -25301,6 +25376,96 @@ mod tests {
             .iter()
             .filter(|line| matches!(line.place, Some(Place::Year(_))));
         assert!(years.clone().count() == 2 && years.clone().all(|line| line.album.is_none()));
+    }
+
+    #[test]
+    fn the_albums_go_by_date_name_or_number_of_photos() {
+        let mut albums = folders_of_every_shape();
+        // The party comes between the concert and the tour.
+        let day = |month, day| chrono::NaiveDate::from_ymd_opt(2026, month, day).unwrap();
+        albums[1].taken = Some((day(6, 20), day(6, 20)));
+        albums[1].photos = 9;
+        albums.push(AlbumInfo {
+            target: AlbumTarget::Day(day(6, 25)),
+            photos: 1,
+            taken: Some((day(6, 25), day(6, 25))),
+        });
+        // Without the days under an album.
+        let sorted = |by, down| -> Vec<String> {
+            let lines = album_lines(&albums, AlbumOrder { by, down });
+            let deepest = if by == By::Date { 1 } else { 0 };
+            let lines = lines
+                .into_iter()
+                .filter(|line| line.indent <= deepest && line.label != "2027");
+            drawn(&lines.collect::<Vec<_>>())
+        };
+        assert_eq!(
+            sorted(By::Date, true),
+            [
+                "Family (1)",
+                "2026 (15)",
+                "  Tour (2)",
+                "  Party (9)",
+                "  Concert (2)",
+                "  2026-06-25 (1)",
+                "  2026-06-22 (1)",
+            ]
+        );
+        assert_eq!(
+            sorted(By::Date, false)[2..],
+            [
+                "  Concert (2)",
+                "  Party (9)",
+                "  Tour (2)",
+                "  2026-06-22 (1)",
+                "  2026-06-25 (1)",
+            ]
+        );
+        // The photos in no album close the list, whichever way it goes.
+        assert_eq!(
+            sorted(By::Name, false),
+            [
+                "Concert (2)",
+                "Family (1)",
+                "Party (9)",
+                "Tour (2)",
+                "No album (2)"
+            ]
+        );
+        assert_eq!(
+            sorted(By::Name, true),
+            [
+                "Tour (2)",
+                "Party (9)",
+                "Family (1)",
+                "Concert (2)",
+                "No album (2)"
+            ]
+        );
+        assert_eq!(
+            sorted(By::Photos, true),
+            [
+                "Party (9)",
+                "Concert (2)",
+                "Tour (2)",
+                "Family (1)",
+                "No album (2)"
+            ]
+        );
+        // The days under an album stay in their order.
+        let lines = album_lines(
+            &albums,
+            AlbumOrder {
+                by: By::Name,
+                down: true,
+            },
+        );
+        let days: Vec<String> = drawn(&lines)
+            .into_iter()
+            .filter(|line| line.contains("2026-06-0"))
+            .collect();
+        assert_eq!(days, ["  2026-06-01 (1)", "  2026-06-02 (1)"]);
+        assert_eq!(folders_in(&albums, &Place::NoAlbum).len(), 2);
     }
 
     #[test]

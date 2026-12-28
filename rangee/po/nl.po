@@ -8,6 +8,36 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Date"
+msgstr "Datum"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Number of photos"
+msgstr "Aantal foto’s"
+
+msgid "Oldest first"
+msgstr "Oudste eerst"
+
+msgid "Latest first"
+msgstr "Nieuwste eerst"
+
+msgid "From A to Z"
+msgstr "Van A tot Z"
+
+msgid "From Z to A"
+msgstr "Van Z tot A"
+
+msgid "Fewest photos first"
+msgstr "Minste foto’s eerst"
+
+msgid "Most photos first"
+msgstr "Meeste foto’s eerst"
+
+msgid "Sort the albums"
+msgstr "Albums sorteren"
+
 msgid "Default (back up)"
 msgstr "Standaard (wel back-uppen)"
 
@@ -515,9 +545,6 @@ msgstr "Datum en plaats"
 msgid "When the photo was taken: year, month, day, then the time if it is known"
 msgstr "Wanneer de foto is gemaakt: jaar, maand, dag, dan het uur als dat bekend is"
 
-msgid "Date"
-msgstr "Datum"
-
 msgid "Left empty, the page says that the date is not known."
 msgstr "Blijft dit leeg, dan zegt de pagina dat de datum niet bekend is."
 
@@ -592,9 +619,6 @@ msgstr "Het is een persoon"
 
 msgid "Whether Wikidata is told that this is a human being"
 msgstr "Of Wikidata te horen krijgt dat dit een mens is"
-
-msgid "Name"
-msgstr "Naam"
 
 msgid "What it is, in a few words"
 msgstr "Wat het is, in enkele woorden"

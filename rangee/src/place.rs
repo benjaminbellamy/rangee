@@ -4,6 +4,7 @@ use chrono::NaiveDate;
 use gettextrs::gettext as tr;
 use rangee_core::keyword_tree::Branch;
 use rangee_core::library_db::{AlbumTarget, FaceSet};
+use rangee_core::memories::Subject;
 
 const SEPARATOR: &str = " › ";
 
@@ -61,6 +62,9 @@ pub enum Place {
     /// The photos found by what was typed in the location field: stars, a
     /// colour label, words.
     Search(String),
+    /// The memories of the day, and the photos of one.
+    Memories,
+    Memory(Subject),
     Import,
     Verify,
     Settings,
@@ -93,6 +97,7 @@ pub enum Section {
     Folders,
     Albums,
     Dates,
+    Memories,
     Places,
     Keywords,
     People,
@@ -100,10 +105,11 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 7] = [
+    const ALL: [Section; 8] = [
         Section::Folders,
         Section::Albums,
         Section::Dates,
+        Section::Memories,
         Section::Places,
         Section::Keywords,
         Section::People,
@@ -116,6 +122,7 @@ impl Section {
             Section::Folders => "folder-symbolic",
             Section::Albums => "folder-pictures-symbolic",
             Section::Dates => "x-office-calendar-symbolic",
+            Section::Memories => "rangee-memories-symbolic",
             Section::Places => "mark-location-symbolic",
             Section::Keywords => "rangee-keyword-symbolic",
             Section::People => "system-users-symbolic",
@@ -128,6 +135,7 @@ impl Section {
             Section::Folders => "folders",
             Section::Albums => "albums",
             Section::Dates => "dates",
+            Section::Memories => "memories",
             Section::Places => "places",
             Section::Keywords => "keywords",
             Section::People => "people",
@@ -248,6 +256,13 @@ impl Place {
             Place::People => vec![drive.to_string(), tr("People")],
             Place::Faces(set) => vec![drive.to_string(), tr("People"), face_set_label(set)],
             Place::Search(text) => vec![drive.to_string(), tr("Search"), text.clone()],
+            Place::Memories => vec![drive.to_string(), tr("Memories")],
+            Place::Memory(subject) => vec![
+                drive.to_string(),
+                tr("Memories"),
+                // Which way the seasons go is not known from here.
+                crate::memories::title(subject, false),
+            ],
             Place::Import => vec![tr("Import")],
             Place::Verify => vec![tr("Verify")],
             Place::Settings => vec![tr("Settings")],
@@ -297,6 +312,8 @@ impl Place {
             Place::Faces(FaceSet::Alone) => "facesalone".to_string(),
             Place::Faces(FaceSet::SetAside) => "facesaside".to_string(),
             Place::Search(text) => format!("search\t{text}"),
+            Place::Memories => "memories".to_string(),
+            Place::Memory(subject) => format!("memory\t{}", subject.to_line()),
             Place::Import => "import".to_string(),
             Place::Verify => "verify".to_string(),
             Place::Settings => "settings".to_string(),
@@ -335,6 +352,9 @@ impl Place {
         if let Some(text) = line.strip_prefix("search\t") {
             return Some(Place::Search(text.to_string()));
         }
+        if let Some(subject) = line.strip_prefix("memory\t") {
+            return Subject::from_line(subject).map(Place::Memory);
+        }
         if let Some(day) = line.strip_prefix("takenon ") {
             return NaiveDate::parse_from_str(day, "%Y-%m-%d")
                 .ok()
@@ -356,6 +376,7 @@ impl Place {
             "map" => Place::Map,
             "timeline" => Place::Timeline,
             "albums" => Place::Albums,
+            "memories" => Place::Memories,
             "keywords" => Place::Keywords,
             "people" => Place::People,
             "facegroup" => Place::Faces(FaceSet::Group(number()? as usize)),
@@ -517,6 +538,7 @@ mod tests {
             album,
             Place::AlbumFolder("Concert à Paris 2/2026/2026-08".to_string()),
             Place::Search("stars:4+ label:red \"jardin des plantes\"".to_string()),
+            Place::Memory(Subject::Album("Concert à Paris".to_string())),
             Place::KeywordGroup(Branch::Object, "Furniture".to_string()),
             Place::KeywordGroup(Branch::Mood, String::new()),
             Place::TakenIn(2026, 8),
@@ -539,6 +561,7 @@ mod tests {
             Place::Map,
             Place::Timeline,
             Place::Albums,
+            Place::Memories,
             Place::Keywords,
             Place::Import,
             Place::Verify,

@@ -65,6 +65,7 @@ use crate::level_icons;
 use crate::local_copies::{Copies, LocalCopy};
 use crate::manual::ManualWindow;
 use crate::map::MapPage;
+use crate::memories::{self, MemoriesPage, Remembered};
 use crate::message::{
     Compared, Decision, FolderView, Message, QueueAsk, Tick, Waiting, WorkAsk, post,
 };
@@ -86,6 +87,7 @@ use crate::settings::{
     language_code,
 };
 use crate::tasks::{self, SaidToCopy};
+use rangee_core::memories::{Memory, Subject};
 
 const BOOKMARKS_FILE: &str = "bookmarks";
 /// What is folded in the left panel, kept on each drive.
@@ -1752,7 +1754,14 @@ fn line_depth(line: &Line) -> usize {
     if line.place.is_none()
         || matches!(
             line.place,
-            Some(Place::Map | Place::Timeline | Place::People | Place::Albums | Place::Keywords)
+            Some(
+                Place::Map
+                    | Place::Timeline
+                    | Place::People
+                    | Place::Albums
+                    | Place::Memories
+                    | Place::Keywords
+            )
         )
     {
         0
@@ -2867,6 +2876,13 @@ pub struct Ui {
     /// The drive the last question was about, that of the last answer, and
     /// that of the albums last counted.
     tally_asked_of: RefCell<Option<PathBuf>>,
+    /// The memories shown, of which drive, and for which one and on which
+    /// day they were last asked for.
+    memories: RefCell<Option<(PathBuf, Vec<Remembered>)>>,
+    memories_asked: RefCell<Option<(PathBuf, chrono::NaiveDate)>>,
+    /// The last memory asked for that is not one of the day; without a
+    /// memory when it is no more.
+    recalled: RefCell<Option<(PathBuf, Subject, Option<Memory>)>>,
     tallied: RefCell<Option<PathBuf>>,
     summed: RefCell<Option<PathBuf>>,
     tally_wanted: Cell<bool>,
@@ -2944,6 +2960,7 @@ pub struct Ui {
     /// page.
     storages: Rc<RefCell<Vec<Storage>>>,
     albums_page: AlbumsPage,
+    memories_page: MemoriesPage,
     keyword_cloud: KeywordCloud,
     forget_immich_key: gtk::Button,
     faces_page: crate::faces_page::FacesPage,
@@ -8108,6 +8125,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     stack.add_named(&people_page.root, Some("people"));
     let albums_page = AlbumsPage::new(&sender, storages.clone(), underway.clone(), copies.clone());
     stack.add_named(&albums_page.root, Some("albums"));
+    let memories_page = MemoriesPage::new(&sender);
+    stack.add_named(&memories_page.root, Some("memories"));
     let keyword_cloud = KeywordCloud::new(&sender);
     stack.add_named(&keyword_cloud.root, Some("keywords"));
 
@@ -9506,9 +9525,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let style = gtk::CssProvider::new();
     style.load_from_string(&format!(
-        "{STYLE}{}{}{}{}",
+        "{STYLE}{}{}{}{}{}",
         bell::STYLE,
         dashboard::STYLE,
+        memories::STYLE,
         keyword_cloud::STYLE,
         backup_status::STYLE
     ));
@@ -9611,6 +9631,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         tally: RefCell::default(),
         tally_question: Cell::new(0),
         tally_asked_of: RefCell::default(),
+        memories: RefCell::default(),
+        memories_asked: RefCell::default(),
+        recalled: RefCell::default(),
         tallied: RefCell::default(),
         summed: RefCell::default(),
         tally_wanted: Cell::new(true),
@@ -9658,6 +9681,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         restoring: Cell::new(false),
         storages,
         albums_page,
+        memories_page,
         keyword_cloud,
         underway,
         forget_immich_key,
@@ -10219,6 +10243,34 @@ impl Ui {
                         )
                     })
                     .present();
+            }
+            Message::Remembered { root, result } => {
+                if self.library_root().as_ref() != Some(&root) {
+                    return;
+                }
+                let found = Some((root, self.logged(&tr("Memories"), result)));
+                if *self.memories.borrow() != found {
+                    self.memories.replace(found);
+                    self.fill_sidebar();
+                    let shown = self.state.borrow().history.current().clone();
+                    match shown {
+                        Place::Home => self.fill_home(),
+                        Place::Memories => self.fill_memories(),
+                        _ => {}
+                    }
+                }
+            }
+            Message::Recalled {
+                root,
+                subject,
+                result,
+            } => {
+                let memory = self.logged(&tr("Memories"), result);
+                let place = Place::Memory(subject.clone());
+                self.recalled.replace(Some((root, subject, memory)));
+                if *self.state.borrow().history.current() == place {
+                    self.show_current();
+                }
             }
             Message::Go(place) => {
                 self.state.borrow_mut().history.visit(place);
@@ -16872,6 +16924,8 @@ impl Ui {
         } else {
             match &place {
                 Place::Home => {
+                    // What was sorted or thrown away since may change them.
+                    self.memories_asked.replace(None);
                     self.fill_home();
                     "home"
                 }
@@ -16924,6 +16978,10 @@ impl Ui {
                 Place::Albums => {
                     self.sum_albums();
                     "albums"
+                }
+                Place::Memories => {
+                    self.fill_memories();
+                    "memories"
                 }
                 // Filled with the left panel, that shows the same keywords.
                 Place::Keywords => "keywords",
@@ -17148,6 +17206,10 @@ impl Ui {
                     self.fill_photos(&tr("Borrowed position refused"), photos);
                     "photos"
                 }
+                Place::Memory(subject) => {
+                    self.fill_memory(subject);
+                    "photos"
+                }
                 Place::Map => match (&self.map, self.library_root()) {
                     (Some(map), Some(root)) => {
                         let photos = {
@@ -17222,6 +17284,102 @@ impl Ui {
         drop(state);
         self.prompt.set_text(&place.trail(&drive));
         self.fill_bookmarks();
+    }
+
+    /// The value of a result, or nothing once its error is in the log:
+    /// for what the page does without.
+    fn logged<T: Default>(&self, about: &str, result: Result<T, String>) -> T {
+        result.unwrap_or_else(|error| {
+            self.log_line(&format!("{about}: {error}"));
+            T::default()
+        })
+    }
+
+    /// The memories of the day, none until they are known. Asks for them
+    /// once a day for each drive.
+    fn memories_of_the_day(&self) -> Vec<Remembered> {
+        let Some(root) = self.library_root() else {
+            return Vec::new();
+        };
+        let asked = Some((root.clone(), chrono::Local::now().date_naive()));
+        if *self.memories_asked.borrow() != asked {
+            self.memories_asked.replace(asked);
+            tasks::spawn_remember(
+                self.sender.clone(),
+                root.clone(),
+                self.place_language(),
+                self.settings.alike_difference(),
+            );
+        }
+        match self.memories.borrow().as_ref() {
+            Some((of, memories)) if *of == root => memories.clone(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Fills the page of the memories of the day.
+    fn fill_memories(&self) {
+        let shown = self.memories_page.show(&self.memories_of_the_day());
+        self.logged(&tr("Memories"), shown.map_err(|error| error.to_string()));
+    }
+
+    /// The row of the memories of the day, when there are some.
+    fn memories_row(&self) -> Option<gtk::Box> {
+        let memories = self.memories_of_the_day();
+        if memories.is_empty() {
+            return None;
+        }
+        match memories::row(&self.sender, &memories) {
+            Ok(row) => {
+                row.set_margin_top(HOME_PART_MARGIN);
+                Some(row)
+            }
+            Err(error) => {
+                self.log_line(&format!("{}: {error}", tr("Memories")));
+                None
+            }
+        }
+    }
+
+    /// Shows the photos of a memory: at once for one of the day, else once
+    /// they are picked again.
+    fn fill_memory(&self, subject: &Subject) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let of_the_day = self.memories.borrow().as_ref().and_then(|(of, memories)| {
+            let mut memories = memories.iter().map(|one| &one.memory);
+            memories
+                .find(|memory| *of == root && memory.subject == *subject)
+                .cloned()
+        });
+        let known = match of_the_day {
+            Some(memory) => Some(Some(memory)),
+            None => self
+                .recalled
+                .borrow()
+                .as_ref()
+                .filter(|(of, about, _)| *of == root && about == subject)
+                .map(|(.., memory)| memory.clone()),
+        };
+        if known.is_none() {
+            tasks::spawn_recall(
+                self.sender.clone(),
+                root,
+                self.place_language(),
+                self.settings.alike_difference(),
+                subject.clone(),
+            );
+        }
+        let memory = known.flatten();
+        let photos = match (&memory, self.state.borrow().library.as_ref()) {
+            (Some(memory), Some(library)) => {
+                self.checked(rangee_core::memories::photos_of(library, memory))
+            }
+            _ => Vec::new(),
+        };
+        let south = memory.is_some_and(|memory| memory.south);
+        self.fill_photos(&memories::title(subject, south), photos);
     }
 
     fn fill_home(self: &Rc<Self>) {
@@ -17379,6 +17537,10 @@ impl Ui {
         dashboard.append(&self.dashboard.root);
         dashboard.set_margin_top(HOME_PART_MARGIN);
         self.home.append(&dashboard);
+        let memories = self.memories_row();
+        if let Some(row) = &memories {
+            self.home.append(row);
+        }
 
         let state = self.state.borrow();
         let open = state.library.as_ref().map(|l| l.root().to_path_buf());
@@ -17615,6 +17777,9 @@ impl Ui {
             names.push(item.to_path_buf());
         };
         fall(dashboard.upcast_ref(), Path::new("dashboard"));
+        if let Some(row) = &memories {
+            fall(row.upcast_ref(), Path::new("memories"));
+        }
         for (item, card) in items {
             let glance = state.glances.get(item.root);
             if item.glanced && glance.is_none() {
@@ -19575,6 +19740,20 @@ impl Ui {
             tr("Dates"),
             date_lines(&years, &self.months(), &days),
         ));
+        let memories = self.memories_of_the_day();
+        if !memories.is_empty() {
+            let lines = memories.into_iter().map(|one| {
+                let Memory {
+                    subject,
+                    photos,
+                    south,
+                    ..
+                } = one.memory;
+                let title = memories::title(&subject, south);
+                Line::counted(title, photos.len() as u64, Place::Memory(subject), 0)
+            });
+            categories.push((Section::Memories, tr("Memories"), lines.collect()));
+        }
         let by_place = self.photos_by_place();
         if !by_place.is_empty() {
             let (can_borrow, refused) = {
@@ -19662,6 +19841,13 @@ impl Ui {
         {
             heading.place = Some(Place::Albums);
         }
+        // That of the memories shows a card for each.
+        if let Some(heading) = lines
+            .iter_mut()
+            .find(|line| matches!(line.fold, Some((Fold::Category(Section::Memories), _))))
+        {
+            heading.place = Some(Place::Memories);
+        }
         // That of the keywords is a cloud of them all.
         if let Some(heading) = lines
             .iter_mut()
@@ -19709,6 +19895,7 @@ impl Ui {
             (tr("Map"), Place::Map),
             (tr("Timeline"), Place::Timeline),
             (tr("Albums"), Place::Albums),
+            (tr("Memories"), Place::Memories),
             (tr("Keywords"), Place::Keywords),
             (tr("Settings"), Place::Settings),
             (tr("Documentation"), Place::Help),

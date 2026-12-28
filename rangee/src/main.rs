@@ -26,6 +26,7 @@ mod level_icons;
 mod local_copies;
 mod manual;
 mod map;
+mod memories;
 mod message;
 mod move_window;
 mod navigation;

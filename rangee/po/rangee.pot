@@ -767,6 +767,33 @@ msgstr ""
 msgid "Look closer: these photos were taken at different places"
 msgstr ""
 
+msgid "{1} and {2}"
+msgstr ""
+
+msgid "{} in pictures"
+msgstr ""
+
+msgid "Winter {}"
+msgstr ""
+
+msgid "Spring {}"
+msgstr ""
+
+msgid "Summer {}"
+msgstr ""
+
+msgid "Autumn {}"
+msgstr ""
+
+msgid "See the photos of this memory"
+msgstr ""
+
+msgid "Memories"
+msgstr ""
+
+msgid "Each day, a few of your old photos come back here."
+msgstr ""
+
 msgid "Move the photos to this album"
 msgstr ""
 
@@ -4661,6 +4688,11 @@ msgstr[1] ""
 
 msgid "{} photo to delete at the next sync"
 msgid_plural "{} photos to delete at the next sync"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} year ago"
+msgid_plural "{} years ago"
 msgstr[0] ""
 msgstr[1] ""
 

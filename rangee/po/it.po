@@ -773,6 +773,33 @@ msgstr "Mostra le foto scattate qui"
 msgid "Look closer: these photos were taken at different places"
 msgstr "Guarda più da vicino: queste foto sono state scattate in luoghi diversi"
 
+msgid "{1} and {2}"
+msgstr "{1} e {2}"
+
+msgid "{} in pictures"
+msgstr "{} in immagini"
+
+msgid "Winter {}"
+msgstr "Inverno {}"
+
+msgid "Spring {}"
+msgstr "Primavera {}"
+
+msgid "Summer {}"
+msgstr "Estate {}"
+
+msgid "Autumn {}"
+msgstr "Autunno {}"
+
+msgid "See the photos of this memory"
+msgstr "Vedi le foto di questo ricordo"
+
+msgid "Memories"
+msgstr "Ricordi"
+
+msgid "Each day, a few of your old photos come back here."
+msgstr "Ogni giorno tornano qui alcune delle tue vecchie foto."
+
 msgid "Move the photos to this album"
 msgstr "Sposta le foto in questo album"
 
@@ -4669,6 +4696,11 @@ msgid "{} photo to delete at the next sync"
 msgid_plural "{} photos to delete at the next sync"
 msgstr[0] "{} foto da eliminare alla prossima sincronizzazione"
 msgstr[1] "{} foto da eliminare alla prossima sincronizzazione"
+
+msgid "{} year ago"
+msgid_plural "{} years ago"
+msgstr[0] "{} anno fa"
+msgstr[1] "{} anni fa"
 
 msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"

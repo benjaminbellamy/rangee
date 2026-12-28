@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A heart in an arrow that turns back: a memory. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" d="M8 1A7 7 0 0 0 2.500 3.670L1 2.200V6.500H5.300L3.930 5.100A5 5 0 1 1 3.100 9H1.070A7 7 0 1 0 8 1z"/>
+  <path fill="#222222" d="M8 11.200L5.500 8.700A1.600 1.600 0 0 1 7.750 6.400L8 6.650L8.250 6.400A1.600 1.600 0 0 1 10.500 8.700z"/>
+</svg>

@@ -8,12 +8,14 @@ use async_channel::Sender;
 use rangee_core::choose::ToHold;
 use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
+use rangee_core::memories::{Memory, Subject};
 use rangee_core::metadata::Thumbnail;
 use rangee_core::other_library::{Emptying, OtherAlbum};
 use rangee_core::scan::SourceFile;
 use rangee_core::tally::{Counts, Tally};
 use rangee_core::xmp::SaidLens;
 
+use crate::memories::Remembered;
 use crate::place::{Fold, Place, Section};
 
 /// What can be asked of all the boxes of a list at once.
@@ -112,6 +114,18 @@ pub struct Waiting {
 
 pub enum Message {
     Go(Place),
+    /// The memories of the day of the library at `root`.
+    Remembered {
+        root: PathBuf,
+        result: Result<Vec<Remembered>, String>,
+    },
+    /// The memory a page was asked for, when it is not one of the day;
+    /// `None` when too few of its photos are left.
+    Recalled {
+        root: PathBuf,
+        subject: Subject,
+        result: Result<Option<Memory>, String>,
+    },
     Back,
     Forward,
     ToggleSidebar,

@@ -9,6 +9,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::hold_window::stays_told;
+use crate::memories;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib::{self, format_size};
@@ -35,6 +36,7 @@ use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
 use rangee_core::leave::main_and_copy;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
+use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
 use rangee_core::other_library::{
     Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes, trash_brought,
@@ -1840,6 +1842,33 @@ pub fn spawn_forget_backup(sender: Sender<Message>, storage: u32, remove: bool) 
 /// Tells too which of the drives at `others` are copies of this one, and what
 /// each was last seen to hold. With `read_copies`, those that are connected
 /// are then read again.
+pub fn spawn_remember(sender: Sender<Message>, root: PathBuf, language: String, difference: u32) {
+    thread::spawn(move || {
+        let result = memories::remember(&root, &language, difference);
+        post(&sender, Message::Remembered { root, result });
+    });
+}
+
+pub fn spawn_recall(
+    sender: Sender<Message>,
+    root: PathBuf,
+    language: String,
+    difference: u32,
+    subject: Subject,
+) {
+    thread::spawn(move || {
+        let result = memories::recall(&root, &language, difference, &subject);
+        post(
+            &sender,
+            Message::Recalled {
+                root,
+                subject,
+                result,
+            },
+        );
+    });
+}
+
 pub fn spawn_album_sums(
     sender: Sender<Message>,
     root: PathBuf,

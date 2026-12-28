@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use async_channel::Sender;
-use chrono::NaiveDateTime;
+use chrono::{Datelike, NaiveDateTime, Timelike};
 use gettextrs::{gettext as tr, ngettext};
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -33,8 +33,6 @@ const LONG: Duration = Duration::from_secs(60);
 const OPEN: &str = "open-message";
 const READ: &str = "read-message";
 const DELETE: &str = "delete-message";
-
-const WHEN: &str = "%Y-%m-%d %H:%M";
 
 /// The nature of a message. The list is grouped by it, in this order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -297,13 +295,46 @@ fn keep(path: &Path, list: &[Told]) -> io::Result<()> {
     glib::file_set_contents(path, to_text(list).as_bytes()).map_err(io::Error::other)
 }
 
-/// The hour of a message of today, the day too for an older one.
-fn when_said(when: NaiveDateTime, now: NaiveDateTime) -> String {
-    if when.date() == now.date() {
-        when.format("%H:%M").to_string()
+/// How this system writes a date with its month in letters, and the time:
+/// learned from how it writes the 3rd of February 2001 in figures, and four
+/// in the afternoon.
+fn pattern(date: &str, time: &str) -> String {
+    let place = |of: &[&str]| {
+        let mut figures = date.split(|letter: char| !letter.is_ascii_digit());
+        figures.position(|figure| of.contains(&figure))
+    };
+    let (year, month, day) = (
+        place(&["2001", "01"]),
+        place(&["02", "2"]),
+        place(&["03", "3"]),
+    );
+    let date = if month < day && year < month {
+        "%Y %B %-d"
+    } else if month < day {
+        "%B %-d, %Y"
+    } else if date.contains("3.") {
+        "%-d. %B %Y"
     } else {
-        when.format(WHEN).to_string()
-    }
+        "%-d %B %Y"
+    };
+    let time = if time.contains("16") {
+        "%H:%M"
+    } else {
+        "%-I:%M %p"
+    };
+    format!("{date} {time}")
+}
+
+/// The date and the time, in the language and the way of the system.
+fn when_said(when: NaiveDateTime) -> String {
+    let written = || {
+        let sample = glib::DateTime::from_local(2001, 2, 3, 16, 5, 6.0)?;
+        let pattern = pattern(&sample.format("%x")?, &sample.format("%X")?);
+        let (year, month, day) = (when.year(), when.month() as i32, when.day() as i32);
+        let (hour, minute) = (when.hour() as i32, when.minute() as i32);
+        glib::DateTime::from_local(year, month, day, hour, minute, 0.0)?.format(&pattern)
+    };
+    written().map_or_else(|_: glib::BoolError| when.to_string(), Into::into)
 }
 
 fn count_said(count: usize) -> String {
@@ -659,21 +690,19 @@ impl Bell {
         if let Some(row) = self.list.row_at_index(place as i32) {
             self.list.remove(&row);
         }
-        let now = chrono::Local::now().naive_local();
-        let line = self.line(id, &self.told.borrow()[place].1, now);
+        let line = self.line(id, &self.told.borrow()[place].1);
         self.list.insert(&line, place as i32);
     }
 
     /// Writes the whole list, as it opens or when much of it changed.
     pub fn fill(&self) {
         self.empty();
-        let now = chrono::Local::now().naive_local();
         for (id, told) in self.told.borrow().iter() {
-            self.list.append(&self.line(*id, told, now));
+            self.list.append(&self.line(*id, told));
         }
     }
 
-    fn line(&self, id: u64, told: &Told, now: NaiveDateTime) -> gtk::ListBoxRow {
+    fn line(&self, id: u64, told: &Told) -> gtk::ListBoxRow {
         let label = |text: &str, class: &str| {
             let label = gtk::Label::new(Some(text));
             label.set_xalign(0.0);
@@ -699,7 +728,7 @@ impl Bell {
             open.connect_clicked(move |_| post(&to, Message::OpenNotified(id)));
             words.append(&open);
         }
-        let when = label(&when_said(told.when, now), "caption");
+        let when = label(&when_said(told.when), "caption");
         when.add_css_class("dim-label");
         words.append(&when);
 
@@ -940,6 +969,19 @@ mod tests {
     }
 
     #[test]
+    fn dates_are_written_as_the_system_does_with_the_month_in_letters() {
+        for (date, time, written) in [
+            ("03/02/2001", "16:05:06", "%-d %B %Y %H:%M"),
+            ("03.02.2001", "16:05:06", "%-d. %B %Y %H:%M"),
+            ("02/03/2001", "04:05:06 PM", "%B %-d, %Y %-I:%M %p"),
+            ("2001-02-03", "16:05:06", "%Y %B %-d %H:%M"),
+            ("02/03/01", "16:05:06", "%B %-d, %Y %H:%M"),
+        ] {
+            assert_eq!(pattern(date, time), written, "{date}");
+        }
+    }
+
+    #[test]
     fn messages_of_the_website_are_sorted_by_when_they_were_written() {
         let mut list = vec![(0, told(Kind::Done, "Import", at(28, 9)))];
         for (id, day) in [(1, 27), (2, 29), (3, 26), (4, 28)] {
@@ -947,11 +989,5 @@ mod tests {
         }
         let ids: Vec<u64> = list.iter().map(|(id, _)| *id).collect();
         assert_eq!(ids, [2, 4, 1, 3, 0]);
-    }
-
-    #[test]
-    fn the_day_is_told_when_it_is_not_today() {
-        assert_eq!(when_said(at(28, 9), at(28, 23)), "09:05");
-        assert_eq!(when_said(at(27, 9), at(28, 1)), "2026-12-27 09:05");
     }
 }

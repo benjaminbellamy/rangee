@@ -378,7 +378,14 @@ fn a_library_comes_back_the_same_from_the_passphrase_alone() {
     // The storage learns neither a name nor what a file holds.
     for (key, body) in &server.lock().unwrap().objects {
         assert!(body.starts_with(b"age-encryption.org/v1\n"), "{key}");
-        for known in ["Shoot", "DSCF", "sushi", "Exif"] {
+        // Long enough not to be met by chance among encrypted letters.
+        for known in ["2026-08 Shoot", "DSCF000", "Lunch & sushi", "Exif\0\0"] {
+            assert!(
+                before.values().any(|(content, _)| content
+                    .windows(known.len())
+                    .any(|part| part == known.as_bytes())),
+                "{known} is nowhere on the drive"
+            );
             assert!(!key.contains(known));
             let found = body
                 .windows(known.len())

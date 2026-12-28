@@ -116,6 +116,14 @@ pub enum Message {
     Forward,
     ToggleSidebar,
     ToggleBookmark,
+    /// The list of the bell was opened, by a click or by its key.
+    BellOpened,
+    ToggleBell,
+    /// A message of the bell was clicked, told by its place in the list.
+    OpenTold(usize),
+    /// The cross of a message was clicked, told by its number.
+    RemoveTold(u64),
+    RemoveAllTold,
     /// Opens the drawer on the named tab, or closes it if it shows that tab.
     Drawer(&'static str),
     FocusPrompt,
@@ -921,6 +929,7 @@ pub enum Message {
     /// An import ended with every file on the drive, in these albums,
     /// told by their place on it.
     ImportDone {
+        task: u64,
         albums: Vec<String>,
     },
     /// An import from a card, a phone or a camera ended without its box

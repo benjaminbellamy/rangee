@@ -4094,7 +4094,7 @@ pub fn spawn_import(
         // photos on the pages, do not wait for its answer.
         post(&sender, Message::LibraryChanged);
         if all_there {
-            post(&sender, Message::ImportDone { albums });
+            post(&sender, Message::ImportDone { task, albums });
             // Each byte passed twice. A few files say little about speed:
             // only a real amount of copying is worth remembering.
             let copied = pace.done / 2;

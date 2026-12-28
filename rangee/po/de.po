@@ -125,6 +125,33 @@ msgstr "Unterbrochen: Die nächste Sicherung macht dort weiter"
 msgid "Failed: see the Log"
 msgstr "Fehlgeschlagen: siehe Protokoll"
 
+msgid "Problems"
+msgstr "Probleme"
+
+msgid "Finished tasks"
+msgstr "Erledigte Aufgaben"
+
+msgid "No message"
+msgstr "Keine Mitteilung"
+
+msgid "Remove all"
+msgstr "Alle entfernen"
+
+msgid "Remove all the messages of this list"
+msgstr "Alle Mitteilungen aus dieser Liste entfernen"
+
+msgid "Messages"
+msgstr "Mitteilungen"
+
+msgid "Remove this message"
+msgstr "Diese Mitteilung entfernen"
+
+msgid "Open the page this message is about"
+msgstr "Die Seite öffnen, um die es in dieser Mitteilung geht"
+
+msgid "Open the Log, where the details are"
+msgstr "Das Protokoll mit den Einzelheiten öffnen"
+
 msgid "Go to this photo"
 msgstr "Zu diesem Foto gehen"
 
@@ -3740,6 +3767,12 @@ msgstr "Wählen Sie zuerst Fotos aus"
 msgid "erased"
 msgstr "entfernt"
 
+msgid "The messages could not be kept on this computer"
+msgstr "Die Mitteilungen konnten nicht auf diesem Rechner aufbewahrt werden"
+
+msgid "Select this working drive first to open what the message is about:"
+msgstr "Um zu öffnen, worum es in der Mitteilung geht, wählen Sie zuerst dieses Arbeitslaufwerk:"
+
 msgid "No drive"
 msgstr "Kein Laufwerk"
 
@@ -3898,6 +3931,9 @@ msgstr "hat nichts geschrieben"
 
 msgid "This album is being worked on: pause it in the Tasks first"
 msgstr "Dieses Album wird gerade bearbeitet: Pausieren Sie es zuerst in den Aufgaben"
+
+msgid "albums"
+msgstr "Alben"
 
 msgid "Work on this album earlier"
 msgstr "Dieses Album früher bearbeiten"
@@ -4358,9 +4394,6 @@ msgstr "als von einem anderen Rechner in Gebrauch markiert; es wird nicht geprü
 msgid "This copy is being checked: wait for the end, or stop it."
 msgstr "Diese Kopie wird gerade geprüft: Warten Sie bis zum Ende, oder halten Sie die Prüfung an."
 
-msgid "albums"
-msgstr "Alben"
-
 msgid "Could not keep the tasks for the next launch"
 msgstr "Die Aufgaben konnten nicht für den nächsten Start aufbewahrt werden"
 
@@ -4438,6 +4471,11 @@ msgid "{} album"
 msgid_plural "{} albums"
 msgstr[0] "{} Album"
 msgstr[1] "{} Alben"
+
+msgid "{} message"
+msgid_plural "{} messages"
+msgstr[0] "{} Mitteilung"
+msgstr[1] "{} Mitteilungen"
 
 msgid "{} new photo"
 msgid_plural "{} new photos"

@@ -125,6 +125,33 @@ msgstr "Interrumpida: la próxima copia de seguridad sigue desde ahí"
 msgid "Failed: see the Log"
 msgstr "Fallida: mira el Registro"
 
+msgid "Problems"
+msgstr "Problemas"
+
+msgid "Finished tasks"
+msgstr "Tareas terminadas"
+
+msgid "No message"
+msgstr "Ningún mensaje"
+
+msgid "Remove all"
+msgstr "Quitar todos"
+
+msgid "Remove all the messages of this list"
+msgstr "Quitar todos los mensajes de esta lista"
+
+msgid "Messages"
+msgstr "Mensajes"
+
+msgid "Remove this message"
+msgstr "Quitar este mensaje"
+
+msgid "Open the page this message is about"
+msgstr "Abrir la página de la que habla este mensaje"
+
+msgid "Open the Log, where the details are"
+msgstr "Abrir el Registro, donde están los detalles"
+
 msgid "Go to this photo"
 msgstr "Ir a esta foto"
 
@@ -3740,6 +3767,12 @@ msgstr "Selecciona primero unas fotos"
 msgid "erased"
 msgstr "borrado"
 
+msgid "The messages could not be kept on this computer"
+msgstr "No se han podido guardar los mensajes en este ordenador"
+
+msgid "Select this working drive first to open what the message is about:"
+msgstr "Para abrir aquello de lo que habla el mensaje, elige primero esta unidad de trabajo:"
+
 msgid "No drive"
 msgstr "Ninguna unidad"
 
@@ -3898,6 +3931,9 @@ msgstr "no ha escrito nada"
 
 msgid "This album is being worked on: pause it in the Tasks first"
 msgstr "Este álbum se está procesando: ponlo primero en pausa en las Tareas"
+
+msgid "albums"
+msgstr "álbumes"
 
 msgid "Work on this album earlier"
 msgstr "Procesar este álbum antes"
@@ -4358,9 +4394,6 @@ msgstr "marcada como en uso por otro ordenador; no se comprueba"
 msgid "This copy is being checked: wait for the end, or stop it."
 msgstr "Esta copia se está comprobando: espera a que termine, o detén la comprobación."
 
-msgid "albums"
-msgstr "álbumes"
-
 msgid "Could not keep the tasks for the next launch"
 msgstr "No se pudieron guardar las tareas para el próximo inicio"
 
@@ -4438,6 +4471,11 @@ msgid "{} album"
 msgid_plural "{} albums"
 msgstr[0] "{} álbum"
 msgstr[1] "{} álbumes"
+
+msgid "{} message"
+msgid_plural "{} messages"
+msgstr[0] "{} mensaje"
+msgstr[1] "{} mensajes"
 
 msgid "{} new photo"
 msgid_plural "{} new photos"

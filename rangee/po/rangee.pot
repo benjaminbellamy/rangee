@@ -119,6 +119,33 @@ msgstr ""
 msgid "Failed: see the Log"
 msgstr ""
 
+msgid "Problems"
+msgstr ""
+
+msgid "Finished tasks"
+msgstr ""
+
+msgid "No message"
+msgstr ""
+
+msgid "Remove all"
+msgstr ""
+
+msgid "Remove all the messages of this list"
+msgstr ""
+
+msgid "Messages"
+msgstr ""
+
+msgid "Remove this message"
+msgstr ""
+
+msgid "Open the page this message is about"
+msgstr ""
+
+msgid "Open the Log, where the details are"
+msgstr ""
+
 msgid "Go to this photo"
 msgstr ""
 
@@ -3734,6 +3761,12 @@ msgstr ""
 msgid "erased"
 msgstr ""
 
+msgid "The messages could not be kept on this computer"
+msgstr ""
+
+msgid "Select this working drive first to open what the message is about:"
+msgstr ""
+
 msgid "No drive"
 msgstr ""
 
@@ -3891,6 +3924,9 @@ msgid "wrote nothing"
 msgstr ""
 
 msgid "This album is being worked on: pause it in the Tasks first"
+msgstr ""
+
+msgid "albums"
 msgstr ""
 
 msgid "Work on this album earlier"
@@ -4352,9 +4388,6 @@ msgstr ""
 msgid "This copy is being checked: wait for the end, or stop it."
 msgstr ""
 
-msgid "albums"
-msgstr ""
-
 msgid "Could not keep the tasks for the next launch"
 msgstr ""
 
@@ -4430,6 +4463,11 @@ msgstr[1] ""
 
 msgid "{} album"
 msgid_plural "{} albums"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} message"
+msgid_plural "{} messages"
 msgstr[0] ""
 msgstr[1] ""
 

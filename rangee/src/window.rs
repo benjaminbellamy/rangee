@@ -46,6 +46,7 @@ use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
 use crate::albums_page::{self, AlbumsPage, Keeper, Summed};
 use crate::backup_status::{self, Running, Standing, Underway};
+use crate::bell::{self, Bell};
 use crate::best_pictures::{BestPhoto, best_pictures, small_texture};
 use crate::bring_window;
 use crate::button_face::{self, FACES};
@@ -2338,6 +2339,7 @@ impl PlaceList {
 }
 
 struct TaskWidgets {
+    title: String,
     row: gtk::Box,
     finished: bool,
     bar: gtk::ProgressBar,
@@ -2349,6 +2351,10 @@ struct TaskWidgets {
     /// Set to stop the task.
     stop: Arc<AtomicBool>,
     delete_check: Option<gtk::CheckButton>,
+    /// Whether rangée started it by itself: its end is then not told.
+    by_itself: bool,
+    /// The page the message about its end opens.
+    about: Place,
     /// What to start again if quitting stops it, for the tasks that can.
     plan: Option<Plan>,
 }
@@ -2767,6 +2773,9 @@ struct State {
     next_task: u64,
     /// Quitting was decided: the window closes once the tasks have stopped.
     stopping: bool,
+    /// The albums the queue went through since it was last empty, and the
+    /// time it worked on them.
+    analysed: (Vec<String>, Duration),
     /// Closes the window that says so, when the tasks have stopped.
     stopping_said: gio::Cancellable,
     /// What has been read of the drives and cards of the home page, what is
@@ -2817,6 +2826,8 @@ pub struct Ui {
     bookmark: gtk::Button,
     bookmarks: PlaceList,
 
+    /// The messages, just left of the menu.
+    bell: Bell,
     sidebar_scroller: gtk::ScrolledWindow,
     /// The button of the header that leads to the Import page: coloured
     /// while an import runs.
@@ -5186,6 +5197,15 @@ fn clock(time: Duration) -> String {
     )
 }
 
+/// The page of these albums: that of the album when there is only one.
+fn page_of(albums: &[String]) -> Place {
+    match albums {
+        [album] => AlbumTarget::from_relative_path(album).map(Place::Album),
+        _ => None,
+    }
+    .unwrap_or(Place::Albums)
+}
+
 /// How long is left of a task that did `fraction` of its work in `elapsed`,
 /// at the pace it went so far. Nothing can be told at the very start.
 fn time_left(elapsed: Duration, fraction: f64) -> Option<Duration> {
@@ -7181,6 +7201,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     menu_button.set_menu_model(Some(&menu));
     // F10 opens it, as in other applications.
     menu_button.set_primary(true);
+    let bell = Bell::new(&sender);
+    header.append(&bell.button);
     header.append(&menu_button);
     header.append(&gtk::WindowControls::new(gtk::PackType::End));
 
@@ -9340,10 +9362,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let shortcuts = gtk::ShortcutController::new();
     shortcuts.set_scope(gtk::ShortcutScope::Global);
-    let bindings: [(&str, MessageMaker); 6] = [
+    let bindings: [(&str, MessageMaker); 7] = [
         ("F11", || Message::ToggleFullScreen),
         ("<Control>l", || Message::FocusPrompt),
         ("<Control>i", || Message::ToggleInfo),
+        (bell::KEY, || Message::ToggleBell),
         ("<Control>d", || Message::OpenPhoto(OpenWith::Raw)),
         ("<Alt>Left", || Message::Back),
         ("<Alt>Right", || Message::Forward),
@@ -9374,7 +9397,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let style = gtk::CssProvider::new();
     style.load_from_string(&format!(
-        "{STYLE}{}{}{}",
+        "{STYLE}{}{}{}{}",
+        bell::STYLE,
         dashboard::STYLE,
         keyword_cloud::STYLE,
         backup_status::STYLE
@@ -9449,6 +9473,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         history,
         bookmark,
         bookmarks,
+        bell,
         sidebar_scroller,
         import_button,
         import_ring,
@@ -9633,6 +9658,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tasks: HashMap::new(),
             next_task: 0,
             stopping: false,
+            analysed: Default::default(),
             stopping_said: gio::Cancellable::new(),
             glances: HashMap::new(),
             glancing: HashSet::new(),
@@ -9658,6 +9684,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         None => {}
     }
     ui.arrange_ai();
+    ui.bell_kept(ui.bell.load());
     ui.show_current();
     let handler = ui.clone();
     let clock = ui.sender.clone();
@@ -10090,6 +10117,11 @@ impl Ui {
                 .sidebar_scroller
                 .set_visible(!self.sidebar_scroller.is_visible()),
             Message::ToggleBookmark => self.toggle_bookmark(),
+            Message::BellOpened => self.bell_kept(self.bell.opened()),
+            Message::ToggleBell => self.bell.toggle(),
+            Message::OpenTold(place) => self.open_told(place),
+            Message::RemoveTold(id) => self.bell_kept(self.bell.remove(id)),
+            Message::RemoveAllTold => self.bell_kept(self.bell.remove_all()),
             Message::Drawer(tab) => {
                 let showing = self.drawer.reveals_child()
                     && self.drawer_stack.visible_child_name().as_deref() == Some(tab);
@@ -10442,7 +10474,10 @@ impl Ui {
                     let _ = answer.send(chosen == Ok(1));
                 });
             }
-            Message::ImportDone { albums } => {
+            Message::ImportDone { task, albums } => {
+                if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
+                    widgets.about = page_of(&albums);
+                }
                 self.play(Sound::ImportDone);
                 let jobs: Vec<Job> = Job::ALL
                     .into_iter()
@@ -12492,8 +12527,16 @@ impl Ui {
                 summary,
                 failed,
             } => {
+                let mut worth_telling = None;
                 if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
                     widgets.finished = true;
+                    worth_telling = bell::worth_telling(
+                        widgets.stop.load(Ordering::Relaxed),
+                        failed,
+                        widgets.by_itself,
+                        widgets.started.elapsed(),
+                    )
+                    .map(|kind| (kind, widgets.title.clone(), widgets.about.clone()));
                     // Grey once done; a task that met trouble keeps the
                     // accent colour, and its last words take it too.
                     if failed {
@@ -12516,6 +12559,9 @@ impl Ui {
                     }
                 }
                 self.status.set_text(&summary);
+                if let Some((kind, title, about)) = worth_telling {
+                    self.tell(kind, title, summary, about);
+                }
                 self.quit_if_stopped();
             }
             Message::Scanned { source, result } => self.scanned(source, result),
@@ -13176,6 +13222,7 @@ impl Ui {
                 // The drive may have been left meanwhile.
                 if self.library_root().as_ref() == Some(&root) {
                     let (task, cancel) = self.add_task(&tr("Camera details"), None, false);
+                    self.by_itself(task);
                     tasks::spawn_cameras(self.sender.clone(), task, root, albums, cancel);
                 }
             }
@@ -13214,6 +13261,7 @@ impl Ui {
                 if self.library_root().as_ref() == Some(&root) {
                     let title = format!("{} — {photos} {}", tr("Small pictures"), tr("photos"));
                     let (task, cancel) = self.add_task(&title, None, false);
+                    self.by_itself(task);
                     tasks::spawn_thumbnails(self.sender.clone(), task, albums, photos, cancel);
                 }
             }
@@ -13244,6 +13292,56 @@ impl Ui {
     fn say(&self, text: &str) {
         self.status.set_text(text);
         self.log_line(text);
+    }
+
+    /// Has the bell tell this, about the active drive.
+    fn tell(&self, kind: bell::Kind, title: String, text: String, place: Place) {
+        self.bell_kept(self.bell.tell(bell::Told {
+            kind,
+            when: chrono::Local::now().naive_local(),
+            title,
+            text,
+            place,
+            drive: self.library_root(),
+            seen: false,
+        }));
+    }
+
+    fn bell_kept(&self, kept: std::io::Result<()>) {
+        if let Err(error) = kept {
+            self.say(&format!(
+                "{}: {error}",
+                tr("The messages could not be kept on this computer")
+            ));
+        }
+    }
+
+    /// Opens what a message of the bell is about.
+    fn open_told(&self, place: usize) {
+        let Some((told, earlier)) = self.bell.chosen(place) else {
+            return;
+        };
+        if told.kind == bell::Kind::Trouble {
+            if earlier {
+                // The Log starts empty each time rangée is opened.
+                self.log_line(&format!("{} — {}", told.title, told.text));
+            }
+            self.drawer_stack.set_visible_child_name("log");
+            self.drawer.set_reveal_child(true);
+            return;
+        }
+        match told.drive {
+            Some(drive)
+                if told.place != Place::Home && self.library_root().as_ref() != Some(&drive) =>
+            {
+                self.say(&format!(
+                    "{} {}",
+                    tr("Select this working drive first to open what the message is about:"),
+                    folder_name(&drive)
+                ));
+            }
+            _ => post(&self.sender, Message::Go(told.place)),
+        }
     }
 
     fn log_line(&self, line: &str) {
@@ -13621,6 +13719,9 @@ impl Ui {
             return;
         }
         let (task, cancel) = self.add_task(&tr("Sorting the keywords"), None, false);
+        if !asking {
+            self.by_itself(task);
+        }
         let describer = asking.then(|| {
             rangee_core::describe::Describer::new(
                 &self.settings.describe_address(),
@@ -14926,22 +15027,36 @@ impl Ui {
     /// A job of the queue ended: done, it leaves the queue; failed, its
     /// album is paused, not to fail again at once.
     fn job_ended(&self, root: &Path, album: &str, job: Job, result: Result<bool, String>) {
-        self.state.borrow_mut().job = None;
         let complete = matches!(result, Ok(true));
+        {
+            let mut state = self.state.borrow_mut();
+            if let Some(ended) = state.job.take().filter(|_| complete) {
+                let (albums, worked) = &mut state.analysed;
+                *worked += ended.started.elapsed();
+                if !albums.contains(&ended.album) {
+                    albums.push(ended.album);
+                }
+            }
+        }
         let marked = queue::read(root).and_then(|mut waiting| {
             match &result {
                 Ok(true) => waiting.done(album, job),
                 Ok(false) => {}
                 Err(_) => waiting.set_paused(album, true),
             }
-            queue::write(root, &waiting)
+            queue::write(root, &waiting)?;
+            Ok(waiting.next().is_none())
         });
-        if let Err(error) = marked {
-            self.say(&error.to_string());
+        match marked {
+            Ok(true) => self.tell_analysed(),
+            Ok(false) => {}
+            Err(error) => self.say(&error.to_string()),
         }
         if let Err(error) = result {
             self.play(Sound::Error);
-            self.say(&format!("{album} — {}: {error}", job_name(job)));
+            let title = format!("{album} — {}", job_name(job));
+            self.say(&format!("{title}: {error}"));
+            self.tell(bell::Kind::Trouble, title, error, Place::Home);
         }
         if self.quit_if_stopped() {
             return;
@@ -14959,6 +15074,24 @@ impl Ui {
         }
         // Shows the queue as it is now, and goes on with it.
         self.change_queue(|_| {});
+    }
+
+    /// The queue has nothing left to do: tells what it did, if that was long.
+    fn tell_analysed(&self) {
+        let (albums, worked) = std::mem::take(&mut self.state.borrow_mut().analysed);
+        let what = match albums.as_slice() {
+            [] => return,
+            [album] => album.clone(),
+            _ => format!("{} {}", albums.len(), tr("albums")),
+        };
+        if let Some(kind) = bell::worth_telling(false, false, false, worked) {
+            self.tell(
+                kind,
+                format!("{} — {what}", tr("Analysing photos")),
+                format!("{} {}", tr("Took"), clock(worked)),
+                page_of(&albums),
+            );
+        }
     }
 
     /// Closes the window when quitting waited for the tasks to stop and
@@ -15081,6 +15214,7 @@ impl Ui {
         self.state.borrow_mut().naming_places = true;
         let title = format!("{} — {ATTRIBUTION}", tr("Place names"));
         let (task, cancel) = self.add_task(&title, None, false);
+        self.by_itself(task);
         tasks::spawn_name_places(self.sender.clone(), task, root, service, language, cancel);
     }
 
@@ -19575,11 +19709,13 @@ impl Ui {
         }
 
         let mut state = self.state.borrow_mut();
+        let about = state.history.current().clone();
         let id = state.next_task;
         state.next_task += 1;
         state.tasks.insert(
             id,
             TaskWidgets {
+                title: title.to_string(),
                 row,
                 finished: false,
                 bar,
@@ -19589,10 +19725,19 @@ impl Ui {
                 cancel: cancel_button,
                 stop: cancel.clone(),
                 delete_check,
+                by_itself: false,
+                about,
                 plan: None,
             },
         );
         (id, cancel)
+    }
+
+    /// The task was not asked for by the user.
+    fn by_itself(&self, task: u64) {
+        if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
+            widgets.by_itself = true;
+        }
     }
 
     fn start_sync(&self, rebuild: bool) {
@@ -19601,6 +19746,9 @@ impl Ui {
         };
         let title = format!("{} — {}", tr("Master database"), root.display());
         let (task, _cancel) = self.add_task(&title, None, rebuild);
+        if !rebuild {
+            self.by_itself(task);
+        }
         // A sync is short and is not interruptible.
         if let Some(widgets) = self.state.borrow().tasks.get(&task) {
             widgets.cancel.set_sensitive(false);

@@ -325,8 +325,9 @@ The website is published from the branch `gh-pages`, a copy of the folder
 `website`. Once the change is committed on `main`:
 
 ```sh
-git fetch origin gh-pages
-git push origin "$(git commit-tree HEAD:website -p FETCH_HEAD -m 'Update the website')":refs/heads/gh-pages
+git fetch git@github.com:benjaminbellamy/rangee.git gh-pages
+site=$(git commit-tree HEAD:website -p FETCH_HEAD -m 'Update the website')
+git push git@github.com:benjaminbellamy/rangee.git "$site":refs/heads/gh-pages
 ```
 
 ## ⚖️ Licence

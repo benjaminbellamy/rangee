@@ -1855,6 +1855,50 @@ pub fn spawn_remember(
     });
 }
 
+/// Has the model write the lines of the memories of the day that have none.
+/// `language` is the code of the one it writes in.
+pub fn spawn_write_memories(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    model: Describer,
+    language: String,
+    memories: Vec<memories::ToWrite>,
+    stop: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let count = memories.len();
+        let done = |done: usize| {
+            post(
+                &sender,
+                Message::Progress {
+                    task,
+                    fraction: done as f64 / count as f64,
+                    text: format!("{done} / {count}"),
+                },
+            );
+        };
+        let ran = memories::write_lines(&root, &model, &language, &memories, &stop, &done);
+        let said = match ran {
+            Ok(()) if stop.load(Ordering::Relaxed) => tr("stopped"),
+            Ok(()) => tr("done"),
+            Err(error) => error,
+        };
+        let summary = format!("{}: {said}", tr("Writing the lines of the memories"));
+        post(&sender, Message::Log(summary.clone()));
+        post(
+            &sender,
+            Message::Finished {
+                task,
+                summary,
+                // Without them the cards tell the dates: no harm is done.
+                failed: false,
+            },
+        );
+        post(&sender, Message::MemoriesWritten);
+    });
+}
+
 pub fn spawn_recall(
     sender: Sender<Message>,
     root: PathBuf,

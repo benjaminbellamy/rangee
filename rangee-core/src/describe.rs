@@ -97,6 +97,30 @@ const POSTS: [(Option<&str>, &str, &str); 4] = [
     ),
 ];
 
+/// The longest line of a memory, in characters. One that reaches it was cut.
+const LONGEST_LINE: usize = 100;
+/// Memories as they are told on a card, for the same reason as [`POSTS`].
+const LINES: [(&str, &str, &str, &str); 3] = [
+    (
+        "Village fair",
+        "2021-07",
+        "Children wait in front of a carousel. An old man plays the accordion on a bench.",
+        "Carousels, accordion and a long queue",
+    ),
+    (
+        "Tom",
+        "2018 – 2023",
+        "A baby sleeps in a cot. A boy rides a small bicycle. A boy holds a school bag.",
+        "From the cot to the first school bag",
+    ),
+    (
+        "3 years ago",
+        "2022-02-11",
+        "Snow covers a street. Two people pull a sledge.",
+        "A street under the snow, and a sledge",
+    ),
+];
+
 /// What a model says of a photo.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Proposal {
@@ -422,16 +446,7 @@ impl Describer {
             .iter()
             .map(|(album, photos, post)| format!("{} {post}\n\n", shown(*album, photos)))
             .collect();
-        let mut told = String::new();
-        for said in said {
-            // The first photos tell enough; Ollama would drop the
-            // instructions of a question that is too long.
-            if told.chars().count() + said.chars().count() > MOST_SAID {
-                break;
-            }
-            told.push_str(said);
-            told.push(' ');
-        }
+        let told = told_of(said);
         let text = self.write(
             &format!(
                 "Someone shares photos they took with friends and followers. Write their post in \
@@ -444,7 +459,7 @@ impl Describer {
                  photos, with nothing taken from the posts above:\n\n{}",
                 self.language,
                 self.language,
-                shown(album, told.trim_end())
+                shown(album, &told)
             ),
             json!({ "type": "string", "maxLength": LONGEST_CAPTION }),
             temperature,
@@ -455,6 +470,41 @@ impl Describer {
             .and_then(|text| text.strip_suffix('"'))
             .filter(|text| !text.is_empty() && !text.contains('"'));
         Ok(quoted.map(str::to_string).unwrap_or(text))
+    }
+
+    /// The line under the title of a memory, in the language of this
+    /// describer, out of what is `said` of its photos; `when` is their
+    /// dates. `None` when the model wrote too much for a line.
+    pub fn line_of_memory(
+        &self,
+        title: &str,
+        when: &str,
+        said: &[String],
+    ) -> Result<Option<String>> {
+        let shown = |title: &str, when: &str, photos: &str| {
+            format!("Title: {title}\nDates: {when}\nPhotos: {photos}\nLine:")
+        };
+        let examples: String = LINES
+            .iter()
+            .map(|(title, when, photos, line)| format!("{} {line}\n\n", shown(title, when, photos)))
+            .collect();
+        let line = self.write(
+            &format!(
+                "A photo library shows a few old photos on a card, with a title. Write in {} the \
+                 small line under the title: 3 to 8 words, warm and simple, that recall what the \
+                 photos show, taken together. Do not repeat the title, a name or a date. Only \
+                 what is told of the photos: do not make up events, places, feelings or links \
+                 between people. No poetry, no full stop, no hashtag, no emoji.\n\nLines of \
+                 other cards, to show the tone:\n\n{examples}Now the line in {} of this card, \
+                 with nothing taken from the cards above:\n\n{}",
+                self.language,
+                self.language,
+                shown(title, when, &told_of(said))
+            ),
+            json!({ "type": "string", "maxLength": LONGEST_LINE }),
+            0.0,
+        )?;
+        Ok(Some(line).filter(|line| line.chars().count() < LONGEST_LINE && !line.contains('\n')))
     }
 
     /// Has the model write one text in the language of this describer, of
@@ -500,6 +550,21 @@ impl Describer {
             .read_json()
             .map_err(failed)
     }
+}
+
+/// What is said of photos, as much of it as a model is told: the first tell
+/// enough, and Ollama would drop the instructions of a question that is too
+/// long.
+fn told_of(said: &[String]) -> String {
+    let mut told = String::new();
+    for said in said {
+        if told.chars().count() + said.chars().count() > MOST_SAID {
+            break;
+        }
+        told.push_str(said);
+        told.push(' ');
+    }
+    told.trim_end().to_string()
 }
 
 /// The question about some keywords. Its answer has a line for each, to be

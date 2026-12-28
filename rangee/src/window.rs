@@ -83,7 +83,7 @@ use crate::restore_window::{self, RestoreWindow};
 use crate::resume::{self, Unfinished};
 use crate::settings::{
     self, Ai, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
-    ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished,
+    ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished, in_english,
     language_code,
 };
 use crate::tasks::{self, SaidToCopy};
@@ -2880,6 +2880,9 @@ pub struct Ui {
     /// day they were last asked for.
     memories: RefCell<Option<(PathBuf, memories::Today)>>,
     memories_asked: RefCell<Option<(PathBuf, chrono::NaiveDate)>>,
+    /// Those a model was asked about, and what stops it while it writes.
+    memories_told: RefCell<HashSet<(PathBuf, Subject)>>,
+    memories_writing: RefCell<Option<Arc<AtomicBool>>>,
     /// The last memory asked for that is not one of the day; without a
     /// memory when it is no more.
     recalled: RefCell<Option<(PathBuf, Subject, Option<Memory>)>>,
@@ -8782,6 +8785,24 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             .sync_create()
             .build();
     }
+    table.heading(&tr("Small line under the title"));
+    let written = switch(
+        settings.memories_written(),
+        tr("Without it, the small line tells the dates"),
+        Box::new(Message::MemoriesWrittenChosen),
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Have the LLM write the small line"), None),
+        &written,
+    );
+    needs_ai.push((Job::Describe, written.upcast()));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Instead of the dates, the line then recalls what the photos show. The model for posts, chosen under AI, writes it from the captions of the photos. A memory with fewer than three captions keeps its dates. Point at a card to see which model wrote its line.",
+        )),
+    );
     table.heading(&tr("Not shown again"));
     let hidden_memories = gtk::ListBox::new();
     hidden_memories.set_selection_mode(gtk::SelectionMode::None);
@@ -9134,7 +9155,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install.",
         ),
         tr(
-            "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, and sorts the keywords you typed. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install.",
+            "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, sorts the keywords you typed, and can write a line about your memories. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install.",
         ),
     ] {
         setting_span(&table, &setting_note(&explained));
@@ -9238,7 +9259,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &sender,
         &filling_models,
         &tr(
-            "The model that writes and translates your posts, and sorts keywords, among those installed",
+            "The model that writes and translates your posts, sorts keywords and writes about your memories, among those installed",
         ),
         Message::PostModelChosen,
     );
@@ -9717,6 +9738,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         tally_asked_of: RefCell::default(),
         memories: RefCell::default(),
         memories_asked: RefCell::default(),
+        memories_told: RefCell::default(),
+        memories_writing: RefCell::default(),
         recalled: RefCell::default(),
         tallied: RefCell::default(),
         summed: RefCell::default(),
@@ -10336,6 +10359,18 @@ impl Ui {
                 }
                 self.ask_memories(None);
             }
+            Message::MemoriesWrittenChosen(written) => {
+                if let Err(error) = self.settings.set_memories_written(written) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                // Turned on again, it is worth another try.
+                self.memories_told.take();
+                self.ask_memories(None);
+            }
+            Message::MemoriesWritten => {
+                self.memories_writing.replace(None);
+                self.ask_memories(None);
+            }
             Message::MemoryKindChosen(kind, shown) => {
                 if let Err(error) = self.settings.set_remembers(kind, shown) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -10366,6 +10401,7 @@ impl Ui {
                 };
                 let new = std::mem::take(&mut today.new);
                 self.tell_memories(&root, &today.cards, new);
+                self.write_memories(&root, &today.cards);
                 let found = Some((root, today));
                 if *self.memories.borrow() != found {
                     self.memories.replace(found);
@@ -11954,6 +11990,12 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.arrange_ai();
+                if !ai.writes()
+                    && let Some(stop) = &*self.memories_writing.borrow()
+                {
+                    stop.store(true, Ordering::Relaxed);
+                }
+                self.ask_memories(None);
                 // Stopped, it leaves the queue when its turn comes again.
                 if let Some(running) = &self.state.borrow().job
                     && !ai.does(running.job)
@@ -16276,6 +16318,12 @@ impl Ui {
             |key| said.get(key).is_some_and(|said| said.stars > 0),
             |key| self.own_stars_of(key) > 0,
         );
+        if let Some(written) = self.line_of_memory_shown() {
+            self.info_lines.append(&info_line(
+                &memories::written_by(&written),
+                &Shared::Same(written.text),
+            ));
+        }
         for (name, value) in lines {
             self.info_lines
                 .append(&info_line(&name, &Shared::Same(value)));
@@ -16316,6 +16364,18 @@ impl Ui {
                 self.info_backups.append(&choice);
             }
         }
+    }
+
+    /// What a model wrote about the memory whose page is shown.
+    fn line_of_memory_shown(&self) -> Option<memories::Written> {
+        let place = self.state.borrow().history.current().clone();
+        let Place::Memory(subject) = place else {
+            return None;
+        };
+        let cards = self.memories_of_the_day().into_iter();
+        cards
+            .filter(|one| one.memory.subject == subject)
+            .find_map(|one| one.written)
     }
 
     /// The name of the album whose page is shown.
@@ -17449,7 +17509,43 @@ impl Ui {
             language: self.place_language(),
             difference: self.settings.alike_difference(),
             refused,
+            written: self.settings.memories_written() && self.settings.ai().writes(),
         }
+    }
+
+    /// Has the model write the lines of the memories that have none, once
+    /// for each while rangée is open: one it could not write stays without.
+    fn write_memories(&self, root: &Path, cards: &[Remembered]) {
+        // Two models at once would each wait for the other to be unloaded.
+        if self.memories_writing.borrow().is_some() || self.state.borrow().job.is_some() {
+            return;
+        }
+        let mut told = self.memories_told.borrow_mut();
+        let to_write: Vec<memories::ToWrite> = cards
+            .iter()
+            .filter_map(|one| one.to_write.clone())
+            .filter(|one| told.insert((root.to_path_buf(), one.subject.clone())))
+            .collect();
+        if to_write.is_empty() {
+            return;
+        }
+        let (task, stop) = self.add_task(&tr("Writing the lines of the memories"), None, false);
+        self.by_itself(task);
+        self.memories_writing.replace(Some(stop.clone()));
+        let language = interface_language();
+        tasks::spawn_write_memories(
+            self.sender.clone(),
+            task,
+            root.to_path_buf(),
+            rangee_core::describe::Describer::new(
+                &self.settings.describe_address(),
+                &self.settings.post_model(),
+                in_english(&language),
+            ),
+            language,
+            to_write,
+            stop,
+        );
     }
 
     /// Has the bell tell of the memories of the day of the drive at `root`.

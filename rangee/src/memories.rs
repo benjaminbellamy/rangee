@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use async_channel::Sender;
@@ -13,6 +14,7 @@ use chrono::{Datelike, Local, Months, NaiveDate};
 use gettextrs::{gettext as tr, ngettext};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use rangee_core::describe::Describer;
 use rangee_core::library_db::Library;
 use rangee_core::memories::{
     Kind, Memory, Photo, Refused, Subject, memories_of, memories_of_the_day, memory_of,
@@ -31,6 +33,8 @@ const LEAST_COLUMNS: i32 = 3;
 const WIDTH: i32 = 280;
 const HEIGHT: i32 = 200;
 const GAP: i32 = 20;
+/// The fewest captions that tell a model enough.
+const LEAST_SAID: usize = 3;
 /// What was shown longer ago says nothing any more.
 const REMEMBERED: Months = Months::new(12);
 
@@ -42,12 +46,35 @@ button.memory-more:hover, menubutton > button.memory-more:checked { background-c
 button.memory:hover .memory-words { background-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.1)); }
 ";
 
+/// A line that a model wrote about a memory.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Written {
+    pub text: String,
+    pub model: String,
+    /// The code of the language it is in.
+    pub language: String,
+}
+
+/// What a model is told of a memory to write its line.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ToWrite {
+    pub subject: Subject,
+    pub title: String,
+    pub when: String,
+    /// The captions of its photos.
+    pub said: Vec<String>,
+}
+
 /// A memory as the home page shows it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Remembered {
     pub memory: Memory,
     /// The small picture of its cover, as a JPEG, when it has one.
     pub picture: Option<glib::Bytes>,
+    /// What a model wrote about it, when the user wants that.
+    pub written: Option<Written>,
+    /// What a model needs to do so, when it did not yet.
+    pub to_write: Option<ToWrite>,
 }
 
 /// The memories of a drive on a day.
@@ -69,6 +96,8 @@ pub struct Choices {
     pub difference: u32,
     /// The kinds not to show.
     pub refused: Vec<Kind>,
+    /// Whether a model writes the small lines.
+    pub written: bool,
 }
 
 /// Held while the file is read, then written: two threads could else each
@@ -90,6 +119,8 @@ struct Shown {
     when: HashMap<Subject, NaiveDate>,
     /// Never to be shown again.
     hidden: Vec<Subject>,
+    /// The lines of those of the row.
+    written: HashMap<Subject, Written>,
 }
 
 fn lines(subjects: &[Subject]) -> Vec<String> {
@@ -103,7 +134,20 @@ impl Shown {
             .iter()
             .map(|(subject, day)| (subject.to_line(), day.to_string()))
             .collect();
+        let written: BTreeMap<String, Value> = self
+            .written
+            .iter()
+            .map(|(subject, line)| {
+                let line = json!({
+                    "text": line.text,
+                    "model": line.model,
+                    "language": line.language,
+                });
+                (subject.to_line(), line)
+            })
+            .collect();
         json!({
+            "written": written,
             "day": self.day.map(|day| day.to_string()),
             "row": lines(&self.row),
             "when": when,
@@ -131,6 +175,23 @@ impl Shown {
                 .collect::<Option<_>>()?,
             // Absent from a file written before memories could be hidden.
             hidden: value.get("hidden").map_or(Some(Vec::new()), subjects)?,
+            // As well, for the lines.
+            written: match value.get("written") {
+                None => HashMap::new(),
+                Some(written) => {
+                    let read = |(subject, line): (&String, &Value)| {
+                        let words = |key: &str| Some(line.get(key)?.as_str()?.to_string());
+                        let line = Written {
+                            text: words("text")?,
+                            model: words("model")?,
+                            language: words("language")?,
+                        };
+                        Some((Subject::from_line(subject)?, line))
+                    };
+                    let written = written.as_object()?.iter();
+                    written.map(read).collect::<Option<_>>()?
+                }
+            },
         })
     }
 
@@ -142,6 +203,8 @@ impl Shown {
             self.when.insert(subject.clone(), today);
         }
         self.when.retain(|_, day| *day + REMEMBERED > today);
+        let row = &self.row;
+        self.written.retain(|subject, _| row.contains(subject));
     }
 }
 
@@ -241,20 +304,31 @@ pub fn remember(
     let value = shown.to_value();
     if shown != Shown::default() && libraries.get(&identity) != Some(&value) {
         libraries.insert(identity, value);
-        if let Some(folder) = path.parent() {
-            fs::create_dir_all(folder).map_err(in_file)?;
-        }
-        glib::file_set_contents(&path, Value::Object(libraries).to_string().as_bytes())
-            .map_err(|error| format!("{}: {error}", path.display()))?;
+        keep(&path, libraries)?;
     }
+    let captions = match choices.written && !memories.is_empty() {
+        true => captions(&library).map_err(|error| error.to_string())?,
+        false => HashMap::new(),
+    };
     let cards = memories
         .into_iter()
         .map(|memory| {
             let (album, stem) = &memory.photos[memory.cover];
             let picture = picture(&library, album, stem).map_err(|error| error.to_string())?;
+            let written = shown
+                .written
+                .get(&memory.subject)
+                .filter(|line| choices.written && line.language == choices.language)
+                .cloned();
+            let to_write = match (choices.written, &written) {
+                (true, None) => to_write(&memory, &captions),
+                _ => None,
+            };
             Ok(Remembered {
                 picture: picture.map(glib::Bytes::from_owned),
                 memory,
+                written,
+                to_write,
             })
         })
         .collect::<Result<_, String>>()?;
@@ -263,6 +337,84 @@ pub fn remember(
         new: shown.day != before,
         hidden: shown.hidden,
     })
+}
+
+fn keep(path: &Path, libraries: serde_json::Map<String, Value>) -> Result<(), String> {
+    let failed = |error: String| format!("{}: {error}", path.display());
+    if let Some(folder) = path.parent() {
+        fs::create_dir_all(folder).map_err(|error| failed(error.to_string()))?;
+    }
+    glib::file_set_contents(path, Value::Object(libraries).to_string().as_bytes())
+        .map_err(|error| failed(error.to_string()))
+}
+
+/// The captions of the photos of a library, by folder and name.
+fn captions(library: &Library) -> rangee_core::Result<HashMap<(String, String), String>> {
+    let said = library.annotated()?.into_iter();
+    Ok(said
+        .map(|(album, stem, said)| ((album, stem.to_lowercase()), said.caption))
+        .filter(|(_, caption)| !caption.is_empty())
+        .collect())
+}
+
+/// What a model is told of a memory, `None` when too few of its photos have
+/// a caption: it would make up the rest.
+fn to_write(memory: &Memory, captions: &HashMap<(String, String), String>) -> Option<ToWrite> {
+    let mut said: Vec<String> = Vec::new();
+    for (album, stem) in &memory.photos {
+        if let Some(caption) = captions.get(&(album.clone(), stem.to_lowercase()))
+            && !said.contains(caption)
+        {
+            said.push(caption.clone());
+        }
+    }
+    (said.len() >= LEAST_SAID).then(|| ToWrite {
+        subject: memory.subject.clone(),
+        title: title(&memory.subject, memory.south),
+        when: format!("{} – {}", memory.first, memory.last),
+        said,
+    })
+}
+
+/// Has the model write the lines of some memories of the library at `root`,
+/// and keeps each once it is written; `done` is told how many are. Stops
+/// when `stop` is set.
+pub fn write_lines(
+    root: &Path,
+    model: &Describer,
+    language: &str,
+    memories: &[ToWrite],
+    stop: &AtomicBool,
+    done: &dyn Fn(usize),
+) -> Result<(), String> {
+    let library = Library::open_or_create(root).map_err(|error| error.to_string())?;
+    let identity = &library.identity().library;
+    let path = path();
+    for (memory, count) in memories.iter().zip(1..) {
+        if stop.load(Ordering::Relaxed) {
+            break;
+        }
+        let line = model
+            .line_of_memory(&memory.title, &memory.when, &memory.said)
+            .map_err(|error| error.to_string())?;
+        done(count);
+        let Some(text) = line else { continue };
+        let _alone = FILE.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut libraries = read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+        let mut shown = libraries
+            .get(identity)
+            .and_then(Shown::from_value)
+            .ok_or_else(|| damaged(&path).to_string())?;
+        let line = Written {
+            text,
+            model: model.model().to_string(),
+            language: language.to_string(),
+        };
+        shown.written.insert(memory.subject.clone(), line);
+        libraries.insert(identity.clone(), shown.to_value());
+        keep(&path, libraries)?;
+    }
+    Ok(())
 }
 
 /// The memory of a subject, for a page come back to on another day. Of the
@@ -335,6 +487,11 @@ fn when(memory: &Memory) -> String {
         true => first,
         false => format!("{first} – {last}"),
     }
+}
+
+/// Says that a model wrote a line, and which.
+pub fn written_by(line: &Written) -> String {
+    tr("Line written by {}").replace("{}", &line.model)
 }
 
 /// How many cards fit side by side in `width`, and how wide each is.
@@ -453,11 +610,18 @@ fn card(sender: &Sender<Message>, one: &Remembered) -> Result<gtk::Overlay, glib
     let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
     words.add_css_class("memory-words");
     words.set_valign(gtk::Align::End);
-    for (text, class) in [(&title, "title-3"), (&when(&one.memory), "caption")] {
+    let line = match &one.written {
+        Some(written) => written.text.clone(),
+        None => when(&one.memory),
+    };
+    for (text, class) in [(&title, "title-3"), (&line, "caption")] {
         let label = gtk::Label::new(Some(text));
         label.add_css_class(class);
         label.set_xalign(0.0);
         label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        // A written line may need two.
+        label.set_wrap(true);
+        label.set_lines(2);
         words.append(&label);
     }
     let whole = gtk::Overlay::new();
@@ -473,7 +637,11 @@ fn card(sender: &Sender<Message>, one: &Remembered) -> Result<gtk::Overlay, glib
     button.add_css_class("memory");
     // The rounded corners clip the picture.
     button.set_overflow(gtk::Overflow::Hidden);
-    button.set_tooltip_text(Some(&tr("See the photos of this memory")));
+    let mut tooltip = tr("See the photos of this memory");
+    if let Some(written) = &one.written {
+        tooltip = format!("{tooltip}\n{}", written_by(written));
+    }
+    button.set_tooltip_text(Some(&tooltip));
     let (to, subject) = (sender.clone(), one.memory.subject.clone());
     button.connect_clicked(move |_| {
         post(&to, Message::Go(Place::Memory(subject.clone())));
@@ -661,6 +829,24 @@ mod tests {
     }
 
     #[test]
+    fn a_model_is_asked_only_when_enough_is_said_of_the_photos() {
+        let album = Subject::Album("Lake".to_string());
+        let mut memory = memory(album, "2025-07-14", "2025-07-15");
+        memory.photos = (0..4)
+            .map(|index| ("a".to_string(), format!("P{index}")))
+            .collect();
+        let mut captions = HashMap::new();
+        for (stem, caption) in [("p0", "A pier"), ("p1", "A tent"), ("p2", "A tent")] {
+            captions.insert(("a".to_string(), stem.to_string()), caption.to_string());
+        }
+        assert_eq!(to_write(&memory, &captions), None);
+        captions.insert(("a".to_string(), "p3".to_string()), "A lake".to_string());
+        let told = to_write(&memory, &captions).unwrap();
+        assert_eq!(told.said, ["A pier", "A tent", "A lake"]);
+        assert_eq!(told.title, "Lake");
+    }
+
+    #[test]
     fn as_many_cards_as_fit_share_the_room() {
         assert_eq!(columns(1372, 4), (4, 328));
         assert_eq!(columns(1000, 4), (3, 320));
@@ -678,6 +864,20 @@ mod tests {
 
         let mut shown = Shown::default();
         shown.hidden.push(Subject::Person("Ann".to_string()));
+        assert_eq!(Shown::from_value(&shown.to_value()), Some(shown));
+        let mut shown = Shown::default();
+        let line = Written {
+            text: "A pier".to_string(),
+            model: "m:1".to_string(),
+            language: "en".to_string(),
+        };
+        for year in [2020, 2021] {
+            shown.written.insert(Subject::Year(year), line.clone());
+        }
+        // Only the lines of what is shown stay.
+        let year = memory(Subject::Year(2021), "2021-05-01", "2021-05-02");
+        shown.note(&[year], day("2026-01-01"));
+        assert_eq!(shown.written.len(), 1);
         assert_eq!(Shown::from_value(&shown.to_value()), Some(shown));
         let before = json!({"day": null, "row": [], "when": {}});
         assert_eq!(Shown::from_value(&before), Some(Shown::default()));

@@ -121,6 +121,10 @@ pub enum Message {
     },
     /// Never show this memory again, or do.
     HideMemory(Subject, bool),
+    /// The model wrote lines of the memories, or gave up.
+    MemoriesWritten,
+    /// Whether it does.
+    MemoriesWrittenChosen(bool),
     /// Whether old photos come back, and those of this kind.
     MemoriesChosen(bool),
     MemoryKindChosen(rangee_core::memories::Kind, bool),

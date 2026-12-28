@@ -75,6 +75,7 @@ const STORAGE_PASSPHRASE_SAVED: &str = "passphrase-saved";
 const STORAGE_LIBRARY: &str = "library";
 const ON_DESKTOP: &str = "tell-on-desktop";
 const MEMORIES: &str = "memories";
+const MEMORIES_WRITTEN: &str = "memories-written";
 const LATE_AFTER: &str = "late-after-months";
 const STORAGE_LACKING: &str = "lacking";
 const STORAGE_UNFINISHED: &str = "unfinished";
@@ -251,6 +252,12 @@ fn language_of_post(chosen: &str, captions: &str) -> (&'static str, Option<&'sta
         TEXT_LANGUAGES[place],
         translated.then_some(IN_ENGLISH[place]),
     )
+}
+
+/// The English name of the language of a code, which a model is told.
+pub fn in_english(code: &str) -> &'static str {
+    let place = TEXT_LANGUAGES.iter().position(|known| *known == code);
+    IN_ENGLISH[place.filter(|place| *place > 0).unwrap_or(1)]
 }
 
 /// The language captions are in, by its English name. It could be typed once:
@@ -1290,6 +1297,18 @@ impl Settings {
 
     pub fn set_memories(&self, shown: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, MEMORIES, shown);
+        self.save()
+    }
+
+    /// Whether the model that writes posts writes the small lines of the
+    /// memories too.
+    pub fn memories_written(&self) -> bool {
+        // Absent until the user chooses: only when they ask for it.
+        self.file.boolean(GROUP, MEMORIES_WRITTEN).unwrap_or(false)
+    }
+
+    pub fn set_memories_written(&self, written: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, MEMORIES_WRITTEN, written);
         self.save()
     }
 

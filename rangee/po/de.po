@@ -794,6 +794,9 @@ msgstr "Sommer {}"
 msgid "Autumn {}"
 msgstr "Herbst {}"
 
+msgid "Line written by {}"
+msgstr "Zeile geschrieben von {}"
+
 msgid "Do not show this memory again"
 msgstr "Diesen Rückblick nicht mehr zeigen"
 
@@ -1864,6 +1867,12 @@ msgstr "Der Speicher behält vielleicht die frühere Fassung seines Schlüssels,
 
 msgid "The keys and the passphrase are forgotten. The backup itself is still online."
 msgstr "Die Schlüssel und die Passphrase sind vergessen. Die Sicherung selbst ist noch online."
+
+msgid "done"
+msgstr "fertig"
+
+msgid "Writing the lines of the memories"
+msgstr "Zeilen der Rückblicke schreiben"
 
 msgid "No passphrase is saved: give it in the settings, under S3 Backup"
 msgstr "Keine Passphrase gespeichert: Geben Sie sie in den Einstellungen unter S3-Sicherung an"
@@ -3143,6 +3152,18 @@ msgstr "Jahre und Jahreszeiten"
 msgid "A year or a season that is over"
 msgstr "Ein Jahr oder eine Jahreszeit, die vorbei ist"
 
+msgid "Small line under the title"
+msgstr "Kleine Zeile unter dem Titel"
+
+msgid "Without it, the small line tells the dates"
+msgstr "Ohne dies nennt die kleine Zeile die Daten"
+
+msgid "Have the LLM write the small line"
+msgstr "Die kleine Zeile vom LLM schreiben lassen"
+
+msgid "Instead of the dates, the line then recalls what the photos show. The model for posts, chosen under AI, writes it from the captions of the photos. A memory with fewer than three captions keeps its dates. Point at a card to see which model wrote its line."
+msgstr "Statt der Daten sagt die Zeile dann, was die Fotos zeigen. Das Modell für Beiträge, gewählt unter KI, schreibt sie anhand der Bildunterschriften. Ein Rückblick mit weniger als drei Bildunterschriften behält seine Daten. Zeigen Sie mit der Maus auf eine Karte, um zu sehen, welches Modell die Zeile geschrieben hat."
+
 msgid "Not shown again"
 msgstr "Nicht mehr gezeigt"
 
@@ -3344,8 +3365,8 @@ msgstr "KI tut in rangée zwei Dinge. Sie wählen, welche sie tun darf."
 msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
 msgstr "Gesichter erkennen: Sie findet die Gesichter in Ihren Fotos, fasst die Fotos derselben Person zusammen und erkennt Lächeln und offene Augen. Das ist Teil von rangée: Es ist nichts zu installieren."
 
-msgid "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, and sorts the keywords you typed. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install."
-msgstr "Texte schreiben: Sie sieht ein Foto an und schreibt seine Bildunterschrift und seine Stichwörter. Sie schreibt und übersetzt auch den Text Ihrer Beiträge und ordnet die Stichwörter, die Sie eingegeben haben. Eine KI, die schreibt, heißt LLM. Sie läuft in Ollama, einem eigenen Programm, das Sie installieren."
+msgid "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, sorts the keywords you typed, and can write a line about your memories. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install."
+msgstr "Texte schreiben: Sie sieht ein Foto an und schreibt seine Bildunterschrift und seine Stichwörter. Sie schreibt und übersetzt auch den Text Ihrer Beiträge, ordnet die Stichwörter, die Sie eingegeben haben, und kann eine Zeile zu Ihren Rückblicken schreiben. Eine KI, die schreibt, heißt LLM. Sie läuft in Ollama, einem eigenen Programm, das Sie installieren."
 
 msgid "Disable all AI"
 msgstr "Alle KI ausschalten"
@@ -3389,8 +3410,8 @@ msgstr "Ollama erneut fragen, welche Modelle es bereithält"
 msgid "Model for captions and keywords"
 msgstr "Modell für Bildunterschriften und Stichwörter"
 
-msgid "The model that writes and translates your posts, and sorts keywords, among those installed"
-msgstr "Das Modell, das Ihre Beiträge schreibt und übersetzt und Stichwörter ordnet, unter den installierten"
+msgid "The model that writes and translates your posts, sorts keywords and writes about your memories, among those installed"
+msgstr "Das Modell, das Ihre Beiträge schreibt und übersetzt, Stichwörter ordnet und über Ihre Rückblicke schreibt, unter den installierten"
 
 msgid "Model for posts and translations"
 msgstr "Modell für Beiträge und Übersetzungen"

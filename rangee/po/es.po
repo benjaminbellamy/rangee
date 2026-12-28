@@ -794,6 +794,9 @@ msgstr "Verano {}"
 msgid "Autumn {}"
 msgstr "Otoño {}"
 
+msgid "Line written by {}"
+msgstr "Línea escrita por {}"
+
 msgid "Do not show this memory again"
 msgstr "No volver a mostrar este recuerdo"
 
@@ -1864,6 +1867,12 @@ msgstr "Puede que el almacenamiento guarde la versión anterior de su clave, que
 
 msgid "The keys and the passphrase are forgotten. The backup itself is still online."
 msgstr "Las claves y la frase de contraseña se han olvidado. La copia de seguridad sigue en línea."
+
+msgid "done"
+msgstr "hecho"
+
+msgid "Writing the lines of the memories"
+msgstr "Escritura de las líneas de los recuerdos"
 
 msgid "No passphrase is saved: give it in the settings, under S3 Backup"
 msgstr "No hay ninguna frase de contraseña guardada: indícala en la configuración, en Copia de seguridad S3"
@@ -3143,6 +3152,18 @@ msgstr "Años y estaciones"
 msgid "A year or a season that is over"
 msgstr "Un año o una estación que ha terminado"
 
+msgid "Small line under the title"
+msgstr "Línea pequeña bajo el título"
+
+msgid "Without it, the small line tells the dates"
+msgstr "Sin esto, la línea pequeña indica las fechas"
+
+msgid "Have the LLM write the small line"
+msgstr "Que el LLM escriba la línea pequeña"
+
+msgid "Instead of the dates, the line then recalls what the photos show. The model for posts, chosen under AI, writes it from the captions of the photos. A memory with fewer than three captions keeps its dates. Point at a card to see which model wrote its line."
+msgstr "En lugar de las fechas, la línea recuerda entonces lo que muestran las fotos. La escribe el modelo de las publicaciones, elegido en IA, a partir de los pies de foto. Un recuerdo con menos de tres pies de foto conserva sus fechas. Pasa el ratón por una tarjeta para ver qué modelo escribió su línea."
+
 msgid "Not shown again"
 msgstr "No se vuelven a mostrar"
 
@@ -3344,8 +3365,8 @@ msgstr "La IA hace dos cosas en rangée. Tú eliges cuáles."
 msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
 msgstr "Reconocer las caras: encuentra las caras en tus fotos, agrupa las fotos de una misma persona, y ve las sonrisas y los ojos abiertos. Forma parte de rangée: no hay nada que instalar."
 
-msgid "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, and sorts the keywords you typed. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install."
-msgstr "Escribir textos: mira una foto y escribe su pie de foto y sus palabras clave. También escribe y traduce el texto de tus publicaciones, y ordena las palabras clave que has escrito tú. Una IA que escribe se llama LLM. Funciona en Ollama, un programa aparte que instalas tú."
+msgid "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, sorts the keywords you typed, and can write a line about your memories. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install."
+msgstr "Escribir textos: mira una foto y escribe su pie de foto y sus palabras clave. También escribe y traduce el texto de tus publicaciones, ordena las palabras clave que has escrito tú y puede escribir una línea sobre tus recuerdos. Una IA que escribe se llama LLM. Funciona en Ollama, un programa aparte que instalas tú."
 
 msgid "Disable all AI"
 msgstr "Desactivar toda la IA"
@@ -3389,8 +3410,8 @@ msgstr "Volver a preguntar a Ollama qué modelos tiene"
 msgid "Model for captions and keywords"
 msgstr "Modelo para los pies de foto y las palabras clave"
 
-msgid "The model that writes and translates your posts, and sorts keywords, among those installed"
-msgstr "El modelo que escribe y traduce tus publicaciones, y ordena las palabras clave, entre los instalados"
+msgid "The model that writes and translates your posts, sorts keywords and writes about your memories, among those installed"
+msgstr "El modelo que escribe y traduce tus publicaciones, ordena las palabras clave y escribe sobre tus recuerdos, entre los instalados"
 
 msgid "Model for posts and translations"
 msgstr "Modelo para las publicaciones y las traducciones"

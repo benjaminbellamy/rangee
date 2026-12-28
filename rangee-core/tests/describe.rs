@@ -623,3 +623,30 @@ fn the_text_of_a_post_is_written_from_what_is_said_of_its_photos() {
     assert_eq!(asked[0].1["think"], false);
     assert!(question(1).len() < 5000, "{}", question(1).len());
 }
+
+#[test]
+fn the_line_of_a_memory_is_left_out_when_it_is_cut_short() {
+    let said = ["A pier on a lake".to_string(), "A tent".to_string()];
+    let (address, asked) = stand_in(r#"{"text_in_French": "Un ponton et une tente"}"#);
+    let model = Describer::new(&address, "seer:1", "French");
+    let line = model.line_of_memory("Lake", "2025-07", &said).unwrap();
+    assert_eq!(line.as_deref(), Some("Un ponton et une tente"));
+    let question = asked.lock().unwrap()[0].1["prompt"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let (_, of_this) = question
+        .split_once("with nothing taken from the cards above")
+        .unwrap();
+    assert!(of_this.contains("Title: Lake\nDates: 2025-07\nPhotos: A pier on a lake A tent"));
+
+    for says in [
+        json!({ "text_in_French": "x".repeat(100) }),
+        json!({ "text_in_French": "Un ponton\nUne tente" }),
+    ] {
+        let (address, _) = stand_in(&says.to_string());
+        let model = Describer::new(&address, "seer:1", "French");
+        let line = model.line_of_memory("Lake", "2025-07", &said).unwrap();
+        assert_eq!(line, None, "{says}");
+    }
+}

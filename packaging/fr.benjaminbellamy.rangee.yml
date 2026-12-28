@@ -6,6 +6,8 @@ runtime-version: '50'
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
+  # Its libclang reads the headers of libgphoto2 for the Rust crate.
+  - org.freedesktop.Sdk.Extension.llvm21
 command: rangee
 finish-args:
   - --share=ipc
@@ -27,6 +29,9 @@ build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
   env:
     CARGO_HOME: /run/build/rangee/cargo
+    LIBCLANG_PATH: /usr/lib/sdk/llvm21/lib
+    # It is asked where the headers of C are.
+    CLANG_PATH: /usr/lib/sdk/llvm21/bin/clang
 modules:
   # The map library is not part of the GNOME runtime. It reads map tiles
   # with protobuf-c, which is not either; only its library is built, not
@@ -51,6 +56,16 @@ modules:
       - type: archive
         url: https://download.gnome.org/sources/libshumate/1.6/libshumate-1.6.4.tar.xz
         sha256: 5148bcf4392315b00c360a9223d9f3e899b4aacdbc208d9723da0eb617dae69a
+  # Reading phones and cameras; not part of the GNOME runtime either.
+  - name: libgphoto2
+    buildsystem: autotools
+    config-opts:
+      - --disable-static
+      - --disable-nls
+    sources:
+      - type: archive
+        url: https://github.com/gphoto/libgphoto2/releases/download/v2.5.34/libgphoto2-2.5.34.tar.xz
+        sha256: 51993f5d9bfb6b4e5925cbbe5883085791bff6f81bcacb8ffe1b783ce76d586a
   - name: rangee
     buildsystem: simple
     build-commands:

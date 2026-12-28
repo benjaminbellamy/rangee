@@ -230,8 +230,8 @@ Rust packages, fetched by Cargo:
 `rangee-core/models` are compiled into the program.
 
 To make the packages: `python3`, `dpkg-deb` and `dpkg-shlibdeps` for the
-`.deb`; `flatpak-builder`, the GNOME 50 SDK and its Rust extension for the
-Flatpak.
+`.deb`; `flatpak-builder`, the GNOME 50 SDK and its Rust and LLVM 21
+extensions for the Flatpak.
 
 ## 🔨 Build and run
 
@@ -273,10 +273,11 @@ GNOME runtime is found (Flathub). The face models and all the Rust code are
 inside the program. The `.deb` is built against the libraries of the
 computer that builds it, and installs on that system or a newer one.
 
-The Flatpak build needs `flatpak-builder`, the GNOME 50 SDK and its Rust
-extension. The first time, it downloads the crates, and the sources of the
-map library (libshumate) and of protobuf-c, which the GNOME runtime lacks. What the Flatpak cannot
-do is listed under "What works where".
+The Flatpak build needs `flatpak-builder`, the GNOME 50 SDK and its Rust and
+LLVM 21 extensions. The first time, it downloads the crates, and the sources
+of the map library (libshumate), of protobuf-c and of libgphoto2, which the
+GNOME runtime lacks. What the Flatpak cannot do is listed under "What works
+where".
 
 ## 🧪 Tests
 

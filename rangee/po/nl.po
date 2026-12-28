@@ -137,6 +137,9 @@ msgstr "Bijna volle schijven"
 msgid "Finished tasks"
 msgstr "Voltooide taken"
 
+msgid "Memories"
+msgstr "Terugblikken"
+
 msgid "No message"
 msgstr "Geen berichten"
 
@@ -791,11 +794,20 @@ msgstr "Zomer {}"
 msgid "Autumn {}"
 msgstr "Herfst {}"
 
+msgid "Do not show this memory again"
+msgstr "Deze terugblik niet meer tonen"
+
+msgid "Do not show {} again"
+msgstr "{} niet meer tonen"
+
+msgid "More"
+msgstr "Meer"
+
 msgid "See the photos of this memory"
 msgstr "De foto’s van deze terugblik bekijken"
 
-msgid "Memories"
-msgstr "Terugblikken"
+msgid "Around {}"
+msgstr "Rond {}"
 
 msgid "Each day, a few of your old photos come back here."
 msgstr "Elke dag komen hier enkele van uw oude foto’s terug."
@@ -3092,6 +3104,54 @@ msgstr "Anamorfe objectieven"
 msgid "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
 msgstr "Een anamorf objectief drukt het beeld in de lengte samen. Voeg het hier toe met de verhouding en rangée toont de foto’s zoals ze horen te zijn: met 1,6 wordt 7728×5152 7728×3220. Een objectief waarvan de naam de verhouding noemt, wordt vanzelf toegevoegd. De bestanden worden nooit gewijzigd; Immich krijgt een gecorrigeerde kopie. Andere programma’s tonen het beeld nog steeds zoals de camera het schreef."
 
+msgid "Each day, a few of your old photos come back on the home page and in the left panel. rangée picks them by their dates, places, people and ratings, without AI."
+msgstr "Elke dag komen enkele van uw oude foto’s terug op de startpagina en in het linkerpaneel. rangée kiest ze op datum, plaats, personen en waardering, zonder AI."
+
+msgid "Without it, nothing comes back, and the bell tells of none"
+msgstr "Zonder dit komt er niets terug en meldt de bel er geen"
+
+msgid "Show memories"
+msgstr "Terugblikken tonen"
+
+msgid "One message a day, that takes the place of the one of the day before"
+msgstr "Eén bericht per dag, dat dat van de vorige dag vervangt"
+
+msgid "Tell of them in the bell"
+msgstr "In de bel melden"
+
+msgid "On this day, the years before"
+msgstr "Op deze dag, in eerdere jaren"
+
+msgid "Photos taken around the same date, one year ago or more"
+msgstr "Foto’s van rond dezelfde datum, een jaar geleden of langer"
+
+msgid "People over the years"
+msgstr "Personen door de jaren heen"
+
+msgid "One person you named, or two together, in at least two different years"
+msgstr "Eén persoon die u een naam gaf, of twee samen, in minstens twee verschillende jaren"
+
+msgid "Trips and albums"
+msgstr "Reizen en albums"
+
+msgid "An album, or a few days in one city, at least six months old"
+msgstr "Een album, of enkele dagen in één stad, minstens zes maanden oud"
+
+msgid "Years and seasons"
+msgstr "Jaren en seizoenen"
+
+msgid "A year or a season that is over"
+msgstr "Een jaar of seizoen dat voorbij is"
+
+msgid "Not shown again"
+msgstr "Niet meer getoond"
+
+msgid "Nothing is hidden on this working drive."
+msgstr "Op deze werkschijf is niets verborgen."
+
+msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
+msgstr "Gebruik de knop met drie puntjes op de kaart om een terugblik of een persoon te verbergen. Foto’s van een verborgen persoon komen in geen enkele terugblik terug."
+
 msgid "Sharing"
 msgstr "Delen"
 
@@ -3529,6 +3589,9 @@ msgstr "Foto’s worden naar de actieve werkschijf geïmporteerd. Kies eerst de 
 
 msgid "Could not save the settings"
 msgstr "Kon de instellingen niet opslaan"
+
+msgid "{} will not be shown again. Settings, Memories brings it back."
+msgstr "{} verschijnt niet meer in de terugblikken. Terughalen: Instellingen, Terugblikken."
 
 msgid "Connecting to"
 msgstr "Verbinden met"
@@ -4136,6 +4199,15 @@ msgstr "uitgeworpen, kan worden losgekoppeld"
 msgid "Search:"
 msgstr "Zoeken:"
 
+msgid "Your memories of the day"
+msgstr "Uw terugblikken van vandaag"
+
+msgid "Show again"
+msgstr "Weer tonen"
+
+msgid "Let it be among the memories again"
+msgstr "Weer toelaten bij de terugblikken"
+
 msgid "Could not draw the logo"
 msgstr "Kon het logo niet tekenen"
 
@@ -4222,9 +4294,6 @@ msgstr "Kiezen hoe rangée eruitziet en zich gedraagt"
 
 msgid "Kept somewhere else"
 msgstr "Op een andere plaats bewaard"
-
-msgid "More"
-msgstr "Meer"
 
 msgid "Everything that can be done with it"
 msgstr "Alles wat u ermee kunt doen"

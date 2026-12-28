@@ -44,10 +44,18 @@ pub enum Kind {
     Full,
     /// A long task is done.
     Done,
+    /// Old photos are back.
+    Memory,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 4] = [Kind::Trouble, Kind::Late, Kind::Full, Kind::Done];
+    pub const ALL: [Kind; 5] = [
+        Kind::Trouble,
+        Kind::Late,
+        Kind::Full,
+        Kind::Done,
+        Kind::Memory,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -55,6 +63,7 @@ impl Kind {
             Kind::Trouble => "trouble",
             Kind::Late => "late",
             Kind::Full => "full",
+            Kind::Memory => "memory",
         }
     }
 
@@ -69,6 +78,7 @@ impl Kind {
             Kind::Late => tr("Late copies and backups"),
             Kind::Full => tr("Drives nearly full"),
             Kind::Done => tr("Finished tasks"),
+            Kind::Memory => tr("Memories"),
         }
     }
 
@@ -78,6 +88,7 @@ impl Kind {
             Kind::Trouble => "dialog-warning-symbolic",
             Kind::Late => "alarm-symbolic",
             Kind::Full => "drive-harddisk-symbolic",
+            Kind::Memory => "rangee-memories-symbolic",
         }
     }
 }
@@ -160,6 +171,46 @@ fn update(list: &mut Vec<(u64, Told)>, now: Vec<(String, Now)>, next: &Cell<u64>
         }
     }
     *list != before
+}
+
+/// Brings the message about the memories of the day of `drive` in step with
+/// `told`, what it would say now, if anything: `new` ones take the place of
+/// those of the day before; removed since by the user, it does not come
+/// back. Tells whether that changed any.
+fn remember(
+    list: &mut Vec<(u64, Told)>,
+    drive: &Path,
+    told: Option<Told>,
+    new: bool,
+    next: &Cell<u64>,
+) -> bool {
+    let of_drive = |told: &Told| told.drive.as_deref() == Some(drive);
+    match told {
+        Some(told) if new => {
+            list.retain(|(_, old)| old.kind != Kind::Memory);
+            let id = next.get();
+            next.set(id + 1);
+            add(list, id, told);
+            true
+        }
+        Some(told) => {
+            let known = list.iter_mut().find(|(_, old)| {
+                old.kind == Kind::Memory && of_drive(old) && old.text != told.text
+            });
+            match known {
+                Some((_, old)) => {
+                    old.text = told.text;
+                    true
+                }
+                None => false,
+            }
+        }
+        None => {
+            let before = list.len();
+            list.retain(|(_, old)| old.kind != Kind::Memory || !of_drive(old));
+            list.len() != before
+        }
+    }
 }
 
 fn to_text(list: &[Told]) -> String {
@@ -398,6 +449,15 @@ impl Bell {
         self.changed()
     }
 
+    /// Tells of the memories of the day of a drive, or no longer: see the
+    /// function of that name.
+    pub fn remember(&self, drive: &Path, told: Option<Told>, new: bool) -> io::Result<()> {
+        if !remember(&mut self.told.borrow_mut(), drive, told, new, &self.next) {
+            return Ok(());
+        }
+        self.changed()
+    }
+
     fn changed(&self) -> io::Result<()> {
         if self.popover.is_visible() {
             return self.opened();
@@ -577,7 +637,7 @@ impl Bell {
         let icon = gtk::Image::from_icon_name(told.kind.icon());
         icon.set_valign(gtk::Align::Start);
         icon.set_margin_top(2);
-        if told.kind != Kind::Done {
+        if !matches!(told.kind, Kind::Done | Kind::Memory) {
             icon.add_css_class("warning");
         }
         let cross = gtk::Button::from_icon_name("window-close-symbolic");
@@ -660,6 +720,47 @@ mod tests {
         assert!(update(&mut list, of(late("3 photos")), &next));
         assert!(update(&mut list, Vec::new(), &next));
         assert_eq!(list.len(), 1);
+    }
+
+    #[test]
+    fn the_memories_of_today_replace_those_of_yesterday() {
+        let drive = Path::new("/run/media/me/Photos");
+        let of = |text: &str| {
+            Some(Told {
+                text: text.to_string(),
+                ..told(Kind::Memory, "Memories", at(28, 9))
+            })
+        };
+        let next = Cell::new(7);
+        let mut list = vec![(1, told(Kind::Done, "Import", at(27, 9)))];
+        let texts = |list: &[(u64, Told)]| -> Vec<String> {
+            let memories = list.iter().filter(|(_, told)| told.kind == Kind::Memory);
+            memories.map(|(_, told)| told.text.clone()).collect()
+        };
+        assert!(remember(&mut list, drive, of("Lake, Ann"), true, &next));
+        assert!(remember(&mut list, drive, of("Sea, Ann"), true, &next));
+        assert_eq!(texts(&list), ["Sea, Ann"]);
+        assert_eq!(list[1].0, 8);
+
+        // One was hidden: said, but no news.
+        list[1].1.seen = true;
+        assert!(remember(&mut list, drive, of("Sea"), false, &next));
+        assert_eq!(texts(&list), ["Sea"]);
+        assert!(list[1].1.seen);
+        assert!(!remember(&mut list, drive, of("Sea"), false, &next));
+
+        // Another drive without memories takes nothing away.
+        assert!(!remember(
+            &mut list,
+            Path::new("/other"),
+            None,
+            false,
+            &next
+        ));
+        assert!(remember(&mut list, drive, None, false, &next));
+        assert_eq!(list.len(), 1);
+        // Removed by the user, it stays so for that day.
+        assert!(!remember(&mut list, drive, of("Sea"), false, &next));
     }
 
     #[test]

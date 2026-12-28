@@ -131,6 +131,9 @@ msgstr ""
 msgid "Finished tasks"
 msgstr ""
 
+msgid "Memories"
+msgstr ""
+
 msgid "No message"
 msgstr ""
 
@@ -785,10 +788,19 @@ msgstr ""
 msgid "Autumn {}"
 msgstr ""
 
+msgid "Do not show this memory again"
+msgstr ""
+
+msgid "Do not show {} again"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
 msgid "See the photos of this memory"
 msgstr ""
 
-msgid "Memories"
+msgid "Around {}"
 msgstr ""
 
 msgid "Each day, a few of your old photos come back here."
@@ -3086,6 +3098,54 @@ msgstr ""
 msgid "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
 msgstr ""
 
+msgid "Each day, a few of your old photos come back on the home page and in the left panel. rangée picks them by their dates, places, people and ratings, without AI."
+msgstr ""
+
+msgid "Without it, nothing comes back, and the bell tells of none"
+msgstr ""
+
+msgid "Show memories"
+msgstr ""
+
+msgid "One message a day, that takes the place of the one of the day before"
+msgstr ""
+
+msgid "Tell of them in the bell"
+msgstr ""
+
+msgid "On this day, the years before"
+msgstr ""
+
+msgid "Photos taken around the same date, one year ago or more"
+msgstr ""
+
+msgid "People over the years"
+msgstr ""
+
+msgid "One person you named, or two together, in at least two different years"
+msgstr ""
+
+msgid "Trips and albums"
+msgstr ""
+
+msgid "An album, or a few days in one city, at least six months old"
+msgstr ""
+
+msgid "Years and seasons"
+msgstr ""
+
+msgid "A year or a season that is over"
+msgstr ""
+
+msgid "Not shown again"
+msgstr ""
+
+msgid "Nothing is hidden on this working drive."
+msgstr ""
+
+msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
+msgstr ""
+
 msgid "Sharing"
 msgstr ""
 
@@ -3522,6 +3582,9 @@ msgid "Photos are imported to the active working drive. Select the working drive
 msgstr ""
 
 msgid "Could not save the settings"
+msgstr ""
+
+msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr ""
 
 msgid "Connecting to"
@@ -4130,6 +4193,15 @@ msgstr ""
 msgid "Search:"
 msgstr ""
 
+msgid "Your memories of the day"
+msgstr ""
+
+msgid "Show again"
+msgstr ""
+
+msgid "Let it be among the memories again"
+msgstr ""
+
 msgid "Could not draw the logo"
 msgstr ""
 
@@ -4215,9 +4287,6 @@ msgid "Choose how rangée looks and behaves"
 msgstr ""
 
 msgid "Kept somewhere else"
-msgstr ""
-
-msgid "More"
 msgstr ""
 
 msgid "Everything that can be done with it"

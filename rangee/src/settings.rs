@@ -3,6 +3,7 @@
 use crate::bell::Kind;
 use crate::button_face::FACES;
 use crate::reminders::{DELAYS, USUAL_DELAY};
+use rangee_core::memories;
 use std::path::{Path, PathBuf};
 
 use gtk::glib;
@@ -73,6 +74,7 @@ const STORAGE_KEYS_SAVED: &str = "keys-saved";
 const STORAGE_PASSPHRASE_SAVED: &str = "passphrase-saved";
 const STORAGE_LIBRARY: &str = "library";
 const ON_DESKTOP: &str = "tell-on-desktop";
+const MEMORIES: &str = "memories";
 const LATE_AFTER: &str = "late-after-months";
 const STORAGE_LACKING: &str = "lacking";
 const STORAGE_UNFINISHED: &str = "unfinished";
@@ -437,6 +439,10 @@ fn at_import_key(job: Job) -> &'static str {
         Job::People => PEOPLE_AT_IMPORT,
         Job::Describe => DESCRIBE_BY_ITSELF,
     }
+}
+
+fn memory_key(kind: memories::Kind) -> String {
+    format!("memory-{}", kind.name())
 }
 
 fn tells_key(kind: Kind) -> String {
@@ -1273,6 +1279,27 @@ impl Settings {
 
     pub fn set_tells(&self, kind: Kind, told: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, &tells_key(kind), told);
+        self.save()
+    }
+
+    /// Whether old photos come back.
+    pub fn memories(&self) -> bool {
+        // Absent until the user chooses: they do.
+        self.file.boolean(GROUP, MEMORIES).unwrap_or(true)
+    }
+
+    pub fn set_memories(&self, shown: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, MEMORIES, shown);
+        self.save()
+    }
+
+    /// Whether memories of this kind may be among them.
+    pub fn remembers(&self, kind: memories::Kind) -> bool {
+        self.file.boolean(GROUP, &memory_key(kind)).unwrap_or(true)
+    }
+
+    pub fn set_remembers(&self, kind: memories::Kind, shown: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, &memory_key(kind), shown);
         self.save()
     }
 

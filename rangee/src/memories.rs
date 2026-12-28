@@ -6,15 +6,17 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use async_channel::Sender;
 use chrono::{Datelike, Local, Months, NaiveDate};
 use gettextrs::{gettext as tr, ngettext};
 use gtk::prelude::*;
-use gtk::{gdk, glib};
+use gtk::{gdk, gio, glib};
 use rangee_core::library_db::Library;
 use rangee_core::memories::{
-    Memory, Subject, memories_of, memories_of_the_day, memory_of, photos_to_remember,
+    Kind, Memory, Photo, Refused, Subject, memories_of, memories_of_the_day, memory_of,
+    photos_to_remember,
 };
 use rangee_core::thumbs::{ThumbStore, make_thumbnail};
 use serde_json::{Value, json};
@@ -34,6 +36,8 @@ const REMEMBERED: Months = Months::new(12);
 
 pub const STYLE: &str = "
 button.memory { padding: 0; border-radius: 12px; background-color: alpha(currentColor, 0.06); }
+button.memory-more { margin: 8px; min-width: 28px; min-height: 28px; padding: 0; color: white; background-color: rgba(0, 0, 0, 0.45); }
+button.memory-more:hover, menubutton > button.memory-more:checked { background-color: rgba(0, 0, 0, 0.7); }
 .memory-words { padding: 36px 14px 12px 14px; color: white; background-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0)); }
 button.memory:hover .memory-words { background-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.1)); }
 ";
@@ -45,6 +49,31 @@ pub struct Remembered {
     /// The small picture of its cover, as a JPEG, when it has one.
     pub picture: Option<glib::Bytes>,
 }
+
+/// The memories of a drive on a day.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Today {
+    pub cards: Vec<Remembered>,
+    /// What the user does not want to see again.
+    pub hidden: Vec<Subject>,
+    /// These were picked just now, for the first time that day.
+    pub new: bool,
+}
+
+/// How the memories are picked, as the settings say.
+#[derive(Debug, Clone)]
+pub struct Choices {
+    /// The language of the place names.
+    pub language: String,
+    /// How little two photos that look alike differ.
+    pub difference: u32,
+    /// The kinds not to show.
+    pub refused: Vec<Kind>,
+}
+
+/// Held while the file is read, then written: two threads could else each
+/// undo what the other wrote.
+static FILE: Mutex<()> = Mutex::new(());
 
 /// Where what was shown is kept.
 fn path() -> PathBuf {
@@ -59,6 +88,12 @@ struct Shown {
     row: Vec<Subject>,
     /// When each was last.
     when: HashMap<Subject, NaiveDate>,
+    /// Never to be shown again.
+    hidden: Vec<Subject>,
+}
+
+fn lines(subjects: &[Subject]) -> Vec<String> {
+    subjects.iter().map(Subject::to_line).collect()
 }
 
 impl Shown {
@@ -70,8 +105,9 @@ impl Shown {
             .collect();
         json!({
             "day": self.day.map(|day| day.to_string()),
-            "row": self.row.iter().map(Subject::to_line).collect::<Vec<_>>(),
+            "row": lines(&self.row),
             "when": when,
+            "hidden": lines(&self.hidden),
         })
     }
 
@@ -80,16 +116,21 @@ impl Shown {
             Value::Null => None,
             day => Some(day.as_str()?.parse().ok()?),
         };
-        let row = value.get("row")?.as_array()?.iter();
+        let subjects = |value: &Value| -> Option<Vec<Subject>> {
+            let lines = value.as_array()?.iter();
+            lines
+                .map(|line| Subject::from_line(line.as_str()?))
+                .collect()
+        };
         let when = value.get("when")?.as_object()?.iter();
         Some(Shown {
             day,
-            row: row
-                .map(|line| Subject::from_line(line.as_str()?))
-                .collect::<Option<_>>()?,
+            row: subjects(value.get("row")?)?,
             when: when
                 .map(|(line, day)| Some((Subject::from_line(line)?, day.as_str()?.parse().ok()?)))
                 .collect::<Option<_>>()?,
+            // Absent from a file written before memories could be hidden.
+            hidden: value.get("hidden").map_or(Some(Vec::new()), subjects)?,
         })
     }
 
@@ -127,17 +168,20 @@ fn damaged(path: &Path) -> io::Error {
 /// The memories of the day: those shown earlier that day when there still
 /// are some, else others, which are then kept as shown.
 fn of_the_day(
-    photos: &[rangee_core::memories::Photo],
+    photos: &[Photo],
     shown: &mut Shown,
+    refused: &Refused,
     today: NaiveDate,
 ) -> Vec<Memory> {
     if shown.day == Some(today) {
-        let still = memories_of(photos, &shown.row);
+        let mut row = shown.row.clone();
+        row.retain(|subject| !refused.holds(subject));
+        let still = memories_of(photos, &row);
         if !still.is_empty() {
             return still;
         }
     }
-    let memories = memories_of_the_day(photos, &shown.when, today, MOST);
+    let memories = memories_of_the_day(photos, &shown.when, refused, today, MOST);
     if !memories.is_empty() {
         shown.note(&memories, today);
     }
@@ -157,23 +201,45 @@ fn picture(library: &Library, album: &str, stem: &str) -> rangee_core::Result<Op
     }
 }
 
-/// What the home page is to show today of the library at `root`. Reads the
-/// whole index: not for the thread of the window.
-pub fn remember(root: &Path, language: &str, difference: u32) -> Result<Vec<Remembered>, String> {
+/// What is to be shown today of the library at `root`, once the user hid a
+/// memory or brought one back, when `hide` says so. Reads the whole index:
+/// not for the thread of the window.
+pub fn remember(
+    root: &Path,
+    choices: &Choices,
+    hide: Option<(Subject, bool)>,
+) -> Result<Today, String> {
     let library = Library::open_or_create(root).map_err(|error| error.to_string())?;
-    let photos =
-        photos_to_remember(&library, language, difference).map_err(|error| error.to_string())?;
     let path = path();
     let in_file = |error: io::Error| format!("{}: {error}", path.display());
+    let _alone = FILE.lock().unwrap_or_else(PoisonError::into_inner);
     let mut libraries = read(&path).map_err(in_file)?;
     let identity = library.identity().library.clone();
     let mut shown = match libraries.get(&identity) {
         Some(value) => Shown::from_value(value).ok_or_else(|| in_file(damaged(&path)))?,
         None => Shown::default(),
     };
-    let memories = of_the_day(&photos, &mut shown, Local::now().date_naive());
+    if let Some((subject, hidden)) = hide {
+        shown.hidden.retain(|known| *known != subject);
+        if hidden {
+            shown.hidden.push(subject);
+        }
+    }
+    let refused = Refused {
+        kinds: choices.refused.clone(),
+        subjects: shown.hidden.clone(),
+    };
+    let today = Local::now().date_naive();
+    let before = shown.day;
+    let memories = if Kind::ALL.iter().all(|kind| refused.kinds.contains(kind)) {
+        Vec::new()
+    } else {
+        let photos = photos_to_remember(&library, &choices.language, choices.difference)
+            .map_err(|error| error.to_string())?;
+        of_the_day(&refused.leave(photos), &mut shown, &refused, today)
+    };
     let value = shown.to_value();
-    if !memories.is_empty() && libraries.get(&identity) != Some(&value) {
+    if shown != Shown::default() && libraries.get(&identity) != Some(&value) {
         libraries.insert(identity, value);
         if let Some(folder) = path.parent() {
             fs::create_dir_all(folder).map_err(in_file)?;
@@ -181,7 +247,7 @@ pub fn remember(root: &Path, language: &str, difference: u32) -> Result<Vec<Reme
         glib::file_set_contents(&path, Value::Object(libraries).to_string().as_bytes())
             .map_err(|error| format!("{}: {error}", path.display()))?;
     }
-    memories
+    let cards = memories
         .into_iter()
         .map(|memory| {
             let (album, stem) = &memory.photos[memory.cover];
@@ -191,20 +257,30 @@ pub fn remember(root: &Path, language: &str, difference: u32) -> Result<Vec<Reme
                 memory,
             })
         })
-        .collect()
+        .collect::<Result<_, String>>()?;
+    Ok(Today {
+        cards,
+        new: shown.day != before,
+        hidden: shown.hidden,
+    })
 }
 
-/// The memory of a subject, for a page come back to on another day.
+/// The memory of a subject, for a page come back to on another day. Of the
+/// `hidden` ones, only the people count: the page was asked for.
 pub fn recall(
     root: &Path,
-    language: &str,
-    difference: u32,
+    choices: &Choices,
+    hidden: Vec<Subject>,
     subject: &Subject,
 ) -> Result<Option<Memory>, String> {
     let library = Library::open_or_create(root).map_err(|error| error.to_string())?;
-    let photos =
-        photos_to_remember(&library, language, difference).map_err(|error| error.to_string())?;
-    Ok(memory_of(&photos, subject))
+    let photos = photos_to_remember(&library, &choices.language, choices.difference)
+        .map_err(|error| error.to_string())?;
+    let refused = Refused {
+        subjects: hidden,
+        ..Refused::default()
+    };
+    Ok(memory_of(&refused.leave(photos), subject))
 }
 
 /// What a memory is called. `south` is whether its photos were taken where
@@ -330,7 +406,49 @@ glib::wrapper! {
     pub struct OneRow(ObjectSubclass<layout::OneRow>) @extends gtk::LayoutManager;
 }
 
-fn card(sender: &Sender<Message>, one: &Remembered) -> Result<gtk::Button, glib::Error> {
+/// The action of the menu of a card, given the line of what to hide.
+const HIDE: &str = "hide";
+
+/// The menu of a card: hides its memory, or one of the people it is about.
+fn more(sender: &Sender<Message>, subject: &Subject) -> gtk::MenuButton {
+    let menu = gio::Menu::new();
+    let entry = |label: String, hidden: &Subject| {
+        let entry = gio::MenuItem::new(Some(&label), None);
+        let line = hidden.to_line().to_variant();
+        entry.set_action_and_target_value(Some(&format!("memory.{HIDE}")), Some(&line));
+        menu.append_item(&entry);
+    };
+    if !matches!(subject, Subject::Person(_)) {
+        entry(tr("Do not show this memory again"), subject);
+    }
+    for name in subject.people() {
+        let label = tr("Do not show {} again").replace("{}", name);
+        entry(label, &Subject::Person(name.to_string()));
+    }
+    let hide = gio::SimpleAction::new(HIDE, Some(glib::VariantTy::STRING));
+    let sender = sender.clone();
+    hide.connect_activate(move |_, line| {
+        if let Some(subject) = line.and_then(|line| Subject::from_line(line.str()?)) {
+            post(&sender, Message::HideMemory(subject, true));
+        }
+    });
+    let actions = gio::SimpleActionGroup::new();
+    actions.add_action(&hide);
+    let button = gtk::MenuButton::new();
+    button.set_icon_name("view-more-symbolic");
+    button.set_menu_model(Some(&menu));
+    button.insert_action_group("memory", Some(&actions));
+    button.set_tooltip_text(Some(&tr("More")));
+    if let Some(inside) = button.first_child() {
+        inside.add_css_class("memory-more");
+        inside.add_css_class("circular");
+    }
+    button.set_halign(gtk::Align::End);
+    button.set_valign(gtk::Align::Start);
+    button
+}
+
+fn card(sender: &Sender<Message>, one: &Remembered) -> Result<gtk::Overlay, glib::Error> {
     let title = title(&one.memory.subject, one.memory.south);
     let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
     words.add_css_class("memory-words");
@@ -356,11 +474,15 @@ fn card(sender: &Sender<Message>, one: &Remembered) -> Result<gtk::Button, glib:
     // The rounded corners clip the picture.
     button.set_overflow(gtk::Overflow::Hidden);
     button.set_tooltip_text(Some(&tr("See the photos of this memory")));
-    let (sender, subject) = (sender.clone(), one.memory.subject.clone());
+    let (to, subject) = (sender.clone(), one.memory.subject.clone());
     button.connect_clicked(move |_| {
-        post(&sender, Message::Go(Place::Memory(subject.clone())));
+        post(&to, Message::Go(Place::Memory(subject.clone())));
     });
-    Ok(button)
+    // Beside the button of the card, not in it: each has its own click.
+    let card = gtk::Overlay::new();
+    card.set_child(Some(&button));
+    card.add_overlay(&more(sender, &one.memory.subject));
+    Ok(card)
 }
 
 /// The row of the home page: as many cards as fit, never a second row.
@@ -377,6 +499,16 @@ pub fn row(sender: &Sender<Message>, memories: &[Remembered]) -> Result<gtk::Box
     row.append(&heading);
     row.append(&cards);
     Ok(row)
+}
+
+/// What a hidden memory is called in the settings, where no card shows
+/// which one it is.
+pub fn hidden_name(subject: &Subject) -> String {
+    match subject {
+        Subject::Day(day) => tr("Around {}").replace("{}", &day.to_string()),
+        Subject::Stay { city, first, .. } => format!("{city}, {}", first.format("%Y-%m")),
+        _ => title(subject, false),
+    }
 }
 
 /// The page of the memories of the day: all their cards, on as many rows
@@ -483,6 +615,52 @@ mod tests {
     }
 
     #[test]
+    fn what_was_hidden_leaves_the_row_and_nothing_takes_its_place_that_day() {
+        let today = day("2026-12-28");
+        let mut photos = Vec::new();
+        for (album, person) in [("Lake", "Ann"), ("Hills", "Bob"), ("Sea", "Bob")] {
+            photos.extend((0..9).map(|index| Photo {
+                album: album.to_string(),
+                stem: format!("P{index}"),
+                taken_at: "2026-05-01T12:00:00".to_string(),
+                day: day("2026-05-01"),
+                album_name: Some(album.to_string()),
+                hearts: 0,
+                sparkles: None,
+                people: vec![person.to_string()],
+                city: None,
+                south: false,
+            }));
+        }
+        let subjects = |memories: Vec<Memory>| -> Vec<Subject> {
+            memories.into_iter().map(|memory| memory.subject).collect()
+        };
+        let mut shown = Shown::default();
+        // A year would hold the photos of all three.
+        let mut refused = Refused {
+            kinds: vec![Kind::Period],
+            ..Refused::default()
+        };
+        let first = subjects(of_the_day(&photos, &mut shown, &refused, today));
+        assert_eq!(first.len(), 3);
+        assert_eq!(
+            subjects(of_the_day(&photos, &mut shown, &refused, today)),
+            first
+        );
+        refused.subjects.push(first[0].clone());
+        assert_eq!(
+            subjects(of_the_day(&photos, &mut shown, &refused, today)),
+            first[1..]
+        );
+        // Brought back the same day, it is there again.
+        refused.subjects.clear();
+        assert_eq!(
+            subjects(of_the_day(&photos, &mut shown, &refused, today)),
+            first
+        );
+    }
+
+    #[test]
     fn as_many_cards_as_fit_share_the_room() {
         assert_eq!(columns(1372, 4), (4, 328));
         assert_eq!(columns(1000, 4), (3, 320));
@@ -497,6 +675,12 @@ mod tests {
         let album = memory(Subject::Album("A".to_string()), "2023-05-01", "2023-05-02");
         shown.note(&[album], day("2026-01-01"));
         assert_eq!(Shown::from_value(&shown.to_value()), Some(shown));
+
+        let mut shown = Shown::default();
+        shown.hidden.push(Subject::Person("Ann".to_string()));
+        assert_eq!(Shown::from_value(&shown.to_value()), Some(shown));
+        let before = json!({"day": null, "row": [], "when": {}});
+        assert_eq!(Shown::from_value(&before), Some(Shown::default()));
 
         let mut shown = Shown::default();
         shown.when.insert(Subject::Year(2020), day("2025-01-01"));

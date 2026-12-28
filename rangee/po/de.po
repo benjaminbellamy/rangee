@@ -137,6 +137,9 @@ msgstr "Fast volle Laufwerke"
 msgid "Finished tasks"
 msgstr "Erledigte Aufgaben"
 
+msgid "Memories"
+msgstr "Rückblicke"
+
 msgid "No message"
 msgstr "Keine Mitteilung"
 
@@ -791,11 +794,20 @@ msgstr "Sommer {}"
 msgid "Autumn {}"
 msgstr "Herbst {}"
 
+msgid "Do not show this memory again"
+msgstr "Diesen Rückblick nicht mehr zeigen"
+
+msgid "Do not show {} again"
+msgstr "{} nicht mehr zeigen"
+
+msgid "More"
+msgstr "Mehr"
+
 msgid "See the photos of this memory"
 msgstr "Die Fotos dieses Rückblicks ansehen"
 
-msgid "Memories"
-msgstr "Rückblicke"
+msgid "Around {}"
+msgstr "Um den {}"
 
 msgid "Each day, a few of your old photos come back here."
 msgstr "Jeden Tag kommen hier einige Ihrer alten Fotos zurück."
@@ -3092,6 +3104,54 @@ msgstr "Anamorphotische Objektive"
 msgid "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
 msgstr "Ein anamorphotisches Objektiv staucht das Bild in seiner Länge. Fügen Sie es hier mit seinem Verhältnis hinzu, und rangée zeigt die Fotos, wie sie sein sollen: Mit 1,6 wird aus 7728×5152 7728×3220. Ein Objektiv, dessen Name das Verhältnis nennt, wird von selbst hinzugefügt. Die Dateien werden nie verändert; Immich erhält eine korrigierte Kopie. Andere Programme zeigen das Bild weiterhin so, wie die Kamera es geschrieben hat."
 
+msgid "Each day, a few of your old photos come back on the home page and in the left panel. rangée picks them by their dates, places, people and ratings, without AI."
+msgstr "Jeden Tag kommen einige Ihrer alten Fotos auf der Startseite und in der linken Seitenleiste zurück. rangée wählt sie nach Datum, Ort, Personen und Bewertung aus, ohne KI."
+
+msgid "Without it, nothing comes back, and the bell tells of none"
+msgstr "Ohne dies kommt nichts zurück, und die Glocke meldet keine"
+
+msgid "Show memories"
+msgstr "Rückblicke zeigen"
+
+msgid "One message a day, that takes the place of the one of the day before"
+msgstr "Eine Mitteilung pro Tag, die die vom Vortag ersetzt"
+
+msgid "Tell of them in the bell"
+msgstr "In der Glocke melden"
+
+msgid "On this day, the years before"
+msgstr "Am selben Tag in früheren Jahren"
+
+msgid "Photos taken around the same date, one year ago or more"
+msgstr "Fotos, die um dasselbe Datum entstanden sind, vor einem Jahr oder früher"
+
+msgid "People over the years"
+msgstr "Personen im Lauf der Jahre"
+
+msgid "One person you named, or two together, in at least two different years"
+msgstr "Eine Person, die Sie benannt haben, oder zwei zusammen, in mindestens zwei verschiedenen Jahren"
+
+msgid "Trips and albums"
+msgstr "Reisen und Alben"
+
+msgid "An album, or a few days in one city, at least six months old"
+msgstr "Ein Album oder einige Tage in einer Stadt, mindestens sechs Monate alt"
+
+msgid "Years and seasons"
+msgstr "Jahre und Jahreszeiten"
+
+msgid "A year or a season that is over"
+msgstr "Ein Jahr oder eine Jahreszeit, die vorbei ist"
+
+msgid "Not shown again"
+msgstr "Nicht mehr gezeigt"
+
+msgid "Nothing is hidden on this working drive."
+msgstr "Auf diesem Arbeitslaufwerk ist nichts ausgeblendet."
+
+msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
+msgstr "Um einen Rückblick oder eine Person auszublenden, nutzen Sie die Schaltfläche mit den drei Punkten auf der Karte. Fotos einer ausgeblendeten Person kommen in keinem Rückblick zurück."
+
 msgid "Sharing"
 msgstr "Teilen"
 
@@ -3529,6 +3589,9 @@ msgstr "Fotos werden auf das aktive Arbeitslaufwerk importiert. Wählen Sie zuer
 
 msgid "Could not save the settings"
 msgstr "Einstellungen konnten nicht gespeichert werden"
+
+msgid "{} will not be shown again. Settings, Memories brings it back."
+msgstr "{} erscheint nicht mehr in den Rückblicken. Zum Zurückholen: Einstellungen, Rückblicke."
 
 msgid "Connecting to"
 msgstr "Verbindung wird hergestellt mit"
@@ -4136,6 +4199,15 @@ msgstr "ausgeworfen, es kann abgezogen werden"
 msgid "Search:"
 msgstr "Suche:"
 
+msgid "Your memories of the day"
+msgstr "Ihre Rückblicke des Tages"
+
+msgid "Show again"
+msgstr "Wieder zeigen"
+
+msgid "Let it be among the memories again"
+msgstr "Wieder unter den Rückblicken zulassen"
+
 msgid "Could not draw the logo"
 msgstr "Das Logo konnte nicht gezeichnet werden"
 
@@ -4222,9 +4294,6 @@ msgstr "Wählen, wie rangée aussieht und sich verhält"
 
 msgid "Kept somewhere else"
 msgstr "An einem anderen Ort"
-
-msgid "More"
-msgstr "Mehr"
 
 msgid "Everything that can be done with it"
 msgstr "Alles, was man damit tun kann"

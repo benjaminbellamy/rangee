@@ -15,7 +15,7 @@ use rangee_core::scan::SourceFile;
 use rangee_core::tally::{Counts, Tally};
 use rangee_core::xmp::SaidLens;
 
-use crate::memories::Remembered;
+use crate::memories::Today;
 use crate::place::{Fold, Place, Section};
 
 /// What can be asked of all the boxes of a list at once.
@@ -117,8 +117,13 @@ pub enum Message {
     /// The memories of the day of the library at `root`.
     Remembered {
         root: PathBuf,
-        result: Result<Vec<Remembered>, String>,
+        result: Result<Today, String>,
     },
+    /// Never show this memory again, or do.
+    HideMemory(Subject, bool),
+    /// Whether old photos come back, and those of this kind.
+    MemoriesChosen(bool),
+    MemoryKindChosen(rangee_core::memories::Kind, bool),
     /// The memory a page was asked for, when it is not one of the day;
     /// `None` when too few of its photos are left.
     Recalled {

@@ -1842,9 +1842,15 @@ pub fn spawn_forget_backup(sender: Sender<Message>, storage: u32, remove: bool) 
 /// Tells too which of the drives at `others` are copies of this one, and what
 /// each was last seen to hold. With `read_copies`, those that are connected
 /// are then read again.
-pub fn spawn_remember(sender: Sender<Message>, root: PathBuf, language: String, difference: u32) {
+/// `hide` is a memory to hide, or to bring back, before.
+pub fn spawn_remember(
+    sender: Sender<Message>,
+    root: PathBuf,
+    choices: memories::Choices,
+    hide: Option<(Subject, bool)>,
+) {
     thread::spawn(move || {
-        let result = memories::remember(&root, &language, difference);
+        let result = memories::remember(&root, &choices, hide);
         post(&sender, Message::Remembered { root, result });
     });
 }
@@ -1852,12 +1858,12 @@ pub fn spawn_remember(sender: Sender<Message>, root: PathBuf, language: String, 
 pub fn spawn_recall(
     sender: Sender<Message>,
     root: PathBuf,
-    language: String,
-    difference: u32,
+    choices: memories::Choices,
+    hidden: Vec<Subject>,
     subject: Subject,
 ) {
     thread::spawn(move || {
-        let result = memories::recall(&root, &language, difference, &subject);
+        let result = memories::recall(&root, &choices, hidden, &subject);
         post(
             &sender,
             Message::Recalled {

@@ -137,6 +137,9 @@ msgstr "Unità quasi piene"
 msgid "Finished tasks"
 msgstr "Attività terminate"
 
+msgid "Memories"
+msgstr "Ricordi"
+
 msgid "No message"
 msgstr "Nessun messaggio"
 
@@ -791,11 +794,20 @@ msgstr "Estate {}"
 msgid "Autumn {}"
 msgstr "Autunno {}"
 
+msgid "Do not show this memory again"
+msgstr "Non mostrare più questo ricordo"
+
+msgid "Do not show {} again"
+msgstr "Non mostrare più {}"
+
+msgid "More"
+msgstr "Altro"
+
 msgid "See the photos of this memory"
 msgstr "Vedi le foto di questo ricordo"
 
-msgid "Memories"
-msgstr "Ricordi"
+msgid "Around {}"
+msgstr "Intorno al {}"
 
 msgid "Each day, a few of your old photos come back here."
 msgstr "Ogni giorno tornano qui alcune delle tue vecchie foto."
@@ -3092,6 +3104,54 @@ msgstr "Obiettivi anamorfici"
 msgid "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it."
 msgstr "Un obiettivo anamorfico comprime l'immagine nel senso della lunghezza. Aggiungendolo qui con il suo rapporto, rangée mostra le foto come devono essere: con 1,6, 7728×5152 diventa 7728×3220. Un obiettivo il cui nome indica il rapporto viene aggiunto da solo. I file non vengono mai modificati; Immich riceve una copia corretta. Gli altri programmi mostrano ancora l'immagine come l'ha scritta la fotocamera."
 
+msgid "Each day, a few of your old photos come back on the home page and in the left panel. rangée picks them by their dates, places, people and ratings, without AI."
+msgstr "Ogni giorno alcune delle tue vecchie foto tornano nella pagina iniziale e nel pannello sinistro. rangée le sceglie in base a date, luoghi, persone e valutazioni, senza IA."
+
+msgid "Without it, nothing comes back, and the bell tells of none"
+msgstr "Senza, non torna nulla e la campana non ne segnala"
+
+msgid "Show memories"
+msgstr "Mostra i ricordi"
+
+msgid "One message a day, that takes the place of the one of the day before"
+msgstr "Un messaggio al giorno, che sostituisce quello del giorno prima"
+
+msgid "Tell of them in the bell"
+msgstr "Segnalali nella campana"
+
+msgid "On this day, the years before"
+msgstr "In questo giorno, negli anni passati"
+
+msgid "Photos taken around the same date, one year ago or more"
+msgstr "Foto scattate intorno alla stessa data, un anno fa o più"
+
+msgid "People over the years"
+msgstr "Le persone nel corso degli anni"
+
+msgid "One person you named, or two together, in at least two different years"
+msgstr "Una persona a cui hai dato un nome, o due insieme, in almeno due anni diversi"
+
+msgid "Trips and albums"
+msgstr "Viaggi e album"
+
+msgid "An album, or a few days in one city, at least six months old"
+msgstr "Un album, o alcuni giorni in una stessa città, di almeno sei mesi fa"
+
+msgid "Years and seasons"
+msgstr "Anni e stagioni"
+
+msgid "A year or a season that is over"
+msgstr "Un anno o una stagione che è finita"
+
+msgid "Not shown again"
+msgstr "Non più mostrati"
+
+msgid "Nothing is hidden on this working drive."
+msgstr "Non c'è nulla di nascosto in questa unità di lavoro."
+
+msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
+msgstr "Per nascondere un ricordo, o una persona, usa il pulsante con tre puntini sulla sua scheda. Le foto di una persona nascosta non tornano in nessun ricordo."
+
 msgid "Sharing"
 msgstr "Condivisione"
 
@@ -3529,6 +3589,9 @@ msgstr "Le foto vengono importate nell'unità di lavoro attiva. Scegliere prima 
 
 msgid "Could not save the settings"
 msgstr "Impossibile salvare le impostazioni"
+
+msgid "{} will not be shown again. Settings, Memories brings it back."
+msgstr "{} non apparirà più nei ricordi. Per ripristinare: Impostazioni, Ricordi."
 
 msgid "Connecting to"
 msgstr "Connessione a"
@@ -4136,6 +4199,15 @@ msgstr "espulsa, può essere scollegata"
 msgid "Search:"
 msgstr "Ricerca:"
 
+msgid "Your memories of the day"
+msgstr "I tuoi ricordi del giorno"
+
+msgid "Show again"
+msgstr "Mostra di nuovo"
+
+msgid "Let it be among the memories again"
+msgstr "Consenti che torni tra i ricordi"
+
 msgid "Could not draw the logo"
 msgstr "Impossibile disegnare il logo"
 
@@ -4222,9 +4294,6 @@ msgstr "Sceglie l'aspetto e il comportamento di rangée"
 
 msgid "Kept somewhere else"
 msgstr "Conservata altrove"
-
-msgid "More"
-msgstr "Altro"
 
 msgid "Everything that can be done with it"
 msgstr "Tutto ciò che se ne può fare"

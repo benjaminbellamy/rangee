@@ -2878,7 +2878,7 @@ pub struct Ui {
     tally_asked_of: RefCell<Option<PathBuf>>,
     /// The memories shown, of which drive, and for which one and on which
     /// day they were last asked for.
-    memories: RefCell<Option<(PathBuf, Vec<Remembered>)>>,
+    memories: RefCell<Option<(PathBuf, memories::Today)>>,
     memories_asked: RefCell<Option<(PathBuf, chrono::NaiveDate)>>,
     /// The last memory asked for that is not one of the day; without a
     /// memory when it is no more.
@@ -2961,6 +2961,9 @@ pub struct Ui {
     storages: Rc<RefCell<Vec<Storage>>>,
     albums_page: AlbumsPage,
     memories_page: MemoriesPage,
+    /// In the settings.
+    hidden_memories: gtk::ListBox,
+    no_hidden_memory: gtk::Label,
     keyword_cloud: KeywordCloud,
     forget_immich_key: gtk::Button,
     faces_page: crate::faces_page::FacesPage,
@@ -8713,6 +8716,87 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "An anamorphic lens squeezes the picture along its length. Add it here with its ratio and rangée shows its photos as they should be: with 1.6, 7728×5152 becomes 7728×3220. A lens whose name tells its ratio is added by itself. The files are never changed; Immich is sent a corrected copy. Other software still shows the picture as the camera wrote it.",
         )),
     );
+    let table = tab("memories", tr("Memories"));
+    table.heading(&tr("Memories"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Each day, a few of your old photos come back on the home page and in the left panel. rangée picks them by their dates, places, people and ratings, without AI.",
+        )),
+    );
+    let switch = |on: bool, tooltip: String, chosen: Box<dyn Fn(bool) -> Message>| {
+        let switch = gtk::Switch::new();
+        switch.set_tooltip_text(Some(&tooltip));
+        switch.set_halign(gtk::Align::Start);
+        switch.set_valign(gtk::Align::Center);
+        switch.set_active(on);
+        let sender = sender.clone();
+        switch.connect_active_notify(move |switch| post(&sender, chosen(switch.is_active())));
+        switch
+    };
+    let shown = switch(
+        settings.memories(),
+        tr("Without it, nothing comes back, and the bell tells of none"),
+        Box::new(Message::MemoriesChosen),
+    );
+    setting_line(&table, &left_label(&tr("Show memories"), None), &shown);
+    let bell_tells = switch(
+        settings.tells(bell::Kind::Memory),
+        tr("One message a day, that takes the place of the one of the day before"),
+        Box::new(|told| Message::ToldChosen(bell::Kind::Memory, told)),
+    );
+    let mut with_memories = vec![(tr("Tell of them in the bell"), bell_tells)];
+    for (kind, name, tooltip) in [
+        (
+            rangee_core::memories::Kind::Day,
+            tr("On this day, the years before"),
+            tr("Photos taken around the same date, one year ago or more"),
+        ),
+        (
+            rangee_core::memories::Kind::People,
+            tr("People over the years"),
+            tr("One person you named, or two together, in at least two different years"),
+        ),
+        (
+            rangee_core::memories::Kind::Event,
+            tr("Trips and albums"),
+            tr("An album, or a few days in one city, at least six months old"),
+        ),
+        (
+            rangee_core::memories::Kind::Period,
+            tr("Years and seasons"),
+            tr("A year or a season that is over"),
+        ),
+    ] {
+        let remembers = switch(
+            settings.remembers(kind),
+            tooltip,
+            Box::new(move |shown| Message::MemoryKindChosen(kind, shown)),
+        );
+        with_memories.push((name, remembers));
+    }
+    for (name, control) in &with_memories {
+        setting_line(&table, &left_label(name, None), control);
+        shown
+            .bind_property("active", control, "sensitive")
+            .sync_create()
+            .build();
+    }
+    table.heading(&tr("Not shown again"));
+    let hidden_memories = gtk::ListBox::new();
+    hidden_memories.set_selection_mode(gtk::SelectionMode::None);
+    hidden_memories.add_css_class("boxed-list");
+    hidden_memories.set_visible(false);
+    setting_span(&table, &hidden_memories);
+    let no_hidden_memory = setting_note(&tr("Nothing is hidden on this working drive."));
+    setting_span(&table, &no_hidden_memory);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory.",
+        )),
+    );
+
     let table = tab(SHARING_TAB, tr("Sharing"));
     table.heading(&tr("Immich"));
     let immich_address = gtk::Entry::new();
@@ -9682,6 +9766,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         storages,
         albums_page,
         memories_page,
+        hidden_memories,
+        no_hidden_memory,
         keyword_cloud,
         underway,
         forget_immich_key,
@@ -10244,13 +10330,46 @@ impl Ui {
                     })
                     .present();
             }
+            Message::MemoriesChosen(shown) => {
+                if let Err(error) = self.settings.set_memories(shown) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.ask_memories(None);
+            }
+            Message::MemoryKindChosen(kind, shown) => {
+                if let Err(error) = self.settings.set_remembers(kind, shown) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.ask_memories(None);
+            }
+            Message::HideMemory(subject, hidden) => {
+                if hidden {
+                    self.say(
+                        &tr("{} will not be shown again. Settings, Memories brings it back.")
+                            .replace("{}", &memories::hidden_name(&subject)),
+                    );
+                }
+                // One worked out before may show who was just hidden.
+                self.recalled.replace(None);
+                self.ask_memories(Some((subject, hidden)));
+            }
             Message::Remembered { root, result } => {
                 if self.library_root().as_ref() != Some(&root) {
                     return;
                 }
-                let found = Some((root, self.logged(&tr("Memories"), result)));
+                let mut today = match result {
+                    Ok(today) => today,
+                    Err(error) => {
+                        self.log_line(&format!("{}: {error}", tr("Memories")));
+                        return;
+                    }
+                };
+                let new = std::mem::take(&mut today.new);
+                self.tell_memories(&root, &today.cards, new);
+                let found = Some((root, today));
                 if *self.memories.borrow() != found {
                     self.memories.replace(found);
+                    self.list_hidden_memories();
                     self.fill_sidebar();
                     let shown = self.state.borrow().history.current().clone();
                     match shown {
@@ -10481,6 +10600,9 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.remind();
+                if kind == bell::Kind::Memory {
+                    self.ask_memories(None);
+                }
             }
             Message::OnDesktopChosen(told) => {
                 if let Err(error) = self.settings.set_on_desktop(told) {
@@ -17304,17 +17426,82 @@ impl Ui {
         let asked = Some((root.clone(), chrono::Local::now().date_naive()));
         if *self.memories_asked.borrow() != asked {
             self.memories_asked.replace(asked);
-            tasks::spawn_remember(
-                self.sender.clone(),
-                root.clone(),
-                self.place_language(),
-                self.settings.alike_difference(),
-            );
+            self.ask_memories(None);
         }
         match self.memories.borrow().as_ref() {
-            Some((of, memories)) if *of == root => memories.clone(),
+            Some((of, today)) if *of == root => today.cards.clone(),
             _ => Vec::new(),
         }
+    }
+
+    /// Has the memories of the day worked out again, once this one is
+    /// hidden or brought back.
+    fn ask_memories(&self, hide: Option<(Subject, bool)>) {
+        if let Some(root) = self.library_root() {
+            tasks::spawn_remember(self.sender.clone(), root, self.memory_choices(), hide);
+        }
+    }
+
+    fn memory_choices(&self) -> memories::Choices {
+        let mut refused = rangee_core::memories::Kind::ALL.to_vec();
+        refused.retain(|kind| !self.settings.memories() || !self.settings.remembers(*kind));
+        memories::Choices {
+            language: self.place_language(),
+            difference: self.settings.alike_difference(),
+            refused,
+        }
+    }
+
+    /// Has the bell tell of the memories of the day of the drive at `root`.
+    fn tell_memories(&self, root: &Path, cards: &[Remembered], new: bool) {
+        let told = !cards.is_empty() && self.settings.tells(bell::Kind::Memory);
+        let titles: Vec<String> = cards
+            .iter()
+            .map(|one| memories::title(&one.memory.subject, one.memory.south))
+            .collect();
+        let told = told.then(|| bell::Told {
+            kind: bell::Kind::Memory,
+            when: chrono::Local::now().naive_local(),
+            title: tr("Your memories of the day"),
+            text: titles.join(", "),
+            place: Place::Memories,
+            drive: Some(root.to_path_buf()),
+            seen: false,
+            reminds_of: None,
+        });
+        self.bell_kept(self.bell.remember(root, told, new));
+    }
+
+    /// Lists in the settings the hidden memories of the active drive, each
+    /// with a button that brings it back.
+    fn list_hidden_memories(&self) {
+        self.hidden_memories.remove_all();
+        let memories = self.memories.borrow();
+        let hidden = memories.as_ref().map(|(_, today)| today.hidden.as_slice());
+        for subject in hidden.unwrap_or_default() {
+            let name = left_label(&memories::hidden_name(subject), None);
+            name.set_hexpand(true);
+            name.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            let again = subject.clone();
+            let back = text_button(&self.sender, tr("Show again"), move || {
+                Message::HideMemory(again.clone(), false)
+            });
+            back.set_tooltip_text(Some(&tr("Let it be among the memories again")));
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, 24);
+            line.set_margin_top(8);
+            line.set_margin_bottom(8);
+            line.set_margin_start(12);
+            line.set_margin_end(12);
+            line.append(&name);
+            line.append(&back);
+            let row = gtk::ListBoxRow::new();
+            row.set_activatable(false);
+            row.set_child(Some(&line));
+            self.hidden_memories.append(&row);
+        }
+        let any = self.hidden_memories.row_at_index(0).is_some();
+        self.hidden_memories.set_visible(any);
+        self.no_hidden_memory.set_visible(!any);
     }
 
     /// Fills the page of the memories of the day.
@@ -17347,8 +17534,8 @@ impl Ui {
         let Some(root) = self.library_root() else {
             return;
         };
-        let of_the_day = self.memories.borrow().as_ref().and_then(|(of, memories)| {
-            let mut memories = memories.iter().map(|one| &one.memory);
+        let of_the_day = self.memories.borrow().as_ref().and_then(|(of, today)| {
+            let mut memories = today.cards.iter().map(|one| &one.memory);
             memories
                 .find(|memory| *of == root && memory.subject == *subject)
                 .cloned()
@@ -17363,11 +17550,15 @@ impl Ui {
                 .map(|(.., memory)| memory.clone()),
         };
         if known.is_none() {
+            let hidden = match self.memories.borrow().as_ref() {
+                Some((of, today)) if *of == root => today.hidden.clone(),
+                _ => Vec::new(),
+            };
             tasks::spawn_recall(
                 self.sender.clone(),
                 root,
-                self.place_language(),
-                self.settings.alike_difference(),
+                self.memory_choices(),
+                hidden,
                 subject.clone(),
             );
         }

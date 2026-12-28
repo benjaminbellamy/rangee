@@ -51,7 +51,77 @@ pub enum Subject {
     Season(i32, u32),
 }
 
+/// The kinds of memories, that take turns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Kind {
+    Day,
+    People,
+    Event,
+    Period,
+}
+
+impl Kind {
+    pub const ALL: [Kind; 4] = [Kind::Day, Kind::People, Kind::Event, Kind::Period];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::Day => "day",
+            Kind::People => "people",
+            Kind::Event => "event",
+            Kind::Period => "period",
+        }
+    }
+}
+
+/// What the user does not want to see come back.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Refused {
+    pub kinds: Vec<Kind>,
+    pub subjects: Vec<Subject>,
+}
+
+impl Refused {
+    /// Takes out the photos of the people refused: they are to come back
+    /// under no other title either.
+    pub fn leave(&self, mut photos: Vec<Photo>) -> Vec<Photo> {
+        photos.retain(|photo| {
+            !self
+                .subjects
+                .iter()
+                .any(|refused| matches!(refused, Subject::Person(_)) && refused.holds(photo))
+        });
+        photos
+    }
+
+    pub fn holds(&self, subject: &Subject) -> bool {
+        self.kinds.contains(&subject.kind())
+            || self.subjects.iter().any(|refused| {
+                refused.is_much_like(subject)
+                    || matches!(refused, Subject::Person(name)
+                        if subject.people().contains(&name.as_str()))
+            })
+    }
+}
+
 impl Subject {
+    pub fn kind(&self) -> Kind {
+        match self {
+            Subject::Day(_) => Kind::Day,
+            Subject::Person(_) | Subject::Together(..) => Kind::People,
+            Subject::Album(_) | Subject::Stay { .. } => Kind::Event,
+            Subject::Year(_) | Subject::Season(..) => Kind::Period,
+        }
+    }
+
+    /// The same, or around the same date: two days that are close show
+    /// much the same photos.
+    fn is_much_like(&self, other: &Subject) -> bool {
+        match (self, other) {
+            (Subject::Day(one), Subject::Day(other)) => (*one - *other).abs() < REST_OF_A_DAY,
+            _ => self == other,
+        }
+    }
+
     /// One line, where names are set apart by tabs.
     pub fn to_line(&self) -> String {
         match self {
@@ -92,7 +162,8 @@ impl Subject {
         })
     }
 
-    fn people(&self) -> Vec<&str> {
+    /// Those it is about, if it is about people.
+    pub fn people(&self) -> Vec<&str> {
         match self {
             Subject::Person(name) => vec![name],
             Subject::Together(one, other) => vec![one, other],
@@ -509,30 +580,18 @@ fn resting(
 ) -> Option<NaiveDate> {
     let near = shown
         .iter()
-        .filter_map(|(other, when)| match (subject, other) {
-            (Subject::Day(day), Subject::Day(before)) => {
-                ((*day - *before).abs() < REST_OF_A_DAY).then_some(*when)
-            }
-            _ => (subject == other).then_some(*when),
-        });
+        .filter(|(other, _)| subject.is_much_like(other))
+        .map(|(_, when)| *when);
     near.max().filter(|when| *when + REST > today)
 }
 
-/// The kinds that take turns.
-fn kind(subject: &Subject) -> &'static str {
-    match subject {
-        Subject::Day(_) => "day",
-        Subject::Person(_) | Subject::Together(..) => "people",
-        Subject::Album(_) | Subject::Stay { .. } => "event",
-        Subject::Year(_) | Subject::Season(..) => "period",
-    }
-}
-
 /// The memories of a day, `most` at most. `shown` tells when each was last:
-/// one shown lately comes back only when there are not enough others.
+/// one shown lately comes back only when there are not enough others. The
+/// photos are those that [`Refused::leave`] leaves.
 pub fn memories_of_the_day(
     photos: &[Photo],
     shown: &HashMap<Subject, NaiveDate>,
+    refused: &Refused,
     today: NaiveDate,
     most: usize,
 ) -> Vec<Memory> {
@@ -543,11 +602,14 @@ pub fn memories_of_the_day(
         (1, _) => Some(today.year() - 1),
         _ => None,
     };
-    let mut kinds: BTreeMap<&str, Vec<(Subject, Option<NaiveDate>)>> = BTreeMap::new();
+    let mut kinds: BTreeMap<Kind, Vec<(Subject, Option<NaiveDate>)>> = BTreeMap::new();
     for subject in subjects(photos, today) {
+        if refused.holds(&subject) {
+            continue;
+        }
         let rested = resting(&subject, shown, today);
         kinds
-            .entry(kind(&subject))
+            .entry(subject.kind())
             .or_default()
             .push((subject, rested));
     }
@@ -559,8 +621,15 @@ pub fn memories_of_the_day(
             (*rested, !now, chance(&[&seed, &subject.to_line()]))
         });
         for (turn, (subject, rested)) in subjects.into_iter().enumerate() {
-            let draw = chance(&[&seed, kind]);
-            turns.push((rested.is_some(), rested, turn, kind != "day", draw, subject));
+            let draw = chance(&[&seed, kind.name()]);
+            turns.push((
+                rested.is_some(),
+                rested,
+                turn,
+                kind != Kind::Day,
+                draw,
+                subject,
+            ));
         }
     }
     turns.sort();
@@ -624,10 +693,16 @@ mod tests {
     }
 
     fn subjects_on(photos: &[Photo], today: &str) -> Vec<Subject> {
-        memories_of_the_day(photos, &HashMap::new(), day(today), 100)
-            .into_iter()
-            .map(|memory| memory.subject)
-            .collect()
+        memories_of_the_day(
+            photos,
+            &HashMap::new(),
+            &Refused::default(),
+            day(today),
+            100,
+        )
+        .into_iter()
+        .map(|memory| memory.subject)
+        .collect()
     }
 
     #[test]
@@ -724,7 +799,8 @@ mod tests {
             .flat_map(|year| some(&format!("{year}-06-15"), 8))
             .collect();
         for today in ["2026-12-28", "2027-01-10"] {
-            let shown = memories_of_the_day(&photos, &HashMap::new(), day(today), 1);
+            let shown =
+                memories_of_the_day(&photos, &HashMap::new(), &Refused::default(), day(today), 1);
             assert_eq!(shown[0].subject, Subject::Year(2026), "{today}");
         }
     }
@@ -754,13 +830,14 @@ mod tests {
             .flat_map(|year| some(&format!("{year}-06-15"), 8))
             .collect();
         let today = day("2026-08-01");
-        let first = memories_of_the_day(&photos, &HashMap::new(), today, 4);
+        let first = memories_of_the_day(&photos, &HashMap::new(), &Refused::default(), today, 4);
         assert_eq!(first.len(), 4);
         let mut shown: HashMap<Subject, NaiveDate> = first
             .iter()
             .map(|memory| (memory.subject.clone(), today))
             .collect();
-        let tomorrow = memories_of_the_day(&photos, &shown, day("2026-08-02"), 4);
+        let tomorrow =
+            memories_of_the_day(&photos, &shown, &Refused::default(), day("2026-08-02"), 4);
         assert_eq!(tomorrow.len(), 4);
         for memory in &tomorrow {
             assert!(!shown.contains_key(&memory.subject));
@@ -769,7 +846,7 @@ mod tests {
         for subject in subjects(&photos, today) {
             shown.entry(subject).or_insert(day("2026-08-05"));
         }
-        let again = memories_of_the_day(&photos, &shown, day("2026-08-06"), 1);
+        let again = memories_of_the_day(&photos, &shown, &Refused::default(), day("2026-08-06"), 1);
         assert!(first.iter().any(|one| one.subject == again[0].subject));
     }
 
@@ -781,6 +858,56 @@ mod tests {
         }
         // An album, a summer and a year of the same photos.
         assert_eq!(subjects_on(&photos, "2026-01-20").len(), 1);
+    }
+
+    #[test]
+    fn what_is_refused_does_not_come_back() {
+        let mut photos = some("2025-12-28", 9);
+        photos.extend(some("2024-12-28", 9).into_iter().map(|photo| Photo {
+            people: vec!["Ann".to_string()],
+            ..photo
+        }));
+        let on = |refused: &Refused| -> Vec<Subject> {
+            let photos = refused.leave(photos.clone());
+            memories_of_the_day(&photos, &HashMap::new(), refused, day("2026-12-28"), 100)
+                .into_iter()
+                .map(|memory| memory.subject)
+                .collect()
+        };
+        let days = [
+            Subject::Day(day("2024-12-28")),
+            Subject::Day(day("2025-12-28")),
+        ];
+        let all = on(&Refused::default());
+        assert!(days.iter().all(|day| all.contains(day)), "{all:?}");
+
+        // The day after shows much the same photos: refused as well.
+        let around = Refused {
+            subjects: vec![Subject::Day(day("2025-12-26"))],
+            ..Refused::default()
+        };
+        assert!(!on(&around).contains(&days[1]));
+        assert!(on(&around).contains(&days[0]));
+
+        let kinds = Refused {
+            kinds: vec![Kind::Day],
+            ..Refused::default()
+        };
+        let others = on(&kinds);
+        assert!(!others.is_empty());
+        assert!(others.iter().all(|other| other.kind() == Kind::Period));
+
+        // Of 2024 all photos show Ann.
+        let ann = Refused {
+            subjects: vec![Subject::Person("Ann".to_string())],
+            ..Refused::default()
+        };
+        assert!(ann.holds(&Subject::Together("Ann".to_string(), "Bob".to_string())));
+        let left = on(&ann);
+        assert!(
+            left.contains(&days[1]) && !left.contains(&days[0]),
+            "{left:?}"
+        );
     }
 
     #[test]

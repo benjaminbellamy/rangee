@@ -14,6 +14,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Importare](#importare)
 - [Le attività, e uscire mentre sono in corso](#le-attività-e-uscire-mentre-sono-in-corso)
 - [Messaggi](#messaggi)
+- [Ricordi](#ricordi)
 - [Sfogliare](#sfogliare)
 - [Fare la cernita delle foto](#fare-la-cernita-delle-foto)
 - [Ciò che rangée calcola dalle foto](#ciò-che-rangée-calcola-dalle-foto)
@@ -643,6 +644,8 @@ nuovo. Un clic sulla campana, o Ctrl+M, apre l'elenco, raggruppato per tipo:
   una copia collegata.
 - **Attività terminate**: un'attività avviata a mano è durata più di un
   minuto, ed è finita.
+- **Ricordi**: i ricordi del giorno. Un messaggio al giorno, che sostituisce
+  quello del giorno prima.
 
 Un clic su un problema apre il Registro; un clic su un altro messaggio apre
 la pagina di cui parla. La croce rimuove un messaggio, e **Rimuovi tutti**
@@ -673,15 +676,69 @@ Nelle impostazioni, in **Generale**, si sceglie quali messaggi ricevere, se
 la scrivania li mostra anch'essa, e quando una copia o un backup è in
 ritardo: dopo 1, 3 o 6 mesi.
 
+## Ricordi
+
+Ogni giorno rangée riporta alcune vecchie foto, fino a quattro ricordi. Sono
+schede nella pagina iniziale, e righe sotto **Ricordi** nel pannello
+sinistro. Un clic apre le foto di un ricordo, trenta al massimo, in una
+pagina come le altre: si possono valutare, condividere o vedere a schermo
+intero.
+
+Nessuna IA le sceglie. rangée si basa su ciò che sa già: le date, i luoghi,
+le persone, gli album, i cuori, poi la propria valutazione. Con un po' di
+caso ogni giorno è diverso, ma la scelta resta la stessa per tutta la
+giornata.
+
+### Che cosa ritorna
+
+- **In questo giorno**: foto scattate intorno alla stessa data, un anno fa o
+  più. Bastano tre foto; per tutti gli altri ricordi ne servono otto.
+- **Le persone nel corso degli anni**: una persona a cui è stato dato un
+  nome, o due insieme, in almeno due anni diversi.
+- **Viaggi e album**: un album, o alcuni giorni in una stessa città, di
+  almeno sei mesi fa.
+- **Anni e stagioni**: un anno o una stagione che è finita. L'anno che si
+  chiude conta dal 26 dicembre.
+
+Un ricordo già mostrato riposa per tre mesi, finché ce ne sono altri. Quando
+non c'è nulla da mostrare, non ci sono schede. I video, le foto che non
+dicono quando sono state scattate e le foto contrassegnate per il cestino
+non ritornano mai. Tra foto che si somigliano, ne ritorna una sola.
+
+### Nascondere un ricordo o una persona
+
+Alcune foto è meglio lasciarle in pace. Il pulsante con tre puntini di una
+scheda propone **Non mostrare più questo ricordo** e, se si tratta di
+qualcuno, di non mostrare più quella persona. Le foto di una persona
+nascosta non tornano in nessun ricordo, ma restano nei loro album. Le
+impostazioni, in **Ricordi**, elencano ciò che è stato nascosto; **Mostra di
+nuovo** lo ripristina. Lì si scelgono anche i tipi di ricordi, o si
+disattivano tutti.
+
+Ciò che è stato mostrato e ciò che è stato nascosto sono conservati su
+questo computer, non sulle unità.
+
+### La piccola riga sotto il titolo
+
+Indica le date o il numero di foto. Volendo, può scriverla un modello, per
+ricordare che cosa mostrano le foto: basta attivare **Fai scrivere la
+piccola riga al LLM** nelle impostazioni, in **Ricordi**. All'inizio è
+disattivato, e richiede Ollama. Il modello dei post scrive la riga a partire
+dalle didascalie, mai dalle foto. Un ricordo con meno di tre didascalie
+diverse conserva la sua riga semplice. Passando il mouse su una scheda si
+vede quale modello ha scritto la riga. Come tutto ciò che scrive un modello,
+può essere sbagliata.
+
 ## Sfogliare
 
 ### Il pannello sinistro
 
-Elenca l'unità per cartelle, album, date, luoghi, persone, parole chiave e
-fotocamere. Un clic su **Album** apre la pagina degli album, uno su **Date**
-la Cronologia, uno su **Luoghi** la mappa, e uno su **Parole chiave** la
-nuvola di parole chiave. Un album che ha più cartelle è un albero: l'album,
-poi i suoi anni, mesi e giorni.
+Elenca l'unità per cartelle, album, date, ricordi, luoghi, persone, parole
+chiave e fotocamere. Un clic su **Album** apre la pagina degli album, uno su
+**Date** la Cronologia, uno su **Ricordi** le schede del giorno, uno su
+**Luoghi** la mappa, e uno su **Parole chiave** la nuvola di parole chiave.
+Un album che ha più cartelle è un albero: l'album, poi i suoi anni, mesi e
+giorni.
 
 ### Il campo dell'indirizzo
 
@@ -1052,9 +1109,9 @@ L'IA fa due cose in rangée. Scegli tu quali.
   stessa persona, e vede i sorrisi e gli occhi aperti. Fa parte di rangée:
   non c'è nulla da installare.
 - **Scrivere testi**: guarda una foto e ne scrive la didascalia e le parole
-  chiave. Scrive e traduce anche il testo dei post, e ordina le parole
-  chiave digitate a mano. Un'IA che scrive si chiama LLM. Funziona in
-  Ollama, un programma separato da installare.
+  chiave. Scrive e traduce anche il testo dei post, ordina le parole chiave
+  digitate a mano e può scrivere una riga sui ricordi. Un'IA che scrive si
+  chiama LLM. Funziona in Ollama, un programma separato da installare.
 
 Le impostazioni, in IA, offrono tre scelte:
 
@@ -1545,6 +1602,9 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - **Analisi**: quali caselle sono inizialmente spuntate nella pagina
   Importa; quanto le foto devono somigliarsi per stare insieme; la tabella
   degli obiettivi anamorfici.
+- **Ricordi**: se le vecchie foto ritornano, di quali tipi, e se la campana
+  le segnala; se un modello scrive la loro piccola riga; ciò che è stato
+  nascosto.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
   Pixelfed.
 - **Copie locali**: le tue copie su altri dischi o su un NAS; per ognuna, se

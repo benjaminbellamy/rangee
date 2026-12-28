@@ -14,6 +14,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Importar](#importar)
 - [Las tareas, y salir mientras están en curso](#las-tareas-y-salir-mientras-están-en-curso)
 - [Mensajes](#mensajes)
+- [Recuerdos](#recuerdos)
 - [Explorar](#explorar)
 - [Clasificar las fotos](#clasificar-las-fotos)
 - [Lo que rangée calcula a partir de las fotos](#lo-que-rangée-calcula-a-partir-de-las-fotos)
@@ -645,6 +646,8 @@ nuevo. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
   trabajo o en una copia conectada.
 - **Tareas terminadas**: una tarea que has iniciado ha durado más de un
   minuto, y ha terminado.
+- **Recuerdos**: tus recuerdos del día. Un mensaje al día, que sustituye al
+  del día anterior.
 
 Un clic en un problema abre el Registro; un clic en otro mensaje abre la
 página de la que habla. La cruz quita un mensaje, y **Quitar todos** vacía
@@ -675,15 +678,69 @@ En la configuración, en **General**, eliges qué mensajes quieres, si el
 escritorio los muestra también, y cuándo está atrasada una copia o una copia
 de seguridad: después de 1, 3 o 6 meses.
 
+## Recuerdos
+
+Cada día, rangée hace volver algunas de tus fotos antiguas, hasta cuatro
+recuerdos. Son tarjetas en la página de inicio, y líneas en **Recuerdos** en
+el panel izquierdo. Un clic abre las fotos de un recuerdo, treinta como
+máximo, en una página como las demás: puedes puntuarlas, compartirlas o
+verlas a pantalla completa.
+
+Ninguna IA las elige. rangée se guía por lo que ya sabe: las fechas, los
+lugares, las personas, los álbumes, tus corazones y después su propia
+puntuación. Con un poco de azar, cada día es distinto, pero la elección es
+la misma durante todo el día.
+
+### Lo que vuelve
+
+- **En esta fecha**: fotos hechas alrededor de la misma fecha, hace un año o
+  más. Bastan tres fotos; todos los demás recuerdos necesitan ocho.
+- **Las personas a lo largo de los años**: alguien a quien diste nombre, o
+  dos personas juntas, en al menos dos años distintos.
+- **Viajes y álbumes**: un álbum, o unos días en una misma ciudad, de hace
+  al menos seis meses.
+- **Años y estaciones**: un año o una estación que ha terminado. El año que
+  acaba cuenta desde el 26 de diciembre.
+
+Un recuerdo ya mostrado descansa tres meses, mientras haya otros. Cuando no
+hay nada que mostrar, no hay tarjetas. Los vídeos, las fotos que no dicen
+cuándo se hicieron y las fotos marcadas para la papelera no vuelven nunca.
+De las fotos que se parecen, solo vuelve una.
+
+### Ocultar un recuerdo o a una persona
+
+Algunas fotos es mejor dejarlas en paz. El botón de tres puntos de una
+tarjeta ofrece **No volver a mostrar este recuerdo** y, si se trata de
+alguien, no volver a mostrar a esa persona. Las fotos de una persona oculta
+no vuelven en ningún recuerdo, pero siguen en sus álbumes. La configuración,
+en **Recuerdos**, muestra lo que has ocultado; **Volver a mostrar** lo
+recupera. Allí eliges también qué tipos quieres, o desactivas todos los
+recuerdos.
+
+Lo que se ha mostrado y lo que has ocultado se guardan en este ordenador, no
+en tus unidades.
+
+### La línea pequeña bajo el título
+
+Indica las fechas o el número de fotos. Si lo prefieres, puede escribirla un
+modelo, para recordar lo que muestran las fotos: activa **Que el LLM escriba
+la línea pequeña** en la configuración, en **Recuerdos**. Al principio está
+desactivado, y necesita Ollama. El modelo de las publicaciones escribe la
+línea a partir de los pies de foto, nunca a partir de las fotos. Un recuerdo
+con menos de tres pies de foto distintos conserva su línea sencilla. Pasa el
+ratón por una tarjeta para ver qué modelo escribió su línea. Como todo lo
+que escribe un modelo, puede ser incorrecta.
+
 ## Explorar
 
 ### El panel izquierdo
 
-Muestra la unidad por carpetas, álbumes, fechas, lugares, personas, palabras
-clave y cámaras. Un clic en **Álbumes** abre la página de los álbumes, uno
-en **Fechas** la Cronología, uno en **Lugares** el mapa, y uno en **Palabras
-clave** la nube de palabras clave. Un álbum que tiene varias carpetas es un
-árbol: el álbum, y luego sus años, meses y días.
+Muestra la unidad por carpetas, álbumes, fechas, recuerdos, lugares,
+personas, palabras clave y cámaras. Un clic en **Álbumes** abre la página de
+los álbumes, uno en **Fechas** la Cronología, uno en **Recuerdos** las
+tarjetas del día, uno en **Lugares** el mapa, y uno en **Palabras clave** la
+nube de palabras clave. Un álbum que tiene varias carpetas es un árbol: el
+álbum, y luego sus años, meses y días.
 
 ### El campo de ubicación
 
@@ -1055,9 +1112,10 @@ La IA hace dos cosas en rangée. Tú eliges cuáles.
   fotos de una misma persona, y ve las sonrisas y los ojos abiertos. Forma
   parte de rangée: no hay nada que instalar.
 - **Escribir textos**: mira una foto y escribe su pie de foto y sus palabras
-  clave. También escribe y traduce el texto de tus publicaciones, y ordena
-  las palabras clave que has escrito tú. Una IA que escribe se llama LLM.
-  Funciona en Ollama, un programa aparte que instalas tú.
+  clave. También escribe y traduce el texto de tus publicaciones, ordena las
+  palabras clave que has escrito tú y puede escribir una línea sobre tus
+  recuerdos. Una IA que escribe se llama LLM. Funciona en Ollama, un
+  programa aparte que instalas tú.
 
 La configuración, en IA, ofrece tres opciones:
 
@@ -1545,6 +1603,9 @@ nombre a un lugar o dibujar un mapa.
 - **Análisis**: qué casillas aparecen marcadas de entrada en la página
   Importar; cuánto deben parecerse las fotos para ir juntas; la tabla de
   objetivos anamórficos.
+- **Recuerdos**: si vuelven las fotos antiguas, de qué tipos, y si la
+  campana avisa de ellos; si un modelo escribe su línea pequeña; lo que has
+  ocultado.
 - **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed.
 - **Copias locales**: tus copias en otros discos o en un NAS; de cada una,
   si todos los álbumes van allí de forma predeterminada, su espacio y lo que

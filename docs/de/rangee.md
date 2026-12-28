@@ -14,6 +14,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Importieren](#importieren)
 - [Aufgaben, und Beenden, während sie laufen](#aufgaben-und-beenden-während-sie-laufen)
 - [Mitteilungen](#mitteilungen)
+- [Rückblicke](#rückblicke)
 - [Fotos durchsehen](#fotos-durchsehen)
 - [Fotos sortieren](#fotos-sortieren)
 - [Was rangée aus Fotos berechnet](#was-rangée-aus-fotos-berechnet)
@@ -670,6 +671,8 @@ Klick darauf, oder Strg+M, öffnet die Liste, nach Art geordnet:
   angeschlossenen Kopie sind weniger als 5 % frei.
 - **Erledigte Aufgaben**: Eine Aufgabe, die Sie gestartet haben, hat mehr
   als eine Minute gedauert und ist fertig.
+- **Rückblicke**: Ihre Rückblicke des Tages. Eine Mitteilung pro Tag, die
+  die vom Vortag ersetzt.
 
 Ein Klick auf ein Problem öffnet das Protokoll; ein Klick auf eine andere
 Mitteilung öffnet die Seite, um die es geht. Das Kreuz entfernt eine
@@ -701,15 +704,71 @@ In den Einstellungen, unter **Allgemein**, wählen Sie, welche Mitteilungen
 Sie wollen, ob der Desktop sie auch zeigt, und wann eine Kopie oder eine
 Sicherung überfällig ist: nach 1, 3 oder 6 Monaten.
 
+## Rückblicke
+
+Jeden Tag holt rangée einige Ihrer alten Fotos zurück, bis zu vier
+Rückblicke. Sie erscheinen als Karten auf der Startseite und als Zeilen
+unter **Rückblicke** in der linken Seitenleiste. Ein Klick öffnet die Fotos
+eines Rückblicks, höchstens dreißig, als eine Seite wie jede andere: Sie
+können sie bewerten, teilen oder im Vollbild ansehen.
+
+Keine KI wählt sie aus. rangée richtet sich nach dem, was es schon weiß:
+Datum, Orte, Personen, Alben, Ihre Herzen, dann seine eigene Bewertung. Mit
+etwas Zufall ist jeder Tag anders, aber die Auswahl bleibt den ganzen Tag
+gleich.
+
+### Was zurückkommt
+
+- **Am selben Tag**: Fotos, die um dasselbe Datum entstanden sind, vor einem
+  Jahr oder früher. Drei Fotos genügen; alle anderen Rückblicke brauchen
+  acht.
+- **Personen im Lauf der Jahre**: jemand, den Sie benannt haben, oder zwei
+  Personen zusammen, in mindestens zwei verschiedenen Jahren.
+- **Reisen und Alben**: ein Album oder einige Tage in einer Stadt,
+  mindestens sechs Monate alt.
+- **Jahre und Jahreszeiten**: ein Jahr oder eine Jahreszeit, die vorbei ist.
+  Das endende Jahr zählt ab dem 26. Dezember.
+
+Ein gezeigter Rückblick ruht drei Monate, solange es andere gibt. Gibt es
+nichts zu zeigen, gibt es keine Karte. Videos, Fotos ohne Aufnahmedatum und
+für den Papierkorb markierte Fotos kommen nie zurück. Von Fotos, die sich
+ähneln, kommt nur eines.
+
+### Einen Rückblick oder eine Person ausblenden
+
+Manche Fotos lässt man besser ruhen. Die Schaltfläche mit den drei Punkten
+auf einer Karte bietet **Diesen Rückblick nicht mehr zeigen** an, und bei
+jemandem, diese Person nicht mehr zu zeigen. Die Fotos einer ausgeblendeten
+Person kommen in keinem Rückblick zurück, bleiben aber in ihren Alben. Die
+Einstellungen führen unter **Rückblicke** auf, was Sie ausgeblendet haben;
+**Wieder zeigen** holt es zurück. Dort wählen Sie auch, welche Arten Sie
+wollen, oder schalten alle Rückblicke aus.
+
+Was gezeigt wurde und was Sie ausgeblendet haben, liegt auf diesem Rechner,
+nicht auf Ihren Laufwerken.
+
+### Die kleine Zeile unter dem Titel
+
+Sie nennt die Daten oder die Anzahl der Fotos. Wenn Sie möchten, kann ein
+Modell sie schreiben und sagen, was die Fotos zeigen: Schalten Sie in den
+Einstellungen unter **Rückblicke** **Die kleine Zeile vom LLM schreiben
+lassen** ein. Das ist anfangs ausgeschaltet und braucht Ollama. Das Modell
+für Beiträge schreibt die Zeile anhand der Bildunterschriften, nie anhand
+der Fotos. Ein Rückblick mit weniger als drei verschiedenen
+Bildunterschriften behält seine einfache Zeile. Zeigen Sie mit der Maus auf
+eine Karte, um zu sehen, welches Modell die Zeile geschrieben hat. Wie
+alles, was ein Modell schreibt, kann sie falsch sein.
+
 ## Fotos durchsehen
 
 ### Die linke Seitenleiste
 
-Sie führt das Laufwerk nach Ordnern, Alben, Datum, Orten, Personen,
-Stichwörtern und Kameras auf. Ein Klick auf **Alben** öffnet die Seite der
-Alben, einer auf **Datum** die Zeitleiste, einer auf **Orte** die Karte und
-einer auf **Stichwörter** die Stichwortwolke. Ein Album mit mehreren Ordnern
-ist ein Baum: das Album, dann seine Jahre, Monate und Tage.
+Sie führt das Laufwerk nach Ordnern, Alben, Datum, Rückblicken, Orten,
+Personen, Stichwörtern und Kameras auf. Ein Klick auf **Alben** öffnet die
+Seite der Alben, einer auf **Datum** die Zeitleiste, einer auf
+**Rückblicke** die Karten des Tages, einer auf **Orte** die Karte und einer
+auf **Stichwörter** die Stichwortwolke. Ein Album mit mehreren Ordnern ist
+ein Baum: das Album, dann seine Jahre, Monate und Tage.
 
 ### Das Adressfeld
 
@@ -1097,9 +1156,10 @@ KI tut in rangée zwei Dinge. Sie wählen, welche sie tun darf.
   ist Teil von rangée: Es ist nichts zu installieren.
 - **Texte schreiben**: Sie sieht ein Foto an und schreibt seine
   Bildunterschrift und seine Stichwörter. Sie schreibt und übersetzt auch
-  den Text Ihrer Beiträge und ordnet die Stichwörter, die Sie eingegeben
-  haben. Eine KI, die schreibt, heißt LLM. Sie läuft in Ollama, einem
-  eigenen Programm, das Sie installieren.
+  den Text Ihrer Beiträge, ordnet die Stichwörter, die Sie eingegeben haben,
+  und kann eine Zeile zu Ihren Rückblicken schreiben. Eine KI, die schreibt,
+  heißt LLM. Sie läuft in Ollama, einem eigenen Programm, das Sie
+  installieren.
 
 Die Einstellungen bieten unter KI drei Möglichkeiten:
 
@@ -1602,6 +1662,9 @@ zeichnen.
 - **Analyse**: welche Felder auf der Seite Importieren von Anfang an
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
   die Tabelle der anamorphotischen Objektive.
+- **Rückblicke**: ob alte Fotos zurückkommen, welche Arten, und ob die
+  Glocke sie meldet; ob ein Modell ihre kleine Zeile schreibt; was Sie
+  ausgeblendet haben.
 - **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
 - **Lokale Kopien**: Ihre Kopien auf anderen Laufwerken oder einem NAS; für
   jede, ob standardmäßig alle Alben dorthin gehen, ihr Platz und was die

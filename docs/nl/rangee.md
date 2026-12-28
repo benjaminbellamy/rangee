@@ -14,6 +14,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Importeren](#importeren)
 - [Taken, en afsluiten terwijl ze lopen](#taken-en-afsluiten-terwijl-ze-lopen)
 - [Berichten](#berichten)
+- [Terugblikken](#terugblikken)
 - [Bladeren](#bladeren)
 - [Foto’s sorteren](#fotos-sorteren)
 - [Wat rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent)
@@ -654,6 +655,8 @@ Ctrl+M, opent de lijst, gegroepeerd naar soort:
   een aangesloten kopie.
 - **Voltooide taken**: een taak die u hebt gestart duurde langer dan een
   minuut, en is klaar.
+- **Terugblikken**: uw terugblikken van vandaag. Eén bericht per dag, dat
+  dat van de vorige dag vervangt.
 
 Een klik op een probleem opent het Logboek; een klik op een ander bericht
 opent de pagina waar het over gaat. Het kruisje verwijdert één bericht, en
@@ -684,15 +687,69 @@ In de instellingen, onder **Algemeen**, kiest u welke berichten u wilt, of
 het bureaublad ze ook toont, en wanneer een kopie of een back-up te laat is:
 na 1, 3 of 6 maanden.
 
+## Terugblikken
+
+Elke dag haalt rangée enkele van uw oude foto’s terug, tot vier
+terugblikken. Het zijn kaarten op de startpagina, en regels onder
+**Terugblikken** in het linkerpaneel. Een klik opent de foto’s van een
+terugblik, hoogstens dertig, op een pagina zoals elke andere: u kunt ze
+waarderen, delen of op volledig scherm bekijken.
+
+Geen AI kiest ze. rangée gaat af op wat het al weet: datums, plaatsen,
+personen, albums, uw hartjes, en dan zijn eigen waardering. Met een beetje
+toeval is elke dag anders, maar de keuze blijft de hele dag dezelfde.
+
+### Wat terugkomt
+
+- **Op deze dag**: foto’s van rond dezelfde datum, een jaar geleden of
+  langer. Drie foto’s zijn genoeg; voor alle andere terugblikken zijn er
+  acht nodig.
+- **Personen door de jaren heen**: iemand die u een naam gaf, of twee
+  personen samen, in minstens twee verschillende jaren.
+- **Reizen en albums**: een album, of enkele dagen in één stad, minstens zes
+  maanden oud.
+- **Jaren en seizoenen**: een jaar of een seizoen dat voorbij is. Het jaar
+  dat eindigt telt mee vanaf 26 december.
+
+Een terugblik die getoond is, rust drie maanden, zolang er andere zijn. Is
+er niets te tonen, dan is er geen kaart. Video’s, foto’s die niet zeggen
+wanneer ze zijn gemaakt en foto’s die voor de prullenbak zijn gemarkeerd,
+komen nooit terug. Van foto’s die op elkaar lijken komt er maar één.
+
+### Een terugblik of een persoon verbergen
+
+Sommige foto’s kunt u beter laten rusten. De knop met drie puntjes op een
+kaart biedt **Deze terugblik niet meer tonen** aan, en bij iemand ook om die
+persoon niet meer te tonen. Foto’s van een verborgen persoon komen in geen
+enkele terugblik terug, maar blijven in hun albums. De instellingen tonen
+onder **Terugblikken** wat u hebt verborgen; **Weer tonen** haalt het terug.
+Daar kiest u ook welke soorten u wilt, of zet u alle terugblikken uit.
+
+Wat getoond is en wat u hebt verborgen, wordt op deze computer bewaard, niet
+op uw schijven.
+
+### De kleine regel onder de titel
+
+Die noemt de datums of het aantal foto’s. Als u wilt, kan een model hem
+schrijven, om te vertellen wat de foto’s laten zien: zet **De kleine regel
+door de LLM laten schrijven** aan in de instellingen, onder
+**Terugblikken**. Het staat eerst uit, en Ollama is ervoor nodig. Het model
+voor berichten schrijft de regel op basis van de bijschriften, nooit op
+basis van de foto’s. Een terugblik met minder dan drie verschillende
+bijschriften houdt zijn gewone regel. Wijs een kaart aan om te zien welk
+model de regel schreef. Zoals alles wat een model schrijft, kan hij fout
+zijn.
+
 ## Bladeren
 
 ### Het linkerpaneel
 
-Het toont de schijf per map, album, datum, plaats, persoon, trefwoord en
-camera. Een klik op **Albums** opent de pagina van de albums, een op
-**Datums** de Tijdlijn, een op **Plaatsen** de landkaart, en een op
-**Trefwoorden** de trefwoordenwolk. Een album met meerdere mappen is een
-boom: het album, dan de jaren, maanden en dagen ervan.
+Het toont de schijf per map, album, datum, terugblik, plaats, persoon,
+trefwoord en camera. Een klik op **Albums** opent de pagina van de albums,
+een op **Datums** de Tijdlijn, een op **Terugblikken** de kaarten van
+vandaag, een op **Plaatsen** de landkaart, en een op **Trefwoorden** de
+trefwoordenwolk. Een album met meerdere mappen is een boom: het album, dan
+de jaren, maanden en dagen ervan.
 
 ### Het locatieveld
 
@@ -1072,9 +1129,10 @@ AI doet twee dingen in rangée. U kiest welke.
   foto’s van dezelfde persoon, en ziet een glimlach en open ogen. Dit hoort
   bij rangée: er is niets te installeren.
 - **Teksten schrijven**: ze bekijkt een foto en schrijft het bijschrift en
-  de trefwoorden. Ze schrijft en vertaalt ook de tekst van uw berichten, en
-  sorteert de trefwoorden die u hebt getypt. Een AI die schrijft heet een
-  LLM. Ze draait in Ollama, een apart programma dat u installeert.
+  de trefwoorden. Ze schrijft en vertaalt ook de tekst van uw berichten,
+  sorteert de trefwoorden die u hebt getypt en kan een regel over uw
+  terugblikken schrijven. Een AI die schrijft heet een LLM. Ze draait in
+  Ollama, een apart programma dat u installeert.
 
 De instellingen bieden onder AI drie keuzes:
 
@@ -1562,6 +1620,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - **Analyse**: welke vakjes bij het begin zijn aangevinkt op de pagina
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
   horen; de tabel met anamorfe objectieven.
+- **Terugblikken**: of oude foto’s terugkomen, welke soorten, en of de bel
+  ze meldt; of een model de kleine regel schrijft; wat u hebt verborgen.
 - **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
 - **Lokale kopieën**: uw kopieën op andere schijven of een NAS; voor elke of
   alle albums er standaard heen gaan, de ruimte en wat de volgende

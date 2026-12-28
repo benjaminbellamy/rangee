@@ -117,6 +117,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Verifies the drive and reports on its health.
 - Tells you, behind a bell, what went wrong, which copies and backups are
   late, which drives are nearly full, and which long tasks are done.
+- Brings back a few old photos each day: a year ago, someone over the years,
+  a trip, a season. No AI picks them, and you can hide a memory or a person.
 - Tells on its home page how many photos all your drives hold, whether they
   follow the 3-2-1 rule, and how much room is left.
 
@@ -128,9 +130,6 @@ already shown at its place, greyed and marked "later".
 
 What is planned and not built yet, roughly in this order:
 
-- **Memories**: old photos brought back, such as "a year ago" or "2026 in
-  pictures", picked from what rangée already knows of them. With them, albums
-  on the home page that fill themselves.
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.

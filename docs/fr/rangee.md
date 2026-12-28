@@ -15,6 +15,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Les tâches, et quitter pendant qu’elles
   tournent](#les-tâches-et-quitter-pendant-quelles-tournent)
 - [Messages](#messages)
+- [Souvenirs](#souvenirs)
 - [Parcourir](#parcourir)
 - [Trier les photos](#trier-les-photos)
 - [Ce que rangée calcule à partir des
@@ -660,6 +661,8 @@ dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
   de travail ou sur une copie branchée.
 - **Tâches terminées** : une tâche que vous avez lancée a pris plus d’une
   minute, et elle est finie.
+- **Souvenirs** : vos souvenirs du jour. Un message par jour, qui prend la
+  place de celui de la veille.
 
 Un clic sur un problème ouvre le Journal ; un clic sur un autre message
 ouvre la page dont il parle. La croix retire un message, et **Tout retirer**
@@ -691,15 +694,71 @@ Dans les paramètres, sous **Général**, vous choisissez quels messages vous
 voulez, si le bureau les montre aussi, et quand une copie ou une sauvegarde
 est en retard : après 1, 3 ou 6 mois.
 
+## Souvenirs
+
+Chaque jour, rangée fait revenir quelques-unes de vos anciennes photos,
+jusqu’à quatre souvenirs. Ce sont des cartes sur la page d’accueil, et des
+lignes sous **Souvenirs** dans le panneau de gauche. Un clic ouvre les
+photos d’un souvenir, trente au plus, dans une page comme les autres : vous
+pouvez les noter, les partager ou les voir en plein écran.
+
+Aucune IA ne les choisit. rangée se fie à ce qu’il sait déjà : les dates,
+les lieux, les personnes, les albums, vos cœurs, puis sa propre note. Avec
+un peu de hasard, chaque jour est différent, mais le choix reste le même
+toute la journée.
+
+### Ce qui revient
+
+- **À la même date** : des photos prises vers la même date, il y a un an ou
+  plus. Trois photos suffisent ; il en faut huit pour tous les autres
+  souvenirs.
+- **Les personnes au fil des années** : une personne que vous avez nommée,
+  ou deux ensemble, sur au moins deux années différentes.
+- **Voyages et albums** : un album, ou quelques jours dans une même ville,
+  vieux d’au moins six mois.
+- **Années et saisons** : une année ou une saison terminée. L’année qui
+  s’achève compte à partir du 26 décembre.
+
+Un souvenir déjà montré se repose trois mois, tant qu’il y en a d’autres.
+Quand il n’y a rien à montrer, il n’y a pas de carte. Les vidéos, les photos
+qui ne disent pas quand elles ont été prises et les photos marquées pour la
+corbeille ne reviennent jamais. Parmi des photos qui se ressemblent, une
+seule revient.
+
+### Cacher un souvenir ou une personne
+
+Il vaut mieux laisser certaines photos en paix. Le bouton à trois points
+d’une carte propose **Ne plus montrer ce souvenir** et, pour une personne,
+de ne plus la montrer. Les photos d’une personne cachée ne reviennent dans
+aucun souvenir, mais elles restent dans leurs albums. Les paramètres, sous
+**Souvenirs**, listent ce que vous avez caché ; **Montrer à nouveau** le
+fait revenir. Vous y choisissez aussi quelles sortes de souvenirs vous
+voulez, ou vous les désactivez tous.
+
+Ce qui a été montré et ce que vous avez caché sont gardés sur cet
+ordinateur, pas sur vos disques.
+
+### La petite ligne sous le titre
+
+Elle donne les dates ou le nombre de photos. Si vous préférez, un modèle
+peut l’écrire, pour rappeler ce que montrent les photos : activez **Faire
+écrire la petite ligne par le LLM** dans les paramètres, sous **Souvenirs**.
+C’est désactivé au départ, et il faut Ollama. Le modèle des publications
+écrit la ligne d’après les légendes, jamais d’après les photos. Un souvenir
+qui a moins de trois légendes différentes garde sa ligne simple. Passez la
+souris sur une carte pour voir quel modèle a écrit sa ligne. Comme tout ce
+qu’écrit un modèle, elle peut être fausse.
+
 ## Parcourir
 
 ### Le panneau de gauche
 
-Il liste le disque par dossiers, albums, dates, lieux, personnes, mots-clés
-et appareils. Un clic sur **Albums** ouvre la page des albums, un clic sur
-**Dates** la Chronologie, un clic sur **Lieux** la carte, et un clic sur
-**Mots-clés** le nuage de mots-clés. Un album qui a plusieurs dossiers est
-un arbre : l’album, puis ses années, ses mois et ses jours.
+Il liste le disque par dossiers, albums, dates, souvenirs, lieux, personnes,
+mots-clés et appareils. Un clic sur **Albums** ouvre la page des albums, un
+clic sur **Dates** la Chronologie, un clic sur **Souvenirs** les cartes du
+jour, un clic sur **Lieux** la carte, et un clic sur **Mots-clés** le nuage
+de mots-clés. Un album qui a plusieurs dossiers est un arbre : l’album, puis
+ses années, ses mois et ses jours.
 
 ### Le champ d’emplacement
 
@@ -1081,9 +1140,10 @@ L’IA fait deux choses dans rangée. Vous choisissez lesquelles.
   regroupe les photos d’une même personne, et voit les sourires et les yeux
   ouverts. Cela fait partie de rangée : il n’y a rien à installer.
 - **Écrire des textes** : elle regarde une photo et écrit sa légende et ses
-  mots-clés. Elle écrit et traduit aussi le texte de vos publications, et
-  range les mots-clés que vous avez tapés. Une IA qui écrit s’appelle un
-  LLM. Elle tourne dans Ollama, un programme à part que vous installez.
+  mots-clés. Elle écrit et traduit aussi le texte de vos publications, range
+  les mots-clés que vous avez tapés, et peut écrire une ligne sur vos
+  souvenirs. Une IA qui écrit s’appelle un LLM. Elle tourne dans Ollama, un
+  programme à part que vous installez.
 
 Les paramètres, sous IA, offrent trois choix :
 
@@ -1577,6 +1637,9 @@ pour nommer un lieu ou dessiner une carte.
 - **Analyse** : quelles cases sont cochées au départ sur la page Importer ;
   à quel point les photos doivent se ressembler pour aller ensemble ; le
   tableau des objectifs anamorphiques.
+- **Souvenirs** : si d’anciennes photos reviennent, de quelles sortes, et si
+  la cloche les annonce ; si un modèle écrit leur petite ligne ; ce que vous
+  avez caché.
 - **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
 - **Copies locales** : vos copies sur d’autres disques ou un NAS ; pour
   chacune, si tous les albums y vont par défaut, sa place et ce que fera la

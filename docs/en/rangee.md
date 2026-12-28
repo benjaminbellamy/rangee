@@ -14,6 +14,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Importing](#importing)
 - [Tasks, and quitting while they run](#tasks-and-quitting-while-they-run)
 - [Messages](#messages)
+- [Memories](#memories)
 - [Browsing](#browsing)
 - [Sorting photos](#sorting-photos)
 - [What rangée works out of photos](#what-rangée-works-out-of-photos)
@@ -606,6 +607,8 @@ it, or Ctrl+M, opens the list, grouped by nature:
   connected copy.
 - **Finished tasks**: a task you started took more than a minute, and is
   done.
+- **Memories**: your memories of the day. One message a day, which takes the
+  place of the one of the day before.
 
 A click on a problem opens the Log; a click on another message opens the
 page it is about. The cross removes one message, and **Remove all** empties
@@ -634,15 +637,65 @@ In the settings, under **General**, you choose which messages you want,
 whether the desktop shows them too, and when a copy or a backup is late:
 after 1, 3 or 6 months.
 
+## Memories
+
+Each day, rangée brings back a few of your old photos, up to four memories.
+They are cards on the home page, and lines under **Memories** in the left
+panel. A click opens the photos of a memory, thirty at most, as a page like
+any other: you can rate them, share them or see them full screen.
+
+No AI picks them. rangée goes by what it already knows: dates, places,
+people, albums, your hearts, then its own rating. With a bit of chance, each
+day is different, but the choice stays the same all day long.
+
+### What comes back
+
+- **On this day**: photos taken around the same date, one year ago or more.
+  Three photos are enough; all other memories need eight.
+- **People over the years**: someone you named, or two people together, in
+  at least two different years.
+- **Trips and albums**: an album, or a few days in one city, at least six
+  months old.
+- **Years and seasons**: a year or a season that is over. The year that ends
+  counts from 26 December.
+
+A memory that was shown rests for three months, while there are others. When
+there is nothing to show, there is no card. Videos, photos that do not say
+when they were taken and photos marked for the trash never come back. Of
+photos that look alike, only one does.
+
+### Hiding a memory or a person
+
+Some photos are better left alone. The button with three dots on a card
+offers **Do not show this memory again**, and, for someone, not to show that
+person again. The photos of a hidden person come back in no memory at all,
+but they stay in their albums. The settings, under **Memories**, list what
+you hid; **Show again** brings it back. There you also choose which kinds
+you want, or turn all memories off.
+
+What was shown and what you hid are kept on this computer, not on your
+drives.
+
+### The small line under the title
+
+It tells the dates or the number of photos. If you prefer, a model can write
+it, to recall what the photos show: turn on **Have the LLM write the small
+line** in the settings, under **Memories**. It is off at first, and needs
+Ollama. The model for posts writes the line from the captions, never from
+the photos. A memory with fewer than three different captions keeps its
+plain line. Point at a card to see which model wrote its line. Like all that
+a model writes, it can be wrong.
+
 ## Browsing
 
 ### The left panel
 
-It lists the drive by folders, albums, dates, places, people, keywords and
-cameras. A click on **Albums** opens the page of the albums, one on
-**Dates** the Timeline, one on **Places** the map, and one on **Keywords**
-the keyword cloud. An album that has several folders is a tree: the album,
-then its years, months and days.
+It lists the drive by folders, albums, dates, memories, places, people,
+keywords and cameras. A click on **Albums** opens the page of the albums,
+one on **Dates** the Timeline, one on **Memories** the cards of the day, one
+on **Places** the map, and one on **Keywords** the keyword cloud. An album
+that has several folders is a tree: the album, then its years, months and
+days.
 
 ### The location field
 
@@ -988,9 +1041,10 @@ AI does two things in rangée. You choose which ones it may do.
   photos of the same person, and sees smiles and open eyes. This is part of
   rangée: there is nothing to install.
 - **Writing texts**: it looks at a photo and writes its caption and
-  keywords. It also writes and translates the text of your posts, and sorts
-  the keywords you typed. An AI that writes is called an LLM. It runs in
-  Ollama, a separate program that you install.
+  keywords. It also writes and translates the text of your posts, sorts the
+  keywords you typed, and can write a line about your memories. An AI that
+  writes is called an LLM. It runs in Ollama, a separate program that you
+  install.
 
 The settings, under AI, offer three choices:
 
@@ -1451,6 +1505,8 @@ map.
   many minutes.
 - **Analysis**: which boxes start ticked on the Import page; how alike
   photos must be to go together; the table of anamorphic lenses.
+- **Memories**: whether old photos come back, which kinds, and whether the
+  bell tells of them; whether a model writes their small line; what you hid.
 - **Sharing**: the address of Immich and its key; your Pixelfed account.
 - **Local copies**: your copies on other disks or a NAS; for each, whether
   all the albums go there by default, its room and what the next sync does.

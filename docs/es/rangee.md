@@ -694,10 +694,18 @@ lugares, las personas, los álbumes, tus corazones y después su propia
 puntuación. Con un poco de azar, cada día es distinto, pero la elección es
 la misma durante todo el día.
 
+Solo vuelven las mejores fotos: las que tienen cuatro o cinco corazones, o
+aquellas a las que rangée dio cuatro o cinco destellos cuando no diste
+ningún corazón. Con tres corazones, una foto necesita también cuatro
+destellos, si se ha analizado. Cuando un álbum no se ha analizado, rangée no
+puede saber cuáles son sus mejores fotos y elige al azar: analízalo para
+tener mejores recuerdos.
+
 ### Lo que vuelve
 
 - **En esta fecha**: fotos hechas alrededor de la misma fecha, hace un año o
-  más. Bastan tres fotos; todos los demás recuerdos necesitan ocho.
+  más. Bastan tres fotos; todos los demás recuerdos necesitan un álbum, un
+  lugar o una época con ocho.
 - **Las personas a lo largo de los años**: alguien a quien diste nombre, o
   dos personas juntas, en al menos dos años distintos.
 - **Viajes y álbumes**: un álbum, o unos días en una misma ciudad, de hace
@@ -708,7 +716,9 @@ la misma durante todo el día.
 Un recuerdo ya mostrado descansa tres meses, mientras haya otros. Cuando no
 hay nada que mostrar, no hay tarjetas. Los vídeos, las fotos que no dicen
 cuándo se hicieron y las fotos marcadas para la papelera no vuelven nunca.
-De las fotos que se parecen, solo vuelve una.
+Un recuerdo nunca contiene dos fotos que muestran casi lo mismo, ni dos
+hechas en menos de un minuto: es mejor que sea corto. Si quedan menos de
+tres fotos, no hay recuerdo.
 
 ### Ocultar un recuerdo o a una persona
 

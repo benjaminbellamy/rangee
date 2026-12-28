@@ -710,11 +710,18 @@ les lieux, les personnes, les albums, vos cœurs, puis sa propre note. Avec
 un peu de hasard, chaque jour est différent, mais le choix reste le même
 toute la journée.
 
+Seules les meilleures photos reviennent : celles qui ont quatre ou cinq
+cœurs, ou celles à qui rangée a donné quatre ou cinq étincelles quand vous
+n’avez donné aucun cœur. Avec trois cœurs, il faut aussi quatre étincelles,
+si la photo a été analysée. Quand un album n’a pas été analysé, rangée ne
+peut pas en connaître les meilleures photos et choisit au hasard :
+analysez-le pour de meilleurs souvenirs.
+
 ### Ce qui revient
 
 - **À la même date** : des photos prises vers la même date, il y a un an ou
-  plus. Trois photos suffisent ; il en faut huit pour tous les autres
-  souvenirs.
+  plus. Trois photos suffisent ; pour tous les autres souvenirs, l’album, le
+  lieu ou la période doit en compter huit.
 - **Les personnes au fil des années** : une personne que vous avez nommée,
   ou deux ensemble, sur au moins deux années différentes.
 - **Voyages et albums** : un album, ou quelques jours dans une même ville,
@@ -725,8 +732,10 @@ toute la journée.
 Un souvenir déjà montré se repose trois mois, tant qu’il y en a d’autres.
 Quand il n’y a rien à montrer, il n’y a pas de carte. Les vidéos, les photos
 qui ne disent pas quand elles ont été prises et les photos marquées pour la
-corbeille ne reviennent jamais. Parmi des photos qui se ressemblent, une
-seule revient.
+corbeille ne reviennent jamais. Un souvenir ne contient jamais deux photos
+qui montrent presque la même chose, ni deux photos prises en moins d’une
+minute : il vaut mieux qu’il soit court. S’il reste moins de trois photos,
+il n’y a pas de souvenir.
 
 ### Cacher un souvenir ou une personne
 

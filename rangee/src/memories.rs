@@ -17,7 +17,7 @@ use gtk::{gdk, gio, glib};
 use rangee_core::describe::Describer;
 use rangee_core::library_db::Library;
 use rangee_core::memories::{
-    Kind, Memory, Photo, Refused, Subject, memories_of, memories_of_the_day, memory_of,
+    Alike, Eye, Kind, Memory, Photo, Refused, Subject, memories_of, memories_of_the_day, memory_of,
     photos_to_remember,
 };
 use rangee_core::thumbs::{ThumbStore, make_thumbnail};
@@ -235,20 +235,21 @@ fn of_the_day(
     shown: &mut Shown,
     refused: &Refused,
     today: NaiveDate,
-) -> Vec<Memory> {
+    eye: &mut impl Alike,
+) -> rangee_core::Result<Vec<Memory>> {
     if shown.day == Some(today) {
         let mut row = shown.row.clone();
         row.retain(|subject| !refused.holds(subject));
-        let still = memories_of(photos, &row);
+        let still = memories_of(photos, &row, eye)?;
         if !still.is_empty() {
-            return still;
+            return Ok(still);
         }
     }
-    let memories = memories_of_the_day(photos, &shown.when, refused, today, MOST);
+    let memories = memories_of_the_day(photos, &shown.when, refused, today, MOST, eye)?;
     if !memories.is_empty() {
         shown.note(&memories, today);
     }
-    memories
+    Ok(memories)
 }
 
 /// The small picture of a photo: the one its folder keeps, else made now.
@@ -299,7 +300,15 @@ pub fn remember(
     } else {
         let photos = photos_to_remember(&library, &choices.language, choices.difference)
             .map_err(|error| error.to_string())?;
-        of_the_day(&refused.leave(photos), &mut shown, &refused, today)
+        let mut eye = Eye::new(&library);
+        of_the_day(
+            &refused.leave(photos),
+            &mut shown,
+            &refused,
+            today,
+            &mut eye,
+        )
+        .map_err(|error| error.to_string())?
     };
     let value = shown.to_value();
     if shown != Shown::default() && libraries.get(&identity) != Some(&value) {
@@ -432,7 +441,8 @@ pub fn recall(
         subjects: hidden,
         ..Refused::default()
     };
-    Ok(memory_of(&refused.leave(photos), subject))
+    let mut eye = Eye::new(&library);
+    memory_of(&refused.leave(photos), subject, &mut eye).map_err(|error| error.to_string())
 }
 
 /// What a memory is called. `south` is whether its photos were taken where
@@ -743,6 +753,15 @@ impl MemoriesPage {
 mod tests {
     use super::*;
 
+    /// Finds no photo like another.
+    struct Blind;
+
+    impl Alike for Blind {
+        fn alike(&mut self, _: &Photo, _: &Photo) -> rangee_core::Result<bool> {
+            Ok(false)
+        }
+    }
+
     fn day(text: &str) -> NaiveDate {
         text.parse().unwrap()
     }
@@ -800,7 +819,8 @@ mod tests {
                 south: false,
             }));
         }
-        let subjects = |memories: Vec<Memory>| -> Vec<Subject> {
+        let of = |shown: &mut Shown, refused: &Refused| -> Vec<Subject> {
+            let memories = of_the_day(&photos, shown, refused, today, &mut Blind).unwrap();
             memories.into_iter().map(|memory| memory.subject).collect()
         };
         let mut shown = Shown::default();
@@ -809,23 +829,14 @@ mod tests {
             kinds: vec![Kind::Period],
             ..Refused::default()
         };
-        let first = subjects(of_the_day(&photos, &mut shown, &refused, today));
+        let first = of(&mut shown, &refused);
         assert_eq!(first.len(), 3);
-        assert_eq!(
-            subjects(of_the_day(&photos, &mut shown, &refused, today)),
-            first
-        );
+        assert_eq!(of(&mut shown, &refused), first);
         refused.subjects.push(first[0].clone());
-        assert_eq!(
-            subjects(of_the_day(&photos, &mut shown, &refused, today)),
-            first[1..]
-        );
+        assert_eq!(of(&mut shown, &refused), first[1..]);
         // Brought back the same day, it is there again.
         refused.subjects.clear();
-        assert_eq!(
-            subjects(of_the_day(&photos, &mut shown, &refused, today)),
-            first
-        );
+        assert_eq!(of(&mut shown, &refused), first);
     }
 
     #[test]

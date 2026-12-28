@@ -6,17 +6,29 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use chrono::{Datelike, Months, NaiveDate, TimeDelta};
+use chrono::{Datelike, Months, NaiveDate, NaiveDateTime, TimeDelta};
 
 use crate::Result;
+use crate::alike::{SAME_SERIES, Sketch, likeness, look_alike};
 use crate::film::is_film;
 use crate::library_db::{AlbumTarget, Library, PhotoRow};
 
 /// How many photos a memory holds at most.
-const MOST_PHOTOS: usize = 30;
+const MOST_PHOTOS: usize = 15;
 /// A day long ago is told of with fewer photos than the rest.
 const LEAST_PHOTOS_OF_A_DAY: usize = 3;
 const LEAST_PHOTOS: usize = 8;
+/// The fewest a memory shows, once only the good ones are left, and one of
+/// those that look alike.
+const LEAST_SHOWN: usize = 3;
+/// What makes a photo a good one: that many hearts, or that many sparkles
+/// when the user said nothing of it. One heart less needs both.
+const GOOD_HEARTS: u8 = 4;
+const GOOD_SPARKLES: u8 = 4;
+/// How much two photos of a memory may differ and still look alike, in
+/// percent: more than in an album, where nothing is to be hidden by mistake.
+/// Found by eye, on portraits of the same person in the same chair.
+const MUCH_ALIKE: u32 = 55;
 /// How far from today's date a photo of a past year may be, in days.
 const AROUND: i64 = 3;
 /// An album, or some days at one place, is no memory before that.
@@ -256,17 +268,74 @@ impl Photo {
             .is_some_and(|(of, name)| of == country && name == city)
     }
 
+    /// Whether it is one of the best; `None` when nothing is known of it.
+    fn is_good(&self) -> Option<bool> {
+        let sparkles = self.sparkles.map(|sparkles| sparkles >= GOOD_SPARKLES);
+        match self.hearts {
+            0 => sparkles,
+            GOOD_HEARTS.. => Some(true),
+            hearts => Some(hearts + 1 == GOOD_HEARTS && sparkles.unwrap_or(true)),
+        }
+    }
+
     /// How much it deserves to be seen again: what the user said of it
     /// first, then what rangée did, then chance.
     fn worth(&self, seed: &str) -> f64 {
-        let said = match (self.hearts, self.sparkles) {
-            (0, Some(sparkles)) => f64::from(sparkles),
-            // Nothing is known of it: neither good nor bad.
-            (0, None) => 2.5,
-            (hearts, _) => 6.0 + 2.0 * f64::from(hearts),
-        };
+        // More than all the sparkles together.
+        const HEART: f64 = 6.0;
+        // Not measured is neither good nor bad.
+        let said = HEART * f64::from(self.hearts) + self.sparkles.map_or(2.5, f64::from);
         let drawn = chance(&[seed, &self.album, &self.stem]);
         said + drawn as f64 / u64::MAX as f64
+    }
+}
+
+/// Tells the photos that show nearly the same thing, whenever they were
+/// taken, by their small pictures.
+pub struct Eye<'a> {
+    library: &'a Library,
+    /// Looked at already: each is compared with many others.
+    sketches: HashMap<(String, String), Option<Sketch>>,
+}
+
+impl<'a> Eye<'a> {
+    pub fn new(library: &'a Library) -> Eye<'a> {
+        Eye {
+            library,
+            sketches: HashMap::new(),
+        }
+    }
+
+    fn look_at(&mut self, photo: &Photo) -> Result<(String, String)> {
+        let key = (photo.album.clone(), photo.stem.clone());
+        if !self.sketches.contains_key(&key) {
+            let sketch = self.library.sketch(&photo.album, &photo.stem)?;
+            self.sketches.insert(key.clone(), sketch);
+        }
+        Ok(key)
+    }
+}
+
+/// Whether two photos show nearly the same thing.
+pub trait Alike {
+    fn alike(&mut self, one: &Photo, other: &Photo) -> Result<bool>;
+}
+
+impl Alike for Eye<'_> {
+    /// Those of one minute are, whatever they show. A photo without a small
+    /// picture is like no other.
+    fn alike(&mut self, one: &Photo, other: &Photo) -> Result<bool> {
+        let at = |photo: &Photo| photo.taken_at.parse::<NaiveDateTime>().ok();
+        if let (Some(one), Some(other)) = (at(one), at(other))
+            && (one - other).num_seconds().abs() < SAME_SERIES
+        {
+            return Ok(true);
+        }
+        let (one, other) = (self.look_at(one)?, self.look_at(other)?);
+        Ok(match (&self.sketches[&one], &self.sketches[&other]) {
+            (Some(one), Some(other)) => look_alike(likeness(one, other), MUCH_ALIKE),
+            _ => false,
+        })
     }
 }
 
@@ -415,39 +484,57 @@ pub fn photos_of(library: &Library, memory: &Memory) -> Result<Vec<PhotoRow>> {
 }
 
 /// The memory of a subject, or `None` when too few photos are left for it.
-pub fn memory_of(photos: &[Photo], subject: &Subject) -> Option<Memory> {
-    beside(photos, subject, &[])
+pub fn memory_of(
+    photos: &[Photo],
+    subject: &Subject,
+    eye: &mut impl Alike,
+) -> Result<Option<Memory>> {
+    beside(photos, subject, &[], eye)
 }
 
 /// The memories of these subjects, to be shown side by side.
-pub fn memories_of(photos: &[Photo], subjects: &[Subject]) -> Vec<Memory> {
+pub fn memories_of(
+    photos: &[Photo],
+    subjects: &[Subject],
+    eye: &mut impl Alike,
+) -> Result<Vec<Memory>> {
     let mut memories = Vec::new();
     for subject in subjects {
-        memories.extend(beside(photos, subject, &memories));
+        memories.extend(beside(photos, subject, &memories, eye)?);
     }
-    memories
+    Ok(memories)
 }
 
 /// The memory of a subject, that another photo stands for than those of
-/// `others` when it can.
-fn beside(photos: &[Photo], subject: &Subject, others: &[Memory]) -> Option<Memory> {
+/// `others` when it can: its best photos only, and no two that look alike.
+fn beside(
+    photos: &[Photo],
+    subject: &Subject,
+    others: &[Memory],
+    eye: &mut impl Alike,
+) -> Result<Option<Memory>> {
     let seed = subject.to_line();
     let mut parts: BTreeMap<i32, Vec<(f64, &Photo)>> = BTreeMap::new();
     let mut south = 0_usize;
-    let mut held = 0;
-    for photo in photos.iter().filter(|photo| subject.holds(photo)) {
-        held += 1;
+    let held: Vec<&Photo> = photos.iter().filter(|photo| subject.holds(photo)).collect();
+    if held.len() < subject.least_photos() {
+        return Ok(None);
+    }
+    let good = held.iter().filter(|photo| photo.is_good() == Some(true));
+    // Too few are known to be good: those nobody judged may be as well.
+    let with_unknown = good.count() < LEAST_SHOWN;
+    for photo in &held {
         south += usize::from(photo.south);
+        if !photo.is_good().unwrap_or(with_unknown) {
+            continue;
+        }
         parts
             .entry(subject.part_of(photo))
             .or_default()
             .push((photo.worth(&seed), photo));
     }
-    if held < subject.least_photos() {
-        return None;
-    }
     // The best of each part, then the second of each, and so on.
-    let mut turns: Vec<(usize, f64, &Photo)> = Vec::with_capacity(held);
+    let mut turns: Vec<(usize, f64, &Photo)> = Vec::new();
     for part in parts.values_mut() {
         part.sort_by(|a, b| b.0.total_cmp(&a.0));
         turns.extend(
@@ -457,7 +544,23 @@ fn beside(photos: &[Photo], subject: &Subject, others: &[Memory]) -> Option<Memo
         );
     }
     turns.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)));
-    turns.truncate(MOST_PHOTOS);
+    let mut shown: Vec<(usize, f64, &Photo)> = Vec::new();
+    for turn in turns {
+        if shown.len() == MOST_PHOTOS {
+            break;
+        }
+        let mut seen = false;
+        for (.., photo) in &shown {
+            seen = seen || eye.alike(photo, turn.2)?;
+        }
+        if !seen {
+            shown.push(turn);
+        }
+    }
+    if shown.len() < LEAST_SHOWN {
+        return Ok(None);
+    }
+    let mut turns = shown;
     turns.sort_by(|a, b| (&a.2.taken_at, &a.2.stem).cmp(&(&b.2.taken_at, &b.2.stem)));
     let is_new = |photo: &Photo| {
         others.iter().all(|other| {
@@ -468,18 +571,21 @@ fn beside(photos: &[Photo], subject: &Subject, others: &[Memory]) -> Option<Memo
     let cover = (0..turns.len()).max_by(|a, b| {
         let ((_, a, one), (_, b, other)) = (&turns[*a], &turns[*b]);
         (is_new(one).cmp(&is_new(other))).then(a.total_cmp(b))
-    })?;
-    Some(Memory {
+    });
+    let (Some(cover), Some(first), Some(last)) = (cover, turns.first(), turns.last()) else {
+        return Ok(None);
+    };
+    Ok(Some(Memory {
         subject: subject.clone(),
         cover,
-        first: turns.first()?.2.day,
-        last: turns.last()?.2.day,
-        south: 2 * south > held,
+        first: first.2.day,
+        last: last.2.day,
+        south: 2 * south > held.len(),
         photos: turns
             .into_iter()
             .map(|(_, _, photo)| (photo.album.clone(), photo.stem.clone()))
             .collect(),
-    })
+    }))
 }
 
 /// All that could be remembered on a day, however few photos there are.
@@ -594,7 +700,8 @@ pub fn memories_of_the_day(
     refused: &Refused,
     today: NaiveDate,
     most: usize,
-) -> Vec<Memory> {
+    eye: &mut impl Alike,
+) -> Result<Vec<Memory>> {
     let seed = today.to_string();
     // "2026 in pictures" is for the turn of the year.
     let turning = match (today.month(), today.day()) {
@@ -643,7 +750,7 @@ pub fn memories_of_the_day(
         if subject.people().iter().any(|name| met.contains(*name)) {
             continue;
         }
-        let Some(memory) = beside(photos, &subject, &chosen) else {
+        let Some(memory) = beside(photos, &subject, &chosen, eye)? else {
             continue;
         };
         // The same photos under another title are no other memory.
@@ -659,12 +766,48 @@ pub fn memories_of_the_day(
         seen.extend(memory.photos.iter().cloned());
         chosen.push(memory);
     }
-    chosen
+    Ok(chosen)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Takes for alike the photos of one minute.
+    struct ByTheClock;
+
+    impl Alike for ByTheClock {
+        fn alike(&mut self, one: &Photo, other: &Photo) -> Result<bool> {
+            Ok(one.taken_at == other.taken_at)
+        }
+    }
+
+    /// Finds no photo like another.
+    struct Blind;
+
+    impl Alike for Blind {
+        fn alike(&mut self, _: &Photo, _: &Photo) -> Result<bool> {
+            Ok(false)
+        }
+    }
+
+    fn memory_of(photos: &[Photo], subject: &Subject) -> Option<Memory> {
+        super::memory_of(photos, subject, &mut Blind).unwrap()
+    }
+
+    fn memories_of(photos: &[Photo], subjects: &[Subject]) -> Vec<Memory> {
+        super::memories_of(photos, subjects, &mut Blind).unwrap()
+    }
+
+    fn memories_of_the_day(
+        photos: &[Photo],
+        shown: &HashMap<Subject, NaiveDate>,
+        refused: &Refused,
+        today: NaiveDate,
+        most: usize,
+    ) -> Vec<Memory> {
+        super::memories_of_the_day(photos, shown, refused, today, most, &mut Blind).unwrap()
+    }
 
     fn day(text: &str) -> NaiveDate {
         text.parse().unwrap()
@@ -822,6 +965,63 @@ mod tests {
         // In the order they were taken, and the same each time.
         assert!(memory.photos.is_sorted());
         assert_eq!(memory_of(&photos, &Subject::Year(2024)), Some(memory));
+    }
+
+    #[test]
+    fn only_the_best_photos_come_back() {
+        let year = Subject::Year(2024);
+        let mut photos = some("2024-05-01", 12);
+        for (photo, (hearts, sparkles)) in photos.iter_mut().zip([
+            (5, Some(0)),
+            (4, None),
+            (3, Some(4)),
+            (3, None),
+            (0, Some(5)),
+            (0, Some(4)),
+            // Not good enough for the user, for rangée, or for either.
+            (3, Some(3)),
+            (2, Some(5)),
+            (0, Some(3)),
+        ]) {
+            (photo.hearts, photo.sparkles) = (hearts, sparkles);
+        }
+        let memory = memory_of(&photos, &year).unwrap();
+        let stems: Vec<&str> = memory
+            .photos
+            .iter()
+            .map(|(_, stem)| stem.as_str())
+            .collect();
+        assert_eq!(stems, ["P000", "P001", "P002", "P003", "P004", "P005"]);
+
+        // All judged, and too few of them good: no memory at all.
+        for photo in &mut photos {
+            photo.hearts = 2;
+        }
+        photos[0].hearts = 5;
+        photos[1].hearts = 5;
+        assert_eq!(memory_of(&photos, &year), None);
+        photos[2].hearts = 5;
+        assert_eq!(memory_of(&photos, &year).unwrap().photos.len(), 3);
+    }
+
+    #[test]
+    fn no_two_photos_of_a_memory_look_alike() {
+        let year = Subject::Year(2024);
+        let mut photos = some("2024-05-01", 12);
+        for (index, photo) in photos.iter_mut().enumerate() {
+            photo.taken_at = format!("2024-05-01T12:{:02}:00", index / 4);
+        }
+        photos[6].hearts = 5;
+        let of = |photos: &[Photo]| super::memory_of(photos, &year, &mut ByTheClock).unwrap();
+        let memory = of(&photos).unwrap();
+        // One of each four, and the best of them.
+        assert_eq!(memory.photos.len(), 3);
+        assert_eq!(memory.photos[1].1, "P006");
+        // Twice almost the same does not make up for too few.
+        for photo in &mut photos[8..] {
+            photo.taken_at = "2024-05-01T12:01:00".to_string();
+        }
+        assert_eq!(of(&photos), None);
     }
 
     #[test]

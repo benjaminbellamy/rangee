@@ -2818,9 +2818,9 @@ impl Library {
                 }
                 let before = match sketched.take() {
                     Some((of, sketch)) if of == index => sketch,
-                    _ => self.sketch(&pair[0])?,
+                    _ => self.sketch(&pair[0].folder, &pair[0].stem)?,
                 };
-                let after = self.sketch(&pair[1])?;
+                let after = self.sketch(&pair[1].folder, &pair[1].stem)?;
                 if let (Some(before), Some(after)) = (&before, &after) {
                     found.push((fingerprints, likeness(before, after)));
                 }
@@ -2847,9 +2847,9 @@ impl Library {
 
     /// What is compared of a photo, from its small picture. `None` when it
     /// has none, or one that cannot be read.
-    fn sketch(&self, photo: &Shown) -> Result<Option<Sketch>> {
-        let store = ThumbStore::open_or_create(&self.root.join(&photo.folder))?;
-        let jpeg = store.get(&photo.stem)?.filter(|jpeg| !jpeg.is_empty());
+    pub(crate) fn sketch(&self, folder: &str, stem: &str) -> Result<Option<Sketch>> {
+        let store = ThumbStore::open_or_create(&self.root.join(folder))?;
+        let jpeg = store.get(stem)?.filter(|jpeg| !jpeg.is_empty());
         // One that cannot be read shows as such in the list of photos.
         Ok(jpeg.and_then(|jpeg| small_pixels(&jpeg, SKETCHED_FROM).and_then(Sketch::of).ok()))
     }

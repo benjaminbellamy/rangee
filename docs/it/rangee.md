@@ -693,10 +693,18 @@ le persone, gli album, i cuori, poi la propria valutazione. Con un po' di
 caso ogni giorno è diverso, ma la scelta resta la stessa per tutta la
 giornata.
 
+Ritornano solo le foto migliori: quelle con quattro o cinque cuori, o quelle
+a cui rangée ha dato quattro o cinque scintille quando non è stato dato
+nessun cuore. Con tre cuori, una foto ha bisogno anche di quattro scintille,
+se è stata analizzata. Quando un album non è stato analizzato, rangée non
+può sapere quali sono le sue foto migliori e sceglie a caso: analizzarlo dà
+ricordi migliori.
+
 ### Che cosa ritorna
 
 - **In questo giorno**: foto scattate intorno alla stessa data, un anno fa o
-  più. Bastano tre foto; per tutti gli altri ricordi ne servono otto.
+  più. Bastano tre foto; per tutti gli altri ricordi serve un album, un
+  luogo o un periodo che ne abbia otto.
 - **Le persone nel corso degli anni**: una persona a cui è stato dato un
   nome, o due insieme, in almeno due anni diversi.
 - **Viaggi e album**: un album, o alcuni giorni in una stessa città, di
@@ -707,7 +715,9 @@ giornata.
 Un ricordo già mostrato riposa per tre mesi, finché ce ne sono altri. Quando
 non c'è nulla da mostrare, non ci sono schede. I video, le foto che non
 dicono quando sono state scattate e le foto contrassegnate per il cestino
-non ritornano mai. Tra foto che si somigliano, ne ritorna una sola.
+non ritornano mai. Un ricordo non contiene mai due foto che mostrano quasi
+la stessa cosa, né due scattate a meno di un minuto: meglio che sia breve.
+Se restano meno di tre foto, non c'è nessun ricordo.
 
 ### Nascondere un ricordo o una persona
 

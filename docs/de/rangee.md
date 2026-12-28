@@ -721,11 +721,18 @@ Datum, Orte, Personen, Alben, Ihre Herzen, dann seine eigene Bewertung. Mit
 etwas Zufall ist jeder Tag anders, aber die Auswahl bleibt den ganzen Tag
 gleich.
 
+Nur die besten Fotos kommen zurück: solche mit vier oder fünf Herzen, oder
+solche, denen rangée vier oder fünf Funken gegeben hat, wenn Sie kein Herz
+vergeben haben. Bei drei Herzen braucht ein Foto auch vier Funken, wenn es
+analysiert wurde. Wurde ein Album nicht analysiert, kennt rangée seine
+besten Fotos nicht und wählt zufällig: Analysieren Sie es für bessere
+Rückblicke.
+
 ### Was zurückkommt
 
 - **Am selben Tag**: Fotos, die um dasselbe Datum entstanden sind, vor einem
-  Jahr oder früher. Drei Fotos genügen; alle anderen Rückblicke brauchen
-  acht.
+  Jahr oder früher. Drei Fotos genügen; alle anderen Rückblicke brauchen ein
+  Album, einen Ort oder eine Zeit mit acht.
 - **Personen im Lauf der Jahre**: jemand, den Sie benannt haben, oder zwei
   Personen zusammen, in mindestens zwei verschiedenen Jahren.
 - **Reisen und Alben**: ein Album oder einige Tage in einer Stadt,
@@ -735,8 +742,10 @@ gleich.
 
 Ein gezeigter Rückblick ruht drei Monate, solange es andere gibt. Gibt es
 nichts zu zeigen, gibt es keine Karte. Videos, Fotos ohne Aufnahmedatum und
-für den Papierkorb markierte Fotos kommen nie zurück. Von Fotos, die sich
-ähneln, kommt nur eines.
+für den Papierkorb markierte Fotos kommen nie zurück. Ein Rückblick enthält
+nie zwei Fotos, die fast dasselbe zeigen, und nie zwei, die innerhalb einer
+Minute entstanden sind: Lieber ist er kurz. Bleiben weniger als drei Fotos,
+gibt es keinen Rückblick.
 
 ### Einen Rückblick oder eine Person ausblenden
 

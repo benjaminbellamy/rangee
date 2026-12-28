@@ -24,7 +24,7 @@ use rangee_core::library_db::{
     DiscrepancyKind, FaceKey, FaceSet, Library, ListedFace, NamedPerson, PositionChoice,
     Whereabouts,
 };
-use rangee_core::memories::{Subject, memory_of, photos_of, photos_to_remember};
+use rangee_core::memories::{Eye, Subject, memory_of, photos_of, photos_to_remember};
 use rangee_core::places::{PlaceKey, PlaceName};
 use rangee_core::publish::Published;
 use rangee_core::quality::{
@@ -5343,32 +5343,65 @@ fn memories_leave_out_films_and_what_is_marked() {
     assert!(photos.iter().all(|photo| photo.south));
 
     // A page opened later shows what is left of them.
-    let memory = memory_of(&photos, &Subject::Album("Tour".to_string())).unwrap();
+    let mut eye = Eye::new(&library);
+    let memory = memory_of(&photos, &Subject::Album("Tour".to_string()), &mut eye)
+        .unwrap()
+        .unwrap();
     library
         .trash_photos(&tour, &["DSCF0004".to_string()], "2026-12-28T12:00:00")
         .unwrap();
     assert_eq!(photos_of(&library, &memory).unwrap().len(), 8);
 }
 
+/// A picture that says when it was taken.
+fn dated(picture: Vec<u8>, date: &str) -> Vec<u8> {
+    let with_date = jpeg(date, b"");
+    // After the two bytes that begin a JPEG, a segment tells its length
+    // after the two that name it.
+    let length = usize::from(u16::from_be_bytes([with_date[4], with_date[5]]));
+    [&picture[..2], &with_date[2..4 + length], &picture[2..]].concat()
+}
+
+#[test]
+fn a_memory_holds_no_two_photos_that_show_the_same() {
+    let dir = tempfile::tempdir().unwrap();
+    // Squares of one size, then of another: hours apart, and never measured.
+    let names: Vec<String> = (0..10).map(|index| format!("DSCF{index:04}.JPG")).collect();
+    let files: Vec<(&str, Vec<u8>)> = names
+        .iter()
+        .enumerate()
+        .map(|(index, name)| {
+            let date = format!("2026:08:12 {:02}:00:00", 8 + index);
+            let mut picture = dated(checkers([20, 4, 50][index % 3]), &date);
+            picture.push(index as u8);
+            (name.as_str(), picture)
+        })
+        .collect();
+    let card_root = card(&dir.path().join("card"), &files);
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let shoot = target(2026, 8, "Shoot");
+    let folder = import_card(&mut library, &card_root, &shoot).album_dir;
+    fill_thumbnails(&folder, &never(), &mut |_, _| {}).unwrap();
+    let photos = photos_to_remember(&library, "en", USUAL_DIFFERENCE).unwrap();
+    assert_eq!(photos.len(), 10);
+    let subject = Subject::Album("Shoot".to_string());
+    let memory = memory_of(&photos, &subject, &mut Eye::new(&library))
+        .unwrap()
+        .unwrap();
+    assert_eq!(memory.photos.len(), 3);
+}
+
 #[test]
 fn of_photos_that_look_alike_memories_keep_the_one_the_user_likes() {
-    /// A picture that says when it was taken.
-    fn dated(picture: Vec<u8>) -> Vec<u8> {
-        let with_date = jpeg(AUGUST, b"");
-        // After the two bytes that begin a JPEG, a segment tells its length
-        // after the two that name it.
-        let length = usize::from(u16::from_be_bytes([with_date[4], with_date[5]]));
-        [&picture[..2], &with_date[2..4 + length], &picture[2..]].concat()
-    }
     let dir = tempfile::tempdir().unwrap();
     let mut twin = checkers(20);
     twin.push(0);
     let card_root = card(
         &dir.path().join("card"),
         &[
-            ("DSCF0001.JPG", dated(checkers(20))),
-            ("DSCF0002.JPG", dated(twin)),
-            ("DSCF0003.JPG", dated(checkers(4))),
+            ("DSCF0001.JPG", dated(checkers(20), AUGUST)),
+            ("DSCF0002.JPG", dated(twin, AUGUST)),
+            ("DSCF0003.JPG", dated(checkers(4), AUGUST)),
         ],
     );
     let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();

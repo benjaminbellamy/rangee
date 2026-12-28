@@ -650,10 +650,17 @@ No AI picks them. rangée goes by what it already knows: dates, places,
 people, albums, your hearts, then its own rating. With a bit of chance, each
 day is different, but the choice stays the same all day long.
 
+Only the best photos come back: those with four or five hearts, or those
+rangée gave four or five sparkles when you gave no heart. With three hearts,
+a photo also needs four sparkles, if it was analysed. When an album was not
+analysed, rangée cannot tell its best photos and picks by chance: analyse it
+for better memories.
+
 ### What comes back
 
 - **On this day**: photos taken around the same date, one year ago or more.
-  Three photos are enough; all other memories need eight.
+  Three photos are enough; all other memories need an album, a place or a
+  time with eight.
 - **People over the years**: someone you named, or two people together, in
   at least two different years.
 - **Trips and albums**: an album, or a few days in one city, at least six
@@ -663,8 +670,10 @@ day is different, but the choice stays the same all day long.
 
 A memory that was shown rests for three months, while there are others. When
 there is nothing to show, there is no card. Videos, photos that do not say
-when they were taken and photos marked for the trash never come back. Of
-photos that look alike, only one does.
+when they were taken and photos marked for the trash never come back. A
+memory never holds two photos that show nearly the same thing, nor two taken
+within a minute: it would rather be short. With fewer than three photos
+left, there is no memory.
 
 ### Hiding a memory or a person
 

@@ -702,11 +702,17 @@ Geen AI kiest ze. rangée gaat af op wat het al weet: datums, plaatsen,
 personen, albums, uw hartjes, en dan zijn eigen waardering. Met een beetje
 toeval is elke dag anders, maar de keuze blijft de hele dag dezelfde.
 
+Alleen de beste foto’s komen terug: die met vier of vijf hartjes, of die
+waaraan rangée vier of vijf fonkelingen gaf als u geen hartje gaf. Met drie
+hartjes heeft een foto ook vier fonkelingen nodig, als hij is geanalyseerd.
+Is een album niet geanalyseerd, dan kent rangée de beste foto’s ervan niet
+en kiest het willekeurig: analyseer het voor betere terugblikken.
+
 ### Wat terugkomt
 
 - **Op deze dag**: foto’s van rond dezelfde datum, een jaar geleden of
-  langer. Drie foto’s zijn genoeg; voor alle andere terugblikken zijn er
-  acht nodig.
+  langer. Drie foto’s zijn genoeg; voor alle andere terugblikken is een
+  album, een plaats of een periode met acht foto’s nodig.
 - **Personen door de jaren heen**: iemand die u een naam gaf, of twee
   personen samen, in minstens twee verschillende jaren.
 - **Reizen en albums**: een album, of enkele dagen in één stad, minstens zes
@@ -717,7 +723,9 @@ toeval is elke dag anders, maar de keuze blijft de hele dag dezelfde.
 Een terugblik die getoond is, rust drie maanden, zolang er andere zijn. Is
 er niets te tonen, dan is er geen kaart. Video’s, foto’s die niet zeggen
 wanneer ze zijn gemaakt en foto’s die voor de prullenbak zijn gemarkeerd,
-komen nooit terug. Van foto’s die op elkaar lijken komt er maar één.
+komen nooit terug. Een terugblik bevat nooit twee foto’s die bijna hetzelfde
+tonen, en nooit twee die binnen een minuut zijn gemaakt: liever is hij kort.
+Blijven er minder dan drie foto’s over, dan is er geen terugblik.
 
 ### Een terugblik of een persoon verbergen
 

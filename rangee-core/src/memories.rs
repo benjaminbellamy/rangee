@@ -1,0 +1,831 @@
+//! Old photos brought back: which memories there are on a day, which of
+//! them to show, and the photos of each. No model is asked: only what the
+//! index holds of the photos counts, and a bit of chance that is the same
+//! all day long.
+
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
+use chrono::{Datelike, Months, NaiveDate, TimeDelta};
+
+use crate::Result;
+use crate::film::is_film;
+use crate::library_db::{AlbumTarget, Library, PhotoRow};
+
+/// How many photos a memory holds at most.
+const MOST_PHOTOS: usize = 30;
+/// A day long ago is told of with fewer photos than the rest.
+const LEAST_PHOTOS_OF_A_DAY: usize = 3;
+const LEAST_PHOTOS: usize = 8;
+/// How far from today's date a photo of a past year may be, in days.
+const AROUND: i64 = 3;
+/// An album, or some days at one place, is no memory before that.
+const OLD_ENOUGH: Months = Months::new(6);
+/// Days at one place go on over a pause of this many days.
+const PAUSE_OF_A_STAY: i64 = 2;
+/// How long a memory rests once shown, while there are others.
+const REST: Months = Months::new(3);
+/// Around a date, the days before showed much the same photos.
+const REST_OF_A_DAY: TimeDelta = TimeDelta::days(2 * AROUND + 1);
+
+/// What a memory is about.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Subject {
+    /// The days around this one, of a past year.
+    Day(NaiveDate),
+    Person(String),
+    /// Two people on the same photos, by name order.
+    Together(String, String),
+    /// An album, by its name.
+    Album(String),
+    /// Some days in a city, of photos that are in no album.
+    Stay {
+        country: String,
+        city: String,
+        first: NaiveDate,
+        last: NaiveDate,
+    },
+    Year(i32),
+    /// Three months: 0 begins in December of the year, 1 in March, 2 in
+    /// June, 3 in September.
+    Season(i32, u32),
+}
+
+impl Subject {
+    /// One line, where names are set apart by tabs.
+    pub fn to_line(&self) -> String {
+        match self {
+            Subject::Day(day) => format!("day\t{day}"),
+            Subject::Person(name) => format!("person\t{name}"),
+            Subject::Together(one, other) => format!("together\t{one}\t{other}"),
+            Subject::Album(name) => format!("album\t{name}"),
+            Subject::Stay {
+                country,
+                city,
+                first,
+                last,
+            } => format!("stay\t{country}\t{city}\t{first}\t{last}"),
+            Subject::Year(year) => format!("year\t{year}"),
+            Subject::Season(year, quarter) => format!("season\t{year}\t{quarter}"),
+        }
+    }
+
+    pub fn from_line(line: &str) -> Option<Subject> {
+        let parts: Vec<&str> = line.split('\t').collect();
+        Some(match parts[..] {
+            ["day", day] => Subject::Day(day.parse().ok()?),
+            ["person", name] => Subject::Person(name.to_string()),
+            ["together", one, other] => Subject::Together(one.to_string(), other.to_string()),
+            ["album", name] => Subject::Album(name.to_string()),
+            ["stay", country, city, first, last] => Subject::Stay {
+                country: country.to_string(),
+                city: city.to_string(),
+                first: first.parse().ok()?,
+                last: last.parse().ok()?,
+            },
+            ["year", year] => Subject::Year(year.parse().ok()?),
+            ["season", year, quarter] => {
+                let quarter = quarter.parse().ok().filter(|quarter| *quarter < 4)?;
+                Subject::Season(year.parse().ok()?, quarter)
+            }
+            _ => return None,
+        })
+    }
+
+    fn people(&self) -> Vec<&str> {
+        match self {
+            Subject::Person(name) => vec![name],
+            Subject::Together(one, other) => vec![one, other],
+            _ => Vec::new(),
+        }
+    }
+
+    fn holds(&self, photo: &Photo) -> bool {
+        match self {
+            Subject::Day(day) => (photo.day - *day).num_days().abs() <= AROUND,
+            Subject::Album(name) => photo.album_name.as_deref() == Some(name),
+            Subject::Stay {
+                country,
+                city,
+                first,
+                last,
+            } => {
+                photo.is_in(country, city)
+                    && photo.album_name.is_none()
+                    && (*first..=*last).contains(&photo.day)
+            }
+            Subject::Year(year) => photo.day.year() == *year,
+            Subject::Season(year, quarter) => season_of(photo.day) == (*year, *quarter),
+            Subject::Person(_) | Subject::Together(..) => self
+                .people()
+                .iter()
+                .all(|name| photo.people.iter().any(|one| one == name)),
+        }
+    }
+
+    /// The parts its photos are taken from in turn, so that no day, or no
+    /// year of a person, takes the whole room.
+    fn part_of(&self, photo: &Photo) -> i32 {
+        match self {
+            Subject::Person(_) | Subject::Together(..) => photo.day.year(),
+            _ => photo.day.num_days_from_ce(),
+        }
+    }
+
+    fn least_photos(&self) -> usize {
+        match self {
+            Subject::Day(_) => LEAST_PHOTOS_OF_A_DAY,
+            _ => LEAST_PHOTOS,
+        }
+    }
+}
+
+/// The year a season began in, and which it is: see [`Subject::Season`].
+fn season_of(day: NaiveDate) -> (i32, u32) {
+    let year = match day.month() {
+        1 | 2 => day.year() - 1,
+        _ => day.year(),
+    };
+    (year, day.month() % 12 / 3)
+}
+
+/// The first day after a season.
+fn end_of_season(year: i32, quarter: u32) -> Option<NaiveDate> {
+    match quarter {
+        0 => NaiveDate::from_ymd_opt(year + 1, 3, 1),
+        _ => NaiveDate::from_ymd_opt(year, 3 * quarter + 3, 1),
+    }
+}
+
+/// What counts of a photo to remember it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Photo {
+    /// Relative path of its folder, and its name there.
+    pub album: String,
+    pub stem: String,
+    pub taken_at: String,
+    pub day: NaiveDate,
+    pub album_name: Option<String>,
+    /// Given by the user, 0 for none.
+    pub hearts: u8,
+    /// Given by rangée; `None` when it was not measured.
+    pub sparkles: Option<u8>,
+    /// Those the user named on it.
+    pub people: Vec<String>,
+    /// The country and the city.
+    pub city: Option<(String, String)>,
+    /// Taken south of the equator, where the seasons are the other way.
+    pub south: bool,
+}
+
+impl Photo {
+    fn is_in(&self, country: &str, city: &str) -> bool {
+        self.city
+            .as_ref()
+            .is_some_and(|(of, name)| of == country && name == city)
+    }
+
+    /// How much it deserves to be seen again: what the user said of it
+    /// first, then what rangée did, then chance.
+    fn worth(&self, seed: &str) -> f64 {
+        let said = match (self.hearts, self.sparkles) {
+            (0, Some(sparkles)) => f64::from(sparkles),
+            // Nothing is known of it: neither good nor bad.
+            (0, None) => 2.5,
+            (hearts, _) => 6.0 + 2.0 * f64::from(hearts),
+        };
+        let drawn = chance(&[seed, &self.album, &self.stem]);
+        said + drawn as f64 / u64::MAX as f64
+    }
+}
+
+/// A memory with its photos.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Memory {
+    pub subject: Subject,
+    /// The folder and the name of each, in the order they were taken.
+    pub photos: Vec<(String, String)>,
+    /// The one that stands for it, among them.
+    pub cover: usize,
+    /// The days of the first and of the last one.
+    pub first: NaiveDate,
+    pub last: NaiveDate,
+    /// Most were taken south of the equator.
+    pub south: bool,
+}
+
+/// A number that looks drawn by chance, and is the same for the same words
+/// on every computer: FNV-1a, then mixed, since it barely changes the high
+/// bits for the last letters.
+fn chance(words: &[&str]) -> u64 {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for word in words {
+        for byte in word.bytes().chain([0]) {
+            hash = (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+    hash = (hash ^ (hash >> 33)).wrapping_mul(0xff51_afd7_ed55_8ccd);
+    hash = (hash ^ (hash >> 33)).wrapping_mul(0xc4ce_b9fe_1a85_ec53);
+    hash ^ (hash >> 33)
+}
+
+/// The photos that may come back: neither the videos, nor those marked for
+/// the trash, nor those that do not say when they were taken; of each group
+/// that look alike, only the one the user likes best, else the best one.
+/// `language` is that of the place names, `difference` as for
+/// [`Library::alike_photos`].
+pub fn photos_to_remember(
+    library: &Library,
+    language: &str,
+    difference: u32,
+) -> Result<Vec<Photo>> {
+    let key = |album: &str, stem: &str| (album.to_string(), stem.to_lowercase());
+    let hearts: HashMap<_, u8> = library
+        .annotated()?
+        .into_iter()
+        .map(|(album, stem, said)| (key(&album, &stem), said.stars))
+        .collect();
+    let sparkles: HashMap<_, u8> = library
+        .automatic_stars()?
+        .into_iter()
+        .map(|(album, stem, stars)| (key(&album, &stem), stars))
+        .collect();
+    let mut people: HashMap<_, Vec<String>> = HashMap::new();
+    for (album, stem, person) in library.people_of_photos()? {
+        people.entry(key(&album, &stem)).or_default().push(person);
+    }
+    let mut places = HashMap::new();
+    for photo in library.photos_on_map(language)? {
+        let path = photo.picture.with_extension("");
+        // Raw files stand in a folder of their own beside the others.
+        let Some(stem) = path.file_name().and_then(|stem| stem.to_str()) else {
+            continue;
+        };
+        let folder = photo
+            .picture
+            .ancestors()
+            .skip(1)
+            .find(|folder| !folder.ends_with(crate::names::RAW_DIR))
+            .map(|folder| folder.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let city = photo
+            .place
+            .filter(|place| !place.city.is_empty())
+            .map(|place| (place.country, place.city));
+        places.insert(key(&folder, stem), (city, photo.latitude < 0.0));
+    }
+    let mut left_out = HashSet::new();
+    for group in library.ranked_groups(difference)? {
+        // The best comes first: it stays when the user likes none better.
+        let kept = group
+            .iter()
+            .enumerate()
+            .max_by_key(|(place, one)| {
+                let liked = hearts.get(&key(&one.album, &one.stem)).copied();
+                (liked.unwrap_or(0), Reverse(*place))
+            })
+            .map(|(place, _)| place);
+        for (place, one) in group.iter().enumerate() {
+            if Some(place) != kept {
+                left_out.insert(key(&one.album, &one.stem));
+            }
+        }
+    }
+    let to_photo = |photo: PhotoRow| {
+        let known = key(&photo.album, &photo.stem);
+        if photo.marked
+            || !photo.dated
+            || is_film(&photo.viewable_file)
+            || left_out.contains(&known)
+        {
+            return None;
+        }
+        // Dates are stored as `2026-08-12T20:22:40`.
+        let day = photo.taken_at.get(..10)?.parse().ok()?;
+        let (city, south) = places.get(&known).cloned().unwrap_or_default();
+        Some(Photo {
+            day,
+            album_name: AlbumTarget::from_relative_path(&photo.album)
+                .and_then(|album| album.name().map(str::to_string)),
+            hearts: hearts.get(&known).copied().unwrap_or(0),
+            sparkles: sparkles.get(&known).copied(),
+            people: people.get(&known).cloned().unwrap_or_default(),
+            city,
+            south,
+            album: photo.album,
+            stem: photo.stem,
+            taken_at: photo.taken_at,
+        })
+    };
+    Ok(library
+        .photos_newest_first()?
+        .into_iter()
+        .rev()
+        .filter_map(to_photo)
+        .collect())
+}
+
+/// The photos of a memory as they are now, without those that left.
+pub fn photos_of(library: &Library, memory: &Memory) -> Result<Vec<PhotoRow>> {
+    let mut wanted: BTreeMap<&str, HashSet<&str>> = BTreeMap::new();
+    for (album, stem) in &memory.photos {
+        wanted.entry(album).or_default().insert(stem);
+    }
+    let mut photos = Vec::new();
+    for (album, stems) in wanted {
+        let held = library.photos_in_album(album)?;
+        photos.extend(
+            held.into_iter()
+                .filter(|photo| stems.contains(photo.stem.as_str())),
+        );
+    }
+    photos.sort_by(|a, b| (&a.taken_at, &a.stem).cmp(&(&b.taken_at, &b.stem)));
+    Ok(photos)
+}
+
+/// The memory of a subject, or `None` when too few photos are left for it.
+pub fn memory_of(photos: &[Photo], subject: &Subject) -> Option<Memory> {
+    beside(photos, subject, &[])
+}
+
+/// The memories of these subjects, to be shown side by side.
+pub fn memories_of(photos: &[Photo], subjects: &[Subject]) -> Vec<Memory> {
+    let mut memories = Vec::new();
+    for subject in subjects {
+        memories.extend(beside(photos, subject, &memories));
+    }
+    memories
+}
+
+/// The memory of a subject, that another photo stands for than those of
+/// `others` when it can.
+fn beside(photos: &[Photo], subject: &Subject, others: &[Memory]) -> Option<Memory> {
+    let seed = subject.to_line();
+    let mut parts: BTreeMap<i32, Vec<(f64, &Photo)>> = BTreeMap::new();
+    let mut south = 0_usize;
+    let mut held = 0;
+    for photo in photos.iter().filter(|photo| subject.holds(photo)) {
+        held += 1;
+        south += usize::from(photo.south);
+        parts
+            .entry(subject.part_of(photo))
+            .or_default()
+            .push((photo.worth(&seed), photo));
+    }
+    if held < subject.least_photos() {
+        return None;
+    }
+    // The best of each part, then the second of each, and so on.
+    let mut turns: Vec<(usize, f64, &Photo)> = Vec::with_capacity(held);
+    for part in parts.values_mut() {
+        part.sort_by(|a, b| b.0.total_cmp(&a.0));
+        turns.extend(
+            part.iter()
+                .enumerate()
+                .map(|(turn, (worth, photo))| (turn, *worth, *photo)),
+        );
+    }
+    turns.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)));
+    turns.truncate(MOST_PHOTOS);
+    turns.sort_by(|a, b| (&a.2.taken_at, &a.2.stem).cmp(&(&b.2.taken_at, &b.2.stem)));
+    let is_new = |photo: &Photo| {
+        others.iter().all(|other| {
+            let (album, stem) = &other.photos[other.cover];
+            (album, stem) != (&photo.album, &photo.stem)
+        })
+    };
+    let cover = (0..turns.len()).max_by(|a, b| {
+        let ((_, a, one), (_, b, other)) = (&turns[*a], &turns[*b]);
+        (is_new(one).cmp(&is_new(other))).then(a.total_cmp(b))
+    })?;
+    Some(Memory {
+        subject: subject.clone(),
+        cover,
+        first: turns.first()?.2.day,
+        last: turns.last()?.2.day,
+        south: 2 * south > held,
+        photos: turns
+            .into_iter()
+            .map(|(_, _, photo)| (photo.album.clone(), photo.stem.clone()))
+            .collect(),
+    })
+}
+
+/// All that could be remembered on a day, however few photos there are.
+fn subjects(photos: &[Photo], today: NaiveDate) -> BTreeSet<Subject> {
+    let mut found = BTreeSet::new();
+    let years: BTreeSet<i32> = photos.iter().map(|photo| photo.day.year()).collect();
+    for year in &years {
+        if *year < today.year() {
+            // The 29th of February is the 28th of most years.
+            let day = today.with_year(*year).or_else(|| {
+                today
+                    .pred_opt()
+                    .and_then(|yesterday| yesterday.with_year(*year))
+            });
+            found.extend(day.map(Subject::Day));
+        }
+        // The one that ends is over in its last days.
+        if *year < today.year()
+            || (*year == today.year() && today.month() == 12 && today.day() >= 26)
+        {
+            found.insert(Subject::Year(*year));
+        }
+    }
+    let mut years_of: HashMap<Subject, BTreeSet<i32>> = HashMap::new();
+    let mut last_of: HashMap<&str, NaiveDate> = HashMap::new();
+    let mut days_in: BTreeMap<&(String, String), BTreeSet<NaiveDate>> = BTreeMap::new();
+    for photo in photos {
+        let (year, quarter) = season_of(photo.day);
+        if end_of_season(year, quarter).is_some_and(|end| end <= today) {
+            found.insert(Subject::Season(year, quarter));
+        }
+        for (place, one) in photo.people.iter().enumerate() {
+            let mut seen = |subject| {
+                years_of
+                    .entry(subject)
+                    .or_default()
+                    .insert(photo.day.year());
+            };
+            seen(Subject::Person(one.clone()));
+            for other in &photo.people[place + 1..] {
+                let (first, second) = (one.min(other), one.max(other));
+                seen(Subject::Together(first.clone(), second.clone()));
+            }
+        }
+        match (&photo.album_name, &photo.city) {
+            (Some(name), _) => {
+                let last = last_of.entry(name).or_insert(photo.day);
+                *last = photo.day.max(*last);
+            }
+            (None, Some(city)) => {
+                days_in.entry(city).or_default().insert(photo.day);
+            }
+            (None, None) => {}
+        }
+    }
+    found.extend(
+        years_of
+            .into_iter()
+            .filter(|(_, years)| years.len() > 1)
+            .map(|(subject, _)| subject),
+    );
+    let old = |last: NaiveDate| last + OLD_ENOUGH <= today;
+    found.extend(
+        last_of
+            .into_iter()
+            .filter(|(_, last)| old(*last))
+            .map(|(name, _)| Subject::Album(name.to_string())),
+    );
+    for ((country, city), days) in days_in {
+        let mut stays: Vec<(NaiveDate, NaiveDate)> = Vec::new();
+        for day in days {
+            match stays.last_mut() {
+                Some((_, last)) if (day - *last).num_days() <= PAUSE_OF_A_STAY => *last = day,
+                _ => stays.push((day, day)),
+            }
+        }
+        found.extend(
+            stays
+                .into_iter()
+                .filter(|(_, last)| old(*last))
+                .map(|(first, last)| Subject::Stay {
+                    country: country.clone(),
+                    city: city.clone(),
+                    first,
+                    last,
+                }),
+        );
+    }
+    found
+}
+
+/// When a subject was last shown, those around the same date counting as
+/// one; `None` when that is long enough ago.
+fn resting(
+    subject: &Subject,
+    shown: &HashMap<Subject, NaiveDate>,
+    today: NaiveDate,
+) -> Option<NaiveDate> {
+    let near = shown
+        .iter()
+        .filter_map(|(other, when)| match (subject, other) {
+            (Subject::Day(day), Subject::Day(before)) => {
+                ((*day - *before).abs() < REST_OF_A_DAY).then_some(*when)
+            }
+            _ => (subject == other).then_some(*when),
+        });
+    near.max().filter(|when| *when + REST > today)
+}
+
+/// The kinds that take turns.
+fn kind(subject: &Subject) -> &'static str {
+    match subject {
+        Subject::Day(_) => "day",
+        Subject::Person(_) | Subject::Together(..) => "people",
+        Subject::Album(_) | Subject::Stay { .. } => "event",
+        Subject::Year(_) | Subject::Season(..) => "period",
+    }
+}
+
+/// The memories of a day, `most` at most. `shown` tells when each was last:
+/// one shown lately comes back only when there are not enough others.
+pub fn memories_of_the_day(
+    photos: &[Photo],
+    shown: &HashMap<Subject, NaiveDate>,
+    today: NaiveDate,
+    most: usize,
+) -> Vec<Memory> {
+    let seed = today.to_string();
+    // "2026 in pictures" is for the turn of the year.
+    let turning = match (today.month(), today.day()) {
+        (12, 26..) => Some(today.year()),
+        (1, _) => Some(today.year() - 1),
+        _ => None,
+    };
+    let mut kinds: BTreeMap<&str, Vec<(Subject, Option<NaiveDate>)>> = BTreeMap::new();
+    for subject in subjects(photos, today) {
+        let rested = resting(&subject, shown, today);
+        kinds
+            .entry(kind(&subject))
+            .or_default()
+            .push((subject, rested));
+    }
+    // Each kind in turn, what it has not shown lately first.
+    let mut turns: Vec<(bool, Option<NaiveDate>, usize, bool, u64, Subject)> = Vec::new();
+    for (kind, mut subjects) in kinds {
+        subjects.sort_by_cached_key(|(subject, rested)| {
+            let now = turning.is_some_and(|year| *subject == Subject::Year(year));
+            (*rested, !now, chance(&[&seed, &subject.to_line()]))
+        });
+        for (turn, (subject, rested)) in subjects.into_iter().enumerate() {
+            let draw = chance(&[&seed, kind]);
+            turns.push((rested.is_some(), rested, turn, kind != "day", draw, subject));
+        }
+    }
+    turns.sort();
+    let mut chosen: Vec<Memory> = Vec::new();
+    let mut seen: HashSet<(String, String)> = HashSet::new();
+    let mut met: HashSet<String> = HashSet::new();
+    for (.., subject) in turns {
+        if chosen.len() == most {
+            break;
+        }
+        if subject.people().iter().any(|name| met.contains(*name)) {
+            continue;
+        }
+        let Some(memory) = beside(photos, &subject, &chosen) else {
+            continue;
+        };
+        // The same photos under another title are no other memory.
+        let known = memory
+            .photos
+            .iter()
+            .filter(|one| seen.contains(*one))
+            .count();
+        if 2 * known > memory.photos.len() {
+            continue;
+        }
+        met.extend(subject.people().into_iter().map(str::to_string));
+        seen.extend(memory.photos.iter().cloned());
+        chosen.push(memory);
+    }
+    chosen
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn day(text: &str) -> NaiveDate {
+        text.parse().unwrap()
+    }
+
+    fn photo(taken: &str, stem: &str) -> Photo {
+        Photo {
+            album: taken.to_string(),
+            stem: stem.to_string(),
+            taken_at: format!("{taken}T12:00:00"),
+            day: day(taken),
+            album_name: None,
+            hearts: 0,
+            sparkles: None,
+            people: Vec::new(),
+            city: None,
+            south: false,
+        }
+    }
+
+    /// As many photos of a day as asked for.
+    fn some(taken: &str, count: usize) -> Vec<Photo> {
+        (0..count)
+            .map(|index| photo(taken, &format!("P{index:03}")))
+            .collect()
+    }
+
+    fn subjects_on(photos: &[Photo], today: &str) -> Vec<Subject> {
+        memories_of_the_day(photos, &HashMap::new(), day(today), 100)
+            .into_iter()
+            .map(|memory| memory.subject)
+            .collect()
+    }
+
+    #[test]
+    fn a_day_comes_back_the_years_after_with_the_days_around_it() {
+        let mut photos = some("2024-12-26", 2);
+        photos.extend(some("2024-12-31", 1));
+        photos.extend(some("2025-01-02", 5));
+        let around = Subject::Day(day("2024-12-28"));
+        let memory = memory_of(&photos, &around).unwrap();
+        assert_eq!(memory.photos.len(), 3);
+        assert_eq!(
+            (memory.first, memory.last),
+            (day("2024-12-26"), day("2024-12-31"))
+        );
+        assert!(subjects_on(&photos, "2026-12-28").contains(&around));
+        // Not the same year, and not with too few photos.
+        assert!(!subjects_on(&photos, "2024-12-28").contains(&around));
+        assert_eq!(memory_of(&photos[1..], &around), None);
+        // A day only leap years have.
+        assert!(
+            subjects_on(&some("2027-02-27", 3), "2028-02-29")
+                .contains(&Subject::Day(day("2027-02-28")))
+        );
+    }
+
+    #[test]
+    fn a_person_comes_back_once_seen_over_several_years_and_with_another() {
+        let mut photos = some("2023-05-01", 5);
+        photos.extend(some("2025-05-01", 5));
+        for photo in &mut photos {
+            photo.people = vec!["Zoe".to_string(), "Ann".to_string()];
+        }
+        photos[0].people.push("Bob".to_string());
+        let found = subjects(&photos, day("2026-08-01"));
+        assert!(found.contains(&Subject::Person("Ann".to_string())));
+        assert!(found.contains(&Subject::Together("Ann".to_string(), "Zoe".to_string())));
+        // Seen a single year.
+        assert!(!found.contains(&Subject::Person("Bob".to_string())));
+        // The same person is not shown twice on a day.
+        let people = subjects_on(&photos, "2026-08-01")
+            .iter()
+            .filter(|subject| subject.people().contains(&"Ann"))
+            .count();
+        assert_eq!(people, 1);
+    }
+
+    #[test]
+    fn an_album_waits_six_months_and_days_at_one_place_need_no_album() {
+        let mut album = some("2026-02-10", 8);
+        for photo in &mut album {
+            photo.album_name = Some("Concert".to_string());
+        }
+        let concert = Subject::Album("Concert".to_string());
+        assert!(!subjects(&album, day("2026-08-09")).contains(&concert));
+        assert!(subjects(&album, day("2026-08-10")).contains(&concert));
+
+        let mut stay = some("2024-05-01", 4);
+        stay.extend(some("2024-05-03", 4));
+        stay.extend(some("2024-05-09", 8));
+        for photo in &mut stay {
+            photo.city = Some(("Portugal".to_string(), "Lisbon".to_string()));
+        }
+        let lisbon = |first, last| Subject::Stay {
+            country: "Portugal".to_string(),
+            city: "Lisbon".to_string(),
+            first: day(first),
+            last: day(last),
+        };
+        let found = subjects(&stay, day("2026-08-10"));
+        assert!(found.contains(&lisbon("2024-05-01", "2024-05-03")));
+        assert!(found.contains(&lisbon("2024-05-09", "2024-05-09")));
+        let first = memory_of(&stay, &lisbon("2024-05-01", "2024-05-03")).unwrap();
+        assert_eq!(first.photos.len(), 8);
+    }
+
+    #[test]
+    fn a_year_and_a_season_come_back_once_over() {
+        let photos = some("2026-01-15", 10);
+        let year = Subject::Year(2026);
+        assert!(!subjects(&photos, day("2026-12-25")).contains(&year));
+        assert!(subjects(&photos, day("2026-12-26")).contains(&year));
+        // January belongs to the winter that began the year before.
+        let winter = Subject::Season(2025, 0);
+        assert!(!subjects(&photos, day("2026-02-28")).contains(&winter));
+        assert!(subjects(&photos, day("2026-03-01")).contains(&winter));
+        assert_eq!(season_of(day("2026-12-01")), (2026, 0));
+        assert_eq!(season_of(day("2026-08-31")), (2026, 2));
+        assert_eq!(end_of_season(2026, 3), Some(day("2026-12-01")));
+    }
+
+    #[test]
+    fn at_the_turn_of_the_year_the_one_that_ends_comes_first_of_its_kind() {
+        let photos: Vec<Photo> = (2015..=2026)
+            .flat_map(|year| some(&format!("{year}-06-15"), 8))
+            .collect();
+        for today in ["2026-12-28", "2027-01-10"] {
+            let shown = memories_of_the_day(&photos, &HashMap::new(), day(today), 1);
+            assert_eq!(shown[0].subject, Subject::Year(2026), "{today}");
+        }
+    }
+
+    #[test]
+    fn hearts_come_first_and_each_day_has_its_turn() {
+        let mut photos = some("2024-05-01", 60);
+        photos.extend(some("2024-05-02", 1));
+        photos[7].hearts = 5;
+        photos[8].sparkles = Some(5);
+        photos[9].sparkles = Some(0);
+        let memory = memory_of(&photos, &Subject::Year(2024)).unwrap();
+        assert_eq!(memory.photos.len(), MOST_PHOTOS);
+        assert_eq!(memory.photos[memory.cover].1, "P007");
+        let holds = |stem: &str| memory.photos.iter().any(|(_, one)| one == stem);
+        assert!(holds("P008"));
+        assert!(!holds("P009"));
+        assert_eq!(memory.last, day("2024-05-02"));
+        // In the order they were taken, and the same each time.
+        assert!(memory.photos.is_sorted());
+        assert_eq!(memory_of(&photos, &Subject::Year(2024)), Some(memory));
+    }
+
+    #[test]
+    fn a_memory_rests_while_there_are_others() {
+        let photos: Vec<Photo> = (2015..2025)
+            .flat_map(|year| some(&format!("{year}-06-15"), 8))
+            .collect();
+        let today = day("2026-08-01");
+        let first = memories_of_the_day(&photos, &HashMap::new(), today, 4);
+        assert_eq!(first.len(), 4);
+        let mut shown: HashMap<Subject, NaiveDate> = first
+            .iter()
+            .map(|memory| (memory.subject.clone(), today))
+            .collect();
+        let tomorrow = memories_of_the_day(&photos, &shown, day("2026-08-02"), 4);
+        assert_eq!(tomorrow.len(), 4);
+        for memory in &tomorrow {
+            assert!(!shown.contains_key(&memory.subject));
+        }
+        // All were shown: the one shown first comes back before the others.
+        for subject in subjects(&photos, today) {
+            shown.entry(subject).or_insert(day("2026-08-05"));
+        }
+        let again = memories_of_the_day(&photos, &shown, day("2026-08-06"), 1);
+        assert!(first.iter().any(|one| one.subject == again[0].subject));
+    }
+
+    #[test]
+    fn the_same_photos_are_not_shown_under_two_titles() {
+        let mut photos = some("2024-07-10", 9);
+        for photo in &mut photos {
+            photo.album_name = Some("Concert".to_string());
+        }
+        // An album, a summer and a year of the same photos.
+        assert_eq!(subjects_on(&photos, "2026-01-20").len(), 1);
+    }
+
+    #[test]
+    fn two_memories_side_by_side_show_two_photos() {
+        let mut photos = some("2024-07-10", 9);
+        photos[4].hearts = 5;
+        let subjects = [Subject::Year(2024), Subject::Season(2024, 2)];
+        let covers: Vec<String> = memories_of(&photos, &subjects)
+            .into_iter()
+            .map(|memory| memory.photos[memory.cover].1.clone())
+            .collect();
+        assert_eq!(covers[0], "P004");
+        assert_ne!(covers[1], "P004");
+    }
+
+    #[test]
+    fn a_date_shown_yesterday_is_the_same_memory_today() {
+        let mut shown = HashMap::new();
+        shown.insert(Subject::Day(day("2024-12-27")), day("2026-12-27"));
+        let today = day("2026-12-28");
+        assert!(resting(&Subject::Day(day("2024-12-28")), &shown, today).is_some());
+        assert!(resting(&Subject::Day(day("2023-12-28")), &shown, today).is_none());
+        let next_week = Subject::Day(day("2025-01-03"));
+        assert!(resting(&next_week, &shown, day("2027-01-03")).is_none());
+    }
+
+    #[test]
+    fn a_subject_survives_being_written() {
+        for subject in [
+            Subject::Day(day("2024-02-29")),
+            Subject::Person("Ann Lee".to_string()),
+            Subject::Together("Ann Lee".to_string(), "Zoe".to_string()),
+            Subject::Album("Concert à Paris".to_string()),
+            Subject::Stay {
+                country: "Portugal".to_string(),
+                city: "Vila Nova".to_string(),
+                first: day("2024-05-01"),
+                last: day("2024-05-03"),
+            },
+            Subject::Year(2026),
+            Subject::Season(2025, 0),
+        ] {
+            assert_eq!(Subject::from_line(&subject.to_line()), Some(subject));
+        }
+        assert_eq!(Subject::from_line("season\t2025\t4"), None);
+        assert_eq!(Subject::from_line("nonsense"), None);
+    }
+}

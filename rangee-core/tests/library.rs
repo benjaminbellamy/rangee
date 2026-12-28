@@ -24,6 +24,7 @@ use rangee_core::library_db::{
     DiscrepancyKind, FaceKey, FaceSet, Library, ListedFace, NamedPerson, PositionChoice,
     Whereabouts,
 };
+use rangee_core::memories::{Subject, memory_of, photos_of, photos_to_remember};
 use rangee_core::places::{PlaceKey, PlaceName};
 use rangee_core::publish::Published;
 use rangee_core::quality::{
@@ -5311,4 +5312,89 @@ fn a_photo_that_changes_has_only_its_own_rows_written_again_in_the_index() {
     let held = indexed(&master);
     library.rebuild().unwrap();
     assert_eq!(held, indexed(&master));
+}
+
+#[test]
+fn memories_leave_out_films_and_what_is_marked() {
+    let dir = tempfile::tempdir().unwrap();
+    let names: Vec<String> = (0..10).map(|index| format!("DSCF{index:04}.JPG")).collect();
+    let files: Vec<(&str, Vec<u8>)> = names
+        .iter()
+        .enumerate()
+        .map(|(index, name)| {
+            let date = format!("2024:08:12 20:{index:02}:00");
+            let content = jpeg_at(&date, -33.87, 151.21, name.as_bytes());
+            (name.as_str(), content)
+        })
+        .chain([("DSCF0010.MOV", b"a film".to_vec())])
+        .collect();
+    let card_root = card(&dir.path().join("card"), &files);
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let tour = target(2024, 8, "Tour");
+    import_card(&mut library, &card_root, &tour);
+    library
+        .mark_photos(&tour, &["DSCF0003".to_string()], true)
+        .unwrap();
+
+    let photos = photos_to_remember(&library, "en", USUAL_DIFFERENCE).unwrap();
+    let stems: Vec<&str> = photos.iter().map(|photo| photo.stem.as_str()).collect();
+    assert_eq!(stems.len(), 9, "{stems:?}");
+    assert!(!stems.contains(&"DSCF0003"));
+    assert!(photos.iter().all(|photo| photo.south));
+
+    // A page opened later shows what is left of them.
+    let memory = memory_of(&photos, &Subject::Album("Tour".to_string())).unwrap();
+    library
+        .trash_photos(&tour, &["DSCF0004".to_string()], "2026-12-28T12:00:00")
+        .unwrap();
+    assert_eq!(photos_of(&library, &memory).unwrap().len(), 8);
+}
+
+#[test]
+fn of_photos_that_look_alike_memories_keep_the_one_the_user_likes() {
+    /// A picture that says when it was taken.
+    fn dated(picture: Vec<u8>) -> Vec<u8> {
+        let with_date = jpeg(AUGUST, b"");
+        // After the two bytes that begin a JPEG, a segment tells its length
+        // after the two that name it.
+        let length = usize::from(u16::from_be_bytes([with_date[4], with_date[5]]));
+        [&picture[..2], &with_date[2..4 + length], &picture[2..]].concat()
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let mut twin = checkers(20);
+    twin.push(0);
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", dated(checkers(20))),
+            ("DSCF0002.JPG", dated(twin)),
+            ("DSCF0003.JPG", dated(checkers(4))),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let shoot = target(2026, 8, "Shoot");
+    let folder = import_card(&mut library, &card_root, &shoot).album_dir;
+    fill_measures(&folder, &never(), &mut |_, _| {}).unwrap();
+    fill_thumbnails(&folder, &never(), &mut |_, _| {}).unwrap();
+    library.sync().unwrap();
+    let kept = |library: &Library| -> Vec<String> {
+        photos_to_remember(library, "en", USUAL_DIFFERENCE)
+            .unwrap()
+            .into_iter()
+            .map(|photo| photo.stem)
+            .collect()
+    };
+    assert_eq!(kept(&library), ["DSCF0001", "DSCF0003"]);
+
+    library
+        .annotate(
+            &shoot,
+            &["DSCF0002".to_string()],
+            &Change {
+                stars: Some(4),
+                ..Change::default()
+            },
+        )
+        .unwrap();
+    assert_eq!(kept(&library), ["DSCF0002", "DSCF0003"]);
 }

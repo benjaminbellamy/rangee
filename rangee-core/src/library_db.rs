@@ -2909,7 +2909,7 @@ impl Library {
 
     /// The photos of each group that look alike, the best first; those as
     /// good as each other, the sharpest first.
-    fn ranked_groups(&self, difference: u32) -> Result<Vec<Vec<Ranked>>> {
+    pub(crate) fn ranked_groups(&self, difference: u32) -> Result<Vec<Vec<Ranked>>> {
         let measured: HashMap<(String, String), Measures> = self
             .conn
             .prepare(&format!(

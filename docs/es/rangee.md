@@ -440,12 +440,11 @@ pedir sus fotos y luego esperarlas.
 
 ### Enviar las fotos
 
-Pulsa **Hacer copia ahora**, en la página de inicio o en la configuración.
-Solo se envía lo que la copia de seguridad aún no tiene. Las Tareas muestran
-cuántos archivos y qué cantidad se han enviado, y el tiempo que queda.
-Puedes detenerla en cualquier momento: la siguiente sigue desde ahí. Un
-archivo que no se pudo enviar aparece en el Registro, y se envía la próxima
-vez.
+Pulsa **Hacer copia**, en la página de inicio o en la configuración. Solo se
+envía lo que la copia de seguridad aún no tiene. Las Tareas muestran cuántos
+archivos y qué cantidad se han enviado, y el tiempo que queda. Puedes
+detenerla en cualquier momento: la siguiente sigue desde ahí. Un archivo que
+no se pudo enviar aparece en el Registro, y se envía la próxima vez.
 
 La página de inicio tiene una ficha **Copia de seguridad en línea** para
 cada almacenamiento. Dice cuántas fotos quedan por enviar, cuándo se hizo la

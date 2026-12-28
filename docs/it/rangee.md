@@ -440,12 +440,12 @@ vanno richieste, e poi attese.
 
 ### Inviare le foto
 
-Premere **Esegui il backup ora**, nella pagina iniziale o nelle
-impostazioni. Viene inviato solo ciò che il backup non ha ancora. Le
-Attività mostrano quanti file e quale quantità sono stati inviati, e il
-tempo rimanente. Si può interrompere in qualsiasi momento: il backup
-successivo riprende da lì. Un file che non è stato possibile inviare è
-indicato nel Registro, e viene inviato la volta dopo.
+Premere **Fai backup**, nella pagina iniziale o nelle impostazioni. Viene
+inviato solo ciò che il backup non ha ancora. Le Attività mostrano quanti
+file e quale quantità sono stati inviati, e il tempo rimanente. Si può
+interrompere in qualsiasi momento: il backup successivo riprende da lì. Un
+file che non è stato possibile inviare è indicato nel Registro, e viene
+inviato la volta dopo.
 
 La pagina iniziale ha una scheda **Backup online** per ogni spazio online.
 Dice quante foto restano da inviare, quando è stato fatto l'ultimo backup e

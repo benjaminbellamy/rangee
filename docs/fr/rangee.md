@@ -457,12 +457,12 @@ Archive, n’est pas offerte : il faut demander ses photos, puis les attendre.
 
 ### Envoyer les photos
 
-Appuyez sur **Sauvegarder maintenant**, sur la page d’accueil ou dans les
-paramètres. Seul ce que la sauvegarde n’a pas encore est envoyé. Les Tâches
-montrent combien de fichiers et quelle quantité sont envoyés, et le temps
-restant. Vous pouvez arrêter à tout moment : la sauvegarde suivante reprend
-de là. Un fichier qui n’a pas pu être envoyé est nommé dans le Journal, et
-envoyé la fois suivante.
+Appuyez sur **Sauvegarder**, sur la page d’accueil ou dans les paramètres.
+Seul ce que la sauvegarde n’a pas encore est envoyé. Les Tâches montrent
+combien de fichiers et quelle quantité sont envoyés, et le temps restant.
+Vous pouvez arrêter à tout moment : la sauvegarde suivante reprend de là. Un
+fichier qui n’a pas pu être envoyé est nommé dans le Journal, et envoyé la
+fois suivante.
 
 La page d’accueil a une carte **Sauvegarde en ligne** pour chaque stockage.
 Elle dit combien de photos restent à envoyer, quand la dernière sauvegarde a

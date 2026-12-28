@@ -936,7 +936,7 @@ msgid "What the storage asks for keeping 1 GiB for a month. Empty for the price 
 msgstr "Lo que pide el almacenamiento por guardar 1 GiB durante un mes. Vacío para el precio de OVH que rangée conoce"
 
 msgid "Back up now"
-msgstr "Hacer copia ahora"
+msgstr "Hacer copia"
 
 msgid "Send to every ticked storage what it does not hold yet, encrypted"
 msgstr "Enviar cifrado a cada almacenamiento marcado lo que aún no contiene"

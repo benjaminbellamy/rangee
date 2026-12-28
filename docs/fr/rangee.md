@@ -14,6 +14,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Importer](#importer)
 - [Les tâches, et quitter pendant qu’elles
   tournent](#les-tâches-et-quitter-pendant-quelles-tournent)
+- [Messages](#messages)
 - [Parcourir](#parcourir)
 - [Trier les photos](#trier-les-photos)
 - [Ce que rangée calcule à partir des
@@ -645,6 +646,51 @@ Quitter pendant qu’un travail tourne pose d’abord la question :
   et les albums qui attendent reprennent là où ils se sont arrêtés, la
   prochaine fois que leur disque de travail est ouvert.
 
+## Messages
+
+La cloche, en haut à droite de la fenêtre juste à gauche du menu, garde ce
+qu’il faut savoir. Un point sur elle dit qu’il y a du nouveau. Un clic
+dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
+
+- **Problèmes** : une tâche a échoué, ou des fichiers sont à regarder. C’est
+  dit même quand la tâche était courte.
+- **Copies et sauvegardes en retard** : des photos attendent depuis plus
+  d’un mois de partir vers l’une de vos copies ou l’un de vos stockages S3.
+- **Disques presque pleins** : il reste moins de 5 % de libre sur le disque
+  de travail ou sur une copie branchée.
+- **Tâches terminées** : une tâche que vous avez lancée a pris plus d’une
+  minute, et elle est finie.
+
+Un clic sur un problème ouvre le Journal ; un clic sur un autre message
+ouvre la page dont il parle. La croix retire un message, et **Tout retirer**
+vide la liste. Les messages restent jusqu’à ce que vous les retiriez, même
+si rangée a été fermé entre-temps. Ils sont gardés sur cet ordinateur, pas
+sur vos disques. Une tâche que vous arrêtez vous-même ne donne pas de
+message.
+
+### Les rappels
+
+Le mois part de la dernière sauvegarde ou synchronisation, ou du dernier
+jour où rien n’attendait : une photo importée aujourd’hui n’est jamais en
+retard aujourd’hui. Une copie qui n’est pas branchée est rappelée aussi. Un
+stockage rempli par un autre conteneur ne donne pas de rappel : il n’y a
+rien à faire de votre côté.
+
+Un rappel disparaît de lui-même une fois la sauvegarde ou la synchronisation
+faite, ou quand le disque a de nouveau de la place. Si vous le retirez
+avant, il revient après un mois.
+
+### Sur le bureau
+
+Pendant que vous utilisez un autre programme, les problèmes et les tâches
+terminées apparaissent aussi dans une notification du bureau. Un clic dessus
+ramène rangée et ouvre ce dont elle parle. rangée doit être ouvert : une
+fois fermé, il ne dit rien.
+
+Dans les paramètres, sous **Général**, vous choisissez quels messages vous
+voulez, si le bureau les montre aussi, et quand une copie ou une sauvegarde
+est en retard : après 1, 3 ou 6 mois.
+
 ## Parcourir
 
 ### Le panneau de gauche
@@ -662,8 +708,9 @@ En haut de la fenêtre. Tapez une partie d’un nom d’album, une date comme
 Entrée. Précédent et suivant fonctionnent comme dans un navigateur web, et
 n’importe quelle page peut être ajoutée aux favoris. **Accueil** et
 **Historique** sont à sa gauche, après Précédent et Suivant. À sa droite se
-trouvent **Favoris**, **Importer**, **Paramètres** et le menu. Ce qui est
-prévu et pas encore construit est affiché en gris, à sa future place.
+trouvent **Favoris**, **Importer**, **Paramètres**, la cloche et le menu. Ce
+qui est prévu et pas encore construit est affiché en gris, à sa future
+place.
 
 **Documentation**, dans le menu et sur la page d’accueil, ouvre ce texte
 dans une fenêtre à part, qui reste au-dessus de celle de rangée. Son
@@ -1519,8 +1566,8 @@ pour nommer un lieu ou dessiner une carte.
   français, allemand, espagnol, italien, néerlandais), appliquée au prochain
   démarrage ; que faire de ce que d’autres logiciels ont écrit ; ce que fait
   un double clic et quels programmes ouvrent les photos ; comment une image
-  copiée est faite ; et un bouton qui reconstruit l’index du disque de
-  travail.
+  copiée est faite ; quels messages donne la cloche, et si le bureau les
+  montre aussi ; et un bouton qui reconstruit l’index du disque de travail.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
@@ -1544,11 +1591,11 @@ pour nommer un lieu ou dessiner une carte.
 ### Repartir de zéro
 
 **Réinitialiser rangée…**, en bas de **Général**, efface tout ce que rangée
-garde sur cet ordinateur : vos réglages, la liste de vos disques, vos
-stockages S3 avec leurs clés et leurs phrases secrètes, et vos comptes
-Immich et Pixelfed. La question est posée deux fois, et la seconde fois il
-faut taper `RESET`. rangée se ferme ensuite, puis s’ouvre à nouveau comme au
-premier jour.
+garde sur cet ordinateur : vos réglages, vos messages, la liste de vos
+disques, vos stockages S3 avec leurs clés et leurs phrases secrètes, et vos
+comptes Immich et Pixelfed. La question est posée deux fois, et la seconde
+fois il faut taper `RESET`. rangée se ferme ensuite, puis s’ouvre à nouveau
+comme au premier jour.
 
 Aucun disque n’est touché : vos photos, albums, cœurs, mots-clés et noms
 restent. Votre sauvegarde en ligne et ce que vous avez partagé restent
@@ -1560,6 +1607,7 @@ ne pourra rouvrir la sauvegarde en ligne.
 - Ctrl+L : champ d’emplacement.
 - Alt+Gauche, Alt+Droite : précédent et suivant.
 - Ctrl+I : le panneau de droite.
+- Ctrl+M : les messages.
 - F11 : la photo sur tout l’écran, et retour.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.

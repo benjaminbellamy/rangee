@@ -13,6 +13,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Backing up online](#backing-up-online)
 - [Importing](#importing)
 - [Tasks, and quitting while they run](#tasks-and-quitting-while-they-run)
+- [Messages](#messages)
 - [Browsing](#browsing)
 - [Sorting photos](#sorting-photos)
 - [What rangée works out of photos](#what-rangée-works-out-of-photos)
@@ -591,6 +592,48 @@ Quitting while a job runs asks first:
   albums that wait start again where they stopped, the next time their
   working drive is opened.
 
+## Messages
+
+The bell, at the top right of the window just left of the menu, keeps what
+you should know. A dot on it says that there is something new. A click on
+it, or Ctrl+M, opens the list, grouped by nature:
+
+- **Problems**: a task failed, or files need a look. Told even when the task
+  was short.
+- **Late copies and backups**: photos have been waiting for more than a
+  month to go to one of your copies or of your S3 storages.
+- **Drives nearly full**: less than 5 % is free on the working drive or on a
+  connected copy.
+- **Finished tasks**: a task you started took more than a minute, and is
+  done.
+
+A click on a problem opens the Log; a click on another message opens the
+page it is about. The cross removes one message, and **Remove all** empties
+the list. Messages stay until you remove them, even when rangée was closed
+in between. They are kept on this computer, not on your drives. A task you
+stop yourself gives no message.
+
+### Reminders
+
+The month starts at the last backup or sync, or on the last day nothing was
+waiting: a photo imported today is never late today. A copy that is not
+connected is reminded of too. A storage that another container fills gives
+no reminder: there is nothing for you to do.
+
+A reminder goes by itself once the backup or the sync is done, or once the
+drive has room again. If you remove it before that, it comes back after a
+month.
+
+### On the desktop
+
+While you use another program, problems and finished tasks also show as a
+notification of your desktop. A click on it brings rangée back and opens
+what it is about. rangée must be open: once closed, it tells nothing.
+
+In the settings, under **General**, you choose which messages you want,
+whether the desktop shows them too, and when a copy or a backup is late:
+after 1, 3 or 6 months.
+
 ## Browsing
 
 ### The left panel
@@ -607,8 +650,8 @@ At the top of the window. Type part of an album name, a date such as
 `2026-08`, a search, or a command such as `import`, then press Enter. Back
 and forward work as in a web browser, and any page can be bookmarked.
 **Home** and **History** are on its left, after Back and Forward. On its
-right are **Bookmarks**, **Import**, **Settings** and the menu. What is
-planned and not built yet is shown in grey, at its future place.
+right are **Bookmarks**, **Import**, **Settings**, the bell and the menu.
+What is planned and not built yet is shown in grey, at its future place.
 
 **Documentation**, in the menu and on the home page, opens this text in a
 window of its own, which stays above that of rangée. Its index is on the
@@ -1398,8 +1441,9 @@ map.
   always both); the language (English, French, German, Spanish, Italian,
   Dutch), applied at the next start; what to do with what other software
   wrote; what a double click does and which programs open photos; how a
-  copied image is made; and a button that rebuilds the index of the working
-  drive.
+  copied image is made; which messages the bell gives, and whether the
+  desktop shows them too; and a button that rebuilds the index of the
+  working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Places**: the place-name service, with a button that puts back the
@@ -1419,10 +1463,10 @@ map.
 ### Starting again from nothing
 
 **Reset rangée…**, at the bottom of **General**, erases all that rangée
-keeps on this computer: your settings, the list of your drives, your S3
-storages with their keys and passphrases, and your Immich and Pixelfed
-accounts. It asks twice, and the second time you type `RESET`. rangée then
-closes, and opens again as on the first day.
+keeps on this computer: your settings, your messages, the list of your
+drives, your S3 storages with their keys and passphrases, and your Immich
+and Pixelfed accounts. It asks twice, and the second time you type `RESET`.
+rangée then closes, and opens again as on the first day.
 
 No drive is touched: your photos, albums, hearts, keywords and names stay.
 Your online backup and what you shared stay too. Write down your keys and
@@ -1433,6 +1477,7 @@ passphrases first: without them, nobody can open the online backup again.
 - Ctrl+L: location field.
 - Alt+Left, Alt+Right: back and forward.
 - Ctrl+I: the right panel.
+- Ctrl+M: the messages.
 - F11: the photo on the whole screen, and back.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.

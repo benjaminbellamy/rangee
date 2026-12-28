@@ -115,6 +115,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Empties the laptop for the next trip, once each photo is proven to be on the
   main drive, and remembers what it held.
 - Verifies the drive and reports on its health.
+- Tells you, behind a bell, what went wrong, which copies and backups are
+  late, which drives are nearly full, and which long tasks are done.
 - Tells on its home page how many photos all your drives hold, whether they
   follow the 3-2-1 rule, and how much room is left.
 
@@ -126,8 +128,6 @@ already shown at its place, greyed and marked "later".
 
 What is planned and not built yet, roughly in this order:
 
-- **A message center**, behind a bell in the top bar: a task that is done, a
-  backup that is late.
 - **Memories**: old photos brought back, such as "a year ago" or "2026 in
   pictures", picked from what rangée already knows of them. With them, albums
   on the home page that fill themselves.

@@ -13,6 +13,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Online sichern](#online-sichern)
 - [Importieren](#importieren)
 - [Aufgaben, und Beenden, während sie laufen](#aufgaben-und-beenden-während-sie-laufen)
+- [Mitteilungen](#mitteilungen)
 - [Fotos durchsehen](#fotos-durchsehen)
 - [Fotos sortieren](#fotos-sortieren)
 - [Was rangée aus Fotos berechnet](#was-rangée-aus-fotos-berechnet)
@@ -654,6 +655,52 @@ Wenn Sie beenden, während ein Vorgang läuft, fragt rangée zuerst:
   angehalten haben, sobald ihr Arbeitslaufwerk das nächste Mal geöffnet
   wird.
 
+## Mitteilungen
+
+Die Glocke, oben rechts im Fenster direkt links vom Menü, bewahrt auf, was
+Sie wissen sollten. Ein Punkt an ihr sagt, dass es etwas Neues gibt. Ein
+Klick darauf, oder Strg+M, öffnet die Liste, nach Art geordnet:
+
+- **Probleme**: Eine Aufgabe ist gescheitert, oder Dateien sind anzusehen.
+  Das wird auch bei einer kurzen Aufgabe mitgeteilt.
+- **Überfällige Kopien und Sicherungen**: Fotos warten seit mehr als einem
+  Monat darauf, auf eine Ihrer Kopien oder in einen Ihrer S3-Speicher zu
+  kommen.
+- **Fast volle Laufwerke**: Auf dem Arbeitslaufwerk oder auf einer
+  angeschlossenen Kopie sind weniger als 5 % frei.
+- **Erledigte Aufgaben**: Eine Aufgabe, die Sie gestartet haben, hat mehr
+  als eine Minute gedauert und ist fertig.
+
+Ein Klick auf ein Problem öffnet das Protokoll; ein Klick auf eine andere
+Mitteilung öffnet die Seite, um die es geht. Das Kreuz entfernt eine
+Mitteilung, und **Alle entfernen** leert die Liste. Mitteilungen bleiben,
+bis Sie sie entfernen, auch wenn rangée inzwischen geschlossen war. Sie
+liegen auf diesem Rechner, nicht auf Ihren Laufwerken. Eine Aufgabe, die Sie
+selbst anhalten, ergibt keine Mitteilung.
+
+### Erinnerungen
+
+Der Monat beginnt mit der letzten Sicherung oder Synchronisierung, oder am
+letzten Tag, an dem nichts wartete: Ein heute importiertes Foto ist heute
+nie überfällig. Auch an eine Kopie, die nicht angeschlossen ist, wird
+erinnert. Ein Speicher, den ein anderer Container füllt, ergibt keine
+Erinnerung: Für Sie gibt es dort nichts zu tun.
+
+Eine Erinnerung verschwindet von selbst, sobald die Sicherung oder die
+Synchronisierung erledigt ist oder das Laufwerk wieder Platz hat. Entfernen
+Sie sie vorher, kommt sie nach einem Monat wieder.
+
+### Auf dem Desktop
+
+Während Sie ein anderes Programm benutzen, erscheinen Probleme und erledigte
+Aufgaben auch als Benachrichtigung des Desktops. Ein Klick darauf holt
+rangée zurück und öffnet, worum es geht. rangée muss geöffnet sein:
+Geschlossen teilt es nichts mit.
+
+In den Einstellungen, unter **Allgemein**, wählen Sie, welche Mitteilungen
+Sie wollen, ob der Desktop sie auch zeigt, und wann eine Kopie oder eine
+Sicherung überfällig ist: nach 1, 3 oder 6 Monaten.
+
 ## Fotos durchsehen
 
 ### Die linke Seitenleiste
@@ -671,8 +718,9 @@ Oben im Fenster. Geben Sie einen Teil eines Albumnamens, ein Datum wie
 dann die Eingabetaste. Zurück und Vor arbeiten wie in einem Webbrowser, und
 für jede Seite lässt sich ein Lesezeichen setzen. **Startseite** und
 **Verlauf** stehen links davon, nach Zurück und Vor. Rechts davon stehen
-**Lesezeichen**, **Importieren**, **Einstellungen** und das Menü. Was
-geplant und noch nicht gebaut ist, steht grau an seinem künftigen Platz.
+**Lesezeichen**, **Importieren**, **Einstellungen**, die Glocke und das
+Menü. Was geplant und noch nicht gebaut ist, steht grau an seinem künftigen
+Platz.
 
 **Dokumentation**, im Menü und auf der Startseite, öffnet diesen Text in
 einem eigenen Fenster, das über dem von rangée bleibt. Links steht das
@@ -1542,8 +1590,9 @@ zeichnen.
   Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start gilt;
   was mit dem geschieht, was andere Software geschrieben hat; was ein
   Doppelklick tut und welche Programme Fotos öffnen; wie ein kopiertes Bild
-  gemacht wird; und eine Schaltfläche, die den Index des Arbeitslaufwerks
-  neu aufbaut.
+  gemacht wird; welche Mitteilungen die Glocke gibt, und ob der Desktop sie
+  auch zeigt; und eine Schaltfläche, die den Index des Arbeitslaufwerks neu
+  aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
@@ -1567,11 +1616,11 @@ zeichnen.
 ### Ganz von vorn anfangen
 
 **rangée zurücksetzen…**, unten in **Allgemein**, löscht alles, was rangée
-auf diesem Rechner aufbewahrt: Ihre Einstellungen, die Liste Ihrer
-Laufwerke, Ihre S3-Speicher mit ihren Schlüsseln und Passphrasen und Ihre
-Konten bei Immich und Pixelfed. Es wird zweimal gefragt, und beim zweiten
-Mal tippen Sie `RESET`. rangée schließt sich danach und öffnet sich wieder
-wie am ersten Tag.
+auf diesem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die
+Liste Ihrer Laufwerke, Ihre S3-Speicher mit ihren Schlüsseln und Passphrasen
+und Ihre Konten bei Immich und Pixelfed. Es wird zweimal gefragt, und beim
+zweiten Mal tippen Sie `RESET`. rangée schließt sich danach und öffnet sich
+wieder wie am ersten Tag.
 
 Kein Laufwerk wird angerührt: Ihre Fotos, Alben, Herzen, Stichwörter und
 Namen bleiben. Ihre Online-Sicherung und was Sie geteilt haben, bleiben
@@ -1583,6 +1632,7 @@ kann niemand die Online-Sicherung wieder öffnen.
 - Strg+L: Adressfeld.
 - Alt+Links, Alt+Rechts: zurück und vor.
 - Strg+I: die rechte Seitenleiste.
+- Strg+M: die Mitteilungen.
 - F11: das Foto auf dem ganzen Bildschirm, und zurück.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung

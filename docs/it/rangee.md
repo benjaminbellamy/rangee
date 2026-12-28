@@ -13,6 +13,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Fare il backup online](#fare-il-backup-online)
 - [Importare](#importare)
 - [Le attività, e uscire mentre sono in corso](#le-attività-e-uscire-mentre-sono-in-corso)
+- [Messaggi](#messaggi)
 - [Sfogliare](#sfogliare)
 - [Fare la cernita delle foto](#fare-la-cernita-delle-foto)
 - [Ciò che rangée calcola dalle foto](#ciò-che-rangée-calcola-dalle-foto)
@@ -628,6 +629,50 @@ Se si esce mentre un lavoro è in corso, rangée prima chiede:
   gli album in attesa ripartono da dove si erano fermati, alla prossima
   apertura della loro unità di lavoro.
 
+## Messaggi
+
+La campana, in alto a destra nella finestra subito a sinistra del menù,
+conserva ciò che serve sapere. Un punto su di essa dice che c'è qualcosa di
+nuovo. Un clic sulla campana, o Ctrl+M, apre l'elenco, raggruppato per tipo:
+
+- **Problemi**: un'attività non è riuscita, o ci sono file da guardare.
+  Viene detto anche quando l'attività era breve.
+- **Copie e backup in ritardo**: alcune foto aspettano da più di un mese di
+  andare in una delle copie o in uno degli spazi online S3.
+- **Unità quasi piene**: resta meno del 5 % libero sull'unità di lavoro o su
+  una copia collegata.
+- **Attività terminate**: un'attività avviata a mano è durata più di un
+  minuto, ed è finita.
+
+Un clic su un problema apre il Registro; un clic su un altro messaggio apre
+la pagina di cui parla. La croce rimuove un messaggio, e **Rimuovi tutti**
+svuota l'elenco. I messaggi restano finché non vengono rimossi, anche se nel
+frattempo rangée è stato chiuso. Sono conservati su questo computer, non
+sulle unità. Un'attività interrotta a mano non dà messaggi.
+
+### I promemoria
+
+Il mese parte dall'ultimo backup o dall'ultima sincronizzazione, o
+dall'ultimo giorno in cui nulla era in attesa: una foto importata oggi non è
+mai in ritardo oggi. Viene ricordata anche una copia che non è collegata.
+Uno spazio online riempito da un altro container non dà promemoria: lì non
+c'è nulla da fare.
+
+Un promemoria sparisce da solo una volta fatto il backup o la
+sincronizzazione, o quando l'unità ha di nuovo spazio. Se viene rimosso
+prima, torna dopo un mese.
+
+### Sulla scrivania
+
+Mentre si usa un altro programma, i problemi e le attività terminate
+appaiono anche in una notifica della scrivania. Un clic su di essa riporta
+rangée in primo piano e apre ciò di cui parla. rangée deve essere aperto:
+una volta chiuso, non avvisa di nulla.
+
+Nelle impostazioni, in **Generale**, si sceglie quali messaggi ricevere, se
+la scrivania li mostra anch'essa, e quando una copia o un backup è in
+ritardo: dopo 1, 3 o 6 mesi.
+
 ## Sfogliare
 
 ### Il pannello sinistro
@@ -645,8 +690,9 @@ In cima alla finestra. Digitare parte di un nome di album, una data come
 Indietro e avanti funzionano come in un browser web, e qualsiasi pagina può
 essere aggiunta ai segnalibri. **Pagina iniziale** e **Cronologia** sono
 alla sua sinistra, dopo Indietro e Avanti. Alla sua destra ci sono
-**Segnalibri**, **Importa**, **Impostazioni** e il menù. Ciò che è previsto
-e non ancora realizzato è mostrato in grigio, al suo futuro posto.
+**Segnalibri**, **Importa**, **Impostazioni**, la campana e il menù. Ciò che
+è previsto e non ancora realizzato è mostrato in grigio, al suo futuro
+posto.
 
 **Documentazione**, nel menù e nella pagina iniziale, apre questo testo in
 una finestra a parte, che resta sopra quella di rangée. L'indice è a
@@ -1488,8 +1534,8 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   francese, tedesco, spagnolo, italiano, olandese), applicata al prossimo
   avvio; che cosa fare di ciò che hanno scritto altri programmi; che cosa fa
   un doppio clic e quali programmi aprono le foto; come viene fatta
-  un'immagine copiata; e un pulsante che ricostruisce l'indice dell'unità di
-  lavoro.
+  un'immagine copiata; quali messaggi dà la campana, e se anche la scrivania
+  li mostra; e un pulsante che ricostruisce l'indice dell'unità di lavoro.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
@@ -1514,10 +1560,11 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 ### Ricominciare da zero
 
 **Reimposta rangée…**, in fondo a **Generale**, cancella tutto ciò che
-rangée conserva su questo computer: le impostazioni, l'elenco delle unità,
-gli spazi online S3 con le loro chiavi e passphrase, e gli account Immich e
-Pixelfed. La domanda viene posta due volte, e la seconda volta bisogna
-scrivere `RESET`. Poi rangée si chiude, e si riapre come il primo giorno.
+rangée conserva su questo computer: le impostazioni, i messaggi, l'elenco
+delle unità, gli spazi online S3 con le loro chiavi e passphrase, e gli
+account Immich e Pixelfed. La domanda viene posta due volte, e la seconda
+volta bisogna scrivere `RESET`. Poi rangée si chiude, e si riapre come il
+primo giorno.
 
 Nessuna unità viene toccata: le foto, gli album, i cuori, le parole chiave e
 i nomi restano. Restano anche il backup online e ciò che è stato condiviso.
@@ -1529,6 +1576,7 @@ riaprire il backup online.
 - Ctrl+L: campo dell'indirizzo.
 - Alt+Sinistra, Alt+Destra: indietro e avanti.
 - Ctrl+I: il pannello destro.
+- Ctrl+M: i messaggi.
 - F11: la foto a tutto schermo, e ritorno.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.

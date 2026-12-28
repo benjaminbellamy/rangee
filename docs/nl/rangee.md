@@ -13,6 +13,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Online een back-up maken](#online-een-back-up-maken)
 - [Importeren](#importeren)
 - [Taken, en afsluiten terwijl ze lopen](#taken-en-afsluiten-terwijl-ze-lopen)
+- [Berichten](#berichten)
 - [Bladeren](#bladeren)
 - [Foto’s sorteren](#fotos-sorteren)
 - [Wat rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent)
@@ -639,6 +640,50 @@ Als u afsluit terwijl een taak loopt, vraagt rangée eerst:
   verificatie en de albums die wachten gaan verder waar ze waren gestopt,
   de volgende keer dat hun werkschijf wordt geopend.
 
+## Berichten
+
+De bel, rechtsboven in het venster net links van het menu, bewaart wat u
+moet weten. Een stip erop zegt dat er iets nieuws is. Een klik erop, of
+Ctrl+M, opent de lijst, gegroepeerd naar soort:
+
+- **Problemen**: een taak is mislukt, of er zijn bestanden om te bekijken.
+  Dat wordt ook bij een korte taak gemeld.
+- **Late kopieën en back-ups**: foto’s wachten al meer dan een maand om naar
+  een van uw kopieën of een van uw S3-opslagplaatsen te gaan.
+- **Bijna volle schijven**: er is minder dan 5 % vrij op de werkschijf of op
+  een aangesloten kopie.
+- **Voltooide taken**: een taak die u hebt gestart duurde langer dan een
+  minuut, en is klaar.
+
+Een klik op een probleem opent het Logboek; een klik op een ander bericht
+opent de pagina waar het over gaat. Het kruisje verwijdert één bericht, en
+**Alles verwijderen** maakt de lijst leeg. Berichten blijven tot u ze
+verwijdert, ook als rangée intussen gesloten was. Ze worden op deze computer
+bewaard, niet op uw schijven. Een taak die u zelf stopt, geeft geen bericht.
+
+### Herinneringen
+
+De maand begint bij de laatste back-up of synchronisatie, of op de laatste
+dag dat er niets wachtte: een foto die vandaag is geïmporteerd, is vandaag
+nooit te laat. Ook aan een kopie die niet is aangesloten wordt u herinnerd.
+Een opslagplaats die door een andere container wordt gevuld, geeft geen
+herinnering: daar hoeft u niets te doen.
+
+Een herinnering verdwijnt vanzelf zodra de back-up of de synchronisatie is
+gedaan, of zodra de schijf weer ruimte heeft. Verwijdert u ze eerder, dan
+komt ze na een maand terug.
+
+### Op het bureaublad
+
+Terwijl u een ander programma gebruikt, verschijnen problemen en voltooide
+taken ook als melding van het bureaublad. Een klik erop haalt rangée terug
+en opent waar het over gaat. rangée moet open zijn: eenmaal gesloten meldt
+het niets.
+
+In de instellingen, onder **Algemeen**, kiest u welke berichten u wilt, of
+het bureaublad ze ook toont, en wanneer een kopie of een back-up te laat is:
+na 1, 3 of 6 maanden.
+
 ## Bladeren
 
 ### Het linkerpaneel
@@ -656,8 +701,8 @@ Bovenaan het venster. Typ een deel van een albumnaam, een datum zoals
 Enter. Terug en vooruit werken zoals in een webbrowser, en voor elke pagina
 kan een bladwijzer worden gemaakt. **Start** en **Geschiedenis** staan links
 ervan, na Terug en Vooruit. Rechts ervan staan **Bladwijzers**,
-**Importeren**, **Instellingen** en het menu. Wat gepland is en nog niet
-gebouwd, staat in grijs op zijn toekomstige plaats.
+**Importeren**, **Instellingen**, de bel en het menu. Wat gepland is en nog
+niet gebouwd, staat in grijs op zijn toekomstige plaats.
 
 **Documentatie**, in het menu en op de startpagina, opent deze tekst in een
 eigen venster, dat boven dat van rangée blijft. De inhoudsopgave staat
@@ -1506,7 +1551,8 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   Italiaans, Nederlands), toegepast bij de volgende start; wat er gebeurt
   met wat andere software heeft geschreven; wat een dubbelklik doet en welke
   programma’s foto’s openen; hoe een gekopieerde afbeelding wordt gemaakt;
-  en een knop die de index van de werkschijf opnieuw opbouwt.
+  welke berichten de bel geeft, en of het bureaublad ze ook toont; en een
+  knop die de index van de werkschijf opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
@@ -1530,10 +1576,11 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 ### Helemaal opnieuw beginnen
 
 **rangée opnieuw instellen…**, onderaan bij **Algemeen**, wist alles wat
-rangée op deze computer bewaart: uw instellingen, de lijst van uw schijven,
-uw S3-opslagplaatsen met hun sleutels en wachtwoordzinnen, en uw accounts
-bij Immich en Pixelfed. Het wordt twee keer gevraagd, en de tweede keer typt
-u `RESET`. Daarna sluit rangée, en opent het weer zoals op de eerste dag.
+rangée op deze computer bewaart: uw instellingen, uw berichten, de lijst van
+uw schijven, uw S3-opslagplaatsen met hun sleutels en wachtwoordzinnen, en
+uw accounts bij Immich en Pixelfed. Het wordt twee keer gevraagd, en de
+tweede keer typt u `RESET`. Daarna sluit rangée, en opent het weer zoals op
+de eerste dag.
 
 Geen enkele schijf wordt aangeraakt: uw foto’s, albums, hartjes, trefwoorden
 en namen blijven. Uw online back-up en wat u hebt gedeeld, blijven ook.
@@ -1545,6 +1592,7 @@ online back-up nog openen.
 - Ctrl+L: locatieveld.
 - Alt+Links, Alt+Rechts: terug en vooruit.
 - Ctrl+I: het rechterpaneel.
+- Ctrl+M: de berichten.
 - F11: de foto op het hele scherm, en terug.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering

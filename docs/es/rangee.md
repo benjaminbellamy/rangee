@@ -13,6 +13,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Hacer la copia de seguridad en línea](#hacer-la-copia-de-seguridad-en-línea)
 - [Importar](#importar)
 - [Las tareas, y salir mientras están en curso](#las-tareas-y-salir-mientras-están-en-curso)
+- [Mensajes](#mensajes)
 - [Explorar](#explorar)
 - [Clasificar las fotos](#clasificar-las-fotos)
 - [Lo que rangée calcula a partir de las fotos](#lo-que-rangée-calcula-a-partir-de-las-fotos)
@@ -629,6 +630,51 @@ Al salir mientras hay un trabajo en curso, rangée pregunta primero:
   verificación y los álbumes que esperan se reanudan donde se detuvieron,
   la próxima vez que se abra su unidad de trabajo.
 
+## Mensajes
+
+La campana, arriba a la derecha de la ventana, justo a la izquierda del
+menú, guarda lo que conviene saber. Un punto en ella dice que hay algo
+nuevo. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
+
+- **Problemas**: una tarea ha fallado, o hay archivos que mirar. Se avisa
+  aunque la tarea fuera corta.
+- **Copias y copias de seguridad atrasadas**: hay fotos que esperan desde
+  hace más de un mes para ir a una de tus copias o a uno de tus
+  almacenamientos S3.
+- **Unidades casi llenas**: queda menos del 5 % libre en la unidad de
+  trabajo o en una copia conectada.
+- **Tareas terminadas**: una tarea que has iniciado ha durado más de un
+  minuto, y ha terminado.
+
+Un clic en un problema abre el Registro; un clic en otro mensaje abre la
+página de la que habla. La cruz quita un mensaje, y **Quitar todos** vacía
+la lista. Los mensajes se quedan hasta que los quitas, aunque rangée se haya
+cerrado entretanto. Se guardan en este ordenador, no en tus unidades. Una
+tarea que detienes tú no da ningún mensaje.
+
+### Los recordatorios
+
+El mes empieza en la última copia de seguridad o sincronización, o el último
+día en que no esperaba nada: una foto importada hoy nunca está atrasada hoy.
+También se recuerda una copia que no está conectada. Un almacenamiento que
+llena otro contenedor no da ningún recordatorio: no tienes nada que hacer
+allí.
+
+Un recordatorio desaparece solo cuando se ha hecho la copia de seguridad o
+la sincronización, o cuando la unidad vuelve a tener espacio. Si lo quitas
+antes, vuelve pasado un mes.
+
+### En el escritorio
+
+Mientras usas otro programa, los problemas y las tareas terminadas aparecen
+también en una notificación del escritorio. Un clic en ella trae rangée de
+vuelta y abre aquello de lo que habla. rangée debe estar abierto: una vez
+cerrado, no avisa de nada.
+
+En la configuración, en **General**, eliges qué mensajes quieres, si el
+escritorio los muestra también, y cuándo está atrasada una copia o una copia
+de seguridad: después de 1, 3 o 6 meses.
+
 ## Explorar
 
 ### El panel izquierdo
@@ -645,9 +691,10 @@ En la parte superior de la ventana. Escribe parte de un nombre de álbum, una
 fecha como `2026-08`, una búsqueda, o una orden como `import`, y luego pulsa
 Intro. Atrás y adelante funcionan como en un navegador web, y cualquier
 página se puede añadir a los marcadores. **Inicio** e **Historial** están a
-su izquierda, después de Atrás y Adelante. A su derecha están **Marcadores**,
-**Importar**, **Configuración** y el menú. Lo que está previsto y aún no
-está hecho se muestra en gris, en su futuro lugar.
+su izquierda, después de Atrás y Adelante. A su derecha están
+**Marcadores**, **Importar**, **Configuración**, la campana y el menú. Lo
+que está previsto y aún no está hecho se muestra en gris, en su futuro
+lugar.
 
 **Documentación**, en el menú y en la página de inicio, abre este texto en
 una ventana aparte, que queda encima de la de rangée. El índice está a la
@@ -1486,7 +1533,8 @@ nombre a un lugar o dibujar un mapa.
   inferior muestran siempre ambos); el idioma (inglés, francés, alemán,
   español, italiano, neerlandés), que se aplica en el próximo inicio; qué
   hacer con lo que han escrito otros programas; qué hace un doble clic y qué
-  programas abren las fotos; cómo se hace una imagen copiada; y un botón que
+  programas abren las fotos; cómo se hace una imagen copiada; qué mensajes
+  da la campana, y si el escritorio los muestra también; y un botón que
   reconstruye el índice de la unidad de trabajo.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
@@ -1511,10 +1559,11 @@ nombre a un lugar o dibujar un mapa.
 ### Empezar de cero
 
 **Restablecer rangée…**, al final de **General**, borra todo lo que rangée
-guarda en este ordenador: tus ajustes, la lista de tus unidades, tus
-almacenamientos S3 con sus claves y sus frases de contraseña, y tus cuentas
-de Immich y Pixelfed. Pregunta dos veces, y la segunda vez hay que escribir
-`RESET`. rangée se cierra después, y vuelve a abrirse como el primer día.
+guarda en este ordenador: tus ajustes, tus mensajes, la lista de tus
+unidades, tus almacenamientos S3 con sus claves y sus frases de contraseña,
+y tus cuentas de Immich y Pixelfed. Pregunta dos veces, y la segunda vez hay
+que escribir `RESET`. rangée se cierra después, y vuelve a abrirse como el
+primer día.
 
 No se toca ninguna unidad: tus fotos, álbumes, corazones, palabras clave y
 nombres se quedan. Tu copia de seguridad en línea y lo que has compartido
@@ -1526,6 +1575,7 @@ ellas, nadie podrá volver a abrir la copia de seguridad en línea.
 - Ctrl+L: campo de ubicación.
 - Alt+Izquierda, Alt+Derecha: atrás y adelante.
 - Ctrl+I: el panel derecho.
+- Ctrl+M: los mensajes.
 - F11: la foto en toda la pantalla, y vuelta.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.

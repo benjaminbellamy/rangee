@@ -976,9 +976,11 @@ Wat is gemeten, is op twee plaatsen te zien:
   een foto die alleen is geopend, ook op het volledige scherm, staat het
   linksonder.
 
-Elke balk vergelijkt de foto met het hele album: leeg voor de slechtste, vol
-voor de beste, en rood onder een kwart. Een balk is geen cijfer: in een
-album met scherpe foto’s heeft de minst scherpe toch een lege balk.
+Elke balk vergelijkt de foto alleen met het eigen album. De slechtste van
+het album heeft een heel klein rood balkje, de beste een volle groene balk.
+Daartussen wordt de balk langer en gaat hij van rood naar geel en dan naar
+groen. Een balk is geen cijfer: in een album met scherpe foto’s heeft de
+minst scherpe toch een rode balk.
 
 Nog twee balken komen van de foto op ware grootte en van de camera. **Weinig
 korrel** kijkt naar de gladde delen van de afbeelding. Hij zegt niets als de

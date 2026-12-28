@@ -895,9 +895,10 @@ What was measured can be seen in two places:
   then to the bars, then to nothing again; its box shows which. Over a photo
   opened alone, on the whole screen too, it is at the bottom left.
 
-Each bar compares the photo with its whole album: empty for the lowest, full
-for the best, and red below a quarter. A bar is not a mark: in an album of
-sharp photos, the least sharp still has an empty one.
+Each bar compares the photo with its album alone. The worst of the album has
+a tiny red bar, the best a full green one. In between, the bar grows and
+goes from red to yellow, then to green. A bar is not a mark: in an album of
+sharp photos, the least sharp still has a red one.
 
 Two more bars are told by the photo at its full size and by the camera.
 **Little grain** looks at the smooth parts of the picture. It says nothing

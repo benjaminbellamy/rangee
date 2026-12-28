@@ -982,10 +982,11 @@ Ce qui a été mesuré se voit à deux endroits :
   toile, puis aux barres, puis de nouveau à rien ; sa case montre lequel.
   Sur une photo ouverte seule, en plein écran aussi, c’est en bas à gauche.
 
-Chaque barre compare la photo à tout son album : vide pour la moins bonne,
-pleine pour la meilleure, et rouge sous un quart. Une barre n’est pas une
-note : dans un album de photos nettes, la moins nette a quand même une barre
-vide.
+Chaque barre compare la photo à son seul album. La moins bonne de l’album a
+une toute petite barre rouge, la meilleure une barre verte et pleine. Entre
+les deux, la barre s’allonge et passe du rouge au jaune, puis au vert. Une
+barre n’est pas une note : dans un album de photos nettes, la moins nette a
+quand même une barre rouge.
 
 Deux autres barres viennent de la photo en taille réelle et de l’appareil.
 **Peu de grain** regarde les parties lisses de l’image. Elle ne dit rien

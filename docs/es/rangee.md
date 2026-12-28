@@ -957,9 +957,11 @@ Lo que se ha medido se ve en dos sitios:
   luego a las barras y otra vez a nada; su casilla muestra cuál. En una foto
   abierta sola, también a pantalla completa, está abajo a la izquierda.
 
-Cada barra compara la foto con todo su álbum: vacía para la peor, llena para
-la mejor, y roja por debajo de un cuarto. Una barra no es una nota: en un
-álbum de fotos nítidas, la menos nítida tiene aun así una barra vacía.
+Cada barra compara la foto solo con su álbum. La peor del álbum tiene una
+barra roja muy pequeña, la mejor una barra verde y llena. Entre las dos, la
+barra se alarga y pasa del rojo al amarillo, y luego al verde. Una barra no
+es una nota: en un álbum de fotos nítidas, la menos nítida tiene aun así una
+barra roja.
 
 Otras dos barras salen de la foto a tamaño real y de la cámara. **Poco
 grano** mira las partes lisas de la imagen. No dice nada cuando la cámara

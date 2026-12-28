@@ -996,10 +996,11 @@ Was gemessen wurde, ist an zwei Stellen zu sehen:
   dann zu den Balken, dann wieder zu nichts; das Kästchen zeigt, was gilt.
   Bei einem einzeln geöffneten Foto, auch im Vollbild, steht es unten links.
 
-Jeder Balken vergleicht das Foto mit seinem ganzen Album: leer beim
-schlechtesten, voll beim besten, und rot unter einem Viertel. Ein Balken ist
-keine Note: In einem Album voller scharfer Fotos hat das am wenigsten
-scharfe trotzdem einen leeren.
+Jeder Balken vergleicht das Foto nur mit seinem Album. Das schlechteste des
+Albums hat einen winzigen roten Balken, das beste einen vollen grünen.
+Dazwischen wird der Balken länger und geht von Rot über Gelb zu Grün. Ein
+Balken ist keine Note: In einem Album voller scharfer Fotos hat das am
+wenigsten scharfe trotzdem einen roten.
 
 Zwei weitere Balken stammen vom Foto in voller Größe und von der Kamera.
 **Wenig Korn** betrachtet die glatten Stellen des Bildes. Er sagt nichts,

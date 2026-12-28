@@ -955,9 +955,11 @@ Ciò che è stato misurato si vede in due punti:
   poi alle barre, poi di nuovo a niente; la sua casella mostra quale. Su una
   foto aperta da sola, anche a schermo intero, si trova in basso a sinistra.
 
-Ogni barra confronta la foto con tutto il suo album: vuota per la peggiore,
-piena per la migliore, e rossa sotto un quarto. Una barra non è un voto: in
-un album di foto nitide, la meno nitida ha comunque una barra vuota.
+Ogni barra confronta la foto solo con il suo album. La peggiore dell'album
+ha una piccolissima barra rossa, la migliore una barra verde e piena. Tra le
+due, la barra si allunga e passa dal rosso al giallo, poi al verde. Una
+barra non è un voto: in un album di foto nitide, la meno nitida ha comunque
+una barra rossa.
 
 Altre due barre vengono dalla foto a grandezza reale e dalla fotocamera.
 **Poca grana** guarda le parti lisce dell'immagine. Non dice nulla quando la

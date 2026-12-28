@@ -453,7 +453,6 @@ checkbutton.photo-tick check:checked { background-color: @accent_bg_color; }
 .sparkles.to-process { color: #9a9996; }
 /* On the colour of a label, which may be the accent colour. */
 .badge.label-red .sparkles, .badge.label-yellow .sparkles, .badge.label-green .sparkles, .badge.label-blue .sparkles, .badge.label-purple .sparkles { background-color: alpha(black, 0.75); border-radius: 6px; padding: 1px 3px; }
-levelbar.quality block.filled.low { background-color: @error_bg_color; }
 button.badge.alike, button.badge.whole-screen { min-height: 0; min-width: 0; }
 .alike-frame.framed { border: 4px solid #1c71d8; }
 .alike-frame.framed.second { border-color: #9141ac; }
@@ -4223,17 +4222,20 @@ fn level_line(index: usize, name: &str, value: &str, level: Option<f64>) -> gtk:
     words.append(&left_label(value, Some("caption")));
     let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
     line.append(&words);
-    let bar = gtk::LevelBar::new();
-    bar.set_value(level.unwrap_or(0.0));
-    bar.set_sensitive(level.is_some());
-    // Red under `LOW_LEVEL`, green above it, as over the grid.
-    bar.add_css_class("quality");
-    bar.remove_offset_value(Some(gtk::LEVEL_BAR_OFFSET_HIGH));
-    bar.add_offset_value(gtk::LEVEL_BAR_OFFSET_LOW, LOW_LEVEL);
+    let bar = gtk::DrawingArea::new();
+    bar.set_content_height(PANEL_BAR);
+    bar.set_draw_func(move |bar, context, width, height| {
+        let ink = bar.color();
+        let ink = (ink.red().into(), ink.green().into(), ink.blue().into());
+        let size = (f64::from(width), f64::from(height));
+        draw_bar(context, level, (0.0, 0.0), size, ink);
+    });
     line.append(&bar);
     line
 }
 
+/// How thick a bar of the right panel is.
+const PANEL_BAR: i32 = 8;
 const WEB_WIDTH: i32 = 260;
 const WEB_HEIGHT: i32 = 170;
 /// How far aside a spoke points, of 1, for its name to be written on that
@@ -4256,7 +4258,7 @@ const ICON_MARGIN: f64 = 5.0;
 /// Smaller, an icon says nothing.
 const SMALLEST_ICON: f64 = 7.0;
 /// The green of what is good, as on the labels.
-const WEB_INK: (f64, f64, f64) = (0.149, 0.635, 0.412);
+const WEB_INK: Ink = (0.149, 0.635, 0.412);
 
 /// The colour of the rings and spokes of a spider web, or of its names.
 type Ink = (f64, f64, f64);
@@ -4581,8 +4583,10 @@ const WITH_COLOURS: f64 = 100.0;
 const NAMED_WEB: f64 = 40.0;
 /// The room left free at the right of the bars.
 const BARS_RIGHT: f64 = 16.0;
-/// Under this level a bar is red.
-const LOW_LEVEL: f64 = 0.25;
+/// The colours of a bar: the worst of the album, half way, and the best.
+const WORST_INK: Ink = (0.878, 0.106, 0.141);
+const MIDDLE_INK: Ink = (0.965, 0.827, 0.176);
+const BEST_INK: Ink = WEB_INK;
 
 /// How high the score is written over a photo; and the lowest room that also
 /// shows the web or the bars.
@@ -4707,6 +4711,39 @@ fn round_bar(context: &gtk::cairo::Context, (left, top): (f64, f64), (wide, thic
     context.close_path();
 }
 
+/// The colour of a level: red for the worst of the album, through yellow, to
+/// green for the best.
+fn level_ink(level: f64) -> Ink {
+    let (from, to, share) = match level < 0.5 {
+        true => (WORST_INK, MIDDLE_INK, level * 2.0),
+        false => (MIDDLE_INK, BEST_INK, level * 2.0 - 1.0),
+    };
+    let mix = |from: f64, to: f64| from * (1.0 - share) + to * share;
+    (mix(from.0, to.0), mix(from.1, to.1), mix(from.2, to.2))
+}
+
+/// Draws the bar of a level, in its colour, over all the room it could
+/// fill. A photo without this level has that room alone.
+fn draw_bar(
+    context: &gtk::cairo::Context,
+    level: Option<f64>,
+    at: (f64, f64),
+    (wide, thick): (f64, f64),
+    ground: Ink,
+) {
+    // Drawing into a widget only fails once the widget is gone.
+    context.set_source_rgba(ground.0, ground.1, ground.2, 0.25);
+    round_bar(context, at, (wide, thick));
+    let _ = context.fill();
+    if let Some(level) = level {
+        let ink = level_ink(level);
+        context.set_source_rgb(ink.0, ink.1, ink.2);
+        // The worst keeps a dot, for its red to be seen.
+        round_bar(context, at, ((wide * level).max(thick), thick));
+        let _ = context.fill();
+    }
+}
+
 /// Draws each level as a bar, from `above` down: beside its icon and its
 /// name, or its icon alone where there is no room for names. Very low rows
 /// have neither.
@@ -4757,18 +4794,14 @@ fn draw_bars(
             let _ = context.restore();
         }
         let bar_top = top + (row - thick) / 2.0;
-        context.set_source_rgba(1.0, 1.0, 1.0, 0.25);
-        round_bar(context, (bar_left, bar_top), (bar_wide, thick));
-        let _ = context.fill();
-        if let Some(level) = level {
-            if *level < LOW_LEVEL {
-                context.set_source_rgb(0.878, 0.106, 0.141);
-            } else {
-                context.set_source_rgb(WEB_INK.0, WEB_INK.1, WEB_INK.2);
-            }
-            round_bar(context, (bar_left, bar_top), (bar_wide * level, thick));
-            let _ = context.fill();
-        }
+        let white = (1.0, 1.0, 1.0);
+        draw_bar(
+            context,
+            *level,
+            (bar_left, bar_top),
+            (bar_wide, thick),
+            white,
+        );
     }
 }
 
@@ -21857,6 +21890,17 @@ impl Ui {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_bar_goes_from_red_through_yellow_to_green() {
+        assert_eq!(level_ink(0.0), WORST_INK);
+        assert_eq!(level_ink(0.5), MIDDLE_INK);
+        assert_eq!(level_ink(1.0), BEST_INK);
+        // Orange between red and yellow, light green between yellow and green.
+        let (orange, light) = (level_ink(0.25), level_ink(0.75));
+        assert!(orange.1 > WORST_INK.1 && orange.1 < MIDDLE_INK.1);
+        assert!(light.0 < MIDDLE_INK.0 && light.0 > BEST_INK.0);
+    }
 
     #[test]
     fn the_other_lenses_are_neither_the_one_named_nor_the_one_proposed() {

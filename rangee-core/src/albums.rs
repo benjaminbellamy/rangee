@@ -28,7 +28,7 @@ pub const TRASH_DIR: &str = "trash";
 /// How many photos are moved between two writes of the databases to the
 /// drive: few enough for little to be out of step if the drive is unplugged
 /// meanwhile, many enough for a hard disk not to spend its time writing.
-const PHOTOS_PER_WRITE: usize = 100;
+pub(crate) const PHOTOS_PER_WRITE: usize = 100;
 
 /// The two folders a photo moves between, and their small pictures.
 struct Stores<'a> {
@@ -631,6 +631,9 @@ impl Library {
     ) -> Result<()> {
         let album_dir = self.existing_album_dir(album)?;
         let mut folder = FolderDb::open_or_create(&album_dir)?;
+        // One write of the database for all the photos: one for each is
+        // what takes the time on a hard disk, and more so on a network.
+        folder.begin()?;
         // Before anything is written: a wrong name changes no photo.
         for stem in stems {
             if !folder.has_photo(stem)? {
@@ -640,9 +643,6 @@ impl Library {
                 });
             }
         }
-        // One write of the database for all the photos: one for each is
-        // what takes the time on a hard disk, and more so on a network.
-        folder.begin()?;
         for (done, stem) in stems.iter().enumerate() {
             let said = folder.annotations_of(stem)?;
             let wanted = change.applied_to(&said);
@@ -654,7 +654,7 @@ impl Library {
         }
         folder.commit()?;
         folder.write_manifest_and_state()?;
-        self.refresh_album(album)
+        self.refresh_from(album, &folder)
     }
 
     /// Has the XMP file of each photo that has one of these keywords give
@@ -695,7 +695,7 @@ impl Library {
             }
             folder.commit()?;
             folder.write_manifest_and_state()?;
-            self.refresh_album(&album)?;
+            self.refresh_from(&album, &folder)?;
             if cancel.load(Ordering::Relaxed) {
                 break;
             }
@@ -761,7 +761,7 @@ impl Library {
         let mut folder = FolderDb::open_or_create(&album_dir)?;
         folder.set_marked(stems, marked)?;
         folder.write_manifest_and_state()?;
-        self.refresh_album(album)
+        self.refresh_from(album, &folder)
     }
 
     /// Moves the marked photos of a folder, each with all its files, to the
@@ -852,7 +852,7 @@ impl Library {
             moved?;
         }
         folder.write_manifest_and_state()?;
-        self.refresh_album(album)?;
+        self.refresh_from(album, &folder)?;
         Ok(report)
     }
 
@@ -968,7 +968,7 @@ impl Library {
             moved?;
         }
         folder.write_manifest_and_state()?;
-        self.refresh_album(album)?;
+        self.refresh_from(album, &folder)?;
         Ok(report)
     }
 
@@ -1117,10 +1117,10 @@ impl Library {
                 moved?;
             }
             destination.write_manifest_and_state()?;
-            self.refresh_album(&target)?;
+            self.refresh_from(&target, &destination)?;
         }
         source.write_manifest_and_state()?;
-        self.refresh_album(from)?;
+        self.refresh_from(from, &source)?;
         Ok(report)
     }
 

@@ -584,6 +584,7 @@ fn open_to_read(db_path: &Path) -> Result<(Connection, String)> {
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_URI,
     )
     .map_err(Error::db(db_path))?;
+    hold_in_memory(&conn).map_err(Error::db(db_path))?;
     let found: i64 = conn
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .map_err(Error::db(db_path))?;
@@ -606,6 +607,13 @@ fn open_to_read(db_path: &Path) -> Result<(Connection, String)> {
             expected: SCHEMA_VERSION,
         }),
     }
+}
+
+/// Lets SQLite hold up to 64 MiB of the database of an album in memory.
+/// By default it holds 2, less than the database of a large album: what it
+/// lets go is read again from the drive, several times over.
+fn hold_in_memory(conn: &Connection) -> rusqlite::Result<()> {
+    conn.pragma_update(None, "cache_size", -64 * 1024)
 }
 
 /// A path as the address of a file: SQLite reads some signs in another way.
@@ -837,6 +845,7 @@ impl FolderDb {
         fs::create_dir_all(&rangee_dir).map_err(Error::io(&rangee_dir))?;
         let db_path = rangee_dir.join(DB_NAME);
         let conn = Connection::open(&db_path).map_err(Error::db(&db_path))?;
+        hold_in_memory(&conn).map_err(Error::db(&db_path))?;
         let version: i64 = conn
             .query_row("PRAGMA user_version", [], |row| row.get(0))
             .map_err(Error::db(&db_path))?;
@@ -1133,17 +1142,26 @@ impl FolderDb {
 
     /// What is said of each photo that has an XMP file, sorted by name.
     pub fn annotations(&self) -> Result<Vec<Annotated>> {
+        self.annotations_among(None)
+    }
+
+    /// What is said of the photo `only`, or of all.
+    fn annotations_among(&self, only: Option<&str>) -> Result<Vec<Annotated>> {
         let db_path = &self.db_path;
+        let among = match only {
+            Some(_) => "WHERE p.stem = ?1",
+            None => "",
+        };
         let mut statement = self
             .conn
-            .prepare(
+            .prepare(&format!(
                 "SELECT p.id, p.stem, a.stars, a.label, a.title, a.caption,
                         a.sidecar_size, a.sidecar_mtime, a.lens, a.focal_tenths
-                 FROM annotations a JOIN photos p ON p.id = a.photo_id ORDER BY p.stem",
-            )
+                 FROM annotations a JOIN photos p ON p.id = a.photo_id {among} ORDER BY p.stem"
+            ))
             .map_err(Error::db(db_path))?;
         let rows: Vec<(i64, Annotated, String)> = statement
-            .query_map([], |row| {
+            .query_map(rusqlite::params_from_iter(only), |row| {
                 Ok((
                     row.get(0)?,
                     Annotated {
@@ -1719,9 +1737,8 @@ impl FolderDb {
     /// What is said of one photo: nothing when it has no XMP file.
     pub fn annotations_of(&self, stem: &str) -> Result<Annotations> {
         Ok(self
-            .annotations()?
-            .into_iter()
-            .find(|annotated| annotated.stem.eq_ignore_ascii_case(stem))
+            .annotations_among(Some(stem))?
+            .pop()
             .map(|annotated| annotated.annotations)
             .unwrap_or_default())
     }
@@ -1733,7 +1750,7 @@ impl FolderDb {
             .conn
             .prepare(
                 "SELECT f.person FROM faces f JOIN photos p ON p.id = f.photo_id
-                 WHERE lower(p.stem) = lower(?1) AND f.person <> '' AND NOT f.ignored
+                 WHERE p.stem = ?1 AND f.person <> '' AND NOT f.ignored
                  ORDER BY f.rank",
             )
             .and_then(|mut statement| {
@@ -1949,6 +1966,19 @@ impl FolderDb {
         self.conn
             .execute_batch("COMMIT")
             .map_err(Error::db(&self.db_path))
+    }
+
+    /// Reads several things as one, unless a group of changes is open: each
+    /// read alone first looks at the drive for what another computer may be
+    /// writing, which on a network takes longer than the read.
+    pub(crate) fn at_once<T>(&self, read: impl FnOnce() -> Result<T>) -> Result<T> {
+        if !self.conn.is_autocommit() {
+            return read();
+        }
+        self.begin()?;
+        let done = read();
+        self.commit()?;
+        done
     }
 
     /// Takes a photo and its files out of the database. The files themselves
@@ -2579,15 +2609,15 @@ impl FolderDb {
         let rangee_dir = self.album_dir.join(RANGEE_DIR);
         // Paths are relative to `.rangee`, so `sha256sum -c SHA256SUMS` works
         // when run from there.
-        let manifest: String = self
-            .files()?
+        let (files, checksum) = self.at_once(|| Ok((self.files()?, self.checksum()?)))?;
+        let manifest: String = files
             .iter()
             .map(|file| format!("{}  ../{}\n", file.sha256, file.name))
             .collect();
         write_atomically(&rangee_dir.join(MANIFEST_NAME), &manifest)?;
 
         let state = AlbumState {
-            checksum: self.checksum()?,
+            checksum,
             updated: now_utc(),
         };
         write_atomically(

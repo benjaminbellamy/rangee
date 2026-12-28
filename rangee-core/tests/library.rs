@@ -5217,3 +5217,78 @@ fn a_photo_is_known_as_the_same_on_a_drive_without_its_raw_file() {
     assert_eq!(both.len(), 1);
     assert_eq!(both, alone);
 }
+
+const INDEXED: [&str; 5] = ["files", "annotations", "keywords", "how_taken", "trashed"];
+
+/// What the index holds of its albums, sorted.
+fn indexed(master: &rusqlite::Connection) -> Vec<String> {
+    let mut rows = Vec::new();
+    for table in INDEXED {
+        let mut statement = master.prepare(&format!("SELECT * FROM {table}")).unwrap();
+        let columns: Vec<String> = statement.column_names().map(str::to_string).collect();
+        let mut found = statement.query([]).unwrap();
+        while let Some(row) = found.next().unwrap() {
+            let said: Vec<_> = (0..columns.len())
+                .filter(|at| columns[*at] != "id")
+                .map(|at| row.get::<_, rusqlite::types::Value>(at).unwrap())
+                .collect();
+            rows.push(format!("{table} {said:?}"));
+        }
+    }
+    rows.sort();
+    rows
+}
+
+#[test]
+fn a_photo_that_changes_has_only_its_own_rows_written_again_in_the_index() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = ["A.JPG", "B.JPG", "C.JPG"].map(|name| {
+        let camera = ("FUJIFILM", "X-T5");
+        let photo = common::jpeg_taken_with(AUGUST, camera, "XF35mmF2", name.as_bytes()[0].into());
+        (name, photo)
+    });
+    let card_root = card(&dir.path().join("card"), &files);
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    let album = target(2026, 8, "Home");
+    import_card(&mut library, &card_root, &album);
+    let all = ["A", "B", "C"].map(str::to_string);
+    let say = |stars, word: &str| Change {
+        stars: Some(stars),
+        add_keywords: vec![word.to_string()],
+        ..Change::default()
+    };
+    library.annotate(&album, &all, &say(2, "Tree")).unwrap();
+    // The database notes by itself each row taken out of it.
+    let master = rusqlite::Connection::open(root.join(".rangee/library.db")).unwrap();
+    master
+        .execute_batch("CREATE TABLE taken_out (what TEXT NOT NULL)")
+        .unwrap();
+    for table in INDEXED {
+        let name = if table == "trashed" { "name" } else { "stem" };
+        master
+            .execute_batch(&format!(
+                "CREATE TRIGGER {table}_out AFTER DELETE ON {table}
+                 BEGIN INSERT INTO taken_out VALUES ('{table} ' || old.{name}); END;"
+            ))
+            .unwrap();
+    }
+
+    library
+        .annotate(&album, &all[1..2], &say(5, "Dog"))
+        .unwrap();
+    library.mark_photos(&album, &all[2..], true).unwrap();
+
+    let taken_out: Vec<String> = master
+        .prepare("SELECT what FROM taken_out ORDER BY what")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(taken_out, ["annotations B", "files C"]);
+    // And the index says what one made anew from the albums says.
+    let held = indexed(&master);
+    library.rebuild().unwrap();
+    assert_eq!(held, indexed(&master));
+}

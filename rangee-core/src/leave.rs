@@ -357,7 +357,7 @@ impl Looked<'_> {
             }
         }
         db.write_manifest_and_state()?;
-        library.refresh_album(folder)
+        library.refresh_from(folder, &db)
     }
 }
 

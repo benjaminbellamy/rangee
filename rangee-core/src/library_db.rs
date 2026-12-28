@@ -8,8 +8,10 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use chrono::{Datelike, NaiveDate, NaiveDateTime, TimeDelta};
-use rusqlite::{Connection, OptionalExtension, ToSql, params};
+use rusqlite::types::Value;
+use rusqlite::{Connection, OptionalExtension, ToSql, params, params_from_iter};
 
+use crate::albums::PHOTOS_PER_WRITE;
 use crate::alike::{SAME_SERIES, Sketch, likeness, look_alike};
 use crate::brought_home::BroughtFiles;
 use crate::folder_db::{
@@ -635,11 +637,6 @@ pub struct PhotoRow {
 /// A face of the drive: the relative path of its album, the name of its
 /// photo and its rank among the faces of that photo.
 pub type FaceKey = (String, String, usize);
-
-/// What the master holds of the faces of an album, by photo and rank:
-/// what the album said of each (signature, person, people refused, set
-/// aside), and where it stands (standing, who, group).
-type Stood = HashMap<(String, usize), ((Vec<u8>, String, String, bool), (String, String, i64))>;
 
 /// A person the user named.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -2148,8 +2145,7 @@ impl Library {
                 folder.set_position(stem, position, origin)?;
             }
             folder.write_manifest_and_state()?;
-            drop(folder);
-            self.refresh_album(&target)?;
+            self.refresh_from(&target, &folder)?;
         }
         Ok(())
     }
@@ -2394,7 +2390,15 @@ impl Library {
     }
 
     pub(crate) fn add_file(&self, album_id: i64, record: &FileRecord) -> Result<()> {
-        insert_file(&self.conn, album_id, record).map_err(Error::db(&self.db_path))?;
+        insert_row(
+            &self.conn,
+            "INSERT",
+            "files",
+            FILE_COLUMNS,
+            album_id,
+            file_row(record),
+        )
+        .map_err(Error::db(&self.db_path))?;
         // A position belongs to the photo: the file of it that does not say
         // where (a raw file beside its JPEG, or the reverse) takes it from
         // the one that does, rather than keep a borrowed one.
@@ -2431,8 +2435,17 @@ impl Library {
             .map_err(Error::db(&self.db_path))?;
         for (record, taken) in files {
             if *taken != HowTaken::default() {
-                insert_how_taken(&self.conn, album_id, &record.stem, taken, None, None)
-                    .map_err(Error::db(&self.db_path))?;
+                // The other file of the photo may have told it already.
+                let row = how_taken_row(&record.stem, taken, None, None);
+                insert_row(
+                    &self.conn,
+                    "INSERT OR IGNORE",
+                    "how_taken",
+                    HOW_TAKEN_COLUMNS,
+                    album_id,
+                    row,
+                )
+                .map_err(Error::db(&self.db_path))?;
             }
             self.add_file(album_id, record)?;
         }
@@ -2465,8 +2478,16 @@ impl Library {
     /// database says, repairing the album's `STATE` if an interrupted import
     /// left it behind.
     pub fn refresh_album(&mut self, target: &AlbumTarget) -> Result<()> {
+        let folder = FolderDb::open_or_create(&self.album_dir(target))?;
+        self.refresh_from(target, &folder)
+    }
+
+    /// [`Library::refresh_album`] from the database of the album, already
+    /// open: what it holds in memory is not read from the drive again.
+    pub(crate) fn refresh_from(&mut self, target: &AlbumTarget, folder: &FolderDb) -> Result<()> {
         let album_dir = self.album_dir(target);
-        let folder = FolderDb::open_or_create(&album_dir)?;
+        // Read as one: see `FolderDb::at_once`.
+        folder.begin()?;
         let checksum = folder.checksum()?;
         let state = match read_state(&album_dir)? {
             Some(state) if state.checksum == checksum => state,
@@ -2481,165 +2502,136 @@ impl Library {
         let how_taken = folder.how_taken()?;
         let lens_looks = folder.lens_looks()?;
         let faces = folder.faces()?;
+        folder.commit()?;
 
         let album_id = self.register_album(target)?;
-        let stood = self.standings_of_album(album_id)?;
+        let mut annotations = Vec::new();
+        let mut keywords = Vec::new();
+        for photo in annotated.iter() {
+            let said = &photo.annotations;
+            let (lens, focal_tenths) = lens_columns(said);
+            annotations.push(vec![
+                photo.stem.clone().into(),
+                said.stars.into(),
+                said.label.map_or("", Label::as_str).to_string().into(),
+                said.title.clone().into(),
+                said.caption.clone().into(),
+                photo.sidecar.0.into(),
+                photo.sidecar.1.into(),
+                lens.to_string().into(),
+                focal_tenths.into(),
+            ]);
+            for (rank, word) in said.keywords.iter().enumerate() {
+                keywords.push(vec![
+                    photo.stem.clone().into(),
+                    (rank as i64).into(),
+                    word.clone().into(),
+                ]);
+            }
+        }
+        let how_taken = how_taken
+            .iter()
+            .map(|(stem, taken)| {
+                let said = annotated
+                    .iter()
+                    .find(|photo| photo.stem.eq_ignore_ascii_case(stem))
+                    .and_then(|photo| photo.annotations.lens.as_ref());
+                how_taken_row(stem, taken, said, lens_looks.get(stem))
+            })
+            .collect();
+        // A face of which nothing changed keeps its row, and with it where
+        // it stands among people.
+        let faces = faces
+            .iter()
+            .flat_map(|(stem, faces)| {
+                faces.iter().enumerate().map(|(rank, face)| {
+                    vec![
+                        stem.clone().into(),
+                        (rank as i64).into(),
+                        signature_bytes(&face.signature).into(),
+                        face.person.clone().into(),
+                        face.refused.join("\n").into(),
+                        face.ignored.into(),
+                    ]
+                })
+            })
+            .collect();
+        let described = described
+            .into_iter()
+            .map(|(stem, model)| vec![stem.into(), model.into()])
+            .collect();
+        let published = published
+            .into_iter()
+            .map(|(stem, published)| {
+                vec![
+                    stem.into(),
+                    published.service.into(),
+                    published.at.into(),
+                    published.link.into(),
+                ]
+            })
+            .collect();
+        let measured = measured
+            .into_iter()
+            .map(|(stem, measures)| {
+                vec![
+                    stem.into(),
+                    measures.sharpness.into(),
+                    measures.sharpest_areas.into(),
+                    measures.blown.into(),
+                    measures.crushed.into(),
+                    measures.brightness.into(),
+                    measures.contrast.into(),
+                    measures.fingerprint.to_vec().into(),
+                    measures.face.map(|face| face.eyes_sharpness).into(),
+                    measures.face.map(|face| face.eyes_open).into(),
+                    measures.face.map(|face| face.smile).into(),
+                    measures.grain.into(),
+                    measures.leans.into(),
+                ]
+            })
+            .collect();
+        let trashed = trashed
+            .into_iter()
+            .map(|file| {
+                let record = file.record;
+                vec![
+                    record.name.into(),
+                    (record.size as i64).into(),
+                    record.taken_at.into(),
+                    record.imported_at.into(),
+                ]
+            })
+            .collect();
+
         let db_path = &self.db_path;
         let tx = self.conn.transaction().map_err(Error::db(db_path))?;
-        tx.execute("DELETE FROM files WHERE album_id = ?1", [album_id])
-            .map_err(Error::db(db_path))?;
-        for file in &files {
-            insert_file(&tx, album_id, file).map_err(Error::db(db_path))?;
-        }
-        for table in [
-            "trashed",
-            "annotations",
-            "keywords",
-            "measures",
-            "described",
-            "published",
-            "how_taken",
+        for (table, columns, rows) in [
+            ("files", FILE_COLUMNS, files.iter().map(file_row).collect()),
+            (
+                "annotations",
+                "stem, stars, label, title, caption, sidecar_size, sidecar_mtime, lens,
+                 focal_tenths",
+                annotations,
+            ),
+            ("keywords", "stem, rank, word", keywords),
+            ("how_taken", HOW_TAKEN_COLUMNS, how_taken),
+            (
+                "faces",
+                "stem, rank, signature, person, refused, ignored",
+                faces,
+            ),
+            ("described", "stem, model", described),
+            ("published", "stem, service, at, link", published),
+            (
+                "measures",
+                "stem, sharpness, sharpest_areas, blown, crushed, brightness, contrast,
+                 fingerprint, eyes_sharpness, eyes_open, smile, grain, leans",
+                measured,
+            ),
+            ("trashed", "name, size, taken_at, imported_at", trashed),
         ] {
-            tx.execute(
-                &format!("DELETE FROM {table} WHERE album_id = ?1"),
-                [album_id],
-            )
-            .map_err(Error::db(db_path))?;
-        }
-        for photo in &annotated {
-            let said = &photo.annotations;
-            tx.execute(
-                "INSERT INTO annotations
-                     (album_id, stem, stars, label, title, caption, sidecar_size, sidecar_mtime,
-                      lens, focal_tenths)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-                params![
-                    album_id,
-                    photo.stem,
-                    said.stars,
-                    said.label.map_or("", Label::as_str),
-                    said.title,
-                    said.caption,
-                    photo.sidecar.0,
-                    photo.sidecar.1,
-                    lens_columns(said).0,
-                    lens_columns(said).1,
-                ],
-            )
-            .map_err(Error::db(db_path))?;
-            for (rank, word) in said.keywords.iter().enumerate() {
-                tx.execute(
-                    "INSERT INTO keywords (album_id, stem, rank, word) VALUES (?1, ?2, ?3, ?4)",
-                    params![album_id, photo.stem, rank as i64, word],
-                )
-                .map_err(Error::db(db_path))?;
-            }
-        }
-        for (stem, taken) in &how_taken {
-            let said = annotated
-                .iter()
-                .find(|photo| photo.stem.eq_ignore_ascii_case(stem))
-                .and_then(|photo| photo.annotations.lens.as_ref());
-            insert_how_taken(&tx, album_id, stem, taken, said, lens_looks.get(stem))
-                .map_err(Error::db(db_path))?;
-        }
-        tx.execute("DELETE FROM faces WHERE album_id = ?1", [album_id])
-            .map_err(Error::db(db_path))?;
-        for (stem, faces) in &faces {
-            for (rank, face) in faces.iter().enumerate() {
-                let said = (
-                    signature_bytes(&face.signature),
-                    face.person.clone(),
-                    face.refused.join("\n"),
-                    face.ignored,
-                );
-                // A face of which nothing changed stands where it stood.
-                let (standing, who, grouped) = stood
-                    .get(&(stem.clone(), rank))
-                    .filter(|(before, _)| *before == said)
-                    .map(|(_, stood)| stood.clone())
-                    .unwrap_or_default();
-                tx.execute(
-                    "INSERT INTO faces (album_id, stem, rank, signature, person, refused,
-                                        ignored, standing, who, grouped)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-                    params![
-                        album_id,
-                        stem,
-                        rank as i64,
-                        said.0,
-                        said.1,
-                        said.2,
-                        said.3,
-                        standing,
-                        who,
-                        grouped
-                    ],
-                )
-                .map_err(Error::db(db_path))?;
-            }
-        }
-        for (stem, model) in &described {
-            tx.execute(
-                "INSERT INTO described (album_id, stem, model) VALUES (?1, ?2, ?3)",
-                params![album_id, stem, model],
-            )
-            .map_err(Error::db(db_path))?;
-        }
-        for (stem, published) in &published {
-            tx.execute(
-                "INSERT INTO published (album_id, stem, service, at, link)
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![
-                    album_id,
-                    stem,
-                    published.service,
-                    published.at,
-                    published.link
-                ],
-            )
-            .map_err(Error::db(db_path))?;
-        }
-        for (stem, measures) in &measured {
-            tx.execute(
-                "INSERT INTO measures
-                     (album_id, stem, sharpness, sharpest_areas, blown, crushed,
-                      brightness, contrast, fingerprint, eyes_sharpness, eyes_open, smile,
-                      grain, leans)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
-                params![
-                    album_id,
-                    stem,
-                    measures.sharpness,
-                    measures.sharpest_areas,
-                    measures.blown,
-                    measures.crushed,
-                    measures.brightness,
-                    measures.contrast,
-                    measures.fingerprint,
-                    measures.face.map(|face| face.eyes_sharpness),
-                    measures.face.map(|face| face.eyes_open),
-                    measures.face.map(|face| face.smile),
-                    measures.grain,
-                    measures.leans,
-                ],
-            )
-            .map_err(Error::db(db_path))?;
-        }
-        for file in &trashed {
-            let record = &file.record;
-            tx.execute(
-                "INSERT INTO trashed (album_id, name, size, taken_at, imported_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![
-                    album_id,
-                    record.name,
-                    record.size as i64,
-                    record.taken_at,
-                    record.imported_at
-                ],
-            )
-            .map_err(Error::db(db_path))?;
+            write_rows(&tx, table, columns, album_id, rows).map_err(Error::db(db_path))?;
         }
         tx.execute(
             "UPDATE albums SET checksum = ?1, updated = ?2 WHERE id = ?3",
@@ -2685,7 +2677,8 @@ impl Library {
         let tx = self.conn.transaction().map_err(Error::db(db_path))?;
         for ((album_id, stem), stars) in photos.iter().zip(automatic_stars(&album)) {
             tx.execute(
-                "UPDATE measures SET stars = ?1 WHERE album_id = ?2 AND stem = ?3",
+                "UPDATE measures SET stars = ?1 WHERE album_id = ?2 AND stem = ?3
+                 AND stars <> ?1",
                 params![stars, album_id, stem],
             )
             .map_err(Error::db(db_path))?;
@@ -2961,30 +2954,6 @@ impl Library {
         Ok(groups)
     }
 
-    /// What the master holds of the faces of an album, by photo and rank:
-    /// what the album said of each, and where it stands.
-    fn standings_of_album(&self, album_id: i64) -> Result<Stood> {
-        self.conn
-            .prepare(
-                "SELECT stem, rank, signature, person, refused, ignored, standing, who, grouped
-                 FROM faces WHERE album_id = ?1",
-            )
-            .and_then(|mut statement| {
-                statement
-                    .query_map([album_id], |row| {
-                        Ok((
-                            (row.get(0)?, row.get::<_, i64>(1)? as usize),
-                            (
-                                (row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?),
-                                (row.get(6)?, row.get(7)?, row.get(8)?),
-                            ),
-                        ))
-                    })
-                    .and_then(|rows| rows.collect())
-            })
-            .map_err(Error::db(&self.db_path))
-    }
-
     /// Works out again where every face of the drive stands among people
     /// (see [`sort_out`]), when the faces of some album changed since it
     /// was. The faces are taken album by album, photo by photo.
@@ -3206,7 +3175,7 @@ impl Library {
             }
             folder.commit()?;
             folder.write_manifest_and_state()?;
-            self.refresh_album(&target)?;
+            self.refresh_from(&target, &folder)?;
         }
         self.group_people()
     }
@@ -3240,7 +3209,7 @@ impl Library {
             let folder = FolderDb::open_or_create(&self.album_dir(&target))?;
             folder.rename_refused(name, new_name)?;
             folder.write_manifest_and_state()?;
-            self.refresh_album(&target)?;
+            self.refresh_from(&target, &folder)?;
         }
         let faces: Vec<FaceKey> = self
             .faces_in(&FaceSet::Person(name.to_string()))?
@@ -3397,21 +3366,27 @@ impl Library {
                 // Other software wrote, or deleted, what is said of these
                 // photos: the album reads it again.
                 let mut folder = FolderDb::open_or_create(&album_dir)?;
-                for stem in &stale {
-                    match folder.take_sidecar(stem) {
-                        Ok(()) => {}
-                        // A file nothing can be made of is told, and does
-                        // not keep the rest of the drive from being read.
-                        Err(Error::Sidecar { .. }) => discrepancies.push(Discrepancy {
-                            album: path.clone(),
-                            name: sidecar_name(stem),
-                            kind: DiscrepancyKind::Unreadable,
-                        }),
-                        Err(error) => return Err(error),
+                // Not all in one go: nothing else can be said of the album
+                // meanwhile.
+                for some in stale.chunks(PHOTOS_PER_WRITE) {
+                    folder.begin()?;
+                    for stem in some {
+                        match folder.take_sidecar(stem) {
+                            Ok(()) => {}
+                            // A file nothing can be made of is told, and does
+                            // not keep the rest of the drive from being read.
+                            Err(Error::Sidecar { .. }) => discrepancies.push(Discrepancy {
+                                album: path.clone(),
+                                name: sidecar_name(stem),
+                                kind: DiscrepancyKind::Unreadable,
+                            }),
+                            Err(error) => return Err(error),
+                        }
                     }
+                    folder.commit()?;
                 }
                 folder.write_manifest_and_state()?;
-                self.refresh_album(target)?;
+                self.refresh_from(target, &folder)?;
                 refreshed = true;
             }
             if refreshed {
@@ -3778,73 +3753,122 @@ fn format_label(kind: Kind, name: &str) -> String {
     }
 }
 
-fn insert_how_taken(
-    conn: &Connection,
-    album_id: i64,
+const HOW_TAKEN_COLUMNS: &str = "stem, camera, lens, focal_length, aperture, exposure_time, iso,
+     flash, file_lens, file_focal, lens_said, squeezed, face_on_film";
+
+fn how_taken_row(
     stem: &str,
     taken: &HowTaken,
     said: Option<&SaidLens>,
     look: Option<&Look>,
+) -> Vec<Value> {
+    // Nothing for a photo said to have none.
+    let lens = said
+        .map_or(taken.lens.as_ref(), |lens| Some(&lens.name))
+        .filter(|name| !name.is_empty());
+    vec![
+        stem.to_string().into(),
+        taken.camera.clone().into(),
+        lens.cloned().into(),
+        said.map_or(taken.focal_length, SaidLens::focal_length)
+            .into(),
+        taken.aperture.into(),
+        taken.exposure_time.into(),
+        taken.iso.into(),
+        taken.flash_fired.into(),
+        taken.lens.clone().into(),
+        taken.focal_length.into(),
+        said.is_some().into(),
+        look.and_then(|look| look.squeezed).into(),
+        look.and_then(|look| look.face_on_film).into(),
+    ]
+}
+
+const FILE_COLUMNS: &str = "name, stem, size, mtime, sha256, kind, taken_at, dated, imported_at,
+     verified_at, latitude, longitude, place_latitude, place_longitude, position_origin, marked";
+
+fn file_row(record: &FileRecord) -> Vec<Value> {
+    let place = record.position.map(PlaceKey::of);
+    vec![
+        record.name.clone().into(),
+        record.stem.clone().into(),
+        (record.size as i64).into(),
+        record.mtime.into(),
+        record.sha256.clone().into(),
+        record.kind.as_str().to_string().into(),
+        record.taken_at.clone().into(),
+        record.dated.into(),
+        record.imported_at.clone().into(),
+        record.verified_at.clone().into(),
+        record.position.map(|(latitude, _)| latitude).into(),
+        record.position.map(|(_, longitude)| longitude).into(),
+        place.map(|place| place.latitude).into(),
+        place.map(|place| place.longitude).into(),
+        record.position_origin.as_str().to_string().into(),
+        record.marked.into(),
+    ]
+}
+
+/// Adds the row of an album to a table; `columns` leaves out `album_id`.
+fn insert_row(
+    conn: &Connection,
+    insert: &str,
+    table: &str,
+    columns: &str,
+    album_id: i64,
+    row: Vec<Value>,
 ) -> rusqlite::Result<()> {
-    conn.execute(
-        "INSERT OR IGNORE INTO how_taken
-             (album_id, stem, camera, lens, focal_length, aperture, exposure_time, iso, flash,
-              file_lens, file_focal, lens_said, squeezed, face_on_film)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
-        params![
-            album_id,
-            stem,
-            taken.camera,
-            // Nothing for a photo said to have none.
-            said.map_or(taken.lens.as_ref(), |lens| Some(&lens.name))
-                .filter(|name| !name.is_empty()),
-            said.map_or(taken.focal_length, SaidLens::focal_length),
-            taken.aperture,
-            taken.exposure_time,
-            taken.iso,
-            taken.flash_fired,
-            taken.lens,
-            taken.focal_length,
-            said.is_some(),
-            look.and_then(|look| look.squeezed),
-            look.and_then(|look| look.face_on_film),
-        ],
-    )
+    let marks = ", ?".repeat(row.len());
+    conn.prepare_cached(&format!(
+        "{insert} INTO {table} (album_id, {columns}) VALUES (?{marks})"
+    ))?
+    .execute(params_from_iter(
+        std::iter::once(Value::from(album_id)).chain(row),
+    ))
     .map(|_| ())
 }
 
-fn insert_file(conn: &Connection, album_id: i64, record: &FileRecord) -> rusqlite::Result<()> {
-    conn.execute(
-        "INSERT INTO files
-             (album_id, name, stem, size, mtime, sha256, kind, taken_at, dated, imported_at,
-              verified_at, latitude, longitude, place_latitude, place_longitude,
-              position_origin, marked)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
-        params![
-            album_id,
-            record.name,
-            record.stem,
-            record.size as i64,
-            record.mtime,
-            record.sha256,
-            record.kind.as_str(),
-            record.taken_at,
-            record.dated,
-            record.imported_at,
-            record.verified_at,
-            record.position.map(|(latitude, _)| latitude),
-            record.position.map(|(_, longitude)| longitude),
-            record
-                .position
-                .map(|position| PlaceKey::of(position).latitude),
-            record
-                .position
-                .map(|position| PlaceKey::of(position).longitude),
-            record.position_origin.as_str(),
-            record.marked,
-        ],
-    )
-    .map(|_| ())
+/// Makes `rows` the rows of an album in a table. Those already there are
+/// left alone: writing them all again for a photo that changed is what
+/// takes the time on a network drive.
+fn write_rows(
+    conn: &Connection,
+    table: &str,
+    columns: &str,
+    album_id: i64,
+    rows: Vec<Vec<Value>>,
+) -> rusqlite::Result<()> {
+    // A row is told by its text, as numbers with decimals are no key.
+    let mut held: HashMap<String, Vec<i64>> = HashMap::new();
+    let mut statement = conn.prepare(&format!(
+        "SELECT rowid, {columns} FROM {table} WHERE album_id = ?1"
+    ))?;
+    let width = statement.column_count();
+    let mut found = statement.query([album_id])?;
+    while let Some(row) = found.next()? {
+        let values = (1..width)
+            .map(|at| row.get(at))
+            .collect::<rusqlite::Result<Vec<Value>>>()?;
+        held.entry(format!("{values:?}"))
+            .or_default()
+            .push(row.get(0)?);
+    }
+    let new: Vec<_> = rows
+        .into_iter()
+        .filter(|row| {
+            held.get_mut(&format!("{row:?}"))
+                .and_then(Vec::pop)
+                .is_none()
+        })
+        .collect();
+    for id in held.into_values().flatten() {
+        conn.prepare_cached(&format!("DELETE FROM {table} WHERE rowid = ?1"))?
+            .execute([id])?;
+    }
+    for row in new {
+        insert_row(conn, "INSERT", table, columns, album_id, row)?;
+    }
+    Ok(())
 }
 
 /// Folders that carry an album database and are where rangée files

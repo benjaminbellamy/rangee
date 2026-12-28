@@ -1,5 +1,6 @@
 //! Re-reads the files of an album and compares them with their recorded hashes.
 
+use std::collections::HashSet;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -7,6 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use crate::folder_db::{FolderDb, listed_files};
 use crate::hash::hash_file_from_drive;
 use crate::platform::is_device_read_error;
+use crate::xmp::sidecar_name;
 use crate::{Result, now_utc};
 
 /// Verification dates are saved every this many files, so stopping a long
@@ -29,7 +31,8 @@ pub struct VerifyReport {
     /// Files skipped because they were verified after `skip_verified_since`.
     pub skipped: usize,
     pub problems: Vec<(PathBuf, Problem)>,
-    /// Files in the album's folder that its database does not know.
+    /// Files in the album's folder that its database does not know, the XMP
+    /// files of its photos left out.
     pub untracked: Vec<PathBuf>,
     pub cancelled: bool,
 }
@@ -77,9 +80,18 @@ pub fn verify_album(
     }
     folder.set_verified(&verified_now, &now_utc())?;
 
+    // The XMP files that go with a photo are not photos: its own, and the
+    // one darktable writes for a file (`DSCF1234.RAF.xmp`).
+    let sidecars: HashSet<String> = files
+        .iter()
+        .flat_map(|file| [&file.stem, &file.name])
+        .map(|about| sidecar_name(about).to_lowercase())
+        .collect();
     for listed in listed_files(album_dir)? {
-        let name = listed.name;
-        if !name.is_some_and(|name| files.iter().any(|f| f.name == name)) {
+        let expected = listed.name.is_some_and(|name| {
+            sidecars.contains(&name.to_lowercase()) || files.iter().any(|f| f.name == name)
+        });
+        if !expected {
             report.untracked.push(listed.path);
         }
     }

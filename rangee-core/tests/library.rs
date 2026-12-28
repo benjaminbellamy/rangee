@@ -184,6 +184,26 @@ fn verify_reports_exactly_the_file_that_changed() {
 }
 
 #[test]
+fn a_verification_does_not_tell_the_xmp_files_of_the_photos_as_unknown() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[("DSCF0001.JPG", jpeg(AUGUST, b"one"))],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+    // The one of the photo, the one darktable writes for a file, and the
+    // one of a photo that is not there.
+    for name in ["DSCF0001.xmp", "DSCF0001.JPG.xmp", "DSCF0009.xmp"] {
+        fs::write(album.join(name), b"<x/>").unwrap();
+    }
+
+    let report = verify_album(&album, None, &never(), &mut |_| {}).unwrap();
+
+    assert_eq!(report.untracked, [album.join("DSCF0009.xmp")]);
+}
+
+#[test]
 fn a_resumed_verification_skips_what_was_already_checked() {
     let dir = tempfile::tempdir().unwrap();
     let card_root = card(

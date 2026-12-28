@@ -137,6 +137,9 @@ What is planned and not built yet, roughly in this order:
 - **A speed test** for cards and disks.
 - **Scripts** in Lua, and an MCP server so that an assistant can drive
   rangée.
+- **A licence and watermarks on shared photos**, wherever they are shared: the
+  licence, the name of the author, and a mark that identifies the photo,
+  visible or invisible.
 - **Sharing an album** by a link, through S3-compatible storage.
 - **Browsing the backup** without restoring it.
 - **A new drive when the old one is full**, that still knows what was

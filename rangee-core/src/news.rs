@@ -1,10 +1,10 @@
 //! Messages from the website of rangée: a new version, something important,
 //! some news. They are read from one file, and nothing is sent.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, Utc};
 use serde_json::Value;
 
 use crate::{Error, Result};
@@ -41,6 +41,8 @@ impl Words {
 pub struct News {
     /// Tells it from all others, for it to be shown once.
     pub id: String,
+    /// When it was written.
+    pub date: DateTime<Utc>,
     pub kind: Kind,
     pub title: Words,
     pub text: Words,
@@ -87,7 +89,12 @@ pub fn news_in(text: &str) -> Result<Vec<News>> {
     let file: Value = serde_json::from_str(text).map_err(|error| Error::News(error.to_string()))?;
     let list = file["messages"].as_array();
     let list = list.ok_or_else(|| Error::News("no list of messages".to_string()))?;
-    list.iter().map(one).collect()
+    let news = list.iter().map(one).collect::<Result<Vec<News>>>()?;
+    let mut ids = HashSet::new();
+    match news.iter().find(|news| !ids.insert(&news.id)) {
+        Some(again) => Err(Error::News(format!("two messages are {:?}", again.id))),
+        None => Ok(news),
+    }
 }
 
 fn one(message: &Value) -> Result<News> {
@@ -112,6 +119,8 @@ fn one(message: &Value) -> Result<News> {
         Value::String(text) => Ok(Some(text.as_str())),
         _ => Err(wrong(&format!("{name} is not a text"))),
     };
+    let date = maybe("date")?.and_then(|date| DateTime::parse_from_rfc3339(date).ok());
+    let date = date.ok_or_else(|| wrong("no date, or not a date and time"))?;
     let link = maybe("link")?;
     if link.is_some_and(|link| !link.starts_with("https://")) {
         return Err(wrong("its link does not start with https://"));
@@ -131,6 +140,7 @@ fn one(message: &Value) -> Result<News> {
         link: link.map(str::to_string),
         until,
         below: maybe("below")?.map(numbers).transpose()?,
+        date: date.to_utc(),
         id: id.to_string(),
     })
 }

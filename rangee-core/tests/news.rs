@@ -18,6 +18,7 @@ fn day(text: &str) -> NaiveDate {
 fn message(more: Value) -> Value {
     let mut message = json!({
         "id": "a",
+        "date": "2026-12-29T00:10:00+01:00",
         "title": { "en": "Hello", "fr": "Bonjour" },
         "text": { "en": "Some words" },
     });
@@ -66,8 +67,6 @@ fn the_file_of_the_website_is_right_and_in_all_languages() {
             assert!(message.title.is_in(language), "{} {language}", message.id);
             assert!(message.text.is_in(language), "{} {language}", message.id);
         }
-        let same = messages.iter().filter(|other| other.id == message.id);
-        assert_eq!(same.count(), 1, "{}", message.id);
     }
 }
 
@@ -136,9 +135,27 @@ fn a_kind_of_later_versions_is_news() {
 }
 
 #[test]
+fn a_message_says_when_it_was_written() {
+    let news = only(message(json!({})));
+    assert_eq!(news.date.to_rfc3339(), "2026-12-28T23:10:00+00:00");
+}
+
+#[test]
+fn two_messages_with_one_id_are_refused() {
+    let file = |second: &str| {
+        let messages = [message(json!({})), message(json!({ "id": second }))];
+        news_in(&json!({ "messages": messages }).to_string())
+    };
+    assert_eq!(file("b").unwrap().len(), 2);
+    assert!(file("a").unwrap_err().to_string().contains("\"a\""));
+}
+
+#[test]
 fn a_wrong_message_is_refused() {
     for wrong in [
         json!({ "id": "" }),
+        json!({ "date": null }),
+        json!({ "date": "2026-12-29" }),
         json!({ "title": { "fr": "Bonjour" } }),
         json!({ "text": "Some words" }),
         json!({ "link": "http://example.org" }),

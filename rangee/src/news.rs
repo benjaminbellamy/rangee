@@ -96,7 +96,7 @@ mod tests {
     }
 
     fn news(ids: &[&str]) -> Vec<News> {
-        let one = |id: &&str| json!({ "id": id, "title": { "en": "T" }, "text": { "en": "t" } });
+        let one = |id: &&str| json!({ "id": id, "date": "2026-12-29T00:10:00Z", "title": { "en": "T" }, "text": { "en": "t" } });
         let messages: Vec<Value> = ids.iter().map(one).collect();
         rangee_core::news::news_in(&json!({ "messages": messages }).to_string()).unwrap()
     }
@@ -127,7 +127,7 @@ mod tests {
 
     #[test]
     fn a_message_for_others_may_be_told_later() {
-        let mut later = json!({ "id": "a", "title": { "en": "T" }, "text": { "en": "t" } });
+        let mut later = json!({ "id": "a", "date": "2026-12-29T00:10:00Z", "title": { "en": "T" }, "text": { "en": "t" } });
         later["below"] = json!("0.1.0");
         let text = json!({ "messages": [later] }).to_string();
         let read = rangee_core::news::news_in(&text).unwrap();

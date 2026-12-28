@@ -149,7 +149,11 @@ fn add(list: &mut Vec<(u64, Told)>, id: u64, told: Told) {
             (old.kind, &old.title, &old.text) != (told.kind, &told.title, &told.text)
         });
     }
-    let place = list.partition_point(|(_, old)| old.kind < told.kind);
+    let place = list.partition_point(|(_, old)| {
+        // Those of the website may be read long after they were written.
+        old.kind < told.kind
+            || (old.kind == Kind::News && told.kind == Kind::News && old.when > told.when)
+    });
     list.insert(place, (id, told));
 }
 
@@ -933,6 +937,16 @@ mod tests {
                 (1, "Sync"),
             ]
         );
+    }
+
+    #[test]
+    fn messages_of_the_website_are_sorted_by_when_they_were_written() {
+        let mut list = vec![(0, told(Kind::Done, "Import", at(28, 9)))];
+        for (id, day) in [(1, 27), (2, 29), (3, 26), (4, 28)] {
+            add(&mut list, id, told(Kind::News, "News", at(day, 9)));
+        }
+        let ids: Vec<u64> = list.iter().map(|(id, _)| *id).collect();
+        assert_eq!(ids, [2, 4, 1, 3, 0]);
     }
 
     #[test]

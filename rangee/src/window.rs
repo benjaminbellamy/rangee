@@ -13992,7 +13992,7 @@ impl Ui {
             let on_desktop = news.kind == NewsKind::Important && self.told_on_desktop();
             let told = bell::Told {
                 kind: bell::Kind::News,
-                when: chrono::Local::now().naive_local(),
+                when: news.date.with_timezone(&chrono::Local).naive_local(),
                 title: news.title.said_in(language).to_string(),
                 text: news.text.said_in(language).to_string(),
                 place: Place::Home,

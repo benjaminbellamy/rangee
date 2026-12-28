@@ -310,6 +310,8 @@ rangée reads [website/messages.json](website/messages.json) on its website
 once a day, and shows each message once, behind the bell. A message holds:
 
 - `id`: a name no other message has. Never use one again.
+- `date`: when it was written, with the time zone, as in
+  `2026-12-29T00:12:00+01:00`. The bell shows it.
 - `kind`: `version`, `important` or `news`. An important one can be shown on
   the desktop too.
 - `title` and `text`: one text per language (`en`, `fr`, `de`, `es`, `it`,

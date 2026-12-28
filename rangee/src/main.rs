@@ -33,6 +33,7 @@ mod pixelfed;
 mod place;
 mod rating;
 mod read_ahead;
+mod remote_folder;
 mod reset;
 mod restore_window;
 mod resume;
@@ -135,6 +136,7 @@ fn main() -> glib::ExitCode {
         eprintln!("{error}");
         return glib::ExitCode::FAILURE;
     }
+    rangee_core::folder_db::list_folders_with(remote_folder::files_of);
     let app = adw::Application::builder().application_id(APP_ID).build();
     app.connect_activate(move |app| {
         if let Some(window) = app.active_window() {

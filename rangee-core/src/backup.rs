@@ -1222,7 +1222,8 @@ impl Sending<'_> {
             self.keep(folder, file);
         }
         drop(db);
-        for (path, name) in listed_files(&folder_dir)? {
+        for listed in listed_files(&folder_dir)? {
+            let (path, name) = (listed.path, listed.name);
             match name {
                 Some(name) if recorded.contains(&name) => {}
                 Some(name) => self.loose_file(folder, &name)?,

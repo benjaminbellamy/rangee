@@ -2,8 +2,10 @@
 //! two plain-text files derived from it: `SHA256SUMS` and `STATE`.
 
 use std::collections::{HashMap, HashSet};
+use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use rusqlite::{Connection, OptionalExtension, params};
@@ -2647,35 +2649,99 @@ pub fn read_state(album_dir: &Path) -> Result<Option<AlbumState>> {
     })
 }
 
+/// A file of a folder, as its listing tells it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FolderFile {
+    pub name: OsString,
+    pub size: u64,
+    /// When it was last changed, in seconds since 1970.
+    pub modified: i64,
+}
+
+/// Lists the files of a folder, folders and links left out; `None` leaves it
+/// to the ordinary way.
+pub type ListFolder = fn(&Path) -> Option<Vec<FolderFile>>;
+
+static LIST_FOLDER: OnceLock<ListFolder> = OnceLock::new();
+
+/// Gives a faster way to list some folders. The files of a network folder
+/// can only be asked their size and their time one by one through its path,
+/// at some milliseconds each, when the server tells them all in one answer.
+pub fn list_folders_with(list: ListFolder) {
+    // Said once, when the program starts.
+    LIST_FOLDER.get_or_init(|| list);
+}
+
+/// A file of an album, as listed.
+pub(crate) struct ListedFile {
+    pub path: PathBuf,
+    /// As the album records it; `None` when it is not Unicode.
+    pub name: Option<String>,
+    stamp: Option<(i64, i64)>,
+}
+
+impl ListedFile {
+    /// Its size, and its time in seconds since 1970.
+    pub fn stamp(&self) -> Result<(i64, i64)> {
+        self.stamp.map_or_else(|| file_stamp(&self.path), Ok)
+    }
+}
+
 /// The visible files of a photo folder, those of its raw subfolder included,
 /// each with the name it is recorded under (`None` when it is not Unicode).
-pub(crate) fn listed_files(album_dir: &Path) -> Result<Vec<(PathBuf, Option<String>)>> {
+pub(crate) fn listed_files(album_dir: &Path) -> Result<Vec<ListedFile>> {
+    listed_by(album_dir, LIST_FOLDER.get().copied())
+}
+
+fn listed_by(album_dir: &Path, list: Option<ListFolder>) -> Result<Vec<ListedFile>> {
     let mut listed = Vec::new();
     let raw_dir = album_dir.join(RAW_DIR);
     for (dir, in_raw) in [(album_dir, false), (raw_dir.as_path(), true)] {
         if in_raw && !dir.is_dir() {
             continue;
         }
-        for entry in fs::read_dir(dir).map_err(Error::io(dir))? {
-            let entry = entry.map_err(Error::io(dir))?;
-            let path = entry.path();
-            let name = entry.file_name();
-            let name = name.to_str();
-            let hidden = name.is_some_and(|name| name.starts_with('.'));
-            if hidden || !entry.file_type().map_err(Error::io(&path))?.is_file() {
+        let files: Vec<(OsString, Option<(i64, i64)>)> = match list.and_then(|list| list(dir)) {
+            Some(files) => files
+                .into_iter()
+                .map(|file| (file.name, Some((file.size as i64, file.modified))))
+                .collect(),
+            None => names_of_files(dir)?
+                .into_iter()
+                .map(|name| (name, None))
+                .collect(),
+        };
+        for (file, stamp) in files {
+            let name = file.to_str();
+            if name.is_some_and(|name| name.starts_with('.')) {
                 continue;
             }
-            let recorded = name.map(|name| {
+            let name = name.map(|name| {
                 if in_raw {
                     in_raw_dir(name)
                 } else {
                     name.to_string()
                 }
             });
-            listed.push((path, recorded));
+            listed.push(ListedFile {
+                path: dir.join(file),
+                name,
+                stamp,
+            });
         }
     }
     Ok(listed)
+}
+
+fn names_of_files(dir: &Path) -> Result<Vec<OsString>> {
+    let mut names = Vec::new();
+    for entry in fs::read_dir(dir).map_err(Error::io(dir))? {
+        let entry = entry.map_err(Error::io(dir))?;
+        let kind = entry.file_type().map_err(Error::io(&entry.path()))?;
+        if kind.is_file() {
+            names.push(entry.file_name());
+        }
+    }
+    Ok(names)
 }
 
 /// The visible files of the export folders of a photo folder, by their
@@ -2717,6 +2783,50 @@ pub(crate) fn write_atomically(path: &Path, content: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_folder_listed_in_one_go_tells_the_same_as_its_files_asked_one_by_one() {
+        fn in_one_go(dir: &Path) -> Option<Vec<FolderFile>> {
+            let file = |name: &str, size, modified| FolderFile {
+                name: name.into(),
+                size,
+                modified,
+            };
+            Some(match dir.file_name().unwrap().to_str().unwrap() {
+                "raw" => vec![file("A.RAF", 3, 20)],
+                _ => vec![file("A.JPG", 5, 10), file(".hidden", 1, 10)],
+            })
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let album = dir.path().join("album");
+        fs::create_dir_all(album.join("raw/deeper")).unwrap();
+        for (name, content, modified) in [
+            ("A.JPG", "photo", 10),
+            (".hidden", "x", 10),
+            ("raw/A.RAF", "raw", 20),
+        ] {
+            let path = album.join(name);
+            fs::write(&path, content).unwrap();
+            let when = std::time::UNIX_EPOCH + std::time::Duration::from_secs(modified);
+            fs::File::options()
+                .write(true)
+                .open(&path)
+                .unwrap()
+                .set_modified(when)
+                .unwrap();
+        }
+        let told = |list| {
+            listed_by(&album, list)
+                .unwrap()
+                .into_iter()
+                .map(|file| (file.stamp().unwrap(), file.path, file.name.unwrap()))
+                .collect::<Vec<_>>()
+        };
+        let one_by_one = told(None);
+        assert_eq!(one_by_one, told(Some(in_one_go)));
+        assert_eq!(one_by_one.len(), 2);
+        assert_eq!(one_by_one[1].2, "raw/A.RAF");
+    }
 
     #[test]
     fn an_album_of_the_previous_version_opens_with_all_it_held() {

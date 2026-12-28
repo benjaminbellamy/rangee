@@ -77,9 +77,10 @@ pub fn verify_album(
     }
     folder.set_verified(&verified_now, &now_utc())?;
 
-    for (path, name) in listed_files(album_dir)? {
+    for listed in listed_files(album_dir)? {
+        let name = listed.name;
         if !name.is_some_and(|name| files.iter().any(|f| f.name == name)) {
-            report.untracked.push(path);
+            report.untracked.push(listed.path);
         }
     }
     report.untracked.sort();

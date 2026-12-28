@@ -3686,33 +3686,28 @@ impl Library {
 
         let album_dir = self.album_dir(target);
         let mut discrepancies = Vec::new();
-        for (path, name) in listed_files(&album_dir)? {
-            let Some(name) = name else {
-                return Err(Error::NonUnicodeName(path));
+        for listed in listed_files(&album_dir)? {
+            let stamp = listed.stamp()?;
+            let Some(name) = listed.name else {
+                return Err(Error::NonUnicodeName(listed.path));
             };
             match sidecars.get(&name.to_lowercase()) {
                 Some((stem, false)) => {
-                    others.push((stem.to_string(), name, file_stamp(&path)?));
+                    others.push((stem.to_string(), name, stamp));
                     continue;
                 }
                 Some((stem, true)) => {
-                    if read.remove(*stem) != Some(file_stamp(&path)?) {
+                    if read.remove(*stem) != Some(stamp) {
                         stale.push(stem.to_string());
                     }
                     continue;
                 }
                 None => {}
             }
-            let metadata = fs::metadata(&path).map_err(Error::io(&path))?;
             let kind = match known.remove(&name) {
                 None => DiscrepancyKind::Untracked,
-                Some((size, mtime)) => {
-                    let modified = metadata.modified().map_err(Error::io(&path))?;
-                    if size as u64 == metadata.len() && mtime == unix_seconds(modified) {
-                        continue;
-                    }
-                    DiscrepancyKind::Changed
-                }
+                Some(recorded) if recorded == stamp => continue,
+                Some(_) => DiscrepancyKind::Changed,
             };
             discrepancies.push(Discrepancy {
                 album: album.clone(),

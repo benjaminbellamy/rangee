@@ -141,6 +141,9 @@ What is planned and not built yet, roughly in this order:
   licence, the name of the author, and a mark that identifies the photo,
   visible or invisible.
 - **Sharing an album** by a link, through S3-compatible storage.
+- **What the online backup really cost**, month by month, as invoiced: only the
+  storages rangée uses, asked first of OVH. Each provider has its own way to
+  tell it, so each gets its own module.
 - **Browsing the backup** without restoring it.
 - **A new drive when the old one is full**, that still knows what was
   already imported.

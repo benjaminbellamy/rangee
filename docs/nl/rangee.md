@@ -1321,9 +1321,9 @@ In alle vier de gevallen draait de AI alleen op deze computer. Geen foto en
 geen tekst wordt naar een AI op internet gestuurd. Alleen u kunt dat
 veranderen, door onder Ollama het adres van een andere computer te typen.
 
-Er worden twee modellen van Ollama gebruikt: een dat foto’s bekijkt (eerst
-`qwen3-vl:4b-instruct`) en een dat teksten schrijft (eerst `qwen3.5:4b`). Is
-er een niet geïnstalleerd, dan tonen de instellingen de opdracht daarvoor.
+Er kunnen twee modellen van Ollama worden gekozen: een dat foto’s bekijkt en
+een dat teksten schrijft. Eerst is dat voor beide `qwen3.5:4b`. Is er een
+niet geïnstalleerd, dan tonen de instellingen de opdracht daarvoor.
 
 Bijschriften kunnen in 15 talen zijn: Engels, Frans, Duits, Spaans,
 Italiaans, Nederlands, Catalaans, Chinees, Indonesisch, Japans, Portugees,

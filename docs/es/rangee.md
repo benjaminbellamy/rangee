@@ -1305,10 +1305,9 @@ En los cuatro casos, la IA funciona solo en este equipo. Ninguna foto ni
 ningún texto se envía a una IA en línea. Solo tú puedes cambiarlo,
 escribiendo la dirección de otro equipo en Ollama.
 
-Se usan dos modelos de Ollama: uno mira las fotos (al principio
-`qwen3-vl:4b-instruct`) y otro escribe los textos (al principio
-`qwen3.5:4b`). Cuando uno no está instalado, la configuración muestra el
-comando que hay que escribir.
+Se pueden elegir dos modelos de Ollama: uno mira las fotos y otro escribe
+los textos. Al principio, los dos son `qwen3.5:4b`. Cuando uno no está
+instalado, la configuración muestra el comando que hay que escribir.
 
 Los pies de foto pueden estar en 15 idiomas: inglés, francés, alemán,
 español, italiano, neerlandés, catalán, chino, indonesio, japonés,

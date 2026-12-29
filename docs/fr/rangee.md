@@ -1337,10 +1337,9 @@ Dans les quatre cas, l’IA tourne sur cet ordinateur seulement. Aucune photo
 et aucun texte n’est envoyé à une IA en ligne. Cela ne change que si vous
 tapez l’adresse d’un autre ordinateur sous Ollama.
 
-Deux modèles d’Ollama servent : l’un regarde les photos
-(`qwen3-vl:4b-instruct` au départ), l’autre écrit les textes (`qwen3.5:4b`
-au départ). Quand l’un n’est pas installé, les paramètres montrent la
-commande à taper.
+Deux modèles d’Ollama peuvent être choisis : l’un regarde les photos,
+l’autre écrit les textes. Au départ, c’est `qwen3.5:4b` pour les deux. Quand
+l’un n’est pas installé, les paramètres montrent la commande à taper.
 
 Les légendes peuvent être en 15 langues : anglais, français, allemand,
 espagnol, italien, néerlandais, catalan, chinois, indonésien, japonais,

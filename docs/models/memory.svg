@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="204" viewBox="0 0 860 204" font-family="sans-serif">
+<title>Memory needed on the graphics card</title>
+<style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"]{fill:#e8eaed}[stroke="#1f2328"]{stroke:#e8eaed}
+[fill="#57606a"]{fill:#a9b1ba}[stroke="#57606a"]{stroke:#a9b1ba}
+[fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
+[fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
+[fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
+[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
+[fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
+[fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
+[fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
+}
+</style>
+<text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">Memory needed on the graphics card</text>
+<rect x="0" y="42" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="18" y="52" font-size="13" text-anchor="start" fill="#1f2328">qwen3.5:9b</text>
+<rect x="116" y="42" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="134" y="52" font-size="13" text-anchor="start" fill="#1f2328">qwen3.5:4b</text>
+<rect x="232" y="42" width="12" height="12" rx="3" fill="#00b894"/>
+<text x="250" y="52" font-size="13" text-anchor="start" fill="#1f2328">qwen3-vl:4b-instruct</text>
+<text x="265" y="117" font-size="14" text-anchor="end" fill="#1f2328">A: qwen3.5:9b for both</text>
+<path d="M280 100h386.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-386.6z" fill="#257de0"/>
+<text x="682.6" y="117" font-size="13" text-anchor="start" fill="#1f2328">6.3 GB</text>
+<text x="265" y="155" font-size="14" text-anchor="end" fill="#1f2328">B: qwen3.5:4b for both</text>
+<path d="M280 138h237.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-237.8z" fill="#f47230"/>
+<text x="533.8" y="155" font-size="13" text-anchor="start" fill="#1f2328">3.9 GB</text>
+<text x="265" y="193" font-size="14" text-anchor="end" fill="#1f2328">C: two models</text>
+<rect x="280" y="176" width="258.4" height="24" rx="0" fill="#00b894"/>
+<path d="M540.4 176h237.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-237.8z" fill="#f47230"/>
+<text x="794.2" y="193" font-size="13" text-anchor="start" fill="#1f2328">8.1 GB</text>
+<line x1="280" y1="94" x2="280" y2="206" stroke="#57606a" stroke-width="1"/>
+<line x1="776" y1="94" x2="776" y2="206" stroke="#57606a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="776" y="86" font-size="12" text-anchor="middle" fill="#57606a">the card: 8 GB</text>
+</svg>

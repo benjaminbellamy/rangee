@@ -1357,9 +1357,9 @@ In allen vier Fällen läuft die KI nur auf diesem Rechner. Kein Foto und kein
 Text wird an eine KI im Internet gesendet. Nur Sie können das ändern, indem
 Sie unter Ollama die Adresse eines anderen Rechners eingeben.
 
-Zwei Modelle von Ollama werden verwendet: eines sieht die Fotos an (anfangs
-`qwen3-vl:4b-instruct`), eines schreibt die Texte (anfangs `qwen3.5:4b`).
-Ist eines nicht installiert, zeigen die Einstellungen den Befehl dafür.
+Zwei Modelle von Ollama lassen sich wählen: eines sieht die Fotos an, eines
+schreibt die Texte. Anfangs ist es für beides `qwen3.5:4b`. Ist eines nicht
+installiert, zeigen die Einstellungen den Befehl dafür.
 
 Bildunterschriften gibt es in 15 Sprachen: Englisch, Französisch, Deutsch,
 Spanisch, Italienisch, Niederländisch, Katalanisch, Chinesisch, Indonesisch,

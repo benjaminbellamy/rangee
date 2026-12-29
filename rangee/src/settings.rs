@@ -458,9 +458,10 @@ impl Ai {
     }
 }
 
-/// The models asked until the user chooses others: small enough for most
-/// computers, and the best of those tried at each.
-pub const USUAL_DESCRIBE_MODEL: &str = "qwen3-vl:4b-instruct";
+/// The models asked until the user chooses others. The same one for both:
+/// two do not fit together on a graphics card with 8 GB (see
+/// `docs/models.md`).
+pub const USUAL_DESCRIBE_MODEL: &str = "qwen3.5:4b";
 pub const USUAL_POST_MODEL: &str = "qwen3.5:4b";
 /// Tried on posts: under it texts come back nearly the same, well over it
 /// they have mistakes.

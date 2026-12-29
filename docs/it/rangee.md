@@ -1301,10 +1301,9 @@ In tutti e quattro i casi, l'IA funziona solo su questo computer. Nessuna
 foto e nessun testo viene inviato a un'IA online. Solo tu puoi cambiarlo,
 scrivendo sotto Ollama l'indirizzo di un altro computer.
 
-Si usano due modelli di Ollama: uno guarda le foto (all'inizio
-`qwen3-vl:4b-instruct`), uno scrive i testi (all'inizio `qwen3.5:4b`).
-Quando uno non è installato, le impostazioni mostrano il comando da
-scrivere.
+Si possono scegliere due modelli di Ollama: uno guarda le foto, uno scrive i
+testi. All'inizio è `qwen3.5:4b` per entrambi. Quando uno non è installato,
+le impostazioni mostrano il comando da scrivere.
 
 Le didascalie possono essere in 15 lingue: inglese, francese, tedesco,
 spagnolo, italiano, olandese, catalano, cinese, indonesiano, giapponese,

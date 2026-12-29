@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="336" viewBox="0 0 860 336" font-family="sans-serif">
+<title>Looking at photos: speed, energy, quality</title>
+<style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"]{fill:#e8eaed}[stroke="#1f2328"]{stroke:#e8eaed}
+[fill="#57606a"]{fill:#a9b1ba}[stroke="#57606a"]{stroke:#a9b1ba}
+[fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
+[fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
+[fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
+[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
+[fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
+[fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
+[fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
+}
+</style>
+<text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">Looking at photos: speed, energy, quality</text>
+<rect x="0" y="42" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="18" y="52" font-size="13" text-anchor="start" fill="#1f2328">qwen3.5:9b</text>
+<rect x="116" y="42" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="134" y="52" font-size="13" text-anchor="start" fill="#1f2328">qwen3.5:4b</text>
+<rect x="232" y="42" width="12" height="12" rx="3" fill="#00b894"/>
+<text x="250" y="52" font-size="13" text-anchor="start" fill="#1f2328">qwen3-vl:4b-instruct</text>
+<text x="0" y="90" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Minutes for 1,000 photos</text>
+<text x="0" y="107" font-size="12" text-anchor="start" fill="#57606a">less is better</text>
+<path d="M0 118h346a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-346z" fill="#257de0"/>
+<text x="358" y="133" font-size="13" text-anchor="start" fill="#1f2328">45</text>
+<path d="M0 142h283.778a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-283.778z" fill="#f47230"/>
+<text x="295.778" y="157" font-size="13" text-anchor="start" fill="#1f2328">37</text>
+<path d="M0 166h229.333a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-229.333z" fill="#00b894"/>
+<text x="241.333" y="181" font-size="13" text-anchor="start" fill="#1f2328">30</text>
+<line x1="0" y1="116" x2="0" y2="188" stroke="#57606a" stroke-width="1"/>
+<text x="445" y="90" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Watt-hours for 1,000 photos</text>
+<text x="445" y="107" font-size="12" text-anchor="start" fill="#57606a">less is better</text>
+<path d="M445 118h346a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-346z" fill="#257de0"/>
+<text x="803" y="133" font-size="13" text-anchor="start" fill="#1f2328">38</text>
+<path d="M445 142h272.316a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-272.316z" fill="#f47230"/>
+<text x="729.316" y="157" font-size="13" text-anchor="start" fill="#1f2328">30</text>
+<path d="M445 166h235.474a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-235.474z" fill="#00b894"/>
+<text x="692.474" y="181" font-size="13" text-anchor="start" fill="#1f2328">26</text>
+<line x1="445" y1="116" x2="445" y2="188" stroke="#57606a" stroke-width="1"/>
+<text x="0" y="235" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Expected things found</text>
+<text x="0" y="252" font-size="12" text-anchor="start" fill="#57606a">more is better</text>
+<path d="M0 263h265.5a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-265.5z" fill="#257de0"/>
+<text x="277.5" y="278" font-size="13" text-anchor="start" fill="#1f2328">77 %</text>
+<path d="M0 287h265.5a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-265.5z" fill="#f47230"/>
+<text x="277.5" y="302" font-size="13" text-anchor="start" fill="#1f2328">77 %</text>
+<path d="M0 311h286.5a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-286.5z" fill="#00b894"/>
+<text x="298.5" y="326" font-size="13" text-anchor="start" fill="#1f2328">83 %</text>
+<line x1="0" y1="261" x2="0" y2="333" stroke="#57606a" stroke-width="1"/>
+<text x="445" y="235" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Captions with a mistake</text>
+<text x="445" y="252" font-size="12" text-anchor="start" fill="#57606a">less is better</text>
+<path d="M445 263h10a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-10z" fill="#257de0"/>
+<text x="467" y="278" font-size="13" text-anchor="start" fill="#1f2328">4 %</text>
+<path d="M445 287h10a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-10z" fill="#f47230"/>
+<text x="467" y="302" font-size="13" text-anchor="start" fill="#1f2328">4 %</text>
+<path d="M445 311h69.5a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-69.5z" fill="#00b894"/>
+<text x="526.5" y="326" font-size="13" text-anchor="start" fill="#1f2328">21 %</text>
+<line x1="445" y1="261" x2="445" y2="333" stroke="#57606a" stroke-width="1"/>
+</svg>

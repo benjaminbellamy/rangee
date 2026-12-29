@@ -261,8 +261,10 @@ To run, besides the libraries above:
 For some features only:
 
 - [Ollama](https://ollama.com), with a model that looks at pictures, to
-  describe photos (`qwen3-vl:4b-instruct` to start with), and one that
-  writes, for posts and keywords (`qwen3.5:4b` to start with).
+  describe photos, and one that writes, for posts and keywords
+  (`qwen3.5:4b` for both to start with).
+  [Which models to choose](docs/models.md) compares three of them on a
+  graphics card with 8 GB: speed, quality, memory and power.
 - [darktable](https://www.darktable.org), to develop raw files and to
   render photos it holds edits for.
 - `smartmontools` and `pkexec`, for the full health report of a drive.

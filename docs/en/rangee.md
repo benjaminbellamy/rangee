@@ -1226,9 +1226,9 @@ In all four cases, the AI runs on this computer only. No photo and no text
 is sent to an AI online. Only you can change that, by typing the address of
 another computer under Ollama.
 
-Two models of Ollama are used: one that looks at photos
-(`qwen3-vl:4b-instruct` at first) and one that writes texts (`qwen3.5:4b` at
-first). When one is not installed, the settings show the command to type.
+Two models of Ollama can be chosen: one that looks at photos and one that
+writes texts. Both are `qwen3.5:4b` at first. When one is not installed, the
+settings show the command to type.
 
 Captions can be in 15 languages: English, French, German, Spanish, Italian,
 Dutch, Catalan, Chinese, Indonesian, Japanese, Portuguese, Russian, Swedish,

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="317" viewBox="0 0 860 317" font-family="sans-serif">
+<title>Looking at photos</title>
+<style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"]{fill:#e8eaed}[stroke="#1f2328"]{stroke:#e8eaed}
+[fill="#57606a"]{fill:#a9b1ba}[stroke="#57606a"]{stroke:#a9b1ba}
+[fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
+[fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
+[fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
+[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
+[fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
+[fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
+[fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
+}
+</style>
+<text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">Looking at photos</text>
+<rect x="0" y="38" width="14" height="14" rx="3" fill="#c9efd2"/>
+<text x="20" y="50" font-size="12" text-anchor="start" fill="#57606a">the best</text>
+<rect x="96" y="38" width="14" height="14" rx="3" fill="#fdeeb5"/>
+<text x="116" y="50" font-size="12" text-anchor="start" fill="#57606a">close to it</text>
+<rect x="213" y="38" width="14" height="14" rx="3" fill="#fbd0cd"/>
+<text x="233" y="50" font-size="12" text-anchor="start" fill="#57606a">far from it</text>
+<text x="393.333" y="78" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3.5:9b</text>
+<text x="580" y="78" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3.5:4b</text>
+<text x="766.667" y="78" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3-vl:4b-instruct</text>
+<text x="0" y="111" font-size="14" text-anchor="start" fill="#1f2328">Time per photo</text>
+<rect x="301" y="91" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
+<text x="393.333" y="111" font-size="14" text-anchor="middle" fill="#1f2328">2.7 s</text>
+<rect x="487.667" y="91" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
+<text x="580" y="111" font-size="14" text-anchor="middle" fill="#1f2328">2.2 s</text>
+<rect x="674.333" y="91" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="766.667" y="111" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">1.8 s</text>
+<text x="0" y="143" font-size="14" text-anchor="start" fill="#1f2328">Energy per photo, card only</text>
+<rect x="301" y="123" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
+<text x="393.333" y="143" font-size="14" text-anchor="middle" fill="#1f2328">135 J</text>
+<rect x="487.667" y="123" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
+<text x="580" y="143" font-size="14" text-anchor="middle" fill="#1f2328">108 J</text>
+<rect x="674.333" y="123" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="766.667" y="143" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">94 J</text>
+<text x="0" y="175" font-size="14" text-anchor="start" fill="#1f2328">Expected things found</text>
+<rect x="301" y="155" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
+<text x="393.333" y="175" font-size="14" text-anchor="middle" fill="#1f2328">51 of 66</text>
+<rect x="487.667" y="155" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
+<text x="580" y="175" font-size="14" text-anchor="middle" fill="#1f2328">51 of 66</text>
+<rect x="674.333" y="155" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="766.667" y="175" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">55 of 66</text>
+<text x="0" y="207" font-size="14" text-anchor="start" fill="#1f2328">Keywords plainly wrong</text>
+<rect x="301" y="187" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="393.333" y="207" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 89</text>
+<rect x="487.667" y="187" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="580" y="207" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 87</text>
+<rect x="674.333" y="187" width="184.667" height="30" rx="4" fill="#fbd0cd"/>
+<text x="766.667" y="207" font-size="14" text-anchor="middle" fill="#1f2328">5 of 113</text>
+<text x="0" y="239" font-size="14" text-anchor="start" fill="#1f2328">Captions with a plain mistake</text>
+<rect x="301" y="219" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="393.333" y="239" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">1 of 24</text>
+<rect x="487.667" y="219" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="580" y="239" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">1 of 24</text>
+<rect x="674.333" y="219" width="184.667" height="30" rx="4" fill="#fbd0cd"/>
+<text x="766.667" y="239" font-size="14" text-anchor="middle" fill="#1f2328">5 of 24</text>
+<text x="0" y="271" font-size="14" text-anchor="start" fill="#1f2328">Same answer when asked again</text>
+<rect x="301" y="251" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="393.333" y="271" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">12 of 12</text>
+<rect x="487.667" y="251" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="580" y="271" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">12 of 12</text>
+<rect x="674.333" y="251" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
+<text x="766.667" y="271" font-size="14" text-anchor="middle" fill="#1f2328">8 of 12</text>
+<text x="0" y="303" font-size="14" text-anchor="start" fill="#1f2328">Answers that failed or were cut</text>
+<rect x="301" y="283" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="393.333" y="303" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 36</text>
+<rect x="487.667" y="283" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="580" y="303" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 36</text>
+<rect x="674.333" y="283" width="184.667" height="30" rx="4" fill="#c9efd2"/>
+<text x="766.667" y="303" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 36</text>
+</svg>

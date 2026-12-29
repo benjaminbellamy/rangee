@@ -161,6 +161,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   storages. Each album has its own choice for each storage, and an icon
   shows how its backup stands.
 - Estimates what each storage, and each album on it, costs in a month.
+- Sorts the albums of the left panel by date, by name, by number of photos
+  or by the average of your hearts, up or down.
 - Shows all the albums in one table, with their dates, their size, their
   copies and their backups.
 - Brings the photos of a trip from the laptop to the main drive, only what
@@ -192,8 +194,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **Sorting the albums** by name, by date, by number of photos or by average
-  rating, up or down.
 - **Scripts** in Lua, and an MCP server so that an assistant can drive
   rangée.
 - **A licence and watermarks on shared photos**, wherever they are shared: the

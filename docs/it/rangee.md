@@ -684,12 +684,13 @@ tipo:
 
 Un clic su un problema apre il Registro; un clic su un altro messaggio apre
 la pagina di cui parla. Un messaggio conta come nuovo finché non viene
-aperto o segnato come letto. I due pulsanti accanto a un messaggio lo
-segnano come letto e lo eliminano; **Segna tutti come letti** e **Elimina
-tutti** lo fanno per tutto l'elenco. Una notifica della scrivania ha gli
-stessi due pulsanti. I messaggi restano finché non vengono eliminati, anche
-se nel frattempo rangée è stato chiuso. Sono conservati su questo computer,
-non sulle unità. Un'attività interrotta a mano non dà messaggi.
+aperto o segnato come letto; allora appare in grigio, e il suo primo
+pulsante lo segna di nuovo come da leggere. I due pulsanti accanto a un
+messaggio lo segnano come letto e lo eliminano; **Segna tutti come letti** e
+**Elimina tutti** lo fanno per tutto l'elenco. Una notifica della scrivania
+ha gli stessi due pulsanti. I messaggi restano finché non vengono eliminati,
+anche se nel frattempo rangée è stato chiuso. Sono conservati su questo
+computer, non sulle unità. Un'attività interrotta a mano non dà messaggi.
 
 ### I promemoria
 
@@ -793,6 +794,19 @@ aperto all'inizio, gli altri sono chiusi: la freccia li apre. Un clic su un
 anno mostra tutte le sue foto. Un album di più anni sta sopra gli anni. Le
 foto senza album sono alla fine del loro anno, per giorno. Un album che ha
 più cartelle è un albero: l'album, poi i suoi anni, mesi e giorni.
+
+Il piccolo pulsante a destra di **Album** li ordina: per data, per nome, per
+numero di foto o per la media dei cuori dati, in un senso o nell'altro. Con
+un ordine diverso dalla data gli anni spariscono: gli album formano un solo
+elenco, e le foto senza album sono insieme alla fine, sotto **Nessun
+album**. Le maiuscole e gli accenti di un nome non contano. Un album in cui
+nessuna foto ha cuori viene per ultimo; lasciare il puntatore su un album
+per leggerne la media. La valutazione automatica non viene proposta:
+confronta tra loro le foto di uno stesso album, perciò tutti gli album hanno
+più o meno la stessa media.
+
+**Date** mostra gli anni, i loro mesi, poi i giorni di ogni mese. Il
+pulsante alla sua destra mette per prime le più vecchie o le più recenti.
 
 ### Il campo dell'indirizzo
 

@@ -684,12 +684,13 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
 
 Un clic en un problema abre el Registro; un clic en otro mensaje abre la
 página de la que habla. Un mensaje cuenta como nuevo hasta que lo abres o lo
-marcas como leído. Los dos botones junto a un mensaje lo marcan como leído y
-lo eliminan; **Marcar todos como leídos** y **Eliminar todos** lo hacen con
-toda la lista. Una notificación del escritorio tiene los mismos dos botones.
-Los mensajes se quedan hasta que los eliminas, aunque rangée se haya cerrado
-entretanto. Se guardan en este ordenador, no en tus unidades. Una tarea que
-detienes tú no da ningún mensaje.
+marcas como leído; entonces se muestra en gris, y su primer botón lo marca
+de nuevo como no leído. Los dos botones junto a un mensaje lo marcan como
+leído y lo eliminan; **Marcar todos como leídos** y **Eliminar todos** lo
+hacen con toda la lista. Una notificación del escritorio tiene los mismos
+dos botones. Los mensajes se quedan hasta que los eliminas, aunque rangée se
+haya cerrado entretanto. Se guardan en este ordenador, no en tus unidades.
+Una tarea que detienes tú no da ningún mensaje.
 
 ### Los recordatorios
 
@@ -796,6 +797,19 @@ en un año muestra todas sus fotos. Un álbum de varios años está encima de
 los años. Las fotos sin álbum están al final de su año, por día. Un álbum
 que tiene varias carpetas es un árbol: el álbum, y luego sus años, meses y
 días.
+
+El pequeño botón a la derecha de **Álbumes** los ordena: por fecha, por
+nombre, por número de fotos o por la media de los corazones que has dado, en
+un sentido o en el otro. Con cualquier orden que no sea la fecha, los años
+desaparecen: los álbumes forman una sola lista, y las fotos sin álbum están
+juntas al final, en **Ningún álbum**. Las mayúsculas y los acentos de un
+nombre no cuentan. Un álbum en el que ninguna foto tiene corazones va al
+final; deja el puntero sobre un álbum para leer su media. La puntuación
+automática no se ofrece: compara entre sí las fotos de un mismo álbum, así
+que todos los álbumes tienen más o menos la misma media.
+
+**Fechas** muestra los años, sus meses y luego los días de cada mes. El
+botón a su derecha pone primero las más antiguas o las más recientes.
 
 ### El campo de ubicación
 

@@ -645,11 +645,13 @@ A click on it, or Ctrl+M, opens the list, grouped by nature:
 
 A click on a problem opens the Log; a click on another message opens the
 page it is about. A message counts as new until you open it or mark it as
-read. The two buttons beside a message mark it as read and delete it; **Mark
-all as read** and **Delete all** do so for the whole list. A notification on
-the desktop has the same two buttons. Messages stay until you delete them,
-even when rangée was closed in between. They are kept on this computer, not
-on your drives. A task you stop yourself gives no message.
+read; it is then shown in grey, and its first button marks it as unread
+again. The two buttons beside a message mark it as read and delete it;
+**Mark all as read** and **Delete all** do so for the whole list. A
+notification on the desktop has the same two buttons. Messages stay until
+you delete them, even when rangée was closed in between. They are kept on
+this computer, not on your drives. A task you stop yourself gives no
+message.
 
 ### Reminders
 
@@ -748,6 +750,18 @@ year shows all its photos. An album over several years stands above the
 years. Photos in no album are at the end of their year, by day. An album
 that has several folders is a tree: the album, then its years, months and
 days.
+
+The small button at the right of **Albums** sorts them: by date, by name, by
+number of photos, or by the average of the hearts you gave, up or down. By
+anything but the date the years go away: the albums are one list, and the
+photos in no album are together at its end, under **No album**. Capitals and
+accents do not count in a name. An album where no photo has hearts comes
+last; leave the pointer on an album to read its average. The automatic
+rating is not offered: it compares the photos of one album with each other,
+so that every album has about the same average.
+
+**Dates** shows the years, their months, then the days of each month. The
+button at its right puts the oldest or the latest first.
 
 ### The location field
 

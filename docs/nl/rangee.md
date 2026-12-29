@@ -694,10 +694,11 @@ erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
 
 Een klik op een probleem opent het Logboek; een klik op een ander bericht
 opent de pagina waar het over gaat. Een bericht geldt als nieuw tot u het
-opent of als gelezen markeert. De twee knoppen naast een bericht markeren
-het als gelezen en verwijderen het; **Alles als gelezen markeren** en
-**Alles verwijderen** doen dat voor de hele lijst. Een melding op het
-bureaublad heeft dezelfde twee knoppen. Berichten blijven tot u ze
+opent of als gelezen markeert; daarna staat het in het grijs, en de eerste
+knop ernaast markeert het weer als ongelezen. De twee knoppen naast een
+bericht markeren het als gelezen en verwijderen het; **Alles als gelezen
+markeren** en **Alles verwijderen** doen dat voor de hele lijst. Een melding
+op het bureaublad heeft dezelfde twee knoppen. Berichten blijven tot u ze
 verwijdert, ook als rangée intussen gesloten was. Ze worden op deze computer
 bewaard, niet op uw schijven. Een taak die u zelf stopt, geeft geen bericht.
 
@@ -803,6 +804,19 @@ al zijn foto’s. Een album over meerdere jaren staat boven de jaren. Foto’s
 zonder album staan aan het einde van hun jaar, per dag. Een album met
 meerdere mappen is een boom: het album, dan de jaren, maanden en dagen
 ervan.
+
+De kleine knop rechts van **Albums** sorteert ze: op datum, op naam, op
+aantal foto’s of op het gemiddelde van de hartjes die u hebt gegeven,
+oplopend of aflopend. Bij elke andere volgorde dan de datum verdwijnen de
+jaren: de albums vormen één lijst, en de foto’s zonder album staan samen aan
+het einde, onder **Geen album**. Hoofdletters en accenten in een naam tellen
+niet mee. Een album waarin geen enkele foto hartjes heeft, komt als laatste;
+laat de aanwijzer op een album staan om het gemiddelde te lezen. De
+automatische waardering wordt niet aangeboden: die vergelijkt de foto’s van
+één album met elkaar, zodat elk album ongeveer hetzelfde gemiddelde heeft.
+
+**Datums** toont de jaren, hun maanden, dan de dagen van elke maand. De knop
+rechts ervan zet de oudste of de nieuwste eerst.
 
 ### Het locatieveld
 

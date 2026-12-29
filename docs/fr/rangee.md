@@ -702,13 +702,14 @@ clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
 
 Un clic sur un problème ouvre le Journal ; un clic sur un autre message
 ouvre la page dont il parle. Un message reste nouveau jusqu’à ce que vous
-l’ouvriez ou le marquiez comme lu. Les deux boutons à côté d’un message le
-marquent comme lu et le suppriment ; **Tout marquer comme lu** et **Tout
-supprimer** le font pour toute la liste. Une notification du bureau a les
-deux mêmes boutons. Les messages restent jusqu’à ce que vous les supprimiez,
-même si rangée a été fermé entre-temps. Ils sont gardés sur cet ordinateur,
-pas sur vos disques. Une tâche que vous arrêtez vous-même ne donne pas de
-message.
+l’ouvriez ou le marquiez comme lu ; il est alors montré en gris, et son
+premier bouton le marque de nouveau comme non lu. Les deux boutons à côté
+d’un message le marquent comme lu et le suppriment ; **Tout marquer comme
+lu** et **Tout supprimer** le font pour toute la liste. Une notification du
+bureau a les deux mêmes boutons. Les messages restent jusqu’à ce que vous
+les supprimiez, même si rangée a été fermé entre-temps. Ils sont gardés sur
+cet ordinateur, pas sur vos disques. Une tâche que vous arrêtez vous-même ne
+donne pas de message.
 
 ### Les rappels
 
@@ -816,6 +817,19 @@ clic sur une année montre toutes ses photos. Un album sur plusieurs années
 est au-dessus des années. Les photos sans album sont à la fin de leur année,
 par jour. Un album qui a plusieurs dossiers est un arbre : l’album, puis ses
 années, ses mois et ses jours.
+
+Le petit bouton à droite d’**Albums** les trie : par date, par nom, par
+nombre de photos, ou selon la moyenne des cœurs que vous avez donnés, dans
+un sens ou dans l’autre. Pour tout autre tri que la date, les années
+disparaissent : les albums forment une seule liste, et les photos sans album
+sont ensemble à la fin, sous **Aucun album**. Les majuscules et les accents
+d’un nom ne comptent pas. Un album dont aucune photo n’a de cœur vient en
+dernier ; laissez le pointeur sur un album pour lire sa moyenne. La note
+automatique n’est pas proposée : elle compare entre elles les photos d’un
+même album, si bien que tous les albums ont à peu près la même moyenne.
+
+**Dates** montre les années, leurs mois, puis les jours de chaque mois. Le
+bouton à sa droite met en premier les plus anciennes ou les plus récentes.
 
 ### Le champ d’emplacement
 

@@ -713,9 +713,10 @@ geordnet:
 
 Ein Klick auf ein Problem öffnet das Protokoll; ein Klick auf eine andere
 Mitteilung öffnet die Seite, um die es geht. Eine Mitteilung gilt als neu,
-bis Sie sie öffnen oder als gelesen markieren. Die beiden Knöpfe neben einer
-Mitteilung markieren sie als gelesen und löschen sie; **Alle als gelesen
-markieren** und **Alle löschen** tun das für die ganze Liste. Eine
+bis Sie sie öffnen oder als gelesen markieren; dann erscheint sie in Grau,
+und ihr erster Knopf markiert sie wieder als ungelesen. Die beiden Knöpfe
+neben einer Mitteilung markieren sie als gelesen und löschen sie; **Alle als
+gelesen markieren** und **Alle löschen** tun das für die ganze Liste. Eine
 Benachrichtigung auf dem Desktop hat dieselben beiden Knöpfe. Mitteilungen
 bleiben, bis Sie sie löschen, auch wenn rangée inzwischen geschlossen war.
 Sie liegen auf diesem Rechner, nicht auf Ihren Laufwerken. Eine Aufgabe, die
@@ -827,6 +828,20 @@ Jahr zeigt alle seine Fotos. Ein Album über mehrere Jahre steht über den
 Jahren. Fotos ohne Album stehen am Ende ihres Jahres, nach Tag. Ein Album
 mit mehreren Ordnern ist ein Baum: das Album, dann seine Jahre, Monate und
 Tage.
+
+Der kleine Knopf rechts von **Alben** sortiert sie: nach Datum, nach Name,
+nach Anzahl der Fotos oder nach dem Durchschnitt der Herzen, die Sie
+vergeben haben, auf- oder absteigend. Außer beim Datum verschwinden die
+Jahre: Die Alben bilden eine einzige Liste, und die Fotos ohne Album stehen
+zusammen an ihrem Ende, unter **Kein Album**. Großbuchstaben und Akzente
+zählen bei einem Namen nicht. Ein Album, in dem kein Foto Herzen hat, kommt
+zuletzt; lassen Sie den Zeiger auf einem Album, um seinen Durchschnitt zu
+lesen. Die automatische Bewertung wird nicht angeboten: Sie vergleicht die
+Fotos eines Albums miteinander, sodass jedes Album etwa denselben
+Durchschnitt hat.
+
+**Datum** zeigt die Jahre, ihre Monate, dann die Tage jedes Monats. Der
+Knopf rechts davon stellt die ältesten oder die neuesten an den Anfang.
 
 ### Das Adressfeld
 

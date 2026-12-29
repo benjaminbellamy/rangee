@@ -1797,3 +1797,206 @@ fn what_leaves_a_copy_goes_before_what_comes() {
     assert!(new.exists() && !copy.join(TOUR).exists());
     assert_eq!(albums_of(&main).len(), 3);
 }
+
+const LATER: &str = "2026/2026-10 Later";
+const OCTOBER: &str = "2026:10:05 10:00:00";
+
+/// Two drives of one library, neither of which holds everything: both hold
+/// "Tour", only the first holds "Home", only the second holds "Later".
+fn two_drives_of_some_albums(dir: &Path) -> (PathBuf, PathBuf) {
+    let (here, there) = two_copies(dir);
+    choose(&here, &["Tour", "Home"], &[], false);
+    choose(&there, &["Tour", "Later"], &[], false);
+    take_in(&here, "H.JPG", SEPTEMBER, &target(2026, 9, "Home"));
+    take_in(&there, "L.JPG", OCTOBER, &target(2026, 10, "Later"));
+    (here, there)
+}
+
+fn sync_chosen(here: &Path, there: &Path) -> Freed {
+    let when = rangee_core::now_utc();
+    sync_as_chosen(here, there, &when, &AtomicBool::new(false), &mut |_| {}).unwrap()
+}
+
+fn one(place: &str, photos: usize) -> (String, usize) {
+    (place.to_string(), photos)
+}
+
+#[test]
+fn two_drives_of_some_albums_each_keep_their_own_and_share_the_others() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_drives_of_some_albums(dir.path());
+    take_in(&here, "C.JPG", AUGUST, &target(2026, 8, "Tour"));
+
+    for _ in 0..2 {
+        assert!(sync_chosen(&here, &there).left.is_empty());
+        assert_eq!(albums_of(&here), [one(TOUR, 3), one(HOME, 1)]);
+        assert_eq!(albums_of(&there), [one(TOUR, 3), one(LATER, 1)]);
+    }
+    assert_eq!(photos_in_trash(&here) + photos_in_trash(&there), 0);
+}
+
+#[test]
+fn an_album_leaves_either_of_two_drives_of_some_albums() {
+    for leaves_here in [true, false] {
+        let dir = tempfile::tempdir().unwrap();
+        let (here, there) = two_drives_of_some_albums(dir.path());
+        let (leaver, keeper) = match leaves_here {
+            true => (&here, &there),
+            false => (&there, &here),
+        };
+        let own = if leaves_here { "Home" } else { "Later" };
+        choose(leaver, &[own], &["Tour"], false);
+
+        let freed = sync_chosen(&here, &there);
+
+        assert_eq!(freed.left.len(), 1);
+        assert_eq!((&freed.left[0].drive, freed.left[0].photos), (leaver, 2));
+        assert!(!leaver.join(TOUR).exists() && !still_leaving(leaver));
+        assert!(albums_of(keeper).contains(&one(TOUR, 2)));
+        // Not taken for thrown away.
+        assert!(sync_chosen(&here, &there).left.is_empty());
+        assert!(albums_of(keeper).contains(&one(TOUR, 2)));
+        assert_eq!(photos_in_trash(&here) + photos_in_trash(&there), 0);
+    }
+}
+
+#[test]
+fn an_album_that_is_to_leave_both_drives_stays_on_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_drives_of_some_albums(dir.path());
+    choose(&here, &["Home"], &["Tour"], false);
+    choose(&there, &["Later"], &["Tour"], false);
+
+    for _ in 0..3 {
+        sync_chosen(&here, &there);
+        assert_eq!(albums_of(&here), [one(TOUR, 2), one(HOME, 1)]);
+        assert_eq!(albums_of(&there), [one(LATER, 1)]);
+        assert!(here.join(TOUR).join("A.JPG").exists());
+    }
+    let freed = sync_chosen(&here, &there);
+    assert_eq!(freed.left.len(), 1);
+    assert_eq!((&freed.left[0].drive, freed.left[0].photos), (&here, 0));
+    let missing = |(_, _, why): &(String, String, PhotoStays)| *why == PhotoStays::Missing;
+    assert_eq!(freed.left[0].kept.len(), 2);
+    assert!(freed.left[0].kept.iter().all(missing));
+}
+
+#[test]
+fn two_drives_exchange_the_albums_they_hold() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_drives_of_some_albums(dir.path());
+    choose(&here, &["Tour", "Later"], &["Home"], false);
+    choose(&there, &["Tour", "Home"], &["Later"], false);
+
+    let freed = sync_chosen(&here, &there);
+
+    assert_eq!(albums_of(&here), [one(TOUR, 2), one(LATER, 1)]);
+    assert_eq!(albums_of(&there), [one(TOUR, 2), one(HOME, 1)]);
+    let told: Vec<(&PathBuf, usize)> = freed
+        .left
+        .iter()
+        .map(|left| (&left.drive, left.photos))
+        .collect();
+    assert_eq!(told, [(&there, 1), (&here, 1)]);
+    assert!(freed.left.iter().all(|left| left.kept.is_empty()));
+    assert!(compare(&here, &there).unwrap().is_empty());
+}
+
+#[test]
+fn a_photo_damaged_on_the_other_drive_stays_on_the_one_worked_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_drives_of_some_albums(dir.path());
+    choose(&here, &["Home"], &["Tour"], false);
+    let other = there.join(TOUR).join("A.JPG");
+    let mut bytes = fs::read(&other).unwrap();
+    *bytes.last_mut().unwrap() ^= 1;
+    fs::write(&other, bytes).unwrap();
+
+    let freed = sync_chosen(&here, &there);
+
+    let kept = [(TOUR.to_string(), "A".to_string(), PhotoStays::Differs)];
+    assert_eq!(freed.left[0].kept, kept);
+    assert!(here.join(TOUR).join("A.JPG").exists());
+    assert!(!here.join(TOUR).join("B.JPG").exists());
+}
+
+#[test]
+fn an_album_goes_from_drive_to_drive_through_one_that_holds_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let (first, second) = two_drives_of_some_albums(dir.path());
+    let third = dir.path().join("third");
+    fs::create_dir(&third).unwrap();
+    start_copy(&first, &third).unwrap();
+    choose(&third, &["Home", "Later"], &[], false);
+    choose(&second, &["Later"], &["Tour"], false);
+
+    sync_chosen(&first, &third);
+    sync_chosen(&second, &third);
+    assert_eq!(albums_of(&third), [one(HOME, 1), one(LATER, 1)]);
+    // The third does not hold it: nothing proves it is safe elsewhere.
+    assert_eq!(albums_of(&second), [one(TOUR, 2), one(LATER, 1)]);
+    sync_chosen(&second, &first);
+    assert_eq!(albums_of(&second), [one(LATER, 1)]);
+    assert_eq!(albums_of(&first), [one(TOUR, 2), one(HOME, 1)]);
+}
+
+#[test]
+fn an_album_deleted_from_one_drive_of_some_albums_goes_to_the_trash_of_the_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_drives_of_some_albums(dir.path());
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    Library::open_or_create(&here)
+        .unwrap()
+        .trash_album("Tour", &rangee_core::now_utc())
+        .unwrap();
+
+    sync_chosen(&here, &there);
+
+    assert_eq!(albums_of(&here), [one(HOME, 1)]);
+    assert_eq!(photos_in_trash(&there), 2);
+    // An album this drive never held is not one it deleted.
+    assert!(albums_of(&there).contains(&one(LATER, 1)));
+}
+
+#[test]
+fn a_computer_that_went_off_while_albums_left_either_drive_does_not_hold_back_the_others() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_drives_of_some_albums(dir.path());
+    for (root, own) in [(&here, "Home"), (&there, "Later")] {
+        let text = format!("wait\nkeep Tour\nkeep {own}\n");
+        fs::write(root.join(".rangee/ALBUMS"), text).unwrap();
+        // What was on its way out is only the rest of files checked before.
+        let leaving = root.join(".rangee/leaving/0");
+        fs::create_dir_all(&leaving).unwrap();
+        fs::write(leaving.join("X.JPG"), b"checked before").unwrap();
+    }
+    take_in(&here, "C.JPG", AUGUST, &target(2026, 8, "Tour"));
+
+    sync_chosen(&here, &there);
+
+    for root in [&here, &there] {
+        assert!(albums_of(root).contains(&one(TOUR, 3)));
+        assert!(!root.join(".rangee/leaving").exists());
+        let text = fs::read_to_string(root.join(".rangee/ALBUMS")).unwrap();
+        assert!(!text.contains("wait"));
+    }
+}
+
+#[test]
+fn an_exchange_that_is_stopped_loses_nothing_and_is_finished_by_the_next_sync() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_drives_of_some_albums(dir.path());
+    choose(&here, &["Tour", "Later"], &["Home"], false);
+    choose(&there, &["Tour", "Home"], &["Later"], false);
+    let when = rangee_core::now_utc();
+    let stop = AtomicBool::new(true);
+
+    let freed = sync_as_chosen(&here, &there, &when, &stop, &mut |_| {}).unwrap();
+
+    assert!(freed.stopped);
+    assert_eq!(albums_of(&here), [one(TOUR, 2), one(HOME, 1)]);
+    assert_eq!(albums_of(&there), [one(TOUR, 2), one(LATER, 1)]);
+    sync_chosen(&here, &there);
+    assert_eq!(albums_of(&here), [one(TOUR, 2), one(LATER, 1)]);
+    assert_eq!(albums_of(&there), [one(TOUR, 2), one(HOME, 1)]);
+}

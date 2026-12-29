@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use crate::kept_albums::KeptAlbums;
-use crate::leave::{Freed, end_waiting, free_copy, free_once};
+use crate::leave::{Freed, Left, end_waiting, free_copy, free_once};
 use crate::platform::available_space;
 use crate::sync::{
     Copy, Differences, SyncEvent, album_of, check_copies, follow_albums, follow_moves, read_copy,
@@ -199,11 +199,26 @@ pub fn sync_as_chosen(
     hold_only(main, copy, &chosen, when, cancel, on_event)
 }
 
+/// Writes on the drive at `root` what it is to hold. Tells whether something
+/// leaves it, which what comes is then to wait for.
+fn begin_waiting(root: &Path, chosen: &KeptAlbums) -> Result<bool> {
+    let leaving = still_there(&chosen.leaving, &read_copy(root)?);
+    let first = KeptAlbums {
+        albums: chosen.albums.clone(),
+        waiting: !leaving.is_empty(),
+        leaving,
+    };
+    if first != KeptAlbums::read(root)? {
+        first.write(root)?;
+    }
+    Ok(first.waiting)
+}
+
 /// Makes the copy at `copy` hold what was chosen, by the names
 /// [`albums_to_hold`] gave. Of what it holds, only the albums told as
 /// leaving are deleted. They go first, for their room to serve those that
-/// come. Stopped, or failing on the way, it leaves the rest for the next
-/// sync.
+/// come. The drive at `main` does the same by the choice written on it.
+/// Stopped, or failing on the way, it leaves the rest for the next sync.
 pub fn hold_only(
     main: &Path,
     copy: &Path,
@@ -214,18 +229,14 @@ pub fn hold_only(
 ) -> Result<Freed> {
     // The names chosen are those the albums have once this is done.
     follow_albums(main, copy)?;
-    let leaving = still_there(&chosen.leaving, &read_copy(copy)?);
-    let first = KeptAlbums {
-        albums: chosen.albums.clone(),
-        waiting: !leaving.is_empty(),
-        leaving,
-    };
-    first.write(copy)?;
-    if !first.waiting {
+    let waits_there = begin_waiting(copy, chosen)?;
+    let waits_here = begin_waiting(main, &KeptAlbums::read(main)?)?;
+    if !waits_there && !waits_here {
         return free_copy(main, copy, when, cancel, on_event);
     }
     let freed = free_once(main, copy, when, cancel, on_event);
     // Whatever happened, those to come wait no longer.
+    end_waiting(main)?;
     end_waiting(copy)?;
     let mut freed = freed?;
     if !freed.stopped {
@@ -234,7 +245,8 @@ pub fn hold_only(
         freed.stopped = more.stopped;
         // Looked at twice, an album that stays is told once.
         for left in &mut freed.left {
-            if let Some(again) = more.left.iter().find(|again| again.album == left.album) {
+            let same = |again: &&Left| again.drive == left.drive && again.album == left.album;
+            if let Some(again) = more.left.iter().find(same) {
                 left.photos += again.photos;
                 left.bytes += again.bytes;
                 left.kept = again.kept.clone();

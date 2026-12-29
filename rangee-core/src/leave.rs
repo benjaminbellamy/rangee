@@ -50,6 +50,8 @@ pub enum AlbumStays {
 /// What became of an album that was to leave the copy.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Left {
+    /// The drive it was to leave.
+    pub drive: PathBuf,
     /// `None` for the photos filed by day, without an album.
     pub album: Option<String>,
     /// The photos deleted from the copy, and the size of their files.
@@ -80,8 +82,9 @@ pub fn main_and_copy<'a>(here: &'a Path, there: &'a Path) -> Result<(&'a Path, &
     })
 }
 
-/// Syncs the copy at `copy` with the drive at `main`, then deletes from the
-/// copy the albums that are to leave it. Nothing is deleted at `main`, nor
+/// Syncs the two drives, then deletes from each the albums that are to leave
+/// it, once the other was seen to hold them. An album that is to leave both
+/// goes from the copy only: `main` is then the last to hold it. Nothing is
 /// recorded as deleted: a later sync does not take these photos for thrown
 /// away.
 pub fn free_copy(
@@ -92,6 +95,7 @@ pub fn free_copy(
     on_event: &mut dyn FnMut(SyncEvent),
 ) -> Result<Freed> {
     // Left by a computer that went off meanwhile.
+    end_waiting(main)?;
     end_waiting(copy)?;
     free_once(main, copy, when, cancel, on_event)
 }
@@ -114,6 +118,7 @@ pub(crate) fn free_once(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(SyncEvent),
 ) -> Result<Freed> {
+    empty_leaving(main)?;
     empty_leaving(copy)?;
     let mut freed = Freed {
         synced: sync(main, copy, when, cancel, on_event)?,
@@ -123,11 +128,29 @@ pub(crate) fn free_once(
         freed.stopped = true;
         return Ok(freed);
     }
+    // One after the other: the second finds what the first left.
+    for (keeper, leaver) in [(main, copy), (copy, main)] {
+        if !freed.stopped {
+            free_one(keeper, leaver, cancel, on_event, &mut freed)?;
+        }
+    }
+    Ok(freed)
+}
+
+/// Deletes from the drive at `copy` the albums that are to leave it, as far as
+/// the one at `main` holds them.
+fn free_one(
+    main: &Path,
+    copy: &Path,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(SyncEvent),
+    freed: &mut Freed,
+) -> Result<()> {
     let mut choice = KeptAlbums::read(copy)?;
     if choice.leaving.is_empty() {
-        return Ok(freed);
+        return Ok(());
     }
-    // What the sync could not carry to the main drive.
+    // What the sync could not carry to the other drive.
     let said_here_only: BTreeSet<(String, String)> = compare(main, copy)?
         .said_there
         .into_iter()
@@ -146,6 +169,7 @@ pub(crate) fn free_once(
     let mut library = Library::open_or_create(copy)?;
     for (album, folders) in groups {
         let mut left = Left {
+            drive: copy.to_path_buf(),
             album: album.clone(),
             ..Left::default()
         };
@@ -165,7 +189,7 @@ pub(crate) fn free_once(
             if !looked.free(&folders, &mut library, &mut left, cancel, on_event)? {
                 freed.left.push(left);
                 freed.stopped = true;
-                return Ok(freed);
+                return Ok(());
             }
         }
         if left.kept.is_empty() && left.stays.is_none() {
@@ -174,7 +198,7 @@ pub(crate) fn free_once(
         }
         freed.left.push(left);
     }
-    Ok(freed)
+    Ok(())
 }
 
 /// The two drives, as an album is looked at before it leaves the copy.

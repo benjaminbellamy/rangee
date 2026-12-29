@@ -59,6 +59,72 @@ msgstr "Albums sorteren"
 msgid "Sort the dates"
 msgstr "Datums sorteren"
 
+msgid "This drive only: not possible, because this drive holds all the albums."
+msgstr "Alleen deze schijf: niet mogelijk, want deze schijf bevat alle albums."
+
+msgid "This drive only: not possible now. First plug in the drive that holds all the albums."
+msgstr "Alleen deze schijf: nu niet mogelijk. Sluit eerst de schijf aan die alle albums bevat."
+
+msgid "No other copy of this library is connected"
+msgstr "Er is geen andere kopie van deze bibliotheek verbonden"
+
+msgid "Copy to this drive"
+msgstr "Naar deze schijf kopiëren"
+
+msgid "Forget this album…"
+msgstr "Dit album vergeten…"
+
+msgid "Forget the unplugged drives that hold it…"
+msgstr "Losgekoppelde schijven met dit album vergeten…"
+
+msgid "Forget the album “{}”?"
+msgstr "Het album “{}” vergeten?"
+
+msgid "Forget the unplugged drives that hold “{}”?"
+msgstr "De losgekoppelde schijven met “{}” vergeten?"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Forget"
+msgstr "Vergeten"
+
+msgid "No photo is deleted."
+msgstr "Er wordt geen foto verwijderd."
+
+msgid "The album leaves the list of the albums."
+msgstr "Het album verdwijnt uit de lijst met albums."
+
+msgid "rangée no longer counts the copies on these drives, until they are plugged in again:"
+msgstr "rangée telt de kopieën op deze schijven niet meer mee, tot ze weer worden aangesloten:"
+
+msgid "Delete the album"
+msgstr "Het album verwijderen"
+
+msgid "Delete from this drive only"
+msgstr "Alleen van deze schijf verwijderen"
+
+msgid "Delete from everywhere"
+msgstr "Overal verwijderen"
+
+msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
+msgstr "Let op: voor zover rangée weet, staan deze foto’s, of een deel ervan, alleen op dit fysieke apparaat."
+
+msgid "This drive only: the album stays on “{}”. rangée syncs both drives, checks the photos there, then deletes them here for good."
+msgstr "Alleen deze schijf: het album blijft op “{}”. rangée synchroniseert beide schijven, controleert de foto’s daar en verwijdert ze hier dan definitief."
+
+msgid "Everywhere: the album goes to the trash of this drive."
+msgstr "Overal: het album gaat naar de prullenbak van deze schijf."
+
+msgid "Everywhere: the album goes to the trash of this drive and of {}."
+msgstr "Overal: het album gaat naar de prullenbak van deze schijf en van {}."
+
+msgid "It can then only be taken back by hand, from the hidden folder .rangee/trash."
+msgstr "Het kan dan alleen nog met de hand worden teruggehaald, uit de verborgen map .rangee/trash."
+
+msgid "Unplugged drives follow at their next sync. Online backups keep it."
+msgstr "Losgekoppelde schijven volgen bij hun volgende synchronisatie. Online back-ups bewaren het."
+
 msgid "Show the albums that are not on this drive"
 msgstr "De albums tonen die niet op deze schijf staan"
 
@@ -397,9 +463,6 @@ msgstr "Alle albums aanvinken, of geen"
 
 msgid "Bring the photos of this album"
 msgstr "De foto’s van dit album overbrengen"
-
-msgid "Cancel"
-msgstr "Annuleren"
 
 msgid "Bring"
 msgstr "Overbrengen"
@@ -1595,9 +1658,6 @@ msgstr "Nu een back-up maken"
 msgid "Send to every ticked storage what it does not hold yet, encrypted"
 msgstr "Naar elke aangevinkte opslag sturen, versleuteld, wat die nog niet bevat"
 
-msgid "Forget"
-msgstr "Vergeten"
-
 msgid "Remove the keys and the passphrase from the keyring of the system"
 msgstr "De sleutels en de wachtwoordzin uit de sleutelbos van het systeem verwijderen"
 
@@ -2555,6 +2615,9 @@ msgstr "klaar"
 msgid "Writing the lines of the memories"
 msgstr "Regels van de terugblikken schrijven"
 
+msgid "Album deleted:"
+msgstr "Album verwijderd:"
+
 msgid "No passphrase is saved: give it in the settings, under S3 Backup"
 msgstr "Er is geen wachtwoordzin opgeslagen: geef hem op in de instellingen, onder S3-back-up"
 
@@ -2873,15 +2936,6 @@ msgstr "smartmontools is niet geïnstalleerd. Om het te installeren: sudo apt in
 msgid "the administrator password was not given"
 msgstr "het beheerderswachtwoord is niet opgegeven"
 
-msgid "The album is empty. Its folder is moved to the trash of the drive."
-msgstr "Het album is leeg. De map ervan wordt naar de prullenbak van de schijf verplaatst."
-
-msgid "Warning: this album holds"
-msgstr "Let op: dit album bevat"
-
-msgid "They will be deleted with it: they leave rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
-msgstr "Ze worden samen met het album verwijderd: ze verlaten rangée en gaan naar de prullenbak van de schijf (de verborgen map .rangee/trash), waar ze alleen met de hand kunnen worden teruggehaald."
-
 msgid "Left where they were, a photo of that name being there already:"
 msgstr "Gelaten waar ze waren, omdat daar al een foto met die naam staat:"
 
@@ -2920,6 +2974,9 @@ msgstr "Map openen"
 
 msgid "Analyse"
 msgstr "Analyseren"
+
+msgid "Copy to another drive"
+msgstr "Naar een andere schijf kopiëren"
 
 msgid "Fill them in again"
 msgstr "Opnieuw invullen"
@@ -4589,9 +4646,6 @@ msgstr "De map ervan op de schijf wordt hernoemd; de foto’s worden niet aanger
 msgid "Album renamed:"
 msgstr "Album hernoemd:"
 
-msgid "Album deleted:"
-msgstr "Album verwijderd:"
-
 msgid "It is in the trash of the drive:"
 msgstr "Het staat in de prullenbak van de schijf:"
 
@@ -4957,9 +5011,6 @@ msgstr "Typ de naam en druk op Enter"
 
 msgid "Undo “{}”"
 msgstr "“{}” ongedaan maken"
-
-msgid "Delete the album"
-msgstr "Het album verwijderen"
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Albums kunnen niet worden gewijzigd terwijl een taak loopt: wacht tot die klaar is."

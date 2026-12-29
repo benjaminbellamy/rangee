@@ -17,7 +17,9 @@ use crate::memories;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib::{self, format_size};
-use rangee_core::album_memory::{self, DriveAlbums, albums_away, files_to_show, pictures_among};
+use rangee_core::album_memory::{
+    self, DriveAlbums, Gathered, Holder, albums_away, files_to_show, pictures_among,
+};
 use rangee_core::asked::{self, Meaning};
 use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
 use rangee_core::card_cleanup::{
@@ -64,6 +66,7 @@ use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 use rangee_core::xmp::Annotations;
 
+use crate::album_places::{Reach, Reached};
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
 use crate::kept;
@@ -2545,6 +2548,80 @@ pub fn spawn_say_to_copy(sender: Sender<Message>, main: PathBuf, copy: PathBuf, 
     });
 }
 
+/// Says that an album is to be on both drives, or to leave the one that holds
+/// only some of them, then has them synced.
+pub fn spawn_say_then_sync(
+    sender: Sender<Message>,
+    here: PathBuf,
+    there: PathBuf,
+    album: String,
+    held: bool,
+) {
+    thread::spawn(move || {
+        let said = {
+            let _one = COPIES_CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
+            main_and_copy(&here, &there)
+                .and_then(|(main, copy)| say_of_album(main, copy, Some(&album), Some(held)))
+        };
+        match said {
+            Ok(()) => post(&sender, Message::SyncCopy(there)),
+            Err(error) => post(&sender, Message::NotDone(error.to_string())),
+        }
+    });
+}
+
+/// Moves an album deleted from the active drive to the trash of these copies
+/// of its library too.
+pub fn spawn_trash_on_copies(sender: Sender<Message>, copies: Vec<PathBuf>, album: String) {
+    thread::spawn(move || {
+        let _one = COPIES_CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
+        for copy in copies {
+            let place = copy.display();
+            match trash_album_on(&copy, &album) {
+                Ok(true) => post(
+                    &sender,
+                    Message::Log(format!("{} {album} ({place})", tr("Album deleted:"))),
+                ),
+                Ok(false) => {}
+                Err(error) => post(&sender, Message::NotDone(format!("{place}: {error}"))),
+            }
+            // Else it would be listed as an album that is on this drive only.
+            if let Err(error) = remember_drive(&copy) {
+                post(&sender, Message::Log(error));
+            }
+            for error in remember_albums(&copy).unwrap_or_else(|error| vec![error]) {
+                post(&sender, Message::Log(error));
+            }
+        }
+        post(&sender, Message::AlbumsRemembered);
+    });
+}
+
+/// Tells whether the album was there.
+fn trash_album_on(copy: &Path, album: &str) -> rangee_core::Result<bool> {
+    let mut library = Library::open_or_create(copy)?;
+    match library.trash_album(album, &rangee_core::now_utc()) {
+        Err(rangee_core::Error::NoSuchAlbum(_)) => Ok(false),
+        done => done.map(|_| true),
+    }
+}
+
+/// Forgets that these drives hold an album, each by its name there.
+pub fn spawn_forget_album(sender: Sender<Message>, holders: Vec<Holder>) {
+    thread::spawn(move || {
+        let _drives = DRIVES_KEPT.lock().unwrap_or_else(PoisonError::into_inner);
+        let _albums = ALBUMS_KEPT.lock().unwrap_or_else(PoisonError::into_inner);
+        let (drives, albums) = (kept::drives_folder(), kept::albums_folder());
+        let pictures = kept::pictures_folder();
+        for Holder { copy, album, .. } in &holders {
+            if let Err(error) = kept::forget_album(&drives, &albums, &pictures, copy, album) {
+                post(&sender, Message::NotDone(error.to_string()));
+            }
+        }
+        post(&sender, Message::AlbumsRemembered);
+    });
+}
+
 /// Follows on the copies an album that was given another name, so that what
 /// was said of it is not lost.
 pub fn spawn_rename_on_copies(
@@ -3700,11 +3777,15 @@ pub fn spawn_scan(sender: Sender<Message>, source: PathBuf, card: bool) {
     });
 }
 
+/// What is kept of the drives, and of their albums, is changed by one at a
+/// time: two would undo each other's work. The first is taken before the
+/// second.
+static DRIVES_KEPT: Mutex<()> = Mutex::new(());
+static ALBUMS_KEPT: Mutex<()> = Mutex::new(());
+
 /// Remembers on this computer what a connected drive holds.
 fn remember_drive(root: &Path) -> Result<(), String> {
-    // Two drives at one place would undo each other's work.
-    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
-    let _alone = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let _alone = DRIVES_KEPT.lock().unwrap_or_else(PoisonError::into_inner);
     let library = Library::open_or_create(root).map_err(|error| error.to_string())?;
     let seen = DriveSeen::of(&library).map_err(|error| error.to_string())?;
     let copy = &library.identity().copy;
@@ -3715,9 +3796,7 @@ fn remember_drive(root: &Path) -> Result<(), String> {
 /// Remembers on this computer the albums of a connected drive, with four
 /// pictures of each. Tells why some pictures could not be read.
 fn remember_albums(root: &Path) -> Result<Vec<String>, String> {
-    // Two readings of one drive would undo each other's work.
-    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
-    let _alone = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let _alone = ALBUMS_KEPT.lock().unwrap_or_else(PoisonError::into_inner);
     let (folder, shown) = (kept::albums_folder(), kept::pictures_folder());
     let library = Library::open_or_create(root).map_err(|error| error.to_string())?;
     let copy = library.identity().copy.clone();
@@ -3785,6 +3864,13 @@ pub fn spawn_albums_away(
         let held = held_by(&drives, &storages, &|root, error| {
             tell(format!("{}: {error}", root.display()));
         });
+        let holds_all = |root: &Path| match KeptAlbums::read(root) {
+            Ok(choice) => choice.is_whole(),
+            Err(error) => {
+                tell(error.to_string());
+                false
+            }
+        };
         let (mut others, errors) = kept::all_albums(&kept::albums_folder());
         errors.iter().for_each(|error| tell(error.to_string()));
         let active = root.as_deref().map(|root| {
@@ -3811,6 +3897,19 @@ pub fn spawn_albums_away(
                 Err(error) => tell(error.to_string()),
             }
         }
+        let mut reach = Reach::default();
+        if let Some((root, (identity, _))) = root.as_deref().zip(active.as_ref()) {
+            reach.whole = holds_all(root);
+            let copies = others.iter().filter(|drive| {
+                drive.library == identity.library && connected.contains(&drive.copy)
+            });
+            reach.copies = copies
+                .map(|drive| Reached {
+                    root: drive.root.clone(),
+                    whole: holds_all(&drive.root),
+                })
+                .collect();
+        }
         let known = album_memory::Known {
             drives: held.iter().map(Held::drive).collect(),
             connected,
@@ -3822,8 +3921,17 @@ pub fn spawn_albums_away(
         let active = active
             .as_ref()
             .map(|(identity, albums)| (identity.library.as_str(), albums.as_slice()));
-        let away = albums_away(active, others, &known);
-        post(&sender, Message::AlbumsAway { root, away, safety });
+        let Gathered { away, elsewhere } = albums_away(active, others, &known);
+        reach.elsewhere = elsewhere;
+        post(
+            &sender,
+            Message::AlbumsAway {
+                root,
+                away,
+                safety,
+                reach,
+            },
+        );
     });
 }
 

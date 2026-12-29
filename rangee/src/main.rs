@@ -1,4 +1,5 @@
 mod album_order;
+mod album_places;
 mod albums_away;
 mod albums_page;
 mod asked_window;

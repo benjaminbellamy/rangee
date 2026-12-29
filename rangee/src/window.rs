@@ -48,6 +48,7 @@ use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
 use crate::album_order::{self, AlbumOrder, By};
+use crate::album_places::{self, Reach};
 use crate::albums_away;
 use crate::albums_page::{self, AlbumsPage, Keeper, Safeties, Summed};
 use crate::asked_window::{AskedWindow, Reply};
@@ -1726,23 +1727,6 @@ pub fn no_report_text(reason: &crate::health::NoReport) -> String {
     }
 }
 
-/// What the window that confirms the deletion of an album says: what
-/// happens to the photos it holds.
-fn deletion_warning(photos: u64) -> String {
-    if photos == 0 {
-        tr("The album is empty. Its folder is moved to the trash of the drive.")
-    } else {
-        format!(
-            "{} {photos} {}. {}",
-            tr("Warning: this album holds"),
-            ngettext("photo", "photos", photos as u32),
-            tr(
-                "They will be deleted with it: they leave rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
-            )
-        )
-    }
-}
-
 /// What is said once photos were dragged to a folder.
 pub fn moved_summary(moved: usize, kept: &[String], onto: &str) -> String {
     let mut summary = format!(
@@ -2227,6 +2211,10 @@ struct PlaceList {
     albums: Rc<RefCell<Vec<Option<AlbumTarget>>>>,
     /// For each row that is a heading, what a click on it folds.
     headings: Rc<RefCell<Vec<Option<Fold>>>>,
+    /// For each row, the album it leads to when only other drives hold it.
+    aways: Rc<RefCell<Vec<Option<Arc<AlbumAway>>>>>,
+    /// The other drives, for what the menu of an album does with them.
+    reach: Rc<RefCell<Reach>>,
     /// The right-click menu of the album tree, on the line it was last
     /// opened for.
     album_menu: Option<gtk::PopoverMenu>,
@@ -2291,6 +2279,8 @@ impl PlaceList {
             places,
             albums: Rc::default(),
             headings,
+            aways: Rc::default(),
+            reach: Rc::default(),
             album_menu: None,
             actions_need_ai: Vec::new(),
             with_trash: Rc::default(),
@@ -2424,6 +2414,8 @@ impl PlaceList {
         for_album.append_submenu(Some(&tr("Analyse")), &analysis_menu("album"));
         let local = gio::Menu::new();
         for_album.append_submenu(Some(&tr("Local copies")), &local);
+        let drives = gio::Menu::new();
+        for_album.append_submenu(Some(&tr("Copy to another drive")), &drives);
         let online = gio::Menu::new();
         for_album.append_submenu(Some(&tr("Online backup")), &online);
         let commons = gio::Menu::new();
@@ -2444,6 +2436,7 @@ impl PlaceList {
         );
         for_album.append_submenu(Some("Wikimedia Commons"), &commons);
         for_album.append(Some(&tr("Trash of this album…")), Some("album.trash"));
+        for_album.append(Some(&album_places::forget_places()), Some("album.forget"));
         for_album.append(Some(&tr("Delete this album…")), Some("album.delete"));
 
         let menu = gtk::PopoverMenu::from_model(Some(&for_album));
@@ -2453,6 +2446,7 @@ impl PlaceList {
         right_click.set_button(gdk::BUTTON_SECONDARY);
         let (albums, headings, shown) = (self.albums.clone(), self.headings.clone(), menu.clone());
         let with_trash = self.with_trash.clone();
+        let (aways, reach) = (self.aways.clone(), self.reach.clone());
         let sender = self.sender.clone();
         right_click.connect_pressed(move |gesture, _, x, y| {
             let Some(list) = gesture.widget().and_downcast::<gtk::ListBox>() else {
@@ -2480,10 +2474,19 @@ impl PlaceList {
                 Some(Some(Place::Keyword(word))) => Some(word.clone()),
                 _ => None,
             };
-            if people.is_none() && album.is_none() && word.is_none() && !heading {
+            let away = aways.borrow().get(index).cloned().flatten();
+            let for_away = away
+                .map(|away| album_places::menu_of_away(&actions, &sender, &reach.borrow(), &away));
+            if people.is_none()
+                && album.is_none()
+                && word.is_none()
+                && for_away.is_none()
+                && !heading
+            {
                 return;
             }
             shown.set_menu_model(Some(match &people {
+                None if for_away.is_some() => for_away.as_ref().expect("it was just looked at"),
                 None if word.is_some() => &for_keyword,
                 Some(FaceSet::Person(_)) => &for_person,
                 Some(FaceSet::Group(_)) => &for_group,
@@ -2496,6 +2499,8 @@ impl PlaceList {
             chosen_word.replace(word);
             if let Some(name) = album.as_ref().and_then(AlbumTarget::name) {
                 offer_copies(&local, &actions, &sender, &copies.used(), name);
+                album_places::offer_drives(&drives, &actions, &sender, &reach.borrow(), name);
+                album_places::offer_to_forget(&actions, &sender, &reach.borrow(), name);
                 offer_backups(&online, &actions, &sender, &storages.borrow(), name);
                 let said =
                     (root.borrow().as_ref().zip(album.as_ref())).is_some_and(|(root, album)| {
@@ -2546,6 +2551,7 @@ impl PlaceList {
         let mut places = Vec::new();
         let mut albums = Vec::new();
         let mut headings = Vec::new();
+        let mut aways = Vec::new();
         let depths: Vec<usize> = lines.iter().map(line_depth).collect();
         let mut guides = self.tree.then(|| tree_guides(&depths).into_iter());
         for line in lines {
@@ -2694,10 +2700,12 @@ impl PlaceList {
             });
             places.push(line.place);
             albums.push(line.album);
+            aways.push(line.away);
         }
         *self.places.borrow_mut() = places;
         *self.albums.borrow_mut() = albums;
         *self.headings.borrow_mut() = headings;
+        *self.aways.borrow_mut() = aways;
     }
 
     /// Shows the rows that lead to `current` as the place being shown. There
@@ -12073,10 +12081,16 @@ impl Ui {
                 }
             }
             Message::AlbumsRemembered => self.look_for_albums_away(true),
-            Message::AlbumsAway { root, away, safety } => {
+            Message::AlbumsAway {
+                root,
+                away,
+                safety,
+                reach,
+            } => {
                 if root != self.library_root() {
                     return;
                 }
+                self.sidebar.reach.replace(reach);
                 if *self.safeties.borrow() != safety {
                     self.safeties.replace(safety);
                     self.albums_page.show_safety();
@@ -12089,6 +12103,17 @@ impl Ui {
                     self.fill_away_page();
                 }
             }
+            Message::CopyAlbumWith { drive, album } => self.say_then_sync(drive, album, true),
+            Message::DeleteAlbumHere { drive, album } => self.say_then_sync(drive, album, false),
+            Message::ForgetAlbum {
+                album,
+                holders,
+                leaves,
+            } => album_places::ask_to_forget(&self.window, &self.sender, &album, holders, leaves),
+            Message::ForgetAgreed(holders) => {
+                tasks::spawn_forget_album(self.sender.clone(), holders);
+            }
+            Message::NotDone(why) => self.say(&why),
             Message::OpenAlbumOn { root, album } => {
                 self.open_next.replace(Some((root.clone(), album)));
                 self.handle(Message::OpenLibrary(root));
@@ -13773,6 +13798,10 @@ impl Ui {
                             Some(Place::Home),
                         ))
                     });
+                    let mut left = self.albums().into_iter();
+                    if !left.any(|known| known.target.name() == Some(name)) {
+                        self.trash_on_copies(name);
+                    }
                 }
             }
             Message::GoToPhoto(index) => {
@@ -17956,20 +17985,47 @@ impl Ui {
             .filter(|known| known.target.name() == Some(name))
             .map(|known| known.photos)
             .sum();
-        let dialog = adw::AlertDialog::new(
-            Some(&format!("{} “{name}”?", tr("Delete the album"))),
-            Some(&deletion_warning(photos)),
+        let safety = self.safeties.borrow().get(name).copied();
+        album_places::ask_to_delete(
+            &self.window,
+            &self.sender,
+            album,
+            photos,
+            &self.sidebar.reach.borrow(),
+            safety,
         );
-        dialog.add_response("cancel", &tr("Cancel"));
-        dialog.add_response("delete", &tr("Delete the album"));
-        dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
-        dialog.set_default_response(Some("cancel"));
-        dialog.set_close_response("cancel");
-        let sender = self.sender.clone();
-        dialog.connect_response(Some("delete"), move |_, _| {
-            post(&sender, Message::AlbumDeletionConfirmed(album.clone()));
-        });
-        dialog.present(Some(&self.window));
+    }
+
+    /// Whether a connected copy can be changed now; says so when not.
+    fn copy_is_free(&self, drive: &Path) -> bool {
+        if !self.copies.is_free(drive) {
+            self.say(&self.why_busy(drive));
+            return false;
+        }
+        let said = tr("marked as in use by another computer; it is not changed");
+        !self.used_elsewhere(drive, &said)
+    }
+
+    /// Has an album be on the active drive and on this one, or leave the one
+    /// of them that holds only some albums.
+    fn say_then_sync(&self, drive: PathBuf, album: String, held: bool) {
+        if self.busy_with_a_task() || !self.copy_is_free(&drive) {
+            return;
+        }
+        if let Some(here) = self.library_root() {
+            tasks::spawn_say_then_sync(self.sender.clone(), here, drive, album, held);
+        }
+    }
+
+    /// Moves an album deleted here to the trash of the connected copies too.
+    /// One that cannot be changed now does it at its next sync.
+    fn trash_on_copies(&self, album: &str) {
+        let reach = self.sidebar.reach.borrow().copies.clone();
+        let copies: Vec<PathBuf> = (reach.into_iter())
+            .map(|copy| copy.root)
+            .filter(|root| self.copy_is_free(root))
+            .collect();
+        tasks::spawn_trash_on_copies(self.sender.clone(), copies, album.to_string());
     }
 
     /// Whether a task is running, which may be reading or filling the
@@ -22250,6 +22306,7 @@ impl Ui {
             if self.away_asked.borrow().as_ref().map(|(of, ..)| of) != Some(&root) {
                 self.away.take();
                 self.safeties.take();
+                self.sidebar.reach.take();
             }
             self.away_asked.replace(now);
             let drives = self.drives_to_count();
@@ -25615,16 +25672,6 @@ mod tests {
         assert_eq!(names_holding(&names, "salon"), ["Salon du livre"]);
         assert!(names_holding(&names, "").is_empty());
         assert!(names_holding(&names, "zoo").is_empty());
-    }
-
-    #[test]
-    fn deleting_an_album_warns_about_the_photos_it_holds() {
-        assert_eq!(
-            deletion_warning(0),
-            "The album is empty. Its folder is moved to the trash of the drive."
-        );
-        assert!(deletion_warning(1).starts_with("Warning: this album holds 1 photo. "));
-        assert!(deletion_warning(36).starts_with("Warning: this album holds 36 photos. "));
     }
 
     #[test]

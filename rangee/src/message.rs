@@ -550,6 +550,8 @@ pub enum Message {
 
     // From worker threads and dialogs.
     Log(String),
+    /// Why something the user asked for was not done.
+    NotDone(String),
     /// A line for the status strip as well as the log.
     Notice(String),
     Progress {
@@ -1088,7 +1090,28 @@ pub enum Message {
         root: Option<PathBuf>,
         away: Vec<rangee_core::album_memory::AlbumAway>,
         safety: HashMap<String, rangee_core::tally::Safety>,
+        reach: crate::album_places::Reach,
     },
+    /// An album of the active drive is to be on this one too, or one of this
+    /// drive on the active one: both are synced.
+    CopyAlbumWith {
+        drive: PathBuf,
+        album: String,
+    },
+    /// The user agreed: the album leaves the active drive only, once each
+    /// photo was read again on `drive`, which holds all the albums.
+    DeleteAlbumHere {
+        drive: PathBuf,
+        album: String,
+    },
+    /// These drives are to be forgotten as holding an album; `leaves` when it
+    /// is then no longer listed.
+    ForgetAlbum {
+        album: String,
+        holders: Vec<rangee_core::album_memory::Holder>,
+        leaves: bool,
+    },
+    ForgetAgreed(Vec<rangee_core::album_memory::Holder>),
     /// The drive at `root` is to be worked on, and its album to be opened.
     OpenAlbumOn {
         root: PathBuf,

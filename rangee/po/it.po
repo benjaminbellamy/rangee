@@ -59,6 +59,72 @@ msgstr "Ordina gli album"
 msgid "Sort the dates"
 msgstr "Ordina le date"
 
+msgid "This drive only: not possible, because this drive holds all the albums."
+msgstr "Solo questa unità: non è possibile, perché questa unità contiene tutti gli album."
+
+msgid "This drive only: not possible now. First plug in the drive that holds all the albums."
+msgstr "Solo questa unità: ora non è possibile. Collega prima l'unità che contiene tutti gli album."
+
+msgid "No other copy of this library is connected"
+msgstr "Nessun'altra copia di questa libreria è connessa"
+
+msgid "Copy to this drive"
+msgstr "Copia su questa unità"
+
+msgid "Forget this album…"
+msgstr "Dimentica questo album…"
+
+msgid "Forget the unplugged drives that hold it…"
+msgstr "Dimentica le unità scollegate che lo contengono…"
+
+msgid "Forget the album “{}”?"
+msgstr "Dimenticare l'album «{}»?"
+
+msgid "Forget the unplugged drives that hold “{}”?"
+msgstr "Dimenticare le unità scollegate che contengono «{}»?"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Forget"
+msgstr "Dimentica"
+
+msgid "No photo is deleted."
+msgstr "Nessuna foto viene eliminata."
+
+msgid "The album leaves the list of the albums."
+msgstr "L'album scompare dall'elenco degli album."
+
+msgid "rangée no longer counts the copies on these drives, until they are plugged in again:"
+msgstr "rangée non conta più le copie su queste unità, finché non vengono ricollegate:"
+
+msgid "Delete the album"
+msgstr "Elimina l'album"
+
+msgid "Delete from this drive only"
+msgstr "Elimina solo da questa unità"
+
+msgid "Delete from everywhere"
+msgstr "Elimina ovunque"
+
+msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
+msgstr "Attenzione: per quanto ne sa rangée, queste foto, o alcune di esse, sono solo su questo disco."
+
+msgid "This drive only: the album stays on “{}”. rangée syncs both drives, checks the photos there, then deletes them here for good."
+msgstr "Solo questa unità: l'album resta su «{}». rangée sincronizza le due unità, controlla lì le foto, poi le elimina qui definitivamente."
+
+msgid "Everywhere: the album goes to the trash of this drive."
+msgstr "Ovunque: l'album va nel cestino di questa unità."
+
+msgid "Everywhere: the album goes to the trash of this drive and of {}."
+msgstr "Ovunque: l'album va nel cestino di questa unità e in quello di {}."
+
+msgid "It can then only be taken back by hand, from the hidden folder .rangee/trash."
+msgstr "Poi si può riprendere solo a mano, dalla cartella nascosta .rangee/trash."
+
+msgid "Unplugged drives follow at their next sync. Online backups keep it."
+msgstr "Le unità scollegate seguono alla loro prossima sincronizzazione. I backup online lo conservano."
+
 msgid "Show the albums that are not on this drive"
 msgstr "Mostra gli album che non sono su questa unità"
 
@@ -397,9 +463,6 @@ msgstr "Seleziona tutti gli album, o nessuno"
 
 msgid "Bring the photos of this album"
 msgstr "Porta le foto di questo album"
-
-msgid "Cancel"
-msgstr "Annulla"
 
 msgid "Bring"
 msgstr "Porta"
@@ -1595,9 +1658,6 @@ msgstr "Fai backup"
 msgid "Send to every ticked storage what it does not hold yet, encrypted"
 msgstr "Invia a ogni spazio online spuntato, cifrato, ciò che non contiene ancora"
 
-msgid "Forget"
-msgstr "Dimentica"
-
 msgid "Remove the keys and the passphrase from the keyring of the system"
 msgstr "Togliere le chiavi e la passphrase dal portachiavi del sistema"
 
@@ -2555,6 +2615,9 @@ msgstr "fatto"
 msgid "Writing the lines of the memories"
 msgstr "Scrittura delle righe dei ricordi"
 
+msgid "Album deleted:"
+msgstr "Album eliminato:"
+
 msgid "No passphrase is saved: give it in the settings, under S3 Backup"
 msgstr "Nessuna passphrase salvata: indicarla nelle impostazioni, sotto Backup S3"
 
@@ -2873,15 +2936,6 @@ msgstr "smartmontools non è installato. Per installarlo: sudo apt install smart
 msgid "the administrator password was not given"
 msgstr "la password di amministratore non è stata fornita"
 
-msgid "The album is empty. Its folder is moved to the trash of the drive."
-msgstr "L'album è vuoto. La sua cartella viene spostata nel cestino dell'unità."
-
-msgid "Warning: this album holds"
-msgstr "Attenzione: questo album contiene"
-
-msgid "They will be deleted with it: they leave rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
-msgstr "Verranno eliminate insieme all'album: lasciano rangée e finiscono nel cestino dell'unità (la cartella nascosta .rangee/trash), da dove possono essere recuperate solo a mano."
-
 msgid "Left where they were, a photo of that name being there already:"
 msgstr "Lasciate dove erano, perché lì c'è già una foto con lo stesso nome:"
 
@@ -2920,6 +2974,9 @@ msgstr "Apri cartella"
 
 msgid "Analyse"
 msgstr "Analizza"
+
+msgid "Copy to another drive"
+msgstr "Copia su un'altra unità"
 
 msgid "Fill them in again"
 msgstr "Compilali di nuovo"
@@ -4589,9 +4646,6 @@ msgstr "La sua cartella sull'unità viene rinominata; le sue foto non vengono to
 msgid "Album renamed:"
 msgstr "Album rinominato:"
 
-msgid "Album deleted:"
-msgstr "Album eliminato:"
-
 msgid "It is in the trash of the drive:"
 msgstr "Si trova nel cestino dell'unità:"
 
@@ -4957,9 +5011,6 @@ msgstr "Digitare il nome, quindi premere Invio"
 
 msgid "Undo “{}”"
 msgstr "Annulla «{}»"
-
-msgid "Delete the album"
-msgstr "Elimina l'album"
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Gli album non possono essere modificati mentre un'attività è in corso: attendere che termini."

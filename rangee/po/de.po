@@ -59,6 +59,72 @@ msgstr "Alben sortieren"
 msgid "Sort the dates"
 msgstr "Datum sortieren"
 
+msgid "This drive only: not possible, because this drive holds all the albums."
+msgstr "Nur dieses Laufwerk: nicht möglich, weil dieses Laufwerk alle Alben enthält."
+
+msgid "This drive only: not possible now. First plug in the drive that holds all the albums."
+msgstr "Nur dieses Laufwerk: im Moment nicht möglich. Schließen Sie zuerst das Laufwerk an, das alle Alben enthält."
+
+msgid "No other copy of this library is connected"
+msgstr "Keine andere Kopie dieser Bibliothek ist verbunden"
+
+msgid "Copy to this drive"
+msgstr "Auf dieses Laufwerk kopieren"
+
+msgid "Forget this album…"
+msgstr "Dieses Album vergessen…"
+
+msgid "Forget the unplugged drives that hold it…"
+msgstr "Nicht angeschlossene Laufwerke mit diesem Album vergessen…"
+
+msgid "Forget the album “{}”?"
+msgstr "Das Album „{}“ vergessen?"
+
+msgid "Forget the unplugged drives that hold “{}”?"
+msgstr "Die nicht angeschlossenen Laufwerke mit „{}“ vergessen?"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Forget"
+msgstr "Vergessen"
+
+msgid "No photo is deleted."
+msgstr "Es wird kein Foto gelöscht."
+
+msgid "The album leaves the list of the albums."
+msgstr "Das Album verschwindet aus der Liste der Alben."
+
+msgid "rangée no longer counts the copies on these drives, until they are plugged in again:"
+msgstr "rangée zählt die Kopien auf diesen Laufwerken nicht mehr, bis sie wieder angeschlossen werden:"
+
+msgid "Delete the album"
+msgstr "Album löschen"
+
+msgid "Delete from this drive only"
+msgstr "Nur von diesem Laufwerk löschen"
+
+msgid "Delete from everywhere"
+msgstr "Überall löschen"
+
+msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
+msgstr "Achtung: Soweit rangée weiß, sind diese Fotos, oder einige davon, nur auf dieser Festplatte."
+
+msgid "This drive only: the album stays on “{}”. rangée syncs both drives, checks the photos there, then deletes them here for good."
+msgstr "Nur dieses Laufwerk: Das Album bleibt auf „{}“. rangée synchronisiert beide Laufwerke, prüft die Fotos dort und löscht sie dann hier endgültig."
+
+msgid "Everywhere: the album goes to the trash of this drive."
+msgstr "Überall: Das Album kommt in den Papierkorb dieses Laufwerks."
+
+msgid "Everywhere: the album goes to the trash of this drive and of {}."
+msgstr "Überall: Das Album kommt in den Papierkorb dieses Laufwerks und in den von {}."
+
+msgid "It can then only be taken back by hand, from the hidden folder .rangee/trash."
+msgstr "Es kann dann nur noch von Hand aus dem versteckten Ordner .rangee/trash zurückgeholt werden."
+
+msgid "Unplugged drives follow at their next sync. Online backups keep it."
+msgstr "Nicht angeschlossene Laufwerke folgen bei ihrer nächsten Synchronisierung. Online-Sicherungen behalten es."
+
 msgid "Show the albums that are not on this drive"
 msgstr "Die Alben zeigen, die nicht auf diesem Laufwerk sind"
 
@@ -397,9 +463,6 @@ msgstr "Alle Alben ankreuzen oder keines"
 
 msgid "Bring the photos of this album"
 msgstr "Die Fotos dieses Albums holen"
-
-msgid "Cancel"
-msgstr "Abbrechen"
 
 msgid "Bring"
 msgstr "Holen"
@@ -1595,9 +1658,6 @@ msgstr "Jetzt sichern"
 msgid "Send to every ticked storage what it does not hold yet, encrypted"
 msgstr "Jedem angekreuzten Speicher verschlüsselt senden, was er noch nicht enthält"
 
-msgid "Forget"
-msgstr "Vergessen"
-
 msgid "Remove the keys and the passphrase from the keyring of the system"
 msgstr "Die Schlüssel und die Passphrase aus dem Schlüsselbund des Systems entfernen"
 
@@ -2555,6 +2615,9 @@ msgstr "fertig"
 msgid "Writing the lines of the memories"
 msgstr "Zeilen der Rückblicke schreiben"
 
+msgid "Album deleted:"
+msgstr "Album gelöscht:"
+
 msgid "No passphrase is saved: give it in the settings, under S3 Backup"
 msgstr "Keine Passphrase gespeichert: Geben Sie sie in den Einstellungen unter S3-Sicherung an"
 
@@ -2873,15 +2936,6 @@ msgstr "smartmontools ist nicht installiert. Zum Installieren: sudo apt install 
 msgid "the administrator password was not given"
 msgstr "das Administratorpasswort wurde nicht eingegeben"
 
-msgid "The album is empty. Its folder is moved to the trash of the drive."
-msgstr "Das Album ist leer. Sein Ordner wird in den Papierkorb des Laufwerks verschoben."
-
-msgid "Warning: this album holds"
-msgstr "Achtung: Dieses Album enthält"
-
-msgid "They will be deleted with it: they leave rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
-msgstr "Sie werden mit ihm gelöscht: Sie verlassen rangée und kommen in den Papierkorb des Laufwerks (den versteckten Ordner .rangee/trash), aus dem sie nur von Hand zurückgeholt werden können."
-
 msgid "Left where they were, a photo of that name being there already:"
 msgstr "Dort belassen, wo sie waren, da es dort bereits ein Foto dieses Namens gibt:"
 
@@ -2920,6 +2974,9 @@ msgstr "Ordner öffnen"
 
 msgid "Analyse"
 msgstr "Analysieren"
+
+msgid "Copy to another drive"
+msgstr "Auf ein anderes Laufwerk kopieren"
 
 msgid "Fill them in again"
 msgstr "Erneut ausfüllen"
@@ -4589,9 +4646,6 @@ msgstr "Sein Ordner auf dem Laufwerk wird umbenannt; seine Fotos werden nicht an
 msgid "Album renamed:"
 msgstr "Album umbenannt:"
 
-msgid "Album deleted:"
-msgstr "Album gelöscht:"
-
 msgid "It is in the trash of the drive:"
 msgstr "Es liegt im Papierkorb des Laufwerks:"
 
@@ -4957,9 +5011,6 @@ msgstr "Geben Sie den Namen ein und drücken Sie dann die Eingabetaste"
 
 msgid "Undo “{}”"
 msgstr "„{}“ rückgängig machen"
-
-msgid "Delete the album"
-msgstr "Album löschen"
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Alben können nicht geändert werden, während eine Aufgabe läuft: Warten Sie, bis sie abgeschlossen ist."

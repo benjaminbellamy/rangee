@@ -53,6 +53,72 @@ msgstr ""
 msgid "Sort the dates"
 msgstr ""
 
+msgid "This drive only: not possible, because this drive holds all the albums."
+msgstr ""
+
+msgid "This drive only: not possible now. First plug in the drive that holds all the albums."
+msgstr ""
+
+msgid "No other copy of this library is connected"
+msgstr ""
+
+msgid "Copy to this drive"
+msgstr ""
+
+msgid "Forget this album…"
+msgstr ""
+
+msgid "Forget the unplugged drives that hold it…"
+msgstr ""
+
+msgid "Forget the album “{}”?"
+msgstr ""
+
+msgid "Forget the unplugged drives that hold “{}”?"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Forget"
+msgstr ""
+
+msgid "No photo is deleted."
+msgstr ""
+
+msgid "The album leaves the list of the albums."
+msgstr ""
+
+msgid "rangée no longer counts the copies on these drives, until they are plugged in again:"
+msgstr ""
+
+msgid "Delete the album"
+msgstr ""
+
+msgid "Delete from this drive only"
+msgstr ""
+
+msgid "Delete from everywhere"
+msgstr ""
+
+msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
+msgstr ""
+
+msgid "This drive only: the album stays on “{}”. rangée syncs both drives, checks the photos there, then deletes them here for good."
+msgstr ""
+
+msgid "Everywhere: the album goes to the trash of this drive."
+msgstr ""
+
+msgid "Everywhere: the album goes to the trash of this drive and of {}."
+msgstr ""
+
+msgid "It can then only be taken back by hand, from the hidden folder .rangee/trash."
+msgstr ""
+
+msgid "Unplugged drives follow at their next sync. Online backups keep it."
+msgstr ""
+
 msgid "Show the albums that are not on this drive"
 msgstr ""
 
@@ -390,9 +456,6 @@ msgid "Tick every album, or none"
 msgstr ""
 
 msgid "Bring the photos of this album"
-msgstr ""
-
-msgid "Cancel"
 msgstr ""
 
 msgid "Bring"
@@ -1589,9 +1652,6 @@ msgstr ""
 msgid "Send to every ticked storage what it does not hold yet, encrypted"
 msgstr ""
 
-msgid "Forget"
-msgstr ""
-
 msgid "Remove the keys and the passphrase from the keyring of the system"
 msgstr ""
 
@@ -2549,6 +2609,9 @@ msgstr ""
 msgid "Writing the lines of the memories"
 msgstr ""
 
+msgid "Album deleted:"
+msgstr ""
+
 msgid "No passphrase is saved: give it in the settings, under S3 Backup"
 msgstr ""
 
@@ -2867,15 +2930,6 @@ msgstr ""
 msgid "the administrator password was not given"
 msgstr ""
 
-msgid "The album is empty. Its folder is moved to the trash of the drive."
-msgstr ""
-
-msgid "Warning: this album holds"
-msgstr ""
-
-msgid "They will be deleted with it: they leave rangée and go to the trash of the drive (the hidden folder .rangee/trash), from where they can only be taken back by hand."
-msgstr ""
-
 msgid "Left where they were, a photo of that name being there already:"
 msgstr ""
 
@@ -2913,6 +2967,9 @@ msgid "Open folder"
 msgstr ""
 
 msgid "Analyse"
+msgstr ""
+
+msgid "Copy to another drive"
 msgstr ""
 
 msgid "Fill them in again"
@@ -4583,9 +4640,6 @@ msgstr ""
 msgid "Album renamed:"
 msgstr ""
 
-msgid "Album deleted:"
-msgstr ""
-
 msgid "It is in the trash of the drive:"
 msgstr ""
 
@@ -4950,9 +5004,6 @@ msgid "Type the name, then press Enter"
 msgstr ""
 
 msgid "Undo “{}”"
-msgstr ""
-
-msgid "Delete the album"
 msgstr ""
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."

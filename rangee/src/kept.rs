@@ -231,6 +231,28 @@ pub fn forget_album_pictures(folder: &Path, copy: &str, album: &str) -> io::Resu
     forget(folder, &pictures_of(copy, album))
 }
 
+/// Forgets that the drive that is this `copy` holds an album, and its photos.
+pub fn forget_album(
+    drives: &Path,
+    albums_folder: &Path,
+    pictures: &Path,
+    copy: &str,
+    album: &str,
+) -> io::Result<()> {
+    let Some(mut known) = albums(albums_folder, copy)? else {
+        return Ok(());
+    };
+    let mut seen = drive(drives, copy)?;
+    if known.forget(album, seen.as_mut()) {
+        if let Some(seen) = &seen {
+            keep_drive(drives, copy, seen)?;
+        }
+        keep_albums(albums_folder, &known)?;
+        forget_album_pictures(pictures, copy, album)?;
+    }
+    Ok(())
+}
+
 /// Forgets the albums of the drives that were at this place.
 pub fn forget_albums_at(albums: &Path, pictures: &Path, root: &Path) -> io::Result<()> {
     let (drives, _) = all_albums(albums);
@@ -285,6 +307,7 @@ fn parsed(mut content: &[u8]) -> Option<Vec<Thumbnail>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rangee_core::disk::DiskKind;
 
     const DRIVE: &str = "/run/media/me/Photos";
 
@@ -403,7 +426,6 @@ mod tests {
     #[test]
     fn the_albums_of_a_drive_are_forgotten_with_it_and_not_those_of_another() {
         use rangee_core::album_memory::{AlbumSeen, Holder};
-        use rangee_core::disk::DiskKind;
         let dir = tempfile::tempdir().unwrap();
         let (texts, shown) = (dir.path().join("albums"), dir.path().join("pictures"));
         assert!(all_albums(&texts).0.is_empty());
@@ -457,6 +479,55 @@ mod tests {
         };
         assert_eq!(album_pictures(&shown, &away("a")).unwrap(), []);
         assert_eq!(album_pictures(&shown, &away("c")).unwrap(), pictures());
+    }
+
+    #[test]
+    fn a_forgotten_album_leaves_the_others_of_its_drive() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = |name: &str| dir.path().join(name);
+        let (drives, texts, shown) = (folder("drives"), folder("albums"), folder("pictures"));
+        let photo = |id| rangee_core::tally::Seen { id, day: 1 };
+        let album = |name: &str, id| rangee_core::album_memory::AlbumSeen {
+            name: name.to_string(),
+            folder: format!("2026/2026-08 {name}"),
+            bytes: 5,
+            given: Default::default(),
+            photos: vec![photo(id)],
+            pictures: vec![],
+        };
+        let drive_albums = DriveAlbums {
+            library: "ours".to_string(),
+            copy: "a".to_string(),
+            root: DRIVE.into(),
+            kind: DiskKind::External,
+            read_at: 1,
+            albums: vec![album("Rome", 1), album("Oslo", 2)],
+        };
+        let seen = DriveSeen {
+            disk: rangee_core::disk::Disk {
+                id: "disk".to_string(),
+                kind: DiskKind::External,
+            },
+            room: Default::default(),
+            photos: vec![photo(1), photo(2)],
+        };
+        keep_albums(&texts, &drive_albums).unwrap();
+        keep_drive(&drives, "a", &seen).unwrap();
+        let of = |name: &str| pictures_of("a", name);
+        keep_covers(&shown, &of("Rome"), &pictures()).unwrap();
+        keep_covers(&shown, &of("Oslo"), &pictures()).unwrap();
+
+        forget_album(&drives, &texts, &shown, "a", "Rome").unwrap();
+        // A drive never read has nothing to forget.
+        forget_album(&drives, &texts, &shown, "b", "Rome").unwrap();
+
+        assert_eq!(
+            albums(&texts, "a").unwrap().unwrap().albums,
+            [album("Oslo", 2)]
+        );
+        assert_eq!(drive(&drives, "a").unwrap().unwrap().photos, [photo(2)]);
+        assert_eq!(covers(&shown, &of("Rome")).unwrap(), []);
+        assert_eq!(covers(&shown, &of("Oslo")).unwrap(), pictures());
     }
 
     #[test]

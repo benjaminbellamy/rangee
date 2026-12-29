@@ -41,6 +41,8 @@ pub enum Kind {
     Trouble,
     /// Something the website of rangée tells.
     News,
+    /// The photo challenge of the month, on Wikimedia Commons.
+    Challenge,
     /// Photos have long been waiting for a copy or a backup.
     Late,
     /// Little room is left on a drive.
@@ -52,9 +54,10 @@ pub enum Kind {
 }
 
 impl Kind {
-    pub const ALL: [Kind; 6] = [
+    pub const ALL: [Kind; 7] = [
         Kind::Trouble,
         Kind::News,
+        Kind::Challenge,
         Kind::Late,
         Kind::Full,
         Kind::Done,
@@ -66,6 +69,7 @@ impl Kind {
             Kind::Done => "done",
             Kind::Trouble => "trouble",
             Kind::News => "news",
+            Kind::Challenge => "challenge",
             Kind::Late => "late",
             Kind::Full => "full",
             Kind::Memory => "memory",
@@ -81,6 +85,7 @@ impl Kind {
         match self {
             Kind::Trouble => tr("Problems"),
             Kind::News => tr("From rangée"),
+            Kind::Challenge => tr("Photo challenge"),
             Kind::Late => tr("Late copies and backups"),
             Kind::Full => tr("Drives nearly full"),
             Kind::Done => tr("Finished tasks"),
@@ -93,6 +98,7 @@ impl Kind {
             Kind::Done => "object-select-symbolic",
             Kind::Trouble => "dialog-warning-symbolic",
             Kind::News => "dialog-information-symbolic",
+            Kind::Challenge => "camera-photo-symbolic",
             Kind::Late => "alarm-symbolic",
             Kind::Full => "drive-harddisk-symbolic",
             Kind::Memory => "rangee-memories-symbolic",
@@ -740,7 +746,10 @@ impl Bell {
         let icon = gtk::Image::from_icon_name(told.kind.icon());
         icon.set_valign(gtk::Align::Start);
         icon.set_margin_top(2);
-        if !matches!(told.kind, Kind::Done | Kind::Memory | Kind::News) {
+        if !matches!(
+            told.kind,
+            Kind::Challenge | Kind::Done | Kind::Memory | Kind::News
+        ) {
             icon.add_css_class("warning");
         }
         if told.seen {
@@ -783,7 +792,7 @@ impl Bell {
         let opens = match (told.kind, &told.link) {
             (Kind::Trouble, _) => Some(tr("Open the Log, where the details are")),
             (Kind::News, None) => None,
-            (Kind::News, Some(link)) => {
+            (Kind::Challenge | Kind::News, Some(link)) => {
                 Some(format!("{}\n{link}", tr("Open this page in your browser")))
             }
             _ => Some(tr("Open the page this message is about")),

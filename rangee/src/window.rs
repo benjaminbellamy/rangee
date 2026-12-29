@@ -36,6 +36,7 @@ use rangee_core::library_db::{
 use rangee_core::metadata::{Details, Thumbnail};
 use rangee_core::names::validate_album_name;
 use rangee_core::news::{Kind as NewsKind, News};
+use rangee_core::photo_challenge::{self, Challenge};
 use rangee_core::places::{ATTRIBUTION, PlaceKey, parse_position};
 use rangee_core::publish::{Destination, Files, Published};
 use rangee_core::queue::{self, Job, Queue};
@@ -3127,6 +3128,9 @@ pub struct Ui {
     bell: Bell,
     /// The messages of the website told so far, once they were read.
     news: RefCell<Option<Known>>,
+    /// The same for the photo challenge.
+    challenge: RefCell<Option<Known>>,
+    reading_challenge: Cell<bool>,
     /// Set while they are being read.
     reading_news: Cell<bool>,
     sidebar_scroller: gtk::ScrolledWindow,
@@ -5617,6 +5621,10 @@ fn clock(time: Duration) -> String {
 /// What the reminder of the backups to a storage is known by.
 fn news_path() -> PathBuf {
     glib::user_data_dir().join("rangee").join("news")
+}
+
+fn challenge_path() -> PathBuf {
+    glib::user_data_dir().join("rangee").join("challenge")
 }
 
 fn reminder_of_storage(storage: &Storage) -> String {
@@ -8881,6 +8889,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
                 "New versions and important messages, read once a day. Nothing is sent about you or your photos.",
             ),
         ),
+        (
+            bell::Kind::Challenge,
+            tr("Tell the photo challenge of the month"),
+            tr(
+                "The themes that Wikimedia Commons proposes each month, looked for once a day. Nothing is sent about you or your photos.",
+            ),
+        ),
     ] {
         let told = gtk::Switch::new();
         told.set_tooltip_text(Some(&tooltip));
@@ -10430,6 +10445,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         bookmarks,
         bell,
         news: RefCell::default(),
+        challenge: RefCell::default(),
+        reading_challenge: Cell::new(false),
         reading_news: Cell::new(false),
         sidebar_scroller,
         import_button,
@@ -10669,6 +10686,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         Ok(known) => {
             ui.news.replace(Some(known));
             ui.look_for_news();
+        }
+        Err(error) => ui.bell_kept(Err(error)),
+    }
+    match Known::read(&challenge_path()) {
+        Ok(known) => {
+            ui.challenge.replace(Some(known));
+            ui.look_for_challenge();
         }
         Err(error) => ui.bell_kept(Err(error)),
     }
@@ -11410,6 +11434,7 @@ impl Ui {
                 match kind {
                     bell::Kind::Memory => self.ask_memories(None),
                     bell::Kind::News => self.look_for_news(),
+                    bell::Kind::Challenge => self.look_for_challenge(),
                     _ => {}
                 }
             }
@@ -11419,6 +11444,14 @@ impl Ui {
                     // Looked for again in an hour: often only the network
                     // is missing.
                     self.log_line(&error.to_string());
+                }
+            }
+            Message::Challenge(read) => {
+                self.reading_challenge.set(false);
+                match read {
+                    Ok(challenge) => self.tell_challenge(&challenge),
+                    // As for the messages.
+                    Err(error) => self.log_line(&error.to_string()),
                 }
             }
             Message::OnDesktopChosen(told) => {
@@ -11597,6 +11630,7 @@ impl Ui {
                 // Months go by for an application left open too.
                 self.remind();
                 self.look_for_news();
+                self.look_for_challenge();
                 if let Some(root) = self.library_root() {
                     tasks::spawn_health(self.sender.clone(), root);
                 }
@@ -14817,6 +14851,54 @@ impl Ui {
         Ok(())
     }
 
+    /// Looks for the photo challenge, once a day.
+    fn look_for_challenge(&self) {
+        let now = chrono::Utc::now();
+        let known = self.challenge.borrow();
+        let due = known.as_ref().is_some_and(|known| known.is_due(now));
+        let wanted = self.settings.tells(bell::Kind::Challenge);
+        if due && wanted && !self.reading_challenge.replace(true) {
+            tasks::spawn_challenge(self.sender.clone(), self.settings.challenge_address());
+        }
+    }
+
+    /// Has the bell tell the themes of the month, once.
+    fn tell_challenge(&self, challenge: &Challenge) {
+        // Turned off while it was read.
+        if !self.settings.tells(bell::Kind::Challenge) {
+            return;
+        }
+        let mut known = self.challenge.borrow_mut();
+        let Some(known) = known.as_mut() else {
+            return;
+        };
+        let id = format!("{}-{:02}", challenge.year, challenge.month);
+        let new = known.is_new(&id, chrono::Utc::now());
+        self.bell_kept(known.keep(&challenge_path()));
+        if !new {
+            return;
+        }
+        let themes = challenge.themes.join(", ");
+        let told = bell::Told {
+            kind: bell::Kind::Challenge,
+            when: chrono::Local::now().naive_local(),
+            title: format!(
+                "{} {}: {themes}",
+                month_name(challenge.year, challenge.month),
+                challenge.year
+            ),
+            text: tr(
+                "The themes of the month on Wikimedia Commons. Anyone can take part, with their own photos that are not on Wikimedia Commons yet.",
+            ),
+            place: Place::Home,
+            drive: None,
+            link: Some(photo_challenge::LINK.to_string()),
+            seen: false,
+            reminds_of: None,
+        };
+        self.bell_kept(self.bell.tell(told, false));
+    }
+
     /// Looks at what is known of the copies, the storages and the drives,
     /// and has the bell remind of what was left aside.
     fn remind(&self) {
@@ -14997,7 +15079,7 @@ impl Ui {
             self.drawer.set_reveal_child(true);
             return;
         }
-        if told.kind == bell::Kind::News {
+        if matches!(told.kind, bell::Kind::Challenge | bell::Kind::News) {
             if let Some(link) = told.link {
                 post(&self.sender, Message::OpenLink(link));
             }

@@ -7,6 +7,7 @@ use crate::reminders::{DELAYS, USUAL_DELAY};
 use crate::slideshow;
 use rangee_core::commons::Licence;
 use rangee_core::memories;
+use rangee_core::photo_challenge;
 use std::path::{Path, PathBuf};
 
 use gtk::glib;
@@ -92,6 +93,7 @@ const STORAGE_PASSPHRASE_SAVED: &str = "passphrase-saved";
 const STORAGE_LIBRARY: &str = "library";
 /// Where messages are read, when not on the website of rangée; for trials.
 const NEWS_ADDRESS: &str = "news-address";
+const CHALLENGE_ADDRESS: &str = "challenge-address";
 const ON_DESKTOP: &str = "tell-on-desktop";
 const MEMORIES: &str = "memories";
 const MEMORIES_WRITTEN: &str = "memories-written";
@@ -1453,6 +1455,14 @@ impl Settings {
     pub fn news_address(&self) -> String {
         let chosen = self.file.string(GROUP, NEWS_ADDRESS);
         chosen.map_or(crate::news::ADDRESS.to_string(), |address| address.into())
+    }
+
+    /// Where the photo challenge is read.
+    pub fn challenge_address(&self) -> String {
+        let chosen = self.file.string(GROUP, CHALLENGE_ADDRESS);
+        chosen.map_or(photo_challenge::ADDRESS.to_string(), |address| {
+            address.into()
+        })
     }
 
     /// Whether old photos come back.

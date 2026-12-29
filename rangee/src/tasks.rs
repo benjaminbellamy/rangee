@@ -3174,6 +3174,14 @@ pub fn spawn_news(sender: Sender<Message>, address: String) {
     });
 }
 
+/// Reads the photo challenge of the month. Nothing is told of the user.
+pub fn spawn_challenge(sender: Sender<Message>, address: String) {
+    thread::spawn(move || {
+        let read = rangee_core::photo_challenge::read(&address, "rangee");
+        post(&sender, Message::Challenge(read));
+    });
+}
+
 pub fn spawn_name_places(
     sender: Sender<Message>,
     task: u64,

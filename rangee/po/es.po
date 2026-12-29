@@ -269,6 +269,9 @@ msgstr "Problemas"
 msgid "From rangée"
 msgstr "De rangée"
 
+msgid "Photo challenge"
+msgstr "Desafío fotográfico"
+
 msgid "Late copies and backups"
 msgstr "Copias y copias de seguridad atrasadas"
 
@@ -3641,6 +3644,12 @@ msgstr "Mostrar los mensajes del sitio web de rangée"
 msgid "New versions and important messages, read once a day. Nothing is sent about you or your photos."
 msgstr "Versiones nuevas y mensajes importantes, leídos una vez al día. No se envía nada sobre ti ni sobre tus fotos."
 
+msgid "Tell the photo challenge of the month"
+msgstr "Avisar del desafío fotográfico del mes"
+
+msgid "The themes that Wikimedia Commons proposes each month, looked for once a day. Nothing is sent about you or your photos."
+msgstr "Los temas que Wikimedia Commons propone cada mes, buscados una vez al día. No se envía nada sobre ti ni sobre tus fotos."
+
 msgid "As a notification of your desktop, only while you are not using the window of rangée"
 msgstr "Con una notificación del escritorio, solo mientras no usas la ventana de rangée"
 
@@ -4669,6 +4678,9 @@ msgstr "Selecciona primero unas fotos"
 
 msgid "erased"
 msgstr "borrado"
+
+msgid "The themes of the month on Wikimedia Commons. Anyone can take part, with their own photos that are not on Wikimedia Commons yet."
+msgstr "Los temas del mes en Wikimedia Commons. Cualquiera puede participar, con sus propias fotos que aún no estén en Wikimedia Commons."
 
 msgid "Only {} left for your photos."
 msgstr "Solo quedan {} para tus fotos."

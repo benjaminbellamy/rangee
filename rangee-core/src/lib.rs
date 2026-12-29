@@ -44,6 +44,7 @@ pub mod names;
 pub mod news;
 pub mod other_library;
 pub mod people;
+pub mod photo_challenge;
 pub mod pixelfed;
 pub mod places;
 pub mod platform;

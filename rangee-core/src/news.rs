@@ -66,6 +66,11 @@ impl News {
 /// Reads the messages at this address. `identity` names the application, as
 /// all programs that read a page do.
 pub fn read(address: &str, identity: &str) -> Result<Vec<News>> {
+    news_in(&page(address, identity)?)
+}
+
+/// The text at this address.
+pub(crate) fn page(address: &str, identity: &str) -> Result<String> {
     let failed = |error: ureq::Error| Error::News(error.to_string());
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .user_agent(identity)
@@ -75,13 +80,12 @@ pub fn read(address: &str, identity: &str) -> Result<Vec<News>> {
         .build()
         .into();
     let mut answer = agent.get(address).call().map_err(failed)?;
-    let text = answer
+    answer
         .body_mut()
         .with_config()
         .limit(LARGEST)
         .read_to_string()
-        .map_err(failed)?;
-    news_in(&text)
+        .map_err(failed)
 }
 
 /// The messages this file holds.

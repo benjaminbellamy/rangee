@@ -52,6 +52,16 @@ impl Known {
             .is_none_or(|looked| looked > now || now - looked >= BETWEEN_LOOKS)
     }
 
+    /// Tells whether the message of that id, just read, was not told before.
+    pub fn is_new(&mut self, id: &str, now: DateTime<Utc>) -> bool {
+        self.looked = Some(now);
+        let new = !self.told.iter().any(|told| told == id);
+        if new {
+            self.told.push(id.to_string());
+        }
+        new
+    }
+
     /// Takes what was just read, and gives what is to be told of it: what is
     /// for this version, on this day, and was not told before.
     pub fn take(
@@ -134,6 +144,15 @@ mod tests {
         let mut known = Known::default();
         assert!(known.take(read, "0.1.0", at(0)).unwrap().is_empty());
         assert_eq!(known.told, Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_challenge_is_told_once() {
+        let mut known = Known::default();
+        assert!(known.is_new("2026-12", at(0)));
+        assert!(!known.is_due(at(1)));
+        assert!(!known.is_new("2026-12", at(24)));
+        assert!(known.is_new("2027-01", at(48)));
     }
 
     #[test]

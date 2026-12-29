@@ -9986,6 +9986,136 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("An album behind a link"), None),
         &later_button(&tr("Set up")),
     );
+    let table = tab(online_backup::TAB, tr("S3 Backup"));
+    let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
+    table.heading(&tr("Encrypted backup online"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too.",
+        )),
+    );
+    table.heading(&tr("Your storages"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums.",
+        )),
+    );
+    setting_span(&table, &backup.list);
+    setting_span(&table, &backup.total);
+    setting_span(&table, &backup.add);
+    setting_line(
+        &table,
+        &left_label(
+            &tr(
+                "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there",
+            ),
+            None,
+        ),
+        &backup.back_up,
+    );
+    // The fields of one storage.
+    let details = SettingRows::new();
+    details.heading(&tr("The storage"));
+    setting_line(
+        &details,
+        &left_label(&tr("Endpoint"), None),
+        &backup.address,
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("Name of the container"), None),
+        &backup.bucket,
+    );
+    setting_line(
+        &details,
+        &left_label(
+            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
+            None,
+        ),
+        &backup.keys,
+    );
+    setting_span(&details, &backup.said_of_keys);
+    details.heading(&tr("The passphrase"));
+    setting_line(
+        &details,
+        &left_label(
+            &tr("You choose it and type it twice, or have it generated. It locks the backup"),
+            None,
+        ),
+        &backup.passphrase,
+    );
+    setting_span(&details, &backup.said_of_passphrase);
+    let warning = left_label(
+        &tr(
+            "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it.",
+        ),
+        Some("warning"),
+    );
+    warning.set_max_width_chars(80);
+    setting_span(&details, &warning);
+    details.heading(&tr("What is sent"));
+    setting_line(
+        &details,
+        &left_label(&tr("Back up all the albums by default"), None),
+        &backup.by_default,
+    );
+    setting_line(&details, &backup.chosen, &backup.choose);
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first.",
+        )),
+    );
+    setting_line(
+        &details,
+        &left_label(
+            &tr("The kind of storage, for the photos sent from now on"),
+            None,
+        ),
+        &backup.class,
+    );
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first.",
+        )),
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("Price of 1 GiB for a month, in euros"), None),
+        &backup.price,
+    );
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted.",
+        )),
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("See which photos are in this container"), None),
+        &backup.check,
+    );
+    setting_span(&details, &backup.said_of_check);
+    setting_line(&details, &backup.about_forget, &backup.forget);
+    backup.details.append(&details.column);
+    setting_span(&table, &backup.details);
+    table.heading(&tr("At OVH"));
+    for step in online_backup::steps() {
+        let step = left_label(&step, None);
+        step.set_max_width_chars(80);
+        setting_span(&table, &step);
+    }
+    let guide = text_button(&sender, tr("Open the guide of OVH"), || {
+        Message::OpenLink(online_backup::GUIDE.to_string())
+    });
+    guide.set_tooltip_text(Some(&tr(
+        "Read these steps in the documentation of OVH, in your browser",
+    )));
+    guide.set_halign(gtk::Align::Start);
+    setting_span(&table, &guide);
     let table = tab("places", tr("Places"));
     table.heading(&tr("Place names"));
     let place_service = gtk::Entry::new();
@@ -10365,136 +10495,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     copies_setup.details.append(&details.column);
     setting_span(&table, &copies_setup.details);
-    let table = tab(online_backup::TAB, tr("S3 Backup"));
-    let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
-    table.heading(&tr("Encrypted backup online"));
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too.",
-        )),
-    );
-    table.heading(&tr("Your storages"));
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums.",
-        )),
-    );
-    setting_span(&table, &backup.list);
-    setting_span(&table, &backup.total);
-    setting_span(&table, &backup.add);
-    setting_line(
-        &table,
-        &left_label(
-            &tr(
-                "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there",
-            ),
-            None,
-        ),
-        &backup.back_up,
-    );
-    // The fields of one storage.
-    let details = SettingRows::new();
-    details.heading(&tr("The storage"));
-    setting_line(
-        &details,
-        &left_label(&tr("Endpoint"), None),
-        &backup.address,
-    );
-    setting_line(
-        &details,
-        &left_label(&tr("Name of the container"), None),
-        &backup.bucket,
-    );
-    setting_line(
-        &details,
-        &left_label(
-            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
-            None,
-        ),
-        &backup.keys,
-    );
-    setting_span(&details, &backup.said_of_keys);
-    details.heading(&tr("The passphrase"));
-    setting_line(
-        &details,
-        &left_label(
-            &tr("You choose it and type it twice, or have it generated. It locks the backup"),
-            None,
-        ),
-        &backup.passphrase,
-    );
-    setting_span(&details, &backup.said_of_passphrase);
-    let warning = left_label(
-        &tr(
-            "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it.",
-        ),
-        Some("warning"),
-    );
-    warning.set_max_width_chars(80);
-    setting_span(&details, &warning);
-    details.heading(&tr("What is sent"));
-    setting_line(
-        &details,
-        &left_label(&tr("Back up all the albums by default"), None),
-        &backup.by_default,
-    );
-    setting_line(&details, &backup.chosen, &backup.choose);
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first.",
-        )),
-    );
-    setting_line(
-        &details,
-        &left_label(
-            &tr("The kind of storage, for the photos sent from now on"),
-            None,
-        ),
-        &backup.class,
-    );
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first.",
-        )),
-    );
-    setting_line(
-        &details,
-        &left_label(&tr("Price of 1 GiB for a month, in euros"), None),
-        &backup.price,
-    );
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted.",
-        )),
-    );
-    setting_line(
-        &details,
-        &left_label(&tr("See which photos are in this container"), None),
-        &backup.check,
-    );
-    setting_span(&details, &backup.said_of_check);
-    setting_line(&details, &backup.about_forget, &backup.forget);
-    backup.details.append(&details.column);
-    setting_span(&table, &backup.details);
-    table.heading(&tr("At OVH"));
-    for step in online_backup::steps() {
-        let step = left_label(&step, None);
-        step.set_max_width_chars(80);
-        setting_span(&table, &step);
-    }
-    let guide = text_button(&sender, tr("Open the guide of OVH"), || {
-        Message::OpenLink(online_backup::GUIDE.to_string())
-    });
-    guide.set_tooltip_text(Some(&tr(
-        "Read these steps in the documentation of OVH, in your browser",
-    )));
-    guide.set_halign(gtk::Align::Start);
-    setting_span(&table, &guide);
     let table = tab(scripts::TAB, tr("Scripts"));
     table.heading(&tr("Scripts in Lua"));
     setting_span(

@@ -4247,6 +4247,75 @@ msgstr "Un álbum tras un enlace"
 msgid "Set up"
 msgstr "Configurar"
 
+msgid "Encrypted backup online"
+msgstr "Copia de seguridad cifrada en línea"
+
+msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
+msgstr "rangée envía una copia de los álbumes que eliges, y de lo que dices de tus fotos, a un almacenamiento que alquilas. Todo se cierra con llave en este ordenador antes de salir: la empresa que lo guarda no ve ni tus fotos ni sus nombres. Los pasos que hay que seguir en OVH están al final de esta página. Cualquier otro almacenamiento S3 también sirve."
+
+msgid "Your storages"
+msgstr "Tus almacenamientos"
+
+msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
+msgstr "Las copias de seguridad van a cada almacenamiento marcado. Cada uno tiene sus propias claves, su propia frase de contraseña y sus propios álbumes."
+
+msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
+msgstr "Enviar a cada almacenamiento marcado lo que aún no contiene. Puedes detenerla: la siguiente continuará desde ahí"
+
+msgid "The storage"
+msgstr "El almacenamiento"
+
+msgid "Endpoint"
+msgstr "Endpoint"
+
+msgid "Name of the container"
+msgstr "Nombre del contenedor"
+
+msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
+msgstr "Las dos claves. Se guardan en el depósito de claves de este ordenador, nunca en la unidad"
+
+msgid "The passphrase"
+msgstr "La frase de contraseña"
+
+msgid "You choose it and type it twice, or have it generated. It locks the backup"
+msgstr "La eliges tú y la escribes dos veces, o la genera rangée. Cierra la copia de seguridad con llave"
+
+msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr "Escríbela en papel y guárdala lejos de este ordenador. Sin ella nadie puede abrir la copia de seguridad, ni siquiera tú: nada puede sustituirla."
+
+msgid "What is sent"
+msgstr "Lo que se envía"
+
+msgid "Back up all the albums by default"
+msgstr "Copiar todos los álbumes de forma predeterminada"
+
+msgid "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
+msgstr "Un álbum se copia entero o no se copia: nunca solo una parte de sus fotos. «Predeterminado» vale para los álbumes de los que no dices nada; lo que dices de un álbum va primero."
+
+msgid "The kind of storage, for the photos sent from now on"
+msgstr "El tipo de almacenamiento, para las fotos enviadas a partir de ahora"
+
+msgid "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first."
+msgstr "Infrequent Access y Active Archive son para lo que se lee pocas veces. OVH cobra entonces por recuperar las fotos, y al menos 30 o 90 días. No todas las regiones los ofrecen: Active Archive solo está en París y Milán. Compara antes los precios en OVH."
+
+msgid "Price of 1 GiB for a month, in euros"
+msgstr "Precio de 1 GiB durante un mes, en euros"
+
+msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
+msgstr "Para OVH, rangée usa sus precios públicos de diciembre de 2026, sin impuestos. Para otra empresa, escribe su precio. Los costes mostrados son estimaciones: no se cuentan la recuperación de fotos ni las versiones antiguas que guarda un contenedor."
+
+msgid "See which photos are in this container"
+msgstr "Ver qué fotos hay en este contenedor"
+
+msgid "At OVH"
+msgstr "En OVH"
+
+msgid "Open the guide of OVH"
+msgstr "Abrir la guía de OVH"
+
+msgid "Read these steps in the documentation of OVH, in your browser"
+msgstr "Leer estos pasos en la documentación de OVH, en tu navegador"
+
 msgid "Place names"
 msgstr "Nombres de lugares"
 
@@ -4423,75 +4492,6 @@ msgstr "Un álbum se copia entero o no se copia: nunca solo una parte de sus fot
 
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
 msgstr "«No copiar» borra el álbum de esta copia en la próxima sincronización, una vez encontrada cada una de sus fotos en la unidad de trabajo activa. La copia de seguridad en línea es distinta: un álbum que ya no copias sigue en línea."
-
-msgid "Encrypted backup online"
-msgstr "Copia de seguridad cifrada en línea"
-
-msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
-msgstr "rangée envía una copia de los álbumes que eliges, y de lo que dices de tus fotos, a un almacenamiento que alquilas. Todo se cierra con llave en este ordenador antes de salir: la empresa que lo guarda no ve ni tus fotos ni sus nombres. Los pasos que hay que seguir en OVH están al final de esta página. Cualquier otro almacenamiento S3 también sirve."
-
-msgid "Your storages"
-msgstr "Tus almacenamientos"
-
-msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
-msgstr "Las copias de seguridad van a cada almacenamiento marcado. Cada uno tiene sus propias claves, su propia frase de contraseña y sus propios álbumes."
-
-msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
-msgstr "Enviar a cada almacenamiento marcado lo que aún no contiene. Puedes detenerla: la siguiente continuará desde ahí"
-
-msgid "The storage"
-msgstr "El almacenamiento"
-
-msgid "Endpoint"
-msgstr "Endpoint"
-
-msgid "Name of the container"
-msgstr "Nombre del contenedor"
-
-msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
-msgstr "Las dos claves. Se guardan en el depósito de claves de este ordenador, nunca en la unidad"
-
-msgid "The passphrase"
-msgstr "La frase de contraseña"
-
-msgid "You choose it and type it twice, or have it generated. It locks the backup"
-msgstr "La eliges tú y la escribes dos veces, o la genera rangée. Cierra la copia de seguridad con llave"
-
-msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr "Escríbela en papel y guárdala lejos de este ordenador. Sin ella nadie puede abrir la copia de seguridad, ni siquiera tú: nada puede sustituirla."
-
-msgid "What is sent"
-msgstr "Lo que se envía"
-
-msgid "Back up all the albums by default"
-msgstr "Copiar todos los álbumes de forma predeterminada"
-
-msgid "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
-msgstr "Un álbum se copia entero o no se copia: nunca solo una parte de sus fotos. «Predeterminado» vale para los álbumes de los que no dices nada; lo que dices de un álbum va primero."
-
-msgid "The kind of storage, for the photos sent from now on"
-msgstr "El tipo de almacenamiento, para las fotos enviadas a partir de ahora"
-
-msgid "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first."
-msgstr "Infrequent Access y Active Archive son para lo que se lee pocas veces. OVH cobra entonces por recuperar las fotos, y al menos 30 o 90 días. No todas las regiones los ofrecen: Active Archive solo está en París y Milán. Compara antes los precios en OVH."
-
-msgid "Price of 1 GiB for a month, in euros"
-msgstr "Precio de 1 GiB durante un mes, en euros"
-
-msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
-msgstr "Para OVH, rangée usa sus precios públicos de diciembre de 2026, sin impuestos. Para otra empresa, escribe su precio. Los costes mostrados son estimaciones: no se cuentan la recuperación de fotos ni las versiones antiguas que guarda un contenedor."
-
-msgid "See which photos are in this container"
-msgstr "Ver qué fotos hay en este contenedor"
-
-msgid "At OVH"
-msgstr "En OVH"
-
-msgid "Open the guide of OVH"
-msgstr "Abrir la guía de OVH"
-
-msgid "Read these steps in the documentation of OVH, in your browser"
-msgstr "Leer estos pasos en la documentación de OVH, en tu navegador"
 
 msgid "Scripts in Lua"
 msgstr "Scripts en Lua"

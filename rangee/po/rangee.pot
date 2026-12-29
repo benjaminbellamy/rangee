@@ -4241,6 +4241,75 @@ msgstr ""
 msgid "Set up"
 msgstr ""
 
+msgid "Encrypted backup online"
+msgstr ""
+
+msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
+msgstr ""
+
+msgid "Your storages"
+msgstr ""
+
+msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
+msgstr ""
+
+msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
+msgstr ""
+
+msgid "The storage"
+msgstr ""
+
+msgid "Endpoint"
+msgstr ""
+
+msgid "Name of the container"
+msgstr ""
+
+msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
+msgstr ""
+
+msgid "The passphrase"
+msgstr ""
+
+msgid "You choose it and type it twice, or have it generated. It locks the backup"
+msgstr ""
+
+msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr ""
+
+msgid "What is sent"
+msgstr ""
+
+msgid "Back up all the albums by default"
+msgstr ""
+
+msgid "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
+msgstr ""
+
+msgid "The kind of storage, for the photos sent from now on"
+msgstr ""
+
+msgid "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first."
+msgstr ""
+
+msgid "Price of 1 GiB for a month, in euros"
+msgstr ""
+
+msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
+msgstr ""
+
+msgid "See which photos are in this container"
+msgstr ""
+
+msgid "At OVH"
+msgstr ""
+
+msgid "Open the guide of OVH"
+msgstr ""
+
+msgid "Read these steps in the documentation of OVH, in your browser"
+msgstr ""
+
 msgid "Place names"
 msgstr ""
 
@@ -4416,75 +4485,6 @@ msgid "An album is copied whole or not at all: never only some of its photos. By
 msgstr ""
 
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
-msgstr ""
-
-msgid "Encrypted backup online"
-msgstr ""
-
-msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
-msgstr ""
-
-msgid "Your storages"
-msgstr ""
-
-msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
-msgstr ""
-
-msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
-msgstr ""
-
-msgid "The storage"
-msgstr ""
-
-msgid "Endpoint"
-msgstr ""
-
-msgid "Name of the container"
-msgstr ""
-
-msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
-msgstr ""
-
-msgid "The passphrase"
-msgstr ""
-
-msgid "You choose it and type it twice, or have it generated. It locks the backup"
-msgstr ""
-
-msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr ""
-
-msgid "What is sent"
-msgstr ""
-
-msgid "Back up all the albums by default"
-msgstr ""
-
-msgid "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
-msgstr ""
-
-msgid "The kind of storage, for the photos sent from now on"
-msgstr ""
-
-msgid "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first."
-msgstr ""
-
-msgid "Price of 1 GiB for a month, in euros"
-msgstr ""
-
-msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
-msgstr ""
-
-msgid "See which photos are in this container"
-msgstr ""
-
-msgid "At OVH"
-msgstr ""
-
-msgid "Open the guide of OVH"
-msgstr ""
-
-msgid "Read these steps in the documentation of OVH, in your browser"
 msgstr ""
 
 msgid "Scripts in Lua"

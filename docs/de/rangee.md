@@ -773,8 +773,11 @@ Rückblicke.
 - **Am selben Tag**: Fotos, die um dasselbe Datum entstanden sind, vor einem
   Jahr oder früher. Drei Fotos genügen; alle anderen Rückblicke brauchen ein
   Album, einen Ort oder eine Zeit mit acht.
-- **Personen im Lauf der Jahre**: jemand, den Sie benannt haben, oder zwei
-  Personen zusammen, in mindestens zwei verschiedenen Jahren.
+- **Personen im Lauf der Jahre**: jemand, den Sie benannt haben, in
+  mindestens zwei verschiedenen Jahren.
+- **Menschen, die oft zusammen sind**: mindestens zwei Personen, die Sie
+  benannt haben, an mindestens drei verschiedenen Tagen auf denselben Fotos.
+  Wer über die meisten Jahre zusammen ist, kommt zuerst.
 - **Reisen und Alben**: ein Album oder einige Tage in einer Stadt,
   mindestens sechs Monate alt.
 - **Jahre und Jahreszeiten**: ein Jahr oder eine Jahreszeit, die vorbei ist.

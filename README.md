@@ -178,7 +178,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   important. They are read once a day, nothing is sent about you, and a
   switch turns this off.
 - Brings back a few old photos each day: a year ago, someone over the years,
-  a trip, a season. They open as a slideshow. No AI picks them, and you can
+  people often together, a trip, a season. They open as a slideshow. No AI picks them, and you can
   hide a memory or a person.
 - Tells on its home page how many photos all your drives hold, whether they
   follow the 3-2-1 rule, and how much room is left.

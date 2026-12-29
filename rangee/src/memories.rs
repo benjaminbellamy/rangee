@@ -454,8 +454,11 @@ pub fn title(subject: &Subject, south: bool) -> String {
             ngettext("{} year ago", "{} years ago", years).replace("{}", &years.to_string())
         }
         Subject::Person(name) | Subject::Album(name) => name.clone(),
-        Subject::Together(one, other) => {
-            tr("{1} and {2}").replace("{1}", one).replace("{2}", other)
+        Subject::Together(names) => {
+            let (last, others) = names.split_last().expect("they are two at least");
+            tr("{1} and {2}")
+                .replace("{1}", &others.join(", "))
+                .replace("{2}", last)
         }
         Subject::Stay { city, .. } => city.clone(),
         Subject::Year(year) => tr("{} in pictures").replace("{}", &year.to_string()),
@@ -482,7 +485,7 @@ pub fn when(memory: &Memory) -> String {
     let (first, last) = (memory.first, memory.last);
     let format = match &memory.subject {
         Subject::Day(_) => "%Y-%m-%d",
-        Subject::Person(_) | Subject::Together(..) => "%Y",
+        Subject::Person(_) | Subject::Together(_) => "%Y",
         Subject::Album(_) | Subject::Stay { .. } => "%Y-%m",
         Subject::Year(_) | Subject::Season(..) => {
             let count = memory.photos.len() as u32;
@@ -781,6 +784,15 @@ mod tests {
     fn a_title_says_the_season_of_the_place() {
         assert_eq!(title(&Subject::Season(2025, 0), false), "Winter 2025–2026");
         assert_eq!(title(&Subject::Season(2025, 0), true), "Summer 2025–2026");
+        let names = ["Ann", "Bob", "Zoe"].map(str::to_string);
+        assert_eq!(
+            title(&Subject::Together(names[..2].to_vec()), false),
+            "Ann and Bob"
+        );
+        assert_eq!(
+            title(&Subject::Together(names.to_vec()), false),
+            "Ann, Bob and Zoe"
+        );
         assert_eq!(title(&Subject::Season(2025, 2), false), "Summer 2025");
         assert_eq!(title(&Subject::Season(2025, 3), true), "Spring 2025");
         let ago = Local::now().date_naive() - Months::new(24);

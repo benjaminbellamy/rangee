@@ -763,7 +763,10 @@ analysez-le pour de meilleurs souvenirs.
   plus. Trois photos suffisent ; pour tous les autres souvenirs, l’album, le
   lieu ou la période doit en compter huit.
 - **Les personnes au fil des années** : une personne que vous avez nommée,
-  ou deux ensemble, sur au moins deux années différentes.
+  sur au moins deux années différentes.
+- **Les personnes souvent ensemble** : au moins deux personnes que vous avez
+  nommées, sur les mêmes photos au moins trois jours différents. Celles qui
+  sont ensemble depuis le plus d’années passent en premier.
 - **Voyages et albums** : un album, ou quelques jours dans une même ville,
   vieux d’au moins six mois.
 - **Années et saisons** : une année ou une saison terminée. L’année qui

@@ -743,7 +743,10 @@ ricordi migliori.
   più. Bastano tre foto; per tutti gli altri ricordi serve un album, un
   luogo o un periodo che ne abbia otto.
 - **Le persone nel corso degli anni**: una persona a cui è stato dato un
-  nome, o due insieme, in almeno due anni diversi.
+  nome, in almeno due anni diversi.
+- **Persone spesso insieme**: due o più persone a cui è stato dato un nome,
+  nelle stesse foto in almeno tre giorni diversi. Vengono prima quelle
+  insieme da più anni.
 - **Viaggi e album**: un album, o alcuni giorni in una stessa città, di
   almeno sei mesi fa.
 - **Anni e stagioni**: un anno o una stagione che è finita. L'anno che si

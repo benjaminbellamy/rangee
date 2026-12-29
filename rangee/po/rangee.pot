@@ -3887,7 +3887,13 @@ msgstr ""
 msgid "People over the years"
 msgstr ""
 
-msgid "One person you named, or two together, in at least two different years"
+msgid "One person you named, in at least two different years"
+msgstr ""
+
+msgid "People often together"
+msgstr ""
+
+msgid "Two people or more you named, on the same photos on at least three different days. Those together over the most years come first."
 msgstr ""
 
 msgid "Trips and albums"

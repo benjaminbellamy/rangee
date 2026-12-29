@@ -750,8 +750,11 @@ en kiest het willekeurig: analyseer het voor betere terugblikken.
 - **Op deze dag**: foto’s van rond dezelfde datum, een jaar geleden of
   langer. Drie foto’s zijn genoeg; voor alle andere terugblikken is een
   album, een plaats of een periode met acht foto’s nodig.
-- **Personen door de jaren heen**: iemand die u een naam gaf, of twee
-  personen samen, in minstens twee verschillende jaren.
+- **Personen door de jaren heen**: iemand die u een naam gaf, in
+  minstens twee verschillende jaren.
+- **Personen die vaak samen zijn**: twee of meer personen die u een naam
+  gaf, op dezelfde foto’s op minstens drie verschillende dagen. Wie het
+  langst samen is, komt eerst.
 - **Reizen en albums**: een album, of enkele dagen in één stad, minstens zes
   maanden oud.
 - **Jaren en seizoenen**: een jaar of een seizoen dat voorbij is. Het jaar

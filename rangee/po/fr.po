@@ -3893,8 +3893,14 @@ msgstr "Photos prises vers la même date, il y a un an ou plus"
 msgid "People over the years"
 msgstr "Les personnes au fil des années"
 
-msgid "One person you named, or two together, in at least two different years"
-msgstr "Une personne que vous avez nommée, ou deux ensemble, sur au moins deux années différentes"
+msgid "One person you named, in at least two different years"
+msgstr "Une personne que vous avez nommée, sur au moins deux années différentes"
+
+msgid "People often together"
+msgstr "Les personnes souvent ensemble"
+
+msgid "Two people or more you named, on the same photos on at least three different days. Those together over the most years come first."
+msgstr "Au moins deux personnes que vous avez nommées, sur les mêmes photos au moins trois jours différents. Celles qui sont ensemble depuis le plus d’années passent en premier."
 
 msgid "Trips and albums"
 msgstr "Voyages et albums"

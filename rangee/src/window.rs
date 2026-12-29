@@ -9595,7 +9595,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         (
             rangee_core::memories::Kind::People,
             tr("People over the years"),
-            tr("One person you named, or two together, in at least two different years"),
+            tr("One person you named, in at least two different years"),
+        ),
+        (
+            rangee_core::memories::Kind::Together,
+            tr("People often together"),
+            tr(
+                "Two people or more you named, on the same photos on at least three different days. Those together over the most years come first.",
+            ),
         ),
         (
             rangee_core::memories::Kind::Event,

@@ -5,6 +5,7 @@
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::ops::Bound;
 
 use chrono::{Datelike, Months, NaiveDate, NaiveDateTime, TimeDelta};
 
@@ -35,6 +36,9 @@ const AROUND: i64 = 3;
 const OLD_ENOUGH: Months = Months::new(6);
 /// Days at one place go on over a pause of this many days.
 const PAUSE_OF_A_STAY: i64 = 2;
+/// On how many different days people are on one photo to be regularly
+/// together.
+const LEAST_DAYS_TOGETHER: usize = 3;
 /// How long a memory rests once shown, while there are others.
 const REST: Months = Months::new(3);
 /// Around a date, the days before showed much the same photos.
@@ -46,8 +50,8 @@ pub enum Subject {
     /// The days around this one, of a past year.
     Day(NaiveDate),
     Person(String),
-    /// Two people on the same photos, by name order.
-    Together(String, String),
+    /// Two people or more on the same photos, by name order.
+    Together(Vec<String>),
     /// An album, by its name.
     Album(String),
     /// Some days in a city, of photos that are in no album.
@@ -68,17 +72,26 @@ pub enum Subject {
 pub enum Kind {
     Day,
     People,
+    /// People who are regularly together.
+    Together,
     Event,
     Period,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 4] = [Kind::Day, Kind::People, Kind::Event, Kind::Period];
+    pub const ALL: [Kind; 5] = [
+        Kind::Day,
+        Kind::People,
+        Kind::Together,
+        Kind::Event,
+        Kind::Period,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
             Kind::Day => "day",
             Kind::People => "people",
+            Kind::Together => "together",
             Kind::Event => "event",
             Kind::Period => "period",
         }
@@ -119,7 +132,8 @@ impl Subject {
     pub fn kind(&self) -> Kind {
         match self {
             Subject::Day(_) => Kind::Day,
-            Subject::Person(_) | Subject::Together(..) => Kind::People,
+            Subject::Person(_) => Kind::People,
+            Subject::Together(_) => Kind::Together,
             Subject::Album(_) | Subject::Stay { .. } => Kind::Event,
             Subject::Year(_) | Subject::Season(..) => Kind::Period,
         }
@@ -139,7 +153,7 @@ impl Subject {
         match self {
             Subject::Day(day) => format!("day\t{day}"),
             Subject::Person(name) => format!("person\t{name}"),
-            Subject::Together(one, other) => format!("together\t{one}\t{other}"),
+            Subject::Together(names) => format!("together\t{}", names.join("\t")),
             Subject::Album(name) => format!("album\t{name}"),
             Subject::Stay {
                 country,
@@ -157,7 +171,9 @@ impl Subject {
         Some(match parts[..] {
             ["day", day] => Subject::Day(day.parse().ok()?),
             ["person", name] => Subject::Person(name.to_string()),
-            ["together", one, other] => Subject::Together(one.to_string(), other.to_string()),
+            ["together", ref names @ ..] if names.len() > 1 => {
+                Subject::Together(names.iter().map(|name| name.to_string()).collect())
+            }
             ["album", name] => Subject::Album(name.to_string()),
             ["stay", country, city, first, last] => Subject::Stay {
                 country: country.to_string(),
@@ -178,7 +194,7 @@ impl Subject {
     pub fn people(&self) -> Vec<&str> {
         match self {
             Subject::Person(name) => vec![name],
-            Subject::Together(one, other) => vec![one, other],
+            Subject::Together(names) => names.iter().map(String::as_str).collect(),
             _ => Vec::new(),
         }
     }
@@ -199,18 +215,19 @@ impl Subject {
             }
             Subject::Year(year) => photo.day.year() == *year,
             Subject::Season(year, quarter) => season_of(photo.day) == (*year, *quarter),
-            Subject::Person(_) | Subject::Together(..) => self
+            Subject::Person(_) | Subject::Together(_) => self
                 .people()
                 .iter()
                 .all(|name| photo.people.iter().any(|one| one == name)),
         }
     }
 
-    /// The parts its photos are taken from in turn, so that no day, or no
-    /// year of a person, takes the whole room.
+    /// The parts its photos are taken from in turn, so that no day, no year
+    /// of a person and no month of people together takes the whole room.
     fn part_of(&self, photo: &Photo) -> i32 {
         match self {
-            Subject::Person(_) | Subject::Together(..) => photo.day.year(),
+            Subject::Person(_) => photo.day.year(),
+            Subject::Together(_) => photo.day.year() * 12 + photo.day.month0() as i32,
             _ => photo.day.num_days_from_ce(),
         }
     }
@@ -588,6 +605,48 @@ fn beside(
     }))
 }
 
+/// The people who are regularly together, two or more, by name order, each
+/// with the days they were on one photo. Those who only are with someone
+/// else each time are told with that one.
+fn together(photos: &[Photo]) -> HashMap<Vec<String>, BTreeSet<NaiveDate>> {
+    let mut on_photos: HashMap<BTreeSet<&str>, BTreeSet<NaiveDate>> = HashMap::new();
+    for photo in photos.iter().filter(|photo| photo.people.len() > 1) {
+        let people = photo.people.iter().map(String::as_str).collect();
+        on_photos.entry(people).or_default().insert(photo.day);
+    }
+    // All those of one photo, and any two of them.
+    let mut asked: HashSet<BTreeSet<&str>> = on_photos.keys().cloned().collect();
+    for people in on_photos.keys() {
+        for one in people {
+            let others = people.range::<str, _>((Bound::Excluded(*one), Bound::Unbounded));
+            asked.extend(others.map(|other| BTreeSet::from([*one, *other])));
+        }
+    }
+    let mut days_of: Vec<(BTreeSet<&str>, BTreeSet<NaiveDate>)> = asked
+        .into_iter()
+        .map(|people| {
+            let with_them = on_photos.iter().filter(|(on, _)| people.is_subset(on));
+            let days = with_them.flat_map(|(_, days)| days).copied().collect();
+            (people, days)
+        })
+        .filter(|(_, days): &(_, BTreeSet<_>)| days.len() >= LEAST_DAYS_TOGETHER)
+        .collect();
+    // The larger groups first: what they tell of is not told again.
+    days_of.sort_by_key(|(people, _)| Reverse(people.len()));
+    let mut kept: Vec<(BTreeSet<&str>, BTreeSet<NaiveDate>)> = Vec::new();
+    for (people, days) in days_of {
+        let told = kept
+            .iter()
+            .any(|(more, same)| people.is_subset(more) && *same == days);
+        if !told {
+            kept.push((people, days));
+        }
+    }
+    kept.into_iter()
+        .map(|(people, days)| (people.into_iter().map(str::to_string).collect(), days))
+        .collect()
+}
+
 /// All that could be remembered on a day, however few photos there are.
 fn subjects(photos: &[Photo], today: NaiveDate) -> BTreeSet<Subject> {
     let mut found = BTreeSet::new();
@@ -617,18 +676,9 @@ fn subjects(photos: &[Photo], today: NaiveDate) -> BTreeSet<Subject> {
         if end_of_season(year, quarter).is_some_and(|end| end <= today) {
             found.insert(Subject::Season(year, quarter));
         }
-        for (place, one) in photo.people.iter().enumerate() {
-            let mut seen = |subject| {
-                years_of
-                    .entry(subject)
-                    .or_default()
-                    .insert(photo.day.year());
-            };
-            seen(Subject::Person(one.clone()));
-            for other in &photo.people[place + 1..] {
-                let (first, second) = (one.min(other), one.max(other));
-                seen(Subject::Together(first.clone(), second.clone()));
-            }
+        for one in &photo.people {
+            let years = years_of.entry(Subject::Person(one.clone())).or_default();
+            years.insert(photo.day.year());
         }
         match (&photo.album_name, &photo.city) {
             (Some(name), _) => {
@@ -647,6 +697,7 @@ fn subjects(photos: &[Photo], today: NaiveDate) -> BTreeSet<Subject> {
             .filter(|(_, years)| years.len() > 1)
             .map(|(subject, _)| subject),
     );
+    found.extend(together(photos).into_keys().map(Subject::Together));
     let old = |last: NaiveDate| last + OLD_ENOUGH <= today;
     found.extend(
         last_of
@@ -720,12 +771,26 @@ pub fn memories_of_the_day(
             .or_default()
             .push((subject, rested));
     }
+    // Over how many years people were together: the more, the sooner.
+    let years_together: HashMap<Vec<String>, i64> = together(photos)
+        .into_iter()
+        .map(|(people, days)| {
+            let ends = days.first().zip(days.last());
+            let years = ends.map_or(0, |(first, last)| (*last - *first).num_days() / 365);
+            (people, years)
+        })
+        .collect();
+    let years_of = |subject: &Subject| match subject {
+        Subject::Together(people) => years_together.get(people).copied().unwrap_or(0),
+        _ => 0,
+    };
     // Each kind in turn, what it has not shown lately first.
     let mut turns: Vec<(bool, Option<NaiveDate>, usize, bool, u64, Subject)> = Vec::new();
     for (kind, mut subjects) in kinds {
         subjects.sort_by_cached_key(|(subject, rested)| {
             let now = turning.is_some_and(|year| *subject == Subject::Year(year));
-            (*rested, !now, chance(&[&seed, &subject.to_line()]))
+            let draw = chance(&[&seed, &subject.to_line()]);
+            (*rested, !now, Reverse(years_of(subject)), draw)
         });
         for (turn, (subject, rested)) in subjects.into_iter().enumerate() {
             let draw = chance(&[&seed, kind.name()]);
@@ -871,6 +936,67 @@ mod tests {
         );
     }
 
+    fn with(names: &[&str]) -> Subject {
+        Subject::Together(names.iter().map(|name| name.to_string()).collect())
+    }
+
+    /// Four photos a day of these people.
+    fn seen_together(names: &[&str], days: &[&str]) -> Vec<Photo> {
+        let mut photos: Vec<Photo> = days.iter().flat_map(|day| some(day, 4)).collect();
+        for photo in &mut photos {
+            photo.people = names.iter().map(|name| name.to_string()).collect();
+        }
+        photos
+    }
+
+    #[test]
+    fn people_together_on_three_days_come_back_as_a_group() {
+        let days = ["2026-05-01", "2026-05-02", "2026-05-03"];
+        let mut photos = seen_together(&["Zoe", "Bob", "Ann"], &days);
+        let of_groups = |photos: &[Photo]| -> Vec<Subject> {
+            let all = subjects(photos, day("2026-08-01")).into_iter();
+            all.filter(|one| one.kind() == Kind::Together).collect()
+        };
+        assert_eq!(of_groups(&photos[..8]), []);
+        // Any two of them are never without the third.
+        assert_eq!(of_groups(&photos), [with(&["Ann", "Bob", "Zoe"])]);
+        // On one more day, two of them are.
+        photos.extend(seen_together(&["Ann", "Zoe"], &["2026-05-09"]));
+        assert_eq!(
+            of_groups(&photos),
+            [with(&["Ann", "Bob", "Zoe"]), with(&["Ann", "Zoe"])]
+        );
+        let memory = memory_of(&photos, &with(&["Ann", "Bob", "Zoe"])).unwrap();
+        assert_eq!(memory.last, day("2026-05-03"));
+    }
+
+    #[test]
+    fn those_together_for_the_longest_come_back_first() {
+        let mut photos = Vec::new();
+        for (name, days) in [
+            ("Bob", ["2026-01-01", "2026-01-02", "2026-01-03"]),
+            ("Cleo", ["2016-01-01", "2020-01-02", "2026-01-03"]),
+            ("Dan", ["2023-01-01", "2024-01-02", "2025-01-03"]),
+        ] {
+            photos.extend(seen_together(&["Ann", name], &days));
+        }
+        // Ann alone would otherwise take the place of all that shows her.
+        let refused = Refused {
+            kinds: vec![Kind::People],
+            ..Refused::default()
+        };
+        for today in ["2026-08-01", "2026-08-02", "2026-08-03"] {
+            let shown = HashMap::new();
+            let memories =
+                memories_of_the_day(&photos, &shown, &refused, day(today), 100).into_iter();
+            let groups: Vec<Subject> = memories
+                .map(|memory| memory.subject)
+                .filter(|one| one.kind() == Kind::Together)
+                .collect();
+            assert_eq!(groups, [with(&["Ann", "Cleo"])]);
+        }
+    }
+
     #[test]
     fn a_person_comes_back_once_seen_over_several_years_and_with_another() {
         let mut photos = some("2023-05-01", 5);
@@ -881,14 +1007,16 @@ mod tests {
         photos[0].people.push("Bob".to_string());
         let found = subjects(&photos, day("2026-08-01"));
         assert!(found.contains(&Subject::Person("Ann".to_string())));
-        assert!(found.contains(&Subject::Together("Ann".to_string(), "Zoe".to_string())));
+        // On two days only: not regularly.
+        assert!(!found.contains(&with(&["Ann", "Zoe"])));
         // Seen a single year.
         assert!(!found.contains(&Subject::Person("Bob".to_string())));
         // The same person is not shown twice on a day.
         let people = subjects_on(&photos, "2026-08-01")
             .iter()
-            .filter(|subject| subject.people().contains(&"Ann"))
+            .filter(|subject| !subject.people().is_empty())
             .count();
+        // Ann and Zoe are on the same photos.
         assert_eq!(people, 1);
     }
 
@@ -1102,7 +1230,7 @@ mod tests {
             subjects: vec![Subject::Person("Ann".to_string())],
             ..Refused::default()
         };
-        assert!(ann.holds(&Subject::Together("Ann".to_string(), "Bob".to_string())));
+        assert!(ann.holds(&with(&["Ann", "Bob"])));
         let left = on(&ann);
         assert!(
             left.contains(&days[1]) && !left.contains(&days[0]),
@@ -1139,7 +1267,8 @@ mod tests {
         for subject in [
             Subject::Day(day("2024-02-29")),
             Subject::Person("Ann Lee".to_string()),
-            Subject::Together("Ann Lee".to_string(), "Zoe".to_string()),
+            with(&["Ann Lee", "Zoe"]),
+            with(&["Ann Lee", "Bob", "Zoe"]),
             Subject::Album("Concert à Paris".to_string()),
             Subject::Stay {
                 country: "Portugal".to_string(),

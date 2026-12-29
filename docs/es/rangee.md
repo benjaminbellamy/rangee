@@ -744,8 +744,11 @@ tener mejores recuerdos.
 - **En esta fecha**: fotos hechas alrededor de la misma fecha, hace un año o
   más. Bastan tres fotos; todos los demás recuerdos necesitan un álbum, un
   lugar o una época con ocho.
-- **Las personas a lo largo de los años**: alguien a quien diste nombre, o
-  dos personas juntas, en al menos dos años distintos.
+- **Las personas a lo largo de los años**: alguien a quien diste nombre, en
+  al menos dos años distintos.
+- **Personas que suelen estar juntas**: dos personas o más a las que diste
+  nombre, en las mismas fotos en al menos tres días distintos. Primero van
+  las que llevan más años juntas.
 - **Viajes y álbumes**: un álbum, o unos días en una misma ciudad, de hace
   al menos seis meses.
 - **Años y estaciones**: un año o una estación que ha terminado. El año que

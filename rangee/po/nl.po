@@ -3893,8 +3893,14 @@ msgstr "Foto’s van rond dezelfde datum, een jaar geleden of langer"
 msgid "People over the years"
 msgstr "Personen door de jaren heen"
 
-msgid "One person you named, or two together, in at least two different years"
-msgstr "Eén persoon die u een naam gaf, of twee samen, in minstens twee verschillende jaren"
+msgid "One person you named, in at least two different years"
+msgstr "Eén persoon die u een naam gaf, in minstens twee verschillende jaren"
+
+msgid "People often together"
+msgstr "Personen die vaak samen zijn"
+
+msgid "Two people or more you named, on the same photos on at least three different days. Those together over the most years come first."
+msgstr "Twee of meer personen die u een naam gaf, op dezelfde foto’s op minstens drie verschillende dagen. Wie het langst samen is, komt eerst."
 
 msgid "Trips and albums"
 msgstr "Reizen en albums"

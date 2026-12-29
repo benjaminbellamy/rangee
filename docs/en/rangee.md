@@ -699,8 +699,11 @@ for better memories.
 - **On this day**: photos taken around the same date, one year ago or more.
   Three photos are enough; all other memories need an album, a place or a
   time with eight.
-- **People over the years**: someone you named, or two people together, in
-  at least two different years.
+- **People over the years**: someone you named, in at least two different
+  years.
+- **People often together**: two people or more you named, on the same photos
+  on at least three different days. Those who have been together over the
+  most years come first.
 - **Trips and albums**: an album, or a few days in one city, at least six
   months old.
 - **Years and seasons**: a year or a season that is over. The year that ends

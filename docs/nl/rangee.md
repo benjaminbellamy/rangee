@@ -76,6 +76,35 @@ Het berust op een paar keuzes:
 
 rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
 
+### Waarom het belangrijk is dat alles lokaal is
+
+- **Uw gegevens blijven van u, en alleen van u.** Uw foto’s, de gezichten
+  van uw familie en vrienden en de plaatsen waar u komt, staan op uw eigen
+  schijven. Geen bedrijf leest ze, verkoopt ze of traint er een AI mee.
+- **Geen datalek bij rangée.** rangée heeft geen account en geen server die
+  uw foto’s bewaart: daar valt niets te stelen. Het weinige dat over het
+  netwerk gaat, staat onder [Privacy en het
+  netwerk](#privacy-en-het-netwerk).
+- **U hebt toch back-ups.** Lokaal betekent niet één enkele kopie: met de
+  3-2-1-regel is één kopie buitenshuis. De online back-up wordt versleuteld
+  voordat hij vertrekt, en wie hem opslaat kan hem niet lezen.
+- **Kleine AI-modellen, geen enorme.** De modellen die gezichten vinden,
+  zijn samen ongeveer 40 MB. Een LLM, als u er een wilt, is enkele gigabytes
+  groot. Ze draaien op uw computer, niet in een datacentrum, werken zonder
+  netwerk, en er wordt niets per foto betaald.
+
+### Uw vrijheid
+
+rangée is vrije software, onder de GNU GPL, versie 3 of later. U hebt het
+recht om:
+
+- **het te gebruiken**, gratis, zoveel u wilt en waarvoor u wilt;
+- **het te bestuderen**: alle broncode is openbaar;
+- **het aan te passen** zoals u wilt;
+- **het te verspreiden**, ook uw aangepaste versies, zolang u de broncode
+  meegeeft en de GPL respecteert. Wie het ontvangt, heeft dan dezelfde
+  rechten als u.
+
 ## Gebruikte woorden
 
 - **Werkschijf**: de map die uw foto’s bevat. Dat kan een externe schijf

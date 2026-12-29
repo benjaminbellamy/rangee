@@ -79,6 +79,37 @@ Il repose sur quelques choix :
 
 rangée en est à ses débuts : version 0.1.0, développée et testée sous Linux.
 
+### Pourquoi il est important que tout soit local
+
+- **Vos données restent à vous, et à vous seulement.** Vos photos, les
+  visages de votre famille et de vos amis et les endroits où vous allez sont
+  sur vos propres disques. Aucune entreprise ne les lit, ne les vend ni
+  n’entraîne une IA avec.
+- **Pas de fuite de données chez rangée.** rangée n’a ni compte, ni serveur
+  qui garde vos photos : il n’y a rien à y voler. Le peu qui passe par le
+  réseau est dit dans [La vie privée et le
+  réseau](#la-vie-privée-et-le-réseau).
+- **Vous avez quand même des sauvegardes.** Local ne veut pas dire une seule
+  copie : avec la règle 3-2-1, une copie est hors de chez vous. La
+  sauvegarde en ligne est chiffrée avant de partir, et qui la stocke ne peut
+  pas la lire.
+- **De petits modèles d’IA, pas d’énormes.** Ceux qui trouvent les visages
+  pèsent environ 40 Mo. Un LLM, si vous en voulez un, pèse quelques
+  gigaoctets. Ils tournent sur votre ordinateur, pas dans un centre de
+  données, marchent sans réseau, et rien n’est payé par photo.
+
+### Votre liberté
+
+rangée est un logiciel libre, sous licence GNU GPL, version 3 ou ultérieure.
+Vous avez le droit de :
+
+- **l’utiliser**, gratuitement, autant que vous voulez et pour tout usage ;
+- **l’étudier** : tout son code source est public ;
+- **le modifier** comme vous voulez ;
+- **le distribuer**, ainsi que vos versions modifiées, à condition de donner
+  le code source et de respecter la GPL. Ceux qui le reçoivent ont alors les
+  mêmes droits que vous.
+
 ## Les mots employés ici
 
 - **Disque de travail** : le dossier qui contient vos photos. Ce peut être un

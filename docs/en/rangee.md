@@ -74,6 +74,35 @@ It rests on a few choices:
 
 rangée is at an early stage: version 0.1.0, developed and tested on Linux.
 
+### Why it matters that all is local
+
+- **Your data stays yours, and yours only.** Your photos, the faces of your
+  family and friends and the places you go are on your own drives. No
+  company reads them, sells them or trains an AI on them.
+- **No data breach at rangée.** rangée has no account and no server that
+  holds your photos: there is nothing there to steal. The little that goes
+  over the network is told under [Privacy and the
+  network](#privacy-and-the-network).
+- **You still have backups.** Local does not mean a single copy: with the
+  3-2-1 rule, one copy is away from home. The online backup is encrypted
+  before it leaves, and who stores it cannot read it.
+- **Small AI models, not huge ones.** Those that find faces weigh about 40
+  MB. An LLM, if you want one, weighs a few gigabytes. They run on your
+  computer, not in a data centre, work without a network, and nothing is
+  paid per photo.
+
+### Your freedom
+
+rangée is free software, under the GNU GPL, version 3 or later. You have the
+right to:
+
+- **use it**, free of charge, as much as you want and for anything;
+- **study it**: all its source code is public;
+- **modify it** as you want;
+- **distribute it**, and your modified versions too, as long as you give the
+  source code and respect the GPL. Those who receive it then have the same
+  rights as you.
+
 ## Words used here
 
 - **Working drive**: the folder that holds your photos. It can be an

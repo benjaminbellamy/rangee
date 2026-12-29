@@ -75,6 +75,35 @@ Se apoya en unas pocas decisiones:
 rangée está en una fase temprana: versión 0.1.0, desarrollada y probada en
 Linux.
 
+### Por qué es importante que todo sea local
+
+- **Tus datos siguen siendo tuyos, y solo tuyos.** Tus fotos, las caras de
+  tu familia y de tus amigos y los lugares a los que vas están en tus
+  propias unidades. Ninguna empresa los lee, los vende ni entrena una IA con
+  ellos.
+- **Sin fugas de datos en rangée.** rangée no tiene cuentas ni servidor que
+  guarde tus fotos: allí no hay nada que robar. Lo poco que pasa por la red
+  se indica en [La privacidad y la red](#la-privacidad-y-la-red).
+- **Aun así tienes copias de seguridad.** Local no significa una sola copia:
+  con la regla 3-2-1, una copia está fuera de casa. La copia de seguridad en
+  línea se cifra antes de salir, y quien la almacena no puede leerla.
+- **Modelos de IA pequeños, no enormes.** Los que encuentran las caras pesan
+  unos 40 MB. Un LLM, si quieres uno, pesa unos pocos gigabytes. Funcionan
+  en tu equipo, no en un centro de datos, trabajan sin red, y no se paga
+  nada por foto.
+
+### Tu libertad
+
+rangée es software libre, bajo la GNU GPL, versión 3 o posterior. Tienes
+derecho a:
+
+- **usarlo**, gratis, tanto como quieras y para cualquier cosa;
+- **estudiarlo**: todo su código fuente es público;
+- **modificarlo** como quieras;
+- **distribuirlo**, y también tus versiones modificadas, siempre que
+  entregues el código fuente y respetes la GPL. Quienes lo reciben tienen
+  entonces los mismos derechos que tú.
+
 ## Palabras que se usan aquí
 
 - **Unidad de trabajo**: la carpeta que contiene tus fotos. Puede ser un

@@ -4405,15 +4405,15 @@ fn setting_licence(
         &tr("A code on the photo"),
         &rights::code_tooltip(),
     );
+    let corner = rights::corner_list(asked.corner);
+    setting_line(table, &left_label(&tr("Corner"), None), &corner);
+    setting_span(table, &setting_note(&rights::code_note()));
     let hidden = mark(
         asked.hidden,
         &tr("A hidden code in the photo"),
         &rights::hidden_tooltip(),
     );
     setting_span(table, &setting_note(&rights::hidden_note()));
-    let corner = rights::corner_list(asked.corner);
-    setting_line(table, &left_label(&tr("Corner"), None), &corner);
-    setting_span(table, &setting_note(&rights::code_note()));
     let keep = {
         let (sender, corner) = (sender.clone(), corner.clone());
         let (name, code, hidden) = (name.clone(), code.clone(), hidden.clone());
@@ -4434,15 +4434,12 @@ fn setting_licence(
         switch.connect_active_notify(move |_| keep());
     }
     corner.connect_selected_notify(move |_| keep());
-    let largest = rights::largest_list(settings.largest_on(service));
-    let changed = sender.clone();
-    largest.connect_selected_notify(move |list| {
-        post(
-            &changed,
-            Message::LargestOn(service, rights::largest_in(list)),
-        );
+    let largest = rights::LargestSize::new(settings.largest_on(service));
+    let (changed, size) = (sender.clone(), largest.clone());
+    largest.connect_changed(move || {
+        post(&changed, Message::LargestOn(service, size.chosen()));
     });
-    setting_line(table, &left_label(&tr("Largest size"), None), &largest);
+    setting_line(table, &left_label(&tr("Largest size"), None), &largest.root);
 }
 
 pub fn setting_note(text: &str) -> gtk::Label {

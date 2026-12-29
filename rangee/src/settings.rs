@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use gtk::glib;
 use rangee_core::alike::{LOOSEST_DIFFERENCE, USUAL_DIFFERENCE};
 use rangee_core::backup::{Albums, StorageClass};
-use rangee_core::image_copy::{CopyAs, LARGEST, Metadata};
+use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::places::DEFAULT_SERVICE;
 use rangee_core::queue::Job;
 use rangee_core::scan::Takes;
@@ -1282,9 +1282,7 @@ impl Settings {
     /// service; all they have at first.
     pub fn largest_on(&self, service: &str) -> Option<u32> {
         let kept = self.file.integer(GROUP, &largest_key(service)).ok()?;
-        LARGEST
-            .into_iter()
-            .find(|side| i64::from(*side) == i64::from(kept))
+        u32::try_from(kept).ok().filter(|side| *side > 0)
     }
 
     pub fn set_largest_on(&self, service: &str, largest: Option<u32>) -> Result<(), glib::Error> {

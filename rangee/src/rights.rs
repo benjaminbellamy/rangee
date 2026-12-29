@@ -141,25 +141,63 @@ fn corner_names() -> [String; 4] {
     })
 }
 
-/// The list of the sizes shared copies have at most.
-pub fn largest_list(chosen: Option<u32>) -> gtk::DropDown {
-    let pixels = tr("{} pixels");
-    let names: Vec<String> = std::iter::once(tr("Full size"))
-        .chain(LARGEST.map(|side| pixels.replace("{}", &side.to_string())))
-        .collect();
-    let names: Vec<&str> = names.iter().map(String::as_str).collect();
-    let list = gtk::DropDown::from_strings(&names);
-    list.set_tooltip_text(Some(&tr(
-        "The most pixels of the longer side of the shared photos",
-    )));
-    let at = LARGEST.iter().position(|side| Some(*side) == chosen);
-    list.set_selected(at.map_or(0, |at| at as u32 + 1));
-    list
+/// The numbers of pixels that can be typed, and the one first proposed.
+const TYPED_PIXELS: std::ops::RangeInclusive<u32> = 200..=20_000;
+const FIRST_TYPED: u32 = 3000;
+
+/// The size shared copies have at most: one of a list, or a number typed.
+#[derive(Clone)]
+pub struct LargestSize {
+    pub root: gtk::Box,
+    list: gtk::DropDown,
+    typed: gtk::SpinButton,
 }
 
-pub fn largest_in(list: &gtk::DropDown) -> Option<u32> {
-    let at = (list.selected() as usize).checked_sub(1)?;
-    LARGEST.get(at).copied()
+impl LargestSize {
+    pub fn new(chosen: Option<u32>) -> LargestSize {
+        let pixels = tr("{} pixels");
+        let names: Vec<String> = std::iter::once(tr("Full size"))
+            .chain(LARGEST.map(|side| pixels.replace("{}", &side.to_string())))
+            .chain([tr("Other")])
+            .collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let list = gtk::DropDown::from_strings(&names);
+        let tooltip = tr("The most pixels of the longer side of the shared photos");
+        list.set_tooltip_text(Some(&tooltip));
+        let (least, most) = (*TYPED_PIXELS.start(), *TYPED_PIXELS.end());
+        let typed = gtk::SpinButton::with_range(f64::from(least), f64::from(most), 100.0);
+        typed.set_tooltip_text(Some(&tooltip));
+        typed.set_value(f64::from(chosen.unwrap_or(FIRST_TYPED)));
+        let other = LARGEST.len() as u32 + 1;
+        list.set_selected(match chosen {
+            None => 0,
+            Some(chosen) => LARGEST
+                .iter()
+                .position(|side| *side == chosen)
+                .map_or(other, |at| at as u32 + 1),
+        });
+        list.bind_property("selected", &typed, "visible")
+            .transform_to(move |_, at: u32| Some(at == other))
+            .sync_create()
+            .build();
+        let root = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        root.append(&typed);
+        root.append(&list);
+        LargestSize { root, list, typed }
+    }
+
+    /// `None` for all the pixels a photo has.
+    pub fn chosen(&self) -> Option<u32> {
+        let at = (self.list.selected() as usize).checked_sub(1)?;
+        let typed = || self.typed.value_as_int().unsigned_abs();
+        Some(LARGEST.get(at).copied().unwrap_or_else(typed))
+    }
+
+    pub fn connect_changed(&self, changed: impl Fn() + Clone + 'static) {
+        let typed = changed.clone();
+        self.typed.connect_value_changed(move |_| typed());
+        self.list.connect_selected_notify(move |_| changed());
+    }
 }
 
 /// The list of the corners the marks go in.
@@ -284,7 +322,7 @@ pub struct Fields {
     code: gtk::CheckButton,
     hidden: gtk::CheckButton,
     corner: gtk::DropDown,
-    largest: gtk::DropDown,
+    largest: LargestSize,
     /// What is said of the copies, when there is something to say.
     copies: Option<gtk::Label>,
     /// What is only there with marks.
@@ -388,8 +426,8 @@ impl Fields {
             .build();
         marked.append(&code_said);
         root.append(&marked);
-        let largest = largest_list(proposed.largest);
-        root.append(&line(&tr("Largest size"), &largest));
+        let largest = LargestSize::new(proposed.largest);
+        root.append(&line(&tr("Largest size"), &largest.root));
         let copies = of_copies.map(setting_note);
         if let Some(copies) = &copies {
             root.append(copies);
@@ -521,14 +559,15 @@ impl Fields {
             let ticked = changed.clone();
             tick.connect_toggled(move |_| ticked());
         }
-        for list in [&self.licence, &self.corner, &self.largest] {
+        self.largest.connect_changed(changed.clone());
+        for list in [&self.licence, &self.corner] {
             let chosen = changed.clone();
             list.connect_selected_notify(move |_| chosen());
         }
     }
 
     pub fn largest(&self) -> Option<u32> {
-        largest_in(&self.largest)
+        self.largest.chosen()
     }
 
     /// Whether copies are to be made of the photos, whatever their file.

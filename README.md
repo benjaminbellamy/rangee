@@ -126,8 +126,10 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   one place, even past midnight.
 - Files photos by date and album on a working drive, each folder standing
   alone with its own database and checksums.
-- Browses by folder, album, date, place, keyword, person, camera and lens,
-  with a map, a cloud of the keywords and a search field.
+- Browses by album, date, place, keyword, person, camera and lens, with a
+  map, a cloud of the keywords and a search field.
+- Shows a ruler of the dates beside the photos: it tells where you are and
+  when you took many photos, and a click goes to a date.
 - Moves photos from an album to another, or to a new one, and can undo it.
 - Filters the photos of a page by rating, label, camera, lens, keyword or
   person.
@@ -138,6 +140,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   sparkles beside yours, groups those that look alike, finds faces,
   reads the text on photos, and writes titles, captions and keywords with
   the help of Ollama. All of the AI, or only Ollama, can be turned off.
+- Shows on the photo the eyes and the smiles it measured, in red, yellow or
+  green.
 - Finds a photo by what is written on it: a sign, a menu, a poster. No LLM
   is needed for that.
 - Keeps to one word for one thing: described photos get keywords of a fixed
@@ -183,10 +187,11 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   late, which drives are nearly full, and which long tasks are done.
 - Shows there too the messages of its website: a new version, something
   important. They are read once a day, nothing is sent about you, and a
-  switch turns this off.
+  switch turns this off. The photo challenge of Wikimedia Commons is told
+  once a month, with a switch too.
 - Brings back a few old photos each day: a year ago, someone over the years,
-  people often together, a trip, a season. They open as a slideshow. No AI picks them, and you can
-  hide a memory or a person.
+  people often together, a trip, a season. They open as a slideshow. No AI
+  picks them, and you can hide a memory or a person.
 - Tells on its home page how many photos all your drives hold, whether they
   follow the 3-2-1 rule, and how much room is left.
 

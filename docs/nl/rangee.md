@@ -707,6 +707,11 @@ erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
   een aangesloten kopie.
 - **Voltooide taken**: een taak die u hebt gestart duurde langer dan een
   minuut, en is klaar.
+- **Foto-uitdaging**: de thema’s die Wikimedia Commons, de fotoverzameling
+  van Wikipedia, elke maand voorstelt. Iedereen kan meedoen, met foto’s die
+  er nog niet staan. Eén bericht per maand; een klik opent de pagina van de
+  uitdaging in uw browser. Een schakelaar in **Instellingen**, **Algemeen**,
+  zet dit uit.
 - **Terugblikken**: uw terugblikken van vandaag. Eén bericht per dag, dat
   dat van de vorige dag vervangt.
 
@@ -861,10 +866,27 @@ iets is gevonden.
 
 ### De Tijdlijn
 
-Alle foto’s van de schijf op één pagina, de nieuwste eerst. De eerste foto
-van elke dag draagt de datum. Miniaturen worden gelezen naarmate de pagina
-ze bereikt, zodat een schijf met tienduizenden foto’s even snel opent als
-een kleine.
+Alle foto’s van de schijf op één pagina, de oudste eerst, of de nieuwste: de
+knop rechts van **Datums** kiest dat. De eerste foto van elke dag draagt de
+datum. Miniaturen worden gelezen naarmate de pagina ze bereikt, zodat een
+schijf met tienduizenden foto’s even snel opent als een kleine.
+
+### De liniaal
+
+Links van de Tijdlijn, en van de pagina van een jaar, een maand of een dag,
+toont een liniaal de tijd van de eerste foto van de pagina tot de laatste.
+
+- De datum en de tijd van de eerste foto en van de laatste staan altijd aan
+  de twee uiteinden. De oudste staat bovenaan als de oudste foto’s eerst
+  komen.
+- Een teken geeft de datum van de foto’s die u bekijkt, en schuift mee als u
+  bladert. Eromheen is de tijd uitgerekt, zodat u de dagen en de uren kunt
+  lezen. Overal elders is ze gelijkmatig: het ene jaar neemt evenveel ruimte
+  in als het andere, met of zonder foto’s.
+- De lichtgrijze balken zeggen wanneer u foto’s hebt gemaakt: één balk per
+  dag, langer als er meer foto’s zijn. Geen balk: geen foto op die dag. Op
+  een pagina van enkele dagen is er een balk per uur.
+- Klik op een datum, of sleep langs de liniaal, om erheen te gaan.
 
 ### De pagina van de albums
 
@@ -914,6 +936,10 @@ pagina hebben.
 - De trefwoorden vormen een boom, zoals in het linkerpaneel. Een pijl opent
   een tak of een groep; het vakje vinkt alle trefwoorden eronder aan, en
   toont een streepje als er maar enkele zijn aangevinkt.
+- Zijn het er meer dan tien, dan staan de personen in groepen van hoogstens
+  tien, op alfabet. Een groep draagt de eerste letters van haar eerste
+  persoon en van haar laatste, zoals **BEN…CHL**. Ze gaat open en wordt
+  aangevinkt zoals een groep trefwoorden.
 - De titel zegt hoeveel foto’s worden getoond, zoals ‘12 van 340 foto’s’.
   **Filter wissen** toont ze allemaal weer; naar een andere pagina gaan ook.
 - Een foto die u waardeert of labelt terwijl het filter aan staat, blijft
@@ -990,11 +1016,11 @@ album daar staat, en voor elke aangevinkte opslag hoe de back-up ervoor
 staat en wat die kost. In beide gevallen kunt u kiezen of het album daarheen
 gaat.
 
-Het paneel heeft acht secties: Aantekeningen, Kwaliteit, Personen, Gedeeld
-en beschreven, Bestand, Camera, Andere EXIF-velden en Plaats. Een klik op
-een titel vouwt die sectie dicht of open, en elke sectie blijft zoals u ze
-hebt achtergelaten. Een sectie die niets te melden heeft, wordt niet
-getoond.
+Het paneel heeft negen secties: Aantekeningen, Kwaliteit, Personen, Tekst in
+de foto, Gedeeld en beschreven, Bestand, Camera, Andere EXIF-velden en
+Plaats. Een klik op een titel vouwt die sectie dicht of open, en elke sectie
+blijft zoals u ze hebt achtergelaten. Een sectie die niets te melden heeft,
+wordt niet getoond.
 
 ### Anamorfe objectieven
 
@@ -1096,9 +1122,10 @@ ervan; het pijltje opent die.
 
 Een klik op **Trefwoorden**, in het linkerpaneel, toont ze allemaal in één
 wolk, op alfabet. Hoe meer foto’s een trefwoord heeft, hoe groter het is, en
-de kleur is die van zijn tak. Een klik op een trefwoord toont de foto’s
-ervan. Ook de groepen en de takken staan erin: `(Meubilair)` is een groep,
-`((Voorwerp))` een tak.
+de kleur is die van zijn tak. Ook de takken en de groepen staan erin: takken
+in zeer vette letters, groepen in vette, trefwoorden in dunne. Een klik op
+een woord toont de foto’s ervan, en het linkerpaneel opent op de plaats van
+dat woord in de boom.
 
 - rangée kent de plaats van de 11.000 woorden die het kan geven en deelt ze
   vanzelf in, zonder model. De andere trefwoorden, zoals namen die u typt,
@@ -1256,6 +1283,14 @@ Daartussen wordt de balk langer en gaat hij van rood naar geel en dan naar
 groen. Een balk is geen cijfer: in een album met scherpe foto’s heeft de
 minst scherpe toch een rode balk.
 
+Met het web of de balken tonen kleine vierkantjes op de foto wat is gemeten:
+één rond elk oog, en één rond de mond van het belangrijkste gezicht. Hun
+kleur is die van de balk: rood voor de meest gesloten ogen of de kleinste
+glimlach van het album, dan geel, en groen voor de beste. Op een groepsfoto
+hebben de ogen van elk gezicht dat duidelijk genoeg is hun vierkantjes. Kies
+voor foto’s die zijn geanalyseerd voordat rangée vierkantjes tekende, één
+keer **Analyseren** en dan **Wat ontbreekt**.
+
 Nog twee balken komen van de foto op ware grootte en van de camera. **Weinig
 korrel** kijkt naar de gladde delen van de afbeelding. Hij zegt niets als de
 camera korrel moest toevoegen, zoals op film. **Recht** zegt hoeveel graden
@@ -1386,7 +1421,7 @@ begin.
 ### Vragen, opnieuw doen, wissen
 
 - **Analyseren**, dan **Wat ontbreekt**, boven de foto’s, of de toets A,
-  start de drie taken voor de geselecteerde foto’s, of voor alle getoonde
+  start de vier taken voor de geselecteerde foto’s, of voor alle getoonde
   als er geen is geselecteerd. Alleen wat ontbreekt wordt berekend.
 - Een nog niet geanalyseerde foto toont vijf grijze fonkelingen: een klik
   erop analyseert die foto. Zodra de kwaliteit bekend is, krijgen ze de
@@ -1394,7 +1429,7 @@ begin.
 - Een heel album wacht in de wachtrij van het paneel Taken; enkele foto’s
   worden meteen verwerkt.
 - **Analyseren** staat ook in het menu van een album en van een foto.
-  **Alles opnieuw** en **Resultaten wissen** vragen om welke van de drie
+  **Alles opnieuw** en **Resultaten wissen** vragen om welke van de vier
   taken het gaat. **Alles opnieuw** neemt alle getoonde foto’s als er geen
   is geselecteerd; **Resultaten wissen** werkt alleen op geselecteerde
   foto’s.
@@ -1870,15 +1905,19 @@ rangée werkt zonder netwerk, met deze uitzonderingen:
 - **De berichten van rangée.** Eén keer per dag wordt een bestand gelezen op
   de website van rangée, die uw internetadres ziet. Er wordt niets
   verzonden. Een schakelaar in de instellingen zet dit uit.
+- **De foto-uitdaging.** Eén keer per dag wordt een pagina gelezen op
+  Wikimedia Commons, dat uw internetadres ziet. Er wordt niets verzonden.
+  Een schakelaar in de instellingen zet dit uit.
 - **Delen**, wanneer u erom vraagt.
 - **De back-up**, wanneer u erom vraagt: alles wordt versleuteld voordat het
   wordt verstuurd.
 - **Beschrijven**, alleen als u het adres van Ollama op een andere computer
   instelt: de foto’s worden dan verkleind daarheen gestuurd.
 
-Gezichten worden gevonden door modellen die in rangée zijn ingebouwd: er
-wordt niets verstuurd en niets gedownload. Er wordt nooit een foto
-verstuurd om een plaats te benoemen of een kaart te tekenen.
+Gezichten worden gevonden, en tekst wordt gelezen, door modellen die in
+rangée zijn ingebouwd: er wordt niets verstuurd en niets gedownload. Er
+wordt nooit een foto verstuurd om een plaats te benoemen of een kaart te
+tekenen.
 
 ## Instellingen
 
@@ -1889,8 +1928,9 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
   met wat andere software heeft geschreven; wat een dubbelklik doet en welke
   programma’s foto’s openen; hoe een gekopieerde afbeelding wordt gemaakt;
   hoelang elke foto van een diavoorstelling blijft; welke berichten de bel
-  geeft, ook die van de website van rangée, en of het bureaublad ze ook
-  toont; en een knop die de index van de werkschijf opnieuw opbouwt.
+  geeft, ook die van de website van rangée en de foto-uitdaging, en of het
+  bureaublad ze ook toont; en een knop die de index van de werkschijf
+  opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.

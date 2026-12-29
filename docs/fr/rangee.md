@@ -716,6 +716,11 @@ clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
   de travail ou sur une copie branchée.
 - **Tâches terminées** : une tâche que vous avez lancée a pris plus d’une
   minute, et elle est finie.
+- **Défi photo** : les thèmes que Wikimedia Commons, la photothèque de
+  Wikipédia, propose chaque mois. Tout le monde peut participer, avec des
+  photos qui n’y sont pas encore. Un message par mois ; un clic ouvre la
+  page du défi dans votre navigateur. Un interrupteur, dans **Paramètres**,
+  **Général**, l’arrête.
 - **Souvenirs** : vos souvenirs du jour. Un message par jour, qui prend la
   place de celui de la veille.
 
@@ -877,10 +882,30 @@ chose a été trouvé.
 
 ### La Chronologie
 
-Toutes les photos du disque sur une seule page, les plus récentes d’abord. La
-première photo de chaque jour porte sa date. Les vignettes sont lues à mesure
-que la page arrive à elles, si bien qu’un disque de dizaines de milliers de
-photos s’ouvre aussi vite qu’un petit.
+Toutes les photos du disque sur une seule page, les plus anciennes d’abord,
+ou les plus récentes : le bouton à droite de **Dates** le choisit. La
+première photo de chaque jour porte sa date. Les vignettes sont lues à
+mesure que la page arrive à elles, si bien qu’un disque de dizaines de
+milliers de photos s’ouvre aussi vite qu’un petit.
+
+### La règle
+
+À gauche de la Chronologie, et de la page d’une année, d’un mois ou d’un
+jour, une règle montre le temps, de la première photo de la page à la
+dernière.
+
+- La date et l’heure de la première photo et de la dernière sont toujours
+  écrites, à ses deux bouts. La plus ancienne est en haut quand les photos
+  les plus anciennes viennent d’abord.
+- Un repère dit la date des photos que vous regardez, et avance quand vous
+  faites défiler. Autour de lui le temps est étiré, pour qu’on lise les
+  jours et les heures. Partout ailleurs il est régulier : une année prend
+  autant de place qu’une autre, avec ou sans photos.
+- Les barres gris clair disent quand vous avez pris des photos : une barre
+  par jour, plus longue quand il y a plus de photos. Pas de barre : pas de
+  photo ce jour-là. Sur une page de quelques jours, il y a une barre par
+  heure.
+- Cliquez sur une date, ou glissez le long de la règle, pour y aller.
 
 ### La page des albums
 
@@ -929,6 +954,10 @@ qu’ont les photos de la page.
 - Les mots-clés forment un arbre, comme dans le panneau de gauche. Une
   flèche ouvre une branche ou un groupe ; sa case coche tous les mots-clés
   qui sont dessous, et montre un tiret quand certains seulement sont cochés.
+- Au-delà de dix, les personnes sont en groupes de dix au plus, par ordre
+  alphabétique. Un groupe porte les premières lettres de sa première
+  personne et de sa dernière, comme **BEN…CHL**. Il s’ouvre et se coche
+  comme un groupe de mots-clés.
 - Le titre dit combien de photos sont affichées, comme « 12 sur 340
   photos ». **Enlever le filtre** les montre toutes de nouveau ; aller à une
   autre page aussi.
@@ -1006,10 +1035,11 @@ Pour un album, le panneau dit aussi, pour chaque copie cochée, si l’album y
 est et, pour chaque stockage coché, où en est sa sauvegarde et ce qu’elle
 coûte. Les deux permettent de choisir si l’album y va.
 
-Le panneau a huit sections : Annotations, Qualité, Personnes, Partage et
-description, Fichier, Appareil, Autres champs EXIF et Lieu. Un clic sur un
-titre replie ou ouvre sa section, et chacune reste comme vous l’avez
-laissée. Une section qui n’a rien à dire n’est pas affichée.
+Le panneau a neuf sections : Annotations, Qualité, Personnes, Texte dans la
+photo, Partage et description, Fichier, Appareil, Autres champs EXIF et
+Lieu. Un clic sur un titre replie ou ouvre sa section, et chacune reste
+comme vous l’avez laissée. Une section qui n’a rien à dire n’est pas
+affichée.
 
 ### Objectifs anamorphiques
 
@@ -1112,9 +1142,10 @@ l’ouvre.
 
 Un clic sur **Mots-clés**, dans le panneau de gauche, les montre tous dans
 un seul nuage, par ordre alphabétique. Plus un mot-clé a de photos, plus il
-est grand, et sa couleur est celle de sa branche. Un clic sur un mot-clé
-montre ses photos. Les groupes et les branches y sont aussi : `(Mobilier)`
-est un groupe, `((Objet))` une branche.
+est grand, et sa couleur est celle de sa branche. Les branches et les
+groupes y sont aussi : les branches en lettres très grasses, les groupes en
+gras, les mots-clés en lettres fines. Un clic sur un mot montre ses photos,
+et le panneau de gauche s’ouvre à la place de ce mot dans l’arbre.
 
 - rangée connaît la place des 11 000 mots qu’il peut donner, et les range de
   lui-même, sans modèle. Les autres mots-clés, comme les noms que vous
@@ -1270,6 +1301,14 @@ les deux, la barre s’allonge et passe du rouge au jaune, puis au vert. Une
 barre n’est pas une note : dans un album de photos nettes, la moins nette a
 quand même une barre rouge.
 
+Avec la toile ou les barres, de petits carrés montrent sur la photo ce qui a
+été mesuré : un autour de chaque œil, et un autour de la bouche du visage
+principal. Leur couleur est celle de la barre : rouge pour les yeux les plus
+fermés ou le plus petit sourire de l’album, puis jaune, et vert pour les
+meilleurs. Sur une photo de groupe, les yeux de chaque visage assez net ont
+leurs carrés. Pour les photos analysées avant que rangée dessine ces carrés,
+choisissez une fois **Analyser**, puis **Ce qui manque**.
+
 Deux autres barres viennent de la photo en taille réelle et de l’appareil.
 **Peu de grain** regarde les parties lisses de l’image. Elle ne dit rien
 quand l’appareil devait ajouter du grain, comme sur une pellicule.
@@ -1404,16 +1443,15 @@ choses fausses. 1 est un bon début.
 ### Demander, refaire, effacer
 
 - **Analyser**, puis **Ce qui manque**, au-dessus des photos, ou la touche
-  A, lance les trois traitements sur les photos sélectionnées, ou sur
-  toutes celles affichées si aucune ne l’est. Seul ce qui manque est
-  calculé.
+  A, lance les quatre travaux sur les photos sélectionnées, ou sur toutes
+  celles affichées si aucune ne l’est. Seul ce qui manque est calculé.
 - Une photo pas encore analysée montre cinq étincelles grises : un clic
   dessus analyse cette photo. Une fois sa qualité connue, elles prennent la
   couleur d’accentuation, et une à cinq sont pleines.
 - Un album entier attend dans la file du panneau Tâches ; quelques photos
   sont traitées tout de suite.
 - **Analyser** est aussi dans le menu d’un album et d’une photo. **Tout
-  refaire** et **Effacer les résultats** demandent lequel des trois travaux
+  refaire** et **Effacer les résultats** demandent lequel des quatre travaux
   est concerné. **Tout refaire** prend toutes les photos affichées quand
   aucune n’est sélectionnée ; **Effacer les résultats** n’agit que sur des
   photos sélectionnées.
@@ -1893,15 +1931,18 @@ rangée fonctionne sans réseau, à ces exceptions près :
 - **Les messages de rangée.** Une fois par jour, un fichier est lu sur le
   site de rangée, qui voit votre adresse internet. Rien n’est envoyé. Un
   interrupteur dans les paramètres arrête cela.
+- **Le défi photo.** Une fois par jour, une page est lue sur Wikimedia
+  Commons, qui voit votre adresse internet. Rien n’est envoyé. Un
+  interrupteur dans les paramètres arrête cela.
 - **Le partage**, quand vous le demandez.
 - **La sauvegarde**, quand vous la demandez : tout est chiffré avant d’être
   envoyé.
 - **La description**, seulement si vous réglez l’adresse d’Ollama sur un autre
   ordinateur : les photos y sont alors envoyées, réduites.
 
-Les visages sont trouvés par des modèles compilés dans rangée : rien n’est
-envoyé nulle part et rien n’est téléchargé. Aucune photo n’est jamais envoyée
-pour nommer un lieu ou dessiner une carte.
+Les visages sont trouvés, et le texte est lu, par des modèles compilés dans
+rangée : rien n’est envoyé nulle part et rien n’est téléchargé. Aucune photo
+n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 
 ## Paramètres
 
@@ -1912,9 +1953,9 @@ pour nommer un lieu ou dessiner une carte.
   démarrage ; que faire de ce que d’autres logiciels ont écrit ; ce que fait
   un double clic et quels programmes ouvrent les photos ; comment une image
   copiée est faite ; combien de temps reste chaque photo d’un diaporama ;
-  quels messages donne la cloche, ceux du site de rangée compris, et si le
-  bureau les montre aussi ; et un bouton qui reconstruit l’index du disque
-  de travail.
+  quels messages donne la cloche, ceux du site de rangée et le défi photo
+  compris, et si le bureau les montre aussi ; et un bouton qui reconstruit
+  l’index du disque de travail.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.

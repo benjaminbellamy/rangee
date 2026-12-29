@@ -729,6 +729,11 @@ geordnet:
   angeschlossenen Kopie sind weniger als 5 % frei.
 - **Erledigte Aufgaben**: Eine Aufgabe, die Sie gestartet haben, hat mehr
   als eine Minute gedauert und ist fertig.
+- **Foto-Wettbewerb**: die Themen, die Wikimedia Commons, die Fotosammlung
+  der Wikipedia, jeden Monat vorschlägt. Alle können mitmachen, mit Fotos,
+  die dort noch nicht sind. Eine Mitteilung im Monat; ein Klick öffnet die
+  Seite des Wettbewerbs in Ihrem Browser. Ein Schalter unter
+  **Einstellungen**, **Allgemein**, stellt sie ab.
 - **Rückblicke**: Ihre Rückblicke des Tages. Eine Mitteilung pro Tag, die
   die vom Vortag ersetzt.
 
@@ -891,10 +896,29 @@ in denen etwas gefunden wurde.
 
 ### Die Zeitleiste
 
-Alle Fotos des Laufwerks auf einer Seite, die neuesten zuerst. Das erste
-Foto jedes Tages trägt sein Datum. Vorschaubilder werden erst gelesen,
-wenn die Seite bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos
-öffnet sich deshalb so schnell wie ein kleines.
+Alle Fotos des Laufwerks auf einer Seite, die ältesten zuerst oder die
+neuesten: Der Knopf rechts von **Datum** wählt es. Das erste Foto jedes
+Tages trägt sein Datum. Vorschaubilder werden erst gelesen, wenn die Seite
+bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos öffnet sich
+deshalb so schnell wie ein kleines.
+
+### Das Lineal
+
+Links neben der Zeitleiste und neben der Seite eines Jahres, eines Monats
+oder eines Tages zeigt ein Lineal die Zeit vom ersten Foto der Seite bis zum
+letzten.
+
+- Datum und Uhrzeit des ersten und des letzten Fotos stehen immer an den
+  beiden Enden. Das älteste ist oben, wenn die ältesten Fotos zuerst kommen.
+- Eine Marke zeigt das Datum der Fotos, die Sie gerade ansehen, und wandert
+  beim Blättern mit. Um sie herum ist die Zeit gedehnt, damit man Tage und
+  Stunden lesen kann. Überall sonst ist sie gleichmäßig: Ein Jahr braucht so
+  viel Platz wie ein anderes, mit Fotos oder ohne.
+- Die hellgrauen Balken sagen, wann Sie fotografiert haben: ein Balken pro
+  Tag, länger bei mehr Fotos. Kein Balken: kein Foto an diesem Tag. Auf
+  einer Seite mit wenigen Tagen gibt es einen Balken pro Stunde.
+- Klicken Sie auf ein Datum oder ziehen Sie am Lineal entlang, um dorthin zu
+  gelangen.
 
 ### Die Seite der Alben
 
@@ -945,6 +969,10 @@ Seite haben.
 - Die Stichwörter bilden einen Baum, wie in der linken Seitenleiste. Ein
   Pfeil öffnet einen Zweig oder eine Gruppe; das Kästchen wählt alle
   Stichwörter darunter und zeigt einen Strich, wenn nur einige gewählt sind.
+- Sind es mehr als zehn, stehen die Personen in Gruppen von höchstens zehn,
+  in alphabetischer Reihenfolge. Eine Gruppe trägt die ersten Buchstaben
+  ihrer ersten und ihrer letzten Person, etwa **BEN…CHL**. Sie lässt sich
+  öffnen und ankreuzen wie eine Gruppe von Stichwörtern.
 - Der Titel sagt, wie viele Fotos gezeigt werden, etwa „12 von 340 Fotos“.
   **Filter aufheben** zeigt wieder alle; der Wechsel zu einer anderen Seite
   ebenso.
@@ -1023,11 +1051,11 @@ das Album dort ist, und für jeden angekreuzten Speicher, wie es um seine
 Sicherung steht und was sie kostet. Beide lassen Sie wählen, ob das Album
 dorthin geht.
 
-Die Seitenleiste hat acht Abschnitte: Anmerkungen, Qualität, Personen,
-Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und Ort. Ein
-Klick auf einen Titel klappt seinen Abschnitt ein oder auf, und jeder bleibt
-so, wie Sie ihn gelassen haben. Ein Abschnitt, der nichts zu sagen hat, wird
-nicht angezeigt.
+Die Seitenleiste hat neun Abschnitte: Anmerkungen, Qualität, Personen, Text
+im Foto, Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und
+Ort. Ein Klick auf einen Titel klappt seinen Abschnitt ein oder auf, und
+jeder bleibt so, wie Sie ihn gelassen haben. Ein Abschnitt, der nichts zu
+sagen hat, wird nicht angezeigt.
 
 ### Anamorphotische Objektive
 
@@ -1130,9 +1158,10 @@ Fotos; der Pfeil klappt sie auf.
 
 Ein Klick auf **Stichwörter** in der linken Seitenleiste zeigt sie alle in
 einer Wolke, in alphabetischer Reihenfolge. Je mehr Fotos ein Stichwort hat,
-desto größer ist es, und seine Farbe ist die seines Zweigs. Ein Klick auf
-ein Stichwort zeigt seine Fotos. Auch Gruppen und Zweige stehen darin:
-`(Möbel)` ist eine Gruppe, `((Gegenstand))` ein Zweig.
+desto größer ist es, und seine Farbe ist die seines Zweigs. Auch Zweige und
+Gruppen stehen darin: Zweige in sehr fetter Schrift, Gruppen in fetter,
+Stichwörter in dünner. Ein Klick auf ein Wort zeigt seine Fotos, und die
+linke Seitenleiste öffnet sich an der Stelle dieses Worts im Baum.
 
 - rangée kennt den Platz der 11.000 Wörter, die es vergeben kann, und
   sortiert sie von selbst ein, ohne Modell. Die anderen Stichwörter, etwa
@@ -1293,6 +1322,14 @@ Dazwischen wird der Balken länger und geht von Rot über Gelb zu Grün. Ein
 Balken ist keine Note: In einem Album voller scharfer Fotos hat das am
 wenigsten scharfe trotzdem einen roten.
 
+Mit dem Netz oder den Balken zeigen kleine Quadrate auf dem Foto, was
+gemessen wurde: eines um jedes Auge und eines um den Mund des Hauptgesichts.
+Ihre Farbe ist die des Balkens: Rot für die am weitesten geschlossenen Augen
+oder das kleinste Lächeln des Albums, dann Gelb, und Grün für die besten.
+Auf einem Gruppenfoto haben die Augen jedes Gesichts, das deutlich genug
+ist, ihre Quadrate. Für Fotos, die analysiert wurden, bevor rangée Quadrate
+zeichnete, wählen Sie einmal **Analysieren**, dann **Was fehlt**.
+
 Zwei weitere Balken stammen vom Foto in voller Größe und von der Kamera.
 **Wenig Korn** betrachtet die glatten Stellen des Bildes. Er sagt nichts,
 wenn die Kamera Korn hinzufügen sollte, wie bei einem Film. **Gerade** sagt,
@@ -1428,7 +1465,7 @@ stimmen. 1 ist ein guter Anfang.
 ### Verlangen, wiederholen, entfernen
 
 - **Analysieren**, dann **Was fehlt**, über den Fotos, oder die Taste A
-  startet die drei Aufgaben für die ausgewählten Fotos, oder für alle
+  startet die vier Vorgänge für die ausgewählten Fotos, oder für alle
   angezeigten, wenn keines ausgewählt ist. Nur was fehlt, wird berechnet.
 - Ein noch nicht analysiertes Foto zeigt fünf graue Funken: Ein Klick
   darauf analysiert dieses Foto. Sobald seine Qualität bekannt ist, nehmen
@@ -1436,7 +1473,7 @@ stimmen. 1 ist ein guter Anfang.
 - Ein ganzes Album wartet in der Warteschlange des Bereichs Aufgaben;
   einige wenige Fotos werden sofort verarbeitet.
 - **Analysieren** steht auch im Menü eines Albums und eines Fotos. **Alles
-  noch einmal** und **Ergebnisse löschen** fragen, welcher der drei Vorgänge
+  noch einmal** und **Ergebnisse löschen** fragen, welcher der vier Vorgänge
   gemeint ist. **Alles noch einmal** nimmt alle angezeigten Fotos, wenn
   keines ausgewählt ist; **Ergebnisse löschen** betrifft nur ausgewählte
   Fotos.
@@ -1927,16 +1964,19 @@ rangée arbeitet ohne Netzwerk, mit diesen Ausnahmen:
 - **Die Mitteilungen von rangée.** Einmal am Tag wird eine Datei auf der
   Website von rangée gelesen, die Ihre Internetadresse sieht. Es wird nichts
   gesendet. Ein Schalter in den Einstellungen stellt das ab.
+- **Der Foto-Wettbewerb.** Einmal am Tag wird eine Seite auf Wikimedia
+  Commons gelesen, das Ihre Internetadresse sieht. Es wird nichts gesendet.
+  Ein Schalter in den Einstellungen stellt das ab.
 - **Teilen**, wenn Sie es verlangen.
 - **Die Sicherung**, wenn Sie sie verlangen: Alles wird vor dem Senden
   verschlüsselt.
 - **Beschreiben**, nur wenn Sie als Adresse von Ollama einen anderen
   Rechner eintragen: Die Fotos werden dann verkleinert dorthin gesendet.
 
-Gesichter werden von Modellen gefunden, die in rangée eingebaut sind:
-Nichts wird irgendwohin gesendet, und nichts wird heruntergeladen. Kein
-Foto wird je gesendet, um einen Ort zu benennen oder eine Karte zu
-zeichnen.
+Gesichter werden von Modellen gefunden und Text wird von Modellen gelesen,
+die in rangée eingebaut sind: Nichts wird irgendwohin gesendet, und nichts
+wird heruntergeladen. Kein Foto wird je gesendet, um einen Ort zu benennen
+oder eine Karte zu zeichnen.
 
 ## Einstellungen
 
@@ -1947,9 +1987,9 @@ zeichnen.
   was mit dem geschieht, was andere Software geschrieben hat; was ein
   Doppelklick tut und welche Programme Fotos öffnen; wie lange jedes Foto
   einer Diaschau bleibt; wie ein kopiertes Bild gemacht wird; welche
-  Mitteilungen die Glocke gibt, auch die der Website von rangée, und ob der
-  Desktop sie auch zeigt; und eine Schaltfläche, die den Index des
-  Arbeitslaufwerks neu aufbaut.
+  Mitteilungen die Glocke gibt, auch die der Website von rangée und den
+  Foto-Wettbewerb, und ob der Desktop sie auch zeigt; und eine Schaltfläche,
+  die den Index des Arbeitslaufwerks neu aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.

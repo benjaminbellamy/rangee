@@ -699,6 +699,11 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
   trabajo o en una copia conectada.
 - **Tareas terminadas**: una tarea que has iniciado ha durado más de un
   minuto, y ha terminado.
+- **Desafío fotográfico**: los temas que Wikimedia Commons, la fototeca de
+  Wikipedia, propone cada mes. Cualquiera puede participar, con fotos que
+  aún no estén allí. Un mensaje al mes; un clic abre la página del desafío
+  en tu navegador. Un interruptor en **Configuración**, **General**, lo
+  desactiva.
 - **Recuerdos**: tus recuerdos del día. Un mensaje al día, que sustituye al
   del día anterior.
 
@@ -858,10 +863,29 @@ se ha encontrado algo.
 
 ### La Cronología
 
-Todas las fotos de la unidad en una sola página, las más recientes
-primero. La primera foto de cada día lleva su fecha. Las miniaturas se
-leen a medida que la página llega a ellas, así que una unidad con decenas
-de miles de fotos se abre tan rápido como una pequeña.
+Todas las fotos de la unidad en una sola página, las más antiguas primero, o
+las más recientes: el botón a la derecha de **Fechas** lo elige. La primera
+foto de cada día lleva su fecha. Las miniaturas se leen a medida que la
+página llega a ellas, así que una unidad con decenas de miles de fotos se
+abre tan rápido como una pequeña.
+
+### La regla
+
+A la izquierda de la Cronología, y de la página de un año, un mes o un día,
+una regla muestra el tiempo desde la primera foto de la página hasta la
+última.
+
+- La fecha y la hora de la primera foto y de la última están siempre
+  escritas, en sus dos extremos. La más antigua está arriba cuando las fotos
+  más antiguas van primero.
+- Una marca dice la fecha de las fotos que estás mirando, y avanza cuando te
+  desplazas. A su alrededor el tiempo está estirado, para poder leer los
+  días y las horas. En el resto es uniforme: un año ocupa tanto como otro,
+  con fotos o sin ellas.
+- Las barras de color gris claro dicen cuándo hiciste fotos: una barra por
+  día, más larga cuando hay más fotos. Sin barra: ninguna foto ese día. En
+  una página de pocos días, hay una barra por hora.
+- Haz clic en una fecha, o arrastra a lo largo de la regla, para ir allí.
 
 ### La página de los álbumes
 
@@ -910,6 +934,10 @@ fotos de la página.
 - Las palabras clave forman un árbol, como en el panel izquierdo. Una flecha
   abre una rama o un grupo; su casilla marca todas las palabras clave que
   hay debajo, y muestra un guion cuando solo algunas están marcadas.
+- Cuando hay más de diez personas, están en grupos de diez como máximo, por
+  orden alfabético. Un grupo lleva las primeras letras de su primera persona
+  y de la última, como **BEN…CHL**. Se abre y se marca como un grupo de
+  palabras clave.
 - El título dice cuántas fotos se muestran, como «12 de 340 fotos».
   **Quitar el filtro** las muestra todas de nuevo; ir a otra página también.
 - Una foto que puntúas o etiquetas con el filtro puesto sigue ahí hasta que
@@ -986,10 +1014,10 @@ está allí y, para cada almacenamiento marcado, cómo está su copia de
 seguridad y lo que cuesta. En ambos casos permite elegir si el álbum va
 allí.
 
-El panel tiene ocho secciones: Anotaciones, Calidad, Personas, Compartido y
-descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un clic en un título
-pliega o abre su sección, y cada una queda como la dejaste. Una sección que
-no tiene nada que decir no se muestra.
+El panel tiene nueve secciones: Anotaciones, Calidad, Personas, Texto en la
+foto, Compartido y descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un
+clic en un título pliega o abre su sección, y cada una queda como la
+dejaste. Una sección que no tiene nada que decir no se muestra.
 
 ### Objetivos anamórficos
 
@@ -1087,9 +1115,10 @@ flecha lo abre.
 
 Un clic en **Palabras clave**, en el panel izquierdo, las muestra todas en
 una sola nube, por orden alfabético. Cuantas más fotos tiene una palabra
-clave, más grande es, y su color es el de su rama. Un clic en una palabra
-clave muestra sus fotos. Los grupos y las ramas también están:
-`(Mobiliario)` es un grupo, `((Objeto))` una rama.
+clave, más grande es, y su color es el de su rama. Las ramas y los grupos
+también están: las ramas en letras muy gruesas, los grupos en negrita, las
+palabras clave en letras finas. Un clic en una palabra muestra sus fotos, y
+el panel izquierdo se abre en el lugar de esa palabra en el árbol.
 
 - rangée conoce el lugar de las 11 000 palabras que puede poner y las ordena
   por sí solo, sin modelo. Las demás palabras clave, como los nombres que
@@ -1240,6 +1269,14 @@ barra se alarga y pasa del rojo al amarillo, y luego al verde. Una barra no
 es una nota: en un álbum de fotos nítidas, la menos nítida tiene aun así una
 barra roja.
 
+Con la telaraña o las barras, unos cuadrados pequeños muestran en la foto lo
+que se midió: uno alrededor de cada ojo, y uno alrededor de la boca de la
+cara principal. Su color es el de la barra: rojo para los ojos más cerrados
+o la sonrisa más pequeña del álbum, luego amarillo, y verde para los
+mejores. En una foto de grupo, los ojos de cada cara lo bastante nítida
+tienen sus cuadrados. Para las fotos analizadas antes de que rangée dibujara
+estos cuadrados, elige una vez **Analizar** y luego **Lo que falta**.
+
 Otras dos barras salen de la foto a tamaño real y de la cámara. **Poco
 grano** mira las partes lisas de la imagen. No dice nada cuando la cámara
 debía añadir grano, como en una película. **Recta** dice cuántos grados se
@@ -1371,20 +1408,19 @@ buen comienzo.
 
 ### Pedir, rehacer, borrar
 
-- **Analizar**, y luego **Lo que falta**, encima de las fotos, o la tecla
-  A, lanza los tres trabajos sobre las fotos seleccionadas, o sobre todas
-  las mostradas si no hay ninguna seleccionada. Solo se calcula lo que
-  falta.
+- **Analizar**, y luego **Lo que falta**, encima de las fotos, o la tecla A,
+  lanza los cuatro trabajos sobre las fotos seleccionadas, o sobre todas las
+  mostradas si no hay ninguna seleccionada. Solo se calcula lo que falta.
 - Una foto aún sin analizar muestra cinco destellos grises: un clic en
   ellos analiza esa foto. Cuando se conoce su calidad toman el color de
   énfasis, con uno a cinco llenos.
 - Un álbum entero espera en la cola del panel Tareas; unas pocas fotos se
   procesan enseguida.
 - **Analizar** está también en el menú de un álbum y de una foto. **Todo de
-  nuevo** y **Borrar los resultados** preguntan de cuál de los tres trabajos
-  se trata. **Todo de nuevo** toma todas las fotos mostradas cuando no hay
-  ninguna seleccionada; **Borrar los resultados** solo actúa sobre fotos
-  seleccionadas.
+  nuevo** y **Borrar los resultados** preguntan de cuál de los cuatro
+  trabajos se trata. **Todo de nuevo** toma todas las fotos mostradas cuando
+  no hay ninguna seleccionada; **Borrar los resultados** solo actúa sobre
+  fotos seleccionadas.
 - **Borrar los resultados** quita lo que rangée ha calculado y conserva lo
   que has dicho tú: tus estrellas, los textos que has escrito, las caras
   que has nombrado.
@@ -1854,15 +1890,18 @@ rangée funciona sin red, con estas excepciones:
 - **Los mensajes de rangée.** Una vez al día se lee un archivo en el sitio
   web de rangée, que ve tu dirección de internet. No se envía nada. Un
   interruptor en la configuración lo desactiva.
+- **El desafío fotográfico.** Una vez al día se lee una página en Wikimedia
+  Commons, que ve tu dirección de internet. No se envía nada. Un interruptor
+  en la configuración lo desactiva.
 - **Compartir**, cuando lo pides.
 - **La copia de seguridad**, cuando la pides: todo se cifra antes de
   enviarse.
 - **Describir**, solo si pones como dirección de Ollama la de otro equipo:
   en ese caso las fotos se envían allí, reducidas.
 
-Las caras se encuentran con modelos integrados en rangée: no se envía nada
-a ningún sitio y no se descarga nada. Nunca se envía ninguna foto para dar
-nombre a un lugar o dibujar un mapa.
+Las caras se encuentran, y el texto se lee, con modelos integrados en
+rangée: no se envía nada a ningún sitio y no se descarga nada. Nunca se
+envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 
 ## Configuración
 
@@ -1873,9 +1912,9 @@ nombre a un lugar o dibujar un mapa.
   hacer con lo que han escrito otros programas; qué hace un doble clic y qué
   programas abren las fotos; cómo se hace una imagen copiada; cuánto
   permanece cada foto de un pase de diapositivas; qué mensajes da la
-  campana, incluidos los del sitio web de rangée, y si el escritorio los
-  muestra también; y un botón que reconstruye el índice de la unidad de
-  trabajo.
+  campana, incluidos los del sitio web de rangée y el desafío fotográfico, y
+  si el escritorio los muestra también; y un botón que reconstruye el índice
+  de la unidad de trabajo.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.

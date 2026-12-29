@@ -657,6 +657,11 @@ A click on it, or Ctrl+M, opens the list, grouped by nature:
   connected copy.
 - **Finished tasks**: a task you started took more than a minute, and is
   done.
+- **Photo challenge**: the themes that Wikimedia Commons, the photo library
+  of Wikipedia, proposes each month. Anyone can take part, with photos that
+  are not there yet. One message a month; a click opens the page of the
+  challenge in your browser. A switch in **Settings**, **General**, turns it
+  off.
 - **Memories**: your memories of the day. One message a day, which takes the
   place of the one of the day before.
 
@@ -804,10 +809,27 @@ to the one before. The index keeps only the parts where something was found.
 
 ### The Timeline
 
-Every photo of the drive on one page, the latest first. The first photo of
-each day carries its date. Small pictures are read as the page comes to
-them, so a drive of tens of thousands of photos opens as fast as a small
-one.
+Every photo of the drive on one page, the oldest first, or the latest: the
+button at the right of **Dates** chooses. The first photo of each day
+carries its date. Small pictures are read as the page comes to them, so a
+drive of tens of thousands of photos opens as fast as a small one.
+
+### The ruler
+
+On the left of the Timeline, and of the page of a year, a month or a day, a
+ruler shows the time from the first photo of the page to the last.
+
+- The date and the time of the first photo and of the last one are always
+  written, at its two ends. The oldest is at the top when the oldest photos
+  come first.
+- A mark tells the date of the photos you are looking at, and moves as you
+  scroll. Around it time is stretched, so that days and hours can be read.
+  Everywhere else it is even: a year takes as much room as another, with
+  photos or without.
+- The light grey bars tell when you took photos: one bar for each day,
+  longer when there are more photos. No bar: no photo that day. On a page of
+  a few days, there is a bar for each hour.
+- Click on a date, or drag along the ruler, to go there.
 
 ### The page of the albums
 
@@ -853,6 +875,10 @@ person. What is offered is what the photos of the page have.
 - Keywords are a tree, as in the left panel. An arrow opens a branch or a
   group; its box ticks all the keywords under it, and shows a dash when only
   some are ticked.
+- When there are more than ten people, they are in groups of ten at most, by
+  alphabetical order. A group is named by the first letters of its first
+  person and of its last, such as **BEN…CHL**. It opens and is ticked like a
+  group of keywords.
 - The title tells how many photos are shown, such as "12 of 340 photos".
   **Clear the filter** shows them all again; so does going to another page.
 - A photo you rate or label while the filter is on stays there until you
@@ -925,10 +951,10 @@ For an album, the panel also tells of each ticked copy whether the album is
 there, and of each ticked storage how its backup stands and what it costs.
 Both let you choose whether the album goes there.
 
-The panel is in eight sections: Annotations, Quality, People, Shared and
-described, File, Camera, Other EXIF fields and Place. A click on a title
-folds or opens its section, and each stays as you left it. A section with
-nothing to say is not shown.
+The panel is in nine sections: Annotations, Quality, People, Text in the
+photo, Shared and described, File, Camera, Other EXIF fields and Place. A
+click on a title folds or opens its section, and each stays as you left it.
+A section with nothing to say is not shown.
 
 ### Anamorphic lenses
 
@@ -1019,9 +1045,10 @@ shows its photos; its arrow opens it.
 
 A click on **Keywords**, in the left panel, shows them all in one cloud, in
 alphabetical order. The more photos a keyword has, the larger it is, and its
-colour is that of its branch. A click on a keyword shows its photos. Groups
-and branches stand there too: `(Furniture)` is a group, `((Object))` a
-branch.
+colour is that of its branch. Branches and groups stand there too: branches
+are in very bold letters, groups in bold ones, keywords in thin ones. A
+click on a word shows its photos, and the left panel opens at the place of
+that word in the tree.
 
 - rangée knows the place of the 11,000 words it can give, and sorts them by
   itself, without a model. The other keywords, such as names you type, are
@@ -1163,6 +1190,14 @@ a tiny red bar, the best a full green one. In between, the bar grows and
 goes from red to yellow, then to green. A bar is not a mark: in an album of
 sharp photos, the least sharp still has a red one.
 
+With the web or the bars, small squares show on the photo what was measured:
+one around each eye, and one around the mouth of the main face. Their colour
+is that of the bar: red for the most closed eyes or the smallest smile of
+the album, then yellow, and green for the best. On a group photo, the eyes
+of every face that is clear enough have their squares. On photos analysed
+before rangée drew squares, choose **Analyse**, then **What is missing**,
+once.
+
 Two more bars are told by the photo at its full size and by the camera.
 **Little grain** looks at the smooth parts of the picture. It says nothing
 when the camera was asked to add grain, as on film. **Straight** says by how
@@ -1288,15 +1323,15 @@ mistakes and more things that are not true. 1 is a good start.
 ### Asking, redoing, erasing
 
 - **Analyse**, then **What is missing**, above the photos, or the A key,
-  runs the three jobs on the selected photos, or on all those shown when
-  none is selected. Only what is missing is worked out.
+  runs the four jobs on the selected photos, or on all those shown when none
+  is selected. Only what is missing is worked out.
 - A photo not analysed yet shows five grey sparkles: a click on them
   analyses that photo. Once its quality is known they take the accent
   colour, one to five of them full.
 - A whole album waits in the queue of the Tasks panel; a few photos are
   processed at once.
 - **Analyse** is also in the menu of an album and of a photo. **All again**
-  and **Erase the results** ask which of the three jobs is meant. **All
+  and **Erase the results** ask which of the four jobs is meant. **All
   again** takes all the photos shown when none is selected; **Erase the
   results** only acts on selected photos.
 - **Erase the results** takes away what rangée worked out and keeps what
@@ -1746,15 +1781,18 @@ rangée works without a network, with these exceptions:
 - **The messages of rangée.** Once a day, a file is read on the website of
   rangée, which sees your internet address. Nothing is sent. A switch in the
   settings stops it.
+- **The photo challenge.** Once a day, a page is read on Wikimedia Commons,
+  which sees your internet address. Nothing is sent. A switch in the
+  settings stops it.
 - **Sharing**, when you ask for it.
 - **The backup**, when you ask for it: everything is encrypted before it is
   sent.
 - **Describing**, only if you set the address of Ollama to another
   computer: photos are then sent there, reduced.
 
-Faces are found by models compiled into rangée: nothing is sent anywhere
-and nothing is downloaded. No photo is ever sent to name a place or draw a
-map.
+Faces are found, and text is read, by models compiled into rangée: nothing
+is sent anywhere and nothing is downloaded. No photo is ever sent to name a
+place or draw a map.
 
 ## Settings
 
@@ -1764,9 +1802,9 @@ map.
   Dutch), applied at the next start; what to do with what other software
   wrote; what a double click does and which programs open photos; how a
   copied image is made; how long each photo of a slideshow stays; which
-  messages the bell gives, those of the website of rangée included, and
-  whether the desktop shows them too; and a button that rebuilds the index
-  of the working drive.
+  messages the bell gives, those of the website of rangée and the photo
+  challenge included, and whether the desktop shows them too; and a button
+  that rebuilds the index of the working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Sharing**: the address of Immich and its key; your Pixelfed account.

@@ -697,6 +697,11 @@ tipo:
   una copia collegata.
 - **Attività terminate**: un'attività avviata a mano è durata più di un
   minuto, ed è finita.
+- **Sfida fotografica**: i temi che Wikimedia Commons, la raccolta di foto
+  di Wikipedia, propone ogni mese. Tutti possono partecipare, con foto che
+  non ci sono ancora. Un messaggio al mese; un clic apre la pagina della
+  sfida nel browser. Un interruttore in **Impostazioni**, **Generale**, la
+  disattiva.
 - **Ricordi**: i ricordi del giorno. Un messaggio al giorno, che sostituisce
   quello del giorno prima.
 
@@ -852,10 +857,29 @@ L'indice conserva solo le parti in cui è stato trovato qualcosa.
 
 ### La Cronologia
 
-Tutte le foto dell'unità in una sola pagina, le più recenti per prime. La
-prima foto di ogni giorno porta la sua data. Le miniature vengono lette
-man mano che la pagina le raggiunge, così un'unità con decine di migliaia
-di foto si apre velocemente quanto una piccola.
+Tutte le foto dell'unità in una sola pagina, le più vecchie per prime, o le
+più recenti: lo sceglie il pulsante a destra di **Date**. La prima foto di
+ogni giorno porta la sua data. Le miniature vengono lette man mano che la
+pagina le raggiunge, così un'unità con decine di migliaia di foto si apre
+velocemente quanto una piccola.
+
+### Il righello
+
+A sinistra della Cronologia, e della pagina di un anno, di un mese o di un
+giorno, un righello mostra il tempo dalla prima foto della pagina
+all'ultima.
+
+- La data e l'ora della prima foto e dell'ultima sono sempre scritte, ai
+  suoi due estremi. La più vecchia è in alto quando le foto più vecchie
+  vengono per prime.
+- Un segno indica la data delle foto che stai guardando, e avanza quando
+  scorri. Attorno ad esso il tempo è allargato, per poter leggere i giorni e
+  le ore. Altrove è uniforme: un anno occupa tanto spazio quanto un altro,
+  con o senza foto.
+- Le barre grigio chiaro dicono quando hai scattato foto: una barra per
+  giorno, più lunga quando ci sono più foto. Nessuna barra: nessuna foto
+  quel giorno. Su una pagina di pochi giorni c'è una barra per ogni ora.
+- Fai clic su una data, o trascina lungo il righello, per andarci.
 
 ### La pagina degli album
 
@@ -905,6 +929,10 @@ della pagina.
   freccia apre un ramo o un gruppo; la sua casella seleziona tutte le parole
   chiave che ci sono sotto, e mostra un trattino quando solo alcune sono
   selezionate.
+- Quando sono più di dieci, le persone sono in gruppi di dieci al massimo,
+  in ordine alfabetico. Un gruppo porta le prime lettere della sua prima
+  persona e dell'ultima, come **BEN…CHL**. Si apre e si seleziona come un
+  gruppo di parole chiave.
 - Il titolo dice quante foto sono mostrate, come «12 di 340 foto». **Togli
   il filtro** le mostra di nuovo tutte; lo fa anche andare a un'altra pagina.
 - Una foto che valuti o etichetti con il filtro attivo resta lì finché non
@@ -981,10 +1009,11 @@ Per un album, il pannello dice anche, per ogni copia spuntata, se l'album è
 lì e, per ogni spazio online spuntato, a che punto è il suo backup e quanto
 costa. In entrambi i casi permette di scegliere se l'album va lì.
 
-Il pannello ha otto sezioni: Annotazioni, Qualità, Persone, Condivisione e
-descrizione, File, Fotocamera, Altri campi EXIF e Luogo. Un clic su un
-titolo ripiega o apre la sua sezione, e ciascuna resta come è stata
-lasciata. Una sezione che non ha nulla da dire non viene mostrata.
+Il pannello ha nove sezioni: Annotazioni, Qualità, Persone, Testo nella
+foto, Condivisione e descrizione, File, Fotocamera, Altri campi EXIF e
+Luogo. Un clic su un titolo ripiega o apre la sua sezione, e ciascuna resta
+come è stata lasciata. Una sezione che non ha nulla da dire non viene
+mostrata.
 
 ### Obiettivi anamorfici
 
@@ -1082,9 +1111,10 @@ freccia lo apre.
 
 Un clic su **Parole chiave**, nel pannello sinistro, le mostra tutte in una
 sola nuvola, in ordine alfabetico. Più foto ha una parola chiave, più è
-grande, e il suo colore è quello del suo ramo. Un clic su una parola chiave
-mostra le sue foto. Ci sono anche i gruppi e i rami: `(Arredamento)` è un
-gruppo, `((Oggetto))` un ramo.
+grande, e il suo colore è quello del suo ramo. Ci sono anche i rami e i
+gruppi: i rami in lettere molto spesse, i gruppi in grassetto, le parole
+chiave in lettere sottili. Un clic su una parola mostra le sue foto, e il
+pannello sinistro si apre al posto di quella parola nell'albero.
 
 - rangée conosce il posto delle 11.000 parole che può assegnare e le ordina
   da solo, senza modello. Le altre parole chiave, come i nomi digitati, le
@@ -1236,6 +1266,14 @@ due, la barra si allunga e passa dal rosso al giallo, poi al verde. Una
 barra non è un voto: in un album di foto nitide, la meno nitida ha comunque
 una barra rossa.
 
+Con la ragnatela o le barre, piccoli quadrati mostrano sulla foto ciò che è
+stato misurato: uno attorno a ogni occhio, e uno attorno alla bocca del
+volto principale. Il loro colore è quello della barra: rosso per gli occhi
+più chiusi o il sorriso più piccolo dell'album, poi giallo, e verde per i
+migliori. In una foto di gruppo, gli occhi di ogni volto abbastanza nitido
+hanno i loro quadrati. Per le foto analizzate prima che rangée disegnasse
+questi quadrati, scegli una volta **Analizza**, poi **Ciò che manca**.
+
 Altre due barre vengono dalla foto a grandezza reale e dalla fotocamera.
 **Poca grana** guarda le parti lisce dell'immagine. Non dice nulla quando la
 fotocamera doveva aggiungere grana, come su pellicola. **Dritta** dice di
@@ -1366,15 +1404,15 @@ sorprendenti, ma con più errori e più cose non vere. 1 è un buon inizio.
 ### Chiedere, rifare, cancellare
 
 - **Analizza**, poi **Ciò che manca**, sopra le foto, o il tasto A, avvia i
-  tre lavori sulle foto selezionate, o su tutte quelle mostrate se nessuna
-  è selezionata. Viene calcolato solo ciò che manca.
+  quattro lavori sulle foto selezionate, o su tutte quelle mostrate se
+  nessuna è selezionata. Viene calcolato solo ciò che manca.
 - Una foto non ancora analizzata mostra cinque scintille grigie: un clic su
   di esse analizza quella foto. Quando la qualità è nota prendono il colore
   d'accento, e da una a cinque sono piene.
 - Un album intero attende nella coda del pannello Attività; poche foto
   vengono elaborate subito.
 - **Analizza** è anche nel menù di un album e di una foto. **Tutto di
-  nuovo** e **Cancella i risultati** chiedono di quale dei tre lavori si
+  nuovo** e **Cancella i risultati** chiedono di quale dei quattro lavori si
   tratta. **Tutto di nuovo** prende tutte le foto mostrate quando nessuna è
   selezionata; **Cancella i risultati** agisce solo su foto selezionate.
 - **Cancella i risultati** toglie ciò che rangée ha calcolato e conserva
@@ -1852,15 +1890,19 @@ rangée funziona senza rete, con queste eccezioni:
 - **I messaggi di rangée.** Una volta al giorno viene letto un file sul sito
   di rangée, che vede l'indirizzo internet. Non viene inviato nulla. Un
   interruttore nelle impostazioni li disattiva.
+- **La sfida fotografica.** Una volta al giorno viene letta una pagina su
+  Wikimedia Commons, che vede l'indirizzo internet. Non viene inviato nulla.
+  Un interruttore nelle impostazioni la disattiva.
 - **La condivisione**, quando la si chiede.
 - **Il backup**, quando lo si chiede: tutto viene cifrato prima di essere
   inviato.
 - **La descrizione**, solo se come indirizzo di Ollama si indica un altro
   computer: le foto vengono allora inviate lì, ridotte.
 
-I volti vengono trovati da modelli compilati dentro rangée: nulla viene
-inviato da nessuna parte e nulla viene scaricato. Nessuna foto viene mai
-inviata per dare un nome a un luogo o per disegnare una mappa.
+I volti vengono trovati, e il testo viene letto, da modelli compilati dentro
+rangée: nulla viene inviato da nessuna parte e nulla viene scaricato.
+Nessuna foto viene mai inviata per dare un nome a un luogo o per disegnare
+una mappa.
 
 ## Impostazioni
 
@@ -1871,9 +1913,9 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
   avvio; che cosa fare di ciò che hanno scritto altri programmi; che cosa fa
   un doppio clic e quali programmi aprono le foto; come viene fatta
   un'immagine copiata; quanto resta ogni foto di una presentazione; quali
-  messaggi dà la campana, compresi quelli del sito di rangée, e se anche la
-  scrivania li mostra; e un pulsante che ricostruisce l'indice dell'unità di
-  lavoro.
+  messaggi dà la campana, compresi quelli del sito di rangée e la sfida
+  fotografica, e se anche la scrivania li mostra; e un pulsante che
+  ricostruisce l'indice dell'unità di lavoro.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.

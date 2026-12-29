@@ -755,12 +755,18 @@ que escribe un modelo, puede ser incorrecta.
 
 ### El panel izquierdo
 
-Muestra la unidad por carpetas, álbumes, fechas, recuerdos, lugares,
-personas, palabras clave y cámaras. Un clic en **Álbumes** abre la página de
-los álbumes, uno en **Fechas** la Cronología, uno en **Recuerdos** las
-tarjetas del día, uno en **Lugares** el mapa, y uno en **Palabras clave** la
-nube de palabras clave. Un álbum que tiene varias carpetas es un árbol: el
-álbum, y luego sus años, meses y días.
+Muestra la unidad por álbumes, fechas, recuerdos, lugares, personas,
+palabras clave y cámaras. Un clic en **Álbumes** abre la página de los
+álbumes, uno en **Fechas** la Cronología, uno en **Recuerdos** las tarjetas
+del día, uno en **Lugares** el mapa, y uno en **Palabras clave** la nube de
+palabras clave.
+
+**Álbumes** muestra los álbumes por año, el más reciente primero. Este está
+abierto al principio, los demás están plegados: la flecha los abre. Un clic
+en un año muestra todas sus fotos. Un álbum de varios años está encima de
+los años. Las fotos sin álbum están al final de su año, por día. Un álbum
+que tiene varias carpetas es un árbol: el álbum, y luego sus años, meses y
+días.
 
 ### El campo de ubicación
 

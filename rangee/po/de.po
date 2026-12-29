@@ -4904,9 +4904,6 @@ msgstr "Papierkorb leeren?"
 msgid "Empty the trash"
 msgstr "Papierkorb leeren"
 
-msgid "Folders"
-msgstr "Ordner"
-
 msgid "Ask the AI"
 msgstr "Die KI fragen"
 

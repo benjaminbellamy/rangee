@@ -4904,9 +4904,6 @@ msgstr "Svuotare il cestino?"
 msgid "Empty the trash"
 msgstr "Svuota il cestino"
 
-msgid "Folders"
-msgstr "Cartelle"
-
 msgid "Ask the AI"
 msgstr "Chiedi all'IA"
 

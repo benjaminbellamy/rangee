@@ -4904,9 +4904,6 @@ msgstr "¿Vaciar la papelera?"
 msgid "Empty the trash"
 msgstr "Vaciar la papelera"
 
-msgid "Folders"
-msgstr "Carpetas"
-
 msgid "Ask the AI"
 msgstr "Preguntar a la IA"
 

@@ -4904,9 +4904,6 @@ msgstr "Vider la corbeille ?"
 msgid "Empty the trash"
 msgstr "Vider la corbeille"
 
-msgid "Folders"
-msgstr "Dossiers"
-
 msgid "Ask the AI"
 msgstr "Demander à l’IA"
 

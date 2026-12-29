@@ -4898,9 +4898,6 @@ msgstr ""
 msgid "Empty the trash"
 msgstr ""
 
-msgid "Folders"
-msgstr ""
-
 msgid "Ask the AI"
 msgstr ""
 

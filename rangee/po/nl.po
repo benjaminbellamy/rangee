@@ -4904,9 +4904,6 @@ msgstr "Prullenbak legen?"
 msgid "Empty the trash"
 msgstr "Prullenbak legen"
 
-msgid "Folders"
-msgstr "Mappen"
-
 msgid "Ask the AI"
 msgstr "Vraag het de AI"
 

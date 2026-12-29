@@ -708,10 +708,15 @@ a model writes, it can be wrong.
 
 ### The left panel
 
-It lists the drive by folders, albums, dates, memories, places, people,
-keywords and cameras. A click on **Albums** opens the page of the albums,
-one on **Dates** the Timeline, one on **Memories** the cards of the day, one
-on **Places** the map, and one on **Keywords** the keyword cloud. An album
+It lists the drive by albums, dates, memories, places, people, keywords and
+cameras. A click on **Albums** opens the page of the albums, one on
+**Dates** the Timeline, one on **Memories** the cards of the day, one on
+**Places** the map, and one on **Keywords** the keyword cloud.
+
+**Albums** shows the albums by year, the latest year first. The latest year
+is open at first, the others are folded: the arrow opens them. A click on a
+year shows all its photos. An album over several years stands above the
+years. Photos in no album are at the end of their year, by day. An album
 that has several folders is a tree: the album, then its years, months and
 days.
 

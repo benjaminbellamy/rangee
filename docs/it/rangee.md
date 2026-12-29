@@ -754,12 +754,16 @@ può essere sbagliata.
 
 ### Il pannello sinistro
 
-Elenca l'unità per cartelle, album, date, ricordi, luoghi, persone, parole
-chiave e fotocamere. Un clic su **Album** apre la pagina degli album, uno su
-**Date** la Cronologia, uno su **Ricordi** le schede del giorno, uno su
-**Luoghi** la mappa, e uno su **Parole chiave** la nuvola di parole chiave.
-Un album che ha più cartelle è un albero: l'album, poi i suoi anni, mesi e
-giorni.
+Elenca l'unità per album, date, ricordi, luoghi, persone, parole chiave e
+fotocamere. Un clic su **Album** apre la pagina degli album, uno su **Date**
+la Cronologia, uno su **Ricordi** le schede del giorno, uno su **Luoghi** la
+mappa, e uno su **Parole chiave** la nuvola di parole chiave.
+
+**Album** mostra gli album per anno, il più recente per primo. Questo è
+aperto all'inizio, gli altri sono chiusi: la freccia li apre. Un clic su un
+anno mostra tutte le sue foto. Un album di più anni sta sopra gli anni. Le
+foto senza album sono alla fine del loro anno, per giorno. Un album che ha
+più cartelle è un albero: l'album, poi i suoi anni, mesi e giorni.
 
 ### Il campo dell'indirizzo
 

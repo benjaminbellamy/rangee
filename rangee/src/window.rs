@@ -1297,37 +1297,33 @@ fn album_branch(target: &AlbumTarget) -> Trail {
     branch
 }
 
-/// A folder of photos where it is on the drive: under its year and its
-/// month, or for an album over several months or years, where the album is.
-fn folder_branch(target: &AlbumTarget) -> Trail {
-    let (year, month) = (target.year(), target.month());
-    let year_line = (format!("{year:04}"), Place::Year(year));
-    let mut branch = match target {
-        AlbumTarget::AlbumYearDay { .. } => Vec::new(),
-        AlbumTarget::AlbumMonthDay { .. } => vec![year_line],
-        AlbumTarget::Day(_) | AlbumTarget::Album { .. } | AlbumTarget::AlbumDay { .. } => {
-            vec![
-                year_line,
-                (month_label(year, month), Place::Month(year, month)),
-            ]
-        }
+/// The albums as a tree: those over several years, then the years, the latest
+/// first, each with its albums by name and its photos in no album by day. A
+/// line that several branches share comes once, with all their photos.
+fn album_lines(albums: &[AlbumInfo]) -> Vec<Line> {
+    let year_of = |target: &AlbumTarget| match target {
+        AlbumTarget::AlbumYearDay { .. } => None,
+        _ => Some(target.year()),
     };
-    branch.extend(album_branch(target));
-    branch
-}
-
-/// The folders of photos as a tree, sorted by name at each level: a line
-/// that several branches share comes once, with all their photos.
-fn tree_lines(albums: &[AlbumInfo], branch_of: fn(&AlbumTarget) -> Trail) -> Vec<Line> {
     let mut branches: Vec<(Trail, &AlbumInfo)> = albums
         .iter()
-        .map(|album| (branch_of(&album.target), album))
+        .map(|album| {
+            let year = year_of(&album.target);
+            let mut branch: Trail = year
+                .map(|year| (format!("{year:04}"), Place::Year(year)))
+                .into_iter()
+                .collect();
+            branch.extend(album_branch(&album.target));
+            (branch, album)
+        })
         .collect();
-    branches.sort_by_cached_key(|(branch, _)| {
-        branch
-            .iter()
-            .map(|(label, _)| label.to_lowercase())
-            .collect::<Vec<_>>()
+    branches.sort_by_cached_key(|(branch, album)| {
+        let names: Vec<String> = branch.iter().map(|(name, _)| name.to_lowercase()).collect();
+        (
+            year_of(&album.target).map(std::cmp::Reverse),
+            album.target.name().is_none(),
+            names,
+        )
     });
     let mut lines: Vec<Line> = Vec::new();
     // The lines the branch being read hangs from: each with its place.
@@ -1342,8 +1338,10 @@ fn tree_lines(albums: &[AlbumInfo], branch_of: fn(&AlbumTarget) -> Trail) -> Vec
         for (label, place) in branch.into_iter().skip(shared) {
             let mut line = Line::to(label, place.clone(), open.len() as i32);
             line.photos = Some(0);
-            // A day of an album stands for the album.
-            line.album = Some(album.target.clone());
+            // A day of an album stands for the album; a year is no album.
+            if !matches!(place, Place::Year(_)) {
+                line.album = Some(album.target.clone());
+            }
             open.push((place, lines.len()));
             lines.push(line);
         }
@@ -1400,13 +1398,19 @@ fn search_line(typed: &str) -> Option<(Line, bool)> {
     })
 }
 
-/// The folders of photos under a year or a month of the tree of the
-/// folders, sorted by where they are on the drive.
+/// The folders of photos under a year or a month of the drive, sorted by
+/// where they are. An album over several months or years is above them.
 fn folders_in(albums: &[AlbumInfo], place: &Place) -> Vec<AlbumTarget> {
     let mut inside: Vec<AlbumTarget> = albums
         .iter()
         .map(|album| &album.target)
-        .filter(|target| folder_branch(target).iter().any(|(_, at)| at == place))
+        .filter(|target| match (place, target) {
+            (_, AlbumTarget::AlbumYearDay { .. }) => false,
+            (Place::Year(year), _) => target.year() == *year,
+            (_, AlbumTarget::AlbumMonthDay { .. }) => false,
+            (Place::Month(year, month), _) => (target.year(), target.month()) == (*year, *month),
+            _ => unreachable!("only a year or a month has folders under it"),
+        })
         .cloned()
         .collect();
     inside.sort_by_key(AlbumTarget::relative_path);
@@ -1465,6 +1469,7 @@ fn panel_lines(categories: Vec<(Section, String, Vec<Line>)>, folded: &[Fold]) -
         }
         // The indent of the folded line whose deeper lines are being hidden.
         let mut hidden_under: Option<i32> = None;
+        let mut latest_year_seen = false;
         let mut content = content.into_iter().peekable();
         while let Some(mut line) = content.next() {
             if hidden_under.is_some_and(|indent| line.indent > indent) {
@@ -1473,10 +1478,18 @@ fn panel_lines(categories: Vec<(Section, String, Vec<Line>)>, folded: &[Fold]) -
             hidden_under = None;
             let has_lines_under = content.peek().is_some_and(|next| next.indent > line.indent);
             if has_lines_under && let Some(place) = &line.place {
-                let fold = Fold::Under(place.clone());
+                // The latest year of the albums is open at first, the others
+                // are not.
+                let earlier_year = matches!(place, Place::Year(_))
+                    && std::mem::replace(&mut latest_year_seen, true);
+                let fold = match earlier_year {
+                    true => Fold::Opened(place.clone()),
+                    false => Fold::Under(place.clone()),
+                };
                 // Keywords are many: their branches are folded until asked
                 // for, and what is kept of them is that they are open.
-                let is_folded = folded.contains(&fold) != matches!(place, Place::KeywordGroup(..));
+                let is_folded = folded.contains(&fold)
+                    != (earlier_year || matches!(place, Place::KeywordGroup(..)));
                 if is_folded {
                     hidden_under = Some(line.indent);
                 }
@@ -20999,16 +21012,7 @@ impl Ui {
     fn fill_sidebar(&self) {
         let albums = self.albums();
         self.sidebar.root.replace(self.library_root());
-        let mut categories = vec![(
-            Section::Folders,
-            tr("Folders"),
-            tree_lines(&albums, folder_branch),
-        )];
-        categories.push((
-            Section::Albums,
-            tr("Albums"),
-            tree_lines(&albums, album_branch),
-        ));
+        let mut categories = vec![(Section::Albums, tr("Albums"), album_lines(&albums))];
 
         let (years, days) = match &self.state.borrow().library {
             Some(library) => (self.checked(library.years()), self.checked(library.days())),
@@ -21356,14 +21360,14 @@ impl Ui {
     /// What is folded in the left panel on the working drive.
     fn folded(&self) -> Vec<Fold> {
         let Some(path) = self.panel_path() else {
-            return Fold::folded_in(None);
+            return Vec::new();
         };
         match std::fs::read_to_string(&path) {
-            Ok(text) => Fold::folded_in(Some(&text)),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Fold::folded_in(None),
+            Ok(text) => Fold::folded_in(&text),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Vec::new(),
             Err(error) => {
                 self.say(&format!("{}: {error}", path.display()));
-                Fold::folded_in(None)
+                Vec::new()
             }
         }
     }
@@ -24972,26 +24976,58 @@ mod tests {
     }
 
     #[test]
-    fn an_album_is_a_tree_of_its_years_months_and_days() {
-        let lines = tree_lines(&folders_of_every_shape(), album_branch);
+    fn the_albums_are_a_tree_by_year_the_latest_first() {
+        let mut albums = folders_of_every_shape();
+        albums.push(AlbumInfo {
+            target: AlbumTarget::Album {
+                year: 2025,
+                month: 12,
+                name: "Winter".to_string(),
+            },
+            photos: 4,
+        });
+        let lines = album_lines(&albums);
         assert_eq!(
             drawn(&lines),
             [
-                "2026-06-22 (1)",
-                "Concert (2)",
-                "  2026-06-01 (1)",
-                "  2026-06-02 (1)",
                 "Family (1)",
                 "  2027 (1)",
                 "    2027-01 (1)",
                 "      2027-01-05 (1)",
-                "Party (1)",
-                "Tour (2)",
-                "  2026-08 (1)",
-                "    2026-08-12 (1)",
-                "  2026-09 (1)",
-                "    2026-09-01 (1)",
+                "2026 (6)",
+                "  Concert (2)",
+                "    2026-06-01 (1)",
+                "    2026-06-02 (1)",
+                "  Party (1)",
+                "  Tour (2)",
+                "    2026-08 (1)",
+                "      2026-08-12 (1)",
+                "    2026-09 (1)",
+                "      2026-09-01 (1)",
+                "  2026-06-22 (1)",
+                "2025 (4)",
+                "  Winter (4)",
             ]
+        );
+        // The latest year is open until folded, the others folded until
+        // opened.
+        let shown = |folded: &[Fold]| -> Vec<String> {
+            let albums = vec![(Section::Albums, "Albums".to_string(), album_lines(&albums))];
+            let lines = panel_lines(albums, folded);
+            lines
+                .into_iter()
+                .filter(|line| line.indent == 0 || line.label == "Party" || line.label == "Winter")
+                .skip(2)
+                .map(|line| line.label)
+                .collect()
+        };
+        assert_eq!(shown(&[]), ["2026", "Party", "2025"]);
+        assert_eq!(
+            shown(&[
+                Fold::Under(Place::Year(2026)),
+                Fold::Opened(Place::Year(2025))
+            ]),
+            ["2026", "2025", "Winter"]
         );
         // The album and its months show all the photos under them.
         let place = |label: &str| {
@@ -25023,36 +25059,18 @@ mod tests {
             lines
                 .iter()
                 .filter(|line| line.label != "2026-06-22")
+                .filter(|line| !matches!(line.place, Some(Place::Year(_))))
                 .all(|line| line.album.as_ref().is_some_and(|a| a.name().is_some()))
         );
+        // On a year, it goes nowhere.
+        let years = lines
+            .iter()
+            .filter(|line| matches!(line.place, Some(Place::Year(_))));
+        assert!(years.clone().count() == 2 && years.clone().all(|line| line.album.is_none()));
     }
 
     #[test]
-    fn the_folders_are_a_tree_of_what_is_where_on_the_drive() {
-        let lines = tree_lines(&folders_of_every_shape(), folder_branch);
-        assert_eq!(
-            drawn(&lines),
-            [
-                "2026 (6)",
-                "  2026-06 (4)",
-                "    2026-06-22 (1)",
-                "    Concert (2)",
-                "      2026-06-01 (1)",
-                "      2026-06-02 (1)",
-                "    Party (1)",
-                "  Tour (2)",
-                "    2026-08 (1)",
-                "      2026-08-12 (1)",
-                "    2026-09 (1)",
-                "      2026-09-01 (1)",
-                "Family (1)",
-                "  2027 (1)",
-                "    2027-01 (1)",
-                "      2027-01-05 (1)",
-            ]
-        );
-        // The page of a year or of a month shows the photos of every
-        // folder under it.
+    fn a_year_and_a_month_show_the_photos_of_the_folders_under_them() {
         let inside = |place: Place| -> Vec<String> {
             folders_in(&folders_of_every_shape(), &place)
                 .iter()

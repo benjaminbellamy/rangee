@@ -773,12 +773,18 @@ qu’écrit un modèle, elle peut être fausse.
 
 ### Le panneau de gauche
 
-Il liste le disque par dossiers, albums, dates, souvenirs, lieux, personnes,
-mots-clés et appareils. Un clic sur **Albums** ouvre la page des albums, un
-clic sur **Dates** la Chronologie, un clic sur **Souvenirs** les cartes du
-jour, un clic sur **Lieux** la carte, et un clic sur **Mots-clés** le nuage
-de mots-clés. Un album qui a plusieurs dossiers est un arbre : l’album, puis
-ses années, ses mois et ses jours.
+Il liste le disque par albums, dates, souvenirs, lieux, personnes, mots-clés
+et appareils. Un clic sur **Albums** ouvre la page des albums, un clic sur
+**Dates** la Chronologie, un clic sur **Souvenirs** les cartes du jour, un
+clic sur **Lieux** la carte, et un clic sur **Mots-clés** le nuage de
+mots-clés.
+
+**Albums** montre les albums par année, la plus récente en premier. Celle-ci
+est ouverte au départ, les autres sont repliées : la flèche les ouvre. Un
+clic sur une année montre toutes ses photos. Un album sur plusieurs années
+est au-dessus des années. Les photos sans album sont à la fin de leur année,
+par jour. Un album qui a plusieurs dossiers est un arbre : l’album, puis ses
+années, ses mois et ses jours.
 
 ### Le champ d’emplacement
 

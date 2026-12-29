@@ -763,12 +763,17 @@ zijn.
 
 ### Het linkerpaneel
 
-Het toont de schijf per map, album, datum, terugblik, plaats, persoon,
-trefwoord en camera. Een klik op **Albums** opent de pagina van de albums,
-een op **Datums** de Tijdlijn, een op **Terugblikken** de kaarten van
-vandaag, een op **Plaatsen** de landkaart, en een op **Trefwoorden** de
-trefwoordenwolk. Een album met meerdere mappen is een boom: het album, dan
-de jaren, maanden en dagen ervan.
+Het toont de schijf per album, datum, terugblik, plaats, persoon, trefwoord
+en camera. Een klik op **Albums** opent de pagina van de albums, een op
+**Datums** de Tijdlijn, een op **Terugblikken** de kaarten van vandaag, een
+op **Plaatsen** de landkaart, en een op **Trefwoorden** de trefwoordenwolk.
+
+**Albums** toont de albums per jaar, het nieuwste eerst. Dat staat eerst
+open, de andere zijn ingeklapt: de pijl opent ze. Een klik op een jaar toont
+al zijn foto’s. Een album over meerdere jaren staat boven de jaren. Foto’s
+zonder album staan aan het einde van hun jaar, per dag. Een album met
+meerdere mappen is een boom: het album, dan de jaren, maanden en dagen
+ervan.
 
 ### Het locatieveld
 

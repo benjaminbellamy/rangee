@@ -97,7 +97,6 @@ impl Place {
 /// The categories of the left panel, each of which can be folded away.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
-    Folders,
     Albums,
     Dates,
     Memories,
@@ -108,8 +107,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 8] = [
-        Section::Folders,
+    const ALL: [Section; 7] = [
         Section::Albums,
         Section::Dates,
         Section::Memories,
@@ -122,7 +120,6 @@ impl Section {
     /// The icon beside the name of the category.
     pub fn icon(self) -> &'static str {
         match self {
-            Section::Folders => "folder-symbolic",
             Section::Albums => "folder-pictures-symbolic",
             Section::Dates => "x-office-calendar-symbolic",
             Section::Memories => "rangee-memories-symbolic",
@@ -135,7 +132,6 @@ impl Section {
 
     fn key(self) -> &'static str {
         match self {
-            Section::Folders => "folders",
             Section::Albums => "albums",
             Section::Dates => "dates",
             Section::Memories => "memories",
@@ -147,6 +143,9 @@ impl Section {
     }
 }
 
+/// What comes before the place of a [`Fold::Opened`] in the file.
+const OPENED: &str = "open ";
+
 /// What a click folds away in the left panel: a whole category, or the
 /// lines under one of its lines (the months of a year, the cities of a
 /// country).
@@ -154,6 +153,9 @@ impl Section {
 pub enum Fold {
     Category(Section),
     Under(Place),
+    /// The lines under one that is folded at first: kept while they are
+    /// shown.
+    Opened(Place),
 }
 
 impl Fold {
@@ -161,6 +163,7 @@ impl Fold {
         match self {
             Fold::Category(section) => section.key().to_string(),
             Fold::Under(place) => place.to_line(),
+            Fold::Opened(place) => format!("{OPENED}{}", place.to_line()),
         }
     }
 
@@ -169,7 +172,10 @@ impl Fold {
             .into_iter()
             .find(|section| section.key() == key)
             .map(Fold::Category)
-            .or_else(|| Place::from_line(key).map(Fold::Under))
+            .or_else(|| match key.strip_prefix(OPENED) {
+                Some(line) => Place::from_line(line).map(Fold::Opened),
+                None => Place::from_line(key).map(Fold::Under),
+            })
     }
 
     /// What is folded as the drive keeps it: one per line.
@@ -180,13 +186,9 @@ impl Fold {
             .collect()
     }
 
-    /// What a drive keeps folded; `None` for a drive that keeps nothing
-    /// yet, where the folders are folded and the rest is not.
-    pub fn folded_in(text: Option<&str>) -> Vec<Fold> {
-        match text {
-            Some(text) => text.lines().filter_map(Fold::from_key).collect(),
-            None => vec![Fold::Category(Section::Folders)],
-        }
+    /// What a drive keeps folded.
+    pub fn folded_in(text: &str) -> Vec<Fold> {
+        text.lines().filter_map(Fold::from_key).collect()
     }
 }
 
@@ -592,13 +594,12 @@ mod tests {
     }
 
     #[test]
-    fn folded_categories_survive_their_file_and_folders_start_folded() {
-        assert_eq!(Fold::folded_in(None), [Fold::Category(Section::Folders)]);
-        // Nothing folded is kept as an empty file, not as no file.
-        assert_eq!(Fold::folded_in(Some(&Fold::to_text(&[]))), []);
+    fn folded_categories_survive_their_file() {
+        assert_eq!(Fold::folded_in(&Fold::to_text(&[])), []);
         let folded = [
             Fold::Category(Section::Albums),
             Fold::Under(Place::Year(2026)),
+            Fold::Opened(Place::Year(2025)),
             Fold::Under(Place::TakenAt {
                 country: "Costa Rica".to_string(),
                 city: Some("San José".to_string()),
@@ -606,9 +607,10 @@ mod tests {
             }),
             Fold::Category(Section::Places),
         ];
-        assert_eq!(Fold::folded_in(Some(&Fold::to_text(&folded))), folded);
+        assert_eq!(Fold::folded_in(&Fold::to_text(&folded)), folded);
         assert_eq!(
-            Fold::folded_in(Some("nonsense\ndates\n")),
+            // The folders had a heading of their own once.
+            Fold::folded_in("nonsense\nfolders\ndates\n"),
             [Fold::Category(Section::Dates)]
         );
     }

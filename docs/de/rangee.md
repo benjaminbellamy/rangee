@@ -784,12 +784,18 @@ alles, was ein Modell schreibt, kann sie falsch sein.
 
 ### Die linke Seitenleiste
 
-Sie führt das Laufwerk nach Ordnern, Alben, Datum, Rückblicken, Orten,
-Personen, Stichwörtern und Kameras auf. Ein Klick auf **Alben** öffnet die
-Seite der Alben, einer auf **Datum** die Zeitleiste, einer auf
-**Rückblicke** die Karten des Tages, einer auf **Orte** die Karte und einer
-auf **Stichwörter** die Stichwortwolke. Ein Album mit mehreren Ordnern ist
-ein Baum: das Album, dann seine Jahre, Monate und Tage.
+Sie führt das Laufwerk nach Alben, Datum, Rückblicken, Orten, Personen,
+Stichwörtern und Kameras auf. Ein Klick auf **Alben** öffnet die Seite der
+Alben, einer auf **Datum** die Zeitleiste, einer auf **Rückblicke** die
+Karten des Tages, einer auf **Orte** die Karte und einer auf **Stichwörter**
+die Stichwortwolke.
+
+**Alben** zeigt die Alben nach Jahr, das neueste zuerst. Dieses ist anfangs
+offen, die anderen sind zugeklappt: Der Pfeil öffnet sie. Ein Klick auf ein
+Jahr zeigt alle seine Fotos. Ein Album über mehrere Jahre steht über den
+Jahren. Fotos ohne Album stehen am Ende ihres Jahres, nach Tag. Ein Album
+mit mehreren Ordnern ist ein Baum: das Album, dann seine Jahre, Monate und
+Tage.
 
 ### Das Adressfeld
 

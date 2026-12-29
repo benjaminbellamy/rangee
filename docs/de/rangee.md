@@ -1356,6 +1356,10 @@ Foto muss auf alle passen.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `date:2024`, `date:2024-07`, `date:2024-07-14`, oder von einem zum
+  anderen: `date:2023-2024`, `date:2024-06..2024-08`.
+- `place:Paris`: das Land, die Stadt oder das Viertel, oder ein Teil des
+  Namens.
 - `kind:video` nur für Videos, `kind:photo` für alles andere.
 - Einfache Wörter finden die Fotos, die das Wort als Stichwort haben oder in
   ihrem Titel, ihrer Bildunterschrift oder im Namen einer gezeigten Person

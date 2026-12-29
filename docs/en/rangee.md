@@ -1223,6 +1223,9 @@ match them all.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `date:2024`, `date:2024-07`, `date:2024-07-14`, or from one to another:
+  `date:2023-2024`, `date:2024-06..2024-08`.
+- `place:Paris`: the country, the city or the district, or part of its name.
 - `kind:video` for videos only, `kind:photo` for everything else.
 - Plain words find the photos that have the word as a keyword, or inside
   their title, their caption or the name of someone they show. Quotes keep

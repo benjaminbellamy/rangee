@@ -1305,6 +1305,9 @@ una foto deve corrispondere a tutti.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `date:2024`, `date:2024-07`, `date:2024-07-14`, o dall'una all'altra:
+  `date:2023-2024`, `date:2024-06..2024-08`.
+- `place:Paris`: il paese, la città o il quartiere, o una parte del nome.
 - `kind:video` per i soli video, `kind:photo` per tutto il resto.
 - Le parole semplici trovano le foto che hanno la parola come parola chiave,
   o nel titolo, nella didascalia o nel nome di una persona che vi compare.

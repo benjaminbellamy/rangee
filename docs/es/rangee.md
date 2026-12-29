@@ -1309,6 +1309,9 @@ foto debe cumplirlos todos.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `date:2024`, `date:2024-07`, `date:2024-07-14`, o de una a otra:
+  `date:2023-2024`, `date:2024-06..2024-08`.
+- `place:Paris`: el país, la ciudad o el barrio, o parte de su nombre.
 - `kind:video` para ver solo los vídeos, `kind:photo` para todo lo demás.
 - Las palabras sueltas encuentran las fotos que tienen esa palabra como
   palabra clave, o dentro de su título, de su pie de foto o del nombre de

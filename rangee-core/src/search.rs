@@ -1,6 +1,6 @@
 //! What is typed to find photos by what is said of them: stars, colour
-//! label, people, words of their keywords, title or caption, what took
-//! them, and whether they are photos or videos.
+//! label, people, words of their keywords, title or caption, when, where and
+//! with what they were taken, and whether they are photos or videos.
 
 use crate::xmp::{Label, MOST_STARS};
 use crate::{Error, Result, keyword_list};
@@ -41,6 +41,12 @@ pub enum Term {
     Flash(bool),
     /// `kind:video` for videos only, `kind:photo` for all but videos.
     Video(bool),
+    /// `date:2024`, `date:2024-07`, `date:2024-07-14`, or from one to the
+    /// other, both included: `date:2023-2024`, `date:2024-06..2024-08`.
+    Taken(String, String),
+    /// `place:Paris`: part of the name of the country, the city or the
+    /// district the photo was taken in, in any language it is known in.
+    Place(String),
 }
 
 /// A number a camera writes of how a photo was taken.
@@ -90,6 +96,30 @@ fn range(value: &str) -> Option<(f64, f64)> {
         }
         None => number(value).map(|only| (only, only)),
     }
+}
+
+/// A year, a month or a day, as written in `date:`.
+fn is_date(text: &str) -> bool {
+    let whole = match text.len() {
+        4 => format!("{text}-01-01"),
+        7 => format!("{text}-01"),
+        10 => text.to_string(),
+        _ => return false,
+    };
+    text.bytes()
+        .all(|byte| byte.is_ascii_digit() || byte == b'-')
+        && chrono::NaiveDate::parse_from_str(&whole, "%Y-%m-%d").is_ok()
+}
+
+/// From which date to which photos are looked for.
+fn dates(value: &str) -> Option<(String, String)> {
+    let (from, to) = match (value.split_once(".."), value.split_once('-')) {
+        (Some(both), _) => both,
+        // Two years; what else has a hyphen is one date.
+        (None, Some((from, to))) if from.len() == 4 && to.len() == 4 => (from, to),
+        _ => (value, value),
+    };
+    (is_date(from) && is_date(to) && from <= to).then(|| (from.to_string(), to.to_string()))
 }
 
 /// What a photo must match: every term.
@@ -200,6 +230,15 @@ fn term(word: &str) -> Result<Term> {
             "no" => Ok(Term::Flash(false)),
             _ => Err(bad(word, "the flash is yes or no")),
         },
+        "date" => dates(value)
+            .map(|(from, to)| Term::Taken(from, to))
+            .ok_or_else(|| {
+                bad(
+                    word,
+                    "a date is a year, a month or a day, as in date:2024, date:2024-07, date:2024-07-14, date:2023-2024 or date:2024-06..2024-08",
+                )
+            }),
+        "place" if !value.trim().is_empty() => Ok(Term::Place(value.trim().to_string())),
         "kind" => match value.to_ascii_lowercase().as_str() {
             "video" => Ok(Term::Video(true)),
             "photo" => Ok(Term::Video(false)),
@@ -283,6 +322,29 @@ mod tests {
     }
 
     #[test]
+    fn a_date_is_a_year_a_month_a_day_or_from_one_to_another() {
+        let from_to = |from: &str, to: &str| Term::Taken(from.to_string(), to.to_string());
+        assert_eq!(
+            Search::parse(
+                "date:2024 date:2024-07 Date:2024-07-14 date:2023-2024 date:2024-06..2024-08 \
+                 place:Paris place:\"New York\" place:"
+            )
+            .unwrap()
+            .terms,
+            [
+                from_to("2024", "2024"),
+                from_to("2024-07", "2024-07"),
+                from_to("2024-07-14", "2024-07-14"),
+                from_to("2023", "2024"),
+                from_to("2024-06", "2024-08"),
+                Term::Place("Paris".to_string()),
+                Term::Place("New York".to_string()),
+                Term::Word("place:".to_string()),
+            ]
+        );
+    }
+
+    #[test]
     fn quotes_keep_several_words_together() {
         assert_eq!(
             Search::parse("  \"jardin des plantes\"  12:30 ")
@@ -308,6 +370,11 @@ mod tests {
             "focal:",
             "exposure:1/",
             "flash:maybe",
+            "date:",
+            "date:summer",
+            "date:2024-13",
+            "date:2024-02-30",
+            "date:2024-2023",
             "\"open",
             "  ",
         ] {

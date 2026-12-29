@@ -4374,6 +4374,58 @@ fn keywords_are_found_in_english_and_in_the_language_of_the_user() {
 }
 
 #[test]
+fn photos_are_found_by_when_and_where_they_were_taken() {
+    let dir = tempfile::tempdir().unwrap();
+    let (paris, lyon) = ((48.8822, 2.3372), (45.7705, 4.8556));
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            (
+                "DSCF0001.JPG",
+                jpeg_at("2024:07:14 10:00:00", paris.0, paris.1, b"1"),
+            ),
+            (
+                "DSCF0002.JPG",
+                jpeg_at("2024:12:31 23:59:59", lyon.0, lyon.1, b"2"),
+            ),
+            ("DSCF0003.JPG", jpeg("2025:01:01 00:00:00", b"3")),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    import_sorted_card(&mut library, &card_root, None);
+    for (position, language, city) in [(paris, "fr", "Paris"), (paris, "it", "Parigi")] {
+        library
+            .remember_place(
+                PlaceKey::of(position),
+                language,
+                &named("France", city, "Pigalle"),
+            )
+            .unwrap();
+    }
+    let found = |text: &str| -> Vec<String> {
+        library
+            .photos_matching(&rangee_core::search::Search::parse(text).unwrap())
+            .unwrap()
+            .into_iter()
+            .map(|photo| photo.stem)
+            .collect()
+    };
+    assert_eq!(found("date:2024"), ["DSCF0001", "DSCF0002"]);
+    assert_eq!(found("date:2024-07"), ["DSCF0001"]);
+    assert_eq!(found("date:2024-12-31"), ["DSCF0002"]);
+    assert_eq!(found("date:2024-12-31..2025-01"), ["DSCF0002", "DSCF0003"]);
+    assert_eq!(found("date:2024-2025").len(), 3);
+    assert!(found("date:2023").is_empty());
+    // In any language, by the city, the country or the district.
+    for place in ["paris", "Parigi", "france", "pigalle"] {
+        assert_eq!(found(&format!("place:{place}")), ["DSCF0001"], "{place}");
+    }
+    // Lyon was never named: nothing is said of it.
+    assert!(found("place:Lyon").is_empty());
+    assert!(found("place:Paris date:2025").is_empty());
+}
+
+#[test]
 fn photos_are_found_by_their_stars_label_and_words() {
     let dir = tempfile::tempdir().unwrap();
     // The first photo has 4 stars, a green label, a title, a caption and

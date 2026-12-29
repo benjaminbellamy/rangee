@@ -1544,6 +1544,27 @@ impl Library {
                     conditions.push(taken(&format!("h.flash = ?{at}")));
                     values.push(Box::new(*fired));
                 }
+                Term::Taken(from, to) => {
+                    // Each as long as it was typed: a year holds its days.
+                    conditions.push(format!(
+                        "substr(f.taken_at, 1, length(?{at})) >= ?{at}
+                         AND substr(f.taken_at, 1, length(?{to})) <= ?{to}",
+                        to = at + 1
+                    ));
+                    values.push(Box::new(from.clone()));
+                    values.push(Box::new(to.clone()));
+                }
+                Term::Place(part) => {
+                    conditions.push(format!(
+                        "EXISTS (SELECT 1 FROM places p
+                                 WHERE p.latitude = f.place_latitude
+                                   AND p.longitude = f.place_longitude
+                                   AND (instr(lower(p.country), lower(?{at})) > 0
+                                        OR instr(lower(p.city), lower(?{at})) > 0
+                                        OR instr(lower(p.district), lower(?{at})) > 0))"
+                    ));
+                    values.push(Box::new(part.clone()));
+                }
                 Term::Video(wanted) => {
                     let film = crate::film::FILM_EXTENSIONS
                         .map(|extension| format!("lower(v.name) LIKE '%.{extension}'"))

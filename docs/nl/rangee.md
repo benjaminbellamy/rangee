@@ -1324,6 +1324,9 @@ moet aan alle termen voldoen.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
 - `iso:400`, `iso:3200+`, `iso:100-400`.
 - `focal:23-35`, `aperture:2.8`, `exposure:1/250`, `flash:yes`.
+- `date:2024`, `date:2024-07`, `date:2024-07-14`, of van de ene tot de
+  andere: `date:2023-2024`, `date:2024-06..2024-08`.
+- `place:Paris`: het land, de stad of de wijk, of een deel van de naam.
 - `kind:video` voor alleen video’s, `kind:photo` voor al het andere.
 - Gewone woorden vinden de foto’s die het woord als trefwoord hebben, of in
   hun titel, hun bijschrift of de naam van iemand die erop staat.

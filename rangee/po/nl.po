@@ -1403,6 +1403,9 @@ msgstr "Ook de raw-bestanden verzenden, gestapeld onder de afbeelding"
 msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr "Elk raw-bestand wordt verzonden met zijn afbeelding, die de getoonde blijft"
 
+msgid "Written in the JPEG files that are sent. The other files are sent as they are."
+msgstr "Wordt in de verstuurde JPEG-bestanden geschreven. De andere bestanden worden ongewijzigd verstuurd."
+
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich heeft zijn albums niet genoemd: {}"
 
@@ -1802,8 +1805,8 @@ msgstr "De waarschuwing is te lang: uw server neemt {} tekens."
 msgid "Your server does not take what is written for {photo} under “{}”."
 msgstr "Uw server neemt niet aan wat voor {photo} onder ‘{}’ staat."
 
-msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when, nor who."
-msgstr "Eén bericht, met een kopie van elke foto. Alleen wat u hier ziet wordt verstuurd: de kopieën zelf zeggen niet waar, wanneer of wie."
+msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you choose a licence."
+msgstr "Eén bericht, met een kopie van elke foto. Alleen wat u hier ziet wordt verstuurd: de kopieën zelf zeggen niet waar of wanneer. Ze noemen u alleen als u een licentie kiest."
 
 msgid "The text of the post"
 msgstr "De tekst van het bericht"
@@ -1918,6 +1921,9 @@ msgstr "Wie het kan zien"
 
 msgid "Who can quote it"
 msgstr "Wie het kan citeren"
+
+msgid "Written in the copies, and at the end of the text, as servers may take it out of the copies."
+msgstr "Wordt in de kopieën en aan het einde van de tekst geschreven, omdat servers het uit de kopieën kunnen halen."
 
 msgid "description for blind people"
 msgstr "beschrijving voor blinde mensen"
@@ -2275,6 +2281,54 @@ msgstr "Sluiten"
 
 msgid "Make it the working drive"
 msgstr "Er de werkschijf van maken"
+
+msgid "All rights reserved"
+msgstr "Alle rechten voorbehouden"
+
+msgid "rangée writes neither a licence nor your name in the shared photos."
+msgstr "rangée schrijft geen licentie en ook uw naam niet in de gedeelde foto’s."
+
+msgid "Nobody may reuse the photos without asking you."
+msgstr "Niemand mag de foto’s hergebruiken zonder het u te vragen."
+
+msgid "Everyone may reuse the photos in any way, without naming you."
+msgstr "Iedereen mag de foto’s op elke manier hergebruiken, zonder u te noemen."
+
+msgid "Everyone may reuse the photos if they name you."
+msgstr "Iedereen mag de foto’s hergebruiken als u wordt genoemd."
+
+msgid "Everyone may reuse the photos if they name you, and share what they make of them under the same licence."
+msgstr "Iedereen mag de foto’s hergebruiken als u wordt genoemd en het resultaat onder dezelfde licentie wordt gedeeld."
+
+msgid "Everyone may reuse the photos if they name you, but not to make money."
+msgstr "Iedereen mag de foto’s hergebruiken als u wordt genoemd, maar niet om er geld mee te verdienen."
+
+msgid "Everyone may reuse the photos if they name you, but not to make money, and share what they make of them under the same licence."
+msgstr "Iedereen mag de foto’s hergebruiken als u wordt genoemd en het resultaat onder dezelfde licentie wordt gedeeld, maar niet om er geld mee te verdienen."
+
+msgid "Everyone may reuse the photos if they name you, but not change them."
+msgstr "Iedereen mag de foto’s hergebruiken als u wordt genoemd, maar niet wijzigen."
+
+msgid "Everyone may reuse the photos if they name you, but neither change them nor make money with them."
+msgstr "Iedereen mag de foto’s hergebruiken als u wordt genoemd, maar ze niet wijzigen en er geen geld mee verdienen."
+
+msgid "You cannot take this licence back for the copies already shared."
+msgstr "U kunt deze licentie niet intrekken voor kopieën die al gedeeld zijn."
+
+msgid "No licence"
+msgstr "Geen licentie"
+
+msgid "What others may do with the photos you share"
+msgstr "Wat anderen mogen doen met de foto’s die u deelt"
+
+msgid "The name the shared photos give as their author"
+msgstr "De naam die de gedeelde foto’s als maker vermelden"
+
+msgid "Your name"
+msgstr "Uw naam"
+
+msgid "Type your name: the licence needs it."
+msgstr "Typ uw naam: de licentie heeft die nodig."
 
 msgid "Click or drag to go to a date"
 msgstr "Klik of sleep om naar een datum te gaan"
@@ -3227,6 +3281,9 @@ msgstr "Uit, omdat het LLM geen teksten mag schrijven."
 msgid "Change it in the AI settings"
 msgstr "Wijzigen in de AI-instellingen"
 
+msgid "Licence proposed for your photos"
+msgstr "Voorgestelde licentie voor uw foto’s"
+
 msgid "on"
 msgstr "op"
 
@@ -4004,9 +4061,6 @@ msgstr "Waar uw foto’s heen gaan"
 msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
 msgstr "De testsite werkt zoals Wikimedia Commons en is er alleen om te proberen. Deel er eerst een foto, bekijk de pagina ervan en kies dan Wikimedia Commons. Uw account is op beide hetzelfde."
 
-msgid "Licence proposed for your photos"
-msgstr "Voorgestelde licentie voor uw foto’s"
-
 msgid "Whether this box starts ticked when you import to a new album"
 msgstr "Of dit vakje al is aangevinkt wanneer u in een nieuw album importeert"
 
@@ -4045,6 +4099,9 @@ msgstr "Taal van uw berichten"
 
 msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
 msgstr "Als het niet de taal van uw bijschriften is, vertaalt een model ze voor het bericht. Het schrijft ook de tekst van het bericht, uit de bijschriften en de naam van het album. Het model kiest u onder AI. U leest en verbetert de teksten voor ze worden verstuurd. Uw foto’s houden hun bijschriften."
+
+msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
+msgstr "Die staat bij de licentie in de gedeelde kopieën. Uw foto’s op de schijf worden nooit gewijzigd."
 
 msgid "Other places"
 msgstr "Andere plekken"

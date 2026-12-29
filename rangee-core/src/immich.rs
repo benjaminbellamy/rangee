@@ -2,7 +2,7 @@
 //! themselves, through the interface its versions 3.4.3 and 4.0.0
 //! describe: an address, and a key the user makes in their account there.
 
-use std::fs::File;
+use std::fs::{self, File};
 use std::io::Read;
 use std::path::Path;
 use std::time::Duration;
@@ -15,6 +15,7 @@ use crate::hash::{CHUNK_SIZE, to_hex};
 use crate::lens_ratio;
 use crate::names::split_extension;
 use crate::publish::{Destination, NotPublished, Outgoing, OutgoingFile, Sent, Service};
+use crate::rights::Rights;
 use crate::xmp::{Annotations, DC, RDF, XMP, escaped, packet};
 use crate::{Error, Result};
 
@@ -50,6 +51,16 @@ pub struct Immich {
     agent: ureq::Agent,
     address: String,
     key: String,
+    rights: Option<Rights>,
+}
+
+/// Told by its first bytes: raw files are not read whole for it.
+fn is_jpeg(file: &Path) -> Result<bool> {
+    let mut first = Vec::new();
+    File::open(file)
+        .and_then(|file| file.take(2).read_to_end(&mut first))
+        .map_err(Error::io(file))?;
+    Ok(first == [0xFF, 0xD8])
 }
 
 fn failed(error: ureq::Error) -> Error {
@@ -169,7 +180,30 @@ impl Immich {
                 .into(),
             address: tidy(address),
             key: key.trim().to_string(),
+            rights: None,
         }
+    }
+
+    /// Has the JPEG files sent say this of their author. The others are sent
+    /// as they are.
+    pub fn signed(self, rights: Option<Rights>) -> Immich {
+        Immich { rights, ..self }
+    }
+
+    /// What is sent in place of a file, when it is not the file itself.
+    fn copy_of(&self, file: &Path) -> Result<Option<Vec<u8>>> {
+        // Immich knows nothing of lenses that squeeze: it is given a copy
+        // that shows as it should.
+        let copy = lens_ratio::copy_put_right(file)?;
+        let Some(rights) = &self.rights else {
+            return Ok(copy);
+        };
+        let jpeg = match copy {
+            Some(copy) => copy,
+            None if is_jpeg(file)? => fs::read(file).map_err(Error::io(file))?,
+            None => return Ok(None),
+        };
+        Ok(Some(rights.written_in(&jpeg).unwrap_or(jpeg)))
     }
 
     /// The status and what the server answered; an answer that is not
@@ -318,9 +352,7 @@ impl Immich {
     /// Sends a file of a photo, unless the server holds it or does not
     /// take its format.
     fn take(&self, file: &OutgoingFile, sidecar: Option<&str>) -> Result<Taken> {
-        // Immich knows nothing of lenses that squeeze: it is given a copy
-        // that shows as it should.
-        let copy = lens_ratio::copy_put_right(&file.path)?;
+        let copy = self.copy_of(&file.path)?;
         let (checksum, name) = match &copy {
             Some(copy) => (
                 to_hex(&Sha1::digest(copy)),

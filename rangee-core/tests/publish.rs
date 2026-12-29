@@ -15,6 +15,7 @@ use rangee_core::folder_db::FolderDb;
 use rangee_core::immich::{Held, HeldAlbum, Immich};
 use rangee_core::library_db::Library;
 use rangee_core::publish::{Destination, Files, NotPublished, Published, Service, publish};
+use rangee_core::rights::{Licence, Rights};
 use serde_json::{Value, json};
 
 const AUGUST: &str = "2026:08:12 20:22:40";
@@ -496,6 +497,48 @@ fn a_refused_key_stops_everything_and_a_stop_is_no_error() {
         .published()
         .unwrap();
     assert_eq!(recorded.len(), 1);
+}
+
+#[test]
+fn a_licence_is_written_in_the_jpeg_sent_and_not_in_the_raw_file_nor_on_the_drive() {
+    let dir = tempfile::tempdir().unwrap();
+    let (library, album) = album_of_two(dir.path());
+    let before = std::fs::read(album.join("DSCF0001.JPG")).unwrap();
+    let (address, server) = stand_in();
+    let signed = Immich::new(&address, KEY).signed(Some(Rights {
+        author: "Ada".to_string(),
+        licence: Licence::ByNc,
+    }));
+    let send = || {
+        let never = AtomicBool::new(false);
+        let wanted = photos(&["DSCF0001"]);
+        let files = Files::WithRaw;
+        let report = publish(
+            library.root(),
+            &wanted,
+            &signed,
+            files,
+            None,
+            &never,
+            &mut |_| {},
+        );
+        let report = report.unwrap();
+        (report.new, report.already)
+    };
+    assert_eq!(send(), (1, 0));
+    // The same again: Immich holds it.
+    assert_eq!(send(), (0, 1));
+
+    let server = server.lock().unwrap();
+    let uploads = server
+        .asked
+        .iter()
+        .filter(|(request, ..)| request == "POST /api/assets");
+    let named: Vec<bool> = uploads
+        .map(|(.., body)| holds(body, "© Ada, CC BY-NC 4.0"))
+        .collect();
+    assert_eq!(named, [true, false]);
+    assert_eq!(std::fs::read(album.join("DSCF0001.JPG")).unwrap(), before);
 }
 
 /// Sends the first photo of the album of [`album_of_two`].

@@ -8,6 +8,7 @@ use crate::slideshow;
 use rangee_core::commons::Licence;
 use rangee_core::memories;
 use rangee_core::photo_challenge;
+use rangee_core::rights;
 use std::path::{Path, PathBuf};
 
 use gtk::glib;
@@ -74,6 +75,7 @@ const COMMONS_LICENCE: &str = "commons-licence";
 const COMMONS_AT_IMPORT: &str = "commons-at-import";
 const COMMONS_LANGUAGES: &str = "commons-languages";
 const COMMONS_AUTHOR: &str = "commons-author";
+const AUTHOR: &str = "author";
 const WIKIPORTRAITS: &str = "wikiportraits";
 const PIXELFED_ADDRESS: &str = "pixelfed-address";
 const PIXELFED_ACCOUNT: &str = "pixelfed-account";
@@ -546,6 +548,11 @@ impl Scripts {
             Scripts::Programs => "scripts-programs",
         }
     }
+}
+
+/// Where the licence proposed on a service is kept.
+fn licence_key(service: &str) -> String {
+    format!("licence-{service}")
 }
 
 impl Settings {
@@ -1210,13 +1217,42 @@ impl Settings {
         self.save()
     }
 
-    /// The author named on Commons, as last typed; empty at first.
+    /// The author named on Commons, as last typed there; at first the one
+    /// the other shared photos name.
     pub fn commons_author(&self) -> String {
-        text_or(self.file.string(GROUP, COMMONS_AUTHOR).ok().as_deref(), "")
+        let typed = self.file.string(GROUP, COMMONS_AUTHOR).ok();
+        text_or(typed.as_deref(), &self.author())
     }
 
     pub fn set_commons_author(&self, author: &str) -> Result<(), glib::Error> {
         self.file.set_string(GROUP, COMMONS_AUTHOR, author);
+        self.save()
+    }
+
+    /// The name the shared photos give as their author; empty at first.
+    pub fn author(&self) -> String {
+        text_or(self.file.string(GROUP, AUTHOR).ok().as_deref(), "")
+    }
+
+    pub fn set_author(&self, author: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, AUTHOR, author);
+        self.save()
+    }
+
+    /// The licence proposed for the photos shared on this service; none at
+    /// first.
+    pub fn licence_on(&self, service: &str) -> Option<rights::Licence> {
+        let code = self.file.string(GROUP, &licence_key(service)).ok()?;
+        rights::Licence::parse(&code)
+    }
+
+    pub fn set_licence_on(
+        &self,
+        service: &str,
+        licence: Option<rights::Licence>,
+    ) -> Result<(), glib::Error> {
+        let code = licence.map_or("none", rights::Licence::code);
+        self.file.set_string(GROUP, &licence_key(service), code);
         self.save()
     }
 

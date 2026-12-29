@@ -10,6 +10,7 @@ use rangee_core::publish::Destination;
 
 use crate::message::{Message, post};
 use crate::move_window::arrows_choose;
+use crate::rights;
 
 /// One line of the list.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -101,13 +102,15 @@ pub struct ImmichWindow {
 
 impl ImmichWindow {
     /// Asks how to share these photos, each by its album and its name: the
-    /// album `proposed`, and whether raw files go too, `with_raw` at first.
+    /// album `proposed`, whether raw files go too, `with_raw` at first, and
+    /// what the photos say of their author.
     pub fn open(
         parent: &impl IsA<gtk::Widget>,
         sender: &async_channel::Sender<Message>,
         photos: Vec<(String, String)>,
         proposed: String,
         with_raw: bool,
+        rights: rights::Fields,
     ) -> Rc<ImmichWindow> {
         let title = ngettext(
             "Share {} photo on Immich",
@@ -147,6 +150,16 @@ impl ImmichWindow {
         fields.append(&scroller);
         fields.append(&note);
         fields.append(&raw);
+        fields.append(&rights.root);
+        rights.licence_note(&tr(
+            "Written in the JPEG files that are sent. The other files are sent as they are.",
+        ));
+        let rights = Rc::new(rights);
+        let why_not = gtk::Label::new(None);
+        why_not.set_xalign(0.0);
+        why_not.set_wrap(true);
+        why_not.add_css_class("error");
+        fields.append(&why_not);
         dialog.set_extra_child(Some(&fields));
         dialog.set_focus(Some(&entry));
         dialog.add_response("cancel", &tr("Cancel"));
@@ -154,6 +167,17 @@ impl ImmichWindow {
         dialog.set_response_appearance("publish", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("publish"));
         dialog.set_close_response("cancel");
+        let (asking, told) = (dialog.downgrade(), Rc::downgrade(&rights));
+        let look = move || {
+            if let Some((dialog, rights)) = asking.upgrade().zip(told.upgrade()) {
+                let why = rights.why_not();
+                dialog.set_response_enabled("publish", why.is_none());
+                why_not.set_visible(why.is_some());
+                why_not.set_text(&why.unwrap_or_default());
+            }
+        };
+        look();
+        rights.connect_changed(look);
 
         let window = Rc::new(ImmichWindow {
             entry,
@@ -201,6 +225,7 @@ impl ImmichWindow {
                     photos: photos.clone(),
                     into,
                     with_raw: raw.is_active(),
+                    rights: rights.chosen(),
                 },
             );
         });

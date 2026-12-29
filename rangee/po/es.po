@@ -1403,6 +1403,9 @@ msgstr "Enviar también los archivos RAW, apilados bajo la imagen"
 msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr "Cada archivo RAW se envía con su imagen, que sigue siendo la que se muestra"
 
+msgid "Written in the JPEG files that are sent. The other files are sent as they are."
+msgstr "Se escribe en los archivos JPEG que se envían. Los demás archivos se envían tal cual."
+
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich no ha dicho sus álbumes: {}"
 
@@ -1802,8 +1805,8 @@ msgstr "El aviso es demasiado largo: tu servidor acepta {} letras."
 msgid "Your server does not take what is written for {photo} under “{}”."
 msgstr "Tu servidor no acepta lo que está escrito para {photo} en «{}»."
 
-msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when, nor who."
-msgstr "Una publicación, con una copia de cada foto. Solo se envía lo que ves aquí: las copias no dicen ni dónde, ni cuándo, ni quién."
+msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you choose a licence."
+msgstr "Una publicación, con una copia de cada foto. Solo se envía lo que ves aquí: las copias no dicen ni dónde ni cuándo. Solo te nombran si eliges una licencia."
 
 msgid "The text of the post"
 msgstr "El texto de la publicación"
@@ -1918,6 +1921,9 @@ msgstr "Quién puede verla"
 
 msgid "Who can quote it"
 msgstr "Quién puede citarla"
+
+msgid "Written in the copies, and at the end of the text, as servers may take it out of the copies."
+msgstr "Se escribe en las copias y al final del texto, porque los servidores pueden quitarlo de las copias."
 
 msgid "description for blind people"
 msgstr "descripción para personas ciegas"
@@ -2275,6 +2281,54 @@ msgstr "Cerrar"
 
 msgid "Make it the working drive"
 msgstr "Convertirla en la unidad de trabajo"
+
+msgid "All rights reserved"
+msgstr "Todos los derechos reservados"
+
+msgid "rangée writes neither a licence nor your name in the shared photos."
+msgstr "rangée no escribe ni licencia ni tu nombre en las fotos compartidas."
+
+msgid "Nobody may reuse the photos without asking you."
+msgstr "Nadie puede reutilizar las fotos sin pedírtelo."
+
+msgid "Everyone may reuse the photos in any way, without naming you."
+msgstr "Todos pueden reutilizar las fotos de cualquier manera, sin citarte."
+
+msgid "Everyone may reuse the photos if they name you."
+msgstr "Todos pueden reutilizar las fotos si te citan."
+
+msgid "Everyone may reuse the photos if they name you, and share what they make of them under the same licence."
+msgstr "Todos pueden reutilizar las fotos si te citan y comparten lo que hagan con ellas bajo la misma licencia."
+
+msgid "Everyone may reuse the photos if they name you, but not to make money."
+msgstr "Todos pueden reutilizar las fotos si te citan, pero no para ganar dinero."
+
+msgid "Everyone may reuse the photos if they name you, but not to make money, and share what they make of them under the same licence."
+msgstr "Todos pueden reutilizar las fotos si te citan y comparten lo que hagan con ellas bajo la misma licencia, pero no para ganar dinero."
+
+msgid "Everyone may reuse the photos if they name you, but not change them."
+msgstr "Todos pueden reutilizar las fotos si te citan, pero no modificarlas."
+
+msgid "Everyone may reuse the photos if they name you, but neither change them nor make money with them."
+msgstr "Todos pueden reutilizar las fotos si te citan, pero ni modificarlas ni ganar dinero con ellas."
+
+msgid "You cannot take this licence back for the copies already shared."
+msgstr "No podrás retirar esta licencia de las copias ya compartidas."
+
+msgid "No licence"
+msgstr "Ninguna licencia"
+
+msgid "What others may do with the photos you share"
+msgstr "Lo que los demás pueden hacer con las fotos que compartes"
+
+msgid "The name the shared photos give as their author"
+msgstr "El nombre que las fotos compartidas dan como autor"
+
+msgid "Your name"
+msgstr "Tu nombre"
+
+msgid "Type your name: the licence needs it."
+msgstr "Escribe tu nombre: la licencia lo necesita."
 
 msgid "Click or drag to go to a date"
 msgstr "Haz clic o arrastra para ir a una fecha"
@@ -3227,6 +3281,9 @@ msgstr "Apagado, porque los LLM no pueden escribir textos."
 msgid "Change it in the AI settings"
 msgstr "Cambiarlo en la configuración de la IA"
 
+msgid "Licence proposed for your photos"
+msgstr "Licencia propuesta para tus fotos"
+
 msgid "on"
 msgstr "el"
 
@@ -4004,9 +4061,6 @@ msgstr "Adónde van tus fotos"
 msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
 msgstr "El sitio de pruebas funciona como Wikimedia Commons y solo sirve para probar. Comparte primero una foto en él, mira su página y luego elige Wikimedia Commons. Tu cuenta es la misma en los dos."
 
-msgid "Licence proposed for your photos"
-msgstr "Licencia propuesta para tus fotos"
-
 msgid "Whether this box starts ticked when you import to a new album"
 msgstr "Si esta casilla empieza marcada cuando importas a un álbum nuevo"
 
@@ -4045,6 +4099,9 @@ msgstr "Idioma de tus publicaciones"
 
 msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
 msgstr "Cuando no es el idioma de tus pies de foto, un modelo los traduce para la publicación. También escribe el texto de la publicación, a partir de los pies de foto y del nombre del álbum. El modelo se elige en IA. Lees y corriges los textos antes de enviarlos. Tus fotos conservan sus pies de foto."
+
+msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
+msgstr "Acompaña a la licencia en las copias que se comparten. Tus fotos en la unidad nunca se modifican."
 
 msgid "Other places"
 msgstr "Otros sitios"

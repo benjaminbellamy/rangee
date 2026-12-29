@@ -819,6 +819,7 @@ pub enum Message {
         photos: Vec<(String, String)>,
         into: Option<rangee_core::publish::Destination>,
         with_raw: bool,
+        rights: Option<rangee_core::rights::Rights>,
     },
     /// The publishing of photos ended.
     Published,
@@ -875,6 +876,10 @@ pub enum Message {
     /// Whether photos go to Commons, and not to its test site.
     CommonsLive(bool),
     CommonsLicence(rangee_core::commons::Licence),
+    /// The name the shared photos give as their author.
+    AuthorTyped(String),
+    /// The licence proposed on a service, by its name.
+    LicenceOn(&'static str, Option<rangee_core::rights::Licence>),
     /// Whether the user takes photos for WikiPortraits.
     ForWikiPortraits(bool),
     /// The languages a model writes the texts for Commons in, by their codes.

@@ -59,6 +59,7 @@ use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Destination, Files, Service, publish};
 use rangee_core::quality::{Looking, NotMeasured, erase, fill, fill_among};
 use rangee_core::queue::Job;
+use rangee_core::rights::Rights;
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::script;
@@ -3135,6 +3136,7 @@ pub struct ToPublish {
     pub address: String,
     pub files: Files,
     pub into: Option<Destination>,
+    pub rights: Option<Rights>,
 }
 
 /// Publishes photos to Immich as a task.
@@ -3151,9 +3153,11 @@ pub fn spawn_publish(
             address,
             files,
             into,
+            rights,
         } = to_publish;
         let photos: usize = wanted.iter().map(|(_, stems)| stems.len()).sum();
         let ran = immich_account(&address).and_then(|account| {
+            let account = account.signed(rights);
             let report = publish(
                 &root,
                 &wanted,

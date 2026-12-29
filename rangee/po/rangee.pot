@@ -1397,6 +1397,9 @@ msgstr ""
 msgid "Each raw file is sent with its picture, which stays the one shown"
 msgstr ""
 
+msgid "Written in the JPEG files that are sent. The other files are sent as they are."
+msgstr ""
+
 msgid "Immich did not tell its albums: {}"
 msgstr ""
 
@@ -1796,7 +1799,7 @@ msgstr ""
 msgid "Your server does not take what is written for {photo} under “{}”."
 msgstr ""
 
-msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when, nor who."
+msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you choose a licence."
 msgstr ""
 
 msgid "The text of the post"
@@ -1911,6 +1914,9 @@ msgid "Who can see it"
 msgstr ""
 
 msgid "Who can quote it"
+msgstr ""
+
+msgid "Written in the copies, and at the end of the text, as servers may take it out of the copies."
 msgstr ""
 
 msgid "description for blind people"
@@ -2268,6 +2274,54 @@ msgid "Close"
 msgstr ""
 
 msgid "Make it the working drive"
+msgstr ""
+
+msgid "All rights reserved"
+msgstr ""
+
+msgid "rangée writes neither a licence nor your name in the shared photos."
+msgstr ""
+
+msgid "Nobody may reuse the photos without asking you."
+msgstr ""
+
+msgid "Everyone may reuse the photos in any way, without naming you."
+msgstr ""
+
+msgid "Everyone may reuse the photos if they name you."
+msgstr ""
+
+msgid "Everyone may reuse the photos if they name you, and share what they make of them under the same licence."
+msgstr ""
+
+msgid "Everyone may reuse the photos if they name you, but not to make money."
+msgstr ""
+
+msgid "Everyone may reuse the photos if they name you, but not to make money, and share what they make of them under the same licence."
+msgstr ""
+
+msgid "Everyone may reuse the photos if they name you, but not change them."
+msgstr ""
+
+msgid "Everyone may reuse the photos if they name you, but neither change them nor make money with them."
+msgstr ""
+
+msgid "You cannot take this licence back for the copies already shared."
+msgstr ""
+
+msgid "No licence"
+msgstr ""
+
+msgid "What others may do with the photos you share"
+msgstr ""
+
+msgid "The name the shared photos give as their author"
+msgstr ""
+
+msgid "Your name"
+msgstr ""
+
+msgid "Type your name: the licence needs it."
 msgstr ""
 
 msgid "Click or drag to go to a date"
@@ -3221,6 +3275,9 @@ msgstr ""
 msgid "Change it in the AI settings"
 msgstr ""
 
+msgid "Licence proposed for your photos"
+msgstr ""
+
 msgid "on"
 msgstr ""
 
@@ -3998,9 +4055,6 @@ msgstr ""
 msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
 msgstr ""
 
-msgid "Licence proposed for your photos"
-msgstr ""
-
 msgid "Whether this box starts ticked when you import to a new album"
 msgstr ""
 
@@ -4038,6 +4092,9 @@ msgid "Language of your posts"
 msgstr ""
 
 msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr ""
+
+msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr ""
 
 msgid "Other places"

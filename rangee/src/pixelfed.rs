@@ -13,8 +13,10 @@ use rangee_core::pixelfed::{
     same_place, too_much,
 };
 use rangee_core::places::PlaceName;
+use rangee_core::rights::{Licence, Rights};
 
 use crate::message::{Message, PostTexts, post};
+use crate::rights;
 use crate::settings::TEXT_LANGUAGES;
 use crate::window::{as_high_as_its_text, sparkle_spinner, text_language_names};
 
@@ -140,6 +142,9 @@ pub struct Proposal {
     /// Who sees the post, by its place in the list, and whether it tells
     /// the camera.
     pub choices: (usize, bool),
+    /// The licence proposed, and the name of the author.
+    pub licence: Option<Licence>,
+    pub author: String,
 }
 
 /// The fields about what took a photo.
@@ -326,6 +331,9 @@ pub struct PostWindow {
     rewrite: gtk::Button,
     can_rewrite: bool,
     stop: gtk::Button,
+    rights: rights::Fields,
+    /// What the licence adds to the text.
+    signed: gtk::Label,
 }
 
 const SEEN_BY: [SeenBy; 3] = [SeenBy::Everyone, SeenBy::Unlisted, SeenBy::Followers];
@@ -430,9 +438,11 @@ fn label(text: &str, class: &str) -> gtk::Label {
     label
 }
 
-/// The text of the post: what is typed, then the hashtags ticked.
-fn with_hashtags(text: &str, hashtags: &[String]) -> String {
-    [text.trim(), &hashtags.join(" ")]
+/// The text of the post: what is typed, then the hashtags ticked, then the
+/// author and the licence.
+fn whole_text(text: &str, hashtags: &[String], rights: Option<&Rights>) -> String {
+    let signed = rights.map(Rights::line).unwrap_or_default();
+    [text.trim(), &hashtags.join(" "), &signed]
         .into_iter()
         .filter(|part| !part.is_empty())
         .collect::<Vec<_>>()
@@ -485,7 +495,7 @@ impl PostWindow {
                 .replace("{}", &photos.to_string()),
             ),
             Some(&tr(
-                "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when, nor who.",
+                "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you choose a licence.",
             )),
         );
         let text = field(&proposal.text, &tr("The text of the post"));
@@ -670,6 +680,8 @@ impl PostWindow {
             ));
         }
         fields.append(&as_high_as_its_text(&text));
+        let signed = label("", "body");
+        fields.append(&signed);
         fields.append(&count);
         fields.append(&several);
         fields.append(&label(&tr("Photos"), "heading"));
@@ -684,6 +696,11 @@ impl PostWindow {
         fields.append(&only_here);
         fields.append(&choice(&tr("Language"), &language));
         fields.append(&choice(&tr("Who can quote it"), &quoted_by));
+        let rights = rights::Fields::new(proposal.licence, &proposal.author);
+        rights.licence_note(&tr(
+            "Written in the copies, and at the end of the text, as servers may take it out of the copies.",
+        ));
+        fields.append(&rights.root);
         fields.append(&sensitive);
         fields.append(&warning);
         fields.append(&allow_comments);
@@ -751,6 +768,8 @@ impl PostWindow {
             rewrite,
             can_rewrite: proposal.can_rewrite,
             stop,
+            rights,
+            signed,
         });
         for photo in proposal.photos {
             window.add(photo, photos > 1);
@@ -764,6 +783,7 @@ impl PostWindow {
         };
         let changed = tell.clone();
         window.text.buffer().connect_changed(move |_| changed());
+        window.rights.connect_changed(tell.clone());
         for tick in [
             &window.camera,
             &window.sensitive,
@@ -902,6 +922,7 @@ impl PostWindow {
             .filter_map(|tick| tick.label())
             .map(String::from)
             .collect();
+        let rights = self.rights.chosen();
         Post {
             photos: self
                 .rows
@@ -914,7 +935,7 @@ impl PostWindow {
                     camera: chosen(&self.camera).then(|| row.camera.typed()),
                 })
                 .collect(),
-            text: with_hashtags(&typed_in(&self.text), &ticked),
+            text: whole_text(&typed_in(&self.text), &ticked, rights.as_ref()),
             language: TEXT_LANGUAGES[1 + self.language.selected() as usize].to_string(),
             seen_by: SEEN_BY[self.seen_by.selected() as usize],
             quoted_by: match self.quoted_by.get_sensitive() {
@@ -931,6 +952,7 @@ impl PostWindow {
                 (true, true) => Comments::Protected,
                 (true, false) => Comments::Open,
             },
+            rights,
         }
     }
 
@@ -1128,6 +1150,9 @@ impl PostWindow {
 
     fn tell(&self) {
         self.arrange();
+        let signed = self.rights.chosen().map(|rights| rights.line());
+        self.signed.set_visible(signed.is_some());
+        self.signed.set_text(&signed.unwrap_or_default());
         let Some(limits) = self.limits.get() else {
             return;
         };
@@ -1138,9 +1163,11 @@ impl PostWindow {
                 .replace("{most}", &limits.letters.to_string()),
         );
         self.count.set_visible(true);
-        let why = too_much(&asked, &limits);
-        self.note
-            .set_text(&why.as_ref().map(told).unwrap_or_default());
+        let why = too_much(&asked, &limits)
+            .as_ref()
+            .map(told)
+            .or_else(|| self.rights.why_not());
+        self.note.set_text(why.as_deref().unwrap_or_default());
         self.note.set_visible(why.is_some());
         if why.is_some() {
             self.note.add_css_class("error");
@@ -1168,11 +1195,18 @@ mod tests {
     fn the_hashtags_ticked_follow_the_text() {
         let tags = ["#sushi".to_string(), "#BlackAndWhite".to_string()];
         assert_eq!(
-            with_hashtags("Lunch \n", &tags),
+            whole_text("Lunch \n", &tags, None),
             "Lunch\n\n#sushi #BlackAndWhite"
         );
-        assert_eq!(with_hashtags("", &tags[..1]), "#sushi");
-        assert_eq!(with_hashtags("Lunch", &[]), "Lunch");
+        assert_eq!(whole_text("", &tags[..1], None), "#sushi");
+        let rights = Rights {
+            author: "Ada".to_string(),
+            licence: Licence::By,
+        };
+        assert_eq!(
+            whole_text("Lunch", &[], Some(&rights)),
+            "Lunch\n\n© Ada, CC BY 4.0"
+        );
     }
 
     #[test]

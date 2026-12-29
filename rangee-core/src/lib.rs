@@ -54,6 +54,7 @@ pub mod publish;
 pub mod quality;
 pub mod queue;
 pub mod reports;
+pub mod rights;
 pub mod s3;
 pub mod scan;
 pub mod script;

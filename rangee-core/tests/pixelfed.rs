@@ -17,6 +17,7 @@ use rangee_core::pixelfed::{
     Camera, CameraField, Comments, Connecting, Pixelfed, Post, QuotedBy, Says, SeenBy, Shown,
     TooMuch, share, too_much,
 };
+use rangee_core::rights::{Licence, Rights};
 use rangee_core::sign_in::Said;
 use serde_json::{Value, json};
 
@@ -200,7 +201,31 @@ fn post(stems: &[&str], text: &str) -> Post {
         place: None,
         sensitive: None,
         comments: Comments::Open,
+        rights: None,
     }
+}
+
+#[test]
+fn the_copies_name_their_author_and_nothing_else_when_asked() {
+    let dir = tempfile::tempdir().unwrap();
+    two_photos(dir.path());
+    let (address, server) = stand_in();
+    let account = Pixelfed::new(&address, "the-key").unwrap();
+    let asked = Post {
+        rights: Some(Rights {
+            author: "Ada".to_string(),
+            licence: Licence::BySa,
+        }),
+        ..post(&["A"], "Hello")
+    };
+    let never = AtomicBool::new(false);
+    let drive = dir.path().join("drive");
+    share(&drive, &asked, &account, &never, &mut |_| {}).unwrap();
+
+    let server = server.lock().unwrap();
+    let copy = jpeg_in(server.bodies("POST /api/v1/media")[0]);
+    assert!(holds(&copy, "© Ada, CC BY-SA 4.0"));
+    assert!(!holds(&copy, "FUJIFILM") && !holds(&copy, "2026"));
 }
 
 fn holds(body: &[u8], text: &str) -> bool {

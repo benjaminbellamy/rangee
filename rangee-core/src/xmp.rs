@@ -429,7 +429,7 @@ pub fn read_other_sidecar(path: &Path) -> Result<OtherSidecar> {
     })
 }
 
-fn other_from_xmp(text: &str) -> std::result::Result<OtherSidecar, String> {
+pub(crate) fn other_from_xmp(text: &str) -> std::result::Result<OtherSidecar, String> {
     let mut found = OtherSidecar {
         annotations: from_xmp(text)?,
         ..OtherSidecar::default()

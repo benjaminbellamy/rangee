@@ -16,6 +16,7 @@ use crate::image_copy::{CopyAs, Metadata, jpeg_of};
 use crate::metadata::{read_edited_with, read_exposure_bias, read_how_taken};
 use crate::places::PlaceName;
 use crate::publish::{Files, Published, files_to_send};
+use crate::rights::Rights;
 use crate::sign_in::{Said, Waiting};
 use crate::{Error, Result, now_utc};
 
@@ -523,6 +524,9 @@ pub struct Post {
     /// Hidden behind a warning, which may be empty.
     pub sensitive: Option<String>,
     pub comments: Comments,
+    /// What the copies say of their author; the text of the post is to say
+    /// it too, as a server may take it out of them.
+    pub rights: Option<Rights>,
 }
 
 /// What becomes of what others write under a post.
@@ -880,6 +884,10 @@ pub fn share(
             None => Err("it has no picture file".to_string()),
         }
         .map_err(|reason| refused(format!("{}: {reason}", shown.stem)))?;
+        let signed = post.rights.as_ref();
+        let copy = signed
+            .and_then(|rights| rights.written_in(&copy))
+            .unwrap_or(copy);
         // The name of the file says nothing to who sees the post.
         let name = format!("{}.jpg", at + 1);
         ids.push(account.send(&name, &copy, shown.described.trim())?);

@@ -54,6 +54,7 @@ mod remote_folder;
 mod reset;
 mod restore_window;
 mod resume;
+mod rights;
 mod ruler;
 mod safety;
 mod scripts;

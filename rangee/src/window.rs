@@ -42,6 +42,7 @@ use rangee_core::photo_challenge::{self, Challenge};
 use rangee_core::places::{ATTRIBUTION, PlaceKey, PlaceName, parse_position};
 use rangee_core::publish::{Destination, Files, Published};
 use rangee_core::queue::{self, Job, Queue};
+use rangee_core::rights::Rights;
 use rangee_core::scan::{DCIM, Kind, SourceFile, Takes};
 use rangee_core::search::{Search, Term};
 use rangee_core::tally::Tally;
@@ -95,6 +96,7 @@ use crate::reminders::{self, DELAYS};
 use crate::reset;
 use crate::restore_window::{self, RestoreWindow};
 use crate::resume::{self, Unfinished};
+use crate::rights;
 use crate::ruler::Ruler;
 use crate::safety;
 use crate::scripts;
@@ -4357,7 +4359,31 @@ fn setting_span(table: &SettingRows, widget: &impl IsA<gtk::Widget>) {
     table.card.replace(None);
 }
 
-fn setting_note(text: &str) -> gtk::Label {
+/// The licence proposed on a service, in the settings.
+fn setting_licence(
+    table: &SettingRows,
+    sender: &async_channel::Sender<Message>,
+    settings: &Settings,
+    service: &'static str,
+) {
+    let (list, note) = rights::licence_list(settings.licence_on(service));
+    list.set_halign(gtk::Align::Start);
+    let changed = sender.clone();
+    list.connect_selected_notify(move |list| {
+        post(
+            &changed,
+            Message::LicenceOn(service, rights::licence_in(list)),
+        );
+    });
+    setting_line(
+        table,
+        &left_label(&tr("Licence proposed for your photos"), None),
+        &list,
+    );
+    setting_span(table, &note);
+}
+
+pub fn setting_note(text: &str) -> gtk::Label {
     let note = left_label(text, Some("dim-label"));
     note.set_wrap(true);
     note.set_max_width_chars(80);
@@ -9696,6 +9722,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         &raw_to_immich,
     );
+    setting_licence(&table, &sender, &settings, rangee_core::immich::NAME);
     let immich_note = setting_note("");
     immich_note.set_visible(false);
     setting_span(&table, &immich_note);
@@ -9844,6 +9871,26 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &table,
         &setting_note(&tr(
             "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions.",
+        )),
+    );
+    setting_licence(&table, &sender, &settings, rangee_core::pixelfed::NAME);
+    table.heading(&tr("Your name"));
+    let author = gtk::Entry::new();
+    author.set_text(&settings.author());
+    author.set_width_chars(30);
+    author.set_tooltip_text(Some(&tr("The name the shared photos give as their author")));
+    let typed = sender.clone();
+    author.connect_changed(move |entry| {
+        post(
+            &typed,
+            Message::AuthorTyped(entry.text().trim().to_string()),
+        );
+    });
+    setting_line(&table, &left_label(&tr("Your name"), None), &author);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed.",
         )),
     );
     table.heading(&tr("Other places"));
@@ -13097,7 +13144,8 @@ impl Ui {
                 photos,
                 into,
                 with_raw,
-            } => self.publish(photos, into, with_raw),
+                rights,
+            } => self.publish(photos, into, with_raw, rights),
             Message::Published => {
                 self.state.borrow_mut().publishing = false;
                 self.forget_immich();
@@ -13837,6 +13885,16 @@ impl Ui {
                     running.stop.store(true, Ordering::Relaxed);
                 }
                 self.run_queue();
+            }
+            Message::AuthorTyped(author) => {
+                if let Err(error) = self.settings.set_author(&author) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::LicenceOn(service, licence) => {
+                if let Err(error) = self.settings.set_licence_on(service, licence) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
             }
             Message::RawToImmichChosen(with_raw) => {
                 if let Err(error) = self.settings.set_publish_with_raw(with_raw) {
@@ -16830,6 +16888,8 @@ impl Ui {
             language,
             can_rewrite: !told.is_empty() && self.settings.ai().writes(),
             choices: self.settings.post_choices(),
+            licence: self.settings.licence_on(rangee_core::pixelfed::NAME),
+            author: self.settings.author(),
             text: proposed_text(&said),
             hashtags: proposed_hashtags(&said, language),
             already,
@@ -16888,6 +16948,7 @@ impl Ui {
             ));
             return;
         }
+        self.keep_author(to_post.rights.as_ref());
         let photos = to_post.photos.len();
         let title = format!(
             "{} — {}",
@@ -17316,13 +17377,32 @@ impl Ui {
             photos,
             proposed,
             self.settings.publish_with_raw(),
+            rights::Fields::new(
+                self.settings.licence_on(rangee_core::immich::NAME),
+                &self.settings.author(),
+            ),
         );
         self.immich_window.replace(Rc::downgrade(&window));
         tasks::spawn_immich_albums(self.sender.clone(), self.settings.immich_address());
     }
 
+    /// Keeps the name typed to share, when the settings hold none.
+    fn keep_author(&self, rights: Option<&Rights>) {
+        if let Some(rights) = rights.filter(|_| self.settings.author().is_empty())
+            && let Err(error) = self.settings.set_author(&rights.author)
+        {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
+    }
+
     /// Publishes photos to Immich as a task; one at a time.
-    fn publish(&self, photos: Vec<(String, String)>, into: Option<Destination>, with_raw: bool) {
+    fn publish(
+        &self,
+        photos: Vec<(String, String)>,
+        into: Option<Destination>,
+        with_raw: bool,
+        rights: Option<Rights>,
+    ) {
         let Some(root) = self.library_root() else {
             return;
         };
@@ -17332,6 +17412,7 @@ impl Ui {
             ));
             return;
         }
+        self.keep_author(rights.as_ref());
         let title = format!(
             "{} — {}",
             tr("Sharing on Immich"),
@@ -17352,6 +17433,7 @@ impl Ui {
                     Files::BestOnly
                 },
                 into,
+                rights,
             },
             cancel,
         );

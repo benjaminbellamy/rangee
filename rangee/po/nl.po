@@ -992,8 +992,8 @@ msgstr "Immich heeft zijn albums niet genoemd: {}"
 msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
 msgstr "Nog geen trefwoorden. Typ er enkele in het rechterpaneel, of laat “Analyseren” ze vinden."
 
-msgid "The more photos a word has, the larger it is. (Groups) and ((branches)) stand among the keywords. Click one to see its photos. The colours are those of the branches."
-msgstr "Hoe meer foto’s een woord heeft, hoe groter het is. (Groepen) en ((takken)) staan tussen de trefwoorden. Klik op een woord om de foto’s ervan te zien. De kleuren zijn die van de takken."
+msgid "The more photos a word has, the larger it is. The heaviest letters are the branches, the lighter ones their groups, the thinnest the keywords. Click one to see its photos. The colours are those of the branches."
+msgstr "Hoe meer foto’s een woord heeft, hoe groter het is. De dikste letters zijn de takken, de minder dikke hun groepen, de dunste de trefwoorden. Klik op een woord om de foto’s ervan te zien. De kleuren zijn die van de takken."
 
 msgid "Copied"
 msgstr "Gekopieerd"

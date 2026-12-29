@@ -360,9 +360,9 @@ annotations [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), their
 translations from [Wikidata](https://www.wikidata.org) (CC0): see
 [rangee-core/keywords](rangee-core/keywords/README.md). The words a passphrase
 is drawn from are the English list of BIP 39, as `age` carries it (MIT or
-Apache 2.0). The titles of the slideshows are written in
-[Montserrat](https://github.com/JulietaUla/Montserrat) (SIL Open Font License
-1.1): see [rangee/data/fonts](rangee/data/fonts/OFL.txt).
+Apache 2.0). The titles of the slideshows and the cloud of keywords are
+written in [Montserrat](https://github.com/JulietaUla/Montserrat) (SIL Open
+Font License 1.1): see [rangee/data/fonts](rangee/data/fonts/OFL.txt).
 
 The system libraries it uses are under the LGPL (GTK,
 libadwaita, libshumate, libheif, libde265, libgphoto2), BSD (protobuf-c) or in the

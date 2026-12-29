@@ -9,12 +9,13 @@ use gtk::pango;
 use gtk::prelude::*;
 use rangee_core::keyword_tree::Branch;
 
+use crate::heading::{FONT, add_fonts};
 use crate::message::{Message, post};
 use crate::place::Place;
 use crate::window::Line;
 
 pub const STYLE: &str = "
-.cloud button { padding: 0 6px; min-height: 0; font-weight: normal; line-height: 0.8; }
+.cloud button { padding: 0 6px; min-height: 0; line-height: 0.8; }
 .cloud-people { color: oklab(from var(--accent-pink) var(--standalone-color-oklab)); }
 .cloud-activity { color: oklab(from var(--accent-orange) var(--standalone-color-oklab)); }
 .cloud-setting { color: oklab(from var(--accent-teal) var(--standalone-color-oklab)); }
@@ -36,19 +37,17 @@ const MARGIN: i32 = 18;
 /// A word of the cloud: a keyword, or a group or a branch of the tree.
 #[derive(Debug, Clone, PartialEq)]
 struct Word {
-    /// As it is shown.
     name: String,
-    /// What it is sorted by: a group goes by its name, not its parentheses.
-    sorted_by: String,
+    /// The higher in the tree, the heavier.
+    weight: pango::Weight,
     photos: u64,
     branch: Branch,
     scale: f64,
     place: Place,
 }
 
-/// All the levels of the tree of the keywords, by name, each with its size:
-/// keywords as they are, groups between parentheses, branches between two
-/// pairs. Sizes follow how many times more photos a word has, not how many
+/// All the levels of the tree of the keywords, by name, each with its size
+/// and its weight. Sizes follow how many times more photos a word has, not how many
 /// more: a few words of hundreds of photos would otherwise leave all the
 /// others equally small.
 fn words(tree: &[Line]) -> Vec<Word> {
@@ -59,19 +58,19 @@ fn words(tree: &[Line]) -> Vec<Word> {
         .iter()
         .filter_map(|line| {
             let place = line.place.clone()?;
-            let mut name = line.label.clone();
+            let mut weight = pango::Weight::Light;
             if let Place::KeywordGroup(branch, group) = &place {
                 // The keywords of a branch come after it.
                 under = *branch;
-                name = match group.as_str() {
-                    "" => format!("(({name}))"),
-                    _ => format!("({name})"),
+                weight = match group.as_str() {
+                    "" => pango::Weight::Heavy,
+                    _ => pango::Weight::Semibold,
                 };
             }
             let photos = line.photos.unwrap_or(0);
             Some(Word {
-                name,
-                sorted_by: line.label.to_lowercase(),
+                name: line.label.clone(),
+                weight,
                 photos,
                 branch: under,
                 scale: SMALLEST + (LARGEST - SMALLEST) * (photos.max(1) as f64).ln() / most,
@@ -79,7 +78,7 @@ fn words(tree: &[Line]) -> Vec<Word> {
             })
         })
         .collect();
-    words.sort_by(|one, other| one.sorted_by.cmp(&other.sorted_by));
+    words.sort_by_key(|word| word.name.to_lowercase());
     words
 }
 
@@ -139,6 +138,9 @@ impl KeywordCloud {
             cloud,
             shown: RefCell::default(),
         };
+        if let Err(error) = add_fonts(&page.root) {
+            post(sender, Message::Log(error));
+        }
         page.tell();
         page
     }
@@ -164,16 +166,18 @@ impl KeywordCloud {
         self.note.set_text(&match self.shown.borrow().is_empty() {
             true => tr("No keyword yet. Type some in the right panel, or let “Analyse” find them."),
             false => tr(
-                "The more photos a word has, the larger it is. (Groups) and ((branches)) stand among the keywords. Click one to see its photos. The colours are those of the branches.",
+                "The more photos a word has, the larger it is. The heaviest letters are the branches, the lighter ones their groups, the thinnest the keywords. Click one to see its photos. The colours are those of the branches.",
             ),
         });
     }
 
     fn leading_to(&self, word: &Word) -> gtk::Button {
         let label = gtk::Label::new(Some(&word.name));
-        let sizes = pango::AttrList::new();
-        sizes.insert(pango::AttrFloat::new_scale(word.scale));
-        label.set_attributes(Some(&sizes));
+        let letters = pango::AttrList::new();
+        letters.insert(pango::AttrString::new_family(FONT));
+        letters.insert(pango::AttrInt::new_weight(word.weight));
+        letters.insert(pango::AttrFloat::new_scale(word.scale));
+        label.set_attributes(Some(&letters));
         // One typed very long must not widen the window.
         label.set_ellipsize(pango::EllipsizeMode::End);
         let button = gtk::Button::new();
@@ -216,18 +220,18 @@ mod tests {
             ("Mood", 2, Place::KeywordGroup(Branch::Mood, String::new())),
             ("joy", 2, keyword("joy")),
         ]));
-        let shown: Vec<(&str, Branch)> = words
+        let shown: Vec<(&str, Branch, pango::Weight)> = words
             .iter()
-            .map(|word| (word.name.as_str(), word.branch))
+            .map(|word| (word.name.as_str(), word.branch, word.weight))
             .collect();
         assert_eq!(
             shown,
             [
-                ("chair", Branch::Object),
-                ("(Furniture)", Branch::Object),
-                ("joy", Branch::Mood),
-                ("((Mood))", Branch::Mood),
-                ("((Object))", Branch::Object),
+                ("chair", Branch::Object, pango::Weight::Light),
+                ("Furniture", Branch::Object, pango::Weight::Semibold),
+                ("joy", Branch::Mood, pango::Weight::Light),
+                ("Mood", Branch::Mood, pango::Weight::Heavy),
+                ("Object", Branch::Object, pango::Weight::Heavy),
             ]
         );
     }

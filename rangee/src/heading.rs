@@ -9,11 +9,15 @@ use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
 
 /// It comes with rangée; the usual one stands in should it be missing.
-const FONT: &str = "Montserrat, sans-serif";
-const FONT_FILES: [(&str, &[u8]); 2] = [
+pub const FONT: &str = "Montserrat, sans-serif";
+const FONT_FILES: [(&str, &[u8]); 3] = [
     (
         "Montserrat-Black.ttf",
         include_bytes!("../data/fonts/Montserrat-Black.ttf"),
+    ),
+    (
+        "Montserrat-SemiBold.ttf",
+        include_bytes!("../data/fonts/Montserrat-SemiBold.ttf"),
     ),
     (
         "Montserrat-Light.ttf",

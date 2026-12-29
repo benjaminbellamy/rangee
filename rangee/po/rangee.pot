@@ -986,7 +986,7 @@ msgstr ""
 msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
 msgstr ""
 
-msgid "The more photos a word has, the larger it is. (Groups) and ((branches)) stand among the keywords. Click one to see its photos. The colours are those of the branches."
+msgid "The more photos a word has, the larger it is. The heaviest letters are the branches, the lighter ones their groups, the thinnest the keywords. Click one to see its photos. The colours are those of the branches."
 msgstr ""
 
 msgid "Copied"

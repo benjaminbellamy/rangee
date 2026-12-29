@@ -992,8 +992,8 @@ msgstr "Immich n’a pas donné ses albums : {}"
 msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
 msgstr "Aucun mot-clé pour l’instant. Saisissez-en dans le panneau de droite, ou laissez « Analyser » en trouver."
 
-msgid "The more photos a word has, the larger it is. (Groups) and ((branches)) stand among the keywords. Click one to see its photos. The colours are those of the branches."
-msgstr "Plus un mot a de photos, plus il est grand. Les (groupes) et les ((branches)) sont parmi les mots-clés. Cliquez sur un mot pour voir ses photos. Les couleurs sont celles des branches."
+msgid "The more photos a word has, the larger it is. The heaviest letters are the branches, the lighter ones their groups, the thinnest the keywords. Click one to see its photos. The colours are those of the branches."
+msgstr "Plus un mot a de photos, plus il est grand. Les lettres les plus grasses sont les branches, les moins grasses leurs groupes, les plus fines les mots-clés. Cliquez sur un mot pour voir ses photos. Les couleurs sont celles des branches."
 
 msgid "Copied"
 msgstr "Copié"

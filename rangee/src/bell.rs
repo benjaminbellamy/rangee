@@ -322,7 +322,7 @@ fn pattern(date: &str, time: &str) -> String {
     } else {
         "%-I:%M %p"
     };
-    format!("{date} {time}")
+    format!("{date}, {time}")
 }
 
 /// The date and the time, in the language and the way of the system.
@@ -971,11 +971,11 @@ mod tests {
     #[test]
     fn dates_are_written_as_the_system_does_with_the_month_in_letters() {
         for (date, time, written) in [
-            ("03/02/2001", "16:05:06", "%-d %B %Y %H:%M"),
-            ("03.02.2001", "16:05:06", "%-d. %B %Y %H:%M"),
-            ("02/03/2001", "04:05:06 PM", "%B %-d, %Y %-I:%M %p"),
-            ("2001-02-03", "16:05:06", "%Y %B %-d %H:%M"),
-            ("02/03/01", "16:05:06", "%B %-d, %Y %H:%M"),
+            ("03/02/2001", "16:05:06", "%-d %B %Y, %H:%M"),
+            ("03.02.2001", "16:05:06", "%-d. %B %Y, %H:%M"),
+            ("02/03/2001", "04:05:06 PM", "%B %-d, %Y, %-I:%M %p"),
+            ("2001-02-03", "16:05:06", "%Y %B %-d, %H:%M"),
+            ("02/03/01", "16:05:06", "%B %-d, %Y, %H:%M"),
         ] {
             assert_eq!(pattern(date, time), written, "{date}");
         }

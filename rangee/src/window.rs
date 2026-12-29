@@ -19498,6 +19498,21 @@ impl Ui {
         self.fill_photos(&memories::title(subject, south), photos);
     }
 
+    /// How many cards the home page has room for in a row, counted as GTK
+    /// does: at the width they would like, plus their gap.
+    fn cards_in_a_row(&self, wall: &gtk::FlowBox) -> usize {
+        let cards = std::iter::successors(wall.first_child(), |card| card.next_sibling());
+        let wide = cards.map(|card| card.measure(gtk::Orientation::Horizontal, -1).1);
+        let gap = CARD_GAP as i32;
+        let wide = wide.max().unwrap_or(0) + gap;
+        // Until the window is laid out, it has the width it opens with.
+        let room = match self.home.width() {
+            0 => OPENING_WIDTH.min(HOME_WIDTH),
+            width => width,
+        };
+        ((room + gap) / wide.max(1)).clamp(1, wall.max_children_per_line() as i32) as usize
+    }
+
     fn fill_home(self: &Rc<Self>) {
         let since_shown = self
             .home_shown_at
@@ -19997,7 +20012,12 @@ impl Ui {
         }
         self.home.append(&coming);
         let mut falling = String::new();
-        let waits = self.opening.borrow_mut().waits(&names, since_shown);
+        // The cards come last: a row of them falls together when there are
+        // several.
+        let above = names.len() - count as usize;
+        let lines = opening::lines(above, count as usize, self.cards_in_a_row(&wall));
+        let items: Vec<(PathBuf, usize)> = names.into_iter().zip((0..above).chain(lines)).collect();
+        let waits = self.opening.borrow_mut().waits(&items, since_shown);
         for (widget, wait) in widgets.iter().zip(waits) {
             if let Some(wait) = wait {
                 let class = format!("fall-{}", falling.len());

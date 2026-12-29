@@ -1,6 +1,7 @@
 //! The items of the home page fall into place when rangée opens, one after
 //! the other, while the photos of the animated logo do: at their pace, or
-//! faster when there are more items than photos.
+//! faster when there are more items than photos. When the drives take several
+//! lines, those of a line fall together.
 
 use std::path::{Path, PathBuf};
 
@@ -34,19 +35,23 @@ pub struct Opening {
 }
 
 impl Opening {
-    /// How long each of `items`, in the order of the page, waits before it
+    /// How long each of `items`, in the order of the page and each with the
+    /// line it falls with, waits before it
     /// starts to fall, `now` milliseconds after the page was first shown: less
     /// than nothing when it is falling already, and `None` when it is in its
     /// place. Those still waiting share the time that is left, so that one
     /// more item makes them fall faster, not longer.
-    pub fn waits(&mut self, items: &[PathBuf], now: i64) -> Vec<Option<i64>> {
+    pub fn waits(&mut self, items: &[(PathBuf, usize)], now: i64) -> Vec<Option<i64>> {
         self.starts.retain(|(_, start)| *start <= now);
-        let waiting: Vec<&PathBuf> = items
+        let waiting: Vec<&(PathBuf, usize)> = items
             .iter()
-            .filter(|item| now <= LATEST || item.as_path() == Path::new(MEMORIES))
-            .filter(|item| self.start(item).is_none())
+            .filter(|(item, _)| now <= LATEST || item.as_path() == Path::new(MEMORIES))
+            .filter(|(item, _)| self.start(item).is_none())
             .collect();
-        let count = waiting.len() as i64;
+        let lines: Vec<_> = waiting
+            .chunk_by(|(_, one), (_, next)| one == next)
+            .collect();
+        let count = lines.len() as i64;
         let pace = |from: i64, gaps: i64| ((LAST - from).max(0) / gaps.max(1)).min(NEXT);
         let (first, next) = match self.starts.last() {
             Some((_, before)) => {
@@ -55,13 +60,14 @@ impl Opening {
             }
             None => (FIRST, pace(FIRST, count - 1)),
         };
-        for (rank, item) in (0..).zip(waiting) {
+        for (rank, line) in (0..).zip(lines) {
             let start = (first + rank * next).max(now);
-            self.starts.push((item.clone(), start));
+            let together = line.iter().map(|(item, _)| (item.clone(), start));
+            self.starts.extend(together);
         }
         items
             .iter()
-            .map(|item| {
+            .map(|(item, _)| {
                 let start = self.start(item)?;
                 (start + FALL > now).then_some(start - now)
             })
@@ -79,6 +85,13 @@ impl Opening {
             .last()
             .is_some_and(|(_, start)| start + FALL > now)
     }
+}
+
+/// The line each of `count` cards falls with, the first of them being `first`:
+/// its own when they all fit in the first row of `per_row`, else its row.
+pub fn lines(first: usize, count: usize, per_row: usize) -> Vec<usize> {
+    let together = if count > per_row { per_row } else { 1 };
+    (0..count).map(|card| first + card / together).collect()
 }
 
 /// How much of its way an item has gone after a share of its time, as the
@@ -128,8 +141,9 @@ pub fn rule(class: &str, wait: i64) -> String {
 mod tests {
     use super::*;
 
-    fn items(names: &[&str]) -> Vec<PathBuf> {
-        names.iter().map(PathBuf::from).collect()
+    /// Each on a line of its own.
+    fn items(names: &[&str]) -> Vec<(PathBuf, usize)> {
+        names.iter().map(PathBuf::from).zip(0..).collect()
     }
 
     #[test]
@@ -152,7 +166,9 @@ mod tests {
 
     #[test]
     fn many_items_fall_faster_to_land_with_the_logo() {
-        let nine: Vec<PathBuf> = (0..9).map(|n| PathBuf::from(format!("/{n}"))).collect();
+        let nine: Vec<(PathBuf, usize)> = (0..9)
+            .map(|n| (PathBuf::from(format!("/{n}")), n))
+            .collect();
         let mut opening = Opening::default();
         let waits: Vec<i64> = opening.waits(&nine, 0).into_iter().flatten().collect();
         assert_eq!(waits, [300, 500, 700, 900, 1100, 1300, 1500, 1700, 1900]);
@@ -161,6 +177,30 @@ mod tests {
         let again = opening.waits(&nine, 600);
         assert_eq!(again[..3], [Some(-300), Some(-100), Some(100)]);
         assert_eq!(again[8], Some(1300));
+    }
+
+    #[test]
+    fn the_drives_of_a_line_fall_together_when_there_are_several_lines() {
+        assert_eq!(lines(1, 3, 4), [1, 2, 3]);
+        assert_eq!(lines(1, 4, 4), [1, 2, 3, 4]);
+        assert_eq!(lines(1, 5, 4), [1, 1, 1, 1, 2]);
+
+        let page: Vec<(PathBuf, usize)> = [0]
+            .into_iter()
+            .chain(lines(1, 5, 4))
+            .enumerate()
+            .map(|(n, line)| (PathBuf::from(format!("/{n}")), line))
+            .collect();
+        let mut opening = Opening::default();
+        assert_eq!(
+            opening.waits(&page, 0),
+            [300, 700, 700, 700, 700, 1100].map(Some)
+        );
+        // The page made anew while the first line falls.
+        assert_eq!(
+            opening.waits(&page, 800),
+            [-500, -100, -100, -100, -100, 300].map(Some)
+        );
     }
 
     #[test]

@@ -59,7 +59,7 @@ const MOST_FAILURES: usize = 20;
 const RESTORING: &str = "RESTORING";
 /// What the root of a drive keeps for itself: who it is, what can be made
 /// again from the folders, and what is only true of that drive.
-const NOT_BACKED_UP: [&str; 9] = [
+const NOT_BACKED_UP: [&str; 10] = [
     "library.db",
     "IDENTITY",
     "SYNCED",
@@ -68,6 +68,7 @@ const NOT_BACKED_UP: [&str; 9] = [
     "import-speed",
     "panel",
     "leaving",
+    crate::speed::FILE,
     RESTORING,
 ];
 const INCOMING: &str = "incoming";

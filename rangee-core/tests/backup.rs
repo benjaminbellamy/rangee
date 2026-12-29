@@ -425,6 +425,22 @@ fn a_library_comes_back_the_same_from_the_passphrase_alone() {
 }
 
 #[test]
+fn the_file_of_a_speed_test_is_not_sent() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    fs::write(library.root().join(".rangee/speed-test.tmp"), "noise").unwrap();
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+
+    let new = dir.path().join("new");
+    restore(&backup, None, &new);
+
+    assert!(new.join(".rangee").is_dir());
+    assert!(!new.join(".rangee/speed-test.tmp").exists());
+}
+
+#[test]
 fn what_is_there_is_never_sent_again_even_moved() {
     let dir = tempfile::tempdir().unwrap();
     let mut library = library(dir.path());

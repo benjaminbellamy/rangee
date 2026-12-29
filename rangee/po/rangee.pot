@@ -1016,6 +1016,9 @@ msgstr ""
 msgid "Whole card read"
 msgstr ""
 
+msgid "Speed test"
+msgstr ""
+
 msgid "Copy the report shown"
 msgstr ""
 
@@ -1031,6 +1034,30 @@ msgstr ""
 msgid "too quick to tell"
 msgstr ""
 
+msgid "less than a minute"
+msgstr ""
+
+msgid "Writing speed"
+msgstr ""
+
+msgid "Reading speed"
+msgstr ""
+
+msgid "Writing {size} of photos on it takes about {time}."
+msgstr ""
+
+msgid "This is the speed of the network and of the NAS together."
+msgstr ""
+
+msgid "Writing is much slower than in the first test, on {when}: it was {speed}."
+msgstr ""
+
+msgid "Reading is much slower than in the first test, on {when}: it was {speed}."
+msgstr ""
+
+msgid "The temporary file was deleted."
+msgstr ""
+
 msgid "Card"
 msgstr ""
 
@@ -1041,9 +1068,6 @@ msgid "Check of the files of the card"
 msgstr ""
 
 msgid "in"
-msgstr ""
-
-msgid "Reading speed"
 msgstr ""
 
 msgid "Unreadable"
@@ -2084,6 +2108,9 @@ msgstr ""
 msgid "Other ways to play the photos"
 msgstr ""
 
+msgid "The file of a speed test cut short could not be deleted"
+msgstr ""
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr ""
 
@@ -2468,6 +2495,18 @@ msgstr ""
 msgid "photos"
 msgstr ""
 
+msgid "Writing a temporary file"
+msgstr ""
+
+msgid "Reading it back from the drive"
+msgstr ""
+
+msgid "Speed test stopped"
+msgstr ""
+
+msgid "Speed not measured"
+msgstr ""
+
 msgid "Card not checked"
 msgstr ""
 
@@ -2841,9 +2880,6 @@ msgid "Last self-test"
 msgstr ""
 
 msgid "Powered on"
-msgstr ""
-
-msgid "less than a minute"
 msgstr ""
 
 msgid "about"
@@ -4169,6 +4205,18 @@ msgstr ""
 msgid "Ask the drive for its full health report: the system asks for the administrator password"
 msgstr ""
 
+msgid "Test the speed"
+msgstr ""
+
+msgid "Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."
+msgstr ""
+
+msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
+msgstr ""
+
+msgid "Testing the speed: about 30 seconds. The result is then shown here."
+msgstr ""
+
 msgid "Check the files"
 msgstr ""
 
@@ -4806,9 +4854,6 @@ msgid "Connect to this network folder"
 msgstr ""
 
 msgid "Health reports…"
-msgstr ""
-
-msgid "Speed test"
 msgstr ""
 
 msgid "Stop working on it"

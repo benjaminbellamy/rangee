@@ -10,6 +10,7 @@ use gettextrs::{gettext as tr, ngettext};
 use gtk::glib;
 use gtk::prelude::*;
 use rangee_core::reports::{self, FilesRead, Kind, Report};
+use rangee_core::speed::{First, Rate, Speed, is_much_slower};
 
 use crate::health::WholeRead;
 use crate::message::{Message, post};
@@ -38,6 +39,7 @@ fn kind_name(kind: Kind) -> String {
         Kind::Full => tr("Full report"),
         Kind::Files => tr("Files read"),
         Kind::Whole => tr("Whole card read"),
+        Kind::Speed => tr("Speed test"),
     }
 }
 
@@ -221,6 +223,64 @@ fn speed(bytes: u64, seconds: f64) -> String {
     }
 }
 
+/// How many bytes of photos the time to copy is told for: a usual card.
+const EXAMPLE: u64 = 64_000_000_000;
+
+/// About how long that many bytes take, in minutes.
+fn about(bytes: u64, per_second: f64) -> String {
+    let minutes = (bytes as f64 / per_second / 60.0).round() as u64;
+    match (minutes / 60, minutes % 60) {
+        (0, 0) => tr("less than a minute"),
+        (0, minutes) => format!("{minutes} min"),
+        (hours, minutes) => format!("{hours} h {minutes:02} min"),
+    }
+}
+
+/// The report of a speed test of a drive, a network folder when `remote`.
+/// `first` is its first test, with its date as it is to be shown.
+pub fn speed_report(speed: &Speed, first: Option<(&First, String)>, remote: bool) -> String {
+    let told =
+        |what: String, rate: Rate| format!("{what}: {}", self::speed(rate.bytes, rate.seconds));
+    let mut lines = vec![
+        tr("Speed test"),
+        told(tr("Writing speed"), speed.written),
+        told(tr("Reading speed"), speed.read),
+        String::new(),
+        tr("Writing {size} of photos on it takes about {time}.")
+            .replace("{size}", &glib::format_size(EXAMPLE))
+            .replace("{time}", &about(EXAMPLE, speed.written.per_second())),
+    ];
+    if remote {
+        lines.push(tr(
+            "This is the speed of the network and of the NAS together.",
+        ));
+    }
+    if let Some((first, when)) = first {
+        for (rate, before, slower) in [
+            (
+                speed.written,
+                first.written,
+                tr("Writing is much slower than in the first test, on {when}: it was {speed}."),
+            ),
+            (
+                speed.read,
+                first.read,
+                tr("Reading is much slower than in the first test, on {when}: it was {speed}."),
+            ),
+        ] {
+            if is_much_slower(rate, before) {
+                lines.push(
+                    slower
+                        .replace("{when}", &when)
+                        .replace("{speed}", &self::speed(before as u64, 1.0)),
+                );
+            }
+        }
+    }
+    lines.push(tr("The temporary file was deleted."));
+    lines.join("\n")
+}
+
 fn card_line(identity: Option<&(String, String)>) -> Option<String> {
     identity.map(|(model, made)| format!("{}: {model}, {} {made}", tr("Card"), tr("made")))
 }
@@ -367,6 +427,41 @@ mod tests {
         assert!(whole_report(&damaged, None).ends_with(
             "Unreadable parts:\n  dd: error reading '/dev/mmcblk0': Input/output error"
         ));
+    }
+
+    #[test]
+    fn the_report_of_a_speed_test_tells_what_it_means_and_what_got_worse() {
+        let rate = |bytes, seconds| Rate { bytes, seconds };
+        let speed = Speed {
+            written: rate(1_000_000_000, 10.0),
+            read: rate(1_000_000_000, 8.0),
+        };
+        assert_eq!(
+            speed_report(&speed, None, false)
+                .lines()
+                .collect::<Vec<_>>(),
+            [
+                "Speed test",
+                "Writing speed: 100.0\u{a0}MB/s",
+                "Reading speed: 125.0\u{a0}MB/s",
+                "",
+                "Writing 64.0\u{a0}GB of photos on it takes about 11 min.",
+                "The temporary file was deleted.",
+            ]
+        );
+        let first = First {
+            when: String::new(),
+            written: 110e6,
+            read: 300e6,
+        };
+        let report = speed_report(&speed, Some((&first, "2026-12-29".to_string())), true);
+        assert!(report.contains("the network and of the NAS"));
+        assert!(!report.contains("Writing is much slower"));
+        assert!(report.contains(
+            "Reading is much slower than in the first test, on 2026-12-29: it was 300.0\u{a0}MB/s."
+        ));
+        assert_eq!(about(EXAMPLE, 5e6), "3 h 33 min");
+        assert_eq!(about(EXAMPLE, 7e9), "less than a minute");
     }
 
     #[test]

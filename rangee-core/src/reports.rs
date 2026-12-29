@@ -24,6 +24,8 @@ pub enum Kind {
     Files,
     /// A whole card was read, its empty room included.
     Whole,
+    /// How fast it writes and reads was measured.
+    Speed,
 }
 
 impl Kind {
@@ -32,11 +34,12 @@ impl Kind {
             Kind::Full => "full",
             Kind::Files => "files",
             Kind::Whole => "whole",
+            Kind::Speed => "speed",
         }
     }
 
     fn from_word(word: &str) -> Option<Kind> {
-        [Kind::Full, Kind::Files, Kind::Whole]
+        [Kind::Full, Kind::Files, Kind::Whole, Kind::Speed]
             .into_iter()
             .find(|kind| kind.word() == word)
     }

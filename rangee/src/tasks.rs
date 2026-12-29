@@ -91,6 +91,10 @@ pub fn spawn_sync(
     rule: rangee_core::albums::OtherSidecarRule,
 ) {
     thread::spawn(move || {
+        if let Err(error) = rangee_core::speed::remove_leftover(&root) {
+            let what = tr("The file of a speed test cut short could not be deleted");
+            post(&sender, Message::Log(format!("{what}: {error}")));
+        }
         let result = Library::open_or_create(&root).and_then(|mut library| {
             let report = if rebuild {
                 library.rebuild()
@@ -4411,6 +4415,74 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
         }
     });
     jobs
+}
+
+/// Measures how fast the drive at `root` writes and reads, and keeps the
+/// result with its health reports.
+pub fn spawn_speed_test(
+    sender: Sender<Message>,
+    task: u64,
+    cancel: Arc<AtomicBool>,
+    root: PathBuf,
+    remote: bool,
+) {
+    use rangee_core::reports::{Kind, reports_dir, save};
+    use rangee_core::speed::{Limits, keep, measure};
+    thread::spawn(move || {
+        let tell = |fraction: f64, reads: bool| {
+            let text = match reads {
+                false => tr("Writing a temporary file"),
+                true => tr("Reading it back from the drive"),
+            };
+            let progress = Message::Progress {
+                task,
+                fraction,
+                text,
+            };
+            post(&sender, progress);
+        };
+        tell(0.0, false);
+        let mut told = Instant::now();
+        let measured = measure(&root, Limits::default(), &cancel, &mut |done, reads| {
+            // Telling of every piece read would flood the window.
+            if told.elapsed() >= Duration::from_millis(250) {
+                told = Instant::now();
+                tell(done, reads);
+            }
+        });
+        let kept = measured.and_then(|speed| {
+            let Some(speed) = speed else {
+                return Ok(None);
+            };
+            let (dir, now) = (reports_dir(&root, None), rangee_core::now_utc());
+            let first = keep(&dir, &now, &speed)?;
+            let first = first.as_ref().map(|first| {
+                let when = crate::window::local_time(&first.when);
+                (first, when.unwrap_or_else(|| first.when.clone()))
+            });
+            let text = crate::health_window::speed_report(&speed, first, remote);
+            let path = save(&dir, &now, Kind::Speed, &text)?;
+            Ok(Some((path, text)))
+        });
+        match kept {
+            Ok(Some((path, text))) => {
+                post(&sender, Message::HealthReportSaved { of: root, path });
+                // The two speeds, that follow the title.
+                let speeds: Vec<&str> = text.lines().skip(1).take(2).collect();
+                finish(&sender, task, speeds.join(" — "), false);
+            }
+            Ok(None) => {
+                let said = tr("Speed test stopped");
+                post(&sender, Message::SpeedNotTested(root, said.clone()));
+                finish(&sender, task, said, false);
+            }
+            Err(error) => {
+                let said = format!("{}: {}", tr("Speed not measured"), reason(error));
+                post(&sender, Message::SpeedNotTested(root, said.clone()));
+                finish(&sender, task, said, true);
+            }
+        }
+    });
 }
 
 /// Reads a memory card to tell what of it cannot be read: every file, or

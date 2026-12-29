@@ -1022,6 +1022,9 @@ msgstr "File letti"
 msgid "Whole card read"
 msgstr "Intera scheda letta"
 
+msgid "Speed test"
+msgstr "Test di velocità"
+
 msgid "Copy the report shown"
 msgstr "Copia il rapporto mostrato"
 
@@ -1037,6 +1040,30 @@ msgstr "Ancora nessun rapporto. I pulsanti qui sopra ne creano uno; ciascuno vie
 msgid "too quick to tell"
 msgstr "troppo rapido per dirlo"
 
+msgid "less than a minute"
+msgstr "meno di un minuto"
+
+msgid "Writing speed"
+msgstr "Velocità di scrittura"
+
+msgid "Reading speed"
+msgstr "Velocità di lettura"
+
+msgid "Writing {size} of photos on it takes about {time}."
+msgstr "Scriverci {size} di foto richiede circa {time}."
+
+msgid "This is the speed of the network and of the NAS together."
+msgstr "È la velocità della rete e del NAS insieme."
+
+msgid "Writing is much slower than in the first test, on {when}: it was {speed}."
+msgstr "La scrittura è molto più lenta che nel primo test, il {when}: era di {speed}."
+
+msgid "Reading is much slower than in the first test, on {when}: it was {speed}."
+msgstr "La lettura è molto più lenta che nel primo test, il {when}: era di {speed}."
+
+msgid "The temporary file was deleted."
+msgstr "Il file temporaneo è stato eliminato."
+
 msgid "Card"
 msgstr "Scheda"
 
@@ -1048,9 +1075,6 @@ msgstr "Controllo dei file della scheda"
 
 msgid "in"
 msgstr "in"
-
-msgid "Reading speed"
-msgstr "Velocità di lettura"
 
 msgid "Unreadable"
 msgstr "Illeggibili"
@@ -2090,6 +2114,9 @@ msgstr "Mostra in sequenza le foto di questa pagina a tutto schermo; se ne sono 
 msgid "Other ways to play the photos"
 msgstr "Altri modi di mostrare le foto in sequenza"
 
+msgid "The file of a speed test cut short could not be deleted"
+msgstr "Non è stato possibile eliminare il file di un test di velocità interrotto"
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "foto hanno ricevuto stelle, etichette, testi o parole chiave da altri programmi"
 
@@ -2474,6 +2501,18 @@ msgstr "l'origine è in sola lettura (su una scheda, controllare il blocco di pr
 msgid "photos"
 msgstr "foto"
 
+msgid "Writing a temporary file"
+msgstr "Scrittura di un file temporaneo"
+
+msgid "Reading it back from the drive"
+msgstr "Rilettura dall'unità"
+
+msgid "Speed test stopped"
+msgstr "Test di velocità fermato"
+
+msgid "Speed not measured"
+msgstr "Velocità non misurata"
+
 msgid "Card not checked"
 msgstr "Scheda non controllata"
 
@@ -2848,9 +2887,6 @@ msgstr "Ultimo autotest"
 
 msgid "Powered on"
 msgstr "Tempo di accensione"
-
-msgid "less than a minute"
-msgstr "meno di un minuto"
 
 msgid "about"
 msgstr "circa"
@@ -4175,6 +4211,18 @@ msgstr "Nuovo rapporto"
 msgid "Ask the drive for its full health report: the system asks for the administrator password"
 msgstr "Chiede all'unità il suo rapporto di salute completo: il sistema richiede la password di amministratore"
 
+msgid "Test the speed"
+msgstr "Prova la velocità"
+
+msgid "Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."
+msgstr "Scrivere sull'unità un file temporaneo di 1 GB al massimo, rileggerlo, poi eliminarlo: circa 30 secondi. Le tue foto non vengono toccate."
+
+msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
+msgstr "È in corso un'altra attività: l'unità sembrerebbe più lenta di quanto è. Prova la velocità quando sarà finita."
+
+msgid "Testing the speed: about 30 seconds. The result is then shown here."
+msgstr "Test della velocità: circa 30 secondi. Il risultato appare poi qui."
+
 msgid "Check the files"
 msgstr "Controlla i file"
 
@@ -4813,9 +4861,6 @@ msgstr "Connettiti a questa cartella di rete"
 
 msgid "Health reports…"
 msgstr "Rapporti di salute…"
-
-msgid "Speed test"
-msgstr "Test di velocità"
 
 msgid "Stop working on it"
 msgstr "Smetti di lavorarci"

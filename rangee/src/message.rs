@@ -635,6 +635,10 @@ pub enum Message {
     CheckCardFiles(PathBuf),
     /// Read a whole memory card, which asks for the administrator password.
     CheckWholeCard(PathBuf),
+    /// Measure how fast this drive writes and reads.
+    TestSpeed(PathBuf),
+    /// It was stopped or it failed, in words.
+    SpeedNotTested(PathBuf, String),
     /// A health report of the drive or card `of` was kept in `path`.
     HealthReportSaved {
         of: PathBuf,

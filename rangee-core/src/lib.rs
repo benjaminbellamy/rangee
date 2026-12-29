@@ -55,6 +55,7 @@ pub mod s3;
 pub mod scan;
 pub mod search;
 pub mod sign_in;
+pub mod speed;
 pub mod sync;
 pub mod synced;
 pub mod taken;

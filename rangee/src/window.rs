@@ -11172,7 +11172,8 @@ impl Ui {
             Message::ShowDriveHealth(root) => {
                 // Nothing can be run as administrator from inside a Flatpak.
                 let mut runs: Vec<crate::health_window::Run> = Vec::new();
-                if !crate::health::sandboxed() {
+                // A network folder has no drive to report on.
+                if !crate::health::sandboxed() && !is_remote(&root) {
                     let of = root.clone();
                     runs.push((
                         tr("New report"),
@@ -11180,8 +11181,41 @@ impl Ui {
                         Box::new(move || Message::HealthReport(of.clone())),
                     ));
                 }
+                let of = root.clone();
+                runs.push((
+                    tr("Test the speed"),
+                    tr("Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."),
+                    Box::new(move || Message::TestSpeed(of.clone())),
+                ));
                 let dir = rangee_core::reports::reports_dir(&root, None);
                 self.show_health(&root, Some(dir), runs);
+            }
+            Message::SpeedNotTested(root, said) => self.tell_speed(&root, &said),
+            Message::TestSpeed(root) => {
+                let running = self
+                    .state
+                    .borrow()
+                    .tasks
+                    .values()
+                    .any(|task| !task.finished);
+                let shown = |window: &Rc<crate::health_window::HealthWindow>| window.of == root;
+                if !self.health_window.borrow().as_ref().is_some_and(shown) {
+                    self.handle(Message::ShowDriveHealth(root.clone()));
+                }
+                if running {
+                    self.tell_speed(&root, &tr(
+                        "Another task is running, which would make the drive look slower than it is. Test the speed once it is over.",
+                    ));
+                    return;
+                }
+                self.tell_speed(
+                    &root,
+                    &tr("Testing the speed: about 30 seconds. The result is then shown here."),
+                );
+                let title = format!("{} — {}", tr("Speed test"), folder_name(&root));
+                let (task, cancel) = self.add_task(&title, None, true);
+                let remote = is_remote(&root);
+                tasks::spawn_speed_test(self.sender.clone(), task, cancel, root, remote);
             }
             Message::ShowCardHealth(card) => {
                 let of = card.clone();
@@ -16787,6 +16821,15 @@ impl Ui {
         }
     }
 
+    /// Says something of the speed test of a drive, in its window.
+    fn tell_speed(&self, root: &Path, said: &str) {
+        if let Some(window) = self.health_window.borrow().as_ref()
+            && window.of == root
+        {
+            window.say(said);
+        }
+    }
+
     /// Where the reports of a memory card are kept: on the working drive,
     /// under the name of the card. `None` while no working drive is open.
     fn card_reports(&self, card: &Path) -> Result<Option<PathBuf>, String> {
@@ -18914,7 +18957,6 @@ impl Ui {
             let reachable = !connected && network_address(root).is_some();
             let mut menu: Vec<ItemAction> = Vec::new();
             let mut buttons = Vec::new();
-            let mut planned = Vec::new();
             if active {
                 menu.push((tr("Open"), |_| Message::OpenLastAlbum));
                 menu.push((tr("Import"), |_| Message::Go(Place::Import)));
@@ -18957,7 +18999,7 @@ impl Ui {
                 menu.push((tr("Health reports…"), Message::ShowDriveHealth));
             }
             if connected {
-                planned.push(tr("Speed test"));
+                menu.push((tr("Speed test"), Message::TestSpeed));
             }
             if active {
                 menu.push((tr("Stop working on it"), |_| Message::CloseDrive));
@@ -18990,7 +19032,7 @@ impl Ui {
                 },
                 menu,
                 buttons,
-                planned,
+                planned: Vec::new(),
             });
         }
         for root in &state.other_drives {

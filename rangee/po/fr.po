@@ -1022,6 +1022,9 @@ msgstr "Fichiers lus"
 msgid "Whole card read"
 msgstr "Carte entière lue"
 
+msgid "Speed test"
+msgstr "Test de vitesse"
+
 msgid "Copy the report shown"
 msgstr "Copier le rapport affiché"
 
@@ -1037,6 +1040,30 @@ msgstr "Pas encore de rapport. Les boutons ci-dessus en font un ; chacun est co
 msgid "too quick to tell"
 msgstr "trop rapide pour le dire"
 
+msgid "less than a minute"
+msgstr "moins d’une minute"
+
+msgid "Writing speed"
+msgstr "Vitesse d’écriture"
+
+msgid "Reading speed"
+msgstr "Vitesse de lecture"
+
+msgid "Writing {size} of photos on it takes about {time}."
+msgstr "Y écrire {size} de photos prend environ {time}."
+
+msgid "This is the speed of the network and of the NAS together."
+msgstr "C’est la vitesse du réseau et du NAS ensemble."
+
+msgid "Writing is much slower than in the first test, on {when}: it was {speed}."
+msgstr "L’écriture est bien plus lente qu’au premier test, le {when} : elle était de {speed}."
+
+msgid "Reading is much slower than in the first test, on {when}: it was {speed}."
+msgstr "La lecture est bien plus lente qu’au premier test, le {when} : elle était de {speed}."
+
+msgid "The temporary file was deleted."
+msgstr "Le fichier temporaire a été supprimé."
+
 msgid "Card"
 msgstr "Carte"
 
@@ -1048,9 +1075,6 @@ msgstr "Contrôle des fichiers de la carte"
 
 msgid "in"
 msgstr "en"
-
-msgid "Reading speed"
-msgstr "Vitesse de lecture"
 
 msgid "Unreadable"
 msgstr "Illisibles"
@@ -2090,6 +2114,9 @@ msgstr "Faire défiler les photos de cette page sur tout l’écran ; si plusie
 msgid "Other ways to play the photos"
 msgstr "Autres façons de faire défiler les photos"
 
+msgid "The file of a speed test cut short could not be deleted"
+msgstr "Le fichier d’un test de vitesse interrompu n’a pas pu être supprimé"
+
 msgid "photos took stars, labels, texts or keywords from other software"
 msgstr "photos ont reçu des étoiles, des étiquettes, des textes ou des mots-clés d’un autre logiciel"
 
@@ -2474,6 +2501,18 @@ msgstr "l’origine est en lecture seule (sur une carte, vérifiez le verrou)"
 msgid "photos"
 msgstr "photos"
 
+msgid "Writing a temporary file"
+msgstr "Écriture d’un fichier temporaire"
+
+msgid "Reading it back from the drive"
+msgstr "Relecture depuis le disque"
+
+msgid "Speed test stopped"
+msgstr "Test de vitesse arrêté"
+
+msgid "Speed not measured"
+msgstr "Vitesse non mesurée"
+
 msgid "Card not checked"
 msgstr "Carte non contrôlée"
 
@@ -2848,9 +2887,6 @@ msgstr "Dernier autotest"
 
 msgid "Powered on"
 msgstr "Sous tension"
-
-msgid "less than a minute"
-msgstr "moins d’une minute"
 
 msgid "about"
 msgstr "environ"
@@ -4175,6 +4211,18 @@ msgstr "Nouveau rapport"
 msgid "Ask the drive for its full health report: the system asks for the administrator password"
 msgstr "Demander au disque son rapport de santé complet : le système demande le mot de passe administrateur"
 
+msgid "Test the speed"
+msgstr "Tester la vitesse"
+
+msgid "Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."
+msgstr "Écrire un fichier temporaire de 1 Go au plus sur le disque, le relire, puis le supprimer : environ 30 secondes. Vos photos ne sont pas touchées."
+
+msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
+msgstr "Une autre tâche est en cours : le disque paraîtrait plus lent qu’il ne l’est. Testez la vitesse quand elle sera finie."
+
+msgid "Testing the speed: about 30 seconds. The result is then shown here."
+msgstr "Test de la vitesse : environ 30 secondes. Le résultat s’affiche ensuite ici."
+
 msgid "Check the files"
 msgstr "Contrôler les fichiers"
 
@@ -4813,9 +4861,6 @@ msgstr "Se connecter à ce dossier réseau"
 
 msgid "Health reports…"
 msgstr "Rapports de santé…"
-
-msgid "Speed test"
-msgstr "Test de vitesse"
 
 msgid "Stop working on it"
 msgstr "Ne plus travailler dessus"

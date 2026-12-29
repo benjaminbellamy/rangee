@@ -3725,13 +3725,13 @@ msgstr ""
 msgid "The address of the service on this computer that writes descriptions"
 msgstr ""
 
+msgid "Ask Ollama again which models it holds"
+msgstr ""
+
 msgid "Address of Ollama"
 msgstr ""
 
 msgid "The model that looks at your photos and describes them, among those installed that can see"
-msgstr ""
-
-msgid "Ask Ollama again which models it holds"
 msgstr ""
 
 msgid "Model for captions and keywords"
@@ -4370,7 +4370,7 @@ msgstr ""
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr ""
 
-msgid "{} is not installed. Type this in a terminal, then press the button beside the list:"
+msgid "{} is not installed. Type this in a terminal, then press the button beside the address of Ollama:"
 msgstr ""
 
 msgid "Ollama does not answer at this address"

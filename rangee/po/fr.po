@@ -4376,8 +4376,8 @@ msgstr "Une sauvegarde est déjà en cours : voyez les Tâches, où elle peut �
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Aucun serveur Immich n’est encore indiqué : donnez son adresse et une clé dans les paramètres, sous Partage"
 
-msgid "{} is not installed. Type this in a terminal, then press the button beside the list:"
-msgstr "{} n’est pas installé. Tapez ceci dans un terminal, puis appuyez sur le bouton à côté de la liste :"
+msgid "{} is not installed. Type this in a terminal, then press the button beside the address of Ollama:"
+msgstr "{} n’est pas installé. Tapez ceci dans un terminal, puis appuyez sur le bouton à côté de l’adresse d’Ollama :"
 
 msgid "Ollama does not answer at this address"
 msgstr "Ollama ne répond pas à cette adresse"

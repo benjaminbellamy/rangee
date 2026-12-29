@@ -9353,10 +9353,19 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // Enter asks at the address just typed.
     let typed = sender.clone();
     describe_address.connect_activate(move |_| post(&typed, Message::ListDescribeModels));
+    let list_models = gtk::Button::from_icon_name("view-refresh-symbolic");
+    list_models.add_css_class("flat");
+    list_models.set_tooltip_text(Some(&tr("Ask Ollama again which models it holds")));
+    let asked = sender.clone();
+    list_models.connect_clicked(move |_| post(&asked, Message::ListDescribeModels));
+    let address_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    describe_address.set_hexpand(true);
+    address_line.append(&describe_address);
+    address_line.append(&list_models);
     setting_line(
         &table,
         &left_label(&tr("Address of Ollama"), None),
-        &describe_address,
+        &address_line,
     );
     let filling_models = Rc::new(Cell::new(false));
     let (describe_models, describe_model_names) = model_list(
@@ -9367,19 +9376,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         Message::DescribeModelChosen,
     );
-    let list_models = gtk::Button::from_icon_name("view-refresh-symbolic");
-    list_models.add_css_class("flat");
-    list_models.set_tooltip_text(Some(&tr("Ask Ollama again which models it holds")));
-    let asked = sender.clone();
-    list_models.connect_clicked(move |_| post(&asked, Message::ListDescribeModels));
-    let model_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    model_line.set_halign(gtk::Align::Start);
-    model_line.append(&describe_models);
-    model_line.append(&list_models);
     setting_line(
         &table,
         &left_label(&tr("Model for captions and keywords"), None),
-        &model_line,
+        &describe_models,
     );
     let (post_models, post_model_names) = model_list(
         &sender,
@@ -9478,8 +9478,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &later_button(&tr("Allow")),
     );
     for asks in [
-        describe_address.upcast_ref::<gtk::Widget>(),
-        model_line.upcast_ref(),
+        address_line.upcast_ref::<gtk::Widget>(),
+        describe_models.upcast_ref(),
         post_models.upcast_ref(),
         describe_language.upcast_ref(),
         temperature.upcast_ref(),
@@ -15527,7 +15527,7 @@ impl Ui {
                 let note = missing
                     .iter()
                     .map(|model| {
-                        tr("{} is not installed. Type this in a terminal, then press the button beside the list:")
+                        tr("{} is not installed. Type this in a terminal, then press the button beside the address of Ollama:")
                             .replace("{}", model)
                             + &format!("\nollama pull {model}")
                     })

@@ -4376,8 +4376,8 @@ msgstr "Er loopt al een back-up: zie de Taken, waar hij kan worden gestopt"
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Er is nog geen Immich-server opgegeven: geef het adres en een sleutel op in de instellingen, onder Delen"
 
-msgid "{} is not installed. Type this in a terminal, then press the button beside the list:"
-msgstr "{} is niet geïnstalleerd. Typ dit in een terminal en druk dan op de knop naast de lijst:"
+msgid "{} is not installed. Type this in a terminal, then press the button beside the address of Ollama:"
+msgstr "{} is niet geïnstalleerd. Typ dit in een terminal en druk dan op de knop naast het adres van Ollama:"
 
 msgid "Ollama does not answer at this address"
 msgstr "Ollama antwoordt niet op dit adres"

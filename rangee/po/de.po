@@ -4376,8 +4376,8 @@ msgstr "Es läuft bereits eine Sicherung: siehe die Aufgaben, wo sie sich anhalt
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Noch ist kein Immich-Server angegeben: Geben Sie seine Adresse und einen Schlüssel in den Einstellungen unter Teilen an"
 
-msgid "{} is not installed. Type this in a terminal, then press the button beside the list:"
-msgstr "{} ist nicht installiert. Geben Sie dies in ein Terminal ein und drücken Sie dann den Knopf neben der Liste:"
+msgid "{} is not installed. Type this in a terminal, then press the button beside the address of Ollama:"
+msgstr "{} ist nicht installiert. Geben Sie dies in ein Terminal ein und drücken Sie dann den Knopf neben der Adresse von Ollama:"
 
 msgid "Ollama does not answer at this address"
 msgstr "Ollama antwortet unter dieser Adresse nicht"

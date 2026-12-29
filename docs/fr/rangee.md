@@ -865,12 +865,13 @@ photos s’ouvre aussi vite qu’un petit.
 
 ### La page des albums
 
-Un tableau de tous les albums : leurs dates, leurs photos, leur taille,
+Un tableau de tous les albums : leurs dates, leurs photos, leur taille,
 combien de photos sont analysées et combien sont marquées pour la corbeille.
-Pour chaque copie cochée, une colonne dit si l’album y est ; pour chaque
+Pour chaque copie cochée, une colonne dit si l’album y est ; pour chaque
 stockage coché, une colonne dit où en est sa sauvegarde et ce qu’elle coûte.
-Les deux permettent de choisir si l’album y va. Un clic sur un album l’ouvre
-; un clic sur le titre d’une des premières colonnes trie le tableau.
+Les deux permettent de choisir si l’album y va. Un clic sur un album
+l’ouvre ; un clic sur le titre d’une des premières colonnes trie le tableau.
+La colonne **Règle 3-2-1** dit si chaque album la suit.
 
 ### La liste des photos
 
@@ -1151,12 +1152,11 @@ disque.
 
 ### Albums
 
-Un clic droit dans la liste des albums crée un nouvel album, en renomme un, ou
-en supprime un après avoir demandé. Un album supprimé n’est pas effacé : son
-dossier est déplacé dans la corbeille du disque. Les photos que l’on fait
-glisser de la liste sur un album y sont déplacées avec tous leurs fichiers ;
-les fichiers d’images que l’on fait glisser d’ailleurs sur un album y sont
-importés.
+Un clic droit dans la liste des albums crée un nouvel album, en renomme un,
+ou en supprime un après avoir demandé. Voir plus bas ce que font la copie et
+la suppression. Les photos que l’on fait glisser de la liste sur un album y
+sont déplacées avec tous leurs fichiers ; les fichiers d’images que l’on
+fait glisser d’ailleurs sur un album y sont importés.
 
 **Déplacer**, au-dessus des photos ou dans leur menu, demande vers quel album
 vont les photos sélectionnées : tapez une partie de son nom, ou le nom d’un
@@ -1169,6 +1169,40 @@ l’album en contient déjà une du même nom.
 celles que l’on a fait glisser aussi. Le bouton reste là tant que rangée n’a
 rien d’autre à dire. Un album créé pour elles, désormais vide, va dans la
 corbeille du disque.
+
+### Les albums et les autres disques
+
+rangée se souvient des albums de chaque disque qu’il a ouvert, avec quatre
+petites images de chacun. Ceux que le disque utilisé en ce moment ne
+contient pas sont en gris, dans le panneau de gauche et sur la page des
+albums. L’œil, à côté de **Albums**, les montre ou les cache.
+
+Un clic sur un album en gris ouvre une page à son sujet : ses images, les
+disques et les sauvegardes en ligne qui le contiennent, et s’il suit la
+règle 3-2-1. Si l’un de ces disques est connecté, **Passer à ce disque et
+l’ouvrir** permet de continuer dessus. Le panneau de droite dit où en est la
+règle 3-2-1 pour les albums de ce disque.
+
+Dans le menu d’un album, avec un clic droit :
+
+- **Copier sur un autre disque** le copie sur une copie connectée de la
+  photothèque. Sur un album en gris, **Copier sur ce disque** l’apporte ici.
+- **Supprimer cet album…** demande d’où. **Supprimer de ce disque
+  seulement** relit chaque photo sur un disque connecté qui contient tous
+  les albums, puis la supprime ici définitivement. Une photo qui y manque ou
+  y est abîmée reste ici. **Supprimer de partout** met l’album dans la
+  corbeille de ce disque et des copies connectées. Il ne peut alors être
+  repris qu’à la main. Les copies débranchées suivent à leur prochaine
+  synchronisation, et les sauvegardes en ligne le gardent.
+- **Oublier les disques débranchés qui le contiennent…** fait que rangée ne
+  compte plus ces copies. Sur un album en gris, **Oublier cet album…** le
+  retire de la liste. Aucune photo n’est supprimée, et ce qui a été oublié
+  revient quand le disque est rebranché.
+
+Copier un album, ou le supprimer de ce disque seulement, synchronise les
+deux disques en entier, pas seulement cet album. L’un des deux doit contenir
+tous les albums. Sur un disque qui les contient tous, **Supprimer de ce
+disque seulement** est en gris.
 
 ## Ce que rangée calcule à partir des photos
 

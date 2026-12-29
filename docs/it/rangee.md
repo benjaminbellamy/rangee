@@ -846,7 +846,8 @@ sono analizzate e quante sono contrassegnate per il cestino. Per ogni copia
 spuntata, una colonna dice se l'album è lì; per ogni spazio online spuntato,
 una colonna dice a che punto è il suo backup e quanto costa. Entrambe
 permettono di scegliere se l'album va lì. Un clic su un album lo apre; un
-clic sul titolo di una delle prime colonne ordina la tabella.
+clic sul titolo di una delle prime colonne ordina la tabella. La colonna
+**Regola 3-2-1** dice se ogni album la segue.
 
 ### L'elenco delle foto
 
@@ -1120,11 +1121,11 @@ cestino è l'unico modo in cui rangée elimina una foto dall'unità.
 
 ### Album
 
-Un clic destro nell'elenco degli album crea un nuovo album, ne rinomina
-uno, o ne elimina uno dopo aver chiesto conferma. Un album eliminato non
-viene cancellato: la sua cartella passa nel cestino dell'unità. Le foto
-trascinate dall'elenco su un album vi si spostano con tutti i loro file; i
-file di immagine trascinati da altrove su un album vi vengono importati.
+Un clic destro nell'elenco degli album crea un nuovo album, ne rinomina uno,
+o ne elimina uno dopo aver chiesto conferma. Più sotto è spiegato che cosa
+fanno la copia e l'eliminazione. Le foto trascinate dall'elenco su un album
+vi si spostano con tutti i loro file; i file di immagine trascinati da
+altrove su un album vi vengono importati.
 
 **Sposta**, sopra le foto o nel loro menù, chiede in quale album vanno le
 foto selezionate: scrivi una parte del nome, o il nome di un nuovo album.
@@ -1136,6 +1137,40 @@ quel nome.
 **Annulla l'azione**, in fondo alla finestra, rimette le foto al loro posto,
 anche quelle trascinate. Resta lì finché rangée non ha altro da dire. Un
 album creato per loro, ormai vuoto, va nel cestino dell'unità.
+
+### Gli album e le altre unità
+
+rangée ricorda gli album di ogni unità che ha aperto, con quattro piccole
+immagini di ciascuno. Quelli che l'unità usata in questo momento non
+contiene sono in grigio, nel pannello sinistro e nella pagina degli album.
+L'occhio, accanto a **Album**, li mostra o li nasconde.
+
+Un clic su un album grigio apre una pagina che ne parla: le sue immagini, le
+unità e i backup online che lo contengono, e se segue la regola 3-2-1. Se
+una di queste unità è connessa, **Passa a questa unità e apri** permette di
+continuare lì. Il pannello destro dice a che punto è la regola 3-2-1 per gli
+album di questa unità.
+
+Nel menù di un album, con un clic destro:
+
+- **Copia su un'altra unità** lo copia su una copia connessa della libreria.
+  Su un album grigio, **Copia su questa unità** lo porta qui.
+- **Elimina questo album…** chiede da dove. **Elimina solo da questa unità**
+  rilegge ogni foto su un'unità connessa che contiene tutti gli album, poi
+  la elimina qui definitivamente. Una foto che lì manca o è danneggiata
+  resta qui. **Elimina ovunque** sposta l'album nel cestino di questa unità
+  e delle copie connesse. Poi si può riprendere solo a mano. Le copie
+  scollegate seguono alla loro prossima sincronizzazione, e i backup online
+  lo conservano.
+- **Dimentica le unità scollegate che lo contengono…** fa sì che rangée non
+  conti più quelle copie. Su un album grigio, **Dimentica questo album…** lo
+  toglie dall'elenco. Nessuna foto viene eliminata, e ciò che è stato
+  dimenticato torna quando l'unità viene ricollegata.
+
+Copiare un album, o eliminarlo solo da questa unità, sincronizza le due
+unità per intero, non solo quell'album. Una delle due deve contenere tutti
+gli album. Su un'unità che li contiene tutti, **Elimina solo da questa
+unità** è in grigio.
 
 ## Ciò che rangée calcola dalle foto
 

@@ -883,7 +883,8 @@ angekreuzte Kopie sagt eine Spalte, ob das Album dort ist; für jeden
 angekreuzten Speicher sagt eine Spalte, wie es um seine Sicherung steht und
 was sie kostet. Beide lassen Sie wählen, ob das Album dorthin geht. Ein
 Klick auf ein Album öffnet es; ein Klick auf den Titel einer der ersten
-Spalten sortiert die Tabelle.
+Spalten sortiert die Tabelle. Die Spalte **3-2-1-Regel** sagt, ob jedes
+Album ihr folgt.
 
 ### Die Fotoliste
 
@@ -1169,12 +1170,11 @@ Foto vom Laufwerk löscht.
 
 ### Alben
 
-Ein Rechtsklick in der Albumliste legt ein neues Album an, benennt eines
-um oder löscht eines nach Rückfrage. Ein gelöschtes Album wird nicht
-vernichtet: Sein Ordner kommt in den Papierkorb des Laufwerks. Fotos, die
-aus der Liste auf ein Album gezogen werden, wandern mit allen ihren
-Dateien dorthin; Bilddateien, die von anderswo auf ein Album gezogen
-werden, werden in das Album importiert.
+Ein Rechtsklick in der Albumliste legt ein neues Album an, benennt eines um
+oder löscht eines nach Rückfrage. Was Kopieren und Löschen tun, steht weiter
+unten. Fotos, die aus der Liste auf ein Album gezogen werden, wandern mit
+allen ihren Dateien dorthin; Bilddateien, die von anderswo auf ein Album
+gezogen werden, werden in das Album importiert.
 
 **Verschieben**, über den Fotos oder in ihrem Menü, fragt, in welches Album
 die ausgewählten Fotos kommen: Tippen Sie einen Teil seines Namens oder den
@@ -1186,6 +1186,43 @@ das Album schon eines mit diesem Namen enthält.
 **Rückgängig**, unten im Fenster, legt die Fotos zurück, auch gezogene. Es
 bleibt da, bis rangée etwas anderes zu sagen hat. Ein für sie angelegtes,
 nun leeres Album kommt in den Papierkorb des Laufwerks.
+
+### Alben und die anderen Laufwerke
+
+rangée merkt sich die Alben jedes Laufwerks, das es geöffnet hat, mit je
+vier kleinen Bildern. Alben, die das gerade benutzte Laufwerk nicht enthält,
+sind grau, in der linken Seitenleiste und auf der Seite der Alben. Das Auge
+neben **Alben** zeigt oder verbirgt sie.
+
+Ein Klick auf ein graues Album öffnet eine Seite darüber: seine Bilder, die
+Laufwerke und die Online-Sicherungen, die es enthalten, und ob es der
+3-2-1-Regel folgt. Ist eines dieser Laufwerke verbunden, arbeiten Sie mit
+**Zu diesem Laufwerk wechseln und öffnen** dort weiter. Die rechte
+Seitenleiste sagt für die Alben dieses Laufwerks, wie es um die 3-2-1-Regel
+steht.
+
+Im Menü eines Albums, mit einem Rechtsklick:
+
+- **Auf ein anderes Laufwerk kopieren** kopiert es auf eine verbundene Kopie
+  der Bibliothek. Bei einem grauen Album holt **Auf dieses Laufwerk
+  kopieren** es hierher.
+- **Dieses Album löschen…** fragt, wo. **Nur von diesem Laufwerk löschen**
+  liest jedes Foto auf einem verbundenen Laufwerk, das alle Alben enthält,
+  noch einmal und löscht es dann hier endgültig. Ein Foto, das dort fehlt
+  oder beschädigt ist, bleibt hier. **Überall löschen** legt das Album in
+  den Papierkorb dieses Laufwerks und der verbundenen Kopien. Es kann dann
+  nur noch von Hand zurückgeholt werden. Nicht angeschlossene Kopien folgen
+  bei ihrer nächsten Synchronisierung, und Online-Sicherungen behalten es.
+- **Nicht angeschlossene Laufwerke mit diesem Album vergessen…** lässt
+  rangée diese Kopien nicht mehr zählen. Bei einem grauen Album nimmt
+  **Dieses Album vergessen…** es aus der Liste. Es wird kein Foto gelöscht,
+  und das Vergessene kommt zurück, wenn das Laufwerk wieder angeschlossen
+  wird.
+
+Ein Album kopieren oder nur von diesem Laufwerk löschen synchronisiert die
+beiden Laufwerke ganz, nicht nur dieses Album. Eines der beiden muss alle
+Alben enthalten. Auf einem Laufwerk, das alle enthält, ist **Nur von diesem
+Laufwerk löschen** grau.
 
 ## Was rangée aus Fotos berechnet
 

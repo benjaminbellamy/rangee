@@ -855,7 +855,7 @@ Voor elke aangevinkte kopie vertelt een kolom of het album daar staat; voor
 elke aangevinkte opslag vertelt een kolom hoe de back-up ervoor staat en wat
 die kost. Beide laten u kiezen of het album daarheen gaat. Een klik op een
 album opent het; een klik op de titel van een van de eerste kolommen
-sorteert de tabel.
+sorteert de tabel. De kolom **3-2-1-regel** vertelt of elk album die volgt.
 
 ### De lijst met foto’s
 
@@ -1136,11 +1136,10 @@ verwijdert.
 ### Albums
 
 Met een rechterklik in de albumlijst maakt u een nieuw album, hernoemt u er
-een, of verwijdert u er een nadat rangée het heeft gevraagd. Een verwijderd
-album wordt niet gewist: de map ervan gaat naar de prullenbak van de
-schijf. Foto’s die uit de lijst naar een album worden gesleept, gaan
-daarheen met al hun bestanden; afbeeldingsbestanden die van elders naar een
-album worden gesleept, worden erin geïmporteerd.
+een, of verwijdert u er een nadat rangée het heeft gevraagd. Verderop staat
+wat kopiëren en verwijderen doen. Foto’s die uit de lijst naar een album
+worden gesleept, gaan daarheen met al hun bestanden; afbeeldingsbestanden
+die van elders naar een album worden gesleept, worden erin geïmporteerd.
 
 **Verplaatsen**, boven de foto’s of in hun menu, vraagt naar welk album de
 geselecteerde foto’s gaan: typ een deel van de naam, of de naam van een
@@ -1153,6 +1152,42 @@ bevat.
 versleepte. De knop blijft staan totdat rangée iets anders te melden heeft.
 Een album dat ervoor is gemaakt en nu leeg is, gaat naar de prullenbak van
 de schijf.
+
+### Albums en de andere schijven
+
+rangée onthoudt de albums van elke schijf die het heeft geopend, met van elk
+vier kleine afbeeldingen. Albums die niet op de schijf staan die u nu
+gebruikt, zijn grijs, in het linkerpaneel en op de pagina van de albums. Het
+oog naast **Albums** toont of verbergt ze.
+
+Een klik op een grijs album opent een pagina erover: de afbeeldingen, de
+schijven en de online back-ups waarop het staat, en of het de 3-2-1-regel
+volgt. Is een van die schijven verbonden, dan werkt u met **Naar deze schijf
+wisselen en openen** daar verder. Het rechterpaneel vertelt voor de albums
+van deze schijf hoe het met de 3-2-1-regel staat.
+
+In het menu van een album, met een rechterklik:
+
+- **Naar een andere schijf kopiëren** kopieert het naar een verbonden kopie
+  van de bibliotheek. Bij een grijs album haalt **Naar deze schijf
+  kopiëren** het hierheen.
+- **Dit album verwijderen…** vraagt waarvan. **Alleen van deze schijf
+  verwijderen** leest elke foto opnieuw op een verbonden schijf die alle
+  albums bevat, en verwijdert die dan hier definitief. Een foto die daar
+  ontbreekt of beschadigd is, blijft hier. **Overal verwijderen** verplaatst
+  het album naar de prullenbak van deze schijf en van de verbonden kopieën.
+  Het kan dan alleen nog met de hand worden teruggehaald. Losgekoppelde
+  kopieën volgen bij hun volgende synchronisatie, en online back-ups bewaren
+  het.
+- **Losgekoppelde schijven met dit album vergeten…** laat rangée die kopieën
+  niet meer meetellen. Bij een grijs album haalt **Dit album vergeten…** het
+  uit de lijst. Er wordt geen foto verwijderd, en wat is vergeten komt terug
+  als de schijf weer wordt aangesloten.
+
+Een album kopiëren, of het alleen van deze schijf verwijderen,
+synchroniseert de twee schijven helemaal, niet alleen dat album. Een van de
+twee moet alle albums bevatten. Op een schijf die ze allemaal bevat, is
+**Alleen van deze schijf verwijderen** grijs.
 
 ## Wat rangée uit foto’s berekent
 

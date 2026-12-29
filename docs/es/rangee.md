@@ -852,7 +852,7 @@ copia marcada, una columna dice si el álbum está allí; para cada
 almacenamiento marcado, una columna dice cómo está su copia de seguridad y
 lo que cuesta. Ambas permiten elegir si el álbum va allí. Un clic en un
 álbum lo abre; un clic en el título de una de las primeras columnas ordena
-la tabla.
+la tabla. La columna **Regla 3-2-1** dice si cada álbum la sigue.
 
 ### La lista de fotos
 
@@ -1124,12 +1124,11 @@ unidad.
 
 ### Álbumes
 
-Un clic derecho en la lista de álbumes crea un álbum nuevo, renombra uno,
-o elimina uno después de preguntar. Un álbum eliminado no se borra: su
-carpeta se mueve a la papelera de la unidad. Las fotos arrastradas desde
-la lista hasta un álbum se mueven a él con todos sus archivos; los
-archivos de imagen arrastrados desde otro sitio hasta un álbum se importan
-a él.
+Un clic derecho en la lista de álbumes crea un álbum nuevo, renombra uno, o
+elimina uno después de preguntar. Más abajo se explica qué hacen copiar y
+eliminar. Las fotos arrastradas desde la lista hasta un álbum se mueven a él
+con todos sus archivos; los archivos de imagen arrastrados desde otro sitio
+hasta un álbum se importan a él.
 
 **Mover**, encima de las fotos o en su menú, pregunta a qué álbum van las
 fotos seleccionadas: escribe parte de su nombre, o el nombre de un álbum
@@ -1142,6 +1141,40 @@ tiene una con ese nombre.
 sitio, también las arrastradas. Sigue ahí hasta que rangée tenga otra cosa
 que decir. Un álbum creado para ellas, ya vacío, va a la papelera de la
 unidad.
+
+### Los álbumes y las demás unidades
+
+rangée recuerda los álbumes de cada unidad que ha abierto, con cuatro
+imágenes pequeñas de cada uno. Los que no contiene la unidad que usas ahora
+están en gris, en el panel izquierdo y en la página de los álbumes. El ojo,
+junto a **Álbumes**, los muestra o los oculta.
+
+Un clic en un álbum gris abre una página sobre él: sus imágenes, las
+unidades y las copias de seguridad en línea que lo contienen, y si sigue la
+regla 3-2-1. Si una de esas unidades está conectada, **Cambiar a esta unidad
+y abrir** permite seguir en ella. El panel derecho dice cómo está la regla
+3-2-1 para los álbumes de esta unidad.
+
+En el menú de un álbum, con un clic derecho:
+
+- **Copiar en otra unidad** lo copia en una copia conectada de la
+  biblioteca. En un álbum gris, **Copiar en esta unidad** lo trae aquí.
+- **Eliminar este álbum…** pregunta de dónde. **Eliminar solo de esta
+  unidad** vuelve a leer cada foto en una unidad conectada que contiene
+  todos los álbumes, y luego la elimina aquí definitivamente. Una foto que
+  falta o está dañada allí se queda aquí. **Eliminar de todas partes** mueve
+  el álbum a la papelera de esta unidad y de las copias conectadas. Después
+  solo se puede recuperar a mano. Las copias desconectadas lo harán en su
+  próxima sincronización, y las copias de seguridad en línea lo conservan.
+- **Olvidar las unidades desconectadas que lo contienen…** hace que rangée
+  ya no cuente esas copias. En un álbum gris, **Olvidar este álbum…** lo
+  quita de la lista. No se elimina ninguna foto, y lo olvidado vuelve cuando
+  la unidad se conecta de nuevo.
+
+Copiar un álbum, o eliminarlo solo de esta unidad, sincroniza las dos
+unidades por completo, no solo ese álbum. Una de las dos debe contener todos
+los álbumes. En una unidad que los contiene todos, **Eliminar solo de esta
+unidad** está en gris.
 
 ## Lo que rangée calcula a partir de las fotos
 

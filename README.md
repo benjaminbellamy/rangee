@@ -157,6 +157,11 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Keeps a second copy of the working drive, on another disk or a NAS, in
   sync when you ask. You say of each album whether it goes to each copy; an
   icon shows whether it is there.
+- Remembers the albums of all your drives, even unplugged ones: they stay in
+  the list, in grey, with small pictures, the drives that hold them, and
+  whether they follow the 3-2-1 rule.
+- Copies an album to another drive, and deletes one from a single drive, once
+  its photos were checked on another, or from everywhere.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible
   storages. Each album has its own choice for each storage, and an icon
   shows how its backup stands.

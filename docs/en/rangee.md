@@ -799,7 +799,8 @@ photos are analysed and how many are marked for the trash. For each ticked
 copy, a column tells whether the album is there; for each ticked storage, a
 column tells how its backup stands and what it costs. Both let you choose
 whether the album goes there. A click on an album opens it; a click on the
-title of one of the first columns sorts the table.
+title of one of the first columns sorts the table. The **3-2-1 rule** column
+tells whether each album follows it.
 
 ### The list of photos
 
@@ -1054,10 +1055,9 @@ trash is the only way rangée deletes a photo from the drive.
 ### Albums
 
 A right click in the album list makes a new album, renames one, or deletes
-one after asking. A deleted album is not erased: its folder moves to the
-trash of the drive. Photos dragged from the list onto an album move there
-with all their files; image files dragged from elsewhere onto an album are
-imported into it.
+one after asking. See below what copying and deleting do. Photos dragged
+from the list onto an album move there with all their files; image files
+dragged from elsewhere onto an album are imported into it.
 
 **Move**, above the photos or in their menu, asks which album the selected
 photos go to: type part of its name, or the name of a new album. **No
@@ -1068,6 +1068,39 @@ A photo stays where it is when the album already holds one of that name.
 **Undo**, at the bottom of the window, puts the photos back, dragged ones
 too. It stays there until rangée has something else to say. An album made
 for them, now empty, goes to the trash of the drive.
+
+### Albums and the other drives
+
+rangée remembers the albums of every drive it opened, with four small
+pictures of each. Those that the drive you use now does not hold are in
+grey, in the left panel and on the page of the albums. The eye, beside
+**Albums**, shows or hides them.
+
+A click on a grey album opens a page about it: its pictures, the drives and
+the online backups that hold it, and whether it follows the 3-2-1 rule. If
+one of these drives is connected, **Switch to this drive and open** goes on
+working there. The right panel tells the 3-2-1 rule for the albums of this
+drive.
+
+In the menu of an album, with a right click:
+
+- **Copy to another drive** copies it to a connected copy of the library. On
+  a grey album, **Copy to this drive** brings it here.
+- **Delete this album…** asks from where. **Delete from this drive only**
+  reads each photo again on a connected drive that holds all the albums,
+  then deletes it here for good. A photo that is missing or damaged there
+  stays here. **Delete from everywhere** moves the album to the trash of
+  this drive and of the connected copies. It can then only be taken back by
+  hand. Unplugged copies follow at their next sync, and online backups keep
+  it.
+- **Forget the unplugged drives that hold it…** has rangée no longer count
+  these copies. On a grey album, **Forget this album…** takes it off the
+  list. No photo is deleted, and what was forgotten comes back when the
+  drive is plugged in again.
+
+Copying an album, or deleting it from this drive only, syncs the two drives
+entirely, not only this album. One of the two must hold all the albums. On a
+drive that holds them all, **Delete from this drive only** is grey.
 
 ## What rangée works out of photos
 

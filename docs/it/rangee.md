@@ -868,9 +868,9 @@ velocemente quanto una piccola.
 
 ### Il righello
 
-A sinistra della Cronologia, e della pagina di un anno, di un mese o di un
-giorno, un righello mostra il tempo dalla prima foto della pagina
-all'ultima.
+Nella Cronologia, e nella pagina di un anno, di un mese o di un giorno, un
+righello tra le foto e la barra di scorrimento mostra il tempo dalla prima
+foto della pagina all'ultima.
 
 - La data e l'ora della prima foto e dell'ultima sono sempre scritte, ai
   suoi due estremi. La più vecchia è in alto quando le foto più vecchie
@@ -879,9 +879,9 @@ all'ultima.
   scorri. Attorno ad esso il tempo è allargato, per poter leggere i giorni e
   le ore. Altrove è uniforme: un anno occupa tanto spazio quanto un altro,
   con o senza foto.
-- Le barre grigio chiaro dicono quando hai scattato foto: una barra per
-  giorno, più lunga quando ci sono più foto. Nessuna barra: nessuna foto
-  quel giorno. Su una pagina di pochi giorni c'è una barra per ogni ora.
+- Le barre grigie dicono quando hai scattato foto: una barra per giorno, più
+  lunga quando ci sono più foto. Nessuna barra: nessuna foto quel giorno. Su
+  una pagina di pochi giorni c'è una barra per ogni ora.
 - Fai clic su una data, o trascina lungo il righello, per andarci.
 
 ### La pagina degli album

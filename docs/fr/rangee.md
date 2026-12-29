@@ -893,9 +893,9 @@ milliers de photos s’ouvre aussi vite qu’un petit.
 
 ### La règle
 
-À gauche de la Chronologie, et de la page d’une année, d’un mois ou d’un
-jour, une règle montre le temps, de la première photo de la page à la
-dernière.
+Dans la Chronologie, et sur la page d’une année, d’un mois ou d’un jour, une
+règle entre les photos et la barre de défilement montre le temps, de la
+première photo de la page à la dernière.
 
 - La date et l’heure de la première photo et de la dernière sont toujours
   écrites, à ses deux bouts. La plus ancienne est en haut quand les photos
@@ -904,10 +904,9 @@ dernière.
   faites défiler. Autour de lui le temps est étiré, pour qu’on lise les
   jours et les heures. Partout ailleurs il est régulier : une année prend
   autant de place qu’une autre, avec ou sans photos.
-- Les barres gris clair disent quand vous avez pris des photos : une barre
-  par jour, plus longue quand il y a plus de photos. Pas de barre : pas de
-  photo ce jour-là. Sur une page de quelques jours, il y a une barre par
-  heure.
+- Les barres grises disent quand vous avez pris des photos : une barre par
+  jour, plus longue quand il y a plus de photos. Pas de barre : pas de photo
+  ce jour-là. Sur une page de quelques jours, il y a une barre par heure.
 - Cliquez sur une date, ou glissez le long de la règle, pour y aller.
 
 ### La page des albums

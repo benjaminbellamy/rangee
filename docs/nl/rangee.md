@@ -876,8 +876,9 @@ schijf met tienduizenden foto’s even snel opent als een kleine.
 
 ### De liniaal
 
-Links van de Tijdlijn, en van de pagina van een jaar, een maand of een dag,
-toont een liniaal de tijd van de eerste foto van de pagina tot de laatste.
+Op de Tijdlijn, en op de pagina van een jaar, een maand of een dag, toont
+een liniaal tussen de foto’s en de schuifbalk de tijd van de eerste foto van
+de pagina tot de laatste.
 
 - De datum en de tijd van de eerste foto en van de laatste staan altijd aan
   de twee uiteinden. De oudste staat bovenaan als de oudste foto’s eerst
@@ -886,9 +887,9 @@ toont een liniaal de tijd van de eerste foto van de pagina tot de laatste.
   bladert. Eromheen is de tijd uitgerekt, zodat u de dagen en de uren kunt
   lezen. Overal elders is ze gelijkmatig: het ene jaar neemt evenveel ruimte
   in als het andere, met of zonder foto’s.
-- De lichtgrijze balken zeggen wanneer u foto’s hebt gemaakt: één balk per
-  dag, langer als er meer foto’s zijn. Geen balk: geen foto op die dag. Op
-  een pagina van enkele dagen is er een balk per uur.
+- De grijze balken zeggen wanneer u foto’s hebt gemaakt: één balk per dag,
+  langer als er meer foto’s zijn. Geen balk: geen foto op die dag. Op een
+  pagina van enkele dagen is er een balk per uur.
 - Klik op een datum, of sleep langs de liniaal, om erheen te gaan.
 
 ### De pagina van de albums

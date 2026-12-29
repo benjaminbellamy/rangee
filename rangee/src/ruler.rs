@@ -1,5 +1,5 @@
-//! The ruler at the left of the timeline and of the pages of a year, a month
-//! or a day: the time from the first photo of the page to its last, evenly
+//! The ruler between the photos and their scroll bar, on the timeline and on
+//! the pages of a year, a month or a day: the time from the first photo of the page to its last, evenly
 //! from top to bottom, whether there are photos or not. A mark tells where
 //! the page is, and time is stretched around it only, so that days and hours
 //! can be read there. Behind it, a bar for each day tells how many photos it
@@ -39,6 +39,10 @@ const FEW_DAYS: f64 = 3.0 * DAY;
 const BAR_ROW: f64 = 2.0;
 /// The shortest bar, for a single photo to be seen, and the longest.
 const BARS: (f64, f64) = (4.0, 150.0);
+/// How much of the ink of the text they take: a thin one more, to be seen, and
+/// a wide one less, for what is written over it to be read.
+const THIN_INK: f64 = 0.45;
+const WIDE_INK: f64 = 0.2;
 /// How far the pointer goes before a press is a drag.
 const DRAGGED: f64 = 4.0;
 
@@ -501,7 +505,8 @@ fn draw(
             *long as f32,
             *tall as f32,
         );
-        snapshot.append_color(&paler(0.12), &bar);
+        let thin = *tall <= 2.0 * BAR_ROW;
+        snapshot.append_color(&paler(if thin { THIN_INK } else { WIDE_INK }), &bar);
     }
     for tick in ticks {
         let long = match tick.unit {
@@ -518,7 +523,7 @@ fn draw(
         let color = paler(if tick.unit == Unit::End {
             1.0
         } else {
-            0.6 + 0.4 * tick.near
+            0.8 + 0.2 * tick.near
         });
         write(
             &tick.label,

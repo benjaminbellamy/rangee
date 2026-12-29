@@ -907,9 +907,9 @@ deshalb so schnell wie ein kleines.
 
 ### Das Lineal
 
-Links neben der Zeitleiste und neben der Seite eines Jahres, eines Monats
-oder eines Tages zeigt ein Lineal die Zeit vom ersten Foto der Seite bis zum
-letzten.
+In der Zeitleiste und auf der Seite eines Jahres, eines Monats oder eines
+Tages zeigt ein Lineal zwischen den Fotos und der Bildlaufleiste die Zeit
+vom ersten Foto der Seite bis zum letzten.
 
 - Datum und Uhrzeit des ersten und des letzten Fotos stehen immer an den
   beiden Enden. Das älteste ist oben, wenn die ältesten Fotos zuerst kommen.
@@ -917,9 +917,9 @@ letzten.
   beim Blättern mit. Um sie herum ist die Zeit gedehnt, damit man Tage und
   Stunden lesen kann. Überall sonst ist sie gleichmäßig: Ein Jahr braucht so
   viel Platz wie ein anderes, mit Fotos oder ohne.
-- Die hellgrauen Balken sagen, wann Sie fotografiert haben: ein Balken pro
-  Tag, länger bei mehr Fotos. Kein Balken: kein Foto an diesem Tag. Auf
-  einer Seite mit wenigen Tagen gibt es einen Balken pro Stunde.
+- Die grauen Balken sagen, wann Sie fotografiert haben: ein Balken pro Tag,
+  länger bei mehr Fotos. Kein Balken: kein Foto an diesem Tag. Auf einer
+  Seite mit wenigen Tagen gibt es einen Balken pro Stunde.
 - Klicken Sie auf ein Datum oder ziehen Sie am Lineal entlang, um dorthin zu
   gelangen.
 

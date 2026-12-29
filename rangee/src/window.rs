@@ -9116,10 +9116,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let grid = gtk::Box::new(gtk::Orientation::Vertical, 0);
     grid.append(&grid_room);
     let grid_scroller = scrolled(&photo_view);
-    // Beside the photos: over them it would hide their boxes to tick. And
-    // always there, for the photos not to change size with it.
-    grid_scroller.set_overlay_scrolling(false);
-    grid_scroller.set_vscrollbar_policy(gtk::PolicyType::Always);
+    // Its scroll bar is beside the photos: over them it would hide their
+    // boxes to tick. And always there, for the photos not to change size
+    // with it.
+    grid_scroller.set_vscrollbar_policy(gtk::PolicyType::External);
+    let grid_bar = gtk::Scrollbar::new(
+        gtk::Orientation::Vertical,
+        Some(&grid_scroller.vadjustment()),
+    );
     let scrolled_to = sender.clone();
     grid_scroller
         .vadjustment()
@@ -9129,21 +9133,19 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     grid_scroller
         .vadjustment()
         .connect_changed(move |_| post(&laid_out, Message::GridScrolled));
-    let bar = grid_scroller.vscrollbar();
-    let beside = move |width: i32| width - bar.measure(gtk::Orientation::Horizontal, -1).1;
-    let left = beside.clone();
-    grid_room.connect_resize(move |_, width, _| post(&resized, Message::GridRoom(left(width))));
+    grid_room.connect_resize(move |_, width, _| post(&resized, Message::GridRoom(width)));
     let (resized, room) = (sender.clone(), grid_room.clone());
     grid_scroller
         .vadjustment()
-        .connect_page_size_notify(move |_| post(&resized, Message::GridRoom(beside(room.width()))));
+        .connect_page_size_notify(move |_| post(&resized, Message::GridRoom(room.width())));
     grid_scroller.set_vexpand(true);
     grid.append(&grid_scroller);
     let pointed = sender.clone();
     let ruler = Ruler::new(month_name, move |at| post(&pointed, Message::GoToTime(at)));
     let with_ruler = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    with_ruler.append(&ruler);
     with_ruler.append(&grid);
+    with_ruler.append(&ruler);
+    with_ruler.append(&grid_bar);
     photo_stack.add_named(&with_ruler, Some("list"));
     // The bar acts on the list: over one photo or photos compared, it
     // would only take their room.

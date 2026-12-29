@@ -819,8 +819,9 @@ drive of tens of thousands of photos opens as fast as a small one.
 
 ### The ruler
 
-On the left of the Timeline, and of the page of a year, a month or a day, a
-ruler shows the time from the first photo of the page to the last.
+On the Timeline, and on the page of a year, a month or a day, a ruler
+between the photos and the scroll bar shows the time from the first photo of
+the page to the last.
 
 - The date and the time of the first photo and of the last one are always
   written, at its two ends. The oldest is at the top when the oldest photos
@@ -829,9 +830,9 @@ ruler shows the time from the first photo of the page to the last.
   scroll. Around it time is stretched, so that days and hours can be read.
   Everywhere else it is even: a year takes as much room as another, with
   photos or without.
-- The light grey bars tell when you took photos: one bar for each day,
-  longer when there are more photos. No bar: no photo that day. On a page of
-  a few days, there is a bar for each hour.
+- The grey bars tell when you took photos: one bar for each day, longer when
+  there are more photos. No bar: no photo that day. On a page of a few days,
+  there is a bar for each hour.
 - Click on a date, or drag along the ruler, to go there.
 
 ### The page of the albums

@@ -874,9 +874,9 @@ abre tan rápido como una pequeña.
 
 ### La regla
 
-A la izquierda de la Cronología, y de la página de un año, un mes o un día,
-una regla muestra el tiempo desde la primera foto de la página hasta la
-última.
+En la Cronología, y en la página de un año, un mes o un día, una regla entre
+las fotos y la barra de desplazamiento muestra el tiempo desde la primera
+foto de la página hasta la última.
 
 - La fecha y la hora de la primera foto y de la última están siempre
   escritas, en sus dos extremos. La más antigua está arriba cuando las fotos
@@ -885,9 +885,9 @@ una regla muestra el tiempo desde la primera foto de la página hasta la
   desplazas. A su alrededor el tiempo está estirado, para poder leer los
   días y las horas. En el resto es uniforme: un año ocupa tanto como otro,
   con fotos o sin ellas.
-- Las barras de color gris claro dicen cuándo hiciste fotos: una barra por
-  día, más larga cuando hay más fotos. Sin barra: ninguna foto ese día. En
-  una página de pocos días, hay una barra por hora.
+- Las barras grises dicen cuándo hiciste fotos: una barra por día, más larga
+  cuando hay más fotos. Sin barra: ninguna foto ese día. En una página de
+  pocos días, hay una barra por hora.
 - Haz clic en una fecha, o arrastra a lo largo de la regla, para ir allí.
 
 ### La página de los álbumes

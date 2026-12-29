@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="748" viewBox="0 0 1000 748" font-family="sans-serif" font-size="14">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="714" viewBox="0 0 1000 714" font-family="sans-serif" font-size="14">
   <title>Wat AI in rangée doet, volgens uw keuze</title>
   <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
   <style>
@@ -29,26 +29,32 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <rect x="20" y="50" width="508" height="32" rx="8" fill="#1f2328" fill-opacity="0.15"/>
   <text x="274.0" y="71" text-anchor="middle" fill="#1f2328" font-size="15" font-weight="bold">Wat rangée kan doen</text>
   <rect x="540" y="50" width="448" height="32" rx="8" fill="#c2410c" fill-opacity="0.15"/>
-  <text x="764.0" y="71" text-anchor="middle" fill="#c2410c" font-size="15" font-weight="bold">Uw keuze, in de instellingen van rangée</text>
-  <rect x="543" y="90" width="106" height="120" rx="8" fill="none" stroke="#c2410c" stroke-width="1.5"/>
-  <circle cx="596.0" cy="104" r="6" fill="none" stroke="#c2410c" stroke-width="1.5"/>
-  <text x="596.0" y="159.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">Alle AI</text>
-  <text x="596.0" y="176.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">uitschakelen</text>
-  <rect x="655" y="90" width="106" height="120" rx="8" fill="none" stroke="#c2410c" stroke-width="1.5"/>
-  <circle cx="708.0" cy="104" r="6" fill="none" stroke="#c2410c" stroke-width="1.5"/>
-  <text x="708.0" y="159.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">LLM</text>
-  <text x="708.0" y="176.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">uitschakelen</text>
-  <rect x="767" y="90" width="106" height="120" rx="8" fill="none" stroke="#c2410c" stroke-width="1.5"/>
-  <circle cx="820.0" cy="104" r="6" fill="none" stroke="#c2410c" stroke-width="1.5"/>
-  <text x="820.0" y="134.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">LLM</text>
-  <text x="820.0" y="151.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">inschakelen,</text>
-  <text x="820.0" y="168.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">maar niet om</text>
-  <text x="820.0" y="185.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">teksten te</text>
-  <text x="820.0" y="202.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">schrijven</text>
-  <rect x="879" y="90" width="106" height="120" rx="8" fill="none" stroke="#c2410c" stroke-width="1.5"/>
-  <circle cx="932.0" cy="104" r="6" fill="none" stroke="#c2410c" stroke-width="1.5"/>
-  <text x="932.0" y="159.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">LLM voor alles</text>
-  <text x="932.0" y="176.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">inschakelen</text>
+  <text x="764.0" y="71" text-anchor="middle" fill="#c2410c" font-size="15" font-weight="bold">Uw keuze, in de instellingen van de toepassing</text>
+  <rect x="543" y="108" width="106" height="100" rx="8" fill="none" stroke="#c2410c" stroke-width="1.5"/>
+  <defs><marker id="tipc2410c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker></defs>
+  <line x1="596.0" y1="84" x2="596.0" y2="106" stroke="#c2410c" stroke-width="1.5" marker-end="url(#tipc2410c)"/>
+  <text x="596.0" y="154.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">Alle AI</text>
+  <text x="596.0" y="171.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">uitschakelen</text>
+  <rect x="655" y="108" width="106" height="100" rx="8" fill="none" stroke="#c2410c" stroke-width="1.5"/>
+  <defs><marker id="tipc2410c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker></defs>
+  <line x1="708.0" y1="84" x2="708.0" y2="106" stroke="#c2410c" stroke-width="1.5" marker-end="url(#tipc2410c)"/>
+  <text x="708.0" y="154.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">LLM</text>
+  <text x="708.0" y="171.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">uitschakelen</text>
+  <rect x="767" y="108" width="106" height="100" rx="8" fill="none" stroke="#c2410c" stroke-width="1.5"/>
+  <defs><marker id="tipc2410c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker></defs>
+  <line x1="820.0" y1="84" x2="820.0" y2="106" stroke="#c2410c" stroke-width="1.5" marker-end="url(#tipc2410c)"/>
+  <text x="820.0" y="129.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">LLM</text>
+  <text x="820.0" y="146.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">inschakelen,</text>
+  <text x="820.0" y="163.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">maar niet om</text>
+  <text x="820.0" y="180.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">teksten te</text>
+  <text x="820.0" y="197.0" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">schrijven</text>
+  <rect x="879" y="108" width="106" height="100" rx="8" fill="none" stroke="#c2410c" stroke-width="1.5"/>
+  <defs><marker id="tipc2410c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker></defs>
+  <line x1="932.0" y1="84" x2="932.0" y2="106" stroke="#c2410c" stroke-width="1.5" marker-end="url(#tipc2410c)"/>
+  <text x="932.0" y="154.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">LLM voor alles</text>
+  <text x="932.0" y="171.5" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">inschakelen</text>
+  <defs><marker id="tip1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker></defs>
+  <line x1="274.0" y1="84" x2="274.0" y2="216" stroke="#1f2328" stroke-width="1.5" marker-end="url(#tip1f2328)"/>
   <rect x="20" y="220" width="968" height="80" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
   <text x="36" y="257.0" text-anchor="start" fill="#4b8501" font-size="15" font-weight="bold">Zonder AI</text>
   <text x="36" y="275.0" text-anchor="start" fill="#1f2328" font-size="12">berekend door rangée</text>
@@ -116,10 +122,6 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <line x1="702.0" y1="631.0" x2="714.0" y2="631.0" stroke="#57606a" stroke-width="1.5"/>
   <line x1="814.0" y1="631.0" x2="826.0" y2="631.0" stroke="#57606a" stroke-width="1.5"/>
   <path d="M924.0 631.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M320 680l6 6l11 -13" fill="none" stroke="#1f2328" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="345" y="685" text-anchor="start" fill="#1f2328" font-size="14">rangée doet het</text>
-  <line x1="560" y1="680" x2="572" y2="680" stroke="#57606a" stroke-width="1.5"/>
-  <text x="581" y="685" text-anchor="start" fill="#1f2328" font-size="14">rangée doet het niet</text>
-  <text x="500" y="716" text-anchor="middle" fill="#1f2328" font-size="14" font-weight="bold">Geen AI? Eén klik in de instellingen, op de eerste keuze.</text>
-  <text x="500" y="738" text-anchor="middle" fill="#57606a" font-size="12">Alles draait op uw computer.</text>
+  <text x="500" y="682" text-anchor="middle" fill="#1f2328" font-size="14" font-weight="bold">Geen AI? Eén klik in de instellingen, op de eerste keuze.</text>
+  <text x="500" y="704" text-anchor="middle" fill="#57606a" font-size="12">Alles draait op uw computer.</text>
 </svg>

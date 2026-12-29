@@ -153,12 +153,12 @@ for y in (80, 155, 230):
 d.b.append(f'  <rect x="300" y="50" width="400" height="210" rx="14" fill="{RED}"/>')
 d.b.append(f'  <text x="500" y="118" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
 d.text(500, 150, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "face models, inside the program"], small=True, color="#ffffff")
-group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["S3 storage", "encrypted backup"], False)])
+group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["Your S3 storage", "encrypted backup"], False)])
 link(700, 80, 757, 80, GREEN)
 link(700, 155, 757, 155, GREEN)
 link(700, 230, 757, 230, GREEN)
 # Sharing is its own area: a place photos are shared on keeps no library.
-group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "the photos you chose"], False), (["Wikimedia Commons", "planned"], True), (["Album behind a link", "through S3 storage — planned"], True)])
+group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "the photos you chose"], False), (["Wikimedia Commons", "planned"], True), (["Album behind a link", "through your S3 storage — planned"], True)])
 link(315, 260, 315, 344, YELLOW)
 group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on this computer: captions"], False)])
 link(500, 260, 500, 344, PURPLE)
@@ -191,23 +191,24 @@ KINDS = [
 ]
 ROW, LEFT, WIDE = 34, 540, 112
 TITLE = "What AI does in rangée, depending on your choice"
-d = D(1000, 748, TITLE)
+d = D(1000, 714, TITLE)
 lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
 RIGHT = LEFT + 4 * WIDE
 # What each side of the table is: without that, nobody can read it.
 for x, wide, color, what in [
     (20, LEFT - 32, INK, "What rangée can do"),
-    (LEFT, RIGHT - LEFT, ACC, "Your choice, in the settings of rangée"),
+    (LEFT, RIGHT - LEFT, ACC, "Your choice, in the application settings"),
 ]:
     d.b.append(f'  <rect x="{x}" y="50" width="{wide}" height="32" rx="8" fill="{color}" fill-opacity="0.15"/>')
     lines_at(x + wide / 2, 71, [tr(what)], bold=True, size=15, color=color)
 for at, option in enumerate(OPTIONS):
     x = LEFT + at * WIDE
-    d.b.append(f'  <rect x="{x + 3}" y="90" width="{WIDE - 6}" height="120" rx="8" fill="none" stroke="{ACC}" stroke-width="1.5"/>')
-    # The round button of a choice, as in the settings.
-    d.b.append(f'  <circle cx="{x + WIDE / 2}" cy="104" r="6" fill="none" stroke="{ACC}" stroke-width="1.5"/>')
+    d.b.append(f'  <rect x="{x + 3}" y="108" width="{WIDE - 6}" height="100" rx="8" fill="none" stroke="{ACC}" stroke-width="1.5"/>')
+    link(x + WIDE / 2, 84, x + WIDE / 2, 106, ACC)
     said_here = wrapped(tr(option), 14)
-    lines_at(x + WIDE / 2, 168 - (len(said_here) - 1) * 8.5, said_here, bold=True, size=13)
+    lines_at(x + WIDE / 2, 163 - (len(said_here) - 1) * 8.5, said_here, bold=True, size=13)
+# What rangée can do is the table itself.
+link(20 + (LEFT - 32) / 2, 84, 20 + (LEFT - 32) / 2, 216, INK)
 top = 220
 for color, name, about, features in KINDS:
     tall = len(features) * ROW + 12
@@ -226,12 +227,6 @@ for color, name, about, features in KINDS:
             else:
                 d.b.append(f'  <line x1="{x - 6}" y1="{y}" x2="{x + 6}" y2="{y}" stroke="{LINE}" stroke-width="1.5"/>')
     top += tall + 12
-mark = top + 14
-d.b.append(f'  <path d="M{LEFT - 220} {mark}l6 6l11 -13" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>')
-lines_at(LEFT - 195, mark + 5, [tr("rangée does it")], anchor="start")
-d.b.append(f'  <line x1="{LEFT + 20}" y1="{mark}" x2="{LEFT + 32}" y2="{mark}" stroke="{LINE}" stroke-width="1.5"/>')
-lines_at(LEFT + 41, mark + 5, [tr("rangée does not do it")], anchor="start")
-top += 34
 lines_at(500, top + 16, [tr("You want no AI? One click in the settings, on the first choice.")], bold=True)
 lines_at(500, top + 38, [tr("All of it runs on your computer.")], size=12, color=LINE)
 d.save("ai")

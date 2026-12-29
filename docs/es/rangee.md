@@ -540,7 +540,7 @@ es la que vale.
 ### Un contenedor que OVH copia a otra región
 
 OVH puede copiar un contenedor a otra región por sí solo, lo que llama
-replicación. Se activa en OVH. En la configuración de rangée, pulsa
+replicación. Se activa en OVH. En la configuración de la aplicación, pulsa
 **Duplicar** junto al almacenamiento y escribe el endpoint y el nombre del
 otro contenedor. Todo lo demás se copia; las claves deben poder leer el otro
 contenedor.

@@ -566,7 +566,7 @@ Rechnung des Unternehmens.
 
 OVH kann einen Container von selbst in eine andere Region kopieren, was dort
 Replikation heißt. Sie schalten sie bei OVH ein. Drücken Sie in den
-Einstellungen von rangée neben dem Speicher **Duplizieren** und geben Sie
+Einstellungen der Anwendung neben dem Speicher **Duplizieren** und geben Sie
 Endpoint und Name des anderen Containers ein. Alles andere wird übernommen;
 die Schlüssel müssen den anderen Container lesen können.
 

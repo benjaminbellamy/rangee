@@ -512,7 +512,7 @@ right.
 ### A container OVH copies to another region
 
 OVH can copy a container to another region by itself, which it calls
-replication. You turn it on at OVH. In the settings of rangée, press
+replication. You turn it on at OVH. In the application settings, press
 **Duplicate** beside the storage, then type the endpoint and the name of the
 other container. Everything else is copied; the keys must be able to read
 the other container.

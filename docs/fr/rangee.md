@@ -560,10 +560,10 @@ l’entreprise qui fait foi.
 ### Un conteneur qu’OVH copie dans une autre région
 
 OVH peut copier un conteneur dans une autre région tout seul, ce qu’il
-appelle réplication. Vous l’activez chez OVH. Dans les paramètres de rangée,
-appuyez sur **Dupliquer** à côté du stockage, puis tapez l’endpoint et le
-nom de l’autre conteneur. Tout le reste est copié ; les clés doivent pouvoir
-lire l’autre conteneur.
+appelle réplication. Vous l’activez chez OVH. Dans les paramètres de
+l’application, appuyez sur **Dupliquer** à côté du stockage, puis tapez
+l’endpoint et le nom de l’autre conteneur. Tout le reste est copié ; les
+clés doivent pouvoir lire l’autre conteneur.
 
 Le double est un stockage comme les autres, mais il n’est pas coché : c’est
 OVH qui le remplit, pas rangée. Après chaque sauvegarde, rangée regarde

@@ -539,10 +539,10 @@ dell'azienda.
 ### Un contenitore che OVH copia in un'altra regione
 
 OVH può copiare da solo un contenitore in un'altra regione, cosa che chiama
-replica. Si attiva su OVH. Nelle impostazioni di rangée, premere **Duplica**
-accanto allo spazio, poi scrivere l'endpoint e il nome dell'altro
-contenitore. Tutto il resto viene copiato; le chiavi devono poter leggere
-l'altro contenitore.
+replica. Si attiva su OVH. Nelle impostazioni dell'applicazione, premere
+**Duplica** accanto allo spazio, poi scrivere l'endpoint e il nome
+dell'altro contenitore. Tutto il resto viene copiato; le chiavi devono poter
+leggere l'altro contenitore.
 
 Il duplicato è uno spazio come gli altri, ma non è spuntato: lo riempie OVH,
 non rangée. Dopo ogni backup, rangée guarda quali foto sono arrivate lì, e

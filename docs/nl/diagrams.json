@@ -94,7 +94,7 @@
  "Where photos are kept": "Waar de foto’s staan",
  "external disk or internal SSD": "externe schijf of interne SSD",
  "Second disk or NAS": "Tweede schijf of NAS",
- "S3 storage": "S3-opslag",
+ "Your S3 storage": "Uw S3-opslag",
  "Services it asks": "Diensten die het raadpleegt",
  "OpenStreetMap": "OpenStreetMap",
  "map and names of places": "kaart en plaatsnamen",
@@ -120,7 +120,7 @@
  "Where photos are shared": "Waar foto’s worden gedeeld",
  "planned": "gepland",
  "Album behind a link": "Album achter een link",
- "through S3 storage — planned": "via S3-opslag — gepland",
+ "through your S3 storage — planned": "via uw S3-opslag — gepland",
  "on Immich or Pixelfed": "op Immich of Pixelfed",
  "Analyse": "Analyseren",
  "the one you work on": "waarop u werkt",
@@ -155,7 +155,5 @@
  "Enable LLM, but not to write texts": "LLM inschakelen, maar niet om teksten te schrijven",
  "Enable LLM for everything": "LLM voor alles inschakelen",
  "What rangée can do": "Wat rangée kan doen",
- "Your choice, in the settings of rangée": "Uw keuze, in de instellingen van rangée",
- "rangée does it": "rangée doet het",
- "rangée does not do it": "rangée doet het niet"
+ "Your choice, in the application settings": "Uw keuze, in de instellingen van de toepassing"
 }

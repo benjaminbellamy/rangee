@@ -94,7 +94,7 @@
  "Where photos are kept": "Wo die Fotos liegen",
  "external disk or internal SSD": "externe Platte oder interne SSD",
  "Second disk or NAS": "Zweite Platte oder NAS",
- "S3 storage": "S3-Speicher",
+ "Your S3 storage": "Ihr S3-Speicher",
  "Services it asks": "Dienste, die es fragt",
  "OpenStreetMap": "OpenStreetMap",
  "map and names of places": "Karte und Ortsnamen",
@@ -120,7 +120,7 @@
  "Where photos are shared": "Wo Fotos geteilt werden",
  "planned": "geplant",
  "Album behind a link": "Album hinter einem Link",
- "through S3 storage — planned": "über S3-Speicher — geplant",
+ "through your S3 storage — planned": "über Ihren S3-Speicher — geplant",
  "on Immich or Pixelfed": "auf Immich oder Pixelfed",
  "Analyse": "Analysieren",
  "the one you work on": "mit dem Sie arbeiten",
@@ -155,7 +155,5 @@
  "Enable LLM, but not to write texts": "LLM einschalten, aber nicht zum Schreiben von Texten",
  "Enable LLM for everything": "LLM für alles einschalten",
  "What rangée can do": "Was rangée tun kann",
- "Your choice, in the settings of rangée": "Ihre Wahl, in den Einstellungen von rangée",
- "rangée does it": "rangée tut es",
- "rangée does not do it": "rangée tut es nicht"
+ "Your choice, in the application settings": "Ihre Wahl, in den Einstellungen der Anwendung"
 }

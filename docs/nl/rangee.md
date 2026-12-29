@@ -550,10 +550,10 @@ de juiste.
 ### Een container die OVH naar een andere regio kopieert
 
 OVH kan een container vanzelf naar een andere regio kopiëren, wat daar
-replicatie heet. U zet dat aan bij OVH. Druk in de instellingen van rangée
-naast de opslag op **Dupliceren** en typ het endpoint en de naam van de
-andere container. Al het andere wordt overgenomen; de sleutels moeten de
-andere container kunnen lezen.
+replicatie heet. U zet dat aan bij OVH. Druk in de instellingen van de
+toepassing naast de opslag op **Dupliceren** en typ het endpoint en de naam
+van de andere container. Al het andere wordt overgenomen; de sleutels moeten
+de andere container kunnen lezen.
 
 Het duplicaat is een opslag als de andere, maar niet aangevinkt: OVH vult
 het, niet rangée. Na elke back-up kijkt rangée welke foto’s daar zijn

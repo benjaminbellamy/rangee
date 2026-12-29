@@ -4976,6 +4976,9 @@ msgstr "Punteggio medio"
 msgid "Annotations"
 msgstr "Annotazioni"
 
+msgid "Text in the photo"
+msgstr "Testo nella foto"
+
 msgid "Shared and described"
 msgstr "Condivisione e descrizione"
 
@@ -5074,6 +5077,9 @@ msgstr "foto o meno."
 
 msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
 msgstr "Per le foto di questo album, un modello prepara il titolo, i testi, le categorie e i soggetti. Li leggi nella finestra Condividi. Niente viene condiviso da solo."
+
+msgid "Copy the text written on the photo"
+msgstr "Copia il testo scritto sulla foto"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Trovato: i suoi occhi e il suo sorriso contano nelle stelle"

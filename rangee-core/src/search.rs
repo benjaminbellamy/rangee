@@ -19,6 +19,7 @@ pub enum Term {
     Person(String),
     /// A word, or several between quotes: a keyword of the photo, or part
     /// of its title, of its caption or of the name of someone it shows.
+    /// The text written on the photo counts too, as for [`Term::Text`].
     Word(String),
     /// A word that is the name of keywords in the language of the user:
     /// what [`Term::Word`] finds, and the photos with one of these.
@@ -47,6 +48,9 @@ pub enum Term {
     /// `place:Paris`: part of the name of the country, the city or the
     /// district the photo was taken in, in any language it is known in.
     Place(String),
+    /// `text:miyako`: written on the photo itself, give or take a letter
+    /// (see [`crate::written::says`]).
+    Text(String),
 }
 
 /// A number a camera writes of how a photo was taken.
@@ -239,6 +243,7 @@ fn term(word: &str) -> Result<Term> {
                 )
             }),
         "place" if !value.trim().is_empty() => Ok(Term::Place(value.trim().to_string())),
+        "text" if !value.trim().is_empty() => Ok(Term::Text(value.trim().to_string())),
         "kind" => match value.to_ascii_lowercase().as_str() {
             "video" => Ok(Term::Video(true)),
             "photo" => Ok(Term::Video(false)),
@@ -340,6 +345,21 @@ mod tests {
                 Term::Place("Paris".to_string()),
                 Term::Place("New York".to_string()),
                 Term::Word("place:".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn what_is_written_on_a_photo_is_looked_for_by_its_words() {
+        let text = |words: &str| Term::Text(words.to_string());
+        assert_eq!(
+            Search::parse("text:miyako Text:\"salle Coralie\" text:")
+                .unwrap()
+                .terms,
+            [
+                text("miyako"),
+                text("salle Coralie"),
+                Term::Word("text:".to_string()),
             ]
         );
     }

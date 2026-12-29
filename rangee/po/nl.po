@@ -4976,6 +4976,9 @@ msgstr "Gemiddelde score"
 msgid "Annotations"
 msgstr "Aantekeningen"
 
+msgid "Text in the photo"
+msgstr "Tekst in de foto"
+
 msgid "Shared and described"
 msgstr "Gedeeld en beschreven"
 
@@ -5074,6 +5077,9 @@ msgstr "foto’s of minder."
 
 msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
 msgstr "Voor de foto’s van dit album bereidt een model de titel, de teksten, de categorieën en de onderwerpen voor. U leest ze na in het venster Delen. Niets wordt vanzelf gedeeld."
+
+msgid "Copy the text written on the photo"
+msgstr "De tekst op de foto kopiëren"
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Gevonden: de ogen en de glimlach tellen mee in de sterren"

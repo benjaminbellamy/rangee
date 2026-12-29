@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gathers, in the folder given first, the licence of everything that is
 compiled into rangée and is not rangée's own: each Rust package, with the
-licence files it carries, the face models and the list of keywords. Arguments after the folder
+licence files it carries, the models and the list of keywords. Arguments after the folder
 are passed to cargo (the Flatpak build reads the packages from a copy).
 
 The licences ask for this: MIT, BSD and Apache-2.0 all want their text and
@@ -62,10 +62,10 @@ for package in sorted(
             shutil.copyfile(file, destination / name / file.name)
 
 models = pathlib.Path(__file__).parent.parent / "rangee-core" / "models"
-(destination / "face-models").mkdir(exist_ok=True)
+(destination / "models").mkdir(exist_ok=True)
 for file in ("LICENSE", "README.md"):
-    shutil.copyfile(models / file, destination / "face-models" / file)
-index.append("face-models: Apache-2.0")
+    shutil.copyfile(models / file, destination / "models" / file)
+index.append("models: Apache-2.0")
 
 keywords = models.parent / "keywords"
 (destination / "keywords").mkdir(exist_ok=True)

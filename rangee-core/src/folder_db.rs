@@ -25,7 +25,7 @@ use crate::quality::{self, Measures};
 use crate::scan::Kind;
 use crate::thumbs::ThumbStore;
 use crate::xmp::{Annotations, Label, SaidLens, read_sidecar, sidecar_name, write_sidecar};
-use crate::{Error, Result, now_utc};
+use crate::{Error, Result, now_utc, written};
 
 pub const RANGEE_DIR: &str = ".rangee";
 const DB_NAME: &str = "folder.db";
@@ -36,7 +36,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 24;
+const SCHEMA_VERSION: i64 = 25;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -106,6 +106,15 @@ CREATE TABLE IF NOT EXISTS measures (
     -- Where the eyes and the mouth measured are; NULL when that was not
     -- kept.
     face_parts     TEXT
+);
+";
+// The text read on each photo looked at, one line of it a line, by which way
+// of reading; empty when nothing is written on it.
+const WRITTEN: &str = "
+CREATE TABLE IF NOT EXISTS written (
+    photo_id INTEGER PRIMARY KEY REFERENCES photos(id),
+    version  INTEGER NOT NULL,
+    lines    TEXT NOT NULL
 );
 ";
 // What a model wrote in the title, the caption and the keywords of each photo
@@ -398,6 +407,9 @@ fn take_worked_out(tx: &rusqlite::Transaction, db_path: &Path) -> Result<()> {
                  SELECT p.id, t.model, t.caption, t.keywords, t.title
                  FROM other.described t {BOTH}
                  WHERE p.id NOT IN (SELECT photo_id FROM described);
+                 INSERT INTO written
+                 SELECT p.id, t.version, t.lines FROM other.written t {BOTH}
+                 WHERE p.id NOT IN (SELECT photo_id FROM written);
                  INSERT OR IGNORE INTO commons_fields
                  SELECT p.id, t.model, t.fields FROM other.commons_fields t {BOTH};
                  INSERT INTO how_taken
@@ -911,6 +923,13 @@ fn bring_up_to_date(conn: &Connection, db_path: &Path, version: i64) -> Result<(
         ))
         .map_err(Error::db(db_path))?
     }
+    // Up to version 24, the text on photos was not read.
+    if (1..=24).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; {WRITTEN} PRAGMA user_version = 25; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
     Ok(())
 }
 
@@ -943,7 +962,7 @@ impl FolderDb {
                 .execute_batch(&format!(
                     "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED}
                      {CHANGED} {GONE} {HOW_TAKEN} {FACES_LOOKED} {DONE_ONCE} {LENS_LOOKED}
-                     {FOR_COMMONS}
+                     {FOR_COMMONS} {WRITTEN}
                      INSERT INTO done_once VALUES ('{HOW_TAKEN_READ}');
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
@@ -1519,6 +1538,59 @@ impl FolderDb {
             });
         }
         Ok(())
+    }
+
+    /// The photos whose text was not read yet, or was in an earlier way,
+    /// sorted by name.
+    pub fn text_unread(&self) -> Result<Vec<String>> {
+        self.conn
+            .prepare(
+                "SELECT stem FROM photos WHERE id NOT IN
+                     (SELECT photo_id FROM written WHERE version = ?1) ORDER BY stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([written::VERSION], |row| row.get(0))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// The lines of text read on each photo on which something is written,
+    /// sorted by name.
+    pub fn text(&self) -> Result<Vec<(String, Vec<String>)>> {
+        self.conn
+            .prepare(
+                "SELECT p.stem, w.lines FROM written w JOIN photos p ON p.id = w.photo_id
+                 WHERE w.lines <> '' ORDER BY p.stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        let lines: String = row.get(1)?;
+                        Ok((row.get(0)?, lines.lines().map(str::to_string).collect()))
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Keeps the lines of text read on a photo, none when nothing is written
+    /// on it.
+    pub fn set_text(&self, stem: &str, lines: &[String]) -> Result<()> {
+        self.conn
+            .execute(
+                "INSERT OR REPLACE INTO written (photo_id, version, lines)
+                 SELECT id, ?2, ?3 FROM photos WHERE stem = ?1",
+                params![stem, written::VERSION, lines.join("\n")],
+            )
+            .map(|_| ())
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Forgets the text read on a photo.
+    pub fn forget_text(&self, stem: &str) -> Result<()> {
+        self.forget("written", stem)
     }
 
     /// Forgets that a model was asked about a photo.
@@ -2245,6 +2317,7 @@ impl FolderDb {
             "how_taken",
             "lens_looked",
             "commons_fields",
+            "written",
         ] {
             tx.execute(
                 &format!(
@@ -2586,6 +2659,9 @@ impl FolderDb {
         for (stem, fields) in self.commons_fields()? {
             let (model, text) = (&fields.model, fields.to_text());
             hasher.update(format!("commons\0{stem}\0{model}\0{text}\n").as_bytes());
+        }
+        for (stem, lines) in self.text()? {
+            hasher.update(format!("written\0{stem}\0{}\n", lines.join("\0")).as_bytes());
         }
         if self.is_for_commons()? {
             hasher.update(b"for commons\n");

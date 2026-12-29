@@ -633,18 +633,16 @@ fn what_one_copy_worked_out_of_a_photo_is_not_worked_out_again_on_the_other() {
         caption: "A street at night".to_string(),
         keywords: vec!["street".to_string(), "night".to_string()],
     };
-    FolderDb::open_or_create(&here.join(TOUR))
-        .unwrap()
-        .set_described("A", &wrote)
-        .unwrap();
+    let read = ["Café".to_string(), "de la Gare".to_string()];
+    let folder = FolderDb::open_or_create(&here.join(TOUR)).unwrap();
+    folder.set_described("A", &wrote).unwrap();
+    folder.set_text("A", &read).unwrap();
 
     merge_said(&here, &there, &compare(&here, &there).unwrap()).unwrap();
 
-    let described = FolderDb::open_or_create(&there.join(TOUR))
-        .unwrap()
-        .described()
-        .unwrap();
-    assert_eq!(described, [("A".to_string(), wrote)]);
+    let folder = FolderDb::open_or_create(&there.join(TOUR)).unwrap();
+    assert_eq!(folder.described().unwrap(), [("A".to_string(), wrote)]);
+    assert_eq!(folder.text().unwrap(), [("A".to_string(), read.to_vec())]);
 }
 
 #[test]

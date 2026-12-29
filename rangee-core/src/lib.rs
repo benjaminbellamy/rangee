@@ -65,6 +65,7 @@ pub mod taken;
 pub mod tally;
 pub mod thumbs;
 pub mod verify;
+pub mod written;
 pub mod xmp;
 
 pub use error::{Error, Result};

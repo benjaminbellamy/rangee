@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use chrono::{Datelike, NaiveDate, NaiveDateTime, TimeDelta};
+use rusqlite::functions::FunctionFlags;
 use rusqlite::types::Value;
 use rusqlite::{Connection, OptionalExtension, ToSql, params, params_from_iter};
 
@@ -34,13 +35,13 @@ use crate::search::{Search, Setting, Term};
 use crate::tally::{Counts, seen_id};
 use crate::thumbs::{ThumbStore, small_pixels};
 use crate::xmp::{Annotations, Label, SaidLens, sidecar_name};
-use crate::{Error, Result};
+use crate::{Error, Result, written};
 
 const DB_NAME: &str = "library.db";
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
-const SCHEMA_VERSION: i64 = 24;
+const SCHEMA_VERSION: i64 = 25;
 const DAY_FORMAT: &str = "%Y-%m-%d";
 /// How far from what is typed a setting may be and still be that number,
 /// as a part of it.
@@ -90,7 +91,7 @@ const DROP_LATER_TABLES: &str = "DROP TABLE IF EXISTS trashed;
     DROP TABLE IF EXISTS sidecars; DROP TABLE IF EXISTS measures;
     DROP TABLE IF EXISTS described; DROP TABLE IF EXISTS faces;
     DROP TABLE IF EXISTS published; DROP TABLE IF EXISTS how_taken;
-    DROP TABLE IF EXISTS likeness;";
+    DROP TABLE IF EXISTS likeness; DROP TABLE IF EXISTS written;";
 /// What was measured of each photo that was, and the stars rangée gives it
 /// by itself: those compare the photos of a whole album, whose folders may
 /// be several, so that they are worked out here and not in the albums.
@@ -164,6 +165,16 @@ CREATE TABLE described (
     album_id INTEGER NOT NULL REFERENCES albums(id),
     stem     TEXT NOT NULL,
     model    TEXT NOT NULL,
+    PRIMARY KEY (album_id, stem)
+);
+";
+// The text read on each photo on which something is written, a line of it a
+// line.
+const WRITTEN: &str = "
+CREATE TABLE IF NOT EXISTS written (
+    album_id INTEGER NOT NULL REFERENCES albums(id),
+    stem     TEXT NOT NULL,
+    lines    TEXT NOT NULL,
     PRIMARY KEY (album_id, stem)
 );
 ";
@@ -783,7 +794,7 @@ impl Library {
         match version {
             0 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {ALBUMS} {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {LIKENESS} {PLACES}
+                    "BEGIN; {ALBUMS} {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {WRITTEN} {FACES} {PUBLISHED} {HOW_TAKEN} {LIKENESS} {PLACES}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -794,7 +805,7 @@ impl Library {
             1 => conn
                 .execute_batch(&format!(
                     "BEGIN; DROP TABLE files; {DROP_LATER_TABLES} DELETE FROM albums;
-                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {LIKENESS} {PLACES}
+                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {WRITTEN} {FACES} {PUBLISHED} {HOW_TAKEN} {LIKENESS} {PLACES}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
@@ -820,7 +831,7 @@ impl Library {
                 conn.execute_batch(&format!(
                     "BEGIN; DROP TABLE files; {DROP_LATER_TABLES}
                      UPDATE albums SET checksum = '';
-                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED} {HOW_TAKEN} {LIKENESS} {places}
+                     {FILES} {TRASHED} {ANNOTATIONS} {SIDECARS} {MEASURES} {DESCRIBED} {WRITTEN} {FACES} {PUBLISHED} {HOW_TAKEN} {LIKENESS} {places}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?
@@ -834,7 +845,7 @@ impl Library {
                     "BEGIN; {likeness}
                      ALTER TABLE measures ADD COLUMN grain REAL;
                      ALTER TABLE measures ADD COLUMN leans REAL;
-                     {FACE_PARTS}
+                     {FACE_PARTS} {WRITTEN}
                      {}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
                     every_address()
@@ -844,14 +855,20 @@ impl Library {
             // Version 22 kept one address only of a photo on each service.
             22 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {FACE_PARTS} {} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
+                    "BEGIN; {FACE_PARTS} {WRITTEN} {} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
                     every_address()
                 ))
                 .map_err(Error::db(&db_path))?,
             // Version 23 lacked where the eyes and the mouths are.
             23 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {FACE_PARTS} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
+                    "BEGIN; {FACE_PARTS} {WRITTEN} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
+                ))
+                .map_err(Error::db(&db_path))?,
+            // Version 24 lacked the text written on photos.
+            24 => conn
+                .execute_batch(&format!(
+                    "BEGIN; {WRITTEN} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
             SCHEMA_VERSION => {}
@@ -863,6 +880,16 @@ impl Library {
                 });
             }
         }
+        conn.create_scalar_function(
+            "says",
+            2,
+            FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC,
+            |given| {
+                let (lines, wanted): (String, String) = (given.get(0)?, given.get(1)?);
+                Ok(written::says(&lines, &wanted))
+            },
+        )
+        .map_err(Error::db(&db_path))?;
         Ok(Library {
             conn,
             root: root.to_path_buf(),
@@ -1561,7 +1588,7 @@ impl Library {
 
     /// The photos that match every term of a search. A word matches a
     /// keyword of the photo, or part of its title or caption, whatever the
-    /// case of its ASCII letters.
+    /// case of its ASCII letters, or what is written on it.
     pub fn photos_matching(&self, search: &Search) -> Result<Vec<PhotoRow>> {
         // What is said of the photo of a file; a photo nothing is said of
         // has no row, which is no star and no label.
@@ -1587,6 +1614,14 @@ impl Library {
                 "EXISTS (SELECT 1 FROM how_taken h
                          WHERE h.album_id = f.album_id AND lower(h.stem) = lower(f.stem)
                            AND {it})"
+            )
+        };
+        // The photos on which this is written are looked for once, not for
+        // each file.
+        let written = |at: usize| {
+            format!(
+                "(f.album_id, lower(f.stem)) IN
+                     (SELECT w.album_id, lower(w.stem) FROM written w WHERE says(w.lines, ?{at}))"
             )
         };
         let mut conditions = Vec::new();
@@ -1661,6 +1696,10 @@ impl Library {
                     ));
                     values.push(Box::new(part.clone()));
                 }
+                Term::Text(words) => {
+                    conditions.push(written(at));
+                    values.push(Box::new(words.clone()));
+                }
                 Term::Video(wanted) => {
                     let film = crate::film::FILM_EXTENSIONS
                         .map(|extension| format!("lower(v.name) LIKE '%.{extension}'"))
@@ -1704,9 +1743,11 @@ impl Library {
                                        AND NOT p.ignored
                                        AND instr(lower(p.person), lower(?{at})) > 0)
                           OR instr(lower({}), lower(?{at})) > 0
-                          OR instr(lower({}), lower(?{at})) > 0)",
+                          OR instr(lower({}), lower(?{at})) > 0
+                          OR {})",
                         said("title", "''"),
-                        said("caption", "''")
+                        said("caption", "''"),
+                        written(at)
                     ));
                     values.push(Box::new(word.clone()));
                     for keyword in keywords {
@@ -2615,6 +2656,7 @@ impl Library {
         let annotated = folder.annotations()?;
         let measured = folder.measures()?;
         let described = folder.described_by()?;
+        let written = folder.text()?;
         let published = folder.published()?;
         let how_taken = folder.how_taken()?;
         let lens_looks = folder.lens_looks()?;
@@ -2676,6 +2718,10 @@ impl Library {
         let described = described
             .into_iter()
             .map(|(stem, model)| vec![stem.into(), model.into()])
+            .collect();
+        let written = written
+            .into_iter()
+            .map(|(stem, lines)| vec![stem.into(), lines.join("\n").into()])
             .collect();
         let published = published
             .into_iter()
@@ -2740,6 +2786,7 @@ impl Library {
                 faces,
             ),
             ("described", "stem, model", described),
+            ("written", "stem, lines", written),
             ("published", "stem, service, at, link", published),
             (
                 "measures",
@@ -3394,6 +3441,24 @@ impl Library {
             .map_err(Error::db(&self.db_path))
     }
 
+    /// The lines of text read on a photo; none when nothing is written on it,
+    /// or when that was not looked for.
+    pub fn text_of(&self, album_path: &str, stem: &str) -> Result<Vec<String>> {
+        let lines: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT w.lines FROM written w JOIN albums a ON a.id = w.album_id
+                 WHERE a.path = ?1 AND lower(w.stem) = lower(?2)",
+                [album_path, stem],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(Error::db(&self.db_path))?;
+        Ok(lines.map_or(Vec::new(), |lines| {
+            lines.lines().map(str::to_string).collect()
+        }))
+    }
+
     /// Where the photos of the drive were published: the relative path
     /// of the album and the name of each, sorted by them then by service, the
     /// latest address of each service first.
@@ -3537,7 +3602,7 @@ impl Library {
                 "BEGIN; DELETE FROM files; DELETE FROM trashed; DELETE FROM annotations;
                  DELETE FROM keywords; DELETE FROM sidecars; DELETE FROM measures;
                  DELETE FROM described; DELETE FROM faces; DELETE FROM published;
-                 DELETE FROM likeness;
+                 DELETE FROM likeness; DELETE FROM written;
                  DELETE FROM albums; COMMIT;",
             )
             .map_err(Error::db(&self.db_path))?;
@@ -3575,6 +3640,7 @@ impl Library {
             "sidecars",
             "measures",
             "described",
+            "written",
             "faces",
             "published",
             "how_taken",

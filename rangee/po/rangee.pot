@@ -4970,6 +4970,9 @@ msgstr ""
 msgid "Annotations"
 msgstr ""
 
+msgid "Text in the photo"
+msgstr ""
+
 msgid "Shared and described"
 msgstr ""
 
@@ -5067,6 +5070,9 @@ msgid "photos or fewer."
 msgstr ""
 
 msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
+msgstr ""
+
+msgid "Copy the text written on the photo"
 msgstr ""
 
 msgid "Found: its eyes and its smile count in the stars"

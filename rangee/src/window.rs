@@ -17447,6 +17447,7 @@ impl Ui {
             ("annotations", tr("Annotations")),
             ("quality", tr("Quality")),
             ("people", tr("People")),
+            ("text", tr("Text in the photo")),
             ("published", tr("Shared and described")),
             ("file", tr("File")),
             ("camera", tr("Camera")),
@@ -18829,6 +18830,29 @@ impl Ui {
         }
     }
 
+    /// Adds to the panel the text written on a photo, where some was read.
+    fn fill_text(&self, album: &str, stem: &str) {
+        let lines = match self.state.borrow().library.as_ref() {
+            Some(library) => self.checked(library.text_of(album, stem)),
+            None => Vec::new(),
+        };
+        if lines.is_empty() {
+            return;
+        }
+        let text = lines.join("\n");
+        let shown = left_label(&text, None);
+        shown.set_selectable(true);
+        shown.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+        let copy = gtk::Button::new();
+        button_face::dress(&copy, "edit-copy-symbolic", &tr("Copy"));
+        copy.set_halign(gtk::Align::Start);
+        copy.set_tooltip_text(Some(&tr("Copy the text written on the photo")));
+        copy.connect_clicked(move |copy| copy.clipboard().set_text(&text));
+        let section = self.info_section("text");
+        section.append(&shown);
+        section.append(&copy);
+    }
+
     /// Adds to the panel what is said of the selected photos, with fields
     /// to change it. What is typed in a field is kept when Enter is pressed
     /// or the field is left, for the photos that were selected then.
@@ -18888,6 +18912,9 @@ impl Ui {
                 &tr("People"),
                 &shared(|said| said.people.join(", ")),
             ));
+        }
+        if let [(album, stem)] = photos.as_slice() {
+            self.fill_text(album, stem);
         }
         {
             let published = self.published.borrow();

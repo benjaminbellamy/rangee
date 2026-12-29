@@ -2,9 +2,11 @@
 //! or a day: the time from the first photo of the page to its last, evenly
 //! from top to bottom, whether there are photos or not. A mark tells where
 //! the page is, and time is stretched around it only, so that days and hours
-//! can be read there.
+//! can be read there. Behind it, a bar for each day tells how many photos it
+//! has.
 
 use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta, Timelike};
@@ -30,6 +32,13 @@ const LARGER_WITHIN: f64 = 140.0;
 const MARK_ROOM: f64 = 20.0;
 /// Half the height of what is written at an end.
 const END_ROOM: f64 = 9.0;
+/// On a page of a few days, a bar stands for this long and not for a day.
+const FEW_DAYS: f64 = 3.0 * DAY;
+/// The bars of days too close to be told apart share rows this high, each as
+/// long as that of the fullest day.
+const BAR_ROW: f64 = 2.0;
+/// The shortest bar, for a single photo to be seen, and the longest.
+const BARS: (f64, f64) = (4.0, 150.0);
 /// How far the pointer goes before a press is a drag.
 const DRAGGED: f64 = 4.0;
 
@@ -44,6 +53,67 @@ pub struct Scale {
     bottom: f64,
     now: f64,
     height: f64,
+}
+
+/// The photos of a day, or of an hour on a page of a few days: when that
+/// begins, how long it is, and how many they are.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Slot {
+    start: f64,
+    long: f64,
+    photos: u32,
+}
+
+/// The slots that hold photos, by date.
+fn slots(times: &[NaiveDateTime]) -> Vec<Slot> {
+    let ends = times.iter().min().zip(times.iter().max());
+    let Some((first, last)) = ends.map(|(first, last)| (seconds(*first), seconds(*last))) else {
+        return Vec::new();
+    };
+    let long = if last - first <= FEW_DAYS { HOUR } else { DAY };
+    let mut counts: BTreeMap<i64, u32> = BTreeMap::new();
+    for time in times {
+        *counts
+            .entry((seconds(*time) / long).floor() as i64)
+            .or_default() += 1;
+    }
+    let slot = |(rank, photos)| Slot {
+        start: rank as f64 * long,
+        long,
+        photos,
+    };
+    counts.into_iter().map(slot).collect()
+}
+
+/// The bars of the slots: the top, the height and the length of each.
+fn bars(scale: &Scale, slots: &[Slot]) -> Vec<(f64, f64, f64)> {
+    let most = slots.iter().map(|slot| slot.photos).max().unwrap_or(1);
+    let length = |photos: u32| {
+        let share = f64::from(photos) / f64::from(most);
+        BARS.0 + (BARS.1 - BARS.0) * share
+    };
+    let (low, high) = (scale.top.min(scale.bottom), scale.top.max(scale.bottom));
+    let mut bars = Vec::new();
+    let mut rows: BTreeMap<i64, u32> = BTreeMap::new();
+    let last_row = ((scale.height / BAR_ROW).ceil() as i64 - 1).max(0);
+    for slot in slots {
+        let ends = [slot.start, slot.start + slot.long];
+        let [one, other] = ends.map(|time| scale.place(time.clamp(low, high)));
+        let (top, bottom) = (one.min(other), one.max(other));
+        if bottom - top > 2.0 * BAR_ROW {
+            // A line between it and the next.
+            bars.push((top, bottom - top - 1.0, length(slot.photos)));
+        } else {
+            let row = (((top + bottom) / 2.0 / BAR_ROW).floor() as i64).min(last_row);
+            let photos = rows.entry(row).or_default();
+            *photos = slot.photos.max(*photos);
+        }
+    }
+    bars.extend(
+        rows.into_iter()
+            .map(|(row, photos)| (row as f64 * BAR_ROW, BAR_ROW, length(photos))),
+    );
+    bars
 }
 
 /// How much of the way from the mark to where time is even is done after `gone` seconds
@@ -266,6 +336,7 @@ mod imp {
         pub said: RefCell<(String, String)>,
         /// The first photo and the last, in words.
         pub ends: RefCell<[String; 2]>,
+        pub slots: RefCell<Vec<Slot>>,
         pub month_name: Cell<Option<MonthName>>,
     }
 
@@ -283,7 +354,8 @@ mod imp {
             let ruler = self.obj();
             if let (Some(scale), Some(month_name)) = (ruler.scale(), self.month_name.get()) {
                 let ticks = ticks(&scale, &self.ends.borrow(), month_name);
-                draw(&ruler, snapshot, &scale, &ticks, &self.said.borrow());
+                let bars = bars(&scale, &self.slots.borrow());
+                draw(&ruler, snapshot, &scale, &bars, &ticks, &self.said.borrow());
             }
         }
     }
@@ -340,13 +412,19 @@ impl Ruler {
         Some(Scale { height, ..scale })
     }
 
-    /// Shows the time from the first photo of the page to its last; `None`
-    /// takes the ruler away. `said` gives a date and an hour in words.
-    pub fn span(
-        &self,
-        ends: Option<(NaiveDateTime, NaiveDateTime)>,
-        said: fn(NaiveDateTime) -> (String, String),
-    ) {
+    /// Shows the time of these photos, in the order of the page, from the
+    /// first to the last; none takes the ruler away. `said` gives a date and
+    /// an hour in words.
+    pub fn span(&self, times: &[NaiveDateTime], said: fn(NaiveDateTime) -> (String, String)) {
+        // Look-alikes stand by how good they are: the page may not begin
+        // with its very first photo.
+        let ends = (times.iter().min().zip(times.iter().max())).map(|(first, last)| {
+            match times.first() <= times.last() {
+                true => (*first, *last),
+                false => (*last, *first),
+            }
+        });
+        self.imp().slots.replace(slots(times));
         if let Some((top, bottom)) = ends {
             let in_words = [top, bottom].map(|end| {
                 let (date, hour) = said(end);
@@ -393,6 +471,7 @@ fn draw(
     ruler: &Ruler,
     snapshot: &gtk::Snapshot,
     scale: &Scale,
+    bars: &[(f64, f64, f64)],
     ticks: &[Tick],
     (day, hour): &(String, String),
 ) {
@@ -415,6 +494,15 @@ fn draw(
         snapshot.append_layout(&line, color);
         snapshot.restore();
     };
+    for (top, tall, long) in bars {
+        let bar = graphene::Rect::new(
+            (width - long) as f32,
+            *top as f32,
+            *long as f32,
+            *tall as f32,
+        );
+        snapshot.append_color(&paler(0.12), &bar);
+    }
     for tick in ticks {
         let long = match tick.unit {
             Unit::End | Unit::Year => 26.0,
@@ -508,6 +596,67 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_bar_of_a_day_is_as_long_as_it_has_photos() {
+        let day = |day: u32| NaiveDate::from_ymd_opt(2026, 5, day).unwrap();
+        let time = |of: u32, hour: u32| day(of).and_hms_opt(hour, 10, 0).unwrap();
+        let mut times = vec![time(1, 8), time(20, 8), time(20, 9), time(20, 23)];
+        times.push(time(31, 8));
+        let found = slots(&times);
+        let photos: Vec<u32> = found.iter().map(|slot| slot.photos).collect();
+        assert_eq!(photos, [1, 3, 1]);
+        assert!(found.iter().all(|slot| slot.long == DAY));
+
+        for latest_first in [false, true] {
+            let (first, last) = (seconds(time(1, 8)), seconds(time(31, 8)));
+            let ends = if latest_first {
+                (last, first)
+            } else {
+                (first, last)
+            };
+            let scale = Scale {
+                top: ends.0,
+                bottom: ends.1,
+                now: first,
+                height: 800.0,
+            };
+            let bars = bars(&scale, &found);
+            assert_eq!(bars.len(), 3);
+            let longest = bars.iter().max_by(|a, b| a.2.total_cmp(&b.2)).unwrap();
+            assert_eq!(longest.2, BARS.1);
+            // Where the 20th is, and nothing where there is no photo.
+            let noon = scale.place(seconds(day(20).and_hms_opt(12, 0, 0).unwrap()));
+            assert!(longest.0 < noon && noon < longest.0 + longest.1);
+            let empty = scale.place(seconds(day(10).and_hms_opt(12, 0, 0).unwrap()));
+            assert!(
+                !bars
+                    .iter()
+                    .any(|(top, tall, _)| (*top..top + tall).contains(&empty))
+            );
+        }
+
+        // Within a day, by the hour.
+        let photos: Vec<u32> = slots(&times[1..4]).iter().map(|slot| slot.photos).collect();
+        assert_eq!(photos, [1, 1, 1]);
+        assert_eq!(slots(&[]), []);
+    }
+
+    #[test]
+    fn days_too_close_to_be_told_apart_share_a_bar_of_the_fullest() {
+        let scale = Scale {
+            now: at(2022, 1, 1, 0),
+            ..scale(false)
+        };
+        let slot = |day: u32, photos: u32| Slot {
+            start: at(2025, 3, day, 0),
+            long: DAY,
+            photos,
+        };
+        let bars = bars(&scale, &[slot(2, 5), slot(3, 9), slot(30, 9)]);
+        assert_eq!(bars.len(), 2);
+        assert_eq!((bars[0].1, bars[0].2), (BAR_ROW, BARS.1));
     }
 
     #[test]

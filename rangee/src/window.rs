@@ -21035,11 +21035,13 @@ impl Ui {
         if by_day {
             tell_days(&mut photos);
         }
-        let ends = (photos.first().zip(photos.last())).and_then(|(first, last)| {
-            let ends = (time_of(&first.photo)?, time_of(&last.photo)?);
-            self.on_dates().then_some(ends)
-        });
-        self.ruler.span(ends, date_and_hour);
+        let times: Vec<chrono::NaiveDateTime> = match self.on_dates() {
+            true => (photos.iter())
+                .filter_map(|listed| time_of(&listed.photo))
+                .collect(),
+            false => Vec::new(),
+        };
+        self.ruler.span(&times, date_and_hour);
         self.gone_to.set(None);
         let albums: HashSet<&str> = photos
             .iter()

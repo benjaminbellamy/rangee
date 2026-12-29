@@ -1,0 +1,733 @@
+//! Web spaces that are folders of this computer: servers that answer by SFTP
+//! and by protected FTP, and a website that shows the folder.
+
+use std::collections::HashMap;
+use std::fs;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpListener;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+use russh::server::{Auth, Msg, Session};
+use russh::{Channel, ChannelId};
+use russh_sftp::protocol::{Attrs, File, FileAttributes, Name, OpenFlags, Version};
+use russh_sftp::protocol::{Handle as FileHandle, Status as Said};
+use russh_sftp::protocol::{SftpHandle, SftpString};
+use suppaftp::rustls::pki_types::{CertificateDer, PrivatePkcs8KeyDer};
+use suppaftp::rustls::{ServerConfig, ServerConnection, StreamOwned};
+
+use super::*;
+use crate::import::import;
+use crate::library_db::{AlbumTarget, Library};
+use crate::link::{Chosen, SharedAlbum, read, share, stop};
+use crate::scan::scan_card;
+
+/// Made for these tests and good for nothing else.
+const CERTIFICATE: &[u8] = include_bytes!("stand-in.crt");
+const ITS_KEY: &[u8] = include_bytes!("stand-in.key");
+const PASSWORD: &str = "sesame";
+
+/// Shows a folder as a website does: the page of a folder, or else the list
+/// of what it holds.
+fn website(root: PathBuf) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut reader = BufReader::new(stream.unwrap());
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            let mut header = String::new();
+            while reader.read_line(&mut header).unwrap() > 2 {
+                header.clear();
+            }
+            let Some(asked) = line.split(' ').nth(1) else {
+                continue;
+            };
+            let path = root.join(asked.trim_start_matches('/'));
+            let page = if path.is_dir() {
+                fs::read(path.join(PAGE)).ok().or_else(|| {
+                    let names = fs::read_dir(&path).unwrap().map(|entry| {
+                        let name = entry.unwrap().file_name();
+                        format!("<a>{}</a>", name.to_string_lossy())
+                    });
+                    Some(names.collect::<String>().into_bytes())
+                })
+            } else {
+                fs::read(&path).ok()
+            };
+            let (status, body) = page.map_or((404, Vec::new()), |page| (200, page));
+            let mut stream = reader.into_inner();
+            write!(
+                stream,
+                "HTTP/1.1 {status} Said\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            )
+            .unwrap();
+            stream.write_all(&body).unwrap();
+        }
+    });
+    address
+}
+
+/// What a stand-in server is, and what it is told to do.
+#[derive(Clone)]
+struct Server {
+    root: PathBuf,
+    /// Hangs up in place of doing what is asked, that many questions from
+    /// now; 0 for never.
+    hang_up_in: Arc<AtomicUsize>,
+    /// Asks for the password in place of taking it at once.
+    only_asks: Arc<AtomicBool>,
+}
+
+impl Server {
+    fn new(root: &Path) -> Server {
+        Server {
+            root: root.to_path_buf(),
+            hang_up_in: Arc::default(),
+            only_asks: Arc::default(),
+        }
+    }
+
+    fn hangs_up(&self) -> bool {
+        let left = self.hang_up_in.load(Ordering::SeqCst);
+        self.hang_up_in
+            .store(left.saturating_sub(1), Ordering::SeqCst);
+        left == 1
+    }
+
+    /// The names a folder holds.
+    fn names(&self, folder: &str) -> std::io::Result<Vec<String>> {
+        fs::read_dir(self.root.join(folder))?
+            .map(|entry| Ok(entry?.file_name().to_string_lossy().into_owned()))
+            .collect()
+    }
+
+    fn start_sftp(&self) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let address = listener.local_addr().unwrap().to_string();
+        let mut random = [0; 32];
+        getrandom::fill(&mut random).unwrap();
+        let pair = russh::keys::ssh_key::private::Ed25519Keypair::from_seed(&random);
+        let mut config = russh::server::Config::default();
+        config.auth_rejection_time = Duration::from_millis(10);
+        config.keys = vec![russh::keys::PrivateKey::from(pair)];
+        let (config, server) = (Arc::new(config), self.clone());
+        std::thread::spawn(move || {
+            runtime().unwrap().block_on(async {
+                let listener = tokio::net::TcpListener::from_std(listener).unwrap();
+                loop {
+                    let (stream, _) = listener.accept().await.unwrap();
+                    let session = SshSession {
+                        server: server.clone(),
+                        channels: HashMap::new(),
+                    };
+                    let running = russh::server::run_stream(config.clone(), stream, session).await;
+                    if let Ok(running) = running {
+                        tokio::spawn(running);
+                    }
+                }
+            });
+        });
+        address
+    }
+
+    fn start_ftps(&self) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap().to_string();
+        let server = self.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let (server, stream) = (server.clone(), stream.unwrap());
+                std::thread::spawn(move || server.speak_ftp(stream));
+            }
+        });
+        address
+    }
+
+    /// Answers a visitor by FTP until they leave, or are left.
+    fn speak_ftp(&self, stream: TcpStream) {
+        let provider = Arc::new(crypto::aws_lc_rs::default_provider());
+        let config = ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(
+                vec![CertificateDer::from(CERTIFICATE)],
+                PrivatePkcs8KeyDer::from(ITS_KEY).into(),
+            )
+            .unwrap();
+        let config = Arc::new(config);
+        let protected = |stream: TcpStream| {
+            StreamOwned::new(ServerConnection::new(config.clone()).unwrap(), stream)
+        };
+
+        // In clear, only the wish to be protected is heard.
+        let mut stream = stream;
+        stream.write_all(b"220 Welcome\r\n").unwrap();
+        let mut asked = Vec::new();
+        while !asked.ends_with(b"\n") {
+            let mut byte = [0];
+            if stream.read(&mut byte).unwrap_or(0) == 0 {
+                return;
+            }
+            asked.push(byte[0]);
+        }
+        assert_eq!(asked, b"AUTH TLS\r\n");
+        stream.write_all(b"234 Go on\r\n").unwrap();
+
+        let mut line = BufReader::new(protected(stream));
+        let mut folder = String::new();
+        let mut data: Option<TcpListener> = None;
+        let mut from = String::new();
+        loop {
+            let mut asked = String::new();
+            if line.read_line(&mut asked).unwrap_or(0) == 0 {
+                return;
+            }
+            let (word, of) = asked
+                .trim_end()
+                .split_once(' ')
+                .unwrap_or((asked.trim_end(), ""));
+            let path = self.root.join(of.trim_start_matches('/'));
+            let done = |done: std::io::Result<()>| match done {
+                Ok(()) => "250 Done",
+                Err(_) => "550 No",
+            };
+            if matches!(word, "STOR" | "NLST" | "DELE") && self.hangs_up() {
+                return;
+            }
+            let answer = match word {
+                "PBSZ" | "PROT" | "TYPE" => "200 Yes".to_string(),
+                "USER" => "331 And the password?".to_string(),
+                "PASS" if of == PASSWORD => "230 Come in".to_string(),
+                "PASS" => "530 No".to_string(),
+                "PWD" => "257 \"/\" is here".to_string(),
+                "CWD" if path.is_dir() => {
+                    folder = of.trim_start_matches('/').to_string();
+                    "250 There".to_string()
+                }
+                "CWD" => "550 No such folder".to_string(),
+                "PASV" => {
+                    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+                    let port = listener.local_addr().unwrap().port();
+                    data = Some(listener);
+                    // An address of its own, as servers behind a router give.
+                    format!("227 At (10,0,0,1,{},{})", port / 256, port % 256)
+                }
+                "STOR" | "NLST" => {
+                    line.get_mut().write_all(b"150 Now\r\n").unwrap();
+                    let mut data = protected(data.take().unwrap().accept().unwrap().0);
+                    if word == "STOR" {
+                        let mut body = Vec::new();
+                        data.read_to_end(&mut body).unwrap();
+                        done(fs::write(&path, body)).replace("250", "226")
+                    } else {
+                        let names = self.names(&folder).unwrap();
+                        let listed: String = names.iter().map(|n| format!("{n}\r\n")).collect();
+                        data.write_all(listed.as_bytes()).unwrap();
+                        data.conn.send_close_notify();
+                        data.flush().unwrap();
+                        let empty = names.is_empty();
+                        // Some servers say so of an empty folder.
+                        if empty { "550 No files" } else { "226 Done" }.to_string()
+                    }
+                }
+                "MKD" if path.exists() => "550 It is there".to_string(),
+                "MKD" => done(fs::create_dir(path)).replace("250 Done", "257 \"it\" is made"),
+                "DELE" => done(fs::remove_file(path)).to_string(),
+                "RMD" => done(fs::remove_dir(path)).to_string(),
+                "RNFR" => {
+                    from = of.to_string();
+                    "350 To what?".to_string()
+                }
+                "RNTO" if path.exists() => "553 It is there".to_string(),
+                "RNTO" => done(fs::rename(
+                    self.root.join(from.trim_start_matches('/')),
+                    path,
+                ))
+                .to_string(),
+                _ => "502 Unknown".to_string(),
+            };
+            line.get_mut()
+                .write_all(format!("{answer}\r\n").as_bytes())
+                .unwrap();
+            line.get_mut().flush().unwrap();
+        }
+    }
+}
+
+struct SshSession {
+    server: Server,
+    channels: HashMap<ChannelId, Channel<Msg>>,
+}
+
+impl russh::server::Handler for SshSession {
+    type Error = russh::Error;
+
+    async fn auth_password(
+        &mut self,
+        _user: &str,
+        password: &str,
+    ) -> std::result::Result<Auth, russh::Error> {
+        let asks = self.server.only_asks.load(Ordering::SeqCst);
+        Ok(match password == PASSWORD && !asks {
+            true => Auth::Accept,
+            false => Auth::reject(),
+        })
+    }
+
+    async fn auth_keyboard_interactive<'a>(
+        &'a mut self,
+        _user: &str,
+        _ways: &str,
+        response: Option<russh::server::Response<'a>>,
+    ) -> std::result::Result<Auth, russh::Error> {
+        let Some(mut answers) = response else {
+            return Ok(Auth::Partial {
+                name: "".into(),
+                instructions: "".into(),
+                prompts: vec![("Password: ".into(), false)].into(),
+            });
+        };
+        let right = answers
+            .next()
+            .is_some_and(|answer| *answer == *PASSWORD.as_bytes());
+        Ok(
+            match right && self.server.only_asks.load(Ordering::SeqCst) {
+                true => Auth::Accept,
+                false => Auth::reject(),
+            },
+        )
+    }
+
+    async fn channel_open_session(
+        &mut self,
+        channel: Channel<Msg>,
+        reply: russh::server::ChannelOpenHandle,
+        _session: &mut Session,
+    ) -> std::result::Result<(), russh::Error> {
+        self.channels.insert(channel.id(), channel);
+        reply.accept().await;
+        Ok(())
+    }
+
+    async fn subsystem_request(
+        &mut self,
+        id: ChannelId,
+        name: &str,
+        session: &mut Session,
+    ) -> std::result::Result<(), russh::Error> {
+        assert_eq!(name, "sftp");
+        let channel = self.channels.remove(&id).unwrap();
+        session.channel_success(id)?;
+        let files = Files {
+            server: self.server.clone(),
+            listed: HashMap::new(),
+        };
+        russh_sftp::server::run(channel.into_stream(), files).await;
+        Ok(())
+    }
+}
+
+/// What the SFTP stand-in does with the files of the folder.
+struct Files {
+    server: Server,
+    listed: HashMap<String, Vec<String>>,
+}
+
+impl Files {
+    fn told(&self, id: u32, done: std::io::Result<()>) -> std::result::Result<Said, StatusCode> {
+        if self.server.hangs_up() {
+            return Err(StatusCode::ConnectionLost);
+        }
+        done.map_err(|error| match error.kind() {
+            std::io::ErrorKind::NotFound => StatusCode::NoSuchFile,
+            _ => StatusCode::Failure,
+        })?;
+        Ok(Said {
+            id,
+            status_code: StatusCode::Ok,
+            error_message: String::new(),
+            language_tag: String::new(),
+        })
+    }
+
+    fn at(&self, path: &SftpString) -> PathBuf {
+        self.server.root.join(path)
+    }
+
+    fn of(&self, handle: &SftpHandle) -> PathBuf {
+        let name = String::from_utf8(handle.as_bytes().to_vec()).unwrap();
+        self.server.root.join(name)
+    }
+}
+
+impl russh_sftp::server::Handler for Files {
+    type Error = StatusCode;
+
+    fn unimplemented(&self) -> StatusCode {
+        StatusCode::OpUnsupported
+    }
+
+    async fn init(
+        &mut self,
+        _: u32,
+        _: HashMap<String, String>,
+    ) -> std::result::Result<Version, StatusCode> {
+        Ok(Version::new())
+    }
+
+    async fn open(
+        &mut self,
+        id: u32,
+        name: SftpString,
+        _: OpenFlags,
+        _: FileAttributes,
+    ) -> std::result::Result<FileHandle, StatusCode> {
+        self.told(id, fs::write(self.at(&name), b""))?;
+        Ok(FileHandle {
+            id,
+            handle: name.to_string().into(),
+        })
+    }
+
+    async fn write(
+        &mut self,
+        id: u32,
+        handle: SftpHandle,
+        offset: u64,
+        data: Vec<u8>,
+    ) -> std::result::Result<Said, StatusCode> {
+        use std::os::unix::fs::FileExt;
+        let file = fs::OpenOptions::new().write(true).open(self.of(&handle));
+        self.told(id, file.and_then(|file| file.write_all_at(&data, offset)))
+    }
+
+    async fn close(&mut self, id: u32, _: SftpHandle) -> std::result::Result<Said, StatusCode> {
+        self.told(id, Ok(()))
+    }
+
+    async fn stat(&mut self, id: u32, path: SftpString) -> std::result::Result<Attrs, StatusCode> {
+        let held = fs::metadata(self.at(&path)).map_err(|_| StatusCode::NoSuchFile)?;
+        let attrs = FileAttributes {
+            size: Some(held.len()),
+            ..FileAttributes::default()
+        };
+        Ok(Attrs { id, attrs })
+    }
+
+    async fn opendir(
+        &mut self,
+        id: u32,
+        path: SftpString,
+    ) -> std::result::Result<FileHandle, StatusCode> {
+        let names = self.server.names(&path.to_string());
+        let names = names.map_err(|_| StatusCode::NoSuchFile)?;
+        self.listed.insert(path.to_string(), names);
+        Ok(FileHandle {
+            id,
+            handle: path.to_string().into(),
+        })
+    }
+
+    async fn readdir(
+        &mut self,
+        id: u32,
+        handle: SftpHandle,
+    ) -> std::result::Result<Name, StatusCode> {
+        let folder = String::from_utf8(handle.into_bytes()).unwrap();
+        let names = self.listed.remove(&folder).ok_or(StatusCode::Eof)?;
+        let files = names
+            .iter()
+            .map(|name| File::new(name, FileAttributes::default()))
+            .collect();
+        Ok(Name { id, files })
+    }
+
+    async fn mkdir(
+        &mut self,
+        id: u32,
+        path: SftpString,
+        _: FileAttributes,
+    ) -> std::result::Result<Said, StatusCode> {
+        self.told(id, fs::create_dir(self.at(&path)))
+    }
+
+    async fn rmdir(&mut self, id: u32, path: SftpString) -> std::result::Result<Said, StatusCode> {
+        self.told(id, fs::remove_dir(self.at(&path)))
+    }
+
+    async fn remove(&mut self, id: u32, path: SftpString) -> std::result::Result<Said, StatusCode> {
+        self.told(id, fs::remove_file(self.at(&path)))
+    }
+
+    async fn rename(
+        &mut self,
+        id: u32,
+        from: SftpString,
+        to: SftpString,
+    ) -> std::result::Result<Said, StatusCode> {
+        let to = self.at(&to);
+        // SFTP never puts a file in place of another.
+        let done = match to.exists() {
+            true => Err(std::io::Error::other("it is there")),
+            false => fs::rename(self.at(&from), to),
+        };
+        self.told(id, done)
+    }
+}
+
+/// A web space of this computer, its folder, its server, and how it is
+/// reached.
+struct Stand {
+    dir: tempfile::TempDir,
+    server: Server,
+    access: WebAccess,
+}
+
+impl Stand {
+    fn new(way: Way) -> Stand {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir(dir.path().join("www")).unwrap();
+        let server = Server::new(dir.path());
+        let address = match way {
+            Way::Sftp => server.start_sftp(),
+            Way::Ftps => server.start_ftps(),
+        };
+        let mut access = WebAccess {
+            way,
+            server: address,
+            user: "ann".to_string(),
+            password: PASSWORD.to_string(),
+            folder: "www/albums".to_string(),
+            site: website(dir.path().join("www/albums")),
+            server_key: None,
+        };
+        access.server_key = reached(&access).unwrap().server_key().unwrap();
+        Stand {
+            dir,
+            server,
+            access,
+        }
+    }
+
+    fn space(&self) -> WebSpace {
+        reached(&self.access).unwrap()
+    }
+
+    fn folder(&self) -> PathBuf {
+        self.dir.path().join("www/albums")
+    }
+}
+
+/// The web space, trusting the certificate of the stand-in.
+fn reached(access: &WebAccess) -> Result<WebSpace> {
+    let mut roots = RootCertStore::empty();
+    roots.add(CertificateDer::from(CERTIFICATE)).unwrap();
+    WebSpace::trusting(access, roots)
+}
+
+fn reason<T>(done: Result<T>) -> String {
+    match done {
+        Ok(_) => panic!("it was done"),
+        Err(error) => error.to_string(),
+    }
+}
+
+#[test]
+fn files_are_put_replaced_listed_and_deleted() {
+    for way in Way::ALL {
+        let stand = Stand::new(way);
+        let space = stand.space();
+        assert!(space.names_in("summer-1").unwrap().is_empty());
+
+        // More than one packet holds.
+        let large: Vec<u8> = (0..700_000_u32).map(|n| (n % 251) as u8).collect();
+        space.put("summer-1/a.jpg", &large, "", "").unwrap();
+        space.put("summer-1/index.html", b"one", "", "").unwrap();
+        space.put("summer-1/index.html", b"two\n", "", "").unwrap();
+        let folder = stand.folder().join("summer-1");
+        assert!(fs::read(folder.join("a.jpg")).unwrap() == large, "{way:?}");
+        assert_eq!(fs::read(folder.join("index.html")).unwrap(), b"two\n");
+        let mut names = space.names_in("summer-1").unwrap();
+        names.sort();
+        assert_eq!(names, ["a.jpg", "index.html"], "{way:?}");
+
+        assert!(space.is_open("summer-1/index.html").unwrap());
+        space.delete("summer-1/a.jpg").unwrap();
+        space.delete("summer-1/a.jpg").unwrap();
+        // It still holds a page.
+        space.drop_folder("summer-1").unwrap();
+        assert!(folder.exists());
+        space.delete("summer-1/index.html").unwrap();
+        assert!(space.names_in("summer-1").unwrap().is_empty());
+        space.drop_folder("summer-1").unwrap();
+        assert!(!folder.exists());
+        assert!(!space.is_open("summer-1/index.html").unwrap());
+    }
+}
+
+#[test]
+fn a_line_the_server_cuts_is_opened_again() {
+    for way in Way::ALL {
+        let stand = Stand::new(way);
+        let space = stand.space();
+        space.put("a/one", b"one", "", "").unwrap();
+        stand.server.hang_up_in.store(1, Ordering::SeqCst);
+        space.put("a/two", b"two", "", "").unwrap();
+        let mut names = space.names_in("a").unwrap();
+        names.sort();
+        assert_eq!(names, ["one", "two"], "{way:?}");
+        assert_eq!(fs::read(stand.folder().join("a/two")).unwrap(), b"two");
+    }
+}
+
+#[test]
+fn a_wrong_password_is_told() {
+    for way in Way::ALL {
+        let mut stand = Stand::new(way);
+        stand.access.password = "wrong".to_string();
+        let told = reason(stand.space().put("a/one", b"one", "", ""));
+        assert!(told.contains("the user or the password"), "{told}");
+    }
+}
+
+#[test]
+fn a_server_that_asks_for_the_password_gets_it() {
+    let stand = Stand::new(Way::Sftp);
+    stand.server.only_asks.store(true, Ordering::SeqCst);
+    stand.space().put("one", b"one", "", "").unwrap();
+    assert!(stand.folder().join("one").exists());
+}
+
+#[test]
+fn a_server_not_accepted_or_that_changed_gets_no_password() {
+    let mut stand = Stand::new(Way::Sftp);
+    let key = stand.access.server_key.take().unwrap();
+    assert!(key.starts_with("SHA256:"), "{key}");
+    let told = reason(stand.space().put("one", b"one", "", ""));
+    assert!(told.contains("not accepted"), "{told}");
+
+    stand.access.server_key = Some("SHA256:another".to_string());
+    let told = reason(stand.space().put("one", b"one", "", ""));
+    assert!(told.contains(&key), "{told}");
+    assert!(!stand.folder().exists());
+}
+
+#[test]
+fn a_certificate_nobody_vouches_for_is_refused() {
+    let stand = Stand::new(Way::Ftps);
+    let space = WebSpace::new(&stand.access).unwrap();
+    let told = reason(space.put("one", b"one", "", ""));
+    assert!(told.contains("certificate"), "{told}");
+    assert!(!stand.folder().exists());
+}
+
+#[test]
+fn a_web_space_is_checked_through_its_website() {
+    for way in Way::ALL {
+        let mut stand = Stand::new(way);
+        stand.space().check().unwrap();
+        assert_eq!(fs::read_dir(stand.folder()).unwrap().count(), 0);
+
+        // The website of another folder.
+        stand.access.folder = "www".to_string();
+        let told = reason(stand.space().check());
+        assert!(told.contains("does not show"), "{told}");
+        assert_eq!(
+            fs::read_dir(stand.dir.path().join("www")).unwrap().count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn what_is_no_web_space_is_refused() {
+    let stand = Stand::new(Way::Ftps);
+    let wrong = |change: fn(&mut WebAccess)| {
+        let mut access = stand.access.clone();
+        change(&mut access);
+        reason(reached(&access))
+    };
+    wrong(|access| access.site = " ".to_string());
+    wrong(|access| access.site = "ftp://example.org".to_string());
+    wrong(|access| access.server = String::new());
+    wrong(|access| access.folder = "www/../..".to_string());
+
+    let mut access = stand.access.clone();
+    access.site = "photos.example.org/".to_string();
+    let space = reached(&access).unwrap();
+    assert_eq!(
+        space.address_of("summer-1/index.html"),
+        "https://photos.example.org/summer-1/"
+    );
+}
+
+#[test]
+fn an_album_goes_to_a_web_space_and_leaves_it() {
+    for way in Way::ALL {
+        let stand = Stand::new(way);
+        let space = stand.space();
+        let library = tempfile::tempdir().unwrap();
+        let root = library.path();
+        let mut photos = Library::open_or_create(&root.join("drive")).unwrap();
+        let root = &root.join("drive");
+        let card = library.path().join("DCIM");
+        fs::create_dir(&card).unwrap();
+        let mut photo = Vec::new();
+        jpeg_encoder::Encoder::new(&mut photo, 90)
+            .encode(&[90; 3 * 64 * 48], 64, 48, jpeg_encoder::ColorType::Rgb)
+            .unwrap();
+        fs::write(card.join("DSCF0001.JPG"), photo).unwrap();
+        let album = AlbumTarget::Album {
+            year: 2026,
+            month: 8,
+            name: "Aix".to_string(),
+        };
+        let files = scan_card(library.path()).unwrap();
+        import(
+            &mut photos,
+            files,
+            &album,
+            &AtomicBool::new(false),
+            &mut |_| {},
+        )
+        .unwrap();
+        let album = SharedAlbum::new(&space, "Été à Aix !").unwrap();
+        assert!(album.id.starts_with("ete-a-aix-"), "{}", album.id);
+        assert_eq!(album.id.len(), "ete-a-aix-".len() + 10);
+        assert_eq!(album.link, format!("{}/{}/", stand.access.site, album.id));
+
+        let chosen = [Chosen {
+            folder: "2026/2026-08 Aix".to_string(),
+            stem: "DSCF0001".to_string(),
+        }];
+        share(
+            root,
+            &space,
+            &album,
+            &chosen,
+            None,
+            &AtomicBool::new(false),
+            &mut |_| (),
+        )
+        .unwrap();
+        let page = space.shown_at(&album.link).unwrap().unwrap();
+        assert!(page.contains("Été à Aix !"));
+        assert_eq!(space.names_in(&album.id).unwrap().len(), 3);
+        // The website would list its albums: an empty page stops that.
+        let listed = space.shown_at(&stand.access.site).unwrap().unwrap();
+        assert!(!listed.contains(&album.id), "{listed}");
+
+        // What the user put there is neither counted nor deleted.
+        let theirs = stand.folder().join(&album.id).join("notes.txt");
+        fs::write(&theirs, "mine").unwrap();
+        stop(root, &space, &album).unwrap();
+        assert!(theirs.exists());
+        assert!(!stand.folder().join(&album.id).join(PAGE).exists());
+        assert!(read(root).unwrap()[0].stopped);
+    }
+}

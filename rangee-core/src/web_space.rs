@@ -1,0 +1,669 @@
+//! The web space a hosting company gives, as a place for shared albums: files
+//! go there by SFTP, or by FTP on a protected line, and are seen through the
+//! website of the user.
+
+use std::cell::RefCell;
+use std::collections::HashSet;
+use std::net::{TcpStream, ToSocketAddrs};
+use std::sync::Arc;
+use std::time::Duration;
+
+use russh::client::{self, Handle, KeyboardInteractiveAuthResponse};
+use russh::keys::{HashAlg, PublicKeyOrCertificate};
+use russh_sftp::client::SftpSession;
+use russh_sftp::client::error::Error as SftpError;
+use russh_sftp::protocol::StatusCode;
+use suppaftp::rustls::{ClientConfig, RootCertStore, crypto};
+use suppaftp::types::FileType;
+use suppaftp::{FtpError, RustlsConnector, RustlsFtpStream, Status};
+use tokio::io::AsyncWriteExt;
+use tokio::runtime::Runtime;
+
+use crate::hash::to_hex;
+use crate::link::Host;
+use crate::{Error, Result};
+
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+/// How long an answer, or the sending of one file, may take.
+const ANSWER_TIMEOUT: Duration = Duration::from_secs(5 * 60);
+/// What a file is called until all of it is there.
+pub(crate) const PART: &str = ".part";
+const PAGE: &str = "index.html";
+/// The most that is read of a page of the website.
+const LARGEST_PAGE: u64 = 1024 * 1024;
+
+/// How files go to the web space.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Way {
+    Sftp,
+    /// FTP on a line protected as that of a website. Without it the password
+    /// would be sent for all to read: that is not offered.
+    Ftps,
+}
+
+impl Way {
+    pub const ALL: [Way; 2] = [Way::Sftp, Way::Ftps];
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Way::Sftp => "sftp",
+            Way::Ftps => "ftps",
+        }
+    }
+
+    pub fn parse(code: &str) -> Option<Way> {
+        Way::ALL.into_iter().find(|way| way.code() == code)
+    }
+
+    fn port(self) -> u16 {
+        match self {
+            Way::Sftp => 22,
+            Way::Ftps => 21,
+        }
+    }
+}
+
+/// What the user is given by the hosting company, and where albums go.
+#[derive(Clone)]
+pub struct WebAccess {
+    pub way: Way,
+    /// Its name, with a port when it is not the usual one.
+    pub server: String,
+    pub user: String,
+    pub password: String,
+    /// The folder of the shared albums, from the one the server opens on.
+    pub folder: String,
+    /// The address that shows this folder, such as
+    /// `https://photos.example.org`.
+    pub site: String,
+    /// The fingerprint of the server the user accepted, for SFTP: another
+    /// server that answers in its place gets no password.
+    pub server_key: Option<String>,
+}
+
+/// Why something was not done.
+enum Failed {
+    /// There is no such file, nor folder.
+    Missing,
+    Refused(String),
+    /// The line is cut: another one may do.
+    Lost(String),
+}
+
+type Done<T> = std::result::Result<T, Failed>;
+
+fn refused(reason: impl Into<String>) -> Error {
+    Error::Publishing(reason.into())
+}
+
+fn unreachable(error: impl ToString) -> Error {
+    Error::Unreachable(error.to_string())
+}
+
+/// Notes the key of the server, and goes on only with the one expected.
+struct Expects {
+    key: Option<String>,
+    seen: std::sync::mpsc::Sender<String>,
+}
+
+impl client::Handler for Expects {
+    type Error = russh::Error;
+
+    async fn check_server_key(
+        &mut self,
+        key: &PublicKeyOrCertificate,
+    ) -> std::result::Result<bool, russh::Error> {
+        let PublicKeyOrCertificate::PublicKey { key, .. } = key else {
+            return Ok(false);
+        };
+        let seen = key.fingerprint(HashAlg::Sha256).to_string();
+        let same = self.key.as_ref() == Some(&seen);
+        // Nobody listens when only the connection matters.
+        let _ = self.seen.send(seen);
+        Ok(same)
+    }
+}
+
+/// An open line to the server.
+enum Line {
+    Sftp {
+        runtime: Runtime,
+        /// The line lives as long as this does.
+        _session: Box<Handle<Expects>>,
+        files: SftpSession,
+    },
+    Ftps {
+        /// The folder the server opens on.
+        home: String,
+        files: RustlsFtpStream,
+    },
+}
+
+fn of_sftp(error: SftpError) -> Failed {
+    match error {
+        SftpError::Status(status) => match status.status_code {
+            StatusCode::NoSuchFile => Failed::Missing,
+            StatusCode::NoConnection | StatusCode::ConnectionLost => {
+                Failed::Lost(status.error_message)
+            }
+            code => Failed::Refused(format!("{code}: {}", status.error_message)),
+        },
+        other => Failed::Lost(other.to_string()),
+    }
+}
+
+fn of_ftp(error: FtpError) -> Failed {
+    match error {
+        FtpError::UnexpectedResponse(answer) if answer.status == Status::NotAvailable => {
+            Failed::Lost(answer.to_string())
+        }
+        FtpError::UnexpectedResponse(answer) if answer.status == Status::FileUnavailable => {
+            Failed::Missing
+        }
+        FtpError::UnexpectedResponse(answer) => Failed::Refused(answer.to_string()),
+        other => Failed::Lost(other.to_string()),
+    }
+}
+
+/// Goes on when there is nothing to do.
+fn unless_missing(done: Done<()>) -> Done<()> {
+    match done {
+        Err(Failed::Missing) => Ok(()),
+        done => done,
+    }
+}
+
+impl Line {
+    fn within<T>(
+        runtime: &Runtime,
+        act: impl Future<Output = std::result::Result<T, SftpError>>,
+    ) -> Done<T> {
+        let act = async { tokio::time::timeout(ANSWER_TIMEOUT, act).await };
+        match runtime.block_on(act) {
+            Ok(done) => done.map_err(of_sftp),
+            Err(_) => Err(Failed::Lost("it does not answer".to_string())),
+        }
+    }
+
+    /// The names of what a folder holds.
+    fn list(&mut self, folder: &str) -> Done<Vec<String>> {
+        match self {
+            Line::Sftp { runtime, files, .. } => {
+                let held = Line::within(runtime, files.read_dir(folder))?;
+                Ok(held.map(|entry| entry.file_name().to_string()).collect())
+            }
+            Line::Ftps { home, files } => {
+                // Servers list an empty folder and one that is not there in
+                // the same words, but only go into one that is there.
+                files.cwd(folder).map_err(of_ftp)?;
+                let listed = files.nlst(None).map_err(of_ftp);
+                files.cwd(home.as_str()).map_err(of_ftp)?;
+                let listed = match listed {
+                    Err(Failed::Missing) => Vec::new(),
+                    listed => listed?,
+                };
+                Ok(listed
+                    .iter()
+                    .filter_map(|name| name.trim_end().rsplit('/').next())
+                    .filter(|name| !matches!(*name, "" | "." | ".."))
+                    .map(str::to_string)
+                    .collect())
+            }
+        }
+    }
+
+    fn make_folder(&mut self, folder: &str) -> Done<()> {
+        match self {
+            Line::Sftp { runtime, files, .. } => Line::within(runtime, files.create_dir(folder)),
+            Line::Ftps { files, .. } => files.mkdir(folder).map_err(of_ftp),
+        }
+    }
+
+    fn write(&mut self, path: &str, body: &[u8]) -> Done<()> {
+        match self {
+            Line::Sftp { runtime, files, .. } => {
+                let failed = |error: std::io::Error| SftpError::IO(error.to_string());
+                let held = Line::within(runtime, async {
+                    let mut file = files.create(path).await?;
+                    file.write_all(body).await.map_err(failed)?;
+                    file.close().await.map_err(failed)?;
+                    files.metadata(path).await
+                })?;
+                match held.size {
+                    Some(size) if size != body.len() as u64 => Err(Failed::Refused(format!(
+                        "{path}: only {size} bytes are there"
+                    ))),
+                    _ => Ok(()),
+                }
+            }
+            Line::Ftps { files, .. } => {
+                let mut body = body;
+                files.put_file(path, &mut body).map_err(of_ftp)?;
+                Ok(())
+            }
+        }
+    }
+
+    /// Gives a file its name, in place of the one that had it.
+    fn rename(&mut self, from: &str, to: &str) -> Done<()> {
+        match self {
+            Line::Sftp { runtime, files, .. } => {
+                if Line::within(runtime, files.posix_rename(from, to))? {
+                    return Ok(());
+                }
+                unless_missing(Line::within(runtime, files.remove_file(to)))?;
+                Line::within(runtime, files.rename(from, to))
+            }
+            Line::Ftps { files, .. } => match files.rename(from, to).map_err(of_ftp) {
+                Err(Failed::Refused(_) | Failed::Missing) => {
+                    files.rm(to).map_err(of_ftp)?;
+                    files.rename(from, to).map_err(of_ftp)
+                }
+                done => done,
+            },
+        }
+    }
+
+    fn remove(&mut self, path: &str) -> Done<()> {
+        match self {
+            Line::Sftp { runtime, files, .. } => Line::within(runtime, files.remove_file(path)),
+            Line::Ftps { files, .. } => files.rm(path).map_err(of_ftp),
+        }
+    }
+
+    fn remove_folder(&mut self, folder: &str) -> Done<()> {
+        match self {
+            Line::Sftp { runtime, files, .. } => Line::within(runtime, files.remove_dir(folder)),
+            Line::Ftps { files, .. } => files.rmdir(folder).map_err(of_ftp),
+        }
+    }
+}
+
+/// The web space, reached when it is first needed.
+pub struct WebSpace {
+    access: WebAccess,
+    trusted: Arc<ClientConfig>,
+    agent: ureq::Agent,
+    line: RefCell<Option<Line>>,
+    /// The folders known to be there.
+    folders: RefCell<HashSet<String>>,
+}
+
+/// The addresses protected lines may be answered from: those browsers trust.
+fn usual_roots() -> RootCertStore {
+    RootCertStore {
+        roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
+    }
+}
+
+fn trusting(roots: RootCertStore) -> Arc<ClientConfig> {
+    let provider = Arc::new(crypto::aws_lc_rs::default_provider());
+    let config = ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .expect("the usual versions are known")
+        .with_root_certificates(roots)
+        .with_no_client_auth();
+    Arc::new(config)
+}
+
+impl WebSpace {
+    pub fn new(access: &WebAccess) -> Result<WebSpace> {
+        WebSpace::trusting(access, usual_roots())
+    }
+
+    fn trusting(access: &WebAccess, roots: RootCertStore) -> Result<WebSpace> {
+        let site = access.site.trim().trim_end_matches('/');
+        let site = match site.split_once("://") {
+            _ if site.is_empty() => return Err(refused("no address of a website")),
+            Some(("http" | "https", _)) => site.to_string(),
+            Some(_) => return Err(refused(format!("{site} is no address of a website"))),
+            None => format!("https://{site}"),
+        };
+        let server = access.server.trim();
+        let server = server
+            .split_once("://")
+            .map_or(server, |(_, server)| server);
+        let server = server.trim_end_matches('/').to_string();
+        if server.is_empty() {
+            return Err(refused("no name of a server"));
+        }
+        let folder = access.folder.trim().trim_end_matches('/');
+        if folder.split('/').any(|part| part == "..") {
+            return Err(refused(format!("{folder} is no folder of the web space")));
+        }
+        Ok(WebSpace {
+            access: WebAccess {
+                server,
+                user: access.user.trim().to_string(),
+                folder: folder.to_string(),
+                site,
+                ..access.clone()
+            },
+            trusted: trusting(roots),
+            agent: ureq::Agent::config_builder()
+                .timeout_global(Some(CONNECT_TIMEOUT * 2))
+                .http_status_as_error(false)
+                .build()
+                .into(),
+            line: RefCell::default(),
+            folders: RefCell::default(),
+        })
+    }
+
+    /// The name of the server, and its port.
+    fn server(&self) -> Result<(&str, u16)> {
+        let server = self.access.server.as_str();
+        match server.rsplit_once(':') {
+            None => Ok((server, self.access.way.port())),
+            Some((name, port)) => match port.parse() {
+                Ok(port) => Ok((name, port)),
+                Err(_) => Err(refused(format!("{server} is no name of a server"))),
+            },
+        }
+    }
+
+    /// Reaches an SFTP server; returns its key with the line, which is there
+    /// only when that key is the expected one.
+    fn reach(&self, runtime: &Runtime) -> Result<(String, Option<Handle<Expects>>)> {
+        let (seen, sees) = std::sync::mpsc::channel();
+        let expects = Expects {
+            key: self.access.server_key.clone(),
+            seen,
+        };
+        let mut config = client::Config::default();
+        config.nodelay = true;
+        let reached = runtime.block_on(async {
+            let reached = client::connect(Arc::new(config), self.server()?, expects);
+            match tokio::time::timeout(CONNECT_TIMEOUT, reached).await {
+                Ok(reached) => Ok(reached),
+                Err(_) => Err(unreachable("it does not answer")),
+            }
+        })?;
+        match (sees.try_recv(), reached) {
+            (Ok(key), Ok(session)) => Ok((key, Some(session))),
+            (Ok(key), Err(russh::Error::UnknownKey)) => Ok((key, None)),
+            (_, Err(error)) => Err(unreachable(error)),
+            (Err(_), Ok(_)) => Err(unreachable("it showed no key")),
+        }
+    }
+
+    /// The fingerprint of an SFTP server, for the user to accept it: no
+    /// password is sent. `None` for FTP, where certificates tell.
+    pub fn server_key(&self) -> Result<Option<String>> {
+        match self.access.way {
+            Way::Sftp => self.reach(&runtime()?).map(|(key, _)| Some(key)),
+            Way::Ftps => Ok(None),
+        }
+    }
+
+    fn connect(&self) -> Result<Line> {
+        match self.access.way {
+            Way::Sftp => self.connect_sftp(),
+            Way::Ftps => self.connect_ftps(),
+        }
+    }
+
+    fn connect_sftp(&self) -> Result<Line> {
+        let runtime = runtime()?;
+        let (key, session) = self.reach(&runtime)?;
+        let Some(mut session) = session else {
+            return Err(match self.access.server_key {
+                None => refused("the server was not accepted yet"),
+                Some(_) => refused(format!(
+                    "another server may be answering: its key is now {key}"
+                )),
+            });
+        };
+        let (user, password) = (&self.access.user, &self.access.password);
+        let opened = runtime.block_on(async {
+            tokio::time::timeout(CONNECT_TIMEOUT, async {
+                if !signed_in(&mut session, user, password).await? {
+                    return Ok(None);
+                }
+                let channel = session.channel_open_session().await?;
+                channel.request_subsystem(true, "sftp").await?;
+                Ok::<_, russh::Error>(Some(SftpSession::new(channel.into_stream()).await))
+            })
+            .await
+        });
+        match opened {
+            Err(_) => Err(unreachable("it does not answer")),
+            Ok(Err(error)) => Err(unreachable(error)),
+            Ok(Ok(None)) => Err(refused("the server refuses the user or the password")),
+            Ok(Ok(Some(Err(error)))) => Err(unreachable(error)),
+            Ok(Ok(Some(Ok(files)))) => {
+                files.set_timeout(ANSWER_TIMEOUT.as_secs());
+                Ok(Line::Sftp {
+                    runtime,
+                    _session: Box::new(session),
+                    files,
+                })
+            }
+        }
+    }
+
+    fn connect_ftps(&self) -> Result<Line> {
+        let (name, port) = self.server()?;
+        let mut last = unreachable("it has no address");
+        for address in (name, port).to_socket_addrs().map_err(unreachable)? {
+            let stream = match TcpStream::connect_timeout(&address, CONNECT_TIMEOUT) {
+                Ok(stream) => stream,
+                Err(error) => {
+                    last = unreachable(error);
+                    continue;
+                }
+            };
+            stream
+                .set_read_timeout(Some(ANSWER_TIMEOUT))
+                .and_then(|()| stream.set_write_timeout(Some(ANSWER_TIMEOUT)))
+                .map_err(unreachable)?;
+            let connector = RustlsConnector::from(self.trusted.clone());
+            let mut files = RustlsFtpStream::connect_with_stream(stream)
+                .and_then(|files| files.into_secure(connector, name))
+                .map_err(unreachable)?;
+            // Behind a router, a server may tell an address of its own.
+            files.set_passive_nat_workaround(true);
+            files
+                .login(self.access.user.as_str(), self.access.password.as_str())
+                .map_err(|error| match of_ftp(error) {
+                    Failed::Lost(reason) => unreachable(reason),
+                    _ => refused("the server refuses the user or the password"),
+                })?;
+            files.transfer_type(FileType::Binary).map_err(unreachable)?;
+            let home = files.pwd().map_err(unreachable)?;
+            return Ok(Line::Ftps { home, files });
+        }
+        Err(last)
+    }
+
+    /// Does something on the server; once more on a new line when the line is
+    /// lost, as servers hang up on who is quiet for a while.
+    fn on_line<T>(&self, act: impl Fn(&mut Line) -> Done<T>) -> Result<Option<T>> {
+        let mut held = self.line.borrow_mut();
+        let mut again = held.is_some();
+        loop {
+            let mut line = match held.take() {
+                Some(line) => line,
+                None => self.connect()?,
+            };
+            let failed = match act(&mut line) {
+                Err(Failed::Lost(reason)) => reason,
+                done => {
+                    *held = Some(line);
+                    return match done {
+                        Ok(done) => Ok(Some(done)),
+                        Err(Failed::Refused(reason)) => Err(refused(reason)),
+                        Err(_) => Ok(None),
+                    };
+                }
+            };
+            if !again {
+                return Err(unreachable(failed));
+            }
+            again = false;
+        }
+    }
+
+    /// The place of something of the shared albums on the server.
+    fn path(&self, key: &str) -> String {
+        match self.access.folder.as_str() {
+            "" => key.to_string(),
+            folder => format!("{folder}/{key}"),
+        }
+    }
+
+    /// Makes the folder of a file, and those it is in.
+    fn make_folders(&self, path: &str) -> Result<()> {
+        let ends = path.match_indices('/').map(|(at, _)| at);
+        for end in ends.filter(|at| *at > 0) {
+            let folder = &path[..end];
+            if self.folders.borrow().contains(folder) {
+                continue;
+            }
+            // Most are there, which servers refuse in many words: writing
+            // the file tells whether they are.
+            self.on_line(|line| match line.make_folder(folder) {
+                Err(Failed::Lost(reason)) => Err(Failed::Lost(reason)),
+                _ => Ok(()),
+            })?;
+            self.folders.borrow_mut().insert(folder.to_string());
+        }
+        Ok(())
+    }
+
+    /// What the website shows at an address, when it shows something.
+    fn shown_at(&self, address: &str) -> Result<Option<String>> {
+        let mut answer = self.agent.get(address).call().map_err(unreachable)?;
+        if !answer.status().is_success() {
+            return Ok(None);
+        }
+        let read = answer.body_mut().with_config().limit(LARGEST_PAGE);
+        Ok(read.read_to_string().ok())
+    }
+
+    /// Puts a small page there, looks at it through the website, and takes it
+    /// away: tells whether albums can be shared so.
+    pub fn check(&self) -> Result<()> {
+        let mut drawn = [0; 16];
+        getrandom::fill(&mut drawn).map_err(|error| refused(error.to_string()))?;
+        let word = to_hex(&drawn);
+        let folder = format!("rangee-{word}");
+        let key = format!("{folder}/{PAGE}");
+        let shown = self
+            .put(&key, word.as_bytes(), "", "")
+            .and_then(|()| self.shown_at(&self.address_of(&key)));
+        self.delete(&key)?;
+        self.drop_folder(&folder)?;
+        match shown? {
+            Some(page) if page.trim() == word => Ok(()),
+            _ => Err(refused(format!(
+                "the files go to the server, but {} does not show them",
+                self.address_of("")
+            ))),
+        }
+    }
+}
+
+fn runtime() -> Result<Runtime> {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|error| refused(error.to_string()))
+}
+
+/// Signs in with a password, given at once or as the answer to a question:
+/// some servers only ask.
+async fn signed_in(
+    session: &mut Handle<Expects>,
+    user: &str,
+    password: &str,
+) -> std::result::Result<bool, russh::Error> {
+    if session
+        .authenticate_password(user, password)
+        .await?
+        .success()
+    {
+        return Ok(true);
+    }
+    let mut answer = session
+        .authenticate_keyboard_interactive_start(user, None)
+        .await?;
+    let mut given = false;
+    loop {
+        match answer {
+            KeyboardInteractiveAuthResponse::Success => return Ok(true),
+            KeyboardInteractiveAuthResponse::InfoRequest { prompts, .. }
+                if prompts.is_empty() || (prompts.len() == 1 && !given) =>
+            {
+                given |= !prompts.is_empty();
+                let answers = prompts.iter().map(|_| password.to_string()).collect();
+                answer = session
+                    .authenticate_keyboard_interactive_respond(answers)
+                    .await?;
+            }
+            // Refused, or asked for more than a password.
+            _ => return Ok(false),
+        }
+    }
+}
+
+impl Host for WebSpace {
+    fn address_of(&self, key: &str) -> String {
+        // A website shows the page of a folder at the address of the folder.
+        let key = key.strip_suffix(PAGE).unwrap_or(key);
+        format!("{}/{key}", self.access.site)
+    }
+
+    fn names_in(&self, folder: &str) -> Result<Vec<String>> {
+        let listed = self.on_line(|line| line.list(&self.path(folder)))?;
+        Ok(listed.unwrap_or_default())
+    }
+
+    fn put(&self, key: &str, body: &[u8], _: &str, _: &str) -> Result<()> {
+        let path = self.path(key);
+        let part = format!("{path}{PART}");
+        self.make_folders(&path)?;
+        // A file has its name only once it is whole: a line cut on the way
+        // leaves nothing that looks like a photo.
+        let done = self.on_line(|line| {
+            line.write(&part, body)?;
+            line.rename(&part, &path)
+        })?;
+        done.ok_or_else(|| refused(format!("the server does not let {path} be written")))
+    }
+
+    fn delete(&self, key: &str) -> Result<()> {
+        let path = self.path(key);
+        self.on_line(|line| unless_missing(line.remove(&path)))?;
+        Ok(())
+    }
+
+    fn drop_folder(&self, folder: &str) -> Result<()> {
+        let path = self.path(folder);
+        self.folders.borrow_mut().remove(&path);
+        // One that holds files of someone else is refused, and stays.
+        self.on_line(|line| match line.remove_folder(&path) {
+            Err(Failed::Lost(reason)) => Err(Failed::Lost(reason)),
+            _ => Ok(()),
+        })?;
+        Ok(())
+    }
+
+    fn is_open(&self, key: &str) -> Result<bool> {
+        self.shown_at(&self.address_of(key))
+            .map(|page| page.is_some())
+    }
+
+    /// Many websites list what a folder without a page holds, and so would
+    /// give the links of all the albums: an empty page stops that.
+    fn keep_unlisted(&self, folder: &str) -> Result<()> {
+        let listed = self.shown_at(&self.address_of(""))?;
+        if listed.is_some_and(|page| page.contains(folder)) {
+            self.put(PAGE, b"<!doctype html>\n", "", "")?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests;

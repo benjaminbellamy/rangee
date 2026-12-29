@@ -19,6 +19,7 @@ use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
 use rangee_core::link::{Chosen, NAME, Report, SharedAlbum, read, share, stop};
 use rangee_core::marks::{Corner, Marks};
+use rangee_core::places::PlaceName;
 use rangee_core::rights::{Licence, Rights};
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::sync::{start_copy, sync};
@@ -218,7 +219,8 @@ fn an_album(bucket: &Bucket) -> SharedAlbum {
         marks: "bottom-right name".to_string(),
         largest: Some(800),
         download: true,
-        captions: true,
+        dates: false,
+        places: false,
         ..SharedAlbum::new(bucket, "Summer & \"sun\"").unwrap()
     }
 }
@@ -246,7 +248,7 @@ fn an_album_is_a_page_anyone_opens_with_photos_that_say_nothing_else() {
     assert!(server.objects.values().all(|object| object.open));
     let (page, photos) = server.page(&album);
     assert!(page.contains("<title>Summer &amp; &quot;sun&quot;</title>"));
-    assert!(page.contains("<figcaption>Ada &lt;b&gt;&amp; Bo&lt;/b&gt;</figcaption>"));
+    assert!(page.contains("<figcaption><p>Ada &lt;b&gt;&amp; Bo&lt;/b&gt;</p></figcaption>"));
     assert!(page.contains("© Amélie"));
     assert!(page.contains("noindex"));
     // The one script and the one style are those the page lets in.
@@ -291,6 +293,59 @@ fn an_album_is_a_page_anyone_opens_with_photos_that_say_nothing_else() {
         .collect();
     let link = |stem: &str| (stem.to_string(), NAME.to_string(), album.link.clone());
     assert_eq!(kept, [link("DSCF0001"), link("DSCF0002")]);
+}
+
+#[test]
+fn the_page_says_when_and_where_photos_were_taken_only_if_asked() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut photo = picture(900, 600, [90, 90, 90], 1);
+    let said = jpeg_at(DATE, 48.85, 2.35, b"");
+    let length = usize::from(u16::from_be_bytes([said[4], said[5]])) + 2;
+    photo.splice(2..2, said[2..2 + length].iter().copied());
+    let photos = card(&dir.path().join("card"), &[("DSCF0001.JPG", photo)]);
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    import_card(&mut library, &photos, &target(2026, 8, "Shoot"));
+    let titled = Change {
+        title: Some("<Paris>".to_string()),
+        ..Change::default()
+    };
+    let photo = ["DSCF0001".to_string()];
+    library
+        .annotate(&target(2026, 8, "Shoot"), &photo, &titled)
+        .unwrap();
+    let (bucket, server) = stand_in();
+    let album = SharedAlbum::new(&bucket, "Shoot").unwrap();
+    let page_of = |album: &SharedAlbum| {
+        send(library.root(), &bucket, album, &[1]);
+        server.lock().unwrap().page(album).0
+    };
+
+    let page = page_of(&album);
+    assert!(page.contains("<strong>&lt;Paris&gt;</strong>"));
+    assert!(page.contains("<time datetime=\"2026-08-12T20:22:40\">"));
+    assert!(page.contains("?mlat=48.85000&amp;mlon=2.35000#"));
+    // No name is known for the place yet.
+    assert!(page.contains(">48.85000, 2.35000</a>"));
+
+    // The name of the place comes in place of the numbers once it is known.
+    let place = library.places_to_name("en").unwrap()[0];
+    let name = PlaceName {
+        country: "France".to_string(),
+        city: "Paris".to_string(),
+        district: String::new(),
+    };
+    library.remember_place(place, "en", &name).unwrap();
+    assert!(page_of(&album).contains(">Paris</a>"));
+
+    let silent = SharedAlbum {
+        dates: false,
+        texts: false,
+        places: false,
+        ..album
+    };
+    let page = page_of(&silent);
+    assert!(!page.contains("2026") && !page.contains("48.85") && !page.contains("Paris"));
+    assert!(!page.contains("<figcaption>"));
 }
 
 #[test]

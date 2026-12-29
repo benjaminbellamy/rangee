@@ -10,17 +10,29 @@
   const words = WORDS[language];
   document.documentElement.lang = language;
 
-  const photos = [...document.querySelectorAll("main a")].map((link) => ({
+  const photos = [...document.querySelectorAll("main figure > a")].map((link) => ({
     link,
     large: link.href,
     small: link.firstElementChild.src,
-    caption: link.firstElementChild.alt,
+    alt: link.firstElementChild.alt,
+    said: link.nextElementSibling,
   }));
   for (const { link } of photos) {
     const [width, height] = link.dataset.size.split("x");
     link.parentElement.style.setProperty("--shape", width / height);
   }
   document.querySelector("main").classList.add("shaped");
+
+  // The clock of the camera, whatever the time is where the page is read.
+  const times = [...document.querySelectorAll("time")];
+  const inWords = new Intl.DateTimeFormat(language, { dateStyle: "long", timeStyle: "short" });
+  for (const time of times) time.textContent = inWords.format(new Date(time.dateTime));
+  if (times.length) {
+    const days = new Intl.DateTimeFormat(language, { dateStyle: "long" });
+    const dates = times.map((time) => new Date(time.dateTime)).sort((a, b) => a - b);
+    at("when").textContent = days.formatRange(dates[0], dates[dates.length - 1]);
+    at("when").hidden = false;
+  }
 
   const viewer = at("viewer");
   const layers = [...viewer.querySelectorAll("img")];
@@ -63,11 +75,12 @@
     const [back, front] = layers[0].classList.contains("on") ? [layers[0], layers[1]] : [layers[1], layers[0]];
     // The small picture is there already; the large one takes its place.
     front.src = photo.small;
-    front.alt = photo.caption;
+    front.alt = photo.alt;
     front.classList.add("on");
     back.classList.remove("on");
     at("count").textContent = `${mine + 1} / ${photos.length}`;
-    at("caption").textContent = photo.caption;
+    const said = photo.said ? [...photo.said.cloneNode(true).childNodes] : [];
+    at("caption").replaceChildren(...said);
     if (save) {
       save.href = photo.large;
       save.download = `${document.title} ${mine + 1}.jpg`;

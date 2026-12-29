@@ -32,7 +32,8 @@ header p {
 .about {
   display: flex;
   align-items: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   margin-top: 16px;
   color: var(--quiet);
 }
@@ -128,11 +129,15 @@ dialog img.on { opacity: 1; }
 .bottom {
   bottom: 0;
   justify-content: center;
-  padding-block: 40px max(16px, env(safe-area-inset-bottom));
-  background: linear-gradient(#0000, #000b);
+  padding-block: 72px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(#0000, #000a 45%, #000d);
   pointer-events: none;
 }
 #caption { max-width: 70ch; text-align: center; overflow-wrap: anywhere; }
+#caption strong { display: block; font-size: 20px; }
+#caption p { margin: 2px 0 6px; white-space: pre-line; }
+#caption time, #caption a { margin: 0 8px; color: #ddd; font-size: 15px; }
+#caption a { pointer-events: auto; }
 .side {
   position: absolute;
   top: calc(50% - 28px);

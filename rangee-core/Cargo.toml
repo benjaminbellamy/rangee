@@ -21,13 +21,18 @@ libheif-rs = { version = "3.1.0", default-features = false, features = ["v1_20"]
 mlua = { version = "0.12.3", features = ["lua54", "vendored"] }
 roxmltree = "0.21.1"
 rusqlite = { version = "0.44.0", features = ["functions", "serialize"] }
+russh = { version = "0.67.1", default-features = false, features = ["aws-lc-rs", "cipher-aes-ctr", "kex-ecdh", "kex-dh", "key-rsa", "key-ecdsa", "hash-sha1"] }
+russh-sftp = "4.0.0"
 serde_json = "1.0.157"
 sha1 = "0.11.0"
 sha2 = "0.11.3"
+suppaftp = { version = "13.1.0", features = ["rustls-aws-lc-rs"] }
 thiserror = "2.0.21"
+tokio = { version = "1.55.1", features = ["rt", "net", "time", "io-util"] }
 tract-onnx = "0.23.12"
 tract-tflite = "0.23.12"
 ureq = { version = "3.6.0", features = ["json", "multipart"] }
+webpki-roots = "1.0.12"
 
 [dev-dependencies]
 jpeg-decoder = "0.3.2"

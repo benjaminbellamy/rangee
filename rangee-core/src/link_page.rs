@@ -28,7 +28,51 @@ pub(crate) struct OnPage {
     pub small: String,
     pub size: (u32, u32),
     pub small_size: (u32, u32),
+    pub said: Said,
+}
+
+/// What the page says of a photo; empty for what it does not.
+#[derive(Default)]
+pub(crate) struct Said {
+    pub title: String,
     pub caption: String,
+    /// When it was taken, by the clock of the camera.
+    pub taken: String,
+    /// Its latitude and longitude, and the name of the place.
+    pub place: Option<((f64, f64), String)>,
+}
+
+impl Said {
+    /// As it stands under the photo. A map is only a link: nothing of it is
+    /// loaded.
+    fn written(&self) -> String {
+        let mut told = String::new();
+        if !self.title.trim().is_empty() {
+            told += &format!("<strong>{}</strong>", escaped(self.title.trim()));
+        }
+        if !self.caption.trim().is_empty() {
+            told += &format!("<p>{}</p>", escaped(self.caption.trim()));
+        }
+        if !self.taken.is_empty() {
+            let taken = escaped(&self.taken);
+            told += &format!(
+                "<time datetime=\"{taken}\">{}</time>",
+                taken.replace('T', " ")
+            );
+        }
+        if let Some(((latitude, longitude), name)) = &self.place {
+            let (at, to) = (format!("{latitude:.5}"), format!("{longitude:.5}"));
+            let name = match name.as_str() {
+                "" => format!("{at}, {to}"),
+                name => escaped(name),
+            };
+            told += &format!(
+                "<a target=\"_blank\" rel=\"noopener noreferrer\" \
+                 href=\"https://www.openstreetmap.org/?mlat={at}&amp;mlon={to}#map=15/{at}/{to}\">{name}</a>"
+            );
+        }
+        told
+    }
 }
 
 fn escaped(text: &str) -> String {
@@ -47,14 +91,18 @@ fn icon(id: &str, drawn: &str) -> String {
 }
 
 fn figure(photo: &OnPage) -> String {
-    let caption = escaped(&photo.caption);
-    let told = match caption.as_str() {
+    let said = &photo.said;
+    let alt = match said.caption.trim() {
+        "" => escaped(said.title.trim()),
+        caption => escaped(caption),
+    };
+    let told = match said.written().as_str() {
         "" => String::new(),
-        _ => format!("<figcaption>{caption}</figcaption>"),
+        told => format!("<figcaption>{told}</figcaption>"),
     };
     format!(
         "<figure><a href=\"{}\" data-size=\"{}x{}\"><img src=\"{}\" width=\"{}\" height=\"{}\" \
-         alt=\"{caption}\" loading=\"lazy\"></a>{told}</figure>\n",
+         alt=\"{alt}\" loading=\"lazy\"></a>{told}</figure>\n",
         photo.name, photo.size.0, photo.size.1, photo.small, photo.small_size.0, photo.small_size.1
     )
 }
@@ -72,7 +120,7 @@ fn viewer(download: bool) -> String {
         "<dialog id=\"viewer\">\n<img alt=\"\"><img alt=\"\">\n\
          {}{}<div class=\"over top\"><span id=\"count\"></span>\n\
          <button id=\"play\">{}{}</button>\n{save}{}{}</div>\n\
-         <div class=\"over bottom\"><span id=\"caption\"></span></div>\n</dialog>\n",
+         <div class=\"over bottom\"><div id=\"caption\"></div></div>\n</dialog>\n",
         button("previous", " class=\"side\"", PREVIOUS),
         button("next", " class=\"side\"", NEXT),
         icon("play-icon", PLAY),
@@ -114,7 +162,7 @@ pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
          <meta name=\"robots\" content=\"noindex, nofollow\">\n\
          <meta name=\"referrer\" content=\"no-referrer\">\n\
          <title>{title}</title>\n<style>{LOOK}</style>\n</head>\n<body>\n\
-         <header>\n<h1>{title}</h1>\n{text}<div class=\"about\"><span id=\"total\"></span>\
+         <header>\n<h1>{title}</h1>\n{text}<div class=\"about\"><span id=\"when\" hidden></span><span id=\"total\"></span>\
          <button id=\"start\" hidden>{}<span id=\"start-word\"></span></button></div>\n\
          </header>\n<main>\n{shown}</main>\n{rights}{}<script>{does}</script>\n\
          </body>\n</html>\n",

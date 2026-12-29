@@ -492,7 +492,7 @@ const INSIDE: usize = 4;
 
 /// A text without what a reader or someone typing leaves out: capitals and
 /// accents.
-fn plain(text: &str) -> String {
+pub(crate) fn plain(text: &str) -> String {
     let apart = DecomposingNormalizerBorrowed::new_nfd().normalize(text);
     apart
         .to_lowercase()

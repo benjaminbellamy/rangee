@@ -72,6 +72,7 @@ pub mod tally;
 pub mod thumbs;
 pub mod traced;
 pub mod verify;
+pub mod web_space;
 pub mod written;
 pub mod xmp;
 

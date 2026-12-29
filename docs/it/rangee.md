@@ -864,9 +864,10 @@ clic sul titolo di una delle prime colonne ordina la tabella.
   con** e il cestino. Un clic destro su una foto propone le stesse cose.
 - Puntando una foto se ne leggono la dimensione, la data, l'album e la
   data dell'ultima verifica.
-- La spunta in basso a destra di una foto la seleziona insieme a quelle
-  già selezionate. Quando ne sono selezionate più d'una, un clic su
-  un'altra la aggiunge e un clic su una selezionata la toglie. Esc le
+- La spunta in basso a destra di una foto la seleziona insieme a quelle già
+  selezionate. Quando ne sono selezionate più d'una, un clic su un'altra la
+  aggiunge e un clic su una selezionata la toglie. Maiusc e un clic
+  selezionano tutte le foto, dall'ultima selezionata a questa. Esc le
   deseleziona tutte.
 - Un doppio clic apre la foto: in rangée, o nel programma scelto nelle
   impostazioni.

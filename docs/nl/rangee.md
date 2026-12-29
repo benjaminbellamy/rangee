@@ -877,7 +877,8 @@ sorteert de tabel.
 - Het vinkje rechtsonder op een foto selecteert die naast de al
   geselecteerde. Zodra er meerdere zijn geselecteerd, voegt een klik op een
   andere foto die toe en haalt een klik op een geselecteerde foto die weg.
-  Esc deselecteert ze allemaal.
+  Shift en een klik selecteren alle foto’s van de laatst geselecteerde tot
+  en met deze. Esc deselecteert ze allemaal.
 - Een dubbelklik opent de foto: in rangée, of in het programma dat in de
   instellingen is gekozen.
 

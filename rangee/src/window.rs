@@ -6191,9 +6191,38 @@ fn led_to(
 struct PhotoMenu {
     popover: gtk::PopoverMenu,
     selection: gtk::MultiSelection,
+    /// The photo selected last, from which Shift and a click select.
+    last: Rc<RefCell<Option<glib::Object>>>,
 }
 
 impl PhotoMenu {
+    /// Selects this photo along with the others, and remembers it.
+    fn add(&self, place: u32) {
+        self.selection.select_item(place, false);
+        self.last.replace(self.selection.item(place));
+    }
+
+    /// Selects all the photos from the one selected last to this one, along
+    /// with the others.
+    fn add_up_to(&self, place: u32) {
+        let last = self.last.borrow().clone();
+        // It may have been unselected since, or left the page.
+        let from = last
+            .and_then(|last| {
+                (0..self.selection.n_items())
+                    .find(|at| self.selection.item(*at).as_ref() == Some(&last))
+            })
+            .filter(|at| self.selection.is_selected(*at))
+            .or_else(|| first_selected(&self.selection))
+            .unwrap_or(place);
+        let chosen = gtk::Bitset::new_empty();
+        for at in photos_between(&self.selection, from, place) {
+            chosen.add(at);
+        }
+        self.selection.set_selection(&chosen, &chosen);
+        self.last.replace(self.selection.item(place));
+    }
+
     /// Opens the menu at a point of `widget`.
     fn open_at(&self, widget: &gtk::Widget, x: f64, y: f64) {
         popup_at(&self.popover, widget, x, y);
@@ -7025,6 +7054,14 @@ fn holds_photo(grid: &impl IsA<gio::ListModel>, place: u32) -> bool {
         .is_some()
 }
 
+/// The places of the photos from one place of the grid to another, both
+/// included, whichever comes first.
+fn photos_between(grid: &impl IsA<gio::ListModel>, from: u32, to: u32) -> Vec<u32> {
+    (from.min(to)..=from.max(to))
+        .filter(|place| holds_photo(grid, *place))
+        .collect()
+}
+
 /// Where the first of the selected photos is in the list.
 fn first_selected(selection: &gtk::MultiSelection) -> Option<u32> {
     let chosen = selection.selection();
@@ -7433,14 +7470,14 @@ fn photo_cells(
         let tick = gtk::CheckButton::new();
         tick.add_css_class("photo-tick");
         tick.set_tooltip_text(Some(&tr(
-            "Select this photo along with those already selected",
+            "Select this photo along with those already selected. With Shift: all the photos since the last one selected",
         )));
         tick.set_halign(gtk::Align::End);
         tick.set_valign(gtk::Align::End);
         item.bind_property("selected", &tick, "active")
             .sync_create()
             .build();
-        let (ticked, selection) = (item.downgrade(), menu.selection.clone());
+        let (ticked, choosing) = (item.downgrade(), menu.clone());
         tick.connect_toggled(move |tick| {
             let Some(line) = ticked.upgrade() else {
                 return;
@@ -7449,10 +7486,15 @@ fn photo_cells(
             if tick.is_active() == line.is_selected() {
                 return;
             }
-            if tick.is_active() {
-                selection.select_item(line.position(), false);
-            } else {
-                selection.unselect_item(line.position());
+            let shift = (tick.display().default_seat())
+                .and_then(|seat| seat.keyboard())
+                .is_some_and(|keys| keys.modifier_state().contains(gdk::ModifierType::SHIFT_MASK));
+            match (tick.is_active(), shift) {
+                (true, true) => choosing.add_up_to(line.position()),
+                (true, false) => choosing.add(line.position()),
+                (false, _) => {
+                    choosing.selection.unselect_item(line.position());
+                }
             }
         });
         frame.add_overlay(&tick);
@@ -7491,13 +7533,17 @@ fn photo_cells(
         });
         cell.add_controller(drag);
 
+        // Shift and a click select all the photos from the one selected
+        // last. The grid would do it from the last one it selected itself,
+        // and knows nothing of the ticks nor of the clicks taken here.
+        //
         // While several photos are selected, a plain click on one adds it
         // to them or takes it away, and does not leave it alone selected.
         // Done when the button is let go, where the grid would select:
         // a drag and a double click go their usual way.
         let click = gtk::GestureClick::new();
         click.set_button(gdk::BUTTON_PRIMARY);
-        let (clicked, selection) = (item.downgrade(), menu.selection.clone());
+        let (clicked, choosing) = (item.downgrade(), menu.clone());
         let opening = opened.clone();
         // Whether the click before this one was taken here.
         let taken = Cell::new(false);
@@ -7505,6 +7551,14 @@ fn photo_cells(
             let Some(line) = clicked.upgrade() else {
                 return;
             };
+            let selection = &choosing.selection;
+            let keys = gesture.current_event_state();
+            if keys.contains(gdk::ModifierType::SHIFT_MASK) {
+                gesture.set_state(gtk::EventSequenceState::Claimed);
+                taken.set(false);
+                choosing.add_up_to(line.position());
+                return;
+            }
             // The second click of a double click: the first one was taken
             // here, so the grid does not know of the pair. The photo is
             // opened as the grid would, alone selected.
@@ -7515,10 +7569,12 @@ fn photo_cells(
                 return;
             }
             taken.set(false);
-            let with_a_key = gesture
-                .current_event_state()
-                .intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK);
-            if with_a_key || selected_rows(&selection).len() < 2 {
+            let with_control = keys.contains(gdk::ModifierType::CONTROL_MASK);
+            if with_control || selected_rows(selection).len() < 2 {
+                // The grid selects it, unless Ctrl takes it away.
+                if !(with_control && line.is_selected()) {
+                    choosing.last.replace(line.item());
+                }
                 return;
             }
             gesture.set_state(gtk::EventSequenceState::Claimed);
@@ -7526,7 +7582,7 @@ fn photo_cells(
             if line.is_selected() {
                 selection.unselect_item(line.position());
             } else {
-                selection.select_item(line.position(), false);
+                choosing.add(line.position());
             }
         });
         cell.add_controller(click);
@@ -7998,6 +8054,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let photo_menu = PhotoMenu {
         popover: photo_popover,
         selection: photo_selection.clone(),
+        last: Rc::default(),
     };
     let pictures: Rc<RefCell<GridPictures>> = Rc::default();
     let said = Said::default();
@@ -27476,6 +27533,20 @@ mod tests {
         assert_eq!(import_page_done(None, None, 6, 8), Some(0.25));
         assert_eq!(import_page_done(None, Some(0.5), 0, 0), Some(0.5));
         assert_eq!(import_page_done(Some(0.1), Some(0.5), 6, 8), Some(0.1));
+    }
+
+    #[test]
+    fn a_range_of_photos_goes_either_way_and_leaves_the_empty_places_out() {
+        let grid = gio::ListStore::new::<glib::Object>();
+        for photo in [true, true, false, true, true] {
+            match photo {
+                true => grid.append(&glib::BoxedAnyObject::new(())),
+                false => grid.append(&glib::Object::new::<glib::Object>()),
+            }
+        }
+        assert_eq!(photos_between(&grid, 1, 4), [1, 3, 4]);
+        assert_eq!(photos_between(&grid, 3, 0), [0, 1, 3]);
+        assert_eq!(photos_between(&grid, 1, 1), [1]);
     }
 
     #[test]

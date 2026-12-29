@@ -871,9 +871,10 @@ la tabla.
 - Al apuntar a una foto se indican su tamaño, su fecha, su álbum y cuándo
   se verificó por última vez.
 - La marca de la esquina inferior derecha de una foto la selecciona además
-  de las ya seleccionadas. Cuando hay varias seleccionadas, un clic en
-  otra la añade y un clic en una seleccionada la quita. Esc las
-  deselecciona todas.
+  de las ya seleccionadas. Cuando hay varias seleccionadas, un clic en otra
+  la añade y un clic en una seleccionada la quita. Mayús y un clic
+  seleccionan todas las fotos, desde la última seleccionada hasta esta. Esc
+  las deselecciona todas.
 - Un doble clic abre la foto: en rangée, o en el programa elegido en la
   configuración.
 

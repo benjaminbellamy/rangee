@@ -816,9 +816,10 @@ title of one of the first columns sorts the table.
   offers the same.
 - Pointing at a photo tells its size, date, album and when it was last
   verified.
-- The tick at the lower right of a photo selects it along with those
-  already selected. Once several are selected, a click on another adds it
-  and a click on a selected one takes it away. Escape unselects them all.
+- The tick at the lower right of a photo selects it along with those already
+  selected. Once several are selected, a click on another adds it and a
+  click on a selected one takes it away. Shift and a click select all the
+  photos from the last one selected to this one. Escape unselects them all.
 - A double click opens the photo: in rangée, or in the program chosen in
   the settings.
 

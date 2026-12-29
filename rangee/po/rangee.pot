@@ -3359,7 +3359,7 @@ msgstr ""
 msgid "Full screen (F11)"
 msgstr ""
 
-msgid "Select this photo along with those already selected"
+msgid "Select this photo along with those already selected. With Shift: all the photos since the last one selected"
 msgstr ""
 
 msgid "{} look-alikes"

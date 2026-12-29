@@ -3365,8 +3365,8 @@ msgstr "Valores distintos"
 msgid "Full screen (F11)"
 msgstr "Pantalla completa (F11)"
 
-msgid "Select this photo along with those already selected"
-msgstr "Seleccionar esta foto además de las ya seleccionadas"
+msgid "Select this photo along with those already selected. With Shift: all the photos since the last one selected"
+msgstr "Seleccionar esta foto además de las ya seleccionadas. Con Mayús: todas las fotos desde la última seleccionada"
 
 msgid "{} look-alikes"
 msgstr "{} parecidas"

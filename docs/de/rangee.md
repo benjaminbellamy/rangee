@@ -903,8 +903,9 @@ Spalten sortiert die Tabelle.
 - Zeigen Sie auf ein Foto, um seine Größe, sein Datum, sein Album und den
   Zeitpunkt der letzten Überprüfung zu erfahren.
 - Der Haken unten rechts an einem Foto wählt es zusätzlich zu den bereits
-  ausgewählten aus. Sind mehrere ausgewählt, fügt ein Klick auf ein
-  weiteres es hinzu, und ein Klick auf ein ausgewähltes nimmt es heraus.
+  ausgewählten aus. Sind mehrere ausgewählt, fügt ein Klick auf ein weiteres
+  es hinzu, und ein Klick auf ein ausgewähltes nimmt es heraus. Umschalt und
+  ein Klick wählen alle Fotos vom zuletzt ausgewählten bis zu diesem aus.
   Esc hebt die ganze Auswahl auf.
 - Ein Doppelklick öffnet das Foto: in rangée oder in dem Programm, das in
   den Einstellungen gewählt ist.

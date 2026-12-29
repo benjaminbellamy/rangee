@@ -890,8 +890,9 @@ Les deux permettent de choisir si l’album y va. Un clic sur un album l’ouvre
   vérifiée pour la dernière fois.
 - La coche en bas à droite d’une photo la sélectionne en plus de celles déjà
   sélectionnées. Une fois plusieurs photos sélectionnées, un clic sur une
-  autre l’ajoute et un clic sur une photo sélectionnée la retire. Échap les
-  désélectionne toutes.
+  autre l’ajoute et un clic sur une photo sélectionnée la retire. Maj et un
+  clic sélectionnent toutes les photos, de la dernière sélectionnée à
+  celle-ci. Échap les désélectionne toutes.
 - Un double clic ouvre la photo : dans rangée, ou dans le programme choisi
   dans les paramètres.
 

@@ -1043,8 +1043,23 @@ msgstr "Onderbroken: de volgende synchronisatie gaat daar verder"
 msgid "To be deleted from this copy at the next sync"
 msgstr "Wordt bij de volgende synchronisatie van deze kopie verwijderd"
 
+msgid "Not found"
+msgstr "Niet gevonden"
+
 msgid "The language of the documentation. Automatic: that of rangée"
 msgstr "De taal van de documentatie. Automatisch: die van rangée"
+
+msgid "Search the documentation"
+msgstr "In de documentatie zoeken"
+
+msgid "Finds the texts that hold all these words (Ctrl+F). Enter goes to the next one, Shift+Enter to the one before"
+msgstr "Vindt de teksten die al deze woorden bevatten (Ctrl+F). Enter gaat naar de volgende, Shift+Enter naar de vorige"
+
+msgid "The one before (Shift+Enter)"
+msgstr "De vorige (Shift+Enter)"
+
+msgid "The next one (Enter)"
+msgstr "De volgende (Enter)"
 
 msgid "Documentation"
 msgstr "Documentatie"
@@ -2800,9 +2815,6 @@ msgstr "Bevat al uw foto’s"
 
 msgid "Active"
 msgstr "Actief"
-
-msgid "Not found"
-msgstr "Niet gevonden"
 
 msgid "Not plugged in"
 msgstr "Niet aangesloten"

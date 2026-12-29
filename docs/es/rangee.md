@@ -778,6 +778,12 @@ una ventana aparte, que queda encima de la de rangée. El índice está a la
 izquierda. La lista de arriba cambia el idioma: **Automático** es el de
 rangée.
 
+El campo de arriba a la izquierda, o Ctrl+F, busca en el texto. Encuentra
+los textos que contienen todas las palabras escritas; basta el principio de
+una palabra, y los acentos y las mayúsculas no cuentan. Intro va al
+siguiente, Mayús+Intro al anterior. El índice solo conserva las partes donde
+se ha encontrado algo.
+
 ### La Cronología
 
 Todas las fotos de la unidad en una sola página, las más recientes

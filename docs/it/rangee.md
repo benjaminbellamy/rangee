@@ -777,6 +777,11 @@ una finestra a parte, che resta sopra quella di rangée. L'indice è a
 sinistra. L'elenco in alto cambia la lingua: **Automatico** è quella di
 rangée.
 
+Il campo in alto a sinistra, o Ctrl+F, cerca nel testo. Trova i testi che
+contengono tutte le parole digitate; basta l'inizio di una parola, e accenti
+e maiuscole non contano. Invio va al successivo, Maiusc+Invio al precedente.
+L'indice conserva solo le parti in cui è stato trovato qualcosa.
+
 ### La Cronologia
 
 Tutte le foto dell'unità in una sola pagina, le più recenti per prime. La

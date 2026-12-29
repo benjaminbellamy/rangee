@@ -729,6 +729,11 @@ window of its own, which stays above that of rangée. Its index is on the
 left. The list at the top changes its language: **Automatic** is that of
 rangée.
 
+The field at the top left, or Ctrl+F, searches the text. It finds the texts
+that hold all the words you type; the beginning of a word is enough, and
+accents and capitals do not matter. Enter goes to the next one, Shift+Enter
+to the one before. The index keeps only the parts where something was found.
+
 ### The Timeline
 
 Every photo of the drive on one page, the latest first. The first photo of

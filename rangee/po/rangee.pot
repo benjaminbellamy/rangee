@@ -1037,7 +1037,22 @@ msgstr ""
 msgid "To be deleted from this copy at the next sync"
 msgstr ""
 
+msgid "Not found"
+msgstr ""
+
 msgid "The language of the documentation. Automatic: that of rangée"
+msgstr ""
+
+msgid "Search the documentation"
+msgstr ""
+
+msgid "Finds the texts that hold all these words (Ctrl+F). Enter goes to the next one, Shift+Enter to the one before"
+msgstr ""
+
+msgid "The one before (Shift+Enter)"
+msgstr ""
+
+msgid "The next one (Enter)"
 msgstr ""
 
 msgid "Documentation"
@@ -2793,9 +2808,6 @@ msgid "Holds all your photos"
 msgstr ""
 
 msgid "Active"
-msgstr ""
-
-msgid "Not found"
 msgstr ""
 
 msgid "Not plugged in"

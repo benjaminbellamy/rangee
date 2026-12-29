@@ -1043,8 +1043,23 @@ msgstr "Interrumpida: la próxima sincronización sigue desde ahí"
 msgid "To be deleted from this copy at the next sync"
 msgstr "Se borrará de esta copia en la próxima sincronización"
 
+msgid "Not found"
+msgstr "No encontrada"
+
 msgid "The language of the documentation. Automatic: that of rangée"
 msgstr "El idioma de la documentación. Automático: el de rangée"
+
+msgid "Search the documentation"
+msgstr "Buscar en la documentación"
+
+msgid "Finds the texts that hold all these words (Ctrl+F). Enter goes to the next one, Shift+Enter to the one before"
+msgstr "Encuentra los textos que contienen todas estas palabras (Ctrl+F). Intro va al siguiente, Mayús+Intro al anterior"
+
+msgid "The one before (Shift+Enter)"
+msgstr "El anterior (Mayús+Intro)"
+
+msgid "The next one (Enter)"
+msgstr "El siguiente (Intro)"
 
 msgid "Documentation"
 msgstr "Documentación"
@@ -2800,9 +2815,6 @@ msgstr "Tiene todas tus fotos"
 
 msgid "Active"
 msgstr "Activa"
-
-msgid "Not found"
-msgstr "No encontrada"
 
 msgid "Not plugged in"
 msgstr "Sin enchufar"

@@ -796,6 +796,12 @@ dans une fenêtre à part, qui reste au-dessus de celle de rangée. Son
 sommaire est à gauche. La liste en haut change sa langue : **Automatique**
 est celle de rangée.
 
+Le champ en haut à gauche, ou Ctrl+F, cherche dans le texte. Il trouve les
+textes qui contiennent tous les mots tapés ; le début d’un mot suffit, et
+les accents et les majuscules ne comptent pas. Entrée va au suivant,
+Maj+Entrée au précédent. Le sommaire ne garde que les parties où quelque
+chose a été trouvé.
+
 ### La Chronologie
 
 Toutes les photos du disque sur une seule page, les plus récentes d’abord. La

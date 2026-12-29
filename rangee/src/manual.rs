@@ -3,13 +3,13 @@
 //! its pictures, and read here: only the forms that document uses are
 //! understood (headings, paragraphs, lists, code, bold, links, pictures).
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
 use gettextrs::gettext as tr;
 use gtk::prelude::*;
-use gtk::{gdk, glib, graphene};
+use gtk::{gdk, glib, graphene, pango};
 
 use crate::message::{Message, post};
 use crate::settings::LANGUAGES;
@@ -248,20 +248,27 @@ fn text(markup: &str, anchors: &Anchors, scroller: &gtk::ScrolledWindow) -> gtk:
         if let Some(scroller) = scroller.upgrade()
             && let Some(heading) = anchors.borrow().get(name)
         {
-            scroll_to(&scroller, heading);
+            scroll_to(&scroller, heading, 0.0);
         }
         glib::Propagation::Stop
     });
     label
 }
 
-/// Brings a heading to the top of the text.
-fn scroll_to(scroller: &gtk::ScrolledWindow, heading: &gtk::Label) {
-    if let Some(content) = scroller.child()
-        && let Some(place) = heading.compute_point(&content, &graphene::Point::new(0.0, 0.0))
+/// Brings a text of the page to its top, with this much of what is before.
+fn scroll_to(scroller: &gtk::ScrolledWindow, text: &gtk::Label, before: f64) {
+    // Measured from the start of the page, not from what is in view, which
+    // only follows the last scroll when it is drawn again.
+    let page = scroller
+        .child()
+        .and_downcast::<gtk::Viewport>()
+        .and_then(|viewport| viewport.child());
+    if let Some(page) = page
+        && let Some(place) = text.compute_point(&page, &graphene::Point::new(0.0, 0.0))
     {
-        let scroll = scroller.vadjustment();
-        scroll.set_value(scroll.value() + f64::from(place.y()));
+        scroller
+            .vadjustment()
+            .set_value(f64::from(place.y()) - before);
     }
 }
 
@@ -279,11 +286,181 @@ fn without_contents(mut blocks: Vec<Block>) -> Vec<Block> {
     blocks
 }
 
+/// A letter or digit as a search sees it: small, without its accent.
+fn plain(letter: char) -> impl Iterator<Item = char> {
+    // Most letters need no taking apart, which is slow.
+    if letter.is_ascii() {
+        let kept = letter.is_ascii_alphanumeric();
+        return kept
+            .then_some(letter.to_ascii_lowercase())
+            .into_iter()
+            .collect::<Vec<char>>()
+            .into_iter();
+    }
+    let apart = glib::normalize(letter.to_string(), glib::NormalizeMode::All);
+    let kept: Vec<char> = apart
+        .chars()
+        .filter(|part| part.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect();
+    kept.into_iter()
+}
+
+/// The words of a search, as [`plain`] letters.
+fn wanted(search: &str) -> Vec<Vec<char>> {
+    search
+        .split(|letter: char| !letter.is_alphanumeric())
+        .map(|word| word.chars().flat_map(plain).collect::<Vec<char>>())
+        .filter(|word| !word.is_empty())
+        .collect()
+}
+
+/// Where these words are in a text, in bytes; nothing unless it holds them
+/// all. The beginning of a word is enough.
+fn found_in(text: &str, words: &[Vec<char>]) -> Vec<(u32, u32)> {
+    // Each letter, where it is, and whether a word starts there.
+    let mut letters: Vec<(char, usize, usize, bool)> = Vec::new();
+    let mut inside = false;
+    for (start, letter) in text.char_indices() {
+        for part in plain(letter) {
+            letters.push((part, start, start + letter.len_utf8(), !inside));
+            inside = true;
+        }
+        inside = letter.is_alphanumeric();
+    }
+    let mut places = Vec::new();
+    for word in words {
+        let before = places.len();
+        for (at, first) in letters.iter().enumerate() {
+            let Some(here) = letters.get(at..at + word.len()).filter(|_| first.3) else {
+                continue;
+            };
+            let goes_on = here.iter().skip(1).all(|letter| !letter.3);
+            if goes_on && here.iter().map(|letter| letter.0).eq(word.iter().copied()) {
+                places.push((here[0].1 as u32, here[here.len() - 1].2 as u32));
+            }
+        }
+        if places.len() == before {
+            return Vec::new();
+        }
+    }
+    places
+}
+
+/// A text of the page a search looks in, and the lines of the index that
+/// lead to it: that of its section, and that of the part it is in.
+struct Part {
+    label: gtk::Label,
+    lines: Vec<gtk::ListBoxRow>,
+}
+
+/// The page as it is laid out.
+struct Page {
+    index: gtk::ScrolledWindow,
+    text: gtk::ScrolledWindow,
+    parts: Vec<Part>,
+}
+
+/// The search field, and what it found in the page.
+struct Finder {
+    field: gtk::SearchEntry,
+    told: gtk::Label,
+    steps: [gtk::Button; 2],
+    page: RefCell<Option<Page>>,
+    hits: RefCell<Vec<usize>>,
+    at: Cell<usize>,
+}
+
+/// How much of the page is left in view above a text found, in pixels.
+const ABOVE_FOUND: f64 = 60.0;
+/// Behind the words found, and behind those of the text it is at.
+const FOUND: (u16, u16, u16) = (0xffff, 0xd400, 0x5a00);
+const FOUND_HERE: (u16, u16, u16) = (0xffff, 0x8c00, 0x2e00);
+
+impl Finder {
+    /// Looks in the page for what is typed, and goes to the first text that
+    /// holds it. The index keeps only the lines that lead to one.
+    fn search(&self) {
+        let words = wanted(&self.field.text());
+        {
+            let page = self.page.borrow();
+            let Some(page) = &*page else {
+                return;
+            };
+            let hits: Vec<usize> = (0..page.parts.len())
+                .filter(|at| !found_in(&page.parts[*at].label.text(), &words).is_empty())
+                .collect();
+            for part in &page.parts {
+                part.label.set_attributes(None);
+                for line in &part.lines {
+                    line.set_visible(words.is_empty());
+                }
+            }
+            for hit in &hits {
+                for line in &page.parts[*hit].lines {
+                    line.set_visible(true);
+                }
+            }
+            for step in &self.steps {
+                step.set_sensitive(hits.len() > 1);
+            }
+            self.hits.replace(hits);
+        }
+        self.go_to(0);
+    }
+
+    /// Goes to one of the texts found, and marks the words in all of them.
+    fn go_to(&self, at: usize) {
+        self.at.set(at);
+        let words = wanted(&self.field.text());
+        let (page, hits) = (self.page.borrow(), self.hits.borrow());
+        let Some(page) = &*page else {
+            return;
+        };
+        for (place, hit) in hits.iter().enumerate() {
+            let label = &page.parts[*hit].label;
+            let (red, green, blue) = if place == at { FOUND_HERE } else { FOUND };
+            let marks = pango::AttrList::new();
+            for (start, end) in found_in(&label.text(), &words) {
+                // Dark on these colours, on a dark theme too.
+                for mut mark in [
+                    pango::AttrColor::new_background(red, green, blue),
+                    pango::AttrColor::new_foreground(0, 0, 0),
+                ] {
+                    mark.set_start_index(start);
+                    mark.set_end_index(end);
+                    marks.insert(mark);
+                }
+            }
+            label.set_attributes(Some(&marks));
+        }
+        self.told.set_text(&match hits.len() {
+            0 if words.is_empty() => String::new(),
+            0 => tr("Not found"),
+            all => format!("{} / {all}", at + 1),
+        });
+        if let Some(hit) = hits.get(at) {
+            scroll_to(&page.text, &page.parts[*hit].label, ABOVE_FOUND);
+        }
+    }
+
+    /// Goes to the text found after this one, or to the one before; the
+    /// first follows the last.
+    fn step(&self, forward: bool) {
+        let all = self.hits.borrow().len();
+        if all > 0 {
+            let by = if forward { 1 } else { all - 1 };
+            self.go_to((self.at.get() + by) % all);
+        }
+    }
+}
+
 /// The window of the documentation: its index on the left, its text on the
 /// right. Closed, it is only hidden: it opens again where it was left.
 pub struct ManualWindow {
     window: gtk::Window,
     body: gtk::Paned,
+    finder: Rc<Finder>,
 }
 
 impl ManualWindow {
@@ -311,6 +488,71 @@ impl ManualWindow {
         choice.append(&languages);
         header.pack_end(&choice);
 
+        let field = gtk::SearchEntry::new();
+        field.set_placeholder_text(Some(&tr("Search the documentation")));
+        field.set_tooltip_text(Some(&tr(
+            "Finds the texts that hold all these words (Ctrl+F). Enter goes to the next one, Shift+Enter to the one before",
+        )));
+        field.set_width_request(INDEX_WIDTH - 20);
+        let steps = [
+            ("go-up-symbolic", tr("The one before (Shift+Enter)"), false),
+            ("go-down-symbolic", tr("The next one (Enter)"), true),
+        ];
+        let told = gtk::Label::new(None);
+        told.add_css_class("dim-label");
+        let finder = Rc::new(Finder {
+            field: field.clone(),
+            told: told.clone(),
+            steps: steps.clone().map(|(icon, tooltip, _)| {
+                let button = gtk::Button::from_icon_name(icon);
+                button.set_tooltip_text(Some(&tooltip));
+                button.set_sensitive(false);
+                button
+            }),
+            page: RefCell::default(),
+            hits: RefCell::default(),
+            at: Cell::default(),
+        });
+        header.pack_start(&field);
+        for (button, (_, _, forward)) in finder.steps.iter().zip(steps) {
+            header.pack_start(button);
+            let finder = Rc::downgrade(&finder);
+            button.connect_clicked(move |_| {
+                if let Some(finder) = finder.upgrade() {
+                    finder.step(forward);
+                }
+            });
+        }
+        header.pack_start(&told);
+        let searched = Rc::downgrade(&finder);
+        field.connect_search_changed(move |_| {
+            if let Some(finder) = searched.upgrade() {
+                finder.search();
+            }
+        });
+        // Enter alone is the field's own; with Shift it is caught before.
+        let next = Rc::downgrade(&finder);
+        field.connect_activate(move |_| {
+            if let Some(finder) = next.upgrade() {
+                finder.step(true);
+            }
+        });
+        let keys = gtk::EventControllerKey::new();
+        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let before = Rc::downgrade(&finder);
+        keys.connect_key_pressed(move |_, key, _, held| {
+            let back = matches!(key, gdk::Key::Return | gdk::Key::KP_Enter)
+                && held.contains(gdk::ModifierType::SHIFT_MASK);
+            match before.upgrade().filter(|_| back) {
+                Some(finder) => {
+                    finder.step(false);
+                    glib::Propagation::Stop
+                }
+                None => glib::Propagation::Proceed,
+            }
+        });
+        field.add_controller(keys);
+
         let body = gtk::Paned::new(gtk::Orientation::Horizontal);
         body.set_position(INDEX_WIDTH);
         body.set_shrink_start_child(false);
@@ -329,7 +571,32 @@ impl ManualWindow {
             .child(&body)
             .build();
         close_on_escape(&window);
-        let manual = ManualWindow { window, body };
+        // Escape empties the field first, then closes the window.
+        let closed = window.downgrade();
+        field.connect_stop_search(move |field| {
+            if !field.text().is_empty() {
+                field.set_text("");
+            } else if let Some(window) = closed.upgrade() {
+                window.close();
+            }
+        });
+        let shortcuts = gtk::ShortcutController::new();
+        let focused = field.downgrade();
+        shortcuts.add_shortcut(gtk::Shortcut::new(
+            gtk::ShortcutTrigger::parse_string("<Control>f"),
+            Some(gtk::CallbackAction::new(move |_, _| {
+                if let Some(field) = focused.upgrade() {
+                    field.grab_focus();
+                }
+                glib::Propagation::Stop
+            })),
+        ));
+        window.add_controller(shortcuts);
+        let manual = ManualWindow {
+            window,
+            body,
+            finder,
+        };
         manual.show(language);
         manual
     }
@@ -350,9 +617,11 @@ impl ManualWindow {
         } else {
             vec![language.to_string()]
         };
-        let (index, text) = index_and_text(manual_for(&languages));
-        self.body.set_start_child(Some(&index));
-        self.body.set_end_child(Some(&text));
+        let page = laid_out(manual_for(&languages));
+        self.body.set_start_child(Some(&page.index));
+        self.body.set_end_child(Some(&page.text));
+        self.finder.page.replace(Some(page));
+        self.finder.search();
     }
 }
 
@@ -373,7 +642,7 @@ fn coloured(svg: &'static [u8], dark: bool) -> glib::Bytes {
 
 /// The headings of a document, each leading to its place in the text, and
 /// that text.
-fn index_and_text(manual: &'static Manual) -> (gtk::ScrolledWindow, gtk::ScrolledWindow) {
+fn laid_out(manual: &'static Manual) -> Page {
     let index = gtk::ListBox::new();
     index.set_selection_mode(gtk::SelectionMode::None);
     index.add_css_class("navigation-sidebar");
@@ -387,6 +656,9 @@ fn index_and_text(manual: &'static Manual) -> (gtk::ScrolledWindow, gtk::Scrolle
     column.set_margin_start(18);
     column.set_margin_end(18);
     let anchors: Anchors = Rc::default();
+    let mut parts: Vec<Part> = Vec::new();
+    // The lines of the index for the part and the section being laid out.
+    let mut lines: Vec<gtk::ListBoxRow> = Vec::new();
     for block in without_contents(parse(manual.text)) {
         match block {
             Block::Heading { level, text: title } => {
@@ -408,11 +680,26 @@ fn index_and_text(manual: &'static Manual) -> (gtk::ScrolledWindow, gtk::Scrolle
                     line.set_margin_start(16);
                     line.add_css_class("dim-label");
                 }
-                index.append(&line);
+                let row = gtk::ListBoxRow::new();
+                row.set_child(Some(&line));
+                index.append(&row);
+                lines.truncate(level.saturating_sub(2));
+                lines.push(row);
+                parts.push(Part {
+                    label: label.clone(),
+                    lines: lines.clone(),
+                });
                 headings.push(label.clone());
                 column.append(&label);
             }
-            Block::Paragraph(said) => column.append(&text(&markup(&said), &anchors, &scroller)),
+            Block::Paragraph(said) => {
+                let label = text(&markup(&said), &anchors, &scroller);
+                column.append(&label);
+                parts.push(Part {
+                    label,
+                    lines: lines.clone(),
+                });
+            }
             Block::Item {
                 mark,
                 depth,
@@ -427,9 +714,13 @@ fn index_and_text(manual: &'static Manual) -> (gtk::ScrolledWindow, gtk::Scrolle
                 said.set_hexpand(true);
                 line.append(&said);
                 column.append(&line);
+                parts.push(Part {
+                    label: said,
+                    lines: lines.clone(),
+                });
             }
-            Block::Code(lines) => {
-                let label = gtk::Label::new(Some(&lines));
+            Block::Code(code) => {
+                let label = gtk::Label::new(Some(&code));
                 label.set_xalign(0.0);
                 label.set_selectable(true);
                 label.add_css_class("monospace");
@@ -439,6 +730,10 @@ fn index_and_text(manual: &'static Manual) -> (gtk::ScrolledWindow, gtk::Scrolle
                 aside.set_policy(gtk::PolicyType::Automatic, gtk::PolicyType::Never);
                 aside.set_child(Some(&label));
                 column.append(&aside);
+                parts.push(Part {
+                    label,
+                    lines: lines.clone(),
+                });
             }
             Block::Picture { said, file } => {
                 let drawn = manual
@@ -482,13 +777,17 @@ fn index_and_text(manual: &'static Manual) -> (gtk::ScrolledWindow, gtk::Scrolle
     let text = scroller.downgrade();
     index.connect_row_activated(move |_, row| {
         if let (Some(text), Some(heading)) = (text.upgrade(), headings.get(row.index() as usize)) {
-            scroll_to(&text, heading);
+            scroll_to(&text, heading, 0.0);
         }
     });
     let beside = gtk::ScrolledWindow::new();
     beside.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
     beside.set_child(Some(&index));
-    (beside, scroller)
+    Page {
+        index: beside,
+        text: scroller,
+        parts,
+    }
 }
 
 #[cfg(test)]
@@ -532,6 +831,29 @@ mod tests {
             markup("**Erase** keeps `a*b` & see [People](#people)."),
             "<b>Erase</b> keeps <tt>a*b</tt> &amp; see <a href=\"#people\">People</a>."
         );
+    }
+
+    #[test]
+    fn a_search_finds_the_texts_that_hold_all_its_words() {
+        let found = |text: &str, search: &str| -> Vec<String> {
+            found_in(text, &wanted(search))
+                .into_iter()
+                .map(|(start, end)| text[start as usize..end as usize].to_string())
+                .collect()
+        };
+        // Without accents or capitals, and by the beginning of a word.
+        assert_eq!(found("Le résumé, RÉSUMÉS", "resume"), ["résumé", "RÉSUMÉ"]);
+        assert_eq!(found("A backup of backups", "Backup"), ["backup", "backup"]);
+        assert_eq!(found("one two", "TWO one"), ["two", "one"]);
+        assert!(found("one two", "one three").is_empty());
+        assert!(found("unlikely", "like").is_empty());
+        assert!(found("table", "a b").is_empty());
+        assert!(found("anything", " - ").is_empty());
+        // Every document is found by its own title.
+        for (language, manual) in &MANUALS {
+            let title = manual.text.lines().next().unwrap_or_default();
+            assert!(!found(manual.text, title).is_empty(), "{language}");
+        }
     }
 
     #[test]

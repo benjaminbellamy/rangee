@@ -784,6 +784,12 @@ niet gebouwd, staat in grijs op zijn toekomstige plaats.
 eigen venster, dat boven dat van rangée blijft. De inhoudsopgave staat
 links. De lijst bovenaan wijzigt de taal: **Automatisch** is die van rangée.
 
+Het veld linksboven, of Ctrl+F, doorzoekt de tekst. Het vindt de teksten die
+alle getypte woorden bevatten; het begin van een woord is genoeg, en
+accenten en hoofdletters maken niet uit. Enter gaat naar de volgende,
+Shift+Enter naar de vorige. De inhoudsopgave houdt alleen de delen waarin
+iets is gevonden.
+
 ### De Tijdlijn
 
 Alle foto’s van de schijf op één pagina, de nieuwste eerst. De eerste foto

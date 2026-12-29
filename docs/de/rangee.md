@@ -807,6 +807,12 @@ einem eigenen Fenster, das über dem von rangée bleibt. Links steht das
 Inhaltsverzeichnis. Die Liste oben ändert die Sprache: **Automatisch** ist
 die von rangée.
 
+Das Feld oben links, oder Strg+F, durchsucht den Text. Es findet die Texte,
+die alle eingegebenen Wörter enthalten; der Anfang eines Wortes genügt,
+Akzente und Großschreibung spielen keine Rolle. Eingabe geht zum nächsten,
+Umschalt+Eingabe zum vorigen. Das Inhaltsverzeichnis behält nur die Teile,
+in denen etwas gefunden wurde.
+
 ### Die Zeitleiste
 
 Alle Fotos des Laufwerks auf einer Seite, die neuesten zuerst. Das erste

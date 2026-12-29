@@ -404,6 +404,18 @@ msgstr "Chercher dans les catégories"
 msgid "Type how the category starts, then choose one; Enter takes the first"
 msgstr "Tapez le début de la catégorie, puis choisissez-en une ; Entrée prend la première"
 
+msgid "Search the events of WikiPortraits"
+msgstr "Chercher parmi les événements de WikiPortraits"
+
+msgid "Type words of the event or its year, then choose one; Enter takes the first"
+msgstr "Tapez des mots de l’événement ou son année, puis choisissez ; Entrée prend le premier"
+
+msgid "Not found? Create it in Wikidata…"
+msgstr "Introuvable ? Le créer dans Wikidata…"
+
+msgid "Create a page in Wikidata for this person or thing, after a question"
+msgstr "Créer une page dans Wikidata pour cette personne ou cette chose, après une question"
+
 msgid "Searching…"
 msgstr "Recherche…"
 
@@ -469,6 +481,12 @@ msgstr "Catégories de Commons"
 
 msgid "People find photos on Commons by their categories. Most are in English; choose the most exact ones."
 msgstr "On trouve les photos sur Commons par leurs catégories. La plupart sont en anglais ; choisissez les plus précises."
+
+msgid "Event of WikiPortraits"
+msgstr "Événement de WikiPortraits"
+
+msgid "The page then shows the banner of this event, and the photo is in its category. Leave it empty for a photo that is not for WikiPortraits."
+msgstr "La page montre alors le bandeau de cet événement, et la photo est dans sa catégorie. Laissez ce champ vide pour une photo qui n’est pas pour WikiPortraits."
 
 msgid "Give these categories to all the photos"
 msgstr "Donner ces catégories à toutes les photos"
@@ -548,6 +566,57 @@ msgstr "Cette photo ne dit pas où elle a été prise."
 msgid "Nothing found."
 msgstr "Rien trouvé."
 
+msgid "Show this photo on the page of {} in Wikidata"
+msgstr "Montrer cette photo sur la page de {} dans Wikidata"
+
+msgid "Put this photo there once it is on Commons. Only one photo can be chosen."
+msgstr "Y mettre cette photo une fois qu’elle est sur Commons. Une seule photo peut être choisie."
+
+msgid "That page has no picture yet. Wikipedia articles often show the picture of Wikidata: choose a good one."
+msgstr "Cette page n’a pas encore d’image. Les articles de Wikipédia montrent souvent l’image de Wikidata : choisissez-en une bonne."
+
+msgid "The name, as it is usually written"
+msgstr "Le nom, comme on l’écrit d’habitude"
+
+msgid "What this person or thing is, to tell it from others of the same name"
+msgstr "Ce qu’est cette personne ou cette chose, pour ne pas la confondre avec d’autres du même nom"
+
+msgid "French film director"
+msgstr "Cinéaste français"
+
+msgid "The language of the two fields above"
+msgstr "La langue des deux champs ci-dessus"
+
+msgid "It is a person"
+msgstr "C’est une personne"
+
+msgid "Whether Wikidata is told that this is a human being"
+msgstr "Dire ou non à Wikidata qu’il s’agit d’un être humain"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "What it is, in a few words"
+msgstr "Ce que c’est, en quelques mots"
+
+msgid "Create this subject in Wikidata?"
+msgstr "Créer ce sujet dans Wikidata ?"
+
+msgid "Everyone sees it at once, and you cannot delete it yourself. Wikidata deletes people and things that are not known enough: books, newspapers or museums must already speak of them."
+msgstr "Tout le monde le voit aussitôt, et vous ne pouvez pas le supprimer vous-même. Wikidata supprime les personnes et les choses qui ne sont pas assez connues : des livres, des journaux ou des musées doivent déjà en parler."
+
+msgid "Create"
+msgstr "Créer"
+
+msgid "Creating it in Wikidata…"
+msgstr "Création dans Wikidata…"
+
+msgid "Not created in Wikidata"
+msgstr "Pas créé dans Wikidata"
+
+msgid "{} is now in Wikidata, as {number}. The address of its page is in the Log."
+msgstr "{} est maintenant dans Wikidata, sous le numéro {number}. L’adresse de sa page est dans le Journal."
+
 msgid "Asking Commons whether this title is free…"
 msgstr "On demande à Commons si ce titre est libre…"
 
@@ -559,6 +628,9 @@ msgstr "On demande à Commons si les titres sont libres : encore {}"
 
 msgid "People you can recognise, taken in a private place, must have agreed."
 msgstr "Les personnes reconnaissables, prises dans un lieu privé, doivent avoir donné leur accord."
+
+msgid "Wikidata then shows the photo you chose on the page of: {}"
+msgstr "Wikidata montre ensuite la photo choisie sur la page de : {}"
 
 msgid "Share"
 msgstr "Partager"
@@ -1817,9 +1889,6 @@ msgstr "Art"
 msgid "Sign"
 msgstr "Signe"
 
-msgid "Name"
-msgstr "Nom"
-
 msgid "Colour"
 msgstr "Couleur"
 
@@ -2207,6 +2276,12 @@ msgstr "Le trousseau ne répond pas"
 msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr "La clé de votre compte Wikimedia n’est plus là : déconnectez-le dans les paramètres, sous Partage, puis connectez-le à nouveau"
 
+msgid "Wikidata did not say whether this subject has a picture"
+msgstr "Wikidata n’a pas dit si ce sujet a une image"
+
+msgid "Created in Wikidata"
+msgstr "Créé dans Wikidata"
+
 msgid "Photos not shared"
 msgstr "Photos non partagées"
 
@@ -2221,6 +2296,9 @@ msgstr "Wikimedia demande à rangée de ralentir : l’envoi reprend dans {} se
 
 msgid "its captions and subjects were not taken"
 msgstr "ses légendes et ses sujets n’ont pas été acceptés"
+
+msgid "Wikidata does not show it"
+msgstr "Wikidata ne la montre pas"
 
 msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr "La clé de votre compte Pixelfed n’est plus là : déconnectez-le dans les paramètres, sous Partage, puis reconnectez-le"
@@ -3512,6 +3590,15 @@ msgstr "Pour chaque photo, l’IA prépare un titre, des textes, des catégories
 msgid "Languages of the texts AI writes"
 msgstr "Langues des textes écrits par l’IA"
 
+msgid "Whether the Share window asks for the event of WikiPortraits"
+msgstr "La fenêtre de partage demande ou non l’événement de WikiPortraits"
+
+msgid "I take photos for WikiPortraits"
+msgstr "Je prends des photos pour WikiPortraits"
+
+msgid "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo."
+msgstr "WikiPortraits est un groupe de bénévoles qui photographient des personnes lors d’événements, pour Wikipédia. La fenêtre de partage demande alors l’événement, sous Catégories, et ajoute son bandeau et sa catégorie à la page de la photo."
+
 msgid "Pixelfed"
 msgstr "Pixelfed"
 
@@ -4213,9 +4300,6 @@ msgstr "Nouvel album"
 
 msgid "The album is filed under the current month."
 msgstr "L’album est classé dans le mois en cours."
-
-msgid "Create"
-msgstr "Créer"
 
 msgid "Album created:"
 msgstr "Album créé :"
@@ -5134,15 +5218,15 @@ msgid_plural "Share the photos, after a last question"
 msgstr[0] "Partager la photo, après une dernière question"
 msgstr[1] "Partager les photos, après une dernière question"
 
-msgid "Share this photo with everyone?"
-msgid_plural "Share these {} photos with everyone?"
-msgstr[0] "Partager cette photo avec tout le monde ?"
-msgstr[1] "Partager ces {} photos avec tout le monde ?"
-
 msgid "Everyone can see and reuse the photo. You cannot delete it yourself: only the administrators of Commons can."
 msgid_plural "Everyone can see and reuse the photos. You cannot delete them yourself: only the administrators of Commons can."
 msgstr[0] "Tout le monde peut voir et réutiliser la photo. Vous ne pouvez pas la supprimer vous-même : seuls les administrateurs de Commons le peuvent."
 msgstr[1] "Tout le monde peut voir et réutiliser les photos. Vous ne pouvez pas les supprimer vous-même : seuls les administrateurs de Commons le peuvent."
+
+msgid "Share this photo with everyone?"
+msgid_plural "Share these {} photos with everyone?"
+msgstr[0] "Partager cette photo avec tout le monde ?"
+msgstr[1] "Partager ces {} photos avec tout le monde ?"
 
 msgid "{done} of {all} album"
 msgid_plural "{done} of {all} albums"

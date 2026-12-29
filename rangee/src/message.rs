@@ -747,6 +747,23 @@ pub enum Message {
         text: String,
         found: Result<Vec<rangee_core::commons::Found>, String>,
     },
+    /// Asks whether the page of this subject on Wikidata shows a picture.
+    AskPictured(String),
+    Pictured {
+        id: String,
+        pictured: bool,
+    },
+    /// Creates a subject in Wikidata for this photo.
+    CreateSubject {
+        folder: String,
+        stem: String,
+        new: rangee_core::commons::NewSubject,
+    },
+    SubjectCreated {
+        folder: String,
+        stem: String,
+        created: Result<rangee_core::commons::Found, String>,
+    },
     /// Asks whether nobody uses these titles on Commons yet.
     CheckCommonsTitles(Vec<String>),
     CommonsTitle {
@@ -772,6 +789,8 @@ pub enum Message {
     /// Whether photos go to Commons, and not to its test site.
     CommonsLive(bool),
     CommonsLicence(rangee_core::commons::Licence),
+    /// Whether the user takes photos for WikiPortraits.
+    ForWikiPortraits(bool),
     /// The languages a model writes the texts for Commons in, by their codes.
     CommonsLanguages(Vec<&'static str>),
     /// Whether a model proposes the fields of Commons for the photos of this

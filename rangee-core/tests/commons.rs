@@ -15,8 +15,8 @@ use std::time::{Duration, Instant};
 
 use common::{card, import_card, jpeg_at, picture, target};
 use rangee_core::commons::{
-    Commons, Connecting, Found, Keys, Licence, NAME, Page, Site, TEST_NAME, Taken, Told, is_free,
-    search_categories, search_subjects, share,
+    Commons, Connecting, Found, Keys, Licence, NAME, NewSubject, Page, Site, TEST_NAME, Taken,
+    Told, is_free, is_pictured, search_categories, search_events, search_subjects, share,
 };
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
@@ -39,6 +39,8 @@ struct Server {
     /// What it finds wrong with a photo.
     warnings: Option<Value>,
     refuses_captions: bool,
+    /// Whether the page of a lake on Wikidata shows a picture.
+    lake_pictured: bool,
     /// How many times it still says that photos come too fast.
     too_fast: usize,
 }
@@ -93,6 +95,29 @@ impl Server {
                     ] }),
                 )
             }
+            page if page.contains("list=search") => {
+                assert!(
+                    page.contains("srnamespace=10")
+                        && as_typed(page)
+                            .contains("intitle:WikiPortraits intitle:Cannes* intitle:2026*&"),
+                    "{page}"
+                );
+                (
+                    200,
+                    json!({ "query": { "search": [
+                        { "title": "Template:WikiPortraits Cannes Film Festival 2026" },
+                        { "title": "Template:WikiPortraits Cannes Film Festival 2026/doc" },
+                        { "title": "Template:WikiPortraits/Report" },
+                    ] } }),
+                )
+            }
+            page if page.contains("wbgetclaims") => {
+                assert!(page.contains("entity=Q23397&property=P18"));
+                match self.lake_pictured {
+                    true => (200, json!({ "claims": { "P18": [{}] } })),
+                    false => (200, json!({ "claims": {} })),
+                }
+            }
             page if page.contains("prefixsearch") => (
                 200,
                 json!({ "query": { "pages": [
@@ -113,6 +138,13 @@ impl Server {
                 200,
                 json!({ "query": { "tokens": { "csrftoken": "leave+\\" } } }),
             ),
+            "POST /w/api.php" if sent("new=item") => {
+                (200, json!({ "entity": { "id": "Q900" }, "success": 1 }))
+            }
+            "POST /w/api.php" if sent("wbcreateclaim") => {
+                self.lake_pictured = true;
+                (200, json!({ "success": 1 }))
+            }
             "POST /w/api.php" if sent("wbeditentity") => match self.refuses_captions {
                 true => (200, json!({ "error": { "info": "Too long" } })),
                 false => (200, json!({ "success": 1 })),
@@ -229,7 +261,9 @@ fn page(position: Option<(f64, f64)>) -> Page {
             name: "lac".to_string(),
             what: String::new(),
         }],
+        shown_for: Vec::new(),
         categories: Vec::new(),
+        events: Vec::new(),
         taken: "2026-08-12".to_string(),
         author: String::new(),
         licence: Licence::BySa4,
@@ -375,6 +409,112 @@ fn commons_itself_is_told_the_subjects_too() {
     assert_eq!(value("P571").unwrap()["time"], "+2026-08-12T00:00:00Z");
     // The place was not to be told.
     assert_eq!(value("P1259"), None);
+}
+
+/// What was sent as `name` in a form.
+fn field(form: &[u8], name: &str) -> String {
+    let form = String::from_utf8(form.to_vec()).unwrap();
+    let start = format!("{name}=");
+    let typed = form.split('&').find_map(|field| field.strip_prefix(&start));
+    as_typed(typed.unwrap_or_else(|| panic!("no {name} in {form}")))
+}
+
+#[test]
+fn the_banners_of_wikiportraits_are_found_by_words_of_their_event() {
+    let (site, _) = stand_in();
+    let found = search_events(site.clone(), " Cannes, 2026").unwrap();
+    let found: Vec<(&str, &str)> = found
+        .iter()
+        .map(|found| (found.id.as_str(), found.name.as_str()))
+        .collect();
+    let banner = "WikiPortraits Cannes Film Festival 2026";
+    assert_eq!(found, [(banner, "Cannes Film Festival 2026")]);
+    assert_eq!(search_events(site, " - ").unwrap(), []);
+}
+
+#[test]
+fn a_subject_wikidata_lacks_is_created_there_but_never_for_the_test_site() {
+    let (mut site, server) = stand_in();
+    let new = NewSubject {
+        name: " Ada Lovelace ".to_string(),
+        what: "mathématicienne".to_string(),
+        language: "fr".to_string(),
+        is_person: true,
+    };
+    let (account, _) = Commons::open(site.clone(), &keys("new", "")).unwrap();
+    assert!(account.create_subject(&new).is_err());
+    assert!(server.lock().unwrap().bodies("new=item").is_empty());
+
+    site.service = NAME;
+    let (account, _) = Commons::open(site, &keys("new", "")).unwrap();
+    let nameless = NewSubject {
+        name: " ".to_string(),
+        ..new.clone()
+    };
+    assert!(account.create_subject(&nameless).is_err());
+    let created = account.create_subject(&new).unwrap();
+    assert_eq!(
+        (created.id.as_str(), created.name.as_str()),
+        ("Q900", "Ada Lovelace")
+    );
+    let thing = NewSubject {
+        is_person: false,
+        ..new
+    };
+    account.create_subject(&thing).unwrap();
+    let server = server.lock().unwrap();
+    let sent = server.bodies("new=item");
+    assert_eq!(sent.len(), 2);
+    let data: Vec<Value> = sent
+        .iter()
+        .map(|form| serde_json::from_str(&field(form, "data")).unwrap())
+        .collect();
+    assert_eq!(data[0]["labels"]["fr"]["value"], "Ada Lovelace");
+    assert_eq!(data[0]["descriptions"]["fr"]["value"], "mathématicienne");
+    let is = &data[0]["claims"][0]["mainsnak"];
+    assert_eq!(is["property"], "P31");
+    assert_eq!(is["datavalue"]["value"]["id"], "Q5");
+    assert_eq!(data[1]["claims"], json!([]));
+}
+
+#[test]
+fn a_subject_without_a_picture_is_given_the_photo_only_when_asked() {
+    let dir = tempfile::tempdir().unwrap();
+    one_photo(dir.path());
+    let drive = dir.path().join("drive");
+    let (mut site, server) = stand_in();
+    assert!(!is_pictured(site.clone(), "Q23397").unwrap());
+    let send = |site: &Site, shown_for: &[&str]| {
+        let mut page = page(None);
+        page.shown_for = shown_for.iter().map(|id| id.to_string()).collect();
+        let (account, _) = Commons::open(site.clone(), &keys("new", "")).unwrap();
+        let shared = share(&drive, &page, &account, &AtomicBool::new(false));
+        shared.unwrap().unwrap().not_shown_for
+    };
+    let given = || server.lock().unwrap().bodies("wbcreateclaim").len();
+
+    // A file of the test site is not on Commons, where Wikidata looks for it.
+    assert!(send(&site, &["Q23397"]).is_empty());
+    site.service = NAME;
+    assert!(send(&site, &[]).is_empty());
+    // One that was taken out of the subjects since.
+    assert!(send(&site, &["Q1"]).is_empty());
+    assert_eq!(given(), 0);
+
+    assert!(send(&site, &["Q23397"]).is_empty());
+    assert_eq!(given(), 1);
+    {
+        let server = server.lock().unwrap();
+        let form = server.bodies("wbcreateclaim")[0];
+        assert_eq!(field(form, "entity"), "Q23397");
+        assert_eq!(field(form, "property"), "P18");
+        assert_eq!(field(form, "value"), "\"Lake.jpg\"");
+    }
+    // The picture that is there now stays the one shown.
+    assert!(is_pictured(site.clone(), "Q23397").unwrap());
+    let told = send(&site, &["Q23397"]);
+    assert!(told[0].starts_with("lac: "), "{told:?}");
+    assert_eq!(given(), 1);
 }
 
 #[test]

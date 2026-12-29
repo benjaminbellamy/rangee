@@ -11,8 +11,8 @@ use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, glib};
 use rangee_core::commons::{
-    CAPTION_LETTERS, Found, Licence, NAME, Page, Site, TEST_NAME, Taken, Told, WrongTitle,
-    file_name, title_from, wrong_title,
+    CAPTION_LETTERS, Found, Licence, NAME, NewSubject, Page, Site, TEST_NAME, Taken, Told,
+    WrongTitle, file_name, title_from, wrong_title,
 };
 use rangee_core::commons_fields::Proposed;
 
@@ -262,13 +262,15 @@ pub struct Proposal {
     pub already: Option<String>,
     /// Whether it goes to Commons, and not to the test site.
     pub live: bool,
+    /// Whether the user takes photos for WikiPortraits.
+    pub wikiportraits: bool,
 }
 
 impl Proposal {
     /// The page as the window first shows it.
     fn page(&self) -> Page {
         let proposed = self.fields.clone().unwrap_or_default();
-        self.draft.clone().unwrap_or_else(|| Page {
+        let mut page = self.draft.clone().unwrap_or_else(|| Page {
             folder: self.folder.clone(),
             stem: self.stem.clone(),
             title: title_from(
@@ -288,7 +290,9 @@ impl Proposal {
             },
             // Those a model saw are to be confirmed first.
             subjects: Vec::new(),
+            shown_for: Vec::new(),
             categories: proposed.categories,
+            events: Vec::new(),
             taken: self.taken.at.map_or(String::new(), |at| {
                 at.format("%Y-%m-%d %H:%M:%S").to_string()
             }),
@@ -298,7 +302,12 @@ impl Proposal {
             },
             licence: self.licence,
             position: self.taken.position,
-        })
+        });
+        // Typed before that was switched off: the window no longer shows them.
+        if !self.wikiportraits {
+            page.events.clear();
+        }
+        page
     }
 }
 
@@ -400,14 +409,38 @@ fn same_for_all(photos: &mut [Photo], from: usize, part: Part) {
         match part {
             Part::Title => {}
             Part::Texts => page.texts = model.texts.clone(),
-            Part::Subjects => page.subjects = model.subjects.clone(),
-            Part::Categories => page.categories = model.categories.clone(),
+            Part::Subjects => {
+                page.subjects = model.subjects.clone();
+                only_of_subjects(page);
+            }
+            Part::Categories => {
+                page.categories = model.categories.clone();
+                page.events = model.events.clone();
+            }
             Part::Licence => {
                 page.licence = model.licence;
                 page.author = model.author.clone();
             }
             Part::Place => page.position = photo.position.filter(|_| model.position.is_some()),
         }
+    }
+}
+
+/// A subject taken out of a photo is not to show it either.
+fn only_of_subjects(page: &mut Page) {
+    let subjects = &page.subjects;
+    page.shown_for
+        .retain(|id| subjects.iter().any(|subject| subject.id == *id));
+}
+
+/// Has the page of a subject on Wikidata show the photo at `at`, or not: it
+/// shows one photo only.
+fn show_for(photos: &mut [Photo], at: usize, id: &str, shown: bool) {
+    for photo in photos.iter_mut() {
+        photo.page.shown_for.retain(|one| one != id);
+    }
+    if shown {
+        photos[at].page.shown_for.push(id.to_string());
     }
 }
 
@@ -419,6 +452,18 @@ fn differs(photos: &[Photo], from: usize, part: Part) -> bool {
         .iter()
         .zip(photos)
         .any(|(after, before)| after.page != before.page)
+}
+
+/// The names of the subjects whose page on Wikidata is to show a photo.
+fn names_shown_for(photos: &[Photo]) -> Vec<&str> {
+    photos
+        .iter()
+        .flat_map(|photo| {
+            let shown = |subject: &&Found| photo.page.shown_for.contains(&subject.id);
+            photo.page.subjects.iter().filter(shown)
+        })
+        .map(|subject| subject.name.as_str())
+        .collect()
 }
 
 /// Why the photos cannot go yet, that of the one shown at `at` first.
@@ -481,6 +526,22 @@ fn missing(page: &Page, title: &Title) -> Option<String> {
     twice.then(|| tr("Two texts are in the same language, under Description."))
 }
 
+/// The languages a text may be in, the one of this code chosen.
+fn language_list(code: &str, tooltip: &str) -> gtk::DropDown {
+    let names = text_language_names();
+    let names: Vec<&str> = names[1..].iter().map(String::as_str).collect();
+    let list = gtk::DropDown::from_strings(&names);
+    list.set_tooltip_text(Some(tooltip));
+    let at = TEXT_LANGUAGES[1..].iter().position(|one| *one == code);
+    list.set_selected(at.unwrap_or_default() as u32);
+    list
+}
+
+/// The code of the language chosen in that list.
+fn language_of(list: &gtk::DropDown) -> &'static str {
+    TEXT_LANGUAGES[1 + list.selected() as usize]
+}
+
 /// What is said of the photo in a language, as it is typed.
 struct TextBlock {
     root: gtk::Box,
@@ -493,16 +554,10 @@ struct TextBlock {
 
 impl TextBlock {
     fn new(told: &Told) -> Rc<TextBlock> {
-        let names = text_language_names();
-        let names: Vec<&str> = names[1..].iter().map(String::as_str).collect();
-        let language = gtk::DropDown::from_strings(&names);
-        language.set_tooltip_text(Some(&tr(
-            "The language the caption and the description are written in",
-        )));
-        let at = TEXT_LANGUAGES[1..]
-            .iter()
-            .position(|code| *code == told.language);
-        language.set_selected(at.unwrap_or_default() as u32);
+        let language = language_list(
+            &told.language,
+            &tr("The language the caption and the description are written in"),
+        );
         let remove = gtk::Button::with_label(&tr("Remove"));
         remove.set_tooltip_text(Some(&tr("Remove the texts in this language")));
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
@@ -551,7 +606,7 @@ impl TextBlock {
         let buffer = self.description.buffer();
         let (start, end) = buffer.bounds();
         Told {
-            language: TEXT_LANGUAGES[1 + self.language.selected() as usize].to_string(),
+            language: language_of(&self.language).to_string(),
             caption: self.caption.text().trim().to_string(),
             description: buffer.text(&start, &end, false).trim().to_string(),
         }
@@ -572,6 +627,8 @@ impl TextBlock {
 pub enum Sought {
     Subjects,
     Categories,
+    /// Those of WikiPortraits.
+    Events,
 }
 
 /// A search, what it found, and what was chosen of it.
@@ -582,6 +639,8 @@ struct Picker {
     /// What a model saw, to confirm.
     seen: adw::WrapBox,
     results: gtk::ListBox,
+    /// Creates what the search did not find.
+    create: gtk::Button,
     found: RefCell<Vec<Found>>,
     note: gtk::Label,
     chips: adw::WrapBox,
@@ -603,6 +662,10 @@ impl Picker {
             Sought::Categories => (
                 tr("Search the categories"),
                 tr("Type how the category starts, then choose one; Enter takes the first"),
+            ),
+            Sought::Events => (
+                tr("Search the events of WikiPortraits"),
+                tr("Type words of the event or its year, then choose one; Enter takes the first"),
             ),
         };
         search.set_placeholder_text(Some(&placeholder));
@@ -631,12 +694,20 @@ impl Picker {
         note.set_visible(false);
         root.append(&note);
         root.append(&results);
+        let create = gtk::Button::with_label(&tr("Not found? Create it in Wikidata…"));
+        create.set_tooltip_text(Some(&tr(
+            "Create a page in Wikidata for this person or thing, after a question",
+        )));
+        create.set_halign(gtk::Align::Start);
+        create.set_visible(false);
+        root.append(&create);
         let picker = Rc::new(Picker {
             root,
             search,
             named,
             seen,
             results,
+            create,
             found: RefCell::new(Vec::new()),
             note,
             chips,
@@ -739,6 +810,7 @@ impl Picker {
             self.results.append(&row);
         }
         self.results.set_visible(!found.is_empty());
+        self.create.set_visible(false);
         self.found.replace(found.to_vec());
     }
 
@@ -826,7 +898,13 @@ pub struct PageWindow {
     add: gtk::Button,
     texts: RefCell<Vec<Rc<TextBlock>>>,
     subjects: Rc<Picker>,
+    /// What Wikidata says of each subject asked about, by its number:
+    /// whether its page shows no picture.
+    unpictured: RefCell<HashMap<String, bool>>,
+    /// The boxes that give these subjects the photo as their picture.
+    shown_for: gtk::Box,
     categories: Rc<Picker>,
+    events: Rc<Picker>,
     licences: [gtk::CheckButton; 3],
     author: gtk::Entry,
     taken: gtk::Entry,
@@ -932,6 +1010,7 @@ impl PageWindow {
         picture_of: PictureOf,
     ) -> Rc<PageWindow> {
         let (live, account) = (proposals[0].live, proposals[0].account.clone());
+        let wikiportraits = proposals[0].wikiportraits;
         let photos = proposed(proposals);
         let tabs = gtk::Stack::new();
         tabs.set_vhomogeneous(true);
@@ -984,6 +1063,9 @@ impl PageWindow {
                 ),
             },
         );
+        let shown_for = column(6);
+        shown_for.set_margin_top(12);
+        fields.0.append(&shown_for);
         same.push(fields.same(Part::Subjects, &tr("Give these subjects to all the photos")));
         let categories = Picker::new(Sought::Categories, sender);
         let fields = Fields::new(&tabs, "categories", &tr("Categories"));
@@ -994,6 +1076,16 @@ impl PageWindow {
                 "People find photos on Commons by their categories. Most are in English; choose the most exact ones.",
             ),
         );
+        let events = Picker::new(Sought::Events, sender);
+        if wikiportraits {
+            fields.put(
+                &tr("Event of WikiPortraits"),
+                &events.root,
+                &tr(
+                    "The page then shows the banner of this event, and the photo is in its category. Leave it empty for a photo that is not for WikiPortraits.",
+                ),
+            );
+        }
         same.push(fields.same(
             Part::Categories,
             &tr("Give these categories to all the photos"),
@@ -1143,7 +1235,10 @@ impl PageWindow {
             add,
             texts: RefCell::new(Vec::new()),
             subjects,
+            unpictured: RefCell::new(HashMap::new()),
+            shown_for,
             categories,
+            events,
             licences,
             author,
             taken,
@@ -1200,14 +1295,21 @@ impl PageWindow {
                 }
             });
         }
-        for picker in [&self.subjects, &self.categories] {
+        for picker in [&self.subjects, &self.categories, &self.events] {
             let chosen = Rc::downgrade(self);
             picker.changed.replace(Some(Box::new(move || {
                 if let Some(window) = chosen.upgrade() {
                     window.tell();
+                    window.show_shown_for();
                 }
             })));
         }
+        let pressed = Rc::downgrade(self);
+        self.subjects.create.connect_clicked(move |_| {
+            if let Some(window) = pressed.upgrade() {
+                window.ask_new();
+            }
+        });
         for (button, by) in [(&self.previous, -1), (&self.next, 1)] {
             let pressed = Rc::downgrade(self);
             button.connect_clicked(move |_| {
@@ -1244,7 +1346,7 @@ impl PageWindow {
                 window.tell();
             }
         });
-        for picker in [&self.subjects, &self.categories] {
+        for picker in [&self.subjects, &self.categories, &self.events] {
             // The field keeps Escape for itself otherwise.
             let closed = self.dialog.downgrade();
             picker.search.connect_stop_search(move |_| {
@@ -1325,12 +1427,15 @@ impl PageWindow {
             title: text(&self.title),
             texts: self.texts.borrow().iter().map(|text| text.told()).collect(),
             subjects: self.subjects.chosen.borrow().clone(),
+            shown_for: photo.page.shown_for.clone(),
             categories: self.categories.chosen.borrow().clone(),
+            events: self.events.chosen.borrow().clone(),
             taken: text(&self.taken),
             author: text(&self.author),
             licence,
             position: photo.position.filter(|_| self.place.is_active()),
         };
+        only_of_subjects(&mut photo.page);
     }
 
     /// Gives the fields what the page of the photo to show says.
@@ -1364,6 +1469,7 @@ impl PageWindow {
         self.subjects
             .fill(&page.subjects, &photo.people, photo.fields.as_ref());
         self.categories.fill(&page.categories, &[], None);
+        self.events.fill(&page.events, &[], None);
         let model = photo.fields.as_ref().map(|fields| fields.model.as_str());
         self.wrote.set_visible(model.is_some());
         self.wrote.set_text(
@@ -1386,6 +1492,7 @@ impl PageWindow {
         });
         self.filling.set(false);
         self.tell();
+        self.show_shown_for();
     }
 
     /// Has Commons asked whether the titles just typed are free, once
@@ -1488,6 +1595,7 @@ impl PageWindow {
         let picker = match sought {
             Sought::Subjects => &self.subjects,
             Sought::Categories => &self.categories,
+            Sought::Events => &self.events,
         };
         if picker.search.text().trim() != text {
             return;
@@ -1499,9 +1607,177 @@ impl PageWindow {
                     true => tr("Nothing found."),
                     false => String::new(),
                 });
+                // The test site has no subjects of its own to add to.
+                picker
+                    .create
+                    .set_visible(self.live && sought == Sought::Subjects);
             }
             Err(error) => picker.say(error),
         }
+    }
+
+    /// Shows a box for each subject of the photo that has no picture on
+    /// Wikidata, and has Wikidata asked about those it was not asked about.
+    fn show_shown_for(self: &Rc<Self>) {
+        // Wikidata only shows files of Commons itself.
+        if !self.live {
+            return;
+        }
+        while let Some(shown) = self.shown_for.first_child() {
+            self.shown_for.remove(&shown);
+        }
+        let page = self.photos.borrow()[self.at.get()].page.clone();
+        for subject in &page.subjects {
+            let unpictured = self.unpictured.borrow().get(&subject.id).copied();
+            if unpictured.is_none() {
+                self.unpictured
+                    .borrow_mut()
+                    .insert(subject.id.clone(), false);
+                post(&self.sender, Message::AskPictured(subject.id.clone()));
+            }
+            if unpictured != Some(true) {
+                continue;
+            }
+            let shown = gtk::CheckButton::with_label(
+                &tr("Show this photo on the page of {} in Wikidata").replace("{}", &subject.name),
+            );
+            shown.set_tooltip_text(Some(&tr(
+                "Put this photo there once it is on Commons. Only one photo can be chosen.",
+            )));
+            shown.set_active(page.shown_for.contains(&subject.id));
+            let (ticked, id) = (Rc::downgrade(self), subject.id.clone());
+            shown.connect_toggled(move |shown| {
+                if let Some(window) = ticked.upgrade() {
+                    let at = window.at.get();
+                    show_for(&mut window.photos.borrow_mut(), at, &id, shown.is_active());
+                }
+            });
+            self.shown_for.append(&shown);
+        }
+        if self.shown_for.first_child().is_some() {
+            self.shown_for.append(&label(
+                &tr("That page has no picture yet. Wikipedia articles often show the picture of Wikidata: choose a good one."),
+                "dim-label",
+            ));
+        }
+        self.shown_for
+            .set_visible(self.shown_for.first_child().is_some());
+    }
+
+    /// Wikidata says whether the page of this subject shows a picture.
+    pub fn show_pictured(self: &Rc<Self>, id: &str, pictured: bool) {
+        self.unpictured
+            .borrow_mut()
+            .insert(id.to_string(), !pictured);
+        self.show_shown_for();
+    }
+
+    /// Asks what is to be said of the subject typed, that Wikidata lacks.
+    fn ask_new(self: &Rc<Self>) {
+        let typed = self.subjects.search.text().trim().to_string();
+        let name = entry(&typed, &tr("The name, as it is usually written"));
+        let what = entry(
+            "",
+            &tr("What this person or thing is, to tell it from others of the same name"),
+        );
+        what.set_placeholder_text(Some(&tr("French film director")));
+        let language = self
+            .texts
+            .borrow()
+            .first()
+            .map_or("en", |text| language_of(&text.language));
+        let language = language_list(language, &tr("The language of the two fields above"));
+        let person = gtk::CheckButton::with_label(&tr("It is a person"));
+        person.set_tooltip_text(Some(&tr(
+            "Whether Wikidata is told that this is a human being",
+        )));
+        let is_named = self.photos.borrow()[self.at.get()].people.contains(&typed);
+        person.set_active(is_named);
+        let form = Fields(column(6));
+        form.put(&tr("Name"), &name, "");
+        form.put(&tr("What it is, in a few words"), &what, "");
+        form.put(&tr("Language"), &language, "");
+        person.set_margin_top(12);
+        form.0.append(&person);
+
+        let question = adw::AlertDialog::new(
+            Some(&tr("Create this subject in Wikidata?")),
+            Some(&tr(
+                "Everyone sees it at once, and you cannot delete it yourself. Wikidata deletes people and things that are not known enough: books, newspapers or museums must already speak of them.",
+            )),
+        );
+        question.set_extra_child(Some(&form.0));
+        question.add_response("cancel", &tr("Cancel"));
+        question.add_response("create", &tr("Create"));
+        question.set_response_appearance("create", adw::ResponseAppearance::Suggested);
+        question.set_close_response("cancel");
+        question.set_response_enabled("create", false);
+        for field in [&name, &what] {
+            let (question, fields) = (question.downgrade(), [name.clone(), what.clone()]);
+            field.connect_changed(move |_| {
+                if let Some(question) = question.upgrade() {
+                    let filled = fields.iter().all(|field| !field.text().trim().is_empty());
+                    question.set_response_enabled("create", filled);
+                }
+            });
+        }
+        let window = Rc::downgrade(self);
+        question.connect_response(Some("create"), move |_, _| {
+            let Some(window) = window.upgrade() else {
+                return;
+            };
+            let page = window.photos.borrow()[window.at.get()].page.clone();
+            window.subjects.show(&[]);
+            window.subjects.say(&tr("Creating it in Wikidata…"));
+            post(
+                &window.sender,
+                Message::CreateSubject {
+                    folder: page.folder,
+                    stem: page.stem,
+                    new: NewSubject {
+                        name: name.text().trim().to_string(),
+                        what: what.text().trim().to_string(),
+                        language: language_of(&language).to_string(),
+                        is_person: person.is_active(),
+                    },
+                },
+            );
+        });
+        question.present(Some(&self.dialog));
+    }
+
+    /// Adds a subject just created to the photo it was created for, that may
+    /// not be the one shown any more.
+    pub fn show_created(
+        self: &Rc<Self>,
+        folder: &str,
+        stem: &str,
+        created: &Result<Found, String>,
+    ) {
+        let found = match created {
+            Ok(found) => found,
+            Err(error) => {
+                self.subjects
+                    .say(&format!("{}: {error}", tr("Not created in Wikidata")));
+                return;
+            }
+        };
+        let of = |photo: &Photo| photo.page.folder == folder && photo.page.stem == stem;
+        let Some(at) = self.photos.borrow().iter().position(of) else {
+            return;
+        };
+        if at == self.at.get() {
+            self.subjects.search.set_text("");
+            self.subjects.add(found.clone());
+        } else {
+            let page = &mut self.photos.borrow_mut()[at].page;
+            page.subjects.push(found.clone());
+        }
+        self.subjects.say(
+            &tr("{} is now in Wikidata, as {number}. The address of its page is in the Log.")
+                .replace("{}", &found.name)
+                .replace("{number}", &found.id),
+        );
     }
 
     fn tell(&self) {
@@ -1547,6 +1823,23 @@ impl PageWindow {
     /// The last question: what is shared there cannot be taken back.
     fn ask_last(self: &Rc<Self>) {
         let count = self.photos.borrow().len();
+        let mut says = vec![
+            ngettext(
+                "Everyone can see and reuse the photo. You cannot delete it yourself: only the administrators of Commons can.",
+                "Everyone can see and reuse the photos. You cannot delete them yourself: only the administrators of Commons can.",
+                count as u32,
+            ),
+            tr("People you can recognise, taken in a private place, must have agreed."),
+        ];
+        let photos = self.photos.borrow();
+        let shown_for = names_shown_for(&photos);
+        if !shown_for.is_empty() {
+            says.push(
+                tr("Wikidata then shows the photo you chose on the page of: {}")
+                    .replace("{}", &shown_for.join(", ")),
+            );
+        }
+        says.push(goes_to(self.live, count));
         let question = adw::AlertDialog::new(
             Some(
                 &ngettext(
@@ -1556,16 +1849,7 @@ impl PageWindow {
                 )
                 .replace("{}", &count.to_string()),
             ),
-            Some(&format!(
-                "{}\n\n{}\n\n{}",
-                ngettext(
-                    "Everyone can see and reuse the photo. You cannot delete it yourself: only the administrators of Commons can.",
-                    "Everyone can see and reuse the photos. You cannot delete them yourself: only the administrators of Commons can.",
-                    count as u32,
-                ),
-                tr("People you can recognise, taken in a private place, must have agreed."),
-                goes_to(self.live, count),
-            )),
+            Some(&says.join("\n\n")),
         );
         question.add_response("cancel", &tr("Cancel"));
         question.add_response("share", &tr("Share"));
@@ -1612,16 +1896,12 @@ mod tests {
             fields: None,
             already: None,
             live: false,
+            wikiportraits: false,
         }
     }
 
     #[test]
     fn what_a_model_proposed_fills_the_page_and_its_subjects_wait_to_be_confirmed() {
-        let one = |name: &str| Found {
-            id: name.to_string(),
-            name: name.to_string(),
-            what: String::new(),
-        };
         let texts = ["en", "fr"].map(|language| Told {
             language: language.to_string(),
             caption: format!("Boat, {language}"),
@@ -1665,6 +1945,49 @@ mod tests {
         typed.title = "Mine".to_string();
         proposal.draft = Some(typed.clone());
         assert_eq!(proposal.page(), typed);
+    }
+
+    fn one(name: &str) -> Found {
+        Found {
+            id: name.to_string(),
+            name: name.to_string(),
+            what: String::new(),
+        }
+    }
+
+    #[test]
+    fn events_go_with_a_photo_only_while_wikiportraits_is_on() {
+        let mut typed = proposal().page();
+        typed.events = vec![one("WikiPortraits CES 2026")];
+        let mut proposal = Proposal {
+            draft: Some(typed.clone()),
+            wikiportraits: true,
+            ..proposal()
+        };
+        assert_eq!(proposal.page().events, typed.events);
+        proposal.wikiportraits = false;
+        assert!(proposal.page().events.is_empty());
+    }
+
+    #[test]
+    fn a_subject_shows_one_photo_and_none_once_taken_out() {
+        let mut photos = photos(2);
+        for photo in &mut photos {
+            photo.page.subjects = vec![one("Q1"), one("Q2")];
+        }
+        show_for(&mut photos, 0, "Q1", true);
+        show_for(&mut photos, 0, "Q2", true);
+        show_for(&mut photos, 1, "Q1", true);
+        assert_eq!(photos[0].page.shown_for, ["Q2"]);
+        assert_eq!(photos[1].page.shown_for, ["Q1"]);
+        assert_eq!(names_shown_for(&photos), ["Q2", "Q1"]);
+        show_for(&mut photos, 1, "Q1", false);
+        assert!(photos[1].page.shown_for.is_empty());
+        // The subjects of the second given to all no longer hold the other.
+        photos[1].page.subjects = vec![one("Q1")];
+        same_for_all(&mut photos, 1, Part::Subjects);
+        assert!(names_shown_for(&photos).is_empty());
+        assert!(photos[0].page.shown_for.is_empty());
     }
 
     #[test]

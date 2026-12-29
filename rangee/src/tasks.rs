@@ -1612,6 +1612,7 @@ pub fn spawn_search_commons(
         let found = match sought {
             Sought::Subjects => commons::search_subjects(site, &text, language),
             Sought::Categories => commons::search_categories(site, &text),
+            Sought::Events => commons::search_events(site, &text),
         }
         .map_err(reason);
         post(
@@ -1620,6 +1621,55 @@ pub fn spawn_search_commons(
                 sought,
                 text,
                 found,
+            },
+        );
+    });
+}
+
+/// Asks whether the page of a subject on Wikidata shows a picture. Nobody
+/// waits for it: when Wikidata does not say, no box offers to add one.
+pub fn spawn_ask_pictured(sender: Sender<Message>, site: Site, id: String) {
+    thread::spawn(move || match commons::is_pictured(site, &id) {
+        Ok(pictured) => post(&sender, Message::Pictured { id, pictured }),
+        Err(error) => {
+            let what = tr("Wikidata did not say whether this subject has a picture");
+            post(
+                &sender,
+                Message::Log(format!("{what}: {id} ({})", reason(error))),
+            );
+        }
+    });
+}
+
+/// Creates a subject in Wikidata for a photo of the window. Its page is told
+/// in the Log, that stays once the window is closed.
+pub fn spawn_create_subject(
+    sender: Sender<Message>,
+    site: Site,
+    folder: String,
+    stem: String,
+    new: commons::NewSubject,
+) {
+    thread::spawn(move || {
+        let wikidata = site.wikidata.clone();
+        let created =
+            commons_account(site).and_then(|account| account.create_subject(&new).map_err(reason));
+        let said = match &created {
+            Ok(found) => format!(
+                "{}: {} — {wikidata}/wiki/{}",
+                tr("Created in Wikidata"),
+                found.name,
+                found.id
+            ),
+            Err(why) => format!("{}: {} ({why})", tr("Not created in Wikidata"), new.name),
+        };
+        post(&sender, Message::Log(said));
+        post(
+            &sender,
+            Message::SubjectCreated {
+                folder,
+                stem,
+                created,
             },
         );
     });
@@ -1730,6 +1780,10 @@ pub fn spawn_share_on_commons(
                     became.links.push(shared.link);
                     if let Some(why) = shared.without_data {
                         let what = tr("its captions and subjects were not taken");
+                        became.wrong.push(format!("{}: {what} ({why})", page.stem));
+                    }
+                    for why in shared.not_shown_for {
+                        let what = tr("Wikidata does not show it");
                         became.wrong.push(format!("{}: {what} ({why})", page.stem));
                     }
                 }

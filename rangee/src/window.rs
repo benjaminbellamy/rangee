@@ -8967,6 +8967,28 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         chosen: None,
         why: None,
     });
+    let wikiportraits = gtk::Switch::new();
+    wikiportraits.set_tooltip_text(Some(&tr(
+        "Whether the Share window asks for the event of WikiPortraits",
+    )));
+    wikiportraits.set_halign(gtk::Align::Start);
+    wikiportraits.set_valign(gtk::Align::Center);
+    wikiportraits.set_active(settings.for_wikiportraits());
+    let chosen = sender.clone();
+    wikiportraits.connect_active_notify(move |switch| {
+        post(&chosen, Message::ForWikiPortraits(switch.is_active()));
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("I take photos for WikiPortraits"), None),
+        &wikiportraits,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo.",
+        )),
+    );
     table.heading(&tr("Pixelfed"));
     let pixelfed = pixelfed::Account::new(&sender);
     let (address, name) = settings.pixelfed_account();
@@ -12029,6 +12051,30 @@ impl Ui {
                     window.show_found(sought, &text, &found);
                 }
             }
+            Message::AskPictured(id) => {
+                tasks::spawn_ask_pictured(self.sender.clone(), self.commons_site(), id);
+            }
+            Message::Pictured { id, pictured } => {
+                if let Some(window) = &*self.commons_window.borrow() {
+                    window.show_pictured(&id, pictured);
+                }
+            }
+            Message::CreateSubject { folder, stem, new } => tasks::spawn_create_subject(
+                self.sender.clone(),
+                self.commons_site(),
+                folder,
+                stem,
+                new,
+            ),
+            Message::SubjectCreated {
+                folder,
+                stem,
+                created,
+            } => {
+                if let Some(window) = &*self.commons_window.borrow() {
+                    window.show_created(&folder, &stem, &created);
+                }
+            }
             Message::CheckCommonsTitles(titles) => {
                 tasks::spawn_check_commons_titles(self.sender.clone(), self.commons_site(), titles);
             }
@@ -12095,6 +12141,11 @@ impl Ui {
             }
             Message::CommonsLicence(licence) => {
                 if let Err(error) = self.settings.set_commons_licence(licence) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::ForWikiPortraits(on) => {
+                if let Err(error) = self.settings.set_for_wikiportraits(on) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
@@ -15281,6 +15332,7 @@ impl Ui {
                 })
                 .map(|place| place.at.get(..10).unwrap_or(&place.at).to_string()),
             live: self.settings.commons_live(),
+            wikiportraits: self.settings.for_wikiportraits(),
             folder,
             stem,
         }

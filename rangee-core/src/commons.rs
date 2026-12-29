@@ -45,6 +45,10 @@ pub const CAPTION_LETTERS: usize = 250;
 const TRIES: usize = 6;
 /// How often it is looked at, while waiting, whether to stop.
 const STOP_SEEN: Duration = Duration::from_millis(200);
+/// The property of Wikidata that holds the picture of a subject.
+const PICTURE: &str = "P18";
+/// How the names of the banners of WikiPortraits start.
+const BANNER: &str = "WikiPortraits ";
 /// The most a search proposes.
 const FOUND_MOST: &str = "7";
 
@@ -332,7 +336,13 @@ pub struct Page {
     pub texts: Vec<Told>,
     /// Who and what is on the photo.
     pub subjects: Vec<Found>,
+    /// Those of the subjects, by their numbers, whose page on Wikidata is to
+    /// show this photo.
+    pub shown_for: Vec<String>,
     pub categories: Vec<Found>,
+    /// The events of WikiPortraits it was taken at, by the banners Commons
+    /// has for them.
+    pub events: Vec<Found>,
     /// When it was taken, as typed; empty when nobody knows.
     pub taken: String,
     /// How the author is to be named.
@@ -477,6 +487,12 @@ fn page_text(page: &Page, account: &str) -> String {
         .iter()
         .map(|category| format!("\n[[Category:{}]]", category.name))
         .collect();
+    // A banner also puts the photo in the category of its event.
+    let banners: String = page
+        .events
+        .iter()
+        .map(|event| format!("{{{{{}}}}}\n", event.id))
+        .collect();
     let taken = match page.taken.trim() {
         "" => "{{Other date|?}}".to_string(),
         taken => as_is(taken),
@@ -498,7 +514,7 @@ fn page_text(page: &Page, account: &str) -> String {
          |source={{{{own}}}}\n\
          |author=[[User:{account}|{author}]]\n\
          }}}}\n\
-         {place}\n\
+         {place}{banners}\n\
          =={{{{int:license-header}}}}==\n\
          {{{{self|{licence}}}}}\n{categories}",
         author = as_is(author),
@@ -676,6 +692,20 @@ pub struct Shared {
     pub link: String,
     /// Why Commons did not take the captions and the data, if it did not.
     pub without_data: Option<String>,
+    /// The subjects whose page on Wikidata was not given the photo as asked,
+    /// each with why.
+    pub not_shown_for: Vec<String>,
+}
+
+/// A subject that Wikidata lacks, to create there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewSubject {
+    pub name: String,
+    /// What it is, in a few words, to tell it from others of its name.
+    pub what: String,
+    /// The language both are in, by its code.
+    pub language: String,
+    pub is_person: bool,
 }
 
 /// An account on Commons.
@@ -736,11 +766,12 @@ impl Commons {
         self.waits = Box::new(tell);
     }
 
-    fn token(&self) -> Result<String> {
+    /// Leave to write on the wiki at this address.
+    fn token(&self, wiki: &str) -> Result<String> {
         let answer = self.line.accepted(
             self.line
                 .agent
-                .get(self.line.api())
+                .get(format!("{wiki}/w/api.php"))
                 .header("Authorization", &self.key)
                 .query_pairs([
                     ("action", "query"),
@@ -756,6 +787,88 @@ impl Commons {
             .ok_or_else(|| refused("Wikimedia gave no leave to write"))
     }
 
+    /// Asks the wiki at this address to write something.
+    fn write(&self, wiki: &str, fields: &[(&str, &str)], token: &str) -> Answered {
+        let last = [
+            ("format", "json"),
+            ("summary", "Written with rangée"),
+            ("token", token),
+        ];
+        self.line
+            .agent
+            .post(format!("{wiki}/w/api.php"))
+            .header("Authorization", &self.key)
+            .send_form(fields.iter().copied().chain(last))
+    }
+
+    /// Creates a subject in Wikidata, where everyone sees it at once. The
+    /// site to try on has none of its own: nothing is created for it.
+    pub fn create_subject(&self, new: &NewSubject) -> Result<Found> {
+        let site = &self.line.site;
+        if site.service != NAME {
+            return Err(refused("no subject is created for the test site"));
+        }
+        let (name, what) = (new.name.trim(), new.what.trim());
+        if name.is_empty() || what.is_empty() {
+            return Err(refused("a subject needs a name and what it is"));
+        }
+        let told = |text: &str| {
+            let language = &new.language;
+            json!({ language: { "language": language, "value": text } })
+        };
+        // Instance of: human.
+        let claims: Vec<Value> = new
+            .is_person
+            .then(|| claim("P31", item("Q5")))
+            .into_iter()
+            .collect();
+        let data = json!({
+            "labels": told(name),
+            "descriptions": told(what),
+            "claims": claims,
+        })
+        .to_string();
+        let token = self.token(&site.wikidata)?;
+        let fields = [
+            ("action", "wbeditentity"),
+            ("new", "item"),
+            ("data", data.as_str()),
+        ];
+        let answer = self
+            .line
+            .accepted(self.write(&site.wikidata, &fields, &token))?;
+        let id = answer["entity"]["id"]
+            .as_str()
+            .ok_or_else(|| refused("Wikidata did not say what it created"))?;
+        Ok(Found {
+            id: id.to_string(),
+            name: name.to_string(),
+            what: what.to_string(),
+        })
+    }
+
+    /// Has the page of a subject on Wikidata show a file of Commons, if it
+    /// still shows none.
+    fn show_for(&self, id: &str, name: &str, stop: &AtomicBool) -> Result<()> {
+        if pictured(&self.line, id)? {
+            return Err(refused("someone gave it a picture since"));
+        }
+        let wikidata = &self.line.site.wikidata;
+        let token = self.token(wikidata)?;
+        let value = json!(name).to_string();
+        let fields = [
+            ("action", "wbcreateclaim"),
+            ("entity", id),
+            ("property", PICTURE),
+            ("snaktype", "value"),
+            ("value", value.as_str()),
+        ];
+        let written = self.line.accepted_in_time(stop, &self.waits, || {
+            Ok(self.write(wikidata, &fields, &token))
+        })?;
+        written.map(|_| ()).ok_or_else(|| refused("stopped"))
+    }
+
     /// Sends a picture with the text of its page. Returns the address of
     /// the page; `None` when it was stopped before Commons took it.
     fn send(
@@ -765,7 +878,7 @@ impl Commons {
         text: &str,
         stop: &AtomicBool,
     ) -> Result<Option<String>> {
-        let token = self.token()?;
+        let token = self.token(&self.line.site.wiki)?;
         let form = || -> Result<Form<'_>> {
             Ok(Form::new()
                 .text("action", "upload")
@@ -812,22 +925,17 @@ impl Commons {
         let id = found["pageid"]
             .as_u64()
             .ok_or_else(|| refused("the page of the photo is not found"))?;
-        let token = self.token()?;
-        let written = self.line.accepted_in_time(stop, &self.waits, || {
-            Ok(self
-                .line
-                .agent
-                .post(self.line.api())
-                .header("Authorization", &self.key)
-                .send_form([
-                    ("action", "wbeditentity"),
-                    ("format", "json"),
-                    ("id", &format!("M{id}")),
-                    ("data", &data.to_string()),
-                    ("summary", "Written with rangée"),
-                    ("token", &token),
-                ]))
-        })?;
+        let wiki = &self.line.site.wiki;
+        let token = self.token(wiki)?;
+        let (id, data) = (format!("M{id}"), data.to_string());
+        let fields = [
+            ("action", "wbeditentity"),
+            ("id", id.as_str()),
+            ("data", data.as_str()),
+        ];
+        let written = self
+            .line
+            .accepted_in_time(stop, &self.waits, || Ok(self.write(wiki, &fields, &token)))?;
         written.map(|_| ()).ok_or_else(|| refused("stopped"))
     }
 }
@@ -930,6 +1038,77 @@ fn found_item(found: &Value) -> Found {
         what: said("description"),
         id,
     }
+}
+
+/// Whether the page of a subject on Wikidata shows a picture already.
+fn pictured(line: &Line, id: &str) -> Result<bool> {
+    let answer = line.accepted(
+        line.agent
+            .get(format!("{}/w/api.php", line.site.wikidata))
+            .query_pairs([
+                ("action", "wbgetclaims"),
+                ("entity", id),
+                ("property", PICTURE),
+                ("format", "json"),
+            ])
+            .call(),
+    )?;
+    Ok(answer["claims"][PICTURE]
+        .as_array()
+        .is_some_and(|pictures| !pictures.is_empty()))
+}
+
+/// Whether the page of a subject on Wikidata shows a picture already. No
+/// account is needed.
+pub fn is_pictured(site: Site, id: &str) -> Result<bool> {
+    pictured(&Line::to(site), id)
+}
+
+/// The events WikiPortraits has a banner for on Commons, whose names hold
+/// words that start so. Banners are named in no fixed way, so that one cannot
+/// be told from the name of its event. No account is needed.
+pub fn search_events(site: Site, text: &str) -> Result<Vec<Found>> {
+    let words: String = text
+        .split(|sign: char| !sign.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(|word| format!(" intitle:{word}*"))
+        .collect();
+    if words.is_empty() {
+        return Ok(Vec::new());
+    }
+    let line = Line::to(site);
+    let answer = line.accepted(
+        line.agent
+            .get(format!("{}/w/api.php", line.site.categories))
+            .query_pairs([
+                ("action", "query"),
+                ("list", "search"),
+                ("srsearch", &format!("intitle:{}{words}", BANNER.trim())),
+                // Templates.
+                ("srnamespace", "10"),
+                ("srlimit", FOUND_MOST),
+                ("srprop", ""),
+                ("format", "json"),
+                ("formatversion", "2"),
+            ])
+            .call(),
+    )?;
+    Ok(answer["query"]["search"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|page| page["title"].as_str()?.split_once(':'))
+        .map(|(_, banner)| banner)
+        // The pages that explain a banner lie under it.
+        .filter(|banner| !banner.ends_with("/doc") && !banner.ends_with(".css"))
+        .filter_map(|banner| {
+            Some(Found {
+                id: banner.to_string(),
+                name: banner.strip_prefix(BANNER)?.to_string(),
+                what: String::new(),
+            })
+        })
+        .collect())
 }
 
 /// The categories of Commons whose name starts so. Those only its own
@@ -1134,14 +1313,28 @@ pub fn share(
     folder.write_manifest_and_state()?;
     // The site to try on knows nothing of the properties of Wikidata.
     let with_claims = account.line.site.service == NAME;
+    let why = |error: Error| match error {
+        Error::Publishing(reason) => reason,
+        error => error.to_string(),
+    };
     let without_data = account
         .describe(&name, &data_of(page, account.name(), with_claims), cancel)
         .err()
-        .map(|error| match error {
-            Error::Publishing(reason) => reason,
-            error => error.to_string(),
-        });
-    Ok(Some(Shared { link, without_data }))
+        .map(why);
+    let not_shown_for = page
+        .subjects
+        .iter()
+        .filter(|subject| with_claims && page.shown_for.contains(&subject.id))
+        .filter_map(|subject| {
+            let error = account.show_for(&subject.id, &name, cancel).err()?;
+            Some(format!("{}: {}", subject.name, why(error)))
+        })
+        .collect();
+    Ok(Some(Shared {
+        link,
+        without_data,
+        not_shown_for,
+    }))
 }
 
 #[cfg(test)]
@@ -1198,7 +1391,9 @@ mod tests {
                 description: "Un {{lac}} | l'été\nle soir".to_string(),
             }],
             subjects: Vec::new(),
+            shown_for: Vec::new(),
             categories: Vec::new(),
+            events: Vec::new(),
             taken: "2026-08-12 20:22:40".to_string(),
             author: "Ada L.".to_string(),
             licence: Licence::BySa4,
@@ -1231,6 +1426,11 @@ mod tests {
                 what: String::new(),
             })
             .to_vec();
+        page.events = vec![Found {
+            id: "WikiPortraits 2026 WFC".to_string(),
+            name: "2026 WFC".to_string(),
+            what: String::new(),
+        }];
         page.taken.clear();
         page.author.clear();
         page.position = None;
@@ -1241,6 +1441,7 @@ mod tests {
         );
         assert!(text.contains("[[User:Ada|Ada]]"));
         assert!(!text.contains("Location"));
+        assert!(text.contains("}}\n{{WikiPortraits 2026 WFC}}\n\n=="));
         assert!(text.ends_with("{{self|cc-zero}}\n\n[[Category:Lakes]]\n[[Category:Evenings]]"));
     }
 

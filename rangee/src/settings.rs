@@ -63,6 +63,7 @@ const COMMONS_LICENCE: &str = "commons-licence";
 const COMMONS_AT_IMPORT: &str = "commons-at-import";
 const COMMONS_LANGUAGES: &str = "commons-languages";
 const COMMONS_AUTHOR: &str = "commons-author";
+const WIKIPORTRAITS: &str = "wikiportraits";
 const PIXELFED_ADDRESS: &str = "pixelfed-address";
 const PIXELFED_ACCOUNT: &str = "pixelfed-account";
 const POST_SEEN_BY: &str = "post-seen-by";
@@ -995,6 +996,16 @@ impl Settings {
 
     pub fn set_commons_live(&self, live: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, COMMONS_LIVE, live);
+        self.save()
+    }
+
+    /// Whether the user takes photos for WikiPortraits; not until they say so.
+    pub fn for_wikiportraits(&self) -> bool {
+        self.file.boolean(GROUP, WIKIPORTRAITS).unwrap_or(false)
+    }
+
+    pub fn set_for_wikiportraits(&self, on: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, WIKIPORTRAITS, on);
         self.save()
     }
 

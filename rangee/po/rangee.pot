@@ -398,6 +398,18 @@ msgstr ""
 msgid "Type how the category starts, then choose one; Enter takes the first"
 msgstr ""
 
+msgid "Search the events of WikiPortraits"
+msgstr ""
+
+msgid "Type words of the event or its year, then choose one; Enter takes the first"
+msgstr ""
+
+msgid "Not found? Create it in Wikidata…"
+msgstr ""
+
+msgid "Create a page in Wikidata for this person or thing, after a question"
+msgstr ""
+
 msgid "Searching…"
 msgstr ""
 
@@ -462,6 +474,12 @@ msgid "Categories of Commons"
 msgstr ""
 
 msgid "People find photos on Commons by their categories. Most are in English; choose the most exact ones."
+msgstr ""
+
+msgid "Event of WikiPortraits"
+msgstr ""
+
+msgid "The page then shows the banner of this event, and the photo is in its category. Leave it empty for a photo that is not for WikiPortraits."
 msgstr ""
 
 msgid "Give these categories to all the photos"
@@ -542,6 +560,57 @@ msgstr ""
 msgid "Nothing found."
 msgstr ""
 
+msgid "Show this photo on the page of {} in Wikidata"
+msgstr ""
+
+msgid "Put this photo there once it is on Commons. Only one photo can be chosen."
+msgstr ""
+
+msgid "That page has no picture yet. Wikipedia articles often show the picture of Wikidata: choose a good one."
+msgstr ""
+
+msgid "The name, as it is usually written"
+msgstr ""
+
+msgid "What this person or thing is, to tell it from others of the same name"
+msgstr ""
+
+msgid "French film director"
+msgstr ""
+
+msgid "The language of the two fields above"
+msgstr ""
+
+msgid "It is a person"
+msgstr ""
+
+msgid "Whether Wikidata is told that this is a human being"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "What it is, in a few words"
+msgstr ""
+
+msgid "Create this subject in Wikidata?"
+msgstr ""
+
+msgid "Everyone sees it at once, and you cannot delete it yourself. Wikidata deletes people and things that are not known enough: books, newspapers or museums must already speak of them."
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Creating it in Wikidata…"
+msgstr ""
+
+msgid "Not created in Wikidata"
+msgstr ""
+
+msgid "{} is now in Wikidata, as {number}. The address of its page is in the Log."
+msgstr ""
+
 msgid "Asking Commons whether this title is free…"
 msgstr ""
 
@@ -552,6 +621,9 @@ msgid "Asking Commons whether the titles are free: {} left"
 msgstr ""
 
 msgid "People you can recognise, taken in a private place, must have agreed."
+msgstr ""
+
+msgid "Wikidata then shows the photo you chose on the page of: {}"
 msgstr ""
 
 msgid "Share"
@@ -1811,9 +1883,6 @@ msgstr ""
 msgid "Sign"
 msgstr ""
 
-msgid "Name"
-msgstr ""
-
 msgid "Colour"
 msgstr ""
 
@@ -2201,6 +2270,12 @@ msgstr ""
 msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr ""
 
+msgid "Wikidata did not say whether this subject has a picture"
+msgstr ""
+
+msgid "Created in Wikidata"
+msgstr ""
+
 msgid "Photos not shared"
 msgstr ""
 
@@ -2214,6 +2289,9 @@ msgid "Wikimedia asks rangée to slow down: it goes on in {} seconds"
 msgstr ""
 
 msgid "its captions and subjects were not taken"
+msgstr ""
+
+msgid "Wikidata does not show it"
 msgstr ""
 
 msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
@@ -3506,6 +3584,15 @@ msgstr ""
 msgid "Languages of the texts AI writes"
 msgstr ""
 
+msgid "Whether the Share window asks for the event of WikiPortraits"
+msgstr ""
+
+msgid "I take photos for WikiPortraits"
+msgstr ""
+
+msgid "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo."
+msgstr ""
+
 msgid "Pixelfed"
 msgstr ""
 
@@ -4206,9 +4293,6 @@ msgid "New album"
 msgstr ""
 
 msgid "The album is filed under the current month."
-msgstr ""
-
-msgid "Create"
 msgstr ""
 
 msgid "Album created:"
@@ -5128,13 +5212,13 @@ msgid_plural "Share the photos, after a last question"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Share this photo with everyone?"
-msgid_plural "Share these {} photos with everyone?"
+msgid "Everyone can see and reuse the photo. You cannot delete it yourself: only the administrators of Commons can."
+msgid_plural "Everyone can see and reuse the photos. You cannot delete them yourself: only the administrators of Commons can."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Everyone can see and reuse the photo. You cannot delete it yourself: only the administrators of Commons can."
-msgid_plural "Everyone can see and reuse the photos. You cannot delete them yourself: only the administrators of Commons can."
+msgid "Share this photo with everyone?"
+msgid_plural "Share these {} photos with everyone?"
 msgstr[0] ""
 msgstr[1] ""
 

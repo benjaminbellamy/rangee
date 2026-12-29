@@ -1308,6 +1308,7 @@ pub fn share(
             service: account.line.site.service.to_string(),
             at: now_utc(),
             link: link.clone(),
+            code: None,
         },
     )?;
     folder.write_manifest_and_state()?;

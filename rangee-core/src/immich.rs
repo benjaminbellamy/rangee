@@ -12,7 +12,9 @@ use sha1::{Digest, Sha1};
 use ureq::unversioned::multipart::{Form, Part};
 
 use crate::hash::{CHUNK_SIZE, to_hex};
+use crate::image_copy::{CopyAs, Metadata, marked_jpeg_of};
 use crate::lens_ratio;
+use crate::marks::Marks;
 use crate::names::split_extension;
 use crate::publish::{Destination, NotPublished, Outgoing, OutgoingFile, Sent, Service};
 use crate::rights::Rights;
@@ -46,12 +48,16 @@ pub struct HeldAlbum {
     pub count: u64,
 }
 
+/// Of the copies that bear marks.
+const MARKED_QUALITY: u8 = 95;
+
 /// An account on an Immich server.
 pub struct Immich {
     agent: ureq::Agent,
     address: String,
     key: String,
     rights: Option<Rights>,
+    marks: Option<Marks>,
 }
 
 /// Told by its first bytes: raw files are not read whole for it.
@@ -181,6 +187,7 @@ impl Immich {
             address: tidy(address),
             key: key.trim().to_string(),
             rights: None,
+            marks: None,
         }
     }
 
@@ -190,11 +197,31 @@ impl Immich {
         Immich { rights, ..self }
     }
 
+    /// Has copies with these marks sent in place of the files.
+    pub fn marked(self, marks: Option<Marks>) -> Immich {
+        Immich { marks, ..self }
+    }
+
     /// What is sent in place of a file, when it is not the file itself.
-    fn copy_of(&self, file: &Path) -> Result<Option<Vec<u8>>> {
-        // Immich knows nothing of lenses that squeeze: it is given a copy
-        // that shows as it should.
-        let copy = lens_ratio::copy_put_right(file)?;
+    fn copy_of(&self, file: &Path, code: Option<&str>) -> Result<Option<Vec<u8>>> {
+        let copy = match &self.marks {
+            Some(marks) => {
+                let copy = CopyAs {
+                    longest: None,
+                    quality: MARKED_QUALITY,
+                    metadata: Metadata::All,
+                };
+                // Never sent without the marks that were asked for.
+                let marked = marked_jpeg_of(file, &copy, Some((marks, code)))?;
+                Some(marked.ok_or_else(|| Error::Picture {
+                    path: file.to_path_buf(),
+                    reason: "it holds no picture to write on".to_string(),
+                })?)
+            }
+            // Immich knows nothing of lenses that squeeze: it is given a
+            // copy that shows as it should.
+            None => lens_ratio::copy_put_right(file)?,
+        };
         let Some(rights) = &self.rights else {
             return Ok(copy);
         };
@@ -351,8 +378,16 @@ impl Immich {
 
     /// Sends a file of a photo, unless the server holds it or does not
     /// take its format.
-    fn take(&self, file: &OutgoingFile, sidecar: Option<&str>) -> Result<Taken> {
-        let copy = self.copy_of(&file.path)?;
+    fn take(
+        &self,
+        file: &OutgoingFile,
+        code: Option<&str>,
+        sidecar: Option<&str>,
+    ) -> Result<Taken> {
+        let copy = match self.copy_of(&file.path, code) {
+            Err(Error::Picture { reason, .. }) => return Ok(Taken::LeftOut(reason)),
+            copy => copy?,
+        };
         let (checksum, name) = match &copy {
             Some(copy) => (
                 to_hex(&Sha1::digest(copy)),
@@ -435,6 +470,10 @@ impl Service for Immich {
         NAME
     }
 
+    fn marks(&self) -> Option<&Marks> {
+        self.marks.as_ref()
+    }
+
     /// Listing the albums is something the key must be allowed to do
     /// anyway: it tells whether the server takes it.
     fn check(&self) -> Result<String> {
@@ -449,7 +488,7 @@ impl Service for Immich {
         let mut new = false;
         let mut left_out = Vec::new();
         for file in &photo.files {
-            match self.take(file, sidecar.as_deref())? {
+            match self.take(file, photo.code.as_deref(), sidecar.as_deref())? {
                 Taken::Held { id, new: sent } => {
                     new |= sent;
                     if !ids.contains(&id) {

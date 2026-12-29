@@ -4782,6 +4782,7 @@ fn tour_with_all_known(dir: &Path) -> (std::path::PathBuf, Library) {
                 service: "immich".to_string(),
                 at: "2026-08-20T10:00:00Z".to_string(),
                 link: "https://photos.example/1".to_string(),
+                code: Some("R7K2".to_string()),
             },
         )
         .unwrap();
@@ -4860,6 +4861,7 @@ fn a_photo_shared_twice_on_a_service_keeps_both_links() {
         service: service.to_string(),
         at: format!("2026-08-{at}T10:00:00Z"),
         link: format!("https://{service}.example/{number}"),
+        code: None,
     };
     let folder = FolderDb::open_or_create(&tour_dir).unwrap();
     for shared in [link("pixelfed", "22", 2), link("pixelfed", "21", 1)] {
@@ -4908,18 +4910,19 @@ fn a_photo_shared_twice_on_a_service_keeps_both_links() {
 /// Puts the table of links of a database back as it was when a photo kept
 /// one link only on each service.
 fn with_one_link_for_each_service(db: &Path, photo: &str, version: u32) {
+    let columns = photo
+        .replace(" INTEGER NOT NULL", "")
+        .replace(" TEXT NOT NULL", "");
     rusqlite::Connection::open(db)
         .unwrap()
         .execute_batch(&format!(
             "ALTER TABLE published RENAME TO now;
              CREATE TABLE published ({photo}, service TEXT NOT NULL, at TEXT NOT NULL,
                  link TEXT NOT NULL, PRIMARY KEY ({}, service));
-             INSERT INTO published SELECT * FROM now; DROP TABLE now;
+             INSERT INTO published SELECT {}, service, at, link FROM now; DROP TABLE now;
              ALTER TABLE measures DROP COLUMN face_parts;
              PRAGMA user_version = {version};",
-            photo
-                .replace(" INTEGER NOT NULL", "")
-                .replace(" TEXT NOT NULL", "")
+            columns, columns
         ))
         .unwrap();
 }
@@ -4936,8 +4939,10 @@ fn the_links_known_before_photos_kept_several_are_still_there() {
     drop(library);
     let mut library = Library::open_or_create(&root).unwrap();
     library.sync().unwrap();
-    let before = library.published().unwrap();
+    let mut before = library.published().unwrap();
     assert_eq!(before.len(), 1);
+    // The code came later than all that.
+    before[0].2.code = None;
     drop(library);
     with_one_link_for_each_service(
         &tour_dir.join(".rangee/folder.db"),
@@ -4957,11 +4962,39 @@ fn the_links_known_before_photos_kept_several_are_still_there() {
         service: "immich".to_string(),
         at: "2026-08-25T10:00:00Z".to_string(),
         link: "https://photos.example/2".to_string(),
+        code: None,
     };
     folder.set_published("DSCF0001", &again).unwrap();
     let kept = folder.published().unwrap();
     assert_eq!(kept.len(), 2);
     assert_eq!((&kept[0].1, &kept[1].1), (&again, &before[0].2));
+}
+
+#[test]
+fn the_links_known_before_copies_bore_a_code_are_still_there() {
+    let dir = tempfile::tempdir().unwrap();
+    let (root, mut library) = tour_with_all_known(dir.path());
+    let tour_dir = root.join("2026/2026-08 Tour");
+    let tour = target(2026, 8, "Tour");
+    library.refresh_album(&tour).unwrap();
+    let mut before = library.published().unwrap();
+    assert_eq!(before.len(), 1);
+    before[0].2.code = None;
+    drop(library);
+    for db in [
+        tour_dir.join(".rangee/folder.db"),
+        root.join(".rangee/library.db"),
+    ] {
+        rusqlite::Connection::open(db)
+            .unwrap()
+            .execute_batch("ALTER TABLE published DROP COLUMN code; PRAGMA user_version = 25;")
+            .unwrap();
+    }
+
+    let mut library = Library::open_or_create(&root).unwrap();
+    assert_eq!(library.published().unwrap(), before);
+    library.refresh_album(&tour).unwrap();
+    assert_eq!(library.published().unwrap(), before);
 }
 
 #[test]

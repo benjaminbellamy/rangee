@@ -1400,6 +1400,9 @@ msgstr ""
 msgid "Written in the JPEG files that are sent. The other files are sent as they are."
 msgstr ""
 
+msgid "Full size JPEG copies are sent in place of your files, without the raw files."
+msgstr ""
+
 msgid "Immich did not tell its albums: {}"
 msgstr ""
 
@@ -1799,7 +1802,7 @@ msgstr ""
 msgid "Your server does not take what is written for {photo} under “{}”."
 msgstr ""
 
-msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you choose a licence."
+msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you ask for it below."
 msgstr ""
 
 msgid "The text of the post"
@@ -2276,6 +2279,30 @@ msgstr ""
 msgid "Make it the working drive"
 msgstr ""
 
+msgid "Top left"
+msgstr ""
+
+msgid "Top right"
+msgstr ""
+
+msgid "Bottom left"
+msgstr ""
+
+msgid "Bottom right"
+msgstr ""
+
+msgid "Where the marks are written on the photos"
+msgstr ""
+
+msgid "Write your name in small letters on the shared photos"
+msgstr ""
+
+msgid "Write a few letters on each shared photo, never the same twice"
+msgstr ""
+
+msgid "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: a copy found elsewhere tells where it comes from."
+msgstr ""
+
 msgid "All rights reserved"
 msgstr ""
 
@@ -2315,10 +2342,37 @@ msgstr ""
 msgid "What others may do with the photos you share"
 msgstr ""
 
+msgid "Your name on the photo"
+msgstr ""
+
+msgid "A code on the photo"
+msgstr ""
+
 msgid "The name the shared photos give as their author"
 msgstr ""
 
 msgid "Your name"
+msgstr ""
+
+msgid "Corner"
+msgstr ""
+
+msgid "The photo as it will be shared"
+msgstr ""
+
+msgid "Show the marks on the photo before"
+msgstr ""
+
+msgid "Show the marks on the next photo"
+msgstr ""
+
+msgid "This photo holds no picture to show"
+msgstr ""
+
+msgid "The photo could not be read"
+msgstr ""
+
+msgid "Type your name, to write it on the photo."
 msgstr ""
 
 msgid "Type your name: the licence needs it."

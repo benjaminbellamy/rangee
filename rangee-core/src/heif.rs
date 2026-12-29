@@ -7,6 +7,7 @@ use libheif_rs::{ColorSpace, HeifContext, ImageHandle, ItemId, LibHeif, RgbChrom
 use crate::{Error, Result};
 
 /// A decoded picture: rows of red, green and blue bytes, top to bottom.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pixels {
     pub width: u32,
     pub height: u32,

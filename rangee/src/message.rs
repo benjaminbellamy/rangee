@@ -820,6 +820,7 @@ pub enum Message {
         into: Option<rangee_core::publish::Destination>,
         with_raw: bool,
         rights: Option<rangee_core::rights::Rights>,
+        marks: Option<rangee_core::marks::Marks>,
     },
     /// The publishing of photos ended.
     Published,
@@ -878,6 +879,12 @@ pub enum Message {
     CommonsLicence(rangee_core::commons::Licence),
     /// The name the shared photos give as their author.
     AuthorTyped(String),
+    /// Photos are not shared: why nothing can be written on them.
+    NotMarked(String),
+    /// The name photos were just shared with.
+    AuthorUsed(String),
+    /// The marks proposed on a service, by its name.
+    MarksOn(&'static str, crate::rights::Asked),
     /// The licence proposed on a service, by its name.
     LicenceOn(&'static str, Option<rangee_core::rights::Licence>),
     /// Whether the user takes photos for WikiPortraits.

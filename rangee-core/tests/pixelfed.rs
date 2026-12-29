@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex};
 use common::{card, import_card, jpeg_at, jpeg_taken_with, picture, target};
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
+use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks};
 use rangee_core::pixelfed::{
     Camera, CameraField, Comments, Connecting, Pixelfed, Post, QuotedBy, Says, SeenBy, Shown,
     TooMuch, share, too_much,
@@ -202,6 +203,48 @@ fn post(stems: &[&str], text: &str) -> Post {
         sensitive: None,
         comments: Comments::Open,
         rights: None,
+        marks: None,
+    }
+}
+
+#[test]
+fn each_photo_of_a_post_has_its_own_code() {
+    let dir = tempfile::tempdir().unwrap();
+    two_photos(dir.path());
+    let (address, server) = stand_in();
+    let account = Pixelfed::new(&address, "the-key").unwrap();
+    let letter = Drawn {
+        width: 20,
+        height: 20,
+        covered: vec![255; 400],
+    };
+    let asked = Post {
+        marks: Some(Marks {
+            corner: Corner::BottomRight,
+            name: Some(letter.clone()),
+            letters: Some(vec![letter; CODE_LETTERS.len()]),
+        }),
+        ..post(&["A", "B"], "Hello")
+    };
+    let never = AtomicBool::new(false);
+    let drive = dir.path().join("drive");
+    share(&drive, &asked, &account, &never, &mut |_| {}).unwrap();
+
+    let recorded = FolderDb::open_read_only(&drive.join(ALBUM)).unwrap();
+    let recorded = recorded.published().unwrap();
+    let codes: Vec<&String> = recorded
+        .iter()
+        .map(|(_, one)| one.code.as_ref().unwrap())
+        .collect();
+    assert_eq!(codes.len(), 2);
+    assert_ne!(codes[0], codes[1]);
+    let server = server.lock().unwrap();
+    for body in server.bodies("POST /api/v1/media") {
+        let rgb = jpeg_decoder::Decoder::new(&jpeg_in(body)[..])
+            .decode()
+            .unwrap();
+        let at = |x: usize, y: usize| rgb[(y * 300 + x) * 3];
+        assert!(at(288, 188) > 180 && at(5, 5) < 120);
     }
 }
 

@@ -8,12 +8,13 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use common::{card, import_card, jpeg, raf, target};
+use common::{card, import_card, jpeg, picture, raf, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::immich::{Held, HeldAlbum, Immich};
 use rangee_core::library_db::Library;
+use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks};
 use rangee_core::publish::{Destination, Files, NotPublished, Published, Service, publish};
 use rangee_core::rights::{Licence, Rights};
 use serde_json::{Value, json};
@@ -541,6 +542,91 @@ fn a_licence_is_written_in_the_jpeg_sent_and_not_in_the_raw_file_nor_on_the_driv
     assert_eq!(std::fs::read(album.join("DSCF0001.JPG")).unwrap(), before);
 }
 
+#[test]
+fn marked_copies_go_without_the_raw_files_each_with_a_code_the_drive_keeps() {
+    let dir = tempfile::tempdir().unwrap();
+    let shown = |colour| {
+        let said = jpeg(AUGUST, b"");
+        [&said[..said.len() - 2], &picture(400, 300, colour, 1)[2..]].concat()
+    };
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", shown([20, 20, 20])),
+            ("DSCF0001.RAF", raf(AUGUST, b"raw one")),
+            ("DSCF0002.JPG", shown([230, 230, 230])),
+            // It holds no picture: it is not sent without its marks.
+            ("DSCF0003.JPG", jpeg(AUGUST, b"three")),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+    let (address, server) = stand_in();
+    let marked = Immich::new(&address, KEY).marked(Some(Marks {
+        corner: Corner::TopLeft,
+        name: None,
+        letters: Some(vec![covering(); CODE_LETTERS.len()]),
+    }));
+    let send = || {
+        let never = AtomicBool::new(false);
+        let wanted = photos(&["DSCF0001", "DSCF0002", "DSCF0003"]);
+        let files = Files::WithRaw;
+        publish(
+            library.root(),
+            &wanted,
+            &marked,
+            files,
+            None,
+            &never,
+            &mut |_| {},
+        )
+        .unwrap()
+    };
+    let report = send();
+    assert_eq!((report.new, report.already), (2, 0));
+    assert_eq!(report.not_published[0].name, "DSCF0003");
+
+    let recorded = FolderDb::open_or_create(&album)
+        .unwrap()
+        .published()
+        .unwrap();
+    let codes: Vec<&String> = recorded
+        .iter()
+        .map(|(_, one)| one.code.as_ref().unwrap())
+        .collect();
+    assert_eq!(codes.len(), 2);
+    assert_ne!(codes[0], codes[1]);
+    library.refresh_album(&target(2026, 8, "Shoot")).unwrap();
+    let known = library.published().unwrap();
+    assert_eq!(known[0].2.code.as_ref(), Some(codes[0]));
+
+    let server = server.lock().unwrap();
+    let uploads = server
+        .asked
+        .iter()
+        .filter(|(request, ..)| request == "POST /api/assets");
+    // Light on the dark photo, dark on the light one, in the corner only.
+    let seen: Vec<(bool, bool)> = uploads
+        .map(|(.., body)| {
+            let start = body.windows(3).position(|part| part == [0xFF, 0xD8, 0xFF]);
+            let mut read = jpeg_decoder::Decoder::new(&body[start.unwrap()..]);
+            let rgb = read.decode().unwrap();
+            let at = |x: usize, y: usize| rgb[(y * 400 + x) * 3];
+            (at(12, 12) > 128, at(380, 280) > 128)
+        })
+        .collect();
+    assert_eq!(seen, [(true, false), (false, true)]);
+}
+
+/// A letter that covers all its square.
+fn covering() -> Drawn {
+    Drawn {
+        width: 20,
+        height: 20,
+        covered: vec![255; 400],
+    }
+}
+
 /// Sends the first photo of the album of [`album_of_two`].
 fn send_first(library: &Library, address: &str) -> (usize, usize) {
     let report = publish(
@@ -599,6 +685,7 @@ fn a_photo_whose_version_sent_before_is_gone_is_sent_all_the_same() {
                 service: "immich".to_string(),
                 at: "2026-12-01T10:00:00Z".to_string(),
                 link: format!("{address}/photos/removed-there"),
+                code: None,
             },
         )
         .unwrap();

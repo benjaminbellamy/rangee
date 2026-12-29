@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::UNIX_EPOCH;
 
 use crate::folder_db::{FileRecord, FolderDb, listed_exports};
+use crate::marks::{Codes, Marks};
 use crate::names::{file_part, is_export_of};
 use crate::scan::Kind;
 use crate::xmp::Annotations;
@@ -23,6 +24,8 @@ pub struct Published {
     pub at: String,
     /// The address that shows the photo there.
     pub link: String,
+    /// The code the copy bears, if it bears one.
+    pub code: Option<String>,
 }
 
 /// Which files of a photo are sent.
@@ -64,6 +67,8 @@ pub struct Outgoing {
     pub said: Annotations,
     /// The address that shows what was last sent of it, if anything was.
     pub before: Option<String>,
+    /// The code to write on it, when the service marks what it sends so.
+    pub code: Option<String>,
 }
 
 /// A photo or a file that was not published, and why.
@@ -91,6 +96,11 @@ pub struct Sent {
 pub trait Service {
     /// The name records are kept under: short, lowercase, never changed.
     fn name(&self) -> &'static str;
+
+    /// What it writes on the photos it sends.
+    fn marks(&self) -> Option<&Marks> {
+        None
+    }
 
     /// Checks that the service answers and takes the account; returns what
     /// to tell the user of it.
@@ -163,17 +173,29 @@ pub(crate) fn files_to_send(
     })
 }
 
+/// Where photos go, and how.
+struct Sending<'a> {
+    service: &'a dyn Service,
+    files: Files,
+    /// Those to write on the copies, when they are to bear one.
+    codes: Option<Codes>,
+}
+
 /// Sends the photos of an album named in `stems` to a service and records
 /// where each went. Returns what the service calls those it holds.
 fn publish_album(
     album_dir: &Path,
     stems: &[String],
-    service: &dyn Service,
-    files: Files,
+    sending: &mut Sending,
     cancel: &AtomicBool,
     report: &mut Report,
     on_photo: &mut dyn FnMut(usize),
 ) -> Result<Vec<String>> {
+    let Sending {
+        service,
+        files,
+        codes,
+    } = sending;
     let folder = FolderDb::open_or_create(album_dir)?;
     let photos = folder.files_by_photo()?;
     let exports = listed_exports(album_dir)?;
@@ -196,9 +218,10 @@ fn publish_album(
                 .map(|(_, published)| published.link.clone());
             let outgoing = Outgoing {
                 stem: stem.clone(),
-                files: files_to_send(album_dir, photo, &exports, files)?,
+                files: files_to_send(album_dir, photo, &exports, *files)?,
                 said: folder.annotations_of(stem)?,
                 before: before.clone(),
+                code: codes.as_mut().map(Codes::another).transpose()?,
             };
             let sent = if outgoing.files.is_empty() {
                 Err("it has no picture file".to_string())
@@ -216,6 +239,7 @@ fn publish_album(
                                 service: service.name().to_string(),
                                 at: now_utc(),
                                 link: sent.link,
+                                code: outgoing.code,
                             },
                         )?;
                         changed = true;
@@ -261,14 +285,27 @@ pub fn publish(
     cancel: &AtomicBool,
     on_photo: &mut dyn FnMut(usize),
 ) -> Result<Report> {
+    let marks = service.marks();
+    // A raw file beside it would be the photo without its marks.
+    let files = match marks {
+        Some(_) => Files::BestOnly,
+        None => files,
+    };
+    let mut sending = Sending {
+        service,
+        files,
+        codes: match marks {
+            Some(marks) if marks.letters.is_some() => Some(Codes::of(root)?),
+            _ => None,
+        },
+    };
     let mut report = Report::default();
     let mut ids = Vec::new();
     for (album, stems) in photos {
         let held = publish_album(
             &root.join(album),
             stems,
-            service,
-            files,
+            &mut sending,
             cancel,
             &mut report,
             on_photo,

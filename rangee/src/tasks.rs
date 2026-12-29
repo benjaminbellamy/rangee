@@ -49,6 +49,7 @@ use rangee_core::import::{
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library, PhotoRow};
+use rangee_core::marks::Marks;
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
 use rangee_core::other_library::{
@@ -3137,6 +3138,7 @@ pub struct ToPublish {
     pub files: Files,
     pub into: Option<Destination>,
     pub rights: Option<Rights>,
+    pub marks: Option<Marks>,
 }
 
 /// Publishes photos to Immich as a task.
@@ -3154,10 +3156,11 @@ pub fn spawn_publish(
             files,
             into,
             rights,
+            marks,
         } = to_publish;
         let photos: usize = wanted.iter().map(|(_, stems)| stems.len()).sum();
         let ran = immich_account(&address).and_then(|account| {
-            let account = account.signed(rights);
+            let account = account.signed(rights).marked(marks);
             let report = publish(
                 &root,
                 &wanted,

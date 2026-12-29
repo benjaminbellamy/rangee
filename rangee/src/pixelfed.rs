@@ -13,7 +13,7 @@ use rangee_core::pixelfed::{
     same_place, too_much,
 };
 use rangee_core::places::PlaceName;
-use rangee_core::rights::{Licence, Rights};
+use rangee_core::rights::Rights;
 
 use crate::message::{Message, PostTexts, post};
 use crate::rights;
@@ -142,9 +142,7 @@ pub struct Proposal {
     /// Who sees the post, by its place in the list, and whether it tells
     /// the camera.
     pub choices: (usize, bool),
-    /// The licence proposed, and the name of the author.
-    pub licence: Option<Licence>,
-    pub author: String,
+    pub rights: rights::Proposed,
 }
 
 /// The fields about what took a photo.
@@ -331,7 +329,7 @@ pub struct PostWindow {
     rewrite: gtk::Button,
     can_rewrite: bool,
     stop: gtk::Button,
-    rights: rights::Fields,
+    rights: Rc<rights::Fields>,
     /// What the licence adds to the text.
     signed: gtk::Label,
 }
@@ -495,7 +493,7 @@ impl PostWindow {
                 .replace("{}", &photos.to_string()),
             ),
             Some(&tr(
-                "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you choose a licence.",
+                "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you ask for it below.",
             )),
         );
         let text = field(&proposal.text, &tr("The text of the post"));
@@ -696,10 +694,13 @@ impl PostWindow {
         fields.append(&only_here);
         fields.append(&choice(&tr("Language"), &language));
         fields.append(&choice(&tr("Who can quote it"), &quoted_by));
-        let rights = rights::Fields::new(proposal.licence, &proposal.author);
-        rights.licence_note(&tr(
-            "Written in the copies, and at the end of the text, as servers may take it out of the copies.",
-        ));
+        let rights = rights::Fields::new(
+            proposal.rights,
+            &tr(
+                "Written in the copies, and at the end of the text, as servers may take it out of the copies.",
+            ),
+            None,
+        );
         fields.append(&rights.root);
         fields.append(&sensitive);
         fields.append(&warning);
@@ -823,7 +824,16 @@ impl PostWindow {
             let post_it = shown
                 .upgrade()
                 .filter(|_| response == "share")
-                .map(|window| Box::new(window.asked()));
+                .and_then(|window| match window.rights.marks(&answered) {
+                    Ok(marks) => Some(Box::new(Post {
+                        marks,
+                        ..window.asked()
+                    })),
+                    Err(error) => {
+                        post(&answered, Message::NotMarked(error));
+                        None
+                    }
+                });
             post(&answered, Message::PostDecided(post_it));
         });
         window.dialog.present(Some(parent));
@@ -922,7 +932,7 @@ impl PostWindow {
             .filter_map(|tick| tick.label())
             .map(String::from)
             .collect();
-        let rights = self.rights.chosen();
+        let rights = self.rights.rights();
         Post {
             photos: self
                 .rows
@@ -953,6 +963,7 @@ impl PostWindow {
                 (true, false) => Comments::Open,
             },
             rights,
+            marks: None,
         }
     }
 
@@ -1150,7 +1161,7 @@ impl PostWindow {
 
     fn tell(&self) {
         self.arrange();
-        let signed = self.rights.chosen().map(|rights| rights.line());
+        let signed = self.rights.rights().map(|rights| rights.line());
         self.signed.set_visible(signed.is_some());
         self.signed.set_text(&signed.unwrap_or_default());
         let Some(limits) = self.limits.get() else {
@@ -1200,8 +1211,8 @@ mod tests {
         );
         assert_eq!(whole_text("", &tags[..1], None), "#sushi");
         let rights = Rights {
+            licence: rangee_core::rights::Licence::By,
             author: "Ada".to_string(),
-            licence: Licence::By,
         };
         assert_eq!(
             whole_text("Lunch", &[], Some(&rights)),

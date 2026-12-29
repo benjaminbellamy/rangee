@@ -90,6 +90,11 @@ fn line(choice: &Choice) -> gtk::ListBoxRow {
     row
 }
 
+/// How wide each of the two columns is.
+const COLUMN: i32 = 350;
+/// Left empty beside what scrolls: the scrollbar lies over it.
+const SCROLLBAR_ROOM: i32 = 16;
+
 pub struct ImmichWindow {
     entry: gtk::SearchEntry,
     list: gtk::ListBox,
@@ -110,7 +115,7 @@ impl ImmichWindow {
         photos: Vec<(String, String)>,
         proposed: String,
         with_raw: bool,
-        rights: rights::Fields,
+        proposed_rights: rights::Proposed,
     ) -> Rc<ImmichWindow> {
         let title = ngettext(
             "Share {} photo on Immich",
@@ -150,17 +155,35 @@ impl ImmichWindow {
         fields.append(&scroller);
         fields.append(&note);
         fields.append(&raw);
-        fields.append(&rights.root);
-        rights.licence_note(&tr(
-            "Written in the JPEG files that are sent. The other files are sent as they are.",
-        ));
-        let rights = Rc::new(rights);
+        let rights = rights::Fields::new(
+            proposed_rights,
+            &tr("Written in the JPEG files that are sent. The other files are sent as they are."),
+            Some(&tr(
+                "Full size JPEG copies are sent in place of your files, without the raw files.",
+            )),
+        );
+        // Beside the albums: the window would be too tall for some screens.
+        fields.set_size_request(COLUMN, -1);
+        let beside = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .propagate_natural_height(true)
+            .max_content_height(600)
+            .child(&rights.root)
+            .build();
+        rights.root.set_margin_end(SCROLLBAR_ROOM);
+        rights.root.set_size_request(COLUMN, -1);
+        let columns = gtk::Box::new(gtk::Orientation::Horizontal, 24);
+        columns.append(&fields);
+        columns.append(&beside);
+        let whole = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        whole.append(&columns);
         let why_not = gtk::Label::new(None);
         why_not.set_xalign(0.0);
         why_not.set_wrap(true);
         why_not.add_css_class("error");
-        fields.append(&why_not);
-        dialog.set_extra_child(Some(&fields));
+        whole.append(&why_not);
+        dialog.set_extra_child(Some(&whole));
+        dialog.set_prefer_wide_layout(true);
         dialog.set_focus(Some(&entry));
         dialog.add_response("cancel", &tr("Cancel"));
         dialog.add_response("publish", &tr("Share"));
@@ -168,9 +191,12 @@ impl ImmichWindow {
         dialog.set_default_response(Some("publish"));
         dialog.set_close_response("cancel");
         let (asking, told) = (dialog.downgrade(), Rc::downgrade(&rights));
+        let raw_file = raw.clone();
         let look = move || {
             if let Some((dialog, rights)) = asking.upgrade().zip(told.upgrade()) {
                 let why = rights.why_not();
+                let marked = rights.asked().any();
+                raw_file.set_sensitive(!marked);
                 dialog.set_response_enabled("publish", why.is_none());
                 why_not.set_visible(why.is_some());
                 why_not.set_text(&why.unwrap_or_default());
@@ -199,7 +225,8 @@ impl ImmichWindow {
         let answer = |response: &'static str| {
             let asking = dialog.downgrade();
             move || {
-                if let Some(dialog) = asking.upgrade() {
+                let dialog = asking.upgrade();
+                if let Some(dialog) = dialog.filter(|dialog| dialog.is_response_enabled(response)) {
                     dialog.set_close_response(response);
                     dialog.close();
                 }
@@ -219,13 +246,18 @@ impl ImmichWindow {
                 Some(Choice::Timeline) => None,
                 None => return,
             };
+            let marks = match rights.marks(&sender) {
+                Ok(marks) => marks,
+                Err(error) => return post(&sender, Message::NotMarked(error)),
+            };
             post(
                 &sender,
                 Message::PublishConfirmed {
                     photos: photos.clone(),
                     into,
                     with_raw: raw.is_active(),
-                    rights: rights.chosen(),
+                    rights: rights.rights(),
+                    marks,
                 },
             );
         });

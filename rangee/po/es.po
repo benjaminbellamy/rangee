@@ -1406,6 +1406,9 @@ msgstr "Cada archivo RAW se envía con su imagen, que sigue siendo la que se mue
 msgid "Written in the JPEG files that are sent. The other files are sent as they are."
 msgstr "Se escribe en los archivos JPEG que se envían. Los demás archivos se envían tal cual."
 
+msgid "Full size JPEG copies are sent in place of your files, without the raw files."
+msgstr "Se envían copias JPEG a tamaño completo en lugar de tus archivos, sin los archivos raw."
+
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich no ha dicho sus álbumes: {}"
 
@@ -1805,8 +1808,8 @@ msgstr "El aviso es demasiado largo: tu servidor acepta {} letras."
 msgid "Your server does not take what is written for {photo} under “{}”."
 msgstr "Tu servidor no acepta lo que está escrito para {photo} en «{}»."
 
-msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you choose a licence."
-msgstr "Una publicación, con una copia de cada foto. Solo se envía lo que ves aquí: las copias no dicen ni dónde ni cuándo. Solo te nombran si eliges una licencia."
+msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you ask for it below."
+msgstr "Una publicación, con una copia de cada foto. Solo se envía lo que ves aquí: las copias no dicen ni dónde ni cuándo. Solo te nombran si lo pides más abajo."
 
 msgid "The text of the post"
 msgstr "El texto de la publicación"
@@ -2282,6 +2285,30 @@ msgstr "Cerrar"
 msgid "Make it the working drive"
 msgstr "Convertirla en la unidad de trabajo"
 
+msgid "Top left"
+msgstr "Arriba a la izquierda"
+
+msgid "Top right"
+msgstr "Arriba a la derecha"
+
+msgid "Bottom left"
+msgstr "Abajo a la izquierda"
+
+msgid "Bottom right"
+msgstr "Abajo a la derecha"
+
+msgid "Where the marks are written on the photos"
+msgstr "En qué lugar de las fotos se escriben las marcas"
+
+msgid "Write your name in small letters on the shared photos"
+msgstr "Escribir tu nombre en letras pequeñas en las fotos compartidas"
+
+msgid "Write a few letters on each shared photo, never the same twice"
+msgstr "Escribir unas letras en cada foto compartida, nunca dos veces las mismas"
+
+msgid "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: a copy found elsewhere tells where it comes from."
+msgstr "El código son unas letras, como R7K2, nunca dos veces las mismas. Se guarda con la foto, junto al lugar donde se compartió: una copia encontrada en otra parte dice de dónde viene."
+
 msgid "All rights reserved"
 msgstr "Todos los derechos reservados"
 
@@ -2321,11 +2348,38 @@ msgstr "Ninguna licencia"
 msgid "What others may do with the photos you share"
 msgstr "Lo que los demás pueden hacer con las fotos que compartes"
 
+msgid "Your name on the photo"
+msgstr "Tu nombre en la foto"
+
+msgid "A code on the photo"
+msgstr "Un código en la foto"
+
 msgid "The name the shared photos give as their author"
 msgstr "El nombre que las fotos compartidas dan como autor"
 
 msgid "Your name"
 msgstr "Tu nombre"
+
+msgid "Corner"
+msgstr "Esquina"
+
+msgid "The photo as it will be shared"
+msgstr "La foto tal como se compartirá"
+
+msgid "Show the marks on the photo before"
+msgstr "Mostrar las marcas en la foto anterior"
+
+msgid "Show the marks on the next photo"
+msgstr "Mostrar las marcas en la foto siguiente"
+
+msgid "This photo holds no picture to show"
+msgstr "Esta foto no contiene ninguna imagen que mostrar"
+
+msgid "The photo could not be read"
+msgstr "No se pudo leer la foto"
+
+msgid "Type your name, to write it on the photo."
+msgstr "Escribe tu nombre, para ponerlo en la foto."
 
 msgid "Type your name: the licence needs it."
 msgstr "Escribe tu nombre: la licencia lo necesita."

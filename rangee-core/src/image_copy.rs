@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use crate::error::{Error, Result};
+use crate::marks::Marks;
 use crate::metadata::exif_for_copy;
 use crate::thumbs::picture_within;
 
@@ -46,13 +47,30 @@ pub struct CopyAs {
 /// lens squeezed it. `None` for a file that holds no picture rangée can
 /// read, such as a video.
 pub fn jpeg_of(path: &Path, copy: &CopyAs) -> Result<Option<Vec<u8>>> {
-    let Some(picture) = picture_within(path, copy.longest.unwrap_or(u32::MAX))? else {
+    marked_jpeg_of(path, copy, None)
+}
+
+/// The same with marks on it, and with this code when they ask for one.
+pub(crate) fn marked_jpeg_of(
+    path: &Path,
+    copy: &CopyAs,
+    marks: Option<(&Marks, Option<&str>)>,
+) -> Result<Option<Vec<u8>>> {
+    let Some(mut picture) = picture_within(path, copy.longest.unwrap_or(u32::MAX))? else {
         return Ok(None);
     };
     let refused = |error: jpeg_encoder::EncodingError| Error::Picture {
         path: path.to_path_buf(),
         reason: error.to_string(),
     };
+    if let Some((marks, code)) = marks {
+        marks
+            .write_on(&mut picture, code)
+            .map_err(|reason| Error::Picture {
+                path: path.to_path_buf(),
+                reason,
+            })?;
+    }
     let mut jpeg = Vec::new();
     let mut encoder = jpeg_encoder::Encoder::new(&mut jpeg, copy.quality.clamp(1, 100));
     let said = match copy.metadata {

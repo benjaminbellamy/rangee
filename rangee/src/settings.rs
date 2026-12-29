@@ -4,6 +4,7 @@ use crate::album_order::AlbumOrder;
 use crate::bell::Kind;
 use crate::button_face::FACES;
 use crate::reminders::{DELAYS, USUAL_DELAY};
+use crate::rights::Asked;
 use crate::slideshow;
 use rangee_core::commons::Licence;
 use rangee_core::memories;
@@ -548,6 +549,11 @@ impl Scripts {
             Scripts::Programs => "scripts-programs",
         }
     }
+}
+
+/// Where the marks proposed on a service are kept.
+fn marks_key(service: &str) -> String {
+    format!("marks-{service}")
 }
 
 /// Where the licence proposed on a service is kept.
@@ -1253,6 +1259,19 @@ impl Settings {
     ) -> Result<(), glib::Error> {
         let code = licence.map_or("none", rights::Licence::code);
         self.file.set_string(GROUP, &licence_key(service), code);
+        self.save()
+    }
+
+    /// The marks proposed for the photos shared on this service; none at
+    /// first.
+    pub fn marks_on(&self, service: &str) -> Asked {
+        let kept = self.file.string(GROUP, &marks_key(service)).ok();
+        Asked::parse(kept.as_deref().unwrap_or_default())
+    }
+
+    pub fn set_marks_on(&self, service: &str, marks: Asked) -> Result<(), glib::Error> {
+        self.file
+            .set_string(GROUP, &marks_key(service), &marks.to_text());
         self.save()
     }
 

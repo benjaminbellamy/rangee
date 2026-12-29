@@ -1,10 +1,166 @@
-//! The licence and the name a shared photo says, as they are chosen.
+//! The licence and the name a shared photo says, and the marks written on
+//! it, as they are chosen.
+
+use std::cell::{Cell, RefCell};
+use std::path::PathBuf;
+use std::rc::Rc;
 
 use adw::prelude::*;
+use async_channel::Sender;
 use gettextrs::gettext as tr;
+use gtk::{cairo, gdk, gio, glib, graphene, pango};
+use rangee_core::heif::Pixels;
+use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks};
 use rangee_core::rights::{Licence, Rights};
 
+use crate::heading;
+use crate::message::{Message, post};
 use crate::window::setting_note;
+
+/// The code shown where none is given yet.
+const EXAMPLE: &str = "R7K2";
+/// How large the letters of the marks are drawn, larger than on any photo
+/// but the largest, and what holds them.
+const LETTER_SIZE: f64 = 120.0;
+const LETTER_ROOM: u32 = 150;
+const BASELINE: f64 = 114.0;
+/// Of the photo the marks are tried on.
+const TRIED_EDGE: u32 = 1200;
+const TRIED_HEIGHT: i32 = 260;
+
+/// The marks proposed on a place; none at first.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Asked {
+    pub name: bool,
+    pub code: bool,
+    pub corner: Corner,
+}
+
+impl Asked {
+    /// As the settings keep it.
+    pub fn to_text(self) -> String {
+        let mut said = vec![self.corner.code()];
+        said.extend(self.name.then_some("name"));
+        said.extend(self.code.then_some("code"));
+        said.join(" ")
+    }
+
+    pub fn parse(text: &str) -> Asked {
+        let has = |word: &str| text.split(' ').any(|one| one == word);
+        Asked {
+            name: has("name"),
+            code: has("code"),
+            corner: text.split(' ').find_map(Corner::parse).unwrap_or_default(),
+        }
+    }
+
+    pub fn any(self) -> bool {
+        self.name || self.code
+    }
+}
+
+/// What is asked, drawn: `fonts` is any widget.
+fn drawn(
+    fonts: &impl IsA<gtk::Widget>,
+    asked: Asked,
+    author: &str,
+) -> Result<Option<Marks>, String> {
+    if !asked.any() {
+        return Ok(None);
+    }
+    heading::add_fonts(fonts)?;
+    // Nothing is typed yet: the window says that a name is needed.
+    let name = match (asked.name && !author.is_empty(), asked.code) {
+        (true, true) => Some(format!("{author} · ")),
+        (true, false) => Some(author.to_string()),
+        (false, _) => None,
+    };
+    let name = name.map(|name| letters(fonts, &name)).transpose()?;
+    let each = || {
+        CODE_LETTERS
+            .chars()
+            .map(|letter| letters(fonts, &letter.to_string()))
+            .collect()
+    };
+    Ok(Some(Marks {
+        corner: asked.corner,
+        name,
+        letters: asked.code.then(each).transpose()?,
+    }))
+}
+
+/// Draws letters on a line, for how much of each pixel they cover.
+fn letters(fonts: &impl IsA<gtk::Widget>, text: &str) -> Result<Drawn, String> {
+    let line = fonts.create_pango_layout(Some(text));
+    let mut font = pango::FontDescription::from_string(heading::FONT);
+    font.set_weight(pango::Weight::Semibold);
+    font.set_absolute_size(LETTER_SIZE * f64::from(pango::SCALE));
+    line.set_font_description(Some(&font));
+    line.set_single_paragraph_mode(true);
+    let wide = line.pixel_size().0;
+    let snapshot = gtk::Snapshot::new();
+    let top = BASELINE - f64::from(line.baseline()) / f64::from(pango::SCALE);
+    snapshot.translate(&graphene::Point::new(0.0, top as f32));
+    snapshot.append_layout(&line, &gdk::RGBA::WHITE);
+    let failed = |error: cairo::Error| error.to_string();
+    let mut surface =
+        cairo::ImageSurface::create(cairo::Format::A8, wide, LETTER_ROOM as i32).map_err(failed)?;
+    if let Some(node) = snapshot.to_node() {
+        node.draw(&cairo::Context::new(&surface).map_err(failed)?);
+    }
+    let stride = surface.stride() as usize;
+    let bytes = surface.data().map_err(|error| error.to_string())?;
+    Ok(Drawn {
+        width: wide as u32,
+        height: LETTER_ROOM,
+        covered: bytes
+            .chunks(stride)
+            .flat_map(|row| &row[..wide as usize])
+            .copied()
+            .collect(),
+    })
+}
+
+fn corner_names() -> [String; 4] {
+    Corner::ALL.map(|corner| match corner {
+        Corner::TopLeft => tr("Top left"),
+        Corner::TopRight => tr("Top right"),
+        Corner::BottomLeft => tr("Bottom left"),
+        Corner::BottomRight => tr("Bottom right"),
+    })
+}
+
+/// The list of the corners the marks go in.
+pub fn corner_list(chosen: Corner) -> gtk::DropDown {
+    let names = corner_names();
+    let list = gtk::DropDown::from_strings(&names.each_ref().map(String::as_str));
+    list.set_tooltip_text(Some(&tr("Where the marks are written on the photos")));
+    let at = Corner::ALL.iter().position(|corner| *corner == chosen);
+    list.set_selected(at.unwrap_or_default() as u32);
+    list
+}
+
+pub fn corner_in(list: &gtk::DropDown) -> Corner {
+    Corner::ALL
+        .get(list.selected() as usize)
+        .copied()
+        .unwrap_or_default()
+}
+
+pub fn name_tooltip() -> String {
+    tr("Write your name in small letters on the shared photos")
+}
+
+pub fn code_tooltip() -> String {
+    tr("Write a few letters on each shared photo, never the same twice")
+}
+
+/// What the code is for.
+pub fn code_note() -> String {
+    tr(
+        "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: a copy found elsewhere tells where it comes from.",
+    )
+}
 
 fn name_of(licence: Licence) -> String {
     licence
@@ -65,70 +221,285 @@ pub fn licence_in(list: &gtk::DropDown) -> Option<Licence> {
     Licence::ALL.get(at).copied()
 }
 
-/// The licence and the name, in a window that shares.
+/// What is proposed to a window that shares.
+pub struct Proposed {
+    pub licence: Option<Licence>,
+    pub marks: Asked,
+    pub author: String,
+    /// The photos to share, each by the folder that holds it and its name.
+    pub photos: Vec<(PathBuf, String)>,
+}
+
+/// The licence, the name and the marks, in a window that shares.
 pub struct Fields {
     pub root: gtk::Box,
     licence: gtk::DropDown,
     author: gtk::Entry,
+    named: gtk::Box,
+    name: gtk::CheckButton,
+    code: gtk::CheckButton,
+    corner: gtk::DropDown,
+    /// What is only there with marks.
+    marked: gtk::Box,
+    tried: gtk::Picture,
+    problem: gtk::Label,
+    photos: Vec<(PathBuf, String)>,
+    /// Which of the photos the marks are tried on, and its picture.
+    shown: Cell<usize>,
+    picture: RefCell<Option<Pixels>>,
+}
+
+fn line(name: &str, control: &impl IsA<gtk::Widget>) -> gtk::Box {
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let title = gtk::Label::new(Some(name));
+    title.set_xalign(0.0);
+    title.set_hexpand(true);
+    line.append(&title);
+    line.append(control);
+    line
+}
+
+fn small_button(icon: &str, tooltip: &str) -> gtk::Button {
+    let button = gtk::Button::from_icon_name(icon);
+    button.add_css_class("flat");
+    button.set_valign(gtk::Align::Center);
+    button.set_tooltip_text(Some(tooltip));
+    button
 }
 
 impl Fields {
-    pub fn new(chosen: Option<Licence>, author: &str) -> Fields {
+    /// `where_said` is what more there is to know of the licence, and
+    /// `where_marked` of the marks, in the place the photos go to.
+    pub fn new(proposed: Proposed, where_said: &str, where_marked: Option<&str>) -> Rc<Fields> {
         let root = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        let (licence, note) = licence_list(chosen);
-        let line = |name: &str, control: &gtk::Widget| {
-            let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-            let title = gtk::Label::new(Some(name));
-            title.set_xalign(0.0);
-            title.set_hexpand(true);
-            line.append(&title);
-            line.append(control);
-            line
-        };
-        let typed = gtk::Entry::new();
-        typed.set_text(author);
-        typed.set_tooltip_text(Some(&tr("The name the shared photos give as their author")));
-        root.append(&line(&tr("Licence"), licence.upcast_ref()));
+        let (licence, note) = licence_list(proposed.licence);
+        root.append(&line(&tr("Licence"), &licence));
         root.append(&note);
-        let named = line(&tr("Your name"), typed.upcast_ref());
-        named.set_visible(chosen.is_some());
-        root.append(&named);
-        licence.connect_selected_notify(move |list| named.set_visible(licence_in(list).is_some()));
-        Fields {
-            root,
-            licence,
-            author: typed,
-        }
-    }
-
-    /// What more there is to know of it where the photos go.
-    pub fn licence_note(&self, words: &str) {
-        let note = setting_note(words);
-        self.licence
-            .bind_property("selected", &note, "visible")
+        let said = setting_note(where_said);
+        licence
+            .bind_property("selected", &said, "visible")
             .transform_to(|_, at: u32| Some(at > 0))
             .sync_create()
             .build();
-        self.root.append(&note);
+        root.append(&said);
+        let tick = |words: &str, on: bool, tooltip: &str| {
+            let tick = gtk::CheckButton::with_label(words);
+            tick.set_active(on);
+            tick.set_tooltip_text(Some(tooltip));
+            root.append(&tick);
+            tick
+        };
+        let asked = proposed.marks;
+        let name = tick(&tr("Your name on the photo"), asked.name, &name_tooltip());
+        let code = tick(&tr("A code on the photo"), asked.code, &code_tooltip());
+        let author = gtk::Entry::new();
+        author.set_text(&proposed.author);
+        author.set_tooltip_text(Some(&tr("The name the shared photos give as their author")));
+        let named = line(&tr("Your name"), &author);
+        root.append(&named);
+
+        let marked = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        let corner = corner_list(asked.corner);
+        marked.append(&line(&tr("Corner"), &corner));
+        let tried = gtk::Picture::new();
+        tried.set_content_fit(gtk::ContentFit::Contain);
+        tried.set_size_request(-1, TRIED_HEIGHT);
+        tried.set_hexpand(true);
+        tried.set_tooltip_text(Some(&tr("The photo as it will be shared")));
+        let room = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        let before = small_button(
+            "go-previous-symbolic",
+            &tr("Show the marks on the photo before"),
+        );
+        let after = small_button("go-next-symbolic", &tr("Show the marks on the next photo"));
+        for button in [&before, &after] {
+            button.set_visible(proposed.photos.len() > 1);
+        }
+        room.append(&before);
+        room.append(&tried);
+        room.append(&after);
+        marked.append(&room);
+        let problem = setting_note("");
+        problem.set_visible(false);
+        marked.append(&problem);
+        if let Some(words) = where_marked {
+            marked.append(&setting_note(words));
+        }
+        let code_said = setting_note(&code_note());
+        code.bind_property("active", &code_said, "visible")
+            .sync_create()
+            .build();
+        marked.append(&code_said);
+        root.append(&marked);
+
+        let fields = Rc::new(Fields {
+            root,
+            licence,
+            author,
+            named,
+            name,
+            code,
+            corner,
+            marked,
+            tried,
+            problem,
+            photos: proposed.photos,
+            shown: Cell::new(0),
+            picture: RefCell::default(),
+        });
+        for (button, by) in [(before, -1), (after, 1)] {
+            let turned = Rc::downgrade(&fields);
+            button.connect_clicked(move |_| {
+                if let Some(fields) = turned.upgrade() {
+                    let all = fields.photos.len() as isize;
+                    let next = (fields.shown.get() as isize + by).rem_euclid(all);
+                    fields.shown.set(next as usize);
+                    fields.picture.replace(None);
+                    fields.show();
+                }
+            });
+        }
+        let changed = Rc::downgrade(&fields);
+        fields.connect_changed(move || {
+            if let Some(fields) = changed.upgrade() {
+                fields.show();
+            }
+        });
+        fields.show();
+        fields
+    }
+
+    pub fn asked(&self) -> Asked {
+        Asked {
+            name: self.name.is_active(),
+            code: self.code.is_active(),
+            corner: corner_in(&self.corner),
+        }
+    }
+
+    fn typed(&self) -> String {
+        self.author.text().trim().to_string()
+    }
+
+    /// Shows the fields there is a use for, and the photo with its marks.
+    fn show(self: &Rc<Self>) {
+        let asked = self.asked();
+        self.named
+            .set_visible(asked.name || licence_in(&self.licence).is_some());
+        self.marked.set_visible(asked.any());
+        if !asked.any() {
+            return;
+        }
+        let Some(picture) = self.picture.borrow().clone() else {
+            return self.read_picture();
+        };
+        let tried = drawn(&self.root, asked, &self.typed()).and_then(|marks| match marks {
+            Some(marks) => marks.tried_on(picture, EXAMPLE),
+            None => Ok(picture),
+        });
+        self.say(tried.as_ref().err());
+        let shown = tried.ok().map(|picture| {
+            gdk::MemoryTexture::new(
+                picture.width as i32,
+                picture.height as i32,
+                gdk::MemoryFormat::R8g8b8,
+                &glib::Bytes::from_owned(picture.rgb),
+                picture.width as usize * 3,
+            )
+        });
+        self.tried.set_paintable(shown.as_ref());
+    }
+
+    fn say(&self, problem: Option<&String>) {
+        self.problem.set_visible(problem.is_some());
+        self.problem
+            .set_text(problem.map_or("", |problem| problem.as_str()));
+    }
+
+    /// Reads the photo the marks are tried on, then shows it.
+    fn read_picture(self: &Rc<Self>) {
+        let at = self.shown.get();
+        let Some((folder, stem)) = self.photos.get(at).cloned() else {
+            return;
+        };
+        let asking = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let read = gio::spawn_blocking(move || {
+                Marks::picture_to_try(&folder, &stem, TRIED_EDGE).map_err(|error| error.to_string())
+            })
+            .await;
+            // Another photo may be asked for meanwhile, or the window closed.
+            let Some(fields) = asking.upgrade().filter(|fields| fields.shown.get() == at) else {
+                return;
+            };
+            match read {
+                Ok(Ok(Some(picture))) => {
+                    fields.picture.replace(Some(picture));
+                    fields.show();
+                }
+                Ok(Ok(None)) => fields.say(Some(&tr("This photo holds no picture to show"))),
+                Ok(Err(error)) => fields.say(Some(&error)),
+                Err(_) => fields.say(Some(&tr("The photo could not be read"))),
+            }
+        });
     }
 
     pub fn connect_changed(&self, changed: impl Fn() + Clone + 'static) {
         let typed = changed.clone();
         self.author.connect_changed(move |_| typed());
-        self.licence.connect_selected_notify(move |_| changed());
+        for tick in [&self.name, &self.code] {
+            let ticked = changed.clone();
+            tick.connect_toggled(move |_| ticked());
+        }
+        for list in [&self.licence, &self.corner] {
+            let chosen = changed.clone();
+            list.connect_selected_notify(move |_| chosen());
+        }
     }
 
-    pub fn chosen(&self) -> Option<Rights> {
+    pub fn rights(&self) -> Option<Rights> {
         licence_in(&self.licence).map(|licence| Rights {
-            author: self.author.text().trim().to_string(),
+            author: self.typed(),
             licence,
         })
     }
 
+    /// The marks to write on the photos, once they are to be shared: the
+    /// name is then kept for the next time.
+    pub fn marks(&self, sender: &Sender<Message>) -> Result<Option<Marks>, String> {
+        let author = self.typed();
+        if !author.is_empty() {
+            post(sender, Message::AuthorUsed(author.clone()));
+        }
+        drawn(&self.root, self.asked(), &author)
+    }
+
     /// Why the photos cannot be shared as chosen.
     pub fn why_not(&self) -> Option<String> {
-        let chosen = self.chosen()?;
-        (chosen.licence.needs_author() && chosen.author.is_empty())
-            .then(|| tr("Type your name: the licence needs it."))
+        if !self.typed().is_empty() {
+            return None;
+        }
+        if self.name.is_active() {
+            return Some(tr("Type your name, to write it on the photo."));
+        }
+        licence_in(&self.licence)
+            .filter(|licence| licence.needs_author())
+            .map(|_| tr("Type your name: the licence needs it."))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_marks_asked_are_kept_as_they_were() {
+        assert!(!Asked::parse("").any());
+        for corner in Corner::ALL {
+            for (name, code) in [(false, false), (true, false), (false, true), (true, true)] {
+                let asked = Asked { name, code, corner };
+                assert_eq!(Asked::parse(&asked.to_text()), asked);
+            }
+        }
     }
 }

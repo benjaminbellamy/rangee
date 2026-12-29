@@ -41,7 +41,7 @@ const DB_NAME: &str = "library.db";
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
-const SCHEMA_VERSION: i64 = 25;
+const SCHEMA_VERSION: i64 = 26;
 const DAY_FORMAT: &str = "%Y-%m-%d";
 /// How far from what is typed a setting may be and still be that number,
 /// as a part of it.
@@ -122,6 +122,7 @@ CREATE TABLE published (
     service  TEXT NOT NULL,
     at       TEXT NOT NULL,
     link     TEXT NOT NULL,
+    code     TEXT,
     PRIMARY KEY (album_id, stem, service, link)
 );
 ";
@@ -768,12 +769,13 @@ impl InTrash {
     }
 }
 
-/// Makes room for several addresses of a photo on one service, keeping
-/// those known.
+/// Makes the table of addresses as it is now, keeping those known: it held
+/// one only of a photo on each service, then no code.
 fn every_address() -> String {
     format!(
         "ALTER TABLE published RENAME TO published_once; {PUBLISHED}
-         INSERT INTO published SELECT album_id, stem, service, at, link FROM published_once;
+         INSERT INTO published (album_id, stem, service, at, link)
+         SELECT album_id, stem, service, at, link FROM published_once;
          DROP TABLE published_once;"
     )
 }
@@ -862,13 +864,22 @@ impl Library {
             // Version 23 lacked where the eyes and the mouths are.
             23 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {FACE_PARTS} {WRITTEN} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
+                    "BEGIN; {FACE_PARTS} {WRITTEN} {} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
+                    every_address()
                 ))
                 .map_err(Error::db(&db_path))?,
             // Version 24 lacked the text written on photos.
             24 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {WRITTEN} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
+                    "BEGIN; {WRITTEN} {} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
+                    every_address()
+                ))
+                .map_err(Error::db(&db_path))?,
+            // Version 25 lacked the codes shared copies bear.
+            25 => conn
+                .execute_batch(&format!(
+                    "BEGIN; {} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
+                    every_address()
                 ))
                 .map_err(Error::db(&db_path))?,
             SCHEMA_VERSION => {}
@@ -2774,6 +2785,7 @@ impl Library {
                     published.service.into(),
                     published.at.into(),
                     published.link.into(),
+                    published.code.into(),
                 ]
             })
             .collect();
@@ -2830,7 +2842,7 @@ impl Library {
             ),
             ("described", "stem, model", described),
             ("written", "stem, lines", written),
-            ("published", "stem, service, at, link", published),
+            ("published", "stem, service, at, link, code", published),
             (
                 "measures",
                 "stem, sharpness, sharpest_areas, blown, crushed, brightness, contrast,
@@ -3508,7 +3520,7 @@ impl Library {
     pub fn published(&self) -> Result<Vec<(String, String, Published)>> {
         self.conn
             .prepare(
-                "SELECT a.path, p.stem, p.service, p.at, p.link FROM published p
+                "SELECT a.path, p.stem, p.service, p.at, p.link, p.code FROM published p
                  JOIN albums a ON a.id = p.album_id 
                  ORDER BY a.path, p.stem, p.service, p.at DESC, p.rowid",
             )
@@ -3522,6 +3534,7 @@ impl Library {
                                 service: row.get(2)?,
                                 at: row.get(3)?,
                                 link: row.get(4)?,
+                                code: row.get(5)?,
                             },
                         ))
                     })

@@ -1406,6 +1406,9 @@ msgstr "Elk raw-bestand wordt verzonden met zijn afbeelding, die de getoonde bli
 msgid "Written in the JPEG files that are sent. The other files are sent as they are."
 msgstr "Wordt in de verstuurde JPEG-bestanden geschreven. De andere bestanden worden ongewijzigd verstuurd."
 
+msgid "Full size JPEG copies are sent in place of your files, without the raw files."
+msgstr "In plaats van uw bestanden worden JPEG-kopieën op volledige grootte verstuurd, zonder de raw-bestanden."
+
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich heeft zijn albums niet genoemd: {}"
 
@@ -1805,8 +1808,8 @@ msgstr "De waarschuwing is te lang: uw server neemt {} tekens."
 msgid "Your server does not take what is written for {photo} under “{}”."
 msgstr "Uw server neemt niet aan wat voor {photo} onder ‘{}’ staat."
 
-msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you choose a licence."
-msgstr "Eén bericht, met een kopie van elke foto. Alleen wat u hier ziet wordt verstuurd: de kopieën zelf zeggen niet waar of wanneer. Ze noemen u alleen als u een licentie kiest."
+msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you ask for it below."
+msgstr "Eén bericht, met een kopie van elke foto. Alleen wat u hier ziet wordt verstuurd: de kopieën zelf zeggen niet waar of wanneer. Ze noemen u alleen als u daar hieronder om vraagt."
 
 msgid "The text of the post"
 msgstr "De tekst van het bericht"
@@ -2282,6 +2285,30 @@ msgstr "Sluiten"
 msgid "Make it the working drive"
 msgstr "Er de werkschijf van maken"
 
+msgid "Top left"
+msgstr "Linksboven"
+
+msgid "Top right"
+msgstr "Rechtsboven"
+
+msgid "Bottom left"
+msgstr "Linksonder"
+
+msgid "Bottom right"
+msgstr "Rechtsonder"
+
+msgid "Where the marks are written on the photos"
+msgstr "Waar de tekens op de foto’s worden geschreven"
+
+msgid "Write your name in small letters on the shared photos"
+msgstr "Uw naam in kleine letters op de gedeelde foto’s schrijven"
+
+msgid "Write a few letters on each shared photo, never the same twice"
+msgstr "Enkele letters op elke gedeelde foto schrijven, nooit twee keer dezelfde"
+
+msgid "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: a copy found elsewhere tells where it comes from."
+msgstr "De code bestaat uit enkele letters, zoals R7K2, nooit twee keer dezelfde. Hij wordt bij de foto bewaard, naast de plaats waar die gedeeld is: een kopie die u elders vindt, zegt waar ze vandaan komt."
+
 msgid "All rights reserved"
 msgstr "Alle rechten voorbehouden"
 
@@ -2321,11 +2348,38 @@ msgstr "Geen licentie"
 msgid "What others may do with the photos you share"
 msgstr "Wat anderen mogen doen met de foto’s die u deelt"
 
+msgid "Your name on the photo"
+msgstr "Uw naam op de foto"
+
+msgid "A code on the photo"
+msgstr "Een code op de foto"
+
 msgid "The name the shared photos give as their author"
 msgstr "De naam die de gedeelde foto’s als maker vermelden"
 
 msgid "Your name"
 msgstr "Uw naam"
+
+msgid "Corner"
+msgstr "Hoek"
+
+msgid "The photo as it will be shared"
+msgstr "De foto zoals ze gedeeld wordt"
+
+msgid "Show the marks on the photo before"
+msgstr "De tekens op de vorige foto tonen"
+
+msgid "Show the marks on the next photo"
+msgstr "De tekens op de volgende foto tonen"
+
+msgid "This photo holds no picture to show"
+msgstr "Deze foto bevat geen beeld om te tonen"
+
+msgid "The photo could not be read"
+msgstr "De foto kon niet worden gelezen"
+
+msgid "Type your name, to write it on the photo."
+msgstr "Typ uw naam, om die op de foto te schrijven."
 
 msgid "Type your name: the licence needs it."
 msgstr "Typ uw naam: de licentie heeft die nodig."

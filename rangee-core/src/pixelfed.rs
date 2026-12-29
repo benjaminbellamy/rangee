@@ -12,7 +12,8 @@ use ureq::unversioned::multipart::{Form, Part};
 
 use crate::folder_db::{FolderDb, listed_exports};
 use crate::hash::to_hex;
-use crate::image_copy::{CopyAs, Metadata, jpeg_of};
+use crate::image_copy::{CopyAs, Metadata, marked_jpeg_of};
+use crate::marks::{Codes, Marks};
 use crate::metadata::{read_edited_with, read_exposure_bias, read_how_taken};
 use crate::places::PlaceName;
 use crate::publish::{Files, Published, files_to_send};
@@ -527,6 +528,8 @@ pub struct Post {
     /// What the copies say of their author; the text of the post is to say
     /// it too, as a server may take it out of them.
     pub rights: Option<Rights>,
+    /// What is written on the copies.
+    pub marks: Option<Marks>,
 }
 
 /// What becomes of what others write under a post.
@@ -772,14 +775,18 @@ const MAY_BE_THERE: &str =
 /// The copy of a photo to send, light enough for the server.
 /// Its file says nothing beside the picture: what files say can name their
 /// owner, the people on them, and where they were.
-fn copy_of(path: &Path, bytes: u64) -> Result<std::result::Result<Vec<u8>, String>> {
+fn copy_of(
+    path: &Path,
+    bytes: u64,
+    marks: Option<(&Marks, Option<&str>)>,
+) -> Result<std::result::Result<Vec<u8>, String>> {
     for side in SIDES {
         let copy = CopyAs {
             longest: side,
             quality: QUALITY,
             metadata: Metadata::None,
         };
-        let Some(jpeg) = jpeg_of(path, &copy)? else {
+        let Some(jpeg) = marked_jpeg_of(path, &copy, marks)? else {
             return Ok(Err("it holds no picture".to_string()));
         };
         if jpeg.len() as u64 <= bytes {
@@ -864,7 +871,12 @@ pub fn share(
     if let Some(reason) = too_much(post, &limits) {
         return Err(refused(reason.to_string()));
     }
-    let mut ids = Vec::new();
+    let marks = post.marks.as_ref();
+    let mut codes = match marks {
+        Some(marks) if marks.letters.is_some() => Some(Codes::of(root)?),
+        _ => None,
+    };
+    let (mut ids, mut borne) = (Vec::new(), Vec::new());
     for (at, shown) in post.photos.iter().enumerate() {
         if cancel.load(Ordering::Relaxed) {
             return Ok(None);
@@ -879,8 +891,10 @@ pub fn share(
                 stem: shown.stem.clone(),
             })?;
         let files = files_to_send(&dir, photo, &listed_exports(&dir)?, Files::BestOnly)?;
+        let code = codes.as_mut().map(Codes::another).transpose()?;
+        let marked = marks.map(|marks| (marks, code.as_deref()));
         let copy = match files.first() {
-            Some(file) => copy_of(&file.path, limits.bytes)?,
+            Some(file) => copy_of(&file.path, limits.bytes, marked)?,
             None => Err("it has no picture file".to_string()),
         }
         .map_err(|reason| refused(format!("{}: {reason}", shown.stem)))?;
@@ -891,6 +905,7 @@ pub fn share(
         // The name of the file says nothing to who sees the post.
         let name = format!("{}.jpg", at + 1);
         ids.push(account.send(&name, &copy, shown.described.trim())?);
+        borne.push(code);
         on_photo(at + 1);
     }
     if limits.says == Says::All {
@@ -900,12 +915,14 @@ pub fn share(
         return Ok(None);
     }
     let link = account.post(post, &ids)?;
-    let published = Published {
-        service: NAME.to_string(),
-        at: now_utc(),
-        link: link.clone(),
-    };
-    for shown in &post.photos {
+    let at = now_utc();
+    for (shown, code) in post.photos.iter().zip(borne) {
+        let published = Published {
+            service: NAME.to_string(),
+            at: at.clone(),
+            link: link.clone(),
+            code,
+        };
         let folder = FolderDb::open_or_create(&root.join(&shown.folder))?;
         folder.set_published(&shown.stem, &published)?;
         folder.write_manifest_and_state()?;

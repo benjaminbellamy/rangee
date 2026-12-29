@@ -36,7 +36,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 25;
+const SCHEMA_VERSION: i64 = 26;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -137,6 +137,8 @@ CREATE TABLE IF NOT EXISTS published (
     service  TEXT NOT NULL,
     at       TEXT NOT NULL,
     link     TEXT NOT NULL,
+    -- The code written on the copy; NULL when it bears none.
+    code     TEXT,
     PRIMARY KEY (photo_id, service, link)
 );
 ";
@@ -420,7 +422,7 @@ fn take_worked_out(tx: &rusqlite::Transaction, db_path: &Path) -> Result<()> {
                  INSERT OR IGNORE INTO lens_looked
                  SELECT p.id, t.squeezed, t.face_on_film FROM other.lens_looked t {BOTH};
                  INSERT OR IGNORE INTO published
-                 SELECT p.id, t.service, t.at, t.link FROM other.published t {BOTH};
+                 SELECT p.id, t.service, t.at, t.link, t.code FROM other.published t {BOTH};
                  INSERT INTO faces
                  SELECT p.id, t.rank, t.x, t.y, t.width, t.signature, t.picture, t.person,
                         t.refused, t.ignored
@@ -879,7 +881,8 @@ fn bring_up_to_date(conn: &Connection, db_path: &Path, version: i64) -> Result<(
     if (1..=21).contains(&version) {
         conn.execute_batch(&format!(
             "BEGIN; ALTER TABLE published RENAME TO published_once; {PUBLISHED}
-             INSERT INTO published SELECT photo_id, service, at, link FROM published_once;
+             INSERT INTO published (photo_id, service, at, link)
+             SELECT photo_id, service, at, link FROM published_once;
              DROP TABLE published_once;
              PRAGMA user_version = 22; COMMIT;"
         ))
@@ -927,6 +930,17 @@ fn bring_up_to_date(conn: &Connection, db_path: &Path, version: i64) -> Result<(
     if (1..=24).contains(&version) {
         conn.execute_batch(&format!(
             "BEGIN; {WRITTEN} PRAGMA user_version = 25; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 25, shared copies bore no code.
+    if (1..=25).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; ALTER TABLE published RENAME TO published_once; {PUBLISHED}
+             INSERT INTO published (photo_id, service, at, link)
+             SELECT photo_id, service, at, link FROM published_once;
+             DROP TABLE published_once;
+             PRAGMA user_version = 26; COMMIT;"
         ))
         .map_err(Error::db(db_path))?
     }
@@ -1672,7 +1686,7 @@ impl FolderDb {
     pub fn published(&self) -> Result<Vec<(String, Published)>> {
         self.conn
             .prepare(
-                "SELECT p.stem, d.service, d.at, d.link
+                "SELECT p.stem, d.service, d.at, d.link, d.code
                  FROM published d JOIN photos p ON p.id = d.photo_id
                  ORDER BY p.stem, d.service, d.at DESC, d.rowid DESC",
             )
@@ -1685,6 +1699,7 @@ impl FolderDb {
                                 service: row.get(1)?,
                                 at: row.get(2)?,
                                 link: row.get(3)?,
+                                code: row.get(4)?,
                             },
                         ))
                     })
@@ -1699,9 +1714,15 @@ impl FolderDb {
         let changed = self
             .conn
             .execute(
-                "INSERT OR REPLACE INTO published (photo_id, service, at, link)
-                 SELECT id, ?2, ?3, ?4 FROM photos WHERE stem = ?1",
-                params![stem, published.service, published.at, published.link],
+                "INSERT OR REPLACE INTO published (photo_id, service, at, link, code)
+                 SELECT id, ?2, ?3, ?4, ?5 FROM photos WHERE stem = ?1",
+                params![
+                    stem,
+                    published.service,
+                    published.at,
+                    published.link,
+                    published.code
+                ],
             )
             .map_err(Error::db(&self.db_path))?;
         if changed == 0 {
@@ -2674,6 +2695,9 @@ impl FolderDb {
                 )
                 .as_bytes(),
             );
+            if let Some(code) = &published.code {
+                hasher.update(format!("code\0{code}\n").as_bytes());
+            }
         }
         // Only said of measured photos, for the same reason.
         for (stem, measures) in self.measures()? {

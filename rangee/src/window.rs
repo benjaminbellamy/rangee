@@ -40,9 +40,8 @@ use rangee_core::names::validate_album_name;
 use rangee_core::news::{Kind as NewsKind, News};
 use rangee_core::photo_challenge::{self, Challenge};
 use rangee_core::places::{ATTRIBUTION, PlaceKey, PlaceName, parse_position};
-use rangee_core::publish::{Destination, Files, Published};
+use rangee_core::publish::{Files, Published};
 use rangee_core::queue::{self, Job, Queue};
-use rangee_core::rights::Rights;
 use rangee_core::scan::{DCIM, Kind, SourceFile, Takes};
 use rangee_core::search::{Search, Term};
 use rangee_core::tally::Tally;
@@ -4381,6 +4380,48 @@ fn setting_licence(
         &list,
     );
     setting_span(table, &note);
+    let asked = settings.marks_on(service);
+    let mark = |on: bool, words: &str, tooltip: &str| {
+        let switch = gtk::Switch::new();
+        switch.set_tooltip_text(Some(tooltip));
+        switch.set_halign(gtk::Align::Start);
+        switch.set_valign(gtk::Align::Center);
+        switch.set_active(on);
+        setting_line(table, &left_label(words, None), &switch);
+        switch
+    };
+    let name = mark(
+        asked.name,
+        &tr("Your name on the photo"),
+        &rights::name_tooltip(),
+    );
+    let code = mark(
+        asked.code,
+        &tr("A code on the photo"),
+        &rights::code_tooltip(),
+    );
+    let corner = rights::corner_list(asked.corner);
+    setting_line(table, &left_label(&tr("Corner"), None), &corner);
+    setting_span(table, &setting_note(&rights::code_note()));
+    let keep = {
+        let (sender, name, code, corner) =
+            (sender.clone(), name.clone(), code.clone(), corner.clone());
+        move || {
+            let asked = rights::Asked {
+                name: name.is_active(),
+                code: code.is_active(),
+                corner: rights::corner_in(&corner),
+            };
+            corner.set_sensitive(asked.any());
+            post(&sender, Message::MarksOn(service, asked));
+        }
+    };
+    corner.set_sensitive(asked.any());
+    for switch in [&name, &code] {
+        let keep = keep.clone();
+        switch.connect_active_notify(move |_| keep());
+    }
+    corner.connect_selected_notify(move |_| keep());
 }
 
 pub fn setting_note(text: &str) -> gtk::Label {
@@ -6786,7 +6827,7 @@ fn left_unmarked(
 
 /// What the panel says of where a photo was published: the service with
 /// its first letter large, and the day. The hour too when it was sent there
-/// several times that day, among `all` its places.
+/// several times that day, among `all` its places, and the code it bears.
 fn published_text(published: &Published, all: &[Published]) -> String {
     let mut service = match published.service.as_str() {
         rangee_core::commons::NAME => "Wikimedia Commons".to_string(),
@@ -6804,7 +6845,13 @@ fn published_text(published: &Published, all: &[Published]) -> String {
         .ok()
         .filter(|_| that_day.count() > 1)
         .map(|at| format!(" {}", at.with_timezone(&chrono::Local).format("%H:%M")));
-    format!("{service} — {}{}", day(published), hour.unwrap_or_default())
+    let code = published.code.as_ref().map(|code| format!(" — {code}"));
+    format!(
+        "{service} — {}{}{}",
+        day(published),
+        hour.unwrap_or_default(),
+        code.unwrap_or_default()
+    )
 }
 
 /// What the viewer says of the version it shows of a photo that has
@@ -13145,7 +13192,25 @@ impl Ui {
                 into,
                 with_raw,
                 rights,
-            } => self.publish(photos, into, with_raw, rights),
+                marks,
+            } => {
+                let Some(root) = self.library_root() else {
+                    return;
+                };
+                self.publish(tasks::ToPublish {
+                    root,
+                    wanted: by_folder(photos),
+                    address: self.settings.immich_address(),
+                    files: if with_raw {
+                        Files::WithRaw
+                    } else {
+                        Files::BestOnly
+                    },
+                    into,
+                    rights,
+                    marks,
+                });
+            }
             Message::Published => {
                 self.state.borrow_mut().publishing = false;
                 self.forget_immich();
@@ -13888,6 +13953,21 @@ impl Ui {
             }
             Message::AuthorTyped(author) => {
                 if let Err(error) = self.settings.set_author(&author) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::AuthorUsed(author) => {
+                if self.settings.author().is_empty()
+                    && let Err(error) = self.settings.set_author(&author)
+                {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::NotMarked(error) => {
+                self.say(&format!("{}: {error}", tr("Photos not shared")));
+            }
+            Message::MarksOn(service, marks) => {
+                if let Err(error) = self.settings.set_marks_on(service, marks) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
@@ -16888,8 +16968,7 @@ impl Ui {
             language,
             can_rewrite: !told.is_empty() && self.settings.ai().writes(),
             choices: self.settings.post_choices(),
-            licence: self.settings.licence_on(rangee_core::pixelfed::NAME),
-            author: self.settings.author(),
+            rights: self.proposed_rights(rangee_core::pixelfed::NAME, &root, &photos),
             text: proposed_text(&said),
             hashtags: proposed_hashtags(&said, language),
             already,
@@ -16948,7 +17027,6 @@ impl Ui {
             ));
             return;
         }
-        self.keep_author(to_post.rights.as_ref());
         let photos = to_post.photos.len();
         let title = format!(
             "{} — {}",
@@ -17370,73 +17448,57 @@ impl Ui {
         if photos.is_empty() {
             return;
         }
+        let Some(root) = self.library_root() else {
+            return;
+        };
         let proposed = proposed_album(&photos);
+        let rights = self.proposed_rights(rangee_core::immich::NAME, &root, &photos);
         let window = ImmichWindow::open(
             &self.window,
             &self.sender,
             photos,
             proposed,
             self.settings.publish_with_raw(),
-            rights::Fields::new(
-                self.settings.licence_on(rangee_core::immich::NAME),
-                &self.settings.author(),
-            ),
+            rights,
         );
         self.immich_window.replace(Rc::downgrade(&window));
         tasks::spawn_immich_albums(self.sender.clone(), self.settings.immich_address());
     }
 
-    /// Keeps the name typed to share, when the settings hold none.
-    fn keep_author(&self, rights: Option<&Rights>) {
-        if let Some(rights) = rights.filter(|_| self.settings.author().is_empty())
-            && let Err(error) = self.settings.set_author(&rights.author)
-        {
-            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+    /// What is proposed of the licence and the marks for these photos.
+    fn proposed_rights(
+        &self,
+        service: &str,
+        root: &Path,
+        photos: &[(String, String)],
+    ) -> rights::Proposed {
+        rights::Proposed {
+            licence: self.settings.licence_on(service),
+            marks: self.settings.marks_on(service),
+            author: self.settings.author(),
+            photos: photos
+                .iter()
+                .map(|(folder, stem)| (root.join(folder), stem.clone()))
+                .collect(),
         }
     }
 
     /// Publishes photos to Immich as a task; one at a time.
-    fn publish(
-        &self,
-        photos: Vec<(String, String)>,
-        into: Option<Destination>,
-        with_raw: bool,
-        rights: Option<Rights>,
-    ) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
+    fn publish(&self, to_publish: tasks::ToPublish) {
+        let photos: usize = to_publish.wanted.iter().map(|(_, stems)| stems.len()).sum();
         if std::mem::replace(&mut self.state.borrow_mut().publishing, true) {
             self.say(&tr(
                 "Photos are being shared already: see the Tasks, where that can be stopped",
             ));
             return;
         }
-        self.keep_author(rights.as_ref());
         let title = format!(
             "{} — {}",
             tr("Sharing on Immich"),
-            ngettext("{} photo", "{} photos", photos.len() as u32)
-                .replace("{}", &photos.len().to_string())
+            ngettext("{} photo", "{} photos", photos as u32).replace("{}", &photos.to_string())
         );
         let (task, cancel) = self.add_task(&title, None, false);
-        tasks::spawn_publish(
-            self.sender.clone(),
-            task,
-            tasks::ToPublish {
-                root,
-                wanted: by_folder(photos),
-                address: self.settings.immich_address(),
-                files: if with_raw {
-                    Files::WithRaw
-                } else {
-                    Files::BestOnly
-                },
-                into,
-                rights,
-            },
-            cancel,
-        );
+        tasks::spawn_publish(self.sender.clone(), task, to_publish, cancel);
     }
 
     /// Shows in the settings the models Ollama holds, those chosen selected,
@@ -26684,6 +26746,7 @@ mod tests {
             service: "immich".to_string(),
             at: format!("2026-12-{at}"),
             link: String::new(),
+            code: None,
         };
         assert_eq!(
             published_text(&immich("21T00:10:00Z"), &[immich("21T00:10:00Z")]),
@@ -26700,11 +26763,15 @@ mod tests {
                 service: commons::site(live).service.to_string(),
                 at: "2026-12-28T00:10:00Z".to_string(),
                 link: String::new(),
+                code: Some("R7K2".to_string()),
             };
             published_text(&shared, &[])
         };
-        assert_eq!(on(true), "Wikimedia Commons — 2026-12-28");
-        assert_eq!(on(false), "Test site of Wikimedia Commons — 2026-12-28");
+        assert_eq!(on(true), "Wikimedia Commons — 2026-12-28 — R7K2");
+        assert_eq!(
+            on(false),
+            "Test site of Wikimedia Commons — 2026-12-28 — R7K2"
+        );
     }
 
     #[test]

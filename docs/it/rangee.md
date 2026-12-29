@@ -27,6 +27,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Far entrare un assistente IA](#far-entrare-un-assistente-ia)
 - [Condividere su Immich](#condividere-su-immich)
 - [Condividere su Pixelfed](#condividere-su-pixelfed)
+- [Licenza, nome e codici sulle foto condivise](#licenza-nome-e-codici-sulle-foto-condivise)
 - [La verifica, e la salute delle unità](#la-verifica-e-la-salute-delle-unità)
 - [Come sono archiviate le foto sull'unità](#come-sono-archiviate-le-foto-sullunità)
 - [La riservatezza e la rete](#la-riservatezza-e-la-rete)
@@ -1737,13 +1738,13 @@ le stelle, le parole chiave e i nomi delle persone.
 Le foto contrassegnate per il cestino, o già nel cestino, non vengono mai
 condivise.
 
-Un file che il server possiede già non viene inviato di nuovo. Se una foto è
-stata modificata dopo la condivisione, la nuova versione viene impilata
-sulla vecchia, e sul server non viene eliminato nulla. Una foto condivisa
-porta un «↑», e il pannello destro ha un collegamento alla foto sul server.
-Ogni collegamento viene conservato. Una foto condivisa in più posti, o più
-volte nello stesso, li mostra tutti nel pannello destro, il più recente per
-primo.
+Un file che il server possiede già non viene inviato di nuovo. Con un codice
+sulle foto, ogni condivisione invia nuove copie. Se una foto è stata
+modificata dopo la condivisione, la nuova versione viene impilata sulla
+vecchia, e sul server non viene eliminato nulla. Una foto condivisa porta un
+«↑», e il pannello destro ha un collegamento alla foto sul server. Ogni
+collegamento viene conservato. Una foto condivisa in più posti, o più volte
+nello stesso, li mostra tutti nel pannello destro, il più recente per primo.
 
 Limiti: i video non vengono inviati; la didascalia, le stelle, le parole
 chiave e i nomi cambiati dopo l'invio di una foto non vengono inviati di
@@ -1806,9 +1807,9 @@ dice perché. Le foto conservano le loro didascalie.
 
 Il server riceve una copia JPEG di ogni foto, ridotta quando è troppo
 pesante per lui. La copia non dice né dove, né quando, né chi, né quale
-fotocamera: si invia solo ciò che si vede nella finestra. A un server meno
-recente mancano alcune di queste scelte: sono in grigio. I file non vengono
-modificati.
+fotocamera: si invia solo ciò che si vede nella finestra, e il proprio nome
+se lo si chiede. A un server meno recente mancano alcune di queste scelte:
+sono in grigio. I file non vengono modificati.
 
 Ogni server dice quante foto e quanti caratteri accetta per post: la
 finestra lo dice prima di ogni invio. Un post è fatto con tutte le sue foto
@@ -1820,6 +1821,54 @@ nello stesso, li mostra tutti nel pannello destro, il più recente per primo.
 
 Limiti: i video non vengono inviati; rangée non modifica né elimina un post.
 Finora è stato provato su un solo vero server Pixelfed.
+
+## Licenza, nome e codici sulle foto condivise
+
+Le foto condivise su Immich e Pixelfed possono dire chi le ha scattate, che
+cosa gli altri possono farne e dove ogni copia è stata condivisa. Le
+impostazioni, in Condivisione, hanno queste scelte per ogni posto.
+All'inizio sono tutte disattivate. La finestra di condivisione parte da
+queste, permette di cambiarle per quella volta e mostra la foto come sarà
+condivisa. Le foto dell'unità non vengono mai segnate.
+
+- **Licenza**: tutti i diritti riservati, CC0 o una delle sei licenze
+  Creative Commons, con il proprio nome. È scritta nei file JPEG inviati e,
+  su Pixelfed, anche alla fine del testo. I siti tolgono spesso ciò che è
+  scritto nei file. Non si può ritirare una licenza dalle copie già
+  condivise.
+- **Il tuo nome sulla foto**: in piccolo, chiaro o scuro da sé, nell'angolo
+  scelto.
+- **Un codice sulla foto**: alcune lettere, come `R7K2`, nello stesso
+  angolo. Ogni foto ne riceve uno nuovo a ogni condivisione.
+- **Un codice nascosto nella foto**: la stessa cosa, ma nessuno lo vede. C'è
+  ancora nella maggior parte delle copie rimpicciolite, ritagliate o prese
+  da una schermata.
+- **Dimensione massima**: il numero massimo di pixel del lato più lungo. Si
+  sceglie dall'elenco, oppure **Altro** per scrivere il proprio. Una foto
+  più piccola non viene mai ingrandita.
+
+Con un nome, un codice o una dimensione ridotta, Immich riceve copie JPEG al
+posto dei file, senza i file raw. Con un codice, una foto condivisa di nuovo
+viene inviata di nuovo, come una nuova copia.
+
+### Da dove viene questa copia?
+
+Una delle proprie foto compare su un sito, e ci si chiede da dove sia stata
+presa. Nel menu in alto a destra, scegliere **Da dove viene questa copia?**.
+
+- Sulla foto è scritto un codice: scriverlo nel campo.
+- Non c'è scritto nessun codice: salvare la foto, o una sua schermata, e
+  scegliere il file. rangée la confronta con le foto condivise, poi cerca il
+  codice nascosto. Tutto avviene sul computer.
+
+rangée mostra di quale foto si tratta, dove quella copia è stata condivisa e
+quando. Il codice di ogni copia è anche nel pannello destro, accanto al suo
+collegamento.
+
+Limiti: si cerca solo tra le foto condivise dall'unità in uso. Una copia
+senza codice viene riconosciuta, ma rangée non può dire da quale
+condivisione viene. Un pezzo molto piccolo di una foto, o una copia molto
+modificata, può non essere riconosciuto.
 
 ## La verifica, e la salute delle unità
 
@@ -2047,7 +2096,8 @@ una mappa.
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
-  Pixelfed.
+  Pixelfed; la licenza, il proprio nome, i codici e la dimensione massima
+  delle foto condivise.
 - **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.

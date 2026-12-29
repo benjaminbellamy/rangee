@@ -27,6 +27,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Einen KI-Assistenten hereinlassen](#einen-ki-assistenten-hereinlassen)
 - [Auf Immich teilen](#auf-immich-teilen)
 - [Auf Pixelfed teilen](#auf-pixelfed-teilen)
+- [Lizenz, Name und Codes auf geteilten Fotos](#lizenz-name-und-codes-auf-geteilten-fotos)
 - [Überprüfen, und der Zustand der Laufwerke](#überprüfen-und-der-zustand-der-laufwerke)
 - [Wie Fotos auf dem Laufwerk abgelegt werden](#wie-fotos-auf-dem-laufwerk-abgelegt-werden)
 - [Privatsphäre und das Netzwerk](#privatsphäre-und-das-netzwerk)
@@ -1817,13 +1818,14 @@ Stichwörter und die Namen der Personen.
 Fotos, die für den Papierkorb markiert sind oder darin liegen, werden nie
 geteilt.
 
-Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Haben
-Sie ein Foto seit dem Teilen bearbeitet, wird die neue Fassung auf die alte
-gestapelt, und auf dem Server wird nichts gelöscht. Ein geteiltes Foto trägt
-ein „↑“, und die rechte Seitenleiste verweist auf das Foto auf dem Server.
-Jeder Link bleibt erhalten. Ein Foto, das an mehreren Orten oder mehrmals am
-selben geteilt wurde, zeigt sie alle in der rechten Seitenleiste, den
-neuesten zuerst.
+Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Mit
+einem Code auf den Fotos sendet jedes Teilen neue Kopien. Haben Sie ein Foto
+seit dem Teilen bearbeitet, wird die neue Fassung auf die alte gestapelt,
+und auf dem Server wird nichts gelöscht. Ein geteiltes Foto trägt ein „↑“,
+und die rechte Seitenleiste verweist auf das Foto auf dem Server. Jeder Link
+bleibt erhalten. Ein Foto, das an mehreren Orten oder mehrmals am selben
+geteilt wurde, zeigt sie alle in der rechten Seitenleiste, den neuesten
+zuerst.
 
 Grenzen: Videos werden nicht gesendet; Bildunterschrift, Sterne, Stichwörter
 und Namen, die Sie ändern, nachdem ein Foto gesendet wurde, werden nicht
@@ -1889,8 +1891,9 @@ Beschreibungen.
 
 Der Server erhält eine JPEG-Kopie jedes Fotos, verkleinert, wenn sie ihm zu
 groß ist. Die Kopie selbst sagt weder wo, wann, wer noch welche Kamera: Nur
-was Sie im Fenster sehen, wird gesendet. Einem älteren Server fehlen einige
-dieser Möglichkeiten: Sie sind grau. Ihre Dateien werden nicht geändert.
+was Sie im Fenster sehen, wird gesendet, und Ihr Name, wenn Sie es
+verlangen. Einem älteren Server fehlen einige dieser Möglichkeiten: Sie sind
+grau. Ihre Dateien werden nicht geändert.
 
 Jeder Server sagt, wie viele Fotos und Zeichen er pro Beitrag annimmt: Das
 Fenster sagt es Ihnen, bevor etwas gesendet wird. Ein Beitrag entsteht mit
@@ -1904,6 +1907,55 @@ neuesten zuerst.
 Grenzen: Videos werden nicht gesendet; rangée ändert oder löscht keinen
 Beitrag. Dies wurde bisher auf einem einzigen echten Pixelfed-Server
 ausprobiert.
+
+## Lizenz, Name und Codes auf geteilten Fotos
+
+Die Fotos, die Sie auf Immich und Pixelfed teilen, können sagen, wer sie
+aufgenommen hat, was andere damit tun dürfen und wo jede Kopie geteilt
+wurde. In den Einstellungen, unter Teilen, gibt es diese Möglichkeiten für
+jeden Ort. Alle sind anfangs ausgeschaltet. Das Fenster zum Teilen beginnt
+damit, lässt Sie sie für dieses Mal ändern und zeigt das Foto, wie es
+geteilt wird. Die Fotos Ihres Laufwerks werden nie gekennzeichnet.
+
+- **Lizenz**: alle Rechte vorbehalten, CC0 oder eine der sechs Lizenzen von
+  Creative Commons, mit Ihrem Namen. Sie steht in den gesendeten
+  JPEG-Dateien und auf Pixelfed auch am Ende des Textes. Websites entfernen
+  oft, was in Dateien steht. Für schon geteilte Kopien können Sie eine
+  Lizenz nicht zurücknehmen.
+- **Ihr Name auf dem Foto**: in kleinen Buchstaben, von selbst hell oder
+  dunkel, in der Ecke Ihrer Wahl.
+- **Ein Code auf dem Foto**: einige Zeichen, etwa `R7K2`, in derselben Ecke.
+  Jedes Foto erhält bei jedem Teilen einen neuen.
+- **Ein versteckter Code im Foto**: dasselbe, aber niemand sieht ihn. In den
+  meisten Kopien ist er noch da, auch wenn sie verkleinert, beschnitten oder
+  ein Bildschirmfoto sind.
+- **Maximale Größe**: die Höchstzahl der Pixel an der längeren Seite. Wählen
+  Sie aus der Liste oder **Anderes**, um Ihre Zahl einzugeben. Ein kleineres
+  Foto wird nie vergrößert.
+
+Mit einem Namen, einem Code oder einer kleineren Größe erhält Immich
+JPEG-Kopien statt Ihrer Dateien, ohne die Raw-Dateien. Mit einem Code wird
+ein erneut geteiltes Foto erneut gesendet, als neue Kopie.
+
+### Woher kommt diese Kopie?
+
+Sie finden eines Ihrer Fotos auf einer Website und fragen sich, woher es
+genommen wurde. Wählen Sie im Menü oben rechts **Woher kommt diese Kopie?**.
+
+- Auf dem Foto steht ein Code: Geben Sie ihn ein.
+- Es steht kein Code darauf: Speichern Sie das Foto oder ein Bildschirmfoto
+  davon und wählen Sie die Datei aus. rangée vergleicht es mit den Fotos,
+  die Sie geteilt haben, und sucht dann den versteckten Code. Alles
+  geschieht auf Ihrem Rechner.
+
+rangée zeigt, welches Foto es ist, wo Sie diese Kopie geteilt haben und
+wann. Der Code jeder Kopie steht auch in der rechten Seitenleiste, neben
+ihrem Link.
+
+Grenzen: Nur die Fotos, die vom benutzten Laufwerk geteilt wurden, werden
+durchsucht. Eine Kopie ohne Code wird erkannt, aber rangée kann nicht sagen,
+von welchem Teilen sie stammt. Ein sehr kleines Stück eines Fotos oder eine
+stark veränderte Kopie wird vielleicht nicht erkannt.
 
 ## Überprüfen, und der Zustand der Laufwerke
 
@@ -2130,7 +2182,9 @@ oder eine Karte zu zeichnen.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
-- **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
+- **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto;
+  die Lizenz, Ihr Name, die Codes und die maximale Größe der geteilten
+  Fotos.
 - **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
   wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
   von wie vielen Minuten.

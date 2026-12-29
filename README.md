@@ -169,7 +169,12 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   you agree to or not. Off at first: you choose what it sees.
 - Copies photos to the clipboard, as files or as a smaller JPEG, with or
   without its metadata.
-- Shares chosen photos on an Immich server, or in a post on Pixelfed.
+- Shares chosen photos on an Immich server, or in a post on Pixelfed, at the
+  size you choose.
+- Writes a licence, your name and a code on the shared copies, if you ask for
+  it. The code can be hidden in the photo, where no one sees it.
+- Tells where a copy of your photo found on a website comes from: which photo
+  it is, and where and when you shared that copy.
 - Keeps a second copy of the working drive, on another disk or a NAS, in
   sync when you ask. You say of each album whether it goes to each copy; an
   icon shows whether it is there.
@@ -216,9 +221,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **A licence and watermarks on shared photos**, wherever they are shared: the
-  licence, the name of the author, and a mark that identifies the photo,
-  visible or invisible.
 - **Sharing an album** by a link, through S3-compatible storage.
 - **What the online backup really cost**, month by month, as invoiced: only the
   storages rangée uses, asked first of OVH. Each provider has its own way to

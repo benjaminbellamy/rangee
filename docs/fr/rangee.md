@@ -29,6 +29,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Laisser entrer un assistant IA](#laisser-entrer-un-assistant-ia)
 - [Partager sur Immich](#partager-sur-immich)
 - [Partager sur Pixelfed](#partager-sur-pixelfed)
+- [Licence, nom et codes sur les photos partagées](#licence-nom-et-codes-sur-les-photos-partagées)
 - [Vérifier, et la santé des disques](#vérifier-et-la-santé-des-disques)
 - [Comment les photos sont rangées sur le
   disque](#comment-les-photos-sont-rangées-sur-le-disque)
@@ -1782,13 +1783,14 @@ la photo : la légende, les étoiles, les mots-clés et les noms des personnes.
 Les photos marquées pour la corbeille, ou qui y sont, ne sont jamais
 partagées.
 
-Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Si vous
-avez retouché une photo depuis son partage, la nouvelle version est empilée
-sur l’ancienne, et rien n’est supprimé sur le serveur. Une photo partagée
-porte un « ↑ », et le panneau de droite donne un lien vers elle sur le
-serveur. Chaque lien est gardé. Une photo partagée à plusieurs endroits, ou
-plusieurs fois au même, les montre tous dans le panneau de droite, le plus
-récent en premier.
+Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Avec un
+code sur les photos, chaque partage envoie de nouvelles copies. Si vous avez
+retouché une photo depuis son partage, la nouvelle version est empilée sur
+l’ancienne, et rien n’est supprimé sur le serveur. Une photo partagée porte
+un « ↑ », et le panneau de droite donne un lien vers elle sur le serveur.
+Chaque lien est gardé. Une photo partagée à plusieurs endroits, ou plusieurs
+fois au même, les montre tous dans le panneau de droite, le plus récent en
+premier.
 
 Limites : les vidéos ne sont pas envoyées ; la légende, les étoiles, les
 mots-clés et les noms que vous changez après l’envoi d’une photo ne sont pas
@@ -1854,9 +1856,9 @@ pourquoi. Vos photos gardent leurs légendes.
 
 Le serveur reçoit une copie JPEG de chaque photo, réduite quand elle est
 trop lourde pour lui. La copie elle-même ne dit ni où, ni quand, ni qui, ni
-quel appareil : seul ce que vous voyez dans la fenêtre est envoyé. Un
-serveur plus ancien n’a pas tous ces choix : ils sont grisés. Vos fichiers
-ne sont pas modifiés.
+quel appareil : seul ce que vous voyez dans la fenêtre est envoyé, et votre
+nom si vous le demandez. Un serveur plus ancien n’a pas tous ces choix : ils
+sont grisés. Vos fichiers ne sont pas modifiés.
 
 Chaque serveur dit combien de photos et de caractères il accepte par
 publication : la fenêtre vous le dit avant tout envoi. Une publication est
@@ -1870,6 +1872,56 @@ plus récent en premier.
 Limites : les vidéos ne sont pas envoyées ; rangée ne modifie ni ne supprime
 une publication. Cela n’a été essayé pour l’instant que sur un seul vrai
 serveur Pixelfed.
+
+## Licence, nom et codes sur les photos partagées
+
+Les photos que vous partagez sur Immich et Pixelfed peuvent dire qui les a
+prises, ce que les autres ont le droit d’en faire, et où chaque copie a été
+partagée. Les paramètres, sous Partage, ont ces choix pour chaque endroit.
+Tous sont désactivés au départ. La fenêtre de partage les reprend, vous
+laisse les changer pour cette fois, et montre la photo telle qu’elle sera
+partagée. Les photos de votre disque ne sont jamais marquées.
+
+- **Licence** : tous droits réservés, CC0, ou l’une des six licences
+  Creative Commons, avec votre nom. Elle est écrite dans les fichiers JPEG
+  envoyés et, sur Pixelfed, à la fin du texte aussi. Les sites retirent
+  souvent ce qui est écrit dans les fichiers. Vous ne pouvez pas retirer une
+  licence aux copies déjà partagées.
+- **Votre nom sur la photo** : en petites lettres, claires ou foncées
+  d’elles-mêmes, dans le coin que vous choisissez.
+- **Un code sur la photo** : quelques lettres, comme `R7K2`, dans le même
+  coin. Chaque photo en reçoit un nouveau à chaque partage.
+- **Un code caché dans la photo** : la même chose, mais personne ne le voit.
+  Il est encore là dans la plupart des copies réduites, coupées ou prises en
+  capture d’écran.
+- **Taille maximale** : le nombre maximal de pixels du plus grand côté.
+  Choisissez dans la liste, ou **Autre** pour taper le vôtre. Une photo plus
+  petite n’est jamais agrandie.
+
+Avec un nom, un code ou une taille réduite, Immich reçoit des copies JPEG à
+la place de vos fichiers, sans les fichiers bruts. Avec un code, une photo
+partagée à nouveau est envoyée à nouveau, comme une nouvelle copie.
+
+### D’où vient cette copie ?
+
+Vous trouvez une de vos photos sur un site et vous vous demandez d’où elle a
+été prise. Dans le menu en haut à droite, choisissez **D’où vient cette
+copie ?**.
+
+- Un code est écrit sur la photo : tapez-le.
+- Aucun code n’est écrit dessus : enregistrez la photo, ou une capture
+  d’écran, et choisissez le fichier. rangée la compare aux photos que vous
+  avez partagées, puis cherche le code caché. Tout se fait sur votre
+  ordinateur.
+
+rangée montre de quelle photo il s’agit, où vous avez partagé cette copie,
+et quand. Le code de chaque copie est aussi dans le panneau de droite, à
+côté de son lien.
+
+Limites : seules les photos partagées depuis le disque utilisé sont
+comparées. Une copie sans code est reconnue, mais rangée ne peut pas dire de
+quel partage elle vient. Un très petit morceau de photo, ou une copie très
+modifiée, peut ne pas être reconnu.
 
 ## Vérifier, et la santé des disques
 
@@ -2093,7 +2145,8 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
-- **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
+- **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed ; la
+  licence, votre nom, les codes et la taille maximale des photos partagées.
 - **Lieux** : le service de noms de lieux, avec un bouton qui remet le service
   habituel ; si les photos sans position en empruntent une, et dans quelle
   limite de minutes.

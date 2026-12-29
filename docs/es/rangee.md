@@ -27,6 +27,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Dejar entrar a un asistente de IA](#dejar-entrar-a-un-asistente-de-ia)
 - [Compartir en Immich](#compartir-en-immich)
 - [Compartir en Pixelfed](#compartir-en-pixelfed)
+- [Licencia, nombre y códigos en las fotos compartidas](#licencia-nombre-y-códigos-en-las-fotos-compartidas)
 - [Verificar, y la salud de las unidades](#verificar-y-la-salud-de-las-unidades)
 - [Cómo se guardan las fotos en la unidad](#cómo-se-guardan-las-fotos-en-la-unidad)
 - [La privacidad y la red](#la-privacidad-y-la-red)
@@ -1741,12 +1742,13 @@ de foto, las estrellas, las palabras clave y los nombres de las personas.
 Las fotos marcadas para la papelera, o que están en ella, nunca se
 comparten.
 
-Un archivo que el servidor ya tiene no se envía de nuevo. Si has editado una
-foto después de compartirla, la nueva versión se apila sobre la antigua, y
-no se borra nada en el servidor. Una foto compartida lleva un «↑», y el
-panel derecho enlaza con ella en el servidor. Se guardan todos los enlaces.
-Una foto compartida en varios sitios, o varias veces en el mismo, los
-muestra todos en el panel derecho, el más reciente primero.
+Un archivo que el servidor ya tiene no se envía de nuevo. Con un código en
+las fotos, cada vez que las compartes se envían copias nuevas. Si has
+editado una foto después de compartirla, la nueva versión se apila sobre la
+antigua, y no se borra nada en el servidor. Una foto compartida lleva un
+«↑», y el panel derecho enlaza con ella en el servidor. Se guardan todos los
+enlaces. Una foto compartida en varios sitios, o varias veces en el mismo,
+los muestra todos en el panel derecho, el más reciente primero.
 
 Límites: los vídeos no se envían; el pie de foto, las estrellas, las
 palabras clave y los nombres que cambias después de enviar una foto no se
@@ -1810,8 +1812,9 @@ qué. Tus fotos conservan sus descripciones.
 
 El servidor recibe una copia JPEG de cada foto, reducida cuando pesa
 demasiado para él. La copia no dice ni dónde, ni cuándo, ni quién, ni con
-qué cámara: solo se envía lo que ves en la ventana. A un servidor antiguo le
-faltan algunas de estas opciones: están en gris. Tus archivos no cambian.
+qué cámara: solo se envía lo que ves en la ventana, y tu nombre si lo pides.
+A un servidor antiguo le faltan algunas de estas opciones: están en gris.
+Tus archivos no cambian.
 
 Cada servidor dice cuántas fotos y caracteres acepta por publicación: la
 ventana te lo dice antes de enviar nada. Una publicación se hace con todas
@@ -1824,6 +1827,54 @@ el más reciente primero.
 
 Límites: los vídeos no se envían; rangée no cambia ni borra una publicación.
 Por ahora solo se ha probado en un servidor Pixelfed real.
+
+## Licencia, nombre y códigos en las fotos compartidas
+
+Las fotos que compartes en Immich y Pixelfed pueden decir quién las hizo,
+qué pueden hacer los demás con ellas y dónde se compartió cada copia. La
+configuración, en Compartir, tiene estas opciones para cada sitio. Todas
+están desactivadas al principio. La ventana para compartir empieza con
+ellas, te deja cambiarlas para esa vez y muestra la foto tal como se
+compartirá. Las fotos de tu unidad nunca se marcan.
+
+- **Licencia**: todos los derechos reservados, CC0 o una de las seis
+  licencias Creative Commons, con tu nombre. Se escribe en los archivos JPEG
+  que se envían y, en Pixelfed, también al final del texto. Los sitios web
+  suelen quitar lo que está escrito en los archivos. No puedes retirar una
+  licencia de las copias ya compartidas.
+- **Tu nombre en la foto**: en letras pequeñas, claras u oscuras por sí
+  solas, en la esquina que elijas.
+- **Un código en la foto**: unas letras, como `R7K2`, en la misma esquina.
+  Cada foto recibe uno nuevo cada vez que se comparte.
+- **Un código escondido en la foto**: lo mismo, pero nadie lo ve. Sigue ahí
+  en la mayoría de las copias reducidas, recortadas o tomadas como captura
+  de pantalla.
+- **Tamaño máximo**: el máximo de píxeles del lado más largo. Elige uno de
+  la lista, u **Otro** para escribir el tuyo. Una foto más pequeña nunca se
+  agranda.
+
+Con un nombre, un código o un tamaño menor, Immich recibe copias JPEG en
+lugar de tus archivos, sin los archivos raw. Con un código, una foto que se
+comparte otra vez se envía otra vez, como una copia nueva.
+
+### ¿De dónde viene esta copia?
+
+Encuentras una de tus fotos en un sitio web y te preguntas de dónde la
+tomaron. En el menú de arriba a la derecha, elige **¿De dónde viene esta
+copia?**.
+
+- Hay un código escrito en la foto: escríbelo.
+- No hay ningún código escrito: guarda la foto, o una captura de pantalla, y
+  elige el archivo. rangée la compara con las fotos que compartiste y luego
+  busca el código escondido. Todo se hace en tu equipo.
+
+rangée muestra qué foto es, dónde compartiste esa copia y cuándo. El código
+de cada copia también está en el panel derecho, junto a su enlace.
+
+Límites: solo se busca entre las fotos compartidas desde la unidad en uso.
+Una copia sin código se reconoce, pero rangée no puede decir de qué vez que
+la compartiste viene. Es posible que no se reconozca un trozo muy pequeño de
+una foto o una copia muy cambiada.
 
 ## Verificar, y la salud de las unidades
 
@@ -2046,7 +2097,9 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
-- **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed.
+- **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed;
+  la licencia, tu nombre, los códigos y el tamaño máximo de las fotos
+  compartidas.
 - **Lugares**: el servicio de nombres de lugares, con un botón que vuelve
   a poner el habitual; si las fotos sin posición toman una prestada, y
   dentro de cuántos minutos.

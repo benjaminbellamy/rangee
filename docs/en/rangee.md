@@ -27,6 +27,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Letting an AI assistant in](#letting-an-ai-assistant-in)
 - [Sharing on Immich](#sharing-on-immich)
 - [Sharing on Pixelfed](#sharing-on-pixelfed)
+- [Licence, name and codes on shared photos](#licence-name-and-codes-on-shared-photos)
 - [Verifying, and the health of drives](#verifying-and-the-health-of-drives)
 - [How photos are filed on the drive](#how-photos-are-filed-on-the-drive)
 - [Privacy and the network](#privacy-and-the-network)
@@ -1642,12 +1643,13 @@ the stars, the keywords and the names of the people.
 
 Photos marked for the trash, or in it, are never shared.
 
-A file the server holds already is not sent again. If you edited a photo
-since you shared it, the new version is stacked on top of the old one, and
-nothing is deleted on the server. A shared photo carries a "↑", and the
-right panel links to it on the server. Every link is kept. A photo shared in
-several places, or several times in the same one, shows them all in the
-right panel, the latest first.
+A file the server holds already is not sent again. With a code on the
+photos, each share sends new copies. If you edited a photo since you shared
+it, the new version is stacked on top of the old one, and nothing is deleted
+on the server. A shared photo carries a "↑", and the right panel links to it
+on the server. Every link is kept. A photo shared in several places, or
+several times in the same one, shows them all in the right panel, the latest
+first.
 
 Limits: videos are not sent; a caption, stars, keywords or names you change
 after a photo was sent are not sent again; a photo removed on one side is
@@ -1706,8 +1708,9 @@ window says why. Your photos keep their captions.
 
 The server gets a JPEG copy of each photo, made smaller when it is too heavy
 for it. The copy itself says nothing of where, when, who or which camera:
-only what you see in the window is sent. An older server lacks some of these
-choices: they are grey. Your files are not changed.
+only what you see in the window is sent, and your name if you ask for it. An
+older server lacks some of these choices: they are grey. Your files are not
+changed.
 
 Each server says how many photos and letters it takes in a post: the window
 tells you before anything is sent. A post is made with all its photos or not
@@ -1719,6 +1722,50 @@ one, shows them all in the right panel, the latest first.
 
 Limits: videos are not sent; rangée does not change or delete a post. This
 has been tried on one real Pixelfed server so far.
+
+## Licence, name and codes on shared photos
+
+The photos you share on Immich and Pixelfed can say who took them, what
+others may do with them, and where each copy was shared. The settings, under
+Sharing, have these choices for each place. All are off at first. The Share
+window starts with them, lets you change them for that time, and shows the
+photo as it will be shared. The photos of your drive are never marked.
+
+- **Licence**: all rights reserved, CC0, or one of the six Creative Commons
+  licences, with your name. It is written in the JPEG files that are sent
+  and, on Pixelfed, at the end of the text too. Websites often remove what
+  is written in files. You cannot take a licence back for the copies already
+  shared.
+- **Your name on the photo**: in small letters, light or dark by themselves,
+  in the corner you choose.
+- **A code on the photo**: a few letters, such as `R7K2`, in the same
+  corner. Each photo gets a new one each time it is shared.
+- **A hidden code in the photo**: the same, but no one sees it. It is still
+  there in most copies made smaller, cut, or taken as a screenshot.
+- **Largest size**: the most pixels of the longer side. Choose one of the
+  list, or **Other** to type yours. A smaller photo is never made larger.
+
+With a name, a code or a smaller size, Immich gets JPEG copies in place of
+your files, without the raw files. With a code, a photo shared again is sent
+again, as a new copy.
+
+### Where does this copy come from?
+
+You find one of your photos on a website and wonder where it was taken from.
+In the menu at the top right, choose **Where does this copy come from?**.
+
+- A code is written on the photo: type it.
+- No code is written on it: save the photo, or a screenshot of it, and
+  choose the file. rangée compares it with the photos you shared, then looks
+  for the hidden code. All of it is done on your computer.
+
+rangée shows which photo it is, where you shared that copy, and when. The
+code of each copy is also in the right panel, beside its link.
+
+Limits: only the photos shared from the drive in use are searched. A copy
+without a code is recognised, but rangée cannot tell which share it comes
+from. A very small piece of a photo, or a copy changed a lot, may not be
+recognised.
 
 ## Verifying, and the health of drives
 
@@ -1933,7 +1980,9 @@ place or draw a map.
   that rebuilds the index of the working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
-- **Sharing**: the address of Immich and its key; your Pixelfed account.
+- **Sharing**: the address of Immich and its key; your Pixelfed account;
+  their licence, your name, the codes and the largest size of the shared
+  photos.
 - **Places**: the place-name service, with a button that puts back the
   usual one; whether photos without a position borrow one, and within how
   many minutes.

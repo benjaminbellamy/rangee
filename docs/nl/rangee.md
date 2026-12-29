@@ -27,6 +27,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Een AI-assistent binnenlaten](#een-ai-assistent-binnenlaten)
 - [Delen op Immich](#delen-op-immich)
 - [Delen op Pixelfed](#delen-op-pixelfed)
+- [Licentie, naam en codes op gedeelde foto’s](#licentie-naam-en-codes-op-gedeelde-fotos)
 - [Verifiëren, en de gezondheid van schijven](#verifiëren-en-de-gezondheid-van-schijven)
 - [Hoe foto’s op de schijf worden opgeborgen](#hoe-fotos-op-de-schijf-worden-opgeborgen)
 - [Privacy en het netwerk](#privacy-en-het-netwerk)
@@ -1758,10 +1759,11 @@ sterren, de trefwoorden en de namen van de personen.
 Foto’s die voor de prullenbak zijn gemarkeerd, of erin liggen, worden nooit
 gedeeld.
 
-Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Hebt u een
-foto na het delen bewerkt, dan wordt de nieuwe versie op de oude gestapeld,
-en op de server wordt niets verwijderd. Een gedeelde foto draagt een "↑", en
-het rechterpaneel heeft een link naar de foto op de server. Elke link blijft
+Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Met een
+code op de foto’s stuurt elke keer delen nieuwe kopieën. Hebt u een foto na
+het delen bewerkt, dan wordt de nieuwe versie op de oude gestapeld, en op de
+server wordt niets verwijderd. Een gedeelde foto draagt een "↑", en het
+rechterpaneel heeft een link naar de foto op de server. Elke link blijft
 bewaard. Een foto die op meerdere plaatsen is gedeeld, of meerdere keren op
 dezelfde, toont ze allemaal in het rechterpaneel, de nieuwste eerst.
 
@@ -1825,8 +1827,9 @@ en zegt het venster waarom. Uw foto’s houden hun bijschriften.
 
 De server krijgt een JPEG-kopie van elke foto, verkleind als ze te zwaar
 voor hem is. De kopie zelf zegt niet waar, wanneer, wie of welke camera:
-alleen wat u in het venster ziet wordt verstuurd. Een oudere server mist
-sommige van deze keuzes: ze zijn grijs. Uw bestanden veranderen niet.
+alleen wat u in het venster ziet wordt verstuurd, en uw naam als u daarom
+vraagt. Een oudere server mist sommige van deze keuzes: ze zijn grijs. Uw
+bestanden veranderen niet.
 
 Elke server zegt hoeveel foto’s en tekens hij per bericht aanneemt: het
 venster zegt het u voordat er iets wordt verstuurd. Een bericht wordt met al
@@ -1839,6 +1842,53 @@ rechterpaneel, de nieuwste eerst.
 
 Grenzen: video’s worden niet verstuurd; rangée verandert of verwijdert geen
 bericht. Dit is tot nu toe op één echte Pixelfed-server geprobeerd.
+
+## Licentie, naam en codes op gedeelde foto’s
+
+De foto’s die u op Immich en Pixelfed deelt, kunnen zeggen wie ze heeft
+gemaakt, wat anderen ermee mogen doen en waar elke kopie is gedeeld. De
+instellingen, onder Delen, hebben deze keuzes voor elke plaats. In het begin
+staan ze allemaal uit. Het venster om te delen begint ermee, laat u ze voor
+die keer veranderen en toont de foto zoals ze gedeeld wordt. De foto’s van
+uw schijf worden nooit gemerkt.
+
+- **Licentie**: alle rechten voorbehouden, CC0 of een van de zes licenties
+  van Creative Commons, met uw naam. Ze staat in de JPEG-bestanden die
+  verstuurd worden en, op Pixelfed, ook aan het einde van de tekst. Websites
+  halen vaak weg wat in bestanden staat. Voor kopieën die al gedeeld zijn,
+  kunt u een licentie niet intrekken.
+- **Uw naam op de foto**: in kleine letters, vanzelf licht of donker, in de
+  hoek die u kiest.
+- **Een code op de foto**: enkele letters, zoals `R7K2`, in dezelfde hoek.
+  Elke foto krijgt een nieuwe, elke keer dat ze gedeeld wordt.
+- **Een verborgen code in de foto**: hetzelfde, maar niemand ziet hem. Hij
+  zit nog in de meeste kopieën die verkleind of bijgesneden zijn of een
+  schermafdruk zijn.
+- **Maximale grootte**: het grootste aantal pixels van de langste zijde.
+  Kies uit de lijst, of **Overig** om uw eigen aantal te typen. Een kleinere
+  foto wordt nooit vergroot.
+
+Met een naam, een code of een kleinere grootte krijgt Immich JPEG-kopieën in
+plaats van uw bestanden, zonder de raw-bestanden. Met een code wordt een
+foto die u opnieuw deelt opnieuw verstuurd, als nieuwe kopie.
+
+### Waar komt deze kopie vandaan?
+
+U vindt een van uw foto’s op een website en vraagt u af waar die vandaan is
+gehaald. Kies in het menu rechtsboven **Waar komt deze kopie vandaan?**.
+
+- Er staat een code op de foto: typ die.
+- Er staat geen code op: bewaar de foto, of een schermafdruk ervan, en kies
+  het bestand. rangée vergelijkt die met de foto’s die u gedeeld hebt en
+  zoekt daarna de verborgen code. Alles gebeurt op uw computer.
+
+rangée toont welke foto het is, waar u die kopie hebt gedeeld en wanneer. De
+code van elke kopie staat ook in het rechterpaneel, naast de link.
+
+Grenzen: er wordt alleen gezocht tussen de foto’s die vanaf de gebruikte
+schijf zijn gedeeld. Een kopie zonder code wordt herkend, maar rangée kan
+niet zeggen van welke keer delen ze komt. Een heel klein stuk van een foto,
+of een sterk veranderde kopie, wordt misschien niet herkend.
 
 ## Verifiëren, en de gezondheid van schijven
 
@@ -2065,7 +2115,9 @@ tekenen.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
-- **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
+- **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account;
+  de licentie, uw naam, de codes en de maximale grootte van de gedeelde
+  foto’s.
 - **Plaatsen**: de plaatsnamendienst, met een knop die de gebruikelijke
   terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel
   minuten.

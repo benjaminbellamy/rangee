@@ -239,7 +239,7 @@ fn photos_wait_for_a_model_until_one_was_asked_or_nothing_is_left_to_fill() {
         )
         .unwrap();
     assert_eq!(
-        photos_to_describe(&album, None).unwrap(),
+        photos_to_describe(&album, None, true).unwrap(),
         ["DSCF0001", "DSCF0002"]
     );
 
@@ -253,17 +253,78 @@ fn photos_wait_for_a_model_until_one_was_asked_or_nothing_is_left_to_fill() {
         &mut |_| {},
     )
     .unwrap();
-    assert_eq!(photos_to_describe(&album, None).unwrap(), ["DSCF0002"]);
+    assert_eq!(
+        photos_to_describe(&album, None, true).unwrap(),
+        ["DSCF0002"]
+    );
     // Asked for by name, it is described again; the one all typed is not.
     assert_eq!(
-        photos_to_describe(&album, Some(&stems(&["dscf0001", "DSCF0003"]))).unwrap(),
+        photos_to_describe(&album, Some(&stems(&["dscf0001", "DSCF0003"])), true).unwrap(),
         ["DSCF0001"]
     );
     // Asked for what is missing only, it is left alone.
     assert_eq!(
-        photos_never_described(&album, &stems(&["dscf0001", "dscf0002", "DSCF0003"])).unwrap(),
+        photos_never_described(&album, &stems(&["dscf0001", "dscf0002", "DSCF0003"]), true)
+            .unwrap(),
         ["DSCF0002"]
     );
+}
+
+#[test]
+fn a_model_asked_for_keywords_only_writes_no_caption_until_it_may() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_library, album) = album_of_three(dir.path());
+    let run = |describer: &Describer| {
+        let waiting = photos_to_describe(&album, None, describer.writes_captions()).unwrap();
+        describe_photos(
+            &album,
+            &waiting,
+            describer,
+            &AtomicBool::new(false),
+            &mut |_| {},
+        )
+        .unwrap();
+        waiting.len()
+    };
+    let said = || {
+        read_sidecar(&album.join(sidecar_name("DSCF0001")))
+            .unwrap()
+            .unwrap_or_default()
+    };
+
+    let (address, asked) = stand_in(r#"{"keywords_in_English": ["Table"]}"#);
+    let sparing = Describer::new(&address, "seer:1", "French").keywords_only();
+    assert_eq!(run(&sparing), 3);
+    assert_eq!(said().keywords, ["table"]);
+    assert_eq!(said().caption, "");
+    let question = asked.lock().unwrap()[0].1.clone();
+    assert!(!question["prompt"].as_str().unwrap().contains("caption"));
+    assert_eq!(
+        question["format"]["required"],
+        json!(["keywords_in_English"])
+    );
+    // Nothing more to ask, as long as captions are not wanted.
+    assert_eq!(run(&sparing), 0);
+
+    // Captions wanted after all: the same photos wait again, once.
+    let (address, _) = stand_in(SAYS);
+    let writing = Describer::new(&address, "seer:1", "French");
+    assert_eq!(run(&writing), 3);
+    assert_eq!(said().caption, "Two women at a table.");
+    assert_eq!(run(&writing), 0);
+
+    // Keywords asked for again leave the caption, still the model's.
+    describe_photos(
+        &album,
+        &stems(&["DSCF0001"]),
+        &sparing,
+        &AtomicBool::new(false),
+        &mut |_| {},
+    )
+    .unwrap();
+    assert_eq!(said().caption, "Two women at a table.");
+    erase_described(&album, None).unwrap();
+    assert_eq!(said().caption, "");
 }
 
 #[test]
@@ -282,7 +343,7 @@ fn an_answer_that_is_not_as_asked_is_told_and_changes_nothing() {
     assert_eq!(not_described.len(), 1);
     assert_eq!(not_described[0].name, "DSCF0001");
     assert!(!album.join(sidecar_name("DSCF0001")).exists());
-    assert_eq!(photos_to_describe(&album, None).unwrap().len(), 3);
+    assert_eq!(photos_to_describe(&album, None, true).unwrap().len(), 3);
 }
 
 #[test]
@@ -319,7 +380,7 @@ fn describing_fails_when_nothing_answers_and_stops_when_asked() {
     )
     .unwrap();
     assert_eq!(asked.lock().unwrap().len(), 1);
-    assert_eq!(photos_to_describe(&album, None).unwrap().len(), 2);
+    assert_eq!(photos_to_describe(&album, None, true).unwrap().len(), 2);
 }
 
 #[test]
@@ -481,7 +542,7 @@ fn erasing_takes_away_what_the_model_wrote_and_keeps_what_was_typed() {
             .unwrap()
             .is_empty()
     );
-    assert_eq!(photos_to_describe(&album, None).unwrap(), all);
+    assert_eq!(photos_to_describe(&album, None, true).unwrap(), all);
 }
 
 #[test]

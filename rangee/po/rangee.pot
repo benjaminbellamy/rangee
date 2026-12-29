@@ -2648,6 +2648,9 @@ msgstr ""
 msgid "Off, because the LLM is disabled."
 msgstr ""
 
+msgid "Off, because the LLM may not write texts."
+msgstr ""
+
 msgid "Change it in the AI settings"
 msgstr ""
 
@@ -3743,13 +3746,19 @@ msgstr ""
 msgid "What AI may do"
 msgstr ""
 
-msgid "AI does two things in rangée. You choose which ones it may do."
+msgid "AI does three things in rangée. You choose which ones it may do."
 msgstr ""
 
 msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
 msgstr ""
 
-msgid "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, sorts the keywords you typed, and can write a line about your memories. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install."
+msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, and understands the sentences you type in the address bar."
+msgstr ""
+
+msgid "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install."
+msgstr ""
+
+msgid "In all four cases, the AI runs on this computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
 msgstr ""
 
 msgid "Disable all AI"
@@ -3764,16 +3773,19 @@ msgstr ""
 msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
 msgstr ""
 
-msgid "Enable AI and LLM"
+msgid "Enable LLM, but not to write texts"
 msgstr ""
 
-msgid "AI recognises faces and writes texts. Ollama must be installed."
+msgid "AI recognises faces. The LLM finds and sorts keywords, and understands what you type in the address bar. You write captions, titles and posts yourself. Ollama must be installed."
 msgstr ""
 
-msgid "Sharpness, light, the automatic rating and look-alikes work in all three cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay."
+msgid "Enable LLM for everything"
 msgstr ""
 
-msgid "Everything runs on this computer, and no photo leaves it, unless you type the address of another computer under Ollama."
+msgid "The same, and the LLM also writes texts: captions, titles, posts and the lines of memories. Ollama must be installed."
+msgstr ""
+
+msgid "Sharpness, light, the automatic rating and look-alikes work in all four cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay."
 msgstr ""
 
 msgid "Ollama"

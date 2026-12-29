@@ -1167,37 +1167,45 @@ tiene Ollama y que pueden mirar una imagen.
 
 ### Elegir qué hace la IA
 
-La IA hace dos cosas en rangée. Tú eliges cuáles.
+La IA hace tres cosas en rangée. Tú eliges cuáles.
 
 - **Reconocer las caras**: encuentra las caras en tus fotos, agrupa las
   fotos de una misma persona, y ve las sonrisas y los ojos abiertos. Forma
   parte de rangée: no hay nada que instalar.
-- **Escribir textos**: mira una foto y escribe su pie de foto y sus palabras
-  clave. También escribe y traduce el texto de tus publicaciones, ordena las
-  palabras clave que has escrito tú y puede escribir una línea sobre tus
-  recuerdos. Una IA que escribe se llama LLM. Funciona en Ollama, un
-  programa aparte que instalas tú.
+- **Comprender**: mira una foto y encuentra sus palabras clave, ordena las
+  palabras clave que has escrito tú, y comprende las frases que escribes en
+  la barra de direcciones.
+- **Escribir textos**: escribe pies de foto, títulos y el texto de tus
+  publicaciones, los traduce, y puede escribir una línea sobre tus
+  recuerdos. Una IA que comprende y escribe se llama LLM. Funciona en
+  Ollama, un programa aparte que instalas tú.
 
-La configuración, en IA, ofrece tres opciones:
+La configuración, en IA, ofrece cuatro opciones:
 
 - **Desactivar toda la IA**: la IA no reconoce las caras y no escribe nada.
   Escribes tú los pies de foto, las palabras clave y las publicaciones.
 - **Desactivar los LLM**: la IA reconoce las caras, pero no escribe nada.
   Escribes tú los pies de foto, las palabras clave y las publicaciones. No
   se usa Ollama.
-- **Activar la IA y los LLM**: la IA reconoce las caras y escribe textos.
-  Ollama tiene que estar instalado.
+- **Activar los LLM, pero no para escribir textos**: La IA reconoce las
+  caras. El LLM encuentra y ordena las palabras clave, y comprende lo que
+  escribes en la barra de direcciones. Escribes tú los pies de foto, los
+  títulos y las publicaciones. Ollama tiene que estar instalado.
+- **Activar los LLM para todo**: Lo mismo, y el LLM también escribe textos:
+  pies de foto, títulos, publicaciones y las líneas de los recuerdos. Ollama
+  tiene que estar instalado.
 
 La nitidez, la luz, la puntuación automática y las fotos parecidas funcionan
-en los tres casos: se calculan, sin IA. Desactivar la IA no borra nada: los
-nombres, los pies de foto y las palabras clave se quedan.
+en los cuatro casos: se calculan, sin IA. Desactivar la IA no borra nada:
+los nombres, los pies de foto y las palabras clave se quedan.
 
 Lo que necesita la IA que has desactivado se apaga también. Un texto pequeño
 debajo dice por qué, con un enlace a esta opción. Cuando vuelves a activar
 la IA, todo queda como lo tenías, y los álbumes que esperaban continúan.
 
-Todo funciona en este equipo, y ninguna foto sale de él, salvo si escribes
-la dirección de otro equipo en Ollama.
+En los cuatro casos, la IA funciona solo en este equipo. Ninguna foto ni
+ningún texto se envía a una IA en línea. Solo tú puedes cambiarlo,
+escribiendo la dirección de otro equipo en Ollama.
 
 Se usan dos modelos de Ollama: uno mira las fotos (al principio
 `qwen3-vl:4b-instruct`) y otro escribe los textos (al principio

@@ -233,9 +233,11 @@ pub fn filling(
     };
     let wrote = Described {
         model: model.to_string(),
-        caption: match caption {
-            true => proposal.caption.clone(),
-            false => String::new(),
+        caption: match (caption, before) {
+            (true, _) => proposal.caption.clone(),
+            // Not asked for one this time: the one there is still a model's.
+            (false, Some(before)) if before.wrote_caption_of(said) => before.caption.clone(),
+            (false, _) => String::new(),
         },
         keywords: change.add_keywords.clone(),
     };
@@ -335,6 +337,7 @@ pub struct Describer {
     model: String,
     language: String,
     alike_limit: Option<u32>,
+    captions: bool,
 }
 
 impl Describer {
@@ -350,6 +353,7 @@ impl Describer {
             model: model.to_string(),
             language: language.to_string(),
             alike_limit: None,
+            captions: true,
         }
     }
 
@@ -362,23 +366,50 @@ impl Describer {
         self
     }
 
+    /// Has the model write keywords, and no caption.
+    pub fn keywords_only(mut self) -> Describer {
+        self.captions = false;
+        self
+    }
+
+    /// Whether it writes captions, and not only keywords.
+    pub fn writes_captions(&self) -> bool {
+        self.captions
+    }
+
     pub fn model(&self) -> &str {
         &self.model
     }
 
     /// What the model says of a picture, sent as a JPEG.
     fn describe(&self, jpeg: &[u8]) -> Result<std::result::Result<Proposal, String>> {
-        let caption_field = format!("{CAPTION_FIELD}{}", self.language);
-        let prompt = format!(
+        let mut prompt =
             "Describe this photograph for a photo library. Give 8 to 12 keywords in English from \
              the Open Images taxonomy, the surest first, in the singular: the exact sport or \
              activity, the kind of event or place, the kinds of people, the objects and clothes \
              that are clearly visible, and the kind of photograph, such as portrait or close-up. \
-             One noun each, without its colour or material. No brands. Then give a caption in {}: \
-             one factual sentence that says what is visible, starting with a capital letter, with \
-             no guess about who the people are and no opinion.",
-            self.language
-        );
+             One noun each, without its colour or material. No brands."
+                .to_string();
+        let mut fields = json!({
+            KEYWORDS_FIELD: {
+                "type": "array",
+                "items": { "type": "string", "maxLength": LONGEST_KEYWORD },
+                "maxItems": MOST_KEYWORDS
+            }
+        });
+        let mut required = vec![KEYWORDS_FIELD.to_string()];
+        if self.captions {
+            prompt.push_str(&format!(
+                " Then give a caption in {}: one factual sentence that says what is visible, \
+                 starting with a capital letter, with no guess about who the people are and no \
+                 opinion.",
+                self.language
+            ));
+            let caption_field = format!("{CAPTION_FIELD}{}", self.language);
+            fields[caption_field.as_str()] =
+                json!({ "type": "string", "maxLength": LONGEST_CAPTION });
+            required.push(caption_field);
+        }
         let answer = self.ask(json!({
             "prompt": prompt,
             "images": [base64::engine::general_purpose::STANDARD.encode(jpeg)],
@@ -390,15 +421,8 @@ impl Describer {
             },
             "format": {
                 "type": "object",
-                "properties": {
-                    KEYWORDS_FIELD: {
-                        "type": "array",
-                        "items": { "type": "string", "maxLength": LONGEST_KEYWORD },
-                        "maxItems": MOST_KEYWORDS
-                    },
-                    caption_field.as_str(): { "type": "string", "maxLength": LONGEST_CAPTION }
-                },
-                "required": [KEYWORDS_FIELD, caption_field]
+                "properties": fields,
+                "required": required
             }
         }))?;
         Ok(proposal_in(&answer))
@@ -705,7 +729,7 @@ impl Describer {
     }
 
     /// Asks the model something, and waits for its whole answer.
-    fn ask(&self, mut question: Value) -> Result<Value> {
+    pub(crate) fn ask(&self, mut question: Value) -> Result<Value> {
         question["model"] = json!(self.model);
         question["stream"] = json!(false);
         // A model that can think first would take its answer's room.
@@ -731,7 +755,7 @@ fn names_asked(most: usize) -> Value {
 }
 
 /// What the model answered, itself JSON.
-fn answer_in(answer: &Value) -> std::result::Result<Value, String> {
+pub(crate) fn answer_in(answer: &Value) -> std::result::Result<Value, String> {
     serde_json::from_str(answer["response"].as_str().unwrap_or_default())
         .map_err(|error| format!("the model did not answer as asked: {error}"))
 }
@@ -828,8 +852,13 @@ pub struct NotDescribed {
 /// The photos of an album a model may write something of: among `stems`
 /// when given, those with a field open to a model (see
 /// [`open_to_a_model`]); otherwise those no model was asked about yet and
-/// that lack a caption or keywords.
-pub fn photos_to_describe(album_dir: &Path, stems: Option<&[String]>) -> Result<Vec<String>> {
+/// that lack a caption or keywords, with those a model was asked for
+/// keywords only. Without `captions`, a caption is no reason to ask.
+pub fn photos_to_describe(
+    album_dir: &Path,
+    stems: Option<&[String]>,
+    captions: bool,
+) -> Result<Vec<String>> {
     let folder = FolderDb::open_or_create(album_dir)?;
     let described = folder.described()?;
     let mut waiting = Vec::new();
@@ -845,11 +874,15 @@ pub fn photos_to_describe(album_dir: &Path, stems: Option<&[String]>) -> Result<
             .iter()
             .find(|(described, _)| *described == stem)
             .map(|(_, before)| before);
-        if stems.is_none() && before.is_some() {
+        let said = folder.annotations_of(&stem)?;
+        let only_keywords = before.is_some_and(|before| {
+            before.caption.is_empty() && !before.keywords.is_empty() && said.caption.is_empty()
+        });
+        if stems.is_none() && before.is_some() && !(captions && only_keywords) {
             continue;
         }
-        let (caption, keywords) = open_to_a_model(&folder.annotations_of(&stem)?, before);
-        if caption || keywords {
+        let (caption, keywords) = open_to_a_model(&said, before);
+        if (captions && caption) || keywords {
             waiting.push(stem);
         }
     }
@@ -857,9 +890,13 @@ pub fn photos_to_describe(album_dir: &Path, stems: Option<&[String]>) -> Result<
 }
 
 /// Those of `stems` that no model was asked about yet and that lack a
-/// caption or keywords.
-pub fn photos_never_described(album_dir: &Path, stems: &[String]) -> Result<Vec<String>> {
-    let mut waiting = photos_to_describe(album_dir, None)?;
+/// caption or keywords, as [`photos_to_describe`] tells them.
+pub fn photos_never_described(
+    album_dir: &Path,
+    stems: &[String],
+    captions: bool,
+) -> Result<Vec<String>> {
+    let mut waiting = photos_to_describe(album_dir, None, captions)?;
     waiting.retain(|stem| stems.iter().any(|named| named.eq_ignore_ascii_case(stem)));
     Ok(waiting)
 }

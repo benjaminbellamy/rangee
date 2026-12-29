@@ -1195,37 +1195,45 @@ modèles que détient Ollama et qui peuvent regarder une image.
 
 ### Choisir ce que fait l’IA
 
-L’IA fait deux choses dans rangée. Vous choisissez lesquelles.
+L’IA fait trois choses dans rangée. Vous choisissez lesquelles.
 
 - **Reconnaître les visages** : elle trouve les visages dans vos photos,
   regroupe les photos d’une même personne, et voit les sourires et les yeux
   ouverts. Cela fait partie de rangée : il n’y a rien à installer.
-- **Écrire des textes** : elle regarde une photo et écrit sa légende et ses
-  mots-clés. Elle écrit et traduit aussi le texte de vos publications, range
-  les mots-clés que vous avez tapés, et peut écrire une ligne sur vos
-  souvenirs. Une IA qui écrit s’appelle un LLM. Elle tourne dans Ollama, un
+- **Comprendre** : elle regarde une photo et trouve ses mots-clés, range les
+  mots-clés que vous avez tapés, et comprend les phrases que vous tapez dans
+  la barre d’adresse.
+- **Écrire des textes** : elle écrit des légendes, des titres et le texte de
+  vos publications, les traduit, et peut écrire une ligne sur vos souvenirs.
+  Une IA qui comprend et écrit s’appelle un LLM. Elle tourne dans Ollama, un
   programme à part que vous installez.
 
-Les paramètres, sous IA, offrent trois choix :
+Les paramètres, sous IA, offrent quatre choix :
 
 - **Désactiver toute IA** : l’IA ne reconnaît pas les visages et n’écrit
   rien. Vous écrivez vous-même légendes, mots-clés et publications.
 - **Désactiver les LLM** : l’IA reconnaît les visages, mais n’écrit rien.
   Vous écrivez vous-même légendes, mots-clés et publications. Ollama ne sert
   pas.
-- **Activer l’IA et les LLM** : l’IA reconnaît les visages et écrit des
-  textes. Ollama doit être installé.
+- **Activer les LLM, mais pas pour écrire des textes** : L’IA reconnaît les
+  visages. Le LLM trouve et range les mots-clés, et comprend ce que vous
+  tapez dans la barre d’adresse. Vous écrivez vous-même légendes, titres et
+  publications. Ollama doit être installé.
+- **Activer les LLM pour tout** : La même chose, et le LLM écrit aussi des
+  textes : légendes, titres, publications et lignes des souvenirs. Ollama
+  doit être installé.
 
 La netteté, la lumière, la note automatique et les photos semblables
-marchent dans les trois cas : elles sont calculées, sans IA. Désactiver l’IA
-n’efface rien : les noms, les légendes et les mots-clés restent.
+marchent dans les quatre cas : elles sont calculées, sans IA. Désactiver
+l’IA n’efface rien : les noms, les légendes et les mots-clés restent.
 
 Ce qui a besoin de l’IA que vous avez désactivée s’arrête aussi. Un petit
 texte en dessous dit pourquoi, avec un lien vers ce choix. Quand vous
 réactivez l’IA, tout revient comme vous l’aviez réglé, et les albums qui
 attendaient continuent.
 
-Tout tourne sur cet ordinateur, et aucune photo n’en sort, sauf si vous
+Dans les quatre cas, l’IA tourne sur cet ordinateur seulement. Aucune photo
+et aucun texte n’est envoyé à une IA en ligne. Cela ne change que si vous
 tapez l’adresse d’un autre ordinateur sous Ollama.
 
 Deux modèles d’Ollama servent : l’un regarde les photos

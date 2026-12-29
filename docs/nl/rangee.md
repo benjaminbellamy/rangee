@@ -1183,37 +1183,45 @@ modellen van Ollama die een afbeelding kunnen bekijken.
 
 ### Kiezen wat AI doet
 
-AI doet twee dingen in rangée. U kiest welke.
+AI doet drie dingen in rangée. U kiest welke.
 
 - **Gezichten herkennen**: ze vindt de gezichten in uw foto’s, groepeert de
   foto’s van dezelfde persoon, en ziet een glimlach en open ogen. Dit hoort
   bij rangée: er is niets te installeren.
-- **Teksten schrijven**: ze bekijkt een foto en schrijft het bijschrift en
-  de trefwoorden. Ze schrijft en vertaalt ook de tekst van uw berichten,
-  sorteert de trefwoorden die u hebt getypt en kan een regel over uw
-  terugblikken schrijven. Een AI die schrijft heet een LLM. Ze draait in
-  Ollama, een apart programma dat u installeert.
+- **Begrijpen**: ze bekijkt een foto en vindt de trefwoorden, sorteert de
+  trefwoorden die u hebt getypt, en begrijpt de zinnen die u in de adresbalk
+  typt.
+- **Teksten schrijven**: ze schrijft bijschriften, titels en de tekst van uw
+  berichten, vertaalt ze, en kan een regel over uw terugblikken schrijven.
+  Een AI die begrijpt en schrijft heet een LLM. Ze draait in Ollama, een
+  apart programma dat u installeert.
 
-De instellingen bieden onder AI drie keuzes:
+De instellingen bieden onder AI vier keuzes:
 
 - **Alle AI uitschakelen**: AI herkent geen gezichten en schrijft niets. U
   schrijft bijschriften, trefwoorden en berichten zelf.
 - **LLM uitschakelen**: AI herkent gezichten, maar schrijft niets. U
   schrijft bijschriften, trefwoorden en berichten zelf. Ollama wordt niet
   gebruikt.
-- **AI en LLM inschakelen**: AI herkent gezichten en schrijft teksten.
+- **LLM inschakelen, maar niet om teksten te schrijven**: AI herkent
+  gezichten. Het LLM vindt en sorteert trefwoorden, en begrijpt wat u in de
+  adresbalk typt. U schrijft bijschriften, titels en berichten zelf. Ollama
+  moet geïnstalleerd zijn.
+- **LLM voor alles inschakelen**: Hetzelfde, en het LLM schrijft ook
+  teksten: bijschriften, titels, berichten en de regels van de terugblikken.
   Ollama moet geïnstalleerd zijn.
 
 Scherpte, licht, de automatische waardering en gelijkende foto’s werken in
-alle drie de gevallen: ze worden berekend, zonder AI. AI uitschakelen wist
+alle vier de gevallen: ze worden berekend, zonder AI. AI uitschakelen wist
 niets: namen, bijschriften en trefwoorden blijven.
 
 Wat de uitgeschakelde AI nodig heeft, gaat ook uit. Een kleine tekst eronder
 zegt waarom, met een link naar deze keuze. Schakelt u de AI weer in, dan is
 alles weer zoals u het had ingesteld, en gaan de wachtende albums verder.
 
-Alles draait op deze computer, en geen foto verlaat die, tenzij u onder
-Ollama het adres van een andere computer typt.
+In alle vier de gevallen draait de AI alleen op deze computer. Geen foto en
+geen tekst wordt naar een AI op internet gestuurd. Alleen u kunt dat
+veranderen, door onder Ollama het adres van een andere computer te typen.
 
 Er worden twee modellen van Ollama gebruikt: een dat foto’s bekijkt (eerst
 `qwen3-vl:4b-instruct`) en een dat teksten schrijft (eerst `qwen3.5:4b`). Is

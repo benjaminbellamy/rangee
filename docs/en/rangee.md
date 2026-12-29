@@ -1092,27 +1092,33 @@ picture.
 
 ### Choosing what AI does
 
-AI does two things in rangée. You choose which ones it may do.
+AI does three things in rangée. You choose which ones it may do.
 
 - **Recognising faces**: it finds the faces in your photos, groups the
   photos of the same person, and sees smiles and open eyes. This is part of
   rangée: there is nothing to install.
-- **Writing texts**: it looks at a photo and writes its caption and
-  keywords. It also writes and translates the text of your posts, sorts the
-  keywords you typed, and can write a line about your memories. An AI that
-  writes is called an LLM. It runs in Ollama, a separate program that you
-  install.
+- **Understanding**: it looks at a photo and finds its keywords, sorts the
+  keywords you typed, and understands the sentences you type in the address
+  bar.
+- **Writing texts**: it writes captions, titles and the text of your posts,
+  translates them, and can write a line about your memories. An AI that
+  understands and writes is called an LLM. It runs in Ollama, a separate
+  program that you install.
 
-The settings, under AI, offer three choices:
+The settings, under AI, offer four choices:
 
 - **Disable all AI**: AI recognises no faces and writes nothing. You write
   captions, keywords and posts yourself.
 - **Disable LLM**: AI recognises faces, but writes nothing. You write
   captions, keywords and posts yourself. Ollama is not used.
-- **Enable AI and LLM**: AI recognises faces and writes texts. Ollama must
-  be installed.
+- **Enable LLM, but not to write texts**: AI recognises faces. The LLM finds
+  and sorts keywords, and understands what you type in the address bar. You
+  write captions, titles and posts yourself. Ollama must be installed.
+- **Enable LLM for everything**: The same, and the LLM also writes texts:
+  captions, titles, posts and the lines of memories. Ollama must be
+  installed.
 
-Sharpness, light, the automatic rating and look-alikes work in all three
+Sharpness, light, the automatic rating and look-alikes work in all four
 cases: they are calculated, without AI. Turning AI off erases nothing:
 names, captions and keywords stay.
 
@@ -1121,8 +1127,9 @@ says why, with a link to this choice. When you turn the AI on again,
 everything is back as you had set it, and the albums that were waiting go
 on.
 
-Everything runs on this computer, and no photo leaves it, unless you type
-the address of another computer under Ollama.
+In all four cases, the AI runs on this computer only. No photo and no text
+is sent to an AI online. Only you can change that, by typing the address of
+another computer under Ollama.
 
 Two models of Ollama are used: one that looks at photos
 (`qwen3-vl:4b-instruct` at first) and one that writes texts (`qwen3.5:4b` at

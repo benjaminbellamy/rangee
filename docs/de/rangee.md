@@ -1211,30 +1211,36 @@ Modelle auf, die Ollama bereithält und die ein Bild ansehen können.
 
 ### Wählen, was KI tut
 
-KI tut in rangée zwei Dinge. Sie wählen, welche sie tun darf.
+KI tut in rangée drei Dinge. Sie wählen, welche sie tun darf.
 
 - **Gesichter erkennen**: Sie findet die Gesichter in Ihren Fotos, fasst die
   Fotos derselben Person zusammen und erkennt Lächeln und offene Augen. Das
   ist Teil von rangée: Es ist nichts zu installieren.
-- **Texte schreiben**: Sie sieht ein Foto an und schreibt seine
-  Bildunterschrift und seine Stichwörter. Sie schreibt und übersetzt auch
-  den Text Ihrer Beiträge, ordnet die Stichwörter, die Sie eingegeben haben,
-  und kann eine Zeile zu Ihren Rückblicken schreiben. Eine KI, die schreibt,
-  heißt LLM. Sie läuft in Ollama, einem eigenen Programm, das Sie
-  installieren.
+- **Verstehen**: Sie sieht ein Foto an und findet seine Stichwörter, ordnet
+  die Stichwörter, die Sie eingegeben haben, und versteht die Sätze, die Sie
+  in die Adressleiste eingeben.
+- **Texte schreiben**: Sie schreibt Bildunterschriften, Titel und den Text
+  Ihrer Beiträge, übersetzt sie, und kann eine Zeile zu Ihren Rückblicken
+  schreiben. Eine KI, die versteht und schreibt, heißt LLM. Sie läuft in
+  Ollama, einem eigenen Programm, das Sie installieren.
 
-Die Einstellungen bieten unter KI drei Möglichkeiten:
+Die Einstellungen bieten unter KI vier Möglichkeiten:
 
 - **Alle KI ausschalten**: KI erkennt keine Gesichter und schreibt nichts.
   Sie schreiben Bildunterschriften, Stichwörter und Beiträge selbst.
 - **LLM ausschalten**: KI erkennt Gesichter, schreibt aber nichts. Sie
   schreiben Bildunterschriften, Stichwörter und Beiträge selbst. Ollama wird
   nicht verwendet.
-- **KI und LLM einschalten**: KI erkennt Gesichter und schreibt Texte.
-  Ollama muss installiert sein.
+- **LLM einschalten, aber nicht zum Schreiben von Texten**: KI erkennt
+  Gesichter. Das LLM findet und ordnet Stichwörter und versteht, was Sie in
+  die Adressleiste eingeben. Sie schreiben Bildunterschriften, Titel und
+  Beiträge selbst. Ollama muss installiert sein.
+- **LLM für alles einschalten**: Dasselbe, und das LLM schreibt auch Texte:
+  Bildunterschriften, Titel, Beiträge und die Zeilen der Rückblicke. Ollama
+  muss installiert sein.
 
 Schärfe, Licht, die automatische Bewertung und ähnliche Fotos funktionieren
-in allen drei Fällen: Sie werden berechnet, ohne KI. KI auszuschalten löscht
+in allen vier Fällen: Sie werden berechnet, ohne KI. KI auszuschalten löscht
 nichts: Namen, Bildunterschriften und Stichwörter bleiben.
 
 Was die ausgeschaltete KI braucht, wird ebenfalls ausgeschaltet. Ein kleiner
@@ -1242,8 +1248,9 @@ Text darunter sagt, warum, mit einem Link zu dieser Wahl. Schalten Sie die
 KI wieder ein, ist alles wieder so, wie Sie es eingestellt hatten, und die
 wartenden Alben gehen weiter.
 
-Alles läuft auf diesem Rechner, und kein Foto verlässt ihn, außer Sie geben
-unter Ollama die Adresse eines anderen Rechners ein.
+In allen vier Fällen läuft die KI nur auf diesem Rechner. Kein Foto und kein
+Text wird an eine KI im Internet gesendet. Nur Sie können das ändern, indem
+Sie unter Ollama die Adresse eines anderen Rechners eingeben.
 
 Zwei Modelle von Ollama werden verwendet: eines sieht die Fotos an (anfangs
 `qwen3-vl:4b-instruct`), eines schreibt die Texte (anfangs `qwen3.5:4b`).

@@ -2654,6 +2654,9 @@ msgstr "Spento, perché tutta l'IA è disattivata."
 msgid "Off, because the LLM is disabled."
 msgstr "Spento, perché gli LLM sono disattivati."
 
+msgid "Off, because the LLM may not write texts."
+msgstr "Spento, perché gli LLM non possono scrivere testi."
+
 msgid "Change it in the AI settings"
 msgstr "Cambia nelle impostazioni dell'IA"
 
@@ -3749,14 +3752,20 @@ msgstr "IA"
 msgid "What AI may do"
 msgstr "Cosa può fare l'IA"
 
-msgid "AI does two things in rangée. You choose which ones it may do."
-msgstr "L'IA fa due cose in rangée. Scegli tu quali."
+msgid "AI does three things in rangée. You choose which ones it may do."
+msgstr "L'IA fa tre cose in rangée. Scegli tu quali."
 
 msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
 msgstr "Riconoscere i volti: trova i volti nelle foto, raggruppa le foto della stessa persona, e vede i sorrisi e gli occhi aperti. Fa parte di rangée: non c'è nulla da installare."
 
-msgid "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, sorts the keywords you typed, and can write a line about your memories. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install."
-msgstr "Scrivere testi: guarda una foto e ne scrive la didascalia e le parole chiave. Scrive e traduce anche il testo dei post, ordina le parole chiave digitate a mano e può scrivere una riga sui ricordi. Un'IA che scrive si chiama LLM. Funziona in Ollama, un programma separato da installare."
+msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, and understands the sentences you type in the address bar."
+msgstr "Capire: guarda una foto e ne trova le parole chiave, ordina le parole chiave digitate a mano, e capisce le frasi scritte nella barra degli indirizzi."
+
+msgid "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install."
+msgstr "Scrivere testi: scrive didascalie, titoli e il testo dei post, li traduce, e può scrivere una riga sui ricordi. Un'IA che capisce e scrive si chiama LLM. Funziona in Ollama, un programma separato da installare."
+
+msgid "In all four cases, the AI runs on this computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
+msgstr "In tutti e quattro i casi, l'IA funziona solo su questo computer. Nessuna foto e nessun testo viene inviato a un'IA online. Solo tu puoi cambiarlo, scrivendo sotto Ollama l'indirizzo di un altro computer."
 
 msgid "Disable all AI"
 msgstr "Disattiva tutta l'IA"
@@ -3770,17 +3779,20 @@ msgstr "Disattiva gli LLM"
 msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
 msgstr "L'IA riconosce i volti, ma non scrive nulla. Didascalie, parole chiave e post si scrivono a mano. Ollama non viene usato."
 
-msgid "Enable AI and LLM"
-msgstr "Attiva IA e LLM"
+msgid "Enable LLM, but not to write texts"
+msgstr "Attiva gli LLM, ma non per scrivere testi"
 
-msgid "AI recognises faces and writes texts. Ollama must be installed."
-msgstr "L'IA riconosce i volti e scrive testi. Ollama deve essere installato."
+msgid "AI recognises faces. The LLM finds and sorts keywords, and understands what you type in the address bar. You write captions, titles and posts yourself. Ollama must be installed."
+msgstr "L'IA riconosce i volti. L'LLM trova e ordina le parole chiave, e capisce ciò che si scrive nella barra degli indirizzi. Didascalie, titoli e post si scrivono a mano. Ollama deve essere installato."
 
-msgid "Sharpness, light, the automatic rating and look-alikes work in all three cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay."
-msgstr "Nitidezza, luce, valutazione automatica e foto simili funzionano in tutti e tre i casi: sono calcolate, senza IA. Disattivare l'IA non cancella nulla: nomi, didascalie e parole chiave restano."
+msgid "Enable LLM for everything"
+msgstr "Attiva gli LLM per tutto"
 
-msgid "Everything runs on this computer, and no photo leaves it, unless you type the address of another computer under Ollama."
-msgstr "Tutto funziona su questo computer, e nessuna foto ne esce, a meno di scrivere sotto Ollama l'indirizzo di un altro computer."
+msgid "The same, and the LLM also writes texts: captions, titles, posts and the lines of memories. Ollama must be installed."
+msgstr "Lo stesso, e l'LLM scrive anche testi: didascalie, titoli, post e le righe dei ricordi. Ollama deve essere installato."
+
+msgid "Sharpness, light, the automatic rating and look-alikes work in all four cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay."
+msgstr "Nitidezza, luce, valutazione automatica e foto simili funzionano in tutti e quattro i casi: sono calcolate, senza IA. Disattivare l'IA non cancella nulla: nomi, didascalie e parole chiave restano."
 
 msgid "Ollama"
 msgstr "Ollama"

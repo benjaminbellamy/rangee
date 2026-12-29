@@ -408,18 +408,22 @@ pub enum Ai {
     Off,
     /// Those it holds itself, which find faces.
     BuiltIn,
+    /// Those of Ollama too, for all but writing texts: they find keywords and
+    /// read what is typed in the address bar.
+    NoTexts,
     /// Those of Ollama too, which write.
     #[default]
     All,
 }
 
 impl Ai {
-    pub const ALL: [Ai; 3] = [Ai::Off, Ai::BuiltIn, Ai::All];
+    pub const ALL: [Ai; 4] = [Ai::Off, Ai::BuiltIn, Ai::NoTexts, Ai::All];
 
     fn as_str(self) -> &'static str {
         match self {
             Ai::Off => "off",
             Ai::BuiltIn => "built-in",
+            Ai::NoTexts => "no-texts",
             Ai::All => "all",
         }
     }
@@ -429,11 +433,17 @@ impl Ai {
         match job {
             Job::Measure => true,
             Job::People => self != Ai::Off,
-            Job::Describe | Job::Commons => self == Ai::All,
+            Job::Describe => self.asks_llm(),
+            Job::Commons => self.writes(),
         }
     }
 
-    /// Whether models may write.
+    /// Whether the models of Ollama may be asked anything.
+    pub fn asks_llm(self) -> bool {
+        matches!(self, Ai::NoTexts | Ai::All)
+    }
+
+    /// Whether they may write captions, titles, posts and other texts.
     pub fn writes(self) -> bool {
         self == Ai::All
     }
@@ -1695,8 +1705,10 @@ mod tests {
         // Measuring, finding people, describing, the fields of Commons.
         assert_eq!(done(Ai::Off), [true, false, false, false]);
         assert_eq!(done(Ai::BuiltIn), [true, true, false, false]);
+        assert_eq!(done(Ai::NoTexts), [true, true, true, false]);
         assert_eq!(done(Ai::All), [true, true, true, true]);
         assert!(!Ai::BuiltIn.writes() && Ai::All.writes());
+        assert!(Ai::NoTexts.asks_llm() && !Ai::NoTexts.writes());
     }
 
     #[test]

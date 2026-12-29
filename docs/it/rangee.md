@@ -1163,36 +1163,44 @@ modelli di Ollama in grado di guardare un'immagine.
 
 ### Scegliere che cosa fa l'IA
 
-L'IA fa due cose in rangée. Scegli tu quali.
+L'IA fa tre cose in rangée. Scegli tu quali.
 
 - **Riconoscere i volti**: trova i volti nelle foto, raggruppa le foto della
   stessa persona, e vede i sorrisi e gli occhi aperti. Fa parte di rangée:
   non c'è nulla da installare.
-- **Scrivere testi**: guarda una foto e ne scrive la didascalia e le parole
-  chiave. Scrive e traduce anche il testo dei post, ordina le parole chiave
-  digitate a mano e può scrivere una riga sui ricordi. Un'IA che scrive si
-  chiama LLM. Funziona in Ollama, un programma separato da installare.
+- **Capire**: guarda una foto e ne trova le parole chiave, ordina le parole
+  chiave digitate a mano, e capisce le frasi scritte nella barra degli
+  indirizzi.
+- **Scrivere testi**: scrive didascalie, titoli e il testo dei post, li
+  traduce, e può scrivere una riga sui ricordi. Un'IA che capisce e scrive
+  si chiama LLM. Funziona in Ollama, un programma separato da installare.
 
-Le impostazioni, in IA, offrono tre scelte:
+Le impostazioni, in IA, offrono quattro scelte:
 
 - **Disattiva tutta l'IA**: l'IA non riconosce i volti e non scrive nulla.
   Didascalie, parole chiave e post si scrivono a mano.
 - **Disattiva gli LLM**: l'IA riconosce i volti, ma non scrive nulla.
   Didascalie, parole chiave e post si scrivono a mano. Ollama non viene
   usato.
-- **Attiva IA e LLM**: l'IA riconosce i volti e scrive testi. Ollama deve
-  essere installato.
+- **Attiva gli LLM, ma non per scrivere testi**: L'IA riconosce i volti.
+  L'LLM trova e ordina le parole chiave, e capisce ciò che si scrive nella
+  barra degli indirizzi. Didascalie, titoli e post si scrivono a mano.
+  Ollama deve essere installato.
+- **Attiva gli LLM per tutto**: Lo stesso, e l'LLM scrive anche testi:
+  didascalie, titoli, post e le righe dei ricordi. Ollama deve essere
+  installato.
 
 Nitidezza, luce, valutazione automatica e foto simili funzionano in tutti e
-tre i casi: sono calcolate, senza IA. Disattivare l'IA non cancella nulla:
-nomi, didascalie e parole chiave restano.
+quattro i casi: sono calcolate, senza IA. Disattivare l'IA non cancella
+nulla: nomi, didascalie e parole chiave restano.
 
 Ciò che ha bisogno dell'IA disattivata si spegne anch'esso. Un piccolo testo
 sotto dice perché, con un link a questa scelta. Quando l'IA viene
 riattivata, tutto torna com'era impostato, e gli album in attesa proseguono.
 
-Tutto funziona su questo computer, e nessuna foto ne esce, a meno di
-scrivere sotto Ollama l'indirizzo di un altro computer.
+In tutti e quattro i casi, l'IA funziona solo su questo computer. Nessuna
+foto e nessun testo viene inviato a un'IA online. Solo tu puoi cambiarlo,
+scrivendo sotto Ollama l'indirizzo di un altro computer.
 
 Si usano due modelli di Ollama: uno guarda le foto (all'inizio
 `qwen3-vl:4b-instruct`), uno scrive i testi (all'inizio `qwen3.5:4b`).

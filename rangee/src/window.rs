@@ -3702,8 +3702,7 @@ fn tell_why_off(label: &gtk::Label, ai: Ai, can: bool) {
     let why = match ai {
         Ai::Off => tr("Off, because all AI is disabled."),
         Ai::BuiltIn => tr("Off, because the LLM is disabled."),
-        // Nothing is off then.
-        Ai::All => String::new(),
+        Ai::NoTexts | Ai::All => tr("Off, because the LLM may not write texts."),
     };
     label.set_markup(&format!(
         "{} <a href=\"ai\">{}</a>",
@@ -9101,7 +9100,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
                 |ai| ai.does(Job::People),
                 |settings| settings.at_import(Job::People),
             )),
-            Job::Describe => Some((Ai::writes, |settings| settings.at_import(Job::Describe))),
+            Job::Describe => Some((Ai::asks_llm, |settings| settings.at_import(Job::Describe))),
             Job::Measure | Job::Commons => None,
         };
         if let Some((needs, chosen)) = kept {
@@ -9498,16 +9497,28 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let table = tab(AI_TAB, tr("AI"));
     table.heading(&tr("What AI may do"));
     for explained in [
-        tr("AI does two things in rangée. You choose which ones it may do."),
+        tr("AI does three things in rangée. You choose which ones it may do."),
         tr(
             "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install.",
         ),
         tr(
-            "Writing texts: it looks at a photo and writes its caption and keywords. It also writes and translates the text of your posts, sorts the keywords you typed, and can write a line about your memories. An AI that writes is called an LLM. It runs in Ollama, a separate program that you install.",
+            "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, and understands the sentences you type in the address bar.",
+        ),
+        tr(
+            "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install.",
         ),
     ] {
         setting_span(&table, &setting_note(&explained));
     }
+    let local = left_label(
+        &tr(
+            "In all four cases, the AI runs on this computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama.",
+        ),
+        None,
+    );
+    local.set_wrap(true);
+    local.set_max_width_chars(80);
+    setting_span(&table, &local);
     let mut first: Option<gtk::CheckButton> = None;
     for (ai, name, about) in [
         (
@@ -9525,9 +9536,18 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             ),
         ),
         (
+            Ai::NoTexts,
+            tr("Enable LLM, but not to write texts"),
+            tr(
+                "AI recognises faces. The LLM finds and sorts keywords, and understands what you type in the address bar. You write captions, titles and posts yourself. Ollama must be installed.",
+            ),
+        ),
+        (
             Ai::All,
-            tr("Enable AI and LLM"),
-            tr("AI recognises faces and writes texts. Ollama must be installed."),
+            tr("Enable LLM for everything"),
+            tr(
+                "The same, and the LLM also writes texts: captions, titles, posts and the lines of memories. Ollama must be installed.",
+            ),
         ),
     ] {
         let choice = gtk::CheckButton::new();
@@ -9548,16 +9568,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         setting_line(&table, &choice, &nothing);
         first.get_or_insert(choice);
     }
-    for note in [
-        tr(
-            "Sharpness, light, the automatic rating and look-alikes work in all three cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay.",
-        ),
-        tr(
-            "Everything runs on this computer, and no photo leaves it, unless you type the address of another computer under Ollama.",
-        ),
-    ] {
-        setting_span(&table, &setting_note(&note));
-    }
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Sharpness, light, the automatic rating and look-alikes work in all four cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay.",
+        )),
+    );
     table.heading(&tr("Ollama"));
     let describe_address = gtk::Entry::new();
     describe_address.set_text(&settings.describe_address());
@@ -9705,7 +9721,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         post_models.upcast_ref(),
     ] {
         needs_ai.push(NeedsAi {
-            needs: Ai::writes,
+            needs: Ai::asks_llm,
             control: asks.clone(),
             chosen: None,
             why: None,
@@ -12523,9 +12539,10 @@ impl Ui {
                     stop.store(true, Ordering::Relaxed);
                 }
                 self.ask_memories(None);
-                // Stopped, it waits in the queue for the AI to be back.
+                // Stopped, it waits in the queue for the AI to be back, or
+                // goes on without captions.
                 if let Some(running) = &self.state.borrow().job
-                    && !ai.does(running.job)
+                    && (!ai.does(running.job) || (running.job == Job::Describe && !ai.writes()))
                 {
                     running.stop.store(true, Ordering::Relaxed);
                 }
@@ -14828,7 +14845,7 @@ impl Ui {
         let Some(root) = self.library_root() else {
             return;
         };
-        let asking = self.settings.ai().writes() && !self.state.borrow().sorting_gave_up;
+        let asking = self.settings.ai().asks_llm() && !self.state.borrow().sorting_gave_up;
         let tree = self.keyword_tree();
         let words: Vec<String> = match &self.state.borrow().library {
             Some(library) => self.checked(library.keywords()),
@@ -15010,14 +15027,7 @@ impl Ui {
                 return;
             }
             drop(state);
-            let describer = ai.does(Job::Describe).then(|| {
-                rangee_core::describe::Describer::new(
-                    &self.settings.describe_address(),
-                    &self.settings.describe_model(),
-                    self.settings.describe_language(),
-                )
-                .sharing_between_alike(rangee_core::quality::USUAL_ALIKE_LIMIT)
-            });
+            let describer = ai.does(Job::Describe).then(|| self.describer());
             let (task, cancel) = self.add_task(&tr("Analysing photos"), None, false);
             tasks::spawn_process(
                 self.sender.clone(),
@@ -15028,6 +15038,21 @@ impl Ui {
                 describer,
                 cancel,
             );
+        }
+    }
+
+    /// The model that looks at photos, for as much as the settings let it
+    /// write.
+    fn describer(&self) -> rangee_core::describe::Describer {
+        let describer = rangee_core::describe::Describer::new(
+            &self.settings.describe_address(),
+            &self.settings.describe_model(),
+            self.settings.describe_language(),
+        )
+        .sharing_between_alike(rangee_core::quality::USUAL_ALIKE_LIMIT);
+        match self.settings.ai().writes() {
+            true => describer,
+            false => describer.keywords_only(),
         }
     }
 
@@ -16291,14 +16316,7 @@ impl Ui {
         let Some((album, job)) = self.next_job(&waiting) else {
             return;
         };
-        let describer = (job == Job::Describe).then(|| {
-            rangee_core::describe::Describer::new(
-                &self.settings.describe_address(),
-                &self.settings.describe_model(),
-                self.settings.describe_language(),
-            )
-            .sharing_between_alike(rangee_core::quality::USUAL_ALIKE_LIMIT)
-        });
+        let describer = (job == Job::Describe).then(|| self.describer());
         let filler = (job == Job::Commons).then(|| {
             let filler = rangee_core::commons_fields::Filler {
                 describer: rangee_core::describe::Describer::new(

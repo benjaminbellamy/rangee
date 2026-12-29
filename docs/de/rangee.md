@@ -9,7 +9,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Ein typischer Arbeitsablauf](#ein-typischer-arbeitsablauf)
 - [Das Arbeitslaufwerk wählen](#das-arbeitslaufwerk-wählen)
 - [Kopien des Arbeitslaufwerks](#kopien-des-arbeitslaufwerks)
-- [Die Fotos einer Reise auf das Hauptlaufwerk holen](#die-fotos-einer-reise-auf-das-hauptlaufwerk-holen)
+- [Die Fotos einer Reise nach Hause holen](#die-fotos-einer-reise-nach-hause-holen)
 - [Online sichern](#online-sichern)
 - [Importieren](#importieren)
 - [Aufgaben, und Beenden, während sie laufen](#aufgaben-und-beenden-während-sie-laufen)
@@ -269,7 +269,7 @@ stoßen jede Synchronisierung an.
   einer Kopie sagt, wann sie zuletzt synchronisiert wurde.
 - Eine Kopie, die nur einige Alben enthält, kann die aktive sein: Ihre Karte
   sagt, wie viele sie enthält. Was Sie dort importieren, kommt bei der
-  nächsten Synchronisierung auf das Laufwerk, das alle enthält.
+  nächsten Synchronisierung auf ein Laufwerk, das alle Alben behält.
 
 Was eine Synchronisierung tut:
 
@@ -289,8 +289,15 @@ Was eine Synchronisierung tut:
 ### Die Alben einer Kopie auswählen
 
 Eine Kopie kann auch nur einige Alben enthalten, für ein kleineres Laufwerk
-oder ein NAS. Eines der Laufwerke behält immer alles, meist das aktive.
-**Ein Album wird ganz oder gar nicht kopiert**, nie nur einige seiner Fotos.
+oder ein NAS. **Ein Album wird ganz oder gar nicht kopiert**, nie nur einige
+seiner Fotos.
+
+Kein Laufwerk steht über den anderen: Jedes behält alle Alben oder nur
+einige. Möchten Sie eines, das alles hat, arbeiten Sie darauf und schalten
+Sie **Alle Alben auf diesem Laufwerk behalten** ein, im Reiter **Lokale
+Kopien** der Einstellungen. Am Anfang ist es eingeschaltet. Ausgeschaltet
+behält das Laufwerk die Alben, die es enthält, und bekommt nur die, die Sie
+auswählen.
 
 Jedes Album hat für jede Kopie einen Status, wie für jeden Online-Speicher:
 
@@ -303,9 +310,9 @@ Jedes Album hat für jede Kopie einen Status, wie für jeden Online-Speicher:
 Der Status wird an denselben Stellen gewählt wie der der Online-Sicherung:
 auf der Seite der Alben; im Menü des Albums unter **Lokale Kopien**; in der
 rechten Seitenleiste, wenn das Album offen und kein Foto ausgewählt ist; und
-auf der Import-Seite für ein neues Album. Arbeiten Sie dazu auf dem
-Laufwerk, das alle Alben enthält. Vor der nächsten Synchronisierung wird
-nichts kopiert oder gelöscht.
+auf der Import-Seite für ein neues Album. Er lässt sich von jedem Ihrer
+Laufwerke aus wählen. Vor der nächsten Synchronisierung wird nichts kopiert
+oder gelöscht.
 
 **„Nicht kopieren“ löscht das Album von der Kopie.** Die Online-Sicherung
 ist anders: Dort bleibt ein Album online, das Sie nicht mehr sichern.
@@ -319,8 +326,9 @@ ist anders: Dort bleibt ein Album online, das Sie nicht mehr sichern.
   dem aktiven Arbeitslaufwerk fehlen, etwa die von darktable.
 - Schalten Sie **Standardmäßig alle Alben kopieren** aus, fragt rangée, ob
   die Alben, die schon auf der Kopie sind, behalten oder gelöscht werden.
-- Ein auf der Kopie angelegtes Album kommt auf das aktive Arbeitslaufwerk
-  und bleibt auf der Kopie.
+- Ein auf der Kopie angelegtes Album kommt auf das aktive Arbeitslaufwerk,
+  wenn dieses alle Alben behält, und bleibt auf der Kopie.
+- Ein Album, das beide Laufwerke verlassen soll, bleibt auf einem von ihnen.
 
 Der Reiter **Lokale Kopien** der Einstellungen listet Ihre Kopien auf. Eine
 angekreuzte wird von **Jetzt synchronisieren** synchronisiert und bei den
@@ -334,13 +342,13 @@ Datum, und für sie lässt sich nichts auswählen.
 Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere
 Software neben die Fotos schreibt, und bearbeitete Kopien.
 
-## Die Fotos einer Reise auf das Hauptlaufwerk holen
+## Die Fotos einer Reise nach Hause holen
 
 Auf Reisen können Sie auf einem Laufwerk des Laptops arbeiten und seine
-Fotos danach auf das Hauptlaufwerk holen. Es sind zwei getrennte
-Bibliotheken, keine Kopien voneinander.
+Fotos danach auf das Laufwerk holen, das Sie zu Hause benutzen. Es sind zwei
+getrennte Bibliotheken, keine Kopien voneinander.
 
-1. Schließen Sie das Hauptlaufwerk an und machen Sie es zum aktiven
+1. Schließen Sie das Laufwerk zu Hause an und machen Sie es zum aktiven
    Arbeitslaufwerk.
 2. Öffnen Sie auf der Karte des Laptop-Laufwerks **Mehr**, dann **Seine
    Fotos auf das aktive Laufwerk holen…**.
@@ -353,9 +361,9 @@ Bibliotheken, keine Kopien voneinander.
 
 Was geholt wird, und wie:
 
-- Ein Foto wird an seinem Inhalt erkannt. Eines, das das Hauptlaufwerk schon
-  hat, auch in einem anderen Album oder unter anderem Namen, wird nicht noch
-  einmal kopiert. Eines in seinem Papierkorb wird ausgelassen.
+- Ein Foto wird an seinem Inhalt erkannt. Eines, das das Laufwerk zu Hause
+  schon hat, auch in einem anderen Album oder unter anderem Namen, wird
+  nicht noch einmal kopiert. Eines in seinem Papierkorb wird ausgelassen.
 - Jede Datei wird zurückgelesen und verglichen. Eine auf dem Laptop
   beschädigte Datei wird nicht kopiert, und das **Protokoll** nennt sie.
 - Ein Album gleichen Namens auf beiden Laufwerken ist ein einziges Album.
@@ -364,26 +372,26 @@ Was geholt wird, und wie:
 - Was über ein Foto gesagt wird und was berechnet wurde, kommt mit. Sagen
   beide Laufwerke dieselbe Art von Angabe, bleibt die spätere.
 - Die Bearbeitungen von darktable und die exportierten Kopien kommen mit.
-  Unterscheiden sie sich, bleiben die des Hauptlaufwerks, wie sie sind.
+  Unterscheiden sie sich, bleiben die des Laufwerks zu Hause, wie sie sind.
 - Auf dem Laptop ändert sich während des Kopierens nichts. Nur Fotos, die
-  mit allem, was dazugehört, auf dem Hauptlaufwerk sind, können in den
+  mit allem, was dazugehört, auf dem Laufwerk zu Hause sind, können in den
   Papierkorb des Laptops kommen, aus dem sie zurückgeholt werden können.
 
 ### Den Laptop für die nächste Reise leeren
 
-Sind die Fotos auf dem Hauptlaufwerk und im Papierkorb des Laptops, lässt
-sich der Laptop in einem Zug leeren. Das Hauptlaufwerk muss angeschlossen
-und aktiv sein: Dort werden die Fotos zuerst geprüft.
+Sind die Fotos auf dem Laufwerk zu Hause und im Papierkorb des Laptops,
+lässt sich der Laptop in einem Zug leeren. Das Laufwerk zu Hause muss
+angeschlossen und aktiv sein: Dort werden die Fotos zuerst geprüft.
 
 - Öffnen Sie auf der Karte des Laptop-Laufwerks **Mehr**, dann **Dieses
   Laufwerk für die nächste Reise leeren…**. Ein Fenster sagt, wie viele
   Fotos gelöscht würden und wie viel Platz das schafft, und fragt zuerst.
 - Gelöscht werden nur Fotos im Papierkorb, und erst nachdem jede Datei ihrer
-  Kopie auf dem Hauptlaufwerk gelesen und als gleich befunden wurde. Ein
+  Kopie auf dem Laufwerk zu Hause gelesen und als gleich befunden wurde. Ein
   Foto, dessen Kopie fehlt oder beschädigt ist, bleibt, ebenso eines, das
   seitdem auf dem Laptop geändert wurde. Das **Protokoll** nennt sie.
-- Fotos, die Sie auf der Reise weggeworfen haben, kamen nie auf das
-  Hauptlaufwerk. Ein Kästchen, zunächst nicht angekreuzt, löscht auch sie.
+- Fotos, die Sie auf der Reise weggeworfen haben, kamen nie auf das Laufwerk
+  zu Hause. Ein Kästchen, zunächst nicht angekreuzt, löscht auch sie.
 - Ein Album ohne Fotos kommt in den Papierkorb des Laufwerks.
 - Der Laptop merkt sich die so gelöschten Fotos. Sind sie bei der nächsten
   Reise noch auf der Karte, zeigt die Importseite sie als schon importiert.
@@ -1220,12 +1228,13 @@ Im Menü eines Albums, mit einem Rechtsklick:
   der Bibliothek. Bei einem grauen Album holt **Auf dieses Laufwerk
   kopieren** es hierher.
 - **Dieses Album löschen…** fragt, wo. **Nur von diesem Laufwerk löschen**
-  liest jedes Foto auf einem verbundenen Laufwerk, das alle Alben enthält,
-  noch einmal und löscht es dann hier endgültig. Ein Foto, das dort fehlt
-  oder beschädigt ist, bleibt hier. **Überall löschen** legt das Album in
-  den Papierkorb dieses Laufwerks und der verbundenen Kopien. Es kann dann
-  nur noch von Hand zurückgeholt werden. Nicht angeschlossene Kopien folgen
-  bei ihrer nächsten Synchronisierung, und Online-Sicherungen behalten es.
+  liest jedes Foto auf einem anderen verbundenen Laufwerk, das das Album
+  enthält, noch einmal und löscht es dann hier endgültig. Ein Foto, das dort
+  fehlt oder beschädigt ist, bleibt hier. **Überall löschen** legt das Album
+  in den Papierkorb dieses Laufwerks und der verbundenen Kopien. Es kann
+  dann nur noch von Hand zurückgeholt werden. Nicht angeschlossene Kopien
+  folgen bei ihrer nächsten Synchronisierung, und Online-Sicherungen
+  behalten es.
 - **Nicht angeschlossene Laufwerke mit diesem Album vergessen…** lässt
   rangée diese Kopien nicht mehr zählen. Bei einem grauen Album nimmt
   **Dieses Album vergessen…** es aus der Liste. Es wird kein Foto gelöscht,
@@ -1233,9 +1242,9 @@ Im Menü eines Albums, mit einem Rechtsklick:
   wird.
 
 Ein Album kopieren oder nur von diesem Laufwerk löschen synchronisiert die
-beiden Laufwerke ganz, nicht nur dieses Album. Eines der beiden muss alle
-Alben enthalten. Auf einem Laufwerk, das alle enthält, ist **Nur von diesem
-Laufwerk löschen** grau.
+beiden Laufwerke ganz, nicht nur dieses Album. **Nur von diesem Laufwerk
+löschen** ist grau auf einem Laufwerk, das alle Alben behält, und wenn kein
+anderes Laufwerk mit diesem Album verbunden ist.
 
 ## Was rangée aus Fotos berechnet
 

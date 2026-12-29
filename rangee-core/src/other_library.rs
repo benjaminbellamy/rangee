@@ -1,5 +1,5 @@
 //! Brings to a library the photos of another one: those of a laptop taken
-//! on a trip, to the main drive. The two were never copies of each other,
+//! on a trip, to the drive used at home. The two were never copies of each other,
 //! so a photo is known by the content of its files, wherever it is filed.
 //! Nothing is written on the other drive, until asked to move to its trash
 //! the photos that are proven to be here.

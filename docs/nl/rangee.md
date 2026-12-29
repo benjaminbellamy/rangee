@@ -9,7 +9,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Een typische werkwijze](#een-typische-werkwijze)
 - [De werkschijf kiezen](#de-werkschijf-kiezen)
 - [Kopieën van de werkschijf](#kopieën-van-de-werkschijf)
-- [De foto’s van een reis naar de hoofdschijf brengen](#de-fotos-van-een-reis-naar-de-hoofdschijf-brengen)
+- [De foto’s van een reis naar huis brengen](#de-fotos-van-een-reis-naar-huis-brengen)
 - [Online een back-up maken](#online-een-back-up-maken)
 - [Importeren](#importeren)
 - [Taken, en afsluiten terwijl ze lopen](#taken-en-afsluiten-terwijl-ze-lopen)
@@ -255,7 +255,7 @@ elke synchronisatie.
   kopie zegt wanneer ze voor het laatst is gesynchroniseerd.
 - Een kopie die maar enkele albums bevat, kan de actieve zijn: haar kaart
   zegt hoeveel ze er bevat. Wat u daar importeert, gaat bij de volgende
-  synchronisatie naar de schijf die ze allemaal bevat.
+  synchronisatie naar een schijf die alle albums bewaart.
 
 Wat een synchronisatie doet:
 
@@ -275,9 +275,14 @@ Wat een synchronisatie doet:
 ### De albums van een kopie kiezen
 
 Een kopie kan ook maar enkele albums bevatten, voor een kleinere schijf of
-een NAS. Een van de schijven houdt altijd alles, meestal de actieve. **Een
-album wordt helemaal of helemaal niet gekopieerd**, nooit slechts enkele van
-zijn foto’s.
+een NAS. **Een album wordt helemaal of helemaal niet gekopieerd**, nooit
+slechts enkele van zijn foto’s.
+
+Geen enkele schijf staat boven de andere: elke schijf bewaart alle albums,
+of maar enkele. Wilt u er een die alles heeft, werk er dan op en zet **Alle
+albums op deze schijf bewaren** aan, op het tabblad **Lokale kopieën** van
+de instellingen. In het begin staat het aan. Zet u het uit, dan houdt de
+schijf de albums die erop staan, en krijgt ze alleen de albums die u kiest.
 
 Elk album heeft een status voor elke kopie, net als voor elke online opslag:
 
@@ -290,9 +295,9 @@ Elk album heeft een status voor elke kopie, net als voor elke online opslag:
 De status kiest u op dezelfde plaatsen als die van de online back-up: op de
 pagina van de albums; in het menu van het album, onder **Lokale kopieën**;
 in het rechterpaneel, als het album open is en er geen foto is geselecteerd;
-en op de pagina Importeren, voor een nieuw album. Werk daarvoor op de schijf
-die alle albums bevat. Vóór de volgende synchronisatie wordt er niets
-gekopieerd of verwijderd.
+en op de pagina Importeren, voor een nieuw album. Dat kan vanaf elk van uw
+schijven. Vóór de volgende synchronisatie wordt er niets gekopieerd of
+verwijderd.
 
 **“Niet kopiëren” verwijdert het album van de kopie.** De online back-up is
 anders: daar blijft een album waarvan u geen back-up meer maakt online
@@ -307,8 +312,9 @@ staan.
   actieve werkschijf niet heeft, zoals die van darktable.
 - Zet u **Standaard alle albums kopiëren** uit, dan vraagt rangée of de
   albums die al op de kopie staan, worden behouden of verwijderd.
-- Een album dat op de kopie is gemaakt, gaat naar de actieve werkschijf en
-  blijft op de kopie.
+- Een album dat op de kopie is gemaakt, gaat naar de actieve werkschijf als
+  die alle albums bewaart, en blijft op de kopie.
+- Een album dat van beide schijven weg moet, blijft op een ervan.
 
 Het tabblad **Lokale kopieën** van de instellingen toont uw kopieën. Een
 aangevinkte kopie wordt door **Nu synchroniseren** gesynchroniseerd en bij
@@ -322,13 +328,13 @@ worden gekozen.
 Nog niet overgenomen: de inhoud van de prullenbak, de bestanden die andere
 software naast de foto’s schrijft, en bewerkte kopieën.
 
-## De foto’s van een reis naar de hoofdschijf brengen
+## De foto’s van een reis naar huis brengen
 
 Op reis kunt u op een schijf van de laptop werken en de foto’s daarna naar
-de hoofdschijf brengen. Het zijn twee aparte bibliotheken, geen kopieën van
-elkaar.
+de schijf brengen die u thuis gebruikt. Het zijn twee aparte bibliotheken,
+geen kopieën van elkaar.
 
-1. Sluit de hoofdschijf aan en maak er de actieve werkschijf van.
+1. Sluit de schijf thuis aan en maak er de actieve werkschijf van.
 2. Open op de kaart van de schijf van de laptop **Meer** en daarna **Zijn
    foto’s naar de actieve schijf brengen…**.
 3. Vink de albums aan die u wilt overbrengen. Elk album zegt hoeveel van
@@ -340,7 +346,7 @@ elkaar.
 
 Wat wordt overgebracht, en hoe:
 
-- Een foto wordt herkend aan haar inhoud. Een foto die de hoofdschijf al
+- Een foto wordt herkend aan haar inhoud. Een foto die de schijf thuis al
   heeft, ook in een ander album of onder een andere naam, wordt niet opnieuw
   gekopieerd. Een foto in de prullenbak daarvan wordt overgeslagen.
 - Elk bestand wordt teruggelezen en vergeleken. Een bestand dat op de laptop
@@ -351,25 +357,25 @@ Wat wordt overgebracht, en hoe:
 - Wat over een foto is gezegd en wat is berekend, komt mee. Zeggen beide
   schijven hetzelfde soort ding, dan blijft het latere.
 - De bewerkingen van darktable en de geëxporteerde kopieën komen mee.
-  Verschillen ze, dan blijven die van de hoofdschijf zoals ze zijn.
+  Verschillen ze, dan blijven die van de schijf thuis zoals ze zijn.
 - Op de laptop verandert niets tijdens het kopiëren. Alleen foto’s die met
-  alles wat erbij hoort op de hoofdschijf staan, kunnen naar de prullenbak
+  alles wat erbij hoort op de schijf thuis staan, kunnen naar de prullenbak
   van de laptop, waaruit ze kunnen worden teruggezet.
 
 ### De laptop leegmaken voor de volgende reis
 
-Staan de foto’s op de hoofdschijf en in de prullenbak van de laptop, dan kan
-de laptop in één keer worden leeggemaakt. De hoofdschijf moet aangesloten en
-actief zijn: daar worden de foto’s eerst gecontroleerd.
+Staan de foto’s op de schijf thuis en in de prullenbak van de laptop, dan
+kan de laptop in één keer worden leeggemaakt. De schijf thuis moet
+aangesloten en actief zijn: daar worden de foto’s eerst gecontroleerd.
 
 - Open op de kaart van de schijf van de laptop **Meer** en daarna **Deze
   schijf leegmaken voor de volgende reis…**. Een venster zegt hoeveel foto’s
   weg zouden gaan en hoeveel ruimte dat vrijmaakt, en vraagt het eerst.
 - Alleen foto’s in de prullenbak worden verwijderd, en pas nadat elk bestand
-  van hun kopie op de hoofdschijf is gelezen en gelijk is bevonden. Een foto
-  waarvan de kopie ontbreekt of beschadigd is, blijft, net als een foto die
-  daarna op de laptop is gewijzigd. Het **Logboek** noemt ze.
-- Foto’s die u op reis hebt weggegooid, zijn nooit naar de hoofdschijf
+  van hun kopie op de schijf thuis is gelezen en gelijk is bevonden. Een
+  foto waarvan de kopie ontbreekt of beschadigd is, blijft, net als een foto
+  die daarna op de laptop is gewijzigd. Het **Logboek** noemt ze.
+- Foto’s die u op reis hebt weggegooid, zijn nooit naar de schijf thuis
   gegaan. Een vakje, eerst niet aangevinkt, verwijdert ze ook.
 - Een album zonder foto’s gaat naar de prullenbak van de schijf.
 - De laptop onthoudt de foto’s die zo zijn verwijderd. Staan ze bij de
@@ -1185,8 +1191,8 @@ In het menu van een album, met een rechterklik:
   van de bibliotheek. Bij een grijs album haalt **Naar deze schijf
   kopiëren** het hierheen.
 - **Dit album verwijderen…** vraagt waarvan. **Alleen van deze schijf
-  verwijderen** leest elke foto opnieuw op een verbonden schijf die alle
-  albums bevat, en verwijdert die dan hier definitief. Een foto die daar
+  verwijderen** leest elke foto opnieuw op een andere verbonden schijf die
+  het album bevat, en verwijdert die dan hier definitief. Een foto die daar
   ontbreekt of beschadigd is, blijft hier. **Overal verwijderen** verplaatst
   het album naar de prullenbak van deze schijf en van de verbonden kopieën.
   Het kan dan alleen nog met de hand worden teruggehaald. Losgekoppelde
@@ -1198,9 +1204,9 @@ In het menu van een album, met een rechterklik:
   als de schijf weer wordt aangesloten.
 
 Een album kopiëren, of het alleen van deze schijf verwijderen,
-synchroniseert de twee schijven helemaal, niet alleen dat album. Een van de
-twee moet alle albums bevatten. Op een schijf die ze allemaal bevat, is
-**Alleen van deze schijf verwijderen** grijs.
+synchroniseert de twee schijven helemaal, niet alleen dat album. **Alleen
+van deze schijf verwijderen** is grijs op een schijf die alle albums
+bewaart, en als er geen andere schijf met dit album is verbonden.
 
 ## Wat rangée uit foto’s berekent
 

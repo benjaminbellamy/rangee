@@ -9,7 +9,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Un flusso di lavoro tipico](#un-flusso-di-lavoro-tipico)
 - [Scegliere l'unità di lavoro](#scegliere-lunità-di-lavoro)
 - [Copie dell'unità di lavoro](#copie-dellunità-di-lavoro)
-- [Portare le foto di un viaggio sull'unità principale](#portare-le-foto-di-un-viaggio-sullunità-principale)
+- [Portare a casa le foto di un viaggio](#portare-a-casa-le-foto-di-un-viaggio)
 - [Fare il backup online](#fare-il-backup-online)
 - [Importare](#importare)
 - [Le attività, e uscire mentre sono in corso](#le-attività-e-uscire-mentre-sono-in-corso)
@@ -252,8 +252,8 @@ chiedere ogni sincronizzazione.
   il cambio è fatto, e la scheda lo dice. La scheda di una copia dice quando
   è stata sincronizzata l'ultima volta.
 - Una copia che contiene solo alcuni album può essere quella attiva: la sua
-  scheda dice quanti ne contiene. Ciò che vi importi va sull'unità che li
-  contiene tutti alla prossima sincronizzazione.
+  scheda dice quanti ne contiene. Ciò che vi importi va, alla prossima
+  sincronizzazione, su un'unità che conserva tutti gli album.
 
 Che cosa fa una sincronizzazione:
 
@@ -273,8 +273,14 @@ Che cosa fa una sincronizzazione:
 ### Scegliere gli album di una copia
 
 Una copia può contenere solo alcuni album, per un disco più piccolo o un
-NAS. Una delle unità conserva sempre tutto, di solito quella attiva. **Un
-album viene copiato intero o per niente**, mai solo alcune delle sue foto.
+NAS. **Un album viene copiato intero o per niente**, mai solo alcune delle
+sue foto.
+
+Nessuna unità è al di sopra delle altre: ognuna conserva tutti gli album, o
+solo alcuni. Se ne vuoi una che abbia tutto, lavora su quella e attiva
+**Conserva tutti gli album su questa unità**, nella scheda **Copie locali**
+delle impostazioni. All'inizio è attivo. Se lo disattivi, l'unità conserva
+gli album che contiene e riceve solo quelli che scegli.
 
 Ogni album ha uno stato per ogni copia, come per ogni spazio online:
 
@@ -287,9 +293,9 @@ Ogni album ha uno stato per ogni copia, come per ogni spazio online:
 Lo stato si sceglie negli stessi posti di quello del backup online: nella
 pagina degli album; nel menu dell'album, sotto **Copie locali**; nel
 pannello destro, quando l'album è aperto e nessuna foto è selezionata; e
-nella pagina Importa, per un nuovo album. Per sceglierlo, lavora sull'unità
-che contiene tutti gli album. Nulla viene copiato né eliminato prima della
-prossima sincronizzazione.
+nella pagina Importa, per un nuovo album. Si può scegliere da qualunque
+delle tue unità. Nulla viene copiato né eliminato prima della prossima
+sincronizzazione.
 
 **«Non copiare» elimina l'album dalla copia.** Il backup online è diverso:
 lì un album di cui non fai più il backup resta online.
@@ -303,8 +309,9 @@ lì un album di cui non fai più il backup resta online.
   lavoro attiva non ha, come quelli di darktable.
 - Quando disattivi **Copia tutti gli album in modo predefinito**, rangée
   chiede se tenere o eliminare gli album già sulla copia.
-- Un album fatto sulla copia va sull'unità di lavoro attiva, e resta sulla
-  copia.
+- Un album fatto sulla copia va sull'unità di lavoro attiva se questa
+  conserva tutti gli album, e resta sulla copia.
+- Un album che deve lasciare entrambe le unità resta su una di esse.
 
 La scheda **Copie locali** delle impostazioni elenca le tue copie. Una copia
 spuntata viene sincronizzata da **Sincronizza ora** e mostrata con gli
@@ -318,13 +325,13 @@ copia non si può scegliere nulla.
 Non ancora riportato: il contenuto del cestino, i file che altri programmi
 scrivono accanto alle foto, e le copie modificate.
 
-## Portare le foto di un viaggio sull'unità principale
+## Portare a casa le foto di un viaggio
 
 In viaggio puoi lavorare su un'unità del portatile, poi portare le sue foto
-sull'unità principale. Sono due librerie separate, non copie l'una
+sull'unità che usi a casa. Sono due librerie separate, non copie l'una
 dell'altra.
 
-1. Collega l'unità principale e rendila l'unità di lavoro attiva.
+1. Collega l'unità di casa e rendila l'unità di lavoro attiva.
 2. Sulla scheda dell'unità del portatile, apri **Altro**, poi **Porta le sue
    foto sull’unità attiva…**.
 3. Seleziona gli album da portare. Ognuno dice quante delle sue foto sono
@@ -336,7 +343,7 @@ dell'altra.
 
 Che cosa viene portato, e come:
 
-- Una foto si riconosce dal suo contenuto. Quella che l'unità principale ha
+- Una foto si riconosce dal suo contenuto. Quella che l'unità di casa ha
   già, anche in un altro album o con un altro nome, non viene copiata di
   nuovo. Quella che è nel suo cestino viene esclusa.
 - Ogni file viene riletto e confrontato. Un file danneggiato sul portatile
@@ -347,26 +354,26 @@ Che cosa viene portato, e come:
 - Ciò che si dice di una foto e ciò che è stato calcolato vengono con essa.
   Quando le due unità dicono lo stesso tipo di cosa, resta la più recente.
 - Vengono anche le modifiche di darktable e le copie esportate. Quando sono
-  diverse, quelle dell'unità principale restano come sono.
+  diverse, quelle dell'unità di casa restano come sono.
 - Nulla cambia sul portatile durante la copia. Solo le foto che sono
-  sull'unità principale con tutto ciò che le accompagna possono andare nel
+  sull'unità di casa con tutto ciò che le accompagna possono andare nel
   cestino del portatile, da dove si possono ripristinare.
 
 ### Svuotare il portatile per il prossimo viaggio
 
-Quando le foto sono sull'unità principale e nel cestino del portatile, il
-portatile si può svuotare in una volta sola. L'unità principale deve essere
+Quando le foto sono sull'unità di casa e nel cestino del portatile, il
+portatile si può svuotare in una volta sola. L'unità di casa deve essere
 collegata e attiva: lì le foto vengono prima controllate.
 
 - Sulla scheda dell'unità del portatile, apri **Altro**, poi **Svuota questa
   unità per il prossimo viaggio…**. Una finestra dice quante foto verrebbero
   eliminate e quanto spazio si libera, e prima chiede.
 - Vengono eliminate solo le foto del cestino, e solo dopo che ogni file
-  della loro copia sull'unità principale è stato letto e trovato identico.
-  Una foto la cui copia manca o è danneggiata resta, come quella modificata
-  in seguito sul portatile. Il **Registro** dice quali sono.
-- Le foto che hai buttato in viaggio non sono mai andate sull'unità
-  principale. Una casella, all'inizio non selezionata, elimina anche quelle.
+  della loro copia sull'unità di casa è stato letto e trovato identico. Una
+  foto la cui copia manca o è danneggiata resta, come quella modificata in
+  seguito sul portatile. Il **Registro** dice quali sono.
+- Le foto che hai buttato in viaggio non sono mai andate sull'unità di casa.
+  Una casella, all'inizio non selezionata, elimina anche quelle.
 - Un album rimasto senza foto va nel cestino dell'unità.
 - Il portatile ricorda le foto eliminate così. Se al prossimo viaggio sono
   ancora sulla scheda, la pagina Importa le mostra come già importate.
@@ -1168,10 +1175,10 @@ Nel menù di un album, con un clic destro:
 - **Copia su un'altra unità** lo copia su una copia connessa della libreria.
   Su un album grigio, **Copia su questa unità** lo porta qui.
 - **Elimina questo album…** chiede da dove. **Elimina solo da questa unità**
-  rilegge ogni foto su un'unità connessa che contiene tutti gli album, poi
-  la elimina qui definitivamente. Una foto che lì manca o è danneggiata
-  resta qui. **Elimina ovunque** sposta l'album nel cestino di questa unità
-  e delle copie connesse. Poi si può riprendere solo a mano. Le copie
+  rilegge ogni foto su un'altra unità connessa che contiene l'album, poi la
+  elimina qui definitivamente. Una foto che lì manca o è danneggiata resta
+  qui. **Elimina ovunque** sposta l'album nel cestino di questa unità e
+  delle copie connesse. Poi si può riprendere solo a mano. Le copie
   scollegate seguono alla loro prossima sincronizzazione, e i backup online
   lo conservano.
 - **Dimentica le unità scollegate che lo contengono…** fa sì che rangée non
@@ -1180,9 +1187,9 @@ Nel menù di un album, con un clic destro:
   dimenticato torna quando l'unità viene ricollegata.
 
 Copiare un album, o eliminarlo solo da questa unità, sincronizza le due
-unità per intero, non solo quell'album. Una delle due deve contenere tutti
-gli album. Su un'unità che li contiene tutti, **Elimina solo da questa
-unità** è in grigio.
+unità per intero, non solo quell'album. **Elimina solo da questa unità** è
+in grigio su un'unità che conserva tutti gli album, e quando non è connessa
+un'altra unità che contiene l'album.
 
 ## Ciò che rangée calcola dalle foto
 

@@ -305,7 +305,7 @@ impl Looked<'_> {
     }
 
     /// Why a photo may not leave, if so: each of its files is read again on
-    /// the main drive.
+    /// the other drive.
     fn why_photo(
         &self,
         place: &str,

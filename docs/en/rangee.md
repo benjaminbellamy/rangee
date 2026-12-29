@@ -9,7 +9,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [A typical workflow](#a-typical-workflow)
 - [Choosing the working drive](#choosing-the-working-drive)
 - [Copies of the working drive](#copies-of-the-working-drive)
-- [Bringing the photos of a trip to the main drive](#bringing-the-photos-of-a-trip-to-the-main-drive)
+- [Bringing home the photos of a trip](#bringing-home-the-photos-of-a-trip)
 - [Backing up online](#backing-up-online)
 - [Importing](#importing)
 - [Tasks, and quitting while they run](#tasks-and-quitting-while-they-run)
@@ -240,8 +240,8 @@ first. Nothing moves between the two by itself: you ask for each sync.
   is done, and the card says so. The card of a copy tells when it was last
   synced.
 - A copy that holds only some albums can be the active one: its card tells
-  how many it holds. What you import there goes to the drive that holds them
-  all at the next sync.
+  how many it holds. What you import there goes, at the next sync, to a
+  drive that keeps all the albums.
 
 What a sync does:
 
@@ -259,9 +259,14 @@ What a sync does:
 
 ### Choosing the albums of a copy
 
-A copy can hold only some albums, for a smaller disk or a NAS. One of the
-drives always keeps everything, usually the active one. **An album is copied
-whole or not at all**, never only some of its photos.
+A copy can hold only some albums, for a smaller disk or a NAS. **An album is
+copied whole or not at all**, never only some of its photos.
+
+No drive is above the others: each keeps all the albums, or only some. If
+you want one that has everything, work on it and turn on **Keep all the
+albums on this drive**, in the **Local copies** tab of the settings. It is
+on at first. Turned off, the drive keeps the albums it holds, and gets only
+those you choose.
 
 Each album has a status for each copy, as it has for each online storage:
 
@@ -274,8 +279,8 @@ Each album has a status for each copy, as it has for each online storage:
 The status is set at the same places as the one of the online backup: on the
 page of the albums; in the menu of the album, under **Local copies**; in the
 right panel, when the album is open and no photo is selected; and on the
-Import page, for a new album. To set it, work on the drive that holds all
-the albums. Nothing is copied nor deleted before the next sync.
+Import page, for a new album. It can be set from any of your drives. Nothing
+is copied nor deleted before the next sync.
 
 **“Do not copy” deletes the album from the copy.** The online backup is
 different: there, an album you no longer back up stays online.
@@ -288,8 +293,9 @@ different: there, an album you no longer back up stays online.
   lacks, such as those of darktable.
 - Turning off **Copy all the albums by default** asks whether the albums
   already on the copy are kept or deleted.
-- An album made on the copy goes to the active working drive, and stays on
-  the copy.
+- An album made on the copy goes to the active working drive if that one
+  keeps all the albums, and stays on the copy.
+- An album that is to leave both drives stays on one of them.
 
 The **Local copies** tab of the settings lists your copies. A ticked one is
 synced by **Sync now** and shown with the albums. Under the list, each copy
@@ -302,12 +308,13 @@ it.
 Not carried yet: what is in the trash, the files other software writes
 beside the photos, and edited copies.
 
-## Bringing the photos of a trip to the main drive
+## Bringing home the photos of a trip
 
 On a trip, you can work on a drive of the laptop, then bring its photos to
-the main drive. The two are separate libraries, not copies of each other.
+the drive you use at home. The two are separate libraries, not copies of
+each other.
 
-1. Plug in the main drive and make it the active working drive.
+1. Plug in the drive at home and make it the active working drive.
 2. On the card of the laptop's drive, open **More**, then **Bring its photos
    to the active drive…**.
 3. Tick the albums to bring. Each tells how many of its photos are new.
@@ -318,9 +325,9 @@ the main drive. The two are separate libraries, not copies of each other.
 
 What is brought, and how:
 
-- A photo is known by its content. One the main drive holds already, even in
-  another album or under another name, is not copied again. One that is in
-  its trash is left out.
+- A photo is known by its content. One the drive at home holds already, even
+  in another album or under another name, is not copied again. One that is
+  in its trash is left out.
 - Every file is read back and compared. A file that was damaged on the
   laptop is not copied, and the **Log** names it.
 - An album of the same name on both drives is one album.
@@ -328,26 +335,26 @@ What is brought, and how:
 - What is said of a photo and what was worked out come along. When both
   drives say the same kind of thing, the later one stays.
 - The edits of darktable and the exported copies come along. When both
-  drives have different ones, those of the main drive stay as they are.
+  drives have different ones, those of the drive at home stay as they are.
 - Nothing changes on the laptop during the copy. Only photos that are on the
-  main drive with all that goes with them can move to the laptop's trash,
+  drive at home with all that goes with them can move to the laptop's trash,
   from where they can be put back.
 
 ### Emptying the laptop for the next trip
 
-Once the photos are on the main drive and in the laptop's trash, the laptop
-can be made empty in one go. The main drive must be plugged in and active:
-the photos are checked there first.
+Once the photos are on the drive at home and in the laptop's trash, the
+laptop can be made empty in one go. The drive at home must be plugged in and
+active: the photos are checked there first.
 
 - On the card of the laptop's drive, open **More**, then **Empty this drive
   for the next trip…**. A window tells how many photos would go and how much
   room that frees, and asks first.
 - Only photos in the trash are deleted, and only after each file of their
-  copy on the main drive was read and found the same. One whose copy is
+  copy on the drive at home was read and found the same. One whose copy is
   missing or damaged stays, and so does one that was changed on the laptop
   since. The **Log** names them.
-- Photos you threw away on the trip never went to the main drive. A box, not
-  ticked at first, deletes them too.
+- Photos you threw away on the trip never went to the drive at home. A box,
+  not ticked at first, deletes them too.
 - An album left with no photo goes to the trash of the drive.
 - The laptop remembers the photos it deleted this way. If they are still on
   the card at the next trip, the Import page shows them as already imported.
@@ -1098,7 +1105,7 @@ In the menu of an album, with a right click:
 - **Copy to another drive** copies it to a connected copy of the library. On
   a grey album, **Copy to this drive** brings it here.
 - **Delete this album…** asks from where. **Delete from this drive only**
-  reads each photo again on a connected drive that holds all the albums,
+  reads each photo again on another connected drive that holds the album,
   then deletes it here for good. A photo that is missing or damaged there
   stays here. **Delete from everywhere** moves the album to the trash of
   this drive and of the connected copies. It can then only be taken back by
@@ -1110,8 +1117,9 @@ In the menu of an album, with a right click:
   drive is plugged in again.
 
 Copying an album, or deleting it from this drive only, syncs the two drives
-entirely, not only this album. One of the two must hold all the albums. On a
-drive that holds them all, **Delete from this drive only** is grey.
+entirely, not only this album. **Delete from this drive only** is grey on a
+drive that keeps all the albums, and when no other drive that holds the
+album is connected.
 
 ## What rangée works out of photos
 

@@ -1,5 +1,5 @@
 //! Empties a drive for the next trip: deletes from its trash the photos the
-//! main drive holds, each read there and found the same first.
+//! drive at home holds, each read there and found the same first.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;

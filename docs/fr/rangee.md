@@ -9,7 +9,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Un déroulement type](#un-déroulement-type)
 - [Choisir le disque de travail](#choisir-le-disque-de-travail)
 - [Copies du disque de travail](#copies-du-disque-de-travail)
-- [Rapporter les photos d’un voyage sur le disque principal](#rapporter-les-photos-dun-voyage-sur-le-disque-principal)
+- [Rapporter chez soi les photos d’un voyage](#rapporter-chez-soi-les-photos-dun-voyage)
 - [Sauvegarder en ligne](#sauvegarder-en-ligne)
 - [Importer](#importer)
 - [Les tâches, et quitter pendant qu’elles
@@ -260,8 +260,8 @@ vous demandez chaque synchronisation.
   comparés : le changement est fait, et la carte le dit. La carte d’une
   copie dit quand elle a été synchronisée pour la dernière fois.
 - Une copie qui ne contient que certains albums peut être la copie active :
-  sa carte dit combien elle en contient. Ce que vous y importez va sur le
-  disque qui les contient tous à la prochaine synchronisation.
+  sa carte dit combien elle en contient. Ce que vous y importez va, à la
+  prochaine synchronisation, sur un disque qui garde tous les albums.
 
 Ce que fait une synchronisation :
 
@@ -281,9 +281,15 @@ Ce que fait une synchronisation :
 ### Choisir les albums d’une copie
 
 Une copie peut ne contenir que certains albums, pour un disque plus petit ou
-un NAS. L’un des disques garde toujours tout, d’ordinaire le disque actif.
-**Un album est copié en entier ou pas du tout**, jamais seulement
+un NAS. **Un album est copié en entier ou pas du tout**, jamais seulement
 quelques-unes de ses photos.
+
+Aucun disque n’est au-dessus des autres : chacun garde tous les albums, ou
+seulement certains. Si vous en voulez un qui a tout, travaillez dessus et
+activez **Garder tous les albums sur ce disque**, dans l’onglet **Copies
+locales** des paramètres. C’est activé au départ. Une fois désactivé, le
+disque garde les albums qu’il contient, et ne reçoit que ceux que vous
+choisissez.
 
 Chaque album a un état pour chaque copie, comme pour chaque stockage en
 ligne :
@@ -298,9 +304,9 @@ ligne :
 L’état se choisit aux mêmes endroits que celui de la sauvegarde en ligne :
 sur la page des albums ; dans le menu de l’album, sous **Copies locales** ;
 dans le panneau de droite, quand l’album est ouvert et qu’aucune photo n’est
-sélectionnée ; et sur la page Importer, pour un nouvel album. Pour le
-choisir, travaillez sur le disque qui contient tous les albums. Rien n’est
-copié ni supprimé avant la prochaine synchronisation.
+sélectionnée ; et sur la page Importer, pour un nouvel album. Il peut se
+choisir depuis n’importe lequel de vos disques. Rien n’est copié ni supprimé
+avant la prochaine synchronisation.
 
 **« Ne pas copier » supprime l’album de la copie.** La sauvegarde en ligne
 est différente : un album que vous ne sauvegardez plus y reste.
@@ -314,8 +320,9 @@ est différente : un album que vous ne sauvegardez plus y reste.
   que le disque de travail actif n’a pas, comme ceux de darktable.
 - Quand vous désactivez **Copier tous les albums par défaut**, rangée
   demande si les albums déjà sur la copie sont gardés ou supprimés.
-- Un album fait sur la copie va sur le disque de travail actif, et reste sur
-  la copie.
+- Un album fait sur la copie va sur le disque de travail actif si celui-ci
+  garde tous les albums, et reste sur la copie.
+- Un album qui doit quitter les deux disques reste sur l’un d’eux.
 
 L’onglet **Copies locales** des paramètres liste vos copies. Une copie
 cochée est synchronisée par **Synchroniser maintenant** et montrée avec les
@@ -329,13 +336,13 @@ albums montrent ce qui y a été vu en dernier, avec la date, et rien ne peut
 Pas encore reporté : le contenu de la corbeille, les fichiers que d’autres
 logiciels écrivent à côté des photos, et les copies retouchées.
 
-## Rapporter les photos d’un voyage sur le disque principal
+## Rapporter chez soi les photos d’un voyage
 
 En voyage, vous pouvez travailler sur un disque du portable, puis rapporter
-ses photos sur le disque principal. Ce sont deux bibliothèques séparées, pas
-des copies l’une de l’autre.
+ses photos sur le disque que vous utilisez chez vous. Ce sont deux
+bibliothèques séparées, pas des copies l’une de l’autre.
 
-1. Branchez le disque principal et faites-en le disque de travail actif.
+1. Branchez le disque de la maison et faites-en le disque de travail actif.
 2. Sur la carte du disque du portable, ouvrez **Plus**, puis **Rapporter ses
    photos sur le disque actif…**.
 3. Cochez les albums à rapporter. Chacun dit combien de ses photos sont
@@ -347,7 +354,7 @@ des copies l’une de l’autre.
 
 Ce qui est rapporté, et comment :
 
-- Une photo est reconnue à son contenu. Celle que le disque principal
+- Une photo est reconnue à son contenu. Celle que le disque de la maison
   contient déjà, même dans un autre album ou sous un autre nom, n’est pas
   copiée de nouveau. Celle qui est dans sa corbeille est laissée de côté.
 - Chaque fichier est relu et comparé. Un fichier abîmé sur le portable n’est
@@ -359,27 +366,28 @@ Ce qui est rapporté, et comment :
   Quand les deux disques disent la même sorte de chose, la plus récente
   reste.
 - Les retouches de darktable et les copies exportées viennent aussi. Quand
-  elles diffèrent d’un disque à l’autre, celles du disque principal restent
-  telles quelles.
+  elles diffèrent d’un disque à l’autre, celles du disque de la maison
+  restent telles quelles.
 - Rien ne change sur le portable pendant la copie. Seules les photos qui
-  sont sur le disque principal avec tout ce qui les accompagne peuvent aller
-  dans la corbeille du portable, d’où elles peuvent être remises en place.
+  sont sur le disque de la maison avec tout ce qui les accompagne peuvent
+  aller dans la corbeille du portable, d’où elles peuvent être remises en
+  place.
 
 ### Vider le portable pour le prochain voyage
 
-Une fois les photos sur le disque principal et dans la corbeille du
-portable, le portable peut être vidé d’un coup. Le disque principal doit
+Une fois les photos sur le disque de la maison et dans la corbeille du
+portable, le portable peut être vidé d’un coup. Le disque de la maison doit
 être branché et actif : les photos y sont d’abord vérifiées.
 
 - Sur la carte du disque du portable, ouvrez **Plus**, puis **Vider ce
   disque pour le prochain voyage…**. Une fenêtre dit combien de photos
   partiraient et quelle place cela libère, et demande d’abord.
 - Seules les photos de la corbeille sont supprimées, et seulement après que
-  chaque fichier de leur copie sur le disque principal a été relu et trouvé
-  identique. Celle dont la copie manque ou est abîmée reste, comme celle qui
-  a été modifiée depuis sur le portable. Le **Journal** les nomme.
+  chaque fichier de leur copie sur le disque de la maison a été relu et
+  trouvé identique. Celle dont la copie manque ou est abîmée reste, comme
+  celle qui a été modifiée depuis sur le portable. Le **Journal** les nomme.
 - Les photos que vous avez jetées en voyage ne sont jamais allées sur le
-  disque principal. Une case, non cochée au départ, les supprime aussi.
+  disque de la maison. Une case, non cochée au départ, les supprime aussi.
 - Un album qui n’a plus de photo va dans la corbeille du disque.
 - Le portable se souvient des photos supprimées ainsi. Si elles sont encore
   sur la carte au prochain voyage, la page Importer les montre comme déjà
@@ -1199,9 +1207,9 @@ Dans le menu d’un album, avec un clic droit :
 - **Copier sur un autre disque** le copie sur une copie connectée de la
   photothèque. Sur un album en gris, **Copier sur ce disque** l’apporte ici.
 - **Supprimer cet album…** demande d’où. **Supprimer de ce disque
-  seulement** relit chaque photo sur un disque connecté qui contient tous
-  les albums, puis la supprime ici définitivement. Une photo qui y manque ou
-  y est abîmée reste ici. **Supprimer de partout** met l’album dans la
+  seulement** relit chaque photo sur un autre disque connecté qui contient
+  l’album, puis la supprime ici définitivement. Une photo qui y manque ou y
+  est abîmée reste ici. **Supprimer de partout** met l’album dans la
   corbeille de ce disque et des copies connectées. Il ne peut alors être
   repris qu’à la main. Les copies débranchées suivent à leur prochaine
   synchronisation, et les sauvegardes en ligne le gardent.
@@ -1211,9 +1219,9 @@ Dans le menu d’un album, avec un clic droit :
   revient quand le disque est rebranché.
 
 Copier un album, ou le supprimer de ce disque seulement, synchronise les
-deux disques en entier, pas seulement cet album. L’un des deux doit contenir
-tous les albums. Sur un disque qui les contient tous, **Supprimer de ce
-disque seulement** est en gris.
+deux disques en entier, pas seulement cet album. **Supprimer de ce disque
+seulement** est en gris sur un disque qui garde tous les albums, et quand
+aucun autre disque qui contient l’album n’est connecté.
 
 ## Ce que rangée calcule à partir des photos
 

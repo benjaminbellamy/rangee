@@ -172,10 +172,10 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   or by the average of your hearts, up or down.
 - Shows all the albums in one table, with their dates, their size, their
   copies and their backups.
-- Brings the photos of a trip from the laptop to the main drive, only what
-  is new, with all that was said and done of them.
-- Empties the laptop for the next trip, once each photo is proven to be on the
-  main drive, and remembers what it held.
+- Brings home the photos of a trip from the laptop, only what is new, with
+  all that was said and done of them.
+- Empties the laptop for the next trip, once each photo is proven to be on
+  the drive at home, and remembers what it held.
 - Verifies the drive and reports on its health.
 - Tests how fast a drive or a memory card is, and tells when it has become much
   slower.

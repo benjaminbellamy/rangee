@@ -1,5 +1,5 @@
 //! The files a drive no longer needs to keep: those of a laptop, taken on a
-//! trip, that were brought to the main drive, or thrown away and deleted
+//! trip, that were brought to the drive at home, or thrown away and deleted
 //! when the laptop was emptied. The list stays at the root of the drive once
 //! the photos are gone, so that they are not taken for new ones when their
 //! card is read again.

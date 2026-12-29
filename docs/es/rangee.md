@@ -9,7 +9,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Un flujo de trabajo típico](#un-flujo-de-trabajo-típico)
 - [Elegir la unidad de trabajo](#elegir-la-unidad-de-trabajo)
 - [Copias de la unidad de trabajo](#copias-de-la-unidad-de-trabajo)
-- [Traer las fotos de un viaje a la unidad principal](#traer-las-fotos-de-un-viaje-a-la-unidad-principal)
+- [Traer a casa las fotos de un viaje](#traer-a-casa-las-fotos-de-un-viaje)
 - [Hacer la copia de seguridad en línea](#hacer-la-copia-de-seguridad-en-línea)
 - [Importar](#importar)
 - [Las tareas, y salir mientras están en curso](#las-tareas-y-salir-mientras-están-en-curso)
@@ -251,8 +251,8 @@ sincronización.
   se hace, y la ficha lo dice. La ficha de una copia dice cuándo se
   sincronizó por última vez.
 - Una copia que solo contiene algunos álbumes puede ser la activa: su ficha
-  dice cuántos contiene. Lo que importes en ella irá a la unidad que los
-  contiene todos en la próxima sincronización.
+  dice cuántos contiene. Lo que importes en ella irá, en la próxima
+  sincronización, a una unidad que guarde todos los álbumes.
 
 Lo que hace una sincronización:
 
@@ -271,8 +271,14 @@ Lo que hace una sincronización:
 ### Elegir los álbumes de una copia
 
 Una copia puede contener solo algunos álbumes, para un disco más pequeño o
-un NAS. Una de las unidades siempre lo guarda todo, normalmente la activa.
-**Un álbum se copia entero o no se copia**, nunca solo algunas de sus fotos.
+un NAS. **Un álbum se copia entero o no se copia**, nunca solo algunas de
+sus fotos.
+
+Ninguna unidad está por encima de las demás: cada una guarda todos los
+álbumes, o solo algunos. Si quieres una que lo tenga todo, trabaja en ella y
+activa **Guardar todos los álbumes en esta unidad**, en la pestaña **Copias
+locales** de la configuración. Al principio está activado. Si lo desactivas,
+la unidad conserva los álbumes que contiene y solo recibe los que elijas.
 
 Cada álbum tiene un estado para cada copia, como para cada almacenamiento en
 línea:
@@ -286,9 +292,9 @@ línea:
 El estado se elige en los mismos sitios que el de la copia de seguridad en
 línea: en la página de los álbumes; en el menú del álbum, en **Copias
 locales**; en el panel derecho, cuando el álbum está abierto y no hay
-ninguna foto seleccionada; y en la página Importar, para un álbum nuevo.
-Para elegirlo, trabaja en la unidad que contiene todos los álbumes. Nada se
-copia ni se elimina antes de la próxima sincronización.
+ninguna foto seleccionada; y en la página Importar, para un álbum nuevo. Se
+puede elegir desde cualquiera de tus unidades. Nada se copia ni se elimina
+antes de la próxima sincronización.
 
 **«No copiar» elimina el álbum de la copia.** La copia de seguridad en línea
 es distinta: allí, un álbum que ya no copias sigue en línea.
@@ -303,8 +309,9 @@ es distinta: allí, un álbum que ya no copias sigue en línea.
 - Al desactivar **Copiar todos los álbumes de forma predeterminada**, rangée
   pregunta si los álbumes que ya están en la copia se conservan o se
   eliminan.
-- Un álbum hecho en la copia va a la unidad de trabajo activa, y se queda en
-  la copia.
+- Un álbum hecho en la copia va a la unidad de trabajo activa si esta guarda
+  todos los álbumes, y se queda en la copia.
+- Un álbum que debe salir de las dos unidades se queda en una de ellas.
 
 La pestaña **Copias locales** de la configuración muestra la lista de tus
 copias. Una copia marcada se sincroniza con **Sincronizar ahora** y se
@@ -318,12 +325,13 @@ puede elegir nada para ella.
 Aún no se lleva: el contenido de la papelera, los archivos que otros
 programas escriben junto a las fotos, y las copias editadas.
 
-## Traer las fotos de un viaje a la unidad principal
+## Traer a casa las fotos de un viaje
 
 De viaje, puedes trabajar en una unidad del portátil y luego traer sus fotos
-a la unidad principal. Son dos bibliotecas separadas, no copias una de otra.
+a la unidad que usas en casa. Son dos bibliotecas separadas, no copias una
+de otra.
 
-1. Conecta la unidad principal y haz que sea la unidad de trabajo activa.
+1. Conecta la unidad de casa y haz que sea la unidad de trabajo activa.
 2. En la tarjeta de la unidad del portátil, abre **Más** y luego **Llevar sus
    fotos a la unidad activa…**.
 3. Marca los álbumes que quieres traer. Cada uno dice cuántas de sus fotos
@@ -335,9 +343,9 @@ a la unidad principal. Son dos bibliotecas separadas, no copias una de otra.
 
 Qué se trae, y cómo:
 
-- Una foto se reconoce por su contenido. La que la unidad principal ya
-  tiene, incluso en otro álbum o con otro nombre, no se copia de nuevo. La
-  que está en su papelera se omite.
+- Una foto se reconoce por su contenido. La que la unidad de casa ya tiene,
+  incluso en otro álbum o con otro nombre, no se copia de nuevo. La que está
+  en su papelera se omite.
 - Cada archivo se vuelve a leer y se compara. Un archivo dañado en el
   portátil no se copia, y el **Registro** dice cuál es.
 - Un álbum con el mismo nombre en las dos unidades es un solo álbum.
@@ -346,25 +354,25 @@ Qué se trae, y cómo:
 - Lo que se dice de una foto y lo que se calculó vienen con ella. Cuando las
   dos unidades dicen el mismo tipo de cosa, queda la más reciente.
 - Las ediciones de darktable y las copias exportadas también vienen. Cuando
-  son distintas, las de la unidad principal se quedan como están.
+  son distintas, las de la unidad de casa se quedan como están.
 - Nada cambia en el portátil durante la copia. Solo las fotos que están en
-  la unidad principal con todo lo que las acompaña pueden ir a la papelera
-  del portátil, de donde se pueden recuperar.
+  la unidad de casa con todo lo que las acompaña pueden ir a la papelera del
+  portátil, de donde se pueden recuperar.
 
 ### Vaciar el portátil para el próximo viaje
 
-Cuando las fotos están en la unidad principal y en la papelera del portátil,
-el portátil se puede vaciar de una vez. La unidad principal debe estar
+Cuando las fotos están en la unidad de casa y en la papelera del portátil,
+el portátil se puede vaciar de una vez. La unidad de casa debe estar
 conectada y activa: allí se comprueban primero las fotos.
 
 - En la tarjeta de la unidad del portátil, abre **Más** y luego **Vaciar
   esta unidad para el próximo viaje…**. Una ventana dice cuántas fotos se
   eliminarían y cuánto espacio se libera, y pregunta antes.
 - Solo se eliminan las fotos de la papelera, y solo después de leer cada
-  archivo de su copia en la unidad principal y comprobar que es idéntico.
-  Una foto cuya copia falta o está dañada se queda, igual que una que se
-  cambió después en el portátil. El **Registro** dice cuáles son.
-- Las fotos que tiraste durante el viaje nunca fueron a la unidad principal.
+  archivo de su copia en la unidad de casa y comprobar que es idéntico. Una
+  foto cuya copia falta o está dañada se queda, igual que una que se cambió
+  después en el portátil. El **Registro** dice cuáles son.
+- Las fotos que tiraste durante el viaje nunca fueron a la unidad de casa.
   Una casilla, sin marcar al principio, las elimina también.
 - Un álbum que se queda sin fotos va a la papelera de la unidad.
 - El portátil recuerda las fotos eliminadas así. Si siguen en la tarjeta en
@@ -1171,21 +1179,21 @@ En el menú de un álbum, con un clic derecho:
 - **Copiar en otra unidad** lo copia en una copia conectada de la
   biblioteca. En un álbum gris, **Copiar en esta unidad** lo trae aquí.
 - **Eliminar este álbum…** pregunta de dónde. **Eliminar solo de esta
-  unidad** vuelve a leer cada foto en una unidad conectada que contiene
-  todos los álbumes, y luego la elimina aquí definitivamente. Una foto que
-  falta o está dañada allí se queda aquí. **Eliminar de todas partes** mueve
-  el álbum a la papelera de esta unidad y de las copias conectadas. Después
-  solo se puede recuperar a mano. Las copias desconectadas lo harán en su
-  próxima sincronización, y las copias de seguridad en línea lo conservan.
+  unidad** vuelve a leer cada foto en otra unidad conectada que contiene el
+  álbum, y luego la elimina aquí definitivamente. Una foto que falta o está
+  dañada allí se queda aquí. **Eliminar de todas partes** mueve el álbum a
+  la papelera de esta unidad y de las copias conectadas. Después solo se
+  puede recuperar a mano. Las copias desconectadas lo harán en su próxima
+  sincronización, y las copias de seguridad en línea lo conservan.
 - **Olvidar las unidades desconectadas que lo contienen…** hace que rangée
   ya no cuente esas copias. En un álbum gris, **Olvidar este álbum…** lo
   quita de la lista. No se elimina ninguna foto, y lo olvidado vuelve cuando
   la unidad se conecta de nuevo.
 
 Copiar un álbum, o eliminarlo solo de esta unidad, sincroniza las dos
-unidades por completo, no solo ese álbum. Una de las dos debe contener todos
-los álbumes. En una unidad que los contiene todos, **Eliminar solo de esta
-unidad** está en gris.
+unidades por completo, no solo ese álbum. **Eliminar solo de esta unidad**
+está en gris en una unidad que guarda todos los álbumes, y cuando no hay
+conectada otra unidad que contenga el álbum.
 
 ## Lo que rangée calcula a partir de las fotos
 

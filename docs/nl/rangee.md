@@ -1245,6 +1245,8 @@ De instellingen bieden onder AI vier keuzes:
   teksten: bijschriften, titels, berichten en de regels van de terugblikken.
   Ollama moet geïnstalleerd zijn.
 
+![Wat een AI gebruikt, bij elk van de vier keuzes](ai.svg)
+
 Scherpte, licht, de automatische waardering en gelijkende foto’s werken in
 alle vier de gevallen: ze worden berekend, zonder AI. AI uitschakelen wist
 niets: namen, bijschriften en trefwoorden blijven.

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" font-family="sans-serif" font-size="14">
+  <title>Ce qui utilise une IA, avec chacun des quatre choix</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <text x="596.0" y="81" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">Désactiver</text>
+  <text x="596.0" y="98" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">toute IA</text>
+  <text x="708.0" y="81" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">Désactiver les</text>
+  <text x="708.0" y="98" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">LLM</text>
+  <text x="820.0" y="47" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">Activer les</text>
+  <text x="820.0" y="64" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">LLM, mais pas</text>
+  <text x="820.0" y="81" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">pour écrire</text>
+  <text x="820.0" y="98" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">des textes</text>
+  <text x="932.0" y="81" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">Activer les</text>
+  <text x="932.0" y="98" text-anchor="middle" fill="#1f2328" font-size="13" font-weight="bold">LLM pour tout</text>
+  <rect x="20" y="116" width="968" height="80" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="36" y="153.0" text-anchor="start" fill="#4b8501" font-size="15" font-weight="bold">Sans IA</text>
+  <text x="36" y="171.0" text-anchor="start" fill="#1f2328" font-size="12">calculé par rangée</text>
+  <text x="240" y="144.0" text-anchor="start" fill="#1f2328" font-size="14">Netteté, lumière, note automatique</text>
+  <path d="M588.0 139.0l6 6l11 -13" fill="none" stroke="#4b8501" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M700.0 139.0l6 6l11 -13" fill="none" stroke="#4b8501" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M812.0 139.0l6 6l11 -13" fill="none" stroke="#4b8501" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M924.0 139.0l6 6l11 -13" fill="none" stroke="#4b8501" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="240" y="178.0" text-anchor="start" fill="#1f2328" font-size="14">Photos ressemblantes</text>
+  <path d="M588.0 173.0l6 6l11 -13" fill="none" stroke="#4b8501" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M700.0 173.0l6 6l11 -13" fill="none" stroke="#4b8501" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M812.0 173.0l6 6l11 -13" fill="none" stroke="#4b8501" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M924.0 173.0l6 6l11 -13" fill="none" stroke="#4b8501" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="208" width="968" height="80" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
+  <text x="36" y="237.0" text-anchor="start" fill="#0073e5" font-size="15" font-weight="bold">IA dans rangée</text>
+  <text x="36" y="255.0" text-anchor="start" fill="#1f2328" font-size="12">petits modèles de visages,</text>
+  <text x="36" y="271.0" text-anchor="start" fill="#1f2328" font-size="12">rien à installer</text>
+  <text x="240" y="236.0" text-anchor="start" fill="#1f2328" font-size="14">Trouver les visages, regrouper</text>
+  <line x1="590.0" y1="231.0" x2="602.0" y2="231.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M700.0 231.0l6 6l11 -13" fill="none" stroke="#0073e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M812.0 231.0l6 6l11 -13" fill="none" stroke="#0073e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M924.0 231.0l6 6l11 -13" fill="none" stroke="#0073e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="240" y="270.0" text-anchor="start" fill="#1f2328" font-size="14">Voir les sourires et les yeux ouverts</text>
+  <line x1="590.0" y1="265.0" x2="602.0" y2="265.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M700.0 265.0l6 6l11 -13" fill="none" stroke="#0073e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M812.0 265.0l6 6l11 -13" fill="none" stroke="#0073e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M924.0 265.0l6 6l11 -13" fill="none" stroke="#0073e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="300" width="968" height="250" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="36" y="406.0" text-anchor="start" fill="#7764d8" font-size="15" font-weight="bold">LLM dans Ollama</text>
+  <text x="36" y="424.0" text-anchor="start" fill="#1f2328" font-size="12">un programme que vous</text>
+  <text x="36" y="440.0" text-anchor="start" fill="#1f2328" font-size="12">installez, sur cet</text>
+  <text x="36" y="456.0" text-anchor="start" fill="#1f2328" font-size="12">ordinateur</text>
+  <text x="240" y="328.0" text-anchor="start" fill="#1f2328" font-size="14">Trouver les mots-clés d’une photo</text>
+  <line x1="590.0" y1="323.0" x2="602.0" y2="323.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="702.0" y1="323.0" x2="714.0" y2="323.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M812.0 323.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M924.0 323.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="240" y="362.0" text-anchor="start" fill="#1f2328" font-size="14">Ranger vos mots-clés</text>
+  <line x1="590.0" y1="357.0" x2="602.0" y2="357.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="702.0" y1="357.0" x2="714.0" y2="357.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M812.0 357.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M924.0 357.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="240" y="396.0" text-anchor="start" fill="#1f2328" font-size="14">Comprendre la barre d’adresse</text>
+  <line x1="590.0" y1="391.0" x2="602.0" y2="391.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="702.0" y1="391.0" x2="714.0" y2="391.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M812.0 391.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M924.0 391.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="240" y="430.0" text-anchor="start" fill="#1f2328" font-size="14">Écrire légendes et titres</text>
+  <line x1="590.0" y1="425.0" x2="602.0" y2="425.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="702.0" y1="425.0" x2="714.0" y2="425.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="814.0" y1="425.0" x2="826.0" y2="425.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M924.0 425.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="240" y="464.0" text-anchor="start" fill="#1f2328" font-size="14">Écrire et traduire les publications</text>
+  <line x1="590.0" y1="459.0" x2="602.0" y2="459.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="702.0" y1="459.0" x2="714.0" y2="459.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="814.0" y1="459.0" x2="826.0" y2="459.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M924.0 459.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="240" y="498.0" text-anchor="start" fill="#1f2328" font-size="14">Remplir les champs Wikimedia Commons</text>
+  <line x1="590.0" y1="493.0" x2="602.0" y2="493.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="702.0" y1="493.0" x2="714.0" y2="493.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="814.0" y1="493.0" x2="826.0" y2="493.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M924.0 493.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="240" y="532.0" text-anchor="start" fill="#1f2328" font-size="14">Écrire les lignes des souvenirs</text>
+  <line x1="590.0" y1="527.0" x2="602.0" y2="527.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="702.0" y1="527.0" x2="714.0" y2="527.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="814.0" y1="527.0" x2="826.0" y2="527.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M924.0 527.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="500" y="578" text-anchor="middle" fill="#1f2328" font-size="14" font-weight="bold">Vous ne voulez pas d’IA ? Un clic dans les paramètres, sur le premier choix.</text>
+  <text x="500" y="600" text-anchor="middle" fill="#57606a" font-size="12">Tout tourne sur votre ordinateur.</text>
+</svg>

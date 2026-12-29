@@ -54,6 +54,12 @@ lets you sort, annotate, find and share them.
   computer, not in a data centre, work without a network, and nothing is
   paid per photo.
 
+The AI is of two kinds: small models inside rangée, and an LLM that runs in
+Ollama. You choose what it may do, among four choices. If you want no AI, one
+click in the settings disables all of it.
+
+![What uses an AI, with each of the four choices](docs/en/ai.svg)
+
 ## 🕊️ Your freedom
 
 rangée is free software, under the GNU GPL, version 3 or later. You have the

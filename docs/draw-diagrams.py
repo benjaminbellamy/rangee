@@ -3,7 +3,8 @@
 
     docs/draw-diagrams.py LANGUAGE
 
-writes the six pictures in docs/LANGUAGE. For a language other than "en",
+writes the seven pictures in docs/LANGUAGE, and for "en" the one the
+website shows. For a language other than "en",
 docs/LANGUAGE/diagrams.json gives each English text its translation; a text
 it lacks is an error. The pictures have no background, and colours of their
 own on a dark page. With "texts" in place of a language, the English texts
@@ -167,6 +168,56 @@ d.text(865, 300, ["3-2-1"], color=GREEN)
 d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="26" ')
 d.text(500, 620, ["One photo software to import, sort, share, back up. Running on your laptop only."], small=True, color=LINE)
 d.save("overview")
+
+# 7. What uses an AI, and what each choice of the settings lets it do
+def wrapped(text, width):
+    """The words of a text on lines of at most that many letters."""
+    lines = [""]
+    for word in text.split():
+        if lines[-1] and len(lines[-1]) + 1 + len(word) > width:
+            lines.append("")
+        lines[-1] = f"{lines[-1]} {word}".strip()
+    return lines
+def lines_at(x, y, lines, anchor="middle", bold=False, size=14, color=INK):
+    for i, line in enumerate(lines):
+        d.b.append(f'  <text x="{x}" y="{y + i * (size + 4)}" text-anchor="{anchor}" fill="{color}" font-size="{size}"{" font-weight=\"bold\"" if bold else ""}>{html.escape(line)}</text>')
+OPTIONS = ["Disable all AI", "Disable LLM", "Enable LLM, but not to write texts", "Enable LLM for everything"]
+# Each kind of work: its colour, its name, what it is, then its features with
+# the first of the options that lets them work.
+KINDS = [
+    (GREEN, "Without AI", "calculated by rangée", [("Sharpness, light, automatic rating", 0), ("Look-alikes", 0)]),
+    (BLUE, "AI inside rangée", "small face models, nothing to install", [("Find faces, group people", 1), ("See smiles and open eyes", 1)]),
+    (PURPLE, "LLM in Ollama", "a program you install, on this computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3)]),
+]
+ROW, LEFT, WIDE = 34, 540, 112
+d = D(1000, 610, "What uses an AI, with each of the four choices")
+for at, option in enumerate(OPTIONS):
+    said_here = wrapped(tr(option), 14)
+    lines_at(LEFT + at * WIDE + WIDE / 2, 98 - (len(said_here) - 1) * 17, said_here, bold=True, size=13)
+top = 116
+for color, name, about, features in KINDS:
+    tall = len(features) * ROW + 12
+    d.b.append(f'  <rect x="20" y="{top}" width="{LEFT + 4 * WIDE - 20}" height="{tall}" rx="10" fill="{color}" fill-opacity="0.12" stroke="{color}" stroke-width="1.5"/>')
+    about = wrapped(tr(about), 26)
+    middle = top + tall / 2 + 5 - len(about) * 8
+    lines_at(36, middle, [tr(name)], anchor="start", bold=True, size=15, color=color)
+    lines_at(36, middle + 18, about, anchor="start", size=12)
+    for row, (feature, first) in enumerate(features):
+        y = top + 6 + row * ROW + ROW / 2
+        lines_at(240, y + 5, [tr(feature)], anchor="start")
+        for at in range(len(OPTIONS)):
+            x = LEFT + at * WIDE + WIDE / 2
+            if at >= first:
+                d.b.append(f'  <path d="M{x - 8} {y}l6 6l11 -13" fill="none" stroke="{color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>')
+            else:
+                d.b.append(f'  <line x1="{x - 6}" y1="{y}" x2="{x + 6}" y2="{y}" stroke="{LINE}" stroke-width="1.5"/>')
+    top += tall + 12
+lines_at(500, top + 16, [tr("You want no AI? One click in the settings, on the first choice.")], bold=True)
+lines_at(500, top + 38, [tr("All of it runs on your computer.")], size=12, color=LINE)
+d.save("ai")
+if language == "en":
+    # The website holds its own copy: nothing else of the project is served.
+    (HERE.parent / "website" / "ai.svg").write_text((out / "ai.svg").read_text(encoding="utf-8"), encoding="utf-8")
 
 if language == "texts":
     print("\n".join(dict.fromkeys(texts)))

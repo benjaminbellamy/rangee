@@ -4739,6 +4739,9 @@ msgstr "Vider le disque"
 msgid "Select photos first"
 msgstr "Sélectionnez d’abord des photos"
 
+msgid "There is no photo here to analyse"
+msgstr "Il n’y a aucune photo à analyser ici"
+
 msgid "erased"
 msgstr "effacé"
 
@@ -4804,9 +4807,6 @@ msgstr "Nouveau groupe dans cette branche, si vous en voulez un"
 
 msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
 msgstr "Un nom saisi ici crée un groupe dans la branche choisie ci-dessus, et y met le mot-clé"
-
-msgid "There is no photo here to analyse"
-msgstr "Il n’y a aucune photo à analyser ici"
 
 msgid "These photos will be analysed after those being analysed now"
 msgstr "Ces photos seront analysées après celles en cours d’analyse"

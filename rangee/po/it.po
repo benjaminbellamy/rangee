@@ -4739,6 +4739,9 @@ msgstr "Svuota l’unità"
 msgid "Select photos first"
 msgstr "Selezionare prima delle foto"
 
+msgid "There is no photo here to analyse"
+msgstr "Qui non ci sono foto da analizzare"
+
 msgid "erased"
 msgstr "cancellato"
 
@@ -4804,9 +4807,6 @@ msgstr "Nuovo gruppo in questo ramo, se serve"
 
 msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
 msgstr "Un nome scritto qui crea un gruppo nel ramo scelto sopra e vi mette la parola chiave"
-
-msgid "There is no photo here to analyse"
-msgstr "Qui non ci sono foto da analizzare"
 
 msgid "These photos will be analysed after those being analysed now"
 msgstr "Queste foto verranno analizzate dopo quelle in corso"

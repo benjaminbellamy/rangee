@@ -1302,8 +1302,10 @@ buen comienzo.
 - Un álbum entero espera en la cola del panel Tareas; unas pocas fotos se
   procesan enseguida.
 - **Analizar** está también en el menú de un álbum y de una foto. **Todo de
-  nuevo** y **Borrar los resultados** preguntan de cuál de los tres
-  trabajos se trata.
+  nuevo** y **Borrar los resultados** preguntan de cuál de los tres trabajos
+  se trata. **Todo de nuevo** toma todas las fotos mostradas cuando no hay
+  ninguna seleccionada; **Borrar los resultados** solo actúa sobre fotos
+  seleccionadas.
 - **Borrar los resultados** quita lo que rangée ha calculado y conserva lo
   que has dicho tú: tus estrellas, los textos que has escrito, las caras
   que has nombrado.

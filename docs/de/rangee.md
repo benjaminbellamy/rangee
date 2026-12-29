@@ -1348,8 +1348,10 @@ stimmen. 1 ist ein guter Anfang.
 - Ein ganzes Album wartet in der Warteschlange des Bereichs Aufgaben;
   einige wenige Fotos werden sofort verarbeitet.
 - **Analysieren** steht auch im Menü eines Albums und eines Fotos. **Alles
-  noch einmal** und **Ergebnisse löschen** fragen, welcher der drei
-  Vorgänge gemeint ist.
+  noch einmal** und **Ergebnisse löschen** fragen, welcher der drei Vorgänge
+  gemeint ist. **Alles noch einmal** nimmt alle angezeigten Fotos, wenn
+  keines ausgewählt ist; **Ergebnisse löschen** betrifft nur ausgewählte
+  Fotos.
 - **Ergebnisse löschen** nimmt weg, was rangée berechnet hat, und behält,
   was Sie gesagt haben: Ihre Sterne, die Texte, die Sie eingegeben haben,
   die Gesichter, die Sie benannt haben.

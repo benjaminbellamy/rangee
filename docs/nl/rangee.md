@@ -1314,7 +1314,9 @@ begin.
   worden meteen verwerkt.
 - **Analyseren** staat ook in het menu van een album en van een foto.
   **Alles opnieuw** en **Resultaten wissen** vragen om welke van de drie
-  taken het gaat.
+  taken het gaat. **Alles opnieuw** neemt alle getoonde foto’s als er geen
+  is geselecteerd; **Resultaten wissen** werkt alleen op geselecteerde
+  foto’s.
 - **Resultaten wissen** haalt weg wat rangée heeft berekend en bewaart wat
   u hebt gezegd: uw sterren, de teksten die u hebt getypt, de gezichten die
   u een naam hebt gegeven.

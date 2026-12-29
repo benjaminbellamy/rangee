@@ -4739,6 +4739,9 @@ msgstr "Laufwerk leeren"
 msgid "Select photos first"
 msgstr "Wählen Sie zuerst Fotos aus"
 
+msgid "There is no photo here to analyse"
+msgstr "Hier gibt es kein Foto zum Analysieren"
+
 msgid "erased"
 msgstr "entfernt"
 
@@ -4804,9 +4807,6 @@ msgstr "Neue Gruppe in diesem Zweig, falls gewünscht"
 
 msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
 msgstr "Ein hier eingegebener Name legt im oben gewählten Zweig eine Gruppe an und ordnet das Stichwort ihr zu"
-
-msgid "There is no photo here to analyse"
-msgstr "Hier gibt es kein Foto zum Analysieren"
 
 msgid "These photos will be analysed after those being analysed now"
 msgstr "Diese Fotos werden nach den gerade laufenden analysiert"

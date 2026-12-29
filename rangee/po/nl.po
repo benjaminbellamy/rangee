@@ -4739,6 +4739,9 @@ msgstr "De schijf leegmaken"
 msgid "Select photos first"
 msgstr "Selecteer eerst foto’s"
 
+msgid "There is no photo here to analyse"
+msgstr "Er is hier geen foto om te analyseren"
+
 msgid "erased"
 msgstr "gewist"
 
@@ -4804,9 +4807,6 @@ msgstr "Nieuwe groep in deze tak, als u er een wilt"
 
 msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
 msgstr "Een naam die u hier typt, maakt een groep in de hierboven gekozen tak en zet het trefwoord erin"
-
-msgid "There is no photo here to analyse"
-msgstr "Er is hier geen foto om te analyseren"
 
 msgid "These photos will be analysed after those being analysed now"
 msgstr "Deze foto’s worden geanalyseerd na de foto’s die nu bezig zijn"

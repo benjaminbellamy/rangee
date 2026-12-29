@@ -1294,7 +1294,8 @@ sorprendenti, ma con più errori e più cose non vere. 1 è un buon inizio.
   vengono elaborate subito.
 - **Analizza** è anche nel menù di un album e di una foto. **Tutto di
   nuovo** e **Cancella i risultati** chiedono di quale dei tre lavori si
-  tratta.
+  tratta. **Tutto di nuovo** prende tutte le foto mostrate quando nessuna è
+  selezionata; **Cancella i risultati** agisce solo su foto selezionate.
 - **Cancella i risultati** toglie ciò che rangée ha calcolato e conserva
   ciò che ha detto l'utente: le sue stelle, i testi digitati, i volti a cui
   ha dato un nome.

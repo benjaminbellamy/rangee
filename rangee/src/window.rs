@@ -14956,9 +14956,16 @@ impl Ui {
                 self.work_on(folders, job, ask);
             }
             Message::PhotosWork(job, ask) => {
-                let photos = self.selected_photos();
+                let photos = match ask {
+                    // Nothing is erased for good without a selection.
+                    WorkAsk::Erase => self.selected_photos(),
+                    WorkAsk::Do | WorkAsk::Redo => self.selected_or_shown_photos(),
+                };
                 if photos.is_empty() {
-                    self.say(&tr("Select photos first"));
+                    self.say(&match ask {
+                        WorkAsk::Erase => tr("Select photos first"),
+                        WorkAsk::Do | WorkAsk::Redo => tr("There is no photo here to analyse"),
+                    });
                 } else {
                     let folders = by_folder(photos)
                         .into_iter()

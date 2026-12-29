@@ -4733,6 +4733,9 @@ msgstr ""
 msgid "Select photos first"
 msgstr ""
 
+msgid "There is no photo here to analyse"
+msgstr ""
+
 msgid "erased"
 msgstr ""
 
@@ -4797,9 +4800,6 @@ msgid "New group in this branch, if you want one"
 msgstr ""
 
 msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
-msgstr ""
-
-msgid "There is no photo here to analyse"
 msgstr ""
 
 msgid "These photos will be analysed after those being analysed now"

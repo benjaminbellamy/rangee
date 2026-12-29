@@ -1218,7 +1218,9 @@ mistakes and more things that are not true. 1 is a good start.
 - A whole album waits in the queue of the Tasks panel; a few photos are
   processed at once.
 - **Analyse** is also in the menu of an album and of a photo. **All again**
-  and **Erase the results** ask which of the three jobs is meant.
+  and **Erase the results** ask which of the three jobs is meant. **All
+  again** takes all the photos shown when none is selected; **Erase the
+  results** only acts on selected photos.
 - **Erase the results** takes away what rangée worked out and keeps what
   you said: your stars, the texts you typed, the faces you named.
 - The right panel has a line for each job: its result, "Not analysed",

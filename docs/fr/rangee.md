@@ -1334,7 +1334,9 @@ choses fausses. 1 est un bon début.
   sont traitées tout de suite.
 - **Analyser** est aussi dans le menu d’un album et d’une photo. **Tout
   refaire** et **Effacer les résultats** demandent lequel des trois travaux
-  est concerné.
+  est concerné. **Tout refaire** prend toutes les photos affichées quand
+  aucune n’est sélectionnée ; **Effacer les résultats** n’agit que sur des
+  photos sélectionnées.
 - **Effacer les résultats** enlève ce que rangée a calculé et garde ce que
   vous avez dit : vos étoiles, les textes que vous avez tapés, les visages
   que vous avez nommés.

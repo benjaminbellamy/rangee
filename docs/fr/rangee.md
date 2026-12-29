@@ -1863,3 +1863,17 @@ Ceci est prévu et pas encore construit :
   restaurer.
 - Le partage sur Wikimedia Commons, et un album derrière un lien.
 - Des scripts, et la possibilité de laisser un assistant piloter rangée.
+
+## Votre avis
+
+Votre avis compte : l’open source, c’est avant tout ce qu’en disent ses
+utilisateurs et utilisatrices. Mais ce projet est fait gratuitement, et
+personne ne le finance. Gardez-le à l’esprit en écrivant.
+
+[Écrire votre message sur GitHub](https://github.com/benjaminbellamy/rangee/issues/new)
+
+- Toutes les idées sont les bienvenues : aucune n’est mauvaise.
+- N’hésitez pas à proposer une pull request.
+- Les messages agressifs sont supprimés sans aucun avertissement.
+- Les messages générés par une IA sur un problème de sécurité sont ignorés,
+  sauf s’ils viennent avec un correctif complet, vérifié par un être humain.

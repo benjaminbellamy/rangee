@@ -74,6 +74,20 @@ right to:
 
 What the licence asks in return is told under [Licence](#️-licence).
 
+## 💬 Your feedback
+
+Your feedback matters: open source is all about what its users say. But this
+project is made for free, and nobody funds it. Please keep that in mind when
+you write.
+
+[Write your message on GitHub](https://github.com/benjaminbellamy/rangee/issues/new)
+
+- All ideas are welcome: none is bad.
+- Feel free to write a pull request.
+- Aggressive messages are deleted without any warning.
+- AI-generated messages about a security issue are ignored, unless they come
+  with a complete fix, verified by a human.
+
 ## 💡 Why it is made this way
 
 - **Why not an online photo service.** Privacy: photos and faces are not read by a

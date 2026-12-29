@@ -1823,3 +1823,18 @@ Esto está previsto y no está hecho:
 - Ver lo que contiene la copia de seguridad cifrada sin restaurarla.
 - Compartir en Wikimedia Commons, y un álbum tras un enlace.
 - Scripts, y dejar que un asistente maneje rangée.
+
+## Tu opinión
+
+Tu opinión cuenta: el código abierto vive de lo que dice la gente que lo
+usa. Pero este proyecto se hace gratis y nadie lo financia. Tenlo en cuenta
+cuando escribas.
+
+[Escribe tu mensaje en GitHub](https://github.com/benjaminbellamy/rangee/issues/new)
+
+- Todas las ideas son bienvenidas: ninguna es mala.
+- Puedes proponer una pull request cuando quieras.
+- Los mensajes agresivos se eliminan sin ningún aviso.
+- Los mensajes generados por una IA sobre un problema de seguridad se
+  ignoran, salvo que traigan una solución completa, verificada por una
+  persona.

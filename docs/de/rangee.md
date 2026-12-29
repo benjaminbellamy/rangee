@@ -1891,3 +1891,18 @@ Das ist geplant und noch nicht gebaut:
 - Teilen auf Wikimedia Commons sowie ein Album hinter einem Link.
 - Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu
   lassen.
+
+## Ihre Rückmeldung
+
+Ihre Rückmeldung zählt: Open Source lebt von dem, was die Menschen sagen,
+die es nutzen. Dieses Projekt entsteht aber unentgeltlich, und niemand
+finanziert es. Bitte denken Sie daran, wenn Sie schreiben.
+
+[Ihre Nachricht auf GitHub schreiben](https://github.com/benjaminbellamy/rangee/issues/new)
+
+- Alle Ideen sind willkommen: Keine ist schlecht.
+- Schreiben Sie gern einen Pull Request.
+- Aggressive Nachrichten werden ohne jede Warnung gelöscht.
+- Von einer KI erzeugte Nachrichten über ein Sicherheitsproblem werden
+  ignoriert, es sei denn, sie enthalten eine vollständige, von einem
+  Menschen geprüfte Lösung.

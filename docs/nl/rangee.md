@@ -1838,3 +1838,18 @@ Dit is gepland en nog niet gebouwd:
 - Bekijken wat de versleutelde back-up bevat, zonder hem terug te zetten.
 - Delen op Wikimedia Commons, en een album achter een link.
 - Scripts, en rangée door een assistent laten bedienen.
+
+## Uw mening
+
+Uw mening telt: open source draait om wat de gebruikers zeggen. Maar dit
+project wordt gratis gemaakt en niemand financiert het. Houd daar rekening
+mee als u schrijft.
+
+[Schrijf uw bericht op GitHub](https://github.com/benjaminbellamy/rangee/issues/new)
+
+- Alle ideeën zijn welkom: geen enkel idee is slecht.
+- U mag gerust een pull request schrijven.
+- Agressieve berichten worden zonder enige waarschuwing verwijderd.
+- Door AI gemaakte berichten over een beveiligingsprobleem worden genegeerd,
+  tenzij er een volledige oplossing bij zit die door een mens is
+  gecontroleerd.

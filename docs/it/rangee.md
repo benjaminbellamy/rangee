@@ -1821,3 +1821,17 @@ Queste funzioni sono previste e non ancora realizzate:
   ripristinarlo.
 - La condivisione su Wikimedia Commons, e un album dietro un collegamento.
 - Gli script, e la possibilità di far guidare rangée da un assistente.
+
+## Opinioni e idee
+
+Ogni opinione conta: l'open source vive di ciò che dice chi lo usa. Ma
+questo progetto è fatto gratis e nessuno lo finanzia. È bene tenerlo a mente
+quando si scrive.
+
+[Scrivere un messaggio su GitHub](https://github.com/benjaminbellamy/rangee/issues/new)
+
+- Tutte le idee sono benvenute: nessuna è cattiva.
+- Le pull request sono benvenute.
+- I messaggi aggressivi vengono eliminati senza alcun avviso.
+- I messaggi generati da un'IA su un problema di sicurezza vengono ignorati,
+  a meno che portino una correzione completa, verificata da una persona.

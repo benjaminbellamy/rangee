@@ -130,7 +130,7 @@
  "Immich, Pixelfed": "Immich, Pixelfed",
  "Wikimedia Commons": "Wikimedia Commons",
  "Wikimedia Commons,": "Wikimedia Commons,",
- "What uses an AI, with each of the four choices": "Wat een AI gebruikt, bij elk van de vier keuzes",
+ "What AI does in rangée, depending on your choice": "Wat AI in rangée doet, volgens uw keuze",
  "Without AI": "Zonder AI",
  "calculated by rangée": "berekend door rangée",
  "Sharpness, light, automatic rating": "Scherpte, licht, automatische waardering",
@@ -153,5 +153,9 @@
  "Disable all AI": "Alle AI uitschakelen",
  "Disable LLM": "LLM uitschakelen",
  "Enable LLM, but not to write texts": "LLM inschakelen, maar niet om teksten te schrijven",
- "Enable LLM for everything": "LLM voor alles inschakelen"
+ "Enable LLM for everything": "LLM voor alles inschakelen",
+ "What rangée can do": "Wat rangée kan doen",
+ "Your choice, in the settings of rangée": "Uw keuze, in de instellingen van rangée",
+ "rangée does it": "rangée doet het",
+ "rangée does not do it": "rangée doet het niet"
 }

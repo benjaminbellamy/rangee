@@ -1260,7 +1260,7 @@ Les paramètres, sous IA, offrent quatre choix :
   textes : légendes, titres, publications et lignes des souvenirs. Ollama
   doit être installé.
 
-![Ce qui utilise une IA, avec chacun des quatre choix](ai.svg)
+![Ce que l’IA fait dans rangée, selon votre choix](ai.svg)
 
 La netteté, la lumière, la note automatique et les photos semblables
 marchent dans les quatre cas : elles sont calculées, sans IA. Désactiver

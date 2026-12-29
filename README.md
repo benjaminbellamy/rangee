@@ -58,7 +58,7 @@ The AI is of two kinds: small models inside rangée, and an LLM that runs in
 Ollama. You choose what it may do, among four choices. If you want no AI, one
 click in the settings disables all of it.
 
-![What uses an AI, with each of the four choices](docs/en/ai.svg)
+![What AI does in rangée, depending on your choice](docs/en/ai.svg)
 
 ## 🕊️ Your freedom
 

@@ -1152,7 +1152,7 @@ The settings, under AI, offer four choices:
   captions, titles, posts and the lines of memories. Ollama must be
   installed.
 
-![What uses an AI, with each of the four choices](ai.svg)
+![What AI does in rangée, depending on your choice](ai.svg)
 
 Sharpness, light, the automatic rating and look-alikes work in all four
 cases: they are calculated, without AI. Turning AI off erases nothing:

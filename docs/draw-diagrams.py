@@ -169,7 +169,7 @@ d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="26" ')
 d.text(500, 620, ["One photo software to import, sort, share, back up. Running on your laptop only."], small=True, color=LINE)
 d.save("overview")
 
-# 7. What uses an AI, and what each choice of the settings lets it do
+# 7. What rangée does with AI, and what each choice of the settings lets it do
 def wrapped(text, width):
     """The words of a text on lines of at most that many letters."""
     lines = [""]
@@ -190,11 +190,25 @@ KINDS = [
     (PURPLE, "LLM in Ollama", "a program you install, on this computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3)]),
 ]
 ROW, LEFT, WIDE = 34, 540, 112
-d = D(1000, 610, "What uses an AI, with each of the four choices")
+TITLE = "What AI does in rangée, depending on your choice"
+d = D(1000, 748, TITLE)
+lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
+RIGHT = LEFT + 4 * WIDE
+# What each side of the table is: without that, nobody can read it.
+for x, wide, color, what in [
+    (20, LEFT - 32, INK, "What rangée can do"),
+    (LEFT, RIGHT - LEFT, ACC, "Your choice, in the settings of rangée"),
+]:
+    d.b.append(f'  <rect x="{x}" y="50" width="{wide}" height="32" rx="8" fill="{color}" fill-opacity="0.15"/>')
+    lines_at(x + wide / 2, 71, [tr(what)], bold=True, size=15, color=color)
 for at, option in enumerate(OPTIONS):
+    x = LEFT + at * WIDE
+    d.b.append(f'  <rect x="{x + 3}" y="90" width="{WIDE - 6}" height="120" rx="8" fill="none" stroke="{ACC}" stroke-width="1.5"/>')
+    # The round button of a choice, as in the settings.
+    d.b.append(f'  <circle cx="{x + WIDE / 2}" cy="104" r="6" fill="none" stroke="{ACC}" stroke-width="1.5"/>')
     said_here = wrapped(tr(option), 14)
-    lines_at(LEFT + at * WIDE + WIDE / 2, 98 - (len(said_here) - 1) * 17, said_here, bold=True, size=13)
-top = 116
+    lines_at(x + WIDE / 2, 168 - (len(said_here) - 1) * 8.5, said_here, bold=True, size=13)
+top = 220
 for color, name, about, features in KINDS:
     tall = len(features) * ROW + 12
     d.b.append(f'  <rect x="20" y="{top}" width="{LEFT + 4 * WIDE - 20}" height="{tall}" rx="10" fill="{color}" fill-opacity="0.12" stroke="{color}" stroke-width="1.5"/>')
@@ -212,6 +226,12 @@ for color, name, about, features in KINDS:
             else:
                 d.b.append(f'  <line x1="{x - 6}" y1="{y}" x2="{x + 6}" y2="{y}" stroke="{LINE}" stroke-width="1.5"/>')
     top += tall + 12
+mark = top + 14
+d.b.append(f'  <path d="M{LEFT - 220} {mark}l6 6l11 -13" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>')
+lines_at(LEFT - 195, mark + 5, [tr("rangée does it")], anchor="start")
+d.b.append(f'  <line x1="{LEFT + 20}" y1="{mark}" x2="{LEFT + 32}" y2="{mark}" stroke="{LINE}" stroke-width="1.5"/>')
+lines_at(LEFT + 41, mark + 5, [tr("rangée does not do it")], anchor="start")
+top += 34
 lines_at(500, top + 16, [tr("You want no AI? One click in the settings, on the first choice.")], bold=True)
 lines_at(500, top + 38, [tr("All of it runs on your computer.")], size=12, color=LINE)
 d.save("ai")

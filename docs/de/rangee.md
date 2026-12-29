@@ -1276,7 +1276,7 @@ Die Einstellungen bieten unter KI vier Möglichkeiten:
   Bildunterschriften, Titel, Beiträge und die Zeilen der Rückblicke. Ollama
   muss installiert sein.
 
-![Was eine KI nutzt, bei jeder der vier Möglichkeiten](ai.svg)
+![Was KI in rangée tut, je nach Ihrer Wahl](ai.svg)
 
 Schärfe, Licht, die automatische Bewertung und ähnliche Fotos funktionieren
 in allen vier Fällen: Sie werden berechnet, ohne KI. KI auszuschalten löscht

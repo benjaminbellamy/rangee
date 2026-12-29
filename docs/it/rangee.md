@@ -1223,7 +1223,7 @@ Le impostazioni, in IA, offrono quattro scelte:
   didascalie, titoli, post e le righe dei ricordi. Ollama deve essere
   installato.
 
-![Che cosa usa un'IA, con ognuna delle quattro scelte](ai.svg)
+![Che cosa fa l’IA in rangée, secondo la scelta fatta](ai.svg)
 
 Nitidezza, luce, valutazione automatica e foto simili funzionano in tutti e
 quattro i casi: sono calcolate, senza IA. Disattivare l'IA non cancella

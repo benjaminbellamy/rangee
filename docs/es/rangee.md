@@ -1230,7 +1230,7 @@ La configuración, en IA, ofrece cuatro opciones:
   pies de foto, títulos, publicaciones y las líneas de los recuerdos. Ollama
   tiene que estar instalado.
 
-![Qué usa una IA, con cada una de las cuatro opciones](ai.svg)
+![Lo que hace la IA en rangée, según tu elección](ai.svg)
 
 La nitidez, la luz, la puntuación automática y las fotos parecidas funcionan
 en los cuatro casos: se calculan, sin IA. Desactivar la IA no borra nada:

@@ -873,6 +873,10 @@ l'ultimo usato:
   perché nessuna si veda due volte. I bordi di una foto possono essere
   tagliati; i volti restano visibili quando rangée li ha trovati.
 
+Il titolo della pagina o del ricordo appare sulla prima foto, in tutti e tre
+i modi. Sotto si legge quando sono state scattate le foto, o quante sono
+quando il titolo è una data.
+
 Spazio mette in pausa. Le frecce sinistra e destra vanno alla foto
 precedente e successiva, o fanno arrivare o uscire una foto del mosaico. 1,
 2 e 3 cambiano modo, ed Esc torna alla pagina. Muovendo il mouse appare una

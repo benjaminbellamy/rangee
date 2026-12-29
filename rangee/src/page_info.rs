@@ -78,6 +78,29 @@ fn counted<'a>(names: impl Iterator<Item = &'a str>) -> String {
 }
 
 impl Page {
+    /// The first day and the last its photos were taken, of those known.
+    fn days(&self) -> Option<(&str, &str)> {
+        let days = || self.photos.iter().filter_map(|photo| photo.day.as_deref());
+        Some((days().min()?, days().max()?))
+    }
+
+    /// The small line under its title as its photos play: when they were
+    /// taken, by months to be short, or how many they are when the title
+    /// says that already.
+    pub fn under_title(&self) -> String {
+        let month = |day: &str| day.get(..7).unwrap_or(day).to_string();
+        let when = match self.days() {
+            None => return self.contents.clone(),
+            Some((first, last)) if first == last => first.to_string(),
+            Some((first, last)) if month(first) == month(last) => month(first),
+            Some((first, last)) => format!("{} – {}", month(first), month(last)),
+        };
+        match when == self.title {
+            true => self.contents.clone(),
+            false => when,
+        }
+    }
+
     /// The lines of the panel, each a name and its value. `rated` tells
     /// whether the user rated a photo, `analysed` whether rangée did.
     pub fn lines(
@@ -92,16 +115,10 @@ impl Page {
                 .replace("{shown}", &count.to_string())
                 .replace("{all}", &photos)
         };
-        let mut days: Vec<&str> = self
-            .photos
-            .iter()
-            .filter_map(|photo| photo.day.as_deref())
-            .collect();
-        days.sort_unstable();
-        let taken = match (days.first(), days.last()) {
-            (Some(first), Some(last)) if first == last => first.to_string(),
-            (Some(first), Some(last)) => format!("{first} → {last}"),
-            _ => String::new(),
+        let taken = match self.days() {
+            Some((first, last)) if first == last => first.to_string(),
+            Some((first, last)) => format!("{first} → {last}"),
+            None => String::new(),
         };
         let size = self.photos.iter().map(|photo| photo.size).sum();
         let count = |told: &dyn Fn(&(String, String)) -> bool| {
@@ -156,6 +173,25 @@ mod tests {
             camera: camera.map(str::to_string),
             people: people.iter().map(|name| name.to_string()).collect(),
         }
+    }
+
+    #[test]
+    fn a_slideshow_says_when_or_how_many_when_the_title_says_when() {
+        let page = |title: &str, days: &[Option<&str>]| Page {
+            title: title.to_string(),
+            contents: "2 photos".to_string(),
+            photos: days.iter().map(|day| shown("a", *day, None, &[])).collect(),
+        };
+        let (early, late) = (Some("2026-08-14"), Some("2026-08-16"));
+        let under = |title, days: &[Option<&str>]| page(title, days).under_title();
+        assert_eq!(under("Tour", &[late, None, early]), "2026-08");
+        assert_eq!(
+            under("Tour", &[Some("2026-09-01"), early]),
+            "2026-08 – 2026-09"
+        );
+        assert_eq!(under("Tour", &[early, early]), "2026-08-14");
+        assert_eq!(under("2026-08-14", &[early, early]), "2 photos");
+        assert_eq!(under("Tour", &[None]), "2 photos");
     }
 
     #[test]

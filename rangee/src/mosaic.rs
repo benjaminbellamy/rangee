@@ -20,7 +20,7 @@ use crate::slideshow::Read;
 
 /// The space between two photos.
 const GAP: f64 = 0.008;
-/// How wide the title of a memory is at most.
+/// How wide the title is at most.
 const TITLE: f64 = 1.2;
 /// How many squares a photo may take, across and down.
 const SPANS: [[usize; 2]; 6] = [[1, 1], [2, 2], [1, 2], [2, 1], [1, 3], [3, 1]];
@@ -474,7 +474,7 @@ pub struct Play {
     pub first: usize,
     /// How long a photo stays in the other modes.
     pub seconds: f64,
-    pub title: Option<Title>,
+    pub title: Title,
 }
 
 /// A change under way: how much of it is done, from 0 to 1.
@@ -786,7 +786,7 @@ impl Mosaic {
         self.imp().playing.replace(Some(Playing {
             first: play.first,
             seconds: play.seconds,
-            title: play.title,
+            title: Some(play.title),
             course: None,
             tiles: Vec::new(),
             changed: 0,

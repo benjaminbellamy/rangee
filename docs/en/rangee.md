@@ -819,6 +819,10 @@ last one you used:
   seen twice. The edges of a photo may be cut; faces stay in view when
   rangée found them.
 
+The title of the page or of the memory shows over the first photo, in all
+three modes. Under it is when the photos were taken, or how many they are
+when the title is a date.
+
 Space pauses. The Left and Right arrows go to the photo before and after, or
 have one photo of the mosaic come or leave. 1, 2 and 3 change the mode, and
 Escape comes back to the page. Moving the mouse shows a bar with the same

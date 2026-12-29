@@ -893,6 +893,10 @@ dernier utilisé :
   peuvent être coupés ; les visages restent visibles quand rangée les a
   trouvés.
 
+Le titre de la page ou du souvenir s’affiche sur la première photo, dans les
+trois modes. Dessous, on lit quand les photos ont été prises, ou combien il
+y en a quand le titre est une date.
+
 Espace met en pause. Les flèches gauche et droite vont à la photo précédente
 et suivante, ou font venir ou partir une photo de la mosaïque. 1, 2 et 3
 changent de mode, et Échap revient à la page. Bouger la souris montre une

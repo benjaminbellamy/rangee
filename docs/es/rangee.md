@@ -874,6 +874,10 @@ La pequeña flecha junto al botón ofrece tres modos; rangée recuerda el
   quedar recortados; las caras siguen a la vista cuando rangée las ha
   encontrado.
 
+El título de la página o del recuerdo aparece sobre la primera foto, en los
+tres modos. Debajo se lee cuándo se hicieron las fotos, o cuántas hay cuando
+el título es una fecha.
+
 Espacio pone en pausa. Las flechas izquierda y derecha van a la foto
 anterior y a la siguiente, o hacen llegar o salir una foto del mosaico. 1, 2
 y 3 cambian de modo, y Escape vuelve a la página. Al mover el ratón aparece

@@ -1,4 +1,4 @@
-//! The title of a memory, over the photos that play: heavy letters, and
+//! The title of a slideshow, over the photos that play: heavy letters, and
 //! under them a line of light ones made as wide.
 
 use std::cell::{Cell, RefCell};
@@ -57,7 +57,7 @@ pub fn add_fonts(widget: &impl IsA<gtk::Widget>) -> Result<(), String> {
     Ok(())
 }
 
-/// What a memory is called, and when it was.
+/// What a memory or a page is called, and when it was.
 #[derive(Debug, Clone)]
 pub struct Title {
     pub name: String,
@@ -183,9 +183,9 @@ glib::wrapper! {
 }
 
 impl Heading {
-    pub fn new(title: Option<Title>) -> Heading {
+    pub fn new(title: Title) -> Heading {
         let heading: Heading = glib::Object::new();
-        heading.imp().title.replace(title);
+        heading.imp().title.replace(Some(title));
         heading
     }
 }

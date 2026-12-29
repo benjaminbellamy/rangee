@@ -11354,7 +11354,7 @@ impl Ui {
                 if let Some(mode) = mode {
                     self.set_slideshow_mode(mode);
                 }
-                self.play_slideshow(self.settings.slideshow_mode(), None);
+                self.play_slideshow(self.settings.slideshow_mode());
             }
             Message::MemoriesPlayChosen(mode) => {
                 if let Err(error) = self.settings.set_memories_play(mode) {
@@ -22702,21 +22702,36 @@ impl Ui {
             return;
         };
         self.memory_opened.set(false);
-        if let Some(memory) = known.filter(|_| self.photos.n_items() > 0) {
+        if known.is_some() && self.photos.n_items() > 0 {
+            self.play_slideshow(mode);
+        }
+    }
+
+    /// What is written over the photos of the page as they play: that of the
+    /// memory, else the title of the page and when its photos were taken.
+    fn title_of_slideshow(&self) -> Title {
+        let place = self.state.borrow().history.current().clone();
+        if let Place::Memory(subject) = place
+            && let Some(Some(memory)) = self.known_memory(&subject)
+        {
             let written = self.line_of_memory_shown();
             let written = written.filter(|_| self.settings.memories_written());
-            let title = Title {
+            return Title {
                 name: memories::title(&subject, memory.south),
                 when: written.map_or_else(|| memories::when(&memory), |line| line.text),
             };
-            self.play_slideshow(mode, Some(title));
+        }
+        let page = self.page.borrow();
+        Title {
+            name: page.title.clone(),
+            when: page.under_title(),
         }
     }
 
     /// Plays the photos of the page on the whole screen, without the
     /// videos: those selected when there are several, else all of them from
     /// the one selected on.
-    fn play_slideshow(&self, mode: slideshow::Mode, title: Option<Title>) {
+    fn play_slideshow(&self, mode: slideshow::Mode) {
         let on_page = self.stack.visible_child_name().as_deref() == Some("photos");
         let Some(root) = self.library_root().filter(|_| on_page) else {
             self.say(&tr("Open a page of photos first"));
@@ -22761,7 +22776,7 @@ impl Ui {
             &self.sender,
             photos,
             place,
-            title,
+            self.title_of_slideshow(),
             mode,
             self.settings.slideshow_seconds(),
         );

@@ -171,9 +171,11 @@ pub struct Slideshow {
     mosaic_edge: Option<i32>,
     /// The album and the name of each photo whose faces are known there.
     kept_by: HashMap<PathBuf, (PathBuf, String)>,
-    title: Option<Title>,
-    /// Shows that title over the first photo, but in the mosaic.
+    title: Title,
+    /// Shows that title over a photo; the mosaic draws its own.
     told: gtk::Revealer,
+    /// The photo it shows over: the first one played in this mode.
+    titled: Cell<usize>,
     sender: Sender<Message>,
     mode: Cell<Mode>,
     /// The buttons of the bar, one for each of [`Mode::ALL`].
@@ -204,14 +206,13 @@ pub struct Slideshow {
 }
 
 impl Slideshow {
-    /// Shows these photos from the one at `place` on, under this title if
-    /// there is one.
+    /// Shows these photos from the one at `place` on, under this title.
     pub fn play(
         parent: &impl IsA<gtk::Window>,
         sender: &Sender<Message>,
         photos: Vec<Photo>,
         place: usize,
-        title: Option<Title>,
+        title: Title,
         mode: Mode,
         seconds: u32,
     ) {
@@ -219,9 +220,7 @@ impl Slideshow {
             return;
         }
         let parent = parent.upcast_ref::<gtk::Window>();
-        if title.is_some()
-            && let Err(error) = heading::add_fonts(parent)
-        {
+        if let Err(error) = heading::add_fonts(parent) {
             // The title shows in the usual letters.
             post(sender, Message::Log(error));
         }
@@ -333,6 +332,7 @@ impl Slideshow {
             kept_by,
             title,
             told,
+            titled: Cell::new(place),
             sender: sender.clone(),
             mode: Cell::new(mode),
             modes,
@@ -524,7 +524,7 @@ impl Slideshow {
         frame.show(&photo.picture, moves);
         self.seen.replace(Some(photo));
         self.told
-            .set_reveal_child(self.title.is_some() && self.place.get() == 0);
+            .set_reveal_child(self.place.get() == self.titled.get());
         self.stack.set_transition_duration(taking);
         self.stack.set_visible_child(frame);
         self.left.set(self.stays);
@@ -548,10 +548,12 @@ impl Slideshow {
             if let Some(place) = self.mosaic.place() {
                 self.place.set(place);
             }
+            self.titled.set(self.place.get());
             self.mosaic.stop();
             self.go(0, QUICKLY);
             return;
         }
+        self.titled.set(self.place.get());
         // The one awaited comes in the new mode by itself.
         if !self.waiting.get() {
             let seen = self.seen.borrow().clone();
@@ -572,12 +574,11 @@ impl Slideshow {
         if let Some(ahead) = self.ahead.borrow().as_ref() {
             ahead.forget();
         }
-        let first = self.place.get();
         let play = mosaic::Play {
             paths: self.paths.clone(),
-            first,
+            first: self.place.get(),
             seconds: self.stays.as_secs_f64(),
-            title: self.title.clone().filter(|_| first == 0),
+            title: self.title.clone(),
         };
         let show = Rc::downgrade(self);
         let read_photo = reader(self.mosaic_edge, self.kept_by.clone(), self.sender.clone());

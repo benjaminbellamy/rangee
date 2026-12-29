@@ -182,6 +182,9 @@ def lines_at(x, y, lines, anchor="middle", bold=False, size=14, color=INK):
     for i, line in enumerate(lines):
         d.b.append(f'  <text x="{x}" y="{y + i * (size + 4)}" text-anchor="{anchor}" fill="{color}" font-size="{size}"{" font-weight=\"bold\"" if bold else ""}>{html.escape(line)}</text>')
 OPTIONS = ["Disable all AI", "Disable LLM", "Enable LLM, but not to write texts", "Enable LLM for everything"]
+# The more AI, the darker: the ground of each option and its letters, the same
+# in the dark theme.
+SHADES = [("#fde3d5", "#3b1404"), ("#f7ab84", "#3b1404"), ("#bf430f", "#fffefd"), ("#6f2305", "#fffefd")]
 # Each kind of work: its colour, its name, what it is, then its features with
 # the first of the options that lets them work.
 KINDS = [
@@ -201,12 +204,12 @@ for x, wide, color, what in [
 ]:
     d.b.append(f'  <rect x="{x}" y="50" width="{wide}" height="32" rx="8" fill="{color}" fill-opacity="0.15"/>')
     lines_at(x + wide / 2, 71, [tr(what)], bold=True, size=15, color=color)
-for at, option in enumerate(OPTIONS):
+for at, (option, (ground, letters)) in enumerate(zip(OPTIONS, SHADES)):
     x = LEFT + at * WIDE
-    d.b.append(f'  <rect x="{x + 3}" y="108" width="{WIDE - 6}" height="100" rx="8" fill="none" stroke="{ACC}" stroke-width="1.5"/>')
+    d.b.append(f'  <rect x="{x + 3}" y="108" width="{WIDE - 6}" height="100" rx="8" fill="{ground}"/>')
     link(x + WIDE / 2, 84, x + WIDE / 2, 106, ACC)
     said_here = wrapped(tr(option), 14)
-    lines_at(x + WIDE / 2, 163 - (len(said_here) - 1) * 8.5, said_here, bold=True, size=13)
+    lines_at(x + WIDE / 2, 163 - (len(said_here) - 1) * 8.5, said_here, bold=True, size=13, color=letters)
 # What rangée can do is the table itself.
 link(20 + (LEFT - 32) / 2, 84, 20 + (LEFT - 32) / 2, 216, INK)
 top = 220

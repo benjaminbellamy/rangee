@@ -1073,11 +1073,11 @@ può sbagliare: nulla cambia finché non accetti.
 
 - **Immagine negli appunti** fa un JPEG della foto, qualunque sia il suo
   formato, da incollare in un messaggio o in un documento. In **Generale**,
-  le impostazioni dicono come: il suo lato più lungo (1920 px se non
-  cambiato, o le dimensioni originali), la sua qualità (85 %) e quali
-  metadati porta con sé: tutti, tutti tranne la posizione, o nessuno, che è
-  la scelta abituale. Dicono anche quanto pesa un'immagine del genere, in
-  base ad alcune foto dell'unità.
+  le impostazioni dicono come: la sua dimensione massima (2048 pixel
+  all'inizio; le scelte sono quelle delle foto condivise), la sua qualità
+  (85 %) e quali metadati porta con sé: tutti, tutti tranne la posizione, o
+  nessuno, che è la scelta abituale. Dicono anche quanto pesa un'immagine
+  del genere, in base ad alcune foto dell'unità.
 - **File negli appunti** copia i file originali delle foto selezionate,
   così come sono, da incollare in un gestore di file.
 

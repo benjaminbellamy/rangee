@@ -1011,10 +1011,10 @@ wrong: nothing changes until you accept.
 
 - **Image to clipboard** makes a JPEG of the photo, whatever its format, to
   paste into a message or a document. Under **General**, the settings say
-  how: its longest side (1920 px unless changed, or the original size), its
-  quality (85 %), and whether it carries metadata: all of it, all but the
-  location, or none, which is the usual choice. They also tell what such an
-  image weighs, from a few photos of the drive.
+  how: its largest size (2048 pixels at first; the choices are those of the
+  shared photos), its quality (85 %), and whether it carries metadata: all
+  of it, all but the location, or none, which is the usual choice. They also
+  tell what such an image weighs, from a few photos of the drive.
 - **Files to clipboard** copies the original files of the selected photos,
   as they are, to paste into a file manager.
 

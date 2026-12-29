@@ -4,7 +4,7 @@ use crate::album_order::AlbumOrder;
 use crate::bell::Kind;
 use crate::button_face::FACES;
 use crate::reminders::{DELAYS, USUAL_DELAY};
-use crate::rights::Asked;
+use crate::rights::{Asked, TYPED_PIXELS};
 use crate::slideshow;
 use rangee_core::commons::Licence;
 use rangee_core::memories;
@@ -310,9 +310,8 @@ const OTHER_XMP: &str = "other-xmp";
 const COPY_LONGEST: &str = "copy-longest";
 const COPY_QUALITY: &str = "copy-quality";
 const COPY_METADATA: &str = "copy-metadata";
-/// The longer sides a copied image may be given, in pixels.
-pub const COPY_SIZES: [u32; 4] = [1280, 1920, 2560, 3840];
-const USUAL_COPY_SIZE: u32 = 1920;
+/// The most pixels of the longer side of a copied image, at first.
+const USUAL_COPY_SIZE: u32 = 2048;
 const USUAL_COPY_QUALITY: u8 = 85;
 
 /// What can be done with a photo in another program.
@@ -1767,7 +1766,7 @@ impl Settings {
                 Ok(0) => None,
                 Ok(size) => u32::try_from(size)
                     .ok()
-                    .filter(|size| COPY_SIZES.contains(size))
+                    .filter(|size| TYPED_PIXELS.contains(size))
                     .or(Some(USUAL_COPY_SIZE)),
                 Err(_) => Some(USUAL_COPY_SIZE),
             },

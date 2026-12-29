@@ -4010,11 +4010,8 @@ msgstr "Il programma installato con cui viene fatto"
 msgid "Copy image to clipboard"
 msgstr "Copia l'immagine negli appunti"
 
-msgid "Original size"
-msgstr "Dimensioni originali"
-
-msgid "The longer side of the copied image; a smaller photo is not enlarged"
-msgstr "Il lato più lungo dell'immagine copiata; una foto più piccola non viene ingrandita"
+msgid "The most pixels of the longer side of the copied image; a smaller photo is not enlarged"
+msgstr "Il numero massimo di pixel del lato più lungo dell'immagine copiata; una foto più piccola non viene ingrandita"
 
 msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
 msgstr "La qualità del JPEG, in percentuale: una più bassa pesa meno e mostra più difetti"
@@ -4030,9 +4027,6 @@ msgstr "Rimuovi tutti i metadati"
 
 msgid "Whether the copied image says when, with what and where it was taken"
 msgstr "Se l'immagine copiata dice quando, con che cosa e dove è stata scattata"
-
-msgid "Longest side"
-msgstr "Lato più lungo"
 
 msgid "JPEG quality (%)"
 msgstr "Qualità del JPEG (%)"

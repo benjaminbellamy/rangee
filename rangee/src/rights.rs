@@ -142,7 +142,7 @@ fn corner_names() -> [String; 4] {
 }
 
 /// The numbers of pixels that can be typed, and the one first proposed.
-const TYPED_PIXELS: std::ops::RangeInclusive<u32> = 200..=20_000;
+pub const TYPED_PIXELS: std::ops::RangeInclusive<u32> = 200..=20_000;
 const FIRST_TYPED: u32 = 3000;
 
 /// The size shared copies have at most: one of a list, or a number typed.
@@ -154,7 +154,8 @@ pub struct LargestSize {
 }
 
 impl LargestSize {
-    pub fn new(chosen: Option<u32>) -> LargestSize {
+    /// `tooltip` says of which photos.
+    pub fn new(chosen: Option<u32>, tooltip: &str) -> LargestSize {
         let pixels = tr("{} pixels");
         let names: Vec<String> = std::iter::once(tr("Full size"))
             .chain(LARGEST.map(|side| pixels.replace("{}", &side.to_string())))
@@ -162,11 +163,10 @@ impl LargestSize {
             .collect();
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let list = gtk::DropDown::from_strings(&names);
-        let tooltip = tr("The most pixels of the longer side of the shared photos");
-        list.set_tooltip_text(Some(&tooltip));
+        list.set_tooltip_text(Some(tooltip));
         let (least, most) = (*TYPED_PIXELS.start(), *TYPED_PIXELS.end());
         let typed = gtk::SpinButton::with_range(f64::from(least), f64::from(most), 100.0);
-        typed.set_tooltip_text(Some(&tooltip));
+        typed.set_tooltip_text(Some(tooltip));
         typed.set_value(f64::from(chosen.unwrap_or(FIRST_TYPED)));
         let other = LARGEST.len() as u32 + 1;
         list.set_selected(match chosen {
@@ -198,6 +198,10 @@ impl LargestSize {
         self.typed.connect_value_changed(move |_| typed());
         self.list.connect_selected_notify(move |_| changed());
     }
+}
+
+pub fn largest_tooltip() -> String {
+    tr("The most pixels of the longer side of the shared photos")
 }
 
 /// The list of the corners the marks go in.
@@ -426,7 +430,7 @@ impl Fields {
             .build();
         marked.append(&code_said);
         root.append(&marked);
-        let largest = LargestSize::new(proposed.largest);
+        let largest = LargestSize::new(proposed.largest, &largest_tooltip());
         root.append(&line(&tr("Largest size"), &largest.root));
         let copies = of_copies.map(setting_note);
         if let Some(copies) = &copies {

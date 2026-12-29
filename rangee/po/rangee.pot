@@ -4004,10 +4004,7 @@ msgstr ""
 msgid "Copy image to clipboard"
 msgstr ""
 
-msgid "Original size"
-msgstr ""
-
-msgid "The longer side of the copied image; a smaller photo is not enlarged"
+msgid "The most pixels of the longer side of the copied image; a smaller photo is not enlarged"
 msgstr ""
 
 msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
@@ -4023,9 +4020,6 @@ msgid "Remove all metadata"
 msgstr ""
 
 msgid "Whether the copied image says when, with what and where it was taken"
-msgstr ""
-
-msgid "Longest side"
 msgstr ""
 
 msgid "JPEG quality (%)"

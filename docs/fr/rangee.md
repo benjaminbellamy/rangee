@@ -1099,9 +1099,9 @@ peut se tromper : rien ne change tant que vous n’acceptez pas.
 copies :
 
 - **Image dans le presse-papiers** fait un JPEG de la photo, quel que soit
-  son format, à coller dans un message ou un document. Sous **Général**,
-  les paramètres disent comment : son plus grand côté (1920 px sauf
-  changement, ou la taille d’origine), sa qualité (85 %), et les
+  son format, à coller dans un message ou un document. Sous **Général**, les
+  paramètres disent comment : sa taille maximale (2048 pixels au départ ;
+  les choix sont ceux des photos partagées), sa qualité (85 %), et les
   métadonnées qu’elle emporte : toutes, toutes sauf le lieu, ou aucune, ce
   qui est le choix habituel. Ils disent aussi ce que pèse une telle image,
   d’après quelques photos du disque.

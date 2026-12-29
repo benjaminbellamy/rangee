@@ -4010,11 +4010,8 @@ msgstr "Le programme installé qui s’en charge"
 msgid "Copy image to clipboard"
 msgstr "Copier l’image dans le presse-papiers"
 
-msgid "Original size"
-msgstr "Taille d’origine"
-
-msgid "The longer side of the copied image; a smaller photo is not enlarged"
-msgstr "Le plus grand côté de l’image copiée ; une photo plus petite n’est pas agrandie"
+msgid "The most pixels of the longer side of the copied image; a smaller photo is not enlarged"
+msgstr "Le nombre maximal de pixels du plus grand côté de l’image copiée ; une photo plus petite n’est pas agrandie"
 
 msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
 msgstr "La qualité du JPEG, en pour cent : plus basse, l’image pèse moins et montre plus de défauts"
@@ -4030,9 +4027,6 @@ msgstr "Retirer toutes les métadonnées"
 
 msgid "Whether the copied image says when, with what and where it was taken"
 msgstr "Si l’image copiée dit quand, avec quoi et où elle a été prise"
-
-msgid "Longest side"
-msgstr "Plus grand côté"
 
 msgid "JPEG quality (%)"
 msgstr "Qualité du JPEG (%)"

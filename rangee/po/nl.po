@@ -4010,11 +4010,8 @@ msgstr "Het geïnstalleerde programma waarmee dit gebeurt"
 msgid "Copy image to clipboard"
 msgstr "Afbeelding naar het klembord kopiëren"
 
-msgid "Original size"
-msgstr "Oorspronkelijke grootte"
-
-msgid "The longer side of the copied image; a smaller photo is not enlarged"
-msgstr "De langste zijde van de gekopieerde afbeelding; een kleinere foto wordt niet vergroot"
+msgid "The most pixels of the longer side of the copied image; a smaller photo is not enlarged"
+msgstr "Het grootste aantal pixels van de langste zijde van de gekopieerde afbeelding; een kleinere foto wordt niet vergroot"
 
 msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
 msgstr "De kwaliteit van de JPEG, in procenten: een lagere is kleiner en toont meer fouten"
@@ -4030,9 +4027,6 @@ msgstr "Alle metadata verwijderen"
 
 msgid "Whether the copied image says when, with what and where it was taken"
 msgstr "Of de gekopieerde afbeelding zegt wanneer, waarmee en waar ze is gemaakt"
-
-msgid "Longest side"
-msgstr "Langste zijde"
 
 msgid "JPEG quality (%)"
 msgstr "JPEG-kwaliteit (%)"

@@ -101,9 +101,9 @@ use crate::ruler::Ruler;
 use crate::safety;
 use crate::scripts;
 use crate::settings::{
-    self, Ai, Assistant, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith,
-    Settings, ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished,
-    in_english, language_code,
+    self, Ai, Assistant, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
+    ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished, in_english,
+    language_code,
 };
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
@@ -4434,7 +4434,8 @@ fn setting_licence(
         switch.connect_active_notify(move |_| keep());
     }
     corner.connect_selected_notify(move |_| keep());
-    let largest = rights::LargestSize::new(settings.largest_on(service));
+    let largest =
+        rights::LargestSize::new(settings.largest_on(service), &rights::largest_tooltip());
     let (changed, size) = (sender.clone(), largest.clone());
     largest.connect_changed(move || {
         post(&changed, Message::LargestOn(service, size.chosen()));
@@ -9427,19 +9428,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     table.heading(&tr("Copy image to clipboard"));
     let copy_as = settings.copy_as();
-    let original = tr("Original size");
-    let size_names: Vec<String> = COPY_SIZES.iter().map(|size| format!("{size} px")).collect();
-    let mut size_names: Vec<&str> = size_names.iter().map(String::as_str).collect();
-    size_names.push(&original);
-    let copy_size = setting_list(&lists, &size_names);
-    copy_size.set_tooltip_text(Some(&tr(
-        "The longer side of the copied image; a smaller photo is not enlarged",
-    )));
-    copy_size.set_selected(
-        copy_as
-            .longest
-            .and_then(|longest| COPY_SIZES.iter().position(|size| *size == longest))
-            .unwrap_or(COPY_SIZES.len()) as u32,
+    let copy_size = rights::LargestSize::new(
+        copy_as.longest,
+        &tr(
+            "The most pixels of the longer side of the copied image; a smaller photo is not enlarged",
+        ),
     );
     let copy_quality = gtk::SpinButton::with_range(10.0, 100.0, 5.0);
     copy_quality.set_value(f64::from(copy_as.quality));
@@ -9473,7 +9466,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         );
         move || {
             let copy = CopyAs {
-                longest: COPY_SIZES.get(size.selected() as usize).copied(),
+                longest: size.chosen(),
                 quality: quality.value() as u8,
                 metadata: Metadata::ALL[metadata.selected() as usize],
             };
@@ -9481,11 +9474,15 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         }
     };
     let chosen = copy_chosen.clone();
-    copy_size.connect_selected_notify(move |_| chosen());
+    copy_size.connect_changed(chosen);
     let chosen = copy_chosen.clone();
     copy_quality.connect_value_changed(move |_| chosen());
     copy_metadata.connect_selected_notify(move |_| copy_chosen());
-    setting_line(&table, &left_label(&tr("Longest side"), None), &copy_size);
+    setting_line(
+        &table,
+        &left_label(&tr("Largest size"), None),
+        &copy_size.root,
+    );
     setting_line(
         &table,
         &left_label(&tr("JPEG quality (%)"), None),

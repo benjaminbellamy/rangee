@@ -1084,10 +1084,10 @@ kopieën:
 
 - **Afbeelding naar het klembord** maakt een JPEG van de foto, welk formaat
   die ook heeft, om in een bericht of een document te plakken. Onder
-  **Algemeen** zeggen de instellingen hoe: de langste zijde (1920 px tenzij
-  gewijzigd, of de oorspronkelijke grootte), de kwaliteit (85 %) en welke
-  metadata meegaan: alle, alle behalve de locatie, of geen, wat de
-  gebruikelijke keuze is. Ze zeggen ook hoe groot zo’n afbeelding is, op
+  **Algemeen** zeggen de instellingen hoe: de maximale grootte (in het begin
+  2048 pixels; de keuzes zijn die van de gedeelde foto’s), de kwaliteit (85
+  %) en welke metadata meegaan: alle, alle behalve de locatie, of geen, wat
+  de gebruikelijke keuze is. Ze zeggen ook hoe groot zo’n afbeelding is, op
   basis van enkele foto’s van de schijf.
 - **Bestanden naar het klembord** kopieert de originele bestanden van de
   geselecteerde foto’s ongewijzigd, om in een bestandsbeheerder te plakken.

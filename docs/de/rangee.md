@@ -1116,13 +1116,13 @@ sich, bevor Sie zustimmen.
 **Kopieren**, über den Fotos oder im Menü eines Fotos, bietet zwei Kopien
 an:
 
-- **Bild in die Zwischenablage** macht aus dem Foto ein JPEG, welches
-  Format es auch hat, zum Einfügen in eine Nachricht oder ein Dokument.
-  Unter **Allgemein** sagen die Einstellungen, wie: seine längste Seite
-  (1920 px, wenn nicht geändert, oder die Originalgröße), seine Qualität
-  (85 %) und welche Metadaten es mitnimmt: alle, alle außer dem Ort oder
-  keine, was die übliche Wahl ist. Sie sagen auch, wie groß ein solches
-  Bild wird, anhand einiger Fotos des Laufwerks.
+- **Bild in die Zwischenablage** macht aus dem Foto ein JPEG, welches Format
+  es auch hat, zum Einfügen in eine Nachricht oder ein Dokument. Unter
+  **Allgemein** sagen die Einstellungen, wie: seine maximale Größe (anfangs
+  2048 Pixel; die Auswahl ist die der geteilten Fotos), seine Qualität (85
+  %) und welche Metadaten es mitnimmt: alle, alle außer dem Ort oder keine,
+  was die übliche Wahl ist. Sie sagen auch, wie groß ein solches Bild wird,
+  anhand einiger Fotos des Laufwerks.
 - **Dateien in die Zwischenablage** kopiert die Originaldateien der
   ausgewählten Fotos unverändert, zum Einfügen in eine Dateiverwaltung.
 

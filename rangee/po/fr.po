@@ -1476,7 +1476,7 @@ msgid "Written in the JPEG files that are sent. The other files are sent as they
 msgstr "Écrit dans les fichiers JPEG envoyés. Les autres fichiers sont envoyés tels quels."
 
 msgid "JPEG copies are sent in place of your files, without the raw files."
-msgstr "Des copies JPEG sont envoyées à la place de vos fichiers, sans les fichiers raw."
+msgstr "Des copies JPEG sont envoyées à la place de vos fichiers, sans les fichiers bruts."
 
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich n’a pas donné ses albums : {}"

@@ -11233,6 +11233,24 @@ impl Ui {
                 self.show_current();
                 self.play_memory();
             }
+            Message::GoToKeyword(place) => {
+                let within = match &place {
+                    Place::Keyword(word) => {
+                        let tree = self.keyword_tree();
+                        let (branch, group) = tree.place(word);
+                        Some((branch, group.to_string()))
+                    }
+                    Place::KeywordGroup(branch, group) => Some((*branch, group.clone())),
+                    _ => None,
+                };
+                if let Some((branch, group)) = within {
+                    let mut folded = self.folded();
+                    Fold::open_keywords(&mut folded, branch, &group);
+                    self.keep_folded(&folded);
+                }
+                self.handle(Message::Go(place.clone()));
+                self.scroll_panel_to(&place);
+            }
             Message::Back => {
                 self.state.borrow_mut().history.back();
                 self.show_current();
@@ -22062,9 +22080,6 @@ impl Ui {
 
     /// Folds a line of the left panel, or unfolds it.
     fn toggle_fold(&self, fold: Fold) {
-        let Some(path) = self.panel_path() else {
-            return;
-        };
         let mut folded = self.folded();
         match folded.iter().position(|known| *known == fold) {
             Some(index) => {
@@ -22072,11 +22087,33 @@ impl Ui {
             }
             None => folded.push(fold),
         }
-        if let Err(error) = std::fs::write(&path, Fold::to_text(&folded)) {
-            self.say(&format!("{}: {error}", path.display()));
-            return;
+        if self.keep_folded(&folded) {
+            self.fill_sidebar();
         }
-        self.fill_sidebar();
+    }
+
+    /// Tells whether it could be written.
+    fn keep_folded(&self, folded: &[Fold]) -> bool {
+        let Some(path) = self.panel_path() else {
+            return false;
+        };
+        let written = std::fs::write(&path, Fold::to_text(folded));
+        if let Err(error) = &written {
+            self.say(&format!("{}: {error}", path.display()));
+        }
+        written.is_ok()
+    }
+
+    /// Brings the line of a place into view in the left panel, with some of
+    /// what is above it.
+    fn scroll_panel_to(&self, place: &Place) {
+        let places = self.sidebar.places.borrow();
+        let index = places
+            .iter()
+            .position(|known| known.as_ref() == Some(place));
+        if let Some(row) = index.and_then(|index| self.sidebar.list.row_at_index(index as i32)) {
+            self.scroll_panel(row, 1.0 / 3.0);
+        }
     }
 
     /// Shows the left panel at one of its categories, unfolded.
@@ -22093,9 +22130,13 @@ impl Ui {
             .iter()
             .position(|heading| heading.as_ref() == Some(&fold))
             .and_then(|index| self.sidebar.list.row_at_index(index as i32));
-        let Some(row) = row else {
-            return;
-        };
+        if let Some(row) = row {
+            self.scroll_panel(row, 0.0);
+        }
+    }
+
+    /// Scrolls the left panel to have a row at this part of its height.
+    fn scroll_panel(&self, row: gtk::ListBoxRow, part: f64) {
         // Its place is known once the lines are laid out.
         let scroller = self.sidebar_scroller.clone();
         let list = self.sidebar.list.clone();
@@ -22106,7 +22147,8 @@ impl Ui {
                 return glib::ControlFlow::Continue;
             }
             if let Some(place) = row.compute_point(&list, &gtk::graphene::Point::zero()) {
-                scroller.vadjustment().set_value(f64::from(place.y()));
+                let scroll = scroller.vadjustment();
+                scroll.set_value(f64::from(place.y()) - part * scroll.page_size());
             }
             glib::ControlFlow::Break
         });

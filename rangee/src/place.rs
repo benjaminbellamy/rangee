@@ -169,6 +169,18 @@ pub enum Fold {
 }
 
 impl Fold {
+    /// Unfolds, in the tree of the keywords, `group` of `branch` and what it
+    /// hangs from. Unlike the others, those are folded until they are kept.
+    pub fn open_keywords(folded: &mut Vec<Fold>, branch: Branch, group: &str) {
+        folded.retain(|fold| *fold != Fold::Category(Section::Keywords));
+        for group in ["", group] {
+            let open = Fold::Under(Place::KeywordGroup(branch, group.to_string()));
+            if !folded.contains(&open) {
+                folded.push(open);
+            }
+        }
+    }
+
     fn key(&self) -> String {
         match self {
             Fold::Category(section) => section.key().to_string(),
@@ -497,6 +509,17 @@ pub fn group_name(group: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_keyword_is_shown_with_what_it_hangs_from_unfolded() {
+        let open = |group: &str| Fold::Under(Place::KeywordGroup(Branch::Nature, group.into()));
+        let mut folded = vec![Fold::Category(Section::Keywords), open("")];
+        Fold::open_keywords(&mut folded, Branch::Nature, "Animals");
+        assert_eq!(folded, [open(""), open("Animals")]);
+        // One right under its branch, or what is open already, adds nothing.
+        Fold::open_keywords(&mut folded, Branch::Nature, "");
+        assert_eq!(folded, [open(""), open("Animals")]);
+    }
 
     #[test]
     fn an_album_is_found_again_by_what_is_remembered_of_it() {

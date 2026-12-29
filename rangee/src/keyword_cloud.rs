@@ -190,7 +190,7 @@ impl KeywordCloud {
                 .replace("{}", &word.photos.to_string()),
         ));
         let (sender, place) = (self.sender.clone(), word.place.clone());
-        button.connect_clicked(move |_| post(&sender, Message::Go(place.clone())));
+        button.connect_clicked(move |_| post(&sender, Message::GoToKeyword(place.clone())));
         button
     }
 }

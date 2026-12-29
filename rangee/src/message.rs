@@ -116,6 +116,9 @@ pub struct Waiting {
 
 pub enum Message {
     Go(Place),
+    /// Goes to a keyword or a group of them, and shows it in the left panel
+    /// with what it hangs from unfolded.
+    GoToKeyword(Place),
     /// The memories of the day of the library at `root`.
     Remembered {
         root: PathBuf,

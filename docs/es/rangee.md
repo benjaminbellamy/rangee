@@ -1429,7 +1429,9 @@ comparten.
 Un archivo que el servidor ya tiene no se envía de nuevo. Si has editado una
 foto después de compartirla, la nueva versión se apila sobre la antigua, y
 no se borra nada en el servidor. Una foto compartida lleva un «↑», y el
-panel derecho enlaza con ella en el servidor.
+panel derecho enlaza con ella en el servidor. Se guardan todos los enlaces.
+Una foto compartida en varios sitios, o varias veces en el mismo, los
+muestra todos en el panel derecho, el más reciente primero.
 
 Límites: los vídeos no se envían; el pie de foto, las estrellas, las
 palabras clave y los nombres que cambias después de enviar una foto no se
@@ -1501,7 +1503,9 @@ ventana te lo dice antes de enviar nada. Una publicación se hace con todas
 sus fotos o no se hace.
 
 Una foto compartida lleva un «↑», y el panel derecho enlaza con la
-publicación.
+publicación. Se guardan todos los enlaces. Una foto compartida en varios
+sitios, o varias veces en el mismo, los muestra todos en el panel derecho,
+el más reciente primero.
 
 Límites: los vídeos no se envían; rangée no cambia ni borra una publicación.
 Por ahora solo se ha probado en un servidor Pixelfed real.

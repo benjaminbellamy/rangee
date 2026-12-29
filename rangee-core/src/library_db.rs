@@ -39,7 +39,7 @@ const DB_NAME: &str = "library.db";
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
-const SCHEMA_VERSION: i64 = 22;
+const SCHEMA_VERSION: i64 = 23;
 const DAY_FORMAT: &str = "%Y-%m-%d";
 /// How far from what is typed a setting may be and still be that number,
 /// as a part of it.
@@ -120,7 +120,7 @@ CREATE TABLE published (
     service  TEXT NOT NULL,
     at       TEXT NOT NULL,
     link     TEXT NOT NULL,
-    PRIMARY KEY (album_id, stem, service)
+    PRIMARY KEY (album_id, stem, service, link)
 );
 ";
 // What took each photo that says so, as each album keeps it, but for the lens
@@ -726,6 +726,16 @@ impl InTrash {
     }
 }
 
+/// Makes room for several addresses of a photo on one service, keeping
+/// those known.
+fn every_address() -> String {
+    format!(
+        "ALTER TABLE published RENAME TO published_once; {PUBLISHED}
+         INSERT INTO published SELECT album_id, stem, service, at, link FROM published_once;
+         DROP TABLE published_once;"
+    )
+}
+
 impl Library {
     pub fn exists(root: &Path) -> bool {
         root.join(RANGEE_DIR).join(DB_NAME).is_file()
@@ -793,10 +803,19 @@ impl Library {
                     "BEGIN; {likeness}
                      ALTER TABLE measures ADD COLUMN grain REAL;
                      ALTER TABLE measures ADD COLUMN leans REAL;
-                     PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
+                     {}
+                     PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
+                    every_address()
                 ))
                 .map_err(Error::db(&db_path))?
             }
+            // Version 22 kept one address only of a photo on each service.
+            22 => conn
+                .execute_batch(&format!(
+                    "BEGIN; {} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
+                    every_address()
+                ))
+                .map_err(Error::db(&db_path))?,
             SCHEMA_VERSION => {}
             found => {
                 return Err(Error::SchemaVersion {
@@ -3297,12 +3316,14 @@ impl Library {
     }
 
     /// Where the photos of the drive were published: the relative path
-    /// of the album and the name of each, sorted by them then by service.
+    /// of the album and the name of each, sorted by them then by service, the
+    /// latest address of each service first.
     pub fn published(&self) -> Result<Vec<(String, String, Published)>> {
         self.conn
             .prepare(
                 "SELECT a.path, p.stem, p.service, p.at, p.link FROM published p
-                 JOIN albums a ON a.id = p.album_id ORDER BY a.path, p.stem, p.service",
+                 JOIN albums a ON a.id = p.album_id 
+                 ORDER BY a.path, p.stem, p.service, p.at DESC, p.rowid",
             )
             .and_then(|mut statement| {
                 statement

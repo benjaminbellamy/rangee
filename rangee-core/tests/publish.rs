@@ -533,8 +533,14 @@ fn a_new_version_of_a_photo_goes_on_top_of_the_one_sent_before() {
         .unwrap()
         .published()
         .unwrap();
-    assert_eq!(recorded.len(), 1);
-    assert_eq!(recorded[0].1.link, format!("{address}/photos/asset-1"));
+    let links: Vec<&str> = recorded.iter().map(|(_, one)| one.link.as_str()).collect();
+    assert_eq!(
+        links,
+        [
+            format!("{address}/photos/asset-1"),
+            format!("{address}/photos/asset-0")
+        ]
+    );
 }
 
 #[test]

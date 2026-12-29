@@ -4731,6 +4731,118 @@ fn all_that_is_known_of_a_photo_follows_it_to_another_album_and_back() {
 }
 
 #[test]
+fn a_photo_shared_twice_on_a_service_keeps_both_links() {
+    let dir = tempfile::tempdir().unwrap();
+    let (root, mut library) = tour_with_all_known(dir.path());
+    let tour_dir = root.join("2026/2026-08 Tour");
+    let link = |service: &str, at: &str, number: u32| Published {
+        service: service.to_string(),
+        at: format!("2026-08-{at}T10:00:00Z"),
+        link: format!("https://{service}.example/{number}"),
+    };
+    let folder = FolderDb::open_or_create(&tour_dir).unwrap();
+    for shared in [link("pixelfed", "22", 2), link("pixelfed", "21", 1)] {
+        folder.set_published("DSCF0001", &shared).unwrap();
+    }
+    folder.write_manifest_and_state().unwrap();
+    // The latest first on each service.
+    let links = |all: Vec<Published>| all.into_iter().map(|one| one.link).collect::<Vec<_>>();
+    let expected = [
+        "https://photos.example/1",
+        "https://pixelfed.example/2",
+        "https://pixelfed.example/1",
+    ];
+    let of_folder = |folder: &FolderDb| {
+        links(
+            folder
+                .published()
+                .unwrap()
+                .into_iter()
+                .map(|one| one.1)
+                .collect(),
+        )
+    };
+    let of_library = |library: &Library| {
+        links(
+            library
+                .published()
+                .unwrap()
+                .into_iter()
+                .map(|one| one.2)
+                .collect(),
+        )
+    };
+    assert_eq!(of_folder(&folder), expected);
+    library.sync().unwrap();
+    assert_eq!(of_library(&library), expected);
+
+    let (tour, first) = (target(2026, 8, "Tour"), ["DSCF0001".to_string()]);
+    library.mark_photos(&tour, &first, true).unwrap();
+    library.trash_marked(&tour, "2026-08-23T10:00:00Z").unwrap();
+    library.restore_photos(&tour, &first).unwrap();
+    assert_eq!(of_folder(&folder), expected);
+    assert_eq!(of_library(&library), expected);
+}
+
+/// Puts the table of links of a database back as it was when a photo kept
+/// one link only on each service.
+fn with_one_link_for_each_service(db: &Path, photo: &str, version: u32) {
+    rusqlite::Connection::open(db)
+        .unwrap()
+        .execute_batch(&format!(
+            "ALTER TABLE published RENAME TO now;
+             CREATE TABLE published ({photo}, service TEXT NOT NULL, at TEXT NOT NULL,
+                 link TEXT NOT NULL, PRIMARY KEY ({}, service));
+             INSERT INTO published SELECT * FROM now; DROP TABLE now;
+             PRAGMA user_version = {version};",
+            photo
+                .replace(" INTEGER NOT NULL", "")
+                .replace(" TEXT NOT NULL", "")
+        ))
+        .unwrap();
+}
+
+#[test]
+fn the_links_known_before_photos_kept_several_are_still_there() {
+    let dir = tempfile::tempdir().unwrap();
+    let (root, library) = tour_with_all_known(dir.path());
+    let tour_dir = root.join("2026/2026-08 Tour");
+    FolderDb::open_or_create(&tour_dir)
+        .unwrap()
+        .write_manifest_and_state()
+        .unwrap();
+    drop(library);
+    let mut library = Library::open_or_create(&root).unwrap();
+    library.sync().unwrap();
+    let before = library.published().unwrap();
+    assert_eq!(before.len(), 1);
+    drop(library);
+    with_one_link_for_each_service(
+        &tour_dir.join(".rangee/folder.db"),
+        "photo_id INTEGER NOT NULL",
+        21,
+    );
+    with_one_link_for_each_service(
+        &root.join(".rangee/library.db"),
+        "album_id INTEGER NOT NULL, stem TEXT NOT NULL",
+        22,
+    );
+
+    let library = Library::open_or_create(&root).unwrap();
+    assert_eq!(library.published().unwrap(), before);
+    let folder = FolderDb::open_or_create(&tour_dir).unwrap();
+    let again = Published {
+        service: "immich".to_string(),
+        at: "2026-08-25T10:00:00Z".to_string(),
+        link: "https://photos.example/2".to_string(),
+    };
+    folder.set_published("DSCF0001", &again).unwrap();
+    let kept = folder.published().unwrap();
+    assert_eq!(kept.len(), 2);
+    assert_eq!((&kept[0].1, &kept[1].1), (&again, &before[0].2));
+}
+
+#[test]
 fn all_that_is_known_of_a_photo_comes_back_with_it_from_the_trash() {
     let dir = tempfile::tempdir().unwrap();
     let (root, mut library) = tour_with_all_known(dir.path());

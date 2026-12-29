@@ -1445,7 +1445,9 @@ gedeeld.
 Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Hebt u een
 foto na het delen bewerkt, dan wordt de nieuwe versie op de oude gestapeld,
 en op de server wordt niets verwijderd. Een gedeelde foto draagt een "↑", en
-het rechterpaneel heeft een link naar de foto op de server.
+het rechterpaneel heeft een link naar de foto op de server. Elke link blijft
+bewaard. Een foto die op meerdere plaatsen is gedeeld, of meerdere keren op
+dezelfde, toont ze allemaal in het rechterpaneel, de nieuwste eerst.
 
 Beperkingen: video’s worden niet verzonden; het bijschrift, de sterren, de
 trefwoorden en de namen die u wijzigt nadat een foto is verzonden, worden
@@ -1515,7 +1517,9 @@ venster zegt het u voordat er iets wordt verstuurd. Een bericht wordt met al
 zijn foto’s gemaakt of helemaal niet.
 
 Een gedeelde foto draagt een “↑”, en het rechterpaneel leidt naar het
-bericht.
+bericht. Elke link blijft bewaard. Een foto die op meerdere plaatsen is
+gedeeld, of meerdere keren op dezelfde, toont ze allemaal in het
+rechterpaneel, de nieuwste eerst.
 
 Grenzen: video’s worden niet verstuurd; rangée verandert of verwijdert geen
 bericht. Dit is tot nu toe op één echte Pixelfed-server geprobeerd.

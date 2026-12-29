@@ -1484,6 +1484,9 @@ Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Haben
 Sie ein Foto seit dem Teilen bearbeitet, wird die neue Fassung auf die alte
 gestapelt, und auf dem Server wird nichts gelöscht. Ein geteiltes Foto trägt
 ein „↑“, und die rechte Seitenleiste verweist auf das Foto auf dem Server.
+Jeder Link bleibt erhalten. Ein Foto, das an mehreren Orten oder mehrmals am
+selben geteilt wurde, zeigt sie alle in der rechten Seitenleiste, den
+neuesten zuerst.
 
 Grenzen: Videos werden nicht gesendet; Bildunterschrift, Sterne, Stichwörter
 und Namen, die Sie ändern, nachdem ein Foto gesendet wurde, werden nicht
@@ -1557,6 +1560,9 @@ Fenster sagt es Ihnen, bevor etwas gesendet wird. Ein Beitrag entsteht mit
 allen Fotos oder gar nicht.
 
 Ein geteiltes Foto trägt ein „↑“, und das rechte Feld führt zum Beitrag.
+Jeder Link bleibt erhalten. Ein Foto, das an mehreren Orten oder mehrmals am
+selben geteilt wurde, zeigt sie alle in der rechten Seitenleiste, den
+neuesten zuerst.
 
 Grenzen: Videos werden nicht gesendet; rangée ändert oder löscht keinen
 Beitrag. Dies wurde bisher auf einem einzigen echten Pixelfed-Server

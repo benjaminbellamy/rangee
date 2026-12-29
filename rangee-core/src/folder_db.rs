@@ -34,7 +34,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 21;
+const SCHEMA_VERSION: i64 = 22;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -113,15 +113,15 @@ CREATE TABLE IF NOT EXISTS described (
     keywords TEXT NOT NULL
 );
 ";
-// Where each photo was published, once for each service: when, and the
-// address that shows it there.
+// Where each photo was published: when, and the address that shows it there.
+// A photo sent several times to a service keeps each address.
 const PUBLISHED: &str = "
 CREATE TABLE IF NOT EXISTS published (
     photo_id INTEGER NOT NULL REFERENCES photos(id),
     service  TEXT NOT NULL,
     at       TEXT NOT NULL,
     link     TEXT NOT NULL,
-    PRIMARY KEY (photo_id, service)
+    PRIMARY KEY (photo_id, service, link)
 );
 ";
 // When what the user says of a photo last changed, for each kind of thing
@@ -851,6 +851,16 @@ fn bring_up_to_date(conn: &Connection, db_path: &Path, version: i64) -> Result<(
         ))
         .map_err(Error::db(db_path))?
     }
+    // Up to version 21, a photo kept its last address only on each service.
+    if (1..=21).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; ALTER TABLE published RENAME TO published_once; {PUBLISHED}
+             INSERT INTO published SELECT photo_id, service, at, link FROM published_once;
+             DROP TABLE published_once;
+             PRAGMA user_version = 22; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
     Ok(())
 }
 
@@ -1474,13 +1484,13 @@ impl FolderDb {
     }
 
     /// Where the photos of the album were published, sorted by name then
-    /// by service.
+    /// by service, the latest address of each service first.
     pub fn published(&self) -> Result<Vec<(String, Published)>> {
         self.conn
             .prepare(
                 "SELECT p.stem, d.service, d.at, d.link
                  FROM published d JOIN photos p ON p.id = d.photo_id
-                 ORDER BY p.stem, d.service",
+                 ORDER BY p.stem, d.service, d.at DESC, d.rowid DESC",
             )
             .and_then(|mut statement| {
                 statement
@@ -1499,8 +1509,8 @@ impl FolderDb {
             .map_err(Error::db(&self.db_path))
     }
 
-    /// Records where a photo was published, in place of what was kept of
-    /// it for that service.
+    /// Records where a photo was published, beside the other addresses it
+    /// has; one already known takes the new date.
     pub fn set_published(&self, stem: &str, published: &Published) -> Result<()> {
         let changed = self
             .conn

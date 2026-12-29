@@ -6070,8 +6070,9 @@ fn left_unmarked(
 }
 
 /// What the panel says of where a photo was published: the service with
-/// its first letter large, and the day.
-fn published_text(published: &Published) -> String {
+/// its first letter large, and the day. The hour too when it was sent there
+/// several times that day, among `all` its places.
+fn published_text(published: &Published, all: &[Published]) -> String {
     let mut service = match published.service.as_str() {
         rangee_core::commons::NAME => "Wikimedia Commons".to_string(),
         rangee_core::commons::TEST_NAME => tr("Test site of Wikimedia Commons"),
@@ -6080,10 +6081,15 @@ fn published_text(published: &Published) -> String {
     if let Some(first) = service.get_mut(0..1) {
         first.make_ascii_uppercase();
     }
-    format!(
-        "{service} — {}",
-        published.at.get(..10).unwrap_or(&published.at)
-    )
+    let day = |place: &Published| place.at.get(..10).unwrap_or(&place.at).to_string();
+    let that_day = all
+        .iter()
+        .filter(|other| other.service == published.service && day(other) == day(published));
+    let hour = chrono::DateTime::parse_from_rfc3339(&published.at)
+        .ok()
+        .filter(|_| that_day.count() > 1)
+        .map(|at| format!(" {}", at.with_timezone(&chrono::Local).format("%H:%M")));
+    format!("{service} — {}{}", day(published), hour.unwrap_or_default())
 }
 
 /// What the viewer says of the version it shows of a photo that has
@@ -17438,7 +17444,8 @@ impl Ui {
                         .expect("just appended")
                         .add_css_class("dim-label");
                     for place in places.iter() {
-                        let link = gtk::LinkButton::with_label(&place.link, &published_text(place));
+                        let text = published_text(place, places);
+                        let link = gtk::LinkButton::with_label(&place.link, &text);
                         link.set_halign(gtk::Align::Start);
                         line.append(&link);
                     }
@@ -19109,7 +19116,10 @@ impl Ui {
                 self.checked(library.published())
                     .iter()
                     .filter(|(_, _, published)| published.service == rangee_core::immich::NAME)
-                    .count()
+                    // A photo sent again has several links.
+                    .map(|(album, stem, _)| (album, stem))
+                    .collect::<HashSet<_>>()
+                    .len()
             });
             // Immich is asked what it holds, whatever drive is active: its
             // photos are there when the drives are not.
@@ -24475,21 +24485,28 @@ mod tests {
                 ),
             ]
         );
+        let immich = |at: &str| Published {
+            service: "immich".to_string(),
+            at: format!("2026-12-{at}"),
+            link: String::new(),
+        };
         assert_eq!(
-            published_text(&Published {
-                service: "immich".to_string(),
-                at: "2026-12-21T00:10:00Z".to_string(),
-                link: String::new(),
-            }),
+            published_text(&immich("21T00:10:00Z"), &[immich("21T00:10:00Z")]),
             "Immich — 2026-12-21"
         );
+        // Sent again the same day, the hour tells which is which.
+        let twice = [immich("21T12:40:00Z"), immich("21T12:10:00Z")];
+        let said = twice.each_ref().map(|one| published_text(one, &twice));
+        assert!(said[0].starts_with("Immich — 2026-12-21 ") && said[0].ends_with(":40"));
+        assert!(said[1].ends_with(":10"));
         // A photo on the test site is not said to be on Commons.
         let on = |live| {
-            published_text(&Published {
+            let shared = Published {
                 service: commons::site(live).service.to_string(),
                 at: "2026-12-28T00:10:00Z".to_string(),
                 link: String::new(),
-            })
+            };
+            published_text(&shared, &[])
         };
         assert_eq!(on(true), "Wikimedia Commons — 2026-12-28");
         assert_eq!(on(false), "Test site of Wikimedia Commons — 2026-12-28");

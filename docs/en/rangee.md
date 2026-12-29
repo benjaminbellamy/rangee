@@ -1339,7 +1339,9 @@ Photos marked for the trash, or in it, are never shared.
 A file the server holds already is not sent again. If you edited a photo
 since you shared it, the new version is stacked on top of the old one, and
 nothing is deleted on the server. A shared photo carries a "↑", and the
-right panel links to it on the server.
+right panel links to it on the server. Every link is kept. A photo shared in
+several places, or several times in the same one, shows them all in the
+right panel, the latest first.
 
 Limits: videos are not sent; a caption, stars, keywords or names you change
 after a photo was sent are not sent again; a photo removed on one side is
@@ -1405,7 +1407,9 @@ Each server says how many photos and letters it takes in a post: the window
 tells you before anything is sent. A post is made with all its photos or not
 at all.
 
-A shared photo carries a "↑", and the right panel links to the post.
+A shared photo carries a "↑", and the right panel links to the post. Every
+link is kept. A photo shared in several places, or several times in the same
+one, shows them all in the right panel, the latest first.
 
 Limits: videos are not sent; rangée does not change or delete a post. This
 has been tried on one real Pixelfed server so far.

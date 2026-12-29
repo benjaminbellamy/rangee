@@ -1427,6 +1427,9 @@ Un file che il server possiede già non viene inviato di nuovo. Se una foto è
 stata modificata dopo la condivisione, la nuova versione viene impilata
 sulla vecchia, e sul server non viene eliminato nulla. Una foto condivisa
 porta un «↑», e il pannello destro ha un collegamento alla foto sul server.
+Ogni collegamento viene conservato. Una foto condivisa in più posti, o più
+volte nello stesso, li mostra tutti nel pannello destro, il più recente per
+primo.
 
 Limiti: i video non vengono inviati; la didascalia, le stelle, le parole
 chiave e i nomi cambiati dopo l'invio di una foto non vengono inviati di
@@ -1497,7 +1500,9 @@ Ogni server dice quante foto e quanti caratteri accetta per post: la
 finestra lo dice prima di ogni invio. Un post è fatto con tutte le sue foto
 o non è fatto.
 
-Una foto condivisa porta un «↑», e il pannello di destra porta al post.
+Una foto condivisa porta un «↑», e il pannello di destra porta al post. Ogni
+collegamento viene conservato. Una foto condivisa in più posti, o più volte
+nello stesso, li mostra tutti nel pannello destro, il più recente per primo.
 
 Limiti: i video non vengono inviati; rangée non modifica né elimina un post.
 Finora è stato provato su un solo vero server Pixelfed.

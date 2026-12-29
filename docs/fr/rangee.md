@@ -1461,7 +1461,9 @@ Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Si vou
 avez retouché une photo depuis son partage, la nouvelle version est empilée
 sur l’ancienne, et rien n’est supprimé sur le serveur. Une photo partagée
 porte un « ↑ », et le panneau de droite donne un lien vers elle sur le
-serveur.
+serveur. Chaque lien est gardé. Une photo partagée à plusieurs endroits, ou
+plusieurs fois au même, les montre tous dans le panneau de droite, le plus
+récent en premier.
 
 Limites : les vidéos ne sont pas envoyées ; la légende, les étoiles, les
 mots-clés et les noms que vous changez après l’envoi d’une photo ne sont pas
@@ -1536,7 +1538,9 @@ publication : la fenêtre vous le dit avant tout envoi. Une publication est
 faite avec toutes ses photos ou pas du tout.
 
 Une photo partagée porte un « ↑ », et le panneau de droite mène à la
-publication.
+publication. Chaque lien est gardé. Une photo partagée à plusieurs endroits,
+ou plusieurs fois au même, les montre tous dans le panneau de droite, le
+plus récent en premier.
 
 Limites : les vidéos ne sont pas envoyées ; rangée ne modifie ni ne supprime
 une publication. Cela n’a été essayé pour l’instant que sur un seul vrai

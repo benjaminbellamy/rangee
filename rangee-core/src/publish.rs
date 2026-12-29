@@ -62,7 +62,7 @@ pub struct Outgoing {
     pub stem: String,
     pub files: Vec<OutgoingFile>,
     pub said: Annotations,
-    /// The address that shows what was sent of it before, if anything was.
+    /// The address that shows what was last sent of it, if anything was.
     pub before: Option<String>,
 }
 
@@ -189,14 +189,16 @@ fn publish_album(
             if !stems.iter().any(|wanted| wanted.eq_ignore_ascii_case(stem)) {
                 continue;
             }
+            // The latest one comes first.
+            let before = recorded
+                .iter()
+                .find(|(photo, published)| photo == stem && published.service == service.name())
+                .map(|(_, published)| published.link.clone());
             let outgoing = Outgoing {
                 stem: stem.clone(),
                 files: files_to_send(album_dir, photo, &exports, files)?,
                 said: folder.annotations_of(stem)?,
-                before: recorded
-                    .iter()
-                    .find(|(photo, published)| photo == stem && published.service == service.name())
-                    .map(|(_, published)| published.link.clone()),
+                before: before.clone(),
             };
             let sent = if outgoing.files.is_empty() {
                 Err("it has no picture file".to_string())
@@ -207,12 +209,7 @@ fn publish_album(
                 Ok(sent) => {
                     // A photo the service held keeps the date it was
                     // recorded with; one rangée knew nothing of gets one.
-                    let known = recorded.iter().any(|(photo, published)| {
-                        photo == stem
-                            && published.service == service.name()
-                            && published.link == sent.link
-                    });
-                    if !known {
+                    if before.as_ref() != Some(&sent.link) {
                         folder.set_published(
                             stem,
                             &Published {

@@ -46,6 +46,7 @@ fn agreed(library: &Library, text: &str) -> Vec<Agreed> {
         .into_iter()
         .zip(wishes)
         .map(|((folder, stem, was), wish)| Agreed {
+            file: format!("{folder}/{stem}.JPG"),
             folder,
             stem,
             was,

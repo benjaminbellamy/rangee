@@ -1754,11 +1754,34 @@ pub fn put_back_summary(back: usize, kept: &[String]) -> String {
     )
 }
 
-/// What is said once a script changed photos.
-pub fn scripted_summary(changed: usize, kept: &[String]) -> String {
+/// What is said once a script changed photos: how many, for how many other
+/// programs were run, those that stayed in their album, and what went wrong
+/// with the programs.
+pub fn scripted_summary(changed: usize, ran: usize, kept: &[String], wrong: &[String]) -> String {
+    let mut parts = Vec::new();
+    if ran > 0 {
+        let words = ngettext(
+            "programs run for {} photo",
+            "programs run for {} photos",
+            ran as u32,
+        );
+        parts.push(words.replace("{}", &ran.to_string()));
+    }
+    if changed > 0 || parts.is_empty() {
+        let words = ngettext("{} photo changed", "{} photos changed", changed as u32);
+        parts.push(words.replace("{}", &changed.to_string()));
+    }
+    if let Some(first) = wrong.first() {
+        let words = ngettext(
+            "a program failed for {} photo, left as it is",
+            "a program failed for {} photos, left as they are",
+            wrong.len() as u32,
+        );
+        let words = words.replace("{}", &wrong.len().to_string());
+        parts.push(format!("{words} ({first})"));
+    }
     with_those_left(
-        ngettext("{} photo changed", "{} photos changed", changed as u32)
-            .replace("{}", &changed.to_string()),
+        parts.join(", "),
         tr("Left where they were, a photo of that name being there already:"),
         kept,
     )
@@ -3204,6 +3227,18 @@ struct VerifyPage {
     status: gtk::Label,
 }
 
+/// What is to be done about a script as soon as no task runs.
+enum ScriptStep {
+    /// Run it on photos that were just imported to this drive.
+    Run {
+        root: PathBuf,
+        file: String,
+        photos: Vec<(String, String)>,
+    },
+    /// Do what it asked for, the user having agreed.
+    Do(tasks::Proposal),
+}
+
 struct State {
     history: History<Place>,
     /// Whether the task that names the places of the drive's photos is
@@ -3462,6 +3497,12 @@ pub struct Ui {
     /// Those of the menu of the photos.
     script_menu: gio::Menu,
     scripts: RefCell<Vec<scripts::Script>>,
+    /// The keys that run them.
+    script_keys: gtk::ShortcutController,
+    /// What is left to do of the scripts, one thing after the other.
+    script_steps: RefCell<VecDeque<ScriptStep>>,
+    /// Whether what one would change is shown, waiting for an answer.
+    script_asking: Cell<bool>,
     immich_window: RefCell<std::rc::Weak<ImmichWindow>>,
     post_window: RefCell<Option<Rc<pixelfed::PostWindow>>>,
     to_post: RefCell<Option<ToPost>>,
@@ -7878,7 +7919,7 @@ fn photo_cells(
 }
 
 /// The code of the language of the interface.
-fn interface_language() -> String {
+pub fn interface_language() -> String {
     language_code(
         &glib::language_names()
             .iter()
@@ -10785,6 +10826,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ));
     }
     window.add_controller(shortcuts);
+    let script_keys = gtk::ShortcutController::new();
+    script_keys.set_scope(gtk::ShortcutScope::Global);
+    window.add_controller(script_keys.clone());
 
     let volumes = gio::VolumeMonitor::get();
     let added = sender.clone();
@@ -10975,6 +11019,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         script_panel,
         script_menu,
         scripts: RefCell::default(),
+        script_keys,
+        script_steps: RefCell::default(),
+        script_asking: Cell::new(false),
         immich_window: RefCell::default(),
         post_window: RefCell::default(),
         to_post: RefCell::default(),
@@ -12241,7 +12288,12 @@ impl Ui {
                     let _ = answer.send(chosen == Ok(1));
                 });
             }
-            Message::ImportDone { task, albums } => {
+            Message::ImportDone {
+                task,
+                albums,
+                photos,
+            } => {
+                self.run_scripts_after_import(photos);
                 if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
                     widgets.about = page_of(&albums);
                 }
@@ -14072,34 +14124,53 @@ impl Ui {
             }
             Message::RunScript(file) => self.run_script(&file),
             Message::ScriptRan(proposal) => {
-                let (to, agreed) = (self.sender.clone(), proposal.clone());
-                scripts::ask(
-                    &self.window,
-                    &proposal.name,
-                    proposal.of,
-                    &proposal.changes,
-                    move || post(&to, Message::ScriptAgreed(agreed.clone())),
-                );
+                self.script_asking.set(true);
+                scripts::ask(&self.window, &self.sender, proposal);
             }
             Message::ScriptAgreed(proposal) => {
-                // Another drive may have been opened, or a task started,
-                // while the list was read.
-                if self.library_root().as_ref() != Some(&proposal.root) || self.busy_with_a_task() {
-                    return;
+                self.script_asking.set(false);
+                let mut steps = self.script_steps.borrow_mut();
+                steps.push_front(ScriptStep::Do(proposal));
+                drop(steps);
+                if self.a_task_runs() {
+                    self.say(&tr(
+                        "It will be done as soon as the task that runs has ended",
+                    ));
                 }
-                let title = format!("{} — {}", tr("Script"), proposal.name);
-                let (task, cancel) = self.add_task(&title, None, false);
-                self.ask_trash(tasks::TrashJob::Script {
-                    task,
-                    cancel,
-                    proposal,
-                });
+                self.next_script_step();
             }
-            Message::ScriptSwitched { file, on } => {
-                if let Err(error) = self.settings.switch_script(&file, on) {
+            Message::ScriptDeclined => {
+                self.script_asking.set(false);
+                self.next_script_step();
+            }
+            Message::ProgramsRan {
+                task,
+                cancel,
+                proposal,
+            } => self.ask_trash(tasks::TrashJob::Script {
+                task,
+                cancel,
+                proposal,
+            }),
+            Message::ScriptSwitched { that, file, on } => {
+                if let Err(error) = self.settings.switch_script(that, &file, on) {
                     self.say(&error.to_string());
                 }
-                self.fill_script_menu();
+                self.use_scripts();
+            }
+            Message::ScriptKeyChosen { file, key } => {
+                let before = self.settings.script_keys().into_iter();
+                let taken = before
+                    .filter(|(known, _)| Some(known) == key.as_ref())
+                    .any(|(_, of)| of != file);
+                if let Err(error) = self.settings.set_script_key(&file, key.as_deref()) {
+                    self.say(&error.to_string());
+                }
+                if taken {
+                    let chosen = scripts::Chosen::read(&self.settings);
+                    self.script_panel.fill(&self.scripts.borrow(), &chosen);
+                }
+                self.use_scripts();
             }
             Message::EditScript(file) => self.open_script(&scripts::folder().join(file)),
             Message::NewScript => match scripts::make(&scripts::folder()) {
@@ -14660,7 +14731,9 @@ impl Ui {
                 if let Some((kind, title, about)) = worth_telling {
                     self.tell(kind, title, summary, about);
                 }
-                self.quit_if_stopped();
+                if !self.quit_if_stopped() {
+                    self.next_script_step();
+                }
             }
             Message::Scanned { source, result } => self.scanned(source, result),
             Message::Plugged(Ok(found)) => self.devices_found(found),
@@ -18244,20 +18317,81 @@ impl Ui {
         if self.busy_with_a_task() {
             return;
         }
+        self.start_script(root, file, tasks::RunOn::Rows(photos));
+    }
+
+    fn start_script(&self, root: PathBuf, file: &str, photos: tasks::RunOn) {
         let known = self.scripts.borrow();
         let name = known.iter().find(|script| script.file == file);
         let name = name.map_or(file, |script| &script.header.name);
         let title = format!("{} — {name}", tr("Script"));
         let (task, cancel) = self.add_task(&title, None, false);
+        let script = tasks::ScriptToRun {
+            file: scripts::folder().join(file),
+            programs: scripts::Chosen::read(&self.settings).may_run_programs(file),
+        };
         tasks::spawn_script(
             self.sender.clone(),
             task,
             cancel,
             root,
-            scripts::folder().join(file),
+            script,
             photos,
             self.place_language(),
         );
+    }
+
+    /// Has the scripts chosen for it run on photos that were just imported,
+    /// one after the other, once the import has ended.
+    fn run_scripts_after_import(&self, photos: Vec<(String, String)>) {
+        let Some(root) = self.library_root().filter(|_| !photos.is_empty()) else {
+            return;
+        };
+        let files = scripts::Chosen::read(&self.settings).after_import(&self.scripts.borrow());
+        let steps = files.into_iter().map(|file| ScriptStep::Run {
+            root: root.clone(),
+            file,
+            photos: photos.clone(),
+        });
+        self.script_steps.borrow_mut().extend(steps);
+    }
+
+    /// Does the next thing asked of the scripts, unless a task runs or an
+    /// answer is awaited: it is then done at the end of these.
+    fn next_script_step(&self) {
+        if self.a_task_runs() || self.state.borrow().stopping || self.script_asking.get() {
+            return;
+        }
+        let here = self.library_root();
+        loop {
+            let step = self.script_steps.borrow_mut().pop_front();
+            match step {
+                None => return,
+                // Another drive may have been opened meanwhile: what was to
+                // be done on the first one is not done here.
+                Some(ScriptStep::Run { root, file, photos }) if Some(&root) == here.as_ref() => {
+                    return self.start_script(root, &file, tasks::RunOn::Named(photos));
+                }
+                Some(ScriptStep::Do(proposal)) if Some(&proposal.root) == here.as_ref() => {
+                    return self.do_as_agreed(proposal);
+                }
+                Some(_) => {}
+            }
+        }
+    }
+
+    fn do_as_agreed(&self, proposal: tasks::Proposal) {
+        let title = format!("{} — {}", tr("Script"), proposal.name);
+        let (task, cancel) = self.add_task(&title, None, false);
+        match proposal.runs_programs() {
+            // They may take long: what else is asked does not wait for them.
+            true => tasks::spawn_programs(self.sender.clone(), task, cancel, proposal),
+            false => self.ask_trash(tasks::TrashJob::Script {
+                task,
+                cancel,
+                proposal,
+            }),
+        }
     }
 
     /// Reads the folder of the scripts again, for the settings and the menu.
@@ -18265,21 +18399,39 @@ impl Ui {
         match scripts::list(&scripts::folder()) {
             Ok(found) => {
                 if *self.scripts.borrow() != found {
-                    self.script_panel.fill(&found, &self.settings.scripts_on());
+                    let chosen = scripts::Chosen::read(&self.settings);
+                    self.script_panel.fill(&found, &chosen);
                     self.scripts.replace(found);
                 }
             }
             Err(error) => self.say(&error),
         }
-        self.fill_script_menu();
+        self.use_scripts();
     }
 
-    fn fill_script_menu(&self) {
-        scripts::fill_menu(
-            &self.script_menu,
-            &self.scripts.borrow(),
-            &self.settings.scripts_on(),
-        );
+    /// Puts the scripts in use in the menu of the photos, and listens to
+    /// their keys.
+    fn use_scripts(&self) {
+        let scripts = self.scripts.borrow();
+        let chosen = scripts::Chosen::read(&self.settings);
+        scripts::fill_menu(&self.script_menu, &scripts, &chosen);
+        let keys = &self.script_keys;
+        while let Some(old) = keys.item(0).and_downcast::<gtk::Shortcut>() {
+            keys.remove_shortcut(&old);
+        }
+        for (key, file) in chosen.keys(&scripts) {
+            let to = self.sender.clone();
+            let run = gtk::CallbackAction::new(move |of, _| {
+                let window = of.downcast_ref::<adw::ApplicationWindow>();
+                if window.is_some_and(|window| window.visible_dialog().is_some()) {
+                    return glib::Propagation::Proceed;
+                }
+                post(&to, Message::RunScript(file.clone()));
+                glib::Propagation::Stop
+            });
+            let key = gtk::ShortcutTrigger::parse_string(&key);
+            keys.add_shortcut(gtk::Shortcut::new(key, Some(run)));
+        }
     }
 
     /// Opens a script, or their folder, in the program the user has for it.
@@ -18353,13 +18505,13 @@ impl Ui {
 
     /// Whether a task is running, which may be reading or filling the
     /// folders an album change would move; says so when one is.
+    fn a_task_runs(&self) -> bool {
+        let state = self.state.borrow();
+        state.tasks.values().any(|task| !task.finished)
+    }
+
     fn busy_with_a_task(&self) -> bool {
-        let busy = self
-            .state
-            .borrow()
-            .tasks
-            .values()
-            .any(|task| !task.finished);
+        let busy = self.a_task_runs();
         if busy {
             self.say(&tr(
                 "Albums cannot be changed while a task is running: wait for it to finish.",

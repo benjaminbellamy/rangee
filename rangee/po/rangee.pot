@@ -458,6 +458,42 @@ msgstr ""
 msgid "Bring"
 msgstr ""
 
+msgid "There is no script called “{}”. There are:"
+msgstr ""
+
+msgid "Several scripts are called “{}”. Give the name of the file:"
+msgstr ""
+
+msgid "“{}” is marked as in use by another computer: {name}"
+msgstr ""
+
+msgid "rangée is open on this computer. Close it first, or run the script from its window."
+msgstr ""
+
+msgid "There is no working drive: name one with --library"
+msgstr ""
+
+msgid "“{}” is not a working drive of rangée, or it is not connected"
+msgstr ""
+
+msgid "No photo matches this search"
+msgstr ""
+
+msgid "The script changes nothing on these photos"
+msgstr ""
+
+msgid "Nothing is done yet. What is done from the command line cannot be undone in rangée."
+msgstr ""
+
+msgid "y"
+msgstr ""
+
+msgid "Go on? [{yes}/N]"
+msgstr ""
+
+msgid "Nothing was changed"
+msgstr ""
+
 msgid "The test site"
 msgstr ""
 
@@ -1385,6 +1421,12 @@ msgstr ""
 msgid "To be deleted from this copy at the next sync"
 msgstr ""
 
+msgid "A script runs in a terminal"
+msgstr ""
+
+msgid "Open rangée again once it has ended."
+msgstr ""
+
 msgid "Not found"
 msgstr ""
 
@@ -2270,13 +2312,43 @@ msgstr ""
 msgid "Choose the scripts…"
 msgstr ""
 
+msgid "A key belongs to one script only: another one that has it loses it"
+msgstr ""
+
 msgid "There is no script yet"
 msgstr ""
 
 msgid "Open this script in your text editor"
 msgstr ""
 
-msgid "Show this script in the right-click menu of the photos"
+msgid "Use this script: it is in the right-click menu of the photos"
+msgstr ""
+
+msgid "Run this script on the photos of each import"
+msgstr ""
+
+msgid "Only switch it on for a script you trust"
+msgstr ""
+
+msgid "After each import"
+msgstr ""
+
+msgid "On the photos that were just imported. You are shown first what would change."
+msgstr ""
+
+msgid "Key"
+msgstr ""
+
+msgid "Runs it on the selected photos"
+msgstr ""
+
+msgid "Let it run other programs"
+msgstr ""
+
+msgid "Each program gets a copy of the photo, never the photo itself. rangée cannot prevent, nor undo, what a program does elsewhere on this computer."
+msgstr ""
+
+msgid "Program run"
 msgstr ""
 
 msgid "Hearts"
@@ -2298,6 +2370,12 @@ msgid "No longer marked for the trash"
 msgstr ""
 
 msgid "Nothing is written yet. You can undo it afterwards."
+msgstr ""
+
+msgid "Nothing is done yet. You can undo what changes in rangée afterwards, but not what the other programs do."
+msgstr ""
+
+msgid "Run the programs"
 msgstr ""
 
 msgid "Change the photos"
@@ -2739,9 +2817,6 @@ msgid "the copy already on the drive is damaged"
 msgstr ""
 
 msgid "the origin is read-only (on a card, check the lock switch)"
-msgstr ""
-
-msgid "The script changes nothing on these photos"
 msgstr ""
 
 msgid "photos"
@@ -4691,7 +4766,7 @@ msgstr ""
 msgid "Take back what the script did"
 msgstr ""
 
-msgid "Script"
+msgid "It will be done as soon as the task that runs has ended"
 msgstr ""
 
 msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
@@ -5070,6 +5145,9 @@ msgid "Type the name, then press Enter"
 msgstr ""
 
 msgid "Undo “{}”"
+msgstr ""
+
+msgid "Script"
 msgstr ""
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
@@ -5823,6 +5901,11 @@ msgid_plural "“{name}” would change {} photos of {of}"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "“{name}” would act on {} photo of {of}"
+msgid_plural "“{name}” would act on {} photos of {of}"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "And {} more photo"
 msgid_plural "And {} more photos"
 msgstr[0] ""
@@ -5883,8 +5966,18 @@ msgid_plural "{} photos put back"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "programs run for {} photo"
+msgid_plural "programs run for {} photos"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{} photo changed"
 msgid_plural "{} photos changed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "a program failed for {} photo, left as it is"
+msgid_plural "a program failed for {} photos, left as they are"
 msgstr[0] ""
 msgstr[1] ""
 

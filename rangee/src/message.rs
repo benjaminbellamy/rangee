@@ -381,10 +381,25 @@ pub enum Message {
         name: String,
         done: rangee_core::script::Done,
     },
-    /// A script is to be in the menu of the photos, or no longer.
+    /// The user did not agree.
+    ScriptDeclined,
+    /// The programs a script asked for were run: what is left to do.
+    ProgramsRan {
+        task: u64,
+        cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
+        proposal: crate::tasks::Proposal,
+    },
+    /// Something is said of a script, or no longer: that it is in use, run
+    /// after each import, allowed to run programs.
     ScriptSwitched {
+        that: crate::settings::Scripts,
         file: String,
         on: bool,
+    },
+    /// The key that runs this script, or none.
+    ScriptKeyChosen {
+        file: String,
+        key: Option<String>,
     },
     EditScript(String),
     NewScript,
@@ -1169,6 +1184,8 @@ pub enum Message {
     ImportDone {
         task: u64,
         albums: Vec<String>,
+        /// The photos that came, each by its album and its name.
+        photos: Vec<(String, String)>,
     },
     /// An import from a card, a phone or a camera ended without its box
     /// for deleting ticked: whether to delete now is asked, and answered

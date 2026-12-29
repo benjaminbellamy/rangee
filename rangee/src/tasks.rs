@@ -1,7 +1,7 @@
 //! Long jobs, each on its own thread, reporting to the window through messages.
 
 use std::cell::Cell;
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -4302,6 +4302,203 @@ pub struct Proposal {
     /// How many photos it was run on.
     pub of: usize,
     pub changes: Vec<script::Agreed>,
+    /// What went wrong with the programs it had run.
+    pub wrong: Vec<String>,
+}
+
+impl Proposal {
+    /// For how many photos other programs are run.
+    pub fn photos_run(&self) -> usize {
+        let wishes = self.changes.iter().map(|change| &change.wish);
+        wishes.filter(|wish| !wish.programs.is_empty()).count()
+    }
+
+    pub fn runs_programs(&self) -> bool {
+        self.photos_run() > 0
+    }
+}
+
+/// The photos a script is run on.
+#[derive(Debug, Clone)]
+pub enum RunOn {
+    Rows(Vec<PhotoRow>),
+    /// Each by its album and its name.
+    Named(Vec<(String, String)>),
+}
+
+/// A script to run: its file, and whether it may ask for other programs.
+#[derive(Debug, Clone)]
+pub struct ScriptToRun {
+    pub file: PathBuf,
+    pub programs: bool,
+}
+
+/// The folder of the copies given to the programs of one run of a script.
+fn folder_of_copies() -> PathBuf {
+    static RUNS: AtomicU64 = AtomicU64::new(0);
+    let run = RUNS.fetch_add(1, Ordering::Relaxed);
+    all_copies().join(run.to_string())
+}
+
+fn all_copies() -> PathBuf {
+    let cache = gtk::glib::user_cache_dir();
+    cache.join("rangee").join("for-programs")
+}
+
+/// Deletes the copies left by a run that was cut short. To be called when
+/// rangée starts, no script running then.
+pub fn delete_copies_left() -> std::io::Result<()> {
+    match std::fs::remove_dir_all(all_copies()) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+
+/// Runs a script on photos and gives what it asks for, with what it
+/// printed. Nothing is changed. `Ok(None)` once stopped.
+pub fn propose(
+    root: &Path,
+    script: &ScriptToRun,
+    photos: RunOn,
+    language: &str,
+    cancel: &Arc<AtomicBool>,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<Option<(Proposal, Vec<String>)>, String> {
+    let file = &script.file;
+    let called = file.file_name().unwrap_or_default().to_string_lossy();
+    let text =
+        std::fs::read_to_string(file).map_err(|error| format!("{}: {error}", file.display()))?;
+    let library = Library::open_or_create(root).map_err(|error| error.to_string())?;
+    let photos = match photos {
+        RunOn::Rows(photos) => photos,
+        RunOn::Named(names) => rows_named(&library, &names).map_err(|error| error.to_string())?,
+    };
+    let of = photos.len();
+    let mut read =
+        read_for_script(&library, &photos, language).map_err(|error| error.to_string())?;
+    if script.programs {
+        let copies = folder_of_copies();
+        for (nth, photo) in read.iter_mut().enumerate() {
+            // A folder for each: two photos may have the same name.
+            let copy = copies.join(nth.to_string()).join(&photo.filename);
+            photo.copy = Some(copy.to_string_lossy().into_owned());
+        }
+    }
+    let ran = script::run(&text, &called, &read, cancel, &mut |done| {
+        progress(done, of)
+    })?;
+    let Some(ran) = ran else {
+        return Ok(None);
+    };
+    let changes = photos.iter().zip(read).zip(ran.wishes);
+    let changes = changes
+        .filter(|(_, wish)| !wish.is_empty())
+        .map(|((photo, was), wish)| script::Agreed {
+            folder: photo.album.clone(),
+            stem: photo.stem.clone(),
+            file: format!("{}/{}", photo.album, photo.viewable_file),
+            was,
+            wish,
+        })
+        .collect();
+    let proposal = Proposal {
+        root: root.to_path_buf(),
+        name: script::Header::of(&text, &called).name,
+        of,
+        changes,
+        wrong: Vec::new(),
+    };
+    Ok(Some((proposal, ran.printed)))
+}
+
+/// These photos, as the drive knows them now.
+fn rows_named(library: &Library, names: &[(String, String)]) -> rangee_core::Result<Vec<PhotoRow>> {
+    let mut wanted: BTreeMap<&str, HashSet<String>> = BTreeMap::new();
+    for (album, stem) in names {
+        wanted.entry(album).or_default().insert(stem.to_lowercase());
+    }
+    let mut rows = Vec::new();
+    for (album, stems) in wanted {
+        let here = library.photos_in_album(album)?.into_iter();
+        rows.extend(here.filter(|row| stems.contains(&row.stem.to_lowercase())));
+    }
+    Ok(rows)
+}
+
+/// Runs the programs a script asked for. A photo one fails with is left as
+/// it is.
+pub fn run_programs(
+    mut proposal: Proposal,
+    cancel: &AtomicBool,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Proposal {
+    let agreed = std::mem::take(&mut proposal.changes);
+    // Each copy is in a folder of its own, in the one of this run.
+    let copy = agreed.iter().find_map(|change| change.was.copy.clone());
+    let copies = copy.and_then(|copy| Some(Path::new(&copy).parent()?.parent()?.to_path_buf()));
+    let ran = script::run_programs(&proposal.root, agreed, cancel, progress);
+    proposal.changes = ran.well;
+    proposal.wrong = ran.wrong;
+    if let Some(copies) = copies.filter(|copies| copies.exists())
+        && let Err(error) = std::fs::remove_dir_all(&copies)
+    {
+        proposal
+            .wrong
+            .push(format!("{}: {error}", copies.display()));
+    }
+    proposal
+}
+
+/// The photos an import brought to the drive, each by its album and its
+/// name there.
+fn photos_that_came(
+    root: &Path,
+    reports: &[rangee_core::import::ImportReport],
+) -> Vec<(String, String)> {
+    let mut photos = BTreeSet::new();
+    for report in reports {
+        let album = report.album_dir.strip_prefix(root);
+        let album = album.unwrap_or(&report.album_dir).to_string_lossy();
+        for file in &report.files {
+            if let Outcome::Copied { destination, .. } = &file.outcome
+                && let Some(stem) = destination.file_stem()
+            {
+                // Once for a photo that is a JPEG and a raw file.
+                photos.insert((album.to_string(), stem.to_string_lossy().into_owned()));
+            }
+        }
+    }
+    photos.into_iter().collect()
+}
+
+/// The same, as a task: what is left to do is told, for the window to have
+/// it done as the rest.
+pub fn spawn_programs(
+    sender: Sender<Message>,
+    task: u64,
+    cancel: Arc<AtomicBool>,
+    proposal: Proposal,
+) {
+    thread::spawn(move || {
+        let proposal = run_programs(proposal, &cancel, &mut |done, of| {
+            post(
+                &sender,
+                Message::Progress {
+                    task,
+                    fraction: done as f64 / of as f64,
+                    text: format!("{done} / {of}"),
+                },
+            );
+        });
+        post(
+            &sender,
+            Message::ProgramsRan {
+                task,
+                cancel,
+                proposal,
+            },
+        );
+    });
 }
 
 /// Runs a script on photos, each with the relative path of its folder. It
@@ -4311,15 +4508,13 @@ pub fn spawn_script(
     task: u64,
     cancel: Arc<AtomicBool>,
     root: PathBuf,
-    file: PathBuf,
-    photos: Vec<PhotoRow>,
+    script: ScriptToRun,
+    photos: RunOn,
     language: String,
 ) {
     thread::spawn(move || {
-        let of = photos.len();
-        let called = file.file_name().unwrap_or_default().to_string_lossy();
         let mut told = Instant::now();
-        let mut progress = |done: usize| {
+        let mut progress = |done: usize, of: usize| {
             // A script does thousands of photos a second.
             if told.elapsed() > Duration::from_millis(100) {
                 told = Instant::now();
@@ -4333,33 +4528,9 @@ pub fn spawn_script(
                 );
             }
         };
-        let mut running = || -> Result<Option<(Proposal, Vec<String>)>, String> {
-            let text = std::fs::read_to_string(&file)
-                .map_err(|error| format!("{}: {error}", file.display()))?;
-            let read = read_for_script(&root, &photos, &language).map_err(|e| e.to_string())?;
-            let Some(ran) = script::run(&text, &called, &read, &cancel, &mut progress)? else {
-                return Ok(None);
-            };
-            let changes = photos.iter().zip(read).zip(ran.wishes);
-            let changes = changes
-                .filter(|(_, wish)| !wish.is_empty())
-                .map(|((photo, was), wish)| script::Agreed {
-                    folder: photo.album.clone(),
-                    stem: photo.stem.clone(),
-                    was,
-                    wish,
-                })
-                .collect();
-            let proposal = Proposal {
-                root: root.clone(),
-                name: script::Header::of(&text, &called).name,
-                of,
-                changes,
-            };
-            Ok(Some((proposal, ran.printed)))
-        };
+        let proposed = propose(&root, &script, photos, &language, &cancel, &mut progress);
         // Not `finish`: the photos did not change.
-        let (summary, failed, proposal) = match running() {
+        let (summary, failed, proposal) = match proposed {
             Ok(None) => (tr("Stopped"), false, None),
             Ok(Some((proposal, printed))) => {
                 for line in printed {
@@ -4379,6 +4550,10 @@ pub fn spawn_script(
             Err(error) => (error, true, None),
         };
         post(&sender, Message::Log(summary.clone()));
+        // Before the end of the task, that the next script waits for.
+        if let Some(proposal) = proposal.filter(|proposal| !proposal.changes.is_empty()) {
+            post(&sender, Message::ScriptRan(proposal));
+        }
         post(
             &sender,
             Message::Finished {
@@ -4387,19 +4562,15 @@ pub fn spawn_script(
                 failed,
             },
         );
-        if let Some(proposal) = proposal.filter(|proposal| !proposal.changes.is_empty()) {
-            post(&sender, Message::ScriptRan(proposal));
-        }
     });
 }
 
 /// What a script can read of these photos.
 fn read_for_script(
-    root: &Path,
+    library: &Library,
     photos: &[PhotoRow],
     language: &str,
 ) -> rangee_core::Result<Vec<script::Photo>> {
-    let library = Library::open_or_create(root)?;
     let key = |album: &str, stem: &str| (album.to_string(), stem.to_lowercase());
     let named = |list: Vec<(String, String, String)>| -> HashMap<(String, String), String> {
         let list = list.into_iter();
@@ -4436,6 +4607,7 @@ fn read_for_script(
                 lens: lenses.get(&known).cloned(),
                 said: said.remove(&known).unwrap_or_default(),
                 marked: photo.marked,
+                ..script::Photo::default()
             })
         })
         .collect()
@@ -4882,9 +5054,13 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             root,
                             name,
                             changes,
+                            wrong,
                             ..
                         },
                 } => {
+                    for line in &wrong {
+                        post(&sender, Message::Log(line.clone()));
+                    }
                     let mut on_photo = |done: usize, of: usize| {
                         post(
                             &sender,
@@ -4903,8 +5079,14 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                     };
                     match result {
                         Ok(()) => {
-                            let summary = crate::window::scripted_summary(done.photos, &done.kept);
-                            finish(&sender, task, summary, false)
+                            let ran = changes.iter().filter(|one| !one.wish.programs.is_empty());
+                            let summary = crate::window::scripted_summary(
+                                done.photos,
+                                ran.count(),
+                                &done.kept,
+                                &wrong,
+                            );
+                            finish(&sender, task, summary, !wrong.is_empty())
                         }
                         Err(error) => finish(&sender, task, error.to_string(), true),
                     }
@@ -5290,7 +5472,15 @@ pub fn spawn_import(
         // photos on the pages, do not wait for its answer.
         post(&sender, Message::LibraryChanged);
         if all_there {
-            post(&sender, Message::ImportDone { task, albums });
+            let photos = photos_that_came(&root, result.as_deref().unwrap_or_default());
+            post(
+                &sender,
+                Message::ImportDone {
+                    task,
+                    albums,
+                    photos,
+                },
+            );
             // Each byte passed twice. A few files say little about speed:
             // only a real amount of copying is worth remembering.
             let copied = pace.done / 2;
@@ -5554,6 +5744,53 @@ mod tests {
     use gtk::prelude::TextureExt;
 
     use super::*;
+
+    #[test]
+    fn a_script_run_after_an_import_sees_the_photos_that_came_and_no_other() {
+        let dir = tempfile::tempdir().unwrap();
+        let (card, drive) = (dir.path().join("card"), dir.path().join("drive"));
+        std::fs::create_dir(&card).unwrap();
+        let mut library = Library::open_or_create(&drive).unwrap();
+        let mut bring = |name: &str| {
+            std::fs::write(card.join(name), name).unwrap();
+            let files = rangee_core::scan::scan_folder(&card).unwrap();
+            let stop = AtomicBool::new(false);
+            let reports = rangee_core::import::import_sorted(
+                &mut library,
+                files,
+                Some("Tour"),
+                &stop,
+                &mut |_| {},
+            );
+            photos_that_came(&drive, &reports.unwrap())
+        };
+        bring("FIRST.JPG");
+        let came = bring("SECOND.JPG");
+        assert_eq!(came.len(), 1);
+
+        let file = dir.path().join("a.lua");
+        let text = r#"print(image.filename) image:run("true", image.copy)"#;
+        std::fs::write(&file, text).unwrap();
+        let run = |programs: bool| {
+            let script = ScriptToRun {
+                file: file.clone(),
+                programs,
+            };
+            let photos = RunOn::Named(came.clone());
+            propose(
+                &drive,
+                &script,
+                photos,
+                "en",
+                &Arc::default(),
+                &mut |_, _| {},
+            )
+        };
+        let (proposal, printed) = run(true).unwrap().unwrap();
+        assert_eq!(printed, ["SECOND.JPG"]);
+        assert_eq!((proposal.of, proposal.photos_run()), (1, 1));
+        assert!(run(false).is_err());
+    }
 
     #[test]
     fn what_became_of_photos_on_commons_is_told_in_one_line() {

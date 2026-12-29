@@ -9,6 +9,7 @@ mod bell;
 mod best_pictures;
 mod bring_window;
 mod button_face;
+mod command_line;
 mod commons;
 mod compare;
 mod copies_setup;
@@ -66,26 +67,46 @@ mod zoom;
 use std::path::PathBuf;
 
 use adw::prelude::*;
+use gettextrs::gettext as tr;
 use gtk::{gio, glib};
 
 const APP_ID: &str = "fr.benjaminbellamy.rangee";
 
 const USAGE: &str = "Usage: rangee [--card FOLDER]... [--library FOLDER]... [--go PLACE]
+       rangee --run NAME --on SEARCH [--library FOLDER]
 
   --card FOLDER      treat FOLDER (which must contain DCIM) as a memory card
   --library FOLDER   treat FOLDER as a working drive
   --go PLACE         open on a place, written as in the bookmarks file:
                      import, verify, settings, help, \"year 2026\", \"month 2026 8\",
-                     \"taken 2026 8\" or \"album 2026 8 Name of the album\"";
+                     \"taken 2026 8\" or \"album 2026 8 Name of the album\"
+  --run NAME         run a script, without a window: what it would change is
+                     listed, then done if you agree
+  --on SEARCH        the photos to run it on, written as in the location field,
+                     such as \"place:Paris stars:4+\"";
 
-fn parse_arguments() -> Result<window::Options, String> {
+/// What the command line asks for.
+enum Asked {
+    Window(window::Options),
+    Run(command_line::Run),
+}
+
+fn parse_arguments(mut arguments: impl Iterator<Item = String>) -> Result<Asked, String> {
     let mut options = window::Options::default();
-    let mut arguments = std::env::args().skip(1);
+    let (mut script, mut on) = (None, None);
     while let Some(argument) = arguments.next() {
         let value = arguments
             .next()
             .ok_or_else(|| format!("{argument} needs a value"))?;
         let list = match argument.as_str() {
+            "--run" => {
+                script = Some(value);
+                continue;
+            }
+            "--on" => {
+                on = Some(value);
+                continue;
+            }
             "--card" => &mut options.extra.cards,
             "--library" => &mut options.extra.libraries,
             "--go" => {
@@ -101,7 +122,44 @@ fn parse_arguments() -> Result<window::Options, String> {
             .map_err(|error| format!("{value}: {error}"))?;
         list.push(folder);
     }
-    Ok(options)
+    match (script, on) {
+        (None, None) => Ok(Asked::Window(options)),
+        (Some(script), Some(on)) => {
+            let mut libraries = options.extra.libraries.into_iter();
+            let library = libraries.next();
+            match libraries.next().is_some()
+                || !options.extra.cards.is_empty()
+                || options.start.is_some()
+            {
+                true => Err("--run only goes with --on and one --library".to_string()),
+                false => Ok(Asked::Run(command_line::Run {
+                    script,
+                    on,
+                    library,
+                })),
+            }
+        }
+        _ => Err("--run and --on go together".to_string()),
+    }
+}
+
+/// Says that a script runs in a terminal: rangée is not to be opened yet.
+fn say_a_script_runs(app: &adw::Application) {
+    let page = adw::StatusPage::new();
+    page.set_icon_name(Some("utilities-terminal-symbolic"));
+    page.set_title(&tr("A script runs in a terminal"));
+    page.set_description(Some(&tr("Open rangée again once it has ended.")));
+    let inside = adw::ToolbarView::new();
+    inside.add_top_bar(&adw::HeaderBar::new());
+    inside.set_content(Some(&page));
+    let window = adw::ApplicationWindow::builder()
+        .application(app)
+        .title("rangée")
+        .default_width(460)
+        .default_height(360)
+        .content(&inside)
+        .build();
+    window.present();
 }
 
 /// Makes the interface use `language`, or the system's when it is "auto".
@@ -137,30 +195,59 @@ fn set_film_decoder_aside() {
 
 fn main() -> glib::ExitCode {
     set_film_decoder_aside();
-    let options = match parse_arguments() {
-        Ok(options) => options,
+    let asked = match parse_arguments(std::env::args().skip(1)) {
+        Ok(asked) => asked,
         Err(error) => {
             eprintln!("{error}\n\n{USAGE}");
             return glib::ExitCode::from(2);
         }
     };
-    match settings::Settings::load() {
-        Ok(settings) => choose_language(settings.language()),
+    let settings = match settings::Settings::load() {
+        Ok(settings) => settings,
         Err(error) => {
             eprintln!("{error}");
             return glib::ExitCode::FAILURE;
         }
-    }
+    };
+    choose_language(settings.language());
     if let Err(error) = gio::resources_register_include!("rangee.gresource") {
         eprintln!("{error}");
         return glib::ExitCode::FAILURE;
     }
     rangee_core::folder_db::list_folders_with(remote_folder::files_of);
+    let options = match asked {
+        Asked::Window(options) => options,
+        Asked::Run(asked) => {
+            return match command_line::run(&asked, &settings) {
+                Ok(true) => glib::ExitCode::SUCCESS,
+                Ok(false) => glib::ExitCode::FAILURE,
+                Err(error) => {
+                    eprintln!("{error}");
+                    glib::ExitCode::FAILURE
+                }
+            };
+        }
+    };
     let app = adw::Application::builder().application_id(APP_ID).build();
+    // Held until rangée ends.
+    let alone = std::cell::OnceCell::new();
     app.connect_activate(move |app| {
         if let Some(window) = app.active_window() {
             window.present();
             return;
+        }
+        match command_line::alone() {
+            Ok(Some(file)) => {
+                alone.set(file).expect("it is only taken once");
+            }
+            Ok(None) => return say_a_script_runs(app),
+            Err(error) => {
+                eprintln!("{error}");
+                return app.quit();
+            }
+        }
+        if let Err(error) = tasks::delete_copies_left() {
+            eprintln!("{error}");
         }
         if let Err(error) = window::build(app, options.clone()) {
             eprintln!("{error}");
@@ -169,4 +256,31 @@ fn main() -> glib::ExitCode {
     });
     // The arguments are rangée's own, not GTK's.
     app.run_with_args::<&str>(&[])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parsed(words: &[&str]) -> Result<Asked, String> {
+        parse_arguments(words.iter().map(|word| word.to_string()))
+    }
+
+    #[test]
+    fn a_script_to_run_needs_its_photos_and_nothing_of_the_window() {
+        let Ok(Asked::Run(run)) = parsed(&["--run", "Best", "--on", "stars:5"]) else {
+            panic!("a script was asked for");
+        };
+        assert_eq!((run.script.as_str(), run.on.as_str()), ("Best", "stars:5"));
+        assert_eq!(run.library, None);
+        assert!(matches!(parsed(&[]), Ok(Asked::Window(_))));
+        for wrong in [
+            &["--run", "Best"][..],
+            &["--on", "stars:5"],
+            &["--run", "Best", "--on", "stars:5", "--go", "import"],
+            &["--run"],
+        ] {
+            assert!(parsed(wrong).is_err(), "{wrong:?}");
+        }
+    }
 }

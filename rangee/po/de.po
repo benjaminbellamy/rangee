@@ -464,6 +464,42 @@ msgstr "Die Fotos dieses Albums holen"
 msgid "Bring"
 msgstr "Holen"
 
+msgid "There is no script called “{}”. There are:"
+msgstr "Kein Skript heißt „{}“. Es gibt:"
+
+msgid "Several scripts are called “{}”. Give the name of the file:"
+msgstr "Mehrere Skripte heißen „{}“. Geben Sie den Namen der Datei an:"
+
+msgid "“{}” is marked as in use by another computer: {name}"
+msgstr "„{}“ ist als von einem anderen Rechner benutzt markiert: {name}"
+
+msgid "rangée is open on this computer. Close it first, or run the script from its window."
+msgstr "rangée ist auf diesem Rechner geöffnet. Schließen Sie es zuerst, oder starten Sie das Skript in seinem Fenster."
+
+msgid "There is no working drive: name one with --library"
+msgstr "Es gibt kein Arbeitslaufwerk: Geben Sie eines mit --library an"
+
+msgid "“{}” is not a working drive of rangée, or it is not connected"
+msgstr "„{}“ ist kein Arbeitslaufwerk von rangée oder nicht verbunden"
+
+msgid "No photo matches this search"
+msgstr "Kein Foto passt zu dieser Suche"
+
+msgid "The script changes nothing on these photos"
+msgstr "Das Skript ändert nichts an diesen Fotos"
+
+msgid "Nothing is done yet. What is done from the command line cannot be undone in rangée."
+msgstr "Noch ist nichts geschehen. Was über die Befehlszeile geschieht, lässt sich in rangée nicht rückgängig machen."
+
+msgid "y"
+msgstr "j"
+
+msgid "Go on? [{yes}/N]"
+msgstr "Weiter? [{yes}/N]"
+
+msgid "Nothing was changed"
+msgstr "Es wurde nichts geändert"
+
 msgid "The test site"
 msgstr "Die Testseite"
 
@@ -1391,6 +1427,12 @@ msgstr "Unterbrochen: Die nächste Synchronisierung macht dort weiter"
 msgid "To be deleted from this copy at the next sync"
 msgstr "Wird bei der nächsten Synchronisierung von dieser Kopie gelöscht"
 
+msgid "A script runs in a terminal"
+msgstr "Ein Skript läuft in einem Terminal"
+
+msgid "Open rangée again once it has ended."
+msgstr "Öffnen Sie rangée wieder, sobald es beendet ist."
+
 msgid "Not found"
 msgstr "Nicht gefunden"
 
@@ -2276,14 +2318,44 @@ msgstr "Schreiben Sie hier, was es tut"
 msgid "Choose the scripts…"
 msgstr "Skripte auswählen…"
 
+msgid "A key belongs to one script only: another one that has it loses it"
+msgstr "Eine Taste gehört nur zu einem Skript: Ein anderes, das sie hat, verliert sie"
+
 msgid "There is no script yet"
 msgstr "Es gibt noch kein Skript"
 
 msgid "Open this script in your text editor"
 msgstr "Dieses Skript in Ihrem Texteditor öffnen"
 
-msgid "Show this script in the right-click menu of the photos"
-msgstr "Dieses Skript im Rechtsklickmenü der Fotos zeigen"
+msgid "Use this script: it is in the right-click menu of the photos"
+msgstr "Dieses Skript benutzen: Es steht im Rechtsklick-Menü der Fotos"
+
+msgid "Run this script on the photos of each import"
+msgstr "Dieses Skript auf die Fotos jedes Imports anwenden"
+
+msgid "Only switch it on for a script you trust"
+msgstr "Nur für ein Skript einschalten, dem Sie vertrauen"
+
+msgid "After each import"
+msgstr "Nach jedem Import"
+
+msgid "On the photos that were just imported. You are shown first what would change."
+msgstr "Auf die gerade importierten Fotos. Zuerst wird Ihnen gezeigt, was sich ändern würde."
+
+msgid "Key"
+msgstr "Taste"
+
+msgid "Runs it on the selected photos"
+msgstr "Wendet es auf die ausgewählten Fotos an"
+
+msgid "Let it run other programs"
+msgstr "Andere Programme starten lassen"
+
+msgid "Each program gets a copy of the photo, never the photo itself. rangée cannot prevent, nor undo, what a program does elsewhere on this computer."
+msgstr "Jedes Programm bekommt eine Kopie des Fotos, nie das Foto selbst. rangée kann weder verhindern noch rückgängig machen, was ein Programm anderswo auf diesem Rechner tut."
+
+msgid "Program run"
+msgstr "Gestartetes Programm"
 
 msgid "Hearts"
 msgstr "Herzen"
@@ -2305,6 +2377,12 @@ msgstr "Nicht mehr für den Papierkorb markiert"
 
 msgid "Nothing is written yet. You can undo it afterwards."
 msgstr "Noch ist nichts geschrieben. Sie können es danach rückgängig machen."
+
+msgid "Nothing is done yet. You can undo what changes in rangée afterwards, but not what the other programs do."
+msgstr "Noch ist nichts geschehen. Was sich in rangée ändert, lässt sich danach rückgängig machen, nicht aber, was die anderen Programme tun."
+
+msgid "Run the programs"
+msgstr "Programme starten"
 
 msgid "Change the photos"
 msgstr "Fotos ändern"
@@ -2746,9 +2824,6 @@ msgstr "die bereits auf dem Laufwerk vorhandene Kopie ist beschädigt"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "der Ursprung ist schreibgeschützt (bei einer Karte den Schreibschutzschalter prüfen)"
-
-msgid "The script changes nothing on these photos"
-msgstr "Das Skript ändert nichts an diesen Fotos"
 
 msgid "photos"
 msgstr "Fotos"
@@ -4697,8 +4772,8 @@ msgstr "Die Fotos zurücklegen"
 msgid "Take back what the script did"
 msgstr "Rückgängig machen, was das Skript getan hat"
 
-msgid "Script"
-msgstr "Skript"
+msgid "It will be done as soon as the task that runs has ended"
+msgstr "Das geschieht, sobald die laufende Aufgabe beendet ist"
 
 msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
 msgstr "Dateien können nur auf einem Album abgelegt werden: Öffnen Sie eines oder legen Sie sie auf einem Album der linken Seitenleiste ab."
@@ -5077,6 +5152,9 @@ msgstr "Geben Sie den Namen ein und drücken Sie dann die Eingabetaste"
 
 msgid "Undo “{}”"
 msgstr "„{}“ rückgängig machen"
+
+msgid "Script"
+msgstr "Skript"
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Alben können nicht geändert werden, während eine Aufgabe läuft: Warten Sie, bis sie abgeschlossen ist."
@@ -5829,6 +5907,11 @@ msgid_plural "“{name}” would change {} photos of {of}"
 msgstr[0] "„{name}“ würde {} Foto von {of} ändern"
 msgstr[1] "„{name}“ würde {} Fotos von {of} ändern"
 
+msgid "“{name}” would act on {} photo of {of}"
+msgid_plural "“{name}” would act on {} photos of {of}"
+msgstr[0] "„{name}“ würde auf {} von {of} Fotos wirken"
+msgstr[1] "„{name}“ würde auf {} von {of} Fotos wirken"
+
 msgid "And {} more photo"
 msgid_plural "And {} more photos"
 msgstr[0] "Und {} weiteres Foto"
@@ -5889,10 +5972,20 @@ msgid_plural "{} photos put back"
 msgstr[0] "{} Foto zurückgelegt"
 msgstr[1] "{} Fotos zurückgelegt"
 
+msgid "programs run for {} photo"
+msgid_plural "programs run for {} photos"
+msgstr[0] "Programme für {} Foto gestartet"
+msgstr[1] "Programme für {} Fotos gestartet"
+
 msgid "{} photo changed"
 msgid_plural "{} photos changed"
 msgstr[0] "{} Foto geändert"
 msgstr[1] "{} Fotos geändert"
+
+msgid "a program failed for {} photo, left as it is"
+msgid_plural "a program failed for {} photos, left as they are"
+msgstr[0] "bei {} Foto ist ein Programm gescheitert, es bleibt wie es ist"
+msgstr[1] "bei {} Fotos ist ein Programm gescheitert, sie bleiben wie sie sind"
 
 msgid "{} photo is as it was before"
 msgid_plural "{} photos are as they were before"

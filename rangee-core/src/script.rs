@@ -3,9 +3,14 @@
 //! then done or not.
 
 use std::cell::RefCell;
+use std::fs;
+use std::io::{Read, Seek};
+use std::path::Path;
+use std::process::{Command, Stdio};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use mlua::{
     HookTriggers, Lua, LuaOptions, MetaMethod, StdLib, UserData, UserDataFields, UserDataMethods,
@@ -26,6 +31,12 @@ const MEMORY: usize = 256 * 1024 * 1024;
 const STEPS: u32 = 10_000;
 /// The lines a script may print, for all the photos together.
 const MOST_LINES: usize = 1000;
+/// The programs a script may run for one photo: more is a mistake in it.
+const MOST_PROGRAMS: usize = 20;
+/// What a program writes on its way is kept there, beside the copy.
+const SAID: &str = ".said";
+/// How often it is looked whether a program ended, or is to be stopped.
+const LOOK_AGAIN: Duration = Duration::from_millis(20);
 
 /// What a script says of itself in its first lines:
 ///
@@ -79,11 +90,18 @@ pub struct Photo {
     pub lens: Option<String>,
     pub said: Annotations,
     pub marked: bool,
+    /// Where the programs a script runs find a copy of its file. `None` when
+    /// the script may not run any.
+    pub copy: Option<String>,
+    /// The programs the script asked for, each with its words.
+    pub programs: Vec<Vec<String>>,
 }
 
 /// What a script asks for a photo.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Wish {
+    /// The programs to run, before anything else.
+    pub programs: Vec<Vec<String>>,
     pub change: Change,
     /// The album the photo is to be moved to.
     pub album: Option<String>,
@@ -98,6 +116,7 @@ impl Wish {
 
     fn between(before: &Photo, after: &Photo) -> Wish {
         Wish {
+            programs: after.programs.clone(),
             change: Change::between(&before.said, &after.said),
             // The names of albums are the same whatever their case.
             album: after.album.clone().filter(|album| {
@@ -131,6 +150,10 @@ fn one_line(text: &str) -> mlua::Result<String> {
     }
 }
 
+fn no_programs() -> mlua::Error {
+    told("this script may not run other programs: the settings of rangée allow it, under Scripts")
+}
+
 /// What a script calls the parts of a photo: as the scripts of darktable do
 /// wherever darktable has the same thing, for who writes both.
 impl UserData for Photo {
@@ -152,6 +175,9 @@ impl UserData for Photo {
         fields.add_field_method_get("city", |_, photo| Ok(photo.city.clone()));
         fields.add_field_method_get("people", |_, photo| Ok(photo.said.people.clone()));
         fields.add_field_method_get("marked", |_, photo| Ok(photo.marked));
+        fields.add_field_method_get("copy", |_, photo| {
+            photo.copy.clone().ok_or_else(no_programs)
+        });
 
         fields.add_field_method_get("rating", |_, photo| Ok(photo.said.stars));
         fields.add_field_method_set("rating", |_, photo, rating: i64| {
@@ -232,6 +258,25 @@ impl UserData for Photo {
         });
         methods.add_method_mut("unmark", |_, photo, ()| {
             photo.marked = false;
+            Ok(())
+        });
+        // Asked for only, as all the rest: it is run once agreed to.
+        methods.add_method_mut("run", |_, photo, words: mlua::Variadic<String>| {
+            if photo.copy.is_none() {
+                return Err(no_programs());
+            }
+            if words
+                .first()
+                .is_none_or(|program| program.trim().is_empty())
+            {
+                return Err(told("image:run() needs the name of a program"));
+            }
+            if photo.programs.len() == MOST_PROGRAMS {
+                return Err(told(format!(
+                    "a script runs {MOST_PROGRAMS} programs at most for one image"
+                )));
+            }
+            photo.programs.push(words.into_iter().collect());
             Ok(())
         });
         // A misspelt word would be read as nothing, or written nowhere.
@@ -354,9 +399,123 @@ pub struct Agreed {
     /// The relative path of its folder, and its name.
     pub folder: String,
     pub stem: String,
+    /// The file the programs get a copy of, from the root of the drive.
+    pub file: String,
     /// As it was when the script read it.
     pub was: Photo,
     pub wish: Wish,
+}
+
+/// What came of the programs a script asked for.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Programs {
+    /// The photos nothing went wrong with, for which the rest may be done.
+    pub well: Vec<Agreed>,
+    /// What went wrong, one line for each photo.
+    pub wrong: Vec<String>,
+}
+
+/// Runs the programs asked for each photo, one after the other, each photo
+/// with a copy of its own that is deleted afterwards. A photo a program
+/// fails with is told, and the programs that were to follow are not run for
+/// it. Those not reached when it is stopped are in neither list.
+pub fn run_programs(
+    root: &Path,
+    agreed: Vec<Agreed>,
+    cancel: &AtomicBool,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Programs {
+    let mut ran = Programs::default();
+    let of = agreed.len();
+    for (at, one) in agreed.into_iter().enumerate() {
+        if cancel.load(Ordering::Relaxed) {
+            break;
+        }
+        match programs_of(root, &one, cancel) {
+            Ok(true) => ran.well.push(one),
+            Ok(false) => break,
+            Err(why) => ran.wrong.push(format!("{}: {why}", one.stem)),
+        }
+        progress(at + 1, of);
+    }
+    ran
+}
+
+/// Runs the programs asked for one photo. `Ok(false)` once stopped.
+fn programs_of(
+    root: &Path,
+    agreed: &Agreed,
+    cancel: &AtomicBool,
+) -> std::result::Result<bool, String> {
+    let (programs, copy) = match &agreed.was.copy {
+        Some(copy) if !agreed.wish.programs.is_empty() => (&agreed.wish.programs, Path::new(copy)),
+        _ => return Ok(true),
+    };
+    let told = |path: &Path, error: std::io::Error| format!("{}: {error}", path.display());
+    let folder = copy.parent().expect("a copy is in a folder of its own");
+    fs::create_dir_all(folder).map_err(|error| told(folder, error))?;
+    let run = || {
+        let original = root.join(&agreed.file);
+        fs::copy(&original, copy).map_err(|error| told(&original, error))?;
+        for words in programs {
+            if !run_one(words, folder, cancel)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    };
+    let ran = run();
+    let cleaned = fs::remove_dir_all(folder).map_err(|error| told(folder, error));
+    ran.and_then(|ran| cleaned.map(|()| ran))
+}
+
+/// Runs a program in `folder` and waits for its end. `Ok(false)` once
+/// stopped; an error tells its last words when it failed.
+fn run_one(
+    words: &[String],
+    folder: &Path,
+    cancel: &AtomicBool,
+) -> std::result::Result<bool, String> {
+    let program = &words[0];
+    let told = |error: std::io::Error| format!("{program}: {error}");
+    let mut said = fs::OpenOptions::new()
+        .read(true)
+        .append(true)
+        .create(true)
+        .open(folder.join(SAID))
+        .map_err(told)?;
+    said.set_len(0).map_err(told)?;
+    let mut running = Command::new(program)
+        .args(&words[1..])
+        .current_dir(folder)
+        .stdin(Stdio::null())
+        .stdout(said.try_clone().map_err(told)?)
+        .stderr(said.try_clone().map_err(told)?)
+        .spawn()
+        .map_err(told)?;
+    let ended = loop {
+        if let Some(ended) = running.try_wait().map_err(told)? {
+            break ended;
+        }
+        if cancel.load(Ordering::Relaxed) {
+            running.kill().map_err(told)?;
+            running.wait().map_err(told)?;
+            return Ok(false);
+        }
+        std::thread::sleep(LOOK_AGAIN);
+    };
+    if ended.success() {
+        return Ok(true);
+    }
+    let mut text = Vec::new();
+    said.rewind().map_err(told)?;
+    said.read_to_end(&mut text).map_err(told)?;
+    let text = String::from_utf8_lossy(&text);
+    let last = text.lines().map(str::trim).rfind(|line| !line.is_empty());
+    Err(match last {
+        Some(last) => format!("{program}: {last}"),
+        None => format!("{program}: {ended}"),
+    })
 }
 
 /// Photos of a folder that moved to an album.
@@ -663,6 +822,7 @@ mod tests {
                 change,
                 album: Some("Best".to_string()),
                 marked: Some(true),
+                programs: Vec::new(),
             }
         );
         // What is written as it was is no change.
@@ -714,6 +874,128 @@ mod tests {
         let greedy =
             "local all = {} while true do all[#all + 1] = string.rep(\"x\", 1000000) .. #all end";
         assert!(ran(greedy, &[photo("A")]).unwrap_err().contains("memory"));
+    }
+
+    /// A photo of a script that may run programs, whose file is `file` of the
+    /// drive at `root`.
+    fn to_run(root: &Path, file: &str, text: &str) -> Agreed {
+        fs::write(root.join(file), "picture").unwrap();
+        let stem = file.strip_suffix(".JPG").unwrap();
+        let copy = root.join("copies").join(stem).join(file);
+        let was = Photo {
+            copy: Some(copy.to_string_lossy().into_owned()),
+            ..photo(stem)
+        };
+        Agreed {
+            folder: String::new(),
+            stem: stem.to_string(),
+            file: file.to_string(),
+            wish: ran(text, std::slice::from_ref(&was))
+                .unwrap()
+                .wishes
+                .remove(0),
+            was,
+        }
+    }
+
+    #[test]
+    fn a_program_is_only_asked_for_and_only_when_allowed() {
+        for text in ["image:run(\"touch\", \"a\")", "print(image.copy)"] {
+            let refused = ran(text, &[photo("A")]).unwrap_err();
+            assert!(refused.contains("may not run other programs"), "{refused}");
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let made = dir.path().join("made");
+        let text = format!("image:run(\"touch\", \"{}\")", made.display());
+        let asked = to_run(dir.path(), "A.JPG", &text);
+        assert_eq!(
+            asked.wish.programs,
+            [["touch", &made.display().to_string()]]
+        );
+        assert!(!made.exists());
+        let nothing = to_run(dir.path(), "B.JPG", "local seen = image.copy");
+        assert!(nothing.wish.is_empty());
+
+        let allowed = Photo {
+            copy: Some("/copies/A.JPG".to_string()),
+            ..photo("A")
+        };
+        for (text, why) in [
+            ("image:run()", "needs the name"),
+            ("while true do image:run(\"true\") end", "20 programs"),
+        ] {
+            let refused = ran(text, std::slice::from_ref(&allowed)).unwrap_err();
+            assert!(refused.contains(why), "{refused}");
+        }
+    }
+
+    #[test]
+    fn a_program_gets_a_copy_that_is_deleted_and_the_photo_stays_as_it_is() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        // It writes over the copy, then puts it elsewhere.
+        let text = format!(
+            r#"image:run("sh", "-c", 'printf changed >> "$1"', "sh", image.copy)
+               image:run("cp", image.copy, "{}/" .. image.filename .. ".out")"#,
+            root.display()
+        );
+        let agreed = ["A.JPG", "B.JPG"].map(|file| to_run(root, file, &text));
+        let mut told = Vec::new();
+        let ran = run_programs(
+            root,
+            agreed.to_vec(),
+            &AtomicBool::new(false),
+            &mut |done, of| told.push((done, of)),
+        );
+        assert_eq!((ran.well.len(), ran.wrong), (2, Vec::new()));
+        assert_eq!(told, [(1, 2), (2, 2)]);
+        for file in ["A.JPG", "B.JPG"] {
+            let read = |name: String| fs::read_to_string(root.join(name)).unwrap();
+            assert_eq!(read(file.to_string()), "picture");
+            assert_eq!(read(format!("{file}.out")), "picturechanged");
+        }
+        assert_eq!(fs::read_dir(root.join("copies")).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn a_program_that_fails_is_told_and_keeps_only_its_photo_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let agreed = vec![
+            to_run(
+                root,
+                "A.JPG",
+                r#"image:run("sh", "-c", "echo no room; exit 3") image:run("touch", image.copy .. "/../../never")"#,
+            ),
+            to_run(root, "B.JPG", r#"image:run("no-such-program-at-all")"#),
+            to_run(root, "C.JPG", "image.rating = 5"),
+        ];
+        let ran = run_programs(root, agreed, &AtomicBool::new(false), &mut |_, _| {});
+        let well: Vec<&str> = ran.well.iter().map(|one| one.stem.as_str()).collect();
+        assert_eq!(well, ["C"]);
+        assert_eq!(ran.wrong[0], "A: sh: no room");
+        assert!(ran.wrong[1].starts_with("B: no-such-program-at-all: "));
+        assert_eq!(fs::read_dir(root.join("copies")).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn a_program_that_never_ends_is_stopped_and_the_next_photos_are_left() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let agreed = ["A.JPG", "B.JPG"]
+            .map(|file| to_run(root, file, r#"image:run("sleep", "60")"#))
+            .to_vec();
+        let begun = std::time::Instant::now();
+        let cancel = AtomicBool::new(false);
+        let ran = std::thread::scope(|scope| {
+            scope.spawn(|| {
+                std::thread::sleep(Duration::from_millis(100));
+                cancel.store(true, Ordering::Relaxed);
+            });
+            run_programs(root, agreed, &cancel, &mut |_, _| {})
+        });
+        assert_eq!(ran, Programs::default());
+        assert!(begun.elapsed() < Duration::from_secs(30));
     }
 
     #[test]

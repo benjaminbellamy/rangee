@@ -1,8 +1,11 @@
 //! The scripts of the user: their folder, their list in the settings, the
 //! menu that runs them, and what one would change, shown before it is done.
 
+use std::cell::RefCell;
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use adw::prelude::*;
 use async_channel::Sender;
@@ -11,12 +14,29 @@ use gtk::{gio, glib};
 use rangee_core::script::{Agreed, Header, Wish};
 
 use crate::message::{Message, post};
+use crate::settings::{Scripts, Settings};
+use crate::tasks::Proposal;
 
 /// The tab of the settings that lists them.
 pub const TAB: &str = "scripts";
 /// The lines of the list of what a script would change: a longer list is
 /// not read, and takes long to show.
 const MOST_SHOWN: usize = 300;
+
+/// The keys that may run a script: those that do nothing else, neither here,
+/// where F1 to F5 are the colour labels, nor in GTK, where F6 and F8 move
+/// between the panels.
+pub const KEYS: [&str; 9] = [
+    "F7",
+    "F9",
+    "F12",
+    "<Shift>F7",
+    "<Shift>F9",
+    "<Shift>F12",
+    "<Control>F7",
+    "<Control>F9",
+    "<Control>F12",
+];
 
 /// What a new script says of what can be written in it.
 const HELP: &str = r#"
@@ -51,6 +71,10 @@ const HELP: &str = r#"
 --
 -- To write in the Log:
 --   print(image.filename)
+--
+-- To run another program, once you allowed it in the settings of rangée:
+--   image:run("cp", image.copy, "/home/me/website/" .. image.filename)
+-- "image.copy" is a copy of the photo, deleted when the program ends.
 
 "#;
 
@@ -63,6 +87,66 @@ pub struct Script {
     /// The name of its file, by which it is known.
     pub file: String,
     pub header: Header,
+}
+
+/// What the user chose for the scripts.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Chosen {
+    on: Vec<String>,
+    after_import: Vec<String>,
+    programs: Vec<String>,
+    /// Each with the file of its script.
+    keys: Vec<(String, String)>,
+}
+
+impl Chosen {
+    pub fn read(settings: &Settings) -> Chosen {
+        Chosen {
+            on: settings.scripts(Scripts::On),
+            after_import: settings.scripts(Scripts::AfterImport),
+            programs: settings.scripts(Scripts::Programs),
+            keys: settings.script_keys(),
+        }
+    }
+
+    fn is_on(&self, file: &str) -> bool {
+        self.on.iter().any(|known| known == file)
+    }
+
+    pub fn may_run_programs(&self, file: &str) -> bool {
+        self.programs.iter().any(|known| known == file)
+    }
+
+    fn key(&self, file: &str) -> Option<&str> {
+        let mut keys = self.keys.iter();
+        keys.find(|(_, of)| of == file).map(|(key, _)| key.as_str())
+    }
+
+    /// The scripts in use to run after an import, in the order of the list.
+    pub fn after_import(&self, scripts: &[Script]) -> Vec<String> {
+        let files = scripts.iter().map(|script| &script.file);
+        files
+            .filter(|file| self.is_on(file) && self.after_import.contains(file))
+            .cloned()
+            .collect()
+    }
+
+    /// The keys to listen to, each with the script in use it runs.
+    pub fn keys(&self, scripts: &[Script]) -> Vec<(String, String)> {
+        let there = |file: &str| scripts.iter().any(|script| script.file == file);
+        let keys = self.keys.iter();
+        keys.filter(|(key, file)| KEYS.contains(&key.as_str()) && self.is_on(file) && there(file))
+            .cloned()
+            .collect()
+    }
+}
+
+/// A key as it is written on a keyboard, such as "Shift+F7".
+fn key_name(key: &str) -> String {
+    match gtk::accelerator_parse(key) {
+        Some((key, held)) => gtk::accelerator_get_label(key, held).to_string(),
+        None => key.to_string(),
+    }
 }
 
 /// Those that come with rangée: their file, name, what they do, and text.
@@ -141,12 +225,15 @@ pub fn make(folder: &Path) -> Result<PathBuf, String> {
 }
 
 /// Fills the menu of the photos with the scripts that are on.
-pub fn fill_menu(menu: &gio::Menu, scripts: &[Script], on: &[String]) {
+pub fn fill_menu(menu: &gio::Menu, scripts: &[Script], chosen: &Chosen) {
     menu.remove_all();
     let runs = gio::Menu::new();
-    for script in scripts.iter().filter(|script| on.contains(&script.file)) {
+    for script in scripts.iter().filter(|script| chosen.is_on(&script.file)) {
         let item = gio::MenuItem::new(Some(&script.header.name.replace('_', "__")), None);
         item.set_action_and_target_value(Some("photo.script"), Some(&script.file.to_variant()));
+        // Shown at the right of the name.
+        let key = chosen.key(&script.file).map(ToVariant::to_variant);
+        item.set_attribute_value("accel", key.as_ref());
         runs.append_item(&item);
     }
     menu.append_section(None, &runs);
@@ -159,6 +246,8 @@ pub fn fill_menu(menu: &gio::Menu, scripts: &[Script], on: &[String]) {
 pub struct Panel {
     pub list: gtk::ListBox,
     sender: Sender<Message>,
+    /// The files of the scripts whose choices are unfolded.
+    unfolded: Rc<RefCell<HashSet<String>>>,
 }
 
 impl Panel {
@@ -169,13 +258,57 @@ impl Panel {
         let panel = Panel {
             list,
             sender: sender.clone(),
+            unfolded: Rc::default(),
         };
         // It is only filled again once some are found.
-        panel.fill(&[], &[]);
+        panel.fill(&[], &Chosen::default());
         panel
     }
 
-    pub fn fill(&self, scripts: &[Script], on: &[String]) {
+    /// A switch that says `that` of the script of this file.
+    fn switch(&self, that: Scripts, file: &str, on: bool, about: &str) -> gtk::Switch {
+        let switch = gtk::Switch::new();
+        switch.set_valign(gtk::Align::Center);
+        switch.set_active(on);
+        switch.set_tooltip_text(Some(about));
+        let (to, file) = (self.sender.clone(), file.to_string());
+        switch.connect_active_notify(move |switch| {
+            post(
+                &to,
+                Message::ScriptSwitched {
+                    that,
+                    file: file.clone(),
+                    on: switch.is_active(),
+                },
+            );
+        });
+        switch
+    }
+
+    /// The list of keys, on the one of the script of this file.
+    fn keys(&self, chosen: &Chosen, file: &str) -> gtk::DropDown {
+        let mut names = vec![tr("None")];
+        names.extend(KEYS.iter().map(|key| key_name(key)));
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let keys = gtk::DropDown::from_strings(&names);
+        keys.set_valign(gtk::Align::Center);
+        keys.set_tooltip_text(Some(&tr(
+            "A key belongs to one script only: another one that has it loses it",
+        )));
+        let mine = chosen.key(file);
+        let at = KEYS.iter().position(|key| Some(*key) == mine);
+        keys.set_selected(at.map_or(0, |at| at as u32 + 1));
+        let (to, file) = (self.sender.clone(), file.to_string());
+        keys.connect_selected_notify(move |keys| {
+            let at = (keys.selected() as usize).checked_sub(1);
+            let key = at.and_then(|at| KEYS.get(at)).map(|key| key.to_string());
+            let file = file.clone();
+            post(&to, Message::ScriptKeyChosen { file, key });
+        });
+        keys
+    }
+
+    pub fn fill(&self, scripts: &[Script], chosen: &Chosen) {
         self.list.remove_all();
         if scripts.is_empty() {
             let row = adw::ActionRow::new();
@@ -183,7 +316,7 @@ impl Panel {
             self.list.append(&row);
         }
         for script in scripts {
-            let row = adw::ActionRow::new();
+            let row = adw::ExpanderRow::new();
             row.set_use_markup(false);
             row.set_title(&script.header.name);
             row.set_subtitle(&script.header.about);
@@ -194,36 +327,86 @@ impl Panel {
             let (to, file) = (self.sender.clone(), script.file.clone());
             edit.connect_clicked(move |_| post(&to, Message::EditScript(file.clone())));
             row.add_suffix(&edit);
-            let switch = gtk::Switch::new();
-            switch.set_valign(gtk::Align::Center);
-            switch.set_active(on.contains(&script.file));
-            switch.set_tooltip_text(Some(&tr(
-                "Show this script in the right-click menu of the photos",
-            )));
-            let (to, file) = (self.sender.clone(), script.file.clone());
-            switch.connect_active_notify(move |switch| {
-                post(
-                    &to,
-                    Message::ScriptSwitched {
-                        file: file.clone(),
-                        on: switch.is_active(),
-                    },
-                );
+            let file = &script.file;
+            let used = self.switch(
+                Scripts::On,
+                file,
+                chosen.is_on(file),
+                &tr("Use this script: it is in the right-click menu of the photos"),
+            );
+            row.add_suffix(&used);
+            let after_import = self.switch(
+                Scripts::AfterImport,
+                file,
+                chosen.after_import.contains(file),
+                &tr("Run this script on the photos of each import"),
+            );
+            let programs = self.switch(
+                Scripts::Programs,
+                file,
+                chosen.may_run_programs(file),
+                &tr("Only switch it on for a script you trust"),
+            );
+            for (name, about, control) in [
+                (
+                    tr("After each import"),
+                    tr(
+                        "On the photos that were just imported. You are shown first what would change.",
+                    ),
+                    after_import.upcast::<gtk::Widget>(),
+                ),
+                (
+                    tr("Key"),
+                    tr("Runs it on the selected photos"),
+                    self.keys(chosen, file).upcast(),
+                ),
+                (
+                    tr("Let it run other programs"),
+                    tr(
+                        "Each program gets a copy of the photo, never the photo itself. rangée cannot prevent, nor undo, what a program does elsewhere on this computer.",
+                    ),
+                    programs.upcast(),
+                ),
+            ] {
+                let line = adw::ActionRow::new();
+                line.set_title(&name);
+                line.set_subtitle(&about);
+                line.add_suffix(&control);
+                // None of it counts for a script that is not in use.
+                used.bind_property("active", &line, "sensitive")
+                    .sync_create()
+                    .build();
+                row.add_row(&line);
+            }
+            row.set_expanded(self.unfolded.borrow().contains(file));
+            let (unfolded, file) = (self.unfolded.clone(), file.clone());
+            row.connect_expanded_notify(move |row| {
+                let mut unfolded = unfolded.borrow_mut();
+                match row.is_expanded() {
+                    true => unfolded.insert(file.clone()),
+                    false => unfolded.remove(&file),
+                };
             });
-            row.add_suffix(&switch);
             self.list.append(&row);
         }
     }
 }
 
 /// What a script would do to one photo, in words.
-fn in_words(agreed: &Agreed) -> String {
+pub fn in_words(agreed: &Agreed) -> String {
     let Wish {
+        programs,
         change,
         album,
         marked,
     } = &agreed.wish;
     let mut words = Vec::new();
+    for program in programs {
+        // Where the copy is says nothing to the user.
+        let copy = agreed.was.copy.as_deref().unwrap_or_default();
+        let program = program.join(" ").replace(copy, &agreed.was.filename);
+        words.push(format!("{}: {program}", tr("Program run")));
+    }
     if let Some(stars) = change.stars {
         let was = agreed.was.said.stars;
         words.push(format!("{}: {was} → {stars}", tr("Hearts")));
@@ -263,27 +446,41 @@ fn in_words(agreed: &Agreed) -> String {
     words.join("\n")
 }
 
-/// Shows what the script called `name` would change, among `of` photos, and
-/// has it done if the user agrees.
-pub fn ask(
-    parent: &impl IsA<gtk::Widget>,
-    name: &str,
-    of: usize,
-    changes: &[Agreed],
-    agreed: impl Fn() + 'static,
-) {
-    let heading = ngettext(
-        "“{name}” would change {} photo of {of}",
-        "“{name}” would change {} photos of {of}",
-        changes.len() as u32,
-    )
-    .replace("{}", &changes.len().to_string())
-    .replace("{of}", &of.to_string())
-    .replace("{name}", name);
-    let dialog = adw::AlertDialog::new(
-        Some(&heading),
-        Some(&tr("Nothing is written yet. You can undo it afterwards.")),
-    );
+/// What a script would do as a whole, and whether it can be undone.
+pub fn asked_words(proposal: &Proposal) -> [String; 2] {
+    let photos = proposal.changes.len();
+    let (heading, about) = match proposal.runs_programs() {
+        false => (
+            ngettext(
+                "“{name}” would change {} photo of {of}",
+                "“{name}” would change {} photos of {of}",
+                photos as u32,
+            ),
+            tr("Nothing is written yet. You can undo it afterwards."),
+        ),
+        true => (
+            ngettext(
+                "“{name}” would act on {} photo of {of}",
+                "“{name}” would act on {} photos of {of}",
+                photos as u32,
+            ),
+            tr(
+                "Nothing is done yet. You can undo what changes in rangée afterwards, but not what the other programs do.",
+            ),
+        ),
+    };
+    let heading = heading
+        .replace("{}", &photos.to_string())
+        .replace("{of}", &proposal.of.to_string())
+        .replace("{name}", &proposal.name);
+    [heading, about]
+}
+
+/// Shows what a script would change, and posts whether the user agrees.
+pub fn ask(parent: &impl IsA<gtk::Widget>, sender: &Sender<Message>, proposal: Proposal) {
+    let changes = &proposal.changes;
+    let [heading, about] = asked_words(&proposal);
+    let dialog = adw::AlertDialog::new(Some(&heading), Some(&about));
     let list = gtk::ListBox::new();
     list.add_css_class("boxed-list");
     list.set_selection_mode(gtk::SelectionMode::None);
@@ -311,9 +508,20 @@ pub fn ask(
         .build();
     dialog.set_extra_child(Some(&scroller));
     dialog.add_response("cancel", &tr("Cancel"));
-    dialog.add_response("change", &tr("Change the photos"));
+    let go = match proposal.runs_programs() {
+        true => tr("Run the programs"),
+        false => tr("Change the photos"),
+    };
+    dialog.add_response("change", &go);
     dialog.set_close_response("cancel");
-    dialog.connect_response(Some("change"), move |_, _| agreed());
+    let sender = sender.clone();
+    dialog.connect_response(None, move |_, response| {
+        let message = match response {
+            "change" => Message::ScriptAgreed(proposal.clone()),
+            _ => Message::ScriptDeclined,
+        };
+        post(&sender, message);
+    });
     dialog.present(Some(parent));
 }
 
@@ -389,12 +597,49 @@ mod tests {
     }
 
     #[test]
+    fn a_script_out_of_use_or_deleted_runs_neither_by_a_key_nor_after_an_import() {
+        let script = |file: &str| Script {
+            file: file.to_string(),
+            header: Header::of("", file),
+        };
+        let files =
+            |names: &[&str]| -> Vec<String> { names.iter().map(|name| name.to_string()).collect() };
+        let key = |key: &str, file: &str| (key.to_string(), file.to_string());
+        let chosen = Chosen {
+            on: files(&["b.lua", "a.lua", "gone.lua"]),
+            after_import: files(&["off.lua", "gone.lua", "b.lua", "a.lua"]),
+            programs: files(&["a.lua"]),
+            keys: vec![
+                key("F7", "a.lua"),
+                key("F12", "off.lua"),
+                key("F9", "gone.lua"),
+                // Not one of those offered.
+                key("F6", "b.lua"),
+            ],
+        };
+        let scripts = ["a.lua", "b.lua", "off.lua"].map(script);
+        assert_eq!(chosen.after_import(&scripts), ["a.lua", "b.lua"]);
+        assert_eq!(chosen.keys(&scripts), [key("F7", "a.lua")]);
+        assert!(chosen.may_run_programs("a.lua") && !chosen.may_run_programs("b.lua"));
+    }
+
+    #[test]
     fn what_would_change_is_told_one_thing_a_line() {
         let agreed = Agreed {
             folder: "2026/08/Tour".to_string(),
             stem: "DSCF0001".to_string(),
-            was: Photo::default(),
+            file: "2026/08/Tour/DSCF0001.JPG".to_string(),
+            was: Photo {
+                filename: "DSCF0001.JPG".to_string(),
+                copy: Some("/cache/0/DSCF0001.JPG".to_string()),
+                ..Photo::default()
+            },
             wish: Wish {
+                programs: vec![vec![
+                    "cp".to_string(),
+                    "/cache/0/DSCF0001.JPG".to_string(),
+                    "/home/me".to_string(),
+                ]],
                 change: Change {
                     stars: Some(5),
                     label: Some(Some(Label::Green)),
@@ -408,7 +653,7 @@ mod tests {
         };
         assert_eq!(
             in_words(&agreed),
-            "Hearts: 0 → 5\nLabel: Green\nTitle: none\nKeywords added: concert, music\n\
+            "Program run: cp DSCF0001.JPG /home/me\nHearts: 0 → 5\nLabel: Green\nTitle: none\nKeywords added: concert, music\n\
              Moved to the album “Best”\nMarked for the trash"
         );
     }

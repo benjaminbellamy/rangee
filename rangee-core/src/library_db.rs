@@ -39,6 +39,12 @@ use crate::{Error, Result, written};
 
 const DB_NAME: &str = "library.db";
 
+/// Whether `root` is a drive rangée filed photos on. Opening one that is not
+/// would make it one.
+pub fn is_library(root: &Path) -> bool {
+    root.join(RANGEE_DIR).join(DB_NAME).is_file()
+}
+
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
 const SCHEMA_VERSION: i64 = 25;

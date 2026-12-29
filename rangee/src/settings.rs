@@ -52,7 +52,7 @@ const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
 const GROUP_ALIKE: &str = "group-alike";
 const ALBUM_ORDER: &str = "album-order";
-const SCRIPTS_ON: &str = "scripts-on";
+const SCRIPT_KEYS: &str = "script-keys";
 const DATES_LATEST_FIRST: &str = "dates-latest-first";
 const ALBUMS_AWAY: &str = "albums-away";
 const SHOWN_KINDS: &str = "shown-kinds";
@@ -501,6 +501,27 @@ fn tells_key(kind: Kind) -> String {
     format!("tell-{}", kind.name())
 }
 
+/// What is said of the scripts of the user, each a list of their files.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Scripts {
+    /// In use: in the menu of the photos.
+    On,
+    /// Run once photos are imported.
+    AfterImport,
+    /// Those that may run other programs.
+    Programs,
+}
+
+impl Scripts {
+    fn key(self) -> &'static str {
+        match self {
+            Scripts::On => "scripts-on",
+            Scripts::AfterImport => "scripts-after-import",
+            Scripts::Programs => "scripts-programs",
+        }
+    }
+}
+
 impl Settings {
     pub fn load() -> Result<Settings, glib::Error> {
         let path = glib::user_config_dir().join("rangee").join("settings.ini");
@@ -883,21 +904,45 @@ impl Settings {
         self.save()
     }
 
-    /// The files of the scripts shown in the menu of the photos.
-    pub fn scripts_on(&self) -> Vec<String> {
+    /// The files of the scripts this is said of.
+    pub fn scripts(&self, that: Scripts) -> Vec<String> {
         // Absent until the user chooses: none, not even the examples.
-        let written = self.file.string(GROUP, SCRIPTS_ON).ok();
+        let written = self.file.string(GROUP, that.key()).ok();
         let written = written.as_deref().unwrap_or_default();
         written.lines().map(str::to_string).collect()
     }
 
-    pub fn switch_script(&self, file: &str, on: bool) -> Result<(), glib::Error> {
-        let mut files = self.scripts_on();
+    pub fn switch_script(&self, that: Scripts, file: &str, on: bool) -> Result<(), glib::Error> {
+        let mut files = self.scripts(that);
         files.retain(|known| known != file);
         if on {
             files.push(file.to_string());
         }
-        self.file.set_string(GROUP, SCRIPTS_ON, &files.join("\n"));
+        self.file.set_string(GROUP, that.key(), &files.join("\n"));
+        self.save()
+    }
+
+    /// The keys that run a script, each with its file.
+    pub fn script_keys(&self) -> Vec<(String, String)> {
+        let written = self.file.string(GROUP, SCRIPT_KEYS).ok();
+        let written = written.as_deref().unwrap_or_default();
+        let split = |line: &str| {
+            let (key, file) = line.split_once(' ')?;
+            Some((key.to_string(), file.to_string()))
+        };
+        written.lines().filter_map(split).collect()
+    }
+
+    /// Gives a script this key, which another one then loses, or none.
+    pub fn set_script_key(&self, file: &str, key: Option<&str>) -> Result<(), glib::Error> {
+        let mut keys = self.script_keys();
+        keys.retain(|(known, of)| of != file && Some(known.as_str()) != key);
+        keys.extend(key.map(|key| (key.to_string(), file.to_string())));
+        let lines: Vec<String> = keys
+            .iter()
+            .map(|(key, file)| format!("{key} {file}"))
+            .collect();
+        self.file.set_string(GROUP, SCRIPT_KEYS, &lines.join("\n"));
         self.save()
     }
 

@@ -1691,6 +1691,7 @@ pour nommer un lieu ou dessiner une carte.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
+- **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
 - **Lieux** : le service de noms de lieux, avec un bouton qui remet le service
   habituel ; si les photos sans position en empruntent une, et dans quelle
   limite de minutes.
@@ -1700,7 +1701,6 @@ pour nommer un lieu ou dessiner une carte.
 - **Souvenirs** : si d’anciennes photos reviennent, de quelles sortes,
   comment un souvenir s’ouvre, et si la cloche les annonce ; si un modèle
   écrit leur petite ligne ; ce que vous avez caché.
-- **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed.
 - **Copies locales** : vos copies sur d’autres disques ou un NAS ; pour
   chacune, si tous les albums y vont par défaut, sa place et ce que fera la
   prochaine synchronisation.

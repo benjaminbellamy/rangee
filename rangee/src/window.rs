@@ -8636,6 +8636,169 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         setting_line(&table, &left_label(&name, None), &played);
     }
 
+    let table = tab(SHARING_TAB, tr("Sharing"));
+    table.heading(&tr("Immich"));
+    let immich_address = gtk::Entry::new();
+    immich_address.set_text(&settings.immich_address());
+    immich_address.set_tooltip_text(Some(&tr("The address of your Immich server")));
+    immich_address.set_width_chars(44);
+    immich_address.set_placeholder_text(Some("https://"));
+    let changed = sender.clone();
+    immich_address.connect_changed(move |entry| {
+        post(
+            &changed,
+            Message::ImmichAddressChanged(entry.text().trim().to_string()),
+        );
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("Address of Immich"), None),
+        &immich_address,
+    );
+    // Never filled with the key that is saved: it only takes a new one,
+    // and shows dots when one is saved.
+    let immich_key = gtk::PasswordEntry::new();
+    immich_key.set_width_chars(30);
+    immich_key.set_tooltip_text(Some(&tr(
+        "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive",
+    )));
+    let save_key = gtk::Button::with_label(&tr("Save"));
+    save_key.set_sensitive(false);
+    save_key.set_tooltip_text(Some(&tr("Keep the key typed in the keyring of the system")));
+    let save = save_key.clone();
+    immich_key.connect_changed(move |entry| save.set_sensitive(!entry.text().trim().is_empty()));
+    let (typed, saved) = (immich_key.clone(), sender.clone());
+    save_key.connect_clicked(move |_| {
+        post(
+            &saved,
+            Message::ImmichKeyTyped(typed.text().trim().to_string()),
+        );
+        typed.set_text("");
+    });
+    let test_key = text_button(&sender, tr("Test"), || Message::TestImmich);
+    test_key.set_tooltip_text(Some(&tr(
+        "Ask the server whether the address and the key work",
+    )));
+    let forget_immich_key = text_button(&sender, tr("Forget"), || {
+        Message::ImmichKeyTyped(String::new())
+    });
+    show_immich_key(&immich_key, &forget_immich_key, settings.immich_key_saved());
+    forget_immich_key.set_tooltip_text(Some(&tr(
+        "Remove the saved key from the keyring of the system",
+    )));
+    let key_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    key_line.append(&immich_key);
+    key_line.append(&save_key);
+    key_line.append(&test_key);
+    key_line.append(&forget_immich_key);
+    setting_line(&table, &left_label(&tr("Key of Immich"), None), &key_line);
+    let raw_to_immich = gtk::Switch::new();
+    raw_to_immich.set_tooltip_text(Some(&tr(
+        "Whether this box starts ticked when you share on Immich",
+    )));
+    raw_to_immich.set_halign(gtk::Align::Start);
+    raw_to_immich.set_valign(gtk::Align::Center);
+    raw_to_immich.set_active(settings.publish_with_raw());
+    let chosen = sender.clone();
+    raw_to_immich.connect_active_notify(move |switch| {
+        post(&chosen, Message::RawToImmichChosen(switch.is_active()));
+    });
+    setting_line(
+        &table,
+        &left_label(
+            &tr("Send the raw files too, stacked under the picture"),
+            None,
+        ),
+        &raw_to_immich,
+    );
+    let immich_note = setting_note("");
+    immich_note.set_visible(false);
+    setting_span(&table, &immich_note);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
+        )),
+    );
+    table.heading(&tr("Wikimedia Commons"));
+    let commons = commons::Account::new(&sender);
+    commons.show(&settings.commons_account());
+    setting_line(
+        &table,
+        &left_label(&tr("Your Wikimedia account"), None),
+        &commons.root,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos.",
+        )),
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Where your photos go"), None),
+        &commons::site_list(settings.commons_live(), &sender),
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both.",
+        )),
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Licence proposed for your photos"), None),
+        &commons::licence_list(settings.commons_licence(), &sender),
+    );
+    table.heading(&tr("Pixelfed"));
+    let pixelfed = pixelfed::Account::new(&sender);
+    let (address, name) = settings.pixelfed_account();
+    pixelfed.show(&address, &name);
+    setting_line(
+        &table,
+        &left_label(&tr("Address of your Pixelfed server"), None),
+        &pixelfed.root,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos.",
+        )),
+    );
+    let languages = text_language_names();
+    let languages: Vec<&str> = languages.iter().map(String::as_str).collect();
+    let post_language = gtk::DropDown::from_strings(&languages);
+    post_language.set_tooltip_text(Some(&tr(
+        "The language of the text, the descriptions and the hashtags of your posts",
+    )));
+    let chosen = settings.post_language();
+    if let Some(at) = TEXT_LANGUAGES.iter().position(|known| *known == chosen) {
+        post_language.set_selected(at as u32);
+    }
+    let changed = sender.clone();
+    post_language.connect_selected_notify(move |list| {
+        post(
+            &changed,
+            Message::PostLanguage(TEXT_LANGUAGES[list.selected() as usize]),
+        );
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("Language of your posts"), None),
+        &post_language,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions.",
+        )),
+    );
+    table.heading(&tr("Other places"));
+    setting_line(
+        &table,
+        &left_label(&tr("An album behind a link"), None),
+        &later_button(&tr("Set up")),
+    );
     let table = tab("places", tr("Places"));
     table.heading(&tr("Place names"));
     let place_service = gtk::Entry::new();
@@ -8915,170 +9078,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
 
-    let table = tab(SHARING_TAB, tr("Sharing"));
-    table.heading(&tr("Immich"));
-    let immich_address = gtk::Entry::new();
-    immich_address.set_text(&settings.immich_address());
-    immich_address.set_tooltip_text(Some(&tr("The address of your Immich server")));
-    immich_address.set_width_chars(44);
-    immich_address.set_placeholder_text(Some("https://"));
-    let changed = sender.clone();
-    immich_address.connect_changed(move |entry| {
-        post(
-            &changed,
-            Message::ImmichAddressChanged(entry.text().trim().to_string()),
-        );
-    });
-    setting_line(
-        &table,
-        &left_label(&tr("Address of Immich"), None),
-        &immich_address,
-    );
-    // Never filled with the key that is saved: it only takes a new one,
-    // and shows dots when one is saved.
-    let immich_key = gtk::PasswordEntry::new();
-    immich_key.set_width_chars(30);
-    immich_key.set_tooltip_text(Some(&tr(
-        "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive",
-    )));
-    let save_key = gtk::Button::with_label(&tr("Save"));
-    save_key.set_sensitive(false);
-    save_key.set_tooltip_text(Some(&tr("Keep the key typed in the keyring of the system")));
-    let save = save_key.clone();
-    immich_key.connect_changed(move |entry| save.set_sensitive(!entry.text().trim().is_empty()));
-    let (typed, saved) = (immich_key.clone(), sender.clone());
-    save_key.connect_clicked(move |_| {
-        post(
-            &saved,
-            Message::ImmichKeyTyped(typed.text().trim().to_string()),
-        );
-        typed.set_text("");
-    });
-    let test_key = text_button(&sender, tr("Test"), || Message::TestImmich);
-    test_key.set_tooltip_text(Some(&tr(
-        "Ask the server whether the address and the key work",
-    )));
-    let forget_immich_key = text_button(&sender, tr("Forget"), || {
-        Message::ImmichKeyTyped(String::new())
-    });
-    show_immich_key(&immich_key, &forget_immich_key, settings.immich_key_saved());
-    forget_immich_key.set_tooltip_text(Some(&tr(
-        "Remove the saved key from the keyring of the system",
-    )));
-    let key_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    key_line.append(&immich_key);
-    key_line.append(&save_key);
-    key_line.append(&test_key);
-    key_line.append(&forget_immich_key);
-    setting_line(&table, &left_label(&tr("Key of Immich"), None), &key_line);
-    let raw_to_immich = gtk::Switch::new();
-    raw_to_immich.set_tooltip_text(Some(&tr(
-        "Whether this box starts ticked when you share on Immich",
-    )));
-    raw_to_immich.set_halign(gtk::Align::Start);
-    raw_to_immich.set_valign(gtk::Align::Center);
-    raw_to_immich.set_active(settings.publish_with_raw());
-    let chosen = sender.clone();
-    raw_to_immich.connect_active_notify(move |switch| {
-        post(&chosen, Message::RawToImmichChosen(switch.is_active()));
-    });
-    setting_line(
-        &table,
-        &left_label(
-            &tr("Send the raw files too, stacked under the picture"),
-            None,
-        ),
-        &raw_to_immich,
-    );
-    let immich_note = setting_note("");
-    immich_note.set_visible(false);
-    setting_span(&table, &immich_note);
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
-        )),
-    );
-    table.heading(&tr("Wikimedia Commons"));
-    let commons = commons::Account::new(&sender);
-    commons.show(&settings.commons_account());
-    setting_line(
-        &table,
-        &left_label(&tr("Your Wikimedia account"), None),
-        &commons.root,
-    );
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos.",
-        )),
-    );
-    setting_line(
-        &table,
-        &left_label(&tr("Where your photos go"), None),
-        &commons::site_list(settings.commons_live(), &sender),
-    );
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both.",
-        )),
-    );
-    setting_line(
-        &table,
-        &left_label(&tr("Licence proposed for your photos"), None),
-        &commons::licence_list(settings.commons_licence(), &sender),
-    );
-    table.heading(&tr("Pixelfed"));
-    let pixelfed = pixelfed::Account::new(&sender);
-    let (address, name) = settings.pixelfed_account();
-    pixelfed.show(&address, &name);
-    setting_line(
-        &table,
-        &left_label(&tr("Address of your Pixelfed server"), None),
-        &pixelfed.root,
-    );
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos.",
-        )),
-    );
-    let languages = text_language_names();
-    let languages: Vec<&str> = languages.iter().map(String::as_str).collect();
-    let post_language = gtk::DropDown::from_strings(&languages);
-    post_language.set_tooltip_text(Some(&tr(
-        "The language of the text, the descriptions and the hashtags of your posts",
-    )));
-    let chosen = settings.post_language();
-    if let Some(at) = TEXT_LANGUAGES.iter().position(|known| *known == chosen) {
-        post_language.set_selected(at as u32);
-    }
-    let changed = sender.clone();
-    post_language.connect_selected_notify(move |list| {
-        post(
-            &changed,
-            Message::PostLanguage(TEXT_LANGUAGES[list.selected() as usize]),
-        );
-    });
-    setting_line(
-        &table,
-        &left_label(&tr("Language of your posts"), None),
-        &post_language,
-    );
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions.",
-        )),
-    );
-    table.heading(&tr("Other places"));
-    setting_line(
-        &table,
-        &left_label(&tr("An album behind a link"), None),
-        &later_button(&tr("Set up")),
-    );
-    // What is planned has its place already, for the whole to be seen.
     let table = tab(copies_setup::TAB, tr("Local copies"));
     let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
     table.heading(&tr("Copies on your disks"));
@@ -9266,6 +9265,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     )));
     guide.set_halign(gtk::Align::Start);
     setting_span(&table, &guide);
+    // What is planned has its place already, for the whole to be seen.
     let table = tab("scripts", tr("Scripts"));
     table.heading(&tr("Automation"));
     setting_line(

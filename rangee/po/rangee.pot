@@ -3350,6 +3350,84 @@ msgstr ""
 msgid "A sound tells a task needs to be looked at"
 msgstr ""
 
+msgid "Sharing"
+msgstr ""
+
+msgid "Immich"
+msgstr ""
+
+msgid "The address of your Immich server"
+msgstr ""
+
+msgid "Address of Immich"
+msgstr ""
+
+msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
+msgstr ""
+
+msgid "Keep the key typed in the keyring of the system"
+msgstr ""
+
+msgid "Ask the server whether the address and the key work"
+msgstr ""
+
+msgid "Remove the saved key from the keyring of the system"
+msgstr ""
+
+msgid "Key of Immich"
+msgstr ""
+
+msgid "Whether this box starts ticked when you share on Immich"
+msgstr ""
+
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgstr ""
+
+msgid "Wikimedia Commons"
+msgstr ""
+
+msgid "Your Wikimedia account"
+msgstr ""
+
+msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr ""
+
+msgid "Where your photos go"
+msgstr ""
+
+msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
+msgstr ""
+
+msgid "Licence proposed for your photos"
+msgstr ""
+
+msgid "Pixelfed"
+msgstr ""
+
+msgid "Address of your Pixelfed server"
+msgstr ""
+
+msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr ""
+
+msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgstr ""
+
+msgid "Language of your posts"
+msgstr ""
+
+msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr ""
+
+msgid "Other places"
+msgstr ""
+
+msgid "An album behind a link"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
+
 msgid "Place names"
 msgstr ""
 
@@ -3483,84 +3561,6 @@ msgid "Nothing is hidden on this working drive."
 msgstr ""
 
 msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
-msgstr ""
-
-msgid "Sharing"
-msgstr ""
-
-msgid "Immich"
-msgstr ""
-
-msgid "The address of your Immich server"
-msgstr ""
-
-msgid "Address of Immich"
-msgstr ""
-
-msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
-msgstr ""
-
-msgid "Keep the key typed in the keyring of the system"
-msgstr ""
-
-msgid "Ask the server whether the address and the key work"
-msgstr ""
-
-msgid "Remove the saved key from the keyring of the system"
-msgstr ""
-
-msgid "Key of Immich"
-msgstr ""
-
-msgid "Whether this box starts ticked when you share on Immich"
-msgstr ""
-
-msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
-msgstr ""
-
-msgid "Wikimedia Commons"
-msgstr ""
-
-msgid "Your Wikimedia account"
-msgstr ""
-
-msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos."
-msgstr ""
-
-msgid "Where your photos go"
-msgstr ""
-
-msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
-msgstr ""
-
-msgid "Licence proposed for your photos"
-msgstr ""
-
-msgid "Pixelfed"
-msgstr ""
-
-msgid "Address of your Pixelfed server"
-msgstr ""
-
-msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
-msgstr ""
-
-msgid "The language of the text, the descriptions and the hashtags of your posts"
-msgstr ""
-
-msgid "Language of your posts"
-msgstr ""
-
-msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
-msgstr ""
-
-msgid "Other places"
-msgstr ""
-
-msgid "An album behind a link"
-msgstr ""
-
-msgid "Set up"
 msgstr ""
 
 msgid "Copies on your disks"

@@ -1657,6 +1657,7 @@ nombre a un lugar o dibujar un mapa.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
+- **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed.
 - **Lugares**: el servicio de nombres de lugares, con un botón que vuelve
   a poner el habitual; si las fotos sin posición toman una prestada, y
   dentro de cuántos minutos.
@@ -1666,7 +1667,6 @@ nombre a un lugar o dibujar un mapa.
 - **Recuerdos**: si vuelven las fotos antiguas, de qué tipos, cómo se abre
   un recuerdo, y si la campana avisa de ellos; si un modelo escribe su línea
   pequeña; lo que has ocultado.
-- **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed.
 - **Copias locales**: tus copias en otros discos o en un NAS; de cada una,
   si todos los álbumes van allí de forma predeterminada, su espacio y lo que
   hará la próxima sincronización.

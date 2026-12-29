@@ -1672,6 +1672,7 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
+- **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
 - **Plaatsen**: de plaatsnamendienst, met een knop die de gebruikelijke
   terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel
   minuten.
@@ -1681,7 +1682,6 @@ verstuurd om een plaats te benoemen of een kaart te tekenen.
 - **Terugblikken**: of oude foto’s terugkomen, welke soorten, hoe een
   terugblik opent, en of de bel ze meldt; of een model de kleine regel
   schrijft; wat u hebt verborgen.
-- **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account.
 - **Lokale kopieën**: uw kopieën op andere schijven of een NAS; voor elke of
   alle albums er standaard heen gaan, de ruimte en wat de volgende
   synchronisatie doet.

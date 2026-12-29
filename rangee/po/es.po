@@ -3356,6 +3356,84 @@ msgstr "Reproducir un sonido cuando una tarea encuentra un problema"
 msgid "A sound tells a task needs to be looked at"
 msgstr "Un sonido avisa de que hay que revisar una tarea"
 
+msgid "Sharing"
+msgstr "Compartir"
+
+msgid "Immich"
+msgstr "Immich"
+
+msgid "The address of your Immich server"
+msgstr "La dirección de tu servidor Immich"
+
+msgid "Address of Immich"
+msgstr "Dirección de Immich"
+
+msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
+msgstr "Una clave de API creada en tu cuenta de Immich; se guarda en el depósito de claves del sistema, no en la unidad"
+
+msgid "Keep the key typed in the keyring of the system"
+msgstr "Guardar la clave escrita en el depósito de claves del sistema"
+
+msgid "Ask the server whether the address and the key work"
+msgstr "Preguntar al servidor si la dirección y la clave funcionan"
+
+msgid "Remove the saved key from the keyring of the system"
+msgstr "Quitar la clave guardada del depósito de claves del sistema"
+
+msgid "Key of Immich"
+msgstr "Clave de Immich"
+
+msgid "Whether this box starts ticked when you share on Immich"
+msgstr "Si esta casilla aparece marcada de entrada cuando compartes en Immich"
+
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgstr "El botón Compartir situado encima de las fotos envía las fotos seleccionadas a tu servidor Immich, con su pie de foto, sus estrellas, sus palabras clave y los nombres de las personas que aparecen en ellas; una foto que el servidor ya tiene no se envía de nuevo. Crea la clave en Immich, en la configuración de tu cuenta, con estos permisos y ningún otro: asset.upload, album.read, album.create, albumAsset.create, stack.create. Guardar pone la clave en el depósito de claves de este equipo, nunca en la unidad de las fotos; el campo muestra entonces puntos, y nunca la clave. Probar pregunta al servidor si acepta la clave guardada. Olvidar la quita del depósito de claves."
+
+msgid "Wikimedia Commons"
+msgstr "Wikimedia Commons"
+
+msgid "Your Wikimedia account"
+msgstr "Tu cuenta de Wikimedia"
+
+msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr "Selecciona una foto, luego Compartir, En Wikimedia Commons: escribes su página, y todos pueden ver y reutilizar la foto. Conectar abre Wikimedia en el navegador: di que sí allí, y rangée queda conectado. rangée nunca ve tu contraseña. La clave que da entonces Wikimedia se guarda en el depósito de claves de este ordenador, nunca en la unidad de las fotos."
+
+msgid "Where your photos go"
+msgstr "Adónde van tus fotos"
+
+msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
+msgstr "El sitio de pruebas funciona como Wikimedia Commons y solo sirve para probar. Comparte primero una foto en él, mira su página y luego elige Wikimedia Commons. Tu cuenta es la misma en los dos."
+
+msgid "Licence proposed for your photos"
+msgstr "Licencia propuesta para tus fotos"
+
+msgid "Pixelfed"
+msgstr "Pixelfed"
+
+msgid "Address of your Pixelfed server"
+msgstr "Dirección de tu servidor Pixelfed"
+
+msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr "Selecciona unas fotos y luego Compartir, En Pixelfed: van en una sola publicación, con un texto. Conectar abre tu servidor en el navegador: acepta allí, y rangée queda conectado. rangée nunca ve tu contraseña. La clave que da entonces el servidor se guarda en el depósito de claves de este ordenador, nunca en la unidad de las fotos."
+
+msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgstr "El idioma del texto, las descripciones y los hashtags de tus publicaciones"
+
+msgid "Language of your posts"
+msgstr "Idioma de tus publicaciones"
+
+msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr "Cuando no es el idioma de tus pies de foto, un modelo los traduce para la publicación. También escribe el texto de la publicación, a partir de los pies de foto y del nombre del álbum. El modelo se elige en IA. Lees y corriges los textos antes de enviarlos. Tus fotos conservan sus pies de foto."
+
+msgid "Other places"
+msgstr "Otros sitios"
+
+msgid "An album behind a link"
+msgstr "Un álbum tras un enlace"
+
+msgid "Set up"
+msgstr "Configurar"
+
 msgid "Place names"
 msgstr "Nombres de lugares"
 
@@ -3490,84 +3568,6 @@ msgstr "No hay nada oculto en esta unidad de trabajo."
 
 msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
 msgstr "Para ocultar un recuerdo, o a una persona, usa el botón de tres puntos de su tarjeta. Las fotos de una persona oculta no vuelven en ningún recuerdo."
-
-msgid "Sharing"
-msgstr "Compartir"
-
-msgid "Immich"
-msgstr "Immich"
-
-msgid "The address of your Immich server"
-msgstr "La dirección de tu servidor Immich"
-
-msgid "Address of Immich"
-msgstr "Dirección de Immich"
-
-msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
-msgstr "Una clave de API creada en tu cuenta de Immich; se guarda en el depósito de claves del sistema, no en la unidad"
-
-msgid "Keep the key typed in the keyring of the system"
-msgstr "Guardar la clave escrita en el depósito de claves del sistema"
-
-msgid "Ask the server whether the address and the key work"
-msgstr "Preguntar al servidor si la dirección y la clave funcionan"
-
-msgid "Remove the saved key from the keyring of the system"
-msgstr "Quitar la clave guardada del depósito de claves del sistema"
-
-msgid "Key of Immich"
-msgstr "Clave de Immich"
-
-msgid "Whether this box starts ticked when you share on Immich"
-msgstr "Si esta casilla aparece marcada de entrada cuando compartes en Immich"
-
-msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
-msgstr "El botón Compartir situado encima de las fotos envía las fotos seleccionadas a tu servidor Immich, con su pie de foto, sus estrellas, sus palabras clave y los nombres de las personas que aparecen en ellas; una foto que el servidor ya tiene no se envía de nuevo. Crea la clave en Immich, en la configuración de tu cuenta, con estos permisos y ningún otro: asset.upload, album.read, album.create, albumAsset.create, stack.create. Guardar pone la clave en el depósito de claves de este equipo, nunca en la unidad de las fotos; el campo muestra entonces puntos, y nunca la clave. Probar pregunta al servidor si acepta la clave guardada. Olvidar la quita del depósito de claves."
-
-msgid "Wikimedia Commons"
-msgstr "Wikimedia Commons"
-
-msgid "Your Wikimedia account"
-msgstr "Tu cuenta de Wikimedia"
-
-msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos."
-msgstr "Selecciona una foto, luego Compartir, En Wikimedia Commons: escribes su página, y todos pueden ver y reutilizar la foto. Conectar abre Wikimedia en el navegador: di que sí allí, y rangée queda conectado. rangée nunca ve tu contraseña. La clave que da entonces Wikimedia se guarda en el depósito de claves de este ordenador, nunca en la unidad de las fotos."
-
-msgid "Where your photos go"
-msgstr "Adónde van tus fotos"
-
-msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
-msgstr "El sitio de pruebas funciona como Wikimedia Commons y solo sirve para probar. Comparte primero una foto en él, mira su página y luego elige Wikimedia Commons. Tu cuenta es la misma en los dos."
-
-msgid "Licence proposed for your photos"
-msgstr "Licencia propuesta para tus fotos"
-
-msgid "Pixelfed"
-msgstr "Pixelfed"
-
-msgid "Address of your Pixelfed server"
-msgstr "Dirección de tu servidor Pixelfed"
-
-msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
-msgstr "Selecciona unas fotos y luego Compartir, En Pixelfed: van en una sola publicación, con un texto. Conectar abre tu servidor en el navegador: acepta allí, y rangée queda conectado. rangée nunca ve tu contraseña. La clave que da entonces el servidor se guarda en el depósito de claves de este ordenador, nunca en la unidad de las fotos."
-
-msgid "The language of the text, the descriptions and the hashtags of your posts"
-msgstr "El idioma del texto, las descripciones y los hashtags de tus publicaciones"
-
-msgid "Language of your posts"
-msgstr "Idioma de tus publicaciones"
-
-msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
-msgstr "Cuando no es el idioma de tus pies de foto, un modelo los traduce para la publicación. También escribe el texto de la publicación, a partir de los pies de foto y del nombre del álbum. El modelo se elige en IA. Lees y corriges los textos antes de enviarlos. Tus fotos conservan sus pies de foto."
-
-msgid "Other places"
-msgstr "Otros sitios"
-
-msgid "An album behind a link"
-msgstr "Un álbum tras un enlace"
-
-msgid "Set up"
-msgstr "Configurar"
 
 msgid "Copies on your disks"
 msgstr "Copias en tus discos"

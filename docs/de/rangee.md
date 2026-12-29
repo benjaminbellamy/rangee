@@ -1716,6 +1716,7 @@ zeichnen.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
+- **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
 - **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
   wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
   von wie vielen Minuten.
@@ -1725,7 +1726,6 @@ zeichnen.
 - **Rückblicke**: ob alte Fotos zurückkommen, welche Arten, wie sich ein
   Rückblick öffnet, und ob die Glocke sie meldet; ob ein Modell ihre kleine
   Zeile schreibt; was Sie ausgeblendet haben.
-- **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto.
 - **Lokale Kopien**: Ihre Kopien auf anderen Laufwerken oder einem NAS; für
   jede, ob standardmäßig alle Alben dorthin gehen, ihr Platz und was die
   nächste Synchronisierung tut.

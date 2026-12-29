@@ -1556,6 +1556,7 @@ map.
   of the working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
+- **Sharing**: the address of Immich and its key; your Pixelfed account.
 - **Places**: the place-name service, with a button that puts back the
   usual one; whether photos without a position borrow one, and within how
   many minutes.
@@ -1564,7 +1565,6 @@ map.
 - **Memories**: whether old photos come back, which kinds, how a memory
   opens, and whether the bell tells of them; whether a model writes their
   small line; what you hid.
-- **Sharing**: the address of Immich and its key; your Pixelfed account.
 - **Local copies**: your copies on other disks or a NAS; for each, whether
   all the albums go there by default, its room and what the next sync does.
 - **S3 Backup**: your storages; for each, its keys, its passphrase, whether

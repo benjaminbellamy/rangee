@@ -3356,6 +3356,84 @@ msgstr "Een geluid afspelen wanneer een taak op een probleem stuit"
 msgid "A sound tells a task needs to be looked at"
 msgstr "Een geluid meldt dat er naar een taak moet worden gekeken"
 
+msgid "Sharing"
+msgstr "Delen"
+
+msgid "Immich"
+msgstr "Immich"
+
+msgid "The address of your Immich server"
+msgstr "Het adres van uw Immich-server"
+
+msgid "Address of Immich"
+msgstr "Adres van Immich"
+
+msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
+msgstr "Een API-sleutel die in uw Immich-account is gemaakt; die wordt in de sleutelbos van het systeem bewaard, niet op de schijf"
+
+msgid "Keep the key typed in the keyring of the system"
+msgstr "De getypte sleutel in de sleutelbos van het systeem bewaren"
+
+msgid "Ask the server whether the address and the key work"
+msgstr "De server vragen of het adres en de sleutel werken"
+
+msgid "Remove the saved key from the keyring of the system"
+msgstr "De opgeslagen sleutel uit de sleutelbos van het systeem verwijderen"
+
+msgid "Key of Immich"
+msgstr "Sleutel van Immich"
+
+msgid "Whether this box starts ticked when you share on Immich"
+msgstr "Of dit vakje bij het begin is aangevinkt als u op Immich deelt"
+
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft wordt niet opnieuw verzonden. Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create. Opslaan zet de sleutel in de sleutelbos van deze computer, nooit op de schijf met de foto’s; het veld toont daarna stippen, en nooit de sleutel. Testen vraagt de server of die de opgeslagen sleutel aanneemt. Vergeten haalt de sleutel uit de sleutelbos."
+
+msgid "Wikimedia Commons"
+msgstr "Wikimedia Commons"
+
+msgid "Your Wikimedia account"
+msgstr "Uw Wikimedia-account"
+
+msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr "Selecteer een foto, dan Delen, Op Wikimedia Commons: u schrijft de pagina ervan, en iedereen kan de foto zien en hergebruiken. Verbinden opent Wikimedia in de browser: zeg daar ja, en rangée is verbonden. rangée ziet nooit uw wachtwoord. De sleutel die Wikimedia dan geeft, wordt bewaard in de sleutelbos van deze computer, nooit op de schijf met de foto’s."
+
+msgid "Where your photos go"
+msgstr "Waar uw foto’s heen gaan"
+
+msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
+msgstr "De testsite werkt zoals Wikimedia Commons en is er alleen om te proberen. Deel er eerst een foto, bekijk de pagina ervan en kies dan Wikimedia Commons. Uw account is op beide hetzelfde."
+
+msgid "Licence proposed for your photos"
+msgstr "Voorgestelde licentie voor uw foto’s"
+
+msgid "Pixelfed"
+msgstr "Pixelfed"
+
+msgid "Address of your Pixelfed server"
+msgstr "Adres van uw Pixelfed-server"
+
+msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgstr "Selecteer enkele foto’s, dan Delen, Op Pixelfed: ze komen in één bericht, met een tekst. Verbinden opent uw server in de browser: geef daar toestemming, en rangée is verbonden. rangée ziet uw wachtwoord nooit. De sleutel die de server dan geeft, blijft in de sleutelbos van deze computer, nooit op de schijf van de foto’s."
+
+msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgstr "De taal van de tekst, de beschrijvingen en de hashtags van uw berichten"
+
+msgid "Language of your posts"
+msgstr "Taal van uw berichten"
+
+msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr "Als het niet de taal van uw bijschriften is, vertaalt een model ze voor het bericht. Het schrijft ook de tekst van het bericht, uit de bijschriften en de naam van het album. Het model kiest u onder AI. U leest en verbetert de teksten voor ze worden verstuurd. Uw foto’s houden hun bijschriften."
+
+msgid "Other places"
+msgstr "Andere plekken"
+
+msgid "An album behind a link"
+msgstr "Een album achter een link"
+
+msgid "Set up"
+msgstr "Instellen"
+
 msgid "Place names"
 msgstr "Plaatsnamen"
 
@@ -3490,84 +3568,6 @@ msgstr "Op deze werkschijf is niets verborgen."
 
 msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
 msgstr "Gebruik de knop met drie puntjes op de kaart om een terugblik of een persoon te verbergen. Foto’s van een verborgen persoon komen in geen enkele terugblik terug."
-
-msgid "Sharing"
-msgstr "Delen"
-
-msgid "Immich"
-msgstr "Immich"
-
-msgid "The address of your Immich server"
-msgstr "Het adres van uw Immich-server"
-
-msgid "Address of Immich"
-msgstr "Adres van Immich"
-
-msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
-msgstr "Een API-sleutel die in uw Immich-account is gemaakt; die wordt in de sleutelbos van het systeem bewaard, niet op de schijf"
-
-msgid "Keep the key typed in the keyring of the system"
-msgstr "De getypte sleutel in de sleutelbos van het systeem bewaren"
-
-msgid "Ask the server whether the address and the key work"
-msgstr "De server vragen of het adres en de sleutel werken"
-
-msgid "Remove the saved key from the keyring of the system"
-msgstr "De opgeslagen sleutel uit de sleutelbos van het systeem verwijderen"
-
-msgid "Key of Immich"
-msgstr "Sleutel van Immich"
-
-msgid "Whether this box starts ticked when you share on Immich"
-msgstr "Of dit vakje bij het begin is aangevinkt als u op Immich deelt"
-
-msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
-msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft wordt niet opnieuw verzonden. Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create. Opslaan zet de sleutel in de sleutelbos van deze computer, nooit op de schijf met de foto’s; het veld toont daarna stippen, en nooit de sleutel. Testen vraagt de server of die de opgeslagen sleutel aanneemt. Vergeten haalt de sleutel uit de sleutelbos."
-
-msgid "Wikimedia Commons"
-msgstr "Wikimedia Commons"
-
-msgid "Your Wikimedia account"
-msgstr "Uw Wikimedia-account"
-
-msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos."
-msgstr "Selecteer een foto, dan Delen, Op Wikimedia Commons: u schrijft de pagina ervan, en iedereen kan de foto zien en hergebruiken. Verbinden opent Wikimedia in de browser: zeg daar ja, en rangée is verbonden. rangée ziet nooit uw wachtwoord. De sleutel die Wikimedia dan geeft, wordt bewaard in de sleutelbos van deze computer, nooit op de schijf met de foto’s."
-
-msgid "Where your photos go"
-msgstr "Waar uw foto’s heen gaan"
-
-msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
-msgstr "De testsite werkt zoals Wikimedia Commons en is er alleen om te proberen. Deel er eerst een foto, bekijk de pagina ervan en kies dan Wikimedia Commons. Uw account is op beide hetzelfde."
-
-msgid "Licence proposed for your photos"
-msgstr "Voorgestelde licentie voor uw foto’s"
-
-msgid "Pixelfed"
-msgstr "Pixelfed"
-
-msgid "Address of your Pixelfed server"
-msgstr "Adres van uw Pixelfed-server"
-
-msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
-msgstr "Selecteer enkele foto’s, dan Delen, Op Pixelfed: ze komen in één bericht, met een tekst. Verbinden opent uw server in de browser: geef daar toestemming, en rangée is verbonden. rangée ziet uw wachtwoord nooit. De sleutel die de server dan geeft, blijft in de sleutelbos van deze computer, nooit op de schijf van de foto’s."
-
-msgid "The language of the text, the descriptions and the hashtags of your posts"
-msgstr "De taal van de tekst, de beschrijvingen en de hashtags van uw berichten"
-
-msgid "Language of your posts"
-msgstr "Taal van uw berichten"
-
-msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
-msgstr "Als het niet de taal van uw bijschriften is, vertaalt een model ze voor het bericht. Het schrijft ook de tekst van het bericht, uit de bijschriften en de naam van het album. Het model kiest u onder AI. U leest en verbetert de teksten voor ze worden verstuurd. Uw foto’s houden hun bijschriften."
-
-msgid "Other places"
-msgstr "Andere plekken"
-
-msgid "An album behind a link"
-msgstr "Een album achter een link"
-
-msgid "Set up"
-msgstr "Instellen"
 
 msgid "Copies on your disks"
 msgstr "Kopieën op uw schijven"

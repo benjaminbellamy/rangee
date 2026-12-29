@@ -1656,6 +1656,8 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
+- **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
+  Pixelfed.
 - **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.
@@ -1665,8 +1667,6 @@ inviata per dare un nome a un luogo o per disegnare una mappa.
 - **Ricordi**: se le vecchie foto ritornano, di quali tipi, come si apre un
   ricordo, e se la campana le segnala; se un modello scrive la loro piccola
   riga; ciò che è stato nascosto.
-- **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
-  Pixelfed.
 - **Copie locali**: le tue copie su altri dischi o su un NAS; per ognuna, se
   tutti gli album ci vanno in modo predefinito, il suo spazio e che cosa
   farà la prossima sincronizzazione.

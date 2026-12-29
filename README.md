@@ -142,6 +142,8 @@ What is planned and not built yet, roughly in this order:
 - **A speed test** for cards and disks.
 - **Scripts** in Lua, and an MCP server so that an assistant can drive
   rangée.
+- **Sorting the albums** by name, by date, by number of photos or by average
+  rating, up or down.
 - **A licence and watermarks on shared photos**, wherever they are shared: the
   licence, the name of the author, and a mark that identifies the photo,
   visible or invisible.

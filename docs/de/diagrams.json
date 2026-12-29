@@ -152,11 +152,15 @@
  "Fill in the fields of Wikimedia Commons": "Felder für Wikimedia Commons füllen",
  "Write the lines of the memories": "Zeilen der Rückblicke schreiben",
  "You want no AI? One click in the settings, on the first choice.": "Sie möchten keine KI? Ein Klick in den Einstellungen, auf die erste Möglichkeit.",
- "All of it runs on your computer.": "Alles läuft auf Ihrem Rechner.",
  "Disable all AI": "Alle KI ausschalten",
  "Disable LLM": "LLM ausschalten",
  "Enable LLM, but not to write texts": "LLM einschalten, aber nicht zum Schreiben von Texten",
  "Enable LLM for everything": "LLM für alles einschalten",
  "What rangée can do": "Was rangée tun kann",
- "Your choice, in the application settings": "Ihre Wahl, in den Einstellungen der Anwendung"
+ "Your choice, in the application settings": "Ihre Wahl, in den Einstellungen der Anwendung",
+ "Your AI assistant": "Ihr KI-Assistent",
+ "a program of yours, off at first": "ein eigenes Programm, anfangs aus",
+ "Search your photos for it": "In Ihren Fotos für ihn suchen",
+ "Propose changes, if you agree": "Änderungen vorschlagen, wenn Sie zustimmen",
+ "All of it runs on your computer, except perhaps your AI assistant.": "Alles läuft auf Ihrem Rechner, außer vielleicht Ihr KI-Assistent."
 }

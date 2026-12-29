@@ -23,6 +23,8 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Camera’s](#cameras)
 - [Zoeken](#zoeken)
 - [Andere software](#andere-software)
+- [Scripts](#scripts)
+- [Een AI-assistent binnenlaten](#een-ai-assistent-binnenlaten)
 - [Delen op Immich](#delen-op-immich)
 - [Delen op Pixelfed](#delen-op-pixelfed)
 - [Verifiëren, en de gezondheid van schijven](#verifiëren-en-de-gezondheid-van-schijven)
@@ -1399,7 +1401,10 @@ alles weer zoals u het had ingesteld, en gaan de wachtende albums verder.
 
 In alle vier de gevallen draait de AI alleen op deze computer. Geen foto en
 geen tekst wordt naar een AI op internet gestuurd. Alleen u kunt dat
-veranderen, door onder Ollama het adres van een andere computer te typen.
+veranderen, door onder Ollama het adres van een andere computer te typen. De
+enige andere uitzondering is [een eigen
+AI-assistent](#een-ai-assistent-binnenlaten), als u die naar uw foto’s laat
+kijken.
 
 Er kunnen twee modellen van Ollama worden gekozen: een dat foto’s bekijkt en
 een dat teksten schrijft. Eerst is dat voor beide `qwen3.5:4b`. Is er een
@@ -1587,6 +1592,129 @@ Als darktable bewerkingen voor een foto bijhoudt en er geen kopie is
 geëxporteerd, heeft de weergave een knop die darktable om een JPEG op
 volledige grootte met die bewerkingen vraagt. Uw darktable, de instellingen
 en de bestanden ervan blijven onaangeroerd.
+
+## Scripts
+
+Een script is een klein programma dat u schrijft, in de taal Lua, om met
+veel foto’s hetzelfde te doen. Het kan hun hartjes, label, titel,
+bijschrift, trefwoorden en album wijzigen, en ze markeren voor de
+prullenbak. Het verwijdert nooit een foto en wijzigt nooit het bestand van
+een foto.
+
+### Een script gebruiken
+
+**Instellingen**, **Scripts** toont uw scripts. Er staan drie voorbeelden om
+mee te beginnen. **Nieuw script** maakt er een dat zegt wat erin geschreven
+kan worden.
+
+- Zet een script aan, selecteer foto’s, klik met de rechtermuisknop en kies
+  het onder **Scripts**.
+- **Toets** geeft het een toets: F7, F9 of F12, alleen of met Shift of Ctrl.
+- **Na elke import** start het op de foto’s die net zijn geïmporteerd.
+
+rangée toont u eerst de lijst van wat er zou veranderen. Er wordt niets
+geschreven totdat u **Foto’s wijzigen** kiest. Met **ongedaan maken**, in de
+onderste balk, wordt alles weer zoals het was, totdat u iets anders wijzigt.
+
+Een script dat te lang duurt, kan in het paneel Taken worden gestopt. De
+fouten ervan komen in het Logboek en bij de bel.
+
+### Een script schrijven
+
+Een script wordt één keer uitgevoerd voor elke foto, die `image` heet:
+
+```lua
+if image.rating == 5 then
+    image.green = true
+    image:attach_tag("best")
+end
+```
+
+De namen zijn die van darktable, overal waar darktable hetzelfde heeft. Een
+script voor darktable werkt hier niet zonder aanpassing.
+
+- Om te lezen en te schrijven: `image.rating`, `image.title`,
+  `image.description` (het bijschrift), en de labels `image.red`,
+  `image.yellow`, `image.green`, `image.blue`, `image.purple`.
+- Alleen om te lezen: `image.filename`, `image.album`, `image.people`,
+  `image.country`, `image.city`, `image.latitude`, `image.longitude`,
+  `image.exif_datetime_taken`, `image.exif_model`, `image.exif_lens`,
+  `image.marked`.
+- Trefwoorden: `image:attach_tag("…")`, `image:detach_tag("…")`,
+  `image:has_tag("…")`, `image:get_tags()`.
+- Album en prullenbak: `image:move_to("…")`, `image:mark()`,
+  `image:unmark()`.
+- `print("…")` schrijft een regel in het Logboek.
+
+### Andere programma’s starten
+
+Een script kan vragen een ander programma te starten, zodra u voor dat
+script **Andere programma’s laten starten** hebt aangezet:
+
+```lua
+image:run("cp", image.copy, "/home/me/website/" .. image.filename)
+```
+
+Het programma krijgt een kopie van de foto, nooit de foto zelf, en de kopie
+wordt daarna verwijderd. rangée kan niet voorkomen en niet ongedaan maken
+wat een programma elders op de computer doet: sta het alleen toe aan een
+script dat u vertrouwt. In de Flatpak vindt een script alleen de programma’s
+die erin zitten.
+
+### Vanuit een terminal
+
+Een script kan ook zonder het venster worden gestart:
+
+```
+rangee --run green-label --on "date:2026 stars:5"
+```
+
+Een script wordt aangeduid met zijn bestand of zijn naam. Na `--on` komt een
+zoekopdracht, zoals bij [Zoeken](#zoeken). `--library FOLDER` neemt een
+andere schijf dan de werkschijf. De wijzigingen worden getoond, en er wordt
+een vraag gesteld voordat er iets gebeurt. rangée moet gesloten zijn, en
+deze wijzigingen kunnen in rangée niet ongedaan worden gemaakt.
+
+## Een AI-assistent binnenlaten
+
+Een AI-assistent is een eigen programma waarmee u praat. Hij kan in rangée
+kijken om u te antwoorden: “toon me mijn beste foto’s van afgelopen zomer”.
+Hij moet MCP kennen, de gemeenschappelijke taal tussen assistenten en andere
+programma’s. Dit alles staat eerst uit.
+
+**Bedenk waar uw foto’s heen gaan.** Veel assistenten draaien op de
+computers van een bedrijf, niet op die van u. Wat rangée aan de uwe toont,
+wordt dan daarheen gestuurd. Daarom kiest u wat hij ziet.
+
+### Hem laten kijken
+
+1. Zet in **Instellingen**, **AI** de regel **Een AI-assistent naar uw
+   foto’s laten kijken (MCP)** aan.
+2. Kies wat hij nog meer mag zien. Deze vier staan eerst uit: wie er op de
+   foto’s staan, waar ze zijn gemaakt, de tekst die erop is gelezen, en de
+   foto’s zelf, als kleine kopieën.
+3. Kopieer de regels die daar staan naar de instellingen van uw assistent.
+
+De assistent start rangée daarna vanzelf, zonder venster. Niets luistert op
+het netwerk. Hij kijkt naar uw werkschijf, die aangesloten moet zijn.
+
+Hij ziet altijd uw albums, datums, hartjes, labels, titels, bijschriften,
+trefwoorden, camera’s en lenzen. Hebt u een naam of een plaats in een titel
+geschreven, dan ziet hij die ook.
+
+### Hem wijzigingen laten voorstellen
+
+Ook de schakelaar **Wijzigingen laten voorstellen** staat eerst uit. De
+assistent kan dan hartjes, labels, titels, bijschriften, trefwoorden, een
+ander album of een markering voor de prullenbak voorstellen.
+
+- rangée moet open zijn. Het toont u telkens de lijst van de wijzigingen, en
+  u gaat akkoord of niet. Daarvoor wordt er niets geschreven.
+- Met **ongedaan maken** draait u ze terug, zoals bij een script.
+- Hij verwijdert nooit een foto en verplaatst er nooit een naar de
+  prullenbak: dat doet alleen u.
+
+**Alle AI uitschakelen** sluit ook de assistent buiten.
 
 ## Delen op Immich
 
@@ -1913,6 +2041,9 @@ rangée werkt zonder netwerk, met deze uitzonderingen:
   wordt verstuurd.
 - **Beschrijven**, alleen als u het adres van Ollama op een andere computer
   instelt: de foto’s worden dan verkleind daarheen gestuurd.
+- **Een AI-assistent**, alleen als u er een binnenlaat: wat hij ziet, gaat
+  naar waar hij draait, vaak de computers van een bedrijf. Zie [Een
+  AI-assistent binnenlaten](#een-ai-assistent-binnenlaten).
 
 Gezichten worden gevonden, en tekst wordt gelezen, door modellen die in
 rangée zijn ingebouwd: er wordt niets verstuurd en niets gedownload. Er
@@ -1950,9 +2081,11 @@ tekenen.
 - **S3-back-up**: uw opslagplaatsen; voor elke de sleutels, de
   wachtwoordzin, of alle albums er standaard heen gaan, het soort opslag en
   de prijs ervan.
-- **Scripts**: gepland, in grijs getoond.
+- **Scripts**: uw scripts; voor elk of het na elke import wordt gestart,
+  zijn toets, en of het andere programma’s mag starten.
 - **AI**: wat AI mag doen; het adres van Ollama, de twee modellen, de taal
-  van de bijschriften en de temperatuur.
+  van de bijschriften, de temperatuur, en wat een AI-assistent mag zien en
+  voorstellen.
 
 ### Helemaal opnieuw beginnen
 
@@ -1986,6 +2119,7 @@ online back-up nog openen.
   het wissen.
 - C: vergelijken. A: analyseren. E: volgende versie van een bewerkte foto.
 - Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.
+- F7, F9, F12: de scripts waaraan u deze toetsen hebt gegeven.
 - Tussen de foto’s: Links, Rechts: kleiner, groter. Omhoog, Omlaag: een rij
   omhoog, omlaag. Page Up, Page Down: vorige, volgende foto.
 - Eén foto open: Links, Rechts: vorige en volgende foto.
@@ -2018,7 +2152,6 @@ Dit is gepland en nog niet gebouwd:
 
 - Bekijken wat de versleutelde back-up bevat, zonder hem terug te zetten.
 - Delen op Wikimedia Commons, en een album achter een link.
-- Scripts, en rangée door een assistent laten bedienen.
 
 ## Uw mening
 

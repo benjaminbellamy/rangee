@@ -25,6 +25,8 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Appareils](#appareils)
 - [Rechercher](#rechercher)
 - [Autres logiciels](#autres-logiciels)
+- [Scripts](#scripts)
+- [Laisser entrer un assistant IA](#laisser-entrer-un-assistant-ia)
 - [Partager sur Immich](#partager-sur-immich)
 - [Partager sur Pixelfed](#partager-sur-pixelfed)
 - [Vérifier, et la santé des disques](#vérifier-et-la-santé-des-disques)
@@ -1420,7 +1422,9 @@ attendaient continuent.
 
 Dans les quatre cas, l’IA tourne sur cet ordinateur seulement. Aucune photo
 et aucun texte n’est envoyé à une IA en ligne. Cela ne change que si vous
-tapez l’adresse d’un autre ordinateur sous Ollama.
+tapez l’adresse d’un autre ordinateur sous Ollama. La seule autre exception
+est [un assistant IA à vous](#laisser-entrer-un-assistant-ia), si vous le
+laissez regarder vos photos.
 
 Deux modèles d’Ollama peuvent être choisis : l’un regarde les photos,
 l’autre écrit les textes. Au départ, c’est `qwen3.5:4b` pour les deux. Quand
@@ -1607,6 +1611,133 @@ Quand darktable conserve des retouches pour une photo et qu’aucune copie n’a
 été exportée, la visionneuse a un bouton qui demande à darktable un JPEG en
 taille réelle avec ces retouches. Votre darktable, ses réglages et ses
 fichiers restent intacts.
+
+## Scripts
+
+Un script est un petit programme que vous écrivez, dans le langage Lua, pour
+faire la même chose à beaucoup de photos. Il peut changer leurs cœurs, leur
+étiquette, leur titre, leur légende, leurs mots-clés et leur album, et les
+marquer pour la corbeille. Il ne supprime jamais de photo et ne modifie
+jamais le fichier d’une photo.
+
+### Utiliser un script
+
+**Paramètres**, **Scripts** donne la liste de vos scripts. Trois exemples y
+sont pour commencer. **Nouveau script** en crée un qui dit ce qu’on peut y
+écrire.
+
+- Activez un script, puis sélectionnez des photos, faites un clic droit, et
+  choisissez-le sous **Scripts**.
+- **Touche** lui donne une touche : F7, F9 ou F12, seule ou avec Maj ou
+  Ctrl.
+- **Après chaque import** le lance sur les photos qui viennent d’être
+  importées.
+
+rangée montre d’abord la liste de ce qui changerait. Rien n’est écrit tant
+que vous n’avez pas choisi **Modifier les photos**. **Annuler**, dans la
+barre du bas, remet tout comme avant, jusqu’à ce que vous changiez autre
+chose.
+
+Un script trop long peut être arrêté dans le panneau Tâches. Ses erreurs
+vont dans le Journal et à la cloche.
+
+### Écrire un script
+
+Un script est lancé une fois pour chaque photo, qui s’appelle `image` :
+
+```lua
+if image.rating == 5 then
+    image.green = true
+    image:attach_tag("best")
+end
+```
+
+Les noms sont ceux de darktable partout où darktable a la même chose. Un
+script fait pour darktable ne marche pas ici tel quel.
+
+- À lire et à écrire : `image.rating`, `image.title`, `image.description`
+  (la légende), et les étiquettes `image.red`, `image.yellow`,
+  `image.green`, `image.blue`, `image.purple`.
+- À lire seulement : `image.filename`, `image.album`, `image.people`,
+  `image.country`, `image.city`, `image.latitude`, `image.longitude`,
+  `image.exif_datetime_taken`, `image.exif_model`, `image.exif_lens`,
+  `image.marked`.
+- Mots-clés : `image:attach_tag("…")`, `image:detach_tag("…")`,
+  `image:has_tag("…")`, `image:get_tags()`.
+- Album et corbeille : `image:move_to("…")`, `image:mark()`,
+  `image:unmark()`.
+- `print("…")` écrit une ligne dans le Journal.
+
+### Lancer d’autres programmes
+
+Un script peut demander de lancer un autre programme, une fois que vous avez
+activé **Le laisser lancer d’autres programmes** pour ce script :
+
+```lua
+image:run("cp", image.copy, "/home/me/website/" .. image.filename)
+```
+
+Le programme reçoit une copie de la photo, jamais la photo elle-même, et la
+copie est supprimée ensuite. rangée ne peut ni empêcher ni annuler ce qu’un
+programme fait ailleurs sur l’ordinateur : ne le permettez qu’à un script de
+confiance. Dans le Flatpak, un script ne trouve que les programmes qui sont
+à l’intérieur.
+
+### Depuis un terminal
+
+Un script peut aussi être lancé sans la fenêtre :
+
+```
+rangee --run green-label --on "date:2026 stars:5"
+```
+
+On désigne un script par son fichier ou par son nom. Après `--on` vient une
+recherche, comme dans [Rechercher](#rechercher). `--library FOLDER` prend un
+autre disque que le disque de travail. Les changements sont listés, et une
+question est posée avant de faire quoi que ce soit. rangée doit être fermé,
+et ces changements ne peuvent pas être annulés dans rangée.
+
+## Laisser entrer un assistant IA
+
+Un assistant IA est un programme à vous, avec lequel vous discutez. Il peut
+regarder dans rangée pour vous répondre : « montre-moi mes meilleures photos
+de l’été dernier ». Il doit connaître MCP, le langage commun entre les
+assistants et les autres programmes. Tout cela est désactivé au départ.
+
+**Pensez à l’endroit où vont vos photos.** Beaucoup d’assistants tournent
+sur les ordinateurs d’une entreprise, pas sur le vôtre. Ce que rangée montre
+au vôtre y est alors envoyé. C’est pourquoi vous choisissez ce qu’il voit.
+
+### Le laisser regarder
+
+1. Dans **Paramètres**, **IA**, activez **Laisser un assistant IA regarder
+   vos photos (MCP)**.
+2. Choisissez ce qu’il peut voir de plus. Ces quatre choses sont désactivées
+   au départ : qui est sur les photos, où elles ont été prises, le texte lu
+   dessus, et les photos elles-mêmes, en petites copies.
+3. Copiez les lignes affichées là dans les réglages de votre assistant.
+
+L’assistant lance ensuite rangée tout seul, sans fenêtre. Rien n’écoute sur
+le réseau. Il regarde votre disque de travail, qui doit être branché.
+
+Il voit toujours vos albums, dates, cœurs, étiquettes, titres, légendes,
+mots-clés, appareils et objectifs. Si vous avez écrit un nom ou un lieu dans
+un titre, il le voit aussi.
+
+### Le laisser proposer des changements
+
+L’interrupteur **Le laisser proposer des changements** est lui aussi
+désactivé au départ. L’assistant peut alors proposer des cœurs, des
+étiquettes, des titres, des légendes, des mots-clés, un autre album, ou une
+marque pour la corbeille.
+
+- rangée doit être ouvert. Il vous montre la liste des changements à chaque
+  fois, et vous acceptez ou non. Rien n’est écrit avant.
+- **Annuler** les retire, comme pour un script.
+- Il ne supprime jamais de photo, et n’en met jamais à la corbeille : vous
+  seul le faites.
+
+**Désactiver toute IA** ferme aussi la porte à l’assistant.
 
 ## Partager sur Immich
 
@@ -1939,6 +2070,9 @@ rangée fonctionne sans réseau, à ces exceptions près :
   envoyé.
 - **La description**, seulement si vous réglez l’adresse d’Ollama sur un autre
   ordinateur : les photos y sont alors envoyées, réduites.
+- **Un assistant IA**, seulement si vous en laissez entrer un : ce qu’il
+  voit va là où il tourne, souvent les ordinateurs d’une entreprise. Voir
+  [Laisser entrer un assistant IA](#laisser-entrer-un-assistant-ia).
 
 Les visages sont trouvés, et le texte est lu, par des modèles compilés dans
 rangée : rien n’est envoyé nulle part et rien n’est téléchargé. Aucune photo
@@ -1975,9 +2109,11 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 - **Sauvegarde S3** : vos stockages ; pour chacun, ses clés, sa phrase
   secrète, si tous les albums y vont par défaut, le type de stockage et son
   prix.
-- **Scripts** : prévus, affichés en gris.
+- **Scripts** : vos scripts ; pour chacun, s’il est lancé après chaque
+  import, sa touche, et s’il peut lancer d’autres programmes.
 - **IA** : ce que l’IA peut faire ; l’adresse d’Ollama, ses deux modèles, la
-  langue des légendes, et la température.
+  langue des légendes, la température, et ce qu’un assistant IA peut voir et
+  proposer.
 
 ### Repartir de zéro
 
@@ -2010,6 +2146,7 @@ ne pourra rouvrir la sauvegarde en ligne.
   l’effacer.
 - C : comparer. A : analyser. E : version suivante d’une photo retouchée.
 - Ctrl+D : développer le fichier brut de la photo sélectionnée.
+- F7, F9, F12 : les scripts à qui vous avez donné ces touches.
 - Parmi les photos : Gauche, Droite : plus petit, plus grand. Haut, Bas :
   une ligne plus haut, plus bas. Page préc., Page suiv. : photo précédente,
   suivante.
@@ -2044,7 +2181,6 @@ Ceci est prévu et pas encore construit :
 - La consultation de ce que contient la sauvegarde chiffrée, sans la
   restaurer.
 - Le partage sur Wikimedia Commons, et un album derrière un lien.
-- Des scripts, et la possibilité de laisser un assistant piloter rangée.
 
 ## Votre avis
 

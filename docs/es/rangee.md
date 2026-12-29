@@ -23,6 +23,8 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Cámaras](#cámaras)
 - [Buscar](#buscar)
 - [Otros programas](#otros-programas)
+- [Scripts](#scripts)
+- [Dejar entrar a un asistente de IA](#dejar-entrar-a-un-asistente-de-ia)
 - [Compartir en Immich](#compartir-en-immich)
 - [Compartir en Pixelfed](#compartir-en-pixelfed)
 - [Verificar, y la salud de las unidades](#verificar-y-la-salud-de-las-unidades)
@@ -1386,7 +1388,9 @@ la IA, todo queda como lo tenías, y los álbumes que esperaban continúan.
 
 En los cuatro casos, la IA funciona solo en este equipo. Ninguna foto ni
 ningún texto se envía a una IA en línea. Solo tú puedes cambiarlo,
-escribiendo la dirección de otro equipo en Ollama.
+escribiendo la dirección de otro equipo en Ollama. La única otra excepción
+es [un asistente de IA tuyo](#dejar-entrar-a-un-asistente-de-ia), si le
+permites mirar tus fotos.
 
 Se pueden elegir dos modelos de Ollama: uno mira las fotos y otro escribe
 los textos. Al principio, los dos son `qwen3.5:4b`. Cuando uno no está
@@ -1573,6 +1577,127 @@ Cuando darktable guarda ediciones de una foto y no se ha exportado ninguna
 copia, el visor tiene un botón que pide a darktable un JPEG a tamaño
 completo con esas ediciones. Tu darktable, su configuración y sus archivos
 quedan intactos.
+
+## Scripts
+
+Un script es un pequeño programa que escribes, en el lenguaje Lua, para
+hacer lo mismo con muchas fotos. Puede cambiar sus corazones, su etiqueta,
+su título, su pie de foto, sus palabras clave y su álbum, y marcarlas para
+la papelera. Nunca elimina una foto ni cambia el archivo de una foto.
+
+### Usar un script
+
+**Configuración**, **Scripts** muestra tus scripts. Hay tres ejemplos para
+empezar. **Nuevo script** crea uno que dice lo que se puede escribir en él.
+
+- Activa un script, selecciona fotos, haz clic derecho y elígelo en
+  **Scripts**.
+- **Tecla** le da una tecla: F7, F9 o F12, sola o con Mayús o Ctrl.
+- **Después de cada importación** lo ejecuta en las fotos que se acaban de
+  importar.
+
+rangée te muestra primero la lista de lo que cambiaría. No se escribe nada
+hasta que eliges **Cambiar las fotos**. **Deshacer**, en la barra de abajo,
+lo devuelve todo como estaba, hasta que cambies otra cosa.
+
+Un script que tarda demasiado se puede parar en el panel Tareas. Sus errores
+van al Registro y a la campana.
+
+### Escribir un script
+
+Un script se ejecuta una vez para cada foto, que se llama `image`:
+
+```lua
+if image.rating == 5 then
+    image.green = true
+    image:attach_tag("best")
+end
+```
+
+Los nombres son los de darktable siempre que darktable tiene lo mismo. Un
+script hecho para darktable no funciona aquí tal cual.
+
+- Para leer y escribir: `image.rating`, `image.title`, `image.description`
+  (el pie de foto), y las etiquetas `image.red`, `image.yellow`,
+  `image.green`, `image.blue`, `image.purple`.
+- Solo para leer: `image.filename`, `image.album`, `image.people`,
+  `image.country`, `image.city`, `image.latitude`, `image.longitude`,
+  `image.exif_datetime_taken`, `image.exif_model`, `image.exif_lens`,
+  `image.marked`.
+- Palabras clave: `image:attach_tag("…")`, `image:detach_tag("…")`,
+  `image:has_tag("…")`, `image:get_tags()`.
+- Álbum y papelera: `image:move_to("…")`, `image:mark()`, `image:unmark()`.
+- `print("…")` escribe una línea en el Registro.
+
+### Ejecutar otros programas
+
+Un script puede pedir que se ejecute otro programa, cuando has activado
+**Permitirle ejecutar otros programas** para ese script:
+
+```lua
+image:run("cp", image.copy, "/home/me/website/" .. image.filename)
+```
+
+El programa recibe una copia de la foto, nunca la foto misma, y la copia se
+elimina después. rangée no puede impedir ni deshacer lo que un programa hace
+en otro lugar del equipo: permíteselo solo a un script de confianza. En el
+Flatpak, un script solo encuentra los programas que están dentro.
+
+### Desde un terminal
+
+Un script también se puede ejecutar sin la ventana:
+
+```
+rangee --run green-label --on "date:2026 stars:5"
+```
+
+Un script se indica por su archivo o por su nombre. Después de `--on` va una
+búsqueda, como en [Buscar](#buscar). `--library FOLDER` toma otra unidad que
+la unidad de trabajo. Se muestran los cambios, y se te pregunta antes de
+hacer nada. rangée tiene que estar cerrado, y estos cambios no se pueden
+deshacer en rangée.
+
+## Dejar entrar a un asistente de IA
+
+Un asistente de IA es un programa tuyo, con el que hablas. Puede mirar en
+rangée para responderte: «enséñame mis mejores fotos del verano pasado».
+Tiene que conocer MCP, el lenguaje común entre los asistentes y los demás
+programas. Todo esto está desactivado al principio.
+
+**Piensa adónde van tus fotos.** Muchos asistentes funcionan en los equipos
+de una empresa, no en el tuyo. Lo que rangée muestra al tuyo se envía
+entonces allí. Por eso eliges lo que ve.
+
+### Permitirle mirar
+
+1. En **Configuración**, **IA**, activa **Permitir que un asistente de IA
+   mire tus fotos (MCP)**.
+2. Elige qué más puede ver. Estas cuatro cosas están desactivadas al
+   principio: quién sale en las fotos, dónde se hicieron, el texto leído en
+   ellas y las fotos mismas, en copias pequeñas.
+3. Copia las líneas que se muestran allí en la configuración de tu
+   asistente.
+
+El asistente inicia entonces rangée por sí solo, sin ventana. Nada escucha
+en la red. Mira tu unidad de trabajo, que tiene que estar conectada.
+
+Siempre ve tus álbumes, fechas, corazones, etiquetas, títulos, pies de foto,
+palabras clave, cámaras y objetivos. Si has escrito un nombre o un lugar en
+un título, también lo ve.
+
+### Permitirle proponer cambios
+
+El interruptor **Permitirle proponer cambios** también está desactivado al
+principio. El asistente puede entonces proponer corazones, etiquetas,
+títulos, pies de foto, palabras clave, otro álbum o una marca para la
+papelera.
+
+- rangée tiene que estar abierto. Te muestra la lista de los cambios cada
+  vez, y tú aceptas o no. Antes no se escribe nada.
+- **Deshacer** los quita, como con un script.
+- Nunca elimina una foto ni la mueve a la papelera: eso solo lo haces tú.
+
+**Desactivar toda la IA** también le cierra la puerta al asistente.
 
 ## Compartir en Immich
 
@@ -1898,6 +2023,9 @@ rangée funciona sin red, con estas excepciones:
   enviarse.
 - **Describir**, solo si pones como dirección de Ollama la de otro equipo:
   en ese caso las fotos se envían allí, reducidas.
+- **Un asistente de IA**, solo si dejas entrar a uno: lo que ve va adonde
+  funciona, a menudo los equipos de una empresa. Consulta [Dejar entrar a un
+  asistente de IA](#dejar-entrar-a-un-asistente-de-ia).
 
 Las caras se encuentran, y el texto se lee, con modelos integrados en
 rangée: no se envía nada a ningún sitio y no se descarga nada. Nunca se
@@ -1934,9 +2062,11 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 - **Copia de seguridad S3**: tus almacenamientos; de cada uno, sus claves,
   su frase de contraseña, si todos los álbumes van allí por defecto, el tipo
   de almacenamiento y su precio.
-- **Scripts**: previstos, mostrados en gris.
+- **Scripts**: tus scripts; para cada uno, si se ejecuta después de cada
+  importación, su tecla y si puede ejecutar otros programas.
 - **IA**: qué puede hacer la IA; la dirección de Ollama, sus dos modelos, el
-  idioma de los pies de foto y la temperatura.
+  idioma de los pies de foto, la temperatura, y lo que un asistente de IA
+  puede ver y proponer.
 
 ### Empezar de cero
 
@@ -1968,6 +2098,7 @@ ellas, nadie podrá volver a abrir la copia de seguridad en línea.
   calidad en telaraña, en barras o no. F: el filtro. Mayús+F: quitarlo.
 - C: comparar. A: analizar. E: versión siguiente de una foto editada.
 - Ctrl+D: revelar el archivo RAW de la foto seleccionada.
+- F7, F9, F12: los scripts a los que has dado estas teclas.
 - Entre las fotos: Izquierda, Derecha: más pequeñas, más grandes. Arriba,
   Abajo: una fila más arriba, más abajo. Re Pág, Av Pág: foto anterior,
   siguiente.
@@ -2001,7 +2132,6 @@ Esto está previsto y no está hecho:
 
 - Ver lo que contiene la copia de seguridad cifrada sin restaurarla.
 - Compartir en Wikimedia Commons, y un álbum tras un enlace.
-- Scripts, y dejar que un asistente maneje rangée.
 
 ## Tu opinión
 

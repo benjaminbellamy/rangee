@@ -152,11 +152,15 @@
  "Fill in the fields of Wikimedia Commons": "Velden van Wikimedia Commons invullen",
  "Write the lines of the memories": "Regels van de terugblikken schrijven",
  "You want no AI? One click in the settings, on the first choice.": "Geen AI? Eén klik in de instellingen, op de eerste keuze.",
- "All of it runs on your computer.": "Alles draait op uw computer.",
  "Disable all AI": "Alle AI uitschakelen",
  "Disable LLM": "LLM uitschakelen",
  "Enable LLM, but not to write texts": "LLM inschakelen, maar niet om teksten te schrijven",
  "Enable LLM for everything": "LLM voor alles inschakelen",
  "What rangée can do": "Wat rangée kan doen",
- "Your choice, in the application settings": "Uw keuze, in de instellingen van de toepassing"
+ "Your choice, in the application settings": "Uw keuze, in de instellingen van de toepassing",
+ "Your AI assistant": "Uw AI-assistent",
+ "a program of yours, off at first": "een eigen programma, eerst uit",
+ "Search your photos for it": "In uw foto’s zoeken voor hem",
+ "Propose changes, if you agree": "Wijzigingen voorstellen, als u akkoord gaat",
+ "All of it runs on your computer, except perhaps your AI assistant.": "Alles draait op uw computer, behalve misschien uw AI-assistent."
 }

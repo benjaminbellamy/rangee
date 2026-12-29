@@ -56,7 +56,8 @@ copy, and lets you sort, annotate, find and share them.
 
 The AI is of two kinds: small models inside rangée, and an LLM that runs in
 Ollama. You choose what it may do, among four choices. If you want no AI, one
-click in the settings disables all of it.
+click in the settings disables all of it. An AI assistant of your own, which
+often runs on the computers of a company, sees your photos only if you let it.
 
 ![What AI does in rangée, depending on your choice](docs/en/ai.svg)
 
@@ -157,6 +158,10 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   of it, and suggests the right one.
 - Opens photos in darktable and other programs, and reads and writes XMP
   files.
+- Runs your own scripts, in Lua, on the photos you select, after an import or
+  from a terminal. The changes are always listed first.
+- Lets your AI assistant look at your photos over MCP, and propose changes
+  you agree to or not. Off at first: you choose what it sees.
 - Copies photos to the clipboard, as files or as a smaller JPEG, with or
   without its metadata.
 - Shares chosen photos on an Immich server, or in a post on Pixelfed.
@@ -206,8 +211,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **Scripts** in Lua, and an MCP server so that an assistant can drive
-  rangée.
 - **A licence and watermarks on shared photos**, wherever they are shared: the
   licence, the name of the author, and a mark that identifies the photo,
   visible or invisible.
@@ -312,12 +315,17 @@ Options, mostly useful for trying rangée without touching a real drive:
 
 ```
 rangee [--card FOLDER]... [--library FOLDER]... [--go PLACE]
+rangee --run SCRIPT --on SEARCH [--library FOLDER]
+rangee --mcp
 ```
 
 - `--card FOLDER` treats a folder (which must contain `DCIM`) as a memory
   card.
 - `--library FOLDER` treats a folder as a working drive.
 - `--go PLACE` opens on a place, written as in the bookmarks file.
+- `--run SCRIPT --on SEARCH` runs a script on the photos a search finds,
+  without the window, and asks before it changes anything.
+- `--mcp` answers an AI assistant, which starts it by itself.
 
 ## 🎁 Packages
 

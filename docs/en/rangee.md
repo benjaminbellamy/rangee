@@ -23,6 +23,8 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Cameras](#cameras)
 - [Searching](#searching)
 - [Other software](#other-software)
+- [Scripts](#scripts)
+- [Letting an AI assistant in](#letting-an-ai-assistant-in)
 - [Sharing on Immich](#sharing-on-immich)
 - [Sharing on Pixelfed](#sharing-on-pixelfed)
 - [Verifying, and the health of drives](#verifying-and-the-health-of-drives)
@@ -1302,7 +1304,9 @@ on.
 
 In all four cases, the AI runs on this computer only. No photo and no text
 is sent to an AI online. Only you can change that, by typing the address of
-another computer under Ollama.
+another computer under Ollama. The only other exception is [an AI assistant
+of your own](#letting-an-ai-assistant-in), if you let one look at your
+photos.
 
 Two models of Ollama can be chosen: one that looks at photos and one that
 writes texts. Both are `qwen3.5:4b` at first. When one is not installed, the
@@ -1477,6 +1481,125 @@ to the next version, the camera's photo being the last.
 When darktable keeps edits for a photo and no copy was exported, the
 viewer has a button that asks darktable for a full-size JPEG with those
 edits. Your darktable, its settings and its files are left untouched.
+
+## Scripts
+
+A script is a small program that you write, in the Lua language, to do the
+same thing to many photos. It can change their hearts, label, title,
+caption, keywords and album, and mark them for the trash. It never deletes a
+photo and never changes the file of a photo.
+
+### Using a script
+
+**Settings**, **Scripts** lists your scripts. Three examples are there to
+begin with. **New script** makes one that tells what can be written in it.
+
+- Switch a script on, then select photos, right-click, and choose it under
+  **Scripts**.
+- **Key** gives it a key: F7, F9 or F12, alone or with Shift or Ctrl.
+- **After each import** runs it on the photos that were just imported.
+
+rangée first shows you the list of what would change. Nothing is written
+until you choose **Change the photos**. **Undo**, in the bottom bar, takes
+everything back, until you change something else.
+
+A script that lasts too long can be stopped in the Tasks panel. Its errors
+go to the Log and to the bell.
+
+### Writing a script
+
+A script is run once for each photo, which is called `image`:
+
+```lua
+if image.rating == 5 then
+    image.green = true
+    image:attach_tag("best")
+end
+```
+
+The names are those of darktable wherever darktable has the same thing. A
+script made for darktable does not run here as it is.
+
+- To read and write: `image.rating`, `image.title`, `image.description` (the
+  caption), and the labels `image.red`, `image.yellow`, `image.green`,
+  `image.blue`, `image.purple`.
+- To read only: `image.filename`, `image.album`, `image.people`,
+  `image.country`, `image.city`, `image.latitude`, `image.longitude`,
+  `image.exif_datetime_taken`, `image.exif_model`, `image.exif_lens`,
+  `image.marked`.
+- Keywords: `image:attach_tag("…")`, `image:detach_tag("…")`,
+  `image:has_tag("…")`, `image:get_tags()`.
+- Album and trash: `image:move_to("…")`, `image:mark()`, `image:unmark()`.
+- `print("…")` writes a line in the Log.
+
+### Running other programs
+
+A script can ask for another program to be run, once you switched on **Let
+it run other programs** for that script:
+
+```lua
+image:run("cp", image.copy, "/home/me/website/" .. image.filename)
+```
+
+The program gets a copy of the photo, never the photo itself, and the copy
+is deleted afterwards. rangée cannot prevent, nor undo, what a program does
+elsewhere on the computer: allow it only to a script you trust. In the
+Flatpak, a script finds only the programs that are inside it.
+
+### From a terminal
+
+A script can also be run without the window:
+
+```
+rangee --run green-label --on "date:2026 stars:5"
+```
+
+A script is named by its file or by its name. After `--on` comes a search,
+as in [Searching](#searching). `--library FOLDER` takes another drive than
+the working drive. The changes are listed, and you are asked before anything
+is done. rangée must be closed, and these changes cannot be undone in
+rangée.
+
+## Letting an AI assistant in
+
+An AI assistant is a program of your own, that you talk to. It can look into
+rangée to answer you: “show me my best photos of last summer”. It must know
+MCP, the common language between assistants and other programs. All of this
+is off at first.
+
+**Think of where your photos go.** Many assistants run on the computers of a
+company, not on yours. What rangée shows to yours is then sent there. This
+is why you choose what it sees.
+
+### Letting it look
+
+1. In **Settings**, **AI**, switch on **Let an AI assistant look at your
+   photos (MCP)**.
+2. Choose what else it may see. These four are off at first: who is on the
+   photos, where they were taken, the text read on them, and the photos
+   themselves, as small copies.
+3. Copy the lines shown there into the settings of your assistant.
+
+The assistant then starts rangée by itself, without a window. Nothing
+listens on the network. It looks at your working drive, which must be
+connected.
+
+It always sees your albums, dates, hearts, labels, titles, captions,
+keywords, cameras and lenses. If you wrote a name or a place in a title, it
+sees that too.
+
+### Letting it propose changes
+
+The switch **Let it propose changes** is off at first as well. The assistant
+can then propose hearts, labels, titles, captions, keywords, another album,
+or a mark for the trash.
+
+- rangée must be open. It shows you the list of the changes each time, and
+  you agree or not. Nothing is written before.
+- **Undo** takes them back, as for a script.
+- It never deletes a photo, and never moves one to the trash: only you do.
+
+**Disable all AI** shuts the assistant out too.
 
 ## Sharing on Immich
 
@@ -1789,6 +1912,9 @@ rangée works without a network, with these exceptions:
   sent.
 - **Describing**, only if you set the address of Ollama to another
   computer: photos are then sent there, reduced.
+- **An AI assistant**, only if you let one in: what it sees goes where it
+  runs, which is often the computers of a company. See [Letting an AI
+  assistant in](#letting-an-ai-assistant-in).
 
 Faces are found, and text is read, by models compiled into rangée: nothing
 is sent anywhere and nothing is downloaded. No photo is ever sent to name a
@@ -1820,9 +1946,11 @@ place or draw a map.
   all the albums go there by default, its room and what the next sync does.
 - **S3 Backup**: your storages; for each, its keys, its passphrase, whether
   all the albums go there by default, the kind of storage and its price.
-- **Scripts**: planned, shown in grey.
+- **Scripts**: your scripts; for each, whether it runs after each import,
+  its key, and whether it may run other programs.
 - **AI**: what AI may do; the address of Ollama, its two models, the
-  language of the captions, and the temperature.
+  language of the captions, the temperature, and what an AI assistant may
+  see and propose.
 
 ### Starting again from nothing
 
@@ -1852,6 +1980,7 @@ passphrases first: without them, nobody can open the online backup again.
   quality as a web, as bars, or not. F: the filter. Shift+F: clear it.
 - C: compare. A: analyse. E: next version of an edited photo.
 - Ctrl+D: develop the raw file of the selected photo.
+- F7, F9, F12: the scripts you gave these keys.
 - Among the photos: Left, Right: smaller, larger. Up, Down: one row up,
   down. Page Up, Page Down: previous, next photo.
 - One photo open: Left, Right: previous and next photo.
@@ -1882,7 +2011,6 @@ These are planned and not built:
 
 - Looking at what the encrypted backup holds without restoring it.
 - Sharing on Wikimedia Commons, and an album behind a link.
-- Scripts, and letting an assistant drive rangée.
 
 ## Your feedback
 

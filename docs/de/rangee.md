@@ -23,6 +23,8 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Kameras](#kameras)
 - [Suchen](#suchen)
 - [Andere Software](#andere-software)
+- [Skripte](#skripte)
+- [Einen KI-Assistenten hereinlassen](#einen-ki-assistenten-hereinlassen)
 - [Auf Immich teilen](#auf-immich-teilen)
 - [Auf Pixelfed teilen](#auf-pixelfed-teilen)
 - [Überprüfen, und der Zustand der Laufwerke](#überprüfen-und-der-zustand-der-laufwerke)
@@ -1442,7 +1444,10 @@ wartenden Alben gehen weiter.
 
 In allen vier Fällen läuft die KI nur auf diesem Rechner. Kein Foto und kein
 Text wird an eine KI im Internet gesendet. Nur Sie können das ändern, indem
-Sie unter Ollama die Adresse eines anderen Rechners eingeben.
+Sie unter Ollama die Adresse eines anderen Rechners eingeben. Die einzige
+andere Ausnahme ist [ein eigener
+KI-Assistent](#einen-ki-assistenten-hereinlassen), wenn Sie ihn Ihre Fotos
+ansehen lassen.
 
 Zwei Modelle von Ollama lassen sich wählen: eines sieht die Fotos an, eines
 schreibt die Texte. Anfangs ist es für beides `qwen3.5:4b`. Ist eines nicht
@@ -1637,6 +1642,135 @@ Wenn darktable Bearbeitungen für ein Foto führt und keine Kopie exportiert
 wurde, hat der Betrachter eine Schaltfläche, die darktable um ein JPEG in
 voller Größe mit diesen Bearbeitungen bittet. Ihr darktable, seine
 Einstellungen und seine Dateien bleiben unberührt.
+
+## Skripte
+
+Ein Skript ist ein kleines Programm, das Sie in der Sprache Lua schreiben,
+um mit vielen Fotos dasselbe zu tun. Es kann ihre Herzen, ihre Markierung,
+ihren Titel, ihre Bildunterschrift, ihre Stichwörter und ihr Album ändern
+und sie für den Papierkorb markieren. Es löscht nie ein Foto und ändert nie
+die Datei eines Fotos.
+
+### Ein Skript benutzen
+
+**Einstellungen**, **Skripte** führt Ihre Skripte auf. Drei Beispiele sind
+für den Anfang da. **Neues Skript** legt eines an, das sagt, was man darin
+schreiben kann.
+
+- Schalten Sie ein Skript ein, wählen Sie dann Fotos aus, klicken Sie mit
+  der rechten Maustaste und wählen Sie es unter **Skripte**.
+- **Taste** gibt ihm eine Taste: F7, F9 oder F12, allein oder mit Umschalt
+  oder Strg.
+- **Nach jedem Import** startet es für die Fotos, die gerade importiert
+  wurden.
+
+rangée zeigt Ihnen zuerst die Liste dessen, was sich ändern würde. Nichts
+wird geschrieben, bevor Sie **Fotos ändern** wählen. Der Knopf **rückgängig
+machen** in der unteren Leiste nimmt alles zurück, bis Sie etwas anderes
+ändern.
+
+Ein Skript, das zu lange dauert, kann unter Aufgaben angehalten werden.
+Seine Fehler stehen im Protokoll und in der Glocke.
+
+### Ein Skript schreiben
+
+Ein Skript wird für jedes Foto einmal ausgeführt. Das Foto heißt `image`:
+
+```lua
+if image.rating == 5 then
+    image.green = true
+    image:attach_tag("best")
+end
+```
+
+Die Namen sind die von darktable, überall wo darktable dasselbe hat. Ein für
+darktable geschriebenes Skript läuft hier nicht unverändert.
+
+- Zum Lesen und Schreiben: `image.rating`, `image.title`,
+  `image.description` (die Bildunterschrift) und die Markierungen
+  `image.red`, `image.yellow`, `image.green`, `image.blue`, `image.purple`.
+- Nur zum Lesen: `image.filename`, `image.album`, `image.people`,
+  `image.country`, `image.city`, `image.latitude`, `image.longitude`,
+  `image.exif_datetime_taken`, `image.exif_model`, `image.exif_lens`,
+  `image.marked`.
+- Stichwörter: `image:attach_tag("…")`, `image:detach_tag("…")`,
+  `image:has_tag("…")`, `image:get_tags()`.
+- Album und Papierkorb: `image:move_to("…")`, `image:mark()`,
+  `image:unmark()`.
+- `print("…")` schreibt eine Zeile ins Protokoll.
+
+### Andere Programme starten
+
+Ein Skript kann darum bitten, ein anderes Programm zu starten, sobald Sie
+für dieses Skript **Andere Programme starten lassen** eingeschaltet haben:
+
+```lua
+image:run("cp", image.copy, "/home/me/website/" .. image.filename)
+```
+
+Das Programm bekommt eine Kopie des Fotos, nie das Foto selbst, und die
+Kopie wird danach gelöscht. rangée kann weder verhindern noch rückgängig
+machen, was ein Programm anderswo auf dem Rechner tut: Erlauben Sie es nur
+einem Skript, dem Sie vertrauen. Im Flatpak findet ein Skript nur die
+Programme, die darin enthalten sind.
+
+### Von einem Terminal aus
+
+Ein Skript kann auch ohne das Fenster gestartet werden:
+
+```
+rangee --run green-label --on "date:2026 stars:5"
+```
+
+Ein Skript wird mit seiner Datei oder mit seinem Namen angegeben. Nach
+`--on` kommt eine Suche, wie unter [Suchen](#suchen). `--library FOLDER`
+nimmt ein anderes Laufwerk als das Arbeitslaufwerk. Die Änderungen werden
+aufgelistet, und Sie werden gefragt, bevor etwas geschieht. rangée muss
+geschlossen sein, und diese Änderungen lassen sich in rangée nicht
+rückgängig machen.
+
+## Einen KI-Assistenten hereinlassen
+
+Ein KI-Assistent ist ein eigenes Programm, mit dem Sie sprechen. Er kann in
+rangée schauen, um Ihnen zu antworten: „Zeig mir meine besten Fotos vom
+letzten Sommer“. Er muss MCP können, die gemeinsame Sprache zwischen
+Assistenten und anderen Programmen. All das ist anfangs ausgeschaltet.
+
+**Denken Sie daran, wohin Ihre Fotos gehen.** Viele Assistenten laufen auf
+den Rechnern einer Firma, nicht auf Ihrem. Was rangée Ihrem zeigt, wird dann
+dorthin gesendet. Deshalb wählen Sie, was er sieht.
+
+### Ihn schauen lassen
+
+1. Schalten Sie unter **Einstellungen**, **KI** die Zeile **Einen
+   KI-Assistenten Ihre Fotos ansehen lassen (MCP)** ein.
+2. Wählen Sie, was er noch sehen darf. Diese vier sind anfangs
+   ausgeschaltet: wer auf den Fotos ist, wo sie aufgenommen wurden, der
+   darauf gelesene Text und die Fotos selbst, als kleine Kopien.
+3. Kopieren Sie die dort gezeigten Zeilen in die Einstellungen Ihres
+   Assistenten.
+
+Der Assistent startet rangée dann von selbst, ohne Fenster. Nichts lauscht
+im Netzwerk. Er schaut auf Ihr Arbeitslaufwerk, das angeschlossen sein muss.
+
+Er sieht immer Ihre Alben, Daten, Herzen, Markierungen, Titel,
+Bildunterschriften, Stichwörter, Kameras und Objektive. Haben Sie einen
+Namen oder einen Ort in einen Titel geschrieben, sieht er auch das.
+
+### Ihn Änderungen vorschlagen lassen
+
+Auch der Schalter **Ihn Änderungen vorschlagen lassen** ist anfangs aus. Der
+Assistent kann dann Herzen, Markierungen, Titel, Bildunterschriften,
+Stichwörter, ein anderes Album oder eine Vormerkung für den Papierkorb
+vorschlagen.
+
+- rangée muss geöffnet sein. Es zeigt Ihnen jedes Mal die Liste der
+  Änderungen, und Sie stimmen zu oder nicht. Vorher wird nichts geschrieben.
+- Mit **rückgängig machen** nehmen Sie sie zurück, wie bei einem Skript.
+- Er löscht nie ein Foto und legt nie eines in den Papierkorb: Das tun nur
+  Sie.
+
+**Alle KI ausschalten** sperrt auch den Assistenten aus.
 
 ## Auf Immich teilen
 
@@ -1972,6 +2106,9 @@ rangée arbeitet ohne Netzwerk, mit diesen Ausnahmen:
   verschlüsselt.
 - **Beschreiben**, nur wenn Sie als Adresse von Ollama einen anderen
   Rechner eintragen: Die Fotos werden dann verkleinert dorthin gesendet.
+- **Ein KI-Assistent**, nur wenn Sie einen hereinlassen: Was er sieht, geht
+  dorthin, wo er läuft, oft auf die Rechner einer Firma. Siehe [Einen
+  KI-Assistenten hereinlassen](#einen-ki-assistenten-hereinlassen).
 
 Gesichter werden von Modellen gefunden und Text wird von Modellen gelesen,
 die in rangée eingebaut sind: Nichts wird irgendwohin gesendet, und nichts
@@ -2009,9 +2146,11 @@ oder eine Karte zu zeichnen.
 - **S3-Sicherung**: Ihre Speicher; für jeden seine Schlüssel, seine
   Passphrase, ob standardmäßig alle Alben dorthin gehen, die Art des
   Speichers und sein Preis.
-- **Skripte**: geplant, grau dargestellt.
+- **Skripte**: Ihre Skripte; für jedes, ob es nach jedem Import läuft, seine
+  Taste und ob es andere Programme starten darf.
 - **KI**: was KI darf; die Adresse von Ollama, seine zwei Modelle, die
-  Sprache der Bildunterschriften und die Temperatur.
+  Sprache der Bildunterschriften, die Temperatur, und was ein KI-Assistent
+  sehen und vorschlagen darf.
 
 ### Ganz von vorn anfangen
 
@@ -2046,6 +2185,7 @@ kann niemand die Online-Sicherung wieder öffnen.
 - C: vergleichen. A: analysieren. E: nächste Version eines bearbeiteten
   Fotos.
 - Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.
+- F7, F9, F12: die Skripte, denen Sie diese Tasten gegeben haben.
 - Zwischen den Fotos: Links, Rechts: kleiner, größer. Oben, Unten: eine
   Zeile hinauf, hinunter. Bild auf, Bild ab: voriges, nächstes Foto.
 - Ein Foto geöffnet: Links, Rechts: vorheriges und nächstes Foto.
@@ -2079,8 +2219,6 @@ Das ist geplant und noch nicht gebaut:
 - Das Ansehen des Inhalts der verschlüsselten Sicherung, ohne sie
   wiederherzustellen.
 - Teilen auf Wikimedia Commons sowie ein Album hinter einem Link.
-- Skripte, und die Möglichkeit, rangée von einem Assistenten steuern zu
-  lassen.
 
 ## Ihre Rückmeldung
 

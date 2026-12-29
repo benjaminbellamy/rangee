@@ -196,10 +196,11 @@ KINDS = [
     (GREEN, "Without AI", "calculated by rangée", [("Sharpness, light, automatic rating", 0), ("Look-alikes", 0)]),
     (BLUE, "AI inside rangée", "small models, nothing to install", [("Find faces, group people", 1), ("See smiles and open eyes", 1), ("Read the text on photos", 1)]),
     (PURPLE, "LLM in Ollama", "a program you install, on this computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3)]),
+    (LINE, "Your AI assistant", "a program of yours, off at first", [("Search your photos for it", 1), ("Propose changes, if you agree", 1)]),
 ]
 ROW, LEFT, WIDE = 34, 540, 112
 TITLE = "What AI does in rangée, depending on your choice"
-d = D(1000, 748, TITLE)
+d = D(1000, 840, TITLE)
 lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
 RIGHT = LEFT + 4 * WIDE
 # What each side of the table is: without that, nobody can read it.
@@ -236,7 +237,7 @@ for color, name, about, features in KINDS:
                 d.b.append(f'  <line x1="{x - 6}" y1="{y}" x2="{x + 6}" y2="{y}" stroke="{LINE}" stroke-width="1.5"/>')
     top += tall + 12
 lines_at(500, top + 16, [tr("You want no AI? One click in the settings, on the first choice.")], bold=True)
-lines_at(500, top + 38, [tr("All of it runs on your computer.")], size=12, color=LINE)
+lines_at(500, top + 38, [tr("All of it runs on your computer, except perhaps your AI assistant.")], size=12, color=LINE)
 d.save("ai")
 if language == "en":
     # The website holds its own copy: nothing else of the project is served.

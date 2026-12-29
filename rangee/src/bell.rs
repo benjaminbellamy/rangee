@@ -98,7 +98,7 @@ impl Kind {
             Kind::Done => "object-select-symbolic",
             Kind::Trouble => "dialog-warning-symbolic",
             Kind::News => "dialog-information-symbolic",
-            Kind::Challenge => "camera-photo-symbolic",
+            Kind::Challenge => "rangee-wiki-symbolic",
             Kind::Late => "alarm-symbolic",
             Kind::Full => "drive-harddisk-symbolic",
             Kind::Memory => "rangee-memories-symbolic",

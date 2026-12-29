@@ -13,7 +13,9 @@ use sha2::{Digest, Sha256};
 
 use crate::commons_fields::Proposed;
 use crate::describe::Described;
-use crate::faces::{ClearFace, FaceMeasures, SIGNATURE_LENGTH, Signature};
+use crate::faces::{
+    ClearFace, FaceMeasures, FacePart, SIGNATURE_LENGTH, Signature, parts_from_text, parts_to_text,
+};
 use crate::hash::to_hex;
 use crate::lens_check::Look;
 use crate::metadata::{HowTaken, read_how_taken};
@@ -34,7 +36,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 22;
+const SCHEMA_VERSION: i64 = 23;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -100,7 +102,10 @@ CREATE TABLE IF NOT EXISTS measures (
     eyes_open      REAL,
     smile          REAL,
     grain          REAL,
-    leans          REAL
+    leans          REAL,
+    -- Where the eyes and the mouth measured are; NULL when that was not
+    -- kept.
+    face_parts     TEXT
 );
 ";
 // What a model wrote in the caption and the keywords of each photo it was
@@ -384,7 +389,7 @@ fn take_worked_out(tx: &rusqlite::Transaction, db_path: &Path) -> Result<()> {
         "INSERT INTO measures
                  SELECT p.id, t.version, t.sharpness, t.sharpest_areas, t.blown, t.crushed,
                         t.brightness, t.contrast, t.fingerprint, t.eyes_sharpness, t.eyes_open,
-                        t.smile, t.grain, t.leans
+                        t.smile, t.grain, t.leans, t.face_parts
                  FROM other.measures t {BOTH}
                  WHERE p.id NOT IN (SELECT photo_id FROM measures);
                  INSERT INTO described
@@ -494,7 +499,7 @@ pub(crate) fn signature_from(bytes: &[u8]) -> Option<Signature> {
 /// The columns [`measures_of`] reads, of a table of measures called `m`.
 pub(crate) const MEASURED: &str = "m.sharpness, m.sharpest_areas, m.blown, m.crushed,
     m.brightness, m.contrast, m.fingerprint, m.eyes_sharpness, m.eyes_open, m.smile, m.grain,
-    m.leans";
+    m.leans, m.face_parts";
 
 /// The measures of a photo, kept in the columns of [`MEASURED`] from `first`
 /// on.
@@ -510,6 +515,10 @@ pub(crate) fn measures_of(row: &rusqlite::Row, first: usize) -> rusqlite::Result
         face: face_of(row, first + 7)?,
         grain: row.get(first + 10)?,
         leans: row.get(first + 11)?,
+        face_parts: row
+            .get::<_, Option<String>>(first + 12)?
+            .and_then(|text| parts_from_text(&text))
+            .unwrap_or_default(),
     })
 }
 
@@ -858,6 +867,25 @@ fn bring_up_to_date(conn: &Connection, db_path: &Path, version: i64) -> Result<(
              INSERT INTO published SELECT photo_id, service, at, link FROM published_once;
              DROP TABLE published_once;
              PRAGMA user_version = 22; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 22, where the eyes and the mouths are was not kept.
+    if (1..=22).contains(&version) {
+        // Added only where it is missing, as above.
+        let held: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM pragma_table_info('measures') WHERE name = 'face_parts'",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(db_path))?;
+        let column = match held {
+            0 => "ALTER TABLE measures ADD COLUMN face_parts TEXT;",
+            _ => "",
+        };
+        conn.execute_batch(&format!(
+            "BEGIN; {column} PRAGMA user_version = 23; COMMIT;"
         ))
         .map_err(Error::db(db_path))?
     }
@@ -1259,11 +1287,45 @@ impl FolderDb {
             .map_err(Error::db(&self.db_path))
     }
 
-    /// The photos whose faces were not looked for yet, sorted by name.
+    /// The photos whose eyes were measured before where they are was kept,
+    /// sorted by name.
+    pub fn faces_not_placed(&self) -> Result<Vec<String>> {
+        self.conn
+            .prepare(
+                "SELECT stem FROM photos WHERE id IN
+                     (SELECT photo_id FROM measures
+                      WHERE eyes_sharpness IS NOT NULL AND face_parts IS NULL)
+                 ORDER BY stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| row.get(0))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Keeps that where the eyes of a photo are cannot be told: its picture
+    /// can no longer be read. What was measured of them stays.
+    pub fn leave_faces_not_placed(&self, stem: &str) -> Result<()> {
+        self.conn
+            .execute(
+                "UPDATE measures SET face_parts = ''
+                 WHERE photo_id = (SELECT id FROM photos WHERE stem = ?1)",
+                [stem],
+            )
+            .map(|_| ())
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// The photos whose faces were not looked for yet, or were before where
+    /// their eyes are was kept, sorted by name.
     pub fn faces_unlooked(&self) -> Result<Vec<String>> {
         self.conn
             .prepare(
                 "SELECT stem FROM photos WHERE id NOT IN (SELECT photo_id FROM faces_looked)
+                     OR id IN (SELECT photo_id FROM measures
+                               WHERE eyes_sharpness IS NOT NULL AND face_parts IS NULL)
                  ORDER BY stem",
             )
             .and_then(|mut statement| {
@@ -1277,10 +1339,16 @@ impl FolderDb {
     /// Keeps what was measured of the main face of a photo that has
     /// measures, in place of what they said of it: its faces were looked
     /// for after it was measured.
-    pub fn set_main_face(&self, stem: &str, face: Option<&FaceMeasures>) -> Result<()> {
+    pub fn set_main_face(
+        &self,
+        stem: &str,
+        face: Option<&FaceMeasures>,
+        parts: &[FacePart],
+    ) -> Result<()> {
         self.conn
             .execute(
-                "UPDATE measures SET eyes_sharpness = ?2, eyes_open = ?3, smile = ?4
+                "UPDATE measures SET eyes_sharpness = ?2, eyes_open = ?3, smile = ?4,
+                                     face_parts = ?5
                  WHERE sharpness IS NOT NULL
                    AND photo_id = (SELECT id FROM photos WHERE stem = ?1)",
                 params![
@@ -1288,6 +1356,7 @@ impl FolderDb {
                     face.map(|face| face.eyes_sharpness),
                     face.map(|face| face.eyes_open),
                     face.map(|face| face.smile),
+                    parts_to_text(parts),
                 ],
             )
             .map(|_| ())
@@ -1304,8 +1373,8 @@ impl FolderDb {
                 "INSERT OR REPLACE INTO measures
                      (photo_id, version, sharpness, sharpest_areas, blown, crushed,
                       brightness, contrast, fingerprint, eyes_sharpness, eyes_open, smile,
-                      grain, leans)
-                 SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14
+                      grain, leans, face_parts)
+                 SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15
                  FROM photos WHERE stem = ?1",
                 params![
                     stem,
@@ -1322,6 +1391,7 @@ impl FolderDb {
                     face.map(|face| face.smile),
                     measures.and_then(|m| m.grain),
                     measures.and_then(|m| m.leans),
+                    measures.map(|m| parts_to_text(&m.face_parts)),
                 ],
             )
             .map_err(Error::db(&self.db_path))?;
@@ -1459,7 +1529,8 @@ impl FolderDb {
             "DELETE FROM faces
                  WHERE photo_id = {id} AND person = '' AND refused = '' AND NOT ignored;
              DELETE FROM faces_looked WHERE photo_id = {id};
-             UPDATE measures SET eyes_sharpness = NULL, eyes_open = NULL, smile = NULL
+             UPDATE measures SET eyes_sharpness = NULL, eyes_open = NULL, smile = NULL,
+                                 face_parts = NULL
                  WHERE photo_id = {id};"
         ))
         .map_err(Error::db(db_path))?;

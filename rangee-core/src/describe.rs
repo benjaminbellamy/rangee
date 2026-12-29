@@ -1111,6 +1111,7 @@ mod tests {
             contrast: 0.0,
             fingerprint: [fingerprint; 32],
             face: None,
+            face_parts: Vec::new(),
             grain: None,
             leans: None,
         }

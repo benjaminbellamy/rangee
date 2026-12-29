@@ -2681,7 +2681,8 @@ fn photos_keep_their_stars_until_their_grain_is_measured() {
 
     // The album and the master as they were before grain and lean.
     let columns = "ALTER TABLE measures DROP COLUMN grain;
-                   ALTER TABLE measures DROP COLUMN leans;";
+                   ALTER TABLE measures DROP COLUMN leans;
+                   ALTER TABLE measures DROP COLUMN face_parts;";
     for (database, older) in [
         (
             album.join(".rangee/folder.db"),
@@ -2833,6 +2834,53 @@ fn erasing_forgets_what_was_worked_out_and_keeps_the_faces_the_user_named() {
     assert_eq!(missing(&album, measures).unwrap(), 1);
     assert_eq!(missing(&album, faces).unwrap(), 0);
     assert_eq!(folder().measures().unwrap().len(), 1);
+}
+
+#[test]
+fn faces_measured_before_where_they_are_was_kept_are_looked_at_once_more() {
+    let dir = tempfile::tempdir().unwrap();
+    let portrait = include_bytes!("faces/DSCF3851.jpg").to_vec();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", portrait.clone()),
+            ("DSCF0002.JPG", checkers(20)),
+            // Not the same file again, which would not be imported.
+            ("DSCF0003.JPG", [portrait, vec![0]].concat()),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+    fill_measures(&album, &never(), &mut |_, _| {}).unwrap();
+    let folder = || FolderDb::open_or_create(&album).unwrap();
+    for stem in ["DSCF0001", "DSCF0003"] {
+        folder()
+            .say_of_face(stem, 1, &SaidOfFace::Is("Sarah".to_string()))
+            .unwrap();
+    }
+    let before = folder().measures().unwrap();
+    let faces = folder().faces().unwrap();
+    assert!(!before[0].1.face_parts.is_empty());
+
+    rusqlite::Connection::open(album.join(".rangee/folder.db"))
+        .unwrap()
+        .execute_batch("ALTER TABLE measures DROP COLUMN face_parts; PRAGMA user_version = 22;")
+        .unwrap();
+    // One of the two can no longer be read.
+    fs::write(album.join("DSCF0003.JPG"), "no picture").unwrap();
+    // The photo without a face is not looked at again.
+    assert_eq!(missing(&album, Looking::BOTH).unwrap(), 2);
+    let old = folder().measures().unwrap();
+    assert_eq!(old[0].1.face, before[0].1.face);
+
+    fill(&album, Looking::BOTH, &never(), &mut |_, _| {}).unwrap();
+    assert_eq!(missing(&album, Looking::BOTH).unwrap(), 0);
+    let after = folder().measures().unwrap();
+    assert_eq!(after[0], before[0]);
+    // What was known of the other stays, but for where its eyes are.
+    assert_eq!(after[2].1.face, before[2].1.face);
+    assert!(after[2].1.face_parts.is_empty());
+    assert_eq!(folder().faces().unwrap(), faces);
 }
 
 #[test]
@@ -4651,6 +4699,7 @@ fn tour_with_all_known(dir: &Path) -> (std::path::PathBuf, Library) {
                 contrast: 50.0,
                 fingerprint: [7; 32],
                 face: None,
+                face_parts: Vec::new(),
                 grain: None,
                 leans: None,
             }),
@@ -4821,6 +4870,7 @@ fn with_one_link_for_each_service(db: &Path, photo: &str, version: u32) {
              CREATE TABLE published ({photo}, service TEXT NOT NULL, at TEXT NOT NULL,
                  link TEXT NOT NULL, PRIMARY KEY ({}, service));
              INSERT INTO published SELECT * FROM now; DROP TABLE now;
+             ALTER TABLE measures DROP COLUMN face_parts;
              PRAGMA user_version = {version};",
             photo
                 .replace(" INTEGER NOT NULL", "")

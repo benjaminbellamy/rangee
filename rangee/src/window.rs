@@ -18,6 +18,7 @@ use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
 use rangee_core::disk::DiskKind;
+use rangee_core::faces::FacePart;
 use rangee_core::filter::{Filter, Told, one_case};
 use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
@@ -3223,6 +3224,9 @@ pub struct Ui {
     viewer_mark: gtk::Label,
     /// Holds what was measured of the photo of the viewer.
     viewer_quality: gtk::Box,
+    /// The squares around the eyes and the mouth of the photo it shows.
+    viewer_squares: gtk::DrawingArea,
+    viewer_parts: Rc<RefCell<Vec<FacePart>>>,
     viewer_stars: gtk::Box,
     said: Said,
     own_stars: OwnStars,
@@ -5000,6 +5004,50 @@ struct GridQuality {
     levels: HashMap<(String, String), [Option<f64>; rangee_core::quality::LEVELS]>,
     ranks: HashMap<(String, String), rangee_core::library_db::Ranked>,
     curves: HashMap<(String, String), Rc<Curves>>,
+    /// Where the eyes and the mouth measured are, for the photos with a face.
+    parts: HashMap<(String, String), Vec<FacePart>>,
+}
+
+/// Where the square of an eye or a mouth comes, by its left, its top and its
+/// side, on a picture of this size shown whole in the middle of this room.
+fn square_shown(
+    part: &FacePart,
+    (left, top, width, height): (f64, f64, f64, f64),
+    (wide, high): (f64, f64),
+) -> (f64, f64, f64) {
+    let scale = (width / wide).min(height / high);
+    let side = part.side * wide.max(high) * scale;
+    let across = left + width / 2.0 + (part.x - 0.5) * wide * scale;
+    let down = top + height / 2.0 + (part.y - 0.5) * high * scale;
+    (across - side / 2.0, down - side / 2.0, side)
+}
+
+/// Draws a square around each eye and mouth measured, over a picture shown
+/// whole in the middle of this room.
+fn draw_squares(
+    context: &gtk::cairo::Context,
+    parts: &[FacePart],
+    room: (f64, f64, f64, f64),
+    picture: &gdk::Paintable,
+) {
+    let size = (
+        f64::from(picture.intrinsic_width()),
+        f64::from(picture.intrinsic_height()),
+    );
+    if size.0 <= 0.0 || size.1 <= 0.0 {
+        return;
+    }
+    for part in parts {
+        let (left, top, side) = square_shown(part, room, size);
+        // A dark line under a white one: seen on any photo. Drawing into a
+        // widget only fails once the widget is gone.
+        for (ink, thick) in [((0.0, 0.0, 0.0, 0.6), 3.0), ((1.0, 1.0, 1.0, 1.0), 1.2)] {
+            context.set_source_rgba(ink.0, ink.1, ink.2, ink.3);
+            context.set_line_width(thick);
+            context.rectangle(left, top, side, side);
+            let _ = context.stroke();
+        }
+    }
 }
 
 /// The room left free above and below what is drawn of the quality of a
@@ -7171,6 +7219,11 @@ fn photo_cells(
                     .curves
                     .insert(key.clone(), Rc::new(Curves::of(&texture)));
             }
+            let picture = small.upgrade().and_then(|picture| picture.paintable());
+            if let Some((parts, picture)) = measured.parts.get(&key).zip(picture) {
+                let room = (0.0, 0.0, f64::from(width), f64::from(height));
+                draw_squares(context, parts, room, &picture);
+            }
             if let Some(levels) = measured.levels.get(&key) {
                 draw_cell_quality(
                     context,
@@ -8281,6 +8334,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     viewer_stack.add_named(&zoom.scroller, Some("photo"));
     viewer_stack.add_named(&film, Some("film"));
     viewer.set_child(Some(&viewer_stack));
+    // Under all the rest that lies over the photo.
+    let viewer_squares = gtk::DrawingArea::new();
+    viewer_squares.set_can_target(false);
+    viewer.add_overlay(&viewer_squares);
+    let viewer_parts: Rc<RefCell<Vec<FacePart>>> = Rc::default();
     let viewer_buttons: [(&str, String, gtk::Align, gtk::Align, MessageMaker); 3] = [
         (
             "go-previous-symbolic",
@@ -8395,6 +8453,49 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     viewer_reading.set_can_target(false);
     viewer_reading.set_visible(false);
     viewer.add_overlay(&viewer_reading);
+    let (parts, shown, reading) = (
+        viewer_parts.clone(),
+        picture.downgrade(),
+        viewer_reading.downgrade(),
+    );
+    viewer_squares.set_draw_func(move |squares, context, _, _| {
+        // Until a photo is read, the one before is still there.
+        let (Some(shown), Some(false)) = (
+            shown.upgrade(),
+            reading.upgrade().map(|reading| reading.is_visible()),
+        ) else {
+            return;
+        };
+        if let (Some(room), Some(photo)) = (shown.compute_bounds(squares), shown.paintable()) {
+            let room = (room.x(), room.y(), room.width(), room.height());
+            let room = (
+                f64::from(room.0),
+                f64::from(room.1),
+                f64::from(room.2),
+                f64::from(room.3),
+            );
+            draw_squares(context, &parts.borrow(), room, &photo);
+        }
+    });
+    // They follow the photo when it is read, enlarged or moved.
+    let redraw = {
+        let squares = viewer_squares.downgrade();
+        move || {
+            if let Some(squares) = squares.upgrade() {
+                squares.queue_draw();
+            }
+        }
+    };
+    let redrawn = redraw.clone();
+    picture.connect_paintable_notify(move |_| redrawn());
+    let redrawn = redraw.clone();
+    viewer_reading.connect_visible_notify(move |_| redrawn());
+    for moved in [zoom.scroller.hadjustment(), zoom.scroller.vadjustment()] {
+        let redrawn = redraw.clone();
+        moved.connect_changed(move |_| redrawn());
+        let redrawn = redraw.clone();
+        moved.connect_value_changed(move |_| redrawn());
+    }
     let viewer_version = gtk::Label::new(None);
     viewer_version.add_css_class("badge");
     viewer_version.set_halign(gtk::Align::Start);
@@ -10506,6 +10607,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         trash_button,
         viewer_mark,
         viewer_quality,
+        viewer_squares,
+        viewer_parts,
         viewer_stars,
         said,
         own_stars,
@@ -16571,9 +16674,12 @@ impl Ui {
         {
             for album in albums {
                 for (stem, levelled) in self.checked(library.levels_in_album(album)) {
-                    quality
-                        .levels
-                        .insert((album.to_string(), stem.to_lowercase()), levelled.levels);
+                    let key = (album.to_string(), stem.to_lowercase());
+                    quality.levels.insert(key.clone(), levelled.levels);
+                    let parts = levelled.measures.face_parts;
+                    if !parts.is_empty() {
+                        quality.parts.insert(key, parts);
+                    }
                 }
             }
             for ranked in self.checked(library.alike_ranks(self.settings.alike_difference())) {
@@ -16607,6 +16713,7 @@ impl Ui {
     /// Shows over the photo of the viewer, the first selected, what was
     /// measured of it, when that is asked for.
     fn show_viewer_quality(&self) {
+        self.show_viewer_squares();
         clear(&self.viewer_quality);
         let key = selected_rows(&self.photo_selection)
             .first()
@@ -16657,6 +16764,25 @@ impl Ui {
             draw_score(context, &levels, (f64::from(width), 4.0));
         });
         self.viewer_quality.append(&drawn);
+    }
+
+    /// Shows the eyes and the mouth measured on the photo of the viewer.
+    fn show_viewer_squares(&self) {
+        let key = selected_rows(&self.photo_selection)
+            .first()
+            .map(|row| picture_key(&row.borrow::<ListedPhoto>().photo));
+        let version = self.state.borrow().version;
+        // An exported copy may show a part of the photo only: its faces are
+        // not where they were found.
+        let exports = self.exports.borrow();
+        let parts = key
+            .filter(|key| {
+                let copies = exports.get(key);
+                copies.is_none_or(|copies| copies.get(version).is_none())
+            })
+            .and_then(|key| self.grid_quality.borrow().parts.get(&key).cloned());
+        self.viewer_parts.replace(parts.unwrap_or_default());
+        self.viewer_squares.queue_draw();
     }
 
     /// Where the photo stands among its look-alikes, if it has some.
@@ -24304,6 +24430,7 @@ impl Ui {
             (Some(export), Some(album)) => self.view(album.join(export), true),
             _ => self.view(camera, false),
         }
+        self.show_viewer_squares();
     }
 
     /// What darktable can render of the selected photo: how to start it,
@@ -27118,6 +27245,22 @@ mod tests {
         ];
         assert_eq!(line_order(&lines, false), [4, 3, 1, 2, 0]);
         assert_eq!(line_order(&lines, true), [4, 3, 1, 2, 0]);
+    }
+
+    #[test]
+    fn the_square_of_an_eye_follows_the_photo_shown() {
+        let eye = FacePart {
+            part: rangee_core::faces::Part::Eye,
+            x: 0.25,
+            y: 0.5,
+            side: 0.1,
+        };
+        // 3000 by 2000 in a square room: bands above and below.
+        let shown = square_shown(&eye, (10.0, 20.0, 300.0, 300.0), (3000.0, 2000.0));
+        assert_eq!(shown, (10.0 + 75.0 - 15.0, 20.0 + 150.0 - 15.0, 30.0));
+        // Upright, enlarged and moved out at the left.
+        let shown = square_shown(&eye, (-100.0, 0.0, 400.0, 600.0), (2000.0, 3000.0));
+        assert_eq!(shown, (-100.0 + 100.0 - 30.0, 300.0 - 30.0, 60.0));
     }
 
     #[test]

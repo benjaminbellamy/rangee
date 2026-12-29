@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use fast_image_resize as fr;
 
-use crate::faces::{FaceFinder, FaceMeasures};
+use crate::faces::{FaceFinder, FaceMeasures, FacePart};
 use crate::folder_db::{FileRecord, FolderDb};
 use crate::heif::Pixels;
 use crate::lens_check::Look;
@@ -67,6 +67,8 @@ pub struct Measures {
     pub fingerprint: [u8; 32],
     /// What was measured of its faces, when some were found.
     pub face: Option<FaceMeasures>,
+    /// Where the eyes and the mouth are that count in it.
+    pub face_parts: Vec<FacePart>,
     /// How much grain its smooth areas show at full size; `None` when it
     /// has too few, or when the camera was asked to add some.
     pub grain: Option<f64>,
@@ -375,6 +377,7 @@ pub fn measure(picture: &Pixels) -> std::result::Result<Measures, String> {
         contrast: grey_variance.sqrt(),
         fingerprint: fingerprint(&grey, width, height)?,
         face: None,
+        face_parts: Vec::new(),
         grain: None,
         leans: None,
     })
@@ -558,6 +561,7 @@ pub fn fill_among(
     }
     let unmeasured = folder.unmeasured()?;
     let unlooked = folder.faces_unlooked()?;
+    let not_placed = folder.faces_not_placed()?;
     let to_measure = |stem: &str| looking.measures && lacks(&unmeasured, stem);
     let to_look = |stem: &str| looking.faces && lacks(&unlooked, stem);
     // The faces of a photo also tell of its lens, when the camera could not.
@@ -641,22 +645,29 @@ pub fn fill_among(
                 Err(error) => return Err(error),
             }
         }
-        let main_face = seen.as_ref().and_then(|looked| looked.main);
+        // Faces known already are not lost with the picture they were on.
+        if seen.is_none() && !measuring && lacks(&not_placed, stem) {
+            folder.leave_faces_not_placed(stem)?;
+            looked_at += 1;
+            on_photo(looked_at, waiting);
+            continue;
+        }
+        let seen = seen.unwrap_or_default();
         if measuring {
             if let Some(measures) = &mut measured {
-                measures.face = main_face;
+                measures.face = seen.main;
+                measures.face_parts = seen.parts.clone();
             }
             folder.set_measures(stem, measured.as_ref())?;
         }
         if looking_for_faces {
             if !measuring {
-                folder.set_main_face(stem, main_face.as_ref())?;
+                folder.set_main_face(stem, seen.main.as_ref(), &seen.parts)?;
             }
             // A face that was given a name may be gone, now that the photo
             // is looked at again: its XMP file follows.
             let named = !folder.people_of(stem)?.is_empty();
-            let clear = seen.map(|looked| looked.clear).unwrap_or_default();
-            folder.set_faces(stem, &clear)?;
+            folder.set_faces(stem, &seen.clear)?;
             if named {
                 folder.name_people_in_sidecar(stem)?;
             }
@@ -867,6 +878,7 @@ mod tests {
             contrast: 60.0,
             fingerprint: [0; 32],
             face: None,
+            face_parts: Vec::new(),
             grain: None,
             leans: None,
         }
@@ -1039,6 +1051,7 @@ mod tests {
                 eyes_open,
                 smile: 0.4,
             }),
+            face_parts: Vec::new(),
             ..measures(100.0)
         };
         // The same but for the eyes: sharp and open, sharp and closed,

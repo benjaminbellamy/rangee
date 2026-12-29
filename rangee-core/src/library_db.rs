@@ -14,6 +14,7 @@ use rusqlite::{Connection, OptionalExtension, ToSql, params, params_from_iter};
 use crate::albums::PHOTOS_PER_WRITE;
 use crate::alike::{SAME_SERIES, Sketch, likeness, look_alike};
 use crate::brought_home::BroughtFiles;
+use crate::faces::parts_to_text;
 use crate::folder_db::{
     AlbumState, FileRecord, FolderDb, MEASURED, PositionOrigin, RANGEE_DIR, SaidOfFace,
     TAKEN_AT_FORMAT, file_stamp, has_folder_db, lens_columns, listed_exports, listed_files,
@@ -39,7 +40,7 @@ const DB_NAME: &str = "library.db";
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
-const SCHEMA_VERSION: i64 = 23;
+const SCHEMA_VERSION: i64 = 24;
 const DAY_FORMAT: &str = "%Y-%m-%d";
 /// How far from what is typed a setting may be and still be that number,
 /// as a part of it.
@@ -182,10 +183,12 @@ CREATE TABLE measures (
     smile          REAL,
     grain          REAL,
     leans          REAL,
+    face_parts     TEXT,
     stars          INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (album_id, stem)
 );
 ";
+const FACE_PARTS: &str = "ALTER TABLE measures ADD COLUMN face_parts TEXT;";
 /// The files other software keeps for a photo: the XMP file of one of its
 /// files, such as darktable's `raw/DSCF1234.RAF.xmp`, and the copies of it
 /// that were exported (`darktable_exported/DSCF1234.jpg`), which are told
@@ -831,6 +834,7 @@ impl Library {
                     "BEGIN; {likeness}
                      ALTER TABLE measures ADD COLUMN grain REAL;
                      ALTER TABLE measures ADD COLUMN leans REAL;
+                     {FACE_PARTS}
                      {}
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
                     every_address()
@@ -840,8 +844,14 @@ impl Library {
             // Version 22 kept one address only of a photo on each service.
             22 => conn
                 .execute_batch(&format!(
-                    "BEGIN; {} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
+                    "BEGIN; {FACE_PARTS} {} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;",
                     every_address()
+                ))
+                .map_err(Error::db(&db_path))?,
+            // Version 23 lacked where the eyes and the mouths are.
+            23 => conn
+                .execute_batch(&format!(
+                    "BEGIN; {FACE_PARTS} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
                 .map_err(Error::db(&db_path))?,
             SCHEMA_VERSION => {}
@@ -2675,6 +2685,7 @@ impl Library {
                     measures.face.map(|face| face.smile).into(),
                     measures.grain.into(),
                     measures.leans.into(),
+                    parts_to_text(&measures.face_parts).into(),
                 ]
             })
             .collect();
@@ -2713,7 +2724,8 @@ impl Library {
             (
                 "measures",
                 "stem, sharpness, sharpest_areas, blown, crushed, brightness, contrast,
-                 fingerprint, eyes_sharpness, eyes_open, smile, grain, leans",
+                 fingerprint, eyes_sharpness, eyes_open, smile, grain, leans,
+                 face_parts",
                 measured,
             ),
             ("trashed", "name, size, taken_at, imported_at", trashed),

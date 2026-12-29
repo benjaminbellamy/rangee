@@ -67,6 +67,10 @@ const EYES: [[usize; 6]; 2] = [
     [33, 160, 158, 133, 153, 144],
     [362, 385, 387, 263, 373, 380],
 ];
+/// How far around the middle of an eye it is looked at, in widths of it.
+const AROUND_EYE: f64 = 0.75;
+/// The side of the square shown around a mouth, in widths of it.
+const AROUND_MOUTH: f64 = 1.3;
 /// The corners of the mouth, and the two sides of the face.
 const MOUTH: (usize, usize) = (61, 291);
 const FACE_SIDES: (usize, usize) = (234, 454);
@@ -103,6 +107,75 @@ pub struct FaceMeasures {
     pub eyes_open: f64,
     /// The width of the mouth over the width of the face.
     pub smile: f64,
+}
+
+/// Which part of a face was measured.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Part {
+    Eye,
+    Mouth,
+}
+
+/// The square around an eye or a mouth that counts in what is measured of a
+/// photo.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FacePart {
+    pub part: Part,
+    /// Its centre, from 0 to 1 across and down the upright picture.
+    pub x: f64,
+    pub y: f64,
+    /// Its side, as a part of the longer side of the picture.
+    pub side: f64,
+}
+
+/// The square around what lies between two points, `room` times as long as
+/// they are apart.
+fn part_between(
+    picture: &Pixels,
+    part: Part,
+    (a, b): ((f32, f32), (f32, f32)),
+    room: f64,
+) -> FacePart {
+    let (width, height) = (f64::from(picture.width), f64::from(picture.height));
+    FacePart {
+        part,
+        x: f64::from(a.0 + b.0) / 2.0 / width,
+        y: f64::from(a.1 + b.1) / 2.0 / height,
+        side: distance(a, b) * room / width.max(height),
+    }
+}
+
+/// Such squares as text, one on each line, to be kept.
+pub(crate) fn parts_to_text(parts: &[FacePart]) -> String {
+    let lines = parts.iter().map(|one| {
+        let part = match one.part {
+            Part::Eye => "eye",
+            Part::Mouth => "mouth",
+        };
+        format!("{part} {:.5} {:.5} {:.5}", one.x, one.y, one.side)
+    });
+    lines.collect::<Vec<_>>().join("\n")
+}
+
+/// The squares [`parts_to_text`] wrote; `None` when it did not write this.
+pub(crate) fn parts_from_text(text: &str) -> Option<Vec<FacePart>> {
+    text.lines()
+        .map(|line| {
+            let mut words = line.split(' ');
+            let part = match words.next()? {
+                "eye" => Part::Eye,
+                "mouth" => Part::Mouth,
+                _ => return None,
+            };
+            let mut number = || words.next()?.parse().ok();
+            Some(FacePart {
+                part,
+                x: number()?,
+                y: number()?,
+                side: number()?,
+            })
+        })
+        .collect()
 }
 
 /// What tells a face from those of other people, of length 1.
@@ -160,6 +233,9 @@ pub struct Looked {
     /// What was measured of the main face, the largest one; `None` when
     /// no face is found.
     pub main: Option<FaceMeasures>,
+    /// The eyes that count in it, of the main face and of others, and the
+    /// mouth of the main one.
+    pub parts: Vec<FacePart>,
     /// The faces clear enough to tell whose they are, the largest first.
     pub clear: Vec<ClearFace>,
 }
@@ -308,7 +384,7 @@ fn eye_opening(points: &[(f32, f32)], eye: [usize; 6]) -> f64 {
 fn eye_sharpness(picture: &Pixels, points: &[(f32, f32)], eye: [usize; 6]) -> Option<f64> {
     let (outer, inner) = (points[eye[0]], points[eye[3]]);
     let centre = ((outer.0 + inner.0) / 2.0, (outer.1 + inner.1) / 2.0);
-    let half = (distance(outer, inner) * 0.75) as f32;
+    let half = (distance(outer, inner) * AROUND_EYE) as f32;
     let (width, height) = (picture.width as i64, picture.height as i64);
     // A pixel short of the edges: each one is compared with its neighbours.
     let left = ((centre.0 - half) as i64).max(1);
@@ -418,10 +494,16 @@ impl FaceFinder {
             let Some(points) = self.points_of(picture, face)? else {
                 continue;
             };
-            let sharpness: Vec<f64> = EYES
+            let measured_eyes: Vec<(f64, FacePart)> = EYES
                 .iter()
-                .filter_map(|eye| eye_sharpness(picture, &points, *eye))
+                .filter_map(|eye| {
+                    let ends = (points[eye[0]], points[eye[3]]);
+                    let place = part_between(picture, Part::Eye, ends, 2.0 * AROUND_EYE);
+                    Some((eye_sharpness(picture, &points, *eye)?, place))
+                })
                 .collect();
+            let sharpness: Vec<f64> = measured_eyes.iter().map(|(sharp, _)| *sharp).collect();
+            let eyes = measured_eyes.iter().map(|(_, place)| *place);
             // Eyes out of the picture cannot be measured, nor the face
             // then.
             if sharpness.is_empty() {
@@ -441,6 +523,10 @@ impl FaceFinder {
                         smile: (distance(points[MOUTH.0], points[MOUTH.1]) / face_width)
                             .clamp(0.0, 1.0),
                     });
+                    looked.parts.extend(eyes);
+                    let ends = (points[MOUTH.0], points[MOUTH.1]);
+                    let mouth = part_between(picture, Part::Mouth, ends, AROUND_MOUTH);
+                    looked.parts.push(mouth);
                 }
                 Some(main) => {
                     let sharp = face_width / longer_side >= LEAST_JUDGED_WIDTH
@@ -449,6 +535,7 @@ impl FaceFinder {
                         (clear || sharp) && shown_of_far_side(&points) >= LEAST_JUDGED_TURN;
                     if judged {
                         main.eyes_open = main.eyes_open.min(eyes_open);
+                        looked.parts.extend(eyes);
                     }
                 }
             }
@@ -791,6 +878,34 @@ mod tests {
             "{wide:?} {moved:?}"
         );
         assert!(wide.smile > facing.smile, "{wide:?} {facing:?}");
+    }
+
+    #[test]
+    fn the_eyes_and_the_mouth_measured_are_told_where_they_are() {
+        let finder = FaceFinder::new().unwrap();
+        let looked = finder.look(&portrait("DSCF3822.jpg")).unwrap();
+        let of = |part: Part| -> Vec<FacePart> {
+            let all = looked.parts.iter().copied();
+            all.filter(|one| one.part == part).collect()
+        };
+        let (eyes, mouths) = (of(Part::Eye), of(Part::Mouth));
+        // The nose stands between the eyes, and above the mouth.
+        let nose = &looked.clear[0];
+        assert_eq!((eyes.len(), mouths.len()), (2, 1));
+        assert!(eyes[0].x < nose.x && nose.x < eyes[1].x);
+        assert!(eyes[0].y < nose.y && eyes[1].y < nose.y && nose.y < mouths[0].y);
+        for part in &looked.parts {
+            assert!(part.side > 0.1 * nose.width && part.side < nose.width);
+        }
+
+        let kept = parts_from_text(&parts_to_text(&looked.parts)).unwrap();
+        assert_eq!(kept.len(), 3);
+        for (kept, part) in kept.iter().zip(&looked.parts) {
+            assert_eq!(kept.part, part.part);
+            assert!((kept.x - part.x).abs() < 1e-4 && (kept.side - part.side).abs() < 1e-4);
+        }
+        assert_eq!(parts_from_text(""), Some(Vec::new()));
+        assert_eq!(parts_from_text("nose 1 2 3"), None);
     }
 
     #[test]

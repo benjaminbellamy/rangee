@@ -4,11 +4,14 @@
 #[allow(dead_code)]
 mod common;
 
+use std::cell::RefCell;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::path::Path;
+use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use common::{card, import_card, jpeg_at, picture, target};
 use rangee_core::commons::{
@@ -36,6 +39,8 @@ struct Server {
     /// What it finds wrong with a photo.
     warnings: Option<Value>,
     refuses_captions: bool,
+    /// How many times it still says that photos come too fast.
+    too_fast: usize,
 }
 
 fn holds(body: &[u8], text: &str) -> bool {
@@ -51,7 +56,14 @@ impl Server {
             .collect()
     }
 
-    fn answer(&self, asked: &Asked, key: Option<&str>) -> (u16, Value) {
+    fn answer(&mut self, asked: &Asked, key: Option<&str>) -> (u16, Value) {
+        if self.too_fast > 0 && asked.request == "POST /w/api.php" {
+            self.too_fast -= 1;
+            return (
+                200,
+                json!({ "error": { "code": "ratelimited", "info": "Too fast" } }),
+            );
+        }
         let sent = |text: &str| holds(&asked.body, text);
         let signed = key == Some("Bearer new");
         match asked.request.as_str() {
@@ -173,6 +185,7 @@ fn stand_in() -> (Site, Arc<Mutex<Server>>) {
         accounts: address,
         client: "rangee-here".to_string(),
         port: 0,
+        wait: Duration::from_millis(1),
         identity: "tests of rangee".to_string(),
     };
     (site, server)
@@ -475,4 +488,43 @@ fn a_photo_commons_does_not_take_is_not_recorded() {
         .unwrap();
     assert!(shared.without_data.unwrap().contains("Too long"));
     assert_eq!(recorded(dir.path()).len(), 1);
+}
+
+#[test]
+fn a_photo_sent_too_fast_is_sent_again_after_a_while() {
+    let dir = tempfile::tempdir().unwrap();
+    one_photo(dir.path());
+    let drive = dir.path().join("drive");
+    let (mut site, server) = stand_in();
+    let (mut account, _) = Commons::open(site.clone(), &keys("new", "")).unwrap();
+    let waited = Rc::new(RefCell::new(Vec::new()));
+    let waits = waited.clone();
+    account.tell_waits(move |wait| waits.borrow_mut().push(wait.as_millis()));
+    let stop = AtomicBool::new(false);
+    server.lock().unwrap().too_fast = 2;
+    let shared = share(&drive, &page(None), &account, &stop)
+        .unwrap()
+        .unwrap();
+    assert_eq!(shared.without_data, None);
+    assert_eq!(server.lock().unwrap().bodies("upload").len(), 3);
+    assert_eq!(*waited.borrow(), [1, 2]);
+
+    // It gives up in the end, and says why.
+    server.lock().unwrap().too_fast = usize::MAX;
+    let error = share(&drive, &page(None), &account, &stop).unwrap_err();
+    assert!(error.to_string().contains("Too fast"), "{error}");
+
+    // Stopping does not wait for the next time.
+    site.wait = Duration::from_secs(60);
+    let (account, _) = Commons::open(site, &keys("new", "")).unwrap();
+    let begun = Instant::now();
+    let stopped = std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(Duration::from_millis(300));
+            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        });
+        share(&drive, &page(None), &account, &stop).unwrap()
+    });
+    assert_eq!(stopped, None);
+    assert!(begun.elapsed() < Duration::from_secs(10));
 }

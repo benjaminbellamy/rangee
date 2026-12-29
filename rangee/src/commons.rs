@@ -1,17 +1,18 @@
 //! What is shown of Wikimedia Commons: the account in the settings, and the
-//! window that asks what the page of a photo is to say.
+//! window that asks what the pages of photos are to say.
 
 use std::cell::{Cell, RefCell};
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
 use async_channel::Sender;
-use gettextrs::gettext as tr;
+use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, glib};
 use rangee_core::commons::{
     CAPTION_LETTERS, Found, Licence, NAME, Page, Site, TEST_NAME, Taken, Told, WrongTitle,
-    title_from, wrong_title,
+    file_name, title_from, wrong_title,
 };
 
 use crate::message::{Message, post};
@@ -39,6 +40,7 @@ pub fn site(live: bool) -> Site {
         accounts: "https://meta.wikimedia.org".to_string(),
         client: "07c8e97ad1a597284803198e345dd00b".to_string(),
         port: 47813,
+        wait: Duration::from_secs(15),
         identity: format!(
             "rangee/{} (https://github.com/benjaminbellamy/rangee)",
             env!("CARGO_PKG_VERSION")
@@ -46,10 +48,19 @@ pub fn site(live: bool) -> Site {
     }
 }
 
-fn goes_to(live: bool) -> String {
+fn goes_to(live: bool, photos: usize) -> String {
+    let photos = photos as u32;
     match live {
-        true => tr("This photo goes to Wikimedia Commons."),
-        false => tr("This photo goes to the test site, not to Wikimedia Commons."),
+        true => ngettext(
+            "This photo goes to Wikimedia Commons.",
+            "These photos go to Wikimedia Commons.",
+            photos,
+        ),
+        false => ngettext(
+            "This photo goes to the test site, not to Wikimedia Commons.",
+            "These photos go to the test site, not to Wikimedia Commons.",
+            photos,
+        ),
     }
 }
 
@@ -168,13 +179,21 @@ pub fn licence_list(chosen: Licence, sender: &Sender<Message>) -> gtk::DropDown 
     list
 }
 
-/// What the window proposes.
+/// What is known of a photo for its page: what its files say, and who was
+/// named on it.
+pub struct Known {
+    pub folder: String,
+    pub stem: String,
+    pub taken: Taken,
+    pub people: Vec<String>,
+}
+
+/// What the window proposes for a photo.
 pub struct Proposal {
     /// What was typed the last time the window was open for this photo.
     pub draft: Option<Page>,
     pub folder: String,
     pub stem: String,
-    pub picture: Option<gdk::Texture>,
     pub taken: Taken,
     /// What is said of the photo, or the name of its album.
     pub caption: String,
@@ -227,18 +246,148 @@ impl Proposal {
 }
 
 /// What is known of whether a title is free.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum Title {
+    /// It was just typed, and is to be asked.
+    Typed,
     /// Commons has not answered.
     Asked,
     Free,
     Used,
-    /// Commons could not say: it will when the photo is sent.
-    Unknown,
+    /// Commons could not say, and why: it will when the photo is sent.
+    Unknown(String),
+}
+
+/// A photo of the window.
+#[derive(Clone)]
+struct Photo {
+    page: Page,
+    /// The page as it was proposed: nothing is kept of a photo left so.
+    proposed: Page,
+    title: Title,
+    /// Where it was taken, whether or not that is to be shown.
+    position: Option<(f64, f64)>,
+    people: Vec<String>,
+    already: Option<String>,
+}
+
+/// What can be made the same for all photos, a tab each.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Part {
+    Title,
+    Texts,
+    Subjects,
+    Categories,
+    Licence,
+    /// Whether the place is shown: when and where stay those of each photo.
+    Place,
+}
+
+/// A title without the number [`number_titles`] gave it.
+fn unnumbered(title: &str) -> &str {
+    title
+        .strip_suffix(')')
+        .and_then(|title| title.rsplit_once(" ("))
+        .filter(|(_, number)| {
+            !number.is_empty() && number.chars().all(|sign| sign.is_ascii_digit())
+        })
+        .map_or(title, |(title, _)| title)
+}
+
+/// Gives a number to the titles that several photos have, for no two files
+/// have one name on Commons. Those that were typed stay as they are.
+fn number_titles(titles: &mut [(String, bool)]) {
+    let mut times: HashMap<String, usize> = HashMap::new();
+    for (title, _) in titles.iter() {
+        *times.entry(file_name(title)).or_default() += 1;
+    }
+    let mut taken: HashSet<String> = titles
+        .iter()
+        .filter(|(title, typed)| *typed || times[&file_name(title)] == 1)
+        .map(|(title, _)| file_name(title))
+        .collect();
+    let mut numbers: HashMap<String, usize> = HashMap::new();
+    for (title, typed) in titles.iter_mut() {
+        let name = file_name(title);
+        if *typed || times[&name] == 1 {
+            continue;
+        }
+        let number = numbers.entry(name).or_default();
+        *title = loop {
+            *number += 1;
+            let numbered = format!("{title} ({number})");
+            if taken.insert(file_name(&numbered)) {
+                break numbered;
+            }
+        };
+    }
+}
+
+/// Gives all photos what the page of the one at `from` says of this.
+fn same_for_all(photos: &mut [Photo], from: usize, part: Part) {
+    let model = photos[from].page.clone();
+    if part == Part::Title {
+        let mut titles = vec![(unnumbered(&model.title).to_string(), false); photos.len()];
+        number_titles(&mut titles);
+        for (photo, (title, _)) in photos.iter_mut().zip(titles) {
+            if photo.page.title != title {
+                photo.page.title = title;
+                photo.title = Title::Typed;
+            }
+        }
+        return;
+    }
+    for photo in photos {
+        let page = &mut photo.page;
+        match part {
+            Part::Title => {}
+            Part::Texts => page.texts = model.texts.clone(),
+            Part::Subjects => page.subjects = model.subjects.clone(),
+            Part::Categories => page.categories = model.categories.clone(),
+            Part::Licence => {
+                page.licence = model.licence;
+                page.author = model.author.clone();
+            }
+            Part::Place => page.position = photo.position.filter(|_| model.position.is_some()),
+        }
+    }
+}
+
+/// Whether [`same_for_all`] would change a photo.
+fn differs(photos: &[Photo], from: usize, part: Part) -> bool {
+    let mut after = photos.to_vec();
+    same_for_all(&mut after, from, part);
+    after
+        .iter()
+        .zip(photos)
+        .any(|(after, before)| after.page != before.page)
+}
+
+/// Why the photos cannot go yet, that of the one shown at `at` first.
+fn holds_back(photos: &[Photo], at: usize) -> Option<String> {
+    if let Some(why) = missing(&photos[at].page, &photos[at].title) {
+        return Some(why);
+    }
+    let mut names: HashMap<String, usize> = HashMap::new();
+    for photo in photos {
+        *names.entry(file_name(&photo.page.title)).or_default() += 1;
+    }
+    let twice = |photo: &Photo| names[&file_name(&photo.page.title)] > 1;
+    if twice(&photos[at]) {
+        return Some(tr("Another of these photos has this title."));
+    }
+    photos.iter().enumerate().find_map(|(at, photo)| {
+        let why = missing(&photo.page, &photo.title)
+            .or_else(|| twice(photo).then(|| tr("Another of these photos has this title.")))?;
+        Some(format!(
+            "{}: {why}",
+            tr("Photo {}").replace("{}", &(at + 1).to_string())
+        ))
+    })
 }
 
 /// Why a page cannot go yet, in the words of the window.
-fn missing(page: &Page, title: Title) -> Option<String> {
+fn missing(page: &Page, title: &Title) -> Option<String> {
     match wrong_title(&page.title) {
         Some(WrongTitle::Empty) => return Some(tr("Write a title.")),
         Some(WrongTitle::TooLong) => return Some(tr("The title is too long.")),
@@ -249,7 +398,7 @@ fn missing(page: &Page, title: Title) -> Option<String> {
         }
         None => {}
     }
-    if title == Title::Used {
+    if *title == Title::Used {
         return Some(tr(
             "Commons already has a file of this title: choose another one.",
         ));
@@ -371,20 +520,19 @@ pub enum Sought {
 struct Picker {
     root: gtk::Box,
     search: gtk::SearchEntry,
+    named: adw::WrapBox,
     results: gtk::ListBox,
     found: RefCell<Vec<Found>>,
     note: gtk::Label,
     chips: adw::WrapBox,
     chosen: RefCell<Vec<Found>>,
+    sender: Sender<Message>,
+    /// Called when something was chosen or taken out.
+    changed: RefCell<Option<Box<dyn Fn()>>>,
 }
 
 impl Picker {
-    fn new(
-        sought: Sought,
-        chosen: &[Found],
-        people: &[String],
-        sender: &Sender<Message>,
-    ) -> Rc<Picker> {
+    fn new(sought: Sought, sender: &Sender<Message>) -> Rc<Picker> {
         let search = gtk::SearchEntry::new();
         search.set_search_delay(TYPED.as_millis() as u32);
         let (placeholder, tooltip) = match sought {
@@ -409,22 +557,11 @@ impl Picker {
         let root = column(6);
         root.append(&chips);
         root.append(&search);
-        if !people.is_empty() {
-            let named = adw::WrapBox::new();
-            named.set_child_spacing(6);
-            named.set_line_spacing(6);
-            named.append(&label(&tr("Named on this photo:"), "dim-label"));
-            for name in people {
-                let button = gtk::Button::with_label(name);
-                button.set_tooltip_text(Some(&tr("Search for this name in Wikidata")));
-                let search = search.clone();
-                button.connect_clicked(move |button| {
-                    search.set_text(&button.label().unwrap_or_default());
-                });
-                named.append(&button);
-            }
-            root.append(&named);
-        }
+        let named = adw::WrapBox::new();
+        named.set_child_spacing(6);
+        named.set_line_spacing(6);
+        named.set_visible(false);
+        root.append(&named);
         let note = label("", "dim-label");
         note.set_visible(false);
         root.append(&note);
@@ -432,15 +569,16 @@ impl Picker {
         let picker = Rc::new(Picker {
             root,
             search,
+            named,
             results,
             found: RefCell::new(Vec::new()),
             note,
             chips,
-            chosen: RefCell::new(chosen.to_vec()),
+            chosen: RefCell::new(Vec::new()),
+            sender: sender.clone(),
+            changed: RefCell::new(None),
         });
-        picker.show_chosen();
         let typed = Rc::downgrade(&picker);
-        let sender = sender.clone();
         picker.search.connect_search_changed(move |search| {
             let Some(picker) = typed.upgrade() else {
                 return;
@@ -452,7 +590,7 @@ impl Picker {
                 return;
             }
             picker.say(&tr("Searching…"));
-            post(&sender, Message::SearchCommons(sought, text));
+            post(&picker.sender, Message::SearchCommons(sought, text));
         });
         let entered = Rc::downgrade(&picker);
         picker.search.connect_activate(move |_| {
@@ -467,6 +605,30 @@ impl Picker {
             }
         });
         picker
+    }
+
+    /// Shows what is chosen for a photo, and who is named on it.
+    fn fill(self: &Rc<Self>, chosen: &[Found], people: &[String]) {
+        self.search.set_text("");
+        self.show(&[]);
+        self.say("");
+        self.chosen.replace(chosen.to_vec());
+        self.show_chosen();
+        while let Some(shown) = self.named.first_child() {
+            self.named.remove(&shown);
+        }
+        self.named.set_visible(!people.is_empty());
+        self.named
+            .append(&label(&tr("Named on this photo:"), "dim-label"));
+        for name in people {
+            let button = gtk::Button::with_label(name);
+            button.set_tooltip_text(Some(&tr("Search for this name in Wikidata")));
+            let search = self.search.clone();
+            button.connect_clicked(move |button| {
+                search.set_text(&button.label().unwrap_or_default());
+            });
+            self.named.append(&button);
+        }
     }
 
     fn say(&self, said: &str) {
@@ -497,8 +659,15 @@ impl Picker {
             self.chosen.borrow_mut().push(found);
         }
         self.show_chosen();
+        self.tell_changed();
         self.search.set_text("");
         self.search.grab_focus();
+    }
+
+    fn tell_changed(&self) {
+        if let Some(changed) = &*self.changed.borrow() {
+            changed();
+        }
     }
 
     /// Shows what is chosen, each with a button that takes it out.
@@ -525,6 +694,7 @@ impl Picker {
                 if let Some(picker) = pressed.upgrade() {
                     picker.chosen.borrow_mut().retain(|one| one.id != id);
                     picker.show_chosen();
+                    picker.tell_changed();
                 }
             });
             self.chips.append(&chip);
@@ -532,14 +702,28 @@ impl Picker {
     }
 }
 
-/// The window that asks what the page of a photo is to say.
+/// Finds the small picture of a photo, by its folder and its name.
+type PictureOf = Box<dyn Fn(&str, &str) -> Option<gdk::Texture>>;
+
+/// The window that asks what the pages of photos are to say, one photo at a
+/// time.
 pub struct PageWindow {
     dialog: adw::Dialog,
-    folder: String,
-    stem: String,
+    photos: RefCell<Vec<Photo>>,
+    /// Which one is shown.
+    at: Cell<usize>,
+    /// While the fields are given what a page says: nobody typed it.
+    filling: Cell<bool>,
+    picture_of: PictureOf,
+    picture: adw::Bin,
+    counted: gtk::Label,
+    previous: gtk::Button,
+    next: gtk::Button,
+    already: gtk::Label,
+    /// The buttons that make a tab the same for all photos.
+    same: Vec<(Part, gtk::Button)>,
     title: gtk::Entry,
     title_note: gtk::Label,
-    title_known: Cell<Title>,
     asking: RefCell<Option<glib::SourceId>>,
     blocks: gtk::Box,
     add: gtk::Button,
@@ -550,7 +734,7 @@ pub struct PageWindow {
     author: gtk::Entry,
     taken: gtk::Entry,
     place: gtk::CheckButton,
-    position: Option<(f64, f64)>,
+    place_note: gtk::Label,
     live: bool,
     note: gtk::Label,
     share: gtk::Button,
@@ -579,6 +763,60 @@ impl Fields {
             self.0.append(&label(note, "dim-label"));
         }
     }
+
+    /// The button that makes this tab the same for all photos.
+    fn same(&self, part: Part, tooltip: &str) -> (Part, gtk::Button) {
+        let button = gtk::Button::with_label(&tr("Same for all photos"));
+        button.set_tooltip_text(Some(tooltip));
+        button.set_halign(gtk::Align::Start);
+        button.set_margin_top(12);
+        self.0.append(&button);
+        (part, button)
+    }
+}
+
+/// The pages of these photos as the window first shows them.
+fn proposed(proposals: Vec<Proposal>) -> Vec<Photo> {
+    let mut titles: Vec<(String, bool)> = proposals
+        .iter()
+        .map(|proposal| (proposal.page().title, proposal.draft.is_some()))
+        .collect();
+    number_titles(&mut titles);
+    proposals
+        .into_iter()
+        .zip(titles)
+        .map(|(proposal, (title, _))| {
+            let page = Page {
+                title,
+                ..proposal.page()
+            };
+            Photo {
+                proposed: page.clone(),
+                page,
+                title: Title::Typed,
+                position: proposal.taken.position,
+                people: proposal.people,
+                already: proposal.already,
+            }
+        })
+        .collect()
+}
+
+/// A photo as the window shows it. Its size is asked for: a page too high
+/// for the window would make it as small as can be.
+fn small(picture: &gdk::Texture) -> adw::Clamp {
+    let scale = (f64::from(PICTURE_WIDTH) / f64::from(picture.width()))
+        .min(f64::from(PICTURE_HEIGHT) / f64::from(picture.height()));
+    let shown_as = |pixels: i32| (f64::from(pixels) * scale).round() as i32;
+    let (width, height) = (shown_as(picture.width()), shown_as(picture.height()));
+    let shown = gtk::Picture::for_paintable(picture);
+    shown.set_can_shrink(true);
+    shown.set_size_request(width, height);
+    let small = adw::Clamp::new();
+    small.set_maximum_size(width);
+    small.set_valign(gtk::Align::Center);
+    small.set_child(Some(&shown));
+    small
 }
 
 fn entry(text: &str, tooltip: &str) -> gtk::Entry {
@@ -592,9 +830,11 @@ impl PageWindow {
     pub fn open(
         parent: &impl IsA<gtk::Widget>,
         sender: &Sender<Message>,
-        proposal: &Proposal,
+        proposals: Vec<Proposal>,
+        picture_of: PictureOf,
     ) -> Rc<PageWindow> {
-        let page = proposal.page();
+        let (live, account) = (proposals[0].live, proposals[0].account.clone());
+        let photos = proposed(proposals);
         let tabs = gtk::Stack::new();
         tabs.set_vhomogeneous(true);
         let tab_bar = gtk::StackSwitcher::new();
@@ -602,7 +842,7 @@ impl PageWindow {
         tab_bar.set_halign(gtk::Align::Center);
 
         let fields = Fields::new(&tabs, "title", &tr("Title"));
-        let title = entry(&page.title, &tr("The title of the photo on Commons"));
+        let title = entry("", &tr("The title of the photo on Commons"));
         fields.put(
             &tr("Title"),
             &title,
@@ -612,6 +852,10 @@ impl PageWindow {
         );
         let title_note = label("", "caption");
         fields.0.append(&title_note);
+        let mut same = vec![fields.same(
+            Part::Title,
+            &tr("Give this title to all the photos, each with a number"),
+        )];
 
         let fields = Fields::new(&tabs, "description", &tr("Description"));
         let blocks = column(18);
@@ -623,13 +867,17 @@ impl PageWindow {
             "Write the caption and the description in one more language",
         )));
         fields.0.append(&add);
+        same.push(fields.same(
+            Part::Texts,
+            &tr("Give these captions and descriptions to all the photos"),
+        ));
 
-        let subjects = Picker::new(Sought::Subjects, &page.subjects, &proposal.people, sender);
+        let subjects = Picker::new(Sought::Subjects, sender);
         let fields = Fields::new(&tabs, "subjects", &tr("Subjects"));
         fields.put(
             &tr("Who or what is on the photo"),
             &subjects.root,
-            &match proposal.live {
+            &match live {
                 true => tr(
                     "Searched for in Wikidata, that gets the words you type. Choose the right one: many people and places share a name.",
                 ),
@@ -638,7 +886,8 @@ impl PageWindow {
                 ),
             },
         );
-        let categories = Picker::new(Sought::Categories, &page.categories, &[], sender);
+        same.push(fields.same(Part::Subjects, &tr("Give these subjects to all the photos")));
+        let categories = Picker::new(Sought::Categories, sender);
         let fields = Fields::new(&tabs, "categories", &tr("Categories"));
         fields.put(
             &tr("Categories of Commons"),
@@ -647,6 +896,10 @@ impl PageWindow {
                 "People find photos on Commons by their categories. Most are in English; choose the most exact ones.",
             ),
         );
+        same.push(fields.same(
+            Part::Categories,
+            &tr("Give these categories to all the photos"),
+        ));
 
         let fields = Fields::new(&tabs, "licence", &tr("Licence"));
         let choices = column(8);
@@ -660,29 +913,27 @@ impl PageWindow {
             choices.append(&choice);
             choice
         });
-        for (choice, licence) in licences.iter().zip(Licence::ALL) {
-            if choice != &licences[0] {
-                choice.set_group(Some(&licences[0]));
-            }
-            choice.set_active(licence == page.licence);
+        for choice in &licences[1..] {
+            choice.set_group(Some(&licences[0]));
         }
         fields.put(&tr("What others may do with the photo"), &choices, "");
-        let author = entry(
-            &page.author,
-            &tr("The name shown as the author of the photo"),
-        );
+        let author = entry("", &tr("The name shown as the author of the photo"));
         fields.put(
             &tr("Author"),
             &author,
             &tr(
                 "Only share photos you took yourself. The name links to your account, {}, that everyone sees.",
             )
-            .replace("{}", &proposal.account),
+            .replace("{}", &account),
         );
+        same.push(fields.same(
+            Part::Licence,
+            &tr("Give this licence and this author to all the photos"),
+        ));
 
         let fields = Fields::new(&tabs, "date", &tr("Date and place"));
         let taken = entry(
-            &page.taken,
+            "",
             &tr("When the photo was taken: year, month, day, then the time if it is known"),
         );
         taken.set_placeholder_text(Some("2026-12-28"));
@@ -695,23 +946,21 @@ impl PageWindow {
         place.set_tooltip_text(Some(&tr(
             "Whether the page and the file say where the photo was taken",
         )));
-        place.set_active(page.position.is_some());
-        place.set_sensitive(proposal.taken.position.is_some());
-        fields.put(
-            &tr("Place"),
-            &place,
-            &match proposal.taken.position {
-                Some((latitude, longitude)) => tr(
-                    "{}: everyone can see it. When the box is not ticked, the place is also taken out of the file.",
-                )
-                .replace("{}", &format!("{latitude:.5}, {longitude:.5}")),
-                None => tr("This photo does not say where it was taken."),
-            },
-        );
+        fields.put(&tr("Place"), &place, "");
+        let place_note = label("", "dim-label");
+        fields.0.append(&place_note);
+        same.push(fields.same(
+            Part::Place,
+            &tr("Show or hide the place of all the photos, as for this one. Each photo keeps its own date and its own place."),
+        ));
 
         let share = gtk::Button::with_label(&tr("Share…"));
         share.add_css_class("suggested-action");
-        share.set_tooltip_text(Some(&tr("Share the photo, after a last question")));
+        share.set_tooltip_text(Some(&ngettext(
+            "Share the photo, after a last question",
+            "Share the photos, after a last question",
+            photos.len() as u32,
+        )));
         let cancel = gtk::Button::with_label(&tr("Cancel"));
         cancel.set_tooltip_text(Some(&tr(
             "Close this window; what you typed is kept until rangée is closed",
@@ -728,31 +977,29 @@ impl PageWindow {
         content.set_margin_end(24);
         content.set_margin_bottom(18);
         let top = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        if let Some(picture) = &proposal.picture {
-            let shown = gtk::Picture::for_paintable(picture);
-            // Its size is asked for: a page too high for the window would make
-            // it as small as can be.
-            let scale = (f64::from(PICTURE_WIDTH) / f64::from(picture.width()))
-                .min(f64::from(PICTURE_HEIGHT) / f64::from(picture.height()));
-            let shown_as = |pixels: i32| (f64::from(pixels) * scale).round() as i32;
-            let (width, height) = (shown_as(picture.width()), shown_as(picture.height()));
-            shown.set_can_shrink(true);
-            shown.set_size_request(width, height);
-            let small = adw::Clamp::new();
-            small.set_maximum_size(width);
-            small.set_valign(gtk::Align::Center);
-            small.set_child(Some(&shown));
-            top.append(&small);
-        }
+        let picture = adw::Bin::new();
+        top.append(&picture);
         let says = column(6);
         says.set_valign(gtk::Align::Center);
-        says.append(&label(&goes_to(proposal.live), "heading"));
-        if let Some(day) = &proposal.already {
-            says.append(&label(
-                &tr("You shared this photo there on {} already.").replace("{}", day),
-                "dim-label",
-            ));
-        }
+        says.append(&label(&goes_to(live, photos.len()), "heading"));
+        let [previous, next] = [
+            ("go-previous-symbolic", tr("Previous photo (Page Up)")),
+            ("go-next-symbolic", tr("Next photo (Page Down)")),
+        ]
+        .map(|(icon, tooltip)| {
+            let button = gtk::Button::from_icon_name(icon);
+            button.set_tooltip_text(Some(&tooltip));
+            button
+        });
+        let counted = label("", "body");
+        let turn = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        turn.append(&previous);
+        turn.append(&counted);
+        turn.append(&next);
+        turn.set_visible(photos.len() > 1);
+        says.append(&turn);
+        let already = label("", "dim-label");
+        says.append(&already);
         top.append(&says);
         content.append(&top);
         content.append(&tab_bar);
@@ -778,11 +1025,18 @@ impl PageWindow {
 
         let window = Rc::new(PageWindow {
             dialog,
-            folder: page.folder,
-            stem: page.stem,
+            photos: RefCell::new(photos),
+            at: Cell::new(0),
+            filling: Cell::new(false),
+            picture_of,
+            picture,
+            counted,
+            previous,
+            next,
+            already,
+            same,
             title,
             title_note,
-            title_known: Cell::new(Title::Asked),
             asking: RefCell::new(None),
             blocks,
             add,
@@ -793,18 +1047,15 @@ impl PageWindow {
             author,
             taken,
             place,
-            position: proposal.taken.position,
-            live: proposal.live,
+            place_note,
+            live,
             note,
             share,
             sender: sender.clone(),
         });
         window.connect(&cancel);
-        for told in &page.texts {
-            window.add_text(told);
-        }
-        window.ask_title(Duration::ZERO);
-        window.tell();
+        window.fill();
+        window.ask_titles(Duration::ZERO);
         window.dialog.present(Some(parent));
         window
     }
@@ -812,11 +1063,74 @@ impl PageWindow {
     fn connect(self: &Rc<Self>, cancel: &gtk::Button) {
         let typed = Rc::downgrade(self);
         self.title.connect_changed(move |_| {
-            if let Some(window) = typed.upgrade() {
-                window.ask_title(TYPED);
+            if let Some(window) = typed.upgrade().filter(|window| !window.filling.get()) {
+                window.photos.borrow_mut()[window.at.get()].title = Title::Typed;
+                window.ask_titles(TYPED);
                 window.tell();
             }
         });
+        for (part, button) in &self.same {
+            let pressed = Rc::downgrade(self);
+            let part = *part;
+            button.connect_clicked(move |_| {
+                if let Some(window) = pressed.upgrade() {
+                    window.keep();
+                    same_for_all(&mut window.photos.borrow_mut(), window.at.get(), part);
+                    window.fill();
+                    window.keep_focus();
+                    window.ask_titles(Duration::ZERO);
+                }
+            });
+        }
+        // What is not looked at when it is typed makes tabs differ too.
+        for field in [&self.author, &self.taken] {
+            let typed = Rc::downgrade(self);
+            field.connect_changed(move |_| {
+                if let Some(window) = typed.upgrade() {
+                    window.tell();
+                }
+            });
+        }
+        for choice in self.licences.iter().chain([&self.place]) {
+            let ticked = Rc::downgrade(self);
+            choice.connect_toggled(move |_| {
+                if let Some(window) = ticked.upgrade() {
+                    window.tell();
+                }
+            });
+        }
+        for picker in [&self.subjects, &self.categories] {
+            let chosen = Rc::downgrade(self);
+            picker.changed.replace(Some(Box::new(move || {
+                if let Some(window) = chosen.upgrade() {
+                    window.tell();
+                }
+            })));
+        }
+        for (button, by) in [(&self.previous, -1), (&self.next, 1)] {
+            let pressed = Rc::downgrade(self);
+            button.connect_clicked(move |_| {
+                if let Some(window) = pressed.upgrade() {
+                    window.turn(by);
+                }
+            });
+        }
+        let keys = gtk::EventControllerKey::new();
+        // Before the fields: the long text would turn its own pages.
+        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let pressed = Rc::downgrade(self);
+        keys.connect_key_pressed(move |_, key, _, _| {
+            let by = match key {
+                gdk::Key::Page_Up | gdk::Key::KP_Page_Up => -1,
+                gdk::Key::Page_Down | gdk::Key::KP_Page_Down => 1,
+                _ => return glib::Propagation::Proceed,
+            };
+            if let Some(window) = pressed.upgrade() {
+                window.turn(by);
+            }
+            glib::Propagation::Stop
+        });
+        self.dialog.add_controller(keys);
         let pressed = Rc::downgrade(self);
         self.add.connect_clicked(move |_| {
             if let Some(window) = pressed.upgrade() {
@@ -856,25 +1170,57 @@ impl PageWindow {
                 if let Some(asking) = window.asking.take() {
                     asking.remove();
                 }
+                window.keep();
+                let photos = window.photos.borrow();
+                let changed = photos.iter().filter(|photo| photo.page != photo.proposed);
                 post(
                     &window.sender,
-                    Message::CommonsClosed(Box::new(window.page())),
+                    Message::CommonsClosed(changed.map(|photo| photo.page.clone()).collect()),
                 );
             }
         });
     }
 
-    /// The page as the fields say it.
-    fn page(&self) -> Page {
+    /// Goes to the photo before or after.
+    fn turn(self: &Rc<Self>, by: isize) {
+        let to = self.at.get().checked_add_signed(by);
+        let Some(to) = to.filter(|to| *to < self.photos.borrow().len()) else {
+            return;
+        };
+        self.keep();
+        self.at.set(to);
+        self.fill();
+        self.keep_focus();
+    }
+
+    /// A button that greys out, or a text built again, loses the focus, and
+    /// the window its keys.
+    fn keep_focus(&self) {
+        let focus = self.dialog.root().and_then(|root| root.focus());
+        if focus.is_some_and(|focus| focus.is_sensitive()) {
+            return;
+        }
+        match self.next.is_sensitive() {
+            true => self.next.grab_focus(),
+            false => self.previous.grab_focus(),
+        };
+    }
+
+    /// Keeps what the fields say as the page of the photo shown.
+    fn keep(&self) {
+        if self.filling.get() {
+            return;
+        }
         let text = |entry: &gtk::Entry| entry.text().trim().to_string();
         let licence = self
             .licences
             .iter()
             .position(gtk::CheckButton::is_active)
             .map_or(Licence::default(), |at| Licence::ALL[at]);
-        Page {
-            folder: self.folder.clone(),
-            stem: self.stem.clone(),
+        let photo = &mut self.photos.borrow_mut()[self.at.get()];
+        photo.page = Page {
+            folder: photo.page.folder.clone(),
+            stem: photo.page.stem.clone(),
             title: text(&self.title),
             texts: self.texts.borrow().iter().map(|text| text.told()).collect(),
             subjects: self.subjects.chosen.borrow().clone(),
@@ -882,17 +1228,64 @@ impl PageWindow {
             taken: text(&self.taken),
             author: text(&self.author),
             licence,
-            position: self.position.filter(|_| self.place.is_active()),
-        }
+            position: photo.position.filter(|_| self.place.is_active()),
+        };
     }
 
-    /// Has Commons asked whether the title is free, once nothing was typed
-    /// for that long.
-    fn ask_title(self: &Rc<Self>, after: Duration) {
+    /// Gives the fields what the page of the photo to show says.
+    fn fill(self: &Rc<Self>) {
+        self.filling.set(true);
+        let at = self.at.get();
+        let photo = self.photos.borrow()[at].clone();
+        let count = self.photos.borrow().len();
+        let page = &photo.page;
+        let picture = (self.picture_of)(&page.folder, &page.stem);
+        self.picture.set_child(picture.as_ref().map(small).as_ref());
+        self.counted.set_text(
+            &tr("Photo {} of {count}")
+                .replace("{}", &(at + 1).to_string())
+                .replace("{count}", &count.to_string()),
+        );
+        self.previous.set_sensitive(at > 0);
+        self.next.set_sensitive(at + 1 < count);
+        self.already.set_visible(photo.already.is_some());
+        self.already.set_text(
+            &tr("You shared this photo there on {} already.")
+                .replace("{}", photo.already.as_deref().unwrap_or_default()),
+        );
+        self.title.set_text(&page.title);
+        for text in self.texts.take() {
+            self.blocks.remove(&text.root);
+        }
+        for told in &page.texts {
+            self.add_text(told);
+        }
+        self.subjects.fill(&page.subjects, &photo.people);
+        self.categories.fill(&page.categories, &[]);
+        for (choice, licence) in self.licences.iter().zip(Licence::ALL) {
+            choice.set_active(licence == page.licence);
+        }
+        self.author.set_text(&page.author);
+        self.taken.set_text(&page.taken);
+        self.place.set_active(page.position.is_some());
+        self.place.set_sensitive(photo.position.is_some());
+        self.place_note.set_text(&match photo.position {
+            Some((latitude, longitude)) => tr(
+                "{}: everyone can see it. When the box is not ticked, the place is also taken out of the file.",
+            )
+            .replace("{}", &format!("{latitude:.5}, {longitude:.5}")),
+            None => tr("This photo does not say where it was taken."),
+        });
+        self.filling.set(false);
+        self.tell();
+    }
+
+    /// Has Commons asked whether the titles just typed are free, once
+    /// nothing was typed for that long.
+    fn ask_titles(self: &Rc<Self>, after: Duration) {
         if let Some(asking) = self.asking.take() {
             asking.remove();
         }
-        self.title_known.set(Title::Asked);
         let window = Rc::downgrade(self);
         self.asking
             .replace(Some(glib::timeout_add_local_once(after, move || {
@@ -900,27 +1293,33 @@ impl PageWindow {
                     return;
                 };
                 window.asking.replace(None);
-                let title = window.page().title;
-                if wrong_title(&title).is_none() {
-                    post(&window.sender, Message::CheckCommonsTitle(title));
+                window.keep();
+                let mut titles = Vec::new();
+                for photo in window.photos.borrow_mut().iter_mut() {
+                    if photo.title == Title::Typed && wrong_title(&photo.page.title).is_none() {
+                        photo.title = Title::Asked;
+                        titles.push(photo.page.title.clone());
+                    }
+                }
+                if !titles.is_empty() {
+                    post(&window.sender, Message::CheckCommonsTitles(titles));
                 }
             })));
     }
 
     /// What Commons says of a title; it may have been changed since.
     pub fn show_title(&self, title: &str, free: &Result<bool, String>) {
-        if self.page().title != title {
-            return;
+        self.keep();
+        for photo in self.photos.borrow_mut().iter_mut() {
+            if photo.page.title == title {
+                photo.title = match free {
+                    Ok(true) => Title::Free,
+                    Ok(false) => Title::Used,
+                    Err(error) => Title::Unknown(error.clone()),
+                };
+            }
         }
-        self.title_known.set(match free {
-            Ok(true) => Title::Free,
-            Ok(false) => Title::Used,
-            Err(_) => Title::Unknown,
-        });
         self.tell();
-        if let Err(error) = free {
-            self.title_note.set_text(error);
-        }
     }
 
     /// The first language no text is in yet.
@@ -998,31 +1397,66 @@ impl PageWindow {
     }
 
     fn tell(&self) {
-        let page = self.page();
-        let known = self.title_known.get();
-        self.title_note.set_text(&match known {
-            _ if wrong_title(&page.title).is_some() => String::new(),
-            Title::Asked => tr("Asking Commons whether this title is free…"),
+        if self.filling.get() {
+            return;
+        }
+        self.keep();
+        let photos = self.photos.borrow();
+        let at = self.at.get();
+        let shown = &photos[at];
+        self.title_note.set_text(&match &shown.title {
+            _ if wrong_title(&shown.page.title).is_some() => String::new(),
+            Title::Typed | Title::Asked => tr("Asking Commons whether this title is free…"),
             Title::Free => tr("Nobody uses this title yet."),
-            Title::Used | Title::Unknown => String::new(),
+            Title::Used => String::new(),
+            Title::Unknown(error) => error.clone(),
         });
-        let why = missing(&page, known);
-        self.note.set_text(why.as_deref().unwrap_or_default());
-        self.share
-            .set_sensitive(why.is_none() && known != Title::Asked);
+        for (part, button) in &self.same {
+            button.set_visible(photos.len() > 1);
+            // The place of a photo that says none is no example to follow.
+            let example = *part != Part::Place || shown.position.is_some();
+            button.set_sensitive(example && differs(&photos, at, *part));
+        }
+        let why = holds_back(&photos, at);
+        let asked = photos
+            .iter()
+            .filter(|photo| matches!(photo.title, Title::Typed | Title::Asked))
+            .count();
+        self.share.set_sensitive(why.is_none() && asked == 0);
+        let (said, class) = match why {
+            Some(why) => (why, "error"),
+            None if asked > 0 && photos.len() > 1 => (
+                tr("Asking Commons whether the titles are free: {} left")
+                    .replace("{}", &asked.to_string()),
+                "dim-label",
+            ),
+            None => (String::new(), "dim-label"),
+        };
+        self.note.set_text(&said);
+        self.note.set_css_classes(&[class]);
     }
 
     /// The last question: what is shared there cannot be taken back.
     fn ask_last(self: &Rc<Self>) {
+        let count = self.photos.borrow().len();
         let question = adw::AlertDialog::new(
-            Some(&tr("Share this photo with everyone?")),
+            Some(
+                &ngettext(
+                    "Share this photo with everyone?",
+                    "Share these {} photos with everyone?",
+                    count as u32,
+                )
+                .replace("{}", &count.to_string()),
+            ),
             Some(&format!(
                 "{}\n\n{}\n\n{}",
-                tr(
+                ngettext(
                     "Everyone can see and reuse the photo. You cannot delete it yourself: only the administrators of Commons can.",
+                    "Everyone can see and reuse the photos. You cannot delete them yourself: only the administrators of Commons can.",
+                    count as u32,
                 ),
                 tr("People you can recognise, taken in a private place, must have agreed."),
-                goes_to(self.live),
+                goes_to(self.live, count),
             )),
         );
         question.add_response("cancel", &tr("Cancel"));
@@ -1033,10 +1467,11 @@ impl PageWindow {
         let window = Rc::downgrade(self);
         question.connect_response(Some("share"), move |_, _| {
             if let Some(window) = window.upgrade() {
-                post(
-                    &window.sender,
-                    Message::ShareOnCommons(Box::new(window.page())),
-                );
+                window.keep();
+                let photos = window.photos.borrow();
+                let pages = photos.iter().map(|photo| photo.page.clone()).collect();
+                post(&window.sender, Message::ShareOnCommons(pages));
+                drop(photos);
                 window.dialog.close();
             }
         });
@@ -1053,7 +1488,6 @@ mod tests {
             draft: None,
             folder: "2026/2026-08 Lake".to_string(),
             stem: "DSCF1".to_string(),
-            picture: None,
             taken: Taken {
                 at: chrono::NaiveDate::from_ymd_opt(2026, 8, 12)
                     .unwrap()
@@ -1103,25 +1537,109 @@ mod tests {
     #[test]
     fn what_a_page_misses_is_told() {
         let mut page = proposal().page();
-        assert_eq!(missing(&page, Title::Free), None);
-        assert_eq!(missing(&page, Title::Unknown), None);
-        assert!(missing(&page, Title::Used).is_some());
+        assert_eq!(missing(&page, &Title::Free), None);
+        assert_eq!(missing(&page, &Title::Unknown(String::new())), None);
+        assert!(missing(&page, &Title::Used).is_some());
         page.texts[0].caption = "x".repeat(CAPTION_LETTERS);
-        assert_eq!(missing(&page, Title::Free), None);
+        assert_eq!(missing(&page, &Title::Free), None);
         page.texts[0].caption.push('x');
-        assert!(missing(&page, Title::Free).unwrap().contains("250"));
+        assert!(missing(&page, &Title::Free).unwrap().contains("250"));
         page.texts[0].caption = " ".to_string();
-        assert!(missing(&page, Title::Free).is_some());
+        assert!(missing(&page, &Title::Free).is_some());
         page.texts[0].caption = "Boat".to_string();
         page.texts.push(page.texts[0].clone());
         assert!(
-            missing(&page, Title::Free)
+            missing(&page, &Title::Free)
                 .unwrap()
                 .contains("same language")
         );
         page.texts[1].language = "fr".to_string();
-        assert_eq!(missing(&page, Title::Free), None);
+        assert_eq!(missing(&page, &Title::Free), None);
         page.title = "a/b".to_string();
-        assert!(missing(&page, Title::Free).unwrap().ends_with("/"));
+        assert!(missing(&page, &Title::Free).unwrap().ends_with("/"));
+    }
+    fn photos(count: usize) -> Vec<Photo> {
+        let proposals = (0..count).map(|at| Proposal {
+            stem: format!("DSCF{at}"),
+            ..proposal()
+        });
+        let mut photos = proposed(proposals.collect());
+        for photo in &mut photos {
+            photo.title = Title::Free;
+        }
+        photos
+    }
+
+    fn titles(photos: &[Photo]) -> Vec<&str> {
+        photos
+            .iter()
+            .map(|photo| photo.page.title.as_str())
+            .collect()
+    }
+
+    #[test]
+    fn photos_of_one_title_get_a_number() {
+        assert_eq!(titles(&photos(1)), ["A boat, 2026-08-12"]);
+        assert_eq!(
+            titles(&photos(2)),
+            ["A boat, 2026-08-12 (1)", "A boat, 2026-08-12 (2)"]
+        );
+        // What was typed stays, and its number is not given again.
+        let mut given = [
+            ("Lake".to_string(), false),
+            ("lake (1)".to_string(), true),
+            ("lake".to_string(), false),
+            ("Boat".to_string(), false),
+        ];
+        number_titles(&mut given);
+        let given: Vec<&str> = given.iter().map(|(title, _)| title.as_str()).collect();
+        assert_eq!(given, ["Lake (2)", "lake (1)", "lake (3)", "Boat"]);
+        assert_eq!(unnumbered("Lake (12)"), "Lake");
+        assert_eq!(unnumbered("Lake (big)"), "Lake (big)");
+    }
+
+    #[test]
+    fn what_one_page_says_is_given_to_all_but_when_and_where() {
+        let mut photos = photos(3);
+        photos[1].page.title = "Regatta".to_string();
+        photos[1].page.taken = "2026".to_string();
+        photos[1].page.licence = Licence::Zero;
+        photos[1].page.author = "Grace".to_string();
+        photos[1].page.position = None;
+        photos[2].position = Some((1.0, 2.0));
+        let parts = [Part::Title, Part::Licence, Part::Place];
+        for part in parts {
+            assert!(differs(&photos, 1, part), "{part:?}");
+            same_for_all(&mut photos, 1, part);
+            assert!(!differs(&photos, 1, part), "{part:?}");
+        }
+        assert_eq!(
+            titles(&photos),
+            ["Regatta (1)", "Regatta (2)", "Regatta (3)"]
+        );
+        assert!(photos.iter().all(|photo| photo.title == Title::Typed));
+        assert!(photos.iter().all(|photo| photo.page.author == "Grace"));
+        assert!(photos.iter().all(|photo| photo.page.position.is_none()));
+        assert_eq!(photos[0].page.taken, "2026-08-12 20:22:40");
+        // Shown again, each has its own place.
+        photos[0].page.position = photos[0].position;
+        same_for_all(&mut photos, 0, Part::Place);
+        assert_eq!(photos[0].page.position, Some((43.5, 5.25)));
+        assert_eq!(photos[2].page.position, Some((1.0, 2.0)));
+        assert!(!differs(&photos, 0, Part::Texts));
+    }
+
+    #[test]
+    fn a_photo_that_is_not_shown_can_hold_the_others_back() {
+        let mut photos = photos(3);
+        assert_eq!(holds_back(&photos, 0), None);
+        photos[2].page.texts[0].caption.clear();
+        assert!(holds_back(&photos, 0).unwrap().starts_with("Photo 3: "));
+        assert!(!holds_back(&photos, 2).unwrap().starts_with("Photo"));
+        photos[2] = photos[1].clone();
+        photos[2].page.title = photos[2].page.title.to_lowercase();
+        photos[1].page.title = photos[2].page.title.replacen('a', "A", 1);
+        assert!(holds_back(&photos, 0).unwrap().starts_with("Photo 2: "));
+        assert!(holds_back(&photos, 1).unwrap().starts_with("Another"));
     }
 }

@@ -11682,14 +11682,8 @@ impl Ui {
                 }
             }
             Message::AskCommons => self.ask_about_commons(),
-            Message::CommonsTaken {
-                folder,
-                stem,
-                taken,
-            } => match taken {
-                Ok((taken, people)) => self.ask_what_commons_says(folder, stem, taken, people),
-                Err(error) => self.say(&format!("{stem}: {error}")),
-            },
+            Message::CommonsTaken(Ok(photos)) => self.ask_what_commons_says(photos),
+            Message::CommonsTaken(Err(error)) => self.say(&error),
             Message::SearchCommons(sought, text) => {
                 // Wikidata answers in the language of the screen.
                 let language = crate::keywords::language();
@@ -11710,20 +11704,22 @@ impl Ui {
                     window.show_found(sought, &text, &found);
                 }
             }
-            Message::CheckCommonsTitle(title) => {
-                tasks::spawn_check_commons_title(self.sender.clone(), self.commons_site(), title);
+            Message::CheckCommonsTitles(titles) => {
+                tasks::spawn_check_commons_titles(self.sender.clone(), self.commons_site(), titles);
             }
             Message::CommonsTitle { title, free } => {
                 if let Some(window) = &*self.commons_window.borrow() {
                     window.show_title(&title, &free);
                 }
             }
-            Message::ShareOnCommons(page) => self.share_on_commons(*page),
-            Message::CommonsClosed(page) => {
+            Message::ShareOnCommons(pages) => self.share_on_commons(pages),
+            Message::CommonsClosed(pages) => {
                 self.commons_window.replace(None);
-                self.commons_drafts
-                    .borrow_mut()
-                    .insert((page.folder.clone(), page.stem.clone()), *page);
+                self.commons_drafts.borrow_mut().extend(
+                    pages
+                        .into_iter()
+                        .map(|page| ((page.folder.clone(), page.stem.clone()), page)),
+                );
             }
             Message::OnCommons { folder, stem } => {
                 self.commons_drafts.borrow_mut().remove(&(folder, stem));
@@ -14792,8 +14788,8 @@ impl Ui {
         self.commons.show(name);
     }
 
-    /// Has what the page of the selected photo on Commons is to say asked,
-    /// once it is read when and where it was taken.
+    /// Has what the pages of the selected photos on Commons are to say asked,
+    /// once it is read when and where they were taken.
     fn ask_about_commons(self: &Rc<Self>) {
         if self.settings.commons_account().is_empty() {
             self.handle(Message::Go(Place::Settings));
@@ -14801,32 +14797,63 @@ impl Ui {
             self.commons.ask();
             return;
         }
-        let photos = self.selected_photos();
+        let (videos, photos): (Vec<_>, Vec<_>) = selected_rows(&self.photo_selection)
+            .iter()
+            .map(|row| row.borrow::<ListedPhoto>().photo.clone())
+            .partition(is_video);
+        if !videos.is_empty() {
+            self.say(
+                &tr("Videos do not go to Commons yet, so not shared: {}")
+                    .replace("{}", &videos.len().to_string()),
+            );
+        }
+        let photos: Vec<(String, String)> = photos
+            .into_iter()
+            .map(|photo| (photo.album, photo.stem))
+            .collect();
         let Some(root) = self.library_root().filter(|_| !photos.is_empty()) else {
-            self.say(&tr("Select the photos to share"));
+            if videos.is_empty() {
+                self.say(&tr("Select the photos to share"));
+            }
             return;
         };
-        if photos.len() > 1 {
-            self.say(&tr(
-                "For now, photos go to Commons one at a time: select one",
-            ));
-            return;
-        }
-        if let Some((folder, stem)) = self.without_marked(photos).pop() {
-            tasks::spawn_commons_taken(self.sender.clone(), root, folder, stem);
+        let photos = self.without_marked(photos);
+        if !photos.is_empty() {
+            tasks::spawn_commons_taken(self.sender.clone(), root, photos);
         }
     }
 
-    fn ask_what_commons_says(
-        &self,
-        folder: String,
-        stem: String,
-        taken: rangee_core::commons::Taken,
-        people: Vec<String>,
-    ) {
+    fn ask_what_commons_says(&self, photos: Vec<commons::Known>) {
         let Some(root) = self.library_root() else {
             return;
         };
+        // Asked for twice while the photos were read.
+        if self.commons_window.borrow().is_some() {
+            return;
+        }
+        let proposals = photos
+            .into_iter()
+            .map(|known| self.proposed_on_commons(known))
+            .collect();
+        let sender = self.sender.clone();
+        let picture_of = move |folder: &str, stem: &str| {
+            small_texture(&root.join(folder), stem).unwrap_or_else(|error| {
+                post(&sender, Message::Log(error));
+                None
+            })
+        };
+        let window =
+            commons::PageWindow::open(&self.window, &self.sender, proposals, Box::new(picture_of));
+        self.commons_window.replace(Some(window));
+    }
+
+    fn proposed_on_commons(&self, known: commons::Known) -> commons::Proposal {
+        let commons::Known {
+            folder,
+            stem,
+            taken,
+            people,
+        } = known;
         let photo = (folder.clone(), stem.clone());
         let said = self.said_of(std::slice::from_ref(&photo));
         let captions = self.settings.describe_language();
@@ -14834,12 +14861,8 @@ impl Ui {
             .iter()
             .position(|name| *name == captions)
             .map_or("en", |at| TEXT_LANGUAGES[at]);
-        let proposal = commons::Proposal {
+        commons::Proposal {
             draft: self.commons_drafts.borrow().get(&photo).cloned(),
-            picture: small_texture(&root.join(&folder), &stem).unwrap_or_else(|error| {
-                self.log_line(&error);
-                None
-            }),
             taken,
             caption: proposed_text(&said),
             album: AlbumTarget::from_relative_path(&folder)
@@ -14863,17 +14886,15 @@ impl Ui {
             live: self.settings.commons_live(),
             folder,
             stem,
-        };
-        let window = commons::PageWindow::open(&self.window, &self.sender, &proposal);
-        self.commons_window.replace(Some(window));
+        }
     }
 
-    /// Shares a photo on Commons as a task; one at a time.
-    fn share_on_commons(&self, page: rangee_core::commons::Page) {
-        let Some(root) = self.library_root() else {
+    /// Shares photos on Commons as a task; one task at a time.
+    fn share_on_commons(&self, pages: Vec<rangee_core::commons::Page>) {
+        let Some((root, first)) = self.library_root().zip(pages.first()) else {
             return;
         };
-        if let Err(error) = self.settings.set_commons_author(&page.author) {
+        if let Err(error) = self.settings.set_commons_author(&first.author) {
             self.say(&format!("{}: {error}", tr("Could not save the settings")));
         }
         if std::mem::replace(&mut self.state.borrow_mut().publishing, true) {
@@ -14882,14 +14903,20 @@ impl Ui {
             ));
             return;
         }
-        let title = format!("{} — {}", tr("Sharing on Wikimedia Commons"), page.title);
+        let what = match pages.len() {
+            1 => first.title.clone(),
+            count => {
+                ngettext("{} photo", "{} photos", count as u32).replace("{}", &count.to_string())
+            }
+        };
+        let title = format!("{} — {what}", tr("Sharing on Wikimedia Commons"));
         let (task, cancel) = self.add_task(&title, None, false);
         tasks::spawn_share_on_commons(
             self.sender.clone(),
             task,
             self.commons_site(),
             root,
-            page,
+            pages,
             cancel,
         );
     }

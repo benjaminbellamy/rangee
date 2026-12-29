@@ -1,7 +1,9 @@
 //! Long jobs, each on its own thread, reporting to the window through messages.
 
+use std::cell::Cell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError, mpsc};
@@ -55,7 +57,7 @@ use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 
 use crate::albums_page::{AlbumRow, Summed};
-use crate::commons::Sought;
+use crate::commons::{Known, Sought};
 use crate::kept;
 use crate::local_copies::{LocalCopy, Seen};
 use crate::message::{Compared, Message, PostTexts, Waiting, post};
@@ -1528,22 +1530,29 @@ fn commons_account(site: Site) -> Result<Commons, String> {
     Ok(account)
 }
 
-/// Reads when and where a photo was taken, for the window that asks what its
-/// page is to say.
-pub fn spawn_commons_taken(sender: Sender<Message>, root: PathBuf, folder: String, stem: String) {
+/// Reads when and where these photos were taken and who is on them, for the
+/// window that asks what their pages are to say.
+pub fn spawn_commons_taken(sender: Sender<Message>, root: PathBuf, photos: Vec<(String, String)>) {
     thread::spawn(move || {
-        let album = root.join(&folder);
-        let taken = commons::Taken::of(&album, &stem)
-            .and_then(|taken| Ok((taken, FolderDb::open_read_only(&album)?.people_of(&stem)?)))
-            .map_err(reason);
-        post(
-            &sender,
-            Message::CommonsTaken {
-                folder,
-                stem,
-                taken,
-            },
-        );
+        let known = photos
+            .into_iter()
+            .map(|(folder, stem)| {
+                let album = root.join(&folder);
+                let read = commons::Taken::of(&album, &stem).and_then(|taken| {
+                    Ok((taken, FolderDb::open_read_only(&album)?.people_of(&stem)?))
+                });
+                match read {
+                    Ok((taken, people)) => Ok(Known {
+                        folder,
+                        stem,
+                        taken,
+                        people,
+                    }),
+                    Err(error) => Err(format!("{stem}: {}", reason(error))),
+                }
+            })
+            .collect();
+        post(&sender, Message::CommonsTaken(known));
     });
 }
 
@@ -1573,20 +1582,61 @@ pub fn spawn_search_commons(
     });
 }
 
-pub fn spawn_check_commons_title(sender: Sender<Message>, site: Site, title: String) {
+/// Asks whether titles are free one after the other, as Wikimedia wants.
+pub fn spawn_check_commons_titles(sender: Sender<Message>, site: Site, titles: Vec<String>) {
     thread::spawn(move || {
-        let free = commons::is_free(site, &title).map_err(reason);
-        post(&sender, Message::CommonsTitle { title, free });
+        for title in titles {
+            let free = commons::is_free(site.clone(), &title).map_err(reason);
+            post(&sender, Message::CommonsTitle { title, free });
+        }
     });
 }
 
-/// Shares a photo on Commons as a task.
+/// How many of the photos that went wrong the line of the task tells; the
+/// Log tells all.
+const WRONG_TOLD: usize = 3;
+
+/// What became of the photos sent to Commons.
+#[derive(Default)]
+struct OnCommons {
+    links: Vec<String>,
+    /// Those that went wrong, with why.
+    wrong: Vec<String>,
+    stopped: bool,
+}
+
+impl OnCommons {
+    /// In one line, for `count` photos, and whether the user should look.
+    fn summary(&self, shared_there: &str, count: usize) -> (String, bool) {
+        let mut said = match self.links.as_slice() {
+            [] => tr("Photos not shared"),
+            [link] if count == 1 => format!("{shared_there}: {link}"),
+            links => format!("{shared_there}: {} / {count}", links.len()),
+        };
+        if self.stopped {
+            said = format!("{said} — {}", tr("stopped"));
+        }
+        if !self.wrong.is_empty() {
+            let shown = &self.wrong[..self.wrong.len().min(WRONG_TOLD)];
+            let more = if shown.len() < self.wrong.len() {
+                "; …"
+            } else {
+                ""
+            };
+            said = format!("{said} — {}{more}", shown.join("; "));
+        }
+        (said, !self.wrong.is_empty())
+    }
+}
+
+/// Shares photos on Commons as a task, one after the other. One that fails
+/// does not hold the others back.
 pub fn spawn_share_on_commons(
     sender: Sender<Message>,
     task: u64,
     site: Site,
     root: PathBuf,
-    page: commons::Page,
+    pages: Vec<commons::Page>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
@@ -1594,36 +1644,76 @@ pub fn spawn_share_on_commons(
             true => tr("Shared on Wikimedia Commons"),
             false => tr("Shared on the test site of Wikimedia Commons"),
         };
-        let shared = commons_account(site)
-            .and_then(|account| commons::share(&root, &page, &account, &cancel).map_err(reason));
-        let recorded = || -> rangee_core::Result<()> {
-            Library::open_or_create(&root)?.refresh_album(&folder_named(&page.folder)?)?;
-            Ok(())
+        let count = pages.len();
+        let mut account = match commons_account(site) {
+            Ok(account) => account,
+            Err(reason) => {
+                post(&sender, Message::Published);
+                let summary = format!("{}: {reason}", tr("Photos not shared"));
+                return finish(&sender, task, summary, true);
+            }
         };
-        let (summary, failed) = match shared {
-            Ok(Some(shared)) => {
-                post(
-                    &sender,
-                    Message::OnCommons {
-                        folder: page.folder.clone(),
-                        stem: page.stem.clone(),
-                    },
-                );
-                let done = format!("{}: {}", shared_there, shared.link);
-                let caption = shared.without_data.map(|why| {
-                    format!("{}: {why}", tr("its captions and subjects were not taken"))
-                });
-                match caption.or_else(|| recorded().err().map(|error| error.to_string())) {
-                    None => (done, false),
-                    Some(wrong) => (format!("{done} ({wrong})"), true),
+        let done = Rc::new(Cell::new(0));
+        let tell = {
+            let (sender, done) = (sender.clone(), done.clone());
+            move |more: &str| {
+                let progress = Message::Progress {
+                    task,
+                    fraction: done.get() as f64 / count as f64,
+                    text: format!("{} / {count}{more}", done.get()),
+                };
+                post(&sender, progress);
+            }
+        };
+        let waiting = tell.clone();
+        account.tell_waits(move |wait| {
+            let said = tr("Wikimedia asks rangée to slow down: it goes on in {} seconds")
+                .replace("{}", &wait.as_secs().to_string());
+            waiting(&format!(" — {said}"));
+        });
+        let mut became = OnCommons::default();
+        for page in &pages {
+            tell("");
+            match commons::share(&root, page, &account, &cancel).map_err(reason) {
+                Ok(Some(shared)) => {
+                    let (folder, stem) = (page.folder.clone(), page.stem.clone());
+                    post(&sender, Message::OnCommons { folder, stem });
+                    if count > 1 {
+                        post(
+                            &sender,
+                            Message::Log(format!("{shared_there}: {}", shared.link)),
+                        );
+                    }
+                    became.links.push(shared.link);
+                    if let Some(why) = shared.without_data {
+                        let what = tr("its captions and subjects were not taken");
+                        became.wrong.push(format!("{}: {what} ({why})", page.stem));
+                    }
+                }
+                Ok(None) => {
+                    became.stopped = true;
+                    break;
+                }
+                Err(why) => {
+                    let wrong = format!("{}: {why}", page.stem);
+                    post(&sender, Message::Log(wrong.clone()));
+                    became.wrong.push(wrong);
                 }
             }
-            Ok(None) => (
-                format!("{} — {}", tr("Photos not shared"), tr("stopped")),
-                false,
-            ),
-            Err(reason) => (format!("{}: {reason}", tr("Photos not shared")), true),
+            done.set(done.get() + 1);
+        }
+        let recorded = || -> rangee_core::Result<()> {
+            let folders: BTreeSet<&str> = pages.iter().map(|page| page.folder.as_str()).collect();
+            let mut library = Library::open_or_create(&root)?;
+            for folder in folders {
+                library.refresh_album(&folder_named(folder)?)?;
+            }
+            Ok(())
         };
+        if let Err(error) = recorded() {
+            became.wrong.push(error.to_string());
+        }
+        let (summary, failed) = became.summary(&shared_there, count);
         post(&sender, Message::Published);
         finish(&sender, task, summary, failed);
     });
@@ -4625,6 +4715,32 @@ mod tests {
     use gtk::prelude::TextureExt;
 
     use super::*;
+
+    #[test]
+    fn what_became_of_photos_on_commons_is_told_in_one_line() {
+        let became = |links: usize, wrong: usize, stopped: bool| OnCommons {
+            links: (0..links).map(|at| format!("link{at}")).collect(),
+            wrong: (0..wrong).map(|at| format!("P{at}: no")).collect(),
+            stopped,
+        };
+        let told = |links, wrong, stopped, count| {
+            became(links, wrong, stopped).summary("Shared there", count)
+        };
+        assert_eq!(told(1, 0, false, 1), ("Shared there: link0".into(), false));
+        assert_eq!(told(3, 0, false, 3), ("Shared there: 3 / 3".into(), false));
+        assert_eq!(
+            told(1, 1, false, 2),
+            ("Shared there: 1 / 2 — P0: no".into(), true)
+        );
+        assert_eq!(
+            told(1, 0, true, 4),
+            ("Shared there: 1 / 4 — stopped".into(), false)
+        );
+        assert_eq!(
+            told(0, 5, false, 5),
+            ("Photos not shared — P0: no; P1: no; P2: no; …".into(), true)
+        );
+    }
 
     #[test]
     fn a_raw_file_is_looked_at_through_the_jpeg_it_holds() {

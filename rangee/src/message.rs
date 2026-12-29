@@ -735,15 +735,10 @@ pub enum Message {
     },
     /// The publishing of photos ended.
     Published,
-    /// Asks what the page of the selected photo on Commons is to say.
+    /// Asks what the pages of the selected photos on Commons are to say.
     AskCommons,
-    /// What the files of that photo say of when and where it was taken.
-    CommonsTaken {
-        folder: String,
-        stem: String,
-        /// With who was named on it.
-        taken: Result<(rangee_core::commons::Taken, Vec<String>), String>,
-    },
+    /// What is known of these photos for their pages.
+    CommonsTaken(Result<Vec<crate::commons::Known>, String>),
     /// Searches Wikidata or the categories of Commons.
     SearchCommons(crate::commons::Sought, String),
     CommonsFound {
@@ -751,15 +746,15 @@ pub enum Message {
         text: String,
         found: Result<Vec<rangee_core::commons::Found>, String>,
     },
-    /// Whether nobody uses this title on Commons yet.
-    CheckCommonsTitle(String),
+    /// Asks whether nobody uses these titles on Commons yet.
+    CheckCommonsTitles(Vec<String>),
     CommonsTitle {
         title: String,
         free: Result<bool, String>,
     },
-    ShareOnCommons(Box<rangee_core::commons::Page>),
-    /// The window is closed, with what was typed in it.
-    CommonsClosed(Box<rangee_core::commons::Page>),
+    ShareOnCommons(Vec<rangee_core::commons::Page>),
+    /// The window is closed, with the pages something was typed in.
+    CommonsClosed(Vec<rangee_core::commons::Page>),
     /// The photo of this page is on Commons.
     OnCommons {
         folder: String,

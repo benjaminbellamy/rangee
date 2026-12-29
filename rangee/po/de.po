@@ -212,12 +212,6 @@ msgstr "Abbrechen"
 msgid "Bring"
 msgstr "Holen"
 
-msgid "This photo goes to Wikimedia Commons."
-msgstr "Dieses Foto geht auf Wikimedia Commons."
-
-msgid "This photo goes to the test site, not to Wikimedia Commons."
-msgstr "Dieses Foto geht auf die Testseite, nicht auf Wikimedia Commons."
-
 msgid "The test site"
 msgstr "Die Testseite"
 
@@ -250,6 +244,12 @@ msgstr "Alle dürfen das Foto weiterverwenden, wenn sie Sie nennen."
 
 msgid "Everyone may reuse the photo in any way, without naming you."
 msgstr "Alle dürfen das Foto auf jede Weise weiterverwenden, ohne Sie zu nennen."
+
+msgid "Another of these photos has this title."
+msgstr "Ein anderes dieser Fotos hat diesen Titel."
+
+msgid "Photo {}"
+msgstr "Foto {}"
 
 msgid "Write a title."
 msgstr "Schreiben Sie einen Titel."
@@ -317,20 +317,23 @@ msgstr "In den Kategorien suchen"
 msgid "Type how the category starts, then choose one; Enter takes the first"
 msgstr "Geben Sie den Anfang der Kategorie ein und wählen Sie eine aus; Enter nimmt die erste"
 
+msgid "Searching…"
+msgstr "Suche…"
+
 msgid "Named on this photo:"
 msgstr "Auf diesem Foto benannt:"
 
 msgid "Search for this name in Wikidata"
 msgstr "Diesen Namen in Wikidata suchen"
 
-msgid "Searching…"
-msgstr "Suche…"
-
 msgid "Add it to the photo"
 msgstr "Zum Foto hinzufügen"
 
 msgid "Take it out of the photo"
 msgstr "Vom Foto entfernen"
+
+msgid "Same for all photos"
+msgstr "Gleich für alle Fotos"
 
 msgid "Title"
 msgstr "Titel"
@@ -341,11 +344,17 @@ msgstr "Der Titel des Fotos auf Commons"
 msgid "It becomes the name of the file. It says what the photo shows, and no other file on Commons has it."
 msgstr "Er wird zum Namen der Datei. Er sagt, was das Foto zeigt, und keine andere Datei auf Commons hat ihn."
 
+msgid "Give this title to all the photos, each with a number"
+msgstr "Allen Fotos diesen Titel geben, jedem mit einer Nummer"
+
 msgid "Add a language"
 msgstr "Sprache hinzufügen"
 
 msgid "Write the caption and the description in one more language"
 msgstr "Die Bildunterschrift und die Beschreibung in einer weiteren Sprache schreiben"
+
+msgid "Give these captions and descriptions to all the photos"
+msgstr "Allen Fotos diese Bildunterschriften und Beschreibungen geben"
 
 msgid "Subjects"
 msgstr "Motive"
@@ -359,6 +368,9 @@ msgstr "Gesucht wird in Wikidata, das die eingegebenen Wörter erhält. Wählen 
 msgid "Searched for in Wikidata, that gets the words you type. The test site cannot keep subjects: they only go to Wikimedia Commons."
 msgstr "Gesucht wird in Wikidata, das die eingegebenen Wörter erhält. Die Testseite kann keine Motive speichern: Sie gehen nur auf Wikimedia Commons."
 
+msgid "Give these subjects to all the photos"
+msgstr "Allen Fotos diese Motive geben"
+
 msgid "Categories"
 msgstr "Kategorien"
 
@@ -367,6 +379,9 @@ msgstr "Kategorien von Commons"
 
 msgid "People find photos on Commons by their categories. Most are in English; choose the most exact ones."
 msgstr "Fotos findet man auf Commons über ihre Kategorien. Die meisten sind auf Englisch; wählen Sie die genauesten."
+
+msgid "Give these categories to all the photos"
+msgstr "Allen Fotos diese Kategorien geben"
 
 msgid "Licence"
 msgstr "Lizenz"
@@ -382,6 +397,9 @@ msgstr "Autor"
 
 msgid "Only share photos you took yourself. The name links to your account, {}, that everyone sees."
 msgstr "Teilen Sie nur Fotos, die Sie selbst aufgenommen haben. Der Name führt zu Ihrem Konto, {}, das alle sehen."
+
+msgid "Give this licence and this author to all the photos"
+msgstr "Allen Fotos diese Lizenz und diesen Urhebernamen geben"
 
 msgid "Date and place"
 msgstr "Datum und Ort"
@@ -404,26 +422,35 @@ msgstr "Ob die Seite und die Datei sagen, wo das Foto aufgenommen wurde"
 msgid "Place"
 msgstr "Ort"
 
+msgid "Show or hide the place of all the photos, as for this one. Each photo keeps its own date and its own place."
+msgstr "Den Ort aller Fotos zeigen oder verbergen, wie bei diesem. Jedes Foto behält sein eigenes Datum und seinen eigenen Ort."
+
+msgid "Share…"
+msgstr "Teilen…"
+
+msgid "Close this window; what you typed is kept until rangée is closed"
+msgstr "Dieses Fenster schließen; was Sie eingegeben haben, bleibt erhalten, bis rangée geschlossen wird"
+
+msgid "Previous photo (Page Up)"
+msgstr "Vorheriges Foto (Bild auf)"
+
+msgid "Next photo (Page Down)"
+msgstr "Nächstes Foto (Bild ab)"
+
+msgid "Share on Wikimedia Commons"
+msgstr "Auf Wikimedia Commons teilen"
+
+msgid "Photo {} of {count}"
+msgstr "Foto {} von {count}"
+
+msgid "You shared this photo there on {} already."
+msgstr "Sie haben dieses Foto dort schon am {} geteilt."
+
 msgid "{}: everyone can see it. When the box is not ticked, the place is also taken out of the file."
 msgstr "{}: Alle können ihn sehen. Ist das Feld nicht angekreuzt, wird der Ort auch aus der Datei entfernt."
 
 msgid "This photo does not say where it was taken."
 msgstr "Dieses Foto sagt nicht, wo es aufgenommen wurde."
-
-msgid "Share…"
-msgstr "Teilen…"
-
-msgid "Share the photo, after a last question"
-msgstr "Das Foto teilen, nach einer letzten Frage"
-
-msgid "Close this window; what you typed is kept until rangée is closed"
-msgstr "Dieses Fenster schließen; was Sie eingegeben haben, bleibt erhalten, bis rangée geschlossen wird"
-
-msgid "You shared this photo there on {} already."
-msgstr "Sie haben dieses Foto dort schon am {} geteilt."
-
-msgid "Share on Wikimedia Commons"
-msgstr "Auf Wikimedia Commons teilen"
 
 msgid "Nothing found."
 msgstr "Nichts gefunden."
@@ -434,11 +461,8 @@ msgstr "Commons wird gefragt, ob dieser Titel frei ist…"
 msgid "Nobody uses this title yet."
 msgstr "Niemand verwendet diesen Titel bisher."
 
-msgid "Share this photo with everyone?"
-msgstr "Dieses Foto mit allen teilen?"
-
-msgid "Everyone can see and reuse the photo. You cannot delete it yourself: only the administrators of Commons can."
-msgstr "Alle können das Foto sehen und weiterverwenden. Sie können es nicht selbst löschen: Das können nur die Administratoren von Commons."
+msgid "Asking Commons whether the titles are free: {} left"
+msgstr "Commons wird gefragt, ob die Titel frei sind: noch {}"
 
 msgid "People you can recognise, taken in a private place, must have agreed."
 msgstr "Erkennbare Personen, die an einem privaten Ort aufgenommen wurden, müssen zugestimmt haben."
@@ -2093,17 +2117,20 @@ msgstr "Der Schlüsselbund antwortet nicht"
 msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr "Der Schlüssel Ihres Wikimedia-Kontos ist weg: Trennen Sie es in den Einstellungen unter Teilen und verbinden Sie es dann neu"
 
+msgid "Photos not shared"
+msgstr "Fotos nicht geteilt"
+
 msgid "Shared on Wikimedia Commons"
 msgstr "Auf Wikimedia Commons geteilt"
 
 msgid "Shared on the test site of Wikimedia Commons"
 msgstr "Auf der Testseite von Wikimedia Commons geteilt"
 
+msgid "Wikimedia asks rangée to slow down: it goes on in {} seconds"
+msgstr "Wikimedia bittet rangée, langsamer zu machen: Es geht in {} Sekunden weiter"
+
 msgid "its captions and subjects were not taken"
 msgstr "die Bildunterschriften und Motive wurden nicht angenommen"
-
-msgid "Photos not shared"
-msgstr "Fotos nicht geteilt"
 
 msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr "Der Schlüssel Ihres Pixelfed-Kontos fehlt: Trennen Sie es in den Einstellungen unter Teilen und verbinden Sie es dann neu"
@@ -4298,11 +4325,11 @@ msgstr "Hier gibt es kein Foto zum Analysieren"
 msgid "These photos will be analysed after those being analysed now"
 msgstr "Diese Fotos werden nach den gerade laufenden analysiert"
 
+msgid "Videos do not go to Commons yet, so not shared: {}"
+msgstr "Videos gehen noch nicht auf Commons, daher nicht geteilt: {}"
+
 msgid "Select the photos to share"
 msgstr "Wählen Sie die Fotos aus, die geteilt werden sollen"
-
-msgid "For now, photos go to Commons one at a time: select one"
-msgstr "Vorerst gehen Fotos einzeln auf Commons: Wählen Sie eines aus"
 
 msgid "Photos are being shared already: see the Tasks, where that can be stopped"
 msgstr "Es werden bereits Fotos geteilt: siehe die Aufgaben, wo sich das anhalten lässt"
@@ -4974,6 +5001,31 @@ msgid "{} left out, in the trash of the active drive"
 msgid_plural "{} left out, in the trash of the active drive"
 msgstr[0] "{} ausgelassen, im Papierkorb des aktiven Laufwerks"
 msgstr[1] "{} ausgelassen, im Papierkorb des aktiven Laufwerks"
+
+msgid "This photo goes to Wikimedia Commons."
+msgid_plural "These photos go to Wikimedia Commons."
+msgstr[0] "Dieses Foto geht auf Wikimedia Commons."
+msgstr[1] "Diese Fotos gehen auf Wikimedia Commons."
+
+msgid "This photo goes to the test site, not to Wikimedia Commons."
+msgid_plural "These photos go to the test site, not to Wikimedia Commons."
+msgstr[0] "Dieses Foto geht auf die Testseite, nicht auf Wikimedia Commons."
+msgstr[1] "Diese Fotos gehen auf die Testseite, nicht auf Wikimedia Commons."
+
+msgid "Share the photo, after a last question"
+msgid_plural "Share the photos, after a last question"
+msgstr[0] "Das Foto teilen, nach einer letzten Frage"
+msgstr[1] "Die Fotos teilen, nach einer letzten Frage"
+
+msgid "Share this photo with everyone?"
+msgid_plural "Share these {} photos with everyone?"
+msgstr[0] "Dieses Foto mit allen teilen?"
+msgstr[1] "Diese {} Fotos mit allen teilen?"
+
+msgid "Everyone can see and reuse the photo. You cannot delete it yourself: only the administrators of Commons can."
+msgid_plural "Everyone can see and reuse the photos. You cannot delete them yourself: only the administrators of Commons can."
+msgstr[0] "Alle können das Foto sehen und weiterverwenden. Sie können es nicht selbst löschen: Das können nur die Administratoren von Commons."
+msgstr[1] "Alle können die Fotos sehen und weiterverwenden. Sie können sie nicht selbst löschen: Das können nur die Administratoren von Commons."
 
 msgid "{done} of {all} album"
 msgid_plural "{done} of {all} albums"

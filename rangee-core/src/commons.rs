@@ -4,7 +4,8 @@
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -39,6 +40,11 @@ const BACK: &str = "/connected";
 const EXTENSION: &str = ".jpg";
 /// The most letters Commons takes in a caption.
 pub const CAPTION_LETTERS: usize = 250;
+/// How many times a photo is sent when Wikimedia says that they come too
+/// fast: the last wait is then of four minutes.
+const TRIES: usize = 6;
+/// How often it is looked at, while waiting, whether to stop.
+const STOP_SEEN: Duration = Duration::from_millis(200);
 /// The most a search proposes.
 const FOUND_MOST: &str = "7";
 
@@ -69,6 +75,9 @@ pub struct Site {
     /// Where rangée listens for the browser to come back: Wikimedia sends it
     /// nowhere else, once told.
     pub port: u16,
+    /// How long to wait the first time it says that photos come too fast;
+    /// twice as long each time after.
+    pub wait: Duration,
     /// What rangée says it is, as Wikimedia wants programs to.
     pub identity: String,
 }
@@ -151,10 +160,42 @@ impl Line {
     /// no in answers that look like a yes.
     fn accepted(&self, response: Answered) -> Result<Value> {
         let (status, answer) = self.answered(response)?;
+        Line::agreed(status, answer)
+    }
+
+    fn agreed(status: u16, answer: Value) -> Result<Value> {
         if status >= 400 || !answer["error"].is_null() || answer.is_null() {
             return Err(refused(refusal(status, &answer)));
         }
         Ok(answer)
+    }
+
+    /// The answer to a question that must be accepted, asked again after a
+    /// while when Wikimedia says that they come too fast. `None` once
+    /// stopped.
+    fn accepted_in_time(
+        &self,
+        stop: &AtomicBool,
+        waits: &dyn Fn(Duration),
+        ask: impl Fn() -> Result<Answered>,
+    ) -> Result<Option<Value>> {
+        let mut wait = self.site.wait;
+        for _ in 1..TRIES {
+            let (status, answer) = self.answered(ask()?)?;
+            if status != 429 && answer["error"]["code"] != "ratelimited" {
+                return Line::agreed(status, answer).map(Some);
+            }
+            waits(wait);
+            let until = Instant::now() + wait;
+            while Instant::now() < until {
+                if stop.load(Ordering::Relaxed) {
+                    return Ok(None);
+                }
+                thread::sleep(wait.min(STOP_SEEN));
+            }
+            wait *= 2;
+        }
+        self.accepted(ask()?).map(Some)
     }
 
     fn api(&self) -> String {
@@ -325,6 +366,22 @@ fn tidy(title: &str) -> String {
             .then(|| title[..at].trim_end().to_string())
     });
     bare.unwrap_or(title)
+}
+
+/// The name of the file of this title on Commons, that starts all of them
+/// with a capital.
+pub fn file_name(title: &str) -> String {
+    let title = tidy(title);
+    let mut letters = title.chars();
+    let first = letters.next().map(|first| match first.to_uppercase() {
+        capital if capital.len() == 1 => capital.to_string(),
+        _ => first.to_string(),
+    });
+    format!(
+        "{}{}{EXTENSION}",
+        first.unwrap_or_default(),
+        letters.as_str()
+    )
 }
 
 /// What is wrong with a title, if anything is.
@@ -626,6 +683,8 @@ pub struct Commons {
     line: Line,
     key: String,
     name: String,
+    /// Told how long it waits before it asks again.
+    waits: Box<dyn Fn(Duration)>,
 }
 
 impl Commons {
@@ -636,7 +695,15 @@ impl Commons {
         let line = Line::to(site);
         if let Some(name) = name_of(&line, &keys.access)? {
             let key = format!("Bearer {}", keys.access);
-            return Ok((Commons { line, key, name }, None));
+            return Ok((
+                Commons {
+                    line,
+                    key,
+                    name,
+                    waits: Box::new(|_| {}),
+                },
+                None,
+            ));
         }
         let given = line.accepted(line.agent.post(line.sign_in("access_token")).send_form([
             ("grant_type", "refresh_token"),
@@ -647,12 +714,26 @@ impl Commons {
         let name = name_of(&line, &new.access)?
             .ok_or_else(|| refused("Wikimedia refuses the key it just gave"))?;
         let key = format!("Bearer {}", new.access);
-        Ok((Commons { line, key, name }, Some(new)))
+        Ok((
+            Commons {
+                line,
+                key,
+                name,
+                waits: Box::new(|_| {}),
+            },
+            Some(new),
+        ))
     }
 
     /// The name of the account.
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    /// Has this told how long rangée waits, each time Wikimedia says that
+    /// photos come too fast.
+    pub fn tell_waits(&mut self, tell: impl Fn(Duration) + 'static) {
+        self.waits = Box::new(tell);
     }
 
     fn token(&self) -> Result<String> {
@@ -676,50 +757,65 @@ impl Commons {
     }
 
     /// Sends a picture with the text of its page. Returns the address of
-    /// the page.
-    fn send(&self, name: &str, picture: &[u8], text: &str) -> Result<String> {
+    /// the page; `None` when it was stopped before Commons took it.
+    fn send(
+        &self,
+        name: &str,
+        picture: &[u8],
+        text: &str,
+        stop: &AtomicBool,
+    ) -> Result<Option<String>> {
         let token = self.token()?;
-        let form = Form::new()
-            .text("action", "upload")
-            .text("format", "json")
-            .text("filename", name)
-            .text("comment", "Uploaded with rangée")
-            .text("text", text)
-            .part(
-                "file",
-                Part::bytes(picture)
-                    .file_name("photo.jpg")
-                    .mime_str("image/jpeg")
-                    .map_err(failed)?,
-            )
-            // Last: a question cut short is then never taken for a whole one.
-            .text("token", &token);
-        let answer = self.line.accepted(
-            self.line
+        let form = || -> Result<Form<'_>> {
+            Ok(Form::new()
+                .text("action", "upload")
+                .text("format", "json")
+                .text("filename", name)
+                .text("comment", "Uploaded with rangée")
+                .text("text", text)
+                .part(
+                    "file",
+                    Part::bytes(picture)
+                        .file_name("photo.jpg")
+                        .mime_str("image/jpeg")
+                        .map_err(failed)?,
+                )
+                // Last: a question cut short is then never taken for a whole one.
+                .text("token", &token))
+        };
+        let answer = self.line.accepted_in_time(stop, &self.waits, || {
+            Ok(self
+                .line
                 .agent
                 .post(self.line.api())
                 .header("Authorization", &self.key)
-                .send(form),
-        )?;
+                .send(form()?))
+        })?;
+        let Some(answer) = answer else {
+            return Ok(None);
+        };
         let upload = &answer["upload"];
         if upload["result"] != "Success" {
             return Err(refused(warned(&upload["warnings"])));
         }
         // It is there: an answer that does not say where is no failure.
-        Ok(upload["imageinfo"]["descriptionurl"]
-            .as_str()
-            .map_or_else(|| self.line.site.wiki.clone(), str::to_string))
+        Ok(Some(
+            upload["imageinfo"]["descriptionurl"]
+                .as_str()
+                .map_or_else(|| self.line.site.wiki.clone(), str::to_string),
+        ))
     }
 
     /// Writes the captions and the data of a file that was just sent.
-    fn describe(&self, name: &str, data: &Value) -> Result<()> {
+    fn describe(&self, name: &str, data: &Value, stop: &AtomicBool) -> Result<()> {
         let found = page_named(&self.line, name)?;
         let id = found["pageid"]
             .as_u64()
             .ok_or_else(|| refused("the page of the photo is not found"))?;
         let token = self.token()?;
-        self.line.accepted(
-            self.line
+        let written = self.line.accepted_in_time(stop, &self.waits, || {
+            Ok(self
+                .line
                 .agent
                 .post(self.line.api())
                 .header("Authorization", &self.key)
@@ -730,9 +826,9 @@ impl Commons {
                     ("data", &data.to_string()),
                     ("summary", "Written with rangée"),
                     ("token", &token),
-                ]),
-        )?;
-        Ok(())
+                ]))
+        })?;
+        written.map(|_| ()).ok_or_else(|| refused("stopped"))
     }
 }
 
@@ -789,8 +885,7 @@ fn page_named(line: &Line, name: &str) -> Result<Value> {
 
 /// Whether nobody took this title on Commons yet. No account is needed.
 pub fn is_free(site: Site, title: &str) -> Result<bool> {
-    let name = format!("{}{EXTENSION}", tidy(title));
-    let found = page_named(&Line::to(site), &name)?;
+    let found = page_named(&Line::to(site), &file_name(title))?;
     if let Some(reason) = found["invalidreason"].as_str() {
         return Err(refused(reason));
     }
@@ -896,8 +991,11 @@ pub fn share(
     if cancel.load(Ordering::Relaxed) {
         return Ok(None);
     }
-    let name = format!("{}{EXTENSION}", tidy(&page.title));
-    let link = account.send(&name, &picture, &page_text(page, account.name()))?;
+    let name = file_name(&page.title);
+    let text = page_text(page, account.name());
+    let Some(link) = account.send(&name, &picture, &text, cancel)? else {
+        return Ok(None);
+    };
     // Recorded before anything else is asked: all can see it from now on.
     let folder = FolderDb::open_or_create(&dir)?;
     folder.set_published(
@@ -912,7 +1010,7 @@ pub fn share(
     // The site to try on knows nothing of the properties of Wikidata.
     let with_claims = account.line.site.service == NAME;
     let without_data = account
-        .describe(&name, &data_of(page, account.name(), with_claims))
+        .describe(&name, &data_of(page, account.name(), with_claims), cancel)
         .err()
         .map(|error| match error {
             Error::Publishing(reason) => reason,
@@ -936,6 +1034,15 @@ mod tests {
         // The most is counted in bytes, the extension with them.
         assert_eq!(wrong_title(&"é".repeat(118)), None);
         assert_eq!(wrong_title(&"é".repeat(119)), Some(WrongTitle::TooLong));
+    }
+
+    #[test]
+    fn a_file_is_named_as_commons_names_it() {
+        assert_eq!(file_name(" été  au_lac.JPG "), "Été au lac.jpg");
+        assert_eq!(file_name("Lake"), file_name("lake"));
+        assert_ne!(file_name("Big Lake"), file_name("Big lake"));
+        // Two letters would take the place of one.
+        assert_eq!(file_name("ßa"), "ßa.jpg");
     }
 
     #[test]

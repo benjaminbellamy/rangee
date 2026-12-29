@@ -36,7 +36,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 23;
+const SCHEMA_VERSION: i64 = 24;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -108,14 +108,16 @@ CREATE TABLE IF NOT EXISTS measures (
     face_parts     TEXT
 );
 ";
-// What a model wrote in the caption and the keywords of each photo it was
-// asked about, the keywords one a line; empty where it wrote nothing.
+// What a model wrote in the title, the caption and the keywords of each photo
+// it was asked about, the keywords one a line; empty where it wrote nothing.
 const DESCRIBED: &str = "
 CREATE TABLE IF NOT EXISTS described (
     photo_id INTEGER PRIMARY KEY REFERENCES photos(id),
     model    TEXT NOT NULL,
     caption  TEXT NOT NULL,
-    keywords TEXT NOT NULL
+    keywords TEXT NOT NULL,
+    -- NULL when it was not asked for one.
+    title    TEXT
 );
 ";
 // Where each photo was published: when, and the address that shows it there.
@@ -393,7 +395,8 @@ fn take_worked_out(tx: &rusqlite::Transaction, db_path: &Path) -> Result<()> {
                  FROM other.measures t {BOTH}
                  WHERE p.id NOT IN (SELECT photo_id FROM measures);
                  INSERT INTO described
-                 SELECT p.id, t.model, t.caption, t.keywords FROM other.described t {BOTH}
+                 SELECT p.id, t.model, t.caption, t.keywords, t.title
+                 FROM other.described t {BOTH}
                  WHERE p.id NOT IN (SELECT photo_id FROM described);
                  INSERT OR IGNORE INTO commons_fields
                  SELECT p.id, t.model, t.fields FROM other.commons_fields t {BOTH};
@@ -886,6 +889,25 @@ fn bring_up_to_date(conn: &Connection, db_path: &Path, version: i64) -> Result<(
         };
         conn.execute_batch(&format!(
             "BEGIN; {column} PRAGMA user_version = 23; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
+    // Up to version 23, no model was asked for a title.
+    if (1..=23).contains(&version) {
+        // Added only where it is missing, as above.
+        let held: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM pragma_table_info('described') WHERE name = 'title'",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(db_path))?;
+        let column = match held {
+            0 => "ALTER TABLE described ADD COLUMN title TEXT;",
+            _ => "",
+        };
+        conn.execute_batch(&format!(
+            "BEGIN; {column} PRAGMA user_version = 24; COMMIT;"
         ))
         .map_err(Error::db(db_path))?
     }
@@ -1432,7 +1454,7 @@ impl FolderDb {
     pub fn described(&self) -> Result<Vec<(String, Described)>> {
         self.conn
             .prepare(
-                "SELECT p.stem, d.model, d.caption, d.keywords
+                "SELECT p.stem, d.model, d.caption, d.keywords, d.title
                  FROM described d JOIN photos p ON p.id = d.photo_id ORDER BY p.stem",
             )
             .and_then(|mut statement| {
@@ -1445,6 +1467,7 @@ impl FolderDb {
                                 model: row.get(1)?,
                                 caption: row.get(2)?,
                                 keywords: keywords.lines().map(str::to_string).collect(),
+                                title: row.get(4)?,
                             },
                         ))
                     })
@@ -1466,9 +1489,15 @@ impl FolderDb {
         let changed = self
             .conn
             .execute(
-                "INSERT OR REPLACE INTO described (photo_id, model, caption, keywords)
-                 SELECT id, ?2, ?3, ?4 FROM photos WHERE stem = ?1",
-                params![stem, wrote.model, wrote.caption, wrote.keywords.join("\n")],
+                "INSERT OR REPLACE INTO described (photo_id, model, caption, keywords, title)
+                 SELECT id, ?2, ?3, ?4, ?5 FROM photos WHERE stem = ?1",
+                params![
+                    stem,
+                    wrote.model,
+                    wrote.caption,
+                    wrote.keywords.join("\n"),
+                    wrote.title
+                ],
             )
             .map_err(Error::db(&self.db_path))?;
         if changed == 0 {

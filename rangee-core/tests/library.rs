@@ -4754,6 +4754,7 @@ fn tour_with_all_known(dir: &Path) -> (std::path::PathBuf, Library) {
             "DSCF0001",
             &Described {
                 model: "a model".to_string(),
+                title: Some("A concert".to_string()),
                 caption: "The first song".to_string(),
                 keywords: vec!["concert".to_string()],
             },

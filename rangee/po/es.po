@@ -4178,8 +4178,8 @@ msgstr "Dirección de Ollama"
 msgid "The model that looks at your photos and describes them, among those installed that can see"
 msgstr "El modelo que mira tus fotos y las describe, entre los instalados que saben ver"
 
-msgid "Model for captions and keywords"
-msgstr "Modelo para los pies de foto y las palabras clave"
+msgid "Model for titles, captions and keywords"
+msgstr "Modelo para los títulos, los pies de foto y las palabras clave"
 
 msgid "The model that writes and translates your posts, sorts keywords and writes about your memories, among those installed"
 msgstr "El modelo que escribe y traduce tus publicaciones, ordena las palabras clave y escribe sobre tus recuerdos, entre los instalados"
@@ -4190,11 +4190,11 @@ msgstr "Modelo para las publicaciones y las traducciones"
 msgid "Texts"
 msgstr "Textos"
 
-msgid "The language captions are written in, among those the usual models know well"
-msgstr "El idioma de los pies de foto, entre los que los modelos habituales conocen bien"
+msgid "The language titles and captions are written in, among those the usual models know well"
+msgstr "El idioma de los títulos y los pies de foto, entre los que los modelos habituales conocen bien"
 
-msgid "Language of the captions"
-msgstr "Idioma de los pies de foto"
+msgid "Language of the titles and captions"
+msgstr "Idioma de los títulos y los pies de foto"
 
 msgid "Without it, the address bar only looks for the words you type"
 msgstr "Sin esto, la barra de direcciones solo busca las palabras que escribes"
@@ -4214,8 +4214,8 @@ msgstr "Temperatura al reescribir una publicación"
 msgid "The temperature is how freely the model picks its words. Lower: safe and plain texts, that look alike each time; at 0, always the same one. Higher: more varied and surprising texts, but with more mistakes and more things that are not true. 1 is a good start; well above, read the texts twice."
 msgstr "La temperatura dice con cuánta libertad elige el modelo sus palabras. Más baja: textos prudentes y sencillos, que se parecen cada vez; a 0, siempre el mismo. Más alta: textos más variados y sorprendentes, pero con más errores y más cosas que no son ciertas. 1 es un buen comienzo; muy por encima, lee los textos dos veces."
 
-msgid "Captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds."
-msgstr "Los pies de foto y las palabras clave se escriben cuando pulsas Analizar, encima de las fotos (tecla A), y solo donde están vacíos. Lo que has escrito tú no se sustituye nunca. Si los pides otra vez, solo se sustituye lo que escribió la IA. Una foto tarda de unos segundos a unas decenas de segundos."
+msgid "Titles, captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds."
+msgstr "Los títulos, los pies de foto y las palabras clave se escriben cuando pulsas Analizar, encima de las fotos (tecla A), y solo donde están vacíos. Lo que has escrito tú no se sustituye nunca. Si los pides otra vez, solo se sustituye lo que escribió la IA. Una foto tarda de unos segundos a unas decenas de segundos."
 
 msgid "Install Ollama and a model that sees pictures"
 msgstr "Instalar Ollama y un modelo que ve imágenes"
@@ -4274,8 +4274,8 @@ msgstr "Una vez importadas, las fotos reciben estrellas según su nitidez y su e
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Una vez importadas las fotos, se buscan sus caras, para nombrar a las personas"
 
-msgid "Once imported, a model writes a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
-msgstr "Una vez importadas las fotos, un modelo escribe un pie de foto y palabras clave para las que no los tienen; las fotos casi idénticas reciben los mismos. Esto necesita «Calidad y fotos parecidas», que esta casilla marca y mantiene marcada."
+msgid "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgstr "Una vez importadas las fotos, un modelo escribe un título, un pie de foto y palabras clave para las que no los tienen; las fotos casi idénticas reciben los mismos. Esto necesita «Calidad y fotos parecidas», que esta casilla marca y mantiene marcada."
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
 msgstr "Copiar las fotos elegidas a la unidad de trabajo y verificar cada copia"
@@ -4994,8 +4994,8 @@ msgstr "Cara"
 msgid "Shared"
 msgstr "Compartida"
 
-msgid "Caption or keywords written by the model"
-msgstr "Pie de foto o palabras clave escritos por el modelo"
+msgid "Title, caption or keywords written by the model"
+msgstr "Título, pie de foto o palabras clave escritos por el modelo"
 
 msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"
 msgstr "Escribe y luego pulsa Intro o haz clic en otro sitio: se escribe en las fotos seleccionadas"

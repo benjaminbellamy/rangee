@@ -1237,14 +1237,17 @@ par personne. Voir [Personnes](#personnes).
 
 ### Décrire les photos
 
-Un modèle qui voit les images écrit une légende (une phrase factuelle) et
-jusqu’à douze mots-clés pour chaque photo. rangée ne contient pas de tel
-modèle : il s’adresse à [Ollama](https://ollama.com), un programme distinct
-qui fait tourner des modèles sur cet ordinateur. Les paramètres listent les
-modèles que détient Ollama et qui peuvent regarder une image.
+Un modèle qui voit les images écrit un titre (quelques mots), une légende
+(une phrase factuelle) et jusqu’à douze mots-clés pour chaque photo. rangée
+ne contient pas de tel modèle : il s’adresse à [Ollama](https://ollama.com),
+un programme distinct qui fait tourner des modèles sur cet ordinateur. Les
+paramètres listent les modèles que détient Ollama et qui peuvent regarder
+une image.
 
-- Seuls une légende vide et des mots-clés vides sont remplis : ce que vous
-  avez tapé n’est jamais remplacé.
+- Seuls un titre vide, une légende vide et des mots-clés vides sont
+  remplis : ce que vous avez tapé n’est jamais remplacé. Les photos décrites
+  avant que rangée écrive des titres en reçoivent un quand vous choisissez
+  **Analyser › Ce qui manque**.
 - Les photos dont l’image est presque la même reçoivent une seule
   description, écrite pour la plus nette. C’est plus strict que pour les
   photos semblables.
@@ -1740,7 +1743,7 @@ Qui est sur chaque photo, et ce qu’un modèle en a écrit :
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person <> ''"
-sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.title, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
 ```
 
 Netteté et zones brûlées ou bouchées, la moins nette d’abord :

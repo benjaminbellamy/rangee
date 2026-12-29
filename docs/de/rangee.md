@@ -1254,14 +1254,17 @@ nach Person zu gruppieren. Siehe [Personen](#personen).
 
 ### Fotos beschreiben
 
-Ein Modell, das Bilder sieht, schreibt für jedes Foto eine Bildunterschrift
-(einen sachlichen Satz) und bis zu zwölf Stichwörter. rangée enthält kein
-solches Modell: Es fragt [Ollama](https://ollama.com), ein eigenes Programm,
-das Modelle auf diesem Rechner ausführt. Die Einstellungen führen die
-Modelle auf, die Ollama bereithält und die ein Bild ansehen können.
+Ein Modell, das Bilder sieht, schreibt für jedes Foto einen Titel (wenige
+Wörter), eine Bildunterschrift (einen sachlichen Satz) und bis zu zwölf
+Stichwörter. rangée enthält kein solches Modell: Es fragt
+[Ollama](https://ollama.com), ein eigenes Programm, das Modelle auf diesem
+Rechner ausführt. Die Einstellungen führen die Modelle auf, die Ollama
+bereithält und die ein Bild ansehen können.
 
-- Nur eine leere Bildunterschrift und leere Stichwörter werden gefüllt:
-  Was Sie eingegeben haben, wird nie ersetzt.
+- Nur ein leerer Titel, eine leere Bildunterschrift und leere Stichwörter
+  werden gefüllt: Was Sie eingegeben haben, wird nie ersetzt. Fotos, die
+  beschrieben wurden, bevor rangée Titel schrieb, erhalten einen, wenn Sie
+  **Analysieren › Was fehlt** wählen.
 - Fotos, die fast dasselbe Bild zeigen, erhalten eine gemeinsame
   Beschreibung, die für das schärfste geschrieben wird. Das ist strenger als
   bei ähnlichen Fotos.
@@ -1764,7 +1767,7 @@ Wer auf jedem Foto ist und was ein Modell darüber geschrieben hat:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person <> ''"
-sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.title, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
 ```
 
 Schärfe und ausgebrannte oder zugelaufene Bereiche, das unschärfste zuerst:

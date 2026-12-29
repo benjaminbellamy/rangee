@@ -1222,14 +1222,17 @@ groeperen. Zie [Personen](#personen).
 
 ### Foto’s beschrijven
 
-Een model dat afbeeldingen kan zien, schrijft voor elke foto een bijschrift
-(één feitelijke zin) en hooguit twaalf trefwoorden. rangée heeft zelf niet
-zo’n model: het vraagt het aan [Ollama](https://ollama.com), een apart
-programma dat modellen op deze computer uitvoert. De instellingen tonen de
-modellen van Ollama die een afbeelding kunnen bekijken.
+Een model dat afbeeldingen kan zien, schrijft voor elke foto een titel
+(enkele woorden), een bijschrift (één feitelijke zin) en hooguit twaalf
+trefwoorden. rangée heeft zelf niet zo’n model: het vraagt het aan
+[Ollama](https://ollama.com), een apart programma dat modellen op deze
+computer uitvoert. De instellingen tonen de modellen van Ollama die een
+afbeelding kunnen bekijken.
 
-- Alleen een leeg bijschrift en lege trefwoorden worden ingevuld: wat u
-  hebt getypt wordt nooit vervangen.
+- Alleen een lege titel, een leeg bijschrift en lege trefwoorden worden
+  ingevuld: wat u hebt getypt wordt nooit vervangen. Foto’s die zijn
+  beschreven voordat rangée titels schreef, krijgen er een als u
+  **Analyseren › Wat ontbreekt** kiest.
 - Foto’s die bijna dezelfde afbeelding tonen, krijgen één beschrijving,
   geschreven voor de scherpste. Dat is strenger dan bij gelijkende foto’s.
 - Het model mag alleen woorden van de lijst van Open Images gebruiken:
@@ -1715,7 +1718,7 @@ Wie er op elke foto staat, en wat een model erover schreef:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person <> ''"
-sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.title, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
 ```
 
 Scherpte en uitgebeten of dichtgelopen delen, de minst scherpe eerst:

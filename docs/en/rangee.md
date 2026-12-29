@@ -1131,14 +1131,15 @@ Faces are looked for in each photo, and kept to group them by person. See
 
 ### Describe photos
 
-A model that sees pictures writes a caption (one factual sentence) and up to
-twelve keywords for each photo. rangée holds no such model: it asks
-[Ollama](https://ollama.com), a separate program that runs models on this
-computer. The settings list the models Ollama holds that can look at a
-picture.
+A model that sees pictures writes a title (a few words), a caption (one
+factual sentence) and up to twelve keywords for each photo. rangée holds no
+such model: it asks [Ollama](https://ollama.com), a separate program that
+runs models on this computer. The settings list the models Ollama holds that
+can look at a picture.
 
-- Only an empty caption and empty keywords are filled: what you typed is
-  never replaced.
+- Only an empty title, an empty caption and empty keywords are filled: what
+  you typed is never replaced. Photos described before rangée wrote titles
+  get one when you choose **Analyse › What is missing**.
 - Photos that are nearly the same picture get one description, written for
   the sharpest. This is stricter than for look-alikes.
 - The model may only use words of the list of Open Images: “belts” becomes
@@ -1598,7 +1599,7 @@ Who is on each photo, and what a model wrote of it:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person <> ''"
-sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.title, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
 ```
 
 Sharpness and burnt or blocked areas, the least sharp first:

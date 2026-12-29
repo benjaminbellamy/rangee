@@ -4178,8 +4178,8 @@ msgstr "Adres van Ollama"
 msgid "The model that looks at your photos and describes them, among those installed that can see"
 msgstr "Het model dat uw foto’s bekijkt en beschrijft, uit de geïnstalleerde die kunnen zien"
 
-msgid "Model for captions and keywords"
-msgstr "Model voor bijschriften en trefwoorden"
+msgid "Model for titles, captions and keywords"
+msgstr "Model voor titels, bijschriften en trefwoorden"
 
 msgid "The model that writes and translates your posts, sorts keywords and writes about your memories, among those installed"
 msgstr "Het model dat uw berichten schrijft en vertaalt, trefwoorden sorteert en over uw terugblikken schrijft, uit de geïnstalleerde"
@@ -4190,11 +4190,11 @@ msgstr "Model voor berichten en vertalingen"
 msgid "Texts"
 msgstr "Teksten"
 
-msgid "The language captions are written in, among those the usual models know well"
-msgstr "De taal van de bijschriften, uit de talen die de gebruikelijke modellen goed kennen"
+msgid "The language titles and captions are written in, among those the usual models know well"
+msgstr "De taal van de titels en bijschriften, uit de talen die de gebruikelijke modellen goed kennen"
 
-msgid "Language of the captions"
-msgstr "Taal van de bijschriften"
+msgid "Language of the titles and captions"
+msgstr "Taal van de titels en bijschriften"
 
 msgid "Without it, the address bar only looks for the words you type"
 msgstr "Zonder dit zoekt de adresbalk alleen naar de woorden die u typt"
@@ -4214,8 +4214,8 @@ msgstr "Temperatuur wanneer een bericht opnieuw wordt geschreven"
 msgid "The temperature is how freely the model picks its words. Lower: safe and plain texts, that look alike each time; at 0, always the same one. Higher: more varied and surprising texts, but with more mistakes and more things that are not true. 1 is a good start; well above, read the texts twice."
 msgstr "De temperatuur zegt hoe vrij het model zijn woorden kiest. Lager: veilige, eenvoudige teksten, die telkens op elkaar lijken; bij 0 altijd dezelfde. Hoger: meer gevarieerde en verrassende teksten, maar met meer fouten en meer dingen die niet kloppen. 1 is een goed begin; ver daarboven leest u de teksten twee keer."
 
-msgid "Captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds."
-msgstr "Bijschriften en trefwoorden worden geschreven als u boven de foto’s op Analyseren drukt (toets A), en alleen waar ze leeg zijn. Wat u hebt getypt wordt nooit vervangen. Vraagt u ze opnieuw, dan wordt alleen vervangen wat AI schreef. Een foto duurt enkele seconden tot tientallen seconden."
+msgid "Titles, captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds."
+msgstr "Titels, bijschriften en trefwoorden worden geschreven als u boven de foto’s op Analyseren drukt (toets A), en alleen waar ze leeg zijn. Wat u hebt getypt wordt nooit vervangen. Vraagt u ze opnieuw, dan wordt alleen vervangen wat AI schreef. Een foto duurt enkele seconden tot tientallen seconden."
 
 msgid "Install Ollama and a model that sees pictures"
 msgstr "Ollama installeren en een model dat beelden ziet"
@@ -4274,8 +4274,8 @@ msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en beli
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Na het importeren worden de gezichten op de foto’s gezocht, om de personen een naam te geven"
 
-msgid "Once imported, a model writes a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
-msgstr "Na het importeren schrijft een model een bijschrift en trefwoorden voor de foto’s die er geen hebben; bijna identieke foto’s krijgen dezelfde. Dit heeft “Kwaliteit en gelijkende foto’s” nodig, dat hierdoor aangevinkt wordt en blijft."
+msgid "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgstr "Na het importeren schrijft een model een titel, een bijschrift en trefwoorden voor de foto’s die er geen hebben; bijna identieke foto’s krijgen dezelfde. Dit heeft “Kwaliteit en gelijkende foto’s” nodig, dat hierdoor aangevinkt wordt en blijft."
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
 msgstr "De gekozen foto’s naar de werkschijf kopiëren en elke kopie verifiëren"
@@ -4994,8 +4994,8 @@ msgstr "Gezicht"
 msgid "Shared"
 msgstr "Gedeeld"
 
-msgid "Caption or keywords written by the model"
-msgstr "Bijschrift of trefwoorden geschreven door het model"
+msgid "Title, caption or keywords written by the model"
+msgstr "Titel, bijschrift of trefwoorden geschreven door het model"
 
 msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"
 msgstr "Typ en druk op Enter of klik ergens anders: het wordt op de geselecteerde foto’s geschreven"

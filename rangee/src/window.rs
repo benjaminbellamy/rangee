@@ -10148,7 +10148,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     setting_line(
         &table,
-        &left_label(&tr("Model for captions and keywords"), None),
+        &left_label(&tr("Model for titles, captions and keywords"), None),
         &describe_models,
     );
     let (post_models, post_model_names) = model_list(
@@ -10173,7 +10173,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // The first of the list is none.
     let describe_language = gtk::DropDown::from_strings(&languages[1..]);
     describe_language.set_tooltip_text(Some(&tr(
-        "The language captions are written in, among those the usual models know well",
+        "The language titles and captions are written in, among those the usual models know well",
     )));
     let chosen = settings.describe_language();
     if let Some(at) = IN_ENGLISH[1..].iter().position(|known| *known == chosen) {
@@ -10188,7 +10188,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &left_label(&tr("Language of the captions"), None),
+        &left_label(&tr("Language of the titles and captions"), None),
         &describe_language,
     );
     let why = why_off_label(&sender);
@@ -10247,7 +10247,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "Captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds.",
+            "Titles, captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds.",
         )),
     );
     setting_line(
@@ -11008,7 +11008,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         "Once imported, the faces of the photos are looked for, to name the people",
     )));
     after[2].set_tooltip_text(Some(&tr(
-        "Once imported, a model writes a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked.",
+        "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked.",
     )));
     // Describing leans on which photos look alike.
     let measure = after[0].clone();
@@ -18470,7 +18470,7 @@ impl Ui {
         // Said only of photos a model wrote something of.
         if models.iter().any(|model| !model.is_empty()) {
             self.info_section("published").append(&info_line(
-                &tr("Caption or keywords written by the model"),
+                &tr("Title, caption or keywords written by the model"),
                 &shared_text(models.into_iter()).map_or(Shared::Differ, Shared::Same),
             ));
         }

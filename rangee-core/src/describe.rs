@@ -1,4 +1,4 @@
-//! Captions and keywords proposed by a vision model, asked through Ollama
+//! Titles, captions and keywords proposed by a vision model, asked through Ollama
 //! (<https://ollama.com>) at an address the user sets: the program that
 //! runs the model, on this computer unless they say otherwise. A proposal
 //! only fills what the user left empty, and rangée remembers what it
@@ -56,6 +56,7 @@ const LONGEST_ANSWER: u32 = 256;
 /// language, a model goes on in it.
 const KEYWORDS_FIELD: &str = "keywords_in_English";
 const CAPTION_FIELD: &str = "sentence_in_";
+const TITLE_FIELD: &str = "title_in_";
 
 /// How many keywords the model is asked to sort at once, and the most it
 /// may then answer, in tokens. Asked about more, it puts most of them in
@@ -133,6 +134,8 @@ const LINES: [(&str, &str, &str, &str); 3] = [
 /// What a model says of a photo.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Proposal {
+    /// `None` when it was not asked for one.
+    pub title: Option<String>,
     pub caption: String,
     pub keywords: Vec<String>,
 }
@@ -164,11 +167,13 @@ pub struct PageDraft {
     pub subjects: Vec<String>,
 }
 
-/// What a model wrote in the caption and the keywords of a photo; empty
-/// where it wrote nothing.
+/// What a model wrote in the title, the caption and the keywords of a photo;
+/// empty where it wrote nothing.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Described {
     pub model: String,
+    /// `None` when no model was ever asked for one.
+    pub title: Option<String>,
     pub caption: String,
     pub keywords: Vec<String>,
 }
@@ -177,7 +182,20 @@ fn same_word(a: &str, b: &str) -> bool {
     a.to_lowercase() == b.to_lowercase()
 }
 
+/// What a model may write of a photo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Open {
+    pub title: bool,
+    pub caption: bool,
+    pub keywords: bool,
+}
+
 impl Described {
+    /// Whether the title of a photo is still the one the model wrote.
+    fn wrote_title_of(&self, said: &Annotations) -> bool {
+        !said.title.is_empty() && self.title.as_ref() == Some(&said.title)
+    }
+
     /// Whether the caption of a photo is still the one the model wrote.
     fn wrote_caption_of(&self, said: &Annotations) -> bool {
         !self.caption.is_empty() && self.caption == said.caption
@@ -195,17 +213,20 @@ impl Described {
 
     /// Whether what is said of a photo still holds text of the model.
     pub fn shows_in(&self, said: &Annotations) -> bool {
-        self.wrote_caption_of(said) || self.wrote_keywords_of(said)
+        self.wrote_title_of(said) || self.wrote_caption_of(said) || self.wrote_keywords_of(said)
     }
 }
 
-/// Which of the caption and the keywords of a photo a model may write:
-/// each when it is empty, or still as a model wrote it.
-pub fn open_to_a_model(said: &Annotations, before: Option<&Described>) -> (bool, bool) {
-    (
-        said.caption.is_empty() || before.is_some_and(|before| before.wrote_caption_of(said)),
-        said.keywords.is_empty() || before.is_some_and(|before| before.wrote_keywords_of(said)),
-    )
+/// Which of the title, the caption and the keywords of a photo a model may
+/// write: each when it is empty, or still as a model wrote it.
+pub fn open_to_a_model(said: &Annotations, before: Option<&Described>) -> Open {
+    Open {
+        title: said.title.is_empty() || before.is_some_and(|before| before.wrote_title_of(said)),
+        caption: said.caption.is_empty()
+            || before.is_some_and(|before| before.wrote_caption_of(said)),
+        keywords: said.keywords.is_empty()
+            || before.is_some_and(|before| before.wrote_keywords_of(said)),
+    }
 }
 
 /// What a proposal changes in what is said of a photo, and what the model
@@ -216,10 +237,12 @@ pub fn filling(
     model: &str,
     proposal: &Proposal,
 ) -> (Change, Described) {
-    let (caption, keywords) = open_to_a_model(said, before);
-    let caption = caption && !proposal.caption.is_empty();
-    let keywords = keywords && !proposal.keywords.is_empty();
+    let open = open_to_a_model(said, before);
+    let title = (proposal.title.clone()).filter(|title| open.title && !title.is_empty());
+    let caption = open.caption && !proposal.caption.is_empty();
+    let keywords = open.keywords && !proposal.keywords.is_empty();
     let change = Change {
+        title: title.clone(),
         caption: caption.then(|| proposal.caption.clone()),
         remove_keywords: match keywords {
             true => said.keywords.clone(),
@@ -233,6 +256,15 @@ pub fn filling(
     };
     let wrote = Described {
         model: model.to_string(),
+        title: match (title, before) {
+            (Some(title), _) => Some(title),
+            // As for the caption below.
+            (None, Some(before)) if before.wrote_title_of(said) => before.title.clone(),
+            // One was asked for, now or before, and none is there.
+            (None, _) => (proposal.title.as_ref())
+                .or(before.and_then(|before| before.title.as_ref()))
+                .map(|_| String::new()),
+        },
         caption: match (caption, before) {
             (true, _) => proposal.caption.clone(),
             // Not asked for one this time: the one there is still a model's.
@@ -261,16 +293,16 @@ pub fn proposal_in(answer: &Value) -> std::result::Result<Proposal, String> {
             keywords.push(word.to_string());
         }
     }
+    let text = |start: &str| {
+        let fields = said.as_object().into_iter().flatten();
+        let mut named = fields.filter(|(field, _)| field.starts_with(start));
+        let text = named.next()?.1.as_str().unwrap_or_default();
+        Some(text.trim().to_string())
+    };
     Ok(Proposal {
-        caption: said
-            .as_object()
-            .into_iter()
-            .flatten()
-            .find(|(field, _)| field.starts_with(CAPTION_FIELD))
-            .and_then(|(_, caption)| caption.as_str())
-            .unwrap_or_default()
-            .trim()
-            .to_string(),
+        // A title is no sentence, though a model may end it as one.
+        title: text(TITLE_FIELD).map(|title| title.trim_end_matches('.').to_string()),
+        caption: text(CAPTION_FIELD).unwrap_or_default(),
         keywords,
     })
 }
@@ -337,12 +369,12 @@ pub struct Describer {
     model: String,
     language: String,
     alike_limit: Option<u32>,
-    captions: bool,
+    texts: bool,
 }
 
 impl Describer {
-    /// `language` is the one the model is asked to write captions in, by
-    /// its English name.
+    /// `language` is the one the model is asked to write titles and captions
+    /// in, by its English name.
     pub fn new(address: &str, model: &str, language: &str) -> Describer {
         Describer {
             agent: ureq::Agent::config_builder()
@@ -353,7 +385,7 @@ impl Describer {
             model: model.to_string(),
             language: language.to_string(),
             alike_limit: None,
-            captions: true,
+            texts: true,
         }
     }
 
@@ -366,15 +398,15 @@ impl Describer {
         self
     }
 
-    /// Has the model write keywords, and no caption.
+    /// Has the model write keywords, and neither title nor caption.
     pub fn keywords_only(mut self) -> Describer {
-        self.captions = false;
+        self.texts = false;
         self
     }
 
-    /// Whether it writes captions, and not only keywords.
-    pub fn writes_captions(&self) -> bool {
-        self.captions
+    /// Whether it writes titles and captions, and not only keywords.
+    pub fn writes_texts(&self) -> bool {
+        self.texts
     }
 
     pub fn model(&self) -> &str {
@@ -398,17 +430,21 @@ impl Describer {
             }
         });
         let mut required = vec![KEYWORDS_FIELD.to_string()];
-        if self.captions {
+        if self.texts {
             prompt.push_str(&format!(
                 " Then give a caption in {}: one factual sentence that says what is visible, \
                  starting with a capital letter, with no guess about who the people are and no \
-                 opinion.",
-                self.language
+                 opinion. Last, give a title in {}: 2 to 6 words that name what the photograph \
+                 shows, not a sentence, with no full stop.",
+                self.language, self.language
             ));
             let caption_field = format!("{CAPTION_FIELD}{}", self.language);
             fields[caption_field.as_str()] =
                 json!({ "type": "string", "maxLength": LONGEST_CAPTION });
             required.push(caption_field);
+            let title_field = format!("{TITLE_FIELD}{}", self.language);
+            fields[title_field.as_str()] = json!({ "type": "string", "maxLength": LONGEST_TITLE });
+            required.push(title_field);
         }
         let answer = self.ask(json!({
             "prompt": prompt,
@@ -425,7 +461,16 @@ impl Describer {
                 "required": required
             }
         }))?;
-        Ok(proposal_in(&answer))
+        Ok(proposal_in(&answer).map(|proposal| self.asked_for(proposal)))
+    }
+
+    /// Remembers that a title was asked for, even when none came: the same
+    /// photo is not to wait for one again.
+    fn asked_for(&self, mut proposal: Proposal) -> Proposal {
+        if self.texts {
+            proposal.title.get_or_insert_default();
+        }
+        proposal
     }
 }
 
@@ -852,12 +897,13 @@ pub struct NotDescribed {
 /// The photos of an album a model may write something of: among `stems`
 /// when given, those with a field open to a model (see
 /// [`open_to_a_model`]); otherwise those no model was asked about yet and
-/// that lack a caption or keywords, with those a model was asked for
-/// keywords only. Without `captions`, a caption is no reason to ask.
+/// that lack a title, a caption or keywords, with those a model was asked
+/// for keywords only, or before it was asked for titles. Without `texts`,
+/// a title or a caption is no reason to ask.
 pub fn photos_to_describe(
     album_dir: &Path,
     stems: Option<&[String]>,
-    captions: bool,
+    texts: bool,
 ) -> Result<Vec<String>> {
     let folder = FolderDb::open_or_create(album_dir)?;
     let described = folder.described()?;
@@ -878,11 +924,12 @@ pub fn photos_to_describe(
         let only_keywords = before.is_some_and(|before| {
             before.caption.is_empty() && !before.keywords.is_empty() && said.caption.is_empty()
         });
-        if stems.is_none() && before.is_some() && !(captions && only_keywords) {
+        let no_title = before.is_some_and(|before| before.title.is_none() && said.title.is_empty());
+        if stems.is_none() && before.is_some() && !(texts && (only_keywords || no_title)) {
             continue;
         }
-        let (caption, keywords) = open_to_a_model(&said, before);
-        if (captions && caption) || keywords {
+        let open = open_to_a_model(&said, before);
+        if (texts && (open.title || open.caption)) || open.keywords {
             waiting.push(stem);
         }
     }
@@ -890,20 +937,20 @@ pub fn photos_to_describe(
 }
 
 /// Those of `stems` that no model was asked about yet and that lack a
-/// caption or keywords, as [`photos_to_describe`] tells them.
+/// title, a caption or keywords, as [`photos_to_describe`] tells them.
 pub fn photos_never_described(
     album_dir: &Path,
     stems: &[String],
-    captions: bool,
+    texts: bool,
 ) -> Result<Vec<String>> {
-    let mut waiting = photos_to_describe(album_dir, None, captions)?;
+    let mut waiting = photos_to_describe(album_dir, None, texts)?;
     waiting.retain(|stem| stems.iter().any(|named| named.eq_ignore_ascii_case(stem)));
     Ok(waiting)
 }
 
 /// Takes away what a model wrote of the photos of an album, of those named
-/// in `stems` when given, and forgets they were described: a caption still
-/// as the model wrote it, and keywords that are all its own. What the user
+/// in `stems` when given, and forgets they were described: a title and a
+/// caption still as the model wrote them, and keywords that are all its own. What the user
 /// typed or changed stays.
 pub fn erase_described(album_dir: &Path, stems: Option<&[String]>) -> Result<()> {
     let mut folder = FolderDb::open_or_create(album_dir)?;
@@ -913,6 +960,7 @@ pub fn erase_described(album_dir: &Path, stems: Option<&[String]>) -> Result<()>
         }
         let said = folder.annotations_of(&stem)?;
         let change = Change {
+            title: wrote.wrote_title_of(&said).then(String::new),
             caption: wrote.wrote_caption_of(&said).then(String::new),
             remove_keywords: match wrote.wrote_keywords_of(&said) {
                 true => said.keywords.clone(),
@@ -1059,7 +1107,7 @@ pub fn describe_photos(
             let proposal = match &jpeg {
                 Some(jpeg) => describer.describe(jpeg)?,
                 // Nothing to show a model: remembered, not to try again.
-                None => Ok(Proposal::default()),
+                None => Ok(describer.asked_for(Proposal::default())),
             };
             for place in group {
                 let stem = &photos[*place][0].stem;
@@ -1155,6 +1203,7 @@ mod tests {
 
     fn proposal(caption: &str, keywords: &[&str]) -> Proposal {
         Proposal {
+            title: None,
             caption: caption.to_string(),
             keywords: keywords.iter().map(|word| word.to_string()).collect(),
         }
@@ -1195,13 +1244,49 @@ mod tests {
         let typed = said("Lunch with Sarah", &["Paris"]);
         let (change, _) = filling(&typed, None, "seer", &new);
         assert_eq!(change.applied_to(&typed), typed);
-        assert_eq!(open_to_a_model(&typed, None), (false, false));
+        let open = open_to_a_model(&typed, None);
+        assert_eq!((open.caption, open.keywords), (false, false));
+    }
+
+    #[test]
+    fn a_title_is_proposed_as_a_caption_is_and_that_none_was_asked_for_is_known() {
+        let new = Proposal {
+            title: Some("Lunch in Rome".to_string()),
+            ..proposal("", &[])
+        };
+        let titled = |title: &str| Annotations {
+            title: title.to_string(),
+            ..Annotations::default()
+        };
+
+        let (change, wrote) = filling(&titled(""), None, "seer", &new);
+        assert_eq!(change.applied_to(&titled("")), titled("Lunch in Rome"));
+        assert_eq!(wrote.title.as_deref(), Some("Lunch in Rome"));
+        assert!(wrote.shows_in(&titled("Lunch in Rome")));
+
+        // Written again while it is the model's, and never once typed.
+        let other = Proposal {
+            title: Some("Two friends".to_string()),
+            ..proposal("", &[])
+        };
+        let (change, _) = filling(&titled("Lunch in Rome"), Some(&wrote), "other", &other);
+        assert_eq!(change.title.as_deref(), Some("Two friends"));
+        let (change, theirs) = filling(&titled("Sarah"), Some(&wrote), "other", &other);
+        assert_eq!(change.title, None);
+        assert_eq!(theirs.title.as_deref(), Some(""));
+
+        // Asked for keywords only, the title there is still the model's.
+        let keywords = proposal("", &["table"]);
+        let (_, still) = filling(&titled("Lunch in Rome"), Some(&wrote), "seer", &keywords);
+        assert_eq!(still.title, wrote.title);
+        assert_eq!(filling(&titled(""), None, "seer", &keywords).1.title, None);
     }
 
     #[test]
     fn what_a_model_wrote_is_written_again_unless_the_user_changed_it() {
         let before = Described {
             model: "seer".to_string(),
+            title: None,
             caption: "A woman.".to_string(),
             keywords: vec!["woman".to_string(), "sweater".to_string()],
         };
@@ -1234,9 +1319,11 @@ mod tests {
     #[test]
     fn the_keywords_of_a_model_are_words_of_the_list_each_once() {
         let answer = json!({ "response": r#"{ "sentence_in_French": " two women at a table ",
+            "title_in_French": " Lunch in Rome. ",
             "keywords_in_English": ["Women", "table", "woman", " ", "lanyard", "TABLES", "wooden floor",
                          "floor"] }"# });
         let proposal = proposal_in(&answer).unwrap();
+        assert_eq!(proposal.title.as_deref(), Some("Lunch in Rome"));
         assert_eq!(proposal.caption, "two women at a table");
         assert_eq!(proposal.keywords, ["woman", "table", "floor"]);
     }

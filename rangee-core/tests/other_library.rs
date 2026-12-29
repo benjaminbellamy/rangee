@@ -313,6 +313,7 @@ fn photos_come_with_what_is_said_and_known_and_the_other_drive_is_left_untouched
         .unwrap();
     let wrote = Described {
         model: "seer".to_string(),
+        title: None,
         caption: "A beach".to_string(),
         keywords: vec!["beach".to_string()],
     };

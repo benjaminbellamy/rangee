@@ -136,8 +136,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   them colour labels, titles, captions and keywords.
 - Analyses photos, all on this computer: gives its own rating, in
   sparkles beside yours, groups those that look alike, finds faces, and
-  writes captions and keywords with the help of Ollama. All of the AI, or
-  only Ollama, can be turned off.
+  writes titles, captions and keywords with the help of Ollama. All of the
+  AI, or only Ollama, can be turned off.
 - Keeps to one word for one thing: described photos get keywords of a fixed
   list, shown in your language and written in English in the files.
 - Files keywords in a tree by itself, and lets you move them.

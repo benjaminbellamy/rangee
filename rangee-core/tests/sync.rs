@@ -628,6 +628,7 @@ fn what_one_copy_worked_out_of_a_photo_is_not_worked_out_again_on_the_other() {
     let (here, there) = two_copies(dir.path());
     let wrote = Described {
         model: "a model".to_string(),
+        title: Some("Night street".to_string()),
         caption: "A street at night".to_string(),
         keywords: vec!["street".to_string(), "night".to_string()],
     };

@@ -4172,7 +4172,7 @@ msgstr ""
 msgid "The model that looks at your photos and describes them, among those installed that can see"
 msgstr ""
 
-msgid "Model for captions and keywords"
+msgid "Model for titles, captions and keywords"
 msgstr ""
 
 msgid "The model that writes and translates your posts, sorts keywords and writes about your memories, among those installed"
@@ -4184,10 +4184,10 @@ msgstr ""
 msgid "Texts"
 msgstr ""
 
-msgid "The language captions are written in, among those the usual models know well"
+msgid "The language titles and captions are written in, among those the usual models know well"
 msgstr ""
 
-msgid "Language of the captions"
+msgid "Language of the titles and captions"
 msgstr ""
 
 msgid "Without it, the address bar only looks for the words you type"
@@ -4208,7 +4208,7 @@ msgstr ""
 msgid "The temperature is how freely the model picks its words. Lower: safe and plain texts, that look alike each time; at 0, always the same one. Higher: more varied and surprising texts, but with more mistakes and more things that are not true. 1 is a good start; well above, read the texts twice."
 msgstr ""
 
-msgid "Captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds."
+msgid "Titles, captions and keywords are written when you press Analyse, above the photos (key A), and only where they are empty. What you typed is never replaced. If you ask for them again, only what AI wrote is replaced. One photo takes from a few seconds to tens of seconds."
 msgstr ""
 
 msgid "Install Ollama and a model that sees pictures"
@@ -4268,7 +4268,7 @@ msgstr ""
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr ""
 
-msgid "Once imported, a model writes a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgid "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr ""
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
@@ -4988,7 +4988,7 @@ msgstr ""
 msgid "Shared"
 msgstr ""
 
-msgid "Caption or keywords written by the model"
+msgid "Title, caption or keywords written by the model"
 msgstr ""
 
 msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"

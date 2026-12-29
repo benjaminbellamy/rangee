@@ -95,7 +95,7 @@ fn stems(names: &[&str]) -> Vec<String> {
     names.iter().map(|name| name.to_string()).collect()
 }
 
-const SAYS: &str = r#"{"sentence_in_French": "Two women at a table.", "keywords_in_English": ["Women", "table", "women"]}"#;
+const SAYS: &str = r#"{"title_in_French": "Lunch in Rome", "sentence_in_French": "Two women at a table.", "keywords_in_English": ["Women", "table", "women"]}"#;
 
 #[test]
 fn a_model_fills_what_is_empty_and_leaves_what_was_typed() {
@@ -129,6 +129,7 @@ fn a_model_fills_what_is_empty_and_leaves_what_was_typed() {
     assert_eq!(seen, [1, 2]);
     let said = |stem: &str| read_sidecar(&album.join(sidecar_name(stem))).unwrap();
     let first = said("DSCF0001").unwrap();
+    assert_eq!(first.title, "Lunch in Rome");
     assert_eq!(first.caption, "Two women at a table.");
     assert_eq!(first.keywords, ["woman", "table"]);
     let second = said("DSCF0002").unwrap();
@@ -168,17 +169,22 @@ fn a_model_fills_what_is_empty_and_leaves_what_was_typed() {
     let fields = sent["format"]["properties"].as_object().unwrap();
     assert_eq!(
         fields.keys().collect::<Vec<_>>(),
-        ["keywords_in_English", "sentence_in_French"]
+        [
+            "keywords_in_English",
+            "sentence_in_French",
+            "title_in_French"
+        ]
     );
     assert!(sent["images"][0].as_str().unwrap().starts_with("/9j/"));
     drop(asked);
 
-    // Once the user rewrites the caption, it is no longer the model's.
+    // Once the user rewrites all of it, it is no longer the model's.
     library
         .annotate(
             &shoot,
             &stems(&["DSCF0001"]),
             &Change {
+                title: Some("Us".to_string()),
                 caption: Some("Sarah and Lou".to_string()),
                 remove_keywords: stems(&["woman", "table"]),
                 add_keywords: stems(&["Paris"]),
@@ -232,6 +238,7 @@ fn photos_wait_for_a_model_until_one_was_asked_or_nothing_is_left_to_fill() {
             &target(2026, 8, "Shoot"),
             &stems(&["DSCF0003"]),
             &Change {
+                title: Some("Typed".to_string()),
                 caption: Some("Typed".to_string()),
                 add_keywords: stems(&["typed"]),
                 ..Change::default()
@@ -275,7 +282,7 @@ fn a_model_asked_for_keywords_only_writes_no_caption_until_it_may() {
     let dir = tempfile::tempdir().unwrap();
     let (_library, album) = album_of_three(dir.path());
     let run = |describer: &Describer| {
-        let waiting = photos_to_describe(&album, None, describer.writes_captions()).unwrap();
+        let waiting = photos_to_describe(&album, None, describer.writes_texts()).unwrap();
         describe_photos(
             &album,
             &waiting,
@@ -325,6 +332,46 @@ fn a_model_asked_for_keywords_only_writes_no_caption_until_it_may() {
     assert_eq!(said().caption, "Two women at a table.");
     erase_described(&album, None).unwrap();
     assert_eq!(said().caption, "");
+}
+
+#[test]
+fn photos_described_before_titles_were_asked_for_wait_for_one_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_library, album) = album_of_three(dir.path());
+    let describe = |says: &str| {
+        let (address, _) = stand_in(says);
+        let waiting = photos_to_describe(&album, None, true).unwrap();
+        describe_photos(
+            &album,
+            &waiting,
+            &Describer::new(&address, "seer:1", "French"),
+            &AtomicBool::new(false),
+            &mut |_| {},
+        )
+        .unwrap();
+        waiting.len()
+    };
+    let title = || {
+        let folder = FolderDb::open_or_create(&album).unwrap();
+        folder.annotations_of("DSCF0001").unwrap().title
+    };
+    // This model gives no title: it is not asked again and again.
+    let says = r#"{"sentence_in_French": "A wall.", "keywords_in_English": ["wall"]}"#;
+    assert_eq!(describe(says), 3);
+    assert_eq!(describe(says), 0);
+
+    // As an earlier rangée left the album.
+    rusqlite::Connection::open(album.join(".rangee/folder.db"))
+        .unwrap()
+        .execute_batch("ALTER TABLE described DROP COLUMN title; PRAGMA user_version = 23;")
+        .unwrap();
+    assert_eq!(title(), "");
+    assert_eq!(describe(SAYS), 3);
+    assert_eq!(title(), "Lunch in Rome");
+    assert_eq!(describe(SAYS), 0);
+
+    erase_described(&album, None).unwrap();
+    assert_eq!(title(), "");
 }
 
 #[test]

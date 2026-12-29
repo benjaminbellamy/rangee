@@ -1176,7 +1176,7 @@ pub fn spawn_job(
                     Ok(Vec::new())
                 }
                 (Job::Describe, Some(describer)) => {
-                    let stems = photos_to_describe(&album_dir, None, describer.writes_captions())?;
+                    let stems = photos_to_describe(&album_dir, None, describer.writes_texts())?;
                     let told =
                         describe_photos(&album_dir, &stems, describer, &cancel, &mut |done| {
                             progress(done, stems.len())
@@ -1367,8 +1367,7 @@ pub fn spawn_process(
             let mut before = 0;
             for (folder, stems) in &wanted {
                 let album_dir = root.join(folder);
-                let waiting =
-                    photos_never_described(&album_dir, stems, describer.writes_captions())?;
+                let waiting = photos_never_described(&album_dir, stems, describer.writes_texts())?;
                 let told = describe_photos(&album_dir, &waiting, describer, &cancel, &mut |done| {
                     tell(&tr("Describing"), photos, before + done);
                 });

@@ -1208,14 +1208,17 @@ persona. Consulta [Personas](#personas).
 
 ### Describir las fotos
 
-Un modelo que ve imágenes escribe un pie de foto (una frase objetiva) y
-hasta doce palabras clave para cada foto. rangée no contiene ningún modelo
-de este tipo: se lo pide a [Ollama](https://ollama.com), un programa aparte
-que ejecuta modelos en este equipo. La configuración muestra los modelos que
-tiene Ollama y que pueden mirar una imagen.
+Un modelo que ve imágenes escribe un título (unas pocas palabras), un pie de
+foto (una frase objetiva) y hasta doce palabras clave para cada foto. rangée
+no contiene ningún modelo de este tipo: se lo pide a
+[Ollama](https://ollama.com), un programa aparte que ejecuta modelos en este
+equipo. La configuración muestra los modelos que tiene Ollama y que pueden
+mirar una imagen.
 
-- Solo se rellenan un pie de foto vacío y unas palabras clave vacías: lo
-  que has escrito tú no se sustituye nunca.
+- Solo se rellenan un título vacío, un pie de foto vacío y unas palabras
+  clave vacías: lo que has escrito tú no se sustituye nunca. Las fotos
+  descritas antes de que rangée escribiera títulos reciben uno cuando eliges
+  **Analizar › Lo que falta**.
 - Las fotos que son casi la misma imagen reciben una sola descripción,
   escrita para la más nítida. Es más estricto que para las fotos parecidas.
 - El modelo solo puede usar palabras de la lista de Open Images: «belts» se
@@ -1701,7 +1704,7 @@ Quién sale en cada foto, y lo que un modelo escribió de ella:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person <> ''"
-sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.title, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"
 ```
 
 Nitidez y zonas quemadas o empastadas, la menos nítida primero:

@@ -1369,6 +1369,10 @@ gaan verloren.
 - Een foto **zonder positie** krijgt bij het importeren de positie van de
   foto die er in tijd het dichtst bij ligt (standaard hooguit een uur), en
   wordt gemarkeerd als foto met een geleende positie.
+  Waarom: veel camera’s krijgen hun positie van uw telefoon, via Bluetooth.
+  Die verbinding valt soms een tijdje weg: enkele foto’s hebben dan geen
+  positie, terwijl de foto’s vlak ervoor en vlak erna de juiste hebben.
+  Lenen vult die gaten.
 - Foto’s die al op de schijf staan en er een zouden kunnen lenen, staan
   onder **Kunnen lenen**: accepteer voor alle of één voor één, weiger, of
   stel de positie in door coördinaten of een plaatsnaam te typen.

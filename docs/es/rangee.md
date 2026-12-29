@@ -1355,6 +1355,10 @@ pierden.
 - Una foto **sin posición** toma, al importarse, la posición de la foto
   más cercana en el tiempo (una hora como máximo, por defecto), y queda
   marcada como foto con posición prestada.
+  Por qué: muchas cámaras reciben su posición de tu teléfono, por Bluetooth.
+  Esa conexión a veces se corta un rato: algunas fotos se quedan entonces
+  sin posición, aunque las tomadas justo antes y justo después tienen la
+  correcta. El préstamo rellena esos huecos.
 - Las fotos que ya están en la unidad y que podrían tomar una prestada
   aparecen en **Pueden tomar una prestada**: acepta para todas o una por
   una, rechaza, o fija la posición escribiendo unas coordenadas o un

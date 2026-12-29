@@ -1386,6 +1386,10 @@ visages sont perdus.
 - Une photo **sans position** prend, à l’import, la position de la photo la
   plus proche dans le temps (une heure au plus par défaut), et est marquée
   comme l’ayant empruntée.
+  Pourquoi : beaucoup d’appareils photo reçoivent leur position de votre
+  téléphone, en Bluetooth. Cette connexion se coupe parfois un moment :
+  quelques photos n’ont alors pas de position, alors que celles prises juste
+  avant et juste après ont la bonne. L’emprunt comble ces trous.
 - Les photos déjà sur le disque qui pourraient en emprunter une sont listées
   sous **Peuvent emprunter** : acceptez pour toutes ou une par une, refusez,
   ou donnez la position en tapant des coordonnées ou un nom de lieu.

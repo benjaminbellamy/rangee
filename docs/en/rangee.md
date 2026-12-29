@@ -1270,6 +1270,10 @@ album is looked at again there, and the names of its faces are lost.
 - A photo **without a position** takes, when imported, the position of the
   photo nearest in time (an hour at most by default), and is marked as
   having borrowed it.
+  Why: many cameras get their position from your phone, over Bluetooth. That
+  connection sometimes drops for a while: some photos then have no position,
+  though those taken just before and just after have the right one.
+  Borrowing fills these gaps.
 - Photos already on the drive that could borrow one are listed under **Can
   borrow**: accept for all or one by one, refuse, or set the position by
   typing coordinates or a place name.

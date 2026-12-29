@@ -1405,6 +1405,10 @@ wird dort neu durchgesehen, und die Namen seiner Gesichter gehen verloren.
 - Ein Foto **ohne Position** übernimmt beim Import die Position des
   zeitlich nächsten Fotos (in der Voreinstellung höchstens eine Stunde
   entfernt) und wird als Foto mit übernommener Position gekennzeichnet.
+  Warum: Viele Kameras bekommen ihre Position über Bluetooth von Ihrem
+  Telefon. Diese Verbindung bricht manchmal eine Weile ab: Einige Fotos
+  haben dann keine Position, obwohl die Fotos kurz davor und kurz danach die
+  richtige haben. Die Übernahme schließt diese Lücken.
 - Fotos, die bereits auf dem Laufwerk sind und eine Position übernehmen
   könnten, stehen unter **Übernahme möglich**: Nehmen Sie für alle oder
   einzeln an, lehnen Sie ab, oder legen Sie die Position fest, indem Sie

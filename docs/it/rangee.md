@@ -1348,6 +1348,10 @@ volti vanno persi.
   posizione della foto più vicina nel tempo (al massimo un'ora, se non si
   cambia l'impostazione), ed è contrassegnata come foto che l'ha presa in
   prestito.
+  Perché: molte fotocamere ricevono la posizione dal telefono, via
+  Bluetooth. Questo collegamento a volte cade per un po': alcune foto
+  restano allora senza posizione, anche se quelle scattate subito prima e
+  subito dopo hanno quella giusta. Il prestito colma questi vuoti.
 - Le foto già presenti sull'unità che potrebbero prenderne una in prestito
   sono elencate sotto **Possono prenderla in prestito**: accettare per
   tutte o una per una, rifiutare, o impostare la posizione digitando

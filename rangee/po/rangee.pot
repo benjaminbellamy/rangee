@@ -3959,7 +3959,7 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
-msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar always both"
+msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar and the links of the home page always both"
 msgstr ""
 
 msgid "The language rangée speaks, from its next start"

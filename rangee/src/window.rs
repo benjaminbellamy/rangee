@@ -1186,9 +1186,9 @@ pub(crate) fn labelled_button(
     button
 }
 
-/// A button of the bar at the bottom, which shows its icon and its words
-/// whatever the user chose for the others; and its icon.
-fn strip_button(
+/// A button of the bar at the bottom, or a link of the home page, which shows
+/// its icon and its words whatever the user chose for the others; and its icon.
+fn button_in_full(
     sender: &Sender<Message>,
     icon: &str,
     words: &str,
@@ -9306,7 +9306,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         (
             tr("Buttons"),
             tr(
-                "What buttons show. Those of the top bar are always icons, those of the bottom bar always both",
+                "What buttons show. Those of the top bar are always icons, those of the bottom bar and the links of the home page always both",
             ),
             &face_names,
             &FACES,
@@ -10872,7 +10872,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let strip = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     strip.add_css_class("toolbar");
     strip.add_css_class("bottom-bar");
-    let (tasks_button, tasks_icon) = strip_button(
+    let (tasks_button, tasks_icon) = button_in_full(
         &sender,
         "rangee-tasks-symbolic",
         &tr("Tasks"),
@@ -10888,7 +10888,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     ringed.set_child(Some(&tasks_button));
     ringed.add_overlay(&tasks_ring);
     strip.append(&ringed);
-    let (log_button, _) = strip_button(
+    let (log_button, _) = button_in_full(
         &sender,
         "text-x-generic-symbolic",
         &tr("Log"),
@@ -10901,7 +10901,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     status.set_wrap(false);
     status.set_ellipsize(gtk::pango::EllipsizeMode::End);
     strip.append(&status);
-    let (undo_button, _) = strip_button(
+    let (undo_button, _) = button_in_full(
         &sender,
         "edit-undo-symbolic",
         &tr("Undo"),
@@ -20926,7 +20926,7 @@ impl Ui {
                 || Message::MakeCopy,
             ),
         ] {
-            let button = labelled_button(&self.sender, icon, label, tooltip, message);
+            let (button, _) = button_in_full(&self.sender, icon, &label, &tooltip, message);
             // Links, as those at the foot of the page, one under the other.
             button.add_css_class("flat");
             button.set_halign(gtk::Align::Start);
@@ -21372,7 +21372,7 @@ impl Ui {
                 || Message::Go(Place::Settings),
             ),
         ] {
-            let link = labelled_button(&self.sender, icon, label, tooltip, message);
+            let (link, _) = button_in_full(&self.sender, icon, &label, &tooltip, message);
             link.add_css_class("flat");
             links.append(&link);
         }

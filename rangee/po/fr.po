@@ -3965,8 +3965,8 @@ msgstr "Clair, sombre, ou comme le système"
 msgid "Buttons"
 msgstr "Boutons"
 
-msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar always both"
-msgstr "Ce que montrent les boutons. Ceux de la barre du haut sont toujours des icônes, ceux de la barre du bas montrent toujours les deux"
+msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar and the links of the home page always both"
+msgstr "Ce que montrent les boutons. Ceux de la barre du haut sont toujours des icônes, ceux de la barre du bas et les liens de la page d’accueil montrent toujours les deux"
 
 msgid "The language rangée speaks, from its next start"
 msgstr "La langue que parle rangée, à partir de son prochain démarrage"

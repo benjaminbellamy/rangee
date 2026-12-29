@@ -1,0 +1,579 @@
+//! Albums shared by a link: a page and copies of photos in a container of an
+//! S3 storage kept for that, which anyone who has the link can open.
+//!
+//! Each album has a folder of its own there, whose name cannot be guessed.
+//! Its photos are named after what they hold, so that an album sent again
+//! only sends what changed. The drive keeps the list of its albums in a small
+//! file at its root, and each photo keeps the links it was shared by.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+
+use crate::folder_db::{FolderDb, RANGEE_DIR, listed_exports, write_atomically};
+use crate::hash::to_hex;
+use crate::image_copy::{TwoSizes, two_sizes_of};
+use crate::marks::{Codes, Marks};
+use crate::publish::{Files, NotPublished, Published, files_to_send};
+use crate::rights::{Licence, Rights};
+use crate::s3::Bucket;
+use crate::{Error, Result, now_utc};
+
+/// The name the photos keep of this way of sharing.
+pub const NAME: &str = "link";
+const FILE_NAME: &str = "LINKS";
+const PAGE: &str = "index.html";
+/// The names of the photos never change what they hold.
+const FOR_GOOD: &str = "public, max-age=31536000, immutable";
+/// The page does: a browser asks whether it did.
+const ASK_AGAIN: &str = "no-cache";
+
+/// An album shared by a link, as the drive remembers it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SharedAlbum {
+    /// The name of its folder in the container.
+    pub id: String,
+    pub link: String,
+    pub title: String,
+    pub text: String,
+    /// The album of the library it shows whole; `None` for photos chosen
+    /// one by one.
+    pub whole: Option<String>,
+    pub rights: Option<Rights>,
+    /// How the marks were set, as the settings write it.
+    pub marks: String,
+    /// The most pixels of the longer side of the copies.
+    pub largest: Option<u32>,
+    pub download: bool,
+    pub captions: bool,
+    /// When it was first shared, and when that last changed.
+    pub made: String,
+    pub changed: String,
+    pub photos: usize,
+    /// Whether all of it is there: not when the line failed on the way.
+    pub complete: bool,
+    /// Whether it was taken away. It stays listed, for the other drives to
+    /// know.
+    pub stopped: bool,
+}
+
+/// A photo to share: its folder, by its place on the drive, and its name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Chosen {
+    pub folder: String,
+    pub stem: String,
+}
+
+/// What became of an album to share.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Report {
+    /// Photos sent, and photos that were there already.
+    pub sent: usize,
+    pub kept: usize,
+    pub left_out: Vec<NotPublished>,
+    /// Whether it was stopped before the end: what was sent is taken away.
+    pub stopped: bool,
+}
+
+fn refused(reason: impl Into<String>) -> Error {
+    Error::Publishing(reason.into())
+}
+
+/// A name of 128 bits drawn at random: the link is all it takes to see the
+/// album, and must not be guessed.
+fn drawn() -> Result<String> {
+    let mut bytes = [0; 16];
+    getrandom::fill(&mut bytes).map_err(|error| refused(error.to_string()))?;
+    Ok(to_hex(&bytes))
+}
+
+impl SharedAlbum {
+    /// An album to be shared in this container.
+    pub fn new(bucket: &Bucket, title: &str) -> Result<SharedAlbum> {
+        let id = drawn()?;
+        let now = now_utc();
+        Ok(SharedAlbum {
+            link: bucket.address_of(&format!("{id}/{PAGE}")),
+            id,
+            title: title.to_string(),
+            text: String::new(),
+            whole: None,
+            rights: None,
+            marks: String::new(),
+            largest: None,
+            download: false,
+            captions: false,
+            made: now.clone(),
+            changed: now,
+            photos: 0,
+            complete: false,
+            stopped: false,
+        })
+    }
+
+    fn key(&self, name: &str) -> String {
+        format!("{}/{name}", self.id)
+    }
+
+    /// Nothing is sent nor deleted anywhere but in the folder of the album,
+    /// in the container it was shared from.
+    fn check_place(&self, bucket: &Bucket) -> Result<()> {
+        let drawn = self.id.len() == 32 && self.id.bytes().all(|byte| byte.is_ascii_hexdigit());
+        if !drawn || bucket.address_of(&self.key(PAGE)) != self.link {
+            return Err(refused(format!(
+                "{} is not in the container of the settings",
+                self.link
+            )));
+        }
+        Ok(())
+    }
+
+    fn written(&self) -> Value {
+        json!({
+            "id": self.id,
+            "link": self.link,
+            "title": self.title,
+            "text": self.text,
+            "whole": self.whole,
+            "licence": self.rights.as_ref().map(|rights| rights.licence.code()),
+            "author": self.rights.as_ref().map(|rights| &rights.author),
+            "marks": self.marks,
+            "largest": self.largest,
+            "download": self.download,
+            "captions": self.captions,
+            "made": self.made,
+            "changed": self.changed,
+            "photos": self.photos,
+            "complete": self.complete,
+            "stopped": self.stopped,
+        })
+    }
+
+    fn of(written: &Value) -> Option<SharedAlbum> {
+        let text = |name: &str| written[name].as_str().map(str::to_string);
+        let rights = match text("licence") {
+            Some(code) => Some(Rights {
+                licence: Licence::parse(&code)?,
+                author: text("author")?,
+            }),
+            None => None,
+        };
+        Some(SharedAlbum {
+            id: text("id")?,
+            link: text("link")?,
+            title: text("title")?,
+            text: text("text")?,
+            whole: text("whole"),
+            rights,
+            marks: text("marks")?,
+            largest: written["largest"]
+                .as_u64()
+                .and_then(|side| u32::try_from(side).ok()),
+            download: written["download"].as_bool()?,
+            captions: written["captions"].as_bool()?,
+            made: text("made")?,
+            changed: text("changed")?,
+            photos: usize::try_from(written["photos"].as_u64()?).ok()?,
+            complete: written["complete"].as_bool()?,
+            stopped: written["stopped"].as_bool()?,
+        })
+    }
+}
+
+fn file(root: &Path) -> PathBuf {
+    root.join(RANGEE_DIR).join(FILE_NAME)
+}
+
+/// The albums shared from a drive, the latest first, with those that are
+/// shared no longer.
+pub fn read(root: &Path) -> Result<Vec<SharedAlbum>> {
+    let path = file(root);
+    let text = match fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(Error::io(&path)(error)),
+    };
+    let mut albums = text
+        .lines()
+        .map(|line| {
+            serde_json::from_str(line)
+                .ok()
+                .and_then(|written| SharedAlbum::of(&written))
+                .ok_or_else(|| Error::BadValue {
+                    path: path.clone(),
+                    value: line.to_string(),
+                })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    albums.sort_by(|a, b| b.made.cmp(&a.made).then_with(|| a.id.cmp(&b.id)));
+    Ok(albums)
+}
+
+fn write(root: &Path, albums: &[SharedAlbum]) -> Result<()> {
+    let lines: String = albums
+        .iter()
+        .map(|album| format!("{}\n", album.written()))
+        .collect();
+    write_atomically(&file(root), &lines)
+}
+
+/// Remembers an album in place of what was known of it.
+fn remember(root: &Path, album: &SharedAlbum) -> Result<()> {
+    let mut albums = read(root)?;
+    albums.retain(|known| known.id != album.id);
+    albums.push(album.clone());
+    write(root, &albums)
+}
+
+/// Has two drives know the same albums. One that was stopped stays so; else
+/// what changed last is right.
+pub(crate) fn merge(here: &Path, there: &Path) -> Result<()> {
+    let (mine, theirs) = (read(here)?, read(there)?);
+    let mut both: BTreeMap<String, SharedAlbum> = BTreeMap::new();
+    for album in mine.iter().chain(&theirs) {
+        let newer = both
+            .get(&album.id)
+            .is_none_or(|known| (album.stopped, &album.changed) > (known.stopped, &known.changed));
+        if newer {
+            both.insert(album.id.clone(), album.clone());
+        }
+    }
+    let both: Vec<SharedAlbum> = both.into_values().collect();
+    for (root, known) in [(here, mine), (there, theirs)] {
+        if both.len() != known.len() || both.iter().any(|album| !known.contains(album)) {
+            write(root, &both)?;
+        }
+    }
+    Ok(())
+}
+
+/// A photo as the page shows it.
+struct OnPage {
+    name: String,
+    small: String,
+    size: (u32, u32),
+    small_size: (u32, u32),
+    caption: String,
+}
+
+fn escaped(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+/// The page: it holds all it needs but the photos beside it, and is told to
+/// load nothing from anywhere else.
+fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
+    let title = escaped(album.title.trim());
+    let text = match album.text.trim() {
+        "" => String::new(),
+        text => format!("<p>{}</p>\n", escaped(text)),
+    };
+    let shown: String = photos
+        .iter()
+        .map(|photo| {
+            let caption = escaped(&photo.caption);
+            let told = match caption.as_str() {
+                "" => String::new(),
+                _ => format!("<figcaption>{caption}</figcaption>"),
+            };
+            format!(
+                "<figure><a href=\"{}\" data-size=\"{}x{}\"><img src=\"{}\" width=\"{}\" \
+                 height=\"{}\" alt=\"{caption}\" loading=\"lazy\"></a>{told}</figure>\n",
+                photo.name,
+                photo.size.0,
+                photo.size.1,
+                photo.small,
+                photo.small_size.0,
+                photo.small_size.1
+            )
+        })
+        .collect();
+    let rights = match &album.rights {
+        Some(rights) => format!("<footer>{}</footer>\n", escaped(&rights.line())),
+        None => String::new(),
+    };
+    format!(
+        "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n\
+         <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
+         <meta name=\"robots\" content=\"noindex, nofollow\">\n\
+         <meta name=\"referrer\" content=\"no-referrer\">\n\
+         <meta http-equiv=\"Content-Security-Policy\" \
+         content=\"default-src 'none'; img-src 'self'\">\n\
+         <title>{title}</title>\n</head>\n<body>\n<h1>{title}</h1>\n{text}{shown}{rights}\
+         </body>\n</html>\n"
+    )
+}
+
+/// The files of a photo to send, by their names, and how the page shows it.
+fn named(
+    copy: TwoSizes,
+    rights: Option<&Rights>,
+    caption: String,
+) -> ([(String, Vec<u8>); 2], OnPage) {
+    let signed = |jpeg: Vec<u8>| {
+        rights
+            .and_then(|rights| rights.written_in(&jpeg))
+            .unwrap_or(jpeg)
+    };
+    let (large, small) = (signed(copy.large), signed(copy.small));
+    // Half of the checksum is enough to tell them apart, and says nothing.
+    let base = to_hex(&Sha256::digest(&large)[..16]);
+    let shown = OnPage {
+        name: format!("{base}.jpg"),
+        small: format!("{base}-small.jpg"),
+        size: copy.size,
+        small_size: copy.small_size,
+        caption,
+    };
+    (
+        [(shown.name.clone(), large), (shown.small.clone(), small)],
+        shown,
+    )
+}
+
+/// Makes the copies of the photos and sends those the storage lacks.
+struct Sending<'a> {
+    root: &'a Path,
+    bucket: &'a Bucket,
+    album: &'a SharedAlbum,
+    marks: Option<&'a Marks>,
+    codes: Option<Codes>,
+    /// What the folder of the album held before.
+    held: &'a BTreeSet<String>,
+    sent: Vec<String>,
+    shown: Vec<OnPage>,
+    /// The photos that went, with the codes they bear.
+    went: Vec<(Chosen, Option<String>)>,
+    report: Report,
+}
+
+impl Sending<'_> {
+    /// Sends a photo; the inner `Err` says why it is left out.
+    fn photo(&mut self, chosen: &Chosen) -> Result<std::result::Result<(), String>> {
+        let dir = self.root.join(&chosen.folder);
+        let folder = FolderDb::open_read_only(&dir)?;
+        let photos = folder.files_by_photo()?;
+        let Some(photo) = photos.iter().find(|files| files[0].stem == chosen.stem) else {
+            return Ok(Err("it is no longer in its album".to_string()));
+        };
+        if photo[0].marked {
+            return Ok(Err("it is marked for the trash".to_string()));
+        }
+        let files = files_to_send(&dir, photo, &listed_exports(&dir)?, Files::BestOnly)?;
+        // A photo keeps its code in an album: the same copy is there already.
+        let before = folder
+            .published()?
+            .into_iter()
+            .find(|(stem, one)| *stem == chosen.stem && one.link == self.album.link)
+            .and_then(|(_, one)| one.code);
+        let code = match (&mut self.codes, before) {
+            (None, _) => None,
+            (Some(_), Some(code)) => Some(code),
+            (Some(codes), None) => Some(codes.another()?),
+        };
+        let marked = self.marks.map(|marks| (marks, code.as_deref()));
+        let copy = match files.first() {
+            Some(file) => match two_sizes_of(&file.path, self.album.largest, marked) {
+                Err(Error::Picture { reason, .. }) => return Ok(Err(reason)),
+                copy => copy?,
+            },
+            None => None,
+        };
+        let Some(copy) = copy else {
+            return Ok(Err("it holds no picture".to_string()));
+        };
+        let caption = match self.album.captions {
+            true => folder.annotations_of(&chosen.stem)?.caption,
+            false => String::new(),
+        };
+        let (files, shown) = named(copy, self.album.rights.as_ref(), caption);
+        let mut new = false;
+        for (name, body) in files {
+            let key = self.album.key(&name);
+            if !self.held.contains(&key) && !self.sent.contains(&key) {
+                // Named first: one whose answer is lost may be there.
+                self.sent.push(key.clone());
+                self.bucket.put_open(&key, &body, "image/jpeg", FOR_GOOD)?;
+                new = true;
+            }
+        }
+        match new {
+            true => self.report.sent += 1,
+            false => self.report.kept += 1,
+        }
+        self.shown.push(shown);
+        self.went.push((chosen.clone(), code));
+        Ok(Ok(()))
+    }
+
+    /// Has the photos that went keep the link.
+    fn record(&self) -> Result<()> {
+        let at = now_utc();
+        let mut by_folder: BTreeMap<&str, Vec<(&str, &Option<String>)>> = BTreeMap::new();
+        for (chosen, code) in &self.went {
+            let photos = by_folder.entry(&chosen.folder).or_default();
+            photos.push((&chosen.stem, code));
+        }
+        for (place, photos) in by_folder {
+            let folder = FolderDb::open_or_create(&self.root.join(place))?;
+            for (stem, code) in photos {
+                folder.set_published(
+                    stem,
+                    &Published {
+                        service: NAME.to_string(),
+                        at: at.clone(),
+                        link: self.album.link.clone(),
+                        code: code.clone(),
+                    },
+                )?;
+            }
+            folder.write_manifest_and_state()?;
+        }
+        Ok(())
+    }
+}
+
+fn held(bucket: &Bucket, album: &SharedAlbum) -> Result<BTreeSet<String>> {
+    let objects = bucket.list(&album.key(""))?;
+    Ok(objects.into_iter().map(|object| object.key).collect())
+}
+
+/// Shares an album, or brings one already shared up to date: the photos are
+/// those given, in that order, and no other stays there. The page comes
+/// last: the link never shows half an album. `on_photo` is told, after each
+/// photo, how many were dealt with. When the line fails, the album is
+/// remembered as incomplete, and sharing it again goes on.
+pub fn share(
+    root: &Path,
+    bucket: &Bucket,
+    album: &SharedAlbum,
+    photos: &[Chosen],
+    marks: Option<&Marks>,
+    cancel: &AtomicBool,
+    on_photo: &mut dyn FnMut(usize),
+) -> Result<Report> {
+    album.check_place(bucket)?;
+    let known = read(root)?.into_iter().find(|known| known.id == album.id);
+    if known.as_ref().is_some_and(|known| known.stopped) {
+        return Err(refused("this album is shared no longer"));
+    }
+    let complete = known.as_ref().is_some_and(|known| known.complete);
+    let before = held(bucket, album)?;
+    // Known before anything goes: what is there can always be taken away.
+    if !complete {
+        remember(root, album)?;
+    }
+
+    let mut sending = Sending {
+        root,
+        bucket,
+        album,
+        marks,
+        codes: match marks {
+            Some(marks) if marks.coded() => Some(Codes::of(root)?),
+            _ => None,
+        },
+        held: &before,
+        sent: Vec::new(),
+        shown: Vec::new(),
+        went: Vec::new(),
+        report: Report::default(),
+    };
+    let outcome = (|| {
+        for (at, chosen) in photos.iter().enumerate() {
+            if cancel.load(Ordering::Relaxed) {
+                break;
+            }
+            if let Err(reason) = sending.photo(chosen)? {
+                sending.report.left_out.push(NotPublished {
+                    name: chosen.stem.clone(),
+                    reason,
+                });
+            }
+            on_photo(at + 1);
+        }
+        Ok(())
+    })();
+    if let Err(error) = outcome {
+        // What went keeps its code: it is not sent a second time.
+        sending.record()?;
+        return Err(error);
+    }
+    if cancel.load(Ordering::Relaxed) || sending.shown.is_empty() {
+        for key in &sending.sent {
+            bucket.delete(key)?;
+        }
+        if !complete {
+            stop(root, bucket, album)?;
+        }
+        if !cancel.load(Ordering::Relaxed) {
+            return Err(refused("no photo to share"));
+        }
+        sending.report.stopped = true;
+        return Ok(sending.report);
+    }
+
+    sending.record()?;
+    let page_key = album.key(PAGE);
+    let html = page(album, &sending.shown);
+    bucket.put_open(
+        &page_key,
+        html.as_bytes(),
+        "text/html; charset=utf-8",
+        ASK_AGAIN,
+    )?;
+    if !bucket.is_open(&page_key)? {
+        return Err(refused(
+            "the storage took the album but does not let others open it",
+        ));
+    }
+    let wanted: BTreeSet<String> = sending
+        .shown
+        .iter()
+        .flat_map(|photo| [album.key(&photo.name), album.key(&photo.small)])
+        .chain([page_key])
+        .collect();
+    for key in before.difference(&wanted) {
+        bucket.delete(key)?;
+    }
+    remember(
+        root,
+        &SharedAlbum {
+            made: known.map_or_else(|| album.made.clone(), |known| known.made),
+            changed: now_utc(),
+            photos: sending.shown.len(),
+            complete: true,
+            ..album.clone()
+        },
+    )?;
+    Ok(sending.report)
+}
+
+/// Takes an album away: its page first, then its photos. The photos of the
+/// drive keep the link, which tells where a copy found later comes from.
+pub fn stop(root: &Path, bucket: &Bucket, album: &SharedAlbum) -> Result<()> {
+    album.check_place(bucket)?;
+    bucket.delete(&album.key(PAGE))?;
+    for key in held(bucket, album)? {
+        bucket.delete(&key)?;
+    }
+    if let Some(left) = held(bucket, album)?.first() {
+        return Err(refused(format!("{left} is still on the storage")));
+    }
+    remember(
+        root,
+        &SharedAlbum {
+            changed: now_utc(),
+            stopped: true,
+            ..album.clone()
+        },
+    )
+}

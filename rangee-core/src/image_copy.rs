@@ -4,9 +4,10 @@
 use std::path::Path;
 
 use crate::error::{Error, Result};
+use crate::heif::Pixels;
 use crate::marks::Marks;
 use crate::metadata::exif_for_copy;
-use crate::thumbs::picture_within;
+use crate::thumbs::{encoded, picture_within, resized};
 
 /// What a copy keeps of what the file says beside its picture.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,18 +54,14 @@ pub fn jpeg_of(path: &Path, copy: &CopyAs) -> Result<Option<Vec<u8>>> {
     marked_jpeg_of(path, copy, None)
 }
 
-/// The same with marks on it, and with this code when they ask for one.
-pub(crate) fn marked_jpeg_of(
+/// The picture of a photo file with the marks asked for.
+fn marked_picture(
     path: &Path,
-    copy: &CopyAs,
+    longest: Option<u32>,
     marks: Option<(&Marks, Option<&str>)>,
-) -> Result<Option<Vec<u8>>> {
-    let Some(mut picture) = picture_within(path, copy.longest.unwrap_or(u32::MAX))? else {
+) -> Result<Option<Pixels>> {
+    let Some(mut picture) = picture_within(path, longest.unwrap_or(u32::MAX))? else {
         return Ok(None);
-    };
-    let refused = |error: jpeg_encoder::EncodingError| Error::Picture {
-        path: path.to_path_buf(),
-        reason: error.to_string(),
     };
     if let Some((marks, code)) = marks {
         marks
@@ -74,6 +71,62 @@ pub(crate) fn marked_jpeg_of(
                 reason,
             })?;
     }
+    Ok(Some(picture))
+}
+
+/// The longer side of the small copies a page shows many of, sharp on a
+/// screen with twice the usual pixels.
+const SMALL: u32 = 640;
+const PAGE_QUALITY: u8 = 88;
+const SMALL_QUALITY: u8 = 80;
+
+/// The copies of a photo for a page. Their files say nothing beside the
+/// picture.
+pub(crate) struct TwoSizes {
+    pub large: Vec<u8>,
+    pub small: Vec<u8>,
+    pub size: (u32, u32),
+    pub small_size: (u32, u32),
+}
+
+/// Both copies, the small one made from the large one: it bears its marks.
+pub(crate) fn two_sizes_of(
+    path: &Path,
+    longest: Option<u32>,
+    marks: Option<(&Marks, Option<&str>)>,
+) -> Result<Option<TwoSizes>> {
+    let Some(picture) = marked_picture(path, longest, marks)? else {
+        return Ok(None);
+    };
+    let size = (picture.width, picture.height);
+    let made = encoded(&picture, PAGE_QUALITY).and_then(|large| {
+        let small = resized(picture, 1, SMALL, 1.0)?;
+        Ok(TwoSizes {
+            large,
+            small: encoded(&small, SMALL_QUALITY)?,
+            size,
+            small_size: (small.width, small.height),
+        })
+    });
+    made.map(Some).map_err(|reason| Error::Picture {
+        path: path.to_path_buf(),
+        reason,
+    })
+}
+
+/// The same with marks on it, and with this code when they ask for one.
+pub(crate) fn marked_jpeg_of(
+    path: &Path,
+    copy: &CopyAs,
+    marks: Option<(&Marks, Option<&str>)>,
+) -> Result<Option<Vec<u8>>> {
+    let Some(picture) = marked_picture(path, copy.longest, marks)? else {
+        return Ok(None);
+    };
+    let refused = |error: jpeg_encoder::EncodingError| Error::Picture {
+        path: path.to_path_buf(),
+        reason: error.to_string(),
+    };
     let mut jpeg = Vec::new();
     let mut encoder = jpeg_encoder::Encoder::new(&mut jpeg, copy.quality.clamp(1, 100));
     let said = match copy.metadata {

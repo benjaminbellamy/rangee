@@ -17,6 +17,7 @@ use crate::kept_albums::KeptAlbums;
 use crate::keyword_tree;
 use crate::lens_ratio;
 use crate::library_db::{AlbumTarget, Library, discover_albums, unix_seconds};
+use crate::link;
 use crate::thumbs::{ThumbStore, make_thumbnail};
 use crate::{Error, Result};
 
@@ -866,6 +867,7 @@ fn sync_steps(
     synced.albums_moved = differences.moves_here.albums() + differences.moves_there.albums();
     // Before files are brought: their small pictures are made on arrival.
     lens_ratio::merge(here, there)?;
+    link::merge(here, there)?;
     synced.to_there = bring_across(here, there, &differences.to_there, cancel, on_event)?;
     if synced.to_there.stopped {
         return Ok(());

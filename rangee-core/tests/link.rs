@@ -1,0 +1,559 @@
+//! Sharing albums by a link on a stand-in for an S3 storage.
+
+// Only some of the shared helpers are used here.
+#[allow(dead_code)]
+mod common;
+
+use std::collections::BTreeMap;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpListener;
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+use common::{card, import_card, jpeg_at, picture, target};
+use rangee_core::albums::Change;
+use rangee_core::folder_db::FolderDb;
+use rangee_core::library_db::Library;
+use rangee_core::link::{Chosen, NAME, Report, SharedAlbum, read, share, stop};
+use rangee_core::marks::{Corner, Marks};
+use rangee_core::rights::{Licence, Rights};
+use rangee_core::s3::{Access, Bucket};
+use rangee_core::sync::{start_copy, sync};
+use rangee_core::traced::by_code;
+
+const ALBUM: &str = "2026/2026-08 Shoot";
+const DATE: &str = "2026:08:12 20:22:40";
+
+struct Object {
+    body: Vec<u8>,
+    kind: String,
+    open: bool,
+}
+
+#[derive(Default)]
+struct Server {
+    objects: BTreeMap<String, Object>,
+    /// The keys sent, in order.
+    sent: Vec<String>,
+    /// Refuses what is sent once that many objects were taken.
+    full_at: Option<usize>,
+    /// Whether it takes objects for all to read but keeps them closed.
+    closed: bool,
+}
+
+impl Server {
+    fn answer(
+        &mut self,
+        method: &str,
+        key: &str,
+        query: &str,
+        headers: &BTreeMap<String, String>,
+        body: Vec<u8>,
+    ) -> (u16, Vec<u8>) {
+        let signed = headers.contains_key("authorization");
+        match method {
+            "GET" if !signed => match self.objects.get(key) {
+                Some(object) if object.open => (200, object.body.clone()),
+                _ => (403, Vec::new()),
+            },
+            "GET" => {
+                let prefix = query.rsplit_once("prefix=").unwrap().1.replace("%2F", "/");
+                let listed: String = self
+                    .objects
+                    .iter()
+                    .filter(|(key, _)| key.starts_with(&prefix))
+                    .map(|(key, object)| {
+                        let size = object.body.len();
+                        format!("<Contents><Key>{key}</Key><Size>{size}</Size></Contents>")
+                    })
+                    .collect();
+                let list = format!("<ListBucketResult>{listed}</ListBucketResult>");
+                (200, list.into_bytes())
+            }
+            "PUT" => {
+                if self.full_at.is_some_and(|most| self.sent.len() >= most) {
+                    let refusal = "<Error><Code>QuotaExceeded</Code></Error>";
+                    return (403, refusal.as_bytes().to_vec());
+                }
+                self.sent.push(key.to_string());
+                let object = Object {
+                    body,
+                    kind: headers["content-type"].clone(),
+                    open: headers["x-amz-acl"] == "public-read" && !self.closed,
+                };
+                self.objects.insert(key.to_string(), object);
+                (200, Vec::new())
+            }
+            "DELETE" => {
+                self.objects.remove(key);
+                (204, Vec::new())
+            }
+            _ => panic!("{method} {key} is never asked"),
+        }
+    }
+
+    /// The page of an album, and its photos in the order it shows them.
+    fn page(&self, album: &SharedAlbum) -> (String, Vec<&Object>) {
+        let page = &self.objects[&format!("{}/index.html", album.id)];
+        assert!(page.open && page.kind.starts_with("text/html"));
+        let page = String::from_utf8(page.body.clone()).unwrap();
+        let photos = page
+            .split("<a href=\"")
+            .skip(1)
+            .map(|rest| {
+                let name = rest.split('"').next().unwrap();
+                &self.objects[&format!("{}/{name}", album.id)]
+            })
+            .collect();
+        (page, photos)
+    }
+}
+
+/// Something that answers like an S3 storage on this computer.
+fn stand_in() -> (Bucket, Arc<Mutex<Server>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let bucket = Bucket::new(&Access {
+        address: format!("http://{}", listener.local_addr().unwrap()),
+        bucket: "shared".to_string(),
+        key_id: "the-id".to_string(),
+        secret: "the-secret".to_string(),
+    });
+    let server = Arc::new(Mutex::new(Server::default()));
+    let shared = server.clone();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut reader = BufReader::new(stream.unwrap());
+            let mut line = String::new();
+            if reader.read_line(&mut line).unwrap() == 0 {
+                continue;
+            }
+            let mut words = line.split(' ');
+            let (method, address) = (words.next().unwrap(), words.next().unwrap());
+            let mut headers = BTreeMap::new();
+            loop {
+                let mut header = String::new();
+                reader.read_line(&mut header).unwrap();
+                let Some((name, value)) = header.trim_end().split_once(": ") else {
+                    break;
+                };
+                headers.insert(name.to_lowercase(), value.to_string());
+            }
+            let length = headers.get("content-length");
+            let mut body = vec![0; length.map_or(0, |length| length.parse().unwrap())];
+            reader.read_exact(&mut body).unwrap();
+            let (path, query) = address.split_once('?').unwrap_or((address, ""));
+            let key = path.strip_prefix("/shared/").unwrap();
+            let mut server = shared.lock().unwrap();
+            let (status, answer) = server.answer(method, key, query, &headers, body);
+            let mut stream = reader.into_inner();
+            let length = answer.len();
+            write!(
+                stream,
+                "HTTP/1.1 {status} Said\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+            stream.write_all(&answer).unwrap();
+        }
+    });
+    (bucket, server)
+}
+
+/// A drive with an album of three photos, the first one captioned.
+fn library(dir: &Path) -> Library {
+    let photos = card(
+        &dir.join("card"),
+        &[
+            ("DSCF0001.JPG", picture(900, 600, [200, 30, 30], 1)),
+            ("DSCF0002.JPG", picture(900, 600, [30, 200, 30], 1)),
+            ("DSCF0003.JPG", picture(900, 600, [30, 30, 200], 1)),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.join("drive")).unwrap();
+    import_card(&mut library, &photos, &target(2026, 8, "Shoot"));
+    let caption = Change {
+        caption: Some("Ada <b>& Bo</b>".to_string()),
+        ..Change::default()
+    };
+    library
+        .annotate(
+            &target(2026, 8, "Shoot"),
+            &["DSCF0001".to_string()],
+            &caption,
+        )
+        .unwrap();
+    library
+}
+
+fn chosen(numbers: &[u32]) -> Vec<Chosen> {
+    numbers
+        .iter()
+        .map(|number| Chosen {
+            folder: ALBUM.to_string(),
+            stem: format!("DSCF{number:04}"),
+        })
+        .collect()
+}
+
+fn send(root: &Path, bucket: &Bucket, album: &SharedAlbum, numbers: &[u32]) -> Report {
+    let never = AtomicBool::new(false);
+    share(
+        root,
+        bucket,
+        album,
+        &chosen(numbers),
+        None,
+        &never,
+        &mut |_| {},
+    )
+    .unwrap()
+}
+
+fn an_album(bucket: &Bucket) -> SharedAlbum {
+    SharedAlbum {
+        whole: Some("Shoot".to_string()),
+        marks: "bottom-right name".to_string(),
+        largest: Some(800),
+        download: true,
+        captions: true,
+        ..SharedAlbum::new(bucket, "Summer & \"sun\"").unwrap()
+    }
+}
+
+#[test]
+fn an_album_is_a_page_anyone_opens_with_photos_that_say_nothing_else() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (bucket, server) = stand_in();
+    let album = SharedAlbum {
+        rights: Some(Rights {
+            author: "Amélie".to_string(),
+            licence: Licence::Reserved,
+        }),
+        ..an_album(&bucket)
+    };
+
+    let report = send(library.root(), &bucket, &album, &[2, 1]);
+
+    assert_eq!((report.sent, report.kept, report.stopped), (2, 0, false));
+    assert!(report.left_out.is_empty());
+    assert_eq!(ureq::get(&album.link).call().unwrap().status(), 200);
+    let server = server.lock().unwrap();
+    assert!(server.sent.last().unwrap().ends_with("/index.html"));
+    assert!(server.objects.values().all(|object| object.open));
+    let (page, photos) = server.page(&album);
+    assert!(page.contains("<title>Summer &amp; &quot;sun&quot;</title>"));
+    assert!(page.contains("<figcaption>Ada &lt;b&gt;&amp; Bo&lt;/b&gt;</figcaption>"));
+    assert!(page.contains("© Amélie"));
+    assert!(page.contains("noindex"));
+    // Nothing on the page tells what the drive calls the photos.
+    assert!(!page.contains("DSCF") && !page.contains("2026"));
+    let colours: Vec<Vec<u8>> = photos
+        .iter()
+        .map(|photo| {
+            assert_eq!(photo.kind, "image/jpeg");
+            let mut decoder = jpeg_decoder::Decoder::new(photo.body.as_slice());
+            let pixels = decoder.decode().unwrap();
+            let info = decoder.info().unwrap();
+            assert_eq!((info.width, info.height), (800, 533));
+            pixels[..3].to_vec()
+        })
+        .collect();
+    assert!(colours[0][1] > 150 && colours[1][0] > 150);
+
+    let known = read(library.root()).unwrap();
+    assert_eq!(known.len(), 1);
+    assert_eq!(
+        known[0],
+        SharedAlbum {
+            photos: 2,
+            complete: true,
+            changed: known[0].changed.clone(),
+            ..album.clone()
+        }
+    );
+    let folder = FolderDb::open_read_only(&library.root().join(ALBUM)).unwrap();
+    let kept: Vec<(String, String, String)> = folder
+        .published()
+        .unwrap()
+        .into_iter()
+        .map(|(stem, one)| (stem, one.service, one.link))
+        .collect();
+    let link = |stem: &str| (stem.to_string(), NAME.to_string(), album.link.clone());
+    assert_eq!(kept, [link("DSCF0001"), link("DSCF0002")]);
+}
+
+#[test]
+fn the_copies_say_neither_where_nor_when_nor_with_what() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut photo = picture(900, 600, [90, 90, 90], 1);
+    let said = jpeg_at(DATE, 48.85, 2.35, b"");
+    // The part of the file that says it, put in a picture.
+    let length = usize::from(u16::from_be_bytes([said[4], said[5]])) + 2;
+    assert_eq!(said[2..4], [0xFF, 0xE1]);
+    photo.splice(2..2, said[2..2 + length].iter().copied());
+    let photos = card(&dir.path().join("card"), &[("DSCF0001.JPG", photo)]);
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    import_card(&mut library, &photos, &target(2026, 8, "Shoot"));
+    let (bucket, server) = stand_in();
+    let album = an_album(&bucket);
+
+    send(library.root(), &bucket, &album, &[1]);
+
+    let server = server.lock().unwrap();
+    let copies: Vec<&Object> = server
+        .objects
+        .values()
+        .filter(|object| object.kind == "image/jpeg")
+        .collect();
+    assert_eq!(copies.len(), 2);
+    for copy in copies {
+        let holds = |text: &[u8]| copy.body.windows(text.len()).any(|part| part == text);
+        assert!(!holds(b"Exif") && !holds(b"2026"));
+    }
+}
+
+#[test]
+fn an_album_shared_again_sends_what_changed_and_takes_away_the_rest() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let root = library.root().to_path_buf();
+    let (bucket, server) = stand_in();
+    let album = an_album(&bucket);
+    send(&root, &bucket, &album, &[1, 2]);
+    let before = server.lock().unwrap().objects.len();
+    server.lock().unwrap().sent.clear();
+    library
+        .mark_photos(&target(2026, 8, "Shoot"), &["DSCF0001".to_string()], true)
+        .unwrap();
+
+    let album = SharedAlbum {
+        title: "Autumn".to_string(),
+        ..read(&root).unwrap().remove(0)
+    };
+    let report = send(&root, &bucket, &album, &[1, 2, 3]);
+
+    assert_eq!((report.sent, report.kept), (1, 1));
+    assert_eq!(report.left_out.len(), 1);
+    assert_eq!(report.left_out[0].name, "DSCF0001");
+    let server = server.lock().unwrap();
+    // The new photo in two sizes, and the page.
+    assert_eq!(server.sent.len(), 3);
+    assert_eq!(server.objects.len(), before);
+    let (page, photos) = server.page(&album);
+    assert!(page.contains("<h1>Autumn</h1>"));
+    assert_eq!(photos.len(), 2);
+    let known = read(&root).unwrap();
+    assert_eq!((known.len(), known[0].photos), (1, 2));
+    assert_eq!(known[0].link, album.link);
+}
+
+#[test]
+fn an_album_taken_away_leaves_nothing_but_what_the_photos_remember() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let root = library.root();
+    let (bucket, server) = stand_in();
+    let (gone, stays) = (an_album(&bucket), an_album(&bucket));
+    send(root, &bucket, &gone, &[1, 2]);
+    send(root, &bucket, &stays, &[1]);
+
+    stop(root, &bucket, &gone).unwrap();
+
+    let objects = &server.lock().unwrap().objects;
+    assert_eq!(objects.len(), 3);
+    assert!(objects.keys().all(|key| key.starts_with(&stays.id)));
+    let stopped = |id: &str| {
+        let known = read(root).unwrap();
+        known.iter().find(|album| album.id == id).unwrap().stopped
+    };
+    assert!(stopped(&gone.id) && !stopped(&stays.id));
+    let folder = FolderDb::open_read_only(&root.join(ALBUM)).unwrap();
+    assert_eq!(folder.published().unwrap().len(), 3);
+}
+
+#[test]
+fn an_album_taken_away_is_not_shared_again_nor_from_another_container() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let root = library.root();
+    let ((bucket, server), (other, other_server)) = (stand_in(), stand_in());
+    let album = an_album(&bucket);
+    send(root, &bucket, &album, &[1]);
+    let never = AtomicBool::new(false);
+    let again = |bucket: &Bucket, album: &SharedAlbum| {
+        share(
+            root,
+            bucket,
+            album,
+            &chosen(&[2]),
+            None,
+            &never,
+            &mut |_| {},
+        )
+    };
+
+    assert!(again(&other, &album).is_err());
+    assert!(stop(root, &other, &album).is_err());
+    // A name that is not one rangée drew could stand for anything there.
+    let everything = SharedAlbum {
+        id: String::new(),
+        link: bucket.address_of("/index.html"),
+        ..album.clone()
+    };
+    assert!(stop(root, &bucket, &everything).is_err());
+    assert!(other_server.lock().unwrap().objects.is_empty());
+    assert_eq!(server.lock().unwrap().objects.len(), 3);
+
+    stop(root, &bucket, &album).unwrap();
+    assert!(again(&bucket, &album).is_err());
+    assert!(server.lock().unwrap().objects.is_empty());
+}
+
+#[test]
+fn an_album_stopped_on_the_way_leaves_nothing_or_what_was_there() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let root = library.root();
+    let (bucket, server) = stand_in();
+    let album = an_album(&bucket);
+    let sent_until = |album: &SharedAlbum, numbers: &[u32], last: usize| {
+        let cancel = AtomicBool::new(false);
+        let mut on_photo = |count| cancel.store(count == last, Ordering::Relaxed);
+        share(
+            root,
+            &bucket,
+            album,
+            &chosen(numbers),
+            None,
+            &cancel,
+            &mut on_photo,
+        )
+        .unwrap()
+    };
+
+    assert!(sent_until(&album, &[1, 2], 1).stopped);
+    assert!(server.lock().unwrap().objects.is_empty());
+    assert!(read(root).unwrap()[0].stopped);
+    let folder = FolderDb::open_read_only(&root.join(ALBUM)).unwrap();
+    assert!(folder.published().unwrap().is_empty());
+
+    let album = an_album(&bucket);
+    send(root, &bucket, &album, &[1]);
+    assert!(sent_until(&album, &[2, 3], 1).stopped);
+    let server = server.lock().unwrap();
+    assert_eq!(server.objects.len(), 3);
+    assert_eq!(server.page(&album).1.len(), 1);
+}
+
+#[test]
+fn an_album_the_line_cut_is_remembered_and_goes_on_with_the_same_codes() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let root = library.root();
+    let (bucket, server) = stand_in();
+    let album = an_album(&bucket);
+    let marks = Marks {
+        corner: Corner::default(),
+        name: None,
+        letters: None,
+        hidden: true,
+    };
+    let never = AtomicBool::new(false);
+    let attempt = || {
+        share(
+            root,
+            &bucket,
+            &album,
+            &chosen(&[1, 2]),
+            Some(&marks),
+            &never,
+            &mut |_| {},
+        )
+    };
+    // The first photo in both sizes, and half of the second.
+    server.lock().unwrap().full_at = Some(3);
+
+    assert!(attempt().is_err());
+    let known = read(root).unwrap();
+    assert!(!known[0].complete && !known[0].stopped);
+
+    server.lock().unwrap().full_at = None;
+    let report = attempt().unwrap();
+    assert_eq!((report.sent, report.kept), (1, 1));
+    assert!(read(root).unwrap()[0].complete);
+    // Two photos in two sizes and the page: nothing is left of the first try.
+    assert_eq!(server.lock().unwrap().objects.len(), 5);
+    let mut library = Library::open_or_create(root).unwrap();
+    library.sync().unwrap();
+    let folder = FolderDb::open_read_only(&root.join(ALBUM)).unwrap();
+    for (stem, one) in folder.published().unwrap() {
+        let found = by_code(root, &one.code.unwrap()).unwrap().unwrap();
+        assert_eq!(found.stem, stem);
+        assert_eq!(found.copy.unwrap().link, album.link);
+    }
+}
+
+#[test]
+fn a_storage_that_keeps_the_album_closed_is_told() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (bucket, server) = stand_in();
+    server.lock().unwrap().closed = true;
+    let album = an_album(&bucket);
+    let never = AtomicBool::new(false);
+
+    let outcome = share(
+        library.root(),
+        &bucket,
+        &album,
+        &chosen(&[1]),
+        None,
+        &never,
+        &mut |_| {},
+    );
+
+    assert!(outcome.unwrap_err().to_string().contains("open it"));
+    assert!(!read(library.root()).unwrap()[0].complete);
+}
+
+#[test]
+fn a_photo_that_cannot_be_read_does_not_stop_the_others() {
+    let dir = tempfile::tempdir().unwrap();
+    let photos = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", common::jpeg(DATE, b"no picture")),
+            ("DSCF0002.JPG", picture(900, 600, [30, 200, 30], 1)),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    import_card(&mut library, &photos, &target(2026, 8, "Shoot"));
+    let (bucket, _server) = stand_in();
+
+    let report = send(library.root(), &bucket, &an_album(&bucket), &[1, 2]);
+
+    assert_eq!((report.sent, report.left_out.len()), (1, 1));
+}
+
+#[test]
+fn a_copy_of_the_drive_knows_the_same_albums() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (here, there) = (library.root().to_path_buf(), dir.path().join("copy"));
+    let (bucket, _server) = stand_in();
+    let album = an_album(&bucket);
+    send(&here, &bucket, &album, &[1]);
+    let never = AtomicBool::new(false);
+    std::fs::create_dir(&there).unwrap();
+    start_copy(&here, &there).unwrap();
+    let together = || sync(&here, &there, "2026-12-29T10:00:00Z", &never, &mut |_| {}).unwrap();
+
+    together();
+    assert_eq!(read(&there).unwrap(), read(&here).unwrap());
+
+    // Taken away from the copy: the first drive must not offer it any more.
+    stop(&there, &bucket, &read(&there).unwrap()[0]).unwrap();
+    together();
+    assert!(read(&here).unwrap()[0].stopped);
+}

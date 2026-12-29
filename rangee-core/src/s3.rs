@@ -329,6 +329,45 @@ impl Bucket {
         answer.accepted().map(|_| true)
     }
 
+    /// Sends a small object that anyone who knows its address can read.
+    pub fn put_open(&self, key: &str, body: &[u8], kind: &str, kept: &str) -> Result<()> {
+        let headers = [
+            ("cache-control", kept),
+            ("content-type", kind),
+            ("x-amz-acl", "public-read"),
+        ];
+        self.put_with(key, body, &headers)?.accepted().map(|_| ())
+    }
+
+    /// The address of an object, for those who can read it.
+    pub fn address_of(&self, key: &str) -> String {
+        let path = percent_encoded(&format!("{}{key}", self.base), true);
+        format!("{}://{}{path}", self.scheme, self.host)
+    }
+
+    /// Whether anyone can read an object: it is asked for without the keys.
+    pub fn is_open(&self, key: &str) -> Result<bool> {
+        let answer = self
+            .agent
+            .get(self.address_of(key))
+            .call()
+            .map_err(|error| Error::Unreachable(error.to_string()))?;
+        Ok(answer.status().is_success())
+    }
+
+    /// Deletes an object; one that is not there is no error.
+    pub fn delete(&self, key: &str) -> Result<()> {
+        self.ask(&Request {
+            method: "DELETE",
+            key,
+            query: &[],
+            headers: &[],
+            body: &[],
+        })?
+        .accepted()
+        .map(|_| ())
+    }
+
     fn put_with(&self, key: &str, body: &[u8], more: &[(&str, &str)]) -> Result<Answer> {
         let checksum = BASE64.encode(Sha256::digest(body));
         let mut headers = vec![("x-amz-checksum-sha256", checksum.as_str())];

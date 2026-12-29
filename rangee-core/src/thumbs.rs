@@ -182,7 +182,7 @@ pub fn thumbnail_of_pixels(picture: Pixels) -> std::result::Result<Vec<u8>, Stri
 
 /// A picture shrunk to a longer side of `edge` at most and turned the way
 /// its EXIF orientation says, put right when a lens squeezed it by `ratio`.
-fn resized(
+pub(crate) fn resized(
     picture: Pixels,
     orientation: u32,
     edge: u32,
@@ -213,7 +213,7 @@ pub(crate) fn encoded_small(picture: &Pixels) -> std::result::Result<Vec<u8>, St
 }
 
 /// A picture as a JPEG.
-fn encoded(picture: &Pixels, quality: u8) -> std::result::Result<Vec<u8>, String> {
+pub(crate) fn encoded(picture: &Pixels, quality: u8) -> std::result::Result<Vec<u8>, String> {
     let mut jpeg = Vec::new();
     jpeg_encoder::Encoder::new(&mut jpeg, quality)
         .encode(

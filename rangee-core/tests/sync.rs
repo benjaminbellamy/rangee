@@ -646,6 +646,30 @@ fn what_one_copy_worked_out_of_a_photo_is_not_worked_out_again_on_the_other() {
 }
 
 #[test]
+fn what_an_album_is_for_follows_to_the_other_copy_and_the_later_word_stays() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    let is_for = |root: &Path| {
+        let folder = FolderDb::open_or_create(&root.join(TOUR)).unwrap();
+        folder.is_for_commons().unwrap()
+    };
+    let say = |root: &Path, said: bool| {
+        let folder = FolderDb::open_or_create(&root.join(TOUR)).unwrap();
+        folder.set_for_commons(said).unwrap();
+        folder.write_manifest_and_state().unwrap();
+    };
+    say(&here, true);
+    sync_now(&here, &there);
+    assert_eq!((is_for(&here), is_for(&there)), (true, true));
+
+    // Times are kept to the second.
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    say(&there, false);
+    sync_now(&here, &there);
+    assert_eq!((is_for(&here), is_for(&there)), (false, false));
+}
+
+#[test]
 fn a_photo_brought_across_arrives_with_what_is_said_of_it() {
     let dir = tempfile::tempdir().unwrap();
     let (here, there) = two_copies_and_two_more_photos(dir.path());

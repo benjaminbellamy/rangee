@@ -771,6 +771,14 @@ pub enum Message {
     /// Whether photos go to Commons, and not to its test site.
     CommonsLive(bool),
     CommonsLicence(rangee_core::commons::Licence),
+    /// The languages a model writes the texts for Commons in, by their codes.
+    CommonsLanguages(Vec<&'static str>),
+    /// Whether a model proposes the fields of Commons for the photos of this
+    /// album.
+    AlbumForCommons {
+        album: String,
+        said: bool,
+    },
     /// Asks what to post of the selected photos on Pixelfed.
     AskPost,
     /// What the server of the window that asks it takes.

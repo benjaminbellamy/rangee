@@ -14,9 +14,10 @@ use rangee_core::commons::{
     CAPTION_LETTERS, Found, Licence, NAME, Page, Site, TEST_NAME, Taken, Told, WrongTitle,
     file_name, title_from, wrong_title,
 };
+use rangee_core::commons_fields::Proposed;
 
 use crate::message::{Message, post};
-use crate::settings::TEXT_LANGUAGES;
+use crate::settings::{ON_COMMONS, TEXT_LANGUAGES};
 use crate::window::{as_high_as_its_text, text_language_names};
 
 const WIDTH: i32 = 700;
@@ -179,6 +180,53 @@ pub fn licence_list(chosen: Licence, sender: &Sender<Message>) -> gtk::DropDown 
     list
 }
 
+/// The boxes that say which languages a model writes in, one at least.
+pub fn languages(ticked: &[&str], sender: &Sender<Message>) -> adw::WrapBox {
+    let boxes = adw::WrapBox::new();
+    boxes.set_child_spacing(12);
+    boxes.set_line_spacing(6);
+    let names = text_language_names();
+    let choices: Rc<Vec<gtk::CheckButton>> = Rc::new(
+        ON_COMMONS
+            .iter()
+            .map(|code| {
+                let at = TEXT_LANGUAGES.iter().position(|one| one == code);
+                let choice = gtk::CheckButton::with_label(&names[at.unwrap_or_default()]);
+                choice.set_active(ticked.contains(code));
+                choice.set_tooltip_text(Some(&tr(
+                    "AI writes a caption and a description in this language. Each language takes a few more seconds per photo.",
+                )));
+                boxes.append(&choice);
+                choice
+            })
+            .collect(),
+    );
+    for choice in choices.iter() {
+        let (all, to) = (Rc::downgrade(&choices), sender.clone());
+        choice.connect_toggled(move |choice| {
+            let Some(all) = all.upgrade() else {
+                return;
+            };
+            let kept: Vec<&'static str> = ON_COMMONS
+                .into_iter()
+                .zip(all.iter())
+                .filter(|(_, choice)| choice.is_active())
+                .map(|(code, _)| code)
+                .collect();
+            match kept.is_empty() {
+                // A page needs a text.
+                true => choice.set_active(true),
+                false => post(&to, Message::CommonsLanguages(kept)),
+            }
+        });
+    }
+    // The boxes hold their list, that only holds them back weakly.
+    boxes.connect_destroy(move |_| {
+        let _ = &choices;
+    });
+    boxes
+}
+
 /// What is known of a photo for its page: what its files say, and who was
 /// named on it.
 pub struct Known {
@@ -186,6 +234,8 @@ pub struct Known {
     pub stem: String,
     pub taken: Taken,
     pub people: Vec<String>,
+    /// What a model proposed.
+    pub fields: Option<Proposed>,
 }
 
 /// What the window proposes for a photo.
@@ -206,6 +256,8 @@ pub struct Proposal {
     pub account: String,
     /// Who was named on the photo.
     pub people: Vec<String>,
+    /// What a model proposed.
+    pub fields: Option<Proposed>,
     /// The day the photo was shared there, if it was.
     pub already: Option<String>,
     /// Whether it goes to Commons, and not to the test site.
@@ -215,23 +267,28 @@ pub struct Proposal {
 impl Proposal {
     /// The page as the window first shows it.
     fn page(&self) -> Page {
+        let proposed = self.fields.clone().unwrap_or_default();
         self.draft.clone().unwrap_or_else(|| Page {
             folder: self.folder.clone(),
             stem: self.stem.clone(),
             title: title_from(
-                match self.caption.is_empty() {
-                    true => &self.album,
-                    false => &self.caption,
-                },
+                [&proposed.title, &self.caption]
+                    .into_iter()
+                    .find(|text| !text.is_empty())
+                    .unwrap_or(&self.album),
                 self.taken.at,
             ),
-            texts: vec![Told {
-                language: self.language.to_string(),
-                caption: self.caption.replace('\n', " "),
-                description: String::new(),
-            }],
+            texts: match proposed.texts.is_empty() {
+                true => vec![Told {
+                    language: self.language.to_string(),
+                    caption: self.caption.replace('\n', " "),
+                    description: String::new(),
+                }],
+                false => proposed.texts,
+            },
+            // Those a model saw are to be confirmed first.
             subjects: Vec::new(),
-            categories: Vec::new(),
+            categories: proposed.categories,
             taken: self.taken.at.map_or(String::new(), |at| {
                 at.format("%Y-%m-%d %H:%M:%S").to_string()
             }),
@@ -268,6 +325,7 @@ struct Photo {
     /// Where it was taken, whether or not that is to be shown.
     position: Option<(f64, f64)>,
     people: Vec<String>,
+    fields: Option<Proposed>,
     already: Option<String>,
 }
 
@@ -521,6 +579,8 @@ struct Picker {
     root: gtk::Box,
     search: gtk::SearchEntry,
     named: adw::WrapBox,
+    /// What a model saw, to confirm.
+    seen: adw::WrapBox,
     results: gtk::ListBox,
     found: RefCell<Vec<Found>>,
     note: gtk::Label,
@@ -562,6 +622,11 @@ impl Picker {
         named.set_line_spacing(6);
         named.set_visible(false);
         root.append(&named);
+        let seen = adw::WrapBox::new();
+        seen.set_child_spacing(6);
+        seen.set_line_spacing(6);
+        seen.set_visible(false);
+        root.append(&seen);
         let note = label("", "dim-label");
         note.set_visible(false);
         root.append(&note);
@@ -570,6 +635,7 @@ impl Picker {
             root,
             search,
             named,
+            seen,
             results,
             found: RefCell::new(Vec::new()),
             note,
@@ -607,8 +673,33 @@ impl Picker {
         picker
     }
 
-    /// Shows what is chosen for a photo, and who is named on it.
-    fn fill(self: &Rc<Self>, chosen: &[Found], people: &[String]) {
+    /// Shows what is chosen for a photo, who is named on it, and what a model
+    /// saw there.
+    fn fill(self: &Rc<Self>, chosen: &[Found], people: &[String], fields: Option<&Proposed>) {
+        while let Some(shown) = self.seen.first_child() {
+            self.seen.remove(&shown);
+        }
+        let seen = fields.filter(|fields| !fields.subjects.is_empty());
+        self.seen.set_visible(seen.is_some());
+        if let Some(fields) = seen {
+            let says = tr("Seen by {}, press what is right:").replace("{}", &fields.model);
+            self.seen.append(&label(&says, "dim-label"));
+            for one in &fields.subjects {
+                let button = gtk::Button::with_label(&one.name);
+                let add = tr("Add it to the photo");
+                button.set_tooltip_text(Some(&match one.what.is_empty() {
+                    true => add,
+                    false => format!("{}\n{add}", one.what),
+                }));
+                let (pressed, one) = (Rc::downgrade(self), one.clone());
+                button.connect_clicked(move |_| {
+                    if let Some(picker) = pressed.upgrade() {
+                        picker.add(one.clone());
+                    }
+                });
+                self.seen.append(&button);
+            }
+        }
         self.search.set_text("");
         self.show(&[]);
         self.say("");
@@ -655,13 +746,17 @@ impl Picker {
         let Some(found) = self.found.borrow().get(at).cloned() else {
             return;
         };
+        self.add(found);
+        self.search.set_text("");
+        self.search.grab_focus();
+    }
+
+    fn add(self: &Rc<Self>, found: Found) {
         if !self.chosen.borrow().iter().any(|one| one.id == found.id) {
             self.chosen.borrow_mut().push(found);
         }
         self.show_chosen();
         self.tell_changed();
-        self.search.set_text("");
-        self.search.grab_focus();
     }
 
     fn tell_changed(&self) {
@@ -720,6 +815,8 @@ pub struct PageWindow {
     previous: gtk::Button,
     next: gtk::Button,
     already: gtk::Label,
+    /// Which model filled in the fields.
+    wrote: gtk::Label,
     /// The buttons that make a tab the same for all photos.
     same: Vec<(Part, gtk::Button)>,
     title: gtk::Entry,
@@ -796,6 +893,7 @@ fn proposed(proposals: Vec<Proposal>) -> Vec<Photo> {
                 title: Title::Typed,
                 position: proposal.taken.position,
                 people: proposal.people,
+                fields: proposal.fields,
                 already: proposal.already,
             }
         })
@@ -1000,6 +1098,8 @@ impl PageWindow {
         says.append(&turn);
         let already = label("", "dim-label");
         says.append(&already);
+        let wrote = label("", "dim-label");
+        says.append(&wrote);
         top.append(&says);
         content.append(&top);
         content.append(&tab_bar);
@@ -1034,6 +1134,7 @@ impl PageWindow {
             previous,
             next,
             already,
+            wrote,
             same,
             title,
             title_note,
@@ -1260,8 +1361,15 @@ impl PageWindow {
         for told in &page.texts {
             self.add_text(told);
         }
-        self.subjects.fill(&page.subjects, &photo.people);
-        self.categories.fill(&page.categories, &[]);
+        self.subjects
+            .fill(&page.subjects, &photo.people, photo.fields.as_ref());
+        self.categories.fill(&page.categories, &[], None);
+        let model = photo.fields.as_ref().map(|fields| fields.model.as_str());
+        self.wrote.set_visible(model.is_some());
+        self.wrote.set_text(
+            &tr("{} wrote the title, the texts and the categories. Read them: it makes mistakes.")
+                .replace("{}", model.unwrap_or_default()),
+        );
         for (choice, licence) in self.licences.iter().zip(Licence::ALL) {
             choice.set_active(licence == page.licence);
         }
@@ -1501,9 +1609,42 @@ mod tests {
             author: String::new(),
             account: "Ada".to_string(),
             people: Vec::new(),
+            fields: None,
             already: None,
             live: false,
         }
+    }
+
+    #[test]
+    fn what_a_model_proposed_fills_the_page_and_its_subjects_wait_to_be_confirmed() {
+        let one = |name: &str| Found {
+            id: name.to_string(),
+            name: name.to_string(),
+            what: String::new(),
+        };
+        let texts = ["en", "fr"].map(|language| Told {
+            language: language.to_string(),
+            caption: format!("Boat, {language}"),
+            description: "Longer".to_string(),
+        });
+        let mut proposal = Proposal {
+            fields: Some(Proposed {
+                model: "seer".to_string(),
+                title: "Sailing boat on a lake".to_string(),
+                texts: texts.to_vec(),
+                categories: vec![one("Sailing boats")],
+                subjects: vec![one("boat")],
+            }),
+            ..proposal()
+        };
+        let page = proposal.page();
+        assert_eq!(page.title, "Sailing boat on a lake, 2026-08-12");
+        assert_eq!(page.texts, texts);
+        assert_eq!(page.categories, [one("Sailing boats")]);
+        assert!(page.subjects.is_empty());
+        // A photo no model could be shown.
+        proposal.fields = Some(Proposed::default());
+        assert_eq!(proposal.page().texts[0].caption, "A boat on a lake.");
     }
 
     #[test]

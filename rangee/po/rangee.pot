@@ -239,6 +239,9 @@ msgstr ""
 msgid "Everyone may reuse the photo in any way, without naming you."
 msgstr ""
 
+msgid "AI writes a caption and a description in this language. Each language takes a few more seconds per photo."
+msgstr ""
+
 msgid "Another of these photos has this title."
 msgstr ""
 
@@ -314,13 +317,16 @@ msgstr ""
 msgid "Searching…"
 msgstr ""
 
+msgid "Seen by {}, press what is right:"
+msgstr ""
+
+msgid "Add it to the photo"
+msgstr ""
+
 msgid "Named on this photo:"
 msgstr ""
 
 msgid "Search for this name in Wikidata"
-msgstr ""
-
-msgid "Add it to the photo"
 msgstr ""
 
 msgid "Take it out of the photo"
@@ -438,6 +444,9 @@ msgid "Photo {} of {count}"
 msgstr ""
 
 msgid "You shared this photo there on {} already."
+msgstr ""
+
+msgid "{} wrote the title, the texts and the categories. Read them: it makes mistakes."
 msgstr ""
 
 msgid "{}: everyone can see it. When the box is not ticked, the place is also taken out of the file."
@@ -2060,13 +2069,16 @@ msgstr ""
 msgid "Small pictures not made"
 msgstr ""
 
+msgid "no model was chosen"
+msgstr ""
+
 msgid "not measured"
 msgstr ""
 
 msgid "not described"
 msgstr ""
 
-msgid "no model was chosen"
+msgid "not filled in"
 msgstr ""
 
 msgid "no such face"
@@ -2513,6 +2525,12 @@ msgstr ""
 msgid "Local copies"
 msgstr ""
 
+msgid "Fill them in again"
+msgstr ""
+
+msgid "Erase what AI proposed"
+msgstr ""
+
 msgid "Trash…"
 msgstr ""
 
@@ -2525,6 +2543,9 @@ msgstr ""
 msgid "Hide what is under this line"
 msgstr ""
 
+msgid "Fill in the Wikimedia Commons fields with AI"
+msgstr ""
+
 msgid "Find people"
 msgstr ""
 
@@ -2535,6 +2556,9 @@ msgid "People found"
 msgstr ""
 
 msgid "Descriptions"
+msgstr ""
+
+msgid "Wikimedia Commons fields"
 msgstr ""
 
 msgid "Analyse this album first"
@@ -3399,6 +3423,18 @@ msgid "The test site works like Wikimedia Commons and is only there to try. Shar
 msgstr ""
 
 msgid "Licence proposed for your photos"
+msgstr ""
+
+msgid "Whether this box starts ticked when you import to a new album"
+msgstr ""
+
+msgid "For new albums, fill in the fields with AI"
+msgstr ""
+
+msgid "For each photo, AI prepares a title, texts, categories and subjects. You read and correct them in the Share window: nothing is shared by itself. This is only how the box starts when you import to a new album. An album you already have has the same box in the right panel and in its menu. To find which categories and subjects exist, rangée asks Wikimedia with the words AI found, never with your photos."
+msgstr ""
+
+msgid "Languages of the texts AI writes"
 msgstr ""
 
 msgid "Pixelfed"
@@ -4473,6 +4509,9 @@ msgid "Camera, lens and exposure are shown for"
 msgstr ""
 
 msgid "photos or fewer."
+msgstr ""
+
+msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
 msgstr ""
 
 msgid "Found: its eyes and its smile count in the stars"

@@ -21,6 +21,7 @@ use rangee_core::card_cleanup::{
 };
 use rangee_core::choose::{ToHold, albums_to_hold, say_by_default, say_of_album, sync_as_chosen};
 use rangee_core::commons::{self, Commons, Site};
+use rangee_core::commons_fields::{Filler, erase_fields};
 use rangee_core::describe::{
     Describer, describe_photos, erase_described, installed, photos_never_described,
     photos_to_describe,
@@ -1096,6 +1097,7 @@ pub fn spawn_erase(
                     Job::Measure => erase(&album_dir, MEASURES, stems.as_deref())?,
                     Job::People => erase(&album_dir, FACES, stems.as_deref())?,
                     Job::Describe => erase_described(&album_dir, stems.as_deref())?,
+                    Job::Commons => erase_fields(&album_dir, stems.as_deref())?,
                 }
                 library.refresh_album(&folder_named(folder)?)?;
             }
@@ -1130,13 +1132,15 @@ const FACES: Looking = Looking {
 
 /// Does one job of the queue on one album, on the photos that lack it,
 /// and has the master read the album again. `describer` is needed to
-/// describe.
+/// describe, and `filler` to propose the fields of Commons, with the
+/// language places are named in.
 pub fn spawn_job(
     sender: Sender<Message>,
     root: PathBuf,
     album: String,
     job: Job,
     describer: Option<Describer>,
+    filler: Option<(Filler, String)>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
@@ -1144,6 +1148,7 @@ pub fn spawn_job(
         let mut progress = |done: usize, total: usize| {
             post(&sender, Message::JobProgress { done, total });
         };
+        let no_model = || rangee_core::Error::Describing(tr("no model was chosen"));
         let mut work = || -> rangee_core::Result<Vec<String>> {
             match (job, &describer) {
                 (Job::Measure, _) => {
@@ -1172,9 +1177,33 @@ pub fn spawn_job(
                         })
                         .collect())
                 }
-                (Job::Describe, None) => {
-                    Err(rangee_core::Error::Describing(tr("no model was chosen")))
+                (Job::Commons, _) => {
+                    let (filler, places_in) = filler.as_ref().ok_or_else(no_model)?;
+                    let library = Library::open_or_create(&root)?;
+                    let place_of = |stem: &str| {
+                        let place = library.place_of(&album, stem, places_in)?;
+                        Ok(place.map_or(String::new(), |place| {
+                            let names = [place.district, place.city, place.country];
+                            let known = names.into_iter().filter(|name| !name.is_empty());
+                            known.collect::<Vec<_>>().join(", ")
+                        }))
+                    };
+                    let target = folder_named(&album)?;
+                    let told = filler.fill(
+                        &album_dir,
+                        target.name(),
+                        &place_of,
+                        &cancel,
+                        &mut progress,
+                    )?;
+                    Ok(told
+                        .into_iter()
+                        .map(|photo| {
+                            format!("{}: {} ({})", photo.name, tr("not filled in"), photo.reason)
+                        })
+                        .collect())
                 }
+                (Job::Describe, None) => Err(no_model()),
             }
         };
         let mut run = || -> rangee_core::Result<()> {
@@ -1539,10 +1568,20 @@ pub fn spawn_commons_taken(sender: Sender<Message>, root: PathBuf, photos: Vec<(
             .map(|(folder, stem)| {
                 let album = root.join(&folder);
                 let read = commons::Taken::of(&album, &stem).and_then(|taken| {
-                    Ok((taken, FolderDb::open_read_only(&album)?.people_of(&stem)?))
+                    let folder = FolderDb::open_read_only(&album)?;
+                    let fields = folder.commons_fields()?.into_iter();
+                    let fields = fields
+                        .into_iter()
+                        .find(|(of, _)| of.eq_ignore_ascii_case(&stem));
+                    Ok((
+                        taken,
+                        folder.people_of(&stem)?,
+                        fields.map(|(_, fields)| fields),
+                    ))
                 });
                 match read {
-                    Ok((taken, people)) => Ok(Known {
+                    Ok((taken, people, fields)) => Ok(Known {
+                        fields,
                         folder,
                         stem,
                         taken,

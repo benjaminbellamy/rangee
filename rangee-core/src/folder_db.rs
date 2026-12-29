@@ -11,6 +11,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
 
+use crate::commons_fields::Proposed;
 use crate::describe::Described;
 use crate::faces::{ClearFace, FaceMeasures, SIGNATURE_LENGTH, Signature};
 use crate::hash::to_hex;
@@ -33,7 +34,7 @@ const STATE_NAME: &str = "STATE";
 /// `.rangee` folder.
 pub const TRASH_DIR: &str = "trash";
 
-const SCHEMA_VERSION: i64 = 20;
+const SCHEMA_VERSION: i64 = 21;
 // NOCASE makes names differing only by ASCII case collide, as they would on
 // Windows and macOS.
 const SCHEMA: &str = "
@@ -204,6 +205,23 @@ CREATE TABLE IF NOT EXISTS done_once (
     what TEXT PRIMARY KEY
 );
 ";
+// What a model proposed for the page of each photo on Commons (see
+// `commons_fields::Proposed`), and what the user said of the album as a whole:
+// two copies of a drive are brought together by the latest.
+const FOR_COMMONS: &str = "
+CREATE TABLE IF NOT EXISTS commons_fields (
+    photo_id INTEGER PRIMARY KEY REFERENCES photos(id),
+    model    TEXT NOT NULL,
+    fields   TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS album_said (
+    what TEXT PRIMARY KEY,
+    said INTEGER NOT NULL,
+    at   TEXT NOT NULL
+);
+";
+/// Told in `album_said`: the album is for Commons.
+const IS_FOR_COMMONS: &str = "commons";
 /// Told in `done_once`: every photo of the album was asked what took it.
 const HOW_TAKEN_READ: &str = "how_taken";
 // What version 10 lacked of faces: a small picture of each, as a JPEG, the
@@ -372,6 +390,8 @@ fn take_worked_out(tx: &rusqlite::Transaction, db_path: &Path) -> Result<()> {
                  INSERT INTO described
                  SELECT p.id, t.model, t.caption, t.keywords FROM other.described t {BOTH}
                  WHERE p.id NOT IN (SELECT photo_id FROM described);
+                 INSERT OR IGNORE INTO commons_fields
+                 SELECT p.id, t.model, t.fields FROM other.commons_fields t {BOTH};
                  INSERT INTO how_taken
                  SELECT p.id, t.camera, t.lens, t.focal_length, t.aperture, t.exposure_time,
                         t.iso, t.flash
@@ -824,6 +844,13 @@ fn bring_up_to_date(conn: &Connection, db_path: &Path, version: i64) -> Result<(
         ))
         .map_err(Error::db(db_path))?
     }
+    // Up to version 20, nothing was proposed for Commons.
+    if (1..=20).contains(&version) {
+        conn.execute_batch(&format!(
+            "BEGIN; {FOR_COMMONS} PRAGMA user_version = 21; COMMIT;"
+        ))
+        .map_err(Error::db(db_path))?
+    }
     Ok(())
 }
 
@@ -856,6 +883,7 @@ impl FolderDb {
                 .execute_batch(&format!(
                     "BEGIN; {SCHEMA} {TRASHED} {ANNOTATIONS} {MEASURES} {DESCRIBED} {FACES} {PUBLISHED}
                      {CHANGED} {GONE} {HOW_TAKEN} {FACES_LOOKED} {DONE_ONCE} {LENS_LOOKED}
+                     {FOR_COMMONS}
                      INSERT INTO done_once VALUES ('{HOW_TAKEN_READ}');
                      PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
                 ))
@@ -1382,6 +1410,11 @@ impl FolderDb {
         self.forget("measures", stem)
     }
 
+    /// Forgets what was proposed for the page of a photo on Commons.
+    pub fn forget_commons_fields(&self, stem: &str) -> Result<()> {
+        self.forget("commons_fields", stem)
+    }
+
     fn forget(&self, table: &str, stem: &str) -> Result<()> {
         self.conn
             .execute(
@@ -1484,6 +1517,74 @@ impl FolderDb {
             });
         }
         Ok(())
+    }
+
+    /// What was proposed for the pages of the photos on Commons, sorted by
+    /// name.
+    pub fn commons_fields(&self) -> Result<Vec<(String, Proposed)>> {
+        let kept: Vec<(String, String, String)> = self
+            .conn
+            .prepare(
+                "SELECT p.stem, c.model, c.fields
+                 FROM commons_fields c JOIN photos p ON p.id = c.photo_id ORDER BY p.stem",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))?;
+        kept.into_iter()
+            .map(
+                |(stem, model, text)| match Proposed::from_text(model, &text) {
+                    Some(fields) => Ok((stem, fields)),
+                    None => Err(Error::BadValue {
+                        path: self.db_path.clone(),
+                        value: text,
+                    }),
+                },
+            )
+            .collect()
+    }
+
+    pub fn set_commons_fields(&self, stem: &str, fields: &Proposed) -> Result<()> {
+        let changed = self
+            .conn
+            .execute(
+                "INSERT OR REPLACE INTO commons_fields (photo_id, model, fields)
+                 SELECT id, ?2, ?3 FROM photos WHERE stem = ?1",
+                params![stem, fields.model, fields.to_text()],
+            )
+            .map_err(Error::db(&self.db_path))?;
+        if changed == 0 {
+            return Err(Error::NoSuchPhoto {
+                album: self.album_dir.clone(),
+                stem: stem.to_string(),
+            });
+        }
+        Ok(())
+    }
+
+    /// Whether a model is to propose the fields of Commons for the photos of
+    /// this album.
+    pub fn is_for_commons(&self) -> Result<bool> {
+        self.conn
+            .query_row(
+                "SELECT count(*) FROM album_said WHERE what = ?1 AND said",
+                [IS_FOR_COMMONS],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(&self.db_path))
+    }
+
+    pub fn set_for_commons(&self, said: bool) -> Result<()> {
+        self.conn
+            .execute(
+                "INSERT OR REPLACE INTO album_said (what, said, at) VALUES (?1, ?2, ?3)",
+                params![IS_FOR_COMMONS, said, now_utc()],
+            )
+            .map(|_| ())
+            .map_err(Error::db(&self.db_path))
     }
 
     /// The photos whose caption or keywords are still as a model wrote
@@ -2021,6 +2122,7 @@ impl FolderDb {
             "changed",
             "how_taken",
             "lens_looked",
+            "commons_fields",
         ] {
             tx.execute(
                 &format!(
@@ -2359,6 +2461,13 @@ impl FolderDb {
         for (stem, model) in self.described_by()? {
             hasher.update(format!("described\0{stem}\0{model}\n").as_bytes());
         }
+        for (stem, fields) in self.commons_fields()? {
+            let (model, text) = (&fields.model, fields.to_text());
+            hasher.update(format!("commons\0{stem}\0{model}\0{text}\n").as_bytes());
+        }
+        if self.is_for_commons()? {
+            hasher.update(b"for commons\n");
+        }
         for (stem, published) in self.published()? {
             hasher.update(
                 format!(
@@ -2438,6 +2547,14 @@ impl FolderDb {
         let db_path = self.db_path.clone();
         let taken = self.beside(from, both, |tx| {
             take_worked_out(tx, &db_path)?;
+            tx.execute(
+                "INSERT OR REPLACE INTO album_said
+                 SELECT what, said, at FROM other.album_said theirs
+                 WHERE NOT EXISTS (SELECT 1 FROM main.album_said ours
+                                   WHERE ours.what = theirs.what AND ours.at >= theirs.at)",
+                [],
+            )
+            .map_err(Error::db(&db_path))?;
             for (stem, kind) in said {
                 let taking = match kind {
                     // Read from its XMP file, above.

@@ -245,6 +245,9 @@ msgstr "Iedereen mag de foto hergebruiken als u wordt genoemd."
 msgid "Everyone may reuse the photo in any way, without naming you."
 msgstr "Iedereen mag de foto op elke manier hergebruiken, zonder u te noemen."
 
+msgid "AI writes a caption and a description in this language. Each language takes a few more seconds per photo."
+msgstr "AI schrijft een bijschrift en een beschrijving in deze taal. Elke taal kost een paar seconden meer per foto."
+
 msgid "Another of these photos has this title."
 msgstr "Een andere van deze foto’s heeft deze titel."
 
@@ -320,14 +323,17 @@ msgstr "Typ het begin van de categorie en kies er een; Enter neemt de eerste"
 msgid "Searching…"
 msgstr "Zoeken…"
 
+msgid "Seen by {}, press what is right:"
+msgstr "Gezien door {}, klik aan wat klopt:"
+
+msgid "Add it to the photo"
+msgstr "Aan de foto toevoegen"
+
 msgid "Named on this photo:"
 msgstr "Personen met een naam op deze foto:"
 
 msgid "Search for this name in Wikidata"
 msgstr "Deze naam zoeken in Wikidata"
-
-msgid "Add it to the photo"
-msgstr "Aan de foto toevoegen"
 
 msgid "Take it out of the photo"
 msgstr "Van de foto verwijderen"
@@ -445,6 +451,9 @@ msgstr "Foto {} van {count}"
 
 msgid "You shared this photo there on {} already."
 msgstr "U hebt deze foto daar al gedeeld op {}."
+
+msgid "{} wrote the title, the texts and the categories. Read them: it makes mistakes."
+msgstr "{} heeft de titel, de teksten en de categorieën geschreven. Lees ze na: het maakt fouten."
 
 msgid "{}: everyone can see it. When the box is not ticked, the place is also taken out of the file."
 msgstr "{}: iedereen kan die zien. Is het vakje niet aangevinkt, dan wordt de plaats ook uit het bestand gehaald."
@@ -2066,14 +2075,17 @@ msgstr "bestanden zonder leesbaar beeld (zie het Logboek)"
 msgid "Small pictures not made"
 msgstr "Miniaturen niet gemaakt"
 
+msgid "no model was chosen"
+msgstr "er is geen model gekozen"
+
 msgid "not measured"
 msgstr "niet gemeten"
 
 msgid "not described"
 msgstr "niet beschreven"
 
-msgid "no model was chosen"
-msgstr "er is geen model gekozen"
+msgid "not filled in"
+msgstr "niet ingevuld"
 
 msgid "no such face"
 msgstr "dit gezicht bestaat niet"
@@ -2519,6 +2531,12 @@ msgstr "Analyseren"
 msgid "Local copies"
 msgstr "Lokale kopieën"
 
+msgid "Fill them in again"
+msgstr "Opnieuw invullen"
+
+msgid "Erase what AI proposed"
+msgstr "Wissen wat AI heeft voorgesteld"
+
 msgid "Trash…"
 msgstr "Prullenbak…"
 
@@ -2531,6 +2549,9 @@ msgstr "Tonen wat onder deze regel staat"
 msgid "Hide what is under this line"
 msgstr "Verbergen wat onder deze regel staat"
 
+msgid "Fill in the Wikimedia Commons fields with AI"
+msgstr "Velden van Wikimedia Commons invullen met AI"
+
 msgid "Find people"
 msgstr "Personen zoeken"
 
@@ -2542,6 +2563,9 @@ msgstr "Gevonden personen"
 
 msgid "Descriptions"
 msgstr "Beschrijvingen"
+
+msgid "Wikimedia Commons fields"
+msgstr "Velden van Wikimedia Commons"
 
 msgid "Analyse this album first"
 msgstr "Dit album eerst analyseren"
@@ -3407,6 +3431,18 @@ msgstr "De testsite werkt zoals Wikimedia Commons en is er alleen om te proberen
 msgid "Licence proposed for your photos"
 msgstr "Voorgestelde licentie voor uw foto’s"
 
+msgid "Whether this box starts ticked when you import to a new album"
+msgstr "Of dit vakje al is aangevinkt wanneer u in een nieuw album importeert"
+
+msgid "For new albums, fill in the fields with AI"
+msgstr "Bij nieuwe albums de velden invullen met AI"
+
+msgid "For each photo, AI prepares a title, texts, categories and subjects. You read and correct them in the Share window: nothing is shared by itself. This is only how the box starts when you import to a new album. An album you already have has the same box in the right panel and in its menu. To find which categories and subjects exist, rangée asks Wikimedia with the words AI found, never with your photos."
+msgstr "Voor elke foto bereidt AI een titel, teksten, categorieën en onderwerpen voor. U leest en verbetert ze in het venster Delen: niets wordt vanzelf gedeeld. Dit bepaalt alleen hoe het vakje begint wanneer u in een nieuw album importeert. Een album dat u al hebt, heeft hetzelfde vakje in het rechterpaneel en in zijn menu. Om te weten welke categorieën en onderwerpen bestaan, vraagt rangée dat aan Wikimedia met de woorden die AI vond, nooit met uw foto’s."
+
+msgid "Languages of the texts AI writes"
+msgstr "Talen van de teksten die AI schrijft"
+
 msgid "Pixelfed"
 msgstr "Pixelfed"
 
@@ -3731,14 +3767,14 @@ msgstr "Ollama"
 msgid "The address of the service on this computer that writes descriptions"
 msgstr "Het adres van de dienst op deze computer die beschrijvingen schrijft"
 
+msgid "Ask Ollama again which models it holds"
+msgstr "Ollama opnieuw vragen welke modellen het heeft"
+
 msgid "Address of Ollama"
 msgstr "Adres van Ollama"
 
 msgid "The model that looks at your photos and describes them, among those installed that can see"
 msgstr "Het model dat uw foto’s bekijkt en beschrijft, uit de geïnstalleerde die kunnen zien"
-
-msgid "Ask Ollama again which models it holds"
-msgstr "Ollama opnieuw vragen welke modellen het heeft"
 
 msgid "Model for captions and keywords"
 msgstr "Model voor bijschriften en trefwoorden"
@@ -4480,6 +4516,9 @@ msgstr "Camera, objectief en belichting worden getoond voor"
 
 msgid "photos or fewer."
 msgstr "foto’s of minder."
+
+msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
+msgstr "Voor de foto’s van dit album bereidt een model de titel, de teksten, de categorieën en de onderwerpen voor. U leest ze na in het venster Delen. Niets wordt vanzelf gedeeld."
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Gevonden: de ogen en de glimlach tellen mee in de sterren"

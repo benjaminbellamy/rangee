@@ -245,6 +245,9 @@ msgstr "Tutti possono riutilizzare la foto se ti citano."
 msgid "Everyone may reuse the photo in any way, without naming you."
 msgstr "Tutti possono riutilizzare la foto in qualsiasi modo, senza citarti."
 
+msgid "AI writes a caption and a description in this language. Each language takes a few more seconds per photo."
+msgstr "L'IA scrive una didascalia e una descrizione in questa lingua. Ogni lingua richiede qualche secondo in più per foto."
+
 msgid "Another of these photos has this title."
 msgstr "Un'altra di queste foto ha questo titolo."
 
@@ -320,14 +323,17 @@ msgstr "Scrivi come inizia la categoria, poi scegline una; Invio prende la prima
 msgid "Searching…"
 msgstr "Ricerca…"
 
+msgid "Seen by {}, press what is right:"
+msgstr "Visto da {}, premi ciò che è giusto:"
+
+msgid "Add it to the photo"
+msgstr "Aggiungi alla foto"
+
 msgid "Named on this photo:"
 msgstr "Persone con un nome in questa foto:"
 
 msgid "Search for this name in Wikidata"
 msgstr "Cerca questo nome in Wikidata"
-
-msgid "Add it to the photo"
-msgstr "Aggiungi alla foto"
 
 msgid "Take it out of the photo"
 msgstr "Rimuovi dalla foto"
@@ -445,6 +451,9 @@ msgstr "Foto {} di {count}"
 
 msgid "You shared this photo there on {} already."
 msgstr "Hai già condiviso lì questa foto il {}."
+
+msgid "{} wrote the title, the texts and the categories. Read them: it makes mistakes."
+msgstr "{} ha scritto il titolo, i testi e le categorie. Leggili: fa errori."
 
 msgid "{}: everyone can see it. When the box is not ticked, the place is also taken out of the file."
 msgstr "{}: tutti possono vederlo. Quando la casella non è spuntata, il luogo viene tolto anche dal file."
@@ -2066,14 +2075,17 @@ msgstr "file senza immagine leggibile (vedere il Registro)"
 msgid "Small pictures not made"
 msgstr "Miniature non create"
 
+msgid "no model was chosen"
+msgstr "non è stato scelto alcun modello"
+
 msgid "not measured"
 msgstr "non misurato"
 
 msgid "not described"
 msgstr "non descritto"
 
-msgid "no model was chosen"
-msgstr "non è stato scelto alcun modello"
+msgid "not filled in"
+msgstr "non compilata"
 
 msgid "no such face"
 msgstr "questo volto non esiste"
@@ -2519,6 +2531,12 @@ msgstr "Analizza"
 msgid "Local copies"
 msgstr "Copie locali"
 
+msgid "Fill them in again"
+msgstr "Compilali di nuovo"
+
+msgid "Erase what AI proposed"
+msgstr "Cancella ciò che l'IA ha proposto"
+
 msgid "Trash…"
 msgstr "Cestino…"
 
@@ -2531,6 +2549,9 @@ msgstr "Mostra ciò che si trova sotto questa riga"
 msgid "Hide what is under this line"
 msgstr "Nasconde ciò che si trova sotto questa riga"
 
+msgid "Fill in the Wikimedia Commons fields with AI"
+msgstr "Compila i campi di Wikimedia Commons con l'IA"
+
 msgid "Find people"
 msgstr "Trovare le persone"
 
@@ -2542,6 +2563,9 @@ msgstr "Persone trovate"
 
 msgid "Descriptions"
 msgstr "Descrizioni"
+
+msgid "Wikimedia Commons fields"
+msgstr "Campi di Wikimedia Commons"
 
 msgid "Analyse this album first"
 msgstr "Analizza prima questo album"
@@ -3407,6 +3431,18 @@ msgstr "Il sito di prova funziona come Wikimedia Commons e serve solo a provare.
 msgid "Licence proposed for your photos"
 msgstr "Licenza proposta per le tue foto"
 
+msgid "Whether this box starts ticked when you import to a new album"
+msgstr "Se questa casella è già spuntata quando importi in un nuovo album"
+
+msgid "For new albums, fill in the fields with AI"
+msgstr "Per i nuovi album, compila i campi con l'IA"
+
+msgid "For each photo, AI prepares a title, texts, categories and subjects. You read and correct them in the Share window: nothing is shared by itself. This is only how the box starts when you import to a new album. An album you already have has the same box in the right panel and in its menu. To find which categories and subjects exist, rangée asks Wikimedia with the words AI found, never with your photos."
+msgstr "Per ogni foto, l'IA prepara un titolo, dei testi, delle categorie e dei soggetti. Li leggi e li correggi nella finestra Condividi: niente viene condiviso da solo. Questo è solo lo stato iniziale della casella quando importi in un nuovo album. Un album che hai già ha la stessa casella nel pannello destro e nel suo menu. Per sapere quali categorie e soggetti esistono, rangée interroga Wikimedia con le parole trovate dall'IA, mai con le tue foto."
+
+msgid "Languages of the texts AI writes"
+msgstr "Lingue dei testi scritti dall'IA"
+
 msgid "Pixelfed"
 msgstr "Pixelfed"
 
@@ -3731,14 +3767,14 @@ msgstr "Ollama"
 msgid "The address of the service on this computer that writes descriptions"
 msgstr "L'indirizzo del servizio che, su questo computer, scrive le descrizioni"
 
+msgid "Ask Ollama again which models it holds"
+msgstr "Chiede di nuovo a Ollama quali modelli possiede"
+
 msgid "Address of Ollama"
 msgstr "Indirizzo di Ollama"
 
 msgid "The model that looks at your photos and describes them, among those installed that can see"
 msgstr "Il modello che guarda le tue foto e le descrive, tra quelli installati che sanno vedere"
-
-msgid "Ask Ollama again which models it holds"
-msgstr "Chiede di nuovo a Ollama quali modelli possiede"
 
 msgid "Model for captions and keywords"
 msgstr "Modello per le didascalie e le parole chiave"
@@ -4480,6 +4516,9 @@ msgstr "Fotocamera, obiettivo ed esposizione sono mostrati per"
 
 msgid "photos or fewer."
 msgstr "foto o meno."
+
+msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
+msgstr "Per le foto di questo album, un modello prepara il titolo, i testi, le categorie e i soggetti. Li leggi nella finestra Condividi. Niente viene condiviso da solo."
 
 msgid "Found: its eyes and its smile count in the stars"
 msgstr "Trovato: i suoi occhi e il suo sorriso contano nelle stelle"

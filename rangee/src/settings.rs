@@ -60,6 +60,8 @@ const LAST_ALBUM: &str = "last-album";
 const COMMONS_ACCOUNT: &str = "commons-account";
 const COMMONS_LIVE: &str = "commons-live";
 const COMMONS_LICENCE: &str = "commons-licence";
+const COMMONS_AT_IMPORT: &str = "commons-at-import";
+const COMMONS_LANGUAGES: &str = "commons-languages";
 const COMMONS_AUTHOR: &str = "commons-author";
 const PIXELFED_ADDRESS: &str = "pixelfed-address";
 const PIXELFED_ACCOUNT: &str = "pixelfed-account";
@@ -427,7 +429,7 @@ impl Ai {
         match job {
             Job::Measure => true,
             Job::People => self != Ai::Off,
-            Job::Describe => self == Ai::All,
+            Job::Describe | Job::Commons => self == Ai::All,
         }
     }
 
@@ -452,11 +454,16 @@ pub struct Settings {
     path: PathBuf,
 }
 
+/// The languages a model may write the texts for Commons in: those of
+/// rangée.
+pub const ON_COMMONS: [&str; 6] = ["en", "fr", "de", "es", "it", "nl"];
+
 fn at_import_key(job: Job) -> &'static str {
     match job {
         Job::Measure => MEASURE_AT_IMPORT,
         Job::People => PEOPLE_AT_IMPORT,
         Job::Describe => DESCRIBE_BY_ITSELF,
+        Job::Commons => COMMONS_AT_IMPORT,
     }
 }
 
@@ -946,11 +953,11 @@ impl Settings {
     /// Whether the box of a job is ticked on the Import page when it
     /// opens: the photos imported are then worked on.
     pub fn at_import(&self, job: Job) -> bool {
-        // Absent until the user chooses: what is quick is done, describing
-        // only when they ask.
+        // Absent until the user chooses: what is quick is done, what a model
+        // writes only when they ask.
         self.file
             .boolean(GROUP, at_import_key(job))
-            .unwrap_or(job != Job::Describe)
+            .unwrap_or(!matches!(job, Job::Describe | Job::Commons))
     }
 
     pub fn set_at_import(&self, job: Job, ticked: bool) -> Result<(), glib::Error> {
@@ -991,6 +998,29 @@ impl Settings {
 
     pub fn set_commons_licence(&self, licence: Licence) -> Result<(), glib::Error> {
         self.file.set_string(GROUP, COMMONS_LICENCE, licence.code());
+        self.save()
+    }
+
+    /// The languages a model writes the texts for Commons in, by their codes:
+    /// at first English, that all of Commons reads, and that of the captions.
+    pub fn commons_languages(&self) -> Vec<&'static str> {
+        let captions = IN_ENGLISH
+            .iter()
+            .position(|name| *name == self.describe_language());
+        let usual = ["en", captions.map_or("en", |at| TEXT_LANGUAGES[at])];
+        let kept = self.file.string(GROUP, COMMONS_LANGUAGES).ok();
+        ON_COMMONS
+            .into_iter()
+            .filter(|code| match &kept {
+                Some(kept) => kept.split(' ').any(|one| one == *code),
+                None => usual.contains(code),
+            })
+            .collect()
+    }
+
+    pub fn set_commons_languages(&self, languages: &[&str]) -> Result<(), glib::Error> {
+        self.file
+            .set_string(GROUP, COMMONS_LANGUAGES, &languages.join(" "));
         self.save()
     }
 
@@ -1662,11 +1692,23 @@ mod tests {
     #[test]
     fn without_ai_photos_are_still_measured() {
         let done = |ai: Ai| Job::ALL.map(|job| ai.does(job));
-        // Measuring, finding people, describing.
-        assert_eq!(done(Ai::Off), [true, false, false]);
-        assert_eq!(done(Ai::BuiltIn), [true, true, false]);
-        assert_eq!(done(Ai::All), [true, true, true]);
+        // Measuring, finding people, describing, the fields of Commons.
+        assert_eq!(done(Ai::Off), [true, false, false, false]);
+        assert_eq!(done(Ai::BuiltIn), [true, true, false, false]);
+        assert_eq!(done(Ai::All), [true, true, true, true]);
         assert!(!Ai::BuiltIn.writes() && Ai::All.writes());
+    }
+
+    #[test]
+    fn texts_for_commons_are_in_english_and_as_the_captions_until_chosen() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        assert_eq!(settings.commons_languages(), ["en"]);
+        assert!(!settings.at_import(Job::Commons));
+        settings.set_describe_language("French").unwrap();
+        assert_eq!(settings.commons_languages(), ["en", "fr"]);
+        settings.set_commons_languages(&["nl", "de"]).unwrap();
+        assert_eq!(settings.commons_languages(), ["de", "nl"]);
     }
 
     #[test]

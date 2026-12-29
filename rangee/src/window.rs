@@ -1996,7 +1996,19 @@ struct PlaceList {
     /// The actions of that menu that are grey while the AI they need is
     /// turned off.
     actions_need_ai: Vec<(Job, gio::SimpleAction)>,
+    /// The drive its albums are on.
+    root: Rc<RefCell<Option<PathBuf>>>,
     sender: Sender<Message>,
+}
+
+/// Whether the album in this folder is for Commons; when that cannot be read,
+/// says why in the Log.
+fn is_for_commons(folder: &Path, sender: &Sender<Message>) -> bool {
+    let said = FolderDb::open_read_only(folder).and_then(|folder| folder.is_for_commons());
+    said.unwrap_or_else(|error| {
+        post(sender, Message::Log(error.to_string()));
+        false
+    })
 }
 
 impl PlaceList {
@@ -2022,6 +2034,7 @@ impl PlaceList {
             headings,
             album_menu: None,
             actions_need_ai: Vec::new(),
+            root: Rc::default(),
             sender: sender.clone(),
         }
     }
@@ -2114,6 +2127,25 @@ impl PlaceList {
                 }
             }
         }
+        let for_commons = gio::SimpleAction::new_stateful("for-commons", None, &false.to_variant());
+        let (sender, about) = (self.sender.clone(), chosen.clone());
+        for_commons.connect_activate(move |action, _| {
+            let said = action.state().and_then(|state| state.get::<bool>());
+            let album = about.borrow();
+            if let Some(name) = album.as_ref().and_then(AlbumTarget::name) {
+                post(
+                    &sender,
+                    Message::AlbumForCommons {
+                        album: name.to_string(),
+                        said: said != Some(true),
+                    },
+                );
+            }
+        });
+        actions.add_action(&for_commons);
+        self.actions_need_ai
+            .push((Job::Commons, for_commons.clone()));
+        let root = self.root.clone();
         let new = gio::SimpleAction::new("new", None);
         let sender = self.sender.clone();
         new.connect_activate(move |_, _| post(&sender, Message::NewAlbum));
@@ -2132,6 +2164,23 @@ impl PlaceList {
         for_album.append_submenu(Some(&tr("Local copies")), &local);
         let online = gio::Menu::new();
         for_album.append_submenu(Some(&tr("Online backup")), &online);
+        let commons = gio::Menu::new();
+        commons.append(Some(&fill_with_ai()), Some("album.for-commons"));
+        commons.append(
+            Some(&tr("Fill them in again")),
+            Some(&format!(
+                "album.{}",
+                work_action(WorkAsk::Redo, Job::Commons)
+            )),
+        );
+        commons.append(
+            Some(&tr("Erase what AI proposed")),
+            Some(&format!(
+                "album.{}",
+                work_action(WorkAsk::Erase, Job::Commons)
+            )),
+        );
+        for_album.append_submenu(Some("Wikimedia Commons"), &commons);
         for_album.append(Some(&tr("Trash…")), Some("album.trash"));
         for_album.append(Some(&tr("Delete…")), Some("album.delete"));
 
@@ -2185,6 +2234,11 @@ impl PlaceList {
             if let Some(name) = album.as_ref().and_then(AlbumTarget::name) {
                 offer_copies(&local, &actions, &sender, &copies.used(), name);
                 offer_backups(&online, &actions, &sender, &storages.borrow(), name);
+                let said =
+                    (root.borrow().as_ref().zip(album.as_ref())).is_some_and(|(root, album)| {
+                        is_for_commons(&root.join(album.relative_path()), &sender)
+                    });
+                for_commons.set_state(&said.to_variant());
             }
             chosen.replace(album);
             // The menu hangs from the line it is about.
@@ -2417,12 +2471,19 @@ impl RunningJob {
     }
 }
 
+/// How having a model propose the fields of Commons is called, wherever it is
+/// asked for.
+fn fill_with_ai() -> String {
+    tr("Fill in the Wikimedia Commons fields with AI")
+}
+
 /// How a job is called where it is asked for at import.
 fn at_import_name(job: Job) -> String {
     match job {
         Job::Measure => tr("Quality and look-alikes"),
         Job::People => tr("Find people"),
         Job::Describe => tr("Describe photos"),
+        Job::Commons => fill_with_ai(),
     }
 }
 
@@ -2432,6 +2493,7 @@ fn worked_out_name(job: Job) -> String {
         Job::Measure => tr("Quality and look-alikes"),
         Job::People => tr("People found"),
         Job::Describe => tr("Descriptions"),
+        Job::Commons => tr("Wikimedia Commons fields"),
     }
 }
 
@@ -2476,7 +2538,7 @@ fn analysis_menu(prefix: &str) -> gio::Menu {
         (WorkAsk::Erase, tr("Erase the results")),
     ] {
         let jobs = gio::Menu::new();
-        for job in Job::ALL {
+        for job in Job::OF_ANY_ALBUM {
             jobs.append(
                 Some(&worked_out_name(job)),
                 Some(&format!("{prefix}.{}", work_action(ask, job))),
@@ -2565,6 +2627,7 @@ fn job_name(job: Job) -> String {
         Job::Measure => tr("Quality and look-alikes"),
         Job::People => tr("People"),
         Job::Describe => tr("Describing"),
+        Job::Commons => tr("Wikimedia Commons fields"),
     }
 }
 
@@ -2610,12 +2673,16 @@ struct ImportPage {
     /// of it for each album named.
     backups: gtk::Box,
     backed_up: Rc<RefCell<HashMap<String, SaidOfKeepers>>>,
+    /// Whether a model fills in the fields of Commons, as said for each new
+    /// album named; then the albums of the import that starts it is said of.
+    commons_said: Rc<RefCell<HashMap<String, bool>>>,
+    for_commons: RefCell<HashSet<String>>,
     album_choices: gtk::Box,
     album_popover: gtk::Popover,
     destination: gtk::Label,
     /// The room left on the working drive, or how much it lacks.
     room: gtk::Label,
-    /// What is worked out of the photos once imported, as [`Job::ALL`].
+    /// What is worked out of the photos once imported, as [`Job::OF_ANY_ALBUM`].
     after: [gtk::CheckButton; 3],
     start: gtk::Button,
     status: gtk::Label,
@@ -7361,7 +7428,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             .expect("it was just added")
     });
     for ask in [WorkAsk::Redo, WorkAsk::Erase] {
-        for job in Job::ALL {
+        for job in Job::OF_ANY_ALBUM {
             let entry = gio::SimpleAction::new(&work_action(ask, job), None);
             let sender = sender.clone();
             entry.connect_activate(move |_, _| post(&sender, Message::PhotosWork(job, ask)));
@@ -8178,7 +8245,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let import = build_import_page(
         &sender,
         settings.import_by_place(),
-        Job::ALL.map(|job| settings.at_import(job)),
+        Job::OF_ANY_ALBUM.map(|job| settings.at_import(job)),
     );
     stack.add_named(&import.page, Some("import"));
     let verify = build_verify_page(&sender);
@@ -8636,6 +8703,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         setting_line(&table, &left_label(&name, None), &played);
     }
 
+    // What is grey while the AI it needs is turned off.
+    let mut needs_ai: Vec<(Job, gtk::Widget)> = Vec::new();
     let table = tab(SHARING_TAB, tr("Sharing"));
     table.heading(&tr("Immich"));
     let immich_address = gtk::Entry::new();
@@ -8750,6 +8819,39 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Licence proposed for your photos"), None),
         &commons::licence_list(settings.commons_licence(), &sender),
     );
+    let ticked = gtk::Switch::new();
+    ticked.set_tooltip_text(Some(&tr(
+        "Whether this box starts ticked when you import to a new album",
+    )));
+    ticked.set_halign(gtk::Align::Start);
+    ticked.set_valign(gtk::Align::Center);
+    ticked.set_active(settings.at_import(Job::Commons));
+    let chosen = sender.clone();
+    ticked.connect_active_notify(move |switch| {
+        post(
+            &chosen,
+            Message::AtImportChosen(Job::Commons, switch.is_active()),
+        );
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("For new albums, fill in the fields with AI"), None),
+        &ticked,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "For each photo, AI prepares a title, texts, categories and subjects. You read and correct them in the Share window: nothing is shared by itself. This is only how the box starts when you import to a new album. An album you already have has the same box in the right panel and in its menu. To find which categories and subjects exist, rangée asks Wikimedia with the words AI found, never with your photos.",
+        )),
+    );
+    let languages_box = commons::languages(&settings.commons_languages(), &sender);
+    setting_line(
+        &table,
+        &left_label(&tr("Languages of the texts AI writes"), None),
+        &languages_box,
+    );
+    needs_ai.push((Job::Commons, ticked.upcast()));
+    needs_ai.push((Job::Commons, languages_box.upcast()));
     table.heading(&tr("Pixelfed"));
     let pixelfed = pixelfed::Account::new(&sender);
     let (address, name) = settings.pixelfed_account();
@@ -8882,8 +8984,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel.",
         )),
     );
-    // What is grey while the AI it needs is turned off.
-    let mut needs_ai: Vec<(Job, gtk::Widget)> = Vec::new();
     let table = tab("analysis", tr("Analysis"));
     table.heading(&tr("After an import"));
     for job in SHOWN_JOBS {
@@ -10139,13 +10239,18 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     top.append(&title);
     // What is worked out of the photos once imported: ticked or unticked
     // until the import ends.
-    let after = Job::ALL.map(|job| gtk::CheckButton::with_label(&at_import_name(job)));
+    let after = Job::OF_ANY_ALBUM.map(|job| gtk::CheckButton::with_label(&at_import_name(job)));
     for (box_of, ticked) in after.iter().zip(ticked) {
         box_of.set_active(ticked);
     }
     // Describing beside what it needs, people last.
     for job in SHOWN_JOBS {
-        top.append(&after[Job::ALL.iter().position(|other| *other == job).unwrap_or(0)]);
+        top.append(
+            &after[Job::OF_ANY_ALBUM
+                .iter()
+                .position(|other| *other == job)
+                .unwrap_or(0)],
+        );
     }
     after[0].set_tooltip_text(Some(&tr(
         "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked.",
@@ -10379,6 +10484,8 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         said,
         backups,
         backed_up: Rc::default(),
+        commons_said: Rc::default(),
+        for_commons: RefCell::default(),
         album_choices,
         album_popover,
         destination,
@@ -10999,7 +11106,7 @@ impl Ui {
                     widgets.about = page_of(&albums);
                 }
                 self.play(Sound::ImportDone);
-                let jobs: Vec<Job> = Job::ALL
+                let jobs: Vec<Job> = Job::OF_ANY_ALBUM
                     .into_iter()
                     .zip(&self.import.after)
                     .filter(|(job, box_of)| box_of.is_active() && self.settings.ai().does(*job))
@@ -11010,6 +11117,7 @@ impl Ui {
                         queue.ask(album, &jobs);
                     }
                 });
+                self.fill_imported_for_commons(&albums);
             }
             Message::GroupAlikeChosen(group) => {
                 if let Err(error) = self.settings.set_group_alike(group) {
@@ -11557,7 +11665,7 @@ impl Ui {
             }
             Message::AnalyseAlbum(album) => {
                 let ai = self.settings.ai();
-                for job in Job::ALL.into_iter().filter(|job| ai.does(*job)) {
+                for job in Job::OF_ANY_ALBUM.into_iter().filter(|job| ai.does(*job)) {
                     post(
                         &self.sender,
                         Message::AlbumWork(album.clone(), job, WorkAsk::Do),
@@ -11753,6 +11861,19 @@ impl Ui {
             Message::CommonsLive(live) => {
                 if let Err(error) = self.settings.set_commons_live(live) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::CommonsLanguages(languages) => {
+                if let Err(error) = self.settings.set_commons_languages(&languages) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::AlbumForCommons { album, said } => {
+                self.say_for_commons(&self.places_of_album(&album), said);
+                // Said in the menu, the box of the panel is to follow; said
+                // on that box, it is not to be replaced under the click.
+                if self.info_backups.focus_child().is_none() {
+                    self.fill_album_backups();
                 }
             }
             Message::CommonsLicence(licence) => {
@@ -12282,7 +12403,7 @@ impl Ui {
                 if let Err(error) = self.settings.set_at_import(job, ticked) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
-                for (box_of, of) in self.import.after.iter().zip(Job::ALL) {
+                for (box_of, of) in self.import.after.iter().zip(Job::OF_ANY_ALBUM) {
                     if of == job {
                         box_of.set_active(ticked);
                     }
@@ -14716,7 +14837,10 @@ impl Ui {
         });
         let ai = self.settings.ai();
         if !whole.is_empty() {
-            let jobs: Vec<Job> = Job::ALL.into_iter().filter(|job| ai.does(*job)).collect();
+            let jobs: Vec<Job> = Job::OF_ANY_ALBUM
+                .into_iter()
+                .filter(|job| ai.does(*job))
+                .collect();
             self.change_queue(|queue| {
                 for album in &whole {
                     queue.ask(album, &jobs);
@@ -14769,7 +14893,7 @@ impl Ui {
         for (job, action) in &self.actions_need_ai {
             action.set_enabled(ai.does(*job));
         }
-        for (job, box_of) in Job::ALL.into_iter().zip(&self.import.after) {
+        for (job, box_of) in Job::OF_ANY_ALBUM.into_iter().zip(&self.import.after) {
             if job != Job::Measure {
                 box_of.set_sensitive(ai.does(job));
                 box_of.set_active(ai.does(job) && self.settings.at_import(job));
@@ -14847,20 +14971,26 @@ impl Ui {
         self.commons_window.replace(Some(window));
     }
 
+    /// The code of the language captions are written in.
+    fn captions_code(&self) -> &'static str {
+        let captions = self.settings.describe_language();
+        settings::IN_ENGLISH
+            .iter()
+            .position(|name| *name == captions)
+            .map_or("en", |at| TEXT_LANGUAGES[at])
+    }
+
     fn proposed_on_commons(&self, known: commons::Known) -> commons::Proposal {
         let commons::Known {
             folder,
             stem,
             taken,
             people,
+            fields,
         } = known;
         let photo = (folder.clone(), stem.clone());
         let said = self.said_of(std::slice::from_ref(&photo));
-        let captions = self.settings.describe_language();
-        let language = settings::IN_ENGLISH
-            .iter()
-            .position(|name| *name == captions)
-            .map_or("en", |at| TEXT_LANGUAGES[at]);
+        let language = self.captions_code();
         commons::Proposal {
             draft: self.commons_drafts.borrow().get(&photo).cloned(),
             taken,
@@ -14873,6 +15003,7 @@ impl Ui {
             author: self.settings.commons_author(),
             account: self.settings.commons_account(),
             people,
+            fields,
             already: self
                 .published
                 .borrow()
@@ -16004,6 +16135,28 @@ impl Ui {
             )
             .sharing_between_alike(rangee_core::quality::USUAL_ALIKE_LIMIT)
         });
+        let filler = (job == Job::Commons).then(|| {
+            let filler = rangee_core::commons_fields::Filler {
+                describer: rangee_core::describe::Describer::new(
+                    &self.settings.describe_address(),
+                    &self.settings.describe_model(),
+                    self.settings.describe_language(),
+                ),
+                languages: self
+                    .settings
+                    .commons_languages()
+                    .into_iter()
+                    .filter_map(|code| {
+                        let at = TEXT_LANGUAGES.iter().position(|one| *one == code)?;
+                        let name = settings::IN_ENGLISH[at];
+                        Some(rangee_core::describe::Language { code, name })
+                    })
+                    .collect(),
+                told_in: self.captions_code(),
+                site: self.commons_site(),
+            };
+            (filler, self.place_language())
+        });
         let stop = Arc::new(AtomicBool::new(false));
         self.state.borrow_mut().job = Some(RunningJob {
             root: root.clone(),
@@ -16021,6 +16174,7 @@ impl Ui {
             album.to_string(),
             job,
             describer,
+            filler,
             stop,
         );
         self.fill_queue(&waiting);
@@ -16605,6 +16759,10 @@ impl Ui {
         // Asked before the fields go: a name may be being typed.
         let faces_before = self.face_fields.take();
         let typing = faces_before.as_ref().and_then(FaceFields::typing);
+        // GTK complains when the control just used goes with the focus.
+        if self.info_backups.focus_child().is_some() {
+            gtk::prelude::GtkWindowExt::set_focus(&self.window, None::<&gtk::Widget>);
+        }
         clear(&self.info_lines);
         self.info_sections.borrow_mut().clear();
         let rows = selected_rows(&self.photo_selection);
@@ -16681,7 +16839,9 @@ impl Ui {
             let line = info_line(&name, &value);
             // What waits to be worked out can be asked for first.
             if let Some(album) = &waiting
-                && Job::ALL.iter().any(|job| worked_out_name(*job) == name)
+                && Job::OF_ANY_ALBUM
+                    .iter()
+                    .any(|job| worked_out_name(*job) == name)
             {
                 first_on_right_click(&line, album, &self.sender);
             }
@@ -16824,6 +16984,105 @@ impl Ui {
                 }
                 self.info_backups.append(&choice);
             }
+            let said = self.places_of_album(&album).iter().any(|folder| {
+                self.library_root()
+                    .is_some_and(|root| is_for_commons(&root.join(folder), &self.sender))
+            });
+            let sender = self.sender.clone();
+            let box_of = self.commons_box(said, move |said| {
+                let album = album.clone();
+                post(&sender, Message::AlbumForCommons { album, said });
+            });
+            self.info_backups.append(&box_of);
+        }
+    }
+
+    /// The folders of an album, by their place on the drive: one over several
+    /// months has several.
+    fn places_of_album(&self, album: &str) -> Vec<String> {
+        self.albums()
+            .iter()
+            .filter(|known| known.target.name() == Some(album))
+            .map(|known| known.target.relative_path())
+            .collect()
+    }
+
+    /// The box that says whether a model fills in the fields of Commons for
+    /// an album.
+    fn commons_box(&self, said: bool, chosen: impl Fn(bool) + 'static) -> gtk::CheckButton {
+        let can = self.settings.ai().does(Job::Commons);
+        let box_of = gtk::CheckButton::new();
+        box_of.set_child(Some(&left_label(&fill_with_ai(), None)));
+        box_of.set_active(said && can);
+        box_of.set_sensitive(can);
+        box_of.set_tooltip_text(Some(&tr(
+            "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself.",
+        )));
+        box_of.connect_toggled(move |box_of| chosen(box_of.is_active()));
+        box_of
+    }
+
+    /// Says whether the album in these folders is for Commons. A model then
+    /// fills in the fields of its photos that have none.
+    fn say_for_commons(&self, folders: &[String], said: bool) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        for folder in folders {
+            let kept = FolderDb::open_or_create(&root.join(folder))
+                .and_then(|folder| {
+                    folder.set_for_commons(said)?;
+                    folder.write_manifest_and_state()
+                })
+                .and_then(|_| {
+                    let mut state = self.state.borrow_mut();
+                    match (&mut state.library, AlbumTarget::from_relative_path(folder)) {
+                        (Some(library), Some(album)) => library.refresh_album(&album).map(|_| ()),
+                        _ => Ok(()),
+                    }
+                });
+            if let Err(error) = kept {
+                return self.say(&error.to_string());
+            }
+        }
+        self.change_queue(|queue| {
+            for folder in folders {
+                match said {
+                    true => queue.ask(folder, &[Job::Commons]),
+                    false => queue.done(folder, Job::Commons),
+                }
+            }
+        });
+    }
+
+    /// Has the fields of Commons filled in for the photos just imported in
+    /// these folders, where the album is for it.
+    fn fill_imported_for_commons(&self, folders: &[String]) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let new = self.import.for_commons.take();
+        let is_new = |folder: &&String| {
+            AlbumTarget::from_relative_path(folder)
+                .is_some_and(|album| album.name().is_some_and(|name| new.contains(name)))
+        };
+        let new: Vec<String> = folders.iter().filter(is_new).cloned().collect();
+        if !new.is_empty() {
+            self.say_for_commons(&new, true);
+        }
+        if !self.settings.ai().does(Job::Commons) {
+            return;
+        }
+        let wanted: Vec<&String> = folders
+            .iter()
+            .filter(|folder| is_for_commons(&root.join(folder), &self.sender))
+            .collect();
+        if !wanted.is_empty() {
+            self.change_queue(|queue| {
+                for folder in wanted {
+                    queue.ask(folder, &[Job::Commons]);
+                }
+            });
         }
     }
 
@@ -20477,6 +20736,7 @@ impl Ui {
 
     fn fill_sidebar(&self) {
         let albums = self.albums();
+        self.sidebar.root.replace(self.library_root());
         let mut categories = vec![(
             Section::Folders,
             tr("Folders"),
@@ -21960,6 +22220,13 @@ impl Ui {
             let choice = albums_page::backup_choice(storage, before, keeping(to));
             self.import.backups.append(&choice);
         }
+        let ticked = self.import.commons_said.borrow().get(&name).copied();
+        let ticked = ticked.unwrap_or_else(|| self.settings.at_import(Job::Commons));
+        let said = self.import.commons_said.clone();
+        let box_of = self.commons_box(ticked, move |ticked| {
+            said.borrow_mut().insert(name.clone(), ticked);
+        });
+        self.import.backups.append(&box_of);
     }
 
     fn holds_album(&self, name: &str) -> bool {
@@ -21976,6 +22243,12 @@ impl Ui {
             .filter_map(|batch| batch.album.as_deref())
             .collect();
         for album in albums {
+            let said = self.import.commons_said.borrow_mut().remove(album);
+            let wanted = said.unwrap_or_else(|| self.settings.at_import(Job::Commons));
+            if wanted && self.settings.ai().does(Job::Commons) && !self.holds_album(album) {
+                let mut for_commons = self.import.for_commons.borrow_mut();
+                for_commons.insert(album.to_string());
+            }
             let said = self.import.backed_up.borrow_mut().remove(album);
             for (keeper, send) in said.unwrap_or_default() {
                 let id = match keeper {

@@ -910,23 +910,26 @@ pub fn search_subjects(site: Site, text: &str, language: &str) -> Result<Vec<Fou
             ])
             .call(),
     )?;
-    let said = |found: &Value, what: &str| found[what].as_str().unwrap_or_default().to_string();
     Ok(answer["search"]
         .as_array()
         .into_iter()
         .flatten()
-        .map(|found| {
-            let id = said(found, "id");
-            Found {
-                name: match said(found, "label") {
-                    empty if empty.is_empty() => id.clone(),
-                    name => name,
-                },
-                what: said(found, "description"),
-                id,
-            }
-        })
+        .map(found_item)
         .collect())
+}
+
+/// One of the things a search of Wikidata found.
+fn found_item(found: &Value) -> Found {
+    let said = |what: &str| found[what].as_str().unwrap_or_default().to_string();
+    let id = said("id");
+    Found {
+        name: match said("label") {
+            empty if empty.is_empty() => id.clone(),
+            name => name,
+        },
+        what: said("description"),
+        id,
+    }
 }
 
 /// The categories of Commons whose name starts so. Those only its own
@@ -964,6 +967,128 @@ pub fn search_categories(site: Site, text: &str) -> Result<Vec<Found>> {
             what: String::new(),
         })
         .collect())
+}
+
+/// Tells which names Commons and Wikidata know. No account is needed. Asked
+/// too much, Wikimedia is asked again after a while; `None` once stopped.
+pub struct Lookup {
+    line: Line,
+}
+
+impl Lookup {
+    pub fn new(site: Site) -> Lookup {
+        Lookup {
+            line: Line::to(site),
+        }
+    }
+
+    fn asked(
+        &self,
+        address: &str,
+        question: &[(&str, &str)],
+        stop: &AtomicBool,
+    ) -> Result<Option<Value>> {
+        self.line.accepted_in_time(stop, &|_| {}, || {
+            Ok(self
+                .line
+                .agent
+                .get(format!("{address}/w/api.php"))
+                .query_pairs(question.iter().copied())
+                .call())
+        })
+    }
+
+    /// The category of each of these names, or else of its plural, where
+    /// Commons has one that holds something and is not only for its own
+    /// upkeep.
+    pub fn categories(
+        &self,
+        names: &[String],
+        stop: &AtomicBool,
+    ) -> Result<Option<Vec<Option<Found>>>> {
+        // Signs no title may hold would make one name of two.
+        let titles: Vec<Option<String>> = names
+            .iter()
+            .map(|name| match wrong_title(name) {
+                None => {
+                    let name = file_name(name);
+                    Some(name.trim_end_matches(EXTENSION).to_string())
+                }
+                Some(_) => None,
+            })
+            .collect();
+        let asked: Vec<String> = titles
+            .iter()
+            .flatten()
+            .flat_map(|title| [format!("Category:{title}"), format!("Category:{title}s")])
+            .collect();
+        if asked.is_empty() {
+            return Ok(Some(vec![None; names.len()]));
+        }
+        let question = [
+            ("action", "query"),
+            ("titles", &asked.join("|")),
+            ("prop", "categoryinfo"),
+            ("format", "json"),
+            ("formatversion", "2"),
+        ];
+        let Some(answer) = self.asked(&self.line.site.categories, &question, stop)? else {
+            return Ok(None);
+        };
+        let there: Vec<&str> = answer["query"]["pages"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|page| {
+                page["missing"] != true
+                    && page["categoryinfo"]["hidden"] != true
+                    && page["categoryinfo"]["size"].as_u64() > Some(0)
+            })
+            .filter_map(|page| page["title"].as_str()?.split_once(':'))
+            .map(|(_, name)| name)
+            .collect();
+        let found = |title: Option<String>| {
+            let title = title?;
+            [title.clone(), format!("{title}s")]
+                .into_iter()
+                .find(|title| there.contains(&title.as_str()))
+                .map(|name| Found {
+                    id: name.clone(),
+                    name,
+                    what: String::new(),
+                })
+        };
+        Ok(Some(titles.into_iter().map(found).collect()))
+    }
+
+    /// What Wikidata first has under this very name in English, told in the
+    /// language `told_in`.
+    pub fn subject(
+        &self,
+        name: &str,
+        told_in: &str,
+        stop: &AtomicBool,
+    ) -> Result<Option<Option<Found>>> {
+        let question = [
+            ("action", "wbsearchentities"),
+            ("search", name),
+            ("language", "en"),
+            ("uselang", told_in),
+            ("type", "item"),
+            ("limit", "1"),
+            ("format", "json"),
+        ];
+        let answer = self.asked(&self.line.site.wikidata, &question, stop)?;
+        Ok(answer.map(|answer| {
+            let first = &answer["search"][0];
+            let matched = &first["match"];
+            let same = matched["type"] == "label"
+                && matched["text"]
+                    .as_str()
+                    .is_some_and(|text| text.to_lowercase() == name.to_lowercase());
+            same.then(|| found_item(first))
+        }))
+    }
 }
 
 /// Shares a photo of the drive at `root`, and records it in its album.

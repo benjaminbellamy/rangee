@@ -15,6 +15,7 @@ use base64::Engine;
 use serde_json::{Value, json};
 
 use crate::albums::Change;
+use crate::commons::Told;
 use crate::folder_db::{FileRecord, FolderDb};
 use crate::keyword_list::listed;
 use crate::keyword_tree::{Branch, KeywordTree};
@@ -67,6 +68,14 @@ const LONGEST_SORTING: u32 = 600;
 /// is in the question as well, and both are to fit in [`ROOM`].
 const TEXT_FIELD: &str = "text_in_";
 const LONGEST_TEXT: u32 = 900;
+/// For the page of a photo on Commons: longer texts, in several languages.
+const PAGE_ROOM: u32 = 4096;
+const LONGEST_PAGE: u32 = 1800;
+const LONGEST_TITLE: usize = 100;
+const LONGEST_PAGE_CAPTION: usize = 200;
+const LONGEST_DESCRIPTION: usize = 500;
+const MOST_CATEGORIES: usize = 8;
+const MOST_SUBJECTS: usize = 6;
 /// How much of what is said of the photos of a post the model is told, in
 /// characters: less than half of [`ROOM`].
 const MOST_SAID: usize = 3000;
@@ -126,6 +135,33 @@ const LINES: [(&str, &str, &str, &str); 3] = [
 pub struct Proposal {
     pub caption: String,
     pub keywords: Vec<String>,
+}
+
+/// A language, by its code and by its name in English.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Language {
+    pub code: &'static str,
+    pub name: &'static str,
+}
+
+/// What is known of a photo that a picture does not show; empty where
+/// nothing is.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PhotoFacts {
+    pub album: String,
+    pub place: String,
+    pub people: Vec<String>,
+    pub caption: String,
+}
+
+/// What a model writes for the page of a photo on Commons. The categories
+/// and subjects are names in English that may be of nothing there.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PageDraft {
+    pub title: String,
+    pub texts: Vec<Told>,
+    pub categories: Vec<String>,
+    pub subjects: Vec<String>,
 }
 
 /// What a model wrote in the caption and the keywords of a photo; empty
@@ -507,6 +543,139 @@ impl Describer {
         Ok(Some(line).filter(|line| line.chars().count() < LONGEST_LINE && !line.contains('\n')))
     }
 
+    /// The page of a photo on Commons, out of its picture and of what is
+    /// known of it: written in English, then put in the other `languages`,
+    /// for all to say the same. What the model says when it did not answer as
+    /// asked is told, for the next photo to be asked about.
+    pub fn page_of_photo(
+        &self,
+        jpeg: &[u8],
+        facts: &PhotoFacts,
+        languages: &[Language],
+    ) -> Result<std::result::Result<PageDraft, String>> {
+        let people = facts.people.join(", ");
+        let known: String = [
+            ("Album", &facts.album),
+            ("Place", &facts.place),
+            ("People on the photo", &people),
+            ("What the photographer says", &facts.caption),
+        ]
+        .into_iter()
+        .filter(|(_, said)| !said.is_empty())
+        .map(|(what, said)| format!("{what}: {said}\n"))
+        .collect();
+        let known = match known.is_empty() {
+            true => String::new(),
+            false => {
+                format!(
+                    "\n\nWhat is known of the photograph, and is not written on it: name the \
+                 place and the people where it helps, never as something that is seen.\n{known}"
+                )
+            }
+        };
+        let prompt = format!(
+            "Fill in the page of this photograph for Wikimedia Commons, the free media library of \
+             Wikipedia, in English. title: 3 to 10 words that tell this photograph from others, \
+             without a date. caption: one short factual sentence on what is seen. description: \
+             two or three factual sentences for an encyclopaedia, with what is seen and what is \
+             known. categories: 3 to 8 categories of Wikimedia Commons the photograph belongs \
+             in, named as they are there: a precise noun in the plural, such as \"Acoustic \
+             guitars\", \"Sushi restaurants\" or \"Women with microphones\", never one as wide as \
+             \"Women\" or \"People\". subjects: 2 to 6 things clearly seen, the main one first, \
+             one common noun each, in the singular: \"woman\", not \"women\"; \"plate\", not \
+             \"plates\". State only what is seen or known: no \
+             guess about who people are, where it is or what happens, and no opinion.{known}"
+        );
+        let answer = self.ask(json!({
+            "prompt": prompt,
+            "images": [base64::engine::general_purpose::STANDARD.encode(jpeg)],
+            "options": { "temperature": 0, "num_ctx": PAGE_ROOM, "num_predict": LONGEST_PAGE },
+            "format": {
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string", "maxLength": LONGEST_TITLE },
+                    "caption": { "type": "string", "maxLength": LONGEST_PAGE_CAPTION },
+                    "description": { "type": "string", "maxLength": LONGEST_DESCRIPTION },
+                    "categories": names_asked(MOST_CATEGORIES),
+                    "subjects": names_asked(MOST_SUBJECTS)
+                },
+                "required": ["title", "caption", "description", "categories", "subjects"]
+            }
+        }))?;
+        let said = match answer_in(&answer) {
+            Ok(said) => said,
+            Err(reason) => return Ok(Err(reason)),
+        };
+        let (caption, description) = (text_in(&said, "caption"), text_in(&said, "description"));
+        let others: Vec<&Language> = languages.iter().filter(|one| one.code != "en").collect();
+        let translated = match others.is_empty() {
+            true => Value::Null,
+            false => match self.translate_page(&caption, &description, &others)? {
+                Ok(translated) => translated,
+                Err(reason) => return Ok(Err(reason)),
+            },
+        };
+        let texts = languages
+            .iter()
+            .map(|language| match language.code {
+                "en" => Told {
+                    language: "en".to_string(),
+                    caption: caption.clone(),
+                    description: description.clone(),
+                },
+                code => Told {
+                    language: code.to_string(),
+                    caption: text_in(&translated, &format!("caption_in_{}", language.name)),
+                    description: text_in(&translated, &format!("description_in_{}", language.name)),
+                },
+            })
+            .filter(|told| !told.caption.is_empty())
+            .collect();
+        Ok(Ok(PageDraft {
+            title: text_in(&said, "title"),
+            texts,
+            categories: names_in(&said, "categories"),
+            subjects: names_in(&said, "subjects"),
+        }))
+    }
+
+    /// The caption and the description of a photo in each of these languages,
+    /// as fields named after them.
+    fn translate_page(
+        &self,
+        caption: &str,
+        description: &str,
+        languages: &[&Language],
+    ) -> Result<std::result::Result<Value, String>> {
+        let names: Vec<&str> = languages.iter().map(|language| language.name).collect();
+        let mut fields = serde_json::Map::new();
+        for name in &names {
+            for (what, longest) in [
+                // Other languages take more letters than English.
+                ("caption", LONGEST_PAGE_CAPTION * 5 / 4),
+                ("description", LONGEST_DESCRIPTION * 3 / 2),
+            ] {
+                fields.insert(
+                    format!("{what}_in_{name}"),
+                    json!({ "type": "string", "maxLength": longest }),
+                );
+            }
+        }
+        let required: Vec<&String> = fields.keys().collect();
+        let format = json!({ "type": "object", "properties": fields, "required": required });
+        let answer = self.ask(json!({
+            "prompt": format!(
+                "Translate the caption and the description of a photograph into {}. Keep their \
+                 meaning, add nothing, and leave the names of people, places and brands as they \
+                 are.\n\nCaption: {caption}\nDescription: {description}",
+                names.join(", ")
+            ),
+            "options": { "temperature": 0, "num_ctx": PAGE_ROOM, "num_predict": LONGEST_PAGE },
+            "format": format
+        }))?;
+        Ok(answer_in(&answer))
+    }
+
     /// Has the model write one text in the language of this describer, of
     /// this kind: the higher the temperature, the less it writes the same
     /// twice; at 0 it always does.
@@ -550,6 +719,38 @@ impl Describer {
             .read_json()
             .map_err(failed)
     }
+}
+
+/// A list of short names to ask a model for, `most` at most.
+fn names_asked(most: usize) -> Value {
+    json!({
+        "type": "array",
+        "items": { "type": "string", "maxLength": 2 * LONGEST_KEYWORD },
+        "maxItems": most
+    })
+}
+
+/// What the model answered, itself JSON.
+fn answer_in(answer: &Value) -> std::result::Result<Value, String> {
+    serde_json::from_str(answer["response"].as_str().unwrap_or_default())
+        .map_err(|error| format!("the model did not answer as asked: {error}"))
+}
+
+fn text_in(said: &Value, field: &str) -> String {
+    let text = said[field].as_str().unwrap_or_default();
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The names of a list, each once.
+fn names_in(said: &Value, field: &str) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for name in said[field].as_array().into_iter().flatten() {
+        let name = name.as_str().unwrap_or_default().trim().to_string();
+        if !name.is_empty() && !names.iter().any(|known| same_word(known, &name)) {
+            names.push(name);
+        }
+    }
+    names
 }
 
 /// What is said of photos, as much of it as a model is told: the first tell
@@ -733,7 +934,7 @@ fn sharing(photos: &[Option<&Measures>], limit: Option<u32>) -> Vec<Vec<usize>> 
 /// The picture to show a model for a group of photos that share a
 /// description: of the first that gives one, as a JPEG. With it, the files
 /// that could not be read.
-fn picture_of(
+pub(crate) fn picture_of(
     album_dir: &Path,
     photos: &[Vec<FileRecord>],
     group: &[usize],

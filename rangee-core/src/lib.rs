@@ -9,6 +9,7 @@ mod brought_home;
 pub mod card_cleanup;
 pub mod choose;
 pub mod commons;
+pub mod commons_fields;
 pub mod copy;
 pub mod describe;
 pub mod device;

@@ -24,18 +24,24 @@ pub enum Job {
     People,
     /// A caption and keywords, written by a model.
     Describe,
+    /// The fields of Wikimedia Commons, proposed by a model, for the albums
+    /// that are for it.
+    Commons,
 }
 
 impl Job {
     /// Every job, in the order they are done for an album: the quick ones
     /// first, and describing after the look-alikes it leans on.
-    pub const ALL: [Job; 3] = [Job::Measure, Job::People, Job::Describe];
+    pub const ALL: [Job; 4] = [Job::Measure, Job::People, Job::Describe, Job::Commons];
+    /// Those any album may be asked for, in the same order.
+    pub const OF_ANY_ALBUM: [Job; 3] = [Job::Measure, Job::People, Job::Describe];
 
     pub fn as_str(self) -> &'static str {
         match self {
             Job::Measure => "measure",
             Job::People => "people",
             Job::Describe => "describe",
+            Job::Commons => "commons",
         }
     }
 
@@ -248,6 +254,18 @@ mod tests {
         let mut queue = Queue::default();
         queue.ask(TOUR, &[Job::Describe]);
         assert_eq!(queue.albums()[0].jobs, [Job::Measure, Job::Describe]);
+    }
+
+    #[test]
+    fn the_fields_of_commons_come_last_and_ask_for_nothing_else() {
+        let mut queue = Queue::default();
+        queue.ask(TOUR, &[Job::Commons]);
+        assert_eq!(queue.albums()[0].jobs, [Job::Commons]);
+        queue.ask(TOUR, &[Job::Describe]);
+        assert_eq!(
+            queue.albums()[0].jobs,
+            [Job::Measure, Job::Describe, Job::Commons]
+        );
     }
 
     #[test]

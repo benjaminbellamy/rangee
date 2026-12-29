@@ -4370,6 +4370,24 @@ msgstr "Op plaats, dan datum"
 msgid "How the photos to import are grouped in the list below"
 msgstr "Hoe de te importeren foto’s in de lijst hieronder zijn gegroepeerd"
 
+msgid "JPEG/HEIF"
+msgstr "JPEG/HEIF"
+
+msgid "Import the JPEG and HEIF files"
+msgstr "De JPEG- en HEIF-bestanden importeren"
+
+msgid "Raw"
+msgstr "Raw"
+
+msgid "Import the raw files"
+msgstr "De raw-bestanden importeren"
+
+msgid "Import the videos"
+msgstr "De video’s importeren"
+
+msgid "What is not ticked stays where it is, and is never deleted"
+msgstr "Wat niet is aangevinkt, blijft waar het is en wordt nooit verwijderd"
+
 msgid "Album name"
 msgstr "Albumnaam"
 
@@ -5413,6 +5431,9 @@ msgstr "Deze regel uit het album halen"
 
 msgid "Use the name of this album"
 msgstr "De naam van dit album gebruiken"
+
+msgid "Left out:"
+msgstr "Overgeslagen:"
 
 msgid "Select the working drive first, from Home."
 msgstr "Kies eerst de werkschijf, vanuit Start."

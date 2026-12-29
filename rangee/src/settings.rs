@@ -16,6 +16,7 @@ use rangee_core::backup::{Albums, StorageClass};
 use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::places::DEFAULT_SERVICE;
 use rangee_core::queue::Job;
+use rangee_core::scan::Takes;
 
 const GROUP: &str = "rangee";
 const DELETE_FROM_CARD_DEFAULT: &str = "delete-from-card-default";
@@ -36,6 +37,9 @@ const MANUAL_LANGUAGE: &str = "manual-language";
 const DEFAULT_ACTION: &str = "default-action";
 const PLACE_SERVICE: &str = "place-service";
 const IMPORT_BY_PLACE: &str = "import-by-place";
+const IMPORT_PICTURES: &str = "import-pictures";
+const IMPORT_RAWS: &str = "import-raws";
+const IMPORT_FILMS: &str = "import-films";
 const BORROW_POSITIONS: &str = "borrow-positions";
 const BORROW_MINUTES: &str = "borrow-positions-minutes";
 const THUMB_WIDTH: &str = "thumb-width";
@@ -784,6 +788,27 @@ impl Settings {
 
     pub fn set_import_by_place(&self, by_place: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, IMPORT_BY_PLACE, by_place);
+        self.save()
+    }
+
+    /// Which kinds of files an import takes: all until the user chooses.
+    pub fn import_takes(&self) -> Takes {
+        let taken = |key| self.file.boolean(GROUP, key).unwrap_or(true);
+        Takes {
+            pictures: taken(IMPORT_PICTURES),
+            raws: taken(IMPORT_RAWS),
+            films: taken(IMPORT_FILMS),
+        }
+    }
+
+    pub fn set_import_takes(&self, takes: Takes) -> Result<(), glib::Error> {
+        for (key, taken) in [
+            (IMPORT_PICTURES, takes.pictures),
+            (IMPORT_RAWS, takes.raws),
+            (IMPORT_FILMS, takes.films),
+        ] {
+            self.file.set_boolean(GROUP, key, taken);
+        }
         self.save()
     }
 

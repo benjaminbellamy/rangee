@@ -633,6 +633,12 @@ ein angehaltener Import von einem Gerät beginnt nicht von selbst wieder.
   hinausgeht, bleibt auf einer Zeile. Fotos, die nicht sagen, wo sie
   aufgenommen wurden, werden nach sechs Stunden ohne Foto getrennt. Die Liste kann nach Datum, dann Ort, oder nach Ort, dann
   Datum geordnet werden.
+- Die Kästchen **JPEG/HEIF**, **Raw** und **Videos** legen fest, welche
+  Dateien importiert werden; rangée merkt sie sich. Ein Foto, das nur ein
+  JPEG hat, wird ausgelassen, wenn JPEG/HEIF nicht angekreuzt ist, und die
+  Seite sagt, wie viele es sind. Was ausgelassen wird, bleibt auf der Karte
+  und wird nie gelöscht. Sie können es später importieren: Eine Raw-Datei
+  kommt dann zu ihrem Foto.
 - Haken Sie die Zeilen an, die importiert werden sollen, indem Sie darauf
   klicken oder darüber ziehen.
 - Geben Sie einen **Albumnamen** ein und klicken Sie dann auf die Zeilen,

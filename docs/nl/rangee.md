@@ -618,6 +618,12 @@ opnieuw.
   op één regel. Foto’s die niet zeggen waar ze zijn gemaakt, worden gesplitst
   na zes uur zonder foto. De lijst kan worden geordend op datum en dan plaats, of op
   plaats en dan datum.
+- De vakjes **JPEG/HEIF**, **Raw** en **Video’s** bepalen welke bestanden
+  worden geïmporteerd; rangée onthoudt ze. Een foto die alleen een JPEG
+  heeft, wordt overgeslagen als JPEG/HEIF niet is aangevinkt, en de pagina
+  vertelt hoeveel dat er zijn. Wat wordt overgeslagen, blijft op de kaart en
+  wordt nooit verwijderd. U kunt het later importeren: een raw-bestand komt
+  dan bij zijn foto.
 - Vink de regels aan die u wilt importeren door erop te klikken of eroverheen
   te slepen.
 - Typ een **albumnaam** en klik dan op de regels die erin horen. Regels met

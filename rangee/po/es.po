@@ -4370,6 +4370,24 @@ msgstr "Por lugar, luego fecha"
 msgid "How the photos to import are grouped in the list below"
 msgstr "Cómo se agrupan en la lista de abajo las fotos por importar"
 
+msgid "JPEG/HEIF"
+msgstr "JPEG/HEIF"
+
+msgid "Import the JPEG and HEIF files"
+msgstr "Importar los archivos JPEG y HEIF"
+
+msgid "Raw"
+msgstr "Raw"
+
+msgid "Import the raw files"
+msgstr "Importar los archivos raw"
+
+msgid "Import the videos"
+msgstr "Importar los vídeos"
+
+msgid "What is not ticked stays where it is, and is never deleted"
+msgstr "Lo que no está marcado se queda donde está y nunca se elimina"
+
 msgid "Album name"
 msgstr "Nombre del álbum"
 
@@ -5413,6 +5431,9 @@ msgstr "Sacar esta línea del álbum"
 
 msgid "Use the name of this album"
 msgstr "Usar el nombre de este álbum"
+
+msgid "Left out:"
+msgstr "Sin importar:"
 
 msgid "Select the working drive first, from Home."
 msgstr "Elige primero la unidad de trabajo, desde Inicio."

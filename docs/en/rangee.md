@@ -576,6 +576,11 @@ an import from a device that was stopped does not start again by itself.
   that do not say where they were taken are cut after six hours without
   one. The list can be ordered by date then place, or by place then
   date.
+- The boxes **JPEG/HEIF**, **Raw** and **Videos** choose which files are
+  imported; rangée remembers them. A photo that has only a JPEG is left out
+  when JPEG/HEIF is not ticked, and the page tells how many are. What is
+  left out stays on the card and is never deleted. You can import it later:
+  a raw file then joins its photo.
 - Tick the lines to import by clicking or dragging over them.
 - Type an **album name**, then click the lines that go in it. Lines given
   the same name share the album; lines without an album are filed by day.

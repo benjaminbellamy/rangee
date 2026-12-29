@@ -4364,6 +4364,24 @@ msgstr ""
 msgid "How the photos to import are grouped in the list below"
 msgstr ""
 
+msgid "JPEG/HEIF"
+msgstr ""
+
+msgid "Import the JPEG and HEIF files"
+msgstr ""
+
+msgid "Raw"
+msgstr ""
+
+msgid "Import the raw files"
+msgstr ""
+
+msgid "Import the videos"
+msgstr ""
+
+msgid "What is not ticked stays where it is, and is never deleted"
+msgstr ""
+
 msgid "Album name"
 msgstr ""
 
@@ -5406,6 +5424,9 @@ msgid "Take this line out of the album"
 msgstr ""
 
 msgid "Use the name of this album"
+msgstr ""
+
+msgid "Left out:"
 msgstr ""
 
 msgid "Select the working drive first, from Home."

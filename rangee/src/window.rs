@@ -42,7 +42,7 @@ use rangee_core::photo_challenge::{self, Challenge};
 use rangee_core::places::{ATTRIBUTION, PlaceKey, PlaceName, parse_position};
 use rangee_core::publish::{Destination, Files, Published};
 use rangee_core::queue::{self, Job, Queue};
-use rangee_core::scan::{DCIM, Kind, SourceFile};
+use rangee_core::scan::{DCIM, Kind, SourceFile, Takes};
 use rangee_core::search::{Search, Term};
 use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
@@ -2996,6 +2996,8 @@ struct ImportPage {
     for_commons: RefCell<HashSet<String>>,
     album_choices: gtk::Box,
     album_popover: gtk::Popover,
+    /// How many photos and videos the boxes of the kinds leave out.
+    left_by_kind: gtk::Label,
     destination: gtk::Label,
     /// The room left on the working drive, or how much it lacks.
     room: gtk::Label,
@@ -3018,9 +3020,8 @@ struct ImportLine {
     /// The album's name and the cross that takes the line out of it.
     album_tag: gtk::Box,
     previews: gtk::Box,
-    /// The files whose preview is shown light: those the drive already
-    /// holds.
-    light_previews: HashSet<PathBuf>,
+    /// What the drive holds of the files: their previews are shown light.
+    held: Held,
     /// What the previews sit in: it takes the room there is, and no more.
     preview_cell: gtk::ScrolledWindow,
     /// When, and where: coordinates, until the place has a name.
@@ -3030,38 +3031,136 @@ struct ImportLine {
     order: LineOrder,
     /// The cell of the line that the two labels are in.
     words: gtk::Box,
+    /// What there is to import in the line.
+    contents: gtk::Label,
+}
+
+impl ImportLine {
+    /// Shows what the line holds of the kinds of files taken. It is ticked
+    /// when that leaves something new to import, and unticked when it does
+    /// not any more.
+    fn show_taken(&mut self, takes: Takes, speed: u64) {
+        let wanted = takes.among(&self.files);
+        self.contents.set_text(&contents_of(&wanted));
+        say_held(&self.words, &self.contents, &self.held, &wanted, speed);
+        let whole = self.held.has_all(&wanted);
+        if whole != self.order.2 {
+            self.check.set_active(!whole);
+        }
+        self.order.2 = whole;
+    }
+
+    /// Shows as many previews as there is room for, of the files taken.
+    fn fit_previews(&self, takes: Takes, room: i32) {
+        let photos: HashSet<PathBuf> = (takes.among(&self.files).iter())
+            .map(|file| file.path.with_extension(""))
+            .collect();
+        // Those still to import come first in the line.
+        let (mut new, mut known) = (Vec::new(), Vec::new());
+        for tile in std::iter::successors(self.previews.first_child(), |tile| tile.next_sibling()) {
+            let name = tile.widget_name();
+            let file = Path::new(name.as_str());
+            // What is not named by a file is shown whatever is taken.
+            if file.is_absolute() && !photos.contains(&file.with_extension("")) {
+                tile.set_visible(false);
+            } else if tile.has_css_class("imported-preview") {
+                known.push(tile);
+            } else {
+                new.push(tile);
+            }
+        }
+        let shown = shown_new_first(new.len(), known.len(), room);
+        for (index, tile) in new.iter().chain(&known).enumerate() {
+            tile.set_visible(shown.contains(&index));
+        }
+    }
 }
 
 /// What the working drive holds already of the files of a line.
 struct Held {
     files: HashSet<PathBuf>,
-    /// The size of the files that are still to copy.
-    to_copy: u64,
     /// When the latest of those it holds was imported.
     last: Option<String>,
     /// The folders that hold them.
     folders: Vec<AlbumTarget>,
 }
 
+impl Held {
+    fn has_all(&self, files: &[&SourceFile]) -> bool {
+        files.iter().all(|file| self.files.contains(&file.path))
+    }
+}
+
+/// How many photos, films and other files these are, in words.
+fn contents_of(files: &[&SourceFile]) -> String {
+    // The files of a photo count once.
+    let mut photos: HashSet<String> = HashSet::new();
+    let (mut films, mut others) = (0, 0);
+    for file in files {
+        match file.kind {
+            Kind::Jpeg | Kind::Heif | Kind::Raw => {
+                let stem = rangee_core::names::split_extension(&file.name).0;
+                photos.insert(stem.to_lowercase());
+            }
+            Kind::Other if rangee_core::film::is_film(&file.name) => films += 1,
+            Kind::Other => others += 1,
+        }
+    }
+    day_contents(photos.len() as u32, films, others)
+}
+
+/// How many photos and films an import that takes these kinds of files
+/// leaves at the origin, and that the drive lacks: a photo is left when
+/// none of its files is taken.
+fn left_by_kind<'a>(
+    takes: Takes,
+    lines: impl Iterator<Item = (&'a [SourceFile], &'a Held)>,
+) -> (u32, u32) {
+    let (mut photos, mut films) = (0, 0);
+    for (files, held) in lines {
+        let name = |file: &SourceFile| file.path.with_extension("");
+        let mut come: HashSet<PathBuf> = takes.among(files).into_iter().map(name).collect();
+        let there = files.iter().filter(|file| held.files.contains(&file.path));
+        come.extend(there.map(name));
+        let mut left = HashSet::new();
+        for file in files {
+            if come.contains(&name(file)) || !left.insert(name(file)) {
+                continue;
+            }
+            match file.kind {
+                Kind::Jpeg | Kind::Heif | Kind::Raw => photos += 1,
+                Kind::Other if rangee_core::film::is_film(&file.name) => films += 1,
+                Kind::Other => {
+                    left.remove(&name(file));
+                }
+            }
+        }
+    }
+    (photos, films)
+}
+
 /// Says in the words of a line of the Import page, under its day, its place
-/// and what it contains, how much of its `total` files is left to copy.
-fn say_held(words: &gtk::Box, held: &Held, total: usize, speed: u64) {
-    let contents = words
-        .first_child()
-        .and_then(|first| first.next_sibling())
-        .and_then(|second| second.next_sibling());
-    while let Some(said) = contents
-        .as_ref()
-        .and_then(|contents| contents.next_sibling())
-    {
+/// and what it contains, how much of its files to import is left to copy.
+fn say_held(
+    words: &gtk::Box,
+    contents: &gtk::Label,
+    held: &Held,
+    wanted: &[&SourceFile],
+    speed: u64,
+) {
+    while let Some(said) = contents.next_sibling() {
         words.remove(&said);
     }
-    if held.to_copy > 0 {
+    words.remove_css_class("dim-label");
+    let (there, lacking): (Vec<&SourceFile>, Vec<&SourceFile>) =
+        (wanted.iter()).partition(|file| held.files.contains(&file.path));
+    let to_copy: u64 = lacking.iter().map(|file| file.size).sum();
+    if to_copy > 0 {
         let estimate = left_label(
             &format!(
                 "{} — {}",
-                glib::format_size(held.to_copy),
-                how_long(held.to_copy / speed)
+                glib::format_size(to_copy),
+                how_long(to_copy / speed)
             ),
             Some("dim-label"),
         );
@@ -3070,7 +3169,7 @@ fn say_held(words: &gtk::Box, held: &Held, total: usize, speed: u64) {
         )));
         words.append(&estimate);
     }
-    let known = held.files.len();
+    let (known, total) = (there.len(), wanted.len());
     if known == total {
         words.append(&left_label(
             &format!("{}{}", tr("Already imported"), on_day(held.last.as_deref())),
@@ -8901,6 +9000,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let import = build_import_page(
         &sender,
         settings.import_by_place(),
+        settings.import_takes(),
         Job::OF_ANY_ALBUM.map(|job| settings.at_import(job)),
     );
     stack.add_named(&import.page, Some("import"));
@@ -11083,7 +11183,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     Ok(())
 }
 
-fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]) -> ImportPage {
+fn build_import_page(
+    sender: &Sender<Message>,
+    by_place: bool,
+    takes: Takes,
+    ticked: [bool; 3],
+) -> ImportPage {
     let page = page_box();
     // What stays in sight above the lines. It asks for no height of its
     // own: in a window too low for it, it scrolls rather than hold the
@@ -11201,6 +11306,43 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         );
     });
     choices.attach(&order, 1, 1, 1, 1);
+    let kinds = gtk::Box::new(gtk::Orientation::Horizontal, 16);
+    let boxes = [
+        (
+            tr("JPEG/HEIF"),
+            tr("Import the JPEG and HEIF files"),
+            takes.pictures,
+        ),
+        (tr("Raw"), tr("Import the raw files"), takes.raws),
+        (tr("Videos"), tr("Import the videos"), takes.films),
+    ]
+    .map(|(name, tooltip, taken)| {
+        let check = gtk::CheckButton::with_label(&name);
+        check.set_active(taken);
+        check.set_tooltip_text(Some(&format!(
+            "{tooltip}. {}",
+            tr("What is not ticked stays where it is, and is never deleted")
+        )));
+        kinds.append(&check);
+        check
+    });
+    for check in &boxes {
+        let (sender, boxes) = (sender.clone(), boxes.each_ref().map(|one| one.downgrade()));
+        check.connect_toggled(move |_| {
+            let [pictures, raws, films] = boxes
+                .each_ref()
+                .map(|one| one.upgrade().is_some_and(|one| one.is_active()));
+            let takes = Takes {
+                pictures,
+                raws,
+                films,
+            };
+            post(&sender, Message::ImportTakes(takes));
+        });
+    }
+    let left_by_kind = left_label("", Some("dim-label"));
+    kinds.append(&left_by_kind);
+    choices.attach(&kinds, 2, 1, 2, 1);
 
     name(tr("Album"), 2);
     let brush_name = gtk::Entry::new();
@@ -11354,6 +11496,7 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         for_commons: RefCell::default(),
         album_choices,
         album_popover,
+        left_by_kind,
         destination,
         room,
         after,
@@ -11790,6 +11933,12 @@ impl Ui {
             }
             Message::SourceSelected => self.scan_selected_source(false),
             Message::DaysChanged => self.selection_changed(),
+            Message::ImportTakes(takes) => {
+                if let Err(error) = self.settings.set_import_takes(takes) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.show_kinds_taken();
+            }
             Message::ImportOrderChosen { by_place } => {
                 if let Err(error) = self.settings.set_import_by_place(by_place) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -12289,7 +12438,7 @@ impl Ui {
                             state
                                 .import_lines
                                 .get(line)
-                                .map(|l| (l.previews.clone(), l.light_previews.clone()))
+                                .map(|l| (l.previews.clone(), l.held.files.clone()))
                         })
                         .flatten()
                 };
@@ -12331,7 +12480,10 @@ impl Ui {
                         tile.set_overflow(gtk::Overflow::Hidden);
                         shown.append(&tile);
                     }
-                    Self::fit_previews(&shown, self.state.borrow().preview_room);
+                    let state = self.state.borrow();
+                    if let Some(line) = state.import_lines.get(line) {
+                        line.fit_previews(self.settings.import_takes(), state.preview_room);
+                    }
                 }
             }
             Message::StartImport => self.start_import(false),
@@ -14408,8 +14560,9 @@ impl Ui {
             Message::PreviewRoom(room) => {
                 let mut state = self.state.borrow_mut();
                 state.preview_room = room;
+                let takes = self.settings.import_takes();
                 for line in &state.import_lines {
-                    Self::fit_previews(&line.previews, room);
+                    line.fit_previews(takes, room);
                 }
             }
             Message::PaintAlbum(down) => {
@@ -23696,7 +23849,6 @@ impl Ui {
     fn held_of(&self, files: &[SourceFile]) -> Held {
         let mut held = Held {
             files: HashSet::new(),
-            to_copy: 0,
             last: None,
             folders: Vec::new(),
         };
@@ -23705,13 +23857,10 @@ impl Ui {
                 Some(library) => self.checked(library.imported(file)),
                 None => None,
             };
-            match found {
-                Some((when, folder)) => {
-                    held.files.insert(file.path.clone());
-                    held.last = held.last.max(Some(when));
-                    held.folders.push(folder);
-                }
-                None => held.to_copy += file.size,
+            if let Some((when, folder)) = found {
+                held.files.insert(file.path.clone());
+                held.last = held.last.max(Some(when));
+                held.folders.push(folder);
             }
         }
         held
@@ -23729,15 +23878,7 @@ impl Ui {
             .iter()
             .map(|line| self.held_of(&line.files))
             .collect();
-        let speed = self.import_speed();
         for (line, held) in self.state.borrow_mut().import_lines.iter_mut().zip(held) {
-            let total = line.files.len();
-            let whole = held.files.len() == total;
-            say_held(&line.words, &held, total, speed);
-            if whole && !line.order.2 {
-                line.check.set_active(false);
-            }
-            line.order.2 = whole;
             let mut tile = line.previews.first_child();
             while let Some(shown) = tile {
                 if held.files.contains(Path::new(shown.widget_name().as_str())) {
@@ -23745,9 +23886,24 @@ impl Ui {
                 }
                 tile = shown.next_sibling();
             }
-            line.light_previews = held.files;
+            line.held = held;
         }
         self.import.status.set_text("");
+        self.show_kinds_taken();
+    }
+
+    /// Shows of each line of the Import page what it holds of the kinds of
+    /// files taken; a line with nothing of them is not shown.
+    fn show_kinds_taken(&self) {
+        let (takes, speed) = (self.settings.import_takes(), self.import_speed());
+        {
+            let mut state = self.state.borrow_mut();
+            let room = state.preview_room;
+            for line in &mut state.import_lines {
+                line.show_taken(takes, speed);
+                line.fit_previews(takes, room);
+            }
+        }
         self.arrange_import_lines();
         self.selection_changed();
     }
@@ -23775,36 +23931,19 @@ impl Ui {
                 .lines
                 .append(&left_label(&tr("There is no file here."), None));
         }
-        let speed = self.import_speed();
+        let (takes, speed) = (self.settings.import_takes(), self.import_speed());
         let mut lines = Vec::new();
         let mut wanted = Vec::new();
         let mut places = Vec::new();
         for (row, group) in groups.into_iter().enumerate() {
-            // The photos (a JPEG and its raw count once), and the rest.
-            let mut photos: Vec<String> = Vec::new();
-            let (mut films, mut others) = (0, 0);
             let held = self.held_of(&group.files);
-            let known = held.files.len();
-            for file in &group.files {
-                match file.kind {
-                    Kind::Jpeg | Kind::Heif | Kind::Raw => {
-                        let stem = rangee_core::names::split_extension(&file.name)
-                            .0
-                            .to_lowercase();
-                        if !photos.contains(&stem) {
-                            photos.push(stem);
-                        }
-                    }
-                    Kind::Other if rangee_core::film::is_film(&file.name) => films += 1,
-                    Kind::Other => others += 1,
-                }
-            }
-            let total = group.files.len();
+            let taken = takes.among(&group.files);
+            let whole = held.has_all(&taken);
 
             let check = gtk::CheckButton::new();
             check.set_valign(gtk::Align::Center);
             check.set_tooltip_text(Some(&tr("Import the photos of this line")));
-            check.set_active(known < total);
+            check.set_active(!whole);
             let sender = self.sender.clone();
             check.connect_toggled(move |_| post(&sender, Message::DaysChanged));
 
@@ -23829,11 +23968,9 @@ impl Ui {
                 Some(position) => places.push((row, PlaceKey::of(position))),
                 None => place.add_css_class("dim-label"),
             }
-            words.append(&left_label(
-                &day_contents(photos.len() as u32, films, others),
-                Some("dim-label"),
-            ));
-            say_held(&words, &held, total, speed);
+            let contents = left_label(&contents_of(&taken), Some("dim-label"));
+            words.append(&contents);
+            say_held(&words, &contents, &held, &taken, speed);
 
             let previews = gtk::Box::new(gtk::Orientation::Horizontal, TILE_GAP);
             previews.set_valign(gtk::Align::Center);
@@ -23873,9 +24010,15 @@ impl Ui {
             unassign.connect_clicked(move |_| post(&sender, Message::UnassignAlbum(row)));
             album_tag.append(&unassign);
 
-            wanted.push(previews_new_first(&group.files, &held.files));
+            // Of the files taken; a line without any is ready to be shown
+            // should its kind be taken in turn.
+            let shown: Vec<SourceFile> = match taken.is_empty() {
+                true => group.files.clone(),
+                false => taken.into_iter().cloned().collect(),
+            };
+            wanted.push(previews_new_first(&shown, &held.files));
             lines.push(ImportLine {
-                light_previews: held.files,
+                held,
                 files: group.files,
                 check,
                 album,
@@ -23884,8 +24027,9 @@ impl Ui {
                 preview_cell,
                 day,
                 place,
-                order: (group.day, group.position.map(PlaceKey::of), known == total),
+                order: (group.day, group.position.map(PlaceKey::of), whole),
                 words,
+                contents,
             });
         }
         let table = gtk::Grid::new();
@@ -24161,8 +24305,12 @@ impl Ui {
         }
         let by_place = self.settings.import_by_place();
         let keys: Vec<LineOrder> = state.import_lines.iter().map(|line| line.order).collect();
-        for (row, index) in line_order(&keys, by_place).into_iter().enumerate() {
-            let line = &state.import_lines[index];
+        let takes = self.settings.import_takes();
+        let shown = line_order(&keys, by_place)
+            .into_iter()
+            .map(|index| &state.import_lines[index])
+            .filter(|line| !takes.among(&line.files).is_empty());
+        for (row, line) in shown.enumerate() {
             // What the lines are sorted by comes first, in bold.
             let (first, second) = if by_place {
                 (&line.place, &line.day)
@@ -24237,43 +24385,53 @@ impl Ui {
         });
     }
 
-    /// Shows as many previews of a line as there is room for.
-    fn fit_previews(previews: &gtk::Box, room: i32) {
-        let tiles: Vec<gtk::Widget> =
-            std::iter::successors(previews.first_child(), |tile| tile.next_sibling()).collect();
-        // Those still to import come first in the line.
-        let new = tiles
-            .iter()
-            .take_while(|tile| !tile.has_css_class("imported-preview"))
-            .count();
-        let shown = shown_new_first(new, tiles.len() - new, room);
-        for (index, tile) in tiles.iter().enumerate() {
-            tile.set_visible(shown.contains(&index));
-        }
-    }
-
-    /// The ticked lines, each with the album it names if it names one.
+    /// The ticked lines, each with the album it names if it names one, and
+    /// their files of the kinds taken.
     fn selected_batches(&self) -> Vec<Batch> {
         let said = self.import.said.borrow();
+        let takes = self.settings.import_takes();
         self.state
             .borrow()
             .import_lines
             .iter()
             .filter(|line| line.check.is_active())
-            .map(|line| {
+            .map(|line| (line, takes.among(&line.files)))
+            .filter(|(_, files)| !files.is_empty())
+            .map(|(line, files)| {
                 let name = line.album.text().trim().to_string();
                 Batch {
                     said: said.get(&name).map(said_at_import).unwrap_or_default(),
                     // The album is optional: without one, photos are filed by day.
                     album: (!name.is_empty()).then_some(name),
-                    files: line.files.clone(),
+                    files: files.into_iter().cloned().collect(),
                 }
             })
             .collect()
     }
 
+    /// Tells how many photos and videos stay at the origin because their
+    /// kind is not ticked.
+    fn tell_left_by_kind(&self) {
+        let state = self.state.borrow();
+        let lines = (state.import_lines.iter()).map(|line| (line.files.as_slice(), &line.held));
+        let (photos, films) = left_by_kind(self.settings.import_takes(), lines);
+        let mut left = Vec::new();
+        if photos > 0 {
+            left.push(format!("{photos} {}", ngettext("photo", "photos", photos)));
+        }
+        if films > 0 {
+            left.push(format!("{films} {}", ngettext("video", "videos", films)));
+        }
+        let told = match left.is_empty() {
+            true => String::new(),
+            false => format!("{} {}", tr("Left out:"), left.join(", ")),
+        };
+        self.import.left_by_kind.set_text(&told);
+    }
+
     /// Updates what the Import page says about what will be imported.
     fn selection_changed(&self) {
+        self.tell_left_by_kind();
         let batches = self.selected_batches();
         let files = || batches.iter().flat_map(|batch| &batch.files);
         let count = files().count();
@@ -24305,7 +24463,7 @@ impl Ui {
             let held: HashSet<&PathBuf> = state
                 .import_lines
                 .iter()
-                .flat_map(|line| &line.light_previews)
+                .flat_map(|line| &line.held.files)
                 .collect();
             files()
                 .filter(|file| !held.contains(&file.path))
@@ -24356,6 +24514,7 @@ impl Ui {
             ));
         }
         let left_out = {
+            let takes = self.settings.import_takes();
             let state = self.state.borrow();
             let lines: Vec<(bool, String, bool)> = state
                 .import_lines
@@ -24364,7 +24523,7 @@ impl Ui {
                     (
                         line.check.is_active(),
                         line.album.text().to_string(),
-                        line.light_previews.len() == line.files.len(),
+                        line.held.has_all(&takes.among(&line.files)),
                     )
                 })
                 .collect();
@@ -27123,6 +27282,42 @@ mod tests {
         assert_eq!(holds_summary(1234), "1234 photos and films there");
         assert_eq!(sent_summary(0), "0 sent from the active drive");
         assert_eq!(sent_summary(2), "2 sent from the active drive");
+    }
+
+    #[test]
+    fn a_photo_is_left_out_when_none_of_its_files_is_imported() {
+        let kinds = [
+            ("1.JPG", Kind::Jpeg),
+            ("1.RAF", Kind::Raw),
+            ("2.JPG", Kind::Jpeg),
+            ("3.HIF", Kind::Heif),
+            ("4.MOV", Kind::Other),
+            ("4.THM", Kind::Other),
+        ];
+        let files = kinds.map(|(name, kind)| SourceFile {
+            path: PathBuf::from("/card").join(name),
+            kind,
+            ..file(name)
+        });
+        let mut held = Held {
+            files: HashSet::new(),
+            last: None,
+            folders: Vec::new(),
+        };
+        let raws = Takes {
+            pictures: false,
+            raws: true,
+            films: false,
+        };
+        let left = |takes, held: &Held| left_by_kind(takes, [(&files[..], held)].into_iter());
+        assert_eq!(left(Takes::ALL, &held), (0, 0));
+        assert_eq!(left(raws, &held), (2, 1));
+        // The drive has it already.
+        held.files.insert(PathBuf::from("/card/2.JPG"));
+        assert_eq!(left(raws, &held), (1, 1));
+        assert!(held.has_all(&[&files[2]]) && !held.has_all(&[&files[2], &files[3]]));
+        let all: Vec<&SourceFile> = files.iter().collect();
+        assert_eq!(contents_of(&all), "3 photos, 1 video, 1 other file");
     }
 
     #[test]

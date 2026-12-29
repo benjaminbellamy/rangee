@@ -607,6 +607,12 @@ interrotta non riparte da sola.
   resta su una sola riga. Le foto che non dicono dove sono state scattate
   vengono separate dopo sei ore senza foto. L'elenco può essere ordinato per data poi luogo, o per
   luogo poi data.
+- Le caselle **JPEG/HEIF**, **Raw** e **Video** scelgono quali file
+  importare; rangée le ricorda. Una foto che ha solo un JPEG viene lasciata
+  fuori quando JPEG/HEIF non è spuntato, e la pagina dice quante sono.
+  Quello che viene lasciato fuori resta sulla scheda e non viene mai
+  eliminato. È possibile importarlo più tardi: un file raw si unisce allora
+  alla sua foto.
 - Spuntare le righe da importare facendo clic o trascinando su di esse.
 - Digitare un **nome di album**, quindi fare clic sulle righe da
   inserirvi. Le righe con lo stesso nome condividono l'album; le righe

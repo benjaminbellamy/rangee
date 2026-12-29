@@ -609,6 +609,11 @@ reanuda sola.
   línea. Las fotos que no dicen dónde se tomaron se cortan tras seis horas
   sin ninguna. La lista se puede ordenar por fecha y luego lugar, o por
   lugar y luego fecha.
+- Las casillas **JPEG/HEIF**, **Raw** y **Vídeos** eligen qué archivos se
+  importan; rangée las recuerda. Una foto que solo tiene un JPEG se queda
+  fuera cuando JPEG/HEIF no está marcado, y la página dice cuántas son. Lo
+  que se queda fuera sigue en la tarjeta y nunca se elimina. Puedes
+  importarlo más tarde: un archivo raw se une entonces a su foto.
 - Marca las líneas que quieres importar haciendo clic en ellas o
   arrastrando sobre ellas.
 - Escribe un **nombre de álbum** y luego haz clic en las líneas que van en

@@ -31,7 +31,7 @@ use rangee_core::publish::Published;
 use rangee_core::quality::{
     Looking, Measures, erase, fill, fill_among, fill_measures, missing, missing_measures,
 };
-use rangee_core::scan::{Kind, scan_card, scan_folder};
+use rangee_core::scan::{Kind, Takes, scan_card, scan_folder};
 use rangee_core::tally::DriveSeen;
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
@@ -5757,4 +5757,35 @@ fn of_photos_that_look_alike_memories_keep_the_one_the_user_likes() {
         )
         .unwrap();
     assert_eq!(kept(&library), ["DSCF0002", "DSCF0003"]);
+}
+
+#[test]
+fn the_raw_files_imported_later_join_their_photos() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", jpeg(AUGUST, b"one")),
+            ("DSCF0001.RAF", raf(AUGUST, b"raw one")),
+        ],
+    );
+    let shoot = target(2026, 8, "Shoot");
+    let files = scan_card(&source).unwrap();
+    for pictures in [true, false] {
+        let mut library = Library::open_or_create(&dir.path().join(pictures.to_string())).unwrap();
+        for takes in [pictures, !pictures].map(|pictures| Takes {
+            pictures,
+            raws: !pictures,
+            films: false,
+        }) {
+            let taken = takes.among(&files).into_iter().cloned().collect();
+            let never = AtomicBool::new(false);
+            let report = import(&mut library, taken, &shoot, &never, &mut |_| {}).unwrap();
+            assert_eq!(report.files.len(), 1);
+        }
+        let folder = library.root().join("2026/2026-08 Shoot");
+        assert!(folder.join("DSCF0001.JPG").is_file());
+        assert!(folder.join("raw/DSCF0001.RAF").is_file());
+        assert_eq!(library.photos_seen().unwrap().len(), 1);
+    }
 }

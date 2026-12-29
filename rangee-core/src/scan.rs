@@ -1,5 +1,6 @@
 //! Lists what a memory card or a folder holds.
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -96,6 +97,61 @@ pub struct SourceFile {
     /// The checksum its content is known to have, when its drive keeps one:
     /// a file that no longer matches it is damaged, and is not copied.
     pub sha256: Option<String>,
+}
+
+/// Which kinds of files an import takes. Those left out stay at the origin.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Takes {
+    /// The JPEG and HEIF files.
+    pub pictures: bool,
+    pub raws: bool,
+    pub films: bool,
+}
+
+impl Takes {
+    pub const ALL: Takes = Takes {
+        pictures: true,
+        raws: true,
+        films: true,
+    };
+
+    /// The files to take among these. A file that is neither a photo nor a
+    /// film goes with the one of the same name, and is taken if it has none.
+    pub fn among<'a>(&self, files: &'a [SourceFile]) -> Vec<&'a SourceFile> {
+        let nothing = Takes {
+            pictures: false,
+            raws: false,
+            films: false,
+        };
+        if *self == nothing {
+            return Vec::new();
+        }
+        let own = |file: &SourceFile| match file.kind {
+            Kind::Jpeg | Kind::Heif => Some(self.pictures),
+            Kind::Raw => Some(self.raws),
+            Kind::Other => is_film(&file.name).then_some(self.films),
+        };
+        // Whether each photo or film, by its path without its extension,
+        // has a file to take.
+        let mut named: HashMap<PathBuf, bool> = HashMap::new();
+        for file in files {
+            if let Some(taken) = own(file) {
+                *named.entry(file.path.with_extension("")).or_default() |= taken;
+            }
+        }
+        files
+            .iter()
+            .filter(|file| {
+                own(file).unwrap_or_else(|| {
+                    // `a.xmp` goes with `a.jpg`, `a.jpg.xmp` too.
+                    let short = file.path.with_extension("");
+                    let of = [short.with_extension(""), short];
+                    let of = of.iter().filter_map(|path| named.get(path));
+                    of.copied().max().unwrap_or(true)
+                })
+            })
+            .collect()
+    }
 }
 
 /// Every file under the card's `DCIM` folder, sorted by path.
@@ -208,6 +264,45 @@ mod tests {
             scan_folder_watched(dir.path(), &mut |done, total| told.push((done, total))).unwrap();
         assert_eq!(files.len(), 3);
         assert_eq!(told, [(1, 3), (2, 3), (3, 3)]);
+    }
+
+    #[test]
+    fn an_import_takes_only_the_kinds_chosen_and_what_goes_with_them() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in [
+            "1.JPG",
+            "1.RAF",
+            "1.xmp",
+            "2.HIF",
+            "2.HIF.xmp",
+            "3.MOV",
+            "3.THM",
+            "4.RAF",
+            "note.txt",
+        ] {
+            fs::write(dir.path().join(name), name).unwrap();
+        }
+        let files = scan_folder(dir.path()).unwrap();
+        let taken = |pictures, raws, films| -> Vec<&str> {
+            let takes = Takes {
+                pictures,
+                raws,
+                films,
+            };
+            let taken = takes.among(&files);
+            taken.iter().map(|file| file.name.as_str()).collect()
+        };
+        assert_eq!(Takes::ALL.among(&files).len(), files.len());
+        assert_eq!(
+            taken(true, false, false),
+            ["1.JPG", "1.xmp", "2.HIF", "2.HIF.xmp", "note.txt"]
+        );
+        assert_eq!(
+            taken(false, true, false),
+            ["1.RAF", "1.xmp", "4.RAF", "note.txt"]
+        );
+        assert_eq!(taken(false, false, true), ["3.MOV", "3.THM", "note.txt"]);
+        assert!(taken(false, false, false).is_empty());
     }
 
     #[test]

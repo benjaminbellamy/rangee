@@ -11,7 +11,7 @@ use rangee_core::glance::Glance;
 use rangee_core::memories::{Memory, Subject};
 use rangee_core::metadata::Thumbnail;
 use rangee_core::other_library::{Emptying, OtherAlbum};
-use rangee_core::scan::SourceFile;
+use rangee_core::scan::{SourceFile, Takes};
 use rangee_core::tally::{Counts, Tally};
 use rangee_core::xmp::SaidLens;
 
@@ -1217,6 +1217,8 @@ pub enum Message {
     PaintAlbum(f64),
     /// A second has passed: the times of the running tasks are due.
     TaskClock,
+    /// The kinds of files to import were chosen.
+    ImportTakes(Takes),
     /// The order of the Import page's lines was chosen: by place, or by date.
     ImportOrderChosen {
         by_place: bool,

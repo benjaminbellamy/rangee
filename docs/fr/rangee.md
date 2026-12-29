@@ -629,6 +629,11 @@ lui-même.
   sur une seule ligne. Les photos qui ne disent pas où elles ont été prises
   sont coupées après six heures sans photo. La liste peut être ordonnée par date puis lieu,
   ou par lieu puis date.
+- Les cases **JPEG/HEIF**, **Raw** et **Vidéos** choisissent les fichiers à
+  importer ; rangée s’en souvient. Une photo qui n’a qu’un JPEG est laissée
+  de côté quand JPEG/HEIF n’est pas coché, et la page dit combien le sont.
+  Ce qui est laissé de côté reste sur la carte et n’est jamais supprimé.
+  Vous pouvez l’importer plus tard : un fichier raw rejoint alors sa photo.
 - Cochez les lignes à importer en cliquant ou en faisant glisser sur elles.
 - Tapez un **nom d’album**, puis cliquez sur les lignes qui y vont. Les lignes
   qui reçoivent le même nom partagent l’album ; les lignes sans album sont

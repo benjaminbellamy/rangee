@@ -22,33 +22,33 @@
 [stroke="#7764d8"] { stroke: #b0a4f5; }
 [fill="#c88800"] { fill: #e5b040; }
 [stroke="#c88800"] { stroke: #e5b040; }
-[fill="#b35000"] { fill: #ffa53d; }
-[stroke="#b35000"] { stroke: #ffa53d; }
+[fill="#c4123a"] { fill: #ff7a90; }
+[stroke="#c4123a"] { stroke: #ff7a90; }
 rect[fill="#ffffff"] { fill: #1f2125; }
 }
   </style>
   <text x="500" y="32" text-anchor="middle" fill="#1f2328" font-size="20" font-weight="bold">What AI does in rangée, depending on your choice</text>
   <rect x="20" y="50" width="508" height="32" rx="8" fill="#1f2328" fill-opacity="0.15"/>
   <text x="274.0" y="71" text-anchor="middle" fill="#1f2328" font-size="15" font-weight="bold">What rangée can do</text>
-  <rect x="540" y="50" width="448" height="32" rx="8" fill="#b35000" fill-opacity="0.15"/>
-  <text x="764.0" y="71" text-anchor="middle" fill="#b35000" font-size="15" font-weight="bold">Your choice, in the application settings</text>
-  <rect x="543" y="108" width="106" height="100" rx="8" fill="#ffe9c7"/>
-  <defs><marker id="tipb35000" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b35000"/></marker></defs>
-  <line x1="596.0" y1="84" x2="596.0" y2="106" stroke="#b35000" stroke-width="1.5" marker-end="url(#tipb35000)"/>
-  <text x="596.0" y="163.0" text-anchor="middle" fill="#3a2000" font-size="13" font-weight="bold">Disable all AI</text>
-  <rect x="655" y="108" width="106" height="100" rx="8" fill="#ffb84d"/>
-  <defs><marker id="tipb35000" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b35000"/></marker></defs>
-  <line x1="708.0" y1="84" x2="708.0" y2="106" stroke="#b35000" stroke-width="1.5" marker-end="url(#tipb35000)"/>
-  <text x="708.0" y="163.0" text-anchor="middle" fill="#3a2000" font-size="13" font-weight="bold">Disable LLM</text>
-  <rect x="767" y="108" width="106" height="100" rx="8" fill="#c25700"/>
-  <defs><marker id="tipb35000" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b35000"/></marker></defs>
-  <line x1="820.0" y1="84" x2="820.0" y2="106" stroke="#b35000" stroke-width="1.5" marker-end="url(#tipb35000)"/>
+  <rect x="540" y="50" width="448" height="32" rx="8" fill="#c4123a" fill-opacity="0.15"/>
+  <text x="764.0" y="71" text-anchor="middle" fill="#c4123a" font-size="15" font-weight="bold">Your choice, in the application settings</text>
+  <rect x="543" y="108" width="106" height="100" rx="8" fill="#ffdde3"/>
+  <defs><marker id="tipc4123a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4123a"/></marker></defs>
+  <line x1="596.0" y1="84" x2="596.0" y2="106" stroke="#c4123a" stroke-width="1.5" marker-end="url(#tipc4123a)"/>
+  <text x="596.0" y="163.0" text-anchor="middle" fill="#4a0614" font-size="13" font-weight="bold">Disable all AI</text>
+  <rect x="655" y="108" width="106" height="100" rx="8" fill="#ff9aab"/>
+  <defs><marker id="tipc4123a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4123a"/></marker></defs>
+  <line x1="708.0" y1="84" x2="708.0" y2="106" stroke="#c4123a" stroke-width="1.5" marker-end="url(#tipc4123a)"/>
+  <text x="708.0" y="163.0" text-anchor="middle" fill="#4a0614" font-size="13" font-weight="bold">Disable LLM</text>
+  <rect x="767" y="108" width="106" height="100" rx="8" fill="#d9173f"/>
+  <defs><marker id="tipc4123a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4123a"/></marker></defs>
+  <line x1="820.0" y1="84" x2="820.0" y2="106" stroke="#c4123a" stroke-width="1.5" marker-end="url(#tipc4123a)"/>
   <text x="820.0" y="146.0" text-anchor="middle" fill="#fffefd" font-size="13" font-weight="bold">Enable LLM,</text>
   <text x="820.0" y="163.0" text-anchor="middle" fill="#fffefd" font-size="13" font-weight="bold">but not to</text>
   <text x="820.0" y="180.0" text-anchor="middle" fill="#fffefd" font-size="13" font-weight="bold">write texts</text>
-  <rect x="879" y="108" width="106" height="100" rx="8" fill="#6e3400"/>
-  <defs><marker id="tipb35000" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b35000"/></marker></defs>
-  <line x1="932.0" y1="84" x2="932.0" y2="106" stroke="#b35000" stroke-width="1.5" marker-end="url(#tipb35000)"/>
+  <rect x="879" y="108" width="106" height="100" rx="8" fill="#7d0a22"/>
+  <defs><marker id="tipc4123a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4123a"/></marker></defs>
+  <line x1="932.0" y1="84" x2="932.0" y2="106" stroke="#c4123a" stroke-width="1.5" marker-end="url(#tipc4123a)"/>
   <text x="932.0" y="154.5" text-anchor="middle" fill="#fffefd" font-size="13" font-weight="bold">Enable LLM for</text>
   <text x="932.0" y="171.5" text-anchor="middle" fill="#fffefd" font-size="13" font-weight="bold">everything</text>
   <defs><marker id="tip1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker></defs>

@@ -184,12 +184,12 @@ def lines_at(x, y, lines, anchor="middle", bold=False, size=14, color=INK):
     for i, line in enumerate(lines):
         d.b.append(f'  <text x="{x}" y="{y + i * (size + 4)}" text-anchor="{anchor}" fill="{color}" font-size="{size}"{" font-weight=\"bold\"" if bold else ""}>{html.escape(line)}</text>')
 # Less red than the accent, which looks pink once light.
-ORANGE = "#b35000"
-STYLE = style(DARK | {ORANGE: "#ffa53d"})
+STRAWBERRY = "#c4123a"
+STYLE = style(DARK | {STRAWBERRY: "#ff7a90"})
 OPTIONS = ["Disable all AI", "Disable LLM", "Enable LLM, but not to write texts", "Enable LLM for everything"]
 # The more AI, the darker: the ground of each option and its letters, the same
 # in the dark theme.
-SHADES = [("#ffe9c7", "#3a2000"), ("#ffb84d", "#3a2000"), ("#c25700", "#fffefd"), ("#6e3400", "#fffefd")]
+SHADES = [("#ffdde3", "#4a0614"), ("#ff9aab", "#4a0614"), ("#d9173f", "#fffefd"), ("#7d0a22", "#fffefd")]
 # Each kind of work: its colour, its name, what it is, then its features with
 # the first of the options that lets them work.
 KINDS = [
@@ -206,14 +206,14 @@ RIGHT = LEFT + 4 * WIDE
 # What each side of the table is: without that, nobody can read it.
 for x, wide, color, what in [
     (20, LEFT - 32, INK, "What rangée can do"),
-    (LEFT, RIGHT - LEFT, ORANGE, "Your choice, in the application settings"),
+    (LEFT, RIGHT - LEFT, STRAWBERRY, "Your choice, in the application settings"),
 ]:
     d.b.append(f'  <rect x="{x}" y="50" width="{wide}" height="32" rx="8" fill="{color}" fill-opacity="0.15"/>')
     lines_at(x + wide / 2, 71, [tr(what)], bold=True, size=15, color=color)
 for at, (option, (ground, letters)) in enumerate(zip(OPTIONS, SHADES)):
     x = LEFT + at * WIDE
     d.b.append(f'  <rect x="{x + 3}" y="108" width="{WIDE - 6}" height="100" rx="8" fill="{ground}"/>')
-    link(x + WIDE / 2, 84, x + WIDE / 2, 106, ORANGE)
+    link(x + WIDE / 2, 84, x + WIDE / 2, 106, STRAWBERRY)
     said_here = wrapped(tr(option), 14)
     lines_at(x + WIDE / 2, 163 - (len(said_here) - 1) * 8.5, said_here, bold=True, size=13, color=letters)
 # What rangée can do is the table itself.

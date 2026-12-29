@@ -2900,6 +2900,9 @@ msgstr "Fai ora il backup di questo album"
 msgid "Set up…"
 msgstr "Configura…"
 
+msgid "See the photos in the trash of this album, put them back or delete them for good"
+msgstr "Vedere le foto nel cestino di questo album, rimetterle o eliminarle definitivamente"
+
 msgid "Rename…"
 msgstr "Rinomina…"
 
@@ -3499,9 +3502,6 @@ msgstr "Rimuovi tutti i contrassegni"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Rimuove il contrassegno da tutte le foto contrassegnate di questa pagina: nessuna viene spostata nel cestino"
-
-msgid "See the photos in the trash of this album, put them back or delete them for good"
-msgstr "Vedere le foto nel cestino di questo album, rimetterle o eliminarle definitivamente"
 
 msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
 msgstr "Mostra o nasconde il pannello destro: ciò che si sa delle foto selezionate (Ctrl+I)"

@@ -2900,6 +2900,9 @@ msgstr "Nu een back-up van dit album maken"
 msgid "Set up…"
 msgstr "Instellen…"
 
+msgid "See the photos in the trash of this album, put them back or delete them for good"
+msgstr "De foto’s in de prullenbak van dit album bekijken, terugzetten of definitief verwijderen"
+
 msgid "Rename…"
 msgstr "Hernoemen…"
 
@@ -3499,9 +3502,6 @@ msgstr "Alle markeringen opheffen"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "De markering opheffen van elke gemarkeerde foto op deze pagina: er wordt er geen naar de prullenbak verplaatst"
-
-msgid "See the photos in the trash of this album, put them back or delete them for good"
-msgstr "De foto’s in de prullenbak van dit album bekijken, terugzetten of definitief verwijderen"
 
 msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
 msgstr "Het rechterpaneel tonen of verbergen: wat bekend is over de geselecteerde foto’s (Ctrl+I)"

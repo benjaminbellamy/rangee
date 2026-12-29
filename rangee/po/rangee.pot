@@ -2894,6 +2894,9 @@ msgstr ""
 msgid "Set up…"
 msgstr ""
 
+msgid "See the photos in the trash of this album, put them back or delete them for good"
+msgstr ""
+
 msgid "Rename…"
 msgstr ""
 
@@ -3492,9 +3495,6 @@ msgid "Unmark all"
 msgstr ""
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
-msgstr ""
-
-msgid "See the photos in the trash of this album, put them back or delete them for good"
 msgstr ""
 
 msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"

@@ -2900,6 +2900,9 @@ msgstr "Copiar este álbum ahora"
 msgid "Set up…"
 msgstr "Configurar…"
 
+msgid "See the photos in the trash of this album, put them back or delete them for good"
+msgstr "Ver las fotos de la papelera de este álbum, devolverlas o borrarlas definitivamente"
+
 msgid "Rename…"
 msgstr "Renombrar…"
 
@@ -3499,9 +3502,6 @@ msgstr "Desmarcar todo"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Quitar la marca de todas las fotos marcadas de esta página: ninguna se mueve a la papelera"
-
-msgid "See the photos in the trash of this album, put them back or delete them for good"
-msgstr "Ver las fotos de la papelera de este álbum, devolverlas o borrarlas definitivamente"
 
 msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
 msgstr "Mostrar u ocultar el panel derecho: lo que se sabe de las fotos seleccionadas (Ctrl+I)"

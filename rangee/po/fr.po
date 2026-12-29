@@ -2900,6 +2900,9 @@ msgstr "Sauvegarder cet album maintenant"
 msgid "Set up…"
 msgstr "Configurer…"
 
+msgid "See the photos in the trash of this album, put them back or delete them for good"
+msgstr "Voir les photos dans la corbeille de cet album, les remettre ou les supprimer définitivement"
+
 msgid "Rename…"
 msgstr "Renommer…"
 
@@ -3499,9 +3502,6 @@ msgstr "Tout démarquer"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Retirer la marque de toutes les photos marquées de cette page : aucune n’est déplacée dans la corbeille"
-
-msgid "See the photos in the trash of this album, put them back or delete them for good"
-msgstr "Voir les photos dans la corbeille de cet album, les remettre ou les supprimer définitivement"
 
 msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
 msgstr "Afficher ou masquer le panneau de droite : ce que l’on sait des photos sélectionnées (Ctrl+I)"

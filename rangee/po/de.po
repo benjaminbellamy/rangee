@@ -2900,6 +2900,9 @@ msgstr "Dieses Album jetzt sichern"
 msgid "Set up…"
 msgstr "Einrichten…"
 
+msgid "See the photos in the trash of this album, put them back or delete them for good"
+msgstr "Die Fotos im Papierkorb dieses Albums ansehen, sie zurücklegen oder endgültig löschen"
+
 msgid "Rename…"
 msgstr "Umbenennen…"
 
@@ -3499,9 +3502,6 @@ msgstr "Alle Markierungen aufheben"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Die Markierung von jedem markierten Foto dieser Seite entfernen: Keines wird in den Papierkorb verschoben"
-
-msgid "See the photos in the trash of this album, put them back or delete them for good"
-msgstr "Die Fotos im Papierkorb dieses Albums ansehen, sie zurücklegen oder endgültig löschen"
 
 msgid "Show or hide the right panel: what is known of the selected photos (Ctrl+I)"
 msgstr "Rechte Seitenleiste anzeigen oder verbergen: was über die ausgewählten Fotos bekannt ist (Strg+I)"

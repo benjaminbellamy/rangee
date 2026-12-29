@@ -2233,6 +2233,8 @@ struct PlaceList {
     /// The actions of that menu that are grey while the AI they need is
     /// turned off.
     actions_need_ai: Vec<(Job, gio::SimpleAction)>,
+    /// The folders whose trash holds photos: that of another album is grey.
+    with_trash: Rc<RefCell<Vec<AlbumTarget>>>,
     /// The drive its albums are on.
     root: Rc<RefCell<Option<PathBuf>>>,
     /// The order of its albums, and whether its dates are the latest first:
@@ -2242,6 +2244,20 @@ struct PlaceList {
     /// when there are none.
     away_shown: Cell<Option<bool>>,
     sender: Sender<Message>,
+}
+
+/// Whether the trash of an album holds photos: that of any of its folders, of
+/// those `with_trash`. Photos in no album have the trash of their folder.
+fn holds_trash(with_trash: &[AlbumTarget], album: &AlbumTarget) -> bool {
+    (with_trash.iter()).any(|folder| match named_album(album) {
+        Some(named) => named_album(folder) == Some(named),
+        None => folder == album,
+    })
+}
+
+/// What the button of the trash of an album does.
+fn about_trash() -> String {
+    tr("See the photos in the trash of this album, put them back or delete them for good")
 }
 
 /// Whether the album in this folder is for Commons; when that cannot be read,
@@ -2277,6 +2293,7 @@ impl PlaceList {
             headings,
             album_menu: None,
             actions_need_ai: Vec::new(),
+            with_trash: Rc::default(),
             root: Rc::default(),
             order: Cell::default(),
             away_shown: Cell::default(),
@@ -2435,6 +2452,7 @@ impl PlaceList {
         let right_click = gtk::GestureClick::new();
         right_click.set_button(gdk::BUTTON_SECONDARY);
         let (albums, headings, shown) = (self.albums.clone(), self.headings.clone(), menu.clone());
+        let with_trash = self.with_trash.clone();
         let sender = self.sender.clone();
         right_click.connect_pressed(move |gesture, _, x, y| {
             let Some(list) = gesture.widget().and_downcast::<gtk::ListBox>() else {
@@ -2484,6 +2502,14 @@ impl PlaceList {
                         is_for_commons(&root.join(album.relative_path()), &sender)
                     });
                 for_commons.set_state(&said.to_variant());
+            }
+            if let Some(trash) = actions
+                .lookup_action("trash")
+                .and_downcast::<gio::SimpleAction>()
+            {
+                let with_trash = with_trash.borrow();
+                let holds = (album.as_ref()).is_some_and(|album| holds_trash(&with_trash, album));
+                trash.set_enabled(holds);
             }
             chosen.replace(album);
             // The menu hangs from the line it is about.
@@ -8345,9 +8371,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         "user-trash-full-symbolic",
         &tr("Trash of this album…"),
     );
-    trash_button.set_tooltip_text(Some(&tr(
-        "See the photos in the trash of this album, put them back or delete them for good",
-    )));
     doing.append(&trash_button);
     // Beside the button of the left panel, of which it is the pair.
     let info_button = gtk::ToggleButton::new();
@@ -21692,6 +21715,38 @@ impl Ui {
         }
     }
 
+    /// Reads again which folders have photos in their trash.
+    fn look_for_trash(&self) {
+        let mut folders: Vec<String> = match &self.state.borrow().library {
+            Some(library) => (self.checked(library.photos_in_trash()).photos.into_iter())
+                .map(|(folder, _)| folder)
+                .collect(),
+            None => Vec::new(),
+        };
+        folders.dedup();
+        let folders = (folders.iter()).filter_map(|folder| AlbumTarget::from_relative_path(folder));
+        self.sidebar.with_trash.replace(folders.collect());
+        self.show_trash_button();
+    }
+
+    /// The button of the trash of the album shown: grey while it is empty.
+    fn show_trash_button(&self) {
+        let folders = match self.state.borrow().history.current() {
+            Place::Album(album) => self.folders_of(album),
+            Place::AlbumFolder(folder) => folders_under(&self.albums(), folder),
+            _ => return self.trash_button.set_visible(false),
+        };
+        self.trash_button.set_visible(true);
+        let with_trash = self.sidebar.with_trash.borrow();
+        let holds = folders.iter().any(|folder| with_trash.contains(folder));
+        self.trash_button.set_sensitive(holds);
+        self.trash_button.set_tooltip_text(Some(&if holds {
+            about_trash()
+        } else {
+            tr("The trash is empty")
+        }));
+    }
+
     /// Shows what depends on the marks of the listed photos: the button
     /// that moves them to the trash, and the word over the viewer.
     fn show_marks(&self) {
@@ -21705,10 +21760,7 @@ impl Ui {
         self.unmark_button.set_visible(marked > 0);
         self.trash_marked_button
             .set_label(&format!("{} ({marked})", tr("Move to trash")));
-        self.trash_button.set_visible(matches!(
-            self.state.borrow().history.current(),
-            Place::Album(_) | Place::AlbumFolder(_)
-        ));
+        self.show_trash_button();
         let viewed = first_selected(&self.photo_selection)
             .and_then(|index| self.photos.item(index))
             .and_downcast::<glib::BoxedAnyObject>();
@@ -22154,6 +22206,7 @@ impl Ui {
             true => self.away.borrow().clone(),
             false => Vec::new(),
         };
+        self.look_for_trash();
         let any_away = !self.away.borrow().is_empty();
         self.sidebar.away_shown.set(any_away.then_some(shows_away));
         self.sidebar.root.replace(self.library_root());
@@ -26152,6 +26205,21 @@ mod tests {
     }
 
     /// Folders of photos, one of each shape, with one photo each.
+    #[test]
+    fn the_trash_of_an_album_is_that_of_all_its_folders_and_a_day_has_its_own() {
+        let day = |day| AlbumTarget::Day(chrono::NaiveDate::from_ymd_opt(2026, 6, day).unwrap());
+        let party = |month| AlbumTarget::Album {
+            year: 2026,
+            month,
+            name: "Party".to_string(),
+        };
+        let with_trash = [day(22), party(6)];
+        assert!(holds_trash(&with_trash, &day(22)));
+        assert!(!holds_trash(&with_trash, &day(23)));
+        assert!(holds_trash(&with_trash, &party(7)));
+        assert!(!holds_trash(&with_trash[..1], &party(6)));
+    }
+
     fn folders_of_every_shape() -> Vec<AlbumInfo> {
         let day = |month, day| chrono::NaiveDate::from_ymd_opt(2026, month, day).unwrap();
         let name = |name: &str| name.to_string();

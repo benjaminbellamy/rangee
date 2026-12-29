@@ -88,6 +88,7 @@ use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
 use crate::pixelfed;
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
+use crate::proposals::Desk;
 use crate::rating::{self, Giver};
 use crate::read_ahead::ReadAhead;
 use crate::reminders::{self, DELAYS};
@@ -3227,6 +3228,9 @@ struct VerifyPage {
     status: gtk::Label,
 }
 
+/// The name of the notification of a proposal of an AI assistant.
+const PROPOSED: &str = "proposed";
+
 /// What is to be done about a script as soon as no task runs.
 enum ScriptStep {
     /// Run it on photos that were just imported to this drive.
@@ -3235,6 +3239,8 @@ enum ScriptStep {
         file: String,
         photos: Vec<(String, String)>,
     },
+    /// Show what an AI assistant proposes.
+    Ask(tasks::Proposal),
     /// Do what it asked for, the user having agreed.
     Do(tasks::Proposal),
 }
@@ -3503,6 +3509,8 @@ pub struct Ui {
     script_steps: RefCell<VecDeque<ScriptStep>>,
     /// Whether what one would change is shown, waiting for an answer.
     script_asking: Cell<bool>,
+    /// The proposals of an AI assistant already taken care of.
+    proposals_seen: RefCell<HashSet<String>>,
     immich_window: RefCell<std::rc::Weak<ImmichWindow>>,
     post_window: RefCell<Option<Rc<pixelfed::PostWindow>>>,
     to_post: RefCell<Option<ToPost>>,
@@ -4196,7 +4204,7 @@ fn assistant_settings(
     setting_span(
         table,
         &setting_note(&tr(
-            "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look, but not change anything.",
+            "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look. If you also let it propose changes, rangée shows you the list each time, and you agree or not. It never deletes a photo.",
         )),
     );
     let warning = setting_note(&tr(
@@ -4234,6 +4242,13 @@ fn assistant_settings(
             Assistant::SeePictures,
             tr("The photos themselves"),
             tr("Let it look at small copies of the photos"),
+        ),
+        (
+            Assistant::Propose,
+            tr("Let it propose changes"),
+            tr(
+                "Hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree",
+            ),
         ),
     ] {
         let sees = switch(what, &about);
@@ -11112,6 +11127,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         script_keys,
         script_steps: RefCell::default(),
         script_asking: Cell::new(false),
+        proposals_seen: RefCell::default(),
         immich_window: RefCell::default(),
         post_window: RefCell::default(),
         to_post: RefCell::default(),
@@ -14210,18 +14226,35 @@ impl Ui {
                         let (task, _) = self.add_task(&tr("Put the photos back"), None, false);
                         tasks::spawn_move_back(self.sender.clone(), task, moved);
                     }
-                    tasks::Undo::Script { root, done, .. } => {
-                        let title = tr("Take back what the script did");
+                    tasks::Undo::Script { root, name, done } => {
+                        let title = tr("Undo “{}”").replace("{}", &name);
                         let (task, _) = self.add_task(&title, None, false);
                         self.ask_trash(tasks::TrashJob::TakeBack { task, root, done });
                     }
                 }
             }
             Message::RunScript(file) => self.run_script(&file),
-            Message::ScriptRan(proposal) => {
-                self.script_asking.set(true);
-                scripts::ask(&self.window, &self.sender, proposal);
-            }
+            Message::ScriptRan(proposal) => self.show_proposal(proposal),
+            Message::AssistantProposes { id, root, changes } => match changes {
+                Ok(_) if self.library_root().as_ref() != Some(&root) => {
+                    self.tell_assistant(&id, "The user has another drive open now");
+                }
+                Ok(changes) => {
+                    let proposal = tasks::Proposal {
+                        root,
+                        name: tr("AI assistant"),
+                        of: changes.len(),
+                        changes,
+                        wrong: Vec::new(),
+                        asked_by: Some(id),
+                    };
+                    self.script_steps
+                        .borrow_mut()
+                        .push_back(ScriptStep::Ask(proposal));
+                    self.next_script_step();
+                }
+                Err(error) => self.tell_assistant(&id, &error),
+            },
             Message::ScriptAgreed(proposal) => {
                 self.script_asking.set(false);
                 let mut steps = self.script_steps.borrow_mut();
@@ -14234,8 +14267,11 @@ impl Ui {
                 }
                 self.next_script_step();
             }
-            Message::ScriptDeclined => {
+            Message::ScriptDeclined(asked_by) => {
                 self.script_asking.set(false);
+                if let Some(id) = asked_by {
+                    self.tell_assistant(&id, "The user did not agree: nothing was changed");
+                }
                 self.next_script_step();
             }
             Message::ProgramsRan {
@@ -14756,6 +14792,7 @@ impl Ui {
                 }
             }
             Message::TaskClock => {
+                self.look_for_proposals();
                 let now = chrono::Local::now().naive_local();
                 if let Some(job) = &self.state.borrow().job
                     && let Some(shown) = &job.shown
@@ -18467,16 +18504,69 @@ impl Ui {
                 Some(ScriptStep::Run { root, file, photos }) if Some(&root) == here.as_ref() => {
                     return self.start_script(root, &file, tasks::RunOn::Named(photos));
                 }
+                Some(ScriptStep::Ask(proposal)) if Some(&proposal.root) == here.as_ref() => {
+                    return self.show_proposal(proposal);
+                }
                 Some(ScriptStep::Do(proposal)) if Some(&proposal.root) == here.as_ref() => {
                     return self.do_as_agreed(proposal);
                 }
-                Some(_) => {}
+                Some(ScriptStep::Run { .. }) => {}
+                Some(ScriptStep::Ask(proposal) | ScriptStep::Do(proposal)) => {
+                    if let Some(id) = proposal.asked_by {
+                        self.tell_assistant(&id, "The user opened another drive");
+                    }
+                }
             }
         }
     }
 
+    /// Shows what a script or an AI assistant would change, for the user to
+    /// agree or not.
+    fn show_proposal(&self, proposal: tasks::Proposal) {
+        self.script_asking.set(true);
+        if proposal.asked_by.is_some()
+            && !self.window.is_active()
+            && let Some(app) = self.window.application()
+        {
+            // The user talks to the assistant, in another window.
+            let [heading, _] = scripts::asked_words(&proposal);
+            let notification = gio::Notification::new(&heading);
+            notification.set_body(Some(&tr("Open rangée to agree or not")));
+            app.send_notification(Some(PROPOSED), &notification);
+        }
+        scripts::ask(&self.window, &self.sender, proposal);
+    }
+
+    /// Looks at what an AI assistant proposes, if the user lets it.
+    fn look_for_proposals(&self) {
+        let lets = |what| self.settings.assistant_may(what);
+        if self.settings.ai() == Ai::Off || !lets(Assistant::Look) || !lets(Assistant::Propose) {
+            return;
+        }
+        match Desk::new().waiting() {
+            Ok(waiting) => {
+                let mut seen = self.proposals_seen.borrow_mut();
+                for proposal in waiting {
+                    if seen.insert(proposal.id.clone()) {
+                        tasks::spawn_proposed(self.sender.clone(), proposal);
+                    }
+                }
+            }
+            Err(error) => self.say(&error.to_string()),
+        }
+    }
+
+    fn tell_assistant(&self, id: &str, words: &str) {
+        if let Err(error) = Desk::new().say(id, words) {
+            self.say(&error.to_string());
+        }
+    }
+
     fn do_as_agreed(&self, proposal: tasks::Proposal) {
-        let title = format!("{} — {}", tr("Script"), proposal.name);
+        let title = match &proposal.asked_by {
+            Some(_) => proposal.name.clone(),
+            None => format!("{} — {}", tr("Script"), proposal.name),
+        };
         let (task, cancel) = self.add_task(&title, None, false);
         match proposal.runs_programs() {
             // They may take long: what else is asked does not wait for them.

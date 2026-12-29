@@ -46,6 +46,7 @@ mod opening;
 mod page_info;
 mod pixelfed;
 mod place;
+mod proposals;
 mod rating;
 mod read_ahead;
 mod reminders;
@@ -266,7 +267,9 @@ fn main() -> glib::ExitCode {
                 return app.quit();
             }
         }
-        if let Err(error) = tasks::delete_copies_left() {
+        if let Err(error) =
+            tasks::delete_copies_left().and_then(|()| proposals::Desk::new().clear())
+        {
             eprintln!("{error}");
         }
         if let Err(error) = window::build(app, options.clone()) {

@@ -3167,8 +3167,8 @@ msgstr "Hier ziehen, um das Fenster zu verschieben"
 msgid "Drag to resize the window"
 msgstr "Ziehen, um die Fenstergröße zu ändern"
 
-msgid "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look, but not change anything."
-msgstr "Ein Assistent ist ein eigenes KI-Programm, mit dem Sie sprechen. rangée kann ihm antworten, sodass Sie ihn nach „meine besten Fotos vom letzten Sommer“ fragen können. Er spricht MCP, startet rangée von selbst, und nichts lauscht im Netzwerk. Er kann schauen, aber nichts ändern."
+msgid "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look. If you also let it propose changes, rangée shows you the list each time, and you agree or not. It never deletes a photo."
+msgstr "Ein Assistent ist ein eigenes KI-Programm, mit dem Sie sprechen. rangée kann ihm antworten, sodass Sie ihn nach „meine besten Fotos vom letzten Sommer“ fragen können. Er spricht MCP, startet rangée von selbst, und nichts lauscht im Netzwerk. Er kann schauen. Lassen Sie ihn auch Änderungen vorschlagen, zeigt rangée Ihnen jedes Mal die Liste, und Sie stimmen zu oder nicht. Er löscht nie ein Foto."
 
 msgid "Be careful: rangée keeps everything on this computer, but your assistant may not. If it is an online one, all it sees leaves this computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
 msgstr "Vorsicht: rangée behält alles auf diesem Rechner, Ihr Assistent vielleicht nicht. Läuft er online, verlässt alles, was er sieht, diesen Rechner. Sobald er schauen darf, sieht er die Namen Ihrer Alben, die Daten, Kameras, Bewertungen, Titel, Bildunterschriften und Stichwörter. Den Rest wählen Sie unten."
@@ -3202,6 +3202,12 @@ msgstr "Die Fotos selbst"
 
 msgid "Let it look at small copies of the photos"
 msgstr "Ihn kleine Kopien der Fotos ansehen lassen"
+
+msgid "Let it propose changes"
+msgstr "Ihn Änderungen vorschlagen lassen"
+
+msgid "Hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree"
+msgstr "Herzen, Markierungen, Titel, Bildunterschriften, Stichwörter, Alben und Vormerkungen für den Papierkorb. rangée muss geöffnet sein, und ohne Ihre Zustimmung wird nichts geschrieben"
 
 msgid "Copy these lines"
 msgstr "Diese Zeilen kopieren"
@@ -4805,8 +4811,8 @@ msgstr "die Ordner nach Tag"
 msgid "Put the photos back"
 msgstr "Die Fotos zurücklegen"
 
-msgid "Take back what the script did"
-msgstr "Rückgängig machen, was das Skript getan hat"
+msgid "Undo “{}”"
+msgstr "„{}“ rückgängig machen"
 
 msgid "It will be done as soon as the task that runs has ended"
 msgstr "Das geschieht, sobald die laufende Aufgabe beendet ist"
@@ -5186,11 +5192,11 @@ msgstr "Öffnen Sie zuerst ein Arbeitslaufwerk: Die Berichte einer Speicherkarte
 msgid "Type the name, then press Enter"
 msgstr "Geben Sie den Namen ein und drücken Sie dann die Eingabetaste"
 
-msgid "Undo “{}”"
-msgstr "„{}“ rückgängig machen"
-
 msgid "Script"
 msgstr "Skript"
+
+msgid "Open rangée to agree or not"
+msgstr "Öffnen Sie rangée, um zuzustimmen oder nicht"
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Alben können nicht geändert werden, während eine Aufgabe läuft: Warten Sie, bis sie abgeschlossen ist."
@@ -5937,6 +5943,11 @@ msgid "{} kind of disk now"
 msgid_plural "{} kinds of disk now"
 msgstr[0] "{} Art von Laufwerk zurzeit"
 msgstr[1] "{} Arten von Laufwerken zurzeit"
+
+msgid "Your AI assistant would change {} photo"
+msgid_plural "Your AI assistant would change {} photos"
+msgstr[0] "Ihr KI-Assistent würde {} Foto ändern"
+msgstr[1] "Ihr KI-Assistent würde {} Fotos ändern"
 
 msgid "“{name}” would change {} photo of {of}"
 msgid_plural "“{name}” would change {} photos of {of}"

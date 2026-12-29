@@ -3161,7 +3161,7 @@ msgstr ""
 msgid "Drag to resize the window"
 msgstr ""
 
-msgid "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look, but not change anything."
+msgid "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look. If you also let it propose changes, rangée shows you the list each time, and you agree or not. It never deletes a photo."
 msgstr ""
 
 msgid "Be careful: rangée keeps everything on this computer, but your assistant may not. If it is an online one, all it sees leaves this computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
@@ -3195,6 +3195,12 @@ msgid "The photos themselves"
 msgstr ""
 
 msgid "Let it look at small copies of the photos"
+msgstr ""
+
+msgid "Let it propose changes"
+msgstr ""
+
+msgid "Hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree"
 msgstr ""
 
 msgid "Copy these lines"
@@ -4799,7 +4805,7 @@ msgstr ""
 msgid "Put the photos back"
 msgstr ""
 
-msgid "Take back what the script did"
+msgid "Undo “{}”"
 msgstr ""
 
 msgid "It will be done as soon as the task that runs has ended"
@@ -5180,10 +5186,10 @@ msgstr ""
 msgid "Type the name, then press Enter"
 msgstr ""
 
-msgid "Undo “{}”"
+msgid "Script"
 msgstr ""
 
-msgid "Script"
+msgid "Open rangée to agree or not"
 msgstr ""
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
@@ -5929,6 +5935,11 @@ msgstr[1] ""
 
 msgid "{} kind of disk now"
 msgid_plural "{} kinds of disk now"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Your AI assistant would change {} photo"
+msgid_plural "Your AI assistant would change {} photos"
 msgstr[0] ""
 msgstr[1] ""
 

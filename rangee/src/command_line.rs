@@ -6,15 +6,17 @@ use std::io::{BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 
 use gettextrs::{LocaleCategory, gettext as tr, setlocale};
 use gtk::glib;
-use rangee_core::assistant::{Allowed, Conversation, Shown};
+use rangee_core::assistant::{Allowed, Conversation, Shown, Window};
 use rangee_core::in_use;
 use rangee_core::library_db::Library;
 use rangee_core::script::carry_out;
 use rangee_core::search::Search;
 
+use crate::proposals::Desk;
 use crate::scripts::{self, Chosen, Script};
 use crate::settings::{Ai, Assistant, Settings};
 use crate::tasks::{self, RunOn, ScriptToRun};
@@ -61,10 +63,12 @@ pub fn answer_assistant() -> Result<(), String> {
         }
         // Read again each time: what is switched off is off at once.
         let seen = seen_by_assistant();
-        let shown = seen.as_ref().map(|(root, allowed)| Shown {
-            root,
-            allowed: *allowed,
+        let window = seen.as_ref().ok().and_then(|seen| seen.window.as_ref());
+        let shown = seen.as_ref().map(|seen| Shown {
+            root: &seen.root,
+            allowed: seen.allowed,
             language: &language,
+            window: window.map(|window| window as &dyn Window),
         });
         if let Some(answer) = talk.answer(&line, shown.map_err(String::clone)) {
             writeln!(output, "{answer}")
@@ -75,9 +79,58 @@ pub fn answer_assistant() -> Result<(), String> {
     Ok(())
 }
 
-/// The drive an assistant looks at, and what it may see of it. Why it sees
+/// How long an assistant is kept waiting for the user: they often give up
+/// after a minute.
+const ANSWERED_WITHIN: Duration = Duration::from_secs(40);
+
+/// The window open on this drive, as an assistant reaches it.
+struct OpenWindow {
+    root: PathBuf,
+}
+
+impl OpenWindow {
+    fn came_of(&self, id: &str) -> Result<String, String> {
+        let told = |error: std::io::Error| error.to_string();
+        match Desk::new().outcome(id, ANSWERED_WITHIN).map_err(told)? {
+            Some(words) => Ok(words),
+            None if alone()?.is_some() => {
+                Desk::new().withdraw(id).map_err(told)?;
+                Err("rangée was closed before the user answered: nothing was changed".to_string())
+            }
+            None => Ok(format!(
+                "The user has not answered yet. Ask proposal_outcome about {id} later."
+            )),
+        }
+    }
+}
+
+impl Window for OpenWindow {
+    fn propose(&self, changes: &serde_json::Value) -> Result<String, String> {
+        if alone()?.is_some() {
+            return Err(
+                "rangée is not open. Ask the user to open it, then propose the changes again."
+                    .to_string(),
+            );
+        }
+        let id = Desk::new().propose(&self.root, changes);
+        self.came_of(&id.map_err(|error| error.to_string())?)
+    }
+
+    fn outcome(&self, proposal: &str) -> Result<String, String> {
+        self.came_of(proposal)
+    }
+}
+
+/// What an assistant has before it.
+struct Seen {
+    root: PathBuf,
+    allowed: Allowed,
+    window: Option<OpenWindow>,
+}
+
+/// The drive an assistant looks at, and what it may do with it. Why it sees
 /// nothing is told in English, as all that is meant for an assistant.
-fn seen_by_assistant() -> Result<(PathBuf, Allowed), String> {
+fn seen_by_assistant() -> Result<Seen, String> {
     let settings = Settings::load().map_err(|error| error.to_string())?;
     if settings.ai() == Ai::Off || !settings.assistant_may(Assistant::Look) {
         return Err("The user does not let an assistant look at their photos. \
@@ -95,7 +148,13 @@ fn seen_by_assistant() -> Result<(PathBuf, Allowed), String> {
         text: settings.assistant_may(Assistant::SeeText),
         pictures: settings.assistant_may(Assistant::SeePictures),
     };
-    Ok((root, allowed))
+    let window = settings.assistant_may(Assistant::Propose);
+    let window = window.then(|| OpenWindow { root: root.clone() });
+    Ok(Seen {
+        root,
+        allowed,
+        window,
+    })
 }
 
 /// What to add to the settings of an assistant for it to start this rangée,

@@ -4304,6 +4304,9 @@ pub struct Proposal {
     pub changes: Vec<script::Agreed>,
     /// What went wrong with the programs it had run.
     pub wrong: Vec<String>,
+    /// The name of the proposal of an AI assistant, which waits for what
+    /// comes of it.
+    pub asked_by: Option<String>,
 }
 
 impl Proposal {
@@ -4407,8 +4410,26 @@ pub fn propose(
         of,
         changes,
         wrong: Vec::new(),
+        asked_by: None,
     };
     Ok(Some((proposal, ran.printed)))
+}
+
+/// Reads what an AI assistant proposes.
+pub fn spawn_proposed(sender: Sender<Message>, waiting: crate::proposals::Waiting) {
+    thread::spawn(move || {
+        let changes = Library::open_to_look(&waiting.root)
+            .map_err(|error| error.to_string())
+            .and_then(|library| rangee_core::assistant::proposed(&library, &waiting.changes));
+        post(
+            &sender,
+            Message::AssistantProposes {
+                id: waiting.id,
+                root: waiting.root,
+                changes,
+            },
+        );
+    });
 }
 
 /// These photos, as the drive knows them now.
@@ -5055,6 +5076,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             name,
                             changes,
                             wrong,
+                            asked_by,
                             ..
                         },
                 } => {
@@ -5077,6 +5099,26 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         }
                         Err(error) => (script::Done::default(), Err(error)),
                     };
+                    if let Some(id) = &asked_by {
+                        let words = match &result {
+                            Ok(()) if done.kept.is_empty() => {
+                                format!("The user agreed: {} photos changed", done.photos)
+                            }
+                            Ok(()) => format!(
+                                "The user agreed: {} photos changed. Not moved, a photo of that \
+                                 name being in the album already: {}",
+                                done.photos,
+                                done.kept.join(", ")
+                            ),
+                            Err(error) => format!(
+                                "The user agreed, but it failed after {} photos: {error}",
+                                done.photos
+                            ),
+                        };
+                        if let Err(error) = crate::proposals::Desk::new().say(id, &words) {
+                            post(&sender, Message::Log(error.to_string()));
+                        }
+                    }
                     match result {
                         Ok(()) => {
                             let ran = changes.iter().filter(|one| !one.wish.programs.is_empty());

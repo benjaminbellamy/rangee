@@ -3167,8 +3167,8 @@ msgstr "Trascinare qui per spostare la finestra"
 msgid "Drag to resize the window"
 msgstr "Trascinare per ridimensionare la finestra"
 
-msgid "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look, but not change anything."
-msgstr "Un assistente è un tuo programma di IA, con cui parli. rangée può rispondergli, così puoi chiedergli «le mie foto migliori dell'estate scorsa». Parla MCP, avvia rangée da solo e nulla è in ascolto sulla rete. Può guardare, ma non cambiare nulla."
+msgid "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look. If you also let it propose changes, rangée shows you the list each time, and you agree or not. It never deletes a photo."
+msgstr "Un assistente è un tuo programma di IA, con cui parli. rangée può rispondergli, così puoi chiedergli «le mie foto migliori dell'estate scorsa». Parla MCP, avvia rangée da solo e nulla è in ascolto sulla rete. Può guardare. Se gli permetti anche di proporre modifiche, rangée ti mostra l'elenco ogni volta, e tu accetti o no. Non elimina mai una foto."
 
 msgid "Be careful: rangée keeps everything on this computer, but your assistant may not. If it is an online one, all it sees leaves this computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
 msgstr "Attenzione: rangée tiene tutto su questo computer, ma il tuo assistente forse no. Se è in rete, tutto ciò che vede lascia questo computer. Quando gli permetti di guardare, vede i nomi dei tuoi album, le date, le fotocamere, le valutazioni, i titoli, le didascalie e le parole chiave. Il resto lo scegli qui sotto."
@@ -3202,6 +3202,12 @@ msgstr "Le foto stesse"
 
 msgid "Let it look at small copies of the photos"
 msgstr "Consentigli di guardare piccole copie delle foto"
+
+msgid "Let it propose changes"
+msgstr "Consentigli di proporre modifiche"
+
+msgid "Hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree"
+msgstr "Cuori, etichette, titoli, didascalie, parole chiave, album e contrassegni per il cestino. rangée deve essere aperto, e nulla viene scritto senza il tuo accordo"
 
 msgid "Copy these lines"
 msgstr "Copia queste righe"
@@ -4805,8 +4811,8 @@ msgstr "le cartelle per giorno"
 msgid "Put the photos back"
 msgstr "Rimetti le foto al loro posto"
 
-msgid "Take back what the script did"
-msgstr "Annulla ciò che ha fatto lo script"
+msgid "Undo “{}”"
+msgstr "Annulla «{}»"
 
 msgid "It will be done as soon as the task that runs has ended"
 msgstr "Sarà fatto appena termina l'attività in corso"
@@ -5186,11 +5192,11 @@ msgstr "Aprire prima un'unità di lavoro: i rapporti di una scheda di memoria vi
 msgid "Type the name, then press Enter"
 msgstr "Digitare il nome, quindi premere Invio"
 
-msgid "Undo “{}”"
-msgstr "Annulla «{}»"
-
 msgid "Script"
 msgstr "Script"
+
+msgid "Open rangée to agree or not"
+msgstr "Apri rangée per accettare o no"
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Gli album non possono essere modificati mentre un'attività è in corso: attendere che termini."
@@ -5937,6 +5943,11 @@ msgid "{} kind of disk now"
 msgid_plural "{} kinds of disk now"
 msgstr[0] "{} tipo di unità ora"
 msgstr[1] "{} tipi di unità ora"
+
+msgid "Your AI assistant would change {} photo"
+msgid_plural "Your AI assistant would change {} photos"
+msgstr[0] "Il tuo assistente IA modificherebbe {} foto"
+msgstr[1] "Il tuo assistente IA modificherebbe {} foto"
 
 msgid "“{name}” would change {} photo of {of}"
 msgid_plural "“{name}” would change {} photos of {of}"

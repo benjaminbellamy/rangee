@@ -8,10 +8,11 @@ use std::path::{Path, PathBuf};
 
 use common::{card, import_card, jpeg, jpeg_at, picture, target};
 use rangee_core::albums::Change;
-use rangee_core::assistant::{Allowed, Conversation, Shown};
+use rangee_core::assistant::{Allowed, Conversation, Shown, Window, proposed};
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
 use rangee_core::places::{PlaceKey, PlaceName};
+use rangee_core::script::carry_out;
 use serde_json::{Value, json};
 
 const PARIS: (f64, f64) = (48.884, 2.3264);
@@ -70,6 +71,7 @@ fn ask(root: &Path, allowed: Allowed, tool: &str, given: Value) -> (Value, bool)
         root,
         allowed,
         language: "en",
+        window: None,
     };
     let result = result(
         Ok(shown),
@@ -123,6 +125,7 @@ fn tools(allowed: Allowed) -> Vec<String> {
         root: Path::new("/nowhere"),
         allowed,
         language: "en",
+        window: None,
     };
     let result = result(Ok(shown), "tools/list", json!({}));
     let tools = result["tools"].as_array().unwrap().iter();
@@ -314,3 +317,77 @@ fn both_ways_to_begin_are_understood_and_errors_are_those_of_the_protocol() {
 const NAMED_FACE: &str =
     "INSERT INTO faces (album_id, stem, rank, signature, person, refused, ignored)
      SELECT album_id, stem, 0, x'00', 'Lou', '', 0 FROM files WHERE stem = 'WHO'";
+
+/// A window whose user agrees to all.
+struct Agrees(PathBuf);
+
+impl Window for Agrees {
+    fn propose(&self, changes: &Value) -> Result<String, String> {
+        let mut library = Library::open_or_create(&self.0).unwrap();
+        let agreed = proposed(&library, changes)?;
+        let never = std::sync::atomic::AtomicBool::new(false);
+        let (done, result) = carry_out(&mut library, &agreed, &never, &mut |_, _| {});
+        result.unwrap();
+        Ok(format!("{} changed", done.photos))
+    }
+
+    fn outcome(&self, proposal: &str) -> Result<String, String> {
+        Err(format!("no {proposal}"))
+    }
+}
+
+#[test]
+fn changes_are_only_handed_over_to_the_window_and_wrong_ones_told_before() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = drive(dir.path());
+    let window = Agrees(root.clone());
+    let propose = |window: Option<&dyn Window>, changes: Value| {
+        let shown = Shown {
+            root: &root,
+            allowed: Allowed::default(),
+            language: "en",
+            window,
+        };
+        let call = json!({"name": "propose_changes", "arguments": {"changes": changes}});
+        let result = result(Ok(shown), "tools/call", call);
+        let told = result["content"][0]["text"].as_str().unwrap().to_string();
+        (told, result["isError"].as_bool().unwrap())
+    };
+    let who = "2026/2026-08 Tour/WHO";
+    let all = json!([
+        {"photo": who, "hearts": 3, "label": "green", "caption": "On stage",
+         "add_keywords": ["music"], "album": "Best"},
+        {"photo": "2026/2026-08 Tour/RED", "marked_for_the_trash": true},
+    ]);
+    // Not allowed: nothing is handed over, nor is the tool on the list.
+    assert!(propose(None, all.clone()).1);
+    assert!(!tools(ALL).contains(&"propose_changes".to_string()));
+
+    for wrong in [
+        json!([]),
+        json!([{"photo": who, "hearts": 6}]),
+        json!([{"photo": who, "hearts": 5}]),
+        json!([{"photo": who, "label": "pink"}]),
+        json!([{"photo": who, "album": "a/b"}]),
+        json!([{"photo": who, "delete": true}]),
+        json!([{"photo": who, "title": "a"}, {"photo": who, "title": "b"}]),
+        json!([{"photo": "2026/2026-08 Tour/NONE", "title": "a"}]),
+    ] {
+        assert!(propose(Some(&window), wrong.clone()).1, "{wrong}");
+    }
+
+    assert_eq!(
+        propose(Some(&window), all),
+        ("2 changed".to_string(), false)
+    );
+    let best = found(&root, ALL, json!({"query": "music label:green stars:3"}));
+    assert_eq!(best.len(), 1);
+    assert!(best[0].contains("Best"));
+    let (red, _) = ask(
+        &root,
+        ALL,
+        "photo_details",
+        json!({"photo": "2026/2026-08 Tour/RED"}),
+    );
+    assert_eq!(red["marked_for_the_trash"], true);
+}

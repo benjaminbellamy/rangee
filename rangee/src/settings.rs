@@ -510,6 +510,8 @@ pub enum Assistant {
     SeePlaces,
     SeeText,
     SeePictures,
+    /// Propose changes, which the user then agrees to or not.
+    Propose,
 }
 
 impl Assistant {
@@ -520,6 +522,7 @@ impl Assistant {
             Assistant::SeePlaces => "assistant-sees-places",
             Assistant::SeeText => "assistant-sees-text",
             Assistant::SeePictures => "assistant-sees-pictures",
+            Assistant::Propose => "assistant-proposes",
         }
     }
 }

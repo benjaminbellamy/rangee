@@ -450,6 +450,14 @@ pub fn in_words(agreed: &Agreed) -> String {
 pub fn asked_words(proposal: &Proposal) -> [String; 2] {
     let photos = proposal.changes.len();
     let (heading, about) = match proposal.runs_programs() {
+        false if proposal.asked_by.is_some() => (
+            ngettext(
+                "Your AI assistant would change {} photo",
+                "Your AI assistant would change {} photos",
+                photos as u32,
+            ),
+            tr("Nothing is written yet. You can undo it afterwards."),
+        ),
         false => (
             ngettext(
                 "“{name}” would change {} photo of {of}",
@@ -518,7 +526,7 @@ pub fn ask(parent: &impl IsA<gtk::Widget>, sender: &Sender<Message>, proposal: P
     dialog.connect_response(None, move |_, response| {
         let message = match response {
             "change" => Message::ScriptAgreed(proposal.clone()),
-            _ => Message::ScriptDeclined,
+            _ => Message::ScriptDeclined(proposal.asked_by.clone()),
         };
         post(&sender, message);
     });

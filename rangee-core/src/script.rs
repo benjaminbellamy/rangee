@@ -114,7 +114,7 @@ impl Wish {
         *self == Wish::default()
     }
 
-    fn between(before: &Photo, after: &Photo) -> Wish {
+    pub(crate) fn between(before: &Photo, after: &Photo) -> Wish {
         Wish {
             programs: after.programs.clone(),
             change: Change::between(&before.said, &after.said),
@@ -142,12 +142,16 @@ fn told(words: impl Into<String>) -> mlua::Error {
 }
 
 /// One line without spaces around, as a name is.
-fn one_line(text: &str) -> mlua::Result<String> {
+pub(crate) fn a_name(text: &str) -> std::result::Result<String, String> {
     let text = text.trim();
     match text.is_empty() || text.contains(['\n', '\r', '/']) {
-        true => Err(told(format!("\"{text}\" cannot be a name"))),
+        true => Err(format!("\"{text}\" cannot be a name")),
         false => Ok(text.to_string()),
     }
+}
+
+fn one_line(text: &str) -> mlua::Result<String> {
+    a_name(text).map_err(told)
 }
 
 fn no_programs() -> mlua::Error {

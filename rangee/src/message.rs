@@ -381,8 +381,15 @@ pub enum Message {
         name: String,
         done: rangee_core::script::Done,
     },
-    /// The user did not agree.
-    ScriptDeclined,
+    /// The user did not agree. The assistant that proposed it is told.
+    ScriptDeclined(Option<String>),
+    /// An AI assistant proposes this, or what is wrong with it: by the name
+    /// of its proposal.
+    AssistantProposes {
+        id: String,
+        root: std::path::PathBuf,
+        changes: Result<Vec<rangee_core::script::Agreed>, String>,
+    },
     /// The programs a script asked for were run: what is left to do.
     ProgramsRan {
         task: u64,

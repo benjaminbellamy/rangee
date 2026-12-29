@@ -1,4 +1,5 @@
 mod albums_page;
+mod asked_window;
 mod backup_status;
 mod bell;
 mod best_pictures;

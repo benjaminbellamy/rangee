@@ -4426,6 +4426,47 @@ fn photos_are_found_by_when_and_where_they_were_taken() {
 }
 
 #[test]
+fn a_sentence_becomes_a_search_of_what_the_drive_has() {
+    use rangee_core::asked::{Wanted, search_for};
+    let dir = tempfile::tempdir().unwrap();
+    // The first photo has the keywords "concert" and "Paris".
+    let (_root, mut library) = annotated_tour(dir.path());
+    let change = Change {
+        add_keywords: vec!["belt".to_string()],
+        ..Change::default()
+    };
+    library
+        .annotate(&target(2026, 8, "Tour"), &["DSCF0002".to_string()], &change)
+        .unwrap();
+    let words = |words: &[&str]| words.iter().map(|word| word.to_string()).collect();
+    let wanted = Wanted {
+        people: words(&["Nobody"]),
+        // Not a named place here, but a word of the photos.
+        places: words(&["Paris", "Atlantis"]),
+        dates: Some(("2026".to_string(), "2026".to_string())),
+        things: vec![("une ceinture".to_string(), "belt".to_string())],
+        videos: true,
+        best: true,
+    };
+    assert_eq!(
+        search_for(&library, &wanted, "fr").unwrap(),
+        (
+            "date:2026 Paris ceinture kind:video stars:4+".to_string(),
+            words(&["Nobody", "Atlantis"])
+        )
+    );
+    // A year without a photo, and nothing else, leaves nothing to look for.
+    let never = Wanted {
+        dates: Some(("1990".to_string(), "1991".to_string())),
+        ..Wanted::default()
+    };
+    assert_eq!(
+        search_for(&library, &never, "en").unwrap(),
+        (String::new(), words(&["1990..1991"]))
+    );
+}
+
+#[test]
 fn photos_are_found_by_their_stars_label_and_words() {
     let dir = tempfile::tempdir().unwrap();
     // The first photo has 4 stars, a green label, a title, a caption and

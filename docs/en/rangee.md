@@ -1246,6 +1246,26 @@ match them all.
 
 A search is a page like another: it can be bookmarked.
 
+### Typing a sentence
+
+With the LLM enabled, the address bar also reads sentences: four words or
+more, or a question that ends with a question mark. **Ask the AI** then
+comes first in the list, and Enter chooses it. A switch in the settings,
+under AI, turns this off.
+
+“photos of Amélie in Paris in 2024” becomes the search `person:Amélie
+date:2024 place:Paris`. The address bar shows it, so you see what was
+understood and can correct it. Words no photo has are left out, and the
+bottom bar names them.
+
+“how do I create a backup?” gets a short answer, written from this
+documentation, with a button that opens the right page of rangée and another
+that opens the documentation there. The model makes mistakes: when in doubt,
+read the documentation.
+
+The model for posts reads the sentence. It runs on this computer, like all
+the AI of rangée.
+
 ## Other software
 
 ### Opening a photo elsewhere

@@ -1381,6 +1381,26 @@ Foto muss auf alle passen.
 Eine Suche ist eine Seite wie jede andere: Für sie lässt sich ein
 Lesezeichen setzen.
 
+### Einen Satz eingeben
+
+Ist das LLM eingeschaltet, liest die Adressleiste auch Sätze: vier Wörter
+oder mehr, oder eine Frage, die mit einem Fragezeichen endet. **Die KI
+fragen** steht dann oben in der Liste, und die Eingabetaste wählt es. Ein
+Schalter in den Einstellungen, unter KI, schaltet das aus.
+
+„Fotos von Amélie in Paris im Jahr 2024“ wird zur Suche `person:Amélie
+date:2024 place:Paris`. Die Adressleiste zeigt sie: Sie sehen, was
+verstanden wurde, und können es korrigieren. Wörter, die kein Foto hat,
+werden weggelassen, und die untere Leiste nennt sie.
+
+„Wie erstelle ich eine Sicherung?“ bekommt eine kurze Antwort, nach dieser
+Dokumentation geschrieben, mit einem Knopf, der die richtige Seite von
+rangée öffnet, und einem zweiten, der die Dokumentation dort öffnet. Das
+Modell macht Fehler: Lesen Sie im Zweifel die Dokumentation.
+
+Den Satz liest das Modell für Beiträge. Es läuft auf diesem Rechner, wie
+alle KI von rangée.
+
 ## Andere Software
 
 ### Ein Foto anderswo öffnen

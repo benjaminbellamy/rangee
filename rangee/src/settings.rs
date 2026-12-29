@@ -90,6 +90,7 @@ const NEWS_ADDRESS: &str = "news-address";
 const ON_DESKTOP: &str = "tell-on-desktop";
 const MEMORIES: &str = "memories";
 const MEMORIES_WRITTEN: &str = "memories-written";
+const ASK_IN_ADDRESS_BAR: &str = "ask-in-address-bar";
 const LATE_AFTER: &str = "late-after-months";
 const STORAGE_LACKING: &str = "lacking";
 const STORAGE_UNFINISHED: &str = "unfinished";
@@ -1413,6 +1414,16 @@ impl Settings {
 
     pub fn set_memories_written(&self, written: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, MEMORIES_WRITTEN, written);
+        self.save()
+    }
+
+    /// Whether a model reads the sentences typed in the address bar.
+    pub fn asks_in_address_bar(&self) -> bool {
+        self.file.boolean(GROUP, ASK_IN_ADDRESS_BAR).unwrap_or(true)
+    }
+
+    pub fn set_asks_in_address_bar(&self, asks: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, ASK_IN_ADDRESS_BAR, asks);
         self.save()
     }
 

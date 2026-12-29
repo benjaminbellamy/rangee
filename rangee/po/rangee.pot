@@ -104,6 +104,93 @@ msgstr ""
 msgid "Marked for the trash"
 msgstr ""
 
+msgid "Settings"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Trash"
+msgstr ""
+
+msgid "Timeline"
+msgstr ""
+
+msgid "People"
+msgstr ""
+
+msgid "Map"
+msgstr ""
+
+msgid "Keywords"
+msgstr ""
+
+msgid "Memories"
+msgstr ""
+
+msgid "Verify the drive"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Sharing"
+msgstr ""
+
+msgid "Places"
+msgstr ""
+
+msgid "Analysis"
+msgstr ""
+
+msgid "Local copies"
+msgstr ""
+
+msgid "S3 Backup"
+msgstr ""
+
+msgid "AI"
+msgstr ""
+
+msgid "Your question"
+msgstr ""
+
+msgid "{} is reading your sentence…"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Stop waiting for the answer (Escape)"
+msgstr ""
+
+msgid "{} did not understand which photos you want."
+msgstr ""
+
+msgid "No photo was found for:"
+msgstr ""
+
+msgid "{} wrote this from the documentation. It makes mistakes."
+msgstr ""
+
+msgid "Read the documentation"
+msgstr ""
+
+msgid "Opens the documentation at:"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Closes this window and goes there"
+msgstr ""
+
+msgid "Search these words"
+msgstr ""
+
+msgid "Looks for photos that have each of these words, without AI"
+msgstr ""
+
 msgid "No album yet"
 msgstr ""
 
@@ -132,9 +219,6 @@ msgid "Drives nearly full"
 msgstr ""
 
 msgid "Finished tasks"
-msgstr ""
-
-msgid "Memories"
 msgstr ""
 
 msgid "No message"
@@ -746,9 +830,6 @@ msgstr ""
 msgid "Select this face along with those already selected"
 msgstr ""
 
-msgid "People"
-msgstr ""
-
 msgid "Rename this person"
 msgstr ""
 
@@ -798,9 +879,6 @@ msgid "Probably wrong lens"
 msgstr ""
 
 msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
-msgstr ""
-
-msgid "Keywords"
 msgstr ""
 
 msgid "Person"
@@ -1580,9 +1658,6 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-msgid "Places"
-msgstr ""
-
 msgid "Not named yet"
 msgstr ""
 
@@ -1595,22 +1670,10 @@ msgstr ""
 msgid "Borrowed position refused"
 msgstr ""
 
-msgid "Map"
-msgstr ""
-
-msgid "Timeline"
-msgstr ""
-
 msgid "Search"
 msgstr ""
 
-msgid "Import"
-msgstr ""
-
 msgid "Verify"
-msgstr ""
-
-msgid "Settings"
 msgstr ""
 
 msgid "Not named"
@@ -2156,6 +2219,9 @@ msgstr ""
 msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr ""
 
+msgid "Select the working drive"
+msgstr ""
+
 msgid "Shared on Pixelfed"
 msgstr ""
 
@@ -2417,9 +2483,6 @@ msgstr ""
 msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
 msgstr ""
 
-msgid "Trash"
-msgstr ""
-
 msgid "In the trash since"
 msgstr ""
 
@@ -2535,9 +2598,6 @@ msgid "Open folder"
 msgstr ""
 
 msgid "Analyse"
-msgstr ""
-
-msgid "Local copies"
 msgstr ""
 
 msgid "Fill them in again"
@@ -3035,12 +3095,6 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
-msgid "Select the working drive"
-msgstr ""
-
-msgid "Verify the drive"
-msgstr ""
-
 msgid "About rangée"
 msgstr ""
 
@@ -3048,9 +3102,6 @@ msgid "Quit"
 msgstr ""
 
 msgid "Verify the drive, documentation, quit"
-msgstr ""
-
-msgid "Open"
 msgstr ""
 
 msgid "Full screen"
@@ -3180,9 +3231,6 @@ msgid "Have darktable make the picture of this raw file, with the edits made the
 msgstr ""
 
 msgid "Enlarge and move together"
-msgstr ""
-
-msgid "General"
 msgstr ""
 
 msgid "Appearance"
@@ -3398,9 +3446,6 @@ msgstr ""
 msgid "A sound tells a task needs to be looked at"
 msgstr ""
 
-msgid "Sharing"
-msgstr ""
-
 msgid "Immich"
 msgstr ""
 
@@ -3519,9 +3564,6 @@ msgid "Longest time between the two photos, in minutes"
 msgstr ""
 
 msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel."
-msgstr ""
-
-msgid "Analysis"
 msgstr ""
 
 msgid "After an import"
@@ -3656,9 +3698,6 @@ msgstr ""
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
 msgstr ""
 
-msgid "S3 Backup"
-msgstr ""
-
 msgid "Encrypted backup online"
 msgstr ""
 
@@ -3740,9 +3779,6 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
-msgid "AI"
-msgstr ""
-
 msgid "What AI may do"
 msgstr ""
 
@@ -3821,6 +3857,9 @@ msgstr ""
 msgid "Language of the captions"
 msgstr ""
 
+msgid "Without it, the address bar only looks for the words you type"
+msgstr ""
+
 msgid "How different the text is each time you have a post written again"
 msgstr ""
 
@@ -3843,6 +3882,15 @@ msgid "Install Ollama and a model that sees pictures"
 msgstr ""
 
 msgid "Install"
+msgstr ""
+
+msgid "Address bar"
+msgstr ""
+
+msgid "Let the LLM read sentences"
+msgstr ""
+
+msgid "Type a sentence of four words or more, or a question that ends with a question mark. The LLM turns “photos of Amélie in Paris in 2024” into a search you can correct. It answers “how do I create a backup?” from the documentation, with a button that opens the right page. The model for posts does it."
 msgstr ""
 
 msgid "Let an AI assistant drive rangée (MCP)"
@@ -4853,10 +4901,10 @@ msgstr ""
 msgid "Folders"
 msgstr ""
 
-msgid "Remove the bookmark of this place"
+msgid "Ask the AI"
 msgstr ""
 
-msgid "Stop"
+msgid "Remove the bookmark of this place"
 msgstr ""
 
 msgid "Stop this task; what it has done stays done"

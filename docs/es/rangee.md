@@ -1333,6 +1333,26 @@ foto debe cumplirlos todos.
 Una búsqueda es una página como cualquier otra: se puede añadir a los
 marcadores.
 
+### Escribir una frase
+
+Con los LLM activados, la barra de direcciones también lee frases: cuatro
+palabras o más, o una pregunta que termine con un signo de interrogación.
+**Preguntar a la IA** aparece entonces en primer lugar de la lista, e Intro
+lo elige. Un interruptor en la configuración, en IA, lo desactiva.
+
+«fotos de Amélie en París en 2024» se convierte en la búsqueda
+`person:Amélie date:2024 place:París`. La barra de direcciones la muestra:
+ves lo que se ha entendido y puedes corregirlo. Las palabras que no tiene
+ninguna foto se dejan fuera, y la barra de abajo las nombra.
+
+«¿cómo creo una copia de seguridad?» recibe una respuesta corta, escrita a
+partir de esta documentación, con un botón que abre la página adecuada de
+rangée y otro que abre la documentación en ese punto. El modelo comete
+errores: en caso de duda, lee la documentación.
+
+La frase la lee el modelo de las publicaciones. Funciona en este equipo,
+como toda la IA de rangée.
+
 ## Otros programas
 
 ### Abrir una foto en otro programa

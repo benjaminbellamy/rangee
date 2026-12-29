@@ -1362,6 +1362,26 @@ une photo doit correspondre à tous.
 Une recherche est une page comme une autre : elle peut être ajoutée aux
 favoris.
 
+### Taper une phrase
+
+Quand les LLM sont activés, la barre d’adresse lit aussi des phrases :
+quatre mots ou plus, ou une question qui finit par un point d’interrogation.
+**Demander à l’IA** vient alors en premier dans la liste, et Entrée le
+choisit. Un interrupteur dans les paramètres, sous IA, désactive cela.
+
+« photos d’Amélie à Paris en 2024 » devient la recherche `person:Amélie
+date:2024 place:Paris`. La barre d’adresse la montre : vous voyez ce qui a
+été compris et pouvez le corriger. Les mots qu’aucune photo n’a sont laissés
+de côté, et la barre du bas les nomme.
+
+« comment créer une sauvegarde ? » reçoit une courte réponse, écrite d’après
+cette documentation, avec un bouton qui ouvre la bonne page de rangée et un
+autre qui ouvre la documentation au bon endroit. Le modèle fait des
+erreurs : dans le doute, lisez la documentation.
+
+C’est le modèle des publications qui lit la phrase. Il tourne sur cet
+ordinateur, comme toute l’IA de rangée.
+
 ## Autres logiciels
 
 ### Ouvrir une photo ailleurs

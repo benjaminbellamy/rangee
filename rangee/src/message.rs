@@ -58,6 +58,7 @@ pub enum QueueAsk {
     Move(String, usize),
 }
 use crate::albums_page::Summed;
+use crate::asked_window::Reply;
 use crate::local_copies::Seen;
 use crate::online_backup::Checked;
 use crate::restore_window::{Looked, Restored, Room};
@@ -924,6 +925,11 @@ pub enum Message {
     ShowBackupSettings,
     /// The settings, at this tab.
     ShowSettings(&'static str),
+    /// The documentation, at this heading.
+    ShowManual(String),
+    AskInAddressBarChosen(bool),
+    /// What a model made of the sentence typed in the address bar.
+    Asked(Result<Reply, String>),
     /// Asks what to restore from a storage, and where to.
     Restore(u32),
     /// Looks at a backup a storage holds: the one of this list, or the last.

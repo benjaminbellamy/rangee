@@ -10,11 +10,14 @@ use std::sync::{Mutex, PoisonError, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crate::asked_window::{self, Reply};
 use crate::hold_window::stays_told;
+use crate::manual::Section;
 use crate::memories;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib::{self, format_size};
+use rangee_core::asked::{self, Meaning};
 use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
 use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
@@ -1895,6 +1898,65 @@ pub fn spawn_write_post(
         let written = write().map_err(|error| error.to_string());
         if !stop.load(Ordering::Relaxed) {
             post(&sender, Message::PostWritten(written));
+        }
+    });
+}
+
+/// Has a model read a sentence typed in the address bar: the photos it asks
+/// for are looked for in the library at `root`, its keywords being shown in
+/// `language`, and a question about the program is answered out of the
+/// `manual`. Nothing is told once `stop` is set.
+pub fn spawn_ask(
+    sender: Sender<Message>,
+    model: Describer,
+    sentence: String,
+    root: Option<PathBuf>,
+    language: &'static str,
+    manual: Vec<Section>,
+    stop: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let stopped = || stop.load(Ordering::Relaxed);
+        let ask = || -> Result<Reply, String> {
+            let said = |error: rangee_core::Error| error.to_string();
+            let today = chrono::Local::now().date_naive();
+            let wanted = match model.understand(&sentence, today).map_err(said)? {
+                Meaning::Photos(wanted) => wanted,
+                Meaning::Help if stopped() => return Err(tr("stopped")),
+                Meaning::Help => {
+                    let titles: Vec<&str> = manual.iter().map(|part| part.title.as_str()).collect();
+                    let chosen = model.parts_that_answer(&sentence, &titles).map_err(said)?;
+                    let parts: Vec<&Section> = chosen.iter().map(|at| &manual[*at]).collect();
+                    let first = parts.first().ok_or_else(|| tr("Not found"))?;
+                    let told: Vec<(&str, &str)> = parts
+                        .iter()
+                        .map(|part| (part.title.as_str(), part.text.as_str()))
+                        .collect();
+                    if stopped() {
+                        return Err(tr("stopped"));
+                    }
+                    let features = asked_window::features();
+                    let named: Vec<(&str, &str)> = features
+                        .iter()
+                        .map(|feature| (feature.name.as_str(), feature.purpose))
+                        .collect();
+                    let answer = model.answer(&sentence, &told, &named).map_err(said)?;
+                    return Ok(Reply::Answer {
+                        text: answer.text,
+                        feature: answer.feature,
+                        part: first.heading.clone(),
+                    });
+                }
+            };
+            let root = root.ok_or_else(|| tr("Select the working drive"))?;
+            let library = Library::open_or_create(&root).map_err(said)?;
+            let (search, left_out) =
+                asked::search_for(&library, &wanted, language).map_err(said)?;
+            Ok(Reply::Photos { search, left_out })
+        };
+        let told = ask();
+        if !stopped() {
+            post(&sender, Message::Asked(told));
         }
     });
 }

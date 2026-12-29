@@ -1348,6 +1348,26 @@ moet aan alle termen voldoen.
 Een zoekopdracht is een pagina als elke andere: er kan een bladwijzer voor
 worden gemaakt.
 
+### Een zin typen
+
+Met het LLM ingeschakeld leest de adresbalk ook zinnen: vier woorden of
+meer, of een vraag die eindigt met een vraagteken. **Vraag het de AI** staat
+dan bovenaan de lijst, en Enter kiest het. Een schakelaar in de
+instellingen, onder AI, zet dit uit.
+
+“foto’s van Amélie in Parijs in 2024” wordt de zoekopdracht `person:Amélie
+date:2024 place:Parijs`. De adresbalk toont die: u ziet wat er is begrepen
+en kunt het verbeteren. Woorden die geen enkele foto heeft, worden
+weggelaten, en de onderste balk noemt ze.
+
+“hoe maak ik een back-up?” krijgt een kort antwoord, geschreven op basis van
+deze documentatie, met een knop die de juiste pagina van rangée opent en een
+andere die de documentatie daar opent. Het model maakt fouten: lees bij
+twijfel de documentatie.
+
+Het model voor berichten leest de zin. Het draait op deze computer, net als
+alle AI van rangée.
+
 ## Andere software
 
 ### Een foto elders openen

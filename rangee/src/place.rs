@@ -69,6 +69,9 @@ pub enum Place {
     Verify,
     Settings,
     Help,
+    /// A sentence typed in the location field, for a model to read. Like the
+    /// documentation it has a window: it is not gone to.
+    Asked(String),
 }
 
 impl Place {
@@ -267,6 +270,7 @@ impl Place {
             Place::Verify => vec![tr("Verify")],
             Place::Settings => vec![tr("Settings")],
             Place::Help => vec![tr("Documentation")],
+            Place::Asked(sentence) => vec![sentence.clone()],
         };
         parts.join(SEPARATOR)
     }
@@ -311,7 +315,7 @@ impl Place {
             Place::Faces(FaceSet::Group(group)) => format!("facegroup {group}"),
             Place::Faces(FaceSet::Alone) => "facesalone".to_string(),
             Place::Faces(FaceSet::SetAside) => "facesaside".to_string(),
-            Place::Search(text) => format!("search\t{text}"),
+            Place::Search(text) | Place::Asked(text) => format!("search\t{text}"),
             Place::Memories => "memories".to_string(),
             Place::Memory(subject) => format!("memory\t{}", subject.to_line()),
             Place::Import => "import".to_string(),

@@ -46,6 +46,7 @@ use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
 use crate::albums_page::{self, AlbumsPage, Keeper, Summed};
+use crate::asked_window::{AskedWindow, Reply};
 use crate::backup_status::{self, Running, Standing, Underway};
 use crate::bell::{self, Bell};
 use crate::best_pictures::{BestPhoto, best_pictures, small_texture};
@@ -66,7 +67,7 @@ use crate::keyword_cloud::{self, KeywordCloud};
 use crate::keywords;
 use crate::level_icons;
 use crate::local_copies::{Copies, LocalCopy};
-use crate::manual::ManualWindow;
+use crate::manual::{self, ManualWindow};
 use crate::map::MapPage;
 use crate::memories::{self, MemoriesPage, Remembered};
 use crate::message::{
@@ -2990,6 +2991,8 @@ pub struct Ui {
     sound: RefCell<Option<gtk::MediaFile>>,
     /// The window of the documentation, once it was opened.
     manual: OnceCell<ManualWindow>,
+    /// The window of the last sentence a model was asked to read.
+    asked: RefCell<Option<AskedWindow>>,
     /// The window of health reports, while one is open.
     health_window: RefCell<Option<Rc<crate::health_window::HealthWindow>>>,
     /// The window of the trash of an album, while one is open.
@@ -9659,6 +9662,20 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Language of the captions"), None),
         &describe_language,
     );
+    let why = why_off_label(&sender);
+    let asks = gtk::Switch::new();
+    asks.set_tooltip_text(Some(&tr(
+        "Without it, the address bar only looks for the words you type",
+    )));
+    asks.set_halign(gtk::Align::Start);
+    asks.set_valign(gtk::Align::Center);
+    asks.set_active(settings.asks_in_address_bar());
+    let chosen = sender.clone();
+    asks.connect_active_notify(move |switch| {
+        if switch.get_sensitive() {
+            post(&chosen, Message::AskInAddressBarChosen(switch.is_active()));
+        }
+    });
     let temperature = gtk::Scale::with_range(
         gtk::Orientation::Horizontal,
         0.0,
@@ -9708,6 +9725,24 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &table,
         &left_label(&tr("Install Ollama and a model that sees pictures"), None),
         &later_button(&tr("Install")),
+    );
+    table.heading(&tr("Address bar"));
+    setting_line(
+        &table,
+        &name_and_why(&tr("Let the LLM read sentences"), &why),
+        &asks,
+    );
+    needs_ai.push(NeedsAi {
+        needs: Ai::asks_llm,
+        control: asks.clone().upcast(),
+        chosen: Some((asks, Settings::asks_in_address_bar)),
+        why: Some(why),
+    });
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Type a sentence of four words or more, or a question that ends with a question mark. The LLM turns “photos of Amélie in Paris in 2024” into a search you can correct. It answers “how do I create a backup?” from the documentation, with a button that opens the right page. The model for posts does it.",
+        )),
     );
     table.heading(&tr("Automation"));
     setting_line(
@@ -10142,6 +10177,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         home_shown_at,
         sound: RefCell::new(None),
         manual: OnceCell::new(),
+        asked: RefCell::default(),
         health_window: RefCell::default(),
         trash_window: RefCell::default(),
         trash_jobs,
@@ -10751,6 +10787,10 @@ impl Ui {
                     .modal(true)
                     .build()
                     .show(Some(&self.window));
+            }
+            Message::Go(Place::Asked(sentence)) => {
+                self.close_prompt();
+                self.ask(sentence);
             }
             // Read beside the page it is about, which stays shown.
             Message::Go(Place::Help) => {
@@ -12330,6 +12370,28 @@ impl Ui {
             Message::ShowSettings(tab) => {
                 self.handle(Message::Go(Place::Settings));
                 self.settings_tabs.set_visible_child_name(tab);
+            }
+            Message::ShowManual(heading) => {
+                self.handle(Message::Go(Place::Help));
+                if let Some(manual) = self.manual.get() {
+                    manual.go_to(&heading);
+                }
+            }
+            Message::AskInAddressBarChosen(asks) => {
+                if let Err(error) = self.settings.set_asks_in_address_bar(asks) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::Asked(told) => {
+                if let Ok(Reply::Photos { left_out, .. }) = &told
+                    && !left_out.is_empty()
+                {
+                    let words = left_out.join(", ");
+                    self.say(&format!("{} {words}", tr("No photo was found for:")));
+                }
+                if let Some(window) = &*self.asked.borrow() {
+                    window.tell(told);
+                }
             }
             Message::ShowBackupSettings => {
                 self.handle(Message::Go(Place::Settings));
@@ -18334,7 +18396,9 @@ impl Ui {
                     self.sum_albums();
                     "settings"
                 }
-                Place::Help => unreachable!("it has a window, and is not gone to"),
+                Place::Help | Place::Asked(_) => {
+                    unreachable!("it has a window, and is not gone to")
+                }
             }
         };
         // A drive slides to its new place once, while it is looked at: not
@@ -21094,6 +21158,17 @@ impl Ui {
         }
 
         let mut lines: Vec<Line> = Vec::new();
+        let typed = self.prompt.text().trim().to_string();
+        if self.settings.ai().asks_llm()
+            && self.settings.asks_in_address_bar()
+            && rangee_core::asked::is_sentence(&typed)
+        {
+            lines.push(Line::to(
+                format!("{}  {typed}", tr("Ask the AI")),
+                Place::Asked(typed.clone()),
+                0,
+            ));
+        }
         for (label, place) in [
             (tr("Import"), Place::Import),
             (tr("Verify the drive"), Place::Verify),
@@ -21113,7 +21188,6 @@ impl Ui {
         // What is typed as a search of the photos. One that asks for stars
         // or a label can be nothing else and comes first; plain words come
         // after the albums, places and dates they may be the name of.
-        let typed = self.prompt.text().trim().to_string();
         let (search_first, search_last) = match search_line(&typed) {
             Some((line, true)) => (Some(line), None),
             Some((line, false)) => (None, Some(line)),
@@ -21173,6 +21247,26 @@ impl Ui {
         } else {
             self.suggestions_popover.popdown();
         }
+    }
+
+    /// Has the model that writes read a sentence typed in the address bar.
+    fn ask(&self, sentence: String) {
+        let model = self.settings.post_model();
+        let window = AskedWindow::open(&self.window, &self.sender, &sentence, &model);
+        tasks::spawn_ask(
+            self.sender.clone(),
+            rangee_core::describe::Describer::new(
+                &self.settings.describe_address(),
+                &model,
+                self.settings.describe_language(),
+            ),
+            sentence,
+            self.library_root(),
+            keywords::language(),
+            manual::sections(self.settings.manual_language()),
+            window.stop.clone(),
+        );
+        self.asked.replace(Some(window));
     }
 
     /// Puts the trail back: leaving the field never leaves it saying

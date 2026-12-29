@@ -110,6 +110,93 @@ msgstr "Analizadas"
 msgid "Marked for the trash"
 msgstr "Marcada para la papelera"
 
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Trash"
+msgstr "Papelera"
+
+msgid "Timeline"
+msgstr "Cronología"
+
+msgid "People"
+msgstr "Personas"
+
+msgid "Map"
+msgstr "Mapa"
+
+msgid "Keywords"
+msgstr "Palabras clave"
+
+msgid "Memories"
+msgstr "Recuerdos"
+
+msgid "Verify the drive"
+msgstr "Verificar la unidad"
+
+msgid "General"
+msgstr "General"
+
+msgid "Sharing"
+msgstr "Compartir"
+
+msgid "Places"
+msgstr "Lugares"
+
+msgid "Analysis"
+msgstr "Análisis"
+
+msgid "Local copies"
+msgstr "Copias locales"
+
+msgid "S3 Backup"
+msgstr "Copia de seguridad S3"
+
+msgid "AI"
+msgstr "IA"
+
+msgid "Your question"
+msgstr "Tu pregunta"
+
+msgid "{} is reading your sentence…"
+msgstr "{} está leyendo tu frase…"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Stop waiting for the answer (Escape)"
+msgstr "Dejar de esperar la respuesta (Escape)"
+
+msgid "{} did not understand which photos you want."
+msgstr "{} no ha entendido qué fotos quieres."
+
+msgid "No photo was found for:"
+msgstr "No se ha encontrado ninguna foto para:"
+
+msgid "{} wrote this from the documentation. It makes mistakes."
+msgstr "{} ha escrito esto a partir de la documentación. Comete errores."
+
+msgid "Read the documentation"
+msgstr "Leer la documentación"
+
+msgid "Opens the documentation at:"
+msgstr "Abre la documentación en:"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Closes this window and goes there"
+msgstr "Cierra esta ventana y va allí"
+
+msgid "Search these words"
+msgstr "Buscar estas palabras"
+
+msgid "Looks for photos that have each of these words, without AI"
+msgstr "Busca fotos que tengan cada una de estas palabras, sin IA"
+
 msgid "No album yet"
 msgstr "Ningún álbum por ahora"
 
@@ -139,9 +226,6 @@ msgstr "Unidades casi llenas"
 
 msgid "Finished tasks"
 msgstr "Tareas terminadas"
-
-msgid "Memories"
-msgstr "Recuerdos"
 
 msgid "No message"
 msgstr "Ningún mensaje"
@@ -752,9 +836,6 @@ msgstr "Marcar la foto para la papelera"
 msgid "Select this face along with those already selected"
 msgstr "Seleccionar esta cara además de las ya seleccionadas"
 
-msgid "People"
-msgstr "Personas"
-
 msgid "Rename this person"
 msgstr "Renombrar a esta persona"
 
@@ -805,9 +886,6 @@ msgstr "Probablemente el objetivo equivocado"
 
 msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
 msgstr "Mostrar las fotos que parecen tomadas con otro objetivo que el que escribió la cámara"
-
-msgid "Keywords"
-msgstr "Palabras clave"
 
 msgid "Person"
 msgstr "Persona"
@@ -1586,9 +1664,6 @@ msgstr "Detenido: los textos siguen como estaban."
 msgid "Home"
 msgstr "Inicio"
 
-msgid "Places"
-msgstr "Lugares"
-
 msgid "Not named yet"
 msgstr "Aún sin nombre"
 
@@ -1601,23 +1676,11 @@ msgstr "Posición que se puede tomar prestada"
 msgid "Borrowed position refused"
 msgstr "Posición prestada rechazada"
 
-msgid "Map"
-msgstr "Mapa"
-
-msgid "Timeline"
-msgstr "Cronología"
-
 msgid "Search"
 msgstr "Búsqueda"
 
-msgid "Import"
-msgstr "Importar"
-
 msgid "Verify"
 msgstr "Verificar"
-
-msgid "Settings"
-msgstr "Configuración"
 
 msgid "Not named"
 msgstr "Sin nombre"
@@ -2162,6 +2225,9 @@ msgstr "no se aceptaron sus pies de foto y temas"
 msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr "Falta la clave de tu cuenta de Pixelfed: desconéctala en la configuración, en Compartir, y vuelve a conectarla"
 
+msgid "Select the working drive"
+msgstr "Elegir la unidad de trabajo"
+
 msgid "Shared on Pixelfed"
 msgstr "Compartido en Pixelfed"
 
@@ -2423,9 +2489,6 @@ msgstr "Vaciar la papelera…"
 msgid "Delete for good every photo listed here: they cannot be taken back afterwards"
 msgstr "Eliminar definitivamente todas las fotos de esta lista: después no se podrán recuperar"
 
-msgid "Trash"
-msgstr "Papelera"
-
 msgid "In the trash since"
 msgstr "En la papelera desde"
 
@@ -2542,9 +2605,6 @@ msgstr "Abrir la carpeta"
 
 msgid "Analyse"
 msgstr "Analizar"
-
-msgid "Local copies"
-msgstr "Copias locales"
 
 msgid "Fill them in again"
 msgstr "Volver a rellenarlos"
@@ -3041,12 +3101,6 @@ msgstr "Ningún marcador"
 msgid "Bookmarks"
 msgstr "Marcadores"
 
-msgid "Select the working drive"
-msgstr "Elegir la unidad de trabajo"
-
-msgid "Verify the drive"
-msgstr "Verificar la unidad"
-
 msgid "About rangée"
 msgstr "Acerca de rangée"
 
@@ -3055,9 +3109,6 @@ msgstr "Salir"
 
 msgid "Verify the drive, documentation, quit"
 msgstr "Verificar la unidad, documentación, salir"
-
-msgid "Open"
-msgstr "Abrir"
 
 msgid "Full screen"
 msgstr "Pantalla completa"
@@ -3187,9 +3238,6 @@ msgstr "Hacer que darktable genere la imagen de este archivo RAW, con las edicio
 
 msgid "Enlarge and move together"
 msgstr "Ampliar y mover a la vez"
-
-msgid "General"
-msgstr "General"
 
 msgid "Appearance"
 msgstr "Apariencia"
@@ -3404,9 +3452,6 @@ msgstr "Reproducir un sonido cuando una tarea encuentra un problema"
 msgid "A sound tells a task needs to be looked at"
 msgstr "Un sonido avisa de que hay que revisar una tarea"
 
-msgid "Sharing"
-msgstr "Compartir"
-
 msgid "Immich"
 msgstr "Immich"
 
@@ -3526,9 +3571,6 @@ msgstr "Tiempo máximo entre las dos fotos, en minutos"
 
 msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel."
 msgstr "A veces una cámara pierde su posición durante un rato. Una foto que ha tomado prestada una posición figura en ese lugar. Las fotos que ya están en la unidad de trabajo no se modifican: las que podrían tomar prestada una posición están en «Pueden tomar una prestada» en el panel izquierdo."
-
-msgid "Analysis"
-msgstr "Análisis"
 
 msgid "After an import"
 msgstr "Después de una importación"
@@ -3662,9 +3704,6 @@ msgstr "Un álbum se copia entero o no se copia: nunca solo una parte de sus fot
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
 msgstr "«No copiar» borra el álbum de esta copia en la próxima sincronización, una vez encontrada cada una de sus fotos en la unidad de trabajo activa. La copia de seguridad en línea es distinta: un álbum que ya no copias sigue en línea."
 
-msgid "S3 Backup"
-msgstr "Copia de seguridad S3"
-
 msgid "Encrypted backup online"
 msgstr "Copia de seguridad cifrada en línea"
 
@@ -3746,9 +3785,6 @@ msgstr "Scripts en Lua"
 msgid "Add"
 msgstr "Añadir"
 
-msgid "AI"
-msgstr "IA"
-
 msgid "What AI may do"
 msgstr "Qué puede hacer la IA"
 
@@ -3827,6 +3863,9 @@ msgstr "El idioma de los pies de foto, entre los que los modelos habituales cono
 msgid "Language of the captions"
 msgstr "Idioma de los pies de foto"
 
+msgid "Without it, the address bar only looks for the words you type"
+msgstr "Sin esto, la barra de direcciones solo busca las palabras que escribes"
+
 msgid "How different the text is each time you have a post written again"
 msgstr "Cuánto cambia el texto cada vez que haces reescribir una publicación"
 
@@ -3850,6 +3889,15 @@ msgstr "Instalar Ollama y un modelo que ve imágenes"
 
 msgid "Install"
 msgstr "Instalar"
+
+msgid "Address bar"
+msgstr "Barra de direcciones"
+
+msgid "Let the LLM read sentences"
+msgstr "Dejar que el LLM lea las frases"
+
+msgid "Type a sentence of four words or more, or a question that ends with a question mark. The LLM turns “photos of Amélie in Paris in 2024” into a search you can correct. It answers “how do I create a backup?” from the documentation, with a button that opens the right page. The model for posts does it."
+msgstr "Escribe una frase de cuatro palabras o más, o una pregunta que termine con un signo de interrogación. El LLM convierte «fotos de Amélie en París en 2024» en una búsqueda que puedes corregir. Responde a «¿cómo creo una copia de seguridad?» a partir de la documentación, con un botón que abre la página adecuada. Lo hace el modelo de las publicaciones."
 
 msgid "Let an AI assistant drive rangée (MCP)"
 msgstr "Dejar que un asistente de IA maneje rangée (MCP)"
@@ -4859,11 +4907,11 @@ msgstr "Vaciar la papelera"
 msgid "Folders"
 msgstr "Carpetas"
 
+msgid "Ask the AI"
+msgstr "Preguntar a la IA"
+
 msgid "Remove the bookmark of this place"
 msgstr "Quitar el marcador de este lugar"
-
-msgid "Stop"
-msgstr "Detener"
 
 msgid "Stop this task; what it has done stays done"
 msgstr "Detener esta tarea; lo que ha hecho queda hecho"

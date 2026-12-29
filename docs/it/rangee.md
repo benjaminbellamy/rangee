@@ -1328,6 +1328,26 @@ una foto deve corrispondere a tutti.
 
 Una ricerca è una pagina come un'altra: può essere aggiunta ai segnalibri.
 
+### Scrivere una frase
+
+Con gli LLM attivati, la barra degli indirizzi legge anche le frasi: quattro
+parole o più, o una domanda che finisce con un punto interrogativo. **Chiedi
+all'IA** compare allora per primo nell'elenco, e Invio lo sceglie. Un
+interruttore nelle impostazioni, in IA, lo disattiva.
+
+«foto di Amélie a Parigi nel 2024» diventa la ricerca `person:Amélie
+date:2024 place:Parigi`. La barra degli indirizzi la mostra: si vede che
+cosa è stato capito e lo si può correggere. Le parole che nessuna foto ha
+vengono tralasciate, e la barra in basso le nomina.
+
+«come creo un backup?» riceve una risposta breve, scritta in base a questa
+documentazione, con un pulsante che apre la pagina giusta di rangée e un
+altro che apre la documentazione in quel punto. Il modello fa errori: nel
+dubbio, leggere la documentazione.
+
+La frase la legge il modello dei post. Funziona su questo computer, come
+tutta l'IA di rangée.
+
 ## Altri programmi
 
 ### Aprire una foto altrove

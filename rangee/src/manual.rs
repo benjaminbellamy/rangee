@@ -78,6 +78,63 @@ fn manual_for(languages: &[String]) -> &'static Manual {
         .map_or(&MANUALS[0].1, |(_, manual)| manual)
 }
 
+/// The languages the documentation is looked for in, the first it is written
+/// in being shown; `language` is one of [`LANGUAGES`].
+fn languages_for(language: &str) -> Vec<String> {
+    match language == LANGUAGES[0] {
+        // Those the interface was asked in, the choice of the settings first.
+        true => glib::language_names()
+            .iter()
+            .map(|name| name.to_string())
+            .collect(),
+        false => vec![language.to_string()],
+    }
+}
+
+/// A part of the documentation under one of its headings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Section {
+    /// Its heading after that of the chapter it is in.
+    pub title: String,
+    pub heading: String,
+    pub text: String,
+}
+
+/// The parts of the documentation in one of [`LANGUAGES`], as it is written.
+pub fn sections(language: &str) -> Vec<Section> {
+    sections_of(manual_for(&languages_for(language)).text)
+}
+
+fn sections_of(document: &str) -> Vec<Section> {
+    let mut sections: Vec<Section> = Vec::new();
+    let mut chapter = "";
+    let mut in_code = false;
+    for line in document.lines() {
+        in_code ^= line.trim_start().starts_with("```");
+        let under = line.strip_prefix("### ").filter(|_| !in_code);
+        let over = line.strip_prefix("## ").filter(|_| !in_code);
+        if let Some(heading) = over.or(under) {
+            let title = match over {
+                Some(_) => heading.to_string(),
+                None => format!("{chapter} › {heading}"),
+            };
+            chapter = over.unwrap_or(chapter);
+            sections.push(Section {
+                title,
+                heading: heading.to_string(),
+                text: String::new(),
+            });
+        } else if let Some(section) = sections.last_mut() {
+            section.text.push_str(line);
+            section.text.push('\n');
+        }
+    }
+    // The first is the list of contents.
+    sections.drain(..sections.len().min(1));
+    sections.retain(|section| !section.text.trim().is_empty());
+    sections
+}
+
 /// How wide the text may get, to stay easy to read.
 const WIDTH: i32 = 860;
 /// How wide the index is until it is dragged.
@@ -359,6 +416,8 @@ struct Page {
     index: gtk::ScrolledWindow,
     text: gtk::ScrolledWindow,
     parts: Vec<Part>,
+    /// Its headings, by the name links give them.
+    anchors: Anchors,
 }
 
 /// The search field, and what it found in the page.
@@ -605,19 +664,27 @@ impl ManualWindow {
         self.window.present();
     }
 
+    /// Goes to the part under this heading, as soon as the page has its size.
+    pub fn go_to(&self, heading: &str) {
+        let page = self.finder.page.borrow();
+        let Some(page) = &*page else {
+            return;
+        };
+        let Some(label) = page.anchors.borrow().get(&anchor(heading)).cloned() else {
+            return;
+        };
+        page.text.add_tick_callback(move |scroller, _| {
+            if label.height() == 0 || scroller.vadjustment().upper() <= 1.0 {
+                return glib::ControlFlow::Continue;
+            }
+            scroll_to(scroller, &label, 0.0);
+            glib::ControlFlow::Break
+        });
+    }
+
     /// Shows the documentation in one of [`LANGUAGES`].
     pub fn show(&self, language: &str) {
-        let languages: Vec<String> = if language == LANGUAGES[0] {
-            // Those the interface was asked in, the choice of the settings
-            // first.
-            glib::language_names()
-                .iter()
-                .map(|name| name.to_string())
-                .collect()
-        } else {
-            vec![language.to_string()]
-        };
-        let page = laid_out(manual_for(&languages));
+        let page = laid_out(manual_for(&languages_for(language)));
         self.body.set_start_child(Some(&page.index));
         self.body.set_end_child(Some(&page.text));
         self.finder.page.replace(Some(page));
@@ -787,6 +854,7 @@ fn laid_out(manual: &'static Manual) -> Page {
         index: beside,
         text: scroller,
         parts,
+        anchors,
     }
 }
 
@@ -853,6 +921,32 @@ mod tests {
         for (language, manual) in &MANUALS {
             let title = manual.text.lines().next().unwrap_or_default();
             assert!(!found(manual.text, title).is_empty(), "{language}");
+        }
+    }
+
+    #[test]
+    fn the_parts_of_a_document_are_told_by_their_headings() {
+        let parts = sections_of(
+            "# Title\n\n## Contents\n\n- one\n\n## One\n\nText.\n\n```\n## not one\n```\n\n### Under\n\nMore.\n\n## Empty\n\n### Last\nEnd.\n",
+        );
+        let titles: Vec<&str> = parts.iter().map(|part| part.title.as_str()).collect();
+        assert_eq!(titles, ["One", "One › Under", "Empty › Last"]);
+        assert_eq!(parts[1].heading, "Under");
+        assert!(parts[0].text.contains("## not one"));
+        // Each leads to a heading of the page.
+        for (language, manual) in &MANUALS {
+            let headings: Vec<String> = parse(manual.text)
+                .into_iter()
+                .filter_map(|block| match block {
+                    Block::Heading { text, .. } => Some(anchor(&text)),
+                    _ => None,
+                })
+                .collect();
+            let parts = sections_of(manual.text);
+            assert!(parts.len() > 60, "{language}");
+            for part in parts {
+                assert!(headings.contains(&anchor(&part.heading)), "{language}");
+            }
         }
     }
 

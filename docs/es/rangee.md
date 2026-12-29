@@ -46,14 +46,16 @@ tu propio ordenador, sin cuenta ni suscripción.
 
 La copia de seguridad cifrada va a un almacenamiento compatible con S3 que
 alquilas o gestionas tú; compartir un álbum mediante un enlace, con el mismo
-almacenamiento, está previsto. Con la unidad de trabajo, un segundo disco o
-un NAS, y ese almacenamiento en otro lugar, tus fotos siguen la [regla 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres
-copias, en dos tipos de soporte, una de ellas fuera de casa.
+almacenamiento o el alojamiento de tu propio sitio web, está previsto. Con
+la unidad de trabajo, un segundo disco o un NAS, y ese almacenamiento en
+otro lugar, tus fotos siguen la [regla
+3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias,
+en dos tipos de soporte, una de ellas fuera de casa.
 
 rangée saca las fotos de una tarjeta de memoria, un teléfono o una cámara
-mediante PTP, las pone en una unidad tuya, demuestra que cada copia es igual
-que su original, y luego te ayuda a encontrarlas, clasificarlas y
-compartirlas.
+mediante [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol), las
+pone en una unidad tuya, demuestra que cada copia es igual que su original,
+y luego te ayuda a encontrarlas, clasificarlas y compartirlas.
 
 Se apoya en unas pocas decisiones:
 
@@ -95,6 +97,11 @@ Linux.
   leen el texto pesan unos 70 MB. Un LLM, si quieres uno, pesa unos pocos
   gigabytes. Funcionan en tu equipo, no en un centro de datos, trabajan sin
   red, y no se paga nada por foto.
+- **Poca electricidad.** En el portátil que medimos, todos los análisis de
+  1000 fotos gastan unos 70 Wh: 6 para la calidad, las fotos parecidas y las
+  caras, 15 para leer el texto, y unos 47 para el LLM que las describe. Es
+  una bombilla de 10 W encendida durante 7 horas. [Cómo se midió, en
+  inglés](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### Tu libertad
 
@@ -1174,6 +1181,10 @@ que contiene su papelera, devuelve las fotos a donde estaban, y la vacía.
 Vaciar la papelera es la única manera en que rangée elimina una foto de la
 unidad.
 
+Los tres botones tienen tres iconos: una papelera cerrada marca, una flecha
+que entra en una papelera mueve, y una flecha que sale de una papelera abre
+la papelera.
+
 ### Álbumes
 
 Un clic derecho en la lista de álbumes crea un álbum nuevo, renombra uno, o
@@ -2087,20 +2098,23 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 
 - **General**: tema claro u oscuro; si los botones muestran un icono, texto
   o ambos (los de la barra superior son siempre iconos; los de la barra
-  inferior muestran siempre ambos); el idioma (inglés, francés, alemán,
-  español, italiano, neerlandés), que se aplica en el próximo inicio; qué
-  hacer con lo que han escrito otros programas; qué hace un doble clic y qué
-  programas abren las fotos; cómo se hace una imagen copiada; cuánto
-  permanece cada foto de un pase de diapositivas; qué mensajes da la
-  campana, incluidos los del sitio web de rangée y el desafío fotográfico, y
-  si el escritorio los muestra también; y un botón que reconstruye el índice
-  de la unidad de trabajo.
+  inferior y los enlaces de la página de inicio muestran siempre ambos); el
+  idioma (inglés, francés, alemán, español, italiano, neerlandés), que se
+  aplica en el próximo inicio; qué hacer con lo que han escrito otros
+  programas; qué hace un doble clic y qué programas abren las fotos; cómo se
+  hace una imagen copiada; cuánto permanece cada foto de un pase de
+  diapositivas; qué mensajes da la campana, incluidos los del sitio web de
+  rangée y el desafío fotográfico, y si el escritorio los muestra también; y
+  un botón que reconstruye el índice de la unidad de trabajo.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
 - **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed;
   la licencia, tu nombre, los códigos y el tamaño máximo de las fotos
   compartidas.
+- **Copia de seguridad S3**: tus almacenamientos; de cada uno, sus claves,
+  su frase de contraseña, si todos los álbumes van allí por defecto, el tipo
+  de almacenamiento y su precio.
 - **Lugares**: el servicio de nombres de lugares, con un botón que vuelve
   a poner el habitual; si las fotos sin posición toman una prestada, y
   dentro de cuántos minutos.
@@ -2113,9 +2127,6 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 - **Copias locales**: tus copias en otros discos o en un NAS; de cada una,
   si todos los álbumes van allí de forma predeterminada, su espacio y lo que
   hará la próxima sincronización.
-- **Copia de seguridad S3**: tus almacenamientos; de cada uno, sus claves,
-  su frase de contraseña, si todos los álbumes van allí por defecto, el tipo
-  de almacenamiento y su precio.
 - **Scripts**: tus scripts; para cada uno, si se ejecuta después de cada
   importación, su tecla y si puede ejecutar otros programas.
 - **IA**: qué puede hacer la IA; la dirección de Ollama, sus dos modelos, el

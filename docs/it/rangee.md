@@ -45,15 +45,17 @@ programma che importa, ordina, condivide e salva, e che funziona sul tuo
 computer, senza account e senza abbonamento.
 
 Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu;
-la condivisione di un album tramite un link, con lo stesso spazio, è
-prevista. Con l'unità di lavoro, un secondo disco o un NAS, e quello spazio
-altrove, le tue foto seguono la [regola 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre copie, su due tipi di supporto,
-una delle quali fuori casa.
+la condivisione di un album tramite un link, con lo stesso spazio o con
+l'hosting del tuo sito, è prevista. Con l'unità di lavoro, un secondo disco
+o un NAS, e quello spazio altrove, le tue foto seguono la [regola
+3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre copie,
+su due tipi di supporto, una delle quali fuori casa.
 
 rangée prende le foto da una scheda di memoria, da un telefono o da una
-fotocamera tramite PTP, le mette su un'unità dell'utente, dimostra che ogni
-copia è uguale al suo originale, e poi aiuta a ritrovarle, a farne la
-cernita e a condividerle.
+fotocamera tramite
+[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol), le mette su
+un'unità dell'utente, dimostra che ogni copia è uguale al suo originale, e
+poi aiuta a ritrovarle, a farne la cernita e a condividerle.
 
 Si basa su poche scelte:
 
@@ -96,6 +98,11 @@ Linux.
   leggono il testo pesano circa 70 MB. Un LLM, se lo si vuole, pesa pochi
   gigabyte. Funzionano sul computer, non in un centro dati, lavorano senza
   rete, e non si paga nulla per foto.
+- **Poca elettricità.** Sul portatile che abbiamo misurato, tutte le analisi
+  di 1000 foto consumano circa 70 Wh: 6 per la qualità, le foto simili e i
+  volti, 15 per leggere il testo, e circa 47 per l'LLM che le descrive. È
+  una lampadina da 10 W accesa per 7 ore. [Come è stato misurato, in
+  inglese](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### La libertà dell'utente
 
@@ -1171,6 +1178,10 @@ decisione presa.
 cestino contiene, rimette le foto dove erano e lo svuota. Svuotare il
 cestino è l'unico modo in cui rangée elimina una foto dall'unità.
 
+I tre pulsanti hanno tre icone: un cestino chiuso contrassegna, una freccia
+che entra in un cestino sposta, e una freccia che esce da un cestino apre il
+cestino.
+
 ### Album
 
 Un clic destro nell'elenco degli album crea un nuovo album, ne rinomina uno,
@@ -2084,20 +2095,23 @@ una mappa.
 
 - **Generale**: tema chiaro o scuro; se i pulsanti mostrano un'icona, il
   testo o entrambi (quelli della barra in alto sono sempre icone, quelli
-  della barra in basso mostrano sempre entrambi); la lingua (inglese,
-  francese, tedesco, spagnolo, italiano, olandese), applicata al prossimo
-  avvio; che cosa fare di ciò che hanno scritto altri programmi; che cosa fa
-  un doppio clic e quali programmi aprono le foto; come viene fatta
-  un'immagine copiata; quanto resta ogni foto di una presentazione; quali
-  messaggi dà la campana, compresi quelli del sito di rangée e la sfida
-  fotografica, e se anche la scrivania li mostra; e un pulsante che
-  ricostruisce l'indice dell'unità di lavoro.
+  della barra in basso e i link della pagina iniziale mostrano sempre
+  entrambi); la lingua (inglese, francese, tedesco, spagnolo, italiano,
+  olandese), applicata al prossimo avvio; che cosa fare di ciò che hanno
+  scritto altri programmi; che cosa fa un doppio clic e quali programmi
+  aprono le foto; come viene fatta un'immagine copiata; quanto resta ogni
+  foto di una presentazione; quali messaggi dà la campana, compresi quelli
+  del sito di rangée e la sfida fotografica, e se anche la scrivania li
+  mostra; e un pulsante che ricostruisce l'indice dell'unità di lavoro.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
   Pixelfed; la licenza, il proprio nome, i codici e la dimensione massima
   delle foto condivise.
+- **Backup S3**: gli spazi online; per ognuno, le chiavi, la passphrase, se
+  tutti gli album ci vanno per impostazione predefinita, il tipo di spazio e
+  il suo prezzo.
 - **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.
@@ -2110,9 +2124,6 @@ una mappa.
 - **Copie locali**: le tue copie su altri dischi o su un NAS; per ognuna, se
   tutti gli album ci vanno in modo predefinito, il suo spazio e che cosa
   farà la prossima sincronizzazione.
-- **Backup S3**: gli spazi online; per ognuno, le chiavi, la passphrase, se
-  tutti gli album ci vanno per impostazione predefinita, il tipo di spazio e
-  il suo prezzo.
 - **Script**: gli script; per ciascuno, se viene eseguito dopo ogni
   importazione, il suo tasto e se può eseguire altri programmi.
 - **IA**: che cosa può fare l'IA; l'indirizzo di Ollama, i suoi due modelli,

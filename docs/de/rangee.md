@@ -46,14 +46,17 @@ eigenen Rechner läuft, ohne Konto und ohne Abonnement.
 
 Die verschlüsselte Sicherung geht an S3-kompatiblen Speicher, den Sie mieten
 oder selbst betreiben; das Teilen eines Albums per Link über denselben
-Speicher ist geplant. Mit dem Arbeitslaufwerk, einer zweiten Platte oder
-einem NAS und diesem Speicher anderswo folgen Ihre Fotos der [3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
+Speicher oder den Webspace Ihrer eigenen Website ist geplant. Mit dem
+Arbeitslaufwerk, einer zweiten Platte oder einem NAS und diesem Speicher
+anderswo folgen Ihre Fotos der
+[3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
 Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
 
 rangée holt die Fotos von einer Speicherkarte, einem Telefon oder einer
-Kamera über PTP, legt sie auf einem Ihrer Laufwerke ab, weist nach, dass
-jede Kopie ihrem Original gleicht, und hilft Ihnen dann, sie zu finden, zu
-sortieren und zu teilen.
+Kamera über [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol),
+legt sie auf einem Ihrer Laufwerke ab, weist nach, dass jede Kopie ihrem
+Original gleicht, und hilft Ihnen dann, sie zu finden, zu sortieren und zu
+teilen.
 
 Es beruht auf einigen Grundsätzen:
 
@@ -102,6 +105,12 @@ getestet.
   möchten, ist einige Gigabyte groß. Sie laufen auf Ihrem Rechner, nicht in
   einem Rechenzentrum, arbeiten ohne Netzwerk, und nichts wird pro Foto
   bezahlt.
+- **Wenig Strom.** Auf dem Laptop, den wir gemessen haben, brauchen alle
+  Analysen von 1.000 Fotos etwa 70 Wh: 6 für Qualität, ähnliche Fotos und
+  Gesichter, 15 für das Lesen von Text und etwa 47 für das LLM, das sie
+  beschreibt. Das ist eine 10-W-Lampe, die 7 Stunden brennt. [Wie gemessen
+  wurde, auf
+  Englisch](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### Ihre Freiheit
 
@@ -1221,6 +1230,10 @@ sein Papierkorb enthält, stellt Fotos so wieder her, wie sie waren, und
 leert ihn. Den Papierkorb zu leeren ist der einzige Weg, auf dem rangée ein
 Foto vom Laufwerk löscht.
 
+Die drei Schaltflächen haben drei Symbole: ein geschlossener Papierkorb
+markiert, ein Pfeil in einen Papierkorb verschiebt, und ein Pfeil aus einem
+Papierkorb öffnet den Papierkorb.
+
 ### Alben
 
 Ein Rechtsklick in der Albumliste legt ein neues Album an, benennt eines um
@@ -2171,20 +2184,23 @@ oder eine Karte zu zeichnen.
 
 - **Allgemein**: heller oder dunkler Stil; ob Schaltflächen ein Symbol, Text
   oder beides zeigen (die der oberen Leiste sind immer Symbole, die der
-  unteren zeigen immer beides); die Sprache (Englisch, Französisch, Deutsch,
-  Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start gilt;
-  was mit dem geschieht, was andere Software geschrieben hat; was ein
-  Doppelklick tut und welche Programme Fotos öffnen; wie lange jedes Foto
-  einer Diaschau bleibt; wie ein kopiertes Bild gemacht wird; welche
-  Mitteilungen die Glocke gibt, auch die der Website von rangée und den
-  Foto-Wettbewerb, und ob der Desktop sie auch zeigt; und eine Schaltfläche,
-  die den Index des Arbeitslaufwerks neu aufbaut.
+  unteren und die Links der Startseite zeigen immer beides); die Sprache
+  (Englisch, Französisch, Deutsch, Spanisch, Italienisch, Niederländisch),
+  die ab dem nächsten Start gilt; was mit dem geschieht, was andere Software
+  geschrieben hat; was ein Doppelklick tut und welche Programme Fotos
+  öffnen; wie lange jedes Foto einer Diaschau bleibt; wie ein kopiertes Bild
+  gemacht wird; welche Mitteilungen die Glocke gibt, auch die der Website
+  von rangée und den Foto-Wettbewerb, und ob der Desktop sie auch zeigt; und
+  eine Schaltfläche, die den Index des Arbeitslaufwerks neu aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
 - **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto;
   die Lizenz, Ihr Name, die Codes und die maximale Größe der geteilten
   Fotos.
+- **S3-Sicherung**: Ihre Speicher; für jeden seine Schlüssel, seine
+  Passphrase, ob standardmäßig alle Alben dorthin gehen, die Art des
+  Speichers und sein Preis.
 - **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
   wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
   von wie vielen Minuten.
@@ -2197,9 +2213,6 @@ oder eine Karte zu zeichnen.
 - **Lokale Kopien**: Ihre Kopien auf anderen Laufwerken oder einem NAS; für
   jede, ob standardmäßig alle Alben dorthin gehen, ihr Platz und was die
   nächste Synchronisierung tut.
-- **S3-Sicherung**: Ihre Speicher; für jeden seine Schlüssel, seine
-  Passphrase, ob standardmäßig alle Alben dorthin gehen, die Art des
-  Speichers und sein Preis.
 - **Skripte**: Ihre Skripte; für jedes, ob es nach jedem Import läuft, seine
   Taste und ob es andere Programme starten darf.
 - **KI**: was KI darf; die Adresse von Ollama, seine zwei Modelle, die

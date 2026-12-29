@@ -45,14 +45,16 @@ program that imports, sorts, shares and backs up, and that runs on your own
 computer, with no account and no subscription.
 
 The encrypted backup goes to S3-compatible storage that you rent or run
-yourself; sharing an album by a link, through the same storage, is planned.
-With the working drive, a second drive or a NAS, and that storage elsewhere,
-your photos follow the [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies, on two kinds of storage, one of
-them away from home.
+yourself; sharing an album by a link, through the same storage or the web
+hosting of your own site, is planned. With the working drive, a second drive
+or a NAS, and that storage elsewhere, your photos follow the [3-2-1
+rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies,
+on two kinds of storage, one of them away from home.
 
-rangée takes the photos out of a memory card, a phone or a camera using PTP,
-puts them on a drive of yours, proves that each copy is the same as its
-original, and then helps you find, sort and share them.
+rangée takes the photos out of a memory card, a phone or a camera using
+[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol), puts them on
+a drive of yours, proves that each copy is the same as its original, and
+then helps you find, sort and share them.
 
 It rests on a few choices:
 
@@ -93,6 +95,11 @@ rangée is at an early stage: version 0.1.0, developed and tested on Linux.
   weigh about 70 MB. An LLM, if you want one, weighs a few gigabytes. They
   run on your computer, not in a data centre, work without a network, and
   nothing is paid per photo.
+- **Little electricity.** On the laptop we measured, all the analyses of
+  1,000 photos take about 70 Wh: 6 for quality, look-alikes and faces, 15
+  for reading text, and about 47 for the LLM that describes them. That is a
+  10 W bulb lit for 7 hours. [How it was
+  measured](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### Your freedom
 
@@ -1101,6 +1108,9 @@ when you are sure.
 trash holds, puts photos back as they were, and empties it. Emptying the
 trash is the only way rangée deletes a photo from the drive.
 
+The three buttons have three icons: a closed bin marks, an arrow going into
+a bin moves, and an arrow coming out of a bin opens the trash.
+
 ### Albums
 
 A right click in the album list makes a new album, renames one, or deletes
@@ -1971,19 +1981,21 @@ place or draw a map.
 ## Settings
 
 - **General**: light or dark theme; whether buttons show an icon, text or
-  both (those of the top bar are always icons, those of the bottom bar
-  always both); the language (English, French, German, Spanish, Italian,
-  Dutch), applied at the next start; what to do with what other software
-  wrote; what a double click does and which programs open photos; how a
-  copied image is made; how long each photo of a slideshow stays; which
-  messages the bell gives, those of the website of rangée and the photo
-  challenge included, and whether the desktop shows them too; and a button
-  that rebuilds the index of the working drive.
+  both (those of the top bar are always icons, those of the bottom bar and
+  the links of the home page always both); the language (English, French,
+  German, Spanish, Italian, Dutch), applied at the next start; what to do
+  with what other software wrote; what a double click does and which
+  programs open photos; how a copied image is made; how long each photo of a
+  slideshow stays; which messages the bell gives, those of the website of
+  rangée and the photo challenge included, and whether the desktop shows
+  them too; and a button that rebuilds the index of the working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Sharing**: the address of Immich and its key; your Pixelfed account;
   their licence, your name, the codes and the largest size of the shared
   photos.
+- **S3 Backup**: your storages; for each, its keys, its passphrase, whether
+  all the albums go there by default, the kind of storage and its price.
 - **Places**: the place-name service, with a button that puts back the
   usual one; whether photos without a position borrow one, and within how
   many minutes.
@@ -1994,8 +2006,6 @@ place or draw a map.
   small line; what you hid.
 - **Local copies**: your copies on other disks or a NAS; for each, whether
   all the albums go there by default, its room and what the next sync does.
-- **S3 Backup**: your storages; for each, its keys, its passphrase, whether
-  all the albums go there by default, the kind of storage and its price.
 - **Scripts**: your scripts; for each, whether it runs after each import,
   its key, and whether it may run other programs.
 - **AI**: what AI may do; the address of Ollama, its two models, the

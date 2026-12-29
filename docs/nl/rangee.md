@@ -45,14 +45,16 @@ programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen
 computer draait, zonder account en zonder abonnement.
 
 De versleutelde back-up gaat naar S3-compatibele opslag die u huurt of zelf
-beheert; een album delen via een link, met dezelfde opslag, is gepland. Met
-de werkschijf, een tweede schijf of een NAS, en die opslag elders, volgen uw
-foto’s de [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie kopieën, op twee soorten opslag, waarvan één
-buitenshuis.
+beheert; een album delen via een link, met dezelfde opslag of de webhosting
+van uw eigen website, is gepland. Met de werkschijf, een tweede schijf of
+een NAS, en die opslag elders, volgen uw foto’s de
+[3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie
+kopieën, op twee soorten opslag, waarvan één buitenshuis.
 
 rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera via
-PTP, zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het
-origineel, en helpt u daarna om ze terug te vinden, te sorteren en te delen.
+[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol), zet ze op
+een schijf van u, bewijst dat elke kopie gelijk is aan het origineel, en
+helpt u daarna om ze terug te vinden, te sorteren en te delen.
 
 Het berust op een paar keuzes:
 
@@ -94,6 +96,12 @@ rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
   tekst lezen, zijn samen ongeveer 70 MB. Een LLM, als u er een wilt, is
   enkele gigabytes groot. Ze draaien op uw computer, niet in een
   datacentrum, werken zonder netwerk, en er wordt niets per foto betaald.
+- **Weinig stroom.** Op de laptop die we hebben gemeten, kosten alle
+  analyses van 1000 foto’s ongeveer 70 Wh: 6 voor kwaliteit, gelijkende
+  foto’s en gezichten, 15 voor het lezen van tekst, en ongeveer 47 voor het
+  LLM dat ze beschrijft. Dat is een lamp van 10 W die 7 uur brandt. [Hoe dit
+  is gemeten, in het
+  Engels](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### Uw vrijheid
 
@@ -1183,6 +1191,10 @@ prullenbak bevat, zet foto’s terug zoals ze waren, en leegt de prullenbak.
 De prullenbak legen is de enige manier waarop rangée een foto van de schijf
 verwijdert.
 
+De drie knoppen hebben drie pictogrammen: een gesloten prullenbak markeert,
+een pijl in een prullenbak verplaatst, en een pijl uit een prullenbak opent
+de prullenbak.
+
 ### Albums
 
 Met een rechterklik in de albumlijst maakt u een nieuw album, hernoemt u er
@@ -2105,20 +2117,23 @@ tekenen.
 
 - **Algemeen**: licht of donker thema; of knoppen een pictogram, tekst of
   beide tonen (die van de bovenste balk zijn altijd pictogrammen, die van de
-  onderste tonen altijd beide); de taal (Engels, Frans, Duits, Spaans,
-  Italiaans, Nederlands), toegepast bij de volgende start; wat er gebeurt
-  met wat andere software heeft geschreven; wat een dubbelklik doet en welke
-  programma’s foto’s openen; hoe een gekopieerde afbeelding wordt gemaakt;
-  hoelang elke foto van een diavoorstelling blijft; welke berichten de bel
-  geeft, ook die van de website van rangée en de foto-uitdaging, en of het
-  bureaublad ze ook toont; en een knop die de index van de werkschijf
-  opnieuw opbouwt.
+  onderste en de links van de startpagina tonen altijd beide); de taal
+  (Engels, Frans, Duits, Spaans, Italiaans, Nederlands), toegepast bij de
+  volgende start; wat er gebeurt met wat andere software heeft geschreven;
+  wat een dubbelklik doet en welke programma’s foto’s openen; hoe een
+  gekopieerde afbeelding wordt gemaakt; hoelang elke foto van een
+  diavoorstelling blijft; welke berichten de bel geeft, ook die van de
+  website van rangée en de foto-uitdaging, en of het bureaublad ze ook
+  toont; en een knop die de index van de werkschijf opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
 - **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account;
   de licentie, uw naam, de codes en de maximale grootte van de gedeelde
   foto’s.
+- **S3-back-up**: uw opslagplaatsen; voor elke de sleutels, de
+  wachtwoordzin, of alle albums er standaard heen gaan, het soort opslag en
+  de prijs ervan.
 - **Plaatsen**: de plaatsnamendienst, met een knop die de gebruikelijke
   terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel
   minuten.
@@ -2131,9 +2146,6 @@ tekenen.
 - **Lokale kopieën**: uw kopieën op andere schijven of een NAS; voor elke of
   alle albums er standaard heen gaan, de ruimte en wat de volgende
   synchronisatie doet.
-- **S3-back-up**: uw opslagplaatsen; voor elke de sleutels, de
-  wachtwoordzin, of alle albums er standaard heen gaan, het soort opslag en
-  de prijs ervan.
 - **Scripts**: uw scripts; voor elk of het na elke import wordt gestart,
   zijn toets, en of het andere programma’s mag starten.
 - **AI**: wat AI mag doen; het adres van Ollama, de twee modellen, de taal

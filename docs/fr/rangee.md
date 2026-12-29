@@ -49,14 +49,17 @@ qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 
 La sauvegarde chiffrée va sur un stockage compatible S3 que vous louez ou
 hébergez vous-même ; le partage d’un album par un lien, avec le même
-stockage, est prévu. Avec le disque de travail, un second disque ou un NAS,
-et ce stockage ailleurs, vos photos suivent la [règle 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois copies, sur deux
-sortes de supports, dont une hors de chez vous.
+stockage ou l’hébergement de votre propre site, est prévu. Avec le disque de
+travail, un second disque ou un NAS, et ce stockage ailleurs, vos photos
+suivent la [règle
+3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois
+copies, sur deux sortes de supports, dont une hors de chez vous.
 
 rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
-photo par PTP, les met sur un disque qui vous appartient, prouve que chaque
-copie est identique à son original, puis vous aide à les retrouver, à les
-trier et à les partager.
+photo par [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol),
+les met sur un disque qui vous appartient, prouve que chaque copie est
+identique à son original, puis vous aide à les retrouver, à les trier et à
+les partager.
 
 Il repose sur quelques choix :
 
@@ -100,6 +103,12 @@ rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
   et lisent le texte pèsent environ 70 Mo. Un LLM, si vous en voulez un,
   pèse quelques gigaoctets. Ils tournent sur votre ordinateur, pas dans un
   centre de données, marchent sans réseau, et rien n’est payé par photo.
+- **Peu d’électricité.** Sur l’ordinateur portable que nous avons mesuré,
+  toutes les analyses de 1 000 photos consomment environ 70 Wh : 6 pour la
+  qualité, les photos semblables et les visages, 15 pour la lecture du
+  texte, et environ 47 pour le LLM qui les décrit. C’est une ampoule de 10 W
+  allumée pendant 7 heures. [Comment cela a été mesuré, en
+  anglais](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### Votre liberté
 
@@ -1202,6 +1211,10 @@ contient sa corbeille, remet les photos comme elles étaient, et la vide.
 Vider la corbeille est la seule façon dont rangée supprime une photo du
 disque.
 
+Les trois boutons ont trois icônes : une corbeille fermée pour marquer, une
+flèche qui entre dans une corbeille pour déplacer, et une flèche qui sort
+d’une corbeille pour ouvrir la corbeille.
+
 ### Albums
 
 Un clic droit dans la liste des albums crée un nouvel album, en renomme un,
@@ -2133,19 +2146,23 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 
 - **Général** : thème clair ou sombre ; si les boutons montrent une icône,
   du texte ou les deux (ceux de la barre du haut sont toujours des icônes,
-  ceux de la barre du bas montrent toujours les deux) ; la langue (anglais,
-  français, allemand, espagnol, italien, néerlandais), appliquée au prochain
-  démarrage ; que faire de ce que d’autres logiciels ont écrit ; ce que fait
-  un double clic et quels programmes ouvrent les photos ; comment une image
-  copiée est faite ; combien de temps reste chaque photo d’un diaporama ;
-  quels messages donne la cloche, ceux du site de rangée et le défi photo
-  compris, et si le bureau les montre aussi ; et un bouton qui reconstruit
-  l’index du disque de travail.
+  ceux de la barre du bas et les liens de la page d’accueil montrent
+  toujours les deux) ; la langue (anglais, français, allemand, espagnol,
+  italien, néerlandais), appliquée au prochain démarrage ; que faire de ce
+  que d’autres logiciels ont écrit ; ce que fait un double clic et quels
+  programmes ouvrent les photos ; comment une image copiée est faite ;
+  combien de temps reste chaque photo d’un diaporama ; quels messages donne
+  la cloche, ceux du site de rangée et le défi photo compris, et si le
+  bureau les montre aussi ; et un bouton qui reconstruit l’index du disque
+  de travail.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
 - **Partage** : l’adresse d’Immich et sa clé ; votre compte Pixelfed ; la
   licence, votre nom, les codes et la taille maximale des photos partagées.
+- **Sauvegarde S3** : vos stockages ; pour chacun, ses clés, sa phrase
+  secrète, si tous les albums y vont par défaut, le type de stockage et son
+  prix.
 - **Lieux** : le service de noms de lieux, avec un bouton qui remet le service
   habituel ; si les photos sans position en empruntent une, et dans quelle
   limite de minutes.
@@ -2158,9 +2175,6 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 - **Copies locales** : vos copies sur d’autres disques ou un NAS ; pour
   chacune, si tous les albums y vont par défaut, sa place et ce que fera la
   prochaine synchronisation.
-- **Sauvegarde S3** : vos stockages ; pour chacun, ses clés, sa phrase
-  secrète, si tous les albums y vont par défaut, le type de stockage et son
-  prix.
 - **Scripts** : vos scripts ; pour chacun, s’il est lancé après chaque
   import, sa touche, et s’il peut lancer d’autres programmes.
 - **IA** : ce que l’IA peut faire ; l’adresse d’Ollama, ses deux modèles, la

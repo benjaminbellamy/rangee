@@ -13,8 +13,10 @@
 
 rangée is meant to replace online photo services with something you own. It
 takes photos (JPEG, HEIF and raw) and videos out of a memory card, a folder,
-a phone or a camera using PTP, files them on a drive of yours, proves every
-copy, and lets you sort, annotate, find and share them.
+a phone or a camera using
+[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol), files them
+on a drive of yours, proves every copy, and lets you sort, annotate, find
+and share them.
 
 ![rangée, what it takes in, where it keeps photos and what it works with](docs/en/overview.svg)
 
@@ -58,6 +60,11 @@ copy, and lets you sort, annotate, find and share them.
   weigh about 70 MB. An LLM, if you want one, weighs a few gigabytes. They
   run on your computer, not in a data centre, work without a network, and
   nothing is paid per photo.
+- **Little electricity.** On the laptop we measured, all the analyses of
+  1,000 photos take about 70 Wh: 6 for quality, look-alikes and faces, 15
+  for reading text, and about 47 for the LLM that describes them. That is a
+  10 W bulb lit for 7 hours. [How it was
+  measured](docs/models.md#all-the-analyses-of-1000-photos)
 
 The AI is of two kinds: small models inside rangée, and an LLM that runs in
 Ollama. You choose what it may do, among four choices. If you want no AI, one
@@ -221,11 +228,16 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **Sharing an album** by a link, through S3-compatible storage.
+- **Sharing an album** by a link, through S3-compatible storage or the web
+  hosting of your own site (SFTP, or FTP with encryption).
+- **A Lua editor in rangée**, with a tree of all that a script can use, and
+  the LLM to help write scripts.
 - **What the online backup really cost**, month by month, as invoiced: only the
   storages rangée uses, asked first of OVH. Each provider has its own way to
   tell it, so each gets its own module.
 - **Browsing the backup** without restoring it.
+- **Backup by SFTP or FTP**, to the web hosting you may already have, encrypted
+  as on S3.
 - **A new drive when the old one is full**, that still knows what was
   already imported.
 - **Drives that already hold photos**: taking them in as they are.
@@ -300,8 +312,9 @@ Rust packages, fetched by Cargo:
 - `rangee-core`: `age`, `base64`, `chrono`, `fast_image_resize`,
   `getrandom`, `gphoto2`, `hmac`, `jpeg-decoder`, `jpeg-encoder`,
   `kamadak-exif`, `libc`, `libheif-rs`, `mlua` (it brings Lua 5.4),
-  `roxmltree`, `rusqlite`, `serde_json`, `sha1`, `sha2`, `thiserror`,
-  `tract-onnx`, `tract-tflite`, `ureq`.
+  `roxmltree`, `rusqlite`, `russh`, `russh-sftp`, `serde_json`, `sha1`,
+  `sha2`, `suppaftp`, `thiserror`, `tokio`, `tract-onnx`, `tract-tflite`,
+  `ureq`, `webpki-roots`.
 - For the tests: `tempfile`.
 
 `Cargo.toml` and `Cargo.lock` give their versions. The three models that find

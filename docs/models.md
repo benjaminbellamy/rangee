@@ -121,6 +121,23 @@ All three use the card fully: 45 to 50 W while they work, which is the
 usual limit of this card, against 7 W at rest. The card stays at 65 °C or
 less. What changes the energy used is how long the work takes.
 
+### All the analyses of 1,000 photos
+
+| Work | Time | Energy | What was measured |
+|---|---|---|---|
+| Quality, look-alikes and faces | 10 min | 6 Wh | the whole laptop |
+| Reading text | 25 min | 15 Wh | the whole laptop |
+| Describing with `qwen3.5:4b`: the graphics card | 37 min | 30 Wh | the card |
+| Describing: the rest of the laptop | the same 37 min | about 17 Wh | estimated |
+| **In all** | **about 1 h 15** | **about 70 Wh** | |
+
+- The first two do without Ollama: **21 Wh** in all.
+- They were measured on 2026-12-30 on battery, with 48 photos of about 15 MB
+  each: 34 W and 36 W for the whole laptop, screen included.
+- The same laptop uses 22 to 33 W with nothing to do. Most of these 21 Wh are
+  so used in any case while it is on.
+- The estimate takes the average of the laptop at rest, 28 W, for 37 minutes.
+
 ### Many photos
 
 - **One after the other**, as rangée does: 36 photos in a row with each
@@ -150,7 +167,7 @@ asks Ollama to keep it ready for 30 minutes.
 - **Expected things**: a list of 4 to 7 things to find per photo, written
   before the models were asked. Only the keywords rangée keeps are counted.
 - **Power**: that of the graphics card, read five times a second. The rest
-  of the computer is not counted.
+  of the computer is not counted, but in the table of all the analyses.
 
 ## Limits
 

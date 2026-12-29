@@ -2864,11 +2864,11 @@ msgstr "Compilali di nuovo"
 msgid "Erase what AI proposed"
 msgstr "Cancella ciò che l'IA ha proposto"
 
-msgid "Trash…"
-msgstr "Cestino…"
+msgid "Trash of this album…"
+msgstr "Cestino di questo album…"
 
-msgid "Delete…"
-msgstr "Elimina…"
+msgid "Delete this album…"
+msgstr "Elimina questo album…"
 
 msgid "Show what is under this line"
 msgstr "Mostra ciò che si trova sotto questa riga"
@@ -3439,9 +3439,6 @@ msgstr "Rimuovi tutti i contrassegni"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Rimuove il contrassegno da tutte le foto contrassegnate di questa pagina: nessuna viene spostata nel cestino"
-
-msgid "Trash of this album…"
-msgstr "Cestino di questo album…"
 
 msgid "See the photos in the trash of this album, put them back or delete them for good"
 msgstr "Vedere le foto nel cestino di questo album, rimetterle o eliminarle definitivamente"

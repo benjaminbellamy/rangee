@@ -2372,8 +2372,8 @@ impl PlaceList {
             )),
         );
         for_album.append_submenu(Some("Wikimedia Commons"), &commons);
-        for_album.append(Some(&tr("Trash…")), Some("album.trash"));
-        for_album.append(Some(&tr("Delete…")), Some("album.delete"));
+        for_album.append(Some(&tr("Trash of this album…")), Some("album.trash"));
+        for_album.append(Some(&tr("Delete this album…")), Some("album.delete"));
 
         let menu = gtk::PopoverMenu::from_model(Some(&for_album));
         menu.set_has_arrow(false);

@@ -2864,11 +2864,11 @@ msgstr "Les remplir à nouveau"
 msgid "Erase what AI proposed"
 msgstr "Effacer ce que l’IA a proposé"
 
-msgid "Trash…"
-msgstr "Corbeille…"
+msgid "Trash of this album…"
+msgstr "Corbeille de cet album…"
 
-msgid "Delete…"
-msgstr "Supprimer…"
+msgid "Delete this album…"
+msgstr "Supprimer cet album…"
 
 msgid "Show what is under this line"
 msgstr "Afficher ce qui est sous cette ligne"
@@ -3439,9 +3439,6 @@ msgstr "Tout démarquer"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "Retirer la marque de toutes les photos marquées de cette page : aucune n’est déplacée dans la corbeille"
-
-msgid "Trash of this album…"
-msgstr "Corbeille de cet album…"
 
 msgid "See the photos in the trash of this album, put them back or delete them for good"
 msgstr "Voir les photos dans la corbeille de cet album, les remettre ou les supprimer définitivement"

@@ -2864,11 +2864,11 @@ msgstr "Opnieuw invullen"
 msgid "Erase what AI proposed"
 msgstr "Wissen wat AI heeft voorgesteld"
 
-msgid "Trash…"
-msgstr "Prullenbak…"
+msgid "Trash of this album…"
+msgstr "Prullenbak van dit album…"
 
-msgid "Delete…"
-msgstr "Verwijderen…"
+msgid "Delete this album…"
+msgstr "Dit album verwijderen…"
 
 msgid "Show what is under this line"
 msgstr "Tonen wat onder deze regel staat"
@@ -3439,9 +3439,6 @@ msgstr "Alle markeringen opheffen"
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
 msgstr "De markering opheffen van elke gemarkeerde foto op deze pagina: er wordt er geen naar de prullenbak verplaatst"
-
-msgid "Trash of this album…"
-msgstr "Prullenbak van dit album…"
 
 msgid "See the photos in the trash of this album, put them back or delete them for good"
 msgstr "De foto’s in de prullenbak van dit album bekijken, terugzetten of definitief verwijderen"

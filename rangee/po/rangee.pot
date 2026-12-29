@@ -2858,10 +2858,10 @@ msgstr ""
 msgid "Erase what AI proposed"
 msgstr ""
 
-msgid "Trash…"
+msgid "Trash of this album…"
 msgstr ""
 
-msgid "Delete…"
+msgid "Delete this album…"
 msgstr ""
 
 msgid "Show what is under this line"
@@ -3432,9 +3432,6 @@ msgid "Unmark all"
 msgstr ""
 
 msgid "Take the mark away from every marked photo of this page: none is moved to the trash"
-msgstr ""
-
-msgid "Trash of this album…"
 msgstr ""
 
 msgid "See the photos in the trash of this album, put them back or delete them for good"

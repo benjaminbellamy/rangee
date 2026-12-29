@@ -45,6 +45,8 @@ pub enum AlbumStays {
     /// It holds these files, which are no photos of rangée, and which the
     /// other drive has not, or not the same.
     OtherFiles(Vec<String>),
+    /// The other drive holds nothing of it.
+    OnlyHere,
 }
 
 /// What became of an album that was to leave the copy.
@@ -69,17 +71,6 @@ pub struct Freed {
     pub left: Vec<Left>,
     /// It was stopped: what is left goes the next time.
     pub stopped: bool,
-}
-
-/// Which of two copies of a library keeps everything, then which one may
-/// hold only some albums: the one that does when a single one does,
-/// whichever is worked on.
-pub fn main_and_copy<'a>(here: &'a Path, there: &'a Path) -> Result<(&'a Path, &'a Path)> {
-    let some = |root: &Path| Ok::<_, Error>(!KeptAlbums::read(root)?.is_whole());
-    Ok(match some(here)? && !some(there)? {
-        true => (there, here),
-        false => (here, there),
-    })
 }
 
 /// Syncs the two drives, then deletes from each the albums that are to leave
@@ -220,10 +211,18 @@ impl Looked<'_> {
         cancel: &AtomicBool,
         on_event: &mut dyn FnMut(SyncEvent),
     ) -> Result<bool> {
+        if cancel.load(Ordering::Relaxed) {
+            return Ok(false);
+        }
         let roots: BTreeSet<String> = folders
             .iter()
             .map(|folder| folder.album_root().unwrap_or(folder.relative_path()))
             .collect();
+        let there = |folder: &AlbumTarget| self.main.join(folder.relative_path()).join(RANGEE_DIR);
+        if !folders.iter().any(|folder| there(folder).is_dir()) {
+            left.stays = Some(AlbumStays::OnlyHere);
+            return Ok(true);
+        }
         if let Some(stays) = self.why_whole(folders, &roots)? {
             left.stays = Some(stays);
             return Ok(true);

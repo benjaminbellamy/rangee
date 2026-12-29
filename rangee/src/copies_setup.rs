@@ -64,6 +64,8 @@ fn room_told(seen: &Seen) -> String {
 
 pub struct Setup {
     pub list: gtk::ListBox,
+    /// Whether the active drive keeps all the albums.
+    pub keep_all: gtk::Switch,
     pub add: gtk::Button,
     pub sync: gtk::Button,
     /// Why there is no copy to show.
@@ -106,6 +108,18 @@ impl Setup {
         let asked = sender.clone();
         sync.connect_clicked(move |_| post(&asked, Message::SyncCopies));
         let filling = Rc::new(Cell::new(false));
+        let keep_all = gtk::Switch::new();
+        keep_all.set_halign(gtk::Align::End);
+        keep_all.set_valign(gtk::Align::Center);
+        keep_all.set_tooltip_text(Some(&tr(
+            "On: every sync brings here the albums this drive lacks. Off: this drive keeps those it holds now, and those you choose",
+        )));
+        let (asked, being_filled) = (sender.clone(), filling.clone());
+        keep_all.connect_active_notify(move |switch| {
+            if !being_filled.get() {
+                post(&asked, Message::KeepAll(switch.is_active()));
+            }
+        });
         let by_default = gtk::Switch::new();
         by_default.set_halign(gtk::Align::End);
         by_default.set_valign(gtk::Align::Center);
@@ -150,6 +164,7 @@ impl Setup {
 
         let setup = Setup {
             list,
+            keep_all,
             add,
             sync,
             none: note(),
@@ -199,6 +214,10 @@ impl Setup {
         self.none.set_text(none);
         self.none.set_visible(copies.is_empty() && !none.is_empty());
         self.fill_list(&copies);
+        self.filling.set(true);
+        self.keep_all.set_active(self.copies.whole.get());
+        self.filling.set(false);
+        self.keep_all.set_sensitive(!copies.is_empty());
         let ready =
             |copy: &LocalCopy| copy.used && copy.answers() && self.copies.is_free(&copy.root);
         self.sync.set_sensitive(copies.iter().any(ready));

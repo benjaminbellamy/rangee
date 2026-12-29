@@ -5507,11 +5507,12 @@ fn differences_told(differences: &rangee_core::sync::Differences) -> Vec<String>
             (None, None) => tr("Same as the active working drive"),
         }];
     }
-    let leaving: usize = [differences.albums_there, differences.albums_here]
-        .iter()
-        .flatten()
-        .map(|some| some.leaving)
-        .sum();
+    let leaving =
+        |some: Option<rangee_core::choose::HoldsSome>| some.map_or(0, |some| some.leaving);
+    let (leaving_there, leaving_here) = (
+        leaving(differences.albums_there),
+        leaving(differences.albums_here),
+    );
     let mut parts = Vec::new();
     for (count, what) in [
         (
@@ -5535,11 +5536,19 @@ fn differences_told(differences: &rangee_core::sync::Differences) -> Vec<String>
             tr("files that differ and are left alone"),
         ),
         (
-            leaving,
+            leaving_there,
             ngettext(
                 "album to delete from the copy",
                 "albums to delete from the copy",
-                leaving as u32,
+                leaving_there as u32,
+            ),
+        ),
+        (
+            leaving_here,
+            ngettext(
+                "album to delete from the active drive",
+                "albums to delete from the active drive",
+                leaving_here as u32,
             ),
         ),
     ] {
@@ -5637,15 +5646,16 @@ fn how_they_differ(from: &str, to: &str, compared: Option<&Result<Compared, Stri
 }
 
 /// What the card of a copy says of the albums it holds, when it does not
-/// hold them all.
-fn albums_held(some: rangee_core::choose::HoldsSome) -> String {
+/// hold them all; `known` is how many there are on all the drives.
+fn albums_held(some: rangee_core::choose::HoldsSome, known: usize) -> String {
+    let all = some.all.max(known);
     ngettext(
         "Holds {held} of {} album",
         "Holds {held} of {} albums",
-        some.all as u32,
+        all as u32,
     )
     .replace("{held}", &some.held.to_string())
-    .replace("{}", &some.all.to_string())
+    .replace("{}", &all.to_string())
 }
 
 /// What the card of a drive of another library says of what is to bring to
@@ -9882,6 +9892,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync.",
         )),
     );
+    table.heading(&tr("The active working drive"));
+    setting_line(
+        &table,
+        &left_label(&tr("Keep all the albums on this drive"), None),
+        &copies_setup.keep_all,
+    );
     table.heading(&tr("Your copies"));
     setting_span(&table, &copies_setup.none);
     setting_span(&table, &copies_setup.list);
@@ -12079,7 +12095,12 @@ impl Ui {
                 if root != self.library_root() {
                     return;
                 }
-                self.sidebar.reach.replace(reach);
+                let counted = reach.albums;
+                if self.sidebar.reach.replace(reach).albums != counted
+                    && *self.state.borrow().history.current() == Place::Home
+                {
+                    self.fill_home();
+                }
                 if *self.safeties.borrow() != safety {
                     self.safeties.replace(safety);
                     self.albums_page.show_safety();
@@ -13146,15 +13167,16 @@ impl Ui {
                         Ok(Summed {
                             albums,
                             mut copies,
-                            partial,
+                            whole,
                         }) => {
                             let aside = self.settings.copies_aside();
                             for copy in &mut copies {
                                 copy.used = !aside.contains(&copy.root);
                             }
                             self.copies.list.replace(copies);
+                            self.copies.whole.set(whole);
                             self.summed.replace(Some(root));
-                            self.albums_page.show(albums, partial);
+                            self.albums_page.show(albums);
                             self.copies_setup.show(&self.why_no_copy());
                             self.fill_album_backups();
                             if *self.state.borrow().history.current() == Place::Import {
@@ -14772,6 +14794,18 @@ impl Ui {
                 self.say_to_copy(copy, said);
             }
             Message::CopiesAsBefore => self.show_copies_again(),
+            Message::KeepAll(all) => {
+                let Some(root) = self.library_root().filter(|_| !self.busy_with_a_task()) else {
+                    return self.show_copies_again();
+                };
+                self.copies.whole.set(all);
+                tasks::spawn_keep_all(self.sender.clone(), root, all);
+            }
+            Message::KeepsAllSaid => {
+                // What a sync would do is no longer what was told.
+                self.forget_glances();
+                self.look_for_albums_away(true);
+            }
             Message::SyncCopies => {
                 let ready = |copy: &LocalCopy| copy.answers() && self.copies.is_free(&copy.root);
                 let copies = self.copies.used().into_iter().filter(ready);
@@ -14779,14 +14813,14 @@ impl Ui {
                     .replace(copies.map(|copy| copy.root).collect());
                 self.sync_next_copy();
             }
-            Message::StaysOnCopy { copy, stays } => {
+            Message::StaysOnDrive { drive, stays } => {
                 const SHOWN: usize = 12;
                 let mut lines: Vec<String> = stays.iter().take(SHOWN).cloned().collect();
                 if stays.len() > SHOWN {
                     lines.push(tr("The others are in the Log."));
                 }
-                let heading = tr("Not everything could leave the copy “{}”")
-                    .replace("{}", &folder_name(&copy));
+                let heading =
+                    tr("Not everything could leave “{}”").replace("{}", &folder_name(&drive));
                 let dialog = adw::AlertDialog::new(Some(&heading), Some(&lines.join("\n")));
                 dialog.add_response("close", &tr("Close"));
                 dialog.set_close_response("close");
@@ -18011,7 +18045,6 @@ impl Ui {
     fn trash_on_copies(&self, album: &str) {
         let reach = self.sidebar.reach.borrow().copies.clone();
         let copies: Vec<PathBuf> = (reach.into_iter())
-            .map(|copy| copy.root)
             .filter(|root| self.copy_is_free(root))
             .collect();
         tasks::spawn_trash_on_copies(self.sender.clone(), copies, album.to_string());
@@ -21090,11 +21123,14 @@ impl Ui {
                 .filter_map(|found| found.differences.albums_here)
                 .max_by_key(|some| some.all);
             let line = card_line(
-                &some.map_or_else(|| tr("Holds only some albums"), albums_held),
+                &some.map_or_else(
+                    || tr("Holds only some albums"),
+                    |some| albums_held(some, self.sidebar.reach.borrow().albums),
+                ),
                 None,
             );
             line.set_tooltip_text(Some(&tr(
-                "Another copy holds them all. What you import here goes there at the next sync.",
+                "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Local copies.",
             )));
             words.append(&line);
         }
@@ -21102,9 +21138,10 @@ impl Ui {
             if let Some(Ok(found)) = self.state.borrow().differences.get(item.root)
                 && let Some(some) = found.differences.albums_there
             {
-                let line = card_line(&albums_held(some), None);
+                let known = self.sidebar.reach.borrow().albums;
+                let line = card_line(&albums_held(some, known), None);
                 line.set_tooltip_text(Some(&tr(
-                    "The active working drive holds them all. Choose those of the copy on the page of the albums.",
+                    "This drive keeps only the albums you choose. Choose them on the page of the albums.",
                 )));
                 words.append(&line);
             }
@@ -24449,9 +24486,6 @@ impl Ui {
     fn why_no_copy(&self) -> String {
         match self.library_root() {
             None => tr("Select the working drive first: a copy is made of it."),
-            Some(_) if self.albums_page.is_partial() => tr(
-                "The active working drive holds only some of the albums. To choose the albums of each copy, work on the drive that holds them all.",
-            ),
             Some(_) => String::new(),
         }
     }
@@ -27217,6 +27251,10 @@ mod tests {
             "Up to date for the albums the active drive holds"
         );
         assert_eq!(told(some(1), None), "1 album to delete from the copy");
+        assert_eq!(
+            told(some(0), some(1)),
+            "1 album to delete from the active drive"
+        );
     }
 
     #[test]

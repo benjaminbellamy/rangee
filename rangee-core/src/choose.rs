@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
+use crate::backup::Albums;
 use crate::kept_albums::KeptAlbums;
 use crate::leave::{Freed, Left, end_waiting, free_copy, free_once};
 use crate::platform::available_space;
@@ -169,19 +170,58 @@ fn change_choice(
 ) -> Result<()> {
     check_copies(main, copy)?;
     let mut ours = read_copy(main)?;
-    // Else no drive might hold everything.
-    if !ours.chosen.is_whole() {
-        return Err(Error::PartialCopy);
-    }
     let mut theirs = read_copy(copy)?;
     // An album renamed since the last sync goes by its new name.
     follow_moves(&mut ours, &mut theirs, &mut Differences::default());
-    let mut there: BTreeSet<Option<String>> = theirs.names().into_iter().map(Some).collect();
-    if theirs.holds_days() {
-        there.insert(None);
-    }
+    let there = theirs.held();
+    let before = theirs.chosen.clone();
     change(&mut theirs.chosen, &there);
-    theirs.chosen.write(copy)
+    if theirs.chosen != before {
+        theirs.chosen.write(copy)?;
+    }
+    Ok(())
+}
+
+/// Says that an album one of the two drives holds is to be on both, once
+/// they are synced.
+pub fn have_on_both(here: &Path, there: &Path, album: &str) -> Result<()> {
+    let name = Some(album.to_string());
+    for (main, copy) in [(here, there), (there, here)] {
+        change_choice(main, copy, |choice, held| {
+            if !choice.albums.wants(Some(album)) || choice.leaving.contains(&name) {
+                choice.say(Some(album), Some(true), held.contains(&name));
+            }
+        })?;
+    }
+    Ok(())
+}
+
+/// Says that an album is to leave the drive at `here` and to stay on the one
+/// at `there`, once they are synced.
+pub fn have_there_only(here: &Path, there: &Path, album: &str) -> Result<()> {
+    let name = Some(album.to_string());
+    // First: were it to leave both, the other would be the first to lose it.
+    change_choice(here, there, |choice, held| {
+        if choice.leaving.contains(&name) {
+            choice.say(Some(album), Some(true), held.contains(&name));
+        }
+    })?;
+    change_choice(there, here, |choice, held| {
+        choice.say(Some(album), Some(false), held.contains(&name));
+    })
+}
+
+/// Says whether the drive at `root` is to keep all the albums, or only those
+/// it holds now and those chosen from then on. Nothing is deleted from it.
+pub fn keep_all(root: &Path, all: bool) -> Result<()> {
+    let held = read_copy(root)?;
+    let mut choice = held.chosen.clone();
+    if all {
+        choice = KeptAlbums::new(Albums::all(), BTreeSet::new());
+    } else {
+        choice.say_by_default(false, &held.held(), true);
+    }
+    choice.write(root)
 }
 
 /// Syncs the copy at `copy` with the drive at `main` and makes it hold what

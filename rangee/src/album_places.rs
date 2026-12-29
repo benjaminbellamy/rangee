@@ -17,20 +17,15 @@ use crate::albums_away::holder_name;
 use crate::message::{Message, post};
 use crate::window::folder_name;
 
-/// A connected drive that is another copy of the library of the active one.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Reached {
-    pub root: PathBuf,
-    /// Whether it holds all the albums.
-    pub whole: bool,
-}
-
 /// The other drives, as seen from the active one.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Reach {
-    /// Whether the active drive holds all the albums.
+    /// Whether the active drive keeps all the albums.
     pub whole: bool,
-    pub copies: Vec<Reached>,
+    /// The connected drives that are other copies of its library.
+    pub copies: Vec<PathBuf>,
+    /// How many albums of its library are known, on whatever drive.
+    pub albums: usize,
     /// The other drives that hold each album of the active one, by its name
     /// there.
     pub elsewhere: HashMap<String, Vec<Holder>>,
@@ -39,38 +34,25 @@ pub struct Reach {
 impl Reach {
     /// The drive the photos of an album are read again on before they leave
     /// the active one, or why the album cannot leave it alone.
-    fn kept_on(&self) -> Result<PathBuf, String> {
+    fn kept_on(&self, album: &str) -> Result<PathBuf, String> {
         if self.whole {
             return Err(tr(
-                "This drive only: not possible, because this drive holds all the albums.",
+                "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under Local copies.",
             ));
         }
-        let whole = self.copies.iter().find(|copy| copy.whole);
-        whole.map(|copy| copy.root.clone()).ok_or_else(|| {
+        let holders = self.elsewhere.get(album).map(Vec::as_slice);
+        let there = self.reached_among(holders.unwrap_or_default());
+        there.map(|holder| holder.root.clone()).ok_or_else(|| {
             tr(
-                "This drive only: not possible now. First plug in the drive that holds all the albums.",
+                "This drive only: not possible now. First plug in another drive that holds this album.",
             )
         })
     }
 
-    /// The connected drives an album can be copied to, or from. Of two that
-    /// hold only some albums, none could tell what the other is to hold.
-    fn to_copy_with(&self) -> impl Iterator<Item = &PathBuf> {
-        let one_is_whole = |copy: &&Reached| self.whole || copy.whole;
-        self.copies
-            .iter()
-            .filter(one_is_whole)
-            .map(|copy| &copy.root)
-    }
-
-    /// The connected drive an album that is not on the active one can come
-    /// from.
-    fn source_of<'a>(&self, away: &'a AlbumAway) -> Option<&'a Holder> {
-        let reached = |holder: &&Holder| self.to_copy_with().any(|root| *root == holder.root);
-        away.holders
-            .iter()
-            .filter(|holder| holder.connected)
-            .find(reached)
+    /// The first of these that is a connected copy of the library.
+    fn reached_among<'a>(&self, holders: &'a [Holder]) -> Option<&'a Holder> {
+        let mut connected = holders.iter().filter(|holder| holder.connected);
+        connected.find(|holder| self.copies.contains(&holder.root))
     }
 }
 
@@ -107,7 +89,7 @@ pub fn offer_drives(
     album: &str,
 ) {
     menu.remove_all();
-    for (index, root) in reach.to_copy_with().enumerate() {
+    for (index, root) in reach.copies.iter().enumerate() {
         let name = format!("copy-to-{index}");
         let copy = Message::CopyAlbumWith {
             drive: root.clone(),
@@ -149,10 +131,12 @@ pub fn menu_of_away(
     reach: &Reach,
     away: &AlbumAway,
 ) -> gio::Menu {
-    let copy = reach.source_of(away).map(|holder| Message::CopyAlbumWith {
-        drive: holder.root.clone(),
-        album: holder.album.clone(),
-    });
+    let copy = reach
+        .reached_among(&away.holders)
+        .map(|holder| Message::CopyAlbumWith {
+            drive: holder.root.clone(),
+            album: holder.album.clone(),
+        });
     add(actions, sender, "copy-here", copy);
     let holders = unplugged(&away.holders);
     let leaves = holders.len() == away.holders.len();
@@ -229,7 +213,7 @@ pub fn ask_to_delete(
     safety: Option<Safety>,
 ) {
     let name = album.name().unwrap_or_default().to_string();
-    let kept_on = reach.kept_on();
+    let kept_on = reach.kept_on(&name);
     let dialog = adw::AlertDialog::new(
         Some(&format!("{} “{name}”?", tr("Delete the album"))),
         Some(&deleting_told(photos, reach, &kept_on, safety)),
@@ -280,7 +264,7 @@ fn deleting_told(
         Err(why) => why.clone(),
     });
     let copies: Vec<String> = (reach.copies.iter())
-        .map(|copy| format!("“{}”", folder_name(&copy.root)))
+        .map(|root| format!("“{}”", folder_name(root)))
         .collect();
     let mut everywhere = vec![match copies.is_empty() {
         true => tr("Everywhere: the album goes to the trash of this drive."),
@@ -304,15 +288,11 @@ mod tests {
     use rangee_core::disk::DiskKind;
     use rangee_core::library_db::Stars;
 
-    fn reach(whole: bool, copies: &[(&str, bool)]) -> Reach {
-        let copies = copies.iter().map(|(root, whole)| Reached {
-            root: root.into(),
-            whole: *whole,
-        });
+    fn reach(whole: bool, copies: &[&str]) -> Reach {
         Reach {
             whole,
-            copies: copies.collect(),
-            elsewhere: HashMap::new(),
+            copies: copies.iter().map(PathBuf::from).collect(),
+            ..Reach::default()
         }
     }
 
@@ -341,34 +321,28 @@ mod tests {
     }
 
     #[test]
-    fn an_album_leaves_a_drive_alone_only_when_a_connected_one_holds_them_all() {
-        let kept_on = |reach: Reach| reach.kept_on().ok();
-        assert_eq!(kept_on(reach(true, &[("/a", true)])), None);
-        assert_eq!(kept_on(reach(false, &[])), None);
-        assert_eq!(kept_on(reach(false, &[("/a", false)])), None);
-        assert_eq!(
-            kept_on(reach(false, &[("/a", false), ("/b", true)])),
-            Some("/b".into())
-        );
-    }
-
-    #[test]
-    fn an_album_is_copied_only_when_one_of_the_two_drives_holds_them_all() {
-        let copies = [("/a", false), ("/b", true)];
-        let with = |whole| -> Vec<PathBuf> {
-            let reach = reach(whole, &copies);
-            reach.to_copy_with().cloned().collect()
+    fn an_album_leaves_a_drive_alone_only_when_a_connected_copy_holds_it() {
+        let kept_on = |whole, holders: &[(&str, bool)]| {
+            let mut reach = reach(whole, &["/a", "/b"]);
+            let holders = away(holders).holders;
+            reach.elsewhere.insert("Rome".to_string(), holders);
+            reach.kept_on("Rome").ok()
         };
-        assert_eq!(with(true), [PathBuf::from("/a"), "/b".into()]);
-        assert_eq!(with(false), [PathBuf::from("/b")]);
+        assert_eq!(kept_on(false, &[("/b", true)]), Some("/b".into()));
+        assert_eq!(kept_on(false, &[]), None);
+        assert_eq!(kept_on(false, &[("/a", false)]), None);
+        // The drive of another library.
+        assert_eq!(kept_on(false, &[("/other", true)]), None);
+        assert_eq!(kept_on(true, &[("/b", true)]), None);
     }
 
     #[test]
     fn an_album_comes_from_a_connected_copy_of_this_library_only() {
-        let reach = reach(true, &[("/a", false)]);
+        let reach = reach(true, &["/a"]);
         let source = |holders| {
-            let away = away(holders);
-            reach.source_of(&away).map(|holder| holder.root.clone())
+            let holders = away(holders).holders;
+            let source = reach.reached_among(&holders);
+            source.map(|holder| holder.root.clone())
         };
         assert_eq!(source(&[("/other", true), ("/a", true)]), Some("/a".into()));
         assert_eq!(source(&[("/a", false)]), None);
@@ -391,7 +365,7 @@ mod tests {
                 elsewhere: false,
             };
             let reach = reach(true, &[]);
-            deleting_told(3, &reach, &reach.kept_on(), Some(safety))
+            deleting_told(3, &reach, &reach.kept_on("Rome"), Some(safety))
         };
         assert!(told(1).contains("on this disk only"));
         assert!(!told(2).contains("on this disk only"));

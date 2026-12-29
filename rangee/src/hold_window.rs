@@ -53,7 +53,7 @@ fn new_copy_told(needed: u64, free: u64) -> String {
         tr("Free on its disk:"),
         format_size(free),
         tr(
-            "“Copy everything” copies all the albums now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync.",
+            "“Copy everything” copies all the albums of this drive now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync.",
         ),
     );
     if needed > free {
@@ -177,8 +177,8 @@ fn deletion_dialog(heading: &str, body: &str) -> adw::AlertDialog {
     dialog
 }
 
-/// What could not leave the copy, a line for each album or photo.
-pub fn stays_told(left: &[Left]) -> Vec<String> {
+/// What could not leave a drive, a line for each album or photo.
+pub fn stays_told<'a>(left: impl IntoIterator<Item = &'a Left>) -> Vec<String> {
     let mut lines = Vec::new();
     for album in left {
         let name = album.album.clone().unwrap_or_else(|| tr("Filed by day"));
@@ -186,32 +186,31 @@ pub fn stays_told(left: &[Left]) -> Vec<String> {
             Some(AlbumStays::InTrash(files)) => lines.push(format!(
                 "{name}: {}",
                 ngettext(
-                    "{} file is in its trash on the copy. Empty it, then sync again.",
-                    "{} files are in its trash on the copy. Empty it, then sync again.",
+                    "{} file is in its trash on this drive. Empty it, then sync again.",
+                    "{} files are in its trash on this drive. Empty it, then sync again.",
                     *files as u32,
                 )
                 .replace("{}", &files.to_string())
             )),
             Some(AlbumStays::OtherFiles(files)) => lines.push(format!(
                 "{name}: {} {}",
-                tr("the active working drive does not have these files, or not the same:"),
+                tr("the other drive does not have these files, or not the same:"),
                 files.join(", ")
+            )),
+            Some(AlbumStays::OnlyHere) => lines.push(format!(
+                "{name}: {}",
+                tr("the other drive does not hold this album. It leaves once synced with a drive that does.")
             )),
             None => {}
         }
         for (folder, stem, why) in &album.kept {
             let why = match why {
-                PhotoStays::Missing => tr("missing on the active working drive"),
-                PhotoStays::Differs => tr("damaged or different on the active working drive"),
+                PhotoStays::Missing => tr("missing on the other drive"),
+                PhotoStays::Differs => tr("damaged or different on the other drive"),
                 PhotoStays::Unreadable(error) => {
-                    format!(
-                        "{} ({error})",
-                        tr("cannot be read on the active working drive")
-                    )
+                    format!("{} ({error})", tr("cannot be read on the other drive"))
                 }
-                PhotoStays::SaidHereOnly => {
-                    tr("what is said of it did not reach the active working drive")
-                }
+                PhotoStays::SaidHereOnly => tr("what is said of it did not reach the other drive"),
             };
             lines.push(format!("{folder}/{stem}: {why}"));
         }
@@ -246,8 +245,8 @@ mod tests {
         assert_eq!(
             stays_told(&left),
             [
-                "2026/T/A: missing on the active working drive",
-                "Home: 2 files are in its trash on the copy. Empty it, then sync again.",
+                "2026/T/A: missing on the other drive",
+                "Home: 2 files are in its trash on this drive. Empty it, then sync again.",
             ]
         );
         assert!(stays_told(&[Left::default()]).is_empty());

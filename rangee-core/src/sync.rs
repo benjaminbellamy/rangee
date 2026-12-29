@@ -175,6 +175,12 @@ impl Copy {
             .collect()
     }
 
+    /// The albums it has something of, `None` being the photos filed by day.
+    pub(crate) fn held(&self) -> BTreeSet<Option<String>> {
+        let days = self.holds_days().then_some(None);
+        self.names().into_iter().map(Some).chain(days).collect()
+    }
+
     /// The files of each group of folders, by the group `group` gives a
     /// folder of an album.
     fn placed<K: Ord>(&self, group: impl Fn(&str) -> Option<K>) -> BTreeMap<K, Placed> {
@@ -540,7 +546,9 @@ pub fn bring_across(
     }
     let mut brought = Brought::default();
     for (place, files) in by_folder {
-        if brought.stopped {
+        // Before its folder is made: an empty one would pass for an album.
+        if brought.stopped || cancel.load(Ordering::Relaxed) {
+            brought.stopped = true;
             break;
         }
         let records: BTreeMap<String, FileRecord> = FolderDb::open_read_only(&from.join(place))?

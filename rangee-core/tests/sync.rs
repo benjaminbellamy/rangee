@@ -13,7 +13,8 @@ use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::backup::Albums;
 use rangee_core::choose::{
-    HoldsSome, albums_to_hold, hold_only, say_by_default, say_of_album, sync_as_chosen,
+    HoldsSome, albums_to_hold, have_on_both, have_there_only, hold_only, keep_all, say_by_default,
+    say_of_album, sync_as_chosen,
 };
 use rangee_core::describe::Described;
 use rangee_core::folder_db::FolderDb;
@@ -21,7 +22,7 @@ use rangee_core::folder_db::Said;
 use rangee_core::identity::Identity;
 use rangee_core::import::import_sorted;
 use rangee_core::kept_albums::KeptAlbums;
-use rangee_core::leave::{AlbumStays, Freed, PhotoStays, free_copy, main_and_copy};
+use rangee_core::leave::{AlbumStays, Freed, PhotoStays, free_copy};
 use rangee_core::library_db::{AlbumTarget, Library};
 use rangee_core::scan::scan_card;
 use rangee_core::sync::{
@@ -1257,16 +1258,10 @@ fn an_album_leaves_a_copy_that_is_the_active_drive() {
     let seen = compare(&copy, &main).unwrap();
     assert!(!seen.is_empty());
 
-    let (whole, some) = main_and_copy(&copy, &main).unwrap();
-    assert_eq!((whole, some), (main.as_path(), copy.as_path()));
-    free_now(whole, some);
+    sync_chosen(&copy, &main);
 
     assert_eq!(albums_of(&copy), []);
     assert_eq!(albums_of(&main), [(TOUR.to_string(), 2)]);
-    // Two whole copies stay as they are given.
-    fs::remove_file(copy.join(".rangee/ALBUMS")).unwrap();
-    let given = main_and_copy(&copy, &main).unwrap();
-    assert_eq!(given, (copy.as_path(), main.as_path()));
 }
 
 #[test]
@@ -1725,15 +1720,16 @@ fn an_album_renamed_since_the_last_sync_leaves_by_its_new_name() {
 }
 
 #[test]
-fn nothing_is_left_out_of_a_copy_from_a_drive_that_lacks_albums() {
+fn the_albums_of_a_drive_are_chosen_from_one_that_lacks_some() {
     let dir = tempfile::tempdir().unwrap();
-    let (main, copy) = a_copy_of_one_album(dir.path());
-    let before = snapshot(&main);
+    let (here, there) = two_drives_of_some_albums(dir.path());
 
-    let refused = say_of_album(&copy, &main, Some("Home"), Some(false));
+    say_of_album(&here, &there, Some("Tour"), Some(false)).unwrap();
+    say_of_album(&here, &there, Some("Home"), Some(true)).unwrap();
+    sync_chosen(&here, &there);
 
-    assert!(matches!(refused, Err(rangee_core::Error::PartialCopy)));
-    assert_eq!(snapshot(&main), before);
+    assert_eq!(albums_of(&here), [one(TOUR, 2), one(HOME, 1)]);
+    assert_eq!(albums_of(&there), [one(HOME, 1), one(LATER, 1)]);
 }
 
 #[test]
@@ -1876,9 +1872,7 @@ fn an_album_that_is_to_leave_both_drives_stays_on_one() {
     let freed = sync_chosen(&here, &there);
     assert_eq!(freed.left.len(), 1);
     assert_eq!((&freed.left[0].drive, freed.left[0].photos), (&here, 0));
-    let missing = |(_, _, why): &(String, String, PhotoStays)| *why == PhotoStays::Missing;
-    assert_eq!(freed.left[0].kept.len(), 2);
-    assert!(freed.left[0].kept.iter().all(missing));
+    assert_eq!(freed.left[0].stays, Some(AlbumStays::OnlyHere));
 }
 
 #[test]
@@ -1999,4 +1993,84 @@ fn an_exchange_that_is_stopped_loses_nothing_and_is_finished_by_the_next_sync() 
     sync_chosen(&here, &there);
     assert_eq!(albums_of(&here), [one(TOUR, 2), one(LATER, 1)]);
     assert_eq!(albums_of(&there), [one(TOUR, 2), one(HOME, 1)]);
+}
+
+#[test]
+fn an_album_of_either_drive_is_had_on_both() {
+    for album in ["Home", "Later"] {
+        let dir = tempfile::tempdir().unwrap();
+        let (here, there) = two_drives_of_some_albums(dir.path());
+        let place = if album == "Home" { HOME } else { LATER };
+
+        have_on_both(&here, &there, album).unwrap();
+        sync_chosen(&here, &there);
+
+        for root in [&here, &there] {
+            assert!(albums_of(root).contains(&one(place, 1)), "{album}");
+        }
+        // The other one stays where it was.
+        assert_eq!(albums_of(&here).len() + albums_of(&there).len(), 5);
+    }
+}
+
+#[test]
+fn a_drive_that_keeps_all_is_told_nothing_when_an_album_is_to_be_on_both() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+    have_on_both(&here, &there, "Tour").unwrap();
+    for root in [&here, &there] {
+        assert!(!root.join(".rangee/ALBUMS").exists());
+    }
+}
+
+#[test]
+fn an_album_deleted_here_only_stays_there_even_when_it_was_to_leave_both() {
+    for was_leaving in [true, false] {
+        let dir = tempfile::tempdir().unwrap();
+        let (here, there) = two_drives_of_some_albums(dir.path());
+        if was_leaving {
+            choose(&there, &["Later"], &["Tour"], false);
+        }
+
+        have_there_only(&here, &there, "Tour").unwrap();
+        sync_chosen(&here, &there);
+
+        assert_eq!(albums_of(&here), [one(HOME, 1)]);
+        assert_eq!(albums_of(&there), [one(TOUR, 2), one(LATER, 1)]);
+    }
+}
+
+#[test]
+fn a_drive_that_no_longer_keeps_all_the_albums_keeps_those_it_holds() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_copies(dir.path());
+
+    keep_all(&here, false).unwrap();
+    take_in(&there, "L.JPG", OCTOBER, &target(2026, 10, "Later"));
+    sync_chosen(&here, &there);
+    assert_eq!(albums_of(&here), [one(TOUR, 2)]);
+    assert!(!KeptAlbums::read(&here).unwrap().is_whole());
+
+    say_of_album(&there, &here, Some("Tour"), Some(false)).unwrap();
+    keep_all(&here, true).unwrap();
+    sync_chosen(&here, &there);
+    assert!(KeptAlbums::read(&here).unwrap().is_whole());
+    assert_eq!(albums_of(&here), [one(TOUR, 2), one(LATER, 1)]);
+}
+
+#[test]
+fn an_album_about_to_leave_a_drive_and_then_deleted_goes_to_the_trash_of_the_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let (here, there) = two_drives_of_some_albums(dir.path());
+    choose(&here, &["Home"], &["Tour"], false);
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    Library::open_or_create(&here)
+        .unwrap()
+        .trash_album("Tour", &rangee_core::now_utc())
+        .unwrap();
+
+    sync_chosen(&here, &there);
+
+    assert_eq!(albums_of(&there), [one(TOUR, 0), one(LATER, 1)]);
+    assert_eq!(photos_in_trash(&there), 2);
 }

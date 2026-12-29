@@ -90,9 +90,8 @@ pub type Safeties = Rc<RefCell<HashMap<String, Safety>>>;
 pub struct Summed {
     pub albums: Vec<AlbumRow>,
     pub copies: Vec<LocalCopy>,
-    /// Whether the active drive leaves some albums out: those of its copies
-    /// are then not to be chosen from here.
-    pub partial: bool,
+    /// Whether the active drive keeps all the albums.
+    pub whole: bool,
 }
 
 /// Where an album can go besides the active drive.
@@ -447,8 +446,6 @@ pub struct AlbumsPage {
     storages: Rc<RefCell<Vec<Storage>>>,
     underway: Rc<Underway>,
     copies: Rc<Copies>,
-    /// Told when the albums of the copies cannot be chosen from here.
-    partial: gtk::Label,
     /// The column of each copy and storage, with what its title says.
     keepers: RefCell<Vec<(Keeper, String, gtk::ColumnViewColumn)>>,
 }
@@ -470,13 +467,6 @@ impl AlbumsPage {
         note.set_xalign(0.0);
         note.set_wrap(true);
         note.add_css_class("dim-label");
-
-        let partial = gtk::Label::new(Some(&tr(
-            "The active working drive holds only some of the albums. To choose the albums of each copy, work on the drive that holds them all.",
-        )));
-        partial.set_xalign(0.0);
-        partial.set_wrap(true);
-        partial.set_visible(false);
 
         let rows = gio::ListStore::new::<glib::BoxedAnyObject>();
         let view = gtk::ColumnView::new(None::<gtk::NoSelection>);
@@ -569,7 +559,6 @@ impl AlbumsPage {
             post(&to, Message::ShowAlbumsAway(show.is_active()));
         });
         root.append(&show_away);
-        root.append(&partial);
         root.append(&scroller);
         AlbumsPage {
             root,
@@ -581,7 +570,6 @@ impl AlbumsPage {
             storages,
             underway,
             copies,
-            partial,
             keepers: RefCell::default(),
         }
     }
@@ -661,8 +649,7 @@ impl AlbumsPage {
         column
     }
 
-    pub fn show(&self, albums: Vec<AlbumRow>, partial: bool) {
-        self.partial.set_visible(partial);
+    pub fn show(&self, albums: Vec<AlbumRow>) {
         self.show_keepers();
         let albums: Vec<glib::BoxedAnyObject> =
             albums.into_iter().map(glib::BoxedAnyObject::new).collect();
@@ -776,10 +763,6 @@ impl AlbumsPage {
             .find(|row| row.sum.name.as_deref() == Some(album));
         let photos = row.map_or(0, |row| row.sum.photos);
         copy_lines(copy, &self.copies, Some(album), photos)
-    }
-
-    pub fn is_partial(&self) -> bool {
-        self.partial.get_visible()
     }
 
     /// Shows the copies again, once what is known of them changed.

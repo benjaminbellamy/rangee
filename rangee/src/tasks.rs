@@ -18,14 +18,17 @@ use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib::{self, format_size};
 use rangee_core::album_memory::{
-    self, DriveAlbums, Gathered, Holder, albums_away, files_to_show, pictures_among,
+    self, AlbumAway, DriveAlbums, Gathered, Holder, albums_away, files_to_show, pictures_among,
 };
 use rangee_core::asked::{self, Meaning};
 use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
 use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
-use rangee_core::choose::{ToHold, albums_to_hold, say_by_default, say_of_album, sync_as_chosen};
+use rangee_core::choose::{
+    ToHold, albums_to_hold, have_on_both, have_there_only, keep_all, say_by_default, say_of_album,
+    sync_as_chosen,
+};
 use rangee_core::commons::{self, Commons, Site};
 use rangee_core::commons_fields::{Filler, erase_fields};
 use rangee_core::describe::{
@@ -45,7 +48,6 @@ use rangee_core::import::{
 };
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
-use rangee_core::leave::main_and_copy;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library, PhotoRow};
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
@@ -66,7 +68,7 @@ use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 use rangee_core::xmp::Annotations;
 
-use crate::album_places::{Reach, Reached};
+use crate::album_places::Reach;
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
 use crate::kept;
@@ -75,6 +77,7 @@ use crate::message::{Compared, Message, PostTexts, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
 use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::{Storage, WhyUnfinished};
+use crate::window::folder_name;
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
     post(sender, Message::Log(summary.clone()));
@@ -216,16 +219,6 @@ pub fn spawn_albums_to_hold(sender: Sender<Message>, here: PathBuf, there: PathB
             if inside.next().is_some() {
                 return Err(rangee_core::Error::NotEmpty(there.clone()).to_string());
             }
-            // It would pass for all there is.
-            match KeptAlbums::read(&here) {
-                Ok(choice) if choice.is_whole() => {}
-                Ok(_) => {
-                    return Err(tr(
-                        "The active working drive holds only some albums: work on the one that holds them all first.",
-                    ));
-                }
-                Err(error) => return Err(error.to_string()),
-            }
             albums_to_hold(&here, &there).map_err(|error| error.to_string())
         };
         let result = look();
@@ -268,42 +261,41 @@ fn sync_copies(
     cancel: &AtomicBool,
 ) {
     use rangee_core::sync::{SyncEvent, compare};
-    // An album leaves the copy that holds only some, also when that one
-    // is the active drive.
-    let (here, there) = match main_and_copy(&here, &there) {
-        Ok((main, copy)) => (main.to_path_buf(), copy.to_path_buf()),
-        Err(error) => {
-            let summary = format!("{}: {error}", tr("Sync not started"));
-            return finish(sender, task, summary, true);
-        }
-    };
     // Each file is written, then read back: twice its size in all. One
     // that leaves is read once.
     let work = compare(&here, &there).and_then(|differences| {
         let to_here: u64 = differences.to_here.iter().map(|file| file.size).sum();
         let to_hold = albums_to_hold(&here, &there)?;
-        // What leaves makes room for what comes.
-        let (mut to_copy, mut to_free) = (0, 0);
-        for album in &to_hold.albums {
-            if album.held {
-                to_copy += album.to_copy;
-            } else {
-                to_free += album.there;
-            }
-        }
-
-        let work = 2 * (to_here + to_copy) + to_free;
-        Ok((work, to_copy.saturating_sub(to_free), to_hold))
+        let held_here = albums_to_hold(&there, &here)?;
+        // What leaves a drive makes room there for what comes.
+        let leaving = |held: &ToHold| -> u64 {
+            let left = held.albums.iter().filter(|album| !album.held);
+            left.map(|album| album.there).sum()
+        };
+        let to_come = to_hold.albums.iter().filter(|album| album.held);
+        let to_there: u64 = to_come.map(|album| album.to_copy).sum();
+        let sides = [
+            (&here, to_here, leaving(&held_here), held_here.free),
+            (&there, to_there, leaving(&to_hold), to_hold.free),
+        ];
+        let work: u64 = (sides.iter())
+            .map(|(_, comes, leaves, _)| 2 * comes + leaves)
+            .sum();
+        let too_small = sides.into_iter().find_map(|(root, comes, leaves, free)| {
+            let needed = comes.saturating_sub(leaves);
+            (needed > free).then(|| (folder_name(root), needed, free))
+        });
+        Ok((work, too_small, to_hold))
     });
     let total = match work {
-        Ok((_, needed, to_hold)) if needed > to_hold.free => {
+        Ok((_, Some((drive, needed, free)), _)) => {
             let summary = format!(
-                "{}: {} {}, {} {}. {}",
+                "{}: “{drive}”: {} {}, {} {}. {}",
                 tr("Sync not started"),
                 tr("To copy:"),
                 format_size(needed),
                 tr("Free on its disk:"),
-                format_size(to_hold.free),
+                format_size(free),
                 tr(
                     "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
                 ),
@@ -360,18 +352,26 @@ fn sync_copies(
     let mut unfinished = Some(WhyUnfinished::Failed);
     let (summary, failed) = match result {
         Ok(freed) => {
-            let stays = stays_told(&freed.left);
-            for line in &stays {
-                post(
-                    sender,
-                    Message::Log(format!("{} {line}", tr("Stays on the copy:"))),
-                );
-            }
-            let photos: usize = freed.left.iter().map(|left| left.photos).sum();
-            let still = !stays.is_empty();
-            if still {
-                let copy = there.clone();
-                post(sender, Message::StaysOnCopy { copy, stays });
+            let mut still = false;
+            let mut deleted = Vec::new();
+            for drive in [&there, &here] {
+                let left = || freed.left.iter().filter(|left| left.drive == **drive);
+                let name = folder_name(drive);
+                let stays = stays_told(left());
+                for line in &stays {
+                    let told = tr("Stays on “{}”:").replace("{}", &name);
+                    post(sender, Message::Log(format!("{told} {line}")));
+                }
+                if !stays.is_empty() {
+                    still = true;
+                    let drive = drive.clone();
+                    post(sender, Message::StaysOnDrive { drive, stays });
+                }
+                let photos: usize = left().map(|left| left.photos).sum();
+                if photos > 0 {
+                    let told = tr("photos deleted from “{}”").replace("{}", &name);
+                    deleted.push(format!("{photos} {told}"));
+                }
             }
             let synced = freed.synced;
             let failed = synced.to_here.failed.len() + synced.to_there.failed.len();
@@ -400,8 +400,8 @@ fn sync_copies(
                 failed,
                 tr("files not brought (see the Log)"),
             );
-            if photos > 0 {
-                summary = format!("{summary}, {photos} {}", tr("photos deleted from the copy"));
+            for told in deleted {
+                summary = format!("{summary}, {told}");
             }
             (summary, failed > 0 || still)
         }
@@ -2372,13 +2372,10 @@ pub fn spawn_album_sums(
                 let photos: HashSet<u64> = photos.iter().map(|photo| photo.id).collect();
                 held.push((storage.id, photos));
             }
-            let partial = !KeptAlbums::read(&root)
+            let whole = KeptAlbums::read(&root)
                 .map_err(|error| error.to_string())?
                 .is_whole();
-            let copies = match partial {
-                true => Vec::new(),
-                false => copies_among(&root, others)?,
-            };
+            let copies = copies_among(&root, others)?;
             let albums = sums
                 .into_iter()
                 .map(|sum| {
@@ -2399,7 +2396,7 @@ pub fn spawn_album_sums(
             Ok(Summed {
                 albums,
                 copies,
-                partial,
+                whole,
             })
         };
         let albums = albums();
@@ -2548,8 +2545,8 @@ pub fn spawn_say_to_copy(sender: Sender<Message>, main: PathBuf, copy: PathBuf, 
     });
 }
 
-/// Says that an album is to be on both drives, or to leave the one that holds
-/// only some of them, then has them synced.
+/// Says that an album is to be on both drives, or on the one at `there` only,
+/// then has them synced.
 pub fn spawn_say_then_sync(
     sender: Sender<Message>,
     here: PathBuf,
@@ -2560,13 +2557,29 @@ pub fn spawn_say_then_sync(
     thread::spawn(move || {
         let said = {
             let _one = COPIES_CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
-            main_and_copy(&here, &there)
-                .and_then(|(main, copy)| say_of_album(main, copy, Some(&album), Some(held)))
+            match held {
+                true => have_on_both(&here, &there, &album),
+                false => have_there_only(&here, &there, &album),
+            }
         };
         match said {
             Ok(()) => post(&sender, Message::SyncCopy(there)),
             Err(error) => post(&sender, Message::NotDone(error.to_string())),
         }
+    });
+}
+
+/// Says whether the active drive, at `root`, is to keep all the albums.
+pub fn spawn_keep_all(sender: Sender<Message>, root: PathBuf, all: bool) {
+    thread::spawn(move || {
+        let said = {
+            let _one = COPIES_CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
+            keep_all(&root, all)
+        };
+        if let Err(error) = said {
+            post(&sender, Message::NotDone(error.to_string()));
+        }
+        post(&sender, Message::KeepsAllSaid);
     });
 }
 
@@ -3898,17 +3911,17 @@ pub fn spawn_albums_away(
             }
         }
         let mut reach = Reach::default();
+        let mut same_library = HashSet::new();
         if let Some((root, (identity, _))) = root.as_deref().zip(active.as_ref()) {
             reach.whole = holds_all(root);
+            let related = others
+                .iter()
+                .filter(|drive| drive.library == identity.library);
+            same_library.extend(related.map(|drive| drive.copy.clone()));
             let copies = others.iter().filter(|drive| {
                 drive.library == identity.library && connected.contains(&drive.copy)
             });
-            reach.copies = copies
-                .map(|drive| Reached {
-                    root: drive.root.clone(),
-                    whole: holds_all(&drive.root),
-                })
-                .collect();
+            reach.copies = copies.map(|drive| drive.root.clone()).collect();
         }
         let known = album_memory::Known {
             drives: held.iter().map(Held::drive).collect(),
@@ -3922,6 +3935,13 @@ pub fn spawn_albums_away(
             .as_ref()
             .map(|(identity, albums)| (identity.library.as_str(), albums.as_slice()));
         let Gathered { away, elsewhere } = albums_away(active, others, &known);
+        let of_library = |album: &&AlbumAway| {
+            let mut holders = album.holders.iter();
+            holders.any(|holder| same_library.contains(&holder.copy))
+        };
+        let named = active.iter().flat_map(|(_, albums)| *albums);
+        reach.albums =
+            named.filter(|sum| sum.name.is_some()).count() + away.iter().filter(of_library).count();
         reach.elsewhere = elsewhere;
         post(
             &sender,

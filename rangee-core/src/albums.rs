@@ -12,6 +12,7 @@ use chrono::{Datelike, NaiveDate};
 use crate::folder_db::{self, FileRecord, FolderDb, RANGEE_DIR, TAKEN_AT_FORMAT};
 use crate::gone::{self, GoneFile};
 use crate::import::{refuse_case_collision, sort_into_folders};
+use crate::kept_albums::KeptAlbums;
 use crate::library_db::{AlbumTarget, Discrepancy, DiscrepancyKind, Library};
 use crate::names::{file_part, is_export_of, validate_album_name};
 use crate::thumbs::ThumbStore;
@@ -626,6 +627,13 @@ impl Library {
         gone::add(self.root(), &gone)?;
         for folder in &folders {
             self.forget_album(&folder.relative_path())?;
+        }
+        // Had it been about to leave this drive only, the others would take
+        // it for one this drive does not hold, and keep it.
+        let mut choice = KeptAlbums::read(self.root())?;
+        if choice.leaving.contains(&Some(name.to_string())) {
+            choice.say(Some(name), Some(true), false);
+            choice.write(self.root())?;
         }
         Ok(to)
     }

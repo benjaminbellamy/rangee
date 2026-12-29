@@ -53,10 +53,10 @@ msgstr ""
 msgid "Sort the dates"
 msgstr ""
 
-msgid "This drive only: not possible, because this drive holds all the albums."
+msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under Local copies."
 msgstr ""
 
-msgid "This drive only: not possible now. First plug in the drive that holds all the albums."
+msgid "This drive only: not possible now. First plug in another drive that holds this album."
 msgstr ""
 
 msgid "No other copy of this library is connected"
@@ -204,9 +204,6 @@ msgid "Albums"
 msgstr ""
 
 msgid "Click an album to open it. An album is copied, or backed up, whole or not at all: never only some of its photos."
-msgstr ""
-
-msgid "The active working drive holds only some of the albums. To choose the albums of each copy, work on the drive that holds them all."
 msgstr ""
 
 msgid "Album"
@@ -848,6 +845,9 @@ msgstr ""
 msgid "Sync every ticked copy that is connected, one after the other"
 msgstr ""
 
+msgid "On: every sync brings here the albums this drive lacks. Off: this drive keeps those it holds now, and those you choose"
+msgstr ""
+
 msgid "Whether an album is on this copy when nothing else is said of it"
 msgstr ""
 
@@ -1283,7 +1283,7 @@ msgstr ""
 msgid "All the albums:"
 msgstr ""
 
-msgid "“Copy everything” copies all the albums now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync."
+msgid "“Copy everything” copies all the albums of this drive now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync."
 msgstr ""
 
 msgid "There is not enough room for all of them."
@@ -1310,19 +1310,22 @@ msgstr ""
 msgid "Each photo is first read on the active working drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
 msgstr ""
 
-msgid "the active working drive does not have these files, or not the same:"
+msgid "the other drive does not have these files, or not the same:"
 msgstr ""
 
-msgid "missing on the active working drive"
+msgid "the other drive does not hold this album. It leaves once synced with a drive that does."
 msgstr ""
 
-msgid "damaged or different on the active working drive"
+msgid "missing on the other drive"
 msgstr ""
 
-msgid "cannot be read on the active working drive"
+msgid "damaged or different on the other drive"
 msgstr ""
 
-msgid "what is said of it did not reach the active working drive"
+msgid "cannot be read on the other drive"
+msgstr ""
+
+msgid "what is said of it did not reach the other drive"
 msgstr ""
 
 msgid "New album “{}”"
@@ -2387,9 +2390,6 @@ msgstr ""
 msgid "Could not update the master database"
 msgstr ""
 
-msgid "The active working drive holds only some albums: work on the one that holds them all first."
-msgstr ""
-
 msgid "Sync not started"
 msgstr ""
 
@@ -2399,7 +2399,10 @@ msgstr ""
 msgid "NOT brought to the other copy:"
 msgstr ""
 
-msgid "Stays on the copy:"
+msgid "Stays on “{}”:"
+msgstr ""
+
+msgid "photos deleted from “{}”"
 msgstr ""
 
 msgid "Sync stopped"
@@ -2421,9 +2424,6 @@ msgid "folders updated"
 msgstr ""
 
 msgid "files not brought (see the Log)"
-msgstr ""
-
-msgid "photos deleted from the copy"
 msgstr ""
 
 msgid "Sync failed"
@@ -4058,6 +4058,12 @@ msgstr ""
 msgid "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync."
 msgstr ""
 
+msgid "The active working drive"
+msgstr ""
+
+msgid "Keep all the albums on this drive"
+msgstr ""
+
 msgid "Your copies"
 msgstr ""
 
@@ -4748,7 +4754,7 @@ msgstr ""
 msgid "The others are in the Log."
 msgstr ""
 
-msgid "Not everything could leave the copy “{}”"
+msgid "Not everything could leave “{}”"
 msgstr ""
 
 msgid "marked as in use by another computer; its photos are not brought"
@@ -5255,10 +5261,10 @@ msgstr ""
 msgid "Holds only some albums"
 msgstr ""
 
-msgid "Another copy holds them all. What you import here goes there at the next sync."
+msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Local copies."
 msgstr ""
 
-msgid "The active working drive holds them all. Choose those of the copy on the page of the albums."
+msgid "This drive keeps only the albums you choose. Choose them on the page of the albums."
 msgstr ""
 
 msgid "Comparing with the active working drive…"
@@ -5671,8 +5677,8 @@ msgid_plural "The next sync deletes its {} photos, not before: until then you ca
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{} file is in its trash on the copy. Empty it, then sync again."
-msgid_plural "{} files are in its trash on the copy. Empty it, then sync again."
+msgid "{} file is in its trash on this drive. Empty it, then sync again."
+msgid_plural "{} files are in its trash on this drive. Empty it, then sync again."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -5858,6 +5864,11 @@ msgstr[1] ""
 
 msgid "album to delete from the copy"
 msgid_plural "albums to delete from the copy"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "album to delete from the active drive"
+msgid_plural "albums to delete from the active drive"
 msgstr[0] ""
 msgstr[1] ""
 

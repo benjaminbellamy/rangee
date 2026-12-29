@@ -2,7 +2,7 @@
 //! other disks: what each was last seen to hold, and how each album stands
 //! there.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -347,6 +347,8 @@ impl LocalCopy {
 #[derive(Default)]
 pub struct Copies {
     pub list: RefCell<Vec<LocalCopy>>,
+    /// Whether the active drive keeps all the albums.
+    pub whole: Cell<bool>,
     /// Those being synced.
     pub running: RefCell<BTreeSet<PathBuf>>,
     /// Those whose photos are being read again.

@@ -1099,7 +1099,7 @@ pub enum Message {
         album: String,
     },
     /// The user agreed: the album leaves the active drive only, once each
-    /// photo was read again on `drive`, which holds all the albums.
+    /// photo was read again on `drive`, which holds it too.
     DeleteAlbumHere {
         drive: PathBuf,
         album: String,
@@ -1253,11 +1253,15 @@ pub enum Message {
     },
     /// The settings of the copies are to be shown as they are.
     CopiesAsBefore,
+    /// Whether the active drive is to keep all the albums.
+    KeepAll(bool),
+    /// That was written on it, or could not be.
+    KeepsAllSaid,
     /// Syncs every copy that is ticked and connected, one after the other.
     SyncCopies,
-    /// Tells what was to leave a copy and stays there, with why.
-    StaysOnCopy {
-        copy: PathBuf,
+    /// Tells what was to leave a drive and stays there, with why.
+    StaysOnDrive {
+        drive: PathBuf,
         stays: Vec<String>,
     },
     /// Syncs the active working drive with another copy of its library.

@@ -77,6 +77,14 @@ pub enum Place {
 }
 
 impl Place {
+    /// Whether it shows photos by when they were taken.
+    pub fn is_of_dates(&self) -> bool {
+        matches!(
+            self,
+            Place::Timeline | Place::TakenInYear(_) | Place::TakenIn(..) | Place::TakenOn(_)
+        )
+    }
+
     /// What an album is remembered by between two launches: its path on the
     /// drive, with a stroke at its end when it is shown with all the folders
     /// under it. `None` for what is not an album.

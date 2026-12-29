@@ -181,6 +181,13 @@ fn day_of(photo: &PhotoRow) -> &str {
     photo.taken_at.get(..10).unwrap_or(&photo.taken_at)
 }
 
+/// The date and the hour in words, apart.
+fn date_and_hour(at: chrono::NaiveDateTime) -> (String, String) {
+    let said = bell::when_said(at);
+    let (date, hour) = said.rsplit_once(", ").unwrap_or((&said, ""));
+    (date.to_string(), hour.to_string())
+}
+
 /// When a photo was taken.
 fn time_of(photo: &PhotoRow) -> Option<chrono::NaiveDateTime> {
     photo.taken_at.parse().ok()
@@ -11735,7 +11742,7 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.fill_sidebar();
-                if *self.state.borrow().history.current() == Place::Timeline {
+                if self.on_dates() {
                     self.show_current();
                 }
             }
@@ -18826,29 +18833,32 @@ impl Ui {
                 // Filled with the left panel, that shows the same keywords.
                 Place::Keywords => "keywords",
                 Place::TakenInYear(year) => {
-                    let photos = {
+                    let mut photos = {
                         let state = self.state.borrow();
                         let library = state.library.as_ref().expect("checked above");
                         self.checked(library.photos_in_year(*year))
                     };
+                    self.order_by_date(&mut photos);
                     self.fill_photos(&format!("{year:04}"), photos);
                     "photos"
                 }
                 Place::TakenOn(day) => {
-                    let photos = {
+                    let mut photos = {
                         let state = self.state.borrow();
                         let library = state.library.as_ref().expect("checked above");
                         self.checked(library.photos_on_day(*day))
                     };
+                    self.order_by_date(&mut photos);
                     self.fill_photos(&day.format("%Y-%m-%d").to_string(), photos);
                     "photos"
                 }
                 Place::TakenIn(year, month) => {
-                    let photos = {
+                    let mut photos = {
                         let state = self.state.borrow();
                         let library = state.library.as_ref().expect("checked above");
                         self.checked(library.photos_in_month(*year, *month))
                     };
+                    self.order_by_date(&mut photos);
                     self.fill_photos(&month_label(*year, *month), photos);
                     "photos"
                 }
@@ -20798,6 +20808,13 @@ impl Ui {
             .collect();
     }
 
+    /// Puts photos, given the oldest first, in the order chosen for the dates.
+    fn order_by_date(&self, photos: &mut [PhotoRow]) {
+        if self.settings.dates_latest_first() {
+            photos.reverse();
+        }
+    }
+
     fn fill_listed(&self, title: &str, mut photos: Vec<ListedPhoto>) {
         let by_day = photos.iter().any(|listed| listed.day.is_some());
         let all = photos.len();
@@ -20847,9 +20864,11 @@ impl Ui {
         if by_day {
             tell_days(&mut photos);
         }
-        let end = |listed: Option<&ListedPhoto>| listed.and_then(|one| time_of(&one.photo));
-        let ends = end(photos.first()).zip(end(photos.last()));
-        self.ruler.span(ends.filter(|_| by_day));
+        let ends = (photos.first().zip(photos.last())).and_then(|(first, last)| {
+            let ends = (time_of(&first.photo)?, time_of(&last.photo)?);
+            self.on_dates().then_some(ends)
+        });
+        self.ruler.span(ends, date_and_hour);
         self.gone_to.set(None);
         let albums: HashSet<&str> = photos
             .iter()
@@ -21268,13 +21287,17 @@ impl Ui {
         self.show_day();
     }
 
-    /// On the timeline, tells beside the title the day of the photos the
-    /// grid is scrolled to, and marks it on the ruler.
+    /// Whether the page shows photos by date, beside the ruler.
+    fn on_dates(&self) -> bool {
+        self.state.borrow().history.current().is_of_dates()
+    }
+
+    /// On the pages of the dates, marks on the ruler the day of the photos
+    /// the grid is scrolled to; the timeline tells it beside the title too.
     fn show_day(&self) {
-        let state = self.state.borrow();
-        let on_timeline = *state.history.current() == Place::Timeline;
+        let on_timeline = *self.state.borrow().history.current() == Place::Timeline;
         self.day_shown.set_visible(on_timeline);
-        if !on_timeline {
+        if !self.on_dates() {
             return;
         }
         let scroll = self.grid_scroller.vadjustment();
@@ -21298,9 +21321,7 @@ impl Ui {
             .map(|row| row.borrow::<ListedPhoto>().photo.clone());
         self.day_shown.set_text(day.as_ref().map_or("", day_of));
         if let Some(at) = day.as_ref().and_then(time_of) {
-            let said = bell::when_said(at);
-            let (date, time) = said.rsplit_once(", ").unwrap_or((&said, ""));
-            self.ruler.mark(at, (date.to_string(), time.to_string()));
+            self.ruler.mark(at, date_and_hour(at));
         }
     }
 

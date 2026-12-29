@@ -1,7 +1,8 @@
-//! The ruler at the left of the timeline: the time from its first photo to
-//! its last, from top to bottom, years and months alike in height whether
-//! they hold photos or not. A mark tells where the page is, and time is
-//! stretched around it, so that days and hours can be read there.
+//! The ruler at the left of the timeline and of the pages of a year, a month
+//! or a day: the time from the first photo of the page to its last, evenly
+//! from top to bottom, whether there are photos or not. A mark tells where
+//! the page is, and time is stretched around it only, so that days and hours
+//! can be read there.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -15,14 +16,20 @@ use gtk::{gdk, glib, graphene, pango};
 const WIDTH: i32 = 160;
 const HOUR: f64 = 3600.0;
 const DAY: f64 = 24.0 * HOUR;
-/// How the height on each side of the mark is shared: evenly over the time
-/// it covers, then more and more of it to what is within this many seconds.
-const EVENLY: f64 = 0.45;
-const LENSES: [(f64, f64); 2] = [(0.33, 8.0 * DAY), (0.22, 8.0 * HOUR)];
+/// How far from the mark time is stretched, and at most which part of the
+/// height that is. Further, time is even.
+const STRETCHED: f64 = 200.0;
+const MOST_STRETCHED: f64 = 0.25;
+/// How that height is shared: evenly over the time it covers, then more and
+/// more of it to what is within this many seconds.
+const EVENLY: f64 = 0.2;
+const LENSES: [(f64, f64); 2] = [(0.35, 8.0 * DAY), (0.45, 8.0 * HOUR)];
 /// How far from the mark what is written is larger.
 const LARGER_WITHIN: f64 = 140.0;
 /// The room of the date and the time at the mark, above and below it.
 const MARK_ROOM: f64 = 20.0;
+/// Half the height of what is written at an end.
+const END_ROOM: f64 = 9.0;
 /// How far the pointer goes before a press is a drag.
 const DRAGGED: f64 = 4.0;
 
@@ -39,7 +46,7 @@ pub struct Scale {
     height: f64,
 }
 
-/// How much of the way from the mark to an end is done after `gone` seconds
+/// How much of the way from the mark to where time is even is done after `gone` seconds
 /// of the `whole` that separate them.
 fn way(gone: f64, whole: f64) -> f64 {
     if whole <= 0.0 {
@@ -51,9 +58,14 @@ fn way(gone: f64, whole: f64) -> f64 {
 }
 
 impl Scale {
+    /// Where a time would be if none was stretched.
+    fn even(&self, time: f64) -> f64 {
+        self.height * (time - self.top) / (self.bottom - self.top)
+    }
+
     /// The mark goes evenly from one end to the other.
     fn mark(&self) -> f64 {
-        self.height * (self.now - self.top) / (self.bottom - self.top)
+        self.even(self.now)
     }
 
     /// The middle of what is written at the mark, that stays on the ruler.
@@ -69,12 +81,22 @@ impl Scale {
 
     /// Where a time is on the ruler.
     fn place(&self, time: f64) -> f64 {
-        let mark = self.mark();
-        let above = (time < self.now) == (self.top < self.bottom);
-        let gone = (time - self.now).abs();
-        match above {
-            true => mark - mark * way(gone, (self.now - self.top).abs()),
-            false => mark + (self.height - mark) * way(gone, (self.bottom - self.now).abs()),
+        let (even, mark) = (self.even(time), self.mark());
+        let room = if even < mark {
+            mark
+        } else {
+            self.height - mark
+        };
+        let stretched = STRETCHED.min(MOST_STRETCHED * self.height).min(room);
+        if (even - mark).abs() >= stretched {
+            return even;
+        }
+        let whole = (self.bottom - self.top).abs() * stretched / self.height;
+        let away = stretched * way((time - self.now).abs(), whole);
+        if even < mark {
+            mark - away
+        } else {
+            mark + away
         }
     }
 
@@ -95,10 +117,13 @@ impl Scale {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Unit {
+    /// The first photo or the last.
+    End,
     Year,
     Month,
     Day,
     Hour,
+    Minute,
 }
 
 /// A line of the ruler with what is written beside it.
@@ -122,10 +147,18 @@ fn date_of(time: f64) -> NaiveDateTime {
         .naive_utc()
 }
 
+/// The first of these steps that divides `count`: what is on a larger step is
+/// written first, for what is left when room lacks to be evenly apart.
+fn rank(count: u32, steps: &[u32]) -> usize {
+    let on = steps.iter().position(|step| count.is_multiple_of(*step));
+    on.unwrap_or(steps.len())
+}
+
 /// The lines of the ruler from top to bottom, without those that would be
-/// written over others: a year goes before a month, a month before a day.
-/// Each is where its year, month, day or hour begins on the way down.
-fn ticks(scale: &Scale, month_name: impl Fn(i32, u32) -> String) -> Vec<Tick> {
+/// written over others: the two `ends` go first, a year before a month, a
+/// month before a day. Each is where its year, month, day or hour begins on
+/// the way down.
+fn ticks(scale: &Scale, ends: &[String; 2], month_name: impl Fn(i32, u32) -> String) -> Vec<Tick> {
     let down_in_time = scale.top < scale.bottom;
     let (first, last) = match down_in_time {
         true => (scale.top, scale.bottom),
@@ -134,7 +167,10 @@ fn ticks(scale: &Scale, month_name: impl Fn(i32, u32) -> String) -> Vec<Tick> {
     let midnight = |day: NaiveDate| seconds(day.and_time(NaiveTime::MIN));
     // The start of a period, or its end when time goes up.
     let edge = |start: f64, end: f64| if down_in_time { start } else { end };
-    let mut wanted: Vec<(f64, Unit, String)> = Vec::new();
+    let mut wanted: Vec<(f64, (Unit, usize), String)> = Vec::new();
+    for (time, said) in [scale.top, scale.bottom].into_iter().zip(ends) {
+        wanted.push((time, (Unit::End, 0), said.clone()));
+    }
 
     let (from, to) = (date_of(first), date_of(last));
     let month_at = |count: i32| {
@@ -144,13 +180,16 @@ fn ticks(scale: &Scale, month_name: impl Fn(i32, u32) -> String) -> Vec<Tick> {
     let counted = |at: NaiveDateTime| at.year() * 12 + at.month0() as i32;
     for year in from.year()..=to.year() {
         if let (Some(start), Some(end)) = (month_at(year * 12), month_at(year * 12 + 12)) {
-            wanted.push((edge(start, end), Unit::Year, format!("{year:04}")));
+            let rank = rank(year.unsigned_abs(), &[10, 5]);
+            wanted.push((edge(start, end), (Unit::Year, rank), format!("{year:04}")));
         }
     }
     for count in counted(from)..=counted(to) {
         if let (Some(start), Some(end)) = (month_at(count), month_at(count + 1)) {
-            let name = month_name(count.div_euclid(12), count.rem_euclid(12) as u32 + 1);
-            wanted.push((edge(start, end), Unit::Month, name));
+            let month = count.rem_euclid(12) as u32;
+            let name = month_name(count.div_euclid(12), month + 1);
+            let rank = rank(month, &[6, 3]);
+            wanted.push((edge(start, end), (Unit::Month, rank), name));
         }
     }
     // Further from the mark there is no room for days, nor for hours.
@@ -159,7 +198,9 @@ fn ticks(scale: &Scale, month_name: impl Fn(i32, u32) -> String) -> Vec<Tick> {
         let day = today + TimeDelta::days(away);
         let start = midnight(day);
         if start + DAY > first && start < last {
-            wanted.push((edge(start, start + DAY), Unit::Day, day.day().to_string()));
+            let rank = rank(day.day0(), &[10, 5]);
+            let said = day.day().to_string();
+            wanted.push((edge(start, start + DAY), (Unit::Day, rank), said));
         }
     }
     let this_hour = midnight(today) + f64::from(date_of(scale.now).hour()) * HOUR;
@@ -167,17 +208,37 @@ fn ticks(scale: &Scale, month_name: impl Fn(i32, u32) -> String) -> Vec<Tick> {
         let start = this_hour + f64::from(away) * HOUR;
         let hour = date_of(start).hour();
         if start >= first && start <= last && hour != 0 {
-            wanted.push((start, Unit::Hour, format!("{hour}:00")));
+            let rank = rank(hour, &[12, 6, 3]);
+            wanted.push((start, (Unit::Hour, rank), format!("{hour}:00")));
+        }
+    }
+    for away in -36..=36 {
+        let start = this_hour + f64::from(away) * HOUR / 6.0;
+        let at = date_of(start);
+        if start >= first && start <= last && at.minute() != 0 {
+            let rank = rank(at.minute(), &[30]);
+            let said = format!("{}:{:02}", at.hour(), at.minute());
+            wanted.push((start, (Unit::Minute, rank), said));
         }
     }
 
-    wanted.sort_by_key(|(_, unit, _)| *unit);
+    wanted.sort_by_key(|(_, order, _)| *order);
     let mark = scale.mark();
     let mut kept: Vec<Tick> = Vec::new();
-    for (time, unit, label) in wanted {
+    for (time, (unit, _), label) in wanted {
         let y = scale.place(time.clamp(first, last));
+        // Written whole on the ruler.
+        let y = if unit == Unit::End {
+            y.clamp(END_ROOM, (scale.height - END_ROOM).max(END_ROOM))
+        } else {
+            y
+        };
         let near = (1.0 - (y - mark).abs() / LARGER_WITHIN).max(0.0);
-        let size = if unit == Unit::Year { 13.0 } else { 10.5 } + 4.0 * near;
+        let size = match unit {
+            Unit::End => 12.0,
+            Unit::Year => 13.0 + 4.0 * near,
+            _ => 10.5 + 4.0 * near,
+        };
         let free = kept
             .iter()
             .all(|tick| (tick.y - y).abs() >= (tick.size + size) * 0.62);
@@ -203,6 +264,8 @@ mod imp {
         pub scale: Cell<Option<Scale>>,
         /// The date and the time at the mark, in words.
         pub said: RefCell<(String, String)>,
+        /// The first photo and the last, in words.
+        pub ends: RefCell<[String; 2]>,
         pub month_name: Cell<Option<MonthName>>,
     }
 
@@ -219,7 +282,7 @@ mod imp {
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let ruler = self.obj();
             if let (Some(scale), Some(month_name)) = (ruler.scale(), self.month_name.get()) {
-                let ticks = ticks(&scale, month_name);
+                let ticks = ticks(&scale, &self.ends.borrow(), month_name);
                 draw(&ruler, snapshot, &scale, &ticks, &self.said.borrow());
             }
         }
@@ -278,8 +341,24 @@ impl Ruler {
     }
 
     /// Shows the time from the first photo of the page to its last; `None`
-    /// takes the ruler away.
-    pub fn span(&self, ends: Option<(NaiveDateTime, NaiveDateTime)>) {
+    /// takes the ruler away. `said` gives a date and an hour in words.
+    pub fn span(
+        &self,
+        ends: Option<(NaiveDateTime, NaiveDateTime)>,
+        said: fn(NaiveDateTime) -> (String, String),
+    ) {
+        if let Some((top, bottom)) = ends {
+            let in_words = [top, bottom].map(|end| {
+                let (date, hour) = said(end);
+                // The date of a page of one day is its title.
+                if top.date() == bottom.date() {
+                    hour
+                } else {
+                    date
+                }
+            });
+            self.imp().ends.replace(in_words);
+        }
         self.imp().scale.set(ends.map(|(top, bottom)| {
             let (top, bottom) = (seconds(top), seconds(bottom));
             Scale {
@@ -338,15 +417,21 @@ fn draw(
     };
     for tick in ticks {
         let long = match tick.unit {
-            Unit::Year => 26.0,
+            Unit::End | Unit::Year => 26.0,
             Unit::Month => 18.0,
             Unit::Day => 14.0,
             Unit::Hour => 9.0,
+            Unit::Minute => 5.0,
         } + 8.0 * tick.near;
         let left = (width - long) as f32;
         let line = graphene::Rect::new(left, tick.y.floor() as f32, long as f32, 1.0);
         snapshot.append_color(&paler(0.25 + 0.5 * tick.near), &line);
-        let (bold, color) = (tick.unit == Unit::Year, paler(0.6 + 0.4 * tick.near));
+        let bold = matches!(tick.unit, Unit::End | Unit::Year);
+        let color = paler(if tick.unit == Unit::End {
+            1.0
+        } else {
+            0.6 + 0.4 * tick.near
+        });
         write(
             &tick.label,
             width - long - 6.0,
@@ -372,6 +457,8 @@ fn draw(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const ENDS: [&str; 2] = ["first", "last"];
 
     fn at(year: i32, month: u32, day: u32, hour: u32) -> f64 {
         let day = NaiveDate::from_ymd_opt(year, month, day).unwrap();
@@ -410,17 +497,40 @@ mod tests {
     }
 
     #[test]
-    fn months_are_alike_whether_they_hold_photos_or_not() {
-        // The ruler knows of no photo but the first and the last. Far from
-        // the mark, a year is as high as another.
-        let scale = scale(false);
-        let high = |year| scale.place(at(year + 1, 1, 1, 0)) - scale.place(at(year, 1, 1, 0));
-        assert!(
-            (high(2022) - high(2023)).abs() < 4.0,
-            "{} {}",
-            high(2022),
-            high(2023)
-        );
+    fn time_is_even_but_around_the_mark() {
+        for latest_first in [false, true] {
+            let scale = scale(latest_first);
+            for month in 0..60 {
+                let time = at(2022 + month / 12, month as u32 % 12 + 1, 1, 0);
+                let even = scale.even(time);
+                if (even - scale.mark()).abs() >= STRETCHED {
+                    assert_eq!(scale.place(time), even);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_first_photo_and_the_last_are_always_told() {
+        for now in [at(2022, 1, 1, 0), at(2024, 2, 3, 4), at(2026, 12, 29, 12)] {
+            let scale = Scale {
+                now,
+                ..scale(false)
+            };
+            let ticks = ticks(&scale, &ENDS.map(String::from), |_, _| String::new());
+            let ends: Vec<&str> = ticks
+                .iter()
+                .filter(|tick| tick.unit == Unit::End)
+                .map(|tick| tick.label.as_str())
+                .collect();
+            // Where the mark is at an end, it tells that date itself.
+            let told: Vec<&str> = [(scale.top, "first"), (scale.bottom, "last")]
+                .into_iter()
+                .filter(|(end, _)| *end != now)
+                .map(|(_, said)| said)
+                .collect();
+            assert_eq!(ends, told);
+        }
     }
 
     #[test]
@@ -449,9 +559,12 @@ mod tests {
     fn days_and_hours_are_only_written_near_the_mark() {
         for latest_first in [false, true] {
             let scale = scale(latest_first);
-            let ticks = ticks(&scale, |_, month| format!("month {month}"));
+            let ticks = ticks(&scale, &ENDS.map(String::from), |_, month| {
+                format!("month {month}")
+            });
             let of = |unit| ticks.iter().filter(move |tick| tick.unit == unit);
-            assert_eq!(of(Unit::Year).count(), 5);
+            // The date of the first photo stands for its year.
+            assert_eq!(of(Unit::Year).count(), 4);
             assert!(of(Unit::Month).count() > 6);
             assert!(of(Unit::Day).count() >= 3 && of(Unit::Hour).count() >= 2);
             let furthest = |unit| {
@@ -465,7 +578,7 @@ mod tests {
                 now: scale.top,
                 ..scale
             };
-            for tick in super::ticks(&end, |_, _| String::new()) {
+            for tick in super::ticks(&end, &ENDS.map(String::from), |_, _| String::new()) {
                 assert!(tick.y >= 2.0 * MARK_ROOM);
             }
             for pair in ticks.windows(2) {
@@ -482,7 +595,7 @@ mod tests {
             now: at(2026, 8, 12, 9),
             height: 600.0,
         };
-        let ticks = ticks(&scale, |_, _| String::new());
+        let ticks = ticks(&scale, &ENDS.map(String::from), |_, _| String::new());
         assert!(ticks.iter().any(|tick| tick.label == "17:00"));
         assert!(ticks.iter().all(|tick| (0.0..=600.0).contains(&tick.y)));
     }

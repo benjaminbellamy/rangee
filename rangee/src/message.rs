@@ -62,7 +62,7 @@ use crate::asked_window::Reply;
 use crate::local_copies::Seen;
 use crate::online_backup::Checked;
 use crate::restore_window::{Looked, Restored, Room};
-use crate::settings::{Kinds, OpenWith, ShownQuality, Storage};
+use crate::settings::{Kinds, OpenWith, SharedPlace, ShownQuality, Storage};
 use rangee_core::backup::{NewerThere, StorageClass};
 
 /// How much of the tree of folders of a device the Import page shows.
@@ -955,6 +955,36 @@ pub enum Message {
     RemoveStorage(u32),
     /// The keyring holds nothing more of this storage.
     StorageForgotten(u32),
+    /// The same for the places albums are shared from: what was typed of one,
+    /// and its keys or its password, on their way to the keyring.
+    AddSharedPlace,
+    EditSharedPlace(u32),
+    SharedPlaceTyped(SharedPlace),
+    SharedPlaceSecret {
+        id: u32,
+        secret: String,
+    },
+    SharedPlaceSecretSaved(u32),
+    /// Tries whether albums can be shared from it, then says so.
+    TestSharedPlace(u32),
+    SharedPlaceSaid(u32, String),
+    /// The key this server shows is not known: the user is to accept it.
+    /// With a warning when it takes the place of another.
+    ServerKeySeen {
+        id: u32,
+        server: String,
+        key: String,
+        warning: String,
+    },
+    AcceptServer {
+        id: u32,
+        key: String,
+    },
+    RemoveSharedPlace(u32),
+    /// The keyring holds nothing more of it.
+    SharedPlaceForgotten(u32),
+    /// Which place of the list shared albums go to from now on.
+    SharedAlbumsGoTo(usize),
     /// Where the encrypted backup goes, as typed in the settings.
     BackupPlaceChanged {
         address: String,

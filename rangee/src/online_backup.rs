@@ -16,7 +16,8 @@ use crate::backup_status::{self, Standing, Underway};
 use crate::cost;
 use crate::message::{Message, post};
 use crate::place::Place;
-use crate::settings::{Settings, Storage};
+use crate::settings::{Settings, SharedPlace, Storage};
+use crate::shared_places;
 
 /// The tab of the settings it is set up in.
 pub const TAB: &str = "backup";
@@ -25,8 +26,8 @@ pub const GUIDE: &str = "https://docs.ovhcloud.com/en/guides/storage-and-backup/
 /// Fewer characters than this can be guessed by trying them all.
 const SHORTEST_PASSPHRASE: usize = 12;
 /// Shown in place of what the keyring keeps.
-const DOTS: &str = "••••••••";
-const FIELD_WIDTH: i32 = 34;
+pub const DOTS: &str = "••••••••";
+pub const FIELD_WIDTH: i32 = 34;
 const COPY_ICON: &str = "edit-copy-symbolic";
 /// How long the button that copies says that it did.
 const COPIED_SHOWN: Duration = Duration::from_secs(2);
@@ -213,7 +214,7 @@ pub fn trouble(error: &Error) -> String {
             "These keys may not use this container. At OVH, let their user read and write in it.",
         ),
         "InvalidStorageClass" => tr(
-            "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3 Backup.",
+            "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3/FTP connections.",
         ),
         "RequestTimeTooSkewed" => {
             tr("The clock of this computer is wrong. Set it right, then try again.")
@@ -225,16 +226,24 @@ pub fn trouble(error: &Error) -> String {
     }
 }
 
+/// The tab of a place for shared albums, among those of the storages, is
+/// named by its number after this.
+const SHARED: &str = "shared-";
+
 /// The fields and buttons of the settings.
 pub struct Setup {
     /// The storages, those the backups go to being ticked.
     pub list: gtk::ListBox,
     pub add: gtk::Button,
-    /// The tabs above the fields, one for each storage. Its pages are empty:
-    /// the fields are the same for all.
+    /// The tabs above the fields, one for each connection. Its pages are
+    /// empty: the fields are the same for all.
     tabs: gtk::Stack,
     /// Holds the fields, shown for one storage at a time.
     pub details: gtk::Box,
+    /// The fields of a storage of the backup.
+    pub fields: gtk::Box,
+    /// The places for shared albums, and their fields.
+    pub shared: shared_places::Setup,
     /// Whether the backups go to that storage.
     stands: gtk::Label,
     pub about_forget: gtk::Label,
@@ -283,7 +292,7 @@ pub fn note() -> gtk::Label {
     note
 }
 
-fn say(note: &gtk::Label, said: &str) {
+pub fn say(note: &gtk::Label, said: &str) {
     note.set_text(said);
     note.set_visible(!said.is_empty());
 }
@@ -293,7 +302,7 @@ pub fn column() -> gtk::Box {
 }
 
 /// A field for a secret, under the words that say which.
-fn secret_field(of: &gtk::Box, name: &str, tooltip: &str) -> gtk::PasswordEntry {
+pub fn secret_field(of: &gtk::Box, name: &str, tooltip: &str) -> gtk::PasswordEntry {
     let label = gtk::Label::new(Some(name));
     label.set_xalign(0.0);
     label.add_css_class("caption");
@@ -321,7 +330,7 @@ impl Setup {
         list.set_selection_mode(gtk::SelectionMode::None);
         list.add_css_class("boxed-list");
         let add = button(
-            &tr("Add a storage"),
+            &tr("Add a connection for the backup"),
             &tr("Add another container to the list, at OVH or elsewhere"),
         );
         let asked = sender.clone();
@@ -594,9 +603,14 @@ impl Setup {
         tabs.connect_visible_child_name_notify(move |tabs| {
             let shown = tabs.visible_child_name();
             if !being_filled.get()
-                && let Some(id) = shown.and_then(|name| name.parse().ok())
+                && let Some(name) = shown
             {
-                post(&asked, Message::EditStorage(id));
+                let shared = name.strip_prefix(SHARED);
+                if let Some(id) = shared.and_then(|id| id.parse().ok()) {
+                    post(&asked, Message::EditSharedPlace(id));
+                } else if let Ok(id) = name.parse() {
+                    post(&asked, Message::EditStorage(id));
+                }
             }
         });
         let tab_bar = gtk::StackSwitcher::new();
@@ -610,9 +624,14 @@ impl Setup {
         let details = column();
         details.append(&tab_bar);
         details.append(&stands);
+        let (fields, shared) = (column(), shared_places::Setup::new(sender));
+        details.append(&fields);
+        details.append(&shared.fields);
 
         let setup = Setup {
             details,
+            fields,
+            shared,
             stands,
             tabs,
             list,
@@ -650,7 +669,8 @@ impl Setup {
         setup
     }
 
-    /// The storage the fields are about.
+    /// The storage the fields are about; none when they are about a place for
+    /// shared albums.
     pub fn edited(&self) -> Option<u32> {
         self.edited.get()
     }
@@ -658,9 +678,18 @@ impl Setup {
     /// Shows the fields, about this storage.
     pub fn edit(&self, id: u32, settings: &Settings) {
         self.edited.set(Some(id));
+        self.shared.fill(None);
         self.fill(settings.storage(id).unwrap_or_default());
         self.show(settings);
         self.address.grab_focus();
+    }
+
+    /// Shows the fields, about this place for shared albums.
+    pub fn edit_shared(&self, id: u32, settings: &Settings) {
+        self.edited.set(None);
+        self.shared.fill(settings.shared_place(id).as_ref());
+        self.show(settings);
+        self.shared.way.grab_focus();
     }
 
     fn fill(&self, storage: Storage) {
@@ -769,17 +798,25 @@ impl Setup {
         }
     }
 
-    /// One tab for each storage, that of the fields being the one shown.
-    fn fill_tabs(&self, storages: &[Storage]) {
+    /// One tab for each connection, that of the fields being the one shown.
+    fn fill_tabs(&self, storages: &[Storage], shared: &[SharedPlace]) {
         self.filling.set(true);
         while let Some(page) = self.tabs.first_child() {
             self.tabs.remove(&page);
         }
-        for storage in storages {
-            let name = storage.id.to_string();
+        let of_backup = storages.iter().map(|storage| {
+            let shown = self.edited.get() == Some(storage.id);
+            (storage.id.to_string(), called(storage), shown)
+        });
+        let of_shared = shared.iter().map(|place| {
+            let shown = self.shared.edited() == Some(place.id);
+            let name = format!("{SHARED}{}", place.id);
+            (name, shared_places::called(place), shown)
+        });
+        for (name, called, shown) in of_backup.chain(of_shared) {
             let page = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            self.tabs.add_titled(&page, Some(&name), &called(storage));
-            if self.edited.get() == Some(storage.id) {
+            self.tabs.add_titled(&page, Some(&name), &called);
+            if shown {
                 self.tabs.set_visible_child_name(&name);
             }
         }
@@ -791,15 +828,24 @@ impl Setup {
     pub fn show(&self, settings: &Settings) {
         let storages = settings.storages();
         let edited = |id| storages.iter().find(|storage| Some(storage.id) == id);
-        if edited(self.edited.get()).is_none() {
+        let shared = settings.shared_places();
+        let of_shared = |id| shared.iter().any(|place| Some(place.id) == id);
+        if edited(self.edited.get()).is_none() && !of_shared(self.shared.edited()) {
             // None was asked for, or it was removed: the first one.
             let first = storages.first().cloned();
             self.edited.set(first.as_ref().map(|storage| storage.id));
+            let first_shared = shared.first().filter(|_| first.is_none());
+            self.shared.fill(first_shared);
             self.fill(first.unwrap_or_default());
         }
+        self.shared.show(settings);
+        self.fields.set_visible(self.edited.get().is_some());
+        self.shared
+            .fields
+            .set_visible(self.shared.edited().is_some());
         let storage = edited(self.edited.get()).cloned().unwrap_or_default();
         self.fill_list(&storages);
-        self.fill_tabs(&storages);
+        self.fill_tabs(&storages, &shared);
         let costs: Vec<f64> = storages
             .iter()
             .filter_map(|storage| self.underway.cost(storage))
@@ -812,8 +858,12 @@ impl Setup {
         self.total.set_visible(costs.len() > 1);
         let known = cost::known_price(&storage).map(|price| cost::number(price, 4));
         self.price.set_placeholder_text(known.as_deref());
-        self.stands.set_text(&stands(&storage));
-        self.details.set_visible(!storages.is_empty());
+        self.stands.set_text(&match self.shared.edited() {
+            Some(_) => tr("This connection is only for shared albums."),
+            None => stands(&storage),
+        });
+        self.details
+            .set_visible(!storages.is_empty() || !shared.is_empty());
         self.back_up
             .set_sensitive(storages.iter().any(|one| one.receives && one.is_ready()));
         self.about_forget.set_text(

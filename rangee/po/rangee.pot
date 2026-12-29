@@ -272,7 +272,7 @@ msgstr ""
 msgid "Local copies"
 msgstr ""
 
-msgid "S3 Backup"
+msgid "S3/FTP connections"
 msgstr ""
 
 msgid "AI"
@@ -1679,7 +1679,7 @@ msgstr ""
 msgid "These keys may not use this container. At OVH, let their user read and write in it."
 msgstr ""
 
-msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3 Backup."
+msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3/FTP connections."
 msgstr ""
 
 msgid "The clock of this computer is wrong. Set it right, then try again."
@@ -1688,7 +1688,7 @@ msgstr ""
 msgid "This container is in another region. Copy its endpoint again."
 msgstr ""
 
-msgid "Add a storage"
+msgid "Add a connection for the backup"
 msgstr ""
 
 msgid "Add another container to the list, at OVH or elsewhere"
@@ -1791,6 +1791,9 @@ msgid "Take this storage off the list. What it holds stays online"
 msgstr ""
 
 msgid "All your storages together:"
+msgstr ""
+
+msgid "This connection is only for shared albums."
 msgstr ""
 
 msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
@@ -2576,6 +2579,117 @@ msgstr ""
 msgid "Change the photos"
 msgstr ""
 
+msgid "FTP with encryption"
+msgstr ""
+
+msgid "New connection"
+msgstr ""
+
+msgid "This container is for the backup: shared albums need another one, only for them"
+msgstr ""
+
+msgid "Its server, its user or the address of its website is lacking"
+msgstr ""
+
+msgid "Its password is lacking"
+msgstr ""
+
+msgid "You did not accept its server yet: press Test"
+msgstr ""
+
+msgid "The address of the website is not one: it begins with https://"
+msgstr ""
+
+msgid "The name of the server is not one. Copy it again."
+msgstr ""
+
+msgid "The folder is not one: type names with “/” between them, and no “..”."
+msgstr ""
+
+msgid "This server is not the one you accepted. Either your hosting company changed its key, or another server answers in its place. Ask the company before you accept it. Your password was not sent."
+msgstr ""
+
+msgid "The server refuses this user or this password."
+msgstr ""
+
+msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
+msgstr ""
+
+msgid "The files arrive on the server, but {} does not show them. Check the folder and the address of the website: that address must show that folder."
+msgstr ""
+
+msgid "The server says:"
+msgstr ""
+
+msgid "The server or the website does not answer. Check their names, and your Internet connection."
+msgstr ""
+
+msgid "Add a connection for shared albums"
+msgstr ""
+
+msgid "Add an S3 container only for shared albums, or your web hosting"
+msgstr ""
+
+msgid "What your storage or your hosting company gives you. With both SFTP and FTP, choose SFTP"
+msgstr ""
+
+msgid "The name of the server, as your hosting company gives it"
+msgstr ""
+
+msgid "The name your hosting company gave you to send files"
+msgstr ""
+
+msgid "The folder of the server the shared albums go in"
+msgstr ""
+
+msgid "The address that shows this folder in a browser: links begin with it"
+msgstr ""
+
+msgid "Keep both keys in the keyring of the system"
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "The password your hosting company gave you to send files"
+msgstr ""
+
+msgid "Keep the password in the keyring of the system"
+msgstr ""
+
+msgid "Send a tiny page, look at it as anyone would, then take it away"
+msgstr ""
+
+msgid "Accept this server"
+msgstr ""
+
+msgid "Send the password to this server from now on, and to no other"
+msgstr ""
+
+msgid "The connection used for the albums you share by a link from now on"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
+
+msgid "Open the S3/FTP connections, to add one for shared albums"
+msgstr ""
+
+msgid "This server shows the key below. If your hosting company gives the key of its server, compare them: they must be the same. No password is sent before you accept."
+msgstr ""
+
+msgid "Ready. New shared albums go there"
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Show the details of this connection below"
+msgstr ""
+
+msgid "Take this connection off the list. The albums shared there stay online"
+msgstr ""
+
 msgid "Moving photos"
 msgstr ""
 
@@ -2849,7 +2963,7 @@ msgstr ""
 msgid "The key is saved in the keyring of this computer"
 msgstr ""
 
-msgid "No key of the storage is saved: give both in the settings, under S3 Backup"
+msgid "No key of the storage is saved: give both in the settings, under S3/FTP connections"
 msgstr ""
 
 msgid "The storage accepts the keys."
@@ -2862,6 +2976,12 @@ msgid "The keys could not be saved"
 msgstr ""
 
 msgid "The keys are saved in the keyring of this computer."
+msgstr ""
+
+msgid "It works: albums can be shared from there."
+msgstr ""
+
+msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
 msgstr ""
 
 msgid "The passphrase is no longer in the keyring of this computer"
@@ -2888,7 +3008,7 @@ msgstr ""
 msgid "Album deleted:"
 msgstr ""
 
-msgid "No passphrase is saved: give it in the settings, under S3 Backup"
+msgid "No passphrase is saved: give it in the settings, under S3/FTP connections"
 msgstr ""
 
 msgid "No working drive is active"
@@ -4232,28 +4352,31 @@ msgstr ""
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr ""
 
-msgid "Other places"
+msgid "Albums shared by a link"
 msgstr ""
 
-msgid "An album behind a link"
+msgid "Connection that new shared albums go to"
 msgstr ""
 
-msgid "Set up"
+msgid "A connection is a place online that rangée sends to. It is either for your backup, which nobody else can read, or for the albums you share by a link, which others see: never for both."
 msgstr ""
 
-msgid "Encrypted backup online"
+msgid "Connections for the backup"
 msgstr ""
 
 msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
-msgstr ""
-
-msgid "Your storages"
 msgstr ""
 
 msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
 msgstr ""
 
 msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
+msgstr ""
+
+msgid "Connections for shared albums"
+msgstr ""
+
+msgid "Use an S3 container kept only for this, or the web hosting you already have. Most hosting companies give SFTP, or FTP with encryption: links then begin with the address of your own website. FTP without encryption would show your password to others: rangée does not use it."
 msgstr ""
 
 msgid "The storage"
@@ -4299,6 +4422,36 @@ msgid "For OVH, rangée uses its public prices of December 2026, without tax. Fo
 msgstr ""
 
 msgid "See which photos are in this container"
+msgstr ""
+
+msgid "The connection"
+msgstr ""
+
+msgid "Kind"
+msgstr ""
+
+msgid "Create the container as the steps at the bottom say, but leave “Versioning” off: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
+msgstr ""
+
+msgid "Server"
+msgstr ""
+
+msgid "User"
+msgstr ""
+
+msgid "The password. It is kept in the keyring of this computer, never on the drive"
+msgstr ""
+
+msgid "Folder on the server"
+msgstr ""
+
+msgid "Address of the website that shows this folder"
+msgstr ""
+
+msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
+msgstr ""
+
+msgid "Check that rangée can put an album there, and that others can see it"
 msgstr ""
 
 msgid "At OVH"
@@ -4952,6 +5105,12 @@ msgstr ""
 msgid "Not connected: the server was told no."
 msgstr ""
 
+msgid "The password is saved in the keyring of this computer."
+msgstr ""
+
+msgid "Trying the connection…"
+msgstr ""
+
 msgid "Select the working drive first."
 msgstr ""
 
@@ -5244,6 +5403,12 @@ msgid "What it holds stays online. To use it again, you will have to type its ke
 msgstr ""
 
 msgid "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it."
+msgstr ""
+
+msgid "Remove “{}” from your connections?"
+msgstr ""
+
+msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this connection again."
 msgstr ""
 
 msgid "This copy is being synced: wait for the end."

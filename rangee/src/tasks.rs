@@ -50,6 +50,7 @@ use rangee_core::import::{
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library, PhotoRow};
+use rangee_core::link;
 use rangee_core::marks::Marks;
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
@@ -70,6 +71,7 @@ use rangee_core::tally::{AlbumSum, Drive, DriveSeen, Whereabouts, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::traced;
 use rangee_core::verify::{Problem, verify_album};
+use rangee_core::web_space::{Refusal, Way, WebAccess, WebSpace};
 use rangee_core::written::{erase_text, fill_text};
 use rangee_core::xmp::Annotations;
 
@@ -81,7 +83,8 @@ use crate::local_copies::{LocalCopy, Seen};
 use crate::message::{Compared, Message, PostTexts, ToBackUp, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
 use crate::restore_window::{Looked, Restored, Room};
-use crate::settings::{Storage, WhyUnfinished};
+use crate::settings::{SharedPlace, Storage, WhyUnfinished};
+use crate::shared_places;
 use crate::window::folder_name;
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
@@ -2183,7 +2186,8 @@ fn backup_secret(service: &str, lacking: &str) -> Result<String, String> {
 
 /// How to reach the storage, with the keys the keyring holds.
 fn backup_access(storage: &Storage) -> Result<Access, String> {
-    let lacking = tr("No key of the storage is saved: give both in the settings, under S3 Backup");
+    let lacking =
+        tr("No key of the storage is saved: give both in the settings, under S3/FTP connections");
     let kept = backup_secret(&kept_under(BACKUP_KEYS, storage.id), &lacking)?;
     // Both are in one entry, a line each.
     let (key_id, secret) = kept.split_once('\n').ok_or(lacking)?;
@@ -2255,6 +2259,151 @@ pub fn spawn_test_backup(sender: Sender<Message>, storage: Storage) {
         };
         post(&sender, Message::BackupKeysSaid(storage.id, said));
     });
+}
+
+/// The name the keyring keeps the keys, or the password, of a place for
+/// shared albums under.
+fn shared_place_kept_under(id: u32) -> String {
+    format!("shared-place-{id}")
+}
+
+/// Keeps the keys or the password of a place for shared albums, then tries
+/// it if it can be.
+pub fn spawn_keep_shared_secret(sender: Sender<Message>, place: SharedPlace, secret: String) {
+    thread::spawn(move || {
+        match crate::keyring::keep_key(&shared_place_kept_under(place.id), &secret) {
+            Ok(()) => {
+                post(&sender, Message::SharedPlaceSecretSaved(place.id));
+                if place.is_named() {
+                    post(&sender, Message::TestSharedPlace(place.id));
+                }
+            }
+            Err(error) => {
+                let said = format!("{}: {error}", tr("The keyring does not answer"));
+                post(&sender, Message::SharedPlaceSaid(place.id, said));
+            }
+        }
+    });
+}
+
+/// How to reach a web space, with the password the keyring holds.
+fn web_access(place: &SharedPlace, way: Way, password: String) -> WebAccess {
+    WebAccess {
+        way,
+        server: place.server.clone(),
+        user: place.user.clone(),
+        password,
+        folder: place.folder.clone(),
+        site: place.site.clone(),
+        server_key: place.server_key.clone(),
+    }
+}
+
+/// Puts a tiny page in a place for shared albums, looks at it as anyone would
+/// and takes it away. A server that was not accepted yet only shows its key.
+pub fn spawn_test_shared_place(sender: Sender<Message>, place: SharedPlace) {
+    thread::spawn(move || {
+        let id = place.id;
+        let lacking = match place.way {
+            None => tr("Its keys are lacking"),
+            Some(_) => tr("Its password is lacking"),
+        };
+        let secret = match backup_secret(&shared_place_kept_under(id), &lacking) {
+            Ok(secret) => secret,
+            Err(why) => return post(&sender, Message::SharedPlaceSaid(id, why)),
+        };
+        let tried = match place.way {
+            Some(way) => try_web_space(&web_access(&place, way, secret)),
+            None => try_container(&place, &secret),
+        };
+        let trouble = |error| shared_places::trouble(&error, &place);
+        let told = match tried {
+            Ok(Tried::Works) => tr("It works: albums can be shared from there."),
+            Ok(Tried::KeepsVersions) => format!(
+                "{} {}",
+                tr("It works: albums can be shared from there."),
+                tr(
+                    "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH.",
+                )
+            ),
+            Ok(Tried::Shows(key)) => {
+                let (server, warning) = (place.server.clone(), String::new());
+                return post(
+                    &sender,
+                    Message::ServerKeySeen {
+                        id,
+                        server,
+                        key,
+                        warning,
+                    },
+                );
+            }
+            Err(error) => {
+                if let rangee_core::Error::WebSpace(Refusal::OtherServer(key)) = &error {
+                    let (server, key) = (place.server.clone(), key.clone());
+                    let warning = trouble(error);
+                    return post(
+                        &sender,
+                        Message::ServerKeySeen {
+                            id,
+                            server,
+                            key,
+                            warning,
+                        },
+                    );
+                }
+                trouble(error)
+            }
+        };
+        post(&sender, Message::SharedPlaceSaid(id, told));
+    });
+}
+
+/// What came of trying a place for shared albums.
+enum Tried {
+    Works,
+    KeepsVersions,
+    /// Its server shows this key, to be accepted first.
+    Shows(String),
+}
+
+fn try_web_space(access: &WebAccess) -> rangee_core::Result<Tried> {
+    let space = WebSpace::new(access)?;
+    if access.server_key.is_none()
+        && let Some(key) = space.server_key()?
+    {
+        return Ok(Tried::Shows(key));
+    }
+    space.check().map(|()| Tried::Works)
+}
+
+fn try_container(place: &SharedPlace, keys: &str) -> rangee_core::Result<Tried> {
+    let (key_id, secret) = keys.split_once('\n').unwrap_or((keys, ""));
+    let bucket = Bucket::new(&Access {
+        address: place.address.clone(),
+        bucket: place.bucket.clone(),
+        key_id: key_id.to_string(),
+        secret: secret.to_string(),
+    });
+    link::check(&bucket)?;
+    Ok(match bucket.keeps_versions()? {
+        Some(true) => Tried::KeepsVersions,
+        _ => Tried::Works,
+    })
+}
+
+/// Removes the keys or the password of a place for shared albums from the
+/// keyring: it is then to leave the list.
+pub fn spawn_forget_shared_place(sender: Sender<Message>, id: u32) {
+    thread::spawn(
+        move || match crate::keyring::keep_key(&shared_place_kept_under(id), "") {
+            Ok(()) => post(&sender, Message::SharedPlaceForgotten(id)),
+            Err(error) => {
+                let said = format!("{}: {error}", tr("The keyring does not answer"));
+                post(&sender, Message::SharedPlaceSaid(id, said));
+            }
+        },
+    );
 }
 
 /// Opens the backup with this passphrase, or begins it, then keeps the
@@ -2711,7 +2860,7 @@ pub fn spawn_rename_on_copies(
 /// Opens the backup a storage holds, with what the keyring keeps.
 fn open_backup(storage: &Storage) -> Result<Backup, String> {
     let access = backup_access(storage)?;
-    let lacking = tr("No passphrase is saved: give it in the settings, under S3 Backup");
+    let lacking = tr("No passphrase is saved: give it in the settings, under S3/FTP connections");
     let passphrase = backup_secret(&kept_under(BACKUP_PASSPHRASE, storage.id), &lacking)?;
     // Never begun here: were this container to be filled by another one, the
     // key begun would not be the one that comes later.

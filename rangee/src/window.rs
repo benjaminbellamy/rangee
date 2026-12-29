@@ -105,6 +105,7 @@ use crate::settings::{
     ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished, in_english,
     language_code,
 };
+use crate::shared_places;
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
 use rangee_core::album_memory::AlbumAway;
@@ -9980,22 +9981,29 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed.",
         )),
     );
-    table.heading(&tr("Other places"));
+    let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
+    table.heading(&tr("Albums shared by a link"));
+    let where_to = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    where_to.append(&backup.shared.choice);
+    where_to.append(&backup.shared.set_up);
     setting_line(
         &table,
-        &left_label(&tr("An album behind a link"), None),
-        &later_button(&tr("Set up")),
+        &left_label(&tr("Connection that new shared albums go to"), None),
+        &where_to,
     );
-    let table = tab(online_backup::TAB, tr("S3 Backup"));
-    let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
-    table.heading(&tr("Encrypted backup online"));
+    let table = tab(online_backup::TAB, tr("S3/FTP connections"));
+    let two_kinds = setting_note(&tr(
+        "A connection is a place online that rangée sends to. It is either for your backup, which nobody else can read, or for the albums you share by a link, which others see: never for both.",
+    ));
+    two_kinds.set_margin_top(18);
+    setting_span(&table, &two_kinds);
+    table.heading(&tr("Connections for the backup"));
     setting_span(
         &table,
         &setting_note(&tr(
             "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too.",
         )),
     );
-    table.heading(&tr("Your storages"));
     setting_span(
         &table,
         &setting_note(&tr(
@@ -10015,6 +10023,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         &backup.back_up,
     );
+    let shared = &backup.shared;
+    table.heading(&tr("Connections for shared albums"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Use an S3 container kept only for this, or the web hosting you already have. Most hosting companies give SFTP, or FTP with encryption: links then begin with the address of your own website. FTP without encryption would show your password to others: rangée does not use it.",
+        )),
+    );
+    setting_span(&table, &shared.list);
+    setting_span(&table, &shared.add);
     // The fields of one storage.
     let details = SettingRows::new();
     details.heading(&tr("The storage"));
@@ -10100,7 +10118,80 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     setting_span(&details, &backup.said_of_check);
     setting_line(&details, &backup.about_forget, &backup.forget);
-    backup.details.append(&details.column);
+    backup.fields.append(&details.column);
+    // The fields of one place for shared albums.
+    let details = SettingRows::new();
+    details.heading(&tr("The connection"));
+    setting_line(&details, &left_label(&tr("Kind"), None), &shared.way);
+    shared.fields.append(&details.column);
+    let details = SettingRows::new();
+    setting_line(
+        &details,
+        &left_label(&tr("Endpoint"), None),
+        &shared.address,
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("Name of the container"), None),
+        &shared.bucket,
+    );
+    setting_line(
+        &details,
+        &left_label(
+            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
+            None,
+        ),
+        &shared.keys,
+    );
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "Create the container as the steps at the bottom say, but leave “Versioning” off: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private.",
+        )),
+    );
+    shared.fields_of_s3.append(&details.column);
+    shared.fields.append(&shared.fields_of_s3);
+    let details = SettingRows::new();
+    setting_line(&details, &left_label(&tr("Server"), None), &shared.server);
+    setting_line(&details, &left_label(&tr("User"), None), &shared.user);
+    setting_line(
+        &details,
+        &left_label(
+            &tr("The password. It is kept in the keyring of this computer, never on the drive"),
+            None,
+        ),
+        &shared.password,
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("Folder on the server"), None),
+        &shared.folder,
+    );
+    setting_line(
+        &details,
+        &left_label(&tr("Address of the website that shows this folder"), None),
+        &shared.site,
+    );
+    setting_span(
+        &details,
+        &setting_note(&tr(
+            "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”.",
+        )),
+    );
+    shared.fields_of_web.append(&details.column);
+    shared.fields.append(&shared.fields_of_web);
+    let details = SettingRows::new();
+    setting_line(
+        &details,
+        &left_label(
+            &tr("Check that rangée can put an album there, and that others can see it"),
+            None,
+        ),
+        &shared.test,
+    );
+    setting_span(&details, &shared.said);
+    setting_span(&details, &shared.key);
+    shared.fields.append(&details.column);
     setting_span(&table, &backup.details);
     table.heading(&tr("At OVH"));
     for step in online_backup::steps() {
@@ -13479,6 +13570,75 @@ impl Ui {
                 }
             }
             Message::EditStorage(id) => self.backup.edit(id, &self.settings),
+            Message::AddSharedPlace => match self.settings.add_shared_place() {
+                Ok(id) => self.backup.edit_shared(id, &self.settings),
+                Err(error) => {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            },
+            Message::EditSharedPlace(id) => self.backup.edit_shared(id, &self.settings),
+            Message::SharedPlaceTyped(place) => {
+                self.backup.shared.say("");
+                self.shared_places_kept(self.settings.retype_shared_place(place));
+            }
+            Message::SharedPlaceSecret { id, secret } => {
+                if let Some(place) = self.settings.shared_place(id) {
+                    tasks::spawn_keep_shared_secret(self.sender.clone(), place, secret);
+                }
+            }
+            Message::SharedPlaceSecretSaved(id) => {
+                if let Some(mut place) = self.settings.shared_place(id) {
+                    place.secret_saved = true;
+                    self.shared_places_kept(self.settings.keep_shared_place(&place));
+                    let saved = match place.way {
+                        None => tr("The keys are saved in the keyring of this computer."),
+                        Some(_) => tr("The password is saved in the keyring of this computer."),
+                    };
+                    self.handle(Message::SharedPlaceSaid(id, saved));
+                }
+            }
+            Message::TestSharedPlace(id) => {
+                let place = self.settings.shared_place(id);
+                if let Some(place) = place.filter(|place| !self.settings.is_backup(place)) {
+                    self.handle(Message::SharedPlaceSaid(id, tr("Trying the connection…")));
+                    tasks::spawn_test_shared_place(self.sender.clone(), place);
+                }
+            }
+            Message::SharedPlaceSaid(id, said) => {
+                // Another one may be shown by the time the answer comes.
+                if self.backup.shared.edited() == Some(id) {
+                    self.backup.shared.say(&said);
+                }
+            }
+            Message::ServerKeySeen {
+                id,
+                server,
+                key,
+                warning,
+            } => {
+                let still = self.settings.shared_place(id);
+                if self.backup.shared.edited() == Some(id)
+                    && still.is_some_and(|place| place.server == server)
+                {
+                    self.backup.shared.show_key(&key, &warning);
+                }
+            }
+            Message::AcceptServer { id, key } => {
+                if let Some(mut place) = self.settings.shared_place(id) {
+                    place.server_key = Some(key);
+                    self.shared_places_kept(self.settings.keep_shared_place(&place));
+                    self.handle(Message::TestSharedPlace(id));
+                }
+            }
+            Message::RemoveSharedPlace(id) => self.ask_to_forget_shared_place(id),
+            Message::SharedPlaceForgotten(id) => {
+                self.shared_places_kept(self.settings.remove_shared_place(id));
+            }
+            Message::SharedAlbumsGoTo(at) => {
+                if let Some(place) = self.settings.shared_places().get(at) {
+                    self.shared_places_kept(self.settings.set_shared_albums_go_to(place.id));
+                }
+            }
             Message::DuplicateStorage(id) => match self.settings.duplicate_storage(id) {
                 Ok(new) => {
                     if let (Some(from), Some(new)) = (self.settings.storage(id), new) {
@@ -17189,6 +17349,38 @@ impl Ui {
             tasks::spawn_forget_backup(sender.clone(), id, remove);
         });
         dialog.present(Some(&self.window));
+    }
+
+    /// Asks before a place for shared albums leaves the list: what is shared
+    /// there can no longer be stopped from here.
+    fn ask_to_forget_shared_place(&self, id: u32) {
+        let Some(place) = self.settings.shared_place(id) else {
+            return;
+        };
+        let heading = tr("Remove “{}” from your connections?");
+        let heading = heading.replace("{}", &shared_places::called(&place));
+        let body = tr(
+            "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this connection again.",
+        );
+        let dialog = adw::AlertDialog::new(Some(&heading), Some(&body));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("go", &tr("Remove"));
+        dialog.set_response_appearance("go", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("go"), move |_, _| {
+            tasks::spawn_forget_shared_place(sender.clone(), id);
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Shows the places for shared albums as they are from now on.
+    fn shared_places_kept(&self, saved: Result<(), glib::Error>) {
+        if let Err(error) = saved {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
+        self.backup.show(&self.settings);
     }
 
     /// Shows what the keyring holds from now on.

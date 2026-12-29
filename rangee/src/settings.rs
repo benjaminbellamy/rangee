@@ -19,6 +19,7 @@ use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::places::DEFAULT_SERVICE;
 use rangee_core::queue::Job;
 use rangee_core::scan::Takes;
+use rangee_core::web_space::Way;
 
 const GROUP: &str = "rangee";
 const DELETE_FROM_CARD_DEFAULT: &str = "delete-from-card-default";
@@ -124,6 +125,23 @@ const STORAGE_PRICE: &str = "price";
 const STORAGE_DONE: &str = "done";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
 
+/// Before the number of a place for shared albums, the name of its group.
+const SHARED_PLACE_GROUP: &str = "shared-place-";
+const SHARED_WAY: &str = "way";
+const SHARED_ADDRESS: &str = "address";
+const SHARED_BUCKET: &str = "bucket";
+const SHARED_SERVER: &str = "server";
+const SHARED_USER: &str = "user";
+const SHARED_FOLDER: &str = "folder";
+const SHARED_SITE: &str = "site";
+const SHARED_SERVER_KEY: &str = "server-key";
+const SHARED_SECRET_SAVED: &str = "secret-saved";
+const SHARED_ALBUMS_GO_TO: &str = "shared-albums-go-to";
+
+fn shared_place_group(id: u32) -> String {
+    format!("{SHARED_PLACE_GROUP}{id}")
+}
+
 fn storage_group(id: u32) -> String {
     format!("{STORAGE_GROUP}{id}")
 }
@@ -191,6 +209,37 @@ impl Storage {
     /// What tells it from the others, for what is remembered of it.
     pub fn name(&self) -> String {
         format!("{}/{}", self.address, self.bucket)
+    }
+}
+
+/// A place albums shared by a link can go to, apart from the backup.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SharedPlace {
+    pub id: u32,
+    /// How files go to the web space; `None` for an S3 container.
+    pub way: Option<Way>,
+    /// Those of an S3 container.
+    pub address: String,
+    pub bucket: String,
+    /// Those of a web space: its server, the user there, the folder of the
+    /// albums, and the address that shows that folder.
+    pub server: String,
+    pub user: String,
+    pub folder: String,
+    pub site: String,
+    /// The key of the server the user accepted, for SFTP.
+    pub server_key: Option<String>,
+    /// Whether the keyring held its keys or its password when it was last
+    /// asked.
+    pub secret_saved: bool,
+}
+
+impl SharedPlace {
+    pub fn is_named(&self) -> bool {
+        match self.way {
+            None => !self.address.is_empty() && !self.bucket.is_empty(),
+            Some(_) => !self.server.is_empty() && !self.user.is_empty() && !self.site.is_empty(),
+        }
     }
 }
 
@@ -1393,6 +1442,125 @@ impl Settings {
         self.save()
     }
 
+    /// The places albums can be shared from, in the order they were added.
+    pub fn shared_places(&self) -> Vec<SharedPlace> {
+        let groups = self.file.groups();
+        let ids = groups.iter().filter_map(|group| {
+            group
+                .as_str()
+                .strip_prefix(SHARED_PLACE_GROUP)?
+                .parse()
+                .ok()
+        });
+        let mut ids: Vec<u32> = ids.collect();
+        ids.sort_unstable();
+        ids.into_iter()
+            .map(|id| {
+                let group = shared_place_group(id);
+                let kept = |key| {
+                    let kept = self.file.string(&group, key).ok();
+                    kept.map(String::from).unwrap_or_default()
+                };
+                SharedPlace {
+                    id,
+                    way: Way::parse(&kept(SHARED_WAY)),
+                    address: kept(SHARED_ADDRESS),
+                    bucket: kept(SHARED_BUCKET),
+                    server: kept(SHARED_SERVER),
+                    user: kept(SHARED_USER),
+                    folder: kept(SHARED_FOLDER),
+                    site: kept(SHARED_SITE),
+                    server_key: Some(kept(SHARED_SERVER_KEY)).filter(|key| !key.is_empty()),
+                    secret_saved: self
+                        .file
+                        .boolean(&group, SHARED_SECRET_SAVED)
+                        .unwrap_or(false),
+                }
+            })
+            .collect()
+    }
+
+    pub fn shared_place(&self, id: u32) -> Option<SharedPlace> {
+        let places = self.shared_places().into_iter();
+        places.into_iter().find(|place| place.id == id)
+    }
+
+    pub fn add_shared_place(&self) -> Result<u32, glib::Error> {
+        let id = self.shared_places().last().map_or(1, |last| last.id + 1);
+        self.keep_shared_place(&SharedPlace {
+            id,
+            ..SharedPlace::default()
+        })?;
+        Ok(id)
+    }
+
+    pub fn keep_shared_place(&self, place: &SharedPlace) -> Result<(), glib::Error> {
+        let group = shared_place_group(place.id);
+        for (key, text) in [
+            (SHARED_WAY, place.way.map_or("s3", Way::code)),
+            (SHARED_ADDRESS, &place.address),
+            (SHARED_BUCKET, &place.bucket),
+            (SHARED_SERVER, &place.server),
+            (SHARED_USER, &place.user),
+            (SHARED_FOLDER, &place.folder),
+            (SHARED_SITE, &place.site),
+            (
+                SHARED_SERVER_KEY,
+                place.server_key.as_deref().unwrap_or_default(),
+            ),
+        ] {
+            self.file.set_string(&group, key, text);
+        }
+        self.file
+            .set_boolean(&group, SHARED_SECRET_SAVED, place.secret_saved);
+        self.save()
+    }
+
+    /// Keeps what was typed of a place. What was true of the one before it is
+    /// not of another: its server is to be accepted again, and keys are no
+    /// password.
+    pub fn retype_shared_place(&self, typed: SharedPlace) -> Result<(), glib::Error> {
+        let Some(before) = self.shared_place(typed.id) else {
+            return Ok(());
+        };
+        let same_server = (typed.way, &typed.server) == (before.way, &before.server);
+        self.keep_shared_place(&SharedPlace {
+            server_key: before.server_key.filter(|_| same_server),
+            secret_saved: before.secret_saved && typed.way.is_some() == before.way.is_some(),
+            ..typed
+        })
+    }
+
+    /// Takes a place off the list. Its secret is to have left the keyring:
+    /// its number may be given to another one.
+    pub fn remove_shared_place(&self, id: u32) -> Result<(), glib::Error> {
+        self.file.remove_group(&shared_place_group(id))?;
+        self.save()
+    }
+
+    /// Whether this is a container the backup has: it holds nothing that
+    /// others may see.
+    pub fn is_backup(&self, place: &SharedPlace) -> bool {
+        let same = |storage: &Storage| {
+            storage.address.eq_ignore_ascii_case(&place.address) && storage.bucket == place.bucket
+        };
+        place.way.is_none() && place.is_named() && self.storages().iter().any(same)
+    }
+
+    /// Where the albums shared from now on go: the first place, until another
+    /// one is chosen.
+    pub fn shared_albums_go_to(&self) -> Option<SharedPlace> {
+        let chosen = self.file.integer(GROUP, SHARED_ALBUMS_GO_TO).ok();
+        let places = self.shared_places();
+        let chosen = places.iter().find(|place| Some(place.id as i32) == chosen);
+        chosen.or(places.first()).cloned()
+    }
+
+    pub fn set_shared_albums_go_to(&self, id: u32) -> Result<(), glib::Error> {
+        self.file.set_integer(GROUP, SHARED_ALBUMS_GO_TO, id as i32);
+        self.save()
+    }
+
     /// The storages the encrypted backup can go to, in the order they were
     /// added.
     pub fn storages(&self) -> Vec<Storage> {
@@ -2202,6 +2370,90 @@ mod tests {
             })
             .unwrap();
         assert_eq!(receiving(), [second]);
+    }
+
+    fn web_place(settings: &Settings) -> SharedPlace {
+        let place = SharedPlace {
+            id: settings.add_shared_place().unwrap(),
+            way: Some(Way::Sftp),
+            server: "ftp.example.org".to_string(),
+            user: "me".to_string(),
+            folder: "www/photos".to_string(),
+            site: "https://photos.example.org".to_string(),
+            server_key: Some("SHA256:one".to_string()),
+            secret_saved: true,
+            ..SharedPlace::default()
+        };
+        settings.keep_shared_place(&place).unwrap();
+        place
+    }
+
+    #[test]
+    fn a_place_for_shared_albums_is_kept_apart_from_the_backup() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        let place = web_place(&settings);
+        assert_eq!(settings.shared_places(), [place]);
+        assert_eq!(settings.storages(), []);
+        settings.add_storage().unwrap();
+        settings.remove_shared_place(1).unwrap();
+        assert_eq!(settings.shared_places(), []);
+        assert_eq!(settings.storages().len(), 1);
+    }
+
+    #[test]
+    fn another_server_is_to_be_accepted_again_and_keys_are_no_password() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        let place = web_place(&settings);
+        let retyped = |change: &dyn Fn(&mut SharedPlace)| {
+            settings.keep_shared_place(&place).unwrap();
+            let mut typed = SharedPlace {
+                server_key: None,
+                secret_saved: false,
+                ..place.clone()
+            };
+            change(&mut typed);
+            settings.retype_shared_place(typed).unwrap();
+            let kept = settings.shared_place(place.id).unwrap();
+            (kept.server_key.is_some(), kept.secret_saved)
+        };
+        assert_eq!(retyped(&|typed| typed.folder.clear()), (true, true));
+        let other = |typed: &mut SharedPlace| typed.server = "other.example.org".to_string();
+        assert_eq!(retyped(&other), (false, true));
+        assert_eq!(retyped(&|typed| typed.way = Some(Way::Ftps)), (false, true));
+        assert_eq!(retyped(&|typed| typed.way = None), (false, false));
+    }
+
+    #[test]
+    fn the_container_of_the_backup_takes_no_shared_album() {
+        let dir = tempfile::tempdir().unwrap();
+        let backup = "[storage-1]\naddress=https://s3.example\nbucket=photos\n";
+        let settings = settings_with(backup, dir.path());
+        let mut place = SharedPlace {
+            address: "https://S3.example".to_string(),
+            bucket: "photos".to_string(),
+            ..SharedPlace::default()
+        };
+        assert!(settings.is_backup(&place));
+        place.bucket = "shared".to_string();
+        assert!(!settings.is_backup(&place));
+        assert!(!settings.is_backup(&SharedPlace::default()));
+    }
+
+    #[test]
+    fn shared_albums_go_to_the_first_place_until_another_is_chosen() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        assert_eq!(settings.shared_albums_go_to(), None);
+        let first = settings.add_shared_place().unwrap();
+        let second = settings.add_shared_place().unwrap();
+        let used = || settings.shared_albums_go_to().map(|place| place.id);
+        assert_eq!(used(), Some(first));
+        settings.set_shared_albums_go_to(second).unwrap();
+        assert_eq!(used(), Some(second));
+        settings.remove_shared_place(second).unwrap();
+        assert_eq!(used(), Some(first));
     }
 
     fn paths(names: &[&str]) -> Vec<PathBuf> {

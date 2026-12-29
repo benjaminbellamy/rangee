@@ -60,6 +60,7 @@ mod ruler;
 mod safety;
 mod scripts;
 mod settings;
+mod shared_places;
 mod slideshow;
 mod tasks;
 mod translations;

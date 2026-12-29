@@ -105,6 +105,9 @@ pub enum Error {
     #[error("describing photos: {0}")]
     Describing(String),
 
+    /// The web space of the user could not be used for shared albums.
+    #[error("{0}")]
+    WebSpace(crate::web_space::Refusal),
     #[error("sharing photos: {0}")]
     Publishing(String),
 

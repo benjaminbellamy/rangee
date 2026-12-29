@@ -92,8 +92,34 @@ enum Failed {
 
 type Done<T> = std::result::Result<T, Failed>;
 
+/// Why a web space is not used, for the user to put it right.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum Refusal {
+    #[error("{0:?} is no address of a website")]
+    NoSite(String),
+    #[error("{0:?} is no name of a server")]
+    NoServer(String),
+    #[error("{0:?} is no folder of the web space")]
+    NoFolder(String),
+    #[error("the server was not accepted yet")]
+    NotAccepted,
+    /// With the key it shows now.
+    #[error("another server may be answering: its key is now {0}")]
+    OtherServer(String),
+    #[error("the server refuses the user or the password")]
+    WrongPassword,
+    #[error("the page is there, but others cannot open it")]
+    Closed,
+    /// With the address of the website.
+    #[error("the files go to the server, but {0} does not show them")]
+    NotShown(String),
+    /// With what the server says.
+    #[error("{0}")]
+    Other(String),
+}
+
 fn refused(reason: impl Into<String>) -> Error {
-    Error::Publishing(reason.into())
+    Error::WebSpace(Refusal::Other(reason.into()))
 }
 
 fn unreachable(error: impl ToString) -> Error {
@@ -314,9 +340,9 @@ impl WebSpace {
     fn trusting(access: &WebAccess, roots: RootCertStore) -> Result<WebSpace> {
         let site = access.site.trim().trim_end_matches('/');
         let site = match site.split_once("://") {
-            _ if site.is_empty() => return Err(refused("no address of a website")),
+            _ if site.is_empty() => return Err(Error::WebSpace(Refusal::NoSite(String::new()))),
             Some(("http" | "https", _)) => site.to_string(),
-            Some(_) => return Err(refused(format!("{site} is no address of a website"))),
+            Some(_) => return Err(Error::WebSpace(Refusal::NoSite(site.to_string()))),
             None => format!("https://{site}"),
         };
         let server = access.server.trim();
@@ -325,11 +351,11 @@ impl WebSpace {
             .map_or(server, |(_, server)| server);
         let server = server.trim_end_matches('/').to_string();
         if server.is_empty() {
-            return Err(refused("no name of a server"));
+            return Err(Error::WebSpace(Refusal::NoServer(server)));
         }
         let folder = access.folder.trim().trim_end_matches('/');
         if folder.split('/').any(|part| part == "..") {
-            return Err(refused(format!("{folder} is no folder of the web space")));
+            return Err(Error::WebSpace(Refusal::NoFolder(folder.to_string())));
         }
         Ok(WebSpace {
             access: WebAccess {
@@ -357,7 +383,7 @@ impl WebSpace {
             None => Ok((server, self.access.way.port())),
             Some((name, port)) => match port.parse() {
                 Ok(port) => Ok((name, port)),
-                Err(_) => Err(refused(format!("{server} is no name of a server"))),
+                Err(_) => Err(Error::WebSpace(Refusal::NoServer(server.to_string()))),
             },
         }
     }
@@ -407,12 +433,10 @@ impl WebSpace {
         let runtime = runtime()?;
         let (key, session) = self.reach(&runtime)?;
         let Some(mut session) = session else {
-            return Err(match self.access.server_key {
-                None => refused("the server was not accepted yet"),
-                Some(_) => refused(format!(
-                    "another server may be answering: its key is now {key}"
-                )),
-            });
+            return Err(Error::WebSpace(match self.access.server_key {
+                None => Refusal::NotAccepted,
+                Some(_) => Refusal::OtherServer(key),
+            }));
         };
         let (user, password) = (&self.access.user, &self.access.password);
         let opened = runtime.block_on(async {
@@ -429,7 +453,7 @@ impl WebSpace {
         match opened {
             Err(_) => Err(unreachable("it does not answer")),
             Ok(Err(error)) => Err(unreachable(error)),
-            Ok(Ok(None)) => Err(refused("the server refuses the user or the password")),
+            Ok(Ok(None)) => Err(Error::WebSpace(Refusal::WrongPassword)),
             Ok(Ok(Some(Err(error)))) => Err(unreachable(error)),
             Ok(Ok(Some(Ok(files)))) => {
                 files.set_timeout(ANSWER_TIMEOUT.as_secs());
@@ -467,7 +491,7 @@ impl WebSpace {
                 .login(self.access.user.as_str(), self.access.password.as_str())
                 .map_err(|error| match of_ftp(error) {
                     Failed::Lost(reason) => unreachable(reason),
-                    _ => refused("the server refuses the user or the password"),
+                    _ => Error::WebSpace(Refusal::WrongPassword),
                 })?;
             files.transfer_type(FileType::Binary).map_err(unreachable)?;
             let home = files.pwd().map_err(unreachable)?;
@@ -556,10 +580,7 @@ impl WebSpace {
         self.drop_folder(&folder)?;
         match shown? {
             Some(page) if page.trim() == word => Ok(()),
-            _ => Err(refused(format!(
-                "the files go to the server, but {} does not show them",
-                self.address_of("")
-            ))),
+            _ => Err(Error::WebSpace(Refusal::NotShown(self.address_of("")))),
         }
     }
 }

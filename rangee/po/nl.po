@@ -278,8 +278,8 @@ msgstr "Analyse"
 msgid "Local copies"
 msgstr "Lokale kopieën"
 
-msgid "S3 Backup"
-msgstr "S3-back-up"
+msgid "S3/FTP connections"
+msgstr "S3/FTP-verbindingen"
 
 msgid "AI"
 msgstr "AI"
@@ -1685,8 +1685,8 @@ msgstr "Er is geen container met deze naam op dit endpoint. Controleer de naam e
 msgid "These keys may not use this container. At OVH, let their user read and write in it."
 msgstr "Deze sleutels mogen deze container niet gebruiken. Laat hun gebruiker er bij OVH in lezen en schrijven."
 
-msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3 Backup."
-msgstr "Deze regio biedt het gekozen soort opslag niet aan. Kies een ander soort in de instellingen, onder S3-back-up."
+msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3/FTP connections."
+msgstr "Deze regio biedt de gekozen soort opslag niet. Kies een andere in de instellingen, onder S3/FTP-verbindingen."
 
 msgid "The clock of this computer is wrong. Set it right, then try again."
 msgstr "De klok van deze computer loopt verkeerd. Zet hem goed en probeer het opnieuw."
@@ -1694,8 +1694,8 @@ msgstr "De klok van deze computer loopt verkeerd. Zet hem goed en probeer het op
 msgid "This container is in another region. Copy its endpoint again."
 msgstr "Deze container staat in een andere regio. Kopieer het endpoint opnieuw."
 
-msgid "Add a storage"
-msgstr "Opslag toevoegen"
+msgid "Add a connection for the backup"
+msgstr "Verbinding voor de back-up toevoegen"
 
 msgid "Add another container to the list, at OVH or elsewhere"
 msgstr "Nog een container aan de lijst toevoegen, bij OVH of elders"
@@ -1798,6 +1798,9 @@ msgstr "Deze opslag uit de lijst halen. Wat erin staat, blijft online"
 
 msgid "All your storages together:"
 msgstr "Al uw opslagplaatsen samen:"
+
+msgid "This connection is only for shared albums."
+msgstr "Deze verbinding is alleen voor gedeelde albums."
 
 msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
 msgstr "De sleutels en de wachtwoordzin van ‘{}’ op deze computer vergeten. De back-up blijft online, maar rangée kan hem pas weer gebruiken als u ze opnieuw typt"
@@ -2582,6 +2585,117 @@ msgstr "Programma’s starten"
 msgid "Change the photos"
 msgstr "Foto’s wijzigen"
 
+msgid "FTP with encryption"
+msgstr "FTP met versleuteling"
+
+msgid "New connection"
+msgstr "Nieuwe verbinding"
+
+msgid "This container is for the backup: shared albums need another one, only for them"
+msgstr "Deze container is voor de back-up: gedeelde albums hebben een andere nodig, alleen voor hen"
+
+msgid "Its server, its user or the address of its website is lacking"
+msgstr "De server, de gebruiker of het adres van de website ontbreekt"
+
+msgid "Its password is lacking"
+msgstr "Het wachtwoord ontbreekt"
+
+msgid "You did not accept its server yet: press Test"
+msgstr "U hebt de server nog niet aanvaard: druk op Testen"
+
+msgid "The address of the website is not one: it begins with https://"
+msgstr "Dit is geen adres van een website: het begint met https://"
+
+msgid "The name of the server is not one. Copy it again."
+msgstr "Dit is geen naam van een server. Kopieer hem opnieuw."
+
+msgid "The folder is not one: type names with “/” between them, and no “..”."
+msgstr "Dit is geen map: typ namen met “/” ertussen, zonder “..”."
+
+msgid "This server is not the one you accepted. Either your hosting company changed its key, or another server answers in its place. Ask the company before you accept it. Your password was not sent."
+msgstr "Deze server is niet de server die u hebt aanvaard. Ofwel heeft uw hostingbedrijf de sleutel gewijzigd, ofwel antwoordt een andere server in zijn plaats. Vraag het aan het bedrijf voordat u hem aanvaardt. Uw wachtwoord is niet verzonden."
+
+msgid "The server refuses this user or this password."
+msgstr "De server weigert deze gebruiker of dit wachtwoord."
+
+msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
+msgstr "De bestanden komen aan, maar niemand kan ze openen. Laat bij OVH de gebruiker van deze sleutels deze container beheren."
+
+msgid "The files arrive on the server, but {} does not show them. Check the folder and the address of the website: that address must show that folder."
+msgstr "De bestanden komen op de server aan, maar {} toont ze niet. Controleer de map en het adres van de website: dat adres moet die map tonen."
+
+msgid "The server says:"
+msgstr "De server zegt:"
+
+msgid "The server or the website does not answer. Check their names, and your Internet connection."
+msgstr "De server of de website antwoordt niet. Controleer de namen en uw internetverbinding."
+
+msgid "Add a connection for shared albums"
+msgstr "Verbinding voor gedeelde albums toevoegen"
+
+msgid "Add an S3 container only for shared albums, or your web hosting"
+msgstr "Een S3-container alleen voor gedeelde albums toevoegen, of uw webhosting"
+
+msgid "What your storage or your hosting company gives you. With both SFTP and FTP, choose SFTP"
+msgstr "Wat uw opslag- of hostingbedrijf u geeft. Kies SFTP als u zowel SFTP als FTP hebt"
+
+msgid "The name of the server, as your hosting company gives it"
+msgstr "De naam van de server, zoals uw hostingbedrijf die geeft"
+
+msgid "The name your hosting company gave you to send files"
+msgstr "De naam die uw hostingbedrijf u gaf om bestanden te verzenden"
+
+msgid "The folder of the server the shared albums go in"
+msgstr "De map op de server waar de gedeelde albums in komen"
+
+msgid "The address that shows this folder in a browser: links begin with it"
+msgstr "Het adres dat deze map in een browser toont: links beginnen ermee"
+
+msgid "Keep both keys in the keyring of the system"
+msgstr "Beide sleutels in de sleutelbos van het systeem bewaren"
+
+msgid "Password"
+msgstr "Wachtwoord"
+
+msgid "The password your hosting company gave you to send files"
+msgstr "Het wachtwoord dat uw hostingbedrijf u gaf om bestanden te verzenden"
+
+msgid "Keep the password in the keyring of the system"
+msgstr "Het wachtwoord in de sleutelbos van het systeem bewaren"
+
+msgid "Send a tiny page, look at it as anyone would, then take it away"
+msgstr "Een piepkleine pagina verzenden, die bekijken zoals iedereen, en ze dan weghalen"
+
+msgid "Accept this server"
+msgstr "Deze server aanvaarden"
+
+msgid "Send the password to this server from now on, and to no other"
+msgstr "Het wachtwoord voortaan naar deze server verzenden, en naar geen andere"
+
+msgid "The connection used for the albums you share by a link from now on"
+msgstr "De verbinding voor de albums die u voortaan via een link deelt"
+
+msgid "Set up"
+msgstr "Instellen"
+
+msgid "Open the S3/FTP connections, to add one for shared albums"
+msgstr "De S3/FTP-verbindingen openen, om er een voor gedeelde albums toe te voegen"
+
+msgid "This server shows the key below. If your hosting company gives the key of its server, compare them: they must be the same. No password is sent before you accept."
+msgstr "Deze server toont de sleutel hieronder. Als uw hostingbedrijf de sleutel van zijn server geeft, vergelijk ze: ze moeten gelijk zijn. Er wordt geen wachtwoord verzonden voordat u aanvaardt."
+
+msgid "Ready. New shared albums go there"
+msgstr "Klaar. Nieuwe gedeelde albums komen daar"
+
+msgid "Ready"
+msgstr "Klaar"
+
+msgid "Show the details of this connection below"
+msgstr "De gegevens van deze verbinding hieronder tonen"
+
+msgid "Take this connection off the list. The albums shared there stay online"
+msgstr "Deze verbinding uit de lijst halen. De daar gedeelde albums blijven online"
+
 msgid "Moving photos"
 msgstr "Bewegende foto’s"
 
@@ -2855,8 +2969,8 @@ msgstr "De sleutel is vergeten"
 msgid "The key is saved in the keyring of this computer"
 msgstr "De sleutel is opgeslagen in de sleutelbos van deze computer"
 
-msgid "No key of the storage is saved: give both in the settings, under S3 Backup"
-msgstr "Er is geen sleutel van de opslag opgeslagen: geef ze allebei op in de instellingen, onder S3-back-up"
+msgid "No key of the storage is saved: give both in the settings, under S3/FTP connections"
+msgstr "Er is geen sleutel van de opslag bewaard: geef ze allebei in de instellingen, onder S3/FTP-verbindingen"
 
 msgid "The storage accepts the keys."
 msgstr "De opslag aanvaardt de sleutels."
@@ -2869,6 +2983,12 @@ msgstr "De sleutels konden niet worden opgeslagen"
 
 msgid "The keys are saved in the keyring of this computer."
 msgstr "De sleutels zijn opgeslagen in de sleutelbos van deze computer."
+
+msgid "It works: albums can be shared from there."
+msgstr "Het werkt: albums kunnen van daar worden gedeeld."
+
+msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
+msgstr "Maar deze container bewaart versies: foto’s die u niet meer deelt, zouden er verborgen in blijven, en u zou ervoor blijven betalen. Schakel Versioning er bij OVH voor uit."
 
 msgid "The passphrase is no longer in the keyring of this computer"
 msgstr "De wachtwoordzin staat niet meer in de sleutelbos van deze computer"
@@ -2894,8 +3014,8 @@ msgstr "Regels van de terugblikken schrijven"
 msgid "Album deleted:"
 msgstr "Album verwijderd:"
 
-msgid "No passphrase is saved: give it in the settings, under S3 Backup"
-msgstr "Er is geen wachtwoordzin opgeslagen: geef hem op in de instellingen, onder S3-back-up"
+msgid "No passphrase is saved: give it in the settings, under S3/FTP connections"
+msgstr "Er is geen wachtwoordzin bewaard: geef hem in de instellingen, onder S3/FTP-verbindingen"
 
 msgid "No working drive is active"
 msgstr "Er is geen werkschijf actief"
@@ -4238,29 +4358,32 @@ msgstr "Als het niet de taal van uw bijschriften is, vertaalt een model ze voor 
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr "Die staat bij de licentie in de gedeelde kopieën. Uw foto’s op de schijf worden nooit gewijzigd."
 
-msgid "Other places"
-msgstr "Andere plekken"
+msgid "Albums shared by a link"
+msgstr "Via een link gedeelde albums"
 
-msgid "An album behind a link"
-msgstr "Een album achter een link"
+msgid "Connection that new shared albums go to"
+msgstr "Verbinding waar nieuwe gedeelde albums naartoe gaan"
 
-msgid "Set up"
-msgstr "Instellen"
+msgid "A connection is a place online that rangée sends to. It is either for your backup, which nobody else can read, or for the albums you share by a link, which others see: never for both."
+msgstr "Een verbinding is een plaats online waar rangée naartoe verzendt. Ze is ofwel voor uw back-up, die niemand anders kan lezen, ofwel voor de albums die u via een link deelt en die anderen zien: nooit voor beide."
 
-msgid "Encrypted backup online"
-msgstr "Versleutelde online back-up"
+msgid "Connections for the backup"
+msgstr "Verbindingen voor de back-up"
 
 msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
 msgstr "rangée stuurt een kopie van de albums die u kiest, en van wat u over uw foto’s zegt, naar opslag die u huurt. Alles gaat op deze computer op slot voordat het vertrekt: het bedrijf dat het bewaart, ziet uw foto’s niet en hun namen ook niet. De stappen bij OVH staan onderaan deze pagina. Andere S3-opslag werkt ook."
-
-msgid "Your storages"
-msgstr "Uw opslagplaatsen"
 
 msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
 msgstr "De back-ups gaan naar elke aangevinkte opslag. Elke opslag heeft eigen sleutels, een eigen wachtwoordzin en eigen albums."
 
 msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
 msgstr "Naar elke aangevinkte opslag sturen wat die nog niet bevat. U kunt stoppen: de volgende back-up gaat daar verder"
+
+msgid "Connections for shared albums"
+msgstr "Verbindingen voor gedeelde albums"
+
+msgid "Use an S3 container kept only for this, or the web hosting you already have. Most hosting companies give SFTP, or FTP with encryption: links then begin with the address of your own website. FTP without encryption would show your password to others: rangée does not use it."
+msgstr "Gebruik een S3-container alleen hiervoor, of de webhosting die u al hebt. De meeste hostingbedrijven geven SFTP, of FTP met versleuteling: links beginnen dan met het adres van uw eigen website. FTP zonder versleuteling zou uw wachtwoord aan anderen tonen: rangée gebruikt het niet."
 
 msgid "The storage"
 msgstr "De opslag"
@@ -4306,6 +4429,36 @@ msgstr "Voor OVH gebruikt rangée de openbare prijzen van december 2026, zonder 
 
 msgid "See which photos are in this container"
 msgstr "Bekijken welke foto’s in deze container staan"
+
+msgid "The connection"
+msgstr "De verbinding"
+
+msgid "Kind"
+msgstr "Soort"
+
+msgid "Create the container as the steps at the bottom say, but leave “Versioning” off: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
+msgstr "Maak de container zoals de stappen onderaan zeggen, maar laat “Versioning” uit: wat u niet meer deelt, wordt dan echt verwijderd. De naam van de container staat in de links: kies er een die niets persoonlijks zegt."
+
+msgid "Server"
+msgstr "Server"
+
+msgid "User"
+msgstr "Gebruiker"
+
+msgid "The password. It is kept in the keyring of this computer, never on the drive"
+msgstr "Het wachtwoord. Het wordt in de sleutelbos van deze computer bewaard, nooit op de schijf"
+
+msgid "Folder on the server"
+msgstr "Map op de server"
+
+msgid "Address of the website that shows this folder"
+msgstr "Adres van de website die deze map toont"
+
+msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
+msgstr "Uw hostingbedrijf geeft de server, de gebruiker en het wachtwoord, vaak onder “FTP-toegang”. Voorbeeld: als de bestanden van www.example.org in de map “www” staan, typ dan de map “www/photos” en het adres “https://www.example.org/photos”."
+
+msgid "Check that rangée can put an album there, and that others can see it"
+msgstr "Controleren of rangée er een album kan plaatsen, en of anderen het kunnen zien"
 
 msgid "At OVH"
 msgstr "Bij OVH"
@@ -4958,6 +5111,12 @@ msgstr "De server wordt gevraagd…"
 msgid "Not connected: the server was told no."
 msgstr "Niet verbonden: op de server is geweigerd."
 
+msgid "The password is saved in the keyring of this computer."
+msgstr "Het wachtwoord is bewaard in de sleutelbos van deze computer."
+
+msgid "Trying the connection…"
+msgstr "De verbinding wordt getest…"
+
 msgid "Select the working drive first."
 msgstr "Kies eerst de werkschijf."
 
@@ -5251,6 +5410,12 @@ msgstr "Wat erin staat, blijft online. Om hem weer te gebruiken, moet u de sleut
 
 msgid "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it."
 msgstr "Controleer of de wachtwoordzin op papier staat: rangée kent hem dan niet meer, en zonder die zin kan niemand de back-up openen."
+
+msgid "Remove “{}” from your connections?"
+msgstr "“{}” uit uw verbindingen verwijderen?"
+
+msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this connection again."
+msgstr "De daar al gedeelde albums blijven online: wie de link heeft, ziet ze nog. rangée kan ze pas weer wijzigen of het delen ervan stoppen als u deze verbinding opnieuw toevoegt."
 
 msgid "This copy is being synced: wait for the end."
 msgstr "Deze kopie wordt gesynchroniseerd: wacht tot het klaar is."

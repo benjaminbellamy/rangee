@@ -141,9 +141,11 @@ pub fn features() -> Vec<Feature> {
             "copies of the photos on another disk or a NAS",
             || Message::ShowSettings(crate::copies_setup::TAB),
         ),
-        setting(tr("S3 Backup"), "backup of the photos online", || {
-            Message::ShowSettings(crate::online_backup::TAB)
-        }),
+        setting(
+            tr("S3/FTP connections"),
+            "backup of the photos online, web hosting for shared albums",
+            || Message::ShowSettings(crate::online_backup::TAB),
+        ),
         setting(
             tr("AI"),
             "turn AI on or off, choose the models, language of the captions",

@@ -278,8 +278,8 @@ msgstr "Analisi"
 msgid "Local copies"
 msgstr "Copie locali"
 
-msgid "S3 Backup"
-msgstr "Backup S3"
+msgid "S3/FTP connections"
+msgstr "Connessioni S3/FTP"
 
 msgid "AI"
 msgstr "IA"
@@ -1685,8 +1685,8 @@ msgstr "Non c'è nessun contenitore con questo nome a questo endpoint. Controlla
 msgid "These keys may not use this container. At OVH, let their user read and write in it."
 msgstr "Queste chiavi non possono usare questo contenitore. Su OVH, permetti al loro utente di leggere e scrivere."
 
-msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3 Backup."
-msgstr "Questa regione non offre il tipo di spazio scelto. Scegline un altro nelle impostazioni, sotto Backup S3."
+msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3/FTP connections."
+msgstr "Questa regione non offre il tipo di spazio che hai scelto. Scegline un altro nelle impostazioni, in Connessioni S3/FTP."
 
 msgid "The clock of this computer is wrong. Set it right, then try again."
 msgstr "L'orologio di questo computer non è giusto. Regolalo, poi riprova."
@@ -1694,8 +1694,8 @@ msgstr "L'orologio di questo computer non è giusto. Regolalo, poi riprova."
 msgid "This container is in another region. Copy its endpoint again."
 msgstr "Questo contenitore è in un'altra regione. Copia di nuovo il suo endpoint."
 
-msgid "Add a storage"
-msgstr "Aggiungi uno spazio online"
+msgid "Add a connection for the backup"
+msgstr "Aggiungi una connessione per il backup"
 
 msgid "Add another container to the list, at OVH or elsewhere"
 msgstr "Aggiungi un altro contenitore all'elenco, su OVH o altrove"
@@ -1798,6 +1798,9 @@ msgstr "Togli questo spazio online dall'elenco. Ciò che contiene resta online"
 
 msgid "All your storages together:"
 msgstr "Tutti i tuoi spazi online insieme:"
+
+msgid "This connection is only for shared albums."
+msgstr "Questa connessione è solo per gli album condivisi."
 
 msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
 msgstr "Dimentica le chiavi e la passphrase di “{}” su questo computer. Il backup resta online, ma rangée non può usarlo finché non le digiti di nuovo"
@@ -2582,6 +2585,117 @@ msgstr "Esegui i programmi"
 msgid "Change the photos"
 msgstr "Modifica le foto"
 
+msgid "FTP with encryption"
+msgstr "FTP con cifratura"
+
+msgid "New connection"
+msgstr "Nuova connessione"
+
+msgid "This container is for the backup: shared albums need another one, only for them"
+msgstr "Questo contenitore è per il backup: gli album condivisi ne richiedono un altro, solo per loro"
+
+msgid "Its server, its user or the address of its website is lacking"
+msgstr "Mancano il server, l'utente o l'indirizzo del sito"
+
+msgid "Its password is lacking"
+msgstr "Manca la password"
+
+msgid "You did not accept its server yet: press Test"
+msgstr "Non hai ancora accettato il suo server: premi Prova"
+
+msgid "The address of the website is not one: it begins with https://"
+msgstr "L'indirizzo del sito non è valido: comincia con https://"
+
+msgid "The name of the server is not one. Copy it again."
+msgstr "Il nome del server non è valido. Copialo di nuovo."
+
+msgid "The folder is not one: type names with “/” between them, and no “..”."
+msgstr "La cartella non è valida: scrivi nomi separati da «/», senza «..»."
+
+msgid "This server is not the one you accepted. Either your hosting company changed its key, or another server answers in its place. Ask the company before you accept it. Your password was not sent."
+msgstr "Questo server non è quello che hai accettato. O il tuo fornitore di hosting ha cambiato la chiave, o un altro server risponde al suo posto. Chiedi al fornitore prima di accettarlo. La tua password non è stata inviata."
+
+msgid "The server refuses this user or this password."
+msgstr "Il server rifiuta questo utente o questa password."
+
+msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
+msgstr "I file arrivano, ma nessuno può aprirli. Su OVH, lascia che l'utente di queste chiavi amministri questo contenitore."
+
+msgid "The files arrive on the server, but {} does not show them. Check the folder and the address of the website: that address must show that folder."
+msgstr "I file arrivano sul server, ma {} non li mostra. Controlla la cartella e l'indirizzo del sito: quell'indirizzo deve mostrare quella cartella."
+
+msgid "The server says:"
+msgstr "Il server dice:"
+
+msgid "The server or the website does not answer. Check their names, and your Internet connection."
+msgstr "Il server o il sito non risponde. Controlla i loro nomi e la tua connessione a Internet."
+
+msgid "Add a connection for shared albums"
+msgstr "Aggiungi una connessione per gli album condivisi"
+
+msgid "Add an S3 container only for shared albums, or your web hosting"
+msgstr "Aggiungi un contenitore S3 solo per gli album condivisi, oppure il tuo hosting"
+
+msgid "What your storage or your hosting company gives you. With both SFTP and FTP, choose SFTP"
+msgstr "Quello che ti dà il tuo spazio online o il tuo fornitore di hosting. Con SFTP e FTP insieme, scegli SFTP"
+
+msgid "The name of the server, as your hosting company gives it"
+msgstr "Il nome del server, come lo dà il tuo fornitore di hosting"
+
+msgid "The name your hosting company gave you to send files"
+msgstr "Il nome che ti ha dato il fornitore di hosting per inviare file"
+
+msgid "The folder of the server the shared albums go in"
+msgstr "La cartella del server in cui vanno gli album condivisi"
+
+msgid "The address that shows this folder in a browser: links begin with it"
+msgstr "L'indirizzo che mostra questa cartella in un browser: i link cominciano così"
+
+msgid "Keep both keys in the keyring of the system"
+msgstr "Conserva le due chiavi nel portachiavi del sistema"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "The password your hosting company gave you to send files"
+msgstr "La password che ti ha dato il fornitore di hosting per inviare file"
+
+msgid "Keep the password in the keyring of the system"
+msgstr "Conserva la password nel portachiavi del sistema"
+
+msgid "Send a tiny page, look at it as anyone would, then take it away"
+msgstr "Invia una pagina minuscola, guardala come farebbe chiunque, poi toglila"
+
+msgid "Accept this server"
+msgstr "Accetta questo server"
+
+msgid "Send the password to this server from now on, and to no other"
+msgstr "Da ora in poi invia la password a questo server, e a nessun altro"
+
+msgid "The connection used for the albums you share by a link from now on"
+msgstr "La connessione usata da ora in poi per gli album che condividi con un link"
+
+msgid "Set up"
+msgstr "Configura"
+
+msgid "Open the S3/FTP connections, to add one for shared albums"
+msgstr "Apri le connessioni S3/FTP, per aggiungerne una per gli album condivisi"
+
+msgid "This server shows the key below. If your hosting company gives the key of its server, compare them: they must be the same. No password is sent before you accept."
+msgstr "Questo server mostra la chiave qui sotto. Se il tuo fornitore di hosting dà la chiave del suo server, confrontale: devono essere uguali. Nessuna password viene inviata prima che tu accetti."
+
+msgid "Ready. New shared albums go there"
+msgstr "Pronta. I nuovi album condivisi vanno lì"
+
+msgid "Ready"
+msgstr "Pronta"
+
+msgid "Show the details of this connection below"
+msgstr "Mostra qui sotto i dettagli di questa connessione"
+
+msgid "Take this connection off the list. The albums shared there stay online"
+msgstr "Togli questa connessione dall'elenco. Gli album condivisi lì restano online"
+
 msgid "Moving photos"
 msgstr "Foto in movimento"
 
@@ -2855,8 +2969,8 @@ msgstr "La chiave è stata dimenticata"
 msgid "The key is saved in the keyring of this computer"
 msgstr "La chiave è salvata nel portachiavi di questo computer"
 
-msgid "No key of the storage is saved: give both in the settings, under S3 Backup"
-msgstr "Nessuna chiave dello spazio online salvata: indicarle tutte e due nelle impostazioni, sotto Backup S3"
+msgid "No key of the storage is saved: give both in the settings, under S3/FTP connections"
+msgstr "Nessuna chiave dello spazio online è salvata: scrivile entrambe nelle impostazioni, in Connessioni S3/FTP"
 
 msgid "The storage accepts the keys."
 msgstr "Lo spazio online accetta le chiavi."
@@ -2869,6 +2983,12 @@ msgstr "Non è stato possibile salvare le chiavi"
 
 msgid "The keys are saved in the keyring of this computer."
 msgstr "Le chiavi sono salvate nel portachiavi di questo computer."
+
+msgid "It works: albums can be shared from there."
+msgstr "Funziona: gli album possono essere condivisi da lì."
+
+msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
+msgstr "Ma questo contenitore conserva le versioni: le foto che smetti di condividere ci resterebbero, nascoste, e continueresti a pagarle. Disattiva Versioning per lui su OVH."
 
 msgid "The passphrase is no longer in the keyring of this computer"
 msgstr "La passphrase non è più nel portachiavi di questo computer"
@@ -2894,8 +3014,8 @@ msgstr "Scrittura delle righe dei ricordi"
 msgid "Album deleted:"
 msgstr "Album eliminato:"
 
-msgid "No passphrase is saved: give it in the settings, under S3 Backup"
-msgstr "Nessuna passphrase salvata: indicarla nelle impostazioni, sotto Backup S3"
+msgid "No passphrase is saved: give it in the settings, under S3/FTP connections"
+msgstr "Nessuna passphrase è salvata: scrivila nelle impostazioni, in Connessioni S3/FTP"
 
 msgid "No working drive is active"
 msgstr "Nessuna unità di lavoro è attiva"
@@ -4238,29 +4358,32 @@ msgstr "Quando non è la lingua delle tue didascalie, un modello le traduce per 
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr "Accompagna la licenza nelle copie condivise. Le tue foto sull'unità non vengono mai modificate."
 
-msgid "Other places"
-msgstr "Altri luoghi"
+msgid "Albums shared by a link"
+msgstr "Album condivisi con un link"
 
-msgid "An album behind a link"
-msgstr "Un album dietro un link"
+msgid "Connection that new shared albums go to"
+msgstr "Connessione in cui vanno i nuovi album condivisi"
 
-msgid "Set up"
-msgstr "Configura"
+msgid "A connection is a place online that rangée sends to. It is either for your backup, which nobody else can read, or for the albums you share by a link, which others see: never for both."
+msgstr "Una connessione è un posto online a cui rangée invia. È o per il tuo backup, che nessun altro può leggere, o per gli album che condividi con un link, che altri vedono: mai per entrambi."
 
-msgid "Encrypted backup online"
-msgstr "Backup cifrato online"
+msgid "Connections for the backup"
+msgstr "Connessioni per il backup"
 
 msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
 msgstr "rangée invia una copia degli album che scegli, e di ciò che dici delle tue foto, a uno spazio online che affitti. Tutto viene chiuso a chiave su questo computer prima di partire: l'azienda che lo conserva non vede né le tue foto né i loro nomi. I passi da seguire su OVH sono in fondo a questa pagina. Va bene anche qualsiasi altro spazio S3."
-
-msgid "Your storages"
-msgstr "I tuoi spazi online"
 
 msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
 msgstr "I backup vanno in ogni spazio online spuntato. Ognuno ha le sue chiavi, la sua passphrase e i suoi album."
 
 msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
 msgstr "Invia a ogni spazio online spuntato ciò che non contiene ancora. Puoi interromperlo: il prossimo riprenderà da lì"
+
+msgid "Connections for shared albums"
+msgstr "Connessioni per gli album condivisi"
+
+msgid "Use an S3 container kept only for this, or the web hosting you already have. Most hosting companies give SFTP, or FTP with encryption: links then begin with the address of your own website. FTP without encryption would show your password to others: rangée does not use it."
+msgstr "Usa un contenitore S3 solo per questo, o l'hosting che hai già. La maggior parte dei fornitori di hosting dà SFTP, o FTP con cifratura: i link cominciano allora con l'indirizzo del tuo sito. FTP senza cifratura mostrerebbe la tua password ad altri: rangée non lo usa."
 
 msgid "The storage"
 msgstr "Lo spazio online"
@@ -4306,6 +4429,36 @@ msgstr "Per OVH, rangée usa i suoi prezzi pubblici di dicembre 2026, tasse escl
 
 msgid "See which photos are in this container"
 msgstr "Vedi quali foto sono in questo contenitore"
+
+msgid "The connection"
+msgstr "La connessione"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Create the container as the steps at the bottom say, but leave “Versioning” off: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
+msgstr "Crea il contenitore come dicono i passi in basso, ma lascia «Versioning» disattivato: ciò che smetti di condividere viene allora eliminato davvero. Il nome del contenitore si vede nei link: scegline uno che non dica nulla di privato."
+
+msgid "Server"
+msgstr "Server"
+
+msgid "User"
+msgstr "Utente"
+
+msgid "The password. It is kept in the keyring of this computer, never on the drive"
+msgstr "La password. È conservata nel portachiavi di questo computer, mai sull'unità"
+
+msgid "Folder on the server"
+msgstr "Cartella sul server"
+
+msgid "Address of the website that shows this folder"
+msgstr "Indirizzo del sito che mostra questa cartella"
+
+msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
+msgstr "Il tuo fornitore di hosting dà il server, l'utente e la password, spesso in «Accesso FTP». Esempio: quando i file di www.example.org sono nella cartella «www», scrivi la cartella «www/photos» e l'indirizzo «https://www.example.org/photos»."
+
+msgid "Check that rangée can put an album there, and that others can see it"
+msgstr "Controlla che rangée possa metterci un album e che altri possano vederlo"
 
 msgid "At OVH"
 msgstr "Su OVH"
@@ -4958,6 +5111,12 @@ msgstr "Si interroga il server…"
 msgid "Not connected: the server was told no."
 msgstr "Non connesso: sul server è stato rifiutato."
 
+msgid "The password is saved in the keyring of this computer."
+msgstr "La password è salvata nel portachiavi di questo computer."
+
+msgid "Trying the connection…"
+msgstr "Prova della connessione…"
+
 msgid "Select the working drive first."
 msgstr "Scegli prima l'unità di lavoro."
 
@@ -5251,6 +5410,12 @@ msgstr "Ciò che contiene resta online. Per usarlo di nuovo dovrai digitare le s
 
 msgid "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it."
 msgstr "Controlla che la passphrase sia scritta su carta: rangée non la conoscerà più, e senza di essa nessuno può aprire il backup."
+
+msgid "Remove “{}” from your connections?"
+msgstr "Rimuovere «{}» dalle tue connessioni?"
+
+msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this connection again."
+msgstr "Gli album già condivisi lì restano online: chi ha il loro link li vede ancora. rangée potrà cambiarli o smettere di condividerli solo quando aggiungerai di nuovo questa connessione."
 
 msgid "This copy is being synced: wait for the end."
 msgstr "Questa copia è in corso di sincronizzazione: attendi la fine."

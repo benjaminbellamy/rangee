@@ -25,7 +25,7 @@ use crate::marks::{Codes, Marks};
 use crate::publish::{Files, NotPublished, Published, files_to_send};
 use crate::rights::{Licence, Rights};
 use crate::s3::{Bucket, Object};
-use crate::web_space::PART;
+use crate::web_space::{PART, Refusal};
 use crate::written::plain;
 use crate::{Error, Result, now_utc};
 
@@ -501,6 +501,19 @@ impl Sending<'_> {
     }
 }
 
+/// Puts a small file in a container, looks at it as anyone does, and takes it
+/// away: tells whether albums can be shared from there.
+pub fn check(bucket: &Bucket) -> Result<()> {
+    let key = format!("{}/{PAGE}", folder_name("rangee")?);
+    bucket.put_open(&key, b"rangee", "text/plain", ASK_AGAIN)?;
+    let open = bucket.is_open(&key);
+    bucket.delete(&key)?;
+    match open? {
+        true => Ok(()),
+        false => Err(Error::WebSpace(Refusal::Closed)),
+    }
+}
+
 /// The files rangée put in the folder of an album.
 fn held(host: &dyn Host, album: &SharedAlbum) -> Result<BTreeSet<String>> {
     let names = host.names_in(&album.id)?;
@@ -598,7 +611,7 @@ pub fn share(
         ASK_AGAIN,
     )?;
     if !host.is_open(&page_key)? {
-        return Err(refused("the files are there, but others cannot open it"));
+        return Err(Error::WebSpace(Refusal::Closed));
     }
     host.keep_unlisted(&album.id)?;
     let wanted: BTreeSet<String> = sending

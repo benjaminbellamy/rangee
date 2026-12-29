@@ -10,15 +10,16 @@ use gettextrs::{gettext as tr, ngettext};
 use gtk::glib;
 use gtk::prelude::*;
 use rangee_core::reports::{self, FilesRead, Kind, Report};
-use rangee_core::speed::{First, Rate, Speed, is_much_slower};
+use rangee_core::speed::{Firsts, Rate, Speed, is_much_slower};
 
 use crate::health::WholeRead;
 use crate::message::{Message, post};
 use crate::window::close_on_escape;
 
 /// A button that makes a new report: its label, what it tells when pointed
-/// at, and the message it sends.
-pub type Run = (String, String, Box<dyn Fn() -> Message>);
+/// at, and the message it sends; without one it is grey, and what it tells
+/// is why.
+pub type Run = (String, String, Option<Box<dyn Fn() -> Message>>);
 
 pub struct HealthWindow {
     /// The drive or the card the reports are of.
@@ -81,8 +82,13 @@ impl HealthWindow {
         for (label, tooltip, message) in runs {
             let run = gtk::Button::with_label(&label);
             run.set_tooltip_text(Some(&tooltip));
-            let sender = sender.clone();
-            run.connect_clicked(move |_| post(&sender, message()));
+            match message {
+                Some(message) => {
+                    let sender = sender.clone();
+                    run.connect_clicked(move |_| post(&sender, message()));
+                }
+                None => run.set_sensitive(false),
+            }
             header.pack_start(&run);
         }
         let copy = gtk::Button::with_label(&tr("Copy"));
@@ -236,48 +242,83 @@ fn about(bytes: u64, per_second: f64) -> String {
     }
 }
 
-/// The report of a speed test of a drive, a network folder when `remote`.
-/// `first` is its first test, with its date as it is to be shown.
-pub fn speed_report(speed: &Speed, first: Option<(&First, String)>, remote: bool) -> String {
-    let told =
-        |what: String, rate: Rate| format!("{what}: {}", self::speed(rate.bytes, rate.seconds));
-    let mut lines = vec![
-        tr("Speed test"),
-        told(tr("Writing speed"), speed.written),
-        told(tr("Reading speed"), speed.read),
-        String::new(),
-        tr("Writing {size} of photos on it takes about {time}.")
+/// What a speed test was of.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Tested {
+    Drive,
+    NetworkFolder,
+    Card,
+}
+
+/// The report of a speed test. `day` shows a UTC timestamp as a local date.
+pub fn speed_report(
+    measured: &Speed,
+    firsts: &Firsts,
+    of: Tested,
+    day: fn(&str) -> Option<String>,
+) -> String {
+    let told = |what: String, rate: Rate| format!("{what}: {}", speed(rate.bytes, rate.seconds));
+    let mut lines = vec![tr("Speed test")];
+    lines.extend(
+        measured
+            .written
+            .map(|written| told(tr("Writing speed"), written)),
+    );
+    lines.push(told(tr("Reading speed"), measured.read));
+    lines.push(String::new());
+    let (sentence, rate) = match (of, measured.written) {
+        (Tested::Drive | Tested::NetworkFolder, Some(written)) => (
+            tr("Writing {size} of photos on it takes about {time}."),
+            written,
+        ),
+        _ => (
+            tr(
+                "Copying {size} from this card takes about {time}, if the working drive is as fast.",
+            ),
+            measured.read,
+        ),
+    };
+    lines.push(
+        sentence
             .replace("{size}", &glib::format_size(EXAMPLE))
-            .replace("{time}", &about(EXAMPLE, speed.written.per_second())),
-    ];
-    if remote {
-        lines.push(tr(
+            .replace("{time}", &about(EXAMPLE, rate.per_second())),
+    );
+    match of {
+        Tested::Drive => {}
+        Tested::NetworkFolder => lines.push(tr(
             "This is the speed of the network and of the NAS together.",
-        ));
+        )),
+        Tested::Card => lines.push(tr(
+            "This is the speed of the card and of its reader together: compare tests made with the same reader.",
+        )),
     }
-    if let Some((first, when)) = first {
-        for (rate, before, slower) in [
-            (
-                speed.written,
-                first.written,
-                tr("Writing is much slower than in the first test, on {when}: it was {speed}."),
-            ),
-            (
-                speed.read,
-                first.read,
-                tr("Reading is much slower than in the first test, on {when}: it was {speed}."),
-            ),
-        ] {
-            if is_much_slower(rate, before) {
-                lines.push(
-                    slower
-                        .replace("{when}", &when)
-                        .replace("{speed}", &self::speed(before as u64, 1.0)),
-                );
-            }
+    for (rate, first, slower) in [
+        (
+            measured.written,
+            &firsts.written,
+            tr("Writing is much slower than in the first test, on {when}: it was {speed}."),
+        ),
+        (
+            Some(measured.read),
+            &firsts.read,
+            tr("Reading is much slower than in the first test, on {when}: it was {speed}."),
+        ),
+    ] {
+        if let (Some(rate), Some(first)) = (rate, first)
+            && is_much_slower(rate, first.speed)
+        {
+            let when = day(&first.when).unwrap_or_else(|| first.when.clone());
+            lines.push(
+                slower
+                    .replace("{when}", &when)
+                    .replace("{speed}", &speed(first.speed as u64, 1.0)),
+            );
         }
     }
-    lines.push(tr("The temporary file was deleted."));
+    lines.push(match measured.written {
+        Some(_) => tr("The temporary file was deleted."),
+        None => tr("Nothing was written on the card."),
+    });
     lines.join("\n")
 }
 
@@ -373,6 +414,7 @@ pub fn check_summary(unreadable: usize, stopped: bool) -> (String, bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rangee_core::speed::First;
 
     #[test]
     fn the_report_of_the_files_tells_count_speed_and_what_failed() {
@@ -433,11 +475,13 @@ mod tests {
     fn the_report_of_a_speed_test_tells_what_it_means_and_what_got_worse() {
         let rate = |bytes, seconds| Rate { bytes, seconds };
         let speed = Speed {
-            written: rate(1_000_000_000, 10.0),
+            written: Some(rate(1_000_000_000, 10.0)),
             read: rate(1_000_000_000, 8.0),
         };
+        let day = |when: &str| Some(when[..10].to_string());
+        let none = Firsts::default();
         assert_eq!(
-            speed_report(&speed, None, false)
+            speed_report(&speed, &none, Tested::Drive, day)
                 .lines()
                 .collect::<Vec<_>>(),
             [
@@ -449,17 +493,39 @@ mod tests {
                 "The temporary file was deleted.",
             ]
         );
-        let first = First {
-            when: String::new(),
-            written: 110e6,
-            read: 300e6,
+        let first = |speed| {
+            Some(First {
+                when: "2026-12-29T10:00:00Z".to_string(),
+                speed,
+            })
         };
-        let report = speed_report(&speed, Some((&first, "2026-12-29".to_string())), true);
+        let firsts = Firsts {
+            written: first(110e6),
+            read: first(300e6),
+        };
+        let report = speed_report(&speed, &firsts, Tested::NetworkFolder, day);
         assert!(report.contains("the network and of the NAS"));
         assert!(!report.contains("Writing is much slower"));
         assert!(report.contains(
             "Reading is much slower than in the first test, on 2026-12-29: it was 300.0\u{a0}MB/s."
         ));
+        let only_read = Speed {
+            written: None,
+            ..speed
+        };
+        assert_eq!(
+            speed_report(&only_read, &none, Tested::Card, day)
+                .lines()
+                .collect::<Vec<_>>(),
+            [
+                "Speed test",
+                "Reading speed: 125.0\u{a0}MB/s",
+                "",
+                "Copying 64.0\u{a0}GB from this card takes about 9 min, if the working drive is as fast.",
+                "This is the speed of the card and of its reader together: compare tests made with the same reader.",
+                "Nothing was written on the card.",
+            ]
+        );
         assert_eq!(about(EXAMPLE, 5e6), "3 h 33 min");
         assert_eq!(about(EXAMPLE, 7e9), "less than a minute");
     }

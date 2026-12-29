@@ -4417,58 +4417,67 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
     jobs
 }
 
-/// Measures how fast the drive at `root` writes and reads, and keeps the
-/// result with its health reports.
+/// Measures how fast the drive or card at `root` is, and keeps the result in
+/// `reports`. A card is written to only with `writes`; a drive always is.
 pub fn spawn_speed_test(
     sender: Sender<Message>,
     task: u64,
     cancel: Arc<AtomicBool>,
     root: PathBuf,
-    remote: bool,
+    reports: PathBuf,
+    tested: crate::health_window::Tested,
+    writes: bool,
 ) {
-    use rangee_core::reports::{Kind, reports_dir, save};
-    use rangee_core::speed::{Limits, keep, measure};
+    use crate::health_window::{Tested, speed_report};
+    use rangee_core::reports::{Kind, save};
+    use rangee_core::speed::{Limits, ON_A_CARD, keep, measure, measure_card, read_card};
     thread::spawn(move || {
-        let tell = |fraction: f64, reads: bool| {
-            let text = match reads {
+        let mut told: Option<Instant> = None;
+        let mut tell = |fraction: f64, text: &dyn Fn() -> String| {
+            // Telling of every piece read would flood the window.
+            if told.is_none_or(|told| told.elapsed() >= Duration::from_millis(250)) {
+                told = Some(Instant::now());
+                let text = text();
+                post(
+                    &sender,
+                    Message::Progress {
+                        task,
+                        fraction,
+                        text,
+                    },
+                );
+            }
+        };
+        let mut written = |done: f64, reads: bool| {
+            tell(done, &|| match reads {
                 false => tr("Writing a temporary file"),
                 true => tr("Reading it back from the drive"),
-            };
-            let progress = Message::Progress {
-                task,
-                fraction,
-                text,
-            };
-            post(&sender, progress);
+            })
         };
-        tell(0.0, false);
-        let mut told = Instant::now();
-        let measured = measure(&root, Limits::default(), &cancel, &mut |done, reads| {
-            // Telling of every piece read would flood the window.
-            if told.elapsed() >= Duration::from_millis(250) {
-                told = Instant::now();
-                tell(done, reads);
-            }
-        });
+        let measured = match tested {
+            Tested::Card if writes => measure_card(&root, ON_A_CARD, &cancel, &mut written),
+            Tested::Card => read_card(&root, Limits::default().time, &cancel, &mut |done| {
+                tell(done, &|| tr("Reading photos of the card"))
+            }),
+            _ => measure(&root, Limits::default(), &cancel, &mut written),
+        };
         let kept = measured.and_then(|speed| {
             let Some(speed) = speed else {
                 return Ok(None);
             };
-            let (dir, now) = (reports_dir(&root, None), rangee_core::now_utc());
-            let first = keep(&dir, &now, &speed)?;
-            let first = first.as_ref().map(|first| {
-                let when = crate::window::local_time(&first.when);
-                (first, when.unwrap_or_else(|| first.when.clone()))
-            });
-            let text = crate::health_window::speed_report(&speed, first, remote);
-            let path = save(&dir, &now, Kind::Speed, &text)?;
+            let now = rangee_core::now_utc();
+            let firsts = keep(&reports, &now, &speed)?;
+            let text = speed_report(&speed, &firsts, tested, crate::window::local_time);
+            let text = with_whose(text, &reports);
+            let path = save(&reports, &now, Kind::Speed, &text)?;
             Ok(Some((path, text)))
         });
         match kept {
             Ok(Some((path, text))) => {
                 post(&sender, Message::HealthReportSaved { of: root, path });
-                // The two speeds, that follow the title.
-                let speeds: Vec<&str> = text.lines().skip(1).take(2).collect();
+                // The speeds follow the title, up to an empty line.
+                let speeds = text.lines().skip(1).take_while(|line| !line.is_empty());
+                let speeds: Vec<&str> = speeds.collect();
                 finish(&sender, task, speeds.join(" — "), false);
             }
             Ok(None) => {
@@ -4483,6 +4492,17 @@ pub fn spawn_speed_test(
             }
         }
     });
+}
+
+/// A report of a card, that says so when it may be mistaken for another.
+fn with_whose(text: String, reports: &Path) -> String {
+    if !crate::health::shares_its_name(reports) {
+        return text;
+    }
+    let shared = tr(
+        "This card has no number of its own: its reports are kept together with those of other such cards of the same size.",
+    );
+    format!("{text}\n{shared}")
 }
 
 /// Reads a memory card to tell what of it cannot be read: every file, or
@@ -4553,6 +4573,7 @@ pub fn spawn_card_check(
                 read.stopped,
             )
         };
+        let text = with_whose(text, &reports);
         match save(&reports, &rangee_core::now_utc(), kind, &text) {
             Ok(path) => {
                 post(&sender, Message::HealthReportSaved { of: card, path });

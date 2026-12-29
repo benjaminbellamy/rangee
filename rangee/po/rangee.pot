@@ -1046,7 +1046,13 @@ msgstr ""
 msgid "Writing {size} of photos on it takes about {time}."
 msgstr ""
 
+msgid "Copying {size} from this card takes about {time}, if the working drive is as fast."
+msgstr ""
+
 msgid "This is the speed of the network and of the NAS together."
+msgstr ""
+
+msgid "This is the speed of the card and of its reader together: compare tests made with the same reader."
 msgstr ""
 
 msgid "Writing is much slower than in the first test, on {when}: it was {speed}."
@@ -1056,6 +1062,9 @@ msgid "Reading is much slower than in the first test, on {when}: it was {speed}.
 msgstr ""
 
 msgid "The temporary file was deleted."
+msgstr ""
+
+msgid "Nothing was written on the card."
 msgstr ""
 
 msgid "Card"
@@ -2501,10 +2510,16 @@ msgstr ""
 msgid "Reading it back from the drive"
 msgstr ""
 
+msgid "Reading photos of the card"
+msgstr ""
+
 msgid "Speed test stopped"
 msgstr ""
 
 msgid "Speed not measured"
+msgstr ""
+
+msgid "This card has no number of its own: its reports are kept together with those of other such cards of the same size."
 msgstr ""
 
 msgid "Card not checked"
@@ -2652,6 +2667,12 @@ msgid "Connect this NAS to see its photos."
 msgstr ""
 
 msgid "Its photos can be seen once they are restored."
+msgstr ""
+
+msgid "The card is locked: its small switch is on. rangée can only read it."
+msgstr ""
+
+msgid "The card is too full: {free} are free, {needed} are needed."
 msgstr ""
 
 msgid "Could not read a picture"
@@ -4211,10 +4232,16 @@ msgstr ""
 msgid "Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."
 msgstr ""
 
-msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
+msgid "Do not write"
 msgstr ""
 
-msgid "Testing the speed: about 30 seconds. The result is then shown here."
+msgid "Write and test"
+msgstr ""
+
+msgid "Write on this memory card?"
+msgstr ""
+
+msgid "A temporary file of up to 1 GB is written in the free room of the card, then deleted. The photos on the card are not touched. But if you deleted photos by mistake and still hope to recover them, do not write: this file may take their place for good."
 msgstr ""
 
 msgid "Check the files"
@@ -4227,6 +4254,15 @@ msgid "Check the whole card"
 msgstr ""
 
 msgid "Read the whole card, its empty room included: the system asks for the administrator password. Nothing is written on the card."
+msgstr ""
+
+msgid "Read photos of the card for 15 seconds at most. Nothing is written on the card."
+msgstr ""
+
+msgid "Test writing too…"
+msgstr ""
+
+msgid "Also write a temporary file on the card, then delete it: a question comes first"
 msgstr ""
 
 msgid "Reading the full health report: the system asks for the administrator password…"
@@ -4698,6 +4734,12 @@ msgid "Waiting"
 msgstr ""
 
 msgid "The working drive is no longer connected"
+msgstr ""
+
+msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
+msgstr ""
+
+msgid "Testing the speed: 30 seconds at most. The result is then shown here."
 msgstr ""
 
 msgid "Open a working drive first: the reports of a memory card are kept on it."

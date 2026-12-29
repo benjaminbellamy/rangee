@@ -170,7 +170,7 @@ pub fn read_all_files(
     read
 }
 
-fn list_folder(
+pub(crate) fn list_folder(
     folder: &Path,
     folders: &mut Vec<PathBuf>,
     files: &mut Vec<(PathBuf, u64)>,

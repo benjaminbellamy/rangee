@@ -128,8 +128,10 @@ pub fn full_report(root: &Path) -> Result<String, NoReport> {
 /// A name for the memory card that holds `root`, the same each time that
 /// card is plugged in: its reports are filed under it. It is the serial
 /// number the card gives or, behind a reader that hides it, the number of
-/// its file system, which changes when the card is formatted. A plain folder
-/// used as a card goes by its own name.
+/// its file system, which changes when the card is formatted. Some cameras
+/// format cards without that number: such a card goes by its exact size, as
+/// [`shares_its_name`] tells. A plain folder used as a card goes by its own
+/// name.
 pub fn card_name(root: &Path) -> Result<String, String> {
     let plain = |text: &str| -> String {
         text.trim()
@@ -150,23 +152,42 @@ pub fn card_name(root: &Path) -> Result<String, String> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(error) => return Err(format!("{}: {error}", serial.display())),
     }
-    let numbered = Path::new("/dev/disk/by-uuid");
-    let entries =
-        std::fs::read_dir(numbered).map_err(|error| format!("{}: {error}", numbered.display()))?;
+    if let Some(number) = numbered_as(Path::new("/dev/disk/by-uuid"), &device)? {
+        return Ok(format!("uuid-{}", plain(&number)));
+    }
+    let size = Path::new("/sys/class/block").join(&device).join("size");
+    let sectors =
+        std::fs::read_to_string(&size).map_err(|error| format!("{}: {error}", size.display()))?;
+    Ok(format!("{BY_SIZE}{}", plain(&sectors)))
+}
+
+const BY_SIZE: &str = "size-";
+
+/// Whether the reports in this folder may be of several cards of one size,
+/// none of which gives a number.
+pub fn shares_its_name(reports: &Path) -> bool {
+    reports
+        .file_name()
+        .is_some_and(|name| name.to_string_lossy().starts_with(BY_SIZE))
+}
+
+/// The number of the file system of `device`, as the system lists them in
+/// `numbered`, a folder that is not there when no drive has any.
+fn numbered_as(numbered: &Path, device: &str) -> Result<Option<String>, String> {
+    let entries = match std::fs::read_dir(numbered) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(format!("{}: {error}", numbered.display())),
+    };
     for entry in entries {
         let entry = entry.map_err(|error| format!("{}: {error}", numbered.display()))?;
         let leads_to = std::fs::read_link(entry.path())
             .map_err(|error| format!("{}: {error}", entry.path().display()))?;
-        if leads_to.file_name().and_then(|name| name.to_str()) == Some(device.as_str()) {
-            return Ok(format!(
-                "uuid-{}",
-                plain(&entry.file_name().to_string_lossy())
-            ));
+        if leads_to.file_name().and_then(|name| name.to_str()) == Some(device) {
+            return Ok(Some(entry.file_name().to_string_lossy().into_owned()));
         }
     }
-    Err(format!(
-        "/dev/{device}: no serial number and no file system number"
-    ))
+    Ok(None)
 }
 
 /// What a memory card says of itself: its model, and the month it was
@@ -483,5 +504,23 @@ mod tests {
             card_name(Path::new("/proc/My card!")).unwrap(),
             "folder-Mycard"
         );
+    }
+
+    #[test]
+    fn a_card_without_a_number_shares_its_reports_with_those_of_its_size() {
+        let dir = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink("../../sda1", dir.path().join("AB12-CD34")).unwrap();
+        assert_eq!(
+            numbered_as(dir.path(), "sda1").unwrap().as_deref(),
+            Some("AB12-CD34")
+        );
+        // As the card a camera formatted without any number.
+        assert_eq!(numbered_as(dir.path(), "sdb1").unwrap(), None);
+        assert_eq!(
+            numbered_as(&dir.path().join("missing"), "sdb1").unwrap(),
+            None
+        );
+        assert!(shares_its_name(Path::new("cards/size-493113344")));
+        assert!(!shares_its_name(Path::new("cards/uuid-AB12-CD34")));
     }
 }

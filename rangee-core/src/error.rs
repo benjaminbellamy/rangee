@@ -46,6 +46,9 @@ pub enum Error {
     #[error("album {0:?} is not on the drive")]
     NoSuchAlbum(String),
 
+    #[error("{0}: no photo to read")]
+    NothingToRead(PathBuf),
+
     #[error("{0}: no DCIM folder")]
     NoDcim(PathBuf),
 

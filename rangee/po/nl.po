@@ -1052,8 +1052,14 @@ msgstr "Leessnelheid"
 msgid "Writing {size} of photos on it takes about {time}."
 msgstr "Er {size} aan foto’s op schrijven duurt ongeveer {time}."
 
+msgid "Copying {size} from this card takes about {time}, if the working drive is as fast."
+msgstr "{size} van deze kaart kopiëren duurt ongeveer {time}, als de werkschijf even snel is."
+
 msgid "This is the speed of the network and of the NAS together."
 msgstr "Dit is de snelheid van het netwerk en de NAS samen."
+
+msgid "This is the speed of the card and of its reader together: compare tests made with the same reader."
+msgstr "Dit is de snelheid van de kaart en de kaartlezer samen: vergelijk tests met dezelfde kaartlezer."
 
 msgid "Writing is much slower than in the first test, on {when}: it was {speed}."
 msgstr "Schrijven gaat veel langzamer dan bij de eerste test, op {when}: het was {speed}."
@@ -1063,6 +1069,9 @@ msgstr "Lezen gaat veel langzamer dan bij de eerste test, op {when}: het was {sp
 
 msgid "The temporary file was deleted."
 msgstr "Het tijdelijke bestand is verwijderd."
+
+msgid "Nothing was written on the card."
+msgstr "Er is niets op de kaart geschreven."
 
 msgid "Card"
 msgstr "Kaart"
@@ -2507,11 +2516,17 @@ msgstr "Een tijdelijk bestand wordt geschreven"
 msgid "Reading it back from the drive"
 msgstr "Het wordt teruggelezen van de schijf"
 
+msgid "Reading photos of the card"
+msgstr "Foto’s van de kaart worden gelezen"
+
 msgid "Speed test stopped"
 msgstr "Snelheidstest gestopt"
 
 msgid "Speed not measured"
 msgstr "Snelheid niet gemeten"
+
+msgid "This card has no number of its own: its reports are kept together with those of other such cards of the same size."
+msgstr "Deze kaart heeft geen eigen nummer: haar rapporten staan samen met die van andere zulke kaarten van dezelfde grootte."
 
 msgid "Card not checked"
 msgstr "Kaart niet gecontroleerd"
@@ -2659,6 +2674,12 @@ msgstr "Maak verbinding met deze NAS om de foto’s te zien."
 
 msgid "Its photos can be seen once they are restored."
 msgstr "De foto’s zijn te zien zodra ze zijn teruggezet."
+
+msgid "The card is locked: its small switch is on. rangée can only read it."
+msgstr "De kaart is vergrendeld: het schuifje staat op slot. rangée kan ze alleen lezen."
+
+msgid "The card is too full: {free} are free, {needed} are needed."
+msgstr "De kaart is te vol: {free} vrij, {needed} nodig."
 
 msgid "Could not read a picture"
 msgstr "Kon een afbeelding niet lezen"
@@ -4217,11 +4238,17 @@ msgstr "Snelheid testen"
 msgid "Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."
 msgstr "Een tijdelijk bestand van hoogstens 1 GB op de schijf schrijven, teruglezen en dan verwijderen: ongeveer 30 seconden. Uw foto’s worden niet aangeraakt."
 
-msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
-msgstr "Er loopt een andere taak: de schijf zou langzamer lijken dan ze is. Test de snelheid als die klaar is."
+msgid "Do not write"
+msgstr "Niet schrijven"
 
-msgid "Testing the speed: about 30 seconds. The result is then shown here."
-msgstr "Snelheid wordt getest: ongeveer 30 seconden. Het resultaat staat daarna hier."
+msgid "Write and test"
+msgstr "Schrijven en testen"
+
+msgid "Write on this memory card?"
+msgstr "Op deze geheugenkaart schrijven?"
+
+msgid "A temporary file of up to 1 GB is written in the free room of the card, then deleted. The photos on the card are not touched. But if you deleted photos by mistake and still hope to recover them, do not write: this file may take their place for good."
+msgstr "Een tijdelijk bestand van hoogstens 1 GB wordt in de vrije ruimte van de kaart geschreven en dan verwijderd. De foto’s op de kaart worden niet aangeraakt. Maar als u per ongeluk foto’s hebt verwijderd en ze nog hoopt terug te halen, schrijf dan niet: dit bestand kan hun plaats voorgoed innemen."
 
 msgid "Check the files"
 msgstr "De bestanden controleren"
@@ -4234,6 +4261,15 @@ msgstr "De hele kaart controleren"
 
 msgid "Read the whole card, its empty room included: the system asks for the administrator password. Nothing is written on the card."
 msgstr "De hele kaart lezen, inclusief de lege ruimte: het systeem vraagt om het beheerderswachtwoord. Er wordt niets op de kaart geschreven."
+
+msgid "Read photos of the card for 15 seconds at most. Nothing is written on the card."
+msgstr "Hoogstens 15 seconden lang foto’s van de kaart lezen. Er wordt niets op de kaart geschreven."
+
+msgid "Test writing too…"
+msgstr "Ook schrijven testen…"
+
+msgid "Also write a temporary file on the card, then delete it: a question comes first"
+msgstr "Ook een tijdelijk bestand op de kaart schrijven en dan verwijderen: eerst komt er een vraag"
 
 msgid "Reading the full health report: the system asks for the administrator password…"
 msgstr "Het volledige gezondheidsrapport lezen: het systeem vraagt om het beheerderswachtwoord…"
@@ -4705,6 +4741,12 @@ msgstr "Wacht"
 
 msgid "The working drive is no longer connected"
 msgstr "De werkschijf is niet meer verbonden"
+
+msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
+msgstr "Er loopt een andere taak: de schijf zou langzamer lijken dan ze is. Test de snelheid als die klaar is."
+
+msgid "Testing the speed: 30 seconds at most. The result is then shown here."
+msgstr "Snelheid wordt getest: hoogstens 30 seconden. Het resultaat staat daarna hier."
 
 msgid "Open a working drive first: the reports of a memory card are kept on it."
 msgstr "Open eerst een werkschijf: de rapporten van een geheugenkaart worden daarop bewaard."

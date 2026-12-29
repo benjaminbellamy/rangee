@@ -60,6 +60,7 @@ use crate::empty_window;
 use crate::face_fields::FaceFields;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
 use crate::heading::Title;
+use crate::health_window::Tested;
 use crate::hold_window;
 use crate::immich_window::ImmichWindow;
 use crate::kept;
@@ -809,6 +810,25 @@ fn away_hint(kind: DiskKind) -> String {
         DiskKind::External => tr("Plug in this disk to see its photos."),
         DiskKind::Network => tr("Connect this NAS to see its photos."),
         DiskKind::Online => tr("Its photos can be seen once they are restored."),
+    }
+}
+
+/// Why a speed test cannot write on a memory card, if it cannot.
+fn no_writing(card: &Path) -> Option<String> {
+    use rangee_core::platform::{available_space, is_read_only};
+    let room = rangee_core::speed::ON_A_CARD.room;
+    match (is_read_only(card), available_space(card)) {
+        (Ok(true), _) => Some(tr(
+            "The card is locked: its small switch is on. rangée can only read it.",
+        )),
+        (Ok(false), Ok(free)) if free < room => Some(
+            tr("The card is too full: {free} are free, {needed} are needed.")
+                .replace("{free}", &glib::format_size(free))
+                .replace("{needed}", &glib::format_size(room)),
+        ),
+        (Err(error), _) => Some(error.to_string()),
+        (_, Err(error)) => Some(error.to_string()),
+        _ => None,
     }
 }
 
@@ -11178,44 +11198,50 @@ impl Ui {
                     runs.push((
                         tr("New report"),
                         tr("Ask the drive for its full health report: the system asks for the administrator password"),
-                        Box::new(move || Message::HealthReport(of.clone())),
+                        Some(Box::new(move || Message::HealthReport(of.clone()))),
                     ));
                 }
                 let of = root.clone();
                 runs.push((
                     tr("Test the speed"),
                     tr("Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."),
-                    Box::new(move || Message::TestSpeed(of.clone())),
+                    Some(Box::new(move || Message::TestSpeed(of.clone()))),
                 ));
                 let dir = rangee_core::reports::reports_dir(&root, None);
                 self.show_health(&root, Some(dir), runs);
             }
             Message::SpeedNotTested(root, said) => self.tell_speed(&root, &said),
             Message::TestSpeed(root) => {
-                let running = self
-                    .state
-                    .borrow()
-                    .tasks
-                    .values()
-                    .any(|task| !task.finished);
-                let shown = |window: &Rc<crate::health_window::HealthWindow>| window.of == root;
-                if !self.health_window.borrow().as_ref().is_some_and(shown) {
-                    self.handle(Message::ShowDriveHealth(root.clone()));
+                let reports = rangee_core::reports::reports_dir(&root, None);
+                let tested = match is_remote(&root) {
+                    true => Tested::NetworkFolder,
+                    false => Tested::Drive,
+                };
+                self.test_speed(root, reports, tested, true);
+            }
+            Message::TestCardSpeed { card, writes } => {
+                if let Some(reports) = self.kept_card_reports(&card) {
+                    self.test_speed(card, reports, Tested::Card, writes);
                 }
-                if running {
-                    self.tell_speed(&root, &tr(
-                        "Another task is running, which would make the drive look slower than it is. Test the speed once it is over.",
-                    ));
-                    return;
-                }
-                self.tell_speed(
-                    &root,
-                    &tr("Testing the speed: about 30 seconds. The result is then shown here."),
-                );
-                let title = format!("{} — {}", tr("Speed test"), folder_name(&root));
-                let (task, cancel) = self.add_task(&title, None, true);
-                let remote = is_remote(&root);
-                tasks::spawn_speed_test(self.sender.clone(), task, cancel, root, remote);
+            }
+            Message::AskCardWriting(card) => {
+                let (keep, write) = (tr("Do not write"), tr("Write and test"));
+                let dialog = gtk::AlertDialog::builder()
+                    .message(tr("Write on this memory card?"))
+                    .detail(tr(
+                        "A temporary file of up to 1 GB is written in the free room of the card, then deleted. The photos on the card are not touched. But if you deleted photos by mistake and still hope to recover them, do not write: this file may take their place for good.",
+                    ))
+                    .buttons([keep.as_str(), write.as_str()])
+                    .cancel_button(0)
+                    .default_button(0)
+                    .modal(true)
+                    .build();
+                let sender = self.sender.clone();
+                dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |chosen| {
+                    if chosen == Ok(1) {
+                        post(&sender, Message::TestCardSpeed { card, writes: true });
+                    }
+                });
             }
             Message::ShowCardHealth(card) => {
                 let of = card.clone();
@@ -11224,16 +11250,36 @@ impl Ui {
                     tr(
                         "Read every file of the card and tell which cannot be read. Nothing is written on the card.",
                     ),
-                    Box::new(move || Message::CheckCardFiles(of.clone())),
+                    Some(Box::new(move || Message::CheckCardFiles(of.clone()))),
                 )];
                 if !crate::health::sandboxed() {
                     let of = card.clone();
                     runs.push((
                         tr("Check the whole card"),
                         tr("Read the whole card, its empty room included: the system asks for the administrator password. Nothing is written on the card."),
-                        Box::new(move || Message::CheckWholeCard(of.clone())),
+                        Some(Box::new(move || Message::CheckWholeCard(of.clone()))),
                     ));
                 }
+                let of = card.clone();
+                runs.push((
+                    tr("Test the speed"),
+                    tr("Read photos of the card for 15 seconds at most. Nothing is written on the card."),
+                    Some(Box::new(move || Message::TestCardSpeed {
+                        card: of.clone(),
+                        writes: false,
+                    })),
+                ));
+                runs.push(match no_writing(&card) {
+                    Some(why) => (tr("Test writing too…"), why, None),
+                    None => {
+                        let of = card.clone();
+                        (
+                            tr("Test writing too…"),
+                            tr("Also write a temporary file on the card, then delete it: a question comes first"),
+                            Some(Box::new(move || Message::AskCardWriting(of.clone()))),
+                        )
+                    }
+                });
                 let dir = match self.card_reports(&card) {
                     Ok(dir) => dir,
                     Err(error) => {
@@ -16821,6 +16867,37 @@ impl Ui {
         }
     }
 
+    /// Tests the speed of a drive or of a memory card, unless a task runs.
+    fn test_speed(self: &Rc<Self>, root: PathBuf, reports: PathBuf, tested: Tested, writes: bool) {
+        let running = self
+            .state
+            .borrow()
+            .tasks
+            .values()
+            .any(|task| !task.finished);
+        let shown = |window: &Rc<crate::health_window::HealthWindow>| window.of == root;
+        if !self.health_window.borrow().as_ref().is_some_and(shown) {
+            self.handle(match tested {
+                Tested::Card => Message::ShowCardHealth(root.clone()),
+                _ => Message::ShowDriveHealth(root.clone()),
+            });
+        }
+        if running {
+            self.tell_speed(&root, &tr(
+                "Another task is running, which would make the drive look slower than it is. Test the speed once it is over.",
+            ));
+            return;
+        }
+        self.tell_speed(
+            &root,
+            &tr("Testing the speed: 30 seconds at most. The result is then shown here."),
+        );
+        let title = format!("{} — {}", tr("Speed test"), folder_name(&root));
+        let (task, cancel) = self.add_task(&title, None, true);
+        let sender = self.sender.clone();
+        tasks::spawn_speed_test(sender, task, cancel, root, reports, tested, writes);
+    }
+
     /// Says something of the speed test of a drive, in its window.
     fn tell_speed(&self, root: &Path, said: &str) {
         if let Some(window) = self.health_window.borrow().as_ref()
@@ -16840,20 +16917,23 @@ impl Ui {
         Ok(Some(rangee_core::reports::reports_dir(&root, Some(&name))))
     }
 
+    /// The same for a report about to be made: says why when there is
+    /// nowhere to keep it.
+    fn kept_card_reports(&self, card: &Path) -> Option<PathBuf> {
+        match self.card_reports(card) {
+            Ok(Some(reports)) => return Some(reports),
+            Ok(None) => self.say(&tr(
+                "Open a working drive first: the reports of a memory card are kept on it.",
+            )),
+            Err(error) => self.say(&error),
+        }
+        None
+    }
+
     /// Starts reading a memory card, to tell what of it cannot be read.
     fn check_card(&self, card: PathBuf, whole: bool) {
-        let reports = match self.card_reports(&card) {
-            Ok(Some(reports)) => reports,
-            Ok(None) => {
-                self.say(&tr(
-                    "Open a working drive first: the reports of a memory card are kept on it.",
-                ));
-                return;
-            }
-            Err(error) => {
-                self.say(&error);
-                return;
-            }
+        let Some(reports) = self.kept_card_reports(&card) else {
+            return;
         };
         let title = format!(
             "{} — {}",
@@ -19096,6 +19176,10 @@ impl Ui {
                     (tr("Import"), Message::ImportFrom),
                     (tr("Eject"), Message::EjectSource),
                     (tr("Health reports…"), Message::ShowCardHealth),
+                    (tr("Speed test"), |card| Message::TestCardSpeed {
+                        card,
+                        writes: false,
+                    }),
                 ],
                 buttons: vec![
                     (
@@ -19107,7 +19191,7 @@ impl Ui {
                         tr("Eject this drive, to unplug it safely"),
                     ),
                 ],
-                planned: vec![tr("Speed test")],
+                planned: Vec::new(),
             })
             .collect();
         cards.extend(phones.iter().map(|name| HomeItem {

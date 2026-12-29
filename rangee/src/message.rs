@@ -637,6 +637,14 @@ pub enum Message {
     CheckWholeCard(PathBuf),
     /// Measure how fast this drive writes and reads.
     TestSpeed(PathBuf),
+    /// Measure how fast a memory card is read, or with `writes`, once the
+    /// user agreed, also how fast it is written to.
+    TestCardSpeed {
+        card: PathBuf,
+        writes: bool,
+    },
+    /// Ask whether a test may write on this card.
+    AskCardWriting(PathBuf),
     /// It was stopped or it failed, in words.
     SpeedNotTested(PathBuf, String),
     /// A health report of the drive or card `of` was kept in `path`.

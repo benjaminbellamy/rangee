@@ -1052,8 +1052,14 @@ msgstr "Lesegeschwindigkeit"
 msgid "Writing {size} of photos on it takes about {time}."
 msgstr "{size} Fotos darauf zu schreiben dauert etwa {time}."
 
+msgid "Copying {size} from this card takes about {time}, if the working drive is as fast."
+msgstr "{size} von dieser Karte zu kopieren dauert etwa {time}, wenn das Arbeitslaufwerk ebenso schnell ist."
+
 msgid "This is the speed of the network and of the NAS together."
 msgstr "Das ist die Geschwindigkeit von Netzwerk und NAS zusammen."
+
+msgid "This is the speed of the card and of its reader together: compare tests made with the same reader."
+msgstr "Das ist die Geschwindigkeit von Karte und Lesegerät zusammen: Vergleichen Sie Tests mit demselben Lesegerät."
 
 msgid "Writing is much slower than in the first test, on {when}: it was {speed}."
 msgstr "Das Schreiben ist viel langsamer als beim ersten Test am {when}: Es waren {speed}."
@@ -1063,6 +1069,9 @@ msgstr "Das Lesen ist viel langsamer als beim ersten Test am {when}: Es waren {s
 
 msgid "The temporary file was deleted."
 msgstr "Die temporäre Datei wurde gelöscht."
+
+msgid "Nothing was written on the card."
+msgstr "Auf die Karte wurde nichts geschrieben."
 
 msgid "Card"
 msgstr "Speicherkarte"
@@ -2507,11 +2516,17 @@ msgstr "Eine temporäre Datei wird geschrieben"
 msgid "Reading it back from the drive"
 msgstr "Sie wird vom Laufwerk zurückgelesen"
 
+msgid "Reading photos of the card"
+msgstr "Fotos der Karte werden gelesen"
+
 msgid "Speed test stopped"
 msgstr "Geschwindigkeitstest angehalten"
 
 msgid "Speed not measured"
 msgstr "Geschwindigkeit nicht gemessen"
+
+msgid "This card has no number of its own: its reports are kept together with those of other such cards of the same size."
+msgstr "Diese Karte hat keine eigene Nummer: Ihre Berichte liegen zusammen mit denen anderer solcher Karten gleicher Größe."
 
 msgid "Card not checked"
 msgstr "Karte nicht geprüft"
@@ -2659,6 +2674,12 @@ msgstr "Verbinden Sie dieses NAS, um seine Fotos zu sehen."
 
 msgid "Its photos can be seen once they are restored."
 msgstr "Ihre Fotos sind zu sehen, sobald sie wiederhergestellt sind."
+
+msgid "The card is locked: its small switch is on. rangée can only read it."
+msgstr "Die Karte ist gesperrt: Ihr kleiner Schalter ist eingerastet. rangée kann sie nur lesen."
+
+msgid "The card is too full: {free} are free, {needed} are needed."
+msgstr "Die Karte ist zu voll: {free} sind frei, {needed} werden gebraucht."
 
 msgid "Could not read a picture"
 msgstr "Ein Bild konnte nicht gelesen werden"
@@ -4217,11 +4238,17 @@ msgstr "Geschwindigkeit testen"
 msgid "Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."
 msgstr "Eine temporäre Datei von höchstens 1 GB auf das Laufwerk schreiben, zurücklesen und dann löschen: etwa 30 Sekunden. Ihre Fotos werden nicht angerührt."
 
-msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
-msgstr "Eine andere Aufgabe läuft: Das Laufwerk würde langsamer erscheinen, als es ist. Testen Sie die Geschwindigkeit, wenn sie fertig ist."
+msgid "Do not write"
+msgstr "Nicht schreiben"
 
-msgid "Testing the speed: about 30 seconds. The result is then shown here."
-msgstr "Geschwindigkeit wird getestet: etwa 30 Sekunden. Das Ergebnis erscheint dann hier."
+msgid "Write and test"
+msgstr "Schreiben und testen"
+
+msgid "Write on this memory card?"
+msgstr "Auf diese Speicherkarte schreiben?"
+
+msgid "A temporary file of up to 1 GB is written in the free room of the card, then deleted. The photos on the card are not touched. But if you deleted photos by mistake and still hope to recover them, do not write: this file may take their place for good."
+msgstr "Eine temporäre Datei von höchstens 1 GB wird in den freien Platz der Karte geschrieben und dann gelöscht. Die Fotos auf der Karte werden nicht angerührt. Wenn Sie aber Fotos versehentlich gelöscht haben und sie noch zu retten hoffen, schreiben Sie nicht: Diese Datei kann ihren Platz endgültig einnehmen."
 
 msgid "Check the files"
 msgstr "Dateien prüfen"
@@ -4234,6 +4261,15 @@ msgstr "Ganze Karte prüfen"
 
 msgid "Read the whole card, its empty room included: the system asks for the administrator password. Nothing is written on the card."
 msgstr "Die ganze Karte lesen, einschließlich des freien Platzes: Das System fragt nach dem Administratorpasswort. Auf die Karte wird nichts geschrieben."
+
+msgid "Read photos of the card for 15 seconds at most. Nothing is written on the card."
+msgstr "Höchstens 15 Sekunden lang Fotos der Karte lesen. Auf die Karte wird nichts geschrieben."
+
+msgid "Test writing too…"
+msgstr "Auch Schreiben testen…"
+
+msgid "Also write a temporary file on the card, then delete it: a question comes first"
+msgstr "Auch eine temporäre Datei auf die Karte schreiben und dann löschen: Vorher kommt eine Frage"
 
 msgid "Reading the full health report: the system asks for the administrator password…"
 msgstr "Vollständiger Zustandsbericht wird gelesen: Das System fragt nach dem Administratorpasswort…"
@@ -4705,6 +4741,12 @@ msgstr "Wartet"
 
 msgid "The working drive is no longer connected"
 msgstr "Das Arbeitslaufwerk ist nicht mehr verbunden"
+
+msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
+msgstr "Eine andere Aufgabe läuft: Das Laufwerk würde langsamer erscheinen, als es ist. Testen Sie die Geschwindigkeit, wenn sie fertig ist."
+
+msgid "Testing the speed: 30 seconds at most. The result is then shown here."
+msgstr "Geschwindigkeit wird getestet: höchstens 30 Sekunden. Das Ergebnis erscheint dann hier."
 
 msgid "Open a working drive first: the reports of a memory card are kept on it."
 msgstr "Öffnen Sie zuerst ein Arbeitslaufwerk: Die Berichte einer Speicherkarte werden darauf aufbewahrt."

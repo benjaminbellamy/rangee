@@ -148,6 +148,7 @@ mod tests {
                 ..AlbumSum::default()
             },
             there: vec![(1, 1)],
+            away: None,
         };
         assert_eq!(paid_for(&storage, &album), 250);
         storage.sends = Albums::only("Lunch");
@@ -160,7 +161,8 @@ mod tests {
                 &storage,
                 &AlbumRow {
                     sum: AlbumSum::default(),
-                    there: vec![]
+                    there: vec![],
+                    away: None,
                 }
             ),
             0

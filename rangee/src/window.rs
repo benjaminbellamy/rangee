@@ -48,6 +48,7 @@ use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
 use crate::album_order::{self, AlbumOrder, By};
+use crate::albums_away;
 use crate::albums_page::{self, AlbumsPage, Keeper, Summed};
 use crate::asked_window::{AskedWindow, Reply};
 use crate::backup_status::{self, Running, Standing, Underway};
@@ -99,6 +100,7 @@ use crate::settings::{
 };
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
+use rangee_core::album_memory::AlbumAway;
 use rangee_core::memories::{Memory, Subject};
 
 const BOOKMARKS_FILE: &str = "bookmarks";
@@ -446,7 +448,7 @@ columnview.albums listview > row > cell { padding: 12px 14px; }
 .navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
 .navigation-sidebar > row { min-height: 28px; padding-top: 0; padding-bottom: 0; }
 .navigation-sidebar button.fold, .folder-tree button.fold { min-width: 16px; min-height: 0; padding: 0; }
-.navigation-sidebar .sort > button { min-width: 24px; min-height: 24px; padding: 0; }
+.navigation-sidebar .sort > button, .navigation-sidebar button.away { min-width: 24px; min-height: 24px; padding: 0; }
 .tip { background-color: alpha(currentColor, 0.07); border-radius: 12px; padding: 12px 16px; }
 .bottom-bar { background-color: alpha(currentColor, 0.09); }
 button.tree-arrow { padding: 0; min-height: 20px; min-width: 20px; }
@@ -813,7 +815,7 @@ fn drive_icon(kind: DiskKind) -> &'static str {
 }
 
 /// What a drive is, as the title of its card.
-fn drive_title(kind: DiskKind) -> String {
+pub(crate) fn drive_title(kind: DiskKind) -> String {
     match kind {
         DiskKind::Internal => tr("This computer"),
         DiskKind::External => tr("External disk"),
@@ -1326,6 +1328,8 @@ pub(crate) struct Line {
     album: Option<AlbumTarget>,
     /// What the pointer over the line says.
     told: Option<String>,
+    /// An album that is only on other drives: it is grey, and has no page.
+    away: Option<Arc<AlbumAway>>,
 }
 
 impl Line {
@@ -1338,6 +1342,7 @@ impl Line {
             photos: None,
             album: None,
             told: None,
+            away: None,
         }
     }
 
@@ -1354,6 +1359,7 @@ impl Line {
             photos: None,
             album,
             told: None,
+            away: None,
         }
     }
 
@@ -1398,20 +1404,37 @@ fn album_branch(target: &AlbumTarget) -> Trail {
 /// The albums as a tree, in this order. By date: those over several years,
 /// then the years, each with its albums and its photos in no album by day.
 /// By anything else: one list of albums, then the photos in none. A line that
-/// several branches share comes once, with all their photos.
-fn album_lines(albums: &[AlbumInfo], order: AlbumOrder) -> Vec<Line> {
+/// several branches share comes once, with all their photos. The albums that
+/// are only on other drives, `away`, go among the others and are not counted.
+fn album_lines(albums: &[AlbumInfo], away: &[Arc<AlbumAway>], order: AlbumOrder) -> Vec<Line> {
     let by_year = order.by == By::Date;
     let year_of = |target: &AlbumTarget| match target {
         AlbumTarget::AlbumYearDay { .. } => None,
         _ => by_year.then(|| target.year()),
     };
+    let elsewhere: Vec<(AlbumInfo, &Arc<AlbumAway>)> = away
+        .iter()
+        .filter_map(|away| {
+            let info = AlbumInfo {
+                target: AlbumTarget::from_relative_path(&away.album.folder)?,
+                photos: away.album.photos.len() as u64,
+                taken: away.album.days(),
+                given: away.album.given,
+            };
+            Some((info, away))
+        })
+        .collect();
+    // Each with its rank among those away: two albums may have one name.
+    let all: Vec<(Option<usize>, &AlbumInfo)> = (albums.iter().map(|info| (None, info)))
+        .chain((elsewhere.iter().enumerate()).map(|(rank, (info, _))| (Some(rank), info)))
+        .collect();
     // An album is all its folders together.
-    let mut whole: HashMap<&str, album_order::Album> = HashMap::new();
-    for info in albums {
+    let mut whole: HashMap<(Option<usize>, &str), album_order::Album> = HashMap::new();
+    for &(rank, info) in &all {
         let Some(name) = info.target.name() else {
             continue;
         };
-        let album = whole.entry(name).or_default();
+        let album = whole.entry((rank, name)).or_default();
         album.name = name;
         album.photos += info.photos;
         album.given += info.given;
@@ -1420,20 +1443,22 @@ fn album_lines(albums: &[AlbumInfo], order: AlbumOrder) -> Vec<Line> {
             (one, other) => one.or(other),
         };
     }
-    let mut branches: Vec<(Trail, &AlbumInfo)> = albums
-        .iter()
-        .map(|album| {
+    let mut branches: Vec<(Trail, Option<usize>, &AlbumInfo)> = all
+        .into_iter()
+        .map(|(rank, album)| {
             let mut branch: Trail = Vec::new();
             if let Some(year) = year_of(&album.target) {
                 branch.push((format!("{year:04}"), Place::Year(year)));
             } else if album.target.name().is_none() {
                 branch.push((tr("No album"), Place::NoAlbum));
             }
-            branch.extend(album_branch(&album.target));
-            (branch, album)
+            if rank.is_none() {
+                branch.extend(album_branch(&album.target));
+            }
+            (branch, rank, album)
         })
         .collect();
-    branches.sort_by(|(branch, a), (other, b)| {
+    branches.sort_by(|(branch, at, a), (other, other_at, b)| {
         let names = |trail: &Trail| -> Vec<String> {
             trail.iter().map(|(name, _)| name.to_lowercase()).collect()
         };
@@ -1443,7 +1468,9 @@ fn album_lines(albums: &[AlbumInfo], order: AlbumOrder) -> Vec<Line> {
             (year, other) => year.is_some().cmp(&other.is_some()),
         };
         let within = match (a.target.name(), b.target.name()) {
-            (Some(name), Some(other)) => order.compare(whole[name], whole[other]),
+            (Some(name), Some(other)) => {
+                order.compare(whole[&(*at, name)], whole[&(*other_at, other)])
+            }
             (None, None) if by_year => order.turned(a.taken.cmp(&b.taken)),
             (name, other) => name.is_none().cmp(&other.is_none()),
         };
@@ -1454,7 +1481,7 @@ fn album_lines(albums: &[AlbumInfo], order: AlbumOrder) -> Vec<Line> {
     let mut lines: Vec<Line> = Vec::new();
     // The lines the branch being read hangs from: each with its place.
     let mut open: Vec<(Place, usize)> = Vec::new();
-    for (branch, album) in branches {
+    for (branch, rank, album) in branches {
         let shared = open
             .iter()
             .zip(&branch)
@@ -1470,10 +1497,24 @@ fn album_lines(albums: &[AlbumInfo], order: AlbumOrder) -> Vec<Line> {
             }
             // The album itself, not its days.
             if let (true, Some(name)) = (open.is_empty(), album.target.name()) {
-                line.told = whole[name].told(order.by);
+                line.told = whole[&(rank, name)].told(order.by);
             }
             open.push((place, lines.len()));
             lines.push(line);
+        }
+        if let Some(rank) = rank {
+            let (info, away) = &elsewhere[rank];
+            lines.push(Line {
+                label: away.album.name.clone(),
+                place: None,
+                indent: open.len() as i32,
+                fold: None,
+                photos: Some(info.photos),
+                album: None,
+                told: None,
+                away: Some((*away).clone()),
+            });
+            continue;
         }
         for (_, line) in &open {
             if let Some(photos) = &mut lines[*line].photos {
@@ -1523,6 +1564,7 @@ fn search_line(typed: &str) -> Option<(Line, bool)> {
                 photos: None,
                 album: None,
                 told: None,
+                away: None,
             },
             true,
         ),
@@ -1611,8 +1653,9 @@ fn panel_lines(categories: Vec<(Section, String, Vec<Line>)>, folded: &[Fold]) -
         }
         // The indent of the folded line whose deeper lines are being hidden.
         let mut hidden_under: Option<i32> = None;
+        // A year the drive holds nothing of has albums of other drives only.
         let years = content.iter().filter_map(|line| match line.place {
-            Some(Place::Year(year)) => Some(year),
+            Some(Place::Year(year)) if line.photos != Some(0) => Some(year),
             _ => None,
         });
         let latest_year = years.max();
@@ -1949,7 +1992,7 @@ const TREE_STEP: i32 = 16;
 /// How deep a line is: 0 for what stands on its own, 1 for the lines right
 /// under a heading.
 fn line_depth(line: &Line) -> usize {
-    if line.place.is_none()
+    if (line.place.is_none() && line.away.is_none())
         || matches!(
             line.place,
             Some(
@@ -2188,6 +2231,9 @@ struct PlaceList {
     /// The order of its albums, and whether its dates are the latest first:
     /// a button at each heading changes it.
     order: Cell<Option<(AlbumOrder, bool)>>,
+    /// Whether its albums that are only on other drives are shown; `None`
+    /// when there are none.
+    away_shown: Cell<Option<bool>>,
     sender: Sender<Message>,
 }
 
@@ -2226,6 +2272,7 @@ impl PlaceList {
             actions_need_ai: Vec::new(),
             root: Rc::default(),
             order: Cell::default(),
+            away_shown: Cell::default(),
             sender: sender.clone(),
         }
     }
@@ -2471,11 +2518,12 @@ impl PlaceList {
         for line in lines {
             let label = gtk::Label::new(None);
             label.set_markup(&match line.photos {
+                // A year may only have albums of other drives.
+                None | Some(0) => label_markup(&line.label),
                 Some(photos) => format!(
                     "{} <span alpha=\"38%\">({photos})</span>",
                     label_markup(&line.label)
                 ),
-                None => label_markup(&line.label),
             });
             label.set_xalign(0.0);
             label.set_margin_start(4);
@@ -2540,6 +2588,15 @@ impl PlaceList {
                 content.append(&gtk::Image::from_icon_name(icon));
             }
             content.append(&label);
+            if let (Some(shown), Some((Fold::Category(Section::Albums), _))) =
+                (self.away_shown.get(), &line.fold)
+            {
+                let sender = self.sender.clone();
+                label.set_hexpand(true);
+                content.append(&albums_away::button(shown, move |shown| {
+                    post(&sender, Message::ShowAlbumsAway(shown));
+                }));
+            }
             let sender = self.sender.clone();
             let sort = match (self.order.get(), &line.fold) {
                 (Some((order, _)), Some((Fold::Category(Section::Albums), _))) => {
@@ -2585,9 +2642,17 @@ impl PlaceList {
             ) {
                 label.add_css_class("dim-label");
             }
+            let is_empty_year =
+                matches!(line.place, Some(Place::Year(_))) && line.photos == Some(0);
+            if is_empty_year || line.away.is_some() {
+                label.add_css_class("dim-label");
+            }
             if line.place.is_none() {
-                label.add_css_class("heading");
                 row.set_selectable(false);
+                match line.away.clone() {
+                    Some(away) => albums_away::tell_on_hover(&row, move || Some(away.clone())),
+                    None => label.add_css_class("heading"),
+                }
             }
             self.list.append(&row);
             headings.push(match line.place {
@@ -3270,6 +3335,10 @@ pub struct Ui {
     copies_to_sync: RefCell<VecDeque<PathBuf>>,
     /// Whether what the copies hold is to be read again.
     copies_wanted: Cell<bool>,
+    /// The albums that are only on other drives, and the drive and its
+    /// folders they were last looked for.
+    away: RefCell<Vec<Arc<AlbumAway>>>,
+    away_asked: RefCell<Option<(Option<PathBuf>, Vec<AlbumTarget>)>>,
     /// The backups to run after it: to which storage, and of which album
     /// when it is of one only.
     backups_to_do: RefCell<VecDeque<(u32, Option<String>)>>,
@@ -10596,6 +10665,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         copies_setup,
         copies_to_sync: RefCell::default(),
         copies_wanted: Cell::new(true),
+        away: RefCell::default(),
+        away_asked: RefCell::default(),
         waiting: RefCell::default(),
         slide_style,
         opening: RefCell::default(),
@@ -11519,6 +11590,11 @@ impl Ui {
                         self.log_line(&format!("{name}: {error}"));
                     }
                 }
+                let (albums, pictures) = (kept::albums_folder(), kept::pictures_folder());
+                if let Err(error) = kept::forget_albums_at(&albums, &pictures, &root) {
+                    self.log_line(&format!("{name}: {error}"));
+                }
+                self.away_asked.replace(None);
                 self.tally_wanted.set(true);
                 if let Err(error) = self.settings.forget_drive(&root) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -11864,6 +11940,22 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.fill_sidebar();
+            }
+            Message::ShowAlbumsAway(shown) => {
+                if shown != self.settings.shows_albums_away() {
+                    if let Err(error) = self.settings.set_shows_albums_away(shown) {
+                        self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                    }
+                    self.show_albums_away();
+                }
+            }
+            Message::AlbumsRemembered => self.look_for_albums_away(true),
+            Message::AlbumsAway { root, away } => {
+                let same = |shown: &[Arc<AlbumAway>]| shown.iter().map(Arc::as_ref).eq(&away);
+                if root == self.library_root() && !same(&self.away.borrow()) {
+                    self.away.replace(away.into_iter().map(Arc::new).collect());
+                    self.show_albums_away();
+                }
             }
             Message::DatesOrderChosen(latest) => {
                 if let Err(error) = self.settings.set_dates_latest_first(latest) {
@@ -21931,13 +22023,43 @@ impl Ui {
         trash.fill(entries);
     }
 
+    /// Asks which albums are only on other drives, `anew` or when the albums
+    /// of the active one changed.
+    fn look_for_albums_away(&self, anew: bool) {
+        let folders = self.albums().into_iter().map(|album| album.target);
+        let now = Some((self.library_root(), folders.collect()));
+        if anew || *self.away_asked.borrow() != now {
+            let root = self.library_root();
+            // Those of another drive are not those of this one.
+            if self.away_asked.borrow().as_ref().map(|(of, _)| of) != Some(&root) {
+                self.away.take();
+            }
+            self.away_asked.replace(now);
+            tasks::spawn_albums_away(self.sender.clone(), root);
+        }
+    }
+
+    fn show_albums_away(&self) {
+        let shown = self.settings.shows_albums_away();
+        self.albums_page.show_away(&self.away.borrow(), shown);
+        self.fill_sidebar();
+    }
+
     fn fill_sidebar(&self) {
+        self.look_for_albums_away(false);
         let albums = self.albums();
+        let shows_away = self.settings.shows_albums_away();
+        let away = match shows_away {
+            true => self.away.borrow().clone(),
+            false => Vec::new(),
+        };
+        let any_away = !self.away.borrow().is_empty();
+        self.sidebar.away_shown.set(any_away.then_some(shows_away));
         self.sidebar.root.replace(self.library_root());
         let mut categories = vec![(
             Section::Albums,
             tr("Albums"),
-            album_lines(&albums, self.settings.album_order()),
+            album_lines(&albums, &away, self.settings.album_order()),
         )];
         self.sidebar.order.set(Some((
             self.settings.album_order(),
@@ -26008,7 +26130,7 @@ mod tests {
             taken: None,
             given: Stars::default(),
         });
-        let lines = album_lines(&albums, AlbumOrder::default());
+        let lines = album_lines(&albums, &[], AlbumOrder::default());
         assert_eq!(
             drawn(&lines),
             [
@@ -26037,7 +26159,7 @@ mod tests {
             let albums = vec![(
                 Section::Albums,
                 "Albums".to_string(),
-                album_lines(&albums, AlbumOrder::default()),
+                album_lines(&albums, &[], AlbumOrder::default()),
             )];
             let lines = panel_lines(albums, folded);
             lines
@@ -26096,6 +26218,70 @@ mod tests {
     }
 
     #[test]
+    fn the_albums_of_other_drives_go_among_the_others_and_are_not_counted() {
+        use rangee_core::album_memory::AlbumSeen;
+        use rangee_core::tally::Seen;
+        let away = |name: &str, folder: &str, photos: u64| {
+            let day = chrono::NaiveDate::from_ymd_opt(2026, 7, 1).unwrap();
+            let day = chrono::Datelike::num_days_from_ce(&day);
+            Arc::new(AlbumAway {
+                album: AlbumSeen {
+                    name: name.to_string(),
+                    folder: folder.to_string(),
+                    bytes: 0,
+                    given: Stars::default(),
+                    photos: (0..photos).map(|id| Seen { id, day }).collect(),
+                    pictures: Vec::new(),
+                },
+                holders: Vec::new(),
+            })
+        };
+        let albums = folders_of_every_shape();
+        let others = [
+            away("Party", "2026/2026-07 Party", 3),
+            away("Snow", "2029/2029-01 Snow", 9),
+        ];
+        let lines = album_lines(&albums, &others, AlbumOrder::default());
+        let shown: Vec<String> = drawn(&lines)
+            .into_iter()
+            .filter(|line| !line.starts_with("    ") && !line.contains("2027"))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                "Family (1)",
+                "2029 (0)",
+                "  Snow (9)",
+                "2026 (6)",
+                "  Tour (2)",
+                "  Party (3)",
+                "  Concert (2)",
+                "  Party (1)",
+                "  2026-06-22 (1)",
+            ]
+        );
+        let grey: Vec<&str> = (lines.iter().filter(|line| line.away.is_some()))
+            .map(|line| line.label.as_str())
+            .collect();
+        assert_eq!(grey, ["Snow", "Party"]);
+        // The year open at first is the latest the drive holds photos of.
+        let panel = panel_lines(vec![(Section::Albums, String::new(), lines)], &[]);
+        let labels: Vec<&str> = panel.iter().map(|line| line.label.as_str()).collect();
+        assert!(labels.contains(&"Tour") && !labels.contains(&"Snow"));
+
+        let order = AlbumOrder {
+            by: By::Name,
+            down: false,
+        };
+        let names: Vec<String> = album_lines(&albums, &others, order)
+            .into_iter()
+            .filter(|line| line.indent == 0)
+            .map(|line| line.label)
+            .collect();
+        assert_eq!(names[..5], ["Concert", "Family", "Party", "Party", "Snow"]);
+    }
+
+    #[test]
     fn the_albums_go_by_date_name_or_number_of_photos() {
         let mut albums = folders_of_every_shape();
         // The party comes between the concert and the tour.
@@ -26110,7 +26296,7 @@ mod tests {
         });
         // Without the days under an album.
         let sorted = |by, down| -> Vec<String> {
-            let lines = album_lines(&albums, AlbumOrder { by, down });
+            let lines = album_lines(&albums, &[], AlbumOrder { by, down });
             let deepest = if by == By::Date { 1 } else { 0 };
             let lines = lines
                 .into_iter()
@@ -26173,6 +26359,7 @@ mod tests {
         // The days under an album stay in their order.
         let lines = album_lines(
             &albums,
+            &[],
             AlbumOrder {
                 by: By::Name,
                 down: true,

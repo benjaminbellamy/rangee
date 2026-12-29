@@ -334,6 +334,15 @@ fn pattern(date: &str, time: &str) -> String {
     format!("{date}, {time}")
 }
 
+/// The date alone, in the language and the way of the system.
+pub fn day_said(day: chrono::NaiveDate) -> String {
+    let said = when_said(day.and_time(chrono::NaiveTime::MIN));
+    match said.rsplit_once(", ") {
+        Some((date, _)) => date.to_string(),
+        None => said,
+    }
+}
+
 /// The date and the time, in the language and the way of the system.
 pub fn when_said(when: NaiveDateTime) -> String {
     let written = || {

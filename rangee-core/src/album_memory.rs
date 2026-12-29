@@ -1,0 +1,482 @@
+//! The albums of every drive, as they are remembered on the computer for when
+//! the drive is not there, and which of them the active drive does not hold.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::path::PathBuf;
+
+use chrono::NaiveDate;
+use serde_json::{Value, json};
+
+use crate::disk::{DiskKind, disk_of};
+use crate::glance::COVERS;
+use crate::library_db::{Library, Stars};
+use crate::metadata::{Thumbnail, read_thumbnail};
+use crate::sync::album_of;
+use crate::tally::{AlbumSum, Seen, kind_name, kind_named, seen_id};
+use crate::{Error, Result};
+
+/// Of how many photos the preview is looked for, when some have none.
+const MOST_TRIED: usize = 12;
+
+/// An album as it is remembered.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AlbumSeen {
+    pub name: String,
+    /// The first of its folders, from the root of the drive.
+    pub folder: String,
+    pub bytes: u64,
+    /// What the user gave its photos.
+    pub given: Stars,
+    pub photos: Vec<Seen>,
+    /// The photos the pictures kept of it are of.
+    pub pictures: Vec<u64>,
+}
+
+/// The albums of a drive when it was last read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DriveAlbums {
+    /// The library it holds a copy of, and which copy it is: drives that
+    /// come at the same place one after the other are told apart by it.
+    pub library: String,
+    pub copy: String,
+    pub root: PathBuf,
+    pub kind: DiskKind,
+    /// In seconds since 1970.
+    pub read_at: i64,
+    pub albums: Vec<AlbumSeen>,
+}
+
+/// A drive that holds an album.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Holder {
+    pub copy: String,
+    pub root: PathBuf,
+    pub kind: DiskKind,
+    pub read_at: i64,
+}
+
+/// An album the active drive does not hold, as it was on the drive that was
+/// read last among those that hold it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AlbumAway {
+    pub album: AlbumSeen,
+    /// The one read last comes first: its pictures are those of the album.
+    pub holders: Vec<Holder>,
+}
+
+impl AlbumSeen {
+    /// The days its first and its last photos were taken.
+    pub fn days(&self) -> Option<(NaiveDate, NaiveDate)> {
+        let days = || self.photos.iter().map(|photo| photo.day);
+        let date = NaiveDate::from_num_days_from_ce_opt;
+        date(days().min()?).zip(date(days().max()?))
+    }
+
+    /// Whether the pictures kept of it `before` still stand for it.
+    fn keeps_pictures_of(&self, before: &AlbumSeen) -> bool {
+        let held: HashSet<u64> = self.photos.iter().map(|photo| photo.id).collect();
+        let all_there = before.pictures.iter().all(|picture| held.contains(picture));
+        // Fewer than it could have: photos without a preview, which are not
+        // read again until others come.
+        let enough = before.pictures.len() == COVERS || before.photos.len() == self.photos.len();
+        !before.pictures.is_empty() && all_there && enough
+    }
+}
+
+impl DriveAlbums {
+    /// The albums of a connected drive. Those that are as they were `before`
+    /// keep their pictures; the others are without any.
+    pub fn of(library: &Library, before: Option<&DriveAlbums>, now: i64) -> Result<DriveAlbums> {
+        let root = library.root();
+        let mut given: HashMap<String, Stars> = HashMap::new();
+        for info in library.albums()? {
+            if let Some(name) = info.target.name() {
+                *given.entry(name.to_string()).or_default() += info.given;
+            }
+        }
+        let known: HashMap<&str, &AlbumSeen> = before
+            .iter()
+            .flat_map(|drive| &drive.albums)
+            .map(|album| (album.name.as_str(), album))
+            .collect();
+        let albums = library.album_sums()?.into_iter().filter_map(|sum| {
+            let name = sum.name?;
+            let mut album = AlbumSeen {
+                given: given.get(&name).copied().unwrap_or_default(),
+                folder: sum.folders.into_iter().next()?,
+                bytes: sum.bytes,
+                photos: sum.seen,
+                pictures: Vec::new(),
+                name,
+            };
+            if let Some(before) = known.get(album.name.as_str())
+                && album.keeps_pictures_of(before)
+            {
+                album.pictures = before.pictures.clone();
+            }
+            Some(album)
+        });
+        Ok(DriveAlbums {
+            library: library.identity().library.clone(),
+            copy: library.identity().copy.clone(),
+            root: root.to_path_buf(),
+            kind: disk_of(root).map_err(Error::io(root))?.kind,
+            read_at: now,
+            albums: albums.collect(),
+        })
+    }
+
+    pub fn to_text(&self) -> String {
+        let album = |album: &AlbumSeen| {
+            let photos: Vec<Value> = album
+                .photos
+                .iter()
+                .map(|photo| json!([photo.id, photo.day]))
+                .collect();
+            json!({
+                "name": album.name,
+                "folder": album.folder,
+                "bytes": album.bytes,
+                "given": [album.given.photos, album.given.sum],
+                "photos": photos,
+                "pictures": album.pictures,
+            })
+        };
+        json!({
+            "library": self.library,
+            "copy": self.copy,
+            "root": self.root.to_string_lossy(),
+            "kind": kind_name(self.kind),
+            "read_at": self.read_at,
+            "albums": self.albums.iter().map(album).collect::<Vec<_>>(),
+        })
+        .to_string()
+    }
+
+    /// `None` for a text that is not one of those.
+    pub fn from_text(text: &str) -> Option<DriveAlbums> {
+        let drive: Value = serde_json::from_str(text).ok()?;
+        let said = |of: &Value, key: &str| Some(of.get(key)?.as_str()?.to_string());
+        let album = |album: &Value| {
+            let [photos, sum] = album.get("given")?.as_array()?.as_slice() else {
+                return None;
+            };
+            let photo = |photo: &Value| {
+                Some(Seen {
+                    id: photo.get(0)?.as_u64()?,
+                    day: photo.get(1)?.as_i64()?.try_into().ok()?,
+                })
+            };
+            Some(AlbumSeen {
+                name: said(album, "name")?,
+                folder: said(album, "folder")?,
+                bytes: album.get("bytes")?.as_u64()?,
+                given: Stars {
+                    photos: photos.as_u64()?,
+                    sum: sum.as_u64()?,
+                },
+                photos: (album.get("photos")?.as_array()?.iter())
+                    .map(photo)
+                    .collect::<Option<_>>()?,
+                pictures: (album.get("pictures")?.as_array()?.iter())
+                    .map(Value::as_u64)
+                    .collect::<Option<_>>()?,
+            })
+        };
+        Some(DriveAlbums {
+            library: said(&drive, "library")?,
+            copy: said(&drive, "copy")?,
+            root: said(&drive, "root")?.into(),
+            kind: kind_named(&said(&drive, "kind")?)?,
+            read_at: drive.get("read_at")?.as_i64()?,
+            albums: (drive.get("albums")?.as_array()?.iter())
+                .map(album)
+                .collect::<Option<_>>()?,
+        })
+    }
+}
+
+/// The files that can stand for each album, the best spread first: four of
+/// them over its time, then the others. Photos marked for the trash are left
+/// out.
+pub fn files_to_show(library: &Library) -> Result<HashMap<String, Vec<(u64, PathBuf)>>> {
+    let mut albums: BTreeMap<String, Vec<(u64, PathBuf)>> = BTreeMap::new();
+    for (folder, name, sha256) in library.photos_to_show()? {
+        if let Some((album, id)) = album_of(&folder).zip(seen_id(&sha256)) {
+            let file = library.root().join(folder).join(name);
+            albums.entry(album).or_default().push((id, file));
+        }
+    }
+    let spread = |(album, files)| (album, spread(files));
+    Ok(albums.into_iter().map(spread).collect())
+}
+
+fn spread<T>(files: Vec<T>) -> Vec<T> {
+    let last = files.len().saturating_sub(1);
+    let first: HashSet<usize> = (0..COVERS).map(|at| at * last / (COVERS - 1)).collect();
+    let (mut chosen, mut others) = (Vec::new(), Vec::new());
+    for (at, file) in files.into_iter().enumerate() {
+        match first.contains(&at) {
+            true => chosen.push(file),
+            false => others.push(file),
+        }
+    }
+    chosen.append(&mut others);
+    chosen
+}
+
+/// The previews that stand for an album, four at most, each with its photo,
+/// and why some could not be read.
+pub fn pictures_among(files: &[(u64, PathBuf)]) -> (Vec<(u64, Thumbnail)>, Vec<Error>) {
+    let (mut pictures, mut errors) = (Vec::new(), Vec::new());
+    for (id, file) in files.iter().take(MOST_TRIED) {
+        if pictures.len() == COVERS {
+            break;
+        }
+        match read_thumbnail(file).map_err(Error::io(file)) {
+            Ok(picture) => pictures.extend(picture.map(|picture| (*id, picture))),
+            Err(error) => errors.push(error),
+        }
+    }
+    (pictures, errors)
+}
+
+/// An album while the drives are gone through.
+struct Group {
+    libraries: HashSet<String>,
+    /// `None` for an album of the active drive.
+    away: Option<AlbumAway>,
+}
+
+/// The albums of the `others` that the active drive, of a library and with
+/// its albums, does not hold. Two albums of one name are the same when their
+/// drives are copies of one library or when they share a photo; an album that
+/// has another name elsewhere is known by half of its photos.
+pub fn albums_away(
+    active: Option<(&str, &[AlbumSum])>,
+    mut others: Vec<DriveAlbums>,
+) -> Vec<AlbumAway> {
+    let mut groups: Vec<Group> = Vec::new();
+    let mut named: HashMap<String, Vec<usize>> = HashMap::new();
+    let mut held: HashMap<u64, Vec<usize>> = HashMap::new();
+    if let Some((library, albums)) = active {
+        for album in albums {
+            let Some(name) = &album.name else {
+                continue;
+            };
+            let group = groups.len();
+            named.entry(name.clone()).or_default().push(group);
+            for photo in &album.seen {
+                held.entry(photo.id).or_default().push(group);
+            }
+            groups.push(Group {
+                libraries: HashSet::from([library.to_string()]),
+                away: None,
+            });
+        }
+    }
+    others.sort_by_key(|drive| -drive.read_at);
+    for drive in others {
+        let holder = Holder {
+            copy: drive.copy,
+            root: drive.root,
+            kind: drive.kind,
+            read_at: drive.read_at,
+        };
+        // An album is not the same as another one of its own drive.
+        let mut of_this_drive: HashSet<usize> = HashSet::new();
+        for album in drive.albums {
+            let mut shared: HashMap<usize, usize> = HashMap::new();
+            let mut on_active = 0;
+            for photo in &album.photos {
+                let holders = held.get(&photo.id).map(Vec::as_slice).unwrap_or_default();
+                on_active += usize::from(holders.iter().any(|one| groups[*one].away.is_none()));
+                for one in holders {
+                    *shared.entry(*one).or_default() += 1;
+                }
+            }
+            let same_name = named.get(&album.name).into_iter().flatten().copied();
+            let same_name = same_name
+                .filter(|one| !of_this_drive.contains(one))
+                .find(|one| {
+                    shared.contains_key(one) || groups[*one].libraries.contains(&drive.library)
+                });
+            let is_half = |photos: usize| photos * 2 >= album.photos.len();
+            if same_name.is_none() && on_active > 0 && is_half(on_active) {
+                continue;
+            }
+            let most_shared = shared
+                .into_iter()
+                .filter(|(one, photos)| !of_this_drive.contains(one) && is_half(*photos))
+                .max_by_key(|(one, photos)| (*photos, usize::MAX - one))
+                .map(|(one, _)| one);
+            let group = same_name.or(most_shared).unwrap_or_else(|| {
+                groups.push(Group {
+                    libraries: HashSet::new(),
+                    away: Some(AlbumAway {
+                        album: album.clone(),
+                        holders: Vec::new(),
+                    }),
+                });
+                groups.len() - 1
+            });
+            of_this_drive.insert(group);
+            groups[group].libraries.insert(drive.library.clone());
+            if let Some(away) = &mut groups[group].away {
+                away.holders.push(holder.clone());
+                named.entry(album.name).or_default().push(group);
+                for photo in &album.photos {
+                    held.entry(photo.id).or_default().push(group);
+                }
+            }
+        }
+    }
+    groups.into_iter().filter_map(|group| group.away).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn album(name: &str, photos: std::ops::Range<u64>) -> AlbumSeen {
+        AlbumSeen {
+            name: name.to_string(),
+            folder: format!("2026/2026-08 {name}"),
+            bytes: 5,
+            given: Stars { photos: 2, sum: 9 },
+            photos: photos.map(|id| Seen { id, day: 739_000 }).collect(),
+            pictures: vec![],
+        }
+    }
+
+    fn drive(library: &str, copy: &str, read_at: i64, albums: Vec<AlbumSeen>) -> DriveAlbums {
+        DriveAlbums {
+            library: library.to_string(),
+            copy: copy.to_string(),
+            root: PathBuf::from("/media/Photos"),
+            kind: DiskKind::External,
+            read_at,
+            albums,
+        }
+    }
+
+    /// The names of the albums away, each with the drives that hold it.
+    fn away(active: &[AlbumSeen], others: Vec<DriveAlbums>) -> Vec<(String, Vec<String>)> {
+        let sums: Vec<AlbumSum> = active
+            .iter()
+            .map(|album| AlbumSum {
+                name: Some(album.name.clone()),
+                seen: album.photos.clone(),
+                ..AlbumSum::default()
+            })
+            .collect();
+        albums_away(Some(("ours", &sums)), others)
+            .into_iter()
+            .map(|away| {
+                let copies = away.holders.into_iter().map(|holder| holder.copy);
+                (away.album.name, copies.collect())
+            })
+            .collect()
+    }
+
+    fn told(name: &str, copies: &[&str]) -> (String, Vec<String>) {
+        let copies = copies.iter().map(|copy| copy.to_string()).collect();
+        (name.to_string(), copies)
+    }
+
+    #[test]
+    fn what_a_drive_holds_is_read_as_it_was_written() {
+        let mut one = album("Été\n\"Rome\"", 0..3);
+        one.photos[0].id = u64::MAX;
+        one.pictures = vec![u64::MAX, 2];
+        let seen = drive("ours", "a", 1_800_000_000, vec![one, album("Lunch", 5..6)]);
+        assert_eq!(DriveAlbums::from_text(&seen.to_text()), Some(seen.clone()));
+        let text = seen.to_text();
+        assert_eq!(DriveAlbums::from_text(&text[..text.len() - 1]), None);
+    }
+
+    #[test]
+    fn an_album_of_another_drive_is_away_until_the_active_one_holds_it() {
+        let others = || vec![drive("ours", "b", 1, vec![album("Rome", 0..9)])];
+        assert_eq!(away(&[], others()), [told("Rome", &["b"])]);
+        // Only some of it is here, and none of the photos it had there.
+        assert_eq!(away(&[album("Rome", 0..1)], others()), []);
+        assert_eq!(away(&[album("Rome", 20..22)], others()), []);
+        // It has another name here, or was split.
+        assert_eq!(away(&[album("Roma", 0..9)], others()), []);
+        assert_eq!(
+            away(&[album("Day 1", 0..3), album("Day 2", 3..6)], others()),
+            []
+        );
+        // One of its photos went to another album.
+        assert_eq!(
+            away(&[album("Best", 0..1)], others()),
+            [told("Rome", &["b"])]
+        );
+    }
+
+    #[test]
+    fn two_albums_of_one_name_are_two_when_nothing_ties_them() {
+        let theirs = |photos| vec![drive("theirs", "b", 1, vec![album("Lunch", photos)])];
+        assert_eq!(
+            away(&[album("Lunch", 0..4)], theirs(10..14)),
+            [told("Lunch", &["b"])]
+        );
+        assert_eq!(away(&[album("Lunch", 0..4)], theirs(3..14)), []);
+    }
+
+    #[test]
+    fn an_album_on_several_drives_comes_once_as_it_was_read_last() {
+        let others = vec![
+            drive("ours", "old", 1, vec![album("Rom", 0..4)]),
+            drive("theirs", "new", 2, vec![album("Rome", 0..5)]),
+            drive("theirs", "older", 0, vec![album("Rome", 7..9)]),
+        ];
+        assert_eq!(away(&[], others), [told("Rome", &["new", "old", "older"])]);
+    }
+
+    #[test]
+    fn two_albums_of_one_drive_stay_two_though_they_hold_the_same_photos() {
+        let others = || {
+            vec![
+                drive(
+                    "ours",
+                    "b",
+                    2,
+                    vec![album("All", 0..4), album("Same", 0..4)],
+                ),
+                drive(
+                    "ours",
+                    "c",
+                    1,
+                    vec![album("All", 0..4), album("Same", 0..4)],
+                ),
+            ]
+        };
+        assert_eq!(
+            away(&[], others()),
+            [told("All", &["b", "c"]), told("Same", &["b", "c"])]
+        );
+    }
+
+    #[test]
+    fn pictures_are_kept_while_their_photos_are_there() {
+        let mut before = album("Rome", 0..9);
+        assert!(!album("Rome", 0..9).keeps_pictures_of(&before));
+        before.pictures = vec![0, 3, 5, 8];
+        assert!(album("Rome", 0..20).keeps_pictures_of(&before));
+        assert!(!album("Rome", 1..9).keeps_pictures_of(&before));
+        // One was all there was to show: others may have come.
+        before.pictures = vec![3];
+        assert!(album("Rome", 0..9).keeps_pictures_of(&before));
+        assert!(!album("Rome", 0..10).keeps_pictures_of(&before));
+    }
+
+    #[test]
+    fn the_pictures_go_over_the_whole_album() {
+        assert_eq!(spread((0..10).collect())[..4], [0, 3, 6, 9]);
+        assert_eq!(spread((0..10).collect::<Vec<_>>()).len(), 10);
+        assert_eq!(spread(vec![1, 2]), [1, 2]);
+        assert!(spread(Vec::<u8>::new()).is_empty());
+    }
+}

@@ -59,6 +59,15 @@ msgstr "Trier les albums"
 msgid "Sort the dates"
 msgstr "Trier les dates"
 
+msgid "Show the albums that are not on this drive"
+msgstr "Montrer les albums qui ne sont pas sur ce disque"
+
+msgid "This album is not on the drive you use now. It is on:"
+msgstr "Cet album n’est pas sur le disque que vous utilisez en ce moment. Il est sur :"
+
+msgid "last seen on {date}"
+msgstr "vu pour la dernière fois le {date}"
+
 msgid "Default (back up)"
 msgstr "Par défaut (sauvegarder)"
 
@@ -160,6 +169,9 @@ msgstr "Analysées"
 
 msgid "Marked for the trash"
 msgstr "Marquée pour la corbeille"
+
+msgid "rangée remembers the albums of all your drives. Those that are not on the drive you use now are grey."
+msgstr "rangée se souvient des albums de tous vos disques. Ceux qui ne sont pas sur le disque que vous utilisez en ce moment sont en gris."
 
 msgid "Settings"
 msgstr "Paramètres"
@@ -2590,6 +2602,9 @@ msgstr "Aucun objectif"
 
 msgid "the camera wrote"
 msgstr "l’appareil a écrit"
+
+msgid "The drive was unplugged"
+msgstr "Le disque a été débranché"
 
 msgid "copied and verified:"
 msgstr "copié et vérifié :"
@@ -5405,6 +5420,11 @@ msgstr "Ouvert dans"
 msgid "Could not start"
 msgstr "Impossible de démarrer"
 
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} photo"
+msgstr[1] "{} photos"
+
 msgid "{} photo to send"
 msgid_plural "{} photos to send"
 msgstr[0] "{} photo à envoyer"
@@ -5579,11 +5599,6 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "Partager {} photo sur Immich"
 msgstr[1] "Partager {} photos sur Immich"
-
-msgid "{} photo"
-msgid_plural "{} photos"
-msgstr[0] "{} photo"
-msgstr[1] "{} photos"
 
 msgid "{} photo to copy"
 msgid_plural "{} photos to copy"

@@ -1078,6 +1078,15 @@ pub enum Message {
     /// The dates, in the left panel and on the timeline, are to be the latest
     /// first, or the oldest.
     DatesOrderChosen(bool),
+    /// Whether the albums that are only on other drives are to be listed.
+    ShowAlbumsAway(bool),
+    /// The albums of a connected drive were remembered on this computer.
+    AlbumsRemembered,
+    /// The albums the active drive, at `root`, does not hold.
+    AlbumsAway {
+        root: Option<PathBuf>,
+        away: Vec<rangee_core::album_memory::AlbumAway>,
+    },
     /// The timeline is to show the photos taken around then.
     GoToTime(chrono::NaiveDateTime),
     /// Whether photos, videos or both are listed.

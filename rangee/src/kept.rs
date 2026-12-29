@@ -8,6 +8,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use gtk::glib;
+use rangee_core::album_memory::{AlbumAway, DriveAlbums};
 use rangee_core::metadata::Thumbnail;
 use rangee_core::tally::DriveSeen;
 
@@ -37,16 +38,18 @@ fn keep(folder: &Path, of: &str, content: &[u8]) -> io::Result<()> {
     glib::file_set_contents(file(folder, of), content).map_err(io::Error::other)
 }
 
+fn damaged(path: &Path) -> io::Error {
+    io::Error::new(
+        io::ErrorKind::InvalidData,
+        format!("{} is damaged", path.display()),
+    )
+}
+
 /// What is kept, made sense of by `parsed`; `None` when nothing is.
 fn read<T>(folder: &Path, of: &str, parsed: impl Fn(&[u8]) -> Option<T>) -> io::Result<Option<T>> {
     let path = file(folder, of);
     match fs::read(&path) {
-        Ok(content) => parsed(&content).map(Some).ok_or_else(|| {
-            io::Error::new(
-                io::ErrorKind::InvalidData,
-                format!("{} is damaged", path.display()),
-            )
-        }),
+        Ok(content) => parsed(&content).map(Some).ok_or_else(|| damaged(&path)),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(error),
     }
@@ -101,6 +104,89 @@ pub fn copy(folder: &Path, root: &Path) -> io::Result<Option<Seen>> {
     read(folder, &root.display().to_string(), |content| {
         Seen::from_text(std::str::from_utf8(content).ok()?)
     })
+}
+
+/// Where the albums of the drives are remembered, a file for each drive.
+pub fn albums_folder() -> PathBuf {
+    glib::user_data_dir().join("rangee").join("albums")
+}
+
+/// Where the pictures of those albums are. Not in the cache: while a drive is
+/// away, nothing can make them again.
+pub fn pictures_folder() -> PathBuf {
+    glib::user_data_dir().join("rangee").join("album-pictures")
+}
+
+/// Keeps what the albums of a drive are.
+pub fn keep_albums(folder: &Path, drive: &DriveAlbums) -> io::Result<()> {
+    keep(folder, &drive.copy, drive.to_text().as_bytes())
+}
+
+fn albums_of(content: &[u8]) -> Option<DriveAlbums> {
+    DriveAlbums::from_text(std::str::from_utf8(content).ok()?)
+}
+
+/// The albums of the drive that is this copy, if it was ever read.
+pub fn albums(folder: &Path, copy: &str) -> io::Result<Option<DriveAlbums>> {
+    read(folder, copy, albums_of)
+}
+
+/// The albums of every drive ever read, and why some cannot be told.
+pub fn all_albums(folder: &Path) -> (Vec<DriveAlbums>, Vec<io::Error>) {
+    let files = match fs::read_dir(folder) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Default::default(),
+        Err(error) => return (Vec::new(), vec![error]),
+        Ok(files) => files,
+    };
+    let (mut drives, mut errors) = (Vec::new(), Vec::new());
+    for entry in files {
+        let content = entry.and_then(|entry| Ok((fs::read(entry.path())?, entry.path())));
+        match content.map(|(content, path)| (albums_of(&content), path)) {
+            Ok((Some(drive), _)) => drives.push(drive),
+            Ok((None, path)) => errors.push(damaged(&path)),
+            Err(error) => errors.push(error),
+        }
+    }
+    (drives, errors)
+}
+
+/// What the pictures of an album of a drive are kept as.
+fn pictures_of(copy: &str, album: &str) -> String {
+    format!("{copy}\n{album}")
+}
+
+pub fn keep_album_pictures(
+    folder: &Path,
+    copy: &str,
+    album: &str,
+    pictures: &[Thumbnail],
+) -> io::Result<()> {
+    keep_covers(folder, &pictures_of(copy, album), pictures)
+}
+
+/// The pictures of an album that is away.
+pub fn album_pictures(folder: &Path, away: &AlbumAway) -> io::Result<Vec<Thumbnail>> {
+    match away.holders.first() {
+        Some(holder) => covers(folder, &pictures_of(&holder.copy, &away.album.name)),
+        None => Ok(Vec::new()),
+    }
+}
+
+/// Deletes the pictures of an album that left its drive.
+pub fn forget_album_pictures(folder: &Path, copy: &str, album: &str) -> io::Result<()> {
+    forget(folder, &pictures_of(copy, album))
+}
+
+/// Forgets the albums of the drives that were at this place.
+pub fn forget_albums_at(albums: &Path, pictures: &Path, root: &Path) -> io::Result<()> {
+    let (drives, _) = all_albums(albums);
+    for drive in drives.iter().filter(|drive| drive.root == root) {
+        for album in &drive.albums {
+            forget_album_pictures(pictures, &drive.copy, &album.name)?;
+        }
+        forget(albums, &drive.copy)?;
+    }
+    Ok(())
 }
 
 /// Each picture is a line that describes it, then its JPEG.
@@ -208,6 +294,61 @@ mod tests {
         };
         keep_drive(dir.path(), DRIVE, &seen).unwrap();
         assert_eq!(drive(dir.path(), DRIVE).unwrap(), Some(seen));
+    }
+
+    #[test]
+    fn the_albums_of_a_drive_are_forgotten_with_it_and_not_those_of_another() {
+        use rangee_core::album_memory::{AlbumSeen, Holder};
+        use rangee_core::disk::DiskKind;
+        let dir = tempfile::tempdir().unwrap();
+        let (texts, shown) = (dir.path().join("albums"), dir.path().join("pictures"));
+        assert!(all_albums(&texts).0.is_empty());
+        let album = AlbumSeen {
+            name: "Rome".to_string(),
+            folder: "2026/2026-08 Rome".to_string(),
+            bytes: 1,
+            given: Default::default(),
+            photos: vec![],
+            pictures: vec![],
+        };
+        let drive = |copy: &str, root: &str| DriveAlbums {
+            library: "library".to_string(),
+            copy: copy.to_string(),
+            root: root.into(),
+            kind: DiskKind::External,
+            read_at: 1,
+            albums: vec![album.clone()],
+        };
+        // Two drives that come at the same place, and another one.
+        let drives = [
+            drive("a", DRIVE),
+            drive("b", DRIVE),
+            drive("c", "/media/other"),
+        ];
+        for drive in &drives {
+            keep_albums(&texts, drive).unwrap();
+            keep_album_pictures(&shown, &drive.copy, "Rome", &pictures()).unwrap();
+        }
+        assert_eq!(all_albums(&texts).0.len(), 3);
+        fs::write(texts.join("other"), "cut").unwrap();
+        let (read, errors) = all_albums(&texts);
+        assert_eq!((read.len(), errors.len()), (3, 1));
+
+        forget_albums_at(&texts, &shown, Path::new(DRIVE)).unwrap();
+
+        assert_eq!(all_albums(&texts).0, drives[2..]);
+        assert_eq!(albums(&texts, "a").unwrap(), None);
+        let away = |copy: &str| AlbumAway {
+            album: album.clone(),
+            holders: vec![Holder {
+                copy: copy.to_string(),
+                root: DRIVE.into(),
+                kind: DiskKind::External,
+                read_at: 1,
+            }],
+        };
+        assert_eq!(album_pictures(&shown, &away("a")).unwrap(), []);
+        assert_eq!(album_pictures(&shown, &away("c")).unwrap(), pictures());
     }
 
     #[test]

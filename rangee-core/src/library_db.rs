@@ -1258,6 +1258,26 @@ impl Library {
         Ok(covers)
     }
 
+    /// One file of each photo that is not marked for the trash, as its folder,
+    /// its name and its checksum, by date. The raw file only stands for a
+    /// photo that has no other.
+    pub(crate) fn photos_to_show(&self) -> Result<Vec<(String, String, String)>> {
+        self.conn
+            .prepare(
+                // Of the columns beside min(), SQLite gives those of its row.
+                "SELECT a.path, f.name, f.sha256, min((f.kind = 'raw') || f.sha256)
+                 FROM files f JOIN albums a ON a.id = f.album_id
+                 WHERE f.kind IN ('jpeg', 'raw') AND NOT f.marked
+                 GROUP BY f.album_id, lower(f.stem) ORDER BY f.taken_at, f.name",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+                    .collect()
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
     /// The months in which photos were taken, as `(year, month, photos)`.
     pub fn months(&self) -> Result<Vec<(i32, u32, u64)>> {
         let mut statement = self

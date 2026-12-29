@@ -112,12 +112,7 @@ impl DriveSeen {
     /// As it is written on the computer: the kind of disk, its room and its
     /// name, then a line for each photo.
     pub fn to_text(&self) -> String {
-        let kind = match self.disk.kind {
-            DiskKind::Internal => "internal",
-            DiskKind::External => "external",
-            DiskKind::Network => "network",
-            DiskKind::Online => "online",
-        };
+        let kind = kind_name(self.disk.kind);
         let Room {
             total,
             free,
@@ -134,13 +129,7 @@ impl DriveSeen {
     pub fn from_text(text: &str) -> Option<DriveSeen> {
         let mut lines = text.lines();
         let mut first = lines.next()?.splitn(5, ' ');
-        let kind = match first.next()? {
-            "internal" => DiskKind::Internal,
-            "external" => DiskKind::External,
-            "network" => DiskKind::Network,
-            "online" => DiskKind::Online,
-            _ => return None,
-        };
+        let kind = kind_named(first.next()?)?;
         let mut bytes = || first.next()?.parse().ok();
         let room = Room {
             total: bytes()?,
@@ -163,6 +152,26 @@ impl DriveSeen {
             photos,
         })
     }
+}
+
+/// What a kind of disk is written as.
+pub(crate) fn kind_name(kind: DiskKind) -> &'static str {
+    match kind {
+        DiskKind::Internal => "internal",
+        DiskKind::External => "external",
+        DiskKind::Network => "network",
+        DiskKind::Online => "online",
+    }
+}
+
+pub(crate) fn kind_named(name: &str) -> Option<DiskKind> {
+    Some(match name {
+        "internal" => DiskKind::Internal,
+        "external" => DiskKind::External,
+        "network" => DiskKind::Network,
+        "online" => DiskKind::Online,
+        _ => return None,
+    })
 }
 
 /// A drive, and what is known of it besides what it holds.

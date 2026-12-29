@@ -2,6 +2,7 @@
 //! verification. No user interface code lives here.
 
 mod ahead;
+pub mod album_memory;
 pub mod albums;
 pub mod alike;
 pub mod asked;

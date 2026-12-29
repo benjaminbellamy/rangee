@@ -53,6 +53,15 @@ msgstr ""
 msgid "Sort the dates"
 msgstr ""
 
+msgid "Show the albums that are not on this drive"
+msgstr ""
+
+msgid "This album is not on the drive you use now. It is on:"
+msgstr ""
+
+msgid "last seen on {date}"
+msgstr ""
+
 msgid "Default (back up)"
 msgstr ""
 
@@ -153,6 +162,9 @@ msgid "Analysed"
 msgstr ""
 
 msgid "Marked for the trash"
+msgstr ""
+
+msgid "rangée remembers the albums of all your drives. Those that are not on the drive you use now are grey."
 msgstr ""
 
 msgid "Settings"
@@ -2583,6 +2595,9 @@ msgid "No lens"
 msgstr ""
 
 msgid "the camera wrote"
+msgstr ""
+
+msgid "The drive was unplugged"
 msgstr ""
 
 msgid "copied and verified:"
@@ -5399,6 +5414,11 @@ msgstr ""
 msgid "Could not start"
 msgstr ""
 
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{} photo to send"
 msgid_plural "{} photos to send"
 msgstr[0] ""
@@ -5571,11 +5591,6 @@ msgstr[1] ""
 
 msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "{} photo"
-msgid_plural "{} photos"
 msgstr[0] ""
 msgstr[1] ""
 

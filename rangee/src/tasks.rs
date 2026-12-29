@@ -17,6 +17,7 @@ use crate::memories;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib::{self, format_size};
+use rangee_core::album_memory::{DriveAlbums, albums_away, files_to_show, pictures_among};
 use rangee_core::asked::{self, Meaning};
 use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
 use rangee_core::card_cleanup::{
@@ -57,7 +58,7 @@ use rangee_core::s3::{Access, Bucket};
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::script;
 use rangee_core::sign_in::Said;
-use rangee_core::tally::{Drive, DriveSeen, tally};
+use rangee_core::tally::{AlbumSum, Drive, DriveSeen, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 use rangee_core::xmp::Annotations;
@@ -2385,7 +2386,11 @@ pub fn spawn_album_sums(
                             (*id, there.count())
                         })
                         .collect();
-                    AlbumRow { sum, there }
+                    AlbumRow {
+                        sum,
+                        there,
+                        away: None,
+                    }
                 })
                 .collect();
             Ok(Summed {
@@ -3704,6 +3709,85 @@ fn remember_drive(root: &Path) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
+/// Remembers on this computer the albums of a connected drive, with four
+/// pictures of each. Tells why some pictures could not be read.
+fn remember_albums(root: &Path) -> Result<Vec<String>, String> {
+    // Two readings of one drive would undo each other's work.
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+    let _alone = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let (folder, shown) = (kept::albums_folder(), kept::pictures_folder());
+    let library = Library::open_or_create(root).map_err(|error| error.to_string())?;
+    let copy = library.identity().copy.clone();
+    let mut untold = Vec::new();
+    let before = kept::albums(&folder, &copy).unwrap_or_else(|error| {
+        untold.push(error.to_string());
+        None
+    });
+    let now = chrono::Utc::now().timestamp();
+    let mut drive =
+        DriveAlbums::of(&library, before.as_ref(), now).map_err(|error| error.to_string())?;
+    // Told at once: the pictures may take a while on a slow drive.
+    kept::keep_albums(&folder, &drive).map_err(|error| error.to_string())?;
+    let files = files_to_show(&library).map_err(|error| error.to_string())?;
+    drop(library);
+    for album in drive
+        .albums
+        .iter_mut()
+        .filter(|one| one.pictures.is_empty())
+    {
+        let Some(files) = files.get(&album.name) else {
+            continue;
+        };
+        let (pictures, errors) = pictures_among(files);
+        if !root.is_dir() {
+            return Err(tr("The drive was unplugged"));
+        }
+        untold.extend(errors.iter().map(ToString::to_string));
+        let (ids, pictures): (Vec<u64>, Vec<Thumbnail>) = pictures.into_iter().unzip();
+        kept::keep_album_pictures(&shown, &copy, &album.name, &pictures)
+            .map_err(|error| error.to_string())?;
+        album.pictures = ids;
+    }
+    kept::keep_albums(&folder, &drive).map_err(|error| error.to_string())?;
+    let names: HashSet<&String> = drive.albums.iter().map(|album| &album.name).collect();
+    for album in before.iter().flat_map(|drive| &drive.albums) {
+        if !names.contains(&album.name) {
+            kept::forget_album_pictures(&shown, &copy, &album.name)
+                .map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(untold)
+}
+
+/// Looks among all that is remembered for the albums the drive at `root`, if
+/// any is active, does not hold.
+pub fn spawn_albums_away(sender: Sender<Message>, root: Option<PathBuf>) {
+    thread::spawn(move || {
+        let tell = |error: String| post(&sender, Message::Log(error));
+        let (mut drives, errors) = kept::all_albums(&kept::albums_folder());
+        errors.iter().for_each(|error| tell(error.to_string()));
+        let active = root.as_deref().map(|root| {
+            let library = Library::open_or_create(root)?;
+            Ok((library.identity().clone(), library.album_sums()?))
+        });
+        let active: Option<(Identity, Vec<AlbumSum>)> = match active.transpose() {
+            Ok(active) => active,
+            Err(error) => {
+                let error: rangee_core::Error = error;
+                return tell(error.to_string());
+            }
+        };
+        if let Some((identity, _)) = &active {
+            drives.retain(|drive| drive.copy != identity.copy);
+        }
+        let active = active
+            .as_ref()
+            .map(|(identity, albums)| (identity.library.as_str(), albums.as_slice()));
+        let away = albums_away(active, drives);
+        post(&sender, Message::AlbumsAway { root, away });
+    });
+}
+
 /// A drive the home page shows, to be counted.
 pub struct ToCount {
     pub root: PathBuf,
@@ -3862,6 +3946,7 @@ pub fn spawn_glance(sender: Sender<Message>, root: PathBuf, card: bool, round: u
             drive_glance(&root)
         };
         let result = glanced.map_err(|error| error.to_string());
+        let drive = (!card && result.is_ok()).then(|| root.clone());
         post(
             &sender,
             Message::Glanced {
@@ -3870,6 +3955,17 @@ pub fn spawn_glance(sender: Sender<Message>, root: PathBuf, card: bool, round: u
                 result,
             },
         );
+        // After its card is shown, which does not wait for it.
+        if let Some(drive) = drive {
+            let untold = remember_albums(&drive).unwrap_or_else(|error| vec![error]);
+            for error in untold {
+                post(
+                    &sender,
+                    Message::Log(format!("{}: {error}", drive.display())),
+                );
+            }
+            post(&sender, Message::AlbumsRemembered);
+        }
     });
 }
 

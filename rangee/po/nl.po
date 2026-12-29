@@ -59,6 +59,15 @@ msgstr "Albums sorteren"
 msgid "Sort the dates"
 msgstr "Datums sorteren"
 
+msgid "Show the albums that are not on this drive"
+msgstr "De albums tonen die niet op deze schijf staan"
+
+msgid "This album is not on the drive you use now. It is on:"
+msgstr "Dit album staat niet op de schijf die u nu gebruikt. Het staat op:"
+
+msgid "last seen on {date}"
+msgstr "voor het laatst gezien op {date}"
+
 msgid "Default (back up)"
 msgstr "Standaard (wel back-uppen)"
 
@@ -160,6 +169,9 @@ msgstr "Geanalyseerd"
 
 msgid "Marked for the trash"
 msgstr "Gemarkeerd voor de prullenbak"
+
+msgid "rangée remembers the albums of all your drives. Those that are not on the drive you use now are grey."
+msgstr "rangée onthoudt de albums van al uw schijven. De albums die niet op de schijf staan die u nu gebruikt, zijn grijs."
 
 msgid "Settings"
 msgstr "Instellingen"
@@ -2590,6 +2602,9 @@ msgstr "Geen objectief"
 
 msgid "the camera wrote"
 msgstr "de camera schreef"
+
+msgid "The drive was unplugged"
+msgstr "De schijf is losgekoppeld"
 
 msgid "copied and verified:"
 msgstr "gekopieerd en geverifieerd:"
@@ -5405,6 +5420,11 @@ msgstr "Geopend in"
 msgid "Could not start"
 msgstr "Starten mislukt"
 
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} foto"
+msgstr[1] "{} foto’s"
+
 msgid "{} photo to send"
 msgid_plural "{} photos to send"
 msgstr[0] "{} foto te verzenden"
@@ -5579,11 +5599,6 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "{} foto op Immich delen"
 msgstr[1] "{} foto’s op Immich delen"
-
-msgid "{} photo"
-msgid_plural "{} photos"
-msgstr[0] "{} foto"
-msgstr[1] "{} foto’s"
 
 msgid "{} photo to copy"
 msgid_plural "{} photos to copy"

@@ -9,6 +9,7 @@ use std::sync::atomic::AtomicBool;
 use chrono::TimeDelta;
 use common::{card, import_card, jpeg, jpeg_at, on_card, picture, raf, raf_holding, target};
 use rangee_core::Error;
+use rangee_core::album_memory::{DriveAlbums, files_to_show};
 use rangee_core::albums::{Change, OtherSidecarRule, taken_from_other};
 use rangee_core::alike::USUAL_DIFFERENCE;
 use rangee_core::card_cleanup::{KeepReason, could_be_deleted, delete_verified_from_card};
@@ -889,6 +890,49 @@ fn a_drive_is_summed_up_by_its_latest_albums_and_its_oldest_photo() {
     assert!(glance.total >= glance.free);
     // The test photos carry no preview.
     assert!(glance.covers.is_empty());
+}
+
+#[test]
+fn the_albums_of_a_drive_are_remembered_with_what_can_show_them() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("drive");
+    let mut library = Library::open_or_create(&root).unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[
+            ("A.JPG", jpeg("2026:08:01 10:00:00", b"a")),
+            ("B.JPG", jpeg("2026:08:02 10:00:00", b"b")),
+            ("B.RAF", raf("2026:08:02 10:00:00", b"raw")),
+            ("C.JPG", jpeg("2026:08:03 10:00:00", b"c")),
+        ],
+    );
+    import_card(&mut library, &card_root, &target(2026, 8, "Rome"));
+    let folder = target(2026, 8, "Rome").relative_path();
+    library
+        .mark_photos(&target(2026, 8, "Rome"), &["A".to_string()], true)
+        .unwrap();
+
+    let drive = DriveAlbums::of(&library, None, 7).unwrap();
+
+    assert_eq!(drive.copy, library.identity().copy);
+    let [rome] = drive.albums.as_slice() else {
+        panic!("{:?}", drive.albums);
+    };
+    assert_eq!((rome.name.as_str(), &rome.folder), ("Rome", &folder));
+    assert_eq!((rome.photos.len(), rome.pictures.len()), (3, 0));
+    // Not the photo marked for the trash, nor the raw file beside its photo.
+    let files = files_to_show(&library).unwrap();
+    let shown: Vec<&Path> = files["Rome"]
+        .iter()
+        .map(|(_, file)| file.as_path())
+        .collect();
+    let within = root.join(folder);
+    assert_eq!(shown, [within.join("B.JPG"), within.join("C.JPG")]);
+    // Those it had stay with it.
+    let mut before = drive.clone();
+    before.albums[0].pictures = vec![files["Rome"][0].0];
+    let again = DriveAlbums::of(&library, Some(&before), 8).unwrap();
+    assert_eq!(again.albums, before.albums);
 }
 
 #[test]

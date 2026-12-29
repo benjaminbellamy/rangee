@@ -6,16 +6,19 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::gio;
 use gtk::glib::{self, format_size};
 use gtk::prelude::*;
+use rangee_core::album_memory::AlbumAway;
 use rangee_core::backup::Albums;
 use rangee_core::library_db::AlbumTarget;
 use rangee_core::tally::AlbumSum;
 
+use crate::albums_away;
 use crate::backup_status::{self, Standing, Underway};
 use crate::cost;
 use crate::local_copies::{self, Copies, LocalCopy};
@@ -34,9 +37,26 @@ pub struct AlbumRow {
     /// How many of its photos each storage holds, by the number of the
     /// storage, as far as this computer remembers.
     pub there: Vec<(u32, usize)>,
+    /// Told when the active drive does not hold it.
+    pub away: Option<Arc<AlbumAway>>,
 }
 
 impl AlbumRow {
+    fn of_away(away: &Arc<AlbumAway>) -> AlbumRow {
+        let album = &away.album;
+        AlbumRow {
+            sum: AlbumSum {
+                name: Some(album.name.clone()),
+                photos: album.photos.len(),
+                bytes: album.bytes,
+                seen: album.photos.clone(),
+                ..AlbumSum::default()
+            },
+            there: Vec::new(),
+            away: Some(away.clone()),
+        }
+    }
+
     pub fn there(&self, storage: u32) -> usize {
         let held = self.there.iter().find(|(id, _)| *id == storage);
         held.map_or(0, |(_, photos)| *photos)
@@ -344,6 +364,11 @@ fn text_column(
         if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
             let label = gtk::Label::new(None);
             label.set_xalign(0.0);
+            let shown = item.downgrade();
+            albums_away::tell_on_hover(&label, move || {
+                let object = shown.upgrade()?.item()?;
+                row_of(&object)?.away.clone()
+            });
             item.set_child(Some(&label));
         }
     });
@@ -354,6 +379,10 @@ fn text_column(
             && let Some(row) = row_of(&object)
         {
             label.set_text(&text(&row));
+            match row.away {
+                Some(_) => label.add_css_class("dim-label"),
+                None => label.remove_css_class("dim-label"),
+            }
         }
     });
     let column = gtk::ColumnViewColumn::new(Some(title), Some(factory));
@@ -367,6 +396,9 @@ pub struct AlbumsPage {
     sender: Sender<Message>,
     view: gtk::ColumnView,
     rows: gio::ListStore,
+    /// Those that are only on other drives, below or among the others.
+    away: gio::ListStore,
+    show_away: gtk::CheckButton,
     /// The storages, as they are now.
     storages: Rc<RefCell<Vec<Storage>>>,
     underway: Rc<Underway>,
@@ -436,7 +468,11 @@ impl AlbumsPage {
         ));
         view.append_column(&text_column(
             &tr("Analysed"),
-            |row| analysed_told(row.sum.photos, row.sum.analysed),
+            |row| match row.away {
+                // Its drive is not read.
+                Some(_) => String::new(),
+                None => analysed_told(row.sum.photos, row.sum.analysed),
+            },
             |a, b| {
                 let left = |row: &AlbumRow| row.sum.photos.saturating_sub(row.sum.analysed);
                 left(a).cmp(&left(b))
@@ -450,7 +486,11 @@ impl AlbumsPage {
             },
             |a, b| a.sum.marked.cmp(&b.sum.marked),
         ));
-        let sorted = gtk::SortListModel::new(Some(rows.clone()), view.sorter());
+        let away = gio::ListStore::new::<glib::BoxedAnyObject>();
+        let both = gio::ListStore::new::<gio::ListStore>();
+        both.extend_from_slice(&[rows.clone(), away.clone()]);
+        let all = gtk::FlattenListModel::new(Some(both));
+        let sorted = gtk::SortListModel::new(Some(all), view.sorter());
         view.set_model(Some(&gtk::NoSelection::new(Some(sorted))));
         // The latest first, until another title is clicked.
         view.sort_by_column(Some(&dates), gtk::SortType::Descending);
@@ -472,6 +512,17 @@ impl AlbumsPage {
         root.set_margin_end(PAGE_MARGIN);
         root.append(&title);
         root.append(&note);
+        let show_away = gtk::CheckButton::with_label(&albums_away::about_showing());
+        show_away.set_halign(gtk::Align::Start);
+        show_away.set_tooltip_text(Some(&tr(
+            "rangée remembers the albums of all your drives. Those that are not on the drive you use now are grey.",
+        )));
+        show_away.set_visible(false);
+        let to = sender.clone();
+        show_away.connect_toggled(move |show| {
+            post(&to, Message::ShowAlbumsAway(show.is_active()));
+        });
+        root.append(&show_away);
         root.append(&partial);
         root.append(&scroller);
         AlbumsPage {
@@ -479,6 +530,8 @@ impl AlbumsPage {
             sender: sender.clone(),
             view,
             rows,
+            away,
+            show_away,
             storages,
             underway,
             copies,
@@ -531,6 +584,8 @@ impl AlbumsPage {
                 && let Some(row) = row_of(&object)
             {
                 let album = row.sum.name.as_deref();
+                // Nothing is chosen for an album that is not on this drive.
+                cell.set_visible(row.away.is_none());
                 filling.set(true);
                 let lines = match &of {
                     Keeper::Storage(id) => {
@@ -566,6 +621,19 @@ impl AlbumsPage {
         let albums: Vec<glib::BoxedAnyObject> =
             albums.into_iter().map(glib::BoxedAnyObject::new).collect();
         self.rows.splice(0, self.rows.n_items(), &albums);
+    }
+
+    /// Lists the albums that are only on other drives, in grey, if they are to
+    /// be `shown`.
+    pub fn show_away(&self, albums: &[Arc<AlbumAway>], shown: bool) {
+        self.show_away.set_visible(!albums.is_empty());
+        self.show_away.set_active(shown);
+        let albums = if shown { albums } else { &[] };
+        let rows: Vec<glib::BoxedAnyObject> = albums
+            .iter()
+            .map(|away| glib::BoxedAnyObject::new(AlbumRow::of_away(away)))
+            .collect();
+        self.away.splice(0, self.away.n_items(), &rows);
     }
 
     /// Gives a column to each copy and storage that is ticked. The copies come
@@ -729,6 +797,7 @@ mod tests {
                 ..AlbumSum::default()
             },
             there: vec![(2, 5)],
+            away: None,
         };
         let one = row(&["2026/2026-08 Shoot"]);
         assert!(matches!(one.place(), Some(Place::Album(_))));

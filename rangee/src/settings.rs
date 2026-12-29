@@ -50,6 +50,7 @@ const GROUP_ALIKE: &str = "group-alike";
 const ALBUM_ORDER: &str = "album-order";
 const SCRIPTS_ON: &str = "scripts-on";
 const DATES_LATEST_FIRST: &str = "dates-latest-first";
+const ALBUMS_AWAY: &str = "albums-away";
 const SHOWN_KINDS: &str = "shown-kinds";
 const SHOWN_QUALITY: &str = "shown-quality";
 const ALIKE_DIFFERENCE: &str = "alike-difference";
@@ -897,6 +898,17 @@ impl Settings {
 
     pub fn set_dates_latest_first(&self, latest: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, DATES_LATEST_FIRST, latest);
+        self.save()
+    }
+
+    /// Whether the albums that are only on other drives are listed.
+    pub fn shows_albums_away(&self) -> bool {
+        // Absent until the user chooses: they are.
+        self.file.boolean(GROUP, ALBUMS_AWAY).unwrap_or(true)
+    }
+
+    pub fn set_shows_albums_away(&self, shown: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, ALBUMS_AWAY, shown);
         self.save()
     }
 

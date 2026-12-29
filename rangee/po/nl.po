@@ -2126,6 +2126,9 @@ msgstr "Sluiten"
 msgid "Make it the working drive"
 msgstr "Er de werkschijf van maken"
 
+msgid "Click or drag to go to a date"
+msgstr "Klik of sleep om naar een datum te gaan"
+
 msgid "Moving photos"
 msgstr "Bewegende foto’s"
 

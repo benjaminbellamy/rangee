@@ -2120,6 +2120,9 @@ msgstr ""
 msgid "Make it the working drive"
 msgstr ""
 
+msgid "Click or drag to go to a date"
+msgstr ""
+
 msgid "Moving photos"
 msgstr ""
 

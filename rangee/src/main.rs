@@ -49,6 +49,7 @@ mod remote_folder;
 mod reset;
 mod restore_window;
 mod resume;
+mod ruler;
 mod settings;
 mod slideshow;
 mod tasks;

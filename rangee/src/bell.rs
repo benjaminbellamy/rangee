@@ -329,7 +329,7 @@ fn pattern(date: &str, time: &str) -> String {
 }
 
 /// The date and the time, in the language and the way of the system.
-fn when_said(when: NaiveDateTime) -> String {
+pub fn when_said(when: NaiveDateTime) -> String {
     let written = || {
         let sample = glib::DateTime::from_local(2001, 2, 3, 16, 5, 6.0)?;
         let pattern = pattern(&sample.format("%x")?, &sample.format("%X")?);

@@ -88,6 +88,7 @@ use crate::reminders::{self, DELAYS};
 use crate::reset;
 use crate::restore_window::{self, RestoreWindow};
 use crate::resume::{self, Unfinished};
+use crate::ruler::Ruler;
 use crate::settings::{
     self, Ai, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
     ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished, in_english,
@@ -176,6 +177,11 @@ fn first_shown(scrolled: f64, height: f64, photos: u32, columns: u32) -> u32 {
 /// The day a photo was taken, as `2026-06-22`.
 fn day_of(photo: &PhotoRow) -> &str {
     photo.taken_at.get(..10).unwrap_or(&photo.taken_at)
+}
+
+/// When a photo was taken.
+fn time_of(photo: &PhotoRow) -> Option<chrono::NaiveDateTime> {
+    photo.taken_at.parse().ok()
 }
 
 /// The photos of the timeline: the first of each day is told its day.
@@ -3304,6 +3310,11 @@ pub struct Ui {
     unselect_button: gtk::Button,
     /// On the timeline, the day the grid is scrolled to.
     day_shown: gtk::Label,
+    /// On the timeline too, where that day is among all the others.
+    ruler: Ruler,
+    /// The place of the photo it was last asked for, that may not be the
+    /// first of its row.
+    gone_to: Cell<Option<u32>>,
     grid_scroller: gtk::ScrolledWindow,
     photo_grid: gtk::GridView,
     /// What can be done about the positions the listed photos could borrow.
@@ -8403,7 +8414,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         .connect_page_size_notify(move |_| post(&resized, Message::GridRoom(beside(room.width()))));
     grid_scroller.set_vexpand(true);
     grid.append(&grid_scroller);
-    photo_stack.add_named(&grid, Some("list"));
+    let pointed = sender.clone();
+    let ruler = Ruler::new(month_name, move |at| post(&pointed, Message::GoToTime(at)));
+    let with_ruler = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    with_ruler.append(&ruler);
+    with_ruler.append(&grid);
+    photo_stack.add_named(&with_ruler, Some("list"));
     // The bar acts on the list: over one photo or photos compared, it
     // would only take their room.
     let bar = photos_bar.clone();
@@ -10455,6 +10471,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         labels: [bar_labels, menu_labels],
         unselect_button,
         day_shown,
+        ruler,
+        gone_to: Cell::default(),
         grid_scroller,
         photo_grid: photo_view,
         position_bar,
@@ -11599,7 +11617,11 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.fill_sidebar();
+                if *self.state.borrow().history.current() == Place::Timeline {
+                    self.show_current();
+                }
             }
+            Message::GoToTime(at) => self.go_to_time(at),
             Message::GroupAlikeChosen(group) => {
                 if let Err(error) = self.settings.set_group_alike(group) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -18476,11 +18498,14 @@ impl Ui {
                     "photos"
                 }
                 Place::Timeline => {
-                    let photos = {
+                    let mut photos = {
                         let state = self.state.borrow();
                         let library = state.library.as_ref().expect("checked above");
                         self.checked(library.photos_newest_first())
                     };
+                    if !self.settings.dates_latest_first() {
+                        photos.reverse();
+                    }
                     self.fill_listed(&tr("Timeline"), with_days(photos));
                     "photos"
                 }
@@ -20516,6 +20541,10 @@ impl Ui {
         if by_day {
             tell_days(&mut photos);
         }
+        let end = |listed: Option<&ListedPhoto>| listed.and_then(|one| time_of(&one.photo));
+        let ends = end(photos.first()).zip(end(photos.last()));
+        self.ruler.span(ends.filter(|_| by_day));
+        self.gone_to.set(None);
         let albums: HashSet<&str> = photos
             .iter()
             .map(|listed| listed.photo.album.as_str())
@@ -20904,8 +20933,37 @@ impl Ui {
         }
     }
 
+    /// Brings to the top of the timeline the photos taken then, or failing
+    /// that the next ones of the page.
+    fn go_to_time(&self, at: chrono::NaiveDateTime) {
+        let latest_first = self.settings.dates_latest_first();
+        let reached = |place: &u32| {
+            let row = self.photos.item(*place);
+            let row = row.and_downcast::<glib::BoxedAnyObject>();
+            let taken = row.and_then(|row| time_of(&row.borrow::<ListedPhoto>().photo));
+            taken.is_some_and(|taken| {
+                if latest_first {
+                    taken <= at
+                } else {
+                    taken >= at
+                }
+            })
+        };
+        let count = self.photos.n_items();
+        let place = (0..count).find(reached).unwrap_or(count.saturating_sub(1));
+        let columns = self.columns();
+        let rows = f64::from(count.div_ceil(columns).max(1));
+        let scroll = self.grid_scroller.vadjustment();
+        // A little further than the row begins, for rounding not to stop at
+        // the one before.
+        let row = f64::from(place / columns) + 0.01;
+        self.gone_to.set(Some(place));
+        scroll.set_value(row / rows * scroll.upper());
+        self.show_day();
+    }
+
     /// On the timeline, tells beside the title the day of the photos the
-    /// grid is scrolled to.
+    /// grid is scrolled to, and marks it on the ruler.
     fn show_day(&self) {
         let state = self.state.borrow();
         let on_timeline = *state.history.current() == Place::Timeline;
@@ -20920,12 +20978,24 @@ impl Ui {
             self.photos.n_items(),
             self.columns(),
         );
+        // The last rows never come to the top.
+        let at_end = scroll.value() + scroll.page_size() >= scroll.upper() - 1.0;
+        let row = |place: u32| place / self.columns();
+        let asked = self
+            .gone_to
+            .get()
+            .filter(|asked| row(*asked) == row(first) || (at_end && row(*asked) > row(first)));
         let day = self
             .photos
-            .item(first)
+            .item(asked.unwrap_or(first))
             .and_downcast::<glib::BoxedAnyObject>()
-            .map(|row| day_of(&row.borrow::<ListedPhoto>().photo).to_string());
-        self.day_shown.set_text(&day.unwrap_or_default());
+            .map(|row| row.borrow::<ListedPhoto>().photo.clone());
+        self.day_shown.set_text(day.as_ref().map_or("", day_of));
+        if let Some(at) = day.as_ref().and_then(time_of) {
+            let said = bell::when_said(at);
+            let (date, time) = said.rsplit_once(", ").unwrap_or((&said, ""));
+            self.ruler.mark(at, (date.to_string(), time.to_string()));
+        }
     }
 
     /// The photos of the list, in its order.

@@ -2126,6 +2126,9 @@ msgstr "Schließen"
 msgid "Make it the working drive"
 msgstr "Zum Arbeitslaufwerk machen"
 
+msgid "Click or drag to go to a date"
+msgstr "Klicken oder ziehen Sie, um zu einem Datum zu gehen"
+
 msgid "Moving photos"
 msgstr "Bewegte Fotos"
 

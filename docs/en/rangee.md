@@ -86,10 +86,10 @@ rangée is at an early stage: version 0.1.0, developed and tested on Linux.
 - **You still have backups.** Local does not mean a single copy: with the
   3-2-1 rule, one copy is away from home. The online backup is encrypted
   before it leaves, and who stores it cannot read it.
-- **Small AI models, not huge ones.** Those that find faces weigh about 40
-  MB. An LLM, if you want one, weighs a few gigabytes. They run on your
-  computer, not in a data centre, work without a network, and nothing is
-  paid per photo.
+- **Small AI models, not huge ones.** Those that find faces and read text
+  weigh about 70 MB. An LLM, if you want one, weighs a few gigabytes. They
+  run on your computer, not in a data centre, work without a network, and
+  nothing is paid per photo.
 
 ### Your freedom
 
@@ -594,12 +594,12 @@ an import from a device that was stopped does not start again by itself.
 
 ### After the import
 
-Three boxes at the top of the Import page say what is worked out of the
+Four boxes at the top of the Import page say what is worked out of the
 photos once they are imported: **Quality and look-alikes**, **Describe
-photos**, **Find people**. Describing needs the first one. Their
-starting state is set in the settings. Nothing is worked out unless a box
-is ticked; older albums are processed from their menu. See
-[What rangée works out of photos](#what-rangée-works-out-of-photos).
+photos**, **Find people**, **Read text**. Describing needs the first one.
+Their starting state is set in the settings. Nothing is worked out unless a
+box is ticked; older albums are processed from their menu. See [What rangée
+works out of photos](#what-rangée-works-out-of-photos).
 
 ### Deleting from the source
 
@@ -1115,7 +1115,7 @@ drive that holds them all, **Delete from this drive only** is grey.
 
 ## What rangée works out of photos
 
-Three jobs can run on an album. Each is asked for on the Import page, or
+Four jobs can run on an album. Each is asked for on the Import page, or
 later from the menu of an album.
 
 ### Quality and look-alikes
@@ -1174,6 +1174,27 @@ those five only, all measures taken together.
 Faces are looked for in each photo, and kept to group them by person. See
 [People](#people).
 
+### Read text
+
+rangée reads what is written on your photos: signs, menus, posters, tickets.
+You then find a photo by a word you saw on it. See [Searching](#searching).
+
+- The right panel shows what was read, under **Text in the photo**, with a
+  button to copy it.
+- This text is kept apart. It never goes into your titles, captions or
+  keywords, nor into the XMP files.
+- rangée reads languages written in Latin letters, Chinese and Japanese. It
+  does not read other letters, such as Korean, Arabic or Russian ones.
+- It makes mistakes: a wrong letter, a word cut in two, small or blurred
+  text missed. Searching accepts a few wrong letters.
+- It takes about 2 seconds per photo. That is why its box on the Import page
+  is not ticked at first. Videos are not read.
+- What is written on a photo of a passport or of a letter becomes searchable
+  too. It stays on your drives and in your copies.
+- The reading is done by a small model inside rangée, PP-OCRv5, not by an
+  LLM. In our tests, the LLMs sometimes wrote words that were not on the
+  photo.
+
 ### Describe photos
 
 A model that sees pictures writes a title (a few words), a caption (one
@@ -1195,11 +1216,13 @@ can look at a picture.
 
 ### Choosing what AI does
 
-AI does three things in rangée. You choose which ones it may do.
+AI does four things in rangée. You choose which ones it may do.
 
 - **Recognising faces**: it finds the faces in your photos, groups the
   photos of the same person, and sees smiles and open eyes. This is part of
   rangée: there is nothing to install.
+- **Reading**: it reads what is written on your photos, such as a sign or a
+  menu, so that you find them by it. This too is part of rangée.
 - **Understanding**: it looks at a photo and finds its keywords, sorts the
   keywords you typed, and understands the sentences you type in the address
   bar.
@@ -1210,13 +1233,15 @@ AI does three things in rangée. You choose which ones it may do.
 
 The settings, under AI, offer four choices:
 
-- **Disable all AI**: AI recognises no faces and writes nothing. You write
-  captions, keywords and posts yourself.
-- **Disable LLM**: AI recognises faces, but writes nothing. You write
-  captions, keywords and posts yourself. Ollama is not used.
-- **Enable LLM, but not to write texts**: AI recognises faces. The LLM finds
-  and sorts keywords, and understands what you type in the address bar. You
-  write captions, titles and posts yourself. Ollama must be installed.
+- **Disable all AI**: AI recognises no faces, reads no text on photos and
+  writes nothing. You write captions, keywords and posts yourself.
+- **Disable LLM**: AI recognises faces and reads the text on photos, but
+  writes nothing. You write captions, keywords and posts yourself. Ollama is
+  not used.
+- **Enable LLM, but not to write texts**: AI recognises faces and reads the
+  text on photos. The LLM finds and sorts keywords, and understands what you
+  type in the address bar. You write captions, titles and posts yourself.
+  Ollama must be installed.
 - **Enable LLM for everything**: The same, and the LLM also writes texts:
   captions, titles, posts and the lines of memories. Ollama must be
   installed.
@@ -1349,11 +1374,15 @@ match them all.
 - `date:2024`, `date:2024-07`, `date:2024-07-14`, or from one to another:
   `date:2023-2024`, `date:2024-06..2024-08`.
 - `place:Paris`: the country, the city or the district, or part of its name.
+- `text:miyako`: only what is written on the photo itself. Capitals and
+  accents do not count. A word of 6 letters or more may have one letter read
+  wrong, and from 9 letters two. Quotes keep several words together:
+  `text:"mon cher Watson"`.
 - `kind:video` for videos only, `kind:photo` for everything else.
 - Plain words find the photos that have the word as a keyword, or inside
-  their title, their caption or the name of someone they show. Quotes keep
-  several words together. A keyword is found in your language and in
-  English.
+  their title, their caption, the name of someone they show or the text
+  written on them. Quotes keep several words together. A keyword is found in
+  your language and in English.
 
 A search is a page like another: it can be bookmarked.
 

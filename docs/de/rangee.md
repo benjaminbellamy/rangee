@@ -94,10 +94,11 @@ getestet.
   Mit der 3-2-1-Regel ist eine Kopie außer Haus. Die Online-Sicherung wird
   verschlüsselt, bevor sie den Rechner verlässt, und wer sie speichert, kann
   sie nicht lesen.
-- **Kleine KI-Modelle, keine riesigen.** Die Modelle, die Gesichter finden,
-  sind etwa 40 MB groß. Ein LLM, wenn Sie eines möchten, ist einige Gigabyte
-  groß. Sie laufen auf Ihrem Rechner, nicht in einem Rechenzentrum, arbeiten
-  ohne Netzwerk, und nichts wird pro Foto bezahlt.
+- **Kleine KI-Modelle, keine riesigen.** Die Modelle, die Gesichter finden
+  und Text lesen, sind zusammen etwa 70 MB groß. Ein LLM, wenn Sie eines
+  möchten, ist einige Gigabyte groß. Sie laufen auf Ihrem Rechner, nicht in
+  einem Rechenzentrum, arbeiten ohne Netzwerk, und nichts wird pro Foto
+  bezahlt.
 
 ### Ihre Freiheit
 
@@ -656,13 +657,13 @@ ein angehaltener Import von einem Gerät beginnt nicht von selbst wieder.
 
 ### Nach dem Import
 
-Drei Felder oben auf der Seite Importieren sagen, was aus den Fotos
-berechnet wird, sobald sie importiert sind: **Qualität und ähnliche
-Fotos**, **Fotos beschreiben**, **Personen finden**. Das Beschreiben
-braucht das erste. Ihr Anfangszustand wird in den Einstellungen
-festgelegt. Nichts wird berechnet, wenn kein Feld angehakt ist; ältere
-Alben werden über ihr Menü verarbeitet. Siehe
-[Was rangée aus Fotos berechnet](#was-rangée-aus-fotos-berechnet).
+Vier Felder oben auf der Seite Importieren sagen, was aus den Fotos
+berechnet wird, sobald sie importiert sind: **Qualität und ähnliche Fotos**,
+**Fotos beschreiben**, **Personen finden**, **Text lesen**. Das Beschreiben
+braucht das erste. Ihr Anfangszustand wird in den Einstellungen festgelegt.
+Nichts wird berechnet, wenn kein Feld angehakt ist; ältere Alben werden über
+ihr Menü verarbeitet. Siehe [Was rangée aus Fotos
+berechnet](#was-rangée-aus-fotos-berechnet).
 
 ### Von der Quelle löschen
 
@@ -1238,7 +1239,7 @@ Laufwerk löschen** grau.
 
 ## Was rangée aus Fotos berechnet
 
-Für ein Album können drei Vorgänge laufen. Jeder wird auf der Seite
+Für ein Album können vier Vorgänge laufen. Jeder wird auf der Seite
 Importieren verlangt oder später über das Menü eines Albums.
 
 ### Qualität und ähnliche Fotos
@@ -1302,6 +1303,29 @@ diesen fünf ist, alle Messungen zusammengenommen.
 In jedem Foto wird nach Gesichtern gesucht; sie werden aufbewahrt, um sie
 nach Person zu gruppieren. Siehe [Personen](#personen).
 
+### Text lesen
+
+rangée liest, was auf Ihren Fotos geschrieben steht: Schilder, Speisekarten,
+Plakate, Fahrkarten. Danach finden Sie ein Foto über ein Wort, das Sie
+darauf gesehen haben. Siehe [Suchen](#suchen).
+
+- Die rechte Seitenleiste zeigt unter **Text im Foto**, was gelesen wurde,
+  mit einer Schaltfläche zum Kopieren.
+- Dieser Text wird getrennt aufbewahrt. Er kommt nie in Ihre Titel,
+  Bildunterschriften oder Stichwörter und auch nicht in die XMP-Dateien.
+- rangée liest Sprachen in lateinischer Schrift, Chinesisch und Japanisch.
+  Andere Schriften, etwa Koreanisch, Arabisch oder Russisch, liest es nicht.
+- Es macht Fehler: ein falscher Buchstabe, ein zerteiltes Wort, übersehener
+  kleiner oder unscharfer Text. Die Suche lässt einige falsche Buchstaben
+  zu.
+- Das dauert etwa 2 Sekunden pro Foto. Deshalb ist das Feld auf der Seite
+  Importieren am Anfang nicht angehakt. Videos werden nicht gelesen.
+- Auch was auf dem Foto eines Passes oder eines Briefs steht, wird
+  auffindbar. Es bleibt auf Ihren Laufwerken und in Ihren Kopien.
+- Gelesen wird von einem kleinen Modell in rangée, PP-OCRv5, nicht von einem
+  LLM. In unseren Tests schrieben die LLM manchmal Wörter, die nicht auf dem
+  Foto standen.
+
 ### Fotos beschreiben
 
 Ein Modell, das Bilder sieht, schreibt für jedes Foto einen Titel (wenige
@@ -1326,11 +1350,14 @@ bereithält und die ein Bild ansehen können.
 
 ### Wählen, was KI tut
 
-KI tut in rangée drei Dinge. Sie wählen, welche sie tun darf.
+KI tut in rangée vier Dinge. Sie wählen, welche sie tun darf.
 
 - **Gesichter erkennen**: Sie findet die Gesichter in Ihren Fotos, fasst die
   Fotos derselben Person zusammen und erkennt Lächeln und offene Augen. Das
   ist Teil von rangée: Es ist nichts zu installieren.
+- **Lesen**: Sie liest, was auf Ihren Fotos geschrieben steht, etwa auf
+  einem Schild oder einer Speisekarte, damit Sie die Fotos darüber
+  wiederfinden. Auch das ist Teil von rangée.
 - **Verstehen**: Sie sieht ein Foto an und findet seine Stichwörter, ordnet
   die Stichwörter, die Sie eingegeben haben, und versteht die Sätze, die Sie
   in die Adressleiste eingeben.
@@ -1341,15 +1368,17 @@ KI tut in rangée drei Dinge. Sie wählen, welche sie tun darf.
 
 Die Einstellungen bieten unter KI vier Möglichkeiten:
 
-- **Alle KI ausschalten**: KI erkennt keine Gesichter und schreibt nichts.
-  Sie schreiben Bildunterschriften, Stichwörter und Beiträge selbst.
-- **LLM ausschalten**: KI erkennt Gesichter, schreibt aber nichts. Sie
-  schreiben Bildunterschriften, Stichwörter und Beiträge selbst. Ollama wird
-  nicht verwendet.
+- **Alle KI ausschalten**: KI erkennt keine Gesichter, liest keinen Text auf
+  Fotos und schreibt nichts. Sie schreiben Bildunterschriften, Stichwörter
+  und Beiträge selbst.
+- **LLM ausschalten**: KI erkennt Gesichter und liest den Text auf Fotos,
+  schreibt aber nichts. Sie schreiben Bildunterschriften, Stichwörter und
+  Beiträge selbst. Ollama wird nicht verwendet.
 - **LLM einschalten, aber nicht zum Schreiben von Texten**: KI erkennt
-  Gesichter. Das LLM findet und ordnet Stichwörter und versteht, was Sie in
-  die Adressleiste eingeben. Sie schreiben Bildunterschriften, Titel und
-  Beiträge selbst. Ollama muss installiert sein.
+  Gesichter und liest den Text auf Fotos. Das LLM findet und ordnet
+  Stichwörter und versteht, was Sie in die Adressleiste eingeben. Sie
+  schreiben Bildunterschriften, Titel und Beiträge selbst. Ollama muss
+  installiert sein.
 - **LLM für alles einschalten**: Dasselbe, und das LLM schreibt auch Texte:
   Bildunterschriften, Titel, Beiträge und die Zeilen der Rückblicke. Ollama
   muss installiert sein.
@@ -1495,11 +1524,16 @@ Foto muss auf alle passen.
   anderen: `date:2023-2024`, `date:2024-06..2024-08`.
 - `place:Paris`: das Land, die Stadt oder das Viertel, oder ein Teil des
   Namens.
+- `text:miyako`: nur, was auf dem Foto selbst geschrieben steht.
+  Großbuchstaben und Akzente zählen nicht. In einem Wort ab 6 Buchstaben
+  darf ein Buchstabe falsch gelesen sein, ab 9 Buchstaben zwei.
+  Anführungszeichen halten mehrere Wörter zusammen: `text:"mon cher
+  Watson"`.
 - `kind:video` nur für Videos, `kind:photo` für alles andere.
 - Einfache Wörter finden die Fotos, die das Wort als Stichwort haben oder in
-  ihrem Titel, ihrer Bildunterschrift oder im Namen einer gezeigten Person
-  enthalten. Anführungszeichen halten mehrere Wörter zusammen. Ein Stichwort
-  wird in Ihrer Sprache und auf Englisch gefunden.
+  ihrem Titel, ihrer Bildunterschrift, im Namen einer gezeigten Person oder
+  im Text auf dem Foto enthalten. Anführungszeichen halten mehrere Wörter
+  zusammen. Ein Stichwort wird in Ihrer Sprache und auf Englisch gefunden.
 
 Eine Suche ist eine Seite wie jede andere: Für sie lässt sich ein
 Lesezeichen setzen.

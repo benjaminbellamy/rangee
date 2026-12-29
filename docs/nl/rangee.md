@@ -87,10 +87,10 @@ rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
 - **U hebt toch back-ups.** Lokaal betekent niet één enkele kopie: met de
   3-2-1-regel is één kopie buitenshuis. De online back-up wordt versleuteld
   voordat hij vertrekt, en wie hem opslaat kan hem niet lezen.
-- **Kleine AI-modellen, geen enorme.** De modellen die gezichten vinden,
-  zijn samen ongeveer 40 MB. Een LLM, als u er een wilt, is enkele gigabytes
-  groot. Ze draaien op uw computer, niet in een datacentrum, werken zonder
-  netwerk, en er wordt niets per foto betaald.
+- **Kleine AI-modellen, geen enorme.** De modellen die gezichten vinden en
+  tekst lezen, zijn samen ongeveer 70 MB. Een LLM, als u er een wilt, is
+  enkele gigabytes groot. Ze draaien op uw computer, niet in een
+  datacentrum, werken zonder netwerk, en er wordt niets per foto betaald.
 
 ### Uw vrijheid
 
@@ -641,13 +641,13 @@ opnieuw.
 
 ### Na de import
 
-Drie vakjes bovenaan de pagina Importeren bepalen wat er uit de foto’s
-wordt berekend zodra ze zijn geïmporteerd: **Kwaliteit en gelijkende
-foto’s**, **Foto’s beschrijven**, **Personen zoeken**. Beschrijven heeft
-het eerste nodig. Hun beginstand wordt in de instellingen bepaald. Er wordt
-niets berekend tenzij een vakje is aangevinkt; oudere albums worden via hun
-menu verwerkt. Zie
-[Wat rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent).
+Vier vakjes bovenaan de pagina Importeren bepalen wat er uit de foto’s wordt
+berekend zodra ze zijn geïmporteerd: **Kwaliteit en gelijkende foto’s**,
+**Foto’s beschrijven**, **Personen zoeken**, **Tekst lezen**. Beschrijven
+heeft het eerste nodig. Hun beginstand wordt in de instellingen bepaald. Er
+wordt niets berekend tenzij een vakje is aangevinkt; oudere albums worden
+via hun menu verwerkt. Zie [Wat rangée uit foto’s
+berekent](#wat-rangée-uit-fotos-berekent).
 
 ### Van de bron verwijderen
 
@@ -1204,7 +1204,7 @@ twee moet alle albums bevatten. Op een schijf die ze allemaal bevat, is
 
 ## Wat rangée uit foto’s berekent
 
-Op een album kunnen drie taken lopen. Elke taak wordt gevraagd op de pagina
+Op een album kunnen vier taken lopen. Elke taak wordt gevraagd op de pagina
 Importeren, of later via het menu van een album.
 
 ### Kwaliteit en gelijkende foto’s
@@ -1269,6 +1269,29 @@ naast alleen die vijf, alle metingen samen.
 In elke foto worden gezichten gezocht, en bewaard om ze per persoon te
 groeperen. Zie [Personen](#personen).
 
+### Tekst lezen
+
+rangée leest wat er op uw foto’s geschreven staat: borden, menukaarten,
+affiches, kaartjes. Daarna vindt u een foto terug met een woord dat u erop
+zag. Zie [Zoeken](#zoeken).
+
+- Het rechterpaneel toont wat er is gelezen, onder **Tekst in de foto**, met
+  een knop om het te kopiëren.
+- Deze tekst wordt apart bewaard. Hij komt nooit in uw titels, bijschriften
+  of trefwoorden, en ook niet in de XMP-bestanden.
+- rangée leest talen in Latijnse letters, Chinees en Japans. Andere
+  schriften, zoals Koreaans, Arabisch of Russisch, leest het niet.
+- Het maakt fouten: een verkeerde letter, een woord in tweeën, kleine of
+  onscherpe tekst die wordt gemist. Het zoeken staat enkele verkeerde
+  letters toe.
+- Het duurt ongeveer 2 seconden per foto. Daarom is het vakje op de pagina
+  Importeren in het begin niet aangevinkt. Video’s worden niet gelezen.
+- Ook wat er op de foto van een paspoort of een brief staat, wordt vindbaar.
+  Het blijft op uw schijven en in uw kopieën.
+- Het lezen gebeurt door een klein model in rangée, PP-OCRv5, niet door een
+  LLM. In onze tests schreven de LLM’s soms woorden die niet op de foto
+  stonden.
+
 ### Foto’s beschrijven
 
 Een model dat afbeeldingen kan zien, schrijft voor elke foto een titel
@@ -1292,11 +1315,13 @@ afbeelding kunnen bekijken.
 
 ### Kiezen wat AI doet
 
-AI doet drie dingen in rangée. U kiest welke.
+AI doet vier dingen in rangée. U kiest welke.
 
 - **Gezichten herkennen**: ze vindt de gezichten in uw foto’s, groepeert de
   foto’s van dezelfde persoon, en ziet een glimlach en open ogen. Dit hoort
   bij rangée: er is niets te installeren.
+- **Lezen**: ze leest wat er op uw foto’s geschreven staat, zoals een bord
+  of een menukaart, zodat u ze daarmee terugvindt. Ook dit hoort bij rangée.
 - **Begrijpen**: ze bekijkt een foto en vindt de trefwoorden, sorteert de
   trefwoorden die u hebt getypt, en begrijpt de zinnen die u in de adresbalk
   typt.
@@ -1307,15 +1332,16 @@ AI doet drie dingen in rangée. U kiest welke.
 
 De instellingen bieden onder AI vier keuzes:
 
-- **Alle AI uitschakelen**: AI herkent geen gezichten en schrijft niets. U
-  schrijft bijschriften, trefwoorden en berichten zelf.
-- **LLM uitschakelen**: AI herkent gezichten, maar schrijft niets. U
-  schrijft bijschriften, trefwoorden en berichten zelf. Ollama wordt niet
-  gebruikt.
+- **Alle AI uitschakelen**: AI herkent geen gezichten, leest geen tekst op
+  foto’s en schrijft niets. U schrijft bijschriften, trefwoorden en
+  berichten zelf.
+- **LLM uitschakelen**: AI herkent gezichten en leest de tekst op foto’s,
+  maar schrijft niets. U schrijft bijschriften, trefwoorden en berichten
+  zelf. Ollama wordt niet gebruikt.
 - **LLM inschakelen, maar niet om teksten te schrijven**: AI herkent
-  gezichten. Het LLM vindt en sorteert trefwoorden, en begrijpt wat u in de
-  adresbalk typt. U schrijft bijschriften, titels en berichten zelf. Ollama
-  moet geïnstalleerd zijn.
+  gezichten en leest de tekst op foto’s. Het LLM vindt en sorteert
+  trefwoorden, en begrijpt wat u in de adresbalk typt. U schrijft
+  bijschriften, titels en berichten zelf. Ollama moet geïnstalleerd zijn.
 - **LLM voor alles inschakelen**: Hetzelfde, en het LLM schrijft ook
   teksten: bijschriften, titels, berichten en de regels van de terugblikken.
   Ollama moet geïnstalleerd zijn.
@@ -1456,11 +1482,15 @@ moet aan alle termen voldoen.
 - `date:2024`, `date:2024-07`, `date:2024-07-14`, of van de ene tot de
   andere: `date:2023-2024`, `date:2024-06..2024-08`.
 - `place:Paris`: het land, de stad of de wijk, of een deel van de naam.
+- `text:miyako`: alleen wat op de foto zelf geschreven staat. Hoofdletters
+  en accenten tellen niet. In een woord van 6 letters of meer mag één letter
+  verkeerd gelezen zijn, vanaf 9 letters twee. Aanhalingstekens houden
+  meerdere woorden bij elkaar: `text:"mon cher Watson"`.
 - `kind:video` voor alleen video’s, `kind:photo` voor al het andere.
 - Gewone woorden vinden de foto’s die het woord als trefwoord hebben, of in
-  hun titel, hun bijschrift of de naam van iemand die erop staat.
-  Aanhalingstekens houden meerdere woorden bij elkaar. Een trefwoord wordt
-  gevonden in uw taal en in het Engels.
+  hun titel, hun bijschrift, de naam van iemand die erop staat of de tekst
+  op de foto. Aanhalingstekens houden meerdere woorden bij elkaar. Een
+  trefwoord wordt gevonden in uw taal en in het Engels.
 
 Een zoekopdracht is een pagina als elke andere: er kan een bladwijzer voor
 worden gemaakt.

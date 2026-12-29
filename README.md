@@ -49,10 +49,10 @@ copy, and lets you sort, annotate, find and share them.
 - **You still have backups.** Local does not mean a single copy: with the
   3-2-1 rule, one copy is away from home. The online backup is encrypted
   before it leaves, and who stores it cannot read it.
-- **Small AI models, not huge ones.** Those that find faces weigh about 40
-  MB. An LLM, if you want one, weighs a few gigabytes. They run on your
-  computer, not in a data centre, work without a network, and nothing is
-  paid per photo.
+- **Small AI models, not huge ones.** Those that find faces and read text
+  weigh about 70 MB. An LLM, if you want one, weighs a few gigabytes. They
+  run on your computer, not in a data centre, work without a network, and
+  nothing is paid per photo.
 
 The AI is of two kinds: small models inside rangée, and an LLM that runs in
 Ollama. You choose what it may do, among four choices. If you want no AI, one
@@ -135,9 +135,11 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Lets you rate photos with one click, from one to five hearts, and give
   them colour labels, titles, captions and keywords.
 - Analyses photos, all on this computer: gives its own rating, in
-  sparkles beside yours, groups those that look alike, finds faces, and
-  writes titles, captions and keywords with the help of Ollama. All of the
-  AI, or only Ollama, can be turned off.
+  sparkles beside yours, groups those that look alike, finds faces,
+  reads the text on photos, and writes titles, captions and keywords with
+  the help of Ollama. All of the AI, or only Ollama, can be turned off.
+- Finds a photo by what is written on it: a sign, a menu, a poster. No LLM
+  is needed for that.
 - Keeps to one word for one thing: described photos get keywords of a fixed
   list, shown in your language and written in English in the files.
 - Files keywords in a tree by itself, and lets you move them.
@@ -287,8 +289,9 @@ Rust packages, fetched by Cargo:
   `tract-onnx`, `tract-tflite`, `ureq`.
 - For the tests: `tempfile`.
 
-`Cargo.toml` and `Cargo.lock` give their versions. The three face models in
-`rangee-core/models` are compiled into the program.
+`Cargo.toml` and `Cargo.lock` give their versions. The three models that find
+faces and the three that read text, in `rangee-core/models`, are compiled
+into the program.
 
 To make the packages: `python3`, `dpkg-deb` and `dpkg-shlibdeps` for the
 `.deb`; `flatpak-builder`, the GNOME 50 SDK and its Rust and LLVM 21
@@ -330,7 +333,7 @@ flatpak install --user target/flatpak/rangee.flatpak
 Both fetch by themselves what rangée needs and the computer lacks: the
 `.deb` names the system libraries it uses (GTK, libadwaita, the map library,
 the HEIF library and its HEVC reader), and the Flatpak file says where the
-GNOME runtime is found (Flathub). The face models and all the Rust code are
+GNOME runtime is found (Flathub). The AI models and all the Rust code are
 inside the program. The `.deb` is built against the libraries of the
 computer that builds it, and installs on that system or a newer one.
 
@@ -414,14 +417,15 @@ In simple words (only the [LICENSE](LICENSE) itself has legal value):
 What is compiled into the program is under licences that allow it: the Rust
 packages (MIT, Apache 2.0, BSD, ISC, Zlib, Unicode and the like; LGPL 2.1
 for `gphoto2`, which that licence lets a GPL program hold) and the
-face models (Apache 2.0). Apache 2.0 goes with version 3 of the GPL, not
-with version 2. The words given to described photos come from
-[Open Images](https://github.com/openimages/dataset) by Google (Apache 2.0,
-annotations [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), their
-translations from [Wikidata](https://www.wikidata.org) (CC0): see
-[rangee-core/keywords](rangee-core/keywords/README.md). The words a passphrase
-is drawn from are the English list of BIP 39, as `age` carries it (MIT or
-Apache 2.0). The titles of the slideshows and the cloud of keywords are
+models that find faces and read text (Apache 2.0). Apache 2.0 goes with
+version 3 of the GPL, not with version 2. The words given to described
+photos come from [Open Images](https://github.com/openimages/dataset) by
+Google (Apache 2.0, annotations [CC BY
+4.0](https://creativecommons.org/licenses/by/4.0/)), their translations from
+[Wikidata](https://www.wikidata.org) (CC0): see
+[rangee-core/keywords](rangee-core/keywords/README.md). The words a
+passphrase is drawn from are the English list of BIP 39, as `age` carries it
+(MIT or Apache 2.0). The titles of the slideshows and the cloud of keywords are
 written in [Montserrat](https://github.com/JulietaUla/Montserrat) (SIL Open
 Font License 1.1): see [rangee/data/fonts](rangee/data/fonts/OFL.txt).
 

@@ -109,18 +109,18 @@ d.arrow(580, 280, 303, 280, dashed=True, label="copied into the index")
 d.save("drive")
 
 # 4. Processing queue
-d = D(860, 330, "The queue of albums to process")
-d.box(30, 40, 225, 70, ["Import page", "three boxes"])
+d = D(860, 400, "The queue of albums to process")
+d.box(30, 40, 225, 70, ["Import page", "four boxes"])
 d.box(30, 140, 225, 70, ["Menu of an album", "Analyse"])
 d.box(290, 70, 200, 110, [], strong=True)
 d.text(390, 96, ["Queue"], bold_first=True)
 d.text(390, 120, ["one line per album,", "kept on the drive,", "reordered or paused"], small=True)
 d.arrow(255, 85, 287, 105); d.arrow(255, 165, 287, 145)
-jobs = [["1. Quality and look-alikes", "stars, groups"], ["2. Find people", "faces, grouped by person"], ["3. Describe photos", "caption and keywords, by Ollama"]]
+jobs = [["1. Quality and look-alikes", "stars, groups"], ["2. Find people", "faces, grouped by person"], ["3. Read text", "signs, menus, posters"], ["4. Describe photos", "caption and keywords, by Ollama"]]
 for i, j in enumerate(jobs):
-    d.box(580, 30 + i * 90, 250, 65, j)
-    d.arrow(490, 125, 577, 62 + i * 90)
-d.text(30, 270, ["Nothing is worked out unless it was asked for.", "Describing needs quality and look-alikes: nearly identical photos share one description."], anchor="start", small=True, color=LINE)
+    d.box(580, 20 + i * 82, 250, 65, j)
+    d.arrow(490, 125, 577, 52 + i * 82)
+d.text(30, 360, ["Nothing is worked out unless it was asked for.", "Describing needs quality and look-alikes: nearly identical photos share one description."], anchor="start", small=True, color=LINE)
 d.save("queue")
 
 # 5. Working drive, copies, sharing
@@ -154,7 +154,7 @@ for y in (80, 155, 230):
     link(240, y, 297, y, BLUE)
 d.b.append(f'  <rect x="300" y="50" width="400" height="210" rx="14" fill="{RED}"/>')
 d.b.append(f'  <text x="500" y="118" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
-d.text(500, 150, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "face models, inside the program"], small=True, color="#ffffff")
+d.text(500, 150, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "small AI models, inside the program"], small=True, color="#ffffff")
 group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["Your S3 storage", "encrypted backup"], False)])
 link(700, 80, 757, 80, GREEN)
 link(700, 155, 757, 155, GREEN)
@@ -194,12 +194,12 @@ SHADES = [("#ffe9c7", "#3a2000"), ("#ffb84d", "#3a2000"), ("#c25700", "#fffefd")
 # the first of the options that lets them work.
 KINDS = [
     (GREEN, "Without AI", "calculated by rangée", [("Sharpness, light, automatic rating", 0), ("Look-alikes", 0)]),
-    (BLUE, "AI inside rangée", "small face models, nothing to install", [("Find faces, group people", 1), ("See smiles and open eyes", 1)]),
+    (BLUE, "AI inside rangée", "small models, nothing to install", [("Find faces, group people", 1), ("See smiles and open eyes", 1), ("Read the text on photos", 1)]),
     (PURPLE, "LLM in Ollama", "a program you install, on this computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3)]),
 ]
 ROW, LEFT, WIDE = 34, 540, 112
 TITLE = "What AI does in rangée, depending on your choice"
-d = D(1000, 714, TITLE)
+d = D(1000, 748, TITLE)
 lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
 RIGHT = LEFT + 4 * WIDE
 # What each side of the table is: without that, nobody can read it.

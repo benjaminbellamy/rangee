@@ -94,9 +94,9 @@ rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
   sauvegarde en ligne est chiffrée avant de partir, et qui la stocke ne peut
   pas la lire.
 - **De petits modèles d’IA, pas d’énormes.** Ceux qui trouvent les visages
-  pèsent environ 40 Mo. Un LLM, si vous en voulez un, pèse quelques
-  gigaoctets. Ils tournent sur votre ordinateur, pas dans un centre de
-  données, marchent sans réseau, et rien n’est payé par photo.
+  et lisent le texte pèsent environ 70 Mo. Un LLM, si vous en voulez un,
+  pèse quelques gigaoctets. Ils tournent sur votre ordinateur, pas dans un
+  centre de données, marchent sans réseau, et rien n’est payé par photo.
 
 ### Votre liberté
 
@@ -648,13 +648,13 @@ lui-même.
 
 ### Après l’import
 
-Trois cases, en haut de la page Importer, disent ce qui est calculé à partir
-des photos une fois qu’elles sont importées : **Qualité et photos
-semblables**, **Décrire les photos**, **Trouver les personnes**. Décrire a
-besoin de la première. Leur état de départ se règle dans les paramètres. Rien
-n’est calculé sans qu’une case soit cochée ; les albums plus anciens se
-traitent depuis leur menu. Voir [Ce que rangée calcule à partir des
-photos](#ce-que-rangée-calcule-à-partir-des-photos).
+Quatre cases, en haut de la page Importer, disent ce qui est calculé à
+partir des photos une fois qu’elles sont importées : **Qualité et photos
+semblables**, **Décrire les photos**, **Trouver les personnes**, **Lire le
+texte**. Décrire a besoin de la première. Leur état de départ se règle dans
+les paramètres. Rien n’est calculé sans qu’une case soit cochée ; les albums
+plus anciens se traitent depuis leur menu. Voir [Ce que rangée calcule à
+partir des photos](#ce-que-rangée-calcule-à-partir-des-photos).
 
 ### Supprimer de la source
 
@@ -1217,7 +1217,7 @@ disque seulement** est en gris.
 
 ## Ce que rangée calcule à partir des photos
 
-Trois travaux peuvent tourner sur un album. Chacun se demande sur la page
+Quatre travaux peuvent tourner sur un album. Chacun se demande sur la page
 Importer, ou plus tard depuis le menu d’un album.
 
 ### Qualité et photos semblables
@@ -1281,6 +1281,29 @@ ces cinq-là seulement, toutes mesures réunies.
 Les visages sont cherchés dans chaque photo, et conservés pour les regrouper
 par personne. Voir [Personnes](#personnes).
 
+### Lire le texte
+
+rangée lit ce qui est écrit sur vos photos : panneaux, menus, affiches,
+billets. Vous retrouvez ensuite une photo par un mot que vous y avez vu.
+Voir [Rechercher](#rechercher).
+
+- Le panneau de droite montre ce qui a été lu, sous **Texte dans la photo**,
+  avec un bouton pour le copier.
+- Ce texte est gardé à part. Il ne va jamais dans vos titres, vos légendes
+  ou vos mots-clés, ni dans les fichiers XMP.
+- rangée lit les langues écrites en lettres latines, le chinois et le
+  japonais. Il ne lit pas les autres écritures, comme le coréen, l’arabe ou
+  le russe.
+- Il fait des erreurs : une lettre fausse, un mot coupé en deux, un texte
+  petit ou flou oublié. La recherche accepte quelques lettres fausses.
+- Il faut environ 2 secondes par photo. C’est pourquoi sa case, sur la page
+  Importer, n’est pas cochée au départ. Les vidéos ne sont pas lues.
+- Ce qui est écrit sur la photo d’un passeport ou d’une lettre devient
+  cherchable aussi. Cela reste sur vos disques et dans vos copies.
+- La lecture est faite par un petit modèle contenu dans rangée, PP-OCRv5,
+  pas par un LLM. Dans nos essais, les LLM écrivaient parfois des mots qui
+  n’étaient pas sur la photo.
+
 ### Décrire les photos
 
 Un modèle qui voit les images écrit un titre (quelques mots), une légende
@@ -1305,11 +1328,14 @@ une image.
 
 ### Choisir ce que fait l’IA
 
-L’IA fait trois choses dans rangée. Vous choisissez lesquelles.
+L’IA fait quatre choses dans rangée. Vous choisissez lesquelles.
 
 - **Reconnaître les visages** : elle trouve les visages dans vos photos,
   regroupe les photos d’une même personne, et voit les sourires et les yeux
   ouverts. Cela fait partie de rangée : il n’y a rien à installer.
+- **Lire** : elle lit ce qui est écrit sur vos photos, comme un panneau ou
+  un menu, pour que vous les retrouviez par ce texte. Cela aussi fait partie
+  de rangée.
 - **Comprendre** : elle regarde une photo et trouve ses mots-clés, range les
   mots-clés que vous avez tapés, et comprend les phrases que vous tapez dans
   la barre d’adresse.
@@ -1320,15 +1346,16 @@ L’IA fait trois choses dans rangée. Vous choisissez lesquelles.
 
 Les paramètres, sous IA, offrent quatre choix :
 
-- **Désactiver toute IA** : l’IA ne reconnaît pas les visages et n’écrit
-  rien. Vous écrivez vous-même légendes, mots-clés et publications.
-- **Désactiver les LLM** : l’IA reconnaît les visages, mais n’écrit rien.
-  Vous écrivez vous-même légendes, mots-clés et publications. Ollama ne sert
-  pas.
+- **Désactiver toute IA** : l’IA ne reconnaît pas les visages, ne lit pas le
+  texte des photos et n’écrit rien. Vous écrivez vous-même légendes,
+  mots-clés et publications.
+- **Désactiver les LLM** : l’IA reconnaît les visages et lit le texte des
+  photos, mais n’écrit rien. Vous écrivez vous-même légendes, mots-clés et
+  publications. Ollama ne sert pas.
 - **Activer les LLM, mais pas pour écrire des textes** : L’IA reconnaît les
-  visages. Le LLM trouve et range les mots-clés, et comprend ce que vous
-  tapez dans la barre d’adresse. Vous écrivez vous-même légendes, titres et
-  publications. Ollama doit être installé.
+  visages et lit le texte des photos. Le LLM trouve et range les mots-clés,
+  et comprend ce que vous tapez dans la barre d’adresse. Vous écrivez
+  vous-même légendes, titres et publications. Ollama doit être installé.
 - **Activer les LLM pour tout** : La même chose, et le LLM écrit aussi des
   textes : légendes, titres, publications et lignes des souvenirs. Ollama
   doit être installé.
@@ -1470,11 +1497,15 @@ une photo doit correspondre à tous.
   `date:2023-2024`, `date:2024-06..2024-08`.
 - `place:Paris` : le pays, la ville ou le quartier, ou une partie de son
   nom.
+- `text:miyako` : seulement ce qui est écrit sur la photo elle-même. Les
+  majuscules et les accents ne comptent pas. Un mot de 6 lettres ou plus
+  peut avoir une lettre mal lue, et à partir de 9 lettres deux. Les
+  guillemets gardent plusieurs mots ensemble : `text:"mon cher Watson"`.
 - `kind:video` pour les vidéos seulement, `kind:photo` pour tout le reste.
 - Les mots simples trouvent les photos qui ont ce mot comme mot-clé, ou dans
-  leur titre, leur légende ou le nom de quelqu’un qu’elles montrent. Les
-  guillemets gardent plusieurs mots ensemble. Un mot-clé se trouve dans
-  votre langue et en anglais.
+  leur titre, leur légende, le nom de quelqu’un qu’elles montrent ou le
+  texte écrit dessus. Les guillemets gardent plusieurs mots ensemble. Un
+  mot-clé se trouve dans votre langue et en anglais.
 
 Une recherche est une page comme une autre : elle peut être ajoutée aux
 favoris.

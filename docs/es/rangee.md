@@ -88,10 +88,10 @@ Linux.
 - **Aun así tienes copias de seguridad.** Local no significa una sola copia:
   con la regla 3-2-1, una copia está fuera de casa. La copia de seguridad en
   línea se cifra antes de salir, y quien la almacena no puede leerla.
-- **Modelos de IA pequeños, no enormes.** Los que encuentran las caras pesan
-  unos 40 MB. Un LLM, si quieres uno, pesa unos pocos gigabytes. Funcionan
-  en tu equipo, no en un centro de datos, trabajan sin red, y no se paga
-  nada por foto.
+- **Modelos de IA pequeños, no enormes.** Los que encuentran las caras y
+  leen el texto pesan unos 70 MB. Un LLM, si quieres uno, pesa unos pocos
+  gigabytes. Funcionan en tu equipo, no en un centro de datos, trabajan sin
+  red, y no se paga nada por foto.
 
 ### Tu libertad
 
@@ -630,13 +630,13 @@ reanuda sola.
 
 ### Después de la importación
 
-Tres casillas en la parte superior de la página Importar indican qué se
+Cuatro casillas en la parte superior de la página Importar indican qué se
 calcula a partir de las fotos una vez importadas: **Calidad y fotos
-parecidas**, **Describir las fotos**, **Buscar personas**. Describir
-necesita la primera. Su estado inicial se fija en la configuración. No se
-calcula nada si no hay una casilla marcada; los álbumes más antiguos se
-procesan desde su menú. Consulta
-[Lo que rangée calcula a partir de las fotos](#lo-que-rangée-calcula-a-partir-de-las-fotos).
+parecidas**, **Describir las fotos**, **Buscar personas**, **Leer el
+texto**. Describir necesita la primera. Su estado inicial se fija en la
+configuración. No se calcula nada si no hay una casilla marcada; los álbumes
+más antiguos se procesan desde su menú. Consulta [Lo que rangée calcula a
+partir de las fotos](#lo-que-rangée-calcula-a-partir-de-las-fotos).
 
 ### Eliminar del origen
 
@@ -1189,7 +1189,7 @@ unidad** está en gris.
 
 ## Lo que rangée calcula a partir de las fotos
 
-Sobre un álbum se pueden hacer tres trabajos. Cada uno se pide en la
+Sobre un álbum se pueden hacer cuatro trabajos. Cada uno se pide en la
 página Importar, o más tarde desde el menú de un álbum.
 
 ### Calidad y fotos parecidas
@@ -1251,6 +1251,29 @@ que es solo al lado de esas cinco, con todas las medidas juntas.
 Se buscan las caras en cada foto, y se guardan para agruparlas por
 persona. Consulta [Personas](#personas).
 
+### Leer el texto
+
+rangée lee lo que está escrito en tus fotos: letreros, menús, carteles,
+billetes. Después encuentras una foto por una palabra que viste en ella.
+Consulta [Buscar](#buscar).
+
+- El panel derecho muestra lo que se ha leído, en **Texto en la foto**, con
+  un botón para copiarlo.
+- Este texto se guarda aparte. Nunca va a tus títulos, pies de foto o
+  palabras clave, ni a los archivos XMP.
+- rangée lee los idiomas escritos con letras latinas, el chino y el japonés.
+  No lee otras escrituras, como el coreano, el árabe o el ruso.
+- Comete errores: una letra equivocada, una palabra partida en dos, un texto
+  pequeño o borroso que se le escapa. La búsqueda acepta algunas letras
+  equivocadas.
+- Tarda unos 2 segundos por foto. Por eso su casilla en la página Importar
+  no está marcada al principio. Los vídeos no se leen.
+- Lo que está escrito en la foto de un pasaporte o de una carta también se
+  puede buscar. Se queda en tus unidades y en tus copias.
+- De la lectura se encarga un pequeño modelo dentro de rangée, PP-OCRv5, no
+  un LLM. En nuestras pruebas, los LLM escribían a veces palabras que no
+  estaban en la foto.
+
 ### Describir las fotos
 
 Un modelo que ve imágenes escribe un título (unas pocas palabras), un pie de
@@ -1274,11 +1297,13 @@ mirar una imagen.
 
 ### Elegir qué hace la IA
 
-La IA hace tres cosas en rangée. Tú eliges cuáles.
+La IA hace cuatro cosas en rangée. Tú eliges cuáles.
 
 - **Reconocer las caras**: encuentra las caras en tus fotos, agrupa las
   fotos de una misma persona, y ve las sonrisas y los ojos abiertos. Forma
   parte de rangée: no hay nada que instalar.
+- **Leer**: lee lo que está escrito en tus fotos, como un letrero o un menú,
+  para que las encuentres por ese texto. También forma parte de rangée.
 - **Comprender**: mira una foto y encuentra sus palabras clave, ordena las
   palabras clave que has escrito tú, y comprende las frases que escribes en
   la barra de direcciones.
@@ -1289,15 +1314,17 @@ La IA hace tres cosas en rangée. Tú eliges cuáles.
 
 La configuración, en IA, ofrece cuatro opciones:
 
-- **Desactivar toda la IA**: la IA no reconoce las caras y no escribe nada.
-  Escribes tú los pies de foto, las palabras clave y las publicaciones.
-- **Desactivar los LLM**: la IA reconoce las caras, pero no escribe nada.
-  Escribes tú los pies de foto, las palabras clave y las publicaciones. No
-  se usa Ollama.
+- **Desactivar toda la IA**: la IA no reconoce las caras, no lee el texto de
+  las fotos y no escribe nada. Escribes tú los pies de foto, las palabras
+  clave y las publicaciones.
+- **Desactivar los LLM**: la IA reconoce las caras y lee el texto de las
+  fotos, pero no escribe nada. Escribes tú los pies de foto, las palabras
+  clave y las publicaciones. No se usa Ollama.
 - **Activar los LLM, pero no para escribir textos**: La IA reconoce las
-  caras. El LLM encuentra y ordena las palabras clave, y comprende lo que
-  escribes en la barra de direcciones. Escribes tú los pies de foto, los
-  títulos y las publicaciones. Ollama tiene que estar instalado.
+  caras y lee el texto de las fotos. El LLM encuentra y ordena las palabras
+  clave, y comprende lo que escribes en la barra de direcciones. Escribes tú
+  los pies de foto, los títulos y las publicaciones. Ollama tiene que estar
+  instalado.
 - **Activar los LLM para todo**: Lo mismo, y el LLM también escribe textos:
   pies de foto, títulos, publicaciones y las líneas de los recuerdos. Ollama
   tiene que estar instalado.
@@ -1438,11 +1465,16 @@ foto debe cumplirlos todos.
 - `date:2024`, `date:2024-07`, `date:2024-07-14`, o de una a otra:
   `date:2023-2024`, `date:2024-06..2024-08`.
 - `place:Paris`: el país, la ciudad o el barrio, o parte de su nombre.
+- `text:miyako`: solo lo que está escrito en la propia foto. Las mayúsculas
+  y los acentos no cuentan. Una palabra de 6 letras o más puede tener una
+  letra mal leída, y a partir de 9 letras, dos. Las comillas mantienen
+  juntas varias palabras: `text:"mon cher Watson"`.
 - `kind:video` para ver solo los vídeos, `kind:photo` para todo lo demás.
 - Las palabras sueltas encuentran las fotos que tienen esa palabra como
-  palabra clave, o dentro de su título, de su pie de foto o del nombre de
-  alguien que aparece en ellas. Las comillas mantienen juntas varias
-  palabras. Una palabra clave se encuentra en tu idioma y en inglés.
+  palabra clave, o dentro de su título, de su pie de foto, del nombre de
+  alguien que aparece en ellas o del texto escrito en ellas. Las comillas
+  mantienen juntas varias palabras. Una palabra clave se encuentra en tu
+  idioma y en inglés.
 
 Una búsqueda es una página como cualquier otra: se puede añadir a los
 marcadores.

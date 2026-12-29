@@ -15,7 +15,7 @@ const WAITING: &str = "waiting";
 const PAUSED: &str = "paused";
 
 /// Something rangée works out of the photos of an album.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Job {
     /// Sharpness, exposure and contrast with the stars they give, and
     /// which photos look alike: one measurement gives both.
@@ -102,13 +102,16 @@ impl Queue {
         }
     }
 
-    /// The album to work on and its job to do: the first that is not
-    /// paused, and the first of its jobs.
-    pub fn next(&self) -> Option<(&str, Job)> {
+    /// The album to work on and its job to do, among those that `can` be
+    /// done for now: the first that is not paused, and the first of its jobs.
+    pub fn next(&self, can: impl Fn(Job) -> bool) -> Option<(&str, Job)> {
         self.albums
             .iter()
-            .find(|waiting| !waiting.paused)
-            .map(|waiting| (waiting.album.as_str(), waiting.jobs[0]))
+            .filter(|waiting| !waiting.paused)
+            .find_map(|waiting| {
+                let job = waiting.jobs.iter().find(|job| can(**job))?;
+                Some((waiting.album.as_str(), *job))
+            })
     }
 
     /// A job of an album is done: the album leaves once none is left.
@@ -233,19 +236,33 @@ mod tests {
     }
 
     #[test]
+    fn a_job_that_cannot_be_done_now_waits_and_lets_the_others_pass() {
+        let mut queue = Queue::default();
+        queue.ask(TOUR, &[Job::Describe]);
+        queue.ask(HOME, &[Job::Commons]);
+        let no_model = |job| !matches!(job, Job::Describe | Job::Commons);
+        assert_eq!(queue.next(no_model), Some((TOUR, Job::Measure)));
+        queue.done(TOUR, Job::Measure);
+        assert_eq!(queue.next(no_model), None);
+        // Both are still there for when it can.
+        assert_eq!(queue.next(|_| true), Some((TOUR, Job::Describe)));
+        assert_eq!(queue.albums().len(), 2);
+    }
+
+    #[test]
     fn albums_are_taken_in_the_order_they_were_asked_and_job_by_job() {
         let mut queue = Queue::default();
-        assert_eq!(queue.next(), None);
+        assert_eq!(queue.next(|_| true), None);
         queue.ask(TOUR, &[Job::People, Job::Measure]);
         queue.ask(HOME, &[Job::Measure]);
         // Whatever the order they were asked in, the quick job comes first.
-        assert_eq!(queue.next(), Some((TOUR, Job::Measure)));
+        assert_eq!(queue.next(|_| true), Some((TOUR, Job::Measure)));
         queue.done(TOUR, Job::Measure);
-        assert_eq!(queue.next(), Some((TOUR, Job::People)));
+        assert_eq!(queue.next(|_| true), Some((TOUR, Job::People)));
         queue.done(TOUR, Job::People);
-        assert_eq!(queue.next(), Some((HOME, Job::Measure)));
+        assert_eq!(queue.next(|_| true), Some((HOME, Job::Measure)));
         queue.done(HOME, Job::Measure);
-        assert_eq!(queue.next(), None);
+        assert_eq!(queue.next(|_| true), None);
         assert!(queue.albums().is_empty());
     }
 
@@ -288,16 +305,16 @@ mod tests {
             queue.ask(album, &[Job::Measure]);
         }
         queue.set_paused(TOUR, true);
-        assert_eq!(queue.next(), Some((HOME, Job::Measure)));
+        assert_eq!(queue.next(|_| true), Some((HOME, Job::Measure)));
         queue.move_to(DAY, 0);
         assert_eq!(order(&queue), [DAY, TOUR, HOME]);
-        assert_eq!(queue.next(), Some((DAY, Job::Measure)));
+        assert_eq!(queue.next(|_| true), Some((DAY, Job::Measure)));
         queue.move_to(DAY, 9);
         assert_eq!(order(&queue), [TOUR, HOME, DAY]);
         queue.remove(HOME);
         assert_eq!(order(&queue), [TOUR, DAY]);
         queue.set_paused(TOUR, false);
-        assert_eq!(queue.next(), Some((TOUR, Job::Measure)));
+        assert_eq!(queue.next(|_| true), Some((TOUR, Job::Measure)));
     }
 
     #[test]

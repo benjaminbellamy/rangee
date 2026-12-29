@@ -2648,6 +2648,15 @@ msgstr "Trascinare qui per spostare la finestra"
 msgid "Drag to resize the window"
 msgstr "Trascinare per ridimensionare la finestra"
 
+msgid "Off, because all AI is disabled."
+msgstr "Spento, perché tutta l'IA è disattivata."
+
+msgid "Off, because the LLM is disabled."
+msgstr "Spento, perché gli LLM sono disattivati."
+
+msgid "Change it in the AI settings"
+msgstr "Cambia nelle impostazioni dell'IA"
+
 msgid "on"
 msgstr "il"
 

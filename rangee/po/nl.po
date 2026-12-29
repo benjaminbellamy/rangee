@@ -2648,6 +2648,15 @@ msgstr "Sleep hier om het venster te verplaatsen"
 msgid "Drag to resize the window"
 msgstr "Sleep om de venstergrootte te wijzigen"
 
+msgid "Off, because all AI is disabled."
+msgstr "Uit, omdat alle AI is uitgeschakeld."
+
+msgid "Off, because the LLM is disabled."
+msgstr "Uit, omdat het LLM is uitgeschakeld."
+
+msgid "Change it in the AI settings"
+msgstr "Wijzigen in de AI-instellingen"
+
 msgid "on"
 msgstr "op"
 

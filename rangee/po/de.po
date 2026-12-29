@@ -2648,6 +2648,15 @@ msgstr "Hier ziehen, um das Fenster zu verschieben"
 msgid "Drag to resize the window"
 msgstr "Ziehen, um die Fenstergröße zu ändern"
 
+msgid "Off, because all AI is disabled."
+msgstr "Aus, weil alle KI ausgeschaltet ist."
+
+msgid "Off, because the LLM is disabled."
+msgstr "Aus, weil das LLM ausgeschaltet ist."
+
+msgid "Change it in the AI settings"
+msgstr "In den KI-Einstellungen ändern"
+
 msgid "on"
 msgstr "am"
 

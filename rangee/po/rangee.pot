@@ -2642,6 +2642,15 @@ msgstr ""
 msgid "Drag to resize the window"
 msgstr ""
 
+msgid "Off, because all AI is disabled."
+msgstr ""
+
+msgid "Off, because the LLM is disabled."
+msgstr ""
+
+msgid "Change it in the AI settings"
+msgstr ""
+
 msgid "on"
 msgstr ""
 

@@ -1192,6 +1192,10 @@ La nitidez, la luz, la puntuación automática y las fotos parecidas funcionan
 en los tres casos: se calculan, sin IA. Desactivar la IA no borra nada: los
 nombres, los pies de foto y las palabras clave se quedan.
 
+Lo que necesita la IA que has desactivado se apaga también. Un texto pequeño
+debajo dice por qué, con un enlace a esta opción. Cuando vuelves a activar
+la IA, todo queda como lo tenías, y los álbumes que esperaban continúan.
+
 Todo funciona en este equipo, y ninguna foto sale de él, salvo si escribes
 la dirección de otro equipo en Ollama.
 

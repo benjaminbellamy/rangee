@@ -922,6 +922,8 @@ pub enum Message {
     /// shown again.
     AlbumAsBefore(Option<String>),
     ShowBackupSettings,
+    /// The settings, at this tab.
+    ShowSettings(&'static str),
     /// Asks what to restore from a storage, and where to.
     Restore(u32),
     /// Looks at a backup a storage holds: the one of this list, or the last.

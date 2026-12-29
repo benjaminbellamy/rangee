@@ -1220,6 +1220,11 @@ La netteté, la lumière, la note automatique et les photos semblables
 marchent dans les trois cas : elles sont calculées, sans IA. Désactiver l’IA
 n’efface rien : les noms, les légendes et les mots-clés restent.
 
+Ce qui a besoin de l’IA que vous avez désactivée s’arrête aussi. Un petit
+texte en dessous dit pourquoi, avec un lien vers ce choix. Quand vous
+réactivez l’IA, tout revient comme vous l’aviez réglé, et les albums qui
+attendaient continuent.
+
 Tout tourne sur cet ordinateur, et aucune photo n’en sort, sauf si vous
 tapez l’adresse d’un autre ordinateur sous Ollama.
 

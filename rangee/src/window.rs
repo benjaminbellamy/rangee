@@ -2684,6 +2684,10 @@ struct ImportPage {
     room: gtk::Label,
     /// What is worked out of the photos once imported, as [`Job::OF_ANY_ALBUM`].
     after: [gtk::CheckButton; 3],
+    /// Whether the boxes that are off for want of an AI were ticked, and why
+    /// they are off.
+    ticked_with_ai: RefCell<HashMap<Job, bool>>,
+    why_off: gtk::Label,
     start: gtk::Button,
     status: gtk::Label,
 }
@@ -3075,7 +3079,7 @@ pub struct Ui {
     models_note: gtk::Label,
     filling_models: Rc<Cell<bool>>,
     /// What is grey while the AI it needs is turned off.
-    needs_ai: Vec<(Job, gtk::Widget)>,
+    needs_ai: Vec<NeedsAi>,
     actions_need_ai: Vec<(Job, gio::SimpleAction)>,
     /// The XMP files other software keeps for the photos of the drive, by
     /// their names in the album, under the same keys.
@@ -3639,6 +3643,83 @@ fn model_list(
         }
     });
     (list, names)
+}
+
+/// Whether an AI is enough for something.
+type Needs = fn(Ai) -> bool;
+/// What the user chose for a switch.
+type Chosen = fn(&Settings) -> bool;
+
+/// What works only with an AI the user may turn off.
+struct NeedsAi {
+    needs: Needs,
+    control: gtk::Widget,
+    /// For a switch, what the user chose: it shows it again once the AI is
+    /// back.
+    chosen: Option<(gtk::Switch, Chosen)>,
+    /// Tells under its name why it is off.
+    why: Option<gtk::Label>,
+}
+
+impl NeedsAi {
+    fn arrange(&self, settings: &Settings) {
+        let ai = settings.ai();
+        let can = (self.needs)(ai);
+        // Off before it moves, and on after: a switch that cannot be used
+        // tells no choice of the user.
+        if !can {
+            self.control.set_sensitive(false);
+        }
+        if let Some((switch, chosen)) = &self.chosen {
+            switch.set_active(can && chosen(settings));
+        }
+        if can {
+            self.control.set_sensitive(true);
+        }
+        if let Some(why) = &self.why {
+            tell_why_off(why, ai, can);
+        }
+    }
+}
+
+/// A small text that tells why something is off, with a link to the choice
+/// that turned it off. Hidden until [`tell_why_off`] has a reason.
+fn why_off_label(sender: &Sender<Message>) -> gtk::Label {
+    let label = left_label("", Some("caption"));
+    label.add_css_class("dim-label");
+    label.set_wrap(true);
+    label.set_max_width_chars(60);
+    label.set_visible(false);
+    let sender = sender.clone();
+    label.connect_activate_link(move |_, _| {
+        post(&sender, Message::ShowSettings(AI_TAB));
+        glib::Propagation::Stop
+    });
+    label
+}
+
+fn tell_why_off(label: &gtk::Label, ai: Ai, can: bool) {
+    let why = match ai {
+        Ai::Off => tr("Off, because all AI is disabled."),
+        Ai::BuiltIn => tr("Off, because the LLM is disabled."),
+        // Nothing is off then.
+        Ai::All => String::new(),
+    };
+    label.set_markup(&format!(
+        "{} <a href=\"ai\">{}</a>",
+        glib::markup_escape_text(&why),
+        glib::markup_escape_text(&tr("Change it in the AI settings"))
+    ));
+    label.set_visible(!can);
+}
+
+/// The name of a setting, with why it is off under it.
+fn name_and_why(name: &str, why: &gtk::Label) -> gtk::Box {
+    let both = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    both.set_valign(gtk::Align::Center);
+    both.append(&left_label(name, None));
+    both.append(why);
+    both
 }
 
 /// Adds a line to the settings: what is set, then its control.
@@ -8704,7 +8785,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
 
     // What is grey while the AI it needs is turned off.
-    let mut needs_ai: Vec<(Job, gtk::Widget)> = Vec::new();
+    let mut needs_ai: Vec<NeedsAi> = Vec::new();
     let table = tab(SHARING_TAB, tr("Sharing"));
     table.heading(&tr("Immich"));
     let immich_address = gtk::Entry::new();
@@ -8828,14 +8909,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     ticked.set_active(settings.at_import(Job::Commons));
     let chosen = sender.clone();
     ticked.connect_active_notify(move |switch| {
-        post(
-            &chosen,
-            Message::AtImportChosen(Job::Commons, switch.is_active()),
-        );
+        if switch.get_sensitive() {
+            post(
+                &chosen,
+                Message::AtImportChosen(Job::Commons, switch.is_active()),
+            );
+        }
     });
+    let why = why_off_label(&sender);
     setting_line(
         &table,
-        &left_label(&tr("For new albums, fill in the fields with AI"), None),
+        &name_and_why(&tr("For new albums, fill in the fields with AI"), &why),
         &ticked,
     );
     setting_span(
@@ -8850,8 +8934,18 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Languages of the texts AI writes"), None),
         &languages_box,
     );
-    needs_ai.push((Job::Commons, ticked.upcast()));
-    needs_ai.push((Job::Commons, languages_box.upcast()));
+    needs_ai.push(NeedsAi {
+        needs: Ai::writes,
+        control: ticked.clone().upcast(),
+        chosen: Some((ticked, |settings| settings.at_import(Job::Commons))),
+        why: Some(why),
+    });
+    needs_ai.push(NeedsAi {
+        needs: Ai::writes,
+        control: languages_box.upcast(),
+        chosen: None,
+        why: None,
+    });
     table.heading(&tr("Pixelfed"));
     let pixelfed = pixelfed::Account::new(&sender);
     let (address, name) = settings.pixelfed_account();
@@ -8994,12 +9088,30 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ticked.set_halign(gtk::Align::Start);
         ticked.set_valign(gtk::Align::Center);
         ticked.set_active(settings.at_import(job));
-        needs_ai.push((job, ticked.clone().upcast()));
         let chosen = sender.clone();
         ticked.connect_active_notify(move |switch| {
-            post(&chosen, Message::AtImportChosen(job, switch.is_active()));
+            if switch.get_sensitive() {
+                post(&chosen, Message::AtImportChosen(job, switch.is_active()));
+            }
         });
-        setting_line(&table, &left_label(&at_import_name(job), None), &ticked);
+        let why = why_off_label(&sender);
+        setting_line(&table, &name_and_why(&at_import_name(job), &why), &ticked);
+        let kept: Option<(Needs, Chosen)> = match job {
+            Job::People => Some((
+                |ai| ai.does(Job::People),
+                |settings| settings.at_import(Job::People),
+            )),
+            Job::Describe => Some((Ai::writes, |settings| settings.at_import(Job::Describe))),
+            Job::Measure | Job::Commons => None,
+        };
+        if let Some((needs, chosen)) = kept {
+            needs_ai.push(NeedsAi {
+                needs,
+                control: ticked.clone().upcast(),
+                chosen: Some((ticked, chosen)),
+                why: Some(why),
+            });
+        }
     }
     setting_span(
         &table,
@@ -9073,7 +9185,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         switch.set_valign(gtk::Align::Center);
         switch.set_active(on);
         let sender = sender.clone();
-        switch.connect_active_notify(move |switch| post(&sender, chosen(switch.is_active())));
+        switch.connect_active_notify(move |switch| {
+            if switch.get_sensitive() {
+                post(&sender, chosen(switch.is_active()));
+            }
+        });
         switch
     };
     let shown = switch(
@@ -9151,12 +9267,18 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         tr("Without it, the small line tells the dates"),
         Box::new(Message::MemoriesWrittenChosen),
     );
+    let why = why_off_label(&sender);
     setting_line(
         &table,
-        &left_label(&tr("Have the LLM write the small line"), None),
+        &name_and_why(&tr("Have the LLM write the small line"), &why),
         &written,
     );
-    needs_ai.push((Job::Describe, written.upcast()));
+    needs_ai.push(NeedsAi {
+        needs: Ai::writes,
+        control: written.clone().upcast(),
+        chosen: Some((written, Settings::memories_written)),
+        why: Some(why),
+    });
     setting_span(
         &table,
         &setting_note(&tr(
@@ -9373,7 +9495,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Scripts in Lua"), None),
         &later_button(&tr("Add")),
     );
-    let table = tab("ai", tr("AI"));
+    let table = tab(AI_TAB, tr("AI"));
     table.heading(&tr("What AI may do"));
     for explained in [
         tr("AI does two things in rangée. You choose which ones it may do."),
@@ -9581,10 +9703,24 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         address_line.upcast_ref::<gtk::Widget>(),
         describe_models.upcast_ref(),
         post_models.upcast_ref(),
-        describe_language.upcast_ref(),
+    ] {
+        needs_ai.push(NeedsAi {
+            needs: Ai::writes,
+            control: asks.clone(),
+            chosen: None,
+            why: None,
+        });
+    }
+    for asks in [
+        describe_language.upcast_ref::<gtk::Widget>(),
         temperature.upcast_ref(),
     ] {
-        needs_ai.push((Job::Describe, asks.clone()));
+        needs_ai.push(NeedsAi {
+            needs: Ai::writes,
+            control: asks.clone(),
+            chosen: None,
+            why: None,
+        });
     }
     post(&sender, Message::ListDescribeModels);
     stack.add_named(&scrolled(&settings_page), Some("settings"));
@@ -10281,6 +10417,9 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
     start.connect_clicked(move |_| post(&clicked, Message::StartImport));
     top.append(&start);
     above.append(&top);
+    let why_off = why_off_label(sender);
+    why_off.set_halign(gtk::Align::End);
+    above.append(&why_off);
     // How much goes where, under the button it is about.
     let destination = left_label("", Some("dim-label"));
     destination.set_xalign(1.0);
@@ -10491,6 +10630,8 @@ fn build_import_page(sender: &Sender<Message>, by_place: bool, ticked: [bool; 3]
         destination,
         room,
         after,
+        ticked_with_ai: RefCell::default(),
+        why_off,
         start,
         status,
     }
@@ -10540,6 +10681,7 @@ fn clear(container: &gtk::Box) {
 
 /// The tab of the settings that has the accounts.
 const SHARING_TAB: &str = "sharing";
+const AI_TAB: &str = "ai";
 
 /// What the lists call each of [`LANGUAGES`].
 pub fn language_names() -> [String; LANGUAGES.len()] {
@@ -12169,6 +12311,10 @@ impl Ui {
                 self.handle(Message::ShowBackupSettings);
                 self.backup.edit(id, &self.settings);
             }
+            Message::ShowSettings(tab) => {
+                self.handle(Message::Go(Place::Settings));
+                self.settings_tabs.set_visible_child_name(tab);
+            }
             Message::ShowBackupSettings => {
                 self.handle(Message::Go(Place::Settings));
                 self.settings_tabs
@@ -12377,12 +12523,13 @@ impl Ui {
                     stop.store(true, Ordering::Relaxed);
                 }
                 self.ask_memories(None);
-                // Stopped, it leaves the queue when its turn comes again.
+                // Stopped, it waits in the queue for the AI to be back.
                 if let Some(running) = &self.state.borrow().job
                     && !ai.does(running.job)
                 {
                     running.stop.store(true, Ordering::Relaxed);
                 }
+                self.run_queue();
             }
             Message::RawToImmichChosen(with_raw) => {
                 if let Err(error) = self.settings.set_publish_with_raw(with_raw) {
@@ -14884,21 +15031,34 @@ impl Ui {
         }
     }
 
-    /// Greys what needs the AI that is turned off.
+    /// Turns off what needs the AI that is turned off, and puts it back as
+    /// it was once the AI is back.
     fn arrange_ai(&self) {
         let ai = self.settings.ai();
-        for (job, control) in &self.needs_ai {
-            control.set_sensitive(ai.does(*job));
+        for needing in &self.needs_ai {
+            needing.arrange(&self.settings);
         }
         for (job, action) in &self.actions_need_ai {
             action.set_enabled(ai.does(*job));
         }
         for (job, box_of) in Job::OF_ANY_ALBUM.into_iter().zip(&self.import.after) {
-            if job != Job::Measure {
+            if job != Job::Measure && box_of.get_sensitive() != ai.does(job) {
+                let as_before = &self.import.ticked_with_ai;
+                match ai.does(job) {
+                    true => box_of.set_active(as_before.borrow_mut().remove(&job).unwrap_or(false)),
+                    false => {
+                        as_before.borrow_mut().insert(job, box_of.is_active());
+                        box_of.set_active(false);
+                    }
+                }
                 box_of.set_sensitive(ai.does(job));
-                box_of.set_active(ai.does(job) && self.settings.at_import(job));
             }
         }
+        let all = Job::OF_ANY_ALBUM.into_iter().all(|job| ai.does(job));
+        tell_why_off(&self.import.why_off, ai, all);
+        // Their box for Commons is made anew each time.
+        self.fill_album_backups();
+        self.ask_backups_of_new_album();
     }
 
     fn commons_site(&self) -> rangee_core::commons::Site {
@@ -15720,7 +15880,8 @@ impl Ui {
             Ok(waiting) => {
                 if let Some(job) = &self.state.borrow().job
                     && (job.root != root
-                        || waiting.next().map(|(album, _)| album) != Some(job.album.as_str()))
+                        || self.next_job(&waiting).map(|(album, _)| album)
+                            != Some(job.album.as_str()))
                 {
                     job.stop.store(true, Ordering::Relaxed);
                 }
@@ -15973,7 +16134,8 @@ impl Ui {
             let asked = waiting
                 .albums()
                 .iter()
-                .find(|waits| waits.album == album && waits.jobs.contains(&job));
+                .find(|waits| waits.album == album && waits.jobs.contains(&job))
+                .filter(|_| self.settings.ai().does(job));
             match (asked, &state.job) {
                 (None, _) => tr("Not analysed"),
                 (Some(_), Some(running)) if running.album == album && running.job == job => {
@@ -16104,6 +16266,13 @@ impl Ui {
         );
     }
 
+    /// The next job of the queue. One that needs an AI that is turned off
+    /// waits until it is back.
+    fn next_job<'a>(&self, waiting: &'a Queue) -> Option<(&'a str, Job)> {
+        let ai = self.settings.ai();
+        waiting.next(|job| ai.does(job))
+    }
+
     /// Starts the next job of the queue, unless one runs.
     fn run_queue(&self) {
         let Some(root) = self.library_root() else {
@@ -16119,14 +16288,9 @@ impl Ui {
             Ok(waiting) => waiting,
             Err(error) => return self.say(&error.to_string()),
         };
-        let Some((album, job)) = waiting.next() else {
+        let Some((album, job)) = self.next_job(&waiting) else {
             return;
         };
-        if !self.settings.ai().does(job) {
-            // Asked for before the AI it needs was turned off.
-            let album = album.to_string();
-            return self.change_queue(|queue| queue.done(&album, job));
-        }
         let describer = (job == Job::Describe).then(|| {
             rangee_core::describe::Describer::new(
                 &self.settings.describe_address(),
@@ -16201,7 +16365,7 @@ impl Ui {
                 Err(_) => waiting.set_paused(album, true),
             }
             queue::write(root, &waiting)?;
-            Ok(waiting.next().is_none())
+            Ok(self.next_job(&waiting).is_none())
         });
         match marked {
             Ok(true) => self.tell_analysed(),
@@ -17009,7 +17173,7 @@ impl Ui {
 
     /// The box that says whether a model fills in the fields of Commons for
     /// an album.
-    fn commons_box(&self, said: bool, chosen: impl Fn(bool) + 'static) -> gtk::CheckButton {
+    fn commons_box(&self, said: bool, chosen: impl Fn(bool) + 'static) -> gtk::Box {
         let can = self.settings.ai().does(Job::Commons);
         let box_of = gtk::CheckButton::new();
         box_of.set_child(Some(&left_label(&fill_with_ai(), None)));
@@ -17019,7 +17183,13 @@ impl Ui {
             "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself.",
         )));
         box_of.connect_toggled(move |box_of| chosen(box_of.is_active()));
-        box_of
+        let why = why_off_label(&self.sender);
+        why.set_margin_start(28);
+        tell_why_off(&why, self.settings.ai(), can);
+        let both = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        both.append(&box_of);
+        both.append(&why);
+        both
     }
 
     /// Says whether the album in these folders is for Commons. A model then

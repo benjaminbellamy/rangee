@@ -1187,6 +1187,10 @@ Nitidezza, luce, valutazione automatica e foto simili funzionano in tutti e
 tre i casi: sono calcolate, senza IA. Disattivare l'IA non cancella nulla:
 nomi, didascalie e parole chiave restano.
 
+Ciò che ha bisogno dell'IA disattivata si spegne anch'esso. Un piccolo testo
+sotto dice perché, con un link a questa scelta. Quando l'IA viene
+riattivata, tutto torna com'era impostato, e gli album in attesa proseguono.
+
 Tutto funziona su questo computer, e nessuna foto ne esce, a meno di
 scrivere sotto Ollama l'indirizzo di un altro computer.
 

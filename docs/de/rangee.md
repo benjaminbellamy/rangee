@@ -1237,6 +1237,11 @@ Schärfe, Licht, die automatische Bewertung und ähnliche Fotos funktionieren
 in allen drei Fällen: Sie werden berechnet, ohne KI. KI auszuschalten löscht
 nichts: Namen, Bildunterschriften und Stichwörter bleiben.
 
+Was die ausgeschaltete KI braucht, wird ebenfalls ausgeschaltet. Ein kleiner
+Text darunter sagt, warum, mit einem Link zu dieser Wahl. Schalten Sie die
+KI wieder ein, ist alles wieder so, wie Sie es eingestellt hatten, und die
+wartenden Alben gehen weiter.
+
 Alles läuft auf diesem Rechner, und kein Foto verlässt ihn, außer Sie geben
 unter Ollama die Adresse eines anderen Rechners ein.
 

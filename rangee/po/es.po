@@ -2648,6 +2648,15 @@ msgstr "Arrastra aquí para mover la ventana"
 msgid "Drag to resize the window"
 msgstr "Arrastra para cambiar el tamaño de la ventana"
 
+msgid "Off, because all AI is disabled."
+msgstr "Apagado, porque toda la IA está desactivada."
+
+msgid "Off, because the LLM is disabled."
+msgstr "Apagado, porque los LLM están desactivados."
+
+msgid "Change it in the AI settings"
+msgstr "Cambiarlo en la configuración de la IA"
+
 msgid "on"
 msgstr "el"
 

@@ -1116,6 +1116,11 @@ Sharpness, light, the automatic rating and look-alikes work in all three
 cases: they are calculated, without AI. Turning AI off erases nothing:
 names, captions and keywords stay.
 
+What needs the AI you turned off is switched off too. A small text under it
+says why, with a link to this choice. When you turn the AI on again,
+everything is back as you had set it, and the albums that were waiting go
+on.
+
 Everything runs on this computer, and no photo leaves it, unless you type
 the address of another computer under Ollama.
 

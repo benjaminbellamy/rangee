@@ -1208,6 +1208,10 @@ Scherpte, licht, de automatische waardering en gelijkende foto’s werken in
 alle drie de gevallen: ze worden berekend, zonder AI. AI uitschakelen wist
 niets: namen, bijschriften en trefwoorden blijven.
 
+Wat de uitgeschakelde AI nodig heeft, gaat ook uit. Een kleine tekst eronder
+zegt waarom, met een link naar deze keuze. Schakelt u de AI weer in, dan is
+alles weer zoals u het had ingesteld, en gaan de wachtende albums verder.
+
 Alles draait op deze computer, en geen foto verlaat die, tenzij u onder
 Ollama het adres van een andere computer typt.
 

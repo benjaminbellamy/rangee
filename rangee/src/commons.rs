@@ -17,6 +17,7 @@ use rangee_core::commons::{
 use rangee_core::commons_fields::Proposed;
 
 use crate::message::{Message, post};
+use crate::rights::{hidden_note, hidden_tooltip};
 use crate::settings::{ON_COMMONS, TEXT_LANGUAGES};
 use crate::window::{as_high_as_its_text, text_language_names};
 
@@ -251,6 +252,8 @@ pub struct Proposal {
     /// The code of the language of the caption.
     pub language: &'static str,
     pub licence: Licence,
+    /// Whether to hide a code in the photo.
+    pub hidden_code: bool,
     /// The name of the author, and that of the account.
     pub author: String,
     pub account: String,
@@ -302,6 +305,7 @@ impl Proposal {
             },
             licence: self.licence,
             position: self.taken.position,
+            hidden_code: self.hidden_code,
         });
         // Typed before that was switched off: the window no longer shows them.
         if !self.wikiportraits {
@@ -420,6 +424,7 @@ fn same_for_all(photos: &mut [Photo], from: usize, part: Part) {
             Part::Licence => {
                 page.licence = model.licence;
                 page.author = model.author.clone();
+                page.hidden_code = model.hidden_code;
             }
             Part::Place => page.position = photo.position.filter(|_| model.position.is_some()),
         }
@@ -907,6 +912,7 @@ pub struct PageWindow {
     events: Rc<Picker>,
     licences: [gtk::CheckButton; 3],
     author: gtk::Entry,
+    hidden_code: gtk::CheckButton,
     taken: gtk::Entry,
     place: gtk::CheckButton,
     place_note: gtk::Label,
@@ -1116,9 +1122,22 @@ impl PageWindow {
             )
             .replace("{}", &account),
         );
+        let hidden_code = gtk::CheckButton::with_label(&tr("A hidden code in the photo"));
+        hidden_code.set_tooltip_text(Some(&hidden_tooltip()));
+        fields.put(
+            &tr("Hidden code"),
+            &hidden_code,
+            &format!(
+                "{} {}",
+                hidden_note(),
+                tr("Commons then gets a JPEG copy, in place of your file as it is.")
+            ),
+        );
         same.push(fields.same(
             Part::Licence,
-            &tr("Give this licence and this author to all the photos"),
+            &tr(
+                "Give this licence, this author and this choice of a hidden code to all the photos",
+            ),
         ));
 
         let fields = Fields::new(&tabs, "date", &tr("Date and place"));
@@ -1241,6 +1260,7 @@ impl PageWindow {
             events,
             licences,
             author,
+            hidden_code,
             taken,
             place,
             place_note,
@@ -1287,7 +1307,7 @@ impl PageWindow {
                 }
             });
         }
-        for choice in self.licences.iter().chain([&self.place]) {
+        for choice in self.licences.iter().chain([&self.place, &self.hidden_code]) {
             let ticked = Rc::downgrade(self);
             choice.connect_toggled(move |_| {
                 if let Some(window) = ticked.upgrade() {
@@ -1434,6 +1454,7 @@ impl PageWindow {
             author: text(&self.author),
             licence,
             position: photo.position.filter(|_| self.place.is_active()),
+            hidden_code: self.hidden_code.is_active(),
         };
         only_of_subjects(&mut photo.page);
     }
@@ -1480,6 +1501,7 @@ impl PageWindow {
             choice.set_active(licence == page.licence);
         }
         self.author.set_text(&page.author);
+        self.hidden_code.set_active(page.hidden_code);
         self.taken.set_text(&page.taken);
         self.place.set_active(page.position.is_some());
         self.place.set_sensitive(photo.position.is_some());
@@ -1890,6 +1912,7 @@ mod tests {
             album: "Lake".to_string(),
             language: "en",
             licence: Licence::By4,
+            hidden_code: false,
             author: String::new(),
             account: "Ada".to_string(),
             people: Vec::new(),

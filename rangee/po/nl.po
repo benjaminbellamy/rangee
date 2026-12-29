@@ -707,8 +707,17 @@ msgstr "Auteur"
 msgid "Only share photos you took yourself. The name links to your account, {}, that everyone sees."
 msgstr "Deel alleen foto’s die u zelf hebt gemaakt. De naam leidt naar uw account, {}, dat iedereen ziet."
 
-msgid "Give this licence and this author to all the photos"
-msgstr "Alle foto’s deze licentie en deze auteursnaam geven"
+msgid "A hidden code in the photo"
+msgstr "Een verborgen code in de foto"
+
+msgid "Hidden code"
+msgstr "Verborgen code"
+
+msgid "Commons then gets a JPEG copy, in place of your file as it is."
+msgstr "Commons krijgt dan een JPEG-kopie, in plaats van uw bestand zoals het is."
+
+msgid "Give this licence, this author and this choice of a hidden code to all the photos"
+msgstr "Deze licentie, deze maker en deze keuze voor een verborgen code aan alle foto’s geven"
 
 msgid "Date and place"
 msgstr "Datum en plaats"
@@ -916,6 +925,66 @@ msgstr "Hieronder de details van deze kopie tonen: haar map, haar albums en haar
 
 msgid "Take this copy off the list. What it holds stays on its disk"
 msgstr "Deze kopie uit de lijst halen. Wat ze bevat, blijft op haar schijf"
+
+msgid "No photo of this drive was shared with this code."
+msgstr "Geen foto van deze schijf is met deze code gedeeld."
+
+msgid "No photo of this drive was shared yet."
+msgstr "Er is nog geen foto van deze schijf gedeeld."
+
+msgid "This is none of the photos you shared from this drive."
+msgstr "Dit is geen van de foto’s die u vanaf deze schijf hebt gedeeld."
+
+msgid "Where does this copy come from?"
+msgstr "Waar komt deze kopie vandaan?"
+
+msgid "You found one of your photos somewhere? rangée tells which one it is, and where you shared that copy."
+msgstr "Hebt u ergens een van uw foto’s gevonden? rangée zegt welke het is en waar u die kopie hebt gedeeld."
+
+msgid "A code is written on the photo"
+msgstr "Er staat een code op de foto"
+
+msgid "The letters written in a corner of the photo"
+msgstr "De letters in een hoek van de foto"
+
+msgid "Look for this code"
+msgstr "Deze code zoeken"
+
+msgid "Look for the photo that was shared with this code (Enter)"
+msgstr "De foto zoeken die met deze code gedeeld is (Enter)"
+
+msgid "No code is written on it"
+msgstr "Er staat geen code op"
+
+msgid "Save the photo you found on this computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it."
+msgstr "Bewaar de gevonden foto, of een schermafdruk ervan, op deze computer en kies die hier. rangée vergelijkt die met de foto’s die u gedeeld hebt en zoekt er een verborgen code in."
+
+msgid "Choose the photo…"
+msgstr "De foto kiezen…"
+
+msgid "Choose the file of the copy you found; it is only read"
+msgstr "Het bestand van de gevonden kopie kiezen; het wordt alleen gelezen"
+
+msgid "Comparing it with the photos you shared…"
+msgstr "Vergelijken met de foto’s die u gedeeld hebt…"
+
+msgid "Stop looking, and close this window (Escape)"
+msgstr "Stoppen met zoeken en dit venster sluiten (Esc)"
+
+msgid "You shared this copy on {place}: {date}."
+msgstr "U hebt deze kopie gedeeld op {place}: {date}."
+
+msgid "This is one of your photos."
+msgstr "Dit is een van uw foto’s."
+
+msgid "No hidden code was found in this copy. You shared the photo here:"
+msgstr "In deze kopie is geen verborgen code gevonden. U hebt de foto hier gedeeld:"
+
+msgid "Open the shared copy"
+msgstr "De gedeelde kopie openen"
+
+msgid "Show the photo in its album"
+msgstr "De foto in het album tonen"
 
 msgid "An estimate, without tax for the prices of OVH: the size of the photos and the price of 1 GiB for a month, once all are sent. Getting photos back and older versions are not counted"
 msgstr "Een schatting, zonder belasting voor de prijzen van OVH: de grootte van de foto’s en de prijs van 1 GiB per maand, zodra ze allemaal zijn verstuurd. Foto’s terughalen en oudere versies zijn niet meegeteld"
@@ -2315,8 +2384,14 @@ msgstr "Uw naam in kleine letters op de gedeelde foto’s schrijven"
 msgid "Write a few letters on each shared photo, never the same twice"
 msgstr "Enkele letters op elke gedeelde foto schrijven, nooit twee keer dezelfde"
 
-msgid "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: a copy found elsewhere tells where it comes from."
-msgstr "De code bestaat uit enkele letters, zoals R7K2, nooit twee keer dezelfde. Hij wordt bij de foto bewaard, naast de plaats waar die gedeeld is: een kopie die u elders vindt, zegt waar ze vandaan komt."
+msgid "Hide a code in each shared photo, never the same twice: no one sees it"
+msgstr "In elke gedeelde foto een code verbergen, nooit twee keer dezelfde: niemand ziet hem"
+
+msgid "The hidden code changes the photo too little to be seen. rangée finds it again in most copies, even smaller, cut or taken as a screenshot: in the menu, choose “Where does this copy come from?”."
+msgstr "De verborgen code verandert de foto zo weinig dat u het niet ziet. rangée vindt hem terug in de meeste kopieën, ook als ze verkleind of bijgesneden zijn of een schermafdruk zijn: kies in het menu “Waar komt deze kopie vandaan?”."
+
+msgid "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: when you find a copy elsewhere, choose “Where does this copy come from?” in the menu and type its code."
+msgstr "De code bestaat uit enkele letters, zoals R7K2, nooit twee keer dezelfde. Hij wordt bij de foto bewaard, naast de plaats waar die gedeeld is: als u elders een kopie vindt, kies dan “Waar komt deze kopie vandaan?” in het menu en typ de code."
 
 msgid "All rights reserved"
 msgstr "Alle rechten voorbehouden"
@@ -4889,6 +4964,12 @@ msgstr "De server wordt gevraagd…"
 msgid "Not connected: the server was told no."
 msgstr "Niet verbonden: op de server is geweigerd."
 
+msgid "Select the working drive first."
+msgstr "Kies eerst de werkschijf."
+
+msgid "Choose the photo you found"
+msgstr "De gevonden foto kiezen"
+
 msgid "A restore is running already: see the Tasks, where that can be stopped"
 msgstr "Er wordt al teruggezet: zie de Taken, waar het kan worden gestopt"
 
@@ -5886,6 +5967,11 @@ msgid "Share this photo with everyone?"
 msgid_plural "Share these {} photos with everyone?"
 msgstr[0] "Deze foto met iedereen delen?"
 msgstr[1] "Deze {} foto’s met iedereen delen?"
+
+msgid "{} photo could not be compared: it cannot be read."
+msgid_plural "{} photos could not be compared: they cannot be read."
+msgstr[0] "{} foto kon niet worden vergeleken: ze is niet leesbaar."
+msgstr[1] "{} foto’s konden niet worden vergeleken: ze zijn niet leesbaar."
 
 msgid "{done} of {all} album"
 msgid_plural "{done} of {all} albums"

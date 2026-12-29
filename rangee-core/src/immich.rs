@@ -482,7 +482,7 @@ impl Service for Immich {
     fn sends(&self) -> Sends {
         match (&self.marks, self.largest) {
             (None, None) => Sends::Files,
-            (Some(marks), _) if marks.letters.is_some() => Sends::CodedCopies,
+            (Some(marks), _) if marks.coded() => Sends::CodedCopies,
             _ => Sends::Copies,
         }
     }

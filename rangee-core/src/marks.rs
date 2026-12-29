@@ -10,6 +10,7 @@ use fast_image_resize::{PixelType, Resizer};
 
 use crate::folder_db::{FolderDb, listed_exports};
 use crate::heif::Pixels;
+use crate::hidden;
 use crate::library_db::Library;
 use crate::publish::{Files, files_to_send};
 use crate::thumbs::picture_within;
@@ -97,11 +98,41 @@ pub struct Marks {
     /// Each of [`CODE_LETTERS`], as tall as the name, when each copy is to
     /// have its code.
     pub letters: Option<Vec<Drawn>>,
+    /// Whether each copy is to have its code hidden in the picture, where no
+    /// one sees it.
+    pub hidden: bool,
 }
 
 impl Marks {
-    /// Writes them on a picture, light or dark by what is under them.
-    pub(crate) fn write_on(
+    /// Nothing but a code no one sees.
+    pub(crate) fn unseen() -> Marks {
+        Marks {
+            corner: Corner::default(),
+            name: None,
+            letters: None,
+            hidden: true,
+        }
+    }
+
+    /// Whether each copy is to have a code.
+    pub(crate) fn coded(&self) -> bool {
+        self.letters.is_some() || self.hidden
+    }
+
+    /// Hides the code in a picture, and writes on it what is to be seen.
+    pub(crate) fn put_on(
+        &self,
+        picture: &mut Pixels,
+        code: Option<&str>,
+    ) -> std::result::Result<(), String> {
+        if self.hidden {
+            hidden::hide(picture, code.ok_or("it was given no code")?);
+        }
+        self.write_on(picture, code)
+    }
+
+    /// Writes what is to be seen, light or dark by what is under it.
+    fn write_on(
         &self,
         picture: &mut Pixels,
         code: Option<&str>,
@@ -294,6 +325,7 @@ pub(crate) mod tests {
             corner,
             name: Some(square()),
             letters: Some(vec![square(); CODE_LETTERS.len()]),
+            hidden: false,
         }
     }
 
@@ -345,6 +377,7 @@ pub(crate) mod tests {
         let none = Marks {
             name: None,
             letters: None,
+            hidden: false,
             corner: Corner::TopLeft,
         };
         let mut same = before.clone();

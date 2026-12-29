@@ -61,6 +61,7 @@ use crate::bring_window;
 use crate::button_face::{self, FACES};
 use crate::commons;
 use crate::copies_setup;
+use crate::copy_window::{Clue, CopyWindow};
 use crate::cost;
 use crate::dashboard::{self, Dashboard};
 use crate::empty_window;
@@ -3456,6 +3457,10 @@ pub struct Ui {
     manual: OnceCell<ManualWindow>,
     /// The window of the last sentence a model was asked to read.
     asked: RefCell<Option<AskedWindow>>,
+    /// The window that tells where a copy comes from, once it was opened.
+    copy_window: RefCell<Option<Rc<CopyWindow>>>,
+    /// The photo to select once its album is shown, by its folder and name.
+    to_select: RefCell<Option<(String, String)>>,
     /// The window of health reports, while one is open.
     health_window: RefCell<Option<Rc<crate::health_window::HealthWindow>>>,
     /// The window of the trash of an album, while one is open.
@@ -4400,24 +4405,31 @@ fn setting_licence(
         &tr("A code on the photo"),
         &rights::code_tooltip(),
     );
+    let hidden = mark(
+        asked.hidden,
+        &tr("A hidden code in the photo"),
+        &rights::hidden_tooltip(),
+    );
+    setting_span(table, &setting_note(&rights::hidden_note()));
     let corner = rights::corner_list(asked.corner);
     setting_line(table, &left_label(&tr("Corner"), None), &corner);
     setting_span(table, &setting_note(&rights::code_note()));
     let keep = {
-        let (sender, name, code, corner) =
-            (sender.clone(), name.clone(), code.clone(), corner.clone());
+        let (sender, corner) = (sender.clone(), corner.clone());
+        let (name, code, hidden) = (name.clone(), code.clone(), hidden.clone());
         move || {
             let asked = rights::Asked {
                 name: name.is_active(),
                 code: code.is_active(),
+                hidden: hidden.is_active(),
                 corner: rights::corner_in(&corner),
             };
-            corner.set_sensitive(asked.any());
+            corner.set_sensitive(asked.seen());
             post(&sender, Message::MarksOn(service, asked));
         }
     };
-    corner.set_sensitive(asked.any());
-    for switch in [&name, &code] {
+    corner.set_sensitive(asked.seen());
+    for switch in [&name, &code, &hidden] {
         let keep = keep.clone();
         switch.connect_active_notify(move |_| keep());
     }
@@ -6834,10 +6846,8 @@ fn left_unmarked(
         .collect()
 }
 
-/// What the panel says of where a photo was published: the service with
-/// its first letter large, and the day. The hour too when it was sent there
-/// several times that day, among `all` its places, and the code it bears.
-fn published_text(published: &Published, all: &[Published]) -> String {
+/// The name of the service a photo was shared on, as it is shown.
+pub fn service_name(published: &Published) -> String {
     let mut service = match published.service.as_str() {
         rangee_core::commons::NAME => "Wikimedia Commons".to_string(),
         rangee_core::commons::TEST_NAME => tr("Test site of Wikimedia Commons"),
@@ -6846,6 +6856,14 @@ fn published_text(published: &Published, all: &[Published]) -> String {
     if let Some(first) = service.get_mut(0..1) {
         first.make_ascii_uppercase();
     }
+    service
+}
+
+/// What the panel says of where a photo was published: the service with
+/// its first letter large, and the day. The hour too when it was sent there
+/// several times that day, among `all` its places, and the code it bears.
+pub fn published_text(published: &Published, all: &[Published]) -> String {
+    let service = service_name(published);
     let day = |place: &Published| place.at.get(..10).unwrap_or(&place.at).to_string();
     let that_day = all
         .iter()
@@ -8240,6 +8258,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             }),
             (tr("Verify the drive"), "verify", || {
                 Message::Go(Place::Verify)
+            }),
+            (tr("Where does this copy come from?"), "copy", || {
+                Message::AskCopy
             }),
         ],
         vec![
@@ -9818,6 +9839,20 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Licence proposed for your photos"), None),
         &commons::licence_list(settings.commons_licence(), &sender),
     );
+    let hidden = gtk::Switch::new();
+    hidden.set_tooltip_text(Some(&rights::hidden_tooltip()));
+    hidden.set_halign(gtk::Align::Start);
+    hidden.set_valign(gtk::Align::Center);
+    hidden.set_active(settings.hidden_on_commons());
+    let chosen = sender.clone();
+    hidden.connect_active_notify(move |switch| {
+        post(&chosen, Message::HiddenOnCommons(switch.is_active()));
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("A hidden code in the photo"), None),
+        &hidden,
+    );
     let ticked = gtk::Switch::new();
     ticked.set_tooltip_text(Some(&tr(
         "Whether this box starts ticked when you import to a new album",
@@ -11196,6 +11231,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         sound: RefCell::new(None),
         manual: OnceCell::new(),
         asked: RefCell::default(),
+        copy_window: RefCell::default(),
+        to_select: RefCell::default(),
         health_window: RefCell::default(),
         trash_window: RefCell::default(),
         trash_jobs,
@@ -13397,6 +13434,11 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
+            Message::HiddenOnCommons(on) => {
+                if let Err(error) = self.settings.set_hidden_on_commons(on) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
             Message::ForWikiPortraits(on) => {
                 if let Err(error) = self.settings.set_for_wikiportraits(on) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -13732,6 +13774,36 @@ impl Ui {
                 if let Err(error) = self.settings.let_assistant(what, may) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
+            }
+            Message::AskCopy => {
+                if self.library_root().is_none() {
+                    self.say(&tr("Select the working drive first."));
+                    return;
+                }
+                self.copy_window
+                    .replace(Some(CopyWindow::open(&self.window, &self.sender)));
+            }
+            Message::ChooseCopy => {
+                let title = tr("Choose the photo you found");
+                self.choose_file(title, |file| Message::TraceCopy(Clue::Picture(file)));
+            }
+            Message::TraceCopy(clue) => {
+                let window = self.copy_window.borrow().clone();
+                if let Some((window, root)) = window.zip(self.library_root()) {
+                    window.wait();
+                    tasks::spawn_trace(self.sender.clone(), root, clue, window.stop.clone());
+                }
+            }
+            Message::CopyTraced { root, clue, told } => {
+                if let Some(window) = &*self.copy_window.borrow() {
+                    window.tell(&root, &clue, told);
+                }
+            }
+            Message::ShowInAlbum { folder, stem } => {
+                let place = AlbumTarget::from_relative_path(&folder)
+                    .map_or_else(|| Place::AlbumFolder(folder.clone()), Place::Album);
+                *self.to_select.borrow_mut() = Some((folder, stem.to_lowercase()));
+                self.handle(Message::Go(place));
             }
             Message::Asked(told) => {
                 if let Ok(Reply::Photos { left_out, .. }) = &told
@@ -16799,6 +16871,7 @@ impl Ui {
                 .unwrap_or_default(),
             language,
             licence: self.settings.commons_licence(),
+            hidden_code: self.settings.hidden_on_commons(),
             author: self.settings.commons_author(),
             account: self.settings.commons_account(),
             people,
@@ -19843,27 +19916,45 @@ impl Ui {
     /// Asks for a folder and sends what `chosen` makes of it.
     fn choose_folder(&self, title: String, chosen: fn(PathBuf) -> Message) {
         let dialog = gtk::FileDialog::builder().title(title).modal(true).build();
-        let sender = self.sender.clone();
         dialog.select_folder(
             Some(&self.window),
             gio::Cancellable::NONE,
-            move |result| match result {
-                Ok(folder) => match folder.path() {
-                    Some(path) => post(&sender, chosen(path)),
-                    None => post(
-                        &sender,
-                        Message::Notice(format!(
-                            "{}: {}",
-                            folder.uri(),
-                            tr("connect this folder in Files first")
-                        )),
-                    ),
-                },
-                // Closing the dialog without choosing is not a failure.
-                Err(error) if error.kind::<gtk::DialogError>().is_some() => {}
-                Err(error) => post(&sender, Message::Notice(error.to_string())),
-            },
+            self.chosen_path(chosen),
         );
+    }
+
+    /// The same for a file.
+    fn choose_file(&self, title: String, chosen: fn(PathBuf) -> Message) {
+        let dialog = gtk::FileDialog::builder().title(title).modal(true).build();
+        dialog.open(
+            Some(&self.window),
+            gio::Cancellable::NONE,
+            self.chosen_path(chosen),
+        );
+    }
+
+    /// Sends what `chosen` makes of the answer of a dialog.
+    fn chosen_path(
+        &self,
+        chosen: fn(PathBuf) -> Message,
+    ) -> impl FnOnce(Result<gio::File, glib::Error>) + 'static {
+        let sender = self.sender.clone();
+        move |result| match result {
+            Ok(file) => match file.path() {
+                Some(path) => post(&sender, chosen(path)),
+                None => post(
+                    &sender,
+                    Message::Notice(format!(
+                        "{}: {}",
+                        file.uri(),
+                        tr("connect this folder in Files first")
+                    )),
+                ),
+            },
+            // Closing the dialog without choosing is not a failure.
+            Err(error) if error.kind::<gtk::DialogError>().is_some() => {}
+            Err(error) => post(&sender, Message::Notice(error.to_string())),
+        }
     }
 
     /// Opens the folder as a drive, after asking when it holds no library yet.
@@ -22312,6 +22403,17 @@ impl Ui {
             photos.into_iter().map(glib::BoxedAnyObject::new).collect();
         self.photos
             .splice(0, self.photos.n_items(), &self.placed(&rows));
+        if let Some(wanted) = self.to_select.take() {
+            let is_it = |place: &u32| {
+                let row = self.photos.item(*place);
+                row.and_downcast::<glib::BoxedAnyObject>()
+                    .is_some_and(|row| picture_key(&row.borrow::<ListedPhoto>().photo) == wanted)
+            };
+            if let Some(place) = (0..self.photos.n_items()).find(is_it) {
+                let how = gtk::ListScrollFlags::SELECT | gtk::ListScrollFlags::FOCUS;
+                self.photo_grid.scroll_to(place, how, None);
+            }
+        }
         self.fill_info();
         self.show_marks();
         self.show_day();

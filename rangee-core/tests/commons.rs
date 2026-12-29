@@ -268,6 +268,7 @@ fn page(position: Option<(f64, f64)>) -> Page {
         author: String::new(),
         licence: Licence::BySa4,
         position,
+        hidden_code: false,
     }
 }
 
@@ -591,6 +592,37 @@ fn the_place_leaves_the_file_too_and_the_picture_stays_the_same() {
     assert_eq!(shot.taken_at.unwrap().to_string(), "2026-08-12 20:22:40");
     let pixels = |jpeg: &[u8]| jpeg_decoder::Decoder::new(jpeg).decode().unwrap();
     assert_eq!(pixels(file), pixels(&photo));
+}
+
+#[test]
+fn a_hidden_code_changes_the_picture_and_is_kept_with_the_link() {
+    let dir = tempfile::tempdir().unwrap();
+    let photo = one_photo(dir.path());
+    let (site, server) = stand_in();
+    let (account, _) = Commons::open(site, &keys("new", "")).unwrap();
+    let drive = dir.path().join("drive");
+    let mut coded = page(Some((48.868, 2.3478)));
+    coded.hidden_code = true;
+    share(&drive, &coded, &account, &AtomicBool::new(false))
+        .unwrap()
+        .unwrap();
+    let links = FolderDb::open_read_only(&drive.join(ALBUM)).unwrap();
+    let links = links.published().unwrap();
+    assert_eq!(links[0].1.code.as_ref().map(String::len), Some(4));
+
+    let server = server.lock().unwrap();
+    let file = sent_file(server.bodies("upload")[0]);
+    let pixels = |jpeg: &[u8]| jpeg_decoder::Decoder::new(jpeg).decode().unwrap();
+    let (before, after) = (pixels(&photo), pixels(file));
+    assert_ne!(before, after);
+    let most = before.iter().zip(&after).map(|(a, b)| a.abs_diff(*b)).max();
+    assert!(most.unwrap() < 10, "{most:?}");
+    // It still says when and where, as the page does.
+    let path = dir.path().join("sent.jpg");
+    std::fs::write(&path, file).unwrap();
+    let shot = read_shot(&path).unwrap();
+    assert_eq!(shot.taken_at.unwrap().to_string(), "2026-08-12 20:22:40");
+    assert!(shot.position.is_some());
 }
 
 #[test]

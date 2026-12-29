@@ -34,6 +34,8 @@ const TRIED_HEIGHT: i32 = 260;
 pub struct Asked {
     pub name: bool,
     pub code: bool,
+    /// A code no one sees, hidden in the picture.
+    pub hidden: bool,
     pub corner: Corner,
 }
 
@@ -43,6 +45,7 @@ impl Asked {
         let mut said = vec![self.corner.code()];
         said.extend(self.name.then_some("name"));
         said.extend(self.code.then_some("code"));
+        said.extend(self.hidden.then_some("hidden"));
         said.join(" ")
     }
 
@@ -51,11 +54,17 @@ impl Asked {
         Asked {
             name: has("name"),
             code: has("code"),
+            hidden: has("hidden"),
             corner: text.split(' ').find_map(Corner::parse).unwrap_or_default(),
         }
     }
 
     pub fn any(self) -> bool {
+        self.seen() || self.hidden
+    }
+
+    /// Whether something is written that everyone sees.
+    pub fn seen(self) -> bool {
         self.name || self.code
     }
 }
@@ -87,6 +96,7 @@ fn drawn(
         corner: asked.corner,
         name,
         letters: asked.code.then(each).transpose()?,
+        hidden: asked.hidden,
     }))
 }
 
@@ -177,10 +187,21 @@ pub fn code_tooltip() -> String {
     tr("Write a few letters on each shared photo, never the same twice")
 }
 
+pub fn hidden_tooltip() -> String {
+    tr("Hide a code in each shared photo, never the same twice: no one sees it")
+}
+
+/// What the hidden code is for.
+pub fn hidden_note() -> String {
+    tr(
+        "The hidden code changes the photo too little to be seen. rangée finds it again in most copies, even smaller, cut or taken as a screenshot: in the menu, choose “Where does this copy come from?”.",
+    )
+}
+
 /// What the code is for.
 pub fn code_note() -> String {
     tr(
-        "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: a copy found elsewhere tells where it comes from.",
+        "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: when you find a copy elsewhere, choose “Where does this copy come from?” in the menu and type its code.",
     )
 }
 
@@ -261,6 +282,7 @@ pub struct Fields {
     named: gtk::Box,
     name: gtk::CheckButton,
     code: gtk::CheckButton,
+    hidden: gtk::CheckButton,
     corner: gtk::DropDown,
     largest: gtk::DropDown,
     /// What is said of the copies, when there is something to say.
@@ -319,6 +341,17 @@ impl Fields {
         let asked = proposed.marks;
         let name = tick(&tr("Your name on the photo"), asked.name, &name_tooltip());
         let code = tick(&tr("A code on the photo"), asked.code, &code_tooltip());
+        let hidden = tick(
+            &tr("A hidden code in the photo"),
+            asked.hidden,
+            &hidden_tooltip(),
+        );
+        let hidden_said = setting_note(&hidden_note());
+        hidden
+            .bind_property("active", &hidden_said, "visible")
+            .sync_create()
+            .build();
+        root.append(&hidden_said);
         let author = gtk::Entry::new();
         author.set_text(&proposed.author);
         author.set_tooltip_text(Some(&tr("The name the shared photos give as their author")));
@@ -369,6 +402,7 @@ impl Fields {
             named,
             name,
             code,
+            hidden,
             corner,
             largest,
             copies,
@@ -405,6 +439,7 @@ impl Fields {
         Asked {
             name: self.name.is_active(),
             code: self.code.is_active(),
+            hidden: self.hidden.is_active(),
             corner: corner_in(&self.corner),
         }
     }
@@ -418,11 +453,11 @@ impl Fields {
         let asked = self.asked();
         self.named
             .set_visible(asked.name || licence_in(&self.licence).is_some());
-        self.marked.set_visible(asked.any());
+        self.marked.set_visible(asked.seen());
         if let Some(copies) = &self.copies {
             copies.set_visible(self.makes_copies());
         }
-        if !asked.any() {
+        if !asked.seen() {
             return;
         }
         let Some(picture) = self.picture.borrow().clone() else {
@@ -482,7 +517,7 @@ impl Fields {
     pub fn connect_changed(&self, changed: impl Fn() + Clone + 'static) {
         let typed = changed.clone();
         self.author.connect_changed(move |_| typed());
-        for tick in [&self.name, &self.code] {
+        for tick in [&self.name, &self.code, &self.hidden] {
             let ticked = changed.clone();
             tick.connect_toggled(move |_| ticked());
         }
@@ -540,8 +575,13 @@ mod tests {
     fn the_marks_asked_are_kept_as_they_were() {
         assert!(!Asked::parse("").any());
         for corner in Corner::ALL {
-            for (name, code) in [(false, false), (true, false), (false, true), (true, true)] {
-                let asked = Asked { name, code, corner };
+            for ticked in 0..8 {
+                let asked = Asked {
+                    name: ticked & 1 > 0,
+                    code: ticked & 2 > 0,
+                    hidden: ticked & 4 > 0,
+                    corner,
+                };
                 assert_eq!(Asked::parse(&asked.to_text()), asked);
             }
         }

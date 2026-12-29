@@ -13,6 +13,7 @@ mod command_line;
 mod commons;
 mod compare;
 mod copies_setup;
+mod copy_window;
 mod cost;
 mod darktable;
 mod dashboard;

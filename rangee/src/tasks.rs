@@ -11,6 +11,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::asked_window::{self, Reply};
+use crate::copy_window::Clue;
 use crate::hold_window::stays_told;
 use crate::manual::Section;
 use crate::memories;
@@ -67,6 +68,7 @@ use rangee_core::script;
 use rangee_core::sign_in::Said;
 use rangee_core::tally::{AlbumSum, Drive, DriveSeen, Whereabouts, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
+use rangee_core::traced;
 use rangee_core::verify::{Problem, verify_album};
 use rangee_core::written::{erase_text, fill_text};
 use rangee_core::xmp::Annotations;
@@ -1639,6 +1641,26 @@ pub fn spawn_commons_taken(sender: Sender<Message>, root: PathBuf, photos: Vec<(
             })
             .collect();
         post(&sender, Message::CommonsTaken(known));
+    });
+}
+
+/// Looks for the shared photo a copy was made of. Nothing is told once it is
+/// stopped.
+pub fn spawn_trace(sender: Sender<Message>, root: PathBuf, clue: Clue, stop: Arc<AtomicBool>) {
+    thread::spawn(move || {
+        let told = match &clue {
+            Clue::Code(code) => traced::by_code(&root, code).map(|found| {
+                Some(traced::Search {
+                    found,
+                    compared: 0,
+                    unread: 0,
+                })
+            }),
+            Clue::Picture(file) => traced::by_picture(&root, file, &stop),
+        };
+        if let Some(told) = told.map_err(reason).transpose() {
+            post(&sender, Message::CopyTraced { root, clue, told });
+        }
     });
 }
 

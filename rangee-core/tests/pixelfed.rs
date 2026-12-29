@@ -20,6 +20,7 @@ use rangee_core::pixelfed::{
 };
 use rangee_core::rights::{Licence, Rights};
 use rangee_core::sign_in::Said;
+use rangee_core::traced::{by_code, by_picture};
 use serde_json::{Value, json};
 
 const ALBUM: &str = "2026/2026-08 Shoot";
@@ -260,6 +261,7 @@ fn each_photo_of_a_post_has_its_own_code() {
             corner: Corner::BottomRight,
             name: Some(letter.clone()),
             letters: Some(vec![letter; CODE_LETTERS.len()]),
+            hidden: false,
         }),
         ..post(&["A", "B"], "Hello")
     };
@@ -283,6 +285,97 @@ fn each_photo_of_a_post_has_its_own_code() {
         let at = |x: usize, y: usize| rgb[(y * 300 + x) * 3];
         assert!(at(288, 188) > 180 && at(5, 5) < 120);
     }
+}
+
+/// A photo with something to see everywhere, never the same for another
+/// `seed`.
+fn scene(width: u32, height: u32, seed: f32) -> Vec<u8> {
+    let mut rgb = Vec::new();
+    for y in 0..height {
+        for x in 0..width {
+            let (x, y) = (x as f32 / width as f32, y as f32 / width as f32);
+            let mut light = 128.0;
+            for wave in 1..9 {
+                let wave = wave as f32;
+                let across = x * wave * (9.0 + seed) + (y * wave * 7.0 + seed).sin() * 2.0;
+                light += 60.0 / wave * (across + y * wave * wave * seed).sin();
+            }
+            rgb.extend([light, light * 0.8, 255.0 - light].map(|value| value as u8));
+        }
+    }
+    rgb
+}
+
+fn jpeg_of(rgb: &[u8], width: u32, height: u32) -> Vec<u8> {
+    let mut jpeg = Vec::new();
+    jpeg_encoder::Encoder::new(&mut jpeg, 85)
+        .encode(
+            rgb,
+            width as u16,
+            height as u16,
+            jpeg_encoder::ColorType::Rgb,
+        )
+        .unwrap();
+    jpeg
+}
+
+#[test]
+fn a_part_of_a_shared_copy_tells_which_photo_it_is_and_where_it_was_shared() {
+    let dir = tempfile::tempdir().unwrap();
+    let from = card(
+        &dir.path().join("card"),
+        &[
+            ("A.JPG", jpeg_of(&scene(900, 600, 1.3), 900, 600)),
+            ("B.JPG", jpeg_of(&scene(900, 600, 2.9), 900, 600)),
+        ],
+    );
+    let drive = dir.path().join("drive");
+    let mut library = Library::open_or_create(&drive).unwrap();
+    let album = import_card(&mut library, &from, &target(2026, 8, "Shoot")).album_dir;
+    let folder = album.strip_prefix(library.root()).unwrap();
+    let folder = folder.to_string_lossy().into_owned();
+    let (address, server) = stand_in();
+    let account = Pixelfed::new(&address, "the-key").unwrap();
+    let mut asked = post(&["A", "B"], "Hello");
+    for photo in &mut asked.photos {
+        photo.folder = folder.clone();
+    }
+    asked.marks = Some(Marks {
+        corner: Corner::BottomRight,
+        name: None,
+        letters: None,
+        hidden: true,
+    });
+    let never = AtomicBool::new(false);
+    share(&drive, &asked, &account, &never, &mut |_| {}).unwrap();
+    library.refresh_album(&target(2026, 8, "Shoot")).unwrap();
+
+    let copy = jpeg_in(server.lock().unwrap().bodies("POST /api/v1/media")[0]);
+    let copy = jpeg_decoder::Decoder::new(&copy[..]).decode().unwrap();
+    let part: Vec<u8> = copy
+        .chunks(900 * 3)
+        .skip(60)
+        .take(450)
+        .flat_map(|row| &row[150 * 3..750 * 3])
+        .copied()
+        .collect();
+    let found = dir.path().join("found.jpg");
+    std::fs::write(&found, jpeg_of(&part, 600, 450)).unwrap();
+
+    let search = by_picture(&drive, &found, &never).unwrap().unwrap();
+    assert_eq!((search.compared, search.unread), (2, 0));
+    let photo = search.found.unwrap();
+    assert_eq!((&photo.folder, photo.stem.as_str()), (&folder, "A"));
+    let place = photo.copy.clone().unwrap();
+    assert_eq!(photo.shared, std::slice::from_ref(&place));
+
+    // The same by the code, however it is typed.
+    let code = place.code.unwrap().to_lowercase();
+    let typed = format!(" {} {}", &code[..2], &code[2..]);
+    assert_eq!(by_code(&drive, &typed).unwrap(), Some(photo));
+    assert_eq!(by_code(&drive, "").unwrap(), None);
+    let stopped = by_picture(&drive, &found, &AtomicBool::new(true)).unwrap();
+    assert_eq!(stopped, None);
 }
 
 #[test]

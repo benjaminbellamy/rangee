@@ -619,6 +619,7 @@ fn marked_copies_go_without_the_raw_files_each_with_a_code_the_drive_keeps() {
         corner: Corner::TopLeft,
         name: None,
         letters: Some(vec![covering(); CODE_LETTERS.len()]),
+        hidden: false,
     }));
     let send = || {
         let never = AtomicBool::new(false);

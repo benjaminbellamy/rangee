@@ -15,8 +15,9 @@ use sha2::{Digest, Sha256};
 use ureq::unversioned::multipart::{Form, Part};
 
 use crate::folder_db::{FileRecord, FolderDb, listed_exports};
-use crate::image_copy::{CopyAs, Metadata, jpeg_of};
+use crate::image_copy::{CopyAs, Metadata, marked_jpeg_of};
 use crate::lens_ratio;
+use crate::marks::{Codes, Marks};
 use crate::metadata::{read_shot, without_place};
 use crate::publish::{Files, Published, files_to_send};
 use crate::sign_in::{Said, Waiting};
@@ -350,6 +351,9 @@ pub struct Page {
     pub licence: Licence,
     /// Latitude and longitude. `None` also takes the place out of the file.
     pub position: Option<(f64, f64)>,
+    /// Whether a code no one sees is hidden in the photo, which is then sent
+    /// as a JPEG made of it.
+    pub hidden_code: bool,
 }
 
 /// Why a title cannot name a file.
@@ -664,9 +668,14 @@ impl Taken {
 /// The picture to send of a photo file: the file itself when it is a JPEG
 /// that shows as it should, a JPEG made of it otherwise. The inner `Err` says
 /// why there is none.
-fn picture_of(path: &Path, with_place: bool) -> Result<std::result::Result<Vec<u8>, String>> {
+fn picture_of(
+    path: &Path,
+    with_place: bool,
+    code: Option<&str>,
+) -> Result<std::result::Result<Vec<u8>, String>> {
     let own = std::fs::read(path).map_err(Error::io(path))?;
-    if own.starts_with(&[0xFF, 0xD8]) && lens_ratio::copy_put_right(path)?.is_none() {
+    let as_it_is = code.is_none() && own.starts_with(&[0xFF, 0xD8]);
+    if as_it_is && lens_ratio::copy_put_right(path)?.is_none() {
         if with_place {
             return Ok(Ok(own));
         }
@@ -682,7 +691,9 @@ fn picture_of(path: &Path, with_place: bool) -> Result<std::result::Result<Vec<u
             false => Metadata::AllButPlace,
         },
     };
-    Ok(jpeg_of(path, &copy)?.ok_or_else(|| "it holds no picture".to_string()))
+    let unseen = Marks::unseen();
+    let marks = code.map(|code| (&unseen, Some(code)));
+    Ok(marked_jpeg_of(path, &copy, marks)?.ok_or_else(|| "it holds no picture".to_string()))
 }
 
 /// A photo now on Commons.
@@ -1287,8 +1298,12 @@ pub fn share(
     let dir = root.join(&page.folder);
     let photo = files_of(&dir, &page.stem)?;
     let files = files_to_send(&dir, &photo, &listed_exports(&dir)?, Files::BestOnly)?;
+    let code = match page.hidden_code {
+        true => Some(Codes::of(root)?.another()?),
+        false => None,
+    };
     let picture = match files.first() {
-        Some(file) => picture_of(&file.path, page.position.is_some())?,
+        Some(file) => picture_of(&file.path, page.position.is_some(), code.as_deref())?,
         None => Err("it has no picture file".to_string()),
     }
     .map_err(|reason| refused(format!("{}: {reason}", page.stem)))?;
@@ -1308,7 +1323,7 @@ pub fn share(
             service: account.line.site.service.to_string(),
             at: now_utc(),
             link: link.clone(),
-            code: None,
+            code,
         },
     )?;
     folder.write_manifest_and_state()?;
@@ -1399,6 +1414,7 @@ mod tests {
             author: "Ada L.".to_string(),
             licence: Licence::BySa4,
             position: Some((43.5, -5.25)),
+            hidden_code: false,
         };
         assert_eq!(
             page_text(&page, "Ada"),

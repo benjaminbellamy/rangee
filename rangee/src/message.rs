@@ -1066,6 +1066,24 @@ pub enum Message {
     AssistantMay(crate::settings::Assistant, bool),
     /// What a model made of the sentence typed in the address bar.
     Asked(Result<Reply, String>),
+    /// Opens the window that tells where a copy of a photo comes from.
+    AskCopy,
+    /// Asks which file is the copy, then looks for its photo.
+    ChooseCopy,
+    TraceCopy(crate::copy_window::Clue),
+    /// What was found in the library of the drive for this copy.
+    CopyTraced {
+        root: PathBuf,
+        clue: crate::copy_window::Clue,
+        told: Result<rangee_core::traced::Search, String>,
+    },
+    /// Goes to the album of a photo, and selects the photo there.
+    ShowInAlbum {
+        folder: String,
+        stem: String,
+    },
+    /// Whether photos shared on Wikimedia Commons are to hide a code.
+    HiddenOnCommons(bool),
     /// Asks what to restore from a storage, and where to.
     Restore(u32),
     /// Looks at a backup a storage holds: the one of this list, or the last.

@@ -877,7 +877,7 @@ pub fn share(
     }
     let marks = post.marks.as_ref();
     let mut codes = match marks {
-        Some(marks) if marks.letters.is_some() => Some(Codes::of(root)?),
+        Some(marks) if marks.coded() => Some(Codes::of(root)?),
         _ => None,
     };
     let (mut ids, mut borne) = (Vec::new(), Vec::new());

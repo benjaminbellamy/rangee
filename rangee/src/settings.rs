@@ -78,6 +78,7 @@ const COMMONS_LANGUAGES: &str = "commons-languages";
 const COMMONS_AUTHOR: &str = "commons-author";
 const AUTHOR: &str = "author";
 const WIKIPORTRAITS: &str = "wikiportraits";
+const HIDDEN_ON_COMMONS: &str = "hidden-commons";
 const PIXELFED_ADDRESS: &str = "pixelfed-address";
 const PIXELFED_ACCOUNT: &str = "pixelfed-account";
 const POST_SEEN_BY: &str = "post-seen-by";
@@ -1188,6 +1189,16 @@ impl Settings {
 
     pub fn set_for_wikiportraits(&self, on: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, WIKIPORTRAITS, on);
+        self.save()
+    }
+
+    /// Whether a hidden code is proposed for photos on Commons; not at first.
+    pub fn hidden_on_commons(&self) -> bool {
+        self.file.boolean(GROUP, HIDDEN_ON_COMMONS).unwrap_or(false)
+    }
+
+    pub fn set_hidden_on_commons(&self, on: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, HIDDEN_ON_COMMONS, on);
         self.save()
     }
 

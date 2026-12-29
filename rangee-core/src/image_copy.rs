@@ -68,7 +68,7 @@ pub(crate) fn marked_jpeg_of(
     };
     if let Some((marks, code)) = marks {
         marks
-            .write_on(&mut picture, code)
+            .put_on(&mut picture, code)
             .map_err(|reason| Error::Picture {
                 path: path.to_path_buf(),
                 reason,

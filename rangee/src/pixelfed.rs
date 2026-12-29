@@ -16,7 +16,7 @@ use rangee_core::places::PlaceName;
 
 use crate::message::{Message, PostTexts, post};
 use crate::settings::TEXT_LANGUAGES;
-use crate::window::{as_high_as_its_text, block_spinner, text_language_names};
+use crate::window::{as_high_as_its_text, sparkle_spinner, text_language_names};
 
 /// The most photos the window lists. How many a post holds is for each
 /// server to say, and it is asked once the window is open.
@@ -699,7 +699,7 @@ impl PostWindow {
             .build();
         let whole = gtk::Box::new(gtk::Orientation::Vertical, 10);
         let model_line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        let waiting = block_spinner(24);
+        let waiting = sparkle_spinner(24);
         let model_note = label("", "dim-label");
         model_line.append(&waiting);
         model_note.set_hexpand(true);

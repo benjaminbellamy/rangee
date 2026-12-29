@@ -438,6 +438,7 @@ button.importing, button.working image { color: @accent_color; }
 .progress-ring { color: @accent_bg_color; }
 .sidebar-pane { background-color: @sidebar_bg_color; }
 .logo { color: @accent_bg_color; }
+.sparkle-spinner { color: @accent_color; }
 .album-tag { background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; border-radius: 999px; padding: 1px 2px 1px 10px; }
 .map-circle { min-width: 40px; min-height: 40px; padding: 0; border-radius: 999px; background-color: @accent_bg_color; color: @accent_fg_color; font-weight: bold; box-shadow: 0 1px 4px alpha(black, 0.45); }
 .map-circle.photo { border: 3px solid @accent_bg_color; }
@@ -971,6 +972,61 @@ pub fn block_spinner(side: i32) -> gtk::DrawingArea {
                 (80.0 + 175.0 * scale) / 255.0,
             );
             context.rectangle(across, down, size, size);
+            // Drawing into a widget only fails once the widget is gone.
+            let _ = context.fill();
+        }
+    });
+    spinner.add_tick_callback(|spinner, _| {
+        spinner.queue_draw();
+        glib::ControlFlow::Continue
+    });
+    spinner
+}
+
+/// The sparkles of the spinner of a model: where the middle of each is and
+/// how far its points reach, in shares of the side, and how late it starts.
+const SPARKLES: [(f64, f64, f64, f64); 3] = [
+    (0.37, 0.60, 0.37, 0.0),
+    (0.77, 0.24, 0.23, 0.25),
+    (0.84, 0.82, 0.16, 0.5),
+];
+
+/// A model is thinking: three sparkles that twinkle one after the other.
+pub fn sparkle_spinner(side: i32) -> gtk::DrawingArea {
+    let spinner = gtk::DrawingArea::new();
+    spinner.set_content_width(side);
+    spinner.set_content_height(side);
+    spinner.set_valign(gtk::Align::Center);
+    spinner.add_css_class("sparkle-spinner");
+    spinner.set_draw_func(|spinner, context, width, height| {
+        let now = spinner.frame_clock().map_or(0, |clock| clock.frame_time());
+        let round = (now % SPINNER_ROUND) as f64 / SPINNER_ROUND as f64;
+        let side = f64::from(width.min(height));
+        let color = spinner.color();
+        for (across, down, reach, delay) in SPARKLES {
+            let scale = block_scale(round, delay);
+            let (x, y, reach) = (across * side, down * side, reach * side * scale);
+            // The four points, and between two of them a curve that comes
+            // near the middle, as on the sparkles of the ratings.
+            let points = [(0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)];
+            context.move_to(x, y - reach);
+            for index in 0..4 {
+                let (from, to) = (points[index], points[(index + 1) % 4]);
+                let near = ((from.0 + to.0) * 0.2, (from.1 + to.1) * 0.2);
+                let bend = |point: (f64, f64)| {
+                    let toward = |point: f64, near: f64| (point + 2.0 * near) / 3.0 * reach;
+                    (x + toward(point.0, near.0), y + toward(point.1, near.1))
+                };
+                let (leaving, coming) = (bend(from), bend(to));
+                let (end_x, end_y) = (x + to.0 * reach, y + to.1 * reach);
+                context.curve_to(leaving.0, leaving.1, coming.0, coming.1, end_x, end_y);
+            }
+            context.set_source_rgba(
+                f64::from(color.red()),
+                f64::from(color.green()),
+                f64::from(color.blue()),
+                0.3 + 0.7 * scale,
+            );
             // Drawing into a widget only fails once the widget is gone.
             let _ = context.fill();
         }

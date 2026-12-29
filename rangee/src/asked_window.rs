@@ -12,7 +12,7 @@ use gettextrs::gettext as tr;
 use crate::button_face::dress;
 use crate::message::{Message, post};
 use crate::place::Place;
-use crate::window::block_spinner;
+use crate::window::sparkle_spinner;
 
 /// What a model made of a sentence.
 #[derive(Debug, Clone)]
@@ -38,50 +38,74 @@ pub struct Feature {
     pub name: String,
     /// What it is for, told to the model.
     pub purpose: &'static str,
+    icon: &'static str,
     open: fn() -> Message,
 }
 
 pub fn features() -> Vec<Feature> {
-    let feature = |name: String, purpose, open| Feature {
+    let feature = |icon, name: String, purpose, open| Feature {
         name,
         purpose,
+        icon,
         open,
     };
     let setting = |tab: String, purpose, open| Feature {
         name: format!("{} › {tab}", tr("Settings")),
         purpose,
+        icon: "rangee-settings-symbolic",
         open,
     };
     vec![
         feature(
+            "rangee-import-card-symbolic",
             tr("Import"),
             "copy photos and videos from a card, a phone or a folder",
             || Message::Go(Place::Import),
         ),
         feature(
+            "user-trash-symbolic",
             tr("Trash"),
             "see, restore or empty the photos thrown away",
             || Message::ShowTrash(None),
         ),
-        feature(tr("Timeline"), "all the photos by date", || {
-            Message::Go(Place::Timeline)
-        }),
         feature(
+            "x-office-calendar-symbolic",
+            tr("Timeline"),
+            "all the photos by date",
+            || Message::Go(Place::Timeline),
+        ),
+        feature(
+            "folder-pictures-symbolic",
             tr("Albums"),
             "the list of the albums, and where each is backed up",
             || Message::Go(Place::Albums),
         ),
-        feature(tr("People"), "name the people of the photos", || {
-            Message::Go(Place::People)
-        }),
-        feature(tr("Map"), "the photos on a map", || Message::Go(Place::Map)),
-        feature(tr("Keywords"), "all the keywords in a cloud", || {
-            Message::Go(Place::Keywords)
-        }),
-        feature(tr("Memories"), "the memories of the day", || {
-            Message::Go(Place::Memories)
-        }),
         feature(
+            "system-users-symbolic",
+            tr("People"),
+            "name the people of the photos",
+            || Message::Go(Place::People),
+        ),
+        feature(
+            "mark-location-symbolic",
+            tr("Map"),
+            "the photos on a map",
+            || Message::Go(Place::Map),
+        ),
+        feature(
+            "rangee-keyword-symbolic",
+            tr("Keywords"),
+            "all the keywords in a cloud",
+            || Message::Go(Place::Keywords),
+        ),
+        feature(
+            "rangee-memories-symbolic",
+            tr("Memories"),
+            "the memories of the day",
+            || Message::Go(Place::Memories),
+        ),
+        feature(
+            "rangee-health-symbolic",
             tr("Verify the drive"),
             "check that no file of the drive is damaged",
             || Message::Go(Place::Verify),
@@ -165,7 +189,7 @@ impl AskedWindow {
 
         content.append(&text(sentence, "title-4"));
         let waiting = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        waiting.append(&block_spinner(24));
+        waiting.append(&sparkle_spinner(24));
         let reads = text(
             &tr("{} is reading your sentence…").replace("{}", model),
             "dim-label",
@@ -236,6 +260,7 @@ impl AskedWindow {
                 let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
                 buttons.set_halign(gtk::Align::End);
                 let manual = self.button(
+                    "help-browser-symbolic",
                     &tr("Read the documentation"),
                     &format!("{} {part}", tr("Opens the documentation at:")),
                     Message::ShowManual(part.clone()),
@@ -244,11 +269,11 @@ impl AskedWindow {
                 let mut first = manual;
                 if let Some(feature) = feature.and_then(|at| features().into_iter().nth(at)) {
                     let open = self.button(
+                        feature.icon,
                         &format!("{} {}", tr("Open"), feature.name),
                         &tr("Closes this window and goes there"),
                         (feature.open)(),
                     );
-                    open.add_css_class("suggested-action");
                     buttons.append(&open);
                     first = open;
                 }
@@ -266,6 +291,7 @@ impl AskedWindow {
     /// The photos that have the words as they were typed.
     fn offer_search(&self) {
         let search = self.button(
+            "system-search-symbolic",
             &tr("Search these words"),
             &tr("Looks for photos that have each of these words, without AI"),
             Message::Go(Place::Search(self.sentence.clone())),
@@ -276,8 +302,9 @@ impl AskedWindow {
     }
 
     /// A button that closes the window and has something done.
-    fn button(&self, label: &str, tooltip: &str, message: Message) -> gtk::Button {
-        let button = gtk::Button::with_label(label);
+    fn button(&self, icon: &str, label: &str, tooltip: &str, message: Message) -> gtk::Button {
+        let button = gtk::Button::new();
+        crate::button_face::dress(&button, icon, label);
         button.set_tooltip_text(Some(tooltip));
         let (dialog, sender) = (self.dialog.downgrade(), self.sender.clone());
         let message = std::cell::RefCell::new(Some(message));

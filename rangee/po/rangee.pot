@@ -965,9 +965,6 @@ msgstr ""
 msgid "Show or hide what is under it"
 msgstr ""
 
-msgid "Show the photos with these keywords"
-msgstr ""
-
 msgid "Filter"
 msgstr ""
 
@@ -1004,7 +1001,13 @@ msgstr ""
 msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
 msgstr ""
 
+msgid "Show the photos with these keywords"
+msgstr ""
+
 msgid "Person"
+msgstr ""
+
+msgid "Show the photos of these people"
 msgstr ""
 
 msgid "Any"

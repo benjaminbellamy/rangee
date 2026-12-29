@@ -971,9 +971,6 @@ msgstr "aucune image n’a pu être tirée de ce film"
 msgid "Show or hide what is under it"
 msgstr "Afficher ou masquer ce qu’il y a dessous"
 
-msgid "Show the photos with these keywords"
-msgstr "Afficher les photos qui ont ces mots-clés"
-
 msgid "Filter"
 msgstr "Filtrer"
 
@@ -1010,8 +1007,14 @@ msgstr "Sans doute le mauvais objectif"
 msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
 msgstr "Afficher les photos qui semblent prises avec un autre objectif que celui écrit par l’appareil"
 
+msgid "Show the photos with these keywords"
+msgstr "Afficher les photos qui ont ces mots-clés"
+
 msgid "Person"
 msgstr "Personne"
+
+msgid "Show the photos of these people"
+msgstr "Montrer les photos de ces personnes"
 
 msgid "Any"
 msgstr "Toutes"

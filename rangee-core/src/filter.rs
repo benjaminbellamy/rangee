@@ -52,7 +52,7 @@ pub struct Filter {
     pub lens_doubted: bool,
     /// As [`one_case`] writes them.
     pub keywords: BTreeSet<String>,
-    pub people: Vec<String>,
+    pub people: BTreeSet<String>,
 }
 
 impl Filter {
@@ -190,7 +190,7 @@ mod tests {
         assert!(!lenses.keeps(&taken(Some("FUJIFILM X-T3"), None)));
 
         let people = Filter {
-            people: vec!["Ann".to_string(), "Lou".to_string()],
+            people: ["Ann".to_string(), "Lou".to_string()].into(),
             ..Filter::default()
         };
         let with = |names: &[&str]| {

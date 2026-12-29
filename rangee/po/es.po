@@ -971,9 +971,6 @@ msgstr "no se pudo sacar ninguna imagen de este vídeo"
 msgid "Show or hide what is under it"
 msgstr "Mostrar u ocultar lo que hay debajo"
 
-msgid "Show the photos with these keywords"
-msgstr "Mostrar las fotos con estas palabras clave"
-
 msgid "Filter"
 msgstr "Filtrar"
 
@@ -1010,8 +1007,14 @@ msgstr "Probablemente el objetivo equivocado"
 msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
 msgstr "Mostrar las fotos que parecen tomadas con otro objetivo que el que escribió la cámara"
 
+msgid "Show the photos with these keywords"
+msgstr "Mostrar las fotos con estas palabras clave"
+
 msgid "Person"
 msgstr "Persona"
+
+msgid "Show the photos of these people"
+msgstr "Mostrar las fotos de estas personas"
 
 msgid "Any"
 msgstr "Todas"

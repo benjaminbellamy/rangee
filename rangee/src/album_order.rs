@@ -149,7 +149,7 @@ impl AlbumOrder {
 }
 
 /// A name as it is put in order: capitals and accents do not count.
-fn plain(name: &str) -> String {
+pub fn plain(name: &str) -> String {
     glib::normalize(name, glib::NormalizeMode::All)
         .chars()
         .filter(|c| c.is_ascii() || c.is_alphanumeric())

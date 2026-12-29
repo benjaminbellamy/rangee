@@ -10,15 +10,17 @@ use gtk::prelude::*;
 use rangee_core::filter::{Filter, Rated, toggle};
 use rangee_core::xmp::{Label, MOST_STARS};
 
+use crate::album_order::plain;
 use crate::button_face;
 use crate::message::{Message, post};
 use crate::rating::label_class;
 
-/// A line of the tree of keywords: a branch, a group or a keyword.
+/// A line of a tree of keywords or people: a branch, a group, or one of
+/// them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Branching {
     pub name: String,
-    /// The keywords it stands for, as a filter writes them.
+    /// The keywords or people it stands for, as a filter writes them.
     pub words: BTreeSet<String>,
     pub under: Vec<Branching>,
 }
@@ -51,28 +53,76 @@ type Change = Box<dyn Fn(&mut Filter)>;
 /// The part of a filter that is a rating.
 type RatingOf = fn(&mut Filter) -> &mut Option<Rated>;
 
-/// A box of the tree of keywords, with the keywords it stands for.
-type KeywordBox = (gtk::CheckButton, BTreeSet<String>);
+/// The part of a filter that is some words: keywords, or people.
+type WordsOf = fn(&mut Filter) -> &mut BTreeSet<String>;
 
-/// The boxes of the tree of keywords made so far.
+/// The most people listed under one line.
+const PEOPLE_TOGETHER: usize = 10;
+
+/// The people by name, in groups when they are many. A group is named by the
+/// first letters of its first person and of its last.
+fn people_tree(people: &[String]) -> Vec<Branching> {
+    let mut people = people.to_vec();
+    people.sort_by_cached_key(|name| plain(name));
+    let lines: Vec<Branching> = people
+        .into_iter()
+        .map(|name| Branching {
+            words: BTreeSet::from([name.clone()]),
+            name,
+            under: Vec::new(),
+        })
+        .collect();
+    if lines.len() <= PEOPLE_TOGETHER {
+        return lines;
+    }
+    let letters = |line: &Branching| {
+        let first: String = line.name.chars().take(3).collect();
+        first.trim_end().to_uppercase()
+    };
+    // As even as can be: not one person alone in the last group.
+    let groups = lines.len().div_ceil(PEOPLE_TOGETHER);
+    (0..groups)
+        .map(|group| {
+            let ends = [group, group + 1].map(|at| at * lines.len() / groups);
+            let under = &lines[ends[0]..ends[1]];
+            let [first, last] = [&under[0], &under[under.len() - 1]].map(letters);
+            Branching {
+                name: match first == last {
+                    true => first,
+                    false => format!("{first}…{last}"),
+                },
+                words: under.iter().flat_map(|line| line.words.clone()).collect(),
+                under: under.to_vec(),
+            }
+        })
+        .collect()
+}
+
+/// A box of a tree, with the keywords or people it stands for.
+type TreeBox = (gtk::CheckButton, BTreeSet<String>);
+
+/// The boxes of a tree of keywords or people made so far.
 /// Ticking one changes those above and under it.
 #[derive(Clone)]
-struct KeywordBoxes {
+struct TreeBoxes {
     sender: Sender<Message>,
     shown: Rc<RefCell<Filter>>,
-    made: Rc<RefCell<Vec<KeywordBox>>>,
+    part: WordsOf,
+    tooltip: String,
+    made: Rc<RefCell<Vec<TreeBox>>>,
     /// Set while the boxes follow the filter: they then change nothing.
     following: Rc<Cell<bool>>,
 }
 
-impl KeywordBoxes {
-    /// Has every box tell whether all, some or none of its keywords are
+impl TreeBoxes {
+    /// Has every box tell whether all, some or none of what it stands for is
     /// asked for.
     fn follow(&self) {
         self.following.set(true);
-        let filter = self.shown.borrow();
+        let mut filter = self.shown.borrow().clone();
+        let chosen = (self.part)(&mut filter);
         for (check, words) in self.made.borrow().iter() {
-            let asked = words.intersection(&filter.keywords).count();
+            let asked = words.intersection(chosen).count();
             check.set_inconsistent(asked > 0 && asked < words.len());
             check.set_active(asked == words.len());
         }
@@ -84,10 +134,11 @@ impl KeywordBoxes {
             return;
         }
         let mut filter = self.shown.borrow().clone();
-        if words.is_subset(&filter.keywords) {
-            filter.keywords.retain(|word| !words.contains(word));
+        let chosen = (self.part)(&mut filter);
+        if words.is_subset(chosen) {
+            chosen.retain(|word| !words.contains(word));
         } else {
-            filter.keywords.extend(words.iter().cloned());
+            chosen.extend(words.iter().cloned());
         }
         self.shown.replace(filter.clone());
         self.follow();
@@ -97,6 +148,7 @@ impl KeywordBoxes {
     /// The lines of a level of the tree. Those under one are made when it
     /// is first opened: a drive has thousands of keywords.
     fn level(&self, lines: &[Branching], inside: &gtk::Box) {
+        let is_plain = lines.iter().all(|line| line.under.is_empty());
         for line in lines {
             let row = gtk::Box::new(gtk::Orientation::Horizontal, 2);
             let arrow = gtk::ToggleButton::new();
@@ -104,13 +156,15 @@ impl KeywordBoxes {
             arrow.add_css_class("flat");
             arrow.add_css_class("tree-arrow");
             arrow.set_tooltip_text(Some(&tr("Show or hide what is under it")));
-            // It keeps its room, for the names to be aligned.
+            // It keeps its room, for the names to be aligned, but in a plain
+            // list.
             if line.under.is_empty() {
                 arrow.set_opacity(0.0);
                 arrow.set_sensitive(false);
+                arrow.set_visible(!is_plain);
             }
             row.append(&arrow);
-            let check = box_named(&line.name, &tr("Show the photos with these keywords"));
+            let check = box_named(&line.name, &self.tooltip);
             let (boxes, words) = (self.clone(), line.words.clone());
             self.made
                 .borrow_mut()
@@ -262,30 +316,32 @@ impl FilterPanel {
         }
         if !offered.keywords.is_empty() {
             self.inside.append(&heading(&tr("Keywords")));
-            let tree = gtk::Box::new(gtk::Orientation::Vertical, 2);
-            let boxes = KeywordBoxes {
-                sender: self.sender.clone(),
-                shown: self.shown.clone(),
-                made: Rc::default(),
-                following: Rc::default(),
-            };
-            boxes.level(&offered.keywords, &tree);
-            boxes.follow();
-            self.inside.append(&tree);
+            let about = tr("Show the photos with these keywords");
+            self.add_tree(&offered.keywords, &about, |filter| &mut filter.keywords);
         }
         if !offered.people.is_empty() {
             self.inside.append(&heading(&tr("Person")));
-        }
-        for person in &offered.people {
-            let name = person.clone();
-            self.add_box(
-                person,
-                &tr("Show the photos of this person"),
-                filter.people.contains(person),
-                Box::new(move |filter| toggle(&mut filter.people, name.clone())),
-            );
+            let about = tr("Show the photos of these people");
+            self.add_tree(&people_tree(&offered.people), &about, |filter| {
+                &mut filter.people
+            });
         }
         self.offered.replace(Some(offered));
+    }
+
+    fn add_tree(&self, lines: &[Branching], tooltip: &str, part: WordsOf) {
+        let tree = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        let boxes = TreeBoxes {
+            sender: self.sender.clone(),
+            shown: self.shown.clone(),
+            part,
+            tooltip: tooltip.to_string(),
+            made: Rc::default(),
+            following: Rc::default(),
+        };
+        boxes.level(lines, &tree);
+        boxes.follow();
+        self.inside.append(&tree);
     }
 
     /// Changes the filter, and has the page follow.
@@ -436,5 +492,48 @@ impl FilterPanel {
         let changed = self.changing(change);
         check.connect_toggled(move |_| changed());
         self.inside.append(&check);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn people(names: &[&str]) -> Vec<String> {
+        names.iter().map(|name| name.to_string()).collect()
+    }
+
+    #[test]
+    fn few_people_are_listed_as_they_are() {
+        let lines = people_tree(&people(&["Zoé", "Élodie", "Bob"]));
+        let names: Vec<&str> = lines.iter().map(|line| line.name.as_str()).collect();
+        assert_eq!(names, ["Bob", "Élodie", "Zoé"]);
+        assert!(lines.iter().all(|line| line.under.is_empty()));
+    }
+
+    #[test]
+    fn many_people_are_in_groups_of_ten_at_most_named_by_their_first_letters() {
+        let mut names = people(&[
+            "Benoît", "Bo", "Chantal", "Carl", "Chloé", "Dan", "Eva", "Fred", "Gaëlle", "Hugo",
+            "Manon",
+        ]);
+        let lines = people_tree(&names);
+        let told: Vec<(&str, usize)> = lines
+            .iter()
+            .map(|line| (line.name.as_str(), line.under.len()))
+            .collect();
+        assert_eq!(told, [("BEN…CHL", 5), ("DAN…MAN", 6)]);
+        assert!(lines[0].words.contains("Bo") && !lines[0].words.contains("Dan"));
+
+        // Each is in one group, however many they are.
+        names = (0..237).map(|at| format!("Ann {at:03}")).collect();
+        let lines = people_tree(&names);
+        assert_eq!(lines.len(), 24);
+        assert!(lines.iter().all(|line| line.under.len() <= PEOPLE_TOGETHER));
+        assert_eq!(
+            lines.iter().map(|line| line.words.len()).sum::<usize>(),
+            237
+        );
+        assert_eq!(lines[0].name, "ANN");
     }
 }

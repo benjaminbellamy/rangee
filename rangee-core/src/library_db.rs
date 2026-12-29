@@ -561,6 +561,29 @@ pub(crate) struct AlbumSize {
     pub analysed: usize,
 }
 
+/// The stars of photos that have some, to tell their average.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Stars {
+    /// How many photos have some.
+    pub photos: u64,
+    /// The stars of all of them.
+    pub sum: u64,
+}
+
+impl Stars {
+    /// `None` when no photo has any.
+    pub fn average(self) -> Option<f64> {
+        (self.photos > 0).then(|| self.sum as f64 / self.photos as f64)
+    }
+}
+
+impl std::ops::AddAssign for Stars {
+    fn add_assign(&mut self, other: Stars) {
+        self.photos += other.photos;
+        self.sum += other.sum;
+    }
+}
+
 /// An album and how many photos it holds.
 #[derive(Debug, Clone)]
 pub struct AlbumInfo {
@@ -569,6 +592,8 @@ pub struct AlbumInfo {
     /// The days its first and its last photos were taken; `None` without
     /// any.
     pub taken: Option<(NaiveDate, NaiveDate)>,
+    /// What the user gave its photos.
+    pub given: Stars,
 }
 
 /// The measures of a photo, and where each stands in its album.
@@ -878,15 +903,23 @@ impl Library {
             .conn
             .prepare(
                 "SELECT a.path, count(DISTINCT lower(f.stem)),
-                        min(substr(f.taken_at, 1, 10)), max(substr(f.taken_at, 1, 10))
+                        min(substr(f.taken_at, 1, 10)), max(substr(f.taken_at, 1, 10)),
+                        (SELECT count(*) FROM annotations n
+                         WHERE n.album_id = a.id AND n.stars > 0),
+                        (SELECT total(n.stars) FROM annotations n WHERE n.album_id = a.id)
                  FROM albums a LEFT JOIN files f ON f.album_id = a.id
                  GROUP BY a.id ORDER BY a.path",
             )
             .map_err(Error::db(&self.db_path))?;
-        type Row = (String, i64, Option<String>, Option<String>);
+        type Row = (String, i64, [Option<String>; 2], Stars);
         let rows: Vec<Row> = statement
             .query_map([], |row| {
-                Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+                let given = Stars {
+                    photos: row.get::<_, i64>(4)? as u64,
+                    sum: row.get::<_, f64>(5)? as u64,
+                };
+                let days = [row.get(2)?, row.get(3)?];
+                Ok((row.get(0)?, row.get(1)?, days, given))
             })
             .and_then(|rows| rows.collect())
             .map_err(Error::db(&self.db_path))?;
@@ -899,12 +932,13 @@ impl Library {
                 .transpose()
         };
         rows.into_iter()
-            .map(|(path, photos, first, last)| {
+            .map(|(path, photos, [first, last], given)| {
                 let target = AlbumTarget::from_relative_path(&path).ok_or_else(|| bad(path))?;
                 Ok(AlbumInfo {
                     target,
                     photos: photos as u64,
                     taken: day(first)?.zip(day(last)?),
+                    given,
                 })
             })
             .collect()

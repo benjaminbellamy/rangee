@@ -11,6 +11,9 @@ msgstr ""
 msgid "Number of photos"
 msgstr ""
 
+msgid "Your rating"
+msgstr ""
+
 msgid "Oldest first"
 msgstr ""
 
@@ -27,6 +30,21 @@ msgid "Fewest photos first"
 msgstr ""
 
 msgid "Most photos first"
+msgstr ""
+
+msgid "Lowest rating first"
+msgstr ""
+
+msgid "Highest rating first"
+msgstr ""
+
+msgid "{average} out of 5 on average"
+msgstr ""
+
+msgid "no photo has it yet"
+msgstr ""
+
+msgid "Photos that have it"
 msgstr ""
 
 msgid "Sort the albums"
@@ -990,9 +1008,6 @@ msgid "Photos you have not rated"
 msgstr ""
 
 msgid "Photos you gave five hearts"
-msgstr ""
-
-msgid "Your rating"
 msgstr ""
 
 msgid "Whatever the automatic rating"

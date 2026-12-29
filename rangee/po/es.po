@@ -17,6 +17,9 @@ msgstr "Nombre"
 msgid "Number of photos"
 msgstr "Número de fotos"
 
+msgid "Your rating"
+msgstr "Tu puntuación"
+
 msgid "Oldest first"
 msgstr "Los más antiguos primero"
 
@@ -34,6 +37,21 @@ msgstr "Los que tienen menos fotos primero"
 
 msgid "Most photos first"
 msgstr "Los que tienen más fotos primero"
+
+msgid "Lowest rating first"
+msgstr "La puntuación más baja primero"
+
+msgid "Highest rating first"
+msgstr "La puntuación más alta primero"
+
+msgid "{average} out of 5 on average"
+msgstr "{average} de 5 de media"
+
+msgid "no photo has it yet"
+msgstr "ninguna foto la tiene todavía"
+
+msgid "Photos that have it"
+msgstr "Fotos que la tienen"
 
 msgid "Sort the albums"
 msgstr "Ordenar los álbumes"
@@ -997,9 +1015,6 @@ msgstr "Las fotos que no has puntuado"
 
 msgid "Photos you gave five hearts"
 msgstr "Las fotos a las que diste cinco corazones"
-
-msgid "Your rating"
-msgstr "Tu puntuación"
 
 msgid "Whatever the automatic rating"
 msgstr "Sea cual sea la puntuación automática"

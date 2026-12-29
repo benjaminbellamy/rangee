@@ -17,6 +17,9 @@ msgstr "Naam"
 msgid "Number of photos"
 msgstr "Aantal foto’s"
 
+msgid "Your rating"
+msgstr "Uw waardering"
+
 msgid "Oldest first"
 msgstr "Oudste eerst"
 
@@ -34,6 +37,21 @@ msgstr "Minste foto’s eerst"
 
 msgid "Most photos first"
 msgstr "Meeste foto’s eerst"
+
+msgid "Lowest rating first"
+msgstr "Laagste waardering eerst"
+
+msgid "Highest rating first"
+msgstr "Hoogste waardering eerst"
+
+msgid "{average} out of 5 on average"
+msgstr "gemiddeld {average} van de 5"
+
+msgid "no photo has it yet"
+msgstr "nog geen foto heeft er een"
+
+msgid "Photos that have it"
+msgstr "Foto’s die er een hebben"
 
 msgid "Sort the albums"
 msgstr "Albums sorteren"
@@ -997,9 +1015,6 @@ msgstr "Foto’s die u niet hebt gewaardeerd"
 
 msgid "Photos you gave five hearts"
 msgstr "Foto’s die u vijf harten hebt gegeven"
-
-msgid "Your rating"
-msgstr "Uw waardering"
 
 msgid "Whatever the automatic rating"
 msgstr "Ongeacht de automatische waardering"

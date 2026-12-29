@@ -7,6 +7,7 @@ use gettextrs::gettext as tr;
 use gtk::gio;
 use gtk::glib;
 use gtk::prelude::*;
+use rangee_core::library_db::Stars;
 
 /// What the albums are sorted by.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -17,16 +18,21 @@ pub enum By {
     Name,
     /// How many photos they hold.
     Photos,
+    /// The average of what the user gave their photos. The stars rangée gives
+    /// by itself cannot be used: they compare the photos of one album, whose
+    /// average is then about the same as that of any other.
+    Given,
 }
 
 impl By {
-    pub const ALL: [By; 3] = [By::Date, By::Name, By::Photos];
+    pub const ALL: [By; 4] = [By::Date, By::Name, By::Photos, By::Given];
 
     fn key(self) -> &'static str {
         match self {
             By::Date => "date",
             By::Name => "name",
             By::Photos => "photos",
+            By::Given => "given",
         }
     }
 
@@ -35,6 +41,7 @@ impl By {
             By::Date => tr("Date"),
             By::Name => tr("Name"),
             By::Photos => tr("Number of photos"),
+            By::Given => tr("Your rating"),
         }
     }
 
@@ -44,6 +51,7 @@ impl By {
             By::Date => [tr("Oldest first"), tr("Latest first")],
             By::Name => [tr("From A to Z"), tr("From Z to A")],
             By::Photos => [tr("Fewest photos first"), tr("Most photos first")],
+            By::Given => [tr("Lowest rating first"), tr("Highest rating first")],
         }
     }
 
@@ -75,6 +83,28 @@ pub struct Album<'a> {
     pub photos: u64,
     /// The days its first and its last photos were taken.
     pub taken: Option<(NaiveDate, NaiveDate)>,
+    pub given: Stars,
+}
+
+impl Album<'_> {
+    /// What put the album at its place, when its line does not show it.
+    pub fn told(self, by: By) -> Option<String> {
+        if by != By::Given {
+            return None;
+        }
+        let average = match self.given.average() {
+            Some(average) => tr("{average} out of 5 on average")
+                .replace("{average}", &crate::cost::number(average, 1)),
+            None => tr("no photo has it yet"),
+        };
+        Some(format!(
+            "{}: {average}\n{}: {} / {}",
+            by.label(),
+            tr("Photos that have it"),
+            self.given.photos,
+            self.photos
+        ))
+    }
 }
 
 impl AlbumOrder {
@@ -106,6 +136,14 @@ impl AlbumOrder {
             By::Date => self.turned(a.taken.cmp(&b.taken)).then_with(names),
             By::Name => self.turned(names()),
             By::Photos => self.turned(a.photos.cmp(&b.photos)).then_with(names),
+            By::Given => {
+                match (a.given.average(), b.given.average()) {
+                    (Some(one), Some(other)) => self.turned(one.total_cmp(&other)),
+                    // Those without that rating close the list both ways.
+                    (one, other) => other.is_some().cmp(&one.is_some()),
+                }
+                .then_with(names)
+            }
         }
     }
 }
@@ -201,7 +239,7 @@ mod tests {
         let album = |name, photos| Album {
             name,
             photos,
-            taken: None,
+            ..Album::default()
         };
         let mut albums = [album("b", 1), album("a", 1), album("c", 9)];
         let mut sorted = |down| {
@@ -214,5 +252,31 @@ mod tests {
         };
         assert_eq!(sorted(true), ["c", "a", "b"]);
         assert_eq!(sorted(false), ["a", "b", "c"]);
+    }
+
+    #[test]
+    fn albums_without_the_rating_come_last_both_ways() {
+        let album = |name, photos, sum| Album {
+            name,
+            given: Stars { photos, sum },
+            ..Album::default()
+        };
+        // Many photos of four stars are not above one of five.
+        let mut albums = [
+            album("none", 0, 0),
+            album("four", 9, 36),
+            album("five", 1, 5),
+            album("two", 2, 4),
+        ];
+        let mut sorted = |down| {
+            let order = AlbumOrder {
+                by: By::Given,
+                down,
+            };
+            albums.sort_by(|a, b| order.compare(*a, *b));
+            albums.map(|album| album.name)
+        };
+        assert_eq!(sorted(true), ["five", "four", "two", "none"]);
+        assert_eq!(sorted(false), ["two", "four", "five", "none"]);
     }
 }

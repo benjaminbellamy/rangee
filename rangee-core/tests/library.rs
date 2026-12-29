@@ -3653,6 +3653,29 @@ fn tour_of_two_photos(dir: &Path) -> (std::path::PathBuf, Library) {
 }
 
 #[test]
+fn an_album_tells_the_average_of_the_stars_of_its_photos() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_, mut library) = annotated_tour(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let average = |library: &Library| library.albums().unwrap()[0].given.average();
+    // One photo has four stars; the other none, which does not count.
+    assert_eq!(average(&library), Some(4.0));
+    let two = Change {
+        stars: Some(2),
+        ..Change::default()
+    };
+    library
+        .annotate(&tour, &["DSCF0002".to_string()], &two)
+        .unwrap();
+    assert_eq!(average(&library), Some(3.0));
+    // A photo in the trash counts no more.
+    library
+        .trash_photos(&tour, &["DSCF0001".to_string()], "2026-12-29 12:00:00")
+        .unwrap();
+    assert_eq!(average(&library), Some(2.0));
+}
+
+#[test]
 fn the_trash_tells_how_many_albums_its_photos_are_from() {
     let from = |folders: &[&str]| rangee_core::library_db::InTrash {
         photos: folders

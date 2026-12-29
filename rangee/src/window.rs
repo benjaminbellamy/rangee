@@ -1308,6 +1308,8 @@ pub(crate) struct Line {
     /// whose album its menu is about: its own, or for an album that keeps
     /// its photos in several folders one of those, which stands for it.
     album: Option<AlbumTarget>,
+    /// What the pointer over the line says.
+    told: Option<String>,
 }
 
 impl Line {
@@ -1319,6 +1321,7 @@ impl Line {
             fold: Some((Fold::Category(section), folded)),
             photos: None,
             album: None,
+            told: None,
         }
     }
 
@@ -1334,6 +1337,7 @@ impl Line {
             fold: None,
             photos: None,
             album,
+            told: None,
         }
     }
 
@@ -1394,6 +1398,7 @@ fn album_lines(albums: &[AlbumInfo], order: AlbumOrder) -> Vec<Line> {
         let album = whole.entry(name).or_default();
         album.name = name;
         album.photos += info.photos;
+        album.given += info.given;
         album.taken = match (album.taken, info.taken) {
             (Some((first, last)), Some((from, to))) => Some((first.min(from), last.max(to))),
             (one, other) => one.or(other),
@@ -1447,6 +1452,10 @@ fn album_lines(albums: &[AlbumInfo], order: AlbumOrder) -> Vec<Line> {
             if !matches!(place, Place::Year(_) | Place::NoAlbum) {
                 line.album = Some(album.target.clone());
             }
+            // The album itself, not its days.
+            if let (true, Some(name)) = (open.is_empty(), album.target.name()) {
+                line.told = whole[name].told(order.by);
+            }
             open.push((place, lines.len()));
             lines.push(line);
         }
@@ -1497,6 +1506,7 @@ fn search_line(typed: &str) -> Option<(Line, bool)> {
                 fold: None,
                 photos: None,
                 album: None,
+                told: None,
             },
             true,
         ),
@@ -2489,6 +2499,7 @@ impl PlaceList {
                 }));
             }
             row.set_child(Some(&content));
+            row.set_tooltip_text(line.told.as_deref());
             if let (true, Some(album)) = (self.tree, &line.album) {
                 if named_album(album).is_some() {
                     let onto = album.clone();
@@ -24272,6 +24283,7 @@ impl Ui {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rangee_core::library_db::Stars;
 
     #[test]
     fn a_bar_goes_from_red_through_yellow_to_green() {
@@ -25252,6 +25264,7 @@ mod tests {
         .into_iter()
         .map(|target| AlbumInfo {
             photos: 1,
+            given: Stars::default(),
             taken: match &target {
                 AlbumTarget::Day(day)
                 | AlbumTarget::AlbumDay { day, .. }
@@ -25290,6 +25303,7 @@ mod tests {
             },
             photos: 4,
             taken: None,
+            given: Stars::default(),
         });
         let lines = album_lines(&albums, AlbumOrder::default());
         assert_eq!(
@@ -25389,6 +25403,7 @@ mod tests {
             target: AlbumTarget::Day(day(6, 25)),
             photos: 1,
             taken: Some((day(6, 25), day(6, 25))),
+            given: Stars::default(),
         });
         // Without the days under an album.
         let sorted = |by, down| -> Vec<String> {

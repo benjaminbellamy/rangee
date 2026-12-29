@@ -985,9 +985,9 @@ Mosaik wechselt entsprechend schneller oder langsamer.
 ### Die rechte Seitenleiste
 
 Strg+I zeigt, was über die ausgewählten Fotos bekannt ist: Name, Formate,
-Größe, Datumsangaben, Album, Position mit einer kleinen Karte, was die
-Kamera geschrieben hat (Kamera, Objektiv, Belichtung), was rangée
-berechnet hat, und die Felder, die Sie ausfüllen können.
+Größe, Datumsangaben, Album, Position mit einer kleinen Karte und dem Namen
+des Ortes, was die Kamera geschrieben hat (Kamera, Objektiv, Belichtung),
+was rangée berechnet hat, und die Felder, die Sie ausfüllen können.
 
 Ist kein Foto ausgewählt, sagt die Seitenleiste etwas über die ganze Seite:
 wie viele Fotos, wann sie aufgenommen wurden, ihre Größe, wie viele Sie und

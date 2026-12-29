@@ -946,9 +946,10 @@ in fretta secondo questa scelta.
 ### Il pannello destro
 
 Ctrl+I mostra ciò che si sa delle foto selezionate: nome, formati,
-dimensione, date, album, posizione con una piccola mappa, ciò che ha
-scritto la fotocamera (fotocamera, obiettivo, esposizione), ciò che rangée
-ha calcolato, e i campi che si possono compilare.
+dimensione, date, album, posizione con una piccola mappa e il nome del
+luogo, ciò che ha scritto la fotocamera (fotocamera, obiettivo,
+esposizione), ciò che rangée ha calcolato, e i campi che si possono
+compilare.
 
 Quando nessuna foto è selezionata, il pannello parla di tutta la pagina:
 quante foto, quando sono state scattate, la loro dimensione, quante ne avete

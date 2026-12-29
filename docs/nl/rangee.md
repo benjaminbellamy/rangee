@@ -954,9 +954,9 @@ daarmee sneller of langzamer.
 ### Het rechterpaneel
 
 Ctrl+I toont wat bekend is over de geselecteerde foto’s: naam, formaten,
-grootte, datums, album, positie met een kleine kaart, wat de camera heeft
-geschreven (camera, objectief, belichting), wat rangée heeft berekend, en
-de velden die u kunt invullen.
+grootte, datums, album, positie met een kleine kaart en de naam van de
+plaats, wat de camera heeft geschreven (camera, objectief, belichting), wat
+rangée heeft berekend, en de velden die u kunt invullen.
 
 Als er geen foto is geselecteerd, vertelt het paneel over de hele pagina:
 hoeveel foto’s, wanneer ze zijn gemaakt, hun grootte, hoeveel u en rangée er

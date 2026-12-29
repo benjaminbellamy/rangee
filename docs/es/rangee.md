@@ -949,9 +949,9 @@ cambia más o menos rápido según esa elección.
 
 ### El panel derecho
 
-Ctrl+I muestra lo que se sabe de las fotos seleccionadas: nombre,
-formatos, tamaño, fechas, álbum, posición con un pequeño mapa, lo que
-escribió la cámara (cámara, objetivo, exposición), lo que rangée ha
+Ctrl+I muestra lo que se sabe de las fotos seleccionadas: nombre, formatos,
+tamaño, fechas, álbum, posición con un pequeño mapa y el nombre del lugar,
+lo que escribió la cámara (cámara, objetivo, exposición), lo que rangée ha
 calculado, y los campos que puedes rellenar.
 
 Cuando no hay ninguna foto seleccionada, el panel habla de toda la página:

@@ -893,8 +893,9 @@ slower with it.
 ### The right panel
 
 Ctrl+I shows what is known of the selected photos: name, formats, size,
-dates, album, position with a small map, what the camera wrote (camera,
-lens, exposure), what rangée worked out, and the fields you can fill.
+dates, album, position with a small map and the name of the place, what the
+camera wrote (camera, lens, exposure), what rangée worked out, and the
+fields you can fill.
 
 When no photo is selected, the panel tells of the whole page: how many
 photos, when they were taken, their size, how many you and rangée rated,

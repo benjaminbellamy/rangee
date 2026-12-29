@@ -38,7 +38,7 @@ use rangee_core::metadata::{Details, Thumbnail};
 use rangee_core::names::validate_album_name;
 use rangee_core::news::{Kind as NewsKind, News};
 use rangee_core::photo_challenge::{self, Challenge};
-use rangee_core::places::{ATTRIBUTION, PlaceKey, parse_position};
+use rangee_core::places::{ATTRIBUTION, PlaceKey, PlaceName, parse_position};
 use rangee_core::publish::{Destination, Files, Published};
 use rangee_core::queue::{self, Job, Queue};
 use rangee_core::scan::{DCIM, Kind, SourceFile};
@@ -4406,7 +4406,7 @@ fn place_lines(
     can_borrow: u64,
     refused: u64,
 ) -> Vec<(String, u64, Place, i32)> {
-    let mut named: Vec<(&rangee_core::places::PlaceName, u64)> = counts
+    let mut named: Vec<(&PlaceName, u64)> = counts
         .iter()
         .filter_map(|(whereabouts, photos)| match whereabouts {
             Whereabouts::Named(name) => Some((name, *photos)),
@@ -4420,7 +4420,7 @@ fn place_lines(
             name.district.to_lowercase(),
         )
     });
-    let total = |matches: &dyn Fn(&rangee_core::places::PlaceName) -> bool| -> u64 {
+    let total = |matches: &dyn Fn(&PlaceName) -> bool| -> u64 {
         named
             .iter()
             .filter(|(name, _)| matches(name))
@@ -7058,6 +7058,31 @@ fn shared_lines(per_photo: &[Vec<(String, String)>]) -> Vec<(String, Shared)> {
         shared.push((name.clone(), told.unwrap_or(Shared::Differ)));
     }
     shared
+}
+
+/// The names of places, from the most local part to the widest, each once and
+/// in order. Beyond a few, the others are not told.
+fn places_told(names: &[PlaceName]) -> Vec<String> {
+    const SHOWN: usize = 5;
+    let told: BTreeSet<String> = names
+        .iter()
+        .filter(|name| !name.is_unknown())
+        .map(|name| {
+            let parts = [&name.district, &name.city, &name.country];
+            let parts: Vec<&str> = parts
+                .into_iter()
+                .map(String::as_str)
+                .filter(|part| !part.is_empty())
+                .collect();
+            parts.join(", ")
+        })
+        .collect();
+    let more = told.len() > SHOWN;
+    let mut told: Vec<String> = told.into_iter().take(SHOWN).collect();
+    if more {
+        told.push("…".to_string());
+    }
+    told
 }
 
 /// The rows of the selected photos, in the order they are listed.
@@ -18149,6 +18174,25 @@ impl Ui {
         self.face_fields.replace(Some(fields));
     }
 
+    /// The names of the places these photos were taken at, each once.
+    fn names_of_places(&self, rows: &[glib::BoxedAnyObject]) -> Vec<String> {
+        let state = self.state.borrow();
+        let Some(library) = &state.library else {
+            return Vec::new();
+        };
+        let language = self.place_language();
+        let places: HashSet<PlaceKey> = rows
+            .iter()
+            .filter_map(|row| row.borrow::<ListedPhoto>().photo.position)
+            .map(PlaceKey::of)
+            .collect();
+        let names: Vec<PlaceName> = places
+            .into_iter()
+            .filter_map(|place| self.checked(library.place_name(place, &language)))
+            .collect();
+        places_told(&names)
+    }
+
     fn fill_info(&self) {
         if !self.info_button.is_active() {
             return;
@@ -18196,6 +18240,11 @@ impl Ui {
             && map.widget().is_visible()
         {
             self.info_section("place").append(map.widget());
+            for name in self.names_of_places(&rows) {
+                let name = left_label(&name, None);
+                name.set_selectable(true);
+                self.info_section("place").append(&name);
+            }
         }
         self.fill_annotations();
         if let [row] = rows.as_slice() {
@@ -25651,6 +25700,28 @@ mod tests {
     }
 
     #[test]
+    fn the_places_of_the_selected_photos_are_each_told_once() {
+        let named = |district: &str, city: &str| PlaceName {
+            country: "Japan".to_string(),
+            city: city.to_string(),
+            district: district.to_string(),
+        };
+        let shibuya = named("Shibuya", "Tokyo");
+        assert_eq!(
+            places_told(&[
+                shibuya.clone(),
+                named("", "Kyoto"),
+                shibuya,
+                PlaceName::default()
+            ]),
+            ["Kyoto, Japan", "Shibuya, Tokyo, Japan"]
+        );
+        let many: Vec<PlaceName> = (0..7).map(|n| named("", &format!("Town {n}"))).collect();
+        assert_eq!(places_told(&many).len(), 6);
+        assert_eq!(places_told(&many)[5], "…");
+    }
+
+    #[test]
     fn a_running_task_tells_what_is_left_and_when_it_ends() {
         let at = |day, hour, minute| {
             chrono::NaiveDate::from_ymd_opt(2026, 12, day)
@@ -26229,7 +26300,7 @@ mod tests {
     #[test]
     fn places_are_listed_by_country_city_and_district_with_their_counts() {
         let named = |country: &str, city: &str, district: &str| {
-            Whereabouts::Named(rangee_core::places::PlaceName {
+            Whereabouts::Named(PlaceName {
                 country: country.to_string(),
                 city: city.to_string(),
                 district: district.to_string(),

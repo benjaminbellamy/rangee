@@ -971,9 +971,9 @@ ou moins vite selon ce choix.
 ### Le panneau de droite
 
 Ctrl+I montre ce que l’on sait des photos sélectionnées : nom, formats,
-taille, dates, album, position avec une petite carte, ce que l’appareil a
-écrit (appareil, objectif, exposition), ce que rangée a calculé, et les champs
-que vous pouvez remplir.
+taille, dates, album, position avec une petite carte et le nom du lieu, ce
+que l’appareil a écrit (appareil, objectif, exposition), ce que rangée a
+calculé, et les champs que vous pouvez remplir.
 
 Quand aucune photo n’est sélectionnée, le panneau parle de toute la page :
 combien de photos, quand elles ont été prises, leur taille, combien vous et

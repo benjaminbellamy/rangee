@@ -12,7 +12,7 @@ use crate::glance::COVERS;
 use crate::library_db::{Library, Stars};
 use crate::metadata::{Thumbnail, read_thumbnail};
 use crate::sync::album_of;
-use crate::tally::{AlbumSum, Seen, kind_name, kind_named, seen_id};
+use crate::tally::{AlbumSum, Drive, Safety, Seen, Whereabouts, kind_name, kind_named, seen_id};
 use crate::{Error, Result};
 
 /// Of how many photos the preview is looked for, when some have none.
@@ -50,6 +50,10 @@ pub struct DriveAlbums {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Holder {
     pub copy: String,
+    /// What the album is called there.
+    pub album: String,
+    /// Whether it can be opened now.
+    pub connected: bool,
     pub root: PathBuf,
     pub kind: DiskKind,
     pub read_at: i64,
@@ -62,6 +66,17 @@ pub struct AlbumAway {
     pub album: AlbumSeen,
     /// The one read last comes first: its pictures are those of the album.
     pub holders: Vec<Holder>,
+    /// The online backups that hold all its photos.
+    pub online: Vec<String>,
+    /// `None` when that is not known.
+    pub safety: Option<Safety>,
+}
+
+/// What is known now of all the drives and online backups.
+pub struct Known<'a> {
+    pub drives: Vec<Drive<'a>>,
+    /// The copies that are connected.
+    pub connected: HashSet<String>,
 }
 
 impl AlbumSeen {
@@ -251,10 +266,12 @@ struct Group {
 /// The albums of the `others` that the active drive, of a library and with
 /// its albums, does not hold. Two albums of one name are the same when their
 /// drives are copies of one library or when they share a photo; an album that
-/// has another name elsewhere is known by half of its photos.
+/// has another name elsewhere is known by half of its photos. Each is told
+/// with what is `known` of its copies.
 pub fn albums_away(
     active: Option<(&str, &[AlbumSum])>,
     mut others: Vec<DriveAlbums>,
+    known: &Known,
 ) -> Vec<AlbumAway> {
     let mut groups: Vec<Group> = Vec::new();
     let mut named: HashMap<String, Vec<usize>> = HashMap::new();
@@ -277,9 +294,11 @@ pub fn albums_away(
     }
     others.sort_by_key(|drive| -drive.read_at);
     for drive in others {
-        let holder = Holder {
-            copy: drive.copy,
-            root: drive.root,
+        let holder = |album: &str| Holder {
+            connected: known.connected.contains(&drive.copy),
+            copy: drive.copy.clone(),
+            album: album.to_string(),
+            root: drive.root.clone(),
             kind: drive.kind,
             read_at: drive.read_at,
         };
@@ -316,6 +335,8 @@ pub fn albums_away(
                     away: Some(AlbumAway {
                         album: album.clone(),
                         holders: Vec::new(),
+                        online: Vec::new(),
+                        safety: None,
                     }),
                 });
                 groups.len() - 1
@@ -323,7 +344,7 @@ pub fn albums_away(
             of_this_drive.insert(group);
             groups[group].libraries.insert(drive.library.clone());
             if let Some(away) = &mut groups[group].away {
-                away.holders.push(holder.clone());
+                away.holders.push(holder(&album.name));
                 named.entry(album.name).or_default().push(group);
                 for photo in &album.photos {
                     held.entry(photo.id).or_default().push(group);
@@ -331,12 +352,38 @@ pub fn albums_away(
             }
         }
     }
-    groups.into_iter().filter_map(|group| group.away).collect()
+    let places = Whereabouts::of(&known.drives);
+    let backups: Vec<(&str, HashSet<u64>)> = (known.drives.iter())
+        .filter(|drive| drive.seen.disk.kind == DiskKind::Online)
+        .map(|drive| {
+            let photos = drive.seen.photos.iter().map(|photo| photo.id);
+            (drive.seen.disk.id.as_str(), photos.collect())
+        })
+        .collect();
+    let mut away: Vec<AlbumAway> = groups.into_iter().filter_map(|group| group.away).collect();
+    for AlbumAway {
+        album,
+        online,
+        safety,
+        ..
+    } in &mut away
+    {
+        *safety = places.safety(&album.photos);
+        let holds = |held: &HashSet<u64>| album.photos.iter().all(|one| held.contains(&one.id));
+        online.extend(
+            (backups.iter())
+                .filter(|(_, held)| holds(held))
+                .map(|(name, _)| name.to_string()),
+        );
+    }
+    away
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::disk::Disk;
+    use crate::tally::{DriveSeen, Room};
 
     fn album(name: &str, photos: std::ops::Range<u64>) -> AlbumSeen {
         AlbumSeen {
@@ -360,6 +407,13 @@ mod tests {
         }
     }
 
+    fn nothing_known() -> Known<'static> {
+        Known {
+            drives: Vec::new(),
+            connected: HashSet::new(),
+        }
+    }
+
     /// The names of the albums away, each with the drives that hold it.
     fn away(active: &[AlbumSeen], others: Vec<DriveAlbums>) -> Vec<(String, Vec<String>)> {
         let sums: Vec<AlbumSum> = active
@@ -370,7 +424,7 @@ mod tests {
                 ..AlbumSum::default()
             })
             .collect();
-        albums_away(Some(("ours", &sums)), others)
+        albums_away(Some(("ours", &sums)), others, &nothing_known())
             .into_iter()
             .map(|away| {
                 let copies = away.holders.into_iter().map(|holder| holder.copy);
@@ -433,6 +487,53 @@ mod tests {
             drive("theirs", "older", 0, vec![album("Rome", 7..9)]),
         ];
         assert_eq!(away(&[], others), [told("Rome", &["new", "old", "older"])]);
+    }
+
+    #[test]
+    fn an_album_away_tells_where_its_copies_are_and_which_can_be_opened() {
+        let seen = |id: &str, kind, photos: std::ops::Range<u64>| DriveSeen {
+            disk: Disk {
+                id: id.to_string(),
+                kind,
+            },
+            room: Room::default(),
+            photos: photos.map(|id| Seen { id, day: 1 }).collect(),
+        };
+        let disk = seen("disk", DiskKind::External, 0..4);
+        let whole = seen("bucket", DiskKind::Online, 0..4);
+        let some = seen("other bucket", DiskKind::Online, 0..3);
+        let on = |seen, elsewhere| Drive {
+            seen,
+            active: false,
+            connected: false,
+            elsewhere,
+        };
+        let known = Known {
+            drives: vec![on(&disk, false), on(&whole, true), on(&some, true)],
+            connected: HashSet::from(["b".to_string()]),
+        };
+        let others = vec![
+            drive("ours", "a", 2, vec![album("Rome", 0..4)]),
+            drive("ours", "b", 1, vec![album("Roma", 0..4)]),
+        ];
+
+        let away = albums_away(None, others, &known);
+
+        let [rome] = away.as_slice() else {
+            panic!("{away:?}");
+        };
+        // The last photo is not in the second backup.
+        let safety = Safety {
+            copies: 2,
+            kinds: 2,
+            elsewhere: true,
+        };
+        assert_eq!(rome.safety, Some(safety));
+        assert_eq!(rome.online, ["bucket"]);
+        let holders: Vec<(&str, bool)> = (rome.holders.iter())
+            .map(|holder| (holder.album.as_str(), holder.connected))
+            .collect();
+        assert_eq!(holders, [("Rome", false), ("Roma", true)]);
     }
 
     #[test]

@@ -16,7 +16,7 @@ use gtk::prelude::*;
 use rangee_core::album_memory::AlbumAway;
 use rangee_core::backup::Albums;
 use rangee_core::library_db::AlbumTarget;
-use rangee_core::tally::AlbumSum;
+use rangee_core::tally::{AlbumSum, Safety};
 
 use crate::albums_away;
 use crate::backup_status::{self, Standing, Underway};
@@ -25,6 +25,7 @@ use crate::local_copies::{self, Copies, LocalCopy};
 use crate::message::{Message, post};
 use crate::online_backup::called;
 use crate::place::Place;
+use crate::safety;
 use crate::settings::Storage;
 
 /// The room around the page.
@@ -64,14 +65,25 @@ impl AlbumRow {
 
     /// Where a click leads: none for the photos without an album.
     fn place(&self) -> Option<Place> {
-        let first = AlbumTarget::from_relative_path(self.sum.folders.first()?)?;
-        let root = first.album_root()?;
-        Some(match self.sum.folders.as_slice() {
-            [only] if *only == root => Place::Album(first),
-            _ => Place::AlbumFolder(root),
-        })
+        match &self.away {
+            Some(away) => albums_away::place_of(away),
+            None => place_of(&self.sum.folders),
+        }
     }
 }
+
+/// The page of the album that has these folders.
+pub fn place_of(folders: &[String]) -> Option<Place> {
+    let first = AlbumTarget::from_relative_path(folders.first()?)?;
+    let root = first.album_root()?;
+    Some(match folders {
+        [only] if *only == root => Place::Album(first),
+        _ => Place::AlbumFolder(root),
+    })
+}
+
+/// How far each album of the active drive follows the 3-2-1 rule, by name.
+pub type Safeties = Rc<RefCell<HashMap<String, Safety>>>;
 
 /// The albums of the active drive, and its copies.
 #[derive(Debug)]
@@ -334,8 +346,9 @@ fn analysed_told(photos: usize, analysed: usize) -> String {
     }
 }
 
-fn days_told(sum: &AlbumSum) -> String {
-    match sum.days() {
+/// The first and the last days of an album.
+pub fn days_told(days: Option<(chrono::NaiveDate, chrono::NaiveDate)>) -> String {
+    match days {
         Some((first, last)) if first == last => first.to_string(),
         Some((first, last)) => format!("{first} → {last}"),
         None => String::new(),
@@ -391,6 +404,37 @@ fn text_column(
     column
 }
 
+/// How far each album follows the 3-2-1 rule.
+fn safety_column(safeties: &Safeties) -> gtk::ColumnViewColumn {
+    let of = |safeties: &Safeties, row: &AlbumRow| match &row.away {
+        Some(away) => away.safety,
+        None => safeties.borrow().get(row.sum.name.as_ref()?).copied(),
+    };
+    let factory = gtk::SignalListItemFactory::new();
+    let known = safeties.clone();
+    factory.connect_bind(move |_, item| {
+        if let Some(item) = item.downcast_ref::<gtk::ListItem>()
+            && let Some(object) = item.item()
+            && let Some(row) = row_of(&object)
+        {
+            // The photos filed by day are no album.
+            let shown = row.sum.name.is_some();
+            item.set_child(shown.then(|| safety::icons(of(&known, &row))).as_ref());
+        }
+    });
+    let column = gtk::ColumnViewColumn::new(Some(&safety::title()), Some(factory));
+    let known = safeties.clone();
+    column.set_sorter(Some(&gtk::CustomSorter::new(move |a, b| {
+        let followed = |item: &glib::Object| {
+            let safety = row_of(item).and_then(|row| of(&known, &row))?;
+            Some(safety.follows().into_iter().filter(|part| *part).count())
+        };
+        followed(a).cmp(&followed(b)).into()
+    })));
+    column.set_resizable(true);
+    column
+}
+
 pub struct AlbumsPage {
     pub root: gtk::Box,
     sender: Sender<Message>,
@@ -415,6 +459,7 @@ impl AlbumsPage {
         storages: Rc<RefCell<Vec<Storage>>>,
         underway: Rc<Underway>,
         copies: Rc<Copies>,
+        safeties: Safeties,
     ) -> AlbumsPage {
         let title = gtk::Label::new(Some(&tr("Albums")));
         title.set_xalign(0.0);
@@ -452,7 +497,7 @@ impl AlbumsPage {
         view.append_column(&name);
         let dates = text_column(
             &tr("Dates"),
-            |row| days_told(&row.sum),
+            |row| days_told(row.sum.days()),
             |a, b| a.sum.days().cmp(&b.sum.days()),
         );
         view.append_column(&dates);
@@ -486,6 +531,7 @@ impl AlbumsPage {
             },
             |a, b| a.sum.marked.cmp(&b.sum.marked),
         ));
+        view.append_column(&safety_column(&safeties));
         let away = gio::ListStore::new::<glib::BoxedAnyObject>();
         let both = gio::ListStore::new::<gio::ListStore>();
         both.extend_from_slice(&[rows.clone(), away.clone()]);
@@ -623,6 +669,11 @@ impl AlbumsPage {
         self.rows.splice(0, self.rows.n_items(), &albums);
     }
 
+    /// Shows again how far the albums follow the 3-2-1 rule.
+    pub fn show_safety(&self) {
+        self.fill_lines_again();
+    }
+
     /// Lists the albums that are only on other drives, in grey, if they are to
     /// be `shown`.
     pub fn show_away(&self, albums: &[Arc<AlbumAway>], shown: bool) {
@@ -734,6 +785,11 @@ impl AlbumsPage {
     /// Shows the copies again, once what is known of them changed.
     pub fn show_copies_again(&self) {
         self.show_keepers();
+        self.fill_lines_again();
+    }
+
+    /// A line given the same row is not filled again: each is given a copy.
+    fn fill_lines_again(&self) {
         let rows: Vec<glib::Object> = self.rows.iter::<glib::Object>().flatten().collect();
         let anew: Vec<glib::BoxedAnyObject> = rows
             .iter()

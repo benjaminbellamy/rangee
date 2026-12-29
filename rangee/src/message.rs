@@ -1082,10 +1082,17 @@ pub enum Message {
     ShowAlbumsAway(bool),
     /// The albums of a connected drive were remembered on this computer.
     AlbumsRemembered,
-    /// The albums the active drive, at `root`, does not hold.
+    /// The albums the active drive, at `root`, does not hold, and how far
+    /// those it holds follow the 3-2-1 rule.
     AlbumsAway {
         root: Option<PathBuf>,
         away: Vec<rangee_core::album_memory::AlbumAway>,
+        safety: HashMap<String, rangee_core::tally::Safety>,
+    },
+    /// The drive at `root` is to be worked on, and its album to be opened.
+    OpenAlbumOn {
+        root: PathBuf,
+        album: String,
     },
     /// The timeline is to show the photos taken around then.
     GoToTime(chrono::NaiveDateTime),

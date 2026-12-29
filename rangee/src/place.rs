@@ -50,6 +50,12 @@ pub enum Place {
     Timeline,
     /// The albums of the drive, in a table.
     Albums,
+    /// An album that is only on other drives: which copy of a library holds
+    /// it, and its name there.
+    Away {
+        copy: String,
+        album: String,
+    },
     /// The keywords of the drive, in a cloud.
     Keywords,
     /// The photos that have a keyword.
@@ -270,6 +276,7 @@ impl Place {
             Place::Map => vec![drive.to_string(), tr("Places"), tr("Map")],
             Place::Timeline => vec![drive.to_string(), tr("Timeline")],
             Place::Albums => vec![drive.to_string(), tr("Albums")],
+            Place::Away { album, .. } => vec![tr("Albums"), album.clone()],
             Place::Keywords => vec![drive.to_string(), tr("Keywords")],
             Place::Keyword(word) => vec![
                 drive.to_string(),
@@ -330,6 +337,7 @@ impl Place {
             Place::Map => "map".to_string(),
             Place::Timeline => "timeline".to_string(),
             Place::Albums => "albums".to_string(),
+            Place::Away { copy, album } => format!("away\t{copy}\t{album}"),
             Place::Keywords => "keywords".to_string(),
             // A keyword may hold spaces: a tab sets it apart.
             Place::Keyword(word) => format!("keyword\t{word}"),
@@ -375,6 +383,13 @@ impl Place {
                 Branch::parse(branch)?,
                 group.to_string(),
             ));
+        }
+        if let Some(parts) = line.strip_prefix("away\t") {
+            let (copy, album) = parts.split_once('\t')?;
+            return Some(Place::Away {
+                copy: copy.to_string(),
+                album: album.to_string(),
+            });
         }
         if let Some(name) = line.strip_prefix("person\t") {
             return Some(Place::Faces(FaceSet::Person(name.to_string())));
@@ -604,6 +619,10 @@ mod tests {
             Place::Map,
             Place::Timeline,
             Place::Albums,
+            Place::Away {
+                copy: "0a1b".to_string(),
+                album: "A week in Rome".to_string(),
+            },
             Place::Memories,
             Place::Keywords,
             Place::Import,

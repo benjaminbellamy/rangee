@@ -17,7 +17,7 @@ use crate::memories;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib::{self, format_size};
-use rangee_core::album_memory::{DriveAlbums, albums_away, files_to_show, pictures_among};
+use rangee_core::album_memory::{self, DriveAlbums, albums_away, files_to_show, pictures_among};
 use rangee_core::asked::{self, Meaning};
 use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
 use rangee_core::card_cleanup::{
@@ -31,6 +31,7 @@ use rangee_core::describe::{
     photos_to_describe,
 };
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
+use rangee_core::disk::DiskKind;
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{card_glance, covers_among, drive_glance};
 use rangee_core::groups::borrow_positions;
@@ -58,7 +59,7 @@ use rangee_core::s3::{Access, Bucket};
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::script;
 use rangee_core::sign_in::Said;
-use rangee_core::tally::{AlbumSum, Drive, DriveSeen, tally};
+use rangee_core::tally::{AlbumSum, Drive, DriveSeen, Whereabouts, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
 use rangee_core::xmp::Annotations;
@@ -3702,10 +3703,13 @@ pub fn spawn_scan(sender: Sender<Message>, source: PathBuf, card: bool) {
 
 /// Remembers on this computer what a connected drive holds.
 fn remember_drive(root: &Path) -> Result<(), String> {
-    let seen = Library::open_or_create(root)
-        .and_then(|library| DriveSeen::of(&library))
-        .map_err(|error| error.to_string())?;
-    kept::keep_drive(&kept::drives_folder(), &root.display().to_string(), &seen)
+    // Two drives at one place would undo each other's work.
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+    let _alone = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let library = Library::open_or_create(root).map_err(|error| error.to_string())?;
+    let seen = DriveSeen::of(&library).map_err(|error| error.to_string())?;
+    let copy = &library.identity().copy;
+    kept::keep_drive_at(&kept::drives_folder(), root, copy, &seen)
         .map_err(|error| error.to_string())
 }
 
@@ -3759,12 +3763,30 @@ fn remember_albums(root: &Path) -> Result<Vec<String>, String> {
     Ok(untold)
 }
 
+/// The copy of a library a connected drive is.
+fn copy_at(root: &Path) -> rangee_core::Result<Option<String>> {
+    Ok(Identity::read(root)?.map(|identity| identity.copy))
+}
+
 /// Looks among all that is remembered for the albums the drive at `root`, if
-/// any is active, does not hold.
-pub fn spawn_albums_away(sender: Sender<Message>, root: Option<PathBuf>) {
+/// any is active, does not hold, and for where the photos of every album are:
+/// on these `drives` and these `storages`.
+pub fn spawn_albums_away(
+    sender: Sender<Message>,
+    root: Option<PathBuf>,
+    drives: Vec<ToCount>,
+    storages: Vec<Storage>,
+) {
     thread::spawn(move || {
         let tell = |error: String| post(&sender, Message::Log(error));
-        let (mut drives, errors) = kept::all_albums(&kept::albums_folder());
+        // What was imported or thrown away since it was last read counts.
+        if let Some(Err(error)) = root.as_deref().map(remember_drive) {
+            tell(error);
+        }
+        let held = held_by(&drives, &storages, &|root, error| {
+            tell(format!("{}: {error}", root.display()));
+        });
+        let (mut others, errors) = kept::all_albums(&kept::albums_folder());
         errors.iter().for_each(|error| tell(error.to_string()));
         let active = root.as_deref().map(|root| {
             let library = Library::open_or_create(root)?;
@@ -3778,13 +3800,31 @@ pub fn spawn_albums_away(sender: Sender<Message>, root: Option<PathBuf>) {
             }
         };
         if let Some((identity, _)) = &active {
-            drives.retain(|drive| drive.copy != identity.copy);
+            others.retain(|drive| drive.copy != identity.copy);
         }
+        let mut connected = HashSet::new();
+        for drive in others.iter().filter(|drive| Library::exists(&drive.root)) {
+            match copy_at(&drive.root) {
+                Ok(there) if there.as_ref() == Some(&drive.copy) => {
+                    connected.insert(drive.copy.clone());
+                }
+                Ok(_) => {}
+                Err(error) => tell(error.to_string()),
+            }
+        }
+        let known = album_memory::Known {
+            drives: held.iter().map(Held::drive).collect(),
+            connected,
+        };
+        let places = Whereabouts::of(&known.drives);
+        let safety = (active.iter().flat_map(|(_, albums)| albums))
+            .filter_map(|sum| Some((sum.name.clone()?, places.safety(&sum.seen)?)))
+            .collect();
         let active = active
             .as_ref()
             .map(|(identity, albums)| (identity.library.as_str(), albums.as_slice()));
-        let away = albums_away(active, drives);
-        post(&sender, Message::AlbumsAway { root, away });
+        let away = albums_away(active, others, &known);
+        post(&sender, Message::AlbumsAway { root, away, safety });
     });
 }
 
@@ -3794,6 +3834,75 @@ pub struct ToCount {
     pub active: bool,
     pub connected: bool,
     pub elsewhere: bool,
+}
+
+/// What a drive or an online backup holds, as it is remembered.
+struct Held {
+    seen: DriveSeen,
+    active: bool,
+    connected: bool,
+    elsewhere: bool,
+}
+
+impl Held {
+    fn drive(&self) -> Drive<'_> {
+        Drive {
+            seen: &self.seen,
+            active: self.active,
+            connected: self.connected,
+            elsewhere: self.elsewhere,
+        }
+    }
+}
+
+/// What is remembered of these drives and storages, each once. A place where
+/// several drives came, one after the other, stands for them all.
+fn held_by(drives: &[ToCount], storages: &[Storage], tell: &dyn Fn(&Path, String)) -> Vec<Held> {
+    let folder = kept::drives_folder();
+    let mut held = Vec::new();
+    // Those that are there come before the places they left.
+    let mut places: Vec<&ToCount> = drives.iter().collect();
+    places.sort_by_key(|drive| !drive.connected);
+    let mut counted = HashSet::new();
+    for drive in places {
+        let there = match drive.connected.then(|| copy_at(&drive.root)).transpose() {
+            Ok(there) => there.flatten(),
+            Err(error) => {
+                tell(&drive.root, error.to_string());
+                None
+            }
+        };
+        let known = kept::drives_at(&folder, &drive.root).unwrap_or_else(|error| {
+            tell(&drive.root, error.to_string());
+            Vec::new()
+        });
+        for (copy, seen) in known {
+            let here = drive.connected && (copy.is_none() || copy == there);
+            if copy.is_none_or(|copy| counted.insert(copy)) {
+                held.push(Held {
+                    seen,
+                    active: drive.active && here,
+                    connected: here,
+                    elsewhere: drive.elsewhere,
+                });
+            }
+        }
+    }
+    // One place counts once, were it to be twice in the list.
+    let places: BTreeSet<String> = storages.iter().map(Storage::name).collect();
+    for name in places {
+        match kept::drive(&folder, &name) {
+            Ok(seen) => held.extend(seen.map(|seen| Held {
+                seen,
+                active: false,
+                // Its photos can be restored, not looked at.
+                connected: false,
+                elsewhere: true,
+            })),
+            Err(error) => tell(Path::new(&name), error.to_string()),
+        }
+    }
+    held
 }
 
 /// Counts what the drives and the backup `online` hold together, from what is
@@ -3814,40 +3923,14 @@ pub fn spawn_tally(
             );
         };
         let folder = kept::drives_folder();
-        let mut known = Vec::new();
-        for drive in &drives {
-            match kept::drive(&folder, &drive.root.display().to_string()) {
-                Ok(Some(seen)) => known.push((drive, seen)),
-                // Never connected since rangée remembers.
-                Ok(None) => {}
-                Err(error) => tell(&drive.root, error.to_string()),
-            }
-        }
+        let held = held_by(&drives, &storages, &tell);
+        let counted: Vec<Drive> = held.iter().map(Held::drive).collect();
         let held_online = |name: String| {
             kept::drive(&folder, &name).unwrap_or_else(|error| {
                 tell(Path::new(&name), error.to_string());
                 None
             })
         };
-        // One place counts once, were it to be twice in the list.
-        let places: BTreeSet<String> = storages.iter().map(Storage::name).collect();
-        let online: Vec<DriveSeen> = places.into_iter().filter_map(held_online).collect();
-        let mut counted: Vec<Drive> = known
-            .iter()
-            .map(|(drive, seen)| Drive {
-                seen,
-                active: drive.active,
-                connected: drive.connected,
-                elsewhere: drive.elsewhere,
-            })
-            .collect();
-        counted.extend(online.iter().map(|seen| Drive {
-            seen,
-            active: false,
-            // Its photos can be restored, not looked at.
-            connected: false,
-            elsewhere: true,
-        }));
         let lacks = |root: &Path| {
             let library = Library::open_or_create(root)?;
             let mut to_back_up = HashMap::new();
@@ -3911,7 +3994,8 @@ pub fn spawn_tally(
         let online_covers = || {
             let library = Library::open_or_create(root)?;
             let mut covers = Vec::new();
-            for held in &online {
+            let online = |held: &&Held| held.seen.disk.kind == DiskKind::Online;
+            for Held { seen: held, .. } in held.iter().filter(online) {
                 let ids = held.photos.iter().map(|photo| photo.id).collect();
                 let some = covers_among(&library, &ids)?;
                 // Of another library, those seen before stay.

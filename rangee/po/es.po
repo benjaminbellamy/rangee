@@ -62,11 +62,11 @@ msgstr "Ordenar las fechas"
 msgid "Show the albums that are not on this drive"
 msgstr "Mostrar los álbumes que no están en esta unidad"
 
-msgid "This album is not on the drive you use now. It is on:"
-msgstr "Este álbum no está en la unidad que usas ahora. Está en:"
-
 msgid "last seen on {date}"
 msgstr "visto por última vez el {date}"
+
+msgid "This album is not on the drive you use now. It is on:"
+msgstr "Este álbum no está en la unidad que usas ahora. Está en:"
 
 msgid "Default (back up)"
 msgstr "Predeterminado (copiar)"
@@ -260,6 +260,45 @@ msgstr "Buscar estas palabras"
 msgid "Looks for photos that have each of these words, without AI"
 msgstr "Busca fotos que tengan cada una de estas palabras, sin IA"
 
+msgid "rangée does not remember this album on another drive any more."
+msgstr "rangée ya no recuerda este álbum en otra unidad."
+
+msgid "This album is not on the drive you use now."
+msgstr "Este álbum no está en la unidad que usas ahora."
+
+msgid "Drives that hold it"
+msgstr "Unidades donde está"
+
+msgid "Online backups that hold it"
+msgstr "Copias de seguridad en línea donde está"
+
+msgid "Connected"
+msgstr "Conectada"
+
+msgid "The photos you import after switching go to this drive."
+msgstr "Las fotos que importes después del cambio irán a esta unidad."
+
+msgid "Switch to this drive and open"
+msgstr "Cambiar a esta unidad y abrir"
+
+msgid "Make it the active working drive, where imports go, and open this album there"
+msgstr "Convertirla en la unidad de trabajo activa, adonde van las importaciones, y abrir allí este álbum"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Connect to this network folder"
+msgstr "Conectarse a esta carpeta de red"
+
+msgid "Restore…"
+msgstr "Restaurar…"
+
+msgid "Bring back photos from this storage to an empty folder"
+msgstr "Traer las fotos de este almacenamiento a una carpeta vacía"
+
+msgid "All the photos of this album are there."
+msgstr "Todas las fotos de este álbum están ahí."
+
 msgid "No album yet"
 msgstr "Ningún álbum por ahora"
 
@@ -370,9 +409,6 @@ msgstr "El sitio de pruebas"
 
 msgid "Try on the test site first, then choose Wikimedia Commons"
 msgstr "Prueba primero en el sitio de pruebas y luego elige Wikimedia Commons"
-
-msgid "Connect"
-msgstr "Conectar"
 
 msgid "Open Wikimedia in the browser, where you say yes to rangée"
 msgstr "Abrir Wikimedia en el navegador, donde dices que sí a rangée"
@@ -791,15 +827,6 @@ msgstr "menos de {} € al mes"
 msgid "about {} € a month"
 msgstr "unos {} € al mes"
 
-msgid "no photo known yet"
-msgstr "ninguna foto conocida todavía"
-
-msgid "all your photos"
-msgstr "todas tus fotos"
-
-msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
-msgstr "La regla 3-2-1: tres copias, en dos tipos de unidad, una de ellas guardada en otro lugar"
-
 msgid "3 copies"
 msgstr "3 copias"
 
@@ -817,6 +844,15 @@ msgstr "1 en otro lugar"
 
 msgid "Each photo is on a drive kept somewhere else. Say which one under More, on its card."
 msgstr "Cada foto está en una unidad guardada en otro lugar. Di cuál en Más, en su ficha."
+
+msgid "no photo known yet"
+msgstr "ninguna foto conocida todavía"
+
+msgid "all your photos"
+msgstr "todas tus fotos"
+
+msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
+msgstr "La regla 3-2-1: tres copias, en dos tipos de unidad, una de ellas guardada en otro lugar"
 
 msgid "See all the photos of the active working drive"
 msgstr "Ver todas las fotos de la unidad de trabajo activa"
@@ -1571,12 +1607,6 @@ msgstr "El mismo lugar que otro: cambia su endpoint y su nombre"
 msgid "Send the backups to this storage"
 msgstr "Enviar las copias de seguridad a este almacenamiento"
 
-msgid "Restore…"
-msgstr "Restaurar…"
-
-msgid "Bring back photos from this storage to an empty folder"
-msgstr "Traer las fotos de este almacenamiento a una carpeta vacía"
-
 msgid "Show the details of this storage below: its endpoint, keys, passphrase, albums and price"
 msgstr "Mostrar abajo los detalles de este almacenamiento: endpoint, claves, frase de contraseña, álbumes y precio"
 
@@ -2146,6 +2176,18 @@ msgstr "Convertirla en la unidad de trabajo"
 
 msgid "Click or drag to go to a date"
 msgstr "Haz clic o arrastra para ir a una fecha"
+
+msgid "3-2-1 rule"
+msgstr "Regla 3-2-1"
+
+msgid "not known yet"
+msgstr "aún no se sabe"
+
+msgid "a copy is somewhere else"
+msgstr "hay una copia en otro lugar"
+
+msgid "no copy somewhere else"
+msgstr "ninguna copia en otro lugar"
 
 msgid "Title from the album"
 msgstr "Título a partir del álbum"
@@ -5060,9 +5102,6 @@ msgstr "Convertirla en la unidad de trabajo activa, adonde van las importaciones
 msgid "Work on it"
 msgstr "Trabajar en ella"
 
-msgid "Connect to this network folder"
-msgstr "Conectarse a esta carpeta de red"
-
 msgid "Health reports…"
 msgstr "Informes de salud…"
 
@@ -5080,9 +5119,6 @@ msgstr "Activa su interruptor para guardar fotos en ella."
 
 msgid "Source drive"
 msgstr "Unidad de origen"
-
-msgid "Connected"
-msgstr "Conectada"
 
 msgid "Eject"
 msgstr "Expulsar"
@@ -5654,6 +5690,16 @@ msgid "{} photo is now in this folder, checked:"
 msgid_plural "{} photos are now in this folder, checked:"
 msgstr[0] "{} foto está ahora en esta carpeta, comprobada:"
 msgstr[1] "{} fotos están ahora en esta carpeta, comprobadas:"
+
+msgid "{} copy now"
+msgid_plural "{} copies now"
+msgstr[0] "{} copia ahora"
+msgstr[1] "{} copias ahora"
+
+msgid "{} kind of disk now"
+msgid_plural "{} kinds of disk now"
+msgstr[0] "{} tipo de unidad ahora"
+msgstr[1] "{} tipos de unidad ahora"
 
 msgid "“{name}” would change {} photo of {of}"
 msgid_plural "“{name}” would change {} photos of {of}"

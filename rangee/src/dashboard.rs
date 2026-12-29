@@ -31,6 +31,7 @@ pub const STYLE: &str = "
 .dash-number { font-size: 30px; font-weight: 300; font-feature-settings: \"tnum\"; }
 .dash-count { font-size: 18px; font-weight: 700; font-feature-settings: \"tnum\"; }
 .dash-icon { border-radius: 999px; min-width: 32px; min-height: 32px; }
+.dash-icon.small { min-width: 22px; min-height: 22px; -gtk-icon-size: 14px; }
 .dash-blue { color: oklab(from var(--accent-blue) var(--standalone-color-oklab)); background-color: alpha(var(--accent-blue), 0.16); }
 .dash-purple { color: oklab(from var(--accent-purple) var(--standalone-color-oklab)); background-color: alpha(var(--accent-purple), 0.16); }
 .dash-teal { color: oklab(from var(--accent-teal) var(--standalone-color-oklab)); background-color: alpha(var(--accent-teal), 0.16); }
@@ -89,6 +90,28 @@ fn rolled(share: f64) -> f64 {
     1.0 - (1.0 - share.clamp(0.0, 1.0)).powi(3)
 }
 
+/// The parts of the 3-2-1 rule, each with what it asks for.
+pub fn rule() -> [(String, String); 3] {
+    [
+        (
+            tr("3 copies"),
+            tr("Each photo is on three disks. Two folders of the same disk count as one."),
+        ),
+        (
+            tr("2 kinds of disk"),
+            tr(
+                "Each photo is on two kinds of disk: inside the computer, plugged in, or on the network",
+            ),
+        ),
+        (
+            tr("1 somewhere else"),
+            tr(
+                "Each photo is on a drive kept somewhere else. Say which one under More, on its card.",
+            ),
+        ),
+    ]
+}
+
 /// The colour, the icon and the words for how far a part of the rule is
 /// followed: by how many albums, as each is copied or backed up whole.
 fn standing(followed: Followed, tally: &Tally) -> (&'static str, &'static str, String) {
@@ -140,7 +163,7 @@ fn label(text: &str, classes: &[&str]) -> gtk::Label {
     label
 }
 
-fn round_icon(icon: &str, colour: &str) -> gtk::Image {
+pub fn round_icon(icon: &str, colour: &str) -> gtk::Image {
     let image = gtk::Image::from_icon_name(icon);
     image.set_halign(gtk::Align::Center);
     image.set_valign(gtk::Align::Center);
@@ -310,21 +333,7 @@ impl Dashboard {
         );
         let lines = gtk::Box::new(gtk::Orientation::Vertical, 7);
         lines.set_valign(gtk::Align::Center);
-        let rules = [
-            (
-                tr("3 copies"),
-                tr("Each photo is on three disks. Two folders of the same disk count as one."),
-            ),
-            (
-                tr("2 kinds of disk"),
-                tr("Each photo is on two kinds of disk: inside the computer, plugged in, or on the network"),
-            ),
-            (
-                tr("1 somewhere else"),
-                tr("Each photo is on a drive kept somewhere else. Say which one under More, on its card."),
-            ),
-        ]
-        .map(|(name, meaning)| {
+        let rules = rule().map(|(name, meaning)| {
             let icon = round_icon("content-loading-symbolic", "dash-none");
             let said = label("", &["caption", "dim-label"]);
             let words = gtk::Box::new(gtk::Orientation::Vertical, 0);

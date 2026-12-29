@@ -223,19 +223,67 @@ struct Copies<'a> {
     connected: bool,
 }
 
+/// How far an album follows the rule: what is true of each of its photos.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Safety {
+    /// On how many disks, and on how many kinds of them.
+    pub copies: usize,
+    pub kinds: usize,
+    pub elsewhere: bool,
+}
+
+impl Safety {
+    /// Whether it follows each part of the rule, in its order.
+    pub fn follows(&self) -> [bool; 3] {
+        [self.copies >= COPIES, self.kinds >= 2, self.elsewhere]
+    }
+}
+
+/// Where the copies of each photo are.
+pub struct Whereabouts<'a>(HashMap<u64, Copies<'a>>);
+
+impl<'a> Whereabouts<'a> {
+    pub fn of(drives: &[Drive<'a>]) -> Whereabouts<'a> {
+        let mut photos: HashMap<u64, Copies> = HashMap::new();
+        for drive in drives {
+            for photo in &drive.seen.photos {
+                let copies = photos.entry(photo.id).or_default();
+                copies.disks.insert(&drive.seen.disk.id);
+                copies.kinds.insert(drive.seen.disk.kind);
+                copies.elsewhere |= drive.elsewhere;
+                copies.active |= drive.active;
+                copies.connected |= drive.connected;
+            }
+        }
+        Whereabouts(photos)
+    }
+
+    /// `None` when one of the photos is on none of the drives.
+    pub fn safety(&self, photos: &[Seen]) -> Option<Safety> {
+        let of = |photo: &Seen| {
+            let copies = self.0.get(&photo.id)?;
+            Some(Safety {
+                copies: copies.disks.len(),
+                kinds: copies.kinds.len(),
+                elsewhere: copies.elsewhere,
+            })
+        };
+        let mut photos = photos.iter().map(of);
+        let first = photos.next()??;
+        photos.try_fold(first, |least, one| {
+            let one = one?;
+            Some(Safety {
+                copies: least.copies.min(one.copies),
+                kinds: least.kinds.min(one.kinds),
+                elsewhere: least.elsewhere && one.elsewhere,
+            })
+        })
+    }
+}
+
 /// Counts the photos of all the drives; `albums` are those of the active one.
 pub fn tally(drives: &[Drive], albums: &[AlbumSum]) -> Tally {
-    let mut photos: HashMap<u64, Copies> = HashMap::new();
-    for drive in drives {
-        for photo in &drive.seen.photos {
-            let copies = photos.entry(photo.id).or_default();
-            copies.disks.insert(&drive.seen.disk.id);
-            copies.kinds.insert(drive.seen.disk.kind);
-            copies.elsewhere |= drive.elsewhere;
-            copies.active |= drive.active;
-            copies.connected |= drive.connected;
-        }
-    }
+    let Whereabouts(photos) = Whereabouts::of(drives);
     // The photos filed by day are no album.
     let albums: Vec<&AlbumSum> = albums.iter().filter(|sum| sum.name.is_some()).collect();
     let followed = |follows: &dyn Fn(&Copies) -> bool| {

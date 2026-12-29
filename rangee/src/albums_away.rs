@@ -5,11 +5,12 @@ use std::sync::Arc;
 
 use gettextrs::{gettext as tr, ngettext};
 use gtk::prelude::*;
-use rangee_core::album_memory::AlbumAway;
+use rangee_core::album_memory::{AlbumAway, Holder};
 
 use crate::bell::day_said;
 use crate::kept;
-use crate::window::{cover, drive_title};
+use crate::place::Place;
+use crate::window::{cover, drive_title, folder_name};
 
 /// The side of the pictures shown under the pointer.
 const PICTURE_SIZE: i32 = 72;
@@ -50,6 +51,34 @@ pub fn tell_on_hover(
     });
 }
 
+/// The page of the album. It is known by one of the drives that hold it, the
+/// same whichever was read last.
+pub fn place_of(away: &AlbumAway) -> Option<Place> {
+    let holder = away.holders.iter().min_by_key(|holder| &holder.copy)?;
+    Some(Place::Away {
+        copy: holder.copy.clone(),
+        album: holder.album.clone(),
+    })
+}
+
+/// Whether that page, told by the copy and the name there, is about it.
+pub fn is_of(away: &AlbumAway, copy: &str, album: &str) -> bool {
+    let mut holders = away.holders.iter();
+    holders.any(|holder| holder.copy == copy && holder.album == album)
+}
+
+pub fn holder_name(holder: &Holder) -> String {
+    folder_name(&holder.root)
+}
+
+/// When a drive was last read, `at` in seconds since 1970.
+pub fn last_seen(at: i64) -> String {
+    let day = chrono::DateTime::from_timestamp(at, 0)
+        .map(|at| day_said(at.with_timezone(&chrono::Local).date_naive()))
+        .unwrap_or_default();
+    tr("last seen on {date}").replace("{date}", &day)
+}
+
 /// One fact per line, each with its own words.
 fn lines(away: &AlbumAway) -> Vec<String> {
     let photos = away.album.photos.len();
@@ -58,14 +87,7 @@ fn lines(away: &AlbumAway) -> Vec<String> {
         tr("This album is not on the drive you use now. It is on:"),
     ];
     for holder in &away.holders {
-        let name = holder.root.file_name().map_or_else(
-            || holder.root.display().to_string(),
-            |name| name.to_string_lossy().into_owned(),
-        );
-        let seen = chrono::DateTime::from_timestamp(holder.read_at, 0)
-            .map(|at| day_said(at.with_timezone(&chrono::Local).date_naive()))
-            .unwrap_or_default();
-        let seen = tr("last seen on {date}").replace("{date}", &seen);
+        let (name, seen) = (holder_name(holder), last_seen(holder.read_at));
         lines.push(format!("• {}: {name}, {seen}", drive_title(holder.kind)));
     }
     lines

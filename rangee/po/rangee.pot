@@ -56,10 +56,10 @@ msgstr ""
 msgid "Show the albums that are not on this drive"
 msgstr ""
 
-msgid "This album is not on the drive you use now. It is on:"
+msgid "last seen on {date}"
 msgstr ""
 
-msgid "last seen on {date}"
+msgid "This album is not on the drive you use now. It is on:"
 msgstr ""
 
 msgid "Default (back up)"
@@ -254,6 +254,45 @@ msgstr ""
 msgid "Looks for photos that have each of these words, without AI"
 msgstr ""
 
+msgid "rangée does not remember this album on another drive any more."
+msgstr ""
+
+msgid "This album is not on the drive you use now."
+msgstr ""
+
+msgid "Drives that hold it"
+msgstr ""
+
+msgid "Online backups that hold it"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "The photos you import after switching go to this drive."
+msgstr ""
+
+msgid "Switch to this drive and open"
+msgstr ""
+
+msgid "Make it the active working drive, where imports go, and open this album there"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "Connect to this network folder"
+msgstr ""
+
+msgid "Restore…"
+msgstr ""
+
+msgid "Bring back photos from this storage to an empty folder"
+msgstr ""
+
+msgid "All the photos of this album are there."
+msgstr ""
+
 msgid "No album yet"
 msgstr ""
 
@@ -363,9 +402,6 @@ msgid "The test site"
 msgstr ""
 
 msgid "Try on the test site first, then choose Wikimedia Commons"
-msgstr ""
-
-msgid "Connect"
 msgstr ""
 
 msgid "Open Wikimedia in the browser, where you say yes to rangée"
@@ -785,15 +821,6 @@ msgstr ""
 msgid "about {} € a month"
 msgstr ""
 
-msgid "no photo known yet"
-msgstr ""
-
-msgid "all your photos"
-msgstr ""
-
-msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
-msgstr ""
-
 msgid "3 copies"
 msgstr ""
 
@@ -810,6 +837,15 @@ msgid "1 somewhere else"
 msgstr ""
 
 msgid "Each photo is on a drive kept somewhere else. Say which one under More, on its card."
+msgstr ""
+
+msgid "no photo known yet"
+msgstr ""
+
+msgid "all your photos"
+msgstr ""
+
+msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr ""
 
 msgid "See all the photos of the active working drive"
@@ -1565,12 +1601,6 @@ msgstr ""
 msgid "Send the backups to this storage"
 msgstr ""
 
-msgid "Restore…"
-msgstr ""
-
-msgid "Bring back photos from this storage to an empty folder"
-msgstr ""
-
 msgid "Show the details of this storage below: its endpoint, keys, passphrase, albums and price"
 msgstr ""
 
@@ -2139,6 +2169,18 @@ msgid "Make it the working drive"
 msgstr ""
 
 msgid "Click or drag to go to a date"
+msgstr ""
+
+msgid "3-2-1 rule"
+msgstr ""
+
+msgid "not known yet"
+msgstr ""
+
+msgid "a copy is somewhere else"
+msgstr ""
+
+msgid "no copy somewhere else"
 msgstr ""
 
 msgid "Title from the album"
@@ -5054,9 +5096,6 @@ msgstr ""
 msgid "Work on it"
 msgstr ""
 
-msgid "Connect to this network folder"
-msgstr ""
-
 msgid "Health reports…"
 msgstr ""
 
@@ -5073,9 +5112,6 @@ msgid "Turn on its switch to keep photos on it."
 msgstr ""
 
 msgid "Source drive"
-msgstr ""
-
-msgid "Connected"
 msgstr ""
 
 msgid "Eject"
@@ -5646,6 +5682,16 @@ msgstr[1] ""
 
 msgid "{} photo is now in this folder, checked:"
 msgid_plural "{} photos are now in this folder, checked:"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} copy now"
+msgid_plural "{} copies now"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} kind of disk now"
+msgid_plural "{} kinds of disk now"
 msgstr[0] ""
 msgstr[1] ""
 

@@ -49,8 +49,9 @@ use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
 use crate::album_order::{self, AlbumOrder, By};
 use crate::albums_away;
-use crate::albums_page::{self, AlbumsPage, Keeper, Summed};
+use crate::albums_page::{self, AlbumsPage, Keeper, Safeties, Summed};
 use crate::asked_window::{AskedWindow, Reply};
+use crate::away_page::AwayPage;
 use crate::backup_status::{self, Running, Standing, Underway};
 use crate::bell::{self, Bell};
 use crate::best_pictures::{BestPhoto, best_pictures, small_texture};
@@ -92,6 +93,7 @@ use crate::reset;
 use crate::restore_window::{self, RestoreWindow};
 use crate::resume::{self, Unfinished};
 use crate::ruler::Ruler;
+use crate::safety;
 use crate::scripts;
 use crate::settings::{
     self, Ai, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
@@ -445,6 +447,7 @@ columnview.albums listview > row > cell { padding: 12px 14px; }
 .card.away .home-tile > * { opacity: 0.45; }
 .card.away .home-tile.missing > * { opacity: 1; }
 .home-tile.empty { background-color: alpha(currentColor, 0.06); }
+.away-place { padding: 12px; }
 .navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
 .navigation-sidebar > row { min-height: 28px; padding-top: 0; padding-bottom: 0; }
 .navigation-sidebar button.fold, .folder-tree button.fold { min-width: 16px; min-height: 0; padding: 0; }
@@ -798,14 +801,14 @@ fn drive_kind(root: &Path) -> DiskKind {
     {
         return DiskKind::External;
     }
-    match kept::drive(&kept::drives_folder(), &root.display().to_string()) {
-        Ok(Some(seen)) => seen.disk.kind,
+    match kept::drives_at(&kept::drives_folder(), root).as_deref() {
+        Ok([(_, seen), ..]) => seen.disk.kind,
         // Nothing tells: a folder like any other.
         _ => DiskKind::Internal,
     }
 }
 
-fn drive_icon(kind: DiskKind) -> &'static str {
+pub(crate) fn drive_icon(kind: DiskKind) -> &'static str {
     match kind {
         DiskKind::Internal => "computer-symbolic",
         DiskKind::External => "drive-harddisk-symbolic",
@@ -825,7 +828,7 @@ pub(crate) fn drive_title(kind: DiskKind) -> String {
 }
 
 /// What to do to see the photos of a drive that is away.
-fn away_hint(kind: DiskKind) -> String {
+pub(crate) fn away_hint(kind: DiskKind) -> String {
     match kind {
         DiskKind::Internal => tr("This folder is not there any more."),
         DiskKind::External => tr("Plug in this disk to see its photos."),
@@ -1163,7 +1166,7 @@ fn card_line(text: &str, css_class: Option<&str>) -> gtk::Label {
 }
 
 /// A button made of an icon and a label.
-fn labelled_button(
+pub(crate) fn labelled_button(
     sender: &Sender<Message>,
     icon: &str,
     label: String,
@@ -1285,12 +1288,16 @@ fn empty_label() -> String {
     format!("{}…", tr("Empty this drive for the next trip"))
 }
 
-fn folder_name(folder: &Path) -> String {
+pub(crate) fn folder_name(folder: &Path) -> String {
     folder.file_name().map_or_else(
         || folder.display().to_string(),
         |name| name.to_string_lossy().into_owned(),
     )
 }
+
+/// What the albums away were last asked for: the active drive, the folders of
+/// its albums and the drives that were connected.
+type AwayAsked = (Option<PathBuf>, Vec<AlbumTarget>, Vec<PathBuf>);
 
 /// Builds the message a button or a shortcut sends each time it is used.
 type MessageMaker = fn() -> Message;
@@ -1328,7 +1335,7 @@ pub(crate) struct Line {
     album: Option<AlbumTarget>,
     /// What the pointer over the line says.
     told: Option<String>,
-    /// An album that is only on other drives: it is grey, and has no page.
+    /// An album that is only on other drives: it is grey.
     away: Option<Arc<AlbumAway>>,
 }
 
@@ -1506,7 +1513,7 @@ fn album_lines(albums: &[AlbumInfo], away: &[Arc<AlbumAway>], order: AlbumOrder)
             let (info, away) = &elsewhere[rank];
             lines.push(Line {
                 label: away.album.name.clone(),
-                place: None,
+                place: albums_away::place_of(away),
                 indent: open.len() as i32,
                 fold: None,
                 photos: Some(info.photos),
@@ -1992,7 +1999,7 @@ const TREE_STEP: i32 = 16;
 /// How deep a line is: 0 for what stands on its own, 1 for the lines right
 /// under a heading.
 fn line_depth(line: &Line) -> usize {
-    if (line.place.is_none() && line.away.is_none())
+    if line.place.is_none()
         || matches!(
             line.place,
             Some(
@@ -2649,10 +2656,10 @@ impl PlaceList {
             }
             if line.place.is_none() {
                 row.set_selectable(false);
-                match line.away.clone() {
-                    Some(away) => albums_away::tell_on_hover(&row, move || Some(away.clone())),
-                    None => label.add_css_class("heading"),
-                }
+                label.add_css_class("heading");
+            }
+            if let Some(away) = line.away.clone() {
+                albums_away::tell_on_hover(&row, move || Some(away.clone()));
             }
             self.list.append(&row);
             headings.push(match line.place {
@@ -3338,7 +3345,14 @@ pub struct Ui {
     /// The albums that are only on other drives, and the drive and its
     /// folders they were last looked for.
     away: RefCell<Vec<Arc<AlbumAway>>>,
-    away_asked: RefCell<Option<(Option<PathBuf>, Vec<AlbumTarget>)>>,
+    away_asked: RefCell<Option<AwayAsked>>,
+    away_page: AwayPage,
+    /// How far the albums of the active drive follow the 3-2-1 rule, and
+    /// whether that is to be looked at again.
+    safeties: Safeties,
+    safety_wanted: Cell<bool>,
+    /// The drive to be worked on next, and its album to open then.
+    open_next: RefCell<Option<(PathBuf, String)>>,
     /// The backups to run after it: to which storage, and of which album
     /// when it is of one only.
     backups_to_do: RefCell<VecDeque<(u32, Option<String>)>>,
@@ -3764,7 +3778,7 @@ fn page_box() -> gtk::Box {
     page
 }
 
-fn left_label(text: &str, css_class: Option<&str>) -> gtk::Label {
+pub(crate) fn left_label(text: &str, css_class: Option<&str>) -> gtk::Label {
     let label = gtk::Label::new(Some(text));
     label.set_xalign(0.0);
     label.set_wrap(true);
@@ -8738,8 +8752,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     stack.add_named(&faces_page.root, Some("faces"));
     let people_page = crate::faces_page::PeoplePage::new(&sender);
     stack.add_named(&people_page.root, Some("people"));
-    let albums_page = AlbumsPage::new(&sender, storages.clone(), underway.clone(), copies.clone());
+    let safeties = Safeties::default();
+    let albums_page = AlbumsPage::new(
+        &sender,
+        storages.clone(),
+        underway.clone(),
+        copies.clone(),
+        safeties.clone(),
+    );
     stack.add_named(&albums_page.root, Some("albums"));
+    let away_page = AwayPage::new(&sender);
+    stack.add_named(&away_page.root, Some("away"));
     let memories_page = MemoriesPage::new(&sender);
     stack.add_named(&memories_page.root, Some("memories"));
     let keyword_cloud = KeywordCloud::new(&sender);
@@ -10667,6 +10690,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         copies_wanted: Cell::new(true),
         away: RefCell::default(),
         away_asked: RefCell::default(),
+        away_page,
+        safeties,
+        safety_wanted: Cell::new(false),
+        open_next: RefCell::default(),
         waiting: RefCell::default(),
         slide_style,
         opening: RefCell::default(),
@@ -11585,17 +11612,18 @@ impl Ui {
             Message::RemoveDrive(root) => {
                 let name = root.display().to_string();
                 self.forget_covers(&name);
-                for folder in [kept::drives_folder(), kept::copies_folder()] {
-                    if let Err(error) = kept::forget(&folder, &name) {
+                let (albums, pictures) = (kept::albums_folder(), kept::pictures_folder());
+                for forgotten in [
+                    kept::forget(&kept::copies_folder(), &name),
+                    kept::forget_drives_at(&kept::drives_folder(), &albums, &root),
+                    kept::forget_albums_at(&albums, &pictures, &root),
+                ] {
+                    if let Err(error) = forgotten {
                         self.log_line(&format!("{name}: {error}"));
                     }
                 }
-                let (albums, pictures) = (kept::albums_folder(), kept::pictures_folder());
-                if let Err(error) = kept::forget_albums_at(&albums, &pictures, &root) {
-                    self.log_line(&format!("{name}: {error}"));
-                }
                 self.away_asked.replace(None);
-                self.tally_wanted.set(true);
+                self.count_again();
                 if let Err(error) = self.settings.forget_drive(&root) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
@@ -11950,12 +11978,25 @@ impl Ui {
                 }
             }
             Message::AlbumsRemembered => self.look_for_albums_away(true),
-            Message::AlbumsAway { root, away } => {
+            Message::AlbumsAway { root, away, safety } => {
+                if root != self.library_root() {
+                    return;
+                }
+                if *self.safeties.borrow() != safety {
+                    self.safeties.replace(safety);
+                    self.albums_page.show_safety();
+                    self.fill_album_backups();
+                }
                 let same = |shown: &[Arc<AlbumAway>]| shown.iter().map(Arc::as_ref).eq(&away);
-                if root == self.library_root() && !same(&self.away.borrow()) {
+                if !same(&self.away.borrow()) {
                     self.away.replace(away.into_iter().map(Arc::new).collect());
                     self.show_albums_away();
+                    self.fill_away_page();
                 }
+            }
+            Message::OpenAlbumOn { root, album } => {
+                self.open_next.replace(Some((root.clone(), album)));
+                self.handle(Message::OpenLibrary(root));
             }
             Message::DatesOrderChosen(latest) => {
                 if let Err(error) = self.settings.set_dates_latest_first(latest) {
@@ -12830,7 +12871,7 @@ impl Ui {
                     if !still {
                         self.forget_covers(&name);
                     }
-                    self.tally_wanted.set(true);
+                    self.count_again();
                 }
             }
             Message::BackupPlaceChanged { address, bucket } => {
@@ -12843,7 +12884,7 @@ impl Ui {
                         lacking: None,
                         ..before
                     }));
-                    self.tally_wanted.set(true);
+                    self.count_again();
                 }
             }
             Message::CheckStorage { id, again } => {
@@ -12883,7 +12924,7 @@ impl Ui {
                         });
                     }
                 }
-                self.tally_wanted.set(true);
+                self.count_again();
             }
             Message::BackupKeysTyped { key_id, secret } => {
                 if let Some(storage) = self.edited_storage() {
@@ -13196,7 +13237,7 @@ impl Ui {
                     }
                 }
                 // The 3-2-1 rule is counted again.
-                self.tally_wanted.set(true);
+                self.count_again();
                 self.back_up_next();
                 self.show_backups_again();
             }
@@ -14435,7 +14476,7 @@ impl Ui {
                         && glance.library.is_some()
                     {
                         self.keep_covers(&root.display().to_string(), &glance.covers);
-                        self.tally_wanted.set(true);
+                        self.count_again();
                     }
                     state.glancing.remove(&root);
                     state.glances.insert(root, result);
@@ -14513,7 +14554,7 @@ impl Ui {
                 if let Err(error) = self.settings.set_drive_elsewhere(&root, elsewhere) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
-                self.tally_wanted.set(true);
+                self.count_again();
                 self.show_current();
             }
             Message::InfoSectionFolded(key, folded) => {
@@ -14655,7 +14696,10 @@ impl Ui {
             }
             Message::SwitchNow(root) => self.switch_to(&root),
             // The switch that was pressed is put back.
-            Message::SwitchDeclined => self.show_current(),
+            Message::SwitchDeclined => {
+                self.open_next.take();
+                self.show_current();
+            }
             Message::SyncedToSwitch { from, to } => {
                 // Another drive may have been taken during the sync.
                 if self.library_root() == Some(from) {
@@ -16371,7 +16415,7 @@ impl Ui {
     /// Keeps a storage as the user just changed it, and shows it so.
     fn storage_changed(self: &Rc<Self>, storage: Storage) {
         self.backup_kept(self.settings.keep_storage(&storage));
-        self.tally_wanted.set(true);
+        self.count_again();
         if *self.state.borrow().history.current() == Place::Home {
             self.fill_home();
         }
@@ -18137,6 +18181,11 @@ impl Ui {
     fn fill_album_backups(&self) {
         clear(&self.info_backups);
         if let Some(album) = self.album_shown() {
+            let title = left_label(&safety::title(), Some("caption"));
+            title.add_css_class("dim-label");
+            self.info_backups.append(&title);
+            let known = self.safeties.borrow().get(&album).copied();
+            self.info_backups.append(&safety::lines(known));
             let telling = |keeper: Keeper| {
                 let (sender, about) = (self.sender.clone(), album.clone());
                 move |said| post(&sender, keeper.told(Some(about.clone()), said))
@@ -18860,6 +18909,8 @@ impl Ui {
         dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |answer| {
             if matches!(answer, Ok(1)) {
                 post(&sender, Message::OpenLibraryAnyway(root));
+            } else {
+                post(&sender, Message::SwitchDeclined);
             }
         });
     }
@@ -18955,6 +19006,11 @@ impl Ui {
                 if is_remote(root) {
                     self.log_line(&remote_warning());
                 }
+                if let Some((_, album)) = self.open_next.take().filter(|(on, _)| on == root)
+                    && let Some(place) = albums_page::place_of(&self.places_of_album(&album))
+                {
+                    post(&self.sender, Message::Go(place));
+                }
                 self.start_sync(false);
                 self.resume_unfinished(root);
                 post(&self.sender, Message::CheckHealth);
@@ -19004,7 +19060,11 @@ impl Ui {
             // The right panel tells how it is backed up.
             self.sum_albums();
         }
-        let needs_drive = !matches!(place, Place::Home | Place::Settings | Place::Import);
+        self.look_for_albums_away(false);
+        let needs_drive = !matches!(
+            place,
+            Place::Home | Place::Settings | Place::Import | Place::Away { .. }
+        );
         let page = if needs_drive && self.library_root().is_none() {
             self.fill_home();
             "home"
@@ -19072,6 +19132,10 @@ impl Ui {
                 Place::Memories => {
                     self.fill_memories();
                     "memories"
+                }
+                Place::Away { .. } => {
+                    self.fill_away_page();
+                    "away"
                 }
                 // Filled with the left panel, that shows the same keywords.
                 Place::Keywords => "keywords",
@@ -19774,16 +19838,10 @@ impl Ui {
 
         let recents = self.settings.recent_drives();
         let elsewhere = self.settings.drives_elsewhere();
-        let mut counted = Vec::new();
+        let counted = self.drives_to_count();
         let mut drives: Vec<HomeItem> = Vec::new();
         for root in working_drives(&recents, &state.libraries, &state.other_drives) {
             let connected = Library::exists(root);
-            counted.push(tasks::ToCount {
-                root: root.clone(),
-                active: open.as_deref() == Some(root.as_path()),
-                connected,
-                elsewhere: elsewhere.contains(root),
-            });
             // Without an active drive there is nothing to be synced with.
             let synced = connected
                 && active_library.is_some()
@@ -20643,7 +20701,7 @@ impl Ui {
         state.to_bring.clear();
         state.alike_ranks = None;
         state.glance_round += 1;
-        self.tally_wanted.set(true);
+        self.count_again();
         self.copies_wanted.set(true);
     }
 
@@ -21868,7 +21926,7 @@ impl Ui {
             });
         }
         // The home page tells how many are marked.
-        self.tally_wanted.set(true);
+        self.count_again();
         self.show_marks();
     }
 
@@ -22023,19 +22081,62 @@ impl Ui {
         trash.fill(entries);
     }
 
-    /// Asks which albums are only on other drives, `anew` or when the albums
-    /// of the active one changed.
+    /// What the drives hold may have changed: it is to be counted again.
+    fn count_again(&self) {
+        self.tally_wanted.set(true);
+        self.safety_wanted.set(true);
+    }
+
+    /// The drives the home page shows, to be counted.
+    fn drives_to_count(&self) -> Vec<tasks::ToCount> {
+        let state = self.state.borrow();
+        let open = state.library.as_ref().map(Library::root);
+        let recents = self.settings.recent_drives();
+        let elsewhere = self.settings.drives_elsewhere();
+        working_drives(&recents, &state.libraries, &state.other_drives)
+            .into_iter()
+            .map(|root| tasks::ToCount {
+                root: root.clone(),
+                active: open == Some(root.as_path()),
+                connected: Library::exists(root),
+                elsewhere: elsewhere.contains(root),
+            })
+            .collect()
+    }
+
+    /// Asks which albums are only on other drives and how safe all of them
+    /// are, `anew` or when the albums of the active one, the drives there or
+    /// what they hold changed.
     fn look_for_albums_away(&self, anew: bool) {
         let folders = self.albums().into_iter().map(|album| album.target);
-        let now = Some((self.library_root(), folders.collect()));
-        if anew || *self.away_asked.borrow() != now {
-            let root = self.library_root();
+        let root = self.library_root();
+        let connected = self.state.borrow().libraries.clone();
+        let now = Some((root.clone(), folders.collect(), connected));
+        if self.safety_wanted.replace(false) || anew || *self.away_asked.borrow() != now {
             // Those of another drive are not those of this one.
-            if self.away_asked.borrow().as_ref().map(|(of, _)| of) != Some(&root) {
+            if self.away_asked.borrow().as_ref().map(|(of, ..)| of) != Some(&root) {
                 self.away.take();
+                self.safeties.take();
             }
             self.away_asked.replace(now);
-            tasks::spawn_albums_away(self.sender.clone(), root);
+            let drives = self.drives_to_count();
+            let storages = self.settings.storages();
+            tasks::spawn_albums_away(self.sender.clone(), root, drives, storages);
+        }
+    }
+
+    /// Fills the page of an album that is only on other drives, if it is the
+    /// one shown.
+    fn fill_away_page(&self) {
+        let shown = self.state.borrow().history.current().clone();
+        if let Place::Away { copy, album } = shown {
+            let away = self.away.borrow();
+            let found = away
+                .iter()
+                .find(|one| albums_away::is_of(one, &copy, &album));
+            let storages = self.settings.storages();
+            self.away_page
+                .show(&album, found.map(Arc::as_ref), &storages);
         }
     }
 
@@ -23640,7 +23741,7 @@ impl Ui {
                 if let Some(mut storage) = self.settings.storage(id) {
                     storage.sends.say(Some(album), send);
                     self.backup_kept(self.settings.keep_storage(&storage));
-                    self.tally_wanted.set(true);
+                    self.count_again();
                 }
             }
         }
@@ -26219,7 +26320,7 @@ mod tests {
 
     #[test]
     fn the_albums_of_other_drives_go_among_the_others_and_are_not_counted() {
-        use rangee_core::album_memory::AlbumSeen;
+        use rangee_core::album_memory::{AlbumSeen, Holder};
         use rangee_core::tally::Seen;
         let away = |name: &str, folder: &str, photos: u64| {
             let day = chrono::NaiveDate::from_ymd_opt(2026, 7, 1).unwrap();
@@ -26233,7 +26334,16 @@ mod tests {
                     photos: (0..photos).map(|id| Seen { id, day }).collect(),
                     pictures: Vec::new(),
                 },
-                holders: Vec::new(),
+                holders: vec![Holder {
+                    copy: "b".to_string(),
+                    album: name.to_string(),
+                    connected: false,
+                    root: "/media/Photos".into(),
+                    kind: DiskKind::External,
+                    read_at: 0,
+                }],
+                online: Vec::new(),
+                safety: None,
             })
         };
         let albums = folders_of_every_shape();

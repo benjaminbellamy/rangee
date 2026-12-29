@@ -62,11 +62,11 @@ msgstr "Datums sorteren"
 msgid "Show the albums that are not on this drive"
 msgstr "De albums tonen die niet op deze schijf staan"
 
-msgid "This album is not on the drive you use now. It is on:"
-msgstr "Dit album staat niet op de schijf die u nu gebruikt. Het staat op:"
-
 msgid "last seen on {date}"
 msgstr "voor het laatst gezien op {date}"
+
+msgid "This album is not on the drive you use now. It is on:"
+msgstr "Dit album staat niet op de schijf die u nu gebruikt. Het staat op:"
 
 msgid "Default (back up)"
 msgstr "Standaard (wel back-uppen)"
@@ -260,6 +260,45 @@ msgstr "Deze woorden zoeken"
 msgid "Looks for photos that have each of these words, without AI"
 msgstr "Zoekt foto’s die elk van deze woorden hebben, zonder AI"
 
+msgid "rangée does not remember this album on another drive any more."
+msgstr "rangée kent dit album niet meer op een andere schijf."
+
+msgid "This album is not on the drive you use now."
+msgstr "Dit album staat niet op de schijf die u nu gebruikt."
+
+msgid "Drives that hold it"
+msgstr "Schijven waar het op staat"
+
+msgid "Online backups that hold it"
+msgstr "Online back-ups waar het in staat"
+
+msgid "Connected"
+msgstr "Verbonden"
+
+msgid "The photos you import after switching go to this drive."
+msgstr "De foto’s die u na het wisselen importeert, gaan naar deze schijf."
+
+msgid "Switch to this drive and open"
+msgstr "Naar deze schijf wisselen en openen"
+
+msgid "Make it the active working drive, where imports go, and open this album there"
+msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan, en dit album daar openen"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Connect to this network folder"
+msgstr "Verbinden met deze netwerkmap"
+
+msgid "Restore…"
+msgstr "Terugzetten…"
+
+msgid "Bring back photos from this storage to an empty folder"
+msgstr "Foto’s van deze opslag terughalen naar een lege map"
+
+msgid "All the photos of this album are there."
+msgstr "Alle foto’s van dit album staan daar."
+
 msgid "No album yet"
 msgstr "Nog geen album"
 
@@ -370,9 +409,6 @@ msgstr "De testsite"
 
 msgid "Try on the test site first, then choose Wikimedia Commons"
 msgstr "Probeer het eerst op de testsite en kies daarna Wikimedia Commons"
-
-msgid "Connect"
-msgstr "Verbinden"
 
 msgid "Open Wikimedia in the browser, where you say yes to rangée"
 msgstr "Wikimedia in de browser openen, waar u ja zegt tegen rangée"
@@ -791,15 +827,6 @@ msgstr "minder dan {} € per maand"
 msgid "about {} € a month"
 msgstr "ongeveer {} € per maand"
 
-msgid "no photo known yet"
-msgstr "nog geen foto bekend"
-
-msgid "all your photos"
-msgstr "al uw foto’s"
-
-msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
-msgstr "De 3-2-1-regel: drie kopieën, op twee soorten schijven, waarvan één op een andere plaats"
-
 msgid "3 copies"
 msgstr "3 kopieën"
 
@@ -817,6 +844,15 @@ msgstr "1 op een andere plaats"
 
 msgid "Each photo is on a drive kept somewhere else. Say which one under More, on its card."
 msgstr "Elke foto staat op een schijf die op een andere plaats wordt bewaard. Geef onder Meer op de kaart aan welke."
+
+msgid "no photo known yet"
+msgstr "nog geen foto bekend"
+
+msgid "all your photos"
+msgstr "al uw foto’s"
+
+msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
+msgstr "De 3-2-1-regel: drie kopieën, op twee soorten schijven, waarvan één op een andere plaats"
 
 msgid "See all the photos of the active working drive"
 msgstr "Alle foto’s van de actieve werkschijf bekijken"
@@ -1571,12 +1607,6 @@ msgstr "Dezelfde plaats als een andere: wijzig het endpoint en de naam"
 msgid "Send the backups to this storage"
 msgstr "De back-ups naar deze opslag sturen"
 
-msgid "Restore…"
-msgstr "Terugzetten…"
-
-msgid "Bring back photos from this storage to an empty folder"
-msgstr "Foto’s van deze opslag terughalen naar een lege map"
-
 msgid "Show the details of this storage below: its endpoint, keys, passphrase, albums and price"
 msgstr "De details van deze opslag hieronder tonen: endpoint, sleutels, wachtwoordzin, albums en prijs"
 
@@ -2146,6 +2176,18 @@ msgstr "Er de werkschijf van maken"
 
 msgid "Click or drag to go to a date"
 msgstr "Klik of sleep om naar een datum te gaan"
+
+msgid "3-2-1 rule"
+msgstr "3-2-1-regel"
+
+msgid "not known yet"
+msgstr "nog niet bekend"
+
+msgid "a copy is somewhere else"
+msgstr "een kopie is op een andere plaats"
+
+msgid "no copy somewhere else"
+msgstr "geen kopie op een andere plaats"
 
 msgid "Title from the album"
 msgstr "Titel van het album"
@@ -5060,9 +5102,6 @@ msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan"
 msgid "Work on it"
 msgstr "Erop werken"
 
-msgid "Connect to this network folder"
-msgstr "Verbinden met deze netwerkmap"
-
 msgid "Health reports…"
 msgstr "Gezondheidsrapporten…"
 
@@ -5080,9 +5119,6 @@ msgstr "Zet de schakelaar aan om er foto’s op te bewaren."
 
 msgid "Source drive"
 msgstr "Bronschijf"
-
-msgid "Connected"
-msgstr "Verbonden"
 
 msgid "Eject"
 msgstr "Uitwerpen"
@@ -5654,6 +5690,16 @@ msgid "{} photo is now in this folder, checked:"
 msgid_plural "{} photos are now in this folder, checked:"
 msgstr[0] "{} foto staat nu in deze map, gecontroleerd:"
 msgstr[1] "{} foto’s staan nu in deze map, gecontroleerd:"
+
+msgid "{} copy now"
+msgid_plural "{} copies now"
+msgstr[0] "{} kopie nu"
+msgstr[1] "{} kopieën nu"
+
+msgid "{} kind of disk now"
+msgid_plural "{} kinds of disk now"
+msgstr[0] "{} soort schijf nu"
+msgstr[1] "{} soorten schijven nu"
 
 msgid "“{name}” would change {} photo of {of}"
 msgid_plural "“{name}” would change {} photos of {of}"

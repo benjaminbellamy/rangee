@@ -85,6 +85,60 @@ pub fn drive(folder: &Path, of: &str) -> io::Result<Option<DriveSeen>> {
     })
 }
 
+/// How the file about a place starts, when it names the drives that were
+/// there: each a copy of a library, the last one first. Those kept by an
+/// earlier rangée hold what the drive held instead.
+const COPIES: &str = "copies\n";
+
+fn copies_at(folder: &Path, root: &Path) -> io::Result<Vec<String>> {
+    let of = root.display().to_string();
+    let copies = read(folder, &of, |content| {
+        let text = std::str::from_utf8(content).ok()?;
+        let copies = text.strip_prefix(COPIES).unwrap_or_default();
+        Some(copies.lines().map(str::to_string).collect())
+    })?;
+    Ok(copies.unwrap_or_default())
+}
+
+/// Keeps what the drive at `root`, which is this copy, holds. Several drives
+/// may come at one place, one after the other.
+pub fn keep_drive_at(folder: &Path, root: &Path, copy: &str, seen: &DriveSeen) -> io::Result<()> {
+    keep_drive(folder, copy, seen)?;
+    let mut copies = copies_at(folder, root)?;
+    copies.retain(|one| one != copy);
+    copies.insert(0, copy.to_string());
+    let text = format!("{COPIES}{}\n", copies.join("\n"));
+    keep(folder, &root.display().to_string(), text.as_bytes())
+}
+
+/// What each of the drives that were at `root` held, the last one first, with
+/// the copy it is unless an earlier rangée kept it.
+pub fn drives_at(folder: &Path, root: &Path) -> io::Result<Vec<(Option<String>, DriveSeen)>> {
+    let copies = copies_at(folder, root)?;
+    if copies.is_empty() {
+        let seen = drive(folder, &root.display().to_string())?;
+        return Ok(seen.into_iter().map(|seen| (None, seen)).collect());
+    }
+    let mut drives = Vec::new();
+    for copy in copies {
+        if let Some(seen) = drive(folder, &copy)? {
+            drives.push((Some(copy), seen));
+        }
+    }
+    Ok(drives)
+}
+
+/// Forgets the drives that were at `root`, but for those last seen at another
+/// place, which their `albums` tell.
+pub fn forget_drives_at(folder: &Path, albums_folder: &Path, root: &Path) -> io::Result<()> {
+    for copy in copies_at(folder, root)? {
+        if albums(albums_folder, &copy)?.is_none_or(|drive| drive.root == root) {
+            forget(folder, &copy)?;
+        }
+    }
+    forget(folder, &root.display().to_string())
+}
+
 /// Where what the copies of the drives held of each album is kept.
 pub fn copies_folder() -> PathBuf {
     glib::user_data_dir().join("rangee").join("copies")
@@ -297,6 +351,56 @@ mod tests {
     }
 
     #[test]
+    fn two_drives_that_come_at_one_place_are_two() {
+        use rangee_core::disk::{Disk, DiskKind};
+        use rangee_core::tally::{Room, Seen};
+        let dir = tempfile::tempdir().unwrap();
+        let (folder, texts) = (dir.path().join("drives"), dir.path().join("albums"));
+        let seen = |id: u64| DriveSeen {
+            disk: Disk {
+                id: format!("disk {id}"),
+                kind: DiskKind::External,
+            },
+            room: Room::default(),
+            photos: vec![Seen { id, day: 1 }],
+        };
+        let root = Path::new(DRIVE);
+        assert_eq!(drives_at(&folder, root).unwrap(), []);
+        // As an earlier rangée kept it.
+        keep_drive(&folder, DRIVE, &seen(9)).unwrap();
+        assert_eq!(drives_at(&folder, root).unwrap(), [(None, seen(9))]);
+
+        keep_drive_at(&folder, root, "a", &seen(1)).unwrap();
+        keep_drive_at(&folder, root, "b", &seen(2)).unwrap();
+        keep_drive_at(&folder, root, "a", &seen(3)).unwrap();
+
+        let named = |copy: &str, id| (Some(copy.to_string()), seen(id));
+        assert_eq!(
+            drives_at(&folder, root).unwrap(),
+            [named("a", 3), named("b", 2)]
+        );
+
+        // The second one is now at another place.
+        let other = Path::new("/media/other");
+        keep_drive_at(&folder, other, "b", &seen(2)).unwrap();
+        let moved = DriveAlbums {
+            library: "library".to_string(),
+            copy: "b".to_string(),
+            root: other.into(),
+            kind: DiskKind::External,
+            read_at: 1,
+            albums: vec![],
+        };
+        keep_albums(&texts, &moved).unwrap();
+
+        forget_drives_at(&folder, &texts, root).unwrap();
+
+        assert_eq!(drives_at(&folder, root).unwrap(), []);
+        assert_eq!(drive(&folder, "a").unwrap(), None);
+        assert_eq!(drives_at(&folder, other).unwrap(), [named("b", 2)]);
+    }
+
+    #[test]
     fn the_albums_of_a_drive_are_forgotten_with_it_and_not_those_of_another() {
         use rangee_core::album_memory::{AlbumSeen, Holder};
         use rangee_core::disk::DiskKind;
@@ -342,10 +446,14 @@ mod tests {
             album: album.clone(),
             holders: vec![Holder {
                 copy: copy.to_string(),
+                album: "Rome".to_string(),
+                connected: false,
                 root: DRIVE.into(),
                 kind: DiskKind::External,
                 read_at: 1,
             }],
+            online: vec![],
+            safety: None,
         };
         assert_eq!(album_pictures(&shown, &away("a")).unwrap(), []);
         assert_eq!(album_pictures(&shown, &away("c")).unwrap(), pictures());

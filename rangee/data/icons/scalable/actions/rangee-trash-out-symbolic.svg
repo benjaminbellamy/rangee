@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An arrow out of a bin without its lid: open the trash, to take photos back. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" d="M8 0l3.5 4H9v6H7V4H4.5z"/>
+  <path fill="#222222" d="M1 6h2l1 8h8l1-8h2l-1.2 9.1a1 1 0 0 1-1 .9H4.2a1 1 0 0 1-1-.9z"/>
+</svg>

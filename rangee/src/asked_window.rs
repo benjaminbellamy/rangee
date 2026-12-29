@@ -63,7 +63,7 @@ pub fn features() -> Vec<Feature> {
             || Message::Go(Place::Import),
         ),
         feature(
-            "user-trash-symbolic",
+            "rangee-trash-out-symbolic",
             tr("Trash"),
             "see, restore or empty the photos thrown away",
             || Message::ShowTrash(None),

@@ -8828,7 +8828,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     button_face::dress(
         &trash_button,
-        "user-trash-full-symbolic",
+        "rangee-trash-out-symbolic",
         &tr("Trash of this album…"),
     );
     doing.append(&trash_button);
@@ -21559,7 +21559,7 @@ impl Ui {
             menu.push((tr("Move all to trash"), |_| Message::TrashAllMarked));
             menu.push((tr("Unmark all"), |_| Message::UnmarkAllMarked));
             buttons.push((
-                "user-trash-symbolic",
+                "rangee-trash-in-symbolic",
                 tr(
                     "Move the marked photos of all the albums to the trash of their album, from where they can be restored",
                 ),
@@ -22870,8 +22870,11 @@ impl Ui {
             .count();
         self.trash_marked_button.set_visible(marked > 0);
         self.unmark_button.set_visible(marked > 0);
-        self.trash_marked_button
-            .set_label(&format!("{} ({marked})", tr("Move to trash")));
+        button_face::dress(
+            &self.trash_marked_button,
+            "rangee-trash-in-symbolic",
+            &format!("{} ({marked})", tr("Move to trash")),
+        );
         self.show_trash_button();
         let viewed = first_selected(&self.photo_selection)
             .and_then(|index| self.photos.item(index))

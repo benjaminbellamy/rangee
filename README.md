@@ -20,6 +20,10 @@ copy, and lets you sort, annotate, find and share them.
 
 ## 🎯 The goal
 
+- **All the features of the usual photo management websites.** Importing,
+  albums, search, faces, places, memories, sharing, backup: what you are used
+  to there, rangée aims to give you on your own computer. What comes next is
+  in the [roadmap](#️-roadmap).
 - **Local first.** Your photos live on a drive of yours. rangée needs no
   account, no subscription and no server to file, browse, sort and
   annotate them.
@@ -35,7 +39,8 @@ copy, and lets you sort, annotate, find and share them.
   an album behind a link are planned. Such a place holds copies to show,
   never your library: it is neither a working drive nor a backup.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on
-  this computer; no photo is sent to an AI service.
+  this computer. No photo is sent to an AI service, unless you let an AI
+  assistant of your own look at them.
 
 ## 🏠 Why it matters that all is local
 

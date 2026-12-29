@@ -42,7 +42,7 @@ use rangee_core::import::{
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
 use rangee_core::leave::main_and_copy;
-use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library};
+use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library, PhotoRow};
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
 use rangee_core::other_library::{
@@ -55,10 +55,12 @@ use rangee_core::quality::{Looking, erase, fill, fill_among};
 use rangee_core::queue::Job;
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
+use rangee_core::script;
 use rangee_core::sign_in::Said;
 use rangee_core::tally::{Drive, DriveSeen, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
+use rangee_core::xmp::Annotations;
 
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
@@ -3915,6 +3917,165 @@ pub struct MoveTo {
     pub label: String,
 }
 
+/// What the button "Undo" takes back.
+pub enum Undo {
+    Move(Moved),
+    Script {
+        root: PathBuf,
+        /// What the script is called.
+        name: String,
+        done: script::Done,
+    },
+}
+
+/// What a script would change.
+#[derive(Debug, Clone)]
+pub struct Proposal {
+    pub root: PathBuf,
+    /// What the script is called.
+    pub name: String,
+    /// How many photos it was run on.
+    pub of: usize,
+    pub changes: Vec<script::Agreed>,
+}
+
+/// Runs a script on photos, each with the relative path of its folder. It
+/// changes nothing: what it asks for is told.
+pub fn spawn_script(
+    sender: Sender<Message>,
+    task: u64,
+    cancel: Arc<AtomicBool>,
+    root: PathBuf,
+    file: PathBuf,
+    photos: Vec<PhotoRow>,
+    language: String,
+) {
+    thread::spawn(move || {
+        let of = photos.len();
+        let called = file.file_name().unwrap_or_default().to_string_lossy();
+        let mut told = Instant::now();
+        let mut progress = |done: usize| {
+            // A script does thousands of photos a second.
+            if told.elapsed() > Duration::from_millis(100) {
+                told = Instant::now();
+                post(
+                    &sender,
+                    Message::Progress {
+                        task,
+                        fraction: done as f64 / of as f64,
+                        text: format!("{done} / {of}"),
+                    },
+                );
+            }
+        };
+        let mut running = || -> Result<Option<(Proposal, Vec<String>)>, String> {
+            let text = std::fs::read_to_string(&file)
+                .map_err(|error| format!("{}: {error}", file.display()))?;
+            let read = read_for_script(&root, &photos, &language).map_err(|e| e.to_string())?;
+            let Some(ran) = script::run(&text, &called, &read, &cancel, &mut progress)? else {
+                return Ok(None);
+            };
+            let changes = photos.iter().zip(read).zip(ran.wishes);
+            let changes = changes
+                .filter(|(_, wish)| !wish.is_empty())
+                .map(|((photo, was), wish)| script::Agreed {
+                    folder: photo.album.clone(),
+                    stem: photo.stem.clone(),
+                    was,
+                    wish,
+                })
+                .collect();
+            let proposal = Proposal {
+                root: root.clone(),
+                name: script::Header::of(&text, &called).name,
+                of,
+                changes,
+            };
+            Ok(Some((proposal, ran.printed)))
+        };
+        // Not `finish`: the photos did not change.
+        let (summary, failed, proposal) = match running() {
+            Ok(None) => (tr("Stopped"), false, None),
+            Ok(Some((proposal, printed))) => {
+                for line in printed {
+                    post(&sender, Message::Log(line));
+                }
+                let summary = match proposal.changes.len() {
+                    0 => tr("The script changes nothing on these photos"),
+                    some => ngettext(
+                        "{} photo to change, if you agree",
+                        "{} photos to change, if you agree",
+                        some as u32,
+                    )
+                    .replace("{}", &some.to_string()),
+                };
+                (summary, false, Some(proposal))
+            }
+            Err(error) => (error, true, None),
+        };
+        post(&sender, Message::Log(summary.clone()));
+        post(
+            &sender,
+            Message::Finished {
+                task,
+                summary,
+                failed,
+            },
+        );
+        if let Some(proposal) = proposal.filter(|proposal| !proposal.changes.is_empty()) {
+            post(&sender, Message::ScriptRan(proposal));
+        }
+    });
+}
+
+/// What a script can read of these photos.
+fn read_for_script(
+    root: &Path,
+    photos: &[PhotoRow],
+    language: &str,
+) -> rangee_core::Result<Vec<script::Photo>> {
+    let library = Library::open_or_create(root)?;
+    let key = |album: &str, stem: &str| (album.to_string(), stem.to_lowercase());
+    let named = |list: Vec<(String, String, String)>| -> HashMap<(String, String), String> {
+        let list = list.into_iter();
+        list.map(|(album, stem, name)| (key(&album, &stem), name))
+            .collect()
+    };
+    let (cameras, lenses) = (
+        named(library.camera_of_photos()?),
+        named(library.lens_of_photos()?),
+    );
+    let mut said: HashMap<(String, String), Annotations> = library
+        .annotated()?
+        .into_iter()
+        .map(|(album, stem, said)| (key(&album, &stem), said))
+        .collect();
+    photos
+        .iter()
+        .map(|photo| {
+            let known = key(&photo.album, &photo.stem);
+            let place = library.place_of(&photo.album, &photo.stem, language)?;
+            let told = |name: String| Some(name).filter(|name| !name.is_empty());
+            Ok(script::Photo {
+                name: photo.stem.clone(),
+                album: folder_named(&photo.album)?.name().map(str::to_string),
+                taken_at: photo.taken_at.clone(),
+                filename: Path::new(&photo.viewable_file)
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
+                position: photo.position,
+                country: place.as_ref().and_then(|place| told(place.country.clone())),
+                city: place.and_then(|place| told(place.city)),
+                camera: cameras.get(&known).cloned(),
+                lens: lenses.get(&known).cloned(),
+                said: said.remove(&known).unwrap_or_default(),
+                marked: photo.marked,
+            })
+        })
+        .collect()
+}
+
 /// Photos that moved to an album, to put them back where they were.
 #[derive(Debug, Clone)]
 pub struct Moved {
@@ -4053,6 +4214,18 @@ pub enum TrashJob {
         change: rangee_core::albums::Change,
         /// The task that shows it, when the photos are many.
         shown: Option<AnnotateTask>,
+    },
+    /// Do what a script asked and the user agreed to.
+    Script {
+        task: u64,
+        cancel: Arc<AtomicBool>,
+        proposal: Proposal,
+    },
+    /// Take back what a script did.
+    TakeBack {
+        task: u64,
+        root: PathBuf,
+        done: script::Done,
     },
     /// Move these photos, by folder, to its trash.
     Trash {
@@ -4335,6 +4508,58 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             post(&sender, Message::LibraryChanged);
                         }
                     }
+                }
+                TrashJob::Script {
+                    task,
+                    cancel,
+                    proposal:
+                        Proposal {
+                            root,
+                            name,
+                            changes,
+                            ..
+                        },
+                } => {
+                    let mut on_photo = |done: usize, of: usize| {
+                        post(
+                            &sender,
+                            Message::Progress {
+                                task,
+                                fraction: done as f64 / of as f64,
+                                text: format!("{done} / {of}"),
+                            },
+                        );
+                    };
+                    let (done, result) = match Library::open_or_create(&root) {
+                        Ok(mut library) => {
+                            script::carry_out(&mut library, &changes, &cancel, &mut on_photo)
+                        }
+                        Err(error) => (script::Done::default(), Err(error)),
+                    };
+                    match result {
+                        Ok(()) => {
+                            let summary = crate::window::scripted_summary(done.photos, &done.kept);
+                            finish(&sender, task, summary, false)
+                        }
+                        Err(error) => finish(&sender, task, error.to_string(), true),
+                    }
+                    post(&sender, Message::KeywordsWritten);
+                    if done.can_be_taken_back() {
+                        post(&sender, Message::ScriptDone { root, name, done });
+                    }
+                }
+                TrashJob::TakeBack { task, root, done } => {
+                    let taken = Library::open_or_create(&root)
+                        .and_then(|mut library| script::take_back(&mut library, &done));
+                    match taken {
+                        Ok(kept) => {
+                            let back = done.photos.saturating_sub(kept.len());
+                            let summary = crate::window::taken_back_summary(back, &kept);
+                            finish(&sender, task, summary, false)
+                        }
+                        Err(error) => finish(&sender, task, error.to_string(), true),
+                    }
+                    post(&sender, Message::KeywordsWritten);
                 }
                 TrashJob::Trash {
                     task,

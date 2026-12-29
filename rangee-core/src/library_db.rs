@@ -3609,6 +3609,21 @@ impl Library {
             .collect())
     }
 
+    /// How the album of that name is written, whatever the case of `name`;
+    /// `None` when there is none.
+    pub fn album_named(&self, name: &str) -> Result<Option<String>> {
+        let name = name.to_lowercase();
+        Ok(self
+            .album_paths()?
+            .iter()
+            .filter_map(|path| {
+                AlbumTarget::from_relative_path(path)?
+                    .name()
+                    .map(str::to_string)
+            })
+            .find(|known| known.to_lowercase() == name))
+    }
+
     /// Keeps the list of the XMP files other software wrote in an album, as
     /// `(stem, name)`. Nothing is written when the list has not changed,
     /// which is the usual case and costs the drive nothing.

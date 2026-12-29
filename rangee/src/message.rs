@@ -344,8 +344,30 @@ pub enum Message {
     },
     /// Photos moved to an album, and can be put back.
     PhotosMoved(crate::tasks::Moved),
-    /// Puts back the photos moved last.
-    UndoMove,
+    /// Puts back the photos moved last, or takes back what a script did.
+    Undo,
+    /// Runs this script, told by its file, on the selected photos.
+    RunScript(String),
+    /// What a script would change, for the user to agree or not.
+    ScriptRan(crate::tasks::Proposal),
+    /// The user agreed.
+    ScriptAgreed(crate::tasks::Proposal),
+    /// It is done, and can be taken back.
+    ScriptDone {
+        root: PathBuf,
+        name: String,
+        done: rangee_core::script::Done,
+    },
+    /// A script is to be in the menu of the photos, or no longer.
+    ScriptSwitched {
+        file: String,
+        on: bool,
+    },
+    EditScript(String),
+    NewScript,
+    OpenScripts,
+    /// The scripts may have changed: the list and the menu are read again.
+    ReadScripts,
     /// Photos of the grid were dropped on a folder of the left panel: each
     /// is told by the path of its album and its name.
     PhotosDropped {

@@ -275,9 +275,9 @@ Rust packages, fetched by Cargo:
   `serde_json`, and `glib-build-tools` to build.
 - `rangee-core`: `age`, `base64`, `chrono`, `fast_image_resize`,
   `getrandom`, `gphoto2`, `hmac`, `jpeg-decoder`, `jpeg-encoder`,
-  `kamadak-exif`, `libc`, `libheif-rs`, `roxmltree`, `rusqlite`,
-  `serde_json`, `sha1`, `sha2`, `thiserror`, `tract-onnx`, `tract-tflite`,
-  `ureq`.
+  `kamadak-exif`, `libc`, `libheif-rs`, `mlua` (it brings Lua 5.4),
+  `roxmltree`, `rusqlite`, `serde_json`, `sha1`, `sha2`, `thiserror`,
+  `tract-onnx`, `tract-tflite`, `ureq`.
 - For the tests: `tempfile`.
 
 `Cargo.toml` and `Cargo.lock` give their versions. The three face models in

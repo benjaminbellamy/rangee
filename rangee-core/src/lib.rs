@@ -53,6 +53,7 @@ pub mod queue;
 pub mod reports;
 pub mod s3;
 pub mod scan;
+pub mod script;
 pub mod search;
 pub mod sign_in;
 pub mod speed;

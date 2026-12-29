@@ -214,6 +214,26 @@ pub struct Change {
 }
 
 impl Change {
+    /// What to change for `from` to be as `to`. The people are not among
+    /// what is changed that way.
+    pub fn between(from: &Annotations, to: &Annotations) -> Change {
+        let lacking = |all: &[String], of: &[String]| -> Vec<String> {
+            all.iter()
+                .filter(|word| !of.contains(word))
+                .cloned()
+                .collect()
+        };
+        Change {
+            stars: (from.stars != to.stars).then_some(to.stars),
+            label: (from.label != to.label).then_some(to.label),
+            title: (from.title != to.title).then(|| to.title.clone()),
+            caption: (from.caption != to.caption).then(|| to.caption.clone()),
+            add_keywords: lacking(&to.keywords, &from.keywords),
+            remove_keywords: lacking(&from.keywords, &to.keywords),
+            lens: (from.lens != to.lens).then(|| to.lens.clone()),
+        }
+    }
+
     /// What is said of a photo once changed. A keyword is one whatever its
     /// case: it is not added twice, and is removed however it was typed.
     pub fn applied_to(&self, said: &Annotations) -> Annotations {

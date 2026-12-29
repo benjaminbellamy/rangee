@@ -89,6 +89,7 @@ use crate::reset;
 use crate::restore_window::{self, RestoreWindow};
 use crate::resume::{self, Unfinished};
 use crate::ruler::Ruler;
+use crate::scripts;
 use crate::settings::{
     self, Ai, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
     ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished, in_english,
@@ -323,7 +324,7 @@ fn day_contents(photos: u32, films: u32, others: u32) -> String {
 }
 
 /// What a colour label is called.
-fn label_name(label: Label) -> String {
+pub fn label_name(label: Label) -> String {
     match label {
         Label::Red => tr("Red"),
         Label::Yellow => tr("Yellow"),
@@ -1709,6 +1710,30 @@ pub fn put_back_summary(back: usize, kept: &[String]) -> String {
     )
 }
 
+/// What is said once a script changed photos.
+pub fn scripted_summary(changed: usize, kept: &[String]) -> String {
+    with_those_left(
+        ngettext("{} photo changed", "{} photos changed", changed as u32)
+            .replace("{}", &changed.to_string()),
+        tr("Left where they were, a photo of that name being there already:"),
+        kept,
+    )
+}
+
+/// What is said once what a script did was taken back.
+pub fn taken_back_summary(back: usize, kept: &[String]) -> String {
+    with_those_left(
+        ngettext(
+            "{} photo is as it was before",
+            "{} photos are as they were before",
+            back as u32,
+        )
+        .replace("{}", &back.to_string()),
+        tr("Left where they were, a photo of that name being there already:"),
+        kept,
+    )
+}
+
 /// The photos that stayed where they were, a name being taken: told after
 /// what was done to the others.
 fn with_those_left(summary: String, why: String, kept: &[String]) -> String {
@@ -2986,8 +3011,8 @@ struct State {
     /// Which photos are shown of the page at `filtered`; another page
     /// shows all of its own.
     filter: Filter,
-    /// The photos moved to an album last.
-    moved: Option<tasks::Moved>,
+    /// What was done last and can be taken back.
+    undo: Option<tasks::Undo>,
     filtered: Option<Place>,
     /// The photos shown since the filter was chosen: one that is rated or
     /// labelled stays there, even when it no longer matches.
@@ -3209,6 +3234,10 @@ pub struct Ui {
     commons_drafts: RefCell<HashMap<(String, String), rangee_core::commons::Page>>,
     connecting: RefCell<Arc<AtomicBool>>,
     settings_tabs: gtk::Stack,
+    script_panel: scripts::Panel,
+    /// Those of the menu of the photos.
+    script_menu: gio::Menu,
+    scripts: RefCell<Vec<scripts::Script>>,
     immich_window: RefCell<std::rc::Weak<ImmichWindow>>,
     post_window: RefCell<Option<Rc<pixelfed::PostWindow>>>,
     to_post: RefCell<Option<ToPost>>,
@@ -3293,6 +3322,8 @@ pub struct Ui {
     page: RefCell<Page>,
     /// Beside what is said at the bottom, while photos can be put back.
     undo_button: gtk::Button,
+    /// Whether it stays when the words beside it change.
+    undo_stays: Rc<Cell<bool>>,
     /// How many photos are selected, when several are.
     selected_count: gtk::Label,
     /// The buttons above the photos that need some selected, and the one
@@ -7730,6 +7761,19 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     doing.append_submenu(Some(&tr("Share")), &share_menu());
     doing.append_submenu(Some(&tr("Copy")), &copy_menu());
     doing.append(Some(&tr("Move to an album…")), Some("photo.move"));
+    let script_menu = gio::Menu::new();
+    doing.append_submenu(Some(&tr("Scripts")), &script_menu);
+    let run_script = gio::SimpleAction::new("script", Some(glib::VariantTy::STRING));
+    let to = sender.clone();
+    run_script.connect_activate(move |_, file| {
+        let file = file.and_then(|file| file.get::<String>());
+        post(&to, Message::RunScript(file.expect("the menu gives it")));
+    });
+    photo_actions.add_action(&run_script);
+    let set_scripts = gio::SimpleAction::new("set-scripts", None);
+    let to = sender.clone();
+    set_scripts.connect_activate(move |_, _| post(&to, Message::ShowSettings(scripts::TAB)));
+    photo_actions.add_action(&set_scripts);
     photo_menu_model.append_section(None, &doing);
     let throwing = gio::Menu::new();
     throwing.append_item(&with_key(
@@ -9702,14 +9746,41 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     )));
     guide.set_halign(gtk::Align::Start);
     setting_span(&table, &guide);
-    // What is planned has its place already, for the whole to be seen.
-    let table = tab("scripts", tr("Scripts"));
-    table.heading(&tr("Automation"));
-    setting_line(
+    let table = tab(scripts::TAB, tr("Scripts"));
+    table.heading(&tr("Scripts in Lua"));
+    setting_span(
         &table,
-        &left_label(&tr("Scripts in Lua"), None),
-        &later_button(&tr("Add")),
+        &setting_note(&tr(
+            "A script is a small text file that does the same work on many photos: hearts, labels, titles, captions, keywords, albums, marks for the trash. Switch one on, select photos, then right-click them and choose Scripts. rangée first shows what would change, and you agree or not. A script never deletes a photo.",
+        )),
     );
+    let script_panel = scripts::Panel::new(&sender);
+    setting_span(&table, &script_panel.list);
+    let script_buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    for (icon, name, about, message) in [
+        (
+            "list-add-symbolic",
+            tr("New script"),
+            tr(
+                "Make a script and open it in your text editor: it says all that can be written in it",
+            ),
+            (|| Message::NewScript) as fn() -> Message,
+        ),
+        (
+            "folder-open-symbolic",
+            tr("Open the folder"),
+            tr("Open the folder of the scripts, to add or delete some"),
+            || Message::OpenScripts,
+        ),
+    ] {
+        let button = gtk::Button::new();
+        button_face::dress(&button, icon, &name);
+        button.set_tooltip_text(Some(&about));
+        let to = sender.clone();
+        button.connect_clicked(move |_| post(&to, message()));
+        script_buttons.append(&button);
+    }
+    setting_span(&table, &script_buttons);
     let table = tab(AI_TAB, tr("AI"));
     table.heading(&tr("What AI may do"));
     for explained in [
@@ -10089,14 +10160,20 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &sender,
         "edit-undo-symbolic",
         &tr("Undo"),
-        &tr("Put the photos back where they were"),
-        || Message::UndoMove,
+        &tr("Put the photos back as they were"),
+        || Message::Undo,
     );
     undo_button.set_visible(false);
     strip.append(&undo_button);
-    // What can be undone is what the words beside the button tell.
-    let undo = undo_button.clone();
-    status.connect_label_notify(move |_| undo.set_visible(false));
+    // What can be undone is what the words beside the button tell, unless
+    // the button itself tells it.
+    let undo_stays = Rc::new(Cell::new(false));
+    let (undo, stays) = (undo_button.clone(), undo_stays.clone());
+    status.connect_label_notify(move |_| {
+        if !stays.get() {
+            undo.set_visible(false);
+        }
+    });
     let between = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     between.set_hexpand(true);
     strip.append(&between);
@@ -10299,9 +10376,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let quitting = Rc::new(Cell::new(false));
     let used = Rc::new(Cell::new(false));
     let once = used.clone();
+    let to = sender.clone();
     window.connect_is_active_notify(move |window| {
         if window.is_active() {
             once.set(true);
+            // The user may come back from writing one.
+            post(&to, Message::ReadScripts);
         }
     });
     let (decided, asked) = (quitting.clone(), sender.clone());
@@ -10417,6 +10497,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         connecting: RefCell::default(),
         writing: RefCell::default(),
         settings_tabs: tabs,
+        script_panel,
+        script_menu,
+        scripts: RefCell::default(),
         immich_window: RefCell::default(),
         post_window: RefCell::default(),
         to_post: RefCell::default(),
@@ -10461,6 +10544,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         filter_panel,
         page: RefCell::default(),
         undo_button,
+        undo_stays,
         selected_count,
         on_selection,
         compare_button,
@@ -10543,7 +10627,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             to_process: Vec::new(),
             publishing: false,
             filter: Filter::default(),
-            moved: None,
+            undo: None,
             filtered: None,
             let_through: HashSet::new(),
             naming_gave_up: false,
@@ -13311,21 +13395,71 @@ impl Ui {
             Message::PhotosDropped { onto, photos } => {
                 self.move_photos(onto.name().map(str::to_string), onto.label(), photos)
             }
-            Message::PhotosMoved(moved) => {
-                self.undo_button.set_visible(true);
-                self.state.borrow_mut().moved = Some(moved);
+            Message::PhotosMoved(moved) => self.can_undo(tasks::Undo::Move(moved)),
+            Message::ScriptDone { root, name, done } => {
+                self.can_undo(tasks::Undo::Script { root, name, done });
             }
-            Message::UndoMove => {
+            Message::Undo => {
                 if self.busy_with_a_task() {
                     return;
                 }
-                let Some(moved) = self.state.borrow_mut().moved.take() else {
+                let Some(undo) = self.state.borrow_mut().undo.take() else {
                     return;
                 };
                 self.undo_button.set_visible(false);
-                let (task, _) = self.add_task(&tr("Put the photos back"), None, false);
-                tasks::spawn_move_back(self.sender.clone(), task, moved);
+                match undo {
+                    tasks::Undo::Move(moved) => {
+                        let (task, _) = self.add_task(&tr("Put the photos back"), None, false);
+                        tasks::spawn_move_back(self.sender.clone(), task, moved);
+                    }
+                    tasks::Undo::Script { root, done, .. } => {
+                        let title = tr("Take back what the script did");
+                        let (task, _) = self.add_task(&title, None, false);
+                        self.ask_trash(tasks::TrashJob::TakeBack { task, root, done });
+                    }
+                }
             }
+            Message::RunScript(file) => self.run_script(&file),
+            Message::ScriptRan(proposal) => {
+                let (to, agreed) = (self.sender.clone(), proposal.clone());
+                scripts::ask(
+                    &self.window,
+                    &proposal.name,
+                    proposal.of,
+                    &proposal.changes,
+                    move || post(&to, Message::ScriptAgreed(agreed.clone())),
+                );
+            }
+            Message::ScriptAgreed(proposal) => {
+                // Another drive may have been opened, or a task started,
+                // while the list was read.
+                if self.library_root().as_ref() != Some(&proposal.root) || self.busy_with_a_task() {
+                    return;
+                }
+                let title = format!("{} — {}", tr("Script"), proposal.name);
+                let (task, cancel) = self.add_task(&title, None, false);
+                self.ask_trash(tasks::TrashJob::Script {
+                    task,
+                    cancel,
+                    proposal,
+                });
+            }
+            Message::ScriptSwitched { file, on } => {
+                if let Err(error) = self.settings.switch_script(&file, on) {
+                    self.say(&error.to_string());
+                }
+                self.fill_script_menu();
+            }
+            Message::EditScript(file) => self.open_script(&scripts::folder().join(file)),
+            Message::NewScript => match scripts::make(&scripts::folder()) {
+                Ok(path) => {
+                    self.read_scripts();
+                    self.open_script(&path);
+                }
+                Err(error) => self.say(&error),
+            },
+            Message::OpenScripts => self.open_script(&scripts::folder()),
+            Message::ReadScripts => self.read_scripts(),
             Message::FilesDroppedHere(files) => {
                 let here = self.state.borrow().history.current().clone();
                 match here {
@@ -17229,6 +17363,7 @@ impl Ui {
             photos.len(),
             ngettext("photo", "photos", photos.len() as u32)
         );
+        self.forget_undo();
         let (task, _) = self.add_task(&title, None, false);
         tasks::spawn_move_photos(
             self.sender.clone(),
@@ -17238,6 +17373,95 @@ impl Ui {
             by_folder(photos),
             tasks::MoveTo { album, label },
         );
+    }
+
+    fn can_undo(&self, undo: tasks::Undo) {
+        // Other tasks follow a script and change the words of the bar: the
+        // button names the script itself.
+        let words = match &undo {
+            tasks::Undo::Move(_) => tr("Undo"),
+            tasks::Undo::Script { name, .. } => tr("Undo “{}”").replace("{}", name),
+        };
+        button_face::dress_in_full(&self.undo_button, "edit-undo-symbolic", &words);
+        self.undo_stays
+            .set(matches!(undo, tasks::Undo::Script { .. }));
+        self.undo_button.set_visible(true);
+        self.state.borrow_mut().undo = Some(undo);
+    }
+
+    /// Taking back what was done before would undo what the user did since.
+    fn forget_undo(&self) {
+        self.undo_button.set_visible(false);
+        self.state.borrow_mut().undo = None;
+    }
+
+    /// Runs a script on the selected photos, which it does not change yet.
+    fn run_script(&self, file: &str) {
+        let photos: Vec<PhotoRow> = selected_rows(&self.photo_selection)
+            .iter()
+            .map(|row| row.borrow::<ListedPhoto>().photo.clone())
+            .collect();
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        if photos.is_empty() {
+            self.say(&tr("Select a photo first"));
+            return;
+        }
+        if self.busy_with_a_task() {
+            return;
+        }
+        let known = self.scripts.borrow();
+        let name = known.iter().find(|script| script.file == file);
+        let name = name.map_or(file, |script| &script.header.name);
+        let title = format!("{} — {name}", tr("Script"));
+        let (task, cancel) = self.add_task(&title, None, false);
+        tasks::spawn_script(
+            self.sender.clone(),
+            task,
+            cancel,
+            root,
+            scripts::folder().join(file),
+            photos,
+            self.place_language(),
+        );
+    }
+
+    /// Reads the folder of the scripts again, for the settings and the menu.
+    fn read_scripts(&self) {
+        match scripts::list(&scripts::folder()) {
+            Ok(found) => {
+                if *self.scripts.borrow() != found {
+                    self.script_panel.fill(&found, &self.settings.scripts_on());
+                    self.scripts.replace(found);
+                }
+            }
+            Err(error) => self.say(&error),
+        }
+        self.fill_script_menu();
+    }
+
+    fn fill_script_menu(&self) {
+        scripts::fill_menu(
+            &self.script_menu,
+            &self.scripts.borrow(),
+            &self.settings.scripts_on(),
+        );
+    }
+
+    /// Opens a script, or their folder, in the program the user has for it.
+    fn open_script(&self, path: &Path) {
+        let launcher = gtk::FileLauncher::new(Some(&gio::File::for_path(path)));
+        launcher.set_writable(true);
+        let (to, shown) = (self.sender.clone(), path.display().to_string());
+        launcher.launch(Some(&self.window), gio::Cancellable::NONE, move |result| {
+            // Not a failure when the user closed the choice of a program.
+            if let Err(error) = result
+                && !error.matches(gtk::DialogError::Dismissed)
+            {
+                post(&to, Message::Notice(format!("{shown}: {error}")));
+            }
+        });
     }
 
     /// Asks whether an album is really to be deleted, saying what it holds.
@@ -21282,6 +21506,18 @@ impl Ui {
 
     /// Asks the trash worker for something.
     fn ask_trash(&self, job: tasks::TrashJob) {
+        use tasks::TrashJob::{Annotate, Empty, Mark, Restore, Trash, Unmark};
+        if matches!(
+            job,
+            Annotate { .. }
+                | Empty { .. }
+                | Mark { .. }
+                | Restore { .. }
+                | Trash { .. }
+                | Unmark { .. }
+        ) {
+            self.forget_undo();
+        }
         // It only stops answering if it crashed.
         if self.trash_jobs.send(job).is_err() {
             self.say(&tr(

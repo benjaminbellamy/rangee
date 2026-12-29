@@ -47,6 +47,7 @@ const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
 const GROUP_ALIKE: &str = "group-alike";
 const ALBUM_ORDER: &str = "album-order";
+const SCRIPTS_ON: &str = "scripts-on";
 const DATES_LATEST_FIRST: &str = "dates-latest-first";
 const SHOWN_KINDS: &str = "shown-kinds";
 const SHOWN_QUALITY: &str = "shown-quality";
@@ -848,6 +849,24 @@ impl Settings {
 
     pub fn set_group_alike(&self, group: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, GROUP_ALIKE, group);
+        self.save()
+    }
+
+    /// The files of the scripts shown in the menu of the photos.
+    pub fn scripts_on(&self) -> Vec<String> {
+        // Absent until the user chooses: none, not even the examples.
+        let written = self.file.string(GROUP, SCRIPTS_ON).ok();
+        let written = written.as_deref().unwrap_or_default();
+        written.lines().map(str::to_string).collect()
+    }
+
+    pub fn switch_script(&self, file: &str, on: bool) -> Result<(), glib::Error> {
+        let mut files = self.scripts_on();
+        files.retain(|known| known != file);
+        if on {
+            files.push(file.to_string());
+        }
+        self.file.set_string(GROUP, SCRIPTS_ON, &files.join("\n"));
         self.save()
     }
 

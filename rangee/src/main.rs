@@ -50,6 +50,7 @@ mod reset;
 mod restore_window;
 mod resume;
 mod ruler;
+mod scripts;
 mod settings;
 mod slideshow;
 mod tasks;

@@ -2129,6 +2129,66 @@ msgstr "Convertirla en la unidad de trabajo"
 msgid "Click or drag to go to a date"
 msgstr "Haz clic o arrastra para ir a una fecha"
 
+msgid "Title from the album"
+msgstr "Título a partir del álbum"
+
+msgid "Gives the name of their album to the photos without a title"
+msgstr "Da el nombre de su álbum a las fotos sin título"
+
+msgid "Green label for the best"
+msgstr "Etiqueta verde para las mejores"
+
+msgid "Gives the green label to the photos you gave five hearts"
+msgstr "Da la etiqueta verde a las fotos con tus cinco corazones"
+
+msgid "Best photos apart"
+msgstr "Mejores fotos aparte"
+
+msgid "Moves the photos you gave five hearts to the album “Best photos”"
+msgstr "Mueve las fotos con tus cinco corazones al álbum «Best photos»"
+
+msgid "New script"
+msgstr "Nuevo script"
+
+msgid "Say here what it does"
+msgstr "Di aquí lo que hace"
+
+msgid "Choose the scripts…"
+msgstr "Elegir los scripts…"
+
+msgid "There is no script yet"
+msgstr "Aún no hay ningún script"
+
+msgid "Open this script in your text editor"
+msgstr "Abrir este script en tu editor de texto"
+
+msgid "Show this script in the right-click menu of the photos"
+msgstr "Mostrar este script en el menú del clic derecho de las fotos"
+
+msgid "Hearts"
+msgstr "Corazones"
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Keywords added"
+msgstr "Palabras clave añadidas"
+
+msgid "Keywords removed"
+msgstr "Palabras clave quitadas"
+
+msgid "Moved to the album “{}”"
+msgstr "Movida al álbum «{}»"
+
+msgid "No longer marked for the trash"
+msgstr "Ya no está marcada para la papelera"
+
+msgid "Nothing is written yet. You can undo it afterwards."
+msgstr "Aún no se ha escrito nada. Podrás deshacerlo después."
+
+msgid "Change the photos"
+msgstr "Cambiar las fotos"
+
 msgid "Moving photos"
 msgstr "Fotos en movimiento"
 
@@ -2554,6 +2614,9 @@ msgstr "la copia que ya está en la unidad está dañada"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "el origen es de solo lectura (en una tarjeta, comprueba la pestaña de bloqueo)"
+
+msgid "The script changes nothing on these photos"
+msgstr "El script no cambia nada en estas fotos"
 
 msgid "photos"
 msgstr "fotos"
@@ -3305,6 +3368,9 @@ msgstr "Comparar"
 msgid "Move to an album…"
 msgstr "Mover a un álbum…"
 
+msgid "Scripts"
+msgstr "Scripts"
+
 msgid "Mark for the trash, or unmark"
 msgstr "Marcar para la papelera, o desmarcar"
 
@@ -3965,17 +4031,20 @@ msgstr "Abrir la guía de OVH"
 msgid "Read these steps in the documentation of OVH, in your browser"
 msgstr "Leer estos pasos en la documentación de OVH, en tu navegador"
 
-msgid "Scripts"
-msgstr "Scripts"
-
-msgid "Automation"
-msgstr "Automatización"
-
 msgid "Scripts in Lua"
 msgstr "Scripts en Lua"
 
-msgid "Add"
-msgstr "Añadir"
+msgid "A script is a small text file that does the same work on many photos: hearts, labels, titles, captions, keywords, albums, marks for the trash. Switch one on, select photos, then right-click them and choose Scripts. rangée first shows what would change, and you agree or not. A script never deletes a photo."
+msgstr "Un script es un pequeño archivo de texto que hace el mismo trabajo en muchas fotos: corazones, etiquetas, títulos, pies de foto, palabras clave, álbumes, marcas para la papelera. Activa uno, selecciona fotos, haz clic derecho en ellas y elige Scripts. rangée muestra primero lo que cambiaría, y tú aceptas o no. Un script nunca elimina una foto."
+
+msgid "Make a script and open it in your text editor: it says all that can be written in it"
+msgstr "Crear un script y abrirlo en tu editor de texto: dice todo lo que se puede escribir en él"
+
+msgid "Open the folder"
+msgstr "Abrir la carpeta"
+
+msgid "Open the folder of the scripts, to add or delete some"
+msgstr "Abrir la carpeta de los scripts, para añadir o eliminar alguno"
 
 msgid "What AI may do"
 msgstr "Qué puede hacer la IA"
@@ -4091,6 +4160,9 @@ msgstr "Dejar que el LLM lea las frases"
 msgid "Type a sentence of four words or more, or a question that ends with a question mark. The LLM turns “photos of Amélie in Paris in 2024” into a search you can correct. It answers “how do I create a backup?” from the documentation, with a button that opens the right page. The model for posts does it."
 msgstr "Escribe una frase de cuatro palabras o más, o una pregunta que termine con un signo de interrogación. El LLM convierte «fotos de Amélie en París en 2024» en una búsqueda que puedes corregir. Responde a «¿cómo creo una copia de seguridad?» a partir de la documentación, con un botón que abre la página adecuada. Lo hace el modelo de las publicaciones."
 
+msgid "Automation"
+msgstr "Automatización"
+
 msgid "Let an AI assistant drive rangée (MCP)"
 msgstr "Dejar que un asistente de IA maneje rangée (MCP)"
 
@@ -4121,8 +4193,8 @@ msgstr "Mostrar u ocultar lo que rangée ha ido anotando mientras trabajaba"
 msgid "Undo"
 msgstr "Deshacer"
 
-msgid "Put the photos back where they were"
-msgstr "Devolver las fotos adonde estaban"
+msgid "Put the photos back as they were"
+msgstr "Dejar las fotos como estaban"
 
 msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
 msgstr "Una vez importadas, las fotos reciben estrellas según su nitidez y su exposición, y las que se parecen se agrupan. Describir las fotos lo necesita: la casilla sigue marcada mientras «Describir las fotos» lo esté."
@@ -4456,6 +4528,12 @@ msgstr "las carpetas por día"
 
 msgid "Put the photos back"
 msgstr "Devolver las fotos a su sitio"
+
+msgid "Take back what the script did"
+msgstr "Deshacer lo que hizo el script"
+
+msgid "Script"
+msgstr "Script"
 
 msgid "Files can be dropped on an album only: open one, or drop them on an album of the left panel."
 msgstr "Los archivos solo se pueden soltar sobre un álbum: abre uno, o suéltalos sobre un álbum del panel izquierdo."
@@ -4802,6 +4880,9 @@ msgstr "Abre primero una unidad de trabajo: los informes de una tarjeta de memor
 msgid "Type the name, then press Enter"
 msgstr "Escribe el nombre y luego pulsa Intro"
 
+msgid "Undo “{}”"
+msgstr "Deshacer «{}»"
+
 msgid "Delete the album"
 msgstr "Eliminar el álbum"
 
@@ -5098,6 +5179,9 @@ msgstr "Distancia focal en mm, si la sabes"
 
 msgid "Helps rangée tell which photos were taken with this lens"
 msgstr "Ayuda a rangée a reconocer las fotos tomadas con este objetivo"
+
+msgid "Add"
+msgstr "Añadir"
 
 msgid "1 selected"
 msgstr "1 seleccionada"
@@ -5538,6 +5622,16 @@ msgid_plural "{} photos are now in this folder, checked:"
 msgstr[0] "{} foto está ahora en esta carpeta, comprobada:"
 msgstr[1] "{} fotos están ahora en esta carpeta, comprobadas:"
 
+msgid "“{name}” would change {} photo of {of}"
+msgid_plural "“{name}” would change {} photos of {of}"
+msgstr[0] "«{name}» cambiaría {} foto de {of}"
+msgstr[1] "«{name}» cambiaría {} fotos de {of}"
+
+msgid "And {} more photo"
+msgid_plural "And {} more photos"
+msgstr[0] "Y {} foto más"
+msgstr[1] "Y {} fotos más"
+
 msgid "{} new photo brought and verified"
 msgid_plural "{} new photos brought and verified"
 msgstr[0] "{} foto nueva traída y verificada"
@@ -5552,6 +5646,11 @@ msgid "place named"
 msgid_plural "places named"
 msgstr[0] "lugar nombrado"
 msgstr[1] "lugares nombrados"
+
+msgid "{} photo to change, if you agree"
+msgid_plural "{} photos to change, if you agree"
+msgstr[0] "{} foto por cambiar, si aceptas"
+msgstr[1] "{} fotos por cambiar, si aceptas"
 
 msgid "photo in the trash"
 msgid_plural "photos in the trash"
@@ -5587,6 +5686,16 @@ msgid "{} photo put back"
 msgid_plural "{} photos put back"
 msgstr[0] "{} foto devuelta a su sitio"
 msgstr[1] "{} fotos devueltas a su sitio"
+
+msgid "{} photo changed"
+msgid_plural "{} photos changed"
+msgstr[0] "{} foto cambiada"
+msgstr[1] "{} fotos cambiadas"
+
+msgid "{} photo is as it was before"
+msgid_plural "{} photos are as they were before"
+msgstr[0] "{} foto está como antes"
+msgstr[1] "{} fotos están como antes"
 
 msgid "photo moved to the trash of its album"
 msgid_plural "photos moved to the trash of their album"

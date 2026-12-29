@@ -501,6 +501,29 @@ fn tells_key(kind: Kind) -> String {
     format!("tell-{}", kind.name())
 }
 
+/// What an AI assistant of the user may do with their photos.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Assistant {
+    /// Look at all. The rest only counts with it.
+    Look,
+    SeePeople,
+    SeePlaces,
+    SeeText,
+    SeePictures,
+}
+
+impl Assistant {
+    fn key(self) -> &'static str {
+        match self {
+            Assistant::Look => "assistant-looks",
+            Assistant::SeePeople => "assistant-sees-people",
+            Assistant::SeePlaces => "assistant-sees-places",
+            Assistant::SeeText => "assistant-sees-text",
+            Assistant::SeePictures => "assistant-sees-pictures",
+        }
+    }
+}
+
 /// What is said of the scripts of the user, each a list of their files.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Scripts {
@@ -1571,6 +1594,16 @@ impl Settings {
 
     pub fn set_memories_written(&self, written: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, MEMORIES_WRITTEN, written);
+        self.save()
+    }
+
+    /// Whether an assistant may do this: nothing until the user says so.
+    pub fn assistant_may(&self, what: Assistant) -> bool {
+        self.file.boolean(GROUP, what.key()).unwrap_or(false)
+    }
+
+    pub fn let_assistant(&self, what: Assistant, may: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, what.key(), may);
         self.save()
     }
 

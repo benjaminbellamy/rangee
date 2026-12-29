@@ -10,7 +10,7 @@ use std::time::UNIX_EPOCH;
 use chrono::{Datelike, NaiveDate, NaiveDateTime, TimeDelta};
 use rusqlite::functions::FunctionFlags;
 use rusqlite::types::Value;
-use rusqlite::{Connection, OptionalExtension, ToSql, params, params_from_iter};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, ToSql, params, params_from_iter};
 
 use crate::albums::PHOTOS_PER_WRITE;
 use crate::alike::{SAME_SERIES, Sketch, likeness, look_alike};
@@ -38,12 +38,6 @@ use crate::xmp::{Annotations, Label, SaidLens, sidecar_name};
 use crate::{Error, Result, written};
 
 const DB_NAME: &str = "library.db";
-
-/// Whether `root` is a drive rangée filed photos on. Opening one that is not
-/// would make it one.
-pub fn is_library(root: &Path) -> bool {
-    root.join(RANGEE_DIR).join(DB_NAME).is_file()
-}
 
 // Version 2 holds the same tables as version 1; what changed is how albums are
 // laid out on the drive.
@@ -886,6 +880,37 @@ impl Library {
                 });
             }
         }
+        Library::over(conn, root, db_path, Identity::of(root)?)
+    }
+
+    /// Opens the library of a drive to look only: nothing can be written
+    /// through it, and nothing is brought up to date.
+    pub fn open_to_look(root: &Path) -> Result<Library> {
+        let db_path = root.join(RANGEE_DIR).join(DB_NAME);
+        let conn = Connection::open_with_flags(&db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .map_err(Error::db(&db_path))?;
+        let found: i64 = conn
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
+            .map_err(Error::db(&db_path))?;
+        let identity = Identity::read(root)?;
+        match identity {
+            Some(identity) if found == SCHEMA_VERSION => {
+                Library::over(conn, root, db_path, identity)
+            }
+            _ => Err(Error::SchemaVersion {
+                path: db_path,
+                found,
+                expected: SCHEMA_VERSION,
+            }),
+        }
+    }
+
+    fn over(
+        conn: Connection,
+        root: &Path,
+        db_path: PathBuf,
+        identity: Identity,
+    ) -> Result<Library> {
         conn.create_scalar_function(
             "says",
             2,
@@ -900,7 +925,7 @@ impl Library {
             conn,
             root: root.to_path_buf(),
             db_path,
-            identity: Identity::of(root)?,
+            identity,
             brought_home: OnceCell::new(),
         })
     }
@@ -1596,6 +1621,18 @@ impl Library {
     /// keyword of the photo, or part of its title or caption, whatever the
     /// case of its ASCII letters, or what is written on it.
     pub fn photos_matching(&self, search: &Search) -> Result<Vec<PhotoRow>> {
+        self.photos_matching_within(search, true, true)
+    }
+
+    /// The same, a plain word being looked for among the names of `people`
+    /// and in the `text` written on photos only if asked: finding a photo by
+    /// them tells them.
+    pub fn photos_matching_within(
+        &self,
+        search: &Search,
+        people: bool,
+        text: bool,
+    ) -> Result<Vec<PhotoRow>> {
         // What is said of the photo of a file; a photo nothing is said of
         // has no row, which is no star and no label.
         let said = |column: &str, nothing: &str| {
@@ -1744,13 +1781,13 @@ impl Library {
                         "(EXISTS (SELECT 1 FROM keywords k
                                   WHERE k.album_id = f.album_id AND lower(k.stem) = lower(f.stem)
                                     AND lower(k.word) IN (lower(?{at}){others}))
-                          OR EXISTS (SELECT 1 FROM faces p
+                          OR ({people} AND EXISTS (SELECT 1 FROM faces p
                                      WHERE p.album_id = f.album_id AND lower(p.stem) = lower(f.stem)
                                        AND NOT p.ignored
-                                       AND instr(lower(p.person), lower(?{at})) > 0)
+                                       AND instr(lower(p.person), lower(?{at})) > 0))
                           OR instr(lower({}), lower(?{at})) > 0
                           OR instr(lower({}), lower(?{at})) > 0
-                          OR {})",
+                          OR ({text} AND {}))",
                         said("title", "''"),
                         said("caption", "''"),
                         written(at)

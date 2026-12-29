@@ -98,9 +98,9 @@ use crate::ruler::Ruler;
 use crate::safety;
 use crate::scripts;
 use crate::settings::{
-    self, Ai, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
-    ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished, in_english,
-    language_code,
+    self, Ai, Assistant, COPY_SIZES, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith,
+    Settings, ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished,
+    in_english, language_code,
 };
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
@@ -4171,6 +4171,100 @@ impl NeedsAi {
         if let Some(why) = &self.why {
             tell_why_off(why, ai, can);
         }
+    }
+}
+
+/// The settings of what an AI assistant may see. Gives its main switch.
+fn assistant_settings(
+    sender: &Sender<Message>,
+    table: &SettingRows,
+    settings: &Settings,
+) -> NeedsAi {
+    let switch = |what: Assistant, about: &str| {
+        let switch = gtk::Switch::new();
+        switch.set_tooltip_text(Some(about));
+        switch.set_valign(gtk::Align::Center);
+        switch.set_active(settings.assistant_may(what));
+        let to = sender.clone();
+        switch.connect_active_notify(move |switch| {
+            if switch.get_sensitive() {
+                post(&to, Message::AssistantMay(what, switch.is_active()));
+            }
+        });
+        switch
+    };
+    setting_span(
+        table,
+        &setting_note(&tr(
+            "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look, but not change anything.",
+        )),
+    );
+    let warning = setting_note(&tr(
+        "Be careful: rangée keeps everything on this computer, but your assistant may not. If it is an online one, all it sees leaves this computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below.",
+    ));
+    warning.remove_css_class("dim-label");
+    setting_span(table, &warning);
+    let why = why_off_label(sender);
+    let looks = switch(
+        Assistant::Look,
+        &tr("Without it, an assistant sees nothing of your photos"),
+    );
+    setting_line(
+        table,
+        &name_and_why(&tr("Let an AI assistant look at your photos (MCP)"), &why),
+        &looks,
+    );
+    for (what, name, about) in [
+        (
+            Assistant::SeePeople,
+            tr("Who is on the photos"),
+            tr("Let it see the names you gave to people"),
+        ),
+        (
+            Assistant::SeePlaces,
+            tr("Where the photos were taken"),
+            tr("Let it see the places and the positions"),
+        ),
+        (
+            Assistant::SeeText,
+            tr("The text read on the photos"),
+            tr("Let it see what is written on signs, menus or documents"),
+        ),
+        (
+            Assistant::SeePictures,
+            tr("The photos themselves"),
+            tr("Let it look at small copies of the photos"),
+        ),
+    ] {
+        let sees = switch(what, &about);
+        setting_line(table, &left_label(&name, None), &sees);
+        looks
+            .bind_property("active", &sees, "sensitive")
+            .sync_create()
+            .build();
+    }
+    let to_add = crate::command_line::for_the_assistant().unwrap_or_else(|error| error);
+    let shown = left_label(&to_add, Some("monospace"));
+    shown.set_selectable(true);
+    shown.set_wrap(true);
+    shown.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    let copy = gtk::Button::new();
+    button_face::dress(&copy, "edit-copy-symbolic", &tr("Copy"));
+    copy.set_valign(gtk::Align::Center);
+    copy.set_tooltip_text(Some(&tr("Copy these lines")));
+    copy.connect_clicked(move |copy| copy.clipboard().set_text(&to_add));
+    setting_line(table, &shown, &copy);
+    setting_span(
+        table,
+        &setting_note(&tr(
+            "Add these lines to the settings of your assistant, where it lists its MCP servers. Its own documentation says where that is.",
+        )),
+    );
+    NeedsAi {
+        needs: |ai| ai != Ai::Off,
+        control: looks.clone().upcast(),
+        chosen: Some((looks, |settings| settings.assistant_may(Assistant::Look))),
+        why: Some(why),
     }
 }
 
@@ -10534,12 +10628,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "Type a sentence of four words or more, or a question that ends with a question mark. The LLM turns “photos of Amélie in Paris in 2024” into a search you can correct. It answers “how do I create a backup?” from the documentation, with a button that opens the right page. The model for posts does it.",
         )),
     );
-    table.heading(&tr("Automation"));
-    setting_line(
-        &table,
-        &left_label(&tr("Let an AI assistant drive rangée (MCP)"), None),
-        &later_button(&tr("Allow")),
-    );
+    table.heading(&tr("AI assistant"));
+    needs_ai.push(assistant_settings(&sender, &table, &settings));
     for asks in [
         address_line.upcast_ref::<gtk::Widget>(),
         describe_models.upcast_ref(),
@@ -13495,6 +13585,11 @@ impl Ui {
             }
             Message::AskInAddressBarChosen(asks) => {
                 if let Err(error) = self.settings.set_asks_in_address_bar(asks) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::AssistantMay(what, may) => {
+                if let Err(error) = self.settings.let_assistant(what, may) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }

@@ -74,6 +74,7 @@ const APP_ID: &str = "fr.benjaminbellamy.rangee";
 
 const USAGE: &str = "Usage: rangee [--card FOLDER]... [--library FOLDER]... [--go PLACE]
        rangee --run NAME --on SEARCH [--library FOLDER]
+       rangee --mcp
 
   --card FOLDER      treat FOLDER (which must contain DCIM) as a memory card
   --library FOLDER   treat FOLDER as a working drive
@@ -83,17 +84,27 @@ const USAGE: &str = "Usage: rangee [--card FOLDER]... [--library FOLDER]... [--g
   --run NAME         run a script, without a window: what it would change is
                      listed, then done if you agree
   --on SEARCH        the photos to run it on, written as in the location field,
-                     such as \"place:Paris stars:4+\"";
+                     such as \"place:Paris stars:4+\"
+  --mcp              answer an AI assistant, which starts rangée this way by
+                     itself, if you let it in the settings";
 
 /// What the command line asks for.
 enum Asked {
     Window(window::Options),
     Run(command_line::Run),
+    Assistant,
 }
 
-fn parse_arguments(mut arguments: impl Iterator<Item = String>) -> Result<Asked, String> {
+fn parse_arguments(arguments: impl Iterator<Item = String>) -> Result<Asked, String> {
     let mut options = window::Options::default();
     let (mut script, mut on) = (None, None);
+    let mut arguments = arguments.peekable();
+    if arguments.next_if(|first| first == "--mcp").is_some() {
+        return match arguments.next() {
+            None => Ok(Asked::Assistant),
+            Some(_) => Err("--mcp goes alone".to_string()),
+        };
+    }
     while let Some(argument) = arguments.next() {
         let value = arguments
             .next()
@@ -217,6 +228,15 @@ fn main() -> glib::ExitCode {
     rangee_core::folder_db::list_folders_with(remote_folder::files_of);
     let options = match asked {
         Asked::Window(options) => options,
+        Asked::Assistant => {
+            return match command_line::answer_assistant() {
+                Ok(()) => glib::ExitCode::SUCCESS,
+                Err(error) => {
+                    eprintln!("{error}");
+                    glib::ExitCode::FAILURE
+                }
+            };
+        }
         Asked::Run(asked) => {
             return match command_line::run(&asked, &settings) {
                 Ok(true) => glib::ExitCode::SUCCESS,
@@ -274,11 +294,14 @@ mod tests {
         assert_eq!((run.script.as_str(), run.on.as_str()), ("Best", "stars:5"));
         assert_eq!(run.library, None);
         assert!(matches!(parsed(&[]), Ok(Asked::Window(_))));
+        assert!(matches!(parsed(&["--mcp"]), Ok(Asked::Assistant)));
         for wrong in [
             &["--run", "Best"][..],
             &["--on", "stars:5"],
             &["--run", "Best", "--on", "stars:5", "--go", "import"],
             &["--run"],
+            &["--mcp", "--go", "import"],
+            &["--go", "import", "--mcp"],
         ] {
             assert!(parsed(wrong).is_err(), "{wrong:?}");
         }

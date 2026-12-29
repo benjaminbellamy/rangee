@@ -9,13 +9,14 @@ use std::sync::atomic::AtomicBool;
 
 use gettextrs::{LocaleCategory, gettext as tr, setlocale};
 use gtk::glib;
+use rangee_core::assistant::{Allowed, Conversation, Shown};
 use rangee_core::in_use;
 use rangee_core::library_db::Library;
 use rangee_core::script::carry_out;
 use rangee_core::search::Search;
 
 use crate::scripts::{self, Chosen, Script};
-use crate::settings::Settings;
+use crate::settings::{Ai, Assistant, Settings};
 use crate::tasks::{self, RunOn, ScriptToRun};
 use crate::window::scripted_summary;
 use crate::{keywords, window};
@@ -45,6 +46,70 @@ pub fn alone() -> Result<Option<File>, String> {
         Err(TryLockError::WouldBlock) => Ok(None),
         Err(TryLockError::Error(error)) => Err(told(error)),
     }
+}
+
+/// Answers an AI assistant, which started rangée, until it leaves. It only
+/// looks: a window of rangée may be open meanwhile.
+pub fn answer_assistant() -> Result<(), String> {
+    let mut talk = Conversation::new(env!("CARGO_PKG_VERSION"));
+    let language = window::interface_language();
+    let mut output = std::io::stdout().lock();
+    for line in std::io::stdin().lock().lines() {
+        let line = line.map_err(|error| error.to_string())?;
+        if line.trim().is_empty() {
+            continue;
+        }
+        // Read again each time: what is switched off is off at once.
+        let seen = seen_by_assistant();
+        let shown = seen.as_ref().map(|(root, allowed)| Shown {
+            root,
+            allowed: *allowed,
+            language: &language,
+        });
+        if let Some(answer) = talk.answer(&line, shown.map_err(String::clone)) {
+            writeln!(output, "{answer}")
+                .and_then(|()| output.flush())
+                .map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(())
+}
+
+/// The drive an assistant looks at, and what it may see of it. Why it sees
+/// nothing is told in English, as all that is meant for an assistant.
+fn seen_by_assistant() -> Result<(PathBuf, Allowed), String> {
+    let settings = Settings::load().map_err(|error| error.to_string())?;
+    if settings.ai() == Ai::Off || !settings.assistant_may(Assistant::Look) {
+        return Err("The user does not let an assistant look at their photos. \
+             They can allow it in the settings of rangée, under AI."
+            .to_string());
+    }
+    let root = settings.active_drive();
+    let root = root.ok_or("No drive is in use in rangée")?;
+    if !Library::exists(&root) {
+        return Err(format!("The drive is not connected: {}", root.display()));
+    }
+    let allowed = Allowed {
+        people: settings.assistant_may(Assistant::SeePeople),
+        places: settings.assistant_may(Assistant::SeePlaces),
+        text: settings.assistant_may(Assistant::SeeText),
+        pictures: settings.assistant_may(Assistant::SeePictures),
+    };
+    Ok((root, allowed))
+}
+
+/// What to add to the settings of an assistant for it to start this rangée,
+/// as most of them write it.
+pub fn for_the_assistant() -> Result<String, String> {
+    let (command, arguments) = if crate::health::sandboxed() {
+        ("flatpak".to_string(), vec!["run", crate::APP_ID, "--mcp"])
+    } else {
+        let me = std::env::current_exe().map_err(|error| error.to_string())?;
+        (me.to_string_lossy().into_owned(), vec!["--mcp"])
+    };
+    let rangee = serde_json::json!({"command": command, "args": arguments});
+    let whole = serde_json::json!({"mcpServers": {"rangee": rangee}});
+    serde_json::to_string_pretty(&whole).map_err(|error| error.to_string())
 }
 
 /// The script called that way, by its name or by that of its file.
@@ -124,7 +189,7 @@ pub fn run(asked: &Run, settings: &Settings) -> Result<bool, String> {
     tasks::delete_copies_left().map_err(|error| error.to_string())?;
     let root = asked.library.clone().or_else(|| settings.active_drive());
     let root = root.ok_or_else(|| tr("There is no working drive: name one with --library"))?;
-    if !rangee_core::library_db::is_library(&root) {
+    if !Library::exists(&root) {
         let none = tr("“{}” is not a working drive of rangée, or it is not connected");
         return Err(none.replace("{}", &root.display().to_string()));
     }

@@ -3167,6 +3167,48 @@ msgstr "Trascinare qui per spostare la finestra"
 msgid "Drag to resize the window"
 msgstr "Trascinare per ridimensionare la finestra"
 
+msgid "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look, but not change anything."
+msgstr "Un assistente è un tuo programma di IA, con cui parli. rangée può rispondergli, così puoi chiedergli «le mie foto migliori dell'estate scorsa». Parla MCP, avvia rangée da solo e nulla è in ascolto sulla rete. Può guardare, ma non cambiare nulla."
+
+msgid "Be careful: rangée keeps everything on this computer, but your assistant may not. If it is an online one, all it sees leaves this computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
+msgstr "Attenzione: rangée tiene tutto su questo computer, ma il tuo assistente forse no. Se è in rete, tutto ciò che vede lascia questo computer. Quando gli permetti di guardare, vede i nomi dei tuoi album, le date, le fotocamere, le valutazioni, i titoli, le didascalie e le parole chiave. Il resto lo scegli qui sotto."
+
+msgid "Without it, an assistant sees nothing of your photos"
+msgstr "Senza questo, un assistente non vede nulla delle tue foto"
+
+msgid "Let an AI assistant look at your photos (MCP)"
+msgstr "Consenti a un assistente IA di guardare le tue foto (MCP)"
+
+msgid "Who is on the photos"
+msgstr "Chi c'è nelle foto"
+
+msgid "Let it see the names you gave to people"
+msgstr "Consentigli di vedere i nomi che hai dato alle persone"
+
+msgid "Where the photos were taken"
+msgstr "Dove sono state scattate le foto"
+
+msgid "Let it see the places and the positions"
+msgstr "Consentigli di vedere i luoghi e le posizioni"
+
+msgid "The text read on the photos"
+msgstr "Il testo letto nelle foto"
+
+msgid "Let it see what is written on signs, menus or documents"
+msgstr "Consentigli di vedere ciò che è scritto su cartelli, menù o documenti"
+
+msgid "The photos themselves"
+msgstr "Le foto stesse"
+
+msgid "Let it look at small copies of the photos"
+msgstr "Consentigli di guardare piccole copie delle foto"
+
+msgid "Copy these lines"
+msgstr "Copia queste righe"
+
+msgid "Add these lines to the settings of your assistant, where it lists its MCP servers. Its own documentation says where that is."
+msgstr "Aggiungi queste righe alle impostazioni del tuo assistente, dove elenca i suoi server MCP. La sua documentazione dice dove si trova."
+
 msgid "Off, because all AI is disabled."
 msgstr "Spento, perché tutta l'IA è disattivata."
 
@@ -4382,14 +4424,8 @@ msgstr "Lascia che l'LLM legga le frasi"
 msgid "Type a sentence of four words or more, or a question that ends with a question mark. The LLM turns “photos of Amélie in Paris in 2024” into a search you can correct. It answers “how do I create a backup?” from the documentation, with a button that opens the right page. The model for posts does it."
 msgstr "Scrivi una frase di quattro parole o più, o una domanda che finisce con un punto interrogativo. L'LLM trasforma «foto di Amélie a Parigi nel 2024» in una ricerca che si può correggere. Risponde a «come creo un backup?» in base alla documentazione, con un pulsante che apre la pagina giusta. Lo fa il modello dei post."
 
-msgid "Automation"
-msgstr "Automazione"
-
-msgid "Let an AI assistant drive rangée (MCP)"
-msgstr "Lascia che un assistente IA guidi rangée (MCP)"
-
-msgid "Allow"
-msgstr "Consenti"
+msgid "AI assistant"
+msgstr "Assistente IA"
 
 msgid "Remove the finished tasks from this list"
 msgstr "Rimuove da questo elenco le attività completate"

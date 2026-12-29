@@ -1040,6 +1040,8 @@ pub enum Message {
     /// The documentation, at this heading.
     ShowManual(String),
     AskInAddressBarChosen(bool),
+    /// An AI assistant of the user may do this, or no longer.
+    AssistantMay(crate::settings::Assistant, bool),
     /// What a model made of the sentence typed in the address bar.
     Asked(Result<Reply, String>),
     /// Asks what to restore from a storage, and where to.

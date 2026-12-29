@@ -51,9 +51,9 @@ et ce stockage ailleurs, vos photos suivent la [règle 3-2-1](https://en.wikiped
 sortes de supports, dont une hors de chez vous.
 
 rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
-photo, les met sur un disque qui vous appartient, prouve que chaque copie est
-identique à son original, puis vous aide à les retrouver, à les trier et à les
-partager.
+photo par PTP, les met sur un disque qui vous appartient, prouve que chaque
+copie est identique à son original, puis vous aide à les retrouver, à les
+trier et à les partager.
 
 Il repose sur quelques choix :
 

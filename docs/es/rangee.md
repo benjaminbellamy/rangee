@@ -47,9 +47,10 @@ almacenamiento, está previsto. Con la unidad de trabajo, un segundo disco o
 un NAS, y ese almacenamiento en otro lugar, tus fotos siguen la [regla 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres
 copias, en dos tipos de soporte, una de ellas fuera de casa.
 
-rangée saca las fotos de una tarjeta de memoria, un teléfono o una cámara,
-las pone en una unidad tuya, demuestra que cada copia es igual que su
-original, y luego te ayuda a encontrarlas, clasificarlas y compartirlas.
+rangée saca las fotos de una tarjeta de memoria, un teléfono o una cámara
+mediante PTP, las pone en una unidad tuya, demuestra que cada copia es igual
+que su original, y luego te ayuda a encontrarlas, clasificarlas y
+compartirlas.
 
 Se apoya en unas pocas decisiones:
 

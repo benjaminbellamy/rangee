@@ -47,10 +47,9 @@ de werkschijf, een tweede schijf of een NAS, en die opslag elders, volgen uw
 foto’s de [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie kopieën, op twee soorten opslag, waarvan één
 buitenshuis.
 
-rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera,
-zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het
-origineel, en helpt u daarna om ze terug te vinden, te sorteren en te
-delen.
+rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera via
+PTP, zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het
+origineel, en helpt u daarna om ze terug te vinden, te sorteren en te delen.
 
 Het berust op een paar keuzes:
 

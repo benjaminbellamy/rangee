@@ -47,9 +47,9 @@ With the working drive, a second drive or a NAS, and that storage elsewhere,
 your photos follow the [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies, on two kinds of storage, one of
 them away from home.
 
-rangée takes the photos out of a memory card, a phone or a camera, puts them
-on a drive of yours, proves that each copy is the same as its original, and
-then helps you find, sort and share them.
+rangée takes the photos out of a memory card, a phone or a camera using PTP,
+puts them on a drive of yours, proves that each copy is the same as its
+original, and then helps you find, sort and share them.
 
 It rests on a few choices:
 

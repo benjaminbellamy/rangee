@@ -11,10 +11,10 @@
 > 2. Ordered.  
 > 3. Characterized by temperance.
 
-rangée is meant to replace online photo services with something you own. It takes
-photos (JPEG, HEIF and raw) and videos out of a memory card, a folder, a
-phone or a camera, files them on a drive of yours, proves every copy, and
-lets you sort, annotate, find and share them.
+rangée is meant to replace online photo services with something you own. It
+takes photos (JPEG, HEIF and raw) and videos out of a memory card, a folder,
+a phone or a camera using PTP, files them on a drive of yours, proves every
+copy, and lets you sort, annotate, find and share them.
 
 ![rangée, what it takes in, where it keeps photos and what it works with](docs/en/overview.svg)
 

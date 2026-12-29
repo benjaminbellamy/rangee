@@ -48,9 +48,9 @@ altrove, le tue foto seguono la [regola 3-2-1](https://en.wikipedia.org/wiki/Bac
 una delle quali fuori casa.
 
 rangée prende le foto da una scheda di memoria, da un telefono o da una
-fotocamera, le mette su un'unità dell'utente, dimostra che ogni copia è
-uguale al suo originale, e poi aiuta a ritrovarle, a farne la cernita e a
-condividerle.
+fotocamera tramite PTP, le mette su un'unità dell'utente, dimostra che ogni
+copia è uguale al suo originale, e poi aiuta a ritrovarle, a farne la
+cernita e a condividerle.
 
 Si basa su poche scelte:
 

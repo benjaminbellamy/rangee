@@ -48,9 +48,9 @@ einem NAS und diesem Speicher anderswo folgen Ihre Fotos der [3-2-1-Regel](https
 Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
 
 rangée holt die Fotos von einer Speicherkarte, einem Telefon oder einer
-Kamera, legt sie auf einem Ihrer Laufwerke ab, weist nach, dass jede Kopie
-ihrem Original gleicht, und hilft Ihnen dann, sie zu finden, zu sortieren
-und zu teilen.
+Kamera über PTP, legt sie auf einem Ihrer Laufwerke ab, weist nach, dass
+jede Kopie ihrem Original gleicht, und hilft Ihnen dann, sie zu finden, zu
+sortieren und zu teilen.
 
 Es beruht auf einigen Grundsätzen:
 

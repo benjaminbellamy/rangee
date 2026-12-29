@@ -21,10 +21,10 @@ msgid "Your rating"
 msgstr "La tua valutazione"
 
 msgid "Oldest first"
-msgstr "Prima i più vecchi"
+msgstr "Dal più vecchio al più recente"
 
 msgid "Latest first"
-msgstr "Prima i più recenti"
+msgstr "Dal più recente al più vecchio"
 
 msgid "From A to Z"
 msgstr "Dalla A alla Z"
@@ -55,6 +55,9 @@ msgstr "Foto che ce l'hanno"
 
 msgid "Sort the albums"
 msgstr "Ordina gli album"
+
+msgid "Sort the dates"
+msgstr "Ordina le date"
 
 msgid "Default (back up)"
 msgstr "Predefinito (backup)"

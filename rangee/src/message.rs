@@ -1045,6 +1045,8 @@ pub enum Message {
     GroupAlikeChosen(bool),
     /// The albums of the left panel are to be in this order.
     AlbumOrderChosen(crate::album_order::AlbumOrder),
+    /// Its dates are to be the latest first, or the oldest.
+    DatesOrderChosen(bool),
     /// Whether photos, videos or both are listed.
     KindsChosen(Kinds),
     /// Which photos of the page are shown.

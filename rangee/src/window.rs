@@ -1534,15 +1534,25 @@ fn folders_in(albums: &[AlbumInfo], place: &Place) -> Vec<AlbumTarget> {
 }
 
 /// The dates photos were taken on as a tree: years, their months, their
-/// days. Each list is sorted by date.
+/// days, the oldest first or the latest. Each list is given sorted by date.
 fn date_lines(
     years: &[(i32, u64)],
     months: &[(i32, u32, u64)],
     days: &[(chrono::NaiveDate, u64)],
+    latest_first: bool,
 ) -> Vec<Line> {
     use chrono::Datelike;
+    fn ordered<T: Clone>(dates: &[T], latest_first: bool) -> Vec<T> {
+        match latest_first {
+            true => dates.iter().rev().cloned().collect(),
+            false => dates.to_vec(),
+        }
+    }
+    let years = ordered(years, latest_first);
+    let months = ordered(months, latest_first);
+    let days = ordered(days, latest_first);
     let mut lines = Vec::new();
-    for &(year, photos) in years {
+    for (year, photos) in years {
         lines.push(Line::counted(
             format!("{year:04}"),
             photos,
@@ -1551,7 +1561,7 @@ fn date_lines(
         ));
         for &(_, month, photos) in months.iter().filter(|(of, ..)| *of == year) {
             lines.push(Line::counted(
-                month_label(year, month),
+                month_name(year, month),
                 photos,
                 Place::TakenIn(year, month),
                 1,
@@ -1561,7 +1571,7 @@ fn date_lines(
                 .filter(|(day, _)| (day.year(), day.month()) == (year, month))
             {
                 lines.push(Line::counted(
-                    day.format("%Y-%m-%d").to_string(),
+                    day.day().to_string(),
                     photos,
                     Place::TakenOn(day),
                     2,
@@ -2135,8 +2145,9 @@ struct PlaceList {
     actions_need_ai: Vec<(Job, gio::SimpleAction)>,
     /// The drive its albums are on.
     root: Rc<RefCell<Option<PathBuf>>>,
-    /// The order of its albums, that a button at their heading changes.
-    order: Cell<Option<AlbumOrder>>,
+    /// The order of its albums, and whether its dates are the latest first:
+    /// a button at each heading changes it.
+    order: Cell<Option<(AlbumOrder, bool)>>,
     sender: Sender<Message>,
 }
 
@@ -2489,14 +2500,23 @@ impl PlaceList {
                 content.append(&gtk::Image::from_icon_name(icon));
             }
             content.append(&label);
-            if let (Some(order), Some((Fold::Category(Section::Albums), _))) =
-                (self.order.get(), &line.fold)
-            {
+            let sender = self.sender.clone();
+            let sort = match (self.order.get(), &line.fold) {
+                (Some((order, _)), Some((Fold::Category(Section::Albums), _))) => {
+                    Some(album_order::button(order, move |order| {
+                        post(&sender, Message::AlbumOrderChosen(order))
+                    }))
+                }
+                (Some((_, latest)), Some((Fold::Category(Section::Dates), _))) => {
+                    Some(album_order::dates_button(latest, move |latest| {
+                        post(&sender, Message::DatesOrderChosen(latest))
+                    }))
+                }
+                _ => None,
+            };
+            if let Some(sort) = sort {
                 label.set_hexpand(true);
-                let sender = self.sender.clone();
-                content.append(&album_order::button(order, move |order| {
-                    post(&sender, Message::AlbumOrderChosen(order))
-                }));
+                content.append(&sort);
             }
             row.set_child(Some(&content));
             row.set_tooltip_text(line.told.as_deref());
@@ -10947,6 +10967,20 @@ pub fn text_language_names() -> [String; TEXT_LANGUAGES.len()] {
     ]
 }
 
+/// The month in letters, as the system writes it, with a capital: it stands
+/// alone on its line.
+fn month_name(year: i32, month: u32) -> String {
+    let named = glib::DateTime::from_local(year, month as i32, 1, 0, 0, 0.0)
+        .and_then(|first| first.format("%OB"));
+    let Ok(name) = named else {
+        return format!("{month:02}");
+    };
+    let mut letters = name.chars();
+    letters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(letters).collect()
+    })
+}
+
 fn month_label(year: i32, month: u32) -> String {
     format!("{year:04}-{month:02}")
 }
@@ -11556,6 +11590,12 @@ impl Ui {
             }
             Message::AlbumOrderChosen(order) => {
                 if let Err(error) = self.settings.set_album_order(order) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                self.fill_sidebar();
+            }
+            Message::DatesOrderChosen(latest) => {
+                if let Err(error) = self.settings.set_dates_latest_first(latest) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
                 self.fill_sidebar();
@@ -21317,7 +21357,10 @@ impl Ui {
             tr("Albums"),
             album_lines(&albums, self.settings.album_order()),
         )];
-        self.sidebar.order.set(Some(self.settings.album_order()));
+        self.sidebar.order.set(Some((
+            self.settings.album_order(),
+            self.settings.dates_latest_first(),
+        )));
 
         let (years, days) = match &self.state.borrow().library {
             Some(library) => (self.checked(library.years()), self.checked(library.days())),
@@ -21326,7 +21369,12 @@ impl Ui {
         categories.push((
             Section::Dates,
             tr("Dates"),
-            date_lines(&years, &self.months(), &days),
+            date_lines(
+                &years,
+                &self.months(),
+                &days,
+                self.settings.dates_latest_first(),
+            ),
         ));
         let memories = self.memories_of_the_day();
         if !memories.is_empty() {
@@ -24935,6 +24983,7 @@ mod tests {
                 (day(2026, 9, 1), 2),
                 (day(2027, 1, 2), 1),
             ],
+            false,
         );
         let shown: Vec<(i32, Option<Place>)> = lines
             .into_iter()
@@ -24952,6 +25001,53 @@ mod tests {
                 (0, Some(Place::TakenInYear(2027))),
                 (1, Some(Place::TakenIn(2027, 1))),
                 (2, Some(Place::TakenOn(day(2027, 1, 2)))),
+            ]
+        );
+    }
+
+    #[test]
+    fn dates_can_be_the_latest_first_years_months_and_days_alike() {
+        let day = |y, m, d| chrono::NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let lines = date_lines(
+            &[(2026, 5), (2027, 1)],
+            &[(2026, 8, 3), (2026, 9, 2), (2027, 1, 1)],
+            &[
+                (day(2026, 8, 12), 1),
+                (day(2026, 8, 13), 2),
+                (day(2026, 9, 1), 2),
+                (day(2027, 1, 2), 1),
+            ],
+            true,
+        );
+        // What is said above a line is not said again.
+        let labels: Vec<&str> = lines.iter().map(|line| line.label.as_str()).collect();
+        assert_eq!(
+            labels,
+            [
+                "2027",
+                "January",
+                "2",
+                "2026",
+                "September",
+                "1",
+                "August",
+                "13",
+                "12"
+            ]
+        );
+        let places: Vec<Place> = lines.into_iter().filter_map(|line| line.place).collect();
+        assert_eq!(
+            places,
+            [
+                Place::TakenInYear(2027),
+                Place::TakenIn(2027, 1),
+                Place::TakenOn(day(2027, 1, 2)),
+                Place::TakenInYear(2026),
+                Place::TakenIn(2026, 9),
+                Place::TakenOn(day(2026, 9, 1)),
+                Place::TakenIn(2026, 8),
+                Place::TakenOn(day(2026, 8, 13)),
+                Place::TakenOn(day(2026, 8, 12)),
             ]
         );
     }

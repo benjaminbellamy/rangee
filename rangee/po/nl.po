@@ -56,6 +56,9 @@ msgstr "Foto’s die er een hebben"
 msgid "Sort the albums"
 msgstr "Albums sorteren"
 
+msgid "Sort the dates"
+msgstr "Datums sorteren"
+
 msgid "Default (back up)"
 msgstr "Standaard (wel back-uppen)"
 

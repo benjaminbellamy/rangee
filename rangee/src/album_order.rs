@@ -1,4 +1,4 @@
-//! The order of the albums in the left panel.
+//! The order of the albums, and of the dates, in the left panel.
 
 use std::cmp::Ordering;
 
@@ -160,29 +160,64 @@ fn plain(name: &str) -> String {
 /// The button that sorts the albums, its menu marking the `order` in use.
 /// `chosen` is told of another one.
 pub fn button(order: AlbumOrder, chosen: impl Fn(AlbumOrder) + 'static) -> gtk::MenuButton {
-    let menu = gio::Menu::new();
-    let what = gio::Menu::new();
-    for by in By::ALL {
+    let what = By::ALL.map(|by| {
         // The order in use keeps its way: only another one takes its own.
         let to = if by == order.by { order } else { by.usual() };
-        what.append(Some(&by.label()), Some(&action(to)));
-    }
-    menu.append_section(None, &what);
-    let way = gio::Menu::new();
-    for (label, down) in order.by.ways().into_iter().zip([false, true]) {
+        (by.label(), to.to_text())
+    });
+    let [up, down] = order.by.ways();
+    let way = [(up, false), (down, true)].map(|(label, down)| {
         let to = AlbumOrder { down, ..order };
-        way.append(Some(&label), Some(&action(to)));
-    }
-    menu.append_section(None, &way);
+        (label, to.to_text())
+    });
+    sort_button(
+        &tr("Sort the albums"),
+        &[&what, &way],
+        &order.to_text(),
+        order.down,
+        move |to| {
+            if let Some(to) = AlbumOrder::from_text(to) {
+                chosen(to);
+            }
+        },
+    )
+}
 
-    let sort = gio::SimpleAction::new_stateful(
-        "by",
-        Some(glib::VariantTy::STRING),
-        &order.to_text().to_variant(),
-    );
+/// The button that sorts the dates, `latest_first` or the oldest.
+pub fn dates_button(latest_first: bool, chosen: impl Fn(bool) + 'static) -> gtk::MenuButton {
+    const LATEST: &str = "latest";
+    const OLDEST: &str = "oldest";
+    let [oldest, latest] = By::Date.ways();
+    sort_button(
+        &tr("Sort the dates"),
+        &[&[(oldest, OLDEST.to_string()), (latest, LATEST.to_string())]],
+        if latest_first { LATEST } else { OLDEST },
+        latest_first,
+        move |to| chosen(to == LATEST),
+    )
+}
+
+/// A button with a menu of choices, each with the word that stands for it;
+/// `current` is the one of the choice that is marked.
+fn sort_button(
+    tooltip: &str,
+    sections: &[&[(String, String)]],
+    current: &str,
+    down: bool,
+    chosen: impl Fn(&str) + 'static,
+) -> gtk::MenuButton {
+    let menu = gio::Menu::new();
+    for section in sections {
+        let choices = gio::Menu::new();
+        for (label, word) in *section {
+            choices.append(Some(label), Some(&format!("sort.by::{word}")));
+        }
+        menu.append_section(None, &choices);
+    }
+    let sort =
+        gio::SimpleAction::new_stateful("by", Some(glib::VariantTy::STRING), &current.to_variant());
     sort.connect_activate(move |_, to| {
-        let to = to.and_then(|to| to.get::<String>());
-        if let Some(to) = to.as_deref().and_then(AlbumOrder::from_text) {
+        if let Some(to) = to.and_then(|to| to.str()) {
             chosen(to);
         }
     });
@@ -190,21 +225,17 @@ pub fn button(order: AlbumOrder, chosen: impl Fn(AlbumOrder) + 'static) -> gtk::
     actions.add_action(&sort);
 
     let button = gtk::MenuButton::new();
-    button.set_icon_name(match order.down {
+    button.set_icon_name(match down {
         true => "view-sort-descending-symbolic",
         false => "view-sort-ascending-symbolic",
     });
-    button.set_tooltip_text(Some(&tr("Sort the albums")));
+    button.set_tooltip_text(Some(tooltip));
     button.add_css_class("flat");
     button.add_css_class("sort");
     button.set_valign(gtk::Align::Center);
     button.insert_action_group("sort", Some(&actions));
     button.set_menu_model(Some(&menu));
     button
-}
-
-fn action(order: AlbumOrder) -> String {
-    format!("sort.by::{}", order.to_text())
 }
 
 #[cfg(test)]

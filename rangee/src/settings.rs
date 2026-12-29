@@ -47,6 +47,7 @@ const INFO_WIDTH: &str = "info-width";
 const INFO_SHOWN: &str = "info-shown";
 const GROUP_ALIKE: &str = "group-alike";
 const ALBUM_ORDER: &str = "album-order";
+const DATES_LATEST_FIRST: &str = "dates-latest-first";
 const SHOWN_KINDS: &str = "shown-kinds";
 const SHOWN_QUALITY: &str = "shown-quality";
 const ALIKE_DIFFERENCE: &str = "alike-difference";
@@ -862,6 +863,19 @@ impl Settings {
 
     pub fn set_album_order(&self, order: AlbumOrder) -> Result<(), glib::Error> {
         self.file.set_string(GROUP, ALBUM_ORDER, &order.to_text());
+        self.save()
+    }
+
+    /// Whether the dates of the left panel are the latest first.
+    pub fn dates_latest_first(&self) -> bool {
+        // Absent until the user chooses: the oldest are.
+        self.file
+            .boolean(GROUP, DATES_LATEST_FIRST)
+            .unwrap_or(false)
+    }
+
+    pub fn set_dates_latest_first(&self, latest: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, DATES_LATEST_FIRST, latest);
         self.save()
     }
 

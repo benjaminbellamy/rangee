@@ -50,6 +50,9 @@ msgstr ""
 msgid "Sort the albums"
 msgstr ""
 
+msgid "Sort the dates"
+msgstr ""
+
 msgid "Default (back up)"
 msgstr ""
 

@@ -56,6 +56,9 @@ msgstr "Fotos mit dieser Bewertung"
 msgid "Sort the albums"
 msgstr "Alben sortieren"
 
+msgid "Sort the dates"
+msgstr "Datum sortieren"
+
 msgid "Default (back up)"
 msgstr "Standard (sichern)"
 

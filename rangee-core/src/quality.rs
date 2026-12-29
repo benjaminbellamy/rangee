@@ -149,6 +149,9 @@ const MOST_STARS: usize = 5;
 
 /// How many measures a photo is judged by.
 pub const LEVELS: usize = 11;
+/// Which of the [`levels`] tell the smile, and how open the eyes are.
+pub const SMILE: usize = 3;
+pub const EYES_OPEN: usize = 4;
 /// What each of them weighs in the score, in the order of [`levels`].
 const WEIGHTS: [f64; LEVELS] = [
     SHARPNESS_WEIGHT,

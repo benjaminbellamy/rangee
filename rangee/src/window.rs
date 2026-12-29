@@ -18,7 +18,7 @@ use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
 use rangee_core::disk::DiskKind;
-use rangee_core::faces::FacePart;
+use rangee_core::faces::{FacePart, Part};
 use rangee_core::filter::{Filter, Told, one_case};
 use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
@@ -3324,7 +3324,7 @@ pub struct Ui {
     viewer_quality: gtk::Box,
     /// The squares around the eyes and the mouth of the photo it shows.
     viewer_squares: gtk::DrawingArea,
-    viewer_parts: Rc<RefCell<Vec<FacePart>>>,
+    viewer_parts: Rc<RefCell<Vec<Square>>>,
     viewer_stars: gtk::Box,
     said: Said,
     own_stars: OwnStars,
@@ -5113,8 +5113,21 @@ struct GridQuality {
     levels: HashMap<(String, String), [Option<f64>; rangee_core::quality::LEVELS]>,
     ranks: HashMap<(String, String), rangee_core::library_db::Ranked>,
     curves: HashMap<(String, String), Rc<Curves>>,
-    /// Where the eyes and the mouth measured are, for the photos with a face.
-    parts: HashMap<(String, String), Vec<FacePart>>,
+    /// The eyes and the mouth measured, for the photos with a face.
+    parts: HashMap<(String, String), Vec<Square>>,
+}
+
+/// Where an eye or a mouth is on a photo, and the colour of its level.
+type Square = (FacePart, Ink);
+
+/// Gives an eye the colour of the bar that tells how open the eyes are, and
+/// a mouth that of the smile.
+fn coloured(part: FacePart, levels: &[Option<f64>; rangee_core::quality::LEVELS]) -> Square {
+    let level = match part.part {
+        Part::Eye => levels[rangee_core::quality::EYES_OPEN],
+        Part::Mouth => levels[rangee_core::quality::SMILE],
+    };
+    (part, level.map_or(UNKNOWN_INK, level_ink))
 }
 
 /// Where the square of an eye or a mouth comes, by its left, its top and its
@@ -5135,7 +5148,7 @@ fn square_shown(
 /// whole in the middle of this room.
 fn draw_squares(
     context: &gtk::cairo::Context,
-    parts: &[FacePart],
+    squares: &[Square],
     room: (f64, f64, f64, f64),
     picture: &gdk::Paintable,
 ) {
@@ -5146,12 +5159,12 @@ fn draw_squares(
     if size.0 <= 0.0 || size.1 <= 0.0 {
         return;
     }
-    for part in parts {
+    for (part, ink) in squares {
         let (left, top, side) = square_shown(part, room, size);
-        // A dark line under a white one: seen on any photo. Drawing into a
-        // widget only fails once the widget is gone.
-        for (ink, thick) in [((0.0, 0.0, 0.0, 0.6), 3.0), ((1.0, 1.0, 1.0, 1.0), 1.2)] {
-            context.set_source_rgba(ink.0, ink.1, ink.2, ink.3);
+        // A dark line under the coloured one: seen on any photo. Drawing
+        // into a widget only fails once the widget is gone.
+        for (ink, seen, thick) in [((0.0, 0.0, 0.0), 0.6, 4.0), (*ink, 1.0, 2.0)] {
+            context.set_source_rgba(ink.0, ink.1, ink.2, seen);
             context.set_line_width(thick);
             context.rectangle(left, top, side, side);
             let _ = context.stroke();
@@ -5183,6 +5196,8 @@ const BARS_RIGHT: f64 = 16.0;
 const WORST_INK: Ink = (0.878, 0.106, 0.141);
 const MIDDLE_INK: Ink = (0.965, 0.827, 0.176);
 const BEST_INK: Ink = WEB_INK;
+/// That of what has no level.
+const UNKNOWN_INK: Ink = (1.0, 1.0, 1.0);
 
 /// How high the score is written over a photo; and the lowest room that also
 /// shows the web or the bars.
@@ -8501,7 +8516,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let viewer_squares = gtk::DrawingArea::new();
     viewer_squares.set_can_target(false);
     viewer.add_overlay(&viewer_squares);
-    let viewer_parts: Rc<RefCell<Vec<FacePart>>> = Rc::default();
+    let viewer_parts: Rc<RefCell<Vec<Square>>> = Rc::default();
     let viewer_buttons: [(&str, String, gtk::Align, gtk::Align, MessageMaker); 3] = [
         (
             "go-previous-symbolic",
@@ -16905,11 +16920,13 @@ impl Ui {
             for album in albums {
                 for (stem, levelled) in self.checked(library.levels_in_album(album)) {
                     let key = (album.to_string(), stem.to_lowercase());
-                    quality.levels.insert(key.clone(), levelled.levels);
                     let parts = levelled.measures.face_parts;
                     if !parts.is_empty() {
-                        quality.parts.insert(key, parts);
+                        let squares = parts.into_iter();
+                        let squares = squares.map(|part| coloured(part, &levelled.levels));
+                        quality.parts.insert(key.clone(), squares.collect());
                     }
+                    quality.levels.insert(key, levelled.levels);
                 }
             }
             for ranked in self.checked(library.alike_ranks(self.settings.alike_difference())) {
@@ -27717,6 +27734,26 @@ mod tests {
         ];
         assert_eq!(line_order(&lines, false), [4, 3, 1, 2, 0]);
         assert_eq!(line_order(&lines, true), [4, 3, 1, 2, 0]);
+    }
+
+    #[test]
+    fn a_square_has_the_colour_of_the_bar_of_what_it_is_around() {
+        let square = |part| FacePart {
+            part,
+            x: 0.5,
+            y: 0.5,
+            side: 0.1,
+        };
+        let mut levels = [Some(0.5); rangee_core::quality::LEVELS];
+        // As the bars are named, in their order.
+        let names = level_names();
+        let at = |name: &str| names.iter().position(|one| *one == name).unwrap();
+        levels[at("Eyes open")] = Some(1.0);
+        levels[at("Smile")] = Some(0.0);
+        assert_eq!(coloured(square(Part::Eye), &levels).1, BEST_INK);
+        assert_eq!(coloured(square(Part::Mouth), &levels).1, WORST_INK);
+        let unknown = [None; rangee_core::quality::LEVELS];
+        assert_eq!(coloured(square(Part::Eye), &unknown).1, UNKNOWN_INK);
     }
 
     #[test]

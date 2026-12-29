@@ -11121,8 +11121,8 @@ impl Ui {
                     self.open_told(place);
                 }
             }
-            Message::ReadTold(id) => self.bell_kept(self.bell.read(Some(id))),
-            Message::ReadAllTold => self.bell_kept(self.bell.read(None)),
+            Message::MarkTold { id, seen } => self.bell_kept(self.bell.mark(Some(id), seen)),
+            Message::ReadAllTold => self.bell_kept(self.bell.mark(None, true)),
             Message::RemoveTold(id) => self.bell_kept(self.bell.remove(id)),
             Message::RemoveAllTold => self.bell_kept(self.bell.remove_all()),
             Message::Drawer(tab) => {
@@ -14831,7 +14831,7 @@ impl Ui {
         let Some((id, told, earlier)) = self.bell.chosen(place) else {
             return;
         };
-        self.bell_kept(self.bell.read(Some(id)));
+        self.bell_kept(self.bell.mark(Some(id), true));
         if told.kind == bell::Kind::Trouble {
             if earlier {
                 // The Log starts empty each time rangée is opened.

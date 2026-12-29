@@ -150,8 +150,11 @@ pub enum Message {
     OpenTold(usize),
     /// A message was clicked on the desktop, told by its number.
     OpenNotified(u64),
-    /// A message is to be marked as read, told by its number.
-    ReadTold(u64),
+    /// A message is to be marked as read or not, told by its number.
+    MarkTold {
+        id: u64,
+        seen: bool,
+    },
     ReadAllTold,
     /// A message is to be deleted, told by its number.
     RemoveTold(u64),

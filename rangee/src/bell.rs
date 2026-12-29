@@ -226,10 +226,13 @@ fn remember(
     }
 }
 
-/// Marks the message of this number as read, or all of them without one.
-fn mark_read(list: &mut [(u64, Told)], id: Option<u64>) {
+/// Marks the message of this number as read or not, or all of them without
+/// one.
+fn mark(list: &mut [(u64, Told)], id: Option<u64>, seen: bool) {
     for (known, told) in list {
-        told.seen |= id.is_none_or(|id| id == *known);
+        if id.is_none_or(|id| id == *known) {
+            told.seen = seen;
+        }
     }
 }
 
@@ -382,7 +385,7 @@ impl Bell {
                     post(
                         &to,
                         match name {
-                            READ => Message::ReadTold(id),
+                            READ => Message::MarkTold { id, seen: true },
                             DELETE => Message::RemoveTold(id),
                             _ => Message::OpenNotified(id),
                         },
@@ -610,9 +613,10 @@ impl Bell {
         told.iter().position(|(known, _)| *known == id)
     }
 
-    /// Marks the message of this number as read, or all of them without one.
-    pub fn read(&self, id: Option<u64>) -> io::Result<()> {
-        mark_read(&mut self.told.borrow_mut(), id);
+    /// Marks the message of this number as read or not, or all of them
+    /// without one.
+    pub fn mark(&self, id: Option<u64>, seen: bool) -> io::Result<()> {
+        mark(&mut self.told.borrow_mut(), id, seen);
         match id {
             // The others stay where they are under the pointer.
             Some(id) if self.popover.is_visible() => self.fill_again(id),
@@ -715,8 +719,9 @@ impl Bell {
         words.set_hexpand(true);
         let title = label(&told.title, if told.seen { "body" } else { "heading" });
         words.append(&title);
-        if !told.text.is_empty() {
-            words.append(&label(&told.text, "body"));
+        let text = (!told.text.is_empty()).then(|| label(&told.text, "body"));
+        if let Some(text) = &text {
+            words.append(text);
         }
         if let Some(link) = &told.link {
             let open = gtk::Button::with_label(&tr("Open this page in your browser"));
@@ -738,6 +743,13 @@ impl Bell {
         if !matches!(told.kind, Kind::Done | Kind::Memory | Kind::News) {
             icon.add_css_class("warning");
         }
+        if told.seen {
+            title.add_css_class("dim-label");
+            icon.add_css_class("dim-label");
+            if let Some(text) = &text {
+                text.add_css_class("dim-label");
+            }
+        }
         let cross = gtk::Button::from_icon_name("window-close-symbolic");
         cross.set_tooltip_text(Some(&tr("Delete this message")));
         cross.add_css_class("flat");
@@ -751,16 +763,18 @@ impl Bell {
         inside.set_margin_bottom(8);
         inside.append(&icon);
         inside.append(&words);
-        if !told.seen {
-            let read = gtk::Button::from_icon_name("mail-read-symbolic");
-            read.set_tooltip_text(Some(&tr("Mark this message as read")));
-            read.add_css_class("flat");
-            read.add_css_class("circular");
-            read.set_valign(gtk::Align::Start);
-            let to = self.sender.clone();
-            read.connect_clicked(move |_| post(&to, Message::ReadTold(id)));
-            inside.append(&read);
-        }
+        let (mark_icon, mark_said) = match told.seen {
+            true => ("mail-unread-symbolic", tr("Mark this message as unread")),
+            false => ("mail-read-symbolic", tr("Mark this message as read")),
+        };
+        let mark = gtk::Button::from_icon_name(mark_icon);
+        mark.set_tooltip_text(Some(&mark_said));
+        mark.add_css_class("flat");
+        mark.add_css_class("circular");
+        mark.set_valign(gtk::Align::Start);
+        let (to, seen) = (self.sender.clone(), !told.seen);
+        mark.connect_clicked(move |_| post(&to, Message::MarkTold { id, seen }));
+        inside.append(&mark);
         inside.append(&cross);
         let row = gtk::ListBoxRow::new();
         // Read again to know where a nature begins.
@@ -846,12 +860,14 @@ mod tests {
             let new = list.iter().filter(|(_, told)| !told.seen);
             new.map(|(id, _)| *id).collect()
         };
-        mark_read(&mut list, Some(1));
+        mark(&mut list, Some(1), true);
         assert_eq!(new(&list), [0, 2]);
-        mark_read(&mut list, Some(7));
+        mark(&mut list, Some(7), true);
         assert_eq!(new(&list), [0, 2]);
-        mark_read(&mut list, None);
+        mark(&mut list, None, true);
         assert!(new(&list).is_empty());
+        mark(&mut list, Some(2), false);
+        assert_eq!(new(&list), [2]);
     }
 
     #[test]

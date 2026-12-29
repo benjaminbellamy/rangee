@@ -302,6 +302,9 @@ msgstr ""
 msgid "Delete this message"
 msgstr ""
 
+msgid "Mark this message as unread"
+msgstr ""
+
 msgid "Mark this message as read"
 msgstr ""
 

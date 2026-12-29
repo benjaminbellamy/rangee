@@ -308,6 +308,9 @@ msgstr "Apri questa pagina nel tuo browser"
 msgid "Delete this message"
 msgstr "Elimina questo messaggio"
 
+msgid "Mark this message as unread"
+msgstr "Segna questo messaggio come da leggere"
+
 msgid "Mark this message as read"
 msgstr "Segna questo messaggio come letto"
 

@@ -2477,6 +2477,9 @@ msgstr ""
 msgid "Small pictures not made"
 msgstr ""
 
+msgid "text not read"
+msgstr ""
+
 msgid "no model was chosen"
 msgstr ""
 
@@ -2496,6 +2499,9 @@ msgid "Quality, look-alikes and people"
 msgstr ""
 
 msgid "Quality and look-alikes"
+msgstr ""
+
+msgid "Reading text"
 msgstr ""
 
 msgid "Describing"
@@ -2996,10 +3002,16 @@ msgstr ""
 msgid "Find people"
 msgstr ""
 
+msgid "Read text"
+msgstr ""
+
 msgid "Describe photos"
 msgstr ""
 
 msgid "People found"
+msgstr ""
+
+msgid "Text read"
 msgstr ""
 
 msgid "Descriptions"
@@ -4331,6 +4343,9 @@ msgstr ""
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr ""
 
+msgid "Once imported, the text written on the photos (signs, menus, posters…) is read, to find them by it. It takes about 2 seconds per photo."
+msgstr ""
+
 msgid "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr ""
 
@@ -5007,6 +5022,9 @@ msgid "photos of this page look alike"
 msgstr ""
 
 msgid "Nothing to measure"
+msgstr ""
+
+msgid "No text found"
 msgstr ""
 
 msgid "wrote nothing"
@@ -5972,6 +5990,11 @@ msgstr[1] ""
 
 msgid "{} photo is waiting to be copied there."
 msgid_plural "{} photos are waiting to be copied there."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "line"
+msgid_plural "lines"
 msgstr[0] ""
 msgstr[1] ""
 

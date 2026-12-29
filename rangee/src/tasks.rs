@@ -57,7 +57,7 @@ use rangee_core::other_library::{
 use rangee_core::pixelfed::{self, Connecting, Pixelfed, Post};
 use rangee_core::places::{Lookup, PlaceKey};
 use rangee_core::publish::{Destination, Files, Service, publish};
-use rangee_core::quality::{Looking, erase, fill, fill_among};
+use rangee_core::quality::{Looking, NotMeasured, erase, fill, fill_among};
 use rangee_core::queue::Job;
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
@@ -66,6 +66,7 @@ use rangee_core::sign_in::Said;
 use rangee_core::tally::{AlbumSum, Drive, DriveSeen, Whereabouts, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::verify::{Problem, verify_album};
+use rangee_core::written::{erase_text, fill_text};
 use rangee_core::xmp::Annotations;
 
 use crate::album_places::Reach;
@@ -1110,6 +1111,7 @@ pub fn spawn_erase(
                 match job {
                     Job::Measure => erase(&album_dir, MEASURES, stems.as_deref())?,
                     Job::People => erase(&album_dir, FACES, stems.as_deref())?,
+                    Job::Text => erase_text(&album_dir, stems.as_deref())?,
                     Job::Describe => erase_described(&album_dir, stems.as_deref())?,
                     Job::Commons => erase_fields(&album_dir, stems.as_deref())?,
                 }
@@ -1143,6 +1145,11 @@ const FACES: Looking = Looking {
     measures: false,
     faces: true,
 };
+
+/// Tells of a file whose text could not be read.
+fn not_read(file: &NotMeasured) -> String {
+    format!("{}: {} ({})", file.name, tr("text not read"), file.reason)
+}
 
 /// Does one job of the queue on one album, on the photos that lack it,
 /// and has the master read the album again. `describer` is needed to
@@ -1178,6 +1185,10 @@ pub fn spawn_job(
                     fill(&album_dir, FACES, &cancel, &mut progress)?;
                     Ok(Vec::new())
                 }
+                (Job::Text, _) => Ok(fill_text(&album_dir, None, &cancel, &mut progress)?
+                    .iter()
+                    .map(not_read)
+                    .collect()),
                 (Job::Describe, Some(describer)) => {
                     let stems = photos_to_describe(&album_dir, None, describer.writes_texts())?;
                     let told =
@@ -1298,20 +1309,22 @@ pub fn spawn_list_models(sender: Sender<Message>, address: String) {
 
 /// Works out all that is missing of the photos given, each folder with the
 /// names of its photos: quality, look-alikes and people first, which take
-/// little and are shown at once, then descriptions when there is a
-/// `describer`; people only `with_faces`. Only what the user left empty is written.
+/// little and are shown at once, then the text written on them, then
+/// descriptions when there is a `describer`; people and text only when
+/// `with` holds these jobs. Only what the user left empty is written.
 pub fn spawn_process(
     sender: Sender<Message>,
     task: u64,
     root: PathBuf,
     wanted: Vec<(String, Vec<String>)>,
-    with_faces: bool,
+    with: Vec<Job>,
     describer: Option<Describer>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
         let photos: usize = wanted.iter().map(|(_, stems)| stems.len()).sum();
-        let steps = photos * if describer.is_some() { 2 } else { 1 };
+        let (with_faces, with_text) = (with.contains(&Job::People), with.contains(&Job::Text));
+        let steps = photos * (1 + usize::from(with_text) + usize::from(describer.is_some()));
         // `earlier` is how many photos the steps before this one looked at.
         let tell = |step: &str, earlier: usize, done: usize| {
             post(
@@ -1364,6 +1377,24 @@ pub fn spawn_process(
                 }
             }
             post(&sender, Message::LibraryChanged);
+            if with_text {
+                let mut before = 0;
+                for (folder, stems) in &wanted {
+                    let read =
+                        fill_text(&root.join(folder), Some(stems), &cancel, &mut |done, _| {
+                            tell(&tr("Reading text"), photos, before + done);
+                        });
+                    refresh(folder)?;
+                    for file in read? {
+                        post(&sender, Message::Log(not_read(&file)));
+                    }
+                    before += stems.len();
+                    if stopped() {
+                        return Ok(());
+                    }
+                }
+                post(&sender, Message::LibraryChanged);
+            }
             let Some(describer) = &describer else {
                 return Ok(());
             };
@@ -1372,7 +1403,7 @@ pub fn spawn_process(
                 let album_dir = root.join(folder);
                 let waiting = photos_never_described(&album_dir, stems, describer.writes_texts())?;
                 let told = describe_photos(&album_dir, &waiting, describer, &cancel, &mut |done| {
-                    tell(&tr("Describing"), photos, before + done);
+                    tell(&tr("Describing"), steps - photos, before + done);
                 });
                 refresh(folder)?;
                 for photo in told? {

@@ -22,6 +22,8 @@ pub enum Job {
     Measure,
     /// Whose faces show.
     People,
+    /// The text written on them.
+    Text,
     /// A caption and keywords, written by a model.
     Describe,
     /// The fields of Wikimedia Commons, proposed by a model, for the albums
@@ -32,14 +34,21 @@ pub enum Job {
 impl Job {
     /// Every job, in the order they are done for an album: the quick ones
     /// first, and describing after the look-alikes it leans on.
-    pub const ALL: [Job; 4] = [Job::Measure, Job::People, Job::Describe, Job::Commons];
+    pub const ALL: [Job; 5] = [
+        Job::Measure,
+        Job::People,
+        Job::Text,
+        Job::Describe,
+        Job::Commons,
+    ];
     /// Those any album may be asked for, in the same order.
-    pub const OF_ANY_ALBUM: [Job; 3] = [Job::Measure, Job::People, Job::Describe];
+    pub const OF_ANY_ALBUM: [Job; 4] = [Job::Measure, Job::People, Job::Text, Job::Describe];
 
     pub fn as_str(self) -> &'static str {
         match self {
             Job::Measure => "measure",
             Job::People => "people",
+            Job::Text => "text",
             Job::Describe => "describe",
             Job::Commons => "commons",
         }
@@ -264,6 +273,14 @@ mod tests {
         queue.done(HOME, Job::Measure);
         assert_eq!(queue.next(|_| true), None);
         assert!(queue.albums().is_empty());
+    }
+
+    #[test]
+    fn text_is_read_after_the_people_and_before_describing() {
+        let mut queue = Queue::default();
+        queue.ask(TOUR, &[Job::Describe, Job::Text, Job::People]);
+        assert_eq!(queue.albums()[0].jobs, Job::OF_ANY_ALBUM);
+        assert_eq!(Job::parse("text"), Some(Job::Text));
     }
 
     #[test]

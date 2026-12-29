@@ -2483,6 +2483,9 @@ msgstr "archivos sin imagen legible (consulta el Registro)"
 msgid "Small pictures not made"
 msgstr "Miniaturas no creadas"
 
+msgid "text not read"
+msgstr "texto sin leer"
+
 msgid "no model was chosen"
 msgstr "no se ha elegido ningún modelo"
 
@@ -2503,6 +2506,9 @@ msgstr "Calidad, fotos parecidas y personas"
 
 msgid "Quality and look-alikes"
 msgstr "Calidad y fotos parecidas"
+
+msgid "Reading text"
+msgstr "Lectura del texto"
 
 msgid "Describing"
 msgstr "Descripción"
@@ -3002,11 +3008,17 @@ msgstr "Rellenar los campos de Wikimedia Commons con IA"
 msgid "Find people"
 msgstr "Buscar personas"
 
+msgid "Read text"
+msgstr "Leer el texto"
+
 msgid "Describe photos"
 msgstr "Describir las fotos"
 
 msgid "People found"
 msgstr "Personas encontradas"
+
+msgid "Text read"
+msgstr "Texto leído"
 
 msgid "Descriptions"
 msgstr "Descripciones"
@@ -4337,6 +4349,9 @@ msgstr "Una vez importadas, las fotos reciben estrellas según su nitidez y su e
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Una vez importadas las fotos, se buscan sus caras, para nombrar a las personas"
 
+msgid "Once imported, the text written on the photos (signs, menus, posters…) is read, to find them by it. It takes about 2 seconds per photo."
+msgstr "Tras la importación, se lee el texto escrito en las fotos (letreros, menús, carteles…), para encontrarlas por él. Tarda unos 2 segundos por foto."
+
 msgid "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr "Una vez importadas las fotos, un modelo escribe un título, un pie de foto y palabras clave para las que no los tienen; las fotos casi idénticas reciben los mismos. Esto necesita «Calidad y fotos parecidas», que esta casilla marca y mantiene marcada."
 
@@ -5014,6 +5029,9 @@ msgstr "fotos de esta página se parecen"
 
 msgid "Nothing to measure"
 msgstr "Nada que medir"
+
+msgid "No text found"
+msgstr "Ningún texto encontrado"
 
 msgid "wrote nothing"
 msgstr "no ha escrito nada"
@@ -5980,6 +5998,11 @@ msgid "{} photo is waiting to be copied there."
 msgid_plural "{} photos are waiting to be copied there."
 msgstr[0] "{} foto espera a ser copiada allí."
 msgstr[1] "{} fotos esperan a ser copiadas allí."
+
+msgid "line"
+msgid_plural "lines"
+msgstr[0] "línea"
+msgstr[1] "líneas"
 
 msgid "album has photos in the trash"
 msgid_plural "albums have photos in the trash"

@@ -577,7 +577,7 @@ fn apply_theme(theme: &str) {
 /// stored, the current value, and the message that carries a new choice.
 /// The order the jobs are offered in: describing beside the quality and
 /// look-alikes it needs, which is not the order they are done in.
-const SHOWN_JOBS: [Job; 3] = [Job::Measure, Job::Describe, Job::People];
+const SHOWN_JOBS: [Job; 4] = [Job::Measure, Job::Describe, Job::People, Job::Text];
 
 type SettingChoice<'a> = (
     String,
@@ -2799,6 +2799,7 @@ fn at_import_name(job: Job) -> String {
     match job {
         Job::Measure => tr("Quality and look-alikes"),
         Job::People => tr("Find people"),
+        Job::Text => tr("Read text"),
         Job::Describe => tr("Describe photos"),
         Job::Commons => fill_with_ai(),
     }
@@ -2809,6 +2810,7 @@ fn worked_out_name(job: Job) -> String {
     match job {
         Job::Measure => tr("Quality and look-alikes"),
         Job::People => tr("People found"),
+        Job::Text => tr("Text read"),
         Job::Describe => tr("Descriptions"),
         Job::Commons => tr("Wikimedia Commons fields"),
     }
@@ -2943,6 +2945,7 @@ fn job_name(job: Job) -> String {
     match job {
         Job::Measure => tr("Quality and look-alikes"),
         Job::People => tr("People"),
+        Job::Text => tr("Reading text"),
         Job::Describe => tr("Describing"),
         Job::Commons => tr("Wikimedia Commons fields"),
     }
@@ -3002,7 +3005,7 @@ struct ImportPage {
     /// The room left on the working drive, or how much it lacks.
     room: gtk::Label,
     /// What is worked out of the photos once imported, as [`Job::OF_ANY_ALBUM`].
-    after: [gtk::CheckButton; 3],
+    after: [gtk::CheckButton; 4],
     /// Whether the boxes that are off for want of an AI were ticked, and why
     /// they are off.
     ticked_with_ai: RefCell<HashMap<Job, bool>>,
@@ -9805,6 +9808,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
                 |ai| ai.does(Job::People),
                 |settings| settings.at_import(Job::People),
             )),
+            Job::Text => Some((
+                |ai| ai.does(Job::Text),
+                |settings| settings.at_import(Job::Text),
+            )),
             Job::Describe => Some((Ai::asks_llm, |settings| settings.at_import(Job::Describe))),
             Job::Measure | Job::Commons => None,
         };
@@ -11187,7 +11194,7 @@ fn build_import_page(
     sender: &Sender<Message>,
     by_place: bool,
     takes: Takes,
-    ticked: [bool; 3],
+    ticked: [bool; 4],
 ) -> ImportPage {
     let page = page_box();
     // What stays in sight above the lines. It asks for no height of its
@@ -11211,7 +11218,7 @@ fn build_import_page(
     for (box_of, ticked) in after.iter().zip(ticked) {
         box_of.set_active(ticked);
     }
-    // Describing beside what it needs, people last.
+    // Describing beside what it needs.
     for job in SHOWN_JOBS {
         top.append(
             &after[Job::OF_ANY_ALBUM
@@ -11227,6 +11234,9 @@ fn build_import_page(
         "Once imported, the faces of the photos are looked for, to name the people",
     )));
     after[2].set_tooltip_text(Some(&tr(
+        "Once imported, the text written on the photos (signs, menus, posters…) is read, to find them by it. It takes about 2 seconds per photo.",
+    )));
+    after[3].set_tooltip_text(Some(&tr(
         "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked.",
     )));
     // Describing leans on which photos look alike.
@@ -11237,8 +11247,8 @@ fn build_import_page(
         }
         measure.set_sensitive(!describe.is_active());
     };
-    needs_measure(&after[2]);
-    after[2].connect_toggled(needs_measure);
+    needs_measure(&after[3]);
+    after[3].connect_toggled(needs_measure);
     let start = gtk::Button::with_label(&tr("Import"));
     start.add_css_class("suggested-action");
     start.set_valign(gtk::Align::Center);
@@ -16279,7 +16289,7 @@ impl Ui {
                 task,
                 root,
                 some,
-                ai.does(Job::People),
+                Job::ALL.into_iter().filter(|job| ai.does(*job)).collect(),
                 describer,
                 cancel,
             );
@@ -17571,6 +17581,17 @@ impl Ui {
                     false => format!("{found}: {}", named.join(", ")),
                 }
             };
+            let text = if lacks(folder.text_unread()?) {
+                lacking(album, Job::Text)
+            } else {
+                match folder.text()?.iter().find(|(read, _)| read == stem) {
+                    Some((_, lines)) => {
+                        let lines = lines.len() as u32;
+                        format!("{lines} {}", ngettext("line", "lines", lines))
+                    }
+                    None => tr("No text found"),
+                }
+            };
             let described = match folder.described_of(stem)? {
                 Some(wrote) if wrote.caption.is_empty() && wrote.keywords.is_empty() => {
                     format!("{} {}", wrote.model, tr("wrote nothing"))
@@ -17581,6 +17602,7 @@ impl Ui {
             all.push(vec![
                 (worked_out_name(Job::Measure), quality),
                 (worked_out_name(Job::People), people),
+                (worked_out_name(Job::Text), text),
                 (worked_out_name(Job::Describe), described),
             ]);
             Ok(all)
@@ -18558,6 +18580,8 @@ impl Ui {
                 "quality"
             } else if name == worked_out_name(Job::People) {
                 "people"
+            } else if name == worked_out_name(Job::Text) {
+                "text"
             } else if name == worked_out_name(Job::Describe) {
                 "published"
             } else {

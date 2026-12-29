@@ -2483,6 +2483,9 @@ msgstr "bestanden zonder leesbaar beeld (zie het Logboek)"
 msgid "Small pictures not made"
 msgstr "Miniaturen niet gemaakt"
 
+msgid "text not read"
+msgstr "tekst niet gelezen"
+
 msgid "no model was chosen"
 msgstr "er is geen model gekozen"
 
@@ -2503,6 +2506,9 @@ msgstr "Kwaliteit, gelijkende foto’s en personen"
 
 msgid "Quality and look-alikes"
 msgstr "Kwaliteit en gelijkende foto’s"
+
+msgid "Reading text"
+msgstr "Tekst lezen"
 
 msgid "Describing"
 msgstr "Beschrijven"
@@ -3002,11 +3008,17 @@ msgstr "Velden van Wikimedia Commons invullen met AI"
 msgid "Find people"
 msgstr "Personen zoeken"
 
+msgid "Read text"
+msgstr "Tekst lezen"
+
 msgid "Describe photos"
 msgstr "Foto’s beschrijven"
 
 msgid "People found"
 msgstr "Gevonden personen"
+
+msgid "Text read"
+msgstr "Gelezen tekst"
 
 msgid "Descriptions"
 msgstr "Beschrijvingen"
@@ -4337,6 +4349,9 @@ msgstr "Na het importeren krijgen foto’s sterren op basis van scherpte en beli
 msgid "Once imported, the faces of the photos are looked for, to name the people"
 msgstr "Na het importeren worden de gezichten op de foto’s gezocht, om de personen een naam te geven"
 
+msgid "Once imported, the text written on the photos (signs, menus, posters…) is read, to find them by it. It takes about 2 seconds per photo."
+msgstr "Na het importeren wordt de tekst op de foto’s gelezen (borden, menu’s, affiches…), om ze daarmee terug te vinden. Dat duurt ongeveer 2 seconden per foto."
+
 msgid "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr "Na het importeren schrijft een model een titel, een bijschrift en trefwoorden voor de foto’s die er geen hebben; bijna identieke foto’s krijgen dezelfde. Dit heeft “Kwaliteit en gelijkende foto’s” nodig, dat hierdoor aangevinkt wordt en blijft."
 
@@ -5014,6 +5029,9 @@ msgstr "foto’s op deze pagina lijken op elkaar"
 
 msgid "Nothing to measure"
 msgstr "Niets te meten"
+
+msgid "No text found"
+msgstr "Geen tekst gevonden"
 
 msgid "wrote nothing"
 msgstr "schreef niets"
@@ -5980,6 +5998,11 @@ msgid "{} photo is waiting to be copied there."
 msgid_plural "{} photos are waiting to be copied there."
 msgstr[0] "{} foto wacht om daarheen te worden gekopieerd."
 msgstr[1] "{} foto’s wachten om daarheen te worden gekopieerd."
+
+msgid "line"
+msgid_plural "lines"
+msgstr[0] "regel"
+msgstr[1] "regels"
 
 msgid "album has photos in the trash"
 msgid_plural "albums have photos in the trash"

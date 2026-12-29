@@ -64,6 +64,7 @@ const DESCRIBE_LANGUAGE: &str = "describe-language";
 const DESCRIBE_BY_ITSELF: &str = "describe-by-itself";
 const MEASURE_AT_IMPORT: &str = "measure-at-import";
 const PEOPLE_AT_IMPORT: &str = "people-at-import";
+const TEXT_AT_IMPORT: &str = "text-at-import";
 const POST_MODEL: &str = "post-model";
 const POST_LANGUAGE: &str = "post-language";
 const LAST_ALBUM: &str = "last-album";
@@ -445,7 +446,7 @@ impl Ai {
     pub fn does(self, job: Job) -> bool {
         match job {
             Job::Measure => true,
-            Job::People => self != Ai::Off,
+            Job::People | Job::Text => self != Ai::Off,
             Job::Describe => self.asks_llm(),
             Job::Commons => self.writes(),
         }
@@ -486,6 +487,7 @@ fn at_import_key(job: Job) -> &'static str {
     match job {
         Job::Measure => MEASURE_AT_IMPORT,
         Job::People => PEOPLE_AT_IMPORT,
+        Job::Text => TEXT_AT_IMPORT,
         Job::Describe => DESCRIBE_BY_ITSELF,
         Job::Commons => COMMONS_AT_IMPORT,
     }
@@ -1056,10 +1058,11 @@ impl Settings {
     /// opens: the photos imported are then worked on.
     pub fn at_import(&self, job: Job) -> bool {
         // Absent until the user chooses: what is quick is done, what a model
-        // writes only when they ask.
+        // writes and reading text, which takes seconds for each photo, only
+        // when they ask.
         self.file
             .boolean(GROUP, at_import_key(job))
-            .unwrap_or(!matches!(job, Job::Describe | Job::Commons))
+            .unwrap_or(matches!(job, Job::Measure | Job::People))
     }
 
     pub fn set_at_import(&self, job: Job, ticked: bool) -> Result<(), glib::Error> {
@@ -1822,11 +1825,12 @@ mod tests {
     #[test]
     fn without_ai_photos_are_still_measured() {
         let done = |ai: Ai| Job::ALL.map(|job| ai.does(job));
-        // Measuring, finding people, describing, the fields of Commons.
-        assert_eq!(done(Ai::Off), [true, false, false, false]);
-        assert_eq!(done(Ai::BuiltIn), [true, true, false, false]);
-        assert_eq!(done(Ai::NoTexts), [true, true, true, false]);
-        assert_eq!(done(Ai::All), [true, true, true, true]);
+        // Measuring, finding people, reading text, describing, the fields of
+        // Commons.
+        assert_eq!(done(Ai::Off), [true, false, false, false, false]);
+        assert_eq!(done(Ai::BuiltIn), [true, true, true, false, false]);
+        assert_eq!(done(Ai::NoTexts), [true, true, true, true, false]);
+        assert_eq!(done(Ai::All), [true, true, true, true, true]);
         assert!(!Ai::BuiltIn.writes() && Ai::All.writes());
         assert!(Ai::NoTexts.asks_llm() && !Ai::NoTexts.writes());
     }

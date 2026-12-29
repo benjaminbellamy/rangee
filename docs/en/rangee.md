@@ -1476,6 +1476,27 @@ health data, so it is read instead: all its files, or the whole card. The
 report tells what could not be read and the reading speed. Nothing is
 written on the card.
 
+### Speed test
+
+**Speed test**, under **More** on the card of a drive or of a memory card,
+measures how fast it is. Each result is kept with the health reports, and
+tells how long 64 GB of photos would take. When the speed has halved since
+the first test, the report says so: the drive or the card may be wearing
+out.
+
+- **A drive**: rangée writes a temporary file of up to 1 GB, reads it back
+  and deletes it, in 30 seconds at most. Your photos are not touched. It
+  needs 5 GB of free room. On a NAS, the network counts too.
+- **A memory card**: rangée only reads photos, for 15 seconds at most. The
+  reader of the card counts too: compare tests made with the same one.
+- **Writing on a memory card**: **Test writing too…**, in the health reports
+  of the card, asks first, then writes a temporary file and deletes it. Do
+  not do it if you deleted photos by mistake and still hope to recover them.
+  The button is grey when the card is locked or too full.
+
+Some cards have no number to be known by. Their reports are kept together
+with those of other such cards of the same size.
+
 ## How photos are filed on the drive
 
 ![How the working drive is laid out](drive.svg)

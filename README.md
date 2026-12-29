@@ -166,6 +166,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Empties the laptop for the next trip, once each photo is proven to be on the
   main drive, and remembers what it held.
 - Verifies the drive and reports on its health.
+- Tests how fast a drive or a memory card is, and tells when it has become much
+  slower.
 - Tells you, behind a bell, what went wrong, which copies and backups are
   late, which drives are nearly full, and which long tasks are done.
 - Shows there too the messages of its website: a new version, something
@@ -188,11 +190,10 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **A speed test** for cards and disks.
-- **Scripts** in Lua, and an MCP server so that an assistant can drive
-  rangée.
 - **Sorting the albums** by name, by date, by number of photos or by average
   rating, up or down.
+- **Scripts** in Lua, and an MCP server so that an assistant can drive
+  rangée.
 - **A licence and watermarks on shared photos**, wherever they are shared: the
   licence, the name of the author, and a mark that identifies the photo,
   visible or invisible.

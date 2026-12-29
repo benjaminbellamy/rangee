@@ -1588,6 +1588,30 @@ wordt daarom gelezen: alle bestanden erop, of de hele kaart. Het rapport
 meldt wat niet kon worden gelezen en de leessnelheid. Er wordt niets op de
 kaart geschreven.
 
+### Snelheidstest
+
+**Snelheidstest**, onder **Meer** op de kaart van een schijf of een
+geheugenkaart, meet hoe snel die is. Elk resultaat wordt bij de
+gezondheidsrapporten bewaard en zegt hoe lang 64 GB aan foto’s zou duren. Is
+de snelheid sinds de eerste test gehalveerd, dan zegt het rapport dat: de
+schijf of de kaart is misschien aan het slijten.
+
+- **Een schijf**: rangée schrijft een tijdelijk bestand van hoogstens 1 GB,
+  leest het terug en verwijdert het, in hoogstens 30 seconden. Uw foto’s
+  worden niet aangeraakt. Er is 5 GB vrije ruimte nodig. Bij een NAS telt
+  ook het netwerk mee.
+- **Een geheugenkaart**: rangée leest alleen foto’s, hoogstens 15 seconden
+  lang. Ook de kaartlezer telt mee: vergelijk tests die met dezelfde zijn
+  gedaan.
+- **Op een geheugenkaart schrijven**: **Ook schrijven testen…**, in de
+  gezondheidsrapporten van de kaart, vraagt het eerst, schrijft dan een
+  tijdelijk bestand en verwijdert het. Doe het niet als u per ongeluk foto’s
+  hebt verwijderd en ze nog hoopt terug te halen. De knop is grijs als de
+  kaart vergrendeld of te vol is.
+
+Sommige kaarten hebben geen nummer waaraan ze te herkennen zijn. Hun
+rapporten staan samen met die van andere zulke kaarten van dezelfde grootte.
+
 ## Hoe foto’s op de schijf worden opgeborgen
 
 ![Hoe de werkschijf is ingedeeld](drive.svg)

@@ -1574,6 +1574,29 @@ tarjeta de memoria no da datos de salud, así que en su lugar se lee: todos
 sus archivos, o la tarjeta entera. El informe indica lo que no se pudo leer
 y la velocidad de lectura. No se escribe nada en la tarjeta.
 
+### Prueba de velocidad
+
+**Prueba de velocidad**, en **Más** en la ficha de una unidad o de una
+tarjeta de memoria, mide su velocidad. Cada resultado se guarda con los
+informes de salud y dice cuánto tardarían 64 GB de fotos. Cuando la
+velocidad ha bajado a la mitad desde la primera prueba, el informe lo dice:
+puede que la unidad o la tarjeta se esté gastando.
+
+- **Una unidad**: rangée escribe un archivo temporal de 1 GB como máximo, lo
+  lee y lo elimina, en 30 segundos como máximo. Tus fotos no se tocan. Hacen
+  falta 5 GB libres. En un NAS, la red también cuenta.
+- **Una tarjeta de memoria**: rangée solo lee fotos, durante 15 segundos
+  como máximo. El lector de la tarjeta también cuenta: compara pruebas
+  hechas con el mismo.
+- **Escribir en una tarjeta de memoria**: **Probar también la escritura…**,
+  en los informes de salud de la tarjeta, pregunta primero, después escribe
+  un archivo temporal y lo elimina. No lo hagas si has eliminado fotos por
+  error y aún esperas recuperarlas. El botón está gris cuando la tarjeta
+  está bloqueada o demasiado llena.
+
+Algunas tarjetas no tienen un número que permita reconocerlas. Sus informes
+se guardan junto con los de otras tarjetas así del mismo tamaño.
+
 ## Cómo se guardan las fotos en la unidad
 
 ![Cómo se organiza la unidad de trabajo](drive.svg)

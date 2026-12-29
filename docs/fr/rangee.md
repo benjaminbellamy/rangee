@@ -1611,6 +1611,30 @@ carte mémoire ne donne aucune donnée de santé, elle est donc lue à la
 place : tous ses fichiers, ou la carte entière. Le rapport indique ce qui
 n’a pas pu être lu et la vitesse de lecture. Rien n’est écrit sur la carte.
 
+### Test de vitesse
+
+**Test de vitesse**, sous **Plus** sur la carte d’un disque ou d’une carte
+mémoire, mesure sa vitesse. Chaque résultat est gardé avec les rapports de
+santé, et dit combien de temps prendraient 64 Go de photos. Quand la vitesse
+a baissé de moitié depuis le premier test, le rapport le dit : le disque ou
+la carte s’use peut-être.
+
+- **Un disque** : rangée écrit un fichier temporaire de 1 Go au plus, le
+  relit et le supprime, en 30 secondes au plus. Vos photos ne sont pas
+  touchées. Il faut 5 Go de place libre. Sur un NAS, le réseau compte aussi.
+- **Une carte mémoire** : rangée lit seulement des photos, pendant 15
+  secondes au plus. Le lecteur de la carte compte aussi : comparez des tests
+  faits avec le même.
+- **Écrire sur une carte mémoire** : **Tester aussi l’écriture…**, dans les
+  rapports de santé de la carte, pose d’abord une question, puis écrit un
+  fichier temporaire et le supprime. Ne le faites pas si vous avez supprimé
+  des photos par erreur et espérez encore les récupérer. Le bouton est gris
+  quand la carte est verrouillée ou trop pleine.
+
+Certaines cartes n’ont pas de numéro qui permette de les reconnaître. Leurs
+rapports sont rangés avec ceux d’autres cartes du même genre et de la même
+taille.
+
 ## Comment les photos sont rangées sur le disque
 
 ![Comment le disque de travail est organisé](drive.svg)

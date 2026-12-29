@@ -1570,6 +1570,30 @@ suoi file, o l'intera scheda. Il rapporto indica ciò che non è stato
 possibile leggere e la velocità di lettura. Nulla viene scritto sulla
 scheda.
 
+### Test di velocità
+
+**Test di velocità**, in **Altro** sulla scheda di un'unità o di una scheda
+di memoria, misura quanto è veloce. Ogni risultato è conservato con i
+rapporti di salute e dice quanto tempo richiederebbero 64 GB di foto. Quando
+la velocità si è dimezzata dal primo test, il rapporto lo dice: l'unità o la
+scheda forse si sta consumando.
+
+- **Un'unità**: rangée scrive un file temporaneo di 1 GB al massimo, lo
+  rilegge e lo elimina, in 30 secondi al massimo. Le foto non vengono
+  toccate. Servono 5 GB liberi. Su un NAS conta anche la rete.
+- **Una scheda di memoria**: rangée legge soltanto delle foto, per 15
+  secondi al massimo. Conta anche il lettore della scheda: vanno confrontati
+  test fatti con lo stesso.
+- **Scrivere su una scheda di memoria**: **Prova anche la scrittura…**, nei
+  rapporti di salute della scheda, prima chiede, poi scrive un file
+  temporaneo e lo elimina. Da evitare se delle foto sono state eliminate per
+  errore e si spera ancora di recuperarle. Il pulsante è grigio quando la
+  scheda è bloccata o troppo piena.
+
+Alcune schede non hanno un numero che permetta di riconoscerle. I loro
+rapporti stanno insieme a quelli di altre schede simili della stessa
+dimensione.
+
 ## Come sono archiviate le foto sull'unità
 
 ![Com'è organizzata l'unità di lavoro](drive.svg)

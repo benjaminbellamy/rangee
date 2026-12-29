@@ -1636,6 +1636,29 @@ wird deshalb gelesen: alle ihre Dateien oder die ganze Karte. Der Bericht
 sagt, was nicht gelesen werden konnte, und nennt die Lesegeschwindigkeit.
 Auf die Karte wird nichts geschrieben.
 
+### Geschwindigkeitstest
+
+**Geschwindigkeitstest**, unter **Mehr** auf der Karte eines Laufwerks oder
+einer Speicherkarte, misst, wie schnell es ist. Jedes Ergebnis bleibt bei
+den Gesundheitsberichten und sagt, wie lange 64 GB Fotos dauern würden. Hat
+sich die Geschwindigkeit seit dem ersten Test halbiert, sagt es der Bericht:
+Das Laufwerk oder die Karte ist vielleicht abgenutzt.
+
+- **Ein Laufwerk**: rangée schreibt eine temporäre Datei von höchstens 1 GB,
+  liest sie zurück und löscht sie, in höchstens 30 Sekunden. Ihre Fotos
+  werden nicht angerührt. Es braucht 5 GB freien Platz. Bei einem NAS zählt
+  auch das Netzwerk.
+- **Eine Speicherkarte**: rangée liest nur Fotos, höchstens 15 Sekunden
+  lang. Auch das Lesegerät zählt: Vergleichen Sie Tests mit demselben.
+- **Auf eine Speicherkarte schreiben**: **Auch Schreiben testen…**, in den
+  Gesundheitsberichten der Karte, fragt zuerst, schreibt dann eine temporäre
+  Datei und löscht sie. Tun Sie es nicht, wenn Sie Fotos versehentlich
+  gelöscht haben und sie noch zu retten hoffen. Die Schaltfläche ist grau,
+  wenn die Karte gesperrt oder zu voll ist.
+
+Manche Karten haben keine Nummer, an der man sie erkennt. Ihre Berichte
+liegen zusammen mit denen anderer solcher Karten gleicher Größe.
+
 ## Wie Fotos auf dem Laufwerk abgelegt werden
 
 ![Wie das Arbeitslaufwerk aufgebaut ist](drive.svg)

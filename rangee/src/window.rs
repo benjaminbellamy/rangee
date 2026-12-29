@@ -66,7 +66,7 @@ use crate::empty_window;
 use crate::face_fields::FaceFields;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
 use crate::heading::Title;
-use crate::health_window::Tested;
+use crate::health_window::{Tested, lasted, to_the_minute};
 use crate::hold_window;
 use crate::immich_window::ImmichWindow;
 use crate::kept;
@@ -5794,17 +5794,6 @@ pub fn names_holding(names: &[String], typed: &str) -> Vec<String> {
         .collect()
 }
 
-/// Hours, minutes and seconds, as 1:02:03.
-fn clock(time: Duration) -> String {
-    let seconds = time.as_secs();
-    format!(
-        "{}:{:02}:{:02}",
-        seconds / 3600,
-        seconds / 60 % 60,
-        seconds % 60
-    )
-}
-
 /// What the reminder of the backups to a storage is known by.
 fn news_path() -> PathBuf {
     glib::user_data_dir().join("rangee").join("news")
@@ -5854,9 +5843,9 @@ fn time_left(elapsed: Duration, fraction: f64) -> Option<Duration> {
 /// an ended one, how long it took.
 fn task_times(elapsed: Duration, fraction: Option<f64>, now: chrono::NaiveDateTime) -> String {
     let Some(fraction) = fraction else {
-        return format!("{} {}", tr("Took"), clock(elapsed));
+        return format!("{} {}", tr("Took"), lasted(elapsed.as_secs_f64()));
     };
-    let ran = format!("{} {}", tr("Elapsed"), clock(elapsed));
+    let ran = format!("{} {}", tr("Elapsed"), lasted(elapsed.as_secs_f64()));
     let Some(left) = time_left(elapsed, fraction) else {
         return ran;
     };
@@ -5871,7 +5860,7 @@ fn task_times(elapsed: Duration, fraction: Option<f64>, now: chrono::NaiveDateTi
         "{ran} — {} {} {} {end}",
         tr("about"),
         // What is left is a guess: seconds would be noise.
-        clock(Duration::from_secs(left.as_secs().div_ceil(60) * 60)),
+        to_the_minute(left.as_secs().div_ceil(60).max(1)),
         tr("left, ends about"),
     )
 }
@@ -17466,7 +17455,7 @@ impl Ui {
             self.tell(
                 kind,
                 format!("{} — {what}", tr("Analysing photos")),
-                format!("{} {}", tr("Took"), clock(worked)),
+                format!("{} {}", tr("Took"), lasted(worked.as_secs_f64())),
                 page_of(&albums),
             );
         }
@@ -25640,12 +25629,12 @@ mod tests {
         assert_eq!(time_left(minutes(10), 0.25), Some(minutes(30)));
         assert_eq!(
             task_times(minutes(10), Some(0.25), at(17, 14, 0)),
-            "Elapsed 0:10:00 — about 0:30:00 left, ends about 14:30"
+            "Elapsed 10 min 00 s — about 30 min left, ends about 14:30"
         );
         // Past midnight, the day is told.
         assert_eq!(
             task_times(minutes(90), Some(0.25), at(17, 22, 0)),
-            "Elapsed 1:30:00 — about 4:30:00 left, ends about 2026-12-18 02:30"
+            "Elapsed 1 h 30 min 00 s — about 4 h 30 min left, ends about 2026-12-18 02:30"
         );
     }
 
@@ -25656,9 +25645,12 @@ mod tests {
             .and_hms_opt(14, 0, 0)
             .unwrap();
         let seconds = Duration::from_secs;
-        assert_eq!(task_times(seconds(75), Some(0.0), now), "Elapsed 0:01:15");
-        assert_eq!(task_times(seconds(1), Some(0.5), now), "Elapsed 0:00:01");
-        assert_eq!(task_times(seconds(3725), None, now), "Took 1:02:05");
+        assert_eq!(
+            task_times(seconds(75), Some(0.0), now),
+            "Elapsed 1 min 15 s"
+        );
+        assert_eq!(task_times(seconds(1), Some(0.5), now), "Elapsed 1 s");
+        assert_eq!(task_times(seconds(3725), None, now), "Took 1 h 02 min 05 s");
     }
 
     #[test]

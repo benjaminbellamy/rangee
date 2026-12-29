@@ -205,7 +205,7 @@ impl HealthWindow {
 }
 
 /// How long something took, to the second.
-fn lasted(seconds: f64) -> String {
+pub fn lasted(seconds: f64) -> String {
     let seconds = seconds.round() as u64;
     if seconds < 60 {
         format!("{seconds} s")
@@ -235,8 +235,15 @@ const EXAMPLE: u64 = 64_000_000_000;
 /// About how long that many bytes take, in minutes.
 fn about(bytes: u64, per_second: f64) -> String {
     let minutes = (bytes as f64 / per_second / 60.0).round() as u64;
+    match minutes {
+        0 => tr("less than a minute"),
+        minutes => to_the_minute(minutes),
+    }
+}
+
+/// So many minutes, in hours and minutes.
+pub fn to_the_minute(minutes: u64) -> String {
     match (minutes / 60, minutes % 60) {
-        (0, 0) => tr("less than a minute"),
         (0, minutes) => format!("{minutes} min"),
         (hours, minutes) => format!("{hours} h {minutes:02} min"),
     }

@@ -1,0 +1,158 @@
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#fff, #161616);
+  --ink: light-dark(#1d1d1d, #f0f0f0);
+  --quiet: light-dark(#666, #aaa);
+  --button: light-dark(#ececec, #2c2c2c);
+  --row: 260px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 17px/1.5 system-ui, sans-serif;
+}
+header {
+  padding: clamp(24px, 5vw, 64px) clamp(16px, 4vw, 48px) clamp(16px, 3vw, 32px);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 52px);
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+header p {
+  max-width: 65ch;
+  margin: 12px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.about {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 16px;
+  color: var(--quiet);
+}
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#start {
+  padding: 0 20px 0 14px;
+  background: var(--button);
+  color: var(--ink);
+}
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:focus-visible { outline: 3px solid #e95420; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+main { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 6px; }
+/* Takes what the last row leaves, for its photos not to be stretched. */
+main::after { content: ""; flex: 1000000 0 0; }
+figure { margin: 0; height: var(--row); flex: 1 1 auto; }
+/* Once the page knows the shape of each photo, a row fills the width and
+   shows them whole. */
+.shaped figure {
+  height: auto;
+  flex: var(--shape) 1 calc(var(--shape) * var(--row));
+  aspect-ratio: var(--shape);
+}
+figure a { display: block; height: 100%; }
+figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--button);
+}
+figcaption { display: none; }
+footer { padding: 32px clamp(16px, 4vw, 48px); color: var(--quiet); }
+
+dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  touch-action: pinch-zoom;
+  user-select: none;
+}
+dialog img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+dialog img.on { opacity: 1; }
+.over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+  transition: opacity 0.35s;
+}
+.top { top: 0; background: linear-gradient(#000a, #0000); }
+#count { flex: 1; padding-left: 10px; font-variant-numeric: tabular-nums; }
+.bottom {
+  bottom: 0;
+  justify-content: center;
+  padding-block: 40px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(#0000, #000b);
+  pointer-events: none;
+}
+#caption { max-width: 70ch; text-align: center; overflow-wrap: anywhere; }
+.side {
+  position: absolute;
+  top: calc(50% - 28px);
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: #0006;
+  transition: opacity 0.35s;
+}
+#previous { left: 12px; }
+#next { right: 12px; }
+/* While photos follow one another, only they are seen. */
+.alone { cursor: none; }
+.alone .over, .alone .side { opacity: 0; }
+
+@media (max-width: 700px) {
+  :root { --row: 150px; }
+  main { gap: 3px; padding: 0 3px; }
+  .side { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

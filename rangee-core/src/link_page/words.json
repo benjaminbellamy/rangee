@@ -1,0 +1,74 @@
+{
+  "en": {
+    "photo": "photo",
+    "photos": "photos",
+    "slideshow": "Slideshow",
+    "close": "Close",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "play": "Play",
+    "pause": "Pause",
+    "full": "Full screen",
+    "download": "Download this photo"
+  },
+  "fr": {
+    "photo": "photo",
+    "photos": "photos",
+    "slideshow": "Diaporama",
+    "close": "Fermer",
+    "previous": "Photo précédente",
+    "next": "Photo suivante",
+    "play": "Lecture",
+    "pause": "Pause",
+    "full": "Plein écran",
+    "download": "Télécharger cette photo"
+  },
+  "de": {
+    "photo": "Foto",
+    "photos": "Fotos",
+    "slideshow": "Diaschau",
+    "close": "Schließen",
+    "previous": "Vorheriges Foto",
+    "next": "Nächstes Foto",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "full": "Vollbild",
+    "download": "Dieses Foto herunterladen"
+  },
+  "es": {
+    "photo": "foto",
+    "photos": "fotos",
+    "slideshow": "Pase de diapositivas",
+    "close": "Cerrar",
+    "previous": "Foto anterior",
+    "next": "Foto siguiente",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "full": "Pantalla completa",
+    "download": "Descargar esta foto"
+  },
+  "it": {
+    "photo": "foto",
+    "photos": "foto",
+    "slideshow": "Presentazione",
+    "close": "Chiudi",
+    "previous": "Foto precedente",
+    "next": "Foto successiva",
+    "play": "Avvia",
+    "pause": "Pausa",
+    "full": "Schermo intero",
+    "download": "Scarica questa foto"
+  },
+  "nl": {
+    "photo": "foto",
+    "photos": "foto’s",
+    "slideshow": "Diavoorstelling",
+    "close": "Sluiten",
+    "previous": "Vorige foto",
+    "next": "Volgende foto",
+    "play": "Afspelen",
+    "pause": "Pauze",
+    "full": "Volledig scherm",
+    "download": "Deze foto downloaden"
+  }
+}

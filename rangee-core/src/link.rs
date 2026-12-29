@@ -18,6 +18,7 @@ use sha2::{Digest, Sha256};
 use crate::folder_db::{FolderDb, RANGEE_DIR, listed_exports, write_atomically};
 use crate::hash::to_hex;
 use crate::image_copy::{TwoSizes, two_sizes_of};
+use crate::link_page::{OnPage, page};
 use crate::marks::{Codes, Marks};
 use crate::publish::{Files, NotPublished, Published, files_to_send};
 use crate::rights::{Licence, Rights};
@@ -250,66 +251,6 @@ pub(crate) fn merge(here: &Path, there: &Path) -> Result<()> {
         }
     }
     Ok(())
-}
-
-/// A photo as the page shows it.
-struct OnPage {
-    name: String,
-    small: String,
-    size: (u32, u32),
-    small_size: (u32, u32),
-    caption: String,
-}
-
-fn escaped(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-}
-
-/// The page: it holds all it needs but the photos beside it, and is told to
-/// load nothing from anywhere else.
-fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
-    let title = escaped(album.title.trim());
-    let text = match album.text.trim() {
-        "" => String::new(),
-        text => format!("<p>{}</p>\n", escaped(text)),
-    };
-    let shown: String = photos
-        .iter()
-        .map(|photo| {
-            let caption = escaped(&photo.caption);
-            let told = match caption.as_str() {
-                "" => String::new(),
-                _ => format!("<figcaption>{caption}</figcaption>"),
-            };
-            format!(
-                "<figure><a href=\"{}\" data-size=\"{}x{}\"><img src=\"{}\" width=\"{}\" \
-                 height=\"{}\" alt=\"{caption}\" loading=\"lazy\"></a>{told}</figure>\n",
-                photo.name,
-                photo.size.0,
-                photo.size.1,
-                photo.small,
-                photo.small_size.0,
-                photo.small_size.1
-            )
-        })
-        .collect();
-    let rights = match &album.rights {
-        Some(rights) => format!("<footer>{}</footer>\n", escaped(&rights.line())),
-        None => String::new(),
-    };
-    format!(
-        "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n\
-         <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
-         <meta name=\"robots\" content=\"noindex, nofollow\">\n\
-         <meta name=\"referrer\" content=\"no-referrer\">\n\
-         <meta http-equiv=\"Content-Security-Policy\" \
-         content=\"default-src 'none'; img-src 'self'\">\n\
-         <title>{title}</title>\n</head>\n<body>\n<h1>{title}</h1>\n{text}{shown}{rights}\
-         </body>\n</html>\n"
-    )
 }
 
 /// The files of a photo to send, by their names, and how the page shows it.

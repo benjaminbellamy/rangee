@@ -11,6 +11,8 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use common::{card, import_card, jpeg_at, picture, target};
 use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
@@ -21,6 +23,7 @@ use rangee_core::rights::{Licence, Rights};
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::sync::{start_copy, sync};
 use rangee_core::traced::by_code;
+use sha2::{Digest, Sha256};
 
 const ALBUM: &str = "2026/2026-08 Shoot";
 const DATE: &str = "2026:08:12 20:22:40";
@@ -246,6 +249,13 @@ fn an_album_is_a_page_anyone_opens_with_photos_that_say_nothing_else() {
     assert!(page.contains("<figcaption>Ada &lt;b&gt;&amp; Bo&lt;/b&gt;</figcaption>"));
     assert!(page.contains("© Amélie"));
     assert!(page.contains("noindex"));
+    // The one script and the one style are those the page lets in.
+    for (opening, closing) in [("<style>", "</style>"), ("<script>", "</script>")] {
+        let held = page.split_once(opening).unwrap().1;
+        let held = held.split_once(closing).unwrap().0;
+        let sum = BASE64.encode(Sha256::digest(held));
+        assert!(page.contains(&format!("'sha256-{sum}'")));
+    }
     // Nothing on the page tells what the drive calls the photos.
     assert!(!page.contains("DSCF") && !page.contains("2026"));
     let colours: Vec<Vec<u8>> = photos

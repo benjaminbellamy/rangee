@@ -42,6 +42,7 @@ pub mod lens_check;
 pub mod lens_ratio;
 pub mod library_db;
 pub mod link;
+mod link_page;
 pub mod marks;
 pub mod memories;
 pub mod metadata;

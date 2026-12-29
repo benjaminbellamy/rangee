@@ -1,0 +1,144 @@
+//! The page of an album shared by a link: one file that holds all it needs
+//! but the photos beside it, and loads nothing from anywhere else.
+
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD as BASE64;
+use sha2::{Digest, Sha256};
+
+use crate::link::SharedAlbum;
+
+const LOOK: &str = include_str!("link_page/page.css");
+const DOES: &str = include_str!("link_page/page.js");
+/// What the page says, in the languages of rangée: it takes that of the
+/// visitor.
+const WORDS: &str = include_str!("link_page/words.json");
+
+/// The buttons over a large photo.
+const CLOSE: &str = r#"<path d="M6 6l12 12M18 6L6 18"/>"#;
+const FULL: &str = r#"<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>"#;
+const SAVE: &str = r#"<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>"#;
+const PREVIOUS: &str = r#"<path d="M15 5l-7 7 7 7"/>"#;
+const NEXT: &str = r#"<path d="M9 5l7 7-7 7"/>"#;
+const PLAY: &str = r#"<path d="M8 5l11 7-11 7z"/>"#;
+const PAUSE: &str = r#"<path d="M9 5v14M15 5v14"/>"#;
+
+/// A photo as the page shows it.
+pub(crate) struct OnPage {
+    pub name: String,
+    pub small: String,
+    pub size: (u32, u32),
+    pub small_size: (u32, u32),
+    pub caption: String,
+}
+
+fn escaped(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+fn icon(id: &str, drawn: &str) -> String {
+    let id = match id {
+        "" => String::new(),
+        id => format!(" id=\"{id}\""),
+    };
+    format!("<svg{id} viewBox=\"0 0 24 24\" aria-hidden=\"true\">{drawn}</svg>")
+}
+
+fn figure(photo: &OnPage) -> String {
+    let caption = escaped(&photo.caption);
+    let told = match caption.as_str() {
+        "" => String::new(),
+        _ => format!("<figcaption>{caption}</figcaption>"),
+    };
+    format!(
+        "<figure><a href=\"{}\" data-size=\"{}x{}\"><img src=\"{}\" width=\"{}\" height=\"{}\" \
+         alt=\"{caption}\" loading=\"lazy\"></a>{told}</figure>\n",
+        photo.name, photo.size.0, photo.size.1, photo.small, photo.small_size.0, photo.small_size.1
+    )
+}
+
+/// What shows one photo large.
+fn viewer(download: bool) -> String {
+    let button = |id: &str, class: &str, drawn: &str| {
+        format!("<button id=\"{id}\"{class}>{}</button>\n", icon("", drawn))
+    };
+    let save = match download {
+        true => format!("<a id=\"save\" class=\"button\">{}</a>\n", icon("", SAVE)),
+        false => String::new(),
+    };
+    format!(
+        "<dialog id=\"viewer\">\n<img alt=\"\"><img alt=\"\">\n\
+         {}{}<div class=\"over top\"><span id=\"count\"></span>\n\
+         <button id=\"play\">{}{}</button>\n{save}{}{}</div>\n\
+         <div class=\"over bottom\"><span id=\"caption\"></span></div>\n</dialog>\n",
+        button("previous", " class=\"side\"", PREVIOUS),
+        button("next", " class=\"side\"", NEXT),
+        icon("play-icon", PLAY),
+        icon("pause-icon", PAUSE),
+        button("full", "", FULL),
+        button("close", "", CLOSE),
+    )
+}
+
+/// How a page names the one script, or the one style, it may hold.
+fn named(held: &str) -> String {
+    format!("'sha256-{}'", BASE64.encode(Sha256::digest(held)))
+}
+
+pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
+    let title = escaped(album.title.trim());
+    let text = match album.text.trim() {
+        "" => String::new(),
+        text => format!("<p>{}</p>\n", escaped(text)),
+    };
+    let shown: String = photos.iter().map(figure).collect();
+    let rights = match &album.rights {
+        Some(rights) => format!("<footer>{}</footer>\n", escaped(&rights.line())),
+        None => String::new(),
+    };
+    let does = format!("const WORDS = {WORDS};\n{DOES}");
+    // Whatever a title or a caption holds, nothing else can run.
+    let allowed = format!(
+        "default-src 'none'; img-src 'self'; style-src {}; script-src {}; base-uri 'none'; \
+         form-action 'none'",
+        named(LOOK),
+        named(&does)
+    );
+    format!(
+        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n\
+         <meta http-equiv=\"Content-Security-Policy\" content=\"{allowed}\">\n\
+         <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, \
+         viewport-fit=cover\">\n\
+         <meta name=\"robots\" content=\"noindex, nofollow\">\n\
+         <meta name=\"referrer\" content=\"no-referrer\">\n\
+         <title>{title}</title>\n<style>{LOOK}</style>\n</head>\n<body>\n\
+         <header>\n<h1>{title}</h1>\n{text}<div class=\"about\"><span id=\"total\"></span>\
+         <button id=\"start\" hidden>{}<span id=\"start-word\"></span></button></div>\n\
+         </header>\n<main>\n{shown}</main>\n{rights}{}<script>{does}</script>\n\
+         </body>\n</html>\n",
+        icon("", PLAY),
+        viewer(album.download),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_page_speaks_every_language_in_full() {
+        let words: serde_json::Value = serde_json::from_str(WORDS).unwrap();
+        let words = words.as_object().unwrap();
+        let known = |language: &str| -> Vec<&String> {
+            let said = words[language].as_object().unwrap();
+            assert!(said.values().all(|word| !word.as_str().unwrap().is_empty()));
+            said.keys().collect()
+        };
+        assert_eq!(words.len(), 6);
+        for language in ["fr", "de", "es", "it", "nl"] {
+            assert_eq!(known(language), known("en"));
+        }
+    }
+}

@@ -1016,6 +1016,12 @@ together.
 
 ### Throwing away, in two steps
 
+**Why mark first?** To sort a big shoot fast. With hundreds of photos to go
+through, you mark those you do not want without stopping to be sure of each.
+Then you think again: the marked photos are still there, beside the others,
+and one key takes the mark back. You move them to the trash all at once,
+when you are sure.
+
 1. Delete or Backspace **marks** the selected photos: a dashed red frame and
    a trash icon. The same key takes the mark away. The **Mark for the
    trash** button does it too, and says **Unmark** for photos already

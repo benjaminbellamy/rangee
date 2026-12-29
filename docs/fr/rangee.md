@@ -1110,6 +1110,13 @@ ensemble.
 
 ### Jeter, en deux temps
 
+**Pourquoi marquer d’abord ?** Pour trier vite une grosse séance. Quand il y
+a des centaines de photos à passer en revue, vous marquez celles dont vous
+ne voulez pas, sans vous arrêter pour hésiter sur chacune. Puis vous y
+repensez : les photos marquées sont toujours là, à côté des autres, et une
+touche enlève la marque. Vous les mettez à la corbeille toutes ensemble, une
+fois votre choix fait.
+
 1. Suppr ou Retour arrière **marque** les photos sélectionnées : un cadre
    rouge en tirets et une icône de corbeille. La même touche enlève la
    marque. Le bouton **Marquer pour la corbeille** le fait aussi, et dit

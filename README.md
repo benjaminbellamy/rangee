@@ -109,10 +109,12 @@ you write.
   One light exception: new keywords are sorted into their tree by
   themselves; the model you chose for descriptions is asked only about the
   words rangée does not know.
-- **Why throwing away takes two steps.** When sorting thousands of photos
-  you mark fast, and must be able to take it back at once. Marked photos
-  stay in place, greyed, until you move them to the trash, and from there
-  they can still be restored.
+- **Why photos are marked before they go to the trash.** To sort a big shoot
+  fast. With hundreds of photos to go through, you mark those you do not
+  want without stopping to be sure of each. Then you think again: marked
+  photos stay in place, greyed, and one key takes the mark back. You move
+  them to the trash all at once, when you are sure, and from there they can
+  still be restored.
 
 It is at an early stage: version 0.1.0, developed and tested on Linux only.
 

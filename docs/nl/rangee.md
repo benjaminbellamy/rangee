@@ -1095,6 +1095,13 @@ Vergelijken ze samen.
 
 ### Weggooien, in twee stappen
 
+**Waarom eerst markeren?** Om een grote fotosessie snel te sorteren. Bij
+honderden foto’s markeert u de foto’s die u niet wilt, zonder bij elke stil
+te staan om zeker te zijn. Daarna denkt u er nog eens over na: de
+gemarkeerde foto’s staan er nog, naast de andere, en één toets haalt de
+markering weg. U verplaatst ze allemaal tegelijk naar de prullenbak, als u
+het zeker weet.
+
 1. Delete of Backspace **markeert** de geselecteerde foto’s: een rood
    streepjeskader en een prullenbakpictogram. Dezelfde toets heft de
    markering op. De knop **Markeren voor de prullenbak** doet dit ook, en

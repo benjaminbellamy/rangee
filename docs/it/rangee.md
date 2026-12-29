@@ -1080,6 +1080,13 @@ mostra insieme.
 
 ### Buttare via, in due passaggi
 
+**Perché prima contrassegnare?** Per smistare in fretta un grande servizio.
+Con centinaia di foto da passare in rassegna, si contrassegnano quelle che
+non si vogliono senza fermarsi a decidere con certezza su ognuna. Poi ci si
+ripensa: le foto contrassegnate sono ancora lì, accanto alle altre, e un
+tasto toglie il contrassegno. Si spostano nel cestino tutte insieme, a
+decisione presa.
+
 1. Canc o Backspace **contrassegna** le foto selezionate: una cornice rossa
    tratteggiata e un'icona del cestino. Lo stesso tasto toglie il
    contrassegno. Anche il pulsante **Segna per il cestino** lo fa, e dice

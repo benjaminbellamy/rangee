@@ -1127,6 +1127,13 @@ Vergleichen sie zusammen.
 
 ### Wegwerfen, in zwei Schritten
 
+**Warum erst markieren?** Um ein großes Shooting schnell zu sortieren. Bei
+Hunderten von Fotos markieren Sie die, die Sie nicht wollen, ohne bei jedem
+anzuhalten, um sicher zu sein. Dann überlegen Sie noch einmal: Die
+markierten Fotos sind noch da, neben den anderen, und eine Taste nimmt die
+Markierung zurück. Sie verschieben sie alle auf einmal in den Papierkorb,
+wenn Sie sicher sind.
+
 1. Entf oder die Rücktaste **markiert** die ausgewählten Fotos: ein
    gestrichelter roter Rahmen und ein Papierkorbsymbol. Dieselbe Taste nimmt
    die Markierung wieder weg. Die Schaltfläche **Für den Papierkorb

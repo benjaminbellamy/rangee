@@ -1084,6 +1084,12 @@ muestra juntas.
 
 ### Desechar, en dos pasos
 
+**¿Por qué marcar primero?** Para ordenar deprisa una sesión grande. Con
+cientos de fotos por revisar, marcas las que no quieres sin pararte a
+decidir del todo en cada una. Después lo piensas otra vez: las fotos
+marcadas siguen ahí, junto a las demás, y una tecla quita la marca. Las
+mueves a la papelera todas a la vez, cuando lo tienes claro.
+
 1. Supr o Retroceso **marca** las fotos seleccionadas: un marco rojo
    discontinuo y un icono de papelera. La misma tecla quita la marca. El
    botón **Marcar para la papelera** también lo hace, y dice **Desmarcar**

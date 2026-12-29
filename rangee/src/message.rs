@@ -63,7 +63,7 @@ use crate::local_copies::Seen;
 use crate::online_backup::Checked;
 use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::{Kinds, OpenWith, ShownQuality, Storage};
-use rangee_core::backup::StorageClass;
+use rangee_core::backup::{NewerThere, StorageClass};
 
 /// How much of the tree of folders of a device the Import page shows.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -112,6 +112,26 @@ pub struct Waiting {
     pub albums: usize,
     pub bytes: u64,
     pub pictures: Vec<Thumbnail>,
+}
+
+/// A backup to do: to which storage, and of one album or of all those that
+/// go there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ToBackUp {
+    pub storage: u32,
+    pub album: Option<String>,
+    /// Also where the storage holds newer words, sent from another drive.
+    pub anyway: bool,
+}
+
+impl ToBackUp {
+    pub fn all_to(storage: u32) -> ToBackUp {
+        ToBackUp {
+            storage,
+            album: None,
+            anyway: false,
+        }
+    }
 }
 
 pub enum Message {
@@ -940,6 +960,20 @@ pub enum Message {
     /// Sends what is new to a storage, or to all those that receive the
     /// backups.
     BackUp(Option<u32>),
+    /// These backups were not done, for the storage as it was before: it
+    /// holds newer words of albums, sent from another drive.
+    BackupWaits {
+        storage: Storage,
+        backup: ToBackUp,
+        newer: Vec<NewerThere>,
+    },
+    /// Syncs with the drive at `there`, then does backups.
+    SyncThenBackUp {
+        there: PathBuf,
+        backups: Vec<ToBackUp>,
+    },
+    /// Does backups, those that waited for an answer or a sync.
+    BackUpThese(Vec<ToBackUp>),
     /// Sends one album to a storage now, and from now on.
     BackUpAlbum {
         storage: u32,

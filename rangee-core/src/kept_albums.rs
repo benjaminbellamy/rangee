@@ -10,7 +10,7 @@ use crate::backup::Albums;
 use crate::error::{Error, Result};
 use crate::folder_db::{RANGEE_DIR, write_atomically};
 
-const FILE_NAME: &str = "ALBUMS";
+pub(crate) const FILE_NAME: &str = "ALBUMS";
 
 /// The choice of what a copy holds. An album that is there without being
 /// chosen, nor leaving, was made there.

@@ -1550,9 +1550,6 @@ msgstr ""
 msgid "This container holds the backup of another library. Create another container for this one."
 msgstr ""
 
-msgid "The active working drive holds only some of the albums. Back up from the drive that holds them all."
-msgstr ""
-
 msgid "The storage does not know this access key. Copy it again."
 msgstr ""
 
@@ -2628,6 +2625,9 @@ msgid "Files sent:"
 msgstr ""
 
 msgid "NOT backed up:"
+msgstr ""
+
+msgid "Backup not started: another drive sent newer changes"
 msgstr ""
 
 msgid "Backup stopped, the next one goes on from there."
@@ -4911,6 +4911,27 @@ msgid "Select the working drive first: it is what is backed up."
 msgstr ""
 
 msgid "A backup is running already: see the Tasks, where that can be stopped"
+msgstr ""
+
+msgid "“{}” has them: sync it with this drive first."
+msgstr ""
+
+msgid "Plug in the other drive, and sync it with this one first."
+msgstr ""
+
+msgid "You changed these albums on another drive (titles, hearts, names…), and backed them up from there:"
+msgstr ""
+
+msgid "This drive does not have these changes. A backup from this drive would replace them with what was there before."
+msgstr ""
+
+msgid "Sync first?"
+msgstr ""
+
+msgid "Back up anyway"
+msgstr ""
+
+msgid "Sync, then back up"
 msgstr ""
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"

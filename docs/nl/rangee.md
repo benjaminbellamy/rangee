@@ -495,8 +495,14 @@ back-up: druk op de knop na elke import. De kaart toont vier van de foto’s
 die de opslag bevat, uit de kleine afbeeldingen die op deze computer worden
 bewaard.
 
-Van een kopie die maar een deel van de albums bevat, kan geen back-up worden
-gemaakt: werk op de schijf die ze allemaal bevat.
+Een back-up maken kan vanaf elke schijf, ook vanaf een die maar een deel van
+de albums bevat: de andere blijven online zoals ze het laatst zijn
+verstuurd.
+
+Hebt u een album op een andere schijf gewijzigd en er van daaruit een
+back-up van gemaakt, dan vraagt rangée u de twee schijven eerst te
+synchroniseren. Anders zouden de oudere titels en hartjes van deze schijf
+online de nieuwere vervangen.
 
 Een pictogram toont hoe elke back-up ervoor staat: back-up gemaakt, wacht op
 de volgende back-up, wordt verzonden, onderbroken, mislukt, geen back-up, of
@@ -524,8 +530,9 @@ noemt het elk bestand dat niet terugkwam, met de reden.
 
 De map is dan een schijf van rangée zoals elke andere: druk op **Er de
 werkschijf van maken** om erop te werken. Hebt u maar enkele albums
-teruggezet, dan is het een kopie die alleen die bevat: die kan worden
-gesynchroniseerd, maar er kan geen online back-up van worden gemaakt.
+teruggezet, dan is het een kopie die alleen die bevat. Die kan net als elke
+andere worden gesynchroniseerd, en er kan een online back-up van worden
+gemaakt.
 
 Het bedrijf kan geld vragen voor het terughalen van foto’s, vooral uit de
 soorten opslag voor wat zelden wordt gelezen.

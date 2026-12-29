@@ -504,8 +504,14 @@ de lui-même : appuyez sur le bouton après chaque import. La carte montre
 quatre des photos que contient le stockage, à partir des petites images
 gardées sur cet ordinateur.
 
-Une copie qui ne contient qu’une partie des albums ne peut pas être
-sauvegardée : travaillez sur le disque qui les contient tous.
+La sauvegarde se fait depuis n’importe quel disque, même s’il ne contient
+qu’une partie des albums : les autres restent en ligne tels qu’ils ont été
+envoyés la dernière fois.
+
+Si vous avez modifié un album sur un autre disque et l’avez sauvegardé
+depuis cet autre disque, rangée vous demande de synchroniser d’abord les
+deux disques. Sinon, les titres et les cœurs plus anciens de ce disque
+remplaceraient en ligne les plus récents.
 
 Une icône montre où en est chaque sauvegarde : sauvegardé, attend la
 prochaine sauvegarde, en cours d’envoi, interrompue, échec, pas sauvegardé,
@@ -533,8 +539,8 @@ sont revenues, et nomme chaque fichier qui n’est pas revenu, avec la raison.
 
 Le dossier est alors un disque de rangée comme un autre : appuyez sur **En
 faire le disque de travail** pour travailler dessus. Si vous n’avez restauré
-que certains albums, c’est une copie qui ne contient que ceux-là : elle peut
-être synchronisée, mais pas sauvegardée en ligne.
+que certains albums, c’est une copie qui ne contient que ceux-là. Elle peut
+être synchronisée et sauvegardée en ligne comme les autres.
 
 L’entreprise peut facturer le retour des photos, surtout depuis les sortes
 de stockage prévues pour ce qui est rarement lu.

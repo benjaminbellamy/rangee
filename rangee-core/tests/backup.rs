@@ -25,7 +25,8 @@ use rangee_core::identity::Identity;
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::library_db::Library;
 use rangee_core::s3::{Access, Bucket};
-use rangee_core::tally::DriveSeen;
+use rangee_core::sync::{SyncEvent, start_copy, sync};
+use rangee_core::tally::{DriveSeen, Seen};
 use sha2::{Digest, Sha256};
 
 const AUGUST: &str = "2026:08:12 20:22:40";
@@ -400,8 +401,12 @@ fn a_library_comes_back_the_same_from_the_passphrase_alone() {
     let report = restore(&backup, None, &new);
     assert_eq!((report.failed.len(), report.stopped), (0, false));
     let after = tree(&new);
-    let own =
-        |name: &String| !name.starts_with(".rangee/library.db") && !name.ends_with("IDENTITY");
+    // What is only true of one drive.
+    let own = |name: &String| {
+        !name.starts_with(".rangee/library.db")
+            && !name.ends_with("IDENTITY")
+            && !name.ends_with("SYNCED")
+    };
     let expected: Vec<_> = before.iter().filter(|(name, _)| own(name)).collect();
     let found: Vec<_> = after.iter().filter(|(name, _)| own(name)).collect();
     let names = |files: &[(&String, &(Vec<u8>, std::time::SystemTime))]| {
@@ -510,15 +515,6 @@ fn a_backup_is_refused_where_it_would_lose_something() {
     let other = Library::open_or_create(&dir.path().join("other")).unwrap();
     let refused = backup.send_library(other.root(), &Albums::all(), SECOND, &never(), &mut |_| {});
     assert!(matches!(refused, Err(Error::OtherBackup)));
-    KeptAlbums::default().write(library.root()).unwrap();
-    let refused = backup.send_library(
-        library.root(),
-        &Albums::all(),
-        SECOND,
-        &never(),
-        &mut |_| {},
-    );
-    assert!(matches!(refused, Err(Error::PartialCopy)));
     assert_eq!(backup.lists().unwrap().len(), 1);
 
     // Its key gone, no other one is put there.
@@ -558,7 +554,7 @@ fn a_backup_stopped_goes_on_and_what_was_sent_can_be_restored() {
     let lacking = report.lacking.unwrap();
     assert_eq!(lacking.len(), 4);
     let held = |lacking: &BTreeSet<String>| {
-        let seen = DriveSeen::online(&library, "a bucket", lacking).unwrap();
+        let seen = DriveSeen::online(&library, "a bucket", lacking, &[]).unwrap();
         assert_eq!(seen.disk.kind, DiskKind::Online);
         assert_eq!(DriveSeen::from_text(&seen.to_text()), Some(seen.clone()));
         seen.photos.len()
@@ -774,7 +770,7 @@ fn only_the_albums_chosen_are_sent_and_what_was_sent_stays() {
     assert!(lacking.contains(&photo));
     assert!(lacking.iter().all(|place| place.starts_with(SHOOT)));
     assert_eq!(last_list(&backup).folders().collect::<Vec<_>>(), [LUNCH]);
-    let held = DriveSeen::online(&library, "a bucket", &lacking).unwrap();
+    let held = DriveSeen::online(&library, "a bucket", &lacking, &[]).unwrap();
     assert_eq!(held.photos, library.photos_seen_in(&lunch).unwrap());
     assert_eq!(held.photos.len(), 1);
     // One that goes with neither: what was said of it wins.
@@ -810,6 +806,167 @@ fn only_the_albums_chosen_are_sent_and_what_was_sent_stays() {
     assert!(restore(&backup, None, &moved).failed.is_empty());
     assert!(moved.join(LUNCH).join("DSCF0002.JPG").is_file());
     assert!(!moved.join(SHOOT).join("DSCF0002.JPG").exists());
+}
+
+/// Two drives of one library: the first holds both albums, the second only
+/// Lunch.
+fn two_drives(dir: &Path) -> (Library, Library) {
+    let whole = library(dir);
+    let there = dir.join("some");
+    fs::create_dir(&there).unwrap();
+    start_copy(whole.root(), &there).unwrap();
+    let choice = KeptAlbums::new(Albums::only("Lunch"), BTreeSet::new());
+    choice.write(&there).unwrap();
+    let synced = sync(whole.root(), &there, FIRST, &never(), &mut |_| {}).unwrap();
+    assert_eq!(synced.to_there.files, 1);
+    let some = Library::open_or_create(&there).unwrap();
+    assert_eq!(some.album_paths().unwrap(), [LUNCH]);
+    (whole, some)
+}
+
+#[test]
+fn a_drive_with_some_albums_leaves_those_of_another_in_the_backup() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut whole, mut some) = two_drives(dir.path());
+    let (access, _) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, whole.root(), FIRST);
+
+    let new = target(2026, 9, "Fair");
+    let fair = card(
+        &dir.path().join("third card"),
+        &[("DSCF0010.JPG", jpeg(AUGUST, b"ten"))],
+    );
+    import_card(&mut some, &fair, &new);
+    let report = send(&backup, some.root(), SECOND);
+    assert!(report.failed.is_empty());
+    assert_eq!(report.lacking, Some(BTreeSet::new()));
+    // The 3-2-1 rule counts what both drives sent.
+    let seen = DriveSeen::online(&some, "a bucket", &BTreeSet::new(), &report.photos).unwrap();
+    assert_eq!(seen.photos.len(), 4);
+    let ids = |photos: Vec<Seen>| photos.iter().map(|one| one.id).collect::<BTreeSet<_>>();
+    let all = ids(seen.photos);
+    assert!(all.is_superset(&ids(whole.photos_seen().unwrap())));
+    let held = backup.held_of(some.root()).unwrap().unwrap();
+    assert_eq!(ids(held.photos), all);
+
+    let new = dir.path().join("new");
+    assert!(restore(&backup, None, &new).failed.is_empty());
+    let album = |root: &Path| tree(&root.join(SHOOT));
+    assert_eq!(album(&new), album(whole.root()));
+    assert!(new.join("2026/2026-09 Fair/DSCF0010.JPG").is_file());
+    assert!(KeptAlbums::read(&new).unwrap().is_whole());
+
+    // Deleted or renamed where it is, an album is no longer in the backup
+    // as it was.
+    some.rename_album("Lunch", "Meal").unwrap();
+    some.trash_album("Fair", "2026-12-29T10:00:00Z").unwrap();
+    send(&backup, some.root(), "2026-12-29T20:00:00Z");
+    let folders = |list: List| list.folders().map(str::to_string).collect::<Vec<_>>();
+    assert_eq!(folders(last_list(&backup)), ["2026/2026-08 Meal", SHOOT]);
+    whole.trash_album("Shoot", "2026-12-29T21:00:00Z").unwrap();
+    send(&backup, whole.root(), "2026-12-29T22:00:00Z");
+    assert!(!folders(last_list(&backup)).contains(&SHOOT.to_string()));
+}
+
+#[test]
+fn what_another_drive_said_since_the_last_sync_is_told_before_it_is_replaced() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut whole, mut some) = two_drives(dir.path());
+    let (access, _) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    let lunch = target(2026, 8, "Lunch");
+    let say = |library: &mut Library, caption: &str| {
+        let change = Change {
+            caption: Some(caption.to_string()),
+            ..Change::default()
+        };
+        let photo = ["DSCF0009".to_string()];
+        library.annotate(&lunch, &photo, &change).unwrap();
+    };
+    let newer = |root: &Path| backup.newer_there(root, &Albums::all()).unwrap();
+    // What was said is dated now, which these syncs come after or before.
+    let (long_ago, later) = ("2020-01-01T00:00:00Z", "2100-01-01T00:00:00Z");
+    let sync_at = |when: &str| {
+        sync(
+            &dir.path().join("drive"),
+            &dir.path().join("some"),
+            when,
+            &never(),
+            &mut |_| {},
+        )
+        .unwrap();
+    };
+    assert!(newer(some.root()).is_empty(), "nothing was ever sent");
+    sync_at(long_ago);
+    say(&mut whole, "Noodles");
+    send(&backup, whole.root(), &rangee_core::now_utc());
+
+    assert!(newer(whole.root()).is_empty(), "it sent it itself");
+    let told = newer(some.root());
+    // Shoot is newer too, but that drive does not hold it.
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].album.as_deref(), Some("Lunch"));
+    assert_eq!(told[0].copy, whole.identity().copy);
+    let others = Albums::only("Shoot");
+    assert!(backup.newer_there(some.root(), &others).unwrap().is_empty());
+
+    // Synced since: what is said here afterwards is the latest.
+    sync_at(later);
+    assert!(newer(some.root()).is_empty());
+    say(&mut some, "Soup");
+    assert!(newer(some.root()).is_empty());
+
+    // Brought back from the backup, a drive knows what was sent until then.
+    let new = dir.path().join("new");
+    restore(&backup, None, &new);
+    let mut new = Library::open_or_create(&new).unwrap();
+    say(&mut new, "Rice");
+    assert!(newer(new.root()).is_empty());
+}
+
+#[test]
+fn a_backup_after_a_sync_cut_short_keeps_the_photos_that_did_not_come() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut whole = library(dir.path());
+    let (access, _) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, whole.root(), FIRST);
+    let there = dir.path().join("cut");
+    fs::create_dir(&there).unwrap();
+    start_copy(whole.root(), &there).unwrap();
+    let cancel = never();
+    let stopped = sync(whole.root(), &there, FIRST, &cancel, &mut |event| {
+        if let SyncEvent::Brought(file) = event
+            && file.folder == SHOOT
+            && file.name == "DSCF0001.JPG"
+        {
+            cancel.store(true, Ordering::Relaxed);
+        }
+    });
+    assert!(stopped.unwrap().to_there.stopped);
+    assert!(there.join(SHOOT).join("DSCF0001.JPG").is_file());
+    assert!(!there.join(SHOOT).join("DSCF0002.JPG").exists());
+
+    let report = send(&backup, &there, SECOND);
+    assert_eq!(report.lacking, Some(BTreeSet::new()));
+    assert_eq!(report.photos.len(), 3);
+    let new = dir.path().join("new");
+    assert!(restore(&backup, None, &new).failed.is_empty());
+    for photo in ["DSCF0001.JPG", "DSCF0002.JPG", "raw/DSCF0001.RAF"] {
+        assert!(new.join(SHOOT).join(photo).is_file(), "{photo}");
+    }
+
+    // A photo thrown away where it was does not come back.
+    let two = ["DSCF0002".to_string()];
+    let shoot = target(2026, 8, "Shoot");
+    whole
+        .trash_photos(&shoot, &two, "2026-12-29T10:00:00Z")
+        .unwrap();
+    send(&backup, whole.root(), "2026-12-29T20:00:00Z");
+    let after = dir.path().join("after");
+    restore(&backup, None, &after);
+    assert!(!after.join(SHOOT).join("DSCF0002.JPG").exists());
 }
 
 #[test]
@@ -881,7 +1038,10 @@ fn a_container_filled_by_the_storage_tells_alone_what_it_holds() {
     assert!(copy.lock().unwrap().objects.is_empty());
     copy_all("");
     let there = Backup::open(&second, PASSPHRASE).unwrap().unwrap();
-    let lacking = || there.lacking(library.root()).unwrap();
+    let lacking = || {
+        let held = there.held_of(library.root()).unwrap();
+        held.map(|held| held.lacking)
+    };
     assert_eq!(lacking(), None);
 
     send(&backup, library.root(), FIRST);

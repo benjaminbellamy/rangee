@@ -484,8 +484,13 @@ quanto costa lo spazio al mese. rangée non fa mai il backup da solo: premere
 il pulsante dopo ogni importazione. La scheda mostra quattro delle foto che
 lo spazio contiene, dalle piccole immagini conservate su questo computer.
 
-Di una copia che ha solo una parte degli album non si può fare il backup:
-lavorare sull'unità che li ha tutti.
+Il backup si fa da qualsiasi unità, anche da una che ha solo una parte degli
+album: gli altri restano online come sono stati inviati l'ultima volta.
+
+Se un album è stato modificato su un'altra unità e il backup è stato fatto
+da lì, rangée chiede di sincronizzare prima le due unità. Altrimenti i
+titoli e i cuori più vecchi di questa unità sostituirebbero online quelli
+più recenti.
 
 Un'icona mostra a che punto è ogni backup: fatto, in attesa del prossimo
 backup, in invio, interrotto, non riuscito, non nel backup, oppure non più
@@ -513,8 +518,8 @@ foto sono tornate, e nomina ogni file che non è tornato, con il motivo.
 
 La cartella è allora un'unità di rangée come le altre: premere **Usala come
 unità di lavoro** per lavorarci. Se sono stati ripristinati solo alcuni
-album, è una copia che contiene solo quelli: può essere sincronizzata, ma
-non se ne può fare il backup online.
+album, è una copia che contiene solo quelli. Può essere sincronizzata e se
+ne può fare il backup online come per le altre.
 
 L'azienda può far pagare il ritorno delle foto, soprattutto dai tipi di
 spazio pensati per ciò che si legge di rado.

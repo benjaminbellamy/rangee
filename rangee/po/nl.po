@@ -1556,9 +1556,6 @@ msgstr "Deze container bevat al een back-up, gemaakt met een andere wachtwoordzi
 msgid "This container holds the backup of another library. Create another container for this one."
 msgstr "Deze container bevat de back-up van een andere fotoverzameling. Maak voor deze een andere container."
 
-msgid "The active working drive holds only some of the albums. Back up from the drive that holds them all."
-msgstr "De actieve werkschijf bevat maar een deel van de albums. Maak de back-up vanaf de schijf die ze allemaal bevat."
-
 msgid "The storage does not know this access key. Copy it again."
 msgstr "De opslag kent deze toegangssleutel niet. Kopieer hem opnieuw."
 
@@ -2635,6 +2632,9 @@ msgstr "Verzonden bestanden:"
 
 msgid "NOT backed up:"
 msgstr "NIET in de back-up:"
+
+msgid "Backup not started: another drive sent newer changes"
+msgstr "Back-up niet gestart: een andere schijf heeft nieuwere wijzigingen verstuurd"
 
 msgid "Backup stopped, the next one goes on from there."
 msgstr "Back-up gestopt, de volgende gaat daar verder."
@@ -4918,6 +4918,27 @@ msgstr "Kies eerst de werkschijf: daarvan wordt de back-up gemaakt."
 
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "Er loopt al een back-up: zie de Taken, waar hij kan worden gestopt"
+
+msgid "“{}” has them: sync it with this drive first."
+msgstr "“{}” heeft ze: synchroniseer die eerst met deze schijf."
+
+msgid "Plug in the other drive, and sync it with this one first."
+msgstr "Sluit de andere schijf aan en synchroniseer die eerst met deze."
+
+msgid "You changed these albums on another drive (titles, hearts, names…), and backed them up from there:"
+msgstr "U hebt deze albums op een andere schijf gewijzigd (titels, hartjes, namen…) en er van daaruit een back-up van gemaakt:"
+
+msgid "This drive does not have these changes. A backup from this drive would replace them with what was there before."
+msgstr "Deze schijf heeft deze wijzigingen niet. Een back-up vanaf deze schijf zou ze vervangen door wat er eerder stond."
+
+msgid "Sync first?"
+msgstr "Eerst synchroniseren?"
+
+msgid "Back up anyway"
+msgstr "Toch een back-up maken"
+
+msgid "Sync, then back up"
+msgstr "Synchroniseren, dan back-up maken"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Er is nog geen Immich-server opgegeven: geef het adres en een sleutel op in de instellingen, onder Delen"

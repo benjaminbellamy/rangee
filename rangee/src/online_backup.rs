@@ -200,9 +200,6 @@ pub fn trouble(error: &Error) -> String {
             Error::OtherBackup => tr(
                 "This container holds the backup of another library. Create another container for this one.",
             ),
-            Error::PartialCopy => tr(
-                "The active working drive holds only some of the albums. Back up from the drive that holds them all.",
-            ),
             _ => error.to_string(),
         };
     };

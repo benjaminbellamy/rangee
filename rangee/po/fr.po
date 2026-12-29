@@ -1556,9 +1556,6 @@ msgstr "Ce conteneur contient déjà une sauvegarde, faite avec une autre phrase
 msgid "This container holds the backup of another library. Create another container for this one."
 msgstr "Ce conteneur contient la sauvegarde d’une autre photothèque. Créez un autre conteneur pour celle-ci."
 
-msgid "The active working drive holds only some of the albums. Back up from the drive that holds them all."
-msgstr "Le disque de travail actif ne contient qu’une partie des albums. Sauvegardez depuis le disque qui les contient tous."
-
 msgid "The storage does not know this access key. Copy it again."
 msgstr "Le stockage ne connaît pas cette clé d’accès. Copiez-la de nouveau."
 
@@ -2635,6 +2632,9 @@ msgstr "Fichiers envoyés :"
 
 msgid "NOT backed up:"
 msgstr "NON sauvegardé :"
+
+msgid "Backup not started: another drive sent newer changes"
+msgstr "Sauvegarde non commencée : un autre disque a envoyé des modifications plus récentes"
 
 msgid "Backup stopped, the next one goes on from there."
 msgstr "Sauvegarde arrêtée, la prochaine reprendra de là."
@@ -4918,6 +4918,27 @@ msgstr "Choisissez d’abord le disque de travail : c’est lui qui est sauvega
 
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "Une sauvegarde est déjà en cours : voyez les Tâches, où elle peut être arrêtée"
+
+msgid "“{}” has them: sync it with this drive first."
+msgstr "« {} » les a : synchronisez-le d’abord avec ce disque."
+
+msgid "Plug in the other drive, and sync it with this one first."
+msgstr "Branchez l’autre disque et synchronisez-le d’abord avec celui-ci."
+
+msgid "You changed these albums on another drive (titles, hearts, names…), and backed them up from there:"
+msgstr "Vous avez modifié ces albums sur un autre disque (titres, cœurs, noms…), puis les avez sauvegardés depuis cet autre disque :"
+
+msgid "This drive does not have these changes. A backup from this drive would replace them with what was there before."
+msgstr "Ce disque n’a pas ces modifications. Une sauvegarde depuis ce disque les remplacerait par ce qu’il y avait avant."
+
+msgid "Sync first?"
+msgstr "Synchroniser d’abord ?"
+
+msgid "Back up anyway"
+msgstr "Sauvegarder quand même"
+
+msgid "Sync, then back up"
+msgstr "Synchroniser, puis sauvegarder"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Aucun serveur Immich n’est encore indiqué : donnez son adresse et une clé dans les paramètres, sous Partage"

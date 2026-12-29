@@ -73,7 +73,7 @@ use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
 use crate::kept;
 use crate::local_copies::{LocalCopy, Seen};
-use crate::message::{Compared, Message, PostTexts, Waiting, post};
+use crate::message::{Compared, Message, PostTexts, ToBackUp, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
 use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::{Storage, WhyUnfinished};
@@ -2680,13 +2680,13 @@ pub fn spawn_check_storage(
         let look = || {
             let root = root.ok_or_else(|| tr("No working drive is active"))?;
             let backup = open_backup(&storage)?;
-            let Some(lacking) = backup.lacking(&root).map_err(|error| trouble(&error))? else {
+            let Some(held) = backup.held_of(&root).map_err(|error| trouble(&error))? else {
                 return Ok(Checked::Nothing);
             };
             let library = Library::open_or_create(&root).map_err(|error| error.to_string())?;
             let name = storage.name();
-            let seen =
-                DriveSeen::online(&library, &name, &lacking).map_err(|error| error.to_string())?;
+            let seen = DriveSeen::online(&library, &name, &held.lacking, &held.photos)
+                .map_err(|error| error.to_string())?;
             kept::keep_drive(&kept::drives_folder(), &name, &seen)
                 .map_err(|error| error.to_string())?;
             let mut wanted: HashSet<u64> = HashSet::new();
@@ -2743,11 +2743,12 @@ pub fn spawn_backup(
     task: u64,
     root: PathBuf,
     storage: Storage,
-    one: Option<String>,
+    backup: ToBackUp,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
         let name = storage.name();
+        let one = backup.album.clone();
         let albums = match &one {
             Some(album) => Albums::only(album),
             None => storage.sends.clone(),
@@ -2799,19 +2800,37 @@ pub fn spawn_backup(
                 Message::Log(format!("{} {place}: {why}", tr("NOT backed up:"))),
             ),
         };
-        let report = open_backup(&storage).and_then(|backup| {
-            backup
+        let mut newer = Vec::new();
+        let report = open_backup(&storage).and_then(|online| {
+            if !backup.anyway {
+                newer = (online.newer_there(&root, &albums)).map_err(|error| trouble(&error))?;
+            }
+            if !newer.is_empty() {
+                return Ok(None);
+            }
+            online
                 .send_library(&root, &albums, &when, &cancel, &mut on_event)
+                .map(Some)
                 .map_err(|error| trouble(&error))
         });
         let mut whole = None;
         let (summary, failed) = match report {
-            Ok(report) => {
+            Ok(None) => {
+                let waits = Message::BackupWaits {
+                    storage,
+                    backup,
+                    newer,
+                };
+                post(&sender, waits);
+                let summary = tr("Backup not started: another drive sent newer changes");
+                return finish(&sender, task, summary, false);
+            }
+            Ok(Some(report)) => {
                 stopped = report.stopped;
                 // Remembered for the 3-2-1 rule, until the next backup.
                 if let Some(lacking) = &report.lacking {
                     let kept = Library::open_or_create(&root).and_then(|library| {
-                        let seen = DriveSeen::online(&library, &name, lacking)?;
+                        let seen = DriveSeen::online(&library, &name, lacking, &report.photos)?;
                         Ok((library.identity().library.clone(), seen))
                     });
                     let kept = kept.map_err(|error| error.to_string());

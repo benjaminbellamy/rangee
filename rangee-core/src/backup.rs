@@ -23,6 +23,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use age::secrecy::{ExposeSecret, SecretString};
+use chrono::{DateTime, Datelike};
 use rusqlite::{Connection, OpenFlags};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -30,6 +31,7 @@ use sha2::{Digest, Sha256};
 use crate::copy::{CopyError, copy_verified_from, remove_empty_incoming};
 use crate::folder_db::{FolderDb, RANGEE_DIR, TRASH_DIR, has_folder_db, listed_files};
 use crate::folder_db::{file_stamp, write_atomically};
+use crate::gone;
 use crate::hash::{CHUNK_SIZE, hash_file, to_hex};
 use crate::identity::Identity;
 use crate::kept_albums::KeptAlbums;
@@ -38,6 +40,7 @@ use crate::names::{EXPORT_DIRS, RAW_DIR, split_extension};
 use crate::platform::available_space;
 use crate::s3::{Access, Bucket, Upload, keyed_hash};
 use crate::sync::album_of;
+use crate::tally::{Seen, seen_id};
 use crate::{Error, Result};
 
 const KEY: &str = "key.age";
@@ -59,7 +62,7 @@ const MOST_FAILURES: usize = 20;
 const RESTORING: &str = "RESTORING";
 /// What the root of a drive keeps for itself: who it is, what can be made
 /// again from the folders, and what is only true of that drive.
-const NOT_BACKED_UP: [&str; 10] = [
+const NOT_BACKED_UP: [&str; 11] = [
     "library.db",
     "IDENTITY",
     "SYNCED",
@@ -68,6 +71,8 @@ const NOT_BACKED_UP: [&str; 10] = [
     "import-speed",
     "panel",
     "leaving",
+    // Which albums one drive holds: restored whole, a library holds them all.
+    crate::kept_albums::FILE_NAME,
     crate::speed::FILE,
     RESTORING,
 ];
@@ -99,6 +104,17 @@ pub struct Report {
     /// After a backup, the places of the files of the library the bucket
     /// does not hold. `None` when it was stopped too early to know.
     pub lacking: Option<BTreeSet<String>>,
+    /// The photos the bucket holds whole, whichever drive sent them.
+    pub photos: Vec<Seen>,
+}
+
+/// What a bucket holds of a library.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Held {
+    /// The places of the files that could not be brought back from it.
+    pub lacking: BTreeSet<String>,
+    /// The photos it holds whole, whichever drive sent them.
+    pub photos: Vec<Seen>,
 }
 
 /// A file of a library as a list tells it.
@@ -286,6 +302,28 @@ fn photo_of(name: &str) -> Option<String> {
     is_photo.then(|| stem.to_lowercase())
 }
 
+fn is_raw(name: &str) -> bool {
+    name.starts_with(&format!("{RAW_DIR}/"))
+}
+
+/// Which drive a folder was sent from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct SentFrom {
+    copy: String,
+    /// When the last thing said of its photos had changed; empty when
+    /// nothing was said.
+    said: String,
+}
+
+/// An album the backup holds newer words of than a drive does.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct NewerThere {
+    /// `None` for the photos filed by day.
+    pub album: Option<String>,
+    /// The drive that sent them, by what tells copies of a library apart.
+    pub copy: String,
+}
+
 /// Every file a library held when it was backed up.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct List {
@@ -293,6 +331,8 @@ pub struct List {
     pub when: String,
     /// By folder, from the root of the drive with `/`; the root is empty.
     folders: BTreeMap<String, Vec<Listed>>,
+    /// Not told by the lists of an earlier rangée.
+    from: BTreeMap<String, SentFrom>,
 }
 
 impl List {
@@ -304,6 +344,34 @@ impl List {
             .filter(|folder| !folder.is_empty() && !folder.starts_with(RANGEE_DIR))
     }
 
+    /// The photos all the files of which are held, those of the trash apart.
+    /// The day of each is that of its file: when it was taken is not told.
+    fn photos(&self, is_held: impl Fn(&Listed) -> bool) -> Vec<Seen> {
+        let mut seen = Vec::new();
+        for folder in self.folders() {
+            let mut photos: BTreeMap<String, Vec<&Listed>> = BTreeMap::new();
+            for file in &self.folders[folder] {
+                if let Some(photo) = photo_of(&file.name) {
+                    photos.entry(photo).or_default().push(file);
+                }
+            }
+            for files in photos.into_values() {
+                // The one a library knows the photo by.
+                let first = files
+                    .iter()
+                    .min_by_key(|file| (is_raw(&file.name), &file.sha256));
+                if files.iter().all(|file| is_held(file))
+                    && let Some(first) = first
+                    && let Some(id) = seen_id(&first.sha256)
+                {
+                    let day = DateTime::from_timestamp_nanos(first.modified).num_days_from_ce();
+                    seen.push(Seen { id, day });
+                }
+            }
+        }
+        seen
+    }
+
     fn write(&self) -> Vec<u8> {
         let folders: Vec<Value> = self
             .folders
@@ -313,7 +381,11 @@ impl List {
                     .iter()
                     .map(|file| json!([file.name, file.size, file.modified, file.sha256]))
                     .collect();
-                json!({ "folder": folder, "files": files })
+                let mut told = json!({ "folder": folder, "files": files });
+                if let Some(from) = self.from.get(folder) {
+                    told["from"] = json!([from.copy, from.said]);
+                }
+                told
             })
             .collect();
         json!({
@@ -330,6 +402,7 @@ impl List {
             return None;
         }
         let mut folders = BTreeMap::new();
+        let mut from = BTreeMap::new();
         for folder in value["folders"].as_array()? {
             let mut files = Vec::new();
             for file in folder["files"].as_array()? {
@@ -340,12 +413,21 @@ impl List {
                     sha256: file[3].as_str()?.to_string(),
                 });
             }
-            folders.insert(folder["folder"].as_str()?.to_string(), files);
+            let name = folder["folder"].as_str()?;
+            if let Some(told) = folder.get("from") {
+                let sent = SentFrom {
+                    copy: told[0].as_str()?.to_string(),
+                    said: told[1].as_str()?.to_string(),
+                };
+                from.insert(name.to_string(), sent);
+            }
+            folders.insert(name.to_string(), files);
         }
         Some(List {
             library: value["library"].as_str()?.to_string(),
             when: value["when"].as_str()?.to_string(),
             folders,
+            from,
         })
     }
 }
@@ -541,11 +623,10 @@ impl Backup {
         Ok(objects.into_iter().map(|object| object.key).collect())
     }
 
-    /// The places of the files of the library at `root`, or of the last
-    /// backup of it, that could not be
-    /// brought back from this bucket alone, whoever filled it: another
-    /// storage may copy itself there. `None` when no backup reached it yet.
-    pub fn lacking(&self, root: &Path) -> Result<Option<BTreeSet<String>>> {
+    /// What could be brought back from this bucket alone, whoever filled it,
+    /// of the library at `root` and of the last backup of it: another storage
+    /// may copy itself there. `None` when no backup reached it yet.
+    pub fn held_of(&self, root: &Path) -> Result<Option<Held>> {
         let Some(last) = self.lists()?.pop() else {
             return Ok(None);
         };
@@ -572,7 +653,8 @@ impl Backup {
                 }
             }
         }
-        Ok(Some(lacking))
+        let photos = last.photos(|file| told.contains(&file.sha256));
+        Ok(Some(Held { lacking, photos }))
     }
 
     /// Encrypts what `source` hands over and sends it as `key`, kept as
@@ -687,7 +769,8 @@ impl Backup {
     /// time, what was sent can be restored.
     ///
     /// Only `albums` are sent; what the bucket holds of the others stays in
-    /// the list, as it was.
+    /// the list, as it was. So does what another drive sent and this one
+    /// lacks, unless it is known to have been deleted here.
     pub fn send_library(
         &self,
         root: &Path,
@@ -696,13 +779,8 @@ impl Backup {
         cancel: &AtomicBool,
         on_event: &mut dyn FnMut(BackupEvent),
     ) -> Result<Report> {
-        let library = Identity::read(root)?
-            .ok_or_else(|| Error::NoIdentity(root.to_path_buf()))?
-            .library;
-        // Its list would tell the other albums as gone.
-        if !KeptAlbums::read(root)?.is_whole() {
-            return Err(Error::PartialCopy);
-        }
+        let Identity { library, copy, .. } =
+            Identity::read(root)?.ok_or_else(|| Error::NoIdentity(root.to_path_buf()))?;
         let before = match self.lists()?.last() {
             Some(last) => Some(self.list(last)?),
             None => None,
@@ -721,7 +799,9 @@ impl Backup {
                 library,
                 when: when.to_string(),
                 folders: BTreeMap::new(),
+                from: BTreeMap::new(),
             },
+            copy,
             to_send: Vec::new(),
             report: Report::default(),
             failures_in_a_row: 0,
@@ -730,6 +810,40 @@ impl Backup {
         };
         sending.run()?;
         Ok(sending.report)
+    }
+
+    /// The albums, of those wanted, that another drive sent with things said
+    /// of their photos since it was last synced with the drive at `root`:
+    /// sent from there now, older words would replace them.
+    pub fn newer_there(&self, root: &Path, albums: &Albums) -> Result<Vec<NewerThere>> {
+        let Some(last) = self.lists()?.pop() else {
+            return Ok(Vec::new());
+        };
+        let last = self.list(&last)?;
+        let own = Identity::of(root)?.copy;
+        let mut newer = BTreeSet::new();
+        for (folder, from) in &last.from {
+            let album = album_of(folder);
+            let folder_dir = root.join(folder);
+            if from.copy == own || !albums.wants(album.as_deref()) || !has_folder_db(&folder_dir) {
+                continue;
+            }
+            let synced = crate::synced::with(root, &from.copy)?.unwrap_or_default();
+            if from.said <= synced {
+                continue;
+            }
+            let here = match FolderDb::open_read_only(&folder_dir).and_then(|db| db.last_said()) {
+                Ok(here) => here.unwrap_or_default(),
+                // Backing up tells it, and leaves this album as it was sent.
+                Err(Error::Db { .. } | Error::SchemaVersion { .. }) => continue,
+                Err(error) => return Err(error),
+            };
+            if from.said != here {
+                let copy = from.copy.clone();
+                newer.insert(NewerThere { album, copy });
+            }
+        }
+        Ok(newer.into_iter().collect())
     }
 
     /// Brings back to the empty folder at `to` the library as `list` tells
@@ -842,6 +956,9 @@ impl Backup {
             }
             choice.write(to)?;
         }
+        // It holds what was said on the drives that sent it, until then.
+        let senders: Vec<&str> = list.from.values().map(|from| from.copy.as_str()).collect();
+        crate::synced::note_with(to, &senders, &list.when)?;
         Library::open_or_create(to)?.sync()?;
         let mark = to.join(RANGEE_DIR).join(RESTORING);
         fs::remove_file(&mark).map_err(Error::io(&mark))?;
@@ -922,6 +1039,8 @@ struct Sending<'a> {
     held: HashSet<String>,
     /// The list of the last backup.
     before: Option<List>,
+    /// What tells the drive apart from the other copies of its library.
+    copy: String,
     list: List,
     /// The files whose album keeps their checksum, that the bucket lacks.
     to_send: Vec<ToSend>,
@@ -983,6 +1102,7 @@ impl Sending<'_> {
         if self.stopped() {
             return Ok(());
         }
+        self.list_what_this_drive_lacks()?;
         let not_sent = self.list_what_was_sent()?;
         let list = self.list.write();
         let sha256 = to_hex(&Sha256::digest(&list));
@@ -1036,6 +1156,8 @@ impl Sending<'_> {
             }
         }
         self.report.lacking = Some(lacking);
+        let is_held = |file: &Listed| self.held.contains(&self.backup.object_of(&file.sha256));
+        self.report.photos = self.list.photos(is_held);
         Ok(())
     }
 
@@ -1045,6 +1167,89 @@ impl Sending<'_> {
         let trash = format!("{RANGEE_DIR}/{TRASH_DIR}/");
         let folder = folder.strip_prefix(&trash).unwrap_or(folder);
         self.albums.wants(album_of(folder).as_deref())
+    }
+
+    /// Lists the photos the last backup told of that this drive neither holds
+    /// nor deleted: another drive sent them, and they did not come here, or
+    /// only some of them yet.
+    fn list_what_this_drive_lacks(&mut self) -> Result<()> {
+        let Some(before) = self.before.take() else {
+            return Ok(());
+        };
+        let deleted: HashSet<(String, String)> = gone::read(self.root)?
+            .into_iter()
+            .map(|file| (file.place.to_lowercase(), file.sha256))
+            .collect();
+        // A photo that moved is told where it is now.
+        let told: HashSet<String> = (self.list.folders.values().flatten())
+            .map(|file| file.sha256.clone())
+            .collect();
+        for (folder, files) in &before.folders {
+            if folder.is_empty() || folder.starts_with(RANGEE_DIR) || !self.wants(folder) {
+                continue;
+            }
+            let folder_dir = self.root.join(folder);
+            let is_there = has_folder_db(&folder_dir);
+            let left = match is_there {
+                true => FolderDb::open_read_only(&folder_dir).and_then(|db| db.gone()),
+                false => Ok(Vec::new()),
+            };
+            let left: HashSet<(String, String)> = match left {
+                Ok(left) => left
+                    .into_iter()
+                    .map(|file| (file.name.to_lowercase(), file.sha256))
+                    .collect(),
+                // Told already: all that was sent of this album stays.
+                Err(Error::Db { .. } | Error::SchemaVersion { .. }) => HashSet::new(),
+                Err(error) => return Err(error),
+            };
+            let here: HashSet<String> = (self.list.folders.get(folder).into_iter().flatten())
+                .map(|file| file.name.to_lowercase())
+                .collect();
+            let is_held = |file: &Listed| self.held.contains(&self.backup.object_of(&file.sha256));
+            let lacks = |file: &Listed| {
+                let name = file.name.to_lowercase();
+                let place = place_of(folder, &file.name).to_lowercase();
+                !here.contains(&name)
+                    && !told.contains(&file.sha256)
+                    && !left.contains(&(name, file.sha256.clone()))
+                    && !deleted.contains(&(place, file.sha256.clone()))
+                    && is_held(file)
+            };
+            let lacking: HashSet<String> = files
+                .iter()
+                .filter(|file| lacks(file))
+                .filter_map(|file| photo_of(&file.name))
+                .collect();
+            if lacking.is_empty() {
+                continue;
+            }
+            let goes_along = |file: &&Listed| match photo_of(&file.name) {
+                Some(_) => lacks(file),
+                None => {
+                    let (stem, extension) = split_extension(&file.name);
+                    let of_a_photo = extension.is_some_and(|it| it.eq_ignore_ascii_case("xmp"));
+                    let of_one_lacking = lacking.contains(&stem.to_lowercase());
+                    // What this drive says of the album is told already.
+                    is_held(file)
+                        && !here.contains(&file.name.to_lowercase())
+                        && if of_a_photo {
+                            of_one_lacking
+                        } else {
+                            !is_there
+                        }
+                }
+            };
+            let kept: Vec<Listed> = files.iter().filter(goes_along).cloned().collect();
+            let listed = self.list.folders.entry(folder.clone()).or_default();
+            listed.extend(kept);
+            if let Some(from) = before.from.get(folder) {
+                let told = self.list.from.entry(folder.clone());
+                told.or_insert_with(|| from.clone());
+            }
+        }
+        self.before = Some(before);
+        Ok(())
     }
 
     /// Lists, of the albums left out, what the bucket holds: as the last
@@ -1059,6 +1264,11 @@ impl Sending<'_> {
             let held = |file: &&Listed| self.held.contains(&self.backup.object_of(&file.sha256));
             let files: Vec<Listed> = files.iter().filter(held).cloned().collect();
             self.list.folders.insert(folder.clone(), files);
+        }
+        for (folder, from) in self.before.iter().flat_map(|list| &list.from) {
+            if !self.wants(folder) {
+                self.list.from.insert(folder.clone(), from.clone());
+            }
         }
         let mut told: HashSet<String> = (self.list.folders.values().flatten())
             .map(|file| file.sha256.clone())
@@ -1086,6 +1296,8 @@ impl Sending<'_> {
             }
         }
         self.list.folders.retain(|_, files| !files.is_empty());
+        let List { folders, from, .. } = &mut self.list;
+        from.retain(|folder, _| folders.contains_key(folder));
         Ok(not_sent)
     }
 
@@ -1183,6 +1395,11 @@ impl Sending<'_> {
         }
         let folder_dir = self.root.join(folder);
         let db = FolderDb::open_read_only(&folder_dir)?;
+        let from = SentFrom {
+            copy: self.copy.clone(),
+            said: db.last_said()?.unwrap_or_default(),
+        };
+        self.list.from.insert(folder.to_string(), from);
         let mut recorded = BTreeSet::new();
         let trash = format!("{RANGEE_DIR}/{TRASH_DIR}/");
         let there = db
@@ -1407,10 +1624,15 @@ mod tests {
             modified: -1_500_000_000,
             sha256: "ab".to_string(),
         };
+        let from = SentFrom {
+            copy: "two".to_string(),
+            said: "2026-12-26T20:00:00Z".to_string(),
+        };
         let list = List {
             library: "one".to_string(),
             when: "2026-12-27T20:00:00Z".to_string(),
             folders: BTreeMap::from([("2026/2026-08 Été".to_string(), vec![file])]),
+            from: BTreeMap::from([("2026/2026-08 Été".to_string(), from)]),
         };
         assert_eq!(List::parse(&list.write()), Some(list));
         assert_eq!(List::parse(b"{\"version\":2}"), None);

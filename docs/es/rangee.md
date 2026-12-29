@@ -485,8 +485,14 @@ copia por sí solo: pulsa el botón después de cada importación. La ficha
 muestra cuatro de las fotos que contiene el almacenamiento, a partir de las
 imágenes pequeñas guardadas en este ordenador.
 
-De una copia que solo tiene una parte de los álbumes no se puede hacer copia
-de seguridad: trabaja en la unidad que los tiene todos.
+La copia de seguridad se hace desde cualquier unidad, también desde una que
+solo tiene una parte de los álbumes: los demás siguen en línea tal como se
+enviaron la última vez.
+
+Si cambiaste un álbum en otra unidad e hiciste la copia desde allí, rangée
+te pide que sincronices primero las dos unidades. Si no, los títulos y
+corazones más antiguos de esta unidad sustituirían en línea a los más
+recientes.
 
 Un icono muestra cómo está cada copia de seguridad: copiado, espera la
 próxima copia, enviándose, interrumpida, fallida, sin copiar, o ya no se
@@ -514,8 +520,8 @@ cada archivo que no ha vuelto, con el motivo.
 
 La carpeta es entonces una unidad de rangée como cualquier otra: pulsa
 **Convertirla en la unidad de trabajo** para trabajar en ella. Si solo has
-restaurado algunos álbumes, es una copia que contiene solo esos: se puede
-sincronizar, pero no copiar en línea.
+restaurado algunos álbumes, es una copia que contiene solo esos. Se puede
+sincronizar y copiar en línea como cualquier otra.
 
 La empresa puede cobrar por traer las fotos de vuelta, sobre todo desde los
 tipos de almacenamiento pensados para lo que se lee pocas veces.

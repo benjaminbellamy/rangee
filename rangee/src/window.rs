@@ -14,6 +14,7 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
+use rangee_core::backup::NewerThere;
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
@@ -78,7 +79,7 @@ use crate::manual::{self, ManualWindow};
 use crate::map::MapPage;
 use crate::memories::{self, MemoriesPage, Remembered};
 use crate::message::{
-    Compared, Decision, FolderView, Message, QueueAsk, Tick, Waiting, WorkAsk, post,
+    Compared, Decision, FolderView, Message, QueueAsk, Tick, ToBackUp, Waiting, WorkAsk, post,
 };
 use crate::navigation::History;
 use crate::news::Known;
@@ -3389,7 +3390,9 @@ pub struct Ui {
     open_next: RefCell<Option<(PathBuf, String)>>,
     /// The backups to run after it: to which storage, and of which album
     /// when it is of one only.
-    backups_to_do: RefCell<VecDeque<(u32, Option<String>)>>,
+    backups_to_do: RefCell<VecDeque<ToBackUp>>,
+    /// Those that wait for an answer, with the newer albums of each.
+    backups_waiting: RefCell<Vec<(ToBackUp, Vec<NewerThere>)>>,
     restore_window: RefCell<Weak<RestoreWindow>>,
     /// Whether photos are being brought back from a storage.
     restoring: Cell<bool>,
@@ -10872,6 +10875,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         immich_key,
         backup,
         backups_to_do: RefCell::default(),
+        backups_waiting: RefCell::default(),
         restore_window: RefCell::default(),
         restoring: Cell::new(false),
         storages,
@@ -13183,7 +13187,10 @@ impl Ui {
                         of.sends.say(Some(&album), Some(true));
                         self.storage_changed(of);
                     }
-                    self.back_up(vec![(storage, Some(album))]);
+                    self.back_up(vec![ToBackUp {
+                        album: Some(album),
+                        ..ToBackUp::all_to(storage)
+                    }]);
                 }
             }
             Message::AlbumsSummed { root, albums } => {
@@ -13229,15 +13236,34 @@ impl Ui {
                     self.backup_kept(self.settings.keep_storage(&Storage { price, ..storage }));
                 }
             }
-            Message::BackUp(Some(id)) => self.back_up(vec![(id, None)]),
+            Message::BackUp(Some(id)) => self.back_up(vec![ToBackUp::all_to(id)]),
             Message::BackUp(None) => {
                 let storages = self.settings.storages().into_iter();
                 self.back_up(
                     storages
                         .filter(|storage| storage.receives && storage.is_ready())
-                        .map(|storage| (storage.id, None))
+                        .map(|storage| ToBackUp::all_to(storage.id))
                         .collect(),
                 );
+            }
+            Message::BackUpThese(backups) => self.back_up(backups),
+            Message::BackupWaits {
+                storage: before,
+                backup,
+                newer,
+            } => {
+                self.underway.running.take();
+                // Nothing was begun.
+                if let Some(storage) = self.settings.storage(before.id) {
+                    let unfinished = before.unfinished;
+                    self.backup_kept(self.settings.keep_storage(&Storage {
+                        unfinished,
+                        ..storage
+                    }));
+                }
+                self.backups_waiting.borrow_mut().push((backup, newer));
+                self.back_up_next();
+                self.show_backups_again();
             }
             Message::ShowStorage(id) => {
                 self.handle(Message::ShowBackupSettings);
@@ -13358,6 +13384,7 @@ impl Ui {
                 let run = self.underway.running.take();
                 if stopped {
                     self.backups_to_do.borrow_mut().clear();
+                    self.backups_waiting.borrow_mut().clear();
                 } else if !failed {
                     self.bell
                         .reminders
@@ -14865,6 +14892,9 @@ impl Ui {
                     };
                     self.sync_copy(to, Some(then));
                 }
+            }
+            Message::SyncThenBackUp { there, backups } => {
+                self.sync_copy(there, Some(Message::BackUpThese(backups)));
             }
             Message::SwitchNow(root) => self.switch_to(&root),
             // The switch that was pressed is put back.
@@ -16752,18 +16782,19 @@ impl Ui {
     /// Sends to these storages, one after the other, what they lack of the
     /// active drive, or of one of its albums. What lacks for that is shown
     /// where it is set.
-    fn back_up(self: &Rc<Self>, wanted: Vec<(u32, Option<String>)>) {
+    fn back_up(self: &Rc<Self>, wanted: Vec<ToBackUp>) {
         let ready = |id| self.settings.storage(id).filter(Storage::is_ready);
         let mut wanted: VecDeque<_> = wanted
             .into_iter()
-            .filter(|(id, _)| ready(*id).is_some())
+            .filter(|backup| ready(backup.storage).is_some())
             .collect();
         if wanted.is_empty() {
             self.handle(Message::ShowBackupSettings);
             return;
         }
-        wanted.retain(|(id, album)| {
-            album.is_some() || ready(*id).is_some_and(|storage| storage.sends.sends_any())
+        wanted.retain(|backup| {
+            backup.album.is_some()
+                || ready(backup.storage).is_some_and(|storage| storage.sends.sends_any())
         });
         if wanted.is_empty() {
             self.handle(Message::Go(Place::Albums));
@@ -16792,9 +16823,10 @@ impl Ui {
     /// Starts the next backup of those to do, as a task.
     fn back_up_next(&self) {
         let next = self.backups_to_do.borrow_mut().pop_front();
-        let Some((id, album)) = next else {
-            return;
+        let Some(backup) = next else {
+            return self.ask_to_sync_first();
         };
+        let (id, album) = (backup.storage, backup.album.clone());
         let storage = self.settings.storage(id).filter(Storage::is_ready);
         let (Some(storage), Some(root)) = (storage, self.library_root()) else {
             self.back_up_next();
@@ -16820,7 +16852,75 @@ impl Ui {
         );
         let (task, cancel) = self.add_task(&title, None, true);
         self.log_line(&title);
-        tasks::spawn_backup(self.sender.clone(), task, root, storage, album, cancel);
+        tasks::spawn_backup(self.sender.clone(), task, root, storage, backup, cancel);
+    }
+
+    /// Asks what to do of the backups that would replace what another drive
+    /// sent with older words, once the others are done.
+    fn ask_to_sync_first(&self) {
+        const SHOWN: usize = 12;
+        let waiting = self.backups_waiting.take();
+        if waiting.is_empty() {
+            return;
+        }
+        let newer = || waiting.iter().flat_map(|(_, newer)| newer);
+        let albums: BTreeSet<Option<&str>> = newer().map(|one| one.album.as_deref()).collect();
+        let mut lines: Vec<String> = (albums.iter().take(SHOWN))
+            .map(|album| album.map_or_else(|| tr("Filed by day"), str::to_string))
+            .collect();
+        if albums.len() > SHOWN {
+            lines.push("…".to_string());
+        }
+        let copies = self.sidebar.reach.borrow().copies.clone();
+        let sender_is_there = |root: &PathBuf| {
+            let copy = Identity::read(root).ok().flatten();
+            copy.is_some_and(|copy| newer().any(|one| one.copy == copy.copy))
+        };
+        let other = copies.into_iter().find(sender_is_there);
+        let what_to_do = match &other {
+            Some(root) => tr("“{}” has them: sync it with this drive first.")
+                .replace("{}", &folder_name(root)),
+            None => tr("Plug in the other drive, and sync it with this one first."),
+        };
+        let body = format!(
+            "{}\n\n{}\n\n{}\n\n{what_to_do}",
+            tr(
+                "You changed these albums on another drive (titles, hearts, names…), and backed them up from there:"
+            ),
+            lines.join("\n"),
+            tr(
+                "This drive does not have these changes. A backup from this drive would replace them with what was there before."
+            ),
+        );
+        let dialog = adw::AlertDialog::new(Some(&tr("Sync first?")), Some(&body));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("anyway", &tr("Back up anyway"));
+        if other.is_some() {
+            dialog.add_response("sync", &tr("Sync, then back up"));
+        }
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let backups: Vec<ToBackUp> = waiting.into_iter().map(|(backup, _)| backup).collect();
+        let sender = self.sender.clone();
+        dialog.connect_response(None, move |_, response| match (response, &other) {
+            ("anyway", _) => {
+                let anyway = |backup: &ToBackUp| ToBackUp {
+                    anyway: true,
+                    ..backup.clone()
+                };
+                let backups = backups.iter().map(anyway).collect();
+                post(&sender, Message::BackUpThese(backups));
+            }
+            ("sync", Some(there)) => post(
+                &sender,
+                Message::SyncThenBackUp {
+                    there: there.clone(),
+                    backups: backups.clone(),
+                },
+            ),
+            _ => {}
+        });
+        dialog.present(Some(&self.window));
     }
 
     fn say_of_immich(&self, said: &str) {

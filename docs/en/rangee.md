@@ -459,8 +459,12 @@ storage costs in a month. rangée never backs up by itself: press the button
 after each import. The card shows four of the photos the storage holds, from
 the small pictures kept on this computer.
 
-A copy that holds only some of the albums cannot be backed up: work on the
-drive that holds them all.
+You can back up from any drive, also from one that holds only some of the
+albums: the others stay online as they were last sent.
+
+If you changed an album on another drive and backed it up from there, rangée
+asks you to sync the two drives first. Otherwise, the older titles and
+hearts of this drive would replace the newer ones online.
 
 An icon shows how each backup stands: backed up, waiting for the next
 backup, being sent, interrupted, failed, not backed up, or no longer backed
@@ -488,7 +492,8 @@ file that did not, with the reason.
 
 The folder is then a drive of rangée like any other: press **Make it the
 working drive** to work on it. If you restored only some albums, it is a
-copy that holds only those: it can be synced, but not backed up online.
+copy that holds only those. It can be synced and backed up online like any
+other.
 
 The company may charge for getting photos back, mostly from the kinds of
 storage meant for what is seldom read.

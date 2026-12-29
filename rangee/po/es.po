@@ -1556,9 +1556,6 @@ msgstr "Este contenedor ya tiene una copia de seguridad, hecha con otra frase de
 msgid "This container holds the backup of another library. Create another container for this one."
 msgstr "Este contenedor tiene la copia de seguridad de otra fototeca. Crea otro contenedor para esta."
 
-msgid "The active working drive holds only some of the albums. Back up from the drive that holds them all."
-msgstr "La unidad de trabajo activa solo tiene una parte de los álbumes. Haz la copia desde la unidad que los tiene todos."
-
 msgid "The storage does not know this access key. Copy it again."
 msgstr "El almacenamiento no conoce esta clave de acceso. Cópiala de nuevo."
 
@@ -2635,6 +2632,9 @@ msgstr "Archivos enviados:"
 
 msgid "NOT backed up:"
 msgstr "SIN copia de seguridad:"
+
+msgid "Backup not started: another drive sent newer changes"
+msgstr "Copia de seguridad no iniciada: otra unidad envió cambios más recientes"
 
 msgid "Backup stopped, the next one goes on from there."
 msgstr "Copia de seguridad detenida, la próxima seguirá desde ahí."
@@ -4918,6 +4918,27 @@ msgstr "Elige primero la unidad de trabajo: es la que se copia."
 
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "Ya hay una copia de seguridad en curso: consulta las Tareas, donde se puede detener"
+
+msgid "“{}” has them: sync it with this drive first."
+msgstr "«{}» los tiene: sincronízala primero con esta unidad."
+
+msgid "Plug in the other drive, and sync it with this one first."
+msgstr "Conecta la otra unidad y sincronízala primero con esta."
+
+msgid "You changed these albums on another drive (titles, hearts, names…), and backed them up from there:"
+msgstr "Cambiaste estos álbumes en otra unidad (títulos, corazones, nombres…) e hiciste la copia desde allí:"
+
+msgid "This drive does not have these changes. A backup from this drive would replace them with what was there before."
+msgstr "Esta unidad no tiene esos cambios. Una copia desde esta unidad los sustituiría por lo que había antes."
+
+msgid "Sync first?"
+msgstr "¿Sincronizar primero?"
+
+msgid "Back up anyway"
+msgstr "Hacer copia de todos modos"
+
+msgid "Sync, then back up"
+msgstr "Sincronizar y hacer copia"
 
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Aún no se ha indicado ningún servidor Immich: indica su dirección y una clave en la configuración, en Compartir"

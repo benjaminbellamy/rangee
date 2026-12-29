@@ -507,8 +507,14 @@ die Schaltfläche nach jedem Import. Die Karte zeigt vier der Fotos, die der
 Speicher enthält, aus den kleinen Bildern, die auf diesem Rechner aufbewahrt
 werden.
 
-Eine Kopie, die nur einen Teil der Alben enthält, lässt sich nicht sichern:
-Arbeiten Sie auf dem Laufwerk, das alle enthält.
+Die Sicherung geht von jedem Laufwerk aus, auch von einem, das nur einen
+Teil der Alben enthält: Die anderen bleiben online, wie sie zuletzt gesendet
+wurden.
+
+Haben Sie ein Album auf einem anderen Laufwerk geändert und von dort aus
+gesichert, bittet rangée Sie, die beiden Laufwerke zuerst zu
+synchronisieren. Sonst würden die älteren Titel und Herzen dieses Laufwerks
+online die neueren ersetzen.
 
 Ein Symbol zeigt, wie es um jede Sicherung steht: gesichert, wartet auf die
 nächste Sicherung, wird gesendet, unterbrochen, fehlgeschlagen, nicht
@@ -538,8 +544,8 @@ zurückkam, mit dem Grund.
 
 Der Ordner ist dann ein Laufwerk von rangée wie jedes andere: Drücken Sie
 **Zum Arbeitslaufwerk machen**, um damit zu arbeiten. Haben Sie nur einige
-Alben wiederhergestellt, ist es eine Kopie, die nur diese enthält: Sie lässt
-sich synchronisieren, aber nicht online sichern.
+Alben wiederhergestellt, ist es eine Kopie, die nur diese enthält. Sie lässt
+sich wie jede andere synchronisieren und online sichern.
 
 Die Firma kann das Zurückholen der Fotos berechnen, vor allem bei den
 Speicherarten für selten Gelesenes.

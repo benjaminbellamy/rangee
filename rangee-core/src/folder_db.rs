@@ -1206,6 +1206,18 @@ impl FolderDb {
         )
     }
 
+    /// When the last thing said of the album or of its photos changed; `None`
+    /// when nothing was.
+    pub(crate) fn last_said(&self) -> Result<Option<String>> {
+        self.conn
+            .query_row(
+                "SELECT max(at) FROM (SELECT at FROM changed UNION ALL SELECT at FROM album_said)",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(&self.db_path))
+    }
+
     fn said_since(&self, sql: &str) -> Result<Vec<(String, Said, String)>> {
         self.conn
             .prepare(sql)

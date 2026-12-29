@@ -34,15 +34,23 @@ fn read(root: &Path) -> Result<BTreeMap<String, String>> {
 /// Writes on both copies that they were synced at `when`.
 pub(crate) fn note(here: &Path, there: &Path, when: &str) -> Result<()> {
     for (root, other) in [(here, there), (there, here)] {
-        let mut known = read(root)?;
-        known.insert(Identity::of(other)?.copy, when.to_string());
-        let lines: String = known
-            .iter()
-            .map(|(copy, when)| format!("{copy} {when}\n"))
-            .collect();
-        write_atomically(&file(root), &lines)?;
+        note_with(root, &[&Identity::of(other)?.copy], when)?;
     }
     Ok(())
+}
+
+/// Writes on the copy at `root` that it holds what the `others` did at
+/// `when`.
+pub(crate) fn note_with(root: &Path, others: &[&str], when: &str) -> Result<()> {
+    let mut known = read(root)?;
+    for copy in others {
+        known.insert(copy.to_string(), when.to_string());
+    }
+    let lines: String = known
+        .iter()
+        .map(|(copy, when)| format!("{copy} {when}\n"))
+        .collect();
+    write_atomically(&file(root), &lines)
 }
 
 /// When the copy at `root` was last synced with the one `other` tells

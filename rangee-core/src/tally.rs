@@ -96,8 +96,17 @@ impl DriveSeen {
 
     /// What the online backup called `id` holds of a library, once it was
     /// backed up but for the files at the places `lacking`: the photos all
-    /// the files of which are there.
-    pub fn online(library: &Library, id: &str, lacking: &BTreeSet<String>) -> Result<DriveSeen> {
+    /// the files of which are there. Of those `there` whole, the ones this
+    /// drive does not hold were sent by another one.
+    pub fn online(
+        library: &Library,
+        id: &str,
+        lacking: &BTreeSet<String>,
+        there: &[Seen],
+    ) -> Result<DriveSeen> {
+        let mut photos = library.photos_seen_but(lacking)?;
+        let known: HashSet<u64> = library.photos_seen()?.iter().map(|one| one.id).collect();
+        photos.extend(there.iter().filter(|one| !known.contains(&one.id)));
         Ok(DriveSeen {
             disk: Disk {
                 id: id.to_string(),
@@ -105,7 +114,7 @@ impl DriveSeen {
             },
             // It has no end, and its photos cannot be opened there.
             room: Room::default(),
-            photos: library.photos_seen_but(lacking)?,
+            photos,
         })
     }
 

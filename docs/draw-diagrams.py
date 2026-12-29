@@ -32,10 +32,12 @@ INK, LINE, FILL, SOFT, ACC = "#1f2328", "#57606a", "#f3f4f6", "#ffffff", "#c2410
 # written on red. rangée reads this style too, whose media rule must keep its
 # first and its last line to itself.
 DARK = {INK: "#e8eaed", LINE: "#a9b1ba", FILL: "#35383d", ACC: "#f0793a", "#0073e5": "#62a0ea", "#308280": "#5fb8b5", "#4b8501": "#8fc74a", "#7764d8": "#b0a4f5", "#c88800": "#e5b040"}
-STYLE = ("  <style>\n@media (prefers-color-scheme: dark) {\n"
-         + "".join(f'[fill="{a}"] {{ fill: {b}; }}\n[stroke="{a}"] {{ stroke: {b}; }}\n' for a, b in DARK.items())
-         + f'rect[fill="{SOFT}"] {{ fill: #1f2125; }}\n'
-         + "}\n  </style>\n")
+def style(dark):
+    return ("  <style>\n@media (prefers-color-scheme: dark) {\n"
+            + "".join(f'[fill="{a}"] {{ fill: {b}; }}\n[stroke="{a}"] {{ stroke: {b}; }}\n' for a, b in dark.items())
+            + f'rect[fill="{SOFT}"] {{ fill: #1f2125; }}\n'
+            + "}\n  </style>\n")
+STYLE = style(DARK)
 HEAD = ('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
         'font-family="sans-serif" font-size="14">\n  <title>{t}</title>\n'
         '  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
@@ -181,10 +183,13 @@ def wrapped(text, width):
 def lines_at(x, y, lines, anchor="middle", bold=False, size=14, color=INK):
     for i, line in enumerate(lines):
         d.b.append(f'  <text x="{x}" y="{y + i * (size + 4)}" text-anchor="{anchor}" fill="{color}" font-size="{size}"{" font-weight=\"bold\"" if bold else ""}>{html.escape(line)}</text>')
+# Less red than the accent, which looks pink once light.
+ORANGE = "#b35000"
+STYLE = style(DARK | {ORANGE: "#ffa53d"})
 OPTIONS = ["Disable all AI", "Disable LLM", "Enable LLM, but not to write texts", "Enable LLM for everything"]
 # The more AI, the darker: the ground of each option and its letters, the same
 # in the dark theme.
-SHADES = [("#fde3d5", "#3b1404"), ("#f7ab84", "#3b1404"), ("#bf430f", "#fffefd"), ("#6f2305", "#fffefd")]
+SHADES = [("#ffe9c7", "#3a2000"), ("#ffb84d", "#3a2000"), ("#c25700", "#fffefd"), ("#6e3400", "#fffefd")]
 # Each kind of work: its colour, its name, what it is, then its features with
 # the first of the options that lets them work.
 KINDS = [
@@ -200,14 +205,14 @@ RIGHT = LEFT + 4 * WIDE
 # What each side of the table is: without that, nobody can read it.
 for x, wide, color, what in [
     (20, LEFT - 32, INK, "What rangée can do"),
-    (LEFT, RIGHT - LEFT, ACC, "Your choice, in the application settings"),
+    (LEFT, RIGHT - LEFT, ORANGE, "Your choice, in the application settings"),
 ]:
     d.b.append(f'  <rect x="{x}" y="50" width="{wide}" height="32" rx="8" fill="{color}" fill-opacity="0.15"/>')
     lines_at(x + wide / 2, 71, [tr(what)], bold=True, size=15, color=color)
 for at, (option, (ground, letters)) in enumerate(zip(OPTIONS, SHADES)):
     x = LEFT + at * WIDE
     d.b.append(f'  <rect x="{x + 3}" y="108" width="{WIDE - 6}" height="100" rx="8" fill="{ground}"/>')
-    link(x + WIDE / 2, 84, x + WIDE / 2, 106, ACC)
+    link(x + WIDE / 2, 84, x + WIDE / 2, 106, ORANGE)
     said_here = wrapped(tr(option), 14)
     lines_at(x + WIDE / 2, 163 - (len(said_here) - 1) * 8.5, said_here, bold=True, size=13, color=letters)
 # What rangée can do is the table itself.

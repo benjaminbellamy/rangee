@@ -1400,7 +1400,7 @@ msgstr ""
 msgid "Written in the JPEG files that are sent. The other files are sent as they are."
 msgstr ""
 
-msgid "Full size JPEG copies are sent in place of your files, without the raw files."
+msgid "JPEG copies are sent in place of your files, without the raw files."
 msgstr ""
 
 msgid "Immich did not tell its albums: {}"
@@ -2291,6 +2291,15 @@ msgstr ""
 msgid "Bottom right"
 msgstr ""
 
+msgid "{} pixels"
+msgstr ""
+
+msgid "Full size"
+msgstr ""
+
+msgid "The most pixels of the longer side of the shared photos"
+msgstr ""
+
 msgid "Where the marks are written on the photos"
 msgstr ""
 
@@ -2364,6 +2373,9 @@ msgid "Show the marks on the photo before"
 msgstr ""
 
 msgid "Show the marks on the next photo"
+msgstr ""
+
+msgid "Largest size"
 msgstr ""
 
 msgid "This photo holds no picture to show"

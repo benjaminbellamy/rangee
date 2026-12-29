@@ -159,7 +159,7 @@ impl ImmichWindow {
             proposed_rights,
             &tr("Written in the JPEG files that are sent. The other files are sent as they are."),
             Some(&tr(
-                "Full size JPEG copies are sent in place of your files, without the raw files.",
+                "JPEG copies are sent in place of your files, without the raw files.",
             )),
         );
         // Beside the albums: the window would be too tall for some screens.
@@ -195,8 +195,7 @@ impl ImmichWindow {
         let look = move || {
             if let Some((dialog, rights)) = asking.upgrade().zip(told.upgrade()) {
                 let why = rights.why_not();
-                let marked = rights.asked().any();
-                raw_file.set_sensitive(!marked);
+                raw_file.set_sensitive(!rights.makes_copies());
                 dialog.set_response_enabled("publish", why.is_none());
                 why_not.set_visible(why.is_some());
                 why_not.set_text(&why.unwrap_or_default());
@@ -258,6 +257,7 @@ impl ImmichWindow {
                     with_raw: raw.is_active(),
                     rights: rights.rights(),
                     marks,
+                    largest: rights.largest(),
                 },
             );
         });

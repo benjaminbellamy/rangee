@@ -33,6 +33,9 @@ impl Metadata {
     }
 }
 
+/// The sizes offered for shared copies, by their longer side in pixels.
+pub const LARGEST: [u32; 3] = [4096, 2048, 1080];
+
 /// How a copy is made.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CopyAs {

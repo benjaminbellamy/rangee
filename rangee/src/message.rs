@@ -821,6 +821,7 @@ pub enum Message {
         with_raw: bool,
         rights: Option<rangee_core::rights::Rights>,
         marks: Option<rangee_core::marks::Marks>,
+        largest: Option<u32>,
     },
     /// The publishing of photos ended.
     Published,
@@ -883,6 +884,8 @@ pub enum Message {
     NotMarked(String),
     /// The name photos were just shared with.
     AuthorUsed(String),
+    /// The largest size proposed on a service, by its name.
+    LargestOn(&'static str, Option<u32>),
     /// The marks proposed on a service, by its name.
     MarksOn(&'static str, crate::rights::Asked),
     /// The licence proposed on a service, by its name.

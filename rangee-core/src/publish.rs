@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::UNIX_EPOCH;
 
 use crate::folder_db::{FileRecord, FolderDb, listed_exports};
-use crate::marks::{Codes, Marks};
+use crate::marks::Codes;
 use crate::names::{file_part, is_export_of};
 use crate::scan::Kind;
 use crate::xmp::Annotations;
@@ -91,15 +91,25 @@ pub struct Sent {
     pub left_out: Vec<NotPublished>,
 }
 
+/// What a service is given of the photos.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sends {
+    /// The files themselves.
+    Files,
+    /// A copy made of each photo.
+    Copies,
+    /// The same, each with a code of its own.
+    CodedCopies,
+}
+
 /// What a service does for rangée. An `Err` is a failure that makes going
 /// on pointless: the service does not answer, or refuses the account.
 pub trait Service {
     /// The name records are kept under: short, lowercase, never changed.
     fn name(&self) -> &'static str;
 
-    /// What it writes on the photos it sends.
-    fn marks(&self) -> Option<&Marks> {
-        None
+    fn sends(&self) -> Sends {
+        Sends::Files
     }
 
     /// Checks that the service answers and takes the account; returns what
@@ -285,18 +295,18 @@ pub fn publish(
     cancel: &AtomicBool,
     on_photo: &mut dyn FnMut(usize),
 ) -> Result<Report> {
-    let marks = service.marks();
-    // A raw file beside it would be the photo without its marks.
-    let files = match marks {
-        Some(_) => Files::BestOnly,
-        None => files,
+    let sends = service.sends();
+    // A raw file beside a copy would be the photo without its marks.
+    let files = match sends {
+        Sends::Files => files,
+        Sends::Copies | Sends::CodedCopies => Files::BestOnly,
     };
     let mut sending = Sending {
         service,
         files,
-        codes: match marks {
-            Some(marks) if marks.letters.is_some() => Some(Codes::of(root)?),
-            _ => None,
+        codes: match sends {
+            Sends::CodedCopies => Some(Codes::of(root)?),
+            Sends::Files | Sends::Copies => None,
         },
     };
     let mut report = Report::default();

@@ -1406,8 +1406,8 @@ msgstr "Jede Rohdatei wird mit ihrem Bild gesendet, das das angezeigte bleibt"
 msgid "Written in the JPEG files that are sent. The other files are sent as they are."
 msgstr "Wird in die gesendeten JPEG-Dateien geschrieben. Die anderen Dateien werden unverändert gesendet."
 
-msgid "Full size JPEG copies are sent in place of your files, without the raw files."
-msgstr "Statt Ihrer Dateien werden JPEG-Kopien in voller Größe gesendet, ohne die Raw-Dateien."
+msgid "JPEG copies are sent in place of your files, without the raw files."
+msgstr "Statt Ihrer Dateien werden JPEG-Kopien gesendet, ohne die Raw-Dateien."
 
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich hat seine Alben nicht genannt: {}"
@@ -2297,6 +2297,15 @@ msgstr "Unten links"
 msgid "Bottom right"
 msgstr "Unten rechts"
 
+msgid "{} pixels"
+msgstr "{} Pixel"
+
+msgid "Full size"
+msgstr "Volle Größe"
+
+msgid "The most pixels of the longer side of the shared photos"
+msgstr "Höchstzahl der Pixel an der längeren Seite der geteilten Fotos"
+
 msgid "Where the marks are written on the photos"
 msgstr "Wo die Kennzeichen auf den Fotos stehen"
 
@@ -2371,6 +2380,9 @@ msgstr "Die Kennzeichen auf dem vorigen Foto zeigen"
 
 msgid "Show the marks on the next photo"
 msgstr "Die Kennzeichen auf dem nächsten Foto zeigen"
+
+msgid "Largest size"
+msgstr "Maximale Größe"
 
 msgid "This photo holds no picture to show"
 msgstr "Dieses Foto enthält kein Bild zum Zeigen"

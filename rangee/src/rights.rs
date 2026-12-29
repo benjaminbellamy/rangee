@@ -10,6 +10,7 @@ use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::{cairo, gdk, gio, glib, graphene, pango};
 use rangee_core::heif::Pixels;
+use rangee_core::image_copy::LARGEST;
 use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks};
 use rangee_core::rights::{Licence, Rights};
 
@@ -130,6 +131,27 @@ fn corner_names() -> [String; 4] {
     })
 }
 
+/// The list of the sizes shared copies have at most.
+pub fn largest_list(chosen: Option<u32>) -> gtk::DropDown {
+    let pixels = tr("{} pixels");
+    let names: Vec<String> = std::iter::once(tr("Full size"))
+        .chain(LARGEST.map(|side| pixels.replace("{}", &side.to_string())))
+        .collect();
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    let list = gtk::DropDown::from_strings(&names);
+    list.set_tooltip_text(Some(&tr(
+        "The most pixels of the longer side of the shared photos",
+    )));
+    let at = LARGEST.iter().position(|side| Some(*side) == chosen);
+    list.set_selected(at.map_or(0, |at| at as u32 + 1));
+    list
+}
+
+pub fn largest_in(list: &gtk::DropDown) -> Option<u32> {
+    let at = (list.selected() as usize).checked_sub(1)?;
+    LARGEST.get(at).copied()
+}
+
 /// The list of the corners the marks go in.
 pub fn corner_list(chosen: Corner) -> gtk::DropDown {
     let names = corner_names();
@@ -225,6 +247,7 @@ pub fn licence_in(list: &gtk::DropDown) -> Option<Licence> {
 pub struct Proposed {
     pub licence: Option<Licence>,
     pub marks: Asked,
+    pub largest: Option<u32>,
     pub author: String,
     /// The photos to share, each by the folder that holds it and its name.
     pub photos: Vec<(PathBuf, String)>,
@@ -239,6 +262,9 @@ pub struct Fields {
     name: gtk::CheckButton,
     code: gtk::CheckButton,
     corner: gtk::DropDown,
+    largest: gtk::DropDown,
+    /// What is said of the copies, when there is something to say.
+    copies: Option<gtk::Label>,
     /// What is only there with marks.
     marked: gtk::Box,
     tried: gtk::Picture,
@@ -268,9 +294,10 @@ fn small_button(icon: &str, tooltip: &str) -> gtk::Button {
 }
 
 impl Fields {
-    /// `where_said` is what more there is to know of the licence, and
-    /// `where_marked` of the marks, in the place the photos go to.
-    pub fn new(proposed: Proposed, where_said: &str, where_marked: Option<&str>) -> Rc<Fields> {
+    /// `where_said` is what more there is to know of the licence in the place
+    /// the photos go to, and `of_copies` of the copies that are marked or
+    /// made smaller.
+    pub fn new(proposed: Proposed, where_said: &str, of_copies: Option<&str>) -> Rc<Fields> {
         let root = gtk::Box::new(gtk::Orientation::Vertical, 6);
         let (licence, note) = licence_list(proposed.licence);
         root.append(&line(&tr("Licence"), &licence));
@@ -322,15 +349,18 @@ impl Fields {
         let problem = setting_note("");
         problem.set_visible(false);
         marked.append(&problem);
-        if let Some(words) = where_marked {
-            marked.append(&setting_note(words));
-        }
         let code_said = setting_note(&code_note());
         code.bind_property("active", &code_said, "visible")
             .sync_create()
             .build();
         marked.append(&code_said);
         root.append(&marked);
+        let largest = largest_list(proposed.largest);
+        root.append(&line(&tr("Largest size"), &largest));
+        let copies = of_copies.map(setting_note);
+        if let Some(copies) = &copies {
+            root.append(copies);
+        }
 
         let fields = Rc::new(Fields {
             root,
@@ -340,6 +370,8 @@ impl Fields {
             name,
             code,
             corner,
+            largest,
+            copies,
             marked,
             tried,
             problem,
@@ -387,6 +419,9 @@ impl Fields {
         self.named
             .set_visible(asked.name || licence_in(&self.licence).is_some());
         self.marked.set_visible(asked.any());
+        if let Some(copies) = &self.copies {
+            copies.set_visible(self.makes_copies());
+        }
         if !asked.any() {
             return;
         }
@@ -451,10 +486,19 @@ impl Fields {
             let ticked = changed.clone();
             tick.connect_toggled(move |_| ticked());
         }
-        for list in [&self.licence, &self.corner] {
+        for list in [&self.licence, &self.corner, &self.largest] {
             let chosen = changed.clone();
             list.connect_selected_notify(move |_| chosen());
         }
+    }
+
+    pub fn largest(&self) -> Option<u32> {
+        largest_in(&self.largest)
+    }
+
+    /// Whether copies are to be made of the photos, whatever their file.
+    pub fn makes_copies(&self) -> bool {
+        self.asked().any() || self.largest().is_some()
     }
 
     pub fn rights(&self) -> Option<Rights> {

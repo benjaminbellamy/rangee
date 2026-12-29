@@ -3139,6 +3139,7 @@ pub struct ToPublish {
     pub into: Option<Destination>,
     pub rights: Option<Rights>,
     pub marks: Option<Marks>,
+    pub largest: Option<u32>,
 }
 
 /// Publishes photos to Immich as a task.
@@ -3157,10 +3158,11 @@ pub fn spawn_publish(
             into,
             rights,
             marks,
+            largest,
         } = to_publish;
         let photos: usize = wanted.iter().map(|(_, stems)| stems.len()).sum();
         let ran = immich_account(&address).and_then(|account| {
-            let account = account.signed(rights).marked(marks);
+            let account = account.signed(rights).marked(marks).no_larger_than(largest);
             let report = publish(
                 &root,
                 &wanted,

@@ -4422,6 +4422,15 @@ fn setting_licence(
         switch.connect_active_notify(move |_| keep());
     }
     corner.connect_selected_notify(move |_| keep());
+    let largest = rights::largest_list(settings.largest_on(service));
+    let changed = sender.clone();
+    largest.connect_selected_notify(move |list| {
+        post(
+            &changed,
+            Message::LargestOn(service, rights::largest_in(list)),
+        );
+    });
+    setting_line(table, &left_label(&tr("Largest size"), None), &largest);
 }
 
 pub fn setting_note(text: &str) -> gtk::Label {
@@ -13193,6 +13202,7 @@ impl Ui {
                 with_raw,
                 rights,
                 marks,
+                largest,
             } => {
                 let Some(root) = self.library_root() else {
                     return;
@@ -13209,6 +13219,7 @@ impl Ui {
                     into,
                     rights,
                     marks,
+                    largest,
                 });
             }
             Message::Published => {
@@ -13965,6 +13976,11 @@ impl Ui {
             }
             Message::NotMarked(error) => {
                 self.say(&format!("{}: {error}", tr("Photos not shared")));
+            }
+            Message::LargestOn(service, largest) => {
+                if let Err(error) = self.settings.set_largest_on(service, largest) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
             }
             Message::MarksOn(service, marks) => {
                 if let Err(error) = self.settings.set_marks_on(service, marks) {
@@ -17475,6 +17491,7 @@ impl Ui {
         rights::Proposed {
             licence: self.settings.licence_on(service),
             marks: self.settings.marks_on(service),
+            largest: self.settings.largest_on(service),
             author: self.settings.author(),
             photos: photos
                 .iter()

@@ -543,6 +543,59 @@ fn a_licence_is_written_in_the_jpeg_sent_and_not_in_the_raw_file_nor_on_the_driv
 }
 
 #[test]
+fn a_photo_made_smaller_goes_as_a_copy_that_immich_knows_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let said = jpeg(AUGUST, b"");
+    let large = [
+        &said[..said.len() - 2],
+        &picture(1500, 1000, [90, 60, 60], 1)[2..],
+    ]
+    .concat();
+    let from = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", large),
+            ("DSCF0001.RAF", raf(AUGUST, b"raw one")),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    import_card(&mut library, &from, &target(2026, 8, "Shoot"));
+    let (address, server) = stand_in();
+    let smaller = Immich::new(&address, KEY).no_larger_than(Some(1080));
+    let send = || {
+        let never = AtomicBool::new(false);
+        let wanted = photos(&["DSCF0001"]);
+        let files = Files::WithRaw;
+        let sent = publish(
+            library.root(),
+            &wanted,
+            &smaller,
+            files,
+            None,
+            &never,
+            &mut |_| {},
+        );
+        let sent = sent.unwrap();
+        (sent.new, sent.already)
+    };
+    assert_eq!((send(), send()), ((1, 0), (0, 1)));
+    let server = server.lock().unwrap();
+    let uploads: Vec<&Vec<u8>> = server
+        .asked
+        .iter()
+        .filter(|(request, ..)| request == "POST /api/assets")
+        .map(|(.., body)| body)
+        .collect();
+    assert_eq!(uploads.len(), 1);
+    let start = uploads[0]
+        .windows(3)
+        .position(|part| part == [0xFF, 0xD8, 0xFF]);
+    let mut read = jpeg_decoder::Decoder::new(&uploads[0][start.unwrap()..]);
+    read.read_info().unwrap();
+    assert_eq!(read.info().unwrap().width, 1080);
+}
+
+#[test]
 fn marked_copies_go_without_the_raw_files_each_with_a_code_the_drive_keeps() {
     let dir = tempfile::tempdir().unwrap();
     let shown = |colour| {

@@ -964,6 +964,7 @@ impl PostWindow {
             },
             rights,
             marks: None,
+            largest: self.rights.largest(),
         }
     }
 

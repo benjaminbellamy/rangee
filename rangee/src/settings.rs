@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use gtk::glib;
 use rangee_core::alike::{LOOSEST_DIFFERENCE, USUAL_DIFFERENCE};
 use rangee_core::backup::{Albums, StorageClass};
-use rangee_core::image_copy::{CopyAs, Metadata};
+use rangee_core::image_copy::{CopyAs, LARGEST, Metadata};
 use rangee_core::places::DEFAULT_SERVICE;
 use rangee_core::queue::Job;
 use rangee_core::scan::Takes;
@@ -549,6 +549,11 @@ impl Scripts {
             Scripts::Programs => "scripts-programs",
         }
     }
+}
+
+/// Where the largest size on a service is kept.
+fn largest_key(service: &str) -> String {
+    format!("largest-{service}")
 }
 
 /// Where the marks proposed on a service are kept.
@@ -1259,6 +1264,21 @@ impl Settings {
     ) -> Result<(), glib::Error> {
         let code = licence.map_or("none", rights::Licence::code);
         self.file.set_string(GROUP, &licence_key(service), code);
+        self.save()
+    }
+
+    /// The most pixels of the longer side of the photos shared on this
+    /// service; all they have at first.
+    pub fn largest_on(&self, service: &str) -> Option<u32> {
+        let kept = self.file.integer(GROUP, &largest_key(service)).ok()?;
+        LARGEST
+            .into_iter()
+            .find(|side| i64::from(*side) == i64::from(kept))
+    }
+
+    pub fn set_largest_on(&self, service: &str, largest: Option<u32>) -> Result<(), glib::Error> {
+        let kept = largest.map_or(0, |side| side as i32);
+        self.file.set_integer(GROUP, &largest_key(service), kept);
         self.save()
     }
 

@@ -1406,8 +1406,8 @@ msgstr "Elk raw-bestand wordt verzonden met zijn afbeelding, die de getoonde bli
 msgid "Written in the JPEG files that are sent. The other files are sent as they are."
 msgstr "Wordt in de verstuurde JPEG-bestanden geschreven. De andere bestanden worden ongewijzigd verstuurd."
 
-msgid "Full size JPEG copies are sent in place of your files, without the raw files."
-msgstr "In plaats van uw bestanden worden JPEG-kopieën op volledige grootte verstuurd, zonder de raw-bestanden."
+msgid "JPEG copies are sent in place of your files, without the raw files."
+msgstr "In plaats van uw bestanden worden JPEG-kopieën verstuurd, zonder de raw-bestanden."
 
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich heeft zijn albums niet genoemd: {}"
@@ -2297,6 +2297,15 @@ msgstr "Linksonder"
 msgid "Bottom right"
 msgstr "Rechtsonder"
 
+msgid "{} pixels"
+msgstr "{} pixels"
+
+msgid "Full size"
+msgstr "Volledige grootte"
+
+msgid "The most pixels of the longer side of the shared photos"
+msgstr "Het grootste aantal pixels van de langste zijde van de gedeelde foto’s"
+
 msgid "Where the marks are written on the photos"
 msgstr "Waar de tekens op de foto’s worden geschreven"
 
@@ -2371,6 +2380,9 @@ msgstr "De tekens op de vorige foto tonen"
 
 msgid "Show the marks on the next photo"
 msgstr "De tekens op de volgende foto tonen"
+
+msgid "Largest size"
+msgstr "Maximale grootte"
 
 msgid "This photo holds no picture to show"
 msgstr "Deze foto bevat geen beeld om te tonen"

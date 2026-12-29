@@ -16,7 +16,7 @@ use crate::image_copy::{CopyAs, Metadata, marked_jpeg_of};
 use crate::lens_ratio;
 use crate::marks::Marks;
 use crate::names::split_extension;
-use crate::publish::{Destination, NotPublished, Outgoing, OutgoingFile, Sent, Service};
+use crate::publish::{Destination, NotPublished, Outgoing, OutgoingFile, Sends, Sent, Service};
 use crate::rights::Rights;
 use crate::xmp::{Annotations, DC, RDF, XMP, escaped, packet};
 use crate::{Error, Result};
@@ -48,8 +48,8 @@ pub struct HeldAlbum {
     pub count: u64,
 }
 
-/// Of the copies that bear marks.
-const MARKED_QUALITY: u8 = 95;
+/// Of the copies sent in place of the files.
+const COPY_QUALITY: u8 = 95;
 
 /// An account on an Immich server.
 pub struct Immich {
@@ -58,6 +58,7 @@ pub struct Immich {
     key: String,
     rights: Option<Rights>,
     marks: Option<Marks>,
+    largest: Option<u32>,
 }
 
 /// Told by its first bytes: raw files are not read whole for it.
@@ -188,6 +189,7 @@ impl Immich {
             key: key.trim().to_string(),
             rights: None,
             marks: None,
+            largest: None,
         }
     }
 
@@ -202,25 +204,32 @@ impl Immich {
         Immich { marks, ..self }
     }
 
+    /// Has copies sent in place of the files, their longer side no more than
+    /// this many pixels.
+    pub fn no_larger_than(self, largest: Option<u32>) -> Immich {
+        Immich { largest, ..self }
+    }
+
     /// What is sent in place of a file, when it is not the file itself.
     fn copy_of(&self, file: &Path, code: Option<&str>) -> Result<Option<Vec<u8>>> {
-        let copy = match &self.marks {
-            Some(marks) => {
+        let copy = match self.sends() {
+            Sends::Copies | Sends::CodedCopies => {
                 let copy = CopyAs {
-                    longest: None,
-                    quality: MARKED_QUALITY,
+                    longest: self.largest,
+                    quality: COPY_QUALITY,
                     metadata: Metadata::All,
                 };
                 // Never sent without the marks that were asked for.
-                let marked = marked_jpeg_of(file, &copy, Some((marks, code)))?;
+                let marked =
+                    marked_jpeg_of(file, &copy, self.marks.as_ref().map(|marks| (marks, code)))?;
                 Some(marked.ok_or_else(|| Error::Picture {
                     path: file.to_path_buf(),
-                    reason: "it holds no picture to write on".to_string(),
+                    reason: "it holds no picture to copy".to_string(),
                 })?)
             }
             // Immich knows nothing of lenses that squeeze: it is given a
             // copy that shows as it should.
-            None => lens_ratio::copy_put_right(file)?,
+            Sends::Files => lens_ratio::copy_put_right(file)?,
         };
         let Some(rights) = &self.rights else {
             return Ok(copy);
@@ -470,8 +479,12 @@ impl Service for Immich {
         NAME
     }
 
-    fn marks(&self) -> Option<&Marks> {
-        self.marks.as_ref()
+    fn sends(&self) -> Sends {
+        match (&self.marks, self.largest) {
+            (None, None) => Sends::Files,
+            (Some(marks), _) if marks.letters.is_some() => Sends::CodedCopies,
+            _ => Sends::Copies,
+        }
     }
 
     /// Listing the albums is something the key must be allowed to do

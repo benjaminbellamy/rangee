@@ -204,7 +204,44 @@ fn post(stems: &[&str], text: &str) -> Post {
         comments: Comments::Open,
         rights: None,
         marks: None,
+        largest: None,
     }
+}
+
+#[test]
+fn a_copy_is_no_larger_than_asked() {
+    let dir = tempfile::tempdir().unwrap();
+    let from = card(
+        &dir.path().join("card"),
+        &[("A.JPG", picture(1500, 1000, [90, 60, 60], 1))],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let album = import_card(&mut library, &from, &target(2026, 8, "Shoot")).album_dir;
+    let (address, server) = stand_in();
+    let account = Pixelfed::new(&address, "the-key").unwrap();
+    let mut asked = post(&["A"], "Hello");
+    asked.photos[0].folder = album
+        .strip_prefix(library.root())
+        .unwrap()
+        .to_string_lossy()
+        .into_owned();
+    for largest in [None, Some(1080), Some(4096)] {
+        asked.largest = largest;
+        let never = AtomicBool::new(false);
+        share(library.root(), &asked, &account, &never, &mut |_| {}).unwrap();
+    }
+    let server = server.lock().unwrap();
+    let wide: Vec<u16> = server
+        .bodies("POST /api/v1/media")
+        .into_iter()
+        .map(|body| {
+            let copy = jpeg_in(body);
+            let mut read = jpeg_decoder::Decoder::new(&copy[..]);
+            read.read_info().unwrap();
+            read.info().unwrap().width
+        })
+        .collect();
+    assert_eq!(wide, [1500, 1080, 1500]);
 }
 
 #[test]

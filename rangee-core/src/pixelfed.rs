@@ -12,7 +12,7 @@ use ureq::unversioned::multipart::{Form, Part};
 
 use crate::folder_db::{FolderDb, listed_exports};
 use crate::hash::to_hex;
-use crate::image_copy::{CopyAs, Metadata, marked_jpeg_of};
+use crate::image_copy::{CopyAs, LARGEST, Metadata, marked_jpeg_of};
 use crate::marks::{Codes, Marks};
 use crate::metadata::{read_edited_with, read_exposure_bias, read_how_taken};
 use crate::places::PlaceName;
@@ -31,9 +31,6 @@ const SCOPES: &str = "read write";
 /// limit: it takes minutes on a slow line.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const QUALITY: u8 = 90;
-/// The longer sides tried, in pixels, until the server takes the weight of
-/// the photo: first all it has.
-const SIDES: [Option<u32>; 4] = [None, Some(4096), Some(2048), Some(1080)];
 /// How many times a post is asked for when the answer is lost. The server
 /// makes a single one of them: they all carry the same mark.
 const TRIES: u32 = 3;
@@ -530,6 +527,8 @@ pub struct Post {
     pub rights: Option<Rights>,
     /// What is written on the copies.
     pub marks: Option<Marks>,
+    /// The most pixels of the longer side of the copies.
+    pub largest: Option<u32>,
 }
 
 /// What becomes of what others write under a post.
@@ -772,15 +771,20 @@ impl Pixelfed {
 const MAY_BE_THERE: &str =
     "Pixelfed did not confirm the post: look at your account before sharing again";
 
-/// The copy of a photo to send, light enough for the server.
+/// The copy of a photo to send, light enough for the server: smaller and
+/// smaller until it takes its weight.
 /// Its file says nothing beside the picture: what files say can name their
 /// owner, the people on them, and where they were.
 fn copy_of(
     path: &Path,
     bytes: u64,
+    largest: Option<u32>,
     marks: Option<(&Marks, Option<&str>)>,
 ) -> Result<std::result::Result<Vec<u8>, String>> {
-    for side in SIDES {
+    let smaller = LARGEST
+        .into_iter()
+        .filter(|side| largest.is_none_or(|most| *side < most));
+    for side in std::iter::once(largest).chain(smaller.map(Some)) {
         let copy = CopyAs {
             longest: side,
             quality: QUALITY,
@@ -894,7 +898,7 @@ pub fn share(
         let code = codes.as_mut().map(Codes::another).transpose()?;
         let marked = marks.map(|marks| (marks, code.as_deref()));
         let copy = match files.first() {
-            Some(file) => copy_of(&file.path, limits.bytes, marked)?,
+            Some(file) => copy_of(&file.path, limits.bytes, post.largest, marked)?,
             None => Err("it has no picture file".to_string()),
         }
         .map_err(|reason| refused(format!("{}: {reason}", shown.stem)))?;

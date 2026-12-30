@@ -11,7 +11,7 @@
 > 2. Ordered.  
 > 3. Characterized by temperance.
 
-<img src="bowerbird.svg" width="220" alt="The mascot of rangée: a black bird with a photo in its beak">
+<img src="bowerbird-animation.svg" width="310" alt="The mascot of rangée: a black bird that picks up photos and puts them on a pile">
 
 The mascot of rangée is a satin bowerbird: a bird that collects blue things
 and arranges them with care.

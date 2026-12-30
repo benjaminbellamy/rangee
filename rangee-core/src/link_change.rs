@@ -9,8 +9,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use crate::link::{
-    ASK_AGAIN, Former, HTML, Host, PAGE, SharedAlbum, empty, folder_name, held, is_ours,
-    later_than, read, refused, remember,
+    ASK_AGAIN, Former, HTML, Host, PAGE, SharedAlbum, album_folder, empty, folder_name, held,
+    is_free_for_albums, is_ours, later_than, read, refused, remember,
 };
 use crate::link_page::{OnPage, page, way_to};
 use crate::{Error, Result};
@@ -35,11 +35,12 @@ const TO_DRAW: &str = "0000000000";
 
 impl Address {
     /// What the address of an album shared there would look like; `None` when
-    /// it lacks words.
+    /// it lacks words, or when the backup uses it.
     pub fn shown(&self, host: &dyn Host) -> Option<String> {
         let words = folder_name(&self.words, false);
         let id = match (self.letters, words) {
-            (false, Ok(words)) => words,
+            (false, Ok(words)) if is_free_for_albums(&words) => words,
+            (false, Ok(_)) => return None,
             (false, Err(_)) => return None,
             (true, Ok(words)) => format!("{words}-{TO_DRAW}"),
             (true, Err(_)) => TO_DRAW.to_string(),
@@ -172,7 +173,7 @@ pub fn rename(
     address: &Address,
 ) -> Result<(SharedAlbum, Result<()>)> {
     let mut album = current(root, host, album)?;
-    let id = folder_name(&address.words, address.letters)?;
+    let id = album_folder(&address.words, address.letters)?;
     if address.is_of(&album) {
         return Ok((album, Ok(())));
     }

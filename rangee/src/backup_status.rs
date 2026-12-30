@@ -198,14 +198,18 @@ pub fn of_storage(storage: &Storage, underway: &Underway) -> Standing {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::accounts::Account;
     use rangee_core::backup::Albums;
 
     fn storage() -> Storage {
         Storage {
             id: 1,
-            address: "https://s3.example".to_string(),
-            bucket: "photos".to_string(),
-            keys_saved: true,
+            account: Account {
+                address: "https://s3.example".to_string(),
+                bucket: "photos".to_string(),
+                secret_saved: true,
+                ..Account::default()
+            },
             passphrase_saved: true,
             receives: true,
             sends: Albums::only("Lunch"),

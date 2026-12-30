@@ -44,8 +44,8 @@ use crate::tally::{Seen, seen_id};
 use crate::{Error, Result};
 
 const KEY: &str = "key.age";
-const FILES: &str = "files/";
-const LISTS: &str = "lists/";
+pub(crate) const FILES: &str = "files/";
+pub(crate) const LISTS: &str = "lists/";
 const LIST_VERSION: u64 = 1;
 /// How hard a passphrase is to guess: as the age tool does, about a second
 /// for each try. The same on every computer, for a slow one to be able to

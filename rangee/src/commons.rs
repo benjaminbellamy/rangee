@@ -1,5 +1,5 @@
-//! What is shown of Wikimedia Commons: the account in the settings, and the
-//! window that asks what the pages of photos are to say.
+//! What is shown of Wikimedia Commons: the choices in the settings,
+//! and the window that asks what the pages of photos are to say.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -90,69 +90,6 @@ fn label(text: &str, class: &str) -> gtk::Label {
 
 fn column(spacing: i32) -> gtk::Box {
     gtk::Box::new(gtk::Orientation::Vertical, spacing)
-}
-
-/// The account in the settings.
-pub struct Account {
-    pub root: gtk::Box,
-    connect: gtk::Button,
-    disconnect: gtk::Button,
-    note: gtk::Label,
-}
-
-impl Account {
-    pub fn new(sender: &Sender<Message>) -> Account {
-        let connect = gtk::Button::with_label(&tr("Connect"));
-        connect.set_tooltip_text(Some(&tr(
-            "Open Wikimedia in the browser, where you say yes to rangée",
-        )));
-        let disconnect = gtk::Button::with_label(&tr("Disconnect"));
-        disconnect.set_tooltip_text(Some(&tr(
-            "Remove the key of this account from the keyring of the system",
-        )));
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        line.append(&connect);
-        line.append(&disconnect);
-        let note = label("", "dim-label");
-        note.set_max_width_chars(50);
-        let root = column(6);
-        root.set_valign(gtk::Align::Center);
-        root.append(&line);
-        root.append(&note);
-        let asked = sender.clone();
-        connect.connect_clicked(move |_| post(&asked, Message::ConnectCommons));
-        let asked = sender.clone();
-        disconnect.connect_clicked(move |_| post(&asked, Message::DisconnectCommons));
-        Account {
-            root,
-            connect,
-            disconnect,
-            note,
-        }
-    }
-
-    /// Shows the account connected, or that there is none when the name is
-    /// empty.
-    pub fn show(&self, name: &str) {
-        let connected = !name.is_empty();
-        self.connect.set_visible(!connected);
-        self.disconnect.set_visible(connected);
-        self.say(&match connected {
-            true => tr("Connected as {}").replace("{}", name),
-            false => String::new(),
-        });
-    }
-
-    /// Has the account connected, there being none yet.
-    pub fn ask(&self) {
-        self.connect.grab_focus();
-        self.say(&tr("Connect your account to share photos on it."));
-    }
-
-    pub fn say(&self, said: &str) {
-        self.note.set_text(said);
-        self.note.set_visible(!said.is_empty());
-    }
 }
 
 /// What a licence lets others do.

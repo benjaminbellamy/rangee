@@ -1,3 +1,5 @@
+mod account_window;
+mod accounts;
 mod address;
 mod album_order;
 mod album_places;
@@ -50,7 +52,6 @@ mod opening;
 mod page_info;
 mod pixelfed;
 mod place;
-mod place_guide;
 mod proposals;
 mod rating;
 mod read_ahead;

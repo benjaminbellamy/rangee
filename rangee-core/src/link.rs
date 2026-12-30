@@ -18,6 +18,7 @@ use chrono::{NaiveDateTime, TimeDelta};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
+use crate::backup::{FILES, LISTS};
 use crate::folder_db::{FileRecord, FolderDb, RANGEE_DIR, listed_exports, write_atomically};
 use crate::hash::to_hex;
 use crate::identity::Identity;
@@ -231,6 +232,22 @@ pub(crate) fn folder_name(words: &str, letters: bool) -> Result<String> {
     Ok(name)
 }
 
+/// Whether a folder may be that of an album: the backup, which may be in the
+/// same container, has some of its own.
+pub fn is_free_for_albums(folder: &str) -> bool {
+    ![FILES, LISTS].contains(&format!("{folder}/").as_str())
+}
+
+pub(crate) fn album_folder(words: &str, letters: bool) -> Result<String> {
+    let folder = folder_name(words, letters)?;
+    if is_free_for_albums(&folder) {
+        return Ok(folder);
+    }
+    Err(refused(format!(
+        "{folder:?} is a name the backup uses: choose another one"
+    )))
+}
+
 /// Whether a file of the folder of an album is one rangée puts there: no
 /// other is ever deleted.
 pub(crate) fn is_ours(name: &str) -> bool {
@@ -252,7 +269,7 @@ impl SharedAlbum {
     /// An album to be shared at an address made of these words, and of
     /// letters drawn at random if asked.
     pub fn at(host: &dyn Host, title: &str, words: &str, letters: bool) -> Result<SharedAlbum> {
-        let id = folder_name(words, letters)?;
+        let id = album_folder(words, letters)?;
         let now = now_utc();
         Ok(SharedAlbum {
             uid: folder_name("", true)?,

@@ -10,7 +10,10 @@ use gettextrs::{gettext as tr, ngettext};
 use rangee_core::Error;
 use rangee_core::backup::{Albums, StorageClass, random_passphrase};
 
+use crate::account_window::Then;
+use crate::accounts::{self, Kind};
 use crate::backup_status::{self, Standing, Underway};
+use crate::button_face::side_by_side;
 use crate::cost;
 use crate::message::{Message, post};
 use crate::place::Place;
@@ -27,22 +30,17 @@ const SHORTEST_PASSPHRASE: usize = 12;
 pub const DOTS: &str = "••••••••";
 pub const FIELD_WIDTH: i32 = 34;
 
-/// How a storage is called: by the name of its container and by its endpoint,
-/// as two containers often have the same name.
+/// How a storage is called: as its account.
 pub fn called(storage: &Storage) -> String {
-    let endpoint = storage.address.trim_start_matches("https://");
-    match (storage.bucket.as_str(), endpoint) {
-        ("", "") => tr("New storage"),
-        ("", endpoint) => endpoint.to_string(),
-        (bucket, "") => format!("{bucket} ({})", tr("no endpoint yet")),
-        (bucket, endpoint) => format!("{bucket} ({endpoint})"),
-    }
+    storage.account.called()
 }
 
 /// Whether the backups go to a storage.
 fn stands(storage: &Storage) -> String {
-    if !storage.is_ready() {
-        tr("This storage is not ready: fill in its form.")
+    if let Some(lacking) = storage.account.lacks() {
+        format!("{} {lacking}", tr("This storage is not ready."))
+    } else if !storage.passphrase_saved {
+        tr("This storage is not ready. Choose its passphrase below.")
     } else if storage.receives {
         tr("The backups go to this storage.")
     } else {
@@ -52,10 +50,8 @@ fn stands(storage: &Storage) -> String {
 
 /// What a storage of the list lacks to be backed up to, or when it last was.
 fn state_of(storage: &Storage, standing: Standing) -> String {
-    if !storage.is_named() {
-        tr("Its endpoint or its name is lacking")
-    } else if !storage.keys_saved {
-        tr("Its keys are lacking")
+    if let Some(lacking) = storage.account.lacks() {
+        lacking
     } else if !storage.passphrase_saved {
         tr("Its passphrase is lacking")
     } else if let Standing::Ongoing | Standing::Interrupted | Standing::Failed = standing {
@@ -158,7 +154,7 @@ pub fn sends_told(sends: &Albums) -> String {
 /// How to have OVH keep a second copy of a container.
 pub fn replication() -> String {
     tr(
-        "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other.",
+        "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other.",
     )
 }
 
@@ -207,7 +203,8 @@ pub fn trouble(error: &Error) -> String {
 pub struct Setup {
     /// The storages, those the backups go to being ticked.
     pub list: gtk::ListBox,
-    pub add: gtk::Button,
+    /// Chooses one more account for the backups, or adds one.
+    pub add: gtk::MenuButton,
     /// What the page of a storage is about.
     pub title: gtk::Label,
     /// The places for shared albums, and the page of one.
@@ -220,13 +217,10 @@ pub struct Setup {
     underway: Rc<Underway>,
     /// Set while the fields are filled by rangée, not by the user.
     filling: Rc<Cell<bool>>,
-    pub address: gtk::Entry,
-    pub bucket: gtk::Entry,
-    /// Where the storage copies this container by itself.
+    pub account: accounts::Shown,
+    /// Looks at what is in it.
     pub check: gtk::Button,
     pub said_of_check: gtk::Label,
-    /// The two keys, and what is done with them.
-    pub keys: gtk::Box,
     /// The passphrase, typed twice.
     pub passphrase: Rc<PassphraseFields>,
     pub by_default: gtk::Switch,
@@ -239,12 +233,8 @@ pub struct Setup {
     pub total: gtk::Label,
     pub back_up: gtk::Button,
     pub forget: gtk::Button,
-    /// What the storage answered about the keys, and about the passphrase.
-    pub said_of_keys: gtk::Label,
+    /// What the storage answered about the passphrase.
     pub said_of_passphrase: gtk::Label,
-    key_id: gtk::PasswordEntry,
-    secret: gtk::PasswordEntry,
-    test: gtk::Button,
     save_passphrase: gtk::Button,
 }
 
@@ -418,38 +408,18 @@ impl Setup {
         let list = gtk::ListBox::new();
         list.set_selection_mode(gtk::SelectionMode::None);
         list.add_css_class("boxed-list");
-        let add = button(
-            &tr("Add an online storage"),
-            &tr("Add another container to the list, at OVH or elsewhere"),
-        );
-        let asked = sender.clone();
-        add.connect_clicked(move |_| post(&asked, Message::AddStorage));
-        let filling = Rc::new(Cell::new(false));
-        let address = gtk::Entry::new();
-        address.set_width_chars(FIELD_WIDTH);
-        address.set_placeholder_text(Some("https://s3.gra.io.cloud.ovh.net"));
-        address.set_tooltip_text(Some(&tr(
-            "The endpoint of the storage: the address its company gives for it",
+        let add = gtk::MenuButton::new();
+        add.set_child(Some(&side_by_side(
+            &gtk::Image::from_icon_name("list-add-symbolic"),
+            &gtk::Label::new(Some(&tr("Back up to an account"))),
         )));
-        let bucket = gtk::Entry::new();
-        bucket.set_width_chars(FIELD_WIDTH);
-        bucket.set_tooltip_text(Some(&tr("The name you gave to the container")));
-        for entry in [&address, &bucket] {
-            let (sender, address, bucket) = (sender.clone(), address.clone(), bucket.clone());
-            let filling = filling.clone();
-            entry.connect_changed(move |_| {
-                if filling.get() {
-                    return;
-                }
-                post(
-                    &sender,
-                    Message::BackupPlaceChanged {
-                        address: address.text().trim().trim_end_matches('/').to_string(),
-                        bucket: bucket.text().trim().to_string(),
-                    },
-                );
-            });
-        }
+        // Its words are bold otherwise, as those of no other button are.
+        add.add_css_class("faced");
+        add.set_tooltip_text(Some(&tr(
+            "Choose one of your accounts to send the backups to, or add one",
+        )));
+        add.set_halign(gtk::Align::Start);
+        let filling = Rc::new(Cell::new(false));
 
         let edited = Rc::new(Cell::new(None));
         let check = button(
@@ -462,55 +432,6 @@ impl Setup {
                 post(&asked, Message::CheckStorage { id, again: 0 });
             }
         });
-
-        let keys = column();
-        let key_id = secret_field(
-            &keys,
-            &tr("Access key"),
-            &tr("The access key of the user you created at OVH"),
-        );
-        let secret = secret_field(
-            &keys,
-            &tr("Secret key"),
-            &tr("The secret key of the user you created at OVH"),
-        );
-        let save = button(
-            &tr("Save"),
-            &tr(
-                "Keep both keys in the keyring of the system, and ask the storage whether they work",
-            ),
-        );
-        save.set_sensitive(false);
-        for field in [&key_id, &secret] {
-            let (save, key_id, secret) = (save.clone(), key_id.clone(), secret.clone());
-            field.connect_changed(move |_| {
-                let typed = |field: &gtk::PasswordEntry| !field.text().trim().is_empty();
-                save.set_sensitive(typed(&key_id) && typed(&secret));
-            });
-        }
-        let (typed, chosen) = ((key_id.clone(), secret.clone()), sender.clone());
-        save.connect_clicked(move |_| {
-            let (key_id, secret) = &typed;
-            post(
-                &chosen,
-                Message::BackupKeysTyped {
-                    key_id: key_id.text().trim().to_string(),
-                    secret: secret.text().trim().to_string(),
-                },
-            );
-            key_id.set_text("");
-            secret.set_text("");
-        });
-        let test = button(
-            &tr("Test"),
-            &tr("Ask the storage whether the endpoint, the name and the keys work"),
-        );
-        let asked = sender.clone();
-        test.connect_clicked(move |_| post(&asked, Message::TestBackup));
-        let both = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        both.append(&save);
-        both.append(&test);
-        keys.append(&both);
 
         let passphrase = Rc::new(PassphraseFields::new());
         let save = button("", "");
@@ -606,7 +527,7 @@ impl Setup {
         back_up.connect_clicked(move |_| post(&asked, Message::BackUp(None)));
         let forget = button(
             &tr("Forget"),
-            &tr("Remove the keys and the passphrase from the keyring of the system"),
+            &tr("Remove the passphrase from the keyring of your computer"),
         );
         let asked = sender.clone();
         forget.connect_clicked(move |_| post(&asked, Message::ForgetBackup));
@@ -630,11 +551,9 @@ impl Setup {
             edited,
             underway,
             filling,
-            address,
-            bucket,
+            account: accounts::Shown::new(sender, Some(Kind::S3)),
             check,
             said_of_check: note(),
-            keys,
             passphrase,
             by_default,
             choose,
@@ -644,11 +563,7 @@ impl Setup {
             total,
             back_up,
             forget,
-            said_of_keys: note(),
             said_of_passphrase: note(),
-            key_id,
-            secret,
-            test,
             save_passphrase: save,
         };
         setup.show(settings);
@@ -668,26 +583,19 @@ impl Setup {
         self.edited.set(Some(id));
         self.fill(storage);
         self.show(settings);
-        self.address.grab_focus();
     }
 
     fn fill(&self, storage: Storage) {
         self.filling.set(true);
-        self.address.set_text(&storage.address);
-        self.bucket.set_text(&storage.bucket);
         let class = StorageClass::ALL
             .iter()
             .position(|class| *class == storage.class);
         self.by_default.set_active(storage.sends.by_default);
         self.price.set_text(&storage.price);
         self.class.set_selected(class.unwrap_or(0) as u32);
-        for secret in [&self.key_id, &self.secret] {
-            secret.set_text("");
-        }
         self.passphrase.clear();
         self.filling.set(false);
         self.say_of_check("");
-        self.say_of_keys("");
         self.say_of_passphrase("");
     }
 
@@ -704,12 +612,7 @@ impl Setup {
             line.set_margin_end(12);
             let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
             let standing = backup_status::of_storage(storage, &self.underway);
-            let twin = |other: &Storage| other.id < id && other.name() == storage.name();
-            let state = if storage.is_named() && storages.iter().any(twin) {
-                tr("The same place as another one: change its endpoint and its name")
-            } else {
-                state_of(storage, standing)
-            };
+            let state = state_of(storage, standing);
             let cost = self.underway.cost_told(storage).unwrap_or_default();
             let lines = [&called(storage), &state, &cost];
             for (at, text) in lines.into_iter().enumerate() {
@@ -747,10 +650,8 @@ impl Setup {
             line.append(&restore);
             let sender = self.sender.clone();
             let edit = button(
-                &tr("Edit"),
-                &tr(
-                    "Open the page of this storage: its endpoint, keys, passphrase, albums and price",
-                ),
+                &tr("Settings"),
+                &tr("Open the page of this storage: its passphrase, its albums and its price"),
             );
             edit.connect_clicked(move |_| post(&sender, Message::ShowStorage(id)));
             line.append(&edit);
@@ -765,7 +666,9 @@ impl Setup {
             line.append(&duplicate);
             let remove = button(
                 &tr("Remove"),
-                &tr("Take this storage off the list. What it holds stays online"),
+                &tr(
+                    "Stop backing up there. What it holds stays online, and its account stays in your list",
+                ),
             );
             let sender = self.sender.clone();
             remove.connect_clicked(move |_| post(&sender, Message::RemoveStorage(id)));
@@ -777,12 +680,54 @@ impl Setup {
         }
     }
 
+    /// Offers the accounts the backups do not go to yet.
+    fn fill_menu(&self, settings: &Settings, storages: &[Storage]) {
+        let lines = column();
+        let popover = gtk::Popover::new();
+        let entry = |words: &str, message: Option<fn(u32) -> Message>, id: u32| {
+            let line = gtk::Button::with_label(words);
+            line.add_css_class("flat");
+            line.set_sensitive(message.is_some());
+            let (sender, popover) = (self.sender.clone(), popover.downgrade());
+            line.connect_clicked(move |_| {
+                if let Some(popover) = popover.upgrade() {
+                    popover.popdown();
+                }
+                if let Some(message) = message {
+                    post(&sender, message(id));
+                }
+            });
+            lines.append(&line);
+        };
+        let used = |id: u32| storages.iter().any(|storage| storage.account.id == id);
+        for account in settings.accounts() {
+            match account.kind {
+                Kind::S3 if !used(account.id) => {
+                    entry(&account.called(), Some(Message::BackUpTo), account.id);
+                }
+                Kind::Sftp | Kind::Ftps => {
+                    let later = format!("{} — {}", account.called(), tr("later"));
+                    entry(&later, None, account.id);
+                }
+                _ => {}
+            }
+        }
+        let add = |_| Message::AddAccount {
+            kind: None,
+            then: Then::BackUp,
+        };
+        entry(&tr("Add an account…"), Some(add), 0);
+        popover.set_child(Some(&lines));
+        self.add.set_popover(Some(&popover));
+    }
+
     /// Shows the storages and which secrets are kept, never the secrets, and
     /// lets be done what can be.
     pub fn show(&self, settings: &Settings) {
         let storages = settings.storages();
         self.shared.show(settings);
         self.fill_list(&storages);
+        self.fill_menu(settings, &storages);
         let costs: Vec<f64> = storages
             .iter()
             .filter_map(|storage| self.underway.cost(storage))
@@ -806,24 +751,23 @@ impl Setup {
         self.stands.set_text(&stands(storage));
         self.about_forget.set_text(
             &tr(
-                "Forget the keys and the passphrase of “{}” on your computer. The backup stays online, but rangée cannot use it until you type them again",
+                "Forget the passphrase of “{}” on your computer. The backup stays online, but rangée cannot use it until you type the passphrase again",
             )
             .replace("{}", &called(storage)),
         );
-        let (keys, passphrase) = (storage.keys_saved, storage.passphrase_saved);
+        self.account.show(Some(&storage.account));
+        let passphrase = storage.passphrase_saved;
         let dots = |fields: [&gtk::PasswordEntry; 2], saved: bool| {
             for field in fields {
                 field.set_placeholder_text(saved.then_some(DOTS));
             }
         };
-        dots([&self.key_id, &self.secret], keys);
         dots(
             [&self.passphrase.first, &self.passphrase.second],
             passphrase,
         );
         self.passphrase
             .is_for(&called(storage), passphrase.then_some(storage.id));
-        self.test.set_sensitive(keys);
         self.chosen.set_text(&sends_told(&storage.sends));
         self.check.set_sensitive(storage.is_ready());
         let (label, tooltip) = if passphrase {
@@ -841,15 +785,11 @@ impl Setup {
         };
         self.save_passphrase.set_label(&label);
         self.save_passphrase.set_tooltip_text(Some(&tooltip));
-        self.forget.set_sensitive(keys || passphrase);
+        self.forget.set_sensitive(passphrase);
     }
 
     pub fn say_of_check(&self, said: &str) {
         say(&self.said_of_check, said);
-    }
-
-    pub fn say_of_keys(&self, said: &str) {
-        say(&self.said_of_keys, said);
     }
 
     pub fn say_of_passphrase(&self, said: &str) {
@@ -860,6 +800,16 @@ impl Setup {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::accounts::Account;
+
+    fn account(address: &str, bucket: &str, secret_saved: bool) -> Account {
+        Account {
+            address: address.to_string(),
+            bucket: bucket.to_string(),
+            secret_saved,
+            ..Account::default()
+        }
+    }
 
     #[test]
     fn the_passphrase_to_take_away_is_the_one_seen() {
@@ -890,9 +840,7 @@ mod tests {
     fn a_storage_says_whether_the_backups_go_there() {
         let ready = |id, bucket: &str| Storage {
             id,
-            address: "https://s3.example".to_string(),
-            bucket: bucket.to_string(),
-            keys_saved: true,
+            account: account("https://s3.example", bucket, true),
             passphrase_saved: true,
             receives: true,
             ..Storage::default()
@@ -910,8 +858,7 @@ mod tests {
     #[test]
     fn two_containers_of_the_same_name_are_told_apart() {
         let at = |address: &str| Storage {
-            address: address.to_string(),
-            bucket: "photos".to_string(),
+            account: account(address, "photos", false),
             ..Storage::default()
         };
         assert_eq!(
@@ -923,7 +870,7 @@ mod tests {
             "photos (s3.de.example)"
         );
         assert_eq!(called(&at("")), "photos (no endpoint yet)");
-        assert_eq!(called(&Storage::default()), "New storage");
+        assert_eq!(called(&Storage::default()), "New account");
     }
 
     #[test]
@@ -942,10 +889,9 @@ mod tests {
     fn a_storage_says_what_it_lacks_first() {
         let mut storage = Storage::default();
         assert!(state_of(&storage, Standing::Pending).contains("endpoint"));
-        storage.address = "https://s3.example".to_string();
-        storage.bucket = "photos".to_string();
+        storage.account = account("https://s3.example", "photos", false);
         assert!(state_of(&storage, Standing::Pending).contains("keys"));
-        storage.keys_saved = true;
+        storage.account.secret_saved = true;
         assert!(state_of(&storage, Standing::Pending).contains("passphrase"));
         assert!(!storage.is_ready());
         storage.passphrase_saved = true;
@@ -958,9 +904,7 @@ mod tests {
     #[test]
     fn a_storage_looked_at_says_how_many_photos_it_lacks() {
         let mut storage = Storage {
-            address: "https://s3.example".to_string(),
-            bucket: "photos".to_string(),
-            keys_saved: true,
+            account: account("https://s3.example", "photos", true),
             passphrase_saved: true,
             lacking: Some(1),
             ..Storage::default()

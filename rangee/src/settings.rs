@@ -1,7 +1,8 @@
 //! Preferences kept on the computer. Nothing about the photos is stored here.
 
+use crate::accounts::{Account, Kind};
 use crate::album_order::AlbumOrder;
-use crate::bell::Kind;
+use crate::bell;
 use crate::button_face::FACES;
 use crate::reminders::{DELAYS, USUAL_DELAY};
 use crate::rights::{Asked, TYPED_PIXELS};
@@ -126,6 +127,19 @@ const STORAGE_PRICE: &str = "price";
 const STORAGE_DONE: &str = "done";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
 
+/// Before the number of an account, the name of its group.
+const ACCOUNT_GROUP: &str = "account-";
+const ACCOUNT_KIND: &str = "kind";
+const ACCOUNT_NAME: &str = "name";
+const ACCOUNT_ADDRESS: &str = "address";
+const ACCOUNT_BUCKET: &str = "bucket";
+const ACCOUNT_USER: &str = "user";
+const ACCOUNT_SERVER_KEY: &str = "server-key";
+const ACCOUNT_SECRET_SAVED: &str = "secret-saved";
+const ACCOUNT_KEPT_UNDER: &str = "kept-under";
+/// The account a storage or a place for shared albums is reached with.
+const ACCOUNT: &str = "account";
+
 /// Before the number of a place for shared albums, the name of its group.
 const SHARED_PLACE_GROUP: &str = "shared-place-";
 const SHARED_WAY: &str = "way";
@@ -142,6 +156,10 @@ const SHARED_ALBUMS_GO_TO: &str = "shared-albums-go-to";
 
 fn shared_place_group(id: u32) -> String {
     format!("{SHARED_PLACE_GROUP}{id}")
+}
+
+fn account_group(id: u32) -> String {
+    format!("{ACCOUNT_GROUP}{id}")
 }
 
 fn storage_group(id: u32) -> String {
@@ -166,12 +184,9 @@ pub struct Unfinished {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Storage {
     pub id: u32,
-    /// Both empty until the user says.
-    pub address: String,
-    pub bucket: String,
-    /// Whether the keyring held its keys, and its passphrase, when it was
-    /// last asked.
-    pub keys_saved: bool,
+    /// The account the backups go to. It is changed on its own, not here.
+    pub account: Account,
+    /// Whether the keyring held its passphrase when it was last asked.
     pub passphrase_saved: bool,
     /// Which library was last backed up whole there from this computer, and
     /// when.
@@ -193,7 +208,7 @@ pub struct Storage {
 
 impl Storage {
     pub fn is_named(&self) -> bool {
-        !self.address.is_empty() && !self.bucket.is_empty()
+        self.account.is_named()
     }
 
     /// Whether the albums have something to say of it: not when it is not
@@ -205,43 +220,35 @@ impl Storage {
     /// Whether everything needed to back up was given, as far as is known
     /// without asking the keyring.
     pub fn is_ready(&self) -> bool {
-        self.is_named() && self.keys_saved && self.passphrase_saved
+        self.is_named() && self.account.secret_saved && self.passphrase_saved
     }
 
     /// What tells it from the others, for what is remembered of it.
     pub fn name(&self) -> String {
-        format!("{}/{}", self.address, self.bucket)
+        format!("{}/{}", self.account.address, self.account.bucket)
     }
 }
 
-/// A place albums shared by a link can go to, apart from the backup.
+/// A place albums shared by a link can go to.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SharedPlace {
     pub id: u32,
-    /// How files go to the web space; `None` for an S3 container.
-    pub way: Option<Way>,
-    /// Those of an S3 container.
-    pub address: String,
-    pub bucket: String,
-    /// Those of a web space: its server, the user there, the folder of the
-    /// albums, and the address that shows that folder.
-    pub server: String,
-    pub user: String,
+    /// The account the albums go to. It is changed on its own, not here.
+    pub account: Account,
+    /// Of a server: the folder of the albums, and the address that shows that
+    /// folder.
     pub folder: String,
     pub site: String,
-    /// The key of the server the user accepted, for SFTP.
-    pub server_key: Option<String>,
-    /// Whether the keyring held its keys or its password when it was last
-    /// asked.
-    pub secret_saved: bool,
 }
 
 impl SharedPlace {
+    /// How files go to the web space; `None` for an S3 container.
+    pub fn way(&self) -> Option<Way> {
+        self.account.kind.way()
+    }
+
     pub fn is_named(&self) -> bool {
-        match self.way {
-            None => !self.address.is_empty() && !self.bucket.is_empty(),
-            Some(_) => !self.server.is_empty() && !self.user.is_empty() && !self.site.is_empty(),
-        }
+        self.account.is_named() && (self.way().is_none() || !self.site.is_empty())
     }
 }
 
@@ -551,7 +558,7 @@ fn memory_key(kind: memories::Kind) -> String {
     format!("memory-{}", kind.name())
 }
 
-fn tells_key(kind: Kind) -> String {
+fn tells_key(kind: bell::Kind) -> String {
     format!("tell-{}", kind.name())
 }
 
@@ -631,6 +638,7 @@ impl Settings {
         }
         let settings = Settings { file, path };
         settings.list_single_storage()?;
+        settings.gather_accounts()?;
         Ok(settings)
     }
 
@@ -1218,12 +1226,14 @@ impl Settings {
     /// The name of the account on Commons that is connected, empty when there
     /// is none.
     pub fn commons_account(&self) -> String {
-        text_or(self.file.string(GROUP, COMMONS_ACCOUNT).ok().as_deref(), "")
+        self.account_of(Kind::Commons).user
     }
 
     pub fn set_commons_account(&self, name: &str) -> Result<(), glib::Error> {
-        self.file.set_string(GROUP, COMMONS_ACCOUNT, name);
-        self.save()
+        self.set_only_account(Account {
+            user: name.to_string(),
+            ..self.account_of(Kind::Commons)
+        })
     }
 
     /// Whether photos go to Commons: until the user says so, they go to the
@@ -1391,14 +1401,16 @@ impl Settings {
     /// The Pixelfed account that is connected: the address of its server
     /// and its name, both empty when there is none.
     pub fn pixelfed_account(&self) -> (String, String) {
-        let kept = |key| text_or(self.file.string(GROUP, key).ok().as_deref(), "");
-        (kept(PIXELFED_ADDRESS), kept(PIXELFED_ACCOUNT))
+        let account = self.account_of(Kind::Pixelfed);
+        (account.address, account.user)
     }
 
     pub fn set_pixelfed_account(&self, address: &str, name: &str) -> Result<(), glib::Error> {
-        self.file.set_string(GROUP, PIXELFED_ADDRESS, address);
-        self.file.set_string(GROUP, PIXELFED_ACCOUNT, name);
-        self.save()
+        self.set_only_account(Account {
+            address: address.to_string(),
+            user: name.to_string(),
+            ..self.account_of(Kind::Pixelfed)
+        })
     }
 
     /// Who sees a post, by its place in the list, and whether its copies
@@ -1473,61 +1485,251 @@ impl Settings {
     /// Where the Immich server photos are published to answers; empty
     /// until the user says.
     pub fn immich_address(&self) -> String {
-        text_or(self.file.string(GROUP, IMMICH_ADDRESS).ok().as_deref(), "")
+        self.account_of(Kind::Immich).address
     }
 
-    pub fn set_immich_address(&self, address: &str) -> Result<(), glib::Error> {
-        self.file.set_string(GROUP, IMMICH_ADDRESS, address);
+    /// The accounts, in the order they were added.
+    pub fn accounts(&self) -> Vec<Account> {
+        let ids = self.numbers(ACCOUNT_GROUP).into_iter();
+        ids.map(|id| {
+            let group = account_group(id);
+            let kept = |key| {
+                let kept = self.file.string(&group, key).ok();
+                kept.map(String::from).unwrap_or_default()
+            };
+            Account {
+                id,
+                kind: Kind::parse(&kept(ACCOUNT_KIND)),
+                name: kept(ACCOUNT_NAME),
+                address: kept(ACCOUNT_ADDRESS),
+                bucket: kept(ACCOUNT_BUCKET),
+                user: kept(ACCOUNT_USER),
+                server_key: Some(kept(ACCOUNT_SERVER_KEY)).filter(|key| !key.is_empty()),
+                secret_saved: self
+                    .file
+                    .boolean(&group, ACCOUNT_SECRET_SAVED)
+                    .unwrap_or(false),
+                kept_under: kept(ACCOUNT_KEPT_UNDER),
+            }
+        })
+        .collect()
+    }
+
+    pub fn account(&self, id: u32) -> Option<Account> {
+        self.accounts().into_iter().find(|account| account.id == id)
+    }
+
+    /// The account of a kind there is only one of; one with nothing in it
+    /// when there is none.
+    fn account_of(&self, kind: Kind) -> Account {
+        let mut accounts = self.accounts().into_iter();
+        let found = accounts.find(|account| account.kind == kind);
+        found.unwrap_or(Account {
+            kind,
+            ..Account::default()
+        })
+    }
+
+    fn set_only_account(&self, account: Account) -> Result<(), glib::Error> {
+        let account = Account {
+            secret_saved: true,
+            ..account
+        };
+        self.keep_account(&account).map(|_| ())
+    }
+
+    /// Keeps an account, or adds it when it has no number yet. Returns it as
+    /// it is kept.
+    pub fn keep_account(&self, account: &Account) -> Result<Account, glib::Error> {
+        let account = self.write_account(account.clone());
+        self.save()?;
+        Ok(account)
+    }
+
+    fn write_account(&self, mut account: Account) -> Account {
+        if account.id == 0 {
+            account.id = self
+                .numbers(ACCOUNT_GROUP)
+                .last()
+                .map_or(1, |last| last + 1);
+        }
+        if account.kept_under.is_empty() {
+            account.kept_under = match account.kind.service() {
+                Some(service) => service.to_string(),
+                None => account_group(account.id),
+            };
+        }
+        let group = account_group(account.id);
+        for (key, text) in [
+            (ACCOUNT_KIND, account.kind.code()),
+            (ACCOUNT_NAME, &account.name),
+            (ACCOUNT_ADDRESS, &account.address),
+            (ACCOUNT_BUCKET, &account.bucket),
+            (ACCOUNT_USER, &account.user),
+            (
+                ACCOUNT_SERVER_KEY,
+                account.server_key.as_deref().unwrap_or_default(),
+            ),
+            (ACCOUNT_KEPT_UNDER, &account.kept_under),
+        ] {
+            self.file.set_string(&group, key, text);
+        }
+        self.file
+            .set_boolean(&group, ACCOUNT_SECRET_SAVED, account.secret_saved);
+        account
+    }
+
+    /// What an account is used for: the storages of the backup, and the
+    /// places for shared albums.
+    pub fn uses_of(&self, account: u32) -> (Vec<Storage>, Vec<SharedPlace>) {
+        let mut storages = self.storages();
+        storages.retain(|storage| storage.account.id == account);
+        let mut places = self.shared_places();
+        places.retain(|place| place.account.id == account);
+        (storages, places)
+    }
+
+    /// Takes an account off the list, and with it what used it. Their secrets
+    /// are to have left the keyring: their numbers may be given to others.
+    pub fn remove_account(&self, id: u32) -> Result<(), glib::Error> {
+        let (storages, places) = self.uses_of(id);
+        for storage in storages {
+            self.file.remove_group(&storage_group(storage.id))?;
+        }
+        for place in places {
+            self.file.remove_group(&shared_place_group(place.id))?;
+        }
+        self.file.remove_group(&account_group(id))?;
         self.save()
     }
 
-    /// Whether the keyring held a key of Immich when it was last asked:
-    /// the settings show it without unlocking the keyring.
-    pub fn immich_key_saved(&self) -> bool {
-        self.file.boolean(GROUP, IMMICH_KEY_SAVED).unwrap_or(false)
+    /// The numbers of the groups whose names begin so.
+    fn numbers(&self, prefix: &str) -> Vec<u32> {
+        let groups = self.file.groups();
+        let numbers = groups
+            .iter()
+            .filter_map(|group| group.as_str().strip_prefix(prefix)?.parse().ok());
+        let mut numbers: Vec<u32> = numbers.collect();
+        numbers.sort_unstable();
+        numbers
     }
 
-    pub fn set_immich_key_saved(&self, saved: bool) -> Result<(), glib::Error> {
-        self.file.set_boolean(GROUP, IMMICH_KEY_SAVED, saved);
+    /// Makes accounts of what was typed before there were any: of each
+    /// storage, of each place for shared albums, and of each service. The
+    /// secrets stay where the keyring has them.
+    fn gather_accounts(&self) -> Result<(), glib::Error> {
+        let before = self.numbers(ACCOUNT_GROUP).len();
+        // What a group held of an account leaves it, and is given back.
+        let take = |group: &str, key: &str| {
+            let kept = self.file.string(group, key).ok()?;
+            self.file.remove_key(group, key).ok()?;
+            Some(kept.to_string()).filter(|kept| !kept.is_empty())
+        };
+        let taken = |group: &str, key: &str| take(group, key).unwrap_or_default();
+        for id in self.numbers(STORAGE_GROUP) {
+            let group = storage_group(id);
+            if self.file.has_key(&group, ACCOUNT)? {
+                continue;
+            }
+            let account = self.write_account(Account {
+                address: taken(&group, STORAGE_ADDRESS),
+                bucket: taken(&group, STORAGE_BUCKET),
+                secret_saved: taken(&group, STORAGE_KEYS_SAVED) == "true",
+                // The first one comes from when there was only one.
+                kept_under: match id {
+                    1 => "online-backup".to_string(),
+                    _ => format!("online-backup-{id}"),
+                },
+                ..Account::default()
+            });
+            self.file
+                .set_integer(&group, ACCOUNT, account.id.cast_signed());
+        }
+        for id in self.numbers(SHARED_PLACE_GROUP) {
+            let group = shared_place_group(id);
+            if self.file.has_key(&group, ACCOUNT)? {
+                continue;
+            }
+            let endpoint = take(&group, SHARED_ADDRESS);
+            let server = take(&group, SHARED_SERVER);
+            let kind = Kind::parse(&taken(&group, SHARED_WAY));
+            let account = self.write_account(Account {
+                kind,
+                address: match kind {
+                    Kind::S3 => endpoint,
+                    _ => server,
+                }
+                .unwrap_or_default(),
+                bucket: taken(&group, SHARED_BUCKET),
+                user: taken(&group, SHARED_USER),
+                server_key: take(&group, SHARED_SERVER_KEY),
+                secret_saved: taken(&group, SHARED_SECRET_SAVED) == "true",
+                kept_under: format!("shared-place-{id}"),
+                ..Account::default()
+            });
+            self.file
+                .set_integer(&group, ACCOUNT, account.id.cast_signed());
+        }
+        let immich = Account {
+            kind: Kind::Immich,
+            address: taken(GROUP, IMMICH_ADDRESS),
+            secret_saved: taken(GROUP, IMMICH_KEY_SAVED) == "true",
+            ..Account::default()
+        };
+        if !immich.address.is_empty() {
+            self.write_account(immich);
+        }
+        for (kind, address, name) in [
+            (
+                Kind::Pixelfed,
+                taken(GROUP, PIXELFED_ADDRESS),
+                taken(GROUP, PIXELFED_ACCOUNT),
+            ),
+            (Kind::Commons, String::new(), taken(GROUP, COMMONS_ACCOUNT)),
+        ] {
+            // Without a name, none was connected.
+            if !name.is_empty() {
+                self.write_account(Account {
+                    kind,
+                    address,
+                    user: name,
+                    secret_saved: true,
+                    ..Account::default()
+                });
+            }
+        }
+        if self.numbers(ACCOUNT_GROUP).len() == before {
+            return Ok(());
+        }
         self.save()
     }
 
     /// The places albums can be shared from, in the order they were added.
     pub fn shared_places(&self) -> Vec<SharedPlace> {
-        let groups = self.file.groups();
-        let ids = groups.iter().filter_map(|group| {
-            group
-                .as_str()
-                .strip_prefix(SHARED_PLACE_GROUP)?
-                .parse()
-                .ok()
-        });
-        let mut ids: Vec<u32> = ids.collect();
-        ids.sort_unstable();
-        ids.into_iter()
-            .map(|id| {
-                let group = shared_place_group(id);
-                let kept = |key| {
-                    let kept = self.file.string(&group, key).ok();
-                    kept.map(String::from).unwrap_or_default()
-                };
-                SharedPlace {
-                    id,
-                    way: Way::parse(&kept(SHARED_WAY)),
-                    address: kept(SHARED_ADDRESS),
-                    bucket: kept(SHARED_BUCKET),
-                    server: kept(SHARED_SERVER),
-                    user: kept(SHARED_USER),
-                    folder: kept(SHARED_FOLDER),
-                    site: kept(SHARED_SITE),
-                    server_key: Some(kept(SHARED_SERVER_KEY)).filter(|key| !key.is_empty()),
-                    secret_saved: self
-                        .file
-                        .boolean(&group, SHARED_SECRET_SAVED)
-                        .unwrap_or(false),
-                }
-            })
-            .collect()
+        let accounts = self.accounts();
+        let ids = self.numbers(SHARED_PLACE_GROUP).into_iter();
+        ids.map(|id| {
+            let group = shared_place_group(id);
+            let kept = |key| {
+                let kept = self.file.string(&group, key).ok();
+                kept.map(String::from).unwrap_or_default()
+            };
+            SharedPlace {
+                id,
+                account: self.account_in(&group, &accounts),
+                folder: kept(SHARED_FOLDER),
+                site: kept(SHARED_SITE),
+            }
+        })
+        .collect()
+    }
+
+    /// The account a group is reached with, among these.
+    fn account_in(&self, group: &str, accounts: &[Account]) -> Account {
+        let id = self.file.integer(group, ACCOUNT).ok();
+        let mut accounts = accounts.iter();
+        let found = accounts.find(|account| Some(account.id.cast_signed()) == id);
+        found.cloned().unwrap_or_default()
     }
 
     pub fn shared_place(&self, id: u32) -> Option<SharedPlace> {
@@ -1535,10 +1737,17 @@ impl Settings {
         places.into_iter().find(|place| place.id == id)
     }
 
-    pub fn add_shared_place(&self) -> Result<u32, glib::Error> {
-        let id = self.shared_places().last().map_or(1, |last| last.id + 1);
+    /// The place for shared albums of an account, added when it has none.
+    pub fn share_from(&self, account: &Account) -> Result<u32, glib::Error> {
+        let (_, places) = self.uses_of(account.id);
+        if let Some(place) = places.first() {
+            return Ok(place.id);
+        }
+        let last = self.numbers(SHARED_PLACE_GROUP).last().copied();
+        let id = last.map_or(1, |last| last + 1);
         self.keep_shared_place(&SharedPlace {
             id,
+            account: account.clone(),
             ..SharedPlace::default()
         })?;
         Ok(id)
@@ -1546,55 +1755,17 @@ impl Settings {
 
     pub fn keep_shared_place(&self, place: &SharedPlace) -> Result<(), glib::Error> {
         let group = shared_place_group(place.id);
-        for (key, text) in [
-            (SHARED_WAY, place.way.map_or("s3", Way::code)),
-            (SHARED_ADDRESS, &place.address),
-            (SHARED_BUCKET, &place.bucket),
-            (SHARED_SERVER, &place.server),
-            (SHARED_USER, &place.user),
-            (SHARED_FOLDER, &place.folder),
-            (SHARED_SITE, &place.site),
-            (
-                SHARED_SERVER_KEY,
-                place.server_key.as_deref().unwrap_or_default(),
-            ),
-        ] {
-            self.file.set_string(&group, key, text);
-        }
         self.file
-            .set_boolean(&group, SHARED_SECRET_SAVED, place.secret_saved);
+            .set_integer(&group, ACCOUNT, place.account.id.cast_signed());
+        self.file.set_string(&group, SHARED_FOLDER, &place.folder);
+        self.file.set_string(&group, SHARED_SITE, &place.site);
         self.save()
     }
 
-    /// Keeps what was typed of a place. What was true of the one before it is
-    /// not of another: its server is to be accepted again, and keys are no
-    /// password.
-    pub fn retype_shared_place(&self, typed: SharedPlace) -> Result<(), glib::Error> {
-        let Some(before) = self.shared_place(typed.id) else {
-            return Ok(());
-        };
-        let same_server = (typed.way, &typed.server) == (before.way, &before.server);
-        self.keep_shared_place(&SharedPlace {
-            server_key: before.server_key.filter(|_| same_server),
-            secret_saved: before.secret_saved && typed.way.is_some() == before.way.is_some(),
-            ..typed
-        })
-    }
-
-    /// Takes a place off the list. Its secret is to have left the keyring:
-    /// its number may be given to another one.
+    /// Takes a place off the list. Its account stays.
     pub fn remove_shared_place(&self, id: u32) -> Result<(), glib::Error> {
         self.file.remove_group(&shared_place_group(id))?;
         self.save()
-    }
-
-    /// Whether this is a container the backup has: it holds nothing that
-    /// others may see.
-    pub fn is_backup(&self, place: &SharedPlace) -> bool {
-        let same = |storage: &Storage| {
-            storage.address.eq_ignore_ascii_case(&place.address) && storage.bucket == place.bucket
-        };
-        place.way.is_none() && place.is_named() && self.storages().iter().any(same)
     }
 
     /// Where the albums shared from now on go: the first place, until another
@@ -1614,13 +1785,8 @@ impl Settings {
     /// The storages the encrypted backup can go to, in the order they were
     /// added.
     pub fn storages(&self) -> Vec<Storage> {
-        let mut ids: Vec<u32> = self
-            .file
-            .groups()
-            .iter()
-            .filter_map(|group| group.as_str().strip_prefix(STORAGE_GROUP)?.parse().ok())
-            .collect();
-        ids.sort_unstable();
+        let accounts = self.accounts();
+        let ids = self.numbers(STORAGE_GROUP);
         ids.into_iter()
             .map(|id| {
                 let group = storage_group(id);
@@ -1628,9 +1794,7 @@ impl Settings {
                 let saved = |key| self.file.boolean(&group, key).unwrap_or(false);
                 Storage {
                     id,
-                    address: text_or(kept(STORAGE_ADDRESS).as_deref(), ""),
-                    bucket: text_or(kept(STORAGE_BUCKET).as_deref(), ""),
-                    keys_saved: saved(STORAGE_KEYS_SAVED),
+                    account: self.account_in(&group, &accounts),
                     passphrase_saved: saved(STORAGE_PASSPHRASE_SAVED),
                     last_backup: kept(STORAGE_LIBRARY).zip(kept(STORAGE_DONE)),
                     lacking: kept(STORAGE_LACKING).and_then(|count| count.parse().ok()),
@@ -1677,10 +1841,13 @@ impl Settings {
         self.storages().into_iter().find(|storage| storage.id == id)
     }
 
-    pub fn add_storage(&self) -> Result<u32, glib::Error> {
-        let id = self.storages().last().map_or(1, |last| last.id + 1);
+    /// Adds an account to those the backups go to. No album does yet.
+    pub fn add_storage(&self, account: &Account) -> Result<u32, glib::Error> {
+        let last = self.numbers(STORAGE_GROUP).last().copied();
+        let id = last.map_or(1, |last| last + 1);
         self.keep_storage(&Storage {
             id,
+            account: account.clone(),
             receives: true,
             ..Storage::default()
         })?;
@@ -1701,18 +1868,20 @@ impl Settings {
             .collect()
     }
 
-    /// Adds a storage like this one but for its endpoint and its name, to be
-    /// typed; its secrets are not in the keyring yet. `None` when there is no such storage.
-    pub fn duplicate_storage(&self, id: u32) -> Result<Option<u32>, glib::Error> {
+    /// Adds a storage like this one, but in another account; its passphrase
+    /// is not in the keyring yet. `None` when there is no such storage.
+    pub fn duplicate_storage(
+        &self,
+        id: u32,
+        account: &Account,
+    ) -> Result<Option<u32>, glib::Error> {
         let Some(first) = self.storage(id) else {
             return Ok(None);
         };
-        let id = self.add_storage()?;
+        let id = self.add_storage(account)?;
         self.keep_storage(&Storage {
             id,
-            address: String::new(),
-            bucket: String::new(),
-            keys_saved: false,
+            account: account.clone(),
             passphrase_saved: false,
             last_backup: None,
             lacking: None,
@@ -1731,11 +1900,7 @@ impl Settings {
     fn write_storage(&self, storage: &Storage) {
         let group = storage_group(storage.id);
         self.file
-            .set_string(&group, STORAGE_ADDRESS, &storage.address);
-        self.file
-            .set_string(&group, STORAGE_BUCKET, &storage.bucket);
-        self.file
-            .set_boolean(&group, STORAGE_KEYS_SAVED, storage.keys_saved);
+            .set_integer(&group, ACCOUNT, storage.account.id.cast_signed());
         self.file
             .set_boolean(&group, STORAGE_PASSPHRASE_SAVED, storage.passphrase_saved);
         if let Some((library, when)) = &storage.last_backup {
@@ -1790,8 +1955,8 @@ impl Settings {
         self.save()
     }
 
-    /// Takes a storage off the list. Its secrets are to have left the
-    /// keyring: its number may be given to another one.
+    /// Takes a storage off the list; its account stays. Its passphrase is to
+    /// have left the keyring: its number may be given to another one.
     pub fn remove_storage(&self, id: u32) -> Result<(), glib::Error> {
         self.file.remove_group(&storage_group(id))?;
         self.save()
@@ -1805,16 +1970,24 @@ impl Settings {
         let Some((address, bucket)) = kept(BACKUP_ADDRESS).zip(kept(BACKUP_BUCKET)) else {
             return Ok(());
         };
-        self.write_storage(&Storage {
-            id: 1,
-            address,
-            bucket,
-            receives: true,
-            keys_saved: saved(BACKUP_KEYS_SAVED),
-            passphrase_saved: saved(BACKUP_PASSPHRASE_SAVED),
-            last_backup: kept(BACKUP_LIBRARY).zip(kept(BACKUP_DONE)),
-            ..Storage::default()
-        });
+        let group = storage_group(1);
+        self.file.set_string(&group, STORAGE_ADDRESS, &address);
+        self.file.set_string(&group, STORAGE_BUCKET, &bucket);
+        self.file
+            .set_boolean(&group, STORAGE_KEYS_SAVED, saved(BACKUP_KEYS_SAVED));
+        self.file.set_boolean(
+            &group,
+            STORAGE_PASSPHRASE_SAVED,
+            saved(BACKUP_PASSPHRASE_SAVED),
+        );
+        for (key, before) in [
+            (STORAGE_LIBRARY, BACKUP_LIBRARY),
+            (STORAGE_DONE, BACKUP_DONE),
+        ] {
+            if let Some(kept) = kept(before) {
+                self.file.set_string(&group, key, &kept);
+            }
+        }
         for key in [
             BACKUP_ADDRESS,
             BACKUP_BUCKET,
@@ -1854,12 +2027,12 @@ impl Settings {
     }
 
     /// Whether the bell tells messages of this nature.
-    pub fn tells(&self, kind: Kind) -> bool {
+    pub fn tells(&self, kind: bell::Kind) -> bool {
         // Absent until the user chooses: all are told.
         self.file.boolean(GROUP, &tells_key(kind)).unwrap_or(true)
     }
 
-    pub fn set_tells(&self, kind: Kind, told: bool) -> Result<(), glib::Error> {
+    pub fn set_tells(&self, kind: bell::Kind, told: bool) -> Result<(), glib::Error> {
         self.file.set_boolean(GROUP, &tells_key(kind), told);
         self.save()
     }
@@ -2239,6 +2412,17 @@ pub mod tests {
         }
     }
 
+    fn container(settings: &Settings, address: &str, bucket: &str) -> Account {
+        settings
+            .keep_account(&Account {
+                address: address.to_string(),
+                bucket: bucket.to_string(),
+                secret_saved: true,
+                ..Account::default()
+            })
+            .unwrap()
+    }
+
     #[test]
     fn the_only_storage_there_was_is_the_first_of_the_list() {
         let dir = tempfile::tempdir().unwrap();
@@ -2250,11 +2434,17 @@ pub mod tests {
             dir.path(),
         );
         settings.list_single_storage().unwrap();
+        settings.gather_accounts().unwrap();
         let first = Storage {
             id: 1,
-            address: "https://s3.example".to_string(),
-            bucket: "photos".to_string(),
-            keys_saved: true,
+            account: Account {
+                id: 1,
+                address: "https://s3.example".to_string(),
+                bucket: "photos".to_string(),
+                secret_saved: true,
+                kept_under: "online-backup".to_string(),
+                ..Account::default()
+            },
             passphrase_saved: false,
             last_backup: Some(("one".to_string(), "2026-12-27T10:00:00Z".to_string())),
             receives: true,
@@ -2264,18 +2454,20 @@ pub mod tests {
         // Once only: what is changed or removed later stays so.
         settings.remove_storage(1).unwrap();
         settings.list_single_storage().unwrap();
+        settings.gather_accounts().unwrap();
         assert_eq!(settings.storages(), []);
+        assert_eq!(settings.accounts().len(), 1);
     }
 
     #[test]
     fn a_duplicate_is_a_storage_of_its_own() {
         let dir = tempfile::tempdir().unwrap();
         let settings = settings_with("", dir.path());
+        let account = container(&settings, "https://s3.rbx.example", "photos");
+        let other = container(&settings, "https://s3.de.example", "copy");
         let first = Storage {
-            id: settings.add_storage().unwrap(),
-            address: "https://s3.rbx.example".to_string(),
-            bucket: "photos".to_string(),
-            keys_saved: true,
+            id: settings.add_storage(&account).unwrap(),
+            account,
             passphrase_saved: true,
             last_backup: Some(("one".to_string(), "2026-12-27T10:00:00Z".to_string())),
             lacking: Some(3),
@@ -2290,41 +2482,44 @@ pub mod tests {
         };
         settings.keep_storage(&first).unwrap();
         assert_eq!(settings.storage(first.id), Some(first.clone()));
-        let id = settings.duplicate_storage(first.id).unwrap().unwrap();
+        let id = settings.duplicate_storage(first.id, &other);
+        let id = id.unwrap().unwrap();
         assert_ne!(id, first.id);
-        // The keyring does not hold its secrets yet, and nothing was seen
+        // The keyring does not hold its passphrase yet, and nothing was seen
         // of what it holds.
         let second = settings.storage(id).unwrap();
-        assert!(!second.keys_saved && !second.passphrase_saved);
+        assert!(!second.passphrase_saved);
         assert_eq!((&second.last_backup, second.lacking), (&None, None));
         assert_eq!(second.unfinished, None);
-        assert!(second.address.is_empty() && second.bucket.is_empty());
+        assert_eq!(second.account, other);
         assert_eq!((&second.sends, second.class), (&first.sends, first.class));
         // The other one fills it: nothing is sent there twice.
         assert!(!second.receives);
         settings
             .keep_storage(&Storage {
-                address: "https://s3.de.example".to_string(),
+                passphrase_saved: true,
                 ..second
             })
             .unwrap();
         assert_eq!(settings.storage(first.id), Some(first.clone()));
-        assert_eq!(settings.duplicate_storage(99).unwrap(), None);
+        assert_eq!(settings.duplicate_storage(99, &other).unwrap(), None);
     }
 
     #[test]
     fn a_storage_another_one_fills_should_hold_the_albums_of_that_one() {
         let dir = tempfile::tempdir().unwrap();
         let settings = settings_with("", dir.path());
+        let account = container(&settings, "https://s3.rbx.example", "photos");
+        let other = container(&settings, "https://s3.de.example", "copy");
         let first = Storage {
-            id: settings.add_storage().unwrap(),
-            address: "https://s3.rbx.example".to_string(),
-            bucket: "photos".to_string(),
+            id: settings.add_storage(&account).unwrap(),
+            account,
             receives: true,
             ..Storage::default()
         };
         settings.keep_storage(&first).unwrap();
-        let id = settings.duplicate_storage(first.id).unwrap().unwrap();
+        let id = settings.duplicate_storage(first.id, &other);
+        let id = id.unwrap().unwrap();
         // Chosen once the duplicate was made.
         let sends = Albums::only("Lunch");
         settings
@@ -2348,7 +2543,7 @@ pub mod tests {
     fn the_albums_sent_are_kept_and_follow_their_names() {
         let dir = tempfile::tempdir().unwrap();
         let settings = settings_with("", dir.path());
-        let id = settings.add_storage().unwrap();
+        let id = settings.add_storage(&Account::default()).unwrap();
         // Nothing leaves before the user says so.
         assert_eq!(settings.storage(id).unwrap().sends, Albums::default());
         let mut sends = Albums::all();
@@ -2375,8 +2570,11 @@ pub mod tests {
     #[test]
     fn the_albums_do_not_tell_of_a_storage_that_is_not_ticked() {
         let ticked = Storage {
-            address: "https://s3.example".to_string(),
-            bucket: "photos".to_string(),
+            account: Account {
+                address: "https://s3.example".to_string(),
+                bucket: "photos".to_string(),
+                ..Account::default()
+            },
             receives: true,
             ..Storage::default()
         };
@@ -2399,7 +2597,7 @@ pub mod tests {
         let dir = tempfile::tempdir().unwrap();
         // As it was written before each storage said so.
         let settings = settings_with("[storage-1]\naddress=a\nbucket=b\n", dir.path());
-        let second = settings.add_storage().unwrap();
+        let second = settings.add_storage(&Account::default()).unwrap();
         let receiving = || {
             let storages = settings.storages().into_iter();
             let receiving = storages.filter(|storage| storage.receives);
@@ -2430,73 +2628,118 @@ pub mod tests {
         assert_eq!(settings.largest_on("link"), None);
     }
 
-    fn web_place(settings: &Settings) -> SharedPlace {
-        let place = SharedPlace {
-            id: settings.add_shared_place().unwrap(),
-            way: Some(Way::Sftp),
-            server: "ftp.example.org".to_string(),
-            user: "me".to_string(),
-            folder: "www/photos".to_string(),
-            site: "https://photos.example.org".to_string(),
-            server_key: Some("SHA256:one".to_string()),
-            secret_saved: true,
-            ..SharedPlace::default()
-        };
-        settings.keep_shared_place(&place).unwrap();
-        place
+    fn server(settings: &Settings, address: &str) -> Account {
+        settings
+            .keep_account(&Account {
+                kind: Kind::Sftp,
+                address: address.to_string(),
+                user: "me".to_string(),
+                server_key: Some("SHA256:one".to_string()),
+                secret_saved: true,
+                ..Account::default()
+            })
+            .unwrap()
     }
 
     #[test]
     fn a_place_for_shared_albums_is_kept_apart_from_the_backup() {
         let dir = tempfile::tempdir().unwrap();
         let settings = settings_with("", dir.path());
-        let place = web_place(&settings);
+        let account = server(&settings, "ftp.example.org");
+        let id = settings.share_from(&account).unwrap();
+        let place = SharedPlace {
+            id,
+            account: account.clone(),
+            folder: "www/photos".to_string(),
+            site: "https://photos.example.org".to_string(),
+        };
+        settings.keep_shared_place(&place).unwrap();
+        // An account has one place only.
+        assert_eq!(settings.share_from(&account).unwrap(), id);
         assert_eq!(settings.shared_places(), [place]);
         assert_eq!(settings.storages(), []);
-        settings.add_storage().unwrap();
-        settings.remove_shared_place(1).unwrap();
+        settings.add_storage(&account).unwrap();
+        settings.remove_shared_place(id).unwrap();
         assert_eq!(settings.shared_places(), []);
         assert_eq!(settings.storages().len(), 1);
+        assert_eq!(settings.accounts(), [account]);
     }
 
     #[test]
-    fn another_server_is_to_be_accepted_again_and_keys_are_no_password() {
+    fn an_account_that_leaves_takes_what_used_it_and_nothing_else() {
         let dir = tempfile::tempdir().unwrap();
         let settings = settings_with("", dir.path());
-        let place = web_place(&settings);
-        let retyped = |change: &dyn Fn(&mut SharedPlace)| {
-            settings.keep_shared_place(&place).unwrap();
-            let mut typed = SharedPlace {
-                server_key: None,
-                secret_saved: false,
-                ..place.clone()
-            };
-            change(&mut typed);
-            settings.retype_shared_place(typed).unwrap();
-            let kept = settings.shared_place(place.id).unwrap();
-            (kept.server_key.is_some(), kept.secret_saved)
-        };
-        assert_eq!(retyped(&|typed| typed.folder.clear()), (true, true));
-        let other = |typed: &mut SharedPlace| typed.server = "other.example.org".to_string();
-        assert_eq!(retyped(&other), (false, true));
-        assert_eq!(retyped(&|typed| typed.way = Some(Way::Ftps)), (false, true));
-        assert_eq!(retyped(&|typed| typed.way = None), (false, false));
+        let used = container(&settings, "https://s3.example", "photos");
+        let other = container(&settings, "https://s3.example", "shared");
+        settings.add_storage(&used).unwrap();
+        settings.share_from(&used).unwrap();
+        settings.share_from(&other).unwrap();
+        let (storages, places) = settings.uses_of(used.id);
+        assert_eq!((storages.len(), places.len()), (1, 1));
+        settings.remove_account(used.id).unwrap();
+        assert_eq!(settings.accounts(), std::slice::from_ref(&other));
+        assert_eq!(settings.storages(), []);
+        let left: Vec<Account> = settings
+            .shared_places()
+            .into_iter()
+            .map(|place| place.account)
+            .collect();
+        assert_eq!(left, [other]);
     }
 
     #[test]
-    fn the_container_of_the_backup_takes_no_shared_album() {
+    fn what_was_typed_before_there_were_accounts_makes_them() {
         let dir = tempfile::tempdir().unwrap();
-        let backup = "[storage-1]\naddress=https://s3.example\nbucket=photos\n";
-        let settings = settings_with(backup, dir.path());
-        let mut place = SharedPlace {
-            address: "https://S3.example".to_string(),
-            bucket: "photos".to_string(),
-            ..SharedPlace::default()
-        };
-        assert!(settings.is_backup(&place));
-        place.bucket = "shared".to_string();
-        assert!(!settings.is_backup(&place));
-        assert!(!settings.is_backup(&SharedPlace::default()));
+        let settings = settings_with(
+            &format!(
+                "[{GROUP}]\nimmich-address=https://immich.example\nimmich-key-saved=true\n\
+                 pixelfed-address=https://pixelfed.example\npixelfed-account=ada\n\
+                 commons-account=Ada\n\
+                 [storage-1]\naddress=https://s3.example\nbucket=photos\nkeys-saved=true\n\
+                 passphrase-saved=true\n\
+                 [storage-3]\naddress=https://s3.example\nbucket=copy\nkeys-saved=true\n\
+                 [shared-place-2]\nway=sftp\nserver=ftp.example.org\nuser=me\n\
+                 server-key=SHA256:one\nsecret-saved=true\nfolder=www\n\
+                 site=https://photos.example.org\n"
+            ),
+            dir.path(),
+        );
+        settings.gather_accounts().unwrap();
+        let gathered = settings.accounts();
+        let told: Vec<(Kind, &str, &str)> = gathered
+            .iter()
+            .map(|account| {
+                (
+                    account.kind,
+                    account.address.as_str(),
+                    account.kept_under.as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            told,
+            [
+                (Kind::S3, "https://s3.example", "online-backup"),
+                (Kind::S3, "https://s3.example", "online-backup-3"),
+                (Kind::Sftp, "ftp.example.org", "shared-place-2"),
+                (Kind::Immich, "https://immich.example", "immich"),
+                (Kind::Pixelfed, "https://pixelfed.example", "pixelfed"),
+                (Kind::Commons, "", "commons"),
+            ]
+        );
+        assert!(gathered.iter().all(|account| account.secret_saved));
+        let storage = settings.storage(3).unwrap();
+        assert_eq!(storage.account.bucket, "copy");
+        assert!(settings.storage(1).unwrap().passphrase_saved);
+        let place = settings.shared_place(2).unwrap();
+        assert_eq!(place.account.server_key.as_deref(), Some("SHA256:one"));
+        assert_eq!((place.folder.as_str(), place.is_named()), ("www", true));
+        assert_eq!(settings.immich_address(), "https://immich.example");
+        assert_eq!(settings.commons_account(), "Ada");
+        // Once only: an account removed later does not come back.
+        settings.remove_account(gathered[3].id).unwrap();
+        settings.gather_accounts().unwrap();
+        assert_eq!(settings.accounts().len(), 5);
     }
 
     #[test]
@@ -2504,8 +2747,12 @@ pub mod tests {
         let dir = tempfile::tempdir().unwrap();
         let settings = settings_with("", dir.path());
         assert_eq!(settings.shared_albums_go_to(), None);
-        let first = settings.add_shared_place().unwrap();
-        let second = settings.add_shared_place().unwrap();
+        let share_from = |address| {
+            let account = server(&settings, address);
+            settings.share_from(&account).unwrap()
+        };
+        let first = share_from("one.example.org");
+        let second = share_from("two.example.org");
         let used = || settings.shared_albums_go_to().map(|place| place.id);
         assert_eq!(used(), Some(first));
         settings.set_shared_albums_go_to(second).unwrap();

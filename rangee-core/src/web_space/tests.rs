@@ -650,6 +650,18 @@ fn a_server_not_accepted_or_that_changed_gets_no_password() {
 }
 
 #[test]
+fn signing_in_needs_no_website_and_writes_nothing() {
+    let mut stand = Stand::new(Way::Sftp);
+    stand.access.site.clear();
+    let sign_in = |access: &WebAccess| WebSpace::server_only(access).unwrap().sign_in();
+    sign_in(&stand.access).unwrap();
+    assert!(!stand.folder().exists());
+    stand.access.password = "another".to_string();
+    let told = reason(sign_in(&stand.access));
+    assert!(told.contains("refuses the user"), "{told}");
+}
+
+#[test]
 fn a_certificate_nobody_vouches_for_is_refused() {
     let stand = Stand::new(Way::Ftps);
     let space = WebSpace::new(&stand.access).unwrap();

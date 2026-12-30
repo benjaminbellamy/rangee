@@ -8,6 +8,297 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "At OVH"
+msgstr "Bij OVH"
+
+msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
+msgstr "1. Open de console van OVH en maak een project “Public Cloud”. Er wordt om een betaalwijze gevraagd: u betaalt elke maand voor de ruimte die u gebruikt."
+
+msgid "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”."
+msgstr "2. Open in het project “Storage” en dan “Object Storage”. Druk op het tabblad “Containers” op “Create an object container”."
+
+msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters that says nothing private: it shows in the links of shared albums."
+msgstr "3. Kies onder “Container type” de “S3-compatible API”. Geef een naam in kleine letters die niets persoonlijks zegt: hij staat in de links van gedeelde albums."
+
+msgid "4. For a backup, choose a region far from your home and turn “Versioning” on: a file deleted by mistake can then be brought back. Only for shared albums, leave it off: what you stop sharing is then really deleted."
+msgstr "4. Kies voor een back-up een regio ver van uw huis en zet “Versioning” aan: een per ongeluk verwijderd bestand kan dan worden teruggehaald. Alleen voor gedeelde albums laat u het uit: wat u niet meer deelt, wordt dan echt verwijderd."
+
+msgid "5. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both at once."
+msgstr "5. Druk onder “User” op “Create a user”. OVH toont een “Access key” en een “Secret key”: kopieer ze allebei meteen."
+
+msgid "6. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint”."
+msgstr "6. Is de container gemaakt, klik dan op de naam. Kopieer op het tabblad “Overview”, onder “Connection details”, het “Endpoint”."
+
+msgid "Open the guide of OVH"
+msgstr "De handleiding van OVH openen"
+
+msgid "Read these steps in the documentation of OVH, in your browser"
+msgstr "Deze stappen in de documentatie van OVH lezen, in uw browser"
+
+msgid "You have one already. Several will be possible later"
+msgstr "U hebt er al een. Later kunnen het er meer zijn"
+
+msgid "later"
+msgstr "later"
+
+msgid "Files on a server, by FTP without encryption"
+msgstr "Bestanden op een server, via FTP zonder versleuteling"
+
+msgid "The endpoint of the storage: the address its company gives for it"
+msgstr "Het endpoint van de opslag: het adres dat het bedrijf ervoor geeft"
+
+msgid "The name you gave to the container"
+msgstr "De naam die u de container hebt gegeven"
+
+msgid "Endpoint"
+msgstr "Endpoint"
+
+msgid "Name of the container"
+msgstr "Naam van de container"
+
+msgid "Access key"
+msgstr "Toegangssleutel (Access key)"
+
+msgid "The first of the two keys the company gives for this container"
+msgstr "De eerste van de twee sleutels die het bedrijf voor deze container geeft"
+
+msgid "Secret key"
+msgstr "Geheime sleutel (Secret key)"
+
+msgid "The second of the two keys the company gives for this container"
+msgstr "De tweede van de twee sleutels die het bedrijf voor deze container geeft"
+
+msgid "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never on the drive."
+msgstr "Een container is de plaats waar uw bestanden naartoe gaan. Anderen zeggen bucket. De sleutels worden bewaard in de sleutelbos van uw computer, nooit op de schijf."
+
+msgid "The name of the server, as the company that hosts it gives it"
+msgstr "De naam van de server, zoals het bedrijf dat hem host die opgeeft"
+
+msgid "Your name on this server"
+msgstr "Uw naam op deze server"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "User"
+msgstr "Gebruiker"
+
+msgid "Password"
+msgstr "Wachtwoord"
+
+msgid "The password of this user on the server"
+msgstr "Het wachtwoord van deze gebruiker op de server"
+
+msgid "The company that hosts your website gives these three, often under “FTP access”."
+msgstr "Het bedrijf dat uw website host, geeft u deze drie gegevens, vaak onder “FTP-toegang”."
+
+msgid "The password is kept in the keyring of your computer, never on the drive."
+msgstr "Het wachtwoord wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
+
+msgid "The address of your Immich server"
+msgstr "Het adres van uw Immich-server"
+
+msgid "Address of Immich"
+msgstr "Adres van Immich"
+
+msgid "Key of Immich"
+msgstr "Sleutel van Immich"
+
+msgid "An API key made in your Immich account"
+msgstr "Een API-sleutel die in uw Immich-account is gemaakt"
+
+msgid "Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create."
+msgstr "Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create."
+
+msgid "It is kept in the keyring of your computer, never on the drive."
+msgstr "Die wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
+
+msgid "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never on the drive."
+msgstr "Verbinden opent het in uw browser: zeg daar ja, en rangée is verbonden. rangée ziet nooit uw wachtwoord. De sleutel die het krijgt, wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
+
+msgid "The address of the Pixelfed server your account is on, such as https://pixelfed.social"
+msgstr "Het adres van de Pixelfed-server waarop uw account staat, zoals https://pixelfed.social"
+
+msgid "Address of your Pixelfed server"
+msgstr "Adres van uw Pixelfed-server"
+
+msgid "What you call this account. You can leave it empty"
+msgstr "Hoe u dit account noemt. U mag dit leeg laten"
+
+msgid "Name, as you like it"
+msgstr "Naam, zoals u wilt"
+
+msgid "Trying this account…"
+msgstr "Dit account wordt geprobeerd…"
+
+msgid "Accept this server"
+msgstr "Deze server aanvaarden"
+
+msgid "Send the password to this server from now on, and to no other"
+msgstr "Het wachtwoord voortaan naar deze server verzenden, en naar geen andere"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Close this window. Nothing you typed is kept"
+msgstr "Dit venster sluiten. Niets van wat u hebt getypt, wordt bewaard"
+
+msgid "Back"
+msgstr "Terug"
+
+msgid "Go back to the kinds of account"
+msgstr "Terug naar de soorten accounts"
+
+msgid "Keep it anyway"
+msgstr "Toch bewaren"
+
+msgid "Keep this account as it is, to correct it later"
+msgstr "Dit account zo bewaren, om het later te verbeteren"
+
+msgid "Add an account"
+msgstr "Account toevoegen"
+
+msgid "Change an account"
+msgstr "Account wijzigen"
+
+msgid "What kind of account?"
+msgstr "Wat voor account?"
+
+msgid "Shared albums are web pages: they go to a storage or to a server."
+msgstr "Gedeelde albums zijn webpagina’s: ze gaan naar een opslag of een server."
+
+msgid "You can add several, also of the same kind."
+msgstr "U kunt er meer toevoegen, ook van dezelfde soort."
+
+msgid "Next"
+msgstr "Volgende"
+
+msgid "Go on to what this kind of account needs"
+msgstr "Verder met wat dit soort account nodig heeft"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Open it in your browser, where you say yes to rangée"
+msgstr "In uw browser openen, waar u ja zegt tegen rangée"
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "Try this account, and add it if it works"
+msgstr "Dit account proberen en toevoegen als het werkt"
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Try this account, and keep what you changed if it works"
+msgstr "Dit account proberen en uw wijzigingen bewaren als het werkt"
+
+msgid "Type the endpoint and the name of the container first."
+msgstr "Typ eerst het endpoint en de naam van de container."
+
+msgid "Type both keys first."
+msgstr "Typ eerst beide sleutels."
+
+msgid "Type the server and the user first."
+msgstr "Typ eerst de server en de gebruiker."
+
+msgid "Type the password first."
+msgstr "Typ eerst het wachtwoord."
+
+msgid "Give the address of Immich first"
+msgstr "Geef eerst het adres van Immich op"
+
+msgid "Type the key first."
+msgstr "Typ eerst de sleutel."
+
+msgid "Type the address of your server first."
+msgstr "Typ eerst het adres van uw server."
+
+msgid "You have this account already: it is “{}”."
+msgstr "U hebt dit account al: het is “{}”."
+
+msgid "This server shows the key below. If the company that hosts it gives the key of its server, compare them: they must be the same. No password is sent before you accept."
+msgstr "Deze server toont de sleutel hieronder. Geeft het bedrijf dat hem host de sleutel van zijn server op, vergelijk ze dan: ze moeten gelijk zijn. Er wordt geen wachtwoord verstuurd voordat u akkoord gaat."
+
+msgid "Storage you rent, at OVH or elsewhere"
+msgstr "Opslag die u huurt, bij OVH of elders"
+
+msgid "Files on a server, encrypted on the way, through SSH"
+msgstr "Bestanden op een server, onderweg versleuteld, via SSH"
+
+msgid "Files on a server, by FTP with encryption"
+msgstr "Bestanden op een server, via FTP met versleuteling"
+
+msgid "Your own photo server"
+msgstr "Uw eigen fotoserver"
+
+msgid "A social network for photos"
+msgstr "Een sociaal netwerk voor foto’s"
+
+msgid "Free photos, for Wikipedia"
+msgstr "Vrije foto’s, voor Wikipedia"
+
+msgid "New account"
+msgstr "Nieuw account"
+
+msgid "no endpoint yet"
+msgstr "nog geen endpoint"
+
+msgid "Its endpoint or its name is lacking"
+msgstr "Het endpoint of de naam ontbreekt"
+
+msgid "Its server or its user is lacking"
+msgstr "De server of de gebruiker ontbreekt"
+
+msgid "Its keys are lacking"
+msgstr "De sleutels ontbreken"
+
+msgid "Its password is lacking"
+msgstr "Het wachtwoord ontbreekt"
+
+msgid "Its key is lacking"
+msgstr "De sleutel ontbreekt"
+
+msgid "You did not accept its server yet"
+msgstr "U hebt de server nog niet aanvaard"
+
+msgid "Open the window that asks what kind of account it is, then what this kind needs"
+msgstr "Het venster openen dat vraagt wat voor account het is, en dan wat dat nodig heeft"
+
+msgid "Backup"
+msgstr "Back-up"
+
+msgid "Sharing"
+msgstr "Delen"
+
+msgid "Not used yet"
+msgstr "Nog niet gebruikt"
+
+msgid "Used by:"
+msgstr "Gebruikt door:"
+
+msgid "Open the settings of “{}” for this account"
+msgstr "De instellingen van “{}” voor dit account openen"
+
+msgid "Edit"
+msgstr "Bewerken"
+
+msgid "Change how this account is reached: its address, and its keys or its password"
+msgstr "Wijzigen hoe dit account wordt bereikt: het adres, en de sleutels of het wachtwoord"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Take this account off the list. You are first told what uses it"
+msgstr "Dit account uit de lijst halen. Eerst wordt u verteld wat het gebruikt"
+
+msgid "See the account"
+msgstr "Het account bekijken"
+
+msgid "Go to this account, under Accounts: its address, and its keys or its password"
+msgstr "Naar dit account gaan, onder Accounts: het adres, en de sleutels of het wachtwoord"
+
 msgid "Address of the page"
 msgstr "Adres van de pagina"
 
@@ -25,6 +316,9 @@ msgstr "Zonder die letters kan iedereen de link raden en de foto’s zien."
 
 msgid "Type an address with a letter or a digit."
 msgstr "Typ een adres met een letter of een cijfer."
+
+msgid "The backup uses this name in a container: type another one."
+msgstr "De back-up gebruikt deze naam in een container: typ een andere."
 
 msgid "Date"
 msgstr "Datum"
@@ -100,9 +394,6 @@ msgstr "Het album “{}” vergeten?"
 
 msgid "Forget the unplugged drives that hold “{}”?"
 msgstr "De losgekoppelde schijven met “{}” vergeten?"
-
-msgid "Cancel"
-msgstr "Annuleren"
 
 msgid "Forget"
 msgstr "Vergeten"
@@ -284,17 +575,11 @@ msgstr "De schijf verifiëren"
 msgid "General"
 msgstr "Algemeen"
 
-msgid "Sharing"
-msgstr "Delen"
-
 msgid "Places"
 msgstr "Plaatsen"
 
 msgid "Analysis"
 msgstr "Analyse"
-
-msgid "Backup"
-msgstr "Back-up"
 
 msgid "AI"
 msgstr "AI"
@@ -364,9 +649,6 @@ msgstr "Naar deze schijf wisselen en openen"
 
 msgid "Make it the active working drive, where imports go, and open this album there"
 msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan, en dit album daar openen"
-
-msgid "Connect"
-msgstr "Verbinden"
 
 msgid "Connect to this network folder"
 msgstr "Verbinden met deze netwerkmap"
@@ -527,21 +809,6 @@ msgstr "De testsite"
 msgid "Try on the test site first, then choose Wikimedia Commons"
 msgstr "Probeer het eerst op de testsite en kies daarna Wikimedia Commons"
 
-msgid "Open Wikimedia in the browser, where you say yes to rangée"
-msgstr "Wikimedia in de browser openen, waar u ja zegt tegen rangée"
-
-msgid "Disconnect"
-msgstr "Verbinding verbreken"
-
-msgid "Remove the key of this account from the keyring of the system"
-msgstr "De sleutel van dit account uit de sleutelbos van het systeem verwijderen"
-
-msgid "Connected as {}"
-msgstr "Verbonden als {}"
-
-msgid "Connect your account to share photos on it."
-msgstr "Verbind uw account om er foto’s op te delen."
-
 msgid "Everyone may reuse the photo if they name you, and share what they make of it under the same licence."
 msgstr "Iedereen mag de foto hergebruiken als u wordt genoemd en het resultaat onder dezelfde licentie wordt gedeeld."
 
@@ -583,9 +850,6 @@ msgstr "Twee teksten zijn in dezelfde taal, onder Beschrijving."
 
 msgid "The language the caption and the description are written in"
 msgstr "De taal waarin het bijschrift en de beschrijving zijn geschreven"
-
-msgid "Remove"
-msgstr "Verwijderen"
 
 msgid "Remove the texts in this language"
 msgstr "De teksten in deze taal verwijderen"
@@ -938,9 +1202,6 @@ msgstr "Deze kopie wordt NIET met de andere gesynchroniseerd: ze is niet aangevi
 msgid "Sync this copy with the others, and show it with the albums"
 msgstr "Deze kopie met de andere synchroniseren, en bij de albums tonen"
 
-msgid "Edit"
-msgstr "Bewerken"
-
 msgid "Open the page of this copy: its folder, its albums and its room"
 msgstr "De pagina van deze kopie openen: haar map, haar albums en haar ruimte"
 
@@ -1198,9 +1459,6 @@ msgstr "Anders toont de oude link niets meer."
 
 msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the drive of these photos."
 msgstr "Om foto’s toe te voegen, of de licentie, de tekens of de grootte te wijzigen, klikt u op Bijwerken… terwijl u de schijf van deze foto’s gebruikt."
-
-msgid "Save"
-msgstr "Opslaan"
 
 msgid "Type a title."
 msgstr "Typ een titel."
@@ -1736,26 +1994,17 @@ msgstr "Typ een deel van de naam van een album, of de naam van een nieuw album"
 msgid "Move"
 msgstr "Verplaatsen"
 
-msgid "New storage"
-msgstr "Nieuwe opslag"
+msgid "This storage is not ready."
+msgstr "Deze opslag is niet klaar."
 
-msgid "no endpoint yet"
-msgstr "nog geen endpoint"
-
-msgid "This storage is not ready: fill in its form."
-msgstr "Deze opslag is niet klaar: vul het formulier in."
+msgid "This storage is not ready. Choose its passphrase below."
+msgstr "Deze opslag is niet klaar. Kies hieronder de wachtwoordzin."
 
 msgid "The backups go to this storage."
 msgstr "De back-ups gaan naar deze opslag."
 
 msgid "The backups do NOT go to this storage."
 msgstr "De back-ups gaan NIET naar deze opslag."
-
-msgid "Its endpoint or its name is lacking"
-msgstr "Het endpoint of de naam ontbreekt"
-
-msgid "Its keys are lacking"
-msgstr "De sleutels ontbreken"
 
 msgid "Its passphrase is lacking"
 msgstr "De wachtwoordzin ontbreekt"
@@ -1787,8 +2036,8 @@ msgstr "Deze container bevat geen back-up. Moet een andere container hem via rep
 msgid "All the albums, and those to come"
 msgstr "Alle albums, ook toekomstige"
 
-msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
-msgstr "OVH kan uw container vanzelf naar een andere regio kopiëren, wat daar replicatie heet. Staat dat aan, druk dan op ‘Dupliceren’ naast deze opslag in de lijst en typ het endpoint en de naam van die andere container: al het andere is hetzelfde. Valt de eerste uit, vink hem dan uit in de lijst en vink de andere aan."
+msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgstr "OVH kan uw container vanzelf naar een andere regio kopiëren, wat daar replicatie heet. Staat dat aan, druk dan op “Dupliceren” naast deze opslag in de lijst en geef het endpoint en de naam van die andere container op: al het andere is hetzelfde. Valt de eerste uit, vink hem dan uit in de lijst en vink de andere aan."
 
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
 msgstr "De opslag antwoordt niet. Controleer het endpoint en uw internetverbinding."
@@ -1838,44 +2087,17 @@ msgstr "Genereren"
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Zes Engelse woorden willekeurig trekken en tonen, zodat u ze op papier kunt schrijven"
 
-msgid "Add an online storage"
-msgstr "Een online opslag toevoegen"
+msgid "Back up to an account"
+msgstr "Naar een account back-uppen"
 
-msgid "Add another container to the list, at OVH or elsewhere"
-msgstr "Nog een container aan de lijst toevoegen, bij OVH of elders"
-
-msgid "The endpoint of the storage: the address its company gives for it"
-msgstr "Het endpoint van de opslag: het adres dat het bedrijf ervoor geeft"
-
-msgid "The name you gave to the container"
-msgstr "De naam die u de container hebt gegeven"
+msgid "Choose one of your accounts to send the backups to, or add one"
+msgstr "Een van uw accounts kiezen om de back-ups heen te sturen, of er een toevoegen"
 
 msgid "Check"
 msgstr "Controleren"
 
 msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
 msgstr "Kijken welke foto’s deze container bevat, en ze meetellen in de 3-2-1-regel"
-
-msgid "Access key"
-msgstr "Toegangssleutel (Access key)"
-
-msgid "The access key of the user you created at OVH"
-msgstr "De toegangssleutel van de gebruiker die u bij OVH hebt gemaakt"
-
-msgid "Secret key"
-msgstr "Geheime sleutel (Secret key)"
-
-msgid "The secret key of the user you created at OVH"
-msgstr "De geheime sleutel van de gebruiker die u bij OVH hebt gemaakt"
-
-msgid "Keep both keys in the keyring of the system, and ask the storage whether they work"
-msgstr "Beide sleutels in de sleutelbos van het systeem bewaren en de opslag vragen of ze werken"
-
-msgid "Test"
-msgstr "Testen"
-
-msgid "Ask the storage whether the endpoint, the name and the keys work"
-msgstr "De opslag vragen of het endpoint, de naam en de sleutels werken"
 
 msgid "Whether an album goes to this storage when nothing else is said of it"
 msgstr "Of een album naar deze opslag gaat wanneer er niets anders over gezegd is"
@@ -1895,17 +2117,14 @@ msgstr "Nu een back-up maken"
 msgid "Send to every ticked storage what it does not hold yet, encrypted"
 msgstr "Naar elke aangevinkte opslag sturen, versleuteld, wat die nog niet bevat"
 
-msgid "Remove the keys and the passphrase from the keyring of the system"
-msgstr "De sleutels en de wachtwoordzin uit de sleutelbos van het systeem verwijderen"
-
-msgid "The same place as another one: change its endpoint and its name"
-msgstr "Dezelfde plaats als een andere: wijzig het endpoint en de naam"
+msgid "Remove the passphrase from the keyring of your computer"
+msgstr "De wachtwoordzin uit de sleutelbos van uw computer halen"
 
 msgid "Send the backups to this storage"
 msgstr "De back-ups naar deze opslag sturen"
 
-msgid "Open the page of this storage: its endpoint, keys, passphrase, albums and price"
-msgstr "De pagina van deze opslag openen: endpoint, sleutels, wachtwoordzin, albums en prijs"
+msgid "Open the page of this storage: its passphrase, its albums and its price"
+msgstr "De pagina van deze opslag openen: de wachtwoordzin, de albums en de prijs"
 
 msgid "Duplicate"
 msgstr "Dupliceren"
@@ -1913,14 +2132,17 @@ msgstr "Dupliceren"
 msgid "Add a storage that is the same but for its endpoint and its name, which you then type: for a container OVH copies this one to"
 msgstr "Een opslag toevoegen die gelijk is op het endpoint en de naam na, die u daarna typt: voor een container waarnaar OVH deze kopieert"
 
-msgid "Take this storage off the list. What it holds stays online"
-msgstr "Deze opslag uit de lijst halen. Wat erin staat, blijft online"
+msgid "Stop backing up there. What it holds stays online, and its account stays in your list"
+msgstr "Daar niet meer back-uppen. Wat er staat, blijft online, en het account blijft in uw lijst"
+
+msgid "Add an account…"
+msgstr "Account toevoegen…"
 
 msgid "All your storages together:"
 msgstr "Al uw opslagplaatsen samen:"
 
-msgid "Forget the keys and the passphrase of “{}” on your computer. The backup stays online, but rangée cannot use it until you type them again"
-msgstr "De sleutels en de wachtwoordzin van ‘{}’ op uw computer vergeten. De back-up blijft online, maar rangée kan hem pas weer gebruiken als u ze opnieuw typt"
+msgid "Forget the passphrase of “{}” on your computer. The backup stays online, but rangée cannot use it until you type the passphrase again"
+msgstr "De wachtwoordzin van “{}” op uw computer vergeten. De back-up blijft online, maar rangée kan hem pas weer gebruiken als u de wachtwoordzin opnieuw typt"
 
 msgid "Change the passphrase"
 msgstr "Wachtwoordzin wijzigen"
@@ -1942,12 +2164,6 @@ msgstr "Grootte op de schijf"
 
 msgid "Cameras"
 msgstr "Camera’s"
-
-msgid "The address of the Pixelfed server your account is on, such as https://pixelfed.social"
-msgstr "Het adres van de Pixelfed-server waarop uw account staat, zoals https://pixelfed.social"
-
-msgid "Open your server in the browser, where you say yes to rangée"
-msgstr "Uw server openen in de browser, waar u rangée toestemming geeft"
 
 msgid "Focal, mm"
 msgstr "Brandp., mm"
@@ -2335,264 +2551,6 @@ msgstr "Gevoel"
 
 msgid "Other"
 msgstr "Overig"
-
-msgid "This container is for the albums you share: others can see what is in it. The backup needs another container, only for it."
-msgstr "Deze container is voor de albums die u deelt: anderen kunnen zien wat erin staat. De back-up heeft een andere container nodig, alleen daarvoor."
-
-msgid "This container is for your backup, which nobody else may see. Shared albums need another container, only for them."
-msgstr "Deze container is voor uw back-up, die niemand anders mag zien. Gedeelde albums hebben een andere container nodig, alleen daarvoor."
-
-msgid "This container is in your list of storages already."
-msgstr "Deze container staat al in uw lijst van opslagen."
-
-msgid "This container is in your list of places already."
-msgstr "Deze container staat al in uw lijst van plaatsen."
-
-msgid "At OVH"
-msgstr "Bij OVH"
-
-msgid "Open the guide of OVH"
-msgstr "De handleiding van OVH openen"
-
-msgid "Read these steps in the documentation of OVH, in your browser"
-msgstr "Deze stappen in de documentatie van OVH lezen, in uw browser"
-
-msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
-msgstr "1. Open de console van OVH en maak een project “Public Cloud”. Er wordt om een betaalwijze gevraagd: u betaalt elke maand voor de ruimte die u gebruikt."
-
-msgid "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”."
-msgstr "2. Open in het project “Storage” en dan “Object Storage”. Druk op het tabblad “Containers” op “Create an object container”."
-
-msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters. Choose a region far from your home. Turn “Versioning” on: a file deleted by mistake can then be brought back."
-msgstr "3. Kies onder “Container type” de “S3-compatible API”. Geef een naam in kleine letters. Kies een regio ver van uw huis. Zet “Versioning” aan: een per ongeluk verwijderd bestand kan dan worden teruggehaald."
-
-msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters that says nothing private: it shows in the links. Leave “Versioning” off: what you stop sharing is then really deleted."
-msgstr "3. Kies onder “Container type” de “S3-compatible API”. Geef een naam in kleine letters die niets persoonlijks zegt: hij staat in de links. Laat “Versioning” uit: wat u niet meer deelt, wordt dan echt verwijderd."
-
-msgid "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both at once, the next question asks for them."
-msgstr "4. Druk onder “User” op “Create a user”. OVH toont een “Access key” en een “Secret key”: kopieer ze allebei meteen, de volgende vraag gaat erover."
-
-msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint” and type it here."
-msgstr "5. Is de container gemaakt, klik dan op de naam. Kopieer op het tabblad “Overview”, onder “Connection details”, het “Endpoint” en typ het hier."
-
-msgid "Which company keeps your backup?"
-msgstr "Welk bedrijf bewaart uw back-up?"
-
-msgid "You rent room online from a company, and rangée sends your photos there, encrypted: the company sees neither the photos nor their names."
-msgstr "U huurt online ruimte bij een bedrijf, en rangée stuurt uw foto’s daar versleuteld naartoe: het bedrijf ziet noch de foto’s noch hun namen."
-
-msgid "Where do your shared albums go?"
-msgstr "Waar gaan uw gedeelde albums naartoe?"
-
-msgid "A shared album is a web page: it needs a place online. Whoever has its link sees it."
-msgstr "Een gedeeld album is een webpagina: het heeft een plaats online nodig. Wie de link heeft, ziet het."
-
-msgid "The guide says what to do there, step by step"
-msgstr "De gids zegt stap voor stap wat u daar moet doen"
-
-msgid "Another company that offers S3"
-msgstr "Een ander bedrijf dat S3 aanbiedt"
-
-msgid "S3 is a common way to rent room online: many companies offer it"
-msgstr "S3 is een gangbare manier om online ruimte te huren: veel bedrijven bieden die aan"
-
-msgid "My web hosting"
-msgstr "Mijn webhosting"
-
-msgid "You have a website already: the albums go beside it, and their links begin with its address"
-msgstr "U hebt al een website: de albums komen ernaast, en hun links beginnen met het adres ervan"
-
-msgid "Which container?"
-msgstr "Welke container?"
-
-msgid "A container is the place your backup goes to. Others say bucket. Use one only for the backup."
-msgstr "Een container is de plaats waar uw back-up naartoe gaat. Anderen zeggen bucket. Neem er een alleen voor de back-up."
-
-msgid "A container is the place your albums go to. Others say bucket. Use one only for shared albums."
-msgstr "Een container is de plaats waar uw albums naartoe gaan. Anderen zeggen bucket. Neem er een alleen voor gedeelde albums."
-
-msgid "Name of the container"
-msgstr "Naam van de container"
-
-msgid "Endpoint"
-msgstr "Endpoint"
-
-msgid "Which keys open it?"
-msgstr "Welke sleutels openen hem?"
-
-msgid "They are kept in the keyring of your computer, never on the drive."
-msgstr "Ze worden bewaard in de sleutelbos van uw computer, nooit op de schijf."
-
-msgid "The first of the two keys the company gives for this container"
-msgstr "De eerste van de twee sleutels die het bedrijf voor deze container geeft"
-
-msgid "The second of the two keys the company gives for this container"
-msgstr "De tweede van de twee sleutels die het bedrijf voor deze container geeft"
-
-msgid "These are the two keys OVH showed when you created the user, at step 4."
-msgstr "Dit zijn de twee sleutels die OVH toonde toen u de gebruiker maakte, bij stap 4."
-
-msgid "Which passphrase locks the backup?"
-msgstr "Welke wachtwoordzin vergrendelt de back-up?"
-
-msgid "Choose one and type it twice, or have it generated. If this container holds a backup already, type the passphrase of that backup."
-msgstr "Kies er een en typ die twee keer, of laat er een maken. Staat er al een back-up in deze container, typ dan de wachtwoordzin van die back-up."
-
-msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr "Schrijf hem op papier en bewaar hem niet bij uw computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
-
-msgid "Which albums are backed up?"
-msgstr "Van welke albums wordt een back-up gemaakt?"
-
-msgid "You can change this at any time, for each album."
-msgstr "U kunt dit op elk moment wijzigen, voor elk album."
-
-msgid "Those you have, and those to come"
-msgstr "Die u hebt, en die nog komen"
-
-msgid "Only those I tick"
-msgstr "Alleen die ik aanvink"
-
-msgid "An album to come is not backed up until you say so"
-msgstr "Van een nieuw album wordt pas een back-up gemaakt als u dat zegt"
-
-msgid "Which server?"
-msgstr "Welke server?"
-
-msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. FTP without encryption would show your password to others: rangée does not use it."
-msgstr "Uw hostingbedrijf geeft de server, de gebruiker en het wachtwoord, vaak onder “FTP-toegang”. FTP zonder versleuteling zou uw wachtwoord aan anderen tonen: rangée gebruikt het niet."
-
-msgid "What your storage or your hosting company gives you. With both SFTP and FTP, choose SFTP"
-msgstr "Wat uw opslag- of hostingbedrijf u geeft. Kies SFTP als u zowel SFTP als FTP hebt"
-
-msgid "The name of the server, as your hosting company gives it"
-msgstr "De naam van de server, zoals uw hostingbedrijf die geeft"
-
-msgid "Your name on this server"
-msgstr "Uw naam op deze server"
-
-msgid "Kind"
-msgstr "Soort"
-
-msgid "Server"
-msgstr "Server"
-
-msgid "User"
-msgstr "Gebruiker"
-
-msgid "Which password?"
-msgstr "Welk wachtwoord?"
-
-msgid "It is kept in the keyring of your computer, never on the drive. It is only sent to the server you gave."
-msgstr "Het wordt bewaard in de sleutelbos van uw computer, nooit op de schijf. Het wordt alleen naar de opgegeven server gestuurd."
-
-msgid "Password"
-msgstr "Wachtwoord"
-
-msgid "The password of this user on the server"
-msgstr "Het wachtwoord van deze gebruiker op de server"
-
-msgid "Where do others see the albums?"
-msgstr "Waar zien anderen de albums?"
-
-msgid "Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
-msgstr "Voorbeeld: als de bestanden van www.example.org in de map “www” staan, typ dan de map “www/photos” en het adres “https://www.example.org/photos”."
-
-msgid "The folder of the server the albums go to"
-msgstr "De map van de server waar de albums naartoe gaan"
-
-msgid "The address that shows this folder in a browser"
-msgstr "Het adres dat deze map in een browser toont"
-
-msgid "Folder on the server"
-msgstr "Map op de server"
-
-msgid "Address of the website that shows this folder"
-msgstr "Adres van de website die deze map toont"
-
-msgid "Does it work?"
-msgstr "Werkt het?"
-
-msgid "Trying this place…"
-msgstr "Deze plaats wordt getest…"
-
-msgid "Accept this server"
-msgstr "Deze server aanvaarden"
-
-msgid "Send the password to this server from now on, and to no other"
-msgstr "Het wachtwoord voortaan naar deze server verzenden, en naar geen andere"
-
-msgid "The passphrase"
-msgstr "De wachtwoordzin"
-
-msgid "Close this guide. Nothing you typed is kept"
-msgstr "Deze gids sluiten. Niets van wat u typte, wordt bewaard"
-
-msgid "Back"
-msgstr "Terug"
-
-msgid "Go back to the question before"
-msgstr "Terug naar de vorige vraag"
-
-msgid "Add it anyway"
-msgstr "Toch toevoegen"
-
-msgid "Put this place in the list as it is, to correct it later on its page"
-msgstr "Deze plaats zo in de lijst zetten, om haar later op haar pagina te verbeteren"
-
-msgid "Add a place for shared albums"
-msgstr "Een plaats voor gedeelde albums toevoegen"
-
-msgid "Next"
-msgstr "Volgende"
-
-msgid "Go on to the next question"
-msgstr "Naar de volgende vraag"
-
-msgid "Step {at} of {all}"
-msgstr "Stap {at} van {all}"
-
-msgid "Type the endpoint and the name of the container first."
-msgstr "Typ eerst het endpoint en de naam van de container."
-
-msgid "Type both keys first."
-msgstr "Typ eerst beide sleutels."
-
-msgid "Type the server and the user first."
-msgstr "Typ eerst de server en de gebruiker."
-
-msgid "Type the password first."
-msgstr "Typ eerst het wachtwoord."
-
-msgid "Type the address of the website first."
-msgstr "Typ eerst het adres van de website."
-
-msgid "Done"
-msgstr "Klaar"
-
-msgid "Close this guide"
-msgstr "Deze gids sluiten"
-
-msgid "This server shows the key below. If your hosting company gives the key of its server, compare them: they must be the same. No password is sent before you accept."
-msgstr "Deze server toont de sleutel hieronder. Als uw hostingbedrijf de sleutel van zijn server geeft, vergelijk ze: ze moeten gelijk zijn. Er wordt geen wachtwoord verzonden voordat u aanvaardt."
-
-msgid "Go back to correct what you typed, or try again."
-msgstr "Ga terug om te verbeteren wat u typte, of probeer het opnieuw."
-
-msgid "Try again"
-msgstr "Opnieuw proberen"
-
-msgid "Ask this place again, as it was typed"
-msgstr "Deze plaats opnieuw vragen, zoals die is getypt"
-
-msgid "To share an album: open it, then press Share, “By a link…”."
-msgstr "Om een album te delen: open het en klik op Delen, “Via een link…”."
-
-msgid "Nothing is sent yet: press “Back up now” when you are ready."
-msgstr "Er is nog niets verzonden: klik op “Nu een back-up maken” wanneer u wilt."
-
-msgid "No album is ticked: say which ones to back up on the page of the albums."
-msgstr "Er is geen album aangevinkt: zeg op de pagina van de albums van welke een back-up wordt gemaakt."
 
 msgid "Your rating: click a heart, or press a key from 0 to 5"
 msgstr "Uw waardering: klik op een hart, of druk op een toets van 0 tot 5"
@@ -3458,11 +3416,11 @@ msgstr "Terug naar “{}”"
 msgid "Not set up"
 msgstr "Nog niet ingesteld"
 
+msgid "Connected as {}"
+msgstr "Verbonden als {}"
+
 msgid "Ready. New shared albums go to {}"
 msgstr "Klaar. Nieuwe gedeelde albums gaan naar {}"
-
-msgid "Its key is lacking"
-msgstr "De sleutel ontbreekt"
 
 msgid "Ready:"
 msgstr "Klaar:"
@@ -3569,23 +3527,8 @@ msgstr "Lezen…"
 msgid "No album is shared from here."
 msgstr "Vanaf hier wordt geen album gedeeld."
 
-msgid "FTP with encryption"
-msgstr "FTP met versleuteling"
-
-msgid "New place"
-msgstr "Nieuwe plaats"
-
-msgid "This container is for the backup: shared albums need another one, only for them"
-msgstr "Deze container is voor de back-up: gedeelde albums hebben een andere nodig, alleen voor hen"
-
-msgid "Its server, its user or the address of its website is lacking"
-msgstr "De server, de gebruiker of het adres van de website ontbreekt"
-
-msgid "Its password is lacking"
-msgstr "Het wachtwoord ontbreekt"
-
-msgid "You did not accept its server yet: press Test"
-msgstr "U hebt de server nog niet aanvaard: druk op Testen"
+msgid "The address of its website is lacking"
+msgstr "Het adres van de website ontbreekt"
 
 msgid "Ready. New shared albums go there"
 msgstr "Klaar. Nieuwe gedeelde albums komen daar"
@@ -3608,6 +3551,9 @@ msgstr "Dit is geen naam van een server. Kopieer hem opnieuw."
 msgid "The folder is not one: type names with “/” between them, and no “..”."
 msgstr "Dit is geen map: typ namen met “/” ertussen, zonder “..”."
 
+msgid "You did not accept its server yet: edit its account, and press Save"
+msgstr "U hebt de server nog niet aanvaard: bewerk het account en druk op Opslaan"
+
 msgid "This server is not the one you accepted. Either your hosting company changed its key, or another server answers in its place. Ask the company before you accept it. Your password was not sent."
 msgstr "Deze server is niet de server die u hebt aanvaard. Ofwel heeft uw hostingbedrijf de sleutel gewijzigd, ofwel antwoordt een andere server in zijn plaats. Vraag het aan het bedrijf voordat u hem aanvaardt. Uw wachtwoord is niet verzonden."
 
@@ -3626,38 +3572,38 @@ msgstr "De server zegt:"
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
 msgstr "De server of de website antwoordt niet. Controleer de namen en uw internetverbinding."
 
-msgid "Add an S3 container only for shared albums, or your web hosting"
-msgstr "Een S3-container alleen voor gedeelde albums toevoegen, of uw webhosting"
-
-msgid "The name your hosting company gave you to send files"
-msgstr "De naam die uw hostingbedrijf u gaf om bestanden te verzenden"
-
 msgid "The folder of the server the shared albums go in"
 msgstr "De map op de server waar de gedeelde albums in komen"
 
 msgid "The address that shows this folder in a browser: links begin with it"
 msgstr "Het adres dat deze map in een browser toont: links beginnen ermee"
 
-msgid "Keep both keys in the keyring of the system"
-msgstr "Beide sleutels in de sleutelbos van het systeem bewaren"
-
-msgid "The password your hosting company gave you to send files"
-msgstr "Het wachtwoord dat uw hostingbedrijf u gaf om bestanden te verzenden"
-
-msgid "Keep the password in the keyring of the system"
-msgstr "Het wachtwoord in de sleutelbos van het systeem bewaren"
+msgid "Test"
+msgstr "Testen"
 
 msgid "Send a tiny page, look at it as anyone would, then take it away"
 msgstr "Een piepkleine pagina verzenden, die bekijken zoals iedereen, en ze dan weghalen"
 
-msgid "The place used for the albums you share by a link from now on"
-msgstr "De plaats waar de albums die u via een link deelt voortaan naartoe gaan"
+msgid "Stop using this account"
+msgstr "Dit account niet meer gebruiken"
 
-msgid "Open the page of this place: its address, and its keys or its password"
-msgstr "De pagina van deze plaats openen: het adres, en de sleutels of het wachtwoord"
+msgid "New albums no longer go there. The albums shared there stay online"
+msgstr "Nieuwe albums gaan er niet meer heen. De albums die daar gedeeld zijn, blijven online"
 
-msgid "Take this place off the list. The albums shared there stay online"
-msgstr "Deze plaats uit de lijst halen. De albums die daar gedeeld zijn, blijven online"
+msgid "The account used for the albums you share by a link from now on"
+msgstr "Het account voor de albums die u vanaf nu via een link deelt"
+
+msgid "Choose an account…"
+msgstr "Account kiezen…"
+
+msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links."
+msgstr "Laat “Versioning” uit voor deze container: wat u niet meer deelt, wordt dan echt verwijderd. De naam van de container staat in de links."
+
+msgid "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that."
+msgstr "Uw back-up staat ook in deze container en heeft “Versioning” nodig: wat u niet meer deelt, is niet meer te zien, maar de container bewaart het en u blijft ervoor betalen. Een tweede container alleen voor gedeelde albums voorkomt dat."
+
+msgid "Open the page of this account: where its shared albums go, and its test"
+msgstr "De pagina van dit account openen: waar de gedeelde albums heen gaan, en de test"
 
 msgid "Moving photos"
 msgstr "Bewegende foto’s"
@@ -3911,8 +3857,8 @@ msgstr "Uw account is niet verbonden. Ga terug naar rangée om het opnieuw te pr
 msgid "The key could not be saved"
 msgstr "De sleutel kon niet worden opgeslagen"
 
-msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
-msgstr "De sleutel van uw Wikimedia-account is weg: verbreek de verbinding in de instellingen, onder Delen, en maak hem daarna opnieuw"
+msgid "The key of your Wikimedia account is gone: in the settings, under Accounts, press Edit beside it, then Connect"
+msgstr "De sleutel van uw Wikimedia-account is weg: druk in de instellingen, onder Accounts, ernaast op Bewerken en dan op Verbinden"
 
 msgid "Wikidata did not say whether this subject has a picture"
 msgstr "Wikidata zei niet of dit onderwerp een afbeelding heeft"
@@ -3938,8 +3884,8 @@ msgstr "de bijschriften en onderwerpen zijn niet aangenomen"
 msgid "Wikidata does not show it"
 msgstr "Wikidata toont ze niet"
 
-msgid "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again"
-msgstr "De sleutel van uw Pixelfed-account is weg: verbreek de verbinding in de instellingen, onder Delen, en verbind het opnieuw"
+msgid "The key of your Pixelfed account is gone: in the settings, under Accounts, press Edit beside it, then Connect"
+msgstr "De sleutel van uw Pixelfed-account is weg: druk in de instellingen, onder Accounts, ernaast op Bewerken en dan op Verbinden"
 
 msgid "Select the working drive"
 msgstr "De werkschijf kiezen"
@@ -3947,38 +3893,17 @@ msgstr "De werkschijf kiezen"
 msgid "Shared on Pixelfed"
 msgstr "Gedeeld op Pixelfed"
 
-msgid "The key is forgotten"
-msgstr "De sleutel is vergeten"
-
-msgid "The key is saved in the keyring of your computer"
-msgstr "De sleutel is opgeslagen in de sleutelbos van uw computer"
-
 msgid "The passphrase is no longer in the keyring of your computer"
 msgstr "De wachtwoordzin staat niet meer in de sleutelbos van uw computer"
 
-msgid "No key of the storage is saved: give both in the settings, under Backup"
-msgstr "Er is geen sleutel van de opslag bewaard: geef beide op in de instellingen, onder Back-up"
-
-msgid "The storage accepts the keys."
-msgstr "De opslag aanvaardt de sleutels."
-
-msgid "But it does not keep versions: turn Versioning on for this container, so that a file deleted by mistake can be brought back."
-msgstr "Maar hij bewaart geen versies: zet Versioning aan voor deze container, zodat een per ongeluk verwijderd bestand kan worden teruggehaald."
-
-msgid "The keys could not be saved"
-msgstr "De sleutels konden niet worden opgeslagen"
-
-msgid "The keys are saved in the keyring of your computer."
-msgstr "De sleutels zijn opgeslagen in de sleutelbos van uw computer."
+msgid "No key of the storage is saved: give both in the settings, under Accounts"
+msgstr "Er is geen sleutel van de opslag bewaard: geef ze allebei op in de instellingen, onder Accounts"
 
 msgid "It works: albums can be shared from there."
 msgstr "Het werkt: albums kunnen van daar worden gedeeld."
 
 msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
 msgstr "Maar deze container bewaart versies: foto’s die u niet meer deelt, zouden er verborgen in blijven, en u zou ervoor blijven betalen. Schakel Versioning er bij OVH voor uit."
-
-msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
-msgstr "De back-up gaat open met deze wachtwoordzin. Schrijf hem nu op papier, als dat nog niet is gebeurd."
 
 msgid "not shared"
 msgstr "niet gedeeld"
@@ -4016,11 +3941,17 @@ msgstr "“{}” kon niet worden gewijzigd"
 msgid "The passphrase could not be saved"
 msgstr "De wachtwoordzin kon niet worden opgeslagen"
 
+msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
+msgstr "De back-up gaat open met deze wachtwoordzin. Schrijf hem nu op papier, als dat nog niet is gebeurd."
+
+msgid "But it does not keep versions: turn Versioning on for this container, so that a file deleted by mistake can be brought back."
+msgstr "Maar hij bewaart geen versies: zet Versioning aan voor deze container, zodat een per ongeluk verwijderd bestand kan worden teruggehaald."
+
 msgid "The storage may keep the earlier version of its key, which the earlier passphrase opens: if somebody saw that passphrase, begin again in a new container."
 msgstr "De opslag bewaart misschien de vorige versie van zijn sleutel, die met de vorige wachtwoordzin opengaat: als iemand die zin heeft gezien, begin dan opnieuw in een nieuwe container."
 
-msgid "The keys and the passphrase are forgotten. The backup itself is still online."
-msgstr "De sleutels en de wachtwoordzin zijn vergeten. De back-up zelf staat nog online."
+msgid "The passphrase is forgotten. The backup itself is still online."
+msgstr "De wachtwoordzin is vergeten. De back-up zelf staat nog online."
 
 msgid "done"
 msgstr "klaar"
@@ -4036,9 +3967,6 @@ msgstr "Er is geen wachtwoordzin bewaard: geef die op in de instellingen, onder 
 
 msgid "No working drive is active"
 msgstr "Er is geen werkschijf actief"
-
-msgid "It is no longer in the keyring of your computer"
-msgstr "Het staat niet meer in de sleutelbos van uw computer"
 
 msgid "Looking for what is new…"
 msgstr "Zoeken naar wat nieuw is…"
@@ -4091,11 +4019,8 @@ msgstr "NIET teruggezette bestanden (zie het Logboek):"
 msgid "Restore failed"
 msgstr "Terugzetten mislukt"
 
-msgid "No key of Immich is saved: give one in the settings, under Sharing"
-msgstr "Er is geen sleutel van Immich opgeslagen: geef er een op in de instellingen, onder Delen"
-
-msgid "the key is accepted"
-msgstr "de sleutel is geaccepteerd"
+msgid "No key of Immich is saved: give one in the settings, under Accounts"
+msgstr "Er is geen sleutel van Immich bewaard: geef er een op in de instellingen, onder Accounts"
 
 msgid "Sharing on Immich"
 msgstr "Delen op Immich"
@@ -4441,9 +4366,6 @@ msgstr "Alles opnieuw"
 
 msgid "Erase the results"
 msgstr "Resultaten wissen"
-
-msgid "later"
-msgstr "later"
 
 msgid "Planned, not built yet"
 msgstr "Gepland, nog niet gemaakt"
@@ -5273,6 +5195,12 @@ msgstr "Een geluid afspelen wanneer een taak op een probleem stuit"
 msgid "A sound tells a task needs to be looked at"
 msgstr "Een geluid meldt dat er naar een taak moet worden gekeken"
 
+msgid "Accounts"
+msgstr "Accounts"
+
+msgid "An account is a place online that rangée can reach. What goes there is chosen under Sharing and under Backup."
+msgstr "Een account is een plaats online die rangée kan bereiken. Wat erheen gaat, kiest u onder Delen en onder Back-up."
+
 msgid "Ways to share"
 msgstr "Manieren om te delen"
 
@@ -5282,38 +5210,17 @@ msgstr "Niets wordt vanzelf gedeeld: selecteer foto’s of open een album en kli
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr "Die staat bij de licentie in de gedeelde kopieën. Uw foto’s op de schijf worden nooit gewijzigd."
 
-msgid "The address of your Immich server"
-msgstr "Het adres van uw Immich-server"
-
-msgid "Address of Immich"
-msgstr "Adres van Immich"
-
-msgid "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive"
-msgstr "Een API-sleutel die in uw Immich-account is gemaakt; die wordt in de sleutelbos van het systeem bewaard, niet op de schijf"
-
-msgid "Keep the key typed in the keyring of the system"
-msgstr "De getypte sleutel in de sleutelbos van het systeem bewaren"
-
-msgid "Ask the server whether the address and the key work"
-msgstr "De server vragen of het adres en de sleutel werken"
-
-msgid "Remove the saved key from the keyring of the system"
-msgstr "De opgeslagen sleutel uit de sleutelbos van het systeem verwijderen"
-
-msgid "Key of Immich"
-msgstr "Sleutel van Immich"
+msgid "Account"
+msgstr "Account"
 
 msgid "Whether this box starts ticked when you share on Immich"
 msgstr "Of dit vakje bij het begin is aangevinkt als u op Immich deelt"
 
-msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of your computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
-msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft wordt niet opnieuw verzonden. Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create. Opslaan zet de sleutel in de sleutelbos van uw computer, nooit op de schijf met de foto’s; het veld toont daarna stippen, en nooit de sleutel. Testen vraagt de server of die de opgeslagen sleutel aanneemt. Vergeten haalt de sleutel uit de sleutelbos."
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again."
+msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft, wordt niet opnieuw verzonden."
 
-msgid "Your Wikimedia account"
-msgstr "Uw Wikimedia-account"
-
-msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of your computer, never on the drive of the photos."
-msgstr "Selecteer een foto, dan Delen, Op Wikimedia Commons: u schrijft de pagina ervan, en iedereen kan de foto zien en hergebruiken. Verbinden opent Wikimedia in de browser: zeg daar ja, en rangée is verbonden. rangée ziet nooit uw wachtwoord. De sleutel die Wikimedia dan geeft, wordt bewaard in de sleutelbos van uw computer, nooit op de schijf met de foto’s."
+msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo."
+msgstr "Selecteer een foto, dan Delen, Op Wikimedia Commons: u schrijft de pagina ervan, en iedereen kan de foto zien en hergebruiken."
 
 msgid "Where your photos go"
 msgstr "Waar uw foto’s heen gaan"
@@ -5342,11 +5249,8 @@ msgstr "Ik maak foto’s voor WikiPortraits"
 msgid "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo."
 msgstr "WikiPortraits is een groep vrijwilligers die voor Wikipedia mensen op evenementen fotograferen. Het deelvenster vraagt dan onder Categorieën naar het evenement, en voegt de banner en de categorie ervan toe aan de pagina van de foto."
 
-msgid "Address of your Pixelfed server"
-msgstr "Adres van uw Pixelfed-server"
-
-msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of your computer, never on the drive of the photos."
-msgstr "Selecteer enkele foto’s, dan Delen, Op Pixelfed: ze komen in één bericht, met een tekst. Verbinden opent uw server in de browser: geef daar toestemming, en rangée is verbonden. rangée ziet uw wachtwoord nooit. De sleutel die de server dan geeft, blijft in de sleutelbos van uw computer, nooit op de schijf van de foto’s."
+msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text."
+msgstr "Selecteer enkele foto’s, dan Delen, Op Pixelfed: ze komen in één bericht, met een tekst."
 
 msgid "The language of the text, the descriptions and the hashtags of your posts"
 msgstr "De taal van de tekst, de beschrijvingen en de hashtags van uw berichten"
@@ -5360,14 +5264,11 @@ msgstr "Als het niet de taal van uw bijschriften is, vertaalt een model ze voor 
 msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
 msgstr "Een album wordt een webpagina. Wie de link heeft, ziet het, zonder account, tot u het niet meer deelt."
 
-msgid "Your places for shared albums"
-msgstr "Uw plaatsen voor gedeelde albums"
+msgid "Account that new shared albums go to"
+msgstr "Account waar nieuwe gedeelde albums heen gaan"
 
-msgid "Use an S3 container kept only for this, or the web hosting you already have. Most hosting companies give SFTP, or FTP with encryption: links then begin with the address of your own website. FTP without encryption would show your password to others: rangée does not use it."
-msgstr "Gebruik een S3-container alleen hiervoor, of de webhosting die u al hebt. De meeste hostingbedrijven geven SFTP, of FTP met versleuteling: links beginnen dan met het adres van uw eigen website. FTP zonder versleuteling zou uw wachtwoord aan anderen tonen: rangée gebruikt het niet."
-
-msgid "Place that new shared albums go to"
-msgstr "Plaats waar nieuwe gedeelde albums naartoe gaan"
+msgid "S3, SFTP and FTPS accounts can hold shared albums. With SFTP or FTPS, the links begin with the address of your own website."
+msgstr "S3-, SFTP- en FTPS-accounts kunnen gedeelde albums bevatten. Met SFTP of FTPS beginnen de links met het adres van uw eigen website."
 
 msgid "On the shared photos"
 msgstr "Op de gedeelde foto’s"
@@ -5375,20 +5276,20 @@ msgstr "Op de gedeelde foto’s"
 msgid "Albums shared now, from the drive in use"
 msgstr "Nu gedeelde albums, van de schijf in gebruik"
 
-msgid "The two keys. They are kept in the keyring of your computer, never on the drive"
-msgstr "De twee sleutels. Ze blijven in de sleutelbos van uw computer, nooit op de schijf"
+msgid "Folder on the server"
+msgstr "Map op de server"
 
-msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
-msgstr "Laat “Versioning” uit voor deze container: wat u niet meer deelt, wordt dan echt verwijderd. De naam van de container staat in de links: kies er een die niets persoonlijks zegt."
+msgid "Address of the website that shows this folder"
+msgstr "Adres van de website die deze map toont"
 
-msgid "The password. It is kept in the keyring of your computer, never on the drive"
-msgstr "Het wachtwoord. Het wordt in de sleutelbos van uw computer bewaard, nooit op de schijf"
-
-msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
-msgstr "Uw hostingbedrijf geeft de server, de gebruiker en het wachtwoord, vaak onder “FTP-toegang”. Voorbeeld: als de bestanden van www.example.org in de map “www” staan, typ dan de map “www/photos” en het adres “https://www.example.org/photos”."
+msgid "Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
+msgstr "Voorbeeld: als de bestanden van www.example.org in de map “www” staan, typ dan de map “www/photos” en het adres “https://www.example.org/photos”."
 
 msgid "Check that rangée can put an album there, and that others can see it"
 msgstr "Controleren of rangée er een album kan plaatsen, en of anderen het kunnen zien"
+
+msgid "The albums shared there stay online, and the account stays in your list"
+msgstr "De albums die daar gedeeld zijn, blijven online, en het account blijft in uw lijst"
 
 msgid "The 3-2-1 rule"
 msgstr "De 3-2-1-regel"
@@ -5411,8 +5312,8 @@ msgstr "Online, versleuteld"
 msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on your computer before it leaves: the company that keeps it sees neither your photos nor their names."
 msgstr "rangée stuurt een kopie van de albums die u kiest, en van wat u over uw foto’s zegt, naar opslag die u huurt, bij OVH of een ander bedrijf dat S3 aanbiedt. Alles wordt op uw computer versleuteld voordat het vertrekt: het bedrijf dat het bewaart, ziet noch uw foto’s noch hun namen."
 
-msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
-msgstr "De back-ups gaan naar elke aangevinkte opslag. Elke opslag heeft eigen sleutels, een eigen wachtwoordzin en eigen albums."
+msgid "The backups go to every account that is ticked here. Each has its own passphrase and its own albums."
+msgstr "De back-ups gaan naar elk account dat hier is aangevinkt. Elk heeft een eigen wachtwoordzin en eigen albums."
 
 msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
 msgstr "Naar elke aangevinkte opslag sturen wat die nog niet bevat. U kunt stoppen: de volgende back-up gaat daar verder"
@@ -5435,11 +5336,14 @@ msgstr "Een album wordt in zijn geheel gekopieerd of helemaal niet: nooit maar e
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
 msgstr "“Niet kopiëren” verwijdert het album bij de volgende synchronisatie van deze kopie, zodra elke foto ervan op de actieve werkschijf is teruggevonden. De online back-up is anders: een album dat u niet meer back-upt, blijft online."
 
-msgid "The storage"
-msgstr "De opslag"
+msgid "The passphrase"
+msgstr "De wachtwoordzin"
 
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
 msgstr "U kiest hem en typt hem twee keer, of laat hem genereren. Hij doet de back-up op slot"
+
+msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr "Schrijf hem op papier en bewaar hem niet bij uw computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
 
 msgid "What is sent"
 msgstr "Wat wordt verstuurd"
@@ -6074,8 +5978,8 @@ msgstr "De server wordt gevraagd…"
 msgid "Not connected: the server was told no."
 msgstr "Niet verbonden: op de server is geweigerd."
 
-msgid "The password is saved in the keyring of your computer."
-msgstr "Het wachtwoord is bewaard in de sleutelbos van uw computer."
+msgid "Trying this place…"
+msgstr "Deze plaats wordt getest…"
 
 msgid "Select the working drive first."
 msgstr "Kies eerst de werkschijf."
@@ -6088,12 +5992,6 @@ msgstr "Er wordt al teruggezet: zie de Taken, waar het kan worden gestopt"
 
 msgid "Choose an empty folder for the photos"
 msgstr "Kies een lege map voor de foto’s"
-
-msgid "Give the address of Immich first"
-msgstr "Geef eerst het adres van Immich op"
-
-msgid "Asking Immich…"
-msgstr "Immich raadplegen…"
 
 msgid "Restore from the trash"
 msgstr "Terugzetten uit de prullenbak"
@@ -6356,23 +6254,41 @@ msgstr "Een bericht bevat enkele foto’s: selecteer er hoogstens {}"
 msgid "Sharing on Pixelfed"
 msgstr "Delen op Pixelfed"
 
-msgid "Remove “{}” from your storages?"
-msgstr "‘{}’ uit uw opslagplaatsen verwijderen?"
-
-msgid "Forget the keys and the passphrase of “{}”?"
-msgstr "De sleutels en de wachtwoordzin van ‘{}’ vergeten?"
-
-msgid "What it holds stays online. To use it again, you will have to type its keys and its passphrase."
-msgstr "Wat erin staat, blijft online. Om hem weer te gebruiken, moet u de sleutels en de wachtwoordzin typen."
+msgid "The backup uses it: nothing more will be backed up there. What is there stays online."
+msgstr "De back-up gebruikt het: er wordt daar niets meer heen gestuurd. Wat er staat, blijft online."
 
 msgid "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it."
 msgstr "Controleer of de wachtwoordzin op papier staat: rangée kent hem dan niet meer, en zonder die zin kan niemand de back-up openen."
 
-msgid "Remove “{}” from your places for shared albums?"
-msgstr "“{}” uit uw plaatsen voor gedeelde albums verwijderen?"
+msgid "Shared albums use it: those already shared stay online, and whoever has their link still sees them. rangée can no longer change them nor stop sharing them."
+msgstr "Gedeelde albums gebruiken het: die al gedeeld zijn, blijven online, en wie de link heeft, ziet ze nog steeds. rangée kan ze niet meer wijzigen en het delen niet meer stoppen."
 
-msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this place again."
-msgstr "De albums die daar al gedeeld zijn, blijven online: wie de link heeft, ziet ze nog steeds. rangée kan ze pas weer wijzigen of niet meer delen als u deze plaats opnieuw toevoegt."
+msgid "Sharing uses it: you will no longer be able to share there. What you shared stays online."
+msgstr "Het delen gebruikt het: u kunt daar niet meer delen. Wat u hebt gedeeld, blijft online."
+
+msgid "Nothing uses it."
+msgstr "Niets gebruikt het."
+
+msgid "Its keys or its password leave the keyring of your computer."
+msgstr "De sleutels of het wachtwoord gaan uit de sleutelbos van uw computer."
+
+msgid "Remove “{}” from your accounts?"
+msgstr "“{}” uit uw accounts halen?"
+
+msgid "Stop backing up to “{}”?"
+msgstr "Niet meer back-uppen naar “{}”?"
+
+msgid "Forget the passphrase of “{}”?"
+msgstr "De wachtwoordzin van “{}” vergeten?"
+
+msgid "What it holds stays online, and its account stays in your list. To use it again, you will have to type its passphrase."
+msgstr "Wat er staat, blijft online, en het account blijft in uw lijst. Om de opslag opnieuw te gebruiken, moet u de wachtwoordzin opnieuw typen."
+
+msgid "Stop using “{}” for shared albums?"
+msgstr "“{}” niet meer gebruiken voor gedeelde albums?"
+
+msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you choose this account again."
+msgstr "De albums die daar al gedeeld zijn, blijven online: wie de link heeft, ziet ze nog steeds. rangée kan ze pas weer wijzigen of niet meer delen als u dit account opnieuw kiest."
 
 msgid "This copy is being synced: wait for the end."
 msgstr "Deze kopie wordt gesynchroniseerd: wacht tot het klaar is."
@@ -6410,14 +6326,11 @@ msgstr "Toch een back-up maken"
 msgid "Sync, then back up"
 msgstr "Synchroniseren, dan back-up maken"
 
-msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
-msgstr "Er is nog geen Immich-server opgegeven: geef het adres en een sleutel op in de instellingen, onder Delen"
+msgid "Choose an account for shared albums first"
+msgstr "Kies eerst een account voor gedeelde albums"
 
-msgid "Set up a place for shared albums first"
-msgstr "Stel eerst een plaats voor gedeelde albums in"
-
-msgid "A shared album needs a place online: an S3 container only for shared albums, or your web hosting. Add one in the settings, under Sharing, and press its Test."
-msgstr "Een gedeeld album heeft een plaats online nodig: een S3-container alleen voor gedeelde albums, of uw webhosting. Voeg er een toe in de instellingen, onder Delen, en klik daar op Testen."
+msgid "A shared album is a web page: it goes to one of your accounts, of S3, SFTP or FTPS. Choose which one in the settings, under Sharing."
+msgstr "Een gedeeld album is een webpagina: het gaat naar een van uw accounts voor S3, SFTP of FTPS. Kies welk in de instellingen, onder Delen."
 
 msgid "Open the settings"
 msgstr "De instellingen openen"
@@ -6847,9 +6760,6 @@ msgstr "Brandpuntsafstand in mm, als u die kent"
 
 msgid "Helps rangée tell which photos were taken with this lens"
 msgstr "Helpt rangée te herkennen welke foto’s met dit objectief zijn gemaakt"
-
-msgid "Add"
-msgstr "Toevoegen"
 
 msgid "1 selected"
 msgstr "1 geselecteerd"
@@ -7307,11 +7217,6 @@ msgid "{} of these photos is on Pixelfed already."
 msgid_plural "{} of these photos are on Pixelfed already."
 msgstr[0] "{} van deze foto’s staat al op Pixelfed."
 msgstr[1] "{} van deze foto’s staan al op Pixelfed."
-
-msgid "{} album is ticked. Nothing is sent yet: press “Back up now” when you are ready."
-msgid_plural "{} albums are ticked. Nothing is sent yet: press “Back up now” when you are ready."
-msgstr[0] "{} album is aangevinkt. Er is nog niets verzonden: klik op “Nu een back-up maken” wanneer u wilt."
-msgstr[1] "{} albums zijn aangevinkt. Er is nog niets verzonden: klik op “Nu een back-up maken” wanneer u wilt."
 
 msgid "{} photo is not in this storage"
 msgid_plural "{} photos are not in this storage"

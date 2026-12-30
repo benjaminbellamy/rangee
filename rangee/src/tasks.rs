@@ -76,6 +76,8 @@ use rangee_core::web_space::{Refusal, Way, WebAccess, WebSpace};
 use rangee_core::written::{erase_text, fill_text};
 use rangee_core::xmp::Annotations;
 
+use crate::account_window::{Secret, Tested, Typed};
+use crate::accounts::{self, Account};
 use crate::album_places::Reach;
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
@@ -85,7 +87,6 @@ use crate::link_window::ToShare;
 use crate::local_copies::{LocalCopy, Seen};
 use crate::message::{Compared, Message, PostTexts, ToBackUp, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
-use crate::place_guide::{NewPlace, Tested};
 use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::{SharedPlace, Storage, WhyUnfinished};
 use crate::shared_places;
@@ -1589,13 +1590,6 @@ fn keep_commons_keys(keys: &commons::Keys) -> Result<(), String> {
         .map_err(|error| format!("{}: {error}", tr("The key could not be saved")))
 }
 
-pub fn spawn_disconnect_commons(sender: Sender<Message>) {
-    thread::spawn(move || {
-        let forgotten = crate::keyring::keep_key(commons::NAME, "");
-        post(&sender, Message::CommonsDisconnected(forgotten));
-    });
-}
-
 /// The account on Commons, with the keys the keyring holds. Those given in
 /// place of old ones are kept at once: the old ones open nothing any longer.
 fn commons_account(site: Site) -> Result<Commons, String> {
@@ -1605,7 +1599,7 @@ fn commons_account(site: Site) -> Result<Commons, String> {
         .and_then(|text| commons::Keys::parse(&text))
         .ok_or_else(|| {
             tr(
-                "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again",
+                "The key of your Wikimedia account is gone: in the settings, under Accounts, press Edit beside it, then Connect",
             )
         })?;
     let (account, new) = Commons::open(site, &keys).map_err(reason)?;
@@ -1931,20 +1925,13 @@ pub fn spawn_connect_pixelfed(sender: Sender<Message>, address: String, stop: Ar
     });
 }
 
-pub fn spawn_disconnect_pixelfed(sender: Sender<Message>) {
-    thread::spawn(move || {
-        let forgotten = crate::keyring::keep_key(pixelfed::NAME, "");
-        post(&sender, Message::PixelfedDisconnected(forgotten));
-    });
-}
-
 /// The Pixelfed account on the server at `address`, with the key the
 /// keyring holds.
 fn pixelfed_account(address: &str) -> Result<Pixelfed, String> {
     match crate::keyring::key_of(pixelfed::NAME) {
         Ok(Some(key)) => Pixelfed::new(address, &key).map_err(|error| error.to_string()),
         Ok(None) => Err(tr(
-            "The key of your Pixelfed account is gone: disconnect it in the settings, under Sharing, then connect it again",
+            "The key of your Pixelfed account is gone: in the settings, under Accounts, press Edit beside it, then Connect",
         )),
         Err(error) => Err(format!("{}: {error}", tr("The keyring does not answer"))),
     }
@@ -2150,26 +2137,126 @@ pub fn spawn_forget_keys(sender: Sender<Message>) {
     });
 }
 
-/// Keeps the key of Immich in the keyring, or forgets the one kept when
-/// it is empty, and says in the settings how that went.
-pub fn spawn_keep_immich_key(sender: Sender<Message>, key: String) {
+/// Keeps the keys or the password of an account in the keyring, typed or
+/// copied from those of another one.
+pub fn spawn_keep_account_secret(sender: Sender<Message>, account: Account, secret: Secret) {
     thread::spawn(move || {
-        let kept = crate::keyring::keep_key(immich::NAME, &key);
-        if kept.is_ok() {
-            post(&sender, Message::ImmichKeySaved(!key.is_empty()));
-        }
-        let said = match kept {
-            Ok(()) if key.is_empty() => tr("The key is forgotten"),
-            Ok(()) => tr("The key is saved in the keyring of your computer"),
-            Err(error) => format!("{}: {error}", tr("The key could not be saved")),
-        };
-        post(&sender, Message::ImmichSaid(said));
+        let kept = secret_of(secret, account.kind).and_then(|secret| {
+            crate::keyring::keep_key(&account.kept_under, &secret)
+                .map_err(|error| format!("{}: {error}", tr("The keyring does not answer")))
+        });
+        post(
+            &sender,
+            match kept {
+                Ok(()) => Message::AccountSecretSaved(account.id),
+                Err(why) => Message::AccountNotKept(why),
+            },
+        );
     });
 }
 
-/// The names the keyring keeps the secrets of the backup under. Those of
-/// the first storage come from when there was only one.
-const BACKUP_KEYS: &str = "online-backup";
+/// Removes the keys or the password of an account from the keyring, and the
+/// passphrases of the storages reached with it: it is then to leave the list.
+pub fn spawn_forget_account(sender: Sender<Message>, account: Account, storages: Vec<u32>) {
+    thread::spawn(move || {
+        let passphrases = storages.iter().map(|id| kept_under(BACKUP_PASSPHRASE, *id));
+        let mut names = std::iter::once(account.kept_under).chain(passphrases);
+        let forgotten = names.try_for_each(|name| crate::keyring::keep_key(&name, ""));
+        post(
+            &sender,
+            match forgotten {
+                Ok(()) => Message::AccountForgotten(account.id),
+                Err(error) => Message::AccountNotKept(format!(
+                    "{}: {error}",
+                    tr("The keyring does not answer")
+                )),
+            },
+        );
+    });
+}
+
+/// What an account is opened with, typed or kept, or why there is none.
+fn secret_of(secret: Secret, kind: accounts::Kind) -> Result<String, String> {
+    match secret {
+        Secret::Typed(secret) => Ok(secret),
+        Secret::KeptUnder(name) => backup_secret(&name, &secret_lacking(kind)),
+    }
+}
+
+fn secret_lacking(kind: accounts::Kind) -> String {
+    match kind {
+        accounts::Kind::S3 => tr("Its keys are lacking"),
+        accounts::Kind::Sftp | accounts::Kind::Ftps => tr("Its password is lacking"),
+        accounts::Kind::Immich | accounts::Kind::Pixelfed | accounts::Kind::Commons => {
+            tr("Its key is lacking")
+        }
+    }
+}
+
+/// Tries an account as it was typed. Nothing is written there.
+pub fn try_account(typed: &Typed) -> Tested {
+    let account = &typed.account;
+    let secret = match secret_of(typed.secret.clone(), account.kind) {
+        Ok(secret) => secret,
+        Err(why) => return Tested::Fails(why),
+    };
+    let Some(way) = account.kind.way() else {
+        let tried = match account.kind {
+            // Whatever there is: the answer tells that the keys may look.
+            accounts::Kind::S3 => Bucket::new(&container_access(account, &secret))
+                .list("lists/")
+                .map(|_| ())
+                .map_err(|error| trouble(&error)),
+            _ => Immich::new(&account.address, &secret)
+                .check()
+                .map(|_| ())
+                .map_err(|error| error.to_string()),
+        };
+        return tried.map_or_else(Tested::Fails, |()| Tested::Works);
+    };
+    let place = SharedPlace {
+        account: account.clone(),
+        ..SharedPlace::default()
+    };
+    let signed_in = WebSpace::server_only(&web_access(&place, way, secret)).and_then(|server| {
+        if account.server_key.is_none()
+            && let Some(key) = server.server_key()?
+        {
+            return Ok(Some(key));
+        }
+        server.sign_in().map(|()| None)
+    });
+    match signed_in {
+        Ok(None) => Tested::Works,
+        Ok(Some(key)) => Tested::Shows {
+            key,
+            warning: String::new(),
+        },
+        Err(error) => {
+            let warning = shared_places::trouble(&error, account);
+            match error {
+                rangee_core::Error::WebSpace(Refusal::OtherServer(key)) => {
+                    Tested::Shows { key, warning }
+                }
+                _ => Tested::Fails(warning),
+            }
+        }
+    }
+}
+
+/// How to reach a container, with its two keys, a line each.
+fn container_access(account: &Account, keys: &str) -> Access {
+    let (key_id, secret) = keys.split_once('\n').unwrap_or((keys, ""));
+    Access {
+        address: account.address.clone(),
+        bucket: account.bucket.clone(),
+        key_id: key_id.to_string(),
+        secret: secret.to_string(),
+    }
+}
+
+/// The name the keyring keeps the passphrase of the backup under. That of the
+/// first storage comes from when there was only one.
 const BACKUP_PASSPHRASE: &str = "online-backup-passphrase";
 
 fn kept_under(secret: &str, storage: u32) -> String {
@@ -2198,242 +2285,53 @@ fn backup_secret(service: &str, lacking: &str) -> Result<String, String> {
 
 /// How to reach the storage, with the keys the keyring holds.
 fn backup_access(storage: &Storage) -> Result<Access, String> {
-    let lacking = tr("No key of the storage is saved: give both in the settings, under Backup");
-    let kept = backup_secret(&kept_under(BACKUP_KEYS, storage.id), &lacking)?;
-    // Both are in one entry, a line each.
-    let (key_id, secret) = kept.split_once('\n').ok_or(lacking)?;
-    Ok(Access {
-        address: storage.address.clone(),
-        bucket: storage.bucket.clone(),
-        key_id: key_id.to_string(),
-        secret: secret.to_string(),
-    })
-}
-
-/// What the storage answers to the keys, in words.
-fn ask_storage(access: &Access) -> String {
-    try_storage(access).unwrap_or_else(|why| why)
-}
-
-fn try_storage(access: &Access) -> Result<String, String> {
-    let bucket = Bucket::new(access);
-    // Whatever there is: the answer tells that the keys may look.
-    match bucket.list("lists/").and_then(|_| bucket.keeps_versions()) {
-        Ok(Some(false)) => Ok(format!(
-            "{} {}",
-            tr("The storage accepts the keys."),
-            tr(
-                "But it does not keep versions: turn Versioning on for this container, so that a file deleted by mistake can be brought back.",
-            )
-        )),
-        Ok(_) => Ok(tr("The storage accepts the keys.")),
-        Err(error) => Err(trouble(&error)),
-    }
-}
-
-/// Keeps the keys of the storage in the keyring, then asks the storage
-/// whether it takes them.
-pub fn spawn_keep_backup_keys(
-    sender: Sender<Message>,
-    storage: Storage,
-    key_id: String,
-    secret: String,
-) {
-    thread::spawn(move || {
-        let kept = crate::keyring::keep_key(
-            &kept_under(BACKUP_KEYS, storage.id),
-            &format!("{key_id}\n{secret}"),
-        );
-        if let Err(error) = kept {
-            let said = format!("{}: {error}", tr("The keys could not be saved"));
-            return post(&sender, Message::BackupKeysSaid(storage.id, said));
-        }
-        post(&sender, Message::BackupKeysSaved(storage.id, true));
-        let saved = tr("The keys are saved in the keyring of your computer.");
-        let said = if storage.is_named() {
-            let access = Access {
-                address: storage.address,
-                bucket: storage.bucket,
-                key_id,
-                secret,
-            };
-            format!("{saved} {}", ask_storage(&access))
-        } else {
-            saved
-        };
-        post(&sender, Message::BackupKeysSaid(storage.id, said));
-    });
-}
-
-/// Asks the storage whether it takes the keys that are kept.
-pub fn spawn_test_backup(sender: Sender<Message>, storage: Storage) {
-    thread::spawn(move || {
-        let said = match backup_access(&storage) {
-            Ok(access) => ask_storage(&access),
-            Err(why) => why,
-        };
-        post(&sender, Message::BackupKeysSaid(storage.id, said));
-    });
-}
-
-/// The name the keyring keeps the keys, or the password, of a place for
-/// shared albums under.
-fn shared_place_kept_under(id: u32) -> String {
-    format!("shared-place-{id}")
-}
-
-/// Keeps the keys or the password of a place for shared albums, then tries
-/// it if it can be.
-pub fn spawn_keep_shared_secret(sender: Sender<Message>, place: SharedPlace, secret: String) {
-    thread::spawn(move || {
-        match crate::keyring::keep_key(&shared_place_kept_under(place.id), &secret) {
-            Ok(()) => {
-                post(&sender, Message::SharedPlaceSecretSaved(place.id));
-                if place.is_named() {
-                    post(&sender, Message::TestSharedPlace(place.id));
-                }
-            }
-            Err(error) => {
-                let said = format!("{}: {error}", tr("The keyring does not answer"));
-                post(&sender, Message::SharedPlaceSaid(place.id, said));
-            }
-        }
-    });
+    let lacking = tr("No key of the storage is saved: give both in the settings, under Accounts");
+    let keys = backup_secret(&storage.account.kept_under, &lacking)?;
+    Ok(container_access(&storage.account, &keys))
 }
 
 /// How to reach a web space, with the password the keyring holds.
 fn web_access(place: &SharedPlace, way: Way, password: String) -> WebAccess {
     WebAccess {
         way,
-        server: place.server.clone(),
-        user: place.user.clone(),
+        server: place.account.address.clone(),
+        user: place.account.user.clone(),
         password,
         folder: place.folder.clone(),
         site: place.site.clone(),
-        server_key: place.server_key.clone(),
+        server_key: place.account.server_key.clone(),
     }
 }
 
 /// Puts a tiny page in a place for shared albums, looks at it as anyone would
-/// and takes it away. A server that was not accepted yet only shows its key.
-pub fn spawn_test_shared_place(sender: Sender<Message>, place: SharedPlace) {
+/// and takes it away. A container that also holds the backup is to keep its
+/// versions: nothing is then said of them.
+pub fn spawn_test_shared_place(sender: Sender<Message>, place: SharedPlace, for_backup: bool) {
     thread::spawn(move || {
-        let id = place.id;
-        let lacking = match place.way {
-            None => tr("Its keys are lacking"),
-            Some(_) => tr("Its password is lacking"),
-        };
-        let secret = match backup_secret(&shared_place_kept_under(id), &lacking) {
-            Ok(secret) => secret,
-            Err(why) => return post(&sender, Message::SharedPlaceSaid(id, why)),
-        };
-        post(
-            &sender,
-            match try_shared_place(&place, &secret) {
-                Tested::Works(told) | Tested::Fails(told) => Message::SharedPlaceSaid(id, told),
-                Tested::Shows { key, warning } => Message::ServerKeySeen {
-                    id,
-                    server: place.server,
-                    key,
-                    warning,
-                },
-            },
-        );
-    });
-}
-
-/// Tries a place for shared albums, and says how that went.
-fn try_shared_place(place: &SharedPlace, secret: &str) -> Tested {
-    let tried = match place.way {
-        Some(way) => try_web_space(&web_access(place, way, secret.to_string())),
-        None => try_container(place, secret),
-    };
-    let works = tr("It works: albums can be shared from there.");
-    match tried {
-        Ok(Tried::Works(Some(left))) => {
-            Tested::Works(format!("{works} {}.", shared_places::space_said(left)))
-        }
-        Ok(Tried::Works(None)) => Tested::Works(works),
-        Ok(Tried::KeepsVersions) => Tested::Works(format!(
-            "{works} {}",
-            tr(
-                "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH.",
-            )
-        )),
-        Ok(Tried::Shows(key)) => Tested::Shows {
-            key,
-            warning: String::new(),
-        },
-        Err(error) => {
-            let warning = shared_places::trouble(&error, place);
-            match error {
-                rangee_core::Error::WebSpace(Refusal::OtherServer(key)) => {
-                    Tested::Shows { key, warning }
+        let account = &place.account;
+        let tried =
+            backup_secret(&account.kept_under, &secret_lacking(account.kind)).and_then(|secret| {
+                match place.way() {
+                    Some(way) => try_web_space(&web_access(&place, way, secret)),
+                    None => try_container(account, &secret),
                 }
-                _ => Tested::Fails(warning),
+                .map_err(|error| shared_places::trouble(&error, account))
+            });
+        let works = tr("It works: albums can be shared from there.");
+        let said = match tried {
+            Ok(Tried::Works(Some(left))) => {
+                format!("{works} {}.", shared_places::space_said(left))
             }
-        }
-    }
-}
-
-/// Tries a place that is not in the list yet. A backup is begun there, or the
-/// one it holds is opened.
-pub fn try_place(new: &NewPlace) -> Tested {
-    let (storage, key_id, secret, passphrase) = match new {
-        NewPlace::SharedAlbums { place, secret } => return try_shared_place(place, secret),
-        NewPlace::Backup {
-            storage,
-            key_id,
-            secret,
-            passphrase,
-        } => (storage, key_id, secret, passphrase),
-    };
-    let access = Access {
-        address: storage.address.clone(),
-        bucket: storage.bucket.clone(),
-        key_id: key_id.clone(),
-        secret: secret.clone(),
-    };
-    let tried = try_storage(&access).and_then(|accepts| {
-        Backup::open_or_start(&access, passphrase).map_err(|error| trouble(&error))?;
-        Ok(format!(
-            "{accepts} {}",
-            tr("The backup opens with this passphrase. Write it on paper now, if it is not done.")
-        ))
-    });
-    tried.map_or_else(Tested::Fails, Tested::Works)
-}
-
-/// Keeps the secrets of a place just added, `id` being its number in its
-/// list. No passphrase is kept when it was not tried.
-pub fn spawn_keep_new_place(sender: Sender<Message>, id: u32, new: NewPlace) {
-    thread::spawn(move || {
-        let keep = |under: &str, secret: &str| {
-            crate::keyring::keep_key(under, secret)
-                .map_err(|error| format!("{}: {error}", tr("The keyring does not answer")))
+            Ok(Tried::KeepsVersions) if !for_backup => format!(
+                "{works} {}",
+                tr(
+                    "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH.",
+                )
+            ),
+            Ok(Tried::Works(None) | Tried::KeepsVersions) => works,
+            Err(why) => why,
         };
-        let kept = match new {
-            NewPlace::SharedAlbums { secret, .. } => keep(&shared_place_kept_under(id), &secret)
-                .map(|()| post(&sender, Message::SharedPlaceSecretSaved(id))),
-            NewPlace::Backup {
-                key_id,
-                secret,
-                passphrase,
-                ..
-            } => {
-                keep(&kept_under(BACKUP_KEYS, id), &format!("{key_id}\n{secret}")).and_then(|()| {
-                    post(&sender, Message::BackupKeysSaved(id, true));
-                    if !passphrase.is_empty() {
-                        keep(&kept_under(BACKUP_PASSPHRASE, id), &passphrase)?;
-                        post(&sender, Message::BackupPassphraseSaved(id, true));
-                    }
-                    Ok(())
-                })
-            }
-        };
-        if let Err(error) = kept {
-            post(&sender, Message::PlaceNotKept(error));
-        }
+        post(&sender, Message::SharedPlaceSaid(place.id, said));
     });
 }
 
@@ -2442,17 +2340,10 @@ enum Tried {
     /// With the space the server says is left.
     Works(Option<u64>),
     KeepsVersions,
-    /// Its server shows this key, to be accepted first.
-    Shows(String),
 }
 
 fn try_web_space(access: &WebAccess) -> rangee_core::Result<Tried> {
     let space = WebSpace::new(access)?;
-    if access.server_key.is_none()
-        && let Some(key) = space.server_key()?
-    {
-        return Ok(Tried::Shows(key));
-    }
     space.check()?;
     Ok(Tried::Works(space.space_left()?))
 }
@@ -2460,32 +2351,21 @@ fn try_web_space(access: &WebAccess) -> rangee_core::Result<Tried> {
 /// How many bytes are left on the server of a place for shared albums, if it
 /// tells.
 pub fn space_left(place: &SharedPlace) -> Result<Option<u64>, String> {
-    let Some(way) = place.way else {
+    let Some(way) = place.way() else {
         return Ok(None);
     };
     let lacking = tr("Its password is lacking");
-    let password = backup_secret(&shared_place_kept_under(place.id), &lacking)?;
+    let password = backup_secret(&place.account.kept_under, &lacking)?;
     WebSpace::new(&web_access(place, way, password))
         .and_then(|space| space.space_left())
-        .map_err(|error| shared_places::trouble(&error, place))
-}
-
-/// The container of a place for shared albums, with its two keys.
-fn shared_container(place: &SharedPlace, keys: &str) -> Bucket {
-    let (key_id, secret) = keys.split_once('\n').unwrap_or((keys, ""));
-    Bucket::new(&Access {
-        address: place.address.clone(),
-        bucket: place.bucket.clone(),
-        key_id: key_id.to_string(),
-        secret: secret.to_string(),
-    })
+        .map_err(|error| shared_places::trouble(&error, &place.account))
 }
 
 /// A place for shared albums, to be reached with this secret. Nothing is asked
 /// of it.
 pub fn host_of(place: &SharedPlace, secret: String) -> rangee_core::Result<Box<dyn Host>> {
-    Ok(match place.way {
-        None => Box::new(shared_container(place, &secret)),
+    Ok(match place.way() {
+        None => Box::new(Bucket::new(&container_access(&place.account, &secret))),
         Some(way) => Box::new(WebSpace::new(&web_access(place, way, secret))?),
     })
 }
@@ -2502,12 +2382,9 @@ pub fn place_of(album: &SharedAlbum, places: &[SharedPlace]) -> Option<SharedPla
 
 /// Reaches a place for shared albums, with what the keyring holds.
 fn shared_host(place: &SharedPlace) -> Result<Box<dyn Host>, String> {
-    let lacking = match place.way {
-        None => tr("Its keys are lacking"),
-        Some(_) => tr("Its password is lacking"),
-    };
-    let secret = backup_secret(&shared_place_kept_under(place.id), &lacking)?;
-    host_of(place, secret).map_err(|error| shared_places::trouble(&error, place))
+    let lacking = secret_lacking(place.account.kind);
+    let secret = backup_secret(&place.account.kept_under, &lacking)?;
+    host_of(place, secret).map_err(|error| shared_places::trouble(&error, &place.account))
 }
 
 /// Shares an album by a link as a task, or brings it up to date.
@@ -2523,7 +2400,7 @@ pub fn spawn_share_by_link(
         let wanted = to_share.wanted;
         let (root, count) = (wanted.root.as_path(), wanted.photos.len());
         let first = wanted.before.as_ref().is_none_or(|before| !before.complete);
-        let trouble = |error| shared_places::trouble(&error, &place);
+        let trouble = |error| shared_places::trouble(&error, &place.account);
         let ran = shared_host(&place).and_then(|host| {
             let album = match wanted.before {
                 Some(before) => before,
@@ -2631,7 +2508,7 @@ pub fn spawn_stop_sharing(
     thread::spawn(move || {
         let stopped = shared_host(&place).and_then(|host| {
             link::stop(&root, host.as_ref(), &album)
-                .map_err(|error| shared_places::trouble(&error, &place))
+                .map_err(|error| shared_places::trouble(&error, &place.account))
         });
         let (summary, failed) = match stopped {
             Ok(()) => (tr("“{}” is no longer shared"), false),
@@ -2709,7 +2586,7 @@ pub fn spawn_change_shared_album(sender: Sender<Message>, task: u64, edited: Edi
             address,
         } = edited;
         let title = wanted.title.clone();
-        let trouble = |error| shared_places::trouble(&error, &place);
+        let trouble = |error| shared_places::trouble(&error, &place.account);
         let changed = shared_host(&place).and_then(|host| {
             let host = host.as_ref();
             let album = link_change::edit(&root, host, &wanted, &out).map_err(trouble)?;
@@ -2740,27 +2617,13 @@ pub fn spawn_change_shared_album(sender: Sender<Message>, task: u64, edited: Edi
     });
 }
 
-fn try_container(place: &SharedPlace, keys: &str) -> rangee_core::Result<Tried> {
-    let bucket = shared_container(place, keys);
+fn try_container(account: &Account, keys: &str) -> rangee_core::Result<Tried> {
+    let bucket = Bucket::new(&container_access(account, keys));
     link::check(&bucket)?;
     Ok(match bucket.keeps_versions()? {
         Some(true) => Tried::KeepsVersions,
         _ => Tried::Works(None),
     })
-}
-
-/// Removes the keys or the password of a place for shared albums from the
-/// keyring: it is then to leave the list.
-pub fn spawn_forget_shared_place(sender: Sender<Message>, id: u32) {
-    thread::spawn(
-        move || match crate::keyring::keep_key(&shared_place_kept_under(id), "") {
-            Ok(()) => post(&sender, Message::SharedPlaceForgotten(id)),
-            Err(error) => {
-                let said = format!("{}: {error}", tr("The keyring does not answer"));
-                post(&sender, Message::SharedPlaceSaid(id, said));
-            }
-        },
-    );
 }
 
 /// Opens the backup with this passphrase, or begins it, then keeps the
@@ -2786,14 +2649,24 @@ pub fn spawn_keep_passphrase(sender: Sender<Message>, storage: Storage, passphra
             }
             .map_err(|error| trouble(&error))?;
             crate::keyring::keep_key(&kept_under(BACKUP_PASSPHRASE, storage.id), &passphrase)
-                .map_err(|error| format!("{}: {error}", tr("The passphrase could not be saved")))
+                .map_err(|error| format!("{}: {error}", tr("The passphrase could not be saved")))?;
+            // Not every storage tells; the backup is there all the same.
+            Ok(Bucket::new(&access).keeps_versions().ok().flatten())
         });
         let said = match done {
-            Ok(()) => {
+            Ok(versions) => {
                 post(&sender, Message::BackupPassphraseSaved(storage.id, true));
-                let opens = tr(
+                let mut opens = tr(
                     "The backup opens with this passphrase. Write it on paper now, if it is not done.",
                 );
+                if versions == Some(false) {
+                    opens = format!(
+                        "{opens} {}",
+                        tr(
+                            "But it does not keep versions: turn Versioning on for this container, so that a file deleted by mistake can be brought back.",
+                        )
+                    );
+                }
                 if storage.passphrase_saved {
                     format!(
                         "{opens} {}",
@@ -2811,22 +2684,19 @@ pub fn spawn_keep_passphrase(sender: Sender<Message>, storage: Storage, passphra
     });
 }
 
-/// Removes the keys and the passphrase of a storage from the keyring;
-/// `remove` when it is then to leave the list.
+/// Removes the passphrase of a storage from the keyring; `remove` when it is
+/// then to leave the list.
 pub fn spawn_forget_backup(sender: Sender<Message>, storage: u32, remove: bool) {
     thread::spawn(move || {
-        let forget = |secret| crate::keyring::keep_key(&kept_under(secret, storage), "");
-        let forgotten = forget(BACKUP_KEYS).and_then(|()| forget(BACKUP_PASSPHRASE));
-        let said = match forgotten {
+        let said = match crate::keyring::keep_key(&kept_under(BACKUP_PASSPHRASE, storage), "") {
             Ok(()) if remove => return post(&sender, Message::StorageForgotten(storage)),
             Ok(()) => {
-                post(&sender, Message::BackupKeysSaved(storage, false));
                 post(&sender, Message::BackupPassphraseSaved(storage, false));
-                tr("The keys and the passphrase are forgotten. The backup itself is still online.")
+                tr("The passphrase is forgotten. The backup itself is still online.")
             }
             Err(error) => format!("{}: {error}", tr("The keyring does not answer")),
         };
-        post(&sender, Message::BackupKeysSaid(storage, said));
+        post(&sender, Message::BackupPassphraseSaid(storage, said));
     });
 }
 
@@ -3274,27 +3144,20 @@ pub fn spawn_check_storage(
     });
 }
 
-/// Gives a storage the keys and the passphrase of the one it duplicates.
-pub fn spawn_duplicate_secrets(sender: Sender<Message>, from: Storage, to: u32) {
+/// Gives a storage the passphrase of the one it duplicates.
+pub fn spawn_duplicate_passphrase(sender: Sender<Message>, from: u32, to: u32) {
     thread::spawn(move || {
-        let copy = |secret| {
-            let lacking = tr("It is no longer in the keyring of your computer");
-            let kept = backup_secret(&kept_under(secret, from.id), &lacking)?;
-            crate::keyring::keep_key(&kept_under(secret, to), &kept)
+        let kept = passphrase_kept(from).and_then(|kept| {
+            crate::keyring::keep_key(&kept_under(BACKUP_PASSPHRASE, to), &kept)
                 .map_err(|error| error.to_string())
-        };
-        if from.keys_saved {
-            match copy(BACKUP_KEYS) {
-                Ok(()) => post(&sender, Message::BackupKeysSaved(to, true)),
-                Err(why) => post(&sender, Message::BackupKeysSaid(to, why)),
-            }
-        }
-        if from.passphrase_saved {
-            match copy(BACKUP_PASSPHRASE) {
-                Ok(()) => post(&sender, Message::BackupPassphraseSaved(to, true)),
-                Err(why) => post(&sender, Message::BackupPassphraseSaid(to, why)),
-            }
-        }
+        });
+        post(
+            &sender,
+            match kept {
+                Ok(()) => Message::BackupPassphraseSaved(to, true),
+                Err(why) => Message::BackupPassphraseSaid(to, why),
+            },
+        );
     });
 }
 
@@ -3606,7 +3469,7 @@ fn account_with(address: &str, key: Result<Option<String>, String>) -> Result<Im
     match key {
         Ok(Some(key)) => Ok(Immich::new(address, &key)),
         Ok(None) => Err(tr(
-            "No key of Immich is saved: give one in the settings, under Sharing",
+            "No key of Immich is saved: give one in the settings, under Accounts",
         )),
         Err(error) => Err(format!("{}: {error}", tr("The keyring does not answer"))),
     }
@@ -3625,25 +3488,6 @@ pub fn spawn_immich_glance(sender: Sender<Message>, address: String) {
                 .map_err(|error| error.to_string())
         });
         post(&sender, Message::ImmichGlanced(held));
-    });
-}
-
-/// Asks Immich whether it takes the key that is saved, and says so in the
-/// settings.
-pub fn spawn_test_immich(sender: Sender<Message>, address: String) {
-    thread::spawn(move || {
-        let key = crate::keyring::key_of(immich::NAME);
-        if let Ok(key) = &key {
-            post(&sender, Message::ImmichKeySaved(key.is_some()));
-        }
-        let said = match account_with(&address, key) {
-            Ok(account) => match account.check() {
-                Ok(server) => format!("{server}: {}", tr("the key is accepted")),
-                Err(error) => error.to_string(),
-            },
-            Err(reason) => reason,
-        };
-        post(&sender, Message::ImmichSaid(said));
     });
 }
 

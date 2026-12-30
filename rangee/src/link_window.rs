@@ -211,9 +211,9 @@ pub fn ask(
             &left_out.replace("{}", &wanted.videos.to_string()),
         ));
     }
-    let called = shared_places::called(&wanted.place);
+    let called = wanted.place.account.called();
     fields.append(&setting_note(&format!("{} {called}", tr("It goes to:"))));
-    if wanted.place.way.is_some() {
+    if wanted.place.way().is_some() {
         fields.append(&space_note(wanted.place.clone()));
     }
     let weighs = setting_note("");

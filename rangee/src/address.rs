@@ -2,6 +2,7 @@
 
 use adw::prelude::*;
 use gettextrs::gettext as tr;
+use rangee_core::link::is_free_for_albums;
 use rangee_core::link_change::Address;
 
 use crate::settings::SharedPlace;
@@ -78,8 +79,11 @@ impl AddressFields {
         self.guessed.set_visible(!self.letters.is_active());
         let link = self.link();
         self.shown.set_text(link.as_deref().unwrap_or_default());
-        link.is_none()
-            .then(|| tr("Type an address with a letter or a digit."))
+        let chosen = self.chosen().words.to_lowercase();
+        link.is_none().then(|| match is_free_for_albums(&chosen) {
+            true => tr("Type an address with a letter or a digit."),
+            false => tr("The backup uses this name in a container: type another one."),
+        })
     }
 
     pub fn connect_changed(&self, changed: impl Fn() + Clone + 'static) {

@@ -31,6 +31,7 @@ fn at_ovh(class: StorageClass, three_centres: bool) -> f64 {
 /// The price of a GiB for a month that needs not be typed, in euros.
 pub fn known_price(storage: &Storage) -> Option<f64> {
     let region = storage
+        .account
         .address
         .strip_prefix("https://s3.")?
         .strip_suffix(".io.cloud.ovh.net")?;
@@ -94,14 +95,18 @@ pub fn told(euros: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::accounts::Account;
     use rangee_core::backup::Albums;
     use rangee_core::tally::AlbumSum;
 
     fn at(address: &str, class: StorageClass) -> Storage {
         Storage {
             id: 1,
-            address: address.to_string(),
-            bucket: "photos".to_string(),
+            account: Account {
+                address: address.to_string(),
+                bucket: "photos".to_string(),
+                ..Account::default()
+            },
             receives: true,
             class,
             ..Storage::default()

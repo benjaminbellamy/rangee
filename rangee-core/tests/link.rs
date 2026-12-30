@@ -867,6 +867,13 @@ fn an_address_in_use_is_refused_and_one_left_can_be_taken() {
 
     assert!(rename(&kept, &bucket, &album, &to("Lake", false, false)).is_err());
     assert!(rename(&kept, &bucket, &album, &to("!?", false, false)).is_err());
+    // The backup has these folders in a container that serves both.
+    for taken in ["Files", "lists"] {
+        assert!(rename(&kept, &bucket, &album, &to(taken, false, false)).is_err());
+        assert!(SharedAlbum::at(&bucket, taken, taken, false).is_err());
+        assert_eq!(to(taken, false, false).shown(&bucket), None);
+        SharedAlbum::at(&bucket, taken, taken, true).unwrap();
+    }
     assert_eq!(read(&kept).unwrap().len(), 2);
     assert_eq!(server.lock().unwrap().page(&album).1.len(), 2);
 

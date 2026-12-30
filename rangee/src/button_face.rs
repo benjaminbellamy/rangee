@@ -36,7 +36,7 @@ fn face(icon: &str, words: &str) -> gtk::Box {
     side_by_side(&picture, &label)
 }
 
-fn side_by_side(picture: &gtk::Image, label: &gtk::Label) -> gtk::Box {
+pub fn side_by_side(picture: &gtk::Image, label: &gtk::Label) -> gtk::Box {
     let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     line.set_halign(gtk::Align::Center);
     line.append(picture);

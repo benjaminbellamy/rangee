@@ -15,9 +15,10 @@ use rangee_core::scan::{SourceFile, Takes};
 use rangee_core::tally::{Counts, Tally};
 use rangee_core::xmp::SaidLens;
 
+use crate::account_window::{Then, Typed};
+use crate::accounts::Kind;
 use crate::memories::Today;
 use crate::place::{Fold, Place, Section};
-use crate::place_guide::NewPlace;
 use crate::slideshow;
 
 /// What can be asked of all the boxes of a list at once.
@@ -904,8 +905,6 @@ pub enum Message {
     /// The name of the account, whose key is kept: nothing when the user
     /// said no there.
     CommonsConnected(Result<Option<String>, String>),
-    DisconnectCommons,
-    CommonsDisconnected(Result<(), String>),
     /// Whether photos go to Commons, and not to its test site.
     CommonsLive(bool),
     CommonsLicence(rangee_core::commons::Licence),
@@ -975,68 +974,53 @@ pub enum Message {
     /// The address of the server and the name of the account, whose key is
     /// kept: nothing when the user said no there.
     PixelfedConnected(Result<Option<(String, String)>, String>),
-    DisconnectPixelfed,
-    /// The key is forgotten, or why it is not.
-    PixelfedDisconnected(Result<(), String>),
-    /// The list of storages of the settings: one more, the one whose
-    /// fields are shown, if any, the one backups are sent to, and one to take off, which is
-    /// asked first.
-    AddStorage,
-    /// A place online the guide asked about, to be put in its list.
-    PlaceTyped(Box<NewPlace>),
-    /// Why the keyring does not hold the secrets of a place just added.
-    PlaceNotKept(String),
+    /// The user no longer waits for a server where they were to say yes.
+    StopConnecting,
+    /// The window that asks about an account to add, of this kind when it is
+    /// known already, or about one to change.
+    AddAccount {
+        kind: Option<Kind>,
+        then: Then,
+    },
+    EditAccount(u32),
+    /// What was typed there, to be kept.
+    AccountTyped(Box<Typed>),
+    /// The keyring holds its keys or its password.
+    AccountSecretSaved(u32),
+    /// Why it does not.
+    AccountNotKept(String),
+    /// Takes an account off the list, which is asked first.
+    RemoveAccount(u32),
+    /// The keyring holds nothing more of it.
+    AccountForgotten(u32),
+    /// Goes to an account in its list.
+    ShowAccount(u32),
+    /// Tells again what uses each account.
+    ReadAccounts,
+    /// The backups go to this account too from now on.
+    BackUpTo(u32),
+    /// The storages of the settings: one more like this one, whether the
+    /// backups go there, and one to take off, which is asked first.
     DuplicateStorage(u32),
     /// Whether the backups are to go to a storage.
     ReceiveBackups(u32, bool),
     RemoveStorage(u32),
     /// The keyring holds nothing more of this storage.
     StorageForgotten(u32),
-    /// The same for the places albums are shared from: what was typed of one,
-    /// and its keys or its password, on their way to the keyring.
-    AddSharedPlace,
+    /// Where a server holds the shared albums, as typed.
     SharedPlaceTyped(SharedPlace),
-    SharedPlaceSecret {
-        id: u32,
-        secret: String,
-    },
-    SharedPlaceSecretSaved(u32),
     /// Tries whether albums can be shared from it, then says so.
     TestSharedPlace(u32),
     SharedPlaceSaid(u32, String),
-    /// The key this server shows is not known: the user is to accept it.
-    /// With a warning when it takes the place of another.
-    ServerKeySeen {
-        id: u32,
-        server: String,
-        key: String,
-        warning: String,
-    },
-    AcceptServer {
-        id: u32,
-        key: String,
-    },
     RemoveSharedPlace(u32),
-    /// The keyring holds nothing more of it.
+    /// The user agreed to it.
     SharedPlaceForgotten(u32),
-    /// Which place of the list shared albums go to from now on.
-    SharedAlbumsGoTo(usize),
-    /// Where the encrypted backup goes, as typed in the settings.
-    BackupPlaceChanged {
-        address: String,
-        bucket: String,
-    },
-    /// The keys of the storage typed in the settings are to be kept.
-    BackupKeysTyped {
-        key_id: String,
-        secret: String,
-    },
+    /// The account shared albums go to from now on.
+    SharedAlbumsGoTo(u32),
     /// The passphrase typed in the settings is to open the backup, or begin
     /// it.
     BackupPassphraseTyped(String),
-    /// Whether the keyring holds the keys, or the passphrase, as just learnt
-    /// from it.
-    BackupKeysSaved(u32, bool),
+    /// Whether the keyring holds the passphrase, as just learnt from it.
     BackupPassphraseSaved(u32, bool),
     /// Looks at which photos a storage holds, and up to `again` times more
     /// later until it holds them all.
@@ -1049,12 +1033,9 @@ pub enum Message {
         held: Checked,
         again: u8,
     },
-    /// Asks the storage whether it takes the keys that are kept.
-    TestBackup,
-    /// What to say in the settings of the keys, or of the passphrase.
-    BackupKeysSaid(u32, String),
+    /// What to say in the settings of the passphrase.
     BackupPassphraseSaid(u32, String),
-    /// Removes the keys and the passphrase from the keyring, once asked.
+    /// Removes the passphrase from the keyring, once asked.
     ForgetBackup,
     /// How the storage the settings show keeps the photos.
     StorageClassChosen(StorageClass),
@@ -1184,17 +1165,6 @@ pub enum Message {
         /// All of it, or some files, could not be sent.
         failed: bool,
     },
-    /// Where Immich answers, as typed in the settings.
-    ImmichAddressChanged(String),
-    /// The key of Immich typed in the settings is to be saved; an empty
-    /// one forgets the key that is saved.
-    ImmichKeyTyped(String),
-    /// Whether the keyring holds a key of Immich, as just learnt from it.
-    ImmichKeySaved(bool),
-    /// Asks Immich whether it takes the key that is saved.
-    TestImmich,
-    /// What to say in the settings of the key of Immich.
-    ImmichSaid(String),
     /// The albums Immich holds, or why it did not tell.
     ImmichAlbums(Result<Vec<rangee_core::immich::HeldAlbum>, String>),
     /// What Immich holds, for the home page, or why it did not tell.

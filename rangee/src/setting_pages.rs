@@ -5,6 +5,7 @@ use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::prelude::*;
 
+use crate::accounts::Kind;
 use crate::button_face::dress_in_full;
 use crate::message::{Message, post};
 use crate::online_backup::button;
@@ -12,6 +13,7 @@ use crate::settings::Settings;
 use crate::shared_places;
 
 /// The tabs, each also the name of its first page.
+pub const ACCOUNTS: &str = "accounts";
 pub const SHARING: &str = "sharing";
 pub const BACKUP: &str = "backup";
 /// The pages of a tab begin with its name.
@@ -88,30 +90,28 @@ fn by_a_link(settings: &Settings) -> Stands {
     let Some(place) = settings.shared_albums_go_to() else {
         return Stands::not_set_up();
     };
-    match shared_places::lacks(&place, settings.is_backup(&place)) {
+    match shared_places::lacks(&place) {
         Some(lacking) => Stands {
             ready: false,
-            said: format!("{}: {lacking}", shared_places::called(&place)),
+            said: format!("{}: {lacking}", place.account.called()),
         },
         None => Stands {
             ready: true,
-            said: tr("Ready. New shared albums go to {}")
-                .replace("{}", &shared_places::called(&place)),
+            said: tr("Ready. New shared albums go to {}").replace("{}", &place.account.called()),
         },
     }
 }
 
 fn immich(settings: &Settings) -> Stands {
-    let address = settings.immich_address();
-    match (address.is_empty(), settings.immich_key_saved()) {
-        (true, _) => Stands::not_set_up(),
-        (false, false) => Stands {
-            ready: false,
-            said: tr("Its key is lacking"),
-        },
-        (false, true) => Stands {
+    let accounts = settings.accounts();
+    let Some(account) = accounts.iter().find(|one| one.kind == Kind::Immich) else {
+        return Stands::not_set_up();
+    };
+    match account.lacks() {
+        Some(said) => Stands { ready: false, said },
+        None => Stands {
             ready: true,
-            said: format!("{} {address}", tr("Ready:")),
+            said: format!("{} {}", tr("Ready:"), account.called()),
         },
     }
 }
@@ -220,6 +220,7 @@ impl Ways {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::accounts::Account;
     use crate::settings::tests::settings_with;
 
     #[test]
@@ -241,15 +242,27 @@ mod tests {
             assert!(!stands.ready);
             assert_eq!(stands.said, "Not set up");
         }
-        settings
-            .set_immich_address("https://photos.example")
-            .unwrap();
+        let mut account = Account {
+            kind: Kind::Immich,
+            address: "https://photos.example".to_string(),
+            ..Account::default()
+        };
+        account = settings.keep_account(&account).unwrap();
         assert_eq!(immich(&settings).said, "Its key is lacking");
-        settings.set_immich_key_saved(true).unwrap();
+        account.secret_saved = true;
+        settings.keep_account(&account).unwrap();
         assert!(immich(&settings).ready);
-        settings.add_shared_place().unwrap();
+        let server = Account {
+            kind: Kind::Ftps,
+            address: "ftp.example.org".to_string(),
+            user: "ada".to_string(),
+            secret_saved: true,
+            ..Account::default()
+        };
+        let server = settings.keep_account(&server).unwrap();
+        settings.share_from(&server).unwrap();
         let link = by_a_link(&settings);
-        assert!(!link.ready && link.said.contains("lacking"));
+        assert!(!link.ready && link.said.contains("website"));
         settings.set_commons_account("Someone").unwrap();
         settings.set_commons_live(false).unwrap();
         assert!(commons(&settings).said.contains("test site"));

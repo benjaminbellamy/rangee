@@ -385,6 +385,11 @@ impl WebSpace {
         WebSpace::trusting(access, usual_roots())
     }
 
+    /// The server alone, to sign in there: nothing of a website is needed.
+    pub fn server_only(access: &WebAccess) -> Result<WebSpace> {
+        WebSpace::shown_by(String::new(), access, usual_roots())
+    }
+
     fn trusting(access: &WebAccess, roots: RootCertStore) -> Result<WebSpace> {
         let site = access.site.trim().trim_end_matches('/');
         let site = match site.split_once("://") {
@@ -393,6 +398,10 @@ impl WebSpace {
             Some(_) => return Err(Error::WebSpace(Refusal::NoSite(site.to_string()))),
             None => format!("https://{site}"),
         };
+        WebSpace::shown_by(site, access, roots)
+    }
+
+    fn shown_by(site: String, access: &WebAccess, roots: RootCertStore) -> Result<WebSpace> {
         let server = access.server.trim();
         let server = server
             .split_once("://")
@@ -622,6 +631,14 @@ impl WebSpace {
             None => Ok(self.on_line(|line| line.space_left(""))?.flatten()),
             left => Ok(left),
         }
+    }
+
+    /// Whether the server takes the user and the password. Nothing is written
+    /// there.
+    pub fn sign_in(&self) -> Result<()> {
+        let line = self.connect()?;
+        self.line.replace(Some(line));
+        Ok(())
     }
 
     /// Puts a small page there, looks at it through the website, and takes it

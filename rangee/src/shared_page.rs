@@ -8,7 +8,6 @@ use rangee_core::link::{OnPage, SharedAlbum};
 
 use crate::message::Message;
 use crate::settings::SharedPlace;
-use crate::shared_places;
 use crate::window::{labelled_button, left_label};
 
 const MARGIN: i32 = 24;
@@ -87,7 +86,7 @@ impl SharedPage {
             page.append(&dim(&tr("This place is no longer in the settings.")));
             return;
         };
-        page.append(&left_label(&shared_places::called(place), Some("title-1")));
+        page.append(&left_label(&place.account.called(), Some("title-1")));
         page.append(&dim(&tr(
             "The albums you share from here by a link, whatever drive holds their photos.",
         )));

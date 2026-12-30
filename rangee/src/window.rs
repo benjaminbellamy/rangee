@@ -51,6 +51,8 @@ use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
+use crate::account_window::{self, AccountWindow, Secret, Then, Typed};
+use crate::accounts::{self, Account, Kind as AccountKind};
 use crate::album_order::{self, AlbumOrder, By};
 use crate::album_places::{self, Reach};
 use crate::albums_away;
@@ -94,7 +96,6 @@ use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
 use crate::pixelfed;
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
-use crate::place_guide::{self, NewPlace, Places, Purpose};
 use crate::proposals::Desk;
 use crate::rating::{self, Giver};
 use crate::read_ahead::ReadAhead;
@@ -3511,14 +3512,16 @@ pub struct Ui {
     described_by: RefCell<HashMap<(String, String), String>>,
     /// Where the photos of the drive were published, under the same keys.
     published: RefCell<HashMap<(String, String), Vec<Published>>>,
-    /// The Pixelfed account in the settings, what stops waiting for the
-    /// user to say yes on its server, and the window that asks what to post.
-    pixelfed: pixelfed::Account,
-    commons: commons::Account,
+    /// The accounts in the settings, the lines that name the one of each
+    /// service, and the window that adds or changes one.
+    accounts: accounts::List,
+    services: [(AccountKind, accounts::Shown); 3],
+    account_window: RefCell<std::rc::Weak<AccountWindow>>,
     /// The window that asks what the page of a photo on Commons is to say,
     /// and what was typed in it for each photo not shared yet.
     commons_window: RefCell<Option<Rc<commons::PageWindow>>>,
     commons_drafts: RefCell<HashMap<(String, String), rangee_core::commons::Page>>,
+    /// Stops waiting for the user to say yes in the browser.
     connecting: RefCell<Arc<AtomicBool>>,
     settings_tabs: gtk::Stack,
     /// The pages of the tabs that have some.
@@ -3554,10 +3557,6 @@ pub struct Ui {
     to_post: RefCell<Option<ToPost>>,
     /// Stops the model that writes the texts of that window.
     writing: RefCell<Arc<AtomicBool>>,
-    /// What the settings say of the key of Immich.
-    immich_note: gtk::Label,
-    /// Where a key of Immich is typed in the settings.
-    immich_key: gtk::PasswordEntry,
     backup: online_backup::Setup,
     /// The backup that runs, and what is left to send.
     underway: Rc<Underway>,
@@ -3601,7 +3600,6 @@ pub struct Ui {
     hidden_memories: gtk::ListBox,
     no_hidden_memory: gtk::Label,
     keyword_cloud: KeywordCloud,
-    forget_immich_key: gtk::Button,
     faces_page: crate::faces_page::FacesPage,
     people_page: crate::faces_page::PeoplePage,
     /// Which showing of the page of faces its pictures are read for.
@@ -3901,11 +3899,6 @@ fn progress_ring(done: &Rc<Cell<Option<f64>>>, around: &impl IsA<gtk::Widget>) -
 
 /// Shows in the settings whether a key of Immich is saved: dots in the
 /// empty field, and the button that forgets it.
-fn show_immich_key(field: &gtk::PasswordEntry, forget: &gtk::Button, saved: bool) {
-    field.set_placeholder_text(saved.then_some("••••••••"));
-    forget.set_visible(saved);
-}
-
 /// The day of a line of the Import page, or its first and last days when it
 /// runs past midnight.
 fn days_said(group: &ShootingGroup) -> String {
@@ -9812,6 +9805,23 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     // What is grey while the AI it needs is turned off.
     let mut needs_ai: Vec<NeedsAi> = Vec::new();
+    let table = tab(setting_pages::ACCOUNTS, tr("Accounts"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "An account is a place online that rangée can reach. What goes there is chosen under Sharing and under Backup.",
+        )),
+    );
+    let accounts = accounts::List::new(&sender, &settings);
+    setting_span(&table, &accounts.root);
+    setting_span(&table, &accounts::add_button(&sender, None, Then::Nothing));
+    let services = [
+        AccountKind::Immich,
+        AccountKind::Pixelfed,
+        AccountKind::Commons,
+    ]
+    .map(|kind| (kind, accounts::Shown::new(&sender, Some(kind))));
+    let [(_, immich), (_, pixelfed), (_, commons)] = &services;
     let (table, sharing_pages) = tab_of_pages(setting_pages::SHARING, tr("Sharing"));
     let back_to_sharing = || (tr("Sharing"), setting_pages::SHARING);
     table.heading(&tr("Ways to share"));
@@ -9849,60 +9859,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &title,
         back_to_sharing(),
     );
-    let immich_address = gtk::Entry::new();
-    immich_address.set_text(&settings.immich_address());
-    immich_address.set_tooltip_text(Some(&tr("The address of your Immich server")));
-    immich_address.set_width_chars(44);
-    immich_address.set_placeholder_text(Some("https://"));
-    let changed = sender.clone();
-    immich_address.connect_changed(move |entry| {
-        post(
-            &changed,
-            Message::ImmichAddressChanged(entry.text().trim().to_string()),
-        );
-    });
-    setting_line(
-        &table,
-        &left_label(&tr("Address of Immich"), None),
-        &immich_address,
-    );
-    // Never filled with the key that is saved: it only takes a new one,
-    // and shows dots when one is saved.
-    let immich_key = gtk::PasswordEntry::new();
-    immich_key.set_width_chars(30);
-    immich_key.set_tooltip_text(Some(&tr(
-        "An API key made in your Immich account; it is kept in the keyring of the system, not on the drive",
-    )));
-    let save_key = gtk::Button::with_label(&tr("Save"));
-    save_key.set_sensitive(false);
-    save_key.set_tooltip_text(Some(&tr("Keep the key typed in the keyring of the system")));
-    let save = save_key.clone();
-    immich_key.connect_changed(move |entry| save.set_sensitive(!entry.text().trim().is_empty()));
-    let (typed, saved) = (immich_key.clone(), sender.clone());
-    save_key.connect_clicked(move |_| {
-        post(
-            &saved,
-            Message::ImmichKeyTyped(typed.text().trim().to_string()),
-        );
-        typed.set_text("");
-    });
-    let test_key = text_button(&sender, tr("Test"), || Message::TestImmich);
-    test_key.set_tooltip_text(Some(&tr(
-        "Ask the server whether the address and the key work",
-    )));
-    let forget_immich_key = text_button(&sender, tr("Forget"), || {
-        Message::ImmichKeyTyped(String::new())
-    });
-    show_immich_key(&immich_key, &forget_immich_key, settings.immich_key_saved());
-    forget_immich_key.set_tooltip_text(Some(&tr(
-        "Remove the saved key from the keyring of the system",
-    )));
-    let key_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    key_line.append(&immich_key);
-    key_line.append(&save_key);
-    key_line.append(&test_key);
-    key_line.append(&forget_immich_key);
-    setting_line(&table, &left_label(&tr("Key of Immich"), None), &key_line);
+    setting_line(&table, &left_label(&tr("Account"), None), &immich.root);
     let raw_to_immich = gtk::Switch::new();
     raw_to_immich.set_tooltip_text(Some(&tr(
         "Whether this box starts ticked when you share on Immich",
@@ -9923,13 +9880,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &raw_to_immich,
     );
     setting_licence(&table, &sender, &settings, rangee_core::immich::NAME);
-    let immich_note = setting_note("");
-    immich_note.set_visible(false);
-    setting_span(&table, &immich_note);
     setting_span(
         &table,
         &setting_note(&tr(
-            "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of your computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
+            "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again.",
         )),
     );
     let title = setting_pages::title(&tr("Wikimedia Commons"));
@@ -9939,17 +9893,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &title,
         back_to_sharing(),
     );
-    let commons = commons::Account::new(&sender);
-    commons.show(&settings.commons_account());
-    setting_line(
-        &table,
-        &left_label(&tr("Your Wikimedia account"), None),
-        &commons.root,
-    );
+    setting_line(&table, &left_label(&tr("Account"), None), &commons.root);
     setting_span(
         &table,
         &setting_note(&tr(
-            "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of your computer, never on the drive of the photos.",
+            "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo.",
         )),
     );
     setting_line(
@@ -10057,18 +10005,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &title,
         back_to_sharing(),
     );
-    let pixelfed = pixelfed::Account::new(&sender);
-    let (address, name) = settings.pixelfed_account();
-    pixelfed.show(&address, &name);
-    setting_line(
-        &table,
-        &left_label(&tr("Address of your Pixelfed server"), None),
-        &pixelfed.root,
-    );
+    setting_line(&table, &left_label(&tr("Account"), None), &pixelfed.root);
     setting_span(
         &table,
         &setting_note(&tr(
-            "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of your computer, never on the drive of the photos.",
+            "Select a few photos, then Share, On Pixelfed: they go in one post, with a text.",
         )),
     );
     let languages = text_language_names();
@@ -10115,18 +10056,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it.",
         )),
     );
-    table.heading(&tr("Your places for shared albums"));
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "Use an S3 container kept only for this, or the web hosting you already have. Most hosting companies give SFTP, or FTP with encryption: links then begin with the address of your own website. FTP without encryption would show your password to others: rangée does not use it.",
-        )),
-    );
-    setting_span(&table, &shared.list);
-    setting_span(&table, &shared.add);
-    let where_to = left_label(&tr("Place that new shared albums go to"), None);
+    let where_to = left_label(&tr("Account that new shared albums go to"), None);
     setting_line(&table, &where_to, &shared.choice);
-    // Nothing to choose from without a place.
+    // Nothing to choose from without an account.
     if let Some(card) = where_to.ancestor(gtk::ListBox::static_type()) {
         shared
             .choice
@@ -10134,6 +10066,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             .sync_create()
             .build();
     }
+    setting_span(&table, &shared.add);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "S3, SFTP and FTPS accounts can hold shared albums. With SFTP or FTPS, the links begin with the address of your own website.",
+        )),
+    );
+    setting_span(&table, &shared.list);
     table.heading(&tr("On the shared photos"));
     setting_licence(&table, &sender, &settings, rangee_core::link::NAME);
     let shared_list = gtk::ListBox::new();
@@ -10159,45 +10099,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         back_to_link,
     );
     setting_span(&table, &shared.stands);
-    setting_line(&table, &left_label(&tr("Kind"), None), &shared.way);
+    setting_line(
+        &table,
+        &left_label(&tr("Account"), None),
+        &shared.account.root,
+    );
+    setting_span(&table, &shared.told_of_s3);
     let details = SettingRows::new();
-    setting_line(
-        &details,
-        &left_label(&tr("Endpoint"), None),
-        &shared.address,
-    );
-    setting_line(
-        &details,
-        &left_label(&tr("Name of the container"), None),
-        &shared.bucket,
-    );
-    setting_line(
-        &details,
-        &left_label(
-            &tr("The two keys. They are kept in the keyring of your computer, never on the drive"),
-            None,
-        ),
-        &shared.keys,
-    );
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private.",
-        )),
-    );
-    shared.fields_of_s3.append(&details.column);
-    setting_span(&table, &shared.fields_of_s3);
-    let details = SettingRows::new();
-    setting_line(&details, &left_label(&tr("Server"), None), &shared.server);
-    setting_line(&details, &left_label(&tr("User"), None), &shared.user);
-    setting_line(
-        &details,
-        &left_label(
-            &tr("The password. It is kept in the keyring of your computer, never on the drive"),
-            None,
-        ),
-        &shared.password,
-    );
     setting_line(
         &details,
         &left_label(&tr("Folder on the server"), None),
@@ -10211,7 +10119,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &details,
         &setting_note(&tr(
-            "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”.",
+            "Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”.",
         )),
     );
     shared.fields_of_web.append(&details.column);
@@ -10225,7 +10133,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &shared.test,
     );
     setting_span(&table, &shared.said);
-    setting_span(&table, &shared.key);
+    setting_line(
+        &table,
+        &left_label(
+            &tr("The albums shared there stay online, and the account stays in your list"),
+            None,
+        ),
+        &shared.stop,
+    );
 
     let (table, backup_pages) = tab_of_pages(setting_pages::BACKUP, tr("Backup"));
     let back_to_backup = || (tr("Backup"), setting_pages::BACKUP);
@@ -10274,7 +10189,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums.",
+            "The backups go to every account that is ticked here. Each has its own passphrase and its own albums.",
         )),
     );
     setting_span(&table, &backup.list);
@@ -10333,22 +10248,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         back_to_backup(),
     );
     setting_span(&table, &backup.stands);
-    table.heading(&tr("The storage"));
-    setting_line(&table, &left_label(&tr("Endpoint"), None), &backup.address);
     setting_line(
         &table,
-        &left_label(&tr("Name of the container"), None),
-        &backup.bucket,
+        &left_label(&tr("Account"), None),
+        &backup.account.root,
     );
-    setting_line(
-        &table,
-        &left_label(
-            &tr("The two keys. They are kept in the keyring of your computer, never on the drive"),
-            None,
-        ),
-        &backup.keys,
-    );
-    setting_span(&table, &backup.said_of_keys);
     table.heading(&tr("The passphrase"));
     setting_line(
         &table,
@@ -11507,8 +11411,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         lens_check,
         described_by: RefCell::default(),
         published: RefCell::default(),
-        pixelfed,
-        commons,
+        accounts,
+        services,
+        account_window: RefCell::default(),
         commons_window: RefCell::new(None),
         commons_drafts: RefCell::new(HashMap::new()),
         connecting: RefCell::default(),
@@ -11533,8 +11438,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         shared_list,
         post_window: RefCell::default(),
         to_post: RefCell::default(),
-        immich_note,
-        immich_key,
         backup,
         backups_to_do: RefCell::default(),
         backups_waiting: RefCell::default(),
@@ -11547,7 +11450,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         no_hidden_memory,
         keyword_cloud,
         underway,
-        forget_immich_key,
         faces_page,
         people_page,
         faces_round: Cell::new(0),
@@ -13731,23 +13633,24 @@ impl Ui {
             }
             Message::CommonsAsks(Ok(page)) => {
                 self.handle(Message::OpenLink(page));
-                self.commons.say(&tr(
+                self.say_of_account(&tr(
                     "Say yes in your browser: rangée is then connected by itself.",
                 ));
             }
             Message::CommonsConnected(Ok(Some(name))) => {
-                self.keep_commons_account(&name);
+                self.connected(
+                    self.settings.set_commons_account(&name),
+                    AccountKind::Commons,
+                );
                 // The browser is over it since the page was opened.
                 self.window.present();
             }
-            Message::CommonsConnected(Ok(None)) => self
-                .commons
-                .say(&tr("Not connected: Wikimedia was told no.")),
-            Message::CommonsAsks(Err(error))
-            | Message::CommonsConnected(Err(error))
-            | Message::CommonsDisconnected(Err(error)) => self.commons.say(&error),
-            Message::DisconnectCommons => tasks::spawn_disconnect_commons(self.sender.clone()),
-            Message::CommonsDisconnected(Ok(())) => self.keep_commons_account(""),
+            Message::CommonsConnected(Ok(None)) => {
+                self.say_of_account(&tr("Not connected: Wikimedia was told no."));
+            }
+            Message::CommonsAsks(Err(error)) | Message::CommonsConnected(Err(error)) => {
+                self.say_of_account(&error);
+            }
             Message::CommonsLive(live) => {
                 if let Err(error) = self.settings.set_commons_live(live) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -13782,7 +13685,7 @@ impl Ui {
                 }
             }
             Message::ConnectPixelfed(address) => {
-                self.pixelfed.say(&tr("Asking the server…"));
+                self.say_of_account(&tr("Asking the server…"));
                 let stop = Arc::new(AtomicBool::new(false));
                 self.connecting
                     .replace(stop.clone())
@@ -13791,58 +13694,73 @@ impl Ui {
             }
             Message::PixelfedAsks(Ok(page)) => {
                 self.handle(Message::OpenLink(page));
-                self.pixelfed.say(&tr(
+                self.say_of_account(&tr(
                     "Say yes in your browser: rangée is then connected by itself.",
                 ));
             }
             Message::PixelfedConnected(Ok(Some((address, name)))) => {
-                self.keep_pixelfed_account(&address, &name);
+                let kept = self.settings.set_pixelfed_account(&address, &name);
+                self.connected(kept, AccountKind::Pixelfed);
                 // The browser is over it since the page was opened.
                 self.window.present();
             }
             Message::PixelfedConnected(Ok(None)) => {
-                self.pixelfed
-                    .say(&tr("Not connected: the server was told no."));
+                self.say_of_account(&tr("Not connected: the server was told no."));
             }
-            Message::PixelfedAsks(Err(error))
-            | Message::PixelfedConnected(Err(error))
-            | Message::PixelfedDisconnected(Err(error)) => self.pixelfed.say(&error),
-            Message::DisconnectPixelfed => {
-                tasks::spawn_disconnect_pixelfed(self.sender.clone());
+            Message::PixelfedAsks(Err(error)) | Message::PixelfedConnected(Err(error)) => {
+                self.say_of_account(&error);
             }
-            Message::PixelfedDisconnected(Ok(())) => {
-                let (address, _) = self.settings.pixelfed_account();
-                self.keep_pixelfed_account(&address, "");
+            Message::StopConnecting => {
+                self.connecting.borrow().store(true, Ordering::Relaxed);
             }
-            Message::AddStorage => self.open_guide(Purpose::Backup),
-            Message::AddSharedPlace => self.open_guide(Purpose::SharedAlbums),
-            Message::PlaceTyped(new) => self.add_place(*new),
-            Message::PlaceNotKept(why) => self.say(&why),
-            Message::SharedPlaceTyped(place) => {
-                self.backup.shared.say("");
-                self.shared_places_kept(self.settings.retype_shared_place(place));
+            Message::AddAccount { kind, then } => {
+                self.open_account_window(Account::default(), kind, then);
             }
-            Message::SharedPlaceSecret { id, secret } => {
-                if let Some(place) = self.settings.shared_place(id) {
-                    tasks::spawn_keep_shared_secret(self.sender.clone(), place, secret);
+            Message::EditAccount(id) => {
+                if let Some(account) = self.settings.account(id) {
+                    let kind = Some(account.kind);
+                    self.open_account_window(account, kind, Then::Nothing);
                 }
             }
-            Message::SharedPlaceSecretSaved(id) => {
-                if let Some(mut place) = self.settings.shared_place(id) {
-                    place.secret_saved = true;
-                    self.shared_places_kept(self.settings.keep_shared_place(&place));
-                    let saved = match place.way {
-                        None => tr("The keys are saved in the keyring of your computer."),
-                        Some(_) => tr("The password is saved in the keyring of your computer."),
-                    };
-                    self.handle(Message::SharedPlaceSaid(id, saved));
+            Message::AccountTyped(typed) => self.keep_account(*typed),
+            Message::AccountSecretSaved(id) => {
+                if let Some(account) = self.settings.account(id) {
+                    let kept = self.settings.keep_account(&Account {
+                        secret_saved: true,
+                        ..account
+                    });
+                    self.accounts_kept(kept.map(|_| ()));
+                }
+            }
+            Message::AccountNotKept(why) => self.say(&why),
+            Message::RemoveAccount(id) => self.ask_to_remove_account(id),
+            Message::AccountForgotten(id) => self.remove_account(id),
+            Message::ShowAccount(id) => {
+                self.handle(Message::ShowSettings(setting_pages::ACCOUNTS));
+                self.accounts.point_at(id, &self.settings);
+            }
+            Message::ReadAccounts => self.accounts.show(&self.settings),
+            Message::BackUpTo(id) => {
+                let Some(account) = self.settings.account(id) else {
+                    return;
+                };
+                let added = self.settings.add_storage(&account);
+                self.storage_added(added.map(Some));
+            }
+            Message::SharedPlaceTyped(typed) => {
+                self.backup.shared.say("");
+                if let Some(place) = self.settings.shared_place(typed.id) {
+                    self.shared_places_kept(self.settings.keep_shared_place(&SharedPlace {
+                        account: place.account,
+                        ..typed
+                    }));
                 }
             }
             Message::TestSharedPlace(id) => {
-                let place = self.settings.shared_place(id);
-                if let Some(place) = place.filter(|place| !self.settings.is_backup(place)) {
+                if let Some(place) = self.settings.shared_place(id) {
                     self.handle(Message::SharedPlaceSaid(id, tr("Trying this place…")));
-                    tasks::spawn_test_shared_place(self.sender.clone(), place);
+                    let for_backup = !self.settings.uses_of(place.account.id).0.is_empty();
+                    tasks::spawn_test_shared_place(self.sender.clone(), place, for_backup);
                 }
             }
             Message::SharedPlaceSaid(id, said) => {
@@ -13851,46 +13769,42 @@ impl Ui {
                     self.backup.shared.say(&said);
                 }
             }
-            Message::ServerKeySeen {
-                id,
-                server,
-                key,
-                warning,
-            } => {
-                let still = self.settings.shared_place(id);
-                if self.backup.shared.edited() == Some(id)
-                    && still.is_some_and(|place| place.server == server)
-                {
-                    self.backup.shared.show_key(&key, &warning);
-                }
-            }
-            Message::AcceptServer { id, key } => {
-                if let Some(mut place) = self.settings.shared_place(id) {
-                    place.server_key = Some(key);
-                    self.shared_places_kept(self.settings.keep_shared_place(&place));
-                    self.handle(Message::TestSharedPlace(id));
-                }
-            }
             Message::RemoveSharedPlace(id) => self.ask_to_forget_shared_place(id),
             Message::SharedPlaceForgotten(id) => {
                 self.shared_places_kept(self.settings.remove_shared_place(id));
+                self.handle(Message::ShowSettings(setting_pages::LINK));
             }
-            Message::SharedAlbumsGoTo(at) => {
-                if let Some(place) = self.settings.shared_places().get(at) {
-                    self.shared_places_kept(self.settings.set_shared_albums_go_to(place.id));
-                }
-            }
-            Message::DuplicateStorage(id) => match self.settings.duplicate_storage(id) {
-                Ok(new) => {
-                    if let (Some(from), Some(new)) = (self.settings.storage(id), new) {
-                        self.handle(Message::ShowStorage(new));
-                        tasks::spawn_duplicate_secrets(self.sender.clone(), from, new);
+            Message::SharedAlbumsGoTo(account) => {
+                let Some(account) = self.settings.account(account) else {
+                    return;
+                };
+                match self.settings.share_from(&account) {
+                    Ok(id) => {
+                        self.shared_places_kept(self.settings.set_shared_albums_go_to(id));
+                        // A server is still to say where the albums go.
+                        let place = self.settings.shared_place(id);
+                        match place.is_some_and(|place| !place.is_named()) {
+                            true => self.handle(Message::ShowSharedPlace(id)),
+                            false => self.handle(Message::ShowSettings(setting_pages::LINK)),
+                        }
+                    }
+                    Err(error) => {
+                        self.say(&format!("{}: {error}", tr("Could not save the settings")));
                     }
                 }
-                Err(error) => {
-                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+            }
+            Message::DuplicateStorage(id) => {
+                if let Some(storage) = self.settings.storage(id) {
+                    // Its keys may open the other one too.
+                    let like_it = Account {
+                        kind: AccountKind::S3,
+                        secret_saved: storage.account.secret_saved,
+                        kept_under: storage.account.kept_under,
+                        ..Account::default()
+                    };
+                    self.open_account_window(like_it, Some(AccountKind::S3), Then::Duplicate(id));
                 }
-            },
+            }
             Message::ReceiveBackups(id, receives) => {
                 if let Some(storage) = self.settings.storage(id) {
                     self.storage_changed(Storage {
@@ -13913,19 +13827,6 @@ impl Ui {
                     if !still {
                         self.forget_covers(&name);
                     }
-                    self.count_again();
-                }
-            }
-            Message::BackupPlaceChanged { address, bucket } => {
-                let edited = self.edited_storage();
-                if let Some(before) = edited {
-                    self.backup.say_of_keys("");
-                    self.backup_kept(self.settings.keep_storage(&Storage {
-                        address,
-                        bucket,
-                        lacking: None,
-                        ..before
-                    }));
                     self.count_again();
                 }
             }
@@ -13968,30 +13869,10 @@ impl Ui {
                 }
                 self.count_again();
             }
-            Message::BackupKeysTyped { key_id, secret } => {
-                if let Some(storage) = self.edited_storage() {
-                    self.backup.say_of_keys(&tr("Asking the storage…"));
-                    tasks::spawn_keep_backup_keys(self.sender.clone(), storage, key_id, secret);
-                }
-            }
-            Message::TestBackup => {
-                if let Some(storage) = self.storage_with_place() {
-                    self.backup.say_of_keys(&tr("Asking the storage…"));
-                    tasks::spawn_test_backup(self.sender.clone(), storage);
-                }
-            }
             Message::BackupPassphraseTyped(passphrase) => {
                 if let Some(storage) = self.storage_with_place() {
                     self.backup.say_of_passphrase(&tr("Asking the storage…"));
                     tasks::spawn_keep_passphrase(self.sender.clone(), storage, passphrase);
-                }
-            }
-            Message::BackupKeysSaved(id, saved) => {
-                if let Some(storage) = self.settings.storage(id) {
-                    self.backup_kept(self.settings.keep_storage(&Storage {
-                        keys_saved: saved,
-                        ..storage
-                    }));
                 }
             }
             Message::BackupPassphraseSaved(id, saved) => {
@@ -14000,12 +13881,6 @@ impl Ui {
                         passphrase_saved: saved,
                         ..storage
                     }));
-                }
-            }
-            Message::BackupKeysSaid(id, said) => {
-                // Another one may be shown by the time the answer comes.
-                if self.backup.edited() == Some(id) {
-                    self.backup.say_of_keys(&said);
                 }
             }
             Message::BackupPassphraseSaid(id, said) => {
@@ -14162,7 +14037,7 @@ impl Ui {
                 }
                 match (covers, self.settings.shared_place(id)) {
                     (Ok(covers), Some(place)) => {
-                        self.keep_covers(&shared_places::called(&place), &covers);
+                        self.keep_covers(&place.account.called(), &covers);
                     }
                     (Err(error), _) => self.log_line(&error),
                     (Ok(_), None) => {}
@@ -14364,16 +14239,6 @@ impl Ui {
                 self.back_up_next();
                 self.show_backups_again();
             }
-            Message::ImmichAddressChanged(address) => {
-                let before = self.settings.immich_address();
-                if address != before {
-                    self.forget_covers(&before);
-                }
-                if let Err(error) = self.settings.set_immich_address(&address) {
-                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
-                }
-                self.forget_immich();
-            }
             Message::ImmichGlanced(held) => {
                 // An answer to a question forgotten since is dropped.
                 if self.immich_asked.get() {
@@ -14386,34 +14251,11 @@ impl Ui {
                     }
                 }
             }
-            Message::ImmichKeyTyped(key) => {
-                tasks::spawn_keep_immich_key(self.sender.clone(), key);
-            }
-            Message::ImmichKeySaved(saved) => {
-                show_immich_key(&self.immich_key, &self.forget_immich_key, saved);
-                if !saved {
-                    self.forget_covers(&self.settings.immich_address());
-                }
-                if let Err(error) = self.settings.set_immich_key_saved(saved) {
-                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
-                }
-                self.forget_immich();
-            }
-            Message::TestImmich => {
-                let address = self.settings.immich_address();
-                if address.is_empty() {
-                    self.say_of_immich(&tr("Give the address of Immich first"));
-                } else {
-                    self.say_of_immich(&tr("Asking Immich…"));
-                    tasks::spawn_test_immich(self.sender.clone(), address);
-                }
-            }
             Message::ImmichAlbums(albums) => {
                 if let Some(window) = self.immich_window.borrow().upgrade() {
                     window.show_albums(albums);
                 }
             }
-            Message::ImmichSaid(said) => self.say_of_immich(&said),
             Message::DescribeAddressChanged(address) => {
                 if let Err(error) = self.settings.set_describe_address(&address) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -17256,19 +17098,11 @@ impl Ui {
         commons::site(self.settings.commons_live())
     }
 
-    fn keep_commons_account(&self, name: &str) {
-        if let Err(error) = self.settings.set_commons_account(name) {
-            self.say(&format!("{}: {error}", tr("Could not save the settings")));
-        }
-        self.commons.show(name);
-    }
-
     /// Has what the pages of the selected photos on Commons are to say asked,
     /// once it is read when and where they were taken.
     fn ask_about_commons(self: &Rc<Self>) {
         if self.settings.commons_account().is_empty() {
-            self.handle(Message::ShowSettings(setting_pages::COMMONS));
-            self.commons.ask();
+            self.ask_for_account(AccountKind::Commons);
             return;
         }
         let (videos, photos): (Vec<_>, Vec<_>) = selected_rows(&self.photo_selection)
@@ -17404,13 +17238,6 @@ impl Ui {
         );
     }
 
-    fn keep_pixelfed_account(&self, address: &str, name: &str) {
-        if let Err(error) = self.settings.set_pixelfed_account(address, name) {
-            self.say(&format!("{}: {error}", tr("Could not save the settings")));
-        }
-        self.pixelfed.show(address, name);
-    }
-
     /// Has the text of the post of the window written out of what is said of
     /// its photos, at this temperature, and the captions translated when
     /// asked to. The window shows its texts as they are until then, and when
@@ -17473,8 +17300,7 @@ impl Ui {
     fn ask_what_to_post(self: &Rc<Self>) {
         let (address, name) = self.settings.pixelfed_account();
         if name.is_empty() {
-            self.handle(Message::ShowSettings(setting_pages::PIXELFED));
-            self.pixelfed.ask_address();
+            self.ask_for_account(AccountKind::Pixelfed);
             return;
         }
         let photos = self.selected_photos();
@@ -17610,67 +17436,202 @@ impl Ui {
         self.settings.storage(self.backup.edited()?)
     }
 
-    /// Asks about a place to add, one question at a time.
-    fn open_guide(&self, purpose: Purpose) {
-        let known = Places {
-            storages: self.settings.storages(),
-            shared: self.settings.shared_places(),
-            albums: self.albums_page.names(),
-        };
-        place_guide::open(&self.window, &self.sender, purpose, known);
+    /// Opens the window on an account to add, or to change when it has a
+    /// number.
+    fn open_account_window(&self, first: Account, kind: Option<AccountKind>, then: Then) {
+        let known = self.settings.accounts();
+        let window = account_window::open(&self.window, &self.sender, known, first, kind, then);
+        self.account_window.replace(Rc::downgrade(&window));
     }
 
-    /// Puts a place in its list, and its secrets in the keyring.
-    fn add_place(self: &Rc<Self>, new: NewPlace) {
-        let page = match &new {
-            NewPlace::Backup { .. } => setting_pages::BACKUP,
-            NewPlace::SharedAlbums { .. } => setting_pages::LINK,
-        };
-        let added = match &new {
-            NewPlace::Backup { storage, .. } => self.settings.add_storage().and_then(|id| {
-                let storage = Storage {
-                    id,
-                    ..storage.clone()
-                };
-                self.settings.keep_storage(&storage).map(|()| id)
-            }),
-            NewPlace::SharedAlbums { place, .. } => {
-                self.settings.add_shared_place().and_then(|id| {
-                    let place = SharedPlace {
-                        id,
-                        ..place.clone()
-                    };
-                    self.settings.keep_shared_place(&place).map(|()| id)
-                })
-            }
-        };
-        match added {
-            Ok(id) => {
-                tasks::spawn_keep_new_place(self.sender.clone(), id, new);
-                self.backup_kept(Ok(()));
-                self.shared_places_kept(Ok(()));
-                self.count_again();
-                self.handle(Message::ShowSettings(page));
-            }
+    /// Has the account of a service added, there being none yet.
+    fn ask_for_account(self: &Rc<Self>, kind: AccountKind) {
+        self.handle(Message::ShowSettings(setting_pages::ACCOUNTS));
+        self.open_account_window(Account::default(), Some(kind), Then::Nothing);
+    }
+
+    /// Says how the connection of an account goes, in its window.
+    fn say_of_account(&self, said: &str) {
+        match self.account_window.borrow().upgrade() {
+            Some(window) => window.say(said),
+            None => self.log_line(said),
+        }
+    }
+
+    /// The user said yes to a service: its account is in the list.
+    fn connected(self: &Rc<Self>, kept: Result<(), glib::Error>, kind: AccountKind) {
+        self.accounts_kept(kept);
+        if let Some(window) = self.account_window.borrow().upgrade() {
+            window.done();
+        }
+        let mut accounts = self.settings.accounts().into_iter();
+        if let Some(account) = accounts.find(|account| account.kind == kind) {
+            self.handle(Message::ShowAccount(account.id));
+        }
+    }
+
+    /// Puts an account in the list, or changes it there, and has its keys or
+    /// its password kept by the keyring; then does what it was added for.
+    fn keep_account(self: &Rc<Self>, typed: Typed) {
+        let Typed {
+            mut account,
+            secret,
+            then,
+        } = typed;
+        let before = self.settings.account(account.id);
+        if before.is_none() {
+            // Those of the account it is like stay its own.
+            account.secret_saved = false;
+            account.kept_under.clear();
+        }
+        let account = match self.settings.keep_account(&account) {
+            Ok(account) => account,
             Err(error) => {
                 self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                return;
+            }
+        };
+        let is_moved = before.is_some_and(|before| !before.is_same_place(&account));
+        if is_moved {
+            for storage in self.settings.uses_of(account.id).0 {
+                self.backup_kept(self.settings.keep_storage(&Storage {
+                    lacking: None,
+                    ..storage
+                }));
+            }
+        }
+        if account.kind == AccountKind::Immich {
+            self.forget_covers(&account.address);
+            self.forget_immich();
+        }
+        let is_kept = matches!(&secret, Secret::KeptUnder(name) if *name == account.kept_under);
+        if !is_kept {
+            tasks::spawn_keep_account_secret(self.sender.clone(), account.clone(), secret);
+        }
+        self.accounts_kept(Ok(()));
+        self.count_again();
+        match then {
+            Then::Nothing => self.handle(Message::ShowAccount(account.id)),
+            Then::BackUp => self.handle(Message::BackUpTo(account.id)),
+            Then::Share => self.handle(Message::SharedAlbumsGoTo(account.id)),
+            Then::Duplicate(from) => {
+                let added = self.settings.duplicate_storage(from, &account);
+                if let Some(to) = self.storage_added(added) {
+                    tasks::spawn_duplicate_passphrase(self.sender.clone(), from, to);
+                }
             }
         }
     }
 
-    /// The storage the fields are about, once its address and the name of its
-    /// container were typed; they are asked for otherwise.
+    /// Opens the page of a storage just added.
+    fn storage_added(self: &Rc<Self>, added: Result<Option<u32>, glib::Error>) -> Option<u32> {
+        match added {
+            Ok(id) => {
+                self.backup_kept(Ok(()));
+                self.count_again();
+                if let Some(id) = id {
+                    self.handle(Message::ShowStorage(id));
+                }
+                id
+            }
+            Err(error) => {
+                self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                None
+            }
+        }
+    }
+
+    /// Shows the accounts as they are from now on, wherever they are named.
+    fn accounts_kept(&self, saved: Result<(), glib::Error>) {
+        self.backup_kept(saved);
+        self.accounts.show(&self.settings);
+        self.show_services();
+        self.fill_shared_albums();
+    }
+
+    /// Names the account of each service on its page.
+    fn show_services(&self) {
+        let accounts = self.settings.accounts();
+        for (kind, shown) in &self.services {
+            shown.show(accounts.iter().find(|account| account.kind == *kind));
+        }
+    }
+
+    /// Asks before an account leaves the list, saying first what uses it.
+    fn ask_to_remove_account(&self, id: u32) {
+        let Some(account) = self.settings.account(id) else {
+            return;
+        };
+        let (storages, places) = self.settings.uses_of(id);
+        let mut told = Vec::new();
+        if !storages.is_empty() {
+            told.push(tr(
+                "The backup uses it: nothing more will be backed up there. What is there stays online.",
+            ));
+        }
+        if storages.iter().any(|storage| storage.passphrase_saved) {
+            told.push(tr(
+                "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it.",
+            ));
+        }
+        if !places.is_empty() {
+            told.push(tr(
+                "Shared albums use it: those already shared stay online, and whoever has their link still sees them. rangée can no longer change them nor stop sharing them.",
+            ));
+        }
+        if account.kind.service().is_some() {
+            told.push(tr(
+                "Sharing uses it: you will no longer be able to share there. What you shared stays online.",
+            ));
+        }
+        if told.is_empty() {
+            told.push(tr("Nothing uses it."));
+        }
+        told.push(tr(
+            "Its keys or its password leave the keyring of your computer.",
+        ));
+        let heading = tr("Remove “{}” from your accounts?").replace("{}", &account.called());
+        let dialog = adw::AlertDialog::new(Some(&heading), Some(&told.join("\n\n")));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("go", &tr("Remove"));
+        dialog.set_response_appearance("go", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        let storages: Vec<u32> = storages.iter().map(|storage| storage.id).collect();
+        dialog.connect_response(Some("go"), move |_, _| {
+            tasks::spawn_forget_account(sender.clone(), account.clone(), storages.clone());
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Takes off the list an account the keyring holds nothing more of, and
+    /// what used it.
+    fn remove_account(self: &Rc<Self>, id: u32) {
+        let Some(account) = self.settings.account(id) else {
+            return;
+        };
+        for storage in self.settings.uses_of(id).0 {
+            self.handle(Message::StorageForgotten(storage.id));
+        }
+        if account.kind == AccountKind::Immich {
+            self.forget_covers(&account.address);
+            self.forget_immich();
+        }
+        self.accounts_kept(self.settings.remove_account(id));
+    }
+
+    /// The storage the fields are about, when its account tells where it is.
     fn storage_with_place(&self) -> Option<Storage> {
         let storage = self.edited_storage().filter(Storage::is_named);
         if storage.is_none() {
-            self.backup.say_of_keys(&tr(
-                "Type the endpoint and the name of the container first.",
-            ));
+            self.backup
+                .say_of_passphrase(&tr("Its endpoint or its name is lacking"));
         }
         storage
     }
 
-    /// Asks before the keys and the passphrase of a storage are forgotten:
+    /// Asks before the passphrase of a storage is forgotten:
     /// rangée keeps the passphrase nowhere else. `remove` when it then leaves
     /// the list.
     fn ask_to_forget_storage(&self, id: u32, remove: bool) {
@@ -17678,15 +17639,12 @@ impl Ui {
             return;
         };
         let (heading, go) = if remove {
-            (tr("Remove “{}” from your storages?"), tr("Remove"))
+            (tr("Stop backing up to “{}”?"), tr("Stop"))
         } else {
-            (
-                tr("Forget the keys and the passphrase of “{}”?"),
-                tr("Forget"),
-            )
+            (tr("Forget the passphrase of “{}”?"), tr("Forget"))
         };
         let mut body = tr(
-            "What it holds stays online. To use it again, you will have to type its keys and its passphrase.",
+            "What it holds stays online, and its account stays in your list. To use it again, you will have to type its passphrase.",
         );
         if storage.passphrase_saved {
             body = format!(
@@ -17716,20 +17674,20 @@ impl Ui {
         let Some(place) = self.settings.shared_place(id) else {
             return;
         };
-        let heading = tr("Remove “{}” from your places for shared albums?");
-        let heading = heading.replace("{}", &shared_places::called(&place));
+        let heading = tr("Stop using “{}” for shared albums?");
+        let heading = heading.replace("{}", &place.account.called());
         let body = tr(
-            "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this place again.",
+            "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you choose this account again.",
         );
         let dialog = adw::AlertDialog::new(Some(&heading), Some(&body));
         dialog.add_response("cancel", &tr("Cancel"));
-        dialog.add_response("go", &tr("Remove"));
+        dialog.add_response("go", &tr("Stop"));
         dialog.set_response_appearance("go", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");
         let sender = self.sender.clone();
         dialog.connect_response(Some("go"), move |_, _| {
-            tasks::spawn_forget_shared_place(sender.clone(), id);
+            post(&sender, Message::SharedPlaceForgotten(id));
         });
         dialog.present(Some(&self.window));
     }
@@ -18067,18 +18025,11 @@ impl Ui {
         dialog.present(Some(&self.window));
     }
 
-    fn say_of_immich(&self, said: &str) {
-        self.immich_note.set_text(said);
-        self.immich_note.set_visible(true);
-    }
-
     /// Asks which album of Immich these photos, each by its album and its
     /// name, go into, and whether their raw files go too.
-    fn ask_how_to_publish(&self, photos: Vec<(String, String)>) {
+    fn ask_how_to_publish(self: &Rc<Self>, photos: Vec<(String, String)>) {
         if self.settings.immich_address().is_empty() {
-            self.say(&tr(
-                "No Immich server is named yet: give its address and a key in the settings, under Sharing",
-            ));
+            self.ask_for_account(AccountKind::Immich);
             return;
         }
         let photos = self.without_marked(photos);
@@ -18123,7 +18074,7 @@ impl Ui {
         let place = tasks::place_of(album, &self.settings.shared_places());
         shared_albums::Around {
             heading: Some(heading),
-            place: place.as_ref().map(shared_places::called),
+            place: place.as_ref().map(|place| place.account.called()),
             drive_here: self.shared_album(&album.uid).is_some(),
         }
     }
@@ -18254,9 +18205,7 @@ impl Ui {
         // An album that is shared already keeps its link.
         let before = before.or_else(|| self.shared_whole(whole.as_deref()?));
         let place = self.place_to_share(before.as_ref());
-        let ready = |place: &SharedPlace| {
-            shared_places::lacks(place, self.settings.is_backup(place)).is_none()
-        };
+        let ready = |place: &SharedPlace| shared_places::lacks(place).is_none();
         let Some(place) = place.filter(ready) else {
             self.ask_for_a_place_to_share();
             return;
@@ -18294,12 +18243,12 @@ impl Ui {
         rows.filter(|row| !row.marked && !is_video(row)).count() == count
     }
 
-    /// Says that a connection is needed before an album is shared.
+    /// Says that an account is needed before an album is shared.
     fn ask_for_a_place_to_share(&self) {
         let dialog = adw::AlertDialog::new(
-            Some(&tr("Set up a place for shared albums first")),
+            Some(&tr("Choose an account for shared albums first")),
             Some(&tr(
-                "A shared album needs a place online: an S3 container only for shared albums, or your web hosting. Add one in the settings, under Sharing, and press its Test.",
+                "A shared album is a web page: it goes to one of your accounts, of S3, SFTP or FTPS. Choose which one in the settings, under Sharing.",
             )),
         );
         dialog.add_response("cancel", &tr("Cancel"));
@@ -22192,7 +22141,10 @@ impl Ui {
             });
             // Immich is asked what it holds, whatever drive is active: its
             // photos are there when the drives are not.
-            let key_saved = self.settings.immich_key_saved();
+            let accounts = self.settings.accounts();
+            let mut accounts = accounts.iter();
+            let key_saved =
+                accounts.any(|account| account.kind == AccountKind::Immich && account.secret_saved);
             if key_saved && !self.immich_asked.replace(true) {
                 tasks::spawn_immich_glance(self.sender.clone(), immich.clone());
             }
@@ -22594,8 +22546,8 @@ impl Ui {
         name.append(&picture);
         let identity = gtk::Box::new(gtk::Orientation::Vertical, 2);
         identity.set_valign(gtk::Align::Center);
-        identity.append(&card_line(&storage.bucket, Some("heading")));
-        let path = card_line(&storage.address, Some("caption"));
+        identity.append(&card_line(&storage.account.bucket, Some("heading")));
+        let path = card_line(&storage.account.address, Some("caption"));
         path.add_css_class("dim-label");
         identity.append(&path);
         name.append(&identity);
@@ -22705,12 +22657,12 @@ impl Ui {
         words.set_margin_start(CARD_PADDING);
         words.set_margin_end(CARD_PADDING);
         words.append(&card_line(&tr("Shared albums"), Some("heading")));
-        let lacking = shared_places::lacks(place, false);
+        let lacking = shared_places::lacks(place);
         let state = card_line(&lacking.unwrap_or_else(|| tr("Ready")), None);
         state.set_margin_bottom(6);
         words.append(&state);
         let albums = self.shared_from_place(place);
-        let named = shared_places::called(place);
+        let named = place.account.called();
         let read = self.shares_read.get();
         let photos = shared_page::to_picture(&albums);
         let wanted = photos
@@ -22747,15 +22699,16 @@ impl Ui {
         name.append(&picture);
         let identity = gtk::Box::new(gtk::Orientation::Vertical, 2);
         identity.set_valign(gtk::Align::Center);
-        let (heading, address) = match place.way {
-            None => (&place.bucket, &place.address),
-            Some(_) => (&place.site, &place.server),
+        let account = &place.account;
+        let (heading, address) = match place.way() {
+            None => (&account.bucket, &account.address),
+            Some(_) => (&place.site, &account.address),
         };
         identity.append(&card_line(heading, Some("heading")));
         let address = card_line(address, Some("caption"));
         address.add_css_class("dim-label");
         identity.append(&address);
-        identity.append(&card_line(&shared_places::way_name(place.way), None));
+        identity.append(&card_line(account.kind.name(), None));
         name.append(&identity);
         words.append(&name);
         if read && !albums.is_empty() {

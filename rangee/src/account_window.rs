@@ -1,0 +1,853 @@
+//! The window that adds an account, or changes one: first its kind, then only
+//! what this kind needs. Nothing is kept before the account was tried.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+use adw::prelude::*;
+use async_channel::Sender;
+use gettextrs::gettext as tr;
+use gtk::{gio, glib};
+
+use crate::accounts::{Account, Kind};
+use crate::button_face::dress_in_full;
+use crate::message::{Message, post};
+use crate::online_backup::{DOTS, FIELD_WIDTH, GUIDE, note, say, secret_field};
+use crate::tasks;
+use crate::window::{block_spinner, close_on_escape, left_label, setting_note};
+
+const WIDTH: i32 = 860;
+const HEIGHT: i32 = 620;
+const STEPS_WIDTH: i32 = 40;
+const KINDS: &str = "kinds";
+
+/// What is done with the account once it is there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Then {
+    Nothing,
+    BackUp,
+    Share,
+    /// It has a backup like that of this storage, which fills it.
+    Duplicate(u32),
+}
+
+impl Then {
+    /// Whether an account of this kind can do it.
+    fn takes(self, kind: Kind) -> bool {
+        match self {
+            Then::Nothing => true,
+            Then::BackUp | Then::Duplicate(_) => kind == Kind::S3,
+            Then::Share => kind.holds_files(),
+        }
+    }
+}
+
+/// The keys, or the password, of an account.
+#[derive(Clone)]
+pub enum Secret {
+    Typed(String),
+    /// Not typed again: the keyring has it under this name.
+    KeptUnder(String),
+}
+
+/// An account as it was typed.
+#[derive(Clone)]
+pub struct Typed {
+    pub account: Account,
+    pub secret: Secret,
+    pub then: Then,
+}
+
+/// What came of trying an account.
+pub enum Tested {
+    Works,
+    /// Its server shows this key, to be accepted first; with a warning when
+    /// it takes the place of another.
+    Shows {
+        key: String,
+        warning: String,
+    },
+    Fails(String),
+}
+
+/// An address as it is typed, or copied from a page: `https://` may be left
+/// out.
+pub fn address_typed(text: &str) -> String {
+    let text = text.trim().trim_end_matches('/');
+    if text.is_empty() || text.contains("://") {
+        text.to_string()
+    } else {
+        format!("https://{text}")
+    }
+}
+
+pub fn field(example: &str, tooltip: &str) -> gtk::Entry {
+    let entry = gtk::Entry::new();
+    entry.set_width_chars(FIELD_WIDTH);
+    entry.set_placeholder_text((!example.is_empty()).then_some(example));
+    entry.set_tooltip_text(Some(tooltip));
+    entry
+}
+
+fn named(of: &gtk::Box, name: &str, control: &impl IsA<gtk::Widget>) {
+    let label = left_label(name, Some("caption"));
+    label.add_css_class("dim-label");
+    of.append(&label);
+    of.append(control);
+}
+
+/// How to make a container at OVH, beside the fields it is for.
+fn at_ovh(sender: &Sender<Message>) -> gtk::Box {
+    let side = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    side.append(&left_label(&tr("At OVH"), Some("heading")));
+    for step in [
+        tr(
+            "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use.",
+        ),
+        tr(
+            "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”.",
+        ),
+        tr(
+            "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters that says nothing private: it shows in the links of shared albums.",
+        ),
+        tr(
+            "4. For a backup, choose a region far from your home and turn “Versioning” on: a file deleted by mistake can then be brought back. Only for shared albums, leave it off: what you stop sharing is then really deleted.",
+        ),
+        tr(
+            "5. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both at once.",
+        ),
+        tr(
+            "6. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint”.",
+        ),
+    ] {
+        let step = left_label(&step, None);
+        step.set_width_chars(STEPS_WIDTH);
+        step.set_max_width_chars(STEPS_WIDTH);
+        side.append(&step);
+    }
+    let guide = gtk::Button::with_label(&tr("Open the guide of OVH"));
+    guide.set_tooltip_text(Some(&tr(
+        "Read these steps in the documentation of OVH, in your browser",
+    )));
+    guide.set_halign(gtk::Align::Start);
+    let sender = sender.clone();
+    guide.connect_clicked(move |_| post(&sender, Message::OpenLink(GUIDE.to_string())));
+    side.append(&guide);
+    side
+}
+
+/// The fields of the kinds that need some.
+struct Fields {
+    name: gtk::Entry,
+    endpoint: gtk::Entry,
+    bucket: gtk::Entry,
+    key_id: gtk::PasswordEntry,
+    secret: gtk::PasswordEntry,
+    server: gtk::Entry,
+    user: gtk::Entry,
+    password: gtk::PasswordEntry,
+    immich: gtk::Entry,
+    immich_key: gtk::PasswordEntry,
+    pixelfed: gtk::Entry,
+}
+
+pub struct AccountWindow {
+    window: adw::Window,
+    sender: Sender<Message>,
+    /// The accounts there are.
+    known: Vec<Account>,
+    /// The one that is changed, or what the new one begins with.
+    first: Account,
+    then: Then,
+    kind: Cell<Option<Kind>>,
+    /// Whether the kind was asked, and can be gone back to.
+    asks_kind: bool,
+    pages: gtk::Stack,
+    kinds: gtk::ListBox,
+    /// The kinds of the lines, `None` for the one that is not there yet.
+    offered: Vec<Option<Kind>>,
+    title: gtk::Label,
+    about: gtk::Label,
+    /// The name, for the kinds that do not give one by themselves.
+    naming: gtk::Box,
+    fields: Fields,
+    trouble: gtk::Label,
+    said: gtk::Label,
+    waiting: gtk::Box,
+    accept: gtk::Button,
+    key_shown: RefCell<String>,
+    /// The key of a server the user accepted, for this server.
+    server_key: RefCell<Option<(String, String)>>,
+    cancel: gtk::Button,
+    back: gtk::Button,
+    next: gtk::Button,
+    anyway: gtk::Button,
+    /// Which test is waited for: the answer to an earlier one is not shown.
+    round: Cell<u32>,
+}
+
+/// Opens the window on an account that has a number, to change it, or else to
+/// add one. Its kind is asked, unless `kind` tells it.
+pub fn open(
+    parent: &impl IsA<gtk::Window>,
+    sender: &Sender<Message>,
+    known: Vec<Account>,
+    first: Account,
+    kind: Option<Kind>,
+    then: Then,
+) -> Rc<AccountWindow> {
+    let pages = gtk::Stack::new();
+    pages.set_vhomogeneous(false);
+    pages.set_hhomogeneous(false);
+
+    // The kinds.
+    let kinds = gtk::ListBox::new();
+    kinds.set_selection_mode(gtk::SelectionMode::Browse);
+    kinds.set_activate_on_single_click(false);
+    kinds.add_css_class("boxed-list");
+    let mut offered: Vec<Option<Kind>> = Vec::new();
+    for kind in Kind::ALL.into_iter().filter(|kind| then.takes(*kind)) {
+        let there = known.iter().any(|account| account.kind == kind);
+        let taken = kind.service().is_some() && there;
+        let about = match taken {
+            true => tr("You have one already. Several will be possible later"),
+            false => kind.about(),
+        };
+        let row = kind_row(kind.name(), &about);
+        row.set_sensitive(!taken);
+        kinds.append(&row);
+        offered.push(Some(kind));
+        if kind == Kind::Ftps {
+            let row = kind_row(
+                &format!("FTP — {}", tr("later")),
+                &tr("Files on a server, by FTP without encryption"),
+            );
+            row.set_sensitive(false);
+            kinds.append(&row);
+            offered.push(None);
+        }
+    }
+    let asked = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    asked.append(&kinds);
+    pages.add_named(&asked, Some(KINDS));
+
+    let page = |name: &str| {
+        let column = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        column.set_hexpand(true);
+        let sides = gtk::Box::new(gtk::Orientation::Horizontal, 36);
+        sides.append(&column);
+        pages.add_named(&sides, Some(name));
+        (column, sides)
+    };
+    // S3.
+    let (column, sides) = page(Kind::S3.code());
+    let endpoint = field(
+        "https://s3.gra.io.cloud.ovh.net",
+        &tr("The endpoint of the storage: the address its company gives for it"),
+    );
+    let bucket = field("", &tr("The name you gave to the container"));
+    named(&column, &tr("Endpoint"), &endpoint);
+    named(&column, &tr("Name of the container"), &bucket);
+    let key_id = secret_field(
+        &column,
+        &tr("Access key"),
+        &tr("The first of the two keys the company gives for this container"),
+    );
+    let secret = secret_field(
+        &column,
+        &tr("Secret key"),
+        &tr("The second of the two keys the company gives for this container"),
+    );
+    column.append(&setting_note(&tr(
+        "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never on the drive.",
+    )));
+    sides.append(&at_ovh(sender));
+
+    // A server.
+    let (column, _) = page(SERVER);
+    let server = field(
+        "ftp.example.org",
+        &tr("The name of the server, as the company that hosts it gives it"),
+    );
+    let user = field("", &tr("Your name on this server"));
+    named(&column, &tr("Server"), &server);
+    named(&column, &tr("User"), &user);
+    let password = secret_field(
+        &column,
+        &tr("Password"),
+        &tr("The password of this user on the server"),
+    );
+    column.append(&setting_note(&format!(
+        "{} {}",
+        tr("The company that hosts your website gives these three, often under “FTP access”."),
+        tr("The password is kept in the keyring of your computer, never on the drive."),
+    )));
+
+    // The services.
+    let (column, _) = page(Kind::Immich.code());
+    let immich = field(
+        "https://immich.example.org",
+        &tr("The address of your Immich server"),
+    );
+    named(&column, &tr("Address of Immich"), &immich);
+    let immich_key = secret_field(
+        &column,
+        &tr("Key of Immich"),
+        &tr("An API key made in your Immich account"),
+    );
+    column.append(&setting_note(&format!(
+        "{} {}",
+        tr(
+            "Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create.",
+        ),
+        tr("It is kept in the keyring of your computer, never on the drive."),
+    )));
+    let browser = tr(
+        "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never on the drive.",
+    );
+    let (column, _) = page(Kind::Pixelfed.code());
+    let pixelfed = field(
+        "https://pixelfed.social",
+        &tr(
+            "The address of the Pixelfed server your account is on, such as https://pixelfed.social",
+        ),
+    );
+    named(&column, &tr("Address of your Pixelfed server"), &pixelfed);
+    column.append(&setting_note(&browser));
+    let (column, _) = page(Kind::Commons.code());
+    column.append(&setting_note(&browser));
+
+    let title = left_label("", Some("title-3"));
+    let about = left_label("", Some("dim-label"));
+    let name = field(
+        "",
+        &tr("What you call this account. You can leave it empty"),
+    );
+    let naming = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    named(&naming, &tr("Name, as you like it"), &name);
+    let waiting = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    waiting.append(&block_spinner(24));
+    waiting.append(&left_label(&tr("Trying this account…"), None));
+    waiting.set_visible(false);
+    let trouble = note();
+    trouble.add_css_class("error");
+    trouble.set_selectable(true);
+    let said = note();
+    said.set_selectable(true);
+
+    let pressed = |icon: &str, words: &str, tooltip: &str| {
+        let button = gtk::Button::new();
+        dress_in_full(&button, icon, words);
+        button.set_tooltip_text(Some(tooltip));
+        button
+    };
+    let accept = pressed(
+        "object-select-symbolic",
+        &tr("Accept this server"),
+        &tr("Send the password to this server from now on, and to no other"),
+    );
+    accept.set_halign(gtk::Align::Start);
+    accept.set_visible(false);
+    let cancel = pressed(
+        "window-close-symbolic",
+        &tr("Cancel"),
+        &tr("Close this window. Nothing you typed is kept"),
+    );
+    let back = pressed(
+        "go-previous-symbolic",
+        &tr("Back"),
+        &tr("Go back to the kinds of account"),
+    );
+    let next = gtk::Button::new();
+    let anyway = pressed(
+        "object-select-symbolic",
+        &tr("Keep it anyway"),
+        &tr("Keep this account as it is, to correct it later"),
+    );
+    anyway.set_visible(false);
+    let apart = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    apart.set_hexpand(true);
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    buttons.append(&cancel);
+    buttons.append(&apart);
+    buttons.append(&anyway);
+    buttons.append(&back);
+    buttons.append(&next);
+
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    content.append(&title);
+    content.append(&about);
+    content.append(&naming);
+    content.append(&pages);
+    // Beside the buttons, not among the fields: seen wherever these are
+    // scrolled to.
+    let below = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    below.append(&waiting);
+    below.append(&trouble);
+    below.append(&said);
+    below.append(&accept);
+    below.append(&buttons);
+    for side in [&content, &below] {
+        side.set_margin_top(12);
+        side.set_margin_bottom(18);
+        side.set_margin_start(24);
+        side.set_margin_end(24);
+    }
+    let scrolled = gtk::ScrolledWindow::new();
+    scrolled.set_hscrollbar_policy(gtk::PolicyType::Never);
+    scrolled.set_child(Some(&content));
+    scrolled.set_vexpand(true);
+    let view = adw::ToolbarView::new();
+    view.add_top_bar(&adw::HeaderBar::new());
+    view.set_content(Some(&scrolled));
+    view.add_bottom_bar(&below);
+    let window = adw::Window::builder()
+        .title(match first.id {
+            0 => tr("Add an account"),
+            _ => tr("Change an account"),
+        })
+        .transient_for(parent)
+        .modal(true)
+        .default_width(WIDTH)
+        .default_height(HEIGHT)
+        .content(&view)
+        .build();
+    window.set_default_widget(Some(&next));
+    close_on_escape(window.upcast_ref());
+
+    let this = Rc::new(AccountWindow {
+        window,
+        sender: sender.clone(),
+        known,
+        then,
+        kind: Cell::new(None),
+        asks_kind: kind.is_none(),
+        pages,
+        kinds,
+        offered,
+        title,
+        about,
+        naming,
+        fields: Fields {
+            name,
+            endpoint,
+            bucket,
+            key_id,
+            secret,
+            server,
+            user,
+            password,
+            immich,
+            immich_key,
+            pixelfed,
+        },
+        trouble,
+        said,
+        waiting,
+        accept,
+        key_shown: RefCell::default(),
+        server_key: RefCell::new(
+            first
+                .server_key
+                .clone()
+                .map(|key| (first.address.clone(), key)),
+        ),
+        first,
+        cancel,
+        back,
+        next,
+        anyway,
+        round: Cell::new(0),
+    });
+    this.fill();
+    this.listen();
+    match kind {
+        Some(kind) => this.ask_for(kind),
+        None => this.ask_kind(),
+    }
+    this.window.present();
+    this
+}
+
+/// The page of the kinds that are a server.
+const SERVER: &str = "server";
+
+fn kind_row(name: &str, about: &str) -> gtk::ListBoxRow {
+    let words = gtk::Box::new(gtk::Orientation::Horizontal, 18);
+    words.set_margin_top(10);
+    words.set_margin_bottom(10);
+    words.set_margin_start(12);
+    words.set_margin_end(12);
+    let label = left_label(name, Some("heading"));
+    label.set_width_chars(20);
+    words.append(&label);
+    let about = left_label(about, Some("dim-label"));
+    about.set_hexpand(true);
+    words.append(&about);
+    let row = gtk::ListBoxRow::new();
+    row.set_child(Some(&words));
+    row.update_property(&[gtk::accessible::Property::Label(name)]);
+    row
+}
+
+impl AccountWindow {
+    fn fill(&self) {
+        let (first, fields) = (&self.first, &self.fields);
+        fields.name.set_text(&first.name);
+        let address = match first.kind {
+            Kind::S3 => &fields.endpoint,
+            Kind::Sftp | Kind::Ftps => &fields.server,
+            Kind::Immich => &fields.immich,
+            Kind::Pixelfed | Kind::Commons => &fields.pixelfed,
+        };
+        address.set_text(&first.address);
+        fields.bucket.set_text(&first.bucket);
+        fields.user.set_text(&first.user);
+        if first.secret_saved {
+            for secret in [
+                &fields.key_id,
+                &fields.secret,
+                &fields.password,
+                &fields.immich_key,
+            ] {
+                secret.set_placeholder_text(Some(DOTS));
+            }
+        }
+    }
+
+    fn listen(self: &Rc<Self>) {
+        let fields = &self.fields;
+        for entry in [
+            &fields.name,
+            &fields.endpoint,
+            &fields.bucket,
+            &fields.server,
+            &fields.user,
+            &fields.immich,
+            &fields.pixelfed,
+        ] {
+            entry.set_activates_default(true);
+        }
+        for entry in [
+            &fields.key_id,
+            &fields.secret,
+            &fields.password,
+            &fields.immich_key,
+        ] {
+            entry.set_property("activates-default", true);
+        }
+        let when = |button: &gtk::Button, does: fn(&Rc<AccountWindow>)| {
+            let this = Rc::downgrade(self);
+            button.connect_clicked(move |_| {
+                if let Some(this) = this.upgrade() {
+                    does(&this);
+                }
+            });
+        };
+        when(&self.cancel, |this| this.window.close());
+        when(&self.back, |this| this.ask_kind());
+        when(&self.next, AccountWindow::go_on);
+        when(&self.anyway, |this| {
+            if let Some(kind) = this.kind.get() {
+                this.keep(this.typed(kind));
+            }
+        });
+        when(&self.accept, |this| {
+            let key = this.key_shown.borrow().clone();
+            let server = this.fields.server.text().trim().to_string();
+            this.server_key.replace(Some((server, key)));
+            this.go_on();
+        });
+        let this = Rc::downgrade(self);
+        self.kinds.connect_row_activated(move |_, _| {
+            if let Some(this) = this.upgrade() {
+                this.go_on();
+            }
+        });
+        // The buttons only know the window weakly: this keeps it until it is
+        // closed.
+        let kept = RefCell::new(Some(self.clone()));
+        self.window.connect_close_request(move |_| {
+            if let Some(this) = kept.take() {
+                this.round.set(this.round.get() + 1);
+                if this.connects() {
+                    post(&this.sender, Message::StopConnecting);
+                }
+            }
+            glib::Propagation::Proceed
+        });
+    }
+
+    /// Whether the account is made by saying yes in the browser.
+    fn connects(&self) -> bool {
+        matches!(self.kind.get(), Some(Kind::Pixelfed | Kind::Commons))
+    }
+
+    fn dress_next(&self, icon: &str, words: &str, tooltip: &str) {
+        dress_in_full(&self.next, icon, words);
+        self.next.set_tooltip_text(Some(tooltip));
+    }
+
+    fn ask_kind(&self) {
+        self.kind.set(None);
+        self.quiet();
+        self.title.set_text(&tr("What kind of account?"));
+        self.about.set_text(&match self.then {
+            Then::Share => tr("Shared albums are web pages: they go to a storage or to a server."),
+            _ => tr("You can add several, also of the same kind."),
+        });
+        self.naming.set_visible(false);
+        self.back.set_visible(false);
+        self.pages.set_visible_child_name(KINDS);
+        self.dress_next(
+            "go-next-symbolic",
+            &tr("Next"),
+            &tr("Go on to what this kind of account needs"),
+        );
+        let row = self.kinds.selected_row();
+        let row = row.or_else(|| {
+            let mut rows = (0..).map_while(|at| self.kinds.row_at_index(at));
+            rows.find(|row| row.is_sensitive())
+        });
+        if let Some(row) = row {
+            self.kinds.select_row(Some(&row));
+            row.grab_focus();
+        }
+    }
+
+    fn ask_for(&self, kind: Kind) {
+        self.kind.set(Some(kind));
+        self.quiet();
+        self.title.set_text(kind.name());
+        self.about.set_text(&kind.about());
+        self.naming.set_visible(!self.connects());
+        self.back.set_visible(self.asks_kind);
+        self.pages.set_visible_child_name(match kind {
+            Kind::Sftp | Kind::Ftps => SERVER,
+            kind => kind.code(),
+        });
+        match (self.connects(), self.first.id) {
+            (true, _) => self.dress_next(
+                "web-browser-symbolic",
+                &tr("Connect"),
+                &tr("Open it in your browser, where you say yes to rangée"),
+            ),
+            (false, 0) => self.dress_next(
+                "list-add-symbolic",
+                &tr("Add"),
+                &tr("Try this account, and add it if it works"),
+            ),
+            (false, _) => self.dress_next(
+                "object-select-symbolic",
+                &tr("Save"),
+                &tr("Try this account, and keep what you changed if it works"),
+            ),
+        }
+        match kind {
+            Kind::Pixelfed => self.fields.pixelfed.grab_focus(),
+            Kind::Commons => self.next.grab_focus(),
+            _ => self.fields.name.grab_focus(),
+        };
+    }
+
+    /// Takes away what was said of the last try.
+    fn quiet(&self) {
+        self.round.set(self.round.get() + 1);
+        self.waiting.set_visible(false);
+        self.next.set_sensitive(true);
+        self.accept.set_visible(false);
+        self.anyway.set_visible(false);
+        say(&self.trouble, "");
+        say(&self.said, "");
+    }
+
+    /// What is still to be typed.
+    fn lacking(&self, kind: Kind) -> Option<String> {
+        let fields = &self.fields;
+        let empty =
+            |entries: &[&gtk::Entry]| entries.iter().any(|entry| entry.text().trim().is_empty());
+        // Those the keyring has are not typed again, or both are.
+        let hidden = |entries: &[&gtk::PasswordEntry]| {
+            let typed = entries.iter().filter(|entry| !entry.text().is_empty());
+            let typed = typed.count();
+            typed != entries.len() && !(typed == 0 && self.first.secret_saved)
+        };
+        match kind {
+            Kind::S3 if empty(&[&fields.endpoint, &fields.bucket]) => {
+                Some(tr("Type the endpoint and the name of the container first."))
+            }
+            Kind::S3 if hidden(&[&fields.key_id, &fields.secret]) => {
+                Some(tr("Type both keys first."))
+            }
+            Kind::Sftp | Kind::Ftps if empty(&[&fields.server, &fields.user]) => {
+                Some(tr("Type the server and the user first."))
+            }
+            Kind::Sftp | Kind::Ftps if hidden(&[&fields.password]) => {
+                Some(tr("Type the password first."))
+            }
+            Kind::Immich if empty(&[&fields.immich]) => {
+                Some(tr("Give the address of Immich first"))
+            }
+            Kind::Immich if hidden(&[&fields.immich_key]) => Some(tr("Type the key first.")),
+            Kind::Pixelfed if empty(&[&fields.pixelfed]) => {
+                Some(tr("Type the address of your server first."))
+            }
+            kind => {
+                let typed = self.typed(kind).account;
+                let other = |known: &&Account| known.id != typed.id && known.is_same_place(&typed);
+                let there = self.known.iter().find(other)?;
+                let told = tr("You have this account already: it is “{}”.");
+                Some(told.replace("{}", &there.called()))
+            }
+        }
+    }
+
+    fn go_on(self: &Rc<Self>) {
+        let Some(kind) = self.kind.get() else {
+            let row = self.kinds.selected_row();
+            let at = row.and_then(|row| usize::try_from(row.index()).ok());
+            if let Some(Some(kind)) = at.and_then(|at| self.offered.get(at)) {
+                self.ask_for(*kind);
+            }
+            return;
+        };
+        self.quiet();
+        if let Some(why) = self.lacking(kind) {
+            say(&self.trouble, &why);
+            return;
+        }
+        match kind {
+            Kind::Pixelfed => post(
+                &self.sender,
+                Message::ConnectPixelfed(address_typed(&self.fields.pixelfed.text())),
+            ),
+            Kind::Commons => post(&self.sender, Message::ConnectCommons),
+            kind => self.test(self.typed(kind)),
+        }
+    }
+
+    /// The account as it is typed.
+    fn typed(&self, kind: Kind) -> Typed {
+        let fields = &self.fields;
+        let text = |entry: &gtk::Entry| entry.text().trim().to_string();
+        let (address, bucket, user, secret) = match kind {
+            Kind::S3 => {
+                // Keys are copied with spaces around them.
+                let key = |entry: &gtk::PasswordEntry| entry.text().trim().to_string();
+                let (key_id, secret) = (key(&fields.key_id), key(&fields.secret));
+                let both = match key_id.is_empty() && secret.is_empty() {
+                    true => String::new(),
+                    false => format!("{key_id}\n{secret}"),
+                };
+                let endpoint = address_typed(&fields.endpoint.text());
+                (endpoint, text(&fields.bucket), String::new(), both)
+            }
+            // A password may begin or end with a space.
+            Kind::Sftp | Kind::Ftps => (
+                text(&fields.server),
+                String::new(),
+                text(&fields.user),
+                fields.password.text().to_string(),
+            ),
+            _ => (
+                address_typed(&fields.immich.text()),
+                String::new(),
+                String::new(),
+                fields.immich_key.text().trim().to_string(),
+            ),
+        };
+        let accepted = self.server_key.borrow().clone();
+        let server_key = accepted
+            .filter(|(server, _)| *server == address && kind == Kind::Sftp)
+            .map(|(_, key)| key);
+        Typed {
+            account: Account {
+                kind,
+                name: text(&fields.name),
+                address,
+                bucket,
+                user,
+                server_key,
+                ..self.first.clone()
+            },
+            secret: match secret.is_empty() {
+                true => Secret::KeptUnder(self.first.kept_under.clone()),
+                false => Secret::Typed(secret),
+            },
+            then: self.then,
+        }
+    }
+
+    fn keep(&self, typed: Typed) {
+        post(&self.sender, Message::AccountTyped(Box::new(typed)));
+        self.window.close();
+    }
+
+    /// Tries the account, away from the window, and keeps it if it works.
+    fn test(self: &Rc<Self>, typed: Typed) {
+        let round = self.round.get();
+        self.waiting.set_visible(true);
+        self.next.set_sensitive(false);
+        let this = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let tried = typed.clone();
+            let tested = gio::spawn_blocking(move || tasks::try_account(&tried)).await;
+            let this = this.upgrade().filter(|this| this.round.get() == round);
+            if let (Some(this), Ok(tested)) = (this, tested) {
+                this.tell(tested, typed);
+            }
+        });
+    }
+
+    fn tell(&self, tested: Tested, typed: Typed) {
+        self.quiet();
+        match tested {
+            Tested::Works => self.keep(typed),
+            Tested::Shows { key, warning } => {
+                let compare = tr(
+                    "This server shows the key below. If the company that hosts it gives the key of its server, compare them: they must be the same. No password is sent before you accept.",
+                );
+                say(&self.trouble, &warning);
+                say(&self.said, &format!("{compare}\n{key}"));
+                self.key_shown.replace(key);
+                self.accept.set_visible(true);
+            }
+            Tested::Fails(why) => {
+                say(&self.trouble, &why);
+                self.anyway.set_visible(true);
+            }
+        }
+    }
+
+    /// Says how the connection of an account goes, or why it failed.
+    pub fn say(&self, said: &str) {
+        self.waiting.set_visible(false);
+        say(&self.said, said);
+    }
+
+    /// The account is there: nothing more is asked.
+    pub fn done(&self) {
+        self.window.close();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_address_may_be_typed_without_its_beginning() {
+        assert_eq!(address_typed(" s3.example/ "), "https://s3.example");
+        assert_eq!(address_typed("https://s3.example"), "https://s3.example");
+        assert_eq!(address_typed("http://127.0.0.1:9"), "http://127.0.0.1:9");
+        assert_eq!(address_typed(" "), "");
+    }
+
+    #[test]
+    fn only_the_kinds_that_can_do_it_are_offered() {
+        let kinds = |then: Then| Kind::ALL.into_iter().filter(move |kind| then.takes(*kind));
+        assert_eq!(kinds(Then::Nothing).count(), Kind::ALL.len());
+        assert!(kinds(Then::BackUp).eq([Kind::S3]));
+        assert!(kinds(Then::Share).eq([Kind::S3, Kind::Sftp, Kind::Ftps]));
+    }
+}

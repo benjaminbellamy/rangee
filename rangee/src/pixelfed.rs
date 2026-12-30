@@ -1,5 +1,4 @@
-//! What is shown of Pixelfed: the account in the settings, and the window
-//! that asks what to post.
+//! What is shown of Pixelfed: the window that asks what to post.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -27,96 +26,6 @@ const PICTURE_WIDTH: i32 = 96;
 const WIDTH: i32 = 480;
 /// Left empty beside the fields: the scrollbar lies over what it scrolls.
 const SCROLLBAR_ROOM: i32 = 24;
-
-/// The account in the settings: its server, and whether it is connected.
-pub struct Account {
-    pub root: gtk::Box,
-    address: gtk::Entry,
-    connect: gtk::Button,
-    disconnect: gtk::Button,
-    note: gtk::Label,
-}
-
-impl Account {
-    pub fn new(sender: &Sender<Message>) -> Account {
-        let address = gtk::Entry::new();
-        address.set_width_chars(30);
-        address.set_placeholder_text(Some("https://pixelfed.social"));
-        address.set_tooltip_text(Some(&tr(
-            "The address of the Pixelfed server your account is on, such as https://pixelfed.social",
-        )));
-        let connect = gtk::Button::with_label(&tr("Connect"));
-        connect.set_tooltip_text(Some(&tr(
-            "Open your server in the browser, where you say yes to rangée",
-        )));
-        let disconnect = gtk::Button::with_label(&tr("Disconnect"));
-        disconnect.set_tooltip_text(Some(&tr(
-            "Remove the key of this account from the keyring of the system",
-        )));
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        line.append(&address);
-        line.append(&connect);
-        line.append(&disconnect);
-        let note = gtk::Label::new(None);
-        note.set_xalign(0.0);
-        note.set_wrap(true);
-        note.set_max_width_chars(50);
-        note.add_css_class("dim-label");
-        let root = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        root.set_valign(gtk::Align::Center);
-        root.append(&line);
-        root.append(&note);
-
-        let typed = connect.clone();
-        address.connect_changed(move |address| {
-            typed.set_sensitive(!address.text().trim().is_empty());
-        });
-        let pressed = connect.clone();
-        address.connect_activate(move |_| {
-            pressed.activate();
-        });
-        let (typed, asked) = (address.clone(), sender.clone());
-        connect.connect_clicked(move |_| {
-            post(&asked, Message::ConnectPixelfed(typed.text().to_string()));
-        });
-        let asked = sender.clone();
-        disconnect.connect_clicked(move |_| post(&asked, Message::DisconnectPixelfed));
-        Account {
-            root,
-            address,
-            connect,
-            disconnect,
-            note,
-        }
-    }
-
-    /// Shows the account connected, `name` on the server at `address`, or
-    /// that there is none when the name is empty.
-    pub fn show(&self, address: &str, name: &str) {
-        let connected = !name.is_empty();
-        self.address.set_text(address);
-        // The key is for this server alone.
-        self.address.set_sensitive(!connected);
-        self.connect.set_visible(!connected);
-        self.connect.set_sensitive(!address.is_empty());
-        self.disconnect.set_visible(connected);
-        self.say(&match connected {
-            true => tr("Connected as {}").replace("{}", name),
-            false => String::new(),
-        });
-    }
-
-    /// Has the address typed, there being no account yet.
-    pub fn ask_address(&self) {
-        self.address.grab_focus();
-        self.say(&tr("Connect your account to share photos on it."));
-    }
-
-    pub fn say(&self, said: &str) {
-        self.note.set_text(said);
-        self.note.set_visible(!said.is_empty());
-    }
-}
 
 /// A photo to post, as the window proposes it.
 pub struct Proposed {

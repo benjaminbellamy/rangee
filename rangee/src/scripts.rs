@@ -177,7 +177,7 @@ fn headed(name: &str, about: &str, text: &str) -> String {
     format!("-- name: {name}\n-- about: {about}\n{text}")
 }
 
-fn told(path: &Path, error: std::io::Error) -> String {
+pub fn told(path: &Path, error: std::io::Error) -> String {
     format!("{}: {error}", path.display())
 }
 
@@ -322,7 +322,9 @@ impl Panel {
             row.set_subtitle(&script.header.about);
             let edit = gtk::Button::new();
             crate::button_face::dress(&edit, "document-edit-symbolic", &tr("Edit"));
-            edit.set_tooltip_text(Some(&tr("Open this script in your text editor")));
+            edit.set_tooltip_text(Some(&tr(
+                "Write this script, and try it on the selected photos",
+            )));
             edit.set_valign(gtk::Align::Center);
             let (to, file) = (self.sender.clone(), script.file.clone());
             edit.connect_clicked(move |_| post(&to, Message::EditScript(file.clone())));
@@ -484,11 +486,8 @@ pub fn asked_words(proposal: &Proposal) -> [String; 2] {
     [heading, about]
 }
 
-/// Shows what a script would change, and posts whether the user agrees.
-pub fn ask(parent: &impl IsA<gtk::Widget>, sender: &Sender<Message>, proposal: Proposal) {
-    let changes = &proposal.changes;
-    let [heading, about] = asked_words(&proposal);
-    let dialog = adw::AlertDialog::new(Some(&heading), Some(&about));
+/// What would change, one row for each photo.
+pub fn changes_list(changes: &[Agreed]) -> gtk::ListBox {
     let list = gtk::ListBox::new();
     list.add_css_class("boxed-list");
     list.set_selection_mode(gtk::SelectionMode::None);
@@ -506,6 +505,14 @@ pub fn ask(parent: &impl IsA<gtk::Widget>, sender: &Sender<Message>, proposal: P
         row.set_title(&words.replace("{}", &more.to_string()));
         list.append(&row);
     }
+    list
+}
+
+/// Shows what a script would change, and posts whether the user agrees.
+pub fn ask(parent: &impl IsA<gtk::Widget>, sender: &Sender<Message>, proposal: Proposal) {
+    let [heading, about] = asked_words(&proposal);
+    let dialog = adw::AlertDialog::new(Some(&heading), Some(&about));
+    let list = changes_list(&proposal.changes);
     // Room for the scrollbar, that is never over the words.
     list.set_margin_end(14);
     let scroller = gtk::ScrolledWindow::builder()

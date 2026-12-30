@@ -409,7 +409,13 @@ pub enum Message {
         file: String,
         key: Option<String>,
     },
+    /// Opens this script, told by its file, in the editor of rangée.
     EditScript(String),
+    /// Opens it in the text editor of the computer.
+    OpenScriptElsewhere(String),
+    /// The editor of this script asks for the selected photos, to try it.
+    TryScript(String),
+    EditorClosed(String),
     NewScript,
     OpenScripts,
     /// The scripts may have changed: the list and the menu are read again.

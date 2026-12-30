@@ -275,6 +275,8 @@ To build:
 - GTK 4, 4.22 or later (`libgtk-4-dev`), libadwaita, 1.7 or later
   (`libadwaita-1-dev`), and libshumate, the map library
   (`libshumate-dev`).
+- GtkSourceView, 5.18 or later (`libgtksourceview-5-dev`), for the editor of
+  scripts.
 - libheif, 1.20 or later (`libheif-dev`), to read HEIF photos.
 - libgphoto2 (`libgphoto2-dev`), to import from phones and cameras by USB,
   and libclang with its own headers, which the build uses to read it (on
@@ -315,7 +317,7 @@ Rust packages, fetched by Cargo:
 
 - `rangee`: `gtk4`, `libadwaita`, `libshumate`, `gstreamer`,
   `gstreamer-app`, `async-channel`, `chrono`, `gettext-rs`, `oo7`,
-  `serde_json`, and `glib-build-tools` to build.
+  `serde_json`, `sourceview5`, and `glib-build-tools` to build.
 - `rangee-core`: `age`, `base64`, `chrono`, `fast_image_resize`,
   `getrandom`, `gphoto2`, `hmac`, `jpeg-decoder`, `jpeg-encoder`,
   `kamadak-exif`, `libc`, `libheif-rs`, `mlua` (it brings Lua 5.4),
@@ -470,7 +472,7 @@ written in [Montserrat](https://github.com/JulietaUla/Montserrat) (SIL Open
 Font License 1.1): see [rangee/data/fonts](rangee/data/fonts/OFL.txt).
 
 The system libraries it uses are under the LGPL (GTK,
-libadwaita, libshumate, libheif, libde265, libgphoto2), BSD (protobuf-c) or in the
+libadwaita, libshumate, GtkSourceView, libheif, libde265, libgphoto2), BSD (protobuf-c) or in the
 public domain (SQLite). The packages carry the licence texts of all that is
 compiled in, gathered by `packaging/third-party-licences.py`: under
 `/usr/share/doc/rangee/third-party` for the `.deb`, under

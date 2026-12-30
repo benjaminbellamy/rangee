@@ -4927,9 +4927,55 @@ pub fn propose(
         RunOn::Rows(photos) => photos,
         RunOn::Named(names) => rows_named(&library, &names).map_err(|error| error.to_string())?,
     };
+    let text = Text {
+        called: &called,
+        text: &text,
+        programs: script.programs,
+    };
+    proposal_of(&library, root, &text, photos, language, cancel, progress)
+}
+
+/// What a script says, saved or not yet.
+pub struct Text<'a> {
+    /// The name of its file.
+    pub called: &'a str,
+    pub text: &'a str,
+    /// Whether it may ask for other programs.
+    pub programs: bool,
+}
+
+/// The same for a script being written, on a drive that is only looked at.
+pub fn try_script(
+    root: &Path,
+    script: &Text,
+    photos: Vec<PhotoRow>,
+    language: &str,
+    cancel: &Arc<AtomicBool>,
+) -> Result<Option<(Proposal, Vec<String>)>, String> {
+    let library = Library::open_to_look(root).map_err(|error| error.to_string())?;
+    proposal_of(
+        &library,
+        root,
+        script,
+        photos,
+        language,
+        cancel,
+        &mut |_, _| {},
+    )
+}
+
+fn proposal_of(
+    library: &Library,
+    root: &Path,
+    script: &Text,
+    photos: Vec<PhotoRow>,
+    language: &str,
+    cancel: &Arc<AtomicBool>,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<Option<(Proposal, Vec<String>)>, String> {
     let of = photos.len();
     let mut read =
-        read_for_script(&library, &photos, language).map_err(|error| error.to_string())?;
+        read_for_script(library, &photos, language).map_err(|error| error.to_string())?;
     if script.programs {
         let copies = folder_of_copies();
         for (nth, photo) in read.iter_mut().enumerate() {
@@ -4938,7 +4984,7 @@ pub fn propose(
             photo.copy = Some(copy.to_string_lossy().into_owned());
         }
     }
-    let ran = script::run(&text, &called, &read, cancel, &mut |done| {
+    let ran = script::run(script.text, script.called, &read, cancel, &mut |done| {
         progress(done, of)
     })?;
     let Some(ran) = ran else {
@@ -4957,7 +5003,7 @@ pub fn propose(
         .collect();
     let proposal = Proposal {
         root: root.to_path_buf(),
-        name: script::Header::of(&text, &called).name,
+        name: script::Header::of(script.text, script.called).name,
         of,
         changes,
         wrong: Vec::new(),

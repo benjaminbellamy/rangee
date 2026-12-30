@@ -13,8 +13,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use mlua::{
-    HookTriggers, Lua, LuaOptions, MetaMethod, StdLib, UserData, UserDataFields, UserDataMethods,
-    Value, VmState,
+    AnyUserData, FromLua, FromLuaMulti, HookTriggers, IntoLua, IntoLuaMulti, Lua, LuaOptions,
+    MetaMethod, StdLib, UserData, UserDataFields, UserDataMethods, Value, VmState,
 };
 
 use crate::albums::Change;
@@ -293,6 +293,137 @@ impl UserData for Photo {
     }
 }
 
+/// The names of what a photo gives to a script, as they are declared.
+#[derive(Default)]
+struct Names(Vec<String>);
+
+impl<T> UserDataFields<T> for Names {
+    fn add_field<V: IntoLua + 'static>(&mut self, name: impl Into<String>, _: V) {
+        self.0.push(format!("image.{}", name.into()));
+    }
+
+    fn add_field_method_get<M, R>(&mut self, name: impl Into<String>, _: M)
+    where
+        M: Fn(&Lua, &T) -> mlua::Result<R> + 'static,
+        R: IntoLua,
+    {
+        self.0.push(format!("image.{}", name.into()));
+    }
+
+    fn add_field_method_set<M, A>(&mut self, name: impl Into<String>, _: M)
+    where
+        M: FnMut(&Lua, &mut T, A) -> mlua::Result<()> + 'static,
+        A: FromLua,
+    {
+        self.0.push(format!("image.{} =", name.into()));
+    }
+
+    fn add_field_function_get<F, R>(&mut self, name: impl Into<String>, _: F)
+    where
+        F: Fn(&Lua, AnyUserData) -> mlua::Result<R> + 'static,
+        R: IntoLua,
+    {
+        self.0.push(format!("image.{}", name.into()));
+    }
+
+    fn add_field_function_set<F, A>(&mut self, name: impl Into<String>, _: F)
+    where
+        F: FnMut(&Lua, AnyUserData, A) -> mlua::Result<()> + 'static,
+        A: FromLua,
+    {
+        self.0.push(format!("image.{} =", name.into()));
+    }
+
+    // Lua's own, which a script does not write.
+    fn add_meta_field<V: IntoLua + 'static>(&mut self, _: impl Into<String>, _: V) {}
+
+    fn add_meta_field_with<F, R>(&mut self, _: impl Into<String>, _: F)
+    where
+        F: FnOnce(&Lua) -> mlua::Result<R> + 'static,
+        R: IntoLua,
+    {
+    }
+}
+
+impl<T> UserDataMethods<T> for Names {
+    fn add_method<M, A, R>(&mut self, name: impl Into<String>, _: M)
+    where
+        M: Fn(&Lua, &T, A) -> mlua::Result<R> + 'static,
+        A: FromLuaMulti,
+        R: IntoLuaMulti,
+    {
+        self.0.push(format!("image:{}", name.into()));
+    }
+
+    fn add_method_mut<M, A, R>(&mut self, name: impl Into<String>, _: M)
+    where
+        M: FnMut(&Lua, &mut T, A) -> mlua::Result<R> + 'static,
+        A: FromLuaMulti,
+        R: IntoLuaMulti,
+    {
+        self.0.push(format!("image:{}", name.into()));
+    }
+
+    fn add_function<F, A, R>(&mut self, name: impl Into<String>, _: F)
+    where
+        F: Fn(&Lua, A) -> mlua::Result<R> + 'static,
+        A: FromLuaMulti,
+        R: IntoLuaMulti,
+    {
+        self.0.push(format!("image.{}", name.into()));
+    }
+
+    fn add_function_mut<F, A, R>(&mut self, name: impl Into<String>, _: F)
+    where
+        F: FnMut(&Lua, A) -> mlua::Result<R> + 'static,
+        A: FromLuaMulti,
+        R: IntoLuaMulti,
+    {
+        self.0.push(format!("image.{}", name.into()));
+    }
+
+    fn add_meta_method<M, A, R>(&mut self, _: impl Into<String>, _: M)
+    where
+        M: Fn(&Lua, &T, A) -> mlua::Result<R> + 'static,
+        A: FromLuaMulti,
+        R: IntoLuaMulti,
+    {
+    }
+
+    fn add_meta_method_mut<M, A, R>(&mut self, _: impl Into<String>, _: M)
+    where
+        M: FnMut(&Lua, &mut T, A) -> mlua::Result<R> + 'static,
+        A: FromLuaMulti,
+        R: IntoLuaMulti,
+    {
+    }
+
+    fn add_meta_function<F, A, R>(&mut self, _: impl Into<String>, _: F)
+    where
+        F: Fn(&Lua, A) -> mlua::Result<R> + 'static,
+        A: FromLuaMulti,
+        R: IntoLuaMulti,
+    {
+    }
+
+    fn add_meta_function_mut<F, A, R>(&mut self, _: impl Into<String>, _: F)
+    where
+        F: FnMut(&Lua, A) -> mlua::Result<R> + 'static,
+        A: FromLuaMulti,
+        R: IntoLuaMulti,
+    {
+    }
+}
+
+/// All that a script may ask of a photo, as it writes it: `image.album` can
+/// be read, `image.rating =` can be written, `image:mark` can be called.
+pub fn names_of_an_image() -> Vec<String> {
+    let mut names = Names::default();
+    <Photo as UserData>::add_fields(&mut names);
+    <Photo as UserData>::add_methods(&mut names);
+    names.0
+}
+
 /// Lua with what a script may use: words, lists and figures. It reaches no
 /// file, no program and no network.
 fn enclosed(cancel: Arc<AtomicBool>, printed: Rc<RefCell<Vec<String>>>) -> mlua::Result<Lua> {
@@ -305,11 +436,11 @@ fn enclosed(cancel: Arc<AtomicBool>, printed: Rc<RefCell<Vec<String>>>) -> mlua:
     let print = lua.create_function(move |lua, words: mlua::Variadic<Value>| {
         let mut line = Vec::new();
         for word in words {
-            let word = lua.coerce_string(word.clone())?.map_or_else(
-                || format!("{word:?}"),
-                |text| text.to_string_lossy().to_string(),
-            );
-            line.push(word);
+            // Numbers and texts first: Lua writes 8.0 where Rust writes 8.
+            line.push(match lua.coerce_string(word.clone())? {
+                Some(text) => text.to_string_lossy().to_string(),
+                None => word.to_string()?,
+            });
         }
         let mut printed = printed.borrow_mut();
         if printed.len() < MOST_LINES {
@@ -349,6 +480,14 @@ fn in_plain_words(error: &mlua::Error, file: &str) -> String {
         Some(line) => format!("{file}:{line}: {words}"),
         None => words.to_string(),
     }
+}
+
+/// The line of the script `file` an error of [`run`] is about, from 1, and
+/// the error without it.
+pub fn line_of<'a>(error: &'a str, file: &str) -> Option<(u32, &'a str)> {
+    let rest = error.strip_prefix(file)?.strip_prefix(':')?;
+    let (line, words) = rest.split_once(':')?;
+    Some((line.parse().ok()?, words.trim_start()))
 }
 
 /// Runs the script `text`, in the file of that name, on each photo.
@@ -852,6 +991,12 @@ mod tests {
     }
 
     #[test]
+    fn what_is_no_text_is_printed_as_lua_writes_it() {
+        let ran = ran("print(true, nil, 1.5, \"a\")", &[photo("A")]).unwrap();
+        assert_eq!(ran.printed, ["true nil 1.5 a"]);
+    }
+
+    #[test]
     fn a_mistake_is_told_with_its_line() {
         let told = |text: &str| ran(text, &[photo("DSCF0001")]).unwrap_err();
         assert_eq!(
@@ -864,6 +1009,31 @@ mod tests {
         assert!(told("image.filename = \"other\"").contains("\"filename\""));
         assert!(told("image:move_to(\"a/b\")").contains("cannot be a name"));
         assert!(told("if image then").starts_with("mine.lua:1:"));
+    }
+
+    #[test]
+    fn the_line_of_a_mistake_is_found_in_what_is_told() {
+        let error = ran("\nimage.rate = 5", &[photo("DSCF0001")]).unwrap_err();
+        assert_eq!(
+            line_of(&error, "mine.lua"),
+            Some((2, "\"rate\" of an image cannot be written (DSCF0001)"))
+        );
+        assert_eq!(line_of(&error, "other.lua"), None);
+        assert_eq!(line_of("not enough memory", "mine.lua"), None);
+    }
+
+    #[test]
+    fn what_a_photo_gives_is_known_by_its_name() {
+        let names = names_of_an_image();
+        for name in [
+            "image.album",
+            "image.rating",
+            "image.rating =",
+            "image:mark",
+        ] {
+            assert!(names.iter().any(|known| known == name), "{name}");
+        }
+        assert!(!names.iter().any(|known| known == "image.album ="));
     }
 
     #[test]

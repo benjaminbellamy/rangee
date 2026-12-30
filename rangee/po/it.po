@@ -2867,6 +2867,438 @@ msgstr "una copia è altrove"
 msgid "no copy somewhere else"
 msgstr "nessuna copia altrove"
 
+msgid "Save the script. It changes no photo"
+msgstr "Salva lo script. Nessuna foto cambia"
+
+msgid "Try"
+msgstr "Prova"
+
+msgid "List what the script would change on the photos selected in rangée. Nothing is written, and no other program is run"
+msgstr "Elenca ciò che lo script cambierebbe nelle foto selezionate in rangée. Nulla viene scritto e nessun altro programma viene avviato"
+
+msgid "Stop this try"
+msgstr "Ferma questa prova"
+
+msgid "Open in another editor"
+msgstr "Apri in un altro editor"
+
+msgid "Save the script, then open it in the text editor of your computer"
+msgstr "Salva lo script, poi lo apre nell'editor di testo del tuo computer"
+
+msgid "Select photos in rangée, then press “Try”: what the script would change is listed here, and nothing is written."
+msgstr "Seleziona delle foto in rangée, poi premi «Prova»: qui compare l'elenco di ciò che lo script cambierebbe, e nulla viene scritto."
+
+msgid "Another program changed this script"
+msgstr "Un altro programma ha modificato questo script"
+
+msgid "Its file is no longer as it was when you began. Saving replaces it by what is written here."
+msgstr "Il suo file non è più com'era quando hai cominciato. Salvando, viene sostituito da ciò che è scritto qui."
+
+msgid "Replace"
+msgstr "Sostituisci"
+
+msgid "Save the changes of “{}”?"
+msgstr "Salvare le modifiche di «{}»?"
+
+msgid "What you changed is lost if you do not save it."
+msgstr "Ciò che hai cambiato va perso se non lo salvi."
+
+msgid "Do not save"
+msgstr "Non salvare"
+
+msgid "A click explains a word, a double click writes it in the script"
+msgstr "Un clic spiega una parola, un doppio clic la scrive nello script"
+
+msgid "All that a script can use. A click on a word explains it, a double click writes it in the script."
+msgstr "Tutto ciò che uno script può usare. Un clic su una parola la spiega, un doppio clic la scrive nello script."
+
+msgid "Stopped"
+msgstr "Interrotto"
+
+msgid "The script could not be tried"
+msgstr "Non è stato possibile provare lo script"
+
+msgid "What the script says"
+msgstr "Che cosa dice lo script"
+
+msgid "There is a mistake on line {}"
+msgstr "C'è un errore alla riga {}"
+
+msgid "Undo"
+msgstr "Annulla l’azione"
+
+msgid "Take back what you wrote last"
+msgstr "Annulla l'ultima cosa che hai scritto"
+
+msgid "Redo"
+msgstr "Ripeti"
+
+msgid "Write again what you took back"
+msgstr "Riscrive ciò che hai annullato"
+
+msgid "Search the script"
+msgstr "Cerca nello script"
+
+msgid "Enter goes to the next one, Shift+Enter to the one before"
+msgstr "Invio va al successivo, Maiusc+Invio al precedente"
+
+msgid "The photo"
+msgstr "La foto"
+
+msgid "To read"
+msgstr "Da leggere"
+
+msgid "The name of the file of the photo"
+msgstr "Il nome del file della foto"
+
+msgid "When the photo was taken: year, month, day, hours, minutes and seconds"
+msgstr "Quando è stata scattata la foto: anno, mese, giorno, ore, minuti e secondi"
+
+msgid "The camera, or nil when it is not known"
+msgstr "La fotocamera, o nil se non è nota"
+
+msgid "The lens, or nil when it is not known"
+msgstr "L'obiettivo, o nil se non è noto"
+
+msgid "The latitude in degrees, or nil when the place is not known"
+msgstr "La latitudine in gradi, o nil se il luogo non è noto"
+
+msgid "The longitude in degrees, or nil when the place is not known"
+msgstr "La longitudine in gradi, o nil se il luogo non è noto"
+
+msgid "The country, or nil when it is not known"
+msgstr "Il paese, o nil se non è noto"
+
+msgid "The city, or nil when it is not known"
+msgstr "La città, o nil se non è nota"
+
+msgid "The name of the album, or nil for a photo in no album"
+msgstr "Il nome dell'album, o nil per una foto senza album"
+
+msgid "The list of the people named on the photo"
+msgstr "L'elenco delle persone nominate nella foto"
+
+msgid "Whether the photo is marked for the trash: true or false"
+msgstr "Se la foto è contrassegnata per il cestino: true (sì) o false (no)"
+
+msgid "To read and change"
+msgstr "Da leggere e cambiare"
+
+msgid "Your hearts, from 0 to 5"
+msgstr "I tuoi cuori, da 0 a 5"
+
+msgid "The title. It is \"\" when there is none"
+msgstr "Il titolo. È \"\" quando non c'è"
+
+msgid "The caption. It is \"\" when there is none"
+msgstr "La didascalia. È \"\" quando non c'è"
+
+msgid "The red label: true or false. A photo has one label at most"
+msgstr "L'etichetta rossa: true (sì) o false (no). Una foto ha al massimo un'etichetta"
+
+msgid "The yellow label: true or false. A photo has one label at most"
+msgstr "L'etichetta gialla: true (sì) o false (no). Una foto ha al massimo un'etichetta"
+
+msgid "The green label: true or false. A photo has one label at most"
+msgstr "L'etichetta verde: true (sì) o false (no). Una foto ha al massimo un'etichetta"
+
+msgid "The blue label: true or false. A photo has one label at most"
+msgstr "L'etichetta blu: true (sì) o false (no). Una foto ha al massimo un'etichetta"
+
+msgid "The purple label: true or false. A photo has one label at most"
+msgstr "L'etichetta viola: true (sì) o false (no). Una foto ha al massimo un'etichetta"
+
+msgid "Whether the photo has this keyword: true or false"
+msgstr "Se la foto ha questa parola chiave: true (sì) o false (no)"
+
+msgid "The list of the keywords of the photo"
+msgstr "L'elenco delle parole chiave della foto"
+
+msgid "Adds a keyword"
+msgstr "Aggiunge una parola chiave"
+
+msgid "Takes a keyword away"
+msgstr "Toglie una parola chiave"
+
+msgid "Album and trash"
+msgstr "Album e cestino"
+
+msgid "Moves the photo to this album, which is made if it does not exist"
+msgstr "Sposta la foto in questo album, che viene creato se non esiste"
+
+msgid "Marks the photo for the trash"
+msgstr "Contrassegna la foto per il cestino"
+
+msgid "Takes the mark for the trash away"
+msgstr "Toglie il contrassegno per il cestino"
+
+msgid "Other programs"
+msgstr "Altri programmi"
+
+msgid "Runs another program, with the words it needs. Only once you allowed it in the settings, under Scripts"
+msgstr "Avvia un altro programma, con le parole che gli servono. Solo se lo hai permesso nelle impostazioni, sotto Script"
+
+msgid "Where to find the copy of the photo made for the other programs. It is deleted when they end"
+msgstr "Dove si trova la copia della foto fatta per gli altri programmi. Viene eliminata quando finiscono"
+
+msgid "To show a line"
+msgstr "Per mostrare una riga"
+
+msgid "Shows a line: under the script when you try it, in the Log when you run it"
+msgstr "Mostra una riga: sotto lo script quando lo provi, nel Registro quando lo esegui"
+
+msgid "The Lua language"
+msgstr "Il linguaggio Lua"
+
+msgid "To build a script"
+msgstr "Per costruire uno script"
+
+msgid "A note for yourself: the rest of the line does nothing"
+msgstr "Una nota per te: il resto della riga non fa nulla"
+
+msgid "Does something only when a condition is true"
+msgstr "Fa qualcosa solo quando una condizione è vera"
+
+msgid "Compares: equal, different, less, more, less or equal, more or equal"
+msgstr "Confronta: uguale, diverso, minore, maggiore, minore o uguale, maggiore o uguale"
+
+msgid "Joins conditions"
+msgstr "Unisce delle condizioni"
+
+msgid "Joins two texts"
+msgstr "Unisce due testi"
+
+msgid "Counts. // divides without decimals, % gives what is left, ^ is the power"
+msgstr "Calcola. // divide senza decimali, % dà il resto, ^ è la potenza"
+
+msgid "The length of a text or of a list"
+msgstr "La lunghezza di un testo o di un elenco"
+
+msgid "Gives a name to something, to use it further down"
+msgstr "Dà un nome a qualcosa, per usarlo più in basso"
+
+msgid "Does the same with each item of a list"
+msgstr "Fa la stessa cosa con ogni elemento di un elenco"
+
+msgid "Does the same several times, counting"
+msgstr "Fa la stessa cosa più volte, contando"
+
+msgid "Does the same as long as a condition is true"
+msgstr "Fa la stessa cosa finché una condizione è vera"
+
+msgid "Leaves a loop before its end"
+msgstr "Esce da un ciclo prima della fine"
+
+msgid "Gives a name to several lines, to use them more than once"
+msgstr "Dà un nome a più righe, per usarle più di una volta"
+
+msgid "Ends the script for this photo, or gives the result of a function"
+msgstr "Termina lo script per questa foto, o dà il risultato di una funzione"
+
+msgid "A list, or a table of names and values"
+msgstr "Un elenco, o una tabella di nomi e valori"
+
+msgid "Lists and errors"
+msgstr "Elenchi ed errori"
+
+msgid "Goes through a list in its order, with the number of each item"
+msgstr "Percorre un elenco nel suo ordine, con il numero di ogni elemento"
+
+msgid "Goes through a table of names and values, in no order"
+msgstr "Percorre una tabella di nomi e valori, senza ordine"
+
+msgid "The first item of a table, or nil when it is empty"
+msgstr "Il primo elemento di una tabella, o nil se è vuota"
+
+msgid "The values from this number on"
+msgstr "I valori a partire da questo numero"
+
+msgid "What a value is: \"string\", \"number\", \"boolean\", \"table\", \"function\" or \"nil\""
+msgstr "Che cos'è un valore: \"string\" (testo), \"number\" (numero), \"boolean\" (vero o falso), \"table\", \"function\" o \"nil\" (nulla)"
+
+msgid "Turns a value into a text"
+msgstr "Trasforma un valore in testo"
+
+msgid "Turns a text into a number, or gives nil when it is none"
+msgstr "Trasforma un testo in numero, o dà nil se non lo è"
+
+msgid "Stops the script with this message when the value is false or nil"
+msgstr "Ferma lo script con questo messaggio quando il valore è false o nil"
+
+msgid "Stops the script with this message"
+msgstr "Ferma lo script con questo messaggio"
+
+msgid "Runs a function and goes on if it fails: gives false and the error"
+msgstr "Esegue una funzione e continua se fallisce: dà false e l'errore"
+
+msgid "Texts: string"
+msgstr "Testi: string"
+
+msgid "The length of a text, in bytes: a letter with an accent counts for two or more"
+msgstr "La lunghezza di un testo, in byte: una lettera accentata conta per due o più"
+
+msgid "In small letters. Letters with accents stay as they are"
+msgstr "In minuscolo. Le lettere accentate restano come sono"
+
+msgid "In capitals. Letters with accents stay as they are"
+msgstr "In maiuscolo. Le lettere accentate restano come sono"
+
+msgid "A part of a text, from one place to another"
+msgstr "Una parte di un testo, da un punto a un altro"
+
+msgid "Where a text is found in another one, or nil"
+msgstr "Dove si trova un testo dentro un altro, o nil"
+
+msgid "The part of a text that has this pattern, or nil. %d is a figure, %a a letter, + means several"
+msgstr "La parte di un testo che ha questa forma, o nil. %d è una cifra, %a una lettera, + vuol dire più di una"
+
+msgid "Goes through all the parts that have this pattern"
+msgstr "Percorre tutte le parti che hanno questa forma"
+
+msgid "Replaces a text by another one, and tells how many times"
+msgstr "Sostituisce un testo con un altro, e dice quante volte"
+
+msgid "Writes values in a given form: %03d is a number with three figures, %.1f one decimal, %s a text"
+msgstr "Scrive dei valori in una forma data: %03d è un numero di tre cifre, %.1f con un decimale, %s un testo"
+
+msgid "The same text several times"
+msgstr "Lo stesso testo più volte"
+
+msgid "The text from its end to its beginning"
+msgstr "Il testo dalla fine all'inizio"
+
+msgid "The code of a letter"
+msgstr "Il codice di una lettera"
+
+msgid "The letter of a code"
+msgstr "La lettera di un codice"
+
+msgid "Lists: table"
+msgstr "Elenchi: table"
+
+msgid "Joins the items of a list into one text"
+msgstr "Unisce gli elementi di un elenco in un solo testo"
+
+msgid "Adds an item to a list"
+msgstr "Aggiunge un elemento a un elenco"
+
+msgid "Takes an item away from a list, by its number"
+msgstr "Toglie un elemento da un elenco, in base al numero"
+
+msgid "Puts a list in order"
+msgstr "Mette in ordine un elenco"
+
+msgid "The items of a list, one by one"
+msgstr "Gli elementi di un elenco, uno per uno"
+
+msgid "Makes a list of values, with their number in n"
+msgstr "Crea un elenco di valori, con il loro numero in n"
+
+msgid "Copies items of a list to another place of it"
+msgstr "Copia elementi di un elenco in un altro punto dello stesso"
+
+msgid "Numbers: math"
+msgstr "Numeri: math"
+
+msgid "The whole number below"
+msgstr "Il numero intero inferiore"
+
+msgid "The whole number above"
+msgstr "Il numero intero superiore"
+
+msgid "The smallest of the numbers"
+msgstr "Il più piccolo dei numeri"
+
+msgid "The largest of the numbers"
+msgstr "Il più grande dei numeri"
+
+msgid "The number without its minus sign"
+msgstr "Il numero senza il segno meno"
+
+msgid "A whole number at random, between two others"
+msgstr "Un numero intero a caso, tra altri due"
+
+msgid "Makes math.random() give the same numbers each time"
+msgstr "Fa sì che math.random() dia ogni volta gli stessi numeri"
+
+msgid "The square root"
+msgstr "La radice quadrata"
+
+msgid "The number e to this power"
+msgstr "Il numero e elevato a questa potenza"
+
+msgid "The logarithm, in the base you give"
+msgstr "Il logaritmo, nella base che indichi"
+
+msgid "What is left of a division"
+msgstr "Il resto di una divisione"
+
+msgid "The whole part of a number, and its decimals"
+msgstr "La parte intera di un numero, e i suoi decimali"
+
+msgid "Whether a number is whole (\"integer\") or has decimals (\"float\")"
+msgstr "Se un numero è intero (\"integer\") o ha decimali (\"float\")"
+
+msgid "The number without decimals, or nil when it has some"
+msgstr "Il numero senza decimali, o nil se ne ha"
+
+msgid "The number pi"
+msgstr "Il numero pi greco"
+
+msgid "More than any number"
+msgstr "Più di qualsiasi numero"
+
+msgid "The largest whole number"
+msgstr "Il più grande numero intero"
+
+msgid "The smallest whole number"
+msgstr "Il più piccolo numero intero"
+
+msgid "Turns degrees into radians"
+msgstr "Trasforma i gradi in radianti"
+
+msgid "Turns radians into degrees"
+msgstr "Trasforma i radianti in gradi"
+
+msgid "The sine of an angle in radians"
+msgstr "Il seno di un angolo in radianti"
+
+msgid "The cosine of an angle in radians"
+msgstr "Il coseno di un angolo in radianti"
+
+msgid "The tangent of an angle in radians"
+msgstr "La tangente di un angolo in radianti"
+
+msgid "The angle that has this sine, in radians"
+msgstr "L'angolo che ha questo seno, in radianti"
+
+msgid "The angle that has this cosine, in radians"
+msgstr "L'angolo che ha questo coseno, in radianti"
+
+msgid "The angle that has this tangent, in radians"
+msgstr "L'angolo che ha questa tangente, in radianti"
+
+msgid "Letters with accents: utf8"
+msgstr "Lettere accentate: utf8"
+
+msgid "How many letters a text has, those with accents too"
+msgstr "Quante lettere ha un testo, anche quelle accentate"
+
+msgid "The letter of a Unicode number"
+msgstr "La lettera di un numero Unicode"
+
+msgid "The Unicode number of a letter"
+msgstr "Il numero Unicode di una lettera"
+
+msgid "Goes through the letters of a text, with their place and Unicode number"
+msgstr "Percorre le lettere di un testo, con la loro posizione e il numero Unicode"
+
+msgid "The byte where a letter begins, by its number"
+msgstr "Il byte in cui comincia una lettera, in base al numero"
+
+msgid "The pattern of one letter, for string.gmatch()"
+msgstr "La forma di una lettera, per string.gmatch()"
+
 msgid "Title from the album"
 msgstr "Titolo dall'album"
 
@@ -2900,8 +3332,8 @@ msgstr "Un tasto appartiene a un solo script: un altro che lo ha lo perde"
 msgid "There is no script yet"
 msgstr "Non c'è ancora nessuno script"
 
-msgid "Open this script in your text editor"
-msgstr "Apri questo script nel tuo editor di testo"
+msgid "Write this script, and try it on the selected photos"
+msgstr "Scrivi questo script e provalo sulle foto selezionate"
 
 msgid "Use this script: it is in the right-click menu of the photos"
 msgstr "Usa questo script: è nel menu del clic destro delle foto"
@@ -3328,9 +3760,6 @@ msgstr "L’unità non è stata svuotata"
 
 msgid "NOT deleted:"
 msgstr "NON eliminata:"
-
-msgid "Stopped"
-msgstr "Interrotto"
 
 msgid "The photos were not brought"
 msgstr "Le foto non sono state portate"
@@ -5129,8 +5558,8 @@ msgstr "Script in Lua"
 msgid "A script is a small text file that does the same work on many photos: hearts, labels, titles, captions, keywords, albums, marks for the trash. Switch one on, select photos, then right-click them and choose Scripts. rangée first shows what would change, and you agree or not. A script never deletes a photo."
 msgstr "Uno script è un piccolo file di testo che fa lo stesso lavoro su molte foto: cuori, etichette, titoli, didascalie, parole chiave, album, contrassegni per il cestino. Attivane uno, seleziona delle foto, poi fai clic destro e scegli Script. rangée mostra prima che cosa cambierebbe, e tu accetti o no. Uno script non elimina mai una foto."
 
-msgid "Make a script and open it in your text editor: it says all that can be written in it"
-msgstr "Crea uno script e aprilo nel tuo editor di testo: dice tutto ciò che vi si può scrivere"
+msgid "Make a script and open it, to write it. All that can be written in it is listed beside"
+msgstr "Crea uno script e lo apre, per scriverlo. Accanto c'è tutto ciò che ci si può scrivere"
 
 msgid "Open the folder"
 msgstr "Apri la cartella"
@@ -5275,9 +5704,6 @@ msgstr "Registro"
 
 msgid "Show or hide what rangée wrote down as it worked"
 msgstr "Mostra o nasconde ciò che rangée ha annotato durante il lavoro"
-
-msgid "Undo"
-msgstr "Annulla l’azione"
 
 msgid "Put the photos back as they were"
 msgstr "Rimetti le foto com'erano"
@@ -6055,6 +6481,9 @@ msgstr "Script"
 
 msgid "Open rangée to agree or not"
 msgstr "Apri rangée per accettare o no"
+
+msgid "Select a photo in rangée first"
+msgstr "Seleziona prima una foto in rangée"
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Gli album non possono essere modificati mentre un'attività è in corso: attendere che termini."

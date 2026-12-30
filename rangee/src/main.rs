@@ -62,6 +62,8 @@ mod resume;
 mod rights;
 mod ruler;
 mod safety;
+mod script_editor;
+mod script_tree;
 mod scripts;
 mod setting_pages;
 mod settings;

@@ -103,6 +103,7 @@ use crate::resume::{self, Unfinished};
 use crate::rights;
 use crate::ruler::Ruler;
 use crate::safety;
+use crate::script_editor::{Editor, Trial};
 use crate::scripts;
 use crate::setting_pages;
 use crate::settings::{
@@ -3524,6 +3525,8 @@ pub struct Ui {
     ways: setting_pages::Ways,
     safety: dashboard::Safe,
     script_panel: scripts::Panel,
+    /// The scripts being written, each in its window.
+    editors: RefCell<Vec<Rc<Editor>>>,
     /// Those of the menu of the photos.
     script_menu: gio::Menu,
     scripts: RefCell<Vec<scripts::Script>>,
@@ -10742,7 +10745,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "list-add-symbolic",
             tr("New script"),
             tr(
-                "Make a script and open it in your text editor: it says all that can be written in it",
+                "Make a script and open it, to write it. All that can be written in it is listed beside",
             ),
             (|| Message::NewScript) as fn() -> Message,
         ),
@@ -11498,6 +11501,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ways: ways_to_share,
         safety,
         script_panel,
+        editors: RefCell::default(),
         script_menu,
         scripts: RefCell::default(),
         script_keys,
@@ -14926,11 +14930,21 @@ impl Ui {
                 }
                 self.use_scripts();
             }
-            Message::EditScript(file) => self.open_script(&scripts::folder().join(file)),
+            Message::EditScript(file) => self.edit_script(&file),
+            Message::OpenScriptElsewhere(file) => {
+                self.open_script(&scripts::folder().join(file));
+            }
+            Message::TryScript(file) => self.try_script(&file),
+            Message::EditorClosed(file) => {
+                self.editors
+                    .borrow_mut()
+                    .retain(|editor| editor.file != file);
+            }
             Message::NewScript => match scripts::make(&scripts::folder()) {
                 Ok(path) => {
                     self.read_scripts();
-                    self.open_script(&path);
+                    let file = path.file_name().unwrap_or_default();
+                    self.edit_script(&file.to_string_lossy());
                 }
                 Err(error) => self.say(&error),
             },
@@ -15109,6 +15123,11 @@ impl Ui {
                     .present();
             }
             Message::Quit => {
+                let editors = self.editors.borrow();
+                if let Some(editor) = editors.iter().find(|editor| editor.is_changed()) {
+                    return editor.close(Some(Message::Quit));
+                }
+                drop(editors);
                 let running = {
                     let state = self.state.borrow();
                     state.tasks.values().filter(|task| !task.finished).count()
@@ -19443,12 +19462,16 @@ impl Ui {
         self.state.borrow_mut().undo = None;
     }
 
-    /// Runs a script on the selected photos, which it does not change yet.
-    fn run_script(&self, file: &str) {
-        let photos: Vec<PhotoRow> = selected_rows(&self.photo_selection)
+    fn rows_selected(&self) -> Vec<PhotoRow> {
+        selected_rows(&self.photo_selection)
             .iter()
             .map(|row| row.borrow::<ListedPhoto>().photo.clone())
-            .collect();
+            .collect()
+    }
+
+    /// Runs a script on the selected photos, which it does not change yet.
+    fn run_script(&self, file: &str) {
+        let photos = self.rows_selected();
         let Some(root) = self.library_root() else {
             return;
         };
@@ -19626,6 +19649,39 @@ impl Ui {
             });
             let key = gtk::ShortcutTrigger::parse_string(&key);
             keys.add_shortcut(gtk::Shortcut::new(key, Some(run)));
+        }
+    }
+
+    fn edit_script(&self, file: &str) {
+        let known = self.editors.borrow();
+        if let Some(editor) = known.iter().find(|editor| editor.file == file) {
+            return editor.present();
+        }
+        drop(known);
+        match Editor::open(&self.window, &self.sender, scripts::folder().join(file)) {
+            Ok(editor) => {
+                editor.present();
+                self.editors.borrow_mut().push(editor);
+            }
+            Err(error) => self.say(&error),
+        }
+    }
+
+    /// Has a script being written tried on the selected photos.
+    fn try_script(&self, file: &str) {
+        let editors = self.editors.borrow();
+        let Some(editor) = editors.iter().find(|editor| editor.file == file) else {
+            return;
+        };
+        let photos = self.rows_selected();
+        match self.library_root() {
+            Some(root) if !photos.is_empty() => editor.try_on(Trial {
+                root,
+                photos,
+                programs: scripts::Chosen::read(&self.settings).may_run_programs(file),
+                language: self.place_language(),
+            }),
+            _ => editor.say(&tr("Select a photo in rangée first")),
         }
     }
 

@@ -18,6 +18,7 @@ pango = { version = "0.22.9", features = ["v1_56"] }
 shumate = { version = "0.8.1", package = "libshumate" }
 serde_json = "1.0.157"
 oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
+sourceview5 = { version = "0.11.3", features = ["v5_18"] }
 
 [build-dependencies]
 glib-build-tools = "0.22.8"

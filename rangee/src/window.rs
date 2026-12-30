@@ -4453,6 +4453,12 @@ fn setting_licence(
         post(&changed, Message::LargestOn(service, size.chosen()));
     });
     setting_line(table, &left_label(&tr("Largest size"), None), &largest.root);
+    let quality = rights::quality_field(settings.quality_on(service));
+    let changed = sender.clone();
+    quality.connect_value_changed(move |quality| {
+        post(&changed, Message::QualityOn(service, quality.value() as u8));
+    });
+    setting_line(table, &left_label(&tr("JPEG quality (%)"), None), &quality);
 }
 
 pub fn setting_note(text: &str) -> gtk::Label {
@@ -9448,13 +9454,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "The most pixels of the longer side of the copied image; a smaller photo is not enlarged",
         ),
     );
-    let copy_quality = gtk::SpinButton::with_range(10.0, 100.0, 5.0);
-    copy_quality.set_value(f64::from(copy_as.quality));
-    copy_quality.set_halign(gtk::Align::Start);
-    copy_quality.set_valign(gtk::Align::Center);
-    copy_quality.set_tooltip_text(Some(&tr(
-        "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws",
-    )));
+    let copy_quality = rights::quality_field(copy_as.quality);
     let metadata_names = [
         tr("Copy all metadata"),
         tr("Copy metadata without the location"),
@@ -13399,6 +13399,7 @@ impl Ui {
                 rights,
                 marks,
                 largest,
+                quality,
             } => {
                 let Some(root) = self.library_root() else {
                     return;
@@ -13416,6 +13417,7 @@ impl Ui {
                     rights,
                     marks,
                     largest,
+                    quality,
                 });
             }
             Message::Published => {
@@ -14279,6 +14281,11 @@ impl Ui {
             }
             Message::LargestOn(service, largest) => {
                 if let Err(error) = self.settings.set_largest_on(service, largest) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
+            Message::QualityOn(service, quality) => {
+                if let Err(error) = self.settings.set_quality_on(service, quality) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
@@ -17961,6 +17968,7 @@ impl Ui {
             }
             rights.marks = rights::Asked::parse(&before.marks);
             rights.largest = before.largest;
+            rights.quality = before.quality;
         }
         let title = before.as_ref().map_or(name, |before| before.title.clone());
         let photos = photos.into_iter();
@@ -18085,6 +18093,7 @@ impl Ui {
             licence: self.settings.licence_on(service),
             marks: self.settings.marks_on(service),
             largest: self.settings.largest_on(service),
+            quality: self.settings.quality_on(service),
             author: self.settings.author(),
             photos: photos
                 .iter()

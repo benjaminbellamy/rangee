@@ -671,10 +671,11 @@ fn what_the_copies_weigh_is_told_from_a_few_of_them() {
     let library = library(dir.path());
     let root = library.root();
     let photos = chosen(&[1, 2, 3]);
-    let all = weight(root, &photos, None).unwrap();
+    let all = weight(root, &photos, None, 88).unwrap();
     assert!(all > 0);
-    assert!(weight(root, &photos[..1], None).unwrap() < all);
-    assert_eq!(weight(root, &[], None).unwrap(), 0);
+    assert!(weight(root, &photos[..1], None, 88).unwrap() < all);
+    assert_eq!(weight(root, &[], None, 88).unwrap(), 0);
+    assert!(weight(root, &photos, None, 20).unwrap() < all);
 }
 
 #[test]

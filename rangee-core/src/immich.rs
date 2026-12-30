@@ -49,7 +49,7 @@ pub struct HeldAlbum {
 }
 
 /// Of the copies sent in place of the files.
-const COPY_QUALITY: u8 = 95;
+pub const COPY_QUALITY: u8 = 95;
 
 /// An account on an Immich server.
 pub struct Immich {
@@ -59,6 +59,7 @@ pub struct Immich {
     rights: Option<Rights>,
     marks: Option<Marks>,
     largest: Option<u32>,
+    quality: u8,
 }
 
 /// Told by its first bytes: raw files are not read whole for it.
@@ -190,6 +191,7 @@ impl Immich {
             rights: None,
             marks: None,
             largest: None,
+            quality: COPY_QUALITY,
         }
     }
 
@@ -210,13 +212,19 @@ impl Immich {
         Immich { largest, ..self }
     }
 
+    /// Has the copies, where some are sent, made in this quality, from 1 to
+    /// 100.
+    pub fn of_quality(self, quality: u8) -> Immich {
+        Immich { quality, ..self }
+    }
+
     /// What is sent in place of a file, when it is not the file itself.
     fn copy_of(&self, file: &Path, code: Option<&str>) -> Result<Option<Vec<u8>>> {
         let copy = match self.sends() {
             Sends::Copies | Sends::CodedCopies => {
                 let copy = CopyAs {
                     longest: self.largest,
-                    quality: COPY_QUALITY,
+                    quality: self.quality,
                     metadata: Metadata::All,
                 };
                 // Never sent without the marks that were asked for.

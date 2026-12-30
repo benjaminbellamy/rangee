@@ -204,6 +204,18 @@ pub fn largest_tooltip() -> String {
     tr("The most pixels of the longer side of the shared photos")
 }
 
+/// The quality of the JPEG copies, in percent.
+pub fn quality_field(quality: u8) -> gtk::SpinButton {
+    let field = gtk::SpinButton::with_range(10.0, 100.0, 5.0);
+    field.set_value(f64::from(quality));
+    field.set_halign(gtk::Align::Start);
+    field.set_valign(gtk::Align::Center);
+    field.set_tooltip_text(Some(&tr(
+        "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws",
+    )));
+    field
+}
+
 /// The list of the corners the marks go in.
 pub fn corner_list(chosen: Corner) -> gtk::DropDown {
     let names = corner_names();
@@ -311,6 +323,7 @@ pub struct Proposed {
     pub licence: Option<Licence>,
     pub marks: Asked,
     pub largest: Option<u32>,
+    pub quality: u8,
     pub author: String,
     /// The photos to share, each by the folder that holds it and its name.
     pub photos: Vec<(PathBuf, String)>,
@@ -355,6 +368,7 @@ pub struct Fields {
     hidden: gtk::CheckButton,
     corner: gtk::DropDown,
     largest: LargestSize,
+    quality: gtk::SpinButton,
     /// What is said of the copies, when there is something to say.
     copies: Option<gtk::Label>,
     /// What is only there with marks.
@@ -460,6 +474,8 @@ impl Fields {
         root.append(&marked);
         let largest = LargestSize::new(proposed.largest, &largest_tooltip());
         root.append(&line(&tr("Largest size"), &largest.root));
+        let quality = quality_field(proposed.quality);
+        root.append(&line(&tr("JPEG quality (%)"), &quality));
         let copies = of_copies.map(setting_note);
         if let Some(copies) = &copies {
             root.append(copies);
@@ -475,6 +491,7 @@ impl Fields {
             hidden,
             corner,
             largest,
+            quality,
             copies,
             marked,
             tried,
@@ -526,6 +543,8 @@ impl Fields {
         self.marked.set_visible(asked.seen());
         if let Some(copies) = &self.copies {
             copies.set_visible(self.makes_copies());
+            // The files themselves go as they are.
+            self.quality.set_sensitive(self.makes_copies());
         }
         if !asked.seen() {
             return;
@@ -592,6 +611,8 @@ impl Fields {
             tick.connect_toggled(move |_| ticked());
         }
         self.largest.connect_changed(changed.clone());
+        let typed = changed.clone();
+        self.quality.connect_value_changed(move |_| typed());
         for list in [&self.licence, &self.corner] {
             let chosen = changed.clone();
             list.connect_selected_notify(move |_| chosen());
@@ -600,6 +621,10 @@ impl Fields {
 
     pub fn largest(&self) -> Option<u32> {
         self.largest.chosen()
+    }
+
+    pub fn quality(&self) -> u8 {
+        self.quality.value() as u8
     }
 
     /// Whether copies are to be made of the photos, whatever their file.

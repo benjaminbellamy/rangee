@@ -606,6 +606,11 @@ fn largest_key(service: &str) -> String {
     format!("largest-{service}")
 }
 
+/// Where the quality of the copies for a service is kept.
+fn quality_key(service: &str) -> String {
+    format!("quality-{service}")
+}
+
 /// Where the marks proposed on a service are kept.
 fn marks_key(service: &str) -> String {
     format!("marks-{service}")
@@ -1344,6 +1349,31 @@ impl Settings {
         self.save()
     }
 
+    /// The quality of the JPEG copies shared on this service, in percent.
+    pub fn quality_on(&self, service: &str) -> u8 {
+        let usual = match service {
+            rangee_core::link::NAME => rangee_core::link::QUALITY,
+            rangee_core::pixelfed::NAME => rangee_core::pixelfed::QUALITY,
+            _ => rangee_core::immich::COPY_QUALITY,
+        };
+        self.quality_kept(&quality_key(service), usual)
+    }
+
+    pub fn set_quality_on(&self, service: &str, quality: u8) -> Result<(), glib::Error> {
+        let kept = i32::from(quality);
+        self.file.set_integer(GROUP, &quality_key(service), kept);
+        self.save()
+    }
+
+    fn quality_kept(&self, key: &str, usual: u8) -> u8 {
+        self.file
+            .integer(GROUP, key)
+            .ok()
+            .and_then(|quality| u8::try_from(quality).ok())
+            .filter(|quality| (1..=100).contains(quality))
+            .unwrap_or(usual)
+    }
+
     /// The marks proposed for the photos shared on this service; none at
     /// first.
     pub fn marks_on(&self, service: &str) -> Asked {
@@ -1943,13 +1973,7 @@ impl Settings {
                     .or(Some(USUAL_COPY_SIZE)),
                 Err(_) => Some(USUAL_COPY_SIZE),
             },
-            quality: self
-                .file
-                .integer(GROUP, COPY_QUALITY)
-                .ok()
-                .and_then(|quality| u8::try_from(quality).ok())
-                .filter(|quality| (1..=100).contains(quality))
-                .unwrap_or(USUAL_COPY_QUALITY),
+            quality: self.quality_kept(COPY_QUALITY, USUAL_COPY_QUALITY),
             // Nothing goes out with an image unless the user says so.
             metadata: self
                 .file
@@ -2384,6 +2408,10 @@ mod tests {
         assert_eq!(settings.largest_on("immich"), None);
         assert_eq!(settings.largest_on("link"), Some(2048));
         settings.set_largest_on("link", None).unwrap();
+        let on = |service| settings.quality_on(service);
+        assert_eq!((on("immich"), on("pixelfed"), on("link")), (95, 90, 88));
+        settings.set_quality_on("link", 60).unwrap();
+        assert_eq!((on("pixelfed"), on("link")), (90, 60));
         assert_eq!(settings.largest_on("link"), None);
     }
 

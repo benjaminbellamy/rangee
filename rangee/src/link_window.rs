@@ -49,6 +49,7 @@ pub struct ToShare {
     pub asked: Asked,
     pub marks: Option<rangee_core::marks::Marks>,
     pub largest: Option<u32>,
+    pub quality: u8,
 }
 
 /// Works out what the copies weigh, and tells it: only the last asked for.
@@ -56,7 +57,7 @@ fn tell_weight(
     note: &gtk::Label,
     root: &Path,
     photos: &Arc<[Chosen]>,
-    largest: Option<u32>,
+    (largest, quality): (Option<u32>, u8),
     round: &Rc<Cell<u32>>,
 ) {
     round.set(round.get() + 1);
@@ -69,7 +70,7 @@ fn tell_weight(
         if round.get() != asked {
             return;
         }
-        let weighed = gio::spawn_blocking(move || weight(&root, &photos, largest)).await;
+        let weighed = gio::spawn_blocking(move || weight(&root, &photos, largest, quality)).await;
         let Some(note) = note.upgrade().filter(|_| round.get() == asked) else {
             return;
         };
@@ -204,9 +205,9 @@ pub fn ask(
         let root = wanted.root.clone();
         let photos: Arc<[Chosen]> = wanted.photos.as_slice().into();
         let round = Rc::default();
-        move |largest| tell_weight(&weighs, &root, &photos, largest, &round)
+        move |made| tell_weight(&weighs, &root, &photos, made, &round)
     };
-    weigh(rights.largest());
+    weigh((rights.largest(), rights.quality()));
     let (whole, why_not) = rights::beside(&fields, &rights);
     dialog.set_extra_child(Some(&whole));
     dialog.set_prefer_wide_layout(true);
@@ -221,15 +222,16 @@ pub fn ask(
         let (asking, told) = (dialog.downgrade(), Rc::downgrade(&rights));
         // The title holds this, which must not hold the title.
         let title = title.downgrade();
-        let weighed = Cell::new(rights.largest());
+        let weighed = Cell::new((rights.largest(), rights.quality()));
         Rc::new(move || {
             let (Some(dialog), Some(rights), Some(title)) =
                 (asking.upgrade(), told.upgrade(), title.upgrade())
             else {
                 return;
             };
-            if weighed.replace(rights.largest()) != rights.largest() {
-                weigh(rights.largest());
+            let made = (rights.largest(), rights.quality());
+            if weighed.replace(made) != made {
+                weigh(made);
             }
             let why = match title.text().trim().is_empty() {
                 true => Some(tr("Type a title.")),
@@ -278,6 +280,7 @@ pub fn ask(
                 asked: rights.asked(),
                 marks,
                 largest: rights.largest(),
+                quality: rights.quality(),
             })),
         );
     });

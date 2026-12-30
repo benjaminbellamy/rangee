@@ -2442,6 +2442,7 @@ pub fn spawn_share_by_link(
                 rights: to_share.rights,
                 marks: to_share.asked.to_text(),
                 largest: to_share.largest,
+                quality: to_share.quality,
                 download: to_share.download,
                 dates: to_share.dates,
                 texts: to_share.texts,
@@ -3482,6 +3483,7 @@ pub struct ToPublish {
     pub rights: Option<Rights>,
     pub marks: Option<Marks>,
     pub largest: Option<u32>,
+    pub quality: u8,
 }
 
 /// Publishes photos to Immich as a task.
@@ -3501,10 +3503,15 @@ pub fn spawn_publish(
             rights,
             marks,
             largest,
+            quality,
         } = to_publish;
         let photos: usize = wanted.iter().map(|(_, stems)| stems.len()).sum();
         let ran = immich_account(&address).and_then(|account| {
-            let account = account.signed(rights).marked(marks).no_larger_than(largest);
+            let account = account
+                .signed(rights)
+                .marked(marks)
+                .no_larger_than(largest)
+                .of_quality(quality);
             let report = publish(
                 &root,
                 &wanted,

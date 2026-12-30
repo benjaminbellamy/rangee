@@ -30,7 +30,8 @@ const SCOPES: &str = "read write";
 /// How long to wait for the server to be reached. Sending a photo has no
 /// limit: it takes minutes on a slow line.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
-const QUALITY: u8 = 90;
+/// The quality of the copies, from 1 to 100, unless another one is chosen.
+pub const QUALITY: u8 = 90;
 /// How many times a post is asked for when the answer is lost. The server
 /// makes a single one of them: they all carry the same mark.
 const TRIES: u32 = 3;
@@ -529,6 +530,8 @@ pub struct Post {
     pub marks: Option<Marks>,
     /// The most pixels of the longer side of the copies.
     pub largest: Option<u32>,
+    /// The quality of their JPEG, from 1 to 100.
+    pub quality: u8,
 }
 
 /// What becomes of what others write under a post.
@@ -779,6 +782,7 @@ fn copy_of(
     path: &Path,
     bytes: u64,
     largest: Option<u32>,
+    quality: u8,
     marks: Option<(&Marks, Option<&str>)>,
 ) -> Result<std::result::Result<Vec<u8>, String>> {
     let smaller = LARGEST
@@ -787,7 +791,7 @@ fn copy_of(
     for side in std::iter::once(largest).chain(smaller.map(Some)) {
         let copy = CopyAs {
             longest: side,
-            quality: QUALITY,
+            quality,
             metadata: Metadata::None,
         };
         let Some(jpeg) = marked_jpeg_of(path, &copy, marks)? else {
@@ -898,7 +902,7 @@ pub fn share(
         let code = codes.as_mut().map(Codes::another).transpose()?;
         let marked = marks.map(|marks| (marks, code.as_deref()));
         let copy = match files.first() {
-            Some(file) => copy_of(&file.path, limits.bytes, post.largest, marked)?,
+            Some(file) => copy_of(&file.path, limits.bytes, post.largest, post.quality, marked)?,
             None => Err("it has no picture file".to_string()),
         }
         .map_err(|reason| refused(format!("{}: {reason}", shown.stem)))?;

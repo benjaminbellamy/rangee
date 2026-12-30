@@ -838,6 +838,7 @@ pub enum Message {
         rights: Option<rangee_core::rights::Rights>,
         marks: Option<rangee_core::marks::Marks>,
         largest: Option<u32>,
+        quality: u8,
     },
     /// The publishing of photos ended.
     Published,
@@ -902,6 +903,8 @@ pub enum Message {
     AuthorUsed(String),
     /// The largest size proposed on a service, by its name.
     LargestOn(&'static str, Option<u32>),
+    /// The quality of the copies shared on a service, by its name.
+    QualityOn(&'static str, u8),
     /// The marks proposed on a service, by its name.
     MarksOn(&'static str, crate::rights::Asked),
     /// The licence proposed on a service, by its name.

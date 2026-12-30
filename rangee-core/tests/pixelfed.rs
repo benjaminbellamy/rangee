@@ -206,6 +206,7 @@ fn post(stems: &[&str], text: &str) -> Post {
         rights: None,
         marks: None,
         largest: None,
+        quality: 90,
     }
 }
 

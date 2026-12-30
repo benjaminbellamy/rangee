@@ -77,7 +77,6 @@ fn marked_picture(
 /// The longer side of the small copies a page shows many of, sharp on a
 /// screen with twice the usual pixels.
 const SMALL: u32 = 640;
-const PAGE_QUALITY: u8 = 88;
 const SMALL_QUALITY: u8 = 80;
 
 /// The copies of a photo for a page. Their files say nothing beside the
@@ -93,13 +92,14 @@ pub(crate) struct TwoSizes {
 pub(crate) fn two_sizes_of(
     path: &Path,
     longest: Option<u32>,
+    quality: u8,
     marks: Option<(&Marks, Option<&str>)>,
 ) -> Result<Option<TwoSizes>> {
     let Some(picture) = marked_picture(path, longest, marks)? else {
         return Ok(None);
     };
     let size = (picture.width, picture.height);
-    let made = encoded(&picture, PAGE_QUALITY).and_then(|large| {
+    let made = encoded(&picture, quality.clamp(1, 100)).and_then(|large| {
         let small = resized(picture, 1, SMALL, 1.0)?;
         Ok(TwoSizes {
             large,

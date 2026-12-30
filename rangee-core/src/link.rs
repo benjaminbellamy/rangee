@@ -36,6 +36,8 @@ use crate::{Error, Result, TIMESTAMP_FORMAT, now_utc};
 
 /// The name the photos keep of this way of sharing.
 pub const NAME: &str = "link";
+/// The quality of the copies, from 1 to 100, unless another one is chosen.
+pub const QUALITY: u8 = 88;
 const FILE_NAME: &str = "LINKS";
 pub(crate) const PAGE: &str = "index.html";
 pub(crate) const HTML: &str = "text/html; charset=utf-8";
@@ -147,6 +149,8 @@ pub struct SharedAlbum {
     pub marks: String,
     /// The most pixels of the longer side of the copies.
     pub largest: Option<u32>,
+    /// The quality of their JPEG, from 1 to 100.
+    pub quality: u8,
     pub download: bool,
     /// What the page says of each photo: when it was taken, its title and
     /// caption, and where. The files themselves say nothing.
@@ -258,6 +262,7 @@ impl SharedAlbum {
             rights: None,
             marks: String::new(),
             largest: None,
+            quality: QUALITY,
             download: false,
             dates: true,
             texts: true,
@@ -323,6 +328,7 @@ impl SharedAlbum {
             "author": self.rights.as_ref().map(|rights| &rights.author),
             "marks": self.marks,
             "largest": self.largest,
+            "quality": self.quality,
             "download": self.download,
             "dates": self.dates,
             "texts": self.texts,
@@ -363,6 +369,9 @@ impl SharedAlbum {
             largest: written["largest"]
                 .as_u64()
                 .and_then(|side| u32::try_from(side).ok()),
+            quality: written["quality"]
+                .as_u64()
+                .map_or(Some(QUALITY), |quality| u8::try_from(quality).ok())?,
             download: written["download"].as_bool()?,
             dates: written["dates"].as_bool()?,
             texts: written["texts"].as_bool()?,
@@ -670,10 +679,12 @@ impl Sending<'_> {
         };
         let marked = self.marks.map(|marks| (marks, code.as_deref()));
         let copy = match files.first() {
-            Some(file) => match two_sizes_of(&file.path, self.album.largest, marked) {
-                Err(Error::Picture { reason, .. }) => return Ok(Err(reason)),
-                copy => copy?,
-            },
+            Some(file) => {
+                match two_sizes_of(&file.path, self.album.largest, self.album.quality, marked) {
+                    Err(Error::Picture { reason, .. }) => return Ok(Err(reason)),
+                    copy => copy?,
+                }
+            }
             None => None,
         };
         let Some(copy) = copy else {
@@ -728,7 +739,7 @@ impl Sending<'_> {
 }
 
 /// About how many bytes the copies of these photos take, from a few of them.
-pub fn weight(root: &Path, photos: &[Chosen], largest: Option<u32>) -> Result<u64> {
+pub fn weight(root: &Path, photos: &[Chosen], largest: Option<u32>, quality: u8) -> Result<u64> {
     let (mut weighed, mut bytes) = (0, 0);
     let step = photos.len().div_ceil(WEIGHED).max(1);
     for chosen in photos.iter().step_by(step) {
@@ -739,7 +750,7 @@ pub fn weight(root: &Path, photos: &[Chosen], largest: Option<u32>) -> Result<u6
         };
         let files = files_to_send(&dir, photo, &listed_exports(&dir)?, Files::BestOnly)?;
         let Some(file) = files.first() else { continue };
-        if let Some(copy) = two_sizes_of(&file.path, largest, None)? {
+        if let Some(copy) = two_sizes_of(&file.path, largest, quality, None)? {
             weighed += 1;
             bytes += copy.large.len() as u64 + copy.small.len() as u64;
         }

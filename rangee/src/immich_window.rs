@@ -234,6 +234,7 @@ impl ImmichWindow {
                     rights: rights.rights(),
                     marks,
                     largest: rights.largest(),
+                    quality: rights.quality(),
                 },
             );
         });

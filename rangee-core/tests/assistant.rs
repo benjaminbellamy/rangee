@@ -181,9 +181,19 @@ fn a_box_left_empty_keeps_what_it_names_from_answers_and_from_searches() {
         assert!(wrong, "{query}");
     }
     // Not even by a tool that is not on the list.
-    for tool in ["list_people", "list_places", "see_photo"] {
-        assert!(ask(&root, none, tool, who.clone()).1, "{tool}");
-        assert!(!ask(&root, ALL, tool, json!({"photo": "2026/2026-08 Tour/RED"})).1);
+    let red = json!({"photo": "2026/2026-08 Tour/RED"});
+    for (tool, given) in [
+        ("list_people", json!({})),
+        ("list_places", json!({})),
+        ("see_photo", red),
+    ] {
+        let (why, wrong) = ask(&root, none, tool, given.clone());
+        let why = why["text"].as_str().unwrap_or_default();
+        assert!(
+            wrong && why.contains("does not let you see"),
+            "{tool}: {why}"
+        );
+        assert!(!ask(&root, ALL, tool, given).1, "{tool}");
     }
     let first = [
         "library_overview",
@@ -244,6 +254,23 @@ fn photos_are_found_by_folder_a_page_at_a_time_and_seen_small() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn what_a_tool_does_not_know_is_refused_and_not_left_aside() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = drive(dir.path());
+    // Left aside, it would give all the photos for those of one lens.
+    let given = json!({"lens": "50-140", "limit": 5});
+    let (why, wrong) = ask(&root, ALL, "search_photos", given);
+    assert!(wrong, "{why}");
+    let why = why["text"].as_str().unwrap();
+    assert!(why.contains("\"lens\""), "{why}");
+    for known in ["query", "folder", "limit", "offset"] {
+        assert!(why.contains(known), "{why}");
+    }
+    let (why, wrong) = ask(&root, ALL, "library_overview", json!({"year": 2026}));
+    assert!(wrong, "{why}");
 }
 
 #[test]

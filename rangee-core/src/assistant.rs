@@ -212,15 +212,14 @@ impl Conversation {
             "tools/call" => {
                 let name = params.get("name").and_then(Value::as_str);
                 let name = name.unwrap_or_default();
-                if !tools(Allowed::ALL, true)
-                    .iter()
-                    .any(|tool| tool["name"] == name)
-                {
+                let all = tools(Allowed::ALL, true);
+                let Some(tool) = all.iter().find(|tool| tool["name"] == name) else {
                     return refused(INVALID_PARAMS, format!("Unknown tool: {name}"));
-                }
+                };
                 let nothing = json!({});
                 let given = params.get("arguments").unwrap_or(&nothing);
-                match shown.and_then(|shown| call(name, given, &shown)) {
+                let known = only_known(tool, given);
+                match known.and(shown).and_then(|shown| call(name, given, &shown)) {
                     Ok(content) => json!({"content": content, "isError": false}),
                     Err(why) => json!({"content": [text(why)], "isError": true}),
                 }
@@ -436,6 +435,27 @@ fn tools(allowed: Allowed, writes: bool) -> Vec<Value> {
             })
         })
         .collect()
+}
+
+/// Refuses what a tool does not know. Left aside, it would give an answer to
+/// another question: all the photos, for those of a lens. Told, the assistant
+/// asks again.
+fn only_known(tool: &Value, given: &Value) -> Result<(), String> {
+    let known = tool["inputSchema"]["properties"].as_object();
+    let known: Vec<&str> = known
+        .into_iter()
+        .flatten()
+        .map(|(name, _)| &**name)
+        .collect();
+    let mut given = given.as_object().into_iter().flatten();
+    match given.find(|(name, _)| !known.contains(&name.as_str())) {
+        Some((name, _)) if known.is_empty() => Err(format!("There is no {name:?}: give nothing")),
+        Some((name, _)) => Err(format!(
+            "There is no {name:?}: give only {}",
+            known.join(", ")
+        )),
+        None => Ok(()),
+    }
 }
 
 /// A number given to a tool, `usual` without one.

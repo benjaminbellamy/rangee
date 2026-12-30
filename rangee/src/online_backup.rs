@@ -760,7 +760,7 @@ impl Setup {
             )
             .replace("{}", &called(storage)),
         );
-        self.account.show(Some(&storage.account));
+        self.account.show(std::slice::from_ref(&storage.account));
         let is_server = storage.account.kind.way().is_some();
         self.fields_of_server.set_visible(is_server);
         self.fields_of_s3.set_visible(!is_server);

@@ -43,7 +43,7 @@ use rangee_core::glance::{card_glance, covers_among, drive_glance};
 use rangee_core::groups::borrow_positions;
 use rangee_core::identity::Identity;
 use rangee_core::image_copy::{CopyAs, jpeg_of};
-use rangee_core::immich::{self, Immich};
+use rangee_core::immich::Immich;
 use rangee_core::import::{
     Batch, ImportEvent, ImportedFile, Outcome, import_batches, import_batches_from,
 };
@@ -78,7 +78,7 @@ use rangee_core::written::{erase_text, fill_text};
 use rangee_core::xmp::Annotations;
 
 use crate::account_window::{Secret, Tested, Typed};
-use crate::accounts::{self, Account};
+use crate::accounts::{self, Account, Connected};
 use crate::album_places::Reach;
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
@@ -1550,8 +1550,8 @@ fn said_in_browser() -> Said {
 }
 
 /// Connects an account on Wikimedia Commons: has its page opened, waits for
-/// the user to say yes there, and keeps the keys then given in the keyring.
-/// Once stopped, says nothing.
+/// the user to say yes there, and tells the keys then given. Once stopped,
+/// says nothing.
 pub fn spawn_connect_commons(sender: Sender<Message>, site: Site, stop: Arc<AtomicBool>) {
     thread::spawn(move || {
         let connecting = match commons::Connecting::start(site.clone()) {
@@ -1569,32 +1569,26 @@ pub fn spawn_connect_commons(sender: Sender<Message>, site: Site, stop: Arc<Atom
             .keys(&said_in_browser(), &stop)
             .and_then(|keys| {
                 keys.map(|keys| {
-                    let (account, _) = Commons::open(site, &keys)?;
-                    Ok((keys, account.name().to_string()))
+                    let (account, new) = Commons::open(site, &keys)?;
+                    Ok(Connected {
+                        address: String::new(),
+                        user: account.name().to_string(),
+                        key: new.unwrap_or(keys).to_text(),
+                    })
                 })
                 .transpose()
             })
-            .map_err(reason)
-            .and_then(|account| {
-                account
-                    .map(|(keys, name)| keep_commons_keys(&keys).map(|()| name))
-                    .transpose()
-            });
+            .map_err(reason);
         if !stop.load(Ordering::Relaxed) {
             post(&sender, Message::CommonsConnected(connected));
         }
     });
 }
 
-fn keep_commons_keys(keys: &commons::Keys) -> Result<(), String> {
-    crate::keyring::keep_key(commons::NAME, &keys.to_text())
-        .map_err(|error| format!("{}: {error}", tr("The key could not be saved")))
-}
-
-/// The account on Commons, with the keys the keyring holds. Those given in
+/// An account on Commons, with the keys the keyring holds. Those given in
 /// place of old ones are kept at once: the old ones open nothing any longer.
-fn commons_account(site: Site) -> Result<Commons, String> {
-    let kept = crate::keyring::key_of(commons::NAME)
+fn commons_account(site: Site, account: &Account) -> Result<Commons, String> {
+    let kept = crate::keyring::key_of(&account.kept_under)
         .map_err(|error| format!("{}: {error}", tr("The keyring does not answer")))?;
     let keys = kept
         .and_then(|text| commons::Keys::parse(&text))
@@ -1603,11 +1597,12 @@ fn commons_account(site: Site) -> Result<Commons, String> {
                 "The key of your Wikimedia account is gone: in the settings, under Accounts, press Edit beside it, then Connect",
             )
         })?;
-    let (account, new) = Commons::open(site, &keys).map_err(reason)?;
+    let (opened, new) = Commons::open(site, &keys).map_err(reason)?;
     if let Some(new) = new {
-        keep_commons_keys(&new)?;
+        crate::keyring::keep_key(&account.kept_under, &new.to_text())
+            .map_err(|error| format!("{}: {error}", tr("The key could not be saved")))?;
     }
-    Ok(account)
+    Ok(opened)
 }
 
 /// Reads when and where these photos were taken and who is on them, for the
@@ -1713,14 +1708,15 @@ pub fn spawn_ask_pictured(sender: Sender<Message>, site: Site, id: String) {
 pub fn spawn_create_subject(
     sender: Sender<Message>,
     site: Site,
+    account: Account,
     folder: String,
     stem: String,
     new: commons::NewSubject,
 ) {
     thread::spawn(move || {
         let wikidata = site.wikidata.clone();
-        let created =
-            commons_account(site).and_then(|account| account.create_subject(&new).map_err(reason));
+        let created = commons_account(site, &account)
+            .and_then(|account| account.create_subject(&new).map_err(reason));
         let said = match &created {
             Ok(found) => format!(
                 "{}: {} — {wikidata}/wiki/{}",
@@ -1795,6 +1791,7 @@ pub fn spawn_share_on_commons(
     sender: Sender<Message>,
     task: u64,
     site: Site,
+    account: Account,
     root: PathBuf,
     pages: Vec<commons::Page>,
     cancel: Arc<AtomicBool>,
@@ -1805,7 +1802,7 @@ pub fn spawn_share_on_commons(
             false => tr("Shared on the test site of Wikimedia Commons"),
         };
         let count = pages.len();
-        let mut account = match commons_account(site) {
+        let mut account = match commons_account(site, &account) {
             Ok(account) => account,
             Err(reason) => {
                 post(&sender, Message::Published);
@@ -1885,7 +1882,7 @@ pub fn spawn_share_on_commons(
 
 /// Connects an account on the Pixelfed server at `address`: tells it of
 /// rangée, has its page opened, waits for the user to say yes there, and
-/// keeps the key it then gives in the keyring. Once stopped, says nothing.
+/// tells the key it then gives. Once stopped, says nothing.
 pub fn spawn_connect_pixelfed(sender: Sender<Message>, address: String, stop: Arc<AtomicBool>) {
     thread::spawn(move || {
         let connecting = match Connecting::start(&address) {
@@ -1903,22 +1900,16 @@ pub fn spawn_connect_pixelfed(sender: Sender<Message>, address: String, stop: Ar
             .key(&said_in_browser(), &stop)
             .and_then(|key| {
                 key.map(|key| {
-                    let name = Pixelfed::new(connecting.address(), &key)?.check()?;
-                    Ok((key, name))
+                    let user = Pixelfed::new(connecting.address(), &key)?.check()?;
+                    Ok(Connected {
+                        address: connecting.address().to_string(),
+                        user,
+                        key,
+                    })
                 })
                 .transpose()
             })
-            .map_err(reason)
-            .and_then(|account| {
-                account
-                    .map(|(key, name)| {
-                        crate::keyring::keep_key(pixelfed::NAME, &key).map_err(|error| {
-                            format!("{}: {error}", tr("The key could not be saved"))
-                        })?;
-                        Ok((connecting.address().to_string(), name))
-                    })
-                    .transpose()
-            });
+            .map_err(reason);
         if stop.load(Ordering::Relaxed) {
             return;
         }
@@ -1926,11 +1917,10 @@ pub fn spawn_connect_pixelfed(sender: Sender<Message>, address: String, stop: Ar
     });
 }
 
-/// The Pixelfed account on the server at `address`, with the key the
-/// keyring holds.
-fn pixelfed_account(address: &str) -> Result<Pixelfed, String> {
-    match crate::keyring::key_of(pixelfed::NAME) {
-        Ok(Some(key)) => Pixelfed::new(address, &key).map_err(|error| error.to_string()),
+/// An account of Pixelfed, with the key the keyring holds.
+fn pixelfed_account(account: &Account) -> Result<Pixelfed, String> {
+    match crate::keyring::key_of(&account.kept_under) {
+        Ok(Some(key)) => Pixelfed::new(&account.address, &key).map_err(|error| error.to_string()),
         Ok(None) => Err(tr(
             "The key of your Pixelfed account is gone: in the settings, under Accounts, press Edit beside it, then Connect",
         )),
@@ -1939,11 +1929,12 @@ fn pixelfed_account(address: &str) -> Result<Pixelfed, String> {
 }
 
 /// Asks the server what it takes in a post.
-pub fn spawn_post_limits(sender: Sender<Message>, address: String) {
+pub fn spawn_post_limits(sender: Sender<Message>, account: Account) {
     thread::spawn(move || {
-        let limits = pixelfed_account(&address)
+        let limits = pixelfed_account(&account)
             .and_then(|account| account.limits().map_err(|error| error.to_string()));
-        post(&sender, Message::PostLimits(limits));
+        let account = account.id;
+        post(&sender, Message::PostLimits { account, limits });
     });
 }
 
@@ -1971,14 +1962,21 @@ pub fn spawn_post_cameras(sender: Sender<Message>, root: PathBuf, photos: Vec<(S
 /// photos were taken, when it is not the user who asks.
 pub fn spawn_find_post_places(
     sender: Sender<Message>,
-    address: String,
+    account: Account,
     name: String,
     taken_at: Option<rangee_core::places::PlaceName>,
 ) {
     thread::spawn(move || {
-        let found = pixelfed_account(&address)
+        let found = pixelfed_account(&account)
             .and_then(|account| account.places(&name).map_err(|error| error.to_string()));
-        post(&sender, Message::PostPlaces { found, taken_at });
+        post(
+            &sender,
+            Message::PostPlaces {
+                account: account.id,
+                found,
+                taken_at,
+            },
+        );
     });
 }
 
@@ -2080,13 +2078,13 @@ pub fn spawn_post(
     sender: Sender<Message>,
     task: u64,
     root: PathBuf,
-    address: String,
+    account: Account,
     to_post: Post,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
         let photos = to_post.photos.len();
-        let shared = pixelfed_account(&address).and_then(|account| {
+        let shared = pixelfed_account(&account).and_then(|account| {
             pixelfed::share(&root, &to_post, &account, &cancel, &mut |sent| {
                 post(
                     &sender,
@@ -3520,9 +3518,12 @@ pub fn spawn_restore(
     });
 }
 
-/// The account of Immich at `address`, with the key the keyring holds.
-fn immich_account(address: &str) -> Result<Immich, String> {
-    account_with(address, crate::keyring::key_of(immich::NAME))
+/// An account of Immich, with the key the keyring holds.
+fn immich_account(account: &Account) -> Result<Immich, String> {
+    account_with(
+        &account.address,
+        crate::keyring::key_of(&account.kept_under),
+    )
 }
 
 /// The account of Immich at `address`, with what the keyring answered when
@@ -3542,33 +3543,35 @@ const IMMICH_PICTURES: usize = 4;
 
 /// Asks Immich what it holds, with the key that is saved, for the home
 /// page.
-pub fn spawn_immich_glance(sender: Sender<Message>, address: String) {
+pub fn spawn_immich_glance(sender: Sender<Message>, account: Account) {
     thread::spawn(move || {
-        let held = immich_account(&address).and_then(|account| {
+        let held = immich_account(&account).and_then(|account| {
             account
                 .glance(IMMICH_PICTURES)
                 .map_err(|error| error.to_string())
         });
-        post(&sender, Message::ImmichGlanced(held));
+        let account = account.id;
+        post(&sender, Message::ImmichGlanced { account, held });
     });
 }
 
 /// Asks Immich for its albums.
-pub fn spawn_immich_albums(sender: Sender<Message>, address: String) {
+pub fn spawn_immich_albums(sender: Sender<Message>, account: Account) {
     thread::spawn(move || {
-        let albums = immich_account(&address)
+        let albums = immich_account(&account)
             .and_then(|account| account.albums().map_err(|error| error.to_string()));
-        post(&sender, Message::ImmichAlbums(albums));
+        let account = account.id;
+        post(&sender, Message::ImmichAlbums { account, albums });
     });
 }
 
 /// What to publish to Immich and how: each folder of the drive with the
-/// names of its photos, where the server answers, which files go, and the
-/// album there they go into, if any.
+/// names of its photos, the account they go to, which files go, and the album
+/// there they go into, if any.
 pub struct ToPublish {
     pub root: PathBuf,
     pub wanted: Vec<(String, Vec<String>)>,
-    pub address: String,
+    pub account: Account,
     pub files: Files,
     pub into: Option<Destination>,
     pub rights: Option<Rights>,
@@ -3588,7 +3591,7 @@ pub fn spawn_publish(
         let ToPublish {
             root,
             wanted,
-            address,
+            account,
             files,
             into,
             rights,
@@ -3597,7 +3600,7 @@ pub fn spawn_publish(
             quality,
         } = to_publish;
         let photos: usize = wanted.iter().map(|(_, stems)| stems.len()).sum();
-        let ran = immich_account(&address).and_then(|account| {
+        let ran = immich_account(&account).and_then(|account| {
             let account = account
                 .signed(rights)
                 .marked(marks)

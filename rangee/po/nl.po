@@ -35,9 +35,6 @@ msgstr "De handleiding van OVH openen"
 msgid "Read these steps in the documentation of OVH, in your browser"
 msgstr "Deze stappen in de documentatie van OVH lezen, in uw browser"
 
-msgid "You have one already. Several will be possible later"
-msgstr "U hebt er al een. Later kunnen het er meer zijn"
-
 msgid "The endpoint of the storage: the address its company gives for it"
 msgstr "Het endpoint van de opslag: het adres dat het bedrijf ervoor geeft"
 
@@ -194,6 +191,9 @@ msgstr "Account toevoegen"
 msgid "Change an account"
 msgstr "Account wijzigen"
 
+msgid "You have this account already: it is “{}”."
+msgstr "U hebt dit account al: het is “{}”."
+
 msgid "Choose your private key"
 msgstr "Kies uw privésleutel"
 
@@ -260,8 +260,11 @@ msgstr "Typ eerst de sleutel."
 msgid "Type the address of your server first."
 msgstr "Typ eerst het adres van uw server."
 
-msgid "You have this account already: it is “{}”."
-msgstr "U hebt dit account al: het is “{}”."
+msgid "You have an account on this server already: give this one another name."
+msgstr "U hebt al een account op deze server: geef dit account een andere naam."
+
+msgid "To add another one, sign out of this one in your browser first, then connect again."
+msgstr "Om er nog een toe te voegen, meldt u zich eerst in uw browser af bij dit account en verbindt u daarna opnieuw."
 
 msgid "This server shows the key below. If the company that hosts it gives the key of its server, compare them: they must be the same. No password is sent before you accept."
 msgstr "Deze server toont de sleutel hieronder. Geeft het bedrijf dat hem host de sleutel van zijn server op, vergelijk ze dan: ze moeten gelijk zijn. Er wordt geen wachtwoord verstuurd voordat u akkoord gaat."
@@ -310,6 +313,12 @@ msgstr "De sleutel ontbreekt"
 
 msgid "You did not accept its server yet"
 msgstr "U hebt de server nog niet aanvaard"
+
+msgid "The account the photos are shared with"
+msgstr "Het account waarmee de foto’s worden gedeeld"
+
+msgid "Account"
+msgstr "Account"
 
 msgid "Open the window that asks what kind of account it is, then what this kind needs"
 msgstr "Het venster openen dat vraagt wat voor account het is, en dan wat dat nodig heeft"
@@ -1031,6 +1040,9 @@ msgstr "Deze naam zoeken in Wikidata"
 msgid "Take it out of the photo"
 msgstr "Van de foto verwijderen"
 
+msgid "Only share photos you took yourself. The name links to your account, {}, that everyone sees."
+msgstr "Deel alleen foto’s die u zelf hebt gemaakt. De naam leidt naar uw account, {}, dat iedereen ziet."
+
 msgid "Same for all photos"
 msgstr "Hetzelfde voor alle foto’s"
 
@@ -1099,9 +1111,6 @@ msgstr "De naam die als maker van de foto wordt getoond"
 
 msgid "Author"
 msgstr "Auteur"
-
-msgid "Only share photos you took yourself. The name links to your account, {}, that everyone sees."
-msgstr "Deel alleen foto’s die u zelf hebt gemaakt. De naam leidt naar uw account, {}, dat iedereen ziet."
 
 msgid "A hidden code in the photo"
 msgstr "Een verborgen code in de foto"
@@ -1949,9 +1958,6 @@ msgstr "Naam van een album"
 msgid "Type part of the name of an album of Immich, or the name of a new one"
 msgstr "Typ een deel van de naam van een album van Immich, of de naam van een nieuw album"
 
-msgid "Asking Immich for its albums…"
-msgstr "Immich wordt om zijn albums gevraagd…"
-
 msgid "Send the raw files too, stacked under the picture"
 msgstr "Ook de raw-bestanden verzenden, gestapeld onder de afbeelding"
 
@@ -1963,6 +1969,9 @@ msgstr "Wordt in de verstuurde JPEG-bestanden geschreven. De andere bestanden wo
 
 msgid "JPEG copies are sent in place of your files, without the raw files."
 msgstr "In plaats van uw bestanden worden JPEG-kopieën verstuurd, zonder de raw-bestanden."
+
+msgid "Asking Immich for its albums…"
+msgstr "Immich wordt om zijn albums gevraagd…"
 
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich heeft zijn albums niet genoemd: {}"
@@ -2312,6 +2321,9 @@ msgstr "Of de flits is afgegaan"
 msgid "Flash"
 msgstr "Flits"
 
+msgid "Only on {}"
+msgstr "Alleen op {}"
+
 msgid "The text is too long: your server takes {} letters, hashtags included."
 msgstr "De tekst is te lang: uw server neemt {} tekens aan, hashtags inbegrepen."
 
@@ -2387,9 +2399,6 @@ msgstr "Geen plaats"
 msgid "The place shown with the post"
 msgstr "De plaats die bij het bericht wordt getoond"
 
-msgid "Only on {}"
-msgstr "Alleen op {}"
-
 msgid "People on other servers cannot see it, answer it or share it"
 msgstr "Op andere servers kan niemand het zien, beantwoorden of delen"
 
@@ -2429,9 +2438,6 @@ msgstr "Reacties beschermen"
 msgid "Only the comments you let in are shown. Not for a post to followers only"
 msgstr "Alleen reacties die u toelaat worden getoond. Niet bij een bericht alleen voor volgers"
 
-msgid "Asking your server what it takes…"
-msgstr "Uw server wordt gevraagd wat hij aanneemt…"
-
 msgid "The post"
 msgstr "Het bericht"
 
@@ -2443,6 +2449,9 @@ msgstr "Wie het kan citeren"
 
 msgid "Written in the copies, and at the end of the text, as servers may take it out of the copies."
 msgstr "Wordt in de kopieën en aan het einde van de tekst geschreven, omdat servers het uit de kopieën kunnen halen."
+
+msgid "Asking your server what it takes…"
+msgstr "Uw server wordt gevraagd wat hij aanneemt…"
 
 msgid "description for blind people"
 msgstr "beschrijving voor blinde mensen"
@@ -3527,9 +3536,6 @@ msgstr "Terug naar “{}”"
 msgid "Not set up"
 msgstr "Nog niet ingesteld"
 
-msgid "Connected as {}"
-msgstr "Verbonden als {}"
-
 msgid "Ready. New shared albums go to {}"
 msgstr "Klaar. Nieuwe gedeelde albums gaan naar {}"
 
@@ -3977,11 +3983,11 @@ msgstr "Uw account is verbonden. U kunt deze pagina sluiten en teruggaan naar ra
 msgid "Your account is not connected. Go back to rangée to try again."
 msgstr "Uw account is niet verbonden. Ga terug naar rangée om het opnieuw te proberen."
 
-msgid "The key could not be saved"
-msgstr "De sleutel kon niet worden opgeslagen"
-
 msgid "The key of your Wikimedia account is gone: in the settings, under Accounts, press Edit beside it, then Connect"
 msgstr "De sleutel van uw Wikimedia-account is weg: druk in de instellingen, onder Accounts, ernaast op Bewerken en dan op Verbinden"
+
+msgid "The key could not be saved"
+msgstr "De sleutel kon niet worden opgeslagen"
 
 msgid "Wikidata did not say whether this subject has a picture"
 msgstr "Wikidata zei niet of dit onderwerp een afbeelding heeft"
@@ -5335,9 +5341,6 @@ msgstr "Niets wordt vanzelf gedeeld: selecteer foto’s of open een album en kli
 
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr "Die staat bij de licentie in de gedeelde kopieën. Uw foto’s op de schijf worden nooit gewijzigd."
-
-msgid "Account"
-msgstr "Account"
 
 msgid "Whether this box starts ticked when you share on Immich"
 msgstr "Of dit vakje bij het begin is aangevinkt als u op Immich deelt"

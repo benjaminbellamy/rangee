@@ -14,6 +14,7 @@ use rangee_core::pixelfed::{
 use rangee_core::places::PlaceName;
 use rangee_core::rights::Rights;
 
+use crate::accounts::{Account, Chooser, bare};
 use crate::message::{Message, PostTexts, post};
 use crate::rights;
 use crate::settings::TEXT_LANGUAGES;
@@ -42,8 +43,7 @@ pub struct Proposal {
     pub hashtags: Vec<String>,
     /// How many of the photos are on Pixelfed already.
     pub already: usize,
-    /// The server of the account, without what stands before its name.
-    pub server: String,
+    pub account: Chooser,
     /// The code of the language the texts are to be in.
     pub language: &'static str,
     /// Whether a model can write another text.
@@ -202,6 +202,7 @@ struct Row {
 /// The window that asks what to post.
 pub struct PostWindow {
     dialog: adw::AlertDialog,
+    account: Chooser,
     list: gtk::Box,
     rows: RefCell<Vec<Row>>,
     text: gtk::TextView,
@@ -354,6 +355,10 @@ fn whole_text(text: &str, hashtags: &[String], rights: Option<&Rights>) -> Strin
         .filter(|part| !part.is_empty())
         .collect::<Vec<_>>()
         .join("\n\n")
+}
+
+fn only_on(account: &Account) -> String {
+    tr("Only on {}").replace("{}", bare(&account.address))
 }
 
 /// Why the post cannot go, in the words of the window.
@@ -517,7 +522,7 @@ impl PostWindow {
         place_note.set_visible(false);
 
         let only_here = tick(
-            &tr("Only on {}").replace("{}", &proposal.server),
+            &only_on(proposal.account.chosen()),
             false,
             &tr("People on other servers cannot see it, answer it or share it"),
         );
@@ -567,7 +572,7 @@ impl PostWindow {
         );
         let older_note = label("", "dim-label");
         older_note.set_visible(false);
-        let note = label(&tr("Asking your server what it takes…"), "dim-label");
+        let note = label("", "dim-label");
 
         let fields = gtk::Box::new(gtk::Orientation::Vertical, 10);
         fields.set_size_request(WIDTH, -1);
@@ -616,6 +621,7 @@ impl PostWindow {
         fields.append(&allow_comments);
         fields.append(&protect_comments);
         fields.append(&older_note);
+        content.append(&proposal.account.root);
         content.append(&text_line);
         content.append(&fields);
         let scroller = gtk::ScrolledWindow::builder()
@@ -646,6 +652,7 @@ impl PostWindow {
 
         let window = Rc::new(PostWindow {
             dialog,
+            account: proposal.account,
             list,
             rows: RefCell::default(),
             text,
@@ -745,8 +752,35 @@ impl PostWindow {
                 });
             post(&answered, Message::PostDecided(post_it));
         });
+        window.wait_for_server();
+        let (changed, asked) = (Rc::downgrade(&window), sender.clone());
+        window.account.connect_changed(move || {
+            if let Some(window) = changed.upgrade() {
+                window.wait_for_server();
+                post(&asked, Message::PostTo(window.account.chosen().id));
+            }
+        });
         window.dialog.present(Some(parent));
         window
+    }
+
+    /// What another server takes and the places it knows are of no use: the
+    /// one of the account chosen is asked.
+    fn wait_for_server(&self) {
+        self.limits.set(None);
+        self.show_found(Vec::new(), None, "");
+        self.only_here
+            .set_label(Some(&only_on(self.account.chosen())));
+        self.count.set_visible(false);
+        self.note.set_text(&tr("Asking your server what it takes…"));
+        self.note.remove_css_class("error");
+        self.note.set_visible(true);
+        self.dialog.set_response_enabled("share", false);
+    }
+
+    /// The name of the place looked for, as it is typed.
+    pub fn place_typed(&self) -> String {
+        self.place_typed.text().trim().to_string()
     }
 
     /// Lists a photo, with buttons to change its place among several.
@@ -954,6 +988,10 @@ impl PostWindow {
             Some(taken_at) => same_place(&found, taken_at),
             None => (!found.is_empty()).then_some(0),
         };
+        self.show_found(found, chosen, &said);
+    }
+
+    fn show_found(&self, found: Vec<Spot>, chosen: Option<usize>, said: &str) {
         let none = tr("No place");
         let names: Vec<String> = found.iter().map(Spot::label).collect();
         let names: Vec<&str> = std::iter::once(none.as_str())
@@ -965,7 +1003,7 @@ impl PostWindow {
             .set_selected(chosen.map_or(0, |at| at as u32 + 1));
         let said = match chosen {
             None if !found.is_empty() => tr("Several places have that name: choose one."),
-            _ => said,
+            _ => said.to_string(),
         };
         self.place_note.set_text(&said);
         self.place_note.set_visible(!said.is_empty());

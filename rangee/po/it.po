@@ -35,9 +35,6 @@ msgstr "Apri la guida di OVH"
 msgid "Read these steps in the documentation of OVH, in your browser"
 msgstr "Leggere questi passi nella documentazione di OVH, nel browser"
 
-msgid "You have one already. Several will be possible later"
-msgstr "Ne hai già uno. Più avanti se ne potranno avere diversi"
-
 msgid "The endpoint of the storage: the address its company gives for it"
 msgstr "L'endpoint dello spazio online: l'indirizzo che dà la sua azienda"
 
@@ -194,6 +191,9 @@ msgstr "Aggiungi un account"
 msgid "Change an account"
 msgstr "Modifica un account"
 
+msgid "You have this account already: it is “{}”."
+msgstr "Hai già questo account: è «{}»."
+
 msgid "Choose your private key"
 msgstr "Scegli la tua chiave privata"
 
@@ -260,8 +260,11 @@ msgstr "Scrivi prima la chiave."
 msgid "Type the address of your server first."
 msgstr "Scrivi prima l'indirizzo del tuo server."
 
-msgid "You have this account already: it is “{}”."
-msgstr "Hai già questo account: è «{}»."
+msgid "You have an account on this server already: give this one another name."
+msgstr "Hai già un account su questo server: dai un altro nome a questo."
+
+msgid "To add another one, sign out of this one in your browser first, then connect again."
+msgstr "Per aggiungerne un altro, esci prima da questo nel tuo browser, poi connetti di nuovo."
 
 msgid "This server shows the key below. If the company that hosts it gives the key of its server, compare them: they must be the same. No password is sent before you accept."
 msgstr "Questo server mostra la chiave qui sotto. Se l'azienda che lo ospita indica la chiave del suo server, confrontale: devono essere uguali. Nessuna password viene inviata prima che tu accetti."
@@ -310,6 +313,12 @@ msgstr "Manca la sua chiave"
 
 msgid "You did not accept its server yet"
 msgstr "Non hai ancora accettato il suo server"
+
+msgid "The account the photos are shared with"
+msgstr "L'account con cui le foto vengono condivise"
+
+msgid "Account"
+msgstr "Account"
 
 msgid "Open the window that asks what kind of account it is, then what this kind needs"
 msgstr "Apri la finestra che chiede di che tipo di account si tratta, poi ciò che gli serve"
@@ -1031,6 +1040,9 @@ msgstr "Cerca questo nome in Wikidata"
 msgid "Take it out of the photo"
 msgstr "Rimuovi dalla foto"
 
+msgid "Only share photos you took yourself. The name links to your account, {}, that everyone sees."
+msgstr "Condividi solo foto che hai scattato tu. Il nome porta al tuo account, {}, che tutti vedono."
+
 msgid "Same for all photos"
 msgstr "Uguale per tutte le foto"
 
@@ -1099,9 +1111,6 @@ msgstr "Il nome mostrato come autore della foto"
 
 msgid "Author"
 msgstr "Autore"
-
-msgid "Only share photos you took yourself. The name links to your account, {}, that everyone sees."
-msgstr "Condividi solo foto che hai scattato tu. Il nome porta al tuo account, {}, che tutti vedono."
 
 msgid "A hidden code in the photo"
 msgstr "Un codice nascosto nella foto"
@@ -1949,9 +1958,6 @@ msgstr "Nome di un album"
 msgid "Type part of the name of an album of Immich, or the name of a new one"
 msgstr "Scrivi parte del nome di un album di Immich, o il nome di uno nuovo"
 
-msgid "Asking Immich for its albums…"
-msgstr "Richiesta degli album a Immich…"
-
 msgid "Send the raw files too, stacked under the picture"
 msgstr "Inviare anche i file raw, impilati sotto l'immagine"
 
@@ -1963,6 +1969,9 @@ msgstr "Scritta nei file JPEG che vengono inviati. Gli altri file sono inviati c
 
 msgid "JPEG copies are sent in place of your files, without the raw files."
 msgstr "Al posto dei tuoi file si inviano copie JPEG, senza i file raw."
+
+msgid "Asking Immich for its albums…"
+msgstr "Richiesta degli album a Immich…"
 
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich non ha comunicato i suoi album: {}"
@@ -2312,6 +2321,9 @@ msgstr "Se il flash è scattato"
 msgid "Flash"
 msgstr "Flash"
 
+msgid "Only on {}"
+msgstr "Solo su {}"
+
 msgid "The text is too long: your server takes {} letters, hashtags included."
 msgstr "Il testo è troppo lungo: il tuo server accetta {} caratteri, hashtag compresi."
 
@@ -2387,9 +2399,6 @@ msgstr "Nessun luogo"
 msgid "The place shown with the post"
 msgstr "Il luogo mostrato con il post"
 
-msgid "Only on {}"
-msgstr "Solo su {}"
-
 msgid "People on other servers cannot see it, answer it or share it"
 msgstr "Sugli altri server nessuno può vederlo, rispondere o condividerlo"
 
@@ -2429,9 +2438,6 @@ msgstr "Proteggi i commenti"
 msgid "Only the comments you let in are shown. Not for a post to followers only"
 msgstr "Si mostrano solo i commenti che accetti. Non per un post solo per chi ti segue"
 
-msgid "Asking your server what it takes…"
-msgstr "Si chiede al tuo server che cosa accetta…"
-
 msgid "The post"
 msgstr "Il post"
 
@@ -2443,6 +2449,9 @@ msgstr "Chi può citarlo"
 
 msgid "Written in the copies, and at the end of the text, as servers may take it out of the copies."
 msgstr "Scritta nelle copie e alla fine del testo, perché i server possono toglierla dalle copie."
+
+msgid "Asking your server what it takes…"
+msgstr "Si chiede al tuo server che cosa accetta…"
 
 msgid "description for blind people"
 msgstr "descrizione per le persone cieche"
@@ -3527,9 +3536,6 @@ msgstr "Torna a «{}»"
 msgid "Not set up"
 msgstr "Non ancora configurato"
 
-msgid "Connected as {}"
-msgstr "Connesso come {}"
-
 msgid "Ready. New shared albums go to {}"
 msgstr "Pronto. I nuovi album condivisi vanno su {}"
 
@@ -3977,11 +3983,11 @@ msgstr "Il tuo account è connesso. Puoi chiudere questa pagina e tornare a rang
 msgid "Your account is not connected. Go back to rangée to try again."
 msgstr "Il tuo account non è connesso. Torna a rangée per riprovare."
 
-msgid "The key could not be saved"
-msgstr "Non è stato possibile salvare la chiave"
-
 msgid "The key of your Wikimedia account is gone: in the settings, under Accounts, press Edit beside it, then Connect"
 msgstr "La chiave del tuo account Wikimedia non c'è più: nelle impostazioni, sotto Account, premi Modifica accanto a esso, poi Connetti"
+
+msgid "The key could not be saved"
+msgstr "Non è stato possibile salvare la chiave"
 
 msgid "Wikidata did not say whether this subject has a picture"
 msgstr "Wikidata non ha detto se questo soggetto ha un'immagine"
@@ -5335,9 +5341,6 @@ msgstr "Niente viene condiviso da solo: seleziona delle foto o apri un album, po
 
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr "Accompagna la licenza nelle copie condivise. Le tue foto sull'unità non vengono mai modificate."
-
-msgid "Account"
-msgstr "Account"
 
 msgid "Whether this box starts ticked when you share on Immich"
 msgstr "Se questa casella è inizialmente spuntata quando condividi su Immich"

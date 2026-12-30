@@ -1,6 +1,8 @@
 //! The accounts: how each place online is reached, whatever is done there.
 //! The backup and the sharing say which of them they use.
 
+use std::rc::Rc;
+
 use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::gettext as tr;
@@ -91,16 +93,7 @@ impl Kind {
 
     /// Whether files can be put there, as shared albums are.
     pub fn holds_files(self) -> bool {
-        self.service().is_none()
-    }
-
-    /// What the photos keep of a service they are shared on. There is one
-    /// account of each, whose key the keyring has under this name.
-    pub fn service(self) -> Option<&'static str> {
-        match self {
-            Kind::S3 | Kind::Sftp | Kind::Ftps | Kind::Ftp => None,
-            Kind::Immich | Kind::Pixelfed | Kind::Commons => Some(self.code()),
-        }
+        self.page().is_none()
     }
 
     /// The page of the settings that tells how photos are shared there.
@@ -152,11 +145,13 @@ impl Account {
         }
     }
 
-    /// Whether another account leads to the same place.
+    /// Whether another account leads to the same place. Immich does not say
+    /// whose key it is: its accounts on one server are told by their names.
     pub fn is_same_place(&self, other: &Account) -> bool {
         self.kind == other.kind
             && self.address.eq_ignore_ascii_case(&other.address)
             && (&self.bucket, &self.user) == (&other.bucket, &other.user)
+            && (self.kind != Kind::Immich || self.name == other.name)
     }
 
     pub fn called(&self) -> String {
@@ -193,6 +188,53 @@ impl Account {
         } else {
             None
         }
+    }
+}
+
+/// What a service gives once the user said yes there.
+pub struct Connected {
+    pub address: String,
+    pub user: String,
+    pub key: String,
+}
+
+/// The list to choose which account photos are shared with. Nothing is shown
+/// when there is only one.
+#[derive(Clone)]
+pub struct Chooser {
+    pub root: gtk::Box,
+    list: gtk::DropDown,
+    accounts: Rc<[Account]>,
+}
+
+impl Chooser {
+    /// `first` is the one chosen until the user says otherwise.
+    pub fn new(accounts: Vec<Account>, first: u32) -> Chooser {
+        let names: Vec<String> = accounts.iter().map(Account::called).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let list = gtk::DropDown::from_strings(&names);
+        list.set_tooltip_text(Some(&tr("The account the photos are shared with")));
+        let at = accounts.iter().position(|account| account.id == first);
+        list.set_selected(at.unwrap_or(0) as u32);
+        let root = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        let title = left_label(&tr("Account"), None);
+        title.set_wrap(false);
+        root.append(&title);
+        root.append(&list);
+        root.set_visible(accounts.len() > 1);
+        Chooser {
+            root,
+            list,
+            accounts: accounts.into(),
+        }
+    }
+
+    pub fn chosen(&self) -> &Account {
+        &self.accounts[self.list.selected() as usize]
+    }
+
+    pub fn connect_changed(&self, does: impl Fn() + 'static) {
+        self.list.connect_selected_notify(move |_| does());
     }
 }
 
@@ -387,8 +429,8 @@ impl List {
     }
 }
 
-/// Which account a page of the backup or of the sharing uses, with the way
-/// to it.
+/// Which accounts a page of the backup or of the sharing uses, with the way
+/// to each.
 pub struct Shown {
     pub root: gtk::Box,
     sender: Sender<Message>,
@@ -396,34 +438,42 @@ pub struct Shown {
 }
 
 impl Shown {
-    /// `kind` is that of the account to add when there is none.
+    /// `kind` is that of the accounts to add, when there can be several.
     pub fn new(sender: &Sender<Message>, kind: Option<Kind>) -> Shown {
         Shown {
-            root: gtk::Box::new(gtk::Orientation::Horizontal, 6),
+            root: gtk::Box::new(gtk::Orientation::Vertical, 6),
             sender: sender.clone(),
             kind,
         }
     }
 
-    pub fn show(&self, account: Option<&Account>) {
+    /// Names these accounts. One of a kind can be added beside them.
+    pub fn show(&self, accounts: &[Account]) {
         while let Some(child) = self.root.first_child() {
             self.root.remove(&child);
         }
-        let Some(account) = account else {
-            self.root
-                .append(&add_button(&self.sender, self.kind, Then::Nothing));
-            return;
-        };
-        let name = left_label(&account.called(), None);
-        name.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-        self.root.append(&name);
-        let id = account.id;
-        self.root.append(&link(
-            &self.sender,
-            &tr("See the account"),
-            &tr("Go to this account, under Accounts: its address, and its keys or its password"),
-            move || Message::ShowAccount(id),
-        ));
+        for account in accounts {
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+            line.set_halign(gtk::Align::End);
+            let name = left_label(&account.called(), None);
+            name.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+            line.append(&name);
+            let id = account.id;
+            line.append(&link(
+                &self.sender,
+                &tr("See the account"),
+                &tr(
+                    "Go to this account, under Accounts: its address, and its keys or its password",
+                ),
+                move || Message::ShowAccount(id),
+            ));
+            self.root.append(&line);
+        }
+        if accounts.is_empty() || self.kind.is_some() {
+            let add = add_button(&self.sender, self.kind, Then::Nothing);
+            add.set_halign(gtk::Align::End);
+            self.root.append(&add);
+        }
     }
 }
 
@@ -514,6 +564,15 @@ mod tests {
         let first = s3("https://s3.example", "photos");
         assert!(first.is_same_place(&s3("https://S3.example", "photos")));
         assert!(!first.is_same_place(&s3("https://s3.example", "albums")));
+        // Two people may have an account on one server.
+        let immich = |name: &str| Account {
+            kind: Kind::Immich,
+            address: "https://immich.example".to_string(),
+            name: name.to_string(),
+            ..Account::default()
+        };
+        assert!(immich("").is_same_place(&immich("")));
+        assert!(!immich("").is_same_place(&immich("Family")));
     }
 
     #[test]

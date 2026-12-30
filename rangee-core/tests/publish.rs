@@ -727,6 +727,31 @@ fn a_new_version_of_a_photo_goes_on_top_of_the_one_sent_before() {
 }
 
 #[test]
+fn a_photo_sent_to_two_servers_follows_what_each_of_them_holds() {
+    let dir = tempfile::tempdir().unwrap();
+    let (library, album) = album_of_two(dir.path());
+    let ((first, first_server), (second, second_server)) = (stand_in(), stand_in());
+    send_first(&library, &first);
+    send_first(&library, &second);
+    let links = || -> Vec<String> {
+        let folder = FolderDb::open_read_only(&album).unwrap();
+        let published = folder.published().unwrap().into_iter();
+        published.map(|(_, place)| place.link).collect()
+    };
+    let sent_twice = links();
+    assert_eq!(sent_twice.len(), 2);
+    assert!(sent_twice[0].starts_with(&second) && sent_twice[1].starts_with(&first));
+    // The first server holds it: nothing was sent, and the latest address
+    // stays that of the second.
+    assert_eq!(send_first(&library, &first), (0, 1));
+    assert_eq!(links(), sent_twice);
+    // Neither was asked to put it over what the other holds.
+    for server in [first_server, second_server] {
+        assert!(server.lock().unwrap().stacks.is_empty());
+    }
+}
+
+#[test]
 fn a_photo_whose_version_sent_before_is_gone_is_sent_all_the_same() {
     let dir = tempfile::tempdir().unwrap();
     let (library, album) = album_of_two(dir.path());

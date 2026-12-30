@@ -495,6 +495,11 @@ impl Service for Immich {
         }
     }
 
+    fn shows(&self, link: &str) -> bool {
+        link.strip_prefix(&self.address)
+            .is_some_and(|rest| rest.starts_with('/'))
+    }
+
     /// Listing the albums is something the key must be allowed to do
     /// anyway: it tells whether the server takes it.
     fn check(&self) -> Result<String> {

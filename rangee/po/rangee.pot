@@ -29,9 +29,6 @@ msgstr ""
 msgid "Read these steps in the documentation of OVH, in your browser"
 msgstr ""
 
-msgid "You have one already. Several will be possible later"
-msgstr ""
-
 msgid "The endpoint of the storage: the address its company gives for it"
 msgstr ""
 
@@ -188,6 +185,9 @@ msgstr ""
 msgid "Change an account"
 msgstr ""
 
+msgid "You have this account already: it is “{}”."
+msgstr ""
+
 msgid "Choose your private key"
 msgstr ""
 
@@ -254,7 +254,10 @@ msgstr ""
 msgid "Type the address of your server first."
 msgstr ""
 
-msgid "You have this account already: it is “{}”."
+msgid "You have an account on this server already: give this one another name."
+msgstr ""
+
+msgid "To add another one, sign out of this one in your browser first, then connect again."
 msgstr ""
 
 msgid "This server shows the key below. If the company that hosts it gives the key of its server, compare them: they must be the same. No password is sent before you accept."
@@ -303,6 +306,12 @@ msgid "Its key is lacking"
 msgstr ""
 
 msgid "You did not accept its server yet"
+msgstr ""
+
+msgid "The account the photos are shared with"
+msgstr ""
+
+msgid "Account"
 msgstr ""
 
 msgid "Open the window that asks what kind of account it is, then what this kind needs"
@@ -1025,6 +1034,9 @@ msgstr ""
 msgid "Take it out of the photo"
 msgstr ""
 
+msgid "Only share photos you took yourself. The name links to your account, {}, that everyone sees."
+msgstr ""
+
 msgid "Same for all photos"
 msgstr ""
 
@@ -1092,9 +1104,6 @@ msgid "The name shown as the author of the photo"
 msgstr ""
 
 msgid "Author"
-msgstr ""
-
-msgid "Only share photos you took yourself. The name links to your account, {}, that everyone sees."
 msgstr ""
 
 msgid "A hidden code in the photo"
@@ -1943,9 +1952,6 @@ msgstr ""
 msgid "Type part of the name of an album of Immich, or the name of a new one"
 msgstr ""
 
-msgid "Asking Immich for its albums…"
-msgstr ""
-
 msgid "Send the raw files too, stacked under the picture"
 msgstr ""
 
@@ -1956,6 +1962,9 @@ msgid "Written in the JPEG files that are sent. The other files are sent as they
 msgstr ""
 
 msgid "JPEG copies are sent in place of your files, without the raw files."
+msgstr ""
+
+msgid "Asking Immich for its albums…"
 msgstr ""
 
 msgid "Immich did not tell its albums: {}"
@@ -2306,6 +2315,9 @@ msgstr ""
 msgid "Flash"
 msgstr ""
 
+msgid "Only on {}"
+msgstr ""
+
 msgid "The text is too long: your server takes {} letters, hashtags included."
 msgstr ""
 
@@ -2381,9 +2393,6 @@ msgstr ""
 msgid "The place shown with the post"
 msgstr ""
 
-msgid "Only on {}"
-msgstr ""
-
 msgid "People on other servers cannot see it, answer it or share it"
 msgstr ""
 
@@ -2423,9 +2432,6 @@ msgstr ""
 msgid "Only the comments you let in are shown. Not for a post to followers only"
 msgstr ""
 
-msgid "Asking your server what it takes…"
-msgstr ""
-
 msgid "The post"
 msgstr ""
 
@@ -2436,6 +2442,9 @@ msgid "Who can quote it"
 msgstr ""
 
 msgid "Written in the copies, and at the end of the text, as servers may take it out of the copies."
+msgstr ""
+
+msgid "Asking your server what it takes…"
 msgstr ""
 
 msgid "description for blind people"
@@ -3521,9 +3530,6 @@ msgstr ""
 msgid "Not set up"
 msgstr ""
 
-msgid "Connected as {}"
-msgstr ""
-
 msgid "Ready. New shared albums go to {}"
 msgstr ""
 
@@ -3971,10 +3977,10 @@ msgstr ""
 msgid "Your account is not connected. Go back to rangée to try again."
 msgstr ""
 
-msgid "The key could not be saved"
+msgid "The key of your Wikimedia account is gone: in the settings, under Accounts, press Edit beside it, then Connect"
 msgstr ""
 
-msgid "The key of your Wikimedia account is gone: in the settings, under Accounts, press Edit beside it, then Connect"
+msgid "The key could not be saved"
 msgstr ""
 
 msgid "Wikidata did not say whether this subject has a picture"
@@ -5328,9 +5334,6 @@ msgid "Nothing is shared by itself: select photos or open an album, then press S
 msgstr ""
 
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
-msgstr ""
-
-msgid "Account"
 msgstr ""
 
 msgid "Whether this box starts ticked when you share on Immich"

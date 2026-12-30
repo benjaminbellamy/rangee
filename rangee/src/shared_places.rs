@@ -265,7 +265,7 @@ impl Setup {
         let Some(place) = edited else { return };
         self.title.set_text(&place.account.called());
         self.stands.set_text(&state_of(place, used_id));
-        self.account.show(Some(&place.account));
+        self.account.show(std::slice::from_ref(&place.account));
         self.fields_of_web.set_visible(place.way().is_some());
         let for_backup = !settings.uses_of(place.account.id).0.is_empty();
         let told = match (place.way(), for_backup) {

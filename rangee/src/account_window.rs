@@ -9,7 +9,7 @@ use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::{gio, glib};
 
-use crate::accounts::{Account, Kind};
+use crate::accounts::{Account, Connected, Kind};
 use crate::button_face::dress_in_full;
 use crate::message::{Message, post};
 use crate::online_backup::{DOTS, FIELD_WIDTH, GUIDE, note, say, secret_field};
@@ -217,15 +217,7 @@ pub fn open(
     kinds.add_css_class("boxed-list");
     let mut offered: Vec<Kind> = Vec::new();
     for kind in Kind::ALL.into_iter().filter(|kind| then.takes(*kind)) {
-        let there = known.iter().any(|account| account.kind == kind);
-        let taken = kind.service().is_some() && there;
-        let about = match taken {
-            true => tr("You have one already. Several will be possible later"),
-            false => kind.about(),
-        };
-        let row = kind_row(kind, &about);
-        row.set_sensitive(!taken);
-        kinds.append(&row);
+        kinds.append(&kind_row(kind, &kind.about()));
         offered.push(kind);
     }
     let asked = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -543,6 +535,10 @@ fn kind_row(kind: Kind, about: &str) -> gtk::ListBoxRow {
     row
 }
 
+fn there_already(account: &Account) -> String {
+    tr("You have this account already: it is “{}”.").replace("{}", &account.called())
+}
+
 /// A file as it is typed: `~` is the folder of the user.
 fn file_typed(text: &str) -> String {
     let text = text.trim();
@@ -741,10 +737,7 @@ impl AccountWindow {
             &tr("Go on to what this kind of account needs"),
         );
         let row = self.kinds.selected_row();
-        let row = row.or_else(|| {
-            let mut rows = (0..).map_while(|at| self.kinds.row_at_index(at));
-            rows.find(|row| row.is_sensitive())
-        });
+        let row = row.or_else(|| self.kinds.row_at_index(0));
         if let Some(row) = row {
             self.kinds.select_row(Some(&row));
             row.grab_focus();
@@ -805,6 +798,12 @@ impl AccountWindow {
         say(&self.said, "");
     }
 
+    /// Another account that leads to the same place.
+    fn same_as(&self, account: &Account) -> Option<&Account> {
+        let mut known = self.known.iter();
+        known.find(|known| known.id != account.id && known.is_same_place(account))
+    }
+
     /// What is still to be typed.
     fn lacking(&self, kind: Kind) -> Option<String> {
         let fields = &self.fields;
@@ -844,11 +843,13 @@ impl AccountWindow {
                 Some(tr("Type the address of your server first."))
             }
             kind => {
-                let typed = self.typed(kind).account;
-                let other = |known: &&Account| known.id != typed.id && known.is_same_place(&typed);
-                let there = self.known.iter().find(other)?;
-                let told = tr("You have this account already: it is “{}”.");
-                Some(told.replace("{}", &there.called()))
+                let there = self.same_as(&self.typed(kind).account)?;
+                Some(match kind {
+                    Kind::Immich => tr(
+                        "You have an account on this server already: give this one another name.",
+                    ),
+                    _ => there_already(there),
+                })
             }
         }
     }
@@ -895,8 +896,38 @@ impl AccountWindow {
         );
     }
 
-    /// What the user calls the account that is being connected.
-    pub fn name(&self) -> String {
+    /// The user said yes in the browser: the account is kept, unless it is
+    /// one of the others. The browser may still be signed in there.
+    pub fn connected(&self, connected: Connected) {
+        let Some(kind) = self.kind.get() else {
+            return;
+        };
+        self.quiet();
+        let Connected { address, user, key } = connected;
+        let typed = self.typed(kind);
+        let account = Account {
+            address,
+            user,
+            ..typed.account
+        };
+        if let Some(there) = self.same_as(&account) {
+            let sign_out = tr(
+                "To add another one, sign out of this one in your browser first, then connect again.",
+            );
+            say(
+                &self.trouble,
+                &format!("{} {sign_out}", there_already(there)),
+            );
+            return;
+        }
+        self.keep(Typed {
+            account,
+            secret: Secret::Typed(key),
+            ..typed
+        });
+    }
+
+    fn name(&self) -> String {
         self.fields.name.text().trim().to_string()
     }
 
@@ -1019,11 +1050,6 @@ impl AccountWindow {
     pub fn say(&self, said: &str) {
         self.waiting.set_visible(false);
         say(&self.said, said);
-    }
-
-    /// The account is there: nothing more is asked.
-    pub fn done(&self) {
-        self.window.close();
     }
 }
 

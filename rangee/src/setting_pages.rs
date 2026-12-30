@@ -5,7 +5,7 @@ use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::prelude::*;
 
-use crate::accounts::Kind;
+use crate::accounts::{Account, Kind};
 use crate::button_face::dress_in_full;
 use crate::message::{Message, post};
 use crate::online_backup::button;
@@ -74,16 +74,6 @@ impl Stands {
             said: tr("Not set up"),
         }
     }
-
-    fn connected(name: &str) -> Stands {
-        if name.is_empty() {
-            return Stands::not_set_up();
-        }
-        Stands {
-            ready: true,
-            said: tr("Connected as {}").replace("{}", name),
-        }
-    }
 }
 
 fn by_a_link(settings: &Settings) -> Stands {
@@ -102,22 +92,26 @@ fn by_a_link(settings: &Settings) -> Stands {
     }
 }
 
-fn immich(settings: &Settings) -> Stands {
-    let accounts = settings.accounts();
-    let Some(account) = accounts.iter().find(|one| one.kind == Kind::Immich) else {
-        return Stands::not_set_up();
-    };
-    match account.lacks() {
-        Some(said) => Stands { ready: false, said },
-        None => Stands {
+/// How a service stands: ready as soon as one of its accounts is.
+fn service(settings: &Settings, kind: Kind) -> Stands {
+    let accounts = settings.accounts_of(kind);
+    let ready = accounts.iter().filter(|account| account.lacks().is_none());
+    let names: Vec<String> = ready.map(Account::called).collect();
+    match (names.is_empty(), accounts.first()) {
+        (false, _) => Stands {
             ready: true,
-            said: format!("{} {}", tr("Ready:"), account.called()),
+            said: format!("{} {}", tr("Ready:"), names.join(", ")),
         },
+        (true, Some(account)) => Stands {
+            ready: false,
+            said: account.lacks().unwrap_or_default(),
+        },
+        (true, None) => Stands::not_set_up(),
     }
 }
 
 fn commons(settings: &Settings) -> Stands {
-    let mut stands = Stands::connected(&settings.commons_account());
+    let mut stands = service(settings, Kind::Commons);
     if stands.ready && !settings.commons_live() {
         stands.said = format!("{}. {}", stands.said, tr("Your photos go to the test site"));
     }
@@ -129,10 +123,8 @@ type Way = (&'static str, fn(&Settings) -> Stands);
 /// The ways to share, in the order of the tab.
 const WAYS: [Way; 4] = [
     (LINK, by_a_link),
-    (IMMICH, immich),
-    (PIXELFED, |settings| {
-        Stands::connected(&settings.pixelfed_account().1)
-    }),
+    (IMMICH, |settings| service(settings, Kind::Immich)),
+    (PIXELFED, |settings| service(settings, Kind::Pixelfed)),
     (COMMONS, commons),
 ];
 
@@ -220,7 +212,6 @@ impl Ways {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::accounts::Account;
     use crate::settings::tests::settings_with;
 
     #[test]
@@ -248,10 +239,27 @@ mod tests {
             ..Account::default()
         };
         account = settings.keep_account(&account).unwrap();
-        assert_eq!(immich(&settings).said, "Its key is lacking");
+        let immich = || service(&settings, Kind::Immich);
+        assert_eq!(immich().said, "Its key is lacking");
         account.secret_saved = true;
         settings.keep_account(&account).unwrap();
-        assert!(immich(&settings).ready);
+        assert!(immich().ready);
+        // One that lacks its key keeps no other from being used.
+        let second = Account {
+            id: 0,
+            name: "Family".to_string(),
+            secret_saved: false,
+            ..account.clone()
+        };
+        let second = settings.keep_account(&second).unwrap();
+        assert_eq!(immich().said, "Ready: photos.example");
+        settings
+            .keep_account(&Account {
+                secret_saved: true,
+                ..second
+            })
+            .unwrap();
+        assert_eq!(immich().said, "Ready: photos.example, Family");
         let server = Account {
             kind: Kind::Ftps,
             address: "ftp.example.org".to_string(),
@@ -263,7 +271,14 @@ mod tests {
         settings.share_from(&server).unwrap();
         let link = by_a_link(&settings);
         assert!(!link.ready && link.said.contains("website"));
-        settings.set_commons_account("Someone").unwrap();
+        settings
+            .keep_account(&Account {
+                kind: Kind::Commons,
+                user: "Someone".to_string(),
+                secret_saved: true,
+                ..Account::default()
+            })
+            .unwrap();
         settings.set_commons_live(false).unwrap();
         assert!(commons(&settings).said.contains("test site"));
     }

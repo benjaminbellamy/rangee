@@ -8,6 +8,7 @@ use gettextrs::{gettext as tr, ngettext};
 use rangee_core::immich::HeldAlbum;
 use rangee_core::publish::Destination;
 
+use crate::accounts::Chooser;
 use crate::message::{Message, post};
 use crate::move_window::arrows_choose;
 use crate::rights;
@@ -91,6 +92,7 @@ fn line(choice: &Choice) -> gtk::ListBoxRow {
 }
 
 pub struct ImmichWindow {
+    account: Chooser,
     entry: gtk::SearchEntry,
     list: gtk::ListBox,
     note: gtk::Label,
@@ -101,12 +103,13 @@ pub struct ImmichWindow {
 }
 
 impl ImmichWindow {
-    /// Asks how to share these photos, each by its album and its name: the
-    /// album `proposed`, whether raw files go too, `with_raw` at first, and
+    /// Asks how to share these photos, each by its album and its name: with
+    /// which account, the album `proposed`, whether raw files go too, `with_raw` at first, and
     /// what the photos say of their author.
     pub fn open(
         parent: &impl IsA<gtk::Widget>,
         sender: &async_channel::Sender<Message>,
+        account: Chooser,
         photos: Vec<(String, String)>,
         proposed: String,
         with_raw: bool,
@@ -135,10 +138,9 @@ impl ImmichWindow {
             .max_content_height(280)
             .child(&list)
             .build();
-        let note = gtk::Label::new(Some(&tr("Asking Immich for its albums…")));
+        let note = gtk::Label::new(None);
         note.set_xalign(0.0);
         note.set_wrap(true);
-        note.add_css_class("dim-label");
         let raw =
             gtk::CheckButton::with_label(&tr("Send the raw files too, stacked under the picture"));
         raw.set_active(with_raw);
@@ -146,6 +148,7 @@ impl ImmichWindow {
             "Each raw file is sent with its picture, which stays the one shown",
         )));
         let fields = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        fields.append(&account.root);
         fields.append(&entry);
         fields.append(&scroller);
         fields.append(&note);
@@ -181,6 +184,7 @@ impl ImmichWindow {
         rights.connect_changed(look);
 
         let window = Rc::new(ImmichWindow {
+            account,
             entry,
             list,
             note,
@@ -188,7 +192,13 @@ impl ImmichWindow {
             held: RefCell::default(),
             offered: RefCell::default(),
         });
-        window.fill(None);
+        window.ask_albums(sender);
+        let (changed, asked) = (Rc::downgrade(&window), sender.clone());
+        window.account.connect_changed(move || {
+            if let Some(window) = changed.upgrade() {
+                window.ask_albums(&asked);
+            }
+        });
         let typed = Rc::downgrade(&window);
         window.entry.connect_changed(move |_| {
             if let Some(window) = typed.upgrade() {
@@ -228,6 +238,7 @@ impl ImmichWindow {
             post(
                 &sender,
                 Message::PublishConfirmed {
+                    account: answered.account.chosen().id,
                     photos: photos.clone(),
                     into,
                     with_raw: raw.is_active(),
@@ -261,9 +272,22 @@ impl ImmichWindow {
         self.offered.replace((offered, usual));
     }
 
-    /// Shows the albums the server holds, or why they are not known. What
-    /// the user chose meanwhile stays chosen.
-    pub fn show_albums(&self, albums: Result<Vec<HeldAlbum>, String>) {
+    /// Asks for the albums of the account that is chosen.
+    fn ask_albums(&self, sender: &async_channel::Sender<Message>) {
+        self.held.take();
+        self.fill(None);
+        self.note.set_text(&tr("Asking Immich for its albums…"));
+        self.note.set_css_classes(&["dim-label"]);
+        self.note.set_visible(true);
+        post(sender, Message::AskImmichAlbums(self.account.chosen().id));
+    }
+
+    /// Shows the albums an account holds, or why they are not known, if it
+    /// is still the one chosen. What the user chose meanwhile stays chosen.
+    pub fn show_albums(&self, account: u32, albums: Result<Vec<HeldAlbum>, String>) {
+        if account != self.account.chosen().id {
+            return;
+        }
         match albums {
             Ok(albums) => {
                 self.note.set_visible(false);
@@ -280,8 +304,7 @@ impl ImmichWindow {
             Err(error) => {
                 self.note
                     .set_text(&tr("Immich did not tell its albums: {}").replace("{}", &error));
-                self.note.remove_css_class("dim-label");
-                self.note.add_css_class("warning");
+                self.note.set_css_classes(&["warning"]);
             }
         }
     }

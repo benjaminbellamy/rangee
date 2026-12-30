@@ -16,7 +16,7 @@ use rangee_core::tally::{Counts, Tally};
 use rangee_core::xmp::SaidLens;
 
 use crate::account_window::{Then, Typed};
-use crate::accounts::Kind;
+use crate::accounts::{Connected, Kind};
 use crate::memories::Today;
 use crate::place::{Fold, Place, Section};
 use crate::slideshow;
@@ -847,6 +847,7 @@ pub enum Message {
     /// the album of the service they go into, if any, and whether
     /// their raw files go too.
     PublishConfirmed {
+        account: u32,
         photos: Vec<(String, String)>,
         into: Option<rangee_core::publish::Destination>,
         with_raw: bool,
@@ -876,6 +877,8 @@ pub enum Message {
     },
     /// Creates a subject in Wikidata for this photo.
     CreateSubject {
+        /// The account that creates it.
+        account: u32,
         folder: String,
         stem: String,
         new: rangee_core::commons::NewSubject,
@@ -891,7 +894,10 @@ pub enum Message {
         title: String,
         free: Result<bool, String>,
     },
-    ShareOnCommons(Vec<rangee_core::commons::Page>),
+    ShareOnCommons {
+        account: u32,
+        pages: Vec<rangee_core::commons::Page>,
+    },
     /// The window is closed, with the pages something was typed in.
     CommonsClosed(Vec<rangee_core::commons::Page>),
     /// The photo of this page is on Commons.
@@ -902,9 +908,8 @@ pub enum Message {
     ConnectCommons,
     /// The page where the user is to say yes, or why there is none.
     CommonsAsks(Result<String, String>),
-    /// The name of the account, whose key is kept: nothing when the user
-    /// said no there.
-    CommonsConnected(Result<Option<String>, String>),
+    /// The account, or nothing when the user said no there.
+    CommonsConnected(Result<Option<Connected>, String>),
     /// Whether photos go to Commons, and not to its test site.
     CommonsLive(bool),
     CommonsLicence(rangee_core::commons::Licence),
@@ -934,8 +939,13 @@ pub enum Message {
     },
     /// Asks what to post of the selected photos on Pixelfed.
     AskPost,
-    /// What the server of the window that asks it takes.
-    PostLimits(Result<rangee_core::pixelfed::Limits, String>),
+    /// The post is to go to this account.
+    PostTo(u32),
+    /// What the server of an account takes.
+    PostLimits {
+        account: u32,
+        limits: Result<rangee_core::pixelfed::Limits, String>,
+    },
     /// The language posts are to be in, one of `settings::TEXT_LANGUAGES`.
     PostLanguage(&'static str),
     /// The model that writes: posts, translations, and where keywords go.
@@ -956,9 +966,10 @@ pub enum Message {
     },
     /// The user looks for a place to show with the post.
     FindPostPlace(String),
-    /// The places the server found, with where the photos were taken when it
-    /// is not the user who looked for it.
+    /// The places the server of an account found, with where the photos were
+    /// taken when it is not the user who looked for it.
     PostPlaces {
+        account: u32,
         found: Result<Vec<rangee_core::pixelfed::Spot>, String>,
         taken_at: Option<rangee_core::places::PlaceName>,
     },
@@ -971,9 +982,8 @@ pub enum Message {
     /// The page of the server where the user is to say yes, or why there is
     /// none.
     PixelfedAsks(Result<String, String>),
-    /// The address of the server and the name of the account, whose key is
-    /// kept: nothing when the user said no there.
-    PixelfedConnected(Result<Option<(String, String)>, String>),
+    /// The account, or nothing when the user said no there.
+    PixelfedConnected(Result<Option<Connected>, String>),
     /// The user no longer waits for a server where they were to say yes.
     StopConnecting,
     /// The window that asks about an account to add, of this kind when it is
@@ -1183,10 +1193,19 @@ pub enum Message {
         /// All of it, or some files, could not be sent.
         failed: bool,
     },
-    /// The albums Immich holds, or why it did not tell.
-    ImmichAlbums(Result<Vec<rangee_core::immich::HeldAlbum>, String>),
-    /// What Immich holds, for the home page, or why it did not tell.
-    ImmichGlanced(Result<rangee_core::immich::Held, String>),
+    /// Asks for the albums of this account of Immich.
+    AskImmichAlbums(u32),
+    /// The albums an account of Immich holds, or why it did not tell.
+    ImmichAlbums {
+        account: u32,
+        albums: Result<Vec<rangee_core::immich::HeldAlbum>, String>,
+    },
+    /// What an account of Immich holds, for the home page, or why it did not
+    /// tell.
+    ImmichGlanced {
+        account: u32,
+        held: Result<rangee_core::immich::Held, String>,
+    },
     /// Where Ollama answers, as typed in the settings.
     DescribeAddressChanged(String),
     /// Asks Ollama again which models it holds.

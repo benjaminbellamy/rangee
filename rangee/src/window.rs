@@ -3434,11 +3434,11 @@ pub struct Ui {
     /// copy worked on before was away: in short, then in full.
     not_compared: RefCell<Option<(String, String)>>,
     home_places: RefCell<Vec<HomePlace>>,
-    /// What Immich said it holds, once it was asked, and whether it was
-    /// asked: once, and again when its settings or what was sent there
-    /// change.
-    immich_held: RefCell<Option<Result<rangee_core::immich::Held, String>>>,
-    immich_asked: Cell<bool>,
+    /// What each account of Immich said it holds, once it was asked, and
+    /// those that were asked: once, and again when its settings or what was
+    /// sent there change.
+    immich_held: RefCell<HashMap<u32, Result<rangee_core::immich::Held, String>>>,
+    immich_asked: RefCell<HashSet<u32>>,
     /// The pictures kept on this computer for the cards of the home page,
     /// by drive or by address, once read.
     kept_covers: RefCell<HashMap<String, Vec<Thumbnail>>>,
@@ -6811,6 +6811,8 @@ struct ToPost {
     album: Option<String>,
     /// One of `settings::LANGUAGES`.
     language: Cell<&'static str>,
+    account: Cell<u32>,
+    taken_at: Option<PlaceName>,
 }
 
 /// The text proposed for a post: the titles of its photos, then their
@@ -6903,6 +6905,40 @@ fn proposed_album(photos: &[(String, String)]) -> String {
         Some(first) if names.all(|name| name.as_deref() == Some(&first)) => first,
         _ => String::new(),
     }
+}
+
+/// What the pictures kept of an account of Immich are kept under.
+fn covers_of(account: &Account) -> String {
+    match account.name.as_str() {
+        "" => account.address.clone(),
+        name => format!("{} — {name}", account.address),
+    }
+}
+
+/// How many photos of the active drive went to this account, one of those of
+/// Immich. `None` when two of them are on the same server: nothing tells
+/// then which of them a photo went to.
+fn sent_to(
+    account: &Account,
+    accounts: &[Account],
+    published: &[(String, String, Published)],
+) -> Option<usize> {
+    let server = |account: &Account| format!("{}/", account.address);
+    let own = server(account);
+    if accounts.iter().filter(|one| server(one) == own).count() > 1 {
+        return None;
+    }
+    let photos: HashSet<_> = published
+        .iter()
+        .filter(|(_, _, place)| {
+            place.service == rangee_core::immich::NAME
+                // The only one there is may have had another address.
+                && (accounts.len() == 1 || place.link.starts_with(&own))
+        })
+        // A photo sent again has several links.
+        .map(|(album, stem, _)| (album, stem))
+        .collect();
+    Some(photos.len())
 }
 
 /// The photos that are not among those `marked`.
@@ -9849,8 +9885,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     ]
     .map(|kind| {
         let shown = accounts::Shown::new(&sender, Some(kind));
-        let known = settings.accounts();
-        shown.show(known.iter().find(|account| account.kind == kind));
+        shown.show(&settings.accounts_of(kind));
         (kind, shown)
     });
     let [(_, immich), (_, pixelfed), (_, commons)] = &services;
@@ -11374,7 +11409,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         not_compared: RefCell::default(),
         home_places: RefCell::default(),
         immich_held: RefCell::default(),
-        immich_asked: Cell::new(false),
+        immich_asked: RefCell::default(),
         kept_covers: RefCell::default(),
         dashboard,
         tally: RefCell::default(),
@@ -13483,6 +13518,7 @@ impl Ui {
                 }
             }
             Message::PublishConfirmed {
+                account,
                 photos,
                 into,
                 with_raw,
@@ -13491,13 +13527,15 @@ impl Ui {
                 largest,
                 quality,
             } => {
-                let Some(root) = self.library_root() else {
+                let account = self.settings.account(account);
+                let Some((root, account)) = self.library_root().zip(account) else {
                     return;
                 };
+                self.remember_shared_with(&account);
                 self.publish(tasks::ToPublish {
                     root,
                     wanted: by_folder(photos),
-                    address: self.settings.immich_address(),
+                    account,
                     files: if with_raw {
                         Files::WithRaw
                     } else {
@@ -13519,8 +13557,16 @@ impl Ui {
                 }
             }
             Message::AskPost => self.ask_what_to_post(),
-            Message::PostLimits(limits) => {
-                if let Some(window) = &*self.post_window.borrow() {
+            Message::PostTo(account) => {
+                if let Some(to_post) = &*self.to_post.borrow() {
+                    to_post.account.set(account);
+                }
+                self.ask_server_of_post();
+            }
+            Message::PostLimits { account, limits } => {
+                if let Some(window) = &*self.post_window.borrow()
+                    && self.is_posted_with(account)
+                {
                     window.show_limits(limits);
                 }
             }
@@ -13559,11 +13605,18 @@ impl Ui {
                 }
             }
             Message::FindPostPlace(name) => {
-                let (address, _) = self.settings.pixelfed_account();
-                tasks::spawn_find_post_places(self.sender.clone(), address, name, None);
+                if let Some(account) = self.account_of_post() {
+                    tasks::spawn_find_post_places(self.sender.clone(), account, name, None);
+                }
             }
-            Message::PostPlaces { found, taken_at } => {
-                if let Some(window) = &*self.post_window.borrow() {
+            Message::PostPlaces {
+                account,
+                found,
+                taken_at,
+            } => {
+                if let Some(window) = &*self.post_window.borrow()
+                    && self.is_posted_with(account)
+                {
                     window.show_places(found, taken_at.as_ref());
                 }
             }
@@ -13575,9 +13628,10 @@ impl Ui {
             Message::PostDecided(decided) => {
                 self.writing.borrow().store(true, Ordering::Relaxed);
                 self.post_window.replace(None);
+                let account = self.account_of_post();
                 self.to_post.replace(None);
-                if let Some(decided) = decided {
-                    self.post(*decided);
+                if let Some((account, decided)) = account.zip(decided) {
+                    self.post(account, *decided);
                 }
             }
             Message::AskCommons => self.ask_about_commons(),
@@ -13611,13 +13665,23 @@ impl Ui {
                     window.show_pictured(&id, pictured);
                 }
             }
-            Message::CreateSubject { folder, stem, new } => tasks::spawn_create_subject(
-                self.sender.clone(),
-                self.commons_site(),
+            Message::CreateSubject {
+                account,
                 folder,
                 stem,
                 new,
-            ),
+            } => {
+                if let Some(account) = self.settings.account(account) {
+                    tasks::spawn_create_subject(
+                        self.sender.clone(),
+                        self.commons_site(),
+                        account,
+                        folder,
+                        stem,
+                        new,
+                    );
+                }
+            }
             Message::SubjectCreated {
                 folder,
                 stem,
@@ -13635,7 +13699,11 @@ impl Ui {
                     window.show_title(&title, &free);
                 }
             }
-            Message::ShareOnCommons(pages) => self.share_on_commons(pages),
+            Message::ShareOnCommons { account, pages } => {
+                if let Some(account) = self.settings.account(account) {
+                    self.share_on_commons(account, pages);
+                }
+            }
             Message::CommonsClosed(pages) => {
                 self.commons_window.replace(None);
                 self.commons_drafts.borrow_mut().extend(
@@ -13659,14 +13727,6 @@ impl Ui {
                 self.say_of_account(&tr(
                     "Say yes in your browser: rangée is then connected by itself.",
                 ));
-            }
-            Message::CommonsConnected(Ok(Some(name))) => {
-                self.connected(
-                    self.settings.set_commons_account(&name),
-                    AccountKind::Commons,
-                );
-                // The browser is over it since the page was opened.
-                self.window.present();
             }
             Message::CommonsConnected(Ok(None)) => {
                 self.say_of_account(&tr("Not connected: Wikimedia was told no."));
@@ -13721,9 +13781,11 @@ impl Ui {
                     "Say yes in your browser: rangée is then connected by itself.",
                 ));
             }
-            Message::PixelfedConnected(Ok(Some((address, name)))) => {
-                let kept = self.settings.set_pixelfed_account(&address, &name);
-                self.connected(kept, AccountKind::Pixelfed);
+            Message::PixelfedConnected(Ok(Some(connected)))
+            | Message::CommonsConnected(Ok(Some(connected))) => {
+                if let Some(window) = self.account_window.borrow().upgrade() {
+                    window.connected(connected);
+                }
                 // The browser is over it since the page was opened.
                 self.window.present();
             }
@@ -14292,21 +14354,27 @@ impl Ui {
                 self.back_up_next();
                 self.show_backups_again();
             }
-            Message::ImmichGlanced(held) => {
+            Message::ImmichGlanced { account, held } => {
                 // An answer to a question forgotten since is dropped.
-                if self.immich_asked.get() {
+                let asked = self.immich_asked.borrow().contains(&account);
+                if let Some(account) = self.settings.account(account).filter(|_| asked) {
                     if let Ok(held) = &held {
-                        self.keep_covers(&self.settings.immich_address(), &immich_covers(held));
+                        self.keep_covers(&covers_of(&account), &immich_covers(held));
                     }
-                    self.immich_held.replace(Some(held));
+                    self.immich_held.borrow_mut().insert(account.id, held);
                     if *self.state.borrow().history.current() == Place::Home {
                         self.fill_home();
                     }
                 }
             }
-            Message::ImmichAlbums(albums) => {
+            Message::AskImmichAlbums(account) => {
+                if let Some(account) = self.settings.account(account) {
+                    tasks::spawn_immich_albums(self.sender.clone(), account);
+                }
+            }
+            Message::ImmichAlbums { account, albums } => {
                 if let Some(window) = self.immich_window.borrow().upgrade() {
-                    window.show_albums(albums);
+                    window.show_albums(account, albums);
                 }
             }
             Message::DescribeAddressChanged(address) => {
@@ -17171,7 +17239,7 @@ impl Ui {
     /// Has what the pages of the selected photos on Commons are to say asked,
     /// once it is read when and where they were taken.
     fn ask_about_commons(self: &Rc<Self>) {
-        if self.settings.commons_account().is_empty() {
+        if self.settings.accounts_of(AccountKind::Commons).is_empty() {
             self.ask_for_account(AccountKind::Commons);
             return;
         }
@@ -17209,9 +17277,13 @@ impl Ui {
         if self.commons_window.borrow().is_some() {
             return;
         }
+        let Some(account) = self.chooser_of(AccountKind::Commons) else {
+            return;
+        };
+        let user = &account.chosen().user;
         let proposals = photos
             .into_iter()
-            .map(|known| self.proposed_on_commons(known))
+            .map(|known| self.proposed_on_commons(known, user))
             .collect();
         let sender = self.sender.clone();
         let picture_of = move |folder: &str, stem: &str| {
@@ -17220,8 +17292,13 @@ impl Ui {
                 None
             })
         };
-        let window =
-            commons::PageWindow::open(&self.window, &self.sender, proposals, Box::new(picture_of));
+        let window = commons::PageWindow::open(
+            &self.window,
+            &self.sender,
+            account,
+            proposals,
+            Box::new(picture_of),
+        );
         self.commons_window.replace(Some(window));
     }
 
@@ -17234,7 +17311,8 @@ impl Ui {
             .map_or("en", |at| TEXT_LANGUAGES[at])
     }
 
-    fn proposed_on_commons(&self, known: commons::Known) -> commons::Proposal {
+    /// `user` is the name of the account the photo is shared with.
+    fn proposed_on_commons(&self, known: commons::Known, user: &str) -> commons::Proposal {
         let commons::Known {
             folder,
             stem,
@@ -17256,7 +17334,7 @@ impl Ui {
             licence: self.settings.commons_licence(),
             hidden_code: self.settings.hidden_on_commons(),
             author: self.settings.commons_author(),
-            account: self.settings.commons_account(),
+            account: user.to_string(),
             people,
             fields,
             already: self
@@ -17277,7 +17355,7 @@ impl Ui {
     }
 
     /// Shares photos on Commons as a task; one task at a time.
-    fn share_on_commons(&self, pages: Vec<rangee_core::commons::Page>) {
+    fn share_on_commons(&self, account: Account, pages: Vec<rangee_core::commons::Page>) {
         let Some((root, first)) = self.library_root().zip(pages.first()) else {
             return;
         };
@@ -17296,12 +17374,14 @@ impl Ui {
                 ngettext("{} photo", "{} photos", count as u32).replace("{}", &count.to_string())
             }
         };
+        self.remember_shared_with(&account);
         let title = format!("{} — {what}", tr("Sharing on Wikimedia Commons"));
         let (task, cancel) = self.add_task(&title, None, false);
         tasks::spawn_share_on_commons(
             self.sender.clone(),
             task,
             self.commons_site(),
+            account,
             root,
             pages,
             cancel,
@@ -17368,11 +17448,10 @@ impl Ui {
 
     /// Asks what goes in a post on Pixelfed with the selected photos.
     fn ask_what_to_post(self: &Rc<Self>) {
-        let (address, name) = self.settings.pixelfed_account();
-        if name.is_empty() {
+        let Some(account) = self.chooser_of(AccountKind::Pixelfed) else {
             self.ask_for_account(AccountKind::Pixelfed);
             return;
-        }
+        };
         let photos = self.selected_photos();
         let Some(root) = self.library_root().filter(|_| !photos.is_empty()) else {
             self.say(&tr("Select the photos to share"));
@@ -17424,10 +17503,7 @@ impl Ui {
             photos.iter().find_map(named)
         };
         let proposal = pixelfed::Proposal {
-            server: address
-                .split_once("://")
-                .map_or(address.as_str(), |(_, server)| server)
-                .to_string(),
+            account: account.clone(),
             language,
             can_rewrite: !told.is_empty() && self.settings.ai().writes(),
             choices: self.settings.post_choices(),
@@ -17456,26 +17532,74 @@ impl Ui {
             told,
             album: album_holding(&folders).map(str::to_string),
             language: Cell::new(language),
+            account: Cell::new(account.chosen().id),
+            taken_at: taken_at.clone(),
         };
         self.write_post(&window, &to_post, 0.0, true);
         tasks::spawn_post_cameras(self.sender.clone(), root, photos);
         if let Some(taken_at) = taken_at {
             window.propose_place(&taken_at.city);
-            let town = taken_at.city.clone();
-            tasks::spawn_find_post_places(
-                self.sender.clone(),
-                address.clone(),
-                town,
-                Some(taken_at),
-            );
         }
         self.post_window.replace(Some(window));
         self.to_post.replace(Some(to_post));
-        tasks::spawn_post_limits(self.sender.clone(), address);
+        self.ask_server_of_post();
+    }
+
+    /// The account the post of the window goes to.
+    fn account_of_post(&self) -> Option<Account> {
+        let id = self.to_post.borrow().as_ref()?.account.get();
+        self.settings.account(id)
+    }
+
+    fn is_posted_with(&self, account: u32) -> bool {
+        let to_post = self.to_post.borrow();
+        to_post.as_ref().map(|to_post| to_post.account.get()) == Some(account)
+    }
+
+    /// Asks the server the post goes to what it takes, and for the place
+    /// that is typed.
+    fn ask_server_of_post(&self) {
+        let window = self.post_window.borrow();
+        let to_post = self.to_post.borrow();
+        let Some(((window, to_post), account)) = window
+            .as_ref()
+            .zip(to_post.as_ref())
+            .zip(self.account_of_post())
+        else {
+            return;
+        };
+        tasks::spawn_post_limits(self.sender.clone(), account.clone());
+        let town = window.place_typed();
+        if !town.is_empty() {
+            let taken_at = to_post.taken_at.clone();
+            tasks::spawn_find_post_places(
+                self.sender.clone(),
+                account,
+                town.clone(),
+                taken_at.filter(|place| place.city == town),
+            );
+        }
+    }
+
+    /// The accounts of a service, to choose one of; `None` when there is
+    /// none.
+    fn chooser_of(&self, kind: AccountKind) -> Option<accounts::Chooser> {
+        let first = self.settings.account_to_share(kind)?.id;
+        Some(accounts::Chooser::new(
+            self.settings.accounts_of(kind),
+            first,
+        ))
+    }
+
+    /// The next photos go to this account too, unless another is chosen.
+    fn remember_shared_with(&self, account: &Account) {
+        if let Err(error) = self.settings.shared_with(account) {
+            self.say(&format!("{}: {error}", tr("Could not save the settings")));
+        }
     }
 
     /// Shares photos in a post on Pixelfed as a task; one at a time.
-    fn post(&self, to_post: rangee_core::pixelfed::Post) {
+    fn post(&self, account: Account, to_post: rangee_core::pixelfed::Post) {
         let Some(root) = self.library_root() else {
             return;
         };
@@ -17497,8 +17621,8 @@ impl Ui {
             ngettext("{} photo", "{} photos", photos as u32).replace("{}", &photos.to_string())
         );
         let (task, cancel) = self.add_task(&title, None, false);
-        let (address, _) = self.settings.pixelfed_account();
-        tasks::spawn_post(self.sender.clone(), task, root, address, to_post, cancel);
+        self.remember_shared_with(&account);
+        tasks::spawn_post(self.sender.clone(), task, root, account, to_post, cancel);
     }
 
     /// The storage the fields of the settings are about.
@@ -17536,23 +17660,6 @@ impl Ui {
         }
     }
 
-    /// The user said yes to a service: its account is in the list.
-    fn connected(self: &Rc<Self>, kept: Result<(), glib::Error>, kind: AccountKind) {
-        let window = self.account_window.borrow().upgrade();
-        let name = window.as_ref().map(|window| window.name());
-        self.accounts_kept(kept.and_then(|()| match name {
-            Some(name) => self.settings.name_account_of(kind, name),
-            None => Ok(()),
-        }));
-        if let Some(window) = window {
-            window.done();
-        }
-        let mut accounts = self.settings.accounts().into_iter();
-        if let Some(account) = accounts.find(|account| account.kind == kind) {
-            self.handle(Message::ShowAccount(account.id));
-        }
-    }
-
     /// Puts an account in the list, or changes it there, and has its keys or
     /// its password kept by the keyring; then does what it was added for.
     fn keep_account(self: &Rc<Self>, typed: Typed) {
@@ -17574,6 +17681,12 @@ impl Ui {
                 return;
             }
         };
+        if account.kind == AccountKind::Immich {
+            if let Some(before) = &before {
+                self.forget_covers(&covers_of(before));
+            }
+            self.forget_immich();
+        }
         let is_moved = before.is_some_and(|before| !before.is_same_place(&account));
         if is_moved {
             for storage in self.settings.uses_of(account.id).0 {
@@ -17582,10 +17695,6 @@ impl Ui {
                     ..storage
                 }));
             }
-        }
-        if account.kind == AccountKind::Immich {
-            self.forget_covers(&account.address);
-            self.forget_immich();
         }
         let is_kept = matches!(&secret, Secret::KeptUnder(name) if *name == account.kept_under);
         if !is_kept {
@@ -17632,11 +17741,10 @@ impl Ui {
         self.fill_shared_albums();
     }
 
-    /// Names the account of each service on its page.
+    /// Names the accounts of each service on its page.
     fn show_services(&self) {
-        let accounts = self.settings.accounts();
         for (kind, shown) in &self.services {
-            shown.show(accounts.iter().find(|account| account.kind == *kind));
+            shown.show(&self.settings.accounts_of(*kind));
         }
     }
 
@@ -17662,7 +17770,7 @@ impl Ui {
                 "Shared albums use it: those already shared stay online, and whoever has their link still sees them. rangée can no longer change them nor stop sharing them.",
             ));
         }
-        if account.kind.service().is_some() {
+        if !account.kind.holds_files() {
             told.push(tr(
                 "Sharing uses it: you will no longer be able to share there. What you shared stays online.",
             ));
@@ -17698,7 +17806,7 @@ impl Ui {
             self.handle(Message::StorageForgotten(storage.id));
         }
         if account.kind == AccountKind::Immich {
-            self.forget_covers(&account.address);
+            self.forget_covers(&covers_of(&account));
             self.forget_immich();
         }
         self.accounts_kept(self.settings.remove_account(id));
@@ -18138,10 +18246,10 @@ impl Ui {
     /// Asks which album of Immich these photos, each by its album and its
     /// name, go into, and whether their raw files go too.
     fn ask_how_to_publish(self: &Rc<Self>, photos: Vec<(String, String)>) {
-        if self.settings.immich_address().is_empty() {
+        let Some(account) = self.chooser_of(AccountKind::Immich) else {
             self.ask_for_account(AccountKind::Immich);
             return;
-        }
+        };
         let photos = self.without_marked(photos);
         if photos.is_empty() {
             return;
@@ -18154,13 +18262,13 @@ impl Ui {
         let window = ImmichWindow::open(
             &self.window,
             &self.sender,
+            account,
             photos,
             proposed,
             self.settings.publish_with_raw(),
             rights,
         );
         self.immich_window.replace(Rc::downgrade(&window));
-        tasks::spawn_immich_albums(self.sender.clone(), self.settings.immich_address());
     }
 
     /// An album of the active drive shared by a link, by what tells it from
@@ -22238,29 +22346,26 @@ impl Ui {
         }
         // A place photos are published to is no drive, and is listed after
         // them once it is set up.
-        let immich = self.settings.immich_address();
-        if !immich.is_empty() {
-            let sent = state.library.as_ref().map(|library| {
-                self.checked(library.published())
-                    .iter()
-                    .filter(|(_, _, published)| published.service == rangee_core::immich::NAME)
-                    // A photo sent again has several links.
-                    .map(|(album, stem, _)| (album, stem))
-                    .collect::<HashSet<_>>()
-                    .len()
-            });
+        let immich = self.settings.accounts_of(AccountKind::Immich);
+        let published = match (&state.library, immich.is_empty()) {
+            (Some(library), false) => Some(self.checked(library.published())),
+            _ => None,
+        };
+        for account in &immich {
+            let sent = published
+                .as_ref()
+                .and_then(|published| sent_to(account, &immich, published));
             // Immich is asked what it holds, whatever drive is active: its
             // photos are there when the drives are not.
-            let accounts = self.settings.accounts();
-            let mut accounts = accounts.iter();
-            let key_saved =
-                accounts.any(|account| account.kind == AccountKind::Immich && account.secret_saved);
-            if key_saved && !self.immich_asked.replace(true) {
-                tasks::spawn_immich_glance(self.sender.clone(), immich.clone());
+            if account.secret_saved && self.immich_asked.borrow_mut().insert(account.id) {
+                tasks::spawn_immich_glance(self.sender.clone(), account.clone());
             }
             let held = self.immich_held.borrow();
-            let card = self.publishing_card("Immich", &immich, key_saved, held.as_ref(), sent);
-            fall(card.upcast_ref(), Path::new(&immich));
+            let card = self.publishing_card(account, held.get(&account.id), sent);
+            fall(
+                card.upcast_ref(),
+                Path::new(&format!("immich-{}", account.id)),
+            );
             wall.insert(&card, -1);
         }
         if !self.shares_asked.replace(true) {
@@ -22383,8 +22488,8 @@ impl Ui {
     /// Has Immich asked again what it holds, the next time the home page
     /// shows it.
     fn forget_immich(&self) {
-        self.immich_held.replace(None);
-        self.immich_asked.set(false);
+        self.immich_held.take();
+        self.immich_asked.take();
     }
 
     /// Offers what can be done with the item of a card, under what is said
@@ -22864,12 +22969,16 @@ impl Ui {
     /// where it is set up.
     fn publishing_card(
         &self,
-        name: &str,
-        address: &str,
-        key_saved: bool,
+        account: &Account,
         held: Option<&Result<rangee_core::immich::Held, String>>,
         sent: Option<usize>,
     ) -> gtk::Button {
+        let key_saved = account.secret_saved;
+        let service = account.kind.name();
+        let name = match account.name.as_str() {
+            "" => service.to_string(),
+            name => format!("{service} — {name}"),
+        };
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
         for margin in [
             gtk::Box::set_margin_top,
@@ -22894,7 +23003,7 @@ impl Ui {
         let covers = held
             .and_then(|held| held.as_ref().ok())
             .map(immich_covers)
-            .unwrap_or_else(|| self.kept_covers(address));
+            .unwrap_or_else(|| self.kept_covers(&covers_of(account)));
         let icon = "rangee-network-drive-symbolic";
         let nothing = match held {
             Some(Ok(held)) if held.count == 0 => Ok(tr("No photo yet")),
@@ -22903,15 +23012,15 @@ impl Ui {
             None if key_saved => Err(tr("Reading…")),
             None => Err(tr("Its photos are not known yet")),
         };
-        words.append(&self.cover_tiles(&covers, name, Inside { icon, nothing }));
+        words.append(&self.cover_tiles(&covers, &name, Inside { icon, nothing }));
         let identity = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         let icon = gtk::Image::from_icon_name(icon);
         icon.set_pixel_size(DRIVE_ICON_SIZE);
         identity.append(&icon);
         let named = gtk::Box::new(gtk::Orientation::Vertical, 2);
         named.set_valign(gtk::Align::Center);
-        named.append(&card_line(name, Some("heading")));
-        let path = card_line(address, Some("caption"));
+        named.append(&card_line(&name, Some("heading")));
+        let path = card_line(&account.address, Some("caption"));
         path.add_css_class("dim-label");
         named.append(&path);
         named.append(&card_line(
@@ -27981,6 +28090,46 @@ mod tests {
                 &PathBuf::from("/local")
             ]
         );
+    }
+
+    #[test]
+    fn each_account_of_immich_counts_the_photos_sent_to_its_server() {
+        let account = |address: &str, name: &str| Account {
+            kind: AccountKind::Immich,
+            address: address.to_string(),
+            name: name.to_string(),
+            ..Account::default()
+        };
+        let sent = |stem: &str, link: &str| {
+            let place = Published {
+                service: "immich".to_string(),
+                at: "2026-12-30T00:10:00Z".to_string(),
+                link: link.to_string(),
+                code: None,
+            };
+            ("2026/2026-08 Lunch".to_string(), stem.to_string(), place)
+        };
+        let published = [
+            sent("DSCF0001", "https://one.example/photos/a"),
+            sent("DSCF0001", "https://one.example/photos/b"),
+            sent("DSCF0002", "https://one.example/photos/c"),
+            sent("DSCF0002", "https://one.example.org/photos/d"),
+        ];
+        let one = account("https://one.example", "");
+        let other = account("https://one.example.org", "");
+        let both = [one.clone(), other.clone()];
+        assert_eq!(sent_to(&one, &both, &published), Some(2));
+        assert_eq!(sent_to(&other, &both, &published), Some(1));
+        // Alone, it may have had another address.
+        let moved = account("https://new.example", "");
+        assert_eq!(
+            sent_to(&moved, std::slice::from_ref(&moved), &published),
+            Some(2)
+        );
+        // Two people on one server: the addresses do not tell whose it is.
+        let same = [one.clone(), account("https://one.example", "Family")];
+        assert_eq!(sent_to(&one, &same, &published), None);
+        assert_ne!(covers_of(&same[0]), covers_of(&same[1]));
     }
 
     #[test]

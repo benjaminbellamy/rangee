@@ -618,6 +618,10 @@ impl Scripts {
 }
 
 /// Where the largest size on a service is kept.
+fn last_account_key(kind: Kind) -> String {
+    format!("last-{}-account", kind.code())
+}
+
 fn largest_key(service: &str) -> String {
     format!("largest-{service}")
 }
@@ -1231,19 +1235,6 @@ impl Settings {
         self.save()
     }
 
-    /// The name of the account on Commons that is connected, empty when there
-    /// is none.
-    pub fn commons_account(&self) -> String {
-        self.account_of(Kind::Commons).user
-    }
-
-    pub fn set_commons_account(&self, name: &str) -> Result<(), glib::Error> {
-        self.set_only_account(Account {
-            user: name.to_string(),
-            ..self.account_of(Kind::Commons)
-        })
-    }
-
     /// Whether photos go to Commons: until the user says so, they go to the
     /// site made to try on.
     pub fn commons_live(&self) -> bool {
@@ -1406,21 +1397,6 @@ impl Settings {
         self.save()
     }
 
-    /// The Pixelfed account that is connected: the address of its server
-    /// and its name, both empty when there is none.
-    pub fn pixelfed_account(&self) -> (String, String) {
-        let account = self.account_of(Kind::Pixelfed);
-        (account.address, account.user)
-    }
-
-    pub fn set_pixelfed_account(&self, address: &str, name: &str) -> Result<(), glib::Error> {
-        self.set_only_account(Account {
-            address: address.to_string(),
-            user: name.to_string(),
-            ..self.account_of(Kind::Pixelfed)
-        })
-    }
-
     /// Who sees a post, by its place in the list, and whether its copies
     /// tell the camera, as last chosen. At first the fewest people, the last
     /// of the list, and yes.
@@ -1490,12 +1466,6 @@ impl Settings {
         language_of_post(chosen, self.describe_language())
     }
 
-    /// Where the Immich server photos are published to answers; empty
-    /// until the user says.
-    pub fn immich_address(&self) -> String {
-        self.account_of(Kind::Immich).address
-    }
-
     /// The accounts, in the order they were added.
     pub fn accounts(&self) -> Vec<Account> {
         let ids = self.numbers(ACCOUNT_GROUP).into_iter();
@@ -1528,31 +1498,29 @@ impl Settings {
         self.accounts().into_iter().find(|account| account.id == id)
     }
 
-    /// The account of a kind there is only one of; one with nothing in it
-    /// when there is none.
-    fn account_of(&self, kind: Kind) -> Account {
-        let mut accounts = self.accounts().into_iter();
-        let found = accounts.find(|account| account.kind == kind);
-        found.unwrap_or(Account {
-            kind,
-            ..Account::default()
-        })
+    pub fn accounts_of(&self, kind: Kind) -> Vec<Account> {
+        let mut accounts = self.accounts();
+        accounts.retain(|account| account.kind == kind);
+        accounts
     }
 
-    /// Has the account of a kind there is only one of called so.
-    pub fn name_account_of(&self, kind: Kind, name: String) -> Result<(), glib::Error> {
-        self.set_only_account(Account {
-            name,
-            ..self.account_of(kind)
-        })
+    /// The account of a service that photos go to unless another is chosen:
+    /// the one last shared with, or the first.
+    pub fn account_to_share(&self, kind: Kind) -> Option<Account> {
+        let last = self.file.integer(GROUP, &last_account_key(kind)).ok();
+        let mut accounts = self.accounts_of(kind);
+        let is_last = |account: &Account| last == Some(account.id.cast_signed());
+        let at = accounts.iter().position(is_last).unwrap_or(0);
+        (!accounts.is_empty()).then(|| accounts.swap_remove(at))
     }
 
-    fn set_only_account(&self, account: Account) -> Result<(), glib::Error> {
-        let account = Account {
-            secret_saved: true,
-            ..account
-        };
-        self.keep_account(&account).map(|_| ())
+    pub fn shared_with(&self, account: &Account) -> Result<(), glib::Error> {
+        self.file.set_integer(
+            GROUP,
+            &last_account_key(account.kind),
+            account.id.cast_signed(),
+        );
+        self.save()
     }
 
     /// Keeps an account, or adds it when it has no number yet. Returns it as
@@ -1571,10 +1539,7 @@ impl Settings {
                 .map_or(1, |last| last + 1);
         }
         if account.kept_under.is_empty() {
-            account.kept_under = match account.kind.service() {
-                Some(service) => service.to_string(),
-                None => account_group(account.id),
-            };
+            account.kept_under = account_group(account.id);
         }
         let group = account_group(account.id);
         for (key, text) in [
@@ -1692,6 +1657,7 @@ impl Settings {
             kind: Kind::Immich,
             address: taken(GROUP, IMMICH_ADDRESS),
             secret_saved: taken(GROUP, IMMICH_KEY_SAVED) == "true",
+            kept_under: Kind::Immich.code().to_string(),
             ..Account::default()
         };
         if !immich.address.is_empty() {
@@ -1712,6 +1678,7 @@ impl Settings {
                     address,
                     user: name,
                     secret_saved: true,
+                    kept_under: kind.code().to_string(),
                     ..Account::default()
                 });
             }
@@ -2717,22 +2684,28 @@ pub mod tests {
     }
 
     #[test]
-    fn an_account_keeps_its_name_when_it_is_connected_again() {
+    fn photos_go_to_the_account_last_shared_with() {
         let dir = tempfile::tempdir().unwrap();
         let settings = settings_with("", dir.path());
-        settings
-            .set_pixelfed_account("https://pixelfed.example", "ada")
-            .unwrap();
-        settings
-            .name_account_of(Kind::Pixelfed, "Travels".to_string())
-            .unwrap();
-        settings
-            .set_pixelfed_account("https://pixelfed.example", "ada")
-            .unwrap();
-        let accounts = settings.accounts();
-        assert_eq!(accounts.len(), 1);
-        assert_eq!(accounts[0].called(), "Travels");
-        assert_eq!(accounts[0].user, "ada");
+        assert_eq!(settings.account_to_share(Kind::Pixelfed), None);
+        let [first, second] = ["ada", "grace"].map(|user| {
+            let account = Account {
+                kind: Kind::Pixelfed,
+                address: "https://pixelfed.example".to_string(),
+                user: user.to_string(),
+                ..Account::default()
+            };
+            settings.keep_account(&account).unwrap()
+        });
+        // Each has a key of its own.
+        assert_ne!(first.kept_under, second.kept_under);
+        let used = || settings.account_to_share(Kind::Pixelfed);
+        assert_eq!(used().as_ref(), Some(&first));
+        settings.shared_with(&second).unwrap();
+        assert_eq!(used(), Some(second.clone()));
+        assert_eq!(settings.account_to_share(Kind::Immich), None);
+        settings.remove_account(second.id).unwrap();
+        assert_eq!(used(), Some(first));
     }
 
     #[test]
@@ -2820,8 +2793,7 @@ pub mod tests {
         let place = settings.shared_place(2).unwrap();
         assert_eq!(place.account.server_key.as_deref(), Some("SHA256:one"));
         assert_eq!((place.folder.as_str(), place.is_named()), ("www", true));
-        assert_eq!(settings.immich_address(), "https://immich.example");
-        assert_eq!(settings.commons_account(), "Ada");
+        assert_eq!(settings.accounts_of(Kind::Commons)[0].user, "Ada");
         // Once only: an account removed later does not come back.
         settings.remove_account(gathered[3].id).unwrap();
         settings.gather_accounts().unwrap();

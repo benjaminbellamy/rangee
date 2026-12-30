@@ -16,6 +16,7 @@ use rangee_core::commons::{
 };
 use rangee_core::commons_fields::Proposed;
 
+use crate::accounts::Chooser;
 use crate::message::{Message, post};
 use crate::rights::{hidden_note, hidden_tooltip};
 use crate::settings::{ON_COMMONS, TEXT_LANGUAGES};
@@ -811,6 +812,11 @@ impl Picker {
     }
 }
 
+fn links_to(user: &str) -> String {
+    tr("Only share photos you took yourself. The name links to your account, {}, that everyone sees.")
+        .replace("{}", user)
+}
+
 /// Finds the small picture of a photo, by its folder and its name.
 type PictureOf = Box<dyn Fn(&str, &str) -> Option<gdk::Texture>>;
 
@@ -849,6 +855,10 @@ pub struct PageWindow {
     events: Rc<Picker>,
     licences: [gtk::CheckButton; 3],
     author: gtk::Entry,
+    author_note: gtk::Label,
+    account: Chooser,
+    /// The name of the account that was chosen last.
+    signed_in: RefCell<String>,
     hidden_code: gtk::CheckButton,
     taken: gtk::Entry,
     place: gtk::CheckButton,
@@ -949,10 +959,11 @@ impl PageWindow {
     pub fn open(
         parent: &impl IsA<gtk::Widget>,
         sender: &Sender<Message>,
+        account: Chooser,
         proposals: Vec<Proposal>,
         picture_of: PictureOf,
     ) -> Rc<PageWindow> {
-        let (live, account) = (proposals[0].live, proposals[0].account.clone());
+        let live = proposals[0].live;
         let wikiportraits = proposals[0].wikiportraits;
         let photos = proposed(proposals);
         let tabs = gtk::Stack::new();
@@ -1051,14 +1062,9 @@ impl PageWindow {
         }
         fields.put(&tr("What others may do with the photo"), &choices, "");
         let author = entry("", &tr("The name shown as the author of the photo"));
-        fields.put(
-            &tr("Author"),
-            &author,
-            &tr(
-                "Only share photos you took yourself. The name links to your account, {}, that everyone sees.",
-            )
-            .replace("{}", &account),
-        );
+        fields.put(&tr("Author"), &author, "");
+        let author_note = label(&links_to(&account.chosen().user), "dim-label");
+        fields.0.append(&author_note);
         let hidden_code = gtk::CheckButton::with_label(&tr("A hidden code in the photo"));
         hidden_code.set_tooltip_text(Some(&hidden_tooltip()));
         fields.put(
@@ -1128,6 +1134,7 @@ impl PageWindow {
         let says = column(6);
         says.set_valign(gtk::Align::Center);
         says.append(&label(&goes_to(live, photos.len()), "heading"));
+        says.append(&account.root);
         let [previous, next] = [
             ("go-previous-symbolic", tr("Previous photo (Page Up)")),
             ("go-next-symbolic", tr("Next photo (Page Down)")),
@@ -1197,6 +1204,9 @@ impl PageWindow {
             events,
             licences,
             author,
+            author_note,
+            signed_in: RefCell::new(account.chosen().user.clone()),
+            account,
             hidden_code,
             taken,
             place,
@@ -1220,6 +1230,12 @@ impl PageWindow {
                 window.photos.borrow_mut()[window.at.get()].title = Title::Typed;
                 window.ask_titles(TYPED);
                 window.tell();
+            }
+        });
+        let changed = Rc::downgrade(self);
+        self.account.connect_changed(move || {
+            if let Some(window) = changed.upgrade() {
+                window.show_account();
             }
         });
         for (part, button) in &self.same {
@@ -1691,6 +1707,7 @@ impl PageWindow {
             post(
                 &window.sender,
                 Message::CreateSubject {
+                    account: window.account.chosen().id,
                     folder: page.folder,
                     stem: page.stem,
                     new: NewSubject {
@@ -1703,6 +1720,24 @@ impl PageWindow {
             );
         });
         question.present(Some(&self.dialog));
+    }
+
+    /// The pages that name the account before as their author name the one
+    /// just chosen.
+    fn show_account(&self) {
+        self.keep();
+        let user = self.account.chosen().user.clone();
+        let before = self.signed_in.replace(user.clone());
+        for photo in self.photos.borrow_mut().iter_mut() {
+            for page in [&mut photo.page, &mut photo.proposed] {
+                if page.author == before {
+                    page.author = user.clone();
+                }
+            }
+        }
+        self.author_note.set_text(&links_to(&user));
+        let author = self.photos.borrow()[self.at.get()].page.author.clone();
+        self.author.set_text(&author);
     }
 
     /// Adds a subject just created to the photo it was created for, that may
@@ -1821,7 +1856,8 @@ impl PageWindow {
                 window.keep();
                 let photos = window.photos.borrow();
                 let pages = photos.iter().map(|photo| photo.page.clone()).collect();
-                post(&window.sender, Message::ShareOnCommons(pages));
+                let account = window.account.chosen().id;
+                post(&window.sender, Message::ShareOnCommons { account, pages });
                 drop(photos);
                 window.dialog.close();
             }

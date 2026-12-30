@@ -154,6 +154,12 @@ pub trait Service {
         Sends::Files
     }
 
+    /// Whether it is this account that shows what is at `link`, as far as the
+    /// address tells: photos may go to several accounts of a service.
+    fn shows(&self, _link: &str) -> bool {
+        true
+    }
+
     /// Checks that the service answers and takes the account; returns what
     /// to tell the user of it.
     fn check(&self) -> Result<String>;
@@ -263,11 +269,14 @@ fn publish_album(
             if !stems.iter().any(|wanted| wanted.eq_ignore_ascii_case(stem)) {
                 continue;
             }
-            // The latest one comes first.
-            let before = recorded
+            // The latest one comes first. That of another address is better
+            // than none: the service may have moved.
+            let mut links = recorded
                 .iter()
-                .find(|(photo, published)| photo == stem && published.service == service.name())
-                .map(|(_, published)| published.link.clone());
+                .filter(|(photo, published)| photo == stem && published.service == service.name())
+                .map(|(_, published)| &published.link);
+            let latest = links.clone().next();
+            let before = links.find(|link| service.shows(link)).or(latest).cloned();
             let outgoing = Outgoing {
                 stem: stem.clone(),
                 files: files_to_send(album_dir, photo, &exports, *files)?,
